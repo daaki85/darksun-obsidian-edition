@@ -67,6 +67,12 @@ sequel alone has (Life Stealer, the pants, hats, sandals and the Stalker Cloak) 
 (Claude's and Codex's drawings mixed). The report: `reports/ravager-item-icons/`. **Dev:** `dsloader/ravicons.py`,
 step `item_icons`.
 
+**Dev: ravager.py split** (branch `claude/ravager-module-split`, held in the round-three audit). The sequel's
+script fixes (SCRIPT_FIXES, SCRIPT_DETOURS, TEXT_FIXES, the potion clock, script_fixed) move to
+`dsloader/ravscripts.py`, and its object mends (the free action potion, the intellect devourers, the crystal
+rod, OBJECT_MENDS) to `dsloader/ravobjects.py`. Nothing in the game changes: the patch lists, the fix names and
+the copies written are the same as before.
+
 **Dev: audit, round three** (branch `claude/audit-round-three`, [the report](reports/audit-2026-11-28-round-three.md)).
 The code and docs merged since round two were reviewed in both games. One case-blind file finder
 (`dsloader/files.py`) replaces four copies, and the sequel's three launchers share one preparation
