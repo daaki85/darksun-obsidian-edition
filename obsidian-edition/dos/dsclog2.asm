@@ -1723,6 +1723,12 @@ ww_gate_s:
 ww_draw_s:
         push word ww_draw
         jmp tail_site
+dv_dice_s:                              ; (the intellect devourers as the rulebook has them: DV_HIT, the tail's)
+        push word dv_dice
+        jmp tail_site
+dv_hit_s:
+        push word dv_hit
+        jmp tail_site
 ms_setup_s:                             ; (a recast spends a multi-shot cast: MS_SETUP, the tail's)
         push word ms_setup
         jmp tail_site
@@ -5227,8 +5233,8 @@ site_table:
         dw save_sum                         ; 220 SITE_SAVE_SUM (66E86h: a save's d20 and modifiers added: kept in its byte)
         dw save_nat                         ; 221 SITE_SAVE_NAT (66EA3h: a natural 20 saves unless the save can't be made)
         dw priest_sphere                    ; 222 SITE_PRIEST_SPHERE (62BC6h: a priest spell's sphere met by the class's: Whirlwind's and Restore Youth's)
-        dw site_none                        ; 223 (none here)
-        dw site_none                        ; 224 (none here)
+        dw dv_dice_s                        ; 223 SITE_DV_DICE (80363h: a spell's damage roll: its dice counted)
+        dw dv_hit_s                         ; 224 SITE_DV_HIT (6526Ah: a hit's damage after the resistance: a devourer's)
         dw ww_setup_s                       ; 225 SITE_WW_SETUP (5203h: the start, before the overlays: the ground areas' table copied with Whirlwind's)
         dw ww_gate_s                        ; 226 SITE_WW_GATE (7F6E4h: a lasting area's damage: Whirlwind's once a round a creature)
         dw ww_draw_s                        ; 227 SITE_WW_DRAW (26FA8h: a thing drawn: of Whirlwind's copies one funnel)
@@ -5445,6 +5451,64 @@ MS_SPENDS  equ 0xB6
 ms_pending db 0
 ms_pick    dd 0
 ms_far     dw MS_SPENDS, 0
+; THE INTELLECT DEVOURERS as the Monstrous Manual has them (user, 2026-11-28): only a weapon of +3 or better
+; harms one, and then for 1 point a hit; its energy containment always on, a spell does it 1 point a die; no
+; immunity to fire. The Loader gives the devourers resistance class DV_CLASS (their objects' creature +0Fh;
+; ravager.DEVOURER_CLASS: the game's 11 and 12 were shared with the Obsidian Golem and a Scout), whose mask
+; it makes 0 (every kind 100%: the game's 400h, psionic attacks, a class no creature had). DV_DICE: (80363h,
+; the spell damage roll's "add di,ax / or si,si", DI then its dice) the dice kept (DV_COUNT); the flags
+; into the INT's frame. DV_HIT: (6526Ah, the effect routine's "mov [es:bx],ax", the damage after the
+; resistance's percent, its frame's [BP+6] the target, [BP+0Ch] the damage kinds) on a devourer: a spell's
+; (kinds with 200h, MAGIC) its dice, 1 at least; a weapon's 1 if it is +3 or better (8000h), else 0; the
+; count cleared. DS the game's; all registers kept.
+DV_CLASS     equ 17
+DV_MAGIC     equ 0x0200
+DV_PLUS3     equ 0x8000
+dv_count dw 0
+dv_seen  dw 0, 0, 0                     ; (the last devourer's hit: kinds, damage before, after: for the tests)
+dv_dice:
+        add di, ax
+        mov [cs:dv_count], di
+        or si, si
+        jmp ms_flags
+dv_hit:
+        push ax
+        push bx
+        push es
+        mov bx, [bp + 6]
+        imul bx, bx, 3
+        mov ax, ds
+        add ax, FIGHTERS_SEG
+        mov es, ax
+        mov bx, [es:bx + FIGHTERS_OFF + 1]
+        imul bx, bx, 0x31
+        les ax, [0x19C9]
+        add bx, ax
+        cmp byte [es:bx + 0x0F], DV_CLASS
+        pop es
+        pop bx
+        pop ax
+        jne .done
+        mov [cs:dv_seen + 2], ax
+        push word [bp + 0x0C]
+        pop word [cs:dv_seen]
+        test ax, ax
+        jz .done
+        test word [bp + 0x0C], DV_MAGIC
+        jnz .spell
+        test word [bp + 0x0C], DV_PLUS3
+        mov ax, 0
+        jz .seen
+        inc ax
+        jmp .seen
+.spell: mov ax, [cs:dv_count]
+        test ax, ax
+        jnz .seen
+        inc ax
+.seen:  mov [cs:dv_seen + 4], ax
+.done:  mov word [cs:dv_count], 0
+        mov [es:bx], ax
+        iret
 ms_setup:
         mov si, [bp + 6]                ; (the line the site took)
         pushad
@@ -5495,6 +5559,7 @@ ms_spend:
         mov byte [bp + 6], 1
 .spent: mov byte [cs:ms_pending], 0
 .cmp:   cmp byte [MS_PICK + 2], 0xFF
+ms_flags:                               ; (the flags into the INT's frame, and back: DV_DICE's too)
         pushf
         push bp
         mov bp, sp

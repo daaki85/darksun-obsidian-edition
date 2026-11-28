@@ -56,7 +56,7 @@ class TableTests(unittest.TestCase):
                             "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
                             "price_shown", "price_afford", "price_buy", "sell_price", "sell_keep",
                             "message_window", "message_shown", "text", "message", "mouse_init", "mouse_set", "speech_wait", "fli_key", "fli_end",
-                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "protection_halves", "detonate_listed", "hit_spends_none", "ms_setup", "ms_spend", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
+                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "protection_halves", "detonate_listed", "hit_spends_none", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
                             "sound_3c", "sound_3e", "sfx_volume_full", "sheet_party_loop", "sheet_table", "sheet_record_size",
                             "sheet_record_load", "sheet_save_size", "sheet_new_tail", "thief_table", "backstab_dice",
                             "cr_picks", "psi_grant", "psi_grant_psionicist", "psi_count", "psi_list", "psi_cycle",
@@ -378,6 +378,23 @@ class ItemTypeTests(unittest.TestCase):
 
 
     END = dataitems.HEADER.pack(dataitems.END, 0, 0, 0, 0, 0)
+
+    def test_devourer_objects(self):
+        """Only a creature record named as an intellect devourer gets the resistance class (+0Fh), once."""
+        name_at = ravager.creature_field(game.CREATURE_NAME)
+        def creature(name, cls=4):
+            rec = bytearray(ravager.CREATURE_SIZE); rec[0x0F] = cls
+            rec[name_at:name_at + len(name)] = name
+            return bytes(rec)
+        end = b"\xff" + bytes(9)
+        chunks = {("RDFF", 1): dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, creature(b"Int.Devourer"))], end),
+                  ("RDFF", 2): dataitems.chunk([dataitems.Record(1, 0, 1, 2, 0, creature(b"Draxan"))], end),
+                  ("RDFF", 3): dataitems.chunk([dataitems.Record(1, 0, 1, 3, 0, creature(b"Int. Devourer",
+                                                                                         ravager.DEVOURER_CLASS))], end),
+                  ("OJFF", 1): b"o" * 16}
+        out = ravager.devourer_objects(chunks)
+        self.assertEqual(list(out), [("RDFF", 1)])
+        self.assertEqual(dataitems.records(out[("RDFF", 1)])[0][0].data[0x0F], ravager.DEVOURER_CLASS)
 
     def test_retyped_objects(self):
         """Dragonsbane (675) of the sequel's metal long sword (97): its item's type word and its copy of the

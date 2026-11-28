@@ -27,3 +27,31 @@ steps, PRI 9/7 the next turn, nothing spent. So Shattered Lands had the cancel h
 
 **Not changed**: Shattered Lands crosses the USE icons out after a shot, so no recast there. The sequel keeps its
 plain icons: a recast now pays for the earlier cast but can still fire more shots that turn.
+
+## The intellect devourers, as the Monstrous Manual has them (the sequel)
+
+**Under test:** `devourer_class`, `devourer_dice`, `devourer_hit` (DSCLOG2's DV_DICE and DV_HIT). The game's own
+devourers, with resistance classes 11 and 12 (shared with the Obsidian Golem and a Scout), are in late regions,
+so the Draxans of the ambush were given class 17 in memory (`/tmp` script: each creature named Draxan, its +0Fh 17;
+never saved). **Weapons:** every hit with a weapon under +3 (Terrannus's long sword +1, Thy'rokh's +1 weapon and
+bite, Ar'Anda's obsidian dagger, a backstab of 15) logged "takes none of the N damage"; Terrannus's Longsword +3
+(given +3 for the test) took 1 a hit: "now 69/70 HP (-1: 1 of the 17 rolled)", then 68, 67, 66. **Spells:** Ar'Anda's
+Magic Missile, three missiles (3d4+3 = 9), "Draxan takes 3 from Magic Missile, now 63/70 HP": a point a die. Not
+done: Death Spell's 25% and Protection from Evil keeping one at bay; a save made in a devourer's region keeps
+the creature's old class (the Loader changes the objects' file, which a new arrival reads).
+
+**The Look box** shows no resistances for class 17 (ravlog's table has none for it): to add.
+
+## Magma Blade (the sequel)
+
+Shattered Lands has no Magma Blade; its Flame Blade lasts its time. Thy'rokh made a fire druid (`setup.py`'s
+druid version) cast Magma Blade: the blade in his hand (item 208, type 69, +3, power 317, `ravitems.py 2`), the
+effect on his Effects screen. It stayed held from round 3 through round 16. No hit landed with it: the last
+Draxan stood beyond the building's wall and both Tab + Return and a click on a square beside it gave NO PATH FROM
+HERE. The hit's charge is the one fixed in `hit_spends_none` (played with Dragonsbane in
+[the spell-rules log](2026-11-28-ravager-spell-rules.md)).
+
+**Mishap:** `ravfight.py end` on a turn whose Q menu wasn't up pressed E, which opened the EFFECTS screen; while
+it stood, Tab + Return attacked nothing.
+
+**Water:** no new area.
