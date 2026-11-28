@@ -383,6 +383,23 @@ class GameFileTests(unittest.TestCase):
         struct.pack_into("<hh", custom, 2, 5, 7)
         self.assertNotIn(obj, ravfigures.object_chunks({**stock, obj: bytes(custom)}))
 
+    def test_releasing_kovar_keeps_the_wall_plates_in_place(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        built = ravfigures.object_chunks(stock)
+        obj = ("OJFF", 1017)
+        ax, ay = struct.unpack_from("<bb", stock["SCMD", 1617], 72 + 5)
+        dx, dy = struct.unpack_from("<hh", built[obj], 2)
+        self.assertEqual((232 - dx, 1112 - dy), (224 - ax, 1119 - ay))
+        self.assertEqual(sequelicons.decode(stock["BMP ", 3542]), sequelicons.decode(built["BMP ", 1617], 3))
+        self.assertEqual(built[obj][:2] + built[obj][6:], stock[obj][:2] + stock[obj][6:])
+        self.assertNotIn(obj, ravfigures.object_chunks({**stock, obj: built[obj]}))
+        later = ravfigures.load()
+        later = {**later, "objects": [*later["objects"], (1017, 3542, 1617)]}
+        replacement = ravfigures.object_chunks(stock, later)[obj]
+        self.assertEqual(struct.unpack_from("<H", replacement, ravfigures.PICTURE)[0], 1617)
+        self.assertEqual(replacement[2:6], stock[obj][2:6])
+
     def test_forest_sickbeds_share_the_rails_and_floor_contact(self):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             stock = gff.read_gff(f.read())
@@ -457,7 +474,7 @@ class GameFileTests(unittest.TestCase):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             own = gff.read_gff(f.read())
         made = ravfigures.object_chunks(own, data)
-        self.assertEqual({i for kind, i in made if kind == "OJFF"}, {i for i, _, _ in data["objects"]} | {3530})
+        self.assertEqual({i for kind, i in made if kind == "OJFF"}, {i for i, _, _ in data["objects"]} | {1017, 3530})
         merged = {**own, **made}
         bad = []
         for (kind, pic), script in merged.items():  # (every step of a script the figures bring, on a drawing there is)

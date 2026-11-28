@@ -92,7 +92,8 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 1510,Mosaic bust and pedestal,Finali displayed the hand mirror in play. Retain current height,,03C:1
 1511,Mosaic bust and pedestal,Khildril before breaking seen in play. Retain current height,,03C:1
 1512,Mosaic bust and pedestal,Khildril in pieces on his stand seen in play. Retain current height,,03C:1
-1617,"Seats, loom and restraints",Reviewed at current scale,1617-kovar.zip,043:1
+1608,Crypt stone coffins and lid pieces,Both drawings checked at all four sites. Using a closed sarcophagus woke its occupant,,043:4
+1617,Kovar in wall shackles,All three captive poses checked. The released figure leaves aligned wall plates,1617-kovar.zip,043:1
 1716,Elemental gate capstone,Retain height on the gate supports in both temple layouts,,044:2
 1717,Elemental gate capstone,Retain height on the gate supports in both temple layouts,,044:2
 1718,Elemental gate capstone,Retain height on the gate supports in both temple layouts,,044:2
@@ -101,7 +102,7 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 1721,Elemental ritual statue,Retain height through the artifact placement sequence pending live check,,044:2
 1722,Elemental ritual statue,Retain height through the artifact placement sequence pending live check,,044:2
 1723,Elemental ritual statue,Retain height through the artifact placement sequence pending live check,,044:2
-2016,Key under the green table and neighboring seat,Retain height and sightline to the key in Jumah’s office,,043:1
+2016,Key beside Jumah’s table,Picking up the key was challenged before cooperation and succeeded with the cooperation flag set,,043:1
 2050,"Tables, counters and benches",Lowered and placements reviewed,,033:2
 2166,Thick camp cushions,Lowered cushion edges and reviewed all placements around the seated figure and in other tents,,03B:3
 2167,Thick camp cushions,Lowered cushion edges and reviewed all placements around the seated figure and in other tents,,03B:2
@@ -209,6 +210,16 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 2980,Freestanding shelves,Removed bare rows between boards and beneath the shelf. All occupied rows retain their original pixels,,033:4 03D:1
 2981,Freestanding shelves,Removed bare rows between boards and beneath the shelf. All occupied rows retain their original pixels,,03D:1
 2982,Freestanding shelves,Removed bare rows between boards and beneath the shelf. All occupied rows retain their original pixels,,033:2 03D:1
+3002,Pale stone coffin with lifted lid,Retain the original width and depth of the stone rim,,043:1
+3003,Pale open coffin with bones,Retain the original width and depth of the stone rim,,043:1
+3004,Stone bier with skeleton relief,Keep the end piece joined to the horizontal slab,,043:1
+3005,End piece of the stone bier,Keep the end piece joined to the horizontal slab,,043:1
+3037,Carved sarcophagus holding the staff,Using the carved sarcophagus yielded the staff and left an open stone rim,,043:1
+3040,Dark stone sarcophagus facing right,Retain the original width and depth of the stone rim,,043:2
+3041,Dark stone sarcophagus facing left,Retain the original width and depth of the stone rim,,043:1
+3042,Dark pedestal beside the staff tomb,Retain silhouette and plinth at both placements in the tiled rooms,,043:2
+3043,Armoured stone statue on plinth,Retain silhouette and plinth at both placements in the tiled rooms,,043:2
+3045,Open coffin with skeleton,Retain the original width and depth of the stone rim,,043:2
 3072,Headquarters beds,Lowered and reviewed in the intact and ruined rooms with their separate pillows,,033:2
 3073,Loose pillow against torn bedding,Both placements lowered 11 pixels to follow the bed,,033:2
 3074,Floor pillow,Reviewed beside damaged beds and retained on the floor,,033:2
@@ -216,6 +227,7 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 3114,Food tray,Retain the floor footprint and both handles alongside the jugs and goblets,,03B:1
 3115,Gold jug,Retain the handle and open mouth at game size,,03B:2
 3116,Goblet,Retain the bowl and narrow stem at game size,,03B:5
+3121,Green candle stand,Retain the full candle tips and pedestal at game size,,043:2
 3172,Yuan-ti jar and bowls,82% height and distinct rim and contents checked in DOSBox,,036:1
 3173,Yuan-ti jar and bowls,82% height and distinct rim and contents checked in DOSBox,,036:1
 3174,Yuan-ti jar and bowls,82% height and distinct rim and contents checked in DOSBox,,036:1
@@ -248,6 +260,7 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 3527,"Tables, desks and benches",Retain floor display at current depth,,03D:1
 3528,"Tables, desks and benches",Retain floor display at current depth,,03D:1
 3529,"Tables, desks and benches",Retain floor display at current depth,,03D:1
+3542,Empty wall shackles,Limbo object 1017 replaces Kovar in the Crypt. Offset the empty drawing to preserve both wall plate positions,,0FF:1
 3554,Storage jars and sacks,Earlier redraw checked against stock at the Yuan-ti storeroom in DOSBox,,032:6 033:2 036:1 03D:1 045:1
 3555,Mine storage surroundings,Earlier redraw reviewed beside the mine pile and checked against stock in the Yuan-ti storeroom in DOSBox,,032:1 036:1 039:2 03D:1 045:1
 3558,Barrels with sacks,Lowered to 82% at five placements to keep both lids visible over the wall in Tyr,,032:2 039:1 03D:1 045:1
@@ -284,16 +297,21 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 3797,Broken crates,Lowered to 82% and reviewed as two piles with their pottery,,033:2
 3798,Broken crates,Lowered to 82% and reviewed as two piles with their pottery,,033:2
 3807,Pot on broken crate,Moved down 15 pixels with the storeroom crate,,033:1
-3824,Crypt tables and seats,Lowered and reviewed in the barracks rooms,,043:1
-3825,Crypt tables and seats,Lowered and reviewed in the barracks rooms,,043:1
-3826,Crypt tables and seats,Lowered and reviewed in the barracks rooms,,043:1
-3828,Crypt tables and seats,Lowered and reviewed in the barracks rooms,,043:1
-3829,Crypt tables and seats,Lowered and reviewed in the barracks rooms,,043:2
-3830,Crypt tables and seats,Lowered and reviewed in the barracks rooms,,043:1
-3831,Key under the green table and neighboring seat,Retain height and sightline to the key in Jumah’s office,,043:1
-3832,Key under the green table and neighboring seat,Retain height and sightline to the key in Jumah’s office,,043:1
-3835,Crypt beds,Lowered and reviewed at all four placements,,043:2
-3836,Crypt beds,Lowered and reviewed at all four placements,,043:2
+3818,Low coal bowl,Retain the visible coals and their support at game size,,043:3
+3819,Black pedestal coal bowl,Retain the visible coals and their support at game size,,043:3
+3820,Green pedestal coal bowl,Retain the visible coals and their support at game size,,043:2
+3821,Black candle stand,Retain the full candle tips and pedestal at game size,,043:3
+3822,Wide candle stand,Retain the full candle tips and pedestal at game size,,043:1
+3824,Crypt tables and seats,Earlier squash verified against stock at every barracks placement in DOSBox,,043:1
+3825,Crypt tables and seats,Earlier squash verified against stock at every barracks placement in DOSBox,,043:1
+3826,Crypt tables and seats,Earlier squash verified against stock at every barracks placement in DOSBox,,043:1
+3828,Crypt tables and seats,Earlier squash verified against stock at every barracks placement in DOSBox,,043:1
+3829,Crypt tables and seats,Earlier squash verified against stock at every barracks placement in DOSBox,,043:2
+3830,Crypt tables and seats,Earlier squash verified against stock at every barracks placement in DOSBox,,043:1
+3831,Green stool beside Jumah’s key,Retain the table and seat. The silver key remains visible and reachable,,043:1
+3832,Green table beside Jumah’s key,Retain the table and seat. The silver key remains visible and reachable,,043:1
+3835,Crypt beds,Earlier squash verified against stock at every barracks placement in DOSBox,,043:2
+3836,Crypt beds,Earlier squash verified against stock at every barracks placement in DOSBox,,043:2
 3866,Generoe in his rocking chair,Three occupied poses played in DOSBox at home. The empty pose was staged,3866-generoe-chair.zip,041:1
 3870,Red chairs,All listed placements checked against stock in DOSBox at matching cameras. Kept the lowered proportions,,041:2
 3871,Footstool beside the red chair,All listed placements checked against stock in DOSBox at matching cameras. Kept the lowered proportions,,041:1

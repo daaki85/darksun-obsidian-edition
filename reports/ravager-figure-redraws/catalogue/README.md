@@ -931,7 +931,7 @@ Ours: restyled.
 
 ![Kovar in all three captive poses, beside the original and the Shattered Lands human man](img/1617-kovar-redraw-comparison.gif)
 
-The two wall plates stay fixed as the chains follow his wrists. The separate empty-shackle frame matches the original pixel for pixel. All four frames passed an archive round trip with the original dimensions, placement anchor and script. A live in-game test is pending. [Game-size animation](img/1617-kovar-redraw-native.gif) · [Empty shackles](img/1617-kovar-redraw-empty.png) · [Approved game resource](proposals/1617-kovar.zip)
+The two wall plates stay fixed as the chains follow his wrists. The separate empty-shackle frame matches the original pixel for pixel. All three captive poses matched the native Crypt captures. Freeing Kovar uses a separate empty-shackles object. Its corrected drawing offset keeps both plates on the wall. [Crypt rescue comparison](../../ravager-furniture/crypt-kovar-shackles.png) [Game-size animation](img/1617-kovar-redraw-native.gif) · [Empty shackles](img/1617-kovar-redraw-empty.png) · [Approved game resource](proposals/1617-kovar.zip)
 
 ![1617 playing](img/1617.gif)
 

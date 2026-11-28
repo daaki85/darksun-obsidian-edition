@@ -247,6 +247,7 @@ map position. Nothing is built for it yet.
 - Wake of the Ravager, Mines 3 dining room and Elderbrain chamber. No rest-water source identified during the [encounter checks](logs/2026-11-27-ravager-mines-diners-and-elderbrain.md).
 - Wake of the Ravager, El’s Temple scribe’s desk and the Mines 3 chest chamber. No water source identified in either room during the [basin and chest playtest](logs/2026-11-27-ravager-basin-and-chests.md).
 - Wake of the Ravager, Mines 1 (38h), bedroom beside the worktable. No water source identified during the [bed placement check](logs/2026-11-27-ravager-furniture-joins.md).
+- Wake of the Ravager, Crypt. The late portal puzzle has a font for making a rune with the staff. Drinking or refilling from it remains unverified. [Crypt playtest](logs/2026-11-28-ravager-crypt-shackles.md)
 - Wake of the Ravager, Cloud. Two clay jars stand outside Melantha’s hut. A jug is painted on the table indoors. Their use as drinking-water sources is unverified. [Cloud playtest](logs/2026-11-28-ravager-cloud-hut.md)
 - Wake of the Ravager, Jann camp. Two gold jugs and five goblets stand around the tray and cushions in the Sultan’s tent. Their use as a drinking-water source is unverified. [Jann playtest](logs/2026-11-28-ravager-jann-baskets-and-wagon.md)
 - Wake of the Ravager, Mines 2. The western storeroom contains barrels, sacks and jars. No usable drinking-water source was identified there. [Storage room and railheads](logs/2026-11-28-ravager-mines2-rail-and-storage.md)

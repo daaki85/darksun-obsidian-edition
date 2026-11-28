@@ -7,7 +7,7 @@ OBJEX.GFF's pictures (BMP), combat pictures (CBMP) and scripts (SCMD); RESOURCE.
 cinematic, the drakes and the Elderbrain tank; RGN03A.GFF's dining-room table (ETAB 58: the Mines3 dining room's furniture,
 placed again for its smaller pictures). manifest.json names them, and the 32 objects (OJFF) moved to another
 picture (the greater elementals' own, and the people given a figure of their own) as "object, the game's
-picture, the new one". The empty temple throne takes the drawing offset for its lowered bowl.
+picture, the new one". The empty temple throne and Kovar’s empty shackles have drawing offsets for their scripted replacements.
 The rest of each file is the player's own, as the game ships it.
 
   * object_chunks(CHUNKS): the chunks for the Loader's OBJEX2.GFF (ravager.objects_fixed, unless SKIP is
@@ -178,6 +178,19 @@ def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks
         rec = bytearray(record)
         struct.pack_into("<hh", rec, 2, 37, 58)
         out[throne] = bytes(rec)
+    # Releasing Kovar replaces object 191 at (224, 1119) with the shackles at
+    # the centre of his tile, (232, 1112). Keep the wall plates at their old position.
+    shackles = ("OJFF", 1017)
+    record = chunks.get(shackles, b"")
+    if (shackles not in out and ("BMP ", 1617) in out
+            and ("BMP ", 3542) in chunks and ("BMP ", 3542) not in out
+            and len(record) >= PICTURE + 2
+            and struct.unpack_from("<H", record, PICTURE)[0] == 3542
+            and struct.unpack_from("<hh", record, 2) == (31, 52)
+            and ("SCMD", 3542) not in chunks and ("SCMD", 3542) not in out):
+        rec = bytearray(record)
+        struct.pack_into("<hh", rec, 2, 39, 45)
+        out[shackles] = bytes(rec)
     return out
 
 
