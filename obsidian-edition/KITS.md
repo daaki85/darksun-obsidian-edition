@@ -603,8 +603,9 @@ button and KIT page, in the sequel's own letters, and a human with no kit is ask
 DUAL on the same menu. There a kit chosen goes with the character as it does here, a Battle
 Mage's, Arcanist's or Mind Warrior's hit points and PSP rolled again as its kit is chosen or taken
 back (and its range of hit points the kit's, for a click on CON and on EDIT); what the sequel
-doesn't do yet: the Elementalist's second sphere, and EDIT giving a kit back after its classes are
-changed and changed back ([Wake of the Ravager](RAVAGER.md)).
+doesn't do yet: EDIT giving a kit back after its classes are changed and changed back
+([Wake of the Ravager](RAVAGER.md)). The Elementalist's second sphere is chosen there as here (below:
+since 2026-11-28).
 
 The Healer is a water cleric's: its row is greyed unless WATER is the sphere
 marked (take back the game's AIR and mark WATER, then open KITS). Taking WATER

@@ -10263,6 +10263,7 @@ probe_wp_class:
         je .same
         mov [cs:wp_classes_seen], eax
         mov byte [es:bx + KIT_BYTE], 0
+        and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
 .same:  pop bx
         pop es
         pop eax
@@ -17934,6 +17935,7 @@ kit_stale:
         cmp eax, [cs:wp_classes_seen]
         je .out
         mov byte [es:bx + KIT_BYTE], 0
+        and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
         mov bx, sp
         les bx, [ss:bx + 12]            ; (the INT's return, in the overlay, past CX and the call)
         mov ax, [es:bx + CR_MEMBER_SEG]

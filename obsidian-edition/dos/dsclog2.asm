@@ -4344,10 +4344,12 @@ spell_level:
         jmp .next
 .ret:   pop bx
         ret
+section tail                            ; (the messages: the tail's, TAIL_SEG, pushed as the far text)
 learn_failed_text db 'YOU FAIL TO LEARN THE SPELL', 0
 learn_full_text   db 'TOO MANY SPELLS OF THAT LEVEL', 0
 learn_unread_text db 'YOU CAN NOT READ THE SCROLL', 0
 learn_not_its_text db 'THAT IS NOT A SHINOBI SPELL', 0
+section image
 lm_ip dw 0
 lm_cs dw 0
 lm_fl dw 0
@@ -4373,7 +4375,7 @@ learn_said:
         pop bx
         pop es
         mov byte [cs:learn_msg], 0
-        push cs
+        push word [cs:tail_seg]
         push word [cs:lm_text]
         jmp learn_back
 .game:  push ds
@@ -4390,7 +4392,7 @@ learn_refused:
         cmp byte [cs:learn_msg], LEARN_NOT_ITS
         jne .game
 .said:  mov byte [cs:learn_msg], 0
-        push cs
+        push word [cs:tail_seg]
         push word [cs:lm_text]
         jmp learn_back
 .game:  push ds
@@ -15131,6 +15133,7 @@ cr_kit_stale:
         cmp byte [es:bx + KIT_BYTE], 0
         je .out
         mov byte [es:bx + KIT_BYTE], 0
+        and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
         mov ax, ds
         add ax, USE_WHO_SEG
         mov es, ax
@@ -17241,7 +17244,8 @@ spared_count dw 0               ; (Hold or Charm Person spared so)
 ; - KP_RACE (site 68, "add sp,6", 6B191h: PROBE_RACE_PANEL): a new race or sex, the panel the right one;
 ; - KP_OPEN (site 69, "mov byte [1C96h],0FFh", 6D891h: SL's CR_OPEN's place): the screen opening.
 ; A kit's own hit die or PSP rolled again on its choice: KIT_ROW's KIT_REROLL (KIT PSP COSTS ... AND CASTING
-; AFTER A HIT). Not here (DSCLOG's, for rules the sequel hasn't yet): the THAC0 shown again, the Elementalist's second sphere (EL_*), EDIT's kit given
+; AFTER A HIT); the Elementalist's second sphere chosen on the spheres' page: the tail's EL_CLICK and EL_REMARK
+; (2026-11-28). Not here (DSCLOG's, for rules the sequel hasn't yet): the THAC0 shown again, EDIT's kit given
 ; back after its classes are changed and changed back (ED_*), the age and weapon specs (CR_AGE,
 ; CR_WEAPONS).
 KP_DISC_ID   equ 19504              ; (the game's windows: SL's 3012, 3013)
@@ -17357,6 +17361,7 @@ kp_disc_win:
         cmp word [CR_EDITING], -1
         jne .kept               ; (EDIT: the member's own)
 .clear: mov byte [es:bx + KIT_BYTE], 0
+        and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
 .kept:  pop eax
         pop bx
         pop es
@@ -17541,6 +17546,7 @@ kp_class:
         mov [cs:wp_classes_seen], eax
         je .same                ; (the first look: as they are)
         mov byte [es:bx + KIT_BYTE], 0
+        and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
 .same:  pop bx
         pop es
         pop eax
@@ -17568,6 +17574,10 @@ kp_class:
         jz .out
         les bx, [WP_SPHERE]
         mov ax, [es:bx + 8]
+        cmp ax, KIT_SPHERE_ID   ; (the spheres: an Elementalist's marked again, EL_MARKS)
+        je .spheres
+        cmp ax, KP_SPHERE_ID
+        je .spheres
         sub ax, KIT_WIN_ID
         cmp ax, KIT_GROUPS
         jae .out
@@ -17587,6 +17597,11 @@ kp_class:
 .back:  mov ax, WP_BACK
         call wp_page_button
         jmp .done
+.spheres:
+        sti
+        push word el_remark     ; (EL_REMARK, the tail's)
+        call tail_call
+        jmp .out
 .marks: call kit_marks
 .done:  pop es
         popad
@@ -17679,7 +17694,7 @@ wp_click:
         cmp byte [cs:wp_from], 1    ; (a kit page's button, in the spheres' routine)
         jne .game
         cmp ax, WP_BACK
-        jb .game
+        jb .sphere
         cmp ax, MULTI_ROW + 3 * (KIT_GROUPS - MULTI_FIRST + 1)
         jae .game
         sti
@@ -17688,6 +17703,12 @@ wp_click:
         call wp_page_button
         pop es
         popad
+        jmp .end
+.sphere:                        ; a sphere's row: an Elementalist's second (EL_CLICK, the tail's)
+        sti
+        push word el_click
+        call tail_call
+        jnc .game
         jmp .end
 .kits:  sti                     ; KITS: from the disciplines or the spheres
         pushad
@@ -17944,6 +17965,153 @@ kit_marks:
 ; HEALER_BARRED: CF set if row DL (1-3) of creation class AL's kit page (KIT_CLASS's number) is the
 ; Healer's and the sphere marked (WP_SPHERE_MASK) isn't water's. Registers kept.
         SHARED_healer_barred
+
+; The Elementalist's second sphere on the creation panel, as DSCLOG's EL_CLICK, EL_REMARK and EL_MARKS (2026-11-28;
+; DSCLOG's comments say how): kept in the tail (TAIL CODE: CS the tail's, GS the segment's), reached by TAIL_CALL.
+EL_ROW     equ 0x7FA                ; (the spheres' rows: AIR, EARTH, FIRE, WATER)
+section tail
+; EL_CLICK (WP_CLICK's): button AX of the spheres clicked (DS the game's): CF set if it was an Elementalist's
+; second sphere, taken or taken back, and the game is to do nothing; its own taken back (the game's), the second
+; cleared too. A Healer's kit is taken back by another sphere (the sheet's KIT_OPEN), the click the game's.
+; Registers kept.
+el_click:
+        cmp ax, EL_ROW
+        jb .no
+        cmp ax, EL_ROW + 3
+        ja .no
+        pushad
+        push es
+        push gs
+        call seg_gs
+        mov si, ax
+        sub si, EL_ROW
+        push word kit_made
+        call seg_call
+        cmp al, KIT_HEALER
+        je .healer
+        cmp al, KIT_ELEMENTALIST
+        jne .game
+        les bx, [WP_CREATION]
+        mov ax, [WP_SPHERE_MASK]
+        mov cx, si
+        mov dx, 0x80
+        shr dx, cl
+        or ax, ax
+        jz .own                 ; (none chosen: the game's, its own)
+        test ax, dx
+        jnz .own                ; (its own: taken back)
+        inc si
+        mov ax, si
+        mov ah, [es:bx + SPHERE2]
+        and ah, SPHERE2_MASK
+        cmp ah, al
+        jne .put
+        xor al, al              ; (the second again: taken back)
+.put:   and byte [es:bx + SPHERE2], ~SPHERE2_MASK
+        or [es:bx + SPHERE2], al
+        call el_marks
+        stc
+        jmp .out
+.healer:
+        les bx, [WP_CREATION]
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN
+        jmp .game
+.own:   and byte [es:bx + SPHERE2], ~SPHERE2_MASK
+.game:  clc
+.out:   pop gs
+        pop es
+        popad
+        ret
+.no:    clc
+        ret
+; EL_REMARK (KP_CLASS's, the spheres up): an Elementalist's rows as EL_MARKS has them. Registers kept.
+el_remark:
+        pushad
+        push es
+        push gs
+        call seg_gs
+        cmp word [gs:wp_button_fn + 2], 0   ; (the window routines not yet read from the overlay)
+        je .out
+        push word kit_made
+        call seg_call
+        cmp al, KIT_ELEMENTALIST
+        jne .out
+        cmp word [WP_SPHERE_MASK], 0
+        je .out
+        call el_marks
+.out:   pop gs
+        pop es
+        popad
+        ret
+; EL_MARKS: the spheres' rows (the page, WP_SPHERE) all in use, its own sphere's and its second's marked, the
+; others not. GS the segment's.
+el_marks:
+        les bx, [WP_CREATION]
+        mov dx, [WP_SPHERE_MASK]
+        mov cl, [es:bx + SPHERE2]
+        and cl, SPHERE2_MASK
+        jz .draw
+        dec cl
+        mov ax, 0x80
+        shr ax, cl
+        or dx, ax
+.draw:  mov bx, EL_ROW
+        mov si, 0x80
+        mov cx, 4
+.row:   mov ax, bx
+        push 0
+        call el_op
+        test dx, si
+        jz .open
+        push 2
+        call el_op
+        push 1
+        jmp .mark
+.open:  push 3
+        call el_op
+        push 0
+.mark:  call el_mark
+        inc bx
+        shr si, 1
+        loop .row
+        ret
+; EL_OP and EL_MARK: WP_BUTTON_OP and WP_MARK (the segment's) for the tail: GS the segment's.
+el_op:
+        push bp
+        mov bp, sp
+        pusha
+        push word [bp + 4]
+        push word 0
+        push ax
+        push dword [WP_SPHERE]
+        call far [gs:wp_button_fn]
+        add sp, 10
+        popa
+        pop bp
+        ret 2
+el_mark:
+        push bp
+        mov bp, sp
+        pusha
+        push es
+        push word [bp + 4]
+        push dword [WP_MARK_WIN]
+        push word 0
+        mov bx, 4
+        sub bx, cx
+        shl bx, 1
+        mov es, [gs:wp_mark_seg]
+        mov ax, [es:bx + WP_MARK_TABLE]
+        inc ax
+        push ax
+        push dword 0xDA0001
+        call far [gs:wp_mark_fn]
+        add sp, 0x0E
+        pop es
+        popa
+        pop bp
+        ret 2
+section image
 
 kit_title  db 'KITS', 0
 kit_keep   db 0                 ; 1 while the panel goes back to the disciplines (the kit kept)
