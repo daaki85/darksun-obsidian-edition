@@ -815,7 +815,7 @@ thief skills, movement and initiative.
 | Battle Dancer, Shadowblade, Military Scout, Ghetto Fighter, Wayfinder | whole |
 | Wilderness Avenger | whole: to hit, damage, hiding, its Cause Wounds stronger, no healing spells |
 | Rescuer | whole: movement, from behind, no shield, cures 1 more a die |
-| Spellarcher | in part ([the kit's entry](#spellarcher-in-wake-of-the-ravager)): its spell arrows made on the USE screen out of a fight (a button for each touch spell it knows, one arrow and one slot a press, stacked to 24) and those brought along cast on a hit at its preserver level and are +1 to +3 by it, a new one's 24 of each touch spell's it picked, its Fine Bow (+1 to hit), no armour; the touch spell's cast sound as one is made; another member refused them, and any it carries go back to it out of a fight |
+| Spellarcher | whole, with Shattered Lands found too, whose pictures the spell arrows use ([the kit's entry](#spellarcher-in-wake-of-the-ravager)): its spell arrows made on the USE screen out of a fight and cast on a hit at its preserver level, its Fine Bow, no armour |
 | Poisoner | whole: each hand's first melee hit a fight poisons (a weapon with a spell of its own casts that instead), its weapon spec and gear limits |
 | Spirit Caller | whole: its cleric spells 2 levels higher under the open sky, 1 lower under a roof |
 | Wasteland Seer | whole: its druid spells' level and its powers' PSP costs by the sky |

@@ -373,3 +373,4 @@ schedules and diffs a log made or used.
 | [2026-11-28-ravager-furniture-cam.py](files/2026-11-28-ravager-furniture-cam.py) | [The same](2026-11-28-ravager-furniture-remaining.md): the sequel's camera on a map spot |
 | [2026-11-28-ravager-placements.py](files/2026-11-28-ravager-placements.py) | [The same](2026-11-28-ravager-furniture-remaining.md): a sequel region's stock placements in a rectangle, with pictures |
 | [2026-11-28](2026-11-28-ravager-item-powers.md) | Wake of the Ravager's own item powers (140h-147h) on a member: Promere's chest's movement, a movement +6, CON +3, STR at least 24, and a held weapon's score not counting |
+| [2026-11-28](2026-11-28-docs-audit-pictures.md) | Docs audit, round four: the creation screen's two pictures, Gerakis's inventory and `gear.png` retaken for the paintings, the small party figures and the outfits' colours; which pictures those changes date |
