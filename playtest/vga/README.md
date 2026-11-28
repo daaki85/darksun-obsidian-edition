@@ -3,7 +3,7 @@
 Small DOS programs that check what DOSBox 0.74-3's emulated VGA and S3 card allow. They don't
 need the game. Build each one with `nasm -f bin X.asm -o X.COM`, then run it in DOSBox with
 `machine=svga_s3` and `vmemsize=8`. A space moves to the next step. Grab the window with
-`import -window` (the run in RESEARCH.md's "Zooming the view" used Xvfb :77, so it never met the
+`import -window` (the run in [RESEARCH-PICTURES.md's "Zooming the view"](../RESEARCH-PICTURES.md#zooming-the-view-vga-tests-2026-11-19) used Xvfb :77, so it never met the
 game's :55).
 
 | Program | Steps | Result |
