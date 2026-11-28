@@ -57,7 +57,7 @@ and some of the sequel's own bugs mended: [In Wake of the Ravager](#in-wake-of-t
 | **Negative Plane Protection** | Saved as against Vampiric Touch, which allows no save, so it never stopped anything | A save against paralysis, poison and death, as AD&D's against death magic: saved, the undead's touch is stopped and it takes 2d6 |
 | **Scare**'s save | No one saved, of any level (a 7th-level fighter was Scared): its record allowed no save, so the save code's rules for it never ran; and those asked for an elf or half-elf priest as one creature of both races | 6th level and up always save, as the game's code means; below 6th level creatures can't save (whatever the Options: the fix below makes "can't save" fail), but an elf or half-elf priest saves as usual |
 | **"Can't save"** (Chaos for all but warriors, Cloudkill on the weak, Scare below 6th level, Color Spray with the manual's spells) | The saving throw compared its total with the number needed unsigned, so the −100 for "can't save" made a total such as −85, read as 171: the creature always saved | "Can't save" fails, even on a natural 20 (the game took a natural 20 as a save before adding anything; the patched game adds the modifiers first: [the game's saving throws](HOW-THE-GAME-WORKS.md#the-games-saving-throws)) |
-| **Saves that stop improving** | Each save improved by a step a level, but never by more than the table's last row, AD&D's best save taken as the most it could improve by: a warrior stayed at 11/11/11/13/11 from 10th level, and no save of any class went below 8 | The Player's Handbook's saves by class group and level ([the table](PLAYER-GUIDE.md#saving-throws)): a 12th-level fighter 7/9/8/8/10, a 17th 3/5/4/4/6 |
+| **Saves that stop improving** | Each save improved by a step a level, but never by more than the table's last row, AD&D's best save taken as the most it could improve by: a warrior stayed at 11/11/11/13/11 from 10th level, and no save of any class went below 8 | The Player's Handbook's saves by class group and level ([the table](PLAYER-GUIDE.md#saving-throws)): a 12th-level fighter 7/9/8/8/10, a 17th 3/5/4/4/6, and none under 2 (with CON's bonus a high-level dwarf or halfling warrior's would go under 0). A loaded party's saves are worked out again at once, so a game saved before the fix needs no level up |
 | **A psionicist's saves** | A thief's: the game puts psionicists and thieves in one group, at the best level of either | Dark Sun's psionicists' table (a 9th-level psionicist 11/11/8/13/12, where a thief has 11/10/10/14/11); a psionicist/thief the better of its two classes' for each save |
 | **Cloak of Bravery** | Its +4 on saves against fear asked for a mark no spell had, so it never applied | +4 against Scare, Fear, Cause Fear and Insect Plague (and a Cloak of Fear's), and the new [Spook](FEATURES.md#new-wizard-spells) |
 
@@ -87,6 +87,7 @@ and some of the sequel's own bugs mended: [In Wake of the Ravager](#in-wake-of-t
 | **Missiles from behind** | An arrow or a sling stone counted as from behind by the target's facing, at any distance: +2 to hit, and the target's DEX and shield lost, for a whole room's width (a ranger's three arrows each) | Only melee is from behind by the target's facing; a missile counts so only as a hidden archer's shot, "unseen" ([hiding in shadows](FEATURES.md#hiding-in-shadows-to-backstab)) |
 | An archer whose **quiver runs dry** | A shot was cut to the arrows left, and that cut-down count of shots made counted as the whole round's: an archer who killed its target with its last arrow, a shot still due, lost the rest of its turn, where a kill lets anyone go on (walk, ready more arrows, strike again) | A party member's turn goes on after such a kill as after any other; a shot is still made only with an arrow |
 | A **thri-kreen's claws and bite** | Crushing, as the game makes every unarmed attack, so a creature crushing weapons can't hurt (a mastyrial) was safe from them | Edged: they cut, for a thri-kreen in the party ([Erdlu Claw](FEATURES.md#new-wizard-spells)'s talons too) |
+| **F10** on a party member **held or stuck** (Paralyzed, Stuck) | The game's own key put the member back on the square its turn began on, with its points, as if it could still move | Does nothing for such a member: it stays where it is (always on, whatever [F10's switch](FEATURES.md#f10-takes-a-whole-move-back)) |
 | The **fire elementals** | The resistances the wrong way round: the fire elemental hurt by +1 weapons, the lesser one only by +2 and by fire | The fire elemental needs +2 weapons and the lesser one +1, as the clue book has them, and neither takes anything from fire |
 
 ### Who turns up, and how
@@ -96,7 +97,6 @@ and some of the sequel's own bugs mended: [In Wake of the Ravager](#in-wake-of-t
 | The game's **people's weapons and armour** | Carried in their packs until each one's first action in a fight: until then AC 10, armour unworn, no weapon in the Look box; anyone hit before acting (an opening blow, a backstab, the first round) met no armour | Worn and in hand as they come on the map, as the game puts them on: the best weapon in the main hand, a shield or a second weapon in the other, a bow and its arrows, armour and a helm. Each counts by the same rules as the party's (and what else the mod puts on them: [the people's other gear](FEATURES.md#the-games-bugs-fixed)) |
 | **Random monsters** (a vanishing body, a survivor's warning) | How many came was worked out from the wrong monster's strength: the next one on the region's list | Worked out from the monster that comes: 1 to 6, fewer of the strong ones |
 | A fight's **music** | An attack that starts a fight asks for the music level the region gives its creature, but read it with the wrong step, so every creature but the region's first got another's level | The creature's own level (found by yuan-ti) |
-| A **long script** (more than 10,000 bytes) | Fixed there too (2026-11-28): the sequel's buffer is as big as Shattered Lands' (11,776 bytes; its longest script is 9,985) |
 
 ### Resting
 
@@ -132,6 +132,7 @@ and some of the sequel's own bugs mended: [In Wake of the Ravager](#in-wake-of-t
 | The game's **Sling +1** | A blank icon (its picture is missing from the game's data) | The Sling's, with a glow |
 | The game's **Great Axe +3** (the Army Commander's) | Its type had no material, as a ring's: its name showed none, and no sphere's cleric could wield it | Metal, as its icon's grey and teal head and its weight have it: "Metal Great Axe +3" |
 | The game's **Quicksilver Glove** | Its type had no material, which the game read as wood: it fought at -3 to hit and -2 damage | Leather, as the Chameleon Gloves are: "Leather Quicksilver Glove", 1D6+2 |
+| The game's **leather chest armour** | Weighed 75 lb, five times AD&D's whole suit of leather (no rule reads it, so nothing played differently) | 9.6 lb, as in Wake of the Ravager |
 | The **air cleric's daggers** | None: no dagger in the game listed the air cleric among those who may use it, though its sphere allows daggers | Every dagger lists it ([how](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items)) |
 
 ## Screens and memory
@@ -218,7 +219,7 @@ to be read for it.
 | **Negative Plane Protection** | Fixed there too (the save as against paralysis, poison and death); not yet seen in play |
 | **Scare**'s save | Fixed there too, and an elf or half-elf priest saves as usual (2026-11-28; played: an elf druid of 3rd level saved) |
 | **"Can't save"** | Fixed there too (played), and a natural 20 no longer saves against it: the modifiers are added first, as in Shattered Lands (2026-11-28) |
-| **Saves that stop improving** | Fixed there too: the sequel held its saves at the table's last row, a bug of its own (below) |
+| **Saves that stop improving** | Fixed there too: the sequel held its saves at the table's last row, a bug of its own (below); none under 2, and worked out again at a load, as in Shattered Lands |
 | **A psionicist's saves** | Fixed there too: Dark Sun's psionicists' table in both games |
 | **Cloak of Bravery** | Fixed there too |
 | **Mirror Image** | Fixed there too (played), and Reflected Image's half the time with the sequel's [new spells](RAVAGER.md) |
@@ -248,9 +249,10 @@ to be read for it.
 | A **New** character's thief skills | Fixed there too (2026-11-28): 23 of Shattered Lands' 24 tests (the 24th's code isn't in the sequel) |
 | **Thief skills**' equipment penalty | Fixed there too |
 | A thief skill rolled **for the whole party** | Fixed there too |
-| Items that raise or lower an **ability score** | Not needed: the sequel counts only items worn (played: a WIS item in the pack gave nothing, worn it gave +2) |
+| Items that raise or lower an **ability score** | Not needed for the pack: the sequel counts only items worn (played: a WIS item in the pack gave nothing, worn it gave +2). But it left out a **weapon in a hand**, which Shattered Lands counts: fixed there too (2026-11-28; played: a longsword of INT +3 in the right hand took INT 18 to 21, a dagger of CHA +1 in the left CHA 18 to 19) |
 | The **gladiator's armour optimisation** | Fixed there too (played: Gerakis with his armour in the pack got none) |
 | The **air cleric's daggers** | Fixed there too |
+| The **leather chest armour**'s weight | Not needed: the sequel's weighs 9.6 lb |
 | **View Character's DAM line** with a weaker material | Fixed there too |
 | The **DAM lines** of a **hasted** or **slowed** character | Fixed there too (2026-11-28), by the sequel's own rule: Slowed or Impeded half, Hasted twice, Slowed first where both (played: a gythka's 1.5x line 3x Hasted, 0.5x Slowed) |
 | **What a scroll says** | Fixed there too, with the sequel's own message box (below) |
@@ -260,6 +262,8 @@ to be read for it.
 | **CHOOSE A SPELL**'s icons with more than 15 spells | Fixed there too (played: 17 icons in rows of six, centred) |
 | **Graphics disappearing in a busy area** | Fixed there too (played): SSI's note 2712 was written for this game |
 | A magic item's **glow in a shop** | Fixed there too |
+| **F10** on a held or stuck member | Fixed there too (a member Paralyzed, or under Cannot Move, stays where it stands) |
+| The **script buffer** (not a bug of either game's own scripts: room for the Loader's longer copies) | As big as Shattered Lands' there too (2026-11-28: 11,776 bytes; the sequel's longest script is 9,985) |
 
 ### The sequel's own bugs
 
@@ -269,6 +273,7 @@ Bugs of Wake of the Ravager that Shattered Lands hasn't, or that the port found 
 |---|---|---|
 | A new character's **hit points** | The creation screen rolled the hit dice, but the most hit points weren't worked out again: a new 7th-level fighter had 7/7 | The most hit points are the dice rolled plus CON's bonus a level, as Shattered Lands works them out |
 | A new character's **weapon hand** | The starting gear put a fighter's +1 long sword (and a cleric's, druid's, preserver's or psionicist's weapon) in the left hand, which swings once a round whatever the weapon specs, and a fighter's shield in the right | The weapon in the weapon hand and the shield in the left |
+| **Terrannus's hands** (the sequel's own party) | He started with his Shield +1 in the right hand and his Longsword +1 in the left, so he swung once a round whatever his specs | Swapped as a new game starts and once at each load, so a game under way is mended too (played: two long sword swings a round in the ambush) |
 | The **message box** (a scroll's YOU LEARN THE SPELL, a shop's I COULDN'T SELL THAT) | Never on screen: drawn and gone at once | Stays for the time the game's options set, as in Shattered Lands, and a click or a key closes it at once ([the sequel's messages](RAVAGER.md)) |
 | A **worn item's spell** | Never ended when the item came off: the test whether the item has a spell compared unsigned, so the spell's removal was skipped for every item | Ends as the item comes off, as in Shattered Lands |
 | **Saving throws** past the table | Held at the table's last row: a warrior at 11/11/11/13/11 from 10th level, and no save better than 8 | The Player's Handbook's saves by class group and level ([the level cap](RAVAGER.md)) |
@@ -289,6 +294,11 @@ Bugs of Wake of the Ravager that Shattered Lands hasn't, or that the port found 
 | **Water of Life** | Healed as Heal does | The target's wounds pass to the caster, who keeps at least 5 hit points, as Shattered Lands' Water of Life (with the manual's spells) |
 | **Spells of several shots** cast again | U (C, I) before the last shot started the spell again with fresh shots and never spent the slot: Hold Person over and over for one slot (the walkthrough's bugs) | The earlier cast is spent as the new one starts (Shattered Lands crosses the icons out instead; played with a control) |
 | The **intellect devourers** | Unharmed by any weapon, or by one under +3 (classes shared with the Obsidian Golem and a Scout), and spells as anyone | As the Monstrous Manual: only a +3 weapon or better harms one, for 1 point a hit; a spell does 1 point a die; Death Spell slays one a time in four, Power Word Kill always; Protection from Evil keeps one from touching its wearer. Known by name, so a game saved where they stand gets the rules too (played on the ambush's Draxans renamed as devourers) |
+| **Items' weights** | 71 of its 102 item types weighed nothing, though the program still reads weight as Shattered Lands' does: two heavy weapons could be held together, nothing said HEAVY, a great axe could backstab, and pockets ignored weight | Each weighs what it does in Shattered Lands, and those rules work again ([the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel)) |
+| The **Double Spear** | Given a range of 2 squares, which the game takes as a shot: once a round, DEX to hit and no STR damage | A range of 1, as Shattered Lands' double spear: it swings beside its foe at the warrior's rate |
+| The **club, bow and sling** | Of no material, so an earth or water priest (who may wield only some materials) was refused them | Shattered Lands' wood and leather |
+| **Characters brought from Shattered Lands** (SSI's own transfer, the item pairs in `ITEMS.BIN`) | 20 of Shattered Lands' weapons crossed as another material or kind (a bone Long Sword the sequel's obsidian one, the Great Axe +3 obsidian, the Polearm +1 a double spear, Terror Blade a stone dagger, Bloodwrath a metal sword); Draketooth and Dag's Dagger lost their STR +3 and CHA +1; the Helm of Might and the Belt of Might became a plain Helm +1 and a leather chest piece | Each weapon keeps its material and kind; Draketooth and Dag's Dagger keep their scores, the Helm of Might comes as the sequel's Helm +1 of STR +1 and the Belt of Might as its Belt of STR 24 ([taking the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)) |
+| **Quiet speech** | The game menu's SOUND EFFECT VOLUME starts at half, which the emulated Sound Blaster plays 16 dB (GOG's DOSBox) to 24 dB (DOSBox-X) under the recording, while the CD music plays at full: the narration was hard to hear under the music | Starts at full, the speech as loud as the music in both emulators; a volume set in the menu stays. (Shattered Lands, whose music is MIDI, starts a notch up in DOSBox-X alone, its effects as loud there as in GOG's DOSBox) |
 
 ## Saved games
 
