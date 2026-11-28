@@ -617,6 +617,7 @@ class GameFileTests(unittest.TestCase):
             from dsloader import ravshine
             shine = {("BMP ", ravshine.icon_of(own, s.obj)) for s in ravshine.SHINE}  # (the still magic items' icons)
             weighed = ravager.weighted_objects(own, ranges=True)  # (the objects' copies of their types, weighed as ALL 4)
+            weighed = {**ravager.devourer_objects(own), **weighed}  # (the intellect devourers' class: DEVOURER_CLASS)
             self.assertTrue(weighed)
             from dsloader import ravfigures
             figures = ravfigures.object_chunks(own)  # (the redrawn figures: their pictures and moved objects)
