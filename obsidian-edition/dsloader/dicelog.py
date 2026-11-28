@@ -282,6 +282,11 @@ MANUAL_STINK, MANUAL_NAUSEA = 11, 12
 # specialist's last swing turned on a second foe: +6 that foe, +8 the attacker, +0Ah the first target,
 # +0Ch 1 for the double spear's 1 less
 MANUAL_TRIP, MANUAL_SECOND = 13, 14
+# ... and Wake of the Ravager's intellect devourers (DSCLOG2's THE INTELLECT DEVOURERS): Death Spell on one
+# (+6 the devourer, +8 the d100, +0Ah 1 it works: on DEVOURER_CHANCE or less); a devourer's blow on a target
+# under Protection from Evil, kept at bay (+6 the target, +8 the devourer)
+MANUAL_DEVOURER, MANUAL_BAY = 15, 16
+DEVOURER_CHANCE = 25
 STINK_SAVES, STINK_UNDEAD, STINK_IMMUNE = 0, 1, 2
 # DSCLOG's rest (game.RULE_REST: REST_PRE, REST_HP, RS_REC): raw = what; a cast at rest (REST_CAST): its
 # frame +6 the caster, +8 the target, +0Ah the spell, +0Ch its slot's level (0 a psionic power), +0Eh the
@@ -3324,6 +3329,13 @@ class DiceLog:
             then = "saved" if saved else "tripped: loses its next turn"
             return [f"    {self._name(a)}'s trikal trips {name}? Save against paralysis: "
                     f"d20 = {b}, needs {c}+ -> {then}"]
+        if e.raw == MANUAL_DEVOURER:
+            then = "it works" if b else "no effect"
+            return [f"    Death Spell on {name}, an intellect devourer: d100 = {a}, works on {DEVOURER_CHANCE} "
+                    f"or less -> {then}"]
+        if e.raw == MANUAL_BAY:
+            return [f"    {self._name(a)} can't touch {name}: Protection from Evil keeps an intellect devourer "
+                    f"at bay"]
         if e.raw == MANUAL_SECOND:
             weapon, less = ("double spear", ", 1 less damage") if c else ("lotulis", "")
             self._second_head = (who, a) if c else None

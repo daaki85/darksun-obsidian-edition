@@ -725,7 +725,7 @@ Ours: restyled.
 
 ![Original and approved Sultan in the reconstructed Jann tent, alongside the Shattered Lands seated drummer and party](img/1247-sultan-comparison.gif)
 
-The idle sequence holds the first pose for 0.90 seconds and the slight head turn for 0.45 seconds. The separate empty-cushion state matches the original pixel for pixel. All three frames decoded at their original dimensions in a test copy of OBJEX.GFF with the original script and placement anchor. A live in-game check is pending. [Game-size animation](img/1247-sultan-native.gif) · [Empty seat in the tent](img/1247-sultan-empty.png) · [Approved picture resource](proposals/1247-sultan.zip) · [Earlier batch comparison](merchant-batch.md#figures-with-scenery).
+The idle sequence holds the first pose for 0.90 seconds and the slight head turn for 0.45 seconds. The separate empty-cushion state matches the original pixel for pixel. All three frames decoded at their original dimensions in a test copy of OBJEX.GFF with the original script and placement anchor. The occupied seat, staged head turn and empty cushion were verified at the tent placement in DOSBox. [Jann gameplay comparison](../../ravager-furniture/jann-wagon-and-figures.png) [Game-size animation](img/1247-sultan-native.gif) · [Empty seat in the tent](img/1247-sultan-empty.png) · [Approved picture resource](proposals/1247-sultan.zip) · [Earlier batch comparison](merchant-batch.md#figures-with-scenery).
 
 ## 1249: Heroga
 
@@ -743,7 +743,7 @@ Object 471 leaves race unspecified. Heroga identifies himself in dialogue (GPL 6
 
 ![Original, earlier pass and revised Heroga at the recorded Jann camp placement, with the SL seated drummer and party at the same pixel scale](img/1249-heroga-storyteller.png)
 
-The idle plays five poses in 2.55 seconds. The two wide gestures use the original five-pixel horizontal anchor adjustment. All five frames decoded in a test archive with the original script. The preview reconstructs the RGN03B placement. [Game-size animation](img/1249-heroga-storyteller-game-size.gif) · [Enlarged animation](img/1249-heroga-storyteller-enlarged.gif) · [Approved artwork and original script](proposals/1249-heroga-storyteller.zip)
+The idle plays five poses in 2.55 seconds. The two wide gestures use the original five-pixel horizontal anchor adjustment. All five frames decoded in a test archive with the original script. All five poses were checked at the camp placement in DOSBox, with the wider gestures staged. [Jann playtest](../../../playtest/logs/2026-11-28-ravager-jann-baskets-and-wagon.md) · [Game-size animation](img/1249-heroga-storyteller-game-size.gif) · [Enlarged animation](img/1249-heroga-storyteller-enlarged.gif) · [Approved artwork and original script](proposals/1249-heroga-storyteller.zip)
 
 ## 1268: beast-headed giant, crouched
 
@@ -931,7 +931,7 @@ Ours: restyled.
 
 ![Kovar in all three captive poses, beside the original and the Shattered Lands human man](img/1617-kovar-redraw-comparison.gif)
 
-The two wall plates stay fixed as the chains follow his wrists. The separate empty-shackle frame matches the original pixel for pixel. All four frames passed an archive round trip with the original dimensions, placement anchor and script. A live in-game test is pending. [Game-size animation](img/1617-kovar-redraw-native.gif) · [Empty shackles](img/1617-kovar-redraw-empty.png) · [Approved game resource](proposals/1617-kovar.zip)
+The two wall plates stay fixed as the chains follow his wrists. The separate empty-shackle frame matches the original pixel for pixel. All three captive poses matched the native Crypt captures. Freeing Kovar uses a separate empty-shackles object. Its corrected drawing offset keeps both plates on the wall. [Crypt rescue comparison](../../ravager-furniture/crypt-kovar-shackles.png) [Game-size animation](img/1617-kovar-redraw-native.gif) · [Empty shackles](img/1617-kovar-redraw-empty.png) · [Approved game resource](proposals/1617-kovar.zip)
 
 ![1617 playing](img/1617.gif)
 
@@ -2362,7 +2362,7 @@ Ours: dressed. Shattered Lands row: dressed on this Shattered Lands body (SL 309
 - **07, 08 and 10, profile strides.** The forearm passes in front of the short sleeve and the weighted fold opens around the leading thigh. The two passing holds use the profile stance at the same points in the six-step gait as the shipped animation.
 - **Combat and fall.** The bow and fingers follow the fitted archer drawing. All eight attacks recover to their own facing and standing position. The fallen pose has its own silver hair and fitted cloth. The full video holds it at the end.
 
-A trial import reproduced the 18 base drawings, 15 combat drawings and all 72 script steps. Every drawing has at least ten pixels of canvas clearance and a connected silhouette. The inspection covered open edges as well as enclosed gaps, including the spaces between an arm and the body and inside the bow. The lower panels are staged game-size comparisons in her furnished hut and on stone. Live encounter playback is pending.
+A trial import reproduced the 18 base drawings, 15 combat drawings and all 72 script steps. Every drawing has at least ten pixels of canvas clearance and a connected silhouette. The inspection covered open edges as well as enclosed gaps, including the spaces between an arm and the body and inside the bow. The lower panels are staged game-size comparisons in her furnished hut and on stone. The standing figure also appeared beside her straw bed after the party returned her flute in DOSBox. [Hut comparison](../../ravager-furniture/cloud-melantha.png)
 
 **Earlier hair, neckline and robe revision.** Frame numbers below are the stored base-drawing indices. In 02 the jaw and throat meet an olive collar. In 04 the shoulder and skirt carry through the forward step. Frame 17 uses one continuous crown and face derived from the approved seated artwork. The three profile strides flagged in review (07, 08 and 10) have individual sleeve, knee and hem positions. The passing poses use the same neckline. Silver highlights break along separate locks across the side and rear views. The review sheet includes the Shattered Lands Half-giant woman's hair in the same three directions.
 
@@ -2478,7 +2478,7 @@ Ours: restyled.
 
 ![Original and approved mine-opening animation beside the Shattered Lands party and worker](img/2479-miner-comparison.gif)
 
-Both poses decoded from a test copy of OBJEX.GFF at their original dimensions. The placement anchor, script, transparency and surrounding rock pixels are preserved. A live in-game check is pending. [Game-size animation](img/2479-miner-native.gif) · [Second placement at game size](img/2479-miner-second-placement.gif) · [Approved picture resource](proposals/2479-miner.zip)
+Both poses decoded from a test copy of OBJEX.GFF at their original dimensions. The placement anchor, script, transparency and surrounding rock pixels are preserved. Both miners were checked at the tunnel openings in DOSBox. [Matched stock and redrawn poses](../../ravager-furniture/mines2-storage-and-miners.png) [Game-size animation](img/2479-miner-native.gif) · [Second placement at game size](img/2479-miner-second-placement.gif) · [Approved picture resource](proposals/2479-miner.zip)
 
 ![2479 playing](img/2479.gif)
 
@@ -2821,7 +2821,7 @@ Ours: restyled.
 
 ![Original and revised weaving animation in the tent with the Shattered Lands party and human woman](img/2572-utella-revised-comparison.gif)
 
-Utella stands 26 pixels tall in the redraw. The loom is about 82% of its original size and rests on the original baseline. Both hands meet the textile in each pose. The two frames passed a decode check in a test copy of OBJEX.GFF at their original dimensions, with the original script and placement anchor. A live in-game check is pending. [Revised game-size animation](img/2572-utella-revised-native.gif) · [Approved picture resource](proposals/2572-utella-revised.zip) · [Previous proposal](img/2572-utella-comparison.gif) · [Previous picture resource](proposals/2572-utella.zip)
+Utella stands 26 pixels tall in the redraw. The loom is about 82% of its original size and rests on the original baseline. Both hands meet the textile in each pose. The two frames passed a decode check in a test copy of OBJEX.GFF at their original dimensions, with the original script and placement anchor. Both weaving frames were verified at the loom in DOSBox. [Jann gameplay comparison](../../ravager-furniture/jann-wagon-and-figures.png) [Revised game-size animation](img/2572-utella-revised-native.gif) · [Approved picture resource](proposals/2572-utella-revised.zip) · [Previous proposal](img/2572-utella-comparison.gif) · [Previous picture resource](proposals/2572-utella.zip)
 
 ![2572 playing](img/2572.gif)
 
@@ -2981,7 +2981,7 @@ Ours: restyled.
 
 **Silt giant redraw and 82% straw bed approved.** In the shipped dialogue Melantha says, “My name is Melantha. The only silt giant with no tribe.” The line is in GPLDATA.GFF, GPL script 2, text offset 4916. Script 261 also calls her a giantess. Seated object 560 has no race field, and mobile object 51 has race code zero. Her dialogue identifies her people and calls the missing instrument the Lyre.
 
-The revised seated figure is 56 pixels tall. The Shattered Lands human woman and half-giant man appear at the same scale below the hut. The right panel pairs her with the five-piece straw bed at 82% of its shipped dimensions, matching the chair’s scale relative to the original chair. All eight seated poses, the empty chair and the reassembled bed passed the picture checks in a test archive. Live encounter testing is pending.
+The revised seated figure is 56 pixels tall. The Shattered Lands human woman and half-giant man appear at the same scale below the hut. The right panel pairs her with the five-piece straw bed at 82% of its shipped dimensions, matching the chair’s scale relative to the original chair. The eight seated poses and the stored empty chair were checked in DOSBox, with accelerated pose timing and the empty state staged. Giving her the flute in the regular encounter removed the chair and brought the standing giant into the room. [Hut comparison](../../ravager-furniture/cloud-melantha.png)
 
 ![Original hut, seated silt giant with the original bed, and seated silt giant with the smaller bed](img/2783-giant-bed-scale.gif)
 
@@ -2997,7 +2997,7 @@ The straw bed beside the chair is separate scenery assembled from pictures 2230 
 
 ![Melantha’s assembled original and proposed chair animation in the hut, beside the Shattered Lands party](img/2783-melantha-comparison.gif)
 
-All eleven stored frames decoded in a test copy of OBJEX.GFF. With the shipped frame anchors, the two pieces assembled pixel for pixel into the intended poses and empty chair. A live in-game check is pending. [Game-size party comparison](img/2783-melantha-native.gif) · [Empty-chair comparison](img/2783-melantha-empty-chair.png) · [Both proposed picture resources](proposals/2783-melantha.zip)
+All eleven stored frames decoded in a test copy of OBJEX.GFF. The approved revision and its in-game check are recorded above. [Game-size party comparison](img/2783-melantha-native.gif) · [Empty-chair comparison](img/2783-melantha-empty-chair.png) · [Both proposed picture resources](proposals/2783-melantha.zip)
 
 ![2783 playing](img/2783.gif)
 
@@ -3653,7 +3653,7 @@ Both placements are shown with the project’s furniture treatment. All four pic
 
 ## 3613: miner with pick
 
-**Half-giant scale check.** The approved miner uses the SL half-giant body as its art reference. Object 288 has no race field. [Giant figure index](giant-figures.md)
+**Half-giant scale check.** The approved miner uses the SL half-giant body as its art reference. Object 288 has no race field. Both pick poses were verified against the installed picture in DOSBox. [Mines 2 comparison](../../ravager-furniture/mines2-storage-and-miners.png) · [Giant figure index](giant-figures.md)
 
 Ours: dressed. Shattered Lands row: dressed on this Shattered Lands body (SL 32000).
 

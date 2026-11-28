@@ -59,6 +59,43 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Wake of the Ravager's intellect devourers, the rest of the rulebook** (branch
+`claude/ravager-devourer-rules`). Death Spell slays one a time in four (a d100 in the dice log), Power Word
+Kill always, and Protection from Evil keeps one from touching its wearer. A devourer is now known by its name,
+so a game saved where the devourers already stand gets the rules too (played: +1 swords did nothing, a +3
+blade 1 a hit, Death Spell rolled for two chosen victims, a 2 slain and a 96 spared, Power Word Kill, a blow on a protected Terrannus stopped).
+Magma Blade's hit played: its spell went off and the blade stayed. **Dev:** DSCLOG2's DV_IS, DV_KILL (site 101, patch
+`devourer_death`: Death Spell's own slaying routine), MN_DEVOURER and MN_BAY (dicelog's MANUAL_DEVOURER,
+MANUAL_BAY); DSCLOG2's kit tables `av_heals`, `av_harms` moved to its tail for room.
+**Fixed: spells of several shots, and Wake of the Ravager's intellect devourers** (branch
+`claude/ravager-spell-rules-2`). Hold Person and the like stopped with a right-click after a shot spent no slot,
+**in both games**; in the sequel a recast before the last shot (U, C or I) started it again with fresh shots and
+never spent it: now each such cast is spent (played with controls in both). The sequel's intellect devourers as
+the Monstrous Manual has them: only a +3 weapon or better harms one, 1 point a hit, and a spell does 1 point a
+die (played); the Look box and its description say so. Magma Blade checked in play: held 14 rounds, never
+vanished. **Dev:** DSCLOG's MS_SPEND (site NS_IMAGE+132), DSCLOG2's sites 223, 224, 228, 229; patches `ms_spend`
+(both), `ms_setup`, `devourer_class`, `devourer_dice`, `devourer_hit`; `ravager.devourer_objects`.
+**New: Wake of the Ravager, the spells as Shattered Lands'** (branch `claude/ravager-spell-rules`; the owner's rule that
+a spell in both games works as in Shattered Lands). Whirlwind and Restore Youth, Codex's work taken over and finished:
+an air priest's Whirlwind with its turning funnel, 2d8 at the start of each round and as cast, a failed save sweeping
+the creature off its feet (played: the Draxans' ambush), and Restore Youth for druids. The sequel's 6th-level spells
+sorted as Shattered Lands': Blade Barrier for air (cosmos in the sequel), Sunstroke for fire alone (air and fire),
+Wall of Thorns for earth (played: an air cleric's list Whirlwind and Blade Barrier, a fire druid's Restore Youth,
+Fire Seeds, Heal, Harm, Sunstroke). Produce Fire 1d6, as Shattered Lands' (the sequel's 1d4). Water of Life passes
+the target's wounds to the caster, as Shattered Lands' (the sequel's healed as Heal), with the manual's spells.
+**Fixed:** weapons that cast a spell on a hit (Life Stealer, the Beast Club, the Javelin of Lightning, Magma
+Blade...) spent a charge each hit and vanished with the last; a hit's spell is free now, as in Shattered Lands.
+Energy Containment (Energy Control in the sequel) shut out every spell of no damage kind, a heal or Bless as well,
+**in both games**; it now stops fire, cold, electricity and magic damage alone (played: a Heal under it now heals; without the fix it gave nothing).
+**Dev:** DSCLOG2's tail code (`tail_call`, `seg_call`: routines past the segment's 64K), sites 222 and 225-227,
+`SHARED_whirl_clear`; patches `priest6_spheres`, `hit_spends_none`, `water_of_life_lends`, `energy_kinds` (both),
+`ravager.RAV_SPELL_FIXES`.
+**Kovar’s shackles in Wake of the Ravager.** Freeing Kovar now leaves both wall plates where they were while he was chained. [Rescue comparison](reports/ravager-furniture/crypt-kovar-shackles.png)
+
+**Cloud pottery in Wake of the Ravager.** The open jar outside Melantha’s hut has a visible rim behind the foreground cloud. The loose lid and the jar with a leaning lid use the same gentler squash. [DOSBox comparison](reports/ravager-furniture/cloud-pottery.png)
+
+**Jann camp baskets in Wake of the Ravager.** Three produce baskets and Utella’s weaving basket now sit lower beside the empty baskets. Both handles and the tools over the rim remain visible. [DOSBox comparisons](reports/ravager-furniture/jann-filled-baskets.png)
+
 **Fixed: Wake of the Ravager, Terrannus's hands in a game under way** (branch `claude/shield-hand-fix-2`). The swap
 of his shield and long sword (above) now also runs once each time a game is loaded, so a game begun before the fix
 is mended without a swap by hand. Gerakis's, Thy'rokh's and Terrannus's Effects panels seen in play.

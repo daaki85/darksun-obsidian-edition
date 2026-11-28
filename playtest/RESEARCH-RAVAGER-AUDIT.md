@@ -167,6 +167,22 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
 - **The real damage, not the log's**: the dice log's "hits ... for N" is its own sum; the target's
   "now X/Y HP (-Z)" lines are the game's, so compare the two when a rule changes the damage (Enlarge
   found so: the log's line had missed it).
+- **The USE screen by hand** (2026-11-28, logs/2026-11-28-multishot-spend.md): in a 640x480 window, game x =
+  screen x / 2 and game y = screen y / 2.4; the icons at x 175, 194, 212, 231, 251, 270 and y 60, 79, 96, LEVEL
+  (195,171), RETURN (265,171). A right-click on an icon names it (its description box; a left-click outside closes
+  it): check the icon before casting (a druid's "hand" is Hesitation, not Hold Person). C reopens USE on the
+  member's turn. `ravfight.py end` on a turn whose Q menu isn't up presses E into the EFFECTS screen, and while it
+  stands Tab + Return attacks nothing: grab the window after each step.
+- **Death Spell's slaying** (2026-11-28): its own routine, 628h:D9h (86D9Fh, called at 7E75Bh where the
+  cast's routine tests `cmp di,47h`): a 4d20 of hit dice spent by tiers (under 2, 5, 7, 9 HD), each victim given
+  598h:7Fh's damage of 10,000 ("push dword 2710FFFFh" at 86EC7h). The immunity routine's answer and the effect
+  routine F's damage (598h:6Bh, called after for each creature in the area) don't stop it. The INT 3Fh overlay
+  stubs: 628h's at the load + 475Ah, each "CD 3F offset overlay"; 628h's overlay at 83400h (+1C52h 85052h).
+- **A creature as a devourer for a test**: its name (+21h) made "Int.Devourer" (DSCLOG2's DV_IS goes by it):
+  `logs/files/2026-11-28-devourer-name.py`.
+- **A creature's resistance class for a test**: its record's +0Fh (the creature records at the far DS:19C9h, 31h
+  bytes each, the name at +21h), e.g. the ambush's Draxans given 17 (the intellect devourers' class, DV_HIT) to
+  play a creature found late in the game.
 - **A control run**: `RAV_SKIP=NAME,...` with `RAV_LOADER=1`: [the controls, what each changes and how
   to check it](#a-control-run-rav_skip).
 - **A scroll for a test**: copy a real scroll's item record (in the after-ambush save, item 58: entity
@@ -409,6 +425,15 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   (195,171) goes round Metabolic and Telepath (Telepath's second icon, 192,59, Psionic Blast). A use costs 10 PSP;
   a failed power check 5, with no line (the power check isn't in the sequel's dice log). A member hit this round
   has its powers crossed out too (the casting rule above).
+- **The sequel's spell rules played** (logs/2026-11-28-ravager-spell-rules.md): a picked icon on USE names its spell or
+  power in the bottom bar (hovering doesn't); Ar'anda's Metabolic page (`ravkits.py power 0 7` added) has Energy
+  Containment first (game 175,59: self-cast at once, "Protected vs Energy" in the dice log), Cellular Adjustment fourth.
+  Its protection is NOT the creature record's +9 bit 4 (DS:19C9h's: Thy'rokh has 27h there from the start; setting
+  the bit blocked nothing even without the fix): use the real power. Priest icons on USE sit at y 59 (row 1) in game
+  pixels; the portraits at (70,58) and (116,58) take a picked spell. `ravfight.py attack` walks when the foe is far
+  (no blow): Tab then Return attacks the nearest. A charged weapon for a test: the item's +0Eh word the charges, +10h
+  the spell + 1 (9 Magic Missile), +16h the plus (15 to hit for sure; `files/2026-11-28-charge.py`). Whirlwind cast on
+  the party's own fight sweeps them as well: aim it away, or the funnel takes the party's turns for 18 rounds.
 - **Aiming a power at a party member**: the game refuses (the figure under the pointer lights yellow, nothing
   cast); with its side (+15h) made 7 (the Draxans') it takes it. Two members on one spot (0 and 1 start together, 2
   and 3 together) are taken first by the first of them: make both 7 (`files/2026-11-25-ravager-blast-log-side.py`),

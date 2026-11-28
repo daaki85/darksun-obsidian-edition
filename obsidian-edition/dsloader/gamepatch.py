@@ -265,6 +265,7 @@ NS_END = 0xD4  # (past the new spells: 196-211, DSCLOG's NS_FIRST + NS_COUNT; ga
 INVENTORY_FIGURE_SITE, INVENTORY_LOAD_SITE = NS_IMAGE + 128, NS_IMAGE + 129
 SMALL_FIGURE_SITE = NS_IMAGE + 130
 CREATION_PORTRAIT_SITE = NS_IMAGE + 131  # (the creation screen's full-length picture: the inventory's)
+MS_SPEND_SITE = NS_IMAGE + 132  # (a multi-shot cast cancelled after a shot spent: DSCLOG's MS_SPEND)
 
 
 def _site(number: int, length: int) -> bytes:
@@ -1371,6 +1372,20 @@ PATCHES = (
     # at 79 of 127 in DOSBox-X alone, not the game's 63, which plays the effects 8 dB quieter there than
     # in GOG's DOSBox (SFX_VOLUME_DBX; sfxvolume: a loaded game's in the roster)
     Patch("sfx_volume_dosbox_x", 0x4AC8E, bytes.fromhex("643f"), bytes.fromhex("9f4f")),
+    # Energy Containment shut out every spell with no kind of damage (a heal, Bless, Haste) as well as fire,
+    # cold, electricity and magic: the damage routine's percentage (7B492h) is 0 under the power (+4 20h)
+    # whenever the spell's kinds (its record's +1Ah) are none but those four, "test [bp+0Ch],0FD79h / jnz",
+    # and a spell of no kind is none but those four; the spell effect routine (7A22Ah) takes 0 to mean
+    # "unaffected". The manual's power stops damage of those kinds only: the kinds 0 made to skip it too
+    # (the walkthrough's bug in the sequel, which has the same code; ravager.py's "energy_kinds")
+    Patch("energy_kinds", 0x7B589, bytes.fromhex("f7460c79fd750cc45e0826f6470420740233f6"),
+          bytes.fromhex("8b460ca979fd750b85c0740726f647042075" + "19")),
+    # A spell of more shots than one (Hold Person, Magical Stone, Hold Undead: its record's +0 bits 2-7)
+    # is spent after its last shot (580h:B1h given 1, 720F4h); a right-click cancel gave 0 (1AECAh), so a
+    # cast cancelled after a shot kept the slot, the scroll or the charge. DSCLOG's MS_SPEND (the
+    # spender's "cmp byte [54FBh],0FFh") makes it 1 when shots were taken (DS:942Ch). The sequel has the
+    # same code, and a recast there too (ravager.py's "ms_setup")
+    Patch("ms_spend", 0x720F7, bytes.fromhex("803efb54ff"), _site(MS_SPEND_SITE, 5)),
 )
 
 

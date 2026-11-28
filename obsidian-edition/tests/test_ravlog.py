@@ -337,6 +337,22 @@ class AgingTests(unittest.TestCase):
         self.assertEqual(g.mem[self.SHEETS + game.SHEET_AGE], before + 1)
         self.assertEqual(log._aging_pass(), [])  # (the same effect: once)
 
+    def test_restore_youth_cast_returns_a_magical_year(self):
+        guest, log = self.make()
+        log._aging_pass()
+        log._aging_pass()
+        target_age = self.SHEETS + game.SHEET_SIZE + game.SHEET_AGE
+        before = guest.mem[target_age]
+        aging.age_by(log.game, 1, 1, "Haste")
+        self.assertEqual(guest.mem[target_age], before + 1)
+        record = bytearray(dicelog.Entry.SIZE)
+        struct.pack_into("<H", record, 6, ravspells.RESTORE_YOUTH)
+        struct.pack_into("<HHH", record, 20, 0, 1, ravspells.RESTORE_YOUTH)
+        struct.pack_into("<H", record, 184, dicelog.KIND_CAST)
+        lines = log.describe(dicelog.Entry.parse(bytes(record)))
+        self.assertIn("grows younger 1 year (Restore Youth)", lines[-1])
+        self.assertEqual(guest.mem[target_age], before)
+
     def test_dead_is_the_sequels_status(self):
         from dsloader import kalzith
         g, log = self.make()
@@ -720,6 +736,11 @@ class LookTests(unittest.TestCase):
         short, full = self._lines(9, 0x1038, 0)
         self.assertEqual(short[-1], "NEEDS +1 WEAPON")
         self.assertIn("Only +1 or better weapons hurt it.", full)
+
+    def test_devourer(self):
+        short, full = self._lines(17, 0, 0)
+        self.assertEqual(short[-1], "+3 WPN 1/HIT")
+        self.assertTrue(full[-1].startswith("Harmed only by weapons of +3 or better, 1 point a hit; a spell does 1 point"))
 
 
 class EffectTests(unittest.TestCase):
