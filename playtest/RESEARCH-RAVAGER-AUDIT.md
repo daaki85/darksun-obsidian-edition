@@ -52,7 +52,7 @@ show the game's own behaviour beside the mod's. The names are read once, all tog
 |---|---|---|---|---|
 | An executable patch | any `name` in `dsloader.ravager.PATCHES` | the patch's bytes put back to the game's (each checked to be the patch's first) | `DSUNLOG2.EXE` | the game's own behaviour at that site |
 | A script fix | any key of `ravager.SCRIPT_FIXES` | the fix | `GPLDAT2.GFF` | the game's script |
-| An object part | `mod_types`, `new_items`, `new_spells` (the spellbooks only, `ravgear.BOOKS`: the spells stay), `item_shine`, `weights`, `spell_arrows`, `melee_range`, `materials` (the club's, bow's and sling's SL materials), `object_types` (Dragonsbane SL's metal: `ravager.RAV_OBJECT_TYPES`) | that part of the objects, all the named parts in one write of the copy | `OBJEX2.GFF` | e.g. `weights`: the sequel's items weigh 0 again |
+| An object part | `mod_types`, `new_items`, `new_spells` (the spellbooks only, `ravgear.BOOKS`: the spells stay), `item_shine`, `item_icons` (the item pictures matched to SL's: `ravicons`), `weights`, `spell_arrows`, `melee_range`, `materials` (the club's, bow's and sling's SL materials), `object_types` (Dragonsbane SL's metal: `ravager.RAV_OBJECT_TYPES`) | that part of the objects, all the named parts in one write of the copy | `OBJEX2.GFF` | e.g. `weights`: the sequel's items weigh 0 again |
 | `spell_arrows`, also | the same name | the arrows' icons and names too | `RESOURC2.GFF` as well | no arrow buttons, no arrow objects |
 | The redrawn figures | `figures` | Codex's redraws (`ravfigures`): the pictures, the moved objects, the Tarrasque and drakes, the dining room | `OBJEX2.GFF`, `RESOURC2.GFF`, and no Forest, Alliance or Mines 3 region copies | the sequel's own figures. DSCLOG2's COPIED word (header +146) uses bits 16, 32 and 8 for the Forest, Alliance and Mines 3 region copies respectively |
 | Shattered Lands' interface | `sl_interface` | its 45 screen pictures and 221 icons (`ravui`) | `RESOURC2.GFF` | the sequel's own screens and icons: `BMP 10000` in the copy is the game's |
@@ -526,6 +526,9 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
 - **The inventory's bottom icons** (game y 188): 170 View Character, 197 the inventory, 218 USE; on USE and
   EFFECTS the same row, EFFECTS at 120,171; the portraits there 22,25 / 22,71 / 22,117 / 22,165 (the
   inventory) or 70,57 / 120,57 (USE).
+- **An item's picture for a test** (logs/2026-11-28-ravager-item-icons.md): `ravshop.py entity ITEM OBJ` makes an
+  item record show object OBJ (a test edit, never saved). The inventory keeps a picture once drawn, so edit before
+  the member's inventory is first shown (reload, edit, then I).
 
 The [Ravager figure project handoff](logs/2026-11-22-ravager-figure-project.md) indexes the 18-figure review build, its approved knight profiles, the animated comparisons, and the open Soulshard gait revision.
 

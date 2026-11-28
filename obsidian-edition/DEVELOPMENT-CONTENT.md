@@ -306,6 +306,21 @@ after the `ns_list_` patches):
   out: the control. Played:
   [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-26-ravager-shine.md).
   Tests: `tests/test_ravshine.py`, `tests/test_ravshopshine.py`.
+- **The sequel's item pictures match Shattered Lands'** (Daaki's approval, 2026-11-28; the comparison of all 428
+  carried items' pictures, every verdict and the sheets: `reports/ravager-item-icons/`). The Loader's copy of
+  OBJEX.GFF (`ravager.objects_fixed`, step `item_icons`, after `item_shine`; `dsloader/ravicons.py`) changes 73
+  pictures in place, each its one item's (the One-use Scroll's 39), so saves and the ground show them too. **62
+  swaps** (`ravicons.SWAPS`): the sequel's own drawings where Shattered Lands has the item (body armour by place
+  and material, boots, bracers, belt, gloves, the plain bow, club and stone daggers, the obsidian sword and axe,
+  the pick, javelins, the spell weapons, scroll, rope, hook, bags, SL's heirlooms) take SL's picture from the
+  player's SEGOBJEX.GFF (the Loader's own SL pictures among them), each colour the nearest stable one; the
+  Twohand Sword its own, its blade three steps longer, as SL shows it. A magic item keeps SL's cycled colours
+  and, with fewer than three, shines in the run its own picture had (else the fire for weapons, the water for
+  the rest; ravshine's four in ravshine's run); a plain item's lie still. **11 redraws** (Life Stealer, three
+  pants, hats and sandals, the Stalker Cloak) are the mod's own art in `dsloader/ravager-item-icons.txt`, in
+  the sequel's palette numbers (Life Stealer's glints and the cloak in cycled greens and blues). Without
+  Shattered Lands, the redraws alone. `RAV_SKIP=item_icons` leaves them all out. Tests:
+  `tests/test_ravicons.py`.
 
 ## Worn items, the gladiator's armour and Psionic Blast
 
