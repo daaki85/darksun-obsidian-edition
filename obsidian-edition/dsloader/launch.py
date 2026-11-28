@@ -25,6 +25,7 @@ from typing import Callable, Dict, Iterator, List, Optional, Tuple
 
 from . import (champions, dosboxx, gamepatch, gff, gpl, icons, itemtables, kalzith, midiout, scenepointer,
                sfxvolume, tome, worldgear)
+from .files import find_file
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DOS_DIR = os.path.join(HERE, "dos")
@@ -53,25 +54,14 @@ class LaunchError(Exception):
     pass
 
 
-def _find_file(folder: str, name: str) -> Optional[str]:
-    """`name` inside `folder`, ignoring case (for Linux, and odd installs)."""
-    try:
-        for entry in os.listdir(folder):
-            if entry.lower() == name.lower():
-                return os.path.join(folder, entry)
-    except OSError:
-        pass
-    return None
-
-
 def is_game_dir(folder: str) -> bool:
     """The GOG install: DSUN.EXE and its DOSBox (just DSUN.EXE and the data files, when the game
     is to run as Dark Sun Recompiled instead of in DOSBox, or in the player's own DOSBox-X: the
     Options tab's engine)."""
-    dosbox = _find_file(folder, "DOSBOX")
-    if not _find_file(folder, "DSUN.EXE"):
+    dosbox = find_file(folder, "DOSBOX")
+    if not find_file(folder, "DSUN.EXE"):
         return False
-    if dosbox and _find_file(dosbox, "DOSBox.exe"):
+    if dosbox and find_file(dosbox, "DOSBox.exe"):
         return True
     settings = load_settings()
     return recompiled_program(settings) is not None or dosboxx.engine(settings) == dosboxx.DOSBOX_X
@@ -679,7 +669,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     if not dosbox_x:
         skip |= frozenset(gamepatch.SFX_VOLUME_DBX)
     sfxvolume.set_roster(game_dir, *sfxvolume.sl_level(dosbox_x))
-    source = _find_file(game_dir, "DSUN.EXE")
+    source = find_file(game_dir, "DSUN.EXE")
     if source is None:  # (gone since the folder was picked: said, not a TypeError)
         return f"{game_dir} has no DSUN.EXE"
     try:
@@ -688,7 +678,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         return str(e)
     objects_ok, new_objects, kalzith_object = False, (), False
     try:
-        objects = _find_file(game_dir, icons.OBJECTS_FILE)
+        objects = find_file(game_dir, icons.OBJECTS_FILE)
         if objects:
             objects_ok, new_objects, kalzith_object = icons.write_objects(
                 objects, os.path.join(DOS_DIR, icons.OBJECTS_FILE), on)
@@ -716,7 +706,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         name = worldgear.region_file(region)
         dest = os.path.join(DOS_DIR, name)
         mine = [g for g in gifts if g.region == region and g.clone and g.clone[1] in new_objects]
-        source = _find_file(game_dir, name)
+        source = find_file(game_dir, name)
         if mine and source:
             try:
                 worldgear.write_region(source, dest, region, mine)
@@ -741,7 +731,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         files.append((kalzith.REGION_FILE, lambda source, dest: kalzith.write_region(source, dest, pens_clones)))
     try:
         for name, write in files:
-            source = _find_file(game_dir, name)
+            source = find_file(game_dir, name)
             if not source:
                 raise OSError(f"no {name}")
             write(source, os.path.join(DOS_DIR, name))
@@ -755,7 +745,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         # ... but the item types and names, which the Loader's items need (itemtables.py), in a copy
         # of their own if they can be
         items_too = ""
-        source = _find_file(game_dir, kalzith.SCRIPTS_FILE)
+        source = find_file(game_dir, kalzith.SCRIPTS_FILE)
         try:
             if not source:
                 raise OSError(f"no {kalzith.SCRIPTS_FILE}")
@@ -767,12 +757,12 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
                         + gifts_too + items_too)
     # the game's own arrow for the scenes' pointer (DSCLOG's, without it)
     pointer = os.path.join(DOS_DIR, scenepointer.POINTER_FILE)
-    if not scenepointer.write_pointer(_find_file(game_dir, icons.RESOURCE_FILE),
-                                      _find_file(game_dir, kalzith.SCRIPTS_FILE), pointer):
+    if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),
+                                      find_file(game_dir, kalzith.SCRIPTS_FILE), pointer):
         _remove_override(pointer)
     resources_ok = False
     try:
-        resources = _find_file(game_dir, icons.RESOURCE_FILE)
+        resources = find_file(game_dir, icons.RESOURCE_FILE)
         if resources:
             icons.write_resources(resources, os.path.join(DOS_DIR, icons.RESOURCE_FILE))
             resources_ok = True
@@ -1231,9 +1221,9 @@ def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
         except OSError:
             pass
         return out
-    folder = _find_file(game_dir, "DOSBOX") if game_dir else None
+    folder = find_file(game_dir, "DOSBOX") if game_dir else None
     for name in DOSBOX_OUTPUT if folder else ():
-        path = _find_file(folder, name)
+        path = find_file(folder, name)
         try:
             if path and os.path.getmtime(path) >= since:
                 with open(path, encoding="utf-8", errors="replace") as f:
@@ -1363,13 +1353,29 @@ RAVAGER_NO_LOG = ("Wake of the Ravager runs with the mod's fixes, rules and in-g
                   "(FEATURES.md: Taking the party to Wake of the Ravager)")
 
 
+def _prepare_wotr(game_dir: str, settings: dict) -> None:
+    """What every start of Wake of the Ravager does first, whatever runs it (GOG's DOSBox, DOSBox-X or
+    Dark Sun Recompiled): the Loader's copies of its program and data in the dos folder (ravager.prepare,
+    with Shattered Lands' folder for the new items' pictures), the roster's and the saves' sheets the
+    copy's 48h (ravager.widen_files), and a loaded game's sound effect volume full (sfxvolume).
+    Raises LaunchError for a copy or a file that can't be made."""
+    from . import ravager
+    problem = ravager.prepare(game_dir, DOS_DIR, settings, find_game_dir())
+    if problem:
+        raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
+    try:
+        ravager.widen_files(game_dir)
+    except OSError as e:
+        raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
+    sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())
+
+
 def _launch_wotr(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optional[str]]:
     """Wake of the Ravager with the mod: its patched copy and data in the dos folder (dsloader.ravager),
     its helper DSCLOG2 loaded high; in DOSBox-X when it is the engine (dosboxx.engine: chosen, or
     found), else in its own GOG DOSBox with its own GOG config and ours after it.
     What isn't ported yet the caller tells (RAVAGER_NO_LOG); a copy that can't be made raises."""
     global STARTED
-    from . import ravager
     STARTED = None
     del LEFT_OUT[:]  # (Shattered Lands' last start's: not this game's, so not said again after it, 2026-11-26)
     # (the recompiled program as for Shattered Lands: after DOSBox-X chosen, before DOSBox-X found;
@@ -1379,20 +1385,13 @@ def _launch_wotr(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optio
         return _launch_wotr_recompiled(game_dir, settings, program)
     if dosboxx.engine(settings) == dosboxx.DOSBOX_X:
         return _launch_wotr_dosbox_x(game_dir, settings)
-    dosbox_dir = _find_file(game_dir, "DOSBOX")
-    settings_conf = _find_file(game_dir, "dosbox_darksun2.conf") or _find_file(
+    dosbox_dir = find_file(game_dir, "DOSBOX")
+    settings_conf = find_file(game_dir, "dosbox_darksun2.conf") or find_file(
         os.path.join(game_dir, "__support", "app"), "dosbox_darksun2.conf")
-    exe = dosbox_dir and _find_file(dosbox_dir, "DOSBox.exe")
+    exe = dosbox_dir and find_file(dosbox_dir, "DOSBox.exe")
     if not exe or not settings_conf:
         raise LaunchError(f"{game_dir} does not look like the GOG install of Wake of the Ravager")
-    problem = ravager.prepare(game_dir, DOS_DIR, settings, find_game_dir())  # (Shattered Lands': the new items' pictures)
-    if problem:
-        raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
-    try:  # (the roster's and the saves' sheets the copy's 48h: ravager.widen_files)
-        ravager.widen_files(game_dir)
-    except OSError as e:
-        raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
-    sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())  # (a loaded game's effects' volume: full)
+    _prepare_wotr(game_dir, settings)
     _clear_end_files()
     conf = write_conf_wotr(game_dir, settings=settings)
     return subprocess.Popen([exe, "-conf", settings_conf, "-conf", conf, "-noconsole"], cwd=dosbox_dir), None
@@ -1404,17 +1403,9 @@ def _launch_wotr_recompiled(game_dir: str, settings: dict, program: str) -> Tupl
     mod's dos folder as D: (recompiled_command; the program puts the CD on F:, as the DOSBox autoexec
     does, from game.gog)."""
     global STARTED
-    from . import ravager
-    if not _find_file(game_dir, "DSUN.EXE"):
+    if not find_file(game_dir, "DSUN.EXE"):
         raise LaunchError(f"{game_dir} does not look like the GOG install of Wake of the Ravager")
-    problem = ravager.prepare(game_dir, DOS_DIR, settings, find_game_dir())  # (Shattered Lands': the new items' pictures)
-    if problem:
-        raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
-    try:  # (the roster's and the saves' sheets the copy's: ravager.widen_files)
-        ravager.widen_files(game_dir)
-    except OSError as e:
-        raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
-    sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())  # (a loaded game's effects' volume: full)
+    _prepare_wotr(game_dir, settings)
     _clear_end_files()
     proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)))
     STARTED = program
@@ -1433,16 +1424,9 @@ def _launch_wotr_dosbox_x(game_dir: str, settings: dict) -> Tuple[subprocess.Pop
     wrong = dosboxx.problem(settings)
     if wrong:
         raise LaunchError(wrong)
-    if not _find_file(game_dir, "DSUN.EXE"):
+    if not find_file(game_dir, "DSUN.EXE"):
         raise LaunchError(f"{game_dir} does not look like the GOG install of Wake of the Ravager")
-    problem = ravager.prepare(game_dir, DOS_DIR, settings, find_game_dir())  # (Shattered Lands': the new items' pictures)
-    if problem:
-        raise LaunchError(f"Wake of the Ravager's copy couldn't be made: {problem}")
-    try:  # (the roster's and the saves' sheets the copy's: ravager.widen_files)
-        ravager.widen_files(game_dir)
-    except OSError as e:
-        raise LaunchError(f"Wake of the Ravager's roster or saves couldn't be made the Loader's: {e}")
-    sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())  # (a loaded game's effects' volume: full)
+    _prepare_wotr(game_dir, settings)
     os.makedirs(DBX_DIR, exist_ok=True)
     cd = ravager.cd_sheet(game_dir, os.path.join(DBX_DIR, "ravager-cd.cue"))  # (else game.ins as it is)
     sequel = ravager.conf_lines(game_dir, DOS_DIR, cd, umb_plus=UMB_PLUS_COM, game_end=GAME_END_COM)
@@ -1463,7 +1447,7 @@ def _launch_dosbox_x(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, O
     wrong = dosboxx.problem(settings)
     if wrong:
         raise LaunchError(wrong)
-    if not _find_file(game_dir, "DSUN.EXE"):
+    if not find_file(game_dir, "DSUN.EXE"):
         raise LaunchError(f"{game_dir} has no DSUN.EXE; pick the game's folder")
     problem = prepare_patched_game(game_dir, settings)
     proc, _ = _start_dosbox_x(settings, lambda memory: write_conf(
@@ -1511,7 +1495,7 @@ def _launch(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optional[s
     if program is None and dosboxx.engine(settings) == dosboxx.DOSBOX_X:  # (the default, with one found)
         return _launch_dosbox_x(game_dir, settings)
     if program is not None:
-        if not _find_file(game_dir, "DSUN.EXE"):
+        if not find_file(game_dir, "DSUN.EXE"):
             raise LaunchError(f"{game_dir} has no DSUN.EXE; pick the GOG install folder")
         problem = prepare_patched_game(game_dir, settings)
         if problem:
@@ -1521,16 +1505,16 @@ def _launch(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optional[s
         STARTED = program
         return proc, None
     STARTED = None
-    dosbox_dir = _find_file(game_dir, "DOSBOX")
-    settings_conf = _find_file(game_dir, "dosbox_darksun.conf") or _find_file(
+    dosbox_dir = find_file(game_dir, "DOSBOX")
+    settings_conf = find_file(game_dir, "dosbox_darksun.conf") or find_file(
         os.path.join(game_dir, "__support", "app"), "dosbox_darksun.conf")
     if not dosbox_dir or not settings_conf:
         raise LaunchError(f"{game_dir} does not look like the GOG install of Shattered Lands")
-    if not _find_file(game_dir, "DSUN.EXE"):
+    if not find_file(game_dir, "DSUN.EXE"):
         raise LaunchError(f"{game_dir} has no DSUN.EXE; pick the GOG install folder")
     problem = prepare_patched_game(game_dir, settings)
     _clear_end_files()
-    exe = _find_file(dosbox_dir, "DOSBox.exe")
+    exe = find_file(dosbox_dir, "DOSBox.exe")
     if exe is None:
         raise LaunchError(f"No DOSBox.exe in {dosbox_dir}")
     conf = write_conf(game_dir, dice_log=problem is None, settings=settings)

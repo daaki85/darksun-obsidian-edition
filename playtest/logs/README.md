@@ -366,3 +366,7 @@ schedules and diffs a log made or used.
 | [2026-11-28](2026-11-28-memory-pass-play.md) | The memory pass: both helpers' changes against the old builds, screen for screen |
 | [2026-11-28](2026-11-28-ravager-furniture-319-review.md) | PR #319 review: Mines 1's barrel stack through the new region copy in DSCLOG2's tail, the empty cots, the Alliance red bed joined |
 | [2026-11-28](2026-11-28-ravager-item-icons.md) | The sequel's item pictures matched to Shattered Lands' (`ravicons`): worn pieces, a test edit of 15 items, the shine |
+| [2026-11-28](2026-11-28-ravager-furniture-remaining.md) | Ravager furniture, the five open regions against stock: Tyr and Alliance beds off the wall, the Alliance jars hidden behind a wall, Cosmos unchanged (Codex's brief) |
+| [2026-11-28-ravager-furniture-region.sh](files/2026-11-28-ravager-furniture-region.sh) | [The same](2026-11-28-ravager-furniture-remaining.md): reload, jump, and a grab at each map spot by writing the camera |
+| [2026-11-28-ravager-furniture-cam.py](files/2026-11-28-ravager-furniture-cam.py) | [The same](2026-11-28-ravager-furniture-remaining.md): the sequel's camera on a map spot |
+| [2026-11-28-ravager-placements.py](files/2026-11-28-ravager-placements.py) | [The same](2026-11-28-ravager-furniture-remaining.md): a sequel region's stock placements in a rectangle, with pictures |

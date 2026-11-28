@@ -203,6 +203,9 @@ The sequel, started from the Loader when it is installed (GOG sells it with Shat
 - **[Fixed]** The sequel's items weigh what they do in Shattered Lands *(71 of its 102 kinds weighed nothing)*, so two heavy weapons can't be held together and pockets go by weight.
 - **[Fixed]** **Weapons keep their material and kind** when the party crosses over *(a water cleric's Bone Great Sword +1 became an obsidian sword it couldn't wield, a bone Long Sword an obsidian one, the Polearm +1 a double spear)*: every weapon of Shattered Lands' kinds and materials is in the sequel too, a bone long sword added, and the sequel's club, bow and sling are wood and leather as in Shattered Lands, so earth and water clerics may use them ([taking the party](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/FEATURES.md#taking-the-party-to-wake-of-the-ravager)).
 
+- **[New]** **The spells as Shattered Lands'**: Whirlwind and Restore Youth for priests, the 6th-level spells sorted by sphere as in Shattered Lands, Produce Fire 1d6, Water of Life passing the wounds to the caster (with the manual's spells), and a Healer cleric's Heal and Restore Youth.
+- **[Fixed]** The sequel's own bugs players report: the fire and cold protections never halved a spell of fire or cold alone; **Detonate** never offered at a level up; **weapons that cast a spell** spent a charge each hit and vanished; a spell of several shots cast again kept its slot; the **intellect devourers** as the Monstrous Manual has them; the ranger's ambush warning, Xarax's potions and the crystal rod's picture; race and sex in talk, and 56 typos ([every one](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/GAME-BUGS.md#the-sequels-own-bugs)).
+- **[Fixed]** Terrannus starts with his long sword in the weapon hand *(his shield was in it, so he swung once a round)*, in a game under way too.
 - **[Fixed]** **The speech is heard**: the sound effect volume starts at full, so the spoken lines and sound effects play as loud as the CD music *(at the game's half volume the emulators made them 16 to 24 dB quieter than the music; the game menu's SOUND EFFECT VOLUME still turns them down)*. In Shattered Lands the effects start a notch up in DOSBox-X, as loud as in GOG's DOSBox.
 
 ## Bug Fixes
@@ -217,6 +220,7 @@ The main fixes; every bug of the original game the mod mends, with what the game
 - **[Fixed]** **Bless** and **Aid** left out the wrong allies; **Negative Plane Protection** and **Cloak of Bravery** never worked; **Acid Arrow** never burned on.
 - **[Fixed]** Creatures that **can't save** saved anyway; **Scare** allowed no save at all; **Psionic Blast**'s imagined wounds were taken for good.
 - **[Fixed]** A click on a spell's icon on the Effects screen ended it by mistake.
+- **[Fixed]** **Energy Containment** shut out every spell of no damage kind, a heal or Bless as well; a spell of **several shots** (Hold Person and the like) stopped after a shot kept its slot.
 
 **Fights**
 
@@ -248,7 +252,7 @@ The main fixes; every bug of the original game the mod mends, with what the game
 - **[Fixed]** The **Trustee** could stop on his rounds for good; walkers in a save stood still once it was loaded.
 - **[Fixed]** **Alagorn** told two items wrong, and showed an empty clothes menu.
 - **[Fixed]** The **sewer grate**'s hack, a ranger's **tracking** at the Wagon Train, the **Rebel Mindhome**'s repeated award, the **messenger** and the **Draj serf** (found by yuan-ti and OpenDS).
-- **[Fixed]** Lines that depend on the speaker's **race, sex or class** read the wrong record; script bugs in **Darkhold**, the **Lava Rifts** and **Linara**'s talk.
+- **[Fixed]** Lines that depend on the speaker's **race, sex or class** read the wrong record; script bugs in **Darkhold**, the **Lava Rifts** and **Linara**'s talk; 25 **typos** in the text.
 - **[Fixed]** Cilla, an elf, was drawn with the half-elf woman's figure.
 
 **Wake of the Ravager** (started from the Loader)

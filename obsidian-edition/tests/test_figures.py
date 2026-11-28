@@ -10,6 +10,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import art, figures as fg, gff, halfelf as he, sprites, spritegear as sg, spriteparts as sp
+from dsloader.files import find_file
 
 N = None
 
@@ -132,7 +133,7 @@ class GameTests(unittest.TestCase):
         path = os.environ["DSUN_OBJECTS"]
         with open(path, "rb") as f:
             cls.chunks = gff.read_gff(f.read())
-        icons_palette = art._find(os.path.dirname(os.path.abspath(path)), "GPLDATA.GFF")
+        icons_palette = find_file(os.path.dirname(os.path.abspath(path)), "GPLDATA.GFF")
         with open(icons_palette, "rb") as f:
             sg.set_palette(art.palette_colours(gff.read_gff(f.read())[("PAL ", art.PORTRAIT_PALETTE)]))
 

@@ -6,6 +6,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import launch
+from dsloader.files import find_file
 
 
 def make_game(root: str, cloud_saves: bool) -> str:
@@ -134,7 +135,7 @@ class LaunchTests(unittest.TestCase):
         the recompiled program's, and prepare_patched_game says why (it gave a TypeError)."""
         with tempfile.TemporaryDirectory() as d:
             game = make_game(d, cloud_saves=False)
-            os.remove(launch._find_file(game, "DSUN.EXE"))
+            os.remove(find_file(game, "DSUN.EXE"))
             with self.assertRaises(launch.LaunchError) as raised:
                 launch._launch(game, {"recompiled": False})
             self.assertIn("has no DSUN.EXE", str(raised.exception))

@@ -300,8 +300,8 @@ NEW_AS_OKAY = ((0x1C97F, 0x75), (0x1DE08, 0x75), (0x1E0C5, 0x75), (0x1EBB3, 0x75
                (0x5843F, 0x74), (0x584A4, 0x75), (0x5850E, 0x74), (0x586C7, 0x74), (0x58809, 0x75),
                (0x59E35, 0x75), (0x5A73F, 0x75), (0x5CA45, 0x75), (0x6B6D4, 0x75), (0x761F0, 0x74),
                (0x802AC, 0x74), (0x806FA, 0x75), (0x80864, 0x74), (0x89B75, 0x75))
-_OKAY_TEST = bytes.fromhex("26807f1c01")  # cmp byte es:[bx+1Ch],1
-_OKAY_JUMPS = {0x74: 0x76, 0x75: 0x77}  # jz -> jbe, jnz -> ja
+OKAY_TEST = bytes.fromhex("26807f1c01")  # cmp byte es:[bx+1Ch],1 (the sequel's at +14h: ravager's)
+OKAY_JUMPS = {0x74: 0x76, 0x75: 0x77}  # jz -> jbe, jnz -> ja
 
 
 # The object records routine's "lea dx/ax,[bp-1F8h]" (96h dx, 86h ax), its table's start, and
@@ -311,8 +311,15 @@ RECORDS_TABLE = ((0x680FA, 0x96), (0x6813B, 0x96), (0x6814D, 0x86), (0x68198, 0x
 RECORDS_MOST = 120
 
 
-def _new_as_okay(offset: int, jump: int) -> "Patch":
-    return Patch(f"new_okay_{offset:x}", offset, _OKAY_TEST + bytes((jump,)), _OKAY_TEST + bytes((_OKAY_JUMPS[jump],)))
+def new_as_okay(offset: int, jump: int, test: bytes = OKAY_TEST) -> "Patch":
+    """A test for Okay (TEST then the jump JUMP at OFFSET) that takes New as Okay too: its jump made jbe or ja."""
+    return Patch(f"new_okay_{offset:x}", offset, test + bytes((jump,)), test + bytes((OKAY_JUMPS[jump],)))
+
+
+def ammo_okay(n: int, offset: int, jump: int, site: bytes, test: bytes = OKAY_TEST) -> "Patch":
+    """The attack command's Nth test of its target still Okay (TEST, JUMP at OFFSET) made the helper's SITE,
+    then New as Okay's jump (AMMO_OKAY, in both helpers)."""
+    return Patch(f"ammo_okay_{n}", offset, test + bytes((jump,)), site + bytes((OKAY_JUMPS[jump],)))
 
 
 PATCHES = (
@@ -1239,7 +1246,7 @@ PATCHES = (
     Patch("save_table", 0x878F7, bytes.fromhex("268a876c00"), _site(SAVE_BASE_SITE, 5)),
     # the attack command's tests of its target still Okay after the attacks (cmp byte es:[bx+1Ch],1):
     # for that member, as fallen, so its turn goes on to ready arrows (DSCLOG's AMMO_OKAY)
-    *(Patch(f"ammo_okay_{n}", offset, _OKAY_TEST + bytes((jump,)), _site(site, 5) + bytes((_OKAY_JUMPS[jump],)))
+    *(ammo_okay(n, offset, jump, _site(site, 5))
       for n, ((offset, site), jump) in enumerate(zip(AMMO_OK_SITES, (0x74, 0x75, 0x74)), 1)),
     # the sphere menu after DUAL to a cleric, druid or ranger, its answer compared: cmp ax,1 (DSCLOG
     # makes it WATER ONLY for a Healer, when the DUAL window opens, and its answer water)
@@ -1366,7 +1373,7 @@ PATCHES = (
           bytes.fromhex("c706814b2e5c"  # mov word [4B81h], ".\"
                         "be834b"  # mov si, 4B83h
                         "eb14")),  # jmp to mov byte [si],0
-    *(_new_as_okay(offset, jump) for offset, jump in NEW_AS_OKAY
+    *(new_as_okay(offset, jump) for offset, jump in NEW_AS_OKAY
       if offset not in {o for o, _ in AMMO_OK_SITES}),  # (those three: ammo_okay_*)
     # The game menu's SOUND EFFECT VOLUME (DS:232Eh the slider, DS:232Fh the driver's volume) starting
     # at 79 of 127 in DOSBox-X alone, not the game's 63, which plays the effects 8 dB quieter there than

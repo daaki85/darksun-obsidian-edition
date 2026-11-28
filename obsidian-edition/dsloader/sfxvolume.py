@@ -22,6 +22,7 @@ import os
 from typing import Iterable, Optional, Tuple
 
 from . import gff
+from .files import find_file
 
 ROSTER = "CHARSAVE.GFF"
 PREF_ID = 100
@@ -46,22 +47,12 @@ def sl_level(dosbox_x: bool) -> Tuple[Level, Tuple[Level, ...]]:
     return (SL_DOSBOX_X, (GAME,)) if dosbox_x else (GAME, (SL_DOSBOX_X,))
 
 
-def _find(folder: str, name: str) -> Optional[str]:
-    try:
-        for entry in os.listdir(folder):
-            if entry.lower() == name.lower():
-                return os.path.join(folder, entry)
-    except OSError:
-        pass
-    return None
-
-
 def rosters(game_dir: str) -> list:
     """GAME_DIR's roster files: its own and, when GOG's cloud_saves folder has one, that one."""
-    found = [_find(game_dir, ROSTER)]
-    cloud = _find(game_dir, CLOUD_SAVES)
+    found = [find_file(game_dir, ROSTER)]
+    cloud = find_file(game_dir, CLOUD_SAVES)
     if cloud and os.path.isdir(cloud):
-        found.append(_find(cloud, ROSTER))
+        found.append(find_file(cloud, ROSTER))
     return [path for path in found if path]
 
 

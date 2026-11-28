@@ -66,6 +66,16 @@ heirlooms) now show SL's picture, read from the player's own game; magic ones sh
 sequel alone has (Life Stealer, the pants, hats, sandals and the Stalker Cloak) are redrawn in SL's style
 (Claude's and Codex's drawings mixed). The report: `reports/ravager-item-icons/`. **Dev:** `dsloader/ravicons.py`,
 step `item_icons`.
+
+**Dev: audit, round three** (branch `claude/audit-round-three`, [the report](reports/audit-2026-11-28-round-three.md)).
+The code and docs merged since round two were reviewed in both games. One case-blind file finder
+(`dsloader/files.py`) replaces four copies, and the sequel's three launchers share one preparation
+(`launch._prepare_wotr`). A devourer is known one way (`ravager.is_devourer`), and gamepatch's New-as-Okay
+builders serve both games. `objects_fixed`'s mends are now a table, and a few magic names and addresses are
+named. Every patch list is byte-identical. **Docs:** "Not in the sequel yet" no longer lists the Healer's
+cosmos spells (in since #331), and the changelog has the five PRs it lacked. The patch notes now cover
+everything since #322.
+
 **Fixed: Wake of the Ravager's intellect devourers, the rest of the rulebook** (branch
 `claude/ravager-devourer-rules`). Death Spell slays one a time in four (a d100 in the dice log), Power Word
 Kill always, and Protection from Evil keeps one from touching its wearer. A devourer is now known by its name,
@@ -103,6 +113,10 @@ Energy Containment (Energy Control in the sequel) shut out every spell of no dam
 
 **Jann camp baskets in Wake of the Ravager.** Three produce baskets and Utella’s weaving basket now sit lower beside the empty baskets. Both handles and the tools over the rim remain visible. [DOSBox comparisons](reports/ravager-furniture/jann-filled-baskets.png)
 
+**Dev: the dice log on Dark Sun Recompiled** (branch `claude/dice-log-recompiled`). The dice log played against
+the recompiled program beside DOSBox (`playtest/logs/2026-11-28-recompiled-dice-log.md`); `start_recomp.sh`
+passes `--build`.
+
 **Fixed: Wake of the Ravager, Terrannus's hands in a game under way** (branch `claude/shield-hand-fix-2`). The swap
 of his shield and long sword (above) now also runs once each time a game is loaded, so a game begun before the fix
 is mended without a swap by hand. Gerakis's, Thy'rokh's and Terrannus's Effects panels seen in play.
@@ -115,6 +129,13 @@ in both games, a safety net behind the sequel's fixed gear table; Shattered Land
 already started right. The sequel's Effects panel now lists the own party's features of their own, as Shattered
 Lands' does for Cilla: Ar'Anda's was empty (SHADOW-WALKER, LIGHT ARMOUR CASTING), Gerakis WILD FIGHTING, Thy'rokh
 GROVE WARDEN AC. **Dev:** `startgear.weapon_hand`, `defaultparty.rav_hands`, DSCLOG2's `EF_OWN_LINES`.
+
+**Changed: the class outfits' colours, round two** (#326, Codex's). Fighters' leather dark on every race, a
+deeper teal and linen, and a smoother human Priest, in both games (the sequel's party wears the same layers;
+`playtest/logs/2026-11-28-outfit-colours-round2.md`).
+
+**Dev: Wake of the Ravager on the recompiled program beside DOSBox** (branch `claude/ravager-recompiled-compare`):
+`playtest/ravload_recomp.sh` loads a sequel save in both to compare them.
 
 **Fixed: both games, quiet speech and sound effects** (branch `claude/ravager-voice-volume`). Wake of the Ravager's
 spoken lines came out 24 dB under their recording in DOSBox-X and 16 dB under in GOG's DOSBox, while its CD music
@@ -146,6 +167,17 @@ helper back, in its segment and in upper memory. DSCLOG2 keeps the kits' names i
 A second pass runs ten of DSCLOG's self-contained routines from its tail (`TAIL_GO`): 1,200 bytes more of its
 segment (1,664 free now). Nothing a player sees changes (the same screens under both builds, in both games, and
 the fountain ambush fought with the moved routines). **Dev:** `playtest/scwatch.py` watches the shadow cache.
+
+**Fixed: Wake of the Ravager, the rest of Shattered Lands' engine fixes** (branches `claude/ravager-engine-fixes`
+and `claude/ravager-dam-freeze`). An audit of Shattered Lands' engine fixes against the sequel found these
+missing, now in its copy too: an archer whose quiver runs dry keeps the turn while shots are due; Scare lets an
+elf or half-elf priest save; a natural 20 no longer saves against "can't save"; a New character counts as Okay
+(its thief skills no longer 0); the scripts' buffer as large as Shattered Lands'; the creation screen's least
+scores the manual's; the DAM lines of a hasted or slowed character by the sequel's own speed rule; and a person's
+scripted walk set going again after a load (played: Scare, the last arrow, the least scores, Hasted and Slowed
+lines, Tyr's walkers; [the table](obsidian-edition/GAME-BUGS.md#shattered-lands-fixes-in-the-sequel)).
+**Dev:** DSCLOG2's sites 217-221 (`AMMO_CAP`, `AMMO_TURN`, `AMMO_OKAY`, `SAVE_SUM`, `SAVE_NAT`, the last shared
+with DSCLOG), `SPEED_HALVES`; `dos/rav_least_scores.asm`; ravlog's `SPEED_EFFECTS` and the walkers' pass.
 
 **New: Wake of the Ravager as Dark Sun Recompiled** (branch `claude/ravager-recompiled-launch`). **Play Wake
 of the Ravager** starts the recompiled program instead of DOSBox when the one found has the sequel's mod built in

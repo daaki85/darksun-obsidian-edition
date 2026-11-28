@@ -393,7 +393,7 @@ map. The game keeps no ages.
 [ages](PLAYER-GUIDE.md#ages) (the tables). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-RULES.md#ages-and-magical-aging).
 
-**In Wake of the Ravager:** yes, and the party ages between the games ([taking the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)); the hair greying on the map and Restore Youth not yet ([the sequel's gaps](RAVAGER.md#not-in-the-sequel-yet)).
+**In Wake of the Ravager:** yes, and the party ages between the games ([taking the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)); Restore Youth too (2026-11-28); the hair greying on the map not yet ([the sequel's gaps](RAVAGER.md#not-in-the-sequel-yet)).
 
 #### Dual-classing as the manual has it
 
@@ -869,8 +869,8 @@ lists](PLAYER-GUIDE.md#spell-lists), [ages](PLAYER-GUIDE.md#ages) (Restore Youth
 
 **In Wake of the Ravager:** yes, with the switch (2026-11-28): the sequel's own spells sorted as Shattered Lands' (Blade Barrier
 for air, Sunstroke for fire alone, Wall of Thorns for earth), the mod's Whirlwind and Restore Youth added, and Water of Life
-passing the wounds to the caster. Sunstroke's heat and the Healer's two cosmos spells not yet ([the sequel's
-gaps](RAVAGER.md#not-in-the-sequel-yet)).
+passing the wounds to the caster; a Healer cleric casts Heal and Restore Youth as the sphere of the cosmos's.
+Sunstroke's heat not yet ([the sequel's gaps](RAVAGER.md#not-in-the-sequel-yet)).
 
 ### Kalzith
 
