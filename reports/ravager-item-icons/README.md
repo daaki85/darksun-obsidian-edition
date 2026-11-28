@@ -111,6 +111,23 @@ Daaki asked for a first try at the 11 by Claude before Codex. Before and after:
 Every pixel is one of the colours the old picture had (or, for Life Stealer, the sequel's greys), so
 the colours stay the sequel's. Not imported: waiting for Daaki's word.
 
+### The mix (2026-11-28)
+
+Codex's set (`codex-proposals/`) and Claude's were compared, and each artist's notes taken into
+account. The final set: [4x](mix-4x.png), [doubled](mix-2x.png), [true size](mix-1x.png), each row stock,
+Claude, Codex, the mix.
+
+- **Life Stealer**: Codex's sword (its turquoise glint kept), a short silver edge near the tip, two blade
+  pixels in the cycled greens so it shines as the stock one did, a small black tassel at the pommel.
+- **Stalker Cloak**: Claude's, the broad blue highlight kept, the mottle only in the shadowed folds.
+- **Pants**: Codex's folds and bent knees in the stock's deeper browns, greens and reds, the speckled
+  highlights softened to one step above the cloth.
+- **Hats**: Claude's violet wizard's hat; Codex's brimmed cap for the green and red, in the stock's colours.
+- **Sandals**: Claude's side view, revised: the front sandal whole, the second behind it to the right and
+  darker.
+
+![The mix](mix-4x.png)
+
 ## Keep (355)
 
 By group: [weapons](keep-weapons-2x.png), [armour](keep-armour-2x.png),
