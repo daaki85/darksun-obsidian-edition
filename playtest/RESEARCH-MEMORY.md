@@ -371,7 +371,8 @@ raised before stopping.
   The saves after a level up are the sheet's +37h (PPD, RSW, PP, BW, SP); with RULE_HI_TABLES off
   (`setmem.py ruleshi=-8`) they are the game's own (its table 420h:6Ch), the control. A psionicist's
   level brings PICK A PSIONIC POWER: a red power's icon (158,62 or 177,62), FINISHED (112,139) turns
-  the discipline page. In the sequel (`ravlevel.py set`, `foes 1`, Computer Control, the boxes at
+  the discipline page; the icons' row is at y 62 from x 121, about 19 apart, a second row at y 80
+  (logs/2026-11-28-sl-detonate-level-up.md). In the sequel (`ravlevel.py set`, `foes 1`, Computer Control, the boxes at
   160,100) a psionicist's level up brought no pop-up, and `RAV_SKIP=save_table` is the saves' control.
 - **DUAL in memory**: the DUAL window greys a class by the creature record's scores (+22h), not the
   sheet's: raise one with `foeset.py C int=18`. `sheetscore.py M lv=N con=N ...` sets the first

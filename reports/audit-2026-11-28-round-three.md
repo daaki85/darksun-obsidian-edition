@@ -82,7 +82,7 @@ script fixes' names. The suite runs on both games' real files.
 | Race and sex in talk, typos (#318) | had race/sex; 25 typos fixed | 17 reads, 56 typos |
 | Sound effect volume (#322) | 79 in DOSBox-X only (its MIDI music needs no more) | full in both emulators |
 | Walkthrough bugs (#323): protection halving | not needed (SL's `jnz`, checked in its DSUN.EXE) | fixed |
-| Detonate at a level up | **not checked**: SL's list routine is different code, not found by its bytes | fixed |
+| Detonate at a level up | not needed: played 2026-11-28, SL offers it (`playtest/logs/2026-11-28-sl-detonate-level-up.md`) | fixed |
 | Weapons' charges on a hit (#331) | not needed (SL's hit casts with no use) | fixed |
 | Energy Containment / Control | fixed | fixed |
 | Several shots cancelled after a shot (#332) | fixed | fixed; a recast too (SL crosses the icons out instead) |
@@ -91,9 +91,8 @@ script fixes' names. The suite runs on both games' real files.
 | Xarax, the ranger's ambush, the crystal rod, Terrannus's hands, furniture (#319) | the sequel's own | fixed |
 | Outfit colours round 2 (#326) | yes | yes (the same layers) |
 
-The one open point is **Detonate in Shattered Lands**. Whether SL's level-up list skips the first
-power, as the sequel's did, needs a psionicist's level up played in Shattered Lands (or its routine
-found by reading the code). It is not on the gap list until someone knows it is a gap.
+Detonate in Shattered Lands, left open at first, was played the same day: a psionicist's level up offered it
+([the log](../playtest/logs/2026-11-28-sl-detonate-level-up.md)). The bug is the sequel's alone.
 
 ## Docs: fixed in this branch
 
