@@ -208,7 +208,7 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
     return bytes(out)
 
 
-DV_DICE_SITE, DV_HIT_SITE = 223, 224  # (the intellect devourers as the rulebook has them: DSCLOG2's DV_HIT)
+DV_DICE_SITE, DV_HIT_SITE, DV_KILL_SITE = 223, 224, 101  # (the intellect devourers as the rulebook has them: DSCLOG2's DV_HIT)
 MS_SETUP_SITE, MS_SPEND_SITE = 228, 229  # (a recast spends a multi-shot cast: DSCLOG2's MS_SETUP)
 
 
@@ -1099,16 +1099,19 @@ PATCHES: Tuple[Patch, ...] = (
     # "mov si,[bp+6]") spends the same member's earlier cast first; MS_SPEND (the spender's "cmp byte
     # [6275h],0FFh") spends a cast cancelled after a shot (the right-click gave 0, 6A061h: Shattered Lands' bug
     # too, gamepatch's "ms_spend") and marks it spent
-    # The intellect devourers as the Monstrous Manual has them (user, 2026-11-28): the game's took no harm from a
-    # weapon under +2 (class 12) or full damage from any (11), and nothing from fire; now only a weapon of +3 or
-    # better harms one, 1 point a hit, and a spell does 1 point a die (energy containment always on). Their
-    # objects get resistance class 17 (DEVOURER_CLASS, objects_fixed), whose mask (DS:25AAh, 400h: psionic
-    # attacks, no creature had it) is made 0; DSCLOG2's DV_DICE (the spell damage roll's "add di,ax / or si,si",
-    # 80363h) counts the dice and DV_HIT (the effect routine's "mov [es:bx],ax" after the resistance, 6526Ah)
-    # makes a devourer's damage those dice, or 1 or 0 for a weapon
+    # The intellect devourers as the Monstrous Manual has them (user, 2026-11-28): the game's took no harm from
+    # any weapon (class 11) or one under +3 (12); now only a weapon of +3 or better harms one, 1 point a hit, a
+    # spell does 1 point a die (energy containment always on), Death Spell slays one a time in four, Power Word
+    # Kill always, and Protection from Evil keeps one at bay. DSCLOG2 knows a devourer by its name (DV_IS), so a
+    # game saved where they stand gets the rules too; their objects also get resistance class 17
+    # (DEVOURER_CLASS, objects_fixed), whose mask (DS:25AAh, 400h: psionic attacks, no creature had it) is made
+    # 0. DSCLOG2's DV_DICE (the spell damage roll's "add di,ax / or si,si", 80363h) counts the dice, DV_HIT (the
+    # effect routine's "mov [es:bx],ax" after the resistance, 6526Ah) sets a devourer's damage and stops its
+    # blows on the protected; DV_KILL (Death Spell's slaying, 86EC7h) rolls its chance on a devourer
     Patch("devourer_class", 0x4F5AA, bytes.fromhex("0004"), bytes.fromhex("0000")),
     Patch("devourer_dice", 0x80363, bytes.fromhex("03f80bf6"), _site(DV_DICE_SITE, 4)),
     Patch("devourer_hit", 0x6526A, bytes.fromhex("268907"), _site(DV_HIT_SITE, 3)),
+    Patch("devourer_death", 0x86EC7, bytes.fromhex("6668ffff1027"), _site(DV_KILL_SITE, 6)),
     Patch("ms_setup", 0x92EA7, bytes.fromhex("8b7606"), _site(MS_SETUP_SITE, 3)),
     Patch("ms_spend", 0x7A846, bytes.fromhex("803e7562ff"), _site(MS_SPEND_SITE, 5)),
     # Waters of Life as Shattered Lands' Water of Life and the manual have it: the creature's wounds pass to the
