@@ -403,7 +403,7 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   doorway's steps (game 270,104), Up 6 (beside the ring, 1956, 1335), the look pointer on the ring (game
   267,108: the screen is 2.4 px a game row) and click. **A look at the ring rests the party** (the screen
   dims, 8 hours: HP back, spells, DSCLOG2's REST_POISON per member) only with the Loader's `inn_rest`
-  fix: the game's own script loses the one paid night (dsloader/ravager.py SCRIPT_FIXES; logs/
+  fix: the game's own script loses the one paid night (dsloader/ravscripts.py SCRIPT_FIXES; logs/
   2026-11-20-ravager-dicelog.md 25-26). A second look takes the spent ring away.
 - **How a look reaches a rest** (2026-11-20): the look dispatcher (63174h-63400h) runs the object's look
   trigger scripts (a 66h trigger: trigger list load+3C10h:13h, bit 8 of 28:834's flags), then, if the

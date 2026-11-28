@@ -28,7 +28,7 @@ as it is).
   and a hack that works leaves it shut; one that fails says the weapon breaks, and keeps it (now one that can break, as in a fight, is gone; a metal or magic one
   rings off the grate unharmed); and an attack on it always broke the lock (now a Strength roll,
   as ripping it open has).
-- Typos in the text (TEXT_FIXES: the same sweep as Wake of the Ravager's, ravager.TEXT_FIXES, every string
+- Typos in the text (TEXT_FIXES: the same sweep as Wake of the Ravager's, ravscripts.TEXT_FIXES, every string
   through a dictionary; the dialects, cries and the first letters printed apart are meant and left).
 - The Rebel Mindhome's 5000 XP for killing the spiders came again at every talk to their leader;
   now once.
