@@ -44,8 +44,8 @@ readied. The powers here are the item's own, from the data. What Alagorn says of
 an item when shown it isn't always what it does: the Golden Torque has no power
 (two of his stories are corrected: [Alagorn's stories](#alagorns-stories)). The items that change a
 score (Draketooth, Dag's Dagger, the Helm and Belt of Might, El's Ring, the
-Steadfast Ring and the Ring of Insight) do it while worn, the
-Belt of Might making STR at least 24.
+Steadfast Ring and the Ring of Insight) do it while worn (the two weapons while
+wielded), the Belt of Might making STR at least 24.
 
 ### Weapons
 
@@ -161,8 +161,8 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/shimmer-armor.png) | Leather | Shimmer Armor | +3, Free Action | Dakaren |
-| ![](docs/items/drake-armor.png) | Leather | Drake Armor | +1, Resist Cold | the Wyvern Master |
+| ![](docs/items/shimmer-armor.png) | Leather | Shimmer Armor | +3, Free Action on its wearer while worn | Dakaren |
+| ![](docs/items/drake-armor.png) | Leather | Drake Armor | +1, Resist Cold on its wearer while worn | the Wyvern Master |
 | ![](docs/items/inixhide.png) | Leather | ***Inixhide*** | Leather Chest Armor +1: the leather's AC, +1 | worn by **Legcrusher**, the pens' half-giant |
 | ![](docs/items/wardens-chest.png) | Metal | ***Warden's Chest*** | plate chest armour +1 (AC 3, +1): Resist Fire on its wearer while worn | on **Balkazar**'s body |
 | ![](docs/items/tanelyvs-chest-armor.png) | Metal | Tanelyv's Armor | no plus (AC 4 better: the chain chest's is 2) | the spirit Tanelyv's gift in the Wyrm Temple (with the arm and leg pieces), once Balkazar is dead |
@@ -185,7 +185,7 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 |---|---|---|---|---|
 | ![](docs/items/helm-of-might.png) | Leather | Helm of Might | STR +1 | a reward in the party's hut in Teaquetzl, once Cedrilte joins the alliance (with Arrows +3, a bracelet and a pear) |
 | ![](docs/items/leather-helm.png) | Leather | Leather Helm +1 | +1 | a chest in the Subterranean Temple beneath Teaquetzl |
-| ![](docs/items/helm-of-contemplation.png) | Metal | Helm of Contemplation | Gaze Reflection | the Warren Chief |
+| ![](docs/items/helm-of-contemplation.png) | Metal | Helm of Contemplation | Gaze Reflection on its wearer while worn | the Warren Chief |
 | ![](docs/items/wardens-helm.png) | Metal | ***Warden's Helm*** | the game's metal helm +1: Cloak of Bravery on its wearer while worn | on **Dagolar**'s body (the one carrying Dag's Dagger) |
 | ![](docs/items/arrowbane.png) | none (not armour) | ***Arrowbane*** | a silver circlet: Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them); worn on the head, not armour | sold by **Kel** |
 | ![](docs/items/sunking-crown.png) | none (not armour) | ***Sunking Crown*** | a gold crown: Protection from Evil on its wearer while worn; worn on the head, not armour | worn by **Keldar**, the templar of Dagolar's tunnels |
@@ -197,7 +197,7 @@ Worn in a hand, in this game.
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
 | ![](docs/items/els-shield.png) | Leather | El's Shield | +2 | Notaku's payment in the Red Sands Plateau for a mastyrial's stinger |
-| ![](docs/items/drake-shield.png) | Leather | Drake Shield | +1, Resist Fire | the Hot Springs' Templar |
+| ![](docs/items/drake-shield.png) | Leather | Drake Shield | +1, Resist Fire on its wearer while worn | the Hot Springs' Templar |
 | ![](docs/items/gutterward.png) | Wooden | ***Gutterward*** | the game's wooden shield +1: AC 2 better in a hand | on a **skeleton** in the Tari's warrens (the sewers): one of the three there |
 | ![](docs/items/ironbulwark.png) | Metal | ***Ironbulwark*** | a metal shield +3, the game's first: AC 4 better in a hand | carried by the **Guardian** of Balkazar's fortress (the one with the Chatkcha +1) |
 | ![](docs/items/chameleon-gloves.png) | Leather | Chameleon Gloves | blind whoever they touch | Mikquetzl |
@@ -213,23 +213,23 @@ Worn in a hand, in this game.
 | ![](docs/items/belt-of-might.png) | Waist | Belt of Might | STR at least 24 | on the ground in the Wyrm School |
 | ![](docs/items/girdle-of-back-defense.png) | Waist | ***Girdle of Back Defense*** | no enemy gets the +2 to hit for attacking its wearer from behind, nor a thief's backstab | carried by the **Troop Leader**, with Linebreaker |
 | ![](docs/items/golden-girdle-of-urnst.png) | Waist | ***Golden Girdle of Urnst*** | AC 3 better against swords (long and short), in melee | carried by **Wyrmias**, with his bracers |
-| ![](docs/items/serpent-boots.png) | Feet | Serpent Boots | Displacement | a ceramic pot (the cluebook's broken jar) in the Lower Castle |
+| ![](docs/items/serpent-boots.png) | Feet | Serpent Boots | Displacement on its wearer while worn | a ceramic pot (the cluebook's broken jar) in the Lower Castle |
 | ![](docs/items/boots-of-elvenkind.png) | Feet | ***Boots of Elvenkind*** | soft boots: [silent](PLAYER-GUIDE.md#hiding-in-shadows) (moving silently at 95 at least); thieves and rangers only | the Elven Caravan's buried chest (Kel's caravan), with the Cahulaks +2 |
 | ![](docs/items/boots-of-speed.png) | Feet | ***Boots of Speed*** | in a fight, the wearer's movement doubled (the speed of a fast horse: Move 24 to a human's 12) and AC 2 better while it can move (not Stuck, Paralyzed or Slowed); anyone may wear them; not out of a fight (the DMG's slowing for weight, and rest after hours of running, are left out); like any boots, +10 to moving silently ([hiding in shadows](FEATURES.md#hiding-in-shadows-to-backstab)) | carried by **Dagger**, chief of the White Sand Outlaws, whose band comes for the blank-eyed slave (fought if the party keeps the slave from him) |
-| ![](docs/items/living-cloak.png) | Cloak | Living Cloak | Inertial Barrier | Dagolar |
+| ![](docs/items/living-cloak.png) | Cloak | Living Cloak | Inertial Barrier on its wearer while worn | Dagolar |
 | ![](docs/items/cloak-of-protection-plus1.png) | Cloak | ***Cloak of Protection +1*** | +1 AC and +1 on every saving throw, from the cloak slot | in [Pehtucl's chest](#pehtucls-chest), beside the slave pens' head templar: locked and trapped |
 | ![](docs/items/cloak-of-elvenkind.png) | Cloak | ***Cloak of Elvenkind*** | a grey cloak: [all but invisible](PLAYER-GUIDE.md#hiding-in-shadows) in a fight (hiding at 95 under the open sky, 90 under a roof, whatever the light); thieves and rangers only | the **Elven Leader**'s gift with his Gythka +2, after the fight with his men: "And take this cloak, woven by my own tribe for our best runners..." (left on the ground by him when it can't be carried, as the Gythka is) |
-| ![](docs/items/silver-necklace.png) | Neck | Silver Necklace | Biofeedback | appears in the Lower Castle when Tara is destroyed with the Wind Potion (with Tynan's heart) |
+| ![](docs/items/silver-necklace.png) | Neck | Silver Necklace | Biofeedback on its wearer while worn | appears in the Lower Castle when Tara is destroyed with the Wind Potion (with Tynan's heart) |
 | ![](docs/items/amulet-of-magic-resistance.png) | Neck | ***Amulet of Magic Resistance*** | 15% magic resistance, added to the wearer's own (as from Mind Bar); it never shatters | sold by **Kel** |
-| ![](docs/items/obsidian-necklace.png) | Neck | Obsidian Necklace | Disintegrate | the Troop Leader |
-| ![](docs/items/iron-necklace.png) | Neck | Iron Necklace | Fireball | the Hermit |
+| ![](docs/items/obsidian-necklace.png) | Neck | Obsidian Necklace | Disintegrate, cast from the USE screen (7 charges) | the Troop Leader |
+| ![](docs/items/iron-necklace.png) | Neck | Iron Necklace | Fireball, cast from the USE screen (12 charges) | the Hermit |
 | ![](docs/items/golden-torque.png) | Neck | Golden Torque | none in the data (no spell or plus): metal, so the Wand of Metal Detection points to whoever carries it; Alagorn's story says its wearer takes on its maker's morals | — (no script gives it) |
-| ![](docs/items/light-of-dawn.png) | Finger | Light of Dawn | Dismissal | on the ground, in Balkazar's region |
+| ![](docs/items/light-of-dawn.png) | Finger | Light of Dawn | Dismissal, cast from the USE screen (no charges in its data) | on the ground, in Balkazar's region |
 | ![](docs/items/steadfast-ring.png) | Finger | Steadfast Ring | CON +3 | Laussa's gift, once the party has found her a new tribe (Ssovan's) and isn't greedy: she gives it in the Nazca Lines, after moving there |
 | ![](docs/items/ring-of-insight.png) | Finger | Ring of Insight | WIS +2 | the spirit Tanelyv's gift in the Wyrm Temple, once the Blind One and the slaves he offered to heal are healed (or with his armour, if Balkazar dies first) |
 | ![](docs/items/els-ring.png) | Finger | El's Ring | DEX +3 | on the ground in the Ssurran Ruins |
-| ![](docs/items/storm-ring.png) | Finger | Storm Ring | Ice Storm | a chest in the Subterranean Temple beneath Teaquetzl, with the Sling +1 |
-| ![](docs/items/wind-ring.png) | Finger | Wind Ring | Protection from Normal Missiles | the Wyvern Master |
+| ![](docs/items/storm-ring.png) | Finger | Storm Ring | Ice Storm, cast from the USE screen (50 charges) | a chest in the Subterranean Temple beneath Teaquetzl, with the Sling +1 |
+| ![](docs/items/wind-ring.png) | Finger | Wind Ring | Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them) | the Wyvern Master |
 | ![](docs/items/ring-of-protection-plus1.png) ![](docs/items/pehtucls-ring-of-protection-plus1.png) | Finger | ***Ring of Protection +1*** (two) | +1 AC and +1 on every saving throw | one on the arena's Tied-up Prisoner: free him, then look at his body (the game's script says there's nothing; the Loader finds a ring sewn into his loincloth, 50 XP to whoever searched); the other worn by **Pehtucl**, the slave pens' head templar (in the south-west corner, with the Obsidian Bloodwrath); a thief can lift it from his finger |
 
 ### Held, or used from the pack
@@ -237,10 +237,10 @@ Worn in a hand, in this game.
 | Icon | Item | Power | Where |
 |---|---|---|---|
 | ![](docs/items/orb-of-knowledge.png) | Orb of Knowledge (held) | no spell; used, it shows what became of Llod, and crumbles (the cluebook; Alagorn: "watch the one it's tuned to") | on the ground in the Palace Ruins |
-| ![](docs/items/dagolars-wand.png) | Dagolar's Wand | Control Body | Dagolar |
-| ![](docs/items/wand-of-missiles.png) | Wand of Missiles | Magic Missile | a chest in Dagolar's tunnels, with a scroll and a Project Force bracelet |
-| ![](docs/items/derths-wand.png) | Derth's Wand | Lightning Bolt | Notaku's payment in the Red Sands Plateau for a terror bloom |
-| ![](docs/items/wildwynd-wand.png) | Wildwynd Wand | Confusion | dropped by Queen Cheee-smak-tunk! of the dark spiders in Undermountain (Darkhold) when she is defeated |
+| ![](docs/items/dagolars-wand.png) | Dagolar's Wand | Control Body (75 charges) | Dagolar |
+| ![](docs/items/wand-of-missiles.png) | Wand of Missiles | Magic Missile (50 charges) | a chest in Dagolar's tunnels, with a scroll and a Project Force bracelet |
+| ![](docs/items/derths-wand.png) | Derth's Wand | Lightning Bolt (65 charges) | Notaku's payment in the Red Sands Plateau for a terror bloom |
+| ![](docs/items/wildwynd-wand.png) | Wildwynd Wand | Confusion (70 charges) | dropped by Queen Cheee-smak-tunk! of the dark spiders in Undermountain (Darkhold) when she is defeated |
 | ![](docs/items/wand-of-metal-detection.png) | Wand of Metal Detection ("Metal Detection" in the game) | detects metal (25 charges) | the sage's gift in the Red Sands Plateau, after he identifies the party's magic items (with an obelisk gem) |
 | ![](docs/items/llods-rod.png) | Llod's Rod | travel between the obelisks | the Visionary |
 | ![](docs/items/tome-of-understanding.png) | ***Tome of Understanding*** | read as a scroll is (right-click it in the inventory, click its icon): the one whose pack it is in gains a point of WIS for good (at most 25), and the tome is gone. Not in a fight, as no scroll can be read in one | **Father Garyn**'s gift, in Teaquetzl, when the party brings him the ranike pith from Notaku |
@@ -514,8 +514,24 @@ play found it; the sequel gives some magic items as random treasure. The sequel 
 before its name ("+1 Short Sword"), and names an item's material with it ("Metal Longsword").
 
 Each power is the spell the item casts or carries (its power less 1 in the sequel's list of spells and
-psionic powers). "A power of its own" is one past that list, which the sequel names nowhere ("Unknown" on
-the item's box). Icons are the sequel's own pictures (`python -m dsloader.docicons GAME --ravager WOTR`).
+psionic powers), as in Shattered Lands: a weapon's on whoever it hits, every hit (the sequel spent a charge a
+hit and destroyed the weapon at its last: with the mod no hit spends one, as in Shattered Lands), and a worn
+item's helpful spell on its wearer while it is worn. **Charges** are the uses an item has from the USE screen
+or its item box, as Shattered Lands' wands (the item box shows them: [charges in item
+boxes](FEATURES.md#charges-in-item-boxes)).
+
+Eight powers are past that list, the sequel's own effects, which its item box calls UNKNOWN (the game has no
+text for them). They are read here from the program (its ability routine, which the take-on and take-off of an
+item run): six change an ability score (STR, DEX, CON, INT, WIS or CHA) by the item's charges number (a
+number under 16 is added, 16 to 31 is the score's least, as the Belt of Might's 24), one restores psionic
+strength, and one changes movement. **A score or movement counts on a worn item or a weapon in a hand**,
+not in the pack. The sequel counted only worn items (a weapon in a hand changed nothing); the Loader counts
+the hands too, as Shattered Lands does for Draketooth and Dag's Dagger (in play, 2026-11-28: a longsword of
+INT +3 readied took INT 18 to 21, a dagger of CHA +1 in the other hand CHA 18 to 19). Played on a member (2026-11-28): Promere's chest
+piece took movement 12 to 9, a movement +6 like the Boots' 12 to 18, CON +3 like the Steadfast Ring's CON 17 to
+20, and STR at least 24 like the Belt's STR 18 to 24.
+
+Icons are the sequel's own pictures (`python -m dsloader.docicons GAME --ravager WOTR`).
 Four of its items have none in its data: the Metal Dagger +1 and +2, Darts +1 and the Net +1.
 
 The sequel's people are kept in its **Limbo** region until a script brings them out, so for most people
@@ -529,15 +545,17 @@ the data says who but not where; their places here are where the sequel's story 
 | ![](docs/items/wotr-stone-dagger-plus2.png) | Stone | Dagger +2 | +2 | sold by **Notaku** in Tyr; carried by the **Runner** in the yuan-ti tunnels (with the tunnels' map); on a body in the Mosaic (the Chandelier of Ancestry) |
 | | Metal | Dagger +1 | +1 | — |
 | | Metal | Dagger +2 | +2 | carried by **Magnolia** (above) |
+| | Stone | Dagger +3 | +3, movement +1 while held (SSI's transfer's Dag's Dagger, which loses its CHA +1) | only SSI's own transfer (CHARTRAN) gives it, for Dag's Dagger: the Loader's makes Dag's Dagger a metal one |
 | ![](docs/items/wotr-quarterstaff-plus1.png) | Wooden | Quarterstaff +1 | +1 | sold by **Notaku** in Tyr |
 | ![](docs/items/wotr-quarterstaff-plus2.png) | Wooden | Quarterstaff +2 | +2 | carried by **Matthias** at the Veiled Alliance's headquarters, and by **Fermin**, the old man in the volcano (with the Helm of Domination) |
 | ![](docs/items/wotr-quarterstaff-plus3.png) | Wooden | Quarterstaff +3 | +3 | in the west sarcophagus of the crypt *(story)* |
-| ![](docs/items/wotr-staff-paralysis.png) | Wooden | Staff Paralysis | +2, Hold Monster | carried by **Solurnis** in El's temple |
+| ![](docs/items/wotr-staff-paralysis.png) | Wooden | Staff Paralysis | +2, Hold Monster on what it hits (13 charges in its data, which the sequel spent a hit; the cluebook's Staff of Paralysis) | carried by **Solurnis** in El's temple |
 | ![](docs/items/wotr-metal-longsword-plus1.png) | Metal | Longsword +1 | +1 | carried by the **VA Guards** of the Veiled Alliance's headquarters (with Arrows +1), a **Guard** and **Draxans** (the volcano's third level's among them); sold by two **Salespersons** |
+| | Wooden | Longsword +1 | +1, INT +3 while held (SSI's transfer's Draketooth, which loses its STR +3) | only SSI's own transfer (CHARTRAN) gives it, for Draketooth: the Loader's makes Draketooth a bone one |
 | ![](docs/items/wotr-metal-longsword-plus2.png) | Metal | Longsword +2 | +2 | sold by **Notaku** from the party's second visit to Tyr *(story)* |
 | ![](docs/items/wotr-obsidian-longsword-plus2.png) | Obsidian | Longsword +2 | +2 | carried by **Surrakina** in El's temple, **Romila** at the Veiled Alliance's headquarters, **Firegazer** in Humbleton forest, **Donno** in the yuan-ti tunnels, **Draxans** in the volcano and the **Skeleton Warriors**; on a body by the fire ring in Kalak's pyramid; Promere's forge's reward in the Underdark *(story)* |
-| ![](docs/items/wotr-els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch | carried by **El** in El's temple |
-| ![](docs/items/wotr-life-stealer.png) | Metal | Life Stealer | +2, Disintegrate | carried by **Raenika** in Kalak's pyramid (with the Bracers +3) |
+| ![](docs/items/wotr-els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch on what it hits | carried by **El** in El's temple |
+| ![](docs/items/wotr-life-stealer.png) | Metal | Life Stealer | +2, Disintegrate on what it hits (9 charges in its data, which the sequel spent a hit) | carried by **Raenika** in Kalak's pyramid (with the Bracers +3) |
 | ![](docs/items/wotr-jasmine.png) | Metal | Jasmine | +3, Cloak of Bravery | Promere's forge in the Underdark, once El's Drinker is destroyed on it *(story)* |
 | ![](docs/items/wotr-mace-plus1.png) | Bone | Mace +1 | +1 | carried by **Templars** in Tyr and Kalak's pyramid; sold by a **Salesperson** |
 | ![](docs/items/wotr-mace-plus2.png) | Bone | Mace +2 | +2 | carried by a **Draxan** in the volcano's third level (with the Sling +2) |
@@ -555,7 +573,7 @@ the data says who but not where; their places here are where the sequel's story 
 | ![](docs/items/wotr-twohand-sword-plus3.png) | Obsidian | Twohand Sword +3 | +3 | the Jann Sultan's treasure room, on the second visit *(story)* |
 | ![](docs/items/wotr-polearm-plus3.png) | Bone | Polearm +3 | +3 | — |
 | ![](docs/items/wotr-toothed-club.png) | — | Toothed Club | +2, Shocking Grasp | carried by **Kalaobuta** in Tyr |
-| ![](docs/items/wotr-beast-club.png) | — | Beast Club | +2, Charm Mammal | carried by **Ptar** in Humbleton forest |
+| ![](docs/items/wotr-beast-club.png) | — | Beast Club | +2, Charm Mammal on what it hits (12 charges in its data, which the sequel spent a hit) | carried by **Ptar** in Humbleton forest |
 | ![](docs/items/wotr-crystal-sword.png) | — | Crystal Sword | +3, Cause Blindness | the volcano's temple *(story)* |
 | ![](docs/items/wotr-promere-hammer.png) | — | Promere Hammer | +3, Strength of One | the Underdark *(story)* |
 | ![](docs/items/wotr-bloodletter.png) | — | Bloodletter | +4 | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
@@ -572,7 +590,7 @@ the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the 
 | ![](docs/items/wotr-sling-plus2.png) | — | Sling +2 | +2 | carried by a **Draxan** in the volcano's third level (with the Mace +2) |
 | | — | Darts +1 | +1 | — |
 | ![](docs/items/wotr-javelin-plus2.png) | Obsidian | Javelin +2 | +2 | — |
-| ![](docs/items/wotr-javelin-lightning.png) | Obsidian | Javelin Lightning | Lightning Bolt | — |
+| ![](docs/items/wotr-javelin-lightning.png) | Obsidian | Javelin Lightning | Lightning Bolt on what it hits (1 charge in its data, which the sequel's first hit used up, the javelin with it) | — |
 | ![](docs/items/wotr-staff-sling-plus3.png) | Leather | Staff Sling +3 | +3 | **Shandel**'s reward in Under Tyr, for the captives *(story)* |
 | ![](docs/items/wotr-bow-of-accuracy.png) | — | Bow/Accuracy | +3 | sold by **Sureshot** in Humbleton forest (50,000); the Jann Sultan's treasure room *(story)* |
 | ![](docs/items/wotr-arrows-plus1.png) | — | Arrows +1 | +1 | carried by the **VA Guards**, a **Templar** and a **Draxan**; sold by the ranged weapons' stall and two **Salespersons** |
@@ -587,37 +605,37 @@ the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the 
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/wotr-promeres-armor.png) | Metal | Promere's Armor | +3, a power of its own (chest, arms and legs) | the chest north-east of the earth drakes in the Underdark *(story)* |
-| ![](docs/items/wotr-scale-armor-plus1.png) | Metal | Scale Armor +1 | +1, powers of its own (chest, arms and legs) | — |
+| ![](docs/items/wotr-promeres-armor.png) | Metal | Promere's Armor | +3 a piece (chest, arms and legs), each slowing its wearer while worn: movement 3 less for the chest, 2 less each for the arms and legs (a human's 12 is 5 in all three; the Boots win back 6). The leg piece is named "Chain Armor" in the game's data | the chest north-east of the earth drakes in the Underdark *(story)* |
+| ![](docs/items/wotr-scale-armor-plus1.png) | Metal | Scale Armor +1 | +1 a piece (chest, arms and legs; chain armour's type); the chest piece STR +1 while worn. The arm and leg pieces carry CON +0, which changes nothing | — |
 | ![](docs/items/wotr-leather-armor-plus3.png) | Leather | Armor +3 | +3 (another +3, with Free Action, and a +1 with Resist Cold) | — |
 | ![](docs/items/wotr-shield-plus1.png) | Leather | Shield +1 | +1 (another with Resist Fire) | carried by **Ptar** in Humbleton forest, a **Draxan** in the volcano's third level; on the body by the fire ring in Kalak's pyramid; the Jann Sultan's treasure room *(story)* |
 | ![](docs/items/wotr-shield-plus3.png) | Leather | Shield +3 | +3 | — |
-| ![](docs/items/wotr-helm-plus1.png) | — | Helm +1 | +1 (another with a power of its own) | carried by **Helmine** in the Clouds |
+| ![](docs/items/wotr-helm-plus1.png) | — | Helm +1 | +1 (another +1 with STR +1 while worn) | carried by **Helmine** in the Clouds |
 | ![](docs/items/wotr-helm-plus3.png) | — | Helm +3 | +3 | — |
-| ![](docs/items/wotr-helm-of-domination.png) | — | Helm of Domination | Dominate | carried by **Fermin** in the volcano |
-| ![](docs/items/wotr-helm-gaze-reflection.png) | — | Helm | Gaze Reflection | — |
+| ![](docs/items/wotr-helm-of-domination.png) | — | Helm of Domination | Dominate, cast from the USE screen (12 charges) | carried by **Fermin** in the volcano |
+| ![](docs/items/wotr-helm-gaze-reflection.png) | — | Helm | Gaze Reflection on its wearer while worn | — |
 | ![](docs/items/wotr-bracers-plus1.png) | Leather | Bracers +1 | +1 | carried by **Fermin** in the volcano and **Matthias** at the Veiled Alliance's headquarters |
 | ![](docs/items/wotr-bracers-plus3.png) | Leather | Bracers +3 | +3 | carried by **Raenika** in Kalak's pyramid; in the Underdark's chest past the Elder Brain, with the rod of Magic Missile *(story)* |
 | ![](docs/items/wotr-gloves-plus3.png) | — | Gloves +3 | +3 | **Elovan**'s work in the volcano's temple, from the drake claws *(story)* |
-| ![](docs/items/wotr-belt.png) | — | Belt | a power of its own | — |
-| ![](docs/items/wotr-boots.png) | — | Boots | a power of its own (more movement) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
-| ![](docs/items/wotr-stalker-cloak.png) | — | Stalkercloak | Invisibility | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
-| ![](docs/items/wotr-scarab.png) | — | Amulet +1 | +1, Protection from Evil 10' | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
-| ![](docs/items/wotr-fire-ruby.png) | — | Fire Ruby | +1, Protection from Fire | the volcano: the story's key to its core *(story)* |
-| ![](docs/items/wotr-ioun-stone.png) | — | Ioun Stone | a power of its own (two) | — |
+| ![](docs/items/wotr-belt.png) | — | Belt | STR at least 24 while worn (as Shattered Lands' Belt of Might) | — |
+| ![](docs/items/wotr-boots.png) | — | Boots | movement +6 while worn (a human's 12 is 18; the cluebook's Ranger Boots) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
+| ![](docs/items/wotr-stalker-cloak.png) | — | Stalkercloak | Invisibility on its wearer while worn | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
+| ![](docs/items/wotr-scarab.png) | — | Amulet +1 | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
+| ![](docs/items/wotr-fire-ruby.png) | — | Fire Ruby | +1, Protection from Fire on its wearer while worn | the volcano: the story's key to its core *(story)* |
+| ![](docs/items/wotr-ioun-stone.png) | — | Ioun Stone | two: one CON +1 while worn; the other's power is movement +0, which changes nothing | — |
 | ![](docs/items/wotr-circlet-of-clarity.png) | — | Circlet of Clarity | Synaptic Static | — |
-| ![](docs/items/wotr-ring.png) | — | Ring | a power of its own | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
+| ![](docs/items/wotr-ring.png) | — | Ring | STR +1 while worn (the cluebook's Ring of Strength). Four more Rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)): CON +3, WIS +2, DEX +3 and Protection from Normal Missiles | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
 | ***[Bone Helm](RAVAGER.md#the-mods-gear-in-the-sequel)*** | Bone | | AC 1 | the mod's: sold by the armourers |
 
 ### Held, or used from the pack, in the sequel
 
 | Icon | Item | Power | Where |
 |---|---|---|---|
-| ![](docs/items/wotr-rod.png) | Rod (four) | Fireball, Magic Missile, Lightning Bolt, Power Word Blind | the **Mind Flayers** of the Underdark (Fireball) and its chest past the Elder Brain (Magic Missile); **Matthias**'s reward late in the story *(story)* |
+| ![](docs/items/wotr-rod.png) | Rod (four) | cast from the USE screen: Fireball (25 charges), Magic Missile (50), Lightning Bolt (1) and Power Word Blind (12) | the **Mind Flayers** of the Underdark (Fireball) and its chest past the Elder Brain (Magic Missile); **Matthias**'s reward late in the story *(story)* |
 | ![](docs/items/wotr-lyre-of-the-winds.png) | Lyre of the Winds | Charm Monster | the air drakes' nest in the Clouds *(story)* |
-| ![](docs/items/wotr-deck-of-illusions.png) | Deck of Illusions | Monster Summoning VII | **Notaku**'s reward for the air drakes' hides *(story)* |
+| ![](docs/items/wotr-deck-of-illusions.png) | Deck of Illusions | Monster Summoning VII (6 charges) | **Notaku**'s reward for the air drakes' hides *(story)* |
 | ![](docs/items/wotr-gem.png) | Gem | Sunray | — |
-| ![](docs/items/wotr-powerstone.png) | Psionic Powerstone | a power of its own | **Notaku**'s last reward *(story)* |
+| ![](docs/items/wotr-powerstone.png) | Psionic Powerstone | Psionic Restore (the cluebook's name): used from its item box, its user's psionic strength is full again (4 charges). Read from the program, not tried in play | **Notaku**'s last reward *(story)* |
 | | Crystal Rod | — | carried by **Melantha** and **Drisha** |
 
 ### Scrolls, spellbooks, bracelets, potions and fruit in the sequel
@@ -628,7 +646,7 @@ the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the 
 | ![](docs/items/wotr-spellbook.png) | Spellbook (teaches a wizard spell) | 30 spells of the 1st to 8th level, 3,000 a level: Notaku sells Slow (and, with the mod's [new wizard spells](FEATURES.md#new-wizard-spells), ***Cat's Grace***, ***Erdlu Claw***, ***Fogbolt***, ***Reflected Image***, ***Spook*** and ***Friends***); Kalaobuta carries Pebble to Boulder, Solurnis Cloud Kill, Raenika Mordenkainen's Sword, Fermin Feeble Mind |
 | ![](docs/items/wotr-bracelet.png) | Psionic bracelet (a psionic power) | 16 powers, 6,000 each: Notaku sells Biofeedback; Melantha carries Project Force, Raenika Graft Weapon; Inertial Barrier on a body in the crypt |
 | ![](docs/items/wotr-potion.png) | Potion | Cure Light, Serious and Critical Wounds, Heal, Invisible to Undead, Magic Vestment, Protection from Fire, Cloak of Bravery, Creeping Doom |
-| ![](docs/items/wotr-fruit.png) | Fruit (a priest spell, eaten) | Bless, the Cure spells, Remove Fear, Aid, Barkskin, Find Traps, Cure Blindness, Cure Disease, Remove Paralysis, Free Action, Neutralize Poison, Protection from Lightning, Iron Skin, and one that restores psionic strength |
+| ![](docs/items/wotr-fruit.png) | Fruit (a priest spell, eaten) | Bless, the Cure spells, Remove Fear, Aid, Barkskin, Find Traps, Cure Blindness, Cure Disease, Remove Paralysis, Free Action, Neutralize Poison, Protection from Lightning, Iron Skin, and the lemon, Psionic Restore (psionic strength full again, as the Psionic Powerstone) |
 
 ### Plain weapons and armour in the sequel
 
@@ -691,7 +709,13 @@ Blackmace, an Obsidian Mace +1 (Shocking Grasp); Balk's Staff, a Quarterstaff (S
 Bone Cahulaks (Poison); Phrain's Bow, a Bow (Acid Arrow); the Light of Dawn, a Rod (Dismissal); El's Shield,
 a Leather El's Shield +2; the Steadfast Ring, the Ring of Insight, the Wind Ring and El's Ring, four Rings;
 the Silver Necklace, a Necklace (Biofeedback); the Chameleon Gloves and Quicksilver Gauntlets, two Gloves
-(Cause Blindness, Detonate); the Living Cloak, a Cloak (Inertial Barrier).
+(Cause Blindness, Detonate); the Living Cloak, a Cloak (Inertial Barrier). The four Rings do what Shattered
+Lands' did, through the sequel's own effects: the Steadfast Ring CON +3, the Ring of Insight WIS +2, El's Ring
+DEX +3 while worn, and the Wind Ring Protection from Normal Missiles (the sequel's Protection from Missiles).
+Four more keep their score through the Loader: the Helm of Might comes across as the sequel's Helm +1 of STR +1
+(SSI's pair made it a plain Helm +1) and the Belt of Might as the sequel's Belt of STR at least 24 (SSI's: a
+Leather Armor chest piece), and Draketooth keeps its STR +3 and Dag's Dagger its CHA +1 while wielded (the
+sequel's own score effects; SSI's transfer loses all four).
 
 With the mod a weapon keeps its kind and material: where SSI's pair would change one (Dark Flame a Metal
 Magic Weapon, Draketooth a wooden Longsword, Dag's Dagger a stone one, Dragonsbane obsidian, the Polearm +1

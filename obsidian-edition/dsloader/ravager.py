@@ -1092,6 +1092,13 @@ PATCHES: Tuple[Patch, ...] = (
     # as Shattered Lands' (a wand's charges, its last one the wand). DSCLOG2's IB_CHARGES shows no charges on
     # a weapon's box (TYPE_DICE) in step.
     Patch("hit_spends_none", 0x7A92E, bytes.fromhex("7406"), bytes.fromhex("9090")),
+    # An item's ability score or movement (its powers 140h-147h: the item's +0Eh word, ITEMS.md) as Shattered
+    # Lands' on a weapon held too (Draketooth's STR +3, Dag's Dagger's CHA +1 while wielded): the ability routine
+    # (628h:39h, 8527Bh) counted an item only when 568h:7Fh (5D6F0h: the top container an item sits in) said 10h,
+    # the worn gear; the hands are 11h (5D73Bh's count of hands used tests 11h), the pack 4. Its "cmp ax,10h / je
+    # / jmp" (8548Fh) made "or al,1 / cmp al,11h / jne" to the loop's own way on (8547Dh, "jmp 856A5h"): 10h or
+    # 11h counts. The AC and the other two callers keep 10h (a shield's AC is counted as worn gear already).
+    Patch("held_scores", 0x8548F, bytes.fromhex("3d10007403e90e02"), bytes.fromhex("0c013c1175e89090")),
     # The intellect devourers as the Monstrous Manual has them (user, 2026-11-28): the game's took no harm from
     # any weapon (class 11) or one under +3 (12); now only a weapon of +3 or better harms one, 1 point a hit, a
     # spell does 1 point a die (energy containment always on), Death Spell slays one a time in four, Power Word
