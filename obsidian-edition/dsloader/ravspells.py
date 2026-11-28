@@ -25,12 +25,12 @@ Friends', 113 and 116, put by Strength's handler). Fogbolt flies as Magic Missil
 sequel's palette, each colour the nearest of those its own spell icons use, in its PLNR form; without
 Shattered Lands' files, the template's own icon in the sequel (Strength's for Cat's Grace...)."""
 
-import os
 import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, game, gff, spelltexts, wotrart
 from .gamepatch import Patch
+from .files import find_file
 
 FIRST = 320  # (past the sequel's 320 records: DATA 0-319)
 GRACE, CLAW, FOG, REFLECT, SPOOK, FRIENDS = range(FIRST, FIRST + 6)
@@ -109,7 +109,7 @@ def _sl_icons(sl_resources: str) -> Dict[int, List[List[Optional[int]]]]:
 
 def _sl_palette(sl_dir: str) -> List[Tuple[int, int, int]]:
     """Shattered Lands' palette (GPLDATA.GFF's first, as wotrart's area pictures read it)."""
-    path = art._find(sl_dir, "GPLDATA.GFF")
+    path = find_file(sl_dir, "GPLDATA.GFF")
     with open(path, "rb") as f:
         chunks = gff.read_gff(f.read())
     return next(art.palette_colours(v) for k, v in sorted(chunks.items()) if k[0] == "PAL " and len(v) >= 768)
@@ -144,7 +144,7 @@ def icons_for(chunks: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int]
     folder), else the template's own icon."""
     out = {("ICON", ICON_BASE + spell): chunks[("ICON", ICON_BASE + TEMPLATES[spell])] for spell in SPELLS
            if ("ICON", ICON_BASE + TEMPLATES[spell]) in chunks}
-    sl_resources = sl_dir and art._find(sl_dir, "RESOURCE.GFF")
+    sl_resources = sl_dir and find_file(sl_dir, "RESOURCE.GFF")
     if not sl_resources:
         return out
     try:
@@ -199,6 +199,9 @@ NS_CAST, NS_EFFECT, NS_ABILITY, NS_CLAW = 144, 145, 146, 147
 PRIEST_SPHERE = 222
 WW_SETUP, WW_GATE, WW_DRAW = 225, 226, 227
 WHIRL_AREA = 125
+# The word that holds the areas' table's segment (overlay selector 3D0h: the program's 45E8h:3D0h, the last of
+# DSCLOG2's WW_REFS), which WW_SETUP points at its own copy of the table with WHIRL_AREA's record past the game's
+WHIRL_AREAS_SELECTOR = (0x45E8, 0x3D0)  # (the load segment's paragraph, the offset)
 NS_SCROLL, NS_LEARN = 148, 149  # (a scroll's teaching, CHOOSE A SPELL's)
 NS_INFO = 86  # (an item box's INFO text: a site the table had free; the new spells' SPIN numbers, 321-326, are
 # the game's own item effects' too (140h-147h), which have no text: on an item that isn't a scroll or book the
@@ -305,6 +308,9 @@ def effect_patch() -> Patch:
 SPHERES_FILE = 0x5200 + 0x41F1 * 16 + 0x7D3  # (the table in DSUN.EXE: the header's 5200h, the segment's)
 BLADE_BARRIER, SPHERES_SKIP = 208, "priest6_spheres"
 SPHERES_WAS, SPHERES_NOW = bytes.fromhex("20042020 0a0520".replace(" ", "")), bytes.fromhex("01042020 0a0402".replace(" ", ""))
+# The program's patches left out with the new spells' switch (ravager.skipped), as SKIP's data is: Whirlwind's
+# sites and the spheres' table
+SWITCHED_PATCHES = ("ww_setup", "ww_gate", "ww_draw", SPHERES_SKIP)
 
 
 def program_patches() -> List[Patch]:

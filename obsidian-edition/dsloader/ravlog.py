@@ -869,8 +869,7 @@ def monster_lines(gd, creature: int, ac: Optional[int]) -> Tuple[List[str], List
         side = f"MR {mr}" if monsters.look_pixels(f"MR {mr}") <= monsters.SIDE_PIXELS else f"MR{mr}"
         short.insert(0, monsters.LOOK_SIDE + side)
     line = monsters.short_line(d)
-    devourer = (rec[CREATURE_RESIST] == ravager.DEVOURER_CLASS  # (DSCLOG2's DV_IS, by the name: not the masks')
-                or rec[0x21:0x25] == b"Int.")
+    devourer = rec[CREATURE_RESIST] == ravager.DEVOURER_CLASS or ravager.is_devourer(rec)  # (DSCLOG2's DV_IS)
     if devourer:
         line = "+3 WPN 1/HIT"
     spells = bool(immune & monsters.MAGIC)  # (every spell carries MAGIC: none hurts it)
@@ -1108,7 +1107,8 @@ class RavGameData(game.GameData):
         if rec[0x17] != 0xFF:
             segment = self.load_seg + AREAS_SEG
             if rec[0x17] == ravspells.WHIRL_AREA:
-                segment, = struct.unpack("<H", self.guest.read((self.load_seg + 0x45E8) * 16 + 0x3D0, 2))
+                para, off = ravspells.WHIRL_AREAS_SELECTOR  # (WW_SETUP's copy of the table: Whirlwind's past the game's)
+                segment, = struct.unpack("<H", self.guest.read((self.load_seg + para) * 16 + off, 2))
             kind = self.guest.read(segment * 16 + struct.unpack("b", rec[0x17:0x18])[0] * AREA_SIZE + 5, 1)
             if kind and (kind[0] >> 2) & 3 == 1:
                 reach *= 2
@@ -2376,8 +2376,8 @@ class RavDiceLog(dicelog.DiceLog):
         if gd is None:
             return []
         out: List[str] = []
-        loaded = getattr(self, "_party_changed_at", None)
-        settled = loaded is not None and time.monotonic() - loaded >= dicelog.LOAD_SETTLE
+        loaded = self._party_changed_at  # (dicelog's _party_check: when the party last changed, a game loaded)
+        settled = time.monotonic() - loaded >= dicelog.LOAD_SETTLE
         if self.tsr_hdr is not None and self._hands_at != loaded and settled and not gd.in_combat():
             # (Terrannus's shield out of his weapon hand, whatever the rules: once a load, a saved game too)
             due = defaultparty.rav_hands_due(gd)

@@ -34,6 +34,7 @@ from typing import List, Optional, Sequence, Tuple
 
 from . import art, gff
 from .gamepatch import Patch
+from .files import find_file
 
 SKIP = "small_portraits"
 
@@ -189,7 +190,7 @@ def emblem(sl_dir: Optional[str], game_dir: Optional[str], sequel: gff.Chunks) -
     from its RESOURCE.GFF in SL_DIR, in the sequel's colours as ravui makes its interface (the nearest of the
     colours every region in GAME_DIR keeps); None without them."""
     from . import ravitems, ravui
-    path = sl_dir and art._find(sl_dir, "RESOURCE.GFF")
+    path = sl_dir and find_file(sl_dir, "RESOURCE.GFF")
     if not path or not game_dir or PALETTE not in sequel:
         return None
     try:
@@ -198,7 +199,7 @@ def emblem(sl_dir: Optional[str], game_dir: Optional[str], sequel: gff.Chunks) -
         w, h, rows = art.decode_frame(sl[EMPTY_FRAME], 1)
         if (w, h) != (FACE, FACE):
             return None
-        stable = ravitems.stable_colours(sequel, ravui.region_palettes(game_dir))
+        stable = ravitems.stable_colours(sequel, ravitems.region_palettes(game_dir))
         table = ravui.colour_table(art.palette_colours(sl[PALETTE]), stable)
         return [[0 if p is None else table[p] for p in row] for row in rows]
     except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):

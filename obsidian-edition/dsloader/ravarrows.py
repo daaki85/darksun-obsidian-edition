@@ -27,6 +27,7 @@ from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from . import game, gff, pickpocket, spellarrows, weaponchoice
 from .game import GameData
+from .files import find_file
 
 
 class SequelArrow(NamedTuple):
@@ -288,7 +289,7 @@ def resource_chunks(resource: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[s
     from . import art, icons, ravspells
     out = {("ICON", ICON_FIRST + a.row): resource[("ICON", SEQUEL_SPELL_ICON + a.spell)] for a in ARROWS
            if ("ICON", SEQUEL_SPELL_ICON + a.spell) in resource}
-    sl_resources = sl_dir and art._find(sl_dir, "RESOURCE.GFF")
+    sl_resources = sl_dir and find_file(sl_dir, "RESOURCE.GFF")
     if not sl_resources:
         return out
     try:

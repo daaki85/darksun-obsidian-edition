@@ -23,6 +23,7 @@ import struct
 from typing import Dict, Iterator, List, Optional, Sequence, Tuple
 
 from . import art, gff, icons
+from .files import find_file
 
 ICONS: Dict[str, int] = {
     "Blade Barrier": 21208, "Fire Seeds": 21209, "Heal": 21210, "Harm": 21211, "Heartseeker": 21212,
@@ -185,7 +186,7 @@ def _search(sl_dir: Optional[str], first: Optional[str]) -> Optional[str]:
         except OSError:
             pass
         for place in [folder] + inner:
-            path = art._find(place, "RESOURCE.GFF")
+            path = find_file(place, "RESOURCE.GFF")
             if path and is_wotr_resources(path):
                 return path
     return None
@@ -263,7 +264,7 @@ def area_chunks(wotr_resources: Optional[str], sl_chunks: gff.Chunks, sl_gpldata
         return {}
     theirs: gff.Chunks = {}
     folder = os.path.dirname(wotr_resources) if wotr_resources else None
-    objex = art._find(folder, OBJECTS_FILE) if folder else None
+    objex = find_file(folder, OBJECTS_FILE) if folder else None
     try:
         if objex:
             with open(objex, "rb") as f:

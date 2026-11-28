@@ -39,6 +39,7 @@ import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from . import gff
+from .files import find_file
 
 OBJECTS_FILE = "SEGOBJEX.GFF"
 OJFF_ICON = 0x0C  # an object's word naming its icon (BMP chunk)
@@ -1253,8 +1254,8 @@ def sequel_chunks(folder: str, chunks: gff.Chunks, added: gff.Chunks) -> gff.Chu
     """Wake of the Ravager's icons for its weapons and the great axes (sequelicons.py), for the
     game in FOLDER (CHUNKS its SEGOBJEX.GFF's, ADDED new_chunks'): {} without the sequel or the
     game's palette."""
-    from . import art, sequelicons, wotrart
-    gpldata = art._find(os.path.abspath(folder), "GPLDATA.GFF")
+    from . import sequelicons, wotrart
+    gpldata = find_file(os.path.abspath(folder), "GPLDATA.GFF")
     if not gpldata:
         return {}
     return sequelicons.chunks(wotrart.find_resources(os.path.abspath(folder)), chunks, added, gpldata)
@@ -1285,9 +1286,9 @@ def write_resources(source: str, dest: str) -> None:
     added.update(spelltexts.chunks())
     from . import sounds  # the hiding's and the picked pocket's sounds (BVOC chunks past the game's)
     added.update(sounds.chunks())
-    from . import art, game, wotrart  # the 6th-level priest spells' (Wake of the Ravager's, else tinted ones)
+    from . import game, wotrart  # the 6th-level priest spells' (Wake of the Ravager's, else tinted ones)
     folder = os.path.dirname(os.path.abspath(source))
-    gpldata = art._find(folder, "GPLDATA.GFF")
+    gpldata = find_file(folder, "GPLDATA.GFF")
     if gpldata:
         numbers = {name: 21000 + spell for spell, name in game.PRIEST6_SPELLS.items()}
         added.update(wotrart.chunks(wotrart.find_resources(folder), gpldata, numbers, chunks))
@@ -1326,7 +1327,7 @@ def _palette(source: str) -> None:
     figure in the half-elf's colours (halfelf.py)."""
     from . import art, spritegear as sg
     sg.set_palette([])  # (none from an earlier start kept: another game folder's, perhaps)
-    gpl = art._find(os.path.dirname(os.path.abspath(source)), "GPLDATA.GFF")
+    gpl = find_file(os.path.dirname(os.path.abspath(source)), "GPLDATA.GFF")
     if not gpl:
         return
     try:
@@ -1367,9 +1368,9 @@ def write_objects(source: str, dest: str, on: Optional[Dict[str, bool]] = None) 
         added.update(bolt_chunks(chunks))
     except (KeyError, ValueError, IndexError, struct.error):
         pass  # (a game without Magic Missile's bolt: none to copy)
-    from . import art, wotrart  # (Blade Barrier's and Wall of Thorns' walls: Wake of the Ravager's, else tinted)
+    from . import wotrart  # (Blade Barrier's and Wall of Thorns' walls: Wake of the Ravager's, else tinted)
     folder = os.path.dirname(os.path.abspath(source))
-    gpldata = art._find(folder, "GPLDATA.GFF")
+    gpldata = find_file(folder, "GPLDATA.GFF")
     if gpldata:
         added.update(wotrart.area_chunks(wotrart.find_resources(folder), chunks, gpldata))
         from . import whirlart  # (Whirlwind's funnel of dust)

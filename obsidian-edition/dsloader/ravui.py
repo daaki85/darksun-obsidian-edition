@@ -27,6 +27,7 @@ import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, gff
+from .files import find_file
 
 SKIP = "sl_interface"  # (resources_fixed's name for it, a SKIP's to leave it out)
 SETTING = "sl_interface"  # (the Options tab's box in its Wake of the Ravager section: ravager.skipped)
@@ -139,23 +140,18 @@ def made(sequel: gff.Chunks, sl: gff.Chunks, region_palettes: Sequence[bytes],
     return out
 
 
-def region_palettes(game_dir: str) -> List[bytes]:
-    """Every region's map palette in the sequel's folder (ravitems.region_palettes)."""
-    from . import ravitems
-    return ravitems.region_palettes(game_dir)
-
-
 def chunks(sequel: gff.Chunks, sl_dir: Optional[str], game_dir: Optional[str],
            stock: Optional[gff.Chunks] = None) -> gff.Chunks:
     """`made` from the player's files: Shattered Lands' RESOURCE.GFF in SL_DIR, the regions in GAME_DIR (the
     sequel's folder). None without them, or with files `made` can't read."""
-    path = sl_dir and art._find(sl_dir, "RESOURCE.GFF")
+    path = sl_dir and find_file(sl_dir, "RESOURCE.GFF")
     if not path or not game_dir:
         return {}
     try:
         with open(path, "rb") as f:
             sl = gff.read_gff(f.read())
-        palettes = region_palettes(game_dir)
+        from . import ravitems
+        palettes = ravitems.region_palettes(game_dir)
         if not palettes or PALETTE not in sl or PALETTE not in sequel:
             return {}
         return made(sequel, sl, palettes, stock)
