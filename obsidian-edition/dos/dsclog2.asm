@@ -1706,16 +1706,22 @@ tail_call:
 tail_far dw far_near_t, 0
 ; FAR_NEAR (the segment's and the tail's: FAR_NEAR_S, FAR_NEAR_T): a far call's way into a near routine of
 ; the same part, its offset the word under the near way back of TAIL_CALL or SEG_CALL: run with every
-; register as the caller's, then back far, the flags as it left them.
+; register as the caller's, then back far, the flags as it left them. The routine is reached by an indirect near
+; call through a word of the part's own (%%to), not by a RET to a pushed address: Dark Sun Recompiled lifts a RET
+; as the routine's return to its caller, so the pushed-address way sent its game nowhere (2026-11-28: Wake of the
+; Ravager stopped at the first map loop's WW_TICK there). The word is taken before the call, so a nested far
+; call through the same part (a tail routine's SEG_CALL back into the segment) can't upset it.
 %macro FAR_NEAR 0
         push bp
         mov bp, sp
-        push word %%back
-        push word [bp + 8]
-        mov bp, [bp]
-        ret
-%%back: pop bp
+        push ax
+        mov ax, [bp + 8]
+        mov [cs:%%to], ax
+        pop ax
+        pop bp
+        call [cs:%%to]
         retf
+%%to    dw 0
 %endmacro
 far_near_s:
         FAR_NEAR
