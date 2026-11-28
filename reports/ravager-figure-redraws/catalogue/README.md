@@ -2362,7 +2362,7 @@ Ours: dressed. Shattered Lands row: dressed on this Shattered Lands body (SL 309
 - **07, 08 and 10, profile strides.** The forearm passes in front of the short sleeve and the weighted fold opens around the leading thigh. The two passing holds use the profile stance at the same points in the six-step gait as the shipped animation.
 - **Combat and fall.** The bow and fingers follow the fitted archer drawing. All eight attacks recover to their own facing and standing position. The fallen pose has its own silver hair and fitted cloth. The full video holds it at the end.
 
-A trial import reproduced the 18 base drawings, 15 combat drawings and all 72 script steps. Every drawing has at least ten pixels of canvas clearance and a connected silhouette. The inspection covered open edges as well as enclosed gaps, including the spaces between an arm and the body and inside the bow. The lower panels are staged game-size comparisons in her furnished hut and on stone. Live encounter playback is pending.
+A trial import reproduced the 18 base drawings, 15 combat drawings and all 72 script steps. Every drawing has at least ten pixels of canvas clearance and a connected silhouette. The inspection covered open edges as well as enclosed gaps, including the spaces between an arm and the body and inside the bow. The lower panels are staged game-size comparisons in her furnished hut and on stone. The standing figure also appeared beside her straw bed after the party returned her flute in DOSBox. [Hut comparison](../../ravager-furniture/cloud-melantha.png)
 
 **Earlier hair, neckline and robe revision.** Frame numbers below are the stored base-drawing indices. In 02 the jaw and throat meet an olive collar. In 04 the shoulder and skirt carry through the forward step. Frame 17 uses one continuous crown and face derived from the approved seated artwork. The three profile strides flagged in review (07, 08 and 10) have individual sleeve, knee and hem positions. The passing poses use the same neckline. Silver highlights break along separate locks across the side and rear views. The review sheet includes the Shattered Lands Half-giant woman's hair in the same three directions.
 
@@ -2981,7 +2981,7 @@ Ours: restyled.
 
 **Silt giant redraw and 82% straw bed approved.** In the shipped dialogue Melantha says, “My name is Melantha. The only silt giant with no tribe.” The line is in GPLDATA.GFF, GPL script 2, text offset 4916. Script 261 also calls her a giantess. Seated object 560 has no race field, and mobile object 51 has race code zero. Her dialogue identifies her people and calls the missing instrument the Lyre.
 
-The revised seated figure is 56 pixels tall. The Shattered Lands human woman and half-giant man appear at the same scale below the hut. The right panel pairs her with the five-piece straw bed at 82% of its shipped dimensions, matching the chair’s scale relative to the original chair. All eight seated poses, the empty chair and the reassembled bed passed the picture checks in a test archive. Live encounter testing is pending.
+The revised seated figure is 56 pixels tall. The Shattered Lands human woman and half-giant man appear at the same scale below the hut. The right panel pairs her with the five-piece straw bed at 82% of its shipped dimensions, matching the chair’s scale relative to the original chair. The eight seated poses and the stored empty chair were checked in DOSBox, with accelerated pose timing and the empty state staged. Giving her the flute in the regular encounter removed the chair and brought the standing giant into the room. [Hut comparison](../../ravager-furniture/cloud-melantha.png)
 
 ![Original hut, seated silt giant with the original bed, and seated silt giant with the smaller bed](img/2783-giant-bed-scale.gif)
 
@@ -2997,7 +2997,7 @@ The straw bed beside the chair is separate scenery assembled from pictures 2230 
 
 ![Melantha’s assembled original and proposed chair animation in the hut, beside the Shattered Lands party](img/2783-melantha-comparison.gif)
 
-All eleven stored frames decoded in a test copy of OBJEX.GFF. With the shipped frame anchors, the two pieces assembled pixel for pixel into the intended poses and empty chair. A live in-game check is pending. [Game-size party comparison](img/2783-melantha-native.gif) · [Empty-chair comparison](img/2783-melantha-empty-chair.png) · [Both proposed picture resources](proposals/2783-melantha.zip)
+All eleven stored frames decoded in a test copy of OBJEX.GFF. The approved revision and its in-game check are recorded above. [Game-size party comparison](img/2783-melantha-native.gif) · [Empty-chair comparison](img/2783-melantha-empty-chair.png) · [Both proposed picture resources](proposals/2783-melantha.zip)
 
 ![2783 playing](img/2783.gif)
 

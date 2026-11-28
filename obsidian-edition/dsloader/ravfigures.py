@@ -46,13 +46,13 @@ CLEAR_EDGE = (("CBMP", 2409),)  # (pack: a drawing's background made clear, see 
 SHELVES = (1137, 1140, 1170, 1171, 1172, 1334, 2628, 2629, 2631, 2674,
            2675, 2676, 2979, 2980, 2981, 2982, 3356, 3414, 3416)
 
-# Keep the rims on the tiny bowls and jar, and both barrel lids above the Tyr wall.
-SHALLOW_STORAGE = (3172, 3173, 3174, 3558)
+# Keep the Cloud pottery visible behind the cloud bank, and the small rims and lids above the Tyr wall.
+SHALLOW_STORAGE = (1014, 1015, 1016, 3172, 3173, 3174, 3558)
 DAMAGED_CRATES = (3795, 3796, 3797, 3798)
 # The foreground wall also hides the front row of broken crates at full Tyr scale.
 FURNITURE_SCALES = dict.fromkeys(SHALLOW_STORAGE + DAMAGED_CRATES, 0.82)
 FURNITURE_SCALES[2217] = 39 / 54  # Match the occupied patient cot on the same floor line.
-STORAGE = (532, 533, 1014, 1015, 1016, 1135, 2220, 2221, 2222, 2223, 2225, 2354, 2356,
+STORAGE = (532, 533, 1135, 2220, 2221, 2222, 2223, 2225, 2354, 2356,
            2769, 2770, 3364) + SHALLOW_STORAGE
 TABLES = (515, 517, 2050, 2585, 2589, 2625, 2626, 2627,
           2703, 2793, 3247, 3248, 3249, 3503, 3504, 3505, 3525, 3695, 3698, 3824, 3825, 3828, 3830, 3871)

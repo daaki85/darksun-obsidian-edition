@@ -49,9 +49,9 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 788,Tantris seated in his throne,Occupied poses retained. The live transition uses 789 for the vacated throne,alternate-pose-continuity.zip,037:1
 789,Empty throne for Tantris,Lowered and aligned in play with 788 on the temple floor. GPL 256 brings it from Limbo,,0FF:1
 917,"Occupied beds, beds and basins",Reviewed at current scale,scenery-and-miner.zip,033:2 038:1
-1014,Clay storage jar and lid,Lowered together and reviewed at all three Cloud placements,,042:1
-1015,Clay storage jar and lid,Lowered together and reviewed at all three Cloud placements,,042:1
-1016,Clay storage jar and lid,Lowered together and reviewed at all three Cloud placements,,042:1
+1014,Open clay jar,82% vertical scale checked at the hut entrance in DOSBox,,042:1
+1015,Loose clay lid,82% vertical scale checked at the hut entrance in DOSBox,,042:1
+1016,Clay jar with leaning lid,82% vertical scale checked at the hut entrance in DOSBox,,042:1
 1032,Elderbrain tank and platform,Approved parts supply the redraw for live RESOURCE pictures 11008 and 11016. Destruction verified,3511-elderbrain.zip,
 1033,Elderbrain tank and platform,Approved parts supply the redraw for live RESOURCE pictures 11008 and 11016. Destruction verified,3511-elderbrain.zip,
 1034,Elderbrain tank and platform,Approved parts supply the redraw for live RESOURCE pictures 11008 and 11016. Destruction verified,3511-elderbrain.zip,
@@ -117,11 +117,11 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 2227,Cloud table and rug,Retain the joined rug and its tabletop and seat,,042:1
 2228,Cloud table and rug,Retain the joined rug and its tabletop and seat,,042:1
 2229,Cloud table and rug,Retain the joined rug and its tabletop and seat,,042:1
-2230,Melantha’s bed,Retain the assembled bed at its approved scale,2783-giant-and-bed.zip,042:1
-2231,Melantha’s bed,Retain the assembled bed at its approved scale,2783-giant-and-bed.zip,042:1
-2232,Melantha’s bed,Retain the assembled bed at its approved scale,2783-giant-and-bed.zip,042:1
-2233,Melantha’s bed,Retain the assembled bed at its approved scale,2783-giant-and-bed.zip,042:1
-2234,Melantha’s bed,Retain the assembled bed at its approved scale,2783-giant-and-bed.zip,042:1
+2230,Melantha’s bed,Retain approved 82% bed assembly checked beside the occupied and vacated seat,2783-giant-and-bed.zip,042:1
+2231,Melantha’s bed,Retain approved 82% bed assembly checked beside the occupied and vacated seat,2783-giant-and-bed.zip,042:1
+2232,Melantha’s bed,Retain approved 82% bed assembly checked beside the occupied and vacated seat,2783-giant-and-bed.zip,042:1
+2233,Melantha’s bed,Retain approved 82% bed assembly checked beside the occupied and vacated seat,2783-giant-and-bed.zip,042:1
+2234,Melantha’s bed,Transparent corner of the approved smaller bed; stock corner verified in DOSBox,2783-giant-and-bed.zip,042:1
 2354,Barrels and crates,Lowered and placements reviewed,,034:1
 2356,Barrels and crates,Lowered and placements reviewed,,032:1
 2371,Notaku’s assembled stall,Retain the approved stall art. Each piece is visible in the assembled room,2409-notaku-stall-66.zip,032:1
@@ -190,8 +190,8 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 2767,Weaving supplies basket,Lowered the woven side while preserving the top of the tools,,03B:1
 2769,Camp baskets,Shortened empty basket verified beside the matching filled baskets in DOSBox,,03B:1
 2770,Camp baskets,Shortened empty basket verified beside the matching filled baskets in DOSBox,,03B:1
-2783,"Occupied beds, beds and basins",Reviewed at current scale,2783-giant-and-bed.zip,042:1
-2784,"Occupied beds, beds and basins",Reviewed at current scale,2783-giant-and-bed.zip,042:1
+2783,Melantha and her chair,Retain approved seated giant and chair; handing over the flute removes the seat,2783-giant-and-bed.zip,042:1
+2784,Melantha and her chair,Retain approved seated giant and chair; handing over the flute removes the seat,2783-giant-and-bed.zip,042:1
 2785,"Chairs, stools and beds",Lowered and reviewed as an assembled throne,,03A:1
 2786,"Chairs, stools and beds",Lowered and reviewed as an assembled throne,,03A:1
 2789,"Chairs, beds and small furnishings",Lowered. Both front-facing chairs checked in DOSBox,,03A:2

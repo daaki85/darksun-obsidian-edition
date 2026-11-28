@@ -118,6 +118,16 @@ The earlier picture of Gilad beside the table used an original standing frame in
 
 ## Crypt, Cloud and the Temple of the Cosmos
 
+### The pottery and Melantha’s hut in DOSBox
+
+The strongest squash left only a sliver of the open jar visible behind the white cloud west of the doorway. At 82% of their stock height, both jars have legible mouths and the loose lid beside the west jar still looks like a match. The jar and cloud stayed at their original positions. The map comparison marks the west jar and the room behind the doorway. The separate jars beside the screens in Gedron provide a Shattered Lands reference.
+
+Melantha sits in a two-piece chair beside a five-piece straw bed. The blanket and straw meet at the scale set in the figure redraw. Giving her the flute removes the chair and brings the standing giant into the room. The table, stool and rug still meet along the floor at their original size.
+
+[Whole maps beside Gedron](cloud-whole-maps.png) · [Original, previous and revised pottery](cloud-pottery.png) · [Melantha seated and standing](cloud-melantha.png) · [All 13 placements](cloud-placements.csv) · [DOSBox playtest](../../playtest/logs/2026-11-28-ravager-cloud-hut.md)
+
+### First pass
+
 The fifth pass lowers eight Crypt pictures at eleven placements and three Cloud pictures at one placement each. On the whole maps, the gold rectangles mark the Crypt barracks, the Cloud pottery and the corresponding rooms in Gedron.
 
 ![Whole Crypt and Cloud maps before and after, beside Gedron at the same scale](crypt-cloud-maps.png)
@@ -127,7 +137,7 @@ In the first row, follow the back edge of the Crypt table and the stools on eith
 ![Crypt tables and beds and Cloud pottery before and after, beside Shattered Lands references](crypt-cloud-rooms.png)
 
 - **Crypt.** The barracks tables, benches, stools and four beds take the Tyr scale. Jumah’s green table partly conceals a key. In a trial render, lowering that table and seat increased the visible key from 48 to 56 pixels. The shipped version keeps the original overlap. Kovar’s shackles were reviewed with his approved figure poses.
-- **Cloud.** The open jar, loose lid and jar with a leaning lid take the same scale. Melantha’s bed and her figure share an earlier redraw with its own bed proportions. The table and stool beside her are painted into three adjoining pieces of rug. Those pieces still meet across the floor.
+- **Cloud.** The open jar, loose lid and jar with a leaning lid take the same scale. An earlier redraw covers Melantha in her chair and the separate straw bed beside her. The table and stool beside her are painted into three adjoining pieces of rug. Those pieces still meet across the floor.
 - **Temple of the Cosmos.** The four elemental gate capstones meet the surrounding stonework. The four central statues receive the ritual artifacts. All eight pictures occur in both versions of the temple. Both stored frames of each picture were checked against the previous build. Keep their dimensions and check the ritual in play.
 
 The two Ravager columns use the Loader’s previous and revised object files and select a standing or stationary pose from the animation script where available. All 14 changed placements were checked individually under the surrounding artwork. Each of the six rooms below rendered identically across the two builds. In-game checks of these rooms remain open.
@@ -361,7 +371,7 @@ Both Ravager close-up columns use the mod’s figure redraws. All five furnishin
 
 ## Region work queue
 
-The scan covered all 20 shipped region files. Thirteen regions have in-game coverage for every placement currently listed in the furniture inventory. They are the Forest (60), the Pyramid (25), the Yuan-ti tunnels (11), El’s Temple (9), Mines 1 (23), Mines 2 (25), Mines 3 (72), Jann (54), Volcano 1 (48), Volcano 2 (57), Volcano 3 (128), Silt Sea Giants (12) and Under Tyr (26). Seven regions still have room or interaction checks open. The counts below are distinct picture references in each region's placement table before object-picture remaps, using the installed Mines 3 placement override. Pictures shared between regions count once in each. The two furniture columns count placements in the first eight passes, including repeats. The subsequent polearm change covers two stands in Mines 3, one in the Yuan-ti tunnels and one in Volcano 2. The last column names the next review for that region.
+The scan covered all 20 shipped region files. Fourteen regions have in-game coverage for every placement currently listed in the furniture inventory. They are the Forest (60), the Pyramid (25), the Yuan-ti tunnels (11), El’s Temple (9), Mines 1 (23), Mines 2 (25), Mines 3 (72), Jann (54), Volcano 1 (48), Volcano 2 (57), Volcano 3 (128), Silt Sea Giants (12), Cloud (13) and Under Tyr (26). Six regions still have room or interaction checks open. The counts below are distinct picture references in each region's placement table before object-picture remaps, using the installed Mines 3 placement override. Pictures shared between regions count once in each. The two furniture columns count placements in the first eight passes, including repeats. The subsequent polearm change covers two stands in Mines 3, one in the Yuan-ti tunnels and one in Volcano 2. The last column names the next review for that region.
 
 | Region | Pictures | Shelves lowered | Other furniture lowered | Next review |
 |---|---:|---:|---:|---|
@@ -380,7 +390,7 @@ The scan covered all 20 shipped region files. Thirteen regions have in-game cove
 | 03E Volcano 1 | 133 | 6 | 19 | All 48 listed placements checked in play, including the redrawn beds, six front-facing shelves, four set tables, three side-facing counters and 13 silver furnishings |
 | 03F Volcano 3 | 95 | 0 | 0 | All 128 listed spires checked in DOSBox. Keep the original terrain heights. The seven destructible rocks use separate pictures |
 | 041 Giants | 216 | 0 | 11 | All 12 inventoried placements checked in DOSBox. Generoe’s three rocking poses played in his house. The stored empty chair was staged |
-| 042 Cloud | 131 | 0 | 3 | Check the jars in play and the occupied bed through Melantha’s scene |
+| 042 Cloud | 131 | 0 | 3 | All 13 placements checked in DOSBox. The revised jar rim shows through the cloud. Melantha stands when given the flute |
 | 043 Crypt | 175 | 0 | 11 | Check barracks furniture, the key beneath Jumah’s table and Kovar’s shackles in play |
 | 044 Cosmos | 86 | 0 | 0 | Check the elemental gates and artifact placement on the ritual statues in play |
 | 045 Under Tyr | 135 | 0 | 15 | All 26 placements checked in DOSBox, including both empty cots, all four occupied beds and the storage piles |

@@ -156,7 +156,7 @@ class GameFileTests(unittest.TestCase):
             if pic in ravfigures.SHELF_SPACING or pic in ravfigures.FOREST_SETTINGS:
                 continue
             key = ("BMP ", pic)
-            percent = 82 if pic in (3172, 3173, 3174, 3558, 3795, 3796, 3797, 3798) else 66
+            percent = 82 if pic in (1014, 1015, 1016, 3172, 3173, 3174, 3558, 3795, 3796, 3797, 3798) else 66
             numerator, denominator = (39, 54) if pic == 2217 else (percent, 100)
             states = 2 if pic in ravfigures.OPENABLE else 1
             self.assertEqual(("SCMD", pic) in stock, states == 2, pic)

@@ -74,6 +74,8 @@ Energy Containment (Energy Control in the sequel) shut out every spell of no dam
 **Dev:** DSCLOG2's tail code (`tail_call`, `seg_call`: routines past the segment's 64K), sites 222 and 225-227,
 `SHARED_whirl_clear`; patches `priest6_spheres`, `hit_spends_none`, `water_of_life_lends`, `energy_kinds` (both),
 `ravager.RAV_SPELL_FIXES`.
+**Cloud pottery in Wake of the Ravager.** The open jar outside Melantha’s hut has a visible rim behind the foreground cloud. The loose lid and the jar with a leaning lid use the same gentler squash. [DOSBox comparison](reports/ravager-furniture/cloud-pottery.png)
+
 **Jann camp baskets in Wake of the Ravager.** Three produce baskets and Utella’s weaving basket now sit lower beside the empty baskets. Both handles and the tools over the rim remain visible. [DOSBox comparisons](reports/ravager-furniture/jann-filled-baskets.png)
 
 **Fixed: Wake of the Ravager, Terrannus's hands in a game under way** (branch `claude/shield-hand-fix-2`). The swap
