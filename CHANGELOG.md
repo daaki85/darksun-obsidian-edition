@@ -59,6 +59,35 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: documentation audit, round four** (branch `claude/docs-audit-round-four`, [the
+report](reports/docs-review-2026-11-28-round-four.md)). The patch notes caught up with the sequel's port
+(the party's outfits and class paintings there, its item pictures, saves, mouse and view, the score items
+kept; the Scholar no longer "still to come"; the furniture of every region, not Tyr's alone; the sequel's own
+bug fixes moved under Bug Fixes) and gained the class paintings and the dressed small figures in Shattered
+Lands. RAVAGER.md's "Not in the sequel yet" lists the kits' two gaps (the Wanderer's half damage, the
+Shinobi's READ LANG. line); KITS' Spellarcher row says whole (it needs Shattered Lands found, as its entry
+says); RAVAGER's furniture entry cut from about 40 lines of detail to a summary and a link to the furniture
+review. Pictures retaken: `creation-store-recall.png` and `creation-weapons.png` (the class paintings; the
+weapon window's twenty-two specs), `default-party-gerakis.png`, `gear.png` (the dark Fighter leather);
+ITEMS.md's 36 sequel icons that #328 changed, made again from the Loader's copy (`docicons.ravager_rows`
+reads Shattered Lands' picture form too). The playtest guide says which screens the paintings and small
+figures date (`playtest/logs/2026-11-28-docs-audit-pictures.md`).
+
+**Entries missing from this section until now**, each in short:
+- **Changed: the class outfits' folds and colours, round one** (#256, #305, Codex's): the cloth folds and
+  the Gladiator's contrast fitted to the moving figures, then darker Fighter leather, robe shadows and
+  leather ridges in steady colours (round two is #326, below).
+- **Dev: room in both helpers** (#338): Shattered Lands' DSCLOG labels keep only their ink mask (the edge
+  worked out when drawn), the copies' table packed, one shared way back: 1,424 bytes of upper memory free
+  (was 704); the sequel's DSCLOG2 segment 144 bytes smaller. Played: `playtest/logs/2026-11-28-helper-room-play.md`.
+- **Dev: Shattered Lands offers Detonate at a level up** (#339), played: the sequel's missing Detonate is
+  its own bug (`playtest/logs/2026-11-28-sl-detonate-level-up.md`).
+- **Dev: the sequel's furniture in the five open regions against stock** (#336,
+  `playtest/logs/2026-11-28-ravager-furniture-remaining.md`); **Dev: a jump to any of the sequel's
+  regions** (#259, `ravjump.py`); **Docs: the sequel's maps beside Shattered Lands'** (#261,
+  `reports/ravager-map-comparisons/`); **Docs: the sequel keeps its own colours** (#284, the long-term
+  plan in Dark Sun Recompiled); **Dev: the last files only branches had** (#258).
+
 **Docs: more of the games' bugs on the bugs page** (branch `claude/more-bug-fix-entries`). GAME-BUGS.md now lists fixes the mod already made but the page left out. In Shattered Lands: F10 on a held or stuck member, the leather chest armour's 75 lb, and saves under 2 and worked out again at a load. In Wake of the Ravager's own bugs: Terrannus's hands, items weighing nothing, the Double Spear's range, the club, bow and sling of no material, SSI's transfer that changed weapons' materials and lost the score items, and the quiet speech. A held weapon's score in the sequel is in its fix table, and the script buffer's row is out of Shattered Lands' fights table and into the sequel's.
 
 **Changed: Wake of the Ravager's item pictures match Shattered Lands'** (#328). Of the 428 pictures of items the

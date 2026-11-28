@@ -757,7 +757,7 @@ class](KITS.md#changing-class). How it works:
 PSP and age), and **RECALL** brings it back however many times the die has been rolled since, as in
 Baldur's Gate. Changing the race, sex, classes or kit forgets it.
 
-![The creation screen with STORE and RECALL under the hit points and PSP, a stored roll recalled: SUM:101/101, 32/32 hit points with THAC0: M17 R16 beside them, 27/27 PSP under them with AGE: 16 beside it; KITS below the psionic disciplines, and the small figure at the top in the fighter's outfit](docs/creation-store-recall.png)
+![The creation screen with STORE and RECALL under the hit points and PSP, a stored roll recalled: SUM:94/94, 33/33 hit points with THAC0: M18 R17 beside them, 24/24 PSP under them with AGE: 17 beside it; KITS below the psionic disciplines, the full-length picture at the top left the fighter's painting, and the small figure at the top in the fighter's outfit](docs/creation-store-recall.png)
 
 **Always on** (no switch). Rules: [ability scores](PLAYER-GUIDE.md#ability-scores). How
 it works:
@@ -801,7 +801,7 @@ spells. Cilla is drawn as the elf she is: [elves and half-elves](#elves-and-half
 
 ![The USE screen in the arena: Cilla's 1st-level mage spells, the first named ARMOR in the bar below, WIZ 2/2, and the party's small figures in their outfits on the left](docs/default-party-armor.png)
 
-![Gerakis's inventory in the game: a Gythka in his left hand and a Long Sword in his right, 1.5 attacks a round with the sword and one with the gythka in the off hand](docs/default-party-gerakis.png)
+![Gerakis's inventory in the game: a Gythka in his left hand and a Long Sword in his right, 1.5 attacks a round with the sword and one with the gythka in the off hand; his full-length painting and the party column's small figures in their class outfits](docs/default-party-gerakis.png)
 
 How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-RULES.md#the-games-own-party).
@@ -1403,7 +1403,7 @@ until the next area; [the game's own limit of 300 picture slots](GAME-BUGS.md#pi
 is a bug mended apart). The outfits and the gear keep their colours in every area (each area's own
 palette would turn the outfits' browns grey and their plums magenta).
 
-![The ready-made party on the slave pens' tiled floor, each dressed for their class with the gear they carry: Cermak in the preserver's plum mantle, his quarterstaff upright; Gerakis, the half-giant gladiator, bare-chested with his armour's straps and loincloth; Cilla, an elf with Druid among her classes, and K'ratchek the thri-kreen in the game's own figures](docs/gear.png)
+![The ready-made party on the slave pens' tiled floor, each dressed for their class with the gear they carry: Gerakis, the half-giant, from behind in his outfit's dark leather, his long sword upright; Cermak in the preserver's plum mantle; Cilla, an elf with Druid among her classes, and K'ratchek the thri-kreen in the game's own figures](docs/gear.png)
 
 ![Gerakis in a fight in the arena in magic gear, +2 leather pieces and the Searing Blade at his hip: sparks shimmer over the leather, and the blade's edge glints](docs/magic-glint.gif)
 
