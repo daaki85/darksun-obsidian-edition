@@ -71,7 +71,8 @@ review. Pictures retaken: `creation-store-recall.png` and `creation-weapons.png`
 weapon window's twenty-two specs), `default-party-gerakis.png`, `gear.png` (the dark Fighter leather);
 ITEMS.md's 36 sequel icons that #328 changed, made again from the Loader's copy (`docicons.ravager_rows`
 reads Shattered Lands' picture form too). The playtest guide says which screens the paintings and small
-figures date (`playtest/logs/2026-11-28-docs-audit-pictures.md`).
+figures date (`playtest/logs/2026-11-28-docs-audit-pictures.md`). DEVELOPMENT.md's release steps now
+name the dated pictures to retake and the changelog trim, both due at the next release.
 
 **Entries missing from this section until now**, each in short:
 - **Changed: the class outfits' folds and colours, round one** (#256, #305, Codex's): the cloth folds and
