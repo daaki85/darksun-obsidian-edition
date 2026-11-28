@@ -5,10 +5,10 @@ scenes, the Tarrasque and the three drakes, put into the Loader's copies of the 
 DATA (ravager-figures.zip, beside this module) holds every chunk the catalogue's import changes, by file:
 OBJEX.GFF's pictures (BMP), combat pictures (CBMP) and scripts (SCMD); RESOURCE.GFF's Tarrasque, its
 cinematic, the drakes and the Elderbrain tank; RGN03A.GFF's dining-room table (ETAB 58: the Mines3 dining room's furniture,
-placed again for its smaller pictures). manifest.json names them, and the 32 objects (OJFF) moved to another
+placed again for its smaller pictures). manifest.json names them, and the objects (OJFF) moved to another
 picture (the greater elementals' own, and the people given a figure of their own) as "object, the game's
 picture, the new one". The empty temple throne, Kovar’s shackles and Utella’s loom have drawing offsets for their scripted replacements.
-Wall-side beds in Tyr and the Alliance, and the Alliance storage piles, retain their contact with the wall.
+Wall-side beds in Tyr and the Alliance, and the wall-side storage piles, retain their contact with the wall.
 The rest of each file is the player's own, as the game ships it.
 
   * object_chunks(CHUNKS): the chunks for the Loader's OBJEX2.GFF (ravager.objects_fixed, unless SKIP is
@@ -106,11 +106,13 @@ ASSEMBLIES = (
 
 # Keep wall-side art in its original drawing order. Both pieces of the Tyr bed must move together.
 # Each record gives the object, picture, original drawing offset and approved packed picture digest.
+JAR_PILE_DIGEST = "072f408f7c03d584ea2d0ca8f374da4cc0f3c2e3bb4b9abdd644137febe7a956"
 WALL_FIXTURES = (
     (23, ((9247, 524, (19, 45), "5f728689b3362473350542256b83a8f0bce18ea245c245696deb22b1fbda140a"),
           (9259, 525, (19, 28), "3aad649e28807abe9c74ba779050ce82be758d9c2ac5b2ea99b9254a3f878e29"))),
     (19, ((9589, 3793, (20, 6), "a18e11ac9dd2878518643f67ff469e79469a21f0480f269dcafed91d8cf6f4f7"),)),
-    (13, ((9640, 3554, (29, 35), "072f408f7c03d584ea2d0ca8f374da4cc0f3c2e3bb4b9abdd644137febe7a956"),)),
+    (13, ((11864, 3554, (29, 35), JAR_PILE_DIGEST),)),
+    (13, ((9640, 3554, (29, 35), JAR_PILE_DIGEST),)),
 )
 
 
@@ -558,6 +560,19 @@ def pack(imported: str, stock: str, dest: str = DATA, source: str = "") -> dict:
                 poses = [sequelicons.decode(new[drawers], n) for n in range(2)]
                 if all(len(pose) >= 7 and all(p is None for row in pose[:7] for p in row) for pose in poses):
                     new[drawers] = sprites.encode_frames([pose[7:] + pose[:7] for pose in poses])
+            # A Tyr save remembers its six placements of object 9268. Give that kind
+            # its own 82% pile so the back jar clears the low wall without lifting the feet.
+            pile = ("BMP ", 3554)
+            tyr_pile = ("BMP ", 3975)
+            tyr_object = ("OJFF", 9268)
+            record = new.get(tyr_object, b"")
+            if (len(record) >= PICTURE + 2 and struct.unpack_from("<H", record, PICTURE)[0] == pile[1]
+                    and tyr_pile not in new and ("SCMD", 3975) not in new and ("SCMD", 3554) not in new
+                    and pile in old and hashlib.sha256(new.get(pile, b"")).hexdigest() == JAR_PILE_DIGEST):
+                new[tyr_pile] = lowered_furniture(old[pile], scale=0.82)
+                remapped = bytearray(record)
+                struct.pack_into("<H", remapped, PICTURE, tyr_pile[1])
+                new[tyr_object] = bytes(remapped)
             # Package positions only when every piece still uses this group's artwork.
             for region, pictures, moves in ASSEMBLIES:
                 keys = [("BMP ", pic) for pic in pictures]

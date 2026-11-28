@@ -376,3 +376,4 @@ schedules and diffs a log made or used.
 | [2026-11-28](2026-11-28-ravager-limbo.md) | Limbo’s stored fixtures, Utella’s vacated loom, Snaggle’s injured bed and the Alliance tapestry journey |
 | [2026-11-28](2026-11-28-ravager-wall-furniture.md) | The Tyr headboard, both ruined Alliance beds, both partly hidden storage piles and all six wall-side chests of drawers |
 | [2026-11-28](2026-11-28-ravager-item-powers.md) | Wake of the Ravager's own item powers (140h-147h) on a member: Promere's chest's movement, a movement +6, CON +3, STR at least 24, and a held weapon's score not counting |
+| [2026-11-28](2026-11-28-ravager-final-furniture.md) | Final furniture checks in the five remaining regions, all eleven jar piles, the Mosaic return and the four Cosmos crossings |

@@ -35,7 +35,7 @@ class FigureFileTests(unittest.TestCase):
     def test_the_files_and_their_counts(self):
         files = self.data["files"]
         self.assertEqual(set(files), set(ravfigures.FILES))
-        self.assertEqual(len(self.data["objects"]), 32)
+        self.assertEqual(len(self.data["objects"]), 33)
         self.assertEqual(set(files["RGN03A.GFF"]), {("ETAB", 58)})
         self.assertEqual({k[1] for k in files["RESOURCE.GFF"]}, {11001, 11002, 11005, 11006, 11007, 11008, 11012, 11013, 11014, 11016})
         pictures = {k[1] for k in files["OBJEX.GFF"] if k[0] == "BMP "}
@@ -270,6 +270,15 @@ class GameFileTests(unittest.TestCase):
             index = next(i for i, r in enumerate(original) if r[:2] == (x, y) and r[4] == obj)
             self.assertEqual(revised[index], (x, new_y, *original[index][2:]))
 
+    def test_tyr_storage_keeps_its_floor_line_at_both_heights(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        revised = ravfigures.object_chunks(stock)
+        self.assertEqual(struct.unpack_from("<H", revised["OJFF", 9268], 12), (3975,))
+        for pic, scale in ((3554, 0.66), (3975, 0.82)):
+            self.assertEqual(revised["BMP ", pic], ravfigures.lowered_furniture(stock["BMP ", 3554], scale=scale))
+        self.assertEqual(revised["OJFF", 9268][:12], stock["OJFF", 9268][:12])
+
     def test_silver_seats_follow_their_own_table_depth(self):
         record = struct.Struct("<HHBBh")
         for name, seat, table, expected in (("RGN03D.GFF", 10594, (830, 133), 111),
@@ -374,7 +383,7 @@ class GameFileTests(unittest.TestCase):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             stock = gff.read_gff(f.read())
         built = ravfigures.object_chunks(stock)
-        for obj, pic, rise in ((9247, 524, 23), (9259, 525, 23), (9589, 3793, 19), (9640, 3554, 13)):
+        for obj, pic, rise in ((9247, 524, 23), (9259, 525, 23), (9589, 3793, 19), (9640, 3554, 13), (11864, 3554, 13)):
             key = ("OJFF", obj)
             before, after = stock[key], built[key]
             self.assertEqual(after[:4] + after[6:], before[:4] + before[6:])
@@ -518,7 +527,7 @@ class GameFileTests(unittest.TestCase):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             own = gff.read_gff(f.read())
         made = ravfigures.object_chunks(own, data)
-        self.assertEqual({i for kind, i in made if kind == "OJFF"}, {i for i, _, _ in data["objects"]} | {1017, 3249, 3530, 9247, 9259, 9589, 9640})
+        self.assertEqual({i for kind, i in made if kind == "OJFF"}, {i for i, _, _ in data["objects"]} | {1017, 3249, 3530, 9247, 9259, 9589, 9640, 11864})
         merged = {**own, **made}
         bad = []
         for (kind, pic), script in merged.items():  # (every step of a script the figures bring, on a drawing there is)

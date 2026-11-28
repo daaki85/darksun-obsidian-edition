@@ -59,6 +59,8 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed** (#333). In Wake of the Ravager, the jars and sacks show above the walls in Tyr, Alliance headquarters and Under Tyr. Wall-side beds and drawers meet the wall again. [All 20 regions reviewed](reports/ravager-furniture/README.md).
+
 **Docs: more of the games' bugs on the bugs page** (branch `claude/more-bug-fix-entries`). GAME-BUGS.md now lists fixes the mod already made but the page left out. In Shattered Lands: F10 on a held or stuck member, the leather chest armour's 75 lb, and saves under 2 and worked out again at a load. In Wake of the Ravager's own bugs: Terrannus's hands, items weighing nothing, the Double Spear's range, the club, bow and sling of no material, SSI's transfer that changed weapons' materials and lost the score items, and the quiet speech. A held weapon's score in the sequel is in its fix table, and the script buffer's row is out of Shattered Lands' fights table and into the sequel's.
 
 **Changed: Wake of the Ravager's item pictures match Shattered Lands'** (#328). Of the 428 pictures of items the
