@@ -6,7 +6,7 @@ Fifteen of twenty regions have in-game coverage for every inventoried placement.
 
 All 20 shipped region files have been scanned. The first eight passes revised 140 pictures at 387 placements across 16 regions. Follow-up checks added 20 pictures, including the stocked round table used four times in Volcano 1, three silver furnishings and two side-facing counters. Six cover the empty throne summoned from Limbo into El’s Temple, three different mine chests, the kitchen crates and the upright polearm stand shared by three regions. Another eight form five two-piece worktables in Mines 3. The four regions with no new furniture squash in the first eight passes were Mosaic, Volcano 3, the Temple of the Cosmos and Limbo. The first three have recorded decisions on puzzle fixtures or terrain. Limbo holds objects the game can bring into other areas.
 
-Live checks cover all four two-piece red beds in Tyr, both headquarters layouts and Mines 1. The Alliance storeroom stacks, Notaku’s stall and a chair in Tyr, and the complete Mosaic museum puzzle and exit have also been checked. All eleven inventoried Yuan-ti furniture placements have now been seen in DOSBox, including the two storage piles from the figure redraw. The Volcano pass covers all 21 inventoried shelves, the set dining tables and the second torn-bed design, including its other placement in Tyr. The wider all-area review is still open. Ikibod’s work surface, the six temple braziers and Tantris leaving his throne have now been checked in play. The wizard’s potion and tapestry sequence is still open. The Mines 3 dining sequence, tank destruction and prisoner release have been checked in DOSBox. The Cosmos ritual remains open. [Mosaic in DOSBox](#live-check-in-the-mosaic-museum)
+Live checks cover all four two-piece red beds in Tyr, both headquarters layouts and Mines 1. The Alliance storeroom stacks, Notaku’s stall and a chair in Tyr, and the complete Mosaic museum puzzle and exit have also been checked. All eleven inventoried Yuan-ti furniture placements have now been seen in DOSBox, including the two storage piles from the figure redraw. The Volcano pass covers all 21 inventoried shelves, the set dining tables and the second torn-bed design, including its other placement in Tyr. The wider all-area review is still open. Ikibod’s work surface, the six temple braziers and Tantris leaving his throne have now been checked in play. The wizard’s potion and tapestry sequence is still open. The Mines 3 dining sequence, tank destruction and prisoner release have been checked in DOSBox. All four Cosmos gates and the four relic offerings have now been checked in play. [Mosaic in DOSBox](#live-check-in-the-mosaic-museum)
 
 ## Repairing the split beds and the Alliance storeroom
 
@@ -136,6 +136,14 @@ Freeing Kovar used to move both shackle plates eight pixels right and seven up o
 
 [Whole Crypt beside the upper castle](crypt-whole-maps.png) · [Kovar before and after release](crypt-kovar-shackles.png) · [Key, tomb and lamp comparisons](crypt-key-tomb-and-lamps.png) · [47 placements](crypt-placements.csv) · [Playtest](../../playtest/logs/2026-11-28-ravager-crypt-shackles.md)
 
+### Temple of the Cosmos in DOSBox
+
+Keep the gates, ritual statues and jewel-topped stone posts at their original height. The eastern gate is offset in the second layout, along with the posts that carry it. The scepter darkens and relights each rune in the first layout. In the second layout the game explicitly declines the scepter. The Shattered Lands entrance in region 27h gives a comparable view of raised figures framing an open passage.
+
+The four relics remain visible in the statues’ hands on the assembled platform. The Cup of Life registers when aimed at the head of the front-right statue. The Lyre of the Winds can be placed from the west side. All four offerings worked in stock and Obsidian Edition with the original placement and collision tables.
+
+[Whole maps beside Shattered Lands](cosmos-whole-maps.png) · [Four gates in both states](cosmos-gates.png) · [Ritual before and after](cosmos-ritual.png) · [88 placements](cosmos-placements.csv) · [Playtest](../../playtest/logs/2026-11-28-ravager-cosmos.md)
+
 ### First pass
 
 The fifth pass lowers eight Crypt pictures at eleven placements and three Cloud pictures at one placement each. On the whole maps, the gold rectangles mark the Crypt barracks, the Cloud pottery and the corresponding rooms in Gedron.
@@ -148,7 +156,7 @@ In the first row, follow the back edge of the Crypt table and the stools on eith
 
 - **Crypt.** The barracks tables, benches, stools and four beds take the Tyr scale. Jumah’s green table partly conceals a key. In a trial render, lowering that table and seat increased the visible key from 48 to 56 pixels. The shipped version keeps the original overlap. Kovar’s shackles were reviewed with his approved figure poses.
 - **Cloud.** The open jar, loose lid and jar with a leaning lid take the same scale. An earlier redraw covers Melantha in her chair and the separate straw bed beside her. The table and stool beside her are painted into three adjoining pieces of rug. Those pieces still meet across the floor.
-- **Temple of the Cosmos.** The four elemental gate capstones meet the surrounding stonework. The four central statues receive the ritual artifacts. All eight pictures occur in both versions of the temple. Both stored frames of each picture were checked against the previous build. Keep their dimensions and check the ritual in play.
+- **Temple of the Cosmos.** The four elemental gate capstones meet the surrounding stonework. The four central statues receive the ritual artifacts. All eight pictures occur in both versions of the temple. Both stored frames of each picture were checked against the previous build. The subsequent DOSBox check confirmed the four offerings at these dimensions.
 
 The two Ravager columns use the Loader’s previous and revised object files and select a standing or stationary pose from the animation script where available. All 14 changed placements were checked individually under the surrounding artwork. Each of the six rooms below rendered identically across the two builds. In-game checks of these rooms remain open.
 
@@ -381,7 +389,7 @@ Both Ravager close-up columns use the mod’s figure redraws. All five furnishin
 
 ## Region work queue
 
-The scan covered all 20 shipped region files. Fifteen regions have in-game coverage for every placement currently listed in the furniture inventory. They are the Forest (60), the Pyramid (25), the Yuan-ti tunnels (11), El’s Temple (9), Mines 1 (23), Mines 2 (25), Mines 3 (72), Jann (54), Volcano 1 (48), Volcano 2 (57), Volcano 3 (128), Silt Sea Giants (12), Cloud (13), the Crypt (47) and Under Tyr (26). Five regions still have room or interaction checks open. The counts below are distinct picture references in each region's placement table before object-picture remaps, using the installed Mines 3 placement override. Pictures shared between regions count once in each. The two furniture columns count placements in the first eight passes, including repeats. The subsequent polearm change covers two stands in Mines 3, one in the Yuan-ti tunnels and one in Volcano 2. The last column names the next review for that region.
+The scan covered all 20 shipped region files. Sixteen regions have in-game coverage for every placement currently listed in the furniture inventory. They are the Forest (60), the Pyramid (25), the Yuan-ti tunnels (11), El’s Temple (9), Mines 1 (23), Mines 2 (25), Mines 3 (72), Jann (54), Volcano 1 (48), Volcano 2 (57), Volcano 3 (128), Silt Sea Giants (12), Cloud (13), the Crypt (47), the Temple of the Cosmos (88) and Under Tyr (26). Four regions still have room or interaction checks open. The counts below are distinct picture references in each region's placement table before object-picture remaps, using the installed Mines 3 placement override. Pictures shared between regions count once in each. The two furniture columns count placements in the first eight passes, including repeats. The subsequent polearm change covers two stands in Mines 3, one in the Yuan-ti tunnels and one in Volcano 2. The last column names the next review for that region.
 
 | Region | Pictures | Shelves lowered | Other furniture lowered | Next review |
 |---|---:|---:|---:|---|
@@ -402,7 +410,7 @@ The scan covered all 20 shipped region files. Fifteen regions have in-game cover
 | 041 Giants | 216 | 0 | 11 | All 12 inventoried placements checked in DOSBox. Generoe’s three rocking poses played in his house. The stored empty chair was staged |
 | 042 Cloud | 131 | 0 | 3 | All 13 placements checked in DOSBox. The revised jar rim shows through the cloud. Melantha stands when given the flute |
 | 043 Crypt | 175 | 0 | 11 | All 47 listed placements checked in DOSBox. Kovar’s wall plates stay fixed after release. The key, carved staff tomb and an occupied sarcophagus were used in play |
-| 044 Cosmos | 86 | 0 | 0 | Check the elemental gates and artifact placement on the ritual statues in play |
+| 044 Cosmos | 86 | 0 | 0 | All 88 listed placements reviewed in DOSBox. All four western-layout gates toggled. The four relics appeared on the statues in both stock and modded play |
 | 045 Under Tyr | 135 | 0 | 15 | All 26 placements checked in DOSBox, including both empty cots, all four occupied beds and the storage piles |
 | 0FF Limbo | 690 | 0 | 0 | Mosaic busts and Kovar’s empty shackles traced to play. Trace other fixtures and actors including Snaggle |
 

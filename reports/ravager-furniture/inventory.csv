@@ -1,4 +1,6 @@
 Picture,Family to inspect,Review status,Catalogue package (when listed),Region:placement count
+270,Cosmos jewel-topped stone post,Keep the cap and base joined at each original placement,,044:6
+271,Cosmos jewel-topped stone post,Keep the cap and base joined at each original placement,,044:6
 455,Sacks,Rear sack pile moved 11 px onto the Alliance barrels. Floor piles keep their positions,,001:1 032:6 033:3 038:2
 458,Vase,"On Alliance crate at (599,1261) moved 17 px in total with its support",,001:1 033:7 038:1 03D:1
 515,"Tables, counters and benches",Lowered and placements reviewed,,038:1
@@ -94,14 +96,14 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 1512,Mosaic bust and pedestal,Khildril in pieces on his stand seen in play. Retain current height,,03C:1
 1608,Crypt stone coffins and lid pieces,Both drawings checked at all four sites. Using a closed sarcophagus woke its occupant,,043:4
 1617,Kovar in wall shackles,All three captive poses checked. The released figure leaves aligned wall plates,1617-kovar.zip,043:1
-1716,Elemental gate capstone,Retain height on the gate supports in both temple layouts,,044:2
-1717,Elemental gate capstone,Retain height on the gate supports in both temple layouts,,044:2
-1718,Elemental gate capstone,Retain height on the gate supports in both temple layouts,,044:2
-1719,Elemental gate capstone,Retain height on the gate supports in both temple layouts,,044:2
-1720,Elemental ritual statue,Retain height through the artifact placement sequence pending live check,,044:2
-1721,Elemental ritual statue,Retain height through the artifact placement sequence pending live check,,044:2
-1722,Elemental ritual statue,Retain height through the artifact placement sequence pending live check,,044:2
-1723,Elemental ritual statue,Retain height through the artifact placement sequence pending live check,,044:2
+1716,Elemental gate capstone,Keep the cap on its supports. The four scepter toggles were played in DOSBox,,044:2
+1717,Elemental gate capstone,Keep the cap on its supports. The four scepter toggles were played in DOSBox,,044:2
+1718,Elemental gate capstone,Keep the cap on its supports. The four scepter toggles were played in DOSBox,,044:2
+1719,Elemental gate capstone,Keep the cap on its supports. The four scepter toggles were played in DOSBox,,044:2
+1720,Elemental ritual statue,Both poses verified. The relic stays visible on the assembled platform,,044:2
+1721,Elemental ritual statue,Both poses verified. The relic stays visible on the assembled platform,,044:2
+1722,Elemental ritual statue,Both poses verified. The relic stays visible on the assembled platform,,044:2
+1723,Elemental ritual statue,Both poses verified. The relic stays visible on the assembled platform,,044:2
 2016,Key beside Jumah’s table,Picking up the key was challenged before cooperation and succeeded with the cooperation flag set,,043:1
 2050,"Tables, counters and benches",Lowered and placements reviewed,,033:2
 2166,Thick camp cushions,Lowered cushion edges and reviewed all placements around the seated figure and in other tents,,03B:3
@@ -214,6 +216,17 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 3003,Pale open coffin with bones,Retain the original width and depth of the stone rim,,043:1
 3004,Stone bier with skeleton relief,Keep the end piece joined to the horizontal slab,,043:1
 3005,End piece of the stone bier,Keep the end piece joined to the horizontal slab,,043:1
+3006,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:4
+3007,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:4
+3008,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:4
+3009,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:4
+3010,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:2
+3011,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:2
+3012,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:4
+3013,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:4
+3014,Cosmos jewel-topped stone post,Keep the cap and base joined at each original placement,,044:6
+3015,Cosmos jewel-topped stone post,Keep the cap and base joined at each original placement,,044:4
+3016,Cosmos jewel-topped stone post,Keep the cap and base joined at each original placement,,044:10
 3037,Carved sarcophagus holding the staff,Using the carved sarcophagus yielded the staff and left an open stone rim,,043:1
 3040,Dark stone sarcophagus facing right,Retain the original width and depth of the stone rim,,043:2
 3041,Dark stone sarcophagus facing left,Retain the original width and depth of the stone rim,,043:1
@@ -231,6 +244,8 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 3172,Yuan-ti jar and bowls,82% height and distinct rim and contents checked in DOSBox,,036:1
 3173,Yuan-ti jar and bowls,82% height and distinct rim and contents checked in DOSBox,,036:1
 3174,Yuan-ti jar and bowls,82% height and distinct rim and contents checked in DOSBox,,036:1
+3191,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:2
+3192,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:2
 3231,Mines dining-room assembly,Eating and slumped room checked in DOSBox,3231-dining-room.zip,03A:5
 3246,"Chairs, beds and small furnishings",Lowered and placements reviewed,,034:6
 3247,"Tables, counters and benches",Lowered and placements reviewed,,034:1
@@ -268,10 +283,10 @@ Picture,Family to inspect,Review status,Catalogue package (when listed),Region:p
 3627,"Chairs, beds and small furnishings",Lowered and placements reviewed,,034:2
 3628,"Chairs, beds and small furnishings",Lowered and placements reviewed,,034:5
 3629,"Chairs, beds and small furnishings",Lowered and placements reviewed,,034:2
-3633,Central ritual platform,Retain adjoining stonework around the elemental statues,,044:2
-3634,Central ritual platform,Retain adjoining stonework around the elemental statues,,044:2
-3635,Central ritual platform,Retain adjoining stonework around the elemental statues,,044:2
-3636,Central ritual platform,Retain adjoining stonework around the elemental statues,,044:2
+3633,Central ritual platform,Retain the joined platform under the statues. The western lip is hidden by bushes,,044:2
+3634,Central ritual platform,Retain the joined platform under the statues. The western lip is hidden by bushes,,044:2
+3635,Central ritual platform,Retain the joined platform under the statues. The western lip is hidden by bushes,,044:2
+3636,Central ritual platform,Retain the joined platform under the statues. The western lip is hidden by bushes,,044:2
 3668,"Occupied beds, beds and basins",Reviewed at current scale,3668-sickbed.zip,045:1
 3695,Wall-side wooden table,All listed placements checked against stock in DOSBox at matching cameras. Kept the lowered proportions,,041:1
 3698,Plank tables,All listed placements checked against stock in DOSBox at matching cameras. Kept the lowered proportions,,041:3
