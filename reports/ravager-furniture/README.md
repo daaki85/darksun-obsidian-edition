@@ -2,7 +2,7 @@
 
 ## Project progress
 
-Fifteen of twenty regions have in-game coverage for every inventoried placement. The latest checks cover Cloud and the Crypt. [Whole Cloud map beside Gedron](cloud-whole-maps.png) · [Whole Crypt map beside the upper castle](crypt-whole-maps.png) · [Remaining regions](#region-work-queue)
+Seventeen of twenty regions have in-game coverage for the fixtures in the inventory. Limbo is the game’s object store. Its review found an empty loom that still used the original art when Utella left her tent. Tyr, the Veiled Alliance headquarters and Mosaic have checks open. [Utella’s loom before and after](utella-loom.png) · [Whole Jann maps beside Shattered Lands](utella-whole-maps.png) · [Whole Limbo map](limbo-whole-map.png) · [Region queue](#region-work-queue)
 
 All 20 shipped region files have been scanned. The first eight passes revised 140 pictures at 387 placements across 16 regions. Follow-up checks added 20 pictures, including the stocked round table used four times in Volcano 1, three silver furnishings and two side-facing counters. Six cover the empty throne summoned from Limbo into El’s Temple, three different mine chests, the kitchen crates and the upright polearm stand shared by three regions. Another eight form five two-piece worktables in Mines 3. The four regions with no new furniture squash in the first eight passes were Mosaic, Volcano 3, the Temple of the Cosmos and Limbo. The first three have recorded decisions on puzzle fixtures or terrain. Limbo holds objects the game can bring into other areas.
 
@@ -387,22 +387,28 @@ The narrow displays along the walls are counters viewed from the side. Compressi
 
 Both Ravager close-up columns use the mod’s figure redraws. All five furnishings still matched stock before this pass. [All 11 rooms in DOSBox](silver-furniture-all-rooms.png) · [Placement ledger and both seat joins](../../playtest/logs/2026-11-27-ravager-silver-furniture.md)
 
+## The loom stored in Limbo
+
+Utella and her loom share a drawing in Jann. The approved redraw kept her hands on the cloth and made the loom 45 pixels tall. When she left, a separate 55-pixel empty loom appeared with the upright on the opposite side of the rug. The empty frame now faces the same way and meets the occupied frame at the same floor point. The second camp uses the same empty object.
+
+[Native views of both Jann camps](utella-loom.png) · [Whole Jann maps beside Shattered Lands](utella-whole-maps.png) · [Whole Limbo map](limbo-whole-map.png) · [Snaggle’s Forest bed before and after the injury check](limbo-snaggle.png) · [Using the Alliance travel tapestry](limbo-alliance-tapestry.png) · [25 storage placements](limbo-placements.csv) · [Playtest and script references](../../playtest/logs/2026-11-28-ravager-limbo.md)
+
 ## Region work queue
 
-The scan covered all 20 shipped region files. Sixteen regions have in-game coverage for every placement currently listed in the furniture inventory. They are the Forest (60), the Pyramid (25), the Yuan-ti tunnels (11), El’s Temple (9), Mines 1 (23), Mines 2 (25), Mines 3 (72), Jann (54), Volcano 1 (48), Volcano 2 (57), Volcano 3 (128), Silt Sea Giants (12), Cloud (13), the Crypt (47), the Temple of the Cosmos (88) and Under Tyr (26). Four regions still have room or interaction checks open. The counts below are distinct picture references in each region's placement table before object-picture remaps, using the installed Mines 3 placement override. Pictures shared between regions count once in each. The two furniture columns count placements in the first eight passes, including repeats. The subsequent polearm change covers two stands in Mines 3, one in the Yuan-ti tunnels and one in Volcano 2. The last column names the next review for that region.
+The scan covered all 20 shipped region files. Seventeen regions have in-game coverage for every placement currently listed in the furniture inventory. They are the Forest (60), the Pyramid (25), the Yuan-ti tunnels (11), El’s Temple (9), Mines 1 (23), Mines 2 (25), Mines 3 (72), Jann (54), Volcano 1 (48), Volcano 2 (57), Volcano 3 (128), Silt Sea Giants (12), Cloud (13), the Crypt (47), the Temple of the Cosmos (88), Under Tyr (26) and Limbo (17 furniture and puzzle placements). Three regions still have room or interaction checks open. The counts below are distinct picture references in each region's placement table before object-picture remaps, using the installed Mines 3 placement override. Pictures shared between regions count once in each. The two furniture columns count placements in the first eight passes, including repeats. The subsequent polearm change covers two stands in Mines 3, one in the Yuan-ti tunnels and one in Volcano 2. The last column names the next review for that region.
 
 | Region | Pictures | Shelves lowered | Other furniture lowered | Next review |
 |---|---:|---:|---:|---|
-| 001 Forest | 252 | 0 | 56 | All 60 inventoried placements checked in DOSBox. Both fruit prompts and Cleave’s cure played through. Snaggle’s bed and the chest’s raised lid checked with staged pose selection |
+| 001 Forest | 252 | 0 | 56 | All 60 inventoried placements checked in DOSBox. Both fruit prompts and Cleave’s cure played through. Snaggle’s injured state checked through the Forest entry script. The chest’s raised lid was staged |
 | 032 Tyr | 246 | 1 | 44 | Check remaining indoor storage states in play |
-| 033 Veiled Alliance | 195 | 21 | 78 | Red beds, intact storage stacks and four side-facing counters checked in play. Check remaining ruined fixtures and pillows |
+| 033 Veiled Alliance | 195 | 21 | 78 | Red beds, intact storage stacks, four side-facing counters and the tapestry journey to the Giants checked in play. Check remaining ruined fixtures and pillows |
 | 034 Pyramid | 152 | 0 | 23 | All 25 inventoried placements checked in DOSBox. The teleportation cabinet opens on first use and takes the party to the Garden on the second |
 | 036 Yuan-ti | 104 | 3 | 5 | All eleven inventoried furniture placements checked in play, including three shelves and both redrawn storage piles |
 | 037 Temple | 62 | 0 | 6 | All nine listed placements checked in DOSBox, including the six braziers, both occupied furnishings and their vacated states, and the coiled fixture beside the prisoner |
 | 038 Mines 1 | 108 | 0 | 12 | All 23 placements checked in DOSBox. The northern barrels touch again. Four empty cots now match Sicky’s figure redraw |
 | 039 Mines 2 | 160 | 0 | 1 | All 25 placements checked in DOSBox, including three redrawn miners, 13 ore-car whistles and both winches. The eastern winch raised and lowered the elevator platform |
 | 03A Mines 3 | 219 | 8 | 12 | Dining, tank, throne, chest, prisoner release and all three weapon displays checked in play. All eight shelves, loose furniture, five worktables and all safe poses checked. Both forge-throne poses, the kettle and four winged statues reviewed. All 72 inventoried placements have in-game coverage |
-| 03B Jann | 173 | 0 | 15 | All 54 listed placements checked in DOSBox. Four filled baskets lowered. Both wagon pieces open together and release the tapestry |
+| 03B Jann | 173 | 0 | 15 | All 54 listed placements checked in DOSBox. Four filled baskets lowered. Both wagon pieces open together and release the tapestry. The empty loom was checked in both camps |
 | 03C Mosaic | 89 | 0 | 0 | Museum exit and Ikibod’s occupied workbench verified. Check the potion and tapestry sequence |
 | 03D Volcano 2 | 143 | 15 | 23 | All 57 listed placements checked in play, including 15 front-facing shelves, five side-facing counters, six silver furnishings and the repaired barrel stack |
 | 03E Volcano 1 | 133 | 6 | 19 | All 48 listed placements checked in play, including the redrawn beds, six front-facing shelves, four set tables, three side-facing counters and 13 silver furnishings |
@@ -412,6 +418,6 @@ The scan covered all 20 shipped region files. Sixteen regions have in-game cover
 | 043 Crypt | 175 | 0 | 11 | All 47 listed placements checked in DOSBox. Kovar’s wall plates stay fixed after release. The key, carved staff tomb and an occupied sarcophagus were used in play |
 | 044 Cosmos | 86 | 0 | 0 | All 88 listed placements reviewed in DOSBox. All four western-layout gates toggled. The four relics appeared on the statues in both stock and modded play |
 | 045 Under Tyr | 135 | 0 | 15 | All 26 placements checked in DOSBox, including both empty cots, all four occupied beds and the storage piles |
-| 0FF Limbo | 690 | 0 | 0 | Mosaic busts and Kovar’s empty shackles traced to play. Trace other fixtures and actors including Snaggle |
+| 0FF Limbo | 690 | 0 | 0 | All 17 listed furniture and puzzle placements checked in the storage map, plus eight scenery and figure controls. The loom was corrected in Jann and Snaggle’s bed verified in the Forest |
 
 The [picture inventory](inventory.csv) records all eight furniture passes, the redrawn pieces examined and candidates for subsequent passes. It includes all placements found for each listed picture and catalogue package names where applicable. Candidate families are provisional. Compare all orientations and raised or stacked objects as a set before accepting a change. An area is complete when its furniture has a recorded visual decision and the affected rooms and scripted states pass the in-game check. The project is still open against that standard.

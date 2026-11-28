@@ -367,6 +367,28 @@ class GameFileTests(unittest.TestCase):
             full_bed = sprites.encode_frames([assembled(stock, *spec)])
             self.assertEqual(assembled(built, *spec), sequelicons.decode(ravfigures.lowered_furniture(full_bed)))
 
+    def test_vacated_loom_meets_both_of_utellas_weaving_poses(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        built = ravfigures.object_chunks(stock)
+        bare, occupied, obj = ("BMP ", 2465), ("BMP ", 2572), ("OJFF", 3249)
+        empty = sequelicons.decode(built[bare])
+        self.assertEqual([y for y, row in enumerate(empty) if any(p is not None for p in row)], list(range(10, 55)))
+        dx, dy = struct.unpack_from("<hh", built[obj], 2)
+        for pose in (0, 1):
+            ax, ay = struct.unpack_from("<bb", stock["SCMD", 2572], 72 + pose * 8 + 5)
+            self.assertEqual((88 - dx, 168 - dy), (82 - ax, 164 - ay))
+            seated = sequelicons.decode(built[occupied], pose)
+            self.assertEqual([row[21:] for row in empty], [row[21:] for row in seated])
+            self.assertNotEqual(empty, seated)
+        self.assertEqual(built[obj][:2] + built[obj][6:], stock[obj][:2] + stock[obj][6:])
+        self.assertNotIn(obj, ravfigures.object_chunks({**stock, obj: built[obj]}))
+        data = ravfigures.load()
+        files = data["files"].copy()
+        for key in (occupied, bare, ("SCMD", 2465), ("SCMD", 2572)):
+            files["OBJEX.GFF"] = {**data["files"]["OBJEX.GFF"], key: b"custom artwork"}
+            self.assertNotIn(obj, ravfigures.object_chunks(stock, {**data, "files": files}))
+
     def test_empty_temple_throne_keeps_the_seated_position(self):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             stock = gff.read_gff(f.read())
@@ -474,7 +496,7 @@ class GameFileTests(unittest.TestCase):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             own = gff.read_gff(f.read())
         made = ravfigures.object_chunks(own, data)
-        self.assertEqual({i for kind, i in made if kind == "OJFF"}, {i for i, _, _ in data["objects"]} | {1017, 3530})
+        self.assertEqual({i for kind, i in made if kind == "OJFF"}, {i for i, _, _ in data["objects"]} | {1017, 3249, 3530})
         merged = {**own, **made}
         bad = []
         for (kind, pic), script in merged.items():  # (every step of a script the figures bring, on a drawing there is)

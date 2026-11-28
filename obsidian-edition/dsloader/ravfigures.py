@@ -7,7 +7,7 @@ OBJEX.GFF's pictures (BMP), combat pictures (CBMP) and scripts (SCMD); RESOURCE.
 cinematic, the drakes and the Elderbrain tank; RGN03A.GFF's dining-room table (ETAB 58: the Mines3 dining room's furniture,
 placed again for its smaller pictures). manifest.json names them, and the 32 objects (OJFF) moved to another
 picture (the greater elementals' own, and the people given a figure of their own) as "object, the game's
-picture, the new one". The empty temple throne and Kovar’s empty shackles have drawing offsets for their scripted replacements.
+picture, the new one". The empty temple throne, Kovar’s shackles and Utella’s loom have drawing offsets for their scripted replacements.
 The rest of each file is the player's own, as the game ships it.
 
   * object_chunks(CHUNKS): the chunks for the Loader's OBJEX2.GFF (ravager.objects_fixed, unless SKIP is
@@ -23,6 +23,7 @@ One correction to the catalogue's chunks: Notaku's combat drawings (CBMP 2409, S
 Lands' picture 385, whose background is colour 0 there) have their background, the colour round each drawing's
 edge, made clear (CLEAR_EDGE): in the sequel it was drawn, a box round him as he fought."""
 import collections
+import hashlib
 import io
 import json
 import os
@@ -191,6 +192,18 @@ def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks
         rec = bytearray(record)
         struct.pack_into("<hh", rec, 2, 39, 45)
         out[shackles] = bytes(rec)
+    # The artisan stands at (82, 164). GPL 58 places her empty loom at the tile centre (88, 168).
+    loom = ("OJFF", 3249)
+    record = chunks.get(loom, b"")
+    bare = ("BMP ", 2465)
+    if (loom not in out and bare in out and len(record) >= PICTURE + 2
+            and struct.unpack_from("<H", record, PICTURE)[0] == 2465
+            and struct.unpack_from("<hh", record, 2) == (14, 54)
+            and ("SCMD", 2465) not in chunks and ("SCMD", 2465) not in out
+            and out[bare] == _empty_loom(chunks, out)):
+        rec = bytearray(record)
+        struct.pack_into("<hh", rec, 2, 26, 59)
+        out[loom] = bytes(rec)
     return out
 
 
@@ -390,6 +403,29 @@ def _lower_mine_worktables(old: gff.Chunks, new: gff.Chunks) -> None:
                 new[key] = lowered_furniture(old[key], base_rows=16)
 
 
+def _empty_loom(stock: gff.Chunks, artwork: gff.Chunks) -> Optional[bytes]:
+    """Fit the bare loom to the approved Utella drawing, keeping the cloth behind her hands."""
+    from . import sequelicons, sprites
+    bare = stock.get(("BMP ", 2465), b"")
+    occupied = artwork.get(("BMP ", 2572), b"")
+    script = ("SCMD", 2572)
+    if (hashlib.sha256(artwork.get(script, stock.get(script, b""))).hexdigest() != "88b6eef78a90dc3f267b6ec68f9eb6fa984f596e4e27b4d46092aaa756a70dfc"
+            or hashlib.sha256(bare).hexdigest() != "f82792d83c5ff5add0c67c35482ab983cb9f32cd8a465747767dcb1e811d174e"
+            or hashlib.sha256(occupied).hexdigest() != "f20cc7825106e637d689538383066df90fa8d6c8ada94a7795d748cd198f7daf"):
+        return None
+    # In the 38-by-55 occupied frame the stock empty loom faces the other way, inset three pixels.
+    aligned = [[None] * 3 + row[::-1] for row in sequelicons.decode(bare)]
+    drawn = sequelicons.decode(occupied)
+    result = [[None] * 38 for _ in range(55)]
+    for y in range(45):
+        source = aligned[(2 * y + 1) * 55 // 90]
+        for x in range(31):
+            result[10 + y][3 + x] = source[(2 * x + 1) * 38 // 62]
+        # Beyond Utella's hand the approved cloth, post and foot are visible in both poses.
+        result[10 + y][21:] = drawn[10 + y][21:]
+    return sprites.encode_frames([result])
+
+
 def _lower_forest_sickbeds(old: gff.Chunks, new: gff.Chunks) -> None:
     """Match the empty bed to Cleave's lowered bed and carry Snaggle's redrawn blanket with it."""
     import hashlib
@@ -467,6 +503,11 @@ def pack(imported: str, stock: str, dest: str = DATA, source: str = "") -> dict:
         if f == "OBJEX.GFF":
             _lower_split_bed(old, new, 524, 525, 29)
             _lower_split_bed(old, new, 530, 531, 27)
+            loom = ("BMP ", 2465)
+            if loom in old and new.get(loom) == old[loom] and ("SCMD", 2465) not in new:
+                aligned = _empty_loom(old, new)
+                if aligned is not None:
+                    new[loom] = aligned
             _lower_forest_sickbeds(old, new)
             _lower_set_tables(old, new)
             _lower_mine_worktables(old, new)
