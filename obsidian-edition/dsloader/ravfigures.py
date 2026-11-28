@@ -8,6 +8,7 @@ cinematic, the drakes and the Elderbrain tank; RGN03A.GFF's dining-room table (E
 placed again for its smaller pictures). manifest.json names them, and the 32 objects (OJFF) moved to another
 picture (the greater elementals' own, and the people given a figure of their own) as "object, the game's
 picture, the new one". The empty temple throne, Kovar’s shackles and Utella’s loom have drawing offsets for their scripted replacements.
+Wall-side beds in Tyr and the Alliance, and the Alliance storage piles, retain their contact with the wall.
 The rest of each file is the player's own, as the game ships it.
 
   * object_chunks(CHUNKS): the chunks for the Loader's OBJEX2.GFF (ravager.objects_fixed, unless SKIP is
@@ -100,6 +101,16 @@ ASSEMBLIES = (
     ("RGN03D.GFF", (2621, 2623), ((10594, 832, 100, 111),)),
     ("RGN03E.GFF", (2621, 2623), ((10796, 1703, 1059, 1074),)),
     (None, (2794, 2795), ()),  # Weapons cross the join in both the Yuan-ti tunnels and Mines 3.
+)
+
+
+# Keep wall-side art in its original drawing order. Both pieces of the Tyr bed must move together.
+# Each record gives the object, picture, original drawing offset and approved packed picture digest.
+WALL_FIXTURES = (
+    (23, ((9247, 524, (19, 45), "5f728689b3362473350542256b83a8f0bce18ea245c245696deb22b1fbda140a"),
+          (9259, 525, (19, 28), "3aad649e28807abe9c74ba779050ce82be758d9c2ac5b2ea99b9254a3f878e29"))),
+    (19, ((9589, 3793, (20, 6), "a18e11ac9dd2878518643f67ff469e79469a21f0480f269dcafed91d8cf6f4f7"),)),
+    (13, ((9640, 3554, (29, 35), "072f408f7c03d584ea2d0ca8f374da4cc0f3c2e3bb4b9abdd644137febe7a956"),)),
 )
 
 
@@ -204,6 +215,20 @@ def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks
         rec = bytearray(record)
         struct.pack_into("<hh", rec, 2, 26, 59)
         out[loom] = bytes(rec)
+    for rise, fixtures in WALL_FIXTURES:
+        offsets = {}
+        for obj, pic, anchor, digest in fixtures:
+            key = ("OJFF", obj)
+            record = chunks.get(key, b"")
+            if (key in out or len(record) < PICTURE + 2 or struct.unpack_from("<H", record, PICTURE)[0] != pic
+                    or struct.unpack_from("<hh", record, 2) != anchor or ("SCMD", pic) in chunks or ("SCMD", pic) in out
+                    or hashlib.sha256(out.get(("BMP ", pic), b"")).hexdigest() != digest):
+                break
+            rec = bytearray(record)
+            struct.pack_into("<h", rec, 4, anchor[1] + rise)
+            offsets[key] = bytes(rec)
+        else:
+            out.update(offsets)
     return out
 
 
@@ -522,6 +547,17 @@ def pack(imported: str, stock: str, dest: str = DATA, source: str = "") -> dict:
                 elif script not in old or number in OPENABLE:
                     scale = FURNITURE_SCALES.get(number, 0.66)
                     new[key] = lowered_furniture(old[key], BASE_ROWS.get(number), scale)
+            # All six chests of drawers back onto walls. Both poses keep their common bottom
+            # edge as the drawer opens, seven pixels deeper into the room's background.
+            drawers = ("BMP ", 2825)
+            script = ("SCMD", 2825)
+            if (drawers in old and drawers in new and script in old and new.get(script) == old[script]
+                    and struct.unpack_from("<H", old[drawers], 4)[0] == 2
+                    and new[drawers] == lowered_furniture(old[drawers])):
+                from . import sequelicons, sprites
+                poses = [sequelicons.decode(new[drawers], n) for n in range(2)]
+                if all(len(pose) >= 7 and all(p is None for row in pose[:7] for p in row) for pose in poses):
+                    new[drawers] = sprites.encode_frames([pose[7:] + pose[:7] for pose in poses])
             # Package positions only when every piece still uses this group's artwork.
             for region, pictures, moves in ASSEMBLIES:
                 keys = [("BMP ", pic) for pic in pictures]

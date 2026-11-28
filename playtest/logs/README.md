@@ -370,3 +370,5 @@ schedules and diffs a log made or used.
 | [2026-11-28-ravager-furniture-region.sh](files/2026-11-28-ravager-furniture-region.sh) | [The same](2026-11-28-ravager-furniture-remaining.md): reload, jump, and a grab at each map spot by writing the camera |
 | [2026-11-28-ravager-furniture-cam.py](files/2026-11-28-ravager-furniture-cam.py) | [The same](2026-11-28-ravager-furniture-remaining.md): the sequel's camera on a map spot |
 | [2026-11-28-ravager-placements.py](files/2026-11-28-ravager-placements.py) | [The same](2026-11-28-ravager-furniture-remaining.md): a sequel region's stock placements in a rectangle, with pictures |
+| [2026-11-28](2026-11-28-ravager-limbo.md) | Limbo’s stored fixtures, Utella’s vacated loom, Snaggle’s injured bed and the Alliance tapestry journey |
+| [2026-11-28](2026-11-28-ravager-wall-furniture.md) | The Tyr headboard, both ruined Alliance beds, both partly hidden storage piles and all six wall-side chests of drawers |

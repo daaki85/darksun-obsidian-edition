@@ -2,11 +2,19 @@
 
 ## Project progress
 
-Seventeen of twenty regions have in-game coverage for the fixtures in the inventory. Limbo is the game’s object store. Its review found an empty loom that still used the original art when Utella left her tent. Tyr, the Veiled Alliance headquarters and Mosaic have checks open. [Utella’s loom before and after](utella-loom.png) · [Whole Jann maps beside Shattered Lands](utella-whole-maps.png) · [Whole Limbo map](limbo-whole-map.png) · [Region queue](#region-work-queue)
+Seventeen of twenty regions have in-game coverage for the fixtures in the inventory. Limbo is the game’s object store. Its review found an empty loom that still used the original art when Utella left her tent. Both Tyr and Alliance HQ now have their wall-side beds, drawers and storage checked. Their regional inventories and the Mosaic potion sequence still have checks open. [Before and after in Tyr and Alliance HQ](tyr-alliance-wall-furniture.png) [Utella’s loom before and after](utella-loom.png) · [Whole Jann maps beside Shattered Lands](utella-whole-maps.png) · [Whole Limbo map](limbo-whole-map.png) · [Region queue](#region-work-queue)
 
 All 20 shipped region files have been scanned. The first eight passes revised 140 pictures at 387 placements across 16 regions. Follow-up checks added 20 pictures, including the stocked round table used four times in Volcano 1, three silver furnishings and two side-facing counters. Six cover the empty throne summoned from Limbo into El’s Temple, three different mine chests, the kitchen crates and the upright polearm stand shared by three regions. Another eight form five two-piece worktables in Mines 3. The four regions with no new furniture squash in the first eight passes were Mosaic, Volcano 3, the Temple of the Cosmos and Limbo. The first three have recorded decisions on puzzle fixtures or terrain. Limbo holds objects the game can bring into other areas.
 
 Live checks cover all four two-piece red beds in Tyr, both headquarters layouts and Mines 1. The Alliance storeroom stacks, Notaku’s stall and a chair in Tyr, and the complete Mosaic museum puzzle and exit have also been checked. All eleven inventoried Yuan-ti furniture placements have now been seen in DOSBox, including the two storage piles from the figure redraw. The Volcano pass covers all 21 inventoried shelves, the set dining tables and the second torn-bed design, including its other placement in Tyr. The wider all-area review is still open. Ikibod’s work surface, the six temple braziers and Tantris leaving his throne have now been checked in play. The wizard’s potion and tapestry sequence is still open. The Mines 3 dining sequence, tank destruction and prisoner release have been checked in DOSBox. All four Cosmos gates and the four relic offerings have now been checked in play. [Mosaic in DOSBox](#live-check-in-the-mosaic-museum)
+
+## Wall-side beds, drawers and storage
+
+The Tyr bedroom showed a band of floor between the shortened red headboard and the wall. Its joined head and foot now draw 23 pixels farther back. The two ruined green beds in Alliance HQ move back 19 pixels. The small chest of drawers sits against a wall in four Tyr rooms and two Alliance rooms. Both drawer poses move back seven pixels, keeping the base in the same place when the drawer opens.
+
+The Alliance jars and sacks were already part of the figure redraw. Their shorter outline disappeared behind the front wall in both versions of the storeroom. Moving only the two HQ drawings back 13 pixels exposes the red jar and the sacks again. The other regions retain their approved drawing positions.
+
+[Whole maps beside the Shattered Lands upper castle](tyr-alliance-wall-maps.png) · [Original, previous and corrected rooms](tyr-alliance-wall-furniture.png) · [Using the Tyr drawers](tyr-drawer-states.png) · [Placement measurements](tyr-alliance-wall-placements.csv) · [DOSBox playtest](../../playtest/logs/2026-11-28-ravager-wall-furniture.md)
 
 ## Repairing the split beds and the Alliance storeroom
 
@@ -400,8 +408,8 @@ The scan covered all 20 shipped region files. Seventeen regions have in-game cov
 | Region | Pictures | Shelves lowered | Other furniture lowered | Next review |
 |---|---:|---:|---:|---|
 | 001 Forest | 252 | 0 | 56 | All 60 inventoried placements checked in DOSBox. Both fruit prompts and Cleave’s cure played through. Snaggle’s injured state checked through the Forest entry script. The chest’s raised lid was staged |
-| 032 Tyr | 246 | 1 | 44 | Check remaining indoor storage states in play |
-| 033 Veiled Alliance | 195 | 21 | 78 | Red beds, intact storage stacks, four side-facing counters and the tapestry journey to the Giants checked in play. Check remaining ruined fixtures and pillows |
+| 032 Tyr | 246 | 1 | 44 | All four chests of drawers checked. The joined bed abuts the wall again. Finish the wider room inventory |
+| 033 Veiled Alliance | 195 | 21 | 78 | Red beds, intact storage stacks, four side-facing counters and the tapestry journey to the Giants checked in play. Both ruined green beds, both storage piles and both chests of drawers checked against their walls. Finish the wider room inventory |
 | 034 Pyramid | 152 | 0 | 23 | All 25 inventoried placements checked in DOSBox. The teleportation cabinet opens on first use and takes the party to the Garden on the second |
 | 036 Yuan-ti | 104 | 3 | 5 | All eleven inventoried furniture placements checked in play, including three shelves and both redrawn storage piles |
 | 037 Temple | 62 | 0 | 6 | All nine listed placements checked in DOSBox, including the six braziers, both occupied furnishings and their vacated states, and the coiled fixture beside the prisoner |
