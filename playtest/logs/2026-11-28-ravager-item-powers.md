@@ -24,9 +24,18 @@ Every edit was in memory on Ar'anda (combatant 0) and her items 0 (leather chest
    edited while on the pointer and was lost. Not tried further; ITEMS.md says the powerstone is read from the
    program only.
 
+## After the fix (held_scores, the same evening)
+
+The Loader's `held_scores` (8548Fh: the ability routine counts an item in the hands, 11h, as well as worn, 10h)
+in the working tree, `ravload.sh ravager-after-ambush` again, the same memory edits on Ar'anda, nothing saved:
+
+9. The right hand's longsword at power 143h, 3: in the pack INT 18; back in the hand **INT 21**.
+10. The left hand's dagger at power 145h, 1 (Dag's Dagger's CHA +1, as the transfer now gives it): in the pack
+    CHA 18; back in the hand **CHA 19**.
+
 ## Seen
 
-Promere's -3, a movement +6, CON +3, STR at least 24 as the code reads; held weapons' scores never count (SL's
-Draketooth and Dag's Dagger do). The docs: ITEMS.md's sequel tables, RAVAGER.md's gap list.
+Promere's -3, a movement +6, CON +3, STR at least 24 as the code reads; held weapons' scores never counted in the
+sequel (SL's Draketooth and Dag's Dagger do); with `held_scores` they count, as in SL. The docs: ITEMS.md's sequel tables, RAVAGER.md's gap list.
 
 **Water:** no new area.

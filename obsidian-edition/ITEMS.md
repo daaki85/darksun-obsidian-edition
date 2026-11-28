@@ -44,8 +44,8 @@ readied. The powers here are the item's own, from the data. What Alagorn says of
 an item when shown it isn't always what it does: the Golden Torque has no power
 (two of his stories are corrected: [Alagorn's stories](#alagorns-stories)). The items that change a
 score (Draketooth, Dag's Dagger, the Helm and Belt of Might, El's Ring, the
-Steadfast Ring and the Ring of Insight) do it while worn, the
-Belt of Might making STR at least 24.
+Steadfast Ring and the Ring of Insight) do it while worn (the two weapons while
+wielded), the Belt of Might making STR at least 24.
 
 ### Weapons
 
@@ -524,9 +524,10 @@ Eight powers are past that list, the sequel's own effects, which its item box ca
 text for them). They are read here from the program (its ability routine, which the take-on and take-off of an
 item run): six change an ability score (STR, DEX, CON, INT, WIS or CHA) by the item's charges number (a
 number under 16 is added, 16 to 31 is the score's least, as the Belt of Might's 24), one restores psionic
-strength, and one changes movement. **A score or movement counts only on a worn item** (armour, a ring, a
-belt...): a weapon in a hand changes neither (in play, 2026-11-28: a longsword of INT +3 readied left INT as
-it was), unlike Shattered Lands' Draketooth and Dag's Dagger. Played on a member (2026-11-28): Promere's chest
+strength, and one changes movement. **A score or movement counts on a worn item or a weapon in a hand**,
+not in the pack. The sequel counted only worn items (a weapon in a hand changed nothing); the Loader counts
+the hands too, as Shattered Lands does for Draketooth and Dag's Dagger (in play, 2026-11-28: a longsword of
+INT +3 readied took INT 18 to 21, a dagger of CHA +1 in the other hand CHA 18 to 19). Played on a member (2026-11-28): Promere's chest
 piece took movement 12 to 9, a movement +6 like the Boots' 12 to 18, CON +3 like the Steadfast Ring's CON 17 to
 20, and STR at least 24 like the Belt's STR 18 to 24.
 
@@ -544,13 +545,13 @@ the data says who but not where; their places here are where the sequel's story 
 | ![](docs/items/wotr-stone-dagger-plus2.png) | Stone | Dagger +2 | +2 | sold by **Notaku** in Tyr; carried by the **Runner** in the yuan-ti tunnels (with the tunnels' map); on a body in the Mosaic (the Chandelier of Ancestry) |
 | | Metal | Dagger +1 | +1 | — |
 | | Metal | Dagger +2 | +2 | carried by **Magnolia** (above) |
-| | Stone | Dagger +3 | +3; its movement +1 counts only worn, so held it is a plain +3 (SSI's transfer's Dag's Dagger, which loses its CHA +1) | only SSI's own transfer (CHARTRAN) gives it, for Dag's Dagger: the Loader's makes Dag's Dagger a metal one |
+| | Stone | Dagger +3 | +3, movement +1 while held (SSI's transfer's Dag's Dagger, which loses its CHA +1) | only SSI's own transfer (CHARTRAN) gives it, for Dag's Dagger: the Loader's makes Dag's Dagger a metal one |
 | ![](docs/items/wotr-quarterstaff-plus1.png) | Wooden | Quarterstaff +1 | +1 | sold by **Notaku** in Tyr |
 | ![](docs/items/wotr-quarterstaff-plus2.png) | Wooden | Quarterstaff +2 | +2 | carried by **Matthias** at the Veiled Alliance's headquarters, and by **Fermin**, the old man in the volcano (with the Helm of Domination) |
 | ![](docs/items/wotr-quarterstaff-plus3.png) | Wooden | Quarterstaff +3 | +3 | in the west sarcophagus of the crypt *(story)* |
 | ![](docs/items/wotr-staff-paralysis.png) | Wooden | Staff Paralysis | +2, Hold Monster on what it hits (13 charges in its data, which the sequel spent a hit; the cluebook's Staff of Paralysis) | carried by **Solurnis** in El's temple |
 | ![](docs/items/wotr-metal-longsword-plus1.png) | Metal | Longsword +1 | +1 | carried by the **VA Guards** of the Veiled Alliance's headquarters (with Arrows +1), a **Guard** and **Draxans** (the volcano's third level's among them); sold by two **Salespersons** |
-| | Wooden | Longsword +1 | +1; its INT +3 counts only worn, so held it is a plain +1 (SSI's transfer's Draketooth, which loses its STR +3) | only SSI's own transfer (CHARTRAN) gives it, for Draketooth: the Loader's makes Draketooth a bone one |
+| | Wooden | Longsword +1 | +1, INT +3 while held (SSI's transfer's Draketooth, which loses its STR +3) | only SSI's own transfer (CHARTRAN) gives it, for Draketooth: the Loader's makes Draketooth a bone one |
 | ![](docs/items/wotr-metal-longsword-plus2.png) | Metal | Longsword +2 | +2 | sold by **Notaku** from the party's second visit to Tyr *(story)* |
 | ![](docs/items/wotr-obsidian-longsword-plus2.png) | Obsidian | Longsword +2 | +2 | carried by **Surrakina** in El's temple, **Romila** at the Veiled Alliance's headquarters, **Firegazer** in Humbleton forest, **Donno** in the yuan-ti tunnels, **Draxans** in the volcano and the **Skeleton Warriors**; on a body by the fire ring in Kalak's pyramid; Promere's forge's reward in the Underdark *(story)* |
 | ![](docs/items/wotr-els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch on what it hits | carried by **El** in El's temple |
@@ -710,10 +711,11 @@ a Leather El's Shield +2; the Steadfast Ring, the Ring of Insight, the Wind Ring
 the Silver Necklace, a Necklace (Biofeedback); the Chameleon Gloves and Quicksilver Gauntlets, two Gloves
 (Cause Blindness, Detonate); the Living Cloak, a Cloak (Inertial Barrier). The four Rings do what Shattered
 Lands' did, through the sequel's own effects: the Steadfast Ring CON +3, the Ring of Insight WIS +2, El's Ring
-DEX +3 while worn, and the Wind Ring Protection from Normal Missiles (the sequel's Protection from Missiles). Four lose what they gave: the
-Helm of Might becomes the sequel's plain Helm +1 (no STR +1), the Belt of Might a Leather Armor chest piece,
-and Draketooth's STR +3 and Dag's Dagger's CHA +1 are gone (the sequel counts a score only on a worn item, and
-the Loader's copies of the two weapons carry none).
+DEX +3 while worn, and the Wind Ring Protection from Normal Missiles (the sequel's Protection from Missiles).
+Four more keep their score through the Loader: the Helm of Might comes across as the sequel's Helm +1 of STR +1
+(SSI's pair made it a plain Helm +1) and the Belt of Might as the sequel's Belt of STR at least 24 (SSI's: a
+Leather Armor chest piece), and Draketooth keeps its STR +3 and Dag's Dagger its CHA +1 while wielded (the
+sequel's own score effects; SSI's transfer loses all four).
 
 With the mod a weapon keeps its kind and material: where SSI's pair would change one (Dark Flame a Metal
 Magic Weapon, Draketooth a wooden Longsword, Dag's Dagger a stone one, Dragonsbane obsidian, the Polearm +1

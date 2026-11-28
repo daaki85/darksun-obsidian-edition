@@ -175,10 +175,25 @@ def is_own(obj: int) -> bool:
     return OWN_HIGH <= obj < SL_HIGH
 
 
+# Shattered Lands' item powers that raise an ability score (STR, DEX, CON, INT, WIS, CHA by the item's +0Eh:
+# Draketooth's STR +3, Dag's Dagger's CHA +1, the Belt of Might's 24) and the sequel's own powers that do the
+# same by the same +0Eh, read by its ability routine (628h:39h; ravager's held_scores): SL's 250-255, the
+# sequel's 140h-145h.
+SL_SCORE_POWERS, WOTR_SCORE_POWER = range(250, 256), 0x140
+# SSI's pairs (ITEMS.BIN) that lose an item's power: the Helm of Might (STR +1) given the sequel's plain Helm +1
+# (831) and the Belt of Might (STR at least 24) a leather chest piece (810). The Loader's transfer gives them
+# the sequel's Helm +1 of STR +1 (844, its plus the save's: none) and its Belt of STR 24 (836), the save's +0Eh
+# kept (ITEM_RUNS), as Shattered Lands has them (the user's, 2026-11-28: both games alike).
+PAIR_FIXES = {1519: 844, 30017: 836}
+
+
 def item_spell(rec: bytes, spells: Mapping[int, int]) -> int:
-    """The sequel's spell, one past its number (0: none), for SL's item REC: its +0Fh, or a spell
-    arrow's by its name; 0 for a spell the sequel lacks."""
+    """The sequel's power (a spell one past its number; 0: none) for SL's item REC: its +0Fh, or a spell
+    arrow's by its name; an ability score's the sequel's own (SL_SCORE_POWERS); 0 for a spell the sequel
+    lacks."""
     from .spellarrows import ARROWS
+    if rec[SL_ITEM_SPELL] in SL_SCORE_POWERS:
+        return WOTR_SCORE_POWER + rec[SL_ITEM_SPELL] - SL_SCORE_POWERS[0]
     spell = rec[SL_ITEM_SPELL] - 1
     if spell < 0:
         name, = struct.unpack_from("<H", rec, game.ITEM_NAME)
@@ -639,7 +654,8 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     gpl = read(os.path.join(sl_dir, "GPLDATA.GFF"))
     sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
     table = ravager.mod_types_table(ravager.materialled_table(sequel.objects[ravager.TYPES_CHUNK]))
-    sequel = sequel._replace(counterparts=weapon_pairs(sequel, sl_objects, sl_table, table))
+    sequel = sequel._replace(counterparts={**weapon_pairs(sequel, sl_objects, sl_table, table),
+                                           **{sl: w for sl, w in PAIR_FIXES.items() if ("RDFF", w) in sequel.objects}})
     need = lacking(save, sequel)
     kept = ravager.read_added(dos_dir)
     names_text = kept.get(ravitems.NAMES_CHUNK, b"")

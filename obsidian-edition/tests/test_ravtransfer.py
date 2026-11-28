@@ -495,6 +495,11 @@ class ItemSpellTests(unittest.TestCase):
         made = rt.item(bytes(arrows), sequel)[0]
         self.assertEqual(struct.unpack_from("<H", made, rt.ITEM_POWER)[0], 4)
         self.assertEqual(struct.unpack_from("<H", made, 0x02)[0], 17)  # (their count kept, not the spell's icon)
+        blade[rt.SL_ITEM_SPELL], blade[0x0E] = 250, 3  # (Draketooth's STR +3: the sequel's own STR power, its +0Eh kept)
+        made = rt.item(bytes(blade), sequel)[0]
+        self.assertEqual((struct.unpack_from("<H", made, rt.ITEM_POWER)[0], made[0x0E]), (0x140, 3))
+        blade[rt.SL_ITEM_SPELL] = 255  # (Dag's Dagger's CHA)
+        self.assertEqual(struct.unpack_from("<H", rt.item(bytes(blade), sequel)[0], rt.ITEM_POWER)[0], 0x145)
         blade[rt.SL_ITEM_SPELL] = 50  # (a spell the sequel lacks: none)
         self.assertEqual(struct.unpack_from("<H", rt.item(bytes(blade), sequel)[0], rt.ITEM_POWER)[0], 0)
         # the sequel's own object keeps its spell; CHARTRAN's way (no spells) changes nothing

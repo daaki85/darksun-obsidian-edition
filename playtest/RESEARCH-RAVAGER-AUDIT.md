@@ -94,8 +94,9 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   item's +0Eh word (under 10h added, 10h-1Fh the least, 20h on taken off: v - 1Fh), the switch at 802B6h (table
   CS:2376h); 146h nothing there (the powerstone's and the lemon's Psionic Restore, used: 94A56h sets the creature's
   +2 to the sheet's +0Ch); 147h movement (the creature's +13h, from the sheet's +22h) by +0Eh, but Promere's Armor's
-  objects 802 (chest) 3 less, 803 (legs) and 804 (arms) 2 less, whatever +0Eh says. A weapon in a hand doesn't count
-  (played: the right hand's longsword at 143h, 3 left INT 18). The sequel's armour types: 30-34 chest, 1-5 arms,
+  objects 802 (chest) 3 less, 803 (legs) and 804 (arms) 2 less, whatever +0Eh says. A weapon in a hand didn't count
+  (played: the right hand's longsword at 143h, 3 left INT 18); the Loader's `held_scores` (8548Fh, "or al,1 / cmp
+  al,11h") counts the hands (11h) too, as SL does: INT 21 and CHA 19 in play, the AC's and other callers' 10h kept. The sequel's armour types: 30-34 chest, 1-5 arms,
   62-66 legs. Inventory clicks for Ar'anda (member 0, the first portrait 25,25): chest (173,70), the pack's first
   cell (196,28), right hand (65,90), left hand (173,90); an item edited while on the pointer was lost (never do it).
 - **The combatants' table** ((load + 3F49h):C33h, 3 bytes: kind, word index; creatures [DS:19C9h], 31h bytes):
