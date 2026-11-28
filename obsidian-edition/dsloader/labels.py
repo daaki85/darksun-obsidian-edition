@@ -2,9 +2,11 @@
 is cast (DSCLOG's CAST_SITE, the dice log's KIND_CAST), "Miss" over whom an attack missed, and
 "Armor: 7 left" over a creature whose spell has used a charge (the dice log's charge lines).
 
-The Loader draws each in the game's font, its ink with a dark edge round it, as two one-bit masks
-(ROW bytes a row, bit 0 of the first byte the leftmost pixel) into one of DSCLOG's SLOTS in its
-tail (its segment the header's TSR_TAIL_SEG, the slots' offset there TSR_LABELS); DSCLOG places it over the figure's feet and puts it on the screen again as
+The Loader draws each in the game's font, its ink with a dark edge round it, as a one-bit mask of the
+ink (ROW bytes a row, bit 0 of the first byte the leftmost pixel) into one of DSCLOG's SLOTS in its
+tail; the helper puts the edge on every pixel off the ink next to one of it (masks' edge: DSCLOG's
+LP_VROW, which took the edge's mask's 176 bytes a slot out of upper memory, 2026-11-28). The tail's
+segment is the header's TSR_TAIL_SEG, the slots' offset there TSR_LABELS. DSCLOG places it over the figure's feet and puts it on the screen again as
 the game draws there. A label stays SHOW_FOR seconds; a new one takes the slot of one over the same
 figure, else a free one, else the oldest; but a charge used (PRIORITY, CHARGE_FOR seconds) is
 never replaced by a "Miss" or a spell's name while it shows. A slot is written with its number 0 first, so DSCLOG
@@ -26,7 +28,7 @@ ROW = 16                # (LBL_ROW) bytes a mask's row
 WIDTH_MOST = ROW * 8
 HEIGHT_MOST = 11        # (LBL_H_MOST)
 MASK = ROW * HEIGHT_MOST
-SIZE = 8 + 2 * MASK     # (LBL_SIZE)
+SIZE = 8 + MASK         # (LBL_SIZE: the header and the ink's mask)
 SHOW_FOR = 1.5          # seconds a label stays
 NAME, NAME_FOR = -1, 1.0  # a usable thing's name (usable.py): its priority, the least; seconds it outlasts its last asking
 HOVER, HOVER_FOR = -2, 1.0  # the chance to hit over the enemy under the pointer (hover.py): the least of all; seconds it outlasts its last asking
@@ -89,8 +91,8 @@ def _bits(rows: List[List[bool]]) -> bytes:
 
 
 def slot_bytes(number: int, thing: int, m: Masks, ink: int, edge: int, up: int = UP) -> bytes:
-    w, h, ink_mask, edge_mask = m
-    return struct.pack("<BBBBBBH", number, w, h, up, ink, edge, thing) + ink_mask + edge_mask
+    w, h, ink_mask, _ = m  # (the edge's mask is the helper's to work out: LP_VROW)
+    return struct.pack("<BBBBBBH", number, w, h, up, ink, edge, thing) + ink_mask
 
 
 class Labels:
