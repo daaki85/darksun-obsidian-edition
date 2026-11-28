@@ -75,6 +75,7 @@ and some of the sequel's own bugs mended: [In Wake of the Ravager](#in-wake-of-t
 | **Psionic Blast** on a party member | Its imagined wounds (down to a fifth of its hit points) were real and stayed | Given back as the fight ends; until then a blow that would kill it knocks it out instead, and one knocked out wakes with them (the dice log says so; [how](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#worn-items-the-gladiators-armour-and-psionic-blast)) |
 | **Walls** cast by monsters | The computer aimed both ends of a wall at the same spot, so its walls were a single point | Across the line of fire, four cells long |
 | **Energy Containment** | Shut out every spell with no kind of damage as well as fire, cold, electricity and magic: a Cure Wounds, Bless or Haste on the psionicist did nothing | Stops damage of those four kinds only; other spells land as usual |
+| **Spells of several shots** (Hold Person, Charm Person and the like) | A right-click to stop after the first shot spent nothing: the slot stayed for another cast | The slot is spent once a shot was cast (no shot taken, the cancel still costs nothing) |
 
 ## Fights
 
@@ -230,6 +231,7 @@ to be read for it.
 | **Psionic Blast** on a party member | Fixed there too (played) |
 | **Walls** cast by monsters | Fixed there too; not yet seen in play |
 | **Energy Containment** (the sequel's Energy Control) | Fixed there too (2026-11-28; played: Ar'anda under her own Energy Control healed 27 by Heal; with the fix left out the Heal gave nothing) |
+| **Spells of several shots** stopped after a shot | Fixed there too (2026-11-28; played with a control in both games: Hold Person, one shot, a right-click, a slot spent) |
 | A **berserk** or **confused** party member | Confused: not needed (the sequel gives the side back as Confused ends). Berserk: fixed there too (the sequel's end had no case for it; played: a Draxan made berserk by Charm Mammal had its own side kept and given back as it ended; a party member's side, changed while she was berserk, back as her Berserk ran out) |
 | **Missiles from behind** | Fixed there too (melee played; a shot at a turned back not yet seen) |
 | An archer whose **quiver runs dry** | Fixed there too (2026-11-28; played: Gerakis with one arrow shot a thief dead and kept his turn to walk on) |
@@ -285,6 +287,8 @@ Bugs of Wake of the Ravager that Shattered Lands hasn't, or that the port found 
 | The **crystal rod** | Had no picture: in a body's or the party's slots it looked like an empty cell | The sequel's rod picture |
 | **Weapons that cast a spell** (Life Stealer, the Beast Club, the Staff of Paralysis, the Javelin of Lightning, Magma Blade...) | Each hit spent a charge, and the weapon vanished with its last: the use routine's spending ran for a hit's spell too | A hit's spell is free, as in Shattered Lands: the weapon keeps its charges and stays (the charges count for USE alone, and the item box shows none on a weapon) |
 | **Water of Life** | Healed as Heal does | The target's wounds pass to the caster, who keeps at least 5 hit points, as Shattered Lands' Water of Life (with the manual's spells) |
+| **Spells of several shots** cast again | U (C, I) before the last shot started the spell again with fresh shots and never spent the slot: Hold Person over and over for one slot (the walkthrough's bugs) | The earlier cast is spent as the new one starts (Shattered Lands crosses the icons out instead; played with a control) |
+| The **intellect devourers** | Unharmed by weapons under +2 or harmed in full by any (classes shared with the Obsidian Golem and a Scout), and spells as anyone | As the Monstrous Manual: only a +3 weapon or better harms one, for 1 point a hit, and a spell does 1 point a die (played on Draxans given the devourers' class; Death Spell's 25% and Protection from Evil keeping one off not yet) |
 
 ## Saved games
 

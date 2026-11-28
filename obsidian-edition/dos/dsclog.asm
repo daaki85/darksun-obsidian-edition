@@ -20002,6 +20002,7 @@ site_tab:
         site NS_IMAGE + 129, inventory_load
         site NS_IMAGE + 130, small_figure
         site NS_IMAGE + 131, creation_portrait
+        site NS_IMAGE + 132, ms_spend
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
@@ -21171,6 +21172,23 @@ creation_portrait:
         mov ax, creation_portrait_far
         call tail_call
         iret
+
+; MS_SPEND: (720F7h, the spender's "cmp byte [54FBh],0FFh"; 580h:B1h, given 1 to spend the USE screen's
+; pick, MS_PICK, 0 to drop it) a spell of more shots than one (Hold Person's four, Magical Stone's three)
+; is spent after its last shot (given 1); a cancel (a right-click, 1AECAh) gave 0, so a cast cancelled
+; after a shot or more kept the slot, the scroll or the charge. Given 0 with shots taken (MS_SHOTS, which
+; a cast's start zeroes) it is given 1. Then the compare, its flags back to the JNZ (RETF 2).
+MS_PICK    equ 0x54F9                   ; (DS: the pick's spell or item, word; its kind; its member)
+MS_SHOTS   equ 0x942C                   ; (DS: the cast's shots taken)
+ms_spend:
+        call if_frame                   ; (interrupts as the caller had them: RETF 2 keeps these flags)
+        cmp word [bp + 6], 0
+        jne .cmp
+        cmp byte [MS_SHOTS], 0
+        je .cmp
+        mov byte [bp + 6], 1
+.cmp:   cmp byte [MS_PICK + 2], 0xFF
+        retf 2
 
 inventory_load:
         call if_frame

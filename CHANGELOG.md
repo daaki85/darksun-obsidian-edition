@@ -59,6 +59,14 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: spells of several shots, and Wake of the Ravager's intellect devourers** (branch
+`claude/ravager-spell-rules-2`). Hold Person and the like stopped with a right-click after a shot spent no slot,
+**in both games**; in the sequel a recast before the last shot (U, C or I) started it again with fresh shots and
+never spent it: now each such cast is spent (played with controls in both). The sequel's intellect devourers as
+the Monstrous Manual has them: only a +3 weapon or better harms one, 1 point a hit, and a spell does 1 point a
+die (played); the Look box and its description say so. Magma Blade checked in play: held 14 rounds, never
+vanished. **Dev:** DSCLOG's MS_SPEND (site NS_IMAGE+132), DSCLOG2's sites 223, 224, 228, 229; patches `ms_spend`
+(both), `ms_setup`, `devourer_class`, `devourer_dice`, `devourer_hit`; `ravager.devourer_objects`.
 **New: Wake of the Ravager, the spells as Shattered Lands'** (branch `claude/ravager-spell-rules`; the owner's rule that
 a spell in both games works as in Shattered Lands). Whirlwind and Restore Youth, Codex's work taken over and finished:
 an air priest's Whirlwind with its turning funnel, 2d8 at the start of each round and as cast, a failed save sweeping

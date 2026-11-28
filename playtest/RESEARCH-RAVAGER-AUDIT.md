@@ -167,6 +167,15 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
 - **The real damage, not the log's**: the dice log's "hits ... for N" is its own sum; the target's
   "now X/Y HP (-Z)" lines are the game's, so compare the two when a rule changes the damage (Enlarge
   found so: the log's line had missed it).
+- **The USE screen by hand** (2026-11-28, logs/2026-11-28-multishot-spend.md): in a 640x480 window, game x =
+  screen x / 2 and game y = screen y / 2.4; the icons at x 175, 194, 212, 231, 251, 270 and y 60, 79, 96, LEVEL
+  (195,171), RETURN (265,171). A right-click on an icon names it (its description box; a left-click outside closes
+  it): check the icon before casting (a druid's "hand" is Hesitation, not Hold Person). C reopens USE on the
+  member's turn. `ravfight.py end` on a turn whose Q menu isn't up presses E into the EFFECTS screen, and while it
+  stands Tab + Return attacks nothing: grab the window after each step.
+- **A creature's resistance class for a test**: its record's +0Fh (the creature records at the far DS:19C9h, 31h
+  bytes each, the name at +21h), e.g. the ambush's Draxans given 17 (the intellect devourers' class, DV_HIT) to
+  play a creature found late in the game.
 - **A control run**: `RAV_SKIP=NAME,...` with `RAV_LOADER=1`: [the controls, what each changes and how
   to check it](#a-control-run-rav_skip).
 - **A scroll for a test**: copy a real scroll's item record (in the after-ambush save, item 58: entity
