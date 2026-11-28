@@ -616,7 +616,9 @@ class GameFileTests(unittest.TestCase):
             self.assertEqual(len(sheets), 352)  # (the monsters, each with a sheet: made 48h, zeros added)
             from dsloader import ravshine
             shine = {("BMP ", ravshine.icon_of(own, s.obj)) for s in ravshine.SHINE}  # (the still magic items' icons)
-            weighed = ravager.weighted_objects(own, ranges=True)  # (the objects' copies of their types, weighed as ALL 4)
+            devourers = ravager.devourer_objects(own)
+            before_weights = {**own, **devourers}
+            weighed = ravager.weighted_objects(before_weights, ranges=True)  # (the objects' copies of their types, weighed as ALL 4)
             self.assertTrue(weighed)
             from dsloader import ravfigures
             figures = ravfigures.object_chunks(own)  # (the redrawn figures: their pictures and moved objects)
@@ -651,7 +653,7 @@ class GameFileTests(unittest.TestCase):
                     if r.kind == ravager.TYPE_KIND_RECORD and r.number < ravager.GAME_TYPES:
                         self.assertEqual(r.data, types[r.number * 15:(r.number + 1) * 15], (k, r.number))
             for k in sheets:
-                old, new = dataitems.records(weighed.get(k, own[k]))[0], dataitems.records(objs[k])[0]
+                old, new = dataitems.records(weighed.get(k, before_weights[k]))[0], dataitems.records(objs[k])[0]
                 self.assertEqual([r._replace(data=r.data[:ravager.GAME_SHEET_SIZE]) for r in new], old)
                 self.assertEqual({len(r.data) for r in new if r.kind == ravager.SHEET_KIND}, {ravager.SHEET_SIZE})
                 self.assertFalse(any(any(r.data[ravager.GAME_SHEET_SIZE:]) for r in new))
