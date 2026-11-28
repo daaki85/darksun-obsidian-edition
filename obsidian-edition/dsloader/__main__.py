@@ -13,6 +13,7 @@ from .layout import Layout
 from .process import FileMemory, ProcessMemory, find_dosbox_processes, is_dosbox_x, memory_file
 from .savefile import load_party
 from .search import OPS, SearchSession
+from .files import find_file
 
 DEFAULT_LAYOUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                               "layouts", "shattered_lands.json")
@@ -191,7 +192,7 @@ def cmd_checks(args) -> None:
     game_dir = launch.find_game_dir(args.game_dir)
     if game_dir is None:
         raise CliError("Can't find the game folder; pass --game-dir.")
-    path = launch._find_file(game_dir, "GPLDATA.GFF")
+    path = find_file(game_dir, "GPLDATA.GFF")
     if path is None:
         raise CliError(f"No GPLDATA.GFF in {game_dir}.")
     with open(path, "rb") as f:

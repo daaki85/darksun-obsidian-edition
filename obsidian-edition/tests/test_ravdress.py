@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dsloader import gff, icons, ravdress  # noqa: E402
 from test_ravtransfer import _gff  # noqa: E402
+from dsloader.files import find_file
 
 SL = os.environ.get("DSUN_SL")
 WOTR = os.environ.get("DSUN_WOTR")
@@ -183,7 +184,7 @@ class FilesTests(unittest.TestCase):
         from dsloader import art, ravager
         sources = ravdress.Sources.from_files(SL, WOTR)
         self.assertIsNotNone(sources)
-        with open(art._find(WOTR, ravager.OBJECTS_FILE), "rb") as f:
+        with open(find_file(WOTR, ravager.OBJECTS_FILE), "rb") as f:
             objects = gff.read_gff(f.read())
         chunks, room = ravdress.copy_chunks(objects, sources)
         pictures = set(ravdress.party_pictures(objects).values())
