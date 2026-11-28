@@ -33,6 +33,18 @@ in the working tree, `ravload.sh ravager-after-ambush` again, the same memory ed
 10. The left hand's dagger at power 145h, 1 (Dag's Dagger's CHA +1, as the transfer now gives it): in the pack
     CHA 18; back in the hand **CHA 19**.
 
+## The powerstone and the lemon (later the same evening)
+
+`ravload.sh ravager-after-ambush` again; Ar'anda's dagger taken to the pack's first cell, then the item made the
+powerstone's record (object 30033, type 78, power 146h, 4 charges) in memory, her PSP (creature +2) set to 50
+of 98. Its item box (right click, 196,28) reads "Psionic powerstone"; a slow click on its power icon (289,20):
+
+11. **PSP 50 -> 98** (PSI 98/98 on the panel), charges 4 -> 3.
+12. The same item made the lemon's record (object 31990, type 9 fruit, power 146h, 1), PSP set to 30. Its box
+    reads "Fruit"; the click: **PSP 30 -> 98**, the lemon eaten (the item's object 0).
+
+Nothing saved; DOSBox killed.
+
 ## Seen
 
 Promere's -3, a movement +6, CON +3, STR at least 24 as the code reads; held weapons' scores never counted in the
