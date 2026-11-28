@@ -620,3 +620,106 @@ class LootKeyTests(unittest.TestCase):
         self.scene.mu.mem_write(GAME_DS * 16 + 0x05E6, struct.pack("<H", 9999))
         self.assertEqual(self.press(0x1474, 0)[:2], (0x1474, 0))  # (the game's own key, not counted)
         self.assertEqual(self.press(0x1F73, 0)[:2], (0x1F73, 0))  # (another key)
+
+
+@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
+class LabelPutTests(unittest.TestCase):
+    """LABEL_PUT, both helpers: the Loader writes a label's ink alone (labels.slot_bytes) and the helper
+    puts the edge round it (LP_VROW), pixel for pixel the edge labels.masks makes (the Loader's second
+    mask until 2026-11-28): a real name, and random ink up to the slot's last row and column."""
+
+    def put(self, asm, masks, x, y):
+        from dsloader import labels
+        scene = Scene(asm)
+        scene.fill()
+        before = scene.screen()
+        tail = struct.unpack_from("<H", scene.image, 1836)[0]
+        slots = struct.unpack_from("<H", scene.image, scene.sym["hdr"] + 1838)[0]
+        ink, edge = 0xE1, 0x07
+        scene.mu.mem_write((TSR + tail) * 16 + slots, labels.slot_bytes(1, 5, masks, ink, edge))
+        w, h = masks[:2]
+        scene.put("lbl_state", struct.pack("<BBBBHH", 1, 1, w, h, x, y))
+        at, cs = scene.sym["label_put"], TSR
+        if at >= tail * 16 and asm != ASM:   # (DSCLOG2's: the tail's code, CS the tail's)
+            at, cs = at - tail * 16, TSR + tail
+        sp = 0x7F0
+        mu = scene.mu
+        mu.mem_write(SS * 16 + sp, struct.pack("<H", 0xFFF0))
+        for name, value in dict(cs=cs, ds=GAME_DS, es=0xA000, fs=TSR + tail, gs=0, ss=SS, esp=sp,
+                                edi=slots, esi=scene.sym["lbl_state"]).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        mu.emu_start(cs * 16 + at, cs * 16 + 0xFFF0, count=1_000_000)
+        self.assertEqual(mu.reg_read(r.UC_X86_REG_IP), 0xFFF0)
+        bit = lambda mask, px, py: bool(mask[py * labels.ROW + px // 8] >> (px % 8) & 1)
+        want = bytearray(before)
+        for py in range(h):
+            for px in range(w):
+                if bit(masks[2], px, py):
+                    want[(y + py) * 320 + x + px] = ink
+                elif bit(masks[3], px, py):
+                    want[(y + py) * 320 + x + px] = edge
+        got = scene.screen()
+        wrong = [(i % 320 - x, i // 320 - y) for i in range(64000) if got[i] != want[i]]
+        self.assertEqual(wrong, [], asm)
+
+    def cases(self):
+        from dsloader import labels
+        from tests.test_labels import Font
+        yield labels.masks(Font(), "Miss"), 37, 50
+        rng = random.Random(3)
+        for w, h in ((labels.WIDTH_MOST, labels.HEIGHT_MOST), (9, 5), (61, 11), (3, 3)):
+            rows = [[0 < px < w - 1 and 0 < py < h - 1 and rng.random() < 0.3 for px in range(w)]
+                    for py in range(h)]
+            edge = [[not rows[py][px] and any(rows[py + dy][px + dx] for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+                                              if 0 <= py + dy < h and 0 <= px + dx < w)
+                     for px in range(w)] for py in range(h)]
+            yield (w, h, labels._bits(rows), labels._bits(edge)), (320 - w) * rng.random() // 1, rng.randrange(200 - h)
+
+    def test_both_helpers(self):
+        for asm in (ASM, os.path.join(DOS, "dsclog2.asm")):
+            for masks, x, y in self.cases():
+                self.put(asm, masks, int(x), y)
+
+
+@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
+class CopiesTests(unittest.TestCase):
+    """PROBE_DOS_OPEN: a file the Loader has a copy of opened from D:\\ instead, matched on the path's
+    end (after \\, : or /, any case), its flag set; anything else DOS's as asked. COPIES' entries are as
+    long as their names (2026-11-28), so a short name after a long one is NUL-ended in COPY_PATH."""
+
+    STUB = 0x6000
+
+    def open(self, scene, path):
+        mu = scene.mu
+        scene.put("seg_moved", b"\x01")
+        scene.put("old21", struct.pack("<HH", 0, self.STUB))
+        mu.mem_write(self.STUB * 16, b"\xF8\xCA\x02\x00")  # (DOS: CLC / RETF 2)
+        seen = []
+        mu.hook_add(UC_HOOK_CODE, lambda uc, a, s, _: seen.append(
+            (uc.reg_read(r.UC_X86_REG_DS), uc.reg_read(r.UC_X86_REG_DX))), begin=self.STUB * 16, end=self.STUB * 16)
+        mu.mem_write(GAME_DS * 16 + 0x100, path.encode() + b"\0")
+        sp = 0x7F0
+        mu.mem_write(SS * 16 + sp, struct.pack("<HHH", 0x10, CALLER, 0x202))
+        for name, value in dict(cs=TSR, ds=GAME_DS, es=GAME_DS, ss=SS, esp=sp, eax=0x3D00, edx=0x100).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        mu.emu_start(TSR * 16 + scene.sym["probe_dos_open"], CALLER * 16 + 0x10, count=100000)
+        self.assertEqual(mu.reg_read(r.UC_X86_REG_CS) * 16 + mu.reg_read(r.UC_X86_REG_IP), CALLER * 16 + 0x10)
+        ds, dx = seen[-1]
+        name = bytes(mu.mem_read(ds * 16 + dx, 64)).split(b"\0")[0].decode()
+        return name
+
+    def test_copies(self):
+        scene = Scene()
+        flag = lambda n: struct.unpack("<H", scene.get(n, 2))[0]
+        self.assertEqual(self.open(scene, "C:\\DSUN\\resource.gff"), "D:\\RESOURCE.GFF")
+        self.assertEqual(flag("resources_on"), 1)
+        self.assertEqual(self.open(scene, "RGN05.GFF"), "D:\\RGN05.GFF")  # (short after long: NUL-ended)
+        self.assertEqual(self.open(scene, "c:rgn1c.gff"), "D:\\RGN1C.GFF")
+        self.assertEqual(flag("others_on"), 1)
+        self.assertEqual(flag("objects_on"), 0)
+        self.assertEqual(self.open(scene, "C:/X/SEGOBJEX.GFF"), "D:\\SEGOBJEX.GFF")
+        self.assertEqual(flag("objects_on"), 1)
+        self.assertEqual(self.open(scene, "RGN04.GFF"), "D:\\RGN04.GFF")  # (the last entry)
+        self.assertEqual(self.open(scene, "GPLDATA.GFF"), "D:\\GPLDATA.GFF")
+        for own in ("C:\\DSUN\\XRGN1C.GFF", "RGN99.GFF", "C:\\DSUN\\GFF", "RGN1C.GF"):
+            self.assertEqual(self.open(scene, own), own)  # (no copy: the game's own)
