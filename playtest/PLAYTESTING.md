@@ -595,6 +595,11 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   screen): no fight tool works with the key or the flag left down, so let go before `fightout.sh`.
   DOSBox lets go of every key when its window loses the focus (`xdotool windowfocus` of another
   window cleared the flag at once).
+  In Wake of the Ravager the names need the dice log: `ravload.sh` alone attaches none, so Alt shows
+  nothing until `ravdice.py SECONDS` runs (its view is read-only but for the buffers the Loader writes,
+  the label slots among them). To compare a label between two builds, crop to its box: the braziers,
+  fires and banners animate, so whole grabs differ by a hundred pixels or so
+  (logs/2026-11-28-helper-room-play.md).
 - **Message boxes** (a speech box with a portrait at the top, or the grey message window) take a
   click to go away, and while one is up Tab, Return, map clicks and drags do nothing. `msgbox.sh`
   tells whether one is up; **click ON the box** (`boxclick.sh`: 160, 20): a click wherever the

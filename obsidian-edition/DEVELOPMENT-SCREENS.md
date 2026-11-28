@@ -513,12 +513,15 @@ dice log running:
   combatants, `3972:0C36h`, has one entry a thing).
 - **The Loader's side** (`labels.py`). Each label is drawn in the game's font,
   its ink with a dark edge a pixel round it (the colours nearest gold or
-  light grey and near black in the palette DSCLOG last read), as two one-bit
-  masks of 16 bytes a row (128 pixels; longer names shortened word by word,
+  light grey and near black in the palette DSCLOG last read), as a one-bit
+  mask of the ink, 16 bytes a row (128 pixels; longer names shortened word by word,
   then cut) and 11 rows. They go into one of four slots in DSCLOG's tail
-  (the header's `+1834` its segment, `+1838` their offset; `LBL_SIZE` 360
+  (the header's `+1834` its segment, `+1838` their offset; `LBL_SIZE` 184
   bytes each: the label's number, width, height, how far above
-  the feet, the two colours, the map thing, the masks), the number written
+  the feet, the two colours, the map thing, the mask). The helper puts the
+  edge on each pixel off the ink with ink among its eight neighbours
+  (`LP_VROW`, `LABEL_PUT`), the edge `labels.masks` makes: until 2026-11-28 the
+  Loader wrote that as a second mask, 704 bytes of upper memory in all. The number is written
   0 first and last of all, so DSCLOG never takes a half-written one. A label
   stays 1.5 seconds, a charge used 3 (`CHARGE_FOR`); a new one takes the slot
   of one over the same figure, else a free one, else the oldest, but a "Miss"

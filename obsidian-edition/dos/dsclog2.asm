@@ -127,7 +127,7 @@ LBL_SLOTS  equ 4                    ; (LABELS': a slot for each label the Loader
 LBL_ROW    equ 16
 LBL_H_MOST equ 11
 LBL_MASK   equ LBL_ROW * LBL_H_MOST
-LBL_SIZE   equ 8 + 2 * LBL_MASK
+LBL_SIZE   equ 8 + LBL_MASK         ; (the ink's mask; the edge's is worked out: LP_VROW)
 lbl_slots times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's +1834:+1838)
 tail_tables:
 section tailz follows=tail vfollows=tail align=16     ; (then its buffers, zeros in the file: the same segment)
@@ -2214,10 +2214,7 @@ probe_char:
         pop fs
         pop es
         popad
-        push word [cs:t_fl]
-        push word [cs:t_cs]
-        push word [cs:t_ip]
-        iret
+        SHARED_t_back
 
 ; C_THIEF: DSCLOG's, from the sequel's tables: the six thief skills shown (sheet ES:SI, creature
 ; FS:DI, thief level AL): base + 4 a level + the race's adjustment + DEX's (before equipment and
@@ -3177,10 +3174,7 @@ probe_view:
         pop es
         popad
         push dword 0x000B0140   ; the replaced instruction
-        push word [cs:t_fl]
-        push word [cs:t_cs]
-        push word [cs:t_ip]
-        iret
+        jmp t_back
 
 v_two:                          ; DSCLOG's: AL (0-99) -> two digits (a space for a leading 0) and a
         push bx                 ;   space at CS:DI; DI moves on
@@ -3282,10 +3276,7 @@ probe_cr_hp:
         mov byte [cs:cr_age_mode], 0
 .aged:  pop es
         popad
-        push word [cs:t_fl]
-        push word [cs:t_cs]
-        push word [cs:t_ip]
-        iret
+        jmp t_back
 cr_less:                        ; at CS:DI, CL less DS:SI's entry for score DL (none below 0)
         xor dh, dh
         cmp dl, 25
@@ -18284,9 +18275,6 @@ lbl_state times LBL_SLOTS * 8 db 0
 lbl_busy  db 0
 lbl_cx    dw 0
 lbl_cy    dw 0
-lp_line   dw 0
-lp_ink    db 0
-lp_edge   db 0
 pointer_ds dw 0                 ; the game's DS (PROBE_SCROLL's)
 redraw_far dw REDRAW_OFF, 0
 tick_count dw 0
@@ -19491,7 +19479,8 @@ label_stamp:
         call label_adopt
 .shown: cmp dl, [cs:si + LS_SEEN]
         jne .next
-        call label_put
+        push word label_put             ; (the tail's)
+        call tail_call
 .next:  add di, LBL_SIZE
         add si, 8
         cmp si, lbl_state + LBL_SLOTS * 8
@@ -19504,10 +19493,16 @@ label_stamp:
         mov byte [cs:lbl_busy], 0
         ret
 
-; LABEL_PUT: label DI (FS:DI; SI its state) into ES, the screen, a plane at a time; AX to DX not kept
+; LABEL_PUT (the tail's, through TAIL_CALL: room in the segment, 2026-11-28): label DI (FS:DI; SI its state,
+; GS:SI here) into ES, the screen, a plane at a time; AX to DX not kept
+section tail
 label_put:
+        push gs
         push bp
         push di
+        mov ax, cs
+        sub ax, TAIL_PARAS
+        mov gs, ax                      ; (GS: the segment, LBL_STATE's)
         mov ax, [fs:di + 4]
         mov [cs:lp_ink], ax             ; (and LP_EDGE)
         add di, 8                       ; (DI: the ink's mask, a row of it)
@@ -19518,26 +19513,34 @@ label_put:
         shl ah, cl
         out dx, ax
         mov bx, di
-        mov ax, [cs:si + LS_Y]
+        mov ax, [gs:si + LS_Y]
         imul ax, ax, 80
         mov [cs:lp_line], ax
         xor dx, dx                      ; (DX: the row)
-.row:   mov cx, bp
-        sub cx, [cs:si + LS_X]
+.row:   call lp_vrow                    ; (LP_V: the ink's rows round this one)
+        mov cx, bp
+        sub cx, [gs:si + LS_X]
         and cx, 3                       ; (CX: the label's first x in this plane)
         push di
-        mov di, [cs:si + LS_X]
+        mov di, [gs:si + LS_X]
         add di, cx
         shr di, 2
         add di, [cs:lp_line]
-.px:    cmp cl, [cs:si + LS_W]
+.px:    cmp cl, [gs:si + LS_W]
         jae .nrow
         bt word [fs:bx], cx
         mov al, [cs:lp_ink]
         jc .w
-        bt word [fs:bx + LBL_MASK], cx
+        lea eax, [ecx + 7]              ; (the edge: off the ink, next to it; LP_V's bit 8 is x 0)
+        bt word [cs:lp_v], ax
+        jc .edge
+        inc ax
+        bt word [cs:lp_v], ax
+        jc .edge
+        inc ax
+        bt word [cs:lp_v], ax
         jnc .npx
-        mov al, [cs:lp_edge]
+.edge:  mov al, [cs:lp_edge]
 .w:     mov [es:di], al
 .npx:   add cx, 4
         inc di
@@ -19546,14 +19549,45 @@ label_put:
         add bx, LBL_ROW
         add word [cs:lp_line], 80
         inc dx
-        cmp dl, [cs:si + LS_H]
+        cmp dl, [gs:si + LS_H]
         jb .row
         inc bp
         cmp bp, 4
         jb .plane
         pop di
         pop bp
+        pop gs
         ret
+
+
+; LP_VROW: LP_V's row (from its byte 1; bytes 0 and LBL_ROW + 1 stay zero) the ink's row FS:BX (row DX of
+; label SI) or'ed with the rows above and below it that are the label's: an edge pixel is one off
+; the ink with one of its three bits at x - 1, x, x + 1 set (LABEL_PUT), the Loader's edge exactly
+; (labels.masks), which it no longer writes (2026-11-28: 4 x 176 bytes of the tail). Keeps all but EAX.
+; (DSCLOG2's: the tail's, LBL_STATE through GS)
+lp_vrow:
+        push di
+        xor di, di
+.d:     mov eax, [fs:bx + di]
+        or dx, dx
+        jz .up                          ; (the first row: none above)
+        or eax, [fs:bx + di - LBL_ROW]
+.up:    inc dx
+        cmp dl, [gs:si + LS_H]
+        jae .down                       ; (the last: none below)
+        or eax, [fs:bx + di + LBL_ROW]
+.down:  dec dx
+        mov [cs:lp_v + 1 + di], eax
+        add di, 4
+        cmp di, LBL_ROW
+        jb .d
+        pop di
+        ret
+lp_v    times LBL_ROW + 2 db 0
+lp_line   dw 0
+lp_ink    db 0
+lp_edge   db 0
+section image
 
 ; the VGA's registers the labels change, kept and put back (DSCLOG's VGA_SAVE, VGA_RESTORE)
 vga_busy db 0

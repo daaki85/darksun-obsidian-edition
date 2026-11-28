@@ -485,6 +485,16 @@ label_adopt:
         ret
 %endmacro
 
+; T_BACK: the interrupt's frame put back from T_IP, T_CS and T_FL and taken; a site's way back, inline
+; at the first, the others jump to it (2026-11-28: 13 bytes each)
+%macro SHARED_t_back 0
+t_back:
+        push word [cs:t_fl]
+        push word [cs:t_cs]
+        push word [cs:t_ip]
+        iret
+%endmacro
+
 %macro SHARED_learn_back 0
 learn_back:
         push word [cs:lm_fl]

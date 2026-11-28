@@ -177,7 +177,7 @@ LBL_SLOTS  equ 4        ; names floating over figures at once (LABELS)
 LBL_ROW    equ 16       ; bytes a row of a label's mask: LBL_ROW * 8 pixels wide at most
 LBL_H_MOST equ 11       ; its rows at most
 LBL_MASK   equ LBL_ROW * LBL_H_MOST
-LBL_SIZE   equ 8 + 2 * LBL_MASK
+LBL_SIZE   equ 8 + LBL_MASK         ; (the ink's mask; the edge's is worked out: LP_VROW)
 STACK   equ 256         ; bytes of stack while installing
 SWAP_SIZE  equ 64       ; (the buffers in the header's room from +374: SWAP_MATCH's,
 PICK_SIZE  equ 240      ;   PICK_TEXT's,
@@ -966,10 +966,7 @@ text_leave:                     ; record CL = kind, DS:SI = dword, DX = word, th
         pop ax
         push bp                 ; the replaced instructions
         mov bp, sp
-        push word [cs:t_fl]
-        push word [cs:t_cs]
-        push word [cs:t_ip]
-        iret
+        SHARED_t_back
 
 ; PROBE_INV: INT VEC_CHAR replaces "add sp,0Eh" (3 bytes: INT + NOP) in the inventory
 ; screen's routine for its right-hand panel, straight after the weapon lines (AX = how many
@@ -1100,10 +1097,7 @@ probe_char:
         pop fs
         pop es
         popad
-        push word [cs:t_fl]
-        push word [cs:t_cs]
-        push word [cs:t_ip]
-        iret
+        jmp t_back
 
 ; PROBE_VIEW: INT VEC_VIEW replaces "push dword 000B0140h" (6 bytes: INT + 4 NOPs) near the
 ; end of the View Character screen's routine for its panels, once the game has drawn its own
@@ -1248,10 +1242,7 @@ probe_view:
         pop es
         popad
         push dword 0x000B0140   ; the replaced instruction
-        push word [cs:t_fl]
-        push word [cs:t_cs]
-        push word [cs:t_ip]
-        iret
+        jmp t_back
 
 v_two:                          ; AL (0-99) -> two digits (a space for a leading 0) and a space
         push bx                 ; at CS:DI; DI moves on
@@ -8857,6 +8848,7 @@ cr_open:
 .out:   pop es
         pop bx
         pop eax
+cr_back:                        ; (the frame put back from CR_IP, CR_CS and CR_FL: the others jump here)
         push word [cs:cr_fl]
         push word [cs:cr_cs]
         push word [cs:cr_ip]
@@ -8911,10 +8903,7 @@ cr_ages:
         call cr_thac0_draw      ; (the hit points drawn before PSP: their line clean)
         pop es
         popad
-        push word [cs:cr_fl]
-        push word [cs:cr_cs]
-        push word [cs:cr_ip]
-        iret
+        jmp cr_back
 
 ; CR_NAME: the game's own name for the character copied to the creature ("add sp,0Eh" after
 ; 178:A4h, 66045h; 6349Fh, a figure clicked), after PSP and the age were drawn with the name before it: the PSP box put
@@ -8957,10 +8946,7 @@ cr_names:
         call cr_age_draw
 .none:  pop es
         popad
-        push word [cs:cr_fl]
-        push word [cs:cr_cs]
-        push word [cs:cr_ip]
-        iret
+        jmp cr_back
 CR_NAME_PAST equ 0x66048        ; (DSUN.EXE: the ways back from CR_NAME's sites; in each one's own
 CR_RESTORE_AT equ 0x65A60       ;   overlay: "call 0A0h:30C3h"'s operand, the box's background put
 CR_SEG340_AT equ 0x65A4C        ;   back, and "mov ax,340h"'s, the saved backgrounds' segment)
@@ -18520,18 +18506,21 @@ probe_dos_open:
 .differ:
         pop si
         pop ax
-.next:  add bx, COPY_SIZE
+.next:  movzx cx, byte [es:bx]   ; (past the name and its flag's word)
+        add bx, cx
+        add bx, 3
         jmp .file
 .found:
+        movzx cx, byte [es:bx]
         lea si, [bx + 1]        ; (its path: D:\ and the name, COPY_PATH)
         mov di, copy_path + 3
-        mov cx, OBJ_NAME_LEN
 .path:  mov al, [es:si]
         mov [cs:di], al
         inc si
         inc di
         loop .path
-        mov ax, [es:bx + 1 + OBJ_NAME_LEN]  ; (its flag, set to 1 once opened)
+        mov byte [cs:di], 0
+        mov ax, [es:si]         ; (its flag, set to 1 once opened)
         mov [cs:copy_at], ax
         pop es
         pop di
@@ -18830,11 +18819,11 @@ region_on dw 0                  ; 1 once the game has opened D:\RGN29.GFF (Kalzi
 others_on dw 0                  ; 1 once it has opened one of the other regions' copies
 ; the files with copies: the name's length, the game's name (up to 12 letters), the flag set when
 ; opened. The copy's path is D:\ and the name (COPY_PATH, made as one is opened: the memory pass of
-; 2026-11-16, up to 2.17 each entry's own 16 bytes)
-COPY_SIZE equ 1 + OBJ_NAME_LEN + 2
+; 2026-11-16, up to 2.17 each entry's own 16 bytes). An entry is as long as its name (2026-11-28,
+; up to then 15 bytes each: 43 bytes of upper memory).
 %macro COPY 2
+        times -(%strlen(%1) > OBJ_NAME_LEN) db 0
         db %strlen(%1), %1
-        times OBJ_NAME_LEN - %strlen(%1) db 0
         dw %2
 %endmacro
 copy_path db 'D:\'
@@ -21299,10 +21288,7 @@ fig_open:
         pop es
         popad
         push dword FIG_AT       ; the replaced instruction
-        push word [cs:cr_fl]
-        push word [cs:cr_cs]
-        push word [cs:cr_ip]
-        iret
+        jmp cr_back
 
 ; MYRM_POLEARM: for new member SI, a Myrmidon (its kit on the sheet, LV_SHEETS), the polearm put in
 ; its second weapon spec slot (SPEC_SET slot 1, MYRM_POLEARM + 1) when that is empty and the first
@@ -25012,7 +24998,8 @@ label_put:
         imul ax, ax, 80
         mov [cs:lp_line], ax
         xor dx, dx                      ; (DX: the row)
-.row:   mov cx, bp
+.row:   call lp_vrow                    ; (LP_V: the ink's rows round this one)
+        mov cx, bp
         sub cx, [cs:si + LS_X]
         and cx, 3                       ; (CX: the label's first x in this plane)
         push di
@@ -25025,9 +25012,16 @@ label_put:
         bt word [fs:bx], cx
         mov al, [cs:lp_ink]
         jc .put
-        bt word [fs:bx + LBL_MASK], cx
+        lea eax, [ecx + 7]              ; (the edge: off the ink, next to it; LP_V's bit 8 is x 0)
+        bt word [cs:lp_v], ax
+        jc .edge
+        inc ax
+        bt word [cs:lp_v], ax
+        jc .edge
+        inc ax
+        bt word [cs:lp_v], ax
         jnc .npx
-        mov al, [cs:lp_edge]
+.edge:  mov al, [cs:lp_edge]
 .put:   cmp byte [cs:lp_clip], 0
         je .w
         push ax
@@ -25059,6 +25053,31 @@ label_put:
         pop di
         pop bp
         ret
+
+
+; LP_VROW: LP_V's row (from its byte 1; bytes 0 and LBL_ROW + 1 stay zero) the ink's row FS:BX (row DX of
+; label SI) or'ed with the rows above and below it that are the label's: an edge pixel is one off
+; the ink with one of its three bits at x - 1, x, x + 1 set (LABEL_PUT), the Loader's edge exactly
+; (labels.masks), which it no longer writes (2026-11-28: 4 x 176 bytes of the tail). Keeps all but EAX.
+lp_vrow:
+        push di
+        xor di, di
+.d:     mov eax, [fs:bx + di]
+        or dx, dx
+        jz .up                          ; (the first row: none above)
+        or eax, [fs:bx + di - LBL_ROW]
+.up:    inc dx
+        cmp dl, [cs:si + LS_H]
+        jae .down                       ; (the last: none below)
+        or eax, [fs:bx + di + LBL_ROW]
+.down:  dec dx
+        mov [cs:lp_v + 1 + di], eax
+        add di, 4
+        cmp di, LBL_ROW
+        jb .d
+        pop di
+        ret
+lp_v    times LBL_ROW + 2 db 0
 
 ; PANEL: the combat log's panel over the map, bottom right. The Loader draws it (combatlog.py:
 ; its frame and, in time, the log's lines), PANEL_W x PANEL_H palette indices in PANEL_SEG (each
@@ -27872,7 +27891,7 @@ ticks      times TICK_SLOTS * TICK_SIZE db 0 ; (PROBE_TICK's, the Loader's to re
         align 16, db 0
 seg_space  times SEG_BYTES db 0
 area_space times (AREA_BYTES + 15) & ~15 db 0
-; the files with copies (PROBE_DOS_OPEN's: COPY_SIZE), read through TAIL_SEG
+; the files with copies (PROBE_DOS_OPEN's: COPY), read through TAIL_SEG
 copies:
         COPY 'SEGOBJEX.GFF', objects_on
         COPY 'RESOURCE.GFF', resources_on

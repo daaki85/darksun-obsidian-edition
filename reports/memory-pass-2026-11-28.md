@@ -159,3 +159,33 @@ They were the same, apart from the inventory's bag icon, whose dot cycles its co
 
 The full suite passes (3,301 tests, 268 skipped, `DSUN_REQUIRE_NASM=1`), as do the start-up tests on both
 games' real files.
+
+## The room pass (later the same day)
+
+Branch `claude/sl-helper-room`, measured against `origin/obsidian-edition` at 71aa1cc6 (after #334). The
+owner's limits stood: the see-through tables and the music pool stay where they are, and the build rule
+is unchanged. So the room came from the helpers' own code and data:
+
+| | Before | After |
+|---|---|---|
+| DSCLOG upper memory once installed (`UMB_KEPT`, of 8,182) | 8,138 paragraphs (704 bytes free, 192 past the test's margin) | 8,093 (1,424 bytes free, 912 past the margin) |
+| DSCLOG upper memory as it loads (`UMB_NEED`) | 6,516 | 6,471 |
+| DSCLOG segment (`kept_end`) | 63,904 (1,632 free) | 63,936 (1,600 free) |
+| DSCLOG2 segment (`image_end`) | 63,360 (2,176 free, 128 past its 2 KB margin) | 63,216 (2,320 free, 272 past) |
+| DSCLOG2 upper memory (`UMB_KEPT`) | 5,330 | 5,291 |
+
+- **The floating names' edge** (704 bytes of each helper's tail): the Loader wrote two masks a label,
+  the ink and its dark edge, and the edge is only the ink grown by a pixel each way less the ink. Now it
+  writes the ink alone (`labels.SIZE` 184, not 360), and `LABEL_PUT` puts the edge where a pixel off the
+  ink has ink among its eight neighbours (`LP_VROW` ORs the rows above and below into an 18-byte row with
+  a zero byte each side; three bit tests a pixel). `LabelPutTests` runs both helpers' `LABEL_PUT` on a real
+  name and on random ink to the slot's last row and column, and checks every pixel against
+  `labels.masks`. The code costs DSCLOG's segment 96 bytes.
+- **The copies' table** (48 bytes): each entry as long as its name, not 12 letters and padding.
+- **One way back** (64 bytes in DSCLOG, 26 in DSCLOG2): the sites that put the interrupt's frame back
+  from `T_IP`/`CR_IP` and IRET jump to one copy (`SHARED_t_back`, `CR_BACK`).
+- **DSCLOG2's `LABEL_PUT` in its tail** (TAIL_CALL), with its variables: 128 bytes of the segment.
+
+Checked in play with the old and the new build ([the test log](../playtest/logs/2026-11-28-helper-room-play.md)):
+the names over things with Alt held were the same pixel for pixel in both games. What is left for more
+room is as above: small repeated runs of code, a few bytes each.
