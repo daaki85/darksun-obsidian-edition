@@ -208,6 +208,9 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
     return bytes(out)
 
 
+MS_SETUP_SITE, MS_SPEND_SITE = 228, 229  # (a recast spends a multi-shot cast: DSCLOG2's MS_SETUP)
+
+
 def _site(number: int, length: int) -> bytes:
     """DSCLOG2's SITE at a patch site: INT VEC_SITE, the site's number, NOPs to LENGTH (3 or more)."""
     return bytes((0xCD, VEC_SITE, number)) + b"\x90" * (length - 3)
@@ -1088,6 +1091,15 @@ PATCHES: Tuple[Patch, ...] = (
     # as Shattered Lands' (a wand's charges, its last one the wand). DSCLOG2's IB_CHARGES shows no charges on
     # a weapon's box (TYPE_DICE) in step.
     Patch("hit_spends_none", 0x7A92E, bytes.fromhex("7406"), bytes.fromhex("9090")),
+    # A spell of more shots than one (Hold Person, Magical Stone, Hold Undead) is spent after its last shot or on
+    # a cancel (5F0h:B6h(1), 7A843h); a new cast's start (92EA2h) zeroed the shots taken (DS:9BE6h), so casting
+    # again (C, or I for a scroll) before the last shot kept the slot, the scroll or the charge (the walkthrough's
+    # bug; Shattered Lands crosses the USE screen's icons out after a shot). DSCLOG2's MS_SETUP (at the start's
+    # "mov si,[bp+6]") spends the same member's earlier cast first; MS_SPEND (the spender's "cmp byte
+    # [6275h],0FFh") spends a cast cancelled after a shot (the right-click gave 0, 6A061h: Shattered Lands' bug
+    # too, gamepatch's "ms_spend") and marks it spent
+    Patch("ms_setup", 0x92EA7, bytes.fromhex("8b7606"), _site(MS_SETUP_SITE, 3)),
+    Patch("ms_spend", 0x7A846, bytes.fromhex("803e7562ff"), _site(MS_SPEND_SITE, 5)),
     # Waters of Life as Shattered Lands' Water of Life and the manual have it: the creature's wounds pass to the
     # caster, who keeps 5 hit points (the sequel's simply heals: it takes poison off and runs Heal's code). The
     # spell switch (656D0h: 81 numbers at the module's CS:28C1h, their handlers 0A2h on) sends 215 to its own

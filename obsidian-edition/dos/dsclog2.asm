@@ -1723,6 +1723,12 @@ ww_gate_s:
 ww_draw_s:
         push word ww_draw
         jmp tail_site
+ms_setup_s:                             ; (a recast spends a multi-shot cast: MS_SETUP, the tail's)
+        push word ms_setup
+        jmp tail_site
+ms_spend_s:
+        push word ms_spend
+        jmp tail_site
 section tail
 far_near_t:
         FAR_NEAR
@@ -5226,8 +5232,8 @@ site_table:
         dw ww_setup_s                       ; 225 SITE_WW_SETUP (5203h: the start, before the overlays: the ground areas' table copied with Whirlwind's)
         dw ww_gate_s                        ; 226 SITE_WW_GATE (7F6E4h: a lasting area's damage: Whirlwind's once a round a creature)
         dw ww_draw_s                        ; 227 SITE_WW_DRAW (26FA8h: a thing drawn: of Whirlwind's copies one funnel)
-        dw site_none                        ; 228 (none here)
-        dw site_none                        ; 229 (none here)
+        dw ms_setup_s                       ; 228 SITE_MS_SETUP (92EA7h: a cast's targeting starting: an earlier multi-shot cast spent)
+        dw ms_spend_s                       ; 229 SITE_MS_SPEND (7A846h: the spender: that cast spent)
         dw camera_walk                      ; 230 SITE_CAMERA_WALK (200B7h: a fight's figure stepped: the view kept while it is on screen)
         dw party_load                       ; 231 SITE_PARTY_LOAD (70DA6h: a game loaded with the party in one figure: spread out)
         dw party_gather                     ; 232 SITE_PARTY_GATHER (6A823h: the party put in one figure: after a fight, spread out again)
@@ -5421,6 +5427,86 @@ align 16
 ww_table times (WW_AREA + 1) * 18 db 0  ; (WW_SETUP's copy of the areas' table, selector 3D0h, with Whirlwind's)
 WW_TABLE_PARA equ ((tail_mid - tail_start) + (ww_table - tailz_start)) / 16 ; (its paragraph in the tail)
 section tail
+; MS_SETUP: (92EA7h, the start of a cast's or a used item's targeting, 92EA2h: "mov si,[bp+6]") a spell
+; of more shots than one (Hold Person's four, Magical Stone's three) is spent by 5F0h:B6h(1) after its
+; last shot or on a cancel; a new cast's start zeroed the shots (DS:9BE6h) and the earlier one was
+; never spent, so a recast before the last shot (C, or I for a scroll: the USE screen's icons aren't
+; crossed out as Shattered Lands' are) kept the slot, the scroll or the charge. Now an earlier cast of
+; the same member's with shots taken and not spent (MS_PENDING) is spent first, its pick (the USE
+; screen's, MS_PICK) put back for it; the way back in a frame the overlay manager can fix up, as
+; ACID_ROUND's. MS_SPEND: (7A846h, the spender's "cmp byte [6275h],0FFh") a cancel (a right-click,
+; 6A061h) gave the spender 0, so a cast cancelled after a shot was never spent either: given 0 with a
+; cast pending and shots taken it is given 1 (as DSCLOG's MS_SPEND); any spending clears MS_PENDING;
+; the compare's flags into the INT's frame. DS the game's; all registers kept.
+MS_PICK    equ 0x6273                   ; (DS: the pick's spell or item, word; its kind; its member)
+MS_SHOTS   equ 0x9BE6                   ; (DS: the cast's shots taken)
+MS_STUB    equ 0x471F - 0x47E0          ; (5F0h's stub segment, less DS's)
+MS_SPENDS  equ 0xB6
+ms_pending db 0
+ms_pick    dd 0
+ms_far     dw MS_SPENDS, 0
+ms_setup:
+        mov si, [bp + 6]                ; (the line the site took)
+        pushad
+        push es
+        sti
+        cmp byte [cs:ms_pending], 0
+        je .keep
+        cmp byte [MS_SHOTS], 0
+        je .keep
+        mov al, [MS_PICK + 3]
+        cmp al, [cs:ms_pick + 3]        ; (the same member's)
+        jne .keep
+        mov bx, sp                      ; (BX+34: the INT's way back, its IP then CS)
+        push dword [MS_PICK]
+        mov eax, [cs:ms_pick]
+        mov [MS_PICK], eax
+        push bx
+        push word [ss:bx + 36]
+        push word [ss:bx + 34]
+        push bp
+        mov bp, sp
+        mov ax, ds
+        add ax, MS_STUB
+        mov [cs:ms_far + 2], ax
+        push word 1
+        call far [cs:ms_far]
+        add sp, 2
+        pop bp
+        pop ax                          ; (the way back, as the overlay manager has left it)
+        pop cx
+        pop bx
+        mov [ss:bx + 34], ax
+        mov [ss:bx + 36], cx
+        pop dword [MS_PICK]
+.keep:  mov eax, [MS_PICK]
+        mov [cs:ms_pick], eax
+        mov byte [cs:ms_pending], 1
+        pop es
+        popad
+        iret
+ms_spend:
+        cmp word [bp + 6], 0
+        jne .spent
+        cmp byte [cs:ms_pending], 0     ; (a cancel: 1 if shots were taken)
+        je .spent
+        cmp byte [MS_SHOTS], 0
+        je .spent
+        mov byte [bp + 6], 1
+.spent: mov byte [cs:ms_pending], 0
+.cmp:   cmp byte [MS_PICK + 2], 0xFF
+        pushf
+        push bp
+        mov bp, sp
+        push ax
+        mov ax, [bp + 2]
+        and ax, FLAGS_MASK
+        and word [bp + 8], ~FLAGS_MASK
+        or [bp + 8], ax
+        pop ax
+        pop bp
+        popf
+        iret
 ww_setup:
         push bp
         mov bp, sp

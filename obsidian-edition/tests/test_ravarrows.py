@@ -427,7 +427,7 @@ class HelperTests(unittest.TestCase):
         for n, name in zip(range(217, 222), ("ammo_cap", "ammo_turn", "ammo_okay", "save_sum", "save_nat")):
             self.assertEqual(word(n), self.sym[name], n)  # (the engine fixes' audit: the quiver, a natural 20)
         for n, name in zip(range(222, 230), ("priest_sphere", "site_none", "site_none", "ww_setup_s", "ww_gate_s",
-                                             "ww_draw_s", "site_none", "site_none")):
+                                             "ww_draw_s", "ms_setup_s", "ms_spend_s")):
             self.assertEqual(word(n), self.sym[name], n)  # (the 6th-level priest spells': Whirlwind's)
         self.assertLess(self.sym["pp_icons2"], self.sym["resident_end"])
 
