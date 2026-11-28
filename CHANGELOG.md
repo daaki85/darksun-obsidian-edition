@@ -67,6 +67,10 @@ sequel alone has (Life Stealer, the pants, hats, sandals and the Stalker Cloak) 
 (Claude's and Codex's drawings mixed). The report: `reports/ravager-item-icons/`. **Dev:** `dsloader/ravicons.py`,
 step `item_icons`.
 
+**Docs: the sequel's powerstone and lemon played** (branch `claude/ravager-powerstone-play`). Their Psionic
+Restore, which ITEMS.md had from the program only, tried in play: the powerstone took PSP 50 to 98 and spent a
+charge, the lemon 30 to 98 and was eaten (logs/2026-11-28-ravager-item-powers.md).
+
 **Fixed: Shattered Lands' score items keep their score in Wake of the Ravager** (branch
 `claude/ravager-item-effects`). As in Shattered Lands, a weapon in a hand now counts its ability score or
 movement (the sequel counted worn items only: the Loader's `held_scores`, one compare in the ability routine at

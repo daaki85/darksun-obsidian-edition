@@ -635,7 +635,7 @@ the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the 
 | ![](docs/items/wotr-lyre-of-the-winds.png) | Lyre of the Winds | Charm Monster | the air drakes' nest in the Clouds *(story)* |
 | ![](docs/items/wotr-deck-of-illusions.png) | Deck of Illusions | Monster Summoning VII (6 charges) | **Notaku**'s reward for the air drakes' hides *(story)* |
 | ![](docs/items/wotr-gem.png) | Gem | Sunray | — |
-| ![](docs/items/wotr-powerstone.png) | Psionic Powerstone | Psionic Restore (the cluebook's name): used from its item box, its user's psionic strength is full again (4 charges). Read from the program, not tried in play | **Notaku**'s last reward *(story)* |
+| ![](docs/items/wotr-powerstone.png) | Psionic Powerstone | Psionic Restore (the cluebook's name): used from its item box, its user's psionic strength is full again, a charge spent (4 charges; in play, 2026-11-28: PSP 50 to 98 of 98, charges 4 to 3) | **Notaku**'s last reward *(story)* |
 | | Crystal Rod | — | carried by **Melantha** and **Drisha** |
 
 ### Scrolls, spellbooks, bracelets, potions and fruit in the sequel
@@ -646,7 +646,7 @@ the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the 
 | ![](docs/items/wotr-spellbook.png) | Spellbook (teaches a wizard spell) | 30 spells of the 1st to 8th level, 3,000 a level: Notaku sells Slow (and, with the mod's [new wizard spells](FEATURES.md#new-wizard-spells), ***Cat's Grace***, ***Erdlu Claw***, ***Fogbolt***, ***Reflected Image***, ***Spook*** and ***Friends***); Kalaobuta carries Pebble to Boulder, Solurnis Cloud Kill, Raenika Mordenkainen's Sword, Fermin Feeble Mind |
 | ![](docs/items/wotr-bracelet.png) | Psionic bracelet (a psionic power) | 16 powers, 6,000 each: Notaku sells Biofeedback; Melantha carries Project Force, Raenika Graft Weapon; Inertial Barrier on a body in the crypt |
 | ![](docs/items/wotr-potion.png) | Potion | Cure Light, Serious and Critical Wounds, Heal, Invisible to Undead, Magic Vestment, Protection from Fire, Cloak of Bravery, Creeping Doom |
-| ![](docs/items/wotr-fruit.png) | Fruit (a priest spell, eaten) | Bless, the Cure spells, Remove Fear, Aid, Barkskin, Find Traps, Cure Blindness, Cure Disease, Remove Paralysis, Free Action, Neutralize Poison, Protection from Lightning, Iron Skin, and the lemon, Psionic Restore (psionic strength full again, as the Psionic Powerstone) |
+| ![](docs/items/wotr-fruit.png) | Fruit (a priest spell, eaten) | Bless, the Cure spells, Remove Fear, Aid, Barkskin, Find Traps, Cure Blindness, Cure Disease, Remove Paralysis, Free Action, Neutralize Poison, Protection from Lightning, Iron Skin, and the lemon, Psionic Restore (psionic strength full again, as the Psionic Powerstone; in play: PSP 30 to 98, the lemon eaten) |
 
 ### Plain weapons and armour in the sequel
 

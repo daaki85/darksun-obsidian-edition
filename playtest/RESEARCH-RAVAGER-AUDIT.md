@@ -93,7 +93,7 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   The powers (2026-11-28, logs/2026-11-28-ravager-item-powers.md): 140h-145h STR, DEX, CON, INT, WIS, CHA by the
   item's +0Eh word (under 10h added, 10h-1Fh the least, 20h on taken off: v - 1Fh), the switch at 802B6h (table
   CS:2376h); 146h nothing there (the powerstone's and the lemon's Psionic Restore, used: 94A56h sets the creature's
-  +2 to the sheet's +0Ch); 147h movement (the creature's +13h, from the sheet's +22h) by +0Eh, but Promere's Armor's
+  +2 to the sheet's +0Ch; played: powerstone PSP 50 to 98, charges 4 to 3; lemon 30 to 98, eaten); 147h movement (the creature's +13h, from the sheet's +22h) by +0Eh, but Promere's Armor's
   objects 802 (chest) 3 less, 803 (legs) and 804 (arms) 2 less, whatever +0Eh says. A weapon in a hand didn't count
   (played: the right hand's longsword at 143h, 3 left INT 18); the Loader's `held_scores` (8548Fh, "or al,1 / cmp
   al,11h") counts the hands (11h) too, as SL does: INT 21 and CHA 19 in play, the AC's and other callers' 10h kept. The sequel's armour types: 30-34 chest, 1-5 arms,
