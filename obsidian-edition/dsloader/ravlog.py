@@ -869,6 +869,9 @@ def monster_lines(gd, creature: int, ac: Optional[int]) -> Tuple[List[str], List
         side = f"MR {mr}" if monsters.look_pixels(f"MR {mr}") <= monsters.SIDE_PIXELS else f"MR{mr}"
         short.insert(0, monsters.LOOK_SIDE + side)
     line = monsters.short_line(d)
+    devourer = rec[CREATURE_RESIST] == ravager.DEVOURER_CLASS  # (DSCLOG2's DV_HIT: not the masks')
+    if devourer:
+        line = "+3 WPN 1/HIT"
     spells = bool(immune & monsters.MAGIC)  # (every spell carries MAGIC: none hurts it)
     if spells and not d.weapon_plus:
         line = "IMM SPELLS PSI" if immune & monsters.PSIONIC else "IMM SPELLS"
@@ -878,6 +881,8 @@ def monster_lines(gd, creature: int, ac: Optional[int]) -> Tuple[List[str], List
     if spells:  # (the list of kinds said as what it is)
         said = [("Immune to spells" + (" and psionic attacks." if immune & monsters.PSIONIC else "."))
                 if t.startswith("Immune to ") else t for t in said]
+    if devourer:
+        said = ["Harmed only by weapons of +3 or better, 1 point a hit; a spell does 1 point a die."]
     per_round = f"{attacks // 2}" if attacks % 2 == 0 else f"{attacks}/2"
     head = f"{gd.creature_name(creature)}: HP {hp}/{max_hp}, AC {ac_text}, THAC0 {thac0}"
     if attacks:

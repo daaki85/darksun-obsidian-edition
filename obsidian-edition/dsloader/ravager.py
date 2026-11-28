@@ -208,6 +208,10 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
     return bytes(out)
 
 
+DV_DICE_SITE, DV_HIT_SITE = 223, 224  # (the intellect devourers as the rulebook has them: DSCLOG2's DV_HIT)
+MS_SETUP_SITE, MS_SPEND_SITE = 228, 229  # (a recast spends a multi-shot cast: DSCLOG2's MS_SETUP)
+
+
 def _site(number: int, length: int) -> bytes:
     """DSCLOG2's SITE at a patch site: INT VEC_SITE, the site's number, NOPs to LENGTH (3 or more)."""
     return bytes((0xCD, VEC_SITE, number)) + b"\x90" * (length - 3)
@@ -1088,6 +1092,25 @@ PATCHES: Tuple[Patch, ...] = (
     # as Shattered Lands' (a wand's charges, its last one the wand). DSCLOG2's IB_CHARGES shows no charges on
     # a weapon's box (TYPE_DICE) in step.
     Patch("hit_spends_none", 0x7A92E, bytes.fromhex("7406"), bytes.fromhex("9090")),
+    # A spell of more shots than one (Hold Person, Magical Stone, Hold Undead) is spent after its last shot or on
+    # a cancel (5F0h:B6h(1), 7A843h); a new cast's start (92EA2h) zeroed the shots taken (DS:9BE6h), so casting
+    # again (C, or I for a scroll) before the last shot kept the slot, the scroll or the charge (the walkthrough's
+    # bug; Shattered Lands crosses the USE screen's icons out after a shot). DSCLOG2's MS_SETUP (at the start's
+    # "mov si,[bp+6]") spends the same member's earlier cast first; MS_SPEND (the spender's "cmp byte
+    # [6275h],0FFh") spends a cast cancelled after a shot (the right-click gave 0, 6A061h: Shattered Lands' bug
+    # too, gamepatch's "ms_spend") and marks it spent
+    # The intellect devourers as the Monstrous Manual has them (user, 2026-11-28): the game's took no harm from a
+    # weapon under +2 (class 12) or full damage from any (11), and nothing from fire; now only a weapon of +3 or
+    # better harms one, 1 point a hit, and a spell does 1 point a die (energy containment always on). Their
+    # objects get resistance class 17 (DEVOURER_CLASS, objects_fixed), whose mask (DS:25AAh, 400h: psionic
+    # attacks, no creature had it) is made 0; DSCLOG2's DV_DICE (the spell damage roll's "add di,ax / or si,si",
+    # 80363h) counts the dice and DV_HIT (the effect routine's "mov [es:bx],ax" after the resistance, 6526Ah)
+    # makes a devourer's damage those dice, or 1 or 0 for a weapon
+    Patch("devourer_class", 0x4F5AA, bytes.fromhex("0004"), bytes.fromhex("0000")),
+    Patch("devourer_dice", 0x80363, bytes.fromhex("03f80bf6"), _site(DV_DICE_SITE, 4)),
+    Patch("devourer_hit", 0x6526A, bytes.fromhex("268907"), _site(DV_HIT_SITE, 3)),
+    Patch("ms_setup", 0x92EA7, bytes.fromhex("8b7606"), _site(MS_SETUP_SITE, 3)),
+    Patch("ms_spend", 0x7A846, bytes.fromhex("803e7562ff"), _site(MS_SPEND_SITE, 5)),
     # Waters of Life as Shattered Lands' Water of Life and the manual have it: the creature's wounds pass to the
     # caster, who keeps 5 hit points (the sequel's simply heals: it takes poison off and runs Heal's code). The
     # spell switch (656D0h: 81 numbers at the module's CS:28C1h, their handlers 0A2h on) sends 215 to its own
@@ -2272,6 +2295,40 @@ def free_action_potion(chunks: gff.Chunks) -> gff.Chunks:
     return {("RDFF", FREE_ACTION_POTION): rdff, ("OJFF", FREE_ACTION_POTION): icon}
 
 
+# The intellect devourers (objects named "Int.Devourer" or "Int. Devourer") get resistance class 17, theirs alone
+# (the game gave them 11 and 12, the Obsidian Golem's and a Scout's), for DSCLOG2's DV_HIT: the creature
+# record's +0Fh (ravlog.CREATURE_RESIST). The patch "devourer_class" makes the class's mask 0.
+DEVOURER_CLASS = 17
+DEVOURER_FIX = "devourers"
+DEVOURER_NAMES = (b"Int.Devourer", b"Int. Devourer")
+
+
+def devourer_objects(chunks: gff.Chunks) -> gff.Chunks:
+    """The RDFF chunks of CHUNKS (OBJEX.GFF's) holding an intellect devourer, its creature record's resistance
+    class made DEVOURER_CLASS."""
+    from . import dataitems
+    name_at = creature_field(game.CREATURE_NAME)
+    out: gff.Chunks = {}
+    for (kind, obj), data in chunks.items():
+        if kind != "RDFF":
+            continue
+        try:
+            recs, tail = dataitems.records(data)
+        except (ValueError, struct.error):
+            continue
+        changed = False
+        for i, rec in enumerate(recs):
+            if len(rec.data) == CREATURE_SIZE and rec.data[name_at:name_at + 16].split(b"\0", 1)[0] in DEVOURER_NAMES \
+                    and rec.data[0x0F] != DEVOURER_CLASS:
+                rec_data = bytearray(rec.data)
+                rec_data[0x0F] = DEVOURER_CLASS
+                recs[i] = rec._replace(data=bytes(rec_data))
+                changed = True
+        if changed:
+            out[(kind, obj)] = dataitems.chunk(recs, tail)
+    return out
+
+
 # The crystal rod (object 30046, name 174, a loot item of two people's: no power, no script uses it) has an item
 # record but no OJFF, so no picture: in a body's or the party's slots it looked like an empty cell (the
 # walkthrough's bugs, 2026-11-28). Given the Rod's picture (object 31201's OJFF, the sequel's rod of the same
@@ -2334,6 +2391,10 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if potion:  # (Xarax's potion of free action: FREE_ACTION_POTION)
         new.update(potion)
         done.append(FREE_ACTION_POTION_FIX)
+    devourers = {} if DEVOURER_FIX in skip else devourer_objects(chunks)
+    if devourers:  # (the intellect devourers' resistance class: DEVOURER_CLASS)
+        new.update(devourers)
+        done.append(DEVOURER_FIX)
     rod = {} if CRYSTAL_ROD_FIX in skip else crystal_rod_picture(chunks)
     if rod:  # (the crystal rod's picture: CRYSTAL_ROD)
         new.update(rod)

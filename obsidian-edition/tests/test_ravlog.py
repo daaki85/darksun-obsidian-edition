@@ -737,6 +737,11 @@ class LookTests(unittest.TestCase):
         self.assertEqual(short[-1], "NEEDS +1 WEAPON")
         self.assertIn("Only +1 or better weapons hurt it.", full)
 
+    def test_devourer(self):
+        short, full = self._lines(17, 0, 0)
+        self.assertEqual(short[-1], "+3 WPN 1/HIT")
+        self.assertIn("Harmed only by weapons of +3 or better, 1 point a hit; a spell does 1 point a die.", full)
+
 
 class EffectTests(unittest.TestCase):
     def tearDown(self):

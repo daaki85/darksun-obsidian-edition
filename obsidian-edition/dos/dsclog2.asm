@@ -1723,6 +1723,18 @@ ww_gate_s:
 ww_draw_s:
         push word ww_draw
         jmp tail_site
+dv_dice_s:                              ; (the intellect devourers as the rulebook has them: DV_HIT, the tail's)
+        push word dv_dice
+        jmp tail_site
+dv_hit_s:
+        push word dv_hit
+        jmp tail_site
+ms_setup_s:                             ; (a recast spends a multi-shot cast: MS_SETUP, the tail's)
+        push word ms_setup
+        jmp tail_site
+ms_spend_s:
+        push word ms_spend
+        jmp tail_site
 section tail
 far_near_t:
         FAR_NEAR
@@ -5221,13 +5233,13 @@ site_table:
         dw save_sum                         ; 220 SITE_SAVE_SUM (66E86h: a save's d20 and modifiers added: kept in its byte)
         dw save_nat                         ; 221 SITE_SAVE_NAT (66EA3h: a natural 20 saves unless the save can't be made)
         dw priest_sphere                    ; 222 SITE_PRIEST_SPHERE (62BC6h: a priest spell's sphere met by the class's: Whirlwind's and Restore Youth's)
-        dw site_none                        ; 223 (none here)
-        dw site_none                        ; 224 (none here)
+        dw dv_dice_s                        ; 223 SITE_DV_DICE (80363h: a spell's damage roll: its dice counted)
+        dw dv_hit_s                         ; 224 SITE_DV_HIT (6526Ah: a hit's damage after the resistance: a devourer's)
         dw ww_setup_s                       ; 225 SITE_WW_SETUP (5203h: the start, before the overlays: the ground areas' table copied with Whirlwind's)
         dw ww_gate_s                        ; 226 SITE_WW_GATE (7F6E4h: a lasting area's damage: Whirlwind's once a round a creature)
         dw ww_draw_s                        ; 227 SITE_WW_DRAW (26FA8h: a thing drawn: of Whirlwind's copies one funnel)
-        dw site_none                        ; 228 (none here)
-        dw site_none                        ; 229 (none here)
+        dw ms_setup_s                       ; 228 SITE_MS_SETUP (92EA7h: a cast's targeting starting: an earlier multi-shot cast spent)
+        dw ms_spend_s                       ; 229 SITE_MS_SPEND (7A846h: the spender: that cast spent)
         dw camera_walk                      ; 230 SITE_CAMERA_WALK (200B7h: a fight's figure stepped: the view kept while it is on screen)
         dw party_load                       ; 231 SITE_PARTY_LOAD (70DA6h: a game loaded with the party in one figure: spread out)
         dw party_gather                     ; 232 SITE_PARTY_GATHER (6A823h: the party put in one figure: after a fight, spread out again)
@@ -5421,6 +5433,145 @@ align 16
 ww_table times (WW_AREA + 1) * 18 db 0  ; (WW_SETUP's copy of the areas' table, selector 3D0h, with Whirlwind's)
 WW_TABLE_PARA equ ((tail_mid - tail_start) + (ww_table - tailz_start)) / 16 ; (its paragraph in the tail)
 section tail
+; MS_SETUP: (92EA7h, the start of a cast's or a used item's targeting, 92EA2h: "mov si,[bp+6]") a spell
+; of more shots than one (Hold Person's four, Magical Stone's three) is spent by 5F0h:B6h(1) after its
+; last shot or on a cancel; a new cast's start zeroed the shots (DS:9BE6h) and the earlier one was
+; never spent, so a recast before the last shot (C, or I for a scroll: the USE screen's icons aren't
+; crossed out as Shattered Lands' are) kept the slot, the scroll or the charge. Now an earlier cast of
+; the same member's with shots taken and not spent (MS_PENDING) is spent first, its pick (the USE
+; screen's, MS_PICK) put back for it; the way back in a frame the overlay manager can fix up, as
+; ACID_ROUND's. MS_SPEND: (7A846h, the spender's "cmp byte [6275h],0FFh") a cancel (a right-click,
+; 6A061h) gave the spender 0, so a cast cancelled after a shot was never spent either: given 0 with a
+; cast pending and shots taken it is given 1 (as DSCLOG's MS_SPEND); any spending clears MS_PENDING;
+; the compare's flags into the INT's frame. DS the game's; all registers kept.
+MS_PICK    equ 0x6273                   ; (DS: the pick's spell or item, word; its kind; its member)
+MS_SHOTS   equ 0x9BE6                   ; (DS: the cast's shots taken)
+MS_STUB    equ 0x471F - 0x47E0          ; (5F0h's stub segment, less DS's)
+MS_SPENDS  equ 0xB6
+ms_pending db 0
+ms_pick    dd 0
+ms_far     dw MS_SPENDS, 0
+; THE INTELLECT DEVOURERS as the Monstrous Manual has them (user, 2026-11-28): only a weapon of +3 or better
+; harms one, and then for 1 point a hit; its energy containment always on, a spell does it 1 point a die; no
+; immunity to fire. The Loader gives the devourers resistance class DV_CLASS (their objects' creature +0Fh;
+; ravager.DEVOURER_CLASS: the game's 11 and 12 were shared with the Obsidian Golem and a Scout), whose mask
+; it makes 0 (every kind 100%: the game's 400h, psionic attacks, a class no creature had). DV_DICE: (80363h,
+; the spell damage roll's "add di,ax / or si,si", DI then its dice) the dice kept (DV_COUNT); the flags
+; into the INT's frame. DV_HIT: (6526Ah, the effect routine's "mov [es:bx],ax", the damage after the
+; resistance's percent, its frame's [BP+6] the target, [BP+0Ch] the damage kinds) on a devourer: a spell's
+; (kinds with 200h, MAGIC) its dice, 1 at least; a weapon's 1 if it is +3 or better (8000h), else 0; the
+; count cleared. DS the game's; all registers kept.
+DV_CLASS     equ 17
+DV_MAGIC     equ 0x0200
+DV_PLUS3     equ 0x8000
+dv_count dw 0
+dv_seen  dw 0, 0, 0                     ; (the last devourer's hit: kinds, damage before, after: for the tests)
+dv_dice:
+        add di, ax
+        mov [cs:dv_count], di
+        or si, si
+        jmp ms_flags
+dv_hit:
+        push ax
+        push bx
+        push es
+        mov bx, [bp + 6]
+        imul bx, bx, 3
+        mov ax, ds
+        add ax, FIGHTERS_SEG
+        mov es, ax
+        mov bx, [es:bx + FIGHTERS_OFF + 1]
+        imul bx, bx, 0x31
+        les ax, [0x19C9]
+        add bx, ax
+        cmp byte [es:bx + 0x0F], DV_CLASS
+        pop es
+        pop bx
+        pop ax
+        jne .done
+        mov [cs:dv_seen + 2], ax
+        push word [bp + 0x0C]
+        pop word [cs:dv_seen]
+        test ax, ax
+        jz .done
+        test word [bp + 0x0C], DV_MAGIC
+        jnz .spell
+        test word [bp + 0x0C], DV_PLUS3
+        mov ax, 0
+        jz .seen
+        inc ax
+        jmp .seen
+.spell: mov ax, [cs:dv_count]
+        test ax, ax
+        jnz .seen
+        inc ax
+.seen:  mov [cs:dv_seen + 4], ax
+.done:  mov word [cs:dv_count], 0
+        mov [es:bx], ax
+        iret
+ms_setup:
+        mov si, [bp + 6]                ; (the line the site took)
+        pushad
+        push es
+        sti
+        cmp byte [cs:ms_pending], 0
+        je .keep
+        cmp byte [MS_SHOTS], 0
+        je .keep
+        mov al, [MS_PICK + 3]
+        cmp al, [cs:ms_pick + 3]        ; (the same member's)
+        jne .keep
+        mov bx, sp                      ; (BX+34: the INT's way back, its IP then CS)
+        push dword [MS_PICK]
+        mov eax, [cs:ms_pick]
+        mov [MS_PICK], eax
+        push bx
+        push word [ss:bx + 36]
+        push word [ss:bx + 34]
+        push bp
+        mov bp, sp
+        mov ax, ds
+        add ax, MS_STUB
+        mov [cs:ms_far + 2], ax
+        push word 1
+        call far [cs:ms_far]
+        add sp, 2
+        pop bp
+        pop ax                          ; (the way back, as the overlay manager has left it)
+        pop cx
+        pop bx
+        mov [ss:bx + 34], ax
+        mov [ss:bx + 36], cx
+        pop dword [MS_PICK]
+.keep:  mov eax, [MS_PICK]
+        mov [cs:ms_pick], eax
+        mov byte [cs:ms_pending], 1
+        pop es
+        popad
+        iret
+ms_spend:
+        cmp word [bp + 6], 0
+        jne .spent
+        cmp byte [cs:ms_pending], 0     ; (a cancel: 1 if shots were taken)
+        je .spent
+        cmp byte [MS_SHOTS], 0
+        je .spent
+        mov byte [bp + 6], 1
+.spent: mov byte [cs:ms_pending], 0
+.cmp:   cmp byte [MS_PICK + 2], 0xFF
+ms_flags:                               ; (the flags into the INT's frame, and back: DV_DICE's too)
+        pushf
+        push bp
+        mov bp, sp
+        push ax
+        mov ax, [bp + 2]
+        and ax, FLAGS_MASK
+        and word [bp + 8], ~FLAGS_MASK
+        or [bp + 8], ax
+        pop ax
+        pop bp
+        popf
+        iret
 ww_setup:
         push bp
         mov bp, sp
