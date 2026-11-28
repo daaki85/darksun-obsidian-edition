@@ -6,7 +6,8 @@
 # thing's kind and first item, and its list), `scroll M ITEM SPELL` (item record ITEM made a wizard
 # scroll of SPELL, copied from a real scroll's record, item 58 in ravager-after-ambush: a test edit),
 # `int M N` (member M's INT N), `known M` (member M's known wizard spells), `forget M SPELL`,
-# `teach M SPELL`, `slot ITEM N` (its slot byte), `helper` (DSCLOG2's header: rules, rules_hi, the learn fields +272..+279).
+# `teach M SPELL`, `slot ITEM N` (its slot byte), `entity ITEM OBJ` (its object OBJ, so its picture: a test
+# edit, never saved), `helper` (DSCLOG2's header: rules, rules_hi, the learn fields +272..+279).
 # Records: creatures 31h bytes at the far DS:19C9h (CHA +1Eh, INT +1Ch, the item lists +08h/+0Ah/+0Ch),
 # items 17h at DS:19C1h (+04h the next, +06h the price, +0Ah the type, +10h the power, +13h the slot,
 # +14h the name, +16h the plus), things 3 bytes at (load + 3F49h):0C33h (a kind byte: 1 items, 2 a
@@ -78,6 +79,8 @@ elif cmd == 'thing':
     if k == 2: items_of(creature(f))
 elif cmd == 'slot':   # item, slot
     g.write(item(a[0]) + 0x13, bytes([a[1]])); print(show_item(a[0]))
+elif cmd == 'entity':   # item, object: the item shown (and taken) as that object, its picture (a test edit, never saved)
+    g.write(item(a[0]), struct.pack('<h', -a[1])); print(show_item(a[0]))
 elif cmd == 'item':
     print(show_item(a[0]))
 elif cmd == 'scroll':   # member, item, spell

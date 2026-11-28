@@ -59,6 +59,14 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: Wake of the Ravager's item pictures match Shattered Lands'** (#328). Of the 428 pictures of items the
+party carries, 62 of the sequel's own drawings where Shattered Lands has the item (the armour pieces, boots,
+bracers, belt, gloves, plain bow, club, daggers, the obsidian sword and axe, pick, javelins, scroll, bags, SL's
+heirlooms) now show SL's picture, read from the player's own game; magic ones shine in their own colour. 11 the
+sequel alone has (Life Stealer, the pants, hats, sandals and the Stalker Cloak) are redrawn in SL's style
+(Claude's and Codex's drawings mixed). The report: `reports/ravager-item-icons/`. **Dev:** `dsloader/ravicons.py`,
+step `item_icons`.
+
 **Dev: audit, round three** (branch `claude/audit-round-three`, [the report](reports/audit-2026-11-28-round-three.md)).
 The code and docs merged since round two were reviewed in both games. One case-blind file finder
 (`dsloader/files.py`) replaces four copies, and the sequel's three launchers share one preparation

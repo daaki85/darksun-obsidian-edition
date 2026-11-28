@@ -624,8 +624,11 @@ class GameFileTests(unittest.TestCase):
             self.assertTrue(figures)
             for k, chunk in figures.items():
                 self.assertEqual(objs[k], chunk, k)
+            from dsloader import ravicons
+            redrawn = {("BMP ", n) for n in ravicons.drawn() if ("BMP ", n) in own}  # (no Shattered Lands: no swaps)
+            self.assertEqual(len(redrawn), 11)
             self.assertEqual({k for k in own if own[k] != objs[k] and k[0] != "GFFI"},
-                             {ravager.TYPES_CHUNK} | sheets | shine | set(weighed)
+                             {ravager.TYPES_CHUNK} | sheets | shine | set(weighed) | redrawn
                              | {k for k in figures if k in own})  # (GFFI: the index)
             for name, copy in ravfigures.REGIONS.items():
                 with open(os.path.join(d, copy), "rb") as f:
