@@ -1740,6 +1740,9 @@ ms_setup_s:                             ; (a recast spends a multi-shot cast: MS
 ms_spend_s:
         push word ms_spend
         jmp tail_site
+dv_kill_s:
+        push word dv_kill
+        jmp tail_site
 section tail
 far_near_t:
         FAR_NEAR
@@ -3805,13 +3808,17 @@ kit_bars:
         jne .no
 .harms: mov si, av_harms
         mov cx, AV_HARMS_COUNT
-.find:  cmp ax, [cs:si]
+.find:  push fs
+        call tail_fs
+.each:  cmp ax, [fs:si]
         je .yes
         add si, 2
-        loop .find
+        loop .each
+        pop fs
 .no:    clc
         jmp .out
-.yes:   stc
+.yes:   pop fs
+        stc
 .out:   pop si
         pop cx
         pop ax
@@ -3821,10 +3828,13 @@ kit_bars:
 ; never knows (kits.NO_HARM): Cause Light, Serious and Critical Wounds, Cause Disease, Poison, Slay Living,
 ; Harm, and the sequel's own Heartseeker, Energy Drain and Symbol of Pain (ravager.RAV_SEQUEL_HARMS: they harm
 ; or kill the body as those do; the sequel's numbers)
+; (the tail's, read through FS: TAIL_FS; room in the segment)
+section tail
 av_heals dw 117, 166, 170, 194, 210, 215
 AV_HEALS_COUNT equ ($ - av_heals) / 2
 av_harms dw 118, 171, 195, 149, 179, 204, 211, 212, 225, 229
 AV_HARMS_COUNT equ ($ - av_harms) / 2
+section image
 ; KIT_CAST_LEVEL (site 205, "kit_cast_level"): in the routine giving the level a spell is cast at for its
 ; duration and damage (628AFh, SL's 5E25Ch: [BP+6] the caster, [BP+8] the spell, DI the best level of its
 ; classes that cast it, [BP-1] the class place its loop is at; the cast's level, 625F0h, so the spell's
@@ -5116,7 +5126,7 @@ site_table:
         dw psi_click                       ; 98 SITE_PSI_CLICK (94245h: a known power clicked: nothing)
         dw pick_top                        ; 99 SITE_PICK_TOP (93831h: CHOOSE A SPELL's level button: no higher than CR_CAP)
         dw f10_pin                          ; 100 SITE_F10_PIN (1EC36h: F10's standing-still test: a pinned member left where it is)
-        dw site_none                        ; 101 (none here)
+        dw dv_kill_s                        ; 101 SITE_DV_KILL (86EC7h: Death Spell slays a creature: a devourer's chance)
         dw site_none                        ; 102 (none here)
         dw site_none                        ; 103 (none here)
         dw site_none                        ; 104 (none here)
@@ -5458,29 +5468,51 @@ ms_pick    dd 0
 ms_far     dw MS_SPENDS, 0
 ; THE INTELLECT DEVOURERS as the Monstrous Manual has them (user, 2026-11-28): only a weapon of +3 or better
 ; harms one, and then for 1 point a hit; its energy containment always on, a spell does it 1 point a die; no
-; immunity to fire. The Loader gives the devourers resistance class DV_CLASS (their objects' creature +0Fh;
-; ravager.DEVOURER_CLASS: the game's 11 and 12 were shared with the Obsidian Golem and a Scout), whose mask
-; it makes 0 (every kind 100%: the game's 400h, psionic attacks, a class no creature had). DV_DICE: (80363h,
-; the spell damage roll's "add di,ax / or si,si", DI then its dice) the dice kept (DV_COUNT); the flags
-; into the INT's frame. DV_HIT: (6526Ah, the effect routine's "mov [es:bx],ax", the damage after the
-; resistance's percent, its frame's [BP+6] the target, [BP+0Ch] the damage kinds) on a devourer: a spell's
-; (kinds with 200h, MAGIC) its dice, 1 at least; a weapon's 1 if it is +3 or better (8000h), else 0; the
-; count cleared. DS the game's; all registers kept.
+; immunity to fire; Death Spell slays one a time in four (DV_DEATH), Power Word Kill always; Protection from
+; Evil keeps one at bay. A devourer is known by its creature's name (DV_IS: "Int.Devourer", "Int. Devourer"),
+; so a game saved where the devourers already stand gets the rules too. (The Loader also gives the devourers'
+; objects resistance class DV_CLASS, ravager.DEVOURER_CLASS, whose mask it makes 0: in a new game the game's
+; classes 11 and 12, the Obsidian Golem's and a Scout's, no longer stop weapons or fire before DV_HIT.)
+; DV_DICE: (80363h, the spell damage roll's "add di,ax / or si,si", DI then its dice) the dice kept
+; (DV_COUNT); the flags into the INT's frame. DV_HIT: (6526Ah, the effect routine's "mov [es:bx],ax", AX the
+; damage after the resistance's percent, [ES:BX] still the damage before it; its frame's [BP+6] the target,
+; [BP+8] the attacker (a combatant below 30h), [BP+0Ah] the spell (FFFFh none), [BP+0Ch] the damage kinds,
+; [BP-20h] the target's effects as bits, 608h:25h's) on a devourer: Death Spell's and Power Word Kill's as
+; the game has them; none before, none; a spell's (kinds with 200h, MAGIC) its dice, 1 at least; a
+; weapon's 1 if it is +3 or better (8000h), else 0. A devourer's blow (no MAGIC) on a target under
+; Protection from Evil (effects 75, 76: bits 3 and 4 of [BP-20h+9]) does nothing (MN_BAY: +6 the target, +8
+; the devourer). The count cleared; Death Spell's own call there (each creature in its area, after the slaying)
+; does nothing to a devourer (no damage, SI FFFFh: the routine ends as for a blow that did nothing). DV_KILL:
+; (86EC7h, Death Spell's slaying, 628h:D9h: "push dword 2710FFFFh" before 598h:7Fh, the victim at [BP+8]'s
+; list, place [BP-2], 4 bytes each, +2) on a devourer a d100 of the game's seed: above DV_CHANCE the damage
+; pushed 0, so it lives (MN_DEVOURER: +6 the devourer, +8 the d100, +0Ah 1 it works); the dword pushed under
+; the INT's frame, as STRENGTH_DICE's. (Neither a 0 at DV_HIT nor the immunity routine's answer stopped the
+; slaying: seen 2026-11-28.)
+; DS the game's; all registers kept.
 DV_CLASS     equ 17
 DV_MAGIC     equ 0x0200
 DV_PLUS3     equ 0x8000
+DV_NAME      equ 0x2E746E49             ; ("Int." at the creature's +21h, its name)
+DV_DEATH_SPELL equ 71
+DV_KILL_SPELL  equ 108
+DV_CHANCE    equ 25
+DV_SLAY      equ 10000                  ; (the damage Death Spell slays with)
+DV_PROT_BITS equ 0x18                   ; (effects 75 and 76, Protection from Evil and its 10' radius)
+MN_DEVOURER  equ 15
+MN_BAY       equ 16
 dv_count dw 0
 dv_seen  dw 0, 0, 0                     ; (the last devourer's hit: kinds, damage before, after: for the tests)
+dv_deaths dw 0                          ; (Death Spells rolled on a devourer; blows kept at bay: for the tests)
+dv_bays  dw 0
 dv_dice:
         add di, ax
         mov [cs:dv_count], di
         or si, si
         jmp ms_flags
-dv_hit:
+dv_is:                                  ; ZF: combatant BX is an intellect devourer. All registers kept.
         push ax
         push bx
         push es
-        mov bx, [bp + 6]
         imul bx, bx, 3
         mov ax, ds
         add ax, FIGHTERS_SEG
@@ -5489,20 +5521,117 @@ dv_hit:
         imul bx, bx, 0x31
         les ax, [0x19C9]
         add bx, ax
-        cmp byte [es:bx + 0x0F], DV_CLASS
+        cmp dword [es:bx + 0x21], DV_NAME
         pop es
         pop bx
         pop ax
-        jne .done
-        mov [cs:dv_seen + 2], ax
+        ret
+dv_rec:                                 ; MN_* AX recorded, its frame CX, DX, DI. All registers kept.
+        pushad
+        push gs
+        call seg_gs
+        mov [gs:mn_frame], di
+        mov [gs:mn_frame + 2], dx
+        mov [gs:mn_frame + 4], cx
+        mov word [gs:mn_frame + 6], 0
+        push word mn_rec
+        call seg_call
+        pop gs
+        popad
+        ret
+dv_kill:
+        sub sp, 4                       ; (room for the dword)
+        push bp
+        mov bp, sp                      ; ([BP+2] the room, [BP+6] the INT's IP, CS and flags)
+        pushad
+        push es
+        mov cx, DV_SLAY
+        mov si, [bp]                    ; (the game's BP: [SI-2] the victim's place, [SI+8] the list)
+        mov ax, [ss:si - 2]
+        shl ax, 2
+        les bx, [ss:si + 8]
+        add bx, ax
+        mov bx, [es:bx + 2]
+        call dv_is
+        jne .put
+        inc word [cs:dv_deaths]
+        mov di, bx
+        movzx ecx, word [cs:dv_hundred]
+        mov eax, [SEED]                 ; (GAME_DIE's: a d100 from the game's own seed)
+        imul eax, eax, 0x015A4E35
+        inc eax
+        mov [SEED], eax
+        shr eax, 16
+        and eax, 0x7FFF
+        imul eax, ecx
+        shr eax, 15
+        inc eax
+        mov dx, ax
+        xor cx, cx
+        cmp ax, DV_CHANCE
+        ja .rec
+        inc cx
+.rec:   mov ax, MN_DEVOURER
+        call dv_rec
+        neg cx
+        and cx, DV_SLAY                 ; (0: it lives)
+.put:   mov ax, [bp + 6]
+        mov [bp + 2], ax
+        mov ax, [bp + 8]
+        mov [bp + 4], ax
+        mov ax, [bp + 10]
+        mov [bp + 6], ax
+        mov word [bp + 8], 0xFFFF       ; (the game's dword: FFFFh, then the damage)
+        mov [bp + 10], cx
+        pop es
+        popad
+        pop bp
+        iret
+dv_hundred dw 100
+dv_hit:
+        push bx
+        push cx
+        mov cx, bx
+        mov bx, [bp + 6]
+        call dv_is
+        je .target
+        mov bx, [bp + 8]
+        cmp bx, 0x30
+        jae .out
+        call dv_is
+        jne .out
+        test word [bp + 0x0C], DV_MAGIC
+        jnz .out
+        test byte [bp - 0x20 + 9], DV_PROT_BITS
+        jz .out
+        xor ax, ax                      ; (kept at bay)
+        inc word [cs:dv_bays]
+        pusha
+        mov dx, bx
+        mov di, [bp + 6]
+        xor cx, cx
+        mov ax, MN_BAY
+        call dv_rec
+        popa
+        jmp .out
+.target:
+        mov bx, cx
         push word [bp + 0x0C]
         pop word [cs:dv_seen]
-        test ax, ax
-        jz .done
+        mov cx, [es:bx]
+        mov [cs:dv_seen + 2], cx
+        cmp word [bp + 0x0A], DV_DEATH_SPELL
+        jne .kill
+        xor ax, ax                      ; (Death Spell's own call: its slaying is DV_KILL's)
+        mov si, 0xFFFF
+        jmp .seen
+.kill:  cmp word [bp + 0x0A], DV_KILL_SPELL
+        je .out
+        xor ax, ax
+        jcxz .seen
         test word [bp + 0x0C], DV_MAGIC
         jnz .spell
         test word [bp + 0x0C], DV_PLUS3
-        mov ax, 0
         jz .seen
         inc ax
         jmp .seen
@@ -5511,7 +5640,9 @@ dv_hit:
         jnz .seen
         inc ax
 .seen:  mov [cs:dv_seen + 4], ax
-.done:  mov word [cs:dv_count], 0
+.out:   pop cx
+        pop bx
+        mov word [cs:dv_count], 0
         mov [es:bx], ax
         iret
 ms_setup:

@@ -740,7 +740,7 @@ class LookTests(unittest.TestCase):
     def test_devourer(self):
         short, full = self._lines(17, 0, 0)
         self.assertEqual(short[-1], "+3 WPN 1/HIT")
-        self.assertIn("Harmed only by weapons of +3 or better, 1 point a hit; a spell does 1 point a die.", full)
+        self.assertTrue(full[-1].startswith("Harmed only by weapons of +3 or better, 1 point a hit; a spell does 1 point"))
 
 
 class EffectTests(unittest.TestCase):

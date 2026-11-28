@@ -2063,6 +2063,17 @@ class ManualGroup3Tests(unittest.TestCase):
                           "(a specialist's second foe)"])
         self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(a specialist's second foe, 1 less damage)"))
 
+    def test_devourer_lines(self):
+        """Death Spell on an intellect devourer and Protection from Evil keeping one off (KIND_MANUAL 15, 16)."""
+        log = self.make()
+        say = lambda what, *frame: log.describe(entry(what, frame=words(0, 0, *frame), kind=dicelog.KIND_MANUAL))
+        self.assertEqual(say(dicelog.MANUAL_DEVOURER, 0x29, 25, 1, 0),
+                         ["    Death Spell on Mountain Stalker, an intellect devourer: d100 = 25, works on 25 or less "
+                          "-> it works"])
+        self.assertTrue(say(dicelog.MANUAL_DEVOURER, 0x29, 26, 0, 0)[0].endswith("-> no effect"))
+        self.assertEqual(say(dicelog.MANUAL_BAY, 0, 0x29, 0, 0),
+                         ["    Mountain Stalker can't touch Dag: Protection from Evil keeps an intellect devourer at bay"])
+
     def test_second_head_damage(self):
         """The double spear's hit on the second foe shows SF_LESS's 1 less; the lotulis' none, nor a hit
         on another foe."""

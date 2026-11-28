@@ -173,6 +173,13 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   it): check the icon before casting (a druid's "hand" is Hesitation, not Hold Person). C reopens USE on the
   member's turn. `ravfight.py end` on a turn whose Q menu isn't up presses E into the EFFECTS screen, and while it
   stands Tab + Return attacks nothing: grab the window after each step.
+- **Death Spell's slaying** (2026-11-28): its own routine, 628h:D9h (86D9Fh, called at 7E75Bh where the
+  cast's routine tests `cmp di,47h`): a 4d20 of hit dice spent by tiers (under 2, 5, 7, 9 HD), each victim given
+  598h:7Fh's damage of 10,000 ("push dword 2710FFFFh" at 86EC7h). The immunity routine's answer and the effect
+  routine F's damage (598h:6Bh, called after for each creature in the area) don't stop it. The INT 3Fh overlay
+  stubs: 628h's at the load + 475Ah, each "CD 3F offset overlay"; 628h's overlay at 83400h (+1C52h 85052h).
+- **A creature as a devourer for a test**: its name (+21h) made "Int.Devourer" (DSCLOG2's DV_IS goes by it):
+  `logs/files/2026-11-28-devourer-name.py`.
 - **A creature's resistance class for a test**: its record's +0Fh (the creature records at the far DS:19C9h, 31h
   bytes each, the name at +21h), e.g. the ambush's Draxans given 17 (the intellect devourers' class, DV_HIT) to
   play a creature found late in the game.
