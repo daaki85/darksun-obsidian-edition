@@ -411,6 +411,10 @@ and the sequel does not yet, each checked against the Loader's code (2026-11-28)
   shadow, a dust devil, an elemental) and a few creatures by name, the sequel only the half-giants and the
   large ([its creatures](CREATURES.md#wake-of-the-ravager)).
 - **The DAM lines** leave out a thri-kreen's chatkcha throws.
+- **Ability scores on carried gear**: Shattered Lands' Draketooth (STR +3) and Dag's Dagger (CHA +1) raise a
+  score while wielded, but the sequel counts a score or movement only on a worn item, and the party transfer's
+  copies of the two weapons carry no score; SSI's pairs also make the Helm of Might a plain Helm +1 and the Belt of
+  Might a leather chest piece ([Shattered Lands' items in the sequel](ITEMS.md#shattered-lands-items-in-the-sequel)).
 - **The Journal tab's open quests**: the sequel's 42 quests show once finished; five show while open (the
   errands someone asks for: most of the rest are finds and fights no one asks for). Of its scripts' other
   awards, eight are left out because what earns them wasn't established (the rest are small finds, talk

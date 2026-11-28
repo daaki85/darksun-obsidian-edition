@@ -67,6 +67,17 @@ sequel alone has (Life Stealer, the pants, hats, sandals and the Stalker Cloak) 
 (Claude's and Codex's drawings mixed). The report: `reports/ravager-item-icons/`. **Dev:** `dsloader/ravicons.py`,
 step `item_icons`.
 
+**Docs: what Wake of the Ravager's items really do** (branch `claude/ravager-item-effects`). ITEMS.md's
+sequel rows that said "a power of its own" now say what the program does with it: an ability score (the Ring
+of Strength's STR +1, the Belt's STR at least 24, an Ioun stone's CON +1, the Scale Armor's STR +1), movement
+(the Boots' +6; Promere's Armor 3 less for the chest, 2 for the arms and legs) or Psionic Restore (the
+powerstone, the lemon), and that a score counts only on a worn item (a weapon in a hand changes nothing).
+Charges added for the rods, the deck, the Helm of Domination and the charged weapons, and in Shattered Lands'
+tables for the wands, the Storm Ring and the necklaces; worn spells marked "on its wearer while worn". Two
+sequel objects only SSI's transfer gives (the Wooden Longsword +1 of INT +3, the Stone Dagger +3) added; four
+transfer losses (Draketooth's and Dag's Dagger's scores, the Helm and Belt of Might) noted and listed in
+RAVAGER.md's "Not in the sequel yet". Played: logs/2026-11-28-ravager-item-powers.md.
+
 **Dev: audit, round three** (branch `claude/audit-round-three`, [the report](reports/audit-2026-11-28-round-three.md)).
 The code and docs merged since round two were reviewed in both games. One case-blind file finder
 (`dsloader/files.py`) replaces four copies, and the sequel's three launchers share one preparation

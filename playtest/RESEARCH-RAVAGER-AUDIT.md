@@ -90,6 +90,14 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   add, under 20h set) only when 568h:7Fh's top place is 10h (worn; the pack's is 4). Called by the ready 77C5Ah
   and unready 77D07h (powers 140h-147h only), the effect end and remove, and spell handlers. The unready
   recomputes while the item still counts: one taken off to the pack keeps its score until the next recompute.
+  The powers (2026-11-28, logs/2026-11-28-ravager-item-powers.md): 140h-145h STR, DEX, CON, INT, WIS, CHA by the
+  item's +0Eh word (under 10h added, 10h-1Fh the least, 20h on taken off: v - 1Fh), the switch at 802B6h (table
+  CS:2376h); 146h nothing there (the powerstone's and the lemon's Psionic Restore, used: 94A56h sets the creature's
+  +2 to the sheet's +0Ch); 147h movement (the creature's +13h, from the sheet's +22h) by +0Eh, but Promere's Armor's
+  objects 802 (chest) 3 less, 803 (legs) and 804 (arms) 2 less, whatever +0Eh says. A weapon in a hand doesn't count
+  (played: the right hand's longsword at 143h, 3 left INT 18). The sequel's armour types: 30-34 chest, 1-5 arms,
+  62-66 legs. Inventory clicks for Ar'anda (member 0, the first portrait 25,25): chest (173,70), the pack's first
+  cell (196,28), right hand (65,90), left hand (173,90); an item edited while on the pointer was lost (never do it).
 - **The combatants' table** ((load + 3F49h):C33h, 3 bytes: kind, word index; creatures [DS:19C9h], 31h bytes):
   a killed creature leaves it at once, often before the dice log's next look saw its last fall; its record keeps
   its name, which is how hp_changes still finds it.
