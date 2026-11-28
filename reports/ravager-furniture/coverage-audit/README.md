@@ -17,6 +17,8 @@
 
 Repair each structure as a unit. The banquet table gives a small first test: restoring stock 2581 should close the gap against stock 2580. If the whole table is to be shorter, transform all six pieces against one floor line. For the stalls, retain the original occlusion of the vendor, canopy, posts, and wares. Verify the barrel edge at all four placements, including the partly occluded Pyramid stack.
 
+[Mines 2 equipment map and recommended treatments](mines2-recommendations.md) covers all 18 additional placements in that region and gives comparable cases in the other regions.
+
 ## A scale decision and several inventory omissions
 
 - **Forest beds.** Pictures 588 and 2574 have byte-identical stock bitmaps. Both draw 36 painted rows in stock. In the mod, 588 still draws 36 at (1618, 113), while 2574 draws 24 at (438, 95). Six omitted bed or covering pictures account for eight Forest placements. Compare the neighboring and occupied poses before deciding their heights. The earlier figure catalogue flagged these variants for continuity. [Two beds in the game](forest-bed-duplicates.png) · [Figure audit](../../ravager-figure-redraws/catalogue/figure-audit.md)

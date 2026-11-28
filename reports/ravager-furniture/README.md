@@ -200,6 +200,8 @@ On the Mines 2 map, twelve similar fixtures (2510–2521) each have three stored
 
 ### Mines 2 in DOSBox
 
+The later audit found 18 more placements, including eight rail switches and the four-part southern machine. [Marked map, recommendations and remaining play checks](coverage-audit/mines2-recommendations.md)
+
 Keep the barrel-and-sack pile at 82% of its original height. Beside the crate, both lids are visible and the sacks still meet the floor. Gedron’s pottery shows a similar grouping of low containers along the room edge. Both tunnel-mouth miners and the miner with the pick already use the figure redraw. The close-ups compare the same animation step in each game.
 
 The 13 rail whistles and both elevator winches retain their original scale. At the eastern winch, one use brought the platform into the shaft and played out the cable. A second use cleared the shaft and rewound the cable.
