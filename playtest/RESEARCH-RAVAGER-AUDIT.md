@@ -51,7 +51,7 @@ show the game's own behaviour beside the mod's. The names are read once, all tog
 | Kind | Names | What is left out | Files changed in the mod's `dos` folder | Expected |
 |---|---|---|---|---|
 | An executable patch | any `name` in `dsloader.ravager.PATCHES` | the patch's bytes put back to the game's (each checked to be the patch's first) | `DSUNLOG2.EXE` | the game's own behaviour at that site |
-| A script fix | any key of `ravager.SCRIPT_FIXES` | the fix | `GPLDAT2.GFF` | the game's script |
+| A script fix | any key of `ravscripts.SCRIPT_FIXES` | the fix | `GPLDAT2.GFF` | the game's script |
 | An object part | `mod_types`, `new_items`, `new_spells` (the spellbooks only, `ravgear.BOOKS`: the spells stay), `item_shine`, `item_icons` (the item pictures matched to SL's: `ravicons`), `weights`, `spell_arrows`, `melee_range`, `materials` (the club's, bow's and sling's SL materials), `object_types` (Dragonsbane SL's metal: `ravager.RAV_OBJECT_TYPES`) | that part of the objects, all the named parts in one write of the copy | `OBJEX2.GFF` | e.g. `weights`: the sequel's items weigh 0 again |
 | `spell_arrows`, also | the same name | the arrows' icons and names too | `RESOURC2.GFF` as well | no arrow buttons, no arrow objects |
 | The redrawn figures | `figures` | Codex's redraws (`ravfigures`): the pictures, the moved objects, the Tarrasque and drakes, the dining room | `OBJEX2.GFF`, `RESOURC2.GFF`, and no Forest, Alliance or Mines 3 region copies | the sequel's own figures. DSCLOG2's COPIED word (header +146) uses bits 16, 32 and 8 for the Forest, Alliance and Mines 3 region copies respectively |
@@ -90,6 +90,15 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   add, under 20h set) only when 568h:7Fh's top place is 10h (worn; the pack's is 4). Called by the ready 77C5Ah
   and unready 77D07h (powers 140h-147h only), the effect end and remove, and spell handlers. The unready
   recomputes while the item still counts: one taken off to the pack keeps its score until the next recompute.
+  The powers (2026-11-28, logs/2026-11-28-ravager-item-powers.md): 140h-145h STR, DEX, CON, INT, WIS, CHA by the
+  item's +0Eh word (under 10h added, 10h-1Fh the least, 20h on taken off: v - 1Fh), the switch at 802B6h (table
+  CS:2376h); 146h nothing there (the powerstone's and the lemon's Psionic Restore, used: 94A56h sets the creature's
+  +2 to the sheet's +0Ch; played: powerstone PSP 50 to 98, charges 4 to 3; lemon 30 to 98, eaten); 147h movement (the creature's +13h, from the sheet's +22h) by +0Eh, but Promere's Armor's
+  objects 802 (chest) 3 less, 803 (legs) and 804 (arms) 2 less, whatever +0Eh says. A weapon in a hand didn't count
+  (played: the right hand's longsword at 143h, 3 left INT 18); the Loader's `held_scores` (8548Fh, "or al,1 / cmp
+  al,11h") counts the hands (11h) too, as SL does: INT 21 and CHA 19 in play, the AC's and other callers' 10h kept. The sequel's armour types: 30-34 chest, 1-5 arms,
+  62-66 legs. Inventory clicks for Ar'anda (member 0, the first portrait 25,25): chest (173,70), the pack's first
+  cell (196,28), right hand (65,90), left hand (173,90); an item edited while on the pointer was lost (never do it).
 - **The combatants' table** ((load + 3F49h):C33h, 3 bytes: kind, word index; creatures [DS:19C9h], 31h bytes):
   a killed creature leaves it at once, often before the dice log's next look saw its last fall; its record keeps
   its name, which is how hp_changes still finds it.

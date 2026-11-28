@@ -67,6 +67,36 @@ sequel alone has (Life Stealer, the pants, hats, sandals and the Stalker Cloak) 
 (Claude's and Codex's drawings mixed). The report: `reports/ravager-item-icons/`. **Dev:** `dsloader/ravicons.py`,
 step `item_icons`.
 
+**Docs: the sequel's powerstone and lemon played** (branch `claude/ravager-powerstone-play`). Their Psionic
+Restore, which ITEMS.md had from the program only, tried in play: the powerstone took PSP 50 to 98 and spent a
+charge, the lemon 30 to 98 and was eaten (logs/2026-11-28-ravager-item-powers.md).
+
+**Fixed: Shattered Lands' score items keep their score in Wake of the Ravager** (branch
+`claude/ravager-item-effects`). As in Shattered Lands, a weapon in a hand now counts its ability score or
+movement (the sequel counted worn items only: the Loader's `held_scores`, one compare in the ability routine at
+8548Fh, no helper memory); the party transfer gives Draketooth STR +3 and Dag's Dagger CHA +1 as the sequel's own
+score effects (`ravtransfer.item_spell`: SL's powers 250-255 the sequel's 140h-145h), and the Helm of Might and
+Belt of Might come across as the sequel's Helm +1 of STR +1 (844) and Belt of STR 24 (836) in place of SSI's
+plain Helm +1 and leather chest piece (`PAIR_FIXES`). Played: a longsword of INT +3 in the right hand took INT
+18 to 21, a dagger of CHA +1 in the left CHA 18 to 19, and in the pack neither counts
+(logs/2026-11-28-ravager-item-powers.md). Tests: `test_own_objects`, the patch list.
+
+**Docs: what Wake of the Ravager's items really do** (branch `claude/ravager-item-effects`). ITEMS.md's
+sequel rows that said "a power of its own" now say what the program does with it: an ability score (the Ring
+of Strength's STR +1, the Belt's STR at least 24, an Ioun stone's CON +1, the Scale Armor's STR +1), movement
+(the Boots' +6; Promere's Armor 3 less for the chest, 2 for the arms and legs) or Psionic Restore (the
+powerstone, the lemon), and that the sequel counted a score only on a worn item (fixed, above).
+Charges added for the rods, the deck, the Helm of Domination and the charged weapons, and in Shattered Lands'
+tables for the wands, the Storm Ring and the necklaces; worn spells marked "on its wearer while worn". Two
+sequel objects only SSI's transfer gives (the Wooden Longsword +1 of INT +3, the Stone Dagger +3) added; four
+transfer losses found (Draketooth's and Dag's Dagger's scores, the Helm and Belt of Might: fixed, above). Played: logs/2026-11-28-ravager-item-powers.md.
+
+**Dev: ravager.py split** (branch `claude/ravager-module-split`, held in the round-three audit). The sequel's
+script fixes (SCRIPT_FIXES, SCRIPT_DETOURS, TEXT_FIXES, the potion clock, script_fixed) move to
+`dsloader/ravscripts.py`, and its object mends (the free action potion, the intellect devourers, the crystal
+rod, OBJECT_MENDS) to `dsloader/ravobjects.py`. Nothing in the game changes: the patch lists, the fix names and
+the copies written are the same as before.
+
 **Dev: audit, round three** (branch `claude/audit-round-three`, [the report](reports/audit-2026-11-28-round-three.md)).
 The code and docs merged since round two were reviewed in both games. One case-blind file finder
 (`dsloader/files.py`) replaces four copies, and the sequel's three launchers share one preparation

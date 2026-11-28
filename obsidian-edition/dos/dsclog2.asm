@@ -5462,7 +5462,7 @@ ms_far     dw MS_SPENDS, 0
 ; immunity to fire; Death Spell slays one a time in four (DV_DEATH), Power Word Kill always; Protection from
 ; Evil keeps one at bay. A devourer is known by its creature's name (DV_IS: "Int.Devourer", "Int. Devourer"),
 ; so a game saved where the devourers already stand gets the rules too. (The Loader also gives the devourers'
-; objects resistance class DV_CLASS, ravager.DEVOURER_CLASS, whose mask it makes 0: in a new game the game's
+; objects resistance class DV_CLASS, ravobjects.DEVOURER_CLASS, whose mask it makes 0: in a new game the game's
 ; classes 11 and 12, the Obsidian Golem's and a Scout's, no longer stop weapons or fire before DV_HIT.)
 ; DV_DICE: (80363h, the spell damage roll's "add di,ax / or si,si", DI then its dice) the dice kept
 ; (DV_COUNT); the flags into the INT's frame. DV_HIT: (6526Ah, the effect routine's "mov [es:bx],ax", AX the

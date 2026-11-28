@@ -75,6 +75,11 @@ on its CREATE CHARACTERS screen. A window lists what came across.
   metal sword) the Loader makes it in its own material and kind instead. The sequel had no bone long
   sword: the Loader adds Shattered Lands' to it. Dragonsbane is metal in both games (SSI made the sequel's
   obsidian), so Shattered Lands' Dragonsbane crosses as the sequel's own, and there is one of it.
+  **Items that raise a score keep it**: Draketooth (STR +3) and Dag's Dagger (CHA +1) while wielded, the Helm
+  of Might (STR +1) as the sequel's Helm +1 of STR +1 and the Belt of Might (STR at least 24) as its Belt (SSI's
+  pairs made them a plain Helm +1 and a leather chest piece), and a score or movement on any weapon in a hand
+  counts, as in Shattered Lands (the sequel counted worn items only; [the sequel's own
+  powers](ITEMS.md#wake-of-the-ravagers-items)).
   A weapon's item box shows its damage against a large foe too, as Shattered Lands' does
   (`1D8+4/1D12+4`; [creature size](FEATURES.md#creature-size)). Its club and bow are wood and its sling leather, as in
   Shattered Lands (SSI made them of no material), so an earth or water cleric, druid or ranger may use

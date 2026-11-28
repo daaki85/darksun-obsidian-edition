@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, game, gamepatch, gff, icons, launch, npcitems, ravager, ravportraits, ravspells  # noqa: E402
+from dsloader import dataitems, game, gamepatch, gff, icons, launch, npcitems, ravager, ravobjects, ravportraits, ravscripts, ravspells  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -56,7 +56,7 @@ class TableTests(unittest.TestCase):
                             "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
                             "price_shown", "price_afford", "price_buy", "sell_price", "sell_keep",
                             "message_window", "message_shown", "text", "message", "mouse_init", "mouse_set", "speech_wait", "fli_key", "fli_end",
-                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "protection_halves", "detonate_listed", "hit_spends_none", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
+                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
                             "sound_3c", "sound_3e", "sfx_volume_full", "sheet_party_loop", "sheet_table", "sheet_record_size",
                             "sheet_record_load", "sheet_save_size", "sheet_new_tail", "thief_table", "backstab_dice",
                             "cr_picks", "psi_grant", "psi_grant_psionicist", "psi_count", "psi_list", "psi_cycle",
@@ -390,11 +390,11 @@ class ItemTypeTests(unittest.TestCase):
         chunks = {("RDFF", 1): dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, creature(b"Int.Devourer"))], end),
                   ("RDFF", 2): dataitems.chunk([dataitems.Record(1, 0, 1, 2, 0, creature(b"Draxan"))], end),
                   ("RDFF", 3): dataitems.chunk([dataitems.Record(1, 0, 1, 3, 0, creature(b"Int. Devourer",
-                                                                                         ravager.DEVOURER_CLASS))], end),
+                                                                                         ravobjects.DEVOURER_CLASS))], end),
                   ("OJFF", 1): b"o" * 16}
-        out = ravager.devourer_objects(chunks)
+        out = ravobjects.devourer_objects(chunks)
         self.assertEqual(list(out), [("RDFF", 1)])
-        self.assertEqual(dataitems.records(out[("RDFF", 1)])[0][0].data[0x0F], ravager.DEVOURER_CLASS)
+        self.assertEqual(dataitems.records(out[("RDFF", 1)])[0][0].data[0x0F], ravobjects.DEVOURER_CLASS)
 
     def test_retyped_objects(self):
         """Dragonsbane (675) of the sequel's metal long sword (97): its item's type word and its copy of the
@@ -582,18 +582,18 @@ class GameFileTests(unittest.TestCase):
             gpl = gff.read_gff(open(os.path.join(d, ravager.SCRIPT_COPY), "rb").read())
             own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
             fixed = {}
-            for chunk, offset, original, replacement in ravager.SCRIPT_FIXES.values():
-                key = ravager.script_key(chunk)
+            for chunk, offset, original, replacement in ravscripts.SCRIPT_FIXES.values():
+                key = ravscripts.script_key(chunk)
                 script = bytearray(fixed.get(key, own[key]))
                 self.assertEqual(bytes(script[offset:offset + len(original)]), original)
                 script[offset:offset + len(original)] = replacement
                 fixed[key] = bytes(script)
             from dsloader import scriptfixes
-            for number in {r.script for r in ravager.SCRIPT_DETOURS} | {t[0] for t in ravager.TEXT_FIXES}:
+            for number in {r.script for r in ravscripts.SCRIPT_DETOURS} | {t[0] for t in ravscripts.TEXT_FIXES}:
                 key = ("GPL ", number)
                 fixed[key] = scriptfixes.repaired(number, fixed.get(key, own[key]), [
-                    r for r in ravager.SCRIPT_DETOURS if r.script == number] + ravager.text_repairs(number, own[key]),
-                    ravager.SEQUEL_LONGEST)
+                    r for r in ravscripts.SCRIPT_DETOURS if r.script == number] + ravscripts.text_repairs(number, own[key]),
+                    ravscripts.SEQUEL_LONGEST)
             faces = {k for k in own if k[0] == "PORT"}  # (made smaller: ravportraits)
             self.assertEqual(set(gpl), set(own))
             self.assertEqual({k for k in own if own[k] != gpl[k] and k[0] != "GFFI"}, set(fixed) | faces)
@@ -617,7 +617,7 @@ class GameFileTests(unittest.TestCase):
             from dsloader import ravshine
             shine = {("BMP ", ravshine.icon_of(own, s.obj)) for s in ravshine.SHINE}  # (the still magic items' icons)
             weighed = ravager.weighted_objects(own, ranges=True)  # (the objects' copies of their types, weighed as ALL 4)
-            weighed = {**ravager.devourer_objects(own), **weighed}  # (the intellect devourers' class: DEVOURER_CLASS)
+            weighed = {**ravobjects.devourer_objects(own), **weighed}  # (the intellect devourers' class: DEVOURER_CLASS)
             self.assertTrue(weighed)
             from dsloader import ravfigures
             figures = ravfigures.object_chunks(own)  # (the redrawn figures: their pictures and moved objects)
@@ -678,7 +678,7 @@ class GameFileTests(unittest.TestCase):
 
     def test_script_fix_skipped(self):
         data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
-        same, done = ravager.script_fixed(data, set(ravager.script_fix_names()) | {ravportraits.SKIP})
+        same, done = ravscripts.script_fixed(data, set(ravscripts.script_fix_names()) | {ravportraits.SKIP})
         self.assertEqual((same, done), (data, []))
 
     def test_script_fixes_decode(self):
@@ -686,16 +686,16 @@ class GameFileTests(unittest.TestCase):
         game's), each fix's replacement as long as what it replaces, and every jump in it lands on a command."""
         from dsloader import gpl
         data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
-        fixed, _ = ravager.script_fixed(data)
+        fixed, _ = ravscripts.script_fixed(data)
         own, _ = gpl.load_scripts(data)
         scripts, types = gpl.load_scripts(fixed)
-        for name, (chunk, offset, original, replacement) in ravager.SCRIPT_FIXES.items():
+        for name, (chunk, offset, original, replacement) in ravscripts.SCRIPT_FIXES.items():
             with self.subTest(name):
-                key = ravager.script_key(chunk)
+                key = ravscripts.script_key(chunk)
                 self.assertEqual(len(original), len(replacement))
-                if key not in {("GPL ", r.script) for r in ravager.SCRIPT_DETOURS}:
+                if key not in {("GPL ", r.script) for r in ravscripts.SCRIPT_DETOURS}:
                     self.assertEqual(len(scripts[key]), len(own[key]))
-                self.assertLessEqual(len(scripts[key]), ravager.SEQUEL_LONGEST)
+                self.assertLessEqual(len(scripts[key]), ravscripts.SEQUEL_LONGEST)
                 ops = gpl.decode(scripts[key], types)
                 starts = {o.at for o in ops}
                 for o in gpl.walk(ops):
@@ -707,13 +707,13 @@ class GameFileTests(unittest.TestCase):
         script buffer runs, and every jump in it lands on a command."""
         from dsloader import gpl
         data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
-        fixed, done = ravager.script_fixed(data)
-        self.assertTrue(set(ravager.script_fix_names()) <= set(done))
+        fixed, done = ravscripts.script_fixed(data)
+        self.assertTrue(set(ravscripts.script_fix_names()) <= set(done))
         scripts, types = gpl.load_scripts(fixed)
-        for number in {r.script for r in ravager.SCRIPT_DETOURS} | {t[0] for t in ravager.TEXT_FIXES}:
+        for number in {r.script for r in ravscripts.SCRIPT_DETOURS} | {t[0] for t in ravscripts.TEXT_FIXES}:
             with self.subTest(number):
                 code = scripts[("GPL ", number)]
-                self.assertLessEqual(len(code), ravager.SEQUEL_LONGEST)
+                self.assertLessEqual(len(code), ravscripts.SEQUEL_LONGEST)
                 ops = gpl.decode(code, types)
                 starts = {o.at for o in ops}
                 for o in gpl.walk(ops):
@@ -742,17 +742,17 @@ class GameFileTests(unittest.TestCase):
                 look(gpl.decode(code, types))
             return got
         before = reads(*gpl.load_scripts(data))
-        after = reads(*gpl.load_scripts(ravager.script_fixed(data)[0]))
-        self.assertEqual(before["own"], len(ravager.RACE_SEX))
-        self.assertEqual(after, {"own": 0, "through": before["through"] + len(ravager.RACE_SEX)})
+        after = reads(*gpl.load_scripts(ravscripts.script_fixed(data)[0]))
+        self.assertEqual(before["own"], len(ravscripts.RACE_SEX))
+        self.assertEqual(after, {"own": 0, "through": before["through"] + len(ravscripts.RACE_SEX)})
 
     def test_text_mended(self):
         """Each typo's command prints the mended words, and the typo is nowhere in it."""
         from dsloader import gpl
         data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
         own, _ = gpl.load_scripts(data)
-        scripts, types = gpl.load_scripts(ravager.script_fixed(data)[0])
-        for number, at, words, mended in ravager.TEXT_FIXES:
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+        for number, at, words, mended in ravscripts.TEXT_FIXES:
             with self.subTest(f"{number} {words}"):
                 printed = " ".join(t for o in gpl.decode(scripts[("GPL ", number)], types) for t in gpl.strings(o) if t)
                 self.assertIn(mended, printed)
@@ -762,7 +762,7 @@ class GameFileTests(unittest.TestCase):
         """Each cashier caps the vouchers counted at 327 before the game's sums (its total, vouchers times
         100, stays a 16-bit number), and takes as many as it counted, not every one."""
         from dsloader import gpl
-        fixed, _ = ravager.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        fixed, _ = ravscripts.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
         scripts, types = gpl.load_scripts(fixed)
         for number, at, take in ((143, 0xC54, 0xD5A), (144, 0xAE7, 0xC84)):
             with self.subTest(number):
@@ -780,7 +780,7 @@ class GameFileTests(unittest.TestCase):
         """What asks whether Ptar's key is gone reads the flag his picked pocket sets (131), and nothing
         reads 82 (never set) any more."""
         from dsloader import gpl
-        fixed, _ = ravager.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        fixed, _ = ravscripts.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
         scripts, types = gpl.load_scripts(fixed)
         def flags(x):
             if isinstance(x, gpl.Op):
@@ -803,7 +803,7 @@ class GameFileTests(unittest.TestCase):
         from dsloader import gpl
         data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
         own, _ = gpl.load_scripts(data)
-        scripts, types = gpl.load_scripts(ravager.script_fixed(data)[0])
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(data)[0])
         def numbers(code, kinds):
             out = set()
             def look(x):
@@ -823,10 +823,10 @@ class GameFileTests(unittest.TestCase):
             by = {o.at: o for o in gpl.decode(scripts[("GPL ", number)], types)}
             self.assertEqual((by[at].code, by[at].args), (0x18, [("var", 0x8D, 70)]))
         self.assertFalse(any(424 in numbers(code, (0x8D, 0x0D)) for code in scripts.values()))
-        self.assertFalse(any(ravager.POTION_CLOCK_NUMBER in numbers(code, (0x87, 0x07)) for code in own.values()))
-        for number, *_ in ravager.POTION_CLOCK:
+        self.assertFalse(any(ravscripts.POTION_CLOCK_NUMBER in numbers(code, (0x87, 0x07)) for code in own.values()))
+        for number, *_ in ravscripts.POTION_CLOCK:
             got = numbers(scripts[("GPL ", number)], (0x87, 0x07))
-            self.assertIn(ravager.POTION_CLOCK_NUMBER, got)
+            self.assertIn(ravscripts.POTION_CLOCK_NUMBER, got)
             self.assertNotIn(113, got)
         self.assertIn(113, numbers(scripts[("GPL ", 200)], (0x87, 0x07)))
         ops = gpl.decode(scripts[("GPL ", 229)], types)
@@ -840,28 +840,28 @@ class GameFileTests(unittest.TestCase):
         """Xarax's potion of free action (31922) is in the copy of OBJEX.GFF: a Potion of the Cure Serious
         Wounds potion's type and picture with Free Action's power."""
         data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
-        self.assertNotIn(("RDFF", ravager.FREE_ACTION_POTION), gff.read_gff(data))
+        self.assertNotIn(("RDFF", ravobjects.FREE_ACTION_POTION), gff.read_gff(data))
         copy, done = ravager.objects_fixed(data)
-        self.assertIn(ravager.FREE_ACTION_POTION_FIX, done)
+        self.assertIn(ravobjects.FREE_ACTION_POTION_FIX, done)
         chunks = gff.read_gff(copy)
-        item = dataitems.records(chunks[("RDFF", ravager.FREE_ACTION_POTION)])[0][0].data
-        template = dataitems.records(chunks[("RDFF", ravager.POTION_TEMPLATE)])[0][0].data
-        self.assertEqual(struct.unpack_from("<hH", item, 0), (-ravager.FREE_ACTION_POTION, 176))
+        item = dataitems.records(chunks[("RDFF", ravobjects.FREE_ACTION_POTION)])[0][0].data
+        template = dataitems.records(chunks[("RDFF", ravobjects.POTION_TEMPLATE)])[0][0].data
+        self.assertEqual(struct.unpack_from("<hH", item, 0), (-ravobjects.FREE_ACTION_POTION, 176))
         self.assertEqual(struct.unpack_from("<H", item, 0x10)[0], 176)
         self.assertEqual(item[0x0A:0x10] + item[0x12:], template[0x0A:0x10] + template[0x12:])
-        self.assertEqual(chunks[("OJFF", ravager.FREE_ACTION_POTION)], chunks[("OJFF", ravager.POTION_TEMPLATE)])
-        self.assertNotIn(ravager.FREE_ACTION_POTION_FIX, ravager.objects_fixed(data, {ravager.FREE_ACTION_POTION_FIX})[1])
+        self.assertEqual(chunks[("OJFF", ravobjects.FREE_ACTION_POTION)], chunks[("OJFF", ravobjects.POTION_TEMPLATE)])
+        self.assertNotIn(ravobjects.FREE_ACTION_POTION_FIX, ravager.objects_fixed(data, {ravobjects.FREE_ACTION_POTION_FIX})[1])
 
     def test_crystal_rod_picture(self):
         """The crystal rod (30046) has an item record and no picture in the game; the copy gives it the rod's."""
         data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
         game_chunks = gff.read_gff(data)
-        self.assertIn(("RDFF", ravager.CRYSTAL_ROD), game_chunks)
-        self.assertNotIn(("OJFF", ravager.CRYSTAL_ROD), game_chunks)
+        self.assertIn(("RDFF", ravobjects.CRYSTAL_ROD), game_chunks)
+        self.assertNotIn(("OJFF", ravobjects.CRYSTAL_ROD), game_chunks)
         copy, done = ravager.objects_fixed(data)
-        self.assertIn(ravager.CRYSTAL_ROD_FIX, done)
+        self.assertIn(ravobjects.CRYSTAL_ROD_FIX, done)
         chunks = gff.read_gff(copy)
-        self.assertEqual(chunks[("OJFF", ravager.CRYSTAL_ROD)], game_chunks[("OJFF", ravager.ROD_PICTURE)])
+        self.assertEqual(chunks[("OJFF", ravobjects.CRYSTAL_ROD)], game_chunks[("OJFF", ravobjects.ROD_PICTURE)])
 
     def test_walkthrough_program_fixes(self):
         """The damage routine's halving branches as Shattered Lands' does (jnz: a spell all of the kinds
@@ -876,7 +876,7 @@ class GameFileTests(unittest.TestCase):
     def test_manual_check_decodes(self):
         """The copy's GPL 331 still decodes whole, and starts with the right answer's settings."""
         from dsloader import gpl
-        data, _ = ravager.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        data, _ = ravscripts.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
         scripts, types = gpl.load_scripts(data)
         ops = gpl.decode(scripts[("GPL ", 331)], types)
         self.assertEqual([(o.code, o.args) for o in ops[1:5]],

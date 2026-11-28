@@ -22,7 +22,7 @@ if [ -n "$RAV_LOADER" ]; then   # the Loader's way: its copies (dsloader.ravager
   python3 - "$F" "$REPO/obsidian-edition/dos" "${RAV_SL-$GAME}" >> "$C" <<'PY' || exit 1
 import sys, os
 sys.path.insert(0, os.path.join(sys.argv[2], '..'))
-from dsloader import ravager
+from dsloader import ravager, ravscripts
 sl = sys.argv[3] if len(sys.argv) > 3 and os.path.isfile(os.path.join(sys.argv[3], 'SEGOBJEX.GFF')) else None
 problem = ravager.prepare(sys.argv[1], sys.argv[2], {}, sl)   # (the new items with Shattered Lands' pictures: $GAME's, RAV_SL= none)
 if problem: sys.exit('ravager.prepare: ' + problem)
@@ -37,7 +37,7 @@ if skip:
         if p.name in skip:
             assert data[p.offset:p.offset + len(p.replacement)] == p.replacement, p.name
             data[p.offset:p.offset + len(p.original)] = p.original; skip.remove(p.name)
-    gone = [s for s in skip if s in ravager.script_fix_names()]   # (a script fix: GPLDAT2.GFF without it)
+    gone = [s for s in skip if s in ravscripts.script_fix_names()]   # (a script fix: GPLDAT2.GFF without it)
     if gone or small:
         ravager.write_scripts(sys.argv[1], os.path.join(sys.argv[2], ravager.SCRIPT_COPY), set(gone) | small)
         skip = [s for s in skip if s not in gone]

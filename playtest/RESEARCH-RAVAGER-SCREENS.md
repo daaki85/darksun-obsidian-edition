@@ -222,7 +222,9 @@ add bx,..; <op> es:[bx+N]`) matches the fields where a running game has nothing 
 routine ends at 9A4FEh (SL's 8C1A1h); the box has an INFO button at the right of its last row, so a line
 drawn there must stay short. **Opening a box**: I (inventory), a portrait on the left for the member, a
 right click on the item (Ar'anda's left hand at game 174,92, chest 174,67); a second right click closes
-it. The material to-hit routine is 1D401h (SL's 5EB31h), the same table.
+it. **Using an item's power** (the powerstone, a fruit): its box from the pack's first cell (196,28) has the
+power's icon at about 289,20: point (`ravclick.py 289 20 none`), then a slow press (0.2 s); the box shuts and
+the power works (2026-11-28, logs/2026-11-28-ravager-item-powers.md). The material to-hit routine is 1D401h (SL's 5EB31h), the same table.
 
 **Its inventory panel** (2026-11-20, logs/2026-11-20-ravager-inventory.md): SL's code at the same
 distances, ending the weapon lines at 91286h (SL's 6F6BFh); the thief tables at load + 449Bh (race rows
