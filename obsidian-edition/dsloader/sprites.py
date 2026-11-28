@@ -35,6 +35,7 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 from . import art, classoutfits, figures, game, gff, greyhair, halfelf, spritegear as sg, spriteparts as sp
 from .game import GameData
+from .files import find_file
 
 BMP = "BMP "  # (the pictures' chunk type, in the copy's index: gff.CopyIndex)
 SPRITE_BASE = 2450  # (pairs: object 300's walking picture 2450, its combat one 2451, ...)
@@ -519,8 +520,8 @@ class Dresser:
     def for_game(cls, gd: GameData, game_dir: Optional[str], copy_file: Optional[str] = None) -> Optional["Dresser"]:
         """A Dresser from the game's own files (the objects and the palette), or None."""
         from .gff import GffError, read_gff
-        objects = art._find(game_dir, "SEGOBJEX.GFF") if game_dir else None
-        gpl = art._find(game_dir, "GPLDATA.GFF") if game_dir else None
+        objects = find_file(game_dir, "SEGOBJEX.GFF") if game_dir else None
+        gpl = find_file(game_dir, "GPLDATA.GFF") if game_dir else None
         if not objects or not gpl:
             return None
         try:

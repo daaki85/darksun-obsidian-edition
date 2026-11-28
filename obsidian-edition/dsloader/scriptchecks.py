@@ -13,6 +13,7 @@ import struct
 from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from . import gff, gpl
+from .files import find_file
 
 ABILITIES = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
 ABILITY_FIELDS = {23 + n: n for n in range(6)}  # an object's fields 23 to 28: STR to CHA
@@ -237,6 +238,6 @@ def game_scripts() -> str:
     from . import launch
     try:
         folder = launch.find_game_dir()
-        return (launch._find_file(folder, "GPLDATA.GFF") or "") if folder else ""
+        return (find_file(folder, "GPLDATA.GFF") or "") if folder else ""
     except OSError:
         return ""

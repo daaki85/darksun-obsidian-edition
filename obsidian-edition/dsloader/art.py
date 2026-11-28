@@ -30,6 +30,7 @@ import struct
 from typing import Dict, List, Optional, Tuple
 
 from .gff import GffError, read_gff
+from .files import find_file
 
 Pixels = List[List[Optional[Tuple[int, int, int]]]]  # rows of RGB, None where clear
 
@@ -46,16 +47,6 @@ def figure_id(race: int, sex: int) -> Optional[int]:
         return FIGURE_FIRST + (race - 1) * 2 + (1 if sex == 2 else 0)
     if race in (7, 8):
         return FIGURE_FIRST + 2 * FIGURE_RACES_WITH_SEXES + (race - 7)
-    return None
-
-
-def _find(folder: str, name: str) -> Optional[str]:
-    try:
-        for entry in os.listdir(folder):
-            if entry.lower() == name.lower():
-                return os.path.join(folder, entry)
-    except OSError:
-        pass
     return None
 
 
@@ -296,7 +287,7 @@ class GameArt:
         if not game_dir:
             return
         for name, load in (("GPLDATA.GFF", self._load_gpl), ("RESOURCE.GFF", self._load_resource)):
-            path = _find(game_dir, name)
+            path = find_file(game_dir, name)
             if not path:
                 continue
             try:

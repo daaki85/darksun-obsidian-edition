@@ -313,8 +313,8 @@ Slay Living does), **Energy Drain** (a life level drawn away by touch, Restore t
 **Symbol of Pain** (wracking pains); a Lifebinder never knows those three either. The Symbols of
 Hopelessness and Persuasion are left to them (a surrender and a charm, as Shattered Lands leaves them
 Cause Fear and Curse), and so are the spells that hurt by the elements, such as Sunstroke, as Shattered
-Lands leaves them Dehydrate and Flame Strike. Restore Youth (and Whirlwind) come with it once
-they are in the sequel.
+Lands leaves them Dehydrate and Flame Strike. Restore Youth is a cosmos spell there too (2026-11-28);
+Whirlwind is the air sphere's in both games, so not a Healer's.
 
 It is taken on the KIT page with WATER marked ([Choosing a kit](#choosing-a-kit));
 after DUAL, offered to a water cleric only, and not to one who was a ranger of
@@ -805,7 +805,7 @@ thief skills, movement and initiative.
 | Arcanist | whole: its spells a level higher, its d3 hit die at creation and a level up (1 a level past 10th) |
 | Battle Mage | whole: its THAC0, expertise, weapons, leather, one slot fewer, its d6 hit die at creation and a level up (2 a level past 10th), casting after a hit |
 | Elementalist | whole: its second sphere's spells and weapons, its slots a level behind |
-| Healer | whole: water only, no weapon in the off hand, the sphere of the cosmos (the sequel's druids' spells; Restore Youth once it is in the sequel), cures 1 more a die, no harming spells |
+| Healer | whole: water only, no weapon in the off hand, the sphere of the cosmos (the sequel's druids' spells and Restore Youth), cures 1 more a die, no harming spells |
 | Crusader | whole: its THAC0, expertise and one slot fewer |
 | Grove Warden | whole |
 | Lifebinder | whole: blunt weapons only, cures a die more, no harming spells |

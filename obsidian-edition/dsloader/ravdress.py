@@ -28,6 +28,7 @@ import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, classoutfits, gff
+from .files import find_file
 
 SKIP = "class_outfits"
 PARTY = range(300, 314)
@@ -146,7 +147,7 @@ class Sources:
             return None
 
         def read(folder, name):
-            path = art._find(folder, name)
+            path = find_file(folder, name)
             if not path:
                 raise OSError(name)
             with open(path, "rb") as f:

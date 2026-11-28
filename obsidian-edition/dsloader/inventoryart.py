@@ -27,6 +27,7 @@ from typing import Dict, List, Optional, Sequence, Tuple
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from . import art, icons
+from .files import find_file
 
 FIRST = 0x6000
 CLEAR = 255  # A painted cutout exposes the parchment. An absent pixel keeps retail art.
@@ -93,7 +94,7 @@ def rav_chunks(sequel, sl_dir, game_dir):
     sequel (GAME_DIR) changes (ravitems.stable_colours). The sequel's own figures are left where no picture
     is (another race's man, the mul, the thri-kreen, a class without one). None without both folders."""
     from . import gff, ravitems
-    path = sl_dir and art._find(sl_dir, "RESOURCE.GFF")
+    path = sl_dir and find_file(sl_dir, "RESOURCE.GFF")
     if not path or not game_dir:
         return {}
     gameart = art.GameArt(sl_dir)

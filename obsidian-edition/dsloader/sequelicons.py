@@ -25,6 +25,7 @@ import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, gff, icons, wotrart
+from .files import find_file
 
 Rows = List[List[Optional[int]]]
 PALETTE = ("PAL ", 1000)
@@ -176,7 +177,7 @@ def read(wotr_resources: Optional[str]) -> Tuple[Dict[str, Rows], Sequence[Tuple
     ({} and [] if it can't be read)."""
     if not wotr_resources:
         return {}, []
-    objex = art._find(os.path.dirname(wotr_resources), wotrart.OBJECTS_FILE)
+    objex = find_file(os.path.dirname(wotr_resources), wotrart.OBJECTS_FILE)
     try:
         with open(objex or "", "rb") as f:
             theirs = gff.read_gff(f.read())

@@ -32,6 +32,7 @@ from typing import Callable, Dict, List, Optional, Sequence, Tuple
 
 from . import game, gamepatch, gff, gpl, pensasks, ravarrows, ravdress, ravfigures, ravportraits, ravspells, ravui, scriptfixes
 from .gamepatch import Patch
+from .files import find_file
 
 WOTR_SIZE = 634416  # DSUN.EXE of the GOG release (1.1)
 PATCHED_EXE = "DSUNLOG2.EXE"
@@ -60,8 +61,7 @@ def _sl(name: str, at: int) -> Patch:
 # as they are, as in SL: the status shown under the portrait (7A41Bh, SL's 71DB6h) and 64108h (SL's 5FCE4h);
 # and the sequel's own 5B2D7h, 5B341h, 84F04h, not SL's. The attack command's three (AMMO_OK_SITES) are the
 # ammo_okay patches.
-_OKAY_TEST = bytes.fromhex("26807f1401")  # cmp byte es:[bx+14h],1
-_OKAY_JUMPS = gamepatch._OKAY_JUMPS
+_OKAY_TEST = bytes.fromhex("26807f1401")  # cmp byte es:[bx+14h],1 (SL's gamepatch.OKAY_TEST at +1Ch)
 AMMO_OK_SITES = ((0x5CA92, 0x74), (0x5CAF7, 0x75), (0x5CB64, 0x74))  # (SL's 5843Fh, 584A4h, 5850Eh)
 NEW_AS_OKAY = ((0x20014, 0x75), (0x20B62, 0x74), (0x20FFD, 0x75), (0x21D6A, 0x75), (0x237E9, 0x74),
                (0x24017, 0x74), (0x243DB, 0x74), (0x59CD2, 0x74), (0x5B605, 0x74), (0x5CA3C, 0x75),
@@ -1092,13 +1092,6 @@ PATCHES: Tuple[Patch, ...] = (
     # as Shattered Lands' (a wand's charges, its last one the wand). DSCLOG2's IB_CHARGES shows no charges on
     # a weapon's box (TYPE_DICE) in step.
     Patch("hit_spends_none", 0x7A92E, bytes.fromhex("7406"), bytes.fromhex("9090")),
-    # A spell of more shots than one (Hold Person, Magical Stone, Hold Undead) is spent after its last shot or on
-    # a cancel (5F0h:B6h(1), 7A843h); a new cast's start (92EA2h) zeroed the shots taken (DS:9BE6h), so casting
-    # again (C, or I for a scroll) before the last shot kept the slot, the scroll or the charge (the walkthrough's
-    # bug; Shattered Lands crosses the USE screen's icons out after a shot). DSCLOG2's MS_SETUP (at the start's
-    # "mov si,[bp+6]") spends the same member's earlier cast first; MS_SPEND (the spender's "cmp byte
-    # [6275h],0FFh") spends a cast cancelled after a shot (the right-click gave 0, 6A061h: Shattered Lands' bug
-    # too, gamepatch's "ms_spend") and marks it spent
     # The intellect devourers as the Monstrous Manual has them (user, 2026-11-28): the game's took no harm from
     # any weapon (class 11) or one under +3 (12); now only a weapon of +3 or better harms one, 1 point a hit, a
     # spell does 1 point a die (energy containment always on), Death Spell slays one a time in four, Power Word
@@ -1112,6 +1105,13 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("devourer_dice", 0x80363, bytes.fromhex("03f80bf6"), _site(DV_DICE_SITE, 4)),
     Patch("devourer_hit", 0x6526A, bytes.fromhex("268907"), _site(DV_HIT_SITE, 3)),
     Patch("devourer_death", 0x86EC7, bytes.fromhex("6668ffff1027"), _site(DV_KILL_SITE, 6)),
+    # A spell of more shots than one (Hold Person, Magical Stone, Hold Undead) is spent after its last shot or on
+    # a cancel (5F0h:B6h(1), 7A843h); a new cast's start (92EA2h) zeroed the shots taken (DS:9BE6h), so casting
+    # again (C, or I for a scroll) before the last shot kept the slot, the scroll or the charge (the walkthrough's
+    # bug; Shattered Lands crosses the USE screen's icons out after a shot). DSCLOG2's MS_SETUP (at the start's
+    # "mov si,[bp+6]") spends the same member's earlier cast first; MS_SPEND (the spender's "cmp byte
+    # [6275h],0FFh") spends a cast cancelled after a shot (the right-click gave 0, 6A061h: Shattered Lands' bug
+    # too, gamepatch's "ms_spend") and marks it spent
     Patch("ms_setup", 0x92EA7, bytes.fromhex("8b7606"), _site(MS_SETUP_SITE, 3)),
     Patch("ms_spend", 0x7A846, bytes.fromhex("803e7562ff"), _site(MS_SPEND_SITE, 5)),
     # Waters of Life as Shattered Lands' Water of Life and the manual have it: the creature's wounds pass to the
@@ -1248,12 +1248,11 @@ PATCHES: Tuple[Patch, ...] = (
     # still Okay (SL's AMMO_OK_SITES) DSCLOG2's AMMO_OKAY (site 219), their jumps New as Okay's
     Patch("ammo_cap", 0x5D031, bytes.fromhex("8b46f88946f6"), _site(217, 6)),
     Patch("ammo_turn", 0x5D32C, bytes.fromhex("3b46f6"), _site(218, 3)),
-    *(Patch(f"ammo_okay_{n}", at, _OKAY_TEST + bytes((jump,)), _site(219, 5) + bytes((_OKAY_JUMPS[jump],)))
+    *(gamepatch.ammo_okay(n, at, jump, _site(219, 5), _OKAY_TEST)
       for n, (at, jump) in enumerate(AMMO_OK_SITES, 1)),
     # ... a character not yet played (New, 0 at the creature's +14h, made Okay as the game starts) left out of
     # the game's tests for Okay: the inventory's thief skills all 0, for one (SL's new_okay_*: NEW_AS_OKAY)
-    *(Patch(f"new_okay_{at:x}", at, _OKAY_TEST + bytes((jump,)), _OKAY_TEST + bytes((_OKAY_JUMPS[jump],)))
-      for at, jump in NEW_AS_OKAY),
+    *(gamepatch.new_as_okay(at, jump, _OKAY_TEST) for at, jump in NEW_AS_OKAY),
     # ... and the scripts' buffer (73318h, SL's script_buffer at 6A692h, the same routine): "push dword 10000",
     # its size, made gamepatch.SCRIPT_BUFFER. The sequel's largest script is 9985 bytes (GPL 202): one mended
     # past 10000 would end with "BAD GPL EXIT"
@@ -1473,19 +1472,9 @@ class RavagerError(Exception):
     pass
 
 
-def _find_file(folder: str, name: str) -> Optional[str]:
-    try:
-        for entry in os.listdir(folder):
-            if entry.lower() == name.lower():
-                return os.path.join(folder, entry)
-    except OSError:
-        pass
-    return None
-
-
 def is_wotr_dir(folder: Optional[str]) -> bool:
     """FOLDER holds Wake of the Ravager (its DSUN.EXE the GOG release's size)."""
-    exe = folder and _find_file(folder, "DSUN.EXE")
+    exe = folder and find_file(folder, "DSUN.EXE")
     try:
         return bool(exe) and os.path.getsize(exe) == WOTR_SIZE
     except OSError:
@@ -1506,7 +1495,7 @@ def find_dir(sl_dir: Optional[str] = None, given: Optional[str] = None) -> Optio
 def write_patched(game_dir: str, dest: str, skip=frozenset()) -> None:
     """DSUNLOG2.EXE: the sequel's DSUN.EXE with PATCHES (but those named in SKIP; ravportraits.SKIP names its
     own)."""
-    source = _find_file(game_dir, "DSUN.EXE")
+    source = find_file(game_dir, "DSUN.EXE")
     if not source:
         raise RavagerError(f"no DSUN.EXE in {game_dir}")
     if ravportraits.SKIP in skip:
@@ -1598,7 +1587,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         return {("ICON", icons.PICK_ICON): art.plnr_frames([icons.rav_pick_icon(earth)])}
 
     def portraits(chunks):
-        source = game_dir and _find_file(game_dir, SCRIPT_FILE)
+        source = game_dir and find_file(game_dir, SCRIPT_FILE)
         scripts = None
         if source:
             with open(source, "rb") as f:
@@ -1650,7 +1639,7 @@ def write_resources(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional
     """RESOURCE.GFF's copy with the spell fixes, kit pages and weapon window (resources_fixed, the weapons'
     pictures from the game's OBJEX.GFF) and the new spells (their icons from Shattered Lands' SL_DIR),
     written to DEST unless already so; the fixes applied."""
-    source = _find_file(game_dir, OBJECTS_FILE)
+    source = find_file(game_dir, OBJECTS_FILE)
     objects = None
     if source:
         with open(source, "rb") as f:
@@ -1883,13 +1872,9 @@ def text_repairs(script: int, code: bytes) -> List[scriptfixes.Repair]:
         raise RavagerError(f"{SCRIPT_FILE}'s script {script} is not as its text fixes expect ({e})")
 
 
-def _text_name(script: int, at: int) -> str:
-    return scriptfixes.text_name(script, at)
-
-
 def script_fix_names() -> List[str]:
     """Every script fix's name (SCRIPT_FIXES', SCRIPT_DETOURS' and TEXT_FIXES'), as a copy's SKIP takes them."""
-    return list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS] + [_text_name(t[0], t[1]) for t in TEXT_FIXES]
+    return list(SCRIPT_FIXES) + [r.what for r in SCRIPT_DETOURS] + [scriptfixes.text_name(t[0], t[1]) for t in TEXT_FIXES]
 
 
 def script_key(chunk) -> Tuple[str, int]:
@@ -1917,7 +1902,7 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
     from . import icons
     added: Dict[Tuple[str, int], bytes] = {}
     detours = [r for r in SCRIPT_DETOURS if r.what not in skip]
-    texts = [t for t in TEXT_FIXES if _text_name(t[0], t[1]) not in skip]
+    texts = [t for t in TEXT_FIXES if scriptfixes.text_name(t[0], t[1]) not in skip]
     if detours or texts:
         chunks = gff.read_gff(bytes(out))
         for number in sorted({r.script for r in detours} | {t[0] for t in texts}):
@@ -1946,7 +1931,7 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
 
 
 def _write_copy(game_dir: str, name: str, dest: str, fixed, skip) -> List[str]:
-    source = _find_file(game_dir, name)
+    source = find_file(game_dir, name)
     if not source:
         raise RavagerError(f"no {name} in {game_dir}")
     with open(source, "rb") as f:
@@ -2303,14 +2288,21 @@ def free_action_potion(chunks: gff.Chunks) -> gff.Chunks:
 # record's +0Fh (ravlog.CREATURE_RESIST). The patch "devourer_class" makes the class's mask 0.
 DEVOURER_CLASS = 17
 DEVOURER_FIX = "devourers"
-DEVOURER_NAMES = (b"Int.Devourer", b"Int. Devourer")
+DEVOURER_PREFIX = b"Int."  # (DSCLOG2's DV_NAME, which DV_IS compares: the start of both names the sequel gives
+# them, "Int.Devourer" and "Int. Devourer", and of no other creature's)
+
+
+def is_devourer(rec: bytes) -> bool:
+    """Whether REC (a creature record, the file's or the game's in memory) is an intellect devourer: by its
+    name, as DSCLOG2's DV_IS knows one."""
+    name_at = creature_field(game.CREATURE_NAME)
+    return len(rec) >= CREATURE_SIZE and rec[name_at:name_at + len(DEVOURER_PREFIX)] == DEVOURER_PREFIX
 
 
 def devourer_objects(chunks: gff.Chunks) -> gff.Chunks:
     """The RDFF chunks of CHUNKS (OBJEX.GFF's) holding an intellect devourer, its creature record's resistance
     class made DEVOURER_CLASS."""
     from . import dataitems
-    name_at = creature_field(game.CREATURE_NAME)
     out: gff.Chunks = {}
     for (kind, obj), data in chunks.items():
         if kind != "RDFF":
@@ -2321,8 +2313,7 @@ def devourer_objects(chunks: gff.Chunks) -> gff.Chunks:
             continue
         changed = False
         for i, rec in enumerate(recs):
-            if len(rec.data) == CREATURE_SIZE and rec.data[name_at:name_at + 16].split(b"\0", 1)[0] in DEVOURER_NAMES \
-                    and rec.data[0x0F] != DEVOURER_CLASS:
+            if len(rec.data) == CREATURE_SIZE and is_devourer(rec.data) and rec.data[0x0F] != DEVOURER_CLASS:
                 rec_data = bytearray(rec.data)
                 rec_data[0x0F] = DEVOURER_CLASS
                 recs[i] = rec._replace(data=bytes(rec_data))
@@ -2346,6 +2337,15 @@ def crystal_rod_picture(chunks: gff.Chunks) -> gff.Chunks:
     if ("OJFF", CRYSTAL_ROD) in chunks or ("RDFF", CRYSTAL_ROD) not in chunks or ("OJFF", ROD_PICTURE) not in chunks:
         return {}
     return {("OJFF", CRYSTAL_ROD): chunks[("OJFF", ROD_PICTURE)]}
+
+
+
+# The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
+# there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
+# rod's picture
+OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
+    (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
+    (CRYSTAL_ROD_FIX, crystal_rod_picture))
 
 
 def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = None,
@@ -2390,18 +2390,11 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if retyped:  # (Dragonsbane of SL's metal: RAV_OBJECT_TYPES; its copy of the type weighed below)
         new.update(retyped)
         done.append("object_types")
-    potion = {} if FREE_ACTION_POTION_FIX in skip else free_action_potion(chunks)
-    if potion:  # (Xarax's potion of free action: FREE_ACTION_POTION)
-        new.update(potion)
-        done.append(FREE_ACTION_POTION_FIX)
-    devourers = {} if DEVOURER_FIX in skip else devourer_objects(chunks)
-    if devourers:  # (the intellect devourers' resistance class: DEVOURER_CLASS)
-        new.update(devourers)
-        done.append(DEVOURER_FIX)
-    rod = {} if CRYSTAL_ROD_FIX in skip else crystal_rod_picture(chunks)
-    if rod:  # (the crystal rod's picture: CRYSTAL_ROD)
-        new.update(rod)
-        done.append(CRYSTAL_ROD_FIX)
+    for name, mend in OBJECT_MENDS:  # (the objects' own fixes, each named in DONE where it changed something)
+        made = {} if name in skip else mend(chunks)
+        if made:
+            new.update(made)
+            done.append(name)
     if added and "transfer_items" not in skip:
         new.update({k: v for k, v in added.items() if k[0] in ravitems.OBJECT_KINDS})
         done.append("transfer_items")
@@ -2559,18 +2552,14 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
     books = ravspells.SKIP not in skip  # (the new spells' spellbooks with their switch: ravgear.BOOKS)
     gear = (lambda chunks: ravgear.from_files(chunks, sl_dir, game_dir, books)) if sl_dir else None
     arrows = (lambda chunks: ravarrows.from_files(chunks, sl_dir, game_dir)) if sl_dir else None
-    resource_path = _find_file(game_dir, RESOURCE_FILE)
+    resource_path = find_file(game_dir, RESOURCE_FILE)
 
-    def funnel(objects):
-        from glob import glob
+    def funnel(objects):  # (Whirlwind's funnel in the colours every region keeps: whirlart)
         from . import ravitems, whirlart
         with open(resource_path, "rb") as f:
             resources = gff.read_gff(f.read())
-        regions = []
-        for path in sorted(glob(os.path.join(game_dir, "RGN*.GFF"))):
-            with open(path, "rb") as f:
-                regions.extend(v for (kind, _), v in gff.read_gff(f.read()).items() if kind == "PAL ")
-        return whirlart.chunks(objects, ravitems.stable_colours(resources, regions), picture=whirlart.OBJECT)
+        stable = ravitems.stable_colours(resources, ravitems.region_palettes(game_dir))
+        return whirlart.chunks(objects, stable, picture=whirlart.OBJECT)
 
     art = funnel if resource_path else None
 
@@ -2585,7 +2574,7 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset()) -> List[str]:
     """GPLDATA.GFF's copy with the script fixes and the smaller portraits (script_fixed, their colours from
     the game's RESOURCE.GFF), written to DEST unless already so; the fixes applied."""
     palette = None
-    source = _find_file(game_dir, RESOURCE_FILE)
+    source = find_file(game_dir, RESOURCE_FILE)
     if source:
         from . import art
         try:
@@ -2617,7 +2606,7 @@ def write_regions(game_dir: str, dos_dir: str, skip=frozenset()) -> List[str]:
     done: List[str] = []
     for name, copy in ravfigures.REGIONS.items():
         dest = os.path.join(dos_dir, copy)
-        made = _write_copy(game_dir, name, dest, regions_fixed(name), skip) if _find_file(game_dir, name) else []
+        made = _write_copy(game_dir, name, dest, regions_fixed(name), skip) if find_file(game_dir, name) else []
         if not made:
             try:
                 os.remove(dest)
@@ -2648,7 +2637,7 @@ def skipped(settings: dict) -> frozenset:
         | (frozenset() if pace else frozenset(gamepatch.STEADY_PACE)) \
         | (frozenset() if screens else {ravui.SKIP}) \
         | (frozenset() if kept else frozenset(gamepatch.EFFECTS_KEPT)) | (frozenset() if items else {"new_items"}) \
-        | (frozenset() if spells else {ravspells.SKIP, "ww_setup", "ww_gate", "ww_draw", ravspells.SPHERES_SKIP})
+        | (frozenset() if spells else {ravspells.SKIP, *ravspells.SWITCHED_PATCHES})
 
 
 def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] = None) -> Optional[str]:
@@ -2675,7 +2664,7 @@ def write_pointer(dos_dir: str, sl_dir: Optional[str]) -> bool:
     its plain arrow."""
     from . import scenepointer
     dest = os.path.join(dos_dir, scenepointer.POINTER_FILE)
-    if sl_dir and scenepointer.write_pointer(_find_file(sl_dir, "RESOURCE.GFF"), _find_file(sl_dir, "GPLDATA.GFF"), dest):
+    if sl_dir and scenepointer.write_pointer(find_file(sl_dir, "RESOURCE.GFF"), find_file(sl_dir, "GPLDATA.GFF"), dest):
         return True
     try:
         os.remove(dest)
@@ -2686,7 +2675,7 @@ def write_pointer(dos_dir: str, sl_dir: Optional[str]) -> bool:
 
 def cd_image(game_dir: str) -> Optional[str]:
     """The CD's sheet GOG's config mounts (game.ins, beside game.gog: mounted as F: here)."""
-    return _find_file(game_dir, "game.ins")
+    return find_file(game_dir, "game.ins")
 
 
 def cd_sheet(game_dir: str, path: str) -> Optional[str]:
@@ -2706,7 +2695,7 @@ def cd_sheet(game_dir: str, path: str) -> Optional[str]:
                     name, after = rest[1:].split('"', 1)
                     found = game_dir
                     for part in name.replace("\\", "/").split("/"):
-                        found = found and _find_file(found, part)
+                        found = found and find_file(found, part)
                     if not found:
                         return None
                     line = f'FILE "{os.path.abspath(found)}"{after}'

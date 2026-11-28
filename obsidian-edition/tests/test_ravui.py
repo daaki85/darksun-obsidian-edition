@@ -11,6 +11,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import art, gff, icons, ravager, ravui  # noqa: E402
+from dsloader.files import find_file
 
 SL = os.environ.get("DSUN_SL")
 WOTR = os.environ.get("DSUN_WOTR")
@@ -108,7 +109,7 @@ class MadeTests(unittest.TestCase):
 class GameFileTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        with open(ravager._find_file(WOTR, ravager.RESOURCE_FILE), "rb") as f:
+        with open(find_file(WOTR, ravager.RESOURCE_FILE), "rb") as f:
             cls.data = f.read()
         cls.stock = gff.read_gff(cls.data)
         cls.made = ravui.chunks(cls.stock, SL, WOTR)
@@ -122,7 +123,7 @@ class GameFileTests(unittest.TestCase):
 
     def test_in_the_colours_every_region_keeps(self):
         from dsloader import ravitems
-        stable = {c for c, _ in ravitems.stable_colours(self.stock, ravui.region_palettes(WOTR))} - ravui.KEPT
+        stable = {c for c, _ in ravitems.stable_colours(self.stock, ravitems.region_palettes(WOTR))} - ravui.KEPT
         for key, chunk in self.made.items():
             for i in range(struct.unpack_from("<H", chunk, 4)[0]):
                 used = {p for row in art.decode_frame(chunk, i)[2] for p in row if p is not None}
