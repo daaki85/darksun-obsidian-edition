@@ -59,6 +59,14 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Wake of the Ravager's intellect devourers, the rest of the rulebook** (branch
+`claude/ravager-devourer-rules`). Death Spell slays one a time in four (a d100 in the dice log), Power Word
+Kill always, and Protection from Evil keeps one from touching its wearer. A devourer is now known by its name,
+so a game saved where the devourers already stand gets the rules too (played: +1 swords did nothing, a +3
+blade 1 a hit, Death Spell rolled for two chosen victims, a 2 slain and a 96 spared, Power Word Kill, a blow on a protected Terrannus stopped).
+Magma Blade's hit played: its spell went off and the blade stayed. **Dev:** DSCLOG2's DV_IS, DV_KILL (site 101, patch
+`devourer_death`: Death Spell's own slaying routine), MN_DEVOURER and MN_BAY (dicelog's MANUAL_DEVOURER,
+MANUAL_BAY); DSCLOG2's kit tables `av_heals`, `av_harms` moved to its tail for room.
 **Fixed: spells of several shots, and Wake of the Ravager's intellect devourers** (branch
 `claude/ravager-spell-rules-2`). Hold Person and the like stopped with a right-click after a shot spent no slot,
 **in both games**; in the sequel a recast before the last shot (U, C or I) started it again with fresh shots and

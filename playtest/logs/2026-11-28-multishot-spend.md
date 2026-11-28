@@ -55,3 +55,31 @@ HERE. The hit's charge is the one fixed in `hit_spends_none` (played with Dragon
 it stood, Tab + Return attacked nothing.
 
 **Water:** no new area.
+
+## The devourers' last rules, and Magma Blade's hit (later the same day)
+
+**Under test** (branch `claude/ravager-devourer-rules`): DSCLOG2 knows a devourer by its name now (DV_IS), Death
+Spell's 25% (DV_DEATH), Power Word Kill left as the game has it, Protection from Evil (DV_HIT's MN_BAY). Set-up:
+`start.sh` as before (Thy'rokh an air cleric of 18th), Ar'Anda taught Death Spell and Power Word Kill
+(`ravknow.py 71 18`, `ravknow.py 108 18`), every Draxan's creature renamed "Int.Devourer" with its class left 0
+(`files/2026-11-28-devourer-name.py`: a game saved before the class change, as far as the rules go), and later
+Ar'Anda's and Terrannus's base AC made 10 (`files/2026-11-28-devourer-ac.py`) so blows land.
+
+- **Death Spell** (Ar'Anda, the level-9 page cycles 1, 2, 3, 6, 9: the spell at 175,60, the cone on the
+  devourers). The first two hooks didn't hold: a d100 at the spells' immunity routine (TH_SITE: four rolled,
+  all "no effect" in one run, two slain anyway) and a 0 damage at DV_HIT (two rolled "no effect", both slain).
+  Death Spell slays in its own routine (628h:D9h, 86D9Fh: its 4d20 of hit dice spent by tiers, each victim
+  given 598h:7Fh's 10,000), before the effect routine's call. Hooked there (DV_KILL, 86EC7h): "Dice: 4d20 = 29",
+  two victims chosen, "d100 = 2 ... it works" slain (-70), "d100 = 96 ... no effect" left standing at 70.
+- **Weapons on a class-0 devourer**: Terrannus's Longsword +1, 13 and 16, "takes none of the 29 damage";
+  Gerakis's Dragonsbane +3 "now 57/60 HP (-1: 1 of the 25 rolled)", his +1 sword nothing.
+- **Protection from Evil** (Thy'rokh's 1st-level page, 194,79, on Terrannus's portrait, 120,62): a devourer's
+  lotulis hit him for 10, "Int.Devourer can't touch Terrannus: Protection from Evil keeps an intellect devourer
+  at bay", his HP stayed 52/64.
+- **Power Word Kill** on a devourer of 70 HP: "now 0/70 HP (-70)", killed.
+- **Magma Blade** (Thy'rokh made a druid, `setup.py`'s druid version, though the USE screen still said CLERIC;
+  the level-4 page, 212,79): "Magma Blade on Thy'rokh", the blade in his hand (item 210). Next turn it hit a
+  devourer for 1 and its spell went off ("saving throw vs Mons316 from Thy'rokh ... failed"); the blade still
+  held after (`ravitems.py 2`).
+
+**Water:** no new area.
