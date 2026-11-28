@@ -526,6 +526,9 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
 - **The inventory's bottom icons** (game y 188): 170 View Character, 197 the inventory, 218 USE; on USE and
   EFFECTS the same row, EFFECTS at 120,171; the portraits there 22,25 / 22,71 / 22,117 / 22,165 (the
   inventory) or 70,57 / 120,57 (USE).
+- **An item's picture for a test** (logs/2026-11-28-ravager-item-icons.md): `ravshop.py entity ITEM OBJ` makes an
+  item record show object OBJ (a test edit, never saved). The inventory keeps a picture once drawn, so edit before
+  the member's inventory is first shown (reload, edit, then I).
 
 The [Ravager figure project handoff](logs/2026-11-22-ravager-figure-project.md) indexes the 18-figure review build, its approved knight profiles, the animated comparisons, and the open Soulshard gait revision.
 

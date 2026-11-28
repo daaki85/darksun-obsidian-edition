@@ -365,3 +365,4 @@ schedules and diffs a log made or used.
 | [2026-11-28-ravager-voucher-probe.hex](files/2026-11-28-ravager-voucher-probe.hex) | [The same](2026-11-28-ravager-script-fixes.md): the probe for `ravprobe.py`: the game's voucher sale of 460, then the Loader's capped one |
 | [2026-11-28](2026-11-28-memory-pass-play.md) | The memory pass: both helpers' changes against the old builds, screen for screen |
 | [2026-11-28](2026-11-28-ravager-furniture-319-review.md) | PR #319 review: Mines 1's barrel stack through the new region copy in DSCLOG2's tail, the empty cots, the Alliance red bed joined |
+| [2026-11-28](2026-11-28-ravager-item-icons.md) | The sequel's item pictures matched to Shattered Lands' (`ravicons`): worn pieces, a test edit of 15 items, the shine |

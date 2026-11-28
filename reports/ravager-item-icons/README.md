@@ -3,7 +3,8 @@
 Daaki's ask: compare every Wake of the Ravager item icon with Shattered Lands' and propose, for each,
 **swap** (an SL picture fits), **keep** (it already matches SL's art, or the sequel's own fits) or
 **redraw** (no SL counterpart, and it clashes). The preference is icons that match Shattered Lands.
-**This is a proposal: nothing in the game is changed yet.**
+**Approved and imported (2026-11-28)**: the 62 swaps and the 11 redraws (the mix) are in the Loader's copy of
+the sequel's `OBJEX.GFF` (`dsloader/ravicons.py`, step `item_icons`; DEVELOPMENT-CONTENT.md has how).
 
 ## The result
 
