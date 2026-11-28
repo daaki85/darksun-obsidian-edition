@@ -1515,8 +1515,7 @@ probe_dos_open:
         push ax                 ; (the game's AX, for its own file if there's no copy)
         push ds
         push dx
-        push cs
-        pop ds
+        mov ds, [cs:tail_seg]   ; the Loader's copy paths live in the resident tail
         mov dx, [cs:dos_path]
         pushf
         call far [cs:old21]
@@ -1559,6 +1558,7 @@ copies  db 12, 'RESOURCE.GFF'
         db 10, 'RGN038.GFF'
         dw mines1_copy, 256
         db 0
+section tail
 res_copy db 'D:\RESOURC2.GFF', 0
 gpl_copy db 'D:\GPLDAT2.GFF', 0
 obj_copy db 'D:\OBJEX2.GFF', 0
@@ -1568,6 +1568,7 @@ alliance_copy db 'D:\RGN0332.GFF', 0
 volcano_copy db 'D:\RGN03D2.GFF', 0
 volcano1_copy db 'D:\RGN03E2.GFF', 0
 mines1_copy db 'D:\RGN0382.GFF', 0
+section image
 
 ; ---- SPELL SLOTS ON USE: DSCLOG's PROBE_USE, PROBE_WIN and USE_DRAW ----
 ; The same routines as Shattered Lands' (the USE screen's code is SL's, at other addresses): PROBE_USE
