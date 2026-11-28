@@ -27,7 +27,7 @@ from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
-    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravkitstart, ravspells, ring, rings, \
+    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravspells, ring, rings, \
     gff, shadows, sizes, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
@@ -869,7 +869,7 @@ def monster_lines(gd, creature: int, ac: Optional[int]) -> Tuple[List[str], List
         side = f"MR {mr}" if monsters.look_pixels(f"MR {mr}") <= monsters.SIDE_PIXELS else f"MR{mr}"
         short.insert(0, monsters.LOOK_SIDE + side)
     line = monsters.short_line(d)
-    devourer = rec[CREATURE_RESIST] == ravager.DEVOURER_CLASS or ravager.is_devourer(rec)  # (DSCLOG2's DV_IS)
+    devourer = rec[CREATURE_RESIST] == ravobjects.DEVOURER_CLASS or ravobjects.is_devourer(rec)  # (DSCLOG2's DV_IS)
     if devourer:
         line = "+3 WPN 1/HIT"
     spells = bool(immune & monsters.MAGIC)  # (every spell carries MAGIC: none hurts it)
