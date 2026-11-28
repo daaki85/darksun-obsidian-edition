@@ -1,0 +1,165 @@
+# The redrawn item pictures of Wake of the Ravager (ravicons.REDRAWN): the mod's own art, drawn for the
+# Loader by Claude and Codex (2026-11-28; reports/ravager-item-icons/README.md, "The mix"). Each picture:
+# a line "picture N NAME" (the sequel's BMP number in OBJEX.GFF it replaces), then its rows, a pixel each
+# two hex digits (the sequel's palette number) or ".." (clear).
+
+picture 2389 Life Stealer
+eb ee .. .. .. .. .. .. .. .. .. .. .. .. ..
+.. ec fa ee .. .. .. .. .. .. .. .. .. .. ..
+.. .. 0d fa ee .. .. .. .. .. .. .. .. .. ..
+.. .. .. 0d fa ee .. .. .. .. .. .. .. .. ..
+.. .. .. .. eb fa ee .. .. .. .. .. .. .. ..
+.. .. .. .. .. 0c fa ee .. .. .. .. .. .. ..
+.. .. .. .. .. .. 0b ed ee .. .. e3 .. .. ..
+.. .. .. .. .. .. .. fa ed ee e3 ee .. .. ..
+.. .. .. .. .. .. .. .. fa 9a 9f ee .. .. ..
+.. .. .. .. .. .. .. .. e3 e0 99 ee .. .. ..
+.. .. .. .. .. .. .. e3 ee e6 ed de .. .. ..
+.. .. .. .. .. .. .. .. .. ee e6 c3 de .. ..
+.. .. .. .. .. .. .. .. .. .. .. ee c3 e6 ..
+.. .. .. .. .. .. .. .. .. .. .. .. ee e3 ee
+.. .. .. .. .. .. .. .. .. .. .. .. .. ee ee
+
+picture 812 Stalker Cloak
+.. .. .. 1a 1b 1b 1b .. .. .. .. .. .. .. .. .. .. .. .. .. ..
+.. 1a 1b 1b 1e 1e 1b .. .. .. .. .. .. .. .. .. .. .. .. .. ..
+1a 1b 1b 1e 1e 1b 1e 1b .. .. .. .. .. .. .. .. .. .. .. .. ..
+18 ee ee 1b 1e 1e 1b 1e 1b 1b .. .. .. .. .. .. .. .. .. .. ..
+18 ee ee ee 1b 1b 1e 1b 1e 1e 1b 1b .. .. .. .. .. .. .. .. ..
+1b 18 ee ee ee 1a 1b 1e 1a 1b 1e 1d 1e 1b .. .. .. .. .. .. ..
+.. 1b 1a 18 ee ee ee 1b 1b 1a 1b 1e 1d 1c 1e 1b .. .. .. .. ..
+.. .. .. .. 19 1a ee 1a 1b 1b 19 1b 1e 1e 1c 1e 1b .. .. .. ..
+19 .. .. ee 1b .. 18 ee ee 1e 1b 19 1b 1e 1b 1d 1e 1b .. .. ..
+.. 1b 1a .. 18 19 .. 18 ee 1b 1e 1b 18 1b 1e 1b 1d 1b 1b .. ..
+.. .. .. 18 .. .. .. 1a ee 19 1d 1b 1b 19 1b 1e 1b 1d 1b 1b ..
+.. .. .. 19 .. .. .. 1b ee ee 1b 1e 1b 18 1a 1b 1e ee ee ee ..
+.. .. .. .. 1b .. .. 1a ee ee ee 1d 1e 1b 19 1a ee ee ee ee 19
+.. .. .. .. .. .. 1a 18 ee ee ee 1b 1d 1b 18 1b ee ee ee .. ..
+.. .. .. .. .. .. 18 ee ee ee ee 18 1d 1e 1b ee ee .. .. .. ..
+.. .. .. .. .. 18 ee ee ee .. .. 18 1b 1b 19 .. .. .. .. .. ..
+
+picture 2105 Pants (brown)
+.. .. df df df df df df df df df ..
+.. df da d7 d7 d7 d7 d7 da dd df ..
+.. df dd da da c1 e4 da dd dd df ..
+.. df d7 d7 d7 d7 da da da dd df ..
+df d7 d4 d7 d7 d7 da d7 da da dd df
+df d7 d4 d7 d7 da dd d7 d7 da dd df
+df d7 d4 d7 da dd df d7 d7 da dd df
+df d7 d7 da da dd df d7 d7 da dd df
+df d7 d7 da dd df .. df d7 da dd df
+df d4 d7 da dd df .. df d4 d7 dd df
+df d4 d7 da dd df .. df d7 d4 dd df
+df d7 d4 da dd df .. df d7 da dd df
+df d7 da dd df .. .. df d7 da dd df
+df d7 da dd df .. .. df d7 da dd df
+df da da dd df .. .. df da da dd df
+df df df df df .. .. df df df df df
+
+picture 2298 Pants (green)
+.. .. 7f 7f 7f 7f 7f 7f 7f 7f 7f ..
+.. 7f 74 73 73 73 73 73 74 75 7f ..
+.. 7f 75 74 74 c1 e4 74 75 75 7f ..
+.. 7f 73 73 73 73 74 74 74 75 7f ..
+7f 73 72 73 73 73 74 73 74 74 75 7f
+7f 73 72 73 73 74 75 73 73 74 75 7f
+7f 73 72 73 74 75 7f 73 73 74 75 7f
+7f 73 73 74 74 75 7f 73 73 74 75 7f
+7f 73 73 74 75 7f .. 7f 73 74 75 7f
+7f 72 73 74 75 7f .. 7f 72 73 75 7f
+7f 72 73 74 75 7f .. 7f 73 72 75 7f
+7f 73 72 74 75 7f .. 7f 73 74 75 7f
+7f 73 74 75 7f .. .. 7f 73 74 75 7f
+7f 73 74 75 7f .. .. 7f 73 74 75 7f
+7f 74 74 75 7f .. .. 7f 74 74 75 7f
+7f 7f 7f 7f 7f .. .. 7f 7f 7f 7f 7f
+
+picture 2299 Pants (red)
+.. .. b7 b7 b7 b7 b7 b7 b7 b7 b7 ..
+.. b7 bd bc bc bc bc bc bd be b7 ..
+.. b7 be bd bc c1 e4 bd be be b7 ..
+.. b7 bb bc bc bc bc bd bd be b7 ..
+b7 bc bb bb bc bc bd bc bc bd be b7
+b7 bc bb bc bc bd be bc bc bd be b7
+b7 bc bc bc bd be b7 bb bc bd be b7
+b7 bb bc bd bd be b7 bc bc bd be b7
+b7 bc bc bd be b7 .. b7 bc bd be b7
+b7 bd bc bd be b7 .. b7 bc bc be b7
+b7 bd bb bc bd b7 .. b7 bb bd be b7
+b7 bc bc bd be b7 .. b7 bc bd be b7
+b7 bc bd be b7 .. .. b7 bc bc be b7
+b7 bc bb bd b7 .. .. b7 bc bd be b7
+b7 bc bd be b7 .. .. b7 bb bd be b7
+b7 b7 b7 b7 b7 .. .. b7 b7 b7 b7 b7
+
+picture 2109 Hat (violet)
+.. .. .. .. .. .. .. .. 97 97 .. .. .. .. .. ..
+.. .. .. .. .. .. .. 97 92 97 .. .. .. .. .. ..
+.. .. .. .. .. .. 97 92 93 97 .. .. .. .. .. ..
+.. .. .. .. .. .. 97 92 93 95 97 .. .. .. .. ..
+.. .. .. .. .. 97 92 93 94 95 97 .. .. .. .. ..
+.. .. .. .. .. 97 92 93 94 95 97 .. .. .. .. ..
+.. .. .. .. 97 92 93 93 94 95 97 .. .. .. .. ..
+.. .. .. .. 97 92 93 94 94 95 97 .. .. .. .. ..
+.. .. .. 97 92 93 93 94 95 96 97 .. .. .. .. ..
+.. .. 97 97 96 96 96 96 96 96 96 97 97 .. .. ..
+.. 97 92 92 93 93 93 94 94 94 95 95 96 97 .. ..
+97 92 93 93 93 94 94 94 94 95 95 95 96 96 97 ..
+.. 97 97 96 96 96 96 96 96 96 96 96 96 97 97 ..
+.. .. .. 97 97 97 97 97 97 97 97 97 .. .. .. ..
+
+picture 2297 Hat (green)
+.. .. .. .. .. .. .. 7f 7f 7f 7f 7f .. .. .. ..
+.. .. .. .. .. 7f 7a 7a 7a 79 7a 7c 7f .. .. ..
+.. .. .. .. 7f 7a 79 79 7a 7a 7a 7c 7e 7f .. ..
+.. .. .. 7f 7a 7a 79 7a 7a 7c 7c 7e 7e 7f .. ..
+.. .. .. 7f 79 7a 7a 7a 7c 7c 7e 7e 7e 7f .. ..
+.. .. .. 7f 7c 7c 7a 7c 7c 7e 7e 7e 7e 7f .. ..
+.. .. 7f 7f 7e e6 e6 e4 e6 e6 e6 e6 7e 7f 7f ..
+.. 7f 7a 7a 79 7a 7a 7a 7a 7a 7c 7c 7c 7e 7c 7f
+7f 79 79 7a 7a 7a 7a 7c 7c 7c 7e 7e 7e 7f 7f 7f
+.. 7f 7f 7a 7c 7c 7c 7e 7e 7f 7f 7f 7f .. .. ..
+.. .. .. 7f 7f 7f 7f 7f 7f .. .. .. .. .. .. ..
+
+picture 2300 Hat (red)
+.. .. .. .. .. .. .. b7 b7 b7 b7 b7 .. .. .. ..
+.. .. .. .. .. b7 bc bc bc bb bc bd b7 .. .. ..
+.. .. .. .. b7 bc bb bb bc bc bc bd be b7 .. ..
+.. .. .. b7 bc bc bb bc bc bd bd be be b7 .. ..
+.. .. .. b7 bb bc bc bc bd bd be be be b7 .. ..
+.. .. .. b7 bd bd bc bd bd be be be be b7 .. ..
+.. .. b7 b7 be e6 e6 e4 e6 e6 e6 e6 be b7 b7 ..
+.. b7 bc bc bb bc bc bc bc bc bd bd bd be bd b7
+b7 bb bb bc bc bc bc bd bd bd be be be b7 b7 b7
+.. b7 b7 bc bd bd bd be be b7 b7 b7 b7 .. .. ..
+.. .. .. b7 b7 b7 b7 b7 b7 .. .. .. .. .. .. ..
+
+picture 2106 Sandals
+.. .. .. .. .. .. .. .. .. de de .. .. .. .. ..
+.. .. .. .. .. .. .. .. de .. .. de .. .. .. ..
+.. .. .. .. db db de de .. .. .. .. de .. .. ..
+.. .. .. db .. de db .. de .. .. .. .. de de ..
+.. db db .. .. df da db db db dc dc dd dd df ..
+db .. .. db .. .. df df db db df df df df .. ..
+df d6 d9 d9 d9 da da dc dc df .. .. .. .. .. ..
+.. df df df df df df df df .. .. .. .. .. .. ..
+
+picture 2305 Sandals (violet)
+.. .. .. .. .. .. .. .. .. 95 95 .. .. .. .. ..
+.. .. .. .. .. .. .. .. 95 .. .. 95 .. .. .. ..
+.. .. .. .. 93 93 95 95 .. .. .. .. 95 .. .. ..
+.. .. .. 93 .. 95 93 .. 95 .. .. .. .. 95 95 ..
+.. 93 93 .. .. df da 93 db db dc dc dd dd df ..
+93 .. .. 93 .. .. df df 93 93 df df df df .. ..
+df d6 d9 d9 d9 da da dc dc df .. .. .. .. .. ..
+.. df df df df df df df df .. .. .. .. .. .. ..
+
+picture 2306 Sandals (red)
+.. .. .. .. .. .. .. .. .. bd bd .. .. .. .. ..
+.. .. .. .. .. .. .. .. bd .. .. bd .. .. .. ..
+.. .. .. .. bb bb bd bd .. .. .. .. bd .. .. ..
+.. .. .. bb .. bd bb .. bd .. .. .. .. bd bd ..
+.. bb bb .. .. df da bb db db dc dc dd dd df ..
+bb .. .. bb .. .. df df bb bb df df df df .. ..
+df d6 d9 d9 d9 da da dc dc df .. .. .. .. .. ..
+.. df df df df df df df df .. .. .. .. .. .. ..

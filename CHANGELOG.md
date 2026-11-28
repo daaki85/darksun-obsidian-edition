@@ -59,6 +59,13 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: Wake of the Ravager's item pictures match Shattered Lands'** (#328). Of the 428 pictures of items the
+party carries, 62 of the sequel's own drawings where Shattered Lands has the item (the armour pieces, boots,
+bracers, belt, gloves, plain bow, club, daggers, the obsidian sword and axe, pick, javelins, scroll, bags, SL's
+heirlooms) now show SL's picture, read from the player's own game; magic ones shine in their own colour. 11 the
+sequel alone has (Life Stealer, the pants, hats, sandals and the Stalker Cloak) are redrawn in SL's style
+(Claude's and Codex's drawings mixed). The report: `reports/ravager-item-icons/`. **Dev:** `dsloader/ravicons.py`,
+step `item_icons`.
 **Fixed: Wake of the Ravager's intellect devourers, the rest of the rulebook** (branch
 `claude/ravager-devourer-rules`). Death Spell slays one a time in four (a d100 in the dice log), Power Word
 Kill always, and Protection from Evil keeps one from touching its wearer. A devourer is now known by its name,
