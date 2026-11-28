@@ -5126,7 +5126,7 @@ site_table:
         dw pick_top                        ; 99 SITE_PICK_TOP (93831h: CHOOSE A SPELL's level button: no higher than CR_CAP)
         dw f10_pin                          ; 100 SITE_F10_PIN (1EC36h: F10's standing-still test: a pinned member left where it is)
         dw dv_kill_s                        ; 101 SITE_DV_KILL (86EC7h: Death Spell slays a creature: a devourer's chance)
-        dw site_none                        ; 102 (none here)
+        dw wander_dmg                       ; 102 SITE_WANDER_DMG (85178h: a spell's share of damage, the kinds the creature is guarded from: a Wanderer's fire and cold)
         dw site_none                        ; 103 (none here)
         dw site_none                        ; 104 (none here)
         dw site_none                        ; 105 (none here)
@@ -13090,7 +13090,7 @@ view_material:
 ; the lines take more than a page (EF_COUNT above EF_LINES) shows the next page (EF_NEXT): the window drawn
 ; again as the handler does after an effect's click (its "call 140:60Dh" at 8AC62h with [1431h]), the way
 ; back in a frame the overlay manager can fix up, and out of the handler (8AC6Ah). Else SI [BP+8].
-; What SL's has and this doesn't: a Shinobi's read languages and the game's own party's lines (SL's).
+; What SL's has and this doesn't: the game's own party's lines (SL's).
 EF_CELLS     equ 21                 ; (the upper panel's)
 EF_LINES     equ 5
 EF_CELL_ID   equ 0x2BCD
@@ -13170,6 +13170,7 @@ ef_click:
 ; (EF_LINES_OF). The panel has room for EF_LINES: with more, a page at a time, EF_LINES - 1 of them and EF_MORE
 ; under them; a click on the panel (EF_CLICK) shows the next page, after the last the first again.
 ef_draw:
+        mov [cs:ef_member], ax
         imul ax, ax, SHEET_SIZE
         les bx, [SHEETS_PTR]
         add bx, ax
@@ -13215,6 +13216,10 @@ ef_lines_of:
 .kit:   call kit_at
         jz .kit_next
         call ef_kit_line
+        call ef_line
+        cmp al, KIT_SHINOBI             ; (a Shinobi: its read languages too, which it reads a scroll with:
+        jne .kit_next                   ;   RL_LINE_OF, as DSCLOG's)
+        call rl_line_of
         call ef_line
 .kit_next:
         dec di
@@ -13323,6 +13328,49 @@ own_sky        db 'OPEN SKY SPELLS/PSI', 0
 own_warden     db 'GROVE WARDEN AC', 0
 own_shadow     db 'SHADOW-WALKER', 0
 own_light_line db 'LIGHT ARMOUR CASTING', 0
+
+; RL_LINE_OF: CS:SI the line of party member EF_MEMBER's read languages ("READ LANG. 45%", SH_READ_LANG's
+; chance at its thief level: the one a scroll is read with), as DSCLOG's (which has the Loader's). Others kept.
+rl_line_of:
+        pushad
+        push es
+        mov si, [cs:ef_member]
+        xor ax, ax
+        cmp si, 3
+        ja .num
+        mov ax, si
+        call kit_sheet
+        call sh_sheet_is                ; (AL its thief level)
+        mov ah, 0
+        jne .num
+        call sh_read_lang
+.num:   mov si, rl_line + RL_DIGITS
+        mov bl, 10
+        cmp al, 100
+        jb .two
+        mov word [cs:si], '10'          ; (100: certain)
+        inc si
+        inc si
+        sub al, 100
+        jmp .last
+.two:   cmp al, 10
+        jb .last
+        xor ah, ah
+        div bl
+        add al, '0'
+        mov [cs:si], al
+        inc si
+        mov al, ah
+.last:  add al, '0'
+        mov [cs:si], al
+        mov word [cs:si + 1], '%'       ; (and the 0 after it)
+        pop es
+        popad
+        mov si, rl_line
+        ret
+RL_DIGITS    equ 11
+rl_line      db 'READ LANG. ', 0, 0, 0, 0, 0
+ef_member    dw 0
 
 ; EF_LINE: CS:SI EF_DRAW's next line: counted (EF_INDEX), and put on the panel (EF_PUT) if drawing and on
 ; the page shown. All registers kept. (DSCLOG's.)
@@ -13837,6 +13885,22 @@ kit_sheet_n:
         add bx, ax
         pop ax
         ret
+
+; WANDER_DMG (site 102, "wander_dmg"): "test [bp+0Ch],di" (85178h; SL's WANDER_DMG at 7B56Fh) in the routine
+; giving the share of a spell's damage a creature takes (85052h; [BP-2] the creature, [BP+0Ch] the spell's
+; kinds, DI the kinds its effects guard it from: Resist Fire 2, Resist Cold 4, Protection from Lightning 80h; a
+; spell all of those kinds does half): a Wanderer is guarded from fire and cold, as by Resist Fire and Resist
+; Cold (kits.halves). The test made, its flags into the INT's frame (MS_FLAGS).
+wander_dmg:
+        push ax
+        mov ax, [bp - 2]
+        call cr_is
+        db KIT_WANDERER
+        pop ax
+        jne .test
+        or di, 6
+.test:  test [bp + 0x0C], di
+        jmp ms_flags
 
 ; CR_IS: "call cr_is / db KIT_X": ZF set if creature AX has kit KIT_X awake (KIT_IS); KIT_IS_B the same
 ; for sheet ES:BX. All registers kept.
@@ -24656,8 +24720,8 @@ gear_timeouts dw 0
 ; - CR_PICKS (site 87): "cmp byte [bp-6],0" (6ED55h; 4 bytes) at the spells' routine's end: for a new
 ;   member ([CR_EDITING] -1) given spells ([BP-5]), the spells given are taken back and as many picked on
 ;   the game's CHOOSE A SPELL (688:66h, the level up's), level by level from 1st, each with the pages up
-;   to that level (CR_CAP: PICK_ANY, PICK_PAGE and PICK_TOP heed it); then the psionicists' pop-up (688:61h,
-;   the level up's) for PSI_DUE picks (PSI_MODE: PSI_COUNT, PSI_LIST, PSI_CYCLE, PSI_CLICK). EXIT on
+;   to that level (CR_CAP: PICK_ANY, PICK_PAGE and PICK_TOP heed it). The psionicists' pop-up (688:61h,
+;   the level up's) for PSI_DUE picks comes later, from CR_WEAPONS once DONE has closed the screen (PSI_MODE: PSI_COUNT, PSI_LIST, PSI_CYCLE, PSI_CLICK). EXIT on
 ;   either leaves the rest to the game's own, in spell or table order, less any known (CR_FILL, PSI_FILL).
 ;   The windows are overlay code of their own: the way back is put in a frame the overlay manager can fix
 ;   up, as DUAL_KIT's. Then the compare, its flags back (RETF 2).
@@ -24693,10 +24757,8 @@ cr_picks:
         jmp .psi
 .shinobi:
         call sh_first_spells    ; (a new Shinobi of 6th thief level on: THE SHINOBI'S SPELLS)
-.psi:   call psi_ask
-.back:  mov byte [cs:psi_due], 0
-        mov byte [cs:psi_keep], 0
-        pop bp
+.psi:                           ; (the powers' picks: CR_WEAPONS', once DONE has let go of the screen)
+.back:  pop bp
         pop ax                  ; the way back, as the overlay manager has left it
         pop dx
         mov bx, sp
@@ -25741,7 +25803,15 @@ cr_weapons:
         push word [ss:bx + 34]
         push bp
         mov bp, sp
+        push si
         call wp_ask             ; (SI the member, as the game has it)
+        pop si
+        cmp si, 4
+        jae .picked
+        call psi_ask            ; (its psionic powers: PSI_GRANT's picks, here as DSCLOG's: asked from CR_PICKS,
+.picked:                        ;   with the creation screen still up, the pop-up kept 24 KB of the heap each
+        mov byte [cs:psi_due], 0 ;  time, and the fourth character made closed the game, 2026-11-28)
+        mov byte [cs:psi_keep], 0
         pop bp
         pop ax                  ; the way back, as the overlay manager has left it
         pop dx

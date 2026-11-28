@@ -210,6 +210,7 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
 
 DV_DICE_SITE, DV_HIT_SITE, DV_KILL_SITE = 223, 224, 101  # (the intellect devourers as the rulebook has them: DSCLOG2's DV_HIT)
 MS_SETUP_SITE, MS_SPEND_SITE = 228, 229  # (a recast spends a multi-shot cast: DSCLOG2's MS_SETUP)
+WANDER_DMG_SITE = 102  # (a Wanderer takes half from a spell all fire or all cold, as SL's: DSCLOG2's WANDER_DMG)
 
 
 def _site(number: int, length: int) -> bytes:
@@ -1121,6 +1122,7 @@ PATCHES: Tuple[Patch, ...] = (
     # too, gamepatch's "ms_spend") and marks it spent
     Patch("ms_setup", 0x92EA7, bytes.fromhex("8b7606"), _site(MS_SETUP_SITE, 3)),
     Patch("ms_spend", 0x7A846, bytes.fromhex("803e7562ff"), _site(MS_SPEND_SITE, 5)),
+    Patch("wander_dmg", 0x85178, bytes.fromhex("857e0c"), _site(WANDER_DMG_SITE, 3)),
     # Waters of Life as Shattered Lands' Water of Life and the manual have it: the creature's wounds pass to the
     # caster, who keeps 5 hit points (the sequel's simply heals: it takes poison off and runs Heal's code). The
     # spell switch (656D0h: 81 numbers at the module's CS:28C1h, their handlers 0A2h on) sends 215 to its own

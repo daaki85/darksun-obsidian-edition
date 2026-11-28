@@ -145,8 +145,8 @@ bigger character sheets) as it goes in (a game already running lists it from its
   (with its spells and starting age), and work there nearly all whole: their fight rules, spell slots,
   spells known, PSP costs, hit dice and the gear each forbids or allows (a Ravager's shield and bow are
   refused). The Effects screen names each kit (`KIT: RAVAGER`). A new character takes one from KITS on
-  the creation panel, and a human with no kit is asked for one right after DUAL. The Wanderer works
-  only in part, and the Spellarcher needs Shattered Lands found too: [kit by kit](KITS.md#in-wake-of-the-ravager).
+  the creation panel, and a human with no kit is asked for one right after DUAL. The Spellarcher needs
+  Shattered Lands found too: [kit by kit](KITS.md#in-wake-of-the-ravager).
 - **[Weapon specs](WEAPON-SPECS.md#in-wake-of-the-ravager)** come across and work there, in all twenty-two
   (the sequel's Twohand Sword and Crystal sword are two-handed swords). A new fighter, gladiator or ranger
   picks them on the weapon window after DONE, and its starting weapon becomes a +1 weapon of its first
@@ -413,8 +413,6 @@ and the sequel does not yet, each checked against the Loader's code (2026-11-28)
   (2026-11-27) and its worn gear over them, magic gear glinting (2026-11-29), but not yet a second member with the
   same figure (they share the first's picture, outfit and gear), nor the hair greying with [age](FEATURES.md#ages-and-magical-aging). The party column's and the creation
   screen's small figures wear the outfits too.
-- **[Kits](KITS.md#in-wake-of-the-ravager)**: the Wanderer's half damage from fire and cold (its +3 saves
-  and AC are there), and the Shinobi's READ LANG. line on the Effects screen.
 - **Spells**: Sunstroke's heat (the sequel casts its own Sunstroke).
 - **The [cahulaks](FEATURES.md#cahulaks)' tangle** goes by size alone: Shattered Lands spares the shapeless (a
   shadow, a dust devil, an elemental) and a few creatures by name, the sequel only the half-giants and the
