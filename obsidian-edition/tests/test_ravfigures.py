@@ -156,7 +156,8 @@ class GameFileTests(unittest.TestCase):
             if pic in ravfigures.SHELF_SPACING or pic in ravfigures.FOREST_SETTINGS:
                 continue
             key = ("BMP ", pic)
-            percent = 82 if pic in (3172, 3173, 3174, 3558, 3795, 3796, 3797, 3798) else 66
+            percent = 82 if pic in (1014, 1015, 1016, 3172, 3173, 3174, 3558, 3795, 3796, 3797, 3798) else 66
+            numerator, denominator = (39, 54) if pic == 2217 else (percent, 100)
             states = 2 if pic in ravfigures.OPENABLE else 1
             self.assertEqual(("SCMD", pic) in stock, states == 2, pic)
             self.assertNotIn(("SCMD", pic), package)
@@ -169,7 +170,7 @@ class GameFileTests(unittest.TestCase):
                 self.assertTrue(any(p is not None for row in actual for p in row), pic)
                 for distance, row in enumerate(reversed(actual)):
                     # Nearest source row measured upwards from the unchanged base.
-                    offset = (100 * distance + percent // 2) // percent
+                    offset = (denominator * distance + numerator // 2) // numerator
                     expected = original[h - 1 - offset] if offset < h else [None] * w
                     self.assertEqual(row, expected, (pic, distance))
 
@@ -382,6 +383,23 @@ class GameFileTests(unittest.TestCase):
         struct.pack_into("<hh", custom, 2, 5, 7)
         self.assertNotIn(obj, ravfigures.object_chunks({**stock, obj: bytes(custom)}))
 
+    def test_releasing_kovar_keeps_the_wall_plates_in_place(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        built = ravfigures.object_chunks(stock)
+        obj = ("OJFF", 1017)
+        ax, ay = struct.unpack_from("<bb", stock["SCMD", 1617], 72 + 5)
+        dx, dy = struct.unpack_from("<hh", built[obj], 2)
+        self.assertEqual((232 - dx, 1112 - dy), (224 - ax, 1119 - ay))
+        self.assertEqual(sequelicons.decode(stock["BMP ", 3542]), sequelicons.decode(built["BMP ", 1617], 3))
+        self.assertEqual(built[obj][:2] + built[obj][6:], stock[obj][:2] + stock[obj][6:])
+        self.assertNotIn(obj, ravfigures.object_chunks({**stock, obj: built[obj]}))
+        later = ravfigures.load()
+        later = {**later, "objects": [*later["objects"], (1017, 3542, 1617)]}
+        replacement = ravfigures.object_chunks(stock, later)[obj]
+        self.assertEqual(struct.unpack_from("<H", replacement, ravfigures.PICTURE)[0], 1617)
+        self.assertEqual(replacement[2:6], stock[obj][2:6])
+
     def test_forest_sickbeds_share_the_rails_and_floor_contact(self):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             stock = gff.read_gff(f.read())
@@ -456,7 +474,7 @@ class GameFileTests(unittest.TestCase):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             own = gff.read_gff(f.read())
         made = ravfigures.object_chunks(own, data)
-        self.assertEqual({i for kind, i in made if kind == "OJFF"}, {i for i, _, _ in data["objects"]} | {3530})
+        self.assertEqual({i for kind, i in made if kind == "OJFF"}, {i for i, _, _ in data["objects"]} | {1017, 3530})
         merged = {**own, **made}
         bad = []
         for (kind, pic), script in merged.items():  # (every step of a script the figures bring, on a drawing there is)
