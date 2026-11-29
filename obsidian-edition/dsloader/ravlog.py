@@ -391,6 +391,8 @@ def rav_arrows(template: bytes) -> bytes:
     bow's mate in a Battle Dancer's starting gear (startgear), as Shattered Lands gives it."""
     from . import ravarrows
     return ravarrows.PLAIN_ARROWS
+
+
 RAV_LEATHER = ((game.EQUIP_SLOTS.index("chest"), _rav_item("d6fc00000f2718000f27200000000000000004ff450000")),
                (game.EQUIP_SLOTS.index("arm"), _rav_item("d1fc00000f2714000f27030000000000000004ff450000")),
                (game.EQUIP_SLOTS.index("legs"), _rav_item("ccfc00000f2714000f27400000000000000004ff450000")))
@@ -1289,19 +1291,12 @@ class RavGameData(game.GameData):
             return name
         return super().spell_name(spell)
 
-    def _power_name(self, spell: int) -> str:
-        """SL's way (game.GameData._power_name), the effect a power puts on taken by its name: the sequel numbers
-        its effects its own way (its Paralyzed 69, SL's 34), and EFFECT_NAMES is the sequel's after attach."""
+    def sl_power_effect(self, spell: int) -> Optional[int]:
+        """The effect a power puts on, as Shattered Lands numbers it (the one of the same name: the sequel's
+        Paralyzed is 69, SL's 34; EFFECT_NAMES is the sequel's after attach), so game.GameData._power_name names
+        it as SL's; None for one SL hasn't."""
         effect = game.EFFECT_NAMES.get(self.power_effect(spell), "").lower()
-        sl = next((n for n, name in SL_EFFECT_NAMES.items() if name.lower() == effect), None) if effect else None
-        dice = self._power_dice(spell)
-        harms = " " in dice.strip(" ()")
-        if sl in game.POWER_EFFECT_NAMES:
-            return game.POWER_EFFECT_NAMES[sl] + (dice if harms else "")
-        if harms:
-            kind = dice.strip(" ()").split(" ", 1)[1].split(",")[0]
-            return f"{game.POWER_KIND_NAMES.get(kind, kind).capitalize()} attack{dice}"
-        return f"special attack {spell}{dice}"
+        return next((n for n, name in SL_EFFECT_NAMES.items() if name.lower() == effect), None) if effect else None
 
     def items_readable(self, creature: int) -> bool:
         """Whether a creature's items read as items: each name in the sequel's list, its type in range."""

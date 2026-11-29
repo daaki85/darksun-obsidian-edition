@@ -98,10 +98,10 @@ class GearTests(unittest.TestCase):
             return bytes(rec)
         for kind in (game.SPEED_BOOTS_TYPE, game.ELVEN_CLOAK_TYPE, game.ELVEN_BOOTS_TYPE,
                      game.BACK_GIRDLE_TYPE, game.URNST_GIRDLE_TYPE, game.MR_AMULET_TYPE):
-            self.assertTrue(sprites._magic(item(kind)), kind)
-        self.assertFalse(sprites._magic(item(0x2C)))
-        self.assertTrue(sprites._magic(item(0x2C, plus=1)))
-        self.assertFalse(sprites._magic(item(0x2C, plus=-1)))
+            self.assertTrue(sprites._magic(item(kind), kind), kind)
+        self.assertFalse(sprites._magic(item(0x2C), 0x2C))
+        self.assertTrue(sprites._magic(item(0x2C, plus=1), 0x2C))
+        self.assertFalse(sprites._magic(item(0x2C, plus=-1), 0x2C))
 
     def test_armour_only_where_worn(self):
         """Armour recolours the figure's own clothes (Own.clothes), only where it wore them."""
