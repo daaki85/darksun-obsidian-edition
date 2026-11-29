@@ -256,6 +256,10 @@ class ReadingTests(unittest.TestCase):
             self.assertFalse(quests.save_snapshot(os.path.join(path, "under", "a-file"), 1, reading))
 
 
+# The test saves made in the sewers, past the slave pens' grate (playtest/saves/README.md).
+ESCAPED = {"sewers-entry", "sewers-worshipper", "temple-gate", "warren-gate"}
+
+
 class SaveTests(unittest.TestCase):
     """The test saves (playtest/saves): each gives a reading, and its quests are the pens' and the
     arena's, as far as its README tells."""
@@ -278,7 +282,10 @@ class SaveTests(unittest.TestCase):
                 for part in quests.listing(read):
                     for q in part:
                         self.assertIn(q.area, (quests.ARENA, quests.PENS), q.key)
-                self.assertNotIn("escape", self.keys(name)[1])
+                if name in ESCAPED:  # (down the grate: the escape finished)
+                    self.assertIn("escape", self.keys(name)[1])
+                else:
+                    self.assertNotIn("escape", self.keys(name)[1])
 
     def test_just_out_of_the_arena(self):
         for name in ("pens-after-arena", "pens-kurzak-door", "pens-fire-count4", "pens-new-chest"):
