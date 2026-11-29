@@ -59,6 +59,12 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the dice log after RECALL** (branch `claude/dicelog-recall-hp`). RECALL on the creation screen rolls
+no die, so the dice log said nothing and its last hit points line was the last roll's, not the recalled one the
+character gets. It now gives the recalled roll's lines again (a roll changed by clicks before STORE: its scores and hit
+points in one line), and in Wake of the Ravager, whose hit dice come as level lines, each roll ends with the hit points
+the screen shows. Both games; the Loader only, no helper byte. Played (playtest/logs/2026-11-29-dicelog-recall.md).
+
 **Changed: Gerakis starts with the gythka in his weapon hand** (branch `claude/gerakis-gythka-main-hand`). The
 owner's ask: Shattered Lands' own party's Gerakis (his club made a bone gythka with the half-giants' rule) now has the
 gythka in the right hand, the one the attacks a round count for (1.5x on its DAM line), and the long sword in the

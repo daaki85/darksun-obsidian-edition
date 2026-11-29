@@ -3097,6 +3097,65 @@ class CreationTests(unittest.TestCase):
                           "5 (the better of 5 and 1); Thief d6 per level: 3 (the better of 3 and 3) + "
                           "6 (the better of 1 and 6) = 24, +3 CON 17 on each of 4 dice = 36, / 2 classes = 18"])
 
+    def test_recall(self):
+        """RECALL (rollstore.py) puts a stored roll back with no die: its lines again, once the screen is still;
+        not for a click on a score or the hit points, nor a new class."""
+        log = make_creation()
+        m = log.guest.mem
+        m[DS * 16 + game.CREATION_CREATURE_PTR:DS * 16 + game.CREATION_CREATURE_PTR + 4] = \
+            far(CREATION + game.SHEET_SIZE)  # (the screen up: game.creating)
+        scores_at = CREATION + game.SHEET_SIZE + game.CREATURE_ABILITIES
+
+        def roll(faces, scores, hp, now):
+            for (cls, sides, level), face in zip(((9, 10, 1), (17, 6, 1), (17, 6, 2)), faces):
+                log.describe(entry(raw_for(face, sides), dicelog.DICE_SITE, words(0, 0, 1, sides),
+                                   words(dicelog.CREATION_HP_CALLER, 0x54FA, 1, cls, level),
+                                   parent_code=dicelog.LEVEL_HP_RETURN), now)
+            show(scores, hp)
+            return log._creation_due(now + 1)
+
+        def show(scores, hp):
+            m[scores_at:scores_at + 6] = bytes(scores)
+            struct.pack_into("<h", m, CREATION + game.SHEET_MAX_HP, hp)
+
+        stored = roll((10, 3, 6), (16, 12, 17, 10, 11, 6), 14, 0.0)
+        self.assertEqual(stored, ["Character creation, hit points 14: Fighter d10 per level: 10; Thief d6 per "
+                                  "level: 3 + 6 = 19, +3 CON 17 on each of 3 dice = 28, / 2 classes = 14"])
+        self.assertTrue(roll((2, 1, 1), (9, 13, 17, 8, 9, 10), 6, 2.0))  # (rolled again)
+        show((16, 12, 17, 10, 11, 6), 14)  # (RECALL)
+        self.assertEqual(log._creation_due(4.0), [])  # (not yet still)
+        self.assertEqual(log._creation_due(4.1), [])
+        self.assertEqual(log._creation_due(4.5),
+                         ["Character creation: RECALL puts back the stored roll, as it was rolled:"] + stored)
+        self.assertEqual(log._creation_due(5.0), [])  # (once)
+        show((16, 12, 17, 10, 11, 7), 14)  # a click on CHA, then back: no recall
+        show((16, 12, 17, 10, 11, 6), 14)
+        self.assertEqual([log._creation_due(t) for t in (6.0, 7.0)], [[], []])
+        show((16, 12, 17, 10, 11, 6), 15)  # the hit points clicked
+        self.assertEqual([log._creation_due(t) for t in (8.0, 9.0)], [[], []])
+        show((17, 12, 16, 10, 11, 6), 20)  # a roll changed by clicks before STORE, RECALLed
+        self.assertEqual([log._creation_due(t) for t in (10.0, 11.0)],
+                         [[], ["Character creation: RECALL puts back the stored roll: STR 17, DEX 12, CON 16, INT 10, "
+                               "WIS 11, CHA 6; the six add up to 72; hit points 20"]])
+        m[CREATION + game.SHEET_CLASSES] = 4  # a new class: no recall
+        show((16, 12, 17, 10, 11, 6), 14)
+        self.assertEqual([log._creation_due(t) for t in (12.0, 13.0)], [[], []])
+        m[DS * 16 + game.CREATION_CREATURE_PTR:DS * 16 + game.CREATION_CREATURE_PTR + 4] = far(0)  # (the screen left)
+        self.assertEqual(log._creation_due(14.0), [])
+        self.assertFalse(log._creation_rolls)
+
+    def test_hit_points_shown_without_creation_dice(self):
+        """Scores rolled with no hit die seen as the creation screen's (the sequel's come as level lines): the
+        hit points the screen shows follow them, so a RECALL gives them too."""
+        log = make_creation()
+        m = log.guest.mem
+        m[DS * 16 + game.CREATION_CREATURE_PTR:DS * 16 + game.CREATION_CREATURE_PTR + 4] = far(CREATION + game.SHEET_SIZE)
+        at = CREATION + game.SHEET_SIZE + game.CREATURE_ABILITIES
+        m[at:at + 6] = bytes((16, 9, 19, 10, 11, 6))
+        struct.pack_into("<h", m, CREATION + game.SHEET_MAX_HP, 54)
+        ability_rolls(log, 0, [(1, 2, 2, 2), (4, 4, 2, 1), (3, 3, 2, 1), (4, 3, 2, 1)])
+        self.assertEqual(log.creation_lines()[-1], "Character creation, hit points 54")
+
     def test_random_name(self):
         log = make_creation()
         e = entry(raw_for(16, 33), dicelog.DICE_SITE, words(0, 0, 1, 33), parent_code=dicelog.RANDOM_NAME_RETURNS[0])

@@ -24,7 +24,7 @@ import struct
 import sys
 import threading
 import time
-from collections import Counter, deque
+from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
@@ -207,6 +207,7 @@ LEVEL_HP_RETURNS = (LEVEL_HP_RETURN, bytes.fromhex("83c404cdbac45efc268a"))
 CREATION_HP_CALLER = 0x0232
 CREATION_HP_WAIT = 0.3  # seconds after the last hit point roll before the total is shown
 CREATION_TUMBLE = 1.0  # seconds after the creation die's last 4d4 that missed rolls go unmentioned
+CREATION_KEPT = 64  # the creation screen's rolls kept for RECALL (rollstore.py): each roll's lines, by what it showed
 # ... and in the handler for spells with rules of their own (its arguments: caster, target, ...,
 # spell at +0Eh): code after its dice calls -> what the roll is and what the game adds
 SPELL_HANDLER_RETURNS = (
@@ -736,6 +737,12 @@ class DiceLog:
         self._tries_seq: Optional[int] = None  # DSCLOG's count of creation 4d4s at the last look
         self._tries_new = False  # ... and whether it has moved since the lines were last given
         self._tries_at = -CREATION_TUMBLE  # ... and when it last moved
+        # RECALL (rollstore.py) puts a stored roll back without a die: the rolls logged on this visit to the
+        # screen, their lines by what the screen showed (_creation_shown), what it showed when last looked at,
+        # and a change seen but not yet still for CREATION_HP_WAIT (what, since when)
+        self._creation_rolls: "OrderedDict[tuple, List[str]]" = OrderedDict()
+        self._creation_seen: Optional[tuple] = None
+        self._recall_due: Optional[Tuple[tuple, float]] = None
         self._hp: Dict[int, int] = {}  # creature index -> HP at the last look
         self._hp_who: Dict[int, Tuple[int, bytes]] = {}  # creature index -> (combatant, its record's name) at the last look
         self._spell_until = 0.0  # HP changes before this are a spell's doing
@@ -1723,10 +1730,11 @@ class DiceLog:
         return []
 
     def _creation_due(self, now: float) -> List[str]:
-        if (self._creation_hp or self._creation_abilities or self._tries_new) \
-                and now - self._creation_hp_at >= CREATION_HP_WAIT:
-            return self.creation_lines()
-        return []
+        """The creation screen's lines: a roll's once the die is still, else a RECALL's (_creation_recall)."""
+        if self._creation_hp or self._creation_abilities or self._tries_new:
+            self._recall_due = None  # (the die rolled: its own lines come)
+            return self.creation_lines() if now - self._creation_hp_at >= CREATION_HP_WAIT else []
+        return self._creation_recall(now)
 
     def _changes(self, now: float) -> List[str]:
         """Hit points, PSP and abilities changed (always read, to keep up), said unless a game is
@@ -4482,7 +4490,65 @@ class DiceLog:
                 out.append(f"Character creation: the six scores add up to {sum(shown)}")
         if shown is not None:
             self._creation_con = shown[2]
-        return out + self.creation_hp_lines()
+        hp_lines, shot = self.creation_hp_lines(), self._creation_shown()
+        if out and not hp_lines and shot is not None and shot[4] > 0:
+            # (no hit dice seen as the creation screen's: the sequel's come as level lines, "7th Fighter level")
+            hp_lines = [f"Character creation, hit points {shot[4]}"]
+        out += hp_lines
+        if shot is not None:  # (for a RECALL of this roll)
+            self._creation_seen = shot
+            if out:
+                self._creation_rolls[shot] = out
+                self._creation_rolls.move_to_end(shot)
+                while len(self._creation_rolls) > CREATION_KEPT:
+                    self._creation_rolls.popitem(last=False)
+        return out
+
+    def _creation_shown(self) -> Optional[tuple]:
+        """What the creation screen shows of a roll, None if it isn't up: the race, sex and classes (a stored
+        roll is RECALLed only for those: DSCLOG's RS_SAME), the six scores and the hit points."""
+        if self.game is None or not self.game.creation_up():
+            return None
+        sheet, scores = self.game.creation_sheet(), self.game.creation_abilities()
+        if scores is None or len(sheet) < game.SHEET_SIZE:
+            return None
+        race = game.SHEET_RACE
+        return (sheet[race], sheet[race + 1], bytes(sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]),  # (+1: the sex)
+                tuple(scores), struct.unpack_from("<h", sheet, game.SHEET_MAX_HP)[0])
+
+    def _creation_recall(self, now: float) -> List[str]:
+        """RECALL (rollstore.py, DSCLOG's PROBE_RS_CLICK) puts the stored roll back with no die rolled, so
+        no roll's lines come: the scores and hit points changed at once, with nothing rolled, and still for
+        CREATION_HP_WAIT. A roll logged on this visit gives its lines again; one changed by clicks before it
+        was stored gives what it shows. A click on a score (its hit points too, for CON) or on the hit
+        points, or a new race, sex or class, is no recall."""
+        shot = self._creation_shown()
+        if shot is None:  # (the screen gone: its rolls with it)
+            self._creation_seen = self._recall_due = None
+            self._creation_rolls.clear()
+            return []
+        if shot == self._creation_seen:
+            self._recall_due = None
+            return []
+        if self._recall_due is None or self._recall_due[0] != shot:
+            self._recall_due = (shot, now)
+            return []
+        if now - self._recall_due[1] < CREATION_HP_WAIT:
+            return []
+        old, self._creation_seen, self._recall_due = self._creation_seen, shot, None
+        if old is None or old[:3] != shot[:3]:
+            return []
+        changed = [i for i in range(6) if old[3][i] != shot[3][i]]
+        if (not changed and abs(old[4] - shot[4]) <= 1) \
+                or (len(changed) == 1 and (changed == [2] or old[4] == shot[4])):
+            return []  # (a click)
+        lines = self._creation_rolls.get(shot)
+        if lines is not None:
+            self._creation_rolls.move_to_end(shot)
+            return ["Character creation: RECALL puts back the stored roll, as it was rolled:"] + lines
+        scores = ", ".join(f"{ABILITIES[i]} {v}" for i, v in enumerate(shot[3]))
+        return [f"Character creation: RECALL puts back the stored roll: {scores}; the six add up to "
+                f"{sum(shot[3])}; hit points {shot[4]}"]
 
     def creation_hp_lines(self) -> List[str]:
         """The new character's hit points, from the rolls collected. The game adds them up,
