@@ -1,0 +1,25 @@
+offering,state,build,camera_x,camera_y,empty_frame_matches,offered_frame_matches,changed_pixels
+Cup of Life,before,stock,1408,304,52,2,103
+Cup of Life,before,previous,1408,304,52,2,103
+Cup of Life,before,corrected,1408,304,52,2,103
+Cup of Life,after,stock,1408,304,2,103,103
+Cup of Life,after,previous,1408,304,2,103,103
+Cup of Life,after,corrected,1408,304,2,103,103
+Lyre of the Winds,before,stock,1408,312,0,8,116
+Lyre of the Winds,before,previous,1408,312,0,8,116
+Lyre of the Winds,before,corrected,1408,312,0,8,116
+Lyre of the Winds,after,stock,1408,312,0,77,116
+Lyre of the Winds,after,previous,1408,312,0,77,116
+Lyre of the Winds,after,corrected,1408,312,0,77,116
+Promere’s Hammer,before,stock,1408,304,6,0,44
+Promere’s Hammer,before,previous,1408,304,6,0,44
+Promere’s Hammer,before,corrected,1408,304,6,0,44
+Promere’s Hammer,after,stock,1408,304,1,44,44
+Promere’s Hammer,after,previous,1408,304,1,44,44
+Promere’s Hammer,after,corrected,1408,304,1,44,44
+Fire Ruby,before,stock,1408,304,26,0,26
+Fire Ruby,before,previous,1408,304,26,0,26
+Fire Ruby,before,corrected,1408,304,26,0,26
+Fire Ruby,after,stock,1408,304,0,26,26
+Fire Ruby,after,previous,1408,304,0,26,26
+Fire Ruby,after,corrected,1408,304,0,26,26

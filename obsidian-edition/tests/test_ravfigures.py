@@ -35,7 +35,7 @@ class FigureFileTests(unittest.TestCase):
     def test_the_files_and_their_counts(self):
         files = self.data["files"]
         self.assertEqual(set(files), set(ravfigures.FILES))
-        self.assertEqual(len(self.data["objects"]), 32)
+        self.assertEqual(len(self.data["objects"]), 33)
         self.assertEqual(set(files["RGN03A.GFF"]), {("ETAB", 58)})
         self.assertEqual({k[1] for k in files["RESOURCE.GFF"]}, {11001, 11002, 11005, 11006, 11007, 11008, 11012, 11013, 11014, 11016})
         pictures = {k[1] for k in files["OBJEX.GFF"] if k[0] == "BMP "}
@@ -168,11 +168,49 @@ class GameFileTests(unittest.TestCase):
                 w, h, actual = art.decode_frame(package[key], index)
                 self.assertEqual((w, h), (len(original[0]), len(original)), pic)
                 self.assertTrue(any(p is not None for row in actual for p in row), pic)
+                if pic == 2825:
+                    self.assertTrue(all(pixel is None for row in actual[-7:] for pixel in row))
+                    actual = actual[-7:] + actual[:-7]
                 for distance, row in enumerate(reversed(actual)):
                     # Nearest source row measured upwards from the unchanged base.
                     offset = (denominator * distance + numerator // 2) // numerator
                     expected = original[h - 1 - offset] if offset < h else [None] * w
                     self.assertEqual(row, expected, (pic, distance))
+
+    def test_market_fronts_touch_their_canopies_and_keep_the_blue_post_feet(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        installed = {**stock, **ravfigures.object_chunks(stock)}
+        for pic in (1, 2, 3, 5, 2349, 2350, 2357, 2358, 2363, 2364, *range(2579, 2585)):
+            self.assertEqual(installed["BMP ", pic], stock["BMP ", pic], pic)
+        for pic in (2352, 2359, 2360, 2365, 2366):
+            old = sequelicons.decode(stock["BMP ", pic])
+            new = sequelicons.decode(installed["BMP ", pic])
+            self.assertEqual(new[0], old[0], pic)
+            if pic in (2359, 2360):
+                self.assertEqual(new[-1], old[-1])
+                self.assertEqual(new[25], old[21])  # The counter top sits four rows lower.
+                for y in range(21, 25):
+                    self.assertEqual(new[y], old[y - 4])  # Continuous left, centre and right posts.
+        # A different catalogue's canopy and its front belong together.
+        custom = {**stock, ("BMP ", 2358): stock["BMP ", 2361]}
+        ravfigures._repair_market_joins(stock, custom)
+        self.assertEqual(custom["BMP ", 2359], stock["BMP ", 2359])
+
+    def test_market_barrel_rim_uses_its_neighbours_floor_and_forest_beds_match(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        installed = {**stock, **ravfigures.object_chunks(stock)}
+        main = sequelicons.decode(installed["BMP ", 2361])
+        rim = sequelicons.decode(installed["BMP ", 2362])
+        original = sequelicons.decode(stock["BMP ", 2362])
+        # The two stock pictures start one row apart. Both are sampled upwards
+        # from the main barrel's floor, including the narrow rim's transparent tail.
+        for y, row in enumerate(rim, 1):
+            source_y = len(main) - 2 - int((len(main) - 1 - y) / 0.66 + 0.5)
+            expected = original[source_y] if 0 <= source_y < len(original) else [None] * len(row)
+            self.assertEqual(row, expected, y)
+        self.assertEqual(installed["BMP ", 588], installed["BMP ", 2574])
 
     def test_forest_place_settings_keep_their_pixels_on_the_lowered_wood(self):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
@@ -266,6 +304,15 @@ class GameFileTests(unittest.TestCase):
         for x, y, obj, new_y in ((1166, 133, 9026, 138), (1234, 177, 9022, 183), (1897, 121, 9026, 127)):
             index = next(i for i, r in enumerate(original) if r[:2] == (x, y) and r[4] == obj)
             self.assertEqual(revised[index], (x, new_y, *original[index][2:]))
+
+    def test_tyr_storage_keeps_its_floor_line_at_both_heights(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        revised = ravfigures.object_chunks(stock)
+        self.assertEqual(struct.unpack_from("<H", revised["OJFF", 9268], 12), (3975,))
+        for pic, scale in ((3554, 0.66), (3975, 0.82)):
+            self.assertEqual(revised["BMP ", pic], ravfigures.lowered_furniture(stock["BMP ", 3554], scale=scale))
+        self.assertEqual(revised["OJFF", 9268][:12], stock["OJFF", 9268][:12])
 
     def test_silver_seats_follow_their_own_table_depth(self):
         record = struct.Struct("<HHBBh")
@@ -366,6 +413,47 @@ class GameFileTests(unittest.TestCase):
         for spec in ((524, 525, 29), (530, 531, 27)):
             full_bed = sprites.encode_frames([assembled(stock, *spec)])
             self.assertEqual(assembled(built, *spec), sequelicons.decode(ravfigures.lowered_furniture(full_bed)))
+
+    def test_furniture_at_the_wall_keeps_its_stock_top_and_depth_order(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        built = ravfigures.object_chunks(stock)
+        for obj, pic, rise in ((9247, 524, 23), (9259, 525, 23), (9589, 3793, 19), (9640, 3554, 13), (11864, 3554, 13)):
+            key = ("OJFF", obj)
+            before, after = stock[key], built[key]
+            self.assertEqual(after[:4] + after[6:], before[:4] + before[6:])
+            self.assertEqual(struct.unpack_from("<h", after, 4)[0] - struct.unpack_from("<h", before, 4)[0], rise)
+            if pic != 525:  # The foot piece follows the head to keep the blanket joined.
+                rows = sequelicons.decode(built["BMP ", pic])
+                self.assertEqual(next(y for y, row in enumerate(rows) if any(p is not None for p in row)), rise)
+        custom = dict(stock)
+        custom["OJFF", 9259] = b"unrelated"
+        preserved = ravfigures.object_chunks(custom)
+        for obj in (9247, 9259):
+            self.assertNotIn(("OJFF", obj), preserved)
+        self.assertNotIn(("OJFF", 9640), ravfigures.object_chunks({**stock, ("SCMD", 3554): b"custom"}))
+
+    def test_vacated_loom_meets_both_of_utellas_weaving_poses(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        built = ravfigures.object_chunks(stock)
+        bare, occupied, obj = ("BMP ", 2465), ("BMP ", 2572), ("OJFF", 3249)
+        empty = sequelicons.decode(built[bare])
+        self.assertEqual([y for y, row in enumerate(empty) if any(p is not None for p in row)], list(range(10, 55)))
+        dx, dy = struct.unpack_from("<hh", built[obj], 2)
+        for pose in (0, 1):
+            ax, ay = struct.unpack_from("<bb", stock["SCMD", 2572], 72 + pose * 8 + 5)
+            self.assertEqual((88 - dx, 168 - dy), (82 - ax, 164 - ay))
+            seated = sequelicons.decode(built[occupied], pose)
+            self.assertEqual([row[21:] for row in empty], [row[21:] for row in seated])
+            self.assertNotEqual(empty, seated)
+        self.assertEqual(built[obj][:2] + built[obj][6:], stock[obj][:2] + stock[obj][6:])
+        self.assertNotIn(obj, ravfigures.object_chunks({**stock, obj: built[obj]}))
+        data = ravfigures.load()
+        files = data["files"].copy()
+        for key in (occupied, bare, ("SCMD", 2465), ("SCMD", 2572)):
+            files["OBJEX.GFF"] = {**data["files"]["OBJEX.GFF"], key: b"custom artwork"}
+            self.assertNotIn(obj, ravfigures.object_chunks(stock, {**data, "files": files}))
 
     def test_empty_temple_throne_keeps_the_seated_position(self):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
@@ -474,7 +562,7 @@ class GameFileTests(unittest.TestCase):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             own = gff.read_gff(f.read())
         made = ravfigures.object_chunks(own, data)
-        self.assertEqual({i for kind, i in made if kind == "OJFF"}, {i for i, _, _ in data["objects"]} | {1017, 3530})
+        self.assertEqual({i for kind, i in made if kind == "OJFF"}, {i for i, _, _ in data["objects"]} | {1017, 3249, 3530, 9247, 9259, 9589, 9640, 11864})
         merged = {**own, **made}
         bad = []
         for (kind, pic), script in merged.items():  # (every step of a script the figures bring, on a drawing there is)
