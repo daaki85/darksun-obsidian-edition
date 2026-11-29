@@ -394,15 +394,16 @@
   {
    "note": "psionic picks",
    "kind": "game",
-   "src": "psipick.mkv",
-   "at": 1.2,
-   "dur": 10.0,
+   "src": "psipick2.mkv",
+   "at": 1.0,
+   "dur": 14.0,
    "speed": 1.6,
    "caps": [
     {
      "lines": [
       "Pick your psionic powers at creation."
-     ]
+     ],
+     "en": 12.0
     }
    ]
   },
