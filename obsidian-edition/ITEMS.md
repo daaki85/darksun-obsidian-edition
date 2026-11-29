@@ -367,7 +367,7 @@ dearest, the Wand of Missiles, is 65,000):
 | Plain metal weapons | 50 to 500 (metal cahulaks 200, metal two-handed sword 500, lotulis and javelin 150) |
 | Plain obsidian cahulaks | 15 (bone 10, as the other obsidian weapons dearer than bone) |
 | Plain obsidian lotulis, bone two-handed sword | 30 (the stone lotulis 20), 100 (the obsidian one 150, the metal 500) |
-| Bracers of Defense | 3,000 a point of AC, as the *Dungeon Master's Guide* has them (AC 8 6,000, AC 2 24,000) |
+| Bracers of Defense | 3,000 a point of AC, as the *Dungeon Master's Guide* has them (AC 9 3,000, AC 8 6,000, AC 2 24,000) |
 | Ring of Protection +1 | 15,000 |
 | Cloak of Protection +1 | 15,000 |
 | Inixhide | 6,000 |
@@ -419,9 +419,8 @@ game they are **BRACERS/DEFNS** with their plus (Bracers/Defns+4 is AC 6);
 their price: [Prices](#prices).
 
 They are the same item in [Wake of the Ravager](#wake-of-the-ravagers-items): its magic bracers are
-Bracers of Defense there, the Bracers +1 AC 4 and the Bracers +3 AC 2, and the Armorer and the
-Salesperson sell the AC 8 pair in place of the plain leather bracers. The leather bracers its people carry
-stay as they are: leather arm armour for preservers.
+Bracers of Defense there: its plain Bracer AC 9 (the pairs its people carry), the Bracer +1 AC 4 and the
+Bracer +3 AC 2, and the Armorer and the Salesperson sell the AC 8 pair in place of their plain one.
 
 | AC 8 · Kalzith | AC 6 · Arena defiler | AC 5 · Wyrmias | AC 4 · Balkazar | AC 2 · Dagolar |
 |---|---|---|---|---|
@@ -463,7 +462,7 @@ the Boots of Speed, the Sling +1, Greenbright and Ironbulwark (both of the Green
 and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
 Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
 arena's Ring of Protection +1, Stillwater and Hayneedle use water blue. Windlash, Galefang
-and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the colours of the sequel's own bracers: green for AC 8, AC 6 and AC 5 (its Bracers +1), water blue for AC 4 and AC 2 (its Bracers +3).
+and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the colours of the sequel's own bracers: green for AC 9, AC 8, AC 6 and AC 5 (its Bracers +1), water blue for AC 4 and AC 2 (its Bracers +3).
 
 The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,
 Darts +1 and Javelin +1 shine green. The Lotulis +2, Trikals and Great Swords shine water
@@ -665,6 +664,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)); th
 | ![](docs/items/wotr-helm-plus3.png) | — | Helm +3 | +3 | — |
 | ![](docs/items/wotr-helm-of-domination.png) | — | Helm of Domination | Dominate, cast from the USE screen (12 charges) | carried by **Fermin** in the volcano |
 | ![](docs/items/wotr-helm-gaze-reflection.png) | — | Helm | Gaze Reflection on its wearer while worn | — |
+| ![](docs/items/wotr-bracers.png) | none | ***Bracers of Defense*** AC 9 (the sequel's plain Bracer) | AC 9 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by the **Runner** in the yuan-ti tunnels, **VA Members** and a **Guard**; the Armorer and a Salesperson sell the AC 8 pair in its place |
 | ![](docs/items/wotr-bracers-plus1.png) | none | ***Bracers of Defense*** AC 4 (the sequel's Bracers +1) | AC 4 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Fermin** in the volcano and **Matthias** at the Veiled Alliance's headquarters |
 | ![](docs/items/wotr-bracers-plus3.png) | none | ***Bracers of Defense*** AC 2 (the sequel's Bracers +3) | AC 2 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Raenika** in Kalak's pyramid; in the Underdark's chest past the Elder Brain, with the rod of Magic Missile *(story)* |
 | ![](docs/items/wotr-gloves-plus3.png) | — | Gloves +3 | +3; +10 to climbing walls held (the mod's: drake claws) | **Elovan**'s work in the volcano's temple, from the drake claws *(story)* |
@@ -749,7 +749,6 @@ has where each is.
 | ![](docs/items/wotr-wooden-shield.png) | shield | wooden | — | a Templar in Kalak's pyramid |
 | ![](docs/items/wotr-helm.png) | helm | — | Armorers, Receptionist | a Fighter |
 | ![](docs/items/bone-helm.png) | helm | bone | Armorers | ***new*** (AC 1, as the sequel's Helm: [helms give AC 1](FEATURES.md#helms-give-ac-1)) |
-| ![](docs/items/wotr-bracers.png) | bracers (preservers only) | leather | — (the Armorer and a Salesperson sell ***Bracers of Defense*** AC 8 in their place: [Bracers of Defense](#bracers-of-defense)) | the Runner, VA Members, a Guard |
 
 **AC better by**, as [Shattered Lands' armour table](#every-mundane-armour-piece) has it: what each plain piece takes off
 AC 10, the sequel's own numbers (its item types, `OBJEX.GFF`'s ALL 4; a magic piece adds its plus):
@@ -762,7 +761,7 @@ AC 10, the sequel's own numbers (its item types, `OBJEX.GFF`'s ALL 4; a magic pi
 | Scale armour | bone | 2 | 1 | 1 |
 | Chain armour | metal | 2 | 2 | 1 |
 
-A shield, leather or wooden, and the leather bracers take off 1 each. The sequel's Helm takes off 1 with
+A shield, leather or wooden, takes off 1. The sequel's Helm takes off 1 with
 [helms give AC 1](FEATURES.md#helms-give-ac-1) on (its type counts none of its own), as the mod's Bone Helm.
 
 ### Shattered Lands' items in the sequel
@@ -833,7 +832,8 @@ Each piece on its own, as the chest.
 | Chain arm or leg armour; Grey's Scale (metal) | 0% | 40% (needs 13) |
 | ***Warden's Arms***, ***Warden's Legs*** (metal, +1) | 0% | 45% (needs 12) |
 | Tanelyv's Armor arms or legs (metal, +2) | 0% | 50% (needs 11) |
-| ***Bracers of Defense*** AC 8 (no material: cloth's, +2) | 0% | 55% (needs 10) |
+| ***Bracers of Defense*** AC 9 (no material: cloth's, +1) | 0% | 50% (needs 11) |
+| ***Bracers of Defense*** AC 8 (+2) | 0% | 55% (needs 10) |
 | ***Bracers of Defense*** AC 6 (+4) | 0% | 65% (needs 8) |
 | ***Bracers of Defense*** AC 5 (+5) | 0% | 70% (needs 7) |
 | ***Bracers of Defense*** AC 4 (+6) | 0% | 75% (needs 6) |

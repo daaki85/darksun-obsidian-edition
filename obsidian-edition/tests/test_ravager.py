@@ -414,9 +414,8 @@ class ItemTypeTests(unittest.TestCase):
         self.assertEqual(ravager.retyped_objects({ravager.TYPES_CHUNK: types, ("RDFF", 675): other}), {})
 
     def test_bracers_objects(self):
-        """The sequel's magic bracers (type 20, +1 and +3) the mod's Bracers of Defense AC 4 and AC 2: its type, name,
-        plus and the DMG's price, the copy of the type its; a plain one (+0, the people's) left as it is, and its
-        object's copy of type 20 kept beside it (the user's, 2026-11-29)."""
+        """The sequel's bracers (type 20: the plain, +1 and +3) the mod's Bracers of Defense AC 9, AC 4 and AC 2: its
+        type, name, plus and the DMG's price, the copy of the type its (the user's, 2026-11-29)."""
         from dsloader import worldgear
         table = ravager.mod_types_table(bytes(ravager.GAME_TYPES * ravager.TYPE_SIZE))
         bod = ravager.mod_type(game.BRACERS_TYPE)
@@ -429,22 +428,23 @@ class ItemTypeTests(unittest.TestCase):
         copy = dataitems.Record(3, 0, ravager.TYPE_KIND_RECORD, 20, 5, bytes(15))
         one = dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, bracer(1)), copy], self.END)
         three = dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, bracer(3)), copy], self.END)
+        plain = dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, bracer(0)), copy], self.END)
         mixed = dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, bracer(0)),
                                  dataitems.Record(2, 0, 1, 2, 2, bracer(3)), copy], self.END)
-        plain = dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, bracer(0)), copy], self.END)
-        got = ravager.bracers_objects({("RDFF", 1): one, ("RDFF", 2): three, ("RDFF", 3): mixed, ("RDFF", 4): plain},
-                                      table)
-        self.assertEqual(set(got), {("RDFF", 1), ("RDFF", 2), ("RDFF", 3)})
-        for key, plus, value in ((1, 6, 18000), (2, 8, 24000)):
+        other = dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, bracer(2)), copy], self.END)
+        got = ravager.bracers_objects({("RDFF", 1): one, ("RDFF", 2): three, ("RDFF", 3): plain, ("RDFF", 4): mixed,
+                                       ("RDFF", 5): other}, table)
+        self.assertEqual(set(got), {("RDFF", 1), ("RDFF", 2), ("RDFF", 3), ("RDFF", 4)})
+        for key, plus, value in ((1, 6, 18000), (2, 8, 24000), (3, 1, 3000)):
             recs, _ = dataitems.records(got[("RDFF", key)])
             self.assertEqual(struct.unpack_from("<H", recs[0].data, 0x0A)[0], bod)
             self.assertEqual(struct.unpack_from("<H", recs[0].data, 0x14)[0], ravager.mod_name(worldgear.BRACERS_NAME))
             self.assertEqual((recs[0].data[0x16], struct.unpack_from("<H", recs[0].data, 6)[0]), (plus, value))
             self.assertEqual((recs[1].number, recs[1].data), (bod, table[bod * 15:(bod + 1) * 15]))
-        recs, _ = dataitems.records(got[("RDFF", 3)])
-        self.assertEqual(recs[0].data, bracer(0))
-        self.assertEqual(struct.unpack_from("<H", recs[1].data, 0x0A)[0], bod)
-        self.assertEqual(recs[2].number, 20)
+        recs, _ = dataitems.records(got[("RDFF", 4)])
+        self.assertEqual([struct.unpack_from("<H", r.data, 0x0A)[0] for r in recs[:2]], [bod, bod])
+        self.assertEqual(recs[2].number, bod)
+        self.assertEqual(set(ravager.bracers_objects({("RDFF", 3): plain, ("RDFF", 152): plain}, table)), {("RDFF", 3)})
         self.assertEqual(ravager.bracers_objects({("RDFF", 1): one}, b""), {})
 
     @staticmethod

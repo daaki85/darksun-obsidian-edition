@@ -105,9 +105,9 @@ SWAPS: Tuple[Swap, ...] = (
     Swap(3950, "El's Shield", 2087, BLUE),
     Swap(2158, "Helm +1 (SL's Helm of Might's picture)", 2173, FIRE),
     Swap(3946, "Helm +3", 2380, FIRE),
-    # (the sequel's magic bracers are the mod's Bracers of Defense: ravager.bracers_objects, the +1 AC 4, the +3
-    # AC 2, each its tier's picture and colour; the plain leather Bracer the AC 8 pair's laced leather, still)
-    Swap(2241, "Bracer", "mod:Leather Bracer"),
+    # (the sequel's bracers are the mod's Bracers of Defense: ravager.bracers_objects, the plain AC 9, the +1 AC 4,
+    # the +3 AC 2, each its tier's picture and colour)
+    Swap(2241, "Bracer (AC 9)", "mod:Bracers of Defense AC 9", GREEN),
     Swap(2343, "Bracer +3 (AC 2)", "mod:Bracers of Defense AC 2", WATER),
     Swap(2344, "Bracer +1 (AC 4)", "mod:Bracers of Defense AC 4", WATER),
     # clothing

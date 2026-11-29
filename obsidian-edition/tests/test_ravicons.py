@@ -114,6 +114,9 @@ class GameTests(unittest.TestCase):
         for s in ravicons.SWAPS:
             if s.picture in (1596, 2041, 2244, 1037):  # (scrolls, the spells' weapons burning as SL's, the hook)
                 continue
+            if s.picture == 2241:  # (the plain Bracer: the Loader's Bracers of Defense AC 9, ravager.bracers_objects)
+                self.assertIsNotNone(s.run)
+                continue
             self.assertEqual(s.run is not None, users[s.picture][0] in magic, s)
 
     @unittest.skipUnless(SL, "DSUN_SL: the player's Shattered Lands")
