@@ -312,7 +312,7 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   Alliance's headquarters, the mines, both volcano levels, the Jann camp, the Silt Sea Giants, the Crypt,
   the Cloud, El's Temple and the Yuan-ti tunnels), with what stands on them kept at its size and pieces drawn
   in two still meeting. Freeing Kovar leaves his shackles on the wall. Each region's pictures and what was
-  checked in play: [the furniture review](https://github.com/daaki85/darksun-obsidian-edition/blob/main/reports/ravager-furniture/README.md).
+  checked in play: [the furniture review](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-furniture/README.md).
 - **Shattered Lands' screens and icons in the sequel**: the USE screen, the inventory, the status box, the
   END menu and the other screens the two games share draw Shattered Lands' own pictures (smoother, a little
   bluer stone), and 221 spell, psionic and button icons are Shattered Lands' drawings of the same thing,
@@ -325,7 +325,7 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   belts, rings), and 11 of its own that clashed (ten clothes and a weapon) are redrawn in Shattered Lands'
   style (outlined and shaded in each dye). The other 355 stay: 93 are already Shattered Lands' art, recoloured, and the rest are
   the sequel's own things (quest items, keys, notes, potions, its gems and named weapons), drawn by the same
-  hands ([the comparison, icon by icon](https://github.com/daaki85/darksun-obsidian-edition/blob/main/reports/ravager-item-icons/README.md)).
+  hands ([the comparison, icon by icon](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md)).
 - **Class pictures on the inventory**: as in Shattered Lands, the inventory shows a full-length picture
   dressed for the character's classes: a human in the active class's clothes (eight classes, the man and
   the woman), the dwarf, elf, half-elf, half-giant, halfling and mul in a picture for each class and

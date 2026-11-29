@@ -202,3 +202,11 @@ retake.
 
 **Not verified:** GAME-BUGS' "not yet seen in play" rows; HOW-THE-GAME-WORKS' numbers (unchanged since round
 three's checks); recompiled's STATUS past its head, Next and the mod's sections.
+
+## Afterwards (2026-11-29, `claude/docs-release-leftovers`)
+
+The four items left for the owner, done at the coordinator's ask: the Loader's banner names both games and its
+three pictures carry it; the patch notes link the online manual's pages (never behind, as `main`'s copies are
+between releases); `bonescale.png` retaken with the class painting; the 12 orphan stills removed (no page,
+script input or test named them; the prototypes that wrote three of them write them again if run).
+

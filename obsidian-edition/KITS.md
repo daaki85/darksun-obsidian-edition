@@ -23,7 +23,7 @@ costs, and under it each kit's rules in full: what a new character starts with
 classes and each other](#kits-that-rule-out-classes-and-each-other)). Levels are
 the kit's own class's. The weapon specs a kit picks, and the attacks a round
 they bring, are on their own page: [Weapon specs](WEAPON-SPECS.md). How the kits
-work: [DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-KITS.md).
+work: [DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md).
 
 ## Contents
 
@@ -397,7 +397,7 @@ As the Mind Bender's, the other way round. **Starts with** the psionicist's gear
 
 ## Multiclass kits
 
-([How they work](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-KITS.md#multiclass-kits).)
+([How they work](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#multiclass-kits).)
 
 A character of two or three classes taken at once may take a kit if its race
 and classes have one, and only that race may: the table's second column says
@@ -508,7 +508,7 @@ to the Spellarcher); their item box's INFO says so, its list headed SPELLARCHERS
 of USEABLE BY:; with none in the party, any found readied go back in the pack. Outside the party, anyone who shoots them is their archer too
 (the arena's elf champion): they cast their spell on a hit, with its highest level
 in the preserver level's place. How: [Spell
-arrows](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-KITS.md#spell-arrows).
+arrows](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#spell-arrows).
 
 ##### Spellarcher in Wake of the Ravager
 
@@ -707,13 +707,16 @@ Elementalist adds its second sphere's weapons to its own's:
 
 ## Kits' spell slots
 
-The kits that change spell slots, by the level of the kit's class (spells of
-1st to 6th level), with [AD&D's class tables](FEATURES.md#adds-class-tables),
-to the highest level each class reaches under the
-[XP cap](FEATURES.md#level-cap-by-xp) (a preserver and a cleric 11th, a ranger
-10th, a thief 13th). — means no slot yet at that level, n/a that the class
-reaches no such level. The preserver's, cleric's and druid's own slots, to set
-these beside: [the player's guide](PLAYER-GUIDE.md#spell-slots).
+The kits that change spell slots, by the level of the kit's class, with
+[AD&D's class tables](FEATURES.md#adds-class-tables) (WIS's bonus slots left
+out), to 30th, the highest a single class reaches in Wake of the Ravager.
+Shattered Lands' [XP cap](FEATURES.md#level-cap-by-xp) stops a preserver and a
+cleric at 11th, a ranger at 10th and a thief at 13th; the rows past those are
+the sequel's ([Past 13th level](#past-13th-level)), with its 7th-level priest
+and 6th- to 9th-level wizard slots. — means no slot yet at that level. A
+Justifier's, Seeker's and Shinobi's slots stop growing at 16th. The
+preserver's, cleric's and druid's own slots, to set these beside: [the
+player's guide](PLAYER-GUIDE.md#spell-slots).
 
 | Level | Battle Mage (preserver) | Elementalist (cleric) | Crusader (cleric) | Justifier (ranger) | Seeker (ranger) | Shinobi (thief) |
 |---|---|---|---|---|---|---|
@@ -728,15 +731,29 @@ these beside: [the player's guide](PLAYER-GUIDE.md#spell-slots).
 | 9 | 3 2 2 1 | 3 3 3 2 1 | 3 3 2 1 | — | 2 2 | 2 2 |
 | 10 | 3 3 2 1 1 | 4 4 3 2 1 | 3 3 2 2 1 | 1 | 2 2 1 | 2 2 1 |
 | 11 | 3 3 3 2 2 | 4 4 3 3 2 1 | 4 3 3 2 1 | 2 | 3 2 1 | 3 2 1 |
-| 12 | n/a | n/a | n/a | 2 1 | 3 2 2 | 3 2 2 |
-| 13 | n/a | n/a | n/a | 2 2 | 3 3 2 1 | 3 3 2 1 |
-| 14 | n/a | n/a | n/a | 2 2 1 | 3 3 3 1 | 3 3 3 1 |
-| 15 | n/a | n/a | n/a | 2 2 2 | 4 4 3 1 | 4 4 3 1 |
-| 16+ | n/a | n/a | n/a | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 12 | 3 3 3 3 3 | 5 4 4 3 2 1 | 5 4 4 2 1 1 | 2 1 | 3 2 2 | 3 2 2 |
+| 13 | 4 4 4 3 3 1 | 6 5 5 3 2 2 | 5 5 5 3 1 1 | 2 2 | 3 3 2 1 | 3 3 2 1 |
+| 14 | 4 4 4 3 3 1 | 6 6 6 4 2 2 1 | 5 5 5 4 2 1 | 2 2 1 | 3 3 3 1 | 3 3 3 1 |
+| 15 | 4 4 4 4 4 1 | 6 6 6 5 3 2 1 | 5 5 5 5 3 1 | 2 2 2 | 4 4 3 1 | 4 4 3 1 |
+| 16 | 4 4 4 4 4 2 1 | 6 6 6 6 4 2 1 | 6 6 6 5 3 2 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 17 | 4 4 4 4 4 2 2 1 | 7 7 7 6 4 3 1 | 6 6 6 6 4 2 1 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 18 | 4 4 4 4 4 2 2 1 | 7 7 7 7 5 3 2 | 7 7 7 7 5 3 1 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 19 | 4 4 4 4 4 2 2 2 | 8 8 8 8 6 4 2 | 8 8 7 7 5 3 1 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 20 | 4 4 4 4 4 3 2 2 1 | 9 9 8 8 6 4 2 | 8 8 8 7 6 4 1 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 21 | 4 4 4 4 4 3 3 3 1 | 9 9 9 8 7 5 2 | 8 8 8 8 7 5 1 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 22 | 4 4 4 4 4 4 3 3 2 | 9 9 9 9 8 6 2 | 8 8 8 8 8 5 2 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 23 | 4 4 4 4 4 4 4 4 2 | 9 9 9 9 9 6 3 | 8 8 8 8 8 6 2 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 24 | 4 4 4 4 4 4 4 4 3 | 9 9 9 9 9 7 3 | 8 8 8 8 8 7 2 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 25 | 4 4 4 4 4 4 4 4 4 | 9 9 9 9 9 8 3 | 8 8 8 8 8 7 3 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 26 | 5 5 5 5 4 4 4 4 4 | 9 9 9 9 9 8 4 | 8 8 8 8 8 8 3 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 27 | 5 5 5 5 5 5 5 4 4 | 9 9 9 9 9 9 4 | 8 8 8 8 8 8 4 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 28 | 5 5 5 5 5 5 5 5 5 | 9 9 9 9 9 9 5 | 8 8 8 8 8 8 5 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 29 | 6 6 6 6 5 5 5 5 5 | 9 9 9 9 9 9 6 | 8 8 8 8 8 8 6 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
+| 30 | 6 6 6 6 6 6 6 5 5 | 9 9 9 9 9 9 7 | 8 8 8 8 8 8 7 | 3 2 2 | 4 4 3 2 | 4 4 3 2 |
 
-(The rows past a ranger's 10th and a cleric's or preserver's 11th are reached in Wake of the
-Ravager's higher levels: [Past 13th level](#past-13th-level). The other kits' slots there are
-their class's, less the kit's one, as the rows above go on.)
+(The Battle Mage's and Crusader's one fewer at every spell level leaves them none at a level
+where their class has only 1: the Battle Mage's 6th at 12th, the Crusader's 6th at 11th and 7th at
+14th and 15th. Kits not in the table have their class's slots.)
 
 **In Wake of the Ravager** a party taken there has these slots too, given at a rest by the sequel's
 own slot routine: the Battle Mage's and Crusader's one fewer, the Elementalist's a level behind, the
@@ -779,6 +796,7 @@ The kits go on there as AD&D 2e and the kits' own books go on (the owner's choic
 | [Justifier](#justifier) | slots on to 3 2 2 from 16th (none before 10th, as in Shattered Lands); casting level 7 at most |
 | [Spellarcher](#spellarcher) | spell arrows +3 from its 13th preserver level |
 | [Elementalist](#elementalist) | a 7th-level slot at 14th, as a cleric's |
+| Battle Mage, Crusader, Elementalist | slots on by their class's tables to 30th ([Kits' spell slots](#kits-spell-slots)) |
 | Battle Mage, Arcanist | past 10th, the fixed hit points a level: a Battle Mage 2, an Arcanist 1, as a preserver's 1 (in Wake of the Ravager; Shattered Lands' 11th, a preserver's last there, still gives them the preserver's 1) |
 | Gladiator, fighter (and Myrmidon) | a weapon spec more every 4 gladiator levels past 9th; a fighter's second weapon spec at 13th ([Weapon specs](WEAPON-SPECS.md#past-13th-level)) |
 
@@ -911,4 +929,4 @@ For a Brute, CLERIC stays open on the DUAL window for earth, fire and water, and
 the sphere menu's AIR (or closing the menu) changes nothing.
 
 A character of a save made before one kit a character may hold several; the pairs barred then,
-and how it all works: [DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-KITS.md#where-each-effect-goes).
+and how it all works: [DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#where-each-effect-goes).

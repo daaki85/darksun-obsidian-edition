@@ -177,7 +177,7 @@ The original comparison below shows the retail Elf on both Shattered Lands rows.
 
 ## 649: Cleave on his sickbed
 
-**Approved sickbed and personal walker.** Object 148 is Cleave in his bed in Humbleton. The mobile character is object 83, originally figure 2452, recorded as Halfling (race code 6). The bed object has no race field. Script 31 names Cleave when the party revives him using the Hero Flask. Runner, Firegazer and Axestopper still use mobile picture 2452. [Compare Cleave’s bed and mobile artwork](img/alternate-pose-followups.png) · [Humbleton recovery](../../guide/wake-of-the-ravager-walkthrough.txt#L2940)
+**Approved sickbed and personal walker.** Object 148 is Cleave in his bed in Humbleton. The mobile character is object 83, originally figure 2452, recorded as Halfling (race code 6). The bed object has no race field. Script 31 names Cleave when the party revives him using the Hero Flask. Runner, Firegazer and Axestopper still use mobile picture 2452. [Compare Cleave’s bed and mobile artwork](img/alternate-pose-followups.png) · Humbleton recovery (the walkthrough, line 2940)
 
 **Approved sickbed artwork.** The original bed has one stored pose. Its rails and bedding match the shipped empty bed (pictures 588 and 2574, which are identical). The approved artwork uses the Humbleton furniture pass’s 32 × 24 visible empty bed at its existing ground line. Cleave lies with his head toward the foot, as in Ravager. His 14 × 17 pose comes from the Shattered Lands male Halfling’s prone frame, with the blue-grey hair and dark shorts keyed to his walker. The comparison shows the original, proposal, empty bed, current mobile study and Shattered Lands reference. The lower row reconstructs the room at game size. The approved picture decoded in a test archive with the original object anchor. [Humbleton comparison](img/649-cleave-humbleton.png) · [Approved sickbed resource](proposals/649-cleave-sickbed.zip)
 
@@ -229,7 +229,7 @@ The original comparison below shows the retail Elf on both Shattered Lands rows.
 
 The merchant package selects picture 691 alone. The package replaces the 14 base and 13 combat drawings in place and includes the original 73-step script byte for byte. The toward idle in slot 16 uses base 0, away uses base 1, and right and left share base 2 with the shipped mirror flag. The floor strip stages all ten shop records on Tyr street tiles at 1× using RGN032 palette 50. Both a fresh import and an upgrade from the stock-merchant catalogue retained all ten assignments and the approved elf on 3961. Comparing the two catalogue versions after import found changes only in BMP 691 and CBMP 691. A shop encounter in the imported mod still needs a playtest.
 
-[Earlier merchant batch](merchant-batch.md#shared-merchant-figures) · [Contrast study](merchant-batch-contrast.md#tyr-street-comparison) · [Shipped 691 package used before this proposal](approved/691-human-merchants-stock.zip)
+[Earlier merchant batch](merchant-batch.md#shared-merchant-figures) · [Contrast study](merchant-batch-contrast.md#tyr-street-comparison) · Shipped 691 package used before this proposal (not kept in the repository)
 
 ## 692: Half-giant female party figure (object 309)
 
@@ -427,7 +427,7 @@ Ours: restyled.
 
 ![745](img/745.png)
 
-**Review · fallen Donno.** Object 176 stores one ground pose and has no animation script or race field. Donno’s character record (object 99, figure 2451) identifies him as Halfling (race code 6). The Cavern 2 encounter has Donno pass out after he speaks and recover when the party uses the Flask. [Walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L2826)
+**Review · fallen Donno.** Object 176 stores one ground pose and has no animation script or race field. Donno’s character record (object 99, figure 2451) identifies him as Halfling (race code 6). The Cavern 2 encounter has Donno pass out after he speaks and recover when the party uses the Flask. Walkthrough (the walkthrough, line 2826)
 
 **Earlier pass.** The batch pose keeps the green clothing and sprawled limbs. Its visible silhouette measures 20 × 21 pixels. The fallen Shattered Lands male halfling measures 14 × 17 and has a clearer separation between the head and torso. Use that ground pose (object 310, combat picture 2069, frame 13) as the scale and angle reference for Donno.
 
@@ -661,7 +661,7 @@ Object 1338 leaves Sicky’s race unspecified. The other cot patients (objects 3
 
 **Earlier contrast pass.** [Review the revision](merchant-batch-contrast.md#tyr-street-comparison).
 
-**Encounter review of the earlier pass.** Object 3147 is named “Blick’s Uncle” and has no race field. In the mine rescue, GPL script 80 references object 3147 and then object 76 immediately after the speaker asks to get up. The speaker introduces himself as Blick. Object 76 is Blick’s standing character, figure 2433, and has race code 1 (Human). The encounter supports using the Shattered Lands human man as the main scale reference for the prone pose. [Mine rescue in the walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L3024)
+**Encounter review of the earlier pass.** Object 3147 is named “Blick’s Uncle” and has no race field. In the mine rescue, GPL script 80 references object 3147 and then object 76 immediately after the speaker asks to get up. The speaker introduces himself as Blick. Object 76 is Blick’s standing character, figure 2433, and has race code 1 (Human). The encounter supports using the Shattered Lands human man as the main scale reference for the prone pose. Mine rescue in the walkthrough (the walkthrough, line 3024)
 
 The earlier proposal measures 23 × 21 visible pixels in each idle frame. The fallen SL human man measures 18 × 21. Blick’s outstretched arm and separated boots account for his wider silhouette. The idle uses frames 0 and 1, held for 500 and 750 ms. The third stored frame is absent from that script. The preview uses the recorded RGN038 placement. [Game-size animation](img/918-blick-mine-native.gif)
 
@@ -769,7 +769,7 @@ Ours: dressed. Shattered Lands row: dressed on this Shattered Lands body (SL 12)
 
 **Earlier batch comparison.** [Original, proposal and Shattered Lands reference](merchant-batch.md#standing-and-seated-figures).
 
-Game dialogue calls Magnolia a young jann (GPL 34), and she introduces herself as the Sultan’s daughter (GPL 40). Captive object 146 has no race field. Her separate mobile character record, object 4 using figure 2460, carries race code 6 (Halfling). The chained figure is 26–27 pixels tall across the three idle poses. Its green clothing and purple skin echo her mobile figure. The links remain visible against the ground, and the fourth stored pose leaves the stake and loose chain in place after her release. [Rescue encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L2533)
+Game dialogue calls Magnolia a young jann (GPL 34), and she introduces herself as the Sultan’s daughter (GPL 40). Captive object 146 has no race field. Her separate mobile character record, object 4 using figure 2460, carries race code 6 (Halfling). The chained figure is 26–27 pixels tall across the three idle poses. Its green clothing and purple skin echo her mobile figure. The links remain visible against the ground, and the fourth stored pose leaves the stake and loose chain in place after her release. Rescue encounter (the walkthrough, line 2533)
 
 ![Original and approved Magnolia at her recorded placement, then a scale comparison with approved crouching Ptar, SL Linara, and the SL human and halfling women](img/1269-magnolia-cave.png)
 
@@ -805,7 +805,7 @@ Ours: restyled.
 
 **Earlier contrast pass.** [Review the revision](merchant-batch-contrast.md#tyr-street-comparison).
 
-**Encounter and first-pass review.** Asquire is the ghost who calls himself Asquir in the Chandelier of Ancestry encounter. Object 225 leaves race unspecified. In GPL 104 he describes existing without a body. His grey colouring suits this role. The darker shoulder and elbow contours separate him from the mottled floor beside the fallen body. In the resting pose he is 28 pixels tall, the same height as the Shattered Lands Castle Guard. The comparison also shows the SL Shadow and human party figures. [Chandelier encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L2045)
+**Encounter and first-pass review.** Asquire is the ghost who calls himself Asquir in the Chandelier of Ancestry encounter. Object 225 leaves race unspecified. In GPL 104 he describes existing without a body. His grey colouring suits this role. The darker shoulder and elbow contours separate him from the mottled floor beside the fallen body. In the resting pose he is 28 pixels tall, the same height as the Shattered Lands Castle Guard. The comparison also shows the SL Shadow and human party figures. Chandelier encounter (the walkthrough, line 2045)
 
 ![Asquire’s four-frame gesture at the recorded RGN03C placement, alongside the SL Castle Guard, Shadow and party](img/1475-asquire-enlarged.gif)
 
@@ -841,7 +841,7 @@ Ours: restyled.
 
 **Earlier contrast pass.** [Review the revision](merchant-batch-contrast.md#tyr-street-comparison).
 
-**Earlier King Ludwig redraw.** Object 226 leaves race unspecified. In the Chandelier of Ancestry encounter Ludwig is the second ghost. The broad crown and open face distinguish him from Asquire’s helmet at the same 28-pixel standing height as the Shattered Lands Castle Guard. Ludwig moves his face as he speaks and occasionally extends his screen-right gauntlet. [Chandelier encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L2045)
+**Earlier King Ludwig redraw.** Object 226 leaves race unspecified. In the Chandelier of Ancestry encounter Ludwig is the second ghost. The broad crown and open face distinguish him from Asquire’s helmet at the same 28-pixel standing height as the Shattered Lands Castle Guard. Ludwig moves his face as he speaks and occasionally extends his screen-right gauntlet. Chandelier encounter (the walkthrough, line 2045)
 
 ![Original, earlier pass and proposed Ludwig in the chandelier room, both ghosts together, and the Shattered Lands Castle Guard and a human party figure](img/1476-ludwig-enlarged.gif)
 
@@ -893,7 +893,7 @@ The shipped picture contains one stored pose and has no animation script.
 
 **Earlier batch study.** [Original, proposal and Shattered Lands reference](merchant-batch.md#creatures-and-single-poses).
 
-**Approved · contrast revision.** The museum parrot gives clues to the statue puzzle. Object 118 uses a single picture for the bird and its stand. The green sheet at its base is a separate puzzle item. The contrast pass changes 25 pixels within the original 16 × 28 silhouette. The orange beak and blue tail remain legible against the purple floor, and the green sheet stays visible at the foot of the stand. The middle panel places a Shattered Lands human party member beside it for scale. The SL wyvern provides a wing-shading reference. [Museum walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L2023)
+**Approved · contrast revision.** The museum parrot gives clues to the statue puzzle. Object 118 uses a single picture for the bird and its stand. The green sheet at its base is a separate puzzle item. The contrast pass changes 25 pixels within the original 16 × 28 silhouette. The orange beak and blue tail remain legible against the purple floor, and the green sheet stays visible at the foot of the stand. The middle panel places a Shattered Lands human party member beside it for scale. The SL wyvern provides a wing-shading reference. Museum walkthrough (the walkthrough, line 2023)
 
 ![Original parrot in the museum, contrast revision beside a staged party member in the reconstructed project room, and Shattered Lands references](img/1478-parrot-detail.png)
 
@@ -925,7 +925,7 @@ Ours: restyled.
 
 Ours: restyled.
 
-**Individual review.** The party finds Kovar chained to the wall. Object 191 uses this picture and has no race field. Kovar’s mobile character record, object 190, uses picture 2420 and gives his race as Human (1). The earlier batch proposal leaves the face and bent arms hard to distinguish against the purple clothing. Use the SL human man for shoulder and head proportions, and the fourth frame with the empty chains to align his wrists with the shackles. [Rescue encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L4195) · [Original and batch proposal in the chamber](img/1617-kovar-review.gif) · [Empty shackles](img/1617-kovar-fourth-state.png)
+**Individual review.** The party finds Kovar chained to the wall. Object 191 uses this picture and has no race field. Kovar’s mobile character record, object 190, uses picture 2420 and gives his race as Human (1). The earlier batch proposal leaves the face and bent arms hard to distinguish against the purple clothing. Use the SL human man for shoulder and head proportions, and the fourth frame with the empty chains to align his wrists with the shackles. Rescue encounter (the walkthrough, line 4195) · [Original and batch proposal in the chamber](img/1617-kovar-review.gif) · [Empty shackles](img/1617-kovar-fourth-state.png)
 
 **Redraw approved.** Kovar wears his original purple cap and tunic. The central pose is 27 pixels tall, the same height as the Shattered Lands human man. His face and wrists catch the light as his weight shifts from one arm to the other.
 
@@ -1199,7 +1199,7 @@ Earlier catalogue restyle. Shattered Lands row: nearest Shattered Lands creature
 
 [Game-size animation](img/2394-motion-native.gif) · [Walk and strike over dark mine terrain](img/2394-motion-mine.gif) · [Matched movement beside the Shattered Lands party](img/2394-motion-lineup.png) · [Approved game artwork and animation script](proposals/2394-obsidian-golem.zip)
 
-The lineup shows the toward stride, away stride and rightward strike beside the shipped golem, the Shattered Lands half-giant and the human party figure. The mine preview stages the golem on RGN039 terrain using the travel distances from its game script. The walkthrough describes an actual fight at the Bloodletter coffer in the Sorrows. Live encounter playback is pending. All 52 active script steps resolved from the test archive, and the four attack sequences returned to their respective idle artwork and anchors. [Bloodletter encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L2285)
+The lineup shows the toward stride, away stride and rightward strike beside the shipped golem, the Shattered Lands half-giant and the human party figure. The mine preview stages the golem on RGN039 terrain using the travel distances from its game script. The walkthrough describes an actual fight at the Bloodletter coffer in the Sorrows. Live encounter playback is pending. All 52 active script steps resolved from the test archive, and the four attack sequences returned to their respective idle artwork and anchors. Bloodletter encounter (the walkthrough, line 2285)
 
 ## 2395: Dust devil
 
@@ -1213,7 +1213,7 @@ Ravager object 569 and Shattered Lands object 239 are both named Dust Devil. The
 
 ![Matched Dust Devil poses in Ravager and Shattered Lands, with a Shattered Lands human at the same scale](img/2395-match-detail.gif)
 
-The comparison synchronizes matching poses for inspection. The ground preview stages Ravager’s summoned whirlwind on Tyr terrain. [Game-size comparison](img/2395-match-native.gif) · [Tyr terrain preview](img/2395-ground.gif) · [Dust Devil spell](../../guide/wake-of-the-ravager-walkthrough.txt#L872)
+The comparison synchronizes matching poses for inspection. The ground preview stages Ravager’s summoned whirlwind on Tyr terrain. [Game-size comparison](img/2395-match-native.gif) · [Tyr terrain preview](img/2395-ground.gif) · Dust Devil spell (the walkthrough, line 872)
 
 ## 2403: snappersaw (spiky plant)
 
@@ -1229,7 +1229,7 @@ Earlier catalogue restyle.
 
 ![Shipped Snappersaw and approved redraw striking beside a Shattered Lands party member at the same pixel scale](img/2403-snappersaw-detail.gif)
 
-The forest comparison shows the idle and full extension at all seven recorded RGN001 placements. All six packed bitmaps decoded pixel for pixel, and all 52 active script steps resolved from the test archive. Live encounter playback is pending. [Game-size animation](img/2403-snappersaw-native.gif) · [Seven forest placements](img/2403-snappersaw-sites.png) · [Approved artwork and script](proposals/2403-snappersaw.zip) · [Humbleton Forest encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L2525)
+The forest comparison shows the idle and full extension at all seven recorded RGN001 placements. All six packed bitmaps decoded pixel for pixel, and all 52 active script steps resolved from the test archive. Live encounter playback is pending. [Game-size animation](img/2403-snappersaw-native.gif) · [Seven forest placements](img/2403-snappersaw-sites.png) · [Approved artwork and script](proposals/2403-snappersaw.zip) · Humbleton Forest encounter (the walkthrough, line 2525)
 
 ## 2405: greater air elemental (white cloud)
 
@@ -1247,7 +1247,7 @@ Regular Air uses the Shattered Lands figure at 2538. [Elemental comparison and g
 
 ![Front-facing Ravager Greater Air Elemental, proposed redraw, Shattered Lands Air Elemental and human party member](img/2405-cloud-detail.png)
 
-The proposed pose measures 48 × 39 pixels beside the shipped front pose at 52 × 42. The scene study places it at the twelve RGN042 and two RGN044 encounter positions. The lower edge shows through on the ochre ground, while foreground masonry partly obscures the figure at one RGN044 position. [Game-size comparison](img/2405-cloud-native.png) · [Encounter placements](img/2405-cloud-settings.png) · [Encounter with both kinds of Air Elemental](../../guide/wake-of-the-ravager-walkthrough.txt#L3550)
+The proposed pose measures 48 × 39 pixels beside the shipped front pose at 52 × 42. The scene study places it at the twelve RGN042 and two RGN044 encounter positions. The lower edge shows through on the ochre ground, while foreground masonry partly obscures the figure at one RGN044 position. [Game-size comparison](img/2405-cloud-native.png) · [Encounter placements](img/2405-cloud-settings.png) · Encounter with both kinds of Air Elemental (the walkthrough, line 3550)
 
 ## 2408: Caravan Master, Miner and Guard (purple sash)
 
@@ -1297,7 +1297,7 @@ The shipped counter leaves 22 of the original merchant’s 37 standing rows visi
 
 ## 2410: Fayina, the woman who owes Acar
 
-**Game race.** Fayina (object 59) is Human, race code 1. She is the only shipped character record using figure 2410. The party meets her in a room at the Roost in Tyr, where she asks for help settling her debt to Acar. [Quest walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L1839)
+**Game race.** Fayina (object 59) is Human, race code 1. She is the only shipped character record using figure 2410. The party meets her in a room at the Roost in Tyr, where she asks for help settling her debt to Acar. Quest walkthrough (the walkthrough, line 1839)
 
 **Approved artwork.** Fayina’s front hairline, brow and chin now sit over the centre of her scoop neckline. In the rear view the crown sits over the nape, with the plait descending between her shoulders to the turquoise tie. The correction follows all eight front and rear walking pictures and both corresponding hit reactions.
 
@@ -1471,7 +1471,7 @@ Ours: dressed. Shattered Lands row: dressed on this Shattered Lands body (SL 320
 
 **Earlier tailored outfits and body studies.** The Human Pedestrian (111), Miner (276) and Guard (294) keep picture 2415. Halik (236), a Mul, uses new picture 3956. The initial body split and garment pass are preserved here for comparison. [Earlier body split](proposals/2415-human-halik-bodies.zip) · [Tailored artwork for both figures](proposals/2415-human-halik-tailored.zip)
 
-The Human wears a violet tunic on the *Shattered Lands* human man. Short folds run from the shoulder into the waist, with a darker belt and lower garment. Halik’s version fits the broader shoulders and deeper chest of the retail Mul. In the away walk the highlights stay at the shoulders while the lower folds follow the hips. Both comparisons show the retail reference in the same facing and pose. The Human stands on floor tiles from a Miner placement in RGN039. Halik stands on Jann camp sand from RGN03B for the lighting comparison. The walkthrough places his encounter by the camp wagon. [Walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L3652)
+The Human wears a violet tunic on the *Shattered Lands* human man. Short folds run from the shoulder into the waist, with a darker belt and lower garment. Halik’s version fits the broader shoulders and deeper chest of the retail Mul. In the away walk the highlights stay at the shoulders while the lower folds follow the hips. Both comparisons show the retail reference in the same facing and pose. The Human stands on floor tiles from a Miner placement in RGN039. Halik stands on Jann camp sand from RGN03B for the lighting comparison. The walkthrough places his encounter by the camp wagon. Walkthrough (the walkthrough, line 3652)
 
 [Game-size walks and strikes](img/2415-split-tailored-native.gif) · [Enlarged animation](img/2415-split-tailored-enlarged.gif) · [Four-facing comparison](img/2415-split-tailored-poses.png)
 
@@ -1509,7 +1509,7 @@ All 72 active steps decoded from the test archive with Ravager’s timing and mo
 
 Ravager has three creature records named Zombie. In OBJEX.GFF, the race byte at offset 18 decimal in the type-3 RDFF payload is 1 for 479 (Human, picture 2435), 6 for 480 (Halfling, picture 2417) and 7 for 481 (Mul, picture 2429). The race-name list in the shipped DSUN.EXE places HALFLING between HALF-GIANT and MUL. Object 480’s entire 66-byte type-3 payload matches the one used by Dariya (81), Dmitri (82) and Snaggle (85). Its race value comes from a shared character template. [Character creation race table](https://github.com/VirInvictus/opends/blob/713b3149157e76945457225499dfbe775b3c224d/docs/reference/chargen-flow.md#L79)
 
-GPLDATA.GFF script 30 contains three consecutive REQUEST commands at byte offsets 1679, 1694 and 1709. They pair map objects 6479, 6480 and 6481 with creature records 479, 480 and 481 respectively. RGN001 (forest) contains two placements of 6479 and three of 6480. This connects object 480 to the forest through the script. The exact runtime outcome of each placement has yet to be verified. In script 33, Dariya says the guards were jungle dwellers or travellers who ate from the zombie plant and now defend it. The walkthrough reports five attackers and says clerics cannot turn them. [Forest map placements](https://github.com/VirInvictus/opends/blob/713b3149157e76945457225499dfbe775b3c224d/docs/catalogues/world-dump-ds2.md#L664) · [Zombie plant encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L2625)
+GPLDATA.GFF script 30 contains three consecutive REQUEST commands at byte offsets 1679, 1694 and 1709. They pair map objects 6479, 6480 and 6481 with creature records 479, 480 and 481 respectively. RGN001 (forest) contains two placements of 6479 and three of 6480. This connects object 480 to the forest through the script. The exact runtime outcome of each placement has yet to be verified. In script 33, Dariya says the guards were jungle dwellers or travellers who ate from the zombie plant and now defend it. The walkthrough reports five attackers and says clerics cannot turn them. [Forest map placements](https://github.com/VirInvictus/opends/blob/713b3149157e76945457225499dfbe775b3c224d/docs/catalogues/world-dump-ds2.md#L664) · Zombie plant encounter (the walkthrough, line 2625)
 
 **Approved · olive skin for the three forest victims.** The importer assigns the Human (479) to picture 3958, the Halfling (480) to 3957 and the Mul (481) to 3959. Thesisa and the Pedestrian keep 2417. The other users of 2435 and 2429 retain their shared pictures. [Earlier Human and Mul figures](approved/forest-victim-bodies.zip) · [Original Ravager figures at the same scale](img/2417-forest-victims-originals.png) · [Earlier three-body comparison](img/2417-forest-victims.gif)
 
@@ -1844,7 +1844,7 @@ The approved redraw uses the Shattered Lands Human man (object 300, picture 2095
 
 The walkthrough places Ulbin in the Volcano Temple prison sequence. His only static map placement is in Limbo. The furnishing comparison stages him beside a table on Volcano Level 2 (RGN03D). All 31 stored frames and 72 scripted steps matched the reviewed build after the approved import. Live encounter playback is pending.
 
-[Matching facings and strike](img/2431-ulbin-review.png) · [Four-facing animation at game size and 2×](img/2431-ulbin-motion.gif) · [Human, Elf and Halfling comparison](img/2431-ulbin-scale.png) · [Volcano furnishings at both sizes](img/2431-ulbin-room.png) · [Approved resources](proposals/2431-ulbin-blue-shirt.zip) · [Prison encounter walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L3853-L3866)
+[Matching facings and strike](img/2431-ulbin-review.png) · [Four-facing animation at game size and 2×](img/2431-ulbin-motion.gif) · [Human, Elf and Halfling comparison](img/2431-ulbin-scale.png) · [Volcano furnishings at both sizes](img/2431-ulbin-room.png) · [Approved resources](proposals/2431-ulbin-blue-shirt.zip) · Prison encounter walkthrough (the walkthrough, line 3853-3866)
 
 **Earlier half-elf study.**
 
@@ -1860,7 +1860,7 @@ Ours: dressed.
 
 The mine comparison stages him beside the sick miner’s recorded placement in Mines1. The revised panel includes the approved cot from figure 917. Wren’s static placement is in Limbo. The approved import reproduced all 32 stored frames and preserved the timing and movement of all 72 scripted steps. Live encounter playback is pending.
 
-[Same-facing comparison](img/2432-wren-review.png) · [Four-facing animation enlarged and at game size](img/2432-wren-motion.gif) · [Wren beside the patient’s cot](img/2432-wren-mine.png) · [Approved resources](proposals/2432-wren-elf-tunic.zip) · [Mine walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L3037-L3040)
+[Same-facing comparison](img/2432-wren-review.png) · [Four-facing animation enlarged and at game size](img/2432-wren-motion.gif) · [Wren beside the patient’s cot](img/2432-wren-mine.png) · [Approved resources](proposals/2432-wren-elf-tunic.zip) · Mine walkthrough (the walkthrough, line 3037-3040)
 
 **Earlier half-elf study.** [Elf model audit](elf-models.md)
 
@@ -1904,7 +1904,7 @@ Ours: dressed. Shattered Lands row: dressed on this Shattered Lands body (SL 11)
 
 ## 2435: grey-haired man
 
-**Approved · Granger and the shared Human figure.** Five characters use this picture after the forest victim split. They are Granger (57), Miner (264), Citizen (296), Citizen (297) and Dream (498). The game identifies all five as Human (race code 1). Granger is a miner held captive in the Underdark. [Granger in the walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L3211-L3241)
+**Approved · Granger and the shared Human figure.** Five characters use this picture after the forest victim split. They are Granger (57), Miner (264), Citizen (296), Citizen (297) and Dream (498). The game identifies all five as Human (race code 1). Granger is a miner held captive in the Underdark. Granger in the walkthrough (the walkthrough, line 3211-3241)
 
 The redraw uses Egrus from Shattered Lands (object 282, picture 493). His bent knees and forward lean give the grey-haired man a distinct stance beside the Human party member. The silver crown, olive-grey tunic and short plum wrap carry over from Ravager. The scene comparison places Dream on his recorded tile in the Pyramid. The other four records have their static placements in Limbo.
 
@@ -1964,7 +1964,7 @@ Ours: dressed. Shattered Lands row: dressed on this Shattered Lands body (SL 320
 
 **Approved · Drisha and the two Human guards.** In the shipped game, Drisha (196) is an Elf (race code 3). Both Guards (244 and 246) are Human (race code 1). The approved import keeps Drisha on 2438 and assigns the guards picture 3967. Both wear the original dark hair, red top and teal skirt. Drisha uses the Shattered Lands Elf woman with the Obsidian Edition ear treatment applied after fitting the clothes. The guards use the Shattered Lands Human woman with a fuller skirt. The comparison pairs each redraw with its party reference in matching facings. [Elf model audit](elf-models.md)
 
-Drisha is the captive in Keign’s cage. The island comparison puts her at her recorded position in RGN041, with the cage bars in front of her. The guards have their static placements in Limbo. [Walkthrough of Drisha’s rescue](../../guide/wake-of-the-ravager-walkthrough.txt#L3505-L3513)
+Drisha is the captive in Keign’s cage. The island comparison puts her at her recorded position in RGN041, with the cage bars in front of her. The guards have their static placements in Limbo. Walkthrough of Drisha’s rescue (the walkthrough, line 3505-3513)
 
 **Approved cage artwork · closed and open.** Drisha’s island cage is assembled from pictures 3512–3519. Seven pictures supply the floor, rear bars and rim pieces. Picture 3519 belongs to the interactive door (object 2253) and has closed and open frames. In the project’s RGN041 décor build, only 3518 was shortened, from 18 to 12 visible pixels. The complete closed cage still measures 74 × 107 pixels.
 
@@ -2396,7 +2396,7 @@ Ours: dressed. Shattered Lands row: dressed on this Shattered Lands body (SL 24)
 
 ## 2473: Aravinda
 
-**Approved.** Aravinda is the wounded protector in the Temple of the Cosmos. Object 2 is the only named character record using this picture. Its race field is 12, the general monster category. In dialogue 127, Aravinda identifies herself explicitly: “I am a pyreen.” She can follow the party and fight. She also has a scripted death, so her appearance on the ground matters. [Temple of the Cosmos walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt)
+**Approved.** Aravinda is the wounded protector in the Temple of the Cosmos. Object 2 is the only named character record using this picture. Its race field is 12, the general monster category. In dialogue 127, Aravinda identifies herself explicitly: “I am a pyreen.” She can follow the party and fight. She also has a scripted death, so her appearance on the ground matters. Temple of the Cosmos walkthrough
 
 The redraw uses the Shattered Lands robed woman Linara (object 118, picture 154) for the held stances, four-direction walk and strikes. The rose hair and narrow blue neckline come from Aravinda’s original art. Ivory highlights and cool grey folds keep the robe readable at game size. Linara supplies the silhouette and lighting. The lower row shows Aravinda on her temple floor alongside the Shattered Lands party woman.
 
@@ -2414,7 +2414,7 @@ Ours: dressed. Shattered Lands row: dressed on this Shattered Lands body (SL 118
 
 ## 2474: El and the Silt Sea Leader
 
-**Approved at Human scale.** Two Ravager character records share this picture. El (object 6) and Leader (object 195) are both Human, race code 1. Leader is Keign on the Silt Sea Islands (RGN041). His inventory has two readied axes (items 651 and 635) and a key (2254). The walkthrough identifies the Human holding those two axes and Drisha’s cage key as Keign. He introduces himself by name in dialogue 261 and commands the wolf-headed giants. Kiril (object 215, picture 2470) leads the Silt Sea giant village. [Keign encounter and inventory](../../guide/wake-of-the-ravager-walkthrough.txt#L3501) El’s stored placement is in Limbo (RGN0FF), and the summoning encounter takes place at El’s Temple. Another character named Leader (object 295) uses picture 2558. [El’s Temple walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt)
+**Approved at Human scale.** Two Ravager character records share this picture. El (object 6) and Leader (object 195) are both Human, race code 1. Leader is Keign on the Silt Sea Islands (RGN041). His inventory has two readied axes (items 651 and 635) and a key (2254). The walkthrough identifies the Human holding those two axes and Drisha’s cage key as Keign. He introduces himself by name in dialogue 261 and commands the wolf-headed giants. Kiril (object 215, picture 2470) leads the Silt Sea giant village. Keign encounter and inventory (the walkthrough, line 3501) El’s stored placement is in Limbo (RGN0FF), and the summoning encounter takes place at El’s Temple. Another character named Leader (object 295) uses picture 2558. El’s Temple walkthrough
 
 The redraw keeps the brown skin, black hair, pale headband, diagonal harness and dark boots of the shipped figure. It fits the maroon leather to the Shattered Lands Human man using the Obsidian Gladiator artwork. In the rear view the strap runs from shoulder to opposite hip. In profile the near arm crosses it. The headband follows the crown through the bow draw and leaves the face visible. Both characters retain their shared Human figure.
 
@@ -2528,7 +2528,7 @@ Both poses decoded from a test copy of OBJEX.GFF at their original dimensions. T
 
 ## 2526: mushroom lady, crouched
 
-**Approved Rattlenook mushroom seller.** The walkthrough describes an older woman selling mushrooms. Object 359 gives no race. The new figure keeps her crouch, purple blouse and teal skirt. A small pale mushroom gives the two-pose hand gesture a readable purpose. The lower legs and sandals stay planted in both frames. The original animation script still alternates the two pictures and can hold the second pose separately. Both frames were verified after import. [Rattlenook walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L3100) · [Both poses beside the Shattered Lands seated drummer and human party woman](img/2526-rattlenook-review.gif) · [At her map placement](img/2526-rattlenook-standing.png) · [Approved game resources](proposals/2526-rattlenook-mushroom-seller.zip)
+**Approved Rattlenook mushroom seller.** The walkthrough describes an older woman selling mushrooms. Object 359 gives no race. The new figure keeps her crouch, purple blouse and teal skirt. A small pale mushroom gives the two-pose hand gesture a readable purpose. The lower legs and sandals stay planted in both frames. The original animation script still alternates the two pictures and can hold the second pose separately. Both frames were verified after import. Rattlenook walkthrough (the walkthrough, line 3100) · [Both poses beside the Shattered Lands seated drummer and human party woman](img/2526-rattlenook-review.gif) · [At her map placement](img/2526-rattlenook-standing.png) · [Approved game resources](proposals/2526-rattlenook-mushroom-seller.zip)
 
 **Earlier catalogue study.** Ours: restyled. Shattered Lands row: nearest Shattered Lands creature, for comparison (SL 305).
 
@@ -2608,7 +2608,7 @@ Ours: swapped. Shattered Lands row: the Shattered Lands figure swapped in (SL 17
 
 ## 2539: soulshard (grey stone man)
 
-**Approved.** Soulshard is object 482. Ravager assigns it the general Monster race (code 12). In the Chandelier of Ancestry encounter, a living soul splits into six hostile fragments. Repairing the chandelier frees the victim. [Chandelier encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L2045)
+**Approved.** Soulshard is object 482. Ravager assigns it the general Monster race (code 12). In the Chandelier of Ancestry encounter, a living soul splits into six hostile fragments. Repairing the chandelier frees the victim. Chandelier encounter (the walkthrough, line 2045)
 
 **Approved with the corrected profile strikes.** In the previous side attack, the fist and rear foot were placed too far from the body. Straight bands of pixels bridged the gaps in the packed game drawings. The replacement uses the painted profile for the legs, shoulder, upper arm and forearm. The arm turns at the shoulder and elbow over a braced rear leg, then recoils to the held profile idle.
 
@@ -2709,7 +2709,7 @@ Each variant passed a separate trial import of 20 base and 11 combat drawings wi
 
 Each facing plays its own sequence, then holds its idle. The game-size Tyr cobbles preview applies the script’s travel distances and follows the creature with the camera. The trial import reproduced 20 base drawings, 11 combat drawings and all 64 steps. All strikes finish on the same image and anchor as the corresponding idle. Live encounter playback is pending.
 
-**First redraw proposal.** Objects 401 and 545 are named Great Feyr. Object 494 is named Greater Feyr. All three use this picture. The walkthrough lists greater feyrs among the roaming encounters in the Sorrows Temple region and identifies their teeth as the item Notaku requests. [Sorrows Temple encounter](../../guide/sorcerers-ravager-walkthrough.md#83-sorrows-temple-region)
+**First redraw proposal.** Objects 401 and 545 are named Great Feyr. Object 494 is named Greater Feyr. All three use this picture. The walkthrough lists greater feyrs among the roaming encounters in the Sorrows Temple region and identifies their teeth as the item Notaku requests. Sorrows Temple encounter (the walkthrough)
 
 The paired green tentacles frame the teeth in the front idle and reach ahead in profile. The rear exposes the ridged teal crown. The Shattered Lands Psurlon supplies a same-facing reference for the overhead angle, light on the crown and dark undersides. The game-size row stages the redraw beside a Shattered Lands party woman on Tyr cobbles.
 
@@ -2729,7 +2729,7 @@ Ours: restyled. Shattered Lands row: nearest Shattered Lands creature, for compa
 
 ## 2555: umber hulk
 
-**Full redraw approved.** Objects 403, 404 and 405 are named Umber Hulk and carry the general Monster race code 12. RGN039 has five static placements using objects 404 and 405. The walkthrough also describes a fight with three Umber Hulks after inspecting the hole near Frangel. [Encounter description](../../guide/wake-of-the-ravager-walkthrough.txt#L2225)
+**Full redraw approved.** Objects 403, 404 and 405 are named Umber Hulk and carry the general Monster race code 12. RGN039 has five static placements using objects 404 and 405. The walkthrough also describes a fight with three Umber Hulks after inspecting the hole near Frangel. Encounter description (the walkthrough, line 2225)
 
 Green eyes sit between the mandibles, with a peaked steel-grey carapace above the shoulders. The claws hang outside the planted feet at rest. In profile the near shoulder rolls forward and the claw sweeps beyond the jaw. From behind, the central ridge and leading shoulder show the direction of the swing. The same-facing Shattered Lands Blue Slaad (object 278) supplies the comparison for stance and shoulder movement. The bottom row reconstructs a mine placement of object 405 at (967, 422), with the Shattered Lands party woman staged beside it at native scale.
 
@@ -2779,7 +2779,7 @@ Ours: restyled. Shattered Lands row: nearest Shattered Lands creature, for compa
 
 ## 2558: Butler and Leader
 
-**Shared Human redraw approved.** Butler (object 121) and Leader (object 295) are both Human, race code 1. Both use picture 2558 in the shipped game. The butler stands at (574, 330) in Tyr, RGN032. The walkthrough identifies Acar’s butler as Bohimur. Leader 295 has a stored placement in Limbo (RGN0FF). Keign, the Silt Sea Leader, is a separate record (195) using [approved picture 2474](#2474-el-and-the-silt-sea-leader). [Bohimur at Acar’s mansion](../../guide/wake-of-the-ravager-walkthrough.txt#L1843)
+**Shared Human redraw approved.** Butler (object 121) and Leader (object 295) are both Human, race code 1. Both use picture 2558 in the shipped game. The butler stands at (574, 330) in Tyr, RGN032. The walkthrough identifies Acar’s butler as Bohimur. Leader 295 has a stored placement in Limbo (RGN0FF). Keign, the Silt Sea Leader, is a separate record (195) using [approved picture 2474](#2474-el-and-the-silt-sea-leader). Bohimur at Acar’s mansion (the walkthrough, line 1843)
 
 The earlier study dressed the Obsidian half-elf man in a green shirt. The approved redraw uses Shattered Lands Human party picture 2095, with brown hair, a dark waist wrap and a green cloak fastened to the left shoulder. The fit uses the approved [2419 shoulder cloak](#2419-dark-skinned-man-in-black), with separate near- and far-shoulder drawings. The green folds spread across the back while the chest remains exposed in front. The lower row reconstructs the butler’s Tyr placement with a Shattered Lands Human party member added for scale.
 
@@ -2815,7 +2815,7 @@ Object 145 sits at (1481, 1204) in RGN03B, between a tent (picture 2571) and a f
 
 Ours: restyled.
 
-**Weaver at the loom.** Utella works in the red tent west of the Sultan’s. The party brings her a tapestry, dye and thread. Her figure shows a patterned textile stretched on a wooden loom. Object 147 names her Utella and has no race field. The Shattered Lands human woman (picture 2099) supplies the size and camera-angle reference. [Tapestry encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L3427)
+**Weaver at the loom.** Utella works in the red tent west of the Sultan’s. The party brings her a tapestry, dye and thread. Her figure shows a patterned textile stretched on a wooden loom. Object 147 names her Utella and has no race field. The Shattered Lands human woman (picture 2099) supplies the size and camera-angle reference. Tapestry encounter (the walkthrough, line 3427)
 
 **Revised bent-elbow weaving motion approved.** The upper hand holds the warp steady. Utella bends her nearer arm at the elbow to make a short pass across the cloth. [Earlier reach and revised reach in motion](img/2572-utella-revised-arm-detail.gif)
 
@@ -2833,7 +2833,7 @@ Utella stands 26 pixels tall in the redraw. The loom is about 82% of its origina
 
 **Snaggle on his sickbed, Humbleton. Artwork approved.** Object 262 is named Snaggletooth and stores one still pose. Its noncombat record has no race field. Snaggle’s walking character record, object 85, identifies him as **Halfling (race code 6)** and uses picture 2451.
 
-The two static placements of object 262 are in Limbo. In the forest, object 1013 uses picture 2574, the matching empty bed. Both pictures measure 32 × 36 and share the (12, 24) anchor. In GPLDATA.GFF, script 48 sends walking Snaggle to Limbo and registers his talk script 49 on object 262. Script 53 checks object 262 when reporting Snaggle’s illness. The forest palette restores the bed frame that appears black in the Limbo preview. [Humbleton walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L2646)
+The two static placements of object 262 are in Limbo. In the forest, object 1013 uses picture 2574, the matching empty bed. Both pictures measure 32 × 36 and share the (12, 24) anchor. In GPLDATA.GFF, script 48 sends walking Snaggle to Limbo and registers his talk script 49 on object 262. Script 53 checks object 262 when reporting Snaggle’s illness. The forest palette restores the bed frame that appears black in the Limbo preview. Humbleton walkthrough (the walkthrough, line 2646)
 
 ![Snaggle’s sickbed in the two palettes, its matching empty bed, the walking figures, the fallen SL halfling and the reconstructed room](img/2573-snaggle-sickbed.png)
 
@@ -2851,7 +2851,7 @@ The approved still shows Snaggle tucked under a rust-orange blanket with a narro
 
 ## 2575: lord warrior, black armour
 
-**Hooded Lord Warrior redraw approved.** Object 3 is the only character using this picture. His game race is Monster (code 12). He has a stored map placement at (462, 461) in RGN044 and a second placement in Limbo. He also casts spells in the crypt encounter. [Crypt encounter in the walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L4344)
+**Hooded Lord Warrior redraw approved.** Object 3 is the only character using this picture. His game race is Monster (code 12). He has a stored map placement at (462, 461) in RGN044 and a second placement in Limbo. He also casts spells in the crypt encounter. Crypt encounter in the walkthrough (the walkthrough, line 4344)
 
 The redraw keeps the shadow inside the hood, the steel shoulder plates and the floor-length charcoal robe. The bronze clasp is visible from the front. The folded hood and uninterrupted cloak mark the rear. In profile, the open hand extends beyond the shoulder and the hem trails the movement. The comparison puts the Lord Warrior beside the Shattered Lands Human party man and Troop Leader in matching facings. The bottom row reconstructs his RGN044 placement at game size.
 
@@ -2987,7 +2987,7 @@ The revised seated figure is 56 pixels tall. The Shattered Lands human woman and
 
 [Empty-chair comparison](img/2783-giant-empty.png) · [Approved figure, chair and bed resources](proposals/2783-giant-and-bed.zip)
 
-**Earlier human-scale study, superseded.** The walkthrough spells her name Melanthea. [Clouds encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L3530)
+**Earlier human-scale study, superseded.** The walkthrough spells her name Melanthea. Clouds encounter (the walkthrough, line 3530)
 
 The upper picture contains eight occupied poses and an empty chair. Picture 2784 supplies the feet, chair legs and lower fold of the turquoise throw, with a separate one-pixel state. The proposal scales the seat and occupant together. Melantha wears her white hair loose over her olive robe, rests her hands in her lap and raises one hand as she speaks.
 
@@ -3359,7 +3359,7 @@ The original 26 steps use the away and right-facing animations, including up-rig
 
 ## 2931: Fallen figure in RGN043, pose 1
 
-**Approved fallen adventurer.** Object 3086 is a searchable body in the Lord Warrior’s Crypt (RGN043). Its inventory includes a Lotulis and fruit. The walkthrough identifies this cluster by the fire ring as the team from Urik. The object has no individual name or recorded race. The approved single drawing keeps the original folded legs, outstretched arm and dark-red waist. At 20 × 18 visible pixels, the highlights on the knee and shoulder and the outline of the head remain visible against the stone. The packaged still decodes to the reviewed pixels, centred on the original footprint. [Crypt placement and a fallen figure from Shattered Lands](img/audit-crypt-2931.png) · [Approved picture bank](proposals/2931-crypt-body.zip) · [Walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L4263-L4267) · [Body inventory](https://github.com/VirInvictus/opends/blob/713b3149157e76945457225499dfbe775b3c224d/docs/catalogues/container-contents-ds2.md#L19-L23)
+**Approved fallen adventurer.** Object 3086 is a searchable body in the Lord Warrior’s Crypt (RGN043). Its inventory includes a Lotulis and fruit. The walkthrough identifies this cluster by the fire ring as the team from Urik. The object has no individual name or recorded race. The approved single drawing keeps the original folded legs, outstretched arm and dark-red waist. At 20 × 18 visible pixels, the highlights on the knee and shoulder and the outline of the head remain visible against the stone. The packaged still decodes to the reviewed pixels, centred on the original footprint. [Crypt placement and a fallen figure from Shattered Lands](img/audit-crypt-2931.png) · [Approved picture bank](proposals/2931-crypt-body.zip) · Walkthrough (the walkthrough, line 4263-4267) · [Body inventory](https://github.com/VirInvictus/opends/blob/713b3149157e76945457225499dfbe775b3c224d/docs/catalogues/container-contents-ds2.md#L19-L23)
 
 ## 2932: Fallen figure in RGN043, pose 2
 
@@ -3411,7 +3411,7 @@ Ours: restyled.
 
 ## 3231: Mindflayer
 
-**Dining-room redraw approved.** Five diners share figure 3231 at the table in Mines3 (RGN03A). Objects 5166–5170 are named Mindflayer and have no race field. The mobile Mindflayer records, including object 55, use race code 16. The Shattered Lands psurlon supplies a reference for the raised camera angle and shading. [Dining encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L3217)
+**Dining-room redraw approved.** Five diners share figure 3231 at the table in Mines3 (RGN03A). Objects 5166–5170 are named Mindflayer and have no race field. The mobile Mindflayer records, including object 55, use race code 16. The Shattered Lands psurlon supplies a reference for the raised camera angle and shading. Dining encounter (the walkthrough, line 3217)
 
 The redraw keeps the lavender tentacles, red-lined collar and turquoise spoon visible above the table. Two poses show the eating motion. A separate third pose shows the diner slumped across the table after the soup encounter.
 
@@ -3435,9 +3435,9 @@ All three poses decoded from a test copy of OBJEX.GFF at the shipped dimensions 
 
 ## 3238: Mordenk's Sword
 
-**Original Ravager artwork approved.** The approved build uses the shipped blade, blue sparks and animation. Its diagonal silhouette already closely matches the Shattered Lands metal long-sword icon. [Approved original resources](approved/3238-original-sword.zip) · [Original animation](img/3238.gif)
+**Original Ravager artwork approved.** The approved build uses the shipped blade, blue sparks and animation. Its diagonal silhouette already closely matches the Shattered Lands metal long-sword icon. Approved original resources (not kept in the repository) · [Original animation](img/3238.gif)
 
-Object 559, “Mordenk’s Sword”, uses picture 3238. The checked maps place the object in Limbo. The walkthrough identifies Raenika in Kalak’s Pyramid as the source of the spellbook for Mordenkainen’s Sword. [Raenika and the spellbook](../../guide/wake-of-the-ravager-walkthrough.txt#L2364)
+Object 559, “Mordenk’s Sword”, uses picture 3238. The checked maps place the object in Limbo. The walkthrough identifies Raenika in Kalak’s Pyramid as the source of the spellbook for Mordenkainen’s Sword. Raenika and the spellbook (the walkthrough, line 2364)
 
 **Earlier redraw study.** The proposed diagonal pose uses the Shattered Lands metal long-sword icon (object 1014, picture 2229), mapped into Ravager’s palette. The other orientations carry its red-brown grip, brass guard and shaded steel edge. A short blue arc follows the moving blade. The comparison shows all four directions beside the Shattered Lands Troop Leader, plus the sword at game size on Tyr paving with a Human party member. The item icon at the bottom shows the artwork used for the blade.
 
@@ -3497,7 +3497,7 @@ The original OBJEX comparison shows the single stored pose.
 
 **Approved encounter redraw · 11007.** The forefeet shift the weight beneath the plated shoulders. The head reaches forward from the ridge of the back to bite. The away view follows the plates down to the tail. The new package includes the catalogue still and all 15 base and 17 combat frames of this drake in RESOURCE.GFF. The animation shows the imported idle, movement, strike and recovery in all four directions, with the original and a same-facing Shattered Lands Rampager at the same scale. The bottom panel uses sampled terrain at game size. The timing is set for review. [Play all four facings](img/11007-drake-redraw-motion.gif) · [Compare the poses](img/11007-drake-facings.png) · [Earlier three-drake comparison](img/3312-animated-drakes.png) · [Approved game resources and import manifest fragment](proposals/3312-drakes-raptor-fire.zip)
 
-**Earlier proposal for the catalogue still.** The low body, ridged back and two broad forefeet give the Earth Drake a distinct silhouette. Object 541 carries race code 12, the general monster category. The only static placement found was in Limbo. The preview stages it on Underdark terrain, where the walkthrough records an Earth Drake encounter. [Underdark encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L3316) Catalogue picture 3314 stores one forward-facing pose in OBJEX.GFF. Its animated counterpart in RESOURCE.GFF, 11007, contains 15 base frames, 17 combat frames and an animation script. That first package covers only the still. [Original side movement and attacks at review speed](img/3312-original-drake-motion.gif). The redraws were decoded from a test archive at their original canvas sizes and placement anchors. Live playback is pending. [Originals, earlier batch and proposed artwork beside the same-facing Shattered Lands monsters](img/3312-drakes-review.png) · [Game-size comparison with the Shattered Lands party](img/3312-drakes-party.png) · [Earlier still resources](proposals/3312-elemental-drakes.zip)
+**Earlier proposal for the catalogue still.** The low body, ridged back and two broad forefeet give the Earth Drake a distinct silhouette. Object 541 carries race code 12, the general monster category. The only static placement found was in Limbo. The preview stages it on Underdark terrain, where the walkthrough records an Earth Drake encounter. Underdark encounter (the walkthrough, line 3316) Catalogue picture 3314 stores one forward-facing pose in OBJEX.GFF. Its animated counterpart in RESOURCE.GFF, 11007, contains 15 base frames, 17 combat frames and an animation script. That first package covers only the still. [Original side movement and attacks at review speed](img/3312-original-drake-motion.gif). The redraws were decoded from a test archive at their original canvas sizes and placement anchors. Live playback is pending. [Originals, earlier batch and proposed artwork beside the same-facing Shattered Lands monsters](img/3312-drakes-review.png) · [Game-size comparison with the Shattered Lands party](img/3312-drakes-party.png) · [Earlier still resources](proposals/3312-elemental-drakes.zip)
 
 The original OBJEX comparison shows the single stored pose.
 
@@ -3533,7 +3533,7 @@ Sirah turns her head left, forward and right, then looks left again. Her forearm
 
 ## 3509: Rope-vine tree
 
-**Approved interactive scenery redraw.** Keep the original crown (picture 232) with the redrawn vine-wrapped and harvested trunks. Object 2251 is the harvestable tree on the Silt Sea Islands. Game script 264 calls it “A tree covered with rope vines” and describes cutting the vines to make rope. The party uses the rope to repair the bridge on the way to Drisha. The default state (slot 0) shows the wrapped trunk. Slot 34 shows the bare trunk. Each holds one picture. [Walkthrough, axe and bridge](../../guide/wake-of-the-ravager-walkthrough.txt#L3500)
+**Approved interactive scenery redraw.** Keep the original crown (picture 232) with the redrawn vine-wrapped and harvested trunks. Object 2251 is the harvestable tree on the Silt Sea Islands. Game script 264 calls it “A tree covered with rope vines” and describes cutting the vines to make rope. The party uses the rope to repair the bridge on the way to Drisha. The default state (slot 0) shows the wrapped trunk. Slot 34 shows the bare trunk. Each holds one picture. Walkthrough, axe and bridge (the walkthrough, line 3500)
 
 The crown is a separate map object (11169, picture 232). The earlier batch downsized the trunk and left a gap below the crown. The redraw uses the original 32 × 34 frame, root outline and upper edge in each state. The brighter turns of the vine stand out against the bark before harvesting. Both imported states retain their original script and placement offsets. The scene comparison uses the project's island scenery at (1996, 170) in RGN041, alongside a Shattered Lands tree (picture 353) and a party figure for scale. The switching preview illustrates the interaction. Live quest playback is pending. [Compare the two states](img/3509-rope-vine-states.gif) · [See both island placements side by side](img/3509-rope-vine-island.png) · [See the complete tree beside Shattered Lands tree 353](img/3509-complete-tree.png) · [Approved game resources](proposals/3509-rope-vine-tree.zip)
 
@@ -3567,7 +3567,7 @@ All 99 stored frames across the five picture resources passed a decode check in 
 
 ## 3597: Abelard
 
-**Approved seated redraw.** Abelard is Sirah’s brother. The Pyramid places object 520 behind bars at (1884, 700) in RGN034. The game leaves his race unspecified. The redraw keeps his white hair, folded legs and hands in his lap. His head turns right, forward and left across three stored pictures. The shipped figure has one sequence. Its six steps all use these seated poses, with the original timing and anchor. [Walkthrough encounter](../../guide/wake-of-the-ravager-walkthrough.txt#L2349)
+**Approved seated redraw.** Abelard is Sirah’s brother. The Pyramid places object 520 behind bars at (1884, 700) in RGN034. The game leaves his race unspecified. The redraw keeps his white hair, folded legs and hands in his lap. His head turns right, forward and left across three stored pictures. The shipped figure has one sequence. Its six steps all use these seated poses, with the original timing and anchor. Walkthrough encounter (the walkthrough, line 2349)
 
 ![Abelard in the Pyramid with the Shattered Lands seated drummer and party man for scale](img/3597-abelard-placement.png)
 

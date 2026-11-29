@@ -74,4 +74,4 @@ the packet looks wrong: the halfling is the caravan's (region 26 by its MAS). No
 
 R (the Trustee), L (Legcrusher gone) and F (the battlefield slave) are next. The slave pens'
 saves reach R and L. W, M, S and A2 need saves further on. For A2, see
-[the GF123 note](2026-11-24-opends-cure-and-alhena.md#2-gf123-is-never-set-in-a-normal-playthrough-so-alhena-isnt-unreachable).
+[the GF123 note](2026-11-24-opends-cure-and-alhena.md).

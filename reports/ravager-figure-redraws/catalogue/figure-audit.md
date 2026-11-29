@@ -297,7 +297,7 @@ Each row links to its catalogue review. Frame counts are base drawings / combat 
 | [3170 Prisoners](README.md#3170-prisoners) | Approved | 3 / 0 / 4 | [3170-cavern-prisoners](proposals/3170-cavern-prisoners.zip) |
 | [3220 Gilad](README.md#3220-gilad) | Approved | 2 / 0 / 3 | [four-giant-figures](approved/four-giant-figures.zip) |
 | [3231 Mindflayer](README.md#3231-mindflayer) | Approved | 3 / 0 / 4 | [3231-dining-room](proposals/3231-dining-room.zip) |
-| [3238 Mordenk's Sword](README.md#3238-mordenks-sword) | Approved | 11 / 0 / 45 | [3238-original-sword](approved/3238-original-sword.zip) |
+| [3238 Mordenk's Sword](README.md#3238-mordenks-sword) | Approved | 11 / 0 / 45 | 3238-original-sword (not kept in the repository) |
 | [3312 Air Drake](README.md#3312-air-drake) | Approved | 1 / 0 / 0 | [3312-drakes-raptor-fire](proposals/3312-drakes-raptor-fire.zip) |
 | [3313 Fire Drake](README.md#3313-fire-drake) | Approved | 1 / 0 / 0 | [3312-drakes-raptor-fire](proposals/3312-drakes-raptor-fire.zip) |
 | [3314 Earth Drake](README.md#3314-earth-drake) | Approved | 1 / 0 / 0 | [3312-drakes-raptor-fire](proposals/3312-drakes-raptor-fire.zip) |

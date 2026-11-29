@@ -138,7 +138,7 @@ could run them. Recommended: leave them out.
   - Entries before 2.12.0 (pull request #73 and older) to `CHANGELOG-archive.md`, unchanged; the
     CHANGELOG's release index links there.
   - The section labels fixed at **New / Changed / Fixed / Docs / Dev**, said in the header.
-  - Each release's entry starts with "Obsidian Edition X ([release notes](…))", including 2.16.0,
+  - Each release's entry starts with "`Obsidian Edition X ([release notes](…))`", including 2.16.0,
     2.16.1 and 2.18.0; the four bare release bullets get **Release**.
   - The Unreleased section keeps one bullet for the elven leader's fix; the research goes to
     `reports/opends-cross-read-2026-11-16.md`, which it cites.

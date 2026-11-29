@@ -102,10 +102,10 @@ The cluebook identifies a group of male half-giant miners in grey tunics by the 
 
 ## Other uses of “giant”
 
-[1753](README.md#1753-skeleton-white-bones) is explicitly named Giant Skeleton and has an undead race code. Giant snakes (1756) and the giant sundew (2345) have their own creature references. Keign ([2474, object 195](README.md#2474-el-and-the-silt-sea-leader)) commands the wolf-headed giants. His race field is Human (1). His two axes and Drisha’s cage key match the Human described in the [Silt Sea Islands walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L3501). Magnolia is Ptar’s captive and the jann Sultan’s daughter.
+[1753](README.md#1753-skeleton-white-bones) is explicitly named Giant Skeleton and has an undead race code. Giant snakes (1756) and the giant sundew (2345) have their own creature references. Keign ([2474, object 195](README.md#2474-el-and-the-silt-sea-leader)) commands the wolf-headed giants. His race field is Human (1). His two axes and Drisha’s cage key match the Human described in the Silt Sea Islands walkthrough (the walkthrough, line 3501). Magnolia is Ptar’s captive and the jann Sultan’s daughter.
 
 ## Sources and limits
 
 The audit joined shipped OBJEX.GFF object-picture pointers (OJFF) to character and scenery records (RDFF), then compared names and explicit race codes with the cluebook, rescue and village dialogue, and map placements. For the Silt Sea villagers, the mobile records carry 0 and the separate task poses have no race field. The beastheads on 914 and 1412 carry code 12, which is also used by unrelated monsters. Names and encounter evidence establish the giant identities. Unidentified combat pictures 2541 and 2900 have no identified character owner in this audit.
 
-The *Wake of the Ravager Cluebook* names Ptar in the Humbleton Forest section, identifies the island villagers and the two beasthead groups on pp. 72–75, and describes Melantha, Helmine and the infant on pp. 76–77. GPLDATA.GFF scripts 2–3 cover Melantha and Helmine, 115–118 the village, 260–263 the wolfpack, and 270 the miners. [Silt Sea encounter walkthrough](../../guide/wake-of-the-ravager-walkthrough.txt#L3479)
+The *Wake of the Ravager Cluebook* names Ptar in the Humbleton Forest section, identifies the island villagers and the two beasthead groups on pp. 72–75, and describes Melantha, Helmine and the infant on pp. 76–77. GPLDATA.GFF scripts 2–3 cover Melantha and Helmine, 115–118 the village, 260–263 the wolfpack, and 270 the miners. Silt Sea encounter walkthrough (the walkthrough, line 3479)

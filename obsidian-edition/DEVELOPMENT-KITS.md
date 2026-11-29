@@ -449,7 +449,7 @@ How each is done:
   warrior's extra attacks they had without it, DSCLOG's `WAR_KIT_HALVES`, went with its switch;
   `kits.warrior_attacks` still has them for `spec=False`). Where: `EXPERT_HALVES` where
   `PROBE_ATTACKS`, `PROBE_DAM_LINE` and `PROBE_VIEW_DAM` leave a non-warrior's (2 halves or fewer)
-  alone; `specialize.expert_attacks`. Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-15-kit-rebalance-checks.md).
+  alone; `specialize.expert_attacks`. Verified: [log](../playtest/logs/2026-11-15-kit-rebalance-checks.md).
 - **Hit die.** Battle Mage (d6), Arcanist (d3). Where: a level's die: `PROBE_HIT_DIE` (`INT A5h`,
   new: `mov al,es:[bx+0]`, 87308h, the die read from the class's hit point group in the routine
   rolling a level's hit points, 87250h, which both a level up and the creation screen call; `[BP-4]`
@@ -716,11 +716,11 @@ INFO (8C1B8h: its heading, USEABLE BY:, then each member the game's can-use rout
 SPELLARCHERS: instead for the four names (the INT's frame moved 4 bytes down), so the list reads
 "SPELLARCHERS: / Cermak" or "SPELLARCHERS: / NO ONE", in the top row whatever the names below;
 `tests/test_arrowinfo.py`. Seen in
-DOSBox: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-spell-arrows-info.md). The four spells' records pass the
-routine's own test (+30h's low bits 2, not 1). Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-16-spellarcher-fine-bow.md). A non-party archer shoots them as a Spellarcher
+DOSBox: [log](../playtest/logs/2026-11-18-spell-arrows-info.md). The four spells' records pass the
+routine's own test (+30h's low bits 2, not 1). Verified: [log](../playtest/logs/2026-11-16-spellarcher-fine-bow.md). A non-party archer shoots them as a Spellarcher
 does, for the cast's level and the arrows' plus (`ARCHER_LEVEL`: [the hit](#spell-arrows), above;
 `spellarrows.archer_level`): the elf champion's Chill Arrows cast Chill Touch on a party member
-they hit, its save and its STR loss as the spell's (verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-champion-chill-arrows.md)). A new Spellarcher's Fine Bow and starting
+they hit, its save and its STR loss as the spell's (verified: [log](../playtest/logs/2026-11-18-champion-chill-arrows.md)). A new Spellarcher's Fine Bow and starting
 arrows (`spellarrows.starting_gear`) and the arrows' plus are in [where each effect goes](#where-each-effect-goes). Arrows put in the
 ammunition slot by memory writes during a fight are not shot (the game keeps its own
 list of what each combatant has readied): they're made outside fights only.
@@ -818,4 +818,4 @@ Each kit's DSCLOG code is held to its Python by emulated tests (unicorn), the Py
 
 Each was also played in the game: the creation screen's KIT page and hit dice, the level ups
 (Shinobi spells, Seeker slots), the KIT menu after DUAL with its bans, and the Effects screen's
-pages. Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-15-kit-rebalance-checks.md).
+pages. Verified: [log](../playtest/logs/2026-11-15-kit-rebalance-checks.md).

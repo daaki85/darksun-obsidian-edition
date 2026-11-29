@@ -59,6 +59,22 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the docs review's leftovers** (branch `claude/docs-release-leftovers`). The Loader's banner (and its
+`--help` and package line) names Wake of the Ravager too, and its three pictures (`dicelog.png`, `dialogue.png`,
+`viewer.png`) have the new banner. The patch notes link the online manual's pages, built from `obsidian-edition`,
+so their links work between releases (they went to `main`'s copies, behind until a release: RAVAGER.md and new
+anchors were a 404 or a miss); the manual's own copy of the notes still links its own pages, and the page's
+buttons go to the online manual too. `bonescale.png` retaken with the half-giant's class painting. Twelve stills
+in `docs/class-outfits` that no page shows removed (each the still of a GIF a gallery shows, or a study a
+prototype writes again). **Broken links** (the owner found two, 2026-11-29): 41 links to `main` on GitHub led to a
+page or anchor `main` doesn't have yet (it lags `obsidian-edition` until a release: the furniture and item-icon
+reports, newer play logs, development anchors), two relative links missed, and 45 in the figure catalogue
+linked the private walkthrough or zips that aren't in the repository (now plain text, the walkthrough's line
+named). No page links `main` now: a shipped page links `obsidian-edition` (the zip's manual still sends it to the
+release's tag), the others relatively. `test_doclinks` checks every Markdown page of the repository (reports,
+play-test guide and logs too): relative links, anchors, and GitHub links to `obsidian-edition`, and fails on
+any to `main`. **Kits' spell slots** (KITS.md, the owner's find): the Battle Mage, Elementalist and Crusader columns said n/a past 11th and the table stopped at "16+"; it now lists every level to 30th, the sequel's single-class most, from the same tables and kit rules the Loader gives (`kits.slots` on the sequel's AD&D slots). **The classes in Wake of the Ravager** (PLAYER-GUIDE.md, the owner's find): the classes' sections showed only Shattered Lands' levels; a table under The classes and an *In Wake of the Ravager* paragraph in each class's section give its highest levels under the sequel's cap, THAC0 at best, hit points, saves, and what goes on growing to 30th (weapon specs, spell slots and spell levels, thief skills, backstab, psionic powers, a druid's slots stopping at 15th). The Ravager XP table no longer gives a gladiator levels with two or three classes, which it never has.
+
 **Fixed** (#333). In Wake of the Ravager, the jars and sacks show above the walls in Tyr, Alliance headquarters and Under Tyr. Wall-side beds and drawers meet the wall again. Tyr’s banquet table and four market stalls join correctly, as do the four crate-and-barrel stacks in Tyr and the Pyramid. Two identical Forest beds now share the same height. [Room comparisons](reports/ravager-furniture/coverage-audit/README.md).
 
 **Docs: the documentation audit, round five** (branch `claude/docs-audit-round-five`; report

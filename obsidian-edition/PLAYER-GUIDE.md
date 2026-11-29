@@ -320,6 +320,24 @@ The [THAC0](#thac0-by-level) and [experience](#experience-and-levels) tables
 cover every class; [new items](#new-items) lists what the mod adds to find, and
 [magic weapons by class](#magic-weapons-by-class) which of them each class can wield.
 
+**In Wake of the Ravager** the classes go on past Shattered Lands' levels: its XP cap, 5,625,000
+shared by a character's classes, takes a single class up to 30th ([In Wake of the
+Ravager](#in-wake-of-the-ravager)). Each class's section says what it gains there; in short:
+
+| Class | Highest level: one, two, three classes | THAC0 at best | Hit points a level past 10th | What goes on growing |
+|---|---|---|---|---|
+| [Fighter](#fighter) | 30, 19, 15 | 1 (20th) | +3 | a second weapon spec at 13th, mastery at 17th, grand mastery at 21st; attacks a round a step up from 13th |
+| [Gladiator](#gladiator) | 26 (one class only) | 1 (20th) | +3 | a weapon spec more at 13th, 17th, 21st and 25th; armour AC 1 better every 5 levels (5 at 25th); attacks from 13th |
+| [Ranger](#ranger) | 26, 17, 14 | 1 (20th) | +3 | priest slots to 3 3 3 at 16th; hiding and moving silently to 17th; attacks from 13th |
+| [Thief](#thief) | 30, 22, 18 | 11 (19th) | +2 (a d6 to 10th) | thief skills to 17th; backstab ×5 from 13th |
+| [Preserver](#preserver) | 25, 17, 15 | 14 (19th) | +1 | spell slots to 30th, spells of 6th to 9th level |
+| [Cleric](#cleric) | 30, 20, 16 | 8 (19th) | +2 | spell slots to 30th, 7th-level spells from 14th |
+| [Druid](#druid) | 20, 14, 14 | 8 (19th) | +2 | spell slots to 15th, then the same |
+| [Psionicist](#psionicist) | 27, 19, 16 | 11 (19th) | +2 | a power a level (two at odd levels); with all 34, a known power's number |
+
+Every class's saves go on to their table's last row ([saving throws](#saving-throws)), and its
+[kits](KITS.md#past-13th-level) go on with it.
+
 **More than one class.** Each class's section gives its dual-class rule. The
 multiclass combinations and their races are in [More than one
 class](#more-than-one-class) (a gladiator never multiclasses), and some kits rule
@@ -409,6 +427,13 @@ it is the fighter's weapon for the whole game.
 - [Two weapons](#two-weapons) cost to-hit, and the off hand attacks once a
   round.
 
+**In Wake of the Ravager.** Up to 30th alone (19th with two classes, 15th with three):
+5,500,000 XP for 30th. THAC0 reaches 1 at 20th; +3 hit points a level; the warriors' saves
+reach their best, 3/5/4/4/6, at 17th. A **second weapon spec** at 13th, specialized at once,
+mastery at 17th and grand mastery at 21st (a Myrmidon's third), and from 13th every
+[attack rate](WEAPON-SPECS.md#attacks-a-round) is a step higher (5/2 with a chosen weapon spec in
+melee, 7/2 for a grand master). [Weapon specs past 13th](WEAPON-SPECS.md#past-13th-level).
+
 **Weapons and armour.** Everything. A fighter with other classes is held to
 theirs ([what each class may use](#what-each-class-may-use)).
 
@@ -455,6 +480,12 @@ single class** (a human may still change class).
 - AC 2 better at 10th level, with the [XP cap](#experience-and-levels) letting it get there (the game's own AC 1 better from 5th), in armour only. *Without the mod:* with or without armour.
 - AD&D's experience table. *Without the mod:* the fighter's.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
+
+**In Wake of the Ravager.** Up to 26th, still a single class: 5,400,000 XP for 26th. THAC0 1 at 20th; +3 hit points a
+level; the warriors' saves at their best from 17th. A **weapon spec more** at 13th, 17th, 21st
+and 25th (eight in all), and the attack rates a step higher from 13th
+([past 13th](WEAPON-SPECS.md#past-13th-level)). The armour optimizing goes on, 1 better every 5
+gladiator levels: AC 3 better at 15th, 4 at 20th, 5 at 25th.
 
 **Weapons and armour.** Everything.
 
@@ -504,6 +535,13 @@ the open sky to strike from behind, and a little priest magic late on.
   10th). *Without the mod:* cast at its full level.
 - AD&D's experience table (2,250 for 2nd level; *without the mod:* 2,200).
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
+
+**In Wake of the Ravager.** Up to 26th alone (17th with two classes, 14th with three):
+5,400,000 XP for 26th. THAC0 1 at 20th; +3 hit points a level; the warriors' saves at their best
+from 17th. **Priest slots** go on by AD&D's table: 2 1 at 10th, 2 2 at 11th, 2 2 1 at 12th, 3 2 1
+at 13th, 3 2 2 at 14th, 3 3 2 at 15th, 3 3 3 from 16th, cast at its level less 7, no higher than
+9th ([spell slots](#spell-slots)). Hiding in shadows and moving silently follow the thief's table
+to 17th, and the attack rates are a step higher from 13th.
 
 **Weapons and armour.** Everything; any multiclass ranger keeps the bow
 whatever its other classes allow (a Seeker: its sphere's weapons).
@@ -559,6 +597,13 @@ so keep it off the front line.
 - AD&D's experience table (1,250 for 2nd level; *without the mod:* 1,200).
 - A d6 at 10th too; hit dice rolled twice; levels up to the
   [XP cap](#experience-and-levels).
+
+**In Wake of the Ravager.** Up to 30th alone (22nd with two classes, 18th with three):
+4,400,000 XP for 30th. A d6 for hit points to 10th, then +2 a level. THAC0 11 from 19th; the
+thieves' saves at their best, 8/4/7/11/5, from 21st. The [skills](#thieves-skills-and-picking-pockets)
+go on to 17th (open locks and find/remove traps 99 at 17th, hide in shadows from 15th), the
+same past it; a backstab
+multiplies the weapon's dice ×5 from 13th (an Assassin's ×6).
 
 **Weapons and armour.** Any weapon, but only one no heavier than a long sword
 backstabs (see [Equipment](#equipment)); light armour only (leather, hide,
@@ -623,6 +668,12 @@ character hit in a round [can't cast](#initiative)), and choose its spells well.
   being armour.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 
+**In Wake of the Ravager.** Up to 25th alone, the cap's XP exactly (17th with two
+classes, 15th with three). +1 hit point a level; THAC0 14 from 19th; the wizards' saves at their
+best, 8/3/5/7/4, from 21st. [Spell slots](#spell-slots) go on to 30th with **6th- to 9th-level
+spells** (6th at 12th, 7th at 14th, 8th at 16th, 9th at 18th: 5 5 5 5 5 3 3 2 1 there), from the
+sequel's own [spell lists](#spell-lists), and the level up offers a spell up to 9th level.
+
 **Weapons and armour.** No armour or shield as a single class. Daggers,
 quarterstaffs, slings and staff slings (and the odd magic weapon the game
 allows them).
@@ -668,6 +719,12 @@ has the most, air and fire the fewest.
 - With another class, its sphere still limits weapons. *Without the mod:* the
   other class's list was enough.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
+
+**In Wake of the Ravager.** Up to 30th alone (20th with two classes, 16th with three):
+4,950,000 XP for 30th. +2 hit points a level; THAC0 8 from 19th; the priests' saves at their best,
+2/6/5/8/7, from 19th. [Spell slots](#spell-slots) go on to 30th, **7th-level spells** from 14th
+(6 6 6 5 3 2 1 there, 9 9 9 9 9 9 8 at 30th), from the sequel's own [spell lists](#spell-lists);
+WIS's bonus slots as ever.
 
 **Weapons and armour.** Any armour and shield. Weapons by sphere:
 
@@ -721,6 +778,11 @@ cleric. +2 on saves against fire and electricity.
 - AD&D's priest [spell slots](#spell-slots) and THAC0, as the cleric's.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 
+**In Wake of the Ravager.** Up to 20th alone, its 5,500,000 XP within the cap (its 21st
+needs 6,000,000; 14th with two or three classes). +2 hit points a level; THAC0 8 from 19th; the
+priests' saves at their best from 19th. [Spell slots](#spell-slots) grow as a cleric's to 15th
+(6 6 6 6 4 2 1, 7th-level spells from 14th) and stay there.
+
 **Weapons and armour.** No armour or shield, but the mod's two robes. Every
 weapon but the great axes (the game's lists).
 
@@ -765,6 +827,12 @@ Blank ([features](FEATURES.md#psionic-powers-at-creation)).
 - Its limits on armour and weapons hold whatever its other classes. *Without
   the mod:* another class's lists were enough.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
+
+**In Wake of the Ravager.** Up to 27th alone (19th with two classes, 16th with three):
+the psionicist's own XP table, 3,000,000 for 20th and 7,000,000 for 30th. A d6 for hit points to
+9th, then +2 a level; THAC0 11 from 19th; its saves at their best, 8/5/5/9/7, from 21st. It still
+picks a power at each level (two at odd levels); with all 34 known, a pick raises a known power's
+number instead ([psionics](#psionics)).
 
 **Weapons and armour.** Light armour, a leather shield, or one of the mod's
 robes. Daggers, bone and obsidian short swords, clubs, chatkchas and bows (the
@@ -1057,7 +1125,7 @@ reach 15th; one or two classes go higher:
 | Cleric | 30 | 20 | 16 | 2,700,000 | 2,925,000 | +225,000 | 4,950,000 |
 | Druid | 20 | 14 | 14 | 5,500,000 | 6,000,000 | +500,000 | 10,500,000 |
 | Fighter | 30 | 19 | 15 | 3,000,000 | 3,250,000 | +250,000 | 5,500,000 |
-| Gladiator | 26 | 17 | 14 | 3,600,000 | 3,900,000 | +300,000 | 6,600,000 |
+| Gladiator | 26 | – | – | 3,600,000 | 3,900,000 | +300,000 | 6,600,000 |
 | Preserver | 25 | 17 | 15 | 3,750,000 | 4,125,000 | +375,000 | 7,500,000 |
 | Psionicist | 27 | 19 | 16 | 3,000,000 | 3,300,000 | see below | 7,000,000 |
 | Ranger | 26 | 17 | 14 | 3,600,000 | 3,900,000 | +300,000 | 6,600,000 |
