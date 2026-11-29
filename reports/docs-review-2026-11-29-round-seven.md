@@ -107,6 +107,31 @@ for a new class by the old class's level (eleven rows by seven), replaced by the
   (`playtest/logs/2026-11-29-party-formation-npc-feet.md`, `2026-11-29-gerakis-gythka-hand.md`,
   `2026-11-29-dicelog-recall.md`).
 
+**The last sweep, level with #427** (branch `claude/helper-sizes-in-docs`). Four pull requests merged in the half
+hour after the follow-up: #424 (the trailer's eighth cut), #425 (both helpers' header room), #426 (Shattered Lands'
+helper counted against the upper memory the Loader really gets) and #427 (the fifth code audit). #425 changed both
+helpers and #426 rewrote the limits' table from the build before, so DEVELOPMENT-INTERNALS.md gave DSCLOG.EXE as
+70,912 bytes with 720 of its segment spare, where the committed build has 70,880 and 1,440. This is the later word
+on "The helpers' sizes", above:
+
+- `dos/DSCLOG.EXE` 70,880 bytes; `kept_end` 64,096, so 1,440 bytes spare in the segment, 1,184 past the margin;
+  `UMB_NEED` 6,524 of 8,182 paragraphs (`UMB_PLAIN`), and `UMB_KEPT` 8,146 of 9,718 (`UMB_ROOM`, the block as
+  `UMBPLUS.COM` moves it): 1,572 spare. Upper memory is no longer the limit that binds; the segment is.
+- `dos/DSCLOG2.EXE` 80,768 bytes; `image_end` 61,984, so 3,552 bytes free in the segment, 1,504 past its margin.
+
+The figures carry no date now, and two tests keep them the committed builds' (`test_dsclog_room` and
+`test_dsclog2_room`, `test_the_page_gives_this_builds_room`): a helper changed without its page fails, and the
+message says what to write. The Loader's new line for upper memory too small for the see-through tables (#426)
+said "figures behind walls aren't seen through"; the tables are the see-through figures', so it says the hidden
+and the invisible are drawn solid, and it names Dark Sun Recompiled beside another DOSBox (its image keeps upper
+memory for the sequel's tables only, `tools/build_image.py`'s `UMB_WANT`: read, not played; whether Shattered
+Lands' see-through figures are drawn there is the recompiled play-test's to see, and no page says they aren't).
+Also brought level: DICE-LOG.md names #426's memory line, DEVELOPMENT.md says a push
+with no installers' secret fails (#427), the changelog has entries for #424, #426 and #427, and the 2.20.0 notes say
+"more than 3,400 tests" and "the pull requests from #392 on" where they gave a count and a list that every merge
+made stale. Four pull requests were open as this went in (#422, #428, #429 and #430, all of which change a helper):
+each brings the limits level with its own build.
+
 ## Summary
 
 **Wrong statements fixed** (evidence in [the ranked findings](#ranked-findings)):

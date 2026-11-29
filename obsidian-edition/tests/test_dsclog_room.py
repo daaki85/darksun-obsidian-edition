@@ -16,6 +16,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 DOS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos")
+PAGE = os.path.join(os.path.dirname(DOS), "DEVELOPMENT-INTERNALS.md")
 SEGMENT = 0x10000
 SEGMENT_MARGIN = 256    # bytes of the segment kept free (2026-11-27: 336 on the test branch, 640 here)
 UMB_MARGIN = 32         # paragraphs of upper memory kept free, of UMB_ROOM: the room the Loader really gets (Daaki, 2026-11-29)
@@ -51,6 +52,22 @@ def build_map(asm: str):
     return sections, equs
 
 
+def page_text():
+    """DEVELOPMENT-INTERNALS.md, its line breaks read as spaces (test_dsclog2_room reads it too)."""
+    with open(PAGE, encoding="utf-8") as f:
+        return " ".join(f.read().split())
+
+
+def limits_row(symbol):
+    """The four cells of the row of the page's limits whose first cell names SYMBOL (empty ones with no such row)."""
+    with open(PAGE, encoding="utf-8") as f:
+        for line in f:
+            cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+            if line.startswith("|") and len(cells) == 4 and f"`{symbol}`" in cells[0]:
+                return cells
+    return [""] * 4
+
+
 @unittest.skipUnless(shutil.which("nasm"), "needs nasm")
 class RoomTests(unittest.TestCase):
     @classmethod
@@ -68,6 +85,36 @@ class RoomTests(unittest.TestCase):
         self.assertLessEqual(kept, room - UMB_MARGIN,
                              f"DSCLOG's upper memory once installed is {kept} paragraphs of {room}: under "
                              f"{UMB_MARGIN} spare. Free some (the tail's tables to the Loader's files)")
+
+    def test_the_page_gives_this_builds_room(self):
+        """DEVELOPMENT-INTERNALS.md's limits are the committed build's: a port reads its room there. Two pull
+        requests merged within the hour, one changing the helper and one the table, left the page with the
+        figures of the build before (2026-11-29: 720 bytes of the segment spare where there were 1,440). So a
+        change to the helper brings the page level in the same commit, and the message says what to write."""
+        image, equs = self.sections["image"], self.equs
+        used, resident = image["kept_end"], image["resident_end"]
+        need, kept, plain, room = (equs[name] for name in ("UMB_NEED", "UMB_KEPT", "UMB_PLAIN", "UMB_ROOM"))
+        block = (0x10 + equs["KEPT_PARAS"]) * 16
+        size = os.path.getsize(os.path.join(DOS, "DSCLOG.EXE"))
+        text, wrong = page_text(), []
+        for say in (f"`dos/DSCLOG.EXE`'s, {size:,} bytes: the 32-byte header, the segment's image of {used:,} and "
+                    f"the tail's {equs['TAIL_BYTES']:,} (`TAIL_BYTES`)",
+                    f"DSCLOG {block / 1024:.1f} KB ({block:,} bytes with its PSP and its tail, (10h + `KEPT_PARAS` "
+                    f"{equs['KEPT_PARAS']:X}h) paragraphs"):
+            if say not in text:
+                wrong.append(f"the page should say: {say}")
+        rows = {"kept_end": (f"`resident_end` {resident:,} + `AFTER_INSTALL` {used - resident:,})", f"{used:,} bytes",
+                             f"{SEGMENT:,}", f"{SEGMENT - used:,} bytes: {SEGMENT - SEGMENT_MARGIN - used:,} past"),
+                "UMB_NEED": ("", f"{need:,} paragraphs", f"{plain:,} (`UMB_PLAIN`", f"{plain - need:,}"),
+                "UMB_KEPT": ("", f"{kept:,} paragraphs", f"{room:,} (`UMB_ROOM`", f"{room - kept:,} (")}
+        for symbol, (named, *cells) in rows.items():
+            row = limits_row(symbol)
+            if named not in row[0]:
+                wrong.append(f"the limits' row of {symbol} should say: {named}")
+            wrong += [f"the limits' row of {symbol}, column {column}, should start: {cell} (it starts: {has[:24]})"
+                      for column, (cell, has) in enumerate(zip(cells, row[1:]), 2) if not has.startswith(cell)]
+        if wrong:
+            self.fail("DEVELOPMENT-INTERNALS.md gives another build's figures:\n" + "\n".join(wrong))
 
 
 @unittest.skipUnless(shutil.which("nasm"), "needs nasm")

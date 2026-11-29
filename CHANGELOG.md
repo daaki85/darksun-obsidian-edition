@@ -59,6 +59,18 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: level with #427** (branch `claude/helper-sizes-in-docs`). #425 changed both helpers and #426 the limits'
+table within the hour, and DEVELOPMENT-INTERNALS.md was left with the figures of the build before (DSCLOG.EXE
+70,912 bytes and 720 of its segment spare, where the build has 70,880 and 1,440): they are the committed builds'
+again, with no date of their own, and a day's measurement there gives that day's size, not its distance from now.
+DICE-LOG.md names #426's memory line, DEVELOPMENT.md says a push with no installers' secret fails (#427), and the
+2.20.0 notes say "more than 3,400 tests" and "the pull requests from #392 on", so neither wants a new figure at
+every merge. #424, #426 and #427 get their entries, below. **Fixed: the Loader's line** for upper memory too
+small for the see-through tables (#426) said "figures behind walls aren't seen through", which no part of the
+mod does: it says the hidden and the invisible are drawn solid, and names Dark Sun Recompiled, where Shattered
+Lands' helper gets no room for them, beside another DOSBox. **Dev:** `test_dsclog_room` and `test_dsclog2_room`
+fail when the page gives another build's figures (`test_the_page_gives_this_builds_room`), and say which to write.
+
 **Dev: the helpers' room** (branch `claude/helper-memory-pass-2`; `reports/memory-pass-2026-11-29.md`). DSCLOG2's
 header room (DSCLOG's fields the sequel lacks, +360 to +1813) holds three of its routines instead of zeros: its
 segment 2,128 -> 3,552 bytes free. DSCLOG's Look box description (`LOOK_FULL`) moved to its tail, as DSCLOG2's, and
@@ -149,7 +161,15 @@ Played (playtest/logs/2026-11-29-gerakis-gythka-hand.md); `docs/default-party-ge
   kit, the reports and the root's pages too, and a pull request that touched only `playtest/` had gone unchecked.
 - **Dev: Shattered Lands played on both engines** from the bone crank to the Skull Temple (#413), with five saves for
   the kit (playtest/logs/2026-11-29-recompiled-sewers.md, `playtest/saves/README.md`).
-- **Dev: the trailer's tools and cuts** (#394, #396, #400, #406, #409, #412, #417, #418, #419; `playtest/trailer/`).
+- **Dev: Shattered Lands' helper counted against the upper memory the Loader really gets** (#426, the owner's
+  choice): what DSCLOG keeps once installed (`UMB_KEPT`) is checked against DOSBox 0.74's block as `UMBPLUS.COM`
+  moves it (`UMB_ROOM`, CA0Ah to F000h: 9,718 paragraphs, 1,536 more than before), and what it takes as it loads
+  (`UMB_NEED`) still against the unmoved block (`UMB_PLAIN`), so it loads high on any DOSBox. Where a DOSBox's upper
+  memory can't be moved and the see-through tables find no room, the dice log says so (`heapcheck.GHOST_LOW_LINE`).
+- **Dev: the fifth code audit** (#427; `reports/code-audit-2026-11-29-round-five.md`), over #376 to #421. The tests
+  workflow's `game-files` job now fails on a push or a run by hand with no installers' secret (a pull request still
+  skips, passing), so a secret gone or expired can't leave `obsidian-edition` green with those tests unrun.
+- **Dev: the trailer's tools and cuts** (#394, #396, #400, #406, #409, #412, #417, #418, #419, #424; `playtest/trailer/`).
 
 **Changed: the sequel's bracers are Bracers of Defense** (branch `claude/leather-bracers`). The owner's calls
 (2026-11-29): Wake of the Ravager's Bracers +1 and +3 are the mod's Bracers of Defense AC 4 and AC 2 (not armour,
