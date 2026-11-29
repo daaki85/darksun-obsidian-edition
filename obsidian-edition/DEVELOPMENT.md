@@ -262,8 +262,8 @@ to trust when a test file is added):
   `test_spellgrid`, `test_hitchance`'s header fit, `test_hover`'s label fit).
 
 The **Obsidian Edition tests** workflow (`.github/workflows/tests.yml`) runs them on Windows, with
-unicorn 2.1.4 and NASM 2.16.01, on every push to `obsidian-edition` and every pull request that
-touches the mod or the root's pages. Its `game-files` job runs them again on Linux with both games'
+unicorn 2.1.4 and NASM 2.16.01, on every push to `obsidian-edition` and every pull request,
+whatever it touches (the tests read the playtest kit, the reports and the root's pages too). Its `game-files` job runs them again on Linux with both games'
 files, every variable above and `DSUN_SL`, `DSUN_EXE` and `DSUN_WOTR` set: it unpacks the owner's
 GOG installers from the private installation-files repository (`.github/scripts/ci_games.sh`),
 which it checks out with the `INSTALL_FILES_TOKEN` secret (a fine-grained token that can only read
