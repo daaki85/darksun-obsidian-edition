@@ -627,8 +627,11 @@ class GameFileTests(unittest.TestCase):
             from dsloader import ravicons
             redrawn = {("BMP ", n) for n in ravicons.drawn() if ("BMP ", n) in own}  # (no Shattered Lands: no swaps)
             self.assertEqual(len(redrawn), 11)
+            from dsloader import ravglow  # (the weak glints given a shine: no Shattered Lands, no colours matched)
+            glints = set(ravglow.from_files({**own, **{k: objs[k] for k in shine | redrawn}}, None, WOTR))
+            self.assertTrue(glints)
             self.assertEqual({k for k in own if own[k] != objs[k] and k[0] != "GFFI"},
-                             {ravager.TYPES_CHUNK} | sheets | shine | set(weighed) | redrawn
+                             {ravager.TYPES_CHUNK} | sheets | shine | set(weighed) | redrawn | glints
                              | {k for k in figures if k in own})  # (GFFI: the index)
             for name, copy in ravfigures.REGIONS.items():
                 with open(os.path.join(d, copy), "rb") as f:

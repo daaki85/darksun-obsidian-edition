@@ -1772,13 +1772,18 @@ left some still. The Loader gives 20 of them the shine of the others: the Partin
 Chameleon Gloves, the Hornblade, the Cahulaks +1 (now Legcrusher's), Dag's Dagger, the Terror Blade,
 Blackmace, the Shimmer, Drake and Silk Armor, Tanelyv's three pieces, Grey's arm and leg pieces, the Living
 Cloak, the Golden Torque, Light of Dawn, El's Ring and the Orb of Knowledge (the three that shared a
-plain item's picture get one of their own; the Silk Armor and the Living Cloak shimmer green). The
+plain item's picture get one of their own; the Silk Armor and the Living Cloak shimmer green), and
+twelve whose glint is a pixel or two, too small to see, a shine as the rest in the same colour (the
+Helm of Might, Soulcrusher, the magic arrows, El's Drinker, Balk's Staff, El's Shield, the Helm of
+Contemplation, the Quicksilver Glove, the Wand of Missiles, the Wildwynd Wand and two necklaces). The
 Loader's own magic items shine too, a magic weapon in the fire's colours as the game's own unless
 its story calls for another the game animates: water's blue (Stillwater, Hayneedle), the air's
 white and blue (Windlash, Galefang, Skycutter), violet (Mindshard) or green (Greenbright). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items).
 
-**In Wake of the Ravager:** yes, in its shops too.
+**In Wake of the Ravager:** yes, in its shops too, and an item both games have glows in the same colour
+in each (Shattered Lands'), what the party brings across too ([the mod in the
+sequel](RAVAGER.md#the-mod-in-the-sequel)).
 
 ### Spells on the ground
 

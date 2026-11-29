@@ -61,6 +61,14 @@ Releases, newest first (2.12.0 and older in the archive):
 
 **Fixed** (#333). In Wake of the Ravager, the jars and sacks show above the walls in Tyr, Alliance headquarters and Under Tyr. Wall-side beds and drawers meet the wall again. Tyr’s banquet table and four market stalls join correctly, as do the four crate-and-barrel stacks in Tyr and the Pyramid. Two identical Forest beds now share the same height. [Room comparisons](reports/ravager-furniture/coverage-audit/README.md).
 
+**Changed: magic items glow alike in both games** (branch `claude/magic-glow-parity`). A survey of both games'
+copies found the transfer's own objects, the mod's gear and spell arrows in the sequel lying still
+(`ravitems.picture` made SL's cycled colours still: now the sequel's of the same colour), the sequel objects
+SL's magic items cross into shining in other colours (new step `shine_match`, `dsloader/ravglow.py`: SL's colour),
+swapped icons whose SL still greys 16-31 flickered fire in the sequel (`ravicons.in_sequel`), SSI pairs giving
+SL magic items plain objects (made instead: `ravtransfer.loader_pairs`; the Helm of Contemplation the sequel's
+Helm 837), and one- or two-pixel glints in both games (12 more in `icons.SHINE`, the sequel's by rule).
+
 **Docs: documentation audit, round four** (branch `claude/docs-audit-round-four`, [the
 report](reports/docs-review-2026-11-28-round-four.md)). The patch notes caught up with the sequel's port
 (the party's outfits and class paintings there, its item pictures, saves, mouse and view, the score items

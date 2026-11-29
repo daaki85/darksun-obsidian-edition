@@ -37,6 +37,7 @@ OBJECT_KINDS = ("OJFF", "RDFF", "BMP ")
 OJFF_ICON = 0x0C
 SL_ITEM_TYPE, SL_ITEM_NAME = 0x0A, 0x12
 ITEM_TYPE, ITEM_NAME = 0x0A, 0x14
+ITEM_POWER, ITEM_PLUS = 0x10, 0x16  # (the sequel's: a word, a signed byte)
 SL_TYPE_SIZE = 20  # (an SL item type, IT1R's)
 ITEM_RECORD = bytes.fromhex("0000" "0000" "0f27" "0100" "0f27" "0000" "0000" "0000" "0000" "04ff" "0000" "00")
 TOME_LIKE = 31300  # (the sequel's One-use Scroll whose object record the tome's copies, its icon its own)
@@ -58,6 +59,19 @@ def _first_record(chunks: gff.Chunks, obj: int) -> Optional[bytes]:
     except (KeyError, gff.GffError, struct.error):
         return None
     return recs[0].data if recs and len(recs[0].data) >= SL_ITEM_TYPE + 2 else None
+
+
+def sl_magic(rec: bytes) -> bool:
+    """Whether Shattered Lands' item record REC is magic: a plus, a power, or a magic type (sprites')."""
+    from . import game, sprites
+    return struct.unpack_from("b", rec, game.ITEM_PLUS)[0] > 0 or game.item_power(rec) > 0 \
+        or struct.unpack_from("<H", rec, SL_ITEM_TYPE)[0] in sprites.MAGIC_TYPES
+
+
+def sequel_magic(rec: bytes) -> bool:
+    """Whether the sequel's item record REC is magic: a plus or a power."""
+    return len(rec) > ITEM_PLUS and (struct.unpack_from("b", rec, ITEM_PLUS)[0] > 0
+                                     or struct.unpack_from("<H", rec, ITEM_POWER)[0] > 0)
 
 
 def type_map(pairs: Dict[int, int], sl_objects: gff.Chunks, sequel_objects: gff.Chunks) -> Dict[int, int]:
@@ -227,16 +241,19 @@ def stable_colours(resources: gff.Chunks, region_palettes: Iterable[bytes]) -> L
 
 
 def picture(sl_picture: bytes, sl_palette, stable) -> bytes:
-    """A Shattered Lands picture, each colour the nearest of the sequel's STABLE ones (0 kept)."""
-    from . import icons
+    """A Shattered Lands picture, each colour the nearest of the sequel's STABLE ones (0 kept), but those
+    Shattered Lands cycles: the sequel's cycled ones of the same colour (ravshine.sequel_colour), so a magic
+    item shines in the sequel as in Shattered Lands (they lay still here before 2026-11-29)."""
+    from . import icons, ravshine
     cache: Dict[int, int] = {}
 
     def nearest(p):
         if not p:
             return p
         if p not in cache:
-            rgb = sl_palette[p]
-            cache[p] = min(stable, key=lambda e: sum((a - b) ** 2 for a, b in zip(e[1], rgb)))[0]
+            rgb, cycled = sl_palette[p], ravshine.sequel_colour(p)
+            cache[p] = cycled if cycled is not None else \
+                min(stable, key=lambda e: sum((a - b) ** 2 for a, b in zip(e[1], rgb)))[0]
         return cache[p]
     return icons.encode([[nearest(p) for p in row] for row in icons.decode(sl_picture)])
 

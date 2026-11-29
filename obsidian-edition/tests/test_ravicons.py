@@ -47,8 +47,11 @@ class Tests(unittest.TestCase):
         palette = [(0, 0, 0)] * 256
         palette[200] = (200, 200, 200)
         palette[5] = (0, 0, 0)
-        self.assertEqual(ravicons.in_sequel(sl, palette, stable, still=False), [[None, 5, 150]])
-        self.assertEqual(ravicons.in_sequel(sl, palette, stable, still=True), [[None, 151, 150]])
+        self.assertEqual(ravicons.in_sequel(sl, palette, stable, ravshine.FIRE), [[None, 23, 150]])  # (along the run)
+        self.assertEqual(ravicons.in_sequel(sl, palette, stable), [[None, 151, 150]])  # (a plain item: still)
+        steel = [[20, 240]]  # (SL's still grey 20, which the sequel cycles, and SL's fire)
+        palette[20], palette[240] = (190, 190, 190), (10, 10, 10)
+        self.assertEqual(ravicons.in_sequel(steel, palette, stable, ravshine.WATER), [[150, 24]])
 
     def test_shine(self):
         rows = [[200, 201, 202, 203], [203, 202, 201, 200], [100, 100, 100, 100]]
@@ -108,7 +111,7 @@ class GameTests(unittest.TestCase):
         their spell or use)."""
         users, magic = self.users(), self.magic()
         for s in ravicons.SWAPS:
-            if s.picture in (1596, 2244, 1037):  # (scrolls, the Shillelagh spell's +1 club as SL's, the hook)
+            if s.picture in (1596, 2041, 2244, 1037):  # (scrolls, the spells' weapons burning as SL's, the hook)
                 continue
             self.assertEqual(s.run is not None, users[s.picture][0] in magic, s)
 
