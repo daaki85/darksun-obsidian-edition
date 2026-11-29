@@ -358,8 +358,9 @@ casts preserver spells by thief level (its slots: SHINOBI_MAGE, site 190, the ki
   with `RavGameData.effects_left()`). The control (kit byte 0x40, no kit): PSIONIC only.
 - **Tests**: `tests/test_ravshinobi.py` runs the hooks on the emulator against `kits.RAV_SHINOBI_SPELLS`
   and `kits.rav_pick_top`; its list test reads the sequel's spell names (DSUN_WOTR).
-- **Not ported**: the Effects screen's READ LANG. line; armour and effects in read languages; a
-  preserver-thief multiclass Shinobi (its preserver class casts as a preserver's).
+- **Not ported**: armour and effects in read languages (`SH_READ_LANG` is the level's and the race's); a
+  preserver-thief multiclass Shinobi (its preserver class casts as a preserver's). The Effects screen's
+  READ LANG. line came later (`RL_LINE_OF`, from `EF_LINES_OF`).
 
 **Choosing a kit in the sequel** (2026-11-25, logs/2026-11-25-ravager-kit-choice.md):
 - **The creation overlay is SL's code at other addresses** (overlay 6AFE0h-6CE93h, its stub 46CCh,
