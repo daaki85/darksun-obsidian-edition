@@ -417,7 +417,8 @@ Draxans): SL's rule (another side than the leader's, not 4) made 31 of them foes
 and Tab's list both ways; `ravdice.py` with `RAV_FOES_SL=1` is the control.
 
 **Its combat log's panel** (2026-11-21, logs/2026-11-21-ravager-combat-log.md): the fight flag is a
-byte at DS:13FAh, the fight's state 3C10h:19h, the clock DS:9C0Ah (scale) and DS:9C0Ch (far pointer);
+byte at DS:13FAh (really the party not in one figure, as SL's DS:1168h: 1 on the map too once PARTY_LOAD has
+spread the party, so a test of a fight reads the fight's state; 2026-11-29), the fight's state 3C10h:19h, the clock DS:9C0Ah (scale) and DS:9C0Ch (far pointer);
 the flip 16974h (pages segment 0BF3h, [118Eh]), the pointer routine 2D72:0942 and its DS:332Ch, A10Dh,
 A115h, A155h, 3330h, 33B6h, 33B8h; the view centred again by 1C5F:01F3. The view moves by that routine (its end 21A5Ah) or by following
 a figure (262C:0D80 given CAM_X/CAM_Y's addresses, then drawn by 262C:06C4: calls at 1E3E7h, 2018Eh,

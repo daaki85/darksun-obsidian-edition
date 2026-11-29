@@ -2750,7 +2750,7 @@ RavDiceLog.PASS = (
 PASS_LEFT_OUT = {
     "answer_use": "the USE screen's slots are written ahead (write_slots), not answered",
     "gear_due": "the sequel's starting gear is its own step (gear)",
-    "creation_figure": "the sequel has no class outfits",
+    "creation_figure": "the creation screen's figure is DSCLOG2's SMALL_FIG, made at the copy",
     "changes": "split into hp_changes, psp_abilities and blast (the kills: tracker)",
     "arena_ring": "Shattered Lands' arena only",
     "drawn": "Shattered Lands' story only",

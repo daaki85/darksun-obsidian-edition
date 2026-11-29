@@ -14627,7 +14627,7 @@ PIC_COUNT_SITE equ NS_IMAGE + 102     ; 2612Bh: the slot's number, the count rai
 CAH_TWO_SITE equ NS_IMAGE + 103       ; 59627h: two weapons ready, or the cahulaks (CAHULAKS)
 CAH_SWING_SITE equ NS_IMAGE + 104     ; 589B6h: a swing's start: the off head's (CAHULAKS)
 CAH_HIT_SITE equ NS_IMAGE + 105       ; 58B54h: a weapon's hit that did damage: the tangle (CAHULAKS)
-SIZE_LINE_SITE equ NS_IMAGE + 106     ; 72AA7h: a weapon's damage line drawn: its large dice (SIZE_LINE)
+SIZE_LINE_SITE equ NS_IMAGE + 106     ; 72AA7h: no longer patched (SIZE_LINE: the box's large dice are made before)
 SIZE_PRE_SITE equ NS_IMAGE + 107      ; 72A8Ah: a weapon's damage line about to be drawn: Shillelagh's (SIZE_PRE)
 HELD_HIT_SITE equ NS_IMAGE + 108      ; 589E9h: the natural 20's test: a held target hit automatically (HELD)
 PIC_FAIL_SITE equ NS_IMAGE + 110      ; 25FD0h: no picture loaded (no slot, or its read failed): a reused slot let go (PIC_REUSE)

@@ -140,7 +140,7 @@ MAGIC: Dict[str, Gear] = {
     "staff sling +2": Gear(SEQUEL_STAFF_SLING, b"STAFF SLING", 3500, 2, Picture(2498), 706),
 }
 # The shops' plain leather Bracer made Bracers of Defense AC 8 (the user's, 2026-11-29; the ones the sequel's people
-# carry stay leather, so its money isn't flooded): the mod's type (ravager.bracers_objects makes its magic Bracers
+# carry are the AC 9 pair, ravager.bracers_objects's, so its money isn't flooded): the mod's type (ravager.bracers_objects makes its magic Bracers
 # the mod's too), name and price, the AC 8 pair's laced leather picture shining (icons.ICONS)
 BRACERS_AC8 = "bracers of defense ac 8"
 MAGIC[BRACERS_AC8] = Gear(_mod(game.BRACERS_TYPE), worldgear.BRACERS_NAME, worldgear.bracers_price(8), 2,

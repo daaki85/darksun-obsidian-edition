@@ -1141,8 +1141,8 @@ magic bracers (its type 20, objects 30007 and 30008, and the people who carry th
 are made so by `ravager.bracers_objects` (the +1 AC 4, the +3 AC 2), and the
 people's plain Bracer (object 825) too, as AC 9; the shops' plain one (sellers 152
 and 154) by `ravgear.REPLACED` (AC 8, a picture object of its own; with the new items' switch and
-Shattered Lands' folder, as the rest of `ravgear`: `bracers_objects` leaves those two objects alone either
-way, so without them the two shops still sell the sequel's own leather pair, the one case left open). Their pictures:
+Shattered Lands' folder, as the rest of `ravgear`; without them `bracers_objects` makes the two shops' pair
+the AC 9 one too, so no copy of the sequel has its leather pair left). Their pictures:
 `ravicons.SWAPS` (each tier's; the plain one the Loader's **Bracers of Defense AC 9**). The sequel makes its
 people as a new game starts, so a game saved before keeps the bracers it has (in the new pictures, which are
 changed in place); its two sellers get the AC 8 pair beside their plain one (`shopstock.SELLERS`). Played:

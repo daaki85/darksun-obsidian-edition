@@ -1187,8 +1187,8 @@ probe_save:
         retf 2
 
 ; INT VEC_AC replaces "mov ax,[bp-4] / add ax,[bp-6]" (6 bytes) at the AC function's end (5D6E6h):
-; the AC the attack uses recorded, kind 2 (DSCLOG's PROBE_AC without its features' changes, which
-; aren't ported yet, but for the kits': KIT_AC), and left in AX as the game's code would.
+; the AC the attack uses recorded, kind 2 (DSCLOG's PROBE_AC; its features' changes are other sites' here:
+; the kits' KIT_AC, the helms' and the protection items'), and left in AX as the game's code would.
 probe_ac:
         sti
         push si
@@ -4756,8 +4756,8 @@ COSMOS_BIT        equ 0x20          ; (a spell's sphere byte: the druids', which
 ; own cleric class (1-4; awake, the kits' rule on) and spell [BP+0Ah] one of the sphere of the cosmos: a
 ; priest spell whose sphere byte has COSMOS_BIT (every druid casts it, no cleric: in the sequel Cure Serious
 ; and Critical Wounds, Free Action, Neutralize Poison, Raise Dead, Heal and the rest; SL's HEALER_COSMOS, its
-; element's druid's bit), or one of COSMOS_MORE's (the header's +2060: for Whirlwind and Restore Youth once
-; they are in the sequel, FFFFh till then). All registers kept.
+; element's druid's bit), or one of COSMOS_MORE's (the header's +2060: Restore Youth, the Loader's
+; ravager.RAV_COSMOS_MORE; FFFFh none). All registers kept.
 healer_cosmos:
         push ax
         push si
@@ -6175,7 +6175,7 @@ site_table:
         dw formation_s                      ; 105 SITE_FORMATION (24557h: the party walking in formation, a member's goal chosen: by the leader, the square nearest)
         dw formation_in_s                   ; 106 SITE_FORMATION_IN (23F82h: the creatures' moves and the formation start: creatures' feet marked)
         dw formation_out_s                  ; 107 SITE_FORMATION_OUT (245A9h: ... end: the marks taken off)
-        dw site_none                        ; 108 (none here)
+        dw ef_icon                          ; 108 SITE_EF_ICON (8ADB1h: an Effects cell's icon: Reflected Image's own)
         dw site_none                        ; 109 (none here)
         dw lv_up                            ; 110 SITE_LV_UP (959A5h: the level up's cap: RAV_XP_CAP's share, LEVEL_ROOM)
         dw lv_view                          ; 111 SITE_LV_VIEW (6FB51h: View Character's next level: the same)
@@ -9240,7 +9240,7 @@ tu_site:
         mov [cs:tu_d20], ax
         mov [cs:tu_rounds], ax
         mov [cs:tu_need], ax
-        cmp byte [IN_COMBAT], 0
+        call pp_fighting
         jne .fight
         call tu_clear                   ; (out of a fight: a new one, nothing failed yet)
 .fight: mov word [cs:tu_outcome], TU_MORE_ONE
@@ -10180,8 +10180,8 @@ rs_frame dw 0, 0, 0, 0, 0, 0
 ; REST_PRE (site 18, "rest_spells"; RULE_HI_REST): SL's REST_PRE, the party's priests spending the
 ; spells they have left on the party before the night. The rest's first move, "mov word [bp-6],0"
 ; (8CA82h; 5 bytes), before its fight test and its slots' refill. With the rule, mode 0 and no fight
-; (DS:13FAh): RP_PASS in a frame the overlay manager can fix up (the casts load the spells' overlay
-; over the rest's). Each member's priest level: the best level of its cleric, druid or class-19 classes
+; (PP_FIGHTING, the fight's state; not DS:13FAh, PARTY_APART, set on the map too once the party is spread):
+; RP_PASS in a frame the overlay manager can fix up (the casts load the spells' overlay over the rest's). Each member's priest level: the best level of its cleric, druid or class-19 classes
 ; (the sheet's +1Bh..+1Dh, levels +1Eh..), 0 if it can't cast (RP_ABLE: status, creature +14h, Okay or
 ; New; not Feebleminded 37, Can't Cast 68 or Paralyzed 69). Then Neutralize Poison (178) on the
 ; Poisoned (71), Cure Blindness (146) on the Blind (10), Cure Disease (148) on the Diseased (27) only
@@ -10189,8 +10189,9 @@ rs_frame dw 0, 0, 0, 0, 0, 0
 ; the member (status Okay to Out Cold) with the most hit points missing after the night's natural
 ; healing (REST_HP's), the biggest cure (Cure Light 117, Serious 170, Critical 194, Heal 210: for 4,
 ; 10, 16 and 30 or more missing) of no more than that someone can cast, else the smallest, at most
-; RP_MOST_CASTS. A priest knows every priest spell (the sequel has no spheres: its USE screen shows a
-; cleric all of them); it casts with a slot of the spell's level left (DS:4474h + 22h a member + the
+; RP_MOST_CASTS. A priest casts only a spell of its own spheres (RP_KNOWS: the game's 62C00h, as its USE
+; screen's list asks, so an earth cleric no druid's Cure Serious Wounds or Neutralize Poison; SL's RP_KNOWS),
+; with a slot of the spell's level left (DS:4474h + 22h a member + the
 ; level, taken: pass 1 fills them again), through the rest's own free-cure cast (4787h:25h, 8D074h:
 ; spell, target, caster, level; 598h:66h with the rest's arguments). Then, as SL's, a psionicist's Cell
 ; Adjustment (RP_PSI_CAST) on the Diseased, and on the most wounded when no cure is left. Recorded
@@ -10209,7 +10210,7 @@ rest_pre:
         jne .iret
         test word [cs:rules_hi], RULE_HI_REST
         jz .iret
-        cmp byte [IN_COMBAT], 0
+        call pp_fighting
         jne .iret
         sti
         pushad
@@ -10378,8 +10379,8 @@ rp_effect:
         cmp si, RP_MEMBERS
         jb .each
         ret
-; RP_FIND: DI a member with a priest level and a slot of RP_SPELL's level left, RP_SLOT the level; CF
-; set if none. Others kept.
+; RP_FIND: DI a member with a priest level, a slot of RP_SPELL's level left and the spell its own (RP_KNOWS),
+; RP_SLOT the level; CF set if none. Others kept.
 rp_find:
         push ax
         push bx
@@ -10394,6 +10395,8 @@ rp_find:
         add bx, ax
         cmp byte [bx + PRIEST_SLOTS2], 0
         je .next
+        call rp_knows
+        jnc .next
         clc
         jmp .out
 .next:  inc di
@@ -10402,6 +10405,23 @@ rp_find:
         stc
 .out:   pop bx
         pop ax
+        ret
+; RP_KNOWS: CF set if member DI casts RP_SPELL (SL's RP_KNOWS, the game's known byte there): the sequel keeps
+; no priest spells known but asks 62C00h (spell, member: does a class of it cast the spell), 588h:25h, at each
+; use, as the USE screen's list does, its kits' changes in it (EL_SPHERE's site 90: an Elementalist's second
+; sphere, a Healer's cosmos, KIT_BARS; PRIEST_SPHERE's Whirlwind and Restore Youth). All registers kept.
+RP_KNOWS_STUB equ 0x4699 - 0x47E0   ; (62C00h's overlay stub, selector 588h's, less DS's)
+rp_knows:
+        pushad
+        push es
+        push di
+        push word [cs:rp_spell]
+        th_far RP_KNOWS_STUB, 0x25
+        add sp, 4
+        cmp al, 1                       ; (CF set for AL 0: the answer the other way)
+        cmc
+        pop es
+        popad
         ret
 ; RP_SPELL_LEVEL: AL priest spell AX's level (the sequel's table at DS:0656h + 11, the first spell of
 ; each level). Others kept.
@@ -10569,8 +10589,8 @@ RP_CURES_END equ $
 ; type's flags +0 (4 a shield, 2 missile, 10h thrown), material +4 (its low nibble; 40h with 0 none),
 ; armour +0Bh 80h, the classes that may use it +0Ch; a sheet's class bits +10h, race +12h (1 human),
 ; classes +1Bh, levels +1Eh. The mod's bracers, robes and Cloak of Protection (its types 102-145 in
-; OBJEX2.GFF, with the party transfer) aren't armour (ARMOUR_TYPE). Not in the sequel, so not here:
-; the Spellarcher's arrows. The kits' gear limits and own gear: KITS' GEAR, below.
+; OBJEX2.GFF, with the party transfer) aren't armour (ARMOUR_TYPE). The Spellarcher's arrows: ARROWS_FORBID,
+; called from CU_SITE. The kits' gear limits and own gear: KITS' GEAR, below.
 ; - CU_SITE (site 19) replaces "mov [bp-1],al" (775FDh) at the end of the sequel's "may this character
 ;   equip this item" (77525h on; SL's 6EE5xh, the same tests but its answer a byte): AL 1 if the item
 ;   type's classes include one of the character's, DX the type, [BP+0Ah] the sheet (far). An item the
@@ -11311,8 +11331,8 @@ cu_others  dw 0
 ; (0Fh bytes: KG_* below) for SL's (14h: its +8 here +4, its +9 +5, its +0Fh +0Bh), the sheet's as
 ; CLASS_FORBIDS reads it. Its kinds are KIND_OF_TYPE's (the sequel's own weapons too: the cahulaks its
 ; type 24 and the mod's two, kind 12; an item past KIND_TYPES, or of no kind, has none: as the game has it).
-; Not here: KF_SPEC (choosing a weapon spec: the sequel's weapon window doesn't ask the kits). The
-; Spellarcher's arrows are ARROWS_FORBID's, called from CU_SITE before these checks.
+; KF_SPEC: while a weapon spec is chosen (the weapon window's WP_KINDS). The Spellarcher's arrows are
+; ARROWS_FORBID's, called from CU_SITE before these checks.
 KG_FLAGS     equ 0x00               ; (1 melee, 2 missile, 4 shield, 10h thrown)
 KG_MATERIAL  equ 0x04               ; (the low nibble; 40h with 0 none: SL's +8)
 KG_WORN      equ 0x05               ; (where it is worn: 8 a cloak; SL's +9)
@@ -13329,7 +13349,8 @@ off_count   dw 0                ; (off-hand attacks cut so)
 ; [BP+10h] the attacker's sheet, [BP+12h] the weapon's item, [BP+14h] its type, [BP+16h] above 1 for a
 ; missile; its locals [BP-0Ah] the attacks a round in halves, [BP-10h] the damage dice, [BP-12h] their
 ; sides, [BP-14h] the damage bonus: SL's -8, -0Eh, -10h, -12h). The chosen kinds come over with the party
-; (the transfer's sheet +42h..+44h, SL's +14h..+16h: SPEC_SLOTS); no one picks them in the sequel.
+; (the transfer's sheet +42h..+44h, SL's +14h..+16h: SPEC_SLOTS), and a new character picks them on the weapon
+; window (WEAPON PICKS: at DONE, a level up and DUAL).
 ; - SPEC_ATTACKS, from OFF_HAND (5CEE8h, SL's PROBE_ATTACKS' site), before the off hand's cut: in melee
 ;   a warrior (more than 2 halves, the game's own specialist's rate for every fighter, gladiator and
 ;   ranger) with a weapon of a kind not chosen half an attack less, a grand master one more; a missile
@@ -14566,8 +14587,8 @@ ef_last      db 0
 ;   CELL_MORE), the Cause Wounds spells (AV_CAUSE: AVENGER_AREA, AVENGER_ONE, sites 207-208), the spells
 ;   known (EL_SPHERE's HEALER_COSMOS and KIT_BARS: the Healer's cosmos, the spells a kit never knows).
 ; The Loader's header bytes for them are DSCLOG's: KIT_OUTDOORS (+350), KIT_DANCE (+351), KIT_WILD
-; (+355), BAD_LUCK (+1862); COSMOS_MORE (+2060) and the counters after it DSCLOG2's own. Not here (yet):
-; poison, arrows, gear (KIT_FORBIDS, KIT_ALLOWS), the Effects lines.
+; (+355), BAD_LUCK (+1862); COSMOS_MORE (+2060) and the counters after it DSCLOG2's own. The Poisoner's poison,
+; the Spellarcher's arrows, the kits' gear (KITS' GEAR) and the Effects lines (EF_ROWS) are their own parts.
 RULE_HI_KITS equ 1
 KIT_BYTE     equ 0x3D               ; (SL's +43h: ravager.sheet_field)
 KIT_OPEN     equ 0xFF               ; (KIT_BYTE while the player has taken the kit back: none chosen)
@@ -16521,7 +16542,7 @@ prot_ac:
         cmp cx, PROT_BOOTS
         je .boots
         iret
-.boots: cmp byte [IN_COMBAT], 0         ; the Boots of Speed: AC 2 better in a fight, unless held
+.boots: call pp_fighting        ; the Boots of Speed: AC 2 better in a fight, unless held
         je .out
         push ax
         push cx
@@ -17232,7 +17253,8 @@ cah_off   dw 0                  ; (off head's swings paying the more)
 ; movement doubled (BOOTS_MOVE).
 MN_TANGLE     equ 10
 KIND_MANUAL   equ 14
-IN_COMBAT     equ 0x13FA            ; DS byte: in a fight
+PARTY_APART   equ 0x13FA            ; DS byte: the party not in one figure (in every fight, and on the map once
+                                    ;  PARTY_LOAD has spread it): PP_FIGHTING tells a fight
 WHOSE_TURN    equ 0x426D            ; DS word: the combatant whose turn it is
 INIT_FROM_DS  equ 0x47E0 - 0x3C4F   ; (the creatures' initiative, (load + 3C4Fh):0DCh, 4 bytes each: -1
 INIT_OFF      equ 0xDC              ;   once acted; their movement for the turn at +22Eh, 2 bytes each)
@@ -17362,7 +17384,7 @@ tangle_bit:
 swept_now:
         pushad
         push es
-        cmp byte [IN_COMBAT], 0
+        call pp_fighting
         je .no
         mov ax, bx
         call fighter_creature
@@ -18579,9 +18601,9 @@ spared_count dw 0               ; (Hold or Charm Person spared so)
 ; - KP_OPEN (site 69, "mov byte [1C96h],0FFh", 6D891h: SL's CR_OPEN's place): the screen opening.
 ; A kit's own hit die or PSP rolled again on its choice: KIT_ROW's KIT_REROLL (KIT PSP COSTS ... AND CASTING
 ; AFTER A HIT); the Elementalist's second sphere chosen on the spheres' page: the tail's EL_CLICK and EL_REMARK
-; (2026-11-28). Not here (DSCLOG's, for rules the sequel hasn't yet): the THAC0 shown again, EDIT's kit given
-; back after its classes are changed and changed back (ED_*), the age and weapon specs (CR_AGE,
-; CR_WEAPONS).
+; (2026-11-28). EDIT gives a kit back after the classes are changed and changed back (KP_DISC_WIN's ED_*, SL's
+; PROBE_WP_DISC_WIN). The THAC0 with the kit is CR_KIT_THAC0's, the age and weapon specs the creation's own
+; parts (WEAPON PICKS' CR_WEAPONS).
 KP_DISC_ID   equ 19504              ; (the game's windows: SL's 3012, 3013)
 KP_SPHERE_ID equ 19505
 KIT_DISC_ID  equ 3022
@@ -20080,12 +20102,12 @@ camera_walk:
 ; set SPREAD_DUE; the 6 key's (18C9:0ED6h) clears it, so the party stays in one figure until the next
 ; fight or load. SPREAD_TICK does the spreading. All registers kept.
 party_load:
-        mov byte [IN_COMBAT], 0         ; (the displaced store)
+        mov byte [PARTY_APART], 0       ; (the displaced store)
         mov byte [cs:spread_due], 1
         iret
 
 party_gather:
-        mov byte [IN_COMBAT], 0         ; (the displaced store)
+        mov byte [PARTY_APART], 0       ; (the displaced store)
         push ax
         mov ax, ds
         sub ax, GATHER_CODE
@@ -20102,7 +20124,7 @@ party_gather:
 .out:   iret
 
 ; SPREAD_TICK: (PROBE_SCROLL's, DS the game's) with SPREAD_DUE set, on the map, out of a fight, and
-; the party still in one figure (IN_COMBAT 0): the game's 5 key's routine (46BD:002A, 6A6D1h, its
+; the party still in one figure (PARTY_APART 0): the game's 5 key's routine (46BD:002A, 6A6D1h, its
 ; argument 1: the view drawn again) called, which spreads the members round the leader (SPREAD_CALL, the
 ; tail's: room in the segment). All kept.
 spread_tick:
@@ -20128,7 +20150,7 @@ spread_call:
         cmp word [es:0x19], 0
         jne .out                        ; (a fight: after it)
         mov byte [gs:spread_due], 0
-        cmp byte [IN_COMBAT], 0
+        cmp byte [PARTY_APART], 0
         jne .out                        ; (spread already)
         mov ax, ds
         sub ax, SPREAD_STUB
@@ -26894,8 +26916,9 @@ section image
 ;   the pointer named in the window's two lines (93930h, the powers' own), "SPECIALIZE IN", "EXPERT IN" or
 ;   "WEAPON OF CHOICE" and the kind, the title when on none.
 ; - PSI_COUNT (site 95, FIRST SPELLS AND POWERS'): the picks left shown, LV_LEFT.
-; Not here (DSCLOG's): a kit's own weapon as a default pick, KIT_ALLOWS' and KIT_FORBIDS' kinds (the sequel's
-; kits have none yet), the picks after DUAL, the starting weapon of the kind picked first (startgear).
+; As DSCLOG's: the kit's own weapon first for a pick left unmade at DONE (WP_FILL), the kits' kinds (WP_KINDS),
+; the picks after DUAL (DUAL_KIT's WP_ASK); the starting weapon of the kind picked first is the Loader's
+; (ravfirstweapon).
 WP_STUB_CALL   equ 0x47B0 - 0x47E0  ; (688h's stub segment less DS's: CR_STUB)
 WP_PSI_ENTRY   equ 0x61             ; (the psionicists' pop-up, 93B62h)
 PICK_WIN       equ 0xBCD            ; (weaponpages.PICKER: 3021)
@@ -28939,7 +28962,7 @@ berserk_end:
 ;   with the AC they give, "Barkskin (AC 4)" (the AC routine's 85BA7h: 6 - level/4, 10 - level, 5 less 1 for
 ;   each 3 levels past 5, SL's 7C557h the same); only with the Loader there (LOADER_FRESH). Mirror Images
 ;   from Reflected Image (the record's spell 323) named "Reflected Image" (EC_REFLECT), with its charges.
-;   Not ported: Reflected Image's own icon (the cells' icons are drawn elsewhere).
+;   Reflected Image's own icon in the cells: EF_ICON (site 108).
 EC_PAST       equ 0x8ABC5 - 0x8ABC0     ; (the bytes replaced past the way back)
 EC_SEG_BACK   equ 0x8ABC0 - 0x8ABBA     ; ("push 318h"'s word, back from the way back)
 EC_LINE       equ 0x2C06                ; (the line's id, the game's push)
@@ -29053,6 +29076,36 @@ ef_charges:
         pop bp
         iret
 ec_word db ' charge', 0
+
+; EF_ICON (site 108): "movzx eax,word es:[bx+1Dh]" (8ADB1h; 7 bytes: the site and 5 NOPs) where the Effects
+; screen's cells take an effect's icon (ES:BX the effect's record, 318h's, 31 bytes from effect 0; 128:4ABh
+; then loads ICON EAX): Mirror Images from Reflected Image on the character on show (USE_WHO's; the record's
+; spell 323, EC_COUNTED's DX) take Reflected Image's own icon, ICON 21323 (ravspells' 21000 + the spell), as
+; SL's NS_REFLECT_ENTRY gives it, with the new spells on. DS the game's; all but EAX kept.
+EF_ICON_AT    equ 0x1D
+EF_ICON_SPELLS equ 21000
+ef_icon:
+        movzx eax, word [es:bx + EF_ICON_AT]
+        test byte [cs:rules], RULE_NEW_SPELLS
+        jz .out
+        cmp bx, MIRROR_EFFECT * EC_RECORD
+        jne .out
+        pushad
+        push es
+        mov ax, ds
+        add ax, USE_WHO_SEG
+        mov es, ax
+        mov ax, [es:USE_WHO_OFF]
+        mov cl, MIRROR_EFFECT
+        call ec_counted
+        cmp dx, EC_REFLECT_SPELL
+        pop es
+        popad
+        jne .out
+        mov eax, EF_ICON_SPELLS + EC_REFLECT_SPELL
+        inc word [cs:ef_icons]
+.out:   iret
+ef_icons dw 0                           ; (for a look in play: Reflected Image's icons drawn)
 
 ; EC_COUNTED: CF set, BL the charges, if thing AX's effect CL has charges that mean something (EF_CHARGES);
 ; DX the spell that made it (FFFFh: thing AX hasn't it). DS the game's; BX, DX, SI, ES changed.

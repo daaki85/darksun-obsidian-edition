@@ -70,7 +70,7 @@ class TableTests(unittest.TestCase):
                             "avenger_cause_one",
                             "cr_die", "cr_psp_wis", "cr_psp", "shinobi_cast_level", "shinobi_level_up", "poison_hit", "arrow_plus",
                             "lock_site", "shots_left", "roster_delete", "gladiator_armour", "ai_wall", "kreen_claws",
-                            "berserk_add", "berserk_end", "ef_charges", "size_pre", "box_picture_item", "box_picture_object",
+                            "berserk_add", "berserk_end", "ef_charges", "ef_icon", "size_pre", "box_picture_item", "box_picture_object",
                             "inventory_figure", "inventory_figure_load",
                             "creation_portrait", "creation_portrait_open", "small_figure"}
                          | {"sheet_stride_%x" % at for at in ravager.SHEET_STRIDES}  # (the 48h sheet)
@@ -445,6 +445,9 @@ class ItemTypeTests(unittest.TestCase):
         self.assertEqual([struct.unpack_from("<H", r.data, 0x0A)[0] for r in recs[:2]], [bod, bod])
         self.assertEqual(recs[2].number, bod)
         self.assertEqual(set(ravager.bracers_objects({("RDFF", 3): plain, ("RDFF", 152): plain}, table)), {("RDFF", 3)})
+        # (with no new items to make the shops' pair AC 8 (ravgear.REPLACED): theirs AC 9 too, none leather left)
+        self.assertEqual(set(ravager.bracers_objects({("RDFF", 3): plain, ("RDFF", 152): plain}, table, ())),
+                         {("RDFF", 3), ("RDFF", 152)})
         self.assertEqual(ravager.bracers_objects({("RDFF", 1): one}, b""), {})
 
     @staticmethod
@@ -692,7 +695,7 @@ class GameFileTests(unittest.TestCase):
             self.assertEqual(len(sheets), 352)  # (the monsters, each with a sheet: made 48h, zeros added)
             from dsloader import ravshine
             shine = {("BMP ", ravshine.icon_of(own, s.obj)) for s in ravshine.SHINE}  # (the still magic items' icons)
-            bracers = ravager.bracers_objects(own, types)  # (the magic bracers the mod's Bracers of Defense)
+            bracers = ravager.bracers_objects(own, types, ())  # (the bracers the mod's Bracers of Defense; no SL folder: the shops' AC 9)
             self.assertTrue(bracers)
             weighed = {**bracers, **ravager.weighted_objects({**own, **bracers}, ranges=True)}  # (the objects' copies of
             # their types, weighed as ALL 4)

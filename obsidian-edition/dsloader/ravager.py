@@ -1290,6 +1290,9 @@ PATCHES: Tuple[Patch, ...] = (
     # it: a spell lasting a number of uses, or a timed effect, not an item's power's stray 15): the cells' handler's
     # "push 2C06h / push dword [1431h]" (8ABBDh, SL's 7ED47h) made DSCLOG2's EF_CHARGES (site 247)
     Patch("ef_charges", 0x8ABBD, bytes.fromhex("68062c66ff363114"), _site(247, 8)),
+    # ... and its cells' icons, "movzx eax,word es:[bx+1Dh]" (8ADB1h): Mirror Images from Reflected Image take
+    # Reflected Image's own icon (SL's NS_REFLECT_ENTRY), DSCLOG2's EF_ICON (site 108)
+    Patch("ef_icon", 0x8ADB1, bytes.fromhex("66260fb7871d00"), _site(108, 7)),
     Patch("shots_left", 0x20486, bytes.fromhex("2680bc8401007504"), bytes.fromhex("2680bc8401637d04")),
     # ... and the roster's DELETE (59160h, SL's 54AC1h) took the character by the row clicked alone, where ADD
     # adds how far the list is scrolled (es:[2] of the window's segment 2F8h): with the list scrolled another
@@ -2218,7 +2221,10 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         new.update(retyped)
         done.append("object_types")
     if "mod_types" not in skip and BRACERS_OBJECTS_SKIP not in skip:  # (the sequel's magic bracers the mod's)
-        made = bracers_objects(chunks, new[TYPES_CHUNK])
+        # (the two shops' plain pair left to ravgear's AC 8 only where the new items come; else AC 9, as the
+        # pairs the sequel's people carry: no plain leather Bracer left in any copy)
+        replaced = gear is not None and "new_items" not in skip
+        made = bracers_objects(chunks, new[TYPES_CHUNK], None if replaced else ())
         if made:
             new.update(made)
             done.append(BRACERS_OBJECTS_SKIP)

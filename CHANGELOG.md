@@ -59,6 +59,16 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the sequel's rest cures by sphere, and four checks of "a fight"** (branch `claude/ravager-parity-followups`).
+DSCLOG2's RP_FIND asks the game's own 62C00h (RP_KNOWS, as the USE screen's list does, the kits' sphere hooks in it)
+before a priest casts at rest, as SL's RP_KNOWS: an earth cleric no longer casts a druid's Neutralize Poison or Cure
+Serious Wounds. REST_PRE, Turn Undead's new-turn reset, the Boots of Speed's AC and SWEPT_NOW read "a fight" from
+DS:13FAh, which is the party not in one figure (PARTY_APART) and reads 1 on the map since the party is spread after a
+load: the priests' rest pass had stopped. They ask PP_FIGHTING (the fight's state) as SL's do. Reflected Image has its
+own icon on the Effects screen (EF_ICON, site 108). With the new items off, the sequel's two shops sell the AC 9
+Bracers of Defense, not the leather bracer. Stale "not ported" comments put right. Played:
+logs/2026-11-29-ravager-parity-followups.md.
+
 **New: Shattered Lands' DUAL, kit and weapon-spec rules in Wake of the Ravager** (branch `claude/ravager-sl-gaps`).
 Seven of the sequel's gaps closed, as SL's code does them (DSCLOG2): after DUAL a new warrior picks its weapon specs
 at once, an Elementalist its second sphere, the window greys the classes a kit bars (sites 89 and 103) and a Healer's
