@@ -606,11 +606,9 @@ class GameFileTests(unittest.TestCase):
             types = objs[ravager.TYPES_CHUNK]
             mended = bytearray(ravager.materialled_table(ravager.ranged_table(ravager.weighted_table(
                 own[ravager.TYPES_CHUNK]))))  # (weighed, the double spear's range 1, the club's, bow's and sling's
-            # material SL's; the daggers the air clerics' too)
-            for t in ravager.AIR_DAGGER_TYPES:
-                mended[t * ravager.TYPE_SIZE + ravager.TYPE_CLASSES] |= ravager.AIR_CLERIC_BIT
-            at = ravager.POLEARM_TYPE * ravager.TYPE_SIZE + ravager.TYPE_CLASSES  # (the polearm SL's classes too)
-            struct.pack_into("<H", mended, at, struct.unpack_from("<H", mended, at)[0] | ravager.POLEARM_CLASSES)
+            # material SL's; the plain weapons' class lists SL's)
+            for t, classes in ravager.SL_CLASSES.items():
+                struct.pack_into("<H", mended, t * ravager.TYPE_SIZE + ravager.TYPE_CLASSES, classes)
             self.assertEqual(types[:len(own[ravager.TYPES_CHUNK])], bytes(mended))
             self.assertEqual(len(types), (ravager.EXTRA_FIRST + len(ravager.SL_EXTRA_TYPES)) * ravager.TYPE_SIZE)
             sheets = {k for k in own if k[0] == "RDFF" and any(

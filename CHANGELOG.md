@@ -59,6 +59,8 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the sequel's weapons usable by Shattered Lands' classes** (branch `claude/ravager-dicelog-crash`). 19 of Wake of the Ravager's plain weapon types had other class lists than Shattered Lands' weapon of the same kind and material (the kit sweep found three: the obsidian axe a gladiator's alone, the gythka no air cleric's, the staff sling's). The Loader's copy now gives each Shattered Lands' list (`ravager.SL_CLASSES`, checked against SL's own file), the polearm's and the daggers' earlier fixes among them.
+
 **Changed** (branch `claude/weapon-of-choice-title`). The weapon window says **PICK A WEAPON OF CHOICE** and
 **WEAPON OF CHOICE** under the pointer for a Swashbuckler, whose pick gives a warrior's THAC0 alone, not
 specialization (it said SPECIALIZE IN); true specialists keep SPECIALIZE IN, in both games. In Wake of the
