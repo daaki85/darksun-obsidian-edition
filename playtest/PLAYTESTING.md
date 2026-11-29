@@ -748,6 +748,10 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   it crosses and its turns; `BLOCK="C,R C,R"` rules out squares (a locked door).
 - **Look needs line of sight**: "NO LINE OF SIGHT" from a party round a wall corner, and still
   from beside the pens' gold post at (1528, 456) (whatever part of it was clicked).
+- **A look click must land on the thing's own pixels**: a click a pixel or two off a small thing (a
+  wall wheel) gives the red "no" pointer, in DOSBox and on the program alike; try the middle of
+  the picture or a few pixels around before calling it a difference (2026-11-29, the sewers'
+  broken wheel). Some wheels give "no" wherever they are clicked (the temple gate's, in both).
 - **Moving the party in memory** (for a check where the way is shut): `teleport.py X Y CX CY`
   writes each of map objects 0-3's x, y words at DS:669Dh + 32n (map units) and the camera at
   DS:1178h; then walk one step with `walkto.py`: the game redraws and makes the objects near the new

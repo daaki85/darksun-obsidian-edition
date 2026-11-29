@@ -99,6 +99,13 @@ Only the user's `SAVE01.SAV` came with each of these: its `CHARSAVE.GFF` and `DA
   (56,152) beside the sewer grate; `walkto.py 60 100` brings up its menu (Y, then 1 rip, 2 hack).
   Rip it open until it gives, walk to it again, Y: 8,000 XP and the sewers, the Tari ratmen's toll
   at once. (Dark Sun Recompiled hung on PLEASE WAIT there until recompiled #27, 2026-11-29.)
+- `sewers-entry`: grate-user's party just down the grate (2026-11-29), the Tari toll answered: the
+  sewers' first rooms, Churrr north.
+- `sewers-worshipper`: made on Dark Sun Recompiled (a quick save; it loads in DOSBox the same), the
+  party at (632,1304) west of the double gates, just past a talk with a Tectuktitlay worshipper.
+- `temple-gate`: the same party at (744,1240) before Mikquetzl's temple gate (closed; the wheel on
+  the wall right of it, at 813,1265, opens the door at 856,1368 instead). Mikquetzl stands inside at
+  680,1112 (`whereis.py mikq`).
 - `legcrusher-fountain-user`: the user's save "legcrusher fountain" (2026-11-11): the party at
   square (68,94) before the fountain; Legcrusher's fetching speech comes on loading (with the
   Loader's fountain branch: his lines, then a fight with him alone).

@@ -55,11 +55,33 @@ and the Tari ratmen ask for their toll as in DOSBox.
 - The dry sewer drain on the entry room's north wall (the look pointer, then the third button):
   "Cromwell finds a shell." (random, the walkthrough says).
 
+## West to Mikquetzl's temple (later on 2026-11-29)
+
+Played on Dark Sun Recompiled; each stretch's quick save then loaded in DOSBox for the same views
+and clicks (saves `sewers-worshipper`, `temple-gate`). A save made on the program loads in DOSBox.
+
+- **Colours one shade off on the program**: two views from the same save differed in about 19,000
+  pixels each, every one a single step (65 against 64, 166 against 165): the program turned the
+  6-bit palette into 8 bits as v * 255 / 63, DOSBox as v << 2 | v >> 4. Fixed in the program
+  (recompiled #30, merged): the views now differ only in the moving water and the pointer.
+- The first gate's wheel (Use: the gate goes up) and the broken wheel north of it ("The wheel is
+  broken. Cromwell notices wear marks on the inner edge, as if someone had used a lever on it."):
+  the same box and words on both. A first look click on the broken wheel gave "no" on the program:
+  the click was a pixel off its picture; a few pixels in opens the box there too.
+- West past the double gates a worshipper stops the party ("Have you come to join us in the
+  glorification of the Mighty and Omnipotent Tectuktitlay?"): 1, then each question in turn, the
+  walkthrough's answers (the temple, the skulls are sacrifices, the grain is taken from unbelievers).
+- Mikquetzl's temple gate at (744,1224): shut on both, its left wall wheel gives "no" on both, the
+  right one (813,1265) opens the door at (856,1368) on both (`doors.py` before and after, the same
+  squares reachable); three shots of it differ only in the walking worshippers (about 200 pixels).
+- The walkthrough reaches Mikquetzl from the Tari guard's door east of the Warren Chief ("head
+  southwest"), not through this gate: the next stretch.
+
 ## Water
 
 None seen in the sewers' entry rooms or Churrr's (ROUTE.md's water list unchanged).
 
 ## Next
 
-Churrr's drain (the 500 cp ring), the wheels and doors west, the Tari guard and the Warren Chief, in
-both.
+Churrr's drain (the 500 cp ring), the Tari guard's door and the Warren Chief, then Mikquetzl and the
+bone crank, in both.
