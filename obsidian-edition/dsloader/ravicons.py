@@ -57,7 +57,7 @@ class Swap(NamedTuple):
 
 
 SWAPS: Tuple[Swap, ...] = (
-    # weapons (the magic ones the run their own picture has, else the fire's, as SL's magic weapons)
+    # weapons (the magic ones the run their own picture has: the sequel's own colour; never the fire by default)
     Swap(2031, "Dagger +1 (stone)", 780, FIRE),
     Swap(2032, "Dagger +2 (stone)", 780, VIOLET),
     Swap(2034, "Long Sword +2 (obsidian)", 2394, GREEN),
@@ -70,7 +70,7 @@ SWAPS: Tuple[Swap, ...] = (
     Swap(2041, "Flameblade (the spell's)", 2370, FIRE),  # (both burning whole, as Shattered Lands')
     Swap(2244, "Shillelagh (the spell's)", 2371, FIRE),
     Swap(2308, "Javelin", "mod:Javelin"),
-    Swap(2312, "Javelin +2", "mod:Javelin +1", FIRE),
+    Swap(2312, "Javelin +2", "mod:Javelin +1", GREEN),
     Swap(2036, "Javelin of lightning", "mod:Javelin +1", FIRE),
     Swap(3531, "Twohand Sword", LONGER),
     Swap(2323, "Twohand Sword +3", LONGER, BLUE),
@@ -99,8 +99,8 @@ SWAPS: Tuple[Swap, ...] = (
     Swap(2159, "Shield +1", 2378, FIRE),
     Swap(2163, "Shield +3", 2378, BLUE),
     Swap(3950, "El's Shield", 2087, BLUE),
-    Swap(2158, "Helm +1 (SL's Helm of Might's picture)", 2173, WATER),
-    Swap(3946, "Helm +3", 2380, WATER),
+    Swap(2158, "Helm +1 (SL's Helm of Might's picture)", 2173, FIRE),
+    Swap(3946, "Helm +3", 2380, FIRE),
     Swap(2241, "Bracer", "mod:Bracers of Defense"),
     Swap(2343, "Bracer +3", "mod:Bracers of Defense", BLUE),
     Swap(2344, "Bracer +1", "mod:Bracers of Defense", GREEN),

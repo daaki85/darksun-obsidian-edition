@@ -445,15 +445,19 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 Each of the mod's magic items has an icon of its own (in the [tables above](#every-magic-item)), made
 from the plain item's the way the game makes its magic items' (a few pixels in
-the colours it cycles, which shimmer: fire for a magic weapon unless its story says
-otherwise (the game's own shine in all four: green, the water's blue, violet, and only
-Bloodwrath in fire), and Wake of the Ravager's weapons' in the colour the sequel gives its own of
+the colours it cycles, which shimmer: never fire by default, but as its story says (fire for
+the Searing Blade, Emberlash, Nightsliver, Drakejaw, the Drake Armor, the Burning Arrows) or else in
+the colour the sequel gives its own of that kind, the four spread (the game's own shine in all four:
+green, the water's blue, violet, and only Bloodwrath in fire): Kreenfang, Thornwall, Gutterknot,
+Deepbiter, Inixhide, Hornblade, Blackmace, the Boots of Speed and the Sling +1 green; Glasshewer, the
+Terror Blade and Dag's Dagger violet; Linebreaker, Gutterward, Dunesong, Light of Dawn and the arena's
+Ring of Protection +1 the water's blue; and Wake of the Ravager's weapons' in the colour the sequel gives its own of
 that item (the Lotulis +1, Double Spear +1, Darts +1 and Javelin +1 green; the Lotulis +2, the
 Trikals and the Great Swords the water's blue; the Double Spear +2 fire); the water's blue for Stillwater and Hayneedle,
 the air's white and blue for Windlash, Galefang and Skycutter, violet for
 Mindshard, green for Greenbright, the water's blue in every pixel of the Cahulaks +2's
 blades, night steel's dark blue-greys for Shadowseeker's blade; the Cahulaks +1's and Emberlash's
-blades burn in the fire colours every other pixel, Ironwhirl's in every pixel of their greys; the
+blades burn in the fire colours every other pixel (the sequel's cahulaks shine in fire), Ironwhirl's in every pixel of their greys; the
 Silk Armor, the Living Cloak and the Elvenkind cloak and boots shimmer green; and the spell arrows'
 heads take their spell's colours: Chill Touch's icy white and blue, Shocking Grasp's gold and
 white, Vampiric Touch's violet); dropped on the map they look like their

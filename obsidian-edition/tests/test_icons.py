@@ -199,7 +199,7 @@ class CopyTests(unittest.TestCase):
                  for name, _, _, icon, _ in icons.ICONS if "Ring" in name]
         self.assertLessEqual(rings[0], set(icons.VIOLET) | set(icons.WATER))  # Pehtucl's: violet, shining
         self.assertTrue(rings[0] & set(icons.WATER))
-        self.assertLessEqual(rings[1], set(icons.FIRE))  # the arena's
+        self.assertLessEqual(rings[1], set(icons.WATER))  # the arena's: the water's, not the fire by default
         ids = [k for k in new if k[0] == "BMP "]
         self.assertEqual(len(ids), len(set(ids)))  # no icon numbered as another's map picture
 

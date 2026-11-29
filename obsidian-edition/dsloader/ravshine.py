@@ -50,7 +50,7 @@ class Shine:
 # Lands has too, in its colour (the water's blue: the same item glows alike in both games, 2026-11-29)
 SHINE: Tuple[Shine, ...] = (
     Shine("Dragonsbane +4", 675, frozenset((232, 241, 242, 244, 245, 246, 247)), WATER),  # (the blade's greys)
-    Shine("Toothed Club +2", 30014, frozenset((201, 202, 203, 192)), FIRE),  # (the bone)
+    Shine("Toothed Club +2", 30014, frozenset((201, 202, 203, 192)), GREEN),  # (the bone: a beast's, green)
     Shine("Chatchka +1", 733, frozenset((144, 145, 146, 147)), WATER),  # (its blue-violet blades)
     Shine("Gloves +3", 680, frozenset((234, 235, 236)), WATER),  # (the steel's blue-greys)
     Shine("Armor +1 (leather, 833)", 833, frozenset((198, 199, 180)), WATER),  # (its brightest browns, the red)
