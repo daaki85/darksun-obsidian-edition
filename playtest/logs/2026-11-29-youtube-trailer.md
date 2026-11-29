@@ -80,6 +80,27 @@ Lands figures hardly shown, scenes that didn't show their feature well.
   70,117 120,117), ADD (+70,+14), the list's ADD (252,46); EXIT (266,168), S. Cilla's party then walks
   Tyr into the ambush, and loses it (3rd-level characters against the sequel's Draxans).
 
+## v4: the user's list of what to show (same day)
+
+- **Whirlwind**: a new game (`start.sh`, `topartyfight.sh`), on Cilla's turn `sheetbyte.py 3 0x22 5`
+  (an air druid) and `spellsetup.py 3=12`, U, the CLERIC kind (150,171), LEVEL five times to 6
+  (Heal, Harm, Blade Barrier, Whirlwind, Restore Youth at x 176-248, y 59), Whirlwind (230,59), a Slig
+  (128,120): the funnel and its name over her, the party beside it swept too. Then `HEAL=1 KEEP_HP=1
+  fightout.sh` and `arenawaves.sh` (Cilla stayed dead: healparty.py doesn't raise one at 0 HP).
+- **Semyon in his pen** didn't come: flag 770 set in memory in the pens (or before `leavearena.sh`, when
+  gameflags.py found no place for the flags and set nothing) doesn't place him; the pens' master script
+  places him as the party enters the region, so it takes the arena's own rescue (or the flag set in the
+  arena with the flags in place, then the walk to the pens).
+- **The large dice**: in the pens, I, a right-click on Gerakis's right hand (66,92): the Bone Long Sword's
+  box with `1D8-1/1D12-1`, cropped close by `compose.py`'s new `crop` ([x, y, w, h] in 320x240, 4:3).
+  `setitem.py 22 155` (a metal lotulis) said "no item record for 155 in SEGOBJEX.GFF": the sequel's weapons
+  aren't plain records there.
+- **The sequel's inventory again** after #398 (the thief skills and AGE where Shattered Lands' are), and
+  `ravager-roost` in the stock game and the mod's copy: Reyhan's inn, the bed, table and chairs lower and
+  the people at Shattered Lands' scale.
+- An `ffmpeg x11grab` recording stopped writing at 283 s of 400 while still running (DOSBox restarted under
+  it): stop it with `kill -INT`, and keep takes short.
+
 ## Water
 
 No new area reached.

@@ -181,13 +181,33 @@
    "kind": "game",
    "src": "squares_look.mkv",
    "at": 11.0,
-   "dur": 4.5,
+   "dur": 4.0,
    "caps": [
     {
      "lines": [
       "A monster's HP, AC and THAC0, at a glance."
      ],
      "pos": "top"
+    }
+   ]
+  },
+  {
+   "kind": "game",
+   "src": "itembox.mkv",
+   "at": 4.0,
+   "dur": 3.5,
+   "crop": [
+    45,
+    50,
+    160,
+    120
+   ],
+   "note": "large dice",
+   "caps": [
+    {
+     "lines": [
+      "Every weapon\u2019s dice, against large foes too."
+     ]
     }
    ]
   },
@@ -224,11 +244,31 @@
    ]
   },
   {
+   "kind": "game",
+   "src": "pens_walk.mkv",
+   "at": 1.2,
+   "dur": 3.5,
+   "crop": [
+    20,
+    80,
+    160,
+    120
+   ],
+   "note": "dust shadows",
+   "caps": [
+    {
+     "lines": [
+      "A shadow under every figure, dust at their feet."
+     ]
+    }
+   ]
+  },
+  {
    "note": "creation",
    "kind": "game",
    "src": "kits.mkv",
    "at": 0.3,
-   "dur": 9.0,
+   "dur": 4.8,
    "speed": 1.5,
    "caps": [
     {
@@ -273,7 +313,7 @@
    "kind": "split",
    "a": "rav_stock_inv.mkv",
    "at_a": 0.6,
-   "b": "rav_mod_inv.mkv",
+   "b": "rav_mod_inv2.mkv",
    "at_b": 0.6,
    "dur": 6.0,
    "note": "rav split inventory",
@@ -281,6 +321,22 @@
     {
      "lines": [
       "Wake of the Ravager, redrawn in Shattered Lands' style."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "split",
+   "a": "roost_stock.mkv",
+   "at_a": 1.0,
+   "b": "roost_mod.mkv",
+   "at_b": 1.0,
+   "dur": 5.0,
+   "note": "rav split inn",
+   "caps": [
+    {
+     "lines": [
+      "Its rooms and people, at Shattered Lands\u2019 scale."
      ]
     }
    ]
@@ -314,7 +370,7 @@
    "kind": "ui",
    "src": "bugs.mkv",
    "at": 0.2,
-   "dur": 4.6,
+   "dur": 4.0,
    "caps": [
     {
      "lines": [
@@ -324,11 +380,19 @@
    ]
   },
   {
-   "note": "sligs fight",
+   "note": "whirlwind",
    "kind": "game",
-   "src": "newgame2.mkv",
-   "at": 44.0,
-   "dur": 4.0
+   "src": "whirl.mkv",
+   "at": 53.0,
+   "dur": 4.5,
+   "caps": [
+    {
+     "lines": [
+      "New spells, like Whirlwind."
+     ],
+     "pos": "top"
+    }
+   ]
   },
   {
    "note": "close",
