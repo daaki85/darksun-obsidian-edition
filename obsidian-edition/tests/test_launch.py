@@ -111,6 +111,24 @@ class LaunchTests(unittest.TestCase):
             finally:
                 launch.SETTINGS = saved
 
+    def test_a_program_named_for_this_start_beats_the_engine_chosen(self):
+        """Dark Sun Recompiled's picker hands the mod to the Loader with --recompiled (so the Loader
+        switches its rules, kits, shadows and the rest on): that start is the program's even with
+        DOSBox-X chosen on the Options tab, which otherwise comes before a program found."""
+        with tempfile.TemporaryDirectory() as d:
+            program = os.path.join(d, "dsun.exe")
+            native(program)
+            chosen = {"engine": "dosbox-x", "recompiled": program}
+            saved = launch.RECOMPILED_NOW
+            try:
+                launch.RECOMPILED_NOW = None
+                self.assertIsNone(launch.recompiled_now(chosen))
+                self.assertEqual(launch.recompiled_now({"recompiled": program}), program)
+                launch.RECOMPILED_NOW = program
+                self.assertEqual(launch.recompiled_now(chosen), program)
+            finally:
+                launch.RECOMPILED_NOW = saved
+
     def test_recognises_the_game_folder(self):
         with tempfile.TemporaryDirectory() as d:
             game = make_game(d, cloud_saves=False)

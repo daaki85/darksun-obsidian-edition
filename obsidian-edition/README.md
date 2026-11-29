@@ -289,16 +289,17 @@ commands are typed the same way.)
 
 It reads the game's data from the GOG folder and the mod's `dos` folder, and keeps its memory images
 (`build\ds1o`) next to itself; DOSBox's own settings (the window's size, full screen, the speed)
-don't apply to it. Double-clicked on its own, in or beside this folder, it offers "Shattered Lands
-with the Obsidian Edition" once the Loader has prepared the `dos` folder (the first start through
-the Loader does that).
+don't apply to it. Double-clicked on its own, in or beside this folder, its picker's buttons marked
+OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader play`, with no window
+of its own, naming the program with `--recompiled`: that start is the program's even with DOSBox-X
+chosen on the Options tab), so kits, the rules, the outfits and shadows on the map, the dust and
+the middle button's scrolling are all on, as through **Play**. Started without the Loader the
+program would have only the mod's files.
 
 **Wake of the Ravager** runs on it too, with the mod, when the program has the sequel's mod built in
 (its zip has a `build\ds2o` folder beside `dsun.exe`): **Play Wake of the Ravager** then starts it
 instead of DOSBox, the same way, after making the sequel's copies and widening the roster's sheets
-as for DOSBox. An older program without it is passed over and the sequel starts in DOSBox. On its
-own, the program offers "Wake of the Ravager with the Obsidian Edition" once the Loader has started
-the sequel once. It unpacks the CD's files from `game.gog` into a `cd` folder in the sequel's folder
+as for DOSBox. An older program without it is passed over and the sequel starts in DOSBox. It unpacks the CD's files from `game.gog` into a `cd` folder in the sequel's folder
 the first time.
 
 ## The Loader's window

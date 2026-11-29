@@ -305,14 +305,7 @@ def _follow_once(args) -> None:
 def _game_dir(args) -> str:
     """The game folder: remembered, found, or asked for (and then remembered)."""
     from . import launch
-    # (the recompiled program first: with it the game folder needs no DOSBox)
-    if getattr(args, "recompiled", None):
-        program = os.path.abspath(args.recompiled)
-        if not os.path.isfile(program):
-            raise CliError(f"{program} is not there; give the path of Dark Sun Recompiled's program (dsun.exe).")
-        launch.update_settings({"recompiled": program})
-    elif getattr(args, "dosbox", False):
-        launch.update_settings({"recompiled": False})   # (also not the one found beside the mod)
+    _engine_args(args)  # (the recompiled program first: with it the game folder needs no DOSBox)
     game_dir = launch.find_game_dir(args.game_dir)
     if game_dir is None:
         import tkinter
@@ -337,12 +330,28 @@ def _game_dir(args) -> str:
     return os.path.abspath(game_dir)
 
 
+def _engine_args(args) -> None:
+    """--recompiled PROGRAM: remembered, and this start uses it whatever engine the Options tab
+    chose (Dark Sun Recompiled's own picker starts the mod this way, so that the Loader is there to
+    switch on its rules, kits, shadows and the rest: launch.RECOMPILED_NOW); --dosbox: not again."""
+    from . import launch
+    if getattr(args, "recompiled", None):
+        program = os.path.abspath(args.recompiled)
+        if not os.path.isfile(program):
+            raise CliError(f"{program} is not there; give the path of Dark Sun Recompiled's program (dsun.exe).")
+        launch.update_settings({"recompiled": program})
+        launch.RECOMPILED_NOW = program
+    elif getattr(args, "dosbox", False):
+        launch.update_settings({"recompiled": False})   # (also not the one found beside the mod)
+
+
 def _ravager_dir(args) -> Optional[str]:
     """With --ravager: Wake of the Ravager's folder (given, chosen on the Options tab, or found);
     None without it."""
     if not getattr(args, "ravager", None):
         return None
     from . import launch, ravager
+    _engine_args(args)
     given = None if args.ravager is True else args.ravager
     folder = ravager.find_dir(launch.load_settings().get("game_dir"), given)
     if folder is None:
