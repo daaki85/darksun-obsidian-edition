@@ -1176,10 +1176,9 @@ by `worldgear.bracers_price` (the DMG's 3,000 a point). Kalzith wears the AC 8 p
 (`ravager.mod_type`, which DSCLOG2's `ARMOUR_TYPE` and `PROT_AC` know): the sequel's
 magic bracers (its type 20, objects 30007 and 30008, and the people who carry them)
 are made so by `ravager.bracers_objects` (the +1 AC 4, the +3 AC 2), and the
-shops' plain leather Bracer (sellers 152 and 154) by `ravgear.REPLACED` (AC 8, a
-picture object of its own). The people's plain ones stay the sequel's type 20.
-Their pictures: `ravicons.SWAPS` (the tiers', the plain leather one the
-Loader's still **Leather Bracer**).
+people's plain Bracer (object 825) too, as AC 9; the shops' plain one (sellers 152
+and 154) by `ravgear.REPLACED` (AC 8, a picture object of its own). Their pictures:
+`ravicons.SWAPS` (each tier's; the plain one the Loader's **Bracers of Defense AC 9**).
 
 ## Robes
 

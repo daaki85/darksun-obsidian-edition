@@ -158,7 +158,10 @@ IRONBULWARK = (
 
 # One cuff per pattern. The second sits two pixels lower to expose both openings.
 CUFFS = {
-    8: (  # laced leather cuffs (the sequel's plain Bracer: AC 8), a hide band at the wrist
+    9: (  # plain hide bands, one laced seam (the sequel's plain Bracer its people carry: AC 9)
+        ".t*ttt.", "brhhhrb", "brhhhrb", "brthtrb", "brhhhrb", ".r*ttr.", ".bbbbb.",
+    ),
+    8: (  # laced leather cuffs (the sequel's shops' plain Bracer: AC 8), a hide band at the wrist
         ".t**tt.", "brhhhrb", "brtbtrb", "brhhhrb", "brtbtrb",
         ".rhhhr.", ".r*ttr.", ".bbbbb.",
     ),

@@ -28,7 +28,7 @@ COPIES table), so the game folder is never written to."""
 
 import os
 import struct
-from typing import Callable, Dict, List, Optional, Sequence, Tuple
+from typing import Callable, Collection, Dict, List, Optional, Sequence, Tuple
 
 from . import game, gamepatch, gff, ravarrows, ravdress, ravfigures, ravicons, ravportraits, ravspells, ravui
 from .gamepatch import Patch
@@ -2055,26 +2055,28 @@ def retyped_objects(chunks: gff.Chunks) -> gff.Chunks:
 # Bracers of Defense (the user's, 2026-11-29: "rename these items so they match how we handled bracers of defense",
 # "so they aren't outclassed by the ones we already introduced in Shattered Lands"): of its type
 # (mod_type(game.BRACERS_TYPE): not armour, every class, AC 10 less their plus), named as Shattered Lands'
-# (BRACERS/DEFNS+N), priced as worldgear.bracers (bracers_price: the DMG's 3,000 a point of AC): the +1 AC 4, the +3 AC 2. The plain Bracer
-# stays the sequel's leather arm piece but in the shops (ravgear.REPLACED: Bracers of Defense AC 8; the user's call,
-# for the sequel's money: its people carry ten).
+# (BRACERS/DEFNS+N), priced as worldgear.bracers (bracers_price: the DMG's 3,000 a point of AC): the +1 AC 4, the +3 AC 2,
+# and the plain Bracer its people carry AC 9 (the user's, 2026-11-29: "turn them into bracers of defense ac9"); the
+# shops' plain pair is AC 8 (ravgear.REPLACED, made from the objects as the game has them).
 RAV_BRACERS_TYPE = 20
-RAV_BRACERS_PLUS = {1: 6, 3: 8}
+RAV_BRACERS_PLUS = {0: 1, 1: 6, 3: 8}
 BRACERS_OBJECTS_SKIP = "bracers_of_defense"
 
 
-def bracers_objects(chunks: gff.Chunks, table: bytes) -> gff.Chunks:
-    """CHUNKS' objects (RDFF) with the sequel's magic bracers (RAV_BRACERS_TYPE, a plus in RAV_BRACERS_PLUS) as the
+def bracers_objects(chunks: gff.Chunks, table: bytes, keep: Optional[Collection[int]] = None) -> gff.Chunks:
+    """CHUNKS' objects (RDFF) with the sequel's bracers (RAV_BRACERS_TYPE, a plus in RAV_BRACERS_PLUS) as the
     mod's Bracers of Defense, their copy of the type TABLE's (the mod's type table: mod_types_table); none without
-    the mod's types in TABLE."""
-    from . import dataitems, worldgear
+    the mod's types in TABLE. The objects KEEP (default the shops whose plain pair ravgear.REPLACED makes the AC 8
+    one, from the objects as the game has them) are left as they are."""
+    from . import dataitems, ravgear, worldgear
+    keep = ravgear.REPLACED if keep is None else keep
     new = mod_type(game.BRACERS_TYPE)
     record = table[new * TYPE_SIZE:(new + 1) * TYPE_SIZE]
     out: gff.Chunks = {}
     if len(record) != TYPE_SIZE:
         return out
     for key, rdff in chunks.items():
-        if key[0] != "RDFF":
+        if key[0] != "RDFF" or key[1] in keep:
             continue
         try:
             recs, end = dataitems.records(rdff)
