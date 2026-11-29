@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the game-file tests run on GitHub now** (branch `claude/docs-game-tests-in-ci`). The owner set the
+`INSTALL_FILES_TOKEN` secret, and the tests workflow's `game-files` job ran the whole suite with both games' files
+on #421's head: 3,427 tests, OK. CLAUDE.md and DEVELOPMENT.md say the secret is set (a pull request from a fork
+still gets none, and the job then skips, passing), and DEVELOPMENT.md says which command counts the tests: the
+2.20.0 notes gave pytest's count (3,709, which runs inherited and imported test classes again) and give the
+repository's own command's now (3,427), with the word that the tests pass on GitHub's machines with the games'
+files too.
+
 **Docs: the seventh review** (branch `claude/docs-review-round-seven`; `reports/docs-review-2026-11-29-round-seven.md`).
 One reviewer read the player pages in full and across each other, with the code, the data and the tests beside them.
 Wrong facts fixed: RAVAGER's "nothing is missing in the sequel" (eight things are, now listed), the sequel's own
@@ -128,7 +136,8 @@ Played (playtest/logs/2026-11-29-gerakis-gythka-hand.md); `docs/default-party-ge
   by two emulated tests. GAME-BUGS.md's column for the sequel says which
   (playtest/logs/2026-11-29-ravager-unplayed-fixes.md).
 - **Dev: the tests run in CI with both games' files** (#410): the tests workflow's `game-files` job on Linux, once
-  the `INSTALL_FILES_TOKEN` secret is set. **The online manual's workflow builds and deploys in two jobs** (#408),
+  the `INSTALL_FILES_TOKEN` secret is set (the owner set it on 2026-11-29; the job's first run with the games, on
+  #421's head: 3,427 tests, OK). **The online manual's workflow builds and deploys in two jobs** (#408),
   so the deploy finds the site just uploaded.
 - **Dev: the tests workflow runs on every pull request**, whatever it touches (#416): the tests read the playtest
   kit, the reports and the root's pages too, and a pull request that touched only `playtest/` had gone unchecked.
