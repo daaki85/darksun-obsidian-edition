@@ -377,4 +377,5 @@ schedules and diffs a log made or used.
 | [2026-11-28](2026-11-28-ravager-recompiled-parity.md) | Both games on the recompiled program against DOSBox: the sequel's start and clock fixed, the SL fight and inventory lifted, pictures and keys the same |
 | [2026-11-29](2026-11-29-magic-glows.md) | Magic item glows alike in both games: a transferred party of SL heirlooms in the sequel's inventory (each in SL's colour) and SL's weak glints |
 | [2026-11-29](2026-11-29-ravager-worn-gear.md) | Worn gear on Wake of the Ravager's party figures: the street and the Draxans' ambush, magic gear glinting |
+| [2026-11-29](2026-11-29-named-icons-review.md) | Codex's redrawn named item icons and bracer tiers in the inventory: shapes good, shimmer cut from 139 to 19 pixels; the sequel's gold |
 | [2026-11-28](2026-11-28-kits-both-games.md) | Every kit and multiclass kit made in both games and compared (37 pairs of pictures); 8 sequel differences fixed; both games' first battle with a kit party |
