@@ -25761,8 +25761,8 @@ section image
 ; - PK_CLICK (site 124): "mov ax,[bp+8]" (93FABh; 3 bytes) in the window's click handler (93F8Dh): a slot it
 ;   can pick taken (WP_TAKE), the window closed (94047h) once none are left, else left up (9403Eh).
 ; - PK_HOVER (site 125): "or ax,ax / jnz 93BD3h" (93BBAh; 4 bytes) in the pop-up's event loop: the slot under
-;   the pointer named in the window's two lines (93930h, the powers' own), "SPECIALIZE IN" or "EXPERT IN" and
-;   the kind, the title when on none.
+;   the pointer named in the window's two lines (93930h, the powers' own), "SPECIALIZE IN", "EXPERT IN" or
+;   "WEAPON OF CHOICE" and the kind, the title when on none.
 ; - PSI_COUNT (site 95, FIRST SPELLS AND POWERS'): the picks left shown, LV_LEFT.
 ; Not here (DSCLOG's): a kit's own weapon as a default pick, KIT_ALLOWS' and KIT_FORBIDS' kinds (the sequel's
 ; kits have none yet), the picks after DUAL, the starting weapon of the kind picked first (startgear).
@@ -26061,8 +26061,8 @@ myrm_polearm:
 
 ; LV_DUE: CX the weapon specs the character whose sheet is ES:BX is due (DSCLOG's, the sequel's sheet): a
 ; gladiator 2, 3 from 6th level, 4 from 9th, and one more at 13th, 17th, 21st and 25th (8: the owner's
-; 2026-11-26); a fighter 1, 2 from 13th (a Myrmidon's polearm, MYRM_POLEARM, given it: 3 from 13th); a ranger
-; 1; a Battle Mage, Crusader, Mind Warrior or Swashbuckler 1; 0 for others. A human's earlier
+; 2026-11-26); a fighter 1, 2 from 13th (a Myrmidon's polearm, MYRM_POLEARM, given it: 3 from 13th), but a
+; Spellarcher 1 at any level (the bow, its only one); a ranger 1; a Battle Mage, Crusader, Mind Warrior or Swashbuckler 1; 0 for others. A human's earlier
 ; classes (dual-classed) count only once its first class's level has passed theirs. Others kept.
 lv_due:
         push ax
@@ -26129,7 +26129,11 @@ lv_due:
         jne .out
 .one_kit:
         mov cl, 1
-.out:   pop si
+.out:   call kit_is_b           ; (a Spellarcher: the bow alone, at any level; the user's, 2026-11-29)
+        db KIT_SPELLARCHER
+        jne .ret
+        mov cl, 1
+.ret:   pop si
         pop ax
         ret
 
@@ -26505,20 +26509,24 @@ pk_hover:
         iret
 
 ; LV_TITLE_OF: AX the title for LV_MEMBER: "PICK A WEAPON OF EXPERTISE," when it would have expertise with
-; the first kind (PK_WORD: a ranger, a Battle Mage, a Crusader, a Mind Warrior), else "PICK A WEAPON SPECIALTY,".
+; the first kind (PK_WORD: a ranger, a Battle Mage, a Crusader, a Mind Warrior), "PICK A WEAPON OF CHOICE," when
+; it would have no skill with it (a Swashbuckler), else "PICK A WEAPON SPECIALTY,".
 lv_title_of:
         push dx
         xor ax, ax
         call pk_word
-        mov ax, lv_title
-        cmp dx, lv_expert
-        jne .ret
         mov ax, lv_title_x
+        cmp dx, lv_expert
+        je .ret
+        mov ax, lv_title_c
+        cmp dx, lv_choice
+        je .ret
+        mov ax, lv_title
 .ret:   pop dx
         ret
 
 ; PK_WORD: DX the first line for kind AX: "EXPERT IN" when LV_MEMBER would have expertise with it once picked,
-; else "SPECIALIZE IN" (the kind put in the sheet's first empty slot for SPEC_OF_SHEET to judge, SPEC_FORCED
+; "WEAPON OF CHOICE" when no skill at all (SPEC_PLAIN: a Swashbuckler's), else "SPECIALIZE IN" (the kind put in the sheet's first empty slot for SPEC_OF_SHEET to judge, SPEC_FORCED
 ; its kind, then taken out again). DS the game's; others kept.
 pk_word:
         push ax
@@ -26555,9 +26563,13 @@ pk_word:
         pop si
         pop dword [es:bx + SPEC_MORE - 1]
         pop dword [es:bx + SPEC_SLOTS]
-        cmp al, SPEC_EXPERT
-        jne .ret
         mov dx, lv_expert
+        cmp al, SPEC_EXPERT
+        je .ret
+        mov dx, lv_choice       ; (no skill from it: a Swashbuckler's weapon of choice, a warrior's
+        cmp al, SPEC_PLAIN      ;   THAC0 alone; the user's, 2026-11-29)
+        je .ret
+        mov dx, lv_hover
 .ret:   pop es
         pop si
         pop bx
@@ -26571,6 +26583,7 @@ pk_no_title db 0                ; (PK_TITLE's lines in weapon mode: none)
 lv_hovered db 0FFh              ; the slot PK_HOVER last named (0FFh none: the title)
 lv_hover  db 'SPECIALIZE IN', 0
 lv_expert db 'EXPERT IN', 0
+lv_choice db 'WEAPON OF CHOICE', 0
 lv_mode   db 0                  ; 1 while WP_ASK has the pop-up up for weapons
 lv_left   db 0
 lv_avail  dd 0
@@ -26578,6 +26591,7 @@ lv_member dw 0
 lv_count_text db '  0', 0
 lv_title  db 'PICK A WEAPON SPECIALTY,', 0
 lv_title_x db 'PICK A WEAPON OF EXPERTISE,', 0
+lv_title_c db 'PICK A WEAPON OF CHOICE,', 0
 spec_sorted times SPEC_COUNT db 0
 spec_kept times SPEC_COUNT db 0
 wp_asks    dw 0                 ; (counts, for a look in play: windows, slots clicked, picks filled after EXIT)

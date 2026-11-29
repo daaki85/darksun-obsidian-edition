@@ -907,7 +907,10 @@ of its own beside the shared one**: its own display and work folder, never `:55`
 - **Weapon specs at creation in Wake of the Ravager** (logs/2026-11-26-ravager-spec-pick.md): after the
   powers, a fighter, gladiator or ranger gets the weapon window (four rows of six, slots 34 apart: the
   long sword 75,32, club 109,32, the two-handed sword 211,100, lotulis 245,100, double spear 75,134;
-  EXIT 228,176, then EXIT 112,92 for the defaults). The pointer on a slot names it under them. It needs
+  EXIT 228,176, then EXIT 112,92 for the defaults). The pointer on a slot names it under them. To read a slot's
+  line without picking it, `ravclick.py X Y none` (in SL kitdrive's relative moves without the press); a
+  Swashbuckler's reads WEAPON OF CHOICE (logs/2026-11-29-weapon-of-choice.md), and a thief goes from DONE
+  straight to the window. It needs
   the Loader or the dice log attached (DSCLOG2's rules word 0 before: no window). `ravspecs.py` reads the
   specs and the pick's counters; EDIT (right click on a "New" member's portrait, 170,117) asks only for
   picks still due. In CREATE CHARACTERS after a restart the party is empty: right click, ADD (the
@@ -922,8 +925,9 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   time and read `known.py M` after each: the number of picks goes by INT (a half-elf
   fighter/preserver 2/2: four at INT 16-17, two at INT 15), and a click past the last pick lands in
   the weapon window. LEVEL 1 turns LEVEL 2 for a 3rd-level preserver's 2nd-level picks.
-- **The weapon window** (after CHOOSE A SPELL, at DONE; PICK A WEAPON SPECIALTY, or OF EXPERTISE for
-  a ranger, Battle Mage, Crusader or Mind Warrior; at a level up too): icons 33 apart, **four rows
+- **The weapon window** (after CHOOSE A SPELL, at DONE; PICK A WEAPON SPECIALTY, OF EXPERTISE for
+  a ranger, Battle Mage, Crusader or Mind Warrior, OF CHOICE for a Swashbuckler, its slots WEAPON OF
+  CHOICE under the pointer; at a level up too): icons 33 apart, **four rows
   of six since Wake of the Ravager's kinds** (logs/2026-11-23-ravager-weapons.md), the window taller
   and the rows higher: row four is y 134 (the double spear 75,134, the trikal 109,134), so row one
   about 35 (the long sword about 72,35). The title is under row four. Before 2026-11-23: three rows

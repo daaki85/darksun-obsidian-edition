@@ -184,8 +184,13 @@ A thief starts with a bone long sword, sling, leather chest armour.
 Its **weapon of choice**, as *The Complete Thief's Handbook* has it: with weapon
 specialization, one weapon spec it picks on the weapon window after DONE of the
 long sword, dagger and short sword; without it, any of the three. It gives no
-specialization's bonus or extra attacks; its weapon of choice is the long sword
-for an EXIT. Its **bad luck** is rolled each time; the skills shown are without
+specialization's bonus or extra attacks, so the window is headed **PICK A WEAPON
+OF CHOICE** and names the weapon under the pointer **WEAPON OF CHOICE** (not
+SPECIALIZE IN), in both games; its weapon of choice is the long sword
+for an EXIT.
+
+![A new Swashbuckler's weapon window: only the long sword, dagger and short sword in use, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
+ Its **bad luck** is rolled each time; the skills shown are without
 it, and the dice log names it. **Starts with** the thief's gear; with weapon
 specialization, a plain weapon of its weapon of choice in place of the long
 sword. Can't dual to fighter, gladiator or ranger.
@@ -413,7 +418,7 @@ means an outdoor map, or open ground outside the buildings on a city map.
 | [Rescuer](#rescuer) | half-elf cleric/ranger | cures heal 1 more a die; +2 movement in a fight | from behind, +1 to hit, not +2; no shield |
 | [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger, two daggers more easily; +5 pick pockets and hide in shadows | −5 find/remove traps; −1 to hit with anything but a dagger; no shield |
 | [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently; Path-finder: initiative for the party | −10 pick pockets |
-| [Spellarcher](#spellarcher) | half-elf fighter/preserver | spell arrows: a touch spell cast onto an arrow | its weapon spec the bow alone; no armour, helm or shield |
+| [Spellarcher](#spellarcher) | half-elf fighter/preserver | spell arrows: a touch spell cast onto an arrow | its weapon spec the bow alone; never a second weapon spec (in Wake of the Ravager none at 13th, as a fighter would have); no armour, helm or shield |
 | [Titan Mind](#titan-mind) | half-giant fighter/psionicist | psychometabolism powers cost 2 PSP less | telepathy powers (the defence modes too) cost 2 PSP more |
 | [Poisoner](#poisoner) | halfling fighter/thief | each melee weapon's first hit in a fight poisons | its weapon spec the dagger or short sword only; light armour only |
 | [Spirit Caller](#spirit-caller) | halfling cleric/psionicist | under the open sky, cleric spells cast 2 levels higher | under a roof, 1 level lower |
@@ -524,7 +529,9 @@ difference:
 Arrows another member had readied before (an old save) go back to the Spellarcher out of a fight.
 
 Its weapon spec is the bow, and only the bow (the weapon window offers nothing
-else); **no armour, helm or shield at all** (bracers, robes and a cloak of
+else), and it **never gets a second weapon spec**: in Wake of the Ravager, where a fighter
+starts a second at 13th fighter level ([Past 13th level](WEAPON-SPECS.md#past-13th-level)),
+a Spellarcher doesn't; **no armour, helm or shield at all** (bracers, robes and a cloak of
 protection are fine).
 
 **Starts with** a **Fine Bow** (a bow of fine make, The Complete Fighter's

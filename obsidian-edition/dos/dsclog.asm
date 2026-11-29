@@ -6134,6 +6134,7 @@ pk_no_title db 0                ; (PROBE_PK_TITLE's lines in weapon mode: none)
 lv_hovered db 0FFh              ; the slot PK_HOVER last named (0FFh none: the title)
 lv_hover  db 'SPECIALIZE IN', 0
 lv_expert db 'EXPERT IN', 0
+lv_choice db 'WEAPON OF CHOICE', 0
 lv_mode   db 0                  ; 1 while LV_ASK has the pop-up up for weapons
 lv_left   db 0
 lv_have   db 0
@@ -6142,6 +6143,7 @@ lv_member dw 0
 lv_count_text db '  0', 0
 lv_title  db 'PICK A WEAPON SPECIALTY,', 0
 lv_title_x db 'PICK A WEAPON OF EXPERTISE,', 0  ; (a ranger's, or a kit's with expertise: LV_TITLE_OF)
+lv_title_c db 'PICK A WEAPON OF CHOICE,', 0
 
 ; PROBE_EF_ROWS: INT VEC_EF_ROWS replaces "pop di / pop si" (2 bytes; DSUN.EXE 7F13Eh) at the end of
 ; the Effects screen's routine that puts the selected character's effects in their cells (7EDFAh,
@@ -8412,7 +8414,7 @@ rg_two:
 ; in the pop-up's event loop (85F2Ch), each time round: AX 0 when 110:965h has an event to deal
 ; with. In weapon mode, the slot the pointer is on (INT 33h; the window where PROBE_PK_WIN puts it,
 ; the slots where weaponpages has them) named in the window's two lines, "SPECIALIZE IN" (or
-; "EXPERT IN", PK_WORD) and the kind, as the powers' handler names a power (864B9h, with the
+; "EXPERT IN" or "WEAPON OF CHOICE", PK_WORD) and the kind, as the powers' handler names a power (864B9h, with the
 ; routine that rubs out the old lines, 85CC9h), and the title put back once it is on none; drawn
 ; only when that changes. (A slot is a button, and a button the pointer is on takes the pointer:
 ; the powers' cells' handler never hears of it.)
@@ -8507,21 +8509,26 @@ pk_hover:
 
 ; LV_TITLE_OF: AX the pick window's title for LV_MEMBER: "PICK A WEAPON OF EXPERTISE," when it would
 ; have expertise with the first kind (as PK_WORD judges each weapon's: a ranger, a Battle Mage, a
-; Crusader, a Mind Warrior), else "PICK A WEAPON SPECIALTY," (the user's report, 2026-11-11: a ranger
-; was asked for a specialty). Others kept.
+; Crusader, a Mind Warrior), "PICK A WEAPON OF CHOICE," when it would have no skill with it (a
+; Swashbuckler), else "PICK A WEAPON SPECIALTY," (the user's report, 2026-11-11: a ranger was asked
+; for a specialty). Others kept.
 lv_title_of:                    ; (DS the game's, as PK_WORD needs; only in LV_MODE: PK_WORD
         push dx                 ;   puts a kind in the sheet for a moment)
         xor ax, ax
         call pk_word
-        mov ax, lv_title
-        cmp dx, lv_expert
-        jne .ret
         mov ax, lv_title_x
+        cmp dx, lv_expert
+        je .ret
+        mov ax, lv_title_c
+        cmp dx, lv_choice
+        je .ret
+        mov ax, lv_title
 .ret:   pop dx
         ret
 
 ; PK_WORD: DX the first line for kind AX: "EXPERT IN" when LV_MEMBER would have expertise with it
-; once picked, else "SPECIALIZE IN" (the kind put in the sheet's first empty SPEC_SLOTS byte for
+; once picked, "WEAPON OF CHOICE" when no skill at all (SPEC_PLAIN: a Swashbuckler's, a warrior's
+; THAC0 alone), else "SPECIALIZE IN" (the kind put in the sheet's first empty SPEC_SLOTS byte for
 ; SPEC_OF_SHEET to judge, its plain weapon's, and taken out again). DS the game's; others kept.
 pk_word:
         push ax
@@ -8557,9 +8564,13 @@ pk_word:
         pop dx
         pop si
         pop dword [es:bx + SPEC_SLOTS]
-        cmp al, SPEC_EXPERT
-        jne .ret
         mov dx, lv_expert
+        cmp al, SPEC_EXPERT
+        je .ret
+        mov dx, lv_choice       ; (no skill from it: a Swashbuckler's weapon of choice, a warrior's
+        cmp al, SPEC_PLAIN      ;   THAC0 alone; the user's, 2026-11-29)
+        je .ret
+        mov dx, lv_hover
 .ret:   pop es
         pop si
         pop bx

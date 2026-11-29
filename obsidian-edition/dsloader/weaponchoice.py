@@ -95,13 +95,17 @@ BOW = specialize.KINDS.index("bow")
 def pick_word(sheet: bytes, kind: int) -> str:
     """The weapon window's first line for a kind pointed at, as DSCLOG's PK_WORD: "EXPERT IN" when
     the character would have expertise with it once picked (into its first empty slot: a ranger,
-    a Battle Mage, a fighter's second kind), else "SPECIALIZE IN"."""
+    a Battle Mage, a fighter's second kind), "WEAPON OF CHOICE" when no skill at all (a
+    Swashbuckler's: a warrior's THAC0 alone; the user's, 2026-11-29), else "SPECIALIZE IN"."""
     kinds = list(game.spec_kinds(sheet))
     for i in range(game.SPEC_COUNT):
         if not kinds[i]:
             kinds[i] = kind + 1
-            if specialize.skill(game.with_specs(sheet, kinds), PLAIN[kind][0]) == specialize.EXPERT:
+            skill = specialize.skill(game.with_specs(sheet, kinds), PLAIN[kind][0])
+            if skill == specialize.EXPERT:
                 return "EXPERT IN"
+            if skill == specialize.PLAIN:
+                return "WEAPON OF CHOICE"
             break
     return "SPECIALIZE IN"
 

@@ -59,6 +59,13 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed** (branch `claude/weapon-of-choice-title`). The weapon window says **PICK A WEAPON OF CHOICE** and
+**WEAPON OF CHOICE** under the pointer for a Swashbuckler, whose pick gives a warrior's THAC0 alone, not
+specialization (it said SPECIALIZE IN); true specialists keep SPECIALIZE IN, in both games. In Wake of the
+Ravager a Spellarcher is due one weapon spec at every level (the bow), not a second at 13th as a fighter: it
+already got none (nothing but the bow to pick), now the rule says so. **Docs**: the Spellarcher's limits name
+it; the fighter's second weapon spec from 13th in the sequel said plainly.
+
 **Docs: the docs review's leftovers** (branch `claude/docs-release-leftovers`). The Loader's banner (and its
 `--help` and package line) names Wake of the Ravager too, and its three pictures (`dicelog.png`, `dialogue.png`,
 `viewer.png`) have the new banner. The patch notes link the online manual's pages, built from `obsidian-edition`,
