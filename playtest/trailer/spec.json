@@ -249,6 +249,44 @@
    ]
   },
   {
+   "note": "new items",
+   "kind": "game",
+   "src": "newitems.mkv",
+   "at": 0.8,
+   "dur": 16.5,
+   "speed": 1.4,
+   "caps": [
+    {
+     "lines": [
+      "New items: named magic weapons, shields, Boots of Speed."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "traits log",
+   "kind": "game",
+   "src": "cah_log.mkv",
+   "at": 1.0,
+   "dur": 5.5,
+   "crop": [
+    128,
+    84,
+    192,
+    144
+   ],
+   "caps": [
+    {
+     "lines": [
+      "Weapons get their AD&D traits:",
+      "cahulaks tangle, and the foe loses its next turn."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
    "note": "split walk",
    "kind": "split",
    "a": "stock_pens_walk.mkv",
@@ -312,6 +350,28 @@
      "lines": [
       "Kits for every class."
      ]
+    }
+   ]
+  },
+  {
+   "note": "class portraits",
+   "kind": "game",
+   "src": "classpics.mkv",
+   "at": 1.0,
+   "dur": 28.5,
+   "speed": 1.9,
+   "caps": [
+    {
+     "lines": [
+      "Each class has its own portrait."
+     ],
+     "en": 13.8
+    },
+    {
+     "lines": [
+      "Multiclasses too."
+     ],
+     "st": 19.5
     }
    ]
   },
@@ -469,6 +529,23 @@
     {
      "lines": [
       "Its rooms and people, at Shattered Lands\u2019 scale."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "rav drakes split",
+   "kind": "split",
+   "a": "drakes_stock.mkv",
+   "at_a": 6.0,
+   "b": "drakes_mod.mkv",
+   "at_b": 16.5,
+   "dur": 15.0,
+   "speed": 1.25,
+   "caps": [
+    {
+     "lines": [
+      "Its monsters redrawn: the air drakes."
      ]
     }
    ]
