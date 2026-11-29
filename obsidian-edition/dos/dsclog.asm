@@ -13182,6 +13182,38 @@ spread_tick:
 .ret:   ret
 spread_due db 0
 
+; FORMATION_IN, FORMATION_OUT (SHARED_formation_marks): the routine moving the map's creatures and walking the party in formation
+; (233BDh in Dark Sun Recompiled's image), its "mov di,[bp+6]" (206C5h; 3 bytes) as it starts and its last
+; "cmp si,4 / jge" (20CDFh; 5 bytes, its way on to the end or its "jmp" back after): the squares under the feet
+; of a creature standing between squares marked meanwhile (FORMATION_MARK, FORMATION_UNMARK).
+FR_THINGS    equ 0x6694                 ; (the map records, 32 bytes each, the feet at +9 and +0Bh)
+FR_STRIDE    equ 32
+FR_COUNT     equ 0x140
+FR_X         equ 9
+FR_DRAW      equ 0x6690
+FR_TILES     equ 0x556
+FR_GOALS_GAP equ 0x4356 - 0x3972        ; (DS less the walking goals' segment)
+FR_GOALS     equ 0x8A6
+FR_LEAD_GAP  equ 0x4356 - 0x3781        ; (DS less the leader's number's segment)
+FR_LEAD      equ 0x369
+FR_OUT_SKIP  equ 3                      ; (past the "jmp" back: the routine's end)
+; FORMATION_SITE: the same routine's "mov word [1F8h],1" (20C8Ch; 6 bytes) once a member's goal is chosen:
+; the store made, and the goal FORMATION_PICK's; one the member has already, on past its setting (239D1h, as
+; the routine's own "nothing new").
+FR_SKIP      equ 0x239D1 - 0x23992      ; (the way back's IP, the image's addresses: past the goal's setting)
+formation_site:
+        mov word [0x1F8], 1
+        call formation_pick
+        jnc .out
+        push bp
+        mov bp, sp
+        add word [bp + 2], FR_SKIP
+        pop bp
+.out:   iret
+        SHARED_formation_marks
+site_held:
+        iret
+
 ; MOUSE_SET: "mov word [0A12Dh],0" (2A912h; 6 bytes) just after the game gives the mouse its
 ; ranges (the screen's 320 by 200), as its screens start. A video mode set leaves the driver's
 ; pointer in the middle of its 640 across, which these ranges put at the right edge (318, 100):
@@ -19813,6 +19845,9 @@ MOUSE_SET equ NS_IMAGE + 45     ; 2A912h: the mouse given its ranges (MOUSE_SET)
 MOUSE_INIT equ NS_IMAGE + 46    ; 356F5h: the mouse driver reset, at the game's start (MOUSE_INIT)
 SPREAD_SITE equ NS_IMAGE + 48   ; 692CEh: a game loaded, the party in one figure (SPREAD_LOAD)
 GATHER_SITE equ NS_IMAGE + 55   ; 1DFE8h: the party put in one figure, at a fight's end too (SPREAD_GATHER)
+FORMATION_SITE equ NS_IMAGE + 138  ; 20C8Ch: the party walking in formation, a member's goal chosen (FORMATION_SITE)
+FORMATION_IN_SITE equ NS_IMAGE + 139 ; 206C5h: the creatures' moves and the formation, as they start (FORMATION_IN)
+FORMATION_OUT_SITE equ NS_IMAGE + 140 ; 20CDFh: ... as they end (FORMATION_OUT)
 FLIP_SITE equ NS_IMAGE + 56     ; 14444h: the game's flip of its two screens, the new one about to show (FLIP_SITE)
 WW_SITE   equ NS_IMAGE + 57     ; 7617Dh: a one-target spell's damage starting (WW_GATE)
 ENL_SITE  equ NS_IMAGE + 58     ; 7C246h: a melee hit's damage made bigger by Enlarge (ENL_SITE)
@@ -20014,6 +20049,14 @@ site_tab:
         site NS_IMAGE + 130, small_figure
         site NS_IMAGE + 131, creation_portrait
         site NS_IMAGE + 132, ms_spend
+        site NS_IMAGE + 133, site_held     ; (133 to 137 held for the attacks of opportunity's sites)
+        site NS_IMAGE + 134, site_held
+        site NS_IMAGE + 135, site_held
+        site NS_IMAGE + 136, site_held
+        site NS_IMAGE + 137, site_held
+        site FORMATION_SITE, formation_site
+        site FORMATION_IN_SITE, formation_in
+        site FORMATION_OUT_SITE, formation_out
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.

@@ -1784,3 +1784,265 @@ box_fit:
 .out:   popa
         ret
 %endmacro
+
+; FORMATION_MARK, FORMATION_UNMARK: around the routine moving the map's creatures and walking the party in
+; formation (FORMATION_ROOM's), the squares under the feet of a creature standing between squares given 40h,
+; so the members' ways (and the formation's own test of a member's square) go round them as round any
+; figure's square, and taken off again at its end. Each creature (a thing 4 and on, drawn, not hidden, not in
+; a step (+0's 20h), its draw entry's flag 4) within FR_NEAR of the leader: the squares whose middle is under
+; 16 pixels across and down from its feet (one, two or four; a creature on a square's middle only that one,
+; which it marks itself), not the leader's, not one with 40h already, noted (FR_MOST at most). FORMATION_ROOM's
+; equs, and FR_LEAD_GAP (DS less the segment of the leader's number, a word at FR_LEAD). All registers kept;
+; the flags not.
+; FORMATION_PICK, from the routine's "a member's goal chosen" (BP its frame: the goal at [BP-8] and [BP-0Ah],
+; the leader's square at [BP-12h] and [BP-14h], SI the member): the game sends a member whose square is taken
+; (now too: under such a creature's feet) to the leader's square, to walk up to the leader and stop wherever its
+; way brings it (once beside Reyhan, once in the leader's own figure). With squares marked, that goal is made
+; the square round the leader nearest the member that is on the map, free (no 40h, or the member's own) and no
+; other member's goal (FR_GOALS_GAP: DS less the goals' segment, FR_GOALS the first's x there, 13h bytes a
+; creature); with none, the game's. CF set when the goal is then the one the member has already (the routine's
+; "nothing new": the caller goes on past the goal's setting), so a member doesn't walk to and fro.
+FR_NEAR equ 8 * 16
+FR_MOST equ 24
+%macro SHARED_formation_marks 0
+; FORMATION_IN, FORMATION_OUT's code: the game's "mov di,[bp+6]" made and the squares marked; at the loop's
+; last "cmp si,4 / jge", once SI is 4 or more (the last thing done) the marks taken off and the way back moved
+; FR_OUT_SKIP on (past the "jmp" back), else on to the "jmp" back.
+formation_in:
+        mov di, [bp + 6]
+        call formation_mark
+        iret
+formation_out:
+        cmp si, 4
+        jl .on
+        call formation_unmark
+        push bp
+        mov bp, sp
+        add word [bp + 2], FR_OUT_SKIP
+        pop bp
+.on:    iret
+formation_mark:
+        pushad
+        push es
+        push fs
+        mov word [cs:fm_count], 0
+        mov ax, ds
+        sub ax, FR_LEAD_GAP
+        mov es, ax
+        imul si, [es:FR_LEAD], FR_STRIDE
+        mov ax, [si + FR_THINGS + FR_X]
+        mov [cs:fm_lx], ax
+        mov ax, [si + FR_THINGS + FR_X + 2]
+        mov [cs:fm_ly], ax
+        les di, [FR_TILES]
+        mov ax, es
+        or ax, di
+        jz .out                         ; (no map)
+        lfs bx, [FR_DRAW]
+        mov [cs:fm_draw], bx
+        mov si, FR_THINGS + 4 * FR_STRIDE
+        mov cx, FR_COUNT - 4
+.thing: mov bx, [si + 1]
+        cmp bx, 0xFFFF
+        je .next                        ; (not drawn)
+        test byte [si], 0xA0
+        jnz .next                       ; (hidden, or in a step)
+        shl bx, 3
+        add bx, [cs:fm_draw]
+        test byte [fs:bx + 5], 4
+        jz .next                        ; (a wall's or furniture's)
+        mov ax, [si + FR_X]
+        sub ax, [cs:fm_lx]
+        jns .x
+        neg ax
+.x:     cmp ax, FR_NEAR
+        jae .next
+        mov ax, [si + FR_X + 2]
+        sub ax, [cs:fm_ly]
+        jns .y
+        neg ax
+.y:     cmp ax, FR_NEAR
+        jae .next
+        mov ax, [si + FR_X]             ; (the columns (x - 8) / 16 to (x + 7) / 16, one or two)
+        sub ax, 8
+        sar ax, 4
+        mov dx, [si + FR_X + 2]         ; (and the rows)
+        sub dx, 8
+        sar dx, 4
+        call .square
+        inc ax
+        call .square
+        inc dx
+        call .square
+        dec ax
+        call .square
+.next:  add si, FR_STRIDE
+        loop .thing
+.out:   pop fs
+        pop es
+        popad
+        ret
+; .square: column AX, row DX, if under the creature's feet (SI's record), on the map, not the leader's, with no
+; 40h and room in FM_OFFS: given 40h, noted. AX, DX kept.
+.square:
+        pusha
+        mov bx, ax
+        shl bx, 4
+        add bx, 8 + 15
+        sub bx, [si + FR_X]
+        cmp bx, 31
+        jae .no                         ; (its middle 16 or more across)
+        mov bx, dx
+        shl bx, 4
+        add bx, 8 + 15
+        sub bx, [si + FR_X + 2]
+        cmp bx, 31
+        jae .no                         ; (... or up and down)
+        cmp ax, 128
+        jae .no
+        cmp dx, 98
+        jae .no
+        mov bx, [cs:fm_lx]
+        shr bx, 4
+        cmp bx, ax
+        jne .other
+        mov bx, [cs:fm_ly]
+        shr bx, 4
+        cmp bx, dx
+        je .no                          ; (the leader's own)
+.other: mov bx, [cs:fm_count]
+        cmp bx, FR_MOST
+        jae .no
+        shl dx, 7
+        add dx, ax
+        add di, dx
+        test byte [es:di], 0x40
+        jnz .no
+        or byte [es:di], 0x40
+        shl bx, 1
+        mov [cs:fm_offs + bx], di
+        inc word [cs:fm_count]
+.no:    popa
+        ret
+
+formation_unmark:
+        pusha
+        push es
+        les di, [FR_TILES]
+        mov cx, [cs:fm_count]
+        mov word [cs:fm_count], 0
+        jcxz .out
+        mov si, fm_offs
+.each:  mov di, [cs:si]
+        and byte [es:di], ~0x40
+        add si, 2
+        loop .each
+.out:   pop es
+        popa
+        ret
+fm_count dw 0
+fm_lx    dw 0
+fm_ly    dw 0
+fm_draw  dw 0
+fm_offs  times FR_MOST dw 0
+formation_pick:
+        cmp word [cs:fm_count], 0
+        je .no
+        pushad
+        push es
+        mov ax, [bp - 8]
+        cmp ax, [bp - 0x12]
+        jne .keep
+        mov ax, [bp - 0x0A]
+        cmp ax, [bp - 0x14]
+        jne .keep                       ; (not the leader's square)
+        imul bx, si, FR_STRIDE          ; (the member's own square)
+        mov ax, [bx + FR_THINGS + FR_X]
+        shr ax, 4
+        mov [cs:fm_ox], ax
+        mov ax, [bx + FR_THINGS + FR_X + 2]
+        shr ax, 4
+        mov [cs:fm_oy], ax
+        imul ax, si, 0x13               ; (its own goal's place, which isn't another member's)
+        mov [cs:fm_own], ax
+        mov word [cs:fm_best], 0xFFFF
+        mov di, fm_steps
+.next:  cmp di, fm_steps + 16
+        jae .chosen
+        mov ax, [bp - 0x12]
+        movsx cx, byte [cs:di]
+        add ax, cx
+        mov dx, [bp - 0x14]
+        movsx cx, byte [cs:di + 1]
+        add dx, cx
+        add di, 2
+        cmp ax, 128
+        jae .next
+        cmp dx, 98
+        jae .next
+        mov cx, ax                      ; (its distance from the member's square, both ways, x 32)
+        sub cx, [cs:fm_ox]
+        jns .dx
+        neg cx
+.dx:    mov bx, dx
+        sub bx, [cs:fm_oy]
+        jns .dy
+        neg bx
+.dy:    add cx, bx
+        jz .score                       ; (the member's own: its mark is its own)
+        les bx, [FR_TILES]
+        push dx
+        shl dx, 7
+        add dx, ax
+        add bx, dx
+        pop dx
+        test byte [es:bx], 0x40
+        jnz .next
+.score: shl cx, 5
+        add cx, di
+        sub cx, fm_steps
+        cmp cx, [cs:fm_best]
+        jae .next
+        mov bx, ds                      ; (another member's goal?)
+        sub bx, FR_GOALS_GAP
+        mov es, bx
+        xor bx, bx
+.goal:  cmp bx, 4 * 0x13
+        jae .best
+        cmp bx, [cs:fm_own]
+        je .g_on
+        cmp ax, [es:bx + FR_GOALS]
+        jne .g_on
+        cmp dx, [es:bx + FR_GOALS + 2]
+        je .next
+.g_on:  add bx, 0x13
+        jmp .goal
+.best:  mov [cs:fm_best], cx
+        mov [bp - 8], ax                ; (the goal: the best so far)
+        mov [bp - 0x0A], dx
+        jmp .next
+.chosen:
+        mov bx, ds                      ; (CF: the member's goal already)
+        sub bx, FR_GOALS_GAP
+        mov es, bx
+        imul bx, si, 0x13
+        mov ax, [bp - 8]
+        cmp ax, [es:bx + FR_GOALS]
+        jne .keep
+        mov ax, [bp - 0x0A]
+        cmp ax, [es:bx + FR_GOALS + 2]
+        jne .keep
+        pop es
+        popad
+        stc
+        ret
+.keep:  pop es
+        popad
+.no:    clc
+        ret
+fm_ox    dw 0
+fm_oy    dw 0
+fm_best  dw 0
+fm_own   dw 0
+fm_steps db 0, -1, -1, 0, 1, 0, 0, 1, -1, -1, 1, -1, -1, 1, 1, 1   ; (the four sides, then the corners)
+%endmacro

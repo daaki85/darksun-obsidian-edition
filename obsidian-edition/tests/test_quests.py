@@ -257,12 +257,13 @@ class ReadingTests(unittest.TestCase):
 
 
 # The test saves made in the sewers, past the slave pens' grate (playtest/saves/README.md).
-ESCAPED = {"sewers-entry", "sewers-worshipper", "temple-gate", "warren-gate"}
+ESCAPED = {"sewers-entry", "sewers-worshipper", "temple-gate", "warren-gate", "temple-open", "mikquetzl-dead",
+           "daughter-freed", "skull-temple-attack", "temple-saved"}
 
 
 class SaveTests(unittest.TestCase):
     """The test saves (playtest/saves): each gives a reading, and its quests are the pens' and the
-    arena's, as far as its README tells."""
+    arena's (and the sewers', in a save past the grate), as far as its README tells."""
 
     def reading(self, name):
         with open(os.path.join(SAVES, name, "SAVE01.SAV"), "rb") as f:
@@ -281,7 +282,8 @@ class SaveTests(unittest.TestCase):
                 self.assertEqual(read.number(96), 0)  # (none has left Draj: Notaku not met)
                 for part in quests.listing(read):
                     for q in part:
-                        self.assertIn(q.area, (quests.ARENA, quests.PENS), q.key)
+                        self.assertIn(q.area, (quests.ARENA, quests.PENS)
+                                      + ((quests.SEWERS,) if name in ESCAPED else ()), q.key)
                 if name in ESCAPED:  # (down the grate: the escape finished)
                     self.assertIn("escape", self.keys(name)[1])
                 else:
