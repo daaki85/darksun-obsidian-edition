@@ -35,7 +35,12 @@ def fake_font():
     return bytes(chunk + glyph)
 
 
-def exit_frames(looks=savepages.LOOKS):
+# Shattered Lands' EXIT's colours (stone, a letter's ink, its shadow) in each of its four pictures, where
+# savepages.SAMPLES reads them
+LOOKS = ((24, 28, 20), (27, 31, 24), (24, 27, 22), (24, 28, 20))
+
+
+def exit_frames(looks=LOOKS):
     """EXIT's four 44x15 pictures, each its stone colour all over, its ink and shadow where SAMPLES reads
     them (as LOOKS has them)."""
     frames = []
@@ -83,7 +88,7 @@ class PictureTests(unittest.TestCase):
         font = art.Font(fake_font())
         chunk = savepages.encode_frames(savepages.button_pictures(fake_exit_icon(), font, "PAGE 1"))
         self.assertEqual(struct.unpack_from("<IH", chunk, 0), (len(chunk), 4))
-        for f, ((stone, ink, _), ((top, _), (left, right), push)) in enumerate(zip(savepages.LOOKS, savepages.FRAMES)):
+        for f, ((stone, ink, _), ((top, _), (left, right), push)) in enumerate(zip(LOOKS, savepages.FRAMES)):
             width, height, rows = art.decode_frame(chunk, f)
             self.assertEqual((width, height), (44, 15))
             row = rows[savepages.TEXT_TOP + push + 2]
@@ -116,7 +121,7 @@ class PictureTests(unittest.TestCase):
     def test_shattered_lands_colours_read_back(self):
         """SAMPLES on a picture in LOOKS' colours gives LOOKS (Shattered Lands' buttons as they were)."""
         frames = savepages.button_pictures(fake_exit_icon(), art.Font(fake_font()), "PAGE 1")
-        for (stone, ink, shadow), (_, _, push), rows in zip(savepages.LOOKS, savepages.FRAMES, frames):
+        for (stone, ink, shadow), (_, _, push), rows in zip(LOOKS, savepages.FRAMES, frames):
             self.assertEqual(rows[2][2], stone)
             self.assertEqual({p for p in rows[savepages.TEXT_TOP + push + 2]}, {stone, ink})
 

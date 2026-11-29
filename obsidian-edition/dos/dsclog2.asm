@@ -18241,7 +18241,9 @@ el_marks:
         shr si, 1
         loop .row
         ret
-; EL_OP and EL_MARK: WP_BUTTON_OP and WP_MARK (the segment's) for the tail: GS the segment's.
+; EL_OP and EL_MARK: WP_BUTTON_OP and WP_MARK (the segment's) for the tail: GS the segment's. EL_OP: button AX,
+; the operation pushed. EL_MARK: the mark (pushed: 1) or none (0) at the page's row 4 - CX (CX: EL_MARKS' loop
+; count, 4 down to 1, as DSCLOG's WP_MARK). Each takes its word off the stack; registers kept.
 el_op:
         push bp
         mov bp, sp

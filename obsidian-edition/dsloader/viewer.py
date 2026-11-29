@@ -37,6 +37,10 @@ RETRY_SECONDS = 2.0
 MAX_LOG_LINES = 3000
 # (the Music device's hint: the device is for Shattered Lands; launch.write_conf_wotr leaves the sequel's music, its
 # CD's audio tracks, as it is)
+# the Options tab's engine, in a window Dark Sun Recompiled's picker opened (launch.RECOMPILED_NOW)
+RECOMPILED_ENGINE_NOTE = ("This window was opened from Dark Sun Recompiled, so the games started here, Shattered Lands "
+                          "and Wake of the Ravager, start on Dark Sun Recompiled. To play in DOSBox-X or GOG's DOSBox, "
+                          "start the Loader on its own.")
 RAVAGER_MUSIC = " Shattered Lands only: Wake of the Ravager's music is its CD's audio, not MIDI."
 # the Journal tab's Show box: its choices and the kinds of entry each shows (None: all)
 JOURNAL_SHOWS = (("Everything", None), ("Talk", (journal.TALK,)),
@@ -519,19 +523,31 @@ class Viewer:
         # or GOG's DOSBox 0.74
         motor = section("engine", "Engine (from the next start)")
         self.engine = tk.StringVar(value=dosboxx.engine(settings))
+        engine_controls = []
         for value, text in ((dosboxx.DOSBOX_X, "DOSBox-X (the default when there is one: it comes with the mod "
                                                "on Windows; elsewhere choose your own below)"),
                             (dosboxx.GOG, "GOG's DOSBox 0.74, which comes with the game")):
-            ttk.Radiobutton(motor, text=text, value=value, variable=self.engine,
-                            command=self._engine_chosen).pack(anchor="w")
+            radio = ttk.Radiobutton(motor, text=text, value=value, variable=self.engine,
+                                    command=self._engine_chosen)
+            radio.pack(anchor="w")
+            engine_controls.append(radio)
         self.dosbox_x_path = settings.get(dosboxx.PATH_SETTING) if isinstance(
             settings.get(dosboxx.PATH_SETTING), str) else ""
         self.dosbox_x_status = tk.StringVar(value=self._dosbox_x_line())
         found_x = ttk.Label(motor, textvariable=self.dosbox_x_status, style="Status.TLabel", wraplength=460,
                             justify="left")
         found_x.pack(anchor="w", pady=(4, 0))
-        ttk.Button(motor, text="Choose the DOSBox-X program...", command=self.choose_dosbox_x).pack(
-            anchor="w", pady=(4, 0))
+        choose_x = ttk.Button(motor, text="Choose the DOSBox-X program...", command=self.choose_dosbox_x)
+        choose_x.pack(anchor="w", pady=(4, 0))
+        engine_controls.append(choose_x)
+        wrapped = [found_x]
+        if launch.RECOMPILED_NOW is not None:  # (opened from Dark Sun Recompiled's picker: its program starts every
+            for control in engine_controls:    #  game here, Shattered Lands and the sequel alike: launch.recompiled_now)
+                control.state(["disabled"])
+            on_recompiled = ttk.Label(motor, text=RECOMPILED_ENGINE_NOTE, style="Status.TLabel", wraplength=460,
+                                      justify="left")
+            on_recompiled.pack(anchor="w", pady=(4, 0))
+            wrapped.append(on_recompiled)
         about_x = ttk.Label(motor, text="DOSBox-X gives the mod more memory to work with than GOG's DOSBox. The "
                             "Windows download of the mod brings DOSBox-X with it (its dosbox-x folder, with its "
                             "licence); on Linux and macOS install it yourself (2025.01.01 or later) and choose its "
@@ -541,7 +557,7 @@ class Viewer:
                             wraplength=460, justify="left")
         about_x.pack(anchor="w", pady=(4, 0))
         motor.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
-                                             for label in (found_x, about_x)], add="+")
+                                             for label in (*wrapped, about_x)], add="+")
         # the game's speed (DOSBox's CPU)
         pace = section("speed", "Game speed (from the next start)")
         speed = settings.get("cycles", launch.DEFAULT_SPEED)

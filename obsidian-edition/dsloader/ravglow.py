@@ -78,11 +78,8 @@ def chunks(objects: gff.Chunks, palette, sl_runs: Optional[Dict[int, Iterable[Tu
     done = set()
 
     def picture(obj):
-        rec = objects.get(("OJFF", obj))
-        if rec is None or len(rec) < icons.OJFF_ICON + 2:
-            return None
-        icon = struct.unpack_from("<H", rec, icons.OJFF_ICON)[0]
-        if ("BMP ", icon) not in objects or not set(users[icon]) <= magic:
+        icon = ravshine.icon_of(objects, obj)
+        if icon is None or not set(users[icon]) <= magic:
             return None  # (no picture, or one a plain item shows too)
         return icon
 
@@ -118,10 +115,10 @@ def sl_runs(sl_objects: gff.Chunks, pairs: Dict[int, int]) -> Dict[int, list]:
     from .ravitems import _first_record, sl_magic
     out: Dict[int, list] = collections.defaultdict(list)
     for sl, w in sorted(pairs.items()):
-        rec, oj = _first_record(sl_objects, sl), sl_objects.get(("OJFF", sl))
-        if rec is None or oj is None or not sl_magic(rec):
+        rec, icon = _first_record(sl_objects, sl), ravshine.icon_of(sl_objects, sl)
+        if rec is None or icon is None or not sl_magic(rec):
             continue
-        bmp = sl_objects.get(("BMP ", struct.unpack_from("<H", oj, icons.OJFF_ICON)[0]))
+        bmp = sl_objects[("BMP ", icon)]
         run = ravshine.sl_run(icons.decode(bmp)) if bmp else None
         if run is not None:
             out[w].append(run)

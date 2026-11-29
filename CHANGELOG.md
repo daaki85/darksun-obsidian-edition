@@ -59,6 +59,13 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the Loader opened from Dark Sun Recompiled says its engine** (branch `claude/recompiled-engine-note`). A Loader
+window that Dark Sun Recompiled's picker opened starts both games on Dark Sun Recompiled, whatever the Options
+tab's engine. The tab now greys its engine choices and the DOSBox-X button there, and a line says why and how to
+choose another (start the Loader on its own). **Dev:** the round-four audit's smaller items: `ravshine.icon_of`
+is the one reader of an object's icon in the sequel's files (ravglow and ravdress use it; the glow copies are
+byte-identical), `savepages.LOOKS` moved into its test, and DSCLOG2's EL_MARK says what it reads from CX.
+
 **Dev: code audit, round four** (branch `claude/code-audit-round-four`, [the report](reports/code-audit-2026-11-29-round-four.md)).
 The code merged since round three (#336 to #375) was reviewed in both games. What a figure wears is one rule
 for both games (`sprites.worn_gear`; the sequel's copy in `ravdress` gone), the sequel's five figure-offset
