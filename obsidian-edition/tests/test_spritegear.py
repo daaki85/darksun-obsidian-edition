@@ -145,12 +145,13 @@ class WeaponTests(unittest.TestCase):
         self.assertGreaterEqual(len(new), 40)
 
     def test_named_blades(self):
-        """Kreenfang's blades in the fire colours, its shaft bone; a plain gythka all bone."""
+        """Kreenfang's blades in the green the game cycles (its icon's), its shaft bone; a plain gythka all bone."""
         before = rows()
         plain = drawn(before, sg.armed(before, 2095, 0, True, {"right": (44, BONE)}, PAD))
         named = drawn(before, sg.armed(before, 2095, 0, True, {"right": (44, BONE, "Kreenfang")}, PAD))
         self.assertTrue(set(plain.values()) <= set(sg.MATERIAL_COLOURS[BONE]))
-        self.assertTrue(set(named.values()) & set(sg.FLAME))
+        self.assertTrue(set(named.values()) & set(sg.GLOWS[sg.GREEN_GLOW]))
+        self.assertFalse(set(named.values()) & set(sg.FLAME))
         self.assertTrue(set(named.values()) & set(sg.MATERIAL_COLOURS[BONE]))
         self.assertEqual(set(plain), set(named))  # (the same shape)
 

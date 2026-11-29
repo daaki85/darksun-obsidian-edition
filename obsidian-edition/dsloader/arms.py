@@ -16,7 +16,7 @@
 
 Each has a name of its own, as the Templar's Bloodwrath (an obsidian long sword +1, 20800) has, in
 entries DSCLOG adds (names.py); is priced near it; and has an icon of its own (icons.py:
-Kreenfang's blades in the fire colours, Shadowseeker's night steel). The game shows the plus with the
+Kreenfang's blades in the green, Shadowseeker's night steel). The game shows the plus with the
 name ("+1 Kreenfang"), and it counts for hitting and damage as any magic weapon's.
 """
 

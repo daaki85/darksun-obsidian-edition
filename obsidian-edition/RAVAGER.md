@@ -359,7 +359,9 @@ staff slings and polearms. The mod adds 14 magic weapons, +1 to +3, plain-named 
 and puts the 15 plain items the mod brought to Shattered Lands (bone, metal and obsidian short swords,
 daggers, maces, axes, great axes, picks, polearms, cahulaks and the Bone Helm) in the sequel's shops,
 on its people and in its chests. Pictures are Shattered Lands', from your copy; the magic ones shimmer
-in the fire's colours as Shattered Lands' do (the staff slings in the water's blue).
+as Shattered Lands' do, in the colour the sequel gives its own of the kind (the great axes violet, the
+cahulaks fire, the staff slings the water's blue) or spread among the four (short swords green, violet
+and blue, picks violet, green and blue), never fire by default.
 
 | Item | Where |
 |---|---|

@@ -61,6 +61,14 @@ Releases, newest first (2.12.0 and older in the archive):
 
 **Fixed** (#333). In Wake of the Ravager, the jars and sacks show above the walls in Tyr, Alliance headquarters and Under Tyr. Wall-side beds and drawers meet the wall again. Tyr’s banquet table and four market stalls join correctly, as do the four crate-and-barrel stacks in Tyr and the Pyramid. Two identical Forest beds now share the same height. [Room comparisons](reports/ravager-furniture/coverage-audit/README.md).
 
+**Changed: no magic item glows fire by default** (branch `claude/magic-glow-playcheck`). The fire left in both
+games' glows was the Loader's own choice, not the games': about 30 of the Loader's magic items (Kreenfang,
+Thornwall, Gutterknot, Deepbiter, Inixhide, Glasshewer, Linebreaker, Gutterward, Dunesong, the Terror Blade,
+Dag's Dagger, Hornblade, Blackmace, Light of Dawn, the mod's short swords, picks and Bone Great Axe +2 in the
+sequel, the Toothed Club +2...) now shine in their story's colour or the sequel's own of the kind; fire kept for
+the burning and drake things. The sequel's Javelin +2 green as its own. Played: both games' glows checked in the
+inventory with a transferred party of heirlooms (`playtest/logs/2026-11-29-magic-glows.md`).
+
 **Changed: magic items glow alike in both games** (branch `claude/magic-glow-parity`). A survey of both games'
 copies found the transfer's own objects, the mod's gear and spell arrows in the sequel lying still
 (`ravitems.picture` made SL's cycled colours still: now the sequel's of the same colour), the sequel objects

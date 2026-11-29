@@ -382,3 +382,4 @@ schedules and diffs a log made or used.
 | [2026-11-28](2026-11-28-docs-audit-pictures.md) | Docs audit, round four: the creation screen's two pictures, Gerakis's inventory and `gear.png` retaken for the paintings, the small party figures and the outfits' colours; which pictures those changes date |
 | [2026-11-28](2026-11-28-ravager-recompiled-parity.md) | Both games on the recompiled program against DOSBox: the sequel's start and clock fixed, the SL fight and inventory lifted, pictures and keys the same |
 | [2026-11-29](2026-11-29-ravager-furniture-joins-review.md) | Review of Codex's furniture joins and wall fixes (#333) against stock in DOSBox: Tyr stalls, table, barrels, bed, drawers, jar piles, Alliance HQ, Under Tyr |
+| [2026-11-29](2026-11-29-magic-glows.md) | Magic item glows alike in both games: a transferred party of SL heirlooms in the sequel's inventory (each in SL's colour) and SL's weak glints |
