@@ -172,6 +172,34 @@ Lands figures hardly shown, scenes that didn't show their feature well.
   (280x210) with one line on top, the psionic picks uncropped. The powers window opens over the weapon window: the
   game draws it there.
 
+## v8: class portraits, new items, weapon traits, the sequel's monsters (same day)
+
+- **The portrait follows the class** (`classpics`): `kitbegin.sh`'s start (the stock roster copied in, the
+  title, CREATE CHARACTERS (165,92), a right click on slot 1 (64,52), NEW (110,57)), then `kitdrive.click`: a
+  human's class clicked off before the next (x 250: gladiator 37, preserver 45, cleric 13, thief 69), fighter
+  back, six portrait clicks (40,60) to the half-elf man (a portrait click gives the new race fighter), then
+  thief (fighter/thief), thief off and preserver (fighter/preserver), and fighter off (it takes the second
+  class off too), cleric, ranger (cleric/ranger). Eight portrait clicks from the half-elf man wrap round to
+  the human man.
+- **New items** (`newitems`): `pens-after-arena`, `giveobj.py 0 2660 2562 77 2585 2598 202 2629 2627 2625`
+  (Kreenfang, Drakejaw, Galefang, Gutterward, Skycutter, Boots of Speed, Great Sword +3, Trikal +2, Javelin
+  +1: the Loader copy's RDFF chunks whose item names one of `names.NAMES`), I, the pointer on each (x 193,
+  y 22-112, then x 215, y 22-58), a right click on Kreenfang for its box. Member 0 there is Gerakis. Only
+  some of the mod's items have an RDFF of their own; the rest are written into the game's objects.
+- **Weapon traits** (`cah3`, `cah_log`): `fountain-user`, `setitem.py 43 21` (Lex's short sword made plain
+  cahulaks; the leather shield left in the other hand), the fight (160,30), `toturn.sh 0`, the panel's level
+  clicked to Detail (275,128) and expanded (+, 309,128), Tab and Return. The tangle came in the third of six
+  tries (save against petrification needs 10+). The tangle's line is in **Detail and the All filter only**
+  (Short leaves it out; Saves, Party and Damage too). Expanding left the panel scrolled back (a Latest chip):
+  click the chip (230,169), then drag the scrollbar's handle (308, about 160) a game pixel a line to bring
+  the lines wanted up, the chip covering the bottom row.
+- **The sequel's monsters, stock and redrawn** (`drakes_stock`, `drakes_mod`): `ravload.sh ravager-roost`
+  (with `RAV_SKIP=figures` for the stock pictures), the window moved to 0,0, `ravjump.py 0x42 85 15`, the look
+  on Reyhan (two right clicks and a click at 150,128), Space at the orb, then a **click** (160,100) on the
+  Cloud's flying-drakes picture (Space didn't pass it), `ravfight.py fight 50`. The fight starts 0.5 s after
+  that picture goes; the party falls in about 25 s in the stock game and 30 s in the mod's (never saved).
+  Put `rav/CHARSAVE.GFF` back after (`ravload.sh` copies the save's roster in).
+
 ## Water
 
 No new area reached.
