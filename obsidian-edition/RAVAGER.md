@@ -401,10 +401,5 @@ greys, which is why [its interface art](#shattered-lands-look-in-the-sequel) is 
 ## Not in the sequel yet
 
 The mod's rule is that both games get each change. This is where a part of the mod that Shattered Lands
-has and the sequel does not yet is listed:
-
-- **The inventory panel and View Character** show the THAC0 and saves on the character's sheet, not the
-  numbers as they stand: what the weapon in hand, gear and spells add or take is left out (the dice log
-  has it at each roll). The panel's thief skills count a worn belt, cloak and boots, but not what a kit or
-  a spell changes. A weapon's damage line has no THAC0 of its own, and a ranger's move silently and hide
-  in shadows aren't listed ([THAC0, saves and thief skills](FEATURES.md#thac0-saves-and-thief-skills)).
+has and the sequel does not yet is listed. Nothing is left on it now: Shattered Lands' DUAL, kit and
+weapon-spec rules and its panel's THAC0, saves and thief skills are all in the sequel too.

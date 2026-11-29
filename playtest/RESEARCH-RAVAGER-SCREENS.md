@@ -336,6 +336,18 @@ count, [BP-12h] sides, [BP-14h] bonus; the call's first swing [BP-0Ch]. The Drax
 for a test, patch `sizes.large_by_table` in the dice log's own process (RAV_NAMES alone won't do for a
 people: its race wins).
 
+**The inventory's numbers as they stand** (2026-11-29, logs/2026-11-29-ravager-stats.md): the weapon list's routine
+is SL's 726ACh at 7ADD7h (`[BP+0Ah]` the combatant, the list from `[BP-330h]` 10 bytes an entry, the item first,
+`[BP-2]` the entry, the window `[BP+6]`, y `[BP+0Eh]`, the colours `[BP+10h]`, `[BP+12h]`), with one more word
+pushed for its line routine: "add sp,12h" at 7AE9Bh after each weapon (SL's "add sp,10h" at 7276Eh), the
+line routine's lcall operand at 7AF80h. DSCLOG2's STATS need the dice log attached (`ravdice.py` answers them from
+its pass): the panel shows the Loader's THAC0 (the first weapon ready's: with a bow alone, the bow's), saves and
+`T` numbers; kill the dice log and wait over 5 s (STATS_FRESH) and a redraw (another portrait, then back) shows the
+sheet's. An item clicked into the pack (`ravclick.py` on the hand's icon, then a pack cell) changes the THAC0 in
+the same redraw (RS_SYNC). On View Character the portraits are at (70,56), (117,56), (70,127), (117,127), its bar
+(74,171) back to the inventory; on the inventory the bar's first icon (170,187) is View Character. `ravload.sh`
+leaves the window at 640x480: the screenshots are fine, ravclick takes game coordinates.
+
 **Its Look box and damage resistance** (2026-11-21, logs/2026-11-21-ravager-look.md): the box's
 routine at 640FBh (the combatant in DI, the lines' count [BP-0Ah], the text routine -20h); its damage
 resistance (85052h) by a class byte at the creature's +0Fh, the classes' immune kinds at DS:2588h (18
@@ -405,7 +417,8 @@ Draxans): SL's rule (another side than the leader's, not 4) made 31 of them foes
 and Tab's list both ways; `ravdice.py` with `RAV_FOES_SL=1` is the control.
 
 **Its combat log's panel** (2026-11-21, logs/2026-11-21-ravager-combat-log.md): the fight flag is a
-byte at DS:13FAh, the fight's state 3C10h:19h, the clock DS:9C0Ah (scale) and DS:9C0Ch (far pointer);
+byte at DS:13FAh (really the party not in one figure, as SL's DS:1168h: 1 on the map too once PARTY_LOAD has
+spread the party, so a test of a fight reads the fight's state; 2026-11-29), the fight's state 3C10h:19h, the clock DS:9C0Ah (scale) and DS:9C0Ch (far pointer);
 the flip 16974h (pages segment 0BF3h, [118Eh]), the pointer routine 2D72:0942 and its DS:332Ch, A10Dh,
 A115h, A155h, 3330h, 33B6h, 33B8h; the view centred again by 1C5F:01F3. The view moves by that routine (its end 21A5Ah) or by following
 a figure (262C:0D80 given CAM_X/CAM_Y's addresses, then drawn by 262C:06C4: calls at 1E3E7h, 2018Eh,

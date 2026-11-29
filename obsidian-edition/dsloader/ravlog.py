@@ -1489,6 +1489,7 @@ class RavDiceLog(dicelog.DiceLog):
         self.first_pick_weapon = True  # (a new warrior's weapon a +1 of its first pick: ravfirstweapon; off for a control)
         self.kit_start_gear = True  # (a new character's gear fitted to its classes and kit: ravkitstart; off for a control)
         self._ef_stats_written: Optional[Tuple[int, bytes]] = None  # (EF_STATS as last written: _ef_stats_pass)
+        self._rav_stats_written: Optional[Tuple[int, bytes]] = None  # (STATS as last written: _write_stats_now)
         self._stock: Optional[Dict[int, List[bytes]]] = None  # (shopstock's: the sellers' new items, read once)
         keys, auto = self.quicksave.keys, self.quicksave.auto
         self.quicksave = quicksave.QuickSave(QUICK_LAYOUT)  # (the sequel's: DSCLOG2's QUICK SAVES)
@@ -1517,6 +1518,7 @@ class RavDiceLog(dicelog.DiceLog):
             dicelog.GameData = real
         self._write_item_names()
         self._ef_stats_written = None  # (a new helper at the same header: EF_STATS written anew)
+        self._rav_stats_written = None  # (and STATS)
         self._untangled = None  # (and UNTANGLED)
         if self.text is not None:  # (the sequel's portraits apart from SL's: RAV_PORTRAITS)
             self.text = SequelText(self.text)
@@ -2481,6 +2483,37 @@ class RavDiceLog(dicelog.DiceLog):
                 self.guest.writable = before
             self._locks_written = data
 
+    def _stats_table(self) -> Optional[int]:
+        """DSCLOG2's STATS (its tail, the header's +162: RS_ENTRY), with it and the header's stamp and reply
+        (+164, +168) made writable; its address, None without it (a helper before STATS)."""
+        at = self._tail_at(dicelog.TSR_STATS_OFF)
+        if at is None:
+            return None
+        self.guest.allow(((at, 4 * dicelog.STATS_HEAD), (self.tsr_hdr + dicelog.TSR_STATS_STAMP, 2),
+                          (self.tsr_hdr + dicelog.TSR_STATS_REPLY, 2)))
+        return at
+
+    def _write_stats_now(self) -> None:
+        """SL's (dicelog's, under its _stats_lock): the party's THAC0, saves and thief skills as they stand
+        (stats_head, Shattered Lands' STATS' first bytes: the sequel's records through its layout) into DSCLOG2's
+        STATS, for the inventory panel and View Character (PROBE_CHAR, PROBE_VIEW), and the stamp that says they
+        are current; not SL's chances to read languages (no Shinobi's scrolls in the sequel's helper)."""
+        if self.tsr_hdr is None or self.game is None:
+            return
+        at = self._stats_table()
+        if at is None:
+            return
+        data = b""
+        for member in range(game.PARTY_SIZE):
+            try:
+                data += self.stats_head(member)
+            except (struct.error, IndexError, ValueError):
+                data += bytes(dicelog.STATS_HEAD)
+        if (at, data) != self._rav_stats_written:
+            self.guest.write(at, data)
+            self._rav_stats_written = (at, data)
+        self.guest.write(self.tsr_hdr + dicelog.TSR_STATS_STAMP, self.guest.read(dicelog.BIOS_TIMER, 2))
+
     def _ef_stats_pass(self) -> None:
         """SL's STATS' Enlarge and armour bytes (dicelog's _stats, for DSCLOG's EF_CHARGES) as DSCLOG2's EF_STATS, in its
         tail (the header's EF_STATS_OFF), written when they change."""
@@ -2491,12 +2524,8 @@ class RavDiceLog(dicelog.DiceLog):
             return
         data = (at, ef_stats(self.game))
         if data != self._ef_stats_written:
-            before = self.guest.writable
-            self.guest.writable = before + [(at, len(data[1]))]
-            try:
-                self.guest.write(at, data[1])
-            finally:
-                self.guest.writable = before
+            self.guest.allow([(at, len(data[1]))])  # (for good: the stats thread's allow isn't undone under it)
+            self.guest.write(at, data[1])
             self._ef_stats_written = data
 
     def _tracker_pass(self, now: float) -> List[str]:
@@ -2665,6 +2694,7 @@ _take, _own = dicelog.pass_step, dicelog.PassStep
 RavDiceLog.PASS = (
     _own("gear", lambda log, now, loading: log._gear_pass()),  # (a new character's fuller starting gear: DONE waits)
     _take("forget_undone_picks"),  # (pockets tried since the save loaded: forgotten)
+    _take("answer_stats"),  # (a screen about to show STATS: RS_SYNC; the stats thread answers it sooner)
     _own("answer_pick", lambda log, now, loading: log._answer_pick()),  # (Pick Pockets: DSCLOG2's PICK POCKETS)
     _own("answer_arrows", lambda log, now, loading: log._answer_arrows()),  # (a Spellarcher's: SPELL ARROWS)
     _own("strays", lambda log, now, loading: log._strays_pass()),  # (spell arrows only a Spellarcher carries)
@@ -2699,6 +2729,7 @@ RavDiceLog.PASS = (
     _take("turn_lines", run=lambda log, now, loading: log.turn_lines()
           if log.game is not None and log.game.rules & game.RULE_STEALTH else None),  # (stealth.turn)
     _take("write_slots", phase=dicelog.EFFECTS),
+    _take("write_stats"),  # (THAC0, saves and thief skills as they stand: DSCLOG2's STATS, RS_ENTRY)
     _own("ef_stats", lambda log, now, loading: log._ef_stats_pass(), dicelog.EFFECTS, says=False),  # (EC_MOD's EF_STATS)
     _own("panel", lambda log, now, loading: log._panel_pass(now), dicelog.EFFECTS),  # (the combat log's panel)
     _take("effect_changes"),  # (effects starting, ending, put in again)
@@ -2717,12 +2748,10 @@ RavDiceLog.PASS = (
 )
 # Shattered Lands' steps the sequel leaves out, each with why: test_ravlog fails on one in neither list.
 PASS_LEFT_OUT = {
-    "answer_stats": "the inventory's THAC0 and saves come from DSCLOG2's PROBE_CHAR, not the Loader",
     "answer_use": "the USE screen's slots are written ahead (write_slots), not answered",
     "gear_due": "the sequel's starting gear is its own step (gear)",
     "creation_figure": "the creation screen's figure is DSCLOG2's SMALL_FIG, made at the copy",
     "changes": "split into hp_changes, psp_abilities and blast (the kills: tracker)",
-    "write_stats": "not ported",
     "arena_ring": "Shattered Lands' arena only",
     "drawn": "Shattered Lands' story only",
     "kalzith_sold_out": "Shattered Lands' story only",

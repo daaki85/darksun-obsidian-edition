@@ -137,6 +137,17 @@ page gave DSCLOG.EXE as 71,120 bytes with a segment's image of 64,848 and a tail
 then that change a helper (#428, #429 and #430 among them) each bring the limits level with their own build as
 they merge.
 
+**The credit to Shattered Lands Enhanced** (the later word on Open for the owner, 6). The owner asked whether the
+project was credited properly. What the pages said of it was true and exact (its list of the bugs it keeps, as
+leads; none of its code or text), but none of them linked the project or said whose it is, where yuan-ti and
+OpenDS are linked in the same sentence and yuan-ti's author named; only
+[the report on its list](enhanced-kept-bugs-2026-11-29.md) had the link. Now the root README's Research credit and
+GAME-BUGS.md's opening link [Dark Sun Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-shattered-lands-enhanced) and name its makers,
+Arkana-Mechanika-Studios (the name as the project's address gives it: its own page could not be read that day),
+the 2.20.0 notes link it at both mentions, as the 2.13.4 and 2.14.0 notes linked the other two, DEVELOPMENT.md's
+Acknowledgements has its entry (it had none), and the patch notes' line on who found the bugs links the credits.
+Left to the owner: whether to tell the project (nothing was sent).
+
 ## Summary
 
 **Wrong statements fixed** (evidence in [the ranked findings](#ranked-findings)):

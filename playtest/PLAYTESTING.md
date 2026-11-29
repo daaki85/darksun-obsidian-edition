@@ -861,6 +861,12 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   2026-11-29). **After DONE the sequel leaves its creation pointers (DS:1429h, 142Dh) on the member made** (its
   own sheet and creature) until the next NEW or EDIT: SMALL_KEY tells the two apart by the sheet
   (logs/2026-11-29-ravager-noclass-portrait.md).
+- **The sequel's rest at the Roost** (2026-11-29, [the rest cures by sphere](logs/2026-11-29-ravager-parity-followups.md)):
+  `pointer.py` and `click.py` are Shattered Lands' (its pointer words): in the sequel they only right-click and
+  move the party about; use `ravclick.py` (two right-clicks from the arrow give the look). After a load the party is
+  spread (DS:13FAh 1), and the arrow keys stop: press 6 first, then 5 to spread it again before the look on the
+  ring if the test is a spread party's rest. `helpervars.py rp_spell rp_best` after a rest says whether the
+  priests' pass ran at all (0 and 0: it didn't).
 - **The sequel's creation screen with the Loader's rules**: `ravstart.sh` alone leaves DSCLOG2's rules 0 (no kits);
   attach the dice log (`ravdice.py`) for the kits' panel and pages, as a player has them. EDIT then a portrait
   click quit the game before 2026-11-29 (logs/2026-11-29-ravager-edit-crash.md). **Shattered Lands' EDIT** had the

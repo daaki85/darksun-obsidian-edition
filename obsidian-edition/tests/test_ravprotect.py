@@ -188,7 +188,8 @@ class ProtectionTests(unittest.TestCase):
         for fight, effect, want in ((1, None, 1), (0, None, 0), (1, 66, 0), (1, 69, 0), (1, 52, 0), (1, 91, 0),
                                     (1, 9, 1)):
             mu = self.machine(worn)
-            mu.mem_write(GAME_DS * 16 + 0x13FA, bytes((fight,)))
+            mu.mem_write(GAME_DS * 16 + 0x13FA, b"\x01")  # (the party spread: not a fight's sign)
+            mu.mem_write((GAME_DS - (0x47E0 - 0x3C10)) * 16 + 0x19, struct.pack("<H", fight))  # (the fight's state)
             effects = (GAME_DS - (0x47E0 - 0x3E71)) * 16
             mu.mem_write(GAME_DS * 16 + 0x2100, struct.pack("<H", 0 if effect is None else 1))
             if effect is not None:

@@ -59,6 +59,16 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the sequel's rest cures by sphere, and four checks of "a fight"** (branch `claude/ravager-parity-followups`).
+DSCLOG2's RP_FIND asks the game's own 62C00h (RP_KNOWS, as the USE screen's list does, the kits' sphere hooks in it)
+before a priest casts at rest, as SL's RP_KNOWS: an earth cleric no longer casts a druid's Neutralize Poison or Cure
+Serious Wounds. REST_PRE, Turn Undead's new-turn reset, the Boots of Speed's AC and SWEPT_NOW read "a fight" from
+DS:13FAh, which is the party not in one figure (PARTY_APART) and reads 1 on the map since the party is spread after a
+load: the priests' rest pass had stopped. They ask PP_FIGHTING (the fight's state) as SL's do. Reflected Image has its
+own icon on the Effects screen (EF_ICON, site 108). With the new items off, the sequel's two shops sell the AC 9
+Bracers of Defense, not the leather bracer. Stale "not ported" comments put right. Played:
+logs/2026-11-29-ravager-parity-followups.md.
+
 **New: Shattered Lands' DUAL, kit and weapon-spec rules in Wake of the Ravager** (branch `claude/ravager-sl-gaps`).
 Seven of the sequel's gaps closed, as SL's code does them (DSCLOG2): after DUAL a new warrior picks its weapon specs
 at once, an Elementalist its second sphere, the window greys the classes a kit bars (sites 89 and 103) and a Healer's
@@ -67,6 +77,15 @@ old (SL's `SPECIALIZED_BACK`); a creation pick left unmade goes to the kit's wea
 order); EDIT gives a kit back after the classes are changed and changed back. The save pages' code moved to the tail
 for room. **Fixed:** the sequel's own party gets full spell slots only in a game just begun, not on a later load with
 weapon specs or kits just switched on (code audit #427). Played: logs/2026-11-29-ravager-sl-gaps.md.
+
+**Docs: Shattered Lands Enhanced credited with its link and its makers** (branch
+`claude/shattered-lands-enhanced-credit`; the owner asked whether the credit was proper). The pages named the
+project and said exactly what was taken from it, but none linked it or said whose it is, where yuan-ti and OpenDS
+have had both from the start. The root README's Research credit and GAME-BUGS.md's opening now link [Dark Sun
+Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-shattered-lands-enhanced) and name Arkana-Mechanika-Studios, the 2.20.0 notes link it at both mentions,
+DEVELOPMENT.md's Acknowledgements has its entry (it had none), and the patch notes' line on who found the bugs
+links the credits. What was taken is as before: its list of the bugs it keeps, as leads, each read again in the
+games' programs, and none of its code or text.
 
 **Docs: level with #427, and #422** (branch `claude/helper-sizes-in-docs`). #425 changed both helpers and #426 the limits'
 table within the hour, and DEVELOPMENT-INTERNALS.md was left with the figures of the build before (DSCLOG.EXE
@@ -95,6 +114,14 @@ header room (DSCLOG's fields the sequel lacks, +360 to +1813) holds three of its
 segment 2,128 -> 3,552 bytes free. DSCLOG's Look box description (`LOOK_FULL`) moved to its tail, as DSCLOG2's, and
 two routines into the header room it left: its segment 720 -> 1,440 bytes free. The report ranks what is left and
 answers whether DOSBox-X must be required (no). New playtest tool `helpervars.py`.
+
+**New: Wake of the Ravager** (branch `claude/ravager-true-thac0-saves`). The inventory panel and View Character show
+THAC0 and the saves as they stand, as in Shattered Lands: the Loader's numbers (the weapon in hand, gear, spells) in
+DSCLOG2's tail, asked for fresh as a screen is drawn; each weapon's THAC0 at the end of its damage line (site 104);
+a thief's skills with its kit and spells; a ranger's move silently and hide in shadows. The sheet's numbers come back
+with the Loader silent. Off the gap list in RAVAGER.md. Tests: `test_ravstats.py`. Both games: the THAC0 at the
+top (STATS +1) is the base THAC0 now, the creature's, not the main weapon's again (the user's ask: each weapon's is on
+its line).
 
 **Docs: the game-file tests run on GitHub now** (branch `claude/docs-game-tests-in-ci`). The owner set the
 `INSTALL_FILES_TOKEN` secret, and the tests workflow's `game-files` job ran the whole suite with both games' files
