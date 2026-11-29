@@ -580,7 +580,7 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `ravkitstart.py` | new characters' starting gear fitted to their kits | [KITS: kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager) |
 | `ravfirstweapon.py` | a new warrior's +1 weapon of its first weapon-spec pick | [RULES: weapon specialization in Wake of the Ravager](DEVELOPMENT-RULES.md#weapon-specialization-in-wake-of-the-ravager) |
 | `ravarrows.py` | the Spellarcher's spell arrows in the sequel | [KITS: kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager) |
-| `ravspells.py` | the mod's six new wizard spells: records, icons and descriptions in RESOURC2.GFF | [RAVAGER: the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel) |
+| `ravspells.py` | the mod's six new wizard spells, Whirlwind and Restore Youth: records, icons and descriptions in RESOURC2.GFF | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `ravquests.py` | the sequel's quests, for the Journal tab | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
 | `ravscripts.py` | the sequel's own script bugs, mended in GPLDAT2.GFF | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravobjects.py` | the sequel's own slips in its objects (OBJEX.GFF), mended in OBJEX2.GFF | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
@@ -669,8 +669,9 @@ its own:
   room: [DSCLOG2's segment, tail and install](DEVELOPMENT-INTERNALS.md#dsclog2s-segment-tail-and-install).
   The rules that differ: [its kits](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager), [weapon
   specialization](DEVELOPMENT-RULES.md#weapon-specialization-in-wake-of-the-ravager), [its
-  weapons](DEVELOPMENT-RULES.md#wake-of-the-ravagers-weapons), [ages](DEVELOPMENT-RULES.md#ages-in-wake-of-the-ravager)
-  and [item weights](DEVELOPMENT-RULES.md#item-weights-in-wake-of-the-ravager). The pictures: [magic
+  weapons](DEVELOPMENT-RULES.md#wake-of-the-ravagers-weapons), [ages](DEVELOPMENT-RULES.md#ages-in-wake-of-the-ravager),
+  [item weights](DEVELOPMENT-RULES.md#item-weights-in-wake-of-the-ravager) and [the new
+  spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest). The pictures: [magic
   items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures). What
   the port found in the program (its addresses, records, screens, the transfer and the audit's checks) is
   in the playtest guide's [Wake of the Ravager recipes](../playtest/RESEARCH-RAVAGER.md) and the three

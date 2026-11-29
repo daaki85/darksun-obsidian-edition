@@ -742,6 +742,7 @@ locals two bytes lower: the damage bonus `[BP-14h]`):
 | damage | Ravager, Brute, Ghetto Fighter, Arena Champion, Battle Dancer, Wilderness Avenger, Wild Fury | `KIT_DAMAGE` from `SPEC_DAMAGE` (site 51) | 5CF6Dh (588F2h) |
 | attacks a round | Battle Mage, Crusader, Mind Warrior (`EXPERT_HALVES`), Wild Fury (`KIT_WILD_MORE`) | `SPEC_ATTACKS`, `OFF_HAND` | 5CEE8h |
 | weapon skill | Battle Mage, Crusader, Mind Warrior, Justifier, Myrmidon, Seeker | `SPEC_OF_SHEET` | |
+| gear forbidden or allowed | every kit with limits or gear of its own (`kits.forbids`, `kits.allows`); a Spellarcher's spell arrows readied by a Spellarcher alone | `KIT_ALLOWS`, `KIT_FORBIDS` (`KF_OFF_HAND`: the equip routine's slot 14) and `ARROWS_FORBID` from `CU_SITE` (site 19); `WP_KINDS` asks the first two for the weapon window's kinds (`KF_SPEC`) | the equip test's end, 775FDh (SL's `PROBE_CAN_USE`) |
 | saves | Sentinel, Myrmidon (the sequel's charms, `KIT_CHARMS`: `ravlog.RAV_CHARMS`), Wanderer (`WANDER_SPELLS`: the sequel's spell records with `+1Ah` fire or cold) | `KIT_SAVE` from `PROT_SAVE` (site 44) | 8360Eh (79D47h) |
 | thief skills | Assassin, Shadowblade, Ghetto Fighter, Wayfinder, Military Scout, Swashbuckler (its bad luck, `BAD_LUCK` at the header's +1862) | `KIT_SKILL` from `BELT_SITE` (site 20) | 8C7C5h (803B2h) |
 | from behind, backstab | Military Scout, Rescuer | `KIT_REAR` from `MISSILE_REAR` | 5C99Fh |
@@ -754,7 +755,7 @@ locals two bytes lower: the damage bonus `[BP-14h]`):
 | the READ LANG. line on the Effects screen | Shinobi | `RL_LINE_OF` in `EF_LINES_OF` (its chance `SH_READ_LANG`'s, at its thief level) | |
 | a second sphere's spells | Elementalist (the sheet's `+3Fh`, low three bits) | `EL_SPHERE` (sites 90-92, new) | `add sp,4` after each call to 62B45h (spell, class) that has the member: 62CAEh in 62C00h (the USE screen's spells known; DI the member), 629BEh in 628AFh (the cast's level) and 97DE1h in 97DC5h (the caster level; both `[BP+6]`) |
 | PSP costs | Mind Bender, Kineticist, Titan Mind, Wasteland Seer (and a thri-kreen of the games' own party with a psionicist class) | `PSP_USE`, `PSP_TABLE`, `PSP_DEFENCE`, `PSP_KEEP`, `PSP_KEEP_DX` (sites 191-195, new; `KIT_PSP`, `PSI_KIT`, `KIT_PSP_OF` as DSCLOG's, `FIGHTER_CR` the combatant's creature) | the power routines' cost in DI, 6178Eh (5CBE7h); the powers' table (3D0h:7E0h, 3 bytes a power: SL's 8) read at 6162Dh (5CAA3h), 6183Dh (5CCA2h), 619DCh (5CE49h), 616A8h (5CB02h); a defence paid, 61FA1h (5D820h) |
-| PSP at a level up | Mind Warrior (a fifth fewer, asleep too) | `KIT_MAX_PSP` (site 198, new) | `les bx,[bp-8]` 95172h (8748Fh); SL's `PSP_SCORES` fix of WIS read from the creation record (95110h) not ported |
+| PSP at a level up | Mind Warrior (a fifth fewer, asleep too) | `KIT_MAX_PSP` (site 198, new) | `les bx,[bp-8]` 95172h (8748Fh); `PSP_SCORES` first, as SL's, for every member: the sequel keeps SL's slip of WIS read from the creation screen's record (95110h: DS:142Dh) and its 8-long tables |
 | hit dice at a level up | Battle Mage (d6, 2 past 10th), Arcanist (d3, 1 past 10th) | `KIT_HIT_DIE`, `KIT_HIT_GAIN` (sites 196, 197, new; `HIT_KIT` for the kit's own class, `[BP+8]`) | the group's die `mov al,es:[bx+0]` 95014h (87308h) and its gain past the dice `mov al,es:[bx+2]` 95000h |
 | hit dice and PSP at creation | Battle Mage (d6), Arcanist (d3), Mind Warrior (a fifth fewer PSP) | `CR_DIE` (site 200, new; `CR_KIT_STALE` a kit left from other classes taken away), `CR_PSP` (site 201, new); `KIT_REROLL` from `KIT_ROW` (site 65), `KIT_MADE`, `KIT_ROLLS_DUE` | the creation hit points' routine 6D1EDh (5C0h:66h; 655D6h), its die for the most `mov al,es:[bx+11Dh]` 6D28Fh (65677h), its rolls by the level up's routine (`KIT_HIT_DIE`); the creation PSP routine 6D75Dh (5C0h:6Bh; 65B39h), its WIS bonus and end 6D85Eh made the site, the WIS test's `jna` at 6D842h sent to a `xor ax,ax` before it; the reroll calls those routines through the far addresses of the panel's calls 6BBDFh and 6B749h, the backdrop's 6BC38h (`WP_CALLS`) |
 | casting after a hit | Battle Mage | `HIT_ROUND` (site 199, new) | the hit's mark `mov byte es:[si+0B2h],1` 5CD76h (58733h), SI the creature |
@@ -784,19 +785,26 @@ against `ravager.class_spheres`, and `SHINOBI_MAGE` on the same sheets; `tests/t
 205-208, `CELL_MORE` and `EL_SPHERE`'s kit parts against `kits` and `ravager.casts` in the sequel's spell numbers
 (`ravager.RAV_*`, which `ravlog.apply_layout` puts into `kits` for the dice log's kit parts); `tests/test_ravpoison.py` runs
 `POISON_HIT`, `PLAIN_ARROW`'s poison, `ARROW_PLUS` (against `kits.arrow_plus` and `spellarrows.archer_level`) and
-`FINE_HIT`, checks the sequel's record 273 is the 10-damage poison, and the transfer keeping the Fine Bow. `tests/test_ravarrows.py` runs SPELL ARROWS' routines (the buttons, their names and clicks, the close, the ask) and `ravarrows.make` on a fake game, and checks the copies' objects and icons with the game files; its `LeftoverTests` the starting arrows (`ravarrows.starting_arrows`, from `ravkitstart.fine_bow`), the strays (`ravarrows.return_strays`: `spellarrows.return_strays` on the sequel's names, the map up), the dice log's names past 255 (`RavGameData.item_name`) and the two program patches that light the button under the pointer (`arrows_lit_on`, `arrows_lit_off`: no helper code).
+`FINE_HIT`, checks the sequel's record 273 is the 10-damage poison, and the transfer keeping the Fine Bow; `tests/test_ravkitgear.py` runs
+`KIT_FORBIDS`, `KIT_ALLOWS` and `CU_SITE` against `restrict.kit_forbids`, `restrict.kit_allows` and `restrict.allowed` on the transferred
+party's sheets and the sequel's item types. `tests/test_ravarrows.py` runs SPELL ARROWS' routines (the buttons, their names and clicks, the close, the ask) and `ravarrows.make` on a fake game, and checks the copies' objects and icons with the game files; its `LeftoverTests` the starting arrows (`ravarrows.starting_arrows`, from `ravkitstart.fine_bow`), the strays (`ravarrows.return_strays`: `spellarrows.return_strays` on the sequel's names, the map up), the dice log's names past 255 (`RavGameData.item_name`) and the two program patches that light the button under the pointer (`arrows_lit_on`, `arrows_lit_off`: no helper code).
 
 The Scholar in the sequel: its THAC0 at the THAC0 routine's end (`SCHOLAR_THAC0`, site 248, 953A1h, SL's `PROBE_THAC0`), a spell more at a preserver level up (`SCHOLAR_LEVEL_UP`, site 210's way in: the game's CHOOSE A SPELL, 688h:66h, called once more as `CR_ONE` does) and a new Scholar's one more 1st-level pick for each preserver level (`CR_SCHOLAR` in `CR_SPELLS`); a human dual-classing into preserver with the kit was not tried. The kits' part of the DAM lines (SL's `PROBE_DAM_LINE`, `PROBE_VIEW_DAM`) is `DAM_KIT_MELEE` (`KIT_MELEE`'s damage) and `DAM_EXPERT` (a kit's expertise, `EXPERT_HALVES`) in `DAM_LINE` and `VIEW_DAM`; the creation screen's THAC0 has a new Scholar's (`CR_KIT_THAC0` in `PROBE_CR_HP`: the game works the creature's THAC0 out again at a roll through `SCHOLAR_THAC0`, which notes in `CR_THAC0_SCHOLAR` whether the kit is in it for the member on show, so the line puts the kit in or takes it out between rolls). What kits do to spells and powers (the Shinobi's spells and casting, `SHINOBI_MAGE`, `KIT_CAST_LEVEL`, `KIT_PSP`), the cast sound as an arrow is made (`ARROWS_SOUND`) and `ARROWS_FORBID` are in. The USE screen's hover still shows a
 power's table cost (97135h), not the kit's. Choosing a kit (the
-creation panel's KIT pages, sites 62-69, and `DUAL_KIT`, site 76) is DSCLOG2's KIT PAGE. The Effects screen's kit lines are DSCLOG2's EF_ROWS (site 73), on
+creation panel's KIT pages, sites 62-69, and `DUAL_KIT`, site 76) is DSCLOG2's KIT PAGE. A new character's
+starting gear is fitted to its kit and classes by the Loader, as SL's is (`ravkitstart.kit_gear`, then
+`weaponchoice.class_gear`, from `RavDiceLog._gear_pass` on DSCLOG2's `GEAR_DONE`; the rules are in
+`ravkitstart.py`'s header, checked by `tests/test_ravkitstart.py`). The Effects screen's kit lines are DSCLOG2's EF_ROWS (site 73), on
 KITS' KIT_PLACE and KIT_AT. The sequel marks no priest spells known by class masks as SL's
 loops do (66F89h, 86E1Eh): it asks 62B45h (spell, class) at each use, by a byte a spell (selector
 3D0h:7D3h) met by the class's mask from a jump table; 62B45h has no character, but its three callers
-that ask for a member's class do, so `EL_SPHERE` answers after them. A Healer's cosmos would go the same
-way: the sequel's druid-only spells (the byte's 20h) for its water cleric. The new spells' bits at
-`+3Fh` (3-7) have no use while the sequel has no new spells: a wizard's spells known are bits a member
-(selector 320h:39Ch) that 6260Ah reads for spells below 73h, so the new spells' port would answer
-there from them.
+that ask for a member's class do, so `EL_SPHERE` answers after them. A Healer's cosmos goes the same
+way (`HEALER_COSMOS`: the sequel's druid-only spells, the byte's 20h, and `COSMOS_MORE`'s Restore Youth,
+for its own cleric class). The new spells' bits at `+3Fh` (3-7; the kit byte's top bit for Friends:
+`NS_KNOWN_AT`, `NS_KNOWN_BIT`) say who knows the mod's six new wizard spells: a wizard's spells known
+are bits a member (selector 320h:39Ch) that 6260Ah reads for spells below 73h, and the six are
+numbered past the game's records (320-325), so DSCLOG2's NEW SPELLS answers for them from those bits
+([the new spells in the sequel](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)).
 
 ## How they're checked
 

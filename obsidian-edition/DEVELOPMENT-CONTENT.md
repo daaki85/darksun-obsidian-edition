@@ -868,6 +868,24 @@ A site's handler must leave the game's registers as they were: an early
 version took the site number in AL before saving them, which handed the name
 routine spell 0 and showed ARMOR as every spell's name on the USE screen.
 
+**In Wake of the Ravager** (`dsloader/ravspells.py`, DSCLOG2's NEW SPELLS; `RULE_NEW_SPELLS` in
+`ravager.RULES_PORTED`). The sequel has no six free wizard numbers, so the six take the numbers past
+its 320 records, 320-325, and Whirlwind and Restore Youth 326 and 327. Their records, icons (ICON
+21000 + the spell) and descriptions (SPIN, the spell + 1) are the Loader's, in RESOURC2.GFF
+(`ravager.resources_fixed`): each record the sequel's own of SL's template spell with SL's changes
+(`ravspells.PATCHES`, `PRIEST_TEMPLATES`), each icon SL's brought into the sequel's palette (the
+template's own without a Shattered Lands folder). Who knows a wizard one is in the sheet's bits the
+party transfer carries (`NS_KNOWN_AT`, `NS_KNOWN_BIT`: +3Fh's bits 3-7, the kit byte's top bit for
+Friends), not in the game's known bitset. The game's code never asks for a spell past 319, so DSCLOG2
+answers: `NS_CMP` (site 140) makes each compare of a spell's number with the ranges' ends take a new
+one as a wizard spell (`NS_CMP_TABLE`, written by `ravspells.cmp_table_asm`); `NS_KNOW`, `NS_LEVEL`
+and `NS_LIST` (141-143) are the known test, the level and the USE screen's lists; `NS_CAST`,
+`NS_EFFECT`, `NS_ABILITY` and `NS_CLAW` (144-147) the casting and the effects; `NS_SCROLL` and
+`NS_LEARN` (148, 149) a scroll read and CHOOSE A SPELL's pick. The two priest spells pass the game's
+compares as priest spells (`NS_PRIEST_AS`) and its sphere test at `PRIEST_SPHERE` (site 222:
+Whirlwind the air's, Restore Youth the druids' and, by `COSMOS_MORE`, a Healer's). Tests:
+`tests/test_ravspells.py`.
+
 ## New items
 
 ([In the features page](FEATURES.md#new-items).)
