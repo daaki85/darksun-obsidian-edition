@@ -282,6 +282,13 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   red. In a crowd a click can take the wrong figure (`ravfight.py attack` aims at a figure's place + 10,
   22). `ravfight.py fight` attacks on every party turn; the ambush was lost that way (Gerakis never
   struck).
+- **A helper's work in the timer's interrupt keeps all 32 bits** (2026-11-29, logs/2026-11-29-ravager-dicelog-crash.md):
+  both games do fixed-point sums in EAX, ECX and the others (`movsx eax,si`, `imul eax,[bp-0Ah]`), so a
+  handler the timer runs (LABEL_STAMP and LABEL_PUT) must PUSHAD, not PUSHA. With PUSHA the sequel's
+  opening ambush with labels on died in rounds 1-5: "Illegal GRP4 Call", "Stack overflow!", the data
+  segment and even DSCLOG2's header overwritten. A call word the main line and the timer share (DSCLOG2's
+  FAR_NEAR) is set by one XCHG and given back after. The "Illegal Op (gpl=49)" quits above were seen
+  with the dice log attached too: maybe the same fault.
 - **Computer Control**: the inventory screen (the top-left icon out of a fight; in a fight USE, then the
   second icon of its bottom row), the lower of the two small icons left of each character box (a small
   screen; lit orange when on; the upper one marks the character shown). All four on won the opening
