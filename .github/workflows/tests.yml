@@ -1,12 +1,13 @@
-# Runs Obsidian Edition's tests (the mod and the Loader) on Windows, where players run it.
+# Runs Obsidian Edition's tests (the mod and the Loader) on Windows, where players run it. It runs
+# on every pull request whatever it touches: the tests read most of the repository (the playtest
+# kit's saves and pages, the reports, the release notes, the root's pages), and a PR that touched
+# only playtest/ once went unchecked and broke them (2026-11-29).
 name: Obsidian Edition tests
 
 on:
   push:
     branches: [obsidian-edition]
-    paths: ["obsidian-edition/**", "PATCH-NOTES.md", "patch-notes.html", "README.md", "CHANGELOG.md", "CHANGELOG-archive.md", "release-notes/**", ".github/workflows/tests.yml", ".github/scripts/ci_games.sh"]
   pull_request:
-    paths: ["obsidian-edition/**", "PATCH-NOTES.md", "patch-notes.html", "README.md", "CHANGELOG.md", "CHANGELOG-archive.md", "release-notes/**", ".github/workflows/tests.yml", ".github/scripts/ci_games.sh"]
   workflow_dispatch:
 
 jobs:
