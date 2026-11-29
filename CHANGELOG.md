@@ -59,6 +59,15 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: a click skips the opening logos at once** (branch `claude/sl-splash-click`). The owner found a click on
+Shattered Lands' SSI logo did nothing, where Wake of the Ravager's intro skips at a click. The logo is one long hold in
+the scenes' wait, which looked at nothing pressed, so the click ended the scene only once the hold was over. Each tick
+of that wait is now a scene step for the mouse (DSCLOG's CINE_WAIT), so a click ends the SSI and AD&D logos and any
+scene's hold there and then; keys skip as before. The grey screen after the skipped logos (about 5 seconds, the stock
+game's too) was the game held while the intro's song faded out: a script's song change now fades over 1 second, not 5
+(the owner's ask; Wake of the Ravager's script command for it does nothing, so it never waits). Played
+(playtest/logs/2026-11-29-splash-click.md).
+
 **New: the USE screen shows a psionicist kit's PSP cost under the pointer, both games** (branch `claude/kit-psp-hover`).
 A power's line under the pointer read the powers' table, so a Mind Bender, Kineticist, Titan Mind or Wasteland Seer saw
 the cost before the kit's change, though a use took the kit's. SL's `PSP_HOVER` (site `PSP_HOVER_SITE`, 890A1h) and
