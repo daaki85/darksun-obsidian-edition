@@ -264,12 +264,15 @@ the amount in number 3, the regions' scratch flags cleared at 228-353
 (`questdraft.SEQUEL`, chosen by the missing GPLX): 125 calls in 60 scripts and
 103 of the scripts' own awards, every one of its 350 scripts read (`gpl.py`:
 with no GPLX a query's test takes a value when the next byte can start one,
-and B3h is a field term as B1h). 42 quests: 37 by a flag set beside the
-reward, one by a number (Surrakina's bargain), four by their message alone;
-`LEFT_OUT` gives the reason for each of the other 82 calls (small finds and
+and B3h is a field term as B1h). 43 quests: 37 by a flag set beside the
+reward, one by a number (Surrakina's bargain), five by their message alone;
+`LEFT_OUT` gives the reason for each of the other 90 calls (small finds and
 skill checks, talk checks that can be tried again, amounts shared in a
-region, flags cleared later). Five have a `given` (Arslan's errand, the
-medallion, the villager in the rubble, Fayina's debt, the hermit's student);
+region, flags cleared later, one never given: GPL 45 at 2451 waits for flag
+127, which no script sets). None is left out for a cause not known: the last
+eight were read on 2026-11-29 with the clue book's maps and the walkthroughs. Six have a `given` (Arslan's errand, the
+medallion, the villager in the rubble, Fayina's debt, the hermit's student,
+Velden's armour);
 the walkthrough in the private repository helped name them, the words the
 project's own. The rest were looked for on 2026-11-28 (each reward script's
 flags tested before it and set in another script, the talk beside them read):
