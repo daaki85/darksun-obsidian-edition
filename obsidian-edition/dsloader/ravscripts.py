@@ -60,6 +60,11 @@ SCRIPT_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     #   ptar_let_go: Ptar's talk offers "I let Magnolia go!" when global number 41 is 10 or 10 (46 at 4Ch);
     #   GPL 40 sets 10 or 11 as she is freed (at 46Fh, 477h, by whether he saw it), so the second is 11.
     "ptar_let_go": (46, 0x59, bytes.fromhex("8f0a"), bytes.fromhex("8f0b")),
+    #   chest_disarm: the Sorrows' chests (GPL 325: Open the chest, Check for traps, Disarm trap) check for a trap
+    #   with find/remove traps (skill 2, at 3EAh) but disarm it with pick pockets (skill 0, at 58Bh), Shattered
+    #   Lands' disarm (GPL 164 at 5BFh) and the sequel's grate (GPL 9) with find/remove traps. Skill 2 (found by
+    #   the Sorrows' walkthrough pages, reports/script-bugs-round-two-2026-11-29.md).
+    "chest_disarm": (325, 0x58B, bytes.fromhex("18e28c228f0389258f00"), bytes.fromhex("18e28c228f0389258f02")),
     #   peon_look: a camp's peons each get the look handler of their kind's script (GPL 45 at C3Ch: the
     #   leaders' kinds -137, -131, -135, -133, the peons' -138, -132, -136, -134); the last peon's (CDBh)
     #   went to -133, its leader, so peon -134 said nothing when looked at.
@@ -268,6 +273,10 @@ TEXT_FIXES = (
     (34, 0x89E, "Veilled", "Veiled"),
     (119, 0x15C, "Veilled", "Veiled"),
     (249, 0xDD, "Veilled", "Veiled"),
+    # (not a typo: the Sorrows' chests open only for a character of strength 15 or more, GPL 325 at 6B7h, and the
+    # lid "remains firmly shut" with no word of why, so a thief who has just disarmed one finds it won't open;
+    # the sequel's other tests of strength say so: "isn't quite strong enough", GPL 313)
+    (325, 0x6C3, "The lid remains firmly shut.", "The lid remains firmly shut; it would take someone stronger to lift it."),
 )
 
 
