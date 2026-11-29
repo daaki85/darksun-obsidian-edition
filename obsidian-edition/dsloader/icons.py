@@ -3,14 +3,14 @@ items' (the Bloodwrath's is the obsidian long sword's with a few pixels in the c
 cycles: 240-248, fire): from the plain item's icon.
 
 - the Short Sword: the metal long sword's, its blade four steps shorter, centred;
-- Inixhide (Legcrusher's Leather Chest Armor +1): the leather's brightest pixels in the fire colours;
+- Inixhide (Legcrusher's Leather Chest Armor +1): the leather's brightest pixels in the green (an inix's hide);
 - the Cloak of Protection +1: every other pixel of its lightest folds in the violet ones (232-239);
-- the Rings of Protection +1: the gold band violet for Pehtucl's, in the fire colours for the
+- the Rings of Protection +1: the gold band violet for Pehtucl's, in the water's for the
   arena's (the Tied-up Prisoner's), so the two can be told apart.
 
 - the Bone Helm (bonescale.py): the leather Helm's, each shade of leather made the bone scale
   armour's of the same brightness (BONE).
-- Kreenfang (arms.py, the arena's Gythka +1): the bone gythka's, its two blades in the fire colours;
+- Kreenfang (arms.py, the arena's Gythka +1): the bone gythka's, its two blades in the green (the kreen's);
 - Shadowseeker (arms.py, Kurzak's Short Sword +1): the Short Sword's, its blade night steel (dark
   blue-greys).
 
@@ -21,9 +21,12 @@ items shine"): 1-5 a bright green (GREEN), 6-10 a vivid violet (MIND), 11-15 the
 lavenders (WATER) and 240-248 the fire (FIRE), alike in every region's palette but for the step
 the cycle is at. An icon tinted in colours it doesn't cycle (violet 35-37, night steel, ice,
 gold) has every other column of its tint in the water's (`shining`) to shine as a magic item
-does. A named item's glow follows its story (alagorn.py): fire for a magic weapon, as the game's
-own, unless its story is of water (WATER), the air (SKY: the water's blues and white), the mind
-(MIND) or the Green Age (GREEN).
+does. A magic item's glow is never fire by default (the user's ask, 2026-11-29: too many were): it follows
+its story (alagorn.py; fire for a burning, drake or sun's thing, the water (WATER), the air (SKY: the
+water's blues and white), the mind or the night (MIND), a beast, thorn, earth or the Green Age (GREEN)),
+else the colour the sequel's own of that item or kind shines in (RAVAGER_SHINE; Blackmace the sequel's
+Mace's green, Light of Dawn its Rod's blue), else one of the four spread among the kind's. The game's own
+magic weapons shine in all four (only Bloodwrath in the fire).
 
 The game reads object pictures from SEGOBJEX.GFF. The game folder is never changed: the Loader
 writes a copy of that file next to the patched game (the dos folder, D: in DOSBox) with an
@@ -600,13 +603,13 @@ def ironwhirl_icon(rows: Rows) -> Rows:
 ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Short Sword", 0xFC0A, 2427, 2432, shorter_blade),
     ("Inixhide", 0xFC02, 2428, 2433,
-     lambda r: glow(r, lambda p, x, y: p in (0x89, 0x8A), FIRE)),
+     lambda r: glow(r, lambda p, x, y: p in (0x89, 0x8A), GREEN)),
     ("Cloak of Protection +1", 0xFBE3, 2429, 2434,
      lambda r: shining(r, lambda p, x, y: p in (0x8A, 0x8B, 0x8C) and (x + y) % 2 == 0, VIOLET)),
     ("Pehtucl's Ring of Protection +1", 0xFA1C, 2430, 2435, lambda r: shining(r, lambda p, x, y: p == 0x3A, VIOLET)),
-    ("Ring of Protection +1", 0xFA1C, 2431, 2436, lambda r: glow(r, lambda p, x, y: p == 0x3A, FIRE)),
+    ("Ring of Protection +1", 0xFA1C, 2431, 2436, lambda r: glow(r, lambda p, x, y: p == 0x3A, WATER)),
     ("Bone Helm", 0xFC03, 2437, 2438, lambda r: recolour(r, BONE)),
-    ("Kreenfang", 0xFC0D, 2446, 2447, lambda r: glow(r, lambda p, x, y: p in BLADE, FIRE)),
+    ("Kreenfang", 0xFC0D, 2446, 2447, lambda r: glow(r, lambda p, x, y: p in BLADE, GREEN)),
     ("Shadowseeker", 0xFC0A, 2448, 2449, lambda r: shining(shorter_blade(r), lambda p, x, y: p in BLADE, NIGHT_STEEL)),
     ("Bone Short Sword", 0xFC0C, 2419, 2420, shorter_blade),
     ("Bone Axe", 0xFB61, 2421, 2422, lambda r: recolour(r, AXE_BONE)),
@@ -617,11 +620,12 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Great Axe", 0xFC06, 2492, 2493, lambda r: recolour(r, {1: 58, 2: 59})),
     # the game's obsidian maces are its Blackmace alone: a plain one, the Mace's head in obsidian
     ("Obsidian Mace", 0xFB5D, 2486, 2487, lambda r: recolour(r, MACE_OBSIDIAN)),
-    # magic weapons of kinds the game has none of (worldgear.py): the game's magic look, its fire;
+    # magic weapons of kinds the game has none of (worldgear.py): the game's magic look; Gutterknot's root
+    # and Deepbiter's stone the green;
     # Windlash's cords the air's (a wind spirit's blessing), Greenbright's blade the green (the
     # Green Age's iron)
-    ("Gutterknot", 0xFB5F, 2494, 2495, lambda r: glow(r, lambda p, x, y: p >= 140 and p <= 143, FIRE)),
-    ("Deepbiter", 0xFB46, 2496, 2497, lambda r: glow(r, lambda p, x, y: p in PICK_HEAD and (x + y) % 2 == 0, FIRE)),
+    ("Gutterknot", 0xFB5F, 2494, 2495, lambda r: glow(r, lambda p, x, y: p >= 140 and p <= 143, GREEN)),
+    ("Deepbiter", 0xFB46, 2496, 2497, lambda r: glow(r, lambda p, x, y: p in PICK_HEAD and (x + y) % 2 == 0, GREEN)),
     ("Windlash", 0xFC08, 2498, 2499, lambda r: shining(r, lambda p, x, y: p in (59, 60, 61), SKY)),
     ("Greenbright", 0xFC0A, 2500, 2501, lambda r: glow(shorter_blade(r), lambda p, x, y: p in BLADE or p in (160, 161), GREEN)),
     ("Bracers of Defense", 0xFC01, 2502, 2503, bracers_icon),  # (on the map: the leather Arm Armor)
@@ -640,7 +644,7 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     # the fire's
     ("Cahulaks +2", 0xFB5C, 2672, 2673, lambda r: glow(r, lambda p, x, y: 210 <= p <= 213, WATER)),
     # the magic cahulaks (worldgear.py): Emberlash, the obsidian cahulaks' with every other pixel of its
-    # blades in the fire colours (as Glasshewer's head); Ironwhirl, the metal cahulaks' with its greys
+    # blades in the fire colours (its embers); Ironwhirl, the metal cahulaks' with its greys
     # all burning (ironwhirl_icon)
     ("Emberlash", 0xFB5C, 2676, 2677,
      lambda r: glow(recolour(r, AXE_OBSIDIAN), lambda p, x, y: 208 <= p <= 212 and (x + y) % 2 == 0, FIRE)),
@@ -658,21 +662,22 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Boots of Elvenkind", 0xFBE5, 2548, 2549,
      lambda r: shining(recolour(r, BOOTS_TO_ELVEN), lambda p, x, y: 53 <= p <= 56, LEAF, GREEN)),
     ("Boots of Speed", 0xFBE5, 2668, 2669,
-     lambda r: glow(recolour(r, BOOTS_TO_SPEED), lambda p, x, y: p in (221, 78) and (x + y) % 2 == 0, FIRE)),
+     lambda r: glow(recolour(r, BOOTS_TO_SPEED), lambda p, x, y: p in (221, 78) and (x + y) % 2 == 0, GREEN)),
     # the Searing Blade (worldgear.py): the obsidian short sword's, its whole blade in the fire colours
     ("Searing Blade", 0xFC0B, 2550, 2551,
      lambda r: glow(shorter_blade(r), lambda p, x, y: p in BLADE or p in (208, 209, 210), FIRE)),
     # the magic axes (worldgear.py): the bone and obsidian Axes and the metal Great Axe, every other
-    # pixel of their heads in the fire colours
+    # pixel of their heads shining: Drakejaw's the drake's fire, Glasshewer's violet (the sequel's magic
+    # axe's), Headsman's fire (the user's)
     ("Drakejaw", 0xFB61, 2554, 2555,
      lambda r: glow(recolour(r, AXE_BONE), lambda p, x, y: p in AXE_BONE.values() and (x + y) % 2 == 0, FIRE)),
     ("Glasshewer", 0xFB61, 2556, 2557,
-     lambda r: glow(recolour(r, AXE_OBSIDIAN), lambda p, x, y: 208 <= p <= 212 and (x + y) % 2 == 0, FIRE)),
+     lambda r: glow(recolour(r, AXE_OBSIDIAN), lambda p, x, y: 208 <= p <= 212 and (x + y) % 2 == 0, MIND)),
     ("Headsman", 0xFC06, 2558, 2559,
      lambda r: glow(recolour(r, {1: 58, 2: 59, **TEAL_TO_METAL}), lambda p, x, y: 208 <= p <= 215 and (x + y) % 2 == 0, FIRE)),
     # the weapons for those who had too few (worldgear.py): the metal Dagger, the obsidian and bone
-    # Short Swords and the metal Polearm, every other pixel of their blades in the fire colours, as
-    # their stories have it: Galefang's the air's (the air clerics' blade), Mindshard's the mind's
+    # Short Swords and the metal Polearm, every other pixel of their blades shining, as their stories
+    # have it (Linebreaker the water's as the sequel's magic polearm, Thornwall's thorns the green): Galefang's the air's (the air clerics' blade), Mindshard's the mind's
     # violet, Stillwater's the water's
     ("Galefang", 0xFB5A, 2564, 2565,
      lambda r: shining(recolour(r, STONE_TO_METAL), lambda p, x, y: p in STONE_TO_METAL.values() and (x + y) % 2 == 0, SKY)),
@@ -681,8 +686,8 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Stillwater", 0xFC0C, 2568, 2569,
      lambda r: glow(shorter_blade(r), lambda p, x, y: p in (0x92, 0x94, 0x98, 0x9C) and (x + y) % 2 == 0, WATER)),
     ("Linebreaker", 0xFB5E, 2570, 2571,
-     lambda r: glow(recolour(r, LIGHT_TO_METAL), lambda p, x, y: p in LIGHT_TO_METAL.values() and (x + y) % 2 == 0, FIRE)),
-    ("Thornwall", 0xFB5E, 2572, 2573, lambda r: glow(r, lambda p, x, y: 210 <= p <= 215 and (x + y) % 2 == 0, FIRE)),
+     lambda r: glow(recolour(r, LIGHT_TO_METAL), lambda p, x, y: p in LIGHT_TO_METAL.values() and (x + y) % 2 == 0, WATER)),
+    ("Thornwall", 0xFB5E, 2572, 2573, lambda r: glow(r, lambda p, x, y: 210 <= p <= 215 and (x + y) % 2 == 0, GREEN)),
     # the bone and obsidian Great Axes (weaponchoice.py): the Great Axe +3's, without its green gem,
     # its teal head in the bone long sword's whites and the obsidian long sword's greys
     ("Bone Great Axe", 0xFC06, 2574, 2575, lambda r: recolour(r, {1: 58, 2: 59, **TEAL_TO_BONE})),
@@ -693,7 +698,7 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Ashen Robe", 0xFBE3, 2580, 2581, ashen_robe_icon),
     ("Veiled Robe", 0xFBE3, 2582, 2583, veiled_robe_icon),
     # the girdles, the bow and the amulet (worldgear.py): the Belt's, its brightest leather glowing
-    # violet; the Belt in red silk with gold flecks; the Bow, its string in the fire colours; the
+    # violet; the Belt in red silk with gold flecks; the Bow, its string in the water's; the
     # Necklace, every other pixel of its cord violet
     ("Girdle of Back Defense", 0xFBE6, 2606, 2607,
      lambda r: shining(r, lambda p, x, y: p in (137, 138) and (x + y) % 2 == 0, VIOLET)),
@@ -708,20 +713,20 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Shocking Arrows", 0xFBD2, 2618, 2619, lambda r: shining(r, arrow_head, SHOCK)),
     ("Vampiric Arrows", 0xFBD2, 2620, 2621, lambda r: shining(r, arrow_head, VIOLET)),
     # the game's own Sling +1 (in a chest, object 1068) names a picture, object 2644, that its data
-    # hasn't: blank in a shop or a pack. The Sling's, every other pixel of its strap in the fire colours
-    ("Sling +1", 0xFC09, 2644, 2645, lambda r: glow(r, lambda p, x, y: 137 <= p <= 140 and (x + y) % 2 == 0, FIRE)),
+    # hasn't: blank in a shop or a pack. The Sling's, every other pixel of its strap in the green (the sequel's Sling's)
+    ("Sling +1", 0xFC09, 2644, 2645, lambda r: glow(r, lambda p, x, y: 137 <= p <= 140 and (x + y) % 2 == 0, GREEN)),
     # the magic shields (worldgear.py): the game's wooden Shield, every other pixel of its rim in
-    # the fire colours; its leather one in the metal long sword's greys, its whole rim burning
-    ("Gutterward", 0xFB5B, 2586, 2587, lambda r: rim(r, 2, FIRE)),
+    # the water's; its leather one in the metal long sword's greys, its whole rim burning
+    ("Gutterward", 0xFB5B, 2586, 2587, lambda r: rim(r, 2, WATER)),
     ("Ironbulwark", 0xFC04, 2588, 2589, lambda r: rim(recolour(r, SHIELD_METAL), 1, FIRE)),
     # the weapons for the kits with too few (worldgear.py): the bone and obsidian Daggers, every
-    # other pixel of their blades in the fire colours (Hayneedle's in the water's: a water cleric
+    # other pixel of their blades shining (Nightsliver's the fire cooled into it; Hayneedle's the water's: a water cleric
     # prayed over it); the Bow, its string; the Chatkcha, its blades (the air's: the air clerics
     # blessed it)
     ("Hayneedle", 0xFB60, 2590, 2591,
      lambda r: glow(recolour(r, DAGGER_BONE), lambda p, x, y: p in DAGGER_BONE.values() and (x + y) % 2 == 0, WATER)),
     ("Nightsliver", 0xFB60, 2592, 2593, lambda r: glow(r, lambda p, x, y: 208 <= p <= 215 and (x + y) % 2 == 0, FIRE)),
-    ("Dunesong", 0xFC07, 2594, 2595, lambda r: glow(r, lambda p, x, y: 210 <= p <= 214 and (x + y) % 2 == 0, FIRE)),
+    ("Dunesong", 0xFC07, 2594, 2595, lambda r: glow(r, lambda p, x, y: 210 <= p <= 214 and (x + y) % 2 == 0, WATER)),
     ("Skycutter", 0xFC0E, 2596, 2597, lambda r: shining(r, lambda p, x, y: 158 <= p <= 162 and (x + y) % 2 == 0, SKY)),
     # Wake of the Ravager's weapon kinds (worldgear.py): on the map, the obsidian Long Sword, the Gythka,
     # the Quarterstaff and the Chatkcha
@@ -768,8 +773,10 @@ PICTURES: Dict[str, int] = {name: 0x10000 - number for name, _, number, _, _ in 
 # as its others do: (name, its object, the icon made from its own, a picture number of its own or
 # None). With None the object's icon is its alone and changes in place; with a number the icon is
 # shared (the Cahulaks +1's with the plain Cahulaks, the two rings' with each other and the plain
-# Ring), and the object is given a picture of its own, the shining one. Weapons shine in the fire
-# colours, as the game's own magic weapons and the Loader's do; the rest every other pixel in the
+# Ring), and the object is given a picture of its own, the shining one. Weapons shine as their story or
+# the sequel's own of the kind has it (Terror Blade and Dag's Dagger the mind's violet, Hornblade and
+# Blackmace the green, the Cahulaks +1 the fire as the sequel's cahulaks; fire is no default); the rest
+# every other pixel in the
 # water's (the leather helm's and the Drake Armor's in the fire's), tinted with their own colour
 # where it is green and shining in the green the game cycles (`shining`, GREEN). Tanelyv's chest
 # piece is object 2004 (its item names picture -2004; the Wyrm Temple's script 161 makes it with
@@ -779,12 +786,12 @@ TANELYV_CHEST = 2004
 SHINE: Tuple[Tuple[str, int, Callable[[Rows], Rows], Optional[int]], ...] = (
     ("Parting Staff", 30044, lambda r: glow(r, lambda p, x, y: 158 <= p <= 161, WATER), None),
     ("Chameleon Gloves", 30020, lambda r: glow(r, lambda p, x, y: 24 <= p <= 30 and (x + y) % 2 == 0, WATER), None),
-    # weapons: every other pixel of the blade or head in the fire colours
-    ("Hornblade", 2270, lambda r: glow(r, lambda p, x, y: (60 <= p <= 65 or p in (194, 195)) and (x + y) % 2 == 0, FIRE), None),
+    # weapons: every other pixel of the blade or head shining
+    ("Hornblade", 2270, lambda r: glow(r, lambda p, x, y: (60 <= p <= 65 or p in (194, 195)) and (x + y) % 2 == 0, GREEN), None),
     ("Cahulaks +1", 30003, lambda r: glow(r, lambda p, x, y: 210 <= p <= 213 and (x + y) % 2 == 0, FIRE), 2653),
-    ("Dag's Dagger", 30005, lambda r: glow(r, lambda p, x, y: p in BLADE_METAL and (x + y) % 2 == 0, FIRE), None),
-    ("Terror Blade", 2041, lambda r: glow(r, lambda p, x, y: 208 <= p <= 210 and (x + y) % 2 == 0, FIRE), None),
-    ("Blackmace", 30006, lambda r: glow(r, lambda p, x, y: p in BLADE_METAL and (x + y) % 2 == 0, FIRE), None),
+    ("Dag's Dagger", 30005, lambda r: glow(r, lambda p, x, y: p in BLADE_METAL and (x + y) % 2 == 0, MIND), None),
+    ("Terror Blade", 2041, lambda r: glow(r, lambda p, x, y: 208 <= p <= 210 and (x + y) % 2 == 0, MIND), None),
+    ("Blackmace", 30006, lambda r: glow(r, lambda p, x, y: p in BLADE_METAL and (x + y) % 2 == 0, GREEN), None),
     # armour and worn things: every other pixel of their brightest shades in the water's
     ("Shimmer Armor", 30014, lambda r: glow(r, lambda p, x, y: 134 <= p <= 138 and (x + y) % 2 == 0, WATER), None),
     ("Drake Armor", 30013, lambda r: glow(r, lambda p, x, y: 134 <= p <= 138 and (x + y) % 2 == 0, FIRE), None),
@@ -797,10 +804,30 @@ SHINE: Tuple[Tuple[str, int, Callable[[Rows], Rows], Optional[int]], ...] = (
     ("Living Cloak", 30022, lambda r: shining(r, lambda p, x, y: 69 <= p <= 73 and (x + y) % 2 == 0, LEAF_GREEN, GREEN), None),
     # jewellery and the orb: the gold or the gem
     ("Golden Torque", 30052, lambda r: glow(r, lambda p, x, y: 179 <= p <= 187 and (x + y) % 2 == 0, FIRE), None),
-    ("Light of Dawn", 30008, lambda r: glow(r, lambda p, x, y: p in (58, 66, 200) and (x + y) % 2 == 0, FIRE), 2654),
+    ("Light of Dawn", 30008, lambda r: glow(r, lambda p, x, y: p in (58, 66, 200) and (x + y) % 2 == 0, WATER), 2654),
     ("El's Ring", 30012, lambda r: glow(r, lambda p, x, y: p in (58, 66, 200) and (x + y) % 2 == 0, WATER), 2655),
     ("Orb of Knowledge", 31014, lambda r: glow(r, lambda p, x, y: 208 <= p <= 211, WATER), None),
+    # the game's magic items with only a pixel or two in a cycled run, a glint too small to see: every other
+    # pixel of their brightest shades in that run as well (ravglow gives the sequel's the same rule, so an
+    # item that crosses glows alike in both games: the user's, 2026-11-29)
+    ("Helm of Might", 1519, lambda r: brighter(r, (136, 137, 138, 140), GREEN), None),
+    ("Soulcrusher", 1607, lambda r: brighter(r, (61, 71, 72, 140, 213, 214, 215), GREEN), None),
+    ("Arrows +1, +2, +3", 2273, lambda r: brighter(r, (60, 65, 66, 146, 151, 152, 156), MIND), None),  # (one picture)
+    ("El's Drinker", 30001, lambda r: brighter(r, (161, 213, 214, 215, 216, 217), FIRE), None),
+    ("Balk's Staff", 30004, lambda r: brighter(r, (173, 185, 187), FIRE), None),
+    ("El's Shield", 30015, lambda r: brighter(r, (24, 56, 160), WATER), None),
+    ("Helm of Contemplation", 30019, lambda r: brighter(r, (212, 213, 215), MIND), None),
+    ("Quicksilver Glove", 30021, lambda r: brighter(r, (25, 26, 29, 30), GREEN), None),
+    ("Wand of Missiles", 31007, lambda r: brighter(r, (167, 168, 232), FIRE), None),
+    ("Wildwynd Wand", 31009, lambda r: brighter(r, (196, 200, 201), FIRE), None),
+    ("Necklace", 31011, lambda r: brighter(r, (19, 20, 235), FIRE), None),
+    ("Iron Necklace", 31012, lambda r: brighter(r, (23, 24, 233), FIRE), None),
 )
+
+
+def brighter(rows: Rows, colours: Tuple[int, ...], run: Tuple[int, ...]) -> Rows:
+    """ROWS with every other pixel (by x + y) of COLOURS in RUN, the cycled colours a weak glint is in."""
+    return glow(rows, lambda p, x, y: p in colours and (x + y) % 2 == 0, run)
 
 
 def new_chunks(chunks: gff.Chunks) -> gff.Chunks:

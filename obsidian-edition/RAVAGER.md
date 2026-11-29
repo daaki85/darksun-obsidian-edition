@@ -337,7 +337,11 @@ bigger character sheets) as it goes in (a game already running lists it from its
 - **[Magic items' icons](FEATURES.md#magic-items-icons)** shine in the sequel's shops too (they stood still on a
   shop's screen), and twelve of its own magic items that never shone now do as the others: Dragonsbane,
   the Toothed Club, the Chatchka +1, the Gloves +3, three magic armours, the Boots, the Amulet, the Ioun
-  Stone, the Necklace and the Rod.
+  Stone, the Necklace and the Rod; those with a glint of a pixel or two shine as the rest too. **An item both
+  games have glows in the same colour in each**, Shattered Lands' (its Mace +2, Gythka +3 and Dragonsbane the
+  water's blue, not fire; its magic arrows violet; its rings, gloves and Living Cloak as there), and what the
+  party brings across shines as it did (its own picture where the sequel's was a plain one: the Bow +2,
+  Tanelyv's arm and leg pieces, the Silk Armor, Soulcrusher).
 - **[See-through figures](FEATURES.md#see-through-figures)** in the sequel too: a party member hidden in shadows in
   a fight, and anyone invisible (unless the party detects invisibility), is drawn half see-through.
 - **[Preservers' first spells](FEATURES.md#preservers-first-spells) and [psionic powers at
@@ -354,8 +358,10 @@ Wake of the Ravager has no short sword at all and no magic pick, and few magic g
 staff slings and polearms. The mod adds 14 magic weapons, +1 to +3, plain-named as the game's own,
 and puts the 15 plain items the mod brought to Shattered Lands (bone, metal and obsidian short swords,
 daggers, maces, axes, great axes, picks, polearms, cahulaks and the Bone Helm) in the sequel's shops,
-on its people and in its chests. Pictures are Shattered Lands', from your copy; the magic ones have a
-few fire-coloured pixels, which don't shimmer as Shattered Lands' do.
+on its people and in its chests. Pictures are Shattered Lands', from your copy; the magic ones shimmer
+as Shattered Lands' do, in the colour the sequel gives its own of the kind (the great axes violet, the
+cahulaks fire, the staff slings the water's blue) or spread among the four (short swords green, violet
+and blue, picks violet, green and blue), never fire by default.
 
 | Item | Where |
 |---|---|

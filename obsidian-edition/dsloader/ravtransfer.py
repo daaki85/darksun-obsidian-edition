@@ -184,7 +184,13 @@ SL_SCORE_POWERS, WOTR_SCORE_POWER = range(250, 256), 0x140
 # (831) and the Belt of Might (STR at least 24) a leather chest piece (810). The Loader's transfer gives them
 # the sequel's Helm +1 of STR +1 (844, its plus the save's: none) and its Belt of STR 24 (836), the save's +0Eh
 # kept (ITEM_RUNS), as Shattered Lands has them (the user's, 2026-11-28: both games alike).
-PAIR_FIXES = {1519: 844, 30017: 836}
+# ITEMS.BIN gives the Helm of Contemplation (its power 7, its type a helm) a Brigandine Armor chest piece (811): the
+# sequel's Helm of the same power is 837.
+PAIR_FIXES = {1519: 844, 30017: 836, 30019: 837}
+# SSI's pairs the Loader makes an object of its own for instead (as for an item the sequel lacks), so the item
+# keeps its own picture and shine (2026-11-29): Soulcrusher, which ITEMS.BIN gives the sequel's Axe +1, as it
+# does Shattered Lands' Axe +1 (one picture can't shine in both their colours); and see loader_pairs.
+PAIR_DROPS = frozenset((1607,))
 
 
 def item_spell(rec: bytes, spells: Mapping[int, int]) -> int:
@@ -627,6 +633,26 @@ def weapon_pairs(sequel: Sequel, sl_objects: Chunks, sl_table: bytes, table: byt
     return out
 
 
+def loader_pairs(sequel: Sequel, sl_objects: Chunks, sl_table: bytes, table: bytes) -> Tuple[Dict[int, int], Dict[int, int]]:
+    """The pairs the transfer gives: SEQUEL's weapon_pairs and PAIR_FIXES, but those it makes its own object for:
+    PAIR_DROPS, and a Shattered Lands magic item whose sequel object is plain (no plus, no power: SL's Bow +2
+    a plain Bow, Tanelyv's arm and leg pieces plain Chain Armor, the Silk Armor +2 a plain Brigandine Armor),
+    so the item crosses in its own picture, shining as it does in Shattered Lands (the user's: the same
+    item glows alike in both games, 2026-11-29). And all of them, the dropped too, for the made items'
+    types (ravitems.type_map: Tanelyv's pieces chain armour's)."""
+    from . import ravitems
+    typed = {**weapon_pairs(sequel, sl_objects, sl_table, table),
+             **{sl: w for sl, w in PAIR_FIXES.items() if ("RDFF", w) in sequel.objects}}
+    pairs = {}
+    for sl, w in typed.items():
+        a, b = ravitems._first_record(sl_objects, sl), ravitems._first_record(sequel.objects, w)
+        if sl in PAIR_DROPS or (a is not None and b is not None and ravitems.sl_magic(a)
+                                and not ravitems.sequel_magic(b)):
+            continue
+        pairs[sl] = w
+    return pairs, typed
+
+
 def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: str) -> Tuple[Sequel, List[Tuple[int, str]]]:
     """SEQUEL with the Loader's objects for the party's items it lacks (ravitems), made from the
     Shattered Lands in SL_DIR and the sequel in FOLDER, and kept in DOS_DIR's ADDED_FILE with the earlier
@@ -654,8 +680,8 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
     gpl = read(os.path.join(sl_dir, "GPLDATA.GFF"))
     sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
     table = ravager.mod_types_table(ravager.materialled_table(sequel.objects[ravager.TYPES_CHUNK]))
-    sequel = sequel._replace(counterparts={**weapon_pairs(sequel, sl_objects, sl_table, table),
-                                           **{sl: w for sl, w in PAIR_FIXES.items() if ("RDFF", w) in sequel.objects}})
+    pairs, typed = loader_pairs(sequel, sl_objects, sl_table, table)
+    sequel = sequel._replace(counterparts=pairs)
     need = lacking(save, sequel)
     kept = ravager.read_added(dos_dir)
     names_text = kept.get(ravitems.NAMES_CHUNK, b"")
@@ -673,7 +699,7 @@ def with_added(save: Chunks, sequel: Sequel, sl_dir: str, folder: str, dos_dir: 
         regions = ravitems.region_palettes(folder)
         names = ravitems.Names(sl_names, resources[("TEXT", 1000)],
                                [n for n in names_text.split(b"\n") if n])
-        types = ravitems.type_map(sequel.counterparts, sl_objects, sequel.objects)
+        types = ravitems.type_map(typed, sl_objects, sequel.objects)
         numbers = [r.number for k, v in added.items() if k[0] == "RDFF" for r in dataitems.records(v)[0]]
         new_pairs, chunks, failed = ravitems.make(need, sl_objects, sequel.objects, types, names, sl_palette,
                                                   ravitems.stable_colours(resources, regions), table,

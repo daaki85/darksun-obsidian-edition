@@ -187,8 +187,10 @@ class CopyTests(unittest.TestCase):
         chunks[("BMP ", 40)] = plain
         new = icons.new_chunks(chunks)
         copies = sum(1 for k in new if k[0] == "BMP " and k[1] >= icons.BOX_SMALL and k[1] < icons.BOX_SMALL + len(icons.BOX_TALL))
+        shone = {obj for _, obj, _, _ in icons.SHINE if ("OJFF", obj) in chunks}  # (the Necklace: SHINE's too)
+        self.assertEqual(shone, {31011})
+        new.pop(("BMP ", 40))  # (... its own picture, here the plain one's, made to shine)
         self.assertEqual(len(new), 3 * len(icons.ICONS) + copies)  # (and the item box's copies of the tall ones)
-        self.assertNotIn(("BMP ", 40), new)  # (the plain picture kept)
         for name, number, obj, icon, _ in icons.ICONS:
             self.assertEqual(struct.unpack_from("<H", new[("OJFF", obj)], icons.OJFF_ICON)[0], icon)
             self.assertEqual(new.get(("BMP ", obj)), chunks.get(("BMP ", 0x10000 - number)))
@@ -197,7 +199,7 @@ class CopyTests(unittest.TestCase):
                  for name, _, _, icon, _ in icons.ICONS if "Ring" in name]
         self.assertLessEqual(rings[0], set(icons.VIOLET) | set(icons.WATER))  # Pehtucl's: violet, shining
         self.assertTrue(rings[0] & set(icons.WATER))
-        self.assertLessEqual(rings[1], set(icons.FIRE))  # the arena's
+        self.assertLessEqual(rings[1], set(icons.WATER))  # the arena's: the water's, not the fire by default
         ids = [k for k in new if k[0] == "BMP "]
         self.assertEqual(len(ids), len(set(ids)))  # no icon numbered as another's map picture
 
