@@ -9,7 +9,9 @@ starts. Each is known by name, race and classes together.
 - With weapon specialization: their weapon kinds, matching what they carry. Gerakis (a
   half-giant gladiator) the long sword and the gythka, with the half-giants' rule his club a
   bone gythka, in the same hand: a two-handed weapon beside a one-handed one (the long sword
-  weighs 20, the gythka 120: one heavy weapon, as the game allows). K'ratchek (a fighter,
+  weighs 20, the gythka 120: one heavy weapon, as the game allows); then the gythka goes to the
+  right hand, the weapon hand, and the long sword to the left (the user's ask, 2026-11-29: the
+  game starts him with the sword in the right, the club in the left). K'ratchek (a fighter,
   druid and psionicist) the chatkcha, the one weapon she has. Cermak (a gladiator who became a
   preserver) the long sword and the axe, which count once his gladiator levels do again.
 - With kits: Cermak an Arcanist (his preserver class's kit; none for his gladiator class), with
@@ -146,6 +148,38 @@ def club_to_gythka(gd: GameData, member: int, name: str) -> List[str]:
     return []
 
 
+def gythka_hand(gd: GameData, member: int, name: str) -> List[str]:
+    """Gerakis's gythka (the club made one, club_to_gythka) in the right hand, the weapon hand
+    (the one the attacks a round are counted for), and the long sword the game starts him with
+    there in the left: the user's ask, 2026-11-29. Nothing if the gythka isn't in the left hand;
+    ItemsBusy if the game's lists can't take the move (tried again next pass, as it was)."""
+    from . import itemgate, pickpocket, ring, startgear
+    owned = list(gd._worn(member))
+    at = lambda slot: next(((i, item) for i, item, _ in owned if item[game.ITEM_SLOT] == slot), None)
+    right, left = at(startgear.RIGHT), at(startgear.LEFT)
+    gythka = lambda found: found is not None and struct.unpack_from("<H", found[1], game.ITEM_TYPE)[0] == game.GYTHKA_TYPE
+    if not gythka(left) or gythka(right):
+        return []
+    if right is None:
+        if not pickpocket.place(gd, member, left[0], startgear.RIGHT):
+            raise itemgate.ItemsBusy(f"{name}'s gythka: the game's item lists moved")
+        return [f"{name}'s gythka goes to the right hand, the weapon hand."]
+    cell = pickpocket.free_cell(gd, ring.Items(gd), member)
+    if cell is None:
+        return []
+    if not pickpocket.place(gd, member, right[0], cell):
+        raise itemgate.ItemsBusy(f"{name}'s weapons: the game's item lists moved")
+    if not pickpocket.place(gd, member, left[0], startgear.RIGHT):
+        pickpocket.place(gd, member, right[0], startgear.RIGHT)  # (as it was)
+        raise itemgate.ItemsBusy(f"{name}'s weapons: the game's item lists moved")
+    if not pickpocket.place(gd, member, right[0], startgear.LEFT):
+        pickpocket.place(gd, member, left[0], startgear.LEFT)  # (as it was)
+        pickpocket.place(gd, member, right[0], startgear.RIGHT)
+        raise itemgate.ItemsBusy(f"{name}'s weapons: the game's item lists moved")
+    other = gd.item_name(struct.unpack_from("<H", right[1], game.ITEM_NAME)[0])
+    return [f"{name}'s gythka goes to the right hand, the weapon hand, and the {other} to the left."]
+
+
 def take_armour(gd: GameData, member: int, name: str) -> List[str]:
     """Plain armour (not a shield) taken from MEMBER, as many pieces as there are. ItemsBusy if
     the game's lists moved under a piece (the step tried again, for what is left, next pass)."""
@@ -247,7 +281,7 @@ def ready(gd: GameData, rules: int, done: Set[Tuple[str, str]], starting_gear: b
         steps = []
         steps.append(("kinds", set_kinds))
         if name == "Gerakis" and rules & game.RULE_HALF_GIANT:
-            steps.append(("gythka", club_to_gythka))
+            steps += [("gythka", club_to_gythka), ("gythka hand", gythka_hand)]
         if name == "Cermak" and rules & game.RULE_KITS:
             steps.append(("kit", set_kit))
         if name in OWN_LINES and rules & game.RULE_KITS:

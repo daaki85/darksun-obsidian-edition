@@ -759,6 +759,16 @@ of its own beside the shared one**: its own display and work folder, never `:55`
 - **Where the party's figures are**: `memberpos.py N` out of a fight gave the leader's place for
   every member: find the figure on a shot. In a fight it gives member N's figure on the screen, and
   can miss a figure in a crowd (about 12 pixels higher opened the END menu): check a shot first.
+- **A member drawn into someone** (2026-11-29, logs/2026-11-29-party-formation-npc-feet.md): out of a fight the
+  members walk to squares worked out from the leader's, and since the fix (DEVELOPMENT-SCREENS.md, "Members kept
+  off a creature's feet") every square under a creature's feet counts as taken. `onfeet.py [--rav] SECONDS`
+  reports any member resting on one; walk the leader round the creature (`walkto.py` in SL, the arrow keys in
+  the sequel) and run it after each leg. A member walking back and forth between two squares (its feet
+  changing every second while the leader stands) is a goal that keeps changing: watch the goals (SL
+  3972h:08A6h, Ravager 4759h:08A3h in a load-relative image; DS less 4356h-3972h, or DGROUP_GAP-3F49h in
+  Ravager), 13h bytes a creature, x, y and the mode (0Fh: walking to it). In `ravager-roost` the leader is
+  party object 2 and object 1 is an empty slot that is never drawn: tools taking the first object on screen
+  as the leader (ravgo.py) read the wrong one.
 - **Timing a walk**: `walktime.py N X Y [DIR]` (about 0.07 s a step, see-through or not; for frames,
   crops of `import` grabs, 120,50 70x70, tiled with montage).
 
@@ -776,7 +786,9 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   `gd.combatants()`, his place at DS:669Dh + 32n), and when he is on screen and near, `pointer.py
   look`: the eye pauses the game, so he stops. A slow press on his figure (about 12 pixels above
   his feet; a red eye means bare floor) opens the Look box; its first button (left, about 188,158
-  when the box is low) talks. Escape doesn't close a creature's Look box: its fourth button (the
+  when the box is low; 148,166 for the Warren Chief's, low in the middle) talks. Someone who doesn't
+  walk to the party may answer the walk arrow with NO PATH FROM HERE even from beside them: Talk in
+  the Look box works (logs/2026-11-29-recompiled-sewers.md). Escape doesn't close a creature's Look box: its fourth button (the
   plain rectangle at its bottom right, about 245,115 for a box at 171-263, 49-124) does, and the
   mod's whole description of a monster then comes in the dialogue window (Continue, 24,157). A YES/NO question first: Y or N.
 - **The Trustee's pocket** (his talk's "(PICK THE TRUSTEE'S POCKETS)"): offered only if the one
@@ -1031,6 +1043,11 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   portrait goes to that member. A mod item's box shows its name only with the dice log attached (`ravdice.py`:
   DSCLOG2's ITEM_NAMES come with it), so `ravload.sh` alone shows a blank name line. A thri-kreen's arm slot
   refuses bracers ("THRIKREEN CAN'T USE"); `ravlevel.py set` (race 1) for a test of a druid's.
+- **Which hand holds what** without opening the screen (logs/2026-11-29-gerakis-gythka-hand.md):
+  `itemlists.py` prints each member's lists as (item, slot, type); slot 3 is the right hand (the weapon hand,
+  where the inventory's DAM line shows the 1.5x of a gladiator's attacks), 10 the left, 2 the missile. In the
+  sequel `ravitems.py N` (the new game's Gerakis is combatant 3). For a docs picture use `shot.sh` (the
+  game's own 320x200): a 320x240 window grab squeezed back to 200 rows garbles the panel's text.
 - **The inventory screen's places** (from hovering: the name shows in the bar at the bottom; the
   ones used): ammo (66,26), missile (66,48), arm (66,70), right hand (66,92); chest (173,70), left
   hand (173,92), legs (173,128); **the feet** (174,147) (logs/2026-11-09-silent-labels.md; a
@@ -1091,6 +1108,21 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
 - **Items changed in memory** (an item turned into another, a held item rewritten, an item's icon,
   a figure's glow and outfit): `itemedit.py`, `setitem.py`, `sprites.worn` and the item records'
   fields, in [items in memory](RESEARCH-MEMORY.md#items-in-memory).
+- **An item lying on the map, and using one on a thing** (logs/2026-11-29-recompiled-sewers.md,
+  the bone crank): a look click on the item puts it on the pointer (DS:11B8h 3; it leaves the map),
+  and I with a click on a pack cell keeps it. **Never change the pointer's mode in memory with an
+  item on it** (`pointer.py walk` from 3 lost the crank: on no map, in no pack). To use it on a
+  thing (a key item on a wheel or a door): DROP it (213,134) at the leader's feet beside the thing,
+  look-click it again (3), then click the thing's box (in mode 3 the finder tests boxes only, no
+  pixels). A wrong use gives no message at all; one too far says "X cannot reach the ...". The item
+  taken from the pack and carried back to the map (the inventory's button 300,188) did nothing on
+  the wheel, and the thing's own look box Use runs its plain script. The script that answers a use
+  is in the region's MAS script: op 112 (item, object, address, GPL script); `dsloader.gpl` decodes
+  it. The party's figures cover small things: walk aside before a click; **`underpointer.py X Y`**
+  lists what a click there would find, the first line the one it gets.
+- **Square triggers** (MAS op 106: column, row, width, height, address, script): a talk that starts
+  when the leader steps on a square (the Tari guard's gate, 936,984) wants the leader **on** it:
+  `route.py` may stop a square short, `walkto.py X Y` lands on it.
 - **Looting a body** (the user): the **look pointer** on the body's picture; the plain eye (not the
   red one) shows when it is over it. A body's map position isn't where its picture is drawn when
   others lie on it: move the pointer over the picture, beside the party (a body far off opened

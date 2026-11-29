@@ -1028,6 +1028,13 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("camera_still", 0x200B7, bytes.fromhex("8b1e6d42"), _site(230, 4)),
     Patch("party_spread", 0x70DA6, bytes.fromhex("c606fa1300"), _site(231, 5)),
     Patch("party_gather", 0x6A823, bytes.fromhex("c606fa1300"), _site(232, 5)),
+    # The party walking in formation (SL's formation_room, formation_in, formation_out: DSCLOG2's FORMATION_SITE
+    # 105, FORMATION_IN 106, FORMATION_OUT 107, the tail's): the squares under a creature standing between
+    # squares (Reyhan in the Roost: a member was drawn into him) taken while the routine runs, and its "mov
+    # byte [442h],1" once a member's goal is chosen, a member sent to the leader's square given a free one.
+    Patch("formation_room", 0x24557, bytes.fromhex("c606420401"), _site(105, 5)),
+    Patch("formation_in", 0x23F82, bytes.fromhex("8b7e06"), _site(106, 3)),
+    Patch("formation_out", 0x245A9, bytes.fromhex("83fe047d03"), _site(107, 5)),
     Patch("pace_pass", 0x21AB6, bytes.fromhex("9ab92b"), _site(233, 3)),
     Patch("pace_draw", 0x21AFA, bytes.fromhex("9a7814"), _site(234, 3)),
     # Shattered Lands' shadows cast by the walls, drawn into the floor (DSCLOG2's WALL SHADOWS): the

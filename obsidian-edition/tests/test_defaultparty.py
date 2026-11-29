@@ -52,6 +52,7 @@ class DefaultPartyTests(unittest.TestCase):
         with mock.patch("dsloader.tools.new_game", return_value=new), \
                 mock.patch.object(dp, "set_kinds", stub("kinds")), \
                 mock.patch.object(dp, "club_to_gythka", stub("gythka")), \
+                mock.patch.object(dp, "gythka_hand", stub("gythka hand")), \
                 mock.patch.object(dp, "take_armour", stub("armour")), \
                 mock.patch.object(dp, "learn", stub("armor spell")), \
                 mock.patch.object(dp, "set_kit", stub("kit")), \
@@ -65,7 +66,7 @@ class DefaultPartyTests(unittest.TestCase):
         class restrictions always on); the gythka with the half-giants' switch, the kit and their
         own features with the kits'."""
         calls, _ = self.ready(game.RULE_HALF_GIANT)
-        self.assertEqual(calls, [("Gerakis", "kinds"), ("Gerakis", "gythka"), ("K'ratchek", "kinds"),
+        self.assertEqual(calls, [("Gerakis", "kinds"), ("Gerakis", "gythka"), ("Gerakis", "gythka hand"), ("K'ratchek", "kinds"),
                                  ("Cermak", "kinds"), ("Cilla", "kinds"), ("Cilla", "armour"), ("Cilla", "armor spell")])
         calls, _ = self.ready(0)  # (no gythka without the half-giants' rule)
         self.assertEqual(calls, [("Gerakis", "kinds"), ("K'ratchek", "kinds"), ("Cermak", "kinds"),
@@ -159,6 +160,40 @@ class DefaultPartyTests(unittest.TestCase):
         self.assertTrue(self.ready(game.RULE_RESTRICT, done)[0])
         self.assertEqual(self.ready(game.RULE_RESTRICT, done)[0], [])
         self.assertEqual(self.ready(game.RULE_RESTRICT, new=False)[0], [])
+
+
+class GythkaHandTests(unittest.TestCase):
+    """Gerakis's gythka to the right hand (the weapon hand), the long sword to the left."""
+
+    def run_hands(self, right_type, left_type, cell=40):
+        from dsloader import startgear
+        def item(type_, slot):
+            rec = bytearray(game.ITEM_SIZE)
+            rec[game.ITEM_TYPE:game.ITEM_TYPE + 2] = type_.to_bytes(2, "little")
+            rec[game.ITEM_SLOT] = slot
+            return bytes(rec)
+        worn = [(7, item(right_type, startgear.RIGHT), None), (9, item(left_type, startgear.LEFT), None)]
+        slots = {7: startgear.RIGHT, 9: startgear.LEFT}
+        gd = mock.Mock(_worn=lambda member: worn, item_name=lambda n: "Long Sword")
+        place = lambda gd_, member, index, slot: slots.__setitem__(index, slot) or True
+        with mock.patch("dsloader.pickpocket.place", side_effect=place), \
+                mock.patch("dsloader.pickpocket.free_cell", return_value=cell), \
+                mock.patch("dsloader.ring.Items"):
+            lines = dp.gythka_hand(gd, 0, "Gerakis")
+        return slots, lines
+
+    def test_swapped(self):
+        from dsloader import startgear
+        slots, lines = self.run_hands(0x01, game.GYTHKA_TYPE)
+        self.assertEqual(slots, {7: startgear.LEFT, 9: startgear.RIGHT})
+        self.assertEqual(lines, ["Gerakis's gythka goes to the right hand, the weapon hand, and the Long Sword to the left."])
+
+    def test_left_alone(self):
+        """Already in the right hand, or no gythka in the left (the club, without the half-giants' rule)."""
+        from dsloader import startgear
+        for right, left in ((game.GYTHKA_TYPE, 0x01), (0x01, dp.CLUB_TYPE)):
+            slots, lines = self.run_hands(right, left)
+            self.assertEqual((slots, lines), ({7: startgear.RIGHT, 9: startgear.LEFT}, []))
 
 
 class CillaFigureTests(unittest.TestCase):

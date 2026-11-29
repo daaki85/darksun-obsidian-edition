@@ -70,17 +70,36 @@ def build(source, folder=DOS):
     return exe, symbols
 
 
-def source_lines(path):
-    """(file, line number, label or None, code without its label and comment), the includes in place."""
+def source_lines(path, macros=None):
+    """(file, line number, label or None, code without its label and comment), the includes in place, and
+    each macro of no arguments (shared_routines.inc's SHARED_name) where it is used, not where it is
+    defined: a shared routine is in the tail in one helper and in the image in the other."""
     folder = os.path.dirname(path)
+    macros = {} if macros is None else macros
     with open(path, errors="replace") as f:
         text = f.read().split("\n")
+    body = None
     for n, line in enumerate(text, 1):
+        code = line.split(";")[0]
+        m = re.match(r"\s*%macro\s+(\w+)\s+0\s*$", code)
+        if m:
+            body = macros[m.group(1)] = []
+            continue
+        if body is not None:
+            if re.match(r"\s*%endmacro\b", code):
+                body = None
+            else:
+                label = LABEL.match(code)
+                body.append((os.path.basename(path), n, label.group(1) if label else None, LABEL.sub("", code)))
+            continue
         m = re.match(r'\s*%include\s+"([^"]+)"', line)
         if m:
-            yield from source_lines(os.path.join(folder, m.group(1)))
+            yield from source_lines(os.path.join(folder, m.group(1)), macros)
             continue
-        code = line.split(";")[0]
+        m = re.fullmatch(r"\s*(\w+)\s*", code)
+        if m and m.group(1) in macros:
+            yield from macros[m.group(1)]
+            continue
         label = LABEL.match(code)
         yield os.path.basename(path), n, label.group(1) if label else None, LABEL.sub("", code)
 

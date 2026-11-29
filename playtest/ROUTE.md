@@ -281,3 +281,7 @@ map position. Nothing is built for it yet.
   no water, jug or waterskin on the screens seen during the Defilers' fight. The furniture survey also found no drinking-water source among the listed pieces. [Pyramid rooms and cabinet passage](logs/2026-11-28-ravager-pyramid-furniture.md)
 - Shattered Lands, the sewers (28h, 2026-11-29, logs/2026-11-29-recompiled-sewers.md): the entry rooms and
   Churrr's: no water, jug or waterskin seen; the dry sewer drain on the entry room's north wall gave a shell.
+  Mikquetzl's temple, the bone crank's wheel room (its chest: no water) and the Warren Chief's rooms and the
+  Skull Temple: none seen either. The party carries an **Empty Water Pot** (Cromwell's pack since the pens), and
+  the walkthrough has a fire ring to rest at north of the chief, and later a container of water to fill liquid
+  holders at, not reached yet.

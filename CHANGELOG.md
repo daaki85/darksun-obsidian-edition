@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: Gerakis starts with the gythka in his weapon hand** (branch `claude/gerakis-gythka-main-hand`). The
+owner's ask: Shattered Lands' own party's Gerakis (his club made a bone gythka with the half-giants' rule) now has the
+gythka in the right hand, the one the attacks a round count for (1.5x on its DAM line), and the long sword in the
+left, in a new game. Wake of the Ravager's Gerakis carries two long swords, no gythka: nothing to change there.
+Played (playtest/logs/2026-11-29-gerakis-gythka-hand.md); `docs/default-party-gerakis.png` retaken.
+
 **Entries missing from this section until now** (merged 2026-11-29 with no entry), each in short:
 - **Fixed: nine bugs of the original games, found from Shattered Lands Enhanced's list** (#395, #401;
   `reports/enhanced-kept-bugs-2026-11-29.md`). In both games: after a free attack the game looked up another
