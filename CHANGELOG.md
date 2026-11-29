@@ -59,6 +59,12 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the online manual from `obsidian-edition`, and the sequel's items as deep as Shattered Lands'** (branch
+`claude/ravager-items-creatures-manual`). The online manual was built from `main` (26 November: no Wake of the
+Ravager page, items or creatures); `.github/workflows/pages.yml` now publishes it from `obsidian-edition` on every
+push (Pages' source set to GitHub Actions). ITEMS gains the sequel's magic weapons by weapon spec and its plain
+armour's AC, as Shattered Lands' lists have.
+
 **Docs: the manual caught up with 2026-11-29's changes** (branch `claude/manual-tonights-changes`). FEATURES'
 outfits paragraph no longer says the sequel's figures lack the worn gear; the outfit gallery's ten magic gear
 loops re-rendered (`prototypes/magicgearreview.py`, fixed for `files.find_file`), so Inixhide, the Boots of Speed
