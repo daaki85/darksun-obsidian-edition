@@ -410,8 +410,8 @@ The mod's rule is that both games get each change. These are the parts of the mo
 and the sequel does not yet, each checked against the Loader's code (2026-11-28):
 
 - **[What the party wears](FEATURES.md#what-the-party-wears)**: the party wears its class outfits on the map and in a fight
-  (2026-11-27), but not yet its worn gear over them, a second member with the same figure (they share the first's
-  picture), nor the hair greying with [age](FEATURES.md#ages-and-magical-aging). The party column's and the creation
+  (2026-11-27) and its worn gear over them, magic gear glinting (2026-11-29), but not yet a second member with the
+  same figure (they share the first's picture, outfit and gear), nor the hair greying with [age](FEATURES.md#ages-and-magical-aging). The party column's and the creation
   screen's small figures wear the outfits too.
 - **[Kits](KITS.md#in-wake-of-the-ravager)**: the Wanderer's half damage from fire and cold (its +3 saves
   and AC are there), and the Shinobi's READ LANG. line on the Effects screen.

@@ -173,6 +173,12 @@ shows none. After a change to the names' places, move the dos folder's RAVITEMS.
 objects keep the name numbers they were made with). In the title menu the pointer may not follow `ravclick.py` at
 first: an `xdotool mousemove 510 405 click 1` on the window (640x480 at 192,184) wakes it.
 
+**The party's worn gear on the figures** (2026-11-29, logs/2026-11-29-ravager-worn-gear.md): the dresser draws it once the dice log
+is attached (`ravdice.py` with `RAV_NO_SAVES=1`), within seconds, on the map and in a fight. To render a look offline, use
+`ravdress.Sources.from_files(SL, WOTR).pictures(obj, role, gear, armour)`, with gear from `ravdress.worn` between
+`ravlog.apply_layout()` and `restore_layout()` (the sequel's item fields), in RESOURCE.GFF's PAL 1000. The sequel's armour
+types 1-5 are SL's arm pieces, 30-34 its chest pieces and 62-66 its leg pieces (`ravdress.gear_types`).
+
 **The Loader's transfer and the party in the sequel** (2026-11-22, logs/2026-11-22-ravager-transfer-items.md):
 `python -m dsloader.ravtransfer SAVE.SAV RAVFOLDER [SL_FOLDER DOS_FOLDER]` on a copy of `$WORK/rav`
 (its roster first reset from `__support/save/CHARSAVE.GFF`; with the two folders, the items the sequel

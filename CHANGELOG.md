@@ -59,6 +59,13 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: worn gear on Wake of the Ravager's party figures** (branch `claude/ravager-worn-gear`). The sequel's dresser
+(`ravdress.RavDresser`) now draws what each figure's first member wears over the class outfit, as Shattered Lands'
+Dresser does (`spritegear.armed`, by code: no new art): the sequel's worn items read through the dice log's rebound
+item fields (`ravdress.worn`), each sequel type read as Shattered Lands' of its kind and material (`gear_types`), a
+magic item's glint in its icon's colour, kept cycling in the sequel's run of that colour (`Colours`). Played in the
+Tyr street and the Draxans' ambush (`playtest/logs/2026-11-29-ravager-worn-gear.md`).
+
 **Changed: no magic item glows fire by default** (branch `claude/magic-glow-playcheck`). The fire left in both
 games' glows was the Loader's own choice, not the games': about 30 of the Loader's magic items (Kreenfang,
 Thornwall, Gutterknot, Deepbiter, Inixhide, Glasshewer, Linebreaker, Gutterward, Dunesong, the Terror Blade,
