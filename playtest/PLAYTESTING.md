@@ -1641,6 +1641,14 @@ For an outfit review with the loader detached, stage the walking and fighting ch
   glow's hue that change. In `fountain-user`, items written with `setitem.py` before the ambush's
   speech is clicked are in hand for the fight: Jenna (member 1; her slot-10 weapon at the
   inventory's 173,92, her chest at 173,70), Seneca (member 3: the 4th portrait, 22,160).
+- **A shimmer across many items at once** (logs/2026-11-29-magic-glows.md): a burst of grabs (`ravburst.sh`, or
+  any numbered `$WORK/burst/NAME-N.png`) read with `cellshimmer.py NAME`: each 40-pixel cell that changes, with
+  the changing pixels' mean colour (blue, violet, green or fire tells the run). The inventory draws a picture once:
+  after a change to OBJEX, start the game again before judging it.
+- **SL heirlooms in the sequel for a look**: `heirsave.py IN.SAV OUT.SAV OBJ...` gives the save's party items
+  in turn (any object of the Loader's SL copy, its own items too), then the Loader's transfer
+  ([RESEARCH-RAVAGER-RECORDS.md](RESEARCH-RAVAGER-RECORDS.md)); a copy of `$WORK/rav` needs `CHARSAVE.GFF`
+  (from `saves/ravager-after-ambush`).
 - **`docs/look-box.png`** (logs/2026-11-17-ingame-doc-checks.md): the pens' Zombie (creature 21,
   map 1272,856, a room west of Kurzak's), the one creature in the saves' pens with a defence line
   (IMM POISON); none there has magic resistance (`monsters.monster_lines` for each creature shows

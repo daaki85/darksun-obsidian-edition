@@ -42,8 +42,8 @@ MATERIAL_COLOURS = {
 }
 FLAME = (248, 241, 242)  # the Flame Blade: the fire colours the game cycles
 # The Loader's named weapons (icons.which), their blades in their icons' colours: Kreenfang's two
-# in the fire colours, Shadowseeker's in night steel (dark blue-greys no region changes)
-BLADE_COLOURS: Dict[str, Tuple[int, int, int]] = {"Kreenfang": FLAME, "Shadowseeker": (17, 18, 21)}
+# in the green the game cycles (its icon's), Shadowseeker's in night steel (dark blue-greys no region changes)
+BLADE_COLOURS: Dict[str, Tuple[int, int, int]] = {"Kreenfang": (5, 1, 2), "Shadowseeker": (17, 18, 21)}
 # Any other magic weapon (a plus or a power: sprites.worn's MAGIC): its edge, the shape's lightest
 # cells, in the fire colours the game cycles, stepping along them, so it shimmers as its icon does
 MAGIC = "magic"

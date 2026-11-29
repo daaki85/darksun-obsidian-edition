@@ -19,7 +19,7 @@ obsidian great axe of its own. Here:
   17 and wear armour in one of 16), so the game makes them with the object.
 
 Their pictures are Shattered Lands' (the Loader's own icons, icons.new_chunks, made from the player's
-SEGOBJEX.GFF; the magic ones a few pixels of the blade or head in the fire colours, as the mod's
+SEGOBJEX.GFF; the magic ones a few pixels of the blade or head in a cycled run, as the mod's
 own), each colour the nearest of the sequel's stable ones (ravitems.picture): nothing from either game is
 in the repository. Each picture is an object of its own: the party transfer's number for the same
 Shattered Lands object (ravitems.own_object, so a transfer that brings one makes the same), or OWN_ICONS'
@@ -80,8 +80,8 @@ def _every_other(test):
     return lambda p, x, y: test(p, x, y) and (x + y) % 2 == 0
 
 
-def _fire(test):
-    return lambda rows: icons.glow(rows, test, icons.FIRE)
+def _shine(run, test):
+    return lambda rows: icons.glow(rows, test, run)
 
 
 # The plain items: (its key, Gear). The pictures: the Loader's Shattered Lands objects (icons.ICONS).
@@ -108,29 +108,31 @@ PLAIN: Dict[str, Gear] = {
 # Shattered Lands magic weapons of the same kind and material where there is one (Headsman's metal
 # great axe, Linebreaker's metal polearm, Thornwall's bone polearm, Emberlash's obsidian cahulaks,
 # Deepbiter's stone pick, Windlash's staff sling), else the plain one's, every other pixel of its blade
-# or head in the fire colours (a +3's whole blade).
+# or head in a cycled run (a +3's whole blade): never the fire by default (the user's ask, 2026-11-29), but
+# the colour the sequel's own of the kind shines in (its Great Axe's violet, its Cahulaks' fire), else one of
+# the four spread among the kind's (the short swords and picks, which the sequel hasn't).
 _PICK_METAL = set(icons.PICK_TO_METAL.values())
 _TEAL_BONE = set(icons.TEAL_TO_BONE.values())
 _CAHULAKS = range(210, 214)
 SEQUEL_STONE_PICK, SEQUEL_CAHULAKS, SEQUEL_STAFF_SLING = 79, 24, 98  # (the sequel's own types)
 MAGIC: Dict[str, Gear] = {
     "short sword +1": PLAIN["metal short sword"]._replace(
-        plus=1, value=MELEE_PLUS, picture=Picture(2427, _fire(_every_other(_blade)))),
+        plus=1, value=MELEE_PLUS, picture=Picture(2427, _shine(icons.GREEN, _every_other(_blade)))),
     "short sword +2": PLAIN["obsidian short sword"]._replace(
         plus=2, value=2 * MELEE_PLUS,
-        picture=Picture(2488, _fire(_every_other(lambda p, x, y: p in icons.BLADE or p in (208, 209, 210))))),
+        picture=Picture(2488, _shine(icons.MIND, _every_other(lambda p, x, y: p in icons.BLADE or p in (208, 209, 210))))),
     "short sword +3": PLAIN["metal short sword"]._replace(
-        plus=3, value=3 * MELEE_PLUS, picture=Picture(2427, _fire(_blade))),
+        plus=3, value=3 * MELEE_PLUS, picture=Picture(2427, _shine(icons.WATER, _blade))),
     "pick +1": PLAIN["metal pick"]._replace(
-        plus=1, value=MELEE_PLUS, picture=Picture(2510, _fire(_every_other(lambda p, x, y: p in _PICK_METAL)))),
+        plus=1, value=MELEE_PLUS, picture=Picture(2510, _shine(icons.MIND, _every_other(lambda p, x, y: p in _PICK_METAL)))),
     "pick +2": Gear(SEQUEL_STONE_PICK, b"PICK", 2 * MELEE_PLUS, 2, Picture(2496), 628),
     "pick +3": PLAIN["metal pick"]._replace(
-        plus=3, value=3 * MELEE_PLUS, picture=Picture(2510, _fire(lambda p, x, y: p in _PICK_METAL))),
+        plus=3, value=3 * MELEE_PLUS, picture=Picture(2510, _shine(icons.WATER, lambda p, x, y: p in _PICK_METAL))),
     "great axe +1": PLAIN["metal great axe"]._replace(plus=1, value=MELEE_PLUS, picture=Picture(2558)),
     "great axe +2": PLAIN["bone great axe"]._replace(
-        plus=2, value=2 * MELEE_PLUS, picture=Picture(2574, _fire(_every_other(lambda p, x, y: p in _TEAL_BONE)))),
+        plus=2, value=2 * MELEE_PLUS, picture=Picture(2574, _shine(icons.MIND, _every_other(lambda p, x, y: p in _TEAL_BONE)))),
     "cahulaks +1": Gear(SEQUEL_CAHULAKS, b"CAHULAKS", 11600, 1,
-                        Picture(0x10000 - 0xFB5C, _fire(_every_other(lambda p, x, y: p in _CAHULAKS))), 611),
+                        Picture(0x10000 - 0xFB5C, _shine(icons.FIRE, _every_other(lambda p, x, y: p in _CAHULAKS))), 611),
     "cahulaks +2": PLAIN["obsidian cahulaks"]._replace(plus=2, value=2 * MELEE_PLUS, picture=Picture(2676)),
     "polearm +1": PLAIN["metal polearm"]._replace(plus=1, value=MELEE_PLUS, picture=Picture(2570)),
     "polearm +2": Gear(80, b"POLEARM", 2 * MELEE_PLUS, 2, Picture(2572), 606),

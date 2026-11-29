@@ -300,8 +300,8 @@ after the `ns_list_` patches):
   no pixel in a cycled run** (a survey of OBJEX.GFF's item records with a plus or a power): the Loader's
   copy of OBJEX.GFF (`ravager.objects_fixed`, step `item_shine`) has their icons, each its object's own,
   with every other pixel of their blade, metal or brightest shades in a run (`dsloader/ravshine.py`: the
-  weapons and the Amulet's gold the fire's, the Chatchka violet, the Boots green, the rest the water's
-  blue-greys), written in Shattered Lands' kind of picture, which the sequel draws as its own. Saved games
+  weapons and the Amulet's gold the fire's, the Toothed Club green, the Chatchka violet, the Boots green,
+  the rest the water's blue-greys), written in Shattered Lands' kind of picture, which the sequel draws as its own. Saved games
   shine too (the icons are read from the copy). `RAV_SKIP=item_shine` (`playtest/ravstart.sh`) leaves them
   out: the control. Played:
   [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-26-ravager-shine.md).
@@ -348,6 +348,19 @@ after the `ns_list_` patches):
   Armor, the Fire Ruby...). Potions, fruit, doors, spellbooks and scrolls are left as both games have them.
   `RAV_SKIP=shine_match` leaves (2) and the sequel's (4) out. Tests: `tests/test_ravglow.py` (with both games:
   every paired item's colour checked in the copy).
+- **No magic item fire by default** (the user's ask, 2026-11-29: an earlier audit found too many of SL's in fire;
+  the user: SL's colour wins, but an item SL has from the sequel keeps the sequel's). A survey of the stock
+  pictures showed the fire left came from the Loader's own choices (`icons.ICONS`, `icons.SHINE`, `ravgear.MAGIC`,
+  `ravshine.SHINE`), not the games': each now takes its story's colour (fire kept for the burning, the drakes'
+  and gold: the Searing Blade, Emberlash, Nightsliver, Drakejaw, Headsman, the Burning Arrows, the
+  Drake Armor, the Golden Torque's gold), else the colour the sequel gives its own of
+  that item or kind (Blackmace the sequel's Mace's green, Light of Dawn its Rod's blue, the great axes violet,
+  the Cahulaks +1 and the mod's cahulaks fire as the sequel's), else one of the four spread among the kind's
+  (the short swords and picks, which the sequel hasn't). Where a game's own picture had a glint (the twelve weak
+  ones, El's Drinker, the rings), its colour is kept: it is SSI's. The sequel's own Javelin +2, Helm +1 and
+  Helm +3 shine in their own picture's colour (green, fire, fire: `ravicons.SWAPS`); the sequel's weapons the
+  Loader brought to SL keep the sequel's colour (`icons.RAVAGER_SHINE`, unchanged), and none crosses back into
+  a sequel object of another colour (`ravglow`'s pairs hold none of them).
 
 ## Worn items, the gladiator's armour and Psionic Blast
 
