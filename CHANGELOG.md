@@ -59,6 +59,14 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: faster starts (both games)** (branch `claude/faster-ravager-start`). The Loader made its copies of the
+game's data again at every start: Wake of the Ravager's took about 17 seconds before DOSBox opened (its portraits
+made smaller, its party figures redrawn, its inventory pictures), Shattered Lands' about 2. A copy is now kept from
+the last start while nothing it is made from has changed (the game's data files, the mod's own files, the options,
+the party transfer's items), noted in `dos/PREPCACHE.JSON` (`prepcache.py`): a start after the first takes well
+under a second for either game. The first start, or one after a change, is quicker too (the sequel's portraits made
+smaller in half the time: about 12 seconds in all). The copies are byte for byte as before.
+
 **Changed: Bloodletter's curse (Wake of the Ravager)** (branch `claude/bloodletter-curse`). The Sorrows' sword now has the curse the clue book gives it, which its record never had: while it is in a hand its wielder's AC is 4 worse (no worse than 10). DSCLOG2's CURSED_AC at the AC function's end (PROBE_AC, beside the kits' AC; PROT_SCAN's new P_CURSED_AC); the owner's choice. Seen in play on the inventory (AC 4, 8, 4); test `test_ravprotect.CursedTests`.
 
 **Fixed: script bugs, round two (both games)** (branch `claude/script-bugs-round-two`). Wake of the Ravager: Kell's crystal sword and Elovan's drake-claw gloves counted their 24 hours in the mines' cart and lift station numbers (60, 70), so a ride in the mines put a craft's clock out and each hour of a craft moved the cart or the lift; each craft's hours are now numbers 161 and 162 (`ravscripts.CRAFT_CLOCKS`, test `test_craft_clocks`). Typos: 19 more in the sequel and 7 in Shattered Lands ("Veilled" in both, "definately", "mind flayes", "Freindly", "Petucl", three misspellings of Teaquetzl). The Sorrows (from the walkthrough's new pages): three bags lying in Under Tyr were the maze's worthless "Bag" item (object 3229), now coin bags in the Loader's copy of the region (`ravobjects.REGION_MENDS`, `RGN0452.GFF`, a new entry in DSCLOG2's copies table, COPIED bit 512; tool `playtest/ravcopied.py`); its chests (GPL 325) disarmed with pick pockets, now find/remove traps (`chest_disarm`), and their strength-15 lid now says it takes someone stronger. Bloodletter's missing power is left for the owner's choice. What else was read and left: `reports/script-bugs-round-two-2026-11-29.md`.

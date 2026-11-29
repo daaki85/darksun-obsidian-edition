@@ -2375,14 +2375,22 @@ def skipped(settings: dict) -> frozenset:
 
 def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] = None) -> Optional[str]:
     """Write DSUNLOG2.EXE and the RESOURCE.GFF, GPLDATA.GFF and OBJEX.GFF copies into DOS_DIR (the mod's new
-    items in OBJEX.GFF's with Shattered Lands' folder SL_DIR, their pictures'). Returns why the game can't be
-    patched, or None."""
+    items in OBJEX.GFF's with Shattered Lands' folder SL_DIR, their pictures'). The three GFF copies, the slow
+    ones, are kept from the last start when nothing they are made from has changed (prepcache). Returns why
+    the game can't be patched, or None."""
+    from . import prepcache, ravitems
     skip = skipped(settings)
+
+    def cached(copy: str, write, *extra) -> None:  # (built again only when what it is made from changed)
+        dest = os.path.join(dos_dir, copy)
+        prepcache.built(dest, prepcache.key((game_dir, sl_dir), copy, skip, *extra), lambda: write(dest))
     try:
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
-        write_resources(game_dir, os.path.join(dos_dir, RESOURCE_COPY), skip, sl_dir)
-        write_scripts(game_dir, os.path.join(dos_dir, SCRIPT_COPY), skip)
-        write_objects(game_dir, os.path.join(dos_dir, OBJECTS_COPY), skip, sl_dir)
+        cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
+        cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
+        # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
+        cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),
+               prepcache.file_stamp(os.path.join(dos_dir, ravitems.ADDED_FILE)))
         write_regions(game_dir, dos_dir, skip)
     except (RavagerError, gamepatch.PatchError, gff.GffError, OSError, struct.error) as e:
         return str(e)

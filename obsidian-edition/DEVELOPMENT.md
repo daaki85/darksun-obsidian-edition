@@ -91,7 +91,11 @@ them (`launch --ravager`).
 - **The Loader's copy**: a game data file (`SEGOBJEX.GFF`, `RESOURCE.GFF`, `GPLDATA.GFF`, a
   region's file) as the Loader writes it into `dos/`, with the mod's items, pictures, texts and
   script repairs; DSCLOG's `INT 21h` hook opens it in place of the game's. The game folder's own
-  files are never changed.
+  files are never changed. The slow copies (Shattered Lands' `SEGOBJEX.GFF` and `RESOURCE.GFF`, the
+  sequel's `RESOURC2.GFF`, `GPLDAT2.GFF` and `OBJEX2.GFF`) are kept from one start to the next while
+  nothing they are made from changes: `prepcache.py` keys each by the mod's own files, the game folders'
+  data files (size and time; the roster and saves left out), the switches and, for the sequel's objects,
+  the party transfer's `RAVITEMS.GFF`, in `dos/PREPCACHE.JSON`.
 - **Probe**: a patched place in DSUNLOG.EXE that calls DSCLOG through an interrupt vector of its
   own (`PROBE_X`, `VEC_X`).
 - **Site**: a patched place that shares a vector (`INT 98h`, `VEC_CR_SPELLS`) with a site number
@@ -390,6 +394,7 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `__init__.py` | the package, its `__version__` | [Making a release](#making-a-release) |
 | `__main__.py` | the command line, `python -m dsloader <command>` | [From a command prompt](#from-a-command-prompt) |
 | `launch.py` | starts the GOG release in DOSBox with the dice log: the config, the copies, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
+| `prepcache.py` | the start's slow copies kept from one start to the next while nothing they are made from changes (both games) | [Glossary: the Loader's copy](#glossary) |
 | `midiout.py` | the music device: where DOSBox sends the game's General MIDI music (the picture's lines are `launch.display_lines`) | [SCREENS: picture and music](DEVELOPMENT-SCREENS.md#picture-and-music) |
 | `gamepatch.py` | the patched game, DSUNLOG.EXE: `PATCHES` | [INTERNALS: the dice log](DEVELOPMENT-INTERNALS.md#how-the-dice-log-works) |
 | `dicelog.py` | the dice log: reads DSCLOG's ring and labels each roll; each pass's steps | [INTERNALS: the dice log](DEVELOPMENT-INTERNALS.md#how-the-dice-log-works) |
