@@ -1,6 +1,7 @@
-"""Inventory icons of the Loader's own for its items, made the way the game makes its magic
-items' (the Bloodwrath's is the obsidian long sword's with a few pixels in the colours the game
-cycles: 240-248, fire): from the plain item's icon.
+"""Inventory icons for the Loader's items. Many adapt a plain item the way the game turns an
+obsidian long sword into Bloodwrath, with fire cycling along its blade. The named weapons,
+shields and four bracer tiers in namedicons.py are drawn pixel by pixel. Each shimmers along
+its blade, knots, rim or fittings in the colour of its story.
 
 - the Short Sword: the metal long sword's, its blade four steps shorter, centred;
 - Inixhide (Legcrusher's Leather Chest Armor +1): the leather's brightest pixels in the green (an inix's hide);
@@ -255,8 +256,8 @@ CHAIN_TO_PLATE = {208: 210, 209: 211, 210: 213, 211: 214, 212: 215, 213: 216, 21
 LEATHER_TO_PLATE = {128: 210, 129: 211, 134: 212, 135: 213, 136: 214, 137: 215, 138: 216, 139: 217, 140: 217}
 
 
-def plate_icon(colours: Dict[int, int], bright: Tuple[int, ...]) -> Callable[[Rows], Rows]:
-    return lambda r: recolour(glow(r, lambda p, x, y: p in bright and (x + y) % 3 == 0, FIRE), colours)
+def plate_icon(colours: Dict[int, int], bright: Tuple[int, ...], stride: int = 3) -> Callable[[Rows], Rows]:
+    return lambda r: recolour(glow(r, lambda p, x, y: p in bright and (x + y) % stride == 0, FIRE), colours)
 
 
 # the Cloak and Boots of Elvenkind (worldgear.py): the Cloak's leather browns, by brightness, in a
@@ -314,7 +315,7 @@ def ashen_robe_icon(_rows: Rows = None) -> Rows:
 
 def veiled_robe_icon(_rows: Rows = None) -> Rows:
     """The Veiled Robe (robes.py): night blue, its panel and trim gold, violet glints."""
-    return robe_icon((17, 20, 23), (64, 65, 45), (37, 12, 36, 14))  # (violet and the water's shine)
+    return robe_icon((17, 20, 23), (64, 65, 45), (11, 12, 13, 14))  # water-cycle blue-violet glints
 
 
 def elven_cloak_icon(rows: Rows) -> Rows:
@@ -622,13 +623,13 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Warden's Chest", 0xFBF4, 2538, 2539, plate_icon(CHAIN_TO_PLATE, (213, 214))),
     ("Warden's Arms", 0xFBF3, 2540, 2541, plate_icon(CHAIN_TO_PLATE, (213, 214, 215))),
     ("Warden's Legs", 0xFBF2, 2542, 2543, plate_icon(CHAIN_TO_PLATE, (213, 215, 216))),
-    ("Warden's Helm", 0xFC03, 2544, 2545, plate_icon(LEATHER_TO_PLATE, (138, 139, 140))),
+    ("Warden's Helm", 0xFC03, 2544, 2545, plate_icon(LEATHER_TO_PLATE, (138, 139, 140), stride=2)),
     # the Cloak and Boots of Elvenkind (worldgear.py): the Cloak's and the Boots'
     ("Cloak of Elvenkind", 0xFBE3, 2546, 2547, elven_cloak_icon),
     ("Boots of Elvenkind", 0xFBE5, 2548, 2549,
      lambda r: shining(recolour(r, BOOTS_TO_ELVEN), lambda p, x, y: 53 <= p <= 56, LEAF, GREEN)),
     ("Boots of Speed", 0xFBE5, 2668, 2669,
-     lambda r: glow(recolour(r, BOOTS_TO_SPEED), lambda p, x, y: p in (221, 78) and (x + y) % 2 == 0, GREEN)),
+     lambda r: glow(recolour(r, BOOTS_TO_SPEED), lambda p, x, y: p in (77, 221, 78) and (x + y) % 2 == 0, GREEN)),
     # the Searing Blade (worldgear.py): the obsidian short sword's, its whole blade in the fire colours
     ("Searing Blade", 0xFC0B, 2550, 2551,
      lambda r: glow(shorter_blade(r), lambda p, x, y: p in BLADE or p in (208, 209, 210), FIRE)),

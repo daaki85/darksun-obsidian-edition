@@ -41,6 +41,27 @@ def ranged_gff(types):
 class PictureTests(unittest.TestCase):
     ROWS = [[None, 1, 2, None], [None] * 4, [3] * 4, [None, None, None, 4]]
 
+    def test_drawn_magic_items_have_traveling_highlights(self):
+        groups = (
+            (icons.GREEN, ("Gutterknot", "Thornwall")),
+            (icons.WATER, ("Gutterward", "Hayneedle")),
+            (icons.MIND, ("Glasshewer",)),
+            (icons.FIRE, ("Drakejaw", "Nightsliver", "Ironbulwark", "Bracers of Defense",
+                          "Bracers of Defense AC 5", "Bracers of Defense AC 4", "Bracers of Defense AC 2")),
+        )
+        draw = {name: make for name, _, _, _, make in icons.ICONS}
+        cycled = set(range(1, 16)) | set(range(240, 249))
+        for run, names in groups:
+            for name in names:
+                with self.subTest(name=name):
+                    rows = draw[name]([])
+                    highlights = [(x, y, p) for y, row in enumerate(rows)
+                                  for x, p in enumerate(row) if p in cycled]
+                    self.assertGreaterEqual(len(highlights), 4)
+                    self.assertGreaterEqual(len({p for _, _, p in highlights}), 2)
+                    for x, y, p in highlights:
+                        self.assertEqual(p, run[(x + y) % len(run)])
+
     def test_round_trip(self):
         chunk = icons.encode(self.ROWS)
         self.assertEqual(icons.decode(chunk), self.ROWS)
@@ -426,6 +447,25 @@ OBJECTS = os.environ.get("DSUN_OBJECTS")
 
 @unittest.skipUnless(OBJECTS and os.path.isfile(OBJECTS), "needs the game's SEGOBJEX.GFF (DSUN_OBJECTS)")
 class BoxTallInDataTests(unittest.TestCase):
+    def test_every_loader_magic_item_shimmers(self):
+        # Exempt only ordinary equipment. A newly registered icon is checked by default.
+        plain = {
+            "Short Sword", "Bone Helm", "Bone Short Sword", "Bone Axe", "Obsidian Short Sword",
+            "Obsidian Axe", "Great Axe", "Obsidian Mace", "Metal Dagger", "Metal Mace",
+            "Metal Great Axe", "Metal Pick", "Metal Polearm", "Metal Cahulaks", "Obsidian Cahulaks",
+            "Bone Great Axe", "Obsidian Great Axe", "Bone Dagger", "Great Sword", "Lotulis",
+            "Double Spear", "Trikal", "Javelin", "Darts", "Metal Great Sword", "Metal Lotulis",
+            "Metal Javelin", "Obsidian Lotulis", "Bone Great Sword",
+        }
+        with open(OBJECTS, "rb") as f:
+            pictures = icons.new_chunks(gff.read_gff(f.read()))
+        cycled = set(range(1, 16)) | set(range(240, 249))
+        for name, _, _, picture, _ in icons.ICONS:
+            if name not in plain:
+                with self.subTest(name=name):
+                    rows = icons.decode(pictures["BMP ", picture])
+                    self.assertGreaterEqual(sum(p in cycled for row in rows for p in row), 4)
+
     def test_every_tall_weapon_icon_in_box_tall(self):
         """In the copy as built: every weapon's icon (an item of a weapon kind's type in any
         RDFF, and the ICONS and SHINE items made from one) taller than the box's 16 is in

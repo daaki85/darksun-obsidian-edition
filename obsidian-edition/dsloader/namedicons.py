@@ -4,25 +4,28 @@
 INK = {
     '.': None, 'x': 208, 's': 210, 'S': 212, 'L': 215, 'W': 217,
     'k': 48, 'm': 49, 'M': 50,
-    'b': 129, 'r': 135, 't': 138, 'h': 141, 'a': 180, 'A': 185,
-    'o': 65, 'g': 66, 'i': 62, 'I': 63, 'v': 211,
+    'b': 129, 'r': 135, 't': 138, 'h': 141, 'a': 180, 'A': 65,
+    'o': 64, 'g': 45, 'i': 62, 'I': 63, 'v': 211,
 }
 
 
 def sprite(pattern, shine):
-    """Use two phases of the item's palette cycle for the marked highlights."""
-    ink = {**INK, "*": shine[1], "+": shine[3]}
-    return lambda _: [[ink[pixel] for pixel in row] for row in pattern]
+    """Walk the marked edge in the same diagonal phases as icons.glow."""
+    def draw(_):
+        return [[shine[(x + y) % len(shine)] if pixel == "*" else INK[pixel]
+                 for x, pixel in enumerate(row)] for y, row in enumerate(pattern)]
+    return draw
+
 
 
 GUTTERKNOT = (
     "...trb........",
-    ".t*otrr.......",
-    ".rrtttrb......",
-    ".vrttrrb+.....",
-    "vsbbrrrb......",
-    "kxxrttrr......",
-    ".rrrtrbb......",
+    ".t**trr.......",
+    ".*rtttrb......",
+    ".v*t*rrbS.....",
+    "vsbbr*rb......",
+    "kxxr*trr......",
+    ".rr*trbb......",
     "...bbbrtt.....",
     ".......brt....",
     "........btr...",
@@ -35,27 +38,27 @@ GUTTERKNOT = (
 DRAKEJAW = (
     ".....o..",
     ".s*Art..",
-    "ittrbb..",
-    ".Attxx..",
+    "*ttrbb..",
+    ".*ttxx..",
     ".IAtxt..",
-    "..I..t..",
+    "..*..t..",
     "......r.",
     "......rr",
     "......ba",
 )
 
 THORNWALL = (
-    "....iii.............................",
-    "...MiiiAaa..........................",
-    ".iiiiiiioo..........................",
-    ".IiAtthAiio.........................",
-    "iAAtk..thoAo........................",
-    "iAA.....hhio........................",
-    "it.......*ksbb......................",
-    "Ax.......x+xvvs.....................",
-    "Ax.......xbbavs.....................",
-    ".As.......xbxxb.....................",
-    ".kA........xrrtr....................",
+    "....*i*.............................",
+    "...*iii*aa..........................",
+    ".i*iiiii*o..........................",
+    ".*iAt*hAi*o.........................",
+    "*AA*k..tho*o........................",
+    "i*A.....hh*o........................",
+    "*t.......oksbb......................",
+    "Ax.......xSxvvs.....................",
+    "*x.......xbbavs.....................",
+    ".*s.......xbxxb.....................",
+    ".k*........xrrtr....................",
     "............rrtr....................",
     ".............brtt...................",
     "...............btta.................",
@@ -84,12 +87,12 @@ THORNWALL = (
 )
 
 GLASSHEWER = (
-    "...S....",
-    ".xkm....",
-    "Msxxx...",
+    "...*....",
+    ".*km....",
+    "*sxxx...",
     "*xxxa...",
     "xkxrr...",
-    ".mx.ba..",
+    ".*x.ba..",
     "..x..ba.",
     ".....brr",
     ".......a",
@@ -97,10 +100,10 @@ GLASSHEWER = (
 
 HAYNEEDLE = (
     "I.........",
-    ".I........",
+    ".*........",
     "..L.......",
-    "...Li.....",
-    "....Li....",
+    "...*i.....",
+    "....L*....",
     ".....ii...",
     ".....Lb*..",
     "......bba.",
@@ -109,12 +112,12 @@ HAYNEEDLE = (
 )
 
 NIGHTSLIVER = (
-    "Mm........",
-    "Sxxm......",
+    "M*........",
+    "Sxx*......",
     ".sxxm.....",
     ".sx*x.....",
-    ".mxxxx....",
-    "..mxxxko..",
+    ".mxx*x....",
+    "..mxx*ko..",
     ".....xor..",
     ".....obrr.",
     ".......brb",
@@ -122,67 +125,63 @@ NIGHTSLIVER = (
 )
 
 GUTTERWARD = (
-    ".....Arrrr.....",
-    "...Arbrbrrrr...",
-    ".hhrrbrrrrrrr..",
-    ".arrrxrrrrrrbr.",
-    "brrrrbrrrrrbbrb",
-    "brArbbrrrrbbAbb",
-    "hh*aaaAAAAha+ah",
+    ".....*rr*r.....",
+    "...*rbrbrrr*...",
+    ".*hrrbrrrrrrr..",
+    ".arrrxrrrrrrb*.",
+    "*rrrrbrrrrrbbrb",
+    "brArbbrrrrbbAb*",
+    "hh*aaaAAAAha*ah",
     "brbbbxrrrrbrbrb",
-    "brrrrxrrrrrrrrb",
-    ".bbrrxrrrrrrbx.",
-    "..rbrxrbrrrbr..",
-    "...brbrbbbrbb..",
-    "......bbbb.....",
+    "*rrrrxrrrrrrrrb",
+    ".bbrrxrrrrrrb*.",
+    "..*brxrbrrrbr..",
+    "...brbrbbbr*b..",
+    "......*b*b.....",
 )
 
 IRONBULWARK = (
-    "......WMMM.....",
-    "...WWSSvvsvM...",
-    ".MWMvvssSS*osk.",
-    ".WSMvvsvSSsasM.",
-    "MMMMMLssssSSSsv",
-    "ivMMLsLLSsSSSsS",
-    "MvvvMLLMMSsssvM",
-    "MsvvSSMMSvsvssM",
-    ".SvSSsssssvvsS.",
-    ".SvSSvxsssvssM.",
-    ".vMsssvvSSssM..",
-    "...MvvvvssvM...",
-    ".....MMSSs.....",
+    "......*M*M.....",
+    "...W*SSvvsvM...",
+    ".M*MvvssSS*osk.",
+    ".*SMvvsvSSsasM.",
+    "*MMMMLssssSSSs*",
+    "ivMMLsL**sSSSsS",
+    "MvvvM*LMMSsssv*",
+    "*svvS*MMSvsvssM",
+    ".SvSSsss*svvsS.",
+    ".*vSSvxsssvssM.",
+    ".vMsssvvSSss*..",
+    "...Mvvvvss*M...",
+    ".....M*S*s.....",
 )
 
 # One cuff per pattern. The second sits two pixels lower to expose both openings.
 CUFFS = {
     6: (  # short, rolled rim
-        ".ggggg.", "gkxxxkg", "MggoooS", "MLMmmms", "MLMmmms",
+        ".g**gg.", "gkxxxkg", "Mg**ooS", "MLMmmms", "MLMmmms",
         ".LMmms.", ".M*mms.", ".gggoo.",
     ),
     5: (  # flared mouth, doubled wrist band
-        "ggggggg", "gkxxxkg", "MgggooS", "MLMmmsS", ".LMmms.",
-        ".LMmms.", ".gg*oo.", ".Mmmms.", ".gggoo.",
+        "gg**ggg", "gkxxxkg", "Mgg**oS", "MLMmmsS", ".LMmms.",
+        ".LMmms.", ".g**oo.", ".Mmmms.", ".gggoo.",
     ),
     4: (  # overlapping steel lames
-        ".ggggg.", "gkxxxkg", "MgggooS", "MLMmmms", ".LMmmms",
-        "MLLLMms", ".LMmmms", "MLLLMms", ".L*mms.", ".Mmmms.", "..goo..",
+        ".g**gg.", "gkxxxkg", "Mgg**oS", "MLMmmms", ".LMmmms",
+        "MLLLMms", ".LMmmms", "MLLLMms", ".L*mms.", ".Mmmms.", "..g*o..",
     ),
     2: (  # pointed vambrace with a gold spine and a glowing setting
-        ".g...g.", "gMgggMg", "gkxxxkg", "MgggooS", "MLMgmms",
-        "MLg*gos", "MLMgmms", ".LMgms.", ".LMgms.", "..MgS..", "...g...",
+        ".g...g.", "gMg**Mg", "gkxxxkg", "Mgg**oS", "MLMgmms",
+        "MLg*gos", "MLMgmms", ".LM*ms.", ".LM*ms.", "..MgS..", "...g...",
     ),
 }
 
 
 def bracers(ac, shine):
-    cuff = sprite(CUFFS[ac], shine)(None)
+    cuff = CUFFS[ac]
     top = (14 - len(cuff) - 2) // 2
-
-    def draw(_):
-        rows = [[None] * 16 for _ in range(14)]
-        for x, y in ((0, top), (8, top + 2)):
-            for dy, row in enumerate(cuff):
-                rows[y + dy][x:x + len(row)] = row
-        return rows
-
-    return draw
+    rows = [["."] * 16 for _ in range(14)]
+    for x, y in ((0, top), (8, top + 2)):
+        for dy, row in enumerate(cuff):
+            rows[y + dy][x:x + len(row)] = row
+    return sprite(rows, shine)
