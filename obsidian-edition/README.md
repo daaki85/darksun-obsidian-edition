@@ -1,8 +1,10 @@
 # Obsidian Edition
 
 Obsidian Edition is a mod for **Dark Sun: Shattered Lands** (the GOG release)
-in DOSBox. You start the game with the **Dark Sun Obsidian Edition Loader**,
-which loads the mod with your options.
+in DOSBox: DOSBox-X, which comes with the mod on Windows, or GOG's own. You start
+the game with the **Dark Sun Obsidian Edition Loader**, which loads the mod with
+your options; if you have **Wake of the Ravager** too, the Loader starts the sequel
+with most of the mod, and your party can go on into it ([Wake of the Ravager](RAVAGER.md)).
 
 **Where to start**
 
@@ -467,9 +469,9 @@ back when you load an older one.
 - **Only entries with:** narrows the list to the quests whose name, place or words hold what you
   type.
 - The list covers the quests the game rewards with experience that the mod could tell apart for
-  certain (45 so far, the mod's own among them), not every errand in the game. A few leave no mark
-  in the game but their reward's message: those are finished when the journal holds that message,
-  so they need the journal kept while you play.
+  certain (47 so far, the mod's own among them; 43 in Wake of the Ravager), not every errand in
+  the game. A few leave no mark in the game but their reward's message: those are finished when
+  the journal holds that message, so they need the journal kept while you play.
 - **Without the game running**, the tab shows the quests as the Loader last read them, and says
   so, if the journal shown is the one it was reading then. Otherwise it can only show the quests
   whose reward the journal itself holds, and says that instead.
@@ -608,10 +610,12 @@ once.")
 | Loader label | Default | Takes effect | Details |
 |---|---|---|---|
 | Choose its folder... | found by itself where it can be | next start | where Wake of the Ravager is installed, for the new priest spells' icons and pictures and for **Play Wake of the Ravager** ([starting the sequel](#other-ways-to-start)): [Requirements](#requirements) |
-| Shattered Lands' screens and icons in Wake of the Ravager (the USE screen, the inventory, the menus and the spell and psionic icons, from its next start) | on | next start (of the sequel) | the sequel's screens and icons drawn with Shattered Lands' own, from your Shattered Lands folder: [Wake of the Ravager](RAVAGER.md) |
+| Shattered Lands' screens and icons in Wake of the Ravager (the USE screen, the inventory, the menus and the spell and psionic icons, from its next start) | on | next start (of the sequel) | the sequel's screens and icons drawn with Shattered Lands' own, from your Shattered Lands folder: [Shattered Lands' look in the sequel](RAVAGER.md#shattered-lands-look-in-the-sequel) |
+| Take the party to Wake of the Ravager... | (a button) | | puts a Shattered Lands save's party in the sequel's roster, every item with it: [Taking the party to Wake of the Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
 | Quick save and quick load: on the map, F5 saves at once on the QUICK page of the save window, and F9 opens the load window there (in Wake of the Ravager too, where F5 is otherwise the sound effects' key) | on | at once | [Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) |
 | Autosave: on coming into another area and after a fight, on the QUICK page of the save window | on | at once | [Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) |
 | Open the folder | (a button) | | opens the Named saves folder: [Saves under their names](FEATURES.md#saves-under-their-names) |
+| Wake of the Ravager's | (a button) | | opens the sequel's own folder of named saves, `Named saves (Wake of the Ravager)`: [Saves in the sequel](RAVAGER.md#saves-in-the-sequel) |
 | Put a save in a slot... | (a button) | | puts a named save back in one of the game's slots: [Saves under their names](FEATURES.md#saves-under-their-names) |
 
 ### Elsewhere in the Loader

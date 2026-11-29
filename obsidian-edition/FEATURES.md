@@ -13,15 +13,12 @@ reference pages) and to how it is made ("How it works:", the developer pages on 
 with a line saying whether [Wake of the Ravager](RAVAGER.md) has it too; what the mod does only in the
 sequel, and what it has yet to get, is on that page.
 
-**Every switch is on by default.** The choices of more than one have defaults of their own:
-the combat log's level is **in short**, the red ring is **under the enemy chosen with Tab**, the
-game speed is **Fastest**, the picture is **Plain** and the music device is **Windows' default**. The switches count in games started from the Loader or its `.bat` files
-(**Play Dark Sun (in-game rolls)** uses the Options as last set), most at once; one whose label says
-"from the next start" waits until the game is started again. Untick one and the game's own way is
-back. What is always on can't be turned off: a settings file from before, with one of those
-unticked, has it on all the same. When each takes effect, switch by switch: the README's [Options tab at a
-glance](README.md#the-options-tab-at-a-glance). Installing, running the game and the Loader's
-window are in the [README](README.md).
+**Every switch is on by default**; each one's default, the choices of more than one, and when each
+takes effect are in the README's [Options tab at a glance](README.md#the-options-tab-at-a-glance).
+The switches count in games started from the Loader or its `.bat` files (**Play Dark Sun (in-game
+rolls)** uses the Options as last set). Untick one and the game's own way is back. What is always on
+can't be turned off: a settings file from before, with one of those unticked, has it on all the same.
+Installing, running the game and the Loader's window are in the [README](README.md).
 
 ## Contents
 
@@ -30,9 +27,9 @@ window are in the [README](README.md).
   [characters](#characters), [weapons and armour](#weapons-and-armour), [magic](#magic)
 - [More character customization](#more-character-customization)
 - [New content](#new-content)
+- [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
 - [Picture and music](#picture-and-music)
-- [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Wake of the Ravager](#wake-of-the-ravager)
 - [Saves](#saves)
 - Always on: [Expanded features](#expanded-features), [Graphics](#graphics),
@@ -475,7 +472,7 @@ Lex attacks Templar with Bone Cahulaks (1d6): d20 = 16, needs 16+ (25%), hits AC
 Rules: [cahulaks](PLAYER-GUIDE.md#cahulaks). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#cahulaks).
 
-**In Wake of the Ravager:** yes, sparing the same (2026-11-29): the half-giants, the large (and the Enlarged), the shapeless (the sequel's elementals, dust devil and Mordenkainen's Sword too) and Shattered Lands' by name ([its creatures](CREATURES.md#wake-of-the-ravager)).
+**In Wake of the Ravager:** yes, sparing the same: the half-giants, the large (and the Enlarged), the shapeless (the sequel's elementals, dust devil and Mordenkainen's Sword too) and Shattered Lands' by name ([its creatures](CREATURES.md#wake-of-the-ravager)).
 
 ##### Lotulis and double spear
 
@@ -976,6 +973,81 @@ bout](PEOPLE.md#the-champions-bout) (spoilers). How it works:
 
 **In Wake of the Ravager:** no: Shattered Lands' story only.
 
+## The engine: GOG's DOSBox or DOSBox-X
+
+The game runs in an emulator of an old PC. GOG's release comes with one, DOSBox 0.74; the mod
+runs it in a newer one, [DOSBox-X](https://dosbox-x.com), whenever there is one, and in GOG's
+DOSBox otherwise (nothing about that start has changed). **On Windows DOSBox-X comes with the
+mod**: the release's `dosbox-x` folder holds DOSBox-X's own 64-bit Windows program, unchanged, with
+its licence (it is free software under the GNU GPL, version 2) and `SOURCE.txt`, which says where
+its source is (a copy of it is beside the mod's download). **On Linux and macOS** install DOSBox-X
+yourself and point the Loader to its program with **Choose the DOSBox-X program...** on the
+Options tab's **Engine** section; the tab then says which version it found. It needs **DOSBox-X
+2025.01.01 or later**; an older one is refused, with the reason, and isn't used by default. So is
+an **OS-free** build (DOSBox-X's downloads with "osfree" in their name, on a release page of their
+own): it has no DOS of its own, so it can't run the game. On Windows the right one is
+`dosbox-x-vsbuild-win64-VERSION-portable.zip`, its `bin\x64\Release SDL2\dosbox-x.exe`. A
+DOSBox-X you choose goes before the one that comes with the mod. To play in GOG's DOSBox, choose it
+in the same section. **Wake of the Ravager**, started from the Loader, runs in the same engine: in
+DOSBox-X with its CD and its music tracks mounted as in GOG's DOSBox (GOG's `DOSBOX` folder isn't
+needed then), or in its own GOG DOSBox when that is the engine. A third way needs no emulator:
+[Dark Sun Recompiled](README.md#dark-sun-recompiled), the game translated into a program of its own,
+started in place of DOSBox when it is found and no engine is chosen here.
+
+Why DOSBox-X:
+
+- **More memory for the mod.** The mod's helper in the game, DSCLOG, lives in the PC's *upper
+  memory*, a few blocks between the screen's memory and the BIOS. GOG's DOSBox has 128 KB of it;
+  DOSBox-X, as the Loader sets it up, 192 KB (its BIOS made smaller), so the helper has about
+  64 KB more room to grow into.
+
+- **Linux without root.** The Loader has to read and write the game's memory while it runs. With
+  DOSBox 0.74 it does that through DOSBox's process, which on Linux needs root or a system setting
+  (`kernel.yama.ptrace_scope=0`), and GOG's DOSBox is a Windows program there besides. DOSBox-X
+  can keep the emulated PC's memory in a file, and the Loader follows the game through that file:
+  no root, no setting, and **Play Shattered Lands** works on Linux with only the game's folder (GOG's
+  `DOSBOX` folder isn't needed with this engine).
+- **Music without a synthesizer set up outside.** DOSBox-X has a synthesizer of its own
+  (FluidSynth). Give it a soundfont, a `.sf2` file of instrument sounds that you have, with
+  **Choose a soundfont file...** in the **Picture and music** section, and it plays the game's
+  music through it. The Loader comes with no soundfont. A **Music device** chosen there goes
+  before the soundfont; with neither, DOSBox-X uses its own default, which on Linux usually means
+  no music.
+
+What stays the same: the saves (a game saved on one engine loads on the other), every feature of
+the mod, the Loader's window, the dice log, the game window's four sizes and full screen, the four
+pictures and the three game speeds, each set to walk as it does on GOG's DOSBox. What differs:
+
+| | GOG's DOSBox 0.74 | DOSBox-X |
+|---|---|---|
+| Comes with | the game | the mod, on Windows; elsewhere your own copy, 2025.01.01 or later |
+| Upper memory (DSCLOG's room) | 128 KB (D000h-EFFFh) | 192 KB (CC00h-FBFFh) |
+| Full screen while playing | Alt+Enter | F12 and F together (F11 and F on Windows) |
+| **Plain** at Triple and Quadruple, and **Sharp** | Plain is DOSBox's own drawing; Sharp needs OpenGL | both drawn with OpenGL, and they look alike: every pixel a block |
+| **Scanlines** and **TV** at Quadruple | the twice-size picture doubled and smoothed | the twice-size picture doubled, not smoothed |
+| Music | Windows' MIDI devices | the same, or its own synthesizer with your soundfont file |
+| Screenshots, DOSBox's own keys | DOSBox 0.74's (Ctrl+F5) | DOSBox-X's (its menu is hidden; F12, F11 on Windows, is its key for its own commands) |
+
+**What has and hasn't been tried.** On Linux, with DOSBox-X 2026.10.01, the mod was played
+through a fight, quick saves and autosaves, a rest, the walk from the slave pens into the arena
+and twenty minutes without a stop. **On Windows it has started**: with the player's own DOSBox-X
+the game loads and its music plays; a fuller play there is under way. **On macOS it
+has not been run at all**: the Loader's side is written from DOSBox-X's source, but nobody has
+started it there. A
+packaged DOSBox-X that runs in a sandbox (a Flatpak, a Snap, the Steam Deck's) may not be able to
+reach the Loader's memory file; that is untried too. If it doesn't work for you, choose GOG's
+DOSBox. **Restore defaults** takes the choice away again (DOSBox-X whenever there is one) and
+remembers where your DOSBox-X is.
+
+**Switches** (Engine, from the next start): *DOSBox-X (the default when there is one: it comes
+with the mod on Windows; elsewhere choose your own below)* or *GOG's DOSBox 0.74, which comes with
+the game*; the button
+**Choose the DOSBox-X program...**; and, under Picture and music, **Choose a soundfont file...**
+and **No soundfont**. How it works:
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x).
+
+**In Wake of the Ravager:** yes, the same engine.
+
 ## Game speed
 
 The Loader's two speeds give DOSBox more of the computer's time than GOG's settings (7,000 cycles a
@@ -1061,81 +1133,6 @@ any size, the stretching left unsmoothed (DOSBox's OpenGL)*; and *Music device*.
 
 **In Wake of the Ravager:** the picture, yes; the music device isn't needed (the sequel's music is its CD's audio).
 
-## The engine: GOG's DOSBox or DOSBox-X
-
-The game runs in an emulator of an old PC. GOG's release comes with one, DOSBox 0.74; the mod
-runs it in a newer one, [DOSBox-X](https://dosbox-x.com), whenever there is one, and in GOG's
-DOSBox otherwise (nothing about that start has changed). **On Windows DOSBox-X comes with the
-mod**: the release's `dosbox-x` folder holds DOSBox-X's own 64-bit Windows program, unchanged, with
-its licence (it is free software under the GNU GPL, version 2) and `SOURCE.txt`, which says where
-its source is (a copy of it is beside the mod's download). **On Linux and macOS** install DOSBox-X
-yourself and point the Loader to its program with **Choose the DOSBox-X program...** on the
-Options tab's **Engine** section; the tab then says which version it found. It needs **DOSBox-X
-2025.01.01 or later**; an older one is refused, with the reason, and isn't used by default. So is
-an **OS-free** build (DOSBox-X's downloads with "osfree" in their name, on a release page of their
-own): it has no DOS of its own, so it can't run the game. On Windows the right one is
-`dosbox-x-vsbuild-win64-VERSION-portable.zip`, its `bin\x64\Release SDL2\dosbox-x.exe`. A
-DOSBox-X you choose goes before the one that comes with the mod. To play in GOG's DOSBox, choose it
-in the same section. **Wake of the Ravager**, started from the Loader, runs in the same engine: in
-DOSBox-X with its CD and its music tracks mounted as in GOG's DOSBox (GOG's `DOSBOX` folder isn't
-needed then), or in its own GOG DOSBox when that is the engine. A third way needs no emulator:
-[Dark Sun Recompiled](README.md#dark-sun-recompiled), the game translated into a program of its own,
-started in place of DOSBox when it is found and no engine is chosen here.
-
-Why DOSBox-X:
-
-- **More memory for the mod.** The mod's helper in the game, DSCLOG, lives in the PC's *upper
-  memory*, a few blocks between the screen's memory and the BIOS. GOG's DOSBox has 128 KB of it;
-  DOSBox-X, as the Loader sets it up, 192 KB (its BIOS made smaller), so the helper has about
-  64 KB more room to grow into.
-
-- **Linux without root.** The Loader has to read and write the game's memory while it runs. With
-  DOSBox 0.74 it does that through DOSBox's process, which on Linux needs root or a system setting
-  (`kernel.yama.ptrace_scope=0`), and GOG's DOSBox is a Windows program there besides. DOSBox-X
-  can keep the emulated PC's memory in a file, and the Loader follows the game through that file:
-  no root, no setting, and **Play Shattered Lands** works on Linux with only the game's folder (GOG's
-  `DOSBOX` folder isn't needed with this engine).
-- **Music without a synthesizer set up outside.** DOSBox-X has a synthesizer of its own
-  (FluidSynth). Give it a soundfont, a `.sf2` file of instrument sounds that you have, with
-  **Choose a soundfont file...** in the **Picture and music** section, and it plays the game's
-  music through it. The Loader comes with no soundfont. A **Music device** chosen there goes
-  before the soundfont; with neither, DOSBox-X uses its own default, which on Linux usually means
-  no music.
-
-What stays the same: the saves (a game saved on one engine loads on the other), every feature of
-the mod, the Loader's window, the dice log, the game window's four sizes and full screen, the four
-pictures and the three game speeds, each set to walk as it does on GOG's DOSBox. What differs:
-
-| | GOG's DOSBox 0.74 | DOSBox-X |
-|---|---|---|
-| Comes with | the game | the mod, on Windows; elsewhere your own copy, 2025.01.01 or later |
-| Upper memory (DSCLOG's room) | 128 KB (D000h-EFFFh) | 192 KB (CC00h-FBFFh) |
-| Full screen while playing | Alt+Enter | F12 and F together (F11 and F on Windows) |
-| **Plain** at Triple and Quadruple, and **Sharp** | Plain is DOSBox's own drawing; Sharp needs OpenGL | both drawn with OpenGL, and they look alike: every pixel a block |
-| **Scanlines** and **TV** at Quadruple | the twice-size picture doubled and smoothed | the twice-size picture doubled, not smoothed |
-| Music | Windows' MIDI devices | the same, or its own synthesizer with your soundfont file |
-| Screenshots, DOSBox's own keys | DOSBox 0.74's (Ctrl+F5) | DOSBox-X's (its menu is hidden; F12, F11 on Windows, is its key for its own commands) |
-
-**What has and hasn't been tried.** On Linux, with DOSBox-X 2026.10.01, the mod was played
-through a fight, quick saves and autosaves, a rest, the walk from the slave pens into the arena
-and twenty minutes without a stop. **On Windows it has started**: with the player's own DOSBox-X
-the game loads and its music plays (2026-11-27); a fuller play there is under way. **On macOS it
-has not been run at all**: the Loader's side is written from DOSBox-X's source, but nobody has
-started it there. A
-packaged DOSBox-X that runs in a sandbox (a Flatpak, a Snap, the Steam Deck's) may not be able to
-reach the Loader's memory file; that is untried too. If it doesn't work for you, choose GOG's
-DOSBox. **Restore defaults** takes the choice away again (DOSBox-X whenever there is one) and
-remembers where your DOSBox-X is.
-
-**Switches** (Engine, from the next start): *DOSBox-X (the default when there is one: it comes
-with the mod on Windows; elsewhere choose your own below)* or *GOG's DOSBox 0.74, which comes with
-the game*; the button
-**Choose the DOSBox-X program...**; and, under Picture and music, **Choose a soundfont file...**
-and **No soundfont**. How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x).
-
-**In Wake of the Ravager:** yes, the same engine.
-
 ## Wake of the Ravager
 
 The [6th-level priest spells](#6th-level-priest-spells) take their icons, and Blade Barrier and Wall
@@ -1150,13 +1147,9 @@ The sequel itself starts from the Loader too, with most of the mod, and your Sha
 can go on into it: [Wake of the Ravager](RAVAGER.md), its own page (starting it, taking the party
 across, and the mod's rules, screens and keys there). Each start there converts the sequel's roster and saves
 for the mod, a copy of each kept: [your sequel saves are
-converted](RAVAGER.md#your-sequel-saves-are-converted) says how to turn them back.
-
-### Taking the party to Wake of the Ravager
-
-The Options tab's **Take the party to Wake of the Ravager...** button puts the party of a Shattered
-Lands save into the sequel's roster: [Taking the party to Wake of the
-Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager).
+converted](RAVAGER.md#your-sequel-saves-are-converted) says how to turn them back. The section's
+**Take the party to Wake of the Ravager...** button puts the party of a Shattered Lands save into the
+sequel's roster: [Taking the party to Wake of the Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager).
 
 ## Saves
 
@@ -1333,8 +1326,7 @@ How it works:
 A thief's **Pick Pockets** button (a purse, where a priest's Turn Undead is on the USE screen), then
 a click on anyone in sight, not in a fight: made, one small thing goes into its backpack (or coins,
 the last try); failed, a move silently roll to slip away, else caught. The game has one pocket to
-pick, in the Trustee's talk. Three weapons some people carry are worth 200 XP each to lift. In
-[Wake of the Ravager](RAVAGER.md) too.
+pick, in the Trustee's talk. Three weapons some people carry are worth 200 XP each to lift.
 
 **Always on** (no switch). Rules: [thieves' skills and picking
 pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works:
@@ -1374,12 +1366,11 @@ dwarves, elves, half-elves, half-giants, halflings and the mul in an outfit for 
 combination. Each half-elf has 48 outfits, including the Cleric/Preserver’s cream and plum robe.
 The thri-kreen and combinations outside the outfit roster, such as an elf with Druid among her
 classes, keep the game's own figure. The creation screen's small figure wears the outfit
-of the class (or classes) picked, and changes as the class, race or sex does. In Wake of the Ravager the
-party is drawn as Shattered Lands' figures and wears the same outfits on the map, in a fight and in the inventory's
-party column and on the creation screen, with the worn gear over them as here ([what the party wears](#what-the-party-wears)). The outfits were drawn for the mod on the game's own figures and poses: [every outfit,
-animated online](https://github.com/daaki85/darksun-obsidian-edition/blob/7a0b6200b0c218f7a27ccc4b0c3fece7cdf59fe4/obsidian-edition/docs/class-outfits/README.md).
+of the class (or classes) picked, and changes as the class, race or sex does. The outfits were drawn
+for the mod on the game's own figures and poses: [every outfit, animated
+online](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/docs/class-outfits/README.md).
 
-In the inventory (both games: the sequel draws the same pictures in its own colours), selecting a character shows a full-length portrait dressed for their classes. Both human figures have eight outfits for the active class. The dwarf, elf, half-elf, half-giant, halfling and mul figures have a painting for every class and multiclass their race can take, and the thri-kreen has one painting for all its builds. The creation screen's full-length picture (top left) is the same painting, for the classes being picked: it changes as a class, the race or the sex does, and with no class picked it is Shattered Lands' own picture of the figure (the sequel shows Shattered Lands' too), except the thri-kreen, which keeps its one painting throughout. [Human inventory gallery](https://github.com/daaki85/darksun-obsidian-edition/blob/f8d71c445b6726971c20dd918a50d26ed22a56cc/obsidian-edition/docs/class-outfits/README.md#human-inventory-fittings)
+In the inventory (both games: the sequel draws the same pictures in its own colours), selecting a character shows a full-length portrait dressed for their classes. Both human figures have eight outfits for the active class. The dwarf, elf, half-elf, half-giant, halfling and mul figures have a painting for every class and multiclass their race can take, and the thri-kreen has one painting for all its builds. The creation screen's full-length picture (top left) is the same painting, for the classes being picked: it changes as a class, the race or the sex does, and with no class picked it is Shattered Lands' own picture of the figure (the sequel shows Shattered Lands' too), except the thri-kreen, which keeps its one painting throughout. [Human inventory gallery](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/docs/class-outfits/README.md#human-inventory-fittings)
 
 The game draws each race and sex the same whatever they carry; the Loader keeps the outfit (or, outside
 the outfits, the artist's picture) and adds the gear, frame by frame, walking and fighting, changing as
@@ -1411,7 +1402,7 @@ palette would turn the outfits' browns grey and their plums magenta).
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-the-party-wears)
 (and where the picture store can't be reached, on Dark Sun Recompiled).
 
-**In Wake of the Ravager:** the class outfits, on the map, in a fight and on the small figures, and the worn gear over them as here (weapons, shields, armour, helms, cloaks, boots and belts, magic gear glinting in its icon's colour), the hair greying with age, and a second member with the same figure in their own outfit and gear (2026-11-29).
+**In Wake of the Ravager:** the party is drawn as Shattered Lands' figures in the class outfits, on the map, in a fight, on the small figures and on the creation screen, with the worn gear over them as here (weapons, shields, armour, helms, cloaks, boots and belts, magic gear glinting in its icon's colour), the hair greying with age, and a second member with the same figure in their own outfit and gear.
 
 ### Shadows
 

@@ -803,7 +803,7 @@ DOSBox-X).
 **New: Wake of the Ravager, started from the Loader** (#148 to #249)
 - **Play Shattered Lands** and **Play Wake of the Ravager** buttons, and `Play Wake of the Ravager.bat` (#156, #197).
 - **Taking the party across** from a Shattered Lands save, with every item, effect, kit, spec and spell and the time
-  between the games (#151, #155; [taking the party](obsidian-edition/FEATURES.md#taking-the-party-to-wake-of-the-ravager)).
+  between the games (#151, #155; [taking the party](obsidian-edition/RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
 - **The mod's fixes, rules and displays ported** (#148): the dice log and combat log panel (#172, #188, #232); weapon
   specs and the creation pick (#158, #194); kits in fights, the second sphere and choosing a kit (#161, #163, #164);
   thieves, backstab and stealth (#152, #162); damage lines and the Effects screen (#160, #245, #249); shop prices and
