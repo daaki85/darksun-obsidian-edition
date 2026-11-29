@@ -558,3 +558,21 @@ The [Ravager figure project handoff](logs/2026-11-22-ravager-figure-project.md) 
 - **`ravdice.py | head -N`** ends the dice log at the Nth line (SIGPIPE): a pass waiting out LOAD_SETTLE never runs.
 - **A fresh container** (2026-11-28) had nasm and Xvfb but no dosbox, xdotool or innoextract: `apt-get install dosbox
   xdotool innoextract imagemagick poppler-utils`, then `setup_game.sh` and `setup_ravager.sh` (a few minutes).
+
+## The last unplayed engine fixes (2026-11-29, logs/2026-11-29-ravager-unplayed-fixes.md)
+
+- **The facing byte** a missile's rear check reads is at (load+3C4Fh)*16+5Eh **+ the creature number** (the
+  combatant entry's number, `entry(n)[1]`), not the combatant number: a write by combatant does nothing. 255 is none
+  yet, 0 north, then clockwise (hitchance.WAYS); "rear" is the way from target to attacker equal to (facing+4)%8. The
+  game sets it at 5C929h-5C99Ah.
+- **The roster's ADD list** offers the CHARSAVE places whose CACT word is not 0: the install's CHARSAVE has CHAR
+  29-43 and 50-53, CACT 29-39, only 36-39 nonzero. For a list longer than its 10 rows give CACT 29-35 ids (8021h
+  up) in a throwaway copy. The list's down arrow is (221,148), its last row (120,144), DELETE (245,164), YES (145,93).
+- **A psionic power for a test**: the bytes at (load+3E71h)*16+9CDh+22h*member, one a power index (2 = known);
+  Absorb Disease is power 244, index 9, the third icon (212,60) of PSIONIC (the kind button 151,171), Metabolic.
+- **Negative Plane Protection's save** (84DD2h) is reached only when the caster's sheet +12h is 9 (undead), the
+  spell's flags byte has 80h and the call's flags word 100h: a party member made race 9 loses an elf's kit (NO SPELLS
+  IN ARMOUR), and Life Drain out of a fight on a party member is INVALID TARGET. The emulated test holds it.
+- **Pitfalls**: `open(p,'wb').write(f(open(p,'rb').read()))` truncates the file before the read (read first). An
+  `import -window` left running when its DOSBox is killed holds the X server, and every xdotool call hangs until
+  that import is killed by pid.

@@ -185,6 +185,29 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(self.speed(4, 52, 42), 8)  # (Hasted before the other Slowed)
         self.assertEqual(self.speed(4, 69, 42), 4)  # (Paralyzed: a speed that changes nothing)
 
+    def test_negative_plane_protections_save(self):
+        """NPP_SAVE (84DDAh): the two words the effect's removal pushed (its target, effect 4Fh) left on the
+        stack as the save's last two arguments: POISON's record (179, a save allowed) and level 6, where the
+        game's "add sp,4 / push 6 / push 26h" asked Vampiric Touch's (38, no save). Nothing else moves."""
+        sp = BP - 0x40
+        self.mu.mem_write(SS * 16 + sp + 6, struct.pack("<HHH", 3, 0x4F, 0x1234))
+        before = self.word("npp_count")
+        self.site("npp_save", esi=3)
+        self.assertEqual(struct.unpack("<HHH", bytes(self.mu.mem_read(SS * 16 + sp + 6, 6))), (179, 6, 0x1234))
+        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_SP), sp + 6)  # (the INT's frame alone taken off)
+        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_BP), BP)
+        self.assertEqual(self.word("npp_count"), before + 1)
+
+    @unittest.skipUnless(WOTR, "needs DSUN_WOTR (Wake of the Ravager's folder)")
+    def test_negative_plane_protections_records(self):
+        """The sequel's Vampiric Touch (38) allows no save (+1Fh bit 0 clear: the save routine answers "not
+        saved"); POISON (179), which NPP_SAVE asks instead, allows one."""
+        from dsloader import gff
+        with open(os.path.join(WOTR, "RESOURCE.GFF"), "rb") as f:
+            data = gff.read_gff(f.read())
+        self.assertEqual(data[("DATA", 38)][0x1F] & 1, 0)
+        self.assertEqual(data[("DATA", 179)][0x1F] & 1, 1)
+
     def test_the_logs_rule_is_the_helpers(self):
         """ravlog's SPEED_EFFECTS (the Characters tab's weapon_hits) and DSCLOG2's table: one order."""
         table = bytes(self.mu.mem_read(TSR * 16 + self.sym["speed_table"], 18))
