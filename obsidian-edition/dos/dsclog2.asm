@@ -13352,8 +13352,10 @@ rl_line_of:
         call kit_sheet
         call sh_sheet_is                ; (AL its thief level)
         mov ah, 0
-        jne .num
-        call sh_read_lang
+        je .read
+        xor al, al                      ; (no thief class: 0%, not the member's number)
+        jmp .num
+.read:  call sh_read_lang
 .num:   mov si, rl_line + RL_DIGITS
         mov bl, 10
         cmp al, 100
@@ -13900,7 +13902,8 @@ kit_sheet_n:
 ; giving the share of a spell's damage a creature takes (85052h; [BP-2] the creature, [BP+0Ch] the spell's
 ; kinds, DI the kinds its effects guard it from: Resist Fire 2, Resist Cold 4, Protection from Lightning 80h; a
 ; spell all of those kinds does half): a Wanderer is guarded from fire and cold, as by Resist Fire and Resist
-; Cold (kits.halves). The test made, its flags into the INT's frame (MS_FLAGS).
+; Cold (kits.halves). The test made, its flags into the INT's frame (as MS_FLAGS, the tail's, does: this is
+; the segment's code, so not by a jump there).
 wander_dmg:
         push ax
         mov ax, [bp - 2]
@@ -13910,7 +13913,17 @@ wander_dmg:
         jne .test
         or di, 6
 .test:  test [bp + 0x0C], di
-        jmp ms_flags
+        push bp
+        mov bp, sp
+        push ax
+        pushf
+        pop ax
+        and ax, FLAGS_MASK
+        and word [bp + 6], ~FLAGS_MASK
+        or [bp + 6], ax
+        pop ax
+        pop bp
+        iret
 
 ; CR_IS: "call cr_is / db KIT_X": ZF set if creature AX has kit KIT_X awake (KIT_IS); KIT_IS_B the same
 ; for sheet ES:BX. All registers kept.
