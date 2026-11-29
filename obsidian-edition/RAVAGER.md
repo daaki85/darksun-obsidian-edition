@@ -277,7 +277,7 @@ bigger character sheets) as it goes in (a game already running lists it from its
 - **[Spells on the Effects screen](FEATURES.md#spells-on-the-effects-screen)**: a click on a spell's icon leaves it on in the sequel too.
 - **[Squares in reach](FEATURES.md#squares-in-reach), [F10](FEATURES.md#f10-takes-a-whole-move-back) and
   [Alt](FEATURES.md#showing-what-can-be-used-alt)** work in the sequel's fights too. On a party member's turn
-  small crosses mark the squares they can still walk to, and R hides or shows them. After the last
+  small crosses can mark the squares they can still walk to, hidden until R shows them, as in Shattered Lands. After the last
   step the sequel opens its own **END MOVE** menu (GUARD, WAIT, END TURN), and F10 does nothing
   while it is up: Escape closes it, and F10 then puts the member back where the turn began, with the
   move to walk again (`F10: Lex's move taken back (can walk again)`). Without the Loader the sequel

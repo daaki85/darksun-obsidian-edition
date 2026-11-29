@@ -160,8 +160,8 @@ swing](PLAYER-GUIDE.md#the-chance-shown-before-the-swing). How it works:
 
 ### Squares in reach
 
-In a fight, on a party member's turn, every square that member can still walk to this turn has a
-small cross on the floor: a light one on sand, dirt and paving, a dark one on a floor of other
+In a fight, on a party member's turn, **R** puts a small cross on the floor on every square that
+member can still walk to this turn: a light one on sand, dirt and paving, a dark one on a floor of other
 colours. The crosses follow the turn: fewer as the member walks and its
 movement is spent, none once it is spent, and the next member's as the turn passes. They are drawn
 on the floor, so figures and walls stand on them, and a square a figure stands on (an ally's too)
@@ -179,14 +179,14 @@ behind a wall may be a step out of one click's reach: click a nearer cross first
 one. Walking past an enemy costs nothing more, and a click on an enemy's figure is still an
 attack, not a walk. **F10**, the game's own key, takes a move back ([below](#f10-takes-a-whole-move-back)).
 
-**R hides the crosses and shows them again**, on the map in a fight, as L does the combat log: the
-dice log says which (`Squares in reach: hidden (R shows them)`), "Squares hidden" or "Squares
+**The crosses are hidden at first: R shows them, and R again hides them**, on the map in a fight,
+as L does the combat log: the dice log says which (`Squares in reach: shown (R hides them)`), "Squares hidden" or "Squares
 shown" floats over the member whose turn it is (with [names over figures](#names-over-figures)
 on), and the choice is remembered for the next fight and the next start. The game has no use for R
 on the map. With the switch off there are no crosses and R does nothing.
 
 **Switch:** *Squares in reach: in a fight, a small cross on each square the party member whose turn
-it is can still walk to (R in a fight hides and shows them)*. Rules: [moving in a fight](HOW-THE-GAME-WORKS.md#moving-in-a-fight). How it works:
+it is can still walk to (hidden until R shows them in a fight)*. Rules: [moving in a fight](HOW-THE-GAME-WORKS.md#moving-in-a-fight). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#squares-in-reach).
 
 **In Wake of the Ravager:** yes.

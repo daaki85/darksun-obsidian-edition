@@ -141,5 +141,20 @@ class SquaresKeyTests(unittest.TestCase):
         self.assertEqual(self.floated, [(0, "Squares hidden")])
 
 
+class SquaresHiddenFirst(unittest.TestCase):
+    """The squares in reach are hidden until R shows them; the choice, once made, is kept."""
+
+    def test_hidden_until_r(self):
+        from test_hitchance import fight
+        log = fight()
+        self.assertFalse(log.squares_shown)
+        log.use_settings({})
+        self.assertEqual((log.show_squares, log.squares_shown), (True, False))  # (the switch on, the marks hidden)
+        log.use_settings({"squares_shown": True})
+        self.assertTrue(log.squares_shown)
+        log.use_settings({"squares_shown": False})
+        self.assertFalse(log.squares_shown)
+
+
 if __name__ == "__main__":
     unittest.main()

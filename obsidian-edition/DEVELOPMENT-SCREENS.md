@@ -1080,7 +1080,7 @@ squares in the floor pass.
 
 - **R shows and hides them** (`DiceLog._squares_key`, every pass): with the switch on (`squares`),
   the map up (`DS:0BC9h` 1) and a fight on, R or Shift+R flips `squares_shown` (settings.json,
-  on by default), DSCLOG's marks are written at once, a line goes to the dice log and a word
+  off by default: `dicelog.SQUARES_SHOWN`, user's choice 2026-11-29), DSCLOG's marks are written at once, a line goes to the dice log and a word
   floats over the member whose turn it is (`_float`: with "Names over figures" on). The marks are
   drawn while both `squares` and `squares_shown` are on. **The key costs DSCLOG nothing**
   (`dsloader/keywatch.py`): DOSBox's keyboard handler puts every key into the BIOS keyboard

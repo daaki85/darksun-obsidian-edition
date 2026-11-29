@@ -453,7 +453,7 @@ class Viewer:
         # the squares the party member whose turn it is can still walk to (squares.py)
         self.show_squares = tk.BooleanVar(value=settings.get("squares", True) is not False)
         ttk.Checkbutton(in_game, text="Squares in reach: in a fight, a small cross on each square the party member "
-                        "whose turn it is can still walk to (R in a fight hides and shows them)",
+                        "whose turn it is can still walk to (hidden until R shows them in a fight)",
                         variable=self.show_squares, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # F10 after the last step: the move taken back can be walked again (moveback.py)
         self.move_back = tk.BooleanVar(value=settings.get("move_back", True) is not False)

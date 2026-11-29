@@ -59,6 +59,12 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed** (branch `claude/squares-hidden-default`). The squares in reach start hidden: R in a fight shows them,
+and R again hides them, as before; the choice is still remembered (settings.json's `squares_shown`, now false
+when missing). The same in both games, in DOSBox and on the recompiled program (one Loader setting). The
+Options switch (`squares`) stays on, so R works. **Docs**: the feature page, the player's guide, the Ravager
+page, the patch notes and the switch's label say so.
+
 **Changed** (branch `claude/weapon-of-choice-title`). The weapon window says **PICK A WEAPON OF CHOICE** and
 **WEAPON OF CHOICE** under the pointer for a Swashbuckler, whose pick gives a warrior's THAC0 alone, not
 specialization (it said SPECIALIZE IN); true specialists keep SPECIALIZE IN, in both games. In Wake of the
