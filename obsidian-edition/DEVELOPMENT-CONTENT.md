@@ -1353,7 +1353,8 @@ That (with [his busy line](DEVELOPMENT-RULES.md#picking-pockets)) makes the Trus
 bytes ran; one of 10,000 ended with "BAD GPL EXIT" (the game's own largest is
 9,792). So the Loader's copy of the game makes the buffer 11,776 bytes where
 it is allocated (`push dword 10000` at 6A692h becomes 2E00h), about 1.7 KB
-more of the game's memory.
+more of the game's memory. The Loader's copy of Wake of the Ravager has the same
+change (`script_buffer` at 73318h; the sequel's longest script is 9,985 bytes).
 
 ## The game's people's gear
 

@@ -21,7 +21,7 @@ Each release also has these notes as a web page, [`patch-notes.html`](https://gi
 - **Wake of the Ravager too.** The sequel starts from the Loader with most of the mod, and your party can go on into it ([Wake of the Ravager](#wake-of-the-ravager)).
 - **Your choice.** The new content, and a few rules, have a switch in the Loader's Options; the rest is always on. Shattered Lands' own files are never touched, and saves made with the original game load; Wake of the Ravager's saves are converted for the mod, a copy of each kept (see [Your Saved Games](#your-saved-games)).
 
-Each change is tagged. **[Fixed]** is a bug of the game, or a rule it got wrong against its own manual or AD&D: these are always on, with no switch. **[Changed]** and **[New]** are the mod's own choices. Every change is told in full in [Features and rules](https://daaki85.github.io/darksun-obsidian-edition/features.html), which the links below go to.
+Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wrong against its own manual or AD&D: these are always on, with no switch. **[Changed]** and **[New]** are the mod's own choices. Every change is told in full in [Features and rules](https://daaki85.github.io/darksun-obsidian-edition/features.html), which the links below go to.
 
 ## In the Game's Screens
 
@@ -143,6 +143,7 @@ Each change is tagged. **[Fixed]** is a bug of the game, or a rule it got wrong 
 - **[New]** **Class outfits**: each party member is dressed for their class before any gear goes on, the mage in a plum mantle, the thief hooded, the psionicist in teal, and every other race in an outfit for its whole class combination (thri-kreen keep the game's figure) ([class outfits](https://daaki85.github.io/darksun-obsidian-edition/features.html#what-the-party-wears)).
 - **[New]** **Class paintings**: the inventory's full-length picture is painted for the character's classes, for every race and every class or multiclass it can take, and the creation screen shows the same painting for the classes being picked; the small figures in the screens' party column wear the class outfits too ([class outfits](https://daaki85.github.io/darksun-obsidian-edition/features.html#what-the-party-wears)).
 - **[New]** Magic gear glows on the figures and twenty of the game's still magic icons shimmer, each item in its own colour: its story's, or the one Wake of the Ravager gives its own of the kind (Kreenfang and Thornwall green, Glasshewer violet, Linebreaker blue), fire only for the burning ones ([icons](https://daaki85.github.io/darksun-obsidian-edition/features.html#magic-items-icons)).
+- **[Changed]** **Magic items glow alike in both games**: an item both games have shines in Shattered Lands' colour in each (the sequel's Mace +2, Gythka +3 and Dragonsbane the water's blue, not fire), what the party brings across shines (it lay still), the mod's magic weapons shimmer there too, and magic items whose glint was a pixel or two shine as the rest ([icons](https://daaki85.github.io/darksun-obsidian-edition/features.html#magic-items-icons)).
 - **[New]** Elves have pointed ears, half-elves no longer look like humans, and hair greys with age ([elves and half-elves](https://daaki85.github.io/darksun-obsidian-edition/features.html#elves-and-half-elves)).
 - **[New]** Every figure casts a soft shadow, walkers kick up dust, and the hidden and invisible are drawn half see-through ([shadows](https://daaki85.github.io/darksun-obsidian-edition/features.html#shadows)).
 - **[New]** The 6th-level priest spells that stay on the map have pictures of their own, some from Wake of the Ravager when installed ([spells on the ground](https://daaki85.github.io/darksun-obsidian-edition/features.html#spells-on-the-ground)).
@@ -184,37 +185,43 @@ Each change is tagged. **[Fixed]** is a bug of the game, or a rule it got wrong 
 
 ## Wake of the Ravager
 
-The sequel, started from the Loader when it is installed (GOG sells it with Shattered Lands), has most of the mod too ([everything ported](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#the-mod-in-the-sequel)); what it doesn't have yet is listed on [its page](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#not-in-the-sequel-yet).
+The sequel, started from the Loader when it is installed (GOG sells it with Shattered Lands), has most of the mod too ([what differs there](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#the-mod-in-the-sequel)); what it doesn't have yet is listed on [its page](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#not-in-the-sequel-yet). Its own bugs that the mod mends are under [Bug Fixes](#bug-fixes).
+
+**The party and its saves**
 
 - **[New]** **Your party goes on**: a Shattered Lands save's party comes across with every item and its effects, kits, weapon specs, spells and ages, after 3 to 12 months between the games ([taking the party](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#taking-the-party-to-wake-of-the-ravager)).
-- **[New]** The mod's rules, screens and keys in the sequel: the dice log and combat log, weapon specialization in all twenty-two specs, the kits, AD&D's thieves, stealth and picking pockets, two weapons, Tab and Enter, looting and selling keys, STORE and RECALL, and the Loader's Dialogue and Journal tabs.
-- **[Changed]** **Levels to 30th**: a level cap of **5,625,000 XP** shared between a character's classes *(was a stop at 15th)*, with AD&D's tables past the sequel's 20th; most characters of three classes reach 15th, a fighter alone 30th ([the levels](https://daaki85.github.io/darksun-obsidian-edition/player-guide.html#in-wake-of-the-ravager)).
-- **[New]** **Kits and weapon specs past 13th level**: a gladiator picks a weapon spec more every 4 levels past 9th, a fighter a second at 13th that goes on to grand mastery, and the kits' tables go on ([past 13th level](https://daaki85.github.io/darksun-obsidian-edition/weapon-specs.html#past-13th-level)).
-- **[New]** The six new wizard spells, learnt and cast as in Shattered Lands, their spellbooks sold by Notaku in Tyr.
-- **[New]** Starting gear fitted to each class and kit, a warrior's weapon a +1 of its first weapon spec, and the sequel's own party fitted to the rules.
-- **[New]** Shadows, dust and see-through figures, as in Shattered Lands.
-- **[New]** **Every kit whole**: their spells and powers too (casting levels, cures, the spells each knows, PSP costs, hit dice), the Shinobi's own wizard spells, the Poisoner's poison on each hand's first hit, and the Spellarcher's spell arrows made on the USE screen (with Shattered Lands installed too, for their pictures) and the Wanderer's half damage from fire and cold ([which kits work there](https://daaki85.github.io/darksun-obsidian-edition/kits.html#in-wake-of-the-ravager)).
-- **[New]** **Weapon traits** there too: the lotulis's and double spear's second foe, the trikal's trip and its reach of two squares; the dice log says when an effect starts and ends, PSP spent and regained, and an ability score changing; a lock a thief failed stays shut to it until it gains a level.
 - **[Changed]** **The sequel's roster and saves are converted** for the mod at each start from the Loader, each file kept first as `NAME.42H`; converted, they load only from the Loader until turned back ([how](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#your-sequel-saves-are-converted)).
+
+**Rules**
+
+- **[New]** The mod's rules, screens and keys in the sequel: the dice log (it says when an effect starts and ends, PSP spent and regained, and an ability score changing) and the combat log, weapon specialization in all twenty-two specs, AD&D's thieves (a lock a thief failed stays shut to it until it gains a level), stealth and picking pockets, two weapons, Tab and Enter, looting and selling keys, STORE and RECALL, and the Loader's Dialogue and Journal tabs.
+- **[Changed]** **Levels to 30th**: a level cap of **5,625,000 XP** shared between a character's classes *(was a stop at 15th)*, with AD&D's tables past the sequel's 20th; most characters of three classes reach 15th, a fighter alone 30th ([the levels](https://daaki85.github.io/darksun-obsidian-edition/player-guide.html#in-wake-of-the-ravager)).
+- **[New]** **Every kit whole**: their spells and powers too (casting levels, cures, the spells each knows, PSP costs, hit dice), the Shinobi's own wizard spells, the Poisoner's poison on each hand's first hit, and the Spellarcher's spell arrows made on the USE screen (with Shattered Lands installed too, for their pictures) and the Wanderer's half damage from fire and cold ([which kits work there](https://daaki85.github.io/darksun-obsidian-edition/kits.html#in-wake-of-the-ravager)).
+- **[New]** **Kits and weapon specs past 13th level**: a gladiator picks a weapon spec more every 4 levels past 9th, a fighter a second at 13th that goes on to grand mastery, and the kits' tables go on ([past 13th level](https://daaki85.github.io/darksun-obsidian-edition/weapon-specs.html#past-13th-level)).
+- **[New]** **Weapon traits** there too: the lotulis's and double spear's second foe, the trikal's trip and its reach of two squares.
+- **[New]** Starting gear fitted to each class and kit, a warrior's weapon a +1 of its first weapon spec, and the sequel's own party fitted to the rules.
+- **[New]** The six new wizard spells, learnt and cast as in Shattered Lands, their spellbooks sold by Notaku in Tyr.
+- **[New]** **The spells as Shattered Lands'**: Whirlwind and Restore Youth for priests, the 6th-level spells sorted by sphere as in Shattered Lands, Produce Fire 1d6, Water of Life passing the wounds to the caster (with the manual's spells), and a Healer cleric's Heal and Restore Youth.
+- **[Fixed]** **Thief gear works**: as in Shattered Lands, a worn belt adds to picking pockets and opening locks, a cloak to hiding and boots to moving silently, shown on the inventory and in the item box *(the sequel's own rolls and screens counted none of them)*; the sequel's Boots add 20 to moving silently and its Gloves +3 10 to climbing walls ([hiding in shadows](https://daaki85.github.io/darksun-obsidian-edition/features.html#hiding-in-shadows-to-backstab)).
+
+**Look**
+
 - **[New]** **The sequel's figures in Shattered Lands' style**: its people, the party, its creatures, the Tarrasque and its drakes redrawn to Shattered Lands' size and look, and the furniture of Tyr and the other regions lowered for Shattered Lands' steeper view; the sequel's own files are not changed ([the figures](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#shattered-lands-look-in-the-sequel)).
 - **[New]** **Shattered Lands' screens and icons in the sequel**: the USE screen, the inventory, the status box, the END menu and the other shared screens in Shattered Lands' pictures, and 221 spell, psionic and button icons Shattered Lands' drawings, taken from your Shattered Lands folder; a box on the Options tab turns it off ([the screens](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#shattered-lands-look-in-the-sequel)).
 - **[New]** **The party dressed as in Shattered Lands**: its class outfits on the map, in a fight, in the party column and on the creation screen, and Shattered Lands' class paintings on the inventory and the creation screen; and over the outfits the gear they wear (weapons, shields, armour, helms, cloaks, boots, belts), magic gear glinting in its colour ([the party](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#shattered-lands-look-in-the-sequel)).
 - **[Changed]** **Item pictures as Shattered Lands'**: 62 of the sequel's item pictures, where Shattered Lands has the same item, are Shattered Lands' picture (taken from your Shattered Lands folder), and 11 of its own are redrawn in Shattered Lands' style ([the pictures](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#shattered-lands-look-in-the-sequel)).
-- **[Changed]** **Magic items glow alike in both games**: an item both games have shines in Shattered Lands' colour in each (the sequel's Mace +2, Gythka +3 and Dragonsbane the water's blue, not fire), what the party brings across shines (it lay still), the mod's magic weapons shimmer there too, and magic items whose glint was a pixel or two shine as the rest ([icons](https://daaki85.github.io/darksun-obsidian-edition/features.html#magic-items-icons)).
+- **[New]** Shadows, dust and see-through figures, as in Shattered Lands.
+
+**Quality of life**
+
 - **[New]** Shattered Lands' quality of life there too: 40 saves on four pages and the QUICK page, the mouse as in Shattered Lands (the pointer in the films, a click to skip them, drag scrolling, pop-ups closed by a click), the view held still in fights, the whole party in view, steady pace, talk portraits at Shattered Lands' size, and the sequel's quests on the Journal tab ([saves in the sequel](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#saves-in-the-sequel)).
 - **[New]** The Effects screen's lines as in Shattered Lands: an effect's charges ("ARMOR (14 CHARGES)"), Enlarge's damage, the armour spells' AC and Reflected Image by its name.
-- **[Fixed]** The sequel's items weigh what they do in Shattered Lands *(71 of its 102 kinds weighed nothing)*, so two heavy weapons can't be held together and pockets go by weight.
-- **[Fixed]** **Weapons keep their material and kind** when the party crosses over *(a water cleric's Bone Great Sword +1 became an obsidian sword it couldn't wield, a bone Long Sword an obsidian one, the Polearm +1 a double spear)*: every weapon of Shattered Lands' kinds and materials is in the sequel too, a bone long sword added, and the sequel's club, bow and sling are wood and leather as in Shattered Lands, so earth and water clerics may use them ([taking the party](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#taking-the-party-to-wake-of-the-ravager)).
-- **[Fixed]** **Items that raise a score keep it** when the party crosses over *(Draketooth's STR, Dag's Dagger's CHA and the Helm and Belt of Might were lost)*, and a weapon in a hand counts its score as in Shattered Lands *(the sequel counted worn items only)* ([taking the party](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#taking-the-party-to-wake-of-the-ravager)).
-- **[New]** **The spells as Shattered Lands'**: Whirlwind and Restore Youth for priests, the 6th-level spells sorted by sphere as in Shattered Lands, Produce Fire 1d6, Water of Life passing the wounds to the caster (with the manual's spells), and a Healer cleric's Heal and Restore Youth.
-- **[Fixed]** **Thief gear works**: as in Shattered Lands, a worn belt adds to picking pockets and opening locks, a cloak to hiding and boots to moving silently, shown on the inventory and in the item box *(the sequel's own rolls and screens counted none of them)*; the sequel's Boots add 20 to moving silently and its Gloves +3 10 to climbing walls ([hiding in shadows](https://daaki85.github.io/darksun-obsidian-edition/features.html#hiding-in-shadows-to-backstab)).
-- **[Fixed]** **The speech is heard**: the sound effect volume starts at full, so the spoken lines and sound effects play as loud as the CD music *(was half volume, far quieter than the music)*; the game menu's SOUND EFFECT VOLUME still turns them down. In Shattered Lands the effects start a notch up in DOSBox-X, as loud as in GOG's DOSBox.
 
 ## Bug Fixes
 
-The main fixes; every bug of the original game the mod mends, with what the game did, is in [the game's bugs, fixed](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html). Many were found by yuan-ti and the OpenDS project.
+The main fixes; every bug of the original games the mod mends, with what the game did and which game it is in, is in [the game's bugs, fixed](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html). Many were found by yuan-ti and the OpenDS project. The first five groups are Shattered Lands' bugs, and each group's heading says whether Wake of the Ravager, started from the Loader, has the fixes too ([how each was checked there](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html#shattered-lands-fixes-in-the-sequel)); the last group is the sequel's own bugs.
 
-**Spells and psionics**
+**Spells and psionics** (both games, but Dispel Magic: SSI mended that one in the sequel)
 
 - **[Fixed]** **Mirror Image** stopped no blow and swallowed the caster's own spells; **Armor** spent two charges a hit, and one for a friend's Bless.
 - **[Fixed]** **Share Strength** stayed after the power ended; the preserver's **Dispel Magic** stopped everyone casting, your party too.
@@ -224,7 +231,7 @@ The main fixes; every bug of the original game the mod mends, with what the game
 - **[Fixed]** A click on a spell's icon on the Effects screen ended it by mistake.
 - **[Fixed]** **Energy Containment** shut out every spell of no damage kind, a heal or Bless as well; a spell of **several shots** (Hold Person and the like) stopped after a shot kept its slot.
 
-**Fights**
+**Fights** (both games, but the people's weapons and armour, a confused member, the fire elementals and the music: the sequel hasn't those bugs)
 
 - **[Fixed]** An archer that killed with its **last arrow** lost the rest of its turn, though a shot was still due.
 - **[Fixed]** The game's people put on their **weapons and armour only at their first action**: until then they were AC 10. Now from the start, and their worn items count.
@@ -233,7 +240,7 @@ The main fixes; every bug of the original game the mod mends, with what the game
 - **[Fixed]** Monsters' **walls** came out a single point; an **arrow** counted as from behind by the target's facing, at any distance.
 - **[Fixed]** **Random monsters** came in numbers from the wrong monster; a fight's **music** took the wrong level.
 
-**Characters and items**
+**Characters and items** (both games, but the backpack, which the sequel never counted; the three items named are Shattered Lands', and cross to the sequel mended)
 
 - **[Fixed]** Items that change an **ability score** worked from the backpack; the **gladiator**'s better AC came with no armour on.
 - **[Fixed]** Thief skills dropped for holding a weapon; a party roll of a thief skill always fell to the first member, not the best.
@@ -243,12 +250,12 @@ The main fixes; every bug of the original game the mod mends, with what the game
 - **[Fixed]** The **Quicksilver Glove** fought as wood, the **Great Axe +3** had no material, and the Sling +1 no icon.
 - **[Fixed]** View Character's damage and a hasted or slowed character's attacks, and an archer's "can't shoot" pointer, were wrong.
 
-**Screens and memory**
+**Screens and memory** (both games)
 
 - **[Fixed]** In a busy area things stopped being drawn: the game's 300 picture slots are now reused.
 - **[Fixed]** **CHOOSE A SPELL** set its icons off-centre above 15 spells; the Effects screen showed stray charges; magic items stood still in a **shop**.
 
-**People and quests**
+**People and quests** (Shattered Lands; the sequel's own are in the next group)
 
 - **[Fixed]** **Pehtucl's ambush** sent every guard in the pens; **Kurzak's door** could stand open and bar the way; Kurzak still called for a dead **Legcrusher**, and took a party that asked to fight off to **Pehtucl** once Mirlon had his gem.
 - **[Fixed]** The **Trustee** could stop on his rounds for good; walkers in a save stood still once it was loaded.
@@ -257,12 +264,15 @@ The main fixes; every bug of the original game the mod mends, with what the game
 - **[Fixed]** Lines that depend on the speaker's **race, sex or class** read the wrong record; script bugs in **Darkhold**, the **Lava Rifts** and **Linara**'s talk; 32 **typos** in the text.
 - **[Fixed]** Cilla, an elf, was drawn with the half-elf woman's figure.
 
-**Wake of the Ravager** (started from the Loader)
+**Wake of the Ravager's own bugs** (the sequel started from the Loader)
 
-- **[Fixed]** Most of the fixes above that touch the engine, from Mirror Image and Armor to the picture slots and resting while poisoned; the page of [the game's bugs](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html#in-wake-of-the-ravager) says which, and which are still to come.
 - **[Fixed]** The sequel's own: a new character's **hit points** stayed one a level, its **weapon** started in the off hand, the **message box** never stayed on screen, a **worn item's spell** never ended when it came off, **saving throws** stopped at the table's last row, fighters and rangers couldn't wield its one **polearm**, and the Tyr inn's room never rested.
 - **[Fixed]** The sequel's bugs players report: the fire and cold protections never halved a spell of fire or cold alone; **Detonate** never offered at a level up; **weapons that cast a spell** spent a charge each hit and vanished; a spell of several shots cast again kept its slot; the **intellect devourers** as the Monstrous Manual has them; the ranger's ambush warning, Xarax's potions, Kell's and Elovan's crafts timed apart from the mines' cart and lift, the Sorrows' worthless "Bag" now coin bags and its chests disarmed with find/remove traps, **Bloodletter** cursed as the clue book has it (its wielder's AC 4 worse while held), and the crystal rod's picture; race and sex in talk, and 75 typos ([every one](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html#the-sequels-own-bugs)).
 - **[Fixed]** Terrannus starts with his long sword in the weapon hand *(his shield was in it, so he swung once a round)*, in a game under way too.
+- **[Fixed]** The sequel's items weigh what they do in Shattered Lands *(71 of its 102 kinds weighed nothing)*, so two heavy weapons can't be held together and pockets go by weight.
+- **[Fixed]** **Weapons keep their material and kind** when the party crosses over *(a water cleric's Bone Great Sword +1 became an obsidian sword it couldn't wield, a bone Long Sword an obsidian one, the Polearm +1 a double spear)*: every weapon of Shattered Lands' kinds and materials is in the sequel too, a bone long sword added, and the sequel's club, bow and sling are wood and leather as in Shattered Lands, so earth and water clerics may use them ([taking the party](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#taking-the-party-to-wake-of-the-ravager)).
+- **[Fixed]** **Items that raise a score keep it** when the party crosses over *(Draketooth's STR, Dag's Dagger's CHA and the Helm and Belt of Might were lost)*, and a weapon in a hand counts its score as in Shattered Lands *(the sequel counted worn items only)* ([taking the party](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#taking-the-party-to-wake-of-the-ravager)).
+- **[Fixed]** **The speech is heard**: the sound effect volume starts at full, so the spoken lines and sound effects play as loud as the CD music *(was half volume, far quieter than the music)*; the game menu's SOUND EFFECT VOLUME still turns them down. In Shattered Lands the effects start a notch up in DOSBox-X, as loud as in GOG's DOSBox.
 
 ## Your Saved Games
 
