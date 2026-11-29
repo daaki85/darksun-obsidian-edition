@@ -1030,8 +1030,8 @@ pictures and the three game speeds, each set to walk as it does on GOG's DOSBox.
 
 **What has and hasn't been tried.** On Linux, with DOSBox-X 2026.10.01, the mod was played
 through a fight, quick saves and autosaves, a rest, the walk from the slave pens into the arena
-and twenty minutes without a stop. **On Windows Shattered Lands has been played** under the
-DOSBox-X that comes with the mod, and works; Wake of the Ravager is not confirmed there yet. **On macOS it
+and twenty minutes without a stop. **On Windows both games have been played** under DOSBox-X
+(Shattered Lands under the one that comes with the mod), and work. **On macOS it
 has not been run at all**: the Loader's side is written from DOSBox-X's source, but nobody has
 started it there. A
 packaged DOSBox-X that runs in a sandbox (a Flatpak, a Snap, the Steam Deck's) may not be able to

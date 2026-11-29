@@ -2056,9 +2056,10 @@ playtest/logs/2026-11-21-dosbox-x-unchecked.md). The Loader writes `synth`. MT-3
 written for any setting.
 
 **Windows and macOS.** On Windows the game started under DOSBox-X with its music (2026-11-27), and the
-owner has since played Shattered Lands under the one that comes with the mod (2026-11-29: "Dosbox-x works
-fine with Shattered Lands"); Wake of the Ravager is not confirmed there. On macOS the code is written
-and unit-tested, not run. What the code does there, from DOSBox-X's source
+owner has since played both games there: Shattered Lands under the one that comes with the mod
+(2026-11-29: "Dosbox-x works fine with Shattered Lands"), and Wake of the Ravager, where the wheel that
+walked the party (#366) and the combat log left on screen after L (#373) were found, and the L key's fix
+confirmed (2026-11-29). On macOS the code is written and unit-tested, not run. What the code does there, from DOSBox-X's source
 (`src/hardware/memory.cpp`, 2026.10.01):
 
 - *Windows.* DOSBox-X opens the memory file with `CreateFile` (read and write, sharing

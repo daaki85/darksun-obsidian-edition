@@ -14,6 +14,92 @@ of the round ran; it finished, and both files were handed to this round at its e
 notes](#the-release-notes-and-the-changelogs-missing-entries)). Line numbers are of the tree after the fixes, unless
 they say "was".
 
+## After the review: what the thread added
+
+The reviewer's last fetch was at fab30f6f (#410). Before the branch went up, the thread that ran the review brought
+it level with `origin/obsidian-edition` at 47d0cd75 (#420) and read the reviewer's changes against the code and the
+data. Where this section and the report below differ, this section is the later word; the report below is left as
+the reviewer wrote it, and the line numbers it cites are of the reviewer's tree (the merges and the changes here
+moved some).
+
+**Merged in.** #412, #417, #418 and #419 (the trailer's cuts; nothing a player sees), #413 (a play log), #416 (the
+tests workflow on every pull request), and three that change the game or the Loader: #414 (party members kept off
+people's feet, both games), #415 (Gerakis's gythka in his weapon hand, Shattered Lands' own party) and #420 (the dice
+log after RECALL on the creation screen, both games). #411's one commit (the item box test's list of the Loader's
+steps) is merged from its own branch, so the suite passes at this head and #411 closes with this branch's pull
+request. That settles Left for the release, 1.
+
+**Pages for them.**
+
+- `PATCH-NOTES.md`: the own-party line says which hand Gerakis's gythka is in, and "Screens and memory" has the
+  members' line. `GAME-BUGS.md` had #414's row from its own merge; DICE-LOG.md had RECALL's row from #420's.
+- `release-notes/v2.20.0.md`: a bullet each for #414 and #415, the dice log's line says what RECALL gives, and the
+  plays' sentence counts the thirty pull requests merged after the release's play (#385, #390, #392 to #410, #412
+  to #420), where the report below says twenty.
+- `CHANGELOG.md`: this review's entry (Left for the release, 9), entries for #413, #414 and #416 (merged with none),
+  and #419 on the trailer's line. darksun-recompiled's changelog has the review's entry and #29's.
+- The owner's online copy of the notes (Left for the release, 2) is level with the file: sixteen bullets added, the
+  summary changed, and its "Known gaps" written again (the eight things the sequel lacks, where it said "nothing
+  now"; the speed on Windows as measured; macOS; what was checked by tests and not played).
+
+**The helpers' sizes** in DEVELOPMENT-INTERNALS.md are the committed builds' after #414, measured with
+`tests/test_dsclog_room.build_map`:
+
+- `dos/DSCLOG.EXE` 70,912 bytes; `kept_end` 64,816, so 720 bytes spare in the segment, 464 past the margin. Its
+  upper memory once installed, `UMB_KEPT`, is 8,148 of 8,182 paragraphs: 34 spare, 2 past the 32 that
+  `test_dsclog_room` keeps. The next change that adds to DSCLOG has to free upper memory first.
+- `dos/DSCLOG2.EXE` 82,192 bytes; `IMAGE_END` 63,408, so 2,128 bytes free in the segment, 80 past its margin.
+
+#415 and #420 change no helper byte.
+
+**Dark Sun Recompiled's speed on Windows** (the later word on [the release
+notes](#the-release-notes-and-the-changelogs-missing-entries)' bullet for it and on Left for the release, 7).
+darksun-recompiled #29 is merged, and the thread read its workflow's logs: three runs on GitHub's machines, which
+differ from run to run.
+
+| | The first start's build | Timer polls a second on the title screen | Against the Loader's 35,000 cycles |
+|---|---|---|---|
+| Windows, GCC (the zip's compiler) | 2 to 3.7 minutes | 95,100 to 121,900 | 5.4 to 7 times the work |
+| Windows, TinyCC (the fallback) | 8 to 13 seconds | 28,000 to 41,000 | 1.6 to 2.3 times |
+| Linux, GCC | | 103,500 to 138,700 | |
+| Linux, TinyCC | | 36,700 to 50,700 | |
+
+A poll is 2,000 loop jumps, and DOSBox at 35,000 cycles runs 35 million instructions a second. The release notes
+and darksun-recompiled's changelog give the ranges. The single figures the report below has (121,900 and 41,000,
+"at least 7 times" and "at least twice") were the best run's. darksun-recompiled's PLAYING.md and DESIGN.md said
+TinyCC's program runs "about half as fast" as GCC's; they say a third now, as measured.
+
+**Windows** (the later word on "Wake of the Ravager is not confirmed there", which the report below and five pages
+said). The owner plays both games under DOSBox-X on Windows. Shattered Lands was confirmed on 29 November
+("Dosbox-x works fine with Shattered Lands"). In the sequel the wheel that walked the party (#366) and the combat
+log left on screen after L (#373) were found in the owner's plays there, and the L key's fix was confirmed there
+the same day. The README's known issue, FEATURES' engine section, DEVELOPMENT.md, DEVELOPMENT-SCREENS.md and the
+release notes say so now; macOS alone is untried.
+
+**The reviewer's changes, read again**, by sampling against the code and the data, not in full: GAME-BUGS.md's new
+column and rows against the patches and DSCLOG2's sites; the patch notes' game tags against that table; the guide's
+sequel spell lists, now given as differences, by a script over both games' lists (exact); RAVAGER's list of eight
+against DSCLOG2; the contributor pages' site numbers and addresses in `dsloader/ravager.py` and `dos/dsclog2.asm`;
+the pictures made new. Nothing was found wrong. One cut the owner may want back: the guide's table of the room left
+for a new class by the old class's level (eleven rows by seven), replaced by the rule and two worked examples.
+
+**Tests at the final head** (both games' files in `/tmp/playtest/inst` and `/tmp/playtest/rav`):
+
+- The whole suite, from `obsidian-edition/`, with the six variables the workflow's job sets (`DSUN_SL`, `DSUN_EXE`,
+  `DSUN_GPLDATA`, `DSUN_OBJECTS`, `DSUN_RESOURCE`, `DSUN_WOTR`): `python3 -m pytest tests -q`: 3,673 passed, 36
+  skipped, 876,473 subtests passed, in under five minutes; none failed. The 36 skipped are the window's tests, for
+  which this Python 3.13 has no tkinter.
+- The window's tests under Python 3.12 with a display from `xvfb-run` (the command is under [Tests and checks
+  run](#tests-and-checks-run)): 97 tests, OK. So all 3,709 tests collected pass, and the release notes say so; the
+  count wants reading again at the release, as later merges add tests.
+- From the mod's root: `DSUN_SL=/tmp/playtest/inst DSUN_WOTR=/tmp/playtest/rav python3 -m pytest
+  obsidian-edition/tests/test_start_files.py`: 3 passed (both games' patched copies made with no problem).
+- The generated pages written again (`python3 -m dsloader.manual`, `python3 -m dsloader.patchnotes`, `python3
+  tools_index.py`): nothing left to commit.
+- No play in DOSBox was made by the thread either. #414, #415 and #420 were each played by their own threads
+  (`playtest/logs/2026-11-29-party-formation-npc-feet.md`, `2026-11-29-gerakis-gythka-hand.md`,
+  `2026-11-29-dicelog-recall.md`).
+
 ## Summary
 
 **Wrong statements fixed** (evidence in [the ranked findings](#ranked-findings)):

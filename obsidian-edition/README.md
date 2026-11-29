@@ -803,11 +803,10 @@ doing help (see [Reporting a problem](#reporting-a-problem)):
   and with the mod's first additions only 53 KB were left). The Loader watches
   it, and if it gets low with the map up, the dice log says so: save and
   restart the game soon, as a fresh start has all of it back.
-- **DOSBox-X is not confirmed yet on macOS, nor for Wake of the Ravager on Windows.** DOSBox-X is the
-  default engine, and on Windows it comes with the mod. Both games have been played under it on
-  Linux, and Shattered Lands on Windows, under the one that comes with the mod, where it works; Wake of
-  the Ravager is not confirmed on Windows yet, and on macOS nothing has been run ([what has been tried](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x)).
-  If the game won't start or misbehaves there, choose **GOG's DOSBox 0.74** in
+- **DOSBox-X is not confirmed yet on macOS.** DOSBox-X is the default engine, and on Windows it
+  comes with the mod. Both games have been played under it on Linux and on Windows; on macOS nothing
+  has been run ([what has been tried](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x)).
+  If the game won't start or misbehaves under it, choose **GOG's DOSBox 0.74** in
   the Options tab's **Engine** section and tell us what happened.
 
 ### Crash, freeze and item reports

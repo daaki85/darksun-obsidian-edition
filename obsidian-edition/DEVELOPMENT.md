@@ -21,9 +21,10 @@ found or when it is chosen. Under DOSBox-X the Loader writes it a configuration 
 and writes the game's memory through DOSBox-X's memory file, not its process; DSCLOG and the patched
 game are the same under both ([the engine](DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x)).
 Where these pages say "DOSBox" alone they mean 0.74, the engine the mod was built and measured on.
-DOSBox-X has been played on Linux with both games, and on Windows with Shattered Lands, under the one
-that comes with the mod (the owner's play, 2026-11-29: it works; Wake of the Ravager is not confirmed
-there); on macOS its side of the Loader is written and unit-tested but not yet run.
+DOSBox-X has been played with both games on Linux and on Windows (the owner's plays: Shattered Lands
+under the one that comes with the mod, 2026-11-29, works; the sequel's wheel and combat log fixes of that
+day, #366 and #373, came from plays there); on macOS its side of the Loader is written and unit-tested
+but not yet run.
 
 ## Contents
 
