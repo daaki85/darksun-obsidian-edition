@@ -180,12 +180,14 @@ sure it is:
 `quests.status`: finished when any `done` holds or the reward is among the
 journal's reward entries of the chain shown (so it goes back with a load, as
 the chain does); open when not finished and any `given` holds; else not known
-and not listed. A quest with no `given` shows only once finished. 45 quests:
-39 from the rewards of the game's routine (49 of the 57 calls), 2 from
+and not listed. A quest with no `given` shows only once finished. 47 quests:
+41 from the rewards of the game's routine (51 of the 57 calls), 2 from
 scripts' own awards (two more such awards end quests of the 39: the chief's
 daughter and the alliance), 4 of the mod's own (Semyon's shipment, the
 champions' bout, the cooked vulture, the arena's ring: the modules' own
-flags). `LEFT_OUT` lists the other 8 calls with the reason for each. The
+flags). `LEFT_OUT` lists the other 6 calls with the reason for each; none is left out
+for a cause not known (the last two, Semyon let into the Veiled Alliance and
+the Wyvern Master slain, were read on 2026-11-29). The
 words are the project's own: with the game's scripts at hand,
 `NoGameTextTests` checks no line of the table holds a line of theirs.
 
