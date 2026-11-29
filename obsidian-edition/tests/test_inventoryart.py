@@ -31,8 +31,12 @@ class InventoryArtTests(unittest.TestCase):
             self.assertEqual(set(wanted), legal[figure], f"figure {figure}")
         pictures = inventoryart.chunks(resources)
         expected = {("BMP ", inventoryart.picture_id(f, c)) for f, wanted in builds.items() for c in wanted}
+        expected.add(("BMP ", inventoryart.picture_id(inventoryart.KREEN, ())))
         self.assertEqual(set(pictures), expected)
-        self.assertEqual(len(pictures), 307)
+        self.assertEqual(len(pictures), 308)
+        # The thri-kreen shows its one picture with no class picked too (not the stock figure).
+        self.assertEqual(pictures["BMP ", inventoryart.picture_id(inventoryart.KREEN, ())],
+                         pictures["BMP ", inventoryart.picture_id(inventoryart.KREEN, (4,))])
         for f, dims in enumerate(sizes):
             for c in builds[f]:
                 w, h, rows = art.decode_frame(pictures["BMP ", inventoryart.picture_id(f, c)])
@@ -78,9 +82,12 @@ class InventoryArtTests(unittest.TestCase):
         from dsloader import gff, ravitems
         sequel = gff.read_gff(open(os.path.join(os.environ["DSUN_WOTR"], "RESOURCE.GFF"), "rb").read())
         pictures = inventoryart.rav_chunks(sequel, os.environ["DSUN_SL"], os.environ["DSUN_WOTR"])
-        self.assertEqual(len(pictures), 307 + 14)  # (and each figure's class-less stock picture)
+        self.assertEqual(len(pictures), 307 + 14)  # (and each figure's class-less picture)
         for figure in range(14):
             self.assertIn(("BMP ", inventoryart.picture_id(figure, ())), pictures)
+        kreen = inventoryart.KREEN  # (its one picture, not the stock figure)
+        self.assertEqual(pictures["BMP ", inventoryart.picture_id(kreen, ())],
+                         pictures["BMP ", inventoryart.picture_id(kreen, (4,))])
         steady = {c for c, _ in ravitems.stable_colours(sequel, ravitems.region_palettes(os.environ["DSUN_WOTR"]))}
         for key, frame in pictures.items():
             with self.subTest(picture=key):

@@ -36,7 +36,9 @@ CLASSES = ("cleric", "druid", "fighter", "gladiator", "preserver", "psionicist",
 FIGURES = ("human-male", "human-female", "dwarf-male", "dwarf-female", "elf-male", "elf-female",
            "half-elf-male", "half-elf-female", "half-giant-male", "half-giant-female", "halfling-male",
            "halfling-female", "mul", "thri-kreen")
-# The thri-kreen's one picture serves each of its builds (the roster's general.png).
+# The thri-kreen's one picture serves each of its builds (the roster's general.png), and is its picture
+# with no class picked.
+KREEN = 13
 THRI_KREEN = ((1,), (2,), (3,), (4,), (6,), (7,), (1, 3), (1, 6), (1, 7), (2, 3), (2, 6), (3, 6), (6, 7),
               (1, 3, 6), (1, 6, 7), (2, 3, 6))
 ARCHIVE = Path(__file__).with_name("inventory-garments.zip")
@@ -85,6 +87,12 @@ def chunks(resources):
                         if pixel is not None:
                             rows[y][x] = None if pixel == CLEAR else pixel
                 result["BMP ", picture_id(figure, classes)] = icons.encode(rows)
+    # The thri-kreen's one picture is its picture before a class is picked too: the creation screen
+    # asks for the class-less key, and without one it falls back to the stock figure, a different
+    # pose, so the picture changed as a class was picked or dropped.
+    kreen = result.get(("BMP ", picture_id(KREEN, THRI_KREEN[0])))
+    if kreen:
+        result["BMP ", picture_id(KREEN, ())] = kreen
     return result
 
 
@@ -106,12 +114,13 @@ def rav_chunks(sequel, sl_dir, game_dir):
         sl = gff.read_gff(f.read())
     stable = ravitems.stable_colours(sequel, palettes)
     made = chunks(sl)
-    # With no class picked yet, the creation screen (CR_KEY) asks for the class-less key: Shattered Lands'
-    # own picture of the figure there, as SL shows (its CREATION_PORTRAIT falls back to the stock figure).
+    # With no class picked yet, the creation screen (CR_KEY) asks for the class-less key: what SL shows there,
+    # the thri-kreen's one picture (made above), else Shattered Lands' own picture of the figure (its
+    # CREATION_PORTRAIT falls back to the stock figure).
     for figure in range(len(FIGURES)):
         stock = sl.get(("BMP ", art.FIGURE_FIRST + figure))
         if stock:
-            made["BMP ", picture_id(figure, ())] = stock
+            made.setdefault(("BMP ", picture_id(figure, ())), stock)
     return {key: ravitems.picture(chunk, gameart.colours, stable) for key, chunk in made.items()}
 
 
