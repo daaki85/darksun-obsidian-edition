@@ -699,11 +699,21 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     except (gamepatch.PatchError, OSError) as e:
         return str(e)
     objects_ok, new_objects, kalzith_object = False, (), False
+    # the objects' and resources' copies, the slow ones, kept from the last start when nothing they are made
+    # from has changed (prepcache): the game's files, the mod's, the switches and Wake of the Ravager's
+    # files, which give the walls and the 6th-level priest spells' icons (wotrart)
+    from . import prepcache, wotrart
+    sequel = wotrart.find_resources(game_dir)
+    made_from = (game_dir, os.path.dirname(sequel) if sequel else None)
     try:
         objects = find_file(game_dir, icons.OBJECTS_FILE)
         if objects:
-            objects_ok, new_objects, kalzith_object = icons.write_objects(
-                objects, os.path.join(DOS_DIR, icons.OBJECTS_FILE), on)
+            dest = os.path.join(DOS_DIR, icons.OBJECTS_FILE)
+            objects_ok, new_objects, kalzith_object = prepcache.built(
+                dest, prepcache.key(made_from, icons.OBJECTS_FILE, on),
+                lambda: icons.write_objects(objects, dest, on))
+            new_objects = tuple(new_objects)  # (a kept copy's, as its record has it: a list)
+            icons._palette(objects)  # (the party's pictures' palette, which the build sets: a kept copy too)
             if not objects_ok:  # (not written, though nothing raised: said, not dropped unseen)
                 LEFT_OUT.append(f"the new items, people and icons ({icons.OBJECTS_FILE}: not written)")
         else:
@@ -786,7 +796,9 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     try:
         resources = find_file(game_dir, icons.RESOURCE_FILE)
         if resources:
-            icons.write_resources(resources, os.path.join(DOS_DIR, icons.RESOURCE_FILE))
+            dest = os.path.join(DOS_DIR, icons.RESOURCE_FILE)
+            prepcache.built(dest, prepcache.key(made_from, icons.RESOURCE_FILE),
+                            lambda: icons.write_resources(resources, dest))
             resources_ok = True
     except (gff.GffError, OSError, KeyError, struct.error, ValueError, IndexError) as e:
         LEFT_OUT.append(f"the new spells' icons and texts ({icons.RESOURCE_FILE}: {e})")

@@ -112,12 +112,19 @@ def smaller(rows: Rows, x0: int, y0: int, side: int, palette: Optional[Sequence[
         return [[rows[y0 + (2 * y + 1) * side // (2 * FACE)][x0 + (2 * x + 1) * side // (2 * FACE)]
                  for x in range(FACE)] for y in range(FACE)]
     own = sorted({rows[y][x] for y in range(y0, y0 + side) for x in range(x0, x0 + side)})
+    own_rgb = [(p, *palette[p][:3]) for p in own]
     near = {}
 
-    def snap(colour):
+    def snap(colour):  # (the first nearest in OWN's order, as min() picks: written out, it is many times faster)
         key = tuple(round(c) for c in colour)
         if key not in near:
-            near[key] = min(own, key=lambda p: sum((a - b) ** 2 for a, b in zip(palette[p], colour)))
+            r, g, b = colour
+            best, least = own[0], None
+            for p, pr, pg, pb in own_rgb:
+                d = (pr - r) ** 2 + (pg - g) ** 2 + (pb - b) ** 2
+                if least is None or d < least:
+                    best, least = p, d
+            near[key] = best
         return near[key]
 
     def spans(i):  # (source pixel, its weight) under output pixel I, in source pixels
@@ -130,15 +137,17 @@ def smaller(rows: Rows, x0: int, y0: int, side: int, palette: Optional[Sequence[
     for y in range(FACE):
         row = []
         for x in range(FACE):
-            total, mean = 0.0, [0.0, 0.0, 0.0]
+            total, r, g, b = 0.0, 0.0, 0.0, 0.0
             for py, wy in cover[y]:
+                line = rows[y0 + py]
                 for px, wx in cover[x]:
                     w = wy * wx
-                    c = palette[rows[y0 + py][x0 + px]]
+                    c = palette[line[x0 + px]]
                     total += w
-                    for i in range(3):
-                        mean[i] += w * c[i]
-            row.append(snap([m / total for m in mean]))
+                    r += w * c[0]
+                    g += w * c[1]
+                    b += w * c[2]
+            row.append(snap((r / total, g / total, b / total)))
         out.append(row)
     return out
 
