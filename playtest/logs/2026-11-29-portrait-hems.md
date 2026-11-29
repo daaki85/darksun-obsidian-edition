@@ -6,4 +6,4 @@ In Shattered Lands, the slave-pens inventory was opened for all three figures in
 
 [The three inventory screens](../../reports/inventory-portrait-hems/inventory-dosbox.png) · [Compare the original paintings with the revisions](../../reports/inventory-portrait-hems/three-portraits.png)
 
-The human woman Ranger’s front boot was checked against her stock pose. The former shaft was offset to the viewer’s left of the foot. The revised cuff and shaft follow the planted foot, with a shaded green fold behind the calf. [Boot comparison](../../reports/inventory-portrait-hems/human-woman-ranger-boot.png)
+Both human Rangers were checked from cuff to toe at 8× beside the stock figure for their sex. All four boot regions matched the stock palette indices, and the two human Ranger PNGs retained the chin edits from the previous revision. The cumulative package also contains the previously approved human man Preserver. [Stock and revised shins](../../reports/inventory-portrait-hems/ranger-shins-8x.png)
