@@ -1,45 +1,334 @@
-{"segments": [
- {"note":"black","kind":"black","dur":1.0},
- {"note":"sword and planet","kind":"game","src":"stock_intro.mkv","at":45.5,"dur":6.5,"fade_in":1.0},
- {"note":"lore scroll","kind":"game","src":"stock_intro.mkv","at":66,"dur":5.5},
- {"note":"stock title","kind":"game","src":"stock_intro.mkv","at":20,"dur":3.5,"fade_out":0.6,
-   "caps":[{"lines":["In 1993, SSI took us to Athas."]}]},
- {"note":"title card","kind":"black","dur":4.5,"card":"/tmp/trailer/cards/title.png","card_st":0.1},
- {"note":"mod arena gate","kind":"game","src":"newgame.mkv","at":38.2,"dur":3.0,"fade_in":0.3,
-   "caps":[{"lines":["Shattered Lands"]}]},
- {"note":"show fight","kind":"game","src":"newgame.mkv","at":42,"dur":3.0},
- {"note":"pens walk","kind":"game","src":"pens_walk.mkv","at":1,"dur":3.5},
- {"note":"rav orb","kind":"game","src":"rav_start.mkv","rav":true,"at":6,"dur":3.5,
-   "caps":[{"lines":["Wake of the Ravager"]}]},
- {"note":"rav tyr talk","kind":"game","src":"rav_start.mkv","rav":true,"at":60,"dur":2.5},
- {"note":"rav ambush","kind":"game","src":"rav_ambush.mkv","rav":true,"at":160,"dur":4.0,
-   "caps":[{"lines":["Two classics. One set of rules."]}]},
- {"note":"loader options","kind":"ui","src":"loader_options.mkv","at":0.8,"dur":5.0,
-   "caps":[{"lines":["A Loader with every change as a switch.","All on by default. Untick one and the original is back."],"pos":"bottom"}]},
- {"note":"loader dice log","kind":"ui","src":"loader_fight.mkv","at":70,"dur":5.0,
-   "caps":[{"lines":["Every roll, explained."]}]},
- {"note":"combat log","kind":"game","src":"fight2.mkv","at":4,"dur":4.0,
-   "caps":[{"lines":["The combat log, in the game itself."],"pos":"top"}]},
- {"note":"hit chance","kind":"game","src":"newgame.mkv","at":101,"dur":4.0,
-   "caps":[{"lines":["Know your odds before the swing."],"pos":"top"}]},
- {"note":"hide","kind":"game","src":"fight2.mkv","at":40,"dur":3.5,
-   "caps":[{"lines":["Hide, sneak and backstab."],"pos":"top"}]},
- {"note":"red arena","kind":"game","src":"newgame.mkv","at":50,"dur":3.0,
-   "caps":[{"lines":["The rules the game got wrong, made right."],"pos":"top"}]},
- {"note":"split walk","kind":"split","a":"stock_pens_walk.mkv","at_a":1,"b":"pens_walk.mkv","at_b":1,"dur":4.5,
-   "caps":[{"lines":["Your party wears its class."]}]},
- {"note":"split inventory","kind":"split","a":"stock_inv2.mkv","at_a":2.6,"b":"inv.mkv","at_b":3.2,"dur":4.0,
-   "caps":[{"lines":["And the paintings match."]}]},
- {"note":"creation","kind":"game","src":"create.mkv","at":1,"dur":6.0,"speed":1.25,
-   "caps":[{"lines":["Kits, weapon specialization, new spells."]}]},
- {"note":"rav fight 2","kind":"game","src":"rav_ambush.mkv","rav":true,"at":100,"dur":3.5,
-   "caps":[{"lines":["The sequel plays by the same rules."]}]},
- {"note":"miss","kind":"game","src":"fight2.mkv","at":86,"dur":3.5,
-   "caps":[{"lines":["Dozens of the original bugs, fixed."],"pos":"top"}]},
- {"note":"decree","kind":"game","src":"newgame.mkv","at":17,"dur":4.0,
-   "caps":[{"lines":["New people, new items, new spells."]}]},
- {"note":"sligs fight","kind":"game","src":"newgame.mkv","at":105,"dur":4.0},
- {"note":"close","kind":"game","src":"pens_walk.mkv","at":5,"dur":7.0,"fade_out":1.2,
-   "caps":[{"lines":["Free and open source."],"st":0.3,"en":3.4},{"lines":["Bring your own copy of Dark Sun (GOG)."],"st":3.4,"en":6.6}]},
- {"note":"end card","kind":"black","dur":8.0,"card":"/tmp/trailer/cards/end.png","card_st":0.4,"card_en":7.8}
-]}
+{
+ "segments": [
+  {
+   "note": "black",
+   "kind": "black",
+   "dur": 1.0
+  },
+  {
+   "note": "sword and planet",
+   "kind": "game",
+   "src": "stock_intro.mkv",
+   "at": 45.5,
+   "dur": 6.5,
+   "fade_in": 1.0
+  },
+  {
+   "note": "lore scroll",
+   "kind": "game",
+   "src": "stock_intro.mkv",
+   "at": 66,
+   "dur": 5.5
+  },
+  {
+   "note": "stock title",
+   "kind": "game",
+   "src": "stock_intro.mkv",
+   "at": 20,
+   "dur": 3.5,
+   "fade_out": 0.6,
+   "caps": [
+    {
+     "lines": [
+      "In 1993, SSI took us to Athas."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "title card",
+   "kind": "black",
+   "dur": 4.5,
+   "card": "/tmp/trailer/cards/title.png",
+   "card_st": 0.1
+  },
+  {
+   "note": "mod arena gate",
+   "kind": "game",
+   "src": "newgame.mkv",
+   "at": 38.2,
+   "dur": 3.0,
+   "fade_in": 0.3,
+   "caps": [
+    {
+     "lines": [
+      "Shattered Lands"
+     ]
+    }
+   ]
+  },
+  {
+   "note": "show fight",
+   "kind": "game",
+   "src": "newgame.mkv",
+   "at": 42,
+   "dur": 3.0
+  },
+  {
+   "note": "pens walk",
+   "kind": "game",
+   "src": "pens_walk.mkv",
+   "at": 1,
+   "dur": 3.5
+  },
+  {
+   "note": "rav orb",
+   "kind": "game",
+   "src": "rav_start.mkv",
+   "rav": true,
+   "at": 6,
+   "dur": 3.5,
+   "caps": [
+    {
+     "lines": [
+      "Wake of the Ravager"
+     ]
+    }
+   ]
+  },
+  {
+   "note": "rav tyr talk",
+   "kind": "game",
+   "src": "rav_start.mkv",
+   "rav": true,
+   "at": 60,
+   "dur": 2.5
+  },
+  {
+   "note": "rav ambush",
+   "kind": "game",
+   "src": "rav_ambush.mkv",
+   "rav": true,
+   "at": 160,
+   "dur": 4.0,
+   "caps": [
+    {
+     "lines": [
+      "Two classics. One set of rules."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "loader options",
+   "kind": "ui",
+   "src": "loader_options.mkv",
+   "at": 0.8,
+   "dur": 5.0,
+   "caps": [
+    {
+     "lines": [
+      "A Loader with every change as a switch.",
+      "All on by default. Untick one and the original is back."
+     ],
+     "pos": "bottom"
+    }
+   ]
+  },
+  {
+   "note": "loader dice log",
+   "kind": "ui",
+   "src": "loader_fight.mkv",
+   "at": 70,
+   "dur": 5.0,
+   "caps": [
+    {
+     "lines": [
+      "Every roll, explained."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "combat log",
+   "kind": "game",
+   "src": "fight2.mkv",
+   "at": 4,
+   "dur": 4.0,
+   "caps": [
+    {
+     "lines": [
+      "The combat log, in the game itself."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "hit chance",
+   "kind": "game",
+   "src": "newgame.mkv",
+   "at": 103.5,
+   "dur": 4.0,
+   "caps": [
+    {
+     "lines": [
+      "Know your odds before the swing."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "squares",
+   "kind": "game",
+   "src": "squares_look.mkv",
+   "at": 1.6,
+   "dur": 3.8,
+   "caps": [
+    {
+     "lines": [
+      "Every square in reach, marked."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "look box",
+   "kind": "game",
+   "src": "squares_look.mkv",
+   "at": 11.0,
+   "dur": 4.5,
+   "caps": [
+    {
+     "lines": [
+      "A monster's HP, AC and THAC0, at a glance."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "split walk",
+   "kind": "split",
+   "a": "stock_pens_walk.mkv",
+   "at_a": 1,
+   "b": "pens_walk.mkv",
+   "at_b": 1,
+   "dur": 4.5,
+   "caps": [
+    {
+     "lines": [
+      "Your party wears its class."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "split inventory",
+   "kind": "split",
+   "a": "stock_inv2.mkv",
+   "at_a": 2.6,
+   "b": "inv.mkv",
+   "at_b": 3.2,
+   "dur": 4.0,
+   "caps": [
+    {
+     "lines": [
+      "And the paintings match."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "creation",
+   "kind": "game",
+   "src": "kits.mkv",
+   "at": 0.3,
+   "dur": 9.0,
+   "speed": 1.5,
+   "caps": [
+    {
+     "lines": [
+      "Kits for every class."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "miss",
+   "kind": "game",
+   "src": "fight2.mkv",
+   "at": 86,
+   "dur": 3.5,
+   "caps": [
+    {
+     "lines": [
+      "Every miss shown over the figure."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "rav fight 2",
+   "kind": "game",
+   "src": "rav_ambush.mkv",
+   "rav": true,
+   "at": 27.2,
+   "dur": 3.0,
+   "caps": [
+    {
+     "lines": [
+      "The same in Wake of the Ravager."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "bug list",
+   "kind": "ui",
+   "src": "bugs.mkv",
+   "at": 0.2,
+   "dur": 4.6,
+   "caps": [
+    {
+     "lines": [
+      "Dozens of the original bugs fixed, each one in the manual."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "sligs fight",
+   "kind": "game",
+   "src": "newgame.mkv",
+   "at": 105,
+   "dur": 4.0
+  },
+  {
+   "note": "close",
+   "kind": "game",
+   "src": "pens_walk.mkv",
+   "at": 5,
+   "dur": 7.0,
+   "fade_out": 1.2,
+   "caps": [
+    {
+     "lines": [
+      "Free and open source."
+     ],
+     "st": 0.3,
+     "en": 3.4
+    },
+    {
+     "lines": [
+      "Bring your own copy of Dark Sun (GOG)."
+     ],
+     "st": 3.4,
+     "en": 6.6
+    }
+   ]
+  },
+  {
+   "note": "end card",
+   "kind": "black",
+   "dur": 8.0,
+   "card": "/tmp/trailer/cards/end.png",
+   "card_st": 0.4,
+   "card_en": 7.8
+  }
+ ]
+}

@@ -13,8 +13,14 @@ project's files (`trailer/`), never in this public repository.
 | `card.py` | Captions and title cards as transparent 1920x1080 PNGs in the mod's own fonts (Marcellus SC, Alegreya Sans: `dsloader/fonts`, made into .ttf with fontTools), a dark band under (or, `band='top'`, over) the words. |
 | `cards.py` | The title card and the end card. |
 | `compose.py spec.json [N...]` | Each segment of `spec.json` to a 1920x1080 60 fps clip (the game 4x by whole pixels at 1280x960 over a blurred, darkened copy of itself; a split of the original and the mod at 948x711 each with their labels; the Loader's window scaled to the height), its captions faded in and out, then all joined into `video.mp4`. Numbers given: only those segments made again. |
+| `pagerec.js URL OUTDIR SECONDS` | A manual page scrolling, as 30 PNGs a second at 1920x1080 (playwright, 1280x720 at 1.5x), for `ffmpeg -framerate 30 -i f%04d.png`: v2's bug-list shot. |
 | `spec.json` | The cut: each segment's clip, start, length, captions, fades. |
 
 The music bed and the final file (ffmpeg, in the log): the intro's music (CIN.GFF's GSEQ 26) from 16.6 s so its
 first big hit lands on the title card, Ravager's `MUSIC/Track02.ogg` under its shots, RES 12 under the montage,
 then `-af alimiter`, about -13 LUFS; muxed with AAC 320k and `+faststart`.
+
+**Every caption names only what its shot shows** (the user's note on the first cut, 2026-11-29): a feature
+caption goes on a moment where that feature is on screen (the chance-to-hit label floating, the crosses on
+the floor, the Look box open, a kit being picked), and a claim with nothing to show (the bug count) goes over
+the manual's own page for it. Check each caption against a frame of its shot before sending a cut.
