@@ -43,6 +43,8 @@ REGIONS = {"RGN001.GFF": "RGN0012.GFF", "RGN033.GFF": "RGN0332.GFF", "RGN03A.GFF
 PICTURE = 12  # (OJFF: the object's picture's number, a word)
 KINDS = ("BMP ", "CBMP", "SCMD", "ETAB")  # (the chunks DATA may hold)
 CLEAR_EDGE = (("CBMP", 2409),)  # (pack: a drawing's background made clear, see above)
+KEEPER_OBJECT, KEEPER_PICTURE, KEEPER_ANCHOR = 150, 2778, (9, 32)  # (Tyr's tavernkeeper and his drawing offset)
+KEEPER_DROP = 12  # (rows the redrawn tavernkeeper is drawn lower: his legs behind his table)
 
 # Stock shelves reviewed at every placement (reports/ravager-furniture/README.md).
 SHELVES = (1137, 1140, 1170, 1171, 1172, 1334, 2628, 2629, 2631, 2674,
@@ -192,6 +194,19 @@ def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks
         rec = bytearray(record)
         struct.pack_into("<hh", rec, 2, 37, 58)
         out[throne] = bytes(rec)
+    # Tyr's tavernkeeper (object 150, picture 2778, his one placement, at (1768, 1047)) stands behind his table
+    # (1778, 1068). The stock figure was tall and the table hid his legs; the redrawn one is Shattered Lands'
+    # size and stood clear of it. His drawing offset's y less KEEPER_DROP draws him that much lower, his place
+    # (and so his depth: the table is still drawn over him) as it was (the owner's ask, 2026-11-29). A region
+    # the game has loaded keeps the offset it took: a save made in Tyr shows him as before.
+    keeper = ("OJFF", KEEPER_OBJECT)
+    record = chunks.get(keeper, b"")
+    if (keeper not in out and ("BMP ", KEEPER_PICTURE) in out and len(record) >= PICTURE + 2
+            and struct.unpack_from("<H", record, PICTURE)[0] == KEEPER_PICTURE
+            and struct.unpack_from("<hh", record, 2) == KEEPER_ANCHOR):
+        rec = bytearray(record)
+        struct.pack_into("<h", rec, 4, KEEPER_ANCHOR[1] - KEEPER_DROP)
+        out[keeper] = bytes(rec)
     # Releasing Kovar replaces object 191 at (224, 1119) with the shackles at
     # the centre of his tile, (232, 1112). Keep the wall plates at their old position.
     shackles = ("OJFF", 1017)

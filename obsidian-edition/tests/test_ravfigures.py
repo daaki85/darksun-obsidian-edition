@@ -471,6 +471,20 @@ class GameFileTests(unittest.TestCase):
         struct.pack_into("<hh", custom, 2, 5, 7)
         self.assertNotIn(obj, ravfigures.object_chunks({**stock, obj: bytes(custom)}))
 
+    def test_tavernkeeper_stands_behind_his_table(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        built = ravfigures.object_chunks(stock)
+        obj = ("OJFF", ravfigures.KEEPER_OBJECT)
+        ax, ay = ravfigures.KEEPER_ANCHOR
+        self.assertEqual(struct.unpack_from("<hh", stock[obj], 2), (ax, ay))
+        self.assertEqual(struct.unpack_from("<hh", built[obj], 2), (ax, ay - ravfigures.KEEPER_DROP))
+        self.assertEqual(built[obj][:4] + built[obj][6:], stock[obj][:4] + stock[obj][6:])
+        self.assertNotIn(obj, ravfigures.object_chunks({**stock, obj: built[obj]}))  # (once only)
+        custom = bytearray(stock[obj])  # (an offset not the game's: left as it is)
+        struct.pack_into("<hh", custom, 2, 5, 7)
+        self.assertNotIn(obj, ravfigures.object_chunks({**stock, obj: bytes(custom)}))
+
     def test_releasing_kovar_keeps_the_wall_plates_in_place(self):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             stock = gff.read_gff(f.read())
@@ -562,7 +576,7 @@ class GameFileTests(unittest.TestCase):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             own = gff.read_gff(f.read())
         made = ravfigures.object_chunks(own, data)
-        self.assertEqual({i for kind, i in made if kind == "OJFF"}, {i for i, _, _ in data["objects"]} | {1017, 3249, 3530, 9247, 9259, 9589, 9640, 11864})
+        self.assertEqual({i for kind, i in made if kind == "OJFF"}, {i for i, _, _ in data["objects"]} | {ravfigures.KEEPER_OBJECT, 1017, 3249, 3530, 9247, 9259, 9589, 9640, 11864})
         merged = {**own, **made}
         bad = []
         for (kind, pic), script in merged.items():  # (every step of a script the figures bring, on a drawing there is)
