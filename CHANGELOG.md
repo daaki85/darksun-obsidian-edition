@@ -71,7 +71,7 @@ mod does: it says the hidden and the invisible are drawn solid, and names Dark S
 Lands' helper gets no room for them, beside another DOSBox. **Dev:** `test_dsclog_room` and `test_dsclog2_room`
 fail when the page gives another build's figures (`test_the_page_gives_this_builds_room`), and say which to write.
 #422 merged while this was up: the test named its build's figures (its page gave 71,120 bytes and a segment's
-image of 64,848, where the build has 71,104 and 64,144), and the 2.20.0 notes have its bullet.
+image of 64,848, where the build has 71,104 and 64,144).
 
 **Changed: one pick window at a time after DONE** (branch `claude/psionic-picks-after-weapon`). The owner's ask:
 the psionic powers' window opened inside what was left of the weapon window. Both games now ask a new character's
