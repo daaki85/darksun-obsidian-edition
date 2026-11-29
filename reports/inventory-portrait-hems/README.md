@@ -1,11 +1,11 @@
-# Human Ranger chins and the human man Preserver’s cloak
+# Human Ranger shins
 
-The human Rangers use the bare jaw and neck shading from the same human figures. All other Ranger pixels come from their original class paintings, including the woman’s trouser legs, boots and the green cloak behind them. The human man Preserver has a plum cloak behind his legs, with an open front and side panels.
+Both human Rangers tuck their trousers into the original boots. The stock cuffs, shin contours, highlights, ankles and feet retain their native pixels. The surrounding cloth uses a warm trouser shadow at the cuff and a narrow dark edge where the green cloak meets the leather.
 
-![Original and revised figures at game size, with enlarged chin and cloak details](three-portraits.png)
+![Stock, previous and revised human Ranger shins at eight times native resolution](ranger-shins-8x.png)
 
-[Download the three native PNGs](portrait-pngs.zip) · [Browse the roster](roster/) · [See the three Shattered Lands inventory captures](inventory-dosbox.png)
+[Download the two Ranger PNGs](human-ranger-shins.zip) · [Human woman, 44 × 88](roster/human-female/ranger.png) · [Human man, 48 × 95](roster/human-male/ranger.png)
 
-The baseline is the Shattered Lands class art at `26ea1767`, before the first portrait repair pass. Test imports into a copy of its archive changed exactly three of 307 pictures. The other 304 pictures matched the baseline byte for byte in both the Shattered Lands output and the Wake of the Ravager conversion.
+The two PNGs keep the accepted chin edits. The cumulative proposal also contains the earlier human man Preserver cloak. [All three native PNGs](portrait-pngs.zip) · [Full figures and chin details](three-portraits.png) · [Shattered Lands inventory captures](inventory-dosbox.png)
 
-[Playtest details](../../playtest/logs/2026-11-29-portrait-hems.md)
+The stock boot references come from the original Shattered Lands figures. The comparison’s previous column comes from `996b896f`. Test imports were compared with the class archive at `26ea1767` in both games. [Playtest details](../../playtest/logs/2026-11-29-portrait-hems.md)
