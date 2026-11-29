@@ -60,7 +60,7 @@ escape he is gone from the pens with everyone else.
 
 ![Kalzith's body opened in the game: a Scroll, the Quarterstaff, the Cloak and the Ashen Robe](docs/kalzith-body.png)
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#kalzith).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#kalzith).
 
 ## Semyon
 
@@ -86,7 +86,7 @@ the guards fussed over. From then on the pens' weapon rack holds **Thornwall**, 
 ([Items](ITEMS.md#every-magic-item)), and once the party carries it he has a word about it ("We
 found what was in that crate.").
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon).
 
 ### Breaking out with Scar
 
@@ -122,7 +122,7 @@ After the party's escape, when the game empties the pens ("They killed everybody
 myself", the Trustee says on the torture rack), Kalzith and Semyon are taken off the map too, the
 way the game takes the others, and Semyon is never put in his pen after it.
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them).
 
 ## The champions' bout
 
@@ -154,7 +154,7 @@ the Chill Arrows it didn't shoot in the elf's, the defiler's Bracers of Defense 
 have them early, the arrows for a Spellarcher alone). The bout comes once. A party that breaks out
 with Scar instead, or leaves the pens another way, doesn't meet them.
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
 
 ## The cooked vulture
 
@@ -172,7 +172,7 @@ to be worth the chewing.)
 
 ![Dinos's answer in his dialogue window with his portrait, then the game's own window for the reward: "Each party member receives 100 experience points!"](docs/vulture-meal.png)
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#the-cooked-vulture).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-cooked-vulture).
 
 ## Legcrusher at the fountain
 
@@ -194,5 +194,5 @@ No alarm goes up and no guards come. Killed, he is missed: Kurzak's later lines 
 trainer has gone, and Dinos says Kurzak will come down himself. Elsewhere Legcrusher says what the
 game has him say. With the new items on he fights with a **Cahulaks +1** in place of his two clubs.
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
 ("Kurzak and Legcrusher", "Legcrusher at the fountain").

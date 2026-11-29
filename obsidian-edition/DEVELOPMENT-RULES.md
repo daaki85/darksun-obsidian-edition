@@ -712,7 +712,7 @@ signed byte, and row four's is at 146) and `PK_HOVER` draws the title under the 
 weapon specs are stored as v3 ([weapon specialization](#weapon-specialization)). Tests: `test_trip`,
 `test_second_foe` (`test_cahulaks`), `test_specslots`, `test_ravager_weapon_lines`. Verified in
 play, with a control run:
-[2026-11-23](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-23-ravager-weapons.md).
+[2026-11-23](../playtest/logs/2026-11-23-ravager-weapons.md).
 
 ## Creature size
 
@@ -1189,7 +1189,7 @@ Tests: test_dsclog's `NewSpellTests.test_spell_to_hit` (the handlers in
 Unicorn, the game's routines as stand-ins), test_gamepatch's
 `test_spell_to_hit` (the switch off leaves DSUN.EXE's bytes), test_dicelog's
 `test_spell_to_hit`.
-Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-08-spell-to-hit.md).
+Verified: [log](../playtest/logs/2026-11-08-spell-to-hit.md).
 
 ## Resting as in AD&D
 
@@ -1282,7 +1282,7 @@ saves (`HOLD_HD_SITE`, `SPRAY_SITE`, `HD_SAVE_SITE`) are with the game's own
 fixes to those spells: [The game's
 spells](DEVELOPMENT-CONTENT.md#the-games-spells). Tests: test_manual_spells
 (`test_records`, `test_stinking_cloud_round_more`, `test_free_action`,
-`test_remove_paralysis`, `test_level_sites`). Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-08-manual-spells.md), [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-08-hd-spells.md).
+`test_remove_paralysis`, `test_level_sites`). Verified: [log](../playtest/logs/2026-11-08-manual-spells.md), [log](../playtest/logs/2026-11-08-hd-spells.md).
 
 ### Turn Undead, Minute Meteors and Flame Arrow
 
@@ -1504,7 +1504,7 @@ creature and three words; dicelog's `_manual`).
 
 Tests: tests/test_manual_group3.py (each site in Unicorn at the game's bytes,
 the patches, `ACID_ROUNDS`, `ACID_ONCE`, `GR_SHADOWED`, Heal's cure,
-`CHILL_UNDEAD`), test_dicelog's `ManualGroup3Tests`. Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-09-group-3.md).
+`CHILL_UNDEAD`), test_dicelog's `ManualGroup3Tests`. Verified: [log](../playtest/logs/2026-11-09-group-3.md).
 
 ### The monsters
 
@@ -1940,7 +1940,7 @@ gear alone. The handshake, DSCLOG's header fields with the Loader's names:
 - The Myrmidon's polearm spec is DSCLOG's own (`MYRM_POLEARM`, at DONE), so it is in the roster's
   copy with or without the Loader.
 
-Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-15-kit-rebalance-checks.md) (part 7), [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-16-roster-gear.md).
+Verified: [log](../playtest/logs/2026-11-15-kit-rebalance-checks.md) (part 7), [log](../playtest/logs/2026-11-16-roster-gear.md).
 
 ## Fuller starting gear
 
@@ -2117,7 +2117,7 @@ fail (PERCENT_SITE's entry), remembers it with the pockets tried (`locks.key`: t
 the thing, the member and its thief level; undone by loading an earlier save, as a pocket tried) and
 each pass writes the table: the locks each member failed at the thief level it has now
 (`locks.barred`). A level gained, the pair is gone. The dice log names a barred try ("failed this lock
-at this thief level"). Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-11-lock-retry.md); tests:
+at this thief level"). Verified: [log](../playtest/logs/2026-11-11-lock-retry.md); tests:
 tests/test_locks.py. **Pockets:** a thief caught (the pick and the move silently both
 failed) is remembered as `pickpocket.caught_key` (the person's key, the thief and its thief level),
 and that thief is refused until its thief level is higher (the game's message in the story: "Kurzak

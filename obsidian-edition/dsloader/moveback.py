@@ -35,7 +35,7 @@ has passed. An attack is known by either of two bytes of the creature's: the swi
 this turn (37BDh:01ABh + creature, which stays). An attack ends the member's turn (the flags
 zeroed) unless it kills: then the turn goes on, the game's F10 still puts the member back with its
 points, and without the second byte the walk would be given too (seen in the game with the first
-version of this: [the log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-modernisation-features.md)). With the bit the walk the points ran
+version of this: [the log](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-11-18-modernisation-features.md)). With the bit the walk the points ran
 out on is forgotten (its next step, 3972h:0377h + thing x 1Ch, and 3972h:08AAh + thing x 13h): the
 game would go on with it from the square F10 put the member on.
 

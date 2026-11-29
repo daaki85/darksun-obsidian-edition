@@ -28,11 +28,11 @@ which loads the mod with your options.
   - [the game's bugs, fixed](GAME-BUGS.md) (some spoilers): every bug of the original game the mod mends;
   - [the dice log, line by line](DICE-LOG.md): how to read it, and every kind of line;
   - [how the game works, and the manual's rules](HOW-THE-GAME-WORKS.md), from its code;
-  - [the patch notes](https://github.com/daaki85/darksun-obsidian-edition/blob/main/PATCH-NOTES.md):
+  - [the patch notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/PATCH-NOTES.md):
     what the mod adds and changes from the original game, and its main bug fixes; also in the
     release's folder as a page of the manual, `manual/changes.html`, and beside the zip on the
     Releases page as `patch-notes.html`, with a button that copies them for a forum;
-  - for developers, [the development notes](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT.md).
+  - for developers, [the development notes](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT.md).
 
 ## Contents
 
@@ -196,7 +196,7 @@ slows instead of speeding up: choose the next setting down.
 unzipped from a download. Press **Run** the first time: the Loader then takes the download mark off
 the files in its own folder, so it asks only once (or tick **Unblock** in the zip's Properties
 before unzipping). The `.bat` files and the Python in `dsloader` are plain text, and so are the
-sources of the three small DOS programs in `dos` ([DEVELOPMENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT.md)).
+sources of the three small DOS programs in `dos` ([DEVELOPMENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT.md)).
 
 ### Every time you play
 
@@ -326,7 +326,7 @@ scrolls (scrollbar, mouse wheel, or arrow and page keys once it has the focus).
 ![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music, Wake of the Ravager and Saves (quick saves and autosaves)](docs/options.png)
 
 The **All fields** and **Memory tools** tabs are for mapping the game's memory
-([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)).
+([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)).
 
 ### The Characters tab
 
@@ -413,7 +413,7 @@ and replaces the number on every line, the ones already shown included; leave
 it empty to go back to the number. Names are kept in `settings.json`, and the
 command-line log uses them too. Portrait 119 is `The Announcer`, as the game
 calls him. Text shown without a face (the emblem instead) is `Narration`.
-([How names are learned](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-SCREENS.md#the-dialogue-tab).)
+([How names are learned](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-dialogue-tab).)
 
 Each entry shows the speaker's portrait, as the game's own dialogue window
 does. Portraits and the title's lettering are read from your installed game at
@@ -468,7 +468,7 @@ back when you load an older one.
 
 An area the Loader has no name for yet is shown by its number ("Area 1Fh"). The game started
 without the Loader's window (`Play Dark Sun (in-game rolls).bat`) keeps the journal too.
-([How it works](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-SCREENS.md#the-journal-tab).)
+([How it works](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-journal-tab).)
 
 ### The dice log
 
@@ -710,7 +710,7 @@ saves and characters:
 | `dosbox-x` | [DOSBox-X](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x): on Windows the program itself (`dosbox-x.exe`, with its licence `COPYING.txt` and `SOURCE.txt`, where its source is); with it as the engine, its settings for the game (`obsidian.conf`), what it printed (`dosbox-x.log`) and anything it writes itself; and, while the game runs, a 32 MB file `obsidian-edition-....mem` in `/dev/shm` or the temp folder, removed when the game ends |
 | `play.log` | what went wrong, when the game was started with `Play Dark Sun (in-game rolls).bat` or `Play Wake of the Ravager (in-game rolls).bat` |
 | `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data |
-| `layouts`, `.dsloader-search.json` | only from the Memory tools ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)) |
+| `layouts`, `.dsloader-search.json` | only from the Memory tools ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)) |
 | the game folder | your saves (page 1 in the game's own `SAVE` files, pages 2 to 4 as `SAVB`, `SAVC` and `SAVD`, the quick saves and autosaves as `SAVQ`) and characters in `CHARSAVE.GFF` |
 | Wake of the Ravager's folder | its roster (`CHARSAVE.GFF`), `DARKRUN.GFF`, `DARKSAVE.GFF` and saves, converted for the mod at each start from the Loader, each kept first as `NAME.42H`; `CHARSAVE.GFF.BAK` from the first party transfer ([your sequel saves are converted](RAVAGER.md#your-sequel-saves-are-converted)) |
 

@@ -23,7 +23,7 @@ costs, and under it each kit's rules in full: what a new character starts with
 classes and each other](#kits-that-rule-out-classes-and-each-other)). Levels are
 the kit's own class's. The weapon specs a kit picks, and the attacks a round
 they bring, are on their own page: [Weapon specs](WEAPON-SPECS.md). How the kits
-work: [DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-KITS.md).
+work: [DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md).
 
 ## Contents
 
@@ -397,7 +397,7 @@ As the Mind Bender's, the other way round. **Starts with** the psionicist's gear
 
 ## Multiclass kits
 
-([How they work](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-KITS.md#multiclass-kits).)
+([How they work](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#multiclass-kits).)
 
 A character of two or three classes taken at once may take a kit if its race
 and classes have one, and only that race may: the table's second column says
@@ -508,7 +508,7 @@ to the Spellarcher); their item box's INFO says so, its list headed SPELLARCHERS
 of USEABLE BY:; with none in the party, any found readied go back in the pack. Outside the party, anyone who shoots them is their archer too
 (the arena's elf champion): they cast their spell on a hit, with its highest level
 in the preserver level's place. How: [Spell
-arrows](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-KITS.md#spell-arrows).
+arrows](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#spell-arrows).
 
 ##### Spellarcher in Wake of the Ravager
 
@@ -911,4 +911,4 @@ For a Brute, CLERIC stays open on the DUAL window for earth, fire and water, and
 the sphere menu's AIR (or closing the menu) changes nothing.
 
 A character of a save made before one kit a character may hold several; the pairs barred then,
-and how it all works: [DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-KITS.md#where-each-effect-goes).
+and how it all works: [DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#where-each-effect-goes).

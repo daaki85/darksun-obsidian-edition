@@ -418,7 +418,7 @@ them, a thief wears them, and a ring or cloak of protection still counts. In the
 game they are **BRACERS/DEFNS** with their plus (Bracers/Defns+4 is AC 6);
 their price: [Prices](#prices).
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#bracers-of-defense).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#bracers-of-defense).
 
 ### Robes
 
@@ -439,7 +439,7 @@ Where they are: [Every magic item](#every-magic-item); their prices: [Prices](#p
 The dice log and the Loader name a robe among a save's modifiers, and the
 Spells tab counts the Veiled Robe's slots. Alagorn tells both their stories.
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#robes).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#robes).
 
 ### Icons and names
 
@@ -505,7 +505,7 @@ the party's best at find/remove traps may still spot it in time (or Detect
 Traps), else it does 2d6 poison damage to the one who sprang it. Once open, it stays open. It comes with a new game, with
 **New items, magical and mundane** on.
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#pehtucls-chest).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#pehtucls-chest).
 
 ## Wake of the Ravager's items
 
@@ -536,7 +536,7 @@ piece took movement 12 to 9, a movement +6 like the Boots' 12 to 18, CON +3 like
 20, and STR at least 24 like the Belt's STR 18 to 24.
 
 Icons are the pictures the sequel shows with the mod: its own, but for 62 that are Shattered Lands' picture
-of the same item and 11 redrawn in its style ([the comparison](https://github.com/daaki85/darksun-obsidian-edition/blob/main/reports/ravager-item-icons/README.md);
+of the same item and 11 redrawn in its style ([the comparison](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md);
 `python -m dsloader.docicons GAME --ravager FOLDER`, FOLDER holding the Loader's copy of `OBJEX.GFF`).
 Four of its items have none in its data: the Metal Dagger +1 and +2, Darts +1 and the Net +1.
 

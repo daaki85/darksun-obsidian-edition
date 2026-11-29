@@ -241,7 +241,7 @@ the one place for the sizes; the sections after them name the symbols only.
 | Conventional (0-9FFFh) | 640 KB | DOS and the shell 8 KB; the game the rest: 97 KB free with the map open (the unmodded game's 57 KB) |
 | C000h-C7FFh | 32 KB | the video BIOS (ROM) |
 | C800h-C9FFh | 8 KB | DOSBox's own tables (`DOS_PRIVATE_SEGMENT`, handed out from C800h up: to C8C0h with the game running) |
-| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 68.9 KB (70,560 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 112Ah) paragraphs), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, this build): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-19-merge-2.19-update.md)); before quick save and the squares, 26,256 throughout a fight, a shop and a spell's picture ([log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-19-final-audit-memory.md)) |
+| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 68.9 KB (70,560 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 112Ah) paragraphs), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, this build): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); before quick save and the squares, 26,256 throughout a fight, a shop and a spell's picture ([log](../playtest/logs/2026-11-19-final-audit-memory.md)) |
 | F000h-FFFFh | 64 KB | the BIOS (ROM) |
 | 1 MB-1 MB+64 KB | 64 KB | the HMA (A20 on): DSCLOG's [far block](#the-far-block), 65,484 bytes, 36 free |
 | above | 31 MB (`memsize=32`) | XMS: the game's memory layer (VMEM) |
@@ -249,7 +249,7 @@ the one place for the sizes; the sections after them name the symbols only.
 **Under DOSBox-X** ([the default engine](DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x);
 2026.10.01, with the Loader's configuration for it) the same things are in nearly the same places,
 and DSCLOG is unchanged. Measured with `playtest/memaudit.py` in the slave pens with the map open,
-beside 0.74 ([the experiment's log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-dosbox-x.md),
+beside 0.74 ([the experiment's log](../playtest/logs/2026-11-18-dosbox-x.md),
 and again on the engine as built, 2026-11-19):
 
 | | DOSBox 0.74 | DOSBox-X |
@@ -306,15 +306,15 @@ into the Loader's copy of GPLDATA (`dsloader/itemtables.py`), so DSCLOG lost `EX
 To check them after a change, build a scratch copy with `[map all FILE]` as its
 first line (`nasm -f bin -I dos/ -o /tmp/x.exe COPY`, from `obsidian-edition/`)
 and read the symbols in the map. What each change took is in the
-[CHANGELOG](https://github.com/daaki85/darksun-obsidian-edition/blob/main/CHANGELOG.md) (before 2.12.0, its
-[archive](https://github.com/daaki85/darksun-obsidian-edition/blob/main/CHANGELOG-archive.md)); the memory
-passes' steps, each verified in the game, are in the logs of [2026-11-08](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-08-memory-pass.md),
-[2026-11-09](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-09-memory-pass-2.md),
-[2026-11-10](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-10-memory-pass-3-and-new-cahulaks.md),
-[2026-11-16](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-16-memory-pass-4.md)
-[the fifth, also 2026-11-16](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-16-memory-pass-5.md)
-[the sixth, 2026-11-23](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-23-memory-pass-6.md)
-and [the seventh, 2026-11-25](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-25-memory-pass-7.md).
+[CHANGELOG](../CHANGELOG.md) (before 2.12.0, its
+[archive](../CHANGELOG-archive.md)); the memory
+passes' steps, each verified in the game, are in the logs of [2026-11-08](../playtest/logs/2026-11-08-memory-pass.md),
+[2026-11-09](../playtest/logs/2026-11-09-memory-pass-2.md),
+[2026-11-10](../playtest/logs/2026-11-10-memory-pass-3-and-new-cahulaks.md),
+[2026-11-16](../playtest/logs/2026-11-16-memory-pass-4.md)
+[the fifth, also 2026-11-16](../playtest/logs/2026-11-16-memory-pass-5.md)
+[the sixth, 2026-11-23](../playtest/logs/2026-11-23-memory-pass-6.md)
+and [the seventh, 2026-11-25](../playtest/logs/2026-11-25-memory-pass-7.md).
 
 ### DSCLOG's segment
 
@@ -591,7 +591,7 @@ the map's block again. Nothing can be given back to the game from outside:
 every block is its own.
 
 How the ring, the text buffer and the rest shrank or moved to get here is in
-the [CHANGELOG](https://github.com/daaki85/darksun-obsidian-edition/blob/main/CHANGELOG.md) (with a
+the [CHANGELOG](../CHANGELOG.md) (with a
 note at #88 on how its older entries count DSCLOG's sizes).
 
 ## Crash, freeze and item-watch reports

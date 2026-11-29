@@ -10,7 +10,7 @@ screen's small figure should show the class outfits.
   figure's walking picture from the Loader's copy of SEGOBJEX), in a paged-memory handle (DS:4C2Fh),
   with its entries' offsets at DS:543Dh. The routine that draws it reads the figure's entry each
   time. Writing pictures into the copy after start-up does nothing for it. Details are in
-  [RESEARCH.md](../RESEARCH.md#creation-and-levels).
+  [RESEARCH.md](../RESEARCH-MEMORY.md#creation-and-levels).
 - The game draws the figure when the screen opens and after a race or portrait click, but not after
   a class click. A new character's class comes after the first drawing, where the hit points are
   drawn (63EDAh). So the first build (a wait at the opening only) opened with the plain figure,

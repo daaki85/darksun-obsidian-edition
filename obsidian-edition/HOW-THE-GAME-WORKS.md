@@ -4,7 +4,7 @@
 the curious, and the detail of one rule change ([Spells and psionics as the
 manual describes them](#spells-and-psionics-as-the-manual-describes-them)).
 [The README](README.md) is about the mod. Where in the game's code each of these is, and how the
-Loader patches it: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-RULES.md).*
+Loader patches it: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md).*
 
 What the game does that its manual doesn't say, from its code and checked in
 play. The dice log shows each as it happens, and the [rule
@@ -98,7 +98,7 @@ to 10 (or by one, if it's 10 or less already) so they act later in the round.
 ## Moving in a fight
 
 From the game's code, and walked in the game square by square
-([the log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-squares-in-reach.md)):
+([the log](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-11-18-squares-in-reach.md)):
 
 - **Movement points.** As a round starts every combatant gets ten points for
   each point of Move (twice as many Hasted, half Slowed). The name box's "Move"
@@ -362,7 +362,7 @@ Spells with rules of their own: creatures of 6th level or lower can't save
 against Cloudkill; against Chaos only warriors (fighters, gladiators and
 rangers) can; against Dismissal the target adds its level and takes away the
 caster's. But "can't save" is −100 on the save, and the game compares the total
-with the number needed unsigned ([where](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-RULES.md#the-saves-and-the-other-spells-and-psionics)), so a total such as −85 reads as 171
+with the number needed unsigned ([where](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-saves-and-the-other-spells-and-psionics)), so a total such as −85 reads as 171
 and the creature **always saves** (seen in DOSBox: Arena Guards "unable to
 save" took half Cloudkill's damage). The patched game's compare is signed, so
 "can't save" fails, even on a natural 20 (which the game took as a save before
@@ -461,7 +461,7 @@ the damage, or stops it all for spells such as Chill Touch. A helpless creature
 Pebble to Boulder, Magical Stone, Condense and the touch spells (Chill Touch,
 Shocking Grasp, Vampiric Touch, the Cause spells, Poison) always land, whatever
 the target's AC. Its code has a place for a to-hit test (the routine applying a
-spell to its target calls one for the missile spells: [where](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-RULES.md#spells-roll-to-hit)), but
+spell to its target calls one for the missile spells: [where](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-roll-to-hit)), but
 the routine there always answers "hit". With the mod's [spells roll to
 hit](FEATURES.md#spells-roll-to-hit) they roll against
 the target's AC as a weapon does.
@@ -660,7 +660,7 @@ Tristram and Tynan 6. A 3rd-level cleric needs 7 against a Zombie and a 20 again
 level cleric can't turn those at all).
 
 The dice log shows each try: `Seneca turns Zombie: d20 = 12, needs 7+ (priest level 3 vs 2 HD) ->
-destroyed` ([where in the code](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-RULES.md#turn-undead-minute-meteors-and-flame-arrow)).
+destroyed` ([where in the code](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#turn-undead-minute-meteors-and-flame-arrow)).
 
 **With "Spells and psionics as the manual describes them"** (always on) all of the above is the game's rule
 without the mod. With it, the mod takes over where the game works out its number
@@ -811,7 +811,7 @@ priest's Turn Undead goes by AD&D's turning table ([above](#adds-turning-table))
 for its saves is its hit dice, and seven monsters' powers are as the manual describes them
 ([below](#the-monsters-as-the-manual-describes-them)). Some spells are left as the game has them
 ([known differences](#known-differences-left-as-they-are)).
-How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them).
+How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them).
 
 ### The spells and powers it changes
 
@@ -954,7 +954,7 @@ manual says, or the change would make a different spell rather than fix one:
 | Biofeedback | damage −2 | −2 from blows and any crushing, edged or pointed damage, not from fire or other spells |
 
 What else the manual and the game disagree on, and why the rest is left:
-[spells against the manual](https://github.com/daaki85/darksun-obsidian-edition/blob/main/reports/spells-against-the-manual.md)
+[spells against the manual](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/spells-against-the-manual.md)
 (a report in the repository).
 
 ## How the game works out thief skills
@@ -1049,7 +1049,7 @@ languages when a [Shinobi](KITS.md#thief-kits) reads a scroll. The scripts also
 make 3 ability checks (a d20 under the ability): CHA twice and STR once.
 
 The Loader's developer tools list them all with the script's text around each (spoilers:
-[DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-INTERNALS.md#ability-checks-in-the-scripts-conditions)).
+[DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#ability-checks-in-the-scripts-conditions)).
 
 (The Loader's [Characters tab](README.md#the-characters-tab) shows each
 thief's chances as they stand.)
@@ -1087,7 +1087,7 @@ mummified rat, in a wardrobe a butterfly, a spider and 15 coins. Its "nothing"
 check comes first, so they never happen: the only scorpion a junk pile gives is
 the one dodged on 2, which does no harm.
 
-How it works: [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-INTERNALS.md#searching-junk-hay-and-wardrobes).
+How it works: [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#searching-junk-hay-and-wardrobes).
 
 ## The Bowyer's archery target
 
@@ -1111,7 +1111,7 @@ So a centre from 14 squares needs DEX 17 or more: at DEX 21 a roll of 4 or
 less (5 in 21), at DEX 18 a 1 or less (2 in 21), at DEX 17 a 0. Each shot is in
 the dice log with the distances and what it needed.
 
-How it works: [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-bowyers-archery-target).
+How it works: [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-bowyers-archery-target).
 
 ## The arena's count of fights
 

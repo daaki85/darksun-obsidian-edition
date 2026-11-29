@@ -184,7 +184,7 @@ after the `ns_list_` patches):
   (+1Fh, 4222Fh) was A0h, bit 0 ("a save allowed") clear, and the saving throw (79A71h) answers
   "not saved" at its first test (79A89h) without it, before the modifiers. `scare_save` sets it
   (A1h, as Charm and Hold Person's). Seen before it: Scare on a 7th-level fighter, no save rolled
-  ([log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-08-scare-no-save.md)).
+  ([log](../playtest/logs/2026-11-08-scare-no-save.md)).
 - **The creation screen's minimums** (67399h, far, `[bp+6]` the class count and `[bp+8]` the
   ability; its answer goes to `DS:4994h`): the game's own looked each creation class (the sheet's
   +21h, 1-8) up in the table at `338:180h` (a word, the prime requisite, then a byte) and gave 17
@@ -271,7 +271,7 @@ after the `ns_list_` patches):
   Curse and Remove Paralysis for the best Okay cleric and druid of 5th level or more, Neutralize
   Poison for a druid of 7th or more), then kills the Poisoned (bit 35, `test byte [bp-6],8`,
   80963h: 1000 damage) from the bitset read before the cure, so the druid's cure saved no one
-  (verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-09-rest-poison.md)). `rest_cures_first` (80765h, 136
+  (verified: [log](../playtest/logs/2026-11-09-rest-poison.md)). `rest_cures_first` (80765h, 136
   bytes) and `rest_cures_loop` (80984h) move the seven casts (near calls, no overlay fixups in
   them) ahead of the read, their `nop`s paying for two jumps: the loop's jump goes to the casts
   (80768h), which end with `jmp 80758h` (the read), which goes on past them (`jmp 807EDh`). The
@@ -304,7 +304,7 @@ after the `ns_list_` patches):
   the rest the water's blue-greys), written in Shattered Lands' kind of picture, which the sequel draws as its own. Saved games
   shine too (the icons are read from the copy). `RAV_SKIP=item_shine` (`playtest/ravstart.sh`) leaves them
   out: the control. Played:
-  [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-26-ravager-shine.md).
+  [log](../playtest/logs/2026-11-26-ravager-shine.md).
   Tests: `tests/test_ravshine.py`, `tests/test_ravshopshine.py`.
 - **The sequel's item pictures match Shattered Lands'** (Daaki's approval, 2026-11-28; the comparison of all 428
   carried items' pictures, every verdict and the sheets: `reports/ravager-item-icons/`). The Loader's copy of
@@ -416,7 +416,7 @@ with them, so the turn goes on after such a kill; monsters as the game has them.
 volley its quiver cut short also keeps its turn against a target still standing: the `AMMO_OKAY`
 sites (5843Fh, 584A4h, 5850Eh) make the attack command's "target still Okay" tests answer "fallen"
 for it, `NEW_AS_OKAY`'s jbe/ja kept in the same patches. The count over the archer: [the quiver's
-count](DEVELOPMENT-SCREENS.md#names-over-figures). Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-14-quiver-turn.md). Tests: `test_quiver.py`, `test_gamepatch`'s
+count](DEVELOPMENT-SCREENS.md#names-over-figures). Verified: [log](../playtest/logs/2026-11-14-quiver-turn.md). Tests: `test_quiver.py`, `test_gamepatch`'s
 `test_new_counts_as_okay`.
 
 ## Graphics disappearing in a busy area
@@ -629,7 +629,7 @@ script's end (`kurzak.with_fountain`): LOCATE (09h) on his kind (-326) gives his
 narration in the game's words for a guard's masked yell, GPL 137 at FF2h; 100 again), each clicked, his
 fields 74 and 75 are set to 2 (40h, as the guards' sight trigger does, GPL 74 at 2Bh), he gets the
 ambush guards' orders (08h hunt, 6Fh GPL 74 at 100, 1Bh GPL 74 at 89, range 5) and the script
-ends (31h); elsewhere the game's two lines, then back to 374h. Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-11-legcrusher-fountain.md). Tests: `FountainTests`.
+ends (31h); elsewhere the game's two lines, then back to 374h. Verified: [log](../playtest/logs/2026-11-11-legcrusher-fountain.md). Tests: `FountainTests`.
 
 **The Trustee** (`pensasks.py`). The Trustee's key (his own pick, in his talk): a thief with no room for it has
 it dropped at his feet (script 146), and his rounds (script 8, from 3767; its
@@ -1343,7 +1343,7 @@ more of the game's memory.
 ([In the bugs fixed](GAME-BUGS.md#who-turns-up-and-how); `people.py`.)
 
 The game makes a person's items in its backpack list (+0Ch) and puts them on only at its first
-action in a fight. Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-06-npcs-equip.md). Kurzak with two weapons fought
+action in a fight. Verified: [log](../playtest/logs/2026-11-06-npcs-equip.md). Kurzak with two weapons fought
 "main hand" with Shadowseeker +1 and "off hand" with his obsidian sword. A blow from outside a
 fight is struck before the game starts it: Gerakis's sling shot at Legcrusher hit AC 9 with the
 game's fight still off, which came on only after his alarm call was read.
@@ -1468,7 +1468,7 @@ SEGOBJEX copy whatever the switches (`champions.body_chunks`, from
 `worldgear.data_chunks`). Verified in play (no log kept). Object 2666 is a copy of 1101 (its record renumbered) with a picture
 of its own, 2666 (`bodyart.py`: the Tohr-kreen's frame 8 turned on its side,
 squashed to 0.75 of its height, darkened to 0.7, its gythka's pale pixels left
-out, over the red of the Dead Body's blood). Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-05-champions.md).
+out, over the red of the Dead Body's blood). Verified: [log](../playtest/logs/2026-11-05-champions.md).
 
 ## The cooked vulture
 
@@ -1766,7 +1766,7 @@ well past the other ports' fields): `fig_shadows` +1960 (1 on), `fig_passes` +19
 `fig_wides` +1966, `fig_kept` +1968, `fig_from_kept` +1970, `fig_other` +1978 (cast from another frame of the
 picture), `fig_missed` +1980 (none: the picture out and nothing of it kept) (`playtest/ravfig.py` reads them). A copy without the
 three sites (`RAV_SKIP=fig_wide_all,fig_wide,fig_keep`) draws none: the control. Played:
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-26-ravager-figure-shadows.md).
+[log](../playtest/logs/2026-11-26-ravager-figure-shadows.md).
 Tests: `tests/test_ravshadows.py`.
 
 ## Dust
@@ -1797,7 +1797,7 @@ palette whenever DSCLOG2 reads it again (`ravlog._dust_pass`), which then sets `
 sand** (Tyr's 56,44,28 to 85,73,52 of 255): `dust.light_table` takes it with a least value of 0.2 (SL's 0.4) and a
 step of 0.2 toward white (SL's 0.45, which gave it near-white puffs), `ravlog.DUST_LEAST` and `DUST_LIGHTER`, and the
 squares' LIGHT is made the same way. `RAV_NO_DUST=1` (`playtest/ravdice.py`) clears `dust_on`: the control. Played:
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-26-ravager-dust.md). Tests:
+[log](../playtest/logs/2026-11-26-ravager-dust.md). Tests:
 `tests/test_ravshadows.py` (DustTests), `tests/test_dust.py`.
 
 ## See-through figures
@@ -1846,7 +1846,7 @@ s, seen 2026-11-06). So `PROBE_GHOST` notes each party member it draws see-throu
 each step of anyone's), has the whole view drawn once when one of them is hidden no longer: solid at
 the enemies' first step (test `test_solid_at_turn_end`). The same once the Loader writes GHOST_TAB
 anew (it sets `GH_CHANGED`, the room's last byte): an invisibility ending in the enemies' turns
-shows at once (test `test_whole_view_when_the_table_changes`; verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-07-review-fixes.md)). Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-05-fight-test.md).
+shows at once (test `test_whole_view_when_the_table_changes`; verified: [log](../playtest/logs/2026-11-07-review-fixes.md)). Verified: [log](../playtest/logs/2026-11-05-fight-test.md).
 
 **In Wake of the Ravager** DSCLOG2 has the same code (`GHOST_WANTED`, `GHOST_DRAW`, `GHOST_UNION`), on the
 sites the figures' shadows already use: FIG_KEEP (site 162, the drawer's picture call at 2A347h) draws a
@@ -1864,5 +1864,5 @@ made of 32-255; Invisible is effect 53 and Detect Invisibility 25; the dice log'
 tables after the dust's. `RAV_NO_GHOST=1` (`playtest/ravdice.py`) leaves them unwritten: the control.
 Memory: DSCLOG2.EXE 55,840 bytes, 94,512 bytes of upper memory left (the shine's build: 100,832); without
 an HMA the far block, 8.5 KB bigger, goes to upper memory too. Played:
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-26-ravager-see-through.md).
+[log](../playtest/logs/2026-11-26-ravager-see-through.md).
 Tests: `tests/test_ravghost.py`.

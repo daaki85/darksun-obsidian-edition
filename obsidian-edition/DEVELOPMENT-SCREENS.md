@@ -136,7 +136,7 @@ themselves are worded each their own way ("The party gains 4,000 exp!").
 
 Tests: `tests/test_journal.py` (entries kept and read again, a save loaded showing its own chain,
 a branch played from it, entries from while the numbers were away, a lost file, the tab on a real
-window, and with `DSUN_GPLDATA` no script using the journal's numbers). Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-16-journal.md)
+window, and with `DSUN_GPLDATA` no script using the journal's numbers). Verified: [log](../playtest/logs/2026-11-16-journal.md)
 (Kurzak's speeches recorded; a save holding an older id loaded, its id read back from the game,
 and the talk after it filed as a branch).
 
@@ -285,7 +285,7 @@ Lands' against the sequel's scripts, and none of the table's lines theirs).
 ### What the game allows
 
 What was measured before the panel was built (Stage 0 of
-[the design brief](https://github.com/daaki85/darksun-obsidian-edition/blob/main/reports/archive/combat-log-design-handoff.md)), with the patched game and the
+[the design brief](../reports/archive/combat-log-design-handoff.md)), with the patched game and the
 dice log running:
 
 - **Pages.** The game keeps a table of pages at `0980:0004` (DSUN.EXE
@@ -940,7 +940,7 @@ What the game's code does, and the Loader after it:
 - **The d20**: a 20 hits and a 1 misses whatever is needed (589E9h), so `chance` is 5 to 95; with
   the held-target rule a Paralyzed or Out Cold target is hit on any roll (`HELD_HIT`).
 
-Tests: `tests/test_hitchance.py`. Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-17-hit-chance.md).
+Tests: `tests/test_hitchance.py`. Verified: [log](../playtest/logs/2026-11-17-hit-chance.md).
 
 ### Under the pointer
 
@@ -1006,7 +1006,7 @@ Tests: `tests/test_hitchance.py`. Verified: [log](https://github.com/daaki85/dar
 Tests: `tests/test_hover.py` (the box and the game's word believed inside it; the swing by the
 pointer's mode; every text within a label's width in the game's font; "Miss" and charges before
 it, no write for the same text; two looks, the linger, the turn, the map, the panel; the switch
-with the other two off; the view asked for again). Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-hit-chance-hover.md).
+with the other two off; the view asked for again). Verified: [log](../playtest/logs/2026-11-18-hit-chance-hover.md).
 
 ## Squares in reach
 
@@ -1097,8 +1097,8 @@ squares in the floor pass.
 Tests: `tests/test_squares.py` (the rules on a made-up walk map, the bitmap, the upkeep),
 `tests/test_squares_drawing.py` (`TINT_PASS` in the emulator: the crosses, the clip, the rings'
 red kept), `tests/test_keywatch.py` (the buffer's keys, and R). Verified:
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-squares-in-reach.md),
-R and the PSP's map: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-modernisation-features.md).
+[log](../playtest/logs/2026-11-18-squares-in-reach.md),
+R and the PSP's map: [log](../playtest/logs/2026-11-18-modernisation-features.md).
 
 ## F10 takes a whole move back
 
@@ -1158,18 +1158,18 @@ in the game, and mended before anything was committed as finished).
 
 Tests: `tests/test_moveback.py`; `tests/test_f10pin.py` runs `F10_PIN` in Unicorn (Paralyzed or Stuck on
 the member: no move; neither, or a pin on another combatant: the game's). Verified:
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-modernisation-features.md)
+[log](../playtest/logs/2026-11-18-modernisation-features.md)
 (F10 with movement left: the game's, nothing written; after the last step: walks again; after a
 kill made on the last step's square: put back by the game, no walk);
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-20-f10-after-spell.md)
+[log](../playtest/logs/2026-11-20-f10-after-spell.md)
 (after a spell: a cast zeroes the flags, nothing written, Curse, Reflected Image and Magical Stone,
 after the last step and with movement left; Paralyzed by a memory edit after the last step: the
 first version gave the walk, the mended one none, and a plain last step still walks again);
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-20-f10-held-stays.md)
+[log](../playtest/logs/2026-11-20-f10-held-stays.md)
 (`F10_PIN`: Paralyzed after the last step, Stuck after the last step and Paralyzed with movement
 left, every foe Paralyzed too: F10 left the member on its square with its points, no Loader line;
 the pin taken off, F10 the game's again, after the last step with the walk given back);
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-20-f10-real-pin.md)
+[log](../playtest/logs/2026-11-20-f10-real-pin.md)
 (a real pin, no memory edit to it: Stuck by the game's Web on the member's own walk, with movement
 left and after the last step, and at a Stuck turn's start; Paralyzed by the member's own Hold
 Person turned back by Spell Turning, before and after a walk: F10 left the member on its square
@@ -1249,7 +1249,7 @@ bodies, items, things with a trigger; not the party, the dead, secret doors or s
 trigger lists walked; Alt's flag and a stuck one; the rings' table and colours shared with the
 Tab ring, gold out of a fight and red in one; the names' slots).
 
-Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-17-show-usable.md) (the marks in the pens and at the
+Verified: [log](../playtest/logs/2026-11-17-show-usable.md) (the marks in the pens and at the
 fountain, a fight beginning with Alt held, bodies after it, Alt+Tab and Alt+Enter leaving nothing
 stuck). Not seen: a door opened or a talk begun with Alt held, any region but the pens, GOG's
 DOSBox on Windows.
@@ -1558,7 +1558,7 @@ chunks and `STXT 1` into `DARKRUN.GFF` and copies it to the file; it shows nothi
 gives up a request not taken within 6 seconds.
 
 What the window does besides, and why the direct call needs none of it (Verified:
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-17-quick-save.md)):
+[log](../playtest/logs/2026-11-17-quick-save.md)):
 
 - opening the window (overlay 428Ah, 7452Dh) closes the item boxes (1587h:22BAh), stops the
   map's drawing while the window is made (1587h:2CCBh, undone by 2C8Dh at the end) and sets the
@@ -1778,7 +1778,7 @@ the output stretches it to 4:3 (and in full screen to the desktop).
   starts](#the-pointer-in-scenes-and-where-it-starts)) is too.
 
 Seen on Linux's DOSBox 0.74-3, which has no DirectDraw and takes its plain
-surface for GOG's `output=ddraw` (Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-17-picture-music.md)):
+surface for GOG's `output=ddraw` (Verified: [log](../playtest/logs/2026-11-17-picture-music.md)):
 
 - Every window opens at its size with every picture (640x480, 960x720,
   1280x960; 320x240 at Single whatever is asked), and OpenGL takes both
@@ -1894,8 +1894,8 @@ file's lines, for the next Loader to attach by; if the game then ends unseen, th
 `hold_game` or start removes the file.
 
 **The configuration**, line by line (`dosboxx.conf_lines`; each was needed, found in
-[the experiment](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-dosbox-x.md)
-and [the engine's own log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-19-dosbox-x-engine.md)):
+[the experiment](../playtest/logs/2026-11-18-dosbox-x.md)
+and [the engine's own log](../playtest/logs/2026-11-19-dosbox-x-engine.md)):
 
 | Setting | Without it |
 |---|---|
@@ -1904,7 +1904,7 @@ and [the engine's own log](https://github.com/daaki85/darksun-obsidian-edition/b
 | `[config] dos=umb` (not DOSBox-X's `high, umb`) | DOS takes the HMA; DSCLOG's far block goes into upper memory and leaves no room there for the game's overlay buffer |
 | `[dos] minimum mcb free=100`, `kernel allocation in umb=true` | the game loads at 0824h, not 0224h: 26.7 KB less conventional memory than on 0.74 |
 | `[dos] ems=false`, `xms=true`, `umb=true` | as on 0.74 ([EMS off](DEVELOPMENT-INTERNALS.md#ems-off)) |
-| `[dos] umb end=FBFF`, with `[dosbox] rom bios allocation max=16` and `rom bios minimum size=16` | upper memory ends at EFFFh (the BIOS takes F000h up): 48 KB less for DSCLOG (free upper memory 16,368 bytes in place of 65,520 in `fountain-user`). `umb end` past EFFFh without the two BIOS lines turns upper memory off ([the log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-25-dosbox-x-upper-memory.md)) |
+| `[dos] umb end=FBFF`, with `[dosbox] rom bios allocation max=16` and `rom bios minimum size=16` | upper memory ends at EFFFh (the BIOS takes F000h up): 48 KB less for DSCLOG (free upper memory 16,368 bytes in place of 65,520 in `fountain-user`). `umb end` past EFFFh without the two BIOS lines turns upper memory off ([the log](../playtest/logs/2026-11-25-dosbox-x-upper-memory.md)) |
 | `[sdl] autolock=true`, `middle_unlock=none`, `clip_mouse_button=none`, `autolock_feedback=none` | the middle button unlocks the mouse and the right one is DOSBox-X's clipboard: no map drag |
 | `[sdl] sensitivity=N,N` (100 over the window's scale, across and down) | one number alone is across only: in a Triple window the pointer went three times too fast down the screen (60 of the hand's pixels moved it 48 game pixels; 16 on 0.74 and with both) |
 | `[render] doublescan=false`, `aspect=true` | the 320x200 mode handed on as 640x400: a window twice the size asked for |
@@ -2026,7 +2026,7 @@ written for any setting.
   changed pages back now and then. The process list comes from `ps` (no `/proc`), and a stop
   signal is taken as done. The Loader has never run on macOS with either engine.
 - `playtest/dosboxx_memtest.py` checks the file's half of this on any system without the game
-  ([the kit's tools](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/TOOLS.md)).
+  ([the kit's tools](../playtest/TOOLS.md)).
 
 Tests: `tests/test_dosboxx.py` (the engine setting, the version read three ways and refused when
 old, the memory file's name and folder, every line of the configuration for each window, picture,

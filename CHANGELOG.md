@@ -66,7 +66,14 @@ so their links work between releases (they went to `main`'s copies, behind until
 anchors were a 404 or a miss); the manual's own copy of the notes still links its own pages, and the page's
 buttons go to the online manual too. `bonescale.png` retaken with the half-giant's class painting. Twelve stills
 in `docs/class-outfits` that no page shows removed (each the still of a GIF a gallery shows, or a study a
-prototype writes again).
+prototype writes again). **Broken links** (the owner found two, 2026-11-29): 41 links to `main` on GitHub led to a
+page or anchor `main` doesn't have yet (it lags `obsidian-edition` until a release: the furniture and item-icon
+reports, newer play logs, development anchors), two relative links missed, and 45 in the figure catalogue
+linked the private walkthrough or zips that aren't in the repository (now plain text, the walkthrough's line
+named). No page links `main` now: a shipped page links `obsidian-edition` (the zip's manual still sends it to the
+release's tag), the others relatively. `test_doclinks` checks every Markdown page of the repository (reports,
+play-test guide and logs too): relative links, anchors, and GitHub links to `obsidian-edition`, and fails on
+any to `main`.
 
 **Fixed** (#333). In Wake of the Ravager, the jars and sacks show above the walls in Tyr, Alliance headquarters and Under Tyr. Wall-side beds and drawers meet the wall again. Tyr’s banquet table and four market stalls join correctly, as do the four crate-and-barrel stacks in Tyr and the Pyramid. Two identical Forest beds now share the same height. [Room comparisons](reports/ravager-furniture/coverage-audit/README.md).
 

@@ -133,7 +133,7 @@ The steps are told in full in [How the dice log works](DEVELOPMENT-INTERNALS.md#
 | `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
 | `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#73 and older in the archive), and each release's notes |
 | `../.github/workflows/` | `tests.yml` (the tests on Windows at every push and pull request), `release.yml` ([Making a release](#making-a-release)) and `test-package.yml` (a pull request's test download: the release's zip with DOSBox-X, as a run artifact); `../.github/scripts/add_dosbox_x.py` is the step both put DOSBox-X in with |
-| `../playtest/` | the in-game test kit: tools that drive the game in DOSBox, saves, logs and [its guide](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/PLAYTESTING.md); outside this folder, so never in the zip |
+| `../playtest/` | the in-game test kit: tools that drive the game in DOSBox, saves, logs and [its guide](../playtest/PLAYTESTING.md); outside this folder, so never in the zip |
 | `../reports/` | research and reviews, each with a status line; `reports/archive/` for the finished ones |
 
 ## Build
@@ -271,7 +271,7 @@ Tests that guard the whole project rather than one module:
 | `test_manual`, `test_patchnotes` | the web pages are up to date with their Markdown (every player's page of `obsidian-edition/` one of the manual's), and their links work: each of the manual's lands on a file in the zip and an anchor its page has, with no link to a Markdown file and no id twice; Help opens the manual's start page |
 
 The unit tests don't play the game. For anything DSCLOG or a script touches, check it in the game
-too: [the playtesting guide](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/PLAYTESTING.md)
+too: [the playtesting guide](../playtest/PLAYTESTING.md)
 has the tools and how to use them.
 
 ## Making a release
@@ -312,7 +312,7 @@ Before it:
    copies, the script repairs against the real bytes); only the window's tests may be skipped then
    (tkinter).
 4. Check in the game anything DSCLOG or a script touches ([the playtesting
-   guide](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/PLAYTESTING.md)).
+   guide](../playtest/PLAYTESTING.md)).
    Retake the docs pictures that the release's changes made out of date: what the outfits and paintings
    change is in the guide's "Pictures for the docs". Due at the next release (2026-11-28 docs review,
    round four): the map pictures taken before the outfits' colour rounds (`magic-glint.gif`,
@@ -597,7 +597,7 @@ its own:
 - [Spells, items, people, graphics and the game's bugs](DEVELOPMENT-CONTENT.md) (its Contents lists
   each section)
 
-What was checked in the game, and how, is in the [playtest logs](https://github.com/daaki85/darksun-obsidian-edition/tree/main/playtest/logs);
+What was checked in the game, and how, is in the [playtest logs](../playtest/logs);
 the pages link the log where one was kept ("Verified: log").
 
 ## Unverified
@@ -622,7 +622,7 @@ playtest logs and HISTORY, 2026-11-17):
 
 ## Acknowledgements
 
-The project's credits are in [the root README](https://github.com/daaki85/darksun-obsidian-edition/blob/main/README.md#credits).
+The project's credits are in [the root README](../README.md#credits).
 What these pages owe to others:
 
 - **[yuan-ti](https://github.com/CalvinRodo/yuan-ti)**, CalvinRodo's new engine for the game (facts
