@@ -130,14 +130,16 @@ class WorldGearTests(unittest.TestCase):
         self.assertEqual(acs, {"Wyrmias": 5, "Balkazar": 4, "Dagolar": 2})
         self.assertEqual(names.NAMES[worldgear.BRACERS_NAME], b"Bracers/Defns")
 
-    def test_bracer_models_keep_distinct_profiles_and_fire_glints(self):
+    def test_bracer_models_keep_distinct_profiles_and_their_glints(self):
         profiles = set()
         pictures = {name: draw for name, _, _, _, draw in icons.ICONS}
         for ac in (6, 5, 4, 2):
             model = icons.which(worldgear.bracers(ac))
             rows = pictures[model]([])
             self.assertEqual((len(rows), {len(row) for row in rows}), (14, {16}))
-            self.assertTrue(any(p in icons.FIRE for row in rows for p in row))
+            run = icons.GREEN if ac >= 5 else icons.WATER  # (the sequel's Bracer +1's and +3's colours)
+            self.assertTrue(any(p in run for row in rows for p in row))
+            self.assertFalse(any(p in icons.FIRE for row in rows for p in row))
             profiles.add(tuple(tuple(p is not None for p in row) for row in rows))
         self.assertEqual(len(profiles), 4)
         self.assertEqual(icons.which(worldgear.bracers(7)), "Bracers of Defense")

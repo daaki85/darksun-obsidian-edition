@@ -43,11 +43,10 @@ class PictureTests(unittest.TestCase):
 
     def test_drawn_magic_items_have_traveling_highlights(self):
         groups = (
-            (icons.GREEN, ("Gutterknot", "Thornwall")),
-            (icons.WATER, ("Gutterward", "Hayneedle")),
+            (icons.GREEN, ("Gutterknot", "Thornwall", "Ironbulwark", "Bracers of Defense", "Bracers of Defense AC 5")),
+            (icons.WATER, ("Gutterward", "Hayneedle", "Bracers of Defense AC 4", "Bracers of Defense AC 2")),
             (icons.MIND, ("Glasshewer",)),
-            (icons.FIRE, ("Drakejaw", "Nightsliver", "Ironbulwark", "Bracers of Defense",
-                          "Bracers of Defense AC 5", "Bracers of Defense AC 4", "Bracers of Defense AC 2")),
+            (icons.FIRE, ("Drakejaw", "Nightsliver")),
         )
         draw = {name: make for name, _, _, _, make in icons.ICONS}
         cycled = set(range(1, 16)) | set(range(240, 249))
