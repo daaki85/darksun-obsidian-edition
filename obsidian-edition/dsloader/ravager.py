@@ -1782,6 +1782,17 @@ def mod_type(sl_type: int) -> int:
 # DSCLOG2's SPHERE_ALLOWS), but the sequel's own lists let it use no melee weapon at all, so its starting
 # obsidian dagger (startgear's, as SL's) was refused. A type's classes are its word at +0Ch, the air cleric's bit 1.
 AIR_DAGGER_TYPES, TYPE_CLASSES, AIR_CLERIC_BIT = (37, 72), 0x0C, 1
+# The sequel's polearm (type 80, its only one) for Shattered Lands' classes too: SSI's list (154Ch) leaves
+# out the fighter and the ranger, so a Myrmidon, whose second weapon spec is the polearm, could use none in the
+# sequel (the kit sweep, 2026-11-28); Shattered Lands' polearms (types 19, 111) have 167Ah. Or-ed in, so no class
+# loses it.
+POLEARM_TYPE, POLEARM_CLASSES = 80, 0x167A
+
+
+def class_bits(kind: int) -> int:
+    """The classes the Loader adds to the sequel's item type KIND (its word at TYPE_CLASSES): 0 for most."""
+    return (AIR_CLERIC_BIT if kind in AIR_DAGGER_TYPES else 0) | (POLEARM_CLASSES if kind == POLEARM_TYPE else 0)
+
 
 # The sequel's item types' weights (the type's +2: SL's word +4, tenths of a pound; one byte, so 255 at most). The
 # sequel keeps every routine of SL's that reads them ("Cannot use two heavy weapons" over 30, a backstab's weapon 40
@@ -1888,10 +1899,11 @@ def _weighted_copy(record: bytes, kind: int) -> bytes:
 
 
 def _air_dagger(record: bytes, kind: int) -> bytes:
-    if kind not in AIR_DAGGER_TYPES or len(record) != TYPE_SIZE:
+    """RECORD with the classes class_bits adds (the daggers' air cleric, the polearm's fighter and ranger)."""
+    if not class_bits(kind) or len(record) != TYPE_SIZE:
         return record
     out = bytearray(record)
-    out[TYPE_CLASSES] |= AIR_CLERIC_BIT
+    struct.pack_into("<H", out, TYPE_CLASSES, struct.unpack_from("<H", out, TYPE_CLASSES)[0] | class_bits(kind))
     return bytes(out)
 
 
@@ -1966,13 +1978,14 @@ def retyped_objects(chunks: gff.Chunks) -> gff.Chunks:
 
 
 def mod_types_table(types: bytes) -> bytes:
-    """The sequel's type table TYPES (ALL 4), its daggers the air clerics' too (AIR_DAGGER_TYPES), with the
+    """The sequel's type table TYPES (ALL 4), its daggers the air clerics' too (AIR_DAGGER_TYPES), its polearm
+    Shattered Lands' classes too (POLEARM_CLASSES), with the
     mod's after it."""
     from . import npcitems
     out = bytearray(types)
-    for t in AIR_DAGGER_TYPES:
+    for t in AIR_DAGGER_TYPES + (POLEARM_TYPE,):
         if (t + 1) * TYPE_SIZE <= len(out):
-            out[t * TYPE_SIZE + TYPE_CLASSES] |= AIR_CLERIC_BIT
+            out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _air_dagger(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
     return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS)
 
 
