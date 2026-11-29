@@ -3258,7 +3258,20 @@ probe_cr_hp:
         pop bp
         pop word [cs:t_ip]      ; (as the overlay manager has left it)
         pop word [cs:t_cs]
-.drawn:
+.drawn: les bx, [CR_CREATURE]   ; (and the small figure: the screen opening drew it before a new
+        call small_key          ;   character's class was set, class-less: its outfit, CR_SMALL_DRAW)
+        cmp ax, [cs:small_seen]
+        je .small
+        mov [cs:small_seen], ax
+        push word [cs:t_cs]
+        push word [cs:t_ip]
+        push bp
+        mov bp, sp
+        call cr_small_draw
+        pop bp
+        pop word [cs:t_ip]
+        pop word [cs:t_cs]
+.small:
         les bx, [CR_CREATURE]
         mov cl, [es:bx + CREATURE_THAC0]
         call cr_kit_thac0
@@ -4873,7 +4886,7 @@ cr_small_draw:
         call far [cs:cr_call]
         add sp, 8
         ret
-small_seen dw 0xFFFF                    ; (the creation screen's small figure as KP_CLASS last drew it)
+small_seen dw 0xFFFF                    ; (the creation screen's small figure as last drawn: SMALL_FIG, KP_CLASS, CR_HP)
 cr_seen dd 0xFFFFFFFF
 cr_call dd 0
 
@@ -4888,6 +4901,14 @@ SMALL_BASE equ 0x7000
 SMALL_PRELOAD equ 0x23
 small_fig:
         call small_key
+        push dx
+        mov dx, es
+        cmp dx, [CR_CREATURE + 2]       ; (the creature being made: what is drawn, for KP_CLASS and CR_HP)
+        jne .out
+        cmp bx, [CR_CREATURE]
+        jne .out
+        mov [cs:small_seen], ax
+.out:   pop dx
         iret
 
 ; SMALL_KEY: AX SMALL_FIG's picture for the creature ES:BX. All other registers kept.
@@ -4909,6 +4930,22 @@ small_key:
         jne .party
         cmp bx, [CR_CREATURE]
         jne .party
+        push es                         ; (the game leaves its pointers on the member made after DONE, the sheet
+        push bx                         ;   then the member's own, classes numbered as any sheet's: as a member's)
+        mov ax, [es:bx + 4]
+        call kit_sheet_ax
+        mov di, es
+        cmp di, [WP_CREATION + 2]
+        jne .made
+        cmp bx, [WP_CREATION]
+        jne .made
+        add sp, 4
+        jmp .sheet
+.made:  pop bx
+        pop es
+        mov ax, dx                      ; (the figure again)
+        sub ax, SMALL_BASE
+        shr ax, 8
         mov cx, 3
         cmp ax, 2
         jae .cr
@@ -4925,7 +4962,7 @@ small_key:
         jmp .done
 .party: mov ax, [es:bx + 4]
         call kit_sheet_ax               ; (ES:BX its sheet)
-        mov cx, 3
+.sheet: mov cx, 3
         cmp byte [es:bx + SHEET_RACE], 1
         jne .slots
         mov cx, 1                       ; (a human dual class: the active class)
