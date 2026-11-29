@@ -662,6 +662,18 @@ its own:
   each effect goes, spell arrows, how they're checked)
 - [Spells, items, people, graphics and the game's bugs](DEVELOPMENT-CONTENT.md) (its Contents lists
   each section)
+- **Wake of the Ravager's side** has no page of its own; start here. The Loader's modules are in the
+  [module map](#module-map) under "Wake of the Ravager: the sequel's side". The helper's parts and
+  room: [DSCLOG2's segment, tail and install](DEVELOPMENT-INTERNALS.md#dsclog2s-segment-tail-and-install).
+  The rules that differ: [its kits](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager), [weapon
+  specialization](DEVELOPMENT-RULES.md#weapon-specialization-in-wake-of-the-ravager), [its
+  weapons](DEVELOPMENT-RULES.md#wake-of-the-ravagers-weapons), [ages](DEVELOPMENT-RULES.md#ages-in-wake-of-the-ravager)
+  and [item weights](DEVELOPMENT-RULES.md#item-weights-in-wake-of-the-ravager). The pictures: [magic
+  items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures). What
+  the port found in the program (its addresses, records, screens, the transfer and the audit's checks) is
+  in the playtest guide's [Wake of the Ravager recipes](../playtest/RESEARCH-RAVAGER.md) and the three
+  pages it lists; what the sequel still lacks is on the player's [gap
+  list](RAVAGER.md#not-in-the-sequel-yet).
 
 What was checked in the game, and how, is in the [playtest logs](../playtest/logs);
 the pages link the log where one was kept ("Verified: log").

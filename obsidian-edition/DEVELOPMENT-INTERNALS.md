@@ -271,17 +271,17 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 
 ### The limits
 
-Each fails the build when passed (a negative `times`). For the committed `dos/DSCLOG.EXE`, 70,112
-bytes (2026-11-29): the 32-byte header, the segment's image of 64,016 and the tail's 6,064
+Each fails the build when passed (a negative `times`). For the committed `dos/DSCLOG.EXE`, 70,128
+bytes (2026-11-29): the 32-byte header, the segment's image of 64,032 and the tail's 6,064
 (`TAIL_BYTES`). What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the
 memory passes' logs (below).
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,024 + `AFTER_INSTALL` 992, 2026-11-29) | 64,016 bytes | 65,536 | 1,520 bytes: 1,264 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,040 + `AFTER_INSTALL` 992, 2026-11-29) | 64,032 bytes | 65,536 | 1,504 bytes: 1,248 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 6,476 paragraphs | 8,182 (`UMB_ROOM`: D00Ah to F000h, upper memory without `UMBPLUS.COM`) | 1,706 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,098 paragraphs (2026-11-29) | 8,182 (`UMB_ROOM`) | 84 (1,344 bytes; `test_dsclog_room` keeps 32, so 832 for new code and data): the limit for new code and data, the segment's and the tail's alike |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 6,477 paragraphs | 8,182 (`UMB_ROOM`: D00Ah to F000h, upper memory without `UMBPLUS.COM`) | 1,705 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,099 paragraphs (2026-11-29) | 8,182 (`UMB_ROOM`) | 83 (1,328 bytes; `test_dsclog_room` keeps 32, so 816 for new code and data): the limit for new code and data, the segment's and the tail's alike |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 56 names, 44 types | the same | 0: a new one raises both sides' count; it costs no resident memory (the game's tables are as long as the chunks) |
 
@@ -455,8 +455,9 @@ written before a table moved fails there, not in the game. The tail and the inst
 of their own.
 
 **Upper memory** (the audit's R3, measured 2026-11-27): with UMBPLUS.COM, as the Loader starts the sequel,
-upper memory is one block, CA00h-EFFFh, and the game puts nothing there; the helper's block sits at CA0Ah
-(4,151 paragraphs with its PSP), the see-through figures' at the top (352), 83,392 bytes free between. The
+upper memory is one block, CA00h-EFFFh (9,728 paragraphs), and the game puts nothing there; the helper's
+block sits at CA0Ah, the see-through figures' at the top (352 paragraphs), and the rest between them is
+free (9,728 less `UMB_KEPT`: 4,368 paragraphs, about 69,900 bytes, with today's build). The
 build fails (`UMB_NEED`, `UMB_KEPT` at the file's end) if the helper as loaded, or as kept with the
 see-through block, outgrows the block without UMBPLUS.COM (D00Ah on, 8,182 paragraphs: DSCLOG's
 `UMB_ROOM`).
@@ -469,18 +470,16 @@ spells' compares (`NS_CMP_TABLE`; the entry found is copied to `NS_ENTRY`), the 
 (`RAV_SLOTS`, `RAV_XP`) and the creation screen's spell list (`CR_DEFS`). The Loader finds each by
 its header word as an offset at `tail_seg` x 16 (`RavDiceLog._tail_at`; the quick save's and the
 labels' already did). A buffer handed to the game as a far pointer takes the tail's segment with it
-(`NAME_PUSH`, `SAVE_TICK`, `USE_DRAW`). Moving them freed 8,309 bytes of the segment (`resident_end` 59,925 to
-51,616 on obsidian-edition, 13,920 of the 64 KB free; with #218-#223 joined, 65,311, past the room
-with the install, to 56,902, 8,624 free; with every open pull request joined on 2026-11-27, 57,440,
-8,096 free); the upper memory taken is the same (the parts are one
-block: the tail's 8,512 bytes, its tables first, `section tail`, then its buffers, `section tailz`),
-and the install's 800 bytes never were kept. The memory pass of 2026-11-28 put the kits' names there too (`KIT_NAMES`, `KIT_SHORT`:
-`kit_names_table.inc`, DSCLOG's tail's table as well), read by one `KIT_NAME_PTR` as in DSCLOG: 592 bytes
-of the segment (`IMAGE_END` 63,392 to 62,800), and moved `LBL_SLOTS` to the tail's start after `ITEM_NAMES`, so
-the emulator tests' return spot at CS:FFF0 still lands in a buffer (`test_dsclog2_room`).
-**Now** (the committed build, 2026-11-29): `IMAGE_END` 63,328, so 2,208 bytes of the segment free, 160
-past `MARGIN`; the tail 16,176 bytes (`KEPT_PARAS` less `TAIL_PARAS`, 1,011 paragraphs); `UMB_NEED`
-5,055 and `UMB_KEPT` 5,339 paragraphs of the 8,182. A port that needs more of the segment moves a table
+(`NAME_PUSH`, `SAVE_TICK`, `USE_DRAW`). Moving them frees the segment and takes no more upper memory (the
+parts are one block: the tail's tables first, `section tail`, then its buffers, `section tailz`), and the
+install is never kept. The kits' names are there too (`KIT_NAMES`, `KIT_SHORT`: `kit_names_table.inc`,
+DSCLOG's tail's table as well), read by one `KIT_NAME_PTR` as in DSCLOG, and `LBL_SLOTS` sits at the
+tail's start after `ITEM_NAMES`, so the emulator tests' return spot at CS:FFF0 still lands in a buffer
+(`test_dsclog2_room`). What each move freed is in the [CHANGELOG](../CHANGELOG.md).
+**Now** (the committed `dos/DSCLOG2.EXE`, 80,720 bytes, 2026-11-29): `IMAGE_END` 63,328, so 2,208 bytes
+of the segment free, 160 past `MARGIN`; the tail 16,512 bytes (`KEPT_PARAS` 4,990 less `TAIL_PARAS`
+3,958: 1,032 paragraphs); the install 848 bytes; `UMB_NEED` 5,076 and `UMB_KEPT` 5,360 paragraphs of
+the 8,182. A port that needs more of the segment moves a table
 to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
