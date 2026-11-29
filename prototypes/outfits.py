@@ -52,7 +52,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import art, figures, gff, halfelf, spritegear as sg, spriteparts as sp  # noqa: E402
+from dsloader import art, figures, files, gff, halfelf, spritegear as sg, spriteparts as sp  # noqa: E402
 import outfitfixes  # noqa: E402
 
 Rows = List[List[Optional[int]]]
@@ -205,7 +205,7 @@ class Game:
         self.fixes = outfitfixes.read() if fixes is None else fixes  # (corrections by hand)
         self.stale: Dict[tuple, list] = {}  # (those left off: the rules changed under them)
         def load(name):
-            path = art._find(game_dir, name)
+            path = files.find_file(game_dir, name)
             if not path:
                 raise SystemExit(f"no {name} in {game_dir}")
             with open(path, "rb") as f:
