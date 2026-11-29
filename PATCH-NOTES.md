@@ -222,7 +222,7 @@ The sequel, started from the Loader when it is installed (GOG sells it with Shat
 
 ## Bug Fixes
 
-The main fixes; every bug of the original games the mod mends, with what the game did and which game it is in, is in [the game's bugs, fixed](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html). Many were found by yuan-ti, the OpenDS project and Shattered Lands Enhanced. The first five groups are Shattered Lands' bugs, and each group's heading says whether Wake of the Ravager, started from the Loader, has the fixes too ([how each was checked there](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html#shattered-lands-fixes-in-the-sequel)); the last group is the sequel's own bugs.
+The main fixes; every bug of the original games the mod mends, with what the game did and which game it is in, is in [the game's bugs, fixed](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html). Many were found by yuan-ti, the OpenDS project and Shattered Lands Enhanced ([credits](https://github.com/daaki85/darksun-obsidian-edition#credits)). The first five groups are Shattered Lands' bugs, and each group's heading says whether Wake of the Ravager, started from the Loader, has the fixes too ([how each was checked there](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html#shattered-lands-fixes-in-the-sequel)); the last group is the sequel's own bugs.
 
 **Spells and psionics** (both games, but Dispel Magic and Extra Hit Points: SSI mended those in the sequel)
 
