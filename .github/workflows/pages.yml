@@ -25,11 +25,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  # Built and deployed in two jobs, as GitHub's own Pages workflow does: deploy-pages looks the uploaded
+  # site up by name, and straight after the upload in the same job that lookup can come back empty
+  # ("No artifacts named github-pages were found", run 46295883920 on 2026-11-29) though the upload
+  # succeeded; by the time a second job starts the artifact is listed.
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,5 +53,12 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - id: deployment
         uses: actions/deploy-pages@v4
