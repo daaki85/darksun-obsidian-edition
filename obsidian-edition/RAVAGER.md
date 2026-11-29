@@ -37,11 +37,11 @@ Converted, they are the Loader's: **the sequel started by itself can't read them
 items as money bags, and can stop in a fight on the turn of a member with a kit.
 
 **To play the sequel without the Loader again** (and before you delete the Loader, since this needs
-it), convert them back: in the Loader's folder run
+it), convert them back: in a command prompt opened in the Loader's folder, type
 
-    python -m dsloader.ravager narrow FOLDER
+    py -3-64 -m dsloader.ravager narrow "FOLDER"
 
-with FOLDER the sequel's. The roster and the saves become the game's again, the weapon specs dropped,
+with FOLDER the sequel's (on Linux, `python3 -m dsloader.ravager narrow FOLDER`). The roster and the saves become the game's again, the weapon specs dropped,
 each file copied first as `NAME.48H`. The Loader converts them again at its next start. Or put back a
 `.42H` copy by hand (rename it without `.42H`): the file as it was before that conversion.
 
@@ -142,7 +142,7 @@ bigger character sheets) as it goes in (a game already running lists it from its
   and scrollbar take clicks without the party walking there (until 2026-11-27 a quick click went past
   it to the game, and in DOSBox-X L could leave it up).
 - **[Kits](KITS.md#in-wake-of-the-ravager)** come across with each character on its character sheet
-  (with its spells and starting age), and work there nearly all whole: their fight rules, spell slots,
+  (with its spells and starting age), and work there whole: their fight rules, spell slots,
   spells known, PSP costs, hit dice and the gear each forbids or allows (a Ravager's shield and bow are
   refused). The Effects screen names each kit (`KIT: RAVAGER`). A new character takes one from KITS on
   the creation panel, and a human with no kit is asked for one right after DUAL. The Spellarcher needs

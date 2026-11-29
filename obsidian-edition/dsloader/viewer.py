@@ -658,14 +658,15 @@ class Viewer:
         self._options_shown = self._option_values()  # (as read: only what changes from it is saved)
 
     def _wotr_status(self) -> str:
-        """Where the Loader finds Wake of the Ravager, for the 6th-level priest spells' art."""
+        """Where the Loader finds Wake of the Ravager, for Play Wake of the Ravager and its art."""
         from . import wotrart
         found = wotrart.find_resources(launch.find_game_dir())
         if found:
-            return (f"Found in {os.path.dirname(found)}: the 6th-level priest spells use its icons and "
-                    "pictures.")
-        return ("Not found (looked beside the game's folder and in GOG's usual folders): the 6th-level "
-                "priest spells use the Loader's own icons. If it is installed, choose its folder.")
+            return (f"Found in {os.path.dirname(found)}: Play Wake of the Ravager starts it, and the 6th-level "
+                    "priest spells and its weapons use its icons and pictures.")
+        return ("Not found (looked beside the game's folder and in GOG's usual folders): Play Wake of the "
+                "Ravager can't start it, and the 6th-level priest spells use the Loader's own icons. If it is "
+                "installed, choose its folder.")
 
     def _engine_chosen(self) -> None:
         """Remember the engine; it applies the next time the game is started. DOSBox-X chosen with

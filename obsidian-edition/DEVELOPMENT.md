@@ -185,6 +185,11 @@ The web pages are made from Markdown. Edit the Markdown, then run the module:
 Both carry their fonts (`pagefonts.py`), so they load nothing from the internet and work opened
 straight from the unzipped folder.
 
+**The online manual** ([daaki85.github.io/darksun-obsidian-edition](https://daaki85.github.io/darksun-obsidian-edition/))
+is the same files, published from the branch `obsidian-edition` by `.github/workflows/pages.yml` on every
+push that changes `manual/`, `docs/`, the root's `index.html` or `patch-notes.html`. So a page made again
+and pushed is online within minutes, ahead of the release; the zip's copy is the release's.
+
 ### Generated pages
 
 Two more are made from the game's own data, so they need its folder (the one holding `DSUN.EXE`):
