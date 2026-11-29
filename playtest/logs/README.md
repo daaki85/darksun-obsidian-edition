@@ -392,3 +392,4 @@ schedules and diffs a log made or used.
 | [2026-11-29](2026-11-29-docs-pictures-leftovers.md) | bonescale.png retaken with the class painting (givebonescale.py), and the Loader's banner, naming both games, put into its three pictures |
 | [2026-11-29](2026-11-29-wheel-no-move.md) | The mouse wheel walked the party in DOSBox-X (its default makes the wheel the arrow keys); `mouse_wheel_key=0` stops it, middle drag still scrolls the map; sequel save ravager-arslan |
 | [2026-11-29](2026-11-29-portrait-hems.md) | Human Ranger chins and the male human Preserver cloak checked in the slave-pens inventory |
+| [2026-11-29](2026-11-29-ravager-dicelog-crash.md) | The sequel's opening ambush dying with the dice log attached: the helpers' timer labels lost the high words of EAX/ECX (PUSHAD now, both games); fixed, the ambush and SL's fountain fight run clean |
