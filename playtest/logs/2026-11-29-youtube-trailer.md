@@ -101,6 +101,19 @@ Lands figures hardly shown, scenes that didn't show their feature well.
 - An `ffmpeg x11grab` recording stopped writing at 283 s of 400 while still running (DOSBox restarted under
   it): stop it with `kill -INT`, and keep takes short.
 
+## v5: the user's notes on v4 (same day)
+
+- **Two figures on one square in Reyhan's inn** (`ravager-roost`): the save has the leader alone on the map
+  beside Reyhan; the mod's whole-party-in-view spreads the others at the load and puts Gerakis on Reyhan's
+  square. A control with `RAV_SKIP=figures,class_outfits` shows the same overlap. One step (Left held 1.2 s)
+  takes the party off him: then Reyhan is his small self. Passed to its own thread.
+- **The sequel's panel shows AGE only with the dice log attached**: `ravdice.py 880 OUT` in the background
+  after `ravload.sh`, then I. Without it the panel had no AGE line.
+- **Toggles on camera** (`toggles`, a new game's arena fight, Cermak's turn): the pointer moved onto a Slig in
+  four `click.py X Y none` steps 0.25 s apart reads as a glide and brings the ring and `14+ (35%)`; R twice
+  (the crosses off, then on: the log says each); L twice (the panel away about 3.5 s). Then `toturn.sh 3`,
+  `panel.sh hide`, Whirlwind on the beetle at the left (32,120) clear of the party (`whirl2`).
+
 ## Water
 
 No new area reached.
