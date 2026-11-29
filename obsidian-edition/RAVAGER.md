@@ -374,14 +374,13 @@ its spell (not in the shop's screen). Three of the sequel's wizards who carry a 
 Fogbolt, Spook or Reflected Image, as a defiler in Shattered Lands may. In Shattered Lands Kalzith sells Cat's
 Grace. A game saved before gets them at Notaku's as the weapons (four of the six fit his pack).
 
-**Bracers of Defense.** The sequel's own magic bracers are the mod's [Bracers of
-Defense](ITEMS.md#bracers-of-defense): its Bracers +1 are the AC 4 pair and its Bracers +3 the AC 2 pair, worn
-by any class and giving their AC only with no armour worn, and a preserver casts in them (the sequel's were
-leather arm armour, +1 and +3, on its list for preservers alone). The Armorer and a Salesperson sell the AC 8
-pair, at 6,000, in place of their plain leather bracers (with the new items on and the Shattered Lands folder
-set); the leather bracers the sequel's people carry stay as they are. A game saved before gets the AC 8 pair
-in those two shops beside the leather one, and the magic bracers it already holds stay the sequel's own, in
-the new pictures.
+**Bracers of Defense.** The sequel's own bracers are the mod's [Bracers of
+Defense](ITEMS.md#bracers-of-defense): the plain pairs its people carry are the AC 9 pair, its Bracers +1 the
+AC 4 pair and its Bracers +3 the AC 2 pair, worn by any class and giving their AC only with no armour worn,
+and a preserver casts in them (the sequel's were leather arm armour, plain, +1 and +3, on its list for
+preservers alone). The Armorer and a Salesperson sell the AC 8 pair, at 6,000, in place of their plain pair
+(with the new items on and the Shattered Lands folder set). A game saved before gets the AC 8 pair in those
+two shops beside the plain one, and the bracers it already holds stay the sequel's own, in the new pictures.
 
 **Helmine's Net +1.** The sequel's only Nets +1 are the two Helmine carries, and in the game she kept both, so
 no player ever had one. With the Loader she gives one of them with the Stalkercloak when the party frees her

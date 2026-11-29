@@ -9,7 +9,7 @@ Since then (2026-11-29, pull request #392): four magic items the game has no pic
 428 compared here (the Net +1, the Metal Dagger +1 and +2, Darts +1), were given one, which makes 65 swaps and 12
 redraws in `ravicons.py`. And (pull request #404, the same day) the three bracers below no longer share one
 picture: the sequel's Bracers +1 and +3, made the mod's Bracers of Defense AC 4 and AC 2, take those tiers'
-pictures, and its plain Bracer a still leather cuff.
+pictures, and its plain Bracer, made the AC 9 pair by pull request #407, plain hide bands that shimmer green.
 
 ## The result
 

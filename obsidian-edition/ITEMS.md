@@ -418,7 +418,7 @@ them, a thief wears them, and a ring or cloak of protection still counts. In the
 game they are **BRACERS/DEFNS** with their plus (Bracers/Defns+4 is AC 6);
 their price: [Prices](#prices).
 
-They are the same item in [Wake of the Ravager](#wake-of-the-ravagers-items): its magic bracers are
+They are the same item in [Wake of the Ravager](#wake-of-the-ravagers-items): its own bracers are
 Bracers of Defense there: its plain Bracer AC 9 (the pairs its people carry), its Bracers +1 AC 4 and its
 Bracers +3 AC 2, and the Armorer and a Salesperson sell the AC 8 pair in place of their plain one ([the mod's
 gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) has what a game saved before gets).
@@ -453,7 +453,7 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 ### Icons and names
 
 The [item tables](#every-magic-item) show each magic item's inventory icon. Many adapt the
-plain item's picture. The named weapons, shields and five tiers of Bracers of Defense are
+plain item's picture. The named weapons, shields and each tier of Bracers of Defense are
 drawn pixel by pixel. Their edges and fittings shimmer in each item's story colour as the game
 cycles its palette.
 
@@ -678,7 +678,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)); th
 | ![](docs/items/wotr-circlet-of-clarity.png) | — | Circlet of Clarity | Synaptic Static | — |
 | ![](docs/items/wotr-ring.png) | — | Ring | STR +1 while worn (the clue book's Ring of Strength). Four more Rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)): CON +3, WIS +2, DEX +3 and Protection from Normal Missiles | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
 | ***[Bone Helm](RAVAGER.md#the-mods-gear-in-the-sequel)*** | Bone | | AC 1 | the mod's: sold by the armourers |
-| ***[Bracers of Defense](RAVAGER.md#the-mods-gear-in-the-sequel)*** AC 8 | — | | AC 8 with no armour worn: [Bracers of Defense](#bracers-of-defense) | the mod's: sold by the Armorer and a Salesperson, in place of the plain leather bracers |
+| ***[Bracers of Defense](RAVAGER.md#the-mods-gear-in-the-sequel)*** AC 8 | — | | AC 8 with no armour worn: [Bracers of Defense](#bracers-of-defense) | the mod's: sold by the Armorer and a Salesperson, in place of their plain pair |
 
 ### Held, or used from the pack, in the sequel
 
@@ -835,7 +835,7 @@ Each piece on its own, as the chest.
 | Chain arm or leg armour; Grey's Scale (metal) | 0% | 40% (needs 13) |
 | ***Warden's Arms***, ***Warden's Legs*** (metal, +1) | 0% | 45% (needs 12) |
 | Tanelyv's Armor arms or legs (metal, +2) | 0% | 50% (needs 11) |
-| ***Bracers of Defense*** AC 9 (no material: cloth's, +1) | 0% | 50% (needs 11) |
+| ***Bracers of Defense*** AC 9 (the sequel's plain pair; no material: cloth's, +1) | 0% | 50% (needs 11) |
 | ***Bracers of Defense*** AC 8 (+2) | 0% | 55% (needs 10) |
 | ***Bracers of Defense*** AC 6 (+4) | 0% | 65% (needs 8) |
 | ***Bracers of Defense*** AC 5 (+5) | 0% | 70% (needs 7) |

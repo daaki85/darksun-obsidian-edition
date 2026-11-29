@@ -1142,7 +1142,7 @@ are made so by `ravager.bracers_objects` (the +1 AC 4, the +3 AC 2), and the
 people's plain Bracer (object 825) too, as AC 9; the shops' plain one (sellers 152
 and 154) by `ravgear.REPLACED` (AC 8, a picture object of its own; with the new items' switch and
 Shattered Lands' folder, as the rest of `ravgear`: `bracers_objects` leaves those two objects alone either
-way, so without them the two shops keep the sequel's plain leather pair). Their pictures:
+way, so without them the two shops still sell the sequel's own leather pair, the one case left open). Their pictures:
 `ravicons.SWAPS` (each tier's; the plain one the Loader's **Bracers of Defense AC 9**). The sequel makes its
 people as a new game starts, so a game saved before keeps the bracers it has (in the new pictures, which are
 changed in place); its two sellers get the AC 8 pair beside their plain one (`shopstock.SELLERS`). Played:
@@ -1531,8 +1531,8 @@ body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
 
 How a magic item's icon shines in a shop and in both games, and how Wake of the Ravager's item
 pictures are matched to Shattered Lands' (`ravshine.py`, `ravicons.py`, `ravglow.py`). The mod's
-named weapons, shields and the five tiers of Bracers of Defense (and the sequel's plain Leather Bracer, the
-AC 8 pair's cuffs drawn still) have icons drawn pixel by pixel in
+named weapons, shields and each tier of Bracers of Defense (the AC 9 pair, the sequel's plain Bracer's, among
+them) have icons drawn pixel by pixel in
 `namedicons.py`: each character of a pattern is one game pixel (`INK`, the palette's shades), and
 `sprite` walks the marked edge in the same diagonal phases as `icons.glow`. For players: [magic
 items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icons-and-names).
