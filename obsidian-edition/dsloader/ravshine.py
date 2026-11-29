@@ -111,9 +111,10 @@ def rerun(rows, run: Tuple[int, ...]):
 
 
 def icon_of(chunks: gff.Chunks, obj: int):
-    """Object OBJ's icon number, None if the object or its picture isn't there."""
+    """Object OBJ's icon number, None if the object (a whole record) or its picture isn't there: the one
+    reader of an object's icon word in the sequel's files (ravglow, ravdress use it too)."""
     rec = chunks.get(("OJFF", obj))
-    if rec is None:
+    if rec is None or len(rec) < OJFF_ICON + 2:
         return None
     icon, = struct.unpack_from("<H", rec, OJFF_ICON)
     return icon if ("BMP ", icon) in chunks else None

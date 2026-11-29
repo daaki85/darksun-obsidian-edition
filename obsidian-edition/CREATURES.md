@@ -246,7 +246,7 @@ kept from being tangled by name.
 | Figure | Creature | Race | Size | Cahulaks can tangle it | Drawn |
 |---|---|---|---|---|---|
 | ![](docs/creatures/ravager/acar-human.png) | Acar | human | M | yes | redrawn |
-| ![](docs/creatures/ravager/armorer-human.png) | Armorer | human | M | yes | the game's |
+| ![](docs/creatures/ravager/armorer-human.png) | Armorer | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/arslan-dwarf.png) | Arslan | dwarf | M | yes | redrawn |
 | ![](docs/creatures/ravager/ash-halfling.png) | Ash | halfling | S | yes | redrawn |
 | ![](docs/creatures/ravager/axestopper-halfling.png) | Axestopper | halfling | S | yes | redrawn |
@@ -322,7 +322,7 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/romila-human.png) | Romila | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/runner-halfling.png) | Runner | halfling | S | yes | redrawn |
 | ![](docs/creatures/ravager/rybochka-human.png) | Rybochka | human | M | yes | redrawn |
-| ![](docs/creatures/ravager/salesperson-human.png) | Salesperson | human | M | yes | the game's |
+| ![](docs/creatures/ravager/salesperson-human.png) | Salesperson | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/silvain-elf.png) | Silvain | elf | M | yes | redrawn |
 | ![](docs/creatures/ravager/slave-human.png) | Slave | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/slave-dwarf.png) | Slave | dwarf | M | yes | redrawn |
@@ -347,7 +347,7 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/warrior-human.png) | Warrior | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/warrior-halfling.png) | Warrior | halfling | S | yes | redrawn |
 | ![](docs/creatures/ravager/warrior-mul.png) | Warrior | mul | M | yes | redrawn |
-| ![](docs/creatures/ravager/weaponer-human.png) | Weaponer | human | M | yes | the game's |
+| ![](docs/creatures/ravager/weaponer-human.png) | Weaponer | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/white-knight-human.png) | White Knight | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/winchester-dwarf.png) | Winchester | dwarf | M | yes | redrawn |
 | ![](docs/creatures/ravager/wren-elf.png) | Wren | elf | M | yes | redrawn |

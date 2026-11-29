@@ -265,7 +265,7 @@ Crusader's expertise, a Justifier's, a Myrmidon's second kind). A new character 
 picks its weapon specs as here: after DONE (and its first spells and psionic powers) a fighter,
 gladiator or ranger (or a Battle Mage, Crusader, Mind Warrior or Swashbuckler) gets the weapon window,
 in the sequel's own colours and with its own weapons' pictures, and picks what it is due. The sequel's
-new characters start at 7th level, so a gladiator picks three. EXIT leaves the rest to the defaults (the
+new characters start at 6th to 8th level, so a gladiator picks three. EXIT leaves the rest to the defaults (the
 long sword, then the club; a thri-kreen's chatkcha first), and EDIT asks only for picks still due. No
 picks come after DUAL there yet, and a kit's own weapons aren't offered first. A level up asks for
 the picks a level brings, in the same window, as in Shattered Lands (a gladiator's 6th and 9th, and

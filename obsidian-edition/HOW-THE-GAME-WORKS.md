@@ -387,9 +387,8 @@ AD&D's DEX defensive adjustment for attacks that can be dodged (+5 at DEX 1 to
 electricity spells. And nothing in the game gives saves from items: there are
 no rings or cloaks of protection, which is why the mod adds
 [two rings and a cloak](FEATURES.md#new-items). Their +1 is in the log's
-saving throws as `+1 Ring of Protection` and `+1 Cloak of Protection` (with
-[AD&D's rules for them](FEATURES.md#rings-and-cloaks-of-protection) off, all
-of it as `Ring of Protection`).
+saving throws as `+1 Ring of Protection` and `+1 Cloak of Protection`
+([AD&D's rules for them](FEATURES.md#rings-and-cloaks-of-protection)).
 
 ## Monsters' defences
 
@@ -1066,6 +1065,9 @@ level or more casts Neutralize Poison on each too (found by CalvinRodo's
 yuan-ti). Anyone still poisoned when the rest ends dies. The game looked at who
 was poisoned before those cures, so a 7th-level druid's cure saved no one; the
 mod casts the cures first ([the fix](GAME-BUGS.md#resting)).
+
+*In Wake of the Ravager:* the same rest, at a fire ring or in a room paid for at an inn (the room
+works as a fire ring: [its fix](GAME-BUGS.md#in-wake-of-the-ravager)).
 
 ## Searching junk, hay and wardrobes
 

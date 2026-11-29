@@ -37,10 +37,9 @@ TEXT_TOP = 2  # the font's top row (its letters a row lower, as EXIT's: rows 3 t
 FRAMES = (((2, 12), (2, 41), 0), ((2, 12), (2, 41), 0), ((2, 12), (2, 41), 0), ((2, 11), (2, 40), -1))
 # ... and where on EXIT's picture its colours are read (row, column: the stone, a letter's ink and its
 # shadow): Shattered Lands' 24, 28, 20 as it is; 27, 31, 24 under the pointer; 24, 27, 22 out of use;
-# 24, 28, 20 pressed (LOOKS); the sequel's EXIT is the same drawing
+# 24, 28, 20 pressed; the sequel's EXIT is the same drawing
 SAMPLES = (((2, 2), (4, 7), (3, 13)), ((2, 2), (3, 7), (3, 13)), ((2, 2), (4, 7), (3, 13)),
            ((2, 2), (3, 7), (2, 13)))
-LOOKS = ((24, 28, 20), (27, 31, 24), (24, 27, 22), (24, 28, 20))  # (Shattered Lands' colours: the tests')
 
 Rows = List[List[Optional[int]]]
 

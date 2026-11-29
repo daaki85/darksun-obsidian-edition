@@ -123,9 +123,12 @@ class LaunchTests(unittest.TestCase):
             try:
                 launch.RECOMPILED_NOW = None
                 self.assertIsNone(launch.recompiled_now(chosen))
+                gog = {"engine": "gog", "recompiled": program}  # (GOG's DOSBox chosen wins too)
+                self.assertIsNone(launch.recompiled_now(gog))
                 self.assertEqual(launch.recompiled_now({"recompiled": program}), program)
                 launch.RECOMPILED_NOW = program
                 self.assertEqual(launch.recompiled_now(chosen), program)
+                self.assertEqual(launch.recompiled_now(gog), program)
             finally:
                 launch.RECOMPILED_NOW = saved
 

@@ -16,6 +16,7 @@ from dsloader import game, launch  # noqa: E402
 
 try:
     import tkinter as tk
+    import tkinter.ttk  # noqa: F401
     from dsloader import viewer
     from dsloader.layout import Layout
 except ImportError:  # no tkinter in this Python
@@ -185,6 +186,36 @@ class OptionsTests(unittest.TestCase):
             f.write(b"dosbox-x-2026.10.01.conf")
         self.assertIn("comes with the mod", v._dosbox_x_line())
         self.assertEqual(dosboxx.engine({}), "dosbox-x")
+
+    def test_engine_fixed_in_a_window_recompiled_opened(self):
+        """Opened from Dark Sun Recompiled's picker (launch.RECOMPILED_NOW: both games start on it): the engine's
+        choices and the DOSBox-X button greyed, and a line says why; a window opened on its own has them."""
+        def widgets(frame):
+            out = []
+            for w in frame.winfo_children():
+                out += [w] + widgets(w)
+            return out
+
+        def engine_part(v):
+            body = widgets(v.sections["engine"].body)  # (not its header, which opens it)
+            return ([w for w in body if isinstance(w, (tk.ttk.Radiobutton, tk.ttk.Button))],
+                    [w.cget("text") for w in body if isinstance(w, tk.ttk.Label)])
+        controls, texts = engine_part(self.viewer)
+        self.assertTrue(controls)
+        self.assertFalse(any(w.instate(["disabled"]) for w in controls))
+        self.assertNotIn(viewer.RECOMPILED_ENGINE_NOTE, texts)
+        saved = launch.RECOMPILED_NOW
+        self.addCleanup(lambda: setattr(launch, "RECOMPILED_NOW", saved))
+        launch.RECOMPILED_NOW = os.path.join(os.path.dirname(launch.SETTINGS), "dsun")
+
+        def no_game():
+            raise OSError("no game in a test")
+        other = tk.Toplevel(self.root)
+        self.addCleanup(other.destroy)
+        controls, texts = engine_part(viewer.Viewer(other, Layout.load(LAYOUT), no_game))
+        self.assertTrue(controls)
+        self.assertTrue(all(w.instate(["disabled"]) for w in controls))
+        self.assertIn(viewer.RECOMPILED_ENGINE_NOTE, texts)
 
     def test_a_stored_engine_the_loader_doesnt_know_is_gogs(self):
         with open(launch.SETTINGS, "w") as f:

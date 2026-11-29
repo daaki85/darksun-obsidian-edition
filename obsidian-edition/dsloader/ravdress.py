@@ -339,12 +339,9 @@ def gear_types(sl_objects: gff.Chunks, objects: gff.Chunks, sl_table: bytes, pai
 def item_glow(objects: gff.Chunks, item: bytes) -> int:
     """Which of spritegear.GLOWS a magic ITEM (the sequel's record) glints in: its icon's run in OBJECTS (the
     Loader's copy: the colours it shimmers in in the inventory), else the blue (as sprites.item_glow)."""
-    from . import icons, ravshine, sequelicons, spritegear as sg
-    obj = -struct.unpack_from("<h", item, 0)[0]
-    record = objects.get(("OJFF", obj))
-    if not record or len(record) < icons.OJFF_ICON + 2:
-        return sg.BLUE_GLOW
-    picture = objects.get(("BMP ", struct.unpack_from("<H", record, icons.OJFF_ICON)[0]))
+    from . import ravshine, sequelicons, spritegear as sg
+    icon = ravshine.icon_of(objects, -struct.unpack_from("<h", item, 0)[0])
+    picture = objects[("BMP ", icon)] if icon is not None else None
     try:
         run = ravshine.run_of(sequelicons.decode(picture)) if picture else None
     except (ValueError, IndexError, struct.error):

@@ -67,6 +67,13 @@ dice log names its heat; the cahulaks spare the shapeless, Shattered Lands' name
 thri-kreen throws its chatkcha once more a round, in the attack and the DAM line (DSCLOG2's OWN_THROWS); the
 Journal opens Velden's armour once he offers it. A fight's music: the sequel hasn't Shattered Lands' fault.
 
+**Changed: the Loader opened from Dark Sun Recompiled says its engine** (branch `claude/recompiled-engine-note`). A Loader
+window that Dark Sun Recompiled's picker opened starts both games on Dark Sun Recompiled, whatever the Options
+tab's engine. The tab now greys its engine choices and the DOSBox-X button there, and a line says why and how to
+choose another (start the Loader on its own). **Dev:** the round-four audit's smaller items: `ravshine.icon_of`
+is the one reader of an object's icon in the sequel's files (ravglow and ravdress use it; the glow copies are
+byte-identical), `savepages.LOOKS` moved into its test, and DSCLOG2's EL_MARK says what it reads from CX.
+
 **Dev: code audit, round four** (branch `claude/code-audit-round-four`, [the report](reports/code-audit-2026-11-29-round-four.md)).
 The code merged since round three (#336 to #375) was reviewed in both games. What a figure wears is one rule
 for both games (`sprites.worn_gear`; the sequel's copy in `ravdress` gone), the sequel's five figure-offset
@@ -75,6 +82,39 @@ Lands' routine (`GameData.sl_power_effect` the one difference). Nothing in eithe
 copies are byte-identical, and the worn gear the same for 12,000 random parties.
 
 **Fixed: DSCLOG2, the save and load page buttons on Dark Sun Recompiled** (branch `claude/ravager-page-buttons-recomp`). Opening the sequel's LOAD SAVED GAME window crashed the recompiled program ("no function at", then a stack overflow): the page buttons' routines returned by popping their way back into memory and jumping to it, which the recompiled program, where a near call is a call, can't follow. They now return with a plain RET (a stack frame for the button state, a far call made by the caller). DOSBox played the same before and after.
+
+- **Docs: a full review after #359-#374** (report `reports/docs-review-2026-11-29-round-six.md`). Pictures: the
+  Options tab and the load window (now with QUICK) retaken, the sequel's load window added to RAVAGER, three of Tyr's
+  redrawn shopkeepers in CREATURES. Facts: the sequel's quick saves (the QUICK page), when Dark Sun Recompiled
+  starts (not with DOSBox-X chosen), twenty-two weapon specs, the sequel's starting levels, rules always on now
+  written as such, resting in the sequel, squares in reach hidden at first, the dice log's squares, F10 and
+  devourer lines. DEVELOPMENT's module map names every module (41 were missing) and DSCLOG2; the memory figures
+  rebuilt. Duplicated glow lists and the sequel's thief and shop rules turned into links; play dates cut from
+  player pages; the release's picture retake list completed.
+- **Changed: an engine chosen on the Options tab wins over a Dark Sun Recompiled program found** (same PR). GOG's
+  DOSBox chosen outright now skips a found recompiled program, as DOSBox-X chosen already did
+  (`launch.recompiled_now`, both games); a start the picker hands over with `--recompiled` is still the program's.
+
+**Entries missing from this section until now** (merged 2026-11-28/29 with no entry), each in short:
+- **Changed: the mod's magic items' icons redrawn** (#359, Codex's art). The named weapons' and worn
+  items' inventory icons are drawn again, the four Bracers of Defense (AC 6, 5, 4 and 2) each with an
+  icon of its own, drawn pixel by pixel (`namedicons.py`), their edges and fittings shimmering in each
+  item's colour in both games. Played in the inventory in both games (`playtest/logs/2026-11-29-named-icons-review.md`).
+- **Changed: Bracers of Defense and Ironbulwark glow in their story's colours, not fire** (#361).
+  Ironbulwark green, as Greenbright; the bracers the sequel's own bracers' colours (AC 6 and 5 green,
+  AC 4 and 2 the water's blue). ITEMS.md and the manual say so.
+- **Fixed: Tyr's tavernkeeper drawn behind his table** in Wake of the Ravager (#363): the redrawn,
+  smaller figure stood clear of the table; he is drawn 12 rows lower. A save made in Tyr shows him as
+  before (a region already loaded keeps the old offset).
+- **Changed: the Loader, Dark Sun Recompiled's starts** (#364). Dark Sun Recompiled's picker hands the
+  mod's starts to the Loader (`dsloader play --recompiled <program>`, `--ravager` too), so the mod's
+  rules, kits, shadows, dust, outfits and scrolling are on (`dsun.exe` started alone had the mod's
+  files with those off); the program named is used for that start whatever engine the Options tab
+  chose. The README says so.
+- **Fixed: L hides Wake of the Ravager's combat log at once** (#373). In DOSBox-X the panel stayed on
+  screen until the view scrolled; DSCLOG2 now draws the whole view again on hiding and shrinking, as
+  Shattered Lands' DSCLOG (`playtest/logs/2026-11-29-ravager-log-hide.md`).
+- **Dev**: the `ravager-templar-offices` play-test save (#365).
 
 **Fixed: Wake of the Ravager's short notices pause no longer** (branch `claude/ravager-popup-pause`). Its message box (ONLY ACTIVE CHAR CAN CAST, NO PATH FROM HERE, a scroll's YOU LEARN THE SPELL) held the game for the options' MESSAGE DELAY, five seconds at first (two at the least); it now waits as briefly as Shattered Lands' own box, which counts 10,000 passes of its event loop and is gone in about 0.05 s: DSCLOG2's MSG_SHOWN waits 5 of the game's clock (52 ms), plus whatever the MESSAGE DELAY slider is past its lowest, and the Loader starts that slider at its lowest (it was in the middle), so the slider still gives more reading time to whoever wants it. A click or a key still closes it at once. Every one of the box's 56 messages is a short notice (talk, fight and spell lines use other windows). Measured in play: Shattered Lands' box on screen 0.08 s; the sequel's 0.22 s (the USE screen keeps it until its next picture), was 5 s (playtest/logs/2026-11-29-ravager-popup-pause.md).
 

@@ -63,6 +63,8 @@ creature in red, so who acts and who is hit can be followed down the log.
 | `Mistra dances: d20 = 20, needs 18 or less (DEX 22 -4) -> stumbles: -1 to hit, damage and AC for 3 rounds (d8 = 3)` | A dance that failed, and its rounds (a d8). |
 | `Chosen with Tab: Guard (50 HP), needs 14+ (35%) - Enter attacks it` | An enemy chosen with Tab in a fight (see [Choosing an enemy](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings)), and what the member whose turn it is must roll to hit it ([the chance shown before the swing](PLAYER-GUIDE.md#the-chance-shown-before-the-swing)): `from behind 10+ (55%)` after it where that depends on where the member walks to, each weapon named when they differ, `hits whatever the roll (Paralyzed)` for a held enemy. |
 | `Look: Mountain Stalker: HP 38/60, AC 4, THAC0 11, chaotic evil.` | A monster looked at in a fight: what the [Look box](FEATURES.md#what-hurts-a-monster-the-look-box) shows of it, and on the lines below its defences and what its hits do, as the game's window shows them on closing the box. |
+| `Squares in reach: hidden (R shows them)` | **R** on the map in a fight: the [squares in reach](FEATURES.md#squares-in-reach) hidden, or shown (`Squares in reach: shown (R hides them)`). They start hidden. |
+| `F10: Ester's move taken back (can walk again)` | **F10** after a move's last step: the member can walk again ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)). |
 
 **The lines above, in more detail.**
 
@@ -336,7 +338,7 @@ are named as it names them ([its creatures](CREATURES.md#wake-of-the-ravager)).
 **The same as in Shattered Lands**: the rounds and turns, attacks with their THAC0 broken down (the
 cahulaks' heads named: `-2 cahulaks, main head at DEX 12`), damage and the HP left, saving throws with the
 d20 and each modifier by name, spells and their dice, a held or tangled target, hiding and backstabs, the
-enemy chosen with Tab and the chance to hit, F10, effects starting and ending (`Thy'rokh gives Paralyzed to
+enemy chosen with Tab and the chance to hit, F10, the squares in reach shown and hidden with R, effects starting and ending (`Thy'rokh gives Paralyzed to
 Draxan`), PSP spent and regained, ability scores changing, the kills (`Draxan is killed`) and the fight's
 summary, the XP each kill gave with the bonus for high prime requisites (`XP: Terrannus +1100 (+100 for Cleric,
 WIS 19) ... (for Draxan 4000)`), the level-ups and their hit points, the XP held at the sequel's own cap
@@ -354,5 +356,7 @@ powerstones, the spells' weapons and a Broken Weapon passing in silence as Shatt
 |---|---|
 | `Thy'rokh has a Grove Warden's AC: 1 better for every 3 druid levels.` | The sequel's own party made ready, once: its weapon specs (`Gerakis specializes in the long sword and the gythka and the trikal.`) and kits ([the sequel's own party](RAVAGER.md#the-sequels-own-party)). |
 | `Salesperson stocks 3 of the mod's new items` | A seller in a game saved before the mod's gear came, stocked once as the party meets them ([the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel)); "(N with no room)" when the pack is full. |
+| `    Death Spell on Int. Devourer, an intellect devourer: d100 = 12, works on 25 or less -> it works` | Death Spell on an intellect devourer, which slays one a time in four ([the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs)). |
+| `    Int. Devourer can't touch Terrannus: Protection from Evil keeps an intellect devourer at bay` | A devourer's blow on someone under Protection from Evil, stopped. |
 
 Shattered Lands' story lines (the arena, Kalzith, the cooked vulture, its quests) are that game's alone.
