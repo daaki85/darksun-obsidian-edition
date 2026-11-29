@@ -154,8 +154,10 @@ RAV_PARTY = frozenset(range(32000, 32004))  # (the sequel's own party, Terrannus
 RAV_CREATURE_KIND, RAV_SHEET_KIND = 2, 3  # (an object's records, dataitems: the creature's and its sheet's)
 RAV_PALETTE = ("RGN032.GFF", ("PAL ", 50))  # (the sequel's map colours in Tyr, as the figure catalogue draws them: RESOURCE.GFF's PAL 1000 leaves the colours each map sets, 32-95, magenta)
 # the creatures the sequel draws in their fights from RESOURCE.GFF's pictures, redrawn there too (ravfigures'
-# RESOURCE.GFF chunks: the Tarrasque's halves 11001-11002, whose object's own picture is blank)
-RAV_FIGHT_DRAWN = {"Tarrasque": 11001}  # (the name, and its fight's picture in RESOURCE.GFF)
+# RESOURCE.GFF chunks: the Tarrasque's halves 11001-11002, whose object's own picture is blank). The halves are
+# two map things (the back half, 11001, and the front half with the head and claws, 11002), set side by side by
+# the fight and not by the pictures' scripts, so the page shows the front half alone
+RAV_FIGHT_DRAWN = {"Tarrasque": 11002}  # (the name, and the picture shown: its fight's front half in RESOURCE.GFF)
 # the pictures the redrawing kept as the game has them, judged fit beside Shattered Lands' figures (Garzak's and
 # the psurlons', the Bit o'Tarrasque's, the dust devil's, Mordenk's Sword's): "the game's (kept)", not a gap
 RAV_KEPT = frozenset((849, 1736, 2395, 3238))
@@ -297,7 +299,7 @@ RAV_INTRO = """## Wake of the Ravager
 
 Every creature [the sequel](RAVAGER.md) defines (its OBJEX.GFF), each with its figure as the mod draws it
 standing and facing you (the pose its animation script stands in, in Tyr's colours): the **Drawn** column
-says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#the-mod-in-the-sequel) (the
+says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel) (the
 Loader puts them in each start), *the game's (kept)* for the few the redrawing looked at and kept as they
 are, and *the game's* for the rest. The sequel's own party (Terrannus, Thy'rokh, Gerakis, Ar'Anda) is left
 out; a creature the sequel gives no figure of its own (one only its scripts name) says *none*. A name in two rows is two kinds of creature, each with its own figure, and a
@@ -315,7 +317,7 @@ kept from being tangled by name.
 def rav_drawn(c: RavCreature, chunks, mod, data: Optional[dict] = None) -> str:
     """The Drawn column: "redrawn", "the game's (kept)" (RAV_KEPT), "the game's", or "none" (no figure)."""
     if c.name in RAV_FIGHT_DRAWN:
-        return "redrawn (its fight's figure; none on the map)"
+        return "redrawn (its fight's figure, the front half of the two the game draws it in; none on the map)"
     if c.picture is None:
         return "none"
     if rav_redrawn(c, chunks, mod, data):

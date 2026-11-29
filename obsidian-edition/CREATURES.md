@@ -434,7 +434,7 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/sundew-monster.png) | Sundew | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/talo-monster.png) | Talo | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/tantris-yuan-ti.png) | Tantris | M ? | yes | redrawn |
-| ![](docs/creatures/ravager/tarrasque-monster.png) | Tarrasque | G | no: too big | redrawn (its fight's figure; none on the map) |
+| ![](docs/creatures/ravager/tarrasque-monster.png) | Tarrasque | G | no: too big | redrawn (its fight's figure, the front half of the two the game draws it in; none on the map) |
 | ![](docs/creatures/ravager/traxiss-yuan-ti.png) | Traxiss | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/treasure-guard-monster.png) | Treasure Guard | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/umber-hulk-monster.png) | Umber Hulk | L | no: too big | redrawn |
