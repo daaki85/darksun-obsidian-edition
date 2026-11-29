@@ -472,18 +472,19 @@
   {
    "note": "rav split items",
    "kind": "split",
-   "a": "rav_stock_items.mkv",
+   "a": "rav_stock_items2.mkv",
    "at_a": 1.0,
-   "b": "rav_mod_items.mkv",
+   "b": "rav_mod_items2.mkv",
    "at_b": 1.0,
-   "dur": 7.0,
+   "dur": 12.8,
    "caps": [
     {
      "lines": [
       "...now cross into the sequel as themselves."
      ]
     }
-   ]
+   ],
+   "speed": 1.6
   },
   {
    "note": "bug list",
