@@ -16,9 +16,10 @@ header's dword plus 10h).
 | | Entries | What |
 |---|---|---|
 | Already fixed by the Loader | 4 | most PSP, roster DELETE, the party's thief skill roll, Bless/Aid's measure |
-| Fixed now | 5 (4 bugs) | free attacks, orders on a creature, the recent spells' panel (two entries), talk menu paging |
-| Real, but never reached in play | 10 | each checked at its call sites |
-| Still to judge | 18 | intent unclear, or a fix needs new code |
+| Fixed now | 8 (7 bugs) | free attacks, orders on a creature, the recent spells' panel (two entries), talk menu paging, a halfling's +1 at range, Extra Hit Points' renewal, the thri-kreen bite's race test |
+| Real, but never reached in play | 19 | each checked at its call sites or against the game's data |
+| Left as they are | 5 | cosmetic or never seen, and a fix needs new code |
+| The user's call | 1 | a fix would change how spell trails meet creatures |
 
 ## Already fixed by the Loader
 
@@ -37,6 +38,9 @@ header's dword plus 10h).
 | **A creature ordered to go to another** measured its distance to the square (Y, Y): both words read from +669Fh | `order_target_x` 20846h | `order_target_x` 2410Eh (+67C7h made +67C5h) | Statically. The distance only decides whether a creature more than 18h squares away skips its turn's walk. |
 | **The recent spells' panel** (55F4Fh) dims a psionic power by asking about the power plus its icon's offset | `recent_psionic` 560BEh: `sub ax,0BB8h` | not needed: the sequel asks before adding the icon (5A592h) | Statically |
 | **A talk menu's paging** (SL DS:1F0Bh, the sequel's 044Ch) is never set back, so a new menu pages from where the last one left off | `menu_page` 7D4FFh: the new menu sets it to 0 | `menu_page_up` 88BC2h, `menu_page_down` 88C30h: each move starts from the menu's first line (6321h) | SL: Kurzak's talk, paged down (1F0Bh 1), Goodbye, talked again: 1F0Bh 0 at the open. The sequel: Reyhan's talk opens and closes as usual; the paging is held by an emulated test (`tests/test_menu_paging.py`). |
+| **A halfling's +1 with a sling or a thrown weapon** (AD&D's rule; race 6 in the to-hit modifiers, 7C3E9h) was never given: the test wanted a distance over 1Ch (an attack is never made past 18h squares, 57A6Dh), asked the weapon finder (5900Ah) to search from index -1, which it takes as "none" (every other caller passes -2), and its thrown test was `test 0FFFFh` (any weapon; the sequel's is `test 10h`) | `halfling_range` 7C4DDh (a distance over 1, a shot, as the ranged test after it), `halfling_weapon` 7C4F3h (-2), `halfling_thrown` 7C527h (10h): a thrown weapon, or one that shoots with no ammunition flag (the slings), gives +1, a bow doesn't | `halfling_range` 85B2Bh, `halfling_weapon` 85B41h (its thrown test already right) | Statically and by `tests/test_enhanced_fixes.py`; the dice logs and the shown THAC0 (`game.halfling_shot`) count it. Not yet seen in a fight |
+| **Extra Hit Points renewing** (effect 45h's removal, 7872Fh) read its count from the record at index 45h, the effect's number | `extra_hp_record_*`: its four reads of `[bp+8]` made `[bp-0Eh]`, the record's index, which both callers (7662Dh, 766EAh) hold in SI and the routine saves | not needed: the sequel is passed the index (82924h) | Statically |
+| **A thri-kreen's paralysing bite** (power BDh, 5th level up, in a hit's retaliations, 7A6BAh) tested a race read only for a non-monster: for a monster the word was stale | `kreen_bite_race` 7A6BAh (the race read for every attacker, the skip of a non-thri-kreen person as before; the jump after it stays the poison patch's), `kreen_bite_test` 7A7A5h (a byte compare) | not needed: the sequel tests the race itself (8657Bh) | Emulated (`tests/test_enhanced_fixes.py`) |
 
 **A lesson from the sequel's first try:** at 883A0h (the menu's opening) the patch moved a `mov ax,480h`, and the
 talk then froze. That segment is fixed up as the overlay loads, so the fix-up landed on the wrong bytes. A patch
@@ -54,27 +58,31 @@ may move a DS offset, but never a segment immediate. The fix moved to the paging
 | A GIVE to a handle past the catalog | GPL 62 at 5749h only, out of story order |
 | The sound driver's voice and sequence paths, gated by a test no device type passes (2 entries) | No sound in the game takes them. "Fixing" them would play sounds SSI never shipped working. |
 | A voice sound's balance sent as controller 7 | Only for voice sounds, which never play |
+| A skill check's item bonus (item 7D5h on the legs: moving silently sure, hearing noise not), its two lists passed the wrong way round (80425h) | No item 2005 exists in the game's data (DEVELOPMENT-CONTENT.md), so a fix would change nothing |
+| An unarmed first blow's weapon type a stale local (58019h) | The leftover is the same every time (5Ch, a heavy type, by Enhanced's records), so an unarmed thief never backstabs: AD&D's rule (a backstab wants a weapon) |
+| Renaming an actor's effects renames every owner above the old handle (77336h) | Nothing calls it: its only way in, 598h:CFh, is called nowhere |
+| A combat walk's cost read below its table for direction -1 (59106h) | The byte read is 0 for every combat handle (all below 256): a step with no direction costs nothing, as it should |
+| printf: "%n", a left-justified field's padding, a string's precision (3 entries) | The game's formats (both games) use none of them: only `%d`-style numbers and `%.2d` |
+| A picture's frame removal losing 1 from a 64 KiB size's low word (sub_5E2AD) | Only a size of 64 KiB plus 0 to 3 bytes: no resource of the game's or the mod's is |
+| Wrapped text whose last word is too wide for a line (14F9Bh) | No word in the game's or the mod's texts is that long |
 
-## Still to judge (18)
+## Left as they are (5)
 
-| Their entry | Where | What a fix would mean |
+Each is cosmetic or has never been seen, and a fix would need new code (a DSCLOG site), so we leave them until one shows in play.
+
+| Their entry | Where | Why we leave it |
 |---|---|---|
-| A halfling's +1 at range never given (the item index read from before the attack list) | 7C4C0h | The clause is garbled: race 6, "distance" above 1Ch, then template flags. A fix would be a new rule, the PHB's +1 for halflings with slings and thrown weapons. That is the user's call. |
-| Extra hit points (effect 45h) renewing from the effect record at index 45h, not the one removed | 7872Fh | Needs the removed record's index, which the routine isn't given: new code |
-| A skill check's item bonus (item id 7D5h in slot 6) never found: the two lists passed the wrong way round | 80425h | Which item is 7D5h? Until we know, a fix may change nothing. |
-| A retaliation's "race 8" test reading a stale word | 7A6D5h, 7A7A5h | Monster retaliations on contact: intent unclear |
-| An unarmed first blow's weapon template a stale local | 58019h | Our thri-kreen claws fix already sets what an unarmed blow is; check whether anything else reads it |
-| An effect trail's "occupied cell" exception never true | sub_7DFBA | Would let some trails pass occupied cells: a rule change |
-| Renaming an actor's effects renames every owner above the old handle | 77336h | Unconfirmed in play by them too |
-| A combat walk's cost read from below its table for direction -1 | 59106h | The value is 0 for handles below 256 |
-| A use-with item's second key compared on the list's first node only | 9720h | Only if a later use-with node has a second key: check the game's data |
-| A creation-sheet label's terminator written one byte early | 3931:004Ah | Which label? Check on the creation screen |
-| The active window after a redraw is the bottom one | 2C313h | Check where it shows |
+| A use-with item's second key compared on the list's first node only | 9720h | Only the flags of what an object offers; the walk isn't told which list it is on |
+| A creation-sheet label's terminator written one byte early | 651E7h (3931:004Ah) | "EXP: " shows as "EXP:" and the number, as the screen was laid out and shipped |
+| The active window after a redraw is the bottom one | 2C313h | No case seen where it matters |
 | An action menu already open is not moved to the place asked | DS:9CDCh | Cosmetic |
-| The trigger pool full: a packet overwrites the node the walk stopped at | CD25h | Only with the pool full |
-| Wrapped text whose last word is too wide runs past its end | 14F9Bh | Only with such a word |
-| printf: "%n" printed as "n"; a left-justified field padded with the letter; a string's precision ignored (3 entries) | the formatter | Only if the game's formats use them: check its strings |
-| A picture's frame removal losing 1 from a 64 KiB size's low word | sub_5E2AD | Memory bookkeeping, only for resources of 64 KiB or more |
+| The trigger pool full: a packet overwrites the node the walk stopped at | CD25h | Only with the pool full, never seen |
+
+## The user's call (1)
+
+| Their entry | Where | What a fix would do | Our advice |
+|---|---|---|---|
+| An effect trail's exception for a square with a figure never applies (the test is for 1, the bit is 20h) | 75964h | Spell trails and walls (some mark the squares they cross as blocked) would go on over squares where creatures stand, so a wall could be laid on top of a creature and its contact reach it at once | Leave it: the game has always stopped them at a figure, and the change touches every trail and wall spell |
 
 ## What else they can give us
 

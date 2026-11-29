@@ -357,6 +357,10 @@ PATCHES: Tuple[Patch, ...] = (
     _sl("free_attack_mover", 0x239FC),
     # A creature ordered to go to another measured to the square (Y, Y): the sequel's positions are
     # 25h-byte rows (+67C5h X, +67C7h Y), its second read at 2410Ch, so its own byte
+    # A halfling's +1 with a sling or a thrown weapon (gamepatch's halfling_range and halfling_weapon; its
+    # thrown test was already "test 10h"): the to-hit modifiers at 85B28h
+    _sl("halfling_range", 0x85B2B),
+    _sl("halfling_weapon", 0x85B41),
     Patch("order_target_x", 0x2410E, bytes((0xC7,)), bytes((0xC5,))),
     # A talk menu of more than one page paged from where the last menu's paging left off: the menu's
     # first line (DS:6321h) is set to 0 as a menu opens (883A5h), but the paging word (044Ch) that the

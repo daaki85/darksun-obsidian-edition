@@ -322,6 +322,8 @@ def ammo_okay(n: int, offset: int, jump: int, site: bytes, test: bytes = OKAY_TE
     return Patch(f"ammo_okay_{n}", offset, test + bytes((jump,)), site + bytes((OKAY_JUMPS[jump],)))
 
 
+EXTRA_HP_READS = (0x7878E, 0x787A4, 0x787BF, 0x787CF)  # (extra_hp_record's: Extra Hit Points' renewal)
+
 PATCHES = (
     # rand(): mov cx,[seed+2] / mov bx,... (the second instruction's first byte)
     Patch("rand", 0x5C22, bytes.fromhex("8b0e24418b"), _interrupt(VEC_RAND, 5)),
@@ -528,6 +530,34 @@ PATCHES = (
     # used (4F8h:2Ah) of the power plus its icon's offset (BB8h - 8Ah), not the power: "sub ax,8Ah"
     # made "sub ax,0BB8h", the icon's offset taken back off (the sequel asks before adding it)
     Patch("recent_psionic", 0x560BE, bytes.fromhex("8a00"), bytes.fromhex("b80b")),
+    # ... a halfling's +1 with a sling or a thrown weapon (the to-hit modifiers, 7C3E9h: race 6, AD&D's
+    # rule) was never given. Its test asked for a distance over 1Ch, past any attack (over 18h squares
+    # ends the turn, 57A6Dh); it looked for the weapon from index -1, which the finder (5900Ah) takes
+    # as "none" (every other caller passes -2, "from the first"); and its thrown test was "test
+    # 0FFFFh", any weapon at all (the sequel's is "test 10h"). A distance over 1 (a shot, as the
+    # ranged test below it), -2, and 10h: a thrown weapon, or one that shoots without ammunition
+    # (flag 2 without 8: the slings), gives +1; a bow doesn't
+    Patch("halfling_range", 0x7C4DD, bytes((0x1C,)), bytes((0x01,))),
+    Patch("halfling_weapon", 0x7C4F3, bytes((0xFF,)), bytes((0xFE,))),
+    Patch("halfling_thrown", 0x7C527, bytes.fromhex("ffff"), bytes.fromhex("1000")),
+    # ... Extra Hit Points (effect 45h) ending (7872Fh, the routine an effect's removal calls first) renews
+    # itself from its record's count (+9) for another 600 ticks: but it read the record at index 45h, the
+    # effect's own number, not the one going (the routine isn't given it; another creature's record, or the
+    # bytes past the list's end). Both its callers (7662Dh, 766EAh) hold that record's index in SI, which
+    # the routine saves at [bp-0Eh]: "mov bx,[bp+8]" made "mov bx,[bp-0Eh]" in its four reads (the sequel
+    # is passed the index, 82924h)
+    *(Patch(f"extra_hp_record_{at:x}", at, bytes((0x08,)), bytes((0xF2,))) for at in EXTRA_HP_READS),
+    # ... a thri-kreen's paralysing bite from 5th level (the power BDh) on a hit with its bite (the hit's
+    # retaliations, 7A6BAh): the attacker's race was read ([bp-4]) only when it isn't a monster (its
+    # creature's word +16h 0), and the test of it (7A7A5h) then read a stale word for every monster, so a
+    # monster got the bite by chance and a monster thri-kreen not at all. The race is read for both now (the
+    # skip of a non-monster that isn't a thri-kreen as before), as a byte, and tested as one (the sequel
+    # tests the race itself, 8657Bh)
+    # (the skip's jump after it, 7A6DDh, is the poison patch's)
+    Patch("kreen_bite_race", 0x7A6BA, bytes.fromhex("c45ef226837f1600751c8b46f86bc047c41e611603d8268a47189889"
+                                                     "46fc3d08007403"),
+          bytes.fromhex("c45ef226837f16009c8b46f86bc047c41e611601c3268a47188846fc9d75073c087403")),
+    Patch("kreen_bite_test", 0x7A7A5, bytes((0x83,)), bytes((0x80,))),
     # ... and a talk's menu of more than one page paged on from where the last menu's paging left
     # off (DS:1F0Bh, moved by five by the arrows, 7DC50h, and never set back): a new menu (7D4FFh)
     # sets 1F0Ah to FFh and its first line to 0; "mov ax,0FFh / mov [1F0Ah],ax / mov [5502h],ah"
