@@ -533,7 +533,7 @@ PATCHES: Tuple[Patch, ...] = (
     # The game's message box (560h:2Ah: a scroll's YOU LEARN THE SPELL, a shop's I COULDN'T SELL THAT and
     # the rest) seen (a fix of the sequel's, whatever the rules: it was never drawn, and its wait was over at
     # once): DSCLOG2's MSG_WINDOW where its window is kept (59AD3h: "mov es:[9],dx", counted) and MSG_SHOWN
-    # as its wait starts (59B62h: "mov ax,[26B7h]": the picture shown, the options' message time waited, or
+    # as its wait starts (59B62h: "mov ax,[26B7h]": the picture shown, Shattered Lands' brief time waited and the options' MESSAGE DELAY past its least, or
     # until a click or key, as Shattered Lands' own box closes: DSCLOG2's mouse handler and INT 16h take them)
     # What the game shows as text, for the Loader's Dialogue and Journal tabs and the dice log's "Message:" lines
     # (SL's text and message, PROBE_TEXT and PROBE_MSG: DSCLOG2's TEXT): its "push bp / mov bp,sp" at the
@@ -543,6 +543,10 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("message", 0x59A0B, bytes.fromhex("558bec"), _site(94, 3)),
     Patch("message_window", 0x59AD3, bytes.fromhex("2689160900"), _site(59, 5)),
     Patch("message_shown", 0x59B62, bytes.fromhex("a1b726"), _site(58, 3)),
+    # ... and the options' MESSAGE DELAY slider (DS:26B7h, tenths of a second, 20 to 100) started at its least,
+    # 20, not 50: MSG_SHOWN waits Shattered Lands' brief time and adds only what the slider is past its least,
+    # so a notice flashes as in Shattered Lands until the player slides it up (the user, 2026-11-29)
+    Patch("message_delay", 0x4F6B7, bytes.fromhex("3200"), bytes.fromhex("1400")),
     # The mouse as Shattered Lands' (its MOUSE_START, gamepatch's mouse_init and mouse_set): DSCLOG2's
     # MOUSE_INIT just after the game resets the mouse driver (39F0Bh: "or ax,ax / jnz", SL's 356F5h) and
     # MOUSE_SET just after it gives the mouse its ranges (2F110h: "mov word [0A103h],0", SL's 2A912h): the

@@ -2813,21 +2813,28 @@ sold_kept  dw 0                 ; (magical items kept by a merchant, for a look 
 ;   allowed, the picture marked new, 3328h:0B4Ch), so the box is on screen while the game waits. A left
 ;   or right click (MOUSE_EVENT) or a key (INT16) ends the wait at once and goes no further, as Shattered
 ;   Lands' box (its event loop, 4D0h:2Ah) takes the click or key that closes it. The wait is Shattered
-;   Lands' and not the options' MESSAGE DELAY (2 to 10 s, 5 at first; the user, 2026-11-29: "a very
-;   long pause"): Shattered Lands' box counts 10,000 passes of its event loop (DS:4938h), gone in about
+;   Lands' with the options' MESSAGE DELAY past its least on top (the game's 2 to 10 s, 5 at first; the
+;   user, 2026-11-29: "a very long pause"; the Loader starts it at its least, ravager's message_delay): Shattered Lands' box counts 10,000 passes of its event loop (DS:4938h), gone in about
 ;   0.05 s at 35,000 cycles and on screen about 0.08 s; here 5 of the game's clock (DS:145Eh, 96 a
 ;   second), 52 ms. On the USE screen the box then stays until the screen's next picture, about 0.18 s.
+MSG_DELAY    equ 0x26B7             ; (the options' MESSAGE DELAY, tenths of a second: 20 to 100; the Loader's 20 at first)
+MSG_DELAY_LEAST equ 20
 MSG_CLOCKS   equ 5                  ; (the game's clock, 96 a second: 52 ms, Shattered Lands' 0.05 s)
 MSG_TICKS    equ 3                  ; (BIOS ticks: the most, 110 to 165 ms)
 MSG_DRAW_SEG equ 0x18C9 - 0x47E0   ; (selector 0B0h's segment, the root's, less DS's)
 MSG_DRAW_OFF equ 0x2A81
-msg_draw dd 0
 msg_window:
         mov [es:9], dx
         inc word [cs:msg_windows]
         iret
-msg_shown:
-        inc word [cs:msg_waits]
+msg_shown:                              ; (MSG_SHOWN's code: the tail's, MSG_SHOWN_T; GS the segment)
+        push word msg_shown_t
+        jmp tail_site
+section tail
+msg_shown_t:
+        push gs
+        call seg_gs
+        inc word [gs:msg_waits]
         pusha
         push es
         mov ax, ds
@@ -2837,28 +2844,44 @@ msg_shown:
         push word 1
         call far [cs:msg_draw]
         add sp, 2
-        xor ax, ax                      ; (Shattered Lands' time, not the options' MESSAGE DELAY)
+        mov ax, [MSG_DELAY]             ; (Shattered Lands' time, and the options' MESSAGE DELAY past its
+        sub ax, MSG_DELAY_LEAST         ;   least on top: tenths of a second)
+        jge .more
+        xor ax, ax
+.more:  mov si, ax
+        mov cx, 96
+        mul cx
+        mov cx, 10
+        div cx
+        add ax, MSG_CLOCKS
+        mov cx, ax                      ; (the game's clock)
+        shl si, 1
+        add si, MSG_TICKS               ; (the BIOS clock's: two a tenth, enough)
+        xor ax, ax
         mov es, ax
         mov bx, [es:0x46C]
         mov dx, [PACE_CLOCK]
-        mov byte [cs:msg_ended], 0
-        mov byte [cs:msg_waiting], 1
+        mov byte [gs:msg_ended], 0
+        mov byte [gs:msg_waiting], 1
         sti
-.wait:  cmp byte [cs:msg_ended], 0      ; (a click or a key: the box closed, as Shattered Lands' does)
+.wait:  cmp byte [gs:msg_ended], 0      ; (a click or a key: the box closed, as Shattered Lands' does)
         jne .ended
         mov ax, [PACE_CLOCK]
         sub ax, dx
-        cmp ax, MSG_CLOCKS
+        cmp ax, cx
         jae .ended
         mov ax, [es:0x46C]              ; (the BIOS clock's, should the game's stand still)
         sub ax, bx
-        cmp ax, MSG_TICKS
+        cmp ax, si
         jb .wait
-.ended: mov byte [cs:msg_waiting], 0
+.ended: mov byte [gs:msg_waiting], 0
         pop es
         popa
+        pop gs
         xor ax, ax                      ; (the game's own wait: none left)
         iret
+msg_draw dd 0
+section image
 msg_waiting db 0                ; (1 while MSG_SHOWN waits: a press or a key ends it, MSG_ENDED, and
 msg_ended   db 0                ;   isn't the game's: MOUSE_EVENT, INT16)
 msg_windows dw 0                ; (message windows opened, for a look in play)

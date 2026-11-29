@@ -4,7 +4,8 @@
 such as ONLY ACTIVE CHAR CAN CAST on the USE screen; Shattered Lands' closes by itself very quickly.
 
 **Under test**: branch `claude/ravager-popup-pause`, DSCLOG2's MSG_SHOWN (site 58) waiting 5 of the game's clock
-(DS:145Eh, 96 a second: 52 ms; at most 3 BIOS ticks) in place of the options' MESSAGE DELAY. Plain DOSBox 0.74 at
+(DS:145Eh, 96 a second: 52 ms; at most 3 BIOS ticks) plus the options' MESSAGE DELAY past its least, which the
+Loader starts at its least. Plain DOSBox 0.74 at
 35,000 cycles on `:55`, the games from `setup_game.sh` and `setup_ravager.sh`.
 
 ## Why it paused
@@ -38,7 +39,26 @@ MSG_SHOWN (the game stopped answering: the close loads overlays under an INT fra
 (59C08h) showing a new picture once or twice (0B0h:2A81h with 1): the flips came, the box stayed until the
 screen's own picture, the same 0.24 s.
 
-A click or a key still ends the wait (MSG_ENDED, untouched).
+A click or a key still ends the wait (MSG_ENDED, untouched): with the slider at its highest, a click closed the box
+0.10 s after, Space 0.02 s after (`logs/files/2026-11-27-ravager-msgwatch.py`).
+
+## The MESSAGE DELAY slider kept
+
+Every caller of the box (56 far calls to 560h:2Ah, their texts read from the pushed offsets) is a short notice:
+NO MEMORY, Out of ammo, NOTHING HAPPENS, THE DOOR WON'T OPEN, BACKPACK FULL, GAME SAVED, THE PARTY RESTS, ONLY
+ACTIVE CHAR CAN CAST and the like; talk, fight and spell lines go through other windows. `[26B7h]` is read only
+there and on the options screen (8B3BBh to 8B3D5h, 8B866h); its hover text is DS:273Eh "MESSAGE DELAY". So
+the slider stays and means what it says: MSG_SHOWN waits SL's 52 ms plus the slider past its least, and the
+Loader's copy starts it at its least (the data word at 4F6B7h, 50 made 20; nothing found saving it). Played:
+
+| `[26B7h]` | The wait | On screen |
+|---|---|---|
+| 20 (the Loader's start) | 0.039 to 0.045 s | 0.23 s |
+| 50 (the game's own start) | 3.04 s | 3.22 s |
+| 100 (the most) | 8.04 s | 8.23 s |
+
+DSCLOG2's segment had 32 bytes too few for the slider's sums (the room test's 2,048 margin): MSG_SHOWN's code
+went to the tail (MSG_SHOWN_T, GS the segment for the flags the mouse and key handlers set).
 
 ## Water
 
