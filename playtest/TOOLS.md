@@ -92,7 +92,6 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `movestate.py [R]` | in a fight, whose turn it is, its square, the movement points it has left (37BD:022Bh + creature x 2) and its turn's flags (37BD:01D5h; |
 | `msgbox.sh` | exit 0 if a message waits for a click: the speech box with a portrait at the top (its frame's pixel at 60,3 is 154,154,178) or the grey message window (113,113,138 at 200,50). |
 | `npcgear.py` | every creature on the map now (the game's things that are creatures), with the items in its three lists: +08h worn, +0Ah held (what the Look box lists and the game fights with), +0Ch backpack. |
-| `whereis.py [NAME]` | every creature on the map now with its thing and creature numbers and map position (for `route.py`/`viewto.py`); NAME keeps the names holding it, any case (`whereis.py mikq`). |
 | `openshop.sh` | from the "selling junk" save (saves/selling-junk-user), Kalzith's shop: the eye on him (his figure's square found from memory: his feet less 16), Talk, 1, the box clicked through, 1, the box. |
 | `orderwatch.py SECONDS` | fight_on and whose turn, with each new dice-log line, timed every 10 ms (which came first: a blow or the fight's start). |
 | `outfitcycle.py MEMBER SLOT N [SECONDS]` | changes MEMBER's outfit N times and prints the picture store after each. |
@@ -140,6 +139,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravhold.sh [FOLDER]` | a real Hold Person in Wake of the Ravager's first fight (the Draxans' ambush in Tyr), for the held-target rule (DSCLOG2's HELD_HIT, HELD_DAMAGE): ravstart.sh FOLDER (default $WORK/rav; |
 | `ravinvfig.py [FIG C1 C2 C3 [RACE]]` | Wake of the Ravager: the creature named $WHO (default Thy, a name's start) its figure (+10h: 0 human man ... |
 | `ravitems.py N... [--worn]` | Wake of the Ravager's combatant N's items, as its helper reads them: the item number, type, worn slot (+13h), plus (+16h), power (the word at +10h) and the type's material (+4), flags (+0) and armour byte (+0Bh). |
+| `ravitemset.py ITEM TYPE SLOT POWER ...` | a test edit (never saved) of Wake of the Ravager's item ITEM: its type (+0Ah), worn slot (+13h) and power word (+10h; |
 | `ravjump.py REGION COL ROW` | a jump for a test to any region of Wake of the Ravager, the way the game itself moves the party there: Reyhan's talk in the Harbinger's Roost (GPL 140, the part a talk runs, from +45) made the script command 5Eh... |
 | `ravkeys.py` | R, F10 and Alt in the running sequel ($WORK/rav.pid): DSCLOG2's words for them and the game's. |
 | `ravkits.py` | the kits in the running sequel ($WORK/rav.pid; |
@@ -228,3 +228,4 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `walkprobe.py N X Y DIR [SECS]` | a click at screen X, Y (game pixels), then for SECS seconds (default 6) as often as it can, a sample of the walk. |
 | `walktime.py N X Y [DIR]` | a click at screen X, Y (game pixels), then party member N's map position every 50 ms until it has stood still for 1.5 s: each step's time (the walking pace), and with DIR a window grab at each step (DIR/wNN.png) |
 | `walkto.py TX TY [TRIES]` | walk the party's leader to map position TX, TY (16ths of a square, as party_position) with left clicks on the map in Walk mode (the plain arrow pointer; |
+| `whereis.py [NAME]` | every creature on the map now with its thing number, creature number and map position (x, y in map units, as route.py and viewto.py take them); |

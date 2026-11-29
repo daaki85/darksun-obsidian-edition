@@ -117,6 +117,12 @@ RULES_PORTED = (game.RULE_HP_BEST | game.RULE_HELMS | game.RULE_HELD | game.RULE
 # Helms: the sequel's two helm types, 55 (AC 0, hats too: only an item named Helm, its name 24h, counts
 # AC 1 with RULE_HELMS: DSCLOG2's PROBE_HELM_AC) and 56 (a Helm and the Helm of Domination: AC 1 of its own)
 HELM_TYPE, HELM_NAME, ITEM_NAME = 55, 0x24, 0x14
+# Two of the sequel's own items add more to thief skills than any boots or gloves (the user's, 2026-11-29: DSCLOG2's
+# THIEF GEAR, RavGameData.boots_quiet and climb_gear): its Boots (the cluebook's Ranger Boots, the power 147h on the
+# feet: movement +6) RANGER_QUIET to moving silently, where other boots add stealth.BOOTS_QUIET; Elovan's drake-claw
+# Gloves +3 (type 42, a weapon held in a hand) GLOVES_CLIMB to climbing walls.
+RANGER_BOOTS_POWER, RANGER_QUIET = 0x147, 20
+GLOVES_TYPE, GLOVES_CLIMB = 42, 10
 # and the mod's Bone Helm (its type the Loader's for SL's 117, which only it has: AC 1 with RULE_HELMS too,
 # DSCLOG2's BONE_HELM_TYPE; Shattered Lands' DSCLOG HELM_BONE)
 BONE_HELM_TYPE = 104  # (mod_type(117): GAME_TYPES + 117 - 115)
@@ -359,6 +365,11 @@ PATCHES: Tuple[Patch, ...] = (
     # 25h-byte rows (+67C5h X, +67C7h Y), its second read at 2410Ch, so its own byte
     # A halfling's +1 with a sling or a thrown weapon (gamepatch's halfling_range and halfling_weapon; its
     # thrown test was already "test 10h"): the to-hit modifiers at 85B28h
+    # A spell's area laid out over creatures' squares too (gamepatch's area_over_figures): its test "cmp al,1"
+    # of the walk map's figure bit (20h, 1B293h's answer) made "cmp al,20h"
+    Patch("area_over_figures", 0x7EC07, bytes((0x01,)), bytes((0x20,))),
+    # A number's label kept whole (gamepatch's label_end): its end at 370h:0A71h + its length, not 0A70h
+    Patch("label_end", 0x6CE37, bytes((0x70,)), bytes((0x71,))),
     _sl("halfling_range", 0x85B2B),
     _sl("halfling_weapon", 0x85B41),
     Patch("order_target_x", 0x2410E, bytes((0xC7,)), bytes((0xC5,))),

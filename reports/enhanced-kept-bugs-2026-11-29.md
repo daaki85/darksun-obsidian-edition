@@ -18,8 +18,8 @@ header's dword plus 10h).
 | Already fixed by the Loader | 4 | most PSP, roster DELETE, the party's thief skill roll, Bless/Aid's measure |
 | Fixed now | 8 (7 bugs) | free attacks, orders on a creature, the recent spells' panel (two entries), talk menu paging, a halfling's +1 at range, Extra Hit Points' renewal, the thri-kreen bite's race test |
 | Real, but never reached in play | 19 | each checked at its call sites or against the game's data |
-| Left as they are | 5 | cosmetic or never seen, and a fix needs new code |
-| The user's call | 1 | a fix would change how spell trails meet creatures |
+| Left as they are | 4 | never seen to matter, and a fix needs new code |
+| Fixed at the user's word | 2 | area spells over creatures' squares, the EXP label (PR after #395) |
 
 ## Already fixed by the Loader
 
@@ -66,23 +66,26 @@ may move a DS offset, but never a segment immediate. The fix moved to the paging
 | A picture's frame removal losing 1 from a 64 KiB size's low word (sub_5E2AD) | Only a size of 64 KiB plus 0 to 3 bytes: no resource of the game's or the mod's is |
 | Wrapped text whose last word is too wide for a line (14F9Bh) | No word in the game's or the mod's texts is that long |
 
-## Left as they are (5)
+## Left as they are (4)
 
 Each is cosmetic or has never been seen, and a fix would need new code (a DSCLOG site), so we leave them until one shows in play.
 
 | Their entry | Where | Why we leave it |
 |---|---|---|
 | A use-with item's second key compared on the list's first node only | 9720h | Only the flags of what an object offers; the walk isn't told which list it is on |
-| A creation-sheet label's terminator written one byte early | 651E7h (3931:004Ah) | "EXP: " shows as "EXP:" and the number, as the screen was laid out and shipped |
 | The active window after a redraw is the bottom one | 2C313h | No case seen where it matters |
 | An action menu already open is not moved to the place asked | DS:9CDCh | Cosmetic |
 | The trigger pool full: a packet overwrites the node the walk stopped at | CD25h | Only with the pool full, never seen |
 
-## The user's call (1)
+## Fixed at the user's word (2)
 
-| Their entry | Where | What a fix would do | Our advice |
-|---|---|---|---|
-| An effect trail's exception for a square with a figure never applies (the test is for 1, the bit is 20h) | 75964h | Spell trails and walls (some mark the squares they cross as blocked) would go on over squares where creatures stand, so a wall could be laid on top of a creature and its contact reach it at once | Leave it: the game has always stopped them at a figure, and the change touches every trail and wall spell |
+| Their entry | Where | The fix |
+|---|---|---|
+| An effect trail's exception for a square with a figure never applies (the test is for 1, the bit is 20h). The "trail" is how a spell's area is laid out piece by piece: Grease, Wall of Fog, Fog Cloud, Glitterdust, Stinking Cloud, Web, Rainbow Pattern, Solid Fog, Wall of Fire, Wall of Ice, Cloudkill, Wall of Force, Wall of Stone, Entangle, Dust Cloud, Produce Fire, Insect Plague, Quicksand (their visual rows' type 0, 2 or 3; 1 is a burst) | 7596Ch (the sequel 7EC06h) | `area_over_figures`: the test is for 20h, so the area is laid over creatures' squares too (Daaki's choice on our advice to leave it, 2026-11-29) |
+| A label's terminator written one byte early ("EXP: " shown "EXP:1234") | 651E7h, the end at 65223h (the sequel 6CE37h) | `label_end`: the end after the label. Its only other caller passes an empty label |
+
+The other bugs left alone are listed for later work in DEVELOPMENT-INTERNALS.md ("The game's bugs left alone"),
+with what a change would have to do to reach each.
 
 ## What else they can give us
 

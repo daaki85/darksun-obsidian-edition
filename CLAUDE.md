@@ -6,6 +6,9 @@
   Its tools are in `playtest/`. **After every play**, add everything learned to the guide and commit
   and push: [after a play](playtest/PLAYTESTING.md#3-after-a-play). Keep the summary below in step
   with the guide.
+- **The game's bugs left alone**: before a change near one of the addresses in [DEVELOPMENT-INTERNALS.md's
+  list](obsidian-edition/DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone), or one that could reach one of
+  them, fix that bug first (the user's ask, 2026-11-29).
 - **Code audits**: when the user asks for a code audit / code quality review, use the project skill
   `/thermo-nuclear-code-quality-review` (`.claude/skills/thermo-nuclear-code-quality-review/SKILL.md`)
   and follow it in full.

@@ -1049,7 +1049,8 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   (view, inventory, cast, effects at x 52, 76, 100, 122), in play as on the creation screen, and
   the Effects page's MORE: CLICK HERE is a click on the panel (220,135) (the inventory's own Effects
   icon is 243,187; the portraits there at 65/112, 55/110). It shows each member's EXP and the
-  next level's need with its class letter ("EXP:4487 (5000 Pr)"): a quick check of the XP tables
+  next level's need with its class letter ("EXP: 4487 (5000 Pr)"; the space after the colon is the
+  Loader's `label_end`, 2026-11-29: SSI's copy dropped it): a quick check of the XP tables
   (AD&D's, always). For inventory or DUAL pictures
   use `pens-after-arena`: in `fountain-user` the ambush starts on loading.
 - **The leader**: the inventory screen's small face button left of each portrait (the first of the
@@ -1472,6 +1473,14 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
 (`foepos.py`: screen 224-240,134; click 6 pixels above: 10 above said "no creature there" for
 Magical Stone and Hold Person, 2026-11-19, while 6 above hit). Lex's first wizard icon (176,59) is
 Shocking Grasp, a touch spell: "too far away" from there.
+
+**An area spell over creatures** (logs/2026-11-29-trails-and-exp.md): the same start, a trail
+spell (Stinking Cloud, Web, a Wall...) cast on the Templar. **The view moves to the next turn
+about 0.7 s after the cast**, so grab within that (a later grab showed the next combatant and no
+cloud). A control run of a Loader patch: set its replacement to its original bytes for the run,
+restart, play the same steps, then put it back (`git diff` empty before the commit). Clouds and their
+saves looked alike with and without `area_over_figures`; what it changes is the area's pieces on
+the squares creatures stand on (lasting areas and walls), which one cast does not show.
 
 From `fountain-user` clicked into Pehtucl's ambush (logs/2026-11-08-manual-spells.md):
 `spellsetup.py 0=9 2=9 hp=200` teaches the spells, fills every slot and sets each of the member's

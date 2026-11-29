@@ -662,9 +662,9 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)); th
 | ![](docs/items/wotr-helm-gaze-reflection.png) | — | Helm | Gaze Reflection on its wearer while worn | — |
 | ![](docs/items/wotr-bracers-plus1.png) | Leather | Bracers +1 | +1 | carried by **Fermin** in the volcano and **Matthias** at the Veiled Alliance's headquarters |
 | ![](docs/items/wotr-bracers-plus3.png) | Leather | Bracers +3 | +3 | carried by **Raenika** in Kalak's pyramid; in the Underdark's chest past the Elder Brain, with the rod of Magic Missile *(story)* |
-| ![](docs/items/wotr-gloves-plus3.png) | — | Gloves +3 | +3 | **Elovan**'s work in the volcano's temple, from the drake claws *(story)* |
+| ![](docs/items/wotr-gloves-plus3.png) | — | Gloves +3 | +3; +10 to climbing walls held (the mod's: drake claws) | **Elovan**'s work in the volcano's temple, from the drake claws *(story)* |
 | ![](docs/items/wotr-belt.png) | — | Belt | STR at least 24 while worn (as Shattered Lands' Belt of Might) | — |
-| ![](docs/items/wotr-boots.png) | — | Boots | movement +6 while worn (a human's 12 is 18; the cluebook's Ranger Boots) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
+| ![](docs/items/wotr-boots.png) | — | Boots | movement +6 while worn (a human's 12 is 18; the cluebook's Ranger Boots); +20 to moving silently (the mod's: other boots +10) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
 | ![](docs/items/wotr-stalker-cloak.png) | — | Stalkercloak | Invisibility on its wearer while worn | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
 | ![](docs/items/wotr-scarab.png) | — | Amulet +1 | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
 | ![](docs/items/wotr-fire-ruby.png) | — | Fire Ruby | +1, Protection from Fire on its wearer while worn | the volcano: the story's key to its core *(story)* |
