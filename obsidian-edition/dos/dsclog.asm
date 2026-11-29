@@ -3055,8 +3055,8 @@ probe_unlook:
         jmp ovr_back             ; (the way back as the overlay manager left it)
 .out:   jmp ovr_out
 
-; STATS: STATS_SIZE bytes for each party member, kept by the Loader: +0 1 if in use, +1 THAC0
-; with the main weapon (signed), +2 the five saves as the d20 needed now, +8 three words: the
+; STATS: STATS_SIZE bytes for each party member, kept by the Loader: +0 1 if in use, +1 the base
+; THAC0 (signed), +2 the five saves as the d20 needed now, +8 three words: the
 ; item numbers of the weapons ready, +14 three bytes: the THAC0 with each (signed), +17 1 for a
 ; thief (2 for a ranger: of the six, only move silently and hide in shadows count), +18 the six
 ; thief skills the panel shows, as they stand (equipment and effects too), +24 the level Enlarge

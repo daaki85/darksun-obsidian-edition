@@ -3861,7 +3861,7 @@ v_saves  dw .ppd, 0x3A, .rsw, 0x3A, .pp, 0x41, .bw, 0x41, .sp, 0x48
 ; STATS in the tail (the header's +162); before a screen's lines are drawn, RS_SYNC asks it for them fresh
 ; (+166, +168) and waits half a second at most; with the Loader silent for STATS_FRESH, the sheet's numbers and the
 ; tables' are drawn, as before. An entry is SL's STATS' first STATS_SIZE bytes (DSCLOG's layout: +0 1 in use, +1
-; THAC0 with the main weapon, +2 the five saves as the d20 needed now, +8 three words the weapons ready, +14 the
+; the base THAC0, +2 the five saves as the d20 needed now, +8 three words the weapons ready, +14 the
 ; THAC0 with each, +17 1 a thief, STATS_RANGER a ranger, +18 the six skills the panel shows). Kept in the tail
 ; (TAIL CODE: CS the tail's, GS the segment's), reached by TAIL_CALL: the segment's room.
 STATS_SIZE   equ 24

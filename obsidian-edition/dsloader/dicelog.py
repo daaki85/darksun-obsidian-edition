@@ -1295,7 +1295,8 @@ class DiceLog:
 
     def stats_head(self, member: int) -> bytes:
         """A STATS entry's first STATS_HEAD bytes (DSCLOG's layout, all DSCLOG2's entry has): +0 1 in use,
-        +1 THAC0 with the main weapon, +2 the five saves as the d20 needed now, +8 the items of the
+        +1 the character's base THAC0 (the creature's: its classes' best, before any weapon; each weapon's
+        is on its line), +2 the five saves as the d20 needed now, +8 the items of the
         weapons ready and +14 the THAC0 with each, +17 1 a thief (STATS_RANGER a ranger) and +18 the six
         skills the inventory panel shows, as they stand. All zeros for an empty slot."""
         g = self.game
@@ -1307,7 +1308,8 @@ class DiceLog:
             return bytes(STATS_HEAD)
         clamp = lambda n: max(-99, min(99, n))
         weapons = [h for h in hits if h.item >= 0][:3]
-        out = struct.pack("<Bb5Bx", 1, clamp(hits[0].thac0), *(s.needs for s in saves))
+        base = struct.unpack("b", rec[game.CREATURE_THAC0:game.CREATURE_THAC0 + 1])[0]  # (the character's own: the
+        out = struct.pack("<Bb5Bx", 1, clamp(base), *(s.needs for s in saves))  # weapons' are on their lines, the user's)
         out += struct.pack("<3H", *([h.item for h in weapons] + [game.NO_ITEM] * (3 - len(weapons))))
         out += struct.pack("<3b", *([clamp(h.thac0) for h in weapons] + [0] * (3 - len(weapons))))
         thief = g.thief_skills_now(member, game.PANEL_SKILLS)
@@ -1321,7 +1323,7 @@ class DiceLog:
         return out
 
     def stats_entry(self, member: int) -> bytes:
-        """A party member's STATS entry for DSCLOG: THAC0 with the main weapon, the five saves as
+        """A party member's STATS entry for DSCLOG: the base THAC0, the five saves as
         the d20 needed now, THAC0 with each weapon ready, a thief's skills as they stand (stats_head:
         DSCLOG2's whole entry), the level Enlarge counts at on them (the Effects screen's ENLARGED
         (+90% DAMAGE), or DICE), and the AC Barkskin, Flesh Armor and Magical Vestments give (BARKSKIN
