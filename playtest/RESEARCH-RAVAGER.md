@@ -458,6 +458,13 @@ scrolls the view to that creature in steps of 32 (21341h): not drift. Steady pac
 `ravdice.py` after every `ravload.sh`**: it dies with the DOSBox it was attached to, and without it Tab does
 nothing (a `ravfight.py tabfight` then never attacks and the party loses).
 
+**Walking speed and steady pace** (2026-11-29, logs/2026-11-29-ravager-steady-pace.md): `ravframerate.py SECONDS` is
+framerate.py for the sequel (the leader's map units a second while walking, DSCLOG2's pace counters, the game's
+clock DS:145Eh); `RAV_CYCLES=20000 sh ravload.sh` gives the Loader's speed (GOG's is 15,000 on the auto core),
+`RAV_SKIP=pace_pass,pace_draw` the control. From `ravager-after-ambush` walk the street up and down (130,20 and
+130,170): 40,104 to 280,104 walks into the houses (0 map units a second). The page flips a second (`flip_waits`)
+swing by half between runs of one build: compare walking speed, off and on in turn, each a fresh start.
+
 **The creation screen's sheet** (2026-11-28, logs/2026-11-28-ravager-creation-age.md): the sheet being made
 (DS:1429h) is the game's 42h bytes with the creature being made straight after it (DS:142Dh = sheet + 42h): write
 nothing past its +41h. DONE copies it into the party's 48h sheet. The boxes: hit points DS:1224h, PSP DS:122Ch
