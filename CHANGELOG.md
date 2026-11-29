@@ -59,6 +59,13 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev: code audit, round four** (branch `claude/code-audit-round-four`, [the report](reports/code-audit-2026-11-29-round-four.md)).
+The code merged since round three (#336 to #375) was reviewed in both games. What a figure wears is one rule
+for both games (`sprites.worn_gear`; the sequel's copy in `ravdress` gone), the sequel's five figure-offset
+mends are one table (`ravfigures.OFFSET_MENDS`), and the sequel's monster powers are named by Shattered
+Lands' routine (`GameData.sl_power_effect` the one difference). Nothing in either game changes: the figure
+copies are byte-identical, and the worn gear the same for 12,000 random parties.
+
 **Fixed: DSCLOG2, the save and load page buttons on Dark Sun Recompiled** (branch `claude/ravager-page-buttons-recomp`). Opening the sequel's LOAD SAVED GAME window crashed the recompiled program ("no function at", then a stack overflow): the page buttons' routines returned by popping their way back into memory and jumping to it, which the recompiled program, where a near call is a call, can't follow. They now return with a plain RET (a stack frame for the button state, a far call made by the caller). DOSBox played the same before and after.
 
 **Fixed: Wake of the Ravager's short notices pause no longer** (branch `claude/ravager-popup-pause`). Its message box (ONLY ACTIVE CHAR CAN CAST, NO PATH FROM HERE, a scroll's YOU LEARN THE SPELL) held the game for the options' MESSAGE DELAY, five seconds at first (two at the least); it now waits as briefly as Shattered Lands' own box, which counts 10,000 passes of its event loop and is gone in about 0.05 s: DSCLOG2's MSG_SHOWN waits 5 of the game's clock (52 ms), plus whatever the MESSAGE DELAY slider is past its lowest, and the Loader starts that slider at its lowest (it was in the middle), so the slider still gives more reading time to whoever wants it. A click or a key still closes it at once. Every one of the box's 56 messages is a short notice (talk, fight and spell lines use other windows). Measured in play: Shattered Lands' box on screen 0.08 s; the sequel's 0.22 s (the USE screen keeps it until its next picture), was 5 s (playtest/logs/2026-11-29-ravager-popup-pause.md).
