@@ -253,14 +253,14 @@ The main fixes; every bug of the original game the mod mends, with what the game
 - **[Fixed]** The **Trustee** could stop on his rounds for good; walkers in a save stood still once it was loaded.
 - **[Fixed]** **Alagorn** told two items wrong, and showed an empty clothes menu.
 - **[Fixed]** The **sewer grate**'s hack, a ranger's **tracking** at the Wagon Train, the **Rebel Mindhome**'s repeated award, the **messenger** and the **Draj serf** (found by yuan-ti and OpenDS).
-- **[Fixed]** Lines that depend on the speaker's **race, sex or class** read the wrong record; script bugs in **Darkhold**, the **Lava Rifts** and **Linara**'s talk; 25 **typos** in the text.
+- **[Fixed]** Lines that depend on the speaker's **race, sex or class** read the wrong record; script bugs in **Darkhold**, the **Lava Rifts** and **Linara**'s talk; 32 **typos** in the text.
 - **[Fixed]** Cilla, an elf, was drawn with the half-elf woman's figure.
 
 **Wake of the Ravager** (started from the Loader)
 
 - **[Fixed]** Most of the fixes above that touch the engine, from Mirror Image and Armor to the picture slots and resting while poisoned; the page of [the game's bugs](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html#in-wake-of-the-ravager) says which, and which are still to come.
 - **[Fixed]** The sequel's own: a new character's **hit points** stayed one a level, its **weapon** started in the off hand, the **message box** never stayed on screen, a **worn item's spell** never ended when it came off, **saving throws** stopped at the table's last row, fighters and rangers couldn't wield its one **polearm**, and the Tyr inn's room never rested.
-- **[Fixed]** The sequel's bugs players report: the fire and cold protections never halved a spell of fire or cold alone; **Detonate** never offered at a level up; **weapons that cast a spell** spent a charge each hit and vanished; a spell of several shots cast again kept its slot; the **intellect devourers** as the Monstrous Manual has them; the ranger's ambush warning, Xarax's potions and the crystal rod's picture; race and sex in talk, and 56 typos ([every one](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html#the-sequels-own-bugs)).
+- **[Fixed]** The sequel's bugs players report: the fire and cold protections never halved a spell of fire or cold alone; **Detonate** never offered at a level up; **weapons that cast a spell** spent a charge each hit and vanished; a spell of several shots cast again kept its slot; the **intellect devourers** as the Monstrous Manual has them; the ranger's ambush warning, Xarax's potions, Kell's and Elovan's crafts timed apart from the mines' cart and lift, and the crystal rod's picture; race and sex in talk, and 75 typos ([every one](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html#the-sequels-own-bugs)).
 - **[Fixed]** Terrannus starts with his long sword in the weapon hand *(his shield was in it, so he swung once a round)*, in a game under way too.
 
 ## Your Saved Games

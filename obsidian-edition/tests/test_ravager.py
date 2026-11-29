@@ -687,8 +687,8 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual((same, done), (data, []))
 
     def test_script_fixes_decode(self):
-        """Every fixed script still decodes whole and keeps its length (the sequel's script buffer is the
-        game's), each fix's replacement as long as what it replaces, and every jump in it lands on a command."""
+        """Every fixed script still decodes whole and keeps its length unless a detour or a mended text
+        lengthens it (test_script_detours_decode), each fix's replacement as long as what it replaces, and every jump in it lands on a command."""
         from dsloader import gpl
         data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
         fixed, _ = ravscripts.script_fixed(data)
@@ -698,7 +698,7 @@ class GameFileTests(unittest.TestCase):
             with self.subTest(name):
                 key = ravscripts.script_key(chunk)
                 self.assertEqual(len(original), len(replacement))
-                if key not in {("GPL ", r.script) for r in ravscripts.SCRIPT_DETOURS}:
+                if key not in {("GPL ", n) for n in {r.script for r in ravscripts.SCRIPT_DETOURS} | {t[0] for t in ravscripts.TEXT_FIXES}}:
                     self.assertEqual(len(scripts[key]), len(own[key]))
                 self.assertLessEqual(len(scripts[key]), ravscripts.SEQUEL_LONGEST)
                 ops = gpl.decode(scripts[key], types)
@@ -840,6 +840,37 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual([(o.code, o.args) for o in detour], [
             (0x16, [("n", 0), ("var", 0x0D, 506)]), (0x4F, [("n", 115), ("str", "A potion of ")]),
             (0x64, [("n", 0x1337)])])
+
+    def test_craft_clocks(self):
+        """Kell's and Elovan's crafts count their hours in numbers 161 and 162, which no game script used; the
+        mines' cart (60) and lift (70) keep theirs, and nothing of the crafts' scripts reads 60 or 70 any more."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        own, _ = gpl.load_scripts(data)
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+        def numbers(code):
+            out = set()
+            def look(x):
+                if isinstance(x, gpl.Op):
+                    look(x.args)
+                elif isinstance(x, tuple) and len(x) == 3 and x[0] == "var" and x[1] in (0x87, 0x07):
+                    out.add(x[2])
+                elif isinstance(x, (list, tuple)):
+                    for y in x:
+                        look(y)
+                elif isinstance(x, dict):
+                    for y in x.values():
+                        look(y)
+            look(gpl.decode(code, types))
+            return out
+        for old, (new, crafts) in ravscripts.CRAFT_CLOCKS.items():
+            self.assertFalse(any(new in numbers(code) for code in own.values()))
+            for number, *_ in crafts:
+                got = numbers(scripts[("GPL ", number)])
+                self.assertIn(new, got)
+                self.assertNotIn(old, got)
+        self.assertIn(60, numbers(scripts[("GPL ", 81)]))
+        self.assertIn(70, numbers(scripts[("GPL ", 96)]))
 
     def test_free_action_potion(self):
         """Xarax's potion of free action (31922) is in the copy of OBJEX.GFF: a Potion of the Cure Serious

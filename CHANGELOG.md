@@ -59,6 +59,8 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: script bugs, round two (both games)** (branch `claude/script-bugs-round-two`). Wake of the Ravager: Kell's crystal sword and Elovan's drake-claw gloves counted their 24 hours in the mines' cart and lift station numbers (60, 70), so a ride in the mines put a craft's clock out and each hour of a craft moved the cart or the lift; each craft's hours are now numbers 161 and 162 (`ravscripts.CRAFT_CLOCKS`, test `test_craft_clocks`). Typos: 19 more in the sequel and 7 in Shattered Lands ("Veilled" in both, "definately", "mind flayes", "Freindly", "Petucl", three misspellings of Teaquetzl). What else was read and left: `reports/script-bugs-round-two-2026-11-29.md`.
+
 **Changed: Wake of the Ravager** (branch `claude/sequel-gaps`). The last of RAVAGER.md's "Not in the sequel yet"
 but the Journal: a second party member with the same figure gets a picture of their own (their outfit and gear),
 and the hair greys with age, as in Shattered Lands; Sunstroke paralyses and burns for 2 rounds a level unless

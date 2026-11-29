@@ -120,6 +120,26 @@ SCRIPT_FIXES.update({f"potion_clock_{script}_{at:x}": (script, at, bytes.fromhex
                                                        bytes.fromhex(was.replace("8771", f"87{POTION_CLOCK_NUMBER:02x}")))
                      for script, *sites in POTION_CLOCK for at, was in sites})
 
+#   craft_clock_*: the earth temple's two crafts kept their hours in the mines' numbers (found by a sweep of the
+#   global numbers written by scripts of two places, reports/script-bugs-round-two-2026-11-29.md). Kell's crystal
+#   sword (GPL 225: flag 443 and 24 hours in global number 60, ready when it is 0) and Elovan's drake-claw gloves
+#   (GPL 221: flag 444 and 24 hours in number 70), counted down hourly by GPL 197 and by a rest's GPL 218; but 60 is
+#   the mine cart's station (GPL 81 sets it, 1 to 24, GPL 78 to 82 read it) and 70 the mines' lift's (GPL 96 sets
+#   it, 1 to 12, GPL 90 to 93 read it). A ride in the mines while a craft was under way set its hours to a station
+#   (ready early or late), and each hour of the craft moved the cart or the lift to another station than the one
+#   it stood at; a craft finished left them at 0, no station. Each craft's hours are a number no script uses (161,
+#   162: the scripts use 0-150, the Loader 160 and 198-199).
+CRAFT_CLOCKS = {60: (161, ((225, (0xB1, "18cd01bbd5e2873cd78f00e1"), (0x53F, "18873cda8f03"), (0x586, "18873cda8f08"),
+                               (0x5C0, "18873cda8f0e"), (0x5FA, "18873cda8f17"), (0x7D3, "168f18873c")),
+                              (197, (0x88, "18e2873cd98f00e1"), (0x93, "03873c")),
+                              (218, (0x2D6, "18e2873cdb8f08e1"), (0x2E1, "7b873c8f08"), (0x2E9, "168f00873c")))),
+                70: (162, ((221, (0x1205, "168f188746"), (0x1210, "188746d98f00")),
+                           (197, (0x9F, "18e28746d98f00e1"), (0xAA, "038746")),
+                           (218, (0x2F7, "18e28746db8f08e1"), (0x302, "7b87468f08"), (0x30A, "168f008746"))))}
+SCRIPT_FIXES.update({f"craft_clock_{script}_{at:x}": (script, at, bytes.fromhex(was),
+                                                      bytes.fromhex(was.replace(f"87{old:02x}", f"87{new:02x}")))
+                     for old, (new, scripts) in CRAFT_CLOCKS.items() for script, *sites in scripts for at, was in sites})
+
 #   race_sex_*: a character's race and sex are its own record's (field 15: `.15.41`, `.15.42`, as the sequel's
 #   scripts read them over 140 times), but 17 places read field 41 or 42 straight off the active member (or the
 #   actor, GPL 46), whose combat record has neither, so they read 0: a thri-kreen never called a "bug" or told of
@@ -228,6 +248,26 @@ TEXT_FIXES = (
     (131, 0x2BF, "waitng", "waiting"),
     (184, 0xCE8, "weilded", "wielded"),
     (199, 0x98, "Wthout", "Without"),
+    # The second sweep's (reports/script-bugs-round-two-2026-11-29.md), with a larger word list:
+    (174, 0xA61, "bullette", "bulette"),
+    (328, 0x18FE, "cazy one", "crazy one"),
+    (64, 0x43A, "definately", "definitely"),
+    (64, 0x4D7, "definately", "definitely"),
+    (118, 0x6A6, "Definately", "Definitely"),
+    (246, 0x120E, "donw", "down"),
+    (90, 0xCA, "mind flayes", "mind flayers"),
+    (131, 0x76C, "handywork", "handiwork"),
+    (330, 0x1AEE, "hurredly", "hurriedly"),
+    (330, 0x1D39, "monve", "move"),
+    (236, 0xCE1, "pidgeons", "pigeons"),
+    (163, 0xB97, "shpere", "sphere"),
+    (187, 0x163, "stais", "stairs"),
+    (200, 0xE90, "staris", "stairs"),
+    (104, 0x1992, "tring", "trying"),
+    (161, 0x306, "without uyou help", "without your help"),
+    (34, 0x89E, "Veilled", "Veiled"),
+    (119, 0x15C, "Veilled", "Veiled"),
+    (249, 0xDD, "Veilled", "Veiled"),
 )
 
 
