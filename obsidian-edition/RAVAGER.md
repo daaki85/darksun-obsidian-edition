@@ -6,7 +6,7 @@
 Dark Sun: Wake of the Ravager, the sequel (GOG sells it with Shattered Lands), starts from the Loader
 with most of the mod, and a Shattered Lands party can go on into it. This page is what the mod does
 there: how to start it, how the party comes across, and the mod's rules, screens and keys in the
-sequel. Which kits work there: [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager). Which of
+sequel, and [how it looks](#shattered-lands-look-in-the-sequel). Which kits work there: [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager). Which of
 the game's bugs are mended there: [the game's bugs](GAME-BUGS.md#in-wake-of-the-ravager). The levels
 past Shattered Lands': [the player's guide](PLAYER-GUIDE.md#in-wake-of-the-ravager). Its creatures, their sizes and redrawn
 figures: [Creatures](CREATURES.md#wake-of-the-ravager). Its dice log: [the dice log](DICE-LOG.md#in-wake-of-the-ravager).
@@ -284,6 +284,22 @@ bigger character sheets) as it goes in (a game already running lists it from its
   gives the points back but not the walk, so a click goes nowhere. A member held where they stand
   (Paralyzed, or Cannot Move) stays there. Out of a fight, holding Alt rings what can be used in gold
   and names it: things to take, doors, bodies to search, people to talk to.
+- **[Preservers' first spells](FEATURES.md#preservers-first-spells) and [psionic powers at
+  creation](FEATURES.md#psionic-powers-at-creation)** are picked in the sequel too, in place of its own
+  grants (a new 7th-level preserver's ten spells, some at random, and a psionicist's fixed eighteen powers).
+  With the Loader, **DONE** opens **CHOOSE A SPELL** for as many as the game would have given, level by
+  level, then **PICK A PSIONIC POWER**. **EXIT** leaves the rest to the game, and **EDIT** keeps the powers
+  of a member whose classes and disciplines stay.
+
+## Shattered Lands' look in the sequel
+
+Started from the Loader, the sequel is drawn as much like Shattered Lands as its colours allow: its figures,
+furniture, screens, icons, portraits and the party's clothes are Shattered Lands' or redrawn in its style. The
+Shattered Lands pictures are taken from your Shattered Lands folder at each start and put into the Loader's
+copies of the sequel's files (nothing in the sequel's own folder changes); without a Shattered Lands folder the
+sequel's own are used. Its colours stay its own ([the sequel's colours](#the-sequels-colours)). What isn't
+drawn yet is on [the gap list](#not-in-the-sequel-yet).
+
 - **The sequel's figures drawn in Shattered Lands' style**: its people, the party's figures, its creatures,
   the people lying or sitting in its scenes, the Tarrasque and its three drakes, redrawn to Shattered Lands'
   size and look (the Shattered Lands party figures, a mul or an elf of the sequel on the same body as
@@ -304,6 +320,12 @@ bigger character sheets) as it goes in (a game already running lists it from its
   buttons stay the sequel's, since they sit on its own talk boxes. Without a Shattered Lands folder the
   sequel's own are used. The box "Shattered Lands' screens and icons in Wake of the Ravager", in the Options
   tab's Wake of the Ravager section, turns it off (from the sequel's next start).
+- **Item pictures as Shattered Lands'** (2026-11-28): where Shattered Lands has the same item, 62 of the
+  sequel's item pictures are Shattered Lands' picture of it (weapons, armour pieces, shields, helms, boots,
+  belts, rings), and 11 of its own that clashed (ten clothes and a weapon) are redrawn in Shattered Lands'
+  style (outlined and shaded in each dye). The other 355 stay: 93 are already Shattered Lands' art, recoloured, and the rest are
+  the sequel's own things (quest items, keys, notes, potions, its gems and named weapons), drawn by the same
+  hands ([the comparison, icon by icon](https://github.com/daaki85/darksun-obsidian-edition/blob/main/reports/ravager-item-icons/README.md)).
 - **Class pictures on the inventory**: as in Shattered Lands, the inventory shows a full-length picture
   dressed for the character's classes: a human in the active class's clothes (eight classes, the man and
   the woman), the dwarf, elf, half-elf, half-giant, halfling and mul in a picture for each class and
@@ -312,6 +334,11 @@ bigger character sheets) as it goes in (a game already running lists it from its
   no area changes. The creation screen's full-length picture is the same, for the classes being picked,
   changing with a class, the race or the sex. Without a Shattered Lands folder the sequel's own pictures are
   used throughout.
+- **[The party dressed as in Shattered Lands](FEATURES.md#what-the-party-wears)**: the party wears its class
+  outfits on the map, in a fight, in the party column and on the creation screen's small figure (2026-11-27),
+  and over them the gear it has on (weapons, shields, armour, helms, cloaks, boots and belts), magic gear
+  glinting in its icon's colour (2026-11-29). A second member with the same figure, and the hair greying with
+  age, not yet ([the gap list](#not-in-the-sequel-yet)).
 - **Talk portraits at Shattered Lands' size**: the sequel's faces in its talk and message boxes were 72 by
   72 in a box 72 high, the text starting a quarter of the way across. The Loader's copy draws them as
   Shattered Lands does: a 32 by 32 face in a 48-pixel stone frame at the box's top left, the box 58 high
@@ -344,12 +371,6 @@ bigger character sheets) as it goes in (a game already running lists it from its
   Tanelyv's arm and leg pieces, the Silk Armor, Soulcrusher).
 - **[See-through figures](FEATURES.md#see-through-figures)** in the sequel too: a party member hidden in shadows in
   a fight, and anyone invisible (unless the party detects invisibility), is drawn half see-through.
-- **[Preservers' first spells](FEATURES.md#preservers-first-spells) and [psionic powers at
-  creation](FEATURES.md#psionic-powers-at-creation)** are picked in the sequel too, in place of its own
-  grants (a new 7th-level preserver's ten spells, some at random, and a psionicist's fixed eighteen powers).
-  With the Loader, **DONE** opens **CHOOSE A SPELL** for as many as the game would have given, level by
-  level, then **PICK A PSIONIC POWER**. **EXIT** leaves the rest to the game, and **EDIT** keeps the powers
-  of a member whose classes and disciplines stay.
 
 ## The mod's gear in the sequel
 

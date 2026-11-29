@@ -166,11 +166,17 @@ or a continuation table (as THAC0's already had); a table of fixes gets a column
   17th), What each class may use and the sphere weapons (the sequel's kinds in the rows), equipment, magic weapons
   by class, KITS' slots, Past 13th level and sequel table, WEAPON-SPECS' sequel tables, DICE-LOG's sequel section.
 - **Classes by race:** the sequel's table (DSUN.EXE 43880h, one word per race, a bit per class) is
-  Shattered Lands' (3E300h) byte for byte, so the guide's grid gains a line saying so. **Not verified:** the
-  multiclass combinations. Shattered Lands keeps them in a 576-byte table straight after that grid (per race and
-  first class, the second classes allowed and each pair's third); the sequel's copy of the segment has other data
-  there and none of the table's rows appear anywhere in its program, so it holds them another way, not traced. A
-  check on its creation screen (a dwarf, an elf, a half-giant, a halfling, a mul, a thri-kreen) would settle it.
+  Shattered Lands' (3E300h) byte for byte, so the guide's grid gains a line saying so. The multiclass
+  combinations: Shattered Lands keeps them in a 576-byte table straight after that grid (per race and first class,
+  the second classes allowed and each pair's third); the sequel holds them some other way (none of the table's rows
+  is in its program), so every class, pair and triple was tried on its creation screen for each race
+  (`playtest/ravmulticlass.py`, `playtest/logs/2026-11-29-ravager-multiclass.md`): all the same as Shattered
+  Lands' (dwarf 12, elf 37, half-elf 48, half-giant 10, halfling 21, mul 18, thri-kreen 16). No code change.
+- **Shattered Lands' graphics in the sequel** (the owner's question): told in eight bullets inside "The mod in the
+  sequel", a list of 34 rules and features, with the item pictures (62 swapped, 11 redrawn, #328) in no player's
+  page and the outfits and worn gear on the map only on the gap list. RAVAGER now has one section, "Shattered
+  Lands' look in the sequel", with those eight moved in and the two added; CREATURES, FEATURES and the patch notes
+  link it.
 - **Not given a line:** the races' scores (the sequel's adjustment table is Shattered Lands' 96 bytes) and the
   status effects. The opening paragraph covers them, as FEATURES' "Characters: yes" does.
 - **HOW-THE-GAME-WORKS** is the original game's rules; its few sequel notes stay as they are.

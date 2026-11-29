@@ -1361,7 +1361,7 @@ classes. The picture shows them bare, as drawn for the mod.
 **Always on** (no switch), both. How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#elves-and-half-elves).
 
-**In Wake of the Ravager:** the sequel's own figures, [redrawn in Shattered Lands' style](RAVAGER.md#the-mod-in-the-sequel).
+**In Wake of the Ravager:** the sequel's own figures, [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel).
 
 ### What the party wears
 
@@ -1781,8 +1781,8 @@ Hayneedle, Linebreaker, Dunesong), the air's white and blue (Windlash, Galefang,
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items).
 
 **In Wake of the Ravager:** yes, in its shops too, and an item both games have glows in the same colour
-in each (Shattered Lands'), what the party brings across too ([the mod in the
-sequel](RAVAGER.md#the-mod-in-the-sequel)).
+in each (Shattered Lands'), what the party brings across too ([Shattered Lands' look in the
+sequel](RAVAGER.md#shattered-lands-look-in-the-sequel)).
 
 ### Spells on the ground
 

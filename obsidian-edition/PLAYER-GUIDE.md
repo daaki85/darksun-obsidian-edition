@@ -193,7 +193,8 @@ the same caps from these larger ones.)
 | Thri-kreen | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ | |
 
 *In Wake of the Ravager:* the same (its program's table of classes by race is Shattered Lands', byte
-for byte; its manual's "thieves: all races" is wrong).
+for byte, and its creation screen offers the same, race by race; its manual's "thieves: all races" is
+wrong).
 
 **Alignment:** a druid must be true neutral, a ranger good (lawful, neutral
 or chaotic good). The others may be any good or neutral alignment.
@@ -272,6 +273,8 @@ multiclass.** The combinations, by race:
 
 No character is both cleric and druid, druid and ranger (a druid is true
 neutral, a ranger good), or fighter and ranger.
+
+*In Wake of the Ravager:* the same combinations, every one tried on its creation screen (2026-11-29).
 
 **Dual class (humans only).** A human has one class, and can change to another
 with **DUAL** on a portrait's right-click menu when:
