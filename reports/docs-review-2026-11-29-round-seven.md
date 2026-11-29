@@ -7,10 +7,12 @@ read across areas). Branch `claude/docs-review-round-seven` in each repository: 
 round ran, and are [caught up below](#the-merges-that-came-in-during-the-round); #411 was open at the last fetch and
 is not in it), darksun-recompiled's on `origin/main` at b3d8aa9 (#19 to #31).
 
-How to read it: **FIXED** is done in the branch. **PROPOSED** is the owner's call, with a recommendation. **FOR THE
-RELEASE THREAD** is in a file the 2.20.0 thread owns (the changelog's Unreleased section,
-`release-notes/v2.20.0.md`, the release retake list), which this round did not rewrite. Line numbers are of the tree
-after the fixes, unless they say "was".
+How to read it: **FIXED** is done in the branch. **PROPOSED** is the owner's call, with a recommendation. **LEFT FOR
+THE RELEASE** is what the release still wants and this round could not do (a pull request still open, a picture that
+needs a play). The 2.20.0 thread owned the changelog's Unreleased section and `release-notes/v2.20.0.md` while most
+of the round ran; it finished, and both files were handed to this round at its end ([the release
+notes](#the-release-notes-and-the-changelogs-missing-entries)). Line numbers are of the tree after the fixes, unless
+they say "was".
 
 ## Summary
 
@@ -53,9 +55,9 @@ after the fixes, unless they say "was".
 went](#structural-changes-sizes-and-where-each-fact-went)): RAVAGER's "The mod in the sequel" cut to what differs
 (15.2 KB to 9.2 KB); the player's guide's six cuts (3.6 KB); FEATURES' intro, stub and section order; the patch
 notes' sequel section grouped and each bug-fix group tagged with its game; the changelog's releases 2.12.1 to 2.17.1
-moved to the archive (284 KB to 127 KB); a section of their own for the shine and the item pictures in
-DEVELOPMENT-CONTENT; GAME-BUGS with a column that says how each of the sequel's bugs stands in Shattered Lands;
-contributor detail and history off the player pages.
+moved to the archive (284 KB to 127 KB; 130 KB with the entries added at the round's end); a section of their own
+for the shine and the item pictures in DEVELOPMENT-CONTENT; GAME-BUGS with a column that says how each of the
+sequel's bugs stands in Shattered Lands; contributor detail and history off the player pages.
 
 **The bug fixes list** was checked merge by merge ([below](#the-bug-fixes-list)): six things the mod mends were
 missing and are added (five rows and a clause), and no row leaves "which game" open. Three merges that came in while
@@ -77,6 +79,18 @@ sequel, the patch notes and Kalzith's goods in PEOPLE, with a row for the AC 8 p
 worn items, and after #407 the plain pair's AC 9 in each of them; for contributors, how the sequel's item box line
 is made, that DSCLOG2's tail holds code as well as tables, and a test command that sets both games' folders
 (`test_start_files`, the test to run before any change to the Loader goes in, was on no contributor page).
+
+**The release notes, the changelog and the play on Windows**
+([below](#the-release-notes-and-the-changelogs-missing-entries)): at the round's end `release-notes/v2.20.0.md` was
+swept against every merge since 2.19.2. Eleven bullets are added (the sequel's thief gear, its bracers and its own
+party's spell slots, Helmine's net, Kalzith's bracers and the bracers' price, the nine bugs found from Shattered
+Lands Enhanced's list in two bullets, the item box and INFO, the USE screen's spell lines, the Dialogue tab on Dark
+Sun Recompiled), six lines changed, and the closing part on what was checked is true today: one test of 3,705 fails
+until #411 is merged, the release's play came before the last twenty pull requests, Dark Sun Recompiled was built
+and timed on Windows, and Shattered Lands has been played on Windows under the DOSBox-X that comes with the mod (the
+owner, 29 November). The README's known issues, FEATURES' engine section and three contributor pages still said that
+play was under way, or untested; they say what the owner found. The changelog's Unreleased section has the entries
+thirteen merges lacked.
 
 **Not done, and why:** DICE-LOG's "in more detail" bullets are not folded into its tables (they carry formulae the
 rows lack: a smaller cut is proposed); the Tarrasque is shown as its front half, not whole (the two halves' place is
@@ -101,7 +115,9 @@ repository); the game's free attacks are in no player page, and are left to the 
    sweep. It was still short: the owner found that the gear that raises thief skills did nothing in the sequel's own
    rolls, panel and item boxes, which no reading here had caught, and #403 mended it while the round ran (the eighth
    item now says the panel's thief skills count what is worn, but not what a kit or a spell changes). So it may be
-   short yet.
+   short yet. The release notes' closing part says the sequel still lacks a few small things and links the list,
+   where this round was told to say that the list is empty ([the release
+   notes](#the-release-notes-and-the-changelogs-missing-entries)).
 2. **Code question, the rest's cures in the sequel.** DSCLOG2's `RP_FIND` (`dos/dsclog2.asm` l.9456-9477) gives a
    rest's cure to any priest with a slot of the spell's level; DSCLOG's asks `RP_KNOWS` first (`dos/dsclog.asm`
    l.15436-15467). DSCLOG2's comment says the sequel has no spheres (`dos/dsclog2.asm` l.9265-9266), which was the
@@ -182,26 +198,30 @@ repository); the game's free attacks are in no player page, and are left to the 
   `playtest/trailer/README.md`, new with #395 and #394.
 - **Read in part:** CREATURES (the prose; its 381 rows are the generator's, checked by its tests); DEVELOPMENT.md,
   DEVELOPMENT-INTERNALS, DEVELOPMENT-CONTENT, DEVELOPMENT-RULES, DEVELOPMENT-KITS and DEVELOPMENT-SCREENS (the
-  sections changed and those beside them); the changelog's Unreleased section (its first 150 lines, every entry
-  labelled Fixed, and every entry's label); `dsloader/viewer.py` (lines 1 to 700 of 2,385: the window's top and the
-  Options tab) and the messages of `launch.py` and `__main__.py` by search; darksun-recompiled's `docs/STATUS.md`,
-  `PLAN.md`, `DESIGN.md`; of #393 to #410, every paragraph they changed in the pages and the playtest guides, and of
-  their new play logs #399's, #401's, #402's, #403's, #404's and #405's alone; #404's and #407's code and tests in
-  full; of #402's code the Loader's two lists of pictures and both helpers' new routines, by their comments; #410's
-  job in the tests workflow and its script.
+  sections changed and those beside them); the changelog's Unreleased section (today's entries in full, l.93-293;
+  below them every entry labelled Fixed and every entry's headline, to l.930); `dsloader/viewer.py` (lines 1 to 700
+  of 2,385: the window's top and the Options tab) and the messages of `launch.py` and `__main__.py` by search;
+  darksun-recompiled's `docs/STATUS.md`, `PLAN.md`, `DESIGN.md`; of #393 to #410, every paragraph they changed in
+  the pages and the playtest guides, and of their new play logs #399's, #401's, #402's, #403's, #404's and #405's
+  alone; #404's and #407's code and tests in full; of #402's code the Loader's two lists of pictures and both
+  helpers' new routines, by their comments; #410's job in the tests workflow and its script.
 - **A second sweep, after the report's first writing,** for what the pages say the sequel lacks or has: every "not
   ported", "not in the sequel" and "the sequel has no" of the contributor pages and the playtest research pages,
   DSCLOG2's own "not here", "not ported" and "what differs" comments, and `ravlog.PASS_LEFT_OUT`, each held against
   the code. It found the seventh and eighth gaps, seven stale statements and one stale research line. FEATURES' 87
   lines on the sequel were held against the Loader's list of steps (`RavDiceLog.PASS`) and `ravager.RULES_PORTED`,
   and searched in DSCLOG2 only where one looked doubtful: they were not each proven in code.
+- **At the round's end,** when the release notes and the changelog's Unreleased section were handed over: the notes
+  line by line against the Unreleased entries and the pages; the play logs of #395, #401, #403 and #404 for what
+  each says was not played; the tests workflow's run on the base's head; and both repositories searched for what
+  they say of DOSBox-X on Windows (the pages, the playtest guides, the Loader's text and the start files).
 - **By script or search only:** the rest of the DEVELOPMENT pages; `playtest/` (PLAYTESTING, ROUTE, the RESEARCH
   pages, HISTORY, `saves/README.md`, the logs) but for the paragraphs #388 to #410 changed; `reports/` but for the
   ones cited here; CHANGELOG-archive; the older release notes; darksun-recompiled's `docs/FIGURES.md`,
   `docs/RAVAGER-FIGURES.md` and `tools/proto/`. The scripts: every link and anchor of every `.md` in both
-  repositories and the `PAGE.md#anchor` and `page.html#anchor` references in the code (8,810 links); every
-  table's shape (540 tables, 5,991 rows); every file name the pages cite; 2,771 constants and module
-  names the contributor pages cite, against the code.
+  repositories and the `PAGE.md#anchor` and `page.html#anchor` references in the code (8,827 links and 26
+  references); every table's shape (540 tables, 5,993 rows); every file name the pages cite; 2,771 constants and
+  module names the contributor pages cite, against the code.
 - **Pictures:** all 68 at the top of `obsidian-edition/docs/` opened and compared with their text. `docs/items`: all
   283 compared byte for byte with a fresh run of the generator on the Loader's copies of both games, the last time
   at the final head; the four new ones of #392, the daggers, and after #404 the five pairs of Bracers of Defense and
@@ -260,8 +280,8 @@ repository); the game's free attacks are in no player page, and are left to the 
 |---|---|---|---|
 | RAVAGER.md | 39,153 | 35,413 | "The mod in the sequel" to what differs; the gap list's history |
 | PLAYER-GUIDE.md | 141,286 | 138,411 | the six cuts of [1](#1-redundancy) |
-| FEATURES.md | 125,714 | 125,701 | the intro's defaults, the stub, two repeated sequel sentences |
-| CHANGELOG.md | 283,918 | 127,372 | releases 2.12.1 to 2.17.1, to the archive |
+| FEATURES.md | 125,714 | 125,719 | the intro's defaults, the stub, two repeated sequel sentences |
+| CHANGELOG.md | 283,918 | 130,290 | releases 2.12.1 to 2.17.1, to the archive (2,918 came back: the missing entries) |
 
 - PROPOSED. DICE-LOG.md (59,345 bytes): the fold the brief asked for is not done. Read against the tables, the 76
   bullets carry what the rows do not (formulae, the order of modifiers, what a word in the line means); what
@@ -274,10 +294,10 @@ repository); the game's free attacks are in no player page, and are left to the 
 - Grew, with reason: GAME-BUGS.md (50,306 to 54,142: a column, five rows, a clause and the word on where the nine of
   #395 and #401 came from), HOW-THE-GAME-WORKS.md (84,491 to 85,707: the sequel's note and keys),
   DEVELOPMENT-CONTENT.md (139,341 to 147,007), DEVELOPMENT-RULES.md (164,072 to 171,820), DEVELOPMENT-KITS.md
-  (74,263 to 75,539), DEVELOPMENT.md (60,997 to 64,571) and DEVELOPMENT-INTERNALS.md (75,234 to 75,975): see the
+  (74,263 to 75,539), DEVELOPMENT.md (60,997 to 64,644) and DEVELOPMENT-INTERNALS.md (75,234 to 76,044): see the
   structural list. RAVAGER.md, the guide and FEATURES each took back a few hundred bytes after their cuts, for the
-  two more gaps, the two races' notes, Helmine's net, the party's spell slots, the sequel's thief gear and its
-  bracers.
+  two more gaps, the two races' notes, Helmine's net, the party's spell slots, the sequel's thief gear, its bracers
+  and the play on Windows.
 
 ## 4 Inconsistency
 
@@ -344,8 +364,15 @@ repository); the game's free attacks are in no player page, and are left to the 
   back magical items). Recommendation: the same line on every always-on entry.
 - PROPOSED. FEATURES.md: "The Effects screen" and "What a scroll says" give the sequel's facts in their body and
   again in the *In Wake of the Ravager* line. Recommendation: move them to the line, as the other entries have it.
-- FOR THE RELEASE THREAD. The changelog and the release notes write "Stalker Cloak"; the item is one word in the
-  sequel's data, the Stalkercloak of ITEMS.md l.674.
+- FIXED, at the round's end. The changelog's entry for #393 and the release notes wrote "Stalker Cloak"; the item is
+  one word in the sequel's data, the Stalkercloak of ITEMS.md l.674 (CHANGELOG.md l.137, the release notes l.29).
+  The changelog's entry for #404 said "the Armorer and the Salesperson" (l.95-96: "a Salesperson"). Left: "Stalker
+  Cloak" in an older entry (CHANGELOG.md l.373), a contributor page (DEVELOPMENT-CONTENT.md l.1583), the icons'
+  report and the code's comments, none of which a player reads.
+- FIXED, at the round's end. What had been tried under DOSBox-X on Windows (ranked 1.23): six places said the game
+  had started there and a fuller play was under way, or "untested". Each says what the owner found, the player pages
+  in the same words (README.md l.806-809, FEATURES.md l.1033-1034, the release notes l.85) and the contributor pages
+  with the date (DEVELOPMENT.md l.24-26, DEVELOPMENT-SCREENS.md l.2039-2042, DEVELOPMENT-INTERNALS.md l.699-700).
 
 ## 5 Clarity and reorganisation
 
@@ -389,13 +416,15 @@ Coverage; `patch-notes.html` and `manual/changes.html` are generated and were re
   Defense (Open for the owner, 10). #407 changed what that line must say and came with none either: l.206 gives the
   plain pair's AC 9 now. #402 has no line and wants none: it mends the mod's own longer dice line, and the patch
   notes' Bug Fixes are the games' own bugs (FEATURES and the guide have the clause on what the box shows).
+- FIXED, at the round's end. `release-notes/v2.20.0.md`: eleven bullets added, six lines changed and its closing
+  part rewritten ([its section](#the-release-notes-and-the-changelogs-missing-entries)).
 - Checked: the version is 2.19.2 in PATCH-NOTES and the root README, as `tests/test_version.py` wants; the typo
   counts (32 and 75) are the code's (`scriptfixes.TEXT_FIXES`, `ravscripts.TEXT_FIXES` less the one line that is no
-  typo); every merge #375 to #410 with a user-visible change has an Unreleased entry, but six ([for the release
-  thread](#for-the-release-thread)).
+  typo); every merge #375 to #410 with a user-visible change has an Unreleased entry, six of them since the round's
+  end ([the release notes](#the-release-notes-and-the-changelogs-missing-entries)).
 - The mod's own bugs (#377, #382, #384, #398, #402 and the half of #399 that is the USE screen's lines) are in the
-  changelog (#382 and #384 in the release notes too) and not in GAME-BUGS, which is right: the page is the original
-  games' bugs.
+  changelog (#382, #384, #402 and #399's half in the release notes too) and not in GAME-BUGS, which is right: the
+  page is the original games' bugs.
 
 ## 7 The Loader
 
@@ -511,8 +540,10 @@ subcommand's help against DEVELOPMENT.md l.376-388 and the README.
 - Left to another thread: the game's free attacks (an enemy beside a creature that walks away strikes it) are in no
   player page but GAME-BUGS' new row. The unmerged branch `claude/attacks-of-opportunity` changes them, so nothing
   was written here.
-- FOR THE RELEASE THREAD: six merges with no changelog entry (#388, #390's fix in the Loader, #395, #397, #401 and
-  #405).
+- FIXED, at the round's end. Six merges with a change a player or a contributor meets had no changelog entry (#388,
+  #390's fix in the Loader, #395, #397, #401 and #405), nor had #408, #410 and the trailer's five: CHANGELOG.md
+  l.62-91. The release notes had no line for eleven things merged after they were written ([their
+  section](#the-release-notes-and-the-changelogs-missing-entries)).
 - Looked for and found present: every Options switch has a FEATURES entry and a README row; each of FEATURES' 87
   entries has its word on the sequel (by script); every command line subcommand is documented; every picture a page
   shows exists, and no picture at the top of `docs/` is shown by no page.
@@ -534,14 +565,14 @@ the slave pens show what their captions say.
   pairs' pictures), and the committed ones are the generator's again. #407 drew the plain one once more, as the AC 9
   pair's plain hide bands; that picture is the generator's too. `docs/creatures/ravager/tarrasque-monster.png`: the
   front half.
-- FOR THE RELEASE THREAD (not on its retake list): `squares-in-reach.png` was last taken before both rounds of
-  outfit colours; `dicelog-readable.png` shows the Tab line without the ", needs N+ (..%)" the chance option adds
-  (`targeting.py` l.89-90); `semyon-escape.png` may show the party before the outfits (not certain);
-  `ravager-shop-panel.png`'s sequel panel dates from 27 November, before the sequel's item pictures were swapped, so
-  its icons may be dated; `view-character.png` shows `EXP:6799 (8000 F)`, without the space #401 gave the line;
-  `kalzith.png` (his shop) and `kalzith-body.png` (his body's goods) were taken before #404 and show no Bracers of
-  Defense AC 8, which a new game's Kalzith wears and sells (the captions name what the pictures show, and PEOPLE's
-  text has the pair).
+- LEFT FOR THE RELEASE (not on the retake list; each wants a play, and this round made none): `squares-in-reach.png`
+  was last taken before both rounds of outfit colours; `dicelog-readable.png` shows the Tab line without the ",
+  needs N+ (..%)" the chance option adds (`targeting.py` l.89-90); `semyon-escape.png` may show the party before the
+  outfits (not certain); `ravager-shop-panel.png`'s sequel panel dates from 27 November, before the sequel's item
+  pictures were swapped, so its icons may be dated; `view-character.png` shows `EXP:6799 (8000 F)`, without the
+  space #401 gave the line; `kalzith.png` (his shop) and `kalzith-body.png` (his body's goods) were taken before
+  #404 and show no Bracers of Defense AC 8, which a new game's Kalzith wears and sells (the captions name what the
+  pictures show, and PEOPLE's text has the pair).
 - Checked, after #402: no picture of the docs shows the item box of an item whose picture the merge made small
   (Coverage), so none went stale with it; `large-dice.png` shows a line that fits (`1D8-1/1D12-1`).
 - PROPOSED. `ravager-portrait-resample.png` (linked, not shown) has "(in PR #274 now)" written in the picture.
@@ -592,13 +623,14 @@ the slave pens show what their captions say.
 
 For a player, after this round: no feature, switch, key or fixed bug that the code and the changelog have was found
 without its place in the pages, but one rule of the game itself was: a thri-kreen's paralysing bite, which is in the
-race table now. What is still missing is listed: six changelog entries (the release thread's), the game's free
-attacks (another thread's), a whole picture of the Tarrasque, a current gallery sheet. What was missing and is
-added: six things in the bug list, how each of the sequel's bugs stands in Shattered Lands, the sequel in
-HOW-THE-GAME-WORKS and in six places of the guide and KITS, two buttons of the Options table, the sequel's real
-gaps, the halfling's +1, Helmine's net and the sequel's bracers outside the pages their merges touched, the
-contributor accounts of eight parts of the sequel's side (the item box's line and the code in the helper's tail the
-last two), the tests with both games' files, seven merges in darksun-recompiled's changelog.
+race table now. What is still missing is listed: the game's free attacks (another thread's), a whole picture of the
+Tarrasque, a current gallery sheet, seven pictures to take again ([left for the release](#left-for-the-release)).
+What was missing and is added: six things in the bug list, how each of the sequel's bugs stands in Shattered Lands,
+the sequel in HOW-THE-GAME-WORKS and in six places of the guide and KITS, two buttons of the Options table, the
+sequel's real gaps, the halfling's +1, Helmine's net and the sequel's bracers outside the pages their merges
+touched, the contributor accounts of eight parts of the sequel's side (the item box's line and the code in the
+helper's tail the last two), the tests with both games' files, seven merges in darksun-recompiled's changelog,
+thirteen merges in the mod's, and eleven bullets in the release notes.
 
 Two cautions. The gap list was written with six items and has eight after a second sweep, and the owner found one
 more that no sweep here had (the thief gear, mended by #403); there may be others, since only a play of each rule in
@@ -634,7 +666,7 @@ specs, so they fight as the sequel has them." The Loader gives them some, once (
 long sword, the gythka and the trikal; Thy'rokh the gythka; Terrannus the long sword).
 
 1.3 **Grey hair in the sequel.** PLAYER-GUIDE.md (was l.225-226): "the grey hair on the map not yet". #375 did it
-(CHANGELOG.md l.153-155; FEATURES' ages entry). FIXED: l.217.
+(CHANGELOG.md l.184-186; FEATURES' ages entry). FIXED: l.217.
 
 1.4 **The quests' count.** README.md l.472 said 45. `len(quests.BY_KEY)` is 47 and `len(ravquests.QUESTS)` 43
 since #386. FIXED.
@@ -765,6 +797,16 @@ last run seven of its ten steps were skipped: the secret is not set yet), and wi
 267 more tests run here than with none ([tests](#tests-and-checks-run)). FIXED: l.336-342, the folders table's
 row (l.147), and the docstrings of `tests/test_start_files.py` and `tests/test_item_weights.py`.
 
+1.23 **DOSBox-X on Windows (at the round's end).** The README's known issues were headed "DOSBox-X on Windows and
+macOS is still being tried" and said "on Windows the game starts under it with its music, and a fuller play there is
+under way"; FEATURES' engine section, DEVELOPMENT.md, DEVELOPMENT-SCREENS's engine section and the release notes
+said the same, and DEVELOPMENT-INTERNALS called the memory file's mapping there "untested". The owner played
+Shattered Lands on Windows under the DOSBox-X that comes with the mod on 29 November: "Dosbox-x works fine with
+Shattered Lands." FIXED: README.md l.806-809, FEATURES.md l.1033-1034, DEVELOPMENT.md l.24-26,
+DEVELOPMENT-SCREENS.md l.2039-2042, DEVELOPMENT-INTERNALS.md l.699-700 and the release notes l.85. Each keeps what
+is still not known: Wake of the Ravager on Windows, which the answer did not name, and macOS, where nothing has been
+run. What of the mod was tried in that play is not known here ([unverified](#unverified)).
+
 ### 2 Missing documentation
 
 2.1 The bug list's five rows and the column **In Shattered Lands** (9 Missing; [the bug fixes
@@ -775,7 +817,9 @@ list](#the-bug-fixes-list)). FIXED.
 (l.364-369); the creatures generator's second argument (l.211, l.222-226); #392's four pictures and the script
 buffer in the sequel (DEVELOPMENT-CONTENT.md). FIXED.
 2.5 darksun-recompiled's changelog and status for #19, #20, #22, #26, #27 and #30. FIXED.
-2.6 FOR THE RELEASE THREAD: changelog entries for #388, #390, #395, #397 and #401 (below).
+2.6 Changelog entries for #388, #390, #395, #397, #401 and #405, and the release notes' lines for what was merged
+after they were written. FIXED at the round's end, when both files were handed over ([their
+section](#the-release-notes-and-the-changelogs-missing-entries)).
 2.7 Contributor accounts of the sequel's side that no page had: the weapon picks at creation and at a level up
 (DEVELOPMENT-RULES.md l.1747-1760), the kits' gear limits (DEVELOPMENT-KITS.md l.745) and their test (l.788-790),
 the fitted starting gear (l.794-797), the new spells (DEVELOPMENT-CONTENT.md l.890-907; DEVELOPMENT.md l.590,
@@ -849,9 +893,9 @@ branch any more. FIXED: `blob/obsidian-edition`.
 messages; the level cap). FIXED.
 4.3 RAVAGER.md l.398: "its interface art" linked the wrong section of its own page. FIXED.
 4.4 `doccreatures.py`'s anchor (1.9). FIXED.
-4.5 CHANGELOG.md l.806 (inside the Unreleased section): the link to FEATURES' folded stub now goes to
-`obsidian-edition/RAVAGER.md#taking-the-party-to-wake-of-the-ravager`. FIXED, and told to the release thread,
-since the section is theirs.
+4.5 CHANGELOG.md l.837 (inside the Unreleased section): the link to FEATURES' folded stub now goes to
+`obsidian-edition/RAVAGER.md#taking-the-party-to-wake-of-the-ravager`. FIXED (the section was the release thread's
+then, and the thread was told).
 4.6 The archive move: the release list's seventeen links for 2.17.1 to 2.12.1 go to `CHANGELOG-archive.md`. No
 other file of either repository linked a moved anchor (searched `.md`, `.py`, `.html`, `.bat`, `.txt`).
 4.7 The docicons and doccreatures commands as documented (1.7, 2.4). FIXED.
@@ -863,13 +907,14 @@ zip's root with links to `docs/…` that are dead there. Recommendation: rewrite
 unresolved conflict in the play logs' index. FIXED here at that base (the lines out, the four rows kept); #404's
 merge then mended the file itself, so the branch no longer changes it. PROPOSED: a check for such lines in
 `tests/test_doclinks.py`, which reads every `.md` already. Recommendation: add it.
-After the fixes: 8,810 links checked, none broken (13 reported are the tests' own placeholders).
+After the fixes: 8,827 links and 26 references in the code checked, none broken (13 reported are the tests' own
+placeholders).
 
 ### 5 Screenshots, tables, feature lists
 
 See [10](#10-screenshots), [11](#11-tables) and [12](#12-features): three pictures made current (FIXED: two of
-RAVAGER's and the Tarrasque; the sequel's three bracers too, until #404 and #407 drew them anew), seven for the
-release thread's retake list, three proposals; the items tables' materials, the guide's merged tables, the bug
+RAVAGER's and the Tarrasque; the sequel's three bracers too, until #404 and #407 drew them anew), seven left
+for the release's retake list, three proposals; the items tables' materials, the guide's merged tables, the bug
 list's column and the Options table's rows (FIXED).
 
 ### 6 Reader-task gaps
@@ -894,12 +939,13 @@ Sizes in bytes, the branch's base (fab30f6f) to its head.
 
 | Page | Before | After |
 |---|---|---|
-| CHANGELOG.md | 283,918 | 127,372 |
+| CHANGELOG.md | 283,918 | 130,290 |
 | CHANGELOG-archive.md | 178,212 | 335,097 |
 | PATCH-NOTES.md | 49,800 | 52,401 |
+| release-notes/v2.20.0.md | 12,562 | 16,994 |
 | README.md (the root's) | 6,106 | 6,387 |
-| obsidian-edition/README.md | 64,640 | 65,356 |
-| FEATURES.md | 125,714 | 125,701 |
+| obsidian-edition/README.md | 64,640 | 65,454 |
+| FEATURES.md | 125,714 | 125,719 |
 | RAVAGER.md | 39,153 | 35,413 |
 | PLAYER-GUIDE.md | 141,286 | 138,411 |
 | KITS.md | 57,054 | 57,273 |
@@ -909,12 +955,12 @@ Sizes in bytes, the branch's base (fab30f6f) to its head.
 | DICE-LOG.md | 59,591 | 59,345 |
 | GAME-BUGS.md | 50,306 | 54,142 |
 | PEOPLE.md | 14,220 | 14,284 |
-| DEVELOPMENT.md | 60,997 | 64,571 |
+| DEVELOPMENT.md | 60,997 | 64,644 |
 | DEVELOPMENT-CONTENT.md | 139,341 | 147,007 |
 | DEVELOPMENT-RULES.md | 164,072 | 171,820 |
 | DEVELOPMENT-KITS.md | 74,263 | 75,539 |
-| DEVELOPMENT-SCREENS.md | 145,378 | 146,123 |
-| DEVELOPMENT-INTERNALS.md | 75,234 | 75,975 |
+| DEVELOPMENT-SCREENS.md | 145,378 | 146,275 |
+| DEVELOPMENT-INTERNALS.md | 75,234 | 76,044 |
 
 1. **RAVAGER.md, "The mod in the sequel"** (15,151 to 9,188 bytes; heading and anchor kept, since seven FEATURES
    entries and the patch notes link it). Kept, as differences: the kits (the Spellarcher needs Shattered Lands
@@ -966,11 +1012,11 @@ Sizes in bytes, the branch's base (fab30f6f) to its head.
    - the sequel's spell lists (l.1828-1853): the preservers' levels 1 to 5 as what differs from Shattered Lands',
      a table for 6 to 9; the priests' as what the sequel has more; the spheres' table whole. Checked by a script
      against both games' lists before and after.
-4. **FEATURES.md** (125,714 to 125,701; 325 of it the longer line on the sequel's panel, 1.15, and 154 the bracers
-   in the new items' line on the sequel and in the icons' line): the intro's defaults are the README's Options
-   table's (l.16-21 link it); the stub "Taking the party to Wake of the Ravager" is one sentence of its parent
-   section (l.1150-1152), and RAVAGER.md's section of that name is the home; "The engine" moved whole before "Game
-   speed" (l.976), no word changed but a date.
+4. **FEATURES.md** (125,714 to 125,719; 325 of it the longer line on the sequel's panel, 1.15, 154 the bracers in
+   the new items' line on the sequel and in the icons' line, and 18 the play on Windows in the engine section): the
+   intro's defaults are the README's Options table's (l.16-21 link it); the stub "Taking the party to Wake of the
+   Ravager" is one sentence of its parent section (l.1150-1152), and RAVAGER.md's section of that name is the home;
+   "The engine" moved whole before "Game speed" (l.976), no word changed but a date.
 5. **PATCH-NOTES.md** (49,800 to 52,401; 1,538 of it the seven bullets and a clause for #393, #395, #399 and #401
    and their headings' words, and 398 the line for #404 and #407; #403's line is 65 shorter for its tag): the
    sequel's bullets under four group names; four **[Fixed]** bullets (weights, weapons keeping their material, score
@@ -982,7 +1028,8 @@ Sizes in bytes, the branch's base (fab30f6f) to its head.
    l.1328-1329 with the sequel's figure).
 7. **CHANGELOG.md to CHANGELOG-archive.md**: pull requests #94 to #74 (the releases 2.17.1 to 2.12.1; 156 KB) moved
    whole to the archive's top, headings and anchors as they were. CHANGELOG.md keeps the Unreleased section and
-   2.18.0 to 2.19.2. The headers of both files and the release list's links follow.
+   2.18.0 to 2.19.2. The headers of both files and the release list's links follow. At the round's end the
+   Unreleased section got the entries thirteen merges lacked, as a block at its top (l.62-91; 2,918 bytes).
 8. **KITS.md and WEAPON-SPECS.md**: the sheet's bytes for the four more weapon specs went to DEVELOPMENT-RULES.md
    l.1692-1695; `weapon-of-choice.png` is shown once (KITS).
 9. **DEVELOPMENT-CONTENT.md** (139,341 to 147,007; 3,794 of it are the sequel's new spells, l.890-907, the patches
@@ -1003,13 +1050,22 @@ Sizes in bytes, the branch's base (fab30f6f) to its head.
 14. **PATCH-NOTES.md, the sequel's thief gear** (#403): the merge set its line at the end of the sequel's section,
     where the four **[Fixed]** bullets of item 5 had stood; it is in the Rules group (l.205), after the spells and
     before Helmine's net.
-15. **DEVELOPMENT.md** (60,997 to 64,571): nothing moved. Added where their subject stood: the sequel's starting
+15. **DEVELOPMENT.md** (60,997 to 64,644): nothing moved. Added where their subject stood: the sequel's starting
     point in "How each part works", how the changelog's archive is kept, the generators' folders, the contributor
     checklist's rule on the game's bugs left alone, and after #410 the tests' command with both games' folders and
-    the three variables the list lacked (819 bytes).
-16. **DEVELOPMENT-INTERNALS.md** (75,234 to 75,975): nothing moved. The helpers' figures are replaced where they
+    the three variables the list lacked (819 bytes); at the round's end the play on Windows in the page's second
+    paragraph (73).
+16. **DEVELOPMENT-INTERNALS.md** (75,234 to 76,044): nothing moved. The helpers' figures are replaced where they
     stood (three times, as #403 and #402 changed the builds), and the code in DSCLOG2's tail is a few sentences in
-    the paragraph on what the tail holds (l.482-487).
+    the paragraph on what the tail holds (l.482-487). The last 69 bytes are the word on the memory file's mapping on
+    Windows (l.699-700).
+17. **`release-notes/v2.20.0.md`** (12,562 to 16,994): one fact moved, Helmine's net, out of the middle of the
+    look's bullet into a bullet of its own (l.29). Eleven bullets added in the groups the notes had, six lines
+    changed where they stood, and the closing part rewritten ([its
+    section](#the-release-notes-and-the-changelogs-missing-entries)).
+18. **README.md, FEATURES.md, DEVELOPMENT.md, DEVELOPMENT-SCREENS.md, DEVELOPMENT-INTERNALS.md**: the play on
+    Windows, each where its sentence on what was tried stood (1.23); README.md 65,356 to 65,454,
+    DEVELOPMENT-SCREENS.md 146,123 to 146,275.
 
 No page file was renamed or deleted, and no heading that anything links was renamed. The one heading removed is
 FEATURES' stub; its one inbound link is fixed (4.5).
@@ -1024,92 +1080,97 @@ in theirs, **In Shattered Lands**.
 
 - **#380**, script bugs round two. Both games: in the sequel, two crafts' clocks, the Sorrows' bags and chests and
   19 more typos; in Shattered Lands, 7 more typos. Recorded: GAME-BUGS.md l.260-262, l.255 (75 typos), l.207 (32);
-  PATCH-NOTES.md l.271, l.277; CHANGELOG.md l.146; release notes l.23, l.38. Changed: the rows' cells for Shattered
+  PATCH-NOTES.md l.271, l.277; CHANGELOG.md l.177; release notes l.25, l.44. Changed: the rows' cells for Shattered
   Lands ("The sequel's alone"; the typos link each other).
 - **#382**, EDIT on the creation screen quit the game. Both games; a bug of the mod (the kits' panel), so not in
-  GAME-BUGS. Recorded: CHANGELOG.md l.199; release notes l.35. Changed: nothing.
+  GAME-BUGS. Recorded: CHANGELOG.md l.229; release notes l.39. Changed: nothing.
 - **#383**, Bloodletter's curse. The sequel. Recorded: GAME-BUGS.md l.263 (new row); ITEMS.md l.598; PATCH-NOTES.md
-  l.277; CHANGELOG.md l.144; release notes l.19. Changed: the row added. The changelog labels it "Changed", not
+  l.277; CHANGELOG.md l.175; release notes l.19. Changed: the row added. The changelog labels it "Changed", not
   "Fixed"; it is on the list because the game's record lacks the curse its own clue book gives the sword.
 - **#384**, the prime requisite's XP bonus lost at an area change. Both games; a bug of the Loader
-  (`dsloader/tracker.py`). Recorded: CHANGELOG.md l.127; release notes l.36. The game's bug it serves is GAME-BUGS.md
-  l.128, unchanged. Changed: nothing.
-- **#385**, the human Preservers' inventory paintings. Both games; the mod's own art. Recorded: CHANGELOG.md l.216.
+  (`dsloader/tracker.py`). Recorded: CHANGELOG.md l.158; release notes l.40. The game's bug it serves is
+  GAME-BUGS.md l.128, unchanged. Changed: nothing.
+- **#385**, the human Preservers' inventory paintings. Both games; the mod's own art. Recorded: CHANGELOG.md l.247.
   Changed: the gallery page says its sheet is older (`docs/class-outfits/README.md` l.29).
-- **#386**, the Journal's last unknown awards. Both games; a feature. Recorded: CHANGELOG.md l.134; release notes
-  l.55; RAVAGER.md l.243. Changed: README.md l.472 (47 quests; 43 in the sequel).
+- **#386**, the Journal's last unknown awards. Both games; a feature. Recorded: CHANGELOG.md l.165; release notes
+  l.66; RAVAGER.md l.243. Changed: README.md l.472 (47 quests; 43 in the sequel).
 - **#388**, the sequel's last eight engine fixes checked in play. The sequel. Recorded: GAME-BUGS.md, those rows'
-  last cells (six say "played" now, two were reworded). No changelog entry (FOR THE RELEASE THREAD). Changed: the
+  last cells (six say "played" now, two were reworded). CHANGELOG.md l.83-87 (this round, at its end). Changed: the
   legend's unused "Not yet" and the patch notes' "still to come" are out.
 - **#389**, Kurzak at the slave pens' main door. Shattered Lands alone. Recorded: GAME-BUGS.md l.192; PATCH-NOTES.md
-  l.267; CHANGELOG.md l.132; release notes l.37. Changed: nothing.
+  l.267; CHANGELOG.md l.163; release notes l.41. Changed: nothing.
 - **#390**, the sewers played on Dark Sun Recompiled, and the Loader's fix that the Dialogue tab keeps every reply
-  there. Both games; a bug of the mod, so not in GAME-BUGS. Recorded: darksun-recompiled `docs/STATUS.md`
-  l.481-503 (this round). No changelog entry and no release-notes line in the mod (FOR THE RELEASE THREAD).
+  there. Both games; a bug of the mod, so not in GAME-BUGS. Recorded: darksun-recompiled `docs/STATUS.md` l.481-503
+  (this round). In the mod: CHANGELOG.md l.73-77 and release notes l.64 (this round, at its end).
 - **#391**, the release prepared: no fix.
 - **#392**, four magic items with no picture. The sequel; a bug of the game's data. Recorded: GAME-BUGS.md l.265
-  (new row); PATCH-NOTES.md l.277; ITEMS.md l.552-554; RAVAGER.md l.286-287; CHANGELOG.md l.118; release notes l.25.
+  (new row); PATCH-NOTES.md l.277; ITEMS.md l.552-554; RAVAGER.md l.286-287; CHANGELOG.md l.149; release notes l.28.
 - **#393**, Helmine gives a Net +1. The sequel; the mod's own change to her talk, not a bug of the game, so not in
-  GAME-BUGS. Recorded: ITEMS.md l.620; CHANGELOG.md l.104; release notes l.25; RAVAGER.md l.385-387 and
-  PATCH-NOTES.md l.207 (both this round).
+  GAME-BUGS. Recorded: ITEMS.md l.620; CHANGELOG.md l.135; release notes l.29 (a bullet of its own since the round's
+  end); RAVAGER.md l.385-387 and PATCH-NOTES.md l.207 (both this round).
 - **#394** and **#396**, the trailer's tools: no fix.
 - **#395**, seven bugs found from Shattered Lands Enhanced's list. Four in both games (a free attack, a halfling's
   +1 with a sling or a thrown weapon, a creature sent to someone, a talk menu's paging) and three in Shattered Lands
   alone, which the sequel's program has right (Extra Hit Points' renewal, a monster's thri-kreen bite, the recent
   spells' panel). Recorded: GAME-BUGS.md l.86, l.101-103, l.111, l.165-166, each row with its word on the sequel;
-  PATCH-NOTES.md l.235, l.246-247, l.263 (this round). No changelog entry and no release-notes line (FOR THE RELEASE
-  THREAD).
+  PATCH-NOTES.md l.235, l.246-247, l.263 (this round). CHANGELOG.md l.63-72 and release notes l.42 and l.57 (this
+  round, at its end).
 - **#397**, the thri-kreen keeps its one painting on the creation screen with no class picked. Both games; the mod's
   own art, no bug of either game. Recorded: FEATURES.md l.1374 and RAVAGER.md l.295 (the merge's own);
-  DEVELOPMENT-CONTENT.md l.1729-1731 (this round). No changelog entry (FOR THE RELEASE THREAD).
+  DEVELOPMENT-CONTENT.md l.1729-1731 (this round). CHANGELOG.md l.78-79 and release notes l.48 (this round, at its
+  end).
 - **#398**, the sequel's inventory drew the thief skills 3 pixels below their abilities, and the age close above
-  STR. The sequel; a bug of the mod's helper, so not in GAME-BUGS. Recorded: CHANGELOG.md l.99; DEVELOPMENT-RULES.md
-  l.590-591 (this round). No release-notes line.
+  STR. The sequel; a bug of the mod's helper, so not in GAME-BUGS. Recorded: CHANGELOG.md l.130;
+  DEVELOPMENT-RULES.md l.590-591 (this round). No release-notes line, and none wanted: the sequel's panel is new in
+  this release.
 - **#399**, spell slots on USE at the sequel's start: two fixes. The sequel's own party began with slots spent,
   which is the game's data: the sequel alone (Shattered Lands' party starts with every slot). Recorded: CHANGELOG.md
-  l.80; GAME-BUGS.md l.244 (new row), PATCH-NOTES.md l.279 and RAVAGER.md l.107-108 (all this round). And the USE
+  l.111; GAME-BUGS.md l.244 (new row), PATCH-NOTES.md l.279 and RAVAGER.md l.107-108 (all this round). And the USE
   screen's lines hid a level a kit empties but WIS fills: both games; a bug of the Loader's own lines, so not in
-  GAME-BUGS. Recorded: CHANGELOG.md l.80; DEVELOPMENT-SCREENS.md l.698-704 (this round). No release-notes line.
+  GAME-BUGS. Recorded: CHANGELOG.md l.111; DEVELOPMENT-SCREENS.md l.698-704 (this round). Release notes l.26 and
+  l.59, one bullet for each fix (this round, at its end).
 - **#400**, the trailer's third cut: no fix.
 - **#401**, two more bugs found from Shattered Lands Enhanced's list, both in both games: a spell's area was laid
   out with a gap at each square where a creature stood, and View Character's EXP label lost its space. Recorded:
   GAME-BUGS.md l.87 and l.164 (the merge's own rows; the second named the inventory screen, corrected this round);
-  PATCH-NOTES.md l.236 and l.263 (this round). No changelog entry and no release-notes line (FOR THE RELEASE
-  THREAD). By the merge's own log the area fix is read from the code: one cast looked the same with and without it,
-  and the sequel's two patches were not played.
+  PATCH-NOTES.md l.236 and l.263 (this round). CHANGELOG.md l.63-72 and release notes l.57 (this round, at its end).
+  By the merge's own log the area fix is read from the code: one cast looked the same with and without it, and the
+  sequel's two patches were not played.
 - **#402**, a weapon's dice ran into the item box's INFO button. Both games: in the sequel a tall weapon picture
   pushed the box's text down a row, onto INFO's; every carried item's tall picture is now shown small in the box (63
   pictures in each game), and a dice line that would still reach INFO shows the weapon's own dice alone. A bug of
   the mod (the line with a large target's dice is the mod's own), so not in GAME-BUGS and with no patch notes line.
-  Recorded: CHANGELOG.md l.88-97; FEATURES.md l.539-540 and PLAYER-GUIDE.md l.2063-2064 (the merge's own);
+  Recorded: CHANGELOG.md l.119-128; FEATURES.md l.539-540 and PLAYER-GUIDE.md l.2063-2064 (the merge's own);
   DEVELOPMENT-RULES.md l.812-819, DEVELOPMENT-INTERNALS.md l.482-492 and DEVELOPMENT-CONTENT.md l.996 (this round).
-  No release-notes line.
+  Release notes l.58 (this round, at its end).
 - **#403**, thief gear in the sequel: a belt's 5 to picking pockets and opening locks in the game's own rolls, a
   cloak's and boots' 10 on the inventory, the item box's lines, and two of the sequel's own items that do more. The
   sequel; the mod's own rule (Shattered Lands' since 1.1.0) reaching the sequel, no bug of either game, so not in
-  GAME-BUGS. Recorded: CHANGELOG.md l.72; RAVAGER.md l.177-180, FEATURES.md l.1322-1323, ITEMS.md l.671 and l.673
+  GAME-BUGS. Recorded: CHANGELOG.md l.103; RAVAGER.md l.177-180, FEATURES.md l.1322-1323, ITEMS.md l.671 and l.673
   and PATCH-NOTES.md l.205 (the merge's own, the last tagged **[New]** this round); PLAYER-GUIDE.md l.1373-1375 and
-  the gap list's eighth item (this round). No release-notes line.
+  the gap list's eighth item (this round). Release notes l.22 (this round, at its end).
 - **#404**, the sequel's bracers made Bracers of Defense: its Bracers +1 and +3 the AC 4 and AC 2 pairs, an AC 8
   pair in two of its shops and, in Shattered Lands, on Kalzith; every pair 3,000 a point of AC. Both games; the
-  mod's own choice, no bug of either game, so not in GAME-BUGS. Recorded: CHANGELOG.md l.62-70; ITEMS.md l.210,
+  mod's own choice, no bug of either game, so not in GAME-BUGS. Recorded: CHANGELOG.md l.93-101; ITEMS.md l.210,
   l.370, l.421-424, l.669-670 and the acid table, PLAYER-GUIDE.md l.2165 and l.2253, DEVELOPMENT-CONTENT.md
   l.1136-1152 (the merge's own); RAVAGER.md l.377-383, FEATURES.md l.964, PATCH-NOTES.md l.206, PEOPLE.md l.47-48
-  and ITEMS.md l.681 (this round). No release-notes line.
+  and ITEMS.md l.681 (this round). Release notes l.23, l.43, l.50 and l.93 (this round, at its end).
 - **#405**, the thri-kreen portrait's two folded arms restored. Both games; the mod's own art, no bug of either
-  game. Recorded: its play log and `reports/thri-kreen-portrait/` alone. No changelog entry (FOR THE RELEASE
-  THREAD). Changed: nothing; FEATURES' and RAVAGER's words on the thri-kreen's one painting hold.
+  game. Recorded: its play log and `reports/thri-kreen-portrait/` alone. CHANGELOG.md l.80-82 (this round, at its
+  end); no release-notes line, and none wanted: the painting is new in this release. Changed: nothing; FEATURES' and
+  RAVAGER's words on the thri-kreen's one painting hold.
 - **#406**, the trailer's fourth cut: no fix.
 - **#407**, the sequel's plain Bracer made Bracers of Defense AC 9 on the people who carry it. The sequel; the mod's
-  own choice, no bug of either game, so not in GAME-BUGS. Recorded: CHANGELOG.md l.62-70 (#404's entry, reworded by
+  own choice, no bug of either game, so not in GAME-BUGS. Recorded: CHANGELOG.md l.93-101 (#404's entry, reworded by
   the merge); ITEMS.md l.370, l.421-424, l.668 and l.838 and DEVELOPMENT-CONTENT.md l.1136-1152 (the merge's own,
   with this round's corrections kept); RAVAGER.md l.377-383, FEATURES.md l.964, PLAYER-GUIDE.md l.2183-2186 and
-  PATCH-NOTES.md l.206 (this round). No play log and no release-notes line. One case is left open in the code (Open
-  for the owner, 9).
+  PATCH-NOTES.md l.206 (this round). No play log. Release notes l.23 (this round, at its end). One case is left open
+  in the code (Open for the owner, 9).
 - **#408**, the online manual's workflow in two jobs: no fix of either game or of the mod. No page changed.
+  CHANGELOG.md l.88-90 (this round, at its end).
 - **#409**, the trailer's fifth cut: no fix.
 - **#410**, the tests in CI with both games' files: no fix. Recorded: DEVELOPMENT.md l.278-283 (the merge's own) and
-  l.147, l.238-246, l.269-274 and l.336-342 (this round). No changelog entry.
+  l.147, l.238-246, l.269-274 and l.336-342 (this round). CHANGELOG.md l.88-90 (this round, at its end).
 - **darksun-recompiled #27**, the hang on PLEASE WAIT going down into the sewers. Shattered Lands, on that
   program; its own bug. Recorded: its CHANGELOG.md l.130-135 and `docs/STATUS.md` l.481-503 (both this round).
 - **darksun-recompiled #30**, the palette's 6-bit values to 8 bits as DOSBox does. Both games, on that program.
@@ -1120,9 +1181,9 @@ in theirs, **In Shattered Lands**.
   `docs/STATUS.md` l.504-512 (both this round).
 
 Beyond those merges, every entry labelled Fixed in the changelog's Unreleased section was read against the page:
-each fix of a bug of the original games has its row, but the three added here (the click on a spell's icon,
-Cilla's figure, Dragonsbane's material). The mod's own bugs (#363, #373, #377, the mouse wheel) are rightly not
-on it.
+each fix of a bug of the original games has its row, but the three added here (the click on a spell's icon, Cilla's
+figure, Dragonsbane's material). The mod's own bugs (#363, #373, #377, the mouse wheel) are rightly not on it. The
+trailer's five merges (#394, #396, #400, #406, #409) have one line between them (CHANGELOG.md l.91).
 
 ## The new icons (#392)
 
@@ -1173,8 +1234,8 @@ alone), and the pages they did not touch were caught up. #411 was open at the la
 base.
 
 - **#393, Helmine gives a Net +1.** The sequel; the mod's own change to her talk (`ravscripts`' `helmine_net`), so
-  no bug row. It was in ITEMS.md l.620, the changelog (l.93) and the release notes (l.25). Added: RAVAGER.md
-  l.385-387, PATCH-NOTES.md l.207, DEVELOPMENT.md l.592.
+  no bug row. It was in ITEMS.md l.620, the changelog (l.135) and the release notes (a clause in the look's bullet
+  then; l.29 now). Added: RAVAGER.md l.385-387, PATCH-NOTES.md l.207, DEVELOPMENT.md l.592.
 - **#394 and #396, the trailer's tools.** `playtest/` only. `playtest/trailer/README.md` l.19 named the film file
   CIN.GFF where PLAYTESTING.md has `CINE.GFF`, the file's name: FIXED. `playtest/TOOLS.md` says it lists every tool
   in `playtest/` but lists the top folder's alone, so the trailer's seven were not to be found from it: its first
@@ -1198,7 +1259,8 @@ base.
 - **#397, the thri-kreen's painting with no class picked.** Both games; the mod's own art. The merge changed
   FEATURES.md l.1374, RAVAGER.md l.295 and PLAYTESTING.md itself, each right against `dsloader/inventoryart.py` and
   its test. DEVELOPMENT-CONTENT.md still said the class-less picture is the stock painting for every figure: FIXED
-  (l.1729-1731). No picture of the docs shows that screen with a thri-kreen. The merge has no changelog entry.
+  (l.1729-1731). No picture of the docs shows that screen with a thri-kreen. The merge had no changelog entry
+  (CHANGELOG.md l.78-79 now).
 - **#398, the sequel's thief skills line up.** The sequel; the mod's helper drew PICK to CLMB 3 pixels below STR to
   CHR, and the age close above STR. A bug of the mod, in the changelog and rightly not in GAME-BUGS.
   DEVELOPMENT-RULES.md gave the age's row as 2Dh: FIXED (l.590-591; it is Shattered Lands' 2Bh). DSCLOG2.EXE is
@@ -1219,8 +1281,8 @@ base.
   (l.1562). The merge also wrote a section of the game's bugs left alone into DEVELOPMENT-INTERNALS.md (l.1033 on)
   and a rule on it into CLAUDE.md; the section's link is relative now and DEVELOPMENT.md's contributor checklist has
   the rule (l.640-642). The merge's report (`reports/enhanced-kept-bugs-2026-11-29.md`) was read again: its counts
-  are 4, 8, 19, 4 and 2 now. `docs/view-character.png` shows the line without the space. The merge has no changelog
-  entry.
+  are 4, 8, 19, 4 and 2 now. `docs/view-character.png` shows the line without the space. The merge had no changelog
+  entry (CHANGELOG.md l.63-72 now).
 - **#403, thief gear in the sequel.** The sequel; the mod's own gear rule, which the sequel lacked in the game's own
   rolls, on the panel and in the item boxes (the owner found it; the gap list here did not have it). The merge wrote
   RAVAGER, FEATURES' hiding entry, two rows of ITEMS, a patch notes line, a research paragraph and a play log, each
@@ -1251,7 +1313,7 @@ base.
   (`dsloader/inventory-garments.zip`). It changed one line of PLAYTESTING.md, the logs' index and a play log, and
   added three pictures under `reports/thri-kreen-portrait/`, which the log links. No page describes the old arms,
   and no picture of the docs shows the thri-kreen's painting (the galleries under `docs/class-outfits` are the map
-  figures'). The merge has no changelog entry.
+  figures'). The merge had no changelog entry (CHANGELOG.md l.80-82 now).
 - **#406, the trailer's fourth cut.** `playtest/trailer/` and its play log only; no page text changed.
 - **#402, the item box's dice kept clear of INFO.** Both games; the mod's own bug. In the sequel a tall weapon
   picture pushed the box's text down a row, so the mod's line with both dice ran into the INFO button. The merge
@@ -1282,9 +1344,114 @@ base.
   merge wrote DEVELOPMENT.md's paragraph on the workflow and CLAUDE.md's rule. Wrong and FIXED: the release list's
   step 3 and the folders table (1.22), two test docstrings. Added: the tests' command and the three variables
   (2.17).
-- **For the release thread:** #395, #397, #401 and #405 have no changelog entry; #395, #398, #399, #401, #403 and
-  #404 have no line in the release notes; the release notes' Helmine clause sits inside the "Shattered Lands' look"
-  bullet; "Stalker Cloak" ([the list](#for-the-release-thread)).
+- **In the release thread's two files:** #395, #397, #401 and #405 had no changelog entry; #390, #395, #397, #399,
+  #401, #402, #403, #404 and #407 had no line in the release notes (#398 and #405 want none); the notes' Helmine
+  clause sat inside the "Shattered Lands' look" bullet; "Stalker Cloak". All done at the round's end, when the files
+  were handed over ([the release notes](#the-release-notes-and-the-changelogs-missing-entries)).
+
+## The release notes and the changelog's missing entries
+
+The 2.20.0 thread finished and merged while the round ran, and the owner found its "what's new" page behind the
+merges. `release-notes/v2.20.0.md` (that page's twin in the repository) and the changelog's Unreleased section were
+handed to this round at its end. The notes were read line by line against today's Unreleased entries and against the
+pages (12,562 bytes to 16,994). The line numbers here are the notes' own, after the edits.
+
+**Added to the notes**, each with the pull request it comes from:
+
+- l.22, Wake of the Ravager: "Thief gear as in Shattered Lands" (#403).
+- l.23, Wake of the Ravager: "The sequel's bracers are Bracers of Defense" (#404, and #407 for the plain pairs' AC
+  9).
+- l.26, Wake of the Ravager: "The sequel's own party starts with every spell slot" (#399).
+- l.29, Wake of the Ravager: "Helmine gives a Net +1" (#393), a bullet of its own for what was a clause in the
+  middle of the look's bullet.
+- l.42, Shattered Lands: "Three more of the game's bugs fixed", the three found from Shattered Lands Enhanced's list
+  that the sequel never had (#395).
+- l.43, Shattered Lands: "Kalzith wears and sells Bracers of Defense AC 8" (#404).
+- l.50, both games: "Bracers of Defense cost 3,000 a point of AC" (#404).
+- l.57, both games: "Six more bugs of the original games fixed", the six of that list fixed in both games (#395's
+  four and #401's two).
+- l.58, both games: "The item box's text stays clear of its INFO button" (#402).
+- l.59, both games: "The USE screen's spell lines" (#399).
+- l.64, the Loader: "The Dialogue tab keeps every reply you choose" on Dark Sun Recompiled (#390).
+
+**Changed in the notes:**
+
+- l.28, "Shattered Lands' look": "pictures for four magic items the game left without one (the Net +1, two metal
+  daggers and Darts +1)" is "pictures for the five items the game left without one (the Crystal Rod, the Net +1, the
+  Metal Dagger +1 and +2 and Darts +1)", as the patch notes count them (#392, and the rod's mend before it).
+  Helmine's clause is out of the bullet, with its "Stalker Cloak".
+- l.44: "32 more typos fixed." is "32 typos fixed in the game's text." None of the 32 was in 2.19.2
+  (`scriptfixes.TEXT_FIXES` is not in that tag), and "more" read only against the sequel's 75 above (#380 and the
+  typo rounds before it).
+- l.48, the inventory's painting: "(306 pictures, and Cilla's)" has "a thri-kreen has one painting for all its
+  builds", and the creation screen's sentence says a thri-kreen keeps it with no class picked (#397).
+- l.49: "the four Bracers of Defense have redrawn icons" is "each tier of Bracers of Defense" (six after #404 and
+  #407).
+- l.63, Dark Sun Recompiled: "Its releases build the game from your own copy on first start." is "Its releases carry
+  none of the game: they build it from your own copy at the first start, which takes a few minutes, once.", the
+  wording both repositories use (ranked 1.11).
+- l.93, "Your saved games": one sentence more, what a saved game gets of the bracers, in the words of #404's
+  changelog entry (the AC 8 pair in the sequel's two shops beside their plain pair; Kalzith's pair in a new game of
+  Shattered Lands).
+
+Nothing was taken out but the words replaced above and in the closing part. Checked and left: the sequel's 75 typos,
+the 306 paintings and Cilla's, the 62 item pictures and 11 redrawn, the quests (47 and 43) and the sequel's cap of
+5,625,000 XP are the pages' and the code's. #398 (the sequel's thief skills in line) and #405 (the thri-kreen's
+folded arms) mend what is new in this release and want no line; #388, #408 to #410 and the trailer's merges change
+nothing a player sees.
+
+**The closing part**, "What was checked, and what was not" (l.78-88), was made true today:
+
+- The tests. "All 3,674 tests pass with both games' files" counted an earlier head. 3,705 are collected at this one,
+  and with both games' files one fails: `tests/test_ravitems.py`'s `GameTests.test_trap_user_every_item` holds a
+  list of the Loader's steps that lacks #402's `box_pictures`. The branch touches neither that test nor the code it
+  runs, and pull request #411 (open) mends the line. The notes say so (l.80), and that the tests which need no game
+  files pass on Windows too, on GitHub's machines. Once #411 is merged the sentence can read "All 3,705 tests pass
+  with both games' files (the window's too), and both games' patched copies are made with no problem" again.
+- The plays. "on the final build" is out: the release's play (#391) came before the last twenty pull requests (#390,
+  #392 to #410). The notes say that, and a new bullet (l.87) names what of those is checked by the tests and in the
+  games' data and code but was not played, from each merge's own play log: the sequel's bracers on its people and in
+  its two shops (#404, #407), the sequel's own lock and climbing rolls with a belt or the Gloves +3 (#403), the
+  sequel's side of the spell areas and of the EXP line (#401), and most of the nine fixes found from the Enhanced
+  list (a talk menu's paging and the EXP line were seen).
+- Dark Sun Recompiled on Windows. "how long its first start's build takes there is not measured" is replaced by a
+  paragraph (l.82) with what another thread measured today on GitHub's Windows machines, from the release zip: 2 to
+  3.7 minutes for the first start's build with GCC (8 seconds with TinyCC), then 121,900 timer polls a second with
+  GCC and 41,000 with TinyCC, against 103,500 and 36,700 on Linux. The figures reached this round through the lead;
+  that thread's pull request (darksun-recompiled #29) is open and was not read here, so they are given as measured,
+  not as merged pages ([unverified](#unverified)). The bullet that stays says nobody has played it there (l.86).
+- Windows. The bullet read: "Windows itself. Every check was on Linux. On Windows, Shattered Lands was seen to start
+  with its music under the bundled DOSBox-X, but a fuller play there is not confirmed yet. macOS has not been
+  tried." The owner's answer of 29 November: "Dosbox-x works fine with Shattered Lands", played on a Windows
+  computer under the DOSBox-X that comes with the mod. It reads now (l.85): "Wake of the Ravager on Windows, and
+  macOS. The plays in the logs were on Linux. On Windows, Shattered Lands was played under the bundled DOSBox-X by
+  the mod's owner on 29 November, and works; Wake of the Ravager is not confirmed there yet. macOS has not been
+  tried." The answer did not name the sequel, so nothing is claimed of it.
+- The sequel's gaps (l.88). This round was told that the sequel's gap list is empty, and to say so in the fewest
+  words. RAVAGER.md's "Not in the sequel yet" has eight items in this branch (ranked 1.1; Open for the owner, 1), so
+  the notes say instead that Wake of the Ravager "still lacks a few small things the mod does in Shattered Lands,
+  after DUAL, at EDIT, in the weapon window and in the inventory's numbers", and link the list. If the owner accepts
+  the eight as they are, or the helper gets them, the bullet goes or says so.
+
+**The play on Windows in the pages.** Five more places said what the notes had said, or less (ranked 1.23):
+README.md l.806-809 (the known issue was headed "DOSBox-X on Windows and macOS is still being tried"), FEATURES.md
+l.1033-1034 ("On Windows it has started … a fuller play there is under way"), DEVELOPMENT.md l.24-26,
+DEVELOPMENT-SCREENS.md l.2039-2042 and DEVELOPMENT-INTERNALS.md l.699-700 ("untested"). The two player pages now say
+that Shattered Lands has been played on Windows under the DOSBox-X that comes with the mod and works, that Wake of
+the Ravager is not confirmed there, and that nothing has been run on macOS, with no date and no name; the
+contributor pages give the date and the owner's words. The manual's pages made from the README and FEATURES follow.
+Looked at and left: PATCH-NOTES.md says only that DOSBox-X comes with the mod on Windows (l.168); the playtest
+guides, the Loader's own text, the start files and darksun-recompiled say nothing of what was tried there;
+DEVELOPMENT-SCREENS.md l.2056 keeps its "untried" for the configuration's code page, which the answer does not
+settle; the changelog's dated entries, the play logs and the older release notes are history.
+
+**The changelog's Unreleased section** has a block at its top, "Entries missing from this section until now"
+(CHANGELOG.md l.62-91), each in short: the nine bugs found from Shattered Lands Enhanced's list (#395, #401), the
+Dialogue tab on Dark Sun Recompiled (#390), the thri-kreen's painting with no class picked (#397) and its folded
+arms (#405), the sequel's last eight engine fixes checked (#388), the tests in CI and the online manual's workflow
+(#410, #408), and the trailer's tools and cuts in one line (#394, #396, #400, #406, #409). Two words of today's
+entries were put right: "a Salesperson" (l.96, #404's entry) and "Stalkercloak" (l.137, #393's). This review's own
+entry is not in the section; its text went to the lead with the report.
 
 ## Dark Sun Recompiled
 
@@ -1317,64 +1484,43 @@ Its own repository, two commits on `claude/docs-review-round-seven` (CHANGELOG.m
   picker's code; `docs/RELEASE.md` matches `tools/package_release.sh`; README's status line against STATUS.
 - Not read through: `docs/DESIGN.md`, `FIGURES.md`, `RAVAGER-FIGURES.md` (links and cited names only).
 
-## For the release thread
+## Left for the release
 
-Files the 2.20.0 thread owns, not edited here but for one link.
+The changelog's Unreleased section and the release notes were the 2.20.0 thread's while most of the round ran, and
+this list was written for that thread. Both files came to this round at its end, and what the list asked of them is
+done ([the release notes](#the-release-notes-and-the-changelogs-missing-entries)). What is left:
 
-1. CHANGELOG.md, Unreleased: no entry for **#395** (seven bugs of the original games fixed, four of them in the
-   sequel too; `reports/enhanced-kept-bugs-2026-11-29.md`), and no line for them in `release-notes/v2.20.0.md`,
-   whose "Shattered Lands' engine fixes" bullet would take them. The largest of the five missing entries.
-2. CHANGELOG.md, Unreleased: no entry for **#390's fix in the Loader** (the Dialogue tab keeps every reply on Dark
-   Sun Recompiled, both games), and no line for it in `release-notes/v2.20.0.md`.
-3. CHANGELOG.md, Unreleased: no entry for **#388** (the sequel's last eight engine fixes seen in play; a Dev entry).
-   #394 and #396 (the trailer's tools) have none either; they are `playtest/` only, so perhaps none is wanted.
-4. CHANGELOG.md l.806: one link changed by this branch (4.5).
-5. CHANGELOG.md's release list: 2.17.1 and older now link the archive, so adding 2.20.0's line may conflict by a
-   line; DEVELOPMENT.md has a new paragraph after the release steps (l.364-369).
-6. `release-notes/v2.20.0.md` l.38: "32 more typos fixed" under Shattered Lands. All 32 are new in 2.20.0; "more"
-   reads only against the sequel's 75 above. Suggest "32 typos fixed".
-7. `release-notes/v2.20.0.md` l.69: "All 3,674 tests": 3,700 are collected at this base (this branch adds none).
-8. `release-notes/v2.20.0.md` l.25 names four pictureless items; the patch notes say five, with the crystal rod,
-   which was mended earlier in the same release. Either is right.
-9. `release-notes/v2.20.0.md` l.25: Helmine's gift is a clause in the middle of the "Shattered Lands' look" bullet,
-   between the four pictures and the class outfits, where it breaks the list and is no matter of look. Suggest a
-   bullet of its own.
-10. "Stalker Cloak" in CHANGELOG.md l.106 and the release notes l.25: the item is one word in the sequel's data, the
-    Stalkercloak of ITEMS.md l.674 (and of this round's lines in RAVAGER and the patch notes).
-11. The CHANGELOG's entry for #392 (l.118) does not say that the Crystal Rod's row has its icon; this review's entry
-    does. (The three bracers pictures this round regenerated were drawn anew by #404.)
-12. Pictures not on the retake list (DEVELOPMENT.md): `squares-in-reach.png` (before the outfit colour rounds),
-    `dicelog-readable.png` (the Tab line), `semyon-escape.png` (to look at), `ravager-shop-panel.png`'s sequel panel
-    (its icons), and after #404 `kalzith.png` and `kalzith-body.png` (his goods without the Bracers of Defense AC
-    8). The list's sentence should say whether `squares-in-reach.png` was judged current.
-13. When `claude/attacks-of-opportunity` merges: the free attack's row (GAME-BUGS.md l.101), the patch notes' line
-    (l.247) and the release notes should be read together, and the rule wants a place in the guide.
-14. CHANGELOG.md, Unreleased: no entry for **#397** (the thri-kreen keeps its one painting on the creation screen
-    with no class picked, both games); FEATURES and RAVAGER say it.
-15. `release-notes/v2.20.0.md` has no line for **#398** (the sequel's thief skills and age in line with the
-    abilities) nor for **#399** (the sequel's own party starts with every spell slot; a level a kit empties but WIS
-    fills keeps its line on USE). Both have changelog entries. This round gave #399's first half a row in GAME-BUGS
-    and a line in the patch notes' sequel bugs, which the release notes' list of the sequel's bugs could follow.
-16. #400 (the trailer's third cut) has no changelog entry: `playtest/` only, as #394 and #396.
-17. CHANGELOG.md, Unreleased: no entry for **#401** (two more bugs of the original games fixed, in both games: a
-    spell's area laid over the squares creatures stand on, and View Character's EXP label), and no line in
-    `release-notes/v2.20.0.md`. `docs/view-character.png` shows the EXP line without its space, so it wants a
-    retake.
-18. `release-notes/v2.20.0.md` has no line for **#403** (thief gear in the sequel as in Shattered Lands; its Boots
-    20 to moving silently and its Gloves +3 10 to climbing walls). It has its changelog entry (CHANGELOG.md l.72).
-    The patch notes' line reads **[New]** after this round, not **[Fixed]** (Open for the owner, 8): the release
-    notes should follow whichever the owner keeps.
-19. Open at the last fetch and not in this branch's base: **#402** (the item box's damage dice kept clear of INFO,
-    both games), known here by its title alone.
-20. CHANGELOG.md, Unreleased: no entry for **#405** (the thri-kreen portrait's two folded arms restored, both
-    games); its play log and `reports/thri-kreen-portrait/` are its only record. #406 (the trailer's fourth cut) has
-    none either: `playtest/` only.
-21. **#404** has its changelog entry (CHANGELOG.md l.62-70) and no line in `release-notes/v2.20.0.md`, whose l.43
-    says "the four Bracers of Defense have redrawn icons": five now. The entry says "the Armorer and the
-    Salesperson": the sequel has several Salespersons and one of them sells the pair (ITEMS says "a Salesperson").
-    It says a saved sequel game's two sellers get the AC 8 pair; it does not say that such a game's magic bracers
-    stay the sequel's own (Open for the owner, 10). The patch notes' line for it is this round's, tagged
-    **[Changed]**.
+1. **#411** (open). One test fails with both games' files until it is merged (`tests/test_ravitems.py`,
+   `GameTests.test_trap_user_every_item`: its list of the Loader's steps lacks #402's `box_pictures`). The release
+   notes say so (l.80); once it is merged their sentence can read "All 3,705 tests pass with both games' files (the
+   window's too), and both games' patched copies are made with no problem."
+2. **The owner's online copy of the notes** is not in the repository. It wants the lines of
+   `release-notes/v2.20.0.md` listed [above](#the-release-notes-and-the-changelogs-missing-entries); the lead
+   mirrors them.
+3. **The sequel's gap list** (Open for the owner, 1). The release notes' last bullet says the sequel still lacks a
+   few small things and links RAVAGER's list of eight. If the owner accepts them, or the helper gets them, the
+   bullet and the list change together.
+4. **Pictures to take again**, each of which wants a play (none is on DEVELOPMENT.md's retake list):
+   `view-character.png` (the EXP line without the space #401 gave it), `kalzith.png` and `kalzith-body.png` (his
+   goods without the Bracers of Defense AC 8), `dicelog-readable.png` (the Tab line without the chance),
+   `squares-in-reach.png` (taken before the outfit colour rounds; the list's sentence should say whether it was
+   judged current), `semyon-escape.png` (to look at), `ravager-shop-panel.png`'s sequel panel (its icons).
+5. **Not played** (the release notes name them, l.85-87): the sequel's bracers on its people and in its two shops, a
+   belt's and the Gloves +3's bonus in the sequel's own lock and climbing rolls, the sequel's side of the spell
+   areas and the EXP line, most of the nine fixes found from the Enhanced list; Wake of the Ravager on Windows,
+   anything on macOS, and Dark Sun Recompiled on Windows in a person's hands.
+6. **When `claude/attacks-of-opportunity` merges**: the free attack's row (GAME-BUGS.md l.101), the patch notes'
+   line (l.247) and the release notes' "Six more bugs" bullet (l.57) should be read together, and the rule wants a
+   place in the guide.
+7. **Dark Sun Recompiled's speed on Windows** is in the release notes as measured (l.82) while its pull request
+   (darksun-recompiled #29) is open. When it merges, the notes' figures should be read against its pages.
+8. **CHANGELOG.md's release list**: 2.17.1 and older link the archive, so adding 2.20.0's line may conflict by a
+   line; DEVELOPMENT.md has a paragraph after the release steps on how the archive is kept (l.364-369).
+9. **This review's changelog entry** is not in the Unreleased section (the lead has its text, one for each
+   repository). The entry for #392 (CHANGELOG.md l.149) does not say that the Crystal Rod's row has its icon; this
+   review's entry does.
+10. **The patch notes' tags** for #403 (**[New]**) and for #404 with #407 (**[Changed]**) are this round's (Open for
+    the owner, 8 and 10). The release notes file neither as a fix, and should follow whichever the owner keeps.
 
 ## Checked and found correct
 
@@ -1460,43 +1606,63 @@ Files the 2.20.0 thread owns, not edited here but for one link.
   fixed colours; either way the sheet is older than the game.
 - DSCLOG2's "far block 768 bytes free" (DEVELOPMENT-INTERNALS), and the narrative figures of its build beyond the
   ones recomputed here.
-- How long the first start's build takes on Windows ("a few minutes" is the program's own text, not measured).
+- How long the first start's build takes on Windows, and the game's speed there: the release notes give what another
+  thread measured today on GitHub's Windows machines (l.82). The figures reached this round through the lead;
+  darksun-recompiled #29, which carries them, is open and was not read here. "A few minutes, once" in the pages is
+  the program's own text.
+- The owner's play on Windows (1.23): the owner's words of 29 November, passed on by the lead. What of the mod was
+  tried in it is not known here. This round ran nothing on Windows; GitHub's run of the tests that need no game
+  files, on the base's head, passed there (its `game-files` job skipped, the secret not being set).
+- The release notes' bullet on what was not played (l.87): this round's reading of four merges' own play logs
+  (#395's, #401's, #403's and #404's; #407 has none), not a list that was played against. That the release's play
+  came before #390 and #392 to #410 is from the order of the merges.
+- The release notes' lines added at the round's end: each is worded from its merge's changelog entry and the pages,
+  which were held against the code earlier in the round. None was played here.
 - darksun-recompiled's new changelog and status entries are written from its commits and the mod's play logs, not
   replayed.
 - Everything in the pages listed under Coverage as checked by script or search only.
 
 ## Tests and checks run
 
-On the branch's head, with both games' files:
+With both games' files (`/tmp/playtest/inst` and `/tmp/playtest/rav`; nothing of them is committed):
 
-- From `obsidian-edition/`: `DSUN_SL=/tmp/playtest/inst DSUN_WOTR=/tmp/playtest/rav python3 -m pytest
-  tests/test_doclinks.py tests/test_manual.py tests/test_patchnotes.py tests/test_kitpages.py
+- At the branch's head, from `obsidian-edition/`: `DSUN_SL=/tmp/playtest/inst DSUN_WOTR=/tmp/playtest/rav python3 -m
+  pytest tests/test_doclinks.py tests/test_manual.py tests/test_patchnotes.py tests/test_kitpages.py
   tests/test_ravkitpages.py tests/test_version.py tests/test_doccreatures.py tests/test_docicons.py
   tests/test_manualcheck.py tests/test_optionstable.py tests/test_ravgamebugs.py -q` (the brief's list): 82 passed,
-  1 skipped, 3,903 subtests passed.
-- The same with `tests/test_dsclog_room.py tests/test_dsclog2_room.py tests/test_release.py tests/test_unblock.py
-  tests/test_ravicons.py tests/test_ravitems.py tests/test_ravager.py tests/test_enhanced_fixes.py
-  tests/test_menu_paging.py tests/test_ravrestrict.py tests/test_ravthiefgear.py tests/test_ravgear.py
-  tests/test_kalzith.py tests/test_worldgear.py tests/test_shopstock.py` added (what the round's edits and the
-  merges' could reach; the last four are #404's): 282 passed, 8 skipped, 6,634 subtests passed.
-- The whole suite, from `obsidian-edition/` with the same two variables, `python3 -m pytest -q`: 3,542 passed, 158
-  skipped, 873,862 subtests passed, in about four and a half minutes. The skipped: 36 want tkinter, which this
-  Python 3.13 has not (the window's tests), and 122 want game files named by variables the brief did not set
-  (`DSUN_GPLDATA`, `DSUN_OBJECTS`, `DSUN_RESOURCE`, the player's `SEGOBJEX.GFF`, the retail picture archives).
-- From the mod's root: `DSUN_SL=/tmp/playtest/inst DSUN_WOTR=/tmp/playtest/rav python3 -m pytest
+  1 skipped (it wants `DSUN_RESOURCE`), 3,903 subtests passed.
+- At the head, from the mod's root: `DSUN_SL=/tmp/playtest/inst DSUN_WOTR=/tmp/playtest/rav python3 -m pytest
   obsidian-edition/tests/test_start_files.py`: 3 passed.
+- The whole suite, from `obsidian-edition/`, `python3 -m pytest -q`, at 2e57cb54 (the commits after it change pages,
+  the two manual pages made from them and this report, and no code). With the same two variables: 1 failed, 3,546
+  passed, 158 skipped, 873,864 subtests passed, in four and a half minutes. With the six the workflow's job sets
+  (`DSUN_SL`, `DSUN_EXE`, `DSUN_GPLDATA`, `DSUN_OBJECTS`, `DSUN_RESOURCE`, `DSUN_WOTR`): 1 failed, 3,668 passed, 36
+  skipped, 876,466 subtests passed, in five minutes. The one failure, in both runs, is
+  `tests/test_ravitems.py::GameTests::test_trap_user_every_item` (l.205): the test's list of the Loader's steps
+  lacks #402's `box_pictures`. This branch touches neither the test nor `ravager.py`; pull request #411 (open, one
+  line) mends it. The 36 skipped are the window's tests, for which this Python 3.13 has no tkinter.
+- The window's tests under Python 3.12, which has tkinter, with a display from `xvfb-run` and the six variables:
+  `xvfb-run -a /usr/bin/python3.12 -m unittest tests.test_find tests.test_journal tests.test_partyview
+  tests.test_quests tests.test_theme tests.test_viewer_options tests.test_viewer_settings`: 97 tests, OK. So of the
+  3,705 tests collected all pass but the one.
+- With no variable set, earlier in the round: 3,402 passed, 303 skipped; 267 more run with the six (1.22).
 - The generated pages written again (`python3 -m dsloader.manual`, `python3 -m dsloader.patchnotes`, `python3
   tools_index.py`): no change left to commit.
 - Both helpers assembled from source with nasm, to a scratch folder: `dos/DSCLOG.EXE` and `dos/DSCLOG2.EXE` are the
-  same bytes as the builds (DSCLOG2 again after #403; #404 to #406 did not touch either).
+  same bytes as the builds (DSCLOG2 after #403, both after #402, the last merge to touch either).
 - The items' pictures: the Loader's copies of both games made in a scratch folder, the generator run on them, and
-  its 286 pictures compared with `docs/items` byte for byte, at the final head: the 283 committed are the same, and
-  the three more are ones no page shows ([the new icons](#the-new-icons-392)).
-- The reviewer's own scripts (not in the repository): links and anchors, 8,800 checked, none broken; tables, 540
-  with 5,988 rows, none misshapen; 2,743 constants and module names the contributor pages cite, 27 not in the code
-  letter for letter, each explained under [8](#8-the-other-documentation).
+  its 286 pictures compared with `docs/items` byte for byte, after #407 (the last merge to touch a picture): the 283
+  committed are the same, and the three more are ones no page shows ([the new icons](#the-new-icons-392)).
+- The Loader's copy of the sequel built three ways in a scratch folder (the defaults; the new items off; no
+  Shattered Lands folder) and its item records read (Open for the owner, 9).
+- The reviewer's own scripts (not in the repository): links and anchors, 8,827 in the pages and 26 in the code, none
+  broken (the 13 it reports are the tests' own placeholders); tables, 540 with 5,993 rows, none misshapen; 2,771
+  constants and module names the contributor pages cite, 27 not in the code letter for letter, each explained under
+  [8](#8-the-other-documentation).
 - The comparison of 1.16, a scratch script on the harness of `tests/test_ravrestrict.py` (DSCLOG2's equip test in
   the emulator against `restrict.allowed`): 560 cases, 85 differ, the same after #403 and at the final head. A
-  second scratch script on that harness, for who the mod keeps from the sequel's leather bracers (Open for the
-  owner, 9).
+  second scratch script on that harness, for who the mod kept from the sequel's leather bracers before #407.
+- GitHub: the tests workflow's run on the base's head (fab30f6f) passed on Windows, without the games' files; its
+  `game-files` job skipped, its secret not being set. The state of pull request #411 was read at the round's end:
+  open.
 - No play in DOSBox was made. What a play would settle is under [Unverified](#unverified).
