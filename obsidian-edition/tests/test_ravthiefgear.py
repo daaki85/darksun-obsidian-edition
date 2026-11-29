@@ -2,7 +2,8 @@
 as in Shattered Lands (DSCLOG's PROBE_BELT and PROBE_ITEM_BOX's lines, the Loader's game.thief_skills_now and
 gear_skill): a worn belt 5 to picking pockets and opening locks in the game's own rolls (BELT_SITE) and on the
 inventory (TH_GEAR), a cloak 10 to hiding and boots 10 to moving silently there (no more than 95), the Cloak and
-Boots of Elvenkind 95 at least; and the item's box says so (IB_SKILLS). With DSUN_WOTR naming the player's Wake of
+Boots of Elvenkind 95 at least; and the item's box says so (IB_SKILLS). Two of the sequel's own do more (the
+user's): its Boots (power 147h, movement) 20 to moving silently, its Gloves +3 (type 42, in a hand) 10 to climbing. With DSUN_WOTR naming the player's Wake of
 the Ravager folder, the sequel's own cloaks, boots and belts are found by their types' +05h as IB_SKILLS reads it.
 Needs nasm and unicorn, else skipped."""
 
@@ -17,7 +18,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from dsloader import game, ravager, stealth  # noqa: E402
 import test_ravprotect as rp  # noqa: E402
-from test_ravprotect import BACK, COMBATANT, FOOT, GAME_DS, RING, SS, TSR, TYPES, WAIST, type_table  # noqa: E402
+from test_ravprotect import (BACK, COMBATANT, FOOT, GAME_DS, ITEMS, ITEM_SIZE, LEFT_HAND, RING, RIGHT_HAND, SS,  # noqa: E402
+                             TSR, TYPES, WAIST, type_table)
 
 try:
     from unicorn import Uc
@@ -29,6 +31,9 @@ ELVEN_CLOAK, ELVEN_BOOTS = ravager.mod_type(game.ELVEN_CLOAK_TYPE), ravager.mod_
 BOOTS = ravager.mod_type(game.SPEED_BOOTS_TYPE)
 CLOAK = ravager.mod_type(game.CLOAK_TYPE)
 ON = game.RULE_THIEF_TABLE
+RANGER_BOOTS = (BOOTS, FOOT, "ranger")  # (the sequel's Boots: worn on the feet, power 147h; any feet type will do here)
+GLOVES = 42
+RANGER_QUIET, GLOVES_CLIMB = ravager.RANGER_QUIET, ravager.GLOVES_CLIMB
 
 
 def panel(values, worn):
@@ -36,10 +41,15 @@ def panel(values, worn):
     VALUES the six (pick, lock, traps, silent, hide, climb) before what's worn."""
     out = list(values)
     slots = {slot: typ for typ, slot, _ in worn}
+    ranger = any(plus == "ranger" for _, _, plus in worn)
+    gloves = any(typ == GLOVES and slot in (RIGHT_HAND, LEFT_HAND) for typ, slot, _ in worn)
     for s in (0, 1):
         if WAIST in slots and out[s] < game.THIEF_MOST:
             out[s] = min(game.THIEF_MOST, out[s] + game.BELT_BONUS)
-    for s, slot, elven, bonus in ((3, FOOT, ELVEN_BOOTS, stealth.BOOTS_QUIET), (4, BACK, ELVEN_CLOAK, stealth.CLOAK_HIDE)):
+    if gloves and out[5] < game.THIEF_MOST:
+        out[5] = min(game.THIEF_MOST, out[5] + GLOVES_CLIMB)
+    quiet = RANGER_QUIET if ranger else stealth.BOOTS_QUIET
+    for s, slot, elven, bonus in ((3, FOOT, ELVEN_BOOTS, quiet), (4, BACK, ELVEN_CLOAK, stealth.CLOAK_HIDE)):
         if slots.get(slot) == elven:
             out[s] = max(out[s], stealth.ELVEN_HIDE_OUT if s == 4 else stealth.ELVEN_QUIET)
         elif slot in slots:
@@ -50,7 +60,15 @@ def panel(values, worn):
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
 class ThiefGearTests(unittest.TestCase):
     setUpClass = classmethod(rp.ProtectionTests.setUpClass.__func__)
-    machine = rp.ProtectionTests.machine  # (creature 0 wearing what's given, as combatant COMBATANT)
+
+    def machine(self, worn):
+        """ProtectionTests' (creature 0 wearing WORN, as combatant COMBATANT), a plus "ranger" the sequel's Boots
+        (power 147h, plus 0)."""
+        mu = rp.ProtectionTests.machine(self, [(t, s, 0 if p == "ranger" else p) for t, s, p in worn])
+        for n, (_, _, plus) in enumerate(worn):
+            if plus == "ranger":
+                mu.mem_write(ITEMS * 16 + n * ITEM_SIZE + 0x10, struct.pack("<H", 0x147))
+        return mu
 
     def test_numbers(self):
         """The handler's numbers are the Loader's: the bonuses, the most, the Elvenkind types and chances."""
@@ -62,6 +80,9 @@ class ThiefGearTests(unittest.TestCase):
         self.assertEqual(int(equs["ELVEN_CHANCE"]), stealth.ELVEN_HIDE_OUT)
         self.assertEqual((int(equs["ELVEN_CLOAK_TYPE"]), int(equs["ELVEN_BOOTS_TYPE"])), (ELVEN_CLOAK, ELVEN_BOOTS))
         self.assertEqual(int(equs["THIEF_MOST"]), game.THIEF_MOST)
+        self.assertEqual((int(equs["RANGER_QUIET"]), int(equs["GLOVES_CLIMB"])), (RANGER_QUIET, GLOVES_CLIMB))
+        self.assertEqual((int(equs["RANGER_BOOTS_POWER"]), int(equs["GLOVES_TYPE"])),
+                         (ravager.RANGER_BOOTS_POWER, ravager.GLOVES_TYPE))
 
     def belt_site(self, worn, skill, chance, rules=ON):
         """BELT_SITE (the game's thief skill routine's end) for COMBATANT wearing WORN: the chance it leaves."""
@@ -82,7 +103,10 @@ class ThiefGearTests(unittest.TestCase):
         belt = [(RING, WAIST, 0)]
         for worn, skill, chance, want in ((belt, 0, 40, 45), (belt, 1, 40, 45), (belt, 2, 40, 40), (belt, 6, 40, 40),
                                           (belt, 0, 93, 95), ([], 0, 40, 40), ([(CLOAK, BACK, 0)], 1, 40, 40),
-                                          ([(BOOTS, FOOT, 0), (RING, WAIST, 0)], 1, 10, 15)):
+                                          ([(BOOTS, FOOT, 0), (RING, WAIST, 0)], 1, 10, 15),
+                                          ([(GLOVES, RIGHT_HAND, 3)], 6, 50, 60), ([(GLOVES, LEFT_HAND, 3)], 6, 90, 95),
+                                          ([(GLOVES, RIGHT_HAND, 3)], 0, 50, 50), ([(GLOVES, BACK, 3)], 6, 50, 50),
+                                          (belt, 6, 50, 50), ([RANGER_BOOTS], 3, 50, 50)):
             with self.subTest(worn=worn, skill=skill, chance=chance):
                 self.assertEqual(self.belt_site(worn, skill, chance), want)
 
@@ -90,7 +114,8 @@ class ThiefGearTests(unittest.TestCase):
         """TH_GEAR: the inventory's six with what's worn, as the Loader counts them in Shattered Lands."""
         plain = [(RING, WAIST, 0), (CLOAK, BACK, 1), (BOOTS, FOOT, 0)]
         elven = [(ELVEN_CLOAK, BACK, 0), (ELVEN_BOOTS, FOOT, 0)]
-        for worn in ([], plain, elven, plain[:1], plain[1:2], elven[:1], [plain[0], elven[1]]):
+        for worn in ([], plain, elven, plain[:1], plain[1:2], elven[:1], [plain[0], elven[1]], [RANGER_BOOTS],
+                     [RANGER_BOOTS, (GLOVES, LEFT_HAND, 3)], [(GLOVES, RIGHT_HAND, 3), elven[0]], [(GLOVES, BACK, 3)]):
             for values in ((10, 20, 30, 40, 50, 60), (90, 94, 95, 88, 99, 70), (0, 0, 0, 0, 0, 0), (95, 95, 95, 95, 95, 95)):
                 with self.subTest(worn=worn, values=values):
                     mu = self.machine(worn)
@@ -105,28 +130,33 @@ class ThiefGearTests(unittest.TestCase):
 
     def box_line(self, mu, typ):
         """IB_SKILLS for type TYP (ES:BX its record): the line's text, or None."""
-        for name, value in dict(cs=TSR, ds=GAME_DS, ss=SS, esp=0x7FC, eflags=0x2, es=TYPES, ebx=typ * 15, esi=typ).items():
+        for name, value in dict(cs=TSR, ds=GAME_DS, ss=SS, esp=0x7FC, ebp=0x600, eflags=0x2, es=TYPES, ebx=typ * 15,
+                                esi=typ).items():
             mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
         mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
         mu.emu_start(TSR * 16 + self.sym["ib_skills"], TSR * 16 + 0xFFF0, count=1000)
         dx = mu.reg_read(r.UC_X86_REG_DX)
         if not dx:
             return None
-        text = bytes(mu.mem_read(TSR * 16 + dx, 40))
+        seg = struct.unpack("<H", mu.mem_read(TSR * 16 + self.sym["ib_seg"], 2))[0]
+        self.assertEqual(seg, TSR + self.sym["TAIL_PARAS"])  # (the lines are the tail's)
+        text = bytes(mu.mem_read(seg * 16 + dx, 40))
         return text[:text.index(0)].decode()
 
     def test_item_box(self):
         """The item box's line (DSCLOG's text) for a cloak, boots, a belt, the Cloak and Boots of Elvenkind (by
         where the type is worn: +05h); none for a ring."""
-        mu = self.machine([])
+        mu = self.machine([(BOOTS, FOOT, "ranger"), (BOOTS, FOOT, 0)])
         table = bytearray(type_table())
         table += bytes(max(0, (200 * 15) - len(table)))
         for typ, worn in ((150, 8), (151, 4), (152, 2)):
             table[typ * 15 + 5] = worn
         mu.mem_write(TYPES * 16, bytes(table))
-        for typ, want in ((150, "Hide +10"), (151, "Silent +10"), (152, "Pick +5, Lock +5"),
-                          (ELVEN_CLOAK, "Hide 90-95%"), (ELVEN_BOOTS, "Silent 95%"), (RING, None)):
-            with self.subTest(typ=typ):
+        for typ, item, want in ((150, 1, "Hide +10"), (151, 1, "Silent +10"), (152, 1, "Pick +5, Lock +5"),
+                                (151, 0, "Silent +20"), (GLOVES, 1, "Climb +10"),
+                                (ELVEN_CLOAK, 1, "Hide 90-95%"), (ELVEN_BOOTS, 1, "Silent 95%"), (RING, 1, None)):
+            with self.subTest(typ=typ, item=item):
+                mu.mem_write(SS * 16 + 0x606, struct.pack("<H", item))
                 self.assertEqual(self.box_line(mu, typ), want)
 
     @unittest.skipUnless(ravager.is_wotr_dir(os.environ.get("DSUN_WOTR")), "needs the sequel (DSUN_WOTR)")
@@ -138,7 +168,54 @@ class ThiefGearTests(unittest.TestCase):
             objects = gff.read_gff(f.read())
         types = ravager.mod_types_table(ravager.materialled_table(objects[ravager.TYPES_CHUNK]))
         self.assertEqual(types[28 * 15 + 5], 8)
+        self.assertEqual(types[44 * 15 + 5], 4)  # (the sequel's boots, its Boots' among them)
         self.assertEqual((types[ELVEN_CLOAK * 15 + 5], types[ELVEN_BOOTS * 15 + 5]), (8, 4))
+
+
+class LoaderGearTests(unittest.TestCase):
+    """The Loader's side (its hiding and moving silently rolls, stealth.turn, and its numbers, gear_skill and
+    thief_skills_now): the sequel's Boots add RANGER_QUIET to moving silently, its Gloves +3 in a hand GLOVES_CLIMB
+    to climbing walls; Shattered Lands' boots BOOTS_QUIET, and nothing to climbing."""
+
+    def setUp(self):
+        from dsloader import ravlog
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+        self.gd = object.__new__(ravlog.RavGameData)
+        self.worn = []
+        self.gd._worn = lambda creature: iter(self.worn)
+        self.gd.belt = True  # (the Loader sets it: DiceLog.set_rules)
+
+    def item(self, typ, slot, power=0):
+        rec = bytearray(game.ITEM_SIZE)
+        struct.pack_into("<H", rec, game.ITEM_TYPE, typ)
+        rec[game.ITEM_SLOT] = slot
+        rec[game.ITEM_POWER:game.ITEM_POWER + game.POWER_BYTES] = power.to_bytes(game.POWER_BYTES, "little")
+        self.worn.append((len(self.worn), bytes(rec), b""))
+
+    def test_boots(self):
+        self.item(44, game.FOOT)
+        self.assertEqual(self.gd.boots_quiet(0), stealth.BOOTS_QUIET)
+        self.worn[:] = []
+        self.item(44, game.FOOT, ravager.RANGER_BOOTS_POWER)
+        self.assertEqual(self.gd.boots_quiet(0), RANGER_QUIET)
+        self.assertEqual(self.gd.gear_skill(0, 3, 50), 70)
+        self.assertEqual(self.gd.gear_skill(0, 3, 80), 95)
+        self.worn[:] = []
+        self.item(44, 255, ravager.RANGER_BOOTS_POWER)  # (carried: nothing)
+        self.assertEqual(self.gd.gear_skill(0, 3, 50), 50)
+
+    def test_gloves(self):
+        self.assertEqual(self.gd.climb_gear(0), 0)
+        self.item(GLOVES, LEFT_HAND)
+        self.assertEqual(self.gd.climb_gear(0), GLOVES_CLIMB)
+        self.worn[:] = []
+        self.item(GLOVES, 255)
+        self.assertEqual(self.gd.climb_gear(0), 0)
+
+    def test_shattered_lands(self):
+        gd = object.__new__(game.GameData)
+        self.assertEqual((gd.boots_quiet(0), gd.climb_gear(0)), (stealth.BOOTS_QUIET, 0))
 
 
 if __name__ == "__main__":

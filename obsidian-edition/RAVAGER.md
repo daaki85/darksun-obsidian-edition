@@ -179,7 +179,10 @@ bigger character sheets) as it goes in (a game already running lists it from its
   beside them may hide and move silently, and then their next attack is from behind (a thief's, in
   melee with a light weapon, a backstab). The Cloak and Boots of Elvenkind work as they did: hidden
   95% of the time under the open sky (90% under a roof), silent 95%. Tyr's streets, the forest, the
-  Jann's desert, the Silt Sea islands and the clouds count as daylight.
+  Jann's desert, the Silt Sea islands and the clouds count as daylight. What's worn helps as in Shattered Lands:
+  a cloak 10 to hiding, boots 10 to moving silently, a belt 5 to picking pockets and opening locks (in the game's
+  own rolls too), each on the inventory's thief skills and in the item's box; the sequel's Boots (movement +6) add
+  20 to moving silently and its Gloves +3 10 to climbing walls.
 - **[Thieves as in AD&D](FEATURES.md#thief-skills-from-adds-table)** hold in the sequel too, as in Shattered
   Lands: the skills from the Player's Handbook's table, shown in the inventory, and the backstab (an
   Assassin's too).

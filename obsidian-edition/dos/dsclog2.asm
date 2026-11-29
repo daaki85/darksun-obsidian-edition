@@ -1943,6 +1943,7 @@ probe_item_box:
         les bx, [TYPES_PTR]             ; (DS: the game's)
         imul ax, si, TYPE_SIZE
         add bx, ax
+        mov [cs:ib_seg], cs             ; (the line's segment: the tail's for IB_SKILLS')
         call ib_charges                 ; (DX the line, or 0)
         or dx, dx
         jnz .draw
@@ -1965,7 +1966,7 @@ probe_item_box:
         push dword IB_COLOURS
         push ax                         ; y
         push word [bp - 0x0C]           ; x
-        push cs
+        push word [cs:ib_seg]
         push dx
         push dword [bp + 8]             ; the box's window
         call far [cs:ib_draw]
@@ -2103,8 +2104,9 @@ ib_charges_num  db '000000', 0          ; (a space, then the number, or the numb
 ; as SL's (IV_DRAW, IV_WHO). What differs from DSCLOG's: the sequel's records (sheets 42h bytes at
 ; DS:19C5h: its entity +0Eh, race +12h, classes +1Bh, levels +1Eh, saves +31h-35h; creatures 31h bytes
 ; at DS:19C9h: THAC0 +16h, DEX +1Ah), the character's number at +0B44h, the DEX tables (DS:084Ch, 0866h),
-; the thief tables (load + 449Bh:0, two more race rows: DEX limits at A0h, A8h, B0h); and the numbers are always the sheet's and the game's tables'
-; (the Loader's STATS, with equipment and effects, and a ranger's stealth aren't ported); and with
+; the thief tables (load + 449Bh:0, two more race rows: DEX limits at A0h, A8h, B0h); and the numbers are the
+; sheet's and the game's tables' with what's worn (THIEF GEAR's TH_GEAR: SL's numbers from the Loader's STATS; its
+; kits', effects' and a ranger's stealth aren't ported); and with
 ; ages the age in the row between the saves and STR, from the sheet (RULE_HI_AGING, below).
 IV_DRAW     equ -0x99           ; (from the patch) "lcall SEG:OFF" operand: the text routine
 IV_WHO      equ -0x8B           ; (from the patch) "mov ax,0370h" operand: the character number's selector
@@ -2262,10 +2264,9 @@ probe_char:
         SHARED_t_back
 
 ; C_THIEF: DSCLOG's, from the sequel's tables: the six thief skills shown (sheet ES:SI, creature
-; FS:DI, thief level AL): base + 4 a level + the race's adjustment + DEX's (before equipment and
-; effects); with Thieves as in AD&D (RULE_THIEF_TABLE) AD&D's average for the level +
-; the race's + Dark Sun's DEX adjustment, no more than THIEF_MOST, as the thief skill routine has them
-; (THIEF_SKILL).
+; FS:DI, thief level AL): base + 4 a level + the race's adjustment + DEX's; with Thieves as in AD&D
+; (RULE_THIEF_TABLE) AD&D's average for the level + the race's + Dark Sun's DEX adjustment, no more than
+; THIEF_MOST, as the thief skill routine has them (THIEF_SKILL); then what's worn (TH_GEAR; not effects).
 c_thief:
         push si
         mov dl, al
@@ -9652,8 +9653,8 @@ RP_CURES_END equ $
 ;   the off hand. Every other "no" of the routine (no such item, a thri-kreen's, the item's own flags)
 ;   leaves before this site (to 77561h), so AL 0 here is the classes' lists alone.
 ; - BELT_SITE (site 20) replaces "mov ax,si / pop di" (8C7C5h) at the end of the thief skill routine
-;   (8C647h; SL's 803B2h): SI the chance, DI the thief's combatant. 0 for a thief in armour that isn't
-;   light (THIEF_HEAVY).
+;   (8C647h; SL's 803B2h): SI the chance, DI the thief's combatant. A worn belt's bonus and the Gloves +3's
+;   (THIEF GEAR's BELT_BONUS), then the kits'; 0 for a thief in armour that isn't light (THIEF_HEAVY).
 ; - THIEF_REAR, called from MISSILE_REAR (5C99Fh, in the attack's set-up after its from behind, [BP-19h],
 ;   and backstab, [BP-21h], bytes; [BP-1Eh] the THAC0 both lower by 2; SI the attacker): a party thief in
 ;   armour that isn't light backstabs no more.
@@ -11762,7 +11763,10 @@ kit_table:
         movzx cx, cl
         shl cx, 2
         add bx, cx
-        movzx ax, byte [cs:bx + si]
+        push fs                         ; (the tables: the tail's)
+        call tail_fs
+        movzx ax, byte [fs:bx + si]
+        pop fs
         inc word [cs:kt_count]
         jmp .out
 .none:  xor ax, ax
@@ -11775,9 +11779,11 @@ kt_count dw 0                           ; (slots from a kit's table, for a look 
 ; seeker_slots; The Complete Ranger's Handbook's table, the owner's Table 51 past 13th), a Shinobi's (by
 ; thief level); a Justifier's at spell levels 1 to 3, by level 10 to 16 (and on: kits.JUSTIFIER_SLOTS, the
 ; owner's Table 46)
+section tail
 seeker_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0
              db 3, 2, 1, 0,  3, 2, 2, 0,  3, 3, 2, 1,  3, 3, 3, 1,  4, 4, 3, 1,  4, 4, 3, 2
 justifier_slots db 1, 0, 0, 0,  2, 0, 0, 0,  2, 1, 0, 0,  2, 2, 0, 0,  2, 2, 1, 0,  2, 2, 2, 0,  3, 2, 2, 0
+section image
 ; BEHIND_LEAST: (ADND_SLOTS's, SI the level's pointer) with SB_FEWER, AX (the slots) 1 fewer (0 kept);
 ; with SB_BEHIND, the level put back (SB_LEVEL), and AX 1 where none and the class's own level reaches
 ; spell level [BP+0Ch]: 2 x it - 1, 14 for the 7th (a cleric's; a 6th-level one only with AD&D's
@@ -15847,7 +15853,8 @@ prot_here:
 ; robe's plus, worn on the chest; 0 none); P_BOOTS (1 for the Boots of Speed on the feet); P_GIRDLE (1 the
 ; Girdle of Back Defense, 2 the Golden Girdle of Urnst, at the waist); P_AMULET (1 for the Amulet of Magic
 ; Resistance at the neck); P_GEAR (THIEF GEAR's bits: G_BELT anything worn as a belt, G_CLOAK as a cloak,
-; G_BOOTS on the feet, G_ELVEN_CLOAK and G_ELVEN_BOOTS the Cloak and Boots of Elvenkind so worn). All kept.
+; G_BOOTS on the feet, G_ELVEN_CLOAK and G_ELVEN_BOOTS the Cloak and Boots of Elvenkind so worn, G_RANGER_BOOTS
+; the sequel's Boots on the feet, G_GLOVES its Gloves +3 in a hand). All kept.
 prot_scan:
         pusha
         push es
@@ -15899,11 +15906,24 @@ prot_scan:
         jmp .g_done
 .g_feet:
         cmp al, FOOT_SLOT
-        jne .g_done
+        jne .g_hand
         or byte [cs:p_gear], G_BOOTS
-        cmp di, ELVEN_BOOTS_TYPE
+        cmp word [es:bx + ITEM_SPELL], RANGER_BOOTS_POWER
+        jne .g_elf
+        or byte [cs:p_gear], G_RANGER_BOOTS
+.g_elf: cmp di, ELVEN_BOOTS_TYPE
         jne .g_done
         or byte [cs:p_gear], G_ELVEN_BOOTS
+        jmp .g_done
+.g_hand:
+        cmp di, GLOVES_TYPE
+        jne .g_done
+        cmp al, RIGHT_HAND
+        je .g_glove
+        cmp al, LEFT_HAND
+        jne .g_done
+.g_glove:
+        or byte [cs:p_gear], G_GLOVES
 .g_done:
         cmp di, PROT_RING
         jne .cloak
@@ -16022,12 +16042,23 @@ prot_saves dw 0
 ; inventory's numbers (TH_GEAR); a cloak CLOAK_HIDE to hiding in shadows and boots BOOTS_QUIET to moving
 ; silently, no more than THIEF_MOST, and the Cloak and Boots of Elvenkind (the party transfer's: the mod's
 ; types, ravager.mod_type) make them ELVEN_CHANCE at least (the Loader rolls those two, stealth.turn, with
-; the same numbers: TH_GEAR shows them on the inventory); and the item's box says so (IB_SKILLS).
+; the same numbers: TH_GEAR shows them on the inventory); and the item's box says so (IB_SKILLS). Two of the
+; sequel's own do more (the user's, 2026-11-29): its Boots (the cluebook's Ranger Boots, movement +6: their power
+; RANGER_BOOTS_POWER, 147h) RANGER_QUIET to moving silently, not BOOTS_QUIET; Elovan's drake-claw Gloves +3 (its
+; GLOVES_TYPE, a weapon worn in a hand) GLOVES_CLIMB to climbing walls, in the game's rolls too (ravager.py's
+; RANGER_QUIET, GLOVES_CLIMB: the Loader's rolls and numbers).
 G_BELT         equ 1             ; (PROT_SCAN's P_GEAR)
 G_CLOAK        equ 2
 G_BOOTS        equ 4
 G_ELVEN_CLOAK  equ 8
 G_ELVEN_BOOTS  equ 16
+G_RANGER_BOOTS equ 32
+G_GLOVES       equ 64
+RANGER_BOOTS_POWER equ 327
+GLOVES_TYPE    equ 42
+RANGER_QUIET   equ 20
+GLOVES_CLIMB   equ 10
+CLIMB_SKILL    equ 6             ; (the game's skill number; C_VALS' 5)
 ELVEN_CLOAK_TYPE equ 121         ; (SL's 134, 135: ravager.mod_type)
 ELVEN_BOOTS_TYPE equ 122
 BELT_BONUS     equ 5             ; (game.BELT_BONUS)
@@ -16036,29 +16067,37 @@ BOOTS_QUIET    equ 10
 ELVEN_CHANCE   equ 95            ; (stealth.ELVEN_QUIET; ELVEN_HIDE_OUT, the cloak's under the open sky)
 TYPE_WORN_AT   equ 0x05          ; (an item type's: where it is worn, 8 a cloak, 4 the feet, 2 a belt; SL's +09h)
 ; BELT_BONUS (from BELT_SITE): AX (the chance; DI the thief's combatant, the routine's [BP+8] the skill) with
-; BELT_BONUS more for picking pockets (0) or opening locks (1) if the thief wears a belt. Others kept.
+; BELT_BONUS more for picking pockets (0) or opening locks (1) if the thief wears a belt, GLOVES_CLIMB more for
+; climbing walls with the Gloves +3 in a hand. Others kept.
 belt_bonus:
         cmp word [bp + 8], 1
-        ja .ret
+        jbe .scan
+        cmp word [bp + 8], CLIMB_SKILL
+        jne .ret
+.scan:  push dx
         push ax
         mov ax, di
         call fighter_creature
-        jc .none
-        push dx
         mov dx, ax
-        call prot_scan
-        pop dx
-        test byte [cs:p_gear], G_BELT
-        jz .none
         pop ax
+        jc .out
+        call prot_scan
+        cmp word [bp + 8], CLIMB_SKILL
+        je .climb
+        test byte [cs:p_gear], G_BELT
+        jz .out
         add ax, BELT_BONUS
-        inc word [cs:gear_count]
-        ret
-.none:  pop ax
+        jmp .count
+.climb: test byte [cs:p_gear], G_GLOVES
+        jz .out
+        add ax, GLOVES_CLIMB
+.count: inc word [cs:gear_count]
+.out:   pop dx
 .ret:   ret
 ; TH_GEAR (from C_THIEF): the inventory's thief skills (C_VALS: picking pockets, opening locks, traps, moving
 ; silently, hiding, climbing) of party member C_WHO with what it wears (TH_MORE each): a belt's BELT_BONUS, boots'
-; and a cloak's, as game.thief_skills_now and gear_skill count them. DS the game's; all kept.
+; and a cloak's, as game.thief_skills_now and gear_skill count them, and the Gloves +3's climbing. DS the game's;
+; all kept.
 th_gear:
         pusha
         mov dx, [cs:c_who]
@@ -16070,12 +16109,20 @@ th_gear:
         call th_more
         inc si
         call th_more
-        mov si, 3                       ; moving silently: boots
+        mov si, 3                       ; moving silently: boots (the sequel's Boots: RANGER_QUIET)
         mov cx, G_BOOTS | G_ELVEN_BOOTS << 8
         mov dl, BOOTS_QUIET
-        call th_more
+        test bl, G_RANGER_BOOTS
+        jz .quiet
+        mov dl, RANGER_QUIET
+.quiet: call th_more
         inc si                          ; hiding in shadows: a cloak
         mov cx, G_CLOAK | G_ELVEN_CLOAK << 8
+        mov dl, CLOAK_HIDE
+        call th_more
+        inc si                          ; climbing walls: the Gloves +3
+        mov cx, G_GLOVES
+        mov dl, GLOVES_CLIMB
         call th_more
         popa
         ret
@@ -16099,14 +16146,27 @@ th_more:
         mov al, THIEF_MOST
 .put:   mov [cs:c_vals + si], al
 .ret:   ret
-; IB_SKILLS (from PROBE_ITEM_BOX): DX the line for an item of type SI (ES:BX its record) that adds to thief skills
-; (DSCLOG's: the Cloak and Boots of Elvenkind's own, a cloak's, boots', a belt's), else 0. AL changed.
+; IB_SKILLS (from PROBE_ITEM_BOX): DX the line for item [BP+6] of type SI (ES:BX its record) that adds to thief
+; skills (DSCLOG's: the Cloak and Boots of Elvenkind's own, a cloak's, boots', a belt's; the sequel's Boots' and
+; Gloves +3's), else 0; IB_SEG the tail's (the lines are there). AX changed.
 ib_skills:
+        call ib_skill_line
+        or dx, dx
+        jz .ret
+        push fs
+        call tail_fs
+        mov [cs:ib_seg], fs
+        pop fs
+.ret:   ret
+ib_skill_line:
         mov dx, ib_elf_hide
         cmp si, ELVEN_CLOAK_TYPE
         je .ret
         mov dx, ib_elf_quiet
         cmp si, ELVEN_BOOTS_TYPE
+        je .ret
+        mov dx, ib_climb
+        cmp si, GLOVES_TYPE
         je .ret
         mov al, [es:bx + TYPE_WORN_AT]
         mov dx, ib_hide
@@ -16114,17 +16174,34 @@ ib_skills:
         je .ret
         mov dx, ib_quiet
         cmp al, 4
-        je .ret
+        jne .belt
+        push es                         ; (boots: the sequel's own, by their power)
+        push bx
+        les bx, [ITEMS_PTR]
+        imul ax, [bp + 6], ITEM_SIZE
+        add bx, ax
+        cmp word [es:bx + ITEM_SPELL], RANGER_BOOTS_POWER
+        pop bx
+        pop es
+        jne .ret
+        mov dx, ib_ranger_quiet
+        ret
+.belt:
         mov dx, ib_belt
         cmp al, 2
         je .ret
         xor dx, dx
 .ret:   ret
+ib_seg     dw 0
+section tail
 ib_hide    db 'Hide +10', 0     ; (DSCLOG's: the skills' short names, as the inventory's rows have them)
 ib_quiet   db 'Silent +10', 0
 ib_belt    db 'Pick +5, Lock +5', 0
 ib_elf_hide  db 'Hide 90-95%', 0
 ib_elf_quiet db 'Silent 95%', 0
+ib_ranger_quiet db 'Silent +20', 0
+ib_climb   db 'Climb +10', 0
+section image
 gear_count dw 0                 ; (bonuses given, for a look in play)
 
 ; PROBE_HP_BEST: DSCLOG's. INT VEC_HP_BEST replaces "mov cx,ax" (2 bytes; 95025h, SL's 87319h) after

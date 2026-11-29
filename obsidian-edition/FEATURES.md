@@ -1325,7 +1325,7 @@ shadows](PLAYER-GUIDE.md#hiding-in-shadows), the kits that hide their own way in
 How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab).
 
-**In Wake of the Ravager:** yes.
+**In Wake of the Ravager:** yes, the gear too; there the sequel's Boots (movement +6) add 20 to moving silently and its Gloves +3 10 to climbing walls.
 
 #### Picking pockets
 

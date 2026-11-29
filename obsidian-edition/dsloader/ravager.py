@@ -117,6 +117,12 @@ RULES_PORTED = (game.RULE_HP_BEST | game.RULE_HELMS | game.RULE_HELD | game.RULE
 # Helms: the sequel's two helm types, 55 (AC 0, hats too: only an item named Helm, its name 24h, counts
 # AC 1 with RULE_HELMS: DSCLOG2's PROBE_HELM_AC) and 56 (a Helm and the Helm of Domination: AC 1 of its own)
 HELM_TYPE, HELM_NAME, ITEM_NAME = 55, 0x24, 0x14
+# Two of the sequel's own items add more to thief skills than any boots or gloves (the user's, 2026-11-29: DSCLOG2's
+# THIEF GEAR, RavGameData.boots_quiet and climb_gear): its Boots (the cluebook's Ranger Boots, the power 147h on the
+# feet: movement +6) RANGER_QUIET to moving silently, where other boots add stealth.BOOTS_QUIET; Elovan's drake-claw
+# Gloves +3 (type 42, a weapon held in a hand) GLOVES_CLIMB to climbing walls.
+RANGER_BOOTS_POWER, RANGER_QUIET = 0x147, 20
+GLOVES_TYPE, GLOVES_CLIMB = 42, 10
 # and the mod's Bone Helm (its type the Loader's for SL's 117, which only it has: AC 1 with RULE_HELMS too,
 # DSCLOG2's BONE_HELM_TYPE; Shattered Lands' DSCLOG HELM_BONE)
 BONE_HELM_TYPE = 104  # (mod_type(117): GAME_TYPES + 117 - 115)
