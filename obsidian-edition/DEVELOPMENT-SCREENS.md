@@ -1849,7 +1849,8 @@ else the one in the Loader's `dosbox-x` folder (`dosboxx.bundled`: `dosbox-x.exe
 `dosbox-x` or `dosbox-x.app` elsewhere), which the release puts there for Windows (below).
 `soundfont` is a `.sf2` file. The order at a start (`launch._launch`, `launch.recompiled_now`): a
 recompiled program the command line names for this start (`--recompiled`, as Dark Sun Recompiled's
-picker hands its starts to the Loader: `RECOMPILED_NOW`, whatever the engine chosen); DOSBox-X chosen;
+picker hands its starts to the Loader: `RECOMPILED_NOW`, whatever the engine chosen); DOSBox-X chosen (GOG's
+DOSBox chosen skips the recompiled program too);
 the [recompiled program](README.md#dark-sun-recompiled) when it is found or remembered; DOSBox-X by
 default; GOG's DOSBox. For the sequel the recompiled program is taken only when it has the sequel's
 mod built (`build/ds2o`) or a release's `builder` folder to build it on first start

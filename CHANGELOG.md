@@ -69,6 +69,9 @@ Releases, newest first (2.12.0 and older in the archive):
   devourer lines. DEVELOPMENT's module map names every module (41 were missing) and DSCLOG2; the memory figures
   rebuilt. Duplicated glow lists and the sequel's thief and shop rules turned into links; play dates cut from
   player pages; the release's picture retake list completed.
+- **Changed: an engine chosen on the Options tab wins over a Dark Sun Recompiled program found** (same PR). GOG's
+  DOSBox chosen outright now skips a found recompiled program, as DOSBox-X chosen already did
+  (`launch.recompiled_now`, both games); a start the picker hands over with `--recompiled` is still the program's.
 
 **Entries missing from this section until now** (merged 2026-11-28/29 with no entry), each in short:
 - **Changed: the mod's magic items' icons redrawn** (#359, Codex's art). The named weapons' and worn
