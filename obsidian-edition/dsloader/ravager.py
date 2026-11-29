@@ -1022,6 +1022,12 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("camera_still", 0x200B7, bytes.fromhex("8b1e6d42"), _site(230, 4)),
     Patch("party_spread", 0x70DA6, bytes.fromhex("c606fa1300"), _site(231, 5)),
     Patch("party_gather", 0x6A823, bytes.fromhex("c606fa1300"), _site(232, 5)),
+    # The game's spreading of the party round its leader (SL's spread_room: DSCLOG2's SPREAD_ROOM 105 and
+    # SPREAD_END 106, the tail's): its "mov [bp-2],ds / mov [bp-4],ax" as the members' loop starts and its
+    # "cmp byte [bp+6],0" after it, the squares under a creature standing between squares kept meanwhile
+    # (Reyhan in the Roost: a member was drawn into him).
+    Patch("spread_room", 0x6A6F6, bytes.fromhex("8c5efe8946fc"), _site(105, 6)),
+    Patch("spread_room_end", 0x6A742, bytes.fromhex("807e0600"), _site(106, 4)),
     Patch("pace_pass", 0x21AB6, bytes.fromhex("9ab92b"), _site(233, 3)),
     Patch("pace_draw", 0x21AFA, bytes.fromhex("9a7814"), _site(234, 3)),
     # Shattered Lands' shadows cast by the walls, drawn into the floor (DSCLOG2's WALL SHADOWS): the

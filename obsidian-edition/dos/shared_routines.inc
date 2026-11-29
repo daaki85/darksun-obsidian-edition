@@ -1747,3 +1747,144 @@ framed:
         mov [ss:bx + 2], dx
         ret
 %endmacro
+
+; SPREAD_ROOM: the game's routine spreading the party round its leader (SL's 1587h:3109h, the sequel's
+; 46BD:002A: the 5 key, a load's and a fight's end's SPREAD_TICK, a fight's start) puts each member on the
+; first square of rings round the leader whose tile has no 40h (the walls', the furniture's, a figure's own
+; square). A creature standing between squares (Reyhan in the sequel's Roost, his feet on a square's corner)
+; marks only one of them, and a member put on the next one is drawn into him. SPREAD_MARK (AX the leader's
+; map record, as the routine has it) gives 40h, for the spreading, to every square whose middle is under 16
+; pixels across and down from a creature's feet (a thing 4 and on, not hidden, its draw entry's flag 4: the
+; creatures', not the walls' and furniture's), within SPR_NEAR of the leader, not the leader's own square and
+; not one with 40h already, noting each (SPR_MOST at most); SPREAD_UNMARK takes them off again once the members
+; are placed. A creature on a square's middle gives only that square, which it has marked already. The
+; helper's equs: SPR_THINGS (DS: the map records, SPR_STRIDE apart, SPR_COUNT of them, the feet's x and y at
+; +SPR_X), SPR_DRAW (DS: far pointer to the draw list, 8 bytes an entry), SPR_TILES (DS: far pointer to the
+; 128 x 98 tiles). All registers kept; the flags not.
+SPR_NEAR equ 8 * 16                      ; (the leader's rings looked at: 8 squares out)
+SPR_MOST equ 32
+%macro SHARED_spread_room 0
+spread_mark:
+        pushad
+        push es
+        push fs
+        mov word [cs:spr_count], 0
+        mov si, ax
+        mov ax, [si + SPR_X]
+        mov [cs:spr_lx], ax
+        mov ax, [si + SPR_X + 2]
+        mov [cs:spr_ly], ax
+        les di, [SPR_TILES]
+        mov ax, es
+        or ax, di
+        jz .out                         ; (no map)
+        lfs bx, [SPR_DRAW]
+        mov [cs:spr_draw], bx
+        mov si, SPR_THINGS + 4 * SPR_STRIDE
+        mov cx, SPR_COUNT - 4
+.thing: mov bx, [si + 1]
+        cmp bx, 0xFFFF
+        je .next                        ; (not drawn)
+        test byte [si], 0x80
+        jnz .next                       ; (hidden)
+        shl bx, 3
+        add bx, [cs:spr_draw]
+        test byte [fs:bx + 5], 4
+        jz .next                        ; (a wall's or furniture's)
+        mov ax, [si + SPR_X]
+        sub ax, [cs:spr_lx]
+        jns .x
+        neg ax
+.x:     cmp ax, SPR_NEAR
+        jae .next
+        mov ax, [si + SPR_X + 2]
+        sub ax, [cs:spr_ly]
+        jns .y
+        neg ax
+.y:     cmp ax, SPR_NEAR
+        jae .next
+        mov ax, [si + SPR_X]             ; (the columns (x - 8) / 16 to (x + 7) / 16, one or two)
+        sub ax, 8
+        sar ax, 4
+        mov dx, [si + SPR_X + 2]         ; (and the rows)
+        sub dx, 8
+        sar dx, 4
+        call .square
+        inc ax
+        call .square
+        inc dx
+        call .square
+        dec ax
+        call .square
+.next:  add si, SPR_STRIDE
+        loop .thing
+.out:   pop fs
+        pop es
+        popad
+        ret
+; .square: column AX, row DX, if under the creature's feet (both within 16 of its x and y, SI's record), on
+; the map, not the leader's, with no 40h and room in SPR_OFFS: given 40h, noted. AX, DX kept.
+.square:
+        pusha
+        mov bx, ax
+        shl bx, 4
+        add bx, 8
+        sub bx, [si + SPR_X]
+        add bx, 15
+        cmp bx, 31
+        jae .no                         ; (its middle 16 or more across)
+        mov bx, dx
+        shl bx, 4
+        add bx, 8
+        sub bx, [si + SPR_X + 2]
+        add bx, 15
+        cmp bx, 31
+        jae .no                         ; (... or up and down)
+        cmp ax, 128
+        jae .no
+        cmp dx, 98
+        jae .no
+        mov bx, [cs:spr_lx]
+        shr bx, 4
+        cmp bx, ax
+        jne .other
+        mov bx, [cs:spr_ly]
+        shr bx, 4
+        cmp bx, dx
+        je .no                          ; (the leader's own)
+.other: mov bx, [cs:spr_count]
+        cmp bx, SPR_MOST
+        jae .no
+        shl dx, 7
+        add dx, ax
+        add di, dx
+        test byte [es:di], 0x40
+        jnz .no
+        or byte [es:di], 0x40
+        shl bx, 1
+        mov [cs:spr_offs + bx], di
+        inc word [cs:spr_count]
+.no:    popa
+        ret
+
+spread_unmark:
+        pusha
+        push es
+        les di, [SPR_TILES]
+        mov cx, [cs:spr_count]
+        mov word [cs:spr_count], 0
+        jcxz .out
+        mov si, spr_offs
+.each:  mov di, [cs:si]
+        and byte [es:di], ~0x40
+        add si, 2
+        loop .each
+.out:   pop es
+        popa
+        ret
+spr_count dw 0
+spr_lx    dw 0
+spr_ly    dw 0
+spr_draw  dw 0
+spr_offs  times SPR_MOST dw 0
+%endmacro

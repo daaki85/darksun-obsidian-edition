@@ -1785,6 +1785,12 @@ ms_spend_s:
 dv_kill_s:
         push word dv_kill
         jmp tail_site
+spread_room_s:                          ; (the party spread round its leader: SPREAD_ROOM, the tail's)
+        push word spread_room
+        jmp tail_site
+spread_room_end_s:
+        push word spread_room_end
+        jmp tail_site
 section tail
 far_near_t:
         FAR_NEAR
@@ -5245,8 +5251,8 @@ site_table:
         dw wander_dmg                       ; 102 SITE_WANDER_DMG (85178h: a spell's share of damage, the kinds the creature is guarded from: a Wanderer's fire and cold)
         dw site_none                        ; 103 (none here)
         dw site_none                        ; 104 (none here)
-        dw site_none                        ; 105 (none here)
-        dw site_none                        ; 106 (none here)
+        dw spread_room_s                    ; 105 SITE_SPREAD_ROOM (6A6F6h: the party spread round its leader, the members' loop: a creature's squares kept)
+        dw spread_room_end_s                ; 106 SITE_SPREAD_END (6A742h: ... all placed, the marks taken off)
         dw site_none                        ; 107 (none here)
         dw site_none                        ; 108 (none here)
         dw site_none                        ; 109 (none here)
@@ -19043,35 +19049,68 @@ party_gather:
 
 ; SPREAD_TICK: (PROBE_SCROLL's, DS the game's) with SPREAD_DUE set, on the map, out of a fight, and
 ; the party still in one figure (IN_COMBAT 0): the game's 5 key's routine (46BD:002A, 6A6D1h, its
-; argument 1: the view drawn again) called, which spreads the members round the leader. All kept.
+; argument 1: the view drawn again) called, which spreads the members round the leader (SPREAD_CALL, the
+; tail's: room in the segment). All kept.
 spread_tick:
         cmp byte [cs:spread_due], 0
         je .ret
-        call on_map
+        push word spread_call
+        call tail_call
+.ret:   ret
+spread_due  db 0
+section tail
+spread_call:
+        push word on_map
+        call seg_call
         jne .ret
         pushad
         push ds
         push es
+        push gs
+        call seg_gs
         mov ax, ds
         sub ax, FS_SEG_GAP
         mov es, ax
         cmp word [es:0x19], 0
         jne .out                        ; (a fight: after it)
-        mov byte [cs:spread_due], 0
+        mov byte [gs:spread_due], 0
         cmp byte [IN_COMBAT], 0
         jne .out                        ; (spread already)
         mov ax, ds
         sub ax, SPREAD_STUB
-        mov [cs:spread_call + 2], ax
+        mov [cs:spread_far + 2], ax
         push word 1
-        call far [cs:spread_call]
+        call far [cs:spread_far]
         add sp, 2
-.out:   pop es
+.out:   pop gs
+        pop es
         pop ds
         popad
 .ret:   ret
-spread_due  db 0
-spread_call dw 0x2A, 0
+spread_far dw 0x2A, 0
+
+; SPREAD_ROOM (SHARED_spread_room; site 105, the tail's): the spreading routine's (46BD:002A, 6A6D1h) "mov
+; [bp-2],ds / mov [bp-4],ax" (6A6F6h; 6 bytes), AX the leader's map record, as its members' loop starts: the
+; stores made, and the squares under a creature standing between squares marked for it (SPREAD_MARK).
+; SPREAD_ROOM_END (site 106): its "cmp byte [bp+6],0" (6A742h; 4 bytes) once all are placed: the marks taken
+; off (SPREAD_UNMARK), the compare's flags into the INT's frame (MS_FLAGS).
+SPR_THINGS equ 0x67BB                   ; (the map records, 25h bytes each, the feet at +0Ah and +0Ch)
+SPR_STRIDE equ 0x25
+SPR_COUNT  equ 0x141
+SPR_X      equ 0x0A
+SPR_DRAW   equ 0x67B7
+SPR_TILES  equ 0x538
+spread_room:
+        mov [bp - 2], ds
+        mov [bp - 4], ax
+        call spread_mark
+        iret
+spread_room_end:
+        call spread_unmark
+        cmp byte [bp + 6], 0
+        jmp ms_flags
+        SHARED_spread_room
+section image
 
 ; STEADY PACE (SL's PROBE_PACE_PASS, PROBE_PACE_DRAW; DEVELOPMENT-SCREENS.md's Game speed). The map's
 ; frame (21A61h, SL's 1E8E4h) calls the step for everything (21E0:2BB9, which builds the list of what

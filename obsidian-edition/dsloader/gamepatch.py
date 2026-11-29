@@ -266,6 +266,9 @@ INVENTORY_FIGURE_SITE, INVENTORY_LOAD_SITE = NS_IMAGE + 128, NS_IMAGE + 129
 SMALL_FIGURE_SITE = NS_IMAGE + 130
 CREATION_PORTRAIT_SITE = NS_IMAGE + 131  # (the creation screen's full-length picture: the inventory's)
 MS_SPEND_SITE = NS_IMAGE + 132  # (a multi-shot cast cancelled after a shot spent: DSCLOG's MS_SPEND)
+# (the party spread round its leader: a creature standing between squares keeps them all, not only its
+# marked one, so no member is drawn into it: DSCLOG's SPREAD_ROOM; 133-137 held for other work)
+SPREAD_ROOM_SITE, SPREAD_END_SITE = NS_IMAGE + 138, NS_IMAGE + 139
 
 
 def _site(number: int, length: int) -> bytes:
@@ -951,6 +954,11 @@ PATCHES = (
     # ... and the end of the routine putting it in one figure, after a fight too (not after 6:
     # DSCLOG's SPREAD_GATHER)
     Patch("party_gather", 0x1DFE8, bytes.fromhex("c70668110000"), _site(GATHER_SITE, 6)),
+    # the game's spreading of the party round its leader (1587h:3109h: the 5 key, a load's and a fight's end's
+    # spread, a fight's start) took a square beside a creature standing between squares, drawing the member
+    # into it: the squares under any creature's feet kept for the spreading (DSCLOG's SPREAD_ROOM, the game's bug)
+    Patch("spread_room", 0x1DDA0, bytes.fromhex("8c5ef88946f6"), _site(SPREAD_ROOM_SITE, 6)),
+    Patch("spread_room_end", 0x1DF23, bytes.fromhex("837e0600"), _site(SPREAD_END_SITE, 4)),
     # the game's flip of its two screens (0980:5814): "mov ax,0A000h / cmp word [118Eh],0", where the
     # screen to show is set and the VGA not yet told; the combat log's panel put on it first, if it
     # is on the screen shown now (DSCLOG's FLIP_SITE: else the panel went from the screen at a flip)

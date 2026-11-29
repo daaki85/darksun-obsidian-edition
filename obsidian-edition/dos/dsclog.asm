@@ -13182,6 +13182,41 @@ spread_tick:
 .ret:   ret
 spread_due db 0
 
+; SPREAD_ROOM (SHARED_spread_room): the spreading routine's (1587h:3109h) "mov [bp-8],ds / mov [bp-0Ah],ax"
+; (1DDA0h; 6 bytes), AX the leader's map record, as its members' loop starts: the stores made, and the
+; squares under a creature standing between squares marked for it (SPREAD_MARK). SPREAD_ROOM_END: its "cmp
+; word [bp+6],0" (1DF23h; 4 bytes) once all are placed: the marks taken off (SPREAD_UNMARK), the compare's
+; flags into the INT's frame.
+SPR_THINGS equ 0x6694                   ; (the map records, 32 bytes each, the feet at +9 and +0Bh)
+SPR_STRIDE equ 32
+SPR_COUNT  equ 0x140
+SPR_X      equ 9
+SPR_DRAW   equ 0x6690
+SPR_TILES  equ 0x556
+spread_room:
+        mov [bp - 8], ds
+        mov [bp - 0x0A], ax
+        call spread_mark
+        iret
+spread_room_end:
+        call spread_unmark
+        cmp word [bp + 6], 0
+        pushf
+        push bp
+        mov bp, sp
+        push ax
+        mov ax, [bp + 2]
+        and ax, AMMO_FLAGS
+        and word [bp + 8], ~AMMO_FLAGS
+        or [bp + 8], ax
+        pop ax
+        pop bp
+        popf
+        iret
+        SHARED_spread_room
+site_held:
+        iret
+
 ; MOUSE_SET: "mov word [0A12Dh],0" (2A912h; 6 bytes) just after the game gives the mouse its
 ; ranges (the screen's 320 by 200), as its screens start. A video mode set leaves the driver's
 ; pointer in the middle of its 640 across, which these ranges put at the right edge (318, 100):
@@ -19820,6 +19855,8 @@ MOUSE_SET equ NS_IMAGE + 45     ; 2A912h: the mouse given its ranges (MOUSE_SET)
 MOUSE_INIT equ NS_IMAGE + 46    ; 356F5h: the mouse driver reset, at the game's start (MOUSE_INIT)
 SPREAD_SITE equ NS_IMAGE + 48   ; 692CEh: a game loaded, the party in one figure (SPREAD_LOAD)
 GATHER_SITE equ NS_IMAGE + 55   ; 1DFE8h: the party put in one figure, at a fight's end too (SPREAD_GATHER)
+SPREAD_ROOM_SITE equ NS_IMAGE + 138 ; 1DDA0h: the party spread round its leader, the members' loop (SPREAD_ROOM)
+SPREAD_END_SITE equ NS_IMAGE + 139  ; 1DF23h: ... all placed (SPREAD_ROOM_END)
 FLIP_SITE equ NS_IMAGE + 56     ; 14444h: the game's flip of its two screens, the new one about to show (FLIP_SITE)
 WW_SITE   equ NS_IMAGE + 57     ; 7617Dh: a one-target spell's damage starting (WW_GATE)
 ENL_SITE  equ NS_IMAGE + 58     ; 7C246h: a melee hit's damage made bigger by Enlarge (ENL_SITE)
@@ -20021,6 +20058,13 @@ site_tab:
         site NS_IMAGE + 130, small_figure
         site NS_IMAGE + 131, creation_portrait
         site NS_IMAGE + 132, ms_spend
+        site NS_IMAGE + 133, site_held     ; (133 to 137 held for the attacks of opportunity's sites)
+        site NS_IMAGE + 134, site_held
+        site NS_IMAGE + 135, site_held
+        site NS_IMAGE + 136, site_held
+        site NS_IMAGE + 137, site_held
+        site SPREAD_ROOM_SITE, spread_room
+        site SPREAD_END_SITE, spread_room_end
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
