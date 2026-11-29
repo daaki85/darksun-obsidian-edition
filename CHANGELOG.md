@@ -66,7 +66,7 @@ the Salesperson sell Bracers of Defense AC 8 in place of the plain leather brace
 stay leather (so selling them is no fortune). In Shattered Lands Kalzith wears and sells the AC 8 pair. Every pair
 is priced as the *Dungeon Master's Guide* has them, 3,000 a point of AC (was 5,000). New pictures: the AC 8 pair's
 laced leather cuffs, and the sequel's plain leather bracers drawn the same, still. A saved sequel game's Armorer and
-Salesperson get the AC 8 pair beside their leather one; Kalzith's comes in a new game (played:
+Salesperson get the AC 8 pair beside their leather one; Kalzith's comes in a new game (played in both games:
 playtest/logs/2026-11-29-leather-bracers.md).
 
 **Thief-skill gear in Wake of the Ravager** (branch `claude/ravager-thief-skill-items`). The owner found the items
