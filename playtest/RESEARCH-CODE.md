@@ -232,3 +232,21 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   as DSCLOG2 waits (0.04 s), where DOSBox's USE screen keeps it 0.18 s more. Timing tools for it: `ravmsgtime.py`
   (rav.pid pointed at the program's pid, `BBOX=65,112,255,142` for its 320x240 window at 0,0).
 - **`ravroute.py TX TY`** walks the sequel's leader over any distance by the live walk grid (press 6 first).
+- **Helper code only the Loader reaches needs a run with the Loader attached** (2026-11-29,
+  logs/2026-11-29-recompiled-sewers.md): darksun-recompiled's converge run plays headless, without the
+  Loader, so a load of a save on the program with the dice log attached can stop on "no function at
+  B6BCD" and the like. Relift from that run's misses (`tools/find_funcs.py`, `tools/lift.py`, `cmake
+  --build`), load again, and repeat until a load says none; then `tools/entries.sh save build/ds1o <mod>`.
+  The dsun.log's "sent on to B010:xxxx, inside a function" lines that stay after a relift are left to a
+  caller's resume block and are harmless.
+- **A hang: find the loop, then compare memory with DOSBox at the same step.** `gdb -p PID -batch -ex
+  "thread 2" -ex "bt 14"` names the lifted functions on the game thread (their names are the original
+  linear addresses); the CPU's registers are the raw bytes at `&g_cpu_state` (ax +0, bx +4, cx +8, dx +12,
+  si +16, di +20, bp +24, sp +28, cs +32, ds +34, es +36, ss +38; the guest memory's host pointer at +48), and
+  a `watch -l` on that pointer + a linear address catches the lifted code that writes a guest byte (the
+  Loader's own writes go through /proc and don't trip it). Try the plain game too (`DS_GAME=ds1`, `--build
+  build/ds1`, no `--cd`): a hang there is in the translated game, not the helper. The grate hang was the
+  game reading a null animation pointer and walking the interrupt table; under DOS the table's contents
+  end the walk, on the program they never did (recompiled #27 changed the unused vectors' segment).
+- **The sequel's `ravclick.py` needs DOSBox's window at 640x480**: a DOSBox window resized to 320x240 (to
+  match the program's) makes every click land in the wrong place.
