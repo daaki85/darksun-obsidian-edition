@@ -3,7 +3,7 @@
 # (his figure's square found from memory: his feet less 16), Talk, 1, the box clicked through, 1, the box.
 cd "$(dirname "$0")"
 . ./env.sh
-W=$(xdotool search --class dosbox | head -1)
+W=$(xdotool search $WINQ | head -1)   # (DOSBox, or the program with PT_TARGET=recomp)
 P=$(timeout 10 python3 -c "
 import os, struct; HERE = os.getcwd(); __file__ = os.path.join(HERE, 'live.py'); exec(open(__file__).read())
 cx, cy = struct.unpack('<HH', g.read(ds*16 + 0x1178, 4))
