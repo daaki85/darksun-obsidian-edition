@@ -60,8 +60,9 @@ Releases, newest first (2.12.0 and older in the archive):
 ## Unreleased (branch `obsidian-edition`)
 
 **Docs: the manual caught up with 2026-11-29's changes** (branch `claude/manual-tonights-changes`). FEATURES'
-outfits paragraph no longer says the sequel's figures lack the worn gear; the outfit gallery notes that its
-Inixhide, Boots of Speed and Deepbiter glint fire in its pictures but green in the game since the recolour.
+outfits paragraph no longer says the sequel's figures lack the worn gear; the outfit gallery's ten magic gear
+loops re-rendered (`prototypes/magicgearreview.py`, fixed for `files.find_file`), so Inixhide, the Boots of Speed
+and Deepbiter glint green as their icons, on today's outfits; the one DOSBox capture is marked as older.
 
 **Fixed: Wake of the Ravager on Dark Sun Recompiled** (branch `claude/ravager-recompiled-graphics`, #346). The
 sequel stopped at its first map loop on the recompiled program (a stack overflow at load, from DSCLOG2's
