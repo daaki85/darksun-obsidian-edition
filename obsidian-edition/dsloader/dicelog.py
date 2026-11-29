@@ -2050,13 +2050,10 @@ class DiceLog:
         read from the BIOS keyboard buffer (keywatch.py): the game has no use for R."""
         if self.game is None:
             return []
-        pressed = [key for key in self._keys.take(self.game.guest)
-                   if key in (keywatch.KEY_R, keywatch.KEY_SHIFT_R)]
+        pressed = self._keys.pressed(self.game.guest, (keywatch.KEY_R, keywatch.KEY_SHIFT_R), now)
         if not pressed or not self.show_squares or self.tsr_hdr is None:
             return []
         if self.game._word(quicksave.SCREEN_IS) != quicksave.ON_MAP or not self.game.in_combat():
-            return []
-        if len(pressed) % 2 == 0:  # (pressed twice between two looks: as it was)
             return []
         self.squares_shown = not self.squares_shown
         _remember({"squares_shown": self.squares_shown})

@@ -1091,8 +1091,11 @@ squares in the floor pass.
   keys](HOW-THE-GAME-WORKS.md#the-games-keys): the map's and the fight's at DSUN.EXE 1BC5Bh, 26
   keys; the map's second at 71C1Bh, overlay 4272h, 33 keys; and its letters' jump table at
   71BE3h, c to v), and pressed in the game it did nothing to see. A key the game does use is
-  counted by DSCLOG instead and taken from the game (L, T, S, F5, F9). Two presses between two
-  looks leave things as they were.
+  counted by DSCLOG instead and taken from the game (L, T, S, F5, F9). **A held R is one press**
+  (`KeyWatch.pressed`): an R seen within `HELD` (0.6 s) of the last R seen is the keyboard's own
+  repeat, which DOSBox-X puts in the buffer about ten times a second; any number of Rs in one look
+  are one press too. Before 2026-11-29 each look with an odd number of Rs flipped the squares, and a
+  held R in Wake of the Ravager on DOSBox-X flipped them five times on one turn.
 
 Tests: `tests/test_squares.py` (the rules on a made-up walk map, the bitmap, the upkeep),
 `tests/test_squares_drawing.py` (`TINT_PASS` in the emulator: the crosses, the clip, the rings'

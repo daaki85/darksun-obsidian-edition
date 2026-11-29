@@ -1887,12 +1887,10 @@ class RavDiceLog(dicelog.DiceLog):
         buffer: keywatch.py; the sequel's map keys, its table at 1F091h, have no R), on DSCLOG2's SQUARES."""
         if self.game is None:
             return []
-        pressed = [key for key in self._keys.take(self.game.guest) if key in (keywatch.KEY_R, keywatch.KEY_SHIFT_R)]
+        pressed = self._keys.pressed(self.game.guest, (keywatch.KEY_R, keywatch.KEY_SHIFT_R), now)  # (held: once)
         if not pressed or not self.show_squares or not self._fight_keys_helper():
             return []
         if self.game._word(quicksave.SCREEN_IS) != quicksave.ON_MAP or not self.game.in_combat():
-            return []
-        if len(pressed) % 2 == 0:  # (pressed twice between two looks: as it was)
             return []
         self.squares_shown = not self.squares_shown
         dicelog._remember({"squares_shown": self.squares_shown})
