@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 DOS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos")
 SEGMENT = 0x10000
 SEGMENT_MARGIN = 256    # bytes of the segment kept free (2026-11-27: 336 on the test branch, 640 here)
-UMB_MARGIN = 32         # paragraphs of upper memory kept free (2026-11-27: 86 on the test branch)
+UMB_MARGIN = 32         # paragraphs of upper memory kept free, of UMB_ROOM: the room the Loader really gets (Daaki, 2026-11-29)
 # Names a Python module and DSCLOG2 both have for different things (kept, but not compared)
 NOT_THE_SAME = {("ravlog", "SH_LEVELS"),     # (a header offset there; DSCLOG2's is the sheet's levels)
                 ("ravarrows", "KNOWN_SEG")}  # (the load segment's + there; DSCLOG2's is DS less it)

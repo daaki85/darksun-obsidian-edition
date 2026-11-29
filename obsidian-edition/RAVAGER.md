@@ -163,7 +163,7 @@ which bugs of its own are mended. Below is only what is different in the sequel.
   creation](FEATURES.md#psionic-powers-at-creation)** are picked in the sequel too, in place of its own
   grants (a new 7th-level preserver's ten spells, some at random, and a psionicist's fixed eighteen powers).
   With the Loader, **DONE** opens **CHOOSE A SPELL** for as many as the game would have given, level by
-  level, then **PICK A PSIONIC POWER**. **EXIT** leaves the rest to the game, and **EDIT** keeps the powers
+  level, then **PICK A PSIONIC POWER**, then any weapon specs, one window at a time. **EXIT** leaves the rest to the game, and **EDIT** keeps the powers
   of a member whose classes and disciplines stay.
 - **[A level cap by XP](FEATURES.md#level-cap-by-xp)** of its own in the sequel: **5,625,000 XP**, shared between a
   character's classes as Shattered Lands' 749,999 is, in place of the game's stop at 15th. Levels go past

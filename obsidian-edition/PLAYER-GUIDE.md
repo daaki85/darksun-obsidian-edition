@@ -94,10 +94,10 @@ life](#quality-of-life).
 On the main menu choose **CREATE CHARACTERS**, right-click an empty slot and
 choose **NEW**, then set race, classes, sphere and alignment, roll, and press
 **DONE**. [Choosing a kit](KITS.md#choosing-a-kit) walks through the panel,
-the mod's **KIT** page among it (the **KITS** button). After DONE a warrior (and a Swashbuckler, Battle Mage, Crusader or Mind Warrior) picks its weapon specs
-([weapon specialization](#weapon-specialization-and-attacks)), as a preserver
-picks its spells, and every character then picks its psionic powers
-([features](FEATURES.md#psionic-powers-at-creation)). A party has one to four characters, all good or neutral.
+the mod's **KIT** page among it (the **KITS** button). After DONE a preserver picks its spells, every
+character its psionic powers ([features](FEATURES.md#psionic-powers-at-creation)), and a warrior (and a
+Swashbuckler, Battle Mage, Crusader or Mind Warrior) its weapon specs
+([weapon specialization](#weapon-specialization-and-attacks)), in that order, one window at a time. A party has one to four characters, all good or neutral.
 
 ### Ability scores
 

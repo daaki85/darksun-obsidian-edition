@@ -66,8 +66,9 @@ while image[at]:
     at += 3
 print('vectors in the table: %d, %s' % (vectors, 'all at their handlers' if vectors_ok else 'see above'))
 # (SEG_MOVE's two tables of the game's, seg_space and area_space, sit between the names and the kits'
-# names: the game fills them as it runs, so they aren't compared)
-for name, end in (('kit_names', 'tail_end'),):
+# names: the game fills them as it runs, so they aren't compared; nor are SCR_KEEP's two XMS move blocks at the
+# tail's end, scr_to and scr_from, which the helper fills with its handle and the page shown)
+for name, end in (('kit_names', 'scr_to' if 'scr_to' in sym else 'tail_end'),):
     lo, hi = sym[name][1], sym[end][1]
     same = mem[tail_seg * 16 + lo:tail_seg * 16 + hi] == image[tail_paras * 16 + lo:tail_paras * 16 + hi]
     bad += not same

@@ -129,6 +129,9 @@ LBL_H_MOST equ 11
 LBL_MASK   equ LBL_ROW * LBL_H_MOST
 LBL_SIZE   equ 8 + LBL_MASK         ; (the ink's mask; the edge's is worked out: LP_VROW)
 lbl_slots times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's +1834:+1838)
+LOOK_FULL_SIZE equ 700
+look_full times LOOK_FULL_SIZE db 0 ; (LOOK_FULL_OFF's, a buffer here too: with the segment shorter since
+                                    ;   the header's room took code, the HLT at CS:FFF0 needs it)
 tail_tables:
 section tailz follows=tail vfollows=tail align=16     ; (then its buffers, zeros in the file: the same segment)
 tailz_start:
@@ -267,7 +270,555 @@ tick_off   dw ticks             ; +356 offset of TICKS in the tail (TAIL_SEG), a
                                 ;      as its timer struck (PROBE_TICK), TICK_SLOTS records of TICK_SIZE bytes
 tick_seq   dw 0                 ; +358 records taken, counted: the newest in slot (TICK_SEQ - 1) mod TICK_SLOTS
                                 ;      (the Loader's freeze report, freeze.py)
-        times 1814 - ($ - hdr) db 0 ; (DSCLOG's fields +360 to +1813: none of them here yet, zero)
+
+; CODE IN THE HEADER'S ROOM: +360 to +1813 are DSCLOG's fields, none of them the sequel's, so the
+; Loader never writes there (its writes to DSCLOG2 go through ravlog.ReadOnlyGuest, which drops all but
+; the fields a ported feature names). The room holds routines rather than zeros: segment room for the
+; next port. A field DSCLOG2 gains in this range takes their place (move one of them back out).
+
+; SPEC_OF_SHEET: DL the skill with item type SI of the character whose sheet is at ES:BX (DSCLOG's, on
+; the sequel's sheet: the race +12h, the classes +1Bh, their levels +1Eh): SPEC_NONE (no kinds chosen),
+; SPEC_PLAIN (not this kind; a dual-classed warrior whose warrior class isn't back yet), SPEC_EXPERT (a
+; ranger's, with no fighter or gladiator class; and every ranger's with the bow, chosen or not, but a
+; Seeker's), SPEC_SPECIAL, SPEC_MASTER (a fighter's own kind, the first, from 5th level; a Myrmidon's
+; second too), SPEC_GRAND (9th). With the kits (KITS): a Battle Mage's, Crusader's or Mind Warrior's
+; chosen kind SPEC_EXPERT; a Justifier's expertise SPEC_SPECIAL. Others kept.
+spec_of_sheet:
+        push ax
+        push cx
+        push si
+        mov dl, SPEC_NONE
+        call spec_any
+        jz .ret
+        mov al, KIT_BATTLE_MAGE ; (a Battle Mage who has changed class: its weapon spec the kit's
+        call kit_has            ; alone, nothing while it sleeps, expertise when awake)
+        jne .kinds
+        cmp word [es:bx + SH_CLASSES + 1], 0
+        je .kinds
+        call kit_is
+        mov dl, SPEC_NONE
+        jne .out
+        mov dl, SPEC_PLAIN
+        call spec_kind
+        push ax
+        push si
+        xor si, si
+        call spec_get
+        cmp cl, al
+        pop si
+        pop ax
+        jne .out
+        mov dl, SPEC_EXPERT
+        jmp .out
+.kinds: mov dl, SPEC_PLAIN
+        call spec_kind
+        or cl, cl
+        jz .ret
+        xor si, si
+.slot:  call spec_get
+        cmp al, cl
+        je .found
+        inc si
+        cmp si, SPEC_ALL
+        jb .slot
+        cmp cl, BOW_KIND        ; (not chosen: a ranger's bow all the same, but a Seeker's)
+        jne .ret
+        call kit_is_b
+        db KIT_SEEKER
+        je .ret
+        xor si, si
+.rbow:  mov al, [es:bx + si + SH_CLASSES]
+        or si, si               ; (a human's earlier classes once the first's level has passed theirs)
+        jz .ron
+        cmp byte [es:bx + SH_RACE], CU_HUMAN
+        jne .ron
+        mov ah, [es:bx + si + SH_LEVELS]
+        cmp ah, [es:bx + SH_LEVELS]
+        jae .rnext
+.ron:   cmp al, 13
+        jb .rnext
+        cmp al, 16
+        ja .rnext
+        mov dl, SPEC_EXPERT
+        jmp .out                ; (expertise, a Justifier's too: its chosen weapon spec's alone
+                                ;   becomes specialization)
+.rnext: inc si
+        cmp si, 3
+        jb .rbow
+        jmp .ret
+.found: mov dl, SPEC_EXPERT
+        mov [cs:spec_found], cl ; (the kind + 1: a Myrmidon's polearm)
+        xor ax, ax              ; AH a fighter or gladiator, AL any warrior, CH the fighter level
+        xor ch, ch
+        push si
+        xor si, si
+.class: mov cl, [es:bx + si + SH_CLASSES]
+        or si, si               ; a human's earlier classes (dual-classed) count only once the
+        jz .on                  ; first's level has passed theirs
+        cmp byte [es:bx + SH_RACE], CU_HUMAN
+        jne .on
+        push ax
+        mov al, [es:bx + si + SH_LEVELS]
+        cmp al, [es:bx + SH_LEVELS]
+        pop ax
+        jae .next
+.on:    cmp cl, CU_FIGHTER
+        jne .glad
+        mov ax, 0x0101
+        mov ch, [es:bx + si + SH_LEVELS]
+.glad:  cmp cl, CU_GLADIATOR
+        jne .ranger
+        mov ax, 0x0101
+.ranger:
+        cmp cl, 13
+        jb .next
+        cmp cl, 16
+        ja .next
+        mov al, 1
+.next:  inc si
+        cmp si, 3
+        jb .class
+        pop si
+        or al, al
+        jnz .warrior
+        mov dl, SPEC_PLAIN      ; (a warrior class not back yet)
+        call kit_is_b           ; (a Battle Mage's expertise, a Crusader's, a Mind Warrior's)
+        db KIT_BATTLE_MAGE
+        je .expert
+        call war_kit_is
+        jne .ret
+.expert:
+        mov dl, SPEC_EXPERT
+        jmp .ret
+.warrior:
+        or ah, ah
+        jz .ret                 ; (a ranger's: expertise)
+        mov dl, SPEC_SPECIAL
+        or si, si
+        jz .master              ; (a fighter's first kind goes on to mastery)
+        or ch, ch
+        jz .ret                 ; (a gladiator's: specialization)
+        call kit_is_b           ; (a Myrmidon's polearm too, by its fighter level)
+        db KIT_MYRMIDON
+        jne .later
+        cmp byte [cs:spec_found], MYRM_POLEARM + 1
+        je .master
+.later: sub ch, 12              ; (a fighter's other, its pick at 13th: mastery at 17th, grand mastery at
+        jbe .ret                ;   21st, as the first's 1st, 5th, 9th; the owner's 2026-11-26)
+.master:
+        cmp ch, MASTERY
+        jb .ret
+        mov dl, SPEC_MASTER
+        cmp ch, GRAND_MASTERY
+        jb .ret
+        mov dl, SPEC_GRAND
+.ret:   cmp dl, SPEC_EXPERT     ; (a Justifier's expertise with its chosen weapon spec: specialization)
+        jne .out
+        call kit_is_b
+        db KIT_JUSTIFIER
+        jne .out
+        mov dl, SPEC_SPECIAL
+.out:   pop si
+        pop cx
+        pop ax
+        ret
+
+; FIG_OF: the shadow of thing BX, its draw list entry ES:DI (DS the game's, FS the far block)
+fig_of:
+        call fig_alive
+        jnc .no
+        imul bx, bx, THING_SIZE
+        add bx, MAP_THINGS
+        test byte [bx], 0x80
+        jnz .no                         ; (not drawn)
+        mov si, [bx + 0x10]             ; its picture's slot
+        cmp si, CACHE_MOST
+        jae .no
+        cmp si, [CACHE_LAST]
+        jae .no
+        mov al, [es:di + 5]
+        mov [cs:fg_mirror], al
+        test al, 0x20
+        jz .fixed
+        mov ax, [es:di]
+        movzx dx, byte [bx + 7]
+        sub ax, dx
+        sub ax, [cs:cam_x]
+        mov [cs:fg_x], ax
+        mov ax, [es:di + 2]
+        sub ax, [bx + 8]                ; (its height off the ground left out: the shadow is on it)
+        sub ax, [cs:cam_y]
+        mov [cs:fg_y], ax
+        jmp .frame
+.fixed: mov ax, [bx + 3]
+        sub ax, [cs:cam_x]
+        mov [cs:fg_x], ax
+        mov ax, [bx + 5]
+        sub ax, [cs:cam_y]
+        mov [cs:fg_y], ax
+.frame: movzx ax, byte [bx + 0x12]
+        mov [cs:fg_frame], ax
+        mov ax, [cs:fg_x]               ; (none of its shadow where the floor was drawn: nothing to do)
+        cmp ax, [cs:clip_x1]
+        jg .no
+        add ax, FS_MOST + FS_RIGHT
+        cmp ax, [cs:clip_x0]
+        jl .no
+        mov ax, [cs:fg_y]
+        cmp ax, [cs:clip_y1]
+        jg .no
+        add ax, FS_MOST + FS_DOWN
+        cmp ax, [cs:clip_y0]
+        jl .no
+        call fig_key                    ; (the picture's: its kept shadows' key)
+        mov [cs:fk_key], eax
+        mov ax, ds                      ; its picture, if in the cache and in memory
+        sub ax, CACHE_GAP
+        mov es, ax
+        shl si, 4
+        cmp dword [es:si + CACHE_BASE + 6], 0
+        jl .no
+        test byte [es:si + CACHE_BASE + 0x0E], 2
+        jz .kept                        ; (out of memory: the shadow kept as the game last drew it)
+        les si, [es:si + CACHE_BASE + 0x0A]
+        mov ax, es
+        or ax, si
+        jz .no
+        mov bx, [cs:fg_frame]
+        cmp bx, [es:si + 4]
+        jae .no
+        shl bx, 2
+        xor eax, eax                    ; (EAX: the frame's address, linear)
+        mov ax, es
+        shl eax, 4
+        movzx ecx, si
+        add eax, ecx
+        add eax, [es:si + bx + 6]
+        mov si, ax
+        and si, 0x0F
+        shr eax, 4
+        mov es, ax
+        mov ax, [es:si]                 ; the frame: width, height, then its rows
+        mov [cs:fg_w], ax
+        cmp ax, FS_MOST
+        ja .no
+        mov ax, [es:si + 2]
+        cmp ax, FS_MOST
+        ja .no
+        dec ax
+        js .no
+        mov [cs:fg_bottom], ax
+        cmp byte [es:si + 4], 0xFF      ; (none, or planar: FFh "PLNR" / "PLAN": the shadow kept as the
+        je .kept                        ;   game drew it, PLANAR FIGURES)
+        call feet_row                   ; (the feet on its lowest drawn row: FEET_ROW)
+        cmp ax, [cs:fg_bottom]
+        jae .feet
+        mov [cs:fg_bottom], ax
+.feet:  call fig_box
+        jc .no
+        add si, 4
+.row:   mov al, [es:si]                 ; a row: its number (FFh: none left), then its runs
+        inc si
+        cmp al, 0xFF
+        je .drawn
+        xor ah, ah
+        mov dx, [cs:fg_bottom]
+        sub dx, ax                      ; DX: how far up from the feet
+        jl .skip
+        cmp dx, FS_ROWS
+        jg .skip
+        test dl, 1
+        jnz .skip                       ; (every other row: the shadow half as tall)
+        mov [cs:fg_up], dx
+        shr dx, 1
+        add dx, [cs:fg_feet]            ; the screen row it falls on
+        cmp dx, [cs:clip_y0]
+        jl .skip
+        cmp dx, [cs:clip_y1]
+        jg .skip
+        mov [cs:fg_row], dx
+.run:   mov ax, [es:si]                 ; a run: x (8000h: the row's last), its pixels, its bytes
+        mov [cs:fg_rx], ax
+        mov cl, [es:si + 2]
+        mov [cs:fg_rn], cl
+        movzx dx, byte [es:si + 3]
+        add si, 4
+        add si, dx
+        mov ax, [cs:fg_up]
+        mov bx, [cs:fg_row]
+        push es
+        push si
+        call fig_cast
+        pop si
+        pop es
+        test byte [cs:fg_rx + 1], 0x80
+        jz .run
+        jmp .row
+.skip:  mov al, [es:si + 1]             ; (a row with no shadow: past its runs)
+        movzx dx, byte [es:si + 3]
+        add si, 4
+        add si, dx
+        test al, 0x80
+        jz .skip
+        jmp .row
+.drawn: inc word [cs:fig_drawn]
+        call ws_flush                   ; (its runs darkened)
+.no:    ret
+.kept:  mov al, [cs:fg_frame]           ; (FIG_KEEP's: this frame's, else another of the picture's)
+        call sc_find
+        jnc .found
+        inc word [cs:fig_missed]
+        ret
+.found: mov al, [cs:fg_frame]
+        cmp al, [fs:di + 4]
+        je .same
+        inc word [cs:fig_other]
+.same:
+        movzx ax, byte [fs:di + 5]
+        mov [cs:fg_w], ax
+        movzx ax, byte [fs:di + 6]
+        mov [cs:fg_bottom], ax
+        call fig_box
+        jc .no
+        movzx cx, byte [fs:di + 7]
+        lea si, [di + 8]
+.krun:  movzx ax, byte [fs:si]          ; a run: how far up, x, pixels
+        mov bx, ax
+        shr bx, 1
+        add bx, [cs:fg_feet]            ; (the screen row, as above)
+        cmp bx, [cs:clip_y0]
+        jl .knext
+        cmp bx, [cs:clip_y1]
+        jg .knext
+        movzx dx, byte [fs:si + 1]
+        mov [cs:fg_rx], dx
+        mov dl, [fs:si + 2]
+        mov [cs:fg_rn], dl
+        push cx
+        push si
+        call fig_cast
+        pop si
+        pop cx
+.knext: add si, 3
+        loop .krun
+        inc word [cs:fig_from_kept]
+        jmp .drawn
+
+; GHOST_DRAW: FIG_KEEP's call's frame drawn see-through (its arguments at [BP+4] on). The frame's runs
+; decoded into GH_PIX as REP numbers, each run within the page noted (GH_SPANS: the pixel at its first x; a
+; mirrored frame's pixels are read from the other end), then a plane at a time each pixel there made BLEND's
+; of its REP number and the colour under it. DS, SI, DI kept. (SL's, GS the block, FS the far block.)
+GD_SPANS equ -2
+GD_W     equ -4
+GD_X     equ -6
+GD_N     equ -8
+GD_STEP  equ -10
+ghost_draw:
+        push bp
+        mov bp, sp                      ; [bp+4] page, +6 x, +8 y, +10 mirrored, +12 picture, +16 frame
+        push ds
+        push si
+        push di
+        push fs
+        push gs
+        sub sp, 12
+        inc word [cs:ghost_draws]
+        mov ax, 4
+        test byte [bp + 10], 1
+        jz .step
+        neg ax
+.step:  mov [bp + GD_STEP - 12], ax
+        mov bx, [bp + 4]
+        call page_setup
+        mov fs, [cs:far_seg]
+        mov gs, [cs:ghost_seg]
+        les si, [bp + 12]               ; the picture: its frames' places from +6
+        mov ax, es
+        or ax, si
+        jz .out
+        mov bx, [bp + 16]
+        cmp bx, [es:si + 4]
+        jae .out
+        shl bx, 2
+        xor eax, eax
+        mov ax, es
+        shl eax, 4
+        movzx ecx, si
+        add eax, ecx
+        add eax, [es:si + bx + 6]
+        mov si, ax
+        and si, 0x0F
+        shr eax, 4
+        mov ds, ax                      ; DS:SI the frame: width, height, then its rows
+        cld
+        lodsw
+        mov [bp + GD_W - 12], ax
+        lodsw
+        push gs
+        pop es
+        mov di, GH_PIX
+        mov word [bp + GD_SPANS - 12], GH_SPANS
+.row:   lodsb
+        cmp al, 0xFF
+        je .flush
+        movzx dx, al
+        add dx, [bp + 8]                ; DX its row on the screen
+.run:   lodsw
+        push ax                         ; x (8000h: the row's last)
+        and ah, 0x7F
+        movzx cx, byte [si]             ; its pixels
+        mov [bp + GD_N - 12], cx
+        test byte [bp + 10], 1
+        jz .fwd
+        neg ax                          ; (mirrored: from the right)
+        sub ax, cx
+        add ax, [bp + GD_W - 12]
+.fwd:   add ax, [bp + 6]
+        mov [bp + GD_X - 12], ax
+        movzx ax, byte [si + 1]
+        add si, 2
+        add ax, si
+        push ax                         ; (past its data)
+        mov ax, di
+        add ax, cx
+        jc .full
+        cmp ax, GH_SPANS
+        ja .full                        ; (no room: what is decoded drawn)
+        push di                         ; (its first pixel)
+        jcxz .noted
+        push dx
+        mov dx, cx                      ; DX: the pixels left
+        mov bx, FAR_GH_REP              ; (FS:BX: REP, for XLAT)
+.data:  lodsb                           ; a control byte: bit 0 clear, (b >> 1) + 1 bytes to copy;
+        movzx cx, al                    ;   set, one byte (b >> 1) + 1 times (each a REP number)
+        shr cx, 1
+        inc cx
+        sub dx, cx
+        test al, 1
+        jz .copy
+        lodsb
+        fs xlatb
+        rep stosb
+        jmp .took
+.copy:  lodsb
+        fs xlatb
+        stosb
+        loop .copy
+.took:  or dx, dx
+        jg .data
+        pop dx
+.noted: pop bx                          ; BX its first pixel
+        pop si
+        cmp dx, [cs:clip_y0]            ; the run within the page: noted
+        jl .next
+        cmp dx, [cs:clip_y1]
+        jg .next
+        mov ax, [bp + GD_X - 12]        ; AX its first x, CX its last, BX the pixel there
+        mov cx, ax
+        add cx, [bp + GD_N - 12]
+        dec cx
+        test byte [bp + 10], 1
+        jz .clip
+        add bx, [bp + GD_N - 12]
+        dec bx
+.clip:  push dx
+        mov dx, [cs:clip_x0]
+        sub dx, ax
+        jle .x1
+        add ax, dx
+        cmp word [bp + GD_STEP - 12], 0
+        jg .ahead
+        neg dx
+.ahead: add bx, dx
+.x1:    pop dx
+        cmp cx, [cs:clip_x1]
+        jle .span
+        mov cx, [cs:clip_x1]
+.span:  cmp ax, cx
+        jg .next
+        cmp word [bp + GD_SPANS - 12], GH_SPANS + GH_SPANS_MOST * 8
+        jae .spans_full                 ; (no room for its span: what is noted drawn)
+        push di
+        mov di, [bp + GD_SPANS - 12]
+        mov [es:di + 2], ax
+        mov [es:di + 4], cx
+        mov [es:di + 6], bx
+        mov ax, dx                      ; the row's place in the page
+        sub ax, [cs:v_y0]
+        push dx
+        mul word [cs:v_row]
+        pop dx
+        sub ax, [cs:v_x0]
+        stosw
+        add word [bp + GD_SPANS - 12], 8
+        pop di
+.next:  pop ax
+        test ah, 0x80
+        jz .run
+        jmp .row
+.full:  pop ax
+.spans_full:
+        pop ax
+.flush: call vga_save
+        mov es, [cs:v_seg]
+        xor cx, cx                      ; the plane
+.plane: mov dx, 0x3C4                   ; write to this plane, read from it
+        mov al, 2
+        mov ah, 1
+        shl ah, cl
+        out dx, ax
+        mov dx, 0x3CE
+        mov al, 4
+        mov ah, cl
+        out dx, ax
+        mov si, GH_SPANS
+.gspan: cmp si, [bp + GD_SPANS - 12]
+        jae .nplane
+        mov ax, cx
+        sub ax, [gs:si + 2]
+        and ax, 3                       ; how far on its first pixel on this plane is
+        mov bx, [gs:si + 6]
+        cmp word [bp + GD_STEP - 12], 0
+        jg .on
+        sub bx, ax
+        sub bx, ax
+.on:    add bx, ax
+        add ax, [gs:si + 2]
+        mov dx, [gs:si + 4]
+        sub dx, ax
+        jl .nspan
+        shr dx, 2
+        inc dx                          ; DX: how many
+        shr ax, 2
+        add ax, [gs:si]
+        mov di, ax
+        push si
+        mov si, bx
+.pix:   mov bl, [es:di]                 ; what is under it, and the figure's: BLEND's
+        mov bh, [gs:si]
+        mov al, [fs:bx + FAR_GH_BLEND]
+        stosb
+        add si, [bp + GD_STEP - 12]
+        dec dx
+        jnz .pix
+        pop si
+.nspan: add si, 8
+        jmp .gspan
+.nplane:
+        inc cx
+        cmp cx, 4
+        jb .plane
+        call vga_restore
+.out:   add sp, 12
+        pop gs
+        pop fs
+        pop di
+        pop si
+        pop ds
+        pop bp
+        ret
+
+        times 1814 - ($ - hdr) db 0 ; (the rest of the room, zero)
 blast_hp   times 4 dw 0         ; +1814 the hit points Psionic Blast took from each party member this fight
                                 ;      (BLAST_LOSS), for the Loader to give back and clear as the fight
                                 ;      ends (psiblast.py); while one is owed, BLAST_KO knocks out
@@ -1813,6 +2364,109 @@ seg_gs:
         mov gs, ax
         pop ax
         ret
+; SCR_MOVE (SCR_KEEP's and SCR_BACK's, the tail's: TAIL_CALL): SI the move, SCR_TO (the screen kept) or
+; SCR_FROM (put back). XMS's entry (SCR_XMS) asked for at the first; the block (SCR_SIZE KB, XMS 09h) taken
+; at the first keep and kept; no XMS, or none to give, and nothing is kept or put back. All registers kept.
+SCR_SIZE  equ 63
+SCR_PLANE equ 16000                     ; (mode X: a screen's plane, 80 by 200)
+scr_keep_t:                             ; (CR_PICKS': before CHOOSE A SPELL, the creation screen whole)
+        mov byte [cs:scr_kept], 1
+        jmp scr_keep_now
+scr_once_t:                             ; (CR_WEAPONS': unless CR_PICKS kept it, the sequel's DONE having
+        cmp byte [cs:scr_kept], 0       ;   left CHOOSE A SPELL's ends on the screen once it was put back)
+        jne scr_ret
+scr_keep_now:
+        push si
+        mov si, scr_to
+        jmp scr_move
+scr_last_t:                             ; (CR_WEAPONS' end: put back, the next DONE keeps it again)
+        mov byte [cs:scr_kept], 0
+scr_back_t:
+        push si
+        mov si, scr_from
+scr_move:
+        pusha
+        push ds
+        push es
+        push cs
+        pop ds
+        cmp word [scr_xms + 2], 0
+        jne .xms
+        mov ax, 0x4300
+        int 0x2F
+        cmp al, 0x80
+        jne .out
+        mov ax, 0x4310
+        int 0x2F
+        mov [scr_xms], bx
+        mov [scr_xms + 2], es
+.xms:   mov dx, [scr_to + 10]
+        or dx, dx
+        jnz .move
+        cmp si, scr_to
+        jne .out                        ; (none kept: nothing to put back)
+        mov ah, 9
+        mov dx, SCR_SIZE
+        call far [scr_xms]
+        dec ax
+        jnz .out
+        mov [scr_to + 10], dx
+        mov [scr_from + 4], dx
+.move:  push word vga_save
+        call seg_call
+        mov dx, 0x3D4                   ; (the screen shown, where the VGA starts it: A000h or A400h)
+        mov al, 0x0C
+        out dx, al
+        inc dx
+        in al, dx
+        xor ah, ah
+        shl ax, 4
+        add ah, 0xA0
+        mov [scr_to + 8], ax
+        mov [scr_from + 14], ax
+        xor bx, bx                      ; (where in the block: a plane's 16,000 bytes after another's)
+        xor cx, cx                      ; the plane
+.plane: mov dx, 0x3C4                   ; (written to, and read from)
+        mov al, 2
+        mov ah, 1
+        shl ah, cl
+        out dx, ax
+        mov dx, 0x3CE
+        mov al, 4
+        mov ah, cl
+        out dx, ax
+        mov [scr_to + 12], bx
+        mov [scr_from + 6], bx
+        push bx
+        push cx
+        mov ah, 0x0B                    ; (DS:SI the move: its length, from handle:offset, to)
+        call far [scr_xms]
+        pop cx
+        pop bx
+        add bx, SCR_PLANE
+        inc cx
+        cmp cl, 4
+        jb .plane
+        push word vga_restore
+        call seg_call
+.out:   pop es
+        pop ds
+        popa
+        pop si
+scr_ret:
+        ret
+scr_kept db 0
+scr_xms  dd 0
+scr_to   dd SCR_PLANE                   ; (keep: from the screen, handle 0's A000:0, to the block)
+         dw 0
+         dd 0xA0000000
+         dw 0                           ; (+10 the block's handle)
+         dd 0
+scr_from dd SCR_PLANE                   ; (back: from the block to the screen)
+         dw 0                           ; (+4 the block's handle)
+         dd 0
+         dw 0
+         dd 0xA0000000
 section image
 
 use_draw:                       ; the selected character's slots in the USE screen's panel (SLOTS_TEXT
@@ -2551,10 +3205,7 @@ l_win    dd 0
 l_line   times L_LINE_SIZE db 0
 look_count dw 0                 ; boxes filled (for a look in play)
 look_text times LOOK_SIZE db 0  ; (LOOK_OFF's)
-LOOK_FULL_SIZE equ 700
-section tailz
-look_full times LOOK_FULL_SIZE db 0 ; (LOOK_FULL_OFF's: the tail's)
-section image
+; (LOOK_FULL, LOOK_FULL_OFF's, is at the tail's start: TAIL_START)
 look_pending db 0               ; 1 once LOOK_FULL has a description UNLOOK hasn't shown
 
 ; UNLOOK (site 75 at 6378Dh, "mov word [08CAh],270Fh", SL's PROBE_UNLOOK at 5F2AAh): the end of the routine
@@ -12598,153 +13249,6 @@ spec_of:
         pop bx
         ret
 
-; SPEC_OF_SHEET: DL the skill with item type SI of the character whose sheet is at ES:BX (DSCLOG's, on
-; the sequel's sheet: the race +12h, the classes +1Bh, their levels +1Eh): SPEC_NONE (no kinds chosen),
-; SPEC_PLAIN (not this kind; a dual-classed warrior whose warrior class isn't back yet), SPEC_EXPERT (a
-; ranger's, with no fighter or gladiator class; and every ranger's with the bow, chosen or not, but a
-; Seeker's), SPEC_SPECIAL, SPEC_MASTER (a fighter's own kind, the first, from 5th level; a Myrmidon's
-; second too), SPEC_GRAND (9th). With the kits (KITS): a Battle Mage's, Crusader's or Mind Warrior's
-; chosen kind SPEC_EXPERT; a Justifier's expertise SPEC_SPECIAL. Others kept.
-spec_of_sheet:
-        push ax
-        push cx
-        push si
-        mov dl, SPEC_NONE
-        call spec_any
-        jz .ret
-        mov al, KIT_BATTLE_MAGE ; (a Battle Mage who has changed class: its weapon spec the kit's
-        call kit_has            ; alone, nothing while it sleeps, expertise when awake)
-        jne .kinds
-        cmp word [es:bx + SH_CLASSES + 1], 0
-        je .kinds
-        call kit_is
-        mov dl, SPEC_NONE
-        jne .out
-        mov dl, SPEC_PLAIN
-        call spec_kind
-        push ax
-        push si
-        xor si, si
-        call spec_get
-        cmp cl, al
-        pop si
-        pop ax
-        jne .out
-        mov dl, SPEC_EXPERT
-        jmp .out
-.kinds: mov dl, SPEC_PLAIN
-        call spec_kind
-        or cl, cl
-        jz .ret
-        xor si, si
-.slot:  call spec_get
-        cmp al, cl
-        je .found
-        inc si
-        cmp si, SPEC_ALL
-        jb .slot
-        cmp cl, BOW_KIND        ; (not chosen: a ranger's bow all the same, but a Seeker's)
-        jne .ret
-        call kit_is_b
-        db KIT_SEEKER
-        je .ret
-        xor si, si
-.rbow:  mov al, [es:bx + si + SH_CLASSES]
-        or si, si               ; (a human's earlier classes once the first's level has passed theirs)
-        jz .ron
-        cmp byte [es:bx + SH_RACE], CU_HUMAN
-        jne .ron
-        mov ah, [es:bx + si + SH_LEVELS]
-        cmp ah, [es:bx + SH_LEVELS]
-        jae .rnext
-.ron:   cmp al, 13
-        jb .rnext
-        cmp al, 16
-        ja .rnext
-        mov dl, SPEC_EXPERT
-        jmp .out                ; (expertise, a Justifier's too: its chosen weapon spec's alone
-                                ;   becomes specialization)
-.rnext: inc si
-        cmp si, 3
-        jb .rbow
-        jmp .ret
-.found: mov dl, SPEC_EXPERT
-        mov [cs:spec_found], cl ; (the kind + 1: a Myrmidon's polearm)
-        xor ax, ax              ; AH a fighter or gladiator, AL any warrior, CH the fighter level
-        xor ch, ch
-        push si
-        xor si, si
-.class: mov cl, [es:bx + si + SH_CLASSES]
-        or si, si               ; a human's earlier classes (dual-classed) count only once the
-        jz .on                  ; first's level has passed theirs
-        cmp byte [es:bx + SH_RACE], CU_HUMAN
-        jne .on
-        push ax
-        mov al, [es:bx + si + SH_LEVELS]
-        cmp al, [es:bx + SH_LEVELS]
-        pop ax
-        jae .next
-.on:    cmp cl, CU_FIGHTER
-        jne .glad
-        mov ax, 0x0101
-        mov ch, [es:bx + si + SH_LEVELS]
-.glad:  cmp cl, CU_GLADIATOR
-        jne .ranger
-        mov ax, 0x0101
-.ranger:
-        cmp cl, 13
-        jb .next
-        cmp cl, 16
-        ja .next
-        mov al, 1
-.next:  inc si
-        cmp si, 3
-        jb .class
-        pop si
-        or al, al
-        jnz .warrior
-        mov dl, SPEC_PLAIN      ; (a warrior class not back yet)
-        call kit_is_b           ; (a Battle Mage's expertise, a Crusader's, a Mind Warrior's)
-        db KIT_BATTLE_MAGE
-        je .expert
-        call war_kit_is
-        jne .ret
-.expert:
-        mov dl, SPEC_EXPERT
-        jmp .ret
-.warrior:
-        or ah, ah
-        jz .ret                 ; (a ranger's: expertise)
-        mov dl, SPEC_SPECIAL
-        or si, si
-        jz .master              ; (a fighter's first kind goes on to mastery)
-        or ch, ch
-        jz .ret                 ; (a gladiator's: specialization)
-        call kit_is_b           ; (a Myrmidon's polearm too, by its fighter level)
-        db KIT_MYRMIDON
-        jne .later
-        cmp byte [cs:spec_found], MYRM_POLEARM + 1
-        je .master
-.later: sub ch, 12              ; (a fighter's other, its pick at 13th: mastery at 17th, grand mastery at
-        jbe .ret                ;   21st, as the first's 1st, 5th, 9th; the owner's 2026-11-26)
-.master:
-        cmp ch, MASTERY
-        jb .ret
-        mov dl, SPEC_MASTER
-        cmp ch, GRAND_MASTERY
-        jb .ret
-        mov dl, SPEC_GRAND
-.ret:   cmp dl, SPEC_EXPERT     ; (a Justifier's expertise with its chosen weapon spec: specialization)
-        jne .out
-        call kit_is_b
-        db KIT_JUSTIFIER
-        jne .out
-        mov dl, SPEC_SPECIAL
-.out:   pop si
-        pop cx
-        pop ax
-        ret
-
 ; SPEC_KIND: CL the kind + 1 that item type SI counts as for weapon specialization (0 none):
 ; KIND_OF_TYPE's, else SPEC_KINDS_OWN's (specialize.spec_kind_of with ravlog's layout:
 ; ravager.RAV_SPEC_KINDS). Others kept.
@@ -21981,187 +22485,6 @@ fig_alive:
         pop ax
         ret
 
-; FIG_OF: the shadow of thing BX, its draw list entry ES:DI (DS the game's, FS the far block)
-fig_of:
-        call fig_alive
-        jnc .no
-        imul bx, bx, THING_SIZE
-        add bx, MAP_THINGS
-        test byte [bx], 0x80
-        jnz .no                         ; (not drawn)
-        mov si, [bx + 0x10]             ; its picture's slot
-        cmp si, CACHE_MOST
-        jae .no
-        cmp si, [CACHE_LAST]
-        jae .no
-        mov al, [es:di + 5]
-        mov [cs:fg_mirror], al
-        test al, 0x20
-        jz .fixed
-        mov ax, [es:di]
-        movzx dx, byte [bx + 7]
-        sub ax, dx
-        sub ax, [cs:cam_x]
-        mov [cs:fg_x], ax
-        mov ax, [es:di + 2]
-        sub ax, [bx + 8]                ; (its height off the ground left out: the shadow is on it)
-        sub ax, [cs:cam_y]
-        mov [cs:fg_y], ax
-        jmp .frame
-.fixed: mov ax, [bx + 3]
-        sub ax, [cs:cam_x]
-        mov [cs:fg_x], ax
-        mov ax, [bx + 5]
-        sub ax, [cs:cam_y]
-        mov [cs:fg_y], ax
-.frame: movzx ax, byte [bx + 0x12]
-        mov [cs:fg_frame], ax
-        mov ax, [cs:fg_x]               ; (none of its shadow where the floor was drawn: nothing to do)
-        cmp ax, [cs:clip_x1]
-        jg .no
-        add ax, FS_MOST + FS_RIGHT
-        cmp ax, [cs:clip_x0]
-        jl .no
-        mov ax, [cs:fg_y]
-        cmp ax, [cs:clip_y1]
-        jg .no
-        add ax, FS_MOST + FS_DOWN
-        cmp ax, [cs:clip_y0]
-        jl .no
-        call fig_key                    ; (the picture's: its kept shadows' key)
-        mov [cs:fk_key], eax
-        mov ax, ds                      ; its picture, if in the cache and in memory
-        sub ax, CACHE_GAP
-        mov es, ax
-        shl si, 4
-        cmp dword [es:si + CACHE_BASE + 6], 0
-        jl .no
-        test byte [es:si + CACHE_BASE + 0x0E], 2
-        jz .kept                        ; (out of memory: the shadow kept as the game last drew it)
-        les si, [es:si + CACHE_BASE + 0x0A]
-        mov ax, es
-        or ax, si
-        jz .no
-        mov bx, [cs:fg_frame]
-        cmp bx, [es:si + 4]
-        jae .no
-        shl bx, 2
-        xor eax, eax                    ; (EAX: the frame's address, linear)
-        mov ax, es
-        shl eax, 4
-        movzx ecx, si
-        add eax, ecx
-        add eax, [es:si + bx + 6]
-        mov si, ax
-        and si, 0x0F
-        shr eax, 4
-        mov es, ax
-        mov ax, [es:si]                 ; the frame: width, height, then its rows
-        mov [cs:fg_w], ax
-        cmp ax, FS_MOST
-        ja .no
-        mov ax, [es:si + 2]
-        cmp ax, FS_MOST
-        ja .no
-        dec ax
-        js .no
-        mov [cs:fg_bottom], ax
-        cmp byte [es:si + 4], 0xFF      ; (none, or planar: FFh "PLNR" / "PLAN": the shadow kept as the
-        je .kept                        ;   game drew it, PLANAR FIGURES)
-        call feet_row                   ; (the feet on its lowest drawn row: FEET_ROW)
-        cmp ax, [cs:fg_bottom]
-        jae .feet
-        mov [cs:fg_bottom], ax
-.feet:  call fig_box
-        jc .no
-        add si, 4
-.row:   mov al, [es:si]                 ; a row: its number (FFh: none left), then its runs
-        inc si
-        cmp al, 0xFF
-        je .drawn
-        xor ah, ah
-        mov dx, [cs:fg_bottom]
-        sub dx, ax                      ; DX: how far up from the feet
-        jl .skip
-        cmp dx, FS_ROWS
-        jg .skip
-        test dl, 1
-        jnz .skip                       ; (every other row: the shadow half as tall)
-        mov [cs:fg_up], dx
-        shr dx, 1
-        add dx, [cs:fg_feet]            ; the screen row it falls on
-        cmp dx, [cs:clip_y0]
-        jl .skip
-        cmp dx, [cs:clip_y1]
-        jg .skip
-        mov [cs:fg_row], dx
-.run:   mov ax, [es:si]                 ; a run: x (8000h: the row's last), its pixels, its bytes
-        mov [cs:fg_rx], ax
-        mov cl, [es:si + 2]
-        mov [cs:fg_rn], cl
-        movzx dx, byte [es:si + 3]
-        add si, 4
-        add si, dx
-        mov ax, [cs:fg_up]
-        mov bx, [cs:fg_row]
-        push es
-        push si
-        call fig_cast
-        pop si
-        pop es
-        test byte [cs:fg_rx + 1], 0x80
-        jz .run
-        jmp .row
-.skip:  mov al, [es:si + 1]             ; (a row with no shadow: past its runs)
-        movzx dx, byte [es:si + 3]
-        add si, 4
-        add si, dx
-        test al, 0x80
-        jz .skip
-        jmp .row
-.drawn: inc word [cs:fig_drawn]
-        call ws_flush                   ; (its runs darkened)
-.no:    ret
-.kept:  mov al, [cs:fg_frame]           ; (FIG_KEEP's: this frame's, else another of the picture's)
-        call sc_find
-        jnc .found
-        inc word [cs:fig_missed]
-        ret
-.found: mov al, [cs:fg_frame]
-        cmp al, [fs:di + 4]
-        je .same
-        inc word [cs:fig_other]
-.same:
-        movzx ax, byte [fs:di + 5]
-        mov [cs:fg_w], ax
-        movzx ax, byte [fs:di + 6]
-        mov [cs:fg_bottom], ax
-        call fig_box
-        jc .no
-        movzx cx, byte [fs:di + 7]
-        lea si, [di + 8]
-.krun:  movzx ax, byte [fs:si]          ; a run: how far up, x, pixels
-        mov bx, ax
-        shr bx, 1
-        add bx, [cs:fg_feet]            ; (the screen row, as above)
-        cmp bx, [cs:clip_y0]
-        jl .knext
-        cmp bx, [cs:clip_y1]
-        jg .knext
-        movzx dx, byte [fs:si + 1]
-        mov [cs:fg_rx], dx
-        mov dl, [fs:si + 2]
-        mov [cs:fg_rn], dl
-        push cx
-        push si
-        call fig_cast
-        pop si
-        pop cx
-.knext: add si, 3
-        loop .krun
-        inc word [cs:fig_from_kept]
-        jmp .drawn
-
 ; FIG_KEY: EAX the key of the picture in cache slot SI (DS the game's): its number (the slot's word +0)
 ; and the low word of its place in the store (+6), so a slot reused for another picture has another
 ; key. Keeps the rest.
@@ -24953,220 +25276,6 @@ ghost_wanted:
 .no:    clc
         ret
 
-; GHOST_DRAW: FIG_KEEP's call's frame drawn see-through (its arguments at [BP+4] on). The frame's runs
-; decoded into GH_PIX as REP numbers, each run within the page noted (GH_SPANS: the pixel at its first x; a
-; mirrored frame's pixels are read from the other end), then a plane at a time each pixel there made BLEND's
-; of its REP number and the colour under it. DS, SI, DI kept. (SL's, GS the block, FS the far block.)
-GD_SPANS equ -2
-GD_W     equ -4
-GD_X     equ -6
-GD_N     equ -8
-GD_STEP  equ -10
-ghost_draw:
-        push bp
-        mov bp, sp                      ; [bp+4] page, +6 x, +8 y, +10 mirrored, +12 picture, +16 frame
-        push ds
-        push si
-        push di
-        push fs
-        push gs
-        sub sp, 12
-        inc word [cs:ghost_draws]
-        mov ax, 4
-        test byte [bp + 10], 1
-        jz .step
-        neg ax
-.step:  mov [bp + GD_STEP - 12], ax
-        mov bx, [bp + 4]
-        call page_setup
-        mov fs, [cs:far_seg]
-        mov gs, [cs:ghost_seg]
-        les si, [bp + 12]               ; the picture: its frames' places from +6
-        mov ax, es
-        or ax, si
-        jz .out
-        mov bx, [bp + 16]
-        cmp bx, [es:si + 4]
-        jae .out
-        shl bx, 2
-        xor eax, eax
-        mov ax, es
-        shl eax, 4
-        movzx ecx, si
-        add eax, ecx
-        add eax, [es:si + bx + 6]
-        mov si, ax
-        and si, 0x0F
-        shr eax, 4
-        mov ds, ax                      ; DS:SI the frame: width, height, then its rows
-        cld
-        lodsw
-        mov [bp + GD_W - 12], ax
-        lodsw
-        push gs
-        pop es
-        mov di, GH_PIX
-        mov word [bp + GD_SPANS - 12], GH_SPANS
-.row:   lodsb
-        cmp al, 0xFF
-        je .flush
-        movzx dx, al
-        add dx, [bp + 8]                ; DX its row on the screen
-.run:   lodsw
-        push ax                         ; x (8000h: the row's last)
-        and ah, 0x7F
-        movzx cx, byte [si]             ; its pixels
-        mov [bp + GD_N - 12], cx
-        test byte [bp + 10], 1
-        jz .fwd
-        neg ax                          ; (mirrored: from the right)
-        sub ax, cx
-        add ax, [bp + GD_W - 12]
-.fwd:   add ax, [bp + 6]
-        mov [bp + GD_X - 12], ax
-        movzx ax, byte [si + 1]
-        add si, 2
-        add ax, si
-        push ax                         ; (past its data)
-        mov ax, di
-        add ax, cx
-        jc .full
-        cmp ax, GH_SPANS
-        ja .full                        ; (no room: what is decoded drawn)
-        push di                         ; (its first pixel)
-        jcxz .noted
-        push dx
-        mov dx, cx                      ; DX: the pixels left
-        mov bx, FAR_GH_REP              ; (FS:BX: REP, for XLAT)
-.data:  lodsb                           ; a control byte: bit 0 clear, (b >> 1) + 1 bytes to copy;
-        movzx cx, al                    ;   set, one byte (b >> 1) + 1 times (each a REP number)
-        shr cx, 1
-        inc cx
-        sub dx, cx
-        test al, 1
-        jz .copy
-        lodsb
-        fs xlatb
-        rep stosb
-        jmp .took
-.copy:  lodsb
-        fs xlatb
-        stosb
-        loop .copy
-.took:  or dx, dx
-        jg .data
-        pop dx
-.noted: pop bx                          ; BX its first pixel
-        pop si
-        cmp dx, [cs:clip_y0]            ; the run within the page: noted
-        jl .next
-        cmp dx, [cs:clip_y1]
-        jg .next
-        mov ax, [bp + GD_X - 12]        ; AX its first x, CX its last, BX the pixel there
-        mov cx, ax
-        add cx, [bp + GD_N - 12]
-        dec cx
-        test byte [bp + 10], 1
-        jz .clip
-        add bx, [bp + GD_N - 12]
-        dec bx
-.clip:  push dx
-        mov dx, [cs:clip_x0]
-        sub dx, ax
-        jle .x1
-        add ax, dx
-        cmp word [bp + GD_STEP - 12], 0
-        jg .ahead
-        neg dx
-.ahead: add bx, dx
-.x1:    pop dx
-        cmp cx, [cs:clip_x1]
-        jle .span
-        mov cx, [cs:clip_x1]
-.span:  cmp ax, cx
-        jg .next
-        cmp word [bp + GD_SPANS - 12], GH_SPANS + GH_SPANS_MOST * 8
-        jae .spans_full                 ; (no room for its span: what is noted drawn)
-        push di
-        mov di, [bp + GD_SPANS - 12]
-        mov [es:di + 2], ax
-        mov [es:di + 4], cx
-        mov [es:di + 6], bx
-        mov ax, dx                      ; the row's place in the page
-        sub ax, [cs:v_y0]
-        push dx
-        mul word [cs:v_row]
-        pop dx
-        sub ax, [cs:v_x0]
-        stosw
-        add word [bp + GD_SPANS - 12], 8
-        pop di
-.next:  pop ax
-        test ah, 0x80
-        jz .run
-        jmp .row
-.full:  pop ax
-.spans_full:
-        pop ax
-.flush: call vga_save
-        mov es, [cs:v_seg]
-        xor cx, cx                      ; the plane
-.plane: mov dx, 0x3C4                   ; write to this plane, read from it
-        mov al, 2
-        mov ah, 1
-        shl ah, cl
-        out dx, ax
-        mov dx, 0x3CE
-        mov al, 4
-        mov ah, cl
-        out dx, ax
-        mov si, GH_SPANS
-.gspan: cmp si, [bp + GD_SPANS - 12]
-        jae .nplane
-        mov ax, cx
-        sub ax, [gs:si + 2]
-        and ax, 3                       ; how far on its first pixel on this plane is
-        mov bx, [gs:si + 6]
-        cmp word [bp + GD_STEP - 12], 0
-        jg .on
-        sub bx, ax
-        sub bx, ax
-.on:    add bx, ax
-        add ax, [gs:si + 2]
-        mov dx, [gs:si + 4]
-        sub dx, ax
-        jl .nspan
-        shr dx, 2
-        inc dx                          ; DX: how many
-        shr ax, 2
-        add ax, [gs:si]
-        mov di, ax
-        push si
-        mov si, bx
-.pix:   mov bl, [es:di]                 ; what is under it, and the figure's: BLEND's
-        mov bh, [gs:si]
-        mov al, [fs:bx + FAR_GH_BLEND]
-        stosb
-        add si, [bp + GD_STEP - 12]
-        dec dx
-        jnz .pix
-        pop si
-.nspan: add si, 8
-        jmp .gspan
-.nplane:
-        inc cx
-        cmp cx, 4
-        jb .plane
-        call vga_restore
-.out:   add sp, 12
-        pop gs
-        pop fs
-        pop di
-        pop si
-        pop ds
-        pop bp
-        ret
-
 ; GHOST_UNION: in FIG_WIDE_ALL, after DUST_UNION (the rectangle at [BP-0Ch] x0, [BP-0Eh] x1, [BP-10h] y0,
 ; [BP-12h] y1): a party member drawn see-through while hidden (GH_SHOWN) and hidden no longer (its STEALTH
 ; bit cleared) has the whole view drawn, so it is solid at the next step of anyone's; the same once the
@@ -25527,7 +25636,9 @@ cr_picks:
         je .shinobi
         cmp word [CR_EDITING], -1
         jne .psi
+        call scr_keep           ; (the screen under CHOOSE A SPELL, put back when it closes: SCR_KEEP)
         call cr_spells
+        call scr_back
         jmp .psi
 .shinobi:
         call sh_first_spells    ; (a new Shinobi of 6th thief level on: THE SHINOBI'S SPELLS)
@@ -26501,7 +26612,8 @@ section image
 ; they were), so an EDIT that keeps its classes asks none. The sites:
 ; - CR_WEAPONS (site 120): "push si / nop / push cs" (6E2ECh; 3 bytes) in DONE (6E0B9h) before its call for
 ;   the game's starting gear (6F197h): the screen's windows closed and their pictures let go by then (SL's
-;   CR_WEAPONS' place, just before its own); the spells and powers (CR_PICKS) are picked before it. The way
+;   CR_WEAPONS' place, just before its own); the spells (CR_PICKS) are picked before it, the powers (PSI_ASK) in it
+;   before the weapon window. The way
 ;   back is put in a frame the overlay manager can fix up, as CR_PICKS'; then the two pushes, under the frame.
 ; - PK_WIN (site 121): "push 445Dh" (93C94h; 3 bytes) in the pop-up's window routine (93BE4h): the weapon
 ;   window, centred (the place pushed before it: "push 2B0050h").
@@ -26577,17 +26689,22 @@ cr_weapons:
         push word [ss:bx + 34]
         push bp
         mov bp, sp
+        call scr_once           ; (the creation screen, put back after each window: SCR_KEEP)
+        cmp si, 4
+        jae .picked
+        push si
+        call psi_ask            ; (its psionic powers first, PSI_GRANT's picks, here as DSCLOG's: the weapon
+        pop si                  ;   window, bigger, then hides them as it hides CHOOSE A SPELL, one window at a
+.picked:                        ;   time, the owner's 2026-11-29; asked from CR_PICKS, with the creation screen
+        mov byte [cs:psi_due], 0 ;  still up, the pop-up kept 24 KB of the heap each time, and the fourth
+        mov byte [cs:psi_keep], 0 ; character made closed the game, 2026-11-28)
+        call scr_back
         push si
         mov byte [cs:wp_fills], 1       ; (EXIT's picks left: the defaults, at creation only)
         call wp_ask             ; (SI the member, as the game has it)
         mov byte [cs:wp_fills], 0
         pop si
-        cmp si, 4
-        jae .picked
-        call psi_ask            ; (its psionic powers: PSI_GRANT's picks, here as DSCLOG's: asked from CR_PICKS,
-.picked:                        ;   with the creation screen still up, the pop-up kept 24 KB of the heap each
-        mov byte [cs:psi_due], 0 ;  time, and the fourth character made closed the game, 2026-11-28)
-        mov byte [cs:psi_keep], 0
+        call scr_last
         pop bp
         pop ax                  ; the way back, as the overlay manager has left it
         pop dx
@@ -26610,6 +26727,28 @@ cr_weapons:
         pop ax
         pop bp
         iret
+
+; SCR_KEEP, SCR_BACK: DSCLOG's, for the sequel's DONE (CR_PICKS, CR_WEAPONS): the screen shown (A000h or
+; A400h, its four planes) kept in a block of XMS before CHOOSE A SPELL, the psionicists' pop-up or the weapon
+; window opens, and put back once it has closed: the game's windows leave their picture on the screen when they
+; close (the owner's, 2026-11-29: one window at a time). The tail's code (SCR_MOVE), for the segment's room. DS
+; the game's; all registers kept.
+scr_keep:
+        push word scr_keep_t
+        call tail_call
+        ret
+scr_back:
+        push word scr_back_t
+        call tail_call
+        ret
+scr_once:
+        push word scr_once_t
+        call tail_call
+        ret
+scr_last:
+        push word scr_last_t
+        call tail_call
+        ret
 
 ; LV_WEAPONS (site 150): "cmp word [bp+8],0Ch" (957BEh; 4 bytes: the site and a NOP) in the routine that
 ; raises a character a level in a class (its frame [BP+8] the class, SI the member; the preserver's spell

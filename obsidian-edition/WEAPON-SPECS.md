@@ -176,8 +176,8 @@ anyway.)
 whatever is picked): the kit's weapon (a Ghetto Fighter's or Poisoner's dagger, a Battle Dancer's
 long sword), a thri-kreen's chatkcha, else the long sword (a gladiator's second the club), each
 only if it may be chosen, else the first that may (a Mind Warrior's the club). EXIT can't go
-back to the creation screen: DONE has made the character by then. Then every new character picks
-its psionic powers ([Psionic powers at creation](FEATURES.md#psionic-powers-at-creation)).
+back to the creation screen: DONE has made the character by then. The window comes after a preserver's
+spells and every character's psionic powers ([Psionic powers at creation](FEATURES.md#psionic-powers-at-creation)).
 
 **EDIT** on a party member keeps its weapon specs while its classes and kit stay the same; another
 class or kit asks for them again after DONE ([Choosing a kit](KITS.md#choosing-a-kit)).

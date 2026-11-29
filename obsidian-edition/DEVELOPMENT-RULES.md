@@ -1821,8 +1821,8 @@ a pick due (`PSI_DUE`) and a default (`PSI_DEFAULTS`). It keeps the grant's far 
 kit (`ED_SAME`) and disciplines (`PSI_SNAP` keeps them with its powers at `CR_OPEN`) gives none
 and asks for none (`PSI_KEEP`).
 
-`PSI_ASK`, called by `CR_WEAPONS` (after a warrior's weapon specs, or alone without weapon
-specialization) in its frame the overlay manager can fix up, puts the member's powers back for
+`PSI_ASK`, called by `CR_WEAPONS` (before a warrior's weapon specs, as a preserver's spells come
+before them: the bigger weapon window opens in the same place) in its frame the overlay manager can fix up, puts the member's powers back for
 `PSI_KEEP`, or opens the psionicists' pop-up (620:57h, the level up's) for `PSI_DUE` picks: the
 discipline shown (DS:9CE2h + the member) the member's own for one not a psionicist, the first for
 a psionicist; `PROBE_PK_COUNT` lets it open (`PSI_MODE`) and `PROBE_PK_LEFT` puts the picks in
@@ -1834,6 +1834,20 @@ a power known (the game lists it again, to raise its own number); `PSI_CYCLE` (`
 EXIT ("YOU HAVE MORE", EXIT) leaves the count above none: `PSI_ASK` gives that many of
 `PSI_DEFAULTS`, in the game's order, less any known. A character dropped and added back from the
 roster keeps the powers it picked.
+
+**One window at a time** (the owner's, 2026-11-29). The game's windows leave their picture on the
+screen when they close, so the powers' pop-up was drawn over what was left of the weapon window.
+`SCR_KEEP` (from `PROBE_CR_SPELLS` before CHOOSE A SPELL, and from `CR_WEAPONS` before the powers)
+copies the screen shown (mode X: the page the CRTC starts at, A000h or A400h, each of its four planes'
+16,000 bytes, read map then map mask set a plane at a time, between `VGA_SAVE` and `VGA_RESTORE`)
+into a block of XMS (63 KB, XMS 09h at the first keep, kept for good) with XMS's move (0Bh), and
+`SCR_BACK` copies it back once each window has closed. The work is the tail's (`SCR_FAR`, through
+`TAIL_CALL`), the segment holding only the two stubs. No XMS, or none to give: nothing kept, the
+windows as the game leaves them. In Wake of the Ravager (DSCLOG2's `SCR_MOVE`, the tail's) `CR_PICKS`
+keeps the screen before CHOOSE A SPELL and `CR_WEAPONS` only when it hasn't (`SCR_ONCE`, cleared by
+`SCR_LAST` at its end): a second keep there, after DONE has closed the screen's windows, kept CHOOSE A
+SPELL's rollers at its sides (seen in play, 2026-11-29; why not looked into). Dark Sun Recompiled's XMS move reads and writes video memory through its VGA
+(recompiled `runtime/bios.c`, `xms_vga`).
 
 ## Level cap by XP
 

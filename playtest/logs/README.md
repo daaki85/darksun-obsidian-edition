@@ -282,6 +282,7 @@ schedules and diffs a log made or used.
 | [2026-11-27](2026-11-27-ravager-cutscene-mouse.md) | Wake of the Ravager's mouse as Shattered Lands': the arrow and a click's skip in its films and narrated opening, the pointer's speed, middle-button scrolling, and the message box closing on a click or key |
 | [2026-11-27](2026-11-27-ravager-log-clicks.md) | Wake of the Ravager's combat log panel: clicks on it walked the party and were often missed; now taken from the mouse events, L and clicks gated by the panel on the map |
 | [2026-11-29](2026-11-29-docs-pictures-retake.md) | Docs review: the Options tab picture and the load window (now with QUICK) retaken; the sequel's load window for RAVAGER |
+| [2026-11-29](2026-11-29-helper-memory-pass.md) | Helper memory pass: both helpers' moved code in play (Ravager ambush x3 against the old build, SL Look box description from the tail) |
 | [2026-11-29](2026-11-29-ravager-log-hide.md) | Wake of the Ravager's combat log panel hidden with L: the whole view drawn again, as Shattered Lands does |
 | [2026-11-27](2026-11-27-ravager-view-and-pace.md) | Wake of the Ravager: the view in fights still while a walker is on screen, the whole party spread after a load and fight (6 still gathers), steady pace counting (DSCLOG2 sites 230-234); the other QoL controls checked |
 | [2026-11-28](2026-11-28-ravager-creation-age.md) | Wake of the Ravager: the creation screen's age (rolled, kept by CON and RECALL, carried by DONE), no retrace wait with a screen up, no "Out of arrows" after a chatkcha throw |
@@ -422,3 +423,4 @@ schedules and diffs a log made or used.
 | [2026-11-29](2026-11-29-party-formation-npc-feet.md) | Party members kept off a creature's feet (Reyhan in the sequel's Roost, the pens' gladiator in SL): no member rests on one while walking round them, in both games |
 | [2026-11-29](2026-11-29-dicelog-recall.md) | The dice log after RECALL on the creation screen: the recalled roll's lines again, its hit points last, in both games; score clicks give none |
 | [2026-11-29](2026-11-29-ravager-sl-gaps.md) | SL's DUAL rules in the sequel: the weapon window right after DUAL to a fighter, a Brute's psionicist greyed and air cleric refused, a Healer's WATER ONLY (water ranger), an Elementalist's SPHERE 2; a psionicist's old long sword spec back at 8th over 7th, refused at 6th |
+| [2026-11-29](2026-11-29-one-pick-window.md) | One pick window at a time after DONE: spells, powers, then weapon specs, each taken away (both games) |
