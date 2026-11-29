@@ -376,9 +376,13 @@ def display(settings: dict, look: str) -> Tuple[List[str], List[str]]:
     captured on a click and moves the game's pointer as the desktop's moves (`sensitivity` 100
     over the scale: launch.display_lines), and the middle and right buttons are the game's:
     DOSBox-X's defaults give the middle one to unlocking the mouse (the mod's map drag then does
-    nothing) and the right one to its clipboard."""
+    nothing) and the right one to its clipboard. The wheel is the game's too, and the game has no use
+    for it: DOSBox-X's default (`mouse_wheel_key=-1`) turns each notch into an up or down arrow key
+    for a DOS program, so turning it walked the party (both games), where GOG's 0.74 passes nothing
+    on. The Loader's own wheel hook (wheel.py: the combat log's panel) listens to Windows, not to
+    DOSBox-X, and is untouched."""
     sdl = ["showmenu=false", "autolock=true", "autolock_feedback=none", "middle_unlock=none",
-           "clip_mouse_button=none"]
+           "clip_mouse_button=none", "mouse_wheel_key=0"]
     render = ["aspect=true", "doublescan=false"]
     if settings.get("fullscreen"):
         sdl += ["fullscreen=true", "fullresolution=desktop", "sensitivity=100,100",
