@@ -792,6 +792,9 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   470`, and Kurzak stands just south of the party (thing 47 at 1592,504; his figure at 190,118).
   A failure the thief slips away from can be tried again at once. `pocket.sh X Y NAME`: one pocket
   try by the thief at USE-screen portrait X,Y on NAME; its result window wants the key 1.
+- **A talk menu's paging** (logs/2026-11-29-enhanced-bug-fixes.md): DS:1F0Bh is how far the menu is paged
+  down (the sequel's 044Ch; its menu's first line 6321h). Kurzak's talk paged down once reads 1; with the
+  Loader's `menu_page` a new talk opens at 0 (the game alone kept the old page).
 - Kalzith's talk and shop, and another speaker's talk put on him for a test: [Kalzith](ROUTE.md#kalzith).
 
 ## The creation screen

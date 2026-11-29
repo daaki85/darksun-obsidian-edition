@@ -353,6 +353,21 @@ PATCHES: Tuple[Patch, ...] = (
                         "eb14")),  # jmp to mov byte [si],0
     # The game's bugs, the same code as SL's round each:
     _sl("party_best", 0x8C60E),     # a thief skill rolled for the whole party went to the first member
+    _sl("free_attack_striker", 0x239E1),  # a free attack's actions asked by the combat record's index
+    _sl("free_attack_mover", 0x239FC),
+    # A creature ordered to go to another measured to the square (Y, Y): the sequel's positions are
+    # 25h-byte rows (+67C5h X, +67C7h Y), its second read at 2410Ch, so its own byte
+    Patch("order_target_x", 0x2410E, bytes((0xC7,)), bytes((0xC5,))),
+    # A talk menu of more than one page paged from where the last menu's paging left off: the menu's
+    # first line (DS:6321h) is set to 0 as a menu opens (883A5h), but the paging word (044Ch) that the
+    # arrows and keys move by five (88BC2h up, 88C30h down) never is. Each move now starts from the
+    # menu's first line instead, its bounds as before (0, the count at 6322h less 5); the opening's
+    # own bytes are left alone (a segment there is fixed up as the overlay loads). The recent spells'
+    # panel needs nothing: the sequel asks before adding the icon
+    Patch("menu_page_up", 0x88BC2, bytes.fromhex("832e4c0405833e4c04007d06c7064c040000a04c04a22163"),
+          bytes.fromhex("a02163b4002d05007d0233c0a34c04a22163909090909090")),
+    Patch("menu_page_down", 0x88C30, bytes.fromhex("83064c0405a02263b40005fbff3b064c047d18a02263b40005fbffa34c04833e4c04007d06c7064c040000a04c04a22163"),
+          bytes.fromhex("a02163b4000505008a0e2263b50083e9053bc17e028bc185c07d0233c0a34c04a221639090909090909090909090909090")),
     _sl("monster_count", 0x8D3FB),  # random monsters: the next slot's strength, a divide by 0
     _sl("thief_slots", 0x49C90),    # thief skills' equipment penalty for anything in the hands
     _sl("dam_half", 0x7B1E8),       # a slowed character's DAM line on the inventory

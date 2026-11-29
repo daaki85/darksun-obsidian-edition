@@ -27,6 +27,18 @@ The game's scripts and code, the unchanged game, DOSBox-X, and the recompiled pr
   in a patch. A new hook needs no vector of its own: a site (`gamepatch._site`, DSCLOG's `site`
   table, in order) on VEC_CR_SPELLS; a site replacing a compare puts its flags into the INT's frame
   (`ammo_turn`). (logs/2026-11-14-quiver-turn.md)
+- **An overlay's segment immediates are fixed up too** (logs/2026-11-29-enhanced-bug-fixes.md): a
+  `mov ax,480h` in an overlay is rewritten with the real segment as the overlay loads, at the byte
+  where the program had it. A patch that moves one leaves the fix-up landing on other bytes (the
+  sequel's talk froze at its menu, 883A0h). A patch may move DS offsets, never a segment word.
+- **Enhanced's names onto DSUN.EXE** (reports/enhanced-kept-bugs-2026-11-29.md): their `exe 0x...` is a
+  file offset; their `sub_...` a load address. A far call reaches an overlay by its selector: the word
+  at the selector table (segment 4137h) is the stub's segment; the stub starts `CD 3F`, its dword at +4
+  plus 52EA0h + 10h is the overlay's code in the file, and its entries (`CD 3F off16 00`) at +20h, 5 bytes each.
+- **The free attack's "may react" mark** (348h:231h + combat index) is set only at 59201h, from the
+  computer's turn end (57F1Fh) when the creature still has its attack, and cleared at each round's start
+  (5778Bh) and after a free attack: a test of the free attack wants a foe that ends its turn beside a
+  member without attacking (a ranged foe never does).
 
 - **The arena's flags and numbers can't be set from outside**: the pointers at DS:1352h and 1356h
   stay null in the arena even while a script waits on a message, so a poller never finds them. To
