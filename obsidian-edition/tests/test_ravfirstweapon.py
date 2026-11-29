@@ -78,14 +78,32 @@ class RecordTests(unittest.TestCase):
 
 class AirDaggerTests(unittest.TestCase):
     def test_mod_types_table(self):
-        """The sequel's daggers 37 and 72 the air clerics' too, its polearm 80 Shattered Lands' polearm classes;
-        nothing else changed."""
+        """The sequel's plain weapons' class lists Shattered Lands' (SL_CLASSES: the daggers the air clerics' too,
+        the polearm the fighters' and rangers'); nothing else changed."""
         table = bytes(ravager.GAME_TYPES * ravager.TYPE_SIZE)
         out = ravager.mod_types_table(table)
         for t in range(ravager.GAME_TYPES):
             classes = struct.unpack_from("<H", out, t * ravager.TYPE_SIZE + 0x0C)[0]
-            self.assertEqual(classes, {37: 1, 72: 1, ravager.POLEARM_TYPE: ravager.POLEARM_CLASSES}.get(t, 0), t)
-        self.assertEqual(out[:37 * 15], table[:37 * 15])
+            self.assertEqual(classes, ravager.SL_CLASSES.get(t, 0), t)
+        unclassed = bytearray(out[:len(table)])
+        for t in ravager.SL_CLASSES:
+            struct.pack_into("<H", unclassed, t * ravager.TYPE_SIZE + 0x0C, 0)
+        self.assertEqual(bytes(unclassed), table)
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs Shattered Lands' files (DSUN_SL)")
+    def test_sl_classes_are_sl_s(self):
+        """Each SL_CLASSES word is that of Shattered Lands' plain type of the same kind and material, as its Loader
+        has it (itemtables: the type fixes)."""
+        from dsloader import gff, itemtables
+        own = gff.read_gff(open(os.path.join(os.environ["DSUN_SL"], "GPLDATA.GFF"), "rb").read())
+        types = itemtables.types_chunk(own[itemtables.TYPES_CHUNK])
+        pairs = {37: 33, 72: 17, 99: game.METAL_DAGGER_TYPE, 73: 45, 67: 20, 8: 22, 48: game.OBSIDIAN_AXE_TYPE,
+                 51: game.OBSIDIAN_GREAT_AXE_TYPE, 80: 19, 52: game.GYTHKA_TYPE, 24: 21, 98: 0,
+                 101: game.TWOHAND_SWORD_TYPE, 61: game.LOTULIS_TYPE, 39: game.DOUBLE_SPEAR_TYPE,
+                 100: game.TRIKAL_TYPE, 59: game.JAVELIN_TYPE, 38: game.DARTS_TYPE, 43: game.DARTS_TYPE}
+        self.assertEqual(set(pairs), set(ravager.SL_CLASSES))
+        for t, sl in pairs.items():
+            self.assertEqual(ravager.SL_CLASSES[t], struct.unpack_from("<H", types, sl * game.ITEM_TYPE_SIZE + 0x10)[0], t)
 
 
 class FireClericMaceTests(unittest.TestCase):

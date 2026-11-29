@@ -880,6 +880,22 @@ class NameTests(unittest.TestCase):
 
 
 
+class PowerNameTests(unittest.TestCase):
+    def test_monster_power_named_as_sl_names_it(self):
+        """The sequel's table labels its monsters' powers "Mons305": named by the effect the power puts on, taken
+        by its name (the sequel's Paralyzed is 69, SL's 34), as a thri-kreen's bite is in Shattered Lands."""
+        from unittest import mock
+        gd = ravlog.RavGameData.__new__(ravlog.RavGameData)
+        names = dict(game.EFFECT_NAMES)
+        names[69] = "Paralyzed"
+        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 305 + ["Mons305", "Mons306"]), \
+                mock.patch.object(game, "EFFECT_NAMES", names), \
+                mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: 69 if s == 305 else 0), \
+                mock.patch.object(ravlog.RavGameData, "_power_dice", lambda self, s: ""):
+            self.assertEqual(gd.spell_name(305), "Paralysing attack")
+            self.assertEqual(gd.spell_name(306), "special attack 306")
+
+
 class LayoutHolderTests(unittest.TestCase):
     """apply_layout rebinds the sequel's values in its declared holders only (ravlog._layout_holders: the
     code audit's S1); any other module reads them through game at the time of use. This fails on a module
