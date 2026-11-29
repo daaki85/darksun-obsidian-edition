@@ -59,6 +59,15 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: Shattered Lands' DUAL, kit and weapon-spec rules in Wake of the Ravager** (branch `claude/ravager-sl-gaps`).
+Seven of the sequel's gaps closed, as SL's code does them (DSCLOG2): after DUAL a new warrior picks its weapon specs
+at once, an Elementalist its second sphere, the window greys the classes a kit bars (sites 89 and 103) and a Healer's
+sphere menu reads WATER ONLY; a dual-classed human's old weapon specs come back once the new class's level passes the
+old (SL's `SPECIALIZED_BACK`); a creation pick left unmade goes to the kit's weapon first (`weaponchoice.kinds_for`'s
+order); EDIT gives a kit back after the classes are changed and changed back. The save pages' code moved to the tail
+for room. **Fixed:** the sequel's own party gets full spell slots only in a game just begun, not on a later load with
+weapon specs or kits just switched on (code audit #427). Played: logs/2026-11-29-ravager-sl-gaps.md.
+
 **Docs: Shattered Lands Enhanced credited with its link and its makers** (branch
 `claude/shattered-lands-enhanced-credit`; the owner asked whether the credit was proper). The pages named the
 project and said exactly what was taken from it, but none linked it or said whose it is, where yuan-ti and OpenDS

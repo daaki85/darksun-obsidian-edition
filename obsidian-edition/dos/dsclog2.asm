@@ -6156,7 +6156,7 @@ site_table:
         dw ns_info                          ; 86 SITE_NS_INFO (9AA95h: an item's INFO text: no new spell's on an item's own effect)
         dw cr_picks                        ; 87 SITE_CR_PICKS (6ED55h: a new member's spells and powers given: picked on the game's windows)
         dw psi_grant                       ; 88 SITE_PSI_GRANT (6E9C9h, 6E9F7h: a new member's power given: a pick, or kept on EDIT)
-        dw site_none                        ; 89 (none here)
+        dw dual_ban                         ; 89 SITE_DUAL_BAN (943D5h: the DUAL window's class test: a class a kit bars greyed)
         dw sh_sphere_di                     ; 90 SITE_EL_KNOW (62C00h: a class of the member casts a spell: the Elementalist's second sphere, a Shinobi's wizard spells)
         dw sh_sphere_bp                     ; 91 SITE_EL_LEVEL (628AFh: the cast's level, the same)
         dw sh_sphere_bp                     ; 92 SITE_EL_CAST (97DC5h: the caster level, the same)
@@ -6170,7 +6170,7 @@ site_table:
         dw f10_pin                          ; 100 SITE_F10_PIN (1EC36h: F10's standing-still test: a pinned member left where it is)
         dw dv_kill_s                        ; 101 SITE_DV_KILL (86EC7h: Death Spell slays a creature: a devourer's chance)
         dw wander_dmg                       ; 102 SITE_WANDER_DMG (85178h: a spell's share of damage, the kinds the creature is guarded from: a Wanderer's fire and cold)
-        dw site_none                        ; 103 (none here)
+        dw dual_sphere                      ; 103 SITE_DUAL_SPHERE (94880h: the sphere menu after DUAL: a Healer's water, a barred sphere no change)
         dw rs_weapon_s                      ; 104 SITE_RS_WEAPON (7AE9Bh: a weapon's lines listed: its THAC0 at their right, the Loader's)
         dw formation_s                      ; 105 SITE_FORMATION (24557h: the party walking in formation, a member's goal chosen: by the leader, the square nearest)
         dw formation_in_s                   ; 106 SITE_FORMATION_IN (23F82h: the creatures' moves and the formation start: creatures' feet marked)
@@ -6283,7 +6283,7 @@ site_table:
         dw site_none                        ; 213 (none here: held for other work)
         dw poison_hit                       ; 214 SITE_POISON_HIT (5D20Dh: a weapon hit's "does it cast": a Poisoner's poison)
         dw arrow_plus                       ; 215 SITE_ARROW_PLUS (5D456h: the ammunition's plus kept: a Spellarcher's spell arrows')
-        dw page_open                        ; 216 SITE_PAGE_OPEN (7D691h: the save or load window drawn as it opens: its page's label)
+        dw page_open_s                      ; 216 SITE_PAGE_OPEN (7D691h: the save or load window drawn as it opens: its page's label)
         dw ammo_cap                         ; 217 SITE_AMMO_CAP (5D031h: a shot's attacks cut to the arrows left: the round's kept)
         dw ammo_turn                        ; 218 SITE_AMMO_TURN (5D32Ch: the attacks spent: a party member's turn kept with shots due)
         dw ammo_okay                        ; 219 SITE_AMMO_OKAY (5CA92h, 5CAF7h, 5CB64h: the attack command's target Okay: fallen for it)
@@ -6305,7 +6305,7 @@ site_table:
         dw cr_age_new                       ; 235 SITE_CR_AGE_NEW (6D6AEh: PSP drawn anew on the creation screen)
         dw cr_age_con                       ; 236 SITE_CR_AGE_CON (6B79Ch: PSP drawn after a click on CON)
         dw flip_wait                        ; 237 SITE_FLIP_WAIT (1698Fh: the page flip's wait for the retrace: none with a full screen up)
-        dw page_key                         ; 238 SITE_PAGE_KEY (7DABCh: a key the save and load window has no use for: PgUp, PgDn the pages)
+        dw page_key_s                       ; 238 SITE_PAGE_KEY (7DABCh: a key the save and load window has no use for: PgUp, PgDn the pages)
         dw greq_save                        ; 239 SITE_GREQ_SAVE (7D8A1h, 7D8BAh: a save's GREQ number: its page's own)
         times 240 - ($ - site_table) / 2 dw site_none
         dw pp_close                         ; 240 SITE_PP_CLOSE (9659Eh: the USE screen closing lets go of Turn Undead's icon: the arrows' too)
@@ -11018,7 +11018,7 @@ class_forbids:
         mov al, [cs:si + kind_of_type]
         dec al
         mov [cs:cu_kind], al
-.kind:  call ranger_bow                 ; (a ranger's bow: its own, as the game has it)
+.kind:  call specialized_back           ; (a dual-classed warrior's own kinds, a ranger's bow: SL's)
         jnc .holds0
         mov byte [cs:cu_kind], 0xFF
 .holds0:
@@ -11045,23 +11045,51 @@ class_forbids:
         clc
 .out:   popa
         ret
-; RANGER_BOW: carry set if CU_KIND is the bow and the character (sheet ES:BX) is a ranger, a
-; multiclass one always, a human while a ranger or once its new class's level has passed its ranger
-; level (SL's SPECIALIZED_BACK's bow; the sequel has no weapon specs). All kept.
-ranger_bow:
+; SPECIALIZED_BACK: carry set if CU_KIND is a kind the character (sheet ES:BX) specialized in as a fighter,
+; gladiator or ranger, a human who has dual-classed and whose new class's level has passed the old; or the bow,
+; for a ranger (a multiclass one always, a human while a ranger or once its new class's level has passed its
+; ranger level): DSCLOG's, restrict.specialized_back. All kept.
+specialized_back:
         pusha
-        cmp byte [cs:cu_kind], CU_BOW_KIND - 1
-        jne .no
-        xor si, si
-.class: mov al, [es:bx + si + SH_CLASSES]
+        mov al, [cs:cu_kind]
+        cmp al, 0xFF
+        je .no
+        cmp al, CU_BOW_KIND - 1
+        jne .spec
+        xor si, si                      ; (the bow: a ranger's own)
+.rclass:
+        mov al, [es:bx + si + SH_CLASSES]
         cmp al, 13
-        jb .next
+        jb .rnext
         cmp al, 16
-        ja .next
+        ja .rnext
         cmp byte [es:bx + SH_RACE], CU_HUMAN
-        jne .yes
+        jne .yes                        ; (not human: multiclass, always)
         or si, si
-        jz .yes
+        jz .yes                         ; (a human ranger now)
+        mov al, [es:bx + si + SH_LEVELS]
+        cmp al, [es:bx + SH_LEVELS]
+        jb .yes
+.rnext: inc si
+        cmp si, 3
+        jb .rclass
+        mov al, [cs:cu_kind]
+.spec:  cmp byte [es:bx + SH_RACE], CU_HUMAN
+        jne .no
+        inc al
+        mov cl, al
+        xor si, si              ; (in any of its specs, the sequel's four more too)
+.find:  call spec_get
+        cmp al, cl
+        je .found
+        inc si
+        cmp si, SPEC_ALL
+        jb .find
+        jmp .no
+.found: mov si, 1
+.class: mov al, [es:bx + si + SH_CLASSES]
+        call warrior_al
+        jnc .next
         mov al, [es:bx + si + SH_LEVELS]
         cmp al, [es:bx + SH_LEVELS]
         jb .yes
@@ -18629,6 +18657,7 @@ kp_if_frame:
 kp_open:
         mov byte [0x1C96], 0xFF
         mov byte [cs:kp_first], 1
+        mov byte [cs:ed_on], 0
         mov byte [cs:kit_keep], 0
         mov dword [cs:wp_classes_seen], 0xFFFFFFFF
         mov byte [cs:cr_thac0_scholar], 0
@@ -18637,8 +18666,10 @@ kp_open:
 
 ; KP_DISC_WIN (site 62) and KP_SPHERE_WIN (site 63): the window's id pushed under the INT's frame: the
 ; game's or the kits' (WP_IDS). The disciplines' opened but on the way back to them (KIT_KEEP): a new
-; character's kit none, an EDIT's kept (its sheet the member's copy) when the screen opens; else none (a
-; class picked: the game opens them again).
+; character's kit none, an EDIT's kept (its sheet the member's copy) when the screen opens, and noted
+; (ED_*); else none (a class picked: the game opens them again), but for an EDIT whose classes and race are
+; back to the member's own: its kit (and an Elementalist's second sphere) given back, a Healer's only with
+; the water sphere marked, as DSCLOG's PROBE_WP_DISC_WIN.
 kp_disc_win:
         sub sp, 2               ; push the window's id: the frame down a word
         push bp
@@ -18665,9 +18696,39 @@ kp_disc_win:
         cmp byte [cs:kp_first], 0
         je .clear
         cmp word [CR_EDITING], -1
-        jne .kept               ; (EDIT: the member's own)
+        je .clear
+        mov byte [cs:ed_on], 1  ; (EDIT: the member's own, noted)
+        mov [cs:ed_classes], eax
+        mov al, [es:bx + SH_RACE]
+        mov [cs:ed_race], al
+        mov al, [es:bx + KIT_BYTE]
+        mov [cs:ed_kit], al
+        mov al, [es:bx + SPHERE2]
+        and al, SPHERE2_MASK
+        mov [cs:ed_second], al
+        jmp .kept
 .clear: mov byte [es:bx + KIT_BYTE], 0
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
+        cmp byte [cs:ed_on], 0
+        je .kept
+        cmp eax, [cs:ed_classes]
+        jne .kept
+        mov dl, [cs:ed_race]    ; (and the race: a multiclass kit's number is its group's)
+        cmp dl, [es:bx + SH_RACE]
+        jne .kept
+        mov dl, [cs:ed_kit]
+        cmp dl, KIT_OPEN
+        je .kept
+        and dl, 3
+        jz .kept
+        call kit_class
+        call healer_barred      ; (a Healer only with water marked, as the kit page has it)
+        jc .kept
+        mov al, [cs:ed_kit]
+        mov [es:bx + KIT_BYTE], al
+        mov al, [cs:ed_second]
+        or [es:bx + SPHERE2], al
+        inc word [cs:ed_kits_back]
 .kept:  pop eax
         pop bx
         pop es
@@ -18694,6 +18755,13 @@ kp_sphere_win:
         pop ax
         pop bp
         iret
+
+ed_on      db 0                 ; (EDIT on a party member: its classes, race, kit and second sphere as it opened)
+ed_race    db 0
+ed_kit     db 0
+ed_second  db 0
+ed_classes dd 0
+ed_kits_back dw 0               ; (for a look in play: kits given back)
 
 ; SHEET_CLASSES_CR: EAX the classes of the sheet at ES:BX (its three class bytes).
 sheet_classes_cr:
@@ -19493,9 +19561,11 @@ wp_sphere_seg dw 0
 ; row, which the menu leaves out); the one clicked goes in the kit byte's two bits for the new class
 ; (KIT_AT). A character keeps to one kit: one with a kit already (the byte's places, its low six bits, not 0;
 ; not KIT_OPEN) is asked none. The menu is overlay code of its own: the way back is put in a frame the
-; overlay manager can fix up, as DSCLOG's. Then the compare, its flags back to the JNZ (RETF 2). Not here
-; (DSCLOG's): an Elementalist's second sphere (DK_SECOND), a new warrior's weapon kinds (LV_CHECK), the DUAL
-; window greying the classes a kit bars (DUAL_BANS' other use).
+; overlay manager can fix up, as DSCLOG's. An Elementalist then picks its second sphere on the same menu
+; (DK_SECOND), and, with weapon specialization, a new warrior (or a Battle Mage, Crusader, Mind Warrior or
+; Swashbuckler) the weapon specs it is due on the weapon window, as at a level up (WP_ASK: DSCLOG's LV_CHECK
+; there). Then the compare, its flags back to the JNZ (RETF 2). The DUAL window's greying and the Healer's
+; sphere menu: DUAL_BAN and DUAL_SPHERE.
 DK_MENU_CALL  equ 0x94879 - 0x94A5A     ; (the menu's far call's operand, less the address after the site)
 DK_X       equ 0x5C
 DK_Y       equ 0x47
@@ -19533,10 +19603,15 @@ dual_kit:
         cmp word [bp + 8], 0x0C
         retf 2
 
-; DK_ASK: member SI (DS the game's), its new class AL first on its sheet: DUAL_KIT's menu. Registers changed.
+; DK_ASK: member SI (DS the game's), its new class AL first on its sheet: DUAL_KIT's menus and weapon specs.
+; Registers changed.
 dk_ask:
         cmp si, 4
-        jae .ret
+        jae .out
+        call dk_kit
+        call wp_ask             ; (the weapon specs it is due: SL's LV_CHECK at DUAL)
+.out:   ret
+dk_kit:
         les bx, [SHEETS_PTR]
         imul cx, si, SHEET_SIZE
         add bx, cx
@@ -19601,7 +19676,174 @@ dk_ask:
 .set:   or cl, dl
         mov [es:bx + KIT_BYTE], cl
         inc word [cs:dual_kits]
+        cmp al, KIT_ELEMENTALIST
+        jne .ret
+        call dk_second
 .ret:   ret
+
+; DK_SECOND: a new Elementalist (sheet ES:BX, its cleric class first) picks its second sphere on the menu:
+; the three that aren't its own; SPHERE2 that sphere + 1 (DSCLOG's). Registers changed.
+dk_second:
+        and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (the new spells known, above it, kept)
+        movzx cx, byte [es:bx + SH_CLASSES]
+        dec cx                  ; (CX its own sphere, 0-3: the cleric's class less 1)
+        mov di, dk_opts
+        xor dx, dx
+.sphere:
+        cmp dx, cx
+        je .next
+        push dx
+        imul dx, dx, 6
+        add dx, dk_spheres
+        mov [cs:di], dx
+        mov [cs:di + 2], cs
+        pop dx
+        add di, 4
+.next:  inc dx
+        cmp dx, 4
+        jb .sphere
+        mov dx, dk_title2
+        call dk_menu
+        dec ax
+        cmp ax, 2
+        ja .ret
+        cmp ax, cx              ; (the rows skip its own)
+        jb .take
+        inc ax
+.take:  inc ax
+        or [es:bx + SPHERE2], al
+        inc word [cs:dual_seconds]
+.ret:   ret
+
+; DUAL_BAN (site 89): "or al,al / je" (943D5h; 4 bytes: the site and a NOP) after the test whether a human may
+; change to a class (94B07h: AL 1 if so), made for each class (SI, 1-17) as the DUAL window (9439Eh, for member
+; [BP+6]) greys those it can't (SL's PROBE_DUAL_BAN at 866FFh): a class one of its kits bars (KIT_AT, asleep too;
+; KIT_BANS, kits.DUAL_BANS) is greyed too, the way back made the JE's (DB_NO). The window's sphere menu made for
+; the member first (DUAL_SPHERES). DS the game's; all registers kept.
+DB_NO        equ 0x943E3 - 0x943D8          ; (the JE's target, less the NOP after the site)
+dual_ban:
+        call dual_spheres
+        or al, al
+        jz .no
+        pushad
+        push es
+        les bx, [SHEETS_PTR]
+        imul ax, [bp + 6], SHEET_SIZE
+        add bx, ax
+        movzx ecx, si           ; (ECX the class)
+        call kit_place          ; (each of its kits, asleep too)
+        jc .yes
+.place: call kit_at
+        call kit_bans
+        bt edx, ecx
+        jc .barred
+        dec di
+        jns .place
+.yes:   pop es
+        popad
+        iret
+.barred:
+        inc word [cs:dual_bars]
+        pop es
+        popad
+.no:    push bx
+        mov bx, sp
+        add word [ss:bx + 2], DB_NO
+        pop bx
+        iret
+
+; DUAL_SPHERES: (DUAL_BAN, the DUAL window's frame: [BP+6] the member) the game's sphere menu after DUAL (its
+; title DS:2B4Bh the air row, then earth, fire and water, SL's DS:30A5h) made for the member: for one with a
+; Healer kit (asleep too: kits.DUAL_BANS, water's sphere only), its title WATER ONLY and no other row (an empty
+; row is left out), and SPH_HEALER set for DUAL_SPHERE; the game's own four for anyone else, or with kits off
+; (DSCLOG's). DS the game's; all registers kept.
+SPH_TEXTS   equ 0x2B4B
+SPH_SIZE    equ 29                      ; ("SPHERE: AIR", "EARTH", "FIRE", "WATER")
+dual_spheres:
+        pushad
+        push es
+        mov byte [cs:sph_healer], 0
+        test word [cs:rules_hi], RULE_HI_KITS
+        jz .set
+        les bx, [SHEETS_PTR]
+        imul ax, [bp + 6], SHEET_SIZE
+        add bx, ax
+        call kit_place          ; (each of its kits, asleep too)
+        jc .set
+.place: call kit_at
+        cmp al, KIT_HEALER
+        jne .next
+        mov byte [cs:sph_healer], 1
+.next:  dec di
+        jns .place
+.set:   mov si, sph_game
+        cmp byte [cs:sph_healer], 0
+        je .copy
+        mov si, sph_water
+.copy:  mov di, SPH_TEXTS
+        mov cx, SPH_SIZE
+.byte:  mov al, [cs:si]
+        mov [di], al
+        inc si
+        inc di
+        loop .byte
+        pop es
+        popad
+        ret
+sph_healer  db 0
+sph_game    db 'SPHERE: AIR', 0, 'EARTH', 0, 'FIRE', 0, 'WATER', 0
+sph_water   db 'WATER ONLY', 0
+            times SPH_SIZE - 11 db 0
+dual_bars   dw 0                ; (for a look in play: classes greyed by a kit, sphere menus' answers barred)
+sphere_bars dw 0
+
+; DUAL_SPHERE (site 103): "cmp ax,1" (94880h; 3 bytes) after the sphere menu that follows DUAL to a cleric, druid
+; or ranger (AX the row picked: the title air, 1 earth, 2 fire, 3 water; SL's PROBE_SPHERE at 86BC3h): for a
+; Healer (SPH_HEALER: the menu was WATER ONLY) water, whatever the row. The game makes any other answer (the
+; title, or the menu closed) the air class (SI) and changes the member to it: a class one of the member's kits
+; bars there (KIT_BANS: a Brute's air cleric) is made no change, the way back the change's skipped (SPH_ABORT).
+; The member: the character on show (SELL_WHO_SEG:SELL_WHO_OFF, the word the game passes, 370h:0B44h). Then the
+; compare, its flags in the INT's frame.
+SPH_WATER_ROW equ 3
+SPH_ABORT equ 0x948AA - 0x94883         ; (the change's way on past it, less the address after the site)
+dual_sphere:
+        cmp byte [cs:sph_healer], 0
+        je .ban
+        mov ax, SPH_WATER_ROW
+.ban:   pushad
+        push es
+        mov di, sp              ; ([SS:DI+38] the INT's flags, +34 its IP, +30 the AX POPAD gives back)
+        movzx ecx, si
+        cmp ax, 1
+        jb .air
+        cmp ax, 3
+        ja .air
+        add cx, ax
+.air:   push di
+        mov bx, ds
+        add bx, SELL_WHO_SEG
+        mov es, bx
+        mov ax, [es:SELL_WHO_OFF]
+        les bx, [SHEETS_PTR]
+        imul ax, ax, SHEET_SIZE
+        add bx, ax
+        call kit_place          ; (each of its kits, asleep too)
+        jc .ok
+.place: call kit_at
+        call kit_bans
+        bt edx, ecx
+        jc .barred
+        dec di
+        jns .place
+.ok:    pop di
+        jmp .cmp
+.barred:
+        pop di
+        add word [ss:di + 34], SPH_ABORT
+        inc word [cs:sphere_bars]
+.cmp:   mov ax, [ss:di + 30]    ; (the AX it goes on with: the Healer's water)
+        cmp ax, 1
+        jmp dual_flags
 
 ; DK_MENU: AX the row picked on the game's three-choice menu (DK_FAR), its title CS:DX, its rows DK_OPTS
 ; (far). ES:BX kept; others but CX, SI changed.
@@ -19712,9 +19954,12 @@ dual_bans   db KIT_SEEKER
 dk_opts    times 3 dd 0
 dk_far     dd 0
 dk_title   db 'KIT: NONE', 0
+dk_title2  db 'SPHERE 2: NONE', 0
 dk_blank   db 0
-dual_asks  dw 0                 ; (for a look in play: DUAL's kit menus shown, kits taken)
+dk_spheres db 'AIR', 0, 0, 0, 'EARTH', 0, 'FIRE', 0, 0, 'WATER', 0
+dual_asks  dw 0                 ; (for a look in play: DUAL's kit menus shown, kits taken, second spheres)
 dual_kits  dw 0
+dual_seconds dw 0
 
 ; ---- a spell cast: DSCLOG's CAST_SITE, recording only ----
 ; INT VEC_CAST replaces "mov cx,[bp+6]" (80585h, 3 bytes: INT + NOP) at the start of the routine
@@ -24773,6 +25018,44 @@ PAGE_COUNT equ 5
 KEY_PGUP   equ 0x4900
 KEY_PGDN   equ 0x5100
 KEY_ENTER  equ 0x1C0D
+page_key_s:                             ; (MORE SAVES' key and opening: PAGE_KEY, PAGE_OPEN, the tail's)
+        push word page_key
+        jmp tail_site
+page_open_s:
+        push word page_open
+        jmp tail_site
+
+; PAGE_NOW: BL the page shown (0 to 4, by the letter in QS_LETTER: PAGE_LETTERS; another as the first).
+page_now:
+        push ax
+        mov al, [QS_LETTER]
+        xor bx, bx
+.find:  cmp al, [cs:page_letters + bx]
+        je .ret
+        inc bx
+        cmp bx, PAGE_COUNT
+        jb .find
+        xor bx, bx
+.ret:   pop ax
+        ret
+
+; PAGE_BASE: BX the page's GREQ chunks' base (its saves' are this and the slot): the game's own 0, QUICK
+; GREQ_PAGE (GREQ_WRITE's), the others 200, 300, 400. DS the game's; keeps the rest.
+page_base:
+        push ax
+        call page_now
+        mov al, [cs:page_bases + bx]
+        mov bl, 100
+        mul bl
+        mov bx, ax
+        pop ax
+        ret
+
+page_letters db QS_PAGE_GAME, 'B', 'C', 'D', QS_PAGE_QUICK
+page_bases   db 0, 2, 3, 4, GREQ_PAGE / 100
+pg_kept      db QS_PAGE_GAME    ; (the page of 1 to 4 shown last: SAVE_TICK's page-back)
+section tail                            ; (MORE SAVES' window routines: the tail's code, its data with it;
+;   PAGE_NOW_T the tail's PAGE_NOW, on its own copy of the letters)
 page_key:
         push bp
         mov bp, sp
@@ -24784,7 +25067,7 @@ page_key:
         mov [cs:pg_call + 2], ax
         mov ax, [bp + 2]
         mov word [cs:pg_skip], PG_IGNORE
-        call page_now
+        call page_now_t
         mov [cs:pg_was], bl
         cmp word [ss:si + PG_EVENT], PG_BUTTON
         jne .key
@@ -24833,9 +25116,9 @@ page_key:
         xor di, di                      ; (none: a button's page shown so, its first row chosen)
         cmp byte [cs:pg_dir], 0
         je .rows
-        call page_now                   ; (a key's: the next page that way)
+        call page_now_t                   ; (a key's: the next page that way)
         jmp .next
-.none:  call page_now
+.none:  call page_now_t
         cmp bl, [cs:pg_was]
         je .skip                        ; (where it was: nothing to do)
         mov bl, [cs:pg_was]             ; (back to the page there was)
@@ -24912,37 +25195,12 @@ page_open:
         push word [cs:pg_near]
         iret
 
-; PAGE_NOW: BL the page shown (0 to 4, by the letter in QS_LETTER: PAGE_LETTERS; another as the first).
-page_now:
-        push ax
-        mov al, [QS_LETTER]
-        xor bx, bx
-.find:  cmp al, [cs:page_letters + bx]
-        je .ret
-        inc bx
-        cmp bx, PAGE_COUNT
-        jb .find
-        xor bx, bx
-.ret:   pop ax
-        ret
-
-; PAGE_BASE: BX the page's GREQ chunks' base (its saves' are this and the slot): the game's own 0, QUICK
-; GREQ_PAGE (GREQ_WRITE's), the others 200, 300, 400. DS the game's; keeps the rest.
-page_base:
-        push ax
-        call page_now
-        mov al, [cs:page_bases + bx]
-        mov bl, 100
-        mul bl
-        mov bx, ax
-        pop ax
-        ret
-
 ; PG_PAGE: page BL's letter put in the names (QS_PAGE), and the folder searched again (PG_SCAN).
 pg_page:
         movzx bx, bl
-        mov al, [cs:page_letters + bx]
-        call qs_page
+        mov al, [cs:page_letters_t + bx]
+        mov [QS_LETTER], al     ; (QS_PAGE's)
+        mov [QS_NAME_SAVE], al
         push word 10
         mov ax, PG_SCAN
         call pg_aim
@@ -25009,7 +25267,7 @@ page_buttons:
         mov eax, [es:0]
         or eax, eax
         jz .ret
-        call page_now
+        call page_now_t
         mov [cs:pg_shown], bl
         xor si, si
 .button:
@@ -25046,9 +25304,20 @@ page_buttons:
         add sp, 4
 .ret:   ret
 
-page_letters db QS_PAGE_GAME, 'B', 'C', 'D', QS_PAGE_QUICK
-page_bases   db 0, 2, 3, 4, GREQ_PAGE / 100
-pg_kept      db QS_PAGE_GAME    ; (the page of 1 to 4 shown last: SAVE_TICK's page-back)
+; PAGE_NOW_T: PAGE_NOW, the tail's (BL the page shown, by PAGE_LETTERS_T).
+page_now_t:
+        push ax
+        mov al, [QS_LETTER]
+        xor bx, bx
+.find:  cmp al, [cs:page_letters_t + bx]
+        je .ret
+        inc bx
+        cmp bx, PAGE_COUNT
+        jb .find
+        xor bx, bx
+.ret:   pop ax
+        ret
+page_letters_t db QS_PAGE_GAME, 'B', 'C', 'D', QS_PAGE_QUICK
 pg_was       db 0
 pg_dir       db 0
 pg_shown     db 0
@@ -25059,6 +25328,7 @@ pg_far       dd 0
 pg_near      dw 0
 page_turns   dw 0               ; (pages turned, for a look in play)
 pg_opens     dw 0               ; (windows opened: PAGE_OPEN)
+section image
 
 ; GREQ_SAVE (site 239, "greq_save"): "mov ax,si / inc ax" (7D8A1h, 7D8BAh; 3 bytes) where the SAVE window's
 ; wrapper numbers the GREQ chunk it takes out and writes again (the row and 1): the page's base more
@@ -26697,7 +26967,9 @@ cr_weapons:
         mov byte [cs:psi_keep], 0 ; character made closed the game, 2026-11-28)
         call scr_back
         push si
+        mov byte [cs:wp_fills], 1       ; (EXIT's picks left: the defaults, at creation only)
         call wp_ask             ; (SI the member, as the game has it)
+        mov byte [cs:wp_fills], 0
         pop si
         call scr_last
         pop bp
@@ -26776,6 +27048,7 @@ lv_weapons:
         cmp word [bp + 8], 0x0C
         retf 2
 lv_weapon_calls dw 0            ; (for a look in play)
+wp_fills   db 0                 ; (1 while CR_WEAPONS asks: EXIT's picks left get the defaults, WP_FILL)
 
 ; WP_ASK: member SI (DS the game's) asked for the weapon specs it is due (LV_DUE) and hasn't, from those its
 ; classes and kit allow (WP_KINDS), on the pop-up in weapon mode; on EXIT the rest from WP_FILL; a
@@ -26875,17 +27148,49 @@ wp_bits:
         pop di
         ret
 
-; WP_FILL: sheet ES:BX given LV_LEFT more of LV_AVAIL (none left when every pick was made): a thri-kreen's
-; chatkcha, the long sword, the club, else the first it may (SL's weaponchoice.kinds_for, less the kits'
-; own weapons). Others kept.
+; WP_FILL: at creation (WP_FILLS: a level up and DUAL leave the picks unmade for the next level, as in Shattered
+; Lands) sheet ES:BX given LV_LEFT more of LV_AVAIL (none left when every pick was made), as SL's
+; weaponchoice.kinds_for: its kit's weapon (kits.default_kind: a Ghetto Fighter's or Poisoner's dagger, a Battle
+; Dancer's long sword), a thri-kreen's chatkcha, the long sword, the club, else the first it may; a gladiator's
+; second the club, then the long sword. Others kept.
 wp_fill:
         pushad
+        cmp byte [cs:wp_fills], 0
+        je .out
 .each:  cmp byte [cs:lv_left], 0
         je .out
         mov eax, [cs:lv_avail]
         or eax, eax
         jz .out
-        cmp byte [es:bx + SH_RACE], WP_THRI_KREEN
+        push ax
+        mov al, CU_GLADIATOR
+        call own_has
+        pop ax
+        jne .first
+        call spec_count
+        or dx, dx
+        jz .first
+        mov cx, 1               ; (a gladiator's second: the club, then the long sword)
+        bt eax, ecx
+        jc .take
+        dec cx
+        bt eax, ecx
+        jc .take
+        jmp .any
+.first: mov cx, DAGGER_KIND
+        call kit_is_b
+        db KIT_GHETTO
+        je .own
+        call kit_is_b
+        db KIT_POISONER
+        je .own
+        xor cx, cx
+        call kit_is_b
+        db KIT_BATTLE_DANCER
+        jne .kreen
+.own:   bt eax, ecx
+        jc .take
+.kreen: cmp byte [es:bx + SH_RACE], WP_THRI_KREEN
         jne .sword
         mov cx, CHATKCHA_KIND
         bt eax, ecx
@@ -26896,7 +27201,7 @@ wp_fill:
         inc cx
         bt eax, ecx
         jc .take
-        bsf ecx, eax
+.any:   bsf ecx, eax
 .take:  btr dword [cs:lv_avail], ecx
         mov ax, cx
         call wp_put

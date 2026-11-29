@@ -337,12 +337,14 @@ def rav_sheet_at(gd: GameData, member: int) -> int:
 def rav_ready(gd: GameData, rules: int) -> List[str]:
     """The sequel's own party made ready: for each member found (rav_who) with no weapon spec, its
     kinds (with weapon specialization); with no kit or feature, Terrannus's Crusader and each one's
-    OWN_BIT (with kits). A member made ready so, a game just begun, starts with every spell slot
-    (rav_fill_slots), as Shattered Lands' party does: the sequel's opening data has some spent
-    (Thy'rokh's PRI 1/2 at the 4th level, Ar'Anda's WIZ 3/4: the user's report, 2026-11-29). Lines
-    for the log."""
+    OWN_BIT (with kits). A member made ready so in a game just begun (rav_new_game) starts with every
+    spell slot (rav_fill_slots), as Shattered Lands' party does: the sequel's opening data has some spent
+    (Thy'rokh's PRI 1/2 at the 4th level, Ar'Anda's WIZ 3/4: the user's report, 2026-11-29). In a saved
+    game further on (the rules switched on since) the slots stay as they are, as SL's party's do
+    (defaultparty.ready works only while the game is new): no rest for nothing. Lines for the log."""
     from . import kits
     out: List[str] = []
+    new_game = rav_new_game(gd)
     for member in range(game.PARTY_SIZE):
         name = rav_who(gd, member)
         if not name:
@@ -362,9 +364,19 @@ def rav_ready(gd: GameData, rules: int) -> List[str]:
             gd.guest.write(at + kitpages.KIT_BYTE, bytes([byte | kits.OWN_BIT]))
             out.append(RAV_LINES[name])
             fresh = True
-        if fresh:
+        if fresh and new_game:
             rav_fill_slots(gd, member)
     return out
+
+
+RAV_START_REGION = 0x32  # Tyr: where the sequel's new game begins (its clock 48 s at the opening talk)
+
+
+def rav_new_game(gd: GameData) -> bool:
+    """The sequel's game just begun: in Tyr, its clock under tools.NEW_GAME (SL's tools.new_game, the arena)."""
+    from . import tools
+    now = gd.game_time()
+    return gd.region() == RAV_START_REGION and now is not None and now < tools.NEW_GAME
 
 
 def rav_fill_slots(gd: GameData, member: int) -> None:

@@ -922,6 +922,8 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   click at (40,162), the second without the game working the THAC0 out again
   (logs/2026-11-27-ravager-dam-lines.md). **A kit or rule test in the sequel needs the dice log running**
   (`ravdice.py`): `ravload.sh` alone leaves DSCLOG2's rules words 0 (`ravkits.py count`'s first line).
+  Its age pass puts a test-edited weapon spec (+42h) back within a second or two: once the rules are set
+  (they stay), stop it before such an edit (2026-11-29).
   **The sequel's dice log writes only where a feature names the bytes** (`guest.writable`, `_writable`):
   a write anywhere else is dropped without a word, so a ported feature that writes memory (the tracker's
   XP bonus: logs/2026-11-27-ravager-xp-lines.md) must name its ranges. An XP edit by hand counts as an

@@ -104,8 +104,9 @@ it finds them with no weapon specs and no kit (a game saved before, too), and sa
 | **Ar'Anda**, elf preserver, psionicist and thief | | the **Elven Shadow-walker's** hiding (never halved in daylight), and she **casts in light armour** (leather, or of no material), though a multiclass preserver |
 
 Without these, the sequel's level up would ask each of them for weapon specs, as it does in Shattered Lands
-for a game begun before the rule. Fitted so, each starts with every spell slot the rules give, as Shattered
-Lands' party does: the sequel's opening data has some of them spent.
+for a game begun before the rule. Fitted so at a new game, each starts with every spell slot the rules give, as
+Shattered Lands' party does: the sequel's opening data has some of them spent. A saved game further on, the
+rules switched on since, keeps the slots left as they are.
 
 Each one's features of their own are listed on the Effects screen's panel, under the kits and weapon specs, as
 Shattered Lands' Cilla's are. And whatever the rules, Terrannus, whom the sequel starts with his shield in the
@@ -400,19 +401,5 @@ greys, which is why [its interface art](#shattered-lands-look-in-the-sequel) is 
 ## Not in the sequel yet
 
 The mod's rule is that both games get each change. This is where a part of the mod that Shattered Lands
-has and the sequel does not yet is listed:
-
-- **After DUAL**, a human who takes a new class is asked for its kit, as in Shattered Lands, but not for
-  the rest Shattered Lands asks then: a new warrior's weapon specs (the next level up asks for them) and
-  an Elementalist's second sphere. The DUAL window does not grey the classes a kit bars, and the sphere
-  menu is not narrowed to water for a Healer ([kits that rule out classes and each
-  other](KITS.md#kits-that-rule-out-classes-and-each-other)).
-- **A human who has changed class** stays under its new class's limits (a psionicist's weapons, a
-  cleric's sphere) even for the weapons it specialized in before. In Shattered Lands those are its own
-  again once the new class's level passes the old. A ranger's bow is let past in both games ([what each
-  class may use](PLAYER-GUIDE.md#what-each-class-may-use)).
-- **The weapon window**: a pick left unmade with EXIT goes to the long sword or the club (a thri-kreen's
-  to the chatkcha), not to the kit's own weapon first as in Shattered Lands ([weapon specs in the
-  sequel](WEAPON-SPECS.md#in-wake-of-the-ravager)).
-- **EDIT** does not give a kit back after a character's classes are changed and changed back ([choosing a
-  kit](KITS.md#choosing-a-kit)).
+has and the sequel does not yet is listed. Nothing is left on it now: Shattered Lands' DUAL, kit and
+weapon-spec rules and its panel's THAC0, saves and thief skills are all in the sequel too.

@@ -75,6 +75,39 @@ class ModTypeRestrictionTests(unittest.TestCase):
                         self.assertEqual(self.run_forbids(mu, wotr, ravager.EXTRA_FIRST + i), want)
         self.assertGreater(refused, 50)  # (the test means something: many refused)
 
+    def test_dual_classed_specs_back(self):
+        """A human who has changed class (SPECIALIZED_BACK, SL's: restrict.specialized_back): a fighter or
+        gladiator turned psionicist, cleric or thief keeps the kinds it specialized in once its new level passes
+        the old, never before and never another kind; each of the mod's types answered as Shattered Lands' rules
+        answer it."""
+        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        mu.mem_write(TSR * 16, self.image)
+        mu.mem_write(TSR * 16 + 0xFFF0, bytes((0xF4,)))
+        mu.mem_write(GAME_DS * 16 + ravager_types_ptr(), struct.pack("<HH", 0, TYPES))
+        table = bytes(ravager.TYPE_SIZE * ravager.GAME_TYPES) + b"".join(
+            ravager.wotr_type(bytes.fromhex(t) if isinstance(t, str) else t) for t in npcitems.TYPES[:ravager.MOD_TYPES])
+        mu.mem_write(TYPES * 16, table)
+        answers = {}
+        for classes in ((12, 9), (2, 9), (12, 10), (17, 10), (5, 9), (11, 9)):
+            for levels in ((4, 5), (6, 5)):
+                for kinds in ([1], [1, 3], [3, 4, 6, 7]):
+                    sl = bytearray(test_restrict.sheet(*classes, race=game.HUMAN))
+                    sl[game.SHEET_LEVELS:game.SHEET_LEVELS + 2] = bytes(levels)
+                    sl = bytearray(game.with_specs(bytes(sl), kinds))
+                    wotr = ravtransfer.sheet(bytes(sl) + bytes(ravtransfer.SL_SHEET - len(sl)))
+                    wotr = (wotr + game.packed_specs(kinds, 0, 0)[:3]).ljust(ravager.SHEET_SIZE, b"\0")  # (the Loader's 48h)
+                    for k, typ in enumerate(npcitems.TYPES[:ravager.MOD_TYPES]):
+                        sl_type = game.GAME_TYPES + k
+                        record = bytes.fromhex(typ) if isinstance(typ, str) else typ
+                        want = not restrict.allowed(bytes(sl), sl_type, record)
+                        with self.subTest(classes=classes, levels=levels, kinds=kinds, type=sl_type):
+                            self.assertEqual(self.run_forbids(mu, wotr, ravager.mod_type(sl_type)), want)
+                        answers[classes, levels, tuple(kinds), sl_type] = want
+        changed = [t for (c, lv, k, t), want in answers.items() if lv == (6, 5) and not want
+                   and answers[c, (4, 5), k, t]]
+        self.assertGreater(len(changed), 5)  # (the test means something: kinds given back once passed)
+
     def test_sequel_six_kinds(self):
         """The sequel's own weapons of SL's six kinds from it (KIND_OF_TYPE's 17-22) are refused or
         allowed as SL's of those kinds are: SL's darts, lotulis, two-handed sword and javelin types put at

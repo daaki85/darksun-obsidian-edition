@@ -813,6 +813,12 @@ PATCHES: Tuple[Patch, ...] = (
     # (94A57h) in the routine that changes a human's class (9493Ch), the new class's kit asked on the game's
     # three-choice menu
     Patch("dual_kit", 0x94A57, bytes.fromhex("837e080c"), _site(76, 4)),
+    # ... the DUAL window greying a class one of the member's kits bars (SL's PROBE_DUAL_BAN at 866FFh): DSCLOG2's
+    # DUAL_BAN (site 89) at "or al,al / je" (943D5h) after its class test (94B07h), and the sphere menu after DUAL
+    # (SL's PROBE_SPHERE at 86BC3h): DSCLOG2's DUAL_SPHERE (site 103) at "cmp ax,1" (94880h), a Healer's water
+    # alone, a sphere a kit bars no change
+    Patch("dual_ban", 0x943D5, bytes.fromhex("0ac0740a"), _site(89, 4)),
+    Patch("dual_sphere", 0x94880, bytes.fromhex("3d0100"), _site(103, 3)),
     # Preservers' first spells and psionic powers at creation (SL's PROBE_CR_SPELLS, PSI_GRANT, PSI_ASK,
     # PSI_LIST, PSI_CYCLE; always on): DSCLOG2's FIRST SPELLS AND POWERS. The creation screen's DONE (6E0B9h,
     # SL's 6649Ch) gives the powers (6E906h [66CF1h]) and then a preserver's spells (6EA10h [66DF7h], the

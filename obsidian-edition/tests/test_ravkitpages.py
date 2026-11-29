@@ -46,7 +46,8 @@ class PlanarTests(unittest.TestCase):
 
 class SiteTests(unittest.TestCase):
     SITES = {"kp_disc_win": 62, "kp_sphere_win": 63, "kp_disc_click": 64, "kp_sphere_click": 65,
-             "kp_shown": 66, "kp_class": 67, "kp_race": 68, "kp_open": 69, "dual_kit": 76}
+             "kp_shown": 66, "kp_class": 67, "kp_race": 68, "kp_open": 69, "dual_kit": 76,
+             "dual_ban": 89, "dual_sphere": 103}
 
     def test_sites(self):
         """Each kp_ patch is DSCLOG2's SITE with its number, that site's routine of the same name."""
@@ -57,8 +58,8 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(p.replacement[:3], bytes((0xCD, ravager.VEC_SITE, number)), name)
             self.assertEqual(p.replacement[3:], b"\x90" * (len(p.original) - 3), name)
             self.assertRegex(src, r"\n        dw %s +; %d SITE_" % (name, number))
-        # (89, 103: none; 104 a weapon's THAC0 on its lines, RS_WEAPON; 101 the devourers' DV_KILL; 102 the Wanderer's WANDER_DMG; 86 the item box's NS_INFO; 83 STORE and RECALL's RS_CLICK, 85 GEAR_DONE, 82 the shop loop's SHOP_LOOP, 79-80 Psionic Blast's, 81 RL_TRY, 84 the quick saves' GREQ_LOAD, 78 RG_TWO, 52-53 the thief table's, 54-59 the shops' and the message box's, 77 Tab's PROBE_HIT, 90-92 the second sphere's, 87-88 and 95-99 the first spells' and powers', 100 F10's F10_PIN; 105-107 the party's formation walk's FORMATION_SITE, FORMATION_IN, FORMATION_OUT; 108-109, 119 and 126-129 none, 110-118 the level cap's, 120-125 the weapon picks)
-        self.assertEqual(len([n for n in re.findall(r"\n        dw site_none +; (\d+) ", src) if int(n) < 130]), 9)
+        # (89 DUAL_BAN, 103 DUAL_SPHERE; 104 a weapon's THAC0 on its lines, RS_WEAPON; 101 the devourers' DV_KILL; 102 the Wanderer's WANDER_DMG; 86 the item box's NS_INFO; 83 STORE and RECALL's RS_CLICK, 85 GEAR_DONE, 82 the shop loop's SHOP_LOOP, 79-80 Psionic Blast's, 81 RL_TRY, 84 the quick saves' GREQ_LOAD, 78 RG_TWO, 52-53 the thief table's, 54-59 the shops' and the message box's, 77 Tab's PROBE_HIT, 90-92 the second sphere's, 87-88 and 95-99 the first spells' and powers', 100 F10's F10_PIN; 105-107 the party's formation walk's FORMATION_SITE, FORMATION_IN, FORMATION_OUT; 108-109, 119 and 126-129 none, 110-118 the level cap's, 120-125 the weapon picks)
+        self.assertEqual(len([n for n in re.findall(r"\n        dw site_none +; (\d+) ", src) if int(n) < 130]), 7)
 
     FIRST = {"cr_picks": (87, "cr_picks"), "psi_grant": (88, "psi_grant"), "psi_grant_psionicist": (88, "psi_grant"),
              "psi_count": (95, "psi_count"), "psi_list": (96, "psi_list"), "psi_cycle": (97, "psi_cycle"),
@@ -95,6 +96,12 @@ class SiteTests(unittest.TestCase):
         dual = next(p for p in ravager.PATCHES if p.name == "dual_kit")
         self.assertEqual(int(re.search(r"\nDK_MENU_CALL +equ 0x[0-9A-F]+ - 0x([0-9A-F]+)", src).group(1), 16),
                          dual.offset + 3)
+        # DUAL_BAN's way to the JE's target (the class greyed), DUAL_SPHERE's past the class change, the menu's texts
+        self.assertEqual(exe[0x943E3:0x943E7], bytes.fromhex("c643f600"))  # (mov byte [bp+di-0Ah],0)
+        self.assertEqual(exe[0x948A4 - 1:0x948AA + 3], bytes.fromhex("0ee8950083c404e978ff"))  # (the change, then on)
+        self.assertEqual(exe[0x94860:0x94870], bytes.fromhex("1e68622b1e685d2b1e68572b6a011e68"))  # (DS:2B4Bh on)
+        data = 0x5200 + 0x47E00 + int(re.search(r"\nSPH_TEXTS +equ 0x([0-9A-F]+)", src).group(1), 16)
+        self.assertEqual(exe[data:data + 29], b"SPHERE: AIR\0EARTH\0FIRE\0WATER\0")
         for name, ret in (("kp_disc_click", "WP_DISC_RET"), ("kp_sphere_click", "WP_SPHERE_RET"), ("kp_shown", "WP_SHOWN_RET")):
             p = next(p for p in ravager.PATCHES if p.name == name)
             self.assertEqual(p.offset + 3, value[ret], name)
