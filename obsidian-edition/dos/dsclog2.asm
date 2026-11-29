@@ -14562,22 +14562,27 @@ kit_save:
         pop bx
         pop ax
 .ret:   ret
-; KIT_WORD_IN: ZF set if CX is one of the words of the list at CS:BX (ended by -1). BX changed.
+; KIT_WORD_IN: ZF set if CX is one of the words of the list at BX in the tail (ended by -1). BX and FS (TAIL_FS)
+; changed.
 kit_word_in:
-        cmp word [cs:bx], -1
+        call tail_fs
+.next:  cmp word [fs:bx], -1
         je .no
-        cmp [cs:bx], cx
+        cmp [fs:bx], cx
         je .ret
         add bx, 2
-        jmp kit_word_in
+        jmp .next
 .no:    or bx, bx               ; (ZF clear: BX is never 0 here)
 .ret:   ret
+; (the tail's, read through FS by KIT_WORD_IN; room in the segment)
+section tail
 ; the charms (kits.CHARMS, the sequel's numbers: ravlog's layout): Charm Person, Charm Monster, Dominate,
 ; Mass Charm, Charm Mammal, the psionic Domination and Mass Domination
 kit_charms dw 2, 39, 61, 94, 131, 255, 256, -1
 ; the spells all fire or cold (their records' +1Ah 2 or 4, RESOURCE.GFF's: ravlog.spell_table)
 wander_spells dw 1, 3, 14, 27, 28, 33, 42, 54, 58, 83, 84, 93, 105, 109, 174, 180, 198, 207, 209, 222
               dw 269, 270, 278, 282, 291, 296, 297, 298, 309, -1
+section image
 
 ; KIT_SKILL (from BELT_SITE): AX (a thief skill's chance; DI the thief's combatant, the routine's [BP+8]
 ; the skill, 0-7) with the kits' (kits.thief_skill: KIT_SKILLS' row for each; a Military Scout's 10 to
@@ -27690,8 +27695,10 @@ ai_wall:
         pop ax
         pop bp
         iret
-; the wall spells (their records' +0Ch 2, a wall's target: RESOURCE.GFF's, ravlog.spell_table)
+; the wall spells (their records' +0Ch 2, a wall's target: RESOURCE.GFF's, ravlog.spell_table; the tail's, KIT_WORD_IN's)
+section tail
 wall_spells dw 11, 54, 55, 66, 67, 70, 75, 100, 114, 154, 161, 206, 207, 208, 214, 222, -1
+section image
 
 ; KREEN_CLAWS (site 244, "kreen_claws"; the thri-kreen's part of DSCLOG's NS_FIST): "cmp word [bp-0Ch],0"
 ; (5C86Dh, SL's 58226h; 4 bytes) in the melee attack routine (5C5E1h, SL's 58019h: SI the attacker; [BP-2]
