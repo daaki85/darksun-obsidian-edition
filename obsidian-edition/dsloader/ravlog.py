@@ -2108,10 +2108,7 @@ class RavDiceLog(dicelog.DiceLog):
         """SL's creation lines from DSCLOG2's RL_TRY (its header's +280, +282: each try's 4d4): once the
         die has been still CREATION_HP_WAIT, each ability's best of four 4d4, +4, the race's adjustment."""
         self._creation_tries_moved(now)
-        if (self._creation_hp or self._creation_abilities or self._tries_new) \
-                and now - self._creation_hp_at >= dicelog.CREATION_HP_WAIT:
-            return self.creation_lines()
-        return []
+        return self._creation_due(now)  # (and a RECALL's lines, as SL's)
 
     def _pass_loading(self, now: float) -> Tuple[bool, List[str]]:
         """The sequel's loading check: unknown is loading, with nothing said (no save asked for)."""

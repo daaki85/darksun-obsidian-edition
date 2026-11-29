@@ -420,3 +420,4 @@ schedules and diffs a log made or used.
 | [2026-11-29](2026-11-29-ravager-thief-gear.md) | Thief gear in the sequel: Ar'Anda's panel with a belt and a cloak (PICK 90 to 95, LOCK 74 to 79, HIDE 73 to 83), the Elvenkind pair (95), the sequel's Boots (SLNT +20) and Gloves +3 (CLMB +10); the item boxes' lines |
 | [2026-11-29](2026-11-29-gerakis-gythka-hand.md) | Gerakis's gythka to the weapon hand in a new game (itemlists.py slot 3, the DAM line's 1.5x); the sequel's Gerakis has two long swords |
 | [2026-11-29](2026-11-29-party-formation-npc-feet.md) | Party members kept off a creature's feet (Reyhan in the sequel's Roost, the pens' gladiator in SL): no member rests on one while walking round them, in both games |
+| [2026-11-29](2026-11-29-dicelog-recall.md) | The dice log after RECALL on the creation screen: the recalled roll's lines again, its hit points last, in both games; score clicks give none |
