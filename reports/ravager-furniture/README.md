@@ -2,7 +2,7 @@
 
 ## Project progress
 
-**The all-area furniture review is open.** An independent audit reconciled every placement in the original inventory, then found 189 additional pictures at 427 placements in 17 regions. DOSBox confirms nine broken furniture joins in Tyr and the Pyramid. The Forest also has two copies of the same bed drawing at different heights. [Audit and supplementary inventory](coverage-audit/README.md) · [Whole maps](coverage-audit/tyr-pyramid-locations.png) · [Native-size comparisons](coverage-audit/native-room-comparisons.png)
+**The nine confirmed assembly defects are repaired.** In fresh DOSBox visits, Tyr’s banquet table and four market stalls meet at their seams, and the repeated barrel stack has a continuous rim at all three Tyr sites and in the Pyramid. Both Forest copies of the same bed now draw 24 rows. The wider audit identified 189 additional pictures at 427 placements, including scenery and working equipment. Its remaining candidates are recorded separately. [Two market stalls enlarged](coverage-audit/blue-and-cloth-stalls-repaired.png) · [All nine repairs and whole maps](coverage-audit/README.md) · [Mines 2 equipment](coverage-audit/mines2-recommendations.md)
 
 All **20 Ravager regions** have DOSBox coverage for the furniture and puzzle fixtures in the original inventory. The final room census covers 78 placements in Tyr and 131 in Alliance headquarters. Two more jar piles needed adjustment so their contents could be seen over the wall. [Whole maps](tyr-under-tyr-storage-maps.png) · [Enlarged wall comparison](jar-pile-wall-detail.png) · [Native-size comparison](jar-pile-wall-repairs.png) · [Region table](#region-work-queue)
 
@@ -423,10 +423,10 @@ This table summarizes the original 943-placement inventory. The [additional plac
 
 | Region | Pictures | Shelves lowered | Other furniture lowered | In-game review |
 |---|---:|---:|---:|---|
-| 001 Forest | 252 | 0 | 56 | All 60 inventoried placements checked in DOSBox. Both fruit prompts and Cleave’s cure played through. Snaggle’s injured state checked through the Forest entry script. The chest’s raised lid was staged. Audit open for eight additional bed and covering placements |
-| 032 Tyr | 246 | 1 | 44 | All 78 inventoried placements checked. All four drawers opened. The joined red bed meets the wall and all six jars-and-sacks piles keep their floor line. One hidden crate has a separate diagnostic capture. Audit confirmed eight broken furniture joins in Tyr |
+| 001 Forest | 252 | 0 | 56 | All 60 inventoried placements checked in DOSBox. Both fruit prompts and Cleave’s cure played through. Snaggle’s injured state checked through the Forest entry script. The chest’s raised lid was staged. Eight additional bed and covering placements captured. The duplicate bed matches the 24-row comparison bed |
+| 032 Tyr | 246 | 1 | 44 | All 78 inventoried placements checked. All four drawers opened. The joined red bed meets the wall and all six jars-and-sacks piles keep their floor line. One hidden crate has a separate diagnostic capture. Repaired and revisited the eight additional banquet, market and barrel joins |
 | 033 Veiled Alliance | 195 | 21 | 78 | All 131 placements checked across the intact and post-attack layouts. The 22 listed ruined-fixture placements, both storage piles and both beds are in the room atlas. Audit added damaged tables, work fixtures and wall-side benches |
-| 034 Pyramid | 152 | 0 | 23 | All 25 inventoried placements checked in DOSBox. The teleportation cabinet opens on first use and takes the party to the Garden on the second. Audit confirmed a broken join in the market barrel stack |
+| 034 Pyramid | 152 | 0 | 23 | All 25 inventoried placements checked in DOSBox. The teleportation cabinet opens on first use and takes the party to the Garden on the second. Repaired and revisited the additional barrel stack |
 | 036 Yuan-ti | 104 | 3 | 5 | All eleven inventoried furniture placements checked in play, including three shelves and both redrawn storage piles |
 | 037 Temple | 62 | 0 | 6 | All nine listed placements checked in DOSBox, including the six braziers, both occupied furnishings and their vacated states, and the coiled fixture beside the prisoner |
 | 038 Mines 1 | 108 | 0 | 12 | All 23 placements checked in DOSBox. The northern barrels touch again. Four empty cots now match Sicky’s figure redraw |

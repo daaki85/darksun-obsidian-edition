@@ -509,6 +509,55 @@ def _lower_split_bed(old: gff.Chunks, new: gff.Chunks, head_id: int, foot_id: in
     new[foot] = sprites.encode_frames([[clear] * overlap + scaled[len(top):]])
 
 
+def _repair_market_joins(old: gff.Chunks, new: gff.Chunks) -> None:
+    """Refit the stock market assemblies when the import contains the earlier standalone squash."""
+    from . import sequelicons, sprites
+
+    # Each front starts immediately under the last row of its fixed canopy. The
+    # yellow stall's separate pole shares the same first row as the pottery.
+    groups = (
+        ((2579, 2580, 2581, 2582, 2583, 2584), (2581,), ()),
+        ((1, 2, 3, 5), (1, 2), ()),
+        ((2349, 2350, 2352), (2352,), (2352,)),
+        ((2357, 2358, 2359, 2360), (2359, 2360), (2359, 2360)),
+        ((2363, 2364, 2365, 2366), (2365,), (2365, 2366)),
+        ((2361, 2362), (2361,), ()),
+    )
+    for pictures, imported_squash, fronts in groups:
+        keys = [("BMP ", pic) for pic in pictures]
+        if any(k not in old or k not in new or ("SCMD", k[1]) in new
+               or struct.unpack_from("<H", old[k], 4)[0] != 1 for k in keys):
+            continue
+        finished = {k: old[k] for k in keys}
+        previous = {k: lowered_furniture(old[k]) if k[1] in imported_squash else old[k] for k in keys}
+        for pic in fronts:
+            key = ("BMP ", pic)
+            rows = sequelicons.decode(old[key])
+            if pic in (2359, 2360):
+                # The blue counter starts on row 21. Extend its posts through four
+                # more rows of open space and take those rows out of the boards.
+                # Both the cloth fringe and the three post feet stay planted.
+                if len(rows) == 46:
+                    front = rows[:21] + rows[17:21] + [row for y, row in enumerate(rows[21:], 21)
+                                                        if y not in (23, 25, 27, 30)]
+                    finished[key] = sprites.encode_frames([front])
+                continue
+            height = len(rows)
+            # Sample from the canopy seam towards the floor, keeping both end rows.
+            depth = max(1, round(height * 0.82))
+            front = [rows[round(y * (height - 1) / max(1, depth - 1))] for y in range(depth)]
+            finished[key] = sprites.encode_frames([front + [[None] * len(rows[0])] * (height - depth)])
+        if pictures == (2361, 2362):
+            key = ("BMP ", 2362)
+            rows = sequelicons.decode(old[key])
+            # The narrow rim ends eight rows above its neighbour's floor in all four rooms.
+            padded = rows + [[None] * len(rows[0])] * 8
+            finished[key] = lowered_furniture(sprites.encode_frames([padded]))
+            finished["BMP ", 2361] = previous["BMP ", 2361]
+        if all(new[k] in (old[k], previous[k], finished[k]) for k in keys):
+            new.update(finished)
+
+
 def pack(imported: str, stock: str, dest: str = DATA, source: str = "") -> dict:
     """DATA from the catalogue's import (IMPORTED: its OUT_DIR) against the game's own files (STOCK): every
     chunk of KINDS that differs, and the objects moved. Returns the counts."""
@@ -535,7 +584,13 @@ def pack(imported: str, stock: str, dest: str = DATA, source: str = "") -> dict:
                 aligned = _empty_loom(old, new)
                 if aligned is not None:
                     new[loom] = aligned
+            _repair_market_joins(old, new)
             _lower_forest_sickbeds(old, new)
+            empty_bed = ("BMP ", 588)
+            if (empty_bed in old and new.get(empty_bed) == old[empty_bed]
+                    and old[empty_bed] == old.get(("BMP ", 2574)) and ("SCMD", 588) not in new
+                    and new.get(("BMP ", 2574)) == lowered_furniture(old[empty_bed])):
+                new[empty_bed] = new["BMP ", 2574]
             _lower_set_tables(old, new)
             _lower_mine_worktables(old, new)
             for number in (*FURNITURE, *BASE_ROWS):

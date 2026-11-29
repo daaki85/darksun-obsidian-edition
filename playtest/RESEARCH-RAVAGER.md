@@ -482,3 +482,5 @@ take-off, the box's icon at 9A7D4h and 9A9C5h; the powerstone's 146h tested at 9
 mod's new spells' scrolls share 141h-146h, which DSCLOG2's NS_BOOK tells apart by the item's type (77, the
 scrolls' and spellbooks'). DSCLOG2's rules are 0 until the Loader or the dice log attaches.
 
+
+**Checking market canopies.** A floor-anchored squash opens a gap when a lower picture starts directly below a fixed canopy. In Tyr, compare the last canopy row with the first row of the paired counter at the stock map anchors. At the blue stall also compare the feet of all three posts. At the cloth stall the ivory canopy meets the red front across ten pixels. A separate thin slice of a barrel can end above the main picture’s floor. Pad that slice to the same floor before comparing the two outlines. [Coordinates and room captures](logs/2026-11-28-ravager-market-join-repairs.md)

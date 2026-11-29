@@ -177,6 +177,41 @@ class GameFileTests(unittest.TestCase):
                     expected = original[h - 1 - offset] if offset < h else [None] * w
                     self.assertEqual(row, expected, (pic, distance))
 
+    def test_market_fronts_touch_their_canopies_and_keep_the_blue_post_feet(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        installed = {**stock, **ravfigures.object_chunks(stock)}
+        for pic in (1, 2, 3, 5, 2349, 2350, 2357, 2358, 2363, 2364, *range(2579, 2585)):
+            self.assertEqual(installed["BMP ", pic], stock["BMP ", pic], pic)
+        for pic in (2352, 2359, 2360, 2365, 2366):
+            old = sequelicons.decode(stock["BMP ", pic])
+            new = sequelicons.decode(installed["BMP ", pic])
+            self.assertEqual(new[0], old[0], pic)
+            if pic in (2359, 2360):
+                self.assertEqual(new[-1], old[-1])
+                self.assertEqual(new[25], old[21])  # The counter top sits four rows lower.
+                for y in range(21, 25):
+                    self.assertEqual(new[y], old[y - 4])  # Continuous left, centre and right posts.
+        # A different catalogue's canopy and its front belong together.
+        custom = {**stock, ("BMP ", 2358): stock["BMP ", 2361]}
+        ravfigures._repair_market_joins(stock, custom)
+        self.assertEqual(custom["BMP ", 2359], stock["BMP ", 2359])
+
+    def test_market_barrel_rim_uses_its_neighbours_floor_and_forest_beds_match(self):
+        with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
+            stock = gff.read_gff(f.read())
+        installed = {**stock, **ravfigures.object_chunks(stock)}
+        main = sequelicons.decode(installed["BMP ", 2361])
+        rim = sequelicons.decode(installed["BMP ", 2362])
+        original = sequelicons.decode(stock["BMP ", 2362])
+        # The two stock pictures start one row apart. Both are sampled upwards
+        # from the main barrel's floor, including the narrow rim's transparent tail.
+        for y, row in enumerate(rim, 1):
+            source_y = len(main) - 2 - int((len(main) - 1 - y) / 0.66 + 0.5)
+            expected = original[source_y] if 0 <= source_y < len(original) else [None] * len(row)
+            self.assertEqual(row, expected, y)
+        self.assertEqual(installed["BMP ", 588], installed["BMP ", 2574])
+
     def test_forest_place_settings_keep_their_pixels_on_the_lowered_wood(self):
         with open(os.path.join(WOTR, "OBJEX.GFF"), "rb") as f:
             stock = gff.read_gff(f.read())
