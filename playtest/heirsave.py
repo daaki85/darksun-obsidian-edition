@@ -1,6 +1,7 @@
 # heirsave.py IN.SAV OUT.SAV OBJ...: a copy of a Shattered Lands save whose party's items, first to last (member 0's
 # lists first), are given object OBJ's own item record in turn (the Loader's copy of SEGOBJEX.GFF's, so its own items
 # too: Hayneedle 2590), each keeping its links (+4, +8) and slot (+11h): a party carrying heirlooms for a transfer test
+# (an OBJ of rec=HEX gives that whole record: a Loader item with no RDFF of its own, `worldgear.bracers(5).hex()`)
 # (`python -m dsloader.ravtransfer OUT.SAV RAVFOLDER $WORK/inst dos`; logs/2026-11-29-magic-glows.md).
 import os, struct, sys, tempfile
 PT = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(PT, '..', 'obsidian-edition'))
@@ -22,8 +23,9 @@ for m in range(4):
         while n != rt.NONE:
             nums.append((m, n))
             n = struct.unpack_from('<H', items, n * rt.SL_ITEM + rt.ITEM_NEXT)[0]
-for (m, n), obj in zip(nums, [int(a) for a in sys.argv[3:]]):
-    new = bytearray(dataitems.records(sl[('RDFF', obj)])[0][0].data[:rt.SL_ITEM])
+for (m, n), obj in zip(nums, sys.argv[3:]):
+    new = bytearray(bytes.fromhex(obj[4:]) if obj.startswith('rec=') else
+                    dataitems.records(sl[('RDFF', int(obj))])[0][0].data[:rt.SL_ITEM])[:rt.SL_ITEM]
     old = items[n * rt.SL_ITEM:(n + 1) * rt.SL_ITEM]
     for a, size in ((4, 2), (8, 2), (0x11, 1)):
         new[a:a + size] = old[a:a + size]

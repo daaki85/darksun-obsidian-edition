@@ -1656,6 +1656,10 @@ For an outfit review with the loader detached, stage the walking and fighting ch
   in turn (any object of the Loader's SL copy, its own items too), then the Loader's transfer
   ([RESEARCH-RAVAGER-RECORDS.md](RESEARCH-RAVAGER-RECORDS.md)); a copy of `$WORK/rav` needs `CHARSAVE.GFF`
   (from `saves/ravager-after-ambush`).
+  A Loader item with no record of its own (the bracers' tiers, the named weapons) goes in as `rec=HEX`
+  (`worldgear.bracers(5).hex()`). **Look at their shimmer in a started game**: the roster's inventory from the
+  title menu doesn't cycle the palette (logs/2026-11-29-named-icons-review.md); START GAME, "Lead on!", and I in
+  the Draxans' ambush does.
 - **`docs/look-box.png`** (logs/2026-11-17-ingame-doc-checks.md): the pens' Zombie (creature 21,
   map 1272,856, a room west of Kurzak's), the one creature in the saves' pens with a defence line
   (IMM POISON); none there has magic resistance (`monsters.monster_lines` for each creature shows
