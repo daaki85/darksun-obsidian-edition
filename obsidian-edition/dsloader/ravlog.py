@@ -1050,12 +1050,12 @@ class RavGameData(game.GameData):
         casters = WIZARD_CLASSES if spell < RAV_PRIEST_FIRST else PRIEST_CLASSES
         return max([self.class_level(creature, c) - (7 if c in game.RANGER_CLASSES else 0) for c in casters] + [0])
 
-    def max_spell_slots(self, member: int, bit: int, spell_level: int, wis: bool = True) -> int:
+    def max_spell_slots(self, member: int, bit: int, spell_level: int, wis: bool = True, kit: bool = True) -> int:
         """The game's slot routine (626B7h; SL's 5E0ACh, the same but for its test switch, a byte at
         DS:13F8h, SL's word at 1164h, and which classes cast: CLASS_MAGIC)."""
         if member < 4 and self.guest.read(self.ds * 16 + SLOTS_ALL_19, 1)[0] == 1:
             return 19
-        return super().max_spell_slots(member, bit, spell_level, wis)
+        return super().max_spell_slots(member, bit, spell_level, wis, kit)
 
     def adnd_slots(self, cls: int, level: int, spell_level: int) -> Optional[int]:
         """The sequel's: AD&D's to 20th level with AD&D's class tables (tables.rav_slots, DSCLOG2's
