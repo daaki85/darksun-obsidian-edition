@@ -166,6 +166,46 @@ class KitTests(unittest.TestCase):
                           (kits.MIND_WARRIOR, specialize.EXPERT), (kits.SEEKER, specialize.PLAIN)):
             self.assertIn(kit_skill, seen)
 
+    def kit_sheet(self, classes, levels, race, kid, kinds=()) -> bytes:
+        """A sheet of CLASSES at LEVELS whose kit (awake) is KID: its kit byte found by trying them."""
+        for byte in range(256):
+            sheet = wotr_sheet(classes, levels, race, byte, kinds)
+            if kitpages.kit_ids(sheet) == [kid]:
+                return sheet
+        raise AssertionError((classes, race, kid))
+
+    def test_spellarcher_one_spec(self):
+        """LV_DUE: a Spellarcher is due one weapon spec (the bow) at every fighter level, past 13th too, where a
+        half-elf fighter/preserver without the kit is due a second (the user's, 2026-11-29)."""
+        for level in range(1, 31):
+            with self.subTest(level=level):
+                sheet = self.kit_sheet((9, 11), (level, level), 4, kits.SPELLARCHER, [K("bow")])
+                self.assertEqual(self.due(sheet), 1)
+                plain = wotr_sheet((9, 11), (level, level), 4, 0, [K("bow")])
+                self.assertEqual(self.due(plain), 2 if level >= 13 else 1)
+
+    def due(self, sheet: bytes) -> int:
+        self.run_routine("lv_due", sheet)
+        return self.mu.reg_read(r.UC_X86_REG_CX)
+
+    def test_pick_word(self):
+        """PK_WORD's first line for a kind pointed at, as weaponchoice.pick_word: "WEAPON OF CHOICE" for a
+        Swashbuckler's (no skill from it: a warrior's THAC0 alone), "EXPERT IN" for a Battle Mage's,
+        "SPECIALIZE IN" for a fighter's; LV_TITLE_OF's title to match; the sheet as it was after."""
+        self.mu.mem_write(GDS * 16 + 0x19C5, struct.pack("<HH", 0x500, SS))
+        self.mu.mem_write(TSR * 16 + self.sym["lv_member"], struct.pack("<H", 0))
+        for classes, kid, word, title in (((17,), kits.SWASHBUCKLER, "WEAPON OF CHOICE", "PICK A WEAPON OF CHOICE,"),
+                                          ((11,), kits.BATTLE_MAGE, "EXPERT IN", "PICK A WEAPON OF EXPERTISE,"),
+                                          ((9,), kits.RAVAGER, "SPECIALIZE IN", "PICK A WEAPON SPECIALTY,")):
+            with self.subTest(kit=kid):
+                sheet = self.kit_sheet(classes, (7,), 1, kid)
+                got = self.run_routine("pk_word", sheet, eax=0)
+                at = got["edx"] & 0xFFFF
+                self.assertEqual(bytes(self.mu.mem_read(TSR * 16 + at, 24)).split(b"\0")[0].decode(), word)
+                self.assertEqual(bytes(self.mu.mem_read(SS * 16 + 0x500, len(sheet))), sheet)
+                at = self.run_routine("lv_title_of", sheet)["eax"] & 0xFFFF
+                self.assertEqual(bytes(self.mu.mem_read(TSR * 16 + at, 32)).split(b"\0")[0].decode(), title)
+
     def test_expert_halves(self):
         """EXPERT_HALVES (after KIT_IS found the kit) is specialize.expert_attacks: 3/2 a round, 2 from the
         kit's class's 7th level; a warrior's halves and other skills kept."""

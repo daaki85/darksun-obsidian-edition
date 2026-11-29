@@ -46,7 +46,7 @@ spell can hold its weapon.
 
 | Who | Picks | With a weapon of its chosen weapon spec |
 |---|---|---|
-| **Fighter** (one class or more) | 1 weapon spec | specialized: +1 to hit, +2 damage; **mastery** from 5th fighter level: +3 to hit, +3 damage; **grand mastery** from 9th: the same, the damage die the next greater die size ([below](#grand-masterys-damage)), and one more attack a round; in Wake of the Ravager a **second** from 13th ([Past 13th level](#past-13th-level)) |
+| **Fighter** (one class or more) | 1 weapon spec | specialized: +1 to hit, +2 damage; **mastery** from 5th fighter level: +3 to hit, +3 damage; **grand mastery** from 9th: the same, the damage die the next greater die size ([below](#grand-masterys-damage)), and one more attack a round. **In Wake of the Ravager a fighter can start a second weapon spec at 13th fighter level**: specialized in it at once, mastery at 17th, grand mastery at 21st, as the first went ([Past 13th level](#past-13th-level)) |
 | **Gladiator** | 2 weapon specs at creation, a 3rd at 6th level and a 4th at 9th (in Wake of the Ravager one more every 4 levels on: [Past 13th level](#past-13th-level)) | specialized in each: +1 to hit, +2 damage |
 | **Ranger** (one class or more) | **the bow from the start**, and 1 weapon spec (any but the bow) | expertise: the game's attacks a round in melee, a specialist's rate of fire with a missile weapon, no other bonus |
 | [Seeker](KITS.md#seeker) (ranger) | 1 of its sphere's weapon specs, the bow among them where the sphere allows one; no bow otherwise | expertise, as a ranger's |
@@ -54,8 +54,8 @@ spell can hold its weapon.
 | [Myrmidon](KITS.md#myrmidon) (fighter) | 1 as any fighter (not the polearm), and **the polearm** as its second, given | both specialized, on to mastery at 5th and grand mastery at 9th |
 | [Battle Mage](KITS.md#battle-mage) (preserver) | 1 of long sword, club, dagger, short sword, mace, axe, pick | expertise, by its preserver level, and a warrior's THAC0 ([the kits' warrior's THAC0](KITS.md#a-warriors-thac0)); it may use that spec's weapons as well as a preserver's own |
 | [Crusader](KITS.md#crusader) (cleric), [Mind Warrior](KITS.md#mind-warrior) (psionicist) | 1 melee weapon spec its class can use (a thri-kreen Mind Warrior the chatkcha too) | expertise, by its cleric or psionicist level, and a warrior's THAC0 |
-| [Swashbuckler](KITS.md#swashbuckler) (thief) | its **weapon of choice**: long sword, dagger or short sword | a warrior's THAC0 alone (the window says SPECIALIZE IN, but it gives no specialization's bonus or extra attacks) |
-| [Spellarcher](KITS.md#spellarcher) (fighter/preserver) | the bow, and only the bow | specialized, as a fighter's |
+| [Swashbuckler](KITS.md#swashbuckler) (thief) | its **weapon of choice**: long sword, dagger or short sword | a warrior's THAC0 alone, no specialization's bonus or extra attacks (the window says **PICK A WEAPON OF CHOICE** and **WEAPON OF CHOICE**, not SPECIALIZE IN) |
+| [Spellarcher](KITS.md#spellarcher) (fighter/preserver) | the bow, and only the bow: never a second weapon spec, at any level (not at 13th in Wake of the Ravager either) | specialized, as a fighter's |
 | [Poisoner](KITS.md#poisoner) (fighter/thief) | the dagger or the short sword only | specialized, as a fighter's |
 | [Brute](KITS.md#brute) (gladiator) | as a gladiator, but no missile weapon | specialized, as a gladiator's |
 
@@ -219,18 +219,21 @@ from a game begun before the rule) picks the rest the way a psionicist picks a n
 game's own pop-up, made bigger, a picture of each weapon spec on a slot, six to a row, those its
 classes can't use (or it has) greyed. The pointer on a slot names it under them (**SPECIALIZE IN**
 / **POLEARM**, or **EXPERT IN** where the pick would be expertise: a ranger's, a Battle Mage's, a
-Crusader's or Mind Warrior's; as CHOOSE A SPELL names a spell), and lights the slot if it can be
+Crusader's or Mind Warrior's; **WEAPON OF CHOICE** for a Swashbuckler's, which gives no skill but a
+warrior's THAC0; as CHOOSE A SPELL names a spell), and lights the slot if it can be
 picked; off the slots the title comes back. The picks left are beside **EXIT** (which asks, as for
 powers, whether to leave with picks unmade: they're offered again at the next level).
 
 ![The level-up window: a slot with a picture for each weapon spec, the pointer on the dagger's, lit, and SPECIALIZE IN / DAGGER under them; the club, great axe, pick, quarterstaff and the rest greyed for a fighter/fire cleric](docs/weapon-picker.png)
 
+![A new Swashbuckler's weapon window: only the long sword, dagger and short sword in use, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
+
 ## Changing class
 
 A human who becomes a fighter, gladiator or ranger (or a Battle Mage, Crusader, Mind Warrior or
 Swashbuckler) with **DUAL** then picks the weapon specs it is due on the same window as at a level
-up (**PICK A WEAPON SPECIALTY**, or **PICK A WEAPON OF EXPERTISE** for a ranger, Battle Mage,
-Crusader or Mind Warrior), less any it has already.
+up (**PICK A WEAPON SPECIALTY**, **PICK A WEAPON OF EXPERTISE** for a ranger, Battle Mage,
+Crusader or Mind Warrior, or **PICK A WEAPON OF CHOICE** for a Swashbuckler), less any it has already.
 
 A human who dual-classes keeps what it earned as a fighter, gladiator or ranger: its weapon specs,
 and the weapons it chose, whatever the new class (or a kit) allows, count again once the new
@@ -327,9 +330,10 @@ weapon specs (the owner's choices, 2026-11-26):
 
 - A **gladiator** picks one more every 4 levels past 9th: a 5th at 13th, a 6th at 17th, a 7th at
   21st and an 8th at 25th, specialized in each as in the first four.
-- A **fighter** picks a **second** weapon spec at 13th fighter level, specialized at once, mastery
-  at 17th and grand mastery at 21st (its first goes on as before). A **Myrmidon**, whose polearm is
-  its second, picks a **third** at 13th, on the same steps.
+- A **fighter** can start a **second** weapon spec at 13th fighter level: it picks one on the weapon
+  window, specialized in it at once, mastery at 17th and grand mastery at 21st (its first goes on as
+  before). A **Myrmidon**, whose polearm is its second, picks a **third** at 13th, on the same steps.
+  A **Spellarcher** picks none: the bow stays its only weapon spec at every level.
 - The window at a level up offers them as at 6th and 9th; EXIT leaves them for the next level.
 
 The four the sheet held in Shattered Lands stay where they were; the four more go in the sequel's

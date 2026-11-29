@@ -6238,7 +6238,8 @@ class KitTests(unittest.TestCase):
 
     def test_pick_word(self):
         """PK_WORD: the weapon window's first line for a kind pointed at, as weaponchoice.pick_word:
-        "EXPERT IN" for a ranger's or a Battle Mage's kind, "SPECIALIZE IN" for a fighter's or
+        "EXPERT IN" for a ranger's or a Battle Mage's kind, "WEAPON OF CHOICE" for a Swashbuckler's,
+        "SPECIALIZE IN" for a fighter's or
         gladiator's (any of its kinds) and a Justifier's; LV_MEMBER's sheet as it was after."""
         from dsloader import weaponchoice
         rules = game.RULE_SPECIALIZE | game.RULE_KITS
@@ -6251,6 +6252,8 @@ class KitTests(unittest.TestCase):
                  ((13, 0, 0), (1,), 0, 13, "EXPERT IN"),        # ... its bow
                  ((13, 0, 0), (), 2, 0, "SPECIALIZE IN"),       # a Justifier
                  ((11, 0, 0), (), 2, 1, "EXPERT IN"),           # a Battle Mage
+                 ((17, 0, 0), (), 1, 2, "WEAPON OF CHOICE"),    # a Swashbuckler (no skill from it)
+                 ((9, 17, 0), (), 1, 2, "SPECIALIZE IN"),       # ... a fighter/thief one specializes
                  ((9, 0, 0), (1, 2, 3, 4), 0, 5, "SPECIALIZE IN"))  # (no slot left: as before)
         old = game.RULES_IN_FORCE
         try:
@@ -6274,14 +6277,15 @@ class KitTests(unittest.TestCase):
     def test_pick_title(self):
         """LV_TITLE_OF: the weapon window's title for LV_MEMBER, judged as PK_WORD judges its first
         kind: "PICK A WEAPON OF EXPERTISE," for a ranger or a Battle Mage (the user's report: a
-        ranger was asked for a specialty), "PICK A WEAPON SPECIALTY," for a fighter, a gladiator or a
+        ranger was asked for a specialty), "PICK A WEAPON OF CHOICE," for a Swashbuckler,
+        "PICK A WEAPON SPECIALTY," for a fighter, a gladiator or a
         Justifier; the sheet as it was after."""
         rules = game.RULE_SPECIALIZE | game.RULE_KITS
         self.rules(rules)
         self.mu.mem_write(self.DS * 16 + 0x1661, struct.pack("<HH", 0, self.SHEET))
         cases = (((9, 0, 0), 0, "PICK A WEAPON SPECIALTY,"), ((10, 0, 0), 0, "PICK A WEAPON SPECIALTY,"),
                  ((13, 0, 0), 0, "PICK A WEAPON OF EXPERTISE,"), ((13, 0, 0), 2, "PICK A WEAPON SPECIALTY,"),
-                 ((11, 0, 0), 2, "PICK A WEAPON OF EXPERTISE,"))
+                 ((11, 0, 0), 2, "PICK A WEAPON OF EXPERTISE,"), ((17, 0, 0), 1, "PICK A WEAPON OF CHOICE,"))
         old = game.RULES_IN_FORCE
         try:
             game.RULES_IN_FORCE = rules
@@ -6290,7 +6294,7 @@ class KitTests(unittest.TestCase):
                     sheet = bytearray(game.SHEET_SIZE)
                     sheet[0x21:0x24], sheet[0x24], sheet[0x43] = bytes(classes), 4, kit
                     self.mu.mem_write(self.SHEET * 16, bytes(sheet))
-                    self.call(rb"\x52\x31\xc0\xe8..\xb8..\x81\xfa..\x75\x03\xb8..\x5a\xc3", edx=0x1234)
+                    self.call(rb"\x52\x31\xc0\xe8..\xb8..\x81\xfa..\x74", edx=0x1234)
                     ax = self.mu.reg_read(r.UC_X86_REG_AX)
                     text = bytes(self.mu.mem_read(TSR * 16 + ax, 32)).split(b"\0")[0].decode()
                     self.assertEqual(text, want)
