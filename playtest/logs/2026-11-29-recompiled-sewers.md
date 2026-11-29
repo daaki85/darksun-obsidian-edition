@@ -41,11 +41,14 @@ and the Tari ratmen ask for their toll as in DOSBox.
 - The Tari ratmen: 2 (I'm not paying), 2 (Let us pass or die!): "Uh... we'll make an exception for
   you this time.", then their questions (who is Churrr, the high warren chief's daughter, the
   sewers, the flushing tunnels): the same text on both.
-- **The dice log on the program, not DOSBox, printed "XP: Cromwell -400, Balthbeorn -400, Finster
-  -400, Cenna -400"** after the first question, twice in two runs. The XP on the sheets did not
-  move (Cromwell 18,521 before and after, the mod's +400 prime-requisite bonus kept; a gdb watch on
-  it saw no write). It is the Loader's XP tracker misreading something on the program, a report
-  only. Still to find: what it read.
+- **"XP: Cromwell -400, Balthbeorn -400, Finster -400, Cenna -400"** on the program after the first
+  question, twice in two runs: the prime requisite bonus really was lost. A poll of the sheets: the
+  award 14,521 -> 18,521, the Loader's bonus 18,921 half a second later, then 18,521 again as the
+  sewers loaded. A gdb watch on Cromwell's XP caught the game's region load (D6327 -> D55D2 -> 0B7D1,
+  a byte copy) putting back the sheets it had copied out on leaving, before the bonus. A Loader race,
+  not the program's: DOSBox happened to write the bonus before that copy. Fixed in the Loader
+  (tracker.py `regrant`, both games): a bonus undone like that within a minute is given again. Run
+  again: 18,921 back within 0.1 s, no loss line.
 - Churrr (north, map 1864,1176): 1 (I'm a gladiator), 1 (your proposal), 3, No, then the
   worshippers and Mikquetzl (his temple west, keep to the south conduit past the double gates): the
   walkthrough's lines.
@@ -59,4 +62,4 @@ None seen in the sewers' entry rooms or Churrr's (ROUTE.md's water list unchange
 ## Next
 
 Churrr's drain (the 500 cp ring), the wheels and doors west, the Tari guard and the Warren Chief, in
-both; the -400 report.
+both.
