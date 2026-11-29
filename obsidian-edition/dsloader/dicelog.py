@@ -603,6 +603,7 @@ class DiceLog:
         self.round_number = 0
         self._acted: set = set()  # combatants whose turn has come this round
         self._reply: Optional[Tuple[int, str]] = None  # the reply being flashed when last looked at
+        self._replies: List[Tuple[int, str]] = []  # replies seen flashed since _reply_choice took them
         self.speaker_names: Dict[int, str] = {}  # portrait -> the name the player gave it
         self.learned_speakers: Dict[int, str] = {}  # portrait -> the name worked out from conversations
         self._new_speakers: Dict[int, str] = {}  # learned since take_speakers()
@@ -1343,6 +1344,7 @@ class DiceLog:
                 self._beat_at = now
                 if self._same_game():  # (not through the header of a game since restarted)
                     self._beat()
+            self._watch_reply()
             req = self.guest.read(self.tsr_hdr + TSR_STATS_REQ, 2)
             if req != self.guest.read(self.tsr_hdr + TSR_STATS_REPLY, 2) and self._same_game():
                 self._write_stats_now()
@@ -1739,6 +1741,8 @@ class DiceLog:
         out: List[str] = []
         said = len(self._dialogue)
         messages: List[str] = []
+        # (the replies flashed first: one the stats thread saw came before the answer this pass reads)
+        self._dialogue += self._not_ours(self._reply_choice(now))
         for rec in self.text.poll():
             if rec.kind == KIND_MESSAGE:
                 if rec.text.strip():
@@ -1748,7 +1752,6 @@ class DiceLog:
                 self._follow_talk(rec)
                 self._dialogue += self._not_ours(self.dialogue.add(rec, now))
         self._dialogue += self._not_ours(self.dialogue.idle(now))
-        self._dialogue += self._not_ours(self._reply_choice(now))
         if self.journal is not None and (messages or len(self._dialogue) > said):
             self._journal_note(self._dialogue[said:], messages)
         return out
@@ -2721,13 +2724,25 @@ class DiceLog:
                 self._picked_changed, failed = True, True
         return learned, failed
 
-    def _reply_choice(self, now: float) -> List[DialogueEntry]:
-        """The player's answer, once, when they click a reply."""
+    def _watch_reply(self) -> None:
+        """Note a reply the game has begun to flash (the stats thread's look every millisecond,
+        under _stats_lock): Dark Sun Recompiled flashes one for about 7 ms where DOSBox takes 30-40,
+        and the main loop's passes, 20 ms and more apart, missed most of them (2026-11-29)."""
+        if self.game is None:
+            return
         chosen, before = self.game.reply_chosen(), self._reply
         self._reply = chosen
-        if chosen is None or chosen == before or not chosen[1]:
+        if chosen is not None and chosen != before and chosen[1]:
+            self._replies.append(chosen)
+
+    def _reply_choice(self, now: float) -> List[DialogueEntry]:
+        """The player's answers, once each, when they click (or key) a reply."""
+        with self._stats_lock:
+            self._watch_reply()
+            seen, self._replies = self._replies, []
+        if not seen:
             return []
-        return self.dialogue.flush() + [DialogueEntry(None, chosen=chosen[1])]
+        return self.dialogue.flush() + [DialogueEntry(None, chosen=text) for _, text in seen]
 
     def take_dialogue(self) -> List[DialogueEntry]:
         """Dialogue that has come in since the last call (lines() collects it)."""
