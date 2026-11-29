@@ -1660,14 +1660,23 @@ For an outfit review with the loader detached, stage the walking and fighting ch
   Trustee, Dinos, Scar's gladiators are the game's).
 - **The Effects pictures' set-ups**: `effects-charges.png` needs Armor on Cilla, and `pens-after-arena`'s
   Cermak has Enlarge, Grease and Magic Missile memorised, not Armor (2026-11-28: the first icon at (177,59)
-  is Enlarge); `new-spells-effects.png` and `effects-weapons.png` are of a made party (Daaki).
-- **Kalzith's shop and body** (`docs/kalzith.png`, `kalzith-body.png`): `openshop.sh` from
-  `selling-junk-user` for the talk (that save's shop has the party's sold junk in it, so keep an
-  older shop half). The body: from `pens-after-scar` by [ROUTE.md's Kalzith](ROUTE.md#kalzith) to
-  `route.py 1560 880`, then `pointer.py attack 120 185` and a click on him at (262,126) from beside
-  him (from (1496,840) the click says NO PATH FROM HERE); then `walkto.py 1544 856`, `pointer.py look
-  120 185` and a slow press at (262,129) opens the body (a scroll, the Quarterstaff, the Cloak, the
-  Ashen Robe); `shot.sh`, 200%. In `selling-junk-user` the attack pointer finds no Kalzith to hit.
+  is Enlarge); `new-spells-effects.png` is `pens-after-arena`'s Cilla with Cat's Grace, Erdlu Claw and Armor (NEW_KNOWN at
+  sheet +45h: 10h, 20h), `effects-weapons.png` its Gerakis made a 9th-level fighter (SHEET_CLASSES 21h = 9), memory only.
+- **Kalzith's shop and body** (`docs/kalzith.png`, `kalzith-body.png`; logs/2026-11-29-release-pictures.md): both from
+  `pens-after-scar` (`selling-junk-user`'s shop holds the party's sold junk) by [ROUTE.md's Kalzith](ROUTE.md#kalzith) to
+  `route.py 1560 880`. The talk: the look pointer on him (his square from memory, as openshop.sh finds it), the look box's
+  Talk at (163,150) there, 1, four box clicks, the shot; 1 and a box for the shop (his scrolls and his worn gear); reply
+  lines take a click once the shop has been open. The body: **reload first** (after a talk the attack pointer shows the
+  barred sword on him), `camera.py 1320 752`, `pointer.py attack 120 185` and a click at (262,126) (from (1496,840) it
+  says NO PATH FROM HERE); then `walkto.py 1544 856`, `pointer.py look 120 185` and a slow press on the body at about
+  (252,140) opens it (a scroll, the Quarterstaff, the Cloak, the Ashen Robe); `shot.sh`, 200%.
+- **The weapon window for a picture** (`docs/weapon-picker.png`): `kitbegin.sh`, NEW in slot 2, the race by its
+  portrait, the classes (kitspecs.CLASS_Y), DONE; move the pointer onto a slot without clicking (SPECIALIZE IN ...),
+  then `shot.sh`.
+- **Ending a member's turn while capturing**: E with no END menu up opens the Effects screen, so check for the menu
+  before E (its grey (125,125,150) covers over 2,100 pixels of an `import -window` grab, about 1,390 without), and take
+  that grab with `import -window`, not `shot.sh`, while a Ctrl+F5 loop runs (shot.sh moves the loop's captures).
+  `toturn.sh` and `passto.sh` stall on a turn that stays up after Tab + Return (nothing in reach).
 - **Wake of the Ravager's screen in its own pixels and colours** (logs/2026-11-28-outfits-vs-stock.md):
   `shot.sh` is Shattered Lands' capture only. The sequel's grab (`ravload.sh`'s `$WORK/rav-loaded.png`, or
   `import -window`) is 640x480, each game pixel twice across and 2.4 times down, in ImageMagick's own palette: take
