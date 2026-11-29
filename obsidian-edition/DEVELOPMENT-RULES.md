@@ -809,6 +809,15 @@ The Net (71) has no damage. In play (logs/2026-11-21-ravager-size.md): Terrannus
 large Draxan for "3d6 = [2 + 6 + 1] +1 weapon (3d6 for 1d10: a large target)", and Gerakis's Polearm
 for "2d6 ... (2d6 for 1d10: a large target)".
 
+The sequel's item box shows both dice as Shattered Lands' does (`SIZE_PRE`, [above](#creature-size)):
+DSCLOG2's `SIZE_PRE` (site 250 at 7B1B2h, the "push word [bp+14h]" in the line routine 7AF9Eh; `ravager`
+"size_pre") makes Shillelagh's line 1D6+1 everywhere and adds an item box's dice against a large target
+(`SZ_CHANGE`: `RAV_LARGE` first, then `LARGE_DICE` by kind), and the same `BOX_FIT`
+(`dos/shared_routines.inc`; the sequel's helper runs it from its tail) cuts a line that would reach the
+box's INFO button to its first dice. Site 249, once `SIZE_LINE`'s, is kept free. Tests:
+`tests/test_ravsizeline.py` (emulated); played with the box's pictures
+([log](../playtest/logs/2026-11-29-item-box-dice.md)).
+
 ## Held targets
 
 ([In the features page](FEATURES.md#held-targets).)

@@ -144,7 +144,7 @@ them (`launch --ravager`).
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
 | `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
 | `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#94 and older in the archive), and each release's notes |
-| `../.github/workflows/` | `tests.yml` (the tests on Windows at every push and pull request), `release.yml` ([Making a release](#making-a-release)), `pages.yml` (the online manual: [Build](#build)) and `test-package.yml` (a pull request's test download: the release's zip with DOSBox-X, as a run artifact); `../.github/scripts/add_dosbox_x.py` is the step both put DOSBox-X in with |
+| `../.github/workflows/` | `tests.yml` (the tests on Windows at every push and pull request, and again on Linux with both games' files: [Tests](#tests)), `release.yml` ([Making a release](#making-a-release)), `pages.yml` (the online manual: [Build](#build)) and `test-package.yml` (a pull request's test download: the release's zip with DOSBox-X, as a run artifact); `../.github/scripts/add_dosbox_x.py` is the step both put DOSBox-X in with |
 | `../playtest/` | the in-game test kit: tools that drive the game in DOSBox, saves, logs and [its guide](../playtest/PLAYTESTING.md); outside this folder, so never in the zip |
 | `../reports/` | research and reviews, each with a status line; `reports/archive/` for the finished ones |
 
@@ -235,12 +235,14 @@ python -m unittest tests.test_kits
 python -m unittest tests.test_kits.KitEffectTests
 ```
 
-With the game's files (the Loader's patched copies are made from them; a game folder such as the
-one the playtest kit's `setup_game.sh` installs):
+With the games' files (the Loader's patched copies are made from them; game folders such as the
+ones the playtest kit's `setup_game.sh` and `setup_ravager.sh` install), every variable of the list
+below set, as the workflow's `game-files` job has them:
 
 ```
-G=/path/to/game; DSUN_GPLDATA=$G/GPLDATA.GFF DSUN_OBJECTS=$G/SEGOBJEX.GFF \
-    DSUN_RESOURCE=$G/RESOURCE.GFF python -m unittest discover -s tests
+G=/path/to/shattered-lands; W=/path/to/wake-of-the-ravager
+DSUN_SL=$G DSUN_EXE=$G/DSUN.EXE DSUN_GPLDATA=$G/GPLDATA.GFF DSUN_OBJECTS=$G/SEGOBJEX.GFF \
+    DSUN_RESOURCE=$G/RESOURCE.GFF DSUN_WOTR=$W python -m unittest discover -s tests
 ```
 
 Some tests need more, and are skipped without it (each skip says what it needs, which is the list
@@ -264,7 +266,12 @@ to trust when a test file is added):
   `test_audit_objects`, `test_cahulaks`, `test_sizenames`, `test_icons`, `test_scriptfixes`,
   `test_group4`, which falls back to `/tmp/playtest/inst/SEGOBJEX.GFF`, the playtest kit's game)
   and `DSUN_RESOURCE` (its `RESOURCE.GFF`: `test_kitpages`, `test_spelltexts_fit`,
-  `test_spellgrid`, `test_hitchance`'s header fit, `test_hover`'s label fit).
+  `test_spellgrid`, `test_hitchance`'s header fit, `test_hover`'s label fit). And the games' folders:
+  `DSUN_WOTR` (Wake of the Ravager's: `test_ravager` and the other `test_rav` files, `test_shopstock`,
+  `test_item_weights`, `test_inventoryart` and more) and `DSUN_SL` (Shattered Lands': what the sequel takes
+  from it in those tests, `test_slsaves`, and `test_start_files`, which makes both games' copies as a start
+  does: run it with both before any change to the Loader goes in); `DSUN_EXE` names the game's
+  `DSUN.EXE` for `test_gamepatch`'s scan of the patched program (else the playtest kit's).
 
 The **Obsidian Edition tests** workflow (`.github/workflows/tests.yml`) runs them on Windows, with
 unicorn 2.1.4 and NASM 2.16.01, on every push to `obsidian-edition` and every pull request that
@@ -326,13 +333,13 @@ Before it:
    source changed, and the web pages (`python -m dsloader.manual` and `python -m
    dsloader.patchnotes`) if their Markdown did; `test_manual` and `test_patchnotes` fail until they
    are.
-3. Run the tests with the game's files too (they never run in CI: the game isn't in the
-   repository), from `obsidian-edition/`, the game folder `G` an unmodded GOG install (the
-   playtest kit's `setup_game.sh` makes one at `/tmp/playtest/inst`):
-   `DSUN_GPLDATA=$G/GPLDATA.GFF DSUN_OBJECTS=$G/SEGOBJEX.GFF DSUN_RESOURCE=$G/RESOURCE.GFF python -m
-   unittest discover -s tests`. 43 tests more run than without them (the number claims, the patched
-   copies, the script repairs against the real bytes); only the window's tests may be skipped then
-   (tkinter).
+3. Run the tests with both games' files too (CI runs them only in the tests workflow's `game-files`
+   job, and that only once its secret is set: the games aren't in the repository), from
+   `obsidian-edition/`, with [Tests](#tests)' command that sets every variable, the folders unmodded
+   GOG installs (the playtest kit's `setup_game.sh` and `setup_ravager.sh` make them at
+   `/tmp/playtest/inst` and `/tmp/playtest/rav`). Then the number claims, the patched copies, the
+   script repairs and the sequel's tests run against the real bytes, and only the window's tests may
+   be skipped (tkinter).
 4. Check in the game anything DSCLOG or a script touches ([the playtesting
    guide](../playtest/PLAYTESTING.md)).
    Retake the docs pictures that the release's changes made out of date: what the outfits and paintings

@@ -993,7 +993,7 @@ use any dagger, as its sphere allows; the Loader's item names
 the item type's material before the name when it shows one); and the icons are
 objects in the Loader's copy of `SEGOBJEX.GFF` (`dsloader/icons.py`), which DSCLOG has the game open instead of its own (its `INT 21h` hook). The copy also
 has, for the item box alone, a copy of each carried item's picture taller than 16 drawn
-16 at most (`icons.BOX_TALL`, `BOX_SMALL` on, 2900-2966; `icons.fit_box`; weapons' at
+16 at most (`icons.BOX_TALL`, `BOX_SMALL` on, 2900-2962; `icons.fit_box`; weapons' at
 first, every carried thing's since 2026-11-29: a type not in `icons.SCENERY_TYPES`): the box
 draws a picture of 16 or less in a frame with its text from 28 down, a bigger one
 bare with its text from its height + 12 down (8BBE4h), so at the Polearm's own 36
