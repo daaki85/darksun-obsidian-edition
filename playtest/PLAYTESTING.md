@@ -836,6 +836,11 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   mul druid/fighter: WILD FURY; a dwarf fighter/thief: G-FIGHTER, WAYFINDER). `sheetinfo.py` lists
   each member's classes, kits and weapon specs by name; `known.py M` its spells; `canuse.py M
   TYPE...` the kit rules for item types; `carried.py NAME` what it holds.
+- **Classes and combinations by race in Wake of the Ravager** (logs/2026-11-29-ravager-multiclass.md):
+  `ravmulticlass.py [RACE...]` on the open creation screen steps the portrait (40,60) to each race (the sheet's
+  +12h), clicks every class, pair and triple on and off (x 255, y 13 to 69) and compares what took with
+  Shattered Lands' table in its program (3E300h, 3E310h); about 25 minutes for the seven races. Every race
+  matched (2026-11-29).
 - **A kit in Wake of the Ravager** (logs/2026-11-25-ravager-kit-choice.md; `ravclick.py`, its
   coordinates the same 320x200 game pixels): from the main menu CREATE CHARACTERS (160,92); the
   roster's slots are 2 by 2 (portraits at 70,56, 120,56, 70,112): a right click on an empty one

@@ -14,8 +14,7 @@ kit for the new class if it has none yet ([Changing class](#changing-class)).
 
 A party taken to Wake of the Ravager keeps its kits ([Taking the party to Wake of the
 Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)), and a new character takes a kit there
-as here. Nearly every kit works there as in Shattered Lands; the few that work only in part, and what
-they lack, are in [In Wake of the Ravager](#in-wake-of-the-ravager).
+as here. Every kit works there as in Shattered Lands: [In Wake of the Ravager](#in-wake-of-the-ravager).
 How the kits go on past the levels Shattered Lands reaches is in [Past 13th level](#past-13th-level).
 
 Each class has a table of its three kits, a line each for what it gives and
@@ -703,6 +702,9 @@ Elementalist adds its second sphere's weapons to its own's:
 | fire | obsidian | no |
 | water | bone, wood | yes (wooden) |
 
+*In Wake of the Ravager:* the same limits, the sequel's own weapons sorted by their materials
+([each sphere's](PLAYER-GUIDE.md#cleric)).
+
 ## Kits' spell slots
 
 The kits that change spell slots, by the level of the kit's class (spells of
@@ -785,10 +787,9 @@ backstab, a thief kit's skills (the thief's table to 17th, then 95 at most), a M
 
 ## In Wake of the Ravager
 
-Not all of what the kits do has come to Wake of the Ravager yet. What works there now, kit by kit
-(a kit chosen there, or brought with [the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)):
-**whole** means as in Shattered Lands; **in part** names what is
-missing; **not yet** means the kit there is its class with a kit's name. Every kit's gear limits
+Every kit works in Wake of the Ravager as in Shattered Lands, whether chosen there or brought with
+[the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager). The table names, kit by kit, the parts
+of it the sequel needed its own work for (its spells, slots and casting levels, its PSP, its hit dice). Every kit's gear limits
 and gear allowed hold there (a Ravager can't take up a shield or a bow, a Battle Mage holds the
 weapon of its weapon spec and wears leather), and its AC, to hit, damage, weapon skills, saves,
 thief skills, movement and initiative.

@@ -5,9 +5,10 @@ scenes, the Tarrasque and the three drakes, put into the Loader's copies of the 
 DATA (ravager-figures.zip, beside this module) holds every chunk the catalogue's import changes, by file:
 OBJEX.GFF's pictures (BMP), combat pictures (CBMP) and scripts (SCMD); RESOURCE.GFF's Tarrasque, its
 cinematic, the drakes and the Elderbrain tank; RGN03A.GFF's dining-room table (ETAB 58: the Mines3 dining room's furniture,
-placed again for its smaller pictures). manifest.json names them, and the 32 objects (OJFF) moved to another
+placed again for its smaller pictures). manifest.json names them, and the objects (OJFF) moved to another
 picture (the greater elementals' own, and the people given a figure of their own) as "object, the game's
-picture, the new one". The empty temple throne and Kovar’s empty shackles have drawing offsets for their scripted replacements.
+picture, the new one". The empty temple throne, Kovar’s shackles and Utella’s loom have drawing offsets for their scripted replacements.
+Wall-side beds in Tyr and the Alliance, and the wall-side storage piles, retain their contact with the wall.
 The rest of each file is the player's own, as the game ships it.
 
   * object_chunks(CHUNKS): the chunks for the Loader's OBJEX2.GFF (ravager.objects_fixed, unless SKIP is
@@ -23,6 +24,7 @@ One correction to the catalogue's chunks: Notaku's combat drawings (CBMP 2409, S
 Lands' picture 385, whose background is colour 0 there) have their background, the colour round each drawing's
 edge, made clear (CLEAR_EDGE): in the sequel it was drawn, a box round him as he fought."""
 import collections
+import hashlib
 import io
 import json
 import os
@@ -99,6 +101,18 @@ ASSEMBLIES = (
     ("RGN03D.GFF", (2621, 2623), ((10594, 832, 100, 111),)),
     ("RGN03E.GFF", (2621, 2623), ((10796, 1703, 1059, 1074),)),
     (None, (2794, 2795), ()),  # Weapons cross the join in both the Yuan-ti tunnels and Mines 3.
+)
+
+
+# Keep wall-side art in its original drawing order. Both pieces of the Tyr bed must move together.
+# Each record gives the object, picture, original drawing offset and approved packed picture digest.
+JAR_PILE_DIGEST = "072f408f7c03d584ea2d0ca8f374da4cc0f3c2e3bb4b9abdd644137febe7a956"
+WALL_FIXTURES = (
+    (23, ((9247, 524, (19, 45), "5f728689b3362473350542256b83a8f0bce18ea245c245696deb22b1fbda140a"),
+          (9259, 525, (19, 28), "3aad649e28807abe9c74ba779050ce82be758d9c2ac5b2ea99b9254a3f878e29"))),
+    (19, ((9589, 3793, (20, 6), "a18e11ac9dd2878518643f67ff469e79469a21f0480f269dcafed91d8cf6f4f7"),)),
+    (13, ((11864, 3554, (29, 35), JAR_PILE_DIGEST),)),
+    (13, ((9640, 3554, (29, 35), JAR_PILE_DIGEST),)),
 )
 
 
@@ -191,6 +205,32 @@ def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks
         rec = bytearray(record)
         struct.pack_into("<hh", rec, 2, 39, 45)
         out[shackles] = bytes(rec)
+    # The artisan stands at (82, 164). GPL 58 places her empty loom at the tile centre (88, 168).
+    loom = ("OJFF", 3249)
+    record = chunks.get(loom, b"")
+    bare = ("BMP ", 2465)
+    if (loom not in out and bare in out and len(record) >= PICTURE + 2
+            and struct.unpack_from("<H", record, PICTURE)[0] == 2465
+            and struct.unpack_from("<hh", record, 2) == (14, 54)
+            and ("SCMD", 2465) not in chunks and ("SCMD", 2465) not in out
+            and out[bare] == _empty_loom(chunks, out)):
+        rec = bytearray(record)
+        struct.pack_into("<hh", rec, 2, 26, 59)
+        out[loom] = bytes(rec)
+    for rise, fixtures in WALL_FIXTURES:
+        offsets = {}
+        for obj, pic, anchor, digest in fixtures:
+            key = ("OJFF", obj)
+            record = chunks.get(key, b"")
+            if (key in out or len(record) < PICTURE + 2 or struct.unpack_from("<H", record, PICTURE)[0] != pic
+                    or struct.unpack_from("<hh", record, 2) != anchor or ("SCMD", pic) in chunks or ("SCMD", pic) in out
+                    or hashlib.sha256(out.get(("BMP ", pic), b"")).hexdigest() != digest):
+                break
+            rec = bytearray(record)
+            struct.pack_into("<h", rec, 4, anchor[1] + rise)
+            offsets[key] = bytes(rec)
+        else:
+            out.update(offsets)
     return out
 
 
@@ -390,6 +430,29 @@ def _lower_mine_worktables(old: gff.Chunks, new: gff.Chunks) -> None:
                 new[key] = lowered_furniture(old[key], base_rows=16)
 
 
+def _empty_loom(stock: gff.Chunks, artwork: gff.Chunks) -> Optional[bytes]:
+    """Fit the bare loom to the approved Utella drawing, keeping the cloth behind her hands."""
+    from . import sequelicons, sprites
+    bare = stock.get(("BMP ", 2465), b"")
+    occupied = artwork.get(("BMP ", 2572), b"")
+    script = ("SCMD", 2572)
+    if (hashlib.sha256(artwork.get(script, stock.get(script, b""))).hexdigest() != "88b6eef78a90dc3f267b6ec68f9eb6fa984f596e4e27b4d46092aaa756a70dfc"
+            or hashlib.sha256(bare).hexdigest() != "f82792d83c5ff5add0c67c35482ab983cb9f32cd8a465747767dcb1e811d174e"
+            or hashlib.sha256(occupied).hexdigest() != "f20cc7825106e637d689538383066df90fa8d6c8ada94a7795d748cd198f7daf"):
+        return None
+    # In the 38-by-55 occupied frame the stock empty loom faces the other way, inset three pixels.
+    aligned = [[None] * 3 + row[::-1] for row in sequelicons.decode(bare)]
+    drawn = sequelicons.decode(occupied)
+    result = [[None] * 38 for _ in range(55)]
+    for y in range(45):
+        source = aligned[(2 * y + 1) * 55 // 90]
+        for x in range(31):
+            result[10 + y][3 + x] = source[(2 * x + 1) * 38 // 62]
+        # Beyond Utella's hand the approved cloth, post and foot are visible in both poses.
+        result[10 + y][21:] = drawn[10 + y][21:]
+    return sprites.encode_frames([result])
+
+
 def _lower_forest_sickbeds(old: gff.Chunks, new: gff.Chunks) -> None:
     """Match the empty bed to Cleave's lowered bed and carry Snaggle's redrawn blanket with it."""
     import hashlib
@@ -446,6 +509,55 @@ def _lower_split_bed(old: gff.Chunks, new: gff.Chunks, head_id: int, foot_id: in
     new[foot] = sprites.encode_frames([[clear] * overlap + scaled[len(top):]])
 
 
+def _repair_market_joins(old: gff.Chunks, new: gff.Chunks) -> None:
+    """Refit the stock market assemblies when the import contains the earlier standalone squash."""
+    from . import sequelicons, sprites
+
+    # Each front starts immediately under the last row of its fixed canopy. The
+    # yellow stall's separate pole shares the same first row as the pottery.
+    groups = (
+        ((2579, 2580, 2581, 2582, 2583, 2584), (2581,), ()),
+        ((1, 2, 3, 5), (1, 2), ()),
+        ((2349, 2350, 2352), (2352,), (2352,)),
+        ((2357, 2358, 2359, 2360), (2359, 2360), (2359, 2360)),
+        ((2363, 2364, 2365, 2366), (2365,), (2365, 2366)),
+        ((2361, 2362), (2361,), ()),
+    )
+    for pictures, imported_squash, fronts in groups:
+        keys = [("BMP ", pic) for pic in pictures]
+        if any(k not in old or k not in new or ("SCMD", k[1]) in new
+               or struct.unpack_from("<H", old[k], 4)[0] != 1 for k in keys):
+            continue
+        finished = {k: old[k] for k in keys}
+        previous = {k: lowered_furniture(old[k]) if k[1] in imported_squash else old[k] for k in keys}
+        for pic in fronts:
+            key = ("BMP ", pic)
+            rows = sequelicons.decode(old[key])
+            if pic in (2359, 2360):
+                # The blue counter starts on row 21. Extend its posts through four
+                # more rows of open space and take those rows out of the boards.
+                # Both the cloth fringe and the three post feet stay planted.
+                if len(rows) == 46:
+                    front = rows[:21] + rows[17:21] + [row for y, row in enumerate(rows[21:], 21)
+                                                        if y not in (23, 25, 27, 30)]
+                    finished[key] = sprites.encode_frames([front])
+                continue
+            height = len(rows)
+            # Sample from the canopy seam towards the floor, keeping both end rows.
+            depth = max(1, round(height * 0.82))
+            front = [rows[round(y * (height - 1) / max(1, depth - 1))] for y in range(depth)]
+            finished[key] = sprites.encode_frames([front + [[None] * len(rows[0])] * (height - depth)])
+        if pictures == (2361, 2362):
+            key = ("BMP ", 2362)
+            rows = sequelicons.decode(old[key])
+            # The narrow rim ends eight rows above its neighbour's floor in all four rooms.
+            padded = rows + [[None] * len(rows[0])] * 8
+            finished[key] = lowered_furniture(sprites.encode_frames([padded]))
+            finished["BMP ", 2361] = previous["BMP ", 2361]
+        if all(new[k] in (old[k], previous[k], finished[k]) for k in keys):
+            new.update(finished)
+
+
 def pack(imported: str, stock: str, dest: str = DATA, source: str = "") -> dict:
     """DATA from the catalogue's import (IMPORTED: its OUT_DIR) against the game's own files (STOCK): every
     chunk of KINDS that differs, and the objects moved. Returns the counts."""
@@ -467,7 +579,18 @@ def pack(imported: str, stock: str, dest: str = DATA, source: str = "") -> dict:
         if f == "OBJEX.GFF":
             _lower_split_bed(old, new, 524, 525, 29)
             _lower_split_bed(old, new, 530, 531, 27)
+            loom = ("BMP ", 2465)
+            if loom in old and new.get(loom) == old[loom] and ("SCMD", 2465) not in new:
+                aligned = _empty_loom(old, new)
+                if aligned is not None:
+                    new[loom] = aligned
+            _repair_market_joins(old, new)
             _lower_forest_sickbeds(old, new)
+            empty_bed = ("BMP ", 588)
+            if (empty_bed in old and new.get(empty_bed) == old[empty_bed]
+                    and old[empty_bed] == old.get(("BMP ", 2574)) and ("SCMD", 588) not in new
+                    and new.get(("BMP ", 2574)) == lowered_furniture(old[empty_bed])):
+                new[empty_bed] = new["BMP ", 2574]
             _lower_set_tables(old, new)
             _lower_mine_worktables(old, new)
             for number in (*FURNITURE, *BASE_ROWS):
@@ -481,6 +604,30 @@ def pack(imported: str, stock: str, dest: str = DATA, source: str = "") -> dict:
                 elif script not in old or number in OPENABLE:
                     scale = FURNITURE_SCALES.get(number, 0.66)
                     new[key] = lowered_furniture(old[key], BASE_ROWS.get(number), scale)
+            # All six chests of drawers back onto walls. Both poses keep their common bottom
+            # edge as the drawer opens, seven pixels deeper into the room's background.
+            drawers = ("BMP ", 2825)
+            script = ("SCMD", 2825)
+            if (drawers in old and drawers in new and script in old and new.get(script) == old[script]
+                    and struct.unpack_from("<H", old[drawers], 4)[0] == 2
+                    and new[drawers] == lowered_furniture(old[drawers])):
+                from . import sequelicons, sprites
+                poses = [sequelicons.decode(new[drawers], n) for n in range(2)]
+                if all(len(pose) >= 7 and all(p is None for row in pose[:7] for p in row) for pose in poses):
+                    new[drawers] = sprites.encode_frames([pose[7:] + pose[:7] for pose in poses])
+            # A Tyr save remembers its six placements of object 9268. Give that kind
+            # its own 82% pile so the back jar clears the low wall without lifting the feet.
+            pile = ("BMP ", 3554)
+            tyr_pile = ("BMP ", 3975)
+            tyr_object = ("OJFF", 9268)
+            record = new.get(tyr_object, b"")
+            if (len(record) >= PICTURE + 2 and struct.unpack_from("<H", record, PICTURE)[0] == pile[1]
+                    and tyr_pile not in new and ("SCMD", 3975) not in new and ("SCMD", 3554) not in new
+                    and pile in old and hashlib.sha256(new.get(pile, b"")).hexdigest() == JAR_PILE_DIGEST):
+                new[tyr_pile] = lowered_furniture(old[pile], scale=0.82)
+                remapped = bytearray(record)
+                struct.pack_into("<H", remapped, PICTURE, tyr_pile[1])
+                new[tyr_object] = bytes(remapped)
             # Package positions only when every piece still uses this group's artwork.
             for region, pictures, moves in ASSEMBLIES:
                 keys = [("BMP ", pic) for pic in pictures]

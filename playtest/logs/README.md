@@ -366,17 +366,25 @@ schedules and diffs a log made or used.
 | [2026-11-28](2026-11-28-memory-pass-play.md) | The memory pass: both helpers' changes against the old builds, screen for screen |
 | [2026-11-28](2026-11-28-helper-room-play.md) | Room in the helpers: the floating names' edge worked out by the helper, both games against the old build, pixel for pixel |
 | [2026-11-28](2026-11-28-ravager-furniture-319-review.md) | PR #319 review: Mines 1's barrel stack through the new region copy in DSCLOG2's tail, the empty cots, the Alliance red bed joined |
+| [2026-11-28](2026-11-28-ravager-cosmos.md) | Both Cosmos layouts, all four elemental gates and all four offerings on the ritual platform |
 | [2026-11-28](2026-11-28-ravager-item-icons.md) | The sequel's item pictures matched to Shattered Lands' (`ravicons`): worn pieces, a test edit of 15 items, the shine |
 | [2026-11-28](2026-11-28-ravager-furniture-remaining.md) | Ravager furniture, the five open regions against stock: Tyr and Alliance beds off the wall, the Alliance jars hidden behind a wall, Cosmos unchanged (Codex's brief) |
 | [2026-11-28](2026-11-28-sl-detonate-level-up.md) | Shattered Lands: Detonate offered at a psionicist's level up (the sequel's bug not in SL) |
 | [2026-11-28-ravager-furniture-region.sh](files/2026-11-28-ravager-furniture-region.sh) | [The same](2026-11-28-ravager-furniture-remaining.md): reload, jump, and a grab at each map spot by writing the camera |
 | [2026-11-28-ravager-furniture-cam.py](files/2026-11-28-ravager-furniture-cam.py) | [The same](2026-11-28-ravager-furniture-remaining.md): the sequel's camera on a map spot |
 | [2026-11-28-ravager-placements.py](files/2026-11-28-ravager-placements.py) | [The same](2026-11-28-ravager-furniture-remaining.md): a sequel region's stock placements in a rectangle, with pictures |
+| [2026-11-28](2026-11-28-ravager-limbo.md) | Limbo’s stored fixtures, Utella’s vacated loom, Snaggle’s injured bed and the Alliance tapestry journey |
+| [2026-11-28](2026-11-28-ravager-wall-furniture.md) | The Tyr headboard, both ruined Alliance beds, both partly hidden storage piles and all six wall-side chests of drawers |
 | [2026-11-28](2026-11-28-ravager-item-powers.md) | Wake of the Ravager's own item powers (140h-147h) on a member: Promere's chest's movement, a movement +6, CON +3, STR at least 24, and a held weapon's score not counting |
+| [2026-11-28](2026-11-28-ravager-final-furniture.md) | Final furniture checks in the five remaining regions, all eleven jar piles, the Mosaic return and the four Cosmos crossings |
+| [2026-11-28](2026-11-28-ravager-furniture-coverage-audit.md) | Independent furniture inventory audit, nine broken joins in Tyr and the Pyramid, and the Forest bed duplicates |
+| [2026-11-28](2026-11-28-ravager-market-join-repairs.md) | Nine repaired joins in Tyr and the Pyramid, the matched Forest beds and Mines 2 winch, basket and switch states |
 | [2026-11-28](2026-11-28-docs-audit-pictures.md) | Docs audit, round four: the creation screen's two pictures, Gerakis's inventory and `gear.png` retaken for the paintings, the small party figures and the outfits' colours; which pictures those changes date |
 | [2026-11-28](2026-11-28-ravager-recompiled-parity.md) | Both games on the recompiled program against DOSBox: the sequel's start and clock fixed, the SL fight and inventory lifted, pictures and keys the same |
+| [2026-11-29](2026-11-29-ravager-furniture-joins-review.md) | Review of Codex's furniture joins and wall fixes (#333) against stock in DOSBox: Tyr stalls, table, barrels, bed, drawers, jar piles, Alliance HQ, Under Tyr |
 | [2026-11-29](2026-11-29-magic-glows.md) | Magic item glows alike in both games: a transferred party of SL heirlooms in the sequel's inventory (each in SL's colour) and SL's weak glints |
 | [2026-11-29](2026-11-29-ravager-worn-gear.md) | Worn gear on Wake of the Ravager's party figures: the street and the Draxans' ambush, magic gear glinting |
 | [2026-11-29](2026-11-29-named-icons-review.md) | Codex's redrawn named item icons and bracer tiers in the inventory: shapes good; round one cut the shimmer to 19 pixels, round two 128 (139 before), both games |
 | [2026-11-28](2026-11-28-kits-both-games.md) | Every kit and multiclass kit made in both games and compared (37 pairs of pictures); 8 sequel differences fixed; both games' first battle with a kit party |
 | [2026-11-29](2026-11-29-ravager-steady-pace.md) | Steady pace timed in both games at 20,000 cycles: the party walks about a tenth quicker with it on in each (SL 101 to 110, the sequel 40 to 45 map units a second, 6 and 8 runs each); ravframerate.py |
+| [2026-11-29](2026-11-29-ravager-multiclass.md) | Classes by race and every multiclass combination on the sequel's creation screen, race by race: all the same as Shattered Lands' (its table decoded); ravmulticlass.py |

@@ -108,6 +108,8 @@ every script in the built copy should decode.
 
 ## The view and scrolling
 
+- On 2026-11-28, stock and modded views of Tyr and the Pyramid exposed nine split joins outside the 943-placement furniture inventory. Matching the same world rectangle showed the foreground cloth had moved even where the camera or vendor differed between captures. [Placement audit](logs/2026-11-28-ravager-furniture-coverage-audit.md)
+
 - 2026-11-01, in the arena: the view stayed put with the leader at the top edge (screen y 24, under
   the top bar), so nothing north of it could be clicked; resting the pointer on the edge didn't
   scroll it, and writing DS:1178h (`camera.py X Y`) changed the number but not the picture.
