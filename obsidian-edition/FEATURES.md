@@ -1576,8 +1576,10 @@ time the screen opens):
 - **THAC0**: the classes' best (a kit's warrior THAC0 with its chosen weapon) less STR's to-hit
   adjustment (DEX's for a missile weapon), the weapon's plus or its material's penalty, its weapon
   spec's to-hit, a kit's, the two-weapon penalty for the hand, Bless and Prayer, Curse, Slow and
-  Graft Weapon. The THAC0 at the top is the main weapon's. What depends on the target (from behind,
-  a Blurred target) is left out; the dice log shows it on each attack.
+  Graft Weapon, shown at the end of each weapon's damage line. The THAC0 at the top is the
+  character's base THAC0 (the classes' best, before any weapon), as on the character sheet. What
+  depends on the target (from behind, a Blurred target) is left out; the dice log shows it on each
+  attack.
 - **Saves**: the d20 each needs, less what the game adds to every save (rings and the cloak of
   protection, Bless, Prayer, Barkskin, Spirit Armor but on PPD, the Save penalty, and on PPD CON's
   adjustment). What depends on the spell or its caster (WIS against mind spells, Protection from
@@ -1599,10 +1601,8 @@ The Characters tab shows the same THAC0 and saves; without the Loader the game's
 back. How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#thac0-saves-and-thief-skills).
 
-**In Wake of the Ravager:** yes, with the THAC0 and saves on the character's sheet: what the weapon in
-hand, gear and spells add or take, each weapon's own THAC0 and a ranger's two skills aren't there yet.
-The thief skills count a worn belt, cloak and boots, but not what a kit or a spell changes ([not in the
-sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
+**In Wake of the Ravager:** yes, the same numbers as they stand, each weapon's THAC0 and a ranger's two
+skills too.
 
 ### The creation screen
 

@@ -192,10 +192,12 @@ look_off   dw look_text         ; +156 offset of LOOK_TEXT: up to 3 short lines 
 look_full_off dw look_full      ; +158 offset of LOOK_FULL in the tail (+1834's): the whole description, shown in the dialogue
                                 ;      window as the Look box closes (UNLOOK), written by the Loader
 look_on    dw 0                 ; +160 the Loader sets 1 to have monsters described
-        times 164 - ($ - hdr) db 0  ; (DSCLOG's fields +162 to +163: none of them here yet, zero)
+stats_off  dw rstats            ; +162 offset of STATS in the tail (+1834's): the Loader's THAC0, saves and thief
+                                ;      skills as they stand, STATS_SIZE bytes a party member (RS_ENTRY)
 stats_stamp dw 0                ; +164 the BIOS timer when the Loader last passed (RavDiceLog): older
-                                ;      than STATS_FRESH, the panel is taken off
-        times 170 - ($ - hdr) db 0  ; (DSCLOG's fields +166 to +169: none of them here yet, zero)
+                                ;      than STATS_FRESH, the panel is taken off (and STATS not read)
+stats_req  dw 0                 ; +166 counted up when a screen is about to show STATS (RS_SYNC) ...
+stats_reply dw 0                ; +168 ... and set to it by the Loader once STATS are up to date
 rules      dw 0                 ; +170 the rule changes the Loader turns on, as DSCLOG's (RULE_HP_BEST, ...;
                                 ;      the Loader writes only the ported ones: ravager.RULES_PORTED)
         times 196 - ($ - hdr) db 0  ; (DSCLOG's fields +172 to +195: none of them here yet, zero)
@@ -2336,6 +2338,9 @@ ms_spend_s:
 dv_kill_s:
         push word dv_kill
         jmp tail_site
+rs_weapon_s:                            ; (a weapon's THAC0 on its lines: RS_WEAPON, the tail's)
+        push word rs_weapon
+        jmp tail_site
 formation_s:                            ; (the party walking in formation: FORMATION_SITE, FORMATION_IN, FORMATION_OUT,
         push word formation_site        ;   the tail's)
         jmp tail_site
@@ -2768,8 +2773,8 @@ ib_charges_num  db '000000', 0          ; (a space, then the number, or the numb
 ; DS:19C5h: its entity +0Eh, race +12h, classes +1Bh, levels +1Eh, saves +31h-35h; creatures 31h bytes
 ; at DS:19C9h: THAC0 +16h, DEX +1Ah), the character's number at +0B44h, the DEX tables (DS:084Ch, 0866h),
 ; the thief tables (load + 449Bh:0, two more race rows: DEX limits at A0h, A8h, B0h); and the numbers are the
-; sheet's and the game's tables' with what's worn (THIEF GEAR's TH_GEAR: SL's numbers from the Loader's STATS; its
-; kits', effects' and a ranger's stealth aren't ported); and with
+; Loader's STATS as they stand, as SL's (THE LOADER'S STATS: RS_CHAR, RS_THIEF, a ranger's two skills RS_RANGER), or
+; with the Loader silent the sheet's and the game's tables' with what's worn (THIEF GEAR's TH_GEAR); and with
 ; ages the age in the row between the saves and STR, from the sheet (RULE_HI_AGING, below).
 IV_DRAW     equ -0x99           ; (from the patch) "lcall SEG:OFF" operand: the text routine
 IV_WHO      equ -0x8B           ; (from the patch) "mov ax,0370h" operand: the character number's selector
@@ -2841,6 +2846,8 @@ probe_char:
         mov [cs:c_vals + 1], eax
         mov al, [es:si + SHEET_SAVES + 4]
         mov [cs:c_vals + 5], al
+        push word rs_char       ; (or the Loader's, as they stand: RS_CHAR, the tail's)
+        call tail_call
         mov bx, c_cells_top
         mov byte [cs:c_signed], 1  ; (THAC0 can be below 0)
         mov cx, 6
@@ -2862,6 +2869,8 @@ probe_char:
         inc cx
         cmp cx, 3
         jb .cls
+        push word rs_ranger     ; (no thief levels: a ranger's move silently and hide in shadows, the
+        call tail_call          ;   Loader's: RS_RANGER, the tail's)
         jmp .react
 .thief: mov al, [es:si + bx + 3]  ; the thief level (levels follow the classes)
         call c_thief
@@ -3002,6 +3011,8 @@ c_thief:
         mov al, [cs:c_vals + 6] ; pick pockets, open locks, find traps, move silently, hide in
         mov [cs:c_vals + 5], al ; shadows and climb walls (not hear noise nor read languages)
         call th_gear            ; (what the thief wears: THIEF GEAR)
+        push word rs_thief      ; (or the Loader's, with the kits and effects too: RS_THIEF, the tail's)
+        call tail_call
         mov bx, c_cells_thief
         mov cx, 6
         mov byte [cs:c_signed], 0
@@ -3825,8 +3836,8 @@ w_flips db 0
 ; code at the same distances: the text routine's far address (-1A9h from the patch), the segment of the
 ; panel's window handle (-1B4h) and the selected character's segment (-19Bh: the number at +0B44h,
 ; as PROBE_CHAR's). What differs from DSCLOG's: the sequel's records (PROBE_CHAR's), the movement at
-; the creature's +13h (SL's +1Bh); the numbers the sheet's (no Loader's STATS, and no GEAR_WAIT: the
-; sequel's creation screen gets none of the Loader's gear).
+; the creature's +13h (SL's +1Bh); the THAC0 and saves the Loader's STATS (RS_VIEW), or the sheet's with the Loader
+; silent; no GEAR_WAIT (the sequel's creation screen gets none of the Loader's gear).
 CH_DRAW   equ -0x1A9            ; (from the patch) "lcall SEG:OFF" operand: the text routine
 CH_WIN    equ -0x1B4            ; (from the patch) "mov ax,04E0h" operand: the window's far pointer's segment
 CH_WHO    equ -0x19B            ; (from the patch) "mov ax,0370h" operand: the character number's selector
@@ -3868,6 +3879,8 @@ probe_view:
         mov al, [fs:di + CREATURE_MOVE]
         mov [cs:v_move_val], al
         mov al, [fs:di + CREATURE_THAC0]
+        push word rs_view       ; (or the Loader's THAC0 and saves, as they stand: RS_VIEW, the tail's)
+        call tail_call
         mov di, v_thac0 + 7
         call c_itoa_s
         mov byte [cs:di], 0
@@ -3942,6 +3955,260 @@ v_saves  dw .ppd, 0x3A, .rsw, 0x3A, .pp, 0x41, .bw, 0x41, .sp, 0x48
 .pp      db 'PP  00 ', 0
 .bw      db 'BW  00 ', 0
 .sp      db 'SP  00 ', 0
+
+; ---- THE LOADER'S STATS: DSCLOG's STATS, STATS_SYNC and STATS_FOR (2026-11-29) ----
+; The inventory panel (PROBE_CHAR) and View Character (PROBE_VIEW) show THAC0 and the saves as they stand, as
+; Shattered Lands' do: with the weapon in hand, what's worn and the spells on the character (the Loader's
+; game.weapon_hits and saves_now, ravlog.RavDiceLog._write_stats_now), and a thief's skills with its kit and effects
+; too, a ranger's move silently and hide in shadows (the stealth rule's) in the thief's places. The Loader keeps
+; STATS in the tail (the header's +162); before a screen's lines are drawn, RS_SYNC asks it for them fresh
+; (+166, +168) and waits half a second at most; with the Loader silent for STATS_FRESH, the sheet's numbers and the
+; tables' are drawn, as before. An entry is SL's STATS' first STATS_SIZE bytes (DSCLOG's layout: +0 1 in use, +1
+; the base THAC0, +2 the five saves as the d20 needed now, +8 three words the weapons ready, +14 the
+; THAC0 with each, +17 1 a thief, STATS_RANGER a ranger, +18 the six skills the panel shows). Kept in the tail
+; (TAIL CODE: CS the tail's, GS the segment's), reached by TAIL_CALL: the segment's room.
+STATS_SIZE   equ 24
+STATS_WAIT   equ 9                      ; BIOS ticks (half a second): the longest a screen waits for fresh STATS
+STATS_RANGER equ 2
+section tailz
+rstats times 4 * STATS_SIZE db 0        ; (STATS: the Loader's, a row a party member)
+section tail
+rs_sync_at dw 0
+; RS_CHAR (PROBE_CHAR's): C_VALS' THAC0 and five saves (+0 to +5) the Loader's for C_WHO. Registers kept.
+rs_char:
+        pushad
+        push gs
+        call seg_gs
+        mov bx, [gs:c_who]
+        call rs_entry
+        jc .out
+        mov eax, [cs:bx + 1]
+        mov [gs:c_vals], eax
+        mov ax, [cs:bx + 5]
+        mov [gs:c_vals + 4], ax
+.out:   pop gs
+        popad
+        ret
+; RS_VIEW (PROBE_VIEW's): AL the THAC0 and C_VALS' five saves (+0 to +4) the Loader's for C_WHO. Others kept.
+rs_view:
+        push bx
+        push gs
+        call seg_gs
+        mov bx, [gs:c_who]
+        call rs_entry
+        jc .out
+        push eax
+        mov eax, [cs:bx + 2]
+        mov [gs:c_vals], eax
+        mov al, [cs:bx + 6]
+        mov [gs:c_vals + 4], al
+        pop eax
+        mov al, [cs:bx + 1]
+.out:   pop gs
+        pop bx
+        ret
+; RS_THIEF (C_THIEF's, after TH_GEAR): C_VALS' six thief skills the Loader's for C_WHO, with the kits and
+; effects (game.thief_skills_now). Registers kept.
+rs_thief:
+        pushad
+        push gs
+        call seg_gs
+        mov bx, [gs:c_who]
+        call rs_entry
+        jc .out
+        cmp byte [cs:bx + 17], 0
+        je .out
+        mov eax, [cs:bx + 18]
+        mov [gs:c_vals], eax
+        mov ax, [cs:bx + 22]
+        mov [gs:c_vals + 4], ax
+.out:   pop gs
+        popad
+        ret
+; RS_RANGER (PROBE_CHAR's, no thief levels): a ranger's move silently and hide in shadows, the Loader's (the
+; stealth rule's, with what it wears: game.ranger_skills_now), in the thief's places. Registers kept.
+rs_ranger:
+        pushad
+        push gs
+        call seg_gs
+        mov bx, [gs:c_who]
+        call rs_entry
+        jc .out
+        cmp byte [cs:bx + 17], STATS_RANGER
+        jne .out
+        mov ax, [cs:bx + 18 + 3]
+        mov [gs:c_vals], ax
+        mov byte [gs:c_signed], 0
+        mov bx, c_cells_thief + 3 * 8
+        mov cx, 2
+        push word c_cells
+        call seg_call
+.out:   pop gs
+        popad
+        ret
+; RS_ENTRY: BX a party member (0-3): CF clear and CS:BX its STATS entry, brought up to date first (RS_SYNC); CF
+; set (BX lost) when the Loader keeps none (silent for STATS_FRESH, or the entry not in use). Others kept.
+rs_entry:
+        cmp bx, 3
+        ja .no
+        push word loader_fresh
+        call seg_call
+        jne .no
+        call rs_sync
+        imul bx, bx, STATS_SIZE
+        add bx, rstats
+        cmp byte [cs:bx], 0
+        je .no
+        clc
+        ret
+.no:    stc
+        ret
+; RS_SYNC: a screen is being drawn: the Loader asked to bring STATS up to date (an item just put on) and waited
+; for, once for all the screen's lines (not again within 2 timer ticks): DSCLOG's STATS_SYNC. The game stands
+; still meanwhile, so what's drawn is its state; the wait ends after STATS_WAIT BIOS ticks, or two changes of the
+; real-time clock's second (RTC_BEGIN, RTC_WAITED: the BIOS clock can stand still). Registers kept.
+rs_sync:
+        push ax
+        push dx
+        push es
+        push gs
+        call seg_gs
+        xor ax, ax
+        mov es, ax
+        mov dx, [es:0x46C]
+        mov ax, dx
+        sub ax, [cs:rs_sync_at]
+        cmp ax, 2
+        jb .out                 ; (this screen's already)
+        inc word [gs:stats_req]
+        push word rtc_begin
+        call seg_call
+.wait:  mov ax, [gs:stats_reply]
+        cmp ax, [gs:stats_req]
+        je .done
+        mov ax, [es:0x46C]
+        sub ax, dx
+        cmp ax, STATS_WAIT
+        jae .done
+        push word rtc_waited
+        call seg_call
+        jnc .wait
+.done:  mov ax, [es:0x46C]
+        mov [cs:rs_sync_at], ax
+.out:   pop gs
+        pop es
+        pop dx
+        pop ax
+        ret
+; RS_WEAPON (site 104, RS_WEAPON_S): DSCLOG's PROBE_WEAPON. SITE replaces "add sp,12h" (7AE9Bh, SL's "add sp,10h"
+; at 7276Eh: the sequel's routine is SL's with one more word for the line routine) straight after the routine that
+; lists a creature's weapons (on the inventory screen, and in the Look box) has drawn one: its name, then its damage,
+; AX lines from y = [BP+0Eh]. Does the add, then puts the THAC0 the Loader worked out for that weapon (STATS' +14,
+; by its item at +8) at the right of its last line, "T15"; for the arrows (or stones) the missile weapon's. The
+; frame is SL's: the creature (its combatant: the party's 0-3) at [BP+0Ah], the list's entry [BP-2] (10 bytes each
+; from [BP-330h], the item first), the window [BP+6], the colours [BP+10h], [BP+12h]; the line routine's far address
+; at the same distance from the patch, 2 more (RW_DRAW).
+RW_DRAW    equ 0x7AF80 - 0x7AE9B        ; (from the patch) "lcall SEG:OFF" operand: the routine that draws the lines
+RW_X       equ 0x12A                    ; (window coordinates: the lines start at 0ECh)
+RW_AMMO    equ 1                        ; (the slots: arrows, the missile weapon; ITEM_SLOT_AT)
+RW_MISSILE equ 2
+rw_ip    dw 0
+rw_cs    dw 0
+rw_fl    dw 0
+rw_lines dw 0
+rw_draw  dd 0
+rw_count dw 0                           ; (lines given a THAC0: a look in play)
+rs_weapon:
+        pop word [cs:rw_ip]
+        pop word [cs:rw_cs]
+        pop word [cs:rw_fl]
+        add sp, 0x12            ; the replaced instruction
+        sti
+        pushad
+        push es
+        push gs
+        call seg_gs
+        or ax, ax
+        jz .done
+        mov [cs:rw_lines], ax
+        mov bx, [bp + 0x0A]     ; the creature
+        call rs_entry
+        jc .done
+        mov si, [bp - 2]        ; the entry of the item list the weapon came from
+        imul si, si, 10
+        mov dx, [bp + si - 0x330]  ; its item number
+        xor cx, cx
+.find:  mov di, cx
+        shl di, 1
+        cmp [cs:bx + di + 8], dx
+        je .found
+        inc cx
+        cmp cx, 3
+        jb .find
+        mov ax, RW_AMMO         ; (the game lists the ammunition a missile weapon shoots, its arrows:
+        call rw_slot            ;   the THAC0 is the missile weapon's)
+        jne .done
+        xor cx, cx
+.missile:
+        mov di, cx
+        shl di, 1
+        mov dx, [cs:bx + di + 8]
+        mov ax, RW_MISSILE
+        call rw_slot
+        je .found
+        inc cx
+        cmp cx, 3
+        jb .missile
+        jmp .done
+.found: mov di, cx
+        mov al, [cs:bx + di + 14]
+        mov byte [gs:c_num], 'T'
+        mov di, c_num + 1
+        push word c_itoa_s
+        call seg_call
+        mov es, [cs:rw_cs]
+        mov di, [cs:rw_ip]
+        mov eax, [es:di - 3 + RW_DRAW]
+        mov [cs:rw_draw], eax
+        mov ax, [cs:rw_lines]
+        dec ax
+        imul ax, ax, 7
+        add ax, [bp + 0x0E]     ; the weapon's last line
+        push word [bp + 0x12]   ; the colours, as the routine draws its lines
+        push word [bp + 0x10]
+        push ax
+        push word RW_X
+        push gs
+        push word c_num
+        push dword [bp + 6]     ; the window
+        call far [cs:rw_draw]
+        add sp, 0x10
+        inc word [cs:rw_count]
+.done:  pop gs
+        pop es
+        popad
+        push word [cs:rw_fl]
+        push word [cs:rw_cs]
+        push word [cs:rw_ip]
+        iret
+; RW_SLOT: ZF set if item DX is worn in slot AL (ITEMS_PTR's, DS the game's). Registers kept.
+rw_slot:
+        cmp dx, 0x270F
+        jae .no
+        push bx
+        push es
+        push ax
+        imul bx, dx, ITEM_SIZE
+        les ax, [ITEMS_PTR]
+        add bx, ax
+        pop ax
+        cmp [es:bx + ITEM_SLOT_AT], al
+        pop es
+        pop bx
+        ret
+.no:    cmp sp, 0               ; (ZF clear)
+        ret
+section image
 
 ; ---- THE CREATION SCREEN'S THAC0: DSCLOG's CR_HP and CR_THAC0_DRAW ----
 ; INT VEC_CR_HP replaces "add sp,10h" (3 bytes: INT + NOP) after the creation screen draws its hit
@@ -5904,7 +6171,7 @@ site_table:
         dw dv_kill_s                        ; 101 SITE_DV_KILL (86EC7h: Death Spell slays a creature: a devourer's chance)
         dw wander_dmg                       ; 102 SITE_WANDER_DMG (85178h: a spell's share of damage, the kinds the creature is guarded from: a Wanderer's fire and cold)
         dw dual_sphere                      ; 103 SITE_DUAL_SPHERE (94880h: the sphere menu after DUAL: a Healer's water, a barred sphere no change)
-        dw site_none                        ; 104 (none here)
+        dw rs_weapon_s                      ; 104 SITE_RS_WEAPON (7AE9Bh: a weapon's lines listed: its THAC0 at their right, the Loader's)
         dw formation_s                      ; 105 SITE_FORMATION (24557h: the party walking in formation, a member's goal chosen: by the leader, the square nearest)
         dw formation_in_s                   ; 106 SITE_FORMATION_IN (23F82h: the creatures' moves and the formation start: creatures' feet marked)
         dw formation_out_s                  ; 107 SITE_FORMATION_OUT (245A9h: ... end: the marks taken off)

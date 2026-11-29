@@ -216,6 +216,7 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
 
 DV_DICE_SITE, DV_HIT_SITE, DV_KILL_SITE = 223, 224, 101  # (the intellect devourers as the rulebook has them: DSCLOG2's DV_HIT)
 MS_SETUP_SITE, MS_SPEND_SITE = 228, 229  # (a recast spends a multi-shot cast: DSCLOG2's MS_SETUP)
+RS_WEAPON_SITE = 104  # (a weapon's THAC0 on its lines on the inventory, the Loader's: DSCLOG2's RS_WEAPON)
 WANDER_DMG_SITE = 102  # (a Wanderer takes half from a spell all fire or all cold, as SL's: DSCLOG2's WANDER_DMG)
 
 
@@ -1004,6 +1005,9 @@ PATCHES: Tuple[Patch, ...] = (
     # a full screen up: DSCLOG2's FLIP_WAIT (site 237; DSCLOG's PROBE_FLIP).
     Patch("flip_wait", 0x1698F, bytes.fromhex("0ee811d2"), _site(237, 4)),
     Patch("inventory", 0x91286, bytes.fromhex("83c40e"), gamepatch._interrupt(VEC_CHAR, 3)),
+    # ... and each weapon's THAC0 at the right of its lines, the Loader's (SL's PROBE_WEAPON, 7276Eh): the "add
+    # sp,12h" after the weapon list's line routine (7AE9Bh; SL's "add sp,10h"): DSCLOG2's RS_WEAPON (site 104)
+    Patch("weapon", 0x7AE9B, bytes.fromhex("83c412"), _site(RS_WEAPON_SITE, 3)),
     # Names over figures (SL's labels.py, DSCLOG's LABELS): a spell cast recorded (80585h, SL's 772AAh:
     # "mov cx,[bp+6]", the caster), the map's main loop asking where the pointer is (20230h, SL's
     # 1CAACh: "call far 35B9:0034", its segment kept as a "test ax,imm" for the relocation), the

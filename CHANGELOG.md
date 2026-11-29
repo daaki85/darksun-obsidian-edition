@@ -68,6 +68,15 @@ order); EDIT gives a kit back after the classes are changed and changed back. Th
 for room. **Fixed:** the sequel's own party gets full spell slots only in a game just begun, not on a later load with
 weapon specs or kits just switched on (code audit #427). Played: logs/2026-11-29-ravager-sl-gaps.md.
 
+**Docs: Shattered Lands Enhanced credited with its link and its makers** (branch
+`claude/shattered-lands-enhanced-credit`; the owner asked whether the credit was proper). The pages named the
+project and said exactly what was taken from it, but none linked it or said whose it is, where yuan-ti and OpenDS
+have had both from the start. The root README's Research credit and GAME-BUGS.md's opening now link [Dark Sun
+Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-shattered-lands-enhanced) and name Arkana-Mechanika-Studios, the 2.20.0 notes link it at both mentions,
+DEVELOPMENT.md's Acknowledgements has its entry (it had none), and the patch notes' line on who found the bugs
+links the credits. What was taken is as before: its list of the bugs it keeps, as leads, each read again in the
+games' programs, and none of its code or text.
+
 **Docs: level with #427, and #422** (branch `claude/helper-sizes-in-docs`). #425 changed both helpers and #426 the limits'
 table within the hour, and DEVELOPMENT-INTERNALS.md was left with the figures of the build before (DSCLOG.EXE
 70,912 bytes and 720 of its segment spare, where the build has 70,880 and 1,440): they are the committed builds'
@@ -95,6 +104,14 @@ header room (DSCLOG's fields the sequel lacks, +360 to +1813) holds three of its
 segment 2,128 -> 3,552 bytes free. DSCLOG's Look box description (`LOOK_FULL`) moved to its tail, as DSCLOG2's, and
 two routines into the header room it left: its segment 720 -> 1,440 bytes free. The report ranks what is left and
 answers whether DOSBox-X must be required (no). New playtest tool `helpervars.py`.
+
+**New: Wake of the Ravager** (branch `claude/ravager-true-thac0-saves`). The inventory panel and View Character show
+THAC0 and the saves as they stand, as in Shattered Lands: the Loader's numbers (the weapon in hand, gear, spells) in
+DSCLOG2's tail, asked for fresh as a screen is drawn; each weapon's THAC0 at the end of its damage line (site 104);
+a thief's skills with its kit and spells; a ranger's move silently and hide in shadows. The sheet's numbers come back
+with the Loader silent. Off the gap list in RAVAGER.md. Tests: `test_ravstats.py`. Both games: the THAC0 at the
+top (STATS +1) is the base THAC0 now, the creature's, not the main weapon's again (the user's ask: each weapon's is on
+its line).
 
 **Docs: the game-file tests run on GitHub now** (branch `claude/docs-game-tests-in-ci`). The owner set the
 `INSTALL_FILES_TOKEN` secret, and the tests workflow's `game-files` job ran the whole suite with both games' files
