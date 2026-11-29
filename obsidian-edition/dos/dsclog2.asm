@@ -2095,8 +2095,7 @@ ib_charges_num  db '000000', 0          ; (a space, then the number, or the numb
 ; as SL's (IV_DRAW, IV_WHO). What differs from DSCLOG's: the sequel's records (sheets 42h bytes at
 ; DS:19C5h: its entity +0Eh, race +12h, classes +1Bh, levels +1Eh, saves +31h-35h; creatures 31h bytes
 ; at DS:19C9h: THAC0 +16h, DEX +1Ah), the character's number at +0B44h, the DEX tables (DS:084Ch, 0866h),
-; the thief tables (load + 449Bh:0, two more race rows: DEX limits at A0h, A8h, B0h), the abilities a
-; row lower (STR at y 38h, SL's 35h); and the numbers are always the sheet's and the game's tables'
+; the thief tables (load + 449Bh:0, two more race rows: DEX limits at A0h, A8h, B0h); and the numbers are always the sheet's and the game's tables'
 ; (the Loader's STATS, with equipment and effects, and a ranger's stealth aren't ported); and with
 ; ages the age in the row between the saves and STR, from the sheet (RULE_HI_AGING, below).
 IV_DRAW     equ -0x99           ; (from the patch) "lcall SEG:OFF" operand: the text routine
@@ -2131,7 +2130,7 @@ DEF_VALUE_X equ 0x12D
 RULE_HI_AGING equ 256
 SHEET_AGE   equ 0x41
 AGE_RACES   equ 8
-AGE_Y       equ 0x2D            ; (the free row between SP's at 22h and STR's at 38h)
+AGE_Y       equ 0x2B            ; (the free row between SP's at 22h and STR's at 35h, as SL's AGE_INV_Y)
 probe_char:
         pop word [cs:t_ip]
         pop word [cs:t_cs]
@@ -2368,13 +2367,13 @@ c_wtoa:                         ; AX (unsigned) -> decimal at CS:DI, NUL-termina
 
 ; cells: x, y, label, value's x (window coordinates, as DSCLOG's: the stats' labels at x 0ECh)
         SHARED_c_cells_top
-c_cells_thief:                  ; right of the abilities, level with STR..CHA (the sequel's rows: 38h on)
-        dw 0x113, 0x38, l_pick, 0x12D
-        dw 0x113, 0x3F, l_lock, 0x12D
-        dw 0x113, 0x46, l_trap, 0x12D
-        dw 0x113, 0x4D, l_move, 0x12D
-        dw 0x113, 0x54, l_hide, 0x12D
-        dw 0x113, 0x5B, l_clmb, 0x12D
+c_cells_thief:                  ; right of the abilities, level with STR..CHA (the sequel draws them where
+        dw 0x113, 0x35, l_pick, 0x12D  ; SL does, STR at y 35h: seen in play, 2026-11-29; 38h put each
+        dw 0x113, 0x3C, l_lock, 0x12D  ; skill 3 pixels below its ability)
+        dw 0x113, 0x43, l_trap, 0x12D
+        dw 0x113, 0x4A, l_move, 0x12D
+        dw 0x113, 0x51, l_hide, 0x12D
+        dw 0x113, 0x58, l_clmb, 0x12D
 l_thac0 db 'THAC0:', 0
 l_ppd   db 'PPD', 0
 l_rsw   db 'RSW', 0
