@@ -595,6 +595,9 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     # the bracers have no burning story (Alagorn's: steel cuffs that ward), so the sequel's own bracers'
     # colours: its Bracer +1 green, its Bracer +3 the water's; the two weaker tiers green, the two
     # stronger the water's (never fire by default, the user's ask, 2026-11-29)
+    ("Bracers of Defense AC 8", 0xFC01, 2736, 2737, namedicons.bracers(8, GREEN)),  # (laced leather: the sequel's plain Bracer's)
+    # the sequel's plain leather Bracer (ravicons' swap; the shops' are the AC 8 pair): the same cuffs, still
+    ("Leather Bracer", 0xFC01, 2738, 2739, namedicons.bracers(8, (namedicons.INK["t"],))),
     ("Bracers of Defense", 0xFC01, 2502, 2503, namedicons.bracers(6, GREEN)),
     ("Bracers of Defense AC 5", 0xFC01, 2730, 2731, namedicons.bracers(5, GREEN)),
     ("Bracers of Defense AC 4", 0xFC01, 2732, 2733, namedicons.bracers(4, WATER)),
@@ -1453,7 +1456,7 @@ THORNWALL = 0x160  # (Thornwall's name, worldgear.THORNWALL: a bone polearm +1)
 
 def bracers_name(ac: int) -> str:
     # The arena pair and legacy/unplaced AC values use the original picture slot.
-    return f"Bracers of Defense AC {ac}" if ac in (5, 4, 2) else "Bracers of Defense"
+    return f"Bracers of Defense AC {ac}" if ac in (8, 5, 4, 2) else "Bracers of Defense"
 
 
 def which(rec: bytes) -> Optional[str]:

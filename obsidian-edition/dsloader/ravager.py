@@ -2044,6 +2044,59 @@ def retyped_objects(chunks: gff.Chunks) -> gff.Chunks:
     return out
 
 
+# The sequel's magic bracers (its type 20: leather, worn on the arms, AC 1, for preservers alone; the Bracer +1 of
+# Fermin and Matthias, object 30007, and the Bracer +3 of Raenika and the Underdark's chest, 30008) made the mod's
+# Bracers of Defense (the user's, 2026-11-29: "rename these items so they match how we handled bracers of defense",
+# "so they aren't outclassed by the ones we already introduced in Shattered Lands"): of its type
+# (mod_type(game.BRACERS_TYPE): not armour, every class, AC 10 less their plus), named as Shattered Lands'
+# (BRACERS/DEFNS+N), priced as worldgear.bracers (bracers_price: the DMG's 3,000 a point of AC): the +1 AC 4, the +3 AC 2. The plain Bracer
+# stays the sequel's leather arm piece but in the shops (ravgear.REPLACED: Bracers of Defense AC 8; the user's call,
+# for the sequel's money: its people carry ten).
+RAV_BRACERS_TYPE = 20
+RAV_BRACERS_PLUS = {1: 6, 3: 8}
+BRACERS_OBJECTS_SKIP = "bracers_of_defense"
+
+
+def bracers_objects(chunks: gff.Chunks, table: bytes) -> gff.Chunks:
+    """CHUNKS' objects (RDFF) with the sequel's magic bracers (RAV_BRACERS_TYPE, a plus in RAV_BRACERS_PLUS) as the
+    mod's Bracers of Defense, their copy of the type TABLE's (the mod's type table: mod_types_table); none without
+    the mod's types in TABLE."""
+    from . import dataitems, worldgear
+    new = mod_type(game.BRACERS_TYPE)
+    record = table[new * TYPE_SIZE:(new + 1) * TYPE_SIZE]
+    out: gff.Chunks = {}
+    if len(record) != TYPE_SIZE:
+        return out
+    for key, rdff in chunks.items():
+        if key[0] != "RDFF":
+            continue
+        try:
+            recs, end = dataitems.records(rdff)
+        except (ValueError, struct.error):
+            continue
+        items = [r for r in recs if r.kind == 1 and len(r.data) > 0x16 and
+                 struct.unpack_from("<H", r.data, 0x0A)[0] == RAV_BRACERS_TYPE and r.data[0x16] in RAV_BRACERS_PLUS]
+        if not items:
+            continue
+        others = any(r.kind == 1 and len(r.data) > 0x16 and struct.unpack_from("<H", r.data, 0x0A)[0] == RAV_BRACERS_TYPE
+                     and r not in items for r in recs)  # (a plain one beside them keeps the type's copy)
+
+        def fixed(r):
+            if r in items:
+                data = bytearray(r.data)
+                plus = RAV_BRACERS_PLUS[data[0x16]]
+                struct.pack_into("<H", data, 0x0A, new)
+                struct.pack_into("<H", data, 6, worldgear.bracers_price(10 - plus))
+                struct.pack_into("<H", data, 0x14, mod_name(worldgear.BRACERS_NAME))
+                data[0x16] = plus
+                return r._replace(data=bytes(data))
+            if r.kind == TYPE_KIND_RECORD and r.number == RAV_BRACERS_TYPE and not others:
+                return r._replace(number=new, data=record)
+            return r
+        out[key] = dataitems.chunk([fixed(r) for r in recs], end)
+    return out
+
+
 def mod_types_table(types: bytes) -> bytes:
     """The sequel's type table TYPES (ALL 4), its plain weapons' class lists Shattered Lands' (SL_CLASSES), with the
     mod's after it."""
@@ -2102,6 +2155,11 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     if retyped:  # (Dragonsbane of SL's metal: RAV_OBJECT_TYPES; its copy of the type weighed below)
         new.update(retyped)
         done.append("object_types")
+    if "mod_types" not in skip and BRACERS_OBJECTS_SKIP not in skip:  # (the sequel's magic bracers the mod's)
+        made = bracers_objects(chunks, new[TYPES_CHUNK])
+        if made:
+            new.update(made)
+            done.append(BRACERS_OBJECTS_SKIP)
     from .ravobjects import OBJECT_MENDS
     for name, mend in OBJECT_MENDS:  # (the objects' own fixes, each named in DONE where it changed something)
         made = {} if name in skip else mend(chunks)

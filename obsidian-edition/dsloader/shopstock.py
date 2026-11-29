@@ -26,8 +26,10 @@ from . import dataitems, gff, ravgear
 CREATURE_OBJECT, CREATURE_MARK = 0x06, 0x30  # (the creature record's object, negated; its name's last byte)
 MARKED = 0x01
 THING_PERSON = 2
-# the sellers ravgear stocks: the weaponers, the armourers, the salespersons, the receptionist (picks), Notaku
-SELLERS = (153, 323, 152, 322, 155, 320, 321, 142, 58)
+# the sellers ravgear stocks: the weaponers, the armourers, the salespersons, the receptionist (picks), Notaku;
+# and the Salesperson whose plain leather Bracer it makes Bracers of Defense AC 8 (154: ravgear.REPLACED; a saved
+# game's seller gets the pair beside the leather one it has)
+SELLERS = (153, 323, 152, 322, 155, 320, 321, 142, 58, 154)
 
 
 def seller_items(objects: gff.Chunks, sellers: Sequence[int] = SELLERS) -> Dict[int, List[bytes]]:

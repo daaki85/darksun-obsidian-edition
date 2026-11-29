@@ -167,14 +167,21 @@ def weapon(spec: Tuple[int, int, int, int], plus: int = 0) -> bytes:
     return bytes(rec)
 
 
+BRACERS_POINT_PRICE = 3000  # (the Dungeon Master's Guide's: AC 8 6,000 to AC 2 24,000)
+
+
+def bracers_price(ac: int) -> int:
+    """Bracers of defense of armour class AC's price: BRACERS_POINT_PRICE a point of AC better than 10."""
+    return BRACERS_POINT_PRICE * (10 - ac)
+
+
 def bracers(ac: int) -> bytes:
-    """Bracers of defense of armour class AC (AD&D's 2-8): a plus of 10 - AC, priced 5,000 a
-    point (AC 6 20,000, as the game's magic armour and shields: Shimmer Armor +3 24,000, the Drake
-    Shield +1 25,400; AC 2 40,000, as its magic rings, 30,000-50,000)."""
+    """Bracers of defense of armour class AC (AD&D's 2-8): a plus of 10 - AC, priced as the Dungeon Master's Guide
+    has them, 3,000 a point of AC (bracers_price: AC 8 6,000, AC 2 24,000; the user's, 2026-11-29)."""
     from . import icons
     rec = bytearray(TEMPLATE)
     struct.pack_into("<H", rec, 0, icons.PICTURES[icons.bracers_name(ac)])
-    struct.pack_into("<H", rec, weaponchoice.ITEM_VALUE, 5000 * (10 - ac))
+    struct.pack_into("<H", rec, weaponchoice.ITEM_VALUE, bracers_price(ac))
     struct.pack_into("<H", rec, game.ITEM_TYPE, game.BRACERS_TYPE)
     struct.pack_into("<H", rec, game.ITEM_NAME, BRACERS_NAME)
     rec[game.ITEM_PLUS] = 10 - ac

@@ -1026,6 +1026,11 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   with `click.py X Y right` at game pixels (the backpack's first column x 195, y 27, 45, 63, 81
   opened the four boxes; 250,33 closes one): an `xdotool click --window` never reaches the game,
   whose pointer DOSBox holds (logs/2026-11-25-obsidian-lotulis-bone-great-sword.md).
+- **The sequel's inventory** (logs/2026-11-29-leather-bracers.md): the same places as above (arm 66,70, chest
+  173,70, the pack's first cells 196,28 and 215,28; `ravclick.py` at game pixels); an item held over another
+  portrait goes to that member. A mod item's box shows its name only with the dice log attached (`ravdice.py`:
+  DSCLOG2's ITEM_NAMES come with it), so `ravload.sh` alone shows a blank name line. A thri-kreen's arm slot
+  refuses bracers ("THRIKREEN CAN'T USE"); `ravlevel.py set` (race 1) for a test of a druid's.
 - **The inventory screen's places** (from hovering: the name shows in the bar at the bottom; the
   ones used): ammo (66,26), missile (66,48), arm (66,70), right hand (66,92); chest (173,70), left
   hand (173,92), legs (173,128); **the feet** (174,147) (logs/2026-11-09-silent-labels.md; a
@@ -1111,7 +1116,9 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   it down). **No Loader for a test**: kill the dice log's pid (`pgrep -f '^python3 -u -m
   dsloade[r] dicelog'`), wait over 5 s (DSCLOG's LOADER_FRESH), sell; start it again as start.sh
   does (`setsid nohup python3 -u -m dsloader dicelog >> $WORK/dice.txt` from `obsidian-edition/`).
-  Money for a test: `gd.add_money(N)` through live.py (never saved).
+  Money for a test: `gd.add_money(N)` through live.py (never saved). **Kalzith's gear afresh in a save he
+  was stocked in** (logs/2026-11-29-leather-bracers.md): clear his STOCKED flag in memory (`gd.set_flag(763,
+  False)`, never saved) and the dice log stocks him again within seconds, new gear and all (scrolls twice).
 - **The leader's CHA in a shop** (logs/2026-11-19-free-dsclog-room.md): the prices are drawn as
   the shop opens, so a leader changed on the shop screen (its face buttons, as the inventory's)
   doesn't change them: make the leader on the inventory screen (I, the face button, Escape) before
