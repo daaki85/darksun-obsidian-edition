@@ -6,6 +6,9 @@ the original's bugs on purpose and lists them in its `docs/ORIGINAL_BUGS.md`: 37
 We used that list as leads only. Each entry was read again in GOG's DSUN.EXE (and in Wake of the Ravager's), and
 every fix here is our own, written from the program. None of their code or text is copied.
 
+A note for its makers, drawn from this report, is kept with the notes for OpenDS and yuan-ti:
+[community/2026-11-29-enhanced-kept-bugs.md](community/2026-11-29-enhanced-kept-bugs.md) (a draft, not sent).
+
 How their names map onto the program: their `exe 0x...` is a file offset of DSUN.EXE. Their `sub_...` names
 are an overlay-dependent load address, which a far call reaches through the overlay stubs (selector table
 at segment 4137h; the stub's `CD 3F` entries; the overlay's code at the root's end, 52EA0h, plus the stub
@@ -27,8 +30,8 @@ header's dword plus 10h).
 |---|---|---|
 | A psionicist's most PSP adds a WIS bonus from DS:11A0's record | the level-up check | the "most PSP" fix (GAME-BUGS.md, found by yuan-ti) |
 | The roster's DELETE ignores the scroll | 54AC1h | `roster_delete`, both games |
-| A party thief skill roll always goes to the first member | 801BDh | `party_best`, both games |
-| Bless/Aid's "enemy beside" test passes the X word twice | 7B03Dh | `bless_from_cell`, both games |
+| A party thief skill roll always goes to the first member | 801BDh | `party_best`, both games (from yuan-ti's notes) |
+| Bless/Aid's "enemy beside" test passes the X word twice | 7B03Dh | `bless_from_cell`, both games (from yuan-ti's notes) |
 
 ## Fixed now (branch `claude/enhanced-bug-fixes`)
 
