@@ -326,21 +326,13 @@ Before it:
 4. Check in the game anything DSCLOG or a script touches ([the playtesting
    guide](../playtest/PLAYTESTING.md)).
    Retake the docs pictures that the release's changes made out of date: what the outfits and paintings
-   change is in the guide's "Pictures for the docs". Due at the next release (2026-11-28 docs review,
-   round four): the map pictures taken before the outfits' colour rounds (`magic-glint.gif`,
-   `see-through.png`, `shadows.png`, `dust.png`, `rings.png`, `default-party-armor.png`, the combat
-   log's four, `whirlwind.gif`, `steady-pace.gif`) and the Effects pictures with the old small figures
-   (`effects-charges.png`, `effects-weapons.png`, `new-spells-effects.png`). Added by the 2026-11-29 review:
-   `weapon-picker.png` (the level-up window's three rows of the old sixteen weapon specs: it has four rows
-   of six now), `kalzith.png` and `kalzith-body.png` (Gerakis without his class painting, old figures),
-   `floating-names.png`, `floating-charges.png`, `hit-chance-hover.png`, `picture-modes.png`, `fogbolt.png`
-   and `show-usable.png` (figures before the colour rounds); and every fight picture that shows the
-   squares in reach, which are hidden until R since #369 (the combat log's four, `floating-names.png`,
-   `floating-charges.png`, `hit-chance-hover.png`, `fogbolt.png`, `rings.png`, `shadows.png`,
-   `whirlwind.gif`, `magic-glint.gif`): retake them with the squares hidden, all but `squares-in-reach.png`.
+   change is in the guide's "Pictures for the docs". For 2.20.0 (2026-11-29, [its log](../playtest/logs/2026-11-29-release-pictures.md))
+   every picture the outfits' colour rounds, the new small figures, the four rows of weapon specs and the
+   squares hidden until R (#369) had dated was retaken, the squares hidden in each fight picture but
+   `squares-in-reach.png`; `show-usable.png` was kept (none of the party is in it).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
-   pages and `reports/`. Due at the next release: it is 79 KB (2026-11-28).
+   pages and `reports/`. Done for 2.20.0 (2026-11-29): 109 KB to 73 KB, the longest entries cut to a few lines.
 6. As the last commit before the merge, rename the CHANGELOG's "## Unreleased (branch
    `obsidian-edition`)" to "## Pull request #N (merged DATE)", with the release pull request's
    number, the day it is merged, and "merged DATE" a link to the pull request, as the other headings

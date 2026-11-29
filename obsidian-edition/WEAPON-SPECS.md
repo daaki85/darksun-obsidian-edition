@@ -224,7 +224,7 @@ warrior's THAC0; as CHOOSE A SPELL names a spell), and lights the slot if it can
 picked; off the slots the title comes back. The picks left are beside **EXIT** (which asks, as for
 powers, whether to leave with picks unmade: they're offered again at the next level).
 
-![The level-up window: a slot with a picture for each weapon spec, the pointer on the dagger's, lit, and SPECIALIZE IN / DAGGER under them; the club, great axe, pick, quarterstaff and the rest greyed for a fighter/fire cleric](docs/weapon-picker.png)
+![The weapon window (a new elf fighter/air cleric's; a level up opens the same): four rows of six slots, a picture for each weapon spec, the pointer on the dagger's, lit, and SPECIALIZE IN / DAGGER under them; the swords, axes, polearms and the rest a cleric can't use greyed, the throwing and missile weapons in colour](docs/weapon-picker.png)
 
 ![A new Swashbuckler's weapon window: only the long sword, dagger and short sword in use, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
 
@@ -254,7 +254,7 @@ grand mastery)`). Both lists end with a ranger's bow, which every ranger but a S
 with, chosen or not; and View Character, as the game has it, gives a character's melee rate
 whatever weapon is ready.
 
-![The Effects screen: Daaki, a 9th-level fighter, GRAND MASTER OF LONG SWORD](docs/effects-weapons.png)
+![The Effects screen: Gerakis made a 9th-level fighter for the picture, WILD FIGHTING and GRAND MASTER OF LONG SWORD](docs/effects-weapons.png)
 
 ## In Wake of the Ravager
 

@@ -59,6 +59,15 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the release prepared** (branch `claude/prepare-release`). `release-notes/v2.20.0.md`, and the pictures on
+DEVELOPMENT's retake list taken again (outfit colours round two, squares in reach hidden until R), their captions
+matched, and this section's longest entries cut to a few lines each (109 KB to 73 KB, every pull request's number kept).
+
+**Fixed: the prime requisite bonus kept across an area change** (#384, both games). Leaving an area the game copies
+the party's sheets out and back as the next one loads, and a bonus the Loader wrote in between was lost (on Dark Sun
+Recompiled after the slave pens' grate: "XP: Cromwell -400"); a bonus undone so within `REGRANT_WAIT` is written
+again. **Dev:** the play log of Shattered Lands into the sewers on the recompiled program.
+
 **Fixed: Kurzak at the slave pens' door (Shattered Lands)** (branch `claude/kurzak-arena-choice`). With Mirlon's gem given, Kurzak led the party to the way to Pehtucl whatever they said at the pens' main door, even "Summon Kurzak! I want to fight!" (the user's find in the game): his script asked whether Mirlon had the gem, not what was said. Each reply at the door is now kept (the game's number 137) and Kurzak reads that: only "Let me in! Mirlon sent me." opens the way to Pehtucl. Played both ways. Wake of the Ravager has no such door, and a sweep of its menus found no reply forgotten the same way.
 
 **Changed: the Journal's quests (Wake of the Ravager)** (branch `claude/ravager-journal-awards`). The last item of RAVAGER.md's "Not in the sequel yet": the eight awards in the sequel's scripts whose cause wasn't known were read from the scripts, the clue book and the walkthroughs. Breaking off the branch in the yuan-ti tunnels is a quest of its own (flag 537), and telling Fayina her debt is settled now ends hers; the other six (the tree ambush in Humbleton, Firegazer sent adventuring, Snaggle's request, Gilad's herb, the warning tied to the rock for Tantris, and one award no script can reach) are left out for their causes, as Shattered Lands' table leaves its like out. 43 quests; the list is empty. Shattered Lands' two unknown awards were read the same way: Semyon let into the Veiled Alliance in the arena (flags 30, 29) and the Wyvern Master slain in Tara's castle (flag 64) are quests of their own (47 quests), so neither game's table leaves out an award for a cause not known.
@@ -73,7 +82,12 @@ smaller in half the time: about 12 seconds in all). The copies are byte for byte
 
 **Changed: Bloodletter's curse (Wake of the Ravager)** (branch `claude/bloodletter-curse`). The Sorrows' sword now has the curse the clue book gives it, which its record never had: while it is in a hand its wielder's AC is 4 worse (no worse than 10). DSCLOG2's CURSED_AC at the AC function's end (PROBE_AC, beside the kits' AC; PROT_SCAN's new P_CURSED_AC); the owner's choice. Seen in play on the inventory (AC 4, 8, 4); test `test_ravprotect.CursedTests`.
 
-**Fixed: script bugs, round two (both games)** (branch `claude/script-bugs-round-two`). Wake of the Ravager: Kell's crystal sword and Elovan's drake-claw gloves counted their 24 hours in the mines' cart and lift station numbers (60, 70), so a ride in the mines put a craft's clock out and each hour of a craft moved the cart or the lift; each craft's hours are now numbers 161 and 162 (`ravscripts.CRAFT_CLOCKS`, test `test_craft_clocks`). Typos: 19 more in the sequel and 7 in Shattered Lands ("Veilled" in both, "definately", "mind flayes", "Freindly", "Petucl", three misspellings of Teaquetzl). The Sorrows (from the walkthrough's new pages): three bags lying in Under Tyr were the maze's worthless "Bag" item (object 3229), now coin bags in the Loader's copy of the region (`ravobjects.REGION_MENDS`, `RGN0452.GFF`, a new entry in DSCLOG2's copies table, COPIED bit 512; tool `playtest/ravcopied.py`); its chests (GPL 325) disarmed with pick pockets, now find/remove traps (`chest_disarm`), and their strength-15 lid now says it takes someone stronger. Bloodletter's missing power is left for the owner's choice. What else was read and left: `reports/script-bugs-round-two-2026-11-29.md`.
+**Fixed: script bugs, round two (both games)** (branch `claude/script-bugs-round-two`). Wake of the Ravager: Kell's
+and Elovan's crafts counted their hours on the mines' cart and lift station numbers, so each put the other out; they
+have numbers of their own now (`ravscripts.CRAFT_CLOCKS`). 19 more typos in the sequel and 7 in Shattered Lands. The
+Sorrows: three worthless "Bag" items in Under Tyr made coin bags in the Loader's copy of the region (`RGN0452.GFF`,
+`playtest/ravcopied.py`), and its chests disarmed with find/remove traps, not pick pockets. What was read and left:
+`reports/script-bugs-round-two-2026-11-29.md`.
 
 **Changed: Wake of the Ravager** (branch `claude/sequel-gaps`). The last of RAVAGER.md's "Not in the sequel yet"
 but the Journal: a second party member with the same figure gets a picture of their own (their outfit and gear),
@@ -97,39 +111,23 @@ mends are one table (`ravfigures.OFFSET_MENDS`), and the sequel's monster powers
 Lands' routine (`GameData.sl_power_effect` the one difference). Nothing in either game changes: the figure
 copies are byte-identical, and the worn gear the same for 12,000 random parties.
 
-**Fixed: DSCLOG2, the save and load page buttons on Dark Sun Recompiled** (branch `claude/ravager-page-buttons-recomp`). Opening the sequel's LOAD SAVED GAME window crashed the recompiled program ("no function at", then a stack overflow): the page buttons' routines returned by popping their way back into memory and jumping to it, which the recompiled program, where a near call is a call, can't follow. They now return with a plain RET (a stack frame for the button state, a far call made by the caller). DOSBox played the same before and after.
+**Fixed: DSCLOG2, the save and load page buttons on Dark Sun Recompiled** (branch `claude/ravager-page-buttons-recomp`). The sequel's LOAD SAVED GAME window crashed the recompiled program: the page buttons' routines returned by jumping into popped memory, which the recompiled program can't follow. They now return with a plain RET; DOSBox plays the same.
 
-- **Docs: a full review after #359-#374** (report `reports/docs-review-2026-11-29-round-six.md`). Pictures: the
-  Options tab and the load window (now with QUICK) retaken, the sequel's load window added to RAVAGER, three of Tyr's
-  redrawn shopkeepers in CREATURES. Facts: the sequel's quick saves (the QUICK page), when Dark Sun Recompiled
-  starts (not with DOSBox-X chosen), twenty-two weapon specs, the sequel's starting levels, rules always on now
-  written as such, resting in the sequel, squares in reach hidden at first, the dice log's squares, F10 and
-  devourer lines. DEVELOPMENT's module map names every module (41 were missing) and DSCLOG2; the memory figures
-  rebuilt. Duplicated glow lists and the sequel's thief and shop rules turned into links; play dates cut from
-  player pages; the release's picture retake list completed.
-- **Changed: an engine chosen on the Options tab wins over a Dark Sun Recompiled program found** (same PR). GOG's
-  DOSBox chosen outright now skips a found recompiled program, as DOSBox-X chosen already did
-  (`launch.recompiled_now`, both games); a start the picker hands over with `--recompiled` is still the program's.
+- **Docs: a full review after #359-#374** (report `reports/docs-review-2026-11-29-round-six.md`). Pictures retaken
+  and added (the Options tab, both load windows, Tyr's redrawn shopkeepers); facts brought up to date (the sequel's
+  quick saves, when Dark Sun Recompiled starts, twenty-two weapon specs, squares in reach hidden at first);
+  DEVELOPMENT's module map names every module; duplicated lists made links.
+- **Changed: an engine chosen on the Options tab wins over a Dark Sun Recompiled program found** (same PR, both
+  games); a start the picker hands over with `--recompiled` is still the program's.
 
 **Entries missing from this section until now** (merged 2026-11-28/29 with no entry), each in short:
-- **Changed: the mod's magic items' icons redrawn** (#359, Codex's art). The named weapons' and worn
-  items' inventory icons are drawn again, the four Bracers of Defense (AC 6, 5, 4 and 2) each with an
-  icon of its own, drawn pixel by pixel (`namedicons.py`), their edges and fittings shimmering in each
-  item's colour in both games. Played in the inventory in both games (`playtest/logs/2026-11-29-named-icons-review.md`).
+- **Changed: the mod's magic items' icons redrawn** (#359, Codex's art): the named weapons, worn items and the four
+  Bracers of Defense, shimmering in each item's colour in both games.
 - **Changed: Bracers of Defense and Ironbulwark glow in their story's colours, not fire** (#361).
-  Ironbulwark green, as Greenbright; the bracers the sequel's own bracers' colours (AC 6 and 5 green,
-  AC 4 and 2 the water's blue). ITEMS.md and the manual say so.
-- **Fixed: Tyr's tavernkeeper drawn behind his table** in Wake of the Ravager (#363): the redrawn,
-  smaller figure stood clear of the table; he is drawn 12 rows lower. A save made in Tyr shows him as
-  before (a region already loaded keeps the old offset).
-- **Changed: the Loader, Dark Sun Recompiled's starts** (#364). Dark Sun Recompiled's picker hands the
-  mod's starts to the Loader (`dsloader play --recompiled <program>`, `--ravager` too), so the mod's
-  rules, kits, shadows, dust, outfits and scrolling are on (`dsun.exe` started alone had the mod's
-  files with those off); the program named is used for that start whatever engine the Options tab
-  chose. The README says so.
-- **Fixed: L hides Wake of the Ravager's combat log at once** (#373). In DOSBox-X the panel stayed on
-  screen until the view scrolled; DSCLOG2 now draws the whole view again on hiding and shrinking, as
-  Shattered Lands' DSCLOG (`playtest/logs/2026-11-29-ravager-log-hide.md`).
+- **Fixed: Tyr's tavernkeeper drawn behind his table** in Wake of the Ravager (#363).
+- **Changed: Dark Sun Recompiled's picker hands the mod's starts to the Loader** (#364), so the mod's rules and
+  graphics are on (`dsloader play --recompiled <program>`, `--ravager` too).
+- **Fixed: L hides Wake of the Ravager's combat log at once** (#373), in DOSBox-X too.
 - **Dev**: the `ravager-templar-offices` play-test save (#365).
 
 **Fixed: Wake of the Ravager's short notices pause no longer** (branch `claude/ravager-popup-pause`). Its message box (ONLY ACTIVE CHAR CAN CAST, NO PATH FROM HERE, a scroll's YOU LEARN THE SPELL) held the game for the options' MESSAGE DELAY, five seconds at first (two at the least); it now waits as briefly as Shattered Lands' own box, which counts 10,000 passes of its event loop and is gone in about 0.05 s: DSCLOG2's MSG_SHOWN waits 5 of the game's clock (52 ms), plus whatever the MESSAGE DELAY slider is past its lowest, and the Loader starts that slider at its lowest (it was in the middle), so the slider still gives more reading time to whoever wants it. A click or a key still closes it at once. Every one of the box's 56 messages is a short notice (talk, fight and spell lines use other windows). Measured in play: Shattered Lands' box on screen 0.08 s; the sequel's 0.22 s (the USE screen keeps it until its next picture), was 5 s (playtest/logs/2026-11-29-ravager-popup-pause.md).
@@ -189,41 +187,20 @@ Ravager a Spellarcher is due one weapon spec at every level (the bow), not a sec
 already got none (nothing but the bow to pick), now the rule says so. **Docs**: the Spellarcher's limits name
 it; the fighter's second weapon spec from 13th in the sequel said plainly.
 
-**Docs: the docs review's leftovers** (branch `claude/docs-release-leftovers`). The Loader's banner (and its
-`--help` and package line) names Wake of the Ravager too, and its three pictures (`dicelog.png`, `dialogue.png`,
-`viewer.png`) have the new banner. The patch notes link the online manual's pages, built from `obsidian-edition`,
-so their links work between releases (they went to `main`'s copies, behind until a release: RAVAGER.md and new
-anchors were a 404 or a miss); the manual's own copy of the notes still links its own pages, and the page's
-buttons go to the online manual too. `bonescale.png` retaken with the half-giant's class painting. Twelve stills
-in `docs/class-outfits` that no page shows removed (each the still of a GIF a gallery shows, or a study a
-prototype writes again). **Broken links** (the owner found two, 2026-11-29): 41 links to `main` on GitHub led to a
-page or anchor `main` doesn't have yet (it lags `obsidian-edition` until a release: the furniture and item-icon
-reports, newer play logs, development anchors), two relative links missed, and 45 in the figure catalogue
-linked the private walkthrough or zips that aren't in the repository (now plain text, the walkthrough's line
-named). No page links `main` now: a shipped page links `obsidian-edition` (the zip's manual still sends it to the
-release's tag), the others relatively. `test_doclinks` checks every Markdown page of the repository (reports,
-play-test guide and logs too): relative links, anchors, and GitHub links to `obsidian-edition`, and fails on
-any to `main`. **Kits' spell slots** (KITS.md, the owner's find): the Battle Mage, Elementalist and Crusader columns said n/a past 11th and the table stopped at "16+"; it now lists every level to 30th, the sequel's single-class most, from the same tables and kit rules the Loader gives (`kits.slots` on the sequel's AD&D slots). **The classes in Wake of the Ravager** (PLAYER-GUIDE.md, the owner's find): the classes' sections showed only Shattered Lands' levels; a table under The classes and an *In Wake of the Ravager* paragraph in each class's section give its highest levels under the sequel's cap, THAC0 at best, hit points, saves, and what goes on growing to 30th (weapon specs, spell slots and spell levels, thief skills, backstab, psionic powers, a druid's slots stopping at 15th). The Ravager XP table no longer gives a gladiator levels with two or three classes, which it never has.
+**Docs: the docs review's leftovers** (branch `claude/docs-release-leftovers`). The Loader's banner names Wake of
+the Ravager, its three pictures retaken; the patch notes link the online manual, built from `obsidian-edition`, so
+their links work between releases; twelve unused class-outfit stills removed. **Broken links** (the owner found
+two): links to `main` that it doesn't have yet, relative misses and links to private files mended, and
+`test_doclinks` now checks every Markdown page and fails on a link to `main`. KITS' spell slots go to 30th, and the
+player's guide gives each class's levels and growth in Wake of the Ravager (both the owner's finds).
 
 **Fixed** (#333). In Wake of the Ravager, the jars and sacks show above the walls in Tyr, Alliance headquarters and Under Tyr. Wall-side beds and drawers meet the wall again. Tyr’s banquet table and four market stalls join correctly, as do the four crate-and-barrel stacks in Tyr and the Pyramid. Two identical Forest beds now share the same height. [Room comparisons](reports/ravager-furniture/coverage-audit/README.md).
 
 **Docs: the documentation audit, round five** (branch `claude/docs-audit-round-five`; report
-`reports/docs-review-2026-11-29-round-five.md`). The patch notes no longer say the Wanderer's half damage and
-the sequel's worn gear are still to come; the glow colours are one Graphics line, not three sequel ones; KITS'
-sequel table no longer explains "in part" and "not yet" (every kit is whole there). The Loader's text: the
-sequel's start line in the dice log points to RAVAGER.md (it named FEATURES' stub), the Options tab's Wake of
-the Ravager line says Play Wake of the Ravager needs it, and the patch notes' page footer names DOSBox-X and the
-sequel. The README gains the sequel among what the mod does and the online manual; DEVELOPMENT says how the
-online manual is published; RAVAGER's convert-back command is typed as the README's (`py -3-64`). The tables show
-Wake of the Ravager too: GAME-BUGS' tables gain a column for the sequel (in place of a separate table that
-repeated their rows); the player's guide says its tables hold in the sequel unless a line under one says what
-differs, and gains such lines (hit points, saves, ages, shop prices, psionics, new items), the sequel's spell
-slots to 30th and its own spell lists (wizard to 9th level, priest to 7th, by sphere); KITS and FEATURES no
-longer say "nearly every kit". The sequel's classes by race and multiclass combinations checked: its
-table of classes by race is Shattered Lands', and its creation screen offers every race the same combinations
-(`playtest/ravmulticlass.py`); the guide says so. RAVAGER gathers Shattered Lands' graphics in the sequel into
-one section (figures, furniture, screens and icons, item pictures, class paintings, outfits and worn gear,
-portraits, shadows, dust, glows), adding the item pictures and the outfits, which no player's page told.
+`reports/docs-review-2026-11-29-round-five.md`). Stale "still to come" lines dropped; the Loader's text names the
+sequel and RAVAGER.md; GAME-BUGS' tables and the player's guide cover Wake of the Ravager (its spell lists and slots
+to 30th); the sequel's classes by race and multiclass combinations checked to be Shattered Lands'
+(`playtest/ravmulticlass.py`); RAVAGER gathers Shattered Lands' graphics in the sequel into one section.
 
 **Docs: the online manual from `obsidian-edition`, and the sequel's items as deep as Shattered Lands'** (branch
 `claude/ravager-items-creatures-manual`). The online manual was built from `main` (26 November: no Wake of the
@@ -265,29 +242,18 @@ SL magic items plain objects (made instead: `ravtransfer.loader_pairs`; the Helm
 Helm 837), and one- or two-pixel glints in both games (12 more in `icons.SHINE`, the sequel's by rule).
 
 **Fixed: every kit and multiclass kit made and compared in both games** (branch `claude/kits-both-games-check`).
-All 37 made on each game's creation screen and their pictures, gear, specs and Effects lines compared, then a kit
-party through each game's first fight. Wake of the Ravager closed ("Failed to open window") when a fourth
-character was made in one sitting: the psionic power picks after DONE were asked while the creation screen was
-still open, and each kept 24 KB of the game's memory; they are now asked once DONE has closed it, as Shattered
-Lands asks them. An Elementalist's second sphere is now chosen on the sequel's creation screen too, and in both
-games it no longer stays behind on the next character made in that slot. The sequel's Wanderer takes half the
-damage of a spell all fire or all cold, and its Shinobi has its READ LANG. line on the Effects screen, as in
-Shattered Lands. The sequel's weapon window after DONE offered kinds the kit forbids (a Brute a long sword, a Seeker a weapon outside its sphere) and left out a Battle Dancer's long sword and bow; it now offers Shattered Lands' list. A sequel Myrmidon had no polearm: the sequel's only polearm (type 80) left fighters and rangers off its class list, so none could use it; the Loader's copy now gives it Shattered Lands' polearm classes too, and a Myrmidon who specialized twice in its first weapon still gets its polearm. A weapon a kit forbids left in the backpack (a sequel Seeker's Longsword) is left behind, as Shattered Lands replaces it. A sequel Battle Dancer now starts with a bow and arrows, as in Shattered Lands (it had no missile weapon). **Dev:** `playtest/kitsweep.py`, `ravkitsweep.py`, `kitspecs.py`, `kitbegin.sh`, `kitdrive.py`.
+All 37 made on each game's creation screen and compared, then a kit party through each game's first fight. Wake of
+the Ravager no longer closes ("Failed to open window") at a fourth character made in one sitting (its psionic picks
+are asked once the creation screen has closed, as in Shattered Lands); an Elementalist's second sphere is chosen in
+the sequel too and no longer carries over to the next character; the sequel's Wanderer, Shinobi, weapon window,
+polearm, forbidden backpack weapons and Battle Dancer's bow now match Shattered Lands. **Dev:** `playtest/kitsweep.py`,
+`ravkitsweep.py`, `kitspecs.py`, `kitbegin.sh`, `kitdrive.py`.
 
 **Docs: documentation audit, round four** (branch `claude/docs-audit-round-four`, [the
-report](reports/docs-review-2026-11-28-round-four.md)). The patch notes caught up with the sequel's port
-(the party's outfits and class paintings there, its item pictures, saves, mouse and view, the score items
-kept; the Scholar no longer "still to come"; the furniture of every region, not Tyr's alone; the sequel's own
-bug fixes moved under Bug Fixes) and gained the class paintings and the dressed small figures in Shattered
-Lands. RAVAGER.md's "Not in the sequel yet" lists the kits' two gaps (the Wanderer's half damage, the
-Shinobi's READ LANG. line); KITS' Spellarcher row says whole (it needs Shattered Lands found, as its entry
-says); RAVAGER's furniture entry cut from about 40 lines of detail to a summary and a link to the furniture
-review. Pictures retaken: `creation-store-recall.png` and `creation-weapons.png` (the class paintings; the
-weapon window's twenty-two specs), `default-party-gerakis.png`, `gear.png` (the dark Fighter leather);
-ITEMS.md's 36 sequel icons that #328 changed, made again from the Loader's copy (`docicons.ravager_rows`
-reads Shattered Lands' picture form too). The playtest guide says which screens the paintings and small
-figures date (`playtest/logs/2026-11-28-docs-audit-pictures.md`). DEVELOPMENT.md's release steps now
-name the dated pictures to retake and the changelog trim, both due at the next release.
+report](reports/docs-review-2026-11-28-round-four.md)). The patch notes caught up with the sequel's port and the
+class paintings; RAVAGER.md's gap list and KITS brought up to date; RAVAGER's furniture entry cut to a summary and a
+link; `creation-store-recall.png`, `creation-weapons.png`, `default-party-gerakis.png`, `gear.png` and ITEMS.md's 36
+sequel icons #328 changed made again; DEVELOPMENT's release steps name the pictures to retake and the changelog trim.
 
 **Entries missing from this section until now**, each in short:
 - **Changed: the class outfits' folds and colours, round one** (#256, #305, Codex's): the cloth folds and
@@ -425,17 +391,12 @@ and the menu works as before ([the measurements](playtest/logs/2026-11-28-ravage
 `sfxvolume`, the patches `sfx_volume_full` (sequel) and `sfx_volume_dosbox_x` (`gamepatch.SFX_VOLUME_DBX`).
 
 **Fixed: Wake of the Ravager, the bugs players report** (branch `claude/ravager-walkthrough-bugs`). The 49 bugs in
-the owner's walkthrough checked against the sequel's scripts and program ([the report](reports/ravager-walkthrough-bugs-2026-11-28.md)).
-Mended now: Resist Fire, Resist Cold, Protection from Fire and from Lightning and Fire Shield never halved a
-spell of fire or cold alone (the damage routine's test the wrong way round; seen in play, a saved Fireball's 11
-now 5); Detonate was never offered at a psionicist's level up; the ranger's warning of the forest ambush read a
-flag nothing sets; Xarax the alchemist's potion of Free Action was an object no file has (now made), his "an
-order is waiting" flag was never cleared and his brewing clock was shared with the earth temple's. And a mod
-bug: with the new wizard spells on, the psionic powerstone, Ioun stones and other items with an effect of their
-own were taken for a new spell's scroll (the wrong picture in their box, and their effect not ended when taken
-off); only scrolls, spellbooks and rods are now, for the picture, the spell window's text and the take-off. The crystal rod had no picture at all (an empty-looking slot): it has the sequel's rod picture now. None of these is in Shattered Lands. **Dev:** patches
-`protection_halves` and `detonate_listed`; `ravager.free_action_potion`, `POTION_CLOCK`; DSCLOG2's `NS_BOOK` and `NS_INFO` (site 86),
-`ravspells.PLUS1_ITEM`; `ravager.crystal_rod_picture`; `ravlevel.py powers MEMBER forget N`.
+the owner's walkthrough checked against the sequel ([the report](reports/ravager-walkthrough-bugs-2026-11-28.md)).
+Mended: Resist Fire, Resist Cold, the Protections and Fire Shield halve fire or cold damage (the game's test was the
+wrong way round); Detonate offered at a level up; the forest ambush's warning; Xarax's Free Action potion, order flag
+and brewing clock. A mod bug: items with an effect of their own were taken for a new spell's scroll; only scrolls,
+spellbooks and rods are now, and the crystal rod has a picture. **Dev:** patches `protection_halves` and
+`detonate_listed`; DSCLOG2's `NS_BOOK` and `NS_INFO`.
 
 **Dev: memory pass, both helpers** (branch `claude/helper-memory-pass`, [the report](reports/memory-pass-2026-11-28.md)).
 DSCLOG walks a creature's items once (`WORN_ALL`, `WORN_ON`) in place of four copies: 208 bytes of Shattered Lands'
@@ -584,25 +545,11 @@ page](obsidian-edition/RAVAGER.md) have the detail.
   what they wear, as on the map. The helper's signature goes to `DSCLOGvf` (a new header field, +1893).
 
 **Changed** (Wake of the Ravager)
-- The Forest acorn and grape plants and the cup tables in the Forest and Alliance retain the detail on their shorter stands. Cleave’s bed keeps its height when he gets up. Snaggle’s painted figure fits the shared frame.
-- Jugs and dishes on seven Forest dining tables and seven side tables keep their original shapes on the lowered wood. Three rear chairs sit where their backs can be seen above the settings.
-- The silver tables and stools in both Volcano levels sit lower. The two rear seats keep their original relationship to their tables. The 12 side-facing counters in the Volcano and Alliance rooms have shorter legs beneath the original goods.
-- The Volcano dining tables sit at the same height with or without a meal. Bowls, cups and counter jugs keep their shape, and the two barrels in the southern storeroom touch again. The books and glassware on four shelf designs retain their outlines. The torn red blanket in Volcano 1 and Tyr is continuous across both pieces.
-- The five stone worktables in Mines 3 sit five pixels lower. Their glassware retains its shape, including the bottle that spans two drawings.
-- The three kitchen crates in Mines 3 sit lower beside the poison box. The armor chest and the chef’s locked chest have matching proportions in both stored lid positions.
-- The lowered orb shelf in Mines 3 keeps the six blue orbs the same shape as the ones on the laboratory floor.
-- The four upright polearm stands in the Yuan-ti tunnels, Mines 3 and Volcano 2 are 14 pixels shorter. The tallest axe heads keep their shape.
-- All five bowls are visible while the Mines 3 mind flayers eat. The Elderbrain encounter now uses the approved tank drawing, including when the glass shatters.
-- The Mines 3 loot chest now matches the height of the same chest in the Pyramid, closed and open.
-- Lowered 19 freestanding shelf pictures at 54 placements and 61 other furniture and storage pictures
-  at 217 placements, including the open and closed states of three fixtures. Another 18 pictures lower the Forest
-  dining sets, the Alliance vase-bearing crate and the Mines 3 throne at 41 placements. The Jann cushions and baskets and the Silt Sea Giants’ furnishings
-  add another 26 placements. Crypt barracks furniture and Cloud pottery add 14 more. A shared barrel and sack pile now sits lower in five places,
-  with both barrel lids visible over the Tyr wall. The Alliance beds, torn couch and broken crates,
-  the Yuan-ti vessels and the shared weapon display add 24 placements. Six braziers around the throne
-  in El’s Temple have lower bowls with their smoke trails preserved. The empty throne stays in place when Tantris rises. The two-piece red beds now have a continuous blanket in Tyr, both Alliance layouts and Mines 1. The Alliance storeroom barrels, sacks and intact vase crate sit on their supports. The
-  [all-area furniture review](reports/ravager-furniture/README.md) tracks the remaining work
-  and compares occupied furniture with the earlier figure redraws.
+- The furniture squash finished in every area: about 400 more placements of tables, shelves, stands, chests, beds,
+  braziers and pottery lowered under the redrawn, smaller figures in the Forest, the Alliance, the Volcano, the Mines,
+  the Yuan-ti tunnels, the Crypt, the Cloud, El's Temple and Tyr, their goods keeping their shapes; two-piece beds
+  continuous, the Elderbrain's approved tank drawn, the Mines 3 loot chest matching the Pyramid's. The
+  [all-area furniture review](reports/ravager-furniture/README.md) has the detail.
 
 **Docs: the sequel's creature figures as the game draws them** (branch `claude/ravager-creature-figures`)
 - CREATURES.md's Wake of the Ravager figures are the pose each one's animation script stands in, not the
@@ -631,19 +578,10 @@ page](obsidian-edition/RAVAGER.md) have the detail.
   on RAVAGER's "Not in the sequel yet". DICE-LOG.md has a sequel section.
 
 **Changed: the sequel's no-speaker box and shop panel as Shattered Lands'** (branch `claude/portrait-empty-shop`)
-- A message with no speaker (the XP at a fight's end) shows Shattered Lands' stone dark-sun emblem in the
-  frame, where the sequel had a grey wash (its BMP 12000's frame 1, from the player's Shattered Lands, in
-  the sequel's colours; the wash without one, or with `sl_interface` off).
-- The shop's right-hand panel is Shattered Lands': the merchant's face in its frame at (252, 11), SELL
-  under it and MORE alone at the bottom (WIND 13500's two buttons moved, the face's two shop patches
-  pointed there; the item list was already at Shattered Lands' places).
-- The panel's picture (BMP 13004, Shattered Lands' since `sl_interface`) keeps its shade: its 16 greys
-  were rounded to the sequel's 7 (the top lighter, the foot darker); now each pixel takes the nearest
-  of the sequel's colours near its own plus what its neighbours missed (Floyd-Steinberg,
-  `ravui.DITHERED`), so the shade holds and the grain reads like Shattered Lands' (a 4 by 4 pattern,
-  tried first, showed as a regular checker: the owner asked for the texture too).
-- Played against Shattered Lands' own shop and the earlier build. Tests: `test_ravportraits.py`,
-  `test_ravui.py`.
+- A message with no speaker shows Shattered Lands' stone dark-sun emblem, not a grey wash.
+- The shop's right-hand panel is Shattered Lands' (the merchant's face, SELL, MORE), its picture dithered to the
+  sequel's colours so its shade and grain hold (the owner asked for the texture). Played against Shattered Lands'
+  own shop. Tests: `test_ravportraits.py`, `test_ravui.py`.
 
 **Changed: the sequel's talk portraits at Shattered Lands' size** (branch `claude/ravager-portrait-size`)
 - Wake of the Ravager's faces (72 by 72, frame drawn in) made Shattered Lands' 32 by 32 in a 48 by 46
@@ -672,25 +610,13 @@ page](obsidian-edition/RAVAGER.md) have the detail.
   1D6+1/2D4 as SL's). Tests: `test_ravsizeline.py` (emulated).
 
 **Fixed: weapons keep their material and kind in Wake of the Ravager; the bone great sword 11 lb in both games** (branch `claude/ravager-weapon-materials`)
-- A party taken across lost five backported weapons' material: the metal great sword, lotulis and
-  javelin, the obsidian lotulis and the bone great sword went as the sequel's one type of their kind (a
-  water cleric's Bone Great Sword +1 an obsidian sword it couldn't wield, a fire cleric's Obsidian
-  Lotulis +1 a stone one). They are now the mod's own types there (141-145, `ravager.MOD_TYPES` 44).
-- The user's wider ask (every SL weapon kind and material in the sequel too): of SL's 337 weapon
-  objects, 20 crossed with another material or kind by SSI's `ITEMS.BIN` pairs (bone Long Swords made
-  obsidian, the Great Axe +3 obsidian, the Polearm +1 a double spear, Terror Blade stone...). Those pairs
-  are dropped and the Loader makes the weapon in a sequel type of its kind and material
-  (`ravtransfer.weapon_pairs`, `ravitems.weapon_type`); the sequel had no bone long sword, so SL's is
-  added (type 146, `ravager.SL_EXTRA_TYPES`); its club, bow and sling get SL's wood and leather
-  (`ravager.RAV_MATERIALS`; SSI's had none, so earth and water priests were refused them). An earlier
-  transfer's object of the old type is made anew; saves already in the sequel are not touched.
-- The bone great sword weighs 110 (11 lb) in both games (was 150, as the obsidian one).
-- SL's darts (wood) go across as the mod's own darts (140), not the sequel's stone ones (43); `game.RAVAGER_TYPES`
-  said 38 (of no material). Every backported Ravager weapon is now checked for kind and material on the real files.
-- The sequel's item box named a Great Sword "Long Sword": the transfer's keepsakes' names began at 306, over the
-  mod's last six (the Ravager weapons' Great Sword to Darts). They begin at 312 now (`ravager.KEEPSAKE_NAMES_FIRST`).
-- Tests: every SL weapon object checked on the real files (`test_every_weapon_keeps_kind_and_material`),
-  DSCLOG2's class limits on type 146, the materials. Played: logs/2026-11-27-ravager-weapon-materials.md.
+- A party taken across lost five backported weapons' material; they are now the mod's own types there (141-145).
+- Every Shattered Lands weapon kind and material now exists in the sequel (the user's ask): SSI's `ITEMS.BIN` pairs
+  that crossed 20 weapons to another material or kind are dropped, a bone long sword type is added (146), and the
+  sequel's club, bow and sling get Shattered Lands' wood and leather, so earth and water priests can use them.
+- The bone great sword weighs 11 lb in both games; darts cross as the mod's wooden darts; the sequel's item box no
+  longer names a Great Sword "Long Sword" (the keepsakes' names moved to 312).
+- Tests check every Shattered Lands weapon object on the real files. Played: logs/2026-11-27-ravager-weapon-materials.md.
 
 **Docs: Wake of the Ravager's items, and pictures and gaps** (branch `claude/docs-pictures-sequel-gaps`)
 - ITEMS.md has every item of Wake of the Ravager: its magic weapons, missile weapons, armour, worn and held
@@ -783,216 +709,64 @@ DOSBox-X).
 - Report: [the follow-up docs review](reports/docs-review-followup-2026-11-27.md).
 
 **New: DOSBox-X, the default engine** (#146, #178, #185)
-- The Options tab's new **Engine** section chooses DOSBox-X or GOG's DOSBox 0.74. **DOSBox-X is the
-  default whenever one is found**: the Windows release brings DOSBox-X's own 64-bit build in its
-  `dosbox-x` folder, with its GPL licence and `SOURCE.txt`, and the source archive beside the zip;
-  on Linux and macOS the player's own DOSBox-X (2025.01.01 or later; a path the player gives, its
-  version shown, an older one refused) counts. GOG's DOSBox is used when none is found or when it
-  is chosen; Restore defaults removes the choice; a found recompiled program goes before DOSBox-X
-  unless DOSBox-X was chosen. **Played on Linux; on Windows the game starts under it with its
-  music (2026-11-27) and a fuller play is under way; on macOS it is not yet run**
-  ([known issues](obsidian-edition/README.md#known-issues)).
-- With DOSBox-X the Loader writes it a whole configuration of its own and follows the game through
-  DOSBox-X's memory file instead of its process's memory, so on Linux it needs no root and no
-  ptrace setting. The game window's sizes, full screen, the four pictures, the three speeds
-  (measured to walk as on 0.74: 8,000 on the normal core, 22,000 and 42,000 on the dynamic one)
-  and the music device each have their DOSBox-X spelling; a new **soundfont file** setting plays
-  the music through DOSBox-X's own FluidSynth (#146).
-- **48 KB more upper memory under DOSBox-X** for DSCLOG: `[dos] umb end=FBFF` with the BIOS in
-  16 KB (`rom bios allocation max` and `rom bios minimum size`), 192 KB in all (0.74: 128 KB)
-  (#178).
-- Wake of the Ravager starts in DOSBox-X too when it is the engine (#185).
+- The Options tab's **Engine** section chooses DOSBox-X or GOG's DOSBox 0.74; DOSBox-X is the default whenever one is
+  found. The Windows release brings DOSBox-X's 64-bit build (its GPL licence and `SOURCE.txt`, the source beside the
+  zip); on Linux and macOS the player's own (2025.01.01 or later) counts. Played on Linux; on Windows it starts with
+  its music (2026-11-27); not yet run on macOS ([known issues](obsidian-edition/README.md#known-issues)).
+- The Loader writes DOSBox-X its own configuration and follows the game through its memory file (no root on Linux);
+  window sizes, pictures, speeds and music work as on 0.74, and a **soundfont file** setting plays the music (#146).
+- 48 KB more upper memory for DSCLOG under DOSBox-X (#178). Wake of the Ravager starts in it too (#185).
 
 **New: class outfits** (#205)
-- Each party member is dressed for their class before any gear goes on: humans in their class's
-  outfit (the mage in a plum mantle, the thief hooded, the psionicist in teal), dwarves, elves,
-  half-elves (48 outfits each), half-giants, halflings and the mul in one for their whole class
-  combination; thri-kreen and combinations outside the roster keep the game's figure ([what the
-  party wears](obsidian-edition/FEATURES.md#what-the-party-wears)). The animated galleries are in
+- Each party member is dressed for their class before any gear goes on, every race but the thri-kreen (whose figure
+  is the game's) ([what the party wears](obsidian-edition/FEATURES.md#what-the-party-wears)); the galleries are in
   `obsidian-edition/docs/class-outfits/`, left out of the release zip.
-- **The creation screen's figure wears the class's outfit**: the small figure at the top shows the
-  class outfit of the class (or classes) picked, for every race, and changes with each class, race
-  or portrait click; with no class picked it is the game's own. The Loader writes the figure where
-  the game reads it, and DSCLOG waits for it and draws the figure again (`creationfigure.py`,
-  `FIG_WAIT`). Wake of the Ravager has no class outfits yet, so its screen is unchanged (#231).
-- **The outfits keep their colours in every area**: they were drawn in palette entries each area's
-  palette changes (in the desert the browns turned grey, the plum robes magenta, the teal red; in the
-  slave pens the pinks dark red). Every pixel an outfit or gear adds is now drawn in the nearest
-  colour no area changes (#230).
+- The creation screen's small figure wears the outfit of the classes picked and changes with each click (#231).
+- The outfits keep their colours in every area: drawn in colours no area's palette changes (#230).
 
 **New: Wake of the Ravager's weapons in Shattered Lands** (#149, #154, #157)
-- Six of Wake of the Ravager's weapons the game has none of: a two-handed sword, the lotulis, the
-  double spear and trikal (gladiators only, as in the sequel), the javelin and darts, each with a
-  name and an icon of its own, sold in Teaquetzl and Kel's caravan. (Not the sequel's net.)
-- Six weapon specs for them: the weapon window grows to four rows of six, the
-  title under them, and the specs are stored in a new layout (v3) that keeps the first pick first;
-  older saves read as before.
-- Their traits, for a specialist: the lotulis' and double spear's last swing of a round goes to a
-  second foe beside the wielder (the double spear's for 1 less), and a trikal hit trips a man-sized
-  foe that fails a save against paralysis, which loses its next turn.
-- The trikal reaches two squares, as a polearm does; a specialist throws the javelin (3/2, 2, 5/2
-  a round by level) and darts (3, 4, 5) faster, as for the other missile weapons; and people of the
-  like carry the new weapons: the arena's gladiators, one of Scar's henchmen, the Drajian Guards, a
-  Templar in the pens, the Silt Runners, the White Sand Outlaws, Teaquetzl's Village Heroes and
-  Elite Guards, and the pens' weapon rack (#154).
-- The sequel's Darts +1, with a shining icon of its own, thrown by the defiler among the arena's
-  champions.
-- Metal ones of three of the sequel's weapons (a two-handed sword and a lotulis sold by Melkor in
-  Gedron, a javelin on the slave pens' weapon rack in place of the obsidian one), and magic ones
-  placed along the way through the game, the weaker early: Double Spear +1 and +2, Trikal +1 and
-  +2, Lotulis +1 and +2, Great Sword +2 and +3, Javelin +1, each with a shining icon of its own
-  ([the table](obsidian-edition/ITEMS.md#weapons)). A metal lotulis strikes a second foe as any
-  lotulis (#157).
-- Air clerics may use the javelins (a thrown weapon) and water clerics the darts (wood), as their
-  spheres allow (the user's).
-- An obsidian lotulis (a fire cleric's too) and a bone great sword (a water cleric's too), both
-  sold by Melkor, and a +1 of each: the Obsidian Lotulis +1 on Dagger, the White Sand Outlaws'
-  chief, the Bone Great Sword +1 on Dakaren at the Silt Sea (the user's).
-- The sequel's weapons and the great axes (the game's Great Axe +3 too) take Wake of the Ravager's
-  own inventory icons from the player's copy, recoloured to Shattered Lands' wood and each item's
-  material; the magic ones shine in the colour the sequel gives its own (green, the water's blue or
-  fire), not all in fire; without it, the Loader's own, the double spear, trikal and
-  darts redrawn at the sequel's sizes (the user's).
+- Six weapons the game has none of: the two-handed sword, lotulis, double spear and trikal (gladiators only), javelin
+  and darts, with names, icons and six new weapon specs (the weapon window four rows of six; specs saved in a v3
+  layout, older saves read as before). Not the sequel's net.
+- Their traits for a specialist: the lotulis and double spear swing at a second foe, a trikal hit can trip, the trikal
+  reaches two squares, javelins and darts are thrown faster.
+- Carried by the arena's gladiators, Scar's henchmen, Drajian Guards, Silt Runners, White Sand Outlaws and Teaquetzl's
+  people (#154); sold by Teaquetzl and Kel's caravan; metal ones by Melkor, obsidian and bone ones for clerics, and
+  +1 to +3 versions placed along the way ([the table](obsidian-edition/ITEMS.md#weapons), #157).
+- Their icons are the sequel's own from the player's copy, recoloured to each material and glowing in the sequel's
+  colour (the Loader's own drawings without it).
 
 **New: Wake of the Ravager, started from the Loader** (#148 to #249)
-- **Play Shattered Lands** and **Play Wake of the Ravager** buttons at the top of the Loader's
-  window, and `Play Wake of the Ravager.bat`, start either game with the mod (#156); a sequel start
-  no longer repeats Shattered Lands' warning about what it left out (#197).
-- **Taking the party across**: the Options tab's **Take the party to Wake of the Ravager...** puts a
-  Shattered Lands save's party in the sequel's roster with every item, its effects, their kits,
-  weapon specs and spells, and the time between the games (#151, #155; [taking the
-  party](obsidian-edition/FEATURES.md#taking-the-party-to-wake-of-the-ravager)).
-- **The mod's fixes, rules and displays ported to the sequel** (#148): the dice log, the combat log
-  panel, Psionic Blast's imagined wounds (#172); weapon specialization (#158) and the spec pick at
-  creation (#194); the kits' rules in fights and play (#161), the Elementalist's second sphere
-  (#163) and choosing a kit at creation and after DUAL (#164); thieves as in AD&D, the Assassin's
-  backstab (#162) and Shattered Lands' stealth (#152); damage lines and the Effects screen's weapon
-  and kit rows (#160); shop prices by the leader's CHA, buying back magic items and scroll messages
-  (#166); Tab, Enter, the red ring and the chance to hit (#167, #169); a ranger's two weapons in
-  heavy armour (#170); F5, F9, autosaves and saves under names (#173); the Dialogue and Journal
-  tabs (#175); T, Shift+T, S and the M, U and I keys (#176); STORE, RECALL and fuller starting gear
-  (#182); first spells and psionic powers at creation (#183); R, F10 and Alt (#186); the dice log's
-  save modifiers named and attack lines broken down (#188).
-- **A level cap by XP of its own**: 5,625,000 XP shared between a character's classes, in place of
-  the game's stop at 15th, with levels past the sequel's table (20th) to 30th by AD&D's tables; the
-  Player's Handbook's saves, the thief skills to 17th, spell slots to 30th, a druid's stopping at
-  15th (#189; [the level cap](obsidian-edition/FEATURES.md#wake-of-the-ravager)).
-- **Kits and weapon specs past 13th level** (the owner's choices, 2026-11-26): a gladiator picks a
-  weapon spec more every 4 levels past 9th (5th-8th at 13th, 17th, 21st, 25th, in the sheet's spare
-  three bytes), a fighter a second at 13th that goes on to mastery at 17th and grand mastery at 21st
-  (a Myrmidon a third), and the level up's weapon window is ported to the sequel to ask for them.
-  The Ravager's base AC goes on to 0 at 15th; an expert's attacks are 5/2 from 13th; a Seeker's,
-  Shinobi's and Justifier's priest slots follow the owner's tables (Table 51, Table 46) to 16th,
-  cast at 11th and 7th at most; a Spellarcher's spell arrows are +3 from 13th; an Elementalist's
-  7th-level slot comes at 14th, as a cleric's. Shattered Lands' helper has the same tables (#199).
-- **All 22 weapon specs**: a spec in one of the six weapon specs Shattered Lands took from the
-  sequel (two-handed sword, lotulis, double spear, trikal, javelin, darts) stays that spec in the
-  sequel, for its own Twohand Sword and Crystal sword, Lotulis, Double Spear, Trikal, Javelin and
-  Darts (before, it counted as the nearest of the first sixteen). The javelin and darts have their
-  specialist's rates of fire there, the Effects screen names the six, and a psionicist may still
-  use the sequel's darts (#192). The sequel's helper reads the V3 spec layout the Loader now writes,
-  and Shattered Lands' new weapon types go across in the party transfer as the sequel's own weapons
-  (#181).
-- Magic weapons for the specs the sequel had none for, and the mod's plain gear, placed in the
-  sequel (#191); a saved game's sellers are stocked with the new items once (#193).
-- **The six new wizard spells** (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook,
-  Friends), as spells 320-325 in the Loader's copy of RESOURCE.GFF, with Shattered Lands' icons in
-  the sequel's colours: cast as in Shattered Lands (#200), learnt at a preserver's level up, at
-  creation and from a spellbook (#201), and their spellbooks sold by Notaku in Tyr (Cat's Grace
-  6000, the others 3000) and carried by three of its wizards (#202). The new spells' switch leaves
-  them out (`dsloader/ravspells.py`, DSCLOG2's NEW SPELLS, sites 140-149).
-- **The kits' spell slots**: a Battle Mage's wizard slots one fewer at each spell level; a
-  Seeker's and a Justifier's priest slots their own tables (Table 51, Table 46), with no WIS bonus;
-  a Shinobi's wizard slots the Seeker's table by its thief level (counted, though it can't cast in
-  the sequel yet). Beside the Elementalist's and Crusader's, which the sequel already had (#214).
-- **The kits' gear**: what a kit forbids is refused there too, and what it allows can be held
-  whatever its class, as in Shattered Lands (DSCLOG2's KIT_FORBIDS, KIT_ALLOWS, site 19; KITS.md says
-  which kits work in the sequel now, and which in part) (#213). A new character's gear is fitted to
-  its classes and kit from the sequel's own items (`dsloader/ravkitstart.py`) (#215).
-- **The starting weapon is the first pick's, +1**: a new fighter's, gladiator's or ranger's weapon
-  in hand becomes a +1 weapon of its first weapon spec (a two-handed one sends the shield or second
-  sword to the backpack, a missile pick goes to the missile slot); an air cleric starts with an
-  obsidian dagger, a fire cleric with the obsidian mace (#209).
-- **The sequel's own party fitted to the rules**: Gerakis specializes in the long sword, gythka and
-  trikal and fights wild; Thy'rokh specializes in the gythka and has a Grove Warden's AC; Terrannus
-  is a Crusader at the kit's full cost; Ar'Anda is an Elven Shadow-walker who casts in light armour.
-  Given once by the Loader (#207).
-- **Picking pockets**: a thief's USE screen out of a fight shows PICK POCKETS with a purse, drawn
-  from the sequel's earth Turn Undead icon; a click on a person picks their pocket with Shattered
-  Lands' rules (DSCLOG2's PICK POCKETS, sites 180-186) (#204).
-- **Shadows, dust, shine and see-through figures** as in Shattered Lands: every living creature's
-  shadow on the floor, walkers' dust on dirt and sand, the magic items shining on the shop screens
-  (and twelve of the sequel's own that never shone), and the hidden and invisible drawn half
-  see-through (DSCLOG2's FIGURE SHADOWS, DUST, SHOP_SHINE, GHOST_DRAW; `ravshine.py`, `RavGhosts`)
-  (#203).
-- **Kits' PSP costs, hit dice and the Battle Mage's casting after a hit** in the sequel: the psionicist
-  kits' PSP costs (a Mind Bender's telepathy 2 less and psychokinesis 2 more, a Kineticist's the other way,
-  a Titan Mind's, a Wasteland Seer's by the open sky) and a Mind Warrior's fifth fewer PSP at a level up;
-  a Battle Mage's d6 and an Arcanist's d3 hit die at a level up, and past 10th 2 and 1 hit points a level;
-  a Battle Mage casts though hit that round. On the creation screen a Battle Mage's, Arcanist's or Mind
-  Warrior's hit points and PSP are rolled again as the kit is chosen or taken back, and CON or EDIT keeps
-  the kit's range (DSCLOG2's sites 191-201) (#218).
-- **Kits' casting levels, cures and spells known** in the sequel: an Arcanist's preserver spells a level
-  higher; a Spirit Caller's and a Wasteland Seer's priest spells 2 levels higher under the open sky and 1
-  lower under a roof; a Healer's and a Rescuer's cures 1 more a die, a Lifebinder's a die more (Blood Flow
-  and Cell Adjustment too); a Wilderness Avenger's Cause Wounds 1 more a die. A Healer's water cleric casts
-  the sphere of the cosmos, a Healer and a Lifebinder never the harming spells, a Wilderness Avenger never
-  the healing ones; the dice log names the kit's part (sites 205-208) (#219).
-- **The Shinobi casts its spells**: a MAGE list on USE, cast at its thief level less 5; one of its own
-  learnt at each thief level up from 6th and at creation; from a scroll only its own, after a read
-  languages roll and INT's (sites 209-210, header +2076..+2087) (#220).
-- **The lotulis', double spear's and trikal's traits**: a lotulis or double spear specialist's last swing
-  of a round of two turns on a second foe beside it (the double spear's 1 less damage), a trikal
-  specialist's hit trips a man-sized foe that fails a save against paralysis, and the trikal reaches two
-  squares (site 202, header +2020..+2028) (#221).
-- **The Poisoner's poison, the Spellarcher's arrows' plus and its Fine Bow**: a Poisoner's first melee hit
-  of a fight with each hand's weapon poisons (a save or 10 damage); a Spellarcher's spell arrows are +1 to
-  +3 by its preserver level; the Fine Bow is +1 to hit, a new Spellarcher's bow is made one and the
-  transfer keeps it (sites 214-215, header +2088..+2097) (#222).
-- **A Spellarcher makes spell arrows** on its USE screen out of a fight (CHILL, SHOCKING and VAMPIRIC
-  ARROWS for the touch spells it knows: a slot for one arrow, stacked to 24, casting on a hit at its
-  preserver level); the arrows' objects and icons are made from the player's own Shattered Lands files.
-  A new Spellarcher starts with 24 of each it picked; another member's go back to it out of a fight; the
-  pointer lights the button it is on; the dice log names the Fine Bow. As one is made its touch spell's
-  cast sound plays, and another member can't ready them ("CANNOT USE THIS ITEM", in a fight too; the
-  move back stays for arrows readied before) (site 240, header +2098..+2113 and +2130, +2132,
-  `ravarrows.py`) (#223, #229, #245).
-- **The Effects screen names an effect's charges**, as in Shattered Lands: "ARMOR (14 CHARGES)", Mirror
-  Image's images, an effect that runs down by uses; an item's power (Inertial Barrier's) no longer shows the
-  stray "(15 CHARGES)" Shattered Lands' fix removed (site 247, header +2128) (#245).
-- **The Effects screen's other lines in Wake of the Ravager**, as in Shattered Lands: Enlarge's damage
-  ("ENLARGED (+60% DICE)"), Barkskin's, Flesh Armor's and Magical Vestments' AC ("BARKSKIN (AC 5)", from
-  the levels the Loader works out), and Reflected Image's Mirror Images named "REFLECTED IMAGE" (EF_CHARGES'
-  EC_MOD and EC_REFLECT, header +2134 and +2136). Played: a computer caster's wall at last (Wall of Fog is
-  never the computer's choice: its weight is 0; Wall of Fire is) (#249).
-- **The dice log** says when an effect starts and ends, a member's PSP going down or back up, and an
-  ability score changing, as in Shattered Lands (#232).
-- **DSCLOG2 has room again**: its tables and buffers moved to a resident tail past its 64 KB code segment,
-  and the install to a segment of its own that is freed, so the ports above fit (#228).
+- **Play Shattered Lands** and **Play Wake of the Ravager** buttons, and `Play Wake of the Ravager.bat` (#156, #197).
+- **Taking the party across** from a Shattered Lands save, with every item, effect, kit, spec and spell and the time
+  between the games (#151, #155; [taking the party](obsidian-edition/FEATURES.md#taking-the-party-to-wake-of-the-ravager)).
+- **The mod's fixes, rules and displays ported** (#148): the dice log and combat log panel (#172, #188, #232); weapon
+  specs and the creation pick (#158, #194); kits in fights, the second sphere and choosing a kit (#161, #163, #164);
+  thieves, backstab and stealth (#152, #162); damage lines and the Effects screen (#160, #245, #249); shop prices and
+  buying back (#166); Tab, Enter and the red ring (#167, #169); two weapons in heavy armour (#170); F5, F9, autosaves
+  and named saves (#173); the Dialogue and Journal tabs (#175); T, Shift+T, S, M, U and I (#176); STORE, RECALL and
+  starting gear (#182); first spells and powers at creation (#183); R, F10 and Alt (#186).
+- **A level cap by XP of its own**, 5,625,000 shared between a character's classes, levels to 30th by AD&D's tables
+  (#189), and **kits and weapon specs past 13th** by the owner's tables, in both games' helpers (#199).
+- **All 22 weapon specs** kept across and used in the sequel (#181, #192); magic weapons for them and the mod's gear
+  placed, sellers stocked once in a saved game (#191, #193).
+- **The six new wizard spells**, cast, learnt and sold as in Shattered Lands (#200, #201, #202).
+- **The kits whole**: spell slots (#214), gear forbidden and allowed and a new character's gear (#213, #215), the
+  first spec's +1 starting weapon (#209), the sequel's own party fitted to the rules (#207), PSP costs, hit dice and
+  a Battle Mage's casting after a hit (#218), casting levels, cures and spells known (#219), the Shinobi's spells
+  (#220), the lotulis', double spear's and trikal's traits (#221), the Poisoner's poison and the Spellarcher's arrows
+  and Fine Bow (#222, #223, #229).
+- **Picking pockets** on a thief's USE screen (#204); **shadows, dust, shine and see-through figures** (#203).
+- **DSCLOG2 has room again**: its tables in a resident tail past its 64 KB code segment (#228).
 
 **New: Wake of the Ravager's figures in Shattered Lands' style** (#250, #251, #253)
-- The approved redraws of Wake of the Ravager's figures (Codex's catalogue, the owner's private
-  installation files, b447d39; 275 OBJEX pictures, 32 objects moved to their own figure, the Tarrasque,
-  its cinematic and the drakes in RESOURCE, the Mines3 dining room's placements) shipped as
-  `dsloader/ravager-figures.zip` (the owner's choice) and put into the Loader's OBJEX2.GFF, RESOURC2.GFF
-  and a new RGN03A2.GFF by `ravfigures.py`; DSCLOG2 opens RGN03A2.GFF for RGN03A.GFF (COPIED bit 8).
-  Notaku's combat drawings lose the box their copied Shattered Lands background drew (Codex's own fix
-  in the catalogue at e33bc2e, re-packed; the Loader's clean-up kept for older packages). `RAV_SKIP=figures`
-  is the control. Played: Tyr's street from `ravager-after-ambush` with and without; the region copy's
-  opening seen through a scratch build. Tests: `test_ravfigures.py`, `test_ravager`'s copies (#250, #251).
-- Tyr's furniture lowered for Shattered Lands' steeper view, as darksun-recompiled's build had it (the
-  owner's choice of 2026-11-20: tables, chairs, beds and the other map artwork two-thirds their height
-  toward their base, walls kept): `sl_figures.py squash RGN032 0.66 furniture` on the stock files before
-  the catalogue's import, 54 of its 60 pictures (Notaku's stall, 2371-2379, is the catalogue's own); the
-  region's placements needed no change. In the same `ravager-figures.zip` (#253).
-- Codex's fixes after the stock comparison (catalogue 865a5e4, re-packed): the Tarrasque's attack run
-  uses the stock script's frames again (the old one vanished on one step), its side poses follow the
-  stock foot line, its walk steps through its poses square by square (played), and the fire drake is
-  the stock dragon's size (played). The mod's copy of the catalogue (`reports/ravager-figure-redraws/`)
-  brought up to the same revision.
-- The ten shopkeepers of Tyr (picture 691, two armourers, two weaponers, six salespeople) are Codex's
-  redraw on Shattered Lands' human body, with the sequel merchant's pale shoulder wrap, coral sash and dark
-  hair (re-packed; the catalogue's 691 package moved here from the private repository).
+- The approved redraws of the sequel's figures (Codex's catalogue: 275 pictures, 32 objects given figures of their
+  own, the Tarrasque, its film and the drakes) shipped as `dsloader/ravager-figures.zip` and written into the
+  Loader's copies by `ravfigures.py`; `RAV_SKIP=figures` the control (#250, #251).
+- Tyr's furniture lowered for Shattered Lands' steeper view, walls kept (the owner's choice), in the same zip (#253).
+- Codex's fixes after the stock comparison: the Tarrasque's attack run, side poses and walk, and the fire drake's size;
+  Tyr's ten shopkeepers redrawn on Shattered Lands' human body. The mod's copy of the catalogue is
+  `reports/ravager-figure-redraws/`.
 
 **New: Shattered Lands' screens and icons in the sequel**
 - `dsloader/ravui.py` puts Shattered Lands' 45 interface pictures and 221 icons (130 from another number:
@@ -1011,171 +785,53 @@ DOSBox-X).
   Loader's (`tracker.py`, `game.xp_share`), no DSCLOG memory (#187).
 
 **Fixed: the game**
-- **Saves keep improving past 9th level**: the game's save routine took AD&D's best save as the
-  most a save could improve by, so a warrior stayed at 11/11/11/13/11 from 10th level and no save
-  went below 8. With AD&D's class tables (always on) a level up now gives the Player's Handbook's
-  saves by class group and level (DSCLOG's `SAVE_BASE`, site NS_IMAGE + 123 at 878F7h; the
-  sequel's fix ported, one table for both). DSCLOG: the segment's spare 928 to 672 bytes, upper
-  memory's 138 to 109 paragraphs (#210).
-- **Psionicists save by Dark Sun's own table** (Table 8), not the thief's, in both games: the
-  game's group of thieves and psionicists is split by the sheet's classes, a psionicist/thief the
-  better of each save (`save_bands.inc`, DSCLOG's and DSCLOG2's `SAVE_BASE` the same code and
-  bands) (#210).
-- The Military Scout's +1 to hit with a missile under the open sky is the bow's, sling's and staff
-  sling's only again: the javelin and darts had it too (#210).
-- The window routine's failure exit no longer jumps into the middle of the `window` patch (the
-  spell slots on the USE screen): it goes to an identical unpatched "pop si / leave / retf". A new
-  test scans the patched program for any other jump into a patch (#159).
-- When the view moved to whose turn it is, or followed a figure walking, copies of the docked panel
-  (its header in a row, "Needs Needs Needs") stayed beside it until the main loop's next pass. DSCLOG
-  now catches the game's moves of the view as they end (`PANEL_FOLLOW`, `CENTRE_THING`, `CENTRE_XY`:
-  sites 125-127) and draws again just where the panel was copied to. Played in Pehtucl's ambush, frames
-  grabbed through two rounds: copies in runs of up to 49 frames before, 2 at most after. The files with
-  copies (`COPIES`) moved to DSCLOG's tail to make room (#254).
-- A thief who failed more than four locks at one level in a region could try the latest one again: the
-  four kept were the highest thing numbers, not the four failed last (#235).
+- **Saves keep improving past 9th level** by the Player's Handbook's tables, and **psionicists save by Dark Sun's own
+  table**, in both games (#210). The Military Scout's open-sky +1 is the bow's, sling's and staff sling's only (#210).
+- The window routine's failure exit no longer jumps into the middle of a patch; a test scans for any other (#159).
+- Copies of the docked combat log panel no longer stay beside it while the view moves (#254).
+- A thief who failed more than four locks at one level in a region could try the latest one again (#235).
 
 **Fixed: Wake of the Ravager**
-- The Loader's copy of the sequel has most of Shattered Lands' engine fixes, and mends some of the
-  sequel's own bugs: a new character's hit points, its weapon in the off hand, the message box that
-  never stayed on screen, a worn item's spell that never ended, saving throws held at the table's
-  last row, and the Tyr inn's room that never rested ([which, fix by
-  fix](obsidian-edition/GAME-BUGS.md#in-wake-of-the-ravager)) (#148 to #195).
-- **Items weigh what they do in Shattered Lands**: SSI left 71 of its 102 item types at 0, though
-  its program still checks weight as Shattered Lands' does: now two heavy weapons can't be held
-  together, the item box says HEAVY, a heavy weapon can't backstab, and pockets go by weight
-  (`ravager.RAV_WEIGHTS`; `RAV_SKIP=weights` for a control). No save changes. Study:
-  `reports/wake-of-the-ravager-item-weights.md` (#211).
-- A new character's weapon starts in the weapon hand: the sequel's own gear put a fighter's +1 long
-  sword (and a cleric's, druid's, preserver's or psionicist's weapon) in the left hand, which swings
-  once a round, so a new long sword specialist showed 1 attack a round; now 2 (#195).
-- A Justifier of 8th or 9th ranger level had the plain ranger's first priest slot there and cast
-  with it at caster level 0. Now he has none before 10th, as in Shattered Lands (#214).
-- **A double spear swung once a round**: SSI gave the sequel's Double Spear a range of 2 squares, which
-  the game takes as a shot (one attack a round, DEX to hit, no STR damage). The Loader's copy gives it a
-  range of 1, as Shattered Lands' has (`ravager.RAV_RANGES`; `RAV_SKIP=melee_range` the control) (#221).
-- **Shattered Lands' fixes of the game's own bugs** that the sequel shares, carried over: a character's
-  most PSP from its own CON, INT and WIS; the computer's walls cast across the line of fire; a party
-  thri-kreen's claws and bite edged; the gladiator's armour optimisation only with armour on; an archer's
-  pointer after a shot; the roster's DELETE with the list scrolled; Slay Living's description; CHOOSE A
-  SPELL's grid past 15 spells ([GAME-BUGS](obsidian-edition/GAME-BUGS.md#shattered-lands-fixes-in-the-sequel)).
-  A lock a thief failed is out of reach until the thief gains a level, as in Shattered Lands (#232).
-- **A berserk creature fought on for the side its turns rolled** to the end of the fight: Berserk's end
-  had no case to give its side back (Shattered Lands' bug, shared). Its side is kept as Berserk starts
-  and given back as it ends (DSCLOG2's sites 245, 246). The **dice log said no monster was killed**, so
-  every fight's summary said "0 kills", and a killed creature's last blow had no HP line: both said now.
-  DSCLOG2's header says its length (+30), and the Loader writes none of its later fields to an older
-  helper; a Spellarcher's starting arrows are given only with all three arrows' objects in the copy, and
-  its plain arrows taken only once they are in (#240).
-- The kit byte's "no kit" marker, 0FFh, is also a legal byte on a human with three classes (kits
-  3/3/3, the own party's bit and Friends), so such a character lost its kits. 0FFh now means "no kit"
-  only on any other sheet, in the Loader (`game.kit_open`) and DSCLOG2 (`KIT_OPEN_AT`). No save
-  changes: no other sheet could hold 0FFh as kits (#239).
-- In the sequel, dice the dice log held to learn which spell they belonged to waited for the next roll
-  instead of being shown after a second, as in Shattered Lands (#235).
+- Most of Shattered Lands' engine fixes, and some of the sequel's own bugs mended: a new character's hit points and
+  weapon hand, the message box, a worn item's spell that never ended, saves, the Tyr inn's room
+  ([which](obsidian-edition/GAME-BUGS.md#in-wake-of-the-ravager)) (#148 to #195).
+- **Items weigh what they do in Shattered Lands** (SSI left 71 of 102 types at 0): heavy weapons, HEAVY in the item
+  box, backstab and pockets by weight (#211; `reports/wake-of-the-ravager-item-weights.md`).
+- A Justifier has no priest slot before 10th (#214); a double spear swings as a melee weapon (#221); Shattered Lands'
+  fixes of the bugs the sequel shares carried over, and a failed lock out of reach until a level
+  ([GAME-BUGS](obsidian-edition/GAME-BUGS.md#shattered-lands-fixes-in-the-sequel), #232).
+- A berserk creature's side given back as Berserk ends; the dice log counts kills and says a killed creature's last
+  HP; DSCLOG2's header says its length (#240). A human with three classes keeps its kits (#239). The dice log shows
+  held dice after a second (#235).
 
 **Fixed: the Loader**
-- Every Shattered Lands start failed before the game ran, on either engine: the weapon window's
-  `weaponpages.slot()`, changed for the sequel's weapon specs, read its colours before they were
-  set (`UnboundLocalError`). `test_start_files` now prepares the patched game from the player's own
-  files (#196).
-- With DOSBox-X chosen and none found, the Loader's message read "no DOSBox-X program is:", a sentence
-  cut short. It now says none was found, names the mod's dosbox-x folder it looked in, and says the
-  release zip brings one (a source-code download doesn't) (#227).
-- With no Loader window (the dice log on its own, or the game started without one), a change to
-  `settings.json`'s `autosave` or `quick_save` is taken within a second, with no restart
-  (`DiceLog.follow_switches`; the window's Options tab already did this). Test: `test_dicelog` (#254).
-- Shattered Lands started from the Loader's window after a game of Wake of the Ravager started without
-  its new items, people and icons (and a changed GPLDATA copy): the sequel's record layout was still on
-  while Shattered Lands' copies were written. It is put back first now (#235).
+- Every Shattered Lands start failed before the game ran (the weapon window's colours read before they were set);
+  `test_start_files` now prepares the game from the player's own files (#196).
+- With DOSBox-X chosen and none found, the message says so and names the folder it looked in (#227).
+- With no Loader window, a change to `autosave` or `quick_save` in `settings.json` is taken within a second (#254).
+- Shattered Lands started after a game of Wake of the Ravager has its own new items, people and icons again (#235).
 
 **Docs**
-- The engine in FEATURES, the README's requirements, the player's guide, both DEVELOPMENT pages
-  (the configuration line by line, the memory's layout under each engine), the patch notes, and the
-  DOSBox-X experiment's findings carried into `reports/modernisation-research-and-plan.md` (#146,
-  #178).
-- The weapon specs page has the twenty-two kinds, who may choose them and their dice; the features
-  page, the player's guide, Items and the dice log page have the new weapons and traits (#149).
-- The game's bugs page says which fixes Wake of the Ravager has (the saves of #210 too), lists the
-  sequel's own bugs mended and the bugs known but not yet fixed; the patch notes' bug fixes have
-  the sequel too (#206).
-- An audit of what the Wake of the Ravager port brought across, and what it still lacks
-  (`reports/`, #208); a folder of notes for OpenDS and yuan-ti (`reports/community/`, #153).
-- GAME-BUGS: Reflected Image and the shop glow fixed in the sequel (#217).
-- The release record caught up: this section by subject with each entry's pull request (#224); DOSBox-X
-  the default engine in the README, DEVELOPMENT and the known issues, started on Windows and untried on
-  macOS, in the credits, and the sequel on the front page (#225); the patch notes with what came after
-  2.19.2 and a Wake of the Ravager section (#226).
-- A documentation review (`reports/docs-review-2026-11-27.md`), the Options tab's picture retaken, and
-  the outfit galleries' links made relative (#233).
-- **Wake of the Ravager has a page of its own**, [RAVAGER.md](obsidian-edition/RAVAGER.md) (starting it,
-  the saves converted, the party transfer, the mod there), with FEATURES keeping a paragraph and the
-  manual a page (#234).
-- Nineteen pictures of the party retaken with the class outfits, their captions rewritten (#252).
-- The code audit of 2026-11-27 (`reports/code-audit-2026-11-27.md`: findings by severity and the 72-byte
-  sheet's map) (#237), S1's later stages deferred (#248).
-- The sequel's kits, the patch notes and the links brought in step with #218 to #254: the patch notes'
-  Wake of the Ravager section links to RAVAGER.md and has the figures and the Effects screen's lines;
-  this section's entries each name their pull request (#257).
-- The Player's Guide's weapon tables (damage, the clerics' spheres, mundane and magic weapons, who wields which
-  magic weapon) and the backstab table in How the game works list Wake of the Ravager's weapon kinds, their
-  metal, obsidian and bone ones and their 13 magic ones (#257).
-- The Loader's pictures (`dicelog.png`, `dialogue.png`, `viewer.png`) retaken with the new bar; FEATURES'
-  table of what the party wears says what shows on a class outfit and the shape of each of Wake of the
-  Ravager's weapon kinds (#262).
+- DOSBox-X the engine in FEATURES, the README, the player's guide, DEVELOPMENT and the patch notes (#146, #178,
+  #225); the weapon specs page and the others with the six new weapons and their traits (#149, #257).
+- GAME-BUGS says which fixes Wake of the Ravager has (#210's saves too) and its own bugs mended (#206, #217); the port's audit (#208);
+  notes for OpenDS and yuan-ti in `reports/community/` (#153).
+- The release record caught up (#224, #226; with #218 to #254, #257); a documentation review (#233); **Wake of the Ravager has a page
+  of its own**, [RAVAGER.md](obsidian-edition/RAVAGER.md) (#234); nineteen party pictures retaken in the class
+  outfits (#252) and the Loader's three (#262); the code audit of 2026-11-27 (#237, #248).
 
 **Dev**
-- DOSBox-X: `dsloader/dosboxx.py`, `process.FileMemory`; `tests/test_dosboxx.py`,
-  `tests/test_filememory.py`. The playtest kit: `PT_DISPLAY`, `start_dosboxx.sh`, `dbxadopt.sh`,
-  `codepatch.py`, and `dosboxx_memtest.py`, a check without the game that a second program can read
-  and write DOSBox-X's memory file, for the owner to run on Windows and macOS. Logs:
-  `2026-11-18-dosbox-x.md` (the experiment), `2026-11-19-dosbox-x-engine.md`,
-  `2026-11-21-dosbox-x-unchecked.md` (#146).
-- The sixth memory pass: 1,104 bytes of upper memory back for DSCLOG (32 were left with the six
-  weapons; 1,136 now) and 688 of its segment, by one far call into the game for 35 sites
-  (`GAME_FAR`), shared code moving an interrupt's frame (`FRAME_UP`, `FRAME_DOWN`, `OVR_FRAME`) and
-  the extra item types packed (`XTYPE`); nothing the player sees changes. Tests find those probes
-  through the install's vector table; `test_framecode` runs the shared routines. A play log:
-  [memory pass 6](playtest/logs/2026-11-23-memory-pass-6.md) (#150).
-- The seventh memory pass: 1,296 bytes of upper memory back for DSCLOG (2,208 free now) and 240 of
-  its segment. The Loader's item types and names, and the mends to the game's own types, are in the
-  item chunks of its copy of GPLDATA.GFF (`itemtables.py`) instead of DSCLOG's tables; DSCLOG only
-  notes where the game put them. A new item now costs no resident memory. Nothing the player sees
-  changes. A play log: [memory pass 7](playtest/logs/2026-11-25-memory-pass-7.md) (#179).
-- A start-up test for Wake of the Ravager beside Shattered Lands', and a rule to run both before a
-  push (#198); tests put the rules back after a test that turns them on (#147).
-- `test_ravpickpocket.py`; `ravdice.py`'s `RAV_PICK_ROLL=N` fixes the pick's d100 for a test
-  (#204). A play log: [Wake of the Ravager's weapons](playtest/logs/2026-11-23-ravager-weapons.md),
-  with control runs; `specset.py` sets a member's weapon specs in memory (#149).
-- DSCLOG2's LOCK_SITE, GL_ARMOUR, AI_WALL, KREEN_CLAWS (sites 241-244) and PSP_SCORES, header +2114 to
-  +2122; `test_ravgamebugs.py`, `test_ravlocks.py`; `ravaudit.py`, `ravitems.py --bare/--dress` (#232).
-- `DiceLog.PASS` is the pass after the rolls as a list of named steps with their phases; the sequel's
-  `RavDiceLog.PASS` takes Shattered Lands' by name and adds its own, and `ravlog.PASS_LEFT_OUT` says
-  why it leaves each other one out. `test_ravlog.PassStepTests` fails on a new step in neither. Played
-  in both games: the same lines as before (Shattered Lands' fountain ambush: initiative, a dance, the
-  turns; the sequel: stock, its own party, ages) (#246).
-- `spritegear.armed`'s per-figure, per-frame placements for the class outfits are three tables
-  (`PART_FIXES`, `GRIP_FIXES`, `CARRY_FIXES`) laid over what the figure finder reads, in place of 17
-  branches; `outfit_layer` replaces three copies of one expression. All 88,090 outfit pictures a
-  sweep over every figure, class mix, weapon and armour builds are the same, hash for hash (#244).
-- `ravlog.apply_layout` rebound a name in any module holding Shattered Lands' value under it; now only
-  in its declared holders (`_layout_holders`: game.py, the dice log's signature, the mod's sheet bytes'
-  modules). The 16 copies other modules kept (`from .game import` or a constant of their own: kits,
-  spellbook, dicelog, champions, ring, itemgate) read `game.NAME` instead. `LayoutHolderTests` fails on
-  a new copy. Played in both games: the same lines as before (#247).
-- The 65 routines DSCLOG and DSCLOG2 had the same, line for line (1,238 lines), are written once in
-  `dos/shared_routines.inc`, each a macro its helper expands where the routine was, so a fix reaches
-  both. Both programs build to the same bytes; `test_shared_routines.py` fails on a routine written
-  twice again (#243).
-- `tests/test_dsclog_room.py`: DSCLOG's segment keeps 256 bytes free and its upper memory 32 paragraphs
-  (its build failed only past the limit), as `test_dsclog2_room.py` does for DSCLOG2; and the sequel's
-  modules' constants named as DSCLOG2's symbols agree with them (#238).
-- DSCLOG2's build fails if the helper outgrows upper memory (`UMB_NEED`, `UMB_KEPT`, as DSCLOG's),
-  the room measured in the sequel: 83 KB free today (#242).
-- `playtest/ravstart.sh`: several object parts in `RAV_SKIP` each rewrote OBJEX2.GFF from the game's
-  file, so only the last was left out; now one write leaves them all out (and `spell_arrows` RESOURC2.GFF's too) (#235).
-- `playtest/`: `RAV_SKIP`'s controls listed in one place (#236); the pictures' play kit (`picstart.sh`
-  with the dice log, `toturn.sh`, `shadowsw.py`, `sheetbyte.py`, `itemplus.py`) (#252).
+- DOSBox-X: `dsloader/dosboxx.py`, `process.FileMemory`, their tests, and the playtest kit's `PT_DISPLAY`,
+  `start_dosboxx.sh`, `dbxadopt.sh` and `dosboxx_memtest.py` (#146).
+- Memory passes six and seven: 2,400 bytes of upper memory back for DSCLOG, the item tables moved into the
+  Loader's GPLDATA copy, nothing the player sees changed (#150, #179). DSCLOG's and DSCLOG2's room tested and their
+  builds failing past the limit (#238, #242).
+- A start-up test for Wake of the Ravager and the rule to run both before a push (#198); tests put the rules back
+  (#147); the sequel's pick-pocket, game-bug and lock tests (#204, #232); the weapons' play log (#149).
+- Refactors with the same output: the dice log's pass as named steps (#246), the outfits' placement tables (#244),
+  the sequel's layout holders (#247), the 65 routines both helpers share in `dos/shared_routines.inc` (#243).
+- `playtest/`: `RAV_SKIP` writes OBJEX2.GFF once (#235), its controls listed in one place (#236), and the pictures'
+  kit (#252).
 
 ## Pull request #144 ([merged 2026-11-21](https://github.com/daaki85/darksun-obsidian-edition/pull/144))
 

@@ -79,11 +79,11 @@ expanded, 12 lines with the filters **All**, **Party**, **Damage** (hits, damage
 **Saves** (saving throws and magic resistance). Its size is remembered. A window the game opens over
 the map hides it until it closes; expanded, it covers the game's damage numbers there.
 
-![The combat log in short as Pehtucl's ambush at the slave pens' fountain is played with Tab and Enter, the party in its class outfits: Ester's dance, Lex's miss on the Templar, the Arena Guards' arrows into Lex and his hit points after them, Ester's two hits on the Templar, a guard's miss on Seneca and her try at hiding seen, each line as it happens](docs/combat-log-live.gif)
+![The combat log in short as Pehtucl's ambush at the slave pens' fountain is played with Tab and Enter, the party in its class outfits: Ester's dance, Lex's hit on the Templar, the Arena Guards' arrows at Seneca, Jenna hidden and striking from behind, Ester's kill and Seneca hidden, each line as it happens](docs/combat-log-live.gif)
 
-![The combat log in detail, expanded, in Pehtucl's ambush: Ester's attack with the d20, the roll needed and the AC it hits, the THAC0's make-up under it (THAC0 19, +3 STR, -1 bone, +1 specialized, -1 Battle Dancer = 17), then Jenna's turn: she can't hide in shadows with an Arena Guard right beside her](docs/combat-log-detail.png)
+![The combat log in detail, expanded, in round 3 of Pehtucl's ambush: an Arena Guard's arrow at Jenna with the d20, the roll needed and the AC it hits, the THAC0's make-up under it (THAC0 18, +2 DEX = 16), Jenna's hit points after it, then her turn: her try at hiding in shadows, d100 = 81 against 52 or less (a Stalker's, not halved indoors), seen](docs/combat-log-detail.png)
 
-![The combat log expanded in Pehtucl's ambush at the slave pens' fountain, in short: twelve lines in its small font, under the All, Party, Damage and Saves filters: Seneca's miss, the Arena Guard's hit points after a blow, Ester's two misses, and Jenna's turn, when she can't hide with the guard beside her](docs/combat-log-expanded.png)
+![The combat log expanded in round 3 of Pehtucl's ambush, in short: its small font under the All, Party, Damage and Saves filters: Seneca unable to hide with the Templar beside her, an Arena Guard's hit and miss on Jenna, her hit points after them, and her turn, when her try at hiding is seen (81 vs 52 or less)](docs/combat-log-expanded.png)
 
 Rules: [the dice log, line by line](DICE-LOG.md). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-combat-log-in-the-game).
@@ -122,9 +122,9 @@ long names are shortened ("Lesser Water Elem."), and near the top of the screen 
 the figure's feet. An archer whose quiver runs dry in the middle of its shots keeps its turn, to
 walk, fight hand to hand or end it.
 
-![Two misses in Pehtucl's ambush: "Miss" over Jenna as an Arena Guard's arrow goes wide, and over the guard](docs/floating-names.png)
+![Three misses in Pehtucl's ambush: "Miss" over Jenna, Ester and Lex as the Arena Guards' arrows and the Templar's blow go wide](docs/floating-names.png)
 
-![An arena fight with Sligs: "Armor: 9 left" in light blue over Gerakis as a Slig's blow uses one of Armor's charges, and a spell's name, Inertial Barrier, over a Screamer Beetle](docs/floating-charges.png)
+![An arena fight with Sligs: "Armor: 9 left" in light blue over Gerakis as a Slig's blow uses one of Armor's charges](docs/floating-charges.png)
 
 **Switch:** *Names over figures: a spell's name over its caster, "Miss" over whoever an attack
 missed, a used charge ("Armor: 7 left") over its owner, and the arrows left over a party archer
@@ -148,7 +148,7 @@ number floats over it, as "Miss" does: `12+ (45%)`, for the one weapon a click t
 first. Tab's choice is left alone. Which weapon, from behind and what the number can't know: [the
 player's guide](PLAYER-GUIDE.md#the-chance-shown-before-the-swing).
 
-![Jenna's turn, the pointer on the Arena Guard beside the party: "13+ (40%)" floats over the guard](docs/hit-chance-hover.png)
+![Jenna's turn in round 3 of the ambush, the pointer on the Arena Guards beside the party: "13+ (40%)" floats over them](docs/hit-chance-hover.png)
 
 **Switches:** *The chance to hit: with an enemy chosen with Tab, what the d20 must show to hit it and
 the chance, in the dice log and the combat log's header*, and *The chance to hit under the pointer:
@@ -835,9 +835,9 @@ Fogbolt, Reflected Image, Spook and Friends.
 
 ![More descriptions: Reflected Image's hand mirror, Spook's ghost and Friends' heart](docs/new-spells-2.png)
 
-![The Effects screen with Cat's Grace and Erdlu Claw on Daaki, the claw's name below](docs/new-spells-effects.png)
+![The Effects screen for Cilla: Cat's Grace, Erdlu Claw and Armor on her, the pointer on Erdlu Claw and its name at the foot](docs/new-spells-effects.png)
 
-![Fogbolt in Pehtucl's ambush at the slave pens' fountain: its name over Lex (left), in his outfit, as its grey bolt flies at a Templar (right)](docs/fogbolt.png)
+![Fogbolt in Pehtucl's ambush at the slave pens' fountain: its name over Lex (right), in his outfit, with the casting's sparkle; the Templar it struck darkened in the fog (top left)](docs/fogbolt.png)
 
 **Switch:** *New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook
 and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...)*. Rules: [how spells
@@ -1404,7 +1404,7 @@ palette would turn the outfits' browns grey and their plums magenta).
 
 ![The ready-made party on the slave pens' tiled floor, each dressed for their class with the gear they carry: Gerakis, the half-giant, from behind in his outfit's dark leather, his long sword upright; Cermak in the preserver's plum mantle; Cilla, an elf with Druid among her classes, and K'ratchek the thri-kreen in the game's own figures](docs/gear.png)
 
-![Gerakis in a fight in the arena in magic gear, +2 leather pieces and the Searing Blade at his hip: sparks shimmer over the leather, and the blade's edge glints](docs/magic-glint.gif)
+![Gerakis in the slave pens in magic gear, +2 leather pieces and the Searing Blade at his hip: sparks shimmer over the leather, and the blade's edge glints](docs/magic-glint.gif)
 
 **Always on** (no switch). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-the-party-wears)
@@ -1430,7 +1430,7 @@ own shadows fall. They are drawn on the floor first, so a shadow never covers a 
 Anyone walking on sand or dirt raises little puffs of dust behind their feet, which spread, rise a
 little and fade in about a second, behind the walls and figures.
 
-![The party walking across the arena's sand: puffs of dust behind them, spreading and fading](docs/dust.png)
+![The party walking across the slave pens' floor, four moments: puffs of dust behind them, spreading and fading](docs/dust.png)
 
 **Always on** (no switch). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#dust).
@@ -1794,7 +1794,7 @@ have pictures of their own: Blade Barrier's ring of circling blades and Wall of 
 (from [Wake of the Ravager](#wake-of-the-ravager); without it, the game's fire wall recoloured),
 Fire Seeds' burst, and Whirlwind's funnel of dust, which turns as you watch.
 
-![Whirlwind in the arena: a tall grey funnel of dust turning over a Daggoran, the party beside it](docs/whirlwind.gif)
+![Whirlwind in the arena: a tall grey funnel of dust turning beside the party, its dust trailing over the sand](docs/whirlwind.gif)
 
 How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest).
