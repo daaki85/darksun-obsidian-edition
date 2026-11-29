@@ -280,8 +280,16 @@ whatever it touches (the tests read the playtest kit, the reports and the root's
 files, every variable above and `DSUN_SL`, `DSUN_EXE` and `DSUN_WOTR` set: it unpacks the owner's
 GOG installers from the private installation-files repository (`.github/scripts/ci_games.sh`),
 which it checks out with the `INSTALL_FILES_TOKEN` secret (a fine-grained token that can only read
-that repository), and skips, passing, without the secret. Nothing made from a game goes into an
+that repository), and skips, passing, without the secret. The secret is set (2026-11-29), so the
+job's green tick means the tests ran, but for a pull request from a fork, which gets no secret: its
+log then says "the tests with the games' files are skipped". Nothing made from a game goes into an
 artifact.
+
+`python -m unittest discover -s tests` is the command that counts the tests: 3,427 with both games'
+files at 2026-11-29 (75 of them run a second time, where a test file imports another's class).
+pytest runs them too and counts more (3,709 then), because it also runs the tests a class inherits
+from another file's class and the imported classes that the files' own `load_tests` leave out. A
+count in a page is the first command's.
 
 Tests that guard the whole project rather than one module:
 
@@ -334,8 +342,8 @@ Before it:
    source changed, and the web pages (`python -m dsloader.manual` and `python -m
    dsloader.patchnotes`) if their Markdown did; `test_manual` and `test_patchnotes` fail until they
    are.
-3. Run the tests with both games' files too (CI runs them only in the tests workflow's `game-files`
-   job, and that only once its secret is set: the games aren't in the repository), from
+3. Run the tests with both games' files too (CI runs them in the tests workflow's `game-files`
+   job alone, and not for a pull request from a fork: the games aren't in the repository), from
    `obsidian-edition/`, with [Tests](#tests)' command that sets every variable, the folders unmodded
    GOG installs (the playtest kit's `setup_game.sh` and `setup_ravager.sh` make them at
    `/tmp/playtest/inst` and `/tmp/playtest/rav`). Then the number claims, the patched copies, the
