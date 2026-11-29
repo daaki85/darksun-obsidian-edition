@@ -408,6 +408,9 @@ class AttackTests(unittest.TestCase):
         log.last_ac[STALKER], log._ac_whose[STALKER] = 4, "Mountain Stalker"
         struct.pack_into("<H", m, HDR + dicelog.TSR_HDR_OFF, 0)
         struct.pack_into("<HH", m, HDR + dicelog.TSR_LOOK_OFF, 0x300, 0x500)
+        tail = (HDR + 0x2000) // 16  # (LOOK_FULL is the tail's: at the header's +1834's segment)
+        struct.pack_into("<H", m, HDR + dicelog.TSR_TAIL_SEG, tail)
+        full = tail * 16 + 0x500
         log.set_monster_info(True)
         self.assertEqual(struct.unpack_from("<H", m, HDR + dicelog.TSR_LOOK_ON)[0], 1)
         struct.pack_into("<HH", m, HDR + dicelog.TSR_LOOK_SEQ, 1, 0)
@@ -416,7 +419,7 @@ class AttackTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<H", m, HDR + dicelog.TSR_LOOK_REPLY)[0], 1)
         self.assertEqual(bytes(m[HDR + 0x300:HDR + 0x340]).split(b"\0")[0],
                          b"\x01MR 30|HP 38/60 AC 4|THAC0 11 AL CE|NEEDS +1 WEAPON")
-        whole = bytes(m[HDR + 0x500:HDR + 0x600]).split(b"\0")[0].decode()
+        whole = bytes(m[full:full + 0x100]).split(b"\0")[0].decode()
         self.assertIn("magic resistance 30 pct", whole)
         self.assertIn("Only +1 or better weapons hurt it.", whole)
         self.assertEqual(lines[0], "Look: Mountain Stalker: HP 38/60, AC 4, THAC0 11, magic resistance 30%, "
@@ -429,7 +432,7 @@ class AttackTests(unittest.TestCase):
         log._look_seq = 4
         self.assertEqual(len(log._answer_look()), 1)
         self.assertEqual(bytes(m[HDR + 0x300:HDR + 0x340]).split(b"\0")[0], b"\x01MR 30|HP 38/60 AC 4|THAC0 11 AL CE")
-        self.assertEqual(m[HDR + 0x500], 0)
+        self.assertEqual(m[full], 0)
         # no magic resistance: nothing beside LEVEL
         m[sheet + game.SHEET_MAGIC_RESISTANCE] = 0
         struct.pack_into("<HH", m, HDR + dicelog.TSR_LOOK_SEQ, 6, 5)

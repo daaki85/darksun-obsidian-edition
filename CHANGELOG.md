@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev: the helpers' room** (branch `claude/helper-memory-pass-2`; `reports/memory-pass-2026-11-29.md`). DSCLOG2's
+header room (DSCLOG's fields the sequel lacks, +360 to +1813) holds three of its routines instead of zeros: its
+segment 2,128 -> 3,552 bytes free. DSCLOG's Look box description (`LOOK_FULL`) moved to its tail, as DSCLOG2's, and
+two routines into the header room it left: its segment 720 -> 1,440 bytes free. The report ranks what is left and
+answers whether DOSBox-X must be required (no). New playtest tool `helpervars.py`.
+
 **Docs: the game-file tests run on GitHub now** (branch `claude/docs-game-tests-in-ci`). The owner set the
 `INSTALL_FILES_TOKEN` secret, and the tests workflow's `game-files` job ran the whole suite with both games' files
 on #421's head: 3,427 tests, OK. CLAUDE.md and DEVELOPMENT.md say the secret is set (a pull request from a fork

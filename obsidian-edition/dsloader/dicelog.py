@@ -49,6 +49,7 @@ SLOT_KEY = 0x80  # a line's first byte: SLOT_KEY | the list << 4 | the spell lev
 # ... and what the Look box says about a monster (PROBE_LOOK)
 TSR_LOOK_SEQ, TSR_LOOK_REPLY, TSR_LOOK_WHO, TSR_LOOK_OFF, TSR_LOOK_FULL_OFF, TSR_LOOK_ON = 150, 152, 154, 156, 158, 160
 LOOK_SIZE, LOOK_FULL_SIZE = 80, 700
+TSR_TAIL_SEG = 1834  # (the tail's segment, as DSCLOG sets it loading: LOOK_FULL's, and the others the header names there)
 # ... and the party's THAC0 and saves as they stand now, for the game's screens (see STATS)
 TSR_STATS_OFF, TSR_STATS_STAMP, TSR_STATS_REQ, TSR_STATS_REPLY, STATS_SIZE = 162, 164, 166, 168, 34
 STATS_RANGER = 2  # a STATS entry's +17 for a ranger: only move silently and hide in shadows count
@@ -1248,7 +1249,8 @@ class DiceLog:
             if shown not in self._own_text:
                 self._own_text.append(shown)
         self.guest.write(base + struct.unpack("<H", self.guest.read(self.tsr_hdr + TSR_LOOK_OFF, 2))[0], text + b"\0")
-        self.guest.write(base + struct.unpack("<H", self.guest.read(self.tsr_hdr + TSR_LOOK_FULL_OFF, 2))[0],
+        tail = struct.unpack("<H", self.guest.read(self.tsr_hdr + TSR_TAIL_SEG, 2))[0] * 16  # (LOOK_FULL: the tail's)
+        self.guest.write(tail + struct.unpack("<H", self.guest.read(self.tsr_hdr + TSR_LOOK_FULL_OFF, 2))[0],
                          whole + b"\0")
         self.guest.write(self.tsr_hdr + TSR_LOOK_REPLY, struct.pack("<H", seq))
         return [f"Look: {full[0]}"] + [f"    {line}" for line in full[1:]] if full else []

@@ -329,8 +329,15 @@ leaves. The ways to free the segment:
   each use, and a buffer the Loader keeps there has its offset in its header
   field (the Loader reads it at `tail_seg` x 16: LBL_SLOTS, +1838; TICKS, +356;
   LARGE_BITS, +1842; SAVE_TEXT, +1888, the file and the name
-  of a quick save, which the game's save routine is handed as far pointers). It is real-mode memory, so the game can be handed a far
+  of a quick save, which the game's save routine is handed as far pointers; LOOK_FULL, +158, which
+  `SHOW_WINDOW` hands the game with the tail's segment when `SHOW_TAIL` is set). It is real-mode memory, so the game can be handed a far
   pointer into it (the HMA is less safe for that);
+- **code in the header's room**: the header keeps its own buffers from +374 to +1813 (the swap,
+  pick and Look texts, STATS), each found by the Loader through a header field, so the fields after
+  keep their offsets. Since `LOOK_FULL` went to the tail (the memory pass of 2026-11-29), the room
+  it left, +1054 to +1813, holds code: `SHADOW_OF` and `WAR_HIT`, 3 bytes to spare. The Loader writes
+  nothing there but through a header field; a buffer or field wanted there again moves one of them
+  back out first;
 - **code in the tail** (`TAIL_CALL`): a routine that is long, called from one place and not
   called often can run from the tail: its stub in the segment tests whether there is anything
   to do and calls `TAIL_CALL` with the routine's offset in AX, which sets GS to DSCLOG's segment
@@ -485,11 +492,16 @@ pushes its offset and jumps to `TAIL_SITE`, a routine of the segment calls one o
 data through GS (`SEG_GS`). Whirlwind's routines, the creation screen's figure (`CR_DRAW`), the labels'
 `LABEL_PUT` and, since the item box's fit (2026-11-29), `BOX_FIT` and `BOX_PICS` with its list of pictures
 are there.
-**Now** (the committed `dos/DSCLOG2.EXE`, 82,192 bytes, 2026-11-29): `IMAGE_END` 63,408, so 2,128 bytes
-of the segment free, 80 past `MARGIN`; the tail 17,904 bytes (`KEPT_PARAS` 5,082
-less `TAIL_PARAS` 3,963: 1,119 paragraphs); the install 848 bytes; `UMB_NEED` 5,168 and `UMB_KEPT`
-5,452 paragraphs of the 8,182. So the next port that needs more than a few bytes of the segment moves a
-table or a routine to the tail first.
+**The header's room** (the memory pass of 2026-11-29): the header keeps DSCLOG's offsets, so DSCLOG's fields
+the sequel doesn't have are room, +360 to +1813 the most of it (1,454 bytes). The Loader can't write
+there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops all but the ranges a
+ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
+left as zeros). A field the sequel gains there takes their place: move one of them back out first.
+`LOOK_FULL` went to the tail's start with them (after `LBL_SLOTS`), so that the emulator tests' HLT at
+CS:FFF0 still lands in a buffer with the segment shorter.
+**Now** (2026-11-29, after the header's room): `IMAGE_END` 61,984, so 3,552 bytes of the segment free,
+1,504 past `MARGIN`; `UMB_NEED` 5,079 and `UMB_KEPT` 5,363 paragraphs of the 8,182. A port that needs
+more of the segment moves a table or a routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and
