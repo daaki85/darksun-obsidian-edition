@@ -2205,7 +2205,7 @@ save, by AD&D's rules: two rings don't add up (the better counts, the left
 hand's if they're equal); a ring gives no AC with magical armour (its saves
 still count); a cloak does nothing with magical or metal armour or a shield
 (leather, bone and plain helms are fine), and still adds to a ring. A cloak isn't armour: any class may wear one, druids too.
-**Bracers of Defense** give their AC (6, 5, 4 or 2), and the mod's two
+**Bracers of Defense** give their AC (8, 6, 5, 4 or 2), and the mod's two
 **robes** their plus, only with no armour worn, and a preserver casts in
 either. These are rare finds.
 
@@ -2292,7 +2292,7 @@ own Polearm +1, which it never placed, can be found now.
 | Item | What it does |
 |---|---|
 | Ring of Protection +1 (two), Cloak of Protection +1 | +1 AC and +1 on every save ([protection](#protection)) |
-| Bracers of Defense (four pairs: AC 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
+| Bracers of Defense (five pairs: AC 8, sold by Kalzith, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
 | Ashen Robe | worn on the chest by preservers, psionicists and druids, not armour: AC 1 better with no armour, +1 on saves against spells |
 | Veiled Robe, a robe of the Veiled Alliance | the same, AC 2 better, +1 on every save, and a wizard spell slot more at spell levels 1, 2 and 3 |
 | Inixhide | leather chest armour +1 |

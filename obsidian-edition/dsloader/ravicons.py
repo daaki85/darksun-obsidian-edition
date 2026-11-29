@@ -12,8 +12,7 @@ and these to change:
   takes Shattered Lands' picture (Swap.source: a picture of SEGOBJEX.GFF, the Loader's own SL pictures,
   icons.new_chunks, among them), each colour the nearest of the sequel's stable ones as ravitems.picture,
   but for a magic item's colours that Shattered Lands cycles, each the colour at the same place along the
-  item's run (ravshine.sequel_colour), so SL's shimmer stays (a plain item's are made still: the Bracers of
-  Defense's on the plain Bracer; SL's still greys 16-31, which the sequel cycles, take stable ones). The Twohand Sword
+  item's run (ravshine.sequel_colour), so SL's shimmer stays (a plain item's are made still; SL's still greys 16-31, which the sequel cycles, take stable ones). The Twohand Sword
   (LONGER) is the sequel's own, its blade three steps longer, as Shattered Lands shows it
   (sequelicons.SHAPES, the user's ask, 2026-11-25).
 - Magic items (Swap.run): a swapped picture of an item with a plus or a power that has fewer than
@@ -106,9 +105,11 @@ SWAPS: Tuple[Swap, ...] = (
     Swap(3950, "El's Shield", 2087, BLUE),
     Swap(2158, "Helm +1 (SL's Helm of Might's picture)", 2173, FIRE),
     Swap(3946, "Helm +3", 2380, FIRE),
-    Swap(2241, "Bracer", "mod:Bracers of Defense"),
-    Swap(2343, "Bracer +3", "mod:Bracers of Defense", BLUE),
-    Swap(2344, "Bracer +1", "mod:Bracers of Defense", GREEN),
+    # (the sequel's magic bracers are the mod's Bracers of Defense: ravager.bracers_objects, the +1 AC 4, the +3
+    # AC 2, each its tier's picture and colour; the plain leather Bracer the AC 8 pair's laced leather, still)
+    Swap(2241, "Bracer", "mod:Leather Bracer"),
+    Swap(2343, "Bracer +3 (AC 2)", "mod:Bracers of Defense AC 2", WATER),
+    Swap(2344, "Bracer +1 (AC 4)", "mod:Bracers of Defense AC 4", WATER),
     # clothing
     Swap(2103, "Belt", 2390),
     Swap(638, "Boots (ravshine's 1603)", 2388, GREEN),

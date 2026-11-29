@@ -1170,6 +1170,17 @@ target](DEVELOPMENT-INTERNALS.md#the-bowyers-archery-target).
 How: where the game's AC routine asks DSCLOG about each worn item
 (`INT F8h`) and where it starts a saving throw's modifiers (`INT F9h`), DSCLOG looks at what else the character wears.
 
+The pairs are one item type (`game.BRACERS_TYPE`), their AC 10 less their plus, priced
+by `worldgear.bracers_price` (the DMG's 3,000 a point). Kalzith wears the AC 8 pair
+(`kalzith.gear`). In Wake of the Ravager they are the mod's type there
+(`ravager.mod_type`, which DSCLOG2's `ARMOUR_TYPE` and `PROT_AC` know): the sequel's
+magic bracers (its type 20, objects 30007 and 30008, and the people who carry them)
+are made so by `ravager.bracers_objects` (the +1 AC 4, the +3 AC 2), and the
+shops' plain leather Bracer (sellers 152 and 154) by `ravgear.REPLACED` (AC 8, a
+picture object of its own). The people's plain ones stay the sequel's type 20.
+Their pictures: `ravicons.SWAPS` (the tiers', the plain leather one the
+Loader's still **Leather Bracer**).
+
 ## Robes
 
 ([In the items page](ITEMS.md#robes); `robes.py`.)
@@ -1188,7 +1199,7 @@ for +2 where there are any. The Loader: `restrict.is_robe`, `robes.save`,
 `robes.slots`, `GameData.protection` (not armour). The icons are drawn
 (`icons.robe_icon`, objects 2580 and 2582); Kel's object (107) carries the
 Veiled Robe in the data (`worldgear.MAGIC`), and Kalzith's Ashen Robe is put
-on him with his cloak and scrolls (`kalzith.stock`).
+on him with his cloak, Bracers of Defense AC 8 and scrolls (`kalzith.stock`).
 
 ## Girdles and the amulet
 

@@ -84,7 +84,7 @@ class StockTests(unittest.TestCase):
 
     def test_sellers_are_ravgears_shops(self):
         for obj in shopstock.SELLERS:
-            self.assertIn(obj, ravgear.WHERE)
+            self.assertTrue(obj in ravgear.WHERE or obj in ravgear.REPLACED, obj)
 
     def test_mark_is_past_every_sellers_name(self):
         self.assertEqual(shopstock.CREATURE_MARK, ravager.CREATURE_SIZE - 1)
@@ -98,7 +98,8 @@ class FilesTests(unittest.TestCase):
         objects.update(ravgear.from_files(objects, SL, WOTR))
         stock = shopstock.seller_items(objects)
         for obj in shopstock.SELLERS:
-            want = sorted(ravgear.picture_object(k) for k in ravgear.placed()[obj])  # (the spellbooks too)
+            keys = ravgear.placed().get(obj, ()) + tuple(k for _, _, k in ravgear.REPLACED.get(obj, ()))
+            want = sorted(ravgear.picture_object(k) for k in keys)  # (the spellbooks, the shops' bracers too)
             self.assertEqual(sorted(-struct.unpack_from("<h", r, 0)[0] for r in stock[obj]), want, obj)
             recs, _ = dataitems.records(objects[("RDFF", obj)])
             name = recs[0].data[0x21:0x31]

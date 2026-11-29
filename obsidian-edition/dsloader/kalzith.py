@@ -702,6 +702,7 @@ LOOTED = 777
 # left to sell?" "Nothing."). DRESSED: his gear given (with his scrolls, when stocked).
 DRESSED, SOLD_OUT = 776, 778
 RIGHT_HAND = game.EQUIP_SLOTS.index("right hand")
+ARM_SLOT = game.EQUIP_SLOTS.index("arm")
 CLOAK_TEMPLATE = "e3fb000000001400000041003500000003ff0e0000"  # the game's Cloak (as npcitems')
 QUARTERSTAFF_TEMPLATE = "05fc0000000001000000030000000000" "04ff040000"  # the game's Quarterstaff
 
@@ -746,11 +747,14 @@ def sold_out(gd, quiet: bool) -> List[str]:
 
 
 def gear() -> List[Tuple[bytes, Optional[int], str]]:
-    """What he wears: (item record, slot, name)."""
-    from . import npcitems, robes
+    """What he wears: (item record, slot, name). The Bracers of Defense AC 8 on his arms (the user's, 2026-11-29:
+    as the sequel's shops sell, ravgear.REPLACED), a new game's (STOCKED: a save he stocked keeps his
+    gear as it was)."""
+    from . import npcitems, robes, worldgear
     return [(npcitems._item(QUARTERSTAFF_TEMPLATE), RIGHT_HAND, "Quarterstaff"),
             (npcitems._item(CLOAK_TEMPLATE), game.CLOAK_SLOT, "Cloak"),
-            (robes.item(robes.ASHEN), robes.CHEST_SLOT, "Ashen Robe")]
+            (robes.item(robes.ASHEN), robes.CHEST_SLOT, "Ashen Robe"),
+            (worldgear.bracers(8), ARM_SLOT, "Bracers of Defense AC 8")]
 
 
 def _held_by_party(gd, it) -> set:

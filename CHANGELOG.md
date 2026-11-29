@@ -59,6 +59,16 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the sequel's bracers are Bracers of Defense** (branch `claude/leather-bracers`). The owner's calls
+(2026-11-29): Wake of the Ravager's Bracers +1 and +3 are the mod's Bracers of Defense AC 4 and AC 2 (not armour,
+every class, BRACERS/DEFNS+6 and +8), so they match Shattered Lands' and aren't outclassed by them; the Armorer and
+the Salesperson sell Bracers of Defense AC 8 in place of the plain leather bracers, while the ten its people carry
+stay leather (so selling them is no fortune). In Shattered Lands Kalzith wears and sells the AC 8 pair. Every pair
+is priced as the *Dungeon Master's Guide* has them, 3,000 a point of AC (was 5,000). New pictures: the AC 8 pair's
+laced leather cuffs, and the sequel's plain leather bracers drawn the same, still. A saved sequel game's Armorer and
+Salesperson get the AC 8 pair beside their leather one; Kalzith's comes in a new game (played in both games:
+playtest/logs/2026-11-29-leather-bracers.md).
+
 **Thief-skill gear in Wake of the Ravager** (branch `claude/ravager-thief-skill-items`). The owner found the items
 that raise thief skills in Shattered Lands did nothing in the sequel. Now, as in Shattered Lands, a worn belt adds 5
 to picking pockets and opening locks in the game's own rolls, and the inventory's thief skills count a belt, a cloak

@@ -126,7 +126,7 @@ class WorldGearTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<H", rec, game.ITEM_TYPE)[0], game.BRACERS_TYPE)
             self.assertEqual(struct.unpack_from("<H", rec, game.ITEM_NAME)[0], worldgear.BRACERS_NAME)
             acs[name] = 10 - rec[game.ITEM_PLUS]
-            self.assertEqual(struct.unpack_from("<H", rec, 6)[0], 5000 * rec[game.ITEM_PLUS])
+            self.assertEqual(struct.unpack_from("<H", rec, 6)[0], 3000 * rec[game.ITEM_PLUS])  # (the DMG's prices)
         self.assertEqual(acs, {"Wyrmias": 5, "Balkazar": 4, "Dagolar": 2})
         self.assertEqual(names.NAMES[worldgear.BRACERS_NAME], b"Bracers/Defns")
 
