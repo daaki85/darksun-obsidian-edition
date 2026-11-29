@@ -129,6 +129,7 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
     write = lambda i, rec_: gd.guest.write(items + i * game.ITEM_SIZE, rec_)
     leather = ravlog.RAV_LEATHER
     out: List[str] = []
+    moved = set()  # (the weapons put in the backpack here: kept there, as Shattered Lands')
 
     for item_index, item, _ in worn():
         slot, type_ = item[game.ITEM_SLOT], _type(item)
@@ -164,6 +165,7 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
                 continue
             cell = pickpocket.free_cell(gd, ring.Items(gd), member)
             if cell is not None and pickpocket.place(gd, member, item_index, cell):
+                moved.add(item_index)
                 out.append(f"{who}'s {name(item)} goes into the backpack: a {kit} can't use it")
             continue
         kind, weapon = new
@@ -190,7 +192,7 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
                 out.append(f"{who}'s {name(item)} is left behind: a Brute fights with two-handed weapons only")
     for item_index, item, _ in worn():  # (a weapon the kit forbids in the backpack, the hand already armed: the
         typ = read(_type(item))         #   sequel's ranger's Longsword behind a Seeker's dagger +1; Shattered
-        if item[game.ITEM_SLOT] >= BACKPACK and typ[0] & restrict.MELEE \
+        if item[game.ITEM_SLOT] >= BACKPACK and typ[0] & restrict.MELEE and item_index not in moved \
                 and restrict.kit_forbids(sheet, _type(item), typ) \
                 and ring.unlink(gd, ring.Items(gd), item_index, "kit gear", empty=True):  # Lands' made it the dagger)
             out.append(f"{who}'s {name(item)} is left behind: a {kit} can't use it")

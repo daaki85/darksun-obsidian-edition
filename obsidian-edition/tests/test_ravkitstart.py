@@ -146,6 +146,15 @@ class KitGearTests(test_ravfirstweapon.FillTests):
         self.assertEqual(self.taken, [1])
         self.assertIn("left behind: a Shinobi can't use it", out[-1])
 
+    def test_forbidden_weapon_put_in_the_pack_kept(self):
+        """One the kit forbids in the off hand goes into the backpack and stays there, as Shattered Lands'."""
+        right, left = self.kit(THIEF, 3)
+        self.put(self.the("short sword").record, right)
+        self.put(self.plain_of("long sword"), left)
+        out = K.kit_gear(self.gd)
+        self.assertEqual(self.taken, [])
+        self.assertIn("goes into the backpack: a Shinobi can't use it", out[-1])
+
     def test_battle_mage_its_spec(self):
         right, _ = self.kit(PRESERVER, 2, ["axe"])
         self.put(self.the("quarterstaff").record, right)
