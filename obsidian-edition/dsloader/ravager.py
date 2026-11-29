@@ -359,6 +359,11 @@ PATCHES: Tuple[Patch, ...] = (
     # 25h-byte rows (+67C5h X, +67C7h Y), its second read at 2410Ch, so its own byte
     # A halfling's +1 with a sling or a thrown weapon (gamepatch's halfling_range and halfling_weapon; its
     # thrown test was already "test 10h"): the to-hit modifiers at 85B28h
+    # A spell's area laid out over creatures' squares too (gamepatch's area_over_figures): its test "cmp al,1"
+    # of the walk map's figure bit (20h, 1B293h's answer) made "cmp al,20h"
+    Patch("area_over_figures", 0x7EC07, bytes((0x01,)), bytes((0x20,))),
+    # A number's label kept whole (gamepatch's label_end): its end at 370h:0A71h + its length, not 0A70h
+    Patch("label_end", 0x6CE37, bytes((0x70,)), bytes((0x71,))),
     _sl("halfling_range", 0x85B2B),
     _sl("halfling_weapon", 0x85B41),
     Patch("order_target_x", 0x2410E, bytes((0xC7,)), bytes((0xC5,))),
