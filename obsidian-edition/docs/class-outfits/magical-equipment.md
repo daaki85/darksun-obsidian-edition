@@ -29,11 +29,11 @@ The Warden’s Plate comparison shows the same figure with empty slots, each of 
 
 | Item in the gallery | Visible material and shine |
 |---|---|
-| Legcrusher’s Inixhide +1 | Warm leather shades pick out the chest fabric while the original garment color stays visible. Fire-colored glints follow the material. |
+| Legcrusher’s Inixhide +1 | Warm leather shades pick out the chest fabric while the original garment color stays visible. Glints follow the material (fire-colored in this gallery; green since 2026-11-29, as its icon). |
 | Bone Scale Chest Armor +1 | A test copy of the retail bone chest piece has a +1 bonus. Pale bone shades follow the existing seams, with a blue shimmer on the exposed surface. |
 | Cloak of Elvenkind | Green shine follows the visible folds as the cloak trails, settles behind the arm or covers the lower garment. |
 | Bracers of Defense AC 5 | The shine sits on visible wrist cuffs. Watch the wrist pass the shoulder in a strike. A sleeve, shield or robe can hide a cuff. |
-| Boots of Speed | Look for the red leather and fire-colored glint on each exposed foot as it lifts. Robes can hide both feet. |
+| Boots of Speed | Look for the red leather and the glint on each exposed foot as it lifts (fire-colored in this gallery; green since 2026-11-29, as its icon). Robes can hide both feet. |
 | Girdle of Back Defense | The visible waistband takes brown leather, violet stitching and a blue glint. A passing forearm or closed cloak can hide the band. |
 
 [Compare the strength of the armor tints with the preceding build](subtle-armor.md)

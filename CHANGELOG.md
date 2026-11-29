@@ -59,6 +59,15 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the manual caught up with 2026-11-29's changes** (branch `claude/manual-tonights-changes`). FEATURES'
+outfits paragraph no longer says the sequel's figures lack the worn gear; the outfit gallery notes that its
+Inixhide, Boots of Speed and Deepbiter glint fire in its pictures but green in the game since the recolour.
+
+**Fixed: Wake of the Ravager on Dark Sun Recompiled** (branch `claude/ravager-recompiled-graphics`, #346). The
+sequel stopped at its first map loop on the recompiled program (a stack overflow at load, from DSCLOG2's
+Whirlwind tick): DSCLOG2 now reaches a near routine by an indirect call, not a RET to a pushed address, the
+same in DOSBox. Both games played on the program beside DOSBox (`playtest/logs/2026-11-28-ravager-recompiled-parity.md`).
+
 **New: worn gear on Wake of the Ravager's party figures** (branch `claude/ravager-worn-gear`). The sequel's dresser
 (`ravdress.RavDresser`) now draws what each figure's first member wears over the class outfit, as Shattered Lands'
 Dresser does (`spritegear.armed`, by code: no new art): the sequel's worn items read through the dice log's rebound
