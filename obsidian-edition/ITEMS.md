@@ -531,7 +531,9 @@ INT +3 readied took INT 18 to 21, a dagger of CHA +1 in the other hand CHA 18 to
 piece took movement 12 to 9, a movement +6 like the Boots' 12 to 18, CON +3 like the Steadfast Ring's CON 17 to
 20, and STR at least 24 like the Belt's STR 18 to 24.
 
-Icons are the sequel's own pictures (`python -m dsloader.docicons GAME --ravager WOTR`).
+Icons are the pictures the sequel shows with the mod: its own, but for 62 that are Shattered Lands' picture
+of the same item and 11 redrawn in its style ([the comparison](https://github.com/daaki85/darksun-obsidian-edition/blob/main/reports/ravager-item-icons/README.md);
+`python -m dsloader.docicons GAME --ravager FOLDER`, FOLDER holding the Loader's copy of `OBJEX.GFF`).
 Four of its items have none in its data: the Metal Dagger +1 and +2, Darts +1 and the Net +1.
 
 The sequel's people are kept in its **Limbo** region until a script brings them out, so for most people

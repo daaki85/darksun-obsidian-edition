@@ -6,8 +6,10 @@ the game's palette (its GPLDATA.GFF), each picture twice its size, the rest tran
 ICONS: each image's name and the object whose picture it is (an item's +0, negated).
 
 RAV_ICONS: the same for Wake of the Ravager's items (ITEMS.md's "Wake of the Ravager's items"), drawn from
-the sequel's own OBJEX.GFF and palette (RESOURCE.GFF's PAL 1000; its pictures in the PLNR form, wotrart):
-`python -m dsloader.docicons GAME_FOLDER --ravager WOTR_FOLDER` writes those as well."""
+the sequel's OBJEX.GFF and palette (RESOURCE.GFF's PAL 1000; its pictures in the PLNR form, wotrart):
+`python -m dsloader.docicons GAME_FOLDER --ravager WOTR_FOLDER` writes those as well. Name a folder whose
+OBJEX.GFF is the Loader's copy (ravager.write_objects), so the icons are those the mod shows (ravicons'
+swaps, in Shattered Lands' picture form, and redraws)."""
 
 import itertools
 import os
@@ -173,7 +175,10 @@ def ravager_rows(chunks, obj: int) -> Optional[List[List[Optional[int]]]]:
         try:
             rows = decode_plan(chunk)
         except ValueError:
-            return None
+            try:  # (a picture the Loader's copy took from Shattered Lands: ravicons' swaps, in its own form)
+                return icons.decode(chunk)
+            except (ValueError, IndexError, struct.error):
+                return None
     return [[p or None for p in row] for row in rows]
 
 

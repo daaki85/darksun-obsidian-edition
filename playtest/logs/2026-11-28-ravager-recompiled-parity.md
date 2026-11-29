@@ -1,0 +1,70 @@
+# Both games on Dark Sun Recompiled against DOSBox: pictures, keys, fights (2026-11-28)
+
+**Asked** (Daaki): does Wake of the Ravager on the recompiled program show Shattered Lands' graphics; play it
+with the walkthrough; recompiled and the mod under DOSBox must not differ in how they play, nor in the
+mouse clicks and keys they take (both games, the mod's keys too).
+
+**Under test**: the mod's `obsidian-edition` after #338 (the helpers' room pass) with this branch's FAR_NEAR
+fix (DSCLOG2), under DOSBox 0.74; darksun-recompiled `claude/ravager-recompiled-graphics` (the clock fix,
+the helper's ways back, both games' entry lists for these helpers), `build/cmake/dsun` with `ds1o` and
+`ds2o`. Side by side on one display (DOSBox at 360,260), the kit's `ravload.sh` / `ravload_recomp.sh`,
+`loadsave.sh` with `PT_TARGET=recomp`.
+
+## Setup
+- Fresh container: dosbox, xdotool, imagemagick, SDL2; `setup_game.sh`, `setup_ravager.sh`,
+  `setup_guide.sh` (the walkthrough from the private repository); the program built by
+  `tools/build_all.sh <mod>/obsidian-edition`.
+
+## Wake of the Ravager
+1. **The program would not start the sequel with today's DSCLOG2**: `no function at C08C4`, the game
+   resumed again and again at BF88:1044, then a stack overflow. DSCLOG2's FAR_NEAR (the Whirlwind's tail
+   sites, #331) reached its near routine by pushing its offset and a RET; the program lifts that RET as
+   the routine's return. Fixed in the helper: an indirect near call through a word of its own. Mod tests
+   3329 passed; `test_start_files` with both games: 3 passed.
+2. **M did not close the overhead map on the program**: the BIOS clock (0:46Ch) stood at 0. The sound
+   library's timer handler runs on a stack in its code segment and far-calls the chain to the BIOS timer
+   (40A39h); the program dropped that address as "built on the stack". Fixed in the program
+   (`note_miss` drops a stack address only when SS is DS); the tick now runs (63h after 6 s), M opens and
+   closes the map, the helper's timed keys work.
+3. **Pictures**: the street, all four inventories (Thy'rokh, Ar'Anda, Gerakis, Terrannus), the USE screen
+   (cleric and wizard icons, spell levels 1-5), the overhead map, Uhubito's street, the thieves' fight:
+   the same pixels but for the pointer. The Shattered Lands art (figures, portraits, frames, icons) shows
+   on the program as in DOSBox.
+   ![inventory](img/2026-11-28-parity-ravager-inventory.png) ![USE](img/2026-11-28-parity-ravager-use-aranda.png)
+4. **Keys** (both, one after the other): U, I and switching between them, M, L (log panel on, off), 6
+   (gather), 5 (spread), F5 (quick save written), F9 (the LOAD window on the quick saves), Tab and Enter
+   in a fight: the same screens and the same log lines.
+5. **Floating names after #338** (Alt held 2 s on `ravager-after-ambush`): "Scroll", "Sandals", "Body"
+   with their dark edge and rings, the same in both (a passer-by's name only where one stood).
+   ![names](img/2026-11-28-parity-ravager-names.png)
+6. **The walkthrough**: Uhubito, the beggar, Arslan's errand (saved: `ravager-arslan`), Fayina's deal
+   (`ravager-fayina`); Tyr's thieves fought in both. `ravfight.py fight` stalls the same way in both
+   ("no foe on screen" while the thieves stand off screen): the tool's limit, not a difference. The
+   party lost in DOSBox under it; use Computer Control there.
+
+## Shattered Lands
+1. **A fight froze on the program** (`fountain-user`): no grid crosses, L, Tab and Enter did nothing,
+   `no function at C1010` (the tail's TINT_FAR) and BE9B0. DSCLOG reaches its tail by a pushed address and
+   RETF (TAIL_CALL, TAIL_GO), and `converge_mod.sh` never fights, so that code was never lifted.
+2. **The inventory crashed the program** (`pens-after-arena`, I): `no function at B24D2`, the `ret` after
+   a `call tail_go / dw MISSILE_RATE_FAR` stub, then a jump to 00006 and signal 11.
+3. Fixed in the program's lists: every TAIL_GO stub's return added, both games reconverged on the helpers
+   after #338, then fights and the inventory played with the Loader attached until no miss was left.
+   Lifting the code after a CALL inside a function (BCC0E, BCB62, BE9D4, B2642, B2444) sent the fountain
+   fight astray at its start: the program no longer notes those as entries.
+4. **Keys and screens, program against DOSBox**, `pens-after-arena`: M (map), M, I, U (inventory to USE),
+   Escape, F5 (a quick save each time): the same screens, 150 to 270 pixels apart (the pointer, the
+   braziers' flames), compared row by row (the two stretch 200 rows to 240 on different rows).
+   ![SL screens](img/2026-11-28-parity-sl-screens-recomp.png)
+5. `fountain-user`: Space through Pehtucl's lines, L (panel on), L (off), Tab (the target ring, "Needs 12+
+   (45%)"), Enter (the attack, the hit chance over the foe), L: the same in both.
+   ![program](img/2026-11-28-parity-sl-fight-recomp.png)
+   ![DOSBox](img/2026-11-28-parity-sl-fight-dosbox.png)
+   (The log panel's state carries over between runs in the Loader's settings, `combat_log_open`.)
+
+## Left for later
+- The rest of the mod's mouse and keys in both games on the program: T and Shift+T looting, S selling,
+  the middle-button drag, the intro's click-skip, F10, the Effects screen. The walkthrough on from Acar
+  and Boric.
+
+No new area reached (Tyr's streets, the slave pens): no water to add.

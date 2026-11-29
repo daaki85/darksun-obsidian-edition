@@ -378,3 +378,5 @@ schedules and diffs a log made or used.
 | [2026-11-28](2026-11-28-ravager-item-powers.md) | Wake of the Ravager's own item powers (140h-147h) on a member: Promere's chest's movement, a movement +6, CON +3, STR at least 24, and a held weapon's score not counting |
 | [2026-11-28](2026-11-28-ravager-final-furniture.md) | Final furniture checks in the five remaining regions, all eleven jar piles, the Mosaic return and the four Cosmos crossings |
 | [2026-11-28](2026-11-28-ravager-furniture-coverage-audit.md) | Independent furniture inventory audit, nine broken joins in Tyr and the Pyramid, and the Forest bed duplicates |
+| [2026-11-28](2026-11-28-docs-audit-pictures.md) | Docs audit, round four: the creation screen's two pictures, Gerakis's inventory and `gear.png` retaken for the paintings, the small party figures and the outfits' colours; which pictures those changes date |
+| [2026-11-28](2026-11-28-ravager-recompiled-parity.md) | Both games on the recompiled program against DOSBox: the sequel's start and clock fixed, the SL fight and inventory lifted, pictures and keys the same |

@@ -308,7 +308,16 @@ Before it:
    (tkinter).
 4. Check in the game anything DSCLOG or a script touches ([the playtesting
    guide](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/PLAYTESTING.md)).
-5. As the last commit before the merge, rename the CHANGELOG's "## Unreleased (branch
+   Retake the docs pictures that the release's changes made out of date: what the outfits and paintings
+   change is in the guide's "Pictures for the docs". Due at the next release (2026-11-28 docs review,
+   round four): the map pictures taken before the outfits' colour rounds (`magic-glint.gif`,
+   `see-through.png`, `shadows.png`, `dust.png`, `rings.png`, `default-party-armor.png`, the combat
+   log's four, `whirlwind.gif`, `steady-pace.gif`) and the Effects pictures with the old small figures
+   (`effects-charges.png`, `effects-weapons.png`, `new-spells-effects.png`).
+5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
+   and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
+   pages and `reports/`. Due at the next release: it is 79 KB (2026-11-28).
+6. As the last commit before the merge, rename the CHANGELOG's "## Unreleased (branch
    `obsidian-edition`)" to "## Pull request #N (merged DATE)", with the release pull request's
    number, the day it is merged, and "merged DATE" a link to the pull request, as the other headings
    have it (2.17.1 and 2.18.0 were done so). Start a release's entry with the line "Obsidian
@@ -316,7 +325,7 @@ Before it:
    the section labels New, Changed, Fixed, Docs and Dev. Point the release's link in the list of
    releases at the top of the CHANGELOG to the new heading's anchor (`#pull-request-N-merged-DATE`;
    `test_doclinks` fails otherwise).
-6. Merge to `main`, then push the tag `v<version>`, or run the workflow by hand (Actions → Release
+7. Merge to `main`, then push the tag `v<version>`, or run the workflow by hand (Actions → Release
    → Run workflow), which makes the tag.
 
 The zip's pages link to what stays outside it (the root's patch notes, CHANGELOG and release

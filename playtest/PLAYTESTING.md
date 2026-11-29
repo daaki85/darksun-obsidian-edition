@@ -1607,10 +1607,16 @@ tools, and where each is described:
 
 For an outfit review with the loader detached, stage the walking and fighting chunks in the disposable pictures file before DOSBox starts. Record the object, figure, class combination, and worn items for each party member. A fixed-state capture can verify how the sprite and its palette cycle look in the map view. Exercise inventory changes separately with the loader attached. [Dwarf and human play log](logs/2026-11-23-dwarf-human-outfits.md)
 
-- **Which pictures the class outfits change** (logs/2026-11-27-docs-pictures-retake.md): the map
-  figures and the creation screen's figure only. The inventory, Effects and USE screens' portraits are
-  the game's own whatever the outfit, so a picture of those screens never needs a retake for outfits;
-  check a map picture's figures are the party (the Trustee, Dinos, Scar's gladiators are the game's).
+- **Which pictures the class outfits change** (logs/2026-11-27-docs-pictures-retake.md,
+  logs/2026-11-28-docs-audit-pictures.md): the map figures, the creation screen's small figure and its
+  full-length picture (#294), the inventory's full-length painting (#285), and the small party figures in
+  the left column of the inventory, Effects and USE screens (#286). So a picture of any of those screens
+  needs a retake when the outfits or the paintings change, and a change of the outfits' colours (#305,
+  #326) dates every map picture with the party in it. Check a map picture's figures are the party (the
+  Trustee, Dinos, Scar's gladiators are the game's).
+- **The Effects pictures' set-ups**: `effects-charges.png` needs Armor on Cilla, and `pens-after-arena`'s
+  Cermak has Enlarge, Grease and Magic Missile memorised, not Armor (2026-11-28: the first icon at (177,59)
+  is Enlarge); `new-spells-effects.png` and `effects-weapons.png` are of a made party (Daaki).
 - **Kalzith's shop and body** (`docs/kalzith.png`, `kalzith-body.png`): `openshop.sh` from
   `selling-junk-user` for the talk (that save's shop has the party's sold junk in it, so keep an
   older shop half). The body: from `pens-after-scar` by [ROUTE.md's Kalzith](ROUTE.md#kalzith) to

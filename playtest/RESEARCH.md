@@ -8,7 +8,7 @@ Tools: [TOOLS.md](TOOLS.md).
 | Page | What it covers. |
 |---|---|
 | [RESEARCH-MEMORY.md](RESEARCH-MEMORY.md) | The game's records (the party, items, fights and foes, spells and powers, creation and levels) and how to read and write them in memory for a test. |
-| [RESEARCH-PICTURES.md](RESEARCH-PICTURES.md) | The game's sounds, the see-through figures, the picture store, frame rate and cycles, the picture and the music device, and the figure prototypes in the game. |
+| [RESEARCH-PICTURES.md](RESEARCH-PICTURES.md) | The game's sounds, the see-through figures, the picture store, frame rate and cycles, the picture and the music device, zooming the view (VGA tests), and the figure prototypes in the game. |
 | [RESEARCH-CODE.md](RESEARCH-CODE.md) | The game's scripts and code, the unchanged game, DOSBox-X, and the recompiled program as the target. |
 | [RESEARCH-RAVAGER.md](RESEARCH-RAVAGER.md) | Setting up, starting and driving the sequel, its rules as the port found them, and its dice log. |
 | [RESEARCH-RAVAGER-SCREENS.md](RESEARCH-RAVAGER-SCREENS.md) | The sequel's picture cache, figures, shadows and shine, what's on screen where, its fights and spells, its screens, item boxes, item types and weapons, its map and its combat log's panel. |
@@ -19,7 +19,8 @@ Each section of the old single page, where it is now: [memory edits for a test](
 [see-through figures](RESEARCH-PICTURES.md#see-through-figures), [pictures, the picture store and
 memory](RESEARCH-PICTURES.md#pictures-the-picture-store-and-memory), [frame rate and
 cycles](RESEARCH-PICTURES.md#frame-rate-and-cycles-frameratepy), [the picture and the music
-device](RESEARCH-PICTURES.md#the-picture-and-the-music-device-picstartsh-picpatternsh), [the figure prototypes in the
+device](RESEARCH-PICTURES.md#the-picture-and-the-music-device-picstartsh-picpatternsh), [zooming the
+view](RESEARCH-PICTURES.md#zooming-the-view-vga-tests-2026-11-19), [the figure prototypes in the
 game](RESEARCH-PICTURES.md#the-figure-prototypes-in-the-game-outfitgamepy), [scripts and the game's
 code](RESEARCH-CODE.md#scripts-and-the-games-code), [the unchanged game](RESEARCH-CODE.md#the-unchanged-game),
 [DOSBox-X](RESEARCH-CODE.md#dosbox-x-what-the-engine-is-like-inside), [the recompiled program as the

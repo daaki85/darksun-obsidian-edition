@@ -66,6 +66,13 @@ cannot be loaded in a fresh install (2026-11-01).
   innkeeper (the look pointer on him; a room 25 cp), saved beside him before renting. **Terrannus is dead
   in it** (the thieves' fight; status 7), Ar'anda 1 HP, Gerakis 32, Thy'rokh 59/75 (a 7th-level druid).
   No memory edit. Its `DARKSAVE.GFF` the install's own.
+- `ravager-arslan` (2026-11-28): **Wake of the Ravager**, from `ravager-after-ambush`: Uhubito talked to, the
+  beggar, then Arslan's errand taken (asked for help from the Veiled Alliance: 1 "I'm Thy'rokh", 3 "She thought I
+  was from the VA", 2 "No, but I want to join", y). Quick save (F5), no memory edit. Next on the walkthrough:
+  Acar and Boric.
+- `ravager-fayina` (2026-11-28): **Wake of the Ravager**, from `ravager-arslan`: Fayina's deal taken (her door: the
+  look pointer on the shut door near world 1858, 1460, then walk in; talk 1, 1, 1, 2, 3, then goodbye). Quick save,
+  no memory edit.
 
   master script: the Loader's `dsloader/pehtuclchest.py`; the chest itself made before its shut
   type: `shut.py` after loading), through the arena's waves and out by the gate; in the pens at

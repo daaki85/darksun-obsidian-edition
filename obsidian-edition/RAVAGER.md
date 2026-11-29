@@ -145,8 +145,8 @@ bigger character sheets) as it goes in (a game already running lists it from its
   (with its spells and starting age), and work there nearly all whole: their fight rules, spell slots,
   spells known, PSP costs, hit dice and the gear each forbids or allows (a Ravager's shield and bow are
   refused). The Effects screen names each kit (`KIT: RAVAGER`). A new character takes one from KITS on
-  the creation panel, and a human with no kit is asked for one right after DUAL. The Wanderer and
-  the Spellarcher work only in part: [kit by kit](KITS.md#in-wake-of-the-ravager).
+  the creation panel, and a human with no kit is asked for one right after DUAL. The Wanderer works
+  only in part, and the Spellarcher needs Shattered Lands found too: [kit by kit](KITS.md#in-wake-of-the-ravager).
 - **[Weapon specs](WEAPON-SPECS.md#in-wake-of-the-ravager)** come across and work there, in all twenty-two
   (the sequel's Twohand Sword and Crystal sword are two-handed swords). A new fighter, gladiator or ranger
   picks them on the weapon window after DONE, and its starting weapon becomes a +1 weapon of its first
@@ -290,17 +290,13 @@ bigger character sheets) as it goes in (a game already running lists it from its
   Shattered Lands', its elementals Shattered Lands' own). The Loader puts them into its copies of the
   sequel's files each start (nothing in the sequel's folder changes), with the Mines' dining room laid
   out again for its smaller furniture. Five soup bowls sit in front of the seated mind flayers, and the
-  redrawn Elderbrain appears in its tank and when the glass breaks. Tyr's tables, chairs, beds and other furniture are lowered to
-  two-thirds of their height for Shattered Lands' steeper view. The Loader also lowers 19
-  freestanding shelf pictures used in Tyr, the Veiled Alliance headquarters, the Yuan-ti area, Mines 3
-  and both inhabited volcano levels. Another 61 pictures lower loose furniture and storage in nine regions,
-  including Forest beds, the Mines 1 worktable and the volcano tables and stools. The Forest dining sets, the Veiled Alliance crate and vase, and
-  the two-piece Mines 3 throne now have coordinated heights and placements. The Forest tables and side tables keep the full-sized jugs and dishes on their lowered wood, with the rear chairs visible above them. The Forest’s acorn and grape plants and the cup tables in the Forest and Alliance retain their full-size contents. The same low bed frame appears under Cleave and Snaggle and when the bed is empty. The Mines 3 loot chest, armor chest and chef’s locked chest sit as low as their Pyramid counterpart in both stored lid positions. The three kitchen crates sit lower beside the box of cooking poisons. The five worktables have shorter bases under their bottles and glassware. The set round tables in the Volcano and Alliance rooms carry full-sized bowls and cups on the lowered tabletop. The jugs on the two stocked counter designs retain their shape. The Volcano 2 storeroom barrels meet again. Both Volcano levels have lower silver tables and stools, with the two rolled seats still meeting their tables. The side-facing counters in the Volcano and Alliance rooms have shorter legs under the original jugs and goods. Four stocked shelves are lower while preserving the books and glassware on their boards. The two-piece torn red bed in Volcano 1 and Tyr has a continuous blanket. The Jann camp cushions sit lower around the Sultan. The three produce baskets and Utella’s weaving basket now have shallower woven sides to match the empty baskets. Outside Melantha’s hut, the jars sit low enough to match the other pottery while their rims remain visible through the cloud. Freeing Kovar in the Crypt leaves both shackle plates bolted to the same spots on the wall.
-  The Silt Sea Giants’ tables and chairs keep their width at the lower height. The Crypt barracks beds, tables and seats and the Cloud jars
-  use the same proportions. Jumah’s table still partly conceals the key. In the ruined Alliance headquarters, the loose pillows and
-  broken pottery sit against the lowered beds and crates. Both halves of the weapon display line up in the Yuan-ti tunnels and Mines 3. The upright polearm stands in those regions and Volcano 2 sit lower, with their axe tips intact. In Mines 3, the six blue orbs on the lowered shelf keep the shape of the loose floor orbs.
-  In El’s Temple the bowls of the six braziers sit lower beneath their curling smoke. When Tantris rises, the empty throne keeps its lowered height and its place between the braziers. The barrel and sack pile shared by the mines and Tyr
-  sits lower while both barrel lids remain visible over the Tyr wall. The air and fire drakes have been seen fighting on their own maps.
+  redrawn Elderbrain appears in its tank and when the glass breaks. The furniture is lowered for Shattered
+  Lands' steeper view: Tyr's to two-thirds of its height, and the beds, tables, seats, shelves, chests,
+  crates, baskets, pottery, braziers and weapon stands of the other regions (the Forest, the Veiled
+  Alliance's headquarters, the mines, both volcano levels, the Jann camp, the Silt Sea Giants, the Crypt,
+  the Cloud, El's Temple and the Yuan-ti tunnels), with what stands on them kept at its size and pieces drawn
+  in two still meeting. Freeing Kovar leaves his shackles on the wall. Each region's pictures and what was
+  checked in play: [the furniture review](https://github.com/daaki85/darksun-obsidian-edition/blob/main/reports/ravager-furniture/README.md).
 - **Shattered Lands' screens and icons in the sequel**: the USE screen, the inventory, the status box, the
   END menu and the other screens the two games share draw Shattered Lands' own pictures (smoother, a little
   bluer stone), and 221 spell, psionic and button icons are Shattered Lands' drawings of the same thing,
@@ -411,6 +407,8 @@ and the sequel does not yet, each checked against the Loader's code (2026-11-28)
   (2026-11-27), but not yet its worn gear over them, a second member with the same figure (they share the first's
   picture), nor the hair greying with [age](FEATURES.md#ages-and-magical-aging). The party column's and the creation
   screen's small figures wear the outfits too.
+- **[Kits](KITS.md#in-wake-of-the-ravager)**: the Wanderer's half damage from fire and cold (its +3 saves
+  and AC are there), and the Shinobi's READ LANG. line on the Effects screen.
 - **Spells**: Sunstroke's heat (the sequel casts its own Sunstroke).
 - **The [cahulaks](FEATURES.md#cahulaks)' tangle** goes by size alone: Shattered Lands spares the shapeless (a
   shadow, a dust devil, an elemental) and a few creatures by name, the sequel only the half-giants and the
