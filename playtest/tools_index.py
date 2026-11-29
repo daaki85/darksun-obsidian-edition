@@ -59,7 +59,9 @@ def main() -> None:
             "Every tool in `playtest/`, with the first sentence of its own header comment "
             "(`python3 tools_index.py` writes this page again from the files: run it after adding "
             "or changing a tool). `env.sh` and `live.py` are the others' shared set-up. How to use "
-            "them is in [PLAYTESTING.md](PLAYTESTING.md).\n\n"
+            "them is in [PLAYTESTING.md](PLAYTESTING.md). The tools in the folders have pages of their "
+            "own: the trailer's in [trailer/README.md](trailer/README.md), the VGA test programs in "
+            "[vga/README.md](vga/README.md).\n\n"
             "| Tool | What it does |\n|---|---|\n" + "\n".join(rows) + "\n")
     with open(os.path.join(HERE, "TOOLS.md"), "w") as f:
         f.write(page)
