@@ -17,11 +17,15 @@ their new lengths in the file's index, and has the game load them anew as Shatte
 picture cache's slots holding that number made STALE (FFFEh: the sequel's cache, load + 42A2h:0CA8h, 300 slots of
 16 bytes, SL's layout; DS:265Dh of them) and each map thing drawn with it (DS:67BBh + 25h n, its picture's number
 at +19h, its cache slot at +10h) given no slot (FFFFh), which the game fills by loading the picture again
-(28BFEh: a thing with no slot is given one, 2A388h). A second member of the same figure is not drawn yet
-(RAVAGER.md's list).
+(28BFEh: a thing with no slot is given one, 2A388h), the hair greyed for the member's age (greyhair.py, as
+Shattered Lands' Dresser does). A second member with the same figure is drawn as Shattered Lands' spares are:
+the copy has a spare picture for each party place (SPARES: BMP, CBMP and SCMD SPARE_BASE + the member, with room
+for any figure's), written in that member's figure, outfit and gear, and their map things (things 0-3 are the
+party, the member's own; out of a fight the leader's alone is drawn) made to name it at +19h, their slot emptied,
+whenever the game has put the figure's own picture back there (`_point`).
 
 The worn gear over the outfit (the user's ask, 2026-11-29) is Shattered Lands' Dresser's (spritegear.armed: drawn
-by code from each item's kind and material, no art of its own): what the first member with the figure wears
+by code from each item's kind and material, no art of its own): what the member wears
 (`worn`, on the sequel's items while the dice log has rebound game.py's item fields to them), each sequel type
 read as the Shattered Lands type of its kind and material (`gear_types`: the mod's types and the weapons by kind
 and material, the rest by ITEMS.BIN's pairs, a few by hand: GEAR_FIXES), a magic item's glint in the glow nearest
@@ -59,6 +63,11 @@ PARTY_SIZE = 4
 # from the Loader's OBJEX2.GFF (frame 0 of the walking picture in that outfit), the preloaded one where there is none.
 SMALL_BASE = 0x7000
 SMALL_FIGURES = 13
+# Each party place's spare pictures (BMP, CBMP, SCMD SPARE_BASE + the member): a member whose figure an earlier
+# member has is drawn from them (past the small figures' keys, which end at SMALL_BASE + 12 * 256 + 255)
+SPARE_BASE = 0x7E00
+SPARES = tuple(SPARE_BASE + m for m in range(4))
+SCRIPT_ROOM = 1024  # (a spare's SCMD: any figure's script, 632 bytes in the shipped copy)
 BUILT_KEPT = 32  # (looks built and kept, for a member changing gear back and forth)  # (0-12: the thri-kreen, 13, has no outfits)
 
 RGB = Tuple[int, int, int]
@@ -201,11 +210,12 @@ class Sources:
         return classoutfits.for_sheet(sheet, obj if obj in classoutfits.HALF_ELF_SOURCES else model)
 
     def pictures(self, obj: int, role: Optional[str] = None, gear: Optional[Dict[str, Tuple[int, ...]]] = None,
-                 armour: Tuple[int, ...] = ()) -> Tuple[bytes, bytes]:
+                 armour: Tuple[int, ...] = (), stage: int = 0) -> Tuple[bytes, bytes]:
         """OBJ's walking and fighting pictures in ROLE's outfit (None: plain) and GEAR and ARMOUR (sprites.worn's,
-        in Shattered Lands' types: worn), in the sequel's colours."""
+        in Shattered Lands' types: worn), the hair greyed for age category STAGE (greyhair.py), in the sequel's
+        colours."""
         model = self.model(obj)
-        return tuple(recoloured(self.pics.build(obj, combat, gear or {}, armour, model, obj, 0, role), self.colours)
+        return tuple(recoloured(self.pics.build(obj, combat, gear or {}, armour, model, obj, stage, role), self.colours)
                      for combat in (False, True))
 
     def room(self, obj: int, combat: bool) -> int:
@@ -214,10 +224,12 @@ class Sources:
 
 def copy_chunks(objects: gff.Chunks, sources: Sources) -> Tuple[gff.Chunks, Dict[Tuple[str, int], int]]:
     """For the Loader's OBJEX2.GFF: each party picture of OBJECTS (BMP, CBMP, SCMD) made from Shattered Lands'
-    object, plain, and the room to keep after each (the bytes free for a dressed one); and the small figures
+    object, plain, and the room to keep after each (the bytes free for a dressed one); the spares (SPARES: the
+    first figure's plain pictures and script, with room for any figure's dressed); and the small figures
     (small_chunks)."""
     out: gff.Chunks = {}
     room: Dict[Tuple[str, int], int] = {}
+    made = []
     for obj, picture in party_pictures(objects).items():
         theirs = sources.sl.get(("OJFF", obj))
         if not theirs or sources.model(obj) is None or ("BMP ", picture) in out:
@@ -230,7 +242,16 @@ def copy_chunks(objects: gff.Chunks, sources: Sources) -> Tuple[gff.Chunks, Dict
         out[("SCMD", picture)] = wr_script(script, objects.get(("SCMD", picture), b""))
         room[("BMP ", picture)] = max(0, sources.room(obj, False) - len(walk))
         room[("CBMP", picture)] = max(0, sources.room(obj, True) - len(fight))
-    if out:
+        made.append((obj, picture))
+    if made:
+        first = made[0][1]
+        most = {kind: max(sources.room(obj, kind == "CBMP") for obj, _ in made) for kind in ("BMP ", "CBMP")}
+        for spare in SPARES:
+            for kind in ("BMP ", "CBMP"):
+                out[(kind, spare)] = out[(kind, first)]
+                room[(kind, spare)] = max(0, most[kind] - len(out[(kind, first)]))
+            out[("SCMD", spare)] = out[("SCMD", first)]
+            room[("SCMD", spare)] = max(0, SCRIPT_ROOM - len(out[("SCMD", first)]))
         out.update(small_chunks(sources))
     return out, room
 
@@ -369,12 +390,13 @@ class RavDresser:
 
     def __init__(self, gd, sources: Sources, copy_file: str):
         self.gd, self.sources, self.copy_file = gd, sources, copy_file
-        self.copy = gff.CopyIndex(copy_file, ("BMP ", "CBMP"))  # (the party pictures' places and room)
+        self.copy = gff.CopyIndex(copy_file, ("BMP ", "CBMP", "SCMD"))  # (the party pictures' places and room)
         self.objects: Dict[int, int] = {}  # party object: its picture
-        self.shown: Dict[int, object] = {}  # object: the look (role, gear, armour) its pictures in the copy show
+        self.shown: Dict[int, object] = {}  # picture: the look (object, role, gear, armour, age) it shows in the copy
         self._built: Dict[Tuple[int, object], Tuple[bytes, bytes]] = {}
         self.copy_objects: gff.Chunks = {}  # (the copy's chunks: the gear's types and icons)
         self.types: Dict[int, Tuple[int, int]] = {}  # (gear_types)
+        self.drawn: Dict[int, int] = {}  # party member: the picture they are drawn from (their figure's, or a spare)
 
     def _check_copy(self) -> bool:
         """The copy's index read (again, if the Loader has written it anew since: then it shows the plain
@@ -395,19 +417,30 @@ class RavDresser:
             self.shown, self._built = {}, {}
         return ok
 
-    def wanted(self) -> Dict[int, Tuple[Optional[str], Tuple, Tuple[int, ...]]]:
-        """{party object: (the class outfit it is drawn in, its gear, its armour: worn's, gear as sorted pairs)}:
-        the first member with each figure's."""
-        out: Dict[int, Tuple[Optional[str], Tuple, Tuple[int, ...]]] = {}
+    def wanted(self) -> Dict[int, Tuple[int, Tuple[int, Optional[str], Tuple, Tuple[int, ...], int]]]:
+        """{picture: (the party member drawn from it, their look: their figure's object, the class outfit it is
+        drawn in, its gear, its armour (worn's, gear as sorted pairs), their age category)}: the first member with
+        each figure drawn from the figure's own picture, any other from the spare of their place (SPARES, when
+        the copy has them)."""
+        from . import greyhair
+        out: Dict[int, Tuple[int, Tuple[int, Optional[str], Tuple, Tuple[int, ...], int]]] = {}
+        taken = set()
         for member in range(PARTY_SIZE):
             rec = self.gd.creature(member)
             if len(rec) <= CREATURE_FIGURE + 1 or not any(rec):
                 continue
             obj = PARTY[0] + struct.unpack_from("<H", rec, CREATURE_FIGURE)[0]
-            if obj not in PARTY or obj in out or obj not in self.objects:
+            if obj not in PARTY or obj not in self.objects:
                 continue
+            picture = self.objects[obj]
+            if obj in taken:
+                picture = SPARES[member]
+                if ("BMP ", picture) not in self.copy.places:  # (a copy from before the spares)
+                    continue
+            taken.add(obj)
             gear, armour = worn(self.gd, member, self.types, self.copy_objects) if self.types else ({}, ())
-            out[obj] = (self.sources.role(obj, self.gd.sheet(member)), tuple(sorted(gear.items())), armour)
+            out[picture] = (member, (obj, self.sources.role(obj, self.gd.sheet(member)), tuple(sorted(gear.items())),
+                                     armour, greyhair.stage_of(self.gd, member)))
         return out
 
     def _reload(self, picture: int) -> None:
@@ -423,7 +456,29 @@ class RavDresser:
         for n in range(PARTY_SIZE):
             at = gd.ds * 16 + THINGS + n * THING_SIZE
             if struct.unpack("<H", g.read(at + THING_PICTURE, 2))[0] == picture:
-                g.write(at + THING_SLOT, struct.pack("<H", 0xFFFF))
+                g.write(at + THING_SLOT, struct.pack("<H", WR_NONE))
+
+    def _point(self) -> List[int]:
+        """Each party member's map thing (things 0-3, the member's own) drawn from the picture wanted gives them
+        where it names another of the party's (the figure's own, which the game puts back as it makes the thing,
+        or a spare): that picture named at +19h and the slot emptied, so that the game loads it and draws from it
+        at once. The members re-pointed."""
+        g, gd = self.gd.guest, self.gd
+        party = set(self.objects.values()) | set(SPARES)
+        moved = []
+        things = gd.combatants()
+        for n in range(PARTY_SIZE):
+            member = things.get(n)
+            want = self.drawn.get(member) if member is not None else None
+            if want is None:
+                continue
+            at = gd.ds * 16 + THINGS + n * THING_SIZE
+            picture, = struct.unpack("<H", g.read(at + THING_PICTURE, 2))
+            if picture != want and picture in party:
+                g.write(at + THING_PICTURE, struct.pack("<H", want))
+                g.write(at + THING_SLOT, struct.pack("<H", WR_NONE))
+                moved.append(member)
+        return moved
 
     def writable(self) -> List[Tuple[int, int]]:
         """What update writes in the game's memory (ravlog's _writable)."""
@@ -432,27 +487,34 @@ class RavDresser:
                 (gd.ds * 16 + THINGS, PARTY_SIZE * THING_SIZE)]
 
     def update(self) -> List[int]:
-        """Each party figure in its outfit, where it has changed. The objects written."""
+        """Each party member's figure in their outfit, where it has changed, and their things drawn from the picture
+        that shows it. The pictures written."""
         if not self._check_copy():
             return []
         changed = []
-        for obj, look in self.wanted().items():
-            if obj in self.shown and self.shown[obj] == look:
+        wanted = self.wanted()
+        self.drawn = {member: picture for picture, (member, _) in wanted.items()}
+        for picture, (member, look) in wanted.items():
+            if self.shown.get(picture) == look:
                 continue
-            picture = self.objects[obj]
-            built = self._built.get((obj, look))
+            built = self._built.get(look)
             if built is None:
                 if len(self._built) > BUILT_KEPT:
                     self._built.clear()
-                role, gear, armour = look
-                built = self._built[(obj, look)] = self.sources.pictures(obj, role, dict(gear), armour)
+                obj, role, gear, armour, stage = look
+                built = self._built[look] = self.sources.pictures(obj, role, dict(gear), armour, stage)
             chunks = {("BMP ", picture): built[0], ("CBMP", picture): built[1]}
-            if obj not in self.shown and self.copy.holds(chunks):
-                self.shown[obj] = look  # (dressed so before a reconnect: the game has them, nothing to load
+            if picture in SPARES:  # (the figure's script: the sequel's is SCMD <picture>)
+                script = self.copy_objects.get(("SCMD", self.objects[look[0]]))
+                if script:
+                    chunks[("SCMD", picture)] = script
+            if picture not in self.shown and self.copy.holds(chunks):
+                self.shown[picture] = look  # (dressed so before a reconnect: the game has them, nothing to load
                 continue  #  anew, so a reconnect takes no new cache slots: Shattered Lands' _same_in_copy)
             if not self.copy.write(chunks):
                 continue
-            self.shown[obj] = look
+            self.shown[picture] = look
             self._reload(picture)
-            changed.append(obj)
+            changed.append(picture)
+        self._point()
         return changed

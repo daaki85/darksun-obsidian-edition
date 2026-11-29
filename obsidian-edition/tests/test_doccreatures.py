@@ -115,8 +115,9 @@ class RavagerCreaturesTests(unittest.TestCase):
 
     def test_size_and_tangle(self):
         """Each row's size is the sequel's table's (sizes.RAV_NAMES by name for the rest, people by race), and
-        its tangle answer DSCLOG2's: no for a half-giant or anything large or bigger, else yes."""
-        from dsloader import sizes
+        its tangle answer DSCLOG2's: no for a half-giant, anything shapeless, anything large or bigger, or one of
+        Shattered Lands' named ones, else yes."""
+        from dsloader import cahulaks, sizes
         races = {v: k for k, v in doccreatures.RAV_RACES.items() if k <= 8}
         names = set()
         for _, name, race, size, unsure, answer, _ in rav_rows():
@@ -125,8 +126,12 @@ class RavagerCreaturesTests(unittest.TestCase):
             self.assertEqual(size, want, name)
             if race == "half-giant":
                 self.assertEqual(answer, "no: too big (a half-giant)", name)
+            elif name in cahulaks.SHAPELESS or name in cahulaks.RAV_SHAPELESS:
+                self.assertEqual(answer, "no: nothing to tangle", name)
+            elif size in "LHG":
+                self.assertEqual(answer, "no: too big", name)
             else:
-                self.assertEqual(answer, "no: too big" if size in "LHG" else "yes", name)
+                self.assertEqual(answer, "no: can't be tangled" if name in cahulaks.UNTANGLED else "yes", name)
         self.assertLessEqual(set(sizes.RAV_NAMES), names)  # (no slip of a name in the sequel's table)
 
     def test_redrawn_marked(self):

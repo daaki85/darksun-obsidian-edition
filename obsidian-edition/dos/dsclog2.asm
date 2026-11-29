@@ -279,7 +279,7 @@ gear_given db 0                 ; +1831 ... bit N: party member N's items change
 tail_seg dw 0                   ; +1834 the tail's segment, as DSCLOG's (TAIL: the tables and buffers kept
 tail_paras dw TAIL_PARAS        ; +1836   outside this segment), set as it loads: this one's + TAIL_PARAS
 lbl_off  dw lbl_slots           ; +1838 offset of LBL_SLOTS there: the Loader's names over figures (labels.py)
-big_off  dw 0                   ; +1840 (DSCLOG's BIG, the cahulaks' too-big list: none here, the Loader's LARGE_BITS serve)
+big_off  dw untangled_bits      ; +1840 offset of UNTANGLED in the tail (DSCLOG's BIG's place): the Loader's, a bit per combatant the cahulaks can't tangle by name
 large_off dw large_bits         ; +1842 offset of LARGE_BITS there: the Loader's, a bit per combatant large or bigger
                                 ;      (sizes.Large, by name and race: the creature size rule, IS_LARGE)
         times 1846 - ($ - hdr) db 0 ; (DSCLOG's +1844, LOCK_BARRED's offset: none here, zero)
@@ -12163,6 +12163,7 @@ off_hand:
         call kit_attacks                ; (the kits' to hit: KITS)
         call fine_hit                   ; (the Fine Bow's +1: POISON AND ARROWS)
         call spec_attacks               ; (weapon specialization: the skill's rate and THAC0)
+        call own_throws                 ; (a thri-kreen's chatkcha: one more a round, whatever the rules)
         call kit_wild_more              ; (Wild Fighting passed: one more in melee)
         call cah_more                   ; (the cahulaks: the off head's one more a round)
         test word [cs:rules], RULE_TWO_WEAPONS
@@ -12369,6 +12370,36 @@ spec_grand_die:                 ; (SIZE_DICE's, its dice for a large target set)
         mov [bp - 0x12], ax
 .out:   pop dx
         pop ax
+.ret:   ret
+; OWN_THROWS: AX (the attacks a round in halves) one more a round (OWN_THROWS_MORE) for a missile attack
+; ([BP+16h] above 1) with a chatkcha (item type [BP+14h]) by a thri-kreen (the attacker's sheet, number
+; [BP+10h]): DSCLOG's, AD&D's 2/1 for a thri-kreen with its own throwing weapon. Always. Others kept.
+OWN_THROWS_MORE equ 2
+own_throws:
+        cmp word [bp + 0x16], 1
+        jle .ret
+        push bx
+        push cx
+        push si
+        push es
+        call spec_sheet
+        jc .out
+        mov si, [bp + 0x14]
+        call own_throw_of
+        jne .out
+        add ax, OWN_THROWS_MORE
+.out:   pop es
+        pop si
+        pop cx
+        pop bx
+.ret:   ret
+; OWN_THROW_OF: ZF set when the sheet at ES:BX is a thri-kreen's and item type SI a chatkcha (SPEC_KIND's).
+; CL lost; others kept.
+own_throw_of:
+        cmp byte [es:bx + SH_RACE], WP_THRI_KREEN
+        jne .ret
+        call spec_kind
+        cmp cl, MISSILE_KIND
 .ret:   ret
 spec_hits    dw 0               ; (attacks with specialization's to-hit, for a look in play)
 spec_damages dw 0               ; (... its damage)
@@ -12763,8 +12794,7 @@ die_sizes_end:
 ; for the line's routine (7B1D9h): those three are under the site's return frame (+6 count, +8 sides, +0Ah
 ; bonus from SP at entry). The kits' as the attack has them: KIT_MELEE's damage and a kit's expertise
 ; (DAM_KIT_MELEE, DAM_EXPERT), and last Hasted and Slowed as the attack has them (FRAME_SPEED, SPEED_HALVES:
-; the sequel's speed routine's effects). What SL's add and these don't: a thri-kreen's chatkcha (OWN_THROWS,
-; not ported).
+; the sequel's speed routine's effects), and a thri-kreen's chatkcha one more a round (OWN_THROWS).
 ; DAM_LINE (site 70 at 7B19Eh, "mov al,es:[bx+24h]", SL's 72A77h): the melee branch, ES:BX the sheet; AL
 ; the attacks a round (the game's "mov ah,0" follows).
 dam_line:
@@ -12939,11 +12969,10 @@ missile_line:
         jae .ret
         mov al, 2
 .ret:   iret
-.held:  test word [cs:rules], RULE_SPECIALIZE
-        jz .speed
-        push bp
+.held:  push bp
         mov bp, sp              ; BP+8 the count, +0Ah the sides, +0Ch the bonus
         push bx
+        push cx
         push dx
         push es
         movzx ax, al
@@ -12956,19 +12985,25 @@ missile_line:
         imul ax, ax, SHEET_SIZE
         les bx, [SHEETS_PTR]
         add bx, ax
-        call spec_of_sheet
         pop ax
+        test word [cs:rules], RULE_SPECIALIZE
+        jz .own
+        call spec_of_sheet
         call missile_rate
         lea bp, [bp + 0x0A]
         call dam_spec_bonus
         inc word [cs:dam_count]
+.own:   call own_throw_of       ; (a thri-kreen's chatkcha: one more a round, as OWN_THROWS)
+        jne .out
+        add ax, OWN_THROWS_MORE
         jmp .out
 .none:  pop ax
 .out:   pop es
         pop dx
+        pop cx
         pop bx
         pop bp
-.speed: movzx ax, al
+        movzx ax, al
         call frame_speed        ; (Hasted twice, Slowed half, whatever the rules: the attack's last step)
         iret
 ; VIEW_DAM (site 72 at 6CAC9h, "mov [bp-0Eh],dx", SL's 64EB6h PROBE_VIEW_DAM): View Character's line, DX the
@@ -16078,6 +16113,8 @@ cah_hit:
         mov ax, bx
         call is_large
         jc .done                    ; (too big to tangle: a half-giant, or large by the Loader's table)
+        call untangled
+        jc .done                    ; (nothing to tangle, or spared by name: the Loader's UNTANGLED)
         mov si, [es:di + 4]         ; (its sheet)
         imul si, si, SHEET_SIZE
         les di, [SHEETS_PTR]
@@ -16850,8 +16887,8 @@ reach_line_at dw 0xA4, 0
 
 ; SIZE: DSCLOG's (RULE_HI_SIZE, always on), AD&D's creature sizes, which the game keeps none of. A
 ; combatant is large (IS_LARGE) when a half-giant (its sheet's race) or marked in LARGE_BITS (the
-; Loader's, from dsloader/sizes.py's sequel table: large, huge or gargantuan; Enlarge isn't counted
-; yet). Then:
+; Loader's, from dsloader/sizes.py's sequel table: large, huge or gargantuan), or Enlarged (the effect,
+; EC_ENLARGE, as SL's). Then:
 ; - a weapon's hit on it rolls AD&D's dice for large targets (SIZE_DICE, from CAH_SWING at the call's
 ;   first swing: the call's dice [BP-10h] the count, [BP-12h] the sides, [BP-14h] the bonus, SL's
 ;   -0Eh..-12h; [BP-0Ch] the call's first swing), by the weapon's kind (KIND_OF_TYPE: the sequel's
@@ -16863,10 +16900,29 @@ reach_line_at dw 0xA4, 0
 RULE_HI_SIZE  equ 0x4000
 SHILLELAGH_TYPE equ 90
 HAMMER_TYPE   equ 95
+untangled:                          ; CF if combatant AX is in UNTANGLED (the tail's, the Loader's: as SL's BIG
+        cmp ax, LARGE_MOST              ;   by name, cahulaks.why_not's shapeless and spared). All kept.
+        jae .no
+        pusha
+        mov si, ax
+        call tangle_bit
+        push fs
+        call tail_fs
+        test [fs:untangled_bits + si], al
+        pop fs
+        popa
+        jz .no
+        stc
+        ret
+.no:    clc
+        ret
 is_large:                           ; CF if combatant AX is large (see SIZE). DS the game's; all kept.
         pusha
         push es
         mov dx, ax
+        mov cl, EC_ENLARGE              ; (Enlarged, while the spell lasts: as SL's)
+        call has_effect
+        je .yes
         test word [cs:rules_hi], RULE_HI_SIZE
         jz .race
         cmp ax, LARGE_MOST
@@ -17305,6 +17361,7 @@ large_dice   db 1, 12, 0            ; long sword: 1d12 (DSCLOG's LARGE_DICE, siz
              db 1, 2, 0             ; darts: 1d2
 section tailz
 large_bits times LARGE_MOST / 8 + 1 db 0
+untangled_bits times LARGE_MOST / 8 + 1 db 0  ; (UNTANGLED: cahulaks.Untangled's, the shapeless and those spared by name)
 section image
 large_hits   dw 0               ; (hits on large targets, for a look in play)
 spared_count dw 0               ; (Hold or Charm Person spared so)

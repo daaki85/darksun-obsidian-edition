@@ -265,12 +265,17 @@ def rav_size_text(c: RavCreature) -> str:
 
 
 def rav_tangle(c: RavCreature) -> str:
-    """The cahulaks in the sequel (DSCLOG2's CAH_HIT): no half-giant, nothing large or bigger by the sequel's
-    table (IS_LARGE); no list by name, as Shattered Lands' cahulaks.why_not has."""
+    """The cahulaks in the sequel (DSCLOG2's CAH_HIT), as Shattered Lands' cahulaks.why_not: no half-giant, nothing
+    shapeless (cahulaks.SHAPELESS and RAV_SHAPELESS: DSCLOG2's UNTANGLED), nothing large or bigger by the sequel's
+    table (IS_LARGE), and none kept from being tangled by name (cahulaks.UNTANGLED)."""
     if c.race == 5:
         return "no: too big (a half-giant)"
+    if c.name in cahulaks.SHAPELESS or c.name in cahulaks.RAV_SHAPELESS:
+        return "no: nothing to tangle"
     if rav_size_text(c)[0] in "LHG":
         return "no: too big"
+    if c.name in cahulaks.UNTANGLED:
+        return "no: can't be tangled"
     return "yes"
 
 
@@ -301,9 +306,9 @@ game's tables. Names are the sequel's own, cut short as it has them ("Grt Air El
 
 **Size** goes by the sequel's own table, as Shattered Lands' does: people by race, the monsters the mod has
 looked up by name. A name the table doesn't have is taken as man-sized and marked **?**. The cahulaks in the
-sequel go by size alone: a half-giant or anything large or bigger can't be tangled (nor anyone Enlarged),
-but the shapeless (a shadow, a dust devil) and Shattered Lands' creatures kept from being tangled by name have
-no counterpart yet ([a gap](RAVAGER.md#not-in-the-sequel-yet)).
+sequel spare what Shattered Lands' do: a half-giant or anything large or bigger (nor anyone Enlarged), anything
+with nothing a rope could hold (a shadow, a dust devil, an elemental, Mordenkainen's Sword), and the creatures
+kept from being tangled by name.
 """
 
 

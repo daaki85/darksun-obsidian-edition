@@ -98,6 +98,9 @@ class _Game:
     def sheet(self, member):
         return bytes([member])
 
+    def combatants(self):
+        return {n: n for n in range(len(self.figures))}
+
 
 class _Sources:
     sl, sl_table, pairs = {}, b"", {}
@@ -108,7 +111,7 @@ class _Sources:
     def role(self, obj, sheet):
         return ("fighter", "mage", "thief", "cleric")[sheet[0]]
 
-    def pictures(self, obj, role=None, gear=None, armour=()):
+    def pictures(self, obj, role=None, gear=None, armour=(), stage=0):
         self.asked.append((obj, role))
         size = {"fighter": 30, "mage": 20}.get(role, 10)
         return bytes([1]) * size, bytes([2]) * size
@@ -120,7 +123,8 @@ class DresserTests(unittest.TestCase):
         struct.pack_into("<H", rec, ravdress.PICTURE, 25)
         rec2 = bytearray(16)
         struct.pack_into("<H", rec2, ravdress.PICTURE, 599)
-        base = _gff({("OJFF", 300): bytes(rec), ("OJFF", 305): bytes(rec2), ("BMP ", 1): b"x", ("CBMP", 1): b"y"})
+        base = _gff({("OJFF", 300): bytes(rec), ("OJFF", 305): bytes(rec2), ("BMP ", 1): b"x", ("CBMP", 1): b"y",
+                     ("SCMD", 1): b"z"})
         data = icons.with_chunks(base, {("BMP ", 25): b"a" * 10, ("CBMP", 25): b"b" * 10,
                                         ("BMP ", 599): b"c" * 10, ("CBMP", 599): b"d" * 10},
                                  {("BMP ", 25): 30, ("CBMP", 25): 30, ("BMP ", 599): 5, ("CBMP", 599): 5})
@@ -147,7 +151,7 @@ class DresserTests(unittest.TestCase):
         sources = _Sources()
         dresser = ravdress.RavDresser(gd, sources, self.path)
         # (the second member with figure 0 is not drawn; figure 5's mage picture has no room, so it stays)
-        self.assertEqual(dresser.update(), [300])
+        self.assertEqual(dresser.update(), [25])
         self.assertEqual(sources.asked, [(300, "fighter"), (305, "mage")])
         with open(self.path, "rb") as f:
             got = gff.read_gff(f.read())
@@ -168,7 +172,7 @@ class DresserTests(unittest.TestCase):
         """A new RavDresser (the dice log connected again) finding the copy already dressed so: nothing written
         and no cache slot made stale, as Shattered Lands' Dresser (_same_in_copy)."""
         gd = self._game([0])
-        self.assertEqual(ravdress.RavDresser(gd, _Sources(), self.path).update(), [300])
+        self.assertEqual(ravdress.RavDresser(gd, _Sources(), self.path).update(), [25])
         gd2 = self._game([0])
         with open(self.path, "rb") as f:
             before = f.read()
@@ -177,6 +181,37 @@ class DresserTests(unittest.TestCase):
             self.assertEqual(f.read(), before)
         cache = (gd2.load_seg + ravdress.CACHE_SEG) * 16 + ravdress.CACHE_OFF
         self.assertEqual(struct.unpack("<H", gd2.guest.read(cache + ravdress.CACHE_ENTRY, 2))[0], 25)
+
+    def test_a_second_member_of_a_figure_gets_a_spare(self):
+        """The third member, of the first's figure, is drawn from the spare of their place (SPARES), in their own
+        outfit, with the figure's script; their thing names it, its slot emptied; the game putting the figure's
+        own picture back is undone at the next update."""
+        with open(self.path, "rb") as f:
+            data = f.read()
+        spare = ravdress.SPARES[2]
+        data = icons.with_chunks(data, {("SCMD", 25): b"s" * 8, ("BMP ", spare): b"e" * 10, ("CBMP", spare): b"f" * 10,
+                                        ("SCMD", spare): b"t" * 8},
+                                 {("BMP ", spare): 30, ("CBMP", spare): 30, ("SCMD", spare): 8})
+        with open(self.path, "wb") as f:
+            f.write(data)
+        gd = self._game([0, 5, 0])
+        g, ds = gd.guest, gd.ds * 16
+        third = ds + ravdress.THINGS + 2 * ravdress.THING_SIZE
+        g.write(third + ravdress.THING_PICTURE, struct.pack("<H", 25))
+        g.write(third + ravdress.THING_SLOT, struct.pack("<H", 4))
+        sources = _Sources()
+        dresser = ravdress.RavDresser(gd, sources, self.path)
+        self.assertEqual(dresser.update(), [25, spare])
+        self.assertEqual(sources.asked, [(300, "fighter"), (305, "mage"), (300, "thief")])
+        with open(self.path, "rb") as f:
+            got = gff.read_gff(f.read())
+        self.assertEqual(got[("BMP ", spare)], bytes([1]) * 10)
+        self.assertEqual(got[("SCMD", spare)], b"s" * 8)
+        self.assertEqual(struct.unpack("<HH", g.read(third + ravdress.THING_PICTURE, 2) + g.read(third + ravdress.THING_SLOT, 2)),
+                         (spare, 0xFFFF))
+        g.write(third + ravdress.THING_PICTURE, struct.pack("<H", 25))  # (the game made the thing anew)
+        self.assertEqual(dresser.update(), [])
+        self.assertEqual(struct.unpack("<H", g.read(third + ravdress.THING_PICTURE, 2))[0], spare)
 
     def test_no_copy(self):
         dresser = ravdress.RavDresser(self._game([0]), _Sources(), self.path + ".none")
@@ -204,8 +239,14 @@ class FilesTests(unittest.TestCase):
             for kind in ("BMP ", "CBMP", "SCMD"):
                 self.assertIn((kind, n), chunks)
             self.assertGreater(room[("BMP ", n)], 0)
-        small = [k for k in chunks if k[0] == "BMP " and k[1] >= ravdress.SMALL_BASE]
+        small = [k for k in chunks if k[0] == "BMP " and ravdress.SMALL_BASE <= k[1] < ravdress.SPARE_BASE]
         self.assertEqual(len(small), 290)  # (every outfit: 13 figures' class combinations)
+        for spare in ravdress.SPARES:  # (each place's spare: room for any figure's dressed pictures and script)
+            for kind in ("BMP ", "CBMP", "SCMD"):
+                self.assertIn((kind, spare), chunks)
+            for kind in ("BMP ", "CBMP"):
+                self.assertGreaterEqual(len(chunks[(kind, spare)]) + room[(kind, spare)],
+                                        max(len(chunks[(kind, n)]) + room[(kind, n)] for n in pictures))
         self.assertIn(("BMP ", ravdress.SMALL_BASE + 0x04), chunks)  # (the human man fighter: group 3)
         for key in small:
             self.assertEqual(struct.unpack_from("<H", chunks[key], 4)[0], 1)  # (frame 0 alone)

@@ -110,9 +110,13 @@ class GameFileTests(unittest.TestCase):
         off, _ = ravager.resources_fixed(self.data, frozenset({ravspells.SKIP}), None, SL)
         without = gff.read_gff(off)
         self.assertNotIn(("DATA", ravspells.GRACE), without)
-        self.assertEqual(set(got) - set(without), set(ravspells.chunks(self.game)))
+        replaced = set(ravspells.sunstroke(self.game))  # (the sequel's own Sunstroke: its record and text Shattered Lands')
+        self.assertEqual(set(got) - set(without), set(ravspells.chunks(self.game)) - replaced)
+        for key in replaced:
+            self.assertNotEqual(got[key], without[key])
+        self.assertEqual(got[("DATA", ravspells.SUNSTROKE)][5:9], bytes((2, 0, 60, 0)))  # (2 rounds a level)
         for key, value in without.items():  # (nothing else changed: the GFFI index grows)
-            if key[0] != "GFFI":
+            if key[0] != "GFFI" and key not in replaced:
                 self.assertEqual(got[key], value, key)
         self.assertEqual(got[("DATA", ravspells.REFLECT)][:4], self.game[("DATA", 19)][:4])
 
