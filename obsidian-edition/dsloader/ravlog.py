@@ -20,6 +20,7 @@ Lands' (dicelog.DiceLog), run with:
 """
 
 import os
+import re
 import struct
 import sys
 import time
@@ -1282,8 +1283,25 @@ class RavGameData(game.GameData):
         if spell in game.POISON_POWERS:  # (the monsters' poison, a Poisoner's: the records' "Mons273" and on)
             return game.POISON_POWERS[spell]
         if 0 <= spell < len(self.spell_names) and self.spell_names[spell]:
-            return self.spell_names[spell]
+            name = self.spell_names[spell]
+            if re.fullmatch(r"Mons\d+", name):  # (the table's own label for a monster's power: "Mons305", a thri-kreen's
+                return self._power_name(spell)    #  paralysing bite, named as SL's are, by what its record does)
+            return name
         return super().spell_name(spell)
+
+    def _power_name(self, spell: int) -> str:
+        """SL's way (game.GameData._power_name), the effect a power puts on taken by its name: the sequel numbers
+        its effects its own way (its Paralyzed 69, SL's 34), and EFFECT_NAMES is the sequel's after attach."""
+        effect = game.EFFECT_NAMES.get(self.power_effect(spell), "").lower()
+        sl = next((n for n, name in SL_EFFECT_NAMES.items() if name.lower() == effect), None) if effect else None
+        dice = self._power_dice(spell)
+        harms = " " in dice.strip(" ()")
+        if sl in game.POWER_EFFECT_NAMES:
+            return game.POWER_EFFECT_NAMES[sl] + (dice if harms else "")
+        if harms:
+            kind = dice.strip(" ()").split(" ", 1)[1].split(",")[0]
+            return f"{game.POWER_KIND_NAMES.get(kind, kind).capitalize()} attack{dice}"
+        return f"special attack {spell}{dice}"
 
     def items_readable(self, creature: int) -> bool:
         """Whether a creature's items read as items: each name in the sequel's list, its type in range."""
