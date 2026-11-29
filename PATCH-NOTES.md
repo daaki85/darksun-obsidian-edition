@@ -232,6 +232,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** A click on a spell's icon on the Effects screen ended it by mistake.
 - **[Fixed]** **Energy Containment** shut out every spell of no damage kind, a heal or Bless as well; a spell of **several shots** (Hold Person and the like) stopped after a shot kept its slot.
 - **[Fixed]** **Extra Hit Points** that renew themselves looked for their renewals in another effect's record, so they lasted too long or not long enough.
+- **[Fixed]** A spell's **area** (Web, Grease, the fogs and clouds, Entangle, the walls, Insect Plague, Quicksand) was laid out with a gap at each square where a creature stood; it is laid over those squares too.
 
 **Fights** (both games, but the people's weapons and armour, a confused member, the fire elementals, a monster's paralysing bite and the music: the sequel hasn't those bugs)
 
@@ -258,7 +259,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 
 - **[Fixed]** In a busy area things stopped being drawn: the game's 300 picture slots are now reused.
 - **[Fixed]** **CHOOSE A SPELL** set its icons off-centre above 15 spells; the Effects screen showed stray charges; magic items stood still in a **shop**.
-- **[Fixed]** A **talk menu** of more than one page paged on from where the last one stopped; the six recent spells' panel greyed a psionic power by the wrong number.
+- **[Fixed]** A **talk menu** of more than one page paged on from where the last one stopped; the six recent spells' panel greyed a psionic power by the wrong number; View Character's **EXP** line lost the space after its colon.
 
 **People and quests** (Shattered Lands; the sequel's own are in the next group)
 

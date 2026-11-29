@@ -1558,7 +1558,7 @@ its damage line (`T14`); for a character with thief levels six **thief skills** 
 **reaction adjustment** (`REAC +4`) and **defensive adjustment** (`DEF -5`); and with
 [ages](#ages-and-magical-aging) the **AGE**. **View Character** gets the saves under the item icons,
 and **MOVE** and **THAC0** beside HP and PSI. For a character of several classes, its experience
-line names the class that goes up next (`EXP:87230 (90000 Pr)`).
+line names the class that goes up next (`EXP: 87230 (90000 Pr)`).
 
 ![The inventory screen's panel in the game: THAC0 and the saves at the top, then Cilla's age; her thief skills (move silently and hide in shadows among them) beside the abilities, her DEX reaction and defensive adjustments, a sling and a long sword](docs/inventory.png)
 

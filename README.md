@@ -84,7 +84,7 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   [OpenDS](https://github.com/VirInvictus/opends) project's notes and fixes to
   the game's scripts; and the list Dark Sun Shattered Lands Enhanced, a rewrite
   of the game, keeps of the original's bugs it reproduces, which gave the leads
-  for seven more ([which, and how each was checked](reports/enhanced-kept-bugs-2026-11-29.md);
+  for nine more ([which, and how each was checked](reports/enhanced-kept-bugs-2026-11-29.md);
   leads only, none of its code or text is used).
 - **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Demihuman Deities*,
   *Player's Option: Combat & Tactics* and *Skills & Powers*, and the

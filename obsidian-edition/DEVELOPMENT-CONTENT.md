@@ -279,7 +279,7 @@ after the `ns_list_` patches):
   STR test (80929h, Diseased) reads the same bitset, so a disease cured at a rest gives STR back
   that rest. Mode 1 (the scripts' rest; never called in DSUN.EXE) still kills the Poisoned
   (its removal, 80808h, comes after the read).
-- **Seven more of the program's bugs**, found from Shattered Lands Enhanced's list of the bugs it keeps and
+- **Nine more of the program's bugs**, found from Shattered Lands Enhanced's list of the bugs it keeps and
   read again in DSUN.EXE ([the report](../reports/enhanced-kept-bugs-2026-11-29.md) has each one's place,
   both games' patches and how it was checked; the comments in `gamepatch.PATCHES` and `ravager.PATCHES` say
   what each changes): a free attack's two questions asked of the combat records' indices, not the handles
@@ -288,9 +288,14 @@ after the `ns_list_` patches):
   (`recent_psionic`, Shattered Lands alone); a talk menu's paging never set back (`menu_page`; the sequel's
   `menu_page_up` and `menu_page_down`); a halfling's +1 with a sling or a thrown weapon (`halfling_range`,
   `halfling_weapon`, `halfling_thrown`; `game.halfling_shot` for the dice logs and the THAC0 shown); Extra
-  Hit Points' renewal reading the record at its own number (`extra_hp_record_*`, Shattered Lands alone); and
+  Hit Points' renewal reading the record at its own number (`extra_hp_record_*`, Shattered Lands alone);
   the thri-kreen bite's race read only for a person (`kreen_bite_race`, `kreen_bite_test`, Shattered Lands
-  alone). Tests: `tests/test_enhanced_fixes.py`, `tests/test_menu_paging.py`. A patch may move a DS offset
+  alone); and two the report had first left, both games: a spell's area, laid out piece by piece, left out
+  each square where a creature stood, its test of the walk map's figure bit asking for 1 where the bit is
+  20h (`area_over_figures`), and a number's label ended a byte early, so View Character's `EXP: ` lost its
+  space (`label_end`). The bugs of the list still left alone, with what a change would have to do to reach
+  each, are [DEVELOPMENT-INTERNALS' list](DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone). Tests:
+  `tests/test_enhanced_fixes.py`, `tests/test_menu_paging.py`. A patch may move a DS offset
   but never an overlay's segment word, which is fixed up as the overlay loads (the sequel's first menu patch
   froze its talk: [the research note](../playtest/RESEARCH-CODE.md)).
 

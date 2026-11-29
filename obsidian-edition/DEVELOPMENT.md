@@ -630,6 +630,9 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
    whose segment `tests/test_dsclog2_room.py` keeps 2 KB short of full ([DSCLOG2's
    segment](DEVELOPMENT-INTERNALS.md#dsclog2s-segment-tail-and-install)). A routine the same in
    both goes in `dos/shared_routines.inc`.
+5. A change near one of [the game's bugs left alone](DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone),
+   or one that could reach one of them, fixes that bug first: the list says, for each, what a change would
+   have to do to reach it.
 
 **A game flag** (state a save keeps): all of 0-807 are in use, so find room first (a flag freed, or
 the save's flags made longer, if the game allows it). Then a module constant, a row in [the flags'

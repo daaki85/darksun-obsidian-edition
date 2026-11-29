@@ -7,7 +7,7 @@
 The patched game mends these whatever the Options tab says. The rules the game got wrong are
 [further down](#rules-it-got-wrong). The script bugs are mended in the
 Loader's copy of the game's scripts; many were found by yuan-ti and the OpenDS project
-([credits](https://github.com/daaki85/darksun-obsidian-edition#credits)). Seven of the program's own bugs were found from the list that
+([credits](https://github.com/daaki85/darksun-obsidian-edition#credits)). Nine of the program's own bugs were found from the list that
 Shattered Lands Enhanced, a rewrite of the game, keeps of the bugs it reproduces on purpose
 ([which, and how each was checked](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/enhanced-kept-bugs-2026-11-29.md));
 their rows say so. How the fixes work:
@@ -161,7 +161,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | A magic item's power on the **Effects screen** (Shadowseeker's Detect Invisibility) | Said "(15 CHARGES)": the game adds an item's power as it does a permanent effect, leaving a stray value in the charges byte, and showed charges unless the spell's own time was permanent | Charges show only for a spell that lasts a number of uses or a timed effect, as Armor's | Fixed, with the charges lines (played: Armor's "(14 CHARGES)", Inertial Barrier's stray 15 not shown) |
 | A **click on a spell's icon** on the Effects screen | Ended the spell, as it ends a psionic power: a stray click lost a spell | Leaves a spell on; a psionic power still ends, as that is how a power is stopped ([spells on the Effects screen](FEATURES.md#spells-on-the-effects-screen)) | Fixed (played) |
 | **CHOOSE A SPELL**'s icons with more than 15 spells on offer (the game's own 4th level has 16; with the new spells the 1st has 18) | The 16th to 18th went in a seventh column on the right while the matching one on the left stayed empty, so the grid sat right of centre | Six to a row, filled row by row and centred ([how](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#choose-a-spells-grid)) | Fixed (played: 17 icons in rows of six, centred) |
-| The **EXP line** on the inventory screen | The label lost its last letter, the space: "EXP:1234" | "EXP: 1234" (found by Shattered Lands Enhanced) | Fixed |
+| The **EXP line** on View Character | The label lost its last letter, the space: "EXP:1234" | "EXP: 1234" (found by Shattered Lands Enhanced) | Fixed |
 | The **six recent spells' panel** | A psionic power in it was greyed out, or not, by asking whether another number could be used: the power plus its icon's place in the pictures | Asks about the power itself (found by Shattered Lands Enhanced) | Not needed: the sequel asks about the power |
 | A **talk menu of more than one page** | Paged on from where the last long menu's paging stopped, so its first page down could skip lines or not move | Each new menu pages from its top (found by Shattered Lands Enhanced; seen in Kurzak's talk) | Fixed: each page up or down starts from the menu's first line shown |
 

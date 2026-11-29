@@ -1025,7 +1025,7 @@ begins or ends something the player would call a quest belongs in its table too.
 
 Bugs of DSUN.EXE that are known but not fixed, because nothing in play reaches them or they don't show
 (Shattered Lands Enhanced's list, checked 2026-11-29:
-[the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/enhanced-kept-bugs-2026-11-29.md)).
+[the report](../reports/enhanced-kept-bugs-2026-11-29.md)).
 The user's ask (2026-11-29): keep them in mind, so that **a change that could reach one fixes it first**.
 The addresses are Shattered Lands'. The sequel is likely alike where nothing says otherwise.
 
