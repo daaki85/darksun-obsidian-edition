@@ -1710,16 +1710,25 @@ tail_far dw far_near_t, 0
 ; call through a word of the part's own (%%to), not by a RET to a pushed address: Dark Sun Recompiled lifts a RET
 ; as the routine's return to its caller, so the pushed-address way sent its game nowhere (2026-11-28: Wake of the
 ; Ravager stopped at the first map loop's WW_TICK there). The word is taken before the call, so a nested far
-; call through the same part (a tail routine's SEG_CALL back into the segment) can't upset it.
+; call through the same part (a tail routine's SEG_CALL back into the segment) can't upset it. The word an
+; interrupted FAR_NEAR had set is kept in the routine's own stack word (TAIL_CALL's RET 2 drops it) and given
+; back after: the timer's LABEL_STAMP calls the tail's LABEL_PUT through here, and a tick between the word's
+; setting and the call would send the interrupted call to LABEL_PUT (2026-11-29). Flags kept after.
 %macro FAR_NEAR 0
         push bp
         mov bp, sp
         push ax
         mov ax, [bp + 8]
-        mov [cs:%%to], ax
+        xchg ax, [cs:%%to]              ; (one instruction: an interrupt sees the word set or as it was)
+        mov [bp + 8], ax
         pop ax
         pop bp
         call [cs:%%to]
+        push bp
+        mov bp, sp
+        push word [bp + 8]
+        pop word [cs:%%to]
+        pop bp
         retf
 %%to    dw 0
 %endmacro
@@ -19701,7 +19710,8 @@ label_stamp:
 .some:  cmp byte [cs:vga_busy], 0
         jne .none
         mov byte [cs:lbl_busy], 1
-        pusha
+        pushad                          ; (all 32 bits: LP_VROW and LABEL_PUT use EAX and ECX, and the timer
+                                        ;   runs this under game code that keeps longs in them, 2026-11-29)
         push ds
         push es
         call on_map
@@ -19749,7 +19759,7 @@ label_stamp:
         call vga_restore
 .out:   pop es
         pop ds
-        popa
+        popad
         pop fs
         mov byte [cs:lbl_busy], 0
         ret

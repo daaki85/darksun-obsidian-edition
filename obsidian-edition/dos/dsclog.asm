@@ -24936,7 +24936,8 @@ label_stamp:
         pop fs
         ret                             ; (no label in any slot: nothing to put, nor to place)
 .some:  mov byte [cs:lbl_busy], 1
-        pusha
+        pushad                          ; (all 32 bits: LP_VROW and LABEL_PUT use EAX and ECX, and the timer
+                                        ;   runs this under game code that keeps longs in them, 2026-11-29)
         push ds
         push es
         call on_map
@@ -24987,7 +24988,7 @@ label_stamp:
         call vga_restore
 .out:   pop es
         pop ds
-        popa
+        popad
         mov byte [cs:lbl_busy], 0
         pop fs
 .ret:   ret

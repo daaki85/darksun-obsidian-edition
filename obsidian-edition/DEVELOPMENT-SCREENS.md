@@ -1909,6 +1909,7 @@ and [the engine's own log](../playtest/logs/2026-11-19-dosbox-x-engine.md)):
 | `[dos] ems=false`, `xms=true`, `umb=true` | as on 0.74 ([EMS off](DEVELOPMENT-INTERNALS.md#ems-off)) |
 | `[dos] umb end=FBFF`, with `[dosbox] rom bios allocation max=16` and `rom bios minimum size=16` | upper memory ends at EFFFh (the BIOS takes F000h up): 48 KB less for DSCLOG (free upper memory 16,368 bytes in place of 65,520 in `fountain-user`). `umb end` past EFFFh without the two BIOS lines turns upper memory off ([the log](../playtest/logs/2026-11-25-dosbox-x-upper-memory.md)) |
 | `[sdl] autolock=true`, `middle_unlock=none`, `clip_mouse_button=none`, `autolock_feedback=none` | the middle button unlocks the mouse and the right one is DOSBox-X's clipboard: no map drag |
+| `[sdl] mouse_wheel_key=0` | each turn of the mouse wheel is an up or down arrow key to the game (DOSBox-X's default, -1): the wheel walked the party, in both games (2026-11-29) |
 | `[sdl] sensitivity=N,N` (100 over the window's scale, across and down) | one number alone is across only: in a Triple window the pointer went three times too fast down the screen (60 of the hand's pixels moved it 48 game pixels; 16 on 0.74 and with both) |
 | `[render] doublescan=false`, `aspect=true` | the 320x200 mode handed on as 640x400: a window twice the size asked for |
 | `[sdl] showmenu=false`, and `-nomenu` | DOSBox-X's menu bar makes the window taller than the picture |

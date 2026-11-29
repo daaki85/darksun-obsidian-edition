@@ -544,6 +544,14 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   DOSBox-X had gone). The mouse is let go with Ctrl+F10 (`xdotool key --window $W ctrl+F10`)
   before clicking in the Loader's window on the same display, and taken again by a click in the
   game's.
+- **The mouse wheel in a DOSBox-X game**: `xdotool click --window $W 4` (5 down) is a notch up. With
+  DOSBox-X's default `mouse_wheel_key=-1` each notch reached the game as an up arrow and walked the
+  party; the Loader's `mouse_wheel_key=0` stops it (logs/2026-11-29-wheel-no-move.md). A middle
+  drag for the map: `xdotool mousedown 2`, `mousemove_relative`, `mouseup 2`.
+- **A quick DOSBox-X check without a 2025 build** (no memory file, so no dice log or live.py tools):
+  Ubuntu's `apt-get install dosbox-x` (2024.03.01) and a `dosbox` wrapper first in `PATH` that
+  `exec`s it with the conf and `-set "sdl NAME=VALUE"` lines (`-nomenu -fastlaunch`): `ravload.sh`
+  then loads a sequel save in DOSBox-X as it does in 0.74 (its pid kept, so `rav.pid` is right).
 - **An autosave or a quick save in a DOSBox-X game**: `start_dosboxx.sh` writes `autosave` and
   `quick_save` false; set them true in `obsidian-edition/settings.json` after it and restart the
   dice log alone (kill `dice.pid`'s pid, then `python3 -u -m dsloader dicelog --pid $(cat
@@ -1114,6 +1122,12 @@ of its own beside the shared one**: its own display and work folder, never `:55`
    it again. **In Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md) a Tab + Return
    loop must press Q and then E to end a member's turn (Q alone leaves END MOVE up), and
    `ravfight.py fight` doesn't reach foes inside a building (the walk to them stops at the door): `ravfight.py tabfight` is that loop and does.
+   **A fight that dies only with the dice log attached** (2026-11-29, logs/2026-11-29-ravager-dicelog-crash.md):
+   play it twice the same way, once with the dice log and once without (`ravfight.py fight` drives the party's
+   turns the same each time; Computer Control's icons often didn't take), and watch the game's data
+   segment's Borland signature (DS:4), the BIOS clock (0:46Ch) and DOSBox's pid every 2 s: "SIG MOVED",
+   "CLOCK STOPPED" or "GONE" tell the kind of fault and when. Then leave the dice log's steps out until the
+   fault goes (ravdice.py's `RavDiceLog.PASS`): there it was the labels, i.e. the helper's timer work.
    **`fountain-user`'s ambush needs Pehtucl's speech clicked away first** (2026-11-26): loaded, the
    speech box is up with `fight_on` 0 and fightout.sh says NO FIGHT ON; `msgbox.sh` only reports the
    box. Five clicks on it (`click.py 160 30 left`, 3 s apart) start the fight (`fight_on 1`).

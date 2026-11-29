@@ -1777,21 +1777,45 @@ def mod_type(sl_type: int) -> int:
     return GAME_TYPES + sl_type - game.GAME_TYPES
 
 
-# The sequel's melee daggers (its stone 37 and obsidian 72) for air clerics too, as Shattered Lands' Loader gives
-# every dagger the air cleric's bit (itemtables.TYPE_FIXES): an air cleric's sphere allows daggers (restrict.py,
-# DSCLOG2's SPHERE_ALLOWS), but the sequel's own lists let it use no melee weapon at all, so its starting
-# obsidian dagger (startgear's, as SL's) was refused. A type's classes are its word at +0Ch, the air cleric's bit 1.
-AIR_DAGGER_TYPES, TYPE_CLASSES, AIR_CLERIC_BIT = (37, 72), 0x0C, 1
-# The sequel's polearm (type 80, its only one) for Shattered Lands' classes too: SSI's list (154Ch) leaves
-# out the fighter and the ranger, so a Myrmidon, whose second weapon spec is the polearm, could use none in the
-# sequel (the kit sweep, 2026-11-28); Shattered Lands' polearms (types 19, 111) have 167Ah. Or-ed in, so no class
-# loses it.
-POLEARM_TYPE, POLEARM_CLASSES = 80, 0x167A
+# The sequel's plain weapons' class lists (a type's word at +0Ch, one bit a class: the air, earth, fire and water
+# cleric 1, 2, 4, 8, the druid 10h, fighter 20h, gladiator 40h, preserver 80h, psionicist 100h, ranger 200h, thief
+# 400h) made Shattered Lands' (the user's: as it works in SL is how it should work in the sequel): each that of SL's
+# plain type of the same kind and material (Shattered Lands' Loader's own records and fixes, itemtables.TYPE_FIXES:
+# every dagger the air cleric's). SSI's differ in places: the obsidian axe (48) a gladiator's alone, the gythka no
+# air cleric's, the staff sling a water cleric's and no preserver's, the polearm no fighter's or ranger's (so a
+# Myrmidon, whose second weapon spec is the polearm, could use none: the kit sweep, 2026-11-28), the stone dagger
+# no air cleric's or druid's (so an air cleric's starting obsidian dagger was refused). The kit thread's list,
+# then the rest compared by kind and material against SL's (2026-11-29). Those with no plain type of SL's of the
+# same kind and material keep SSI's: the wooden long sword (16), the obsidian mace (74), the crystal sword (35);
+# and the sequel's own named blades (Flameblade 47, Magma blade 69). Those already as SL's (the metal long sword 97,
+# the club, pick, quarterstaff, chatkcha, bow and sling) aren't listed. Set, not or-ed: a class SL's type refuses is
+# refused in the sequel too. test_ravfirstweapon checks each against SL's own file.
+SL_CLASSES = {
+    37: 0x1FF3, 72: 0x1FF7, 99: 0x1FF3,  # the stone, obsidian and metal daggers (SL's 33, 17, 124)
+    73: 0x167E,  # the obsidian long sword (SL's 45)
+    67: 0x167A,  # the bone mace (SL's 20)
+    8: 0x177A, 48: 0x177E,  # the metal and obsidian axes (SL's 22, 121)
+    51: 0x166E,  # the obsidian great axe (SL's 138)
+    80: 0x167A,  # the polearm, of bone (SL's 19, 111)
+    52: 0x177B,  # the gythka (SL's)
+    24: 0x167B,  # the cahulaks, of bone (SL's 21)
+    98: 0x1EF1,  # the staff sling (SL's 0)
+    101: 0x166E,  # the obsidian two-handed sword (SL's 148)
+    61: 0x167A,  # the stone lotulis (SL's 149)
+    39: 0x1040, 100: 0x1040,  # the double spear and the trikal (SL's 150, 151)
+    59: 0x127F,  # the obsidian javelin (SL's 152)
+    38: 0x1FFB, 43: 0x1FFB,  # the darts (SL's 153; its one darts type)
+}
+TYPE_CLASSES = 0x0C
 
 
-def class_bits(kind: int) -> int:
-    """The classes the Loader adds to the sequel's item type KIND (its word at TYPE_CLASSES): 0 for most."""
-    return (AIR_CLERIC_BIT if kind in AIR_DAGGER_TYPES else 0) | (POLEARM_CLASSES if kind == POLEARM_TYPE else 0)
+def _sl_classes(record: bytes, kind: int) -> bytes:
+    """RECORD (the sequel's type KIND, or an object's copy of it) with Shattered Lands' class list (SL_CLASSES)."""
+    if kind not in SL_CLASSES or len(record) != TYPE_SIZE:
+        return record
+    out = bytearray(record)
+    struct.pack_into("<H", out, TYPE_CLASSES, SL_CLASSES[kind])
+    return bytes(out)
 
 
 # The sequel's item types' weights (the type's +2: SL's word +4, tenths of a pound; one byte, so 255 at most). The
@@ -1898,22 +1922,13 @@ def _weighted_copy(record: bytes, kind: int) -> bytes:
         return record  # (a copy that isn't SSI's record, a transfer's of another table: left as it is)
 
 
-def _air_dagger(record: bytes, kind: int) -> bytes:
-    """RECORD with the classes class_bits adds (the daggers' air cleric, the polearm's fighter and ranger)."""
-    if not class_bits(kind) or len(record) != TYPE_SIZE:
-        return record
-    out = bytearray(record)
-    struct.pack_into("<H", out, TYPE_CLASSES, struct.unpack_from("<H", out, TYPE_CLASSES)[0] | class_bits(kind))
-    return bytes(out)
-
-
 def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True, ranges: bool = False,
                      materials: bool = False) -> gff.Chunks:
     """CHUNKS' RDFF chunks whose copies of a type (TYPE_KIND_RECORD, the type's number its own) RAV_WEIGHTS
     (with WEIGHTS), RAV_RANGES (with RANGES) or RAV_MATERIALS (with MATERIALS) changes, with the Loader's
     weight, range and material: they are kept in
     step with ALL 4, which the game's checks read. AIR (the mod's types on: mod_types_table) gives the
-    copies of the daggers the air cleric's bit too, as ALL 4."""
+    copies of the plain weapons Shattered Lands' class lists too (SL_CLASSES), as ALL 4."""
     from . import dataitems
     out: gff.Chunks = {}
     for key, chunk in chunks.items():
@@ -1927,7 +1942,7 @@ def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True,
             data = _weighted_copy(r.data, r.number) if weights else r.data
             data = ranged(data, r.number) if ranges else data
             data = materialled(data, r.number) if materials else data
-            return r._replace(data=_air_dagger(data, r.number) if air else data)
+            return r._replace(data=_sl_classes(data, r.number) if air else data)
         new = [fixed(r) if r.kind == TYPE_KIND_RECORD and r.number < GAME_TYPES else r for r in recs]
         if new != recs:
             out[key] = dataitems.chunk(new, end)
@@ -1978,14 +1993,13 @@ def retyped_objects(chunks: gff.Chunks) -> gff.Chunks:
 
 
 def mod_types_table(types: bytes) -> bytes:
-    """The sequel's type table TYPES (ALL 4), its daggers the air clerics' too (AIR_DAGGER_TYPES), its polearm
-    Shattered Lands' classes too (POLEARM_CLASSES), with the
+    """The sequel's type table TYPES (ALL 4), its plain weapons' class lists Shattered Lands' (SL_CLASSES), with the
     mod's after it."""
     from . import npcitems
     out = bytearray(types)
-    for t in AIR_DAGGER_TYPES + (POLEARM_TYPE,):
+    for t in SL_CLASSES:
         if (t + 1) * TYPE_SIZE <= len(out):
-            out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _air_dagger(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
+            out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _sl_classes(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
     return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS)
 
 
