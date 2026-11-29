@@ -62,7 +62,7 @@ Releases, newest first (2.12.0 and older in the archive):
 **Docs: the online manual from `obsidian-edition`, and the sequel's items as deep as Shattered Lands'** (branch
 `claude/ravager-items-creatures-manual`). The online manual was built from `main` (26 November: no Wake of the
 Ravager page, items or creatures); `.github/workflows/pages.yml` now publishes it from `obsidian-edition` on every
-push (Pages' source set to GitHub Actions). ITEMS gains the sequel's magic weapons by weapon spec and its plain
+push (Pages' source set to GitHub Actions), its links to GitHub read from that branch too, not the release's tag. ITEMS gains the sequel's magic weapons by weapon spec and its plain
 armour's AC, as Shattered Lands' lists have.
 
 **Docs: the manual caught up with 2026-11-29's changes** (branch `claude/manual-tonights-changes`). FEATURES'
