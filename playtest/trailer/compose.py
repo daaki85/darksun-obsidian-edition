@@ -20,16 +20,48 @@ def run(cmd):
         print(' '.join(cmd)); print(r.stderr[-3000:]); sys.exit(1)
 
 
-def game_chain(src_label, rav, crop=None):
+MODE = os.environ.get('TRAILER_MODE', 'crt')   # crt: 4:3 as on a monitor; exact: square pixels, 5x
+
+
+def size_of(path):
+    w, h = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries',
+                                    'stream=width,height', '-of', 'csv=p=0', path]).decode().split(',')
+    return int(w), int(h)
+
+
+def game_pixels(path):
+    """filter text turning a raw clip back into the game's own 320x200 pixels: DOSBox's 320x240 window
+    repeats every sixth row (5, 11, 17...), so row Y is the window's floor(1.2 Y); the sequel's 640x480 grab
+    is each pixel twice across and 2.4 times down."""
+    w, h = size_of(path)
+    if (w, h) == (640, 480):
+        e = 'p(2*X,floor((Y+0.5)*2.4))'
+    elif (w, h) == (320, 240):
+        e = 'p(X,floor(Y*1.2))'
+    else:
+        raise ValueError(path)
+    return f"format=gbrp,geq=r='r_{e}':g='g_{e}':b='b_{e}'".replace("r_p(", "r(").replace("g_p(", "g(").replace("b_p(", "b(") + ',crop=320:200:0:0,'
+
+
+def to_screen(w, h):
+    """filter text: 320x200 game pixels -> W x H (4:3 in crt mode): whole pixels across, the height
+    stretched smoothly (crt), or whole pixels both ways (exact)."""
+    if MODE == 'exact':
+        return f'scale={w}:{h}:flags=neighbor'
+    return f'scale={w}:{h * 5 // 6}:flags=neighbor,scale={w}:{h}:flags=bicubic'
+
+
+def game_chain(src_label, path, crop=None):
     """filter text: a raw game clip -> 1920x1080 with the blurred pillars. CROP [x, y, w, h] (4:3, in
     the 320x240 picture): that part only, a close-up."""
-    pre = 'scale=320:240:flags=neighbor,' if rav else ''
+    pre = game_pixels(path)
     if crop:
-        pre += 'crop=%d:%d:%d:%d,scale=320:240:flags=neighbor,' % (crop[2], crop[3], crop[0], crop[1])
+        pre += 'crop=%d:%d:%d:%d,scale=320:200:flags=neighbor,' % (crop[2], round(crop[3] / 1.2), crop[0], round(crop[1] / 1.2))
+    fw, fh, ox, oy = (1600, 1000, 160, 40) if MODE == 'exact' else (1280, 960, 320, 60)
     return (f'[{src_label}]{pre}setsar=1,split[a][b];'
             f'[a]scale=1920:1440:flags=bilinear,crop=1920:1080,gblur=sigma=24,eq=brightness=-0.32:saturation=0.55[bg];'
-            f'[b]scale=1280:960:flags=neighbor[fg];'
-            f'[bg][fg]overlay=320:60[v0]')
+            f'[b]{to_screen(fw, fh)}[fg];'
+            f'[bg][fg]overlay={ox}:{oy}[v0]')
 
 
 def caption_png(name, lines, pos):
@@ -50,7 +82,7 @@ def segment(i, s):
     inputs = []
     if kind == 'game':
         inputs += ['-ss', str(s['at']), '-t', str(dur), '-i', f"{RAW}/{s['src']}"]
-        f = game_chain('0:v', s.get('rav', False), s.get('crop'))
+        f = game_chain('0:v', f"{RAW}/{s['src']}", s.get('crop'))
     elif kind == 'split':
         inputs += ['-ss', str(s['at_a']), '-t', str(dur), '-i', f"{RAW}/{s['a']}",
                    '-ss', str(s['at_b']), '-t', str(dur), '-i', f"{RAW}/{s['b']}"]
@@ -65,7 +97,7 @@ def segment(i, s):
             img.save(lab)
         inputs += ['-loop', '1', '-t', str(dur), '-i', lab]
         f = ('color=c=0x0c0a09:s=1920x1080:r=60[bg];'
-             '[0:v]setsar=1,scale=948:711:flags=neighbor[l];[1:v]setsar=1,scale=948:711:flags=neighbor[r];'
+             f'[0:v]{game_pixels(RAW + "/" + s["a"])}setsar=1,{to_screen(948, 711)}[l];[1:v]{game_pixels(RAW + "/" + s["b"])}setsar=1,{to_screen(948, 711)}[r];'
              '[bg][l]overlay=6:195:shortest=1[t1];[t1][r]overlay=966:195[t2];[t2][2:v]overlay=0:0[v0]')
     elif kind == 'ui':
         inputs += ['-ss', str(s['at']), '-t', str(dur), '-i', f"{RAW}/{s['src']}"]

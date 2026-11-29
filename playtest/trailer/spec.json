@@ -236,11 +236,16 @@
    "caps": [
     {
      "lines": [
-      "The sequel's weapons, new in Shattered Lands:",
-      "lotulis, trikal, double spear, great sword, javelin, darts."
+      "Weapon specialization, now with the sequel's six weapons."
      ],
-     "pos": "bottom"
+     "pos": "top"
     }
+   ],
+   "crop": [
+    20,
+    10,
+    280,
+    210
    ]
   },
   {
@@ -333,16 +338,10 @@
    "at": 1.2,
    "dur": 10.0,
    "speed": 1.6,
-   "crop": [
-    70,
-    50,
-    180,
-    135
-   ],
    "caps": [
     {
      "lines": [
-      "Choose your psionic powers when you make a character."
+      "Pick your psionic powers at creation."
      ]
     }
    ]
