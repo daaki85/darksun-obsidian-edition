@@ -161,6 +161,16 @@ Lands figures hardly shown, scenes that didn't show their feature well.
 - **The music** (`trailer/bed.sh`): v6 jumped about 7 dB from Track02 (about -21 dB mean) into RES 12 (about -14)
   over a short fade. Now each piece is levelled (CIN +2.5 dB, Track02 0, RES 12 -3), with 3-4 s crossfades, and
   Track02 comes back from 8 s under the Ravager section (a 5 s crossfade) instead of RES 12 restarting.
+- **Even pixel rows** (the user's note: the speech box's letters looked uneven). DOSBox's 320x240 window repeats every
+  sixth row (rows 5, 11, 17...), and scaling that 4x kept the uneven rows, which shimmer once the video is scaled down.
+  `compose.py` now takes every clip back to the game's own 320x200 first (`geq` picking the window's row floor(1.2 Y);
+  the sequel's 640x480 grab every second column and row floor((Y+0.5)*2.4)), then 4x whole pixels across and the
+  height stretched to 4:3 smoothly (1280x800 nearest, then 1280x960 bicubic). `TRAILER_MODE=exact` gives square
+  pixels instead (1600x1000). Players see 4:3: GOG's DOSBox and the Loader both set `aspect=true`. The game's own
+  font draws W like an H with a bar: that is in the game. `crop` stays in 320x240 numbers.
+- The weapon-window and psionic shots: close crops read as too zoomed (the user); the weapon window at a light crop
+  (280x210) with one line on top, the psionic picks uncropped. The powers window opens over the weapon window: the
+  game draws it there.
 
 ## Water
 
