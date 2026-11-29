@@ -422,10 +422,10 @@ MAGIC_TYPES = frozenset((game.SPEED_BOOTS_TYPE, game.ELVEN_CLOAK_TYPE, game.ELVE
                          game.BACK_GIRDLE_TYPE, game.URNST_GIRDLE_TYPE, game.MR_AMULET_TYPE))
 
 
-def _magic(item) -> bool:
-    """A plus or a power, or one of MAGIC_TYPES."""
+def _magic(item, kind: int) -> bool:
+    """A plus or a power, or KIND (the item's Shattered Lands type) one of MAGIC_TYPES."""
     return struct.unpack("b", item[game.ITEM_PLUS:game.ITEM_PLUS + 1])[0] > 0 or bool(item[game.ITEM_POWER]) \
-        or struct.unpack_from("<H", item, game.ITEM_TYPE)[0] in MAGIC_TYPES
+        or kind in MAGIC_TYPES
 
 
 def item_glow(chunks, item) -> int:
@@ -446,38 +446,55 @@ def item_glow(chunks, item) -> int:
 
 
 def worn(gd: GameData, member: int, chunks=None) -> Tuple[Dict[str, Tuple[int, ...]], Tuple[int, ...]]:
-    """What a party member wears, as spritegear takes it: ({place: (item type, material[, name])},
-    armour), the name for one of the Loader's weapons spritegear colours as its icon, else MAGIC for
-    any other with a plus or a power (its edge glints); a magic piece of armour's type with
-    MAGIC_ARMOUR added (it glints too). With the objects file's CHUNKS, each glows in the colours
-    nearest its icon's (item_glow: a 4th element, or GLOW_SHIFT's bits); without, the fire's."""
+    """What a party member wears, as spritegear takes it (worn_gear's), each item's type its own and its
+    material its type record's. With the objects file's CHUNKS, each magic one glows in the colours nearest
+    its icon's (item_glow); without, the fire's. One of the Loader's weapons spritegear colours as its icon
+    has its name (icons.which)."""
     from .icons import which
+
+    def read(item, typ):
+        return (struct.unpack_from("<H", item, game.ITEM_TYPE)[0],
+                typ[0x08] & 0x0F if len(typ) == game.ITEM_TYPE_SIZE else 4)
+    glow = (lambda item: item_glow(chunks, item)) if chunks is not None else (lambda item: sg.FIRE_GLOW)
+    return worn_gear(gd._worn(member), read, glow, which)
+
+
+def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda item: None) \
+        -> Tuple[Dict[str, Tuple[int, ...]], Tuple[int, ...]]:
+    """ITEMS (GameData._worn's: index, item, type record) as spritegear takes them, the rule both games'
+    figures share (ravdress.worn the sequel's): ({place: (Shattered Lands type, material[, name], glow)},
+    armour). READ(item, type record): the item's (Shattered Lands type, material), None for one not drawn;
+    GLOW(item): the glow of a magic one (spritegear.GLOWS); SPECIAL(item): the name of one of the Loader's
+    weapons spritegear colours as its icon (spritegear.BLADE_COLOURS), else None. A magic thing (a plus, a
+    power, one of MAGIC_TYPES or a spell's weapon) is MAGIC in a hand (its edge glints) and its armour type
+    has MAGIC_ARMOUR and GLOW_SHIFT's bits; the quiver without arrows is left out."""
+    from .quiver import count
     from .robes import VEILED_PLUS
     gear: Dict[str, Tuple[int, ...]] = {}
     armour: List[int] = []
-    for _, item, typ in gd._worn(member):
+    for _, item, typ in items:
         slot = item[game.ITEM_SLOT]
         if slot >= len(game.EQUIP_SLOTS):
             continue
         name = game.EQUIP_SLOTS[slot]
-        kind = struct.unpack_from("<H", item, game.ITEM_TYPE)[0]
-        if name == "ammo" and kind == 62:
-            from .quiver import count
-            if not count(item):
-                continue
-        material = typ[0x08] & 0x0F if len(typ) == game.ITEM_TYPE_SIZE else 4
-        magic = _magic(item) or kind in sg.SPELL_WEAPONS  # (Shillelagh's no plus, but a spell's)
-        glow = item_glow(chunks, item) if magic and chunks is not None else sg.FIRE_GLOW
+        mapped = read(item, typ)
+        if mapped is None:
+            continue
+        kind, material = mapped
+        if name == "ammo" and kind == 62 and not count(item):
+            continue
+        magic = _magic(item, kind) or kind in sg.SPELL_WEAPONS  # (Shillelagh's no plus, but a spell's)
+        shine = glow(item) if magic else sg.FIRE_GLOW
         if name in ARMOUR_SLOTS:
             if kind == game.ROBE_TYPE and VEILED_PLUS <= item[game.ITEM_PLUS] < 128:
                 kind |= sg.VEILED_DYE
-            armour.append(kind | (sg.MAGIC_ARMOUR | glow << sg.GLOW_SHIFT if magic else 0))
+            armour.append(kind | (sg.MAGIC_ARMOUR | shine << sg.GLOW_SHIFT if magic else 0))
         elif name in HANDS:
-            special = which(bytes(item))
-            if special in sg.BLADE_COLOURS:
-                gear[HANDS[name]] = (kind, material, special, glow)
+            named = special(bytes(item))
+            if named in sg.BLADE_COLOURS:
+                gear[HANDS[name]] = (kind, material, named, shine)
             elif magic:
-                gear[HANDS[name]] = (kind, material, sg.MAGIC, glow)  # (its edge glints: spritegear.GLOWS)
+                gear[HANDS[name]] = (kind, material, sg.MAGIC, shine)  # (its edge glints: spritegear.GLOWS)
             else:
                 gear[HANDS[name]] = (kind, material)
     return gear, tuple(sorted(armour))

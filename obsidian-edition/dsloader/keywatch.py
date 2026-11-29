@@ -33,8 +33,9 @@ class KeyWatch:
         self._seen: dict = {}  # a key's last sighting (the time), for HELD
 
     def forget(self) -> None:
-        """Another game, or a game started again: nothing known of its buffer."""
+        """Another game, or a game started again: nothing known of its buffer, nor of a key held."""
         self._tail = None
+        self._seen = {}
 
     def pressed(self, guest, keys, now: float) -> bool:
         """Whether one of KEYS was newly pressed since the last look: once a press however long the

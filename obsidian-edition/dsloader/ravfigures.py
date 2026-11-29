@@ -30,7 +30,7 @@ import json
 import os
 import struct
 import zipfile
-from typing import Dict, List, Optional, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
 from . import gff
 
@@ -106,18 +106,6 @@ ASSEMBLIES = (
 )
 
 
-# Keep wall-side art in its original drawing order. Both pieces of the Tyr bed must move together.
-# Each record gives the object, picture, original drawing offset and approved packed picture digest.
-JAR_PILE_DIGEST = "072f408f7c03d584ea2d0ca8f374da4cc0f3c2e3bb4b9abdd644137febe7a956"
-WALL_FIXTURES = (
-    (23, ((9247, 524, (19, 45), "5f728689b3362473350542256b83a8f0bce18ea245c245696deb22b1fbda140a"),
-          (9259, 525, (19, 28), "3aad649e28807abe9c74ba779050ce82be758d9c2ac5b2ea99b9254a3f878e29"))),
-    (19, ((9589, 3793, (20, 6), "a18e11ac9dd2878518643f67ff469e79469a21f0480f269dcafed91d8cf6f4f7"),)),
-    (13, ((11864, 3554, (29, 35), JAR_PILE_DIGEST),)),
-    (13, ((9640, 3554, (29, 35), JAR_PILE_DIGEST),)),
-)
-
-
 class FigureError(Exception):
     pass
 
@@ -164,6 +152,89 @@ def _for(name: str, chunks: gff.Chunks, data: dict) -> gff.Chunks:
     return dict(got)
 
 
+class OffsetMend(NamedTuple):
+    """An object whose drawing offset (OJFF +2, +4) goes from ANCHOR to TO once its picture is the mod's: the
+    game's record (its picture PICTURE, its offset ANCHOR) and ART(chunks, out), what the import made of the
+    picture, say so (else, or if the object is moved by DATA, it is left)."""
+    obj: int
+    picture: int
+    anchor: Tuple[int, int]
+    to: Tuple[int, int]
+    art: Callable[[gff.Chunks, gff.Chunks], bool]
+
+
+def _still(picture: int) -> Callable[[gff.Chunks, gff.Chunks], bool]:
+    """No script for PICTURE in the game's file or the import's (a script places its own frames)."""
+    return lambda chunks, out: ("SCMD", picture) not in chunks and ("SCMD", picture) not in out
+
+
+def _made_as(picture: int, make: Callable[[gff.Chunks, gff.Chunks], Optional[bytes]]):
+    """PICTURE in the import, and the drawing MAKE(chunks, out) gives (the art the offset was measured on)."""
+    return lambda chunks, out: ("BMP ", picture) in out and out[("BMP ", picture)] == make(chunks, out)
+
+
+def _digest(picture: int, digest: str):
+    """PICTURE in the import the approved drawing (its packed bytes' SHA-256)."""
+    return lambda chunks, out: hashlib.sha256(out.get(("BMP ", picture), b"")).hexdigest() == digest
+
+
+def _all(*tests):
+    return lambda chunks, out: all(t(chunks, out) for t in tests)
+
+
+def _risen(obj: int, picture: int, anchor: Tuple[int, int], rise: int, digest: str) -> OffsetMend:
+    """Wall-side art kept in its drawing order: its offset's y RISE more, the approved DIGEST's drawing."""
+    return OffsetMend(obj, picture, anchor, (anchor[0], anchor[1] + rise),
+                      _all(_still(picture), _digest(picture, digest)))
+
+
+# Each group's objects are moved together or not at all (both pieces of the Tyr bed).
+# - GPL 256 replaces seated Tantris with the empty throne from Limbo at the tile centre. His floor point is
+#   eight pixels northwest of that centre. His frame anchor is (29, 50).
+# - Tyr's tavernkeeper (object 150, picture 2778, his one placement, at (1768, 1047)) stands behind his table
+#   (1778, 1068). The stock figure was tall and the table hid his legs; the redrawn one is Shattered Lands'
+#   size and stood clear of it. His offset's y less KEEPER_DROP draws him that much lower, his place (and so
+#   his depth: the table is still drawn over him) as it was (the owner's ask, 2026-11-29). A region the game
+#   has loaded keeps the offset it took: a save made in Tyr shows him as before. (His picture has a script.)
+# - Releasing Kovar replaces object 191 at (224, 1119) with the shackles at the centre of his tile,
+#   (232, 1112): the wall plates kept at their old position.
+# - The artisan stands at (82, 164). GPL 58 places her empty loom at the tile centre (88, 168).
+# - Wall-side beds in Tyr and the Alliance, and the wall-side storage piles: their original drawing order.
+JAR_PILE_DIGEST = "072f408f7c03d584ea2d0ca8f374da4cc0f3c2e3bb4b9abdd644137febe7a956"
+OFFSET_MENDS: Tuple[Tuple[OffsetMend, ...], ...] = (
+    (OffsetMend(3530, 789, (0, 0), (37, 58),
+                _all(_still(789), _made_as(789, lambda c, o: lowered_furniture(c[("BMP ", 789)])
+                                           if ("BMP ", 789) in c else None))),),
+    (OffsetMend(KEEPER_OBJECT, KEEPER_PICTURE, KEEPER_ANCHOR, (KEEPER_ANCHOR[0], KEEPER_ANCHOR[1] - KEEPER_DROP),
+                lambda c, o: ("BMP ", KEEPER_PICTURE) in o),),
+    (OffsetMend(1017, 3542, (31, 52), (39, 45),
+                _all(_still(3542), lambda c, o: ("BMP ", 1617) in o and ("BMP ", 3542) in c
+                     and ("BMP ", 3542) not in o)),),
+    (OffsetMend(3249, 2465, (14, 54), (26, 59), _all(_still(2465), _made_as(2465, lambda c, o: _empty_loom(c, o)))),),
+    (_risen(9247, 524, (19, 45), 23, "5f728689b3362473350542256b83a8f0bce18ea245c245696deb22b1fbda140a"),
+     _risen(9259, 525, (19, 28), 23, "3aad649e28807abe9c74ba779050ce82be758d9c2ac5b2ea99b9254a3f878e29")),
+    (_risen(9589, 3793, (20, 6), 19, "a18e11ac9dd2878518643f67ff469e79469a21f0480f269dcafed91d8cf6f4f7"),),
+    (_risen(11864, 3554, (29, 35), 13, JAR_PILE_DIGEST),),
+    (_risen(9640, 3554, (29, 35), 13, JAR_PILE_DIGEST),),
+)
+
+
+def _offsets_mended(group: Tuple[OffsetMend, ...], chunks: gff.Chunks, out: gff.Chunks) -> gff.Chunks:
+    """GROUP's records (from CHUNKS, the copy's so far) with their new offsets: all of them, or none if one
+    isn't the game's (moved by DATA, another picture or offset) or its art isn't the mod's (OUT so far)."""
+    mended = {}
+    for m in group:
+        key = ("OJFF", m.obj)
+        record = chunks.get(key, b"")
+        if (key in out or len(record) < PICTURE + 2 or struct.unpack_from("<H", record, PICTURE)[0] != m.picture
+                or struct.unpack_from("<hh", record, 2) != m.anchor or not m.art(chunks, out)):
+            return {}
+        rec = bytearray(record)
+        struct.pack_into("<hh", rec, 2, *m.to)
+        mended[key] = bytes(rec)
+    return mended
+
+
 def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks:
     """The chunks DATA gives OBJEX.GFF's copy: its pictures, and each moved object's record (from CHUNKS,
     the copy's so far) pointing at its new picture, if the game gives it the old one (else left); none
@@ -181,71 +252,8 @@ def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks
             rec = bytearray(rec)
             struct.pack_into("<H", rec, PICTURE, new)
             out[("OJFF", obj)] = bytes(rec)
-    # GPL 256 replaces seated Tantris with the empty throne from Limbo at the tile centre.
-    # His floor point is eight pixels northwest of that centre. His frame anchor is (29, 50).
-    throne = ("OJFF", 3530)
-    record = chunks.get(throne, b"")
-    picture = ("BMP ", 789)
-    if (len(record) >= PICTURE + 2 and struct.unpack_from("<H", record, PICTURE)[0] == 789
-            and struct.unpack_from("<hh", record, 2) == (0, 0)
-            and picture in chunks and picture in out
-            and ("SCMD", 789) not in chunks and ("SCMD", 789) not in out
-            and out[picture] == lowered_furniture(chunks[picture])):
-        rec = bytearray(record)
-        struct.pack_into("<hh", rec, 2, 37, 58)
-        out[throne] = bytes(rec)
-    # Tyr's tavernkeeper (object 150, picture 2778, his one placement, at (1768, 1047)) stands behind his table
-    # (1778, 1068). The stock figure was tall and the table hid his legs; the redrawn one is Shattered Lands'
-    # size and stood clear of it. His drawing offset's y less KEEPER_DROP draws him that much lower, his place
-    # (and so his depth: the table is still drawn over him) as it was (the owner's ask, 2026-11-29). A region
-    # the game has loaded keeps the offset it took: a save made in Tyr shows him as before.
-    keeper = ("OJFF", KEEPER_OBJECT)
-    record = chunks.get(keeper, b"")
-    if (keeper not in out and ("BMP ", KEEPER_PICTURE) in out and len(record) >= PICTURE + 2
-            and struct.unpack_from("<H", record, PICTURE)[0] == KEEPER_PICTURE
-            and struct.unpack_from("<hh", record, 2) == KEEPER_ANCHOR):
-        rec = bytearray(record)
-        struct.pack_into("<h", rec, 4, KEEPER_ANCHOR[1] - KEEPER_DROP)
-        out[keeper] = bytes(rec)
-    # Releasing Kovar replaces object 191 at (224, 1119) with the shackles at
-    # the centre of his tile, (232, 1112). Keep the wall plates at their old position.
-    shackles = ("OJFF", 1017)
-    record = chunks.get(shackles, b"")
-    if (shackles not in out and ("BMP ", 1617) in out
-            and ("BMP ", 3542) in chunks and ("BMP ", 3542) not in out
-            and len(record) >= PICTURE + 2
-            and struct.unpack_from("<H", record, PICTURE)[0] == 3542
-            and struct.unpack_from("<hh", record, 2) == (31, 52)
-            and ("SCMD", 3542) not in chunks and ("SCMD", 3542) not in out):
-        rec = bytearray(record)
-        struct.pack_into("<hh", rec, 2, 39, 45)
-        out[shackles] = bytes(rec)
-    # The artisan stands at (82, 164). GPL 58 places her empty loom at the tile centre (88, 168).
-    loom = ("OJFF", 3249)
-    record = chunks.get(loom, b"")
-    bare = ("BMP ", 2465)
-    if (loom not in out and bare in out and len(record) >= PICTURE + 2
-            and struct.unpack_from("<H", record, PICTURE)[0] == 2465
-            and struct.unpack_from("<hh", record, 2) == (14, 54)
-            and ("SCMD", 2465) not in chunks and ("SCMD", 2465) not in out
-            and out[bare] == _empty_loom(chunks, out)):
-        rec = bytearray(record)
-        struct.pack_into("<hh", rec, 2, 26, 59)
-        out[loom] = bytes(rec)
-    for rise, fixtures in WALL_FIXTURES:
-        offsets = {}
-        for obj, pic, anchor, digest in fixtures:
-            key = ("OJFF", obj)
-            record = chunks.get(key, b"")
-            if (key in out or len(record) < PICTURE + 2 or struct.unpack_from("<H", record, PICTURE)[0] != pic
-                    or struct.unpack_from("<hh", record, 2) != anchor or ("SCMD", pic) in chunks or ("SCMD", pic) in out
-                    or hashlib.sha256(out.get(("BMP ", pic), b"")).hexdigest() != digest):
-                break
-            rec = bytearray(record)
-            struct.pack_into("<h", rec, 4, anchor[1] + rise)
-            offsets[key] = bytes(rec)
-        else:
-            out.update(offsets)
+    for group in OFFSET_MENDS:
+        out.update(_offsets_mended(group, chunks, out))
     return out
 
 
