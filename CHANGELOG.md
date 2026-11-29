@@ -59,6 +59,15 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the docs review's leftovers** (branch `claude/docs-release-leftovers`). The Loader's banner (and its
+`--help` and package line) names Wake of the Ravager too, and its three pictures (`dicelog.png`, `dialogue.png`,
+`viewer.png`) have the new banner. The patch notes link the online manual's pages, built from `obsidian-edition`,
+so their links work between releases (they went to `main`'s copies, behind until a release: RAVAGER.md and new
+anchors were a 404 or a miss); the manual's own copy of the notes still links its own pages, and the page's
+buttons go to the online manual too. `bonescale.png` retaken with the half-giant's class painting. Twelve stills
+in `docs/class-outfits` that no page shows removed (each the still of a GIF a gallery shows, or a study a
+prototype writes again).
+
 **Fixed** (#333). In Wake of the Ravager, the jars and sacks show above the walls in Tyr, Alliance headquarters and Under Tyr. Wall-side beds and drawers meet the wall again. Tyr’s banquet table and four market stalls join correctly, as do the four crate-and-barrel stacks in Tyr and the Pyramid. Two identical Forest beds now share the same height. [Room comparisons](reports/ravager-furniture/coverage-audit/README.md).
 
 **Docs: the documentation audit, round five** (branch `claude/docs-audit-round-five`; report

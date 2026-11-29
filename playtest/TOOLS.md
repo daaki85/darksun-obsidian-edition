@@ -56,6 +56,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ghostclear.py [TRIALS]` | whether GHOST_UNION clears a see-through mark within an enemy turn. |
 | `ghostturn.py` | in a fight, GHOST_UNION's whole view on a GHOST_TAB change (GH_CHANGED) in the enemies' turns. |
 | `ghostwatch.py SECONDS` | DSCLOG's GHOST_ON and its palette copy watched every 20 ms: each change of GHOST_ON, and how many samples had it 0. |
+| `givebonescale.py MEMBER` | gives party member MEMBER the bone scale set (the game's chest piece, object 1033, and the mod's arm and leg pieces and Bone Helm, bonescale.py's records) into free backpack cells, in memory, as giveitems.py gives... |
 | `giveitems.py MEMBER N [FIRST]` | gives party member MEMBER up to N items of different objects in memory (never save after). |
 | `groundfill.sh CYCLES [FIRST_TYPE]` | fill the ground with items (2026-11-09, the picture-cache test). |
 | `guard_start.sh` | the watchdog. Every 20 s: GONE if DOSBox has quit; |

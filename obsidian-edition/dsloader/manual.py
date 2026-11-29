@@ -12,7 +12,8 @@ these pages goes to its HTML file with the same anchor (KITS.md#x is kits.html#x
 index.html; the patch notes, here or by their GitHub address, changes.html); a picture goes to
 ../docs/; a link to anything else of the repository (the development pages, the changelog) goes to
 its GitHub address at the release's tag (blob/v and __version__, so a zip's links match its version;
-the Markdown's own blob/main addresses are read as the repository's files too). Headings have GitHub's anchors, a repeated one with -1, -2..., so the
+the Markdown's own blob/main addresses are read as the repository's files too, and its links to the online
+manual's pages, ONLINE, as this manual's own). Headings have GitHub's anchors, a repeated one with -1, -2..., so the
 Markdown's own links keep working.
 
 `python -m dsloader.manual` writes the whole manual; tests/test_manual.py checks each page is up to
@@ -42,6 +43,8 @@ REPO = "https://github.com/daaki85/darksun-obsidian-edition"
 MAIN = REPO + "/blob/main/"  # (the Markdown's own GitHub links, and the root's patch-notes.html, published from main)
 BLOB = REPO + f"/blob/v{__version__}/"  # (the manual's: its release's tag, so a zip's links match its version)
 DOCS = BLOB + "obsidian-edition/"
+ONLINE = "https://daaki85.github.io/darksun-obsidian-edition/"  # (the online manual, built from obsidian-edition:
+# the patch notes link its pages, which are never behind the work as main's copies are between releases)
 
 # (page, its Markdown from the repository's root, its name in the manual's bar, its spoiler mark)
 PAGES = (
@@ -121,6 +124,10 @@ def linker(source: str) -> Callable[[str], str]:
             return target
         path, hashed, frag = target.partition("#")
         frag = hashed + frag
+        if path.startswith(ONLINE):  # (the online manual's page: this manual's own copy of it)
+            online = path[len(ONLINE):] or "index.html"
+            if any(online == p for p, _, _, _ in PAGES):
+                return frag if online == page and frag else online + frag
         github = next((b for b in (BLOB, MAIN) if path.startswith(b)), None)
         if github:
             rel = path[len(github):]

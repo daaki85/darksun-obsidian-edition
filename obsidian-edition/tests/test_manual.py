@@ -224,6 +224,10 @@ class MarkdownTests(unittest.TestCase):
         self.assertEqual(to(manual.MAIN + "PATCH-NOTES.md"), "changes.html")  # (the Markdown's own addresses)
         self.assertEqual(to(manual.MAIN + "obsidian-edition/DEVELOPMENT.md#x"), manual.DOCS + "DEVELOPMENT.md#x")
         self.assertEqual(to(manual.MAIN + "CHANGELOG.md"), manual.BLOB + "CHANGELOG.md")
+        # (the online manual's pages, as the patch notes link them: this manual's own copies)
+        self.assertEqual(notes(manual.ONLINE + "kits.html#x"), "kits.html#x")
+        self.assertEqual(notes(manual.ONLINE), "index.html")
+        self.assertEqual(notes(manual.ONLINE + "changes.html#x"), "#x")
         # (the root's patch-notes.html, published from main, keeps main's addresses)
         self.assertEqual(manual.href("KITS.md#x"), manual.MAIN + "obsidian-edition/KITS.md#x")
 

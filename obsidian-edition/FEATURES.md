@@ -953,7 +953,7 @@ own data each time the Loader starts it, so the game makes them with their peopl
 then keeps and saves them like its own. A thief can [lift](#picking-pockets) Pehtucl's ring,
 Shadowseeker, Gutterknot and Mindshard.
 
-![Dream's pack with the bone scale set: the chest, arm and leg pieces, and the Bone Helm under the pointer with its name](docs/bonescale.png)
+![Gerakis's pack with the bone scale set: the chest, arm and leg pieces, and the Bone Helm under the pointer with its name, beside his half-giant gladiator's painting](docs/bonescale.png)
 
 **Switch:** *New items, magical and mundane: weapons, armour and other gear on the game's people, in
 its shops and chests, and the champions' arena bout after Scar's death*. Rules: [new
