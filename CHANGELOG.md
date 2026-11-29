@@ -59,6 +59,13 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Helmine gives a Net +1** (branch `claude/helmine-net`). Wake of the Ravager's only Nets +1 were the two Helmine
+carries, and no script gave one, so the player never had one. The owner chose (2026-11-29) that freeing her in the
+air drakes' nest gives one of them with the Stalker Cloak: her talk (GPL 3) now takes one net from her, makes it
+and hands it over the way it hands over the cloak (`ravscripts` `helmine_net`, a detour after the cloak's hand-over).
+Played through the game's own interpreter (playtest/logs/2026-11-29-helmine-net.md): the cloak and the Net +1
+arrive in the active member's pack.
+
 **Docs: the net, exactly** (branch `claude/net-mentions`). The owner's 2026-11-23 rule was that the net is no weapon
 spec, as it does no damage; the pages now say so where they said only "the sequel's net is left out". Checked: neither
 game's weapon window offers it (the sequel's Net counts as no kind), and Shattered Lands has no net item. Played

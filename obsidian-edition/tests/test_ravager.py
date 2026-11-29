@@ -955,6 +955,22 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(sequelicons.decode(chunks[("BMP ", 3993)]), ravicons.drawn()[3993])
         self.assertNotIn(ravobjects.PICTURELESS_FIX, ravager.objects_fixed(data, {ravobjects.PICTURELESS_FIX})[1])
 
+    def test_helmine_net(self):
+        """Helmine's talk (GPL 3) gives one of her Nets +1 after the Stalker Cloak: taken from her, made and handed
+        over by GPL 27 at 491 as the cloak is, then back to her script."""
+        own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        from dsloader import gpl as gplmod, scriptfixes
+        _, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        code = own[("GPL ", 3)]
+        fixed = scriptfixes.repaired(3, code, [r for r in ravscripts.SCRIPT_DETOURS if r.script == 3],
+                                     ravscripts.SEQUEL_LONGEST)
+        ops = [(o.code, o.args) for o in gplmod.decode(fixed, types) if o.at > len(code)]
+        net = ("n", -ravscripts.HELMINE_NET)
+        self.assertIn((0x5C, [("n", 1), net, ("n", -1), ("n", 9999)]), ops)
+        self.assertIn((0x14, [("n", 491), ("n", 27)]), ops)
+        self.assertTrue(any(c == 0x16 and repr(net) in repr(a) for c, a in ops))  # (the net made)
+        self.assertEqual(fixed[0x4EA], 0x64)  # (the jump to it, where the cloak's hand-over was)
+
     def test_walkthrough_program_fixes(self):
         """The damage routine's halving branches as Shattered Lands' does (jnz: a spell all of the kinds
         guarded against), and the pop-up's discipline of a power takes power 0 as the program's other copy

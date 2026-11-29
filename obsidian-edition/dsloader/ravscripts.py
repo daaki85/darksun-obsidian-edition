@@ -191,6 +191,17 @@ SCRIPT_DETOURS += (scriptfixes.Repair(229, 0x1326, bytes.fromhex("4f007392058283
                                       bytes.fromhex("168f00cd01fa" "4f00739205828386fe9a77ee41bf320060"),
                                       "potion_batch"),)
 
+#   helmine_net: freed in the air drakes' nest, Helmine gives the Stalker Cloak (GPL 3 at 4CCh: the cloaks taken
+#   from her, TAKE 5Ch, then a new one made, 1Eh, and handed over by GPL 27 at 491, which gives it to the
+#   active member or drops it at their feet) and keeps her two Nets +1, which no one else has: the player never
+#   saw one (the owner's choice, 2026-11-29: she gives one of them too). After the cloak's hand-over (the CALL
+#   at 4EAh) the same three for one Net +1 (object 735), so she keeps the other.
+HELMINE_NET = 735
+SCRIPT_DETOURS += (scriptfixes.Repair(3, 0x4EA, bytes.fromhex("1401eb001b"),
+                                      bytes.fromhex("1401eb001b" "5c0001" f"91{HELMINE_NET:04x}" "910001270f"
+                                                    f"16e28c1e91{HELMINE_NET:04x}e18702" "1401eb001b"),
+                                      "helmine_net"),)
+
 #   TEXT_FIXES: typos in the sequel's text (the sweep's word list: every string through a dictionary; the
 #   dialects, the yuan-ti's hisses and the run-together words of the mind flayer's victim are meant and left),
 #   each (script, the command printing it, the words, the words mended), as Shattered Lands' (scriptfixes.
