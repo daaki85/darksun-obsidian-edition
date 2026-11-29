@@ -23834,7 +23834,8 @@ page_key:
 .row:   push cx
         push cx
         mov ax, PG_ROW
-        call pg_overlay
+        call pg_aim
+        call far [cs:pg_call]
         add sp, 2
         pop cx
         inc cx
@@ -23852,7 +23853,8 @@ page_key:
         call pg_button
         push di
         mov ax, PG_PICK
-        call pg_overlay
+        call pg_aim
+        call far [cs:pg_call]
         add sp, 2
         call page_buttons
         inc word [cs:page_turns]
@@ -23922,7 +23924,8 @@ pg_page:
         call qs_page
         push word 10
         mov ax, PG_SCAN
-        call pg_overlay
+        call pg_aim
+        call far [cs:pg_call]
         add sp, 2
         ret
 
@@ -23934,25 +23937,25 @@ pg_saved:
         cmp byte [es:bx], 0
         ret
 
-; PG_OVERLAY: a far call to the window's overlay at AX from PAGE_KEY's way back (PG_CALL's segment set),
-; its arguments pushed; the game's routines keep neither BX nor ES.
-pg_overlay:
+; PG_AIM: PG_CALL made the window's overlay routine at AX from PAGE_KEY's way back (its segment set there),
+; for the caller's own "call far [cs:pg_call]", its arguments pushed; the game's routines keep neither BX nor
+; ES. (Every return here a plain RET to the caller: Dark Sun Recompiled lifts a near call as a call, and a way
+; back popped into memory and jumped to ran the caller again there, 2026-11-29.)
+pg_aim:
         add ax, [cs:pg_ip]              ; (offsets from the way back)
         mov [cs:pg_call], ax
-        pop word [cs:pg_near]           ; (the near way back, kept while the far call runs)
-        call far [cs:pg_call]
-        jmp [cs:pg_near]
+        ret
 
 ; PG_BUTTON: row AX's button (PG_BUTTON_ID: button AX) set to the state pushed (taken off: PG_BTN_SEG's
-; routine, as the game does).
+; routine, as the game does). AX, CX, EDX, ES changed.
 pg_button:
         add ax, PG_ROW_ID
 pg_button_id:
-        pop word [cs:pg_near2]
+        push bp
+        mov bp, sp
         movzx edx, ax
         call pg_es_window
-        pop cx                          ; (the state)
-        push cx
+        push word [bp + 4]              ; (the state)
         push edx
         push dword [es:0]
         mov ax, ds
@@ -23961,7 +23964,8 @@ pg_button_id:
         mov word [cs:pg_far], PG_BTN_OFF
         call far [cs:pg_far]
         add sp, 10
-        jmp [cs:pg_near2]
+        pop bp
+        ret 2
 
 pg_es_list:                             ; ES the list's words (PG_LIST)
         mov ax, ds
@@ -24032,7 +24036,6 @@ pg_ip        dw 0
 pg_call      dd 0
 pg_far       dd 0
 pg_near      dw 0
-pg_near2     dw 0
 page_turns   dw 0               ; (pages turned, for a look in play)
 pg_opens     dw 0               ; (windows opened: PAGE_OPEN)
 
