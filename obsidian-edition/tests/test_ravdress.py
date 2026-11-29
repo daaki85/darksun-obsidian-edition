@@ -48,9 +48,18 @@ class SmallTests(unittest.TestCase):
 class ColourTests(unittest.TestCase):
     def test_nearest_stable(self):
         palette = [(0, 0, 0)] * 256
-        palette[5], palette[6] = (60, 0, 0), (0, 0, 60)
+        palette[40], palette[41] = (60, 0, 0), (0, 0, 60)
         colours = ravdress.Colours(palette, [(10, (63, 0, 0)), (11, (0, 0, 63))])
-        self.assertEqual((colours(0), colours(5), colours(6)), (0, 10, 11))
+        self.assertEqual((colours(0), colours(40), colours(41)), (0, 10, 11))
+
+    def test_glints_cycle(self):
+        """Shattered Lands' cycled colours (a magic item's glint on the figure) go to the sequel's run of the same
+        colour, not to a steady one: they shimmer as in Shattered Lands."""
+        from dsloader import icons, ravshine
+        colours = ravdress.Colours([(0, 0, 0)] * 256, [(10, (63, 0, 0))])
+        self.assertEqual({colours(p) for p in icons.FIRE} <= set(ravshine.FIRE), True)
+        self.assertTrue({colours(p) for p in icons.GREEN} <= set(ravshine.GREEN))
+        self.assertTrue({colours(p) for p in icons.MIND} <= set(ravshine.VIOLET))
 
 
 class PicturesTests(unittest.TestCase):
@@ -91,13 +100,15 @@ class _Game:
 
 
 class _Sources:
+    sl, sl_table, pairs = {}, b"", {}
+
     def __init__(self):
         self.asked = []
 
     def role(self, obj, sheet):
         return ("fighter", "mage", "thief", "cleric")[sheet[0]]
 
-    def pictures(self, obj, role=None):
+    def pictures(self, obj, role=None, gear=None, armour=()):
         self.asked.append((obj, role))
         size = {"fighter": 30, "mage": 20}.get(role, 10)
         return bytes([1]) * size, bytes([2]) * size
@@ -198,6 +209,57 @@ class FilesTests(unittest.TestCase):
         self.assertIn(("BMP ", ravdress.SMALL_BASE + 0x04), chunks)  # (the human man fighter: group 3)
         for key in small:
             self.assertEqual(struct.unpack_from("<H", chunks[key], 4)[0], 1)  # (frame 0 alone)
+
+
+    def test_gear_types(self):
+        """The sequel's types read as Shattered Lands' of their kind and material: its armour pieces SL's (arms,
+        chest, legs), its weapons by kind and material, the mod's types their own SL ones."""
+        from dsloader import game, ravager, spritegear as sg
+        sources = ravdress.Sources.from_files(SL, WOTR)
+        with open(find_file(WOTR, ravager.OBJECTS_FILE), "rb") as f:
+            objects = gff.read_gff(f.read())
+        types = ravdress.gear_types(sources.sl, objects, sources.sl_table, sources.pairs)
+        self.assertEqual(types[2][0], 58)  # (chain arms)
+        self.assertEqual(types[31][0], 57)  # (chain chest)
+        self.assertEqual(types[63][0], 59)  # (chain legs)
+        self.assertEqual(types[32][0], 6)  # (leather chest: not the shield its pairs also give)
+        self.assertEqual(types[20][0], game.BRACERS_TYPE)
+        self.assertEqual(types[ravager.GAME_TYPES + 2][0], game.GAME_TYPES + 2)
+        for w, (sl, material) in types.items():
+            self.assertGreaterEqual(material, 0)
+        self.assertEqual(sg.WEAPON_SHAPES[types[61][0]], sg.GYTHKA)  # (the lotulis, drawn as SL's)
+
+
+class WornTests(unittest.TestCase):
+    def test_worn(self):
+        """A sequel member's items (game.py's fields rebound to the sequel's, as the dice log has them) as
+        spritegear takes them: SL types, a magic one's glint its icon's run."""
+        from dsloader import game, ravlog, ravshine, spritegear as sg
+        icon = bytearray(16)
+        struct.pack_into("<H", icon, 0x0C, 900)
+        rows = [[ravshine.GREEN[0]] * 4] * 4
+        from dsloader import icons
+        objects = {("OJFF", 700): bytes(icon), ("BMP ", 900): icons.encode(rows)}
+
+        def item(obj, kind, slot, plus):
+            rec = bytearray(0x17)
+            struct.pack_into("<h", rec, 0, -obj)
+            struct.pack_into("<H", rec, 0x0A, kind)
+            rec[0x13], rec[0x16] = slot, plus
+            return bytes(rec)
+
+        class GD:
+            def _worn(self, member):
+                return [(0, item(700, 97, game.EQUIP_SLOTS.index("right hand"), 2), b""),
+                        (1, item(701, 31, game.EQUIP_SLOTS.index("chest"), 0), b""),
+                        (2, item(702, 9999, game.EQUIP_SLOTS.index("head"), 0), b"")]
+        ravlog.apply_layout()
+        try:
+            gear, armour = ravdress.worn(GD(), 0, {97: (47, 4), 31: (57, 4)}, objects)
+        finally:
+            ravlog.restore_layout()
+        self.assertEqual(gear, {"right": (47, 4, sg.MAGIC, sg.GREEN_GLOW)})
+        self.assertEqual(armour, (57,))
 
 
 if __name__ == "__main__":
