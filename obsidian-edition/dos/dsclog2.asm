@@ -1785,6 +1785,15 @@ ms_spend_s:
 dv_kill_s:
         push word dv_kill
         jmp tail_site
+formation_s:                            ; (the party walking in formation: FORMATION_SITE, FORMATION_IN, FORMATION_OUT,
+        push word formation_site        ;   the tail's)
+        jmp tail_site
+formation_in_s:
+        push word formation_in
+        jmp tail_site
+formation_out_s:
+        push word formation_out
+        jmp tail_site
 section tail
 far_near_t:
         FAR_NEAR
@@ -5245,9 +5254,9 @@ site_table:
         dw wander_dmg                       ; 102 SITE_WANDER_DMG (85178h: a spell's share of damage, the kinds the creature is guarded from: a Wanderer's fire and cold)
         dw site_none                        ; 103 (none here)
         dw site_none                        ; 104 (none here)
-        dw site_none                        ; 105 (none here)
-        dw site_none                        ; 106 (none here)
-        dw site_none                        ; 107 (none here)
+        dw formation_s                      ; 105 SITE_FORMATION (24557h: the party walking in formation, a member's goal chosen: by the leader, the square nearest)
+        dw formation_in_s                   ; 106 SITE_FORMATION_IN (23F82h: the creatures' moves and the formation start: creatures' feet marked)
+        dw formation_out_s                  ; 107 SITE_FORMATION_OUT (245A9h: ... end: the marks taken off)
         dw site_none                        ; 108 (none here)
         dw site_none                        ; 109 (none here)
         dw lv_up                            ; 110 SITE_LV_UP (959A5h: the level up's cap: RAV_XP_CAP's share, LEVEL_ROOM)
@@ -19078,35 +19087,77 @@ party_gather:
 
 ; SPREAD_TICK: (PROBE_SCROLL's, DS the game's) with SPREAD_DUE set, on the map, out of a fight, and
 ; the party still in one figure (IN_COMBAT 0): the game's 5 key's routine (46BD:002A, 6A6D1h, its
-; argument 1: the view drawn again) called, which spreads the members round the leader. All kept.
+; argument 1: the view drawn again) called, which spreads the members round the leader (SPREAD_CALL, the
+; tail's: room in the segment). All kept.
 spread_tick:
         cmp byte [cs:spread_due], 0
         je .ret
-        call on_map
+        push word spread_call
+        call tail_call
+.ret:   ret
+spread_due  db 0
+section tail
+spread_call:
+        push word on_map
+        call seg_call
         jne .ret
         pushad
         push ds
         push es
+        push gs
+        call seg_gs
         mov ax, ds
         sub ax, FS_SEG_GAP
         mov es, ax
         cmp word [es:0x19], 0
         jne .out                        ; (a fight: after it)
-        mov byte [cs:spread_due], 0
+        mov byte [gs:spread_due], 0
         cmp byte [IN_COMBAT], 0
         jne .out                        ; (spread already)
         mov ax, ds
         sub ax, SPREAD_STUB
-        mov [cs:spread_call + 2], ax
+        mov [cs:spread_far + 2], ax
         push word 1
-        call far [cs:spread_call]
+        call far [cs:spread_far]
         add sp, 2
-.out:   pop es
+.out:   pop gs
+        pop es
         pop ds
         popad
 .ret:   ret
-spread_due  db 0
-spread_call dw 0x2A, 0
+spread_far dw 0x2A, 0
+
+FR_THINGS    equ 0x67BB                 ; (the map records, 25h bytes each, the feet at +0Ah and +0Ch)
+FR_STRIDE    equ 0x25
+FR_COUNT     equ 0x141
+FR_X         equ 0x0A
+FR_DRAW      equ 0x67B7
+FR_TILES     equ 0x538
+; FORMATION_IN (site 106), FORMATION_OUT (site 107), the tail's: the routine moving the map's creatures and
+; walking the party in formation (26E7Ah in Dark Sun Recompiled's image), its "mov di,[bp+6]" (23F82h; 3 bytes)
+; as it starts and its last "cmp si,4 / jge" (245A9h; 5 bytes, its way on to the end or its "jmp" back after):
+; the squares under the feet of a creature standing between squares marked meanwhile (FORMATION_MARK,
+; FORMATION_UNMARK).
+FR_GOALS_GAP equ DGROUP_GAP - 0x3F49    ; (DS less the walking goals' segment)
+FR_GOALS     equ 0x8A3
+FR_LEAD_GAP  equ DGROUP_GAP - 0x3C13    ; (DS less the leader's number's segment)
+FR_LEAD      equ 0x369
+FR_OUT_SKIP  equ 3                      ; (past the "jmp" back: the routine's end)
+; FORMATION_SITE (site 105): the same routine's "mov byte [442h],1" (24557h; 5 bytes) once a member's goal is
+; chosen: the store made, and the goal FORMATION_PICK's; one the member has already, on past its setting (as the
+; routine's own "nothing new").
+FR_SKIP      equ 0x2749B - 0x2745C      ; (the way back's IP, the image's addresses: past the goal's setting)
+formation_site:
+        mov byte [0x442], 1
+        call formation_pick
+        jnc .out
+        push bp
+        mov bp, sp
+        add word [bp + 2], FR_SKIP
+        pop bp
+.out:   iret
+        SHARED_formation_marks
+section image
 
 ; STEADY PACE (SL's PROBE_PACE_PASS, PROBE_PACE_DRAW; DEVELOPMENT-SCREENS.md's Game speed). The map's
 ; frame (21A61h, SL's 1E8E4h) calls the step for everything (21E0:2BB9, which builds the list of what

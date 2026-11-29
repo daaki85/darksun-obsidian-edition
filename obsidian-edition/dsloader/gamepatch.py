@@ -267,6 +267,9 @@ INVENTORY_FIGURE_SITE, INVENTORY_LOAD_SITE = NS_IMAGE + 128, NS_IMAGE + 129
 SMALL_FIGURE_SITE = NS_IMAGE + 130
 CREATION_PORTRAIT_SITE = NS_IMAGE + 131  # (the creation screen's full-length picture: the inventory's)
 MS_SPEND_SITE = NS_IMAGE + 132  # (a multi-shot cast cancelled after a shot spent: DSCLOG's MS_SPEND)
+# (the party walking in formation: the squares under a creature standing between squares taken, so no
+# member is drawn into it: DSCLOG's FORMATION_SITE, FORMATION_IN, FORMATION_OUT; 133-137 held for other work)
+FORMATION_SITE, FORMATION_IN_SITE, FORMATION_OUT_SITE = NS_IMAGE + 138, NS_IMAGE + 139, NS_IMAGE + 140
 
 
 def _site(number: int, length: int) -> bytes:
@@ -951,6 +954,16 @@ PATCHES = (
     # ... and the end of the routine putting it in one figure, after a fight too (not after 6:
     # DSCLOG's SPREAD_GATHER)
     Patch("party_gather", 0x1DFE8, bytes.fromhex("c70668110000"), _site(GATHER_SITE, 6)),
+    # the party walking in formation (each member's square from the leader's, by its facing): the game marks
+    # only one square under a creature standing between squares (Reyhan in the sequel's Roost), so a member
+    # could stop on the others, drawn into the creature (the game's bug). Around the routine moving the
+    # creatures and the party ("mov di,[bp+6]" at its start, "cmp si,4 / jge" at its loop's end), all the
+    # squares under such a creature's feet marked taken and cleared again (DSCLOG's FORMATION_IN,
+    # FORMATION_OUT); at "mov word [1F8h],1" once a member's goal is chosen, a member the game sends to the
+    # leader's square (its own taken) given the nearest free square round the leader (FORMATION_SITE)
+    Patch("formation_room", 0x20C8C, bytes.fromhex("c706f8010100"), _site(FORMATION_SITE, 6)),
+    Patch("formation_in", 0x206C5, bytes.fromhex("8b7e06"), _site(FORMATION_IN_SITE, 3)),
+    Patch("formation_out", 0x20CDF, bytes.fromhex("83fe047d03"), _site(FORMATION_OUT_SITE, 5)),
     # the game's flip of its two screens (0980:5814): "mov ax,0A000h / cmp word [118Eh],0", where the
     # screen to show is set and the VGA not yet told; the combat log's panel put on it first, if it
     # is on the screen shown now (DSCLOG's FLIP_SITE: else the panel went from the screen at a flip)

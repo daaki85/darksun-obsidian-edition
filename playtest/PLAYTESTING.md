@@ -759,6 +759,16 @@ of its own beside the shared one**: its own display and work folder, never `:55`
 - **Where the party's figures are**: `memberpos.py N` out of a fight gave the leader's place for
   every member: find the figure on a shot. In a fight it gives member N's figure on the screen, and
   can miss a figure in a crowd (about 12 pixels higher opened the END menu): check a shot first.
+- **A member drawn into someone** (2026-11-29, logs/2026-11-29-party-formation-npc-feet.md): out of a fight the
+  members walk to squares worked out from the leader's, and since the fix (DEVELOPMENT-SCREENS.md, "Members kept
+  off a creature's feet") every square under a creature's feet counts as taken. `onfeet.py [--rav] SECONDS`
+  reports any member resting on one; walk the leader round the creature (`walkto.py` in SL, the arrow keys in
+  the sequel) and run it after each leg. A member walking back and forth between two squares (its feet
+  changing every second while the leader stands) is a goal that keeps changing: watch the goals (SL
+  3972h:08A6h, Ravager 4759h:08A3h in a load-relative image; DS less 4356h-3972h, or DGROUP_GAP-3F49h in
+  Ravager), 13h bytes a creature, x, y and the mode (0Fh: walking to it). In `ravager-roost` the leader is
+  party object 2 and object 1 is an empty slot that is never drawn: tools taking the first object on screen
+  as the leader (ravgo.py) read the wrong one.
 - **Timing a walk**: `walktime.py N X Y [DIR]` (about 0.07 s a step, see-through or not; for frames,
   crops of `import` grabs, 120,50 70x70, tiled with montage).
 
