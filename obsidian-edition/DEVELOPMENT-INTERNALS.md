@@ -696,8 +696,8 @@ unchanged. No access to DOSBox-X's process is needed: on Linux no root and no
   raises as a `ProcessError`, as a read of a closed process is. The kernel keeps one copy of a
   file's pages for a mapping and for `read`/`write`, so both sides see each other's bytes at
   once. Windows has no `pread` and makes no such promise: there `FileMemory` maps the file
-  (untested; [the engine's section](DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x)
-  has why).
+  (never run here; the owner plays on Windows: [the engine's section](DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x)
+  has what is known of it, and why a mapping).
 - **A file reads on after DOSBox-X has gone**, unchanged for ever, and what the game left in
   memory as it quit is not the game any more. So `FileMemory` is given DOSBox-X's pid and asks
   after it at every read and write (a signal that sends nothing; and every tenth of a second,
