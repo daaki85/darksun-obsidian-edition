@@ -332,7 +332,7 @@ Before it:
    `squares-in-reach.png`; `show-usable.png` was kept (none of the party is in it).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
-   pages and `reports/`. Due at the next release: it is 79 KB (2026-11-28).
+   pages and `reports/`. Done for 2.20.0 (2026-11-29): 109 KB to 73 KB, the longest entries cut to a few lines.
 6. As the last commit before the merge, rename the CHANGELOG's "## Unreleased (branch
    `obsidian-edition`)" to "## Pull request #N (merged DATE)", with the release pull request's
    number, the day it is merged, and "merged DATE" a link to the pull request, as the other headings
