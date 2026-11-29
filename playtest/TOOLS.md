@@ -64,6 +64,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `guard_start.sh` | the watchdog. Every 20 s: GONE if DOSBox has quit; |
 | `healparty.py` | each party member's hit points to their sheet's most (memory only: never save after) |
 | `heirsave.py IN.SAV OUT.SAV OBJ...` | a copy of a Shattered Lands save whose party's items, first to last (member 0's lists first), are given object OBJ's own item record in turn (the Loader's copy of SEGOBJEX.GFF's, so its own items too: Hayneedle... |
+| `helpervars.py [--sl] NAME...` | the words at the named labels of the running helper's segment (DSCLOG2's, in the sequel at $WORK/rav.pid; |
 | `hitcheck.py [ATTACKER]` | the chance to hit before the swing (dsloader/hitchance.py), read-only: for whoever's turn it is (or combatant ATTACKER) against every enemy, what the Loader would say on the "Chosen with Tab" line (without the dice... |
 | `hovercost.py SECONDS \| loader` | what the chance to hit under the pointer (dsloader/hover.py) costs. |
 | `hoverhit.sh C [attack]` | the chance to hit under the pointer against the swing itself. |

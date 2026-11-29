@@ -59,6 +59,20 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: one pick window at a time after DONE** (branch `claude/psionic-picks-after-weapon`). The owner's ask:
+the psionic powers' window opened inside what was left of the weapon window. Both games now ask a new character's
+preserver spells, then its psionic powers, then its weapon specs, and each window is taken away once its picks
+are made: the helpers keep the creation screen in a block of XMS before each window and put it back after (the
+game left a closed window's picture on the screen). Each helper's segment 48 bytes more (DSCLOG 1,392 free, DSCLOG2
+3,504), the work in their tails. Dark Sun Recompiled's XMS copy reads and writes video memory (its own pull request). Played in both
+games (playtest/logs/2026-11-29-one-pick-window.md).
+
+**Dev: the helpers' room** (branch `claude/helper-memory-pass-2`; `reports/memory-pass-2026-11-29.md`). DSCLOG2's
+header room (DSCLOG's fields the sequel lacks, +360 to +1813) holds three of its routines instead of zeros: its
+segment 2,128 -> 3,552 bytes free. DSCLOG's Look box description (`LOOK_FULL`) moved to its tail, as DSCLOG2's, and
+two routines into the header room it left: its segment 720 -> 1,440 bytes free. The report ranks what is left and
+answers whether DOSBox-X must be required (no). New playtest tool `helpervars.py`.
+
 **Docs: the game-file tests run on GitHub now** (branch `claude/docs-game-tests-in-ci`). The owner set the
 `INSTALL_FILES_TOKEN` secret, and the tests workflow's `game-files` job ran the whole suite with both games' files
 on #421's head: 3,427 tests, OK. CLAUDE.md and DEVELOPMENT.md say the secret is set (a pull request from a fork

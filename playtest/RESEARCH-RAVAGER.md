@@ -33,6 +33,11 @@ come with me to the Veiled Alliance!" over the map. It runs with `ems=false` and
 **`dosmem.py [PID]`** reads the memory of any DOSBox (no helper needed): both MCB chains, the
 program's far heap (load + 0FE7h in SL, **+ 135Bh** in WotR) and DOS memory after it.
 
+**The Draxans' ambush can stall on the game's pathing** (2026-11-29, logs/2026-11-29-helper-memory-pass.md): in 1 of 3
+runs the Draxans stayed in the house on the street's west side, one Draxan's turn never ended ("NO PATH FROM HERE" in the
+dice log) and neither `ravfight.py fight` nor `tabfight` freed it: start again rather than wait. A helper's counters
+in play (`ghost_draws`, `spec_hits`, ...): `helpervars.py NAME...` (`--sl` for DSCLOG).
+
 **Keys in the sequel's window** (2026-11-29): `xdotool key --window W` delivers nothing; `xdotool
 windowfocus W` first, then a plain `xdotool key`. A DOSBox of the sequel's that ignores SIGTERM (a hung
 talk) goes with `kill -9 PID`, its own pid only.

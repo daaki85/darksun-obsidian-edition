@@ -260,7 +260,7 @@ look_reply dw 0                 ; +152 the Loader sets this to LOOK_SEQ once LOO
 look_who   dw 0                 ; +154 the combatant looked at
 look_off   dw look_text         ; +156 offset of LOOK_TEXT: up to 3 short lines for the Look box,
                                 ;      separated by "|", NUL-terminated
-look_full_off dw look_full      ; +158 offset of LOOK_FULL: the whole description, shown in the
+look_full_off dw look_full      ; +158 offset of LOOK_FULL in the tail (+1834's): the whole description, shown in the
                                 ;      dialogue window afterwards (empty: none)
 look_on    dw 0                 ; +160 the Loader sets 1 to have monsters described
 stats_off  dw stats             ; +162 offset of STATS: for each party member, the THAC0 and
@@ -405,7 +405,7 @@ tick_seq   dw 0                 ; +358 records taken, counted: the newest in slo
 kit_shot   db 0                 ; +360 bit N: party member N's last weapon attack a shot or a throw
                                 ;      (PROBE_ATTACKS), so PROBE_POISON leaves it be (up to 2.10.0
                                 ;      a Poisoner's poison once a fight)
-lv_creating db 0                ; +361 1 while CR_WEAPONS has the weapon window up for a character
+lv_creating db 0                ; +361 1 while CR_WEAPONS asks a character's powers and weapon specs
                                 ;      being made: the Loader leaves its weapon specs till it is down
 read_lang  times 4 db 0         ; +362 the Loader's: each party member's chance to read languages (%),
                                 ;      as it stands (kept with STATS): a Shinobi reads a scroll with it
@@ -423,7 +423,274 @@ swap_match times SWAP_SIZE db 0 ;      (SWAP_OFF's: SWAP_MATCH, then SWAP_TEXT)
 swap_text  times 240 db 0
 pick_text  times PICK_SIZE db 0 ;      (PICK_OFF's)
 stats      times 4 * STATS_SIZE db 0 ; (STATS_OFF's)
-look_full  times LOOK_FULL_SIZE db 0 ; (LOOK_FULL_OFF's)
+; (LOOK_FULL was here: the tail's now, the header's +158. The room it left holds code: the Loader
+;  writes nothing between STATS's end and +1814 but through a header field. A buffer or field wanted
+;  here again takes the room back: move SHADOW_OF or WAR_HIT out first.)
+; the shadow of the thing at ES:DI (DS = the game's; FS the far block), BX its number, which
+; SHADOW_TAB marks
+shadow_of:
+        mov [cs:fig_thing], bx
+        call shadow_gone                ; (a creature dying or dead since SHADOW_TAB was made: none,
+        jc .no                          ;   nor its new pictures loaded in the middle of a drawing)
+        shl bx, 5
+        add bx, MAP_THINGS
+        test byte [bx], 0x80
+        jnz .no                         ; (not drawn)
+        mov si, [bx + 0x0F]             ; its picture's place in the cache
+        cmp si, 0xFFFF
+        je .no
+        cmp si, [CACHE_LAST]
+        ja .no
+        ; where its picture is drawn (as the game works it out), on the ground
+        mov al, [es:di + 5]
+        mov [cs:mirror], al
+        xor dx, dx
+        test al, 0x20
+        jz .fixed
+        mov ax, [es:di]
+        mov dl, [bx + 7]
+        sub ax, dx
+        sub ax, [cs:cam_x]
+        mov [cs:fig_x], ax
+        mov ax, [es:di + 2]
+        mov dl, [bx + 8]
+        sub ax, dx                      ; (its height off the ground left out: the shadow is on it)
+        sub ax, [cs:cam_y]
+        mov [cs:fig_y], ax
+        jmp .frame
+.fixed: mov ax, [bx + 3]
+        sub ax, [cs:cam_x]
+        mov [cs:fig_x], ax
+        mov ax, [bx + 5]
+        sub ax, [cs:cam_y]
+        mov [cs:fig_y], ax
+.frame: mov al, [bx + 0x11]
+        xor ah, ah
+        mov [cs:frame], ax
+        ; (none of its shadow where the floor was drawn: nothing to do)
+        mov ax, [cs:fig_x]
+        cmp ax, [cs:clip_x1]
+        jg .no
+        add ax, FIGURE_MOST + SHADOW_RIGHT
+        cmp ax, [cs:clip_x0]
+        jl .no
+        mov ax, [cs:fig_y]
+        cmp ax, [cs:clip_y1]
+        jg .no
+        add ax, FIGURE_MOST + SHADOW_DOWN
+        cmp ax, [cs:clip_y0]
+        jl .no
+        ; its picture, if in the cache
+        mov ax, [cs:load_seg]
+        add ax, CACHE_SEG
+        mov es, ax
+        shl si, 4
+        cmp dword [es:si + 6], 0
+        jl .no
+        mov eax, [es:si + 6]            ; (the picture's own number: SC_KEY)
+        mov [cs:sc_key], eax
+        test byte [es:si + 0x0E], 2
+        jz .cached                      ; (not in memory: the shadow as last seen, SC_SEG's; not
+                                        ;   loaded here, as in the middle of a drawing that can push
+                                        ;   out or move a picture the game is about to draw)
+        les si, [es:si + 0x0A]
+        mov bx, [cs:frame]
+        cmp bx, [es:si + 4]
+        jae .no
+        shl bx, 2
+        movzx eax, word [cs:zero]       ; (EAX: the frame's address, linear)
+        mov ax, es
+        shl eax, 4
+        movzx ecx, si
+        add eax, ecx
+        add eax, [es:si + bx + 6]
+        mov si, ax
+        and si, 0x0F
+        shr eax, 4
+        mov es, ax
+        ; the frame: width, height, then its rows
+        mov ax, [es:si]
+        mov [cs:f_w], ax
+        mov ax, [es:si + 2]
+        dec ax
+        mov [cs:f_bottom], ax
+        mov ax, feet_far                ; (the feet on its lowest drawn row: FEET_FAR, in the tail)
+        call tail_call
+        call shadow_box
+        setnc byte [cs:sh_cast]
+        call sc_start
+        cmp byte [cs:sh_cast], 0        ; (none of it where the floor was drawn: its runs only kept,
+        jne .rows                       ;   if not kept already)
+        cmp word [cs:sc_rec], 0xFFFF
+        je .no
+.rows:  add si, 4
+.row:   mov al, [es:si]                 ; a row: its number (FFh: none left), then its runs
+        inc si
+        cmp al, 0xFF
+        je .drawn
+        xor ah, ah
+        mov dx, [cs:f_bottom]
+        sub dx, ax                      ; DX: how far up from the feet
+        jl .skip
+        cmp dx, SHADOW_ROWS
+        jg .skip
+        test dl, 1
+        jnz .skip                       ; (every other row: the shadow is half as tall)
+        mov [cs:r_up], dx
+        shr dx, 1                       ; the screen row it falls on: cast if within the clip's rows
+        add dx, [cs:fig_feet]           ;   (DARKEN's test, before the work), and the shadow's in
+        mov [cs:r_row], dx              ;   the clip at all
+        xor al, al
+        cmp byte [cs:sh_cast], 0
+        je .cast
+        cmp dx, [cs:clip_y0]
+        jl .cast
+        cmp dx, [cs:clip_y1]
+        jg .cast
+        inc ax
+.cast:  mov [cs:r_cast], al
+        or al, al
+        jnz .run
+        cmp word [cs:sc_rec], 0xFFFF
+        je .skip                        ; (nor kept: its runs passed over)
+.run:   mov ax, [es:si]                 ; a run: x (8000h: the row's last), its pixels, its data
+        mov [cs:r_x], ax
+        mov cl, [es:si + 2]
+        mov [cs:r_n], cl
+        movzx dx, byte [es:si + 3]
+        add si, 4
+        add si, dx
+        mov ax, [cs:r_up]
+        cmp word [cs:sc_rec], 0xFFFF
+        je .put
+        call sc_put
+.put:   cmp byte [cs:r_cast], 0
+        je .next
+        mov bx, [cs:r_row]
+        push es
+        push si
+        call cast_run
+        pop si
+        pop es
+.next:  test byte [cs:r_x + 1], 0x80
+        jz .run
+        jmp .row
+.skip:  mov al, [es:si + 1]             ; (a row with no shadow: past its runs)
+        movzx dx, byte [es:si + 3]
+        add si, 4
+        add si, dx
+        test al, 0x80
+        jz .skip
+        jmp .row
+.drawn: call sc_end
+        push es                         ; (its runs: drawn)
+        call spans_flush
+        pop es
+.no:    ret
+.cached:                                ; (its picture let go of: the shadow from SC_SEG)
+        mov al, [cs:frame]
+        call sc_find
+        jc .no
+        movzx ax, byte [es:di + 5]
+        mov [cs:f_w], ax
+        movzx ax, byte [es:di + 6]
+        mov [cs:f_bottom], ax
+        call shadow_box
+        jc .no
+        movzx cx, byte [es:di + 7]
+        lea si, [di + 8]
+.crun:  push cx
+        movzx ax, byte [es:si]
+        mov bx, ax                      ; (the screen row, as above)
+        shr bx, 1
+        add bx, [cs:fig_feet]
+        cmp bx, [cs:clip_y0]
+        jl .cnext
+        cmp bx, [cs:clip_y1]
+        jg .cnext
+        movzx dx, byte [es:si + 1]
+        mov [cs:r_x], dx
+        mov dl, [es:si + 2]
+        mov [cs:r_n], dl
+        push es
+        push si
+        call cast_run
+        pop si
+        pop es
+.cnext: add si, 3
+        pop cx
+        loop .crun
+        jmp .drawn
+
+; WAR_HIT: AX what a Swashbuckler's, Crusader's, Battle Mage's or Mind Warrior's warrior THAC0 adds
+; to hit in the weapon attack routine (the attacker its [BP+0Eh], the sheet its [BP+10h], the item
+; type [BP+14h]; kits.war_to_hit): with a weapon of the kit's chosen weapon spec (one of its
+; SPEC_SLOTS), its creature's THAC0 (+1Fh, its classes') less a warrior's (21 less the kit's class
+; level, 1 at best) where that is better, else 0. The Complete Thief's Handbook's Swashbuckler has
+; a fighter's THAC0 with its weapon of choice only. DS the game's; others kept.
+SWASH_KINDS equ 0x000D          ; (long sword, dagger, short sword)
+war_hit:
+        push bx
+        push cx
+        push si
+        push es
+        xor cx, cx
+        mov si, [bp + 0x14]
+        cmp si, KIND_TYPES
+        jae .out
+        movzx si, byte [cs:si + kind_of_type]   ; (the kind + 1; 0 none)
+        or si, si
+        jz .out
+        mov ax, [bp + 0x10]
+        call sheet_of_ax
+        call kit_is_b
+        db KIT_SWASHBUCKLER
+        je .kit
+        call kit_is_b
+        db KIT_BATTLE_MAGE
+        je .kit
+        call kit_is_b
+        db KIT_CRUSADER
+        je .kit
+        call kit_is_b
+        db KIT_MIND_WARRIOR
+        jne .out
+.kit:   mov cx, si              ; (CL the kind + 1, as the slots keep it)
+        push si
+        xor si, si
+.slot:  call spec_get
+        cmp al, cl
+        je .chosen
+        inc si
+        cmp si, SPEC_COUNT
+        jb .slot
+        pop si
+        xor cx, cx
+        jmp .out
+.chosen:
+        pop si
+        call kit_level
+        movzx cx, al
+        neg cx
+        add cx, 21
+        cmp cx, 1
+        jge .warrior
+        mov cx, 1
+.warrior:                       ; (CX a warrior's THAC0; the creature's own, less it)
+        les bx, [CREATURES]
+        imul ax, [bp + 0x0E], 0x3A
+        add bx, ax
+        movsx ax, byte [es:bx + 0x1F]
+        sub ax, cx
+        mov cx, ax
+        jg .out
+        xor cx, cx
+.out:   mov ax, cx
+        pop es
+        pop si
+        pop cx
+        pop bx
+        ret
         times 1814 - ($ - hdr) db 0
 blast_hp   times 4 dw 0         ; +1814 the hit points Psionic Blast took
                                 ;      from each party member this fight (PROBE_WORN), for the Loader
@@ -1818,9 +2085,14 @@ show_window:
         push word 1
         call far [cs:dlg]
         add sp, 8
-        push word 0             ; the text
+        push word 0             ; the text: in this segment, or with SHOW_TAIL the tail's
         push cs
-        push word [cs:show_text]
+        cmp byte [cs:show_tail], 0
+        je .here
+        add sp, 2
+        push word [cs:tail_seg]
+        mov byte [cs:show_tail], 0
+.here:  push word [cs:show_text]
         push word 2
         call far [cs:dlg]
         add sp, 8
@@ -1854,6 +2126,7 @@ show_window:
         ret
 
 show_text dw 0                  ; the text SHOW_WINDOW shows
+show_tail db 0                  ; 1: SHOW_TEXT is in the tail (once: SHOW_WINDOW clears it)
 dlg     dd 0                    ; the dialogue window routine being called
 showing db 0                    ; 1 while SHOW_WINDOW has its window up
 
@@ -2324,7 +2597,10 @@ probe_look:
         mov bx, [bp + 0xA]      ; the combatant (BP: the Look routine's frame)
         mov [cs:look_who], bx
         mov byte [cs:look_text], 0
-        mov byte [cs:look_full], 0
+        push fs
+        mov fs, [cs:tail_seg]
+        mov byte [fs:look_full], 0      ; (the tail's)
+        pop fs
         inc word [cs:look_seq]
         xor ax, ax
         mov es, ax
@@ -2399,7 +2675,10 @@ probe_look:
         jne .line               ; (beside LEVEL: no row of its own)
         inc word [cs:l_row]
         jmp .line
-.full:  cmp byte [cs:look_full], 0
+.full:  push fs
+        mov fs, [cs:tail_seg]
+        cmp byte [fs:look_full], 0      ; (the tail's)
+        pop fs
         je .done
         mov byte [cs:look_pending], 1
 .done:  mov si, sp              ; the replaced code: SI = the rows used, DI = 0
@@ -2770,6 +3049,7 @@ probe_unlook:
         jne .out
         mov byte [cs:look_pending], 0
         mov word [cs:show_text], look_full
+        mov byte [cs:show_tail], 1      ; (LOOK_FULL: the tail's)
         call ovr_frame          ; the interrupt frame at BX+34: IP, CS, flags ; the way back in a frame the overlay manager can fix up (pushed ;   as a far call's, with BP): the dialogue window may load other ;   overlays over this routine's while it waits for Continue
         call show_window
         jmp ovr_back             ; (the way back as the overlay manager left it)
@@ -6759,76 +7039,6 @@ kit_melee:
         pop bx
         ret
 
-; WAR_HIT: AX what a Swashbuckler's, Crusader's, Battle Mage's or Mind Warrior's warrior THAC0 adds
-; to hit in the weapon attack routine (the attacker its [BP+0Eh], the sheet its [BP+10h], the item
-; type [BP+14h]; kits.war_to_hit): with a weapon of the kit's chosen weapon spec (one of its
-; SPEC_SLOTS), its creature's THAC0 (+1Fh, its classes') less a warrior's (21 less the kit's class
-; level, 1 at best) where that is better, else 0. The Complete Thief's Handbook's Swashbuckler has
-; a fighter's THAC0 with its weapon of choice only. DS the game's; others kept.
-SWASH_KINDS equ 0x000D          ; (long sword, dagger, short sword)
-war_hit:
-        push bx
-        push cx
-        push si
-        push es
-        xor cx, cx
-        mov si, [bp + 0x14]
-        cmp si, KIND_TYPES
-        jae .out
-        movzx si, byte [cs:si + kind_of_type]   ; (the kind + 1; 0 none)
-        or si, si
-        jz .out
-        mov ax, [bp + 0x10]
-        call sheet_of_ax
-        call kit_is_b
-        db KIT_SWASHBUCKLER
-        je .kit
-        call kit_is_b
-        db KIT_BATTLE_MAGE
-        je .kit
-        call kit_is_b
-        db KIT_CRUSADER
-        je .kit
-        call kit_is_b
-        db KIT_MIND_WARRIOR
-        jne .out
-.kit:   mov cx, si              ; (CL the kind + 1, as the slots keep it)
-        push si
-        xor si, si
-.slot:  call spec_get
-        cmp al, cl
-        je .chosen
-        inc si
-        cmp si, SPEC_COUNT
-        jb .slot
-        pop si
-        xor cx, cx
-        jmp .out
-.chosen:
-        pop si
-        call kit_level
-        movzx cx, al
-        neg cx
-        add cx, 21
-        cmp cx, 1
-        jge .warrior
-        mov cx, 1
-.warrior:                       ; (CX a warrior's THAC0; the creature's own, less it)
-        les bx, [CREATURES]
-        imul ax, [bp + 0x0E], 0x3A
-        add bx, ax
-        movsx ax, byte [es:bx + 0x1F]
-        sub ax, cx
-        mov cx, ax
-        jg .out
-        xor cx, cx
-.out:   mov ax, cx
-        pop es
-        pop si
-        pop cx
-        pop bx
-        ret
-
 ; KIT_TO_HIT: AX what the attacker's kit adds to hit in the weapon attack routine (the attacker
 ; its [BP+0Eh], the sheet its [BP+10h], the item type [BP+14h], [BP+16h] above 1 for a missile):
 ; for a melee attack KIT_CHAMPION's and KIT_MELEE's; for a missile a Military Scout's 1 with a bow,
@@ -8361,7 +8571,9 @@ probe_cr_spells:
         push ax
         push bp
         mov bp, sp
+        call scr_keep            ; (the screen under CHOOSE A SPELL, put back when it closes)
         call pick_spells
+        call scr_back
         jmp ovr_back             ; (the way back as the overlay manager left it)
 
 ; Creation's scores and hit points as rolled (RULE_HI_ROLLED; game.RULE_ROLLED). The game lets
@@ -21136,8 +21348,10 @@ pp_close:
 ; Battle Mage) picks its weapon specs on the level-up window, as at a level up or DUAL (LV_CHECK,
 ; through the psionicists' pop-up, 620:57h: DK_PSI), as many as it is due (LV_DUE),
 ; from those its classes and kit allow; the creation screen has no weapon pages. Picks the window
-; was left with unmade are the Loader's defaults (weaponchoice.kinds_for). The way back is put in
-; a frame the overlay manager can fix up, as for PROBE_CR_SPELLS.
+; was left with unmade are the Loader's defaults (weaponchoice.kinds_for). Its psionic powers are
+; picked first (PSI_ASK), as a preserver's spells are; each window is taken away once closed
+; (SCR_KEEP), so one shows at a time over the creation screen. The way back is put in a frame the
+; overlay manager can fix up, as for PROBE_CR_SPELLS.
 cr_weapons:
         push bp                 ; (pop cx / push si: the word under the INT's frame)
         mov bp, sp
@@ -21150,6 +21364,10 @@ cr_weapons:
         pushad
         push es
         call ovr_frame          ; the interrupt frame at BX+34: IP, CS, flags
+        mov byte [cs:lv_creating], 1    ; (the Loader keeps off the new member till its specs are in)
+        call scr_keep           ; (the creation screen, put back after each window: SCR_KEEP)
+        call psi_ask            ; (its psionic powers first, PSI_GRANT's picks, then its weapon specs)
+        call scr_back
         les bx, [LV_SHEETS]     ; (none yet: whatever the kit page put in)
         imul ax, si, 0x47
         add bx, ax
@@ -21164,16 +21382,34 @@ cr_weapons:
         add ax, PICK_STUB
         mov word [cs:lv_psi], DK_PSI
         mov [cs:lv_psi + 2], ax
-        mov byte [cs:lv_creating], 1
         call lv_check
-        mov byte [cs:lv_creating], 0
+        call scr_back
         call myrm_polearm               ; (a Myrmidon's second, the polearm: in the sheet the game keeps)
         mov byte [cs:gear_due], 1       ; (the Loader's gear for it, before VIEW CHARACTER shows it: GEAR_WAIT)
-.done:  call psi_ask                    ; (its psionic powers: PSI_GRANT's picks)
+.done:  mov byte [cs:lv_creating], 0
         call gear_hold                  ; (the Loader's gear in it before the game writes the roster)
         mov byte [cs:ed_on], 0
         jmp ovr_back             ; (the way back as the overlay manager left it)
 .iret:  iret
+
+; SCR_KEEP, SCR_BACK: the screen shown (A000h or A400h, its four planes) kept in a block of XMS before a
+; window of DONE's (CHOOSE A SPELL, the psionicists' pop-up, the weapon window) opens, and put back once
+; it has closed: the game's windows leave their picture on the screen when they close, and the next was
+; drawn over what was left of the last (the owner's, 2026-11-29: one window at a time). The work is
+; SCR_FAR's, in the tail (TAIL_CALL), between VGA_SAVE and VGA_RESTORE. DS the game's; all registers kept.
+scr_keep:
+        pusha
+        mov si, scr_keep_far
+        jmp scr_go
+scr_back:
+        pusha
+        mov si, scr_back_far
+scr_go: call vga_save                   ; (AX, BX, DX changed)
+        mov ax, si
+        call tail_call
+        call vga_restore
+        popa
+        ret
 
 ; GEAR_HOLD: (CR_WEAPONS' end) a new member just made (GEAR_DUE), the Loader's pass waited for (GEAR_DUE
 ; cleared), at most GEAR_HOLD_TICKS, with the Loader there (its LOADER_BEAT under LOADER_FRESH old;
@@ -22456,7 +22692,7 @@ lock_barred times 4 * LOCK_MAX dw 0xFFFF, 0xFFFF
 ; mind has, is given (ZF clear); each other power is a pick due (PSI_DUE) and kept as a default
 ; (PSI_DEFAULTS), ZF set. EDIT on a party member with its own classes, race, kit and disciplines
 ; (ED_SAME, PSI_SNAP's): none given, none due, and PSI_ASK puts its powers back as they were.
-; PSI_ASK, from CR_WEAPONS once DONE has closed its windows: the psionicists' pop-up (620:57h, the
+; PSI_ASK, from CR_WEAPONS once DONE has closed its windows, before the weapon window: the psionicists' pop-up (620:57h, the
 ; level up's PICK A PSIONIC POWER) for the member, PSI_DUE picks (PROBE_PK_LEFT puts them in
 ; [4AECh] as the window is drawn), the game's own picking: a power clicked is known, [4AECh] one
 ; less, the window closed at none. Its discipline button (PSI_CYCLE) turns through all three for a
@@ -23503,202 +23739,6 @@ shadow_gone:
         pop si
         pop ax
         ret
-
-; the shadow of the thing at ES:DI (DS = the game's; FS the far block), BX its number, which
-; SHADOW_TAB marks
-shadow_of:
-        mov [cs:fig_thing], bx
-        call shadow_gone                ; (a creature dying or dead since SHADOW_TAB was made: none,
-        jc .no                          ;   nor its new pictures loaded in the middle of a drawing)
-        shl bx, 5
-        add bx, MAP_THINGS
-        test byte [bx], 0x80
-        jnz .no                         ; (not drawn)
-        mov si, [bx + 0x0F]             ; its picture's place in the cache
-        cmp si, 0xFFFF
-        je .no
-        cmp si, [CACHE_LAST]
-        ja .no
-        ; where its picture is drawn (as the game works it out), on the ground
-        mov al, [es:di + 5]
-        mov [cs:mirror], al
-        xor dx, dx
-        test al, 0x20
-        jz .fixed
-        mov ax, [es:di]
-        mov dl, [bx + 7]
-        sub ax, dx
-        sub ax, [cs:cam_x]
-        mov [cs:fig_x], ax
-        mov ax, [es:di + 2]
-        mov dl, [bx + 8]
-        sub ax, dx                      ; (its height off the ground left out: the shadow is on it)
-        sub ax, [cs:cam_y]
-        mov [cs:fig_y], ax
-        jmp .frame
-.fixed: mov ax, [bx + 3]
-        sub ax, [cs:cam_x]
-        mov [cs:fig_x], ax
-        mov ax, [bx + 5]
-        sub ax, [cs:cam_y]
-        mov [cs:fig_y], ax
-.frame: mov al, [bx + 0x11]
-        xor ah, ah
-        mov [cs:frame], ax
-        ; (none of its shadow where the floor was drawn: nothing to do)
-        mov ax, [cs:fig_x]
-        cmp ax, [cs:clip_x1]
-        jg .no
-        add ax, FIGURE_MOST + SHADOW_RIGHT
-        cmp ax, [cs:clip_x0]
-        jl .no
-        mov ax, [cs:fig_y]
-        cmp ax, [cs:clip_y1]
-        jg .no
-        add ax, FIGURE_MOST + SHADOW_DOWN
-        cmp ax, [cs:clip_y0]
-        jl .no
-        ; its picture, if in the cache
-        mov ax, [cs:load_seg]
-        add ax, CACHE_SEG
-        mov es, ax
-        shl si, 4
-        cmp dword [es:si + 6], 0
-        jl .no
-        mov eax, [es:si + 6]            ; (the picture's own number: SC_KEY)
-        mov [cs:sc_key], eax
-        test byte [es:si + 0x0E], 2
-        jz .cached                      ; (not in memory: the shadow as last seen, SC_SEG's; not
-                                        ;   loaded here, as in the middle of a drawing that can push
-                                        ;   out or move a picture the game is about to draw)
-        les si, [es:si + 0x0A]
-        mov bx, [cs:frame]
-        cmp bx, [es:si + 4]
-        jae .no
-        shl bx, 2
-        movzx eax, word [cs:zero]       ; (EAX: the frame's address, linear)
-        mov ax, es
-        shl eax, 4
-        movzx ecx, si
-        add eax, ecx
-        add eax, [es:si + bx + 6]
-        mov si, ax
-        and si, 0x0F
-        shr eax, 4
-        mov es, ax
-        ; the frame: width, height, then its rows
-        mov ax, [es:si]
-        mov [cs:f_w], ax
-        mov ax, [es:si + 2]
-        dec ax
-        mov [cs:f_bottom], ax
-        mov ax, feet_far                ; (the feet on its lowest drawn row: FEET_FAR, in the tail)
-        call tail_call
-        call shadow_box
-        setnc byte [cs:sh_cast]
-        call sc_start
-        cmp byte [cs:sh_cast], 0        ; (none of it where the floor was drawn: its runs only kept,
-        jne .rows                       ;   if not kept already)
-        cmp word [cs:sc_rec], 0xFFFF
-        je .no
-.rows:  add si, 4
-.row:   mov al, [es:si]                 ; a row: its number (FFh: none left), then its runs
-        inc si
-        cmp al, 0xFF
-        je .drawn
-        xor ah, ah
-        mov dx, [cs:f_bottom]
-        sub dx, ax                      ; DX: how far up from the feet
-        jl .skip
-        cmp dx, SHADOW_ROWS
-        jg .skip
-        test dl, 1
-        jnz .skip                       ; (every other row: the shadow is half as tall)
-        mov [cs:r_up], dx
-        shr dx, 1                       ; the screen row it falls on: cast if within the clip's rows
-        add dx, [cs:fig_feet]           ;   (DARKEN's test, before the work), and the shadow's in
-        mov [cs:r_row], dx              ;   the clip at all
-        xor al, al
-        cmp byte [cs:sh_cast], 0
-        je .cast
-        cmp dx, [cs:clip_y0]
-        jl .cast
-        cmp dx, [cs:clip_y1]
-        jg .cast
-        inc ax
-.cast:  mov [cs:r_cast], al
-        or al, al
-        jnz .run
-        cmp word [cs:sc_rec], 0xFFFF
-        je .skip                        ; (nor kept: its runs passed over)
-.run:   mov ax, [es:si]                 ; a run: x (8000h: the row's last), its pixels, its data
-        mov [cs:r_x], ax
-        mov cl, [es:si + 2]
-        mov [cs:r_n], cl
-        movzx dx, byte [es:si + 3]
-        add si, 4
-        add si, dx
-        mov ax, [cs:r_up]
-        cmp word [cs:sc_rec], 0xFFFF
-        je .put
-        call sc_put
-.put:   cmp byte [cs:r_cast], 0
-        je .next
-        mov bx, [cs:r_row]
-        push es
-        push si
-        call cast_run
-        pop si
-        pop es
-.next:  test byte [cs:r_x + 1], 0x80
-        jz .run
-        jmp .row
-.skip:  mov al, [es:si + 1]             ; (a row with no shadow: past its runs)
-        movzx dx, byte [es:si + 3]
-        add si, 4
-        add si, dx
-        test al, 0x80
-        jz .skip
-        jmp .row
-.drawn: call sc_end
-        push es                         ; (its runs: drawn)
-        call spans_flush
-        pop es
-.no:    ret
-.cached:                                ; (its picture let go of: the shadow from SC_SEG)
-        mov al, [cs:frame]
-        call sc_find
-        jc .no
-        movzx ax, byte [es:di + 5]
-        mov [cs:f_w], ax
-        movzx ax, byte [es:di + 6]
-        mov [cs:f_bottom], ax
-        call shadow_box
-        jc .no
-        movzx cx, byte [es:di + 7]
-        lea si, [di + 8]
-.crun:  push cx
-        movzx ax, byte [es:si]
-        mov bx, ax                      ; (the screen row, as above)
-        shr bx, 1
-        add bx, [cs:fig_feet]
-        cmp bx, [cs:clip_y0]
-        jl .cnext
-        cmp bx, [cs:clip_y1]
-        jg .cnext
-        movzx dx, byte [es:si + 1]
-        mov [cs:r_x], dx
-        mov dl, [es:si + 2]
-        mov [cs:r_n], dl
-        push es
-        push si
-        call cast_run
-        pop si
-        pop es
-.cnext: add si, 3
-        pop cx
-        loop .crun
-        jmp .drawn
 
 ; SHADOW_BOX: CF set if none of the shadow of the frame (F_W, F_BOTTOM) at FIG_X, FIG_Y can be
 ; where the floor was drawn (the clip): its rows from the feet down SHADOW_ROWS / 2, its columns
@@ -27959,6 +27999,7 @@ lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
 ticks      times TICK_SLOTS * TICK_SIZE db 0 ; (PROBE_TICK's, the Loader's to read: the header's +356)
+look_full  times LOOK_FULL_SIZE db 0 ; (LOOK_FULL_OFF's: the whole description, PROBE_UNLOOK's; SHOW_TAIL)
 ; SEG_MOVE's two tables of the game's: the stack's 60h bytes then the monster kinds', and the pictures'
 ; table with its new entries; whole paragraphs, zeros till the game's are copied in
         align 16, db 0
@@ -28803,6 +28844,81 @@ spans_flush_far:                     ; (SPANS_FLUSH, through TAIL_GO)
         pop ds
         pop fs
 .ret:   retf
+
+; SCR_FAR: SCR_KEEP's and SCR_BACK's work (from TAIL_CALL: GS DSCLOG's segment, the VGA's registers
+; kept), SI the move: SCR_TO (the screen kept) or SCR_FROM (put back). The block (SCR_SIZE KB, XMS 09h)
+; is taken at the first keep and kept; no XMS (FAR_INIT's entry), or none to give, and nothing is kept
+; or put back. Registers changed.
+SCR_SIZE  equ 63
+SCR_PLANE equ 16000                     ; (mode X: a screen's plane, 80 by 200)
+scr_keep_far:
+        mov si, scr_to
+        jmp scr_far
+scr_back_far:
+        mov si, scr_from
+scr_far:
+        push ds
+        push cs
+        pop ds
+        cmp word [gs:xms + 2], 0
+        je .out
+        mov dx, [scr_to + 10]
+        or dx, dx
+        jnz .move
+        cmp si, scr_to
+        jne .out                        ; (none kept: nothing to put back)
+        mov ah, 9
+        mov dx, SCR_SIZE
+        call far [gs:xms]
+        dec ax
+        jnz .out
+        mov [scr_to + 10], dx
+        mov [scr_from + 4], dx
+.move:  mov dx, 0x3D4                   ; (the screen shown, where the VGA starts it: A000h or A400h)
+        mov al, 0x0C
+        out dx, al
+        inc dx
+        in al, dx
+        xor ah, ah
+        shl ax, 4
+        add ah, 0xA0
+        mov [scr_to + 8], ax
+        mov [scr_from + 14], ax
+        xor bx, bx                      ; (where in the block: a plane's 16,000 bytes after another's)
+        xor cx, cx                      ; the plane
+.plane: mov dx, 0x3C4                   ; (written to, and read from)
+        mov al, 2
+        mov ah, 1
+        shl ah, cl
+        out dx, ax
+        mov dx, 0x3CE
+        mov al, 4
+        mov ah, cl
+        out dx, ax
+        mov [scr_to + 12], bx
+        mov [scr_from + 6], bx
+        push bx
+        push cx
+        mov ah, 0x0B                    ; (DS:SI the move: its length, from handle:offset, to)
+        call far [gs:xms]
+        pop cx
+        pop bx
+        add bx, SCR_PLANE
+        inc cx
+        cmp cl, 4
+        jb .plane
+.out:   pop ds
+        retf
+scr_to   dd SCR_PLANE                   ; (keep: from the screen, handle 0's A000:0, to the block)
+         dw 0
+         dd 0xA0000000
+         dw 0                           ; (+10 the block's handle)
+         dd 0
+scr_from dd SCR_PLANE                   ; (back: from the block to the screen)
+         dw 0                           ; (+4 the block's handle)
+         dd 0
+         dw 0
+         dd 0xA0000000
         align 16, db 0          ; (KEPT_PARAS counts whole paragraphs)
 tail_end:
 TAIL_BYTES equ tail_end - tail_start
