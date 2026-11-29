@@ -528,7 +528,7 @@ def main(argv=None) -> int:
     s = sub.add_parser("launch", parents=[common], help="start the game with the dice log helper, then the Loader's window")
     s.add_argument("--game-dir", help="the game's install folder (remembered after the first time)")
     s.add_argument("--ravager", nargs="?", const=True, metavar="FOLDER",
-                   help="start Wake of the Ravager with the mod's fixes ported so far (its folder found, or FOLDER)")
+                   help="start Wake of the Ravager instead (its folder found, or FOLDER)")
     s.add_argument("--layout", default=DEFAULT_LAYOUT, help="layout JSON file")
     s.add_argument("--window-scale", type=int, choices=(1, 2, 3, 4),
                    help="DOSBox's window: 3 (the default) is three times the game's 320x200, 2 twice, 4 four times "
