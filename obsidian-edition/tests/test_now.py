@@ -94,7 +94,7 @@ class HitTests(unittest.TestCase):
                     self.assertEqual(sword.parts, [("STR", 6), ("weapon", 1)])
         set_effects(log, [(0, 0, 7)])
         self.assertEqual([h.thac0 for h in g.weapon_hits(0)], [8, 17])  # (the bow too)
-        self.assertEqual(log.stats_entry(0)[1], 8)  # (the game's screens show it)
+        self.assertEqual(log.stats_entry(0)[1], 16)  # (the screens' top line: the base THAC0, the weapons' on their lines)
 
     def test_thri_kreen_chatkcha_two_a_round(self):
         """Any thri-kreen (not K'ratchek alone, as before 2026-11-10) throws a chatkcha once more a
@@ -414,7 +414,7 @@ class StatsTests(unittest.TestCase):
         log = dag()
         entry = log.stats_entry(0)
         self.assertEqual(len(entry), dicelog.STATS_SIZE)
-        self.assertEqual(struct.unpack_from("<Bb5B", entry), (1, 9, 11, 14, 12, 15, 16))
+        self.assertEqual(struct.unpack_from("<Bb5B", entry), (1, 16, 11, 14, 12, 15, 16))  # (+1 the base THAC0)
         self.assertEqual(struct.unpack_from("<3H3b", entry, 8), (5, 6, game.NO_ITEM, 9, 18, 0))
 
     def test_empty_slot(self):
