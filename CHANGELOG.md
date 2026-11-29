@@ -65,6 +65,12 @@ segment 2,128 -> 3,552 bytes free. DSCLOG's Look box description (`LOOK_FULL`) m
 two routines into the header room it left: its segment 720 -> 1,440 bytes free. The report ranks what is left and
 answers whether DOSBox-X must be required (no). New playtest tool `helpervars.py`.
 
+**New: Wake of the Ravager** (branch `claude/ravager-true-thac0-saves`). The inventory panel and View Character show
+THAC0 and the saves as they stand, as in Shattered Lands: the Loader's numbers (the weapon in hand, gear, spells) in
+DSCLOG2's tail, asked for fresh as a screen is drawn; each weapon's THAC0 at the end of its damage line (site 104);
+a thief's skills with its kit and spells; a ranger's move silently and hide in shadows. The sheet's numbers come back
+with the Loader silent. Off the gap list in RAVAGER.md. Tests: `test_ravstats.py`.
+
 **Docs: the game-file tests run on GitHub now** (branch `claude/docs-game-tests-in-ci`). The owner set the
 `INSTALL_FILES_TOKEN` secret, and the tests workflow's `game-files` job ran the whole suite with both games' files
 on #421's head: 3,427 tests, OK. CLAUDE.md and DEVELOPMENT.md say the secret is set (a pull request from a fork

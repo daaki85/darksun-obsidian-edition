@@ -53,6 +53,7 @@ TSR_TAIL_SEG = 1834  # (the tail's segment, as DSCLOG sets it loading: LOOK_FULL
 # ... and the party's THAC0 and saves as they stand now, for the game's screens (see STATS)
 TSR_STATS_OFF, TSR_STATS_STAMP, TSR_STATS_REQ, TSR_STATS_REPLY, STATS_SIZE = 162, 164, 166, 168, 34
 STATS_RANGER = 2  # a STATS entry's +17 for a ranger: only move silently and hide in shadows count
+STATS_HEAD = 24  # a STATS entry's THAC0, saves, weapons and thief skills (stats_head: DSCLOG2's entry, its STATS_SIZE)
 BIOS_TIMER = 0x46C
 # ... and the rule changes it makes to the game (the Options tab)
 TSR_RULES = 170
@@ -1292,20 +1293,18 @@ class DiceLog:
             self.guest.write(table, data)
             self._slots_written = data
 
-    def stats_entry(self, member: int) -> bytes:
-        """A party member's STATS entry for DSCLOG: THAC0 with the main weapon, the five saves as
-        the d20 needed now, THAC0 with each weapon ready, a thief's skills as they stand, the level
-        Enlarge counts at on them (the Effects screen's ENLARGED (+90% DAMAGE), or DICE), and the AC
-        Barkskin, Flesh Armor and Magical Vestments give (BARKSKIN (AC 4); -128 without), and their
-        age with the rule (the inventory panel's AGE: 23), its category and the next's age (which
-        DSCLOG doesn't read now: kept for the layout)."""
+    def stats_head(self, member: int) -> bytes:
+        """A STATS entry's first STATS_HEAD bytes (DSCLOG's layout, all DSCLOG2's entry has): +0 1 in use,
+        +1 THAC0 with the main weapon, +2 the five saves as the d20 needed now, +8 the items of the
+        weapons ready and +14 the THAC0 with each, +17 1 a thief (STATS_RANGER a ranger) and +18 the six
+        skills the inventory panel shows, as they stand. All zeros for an empty slot."""
         g = self.game
         rec = g.creature(member)
         if len(rec) < game.CREATURE_SIZE or not rec[game.CREATURE_NAME]:
-            return bytes(STATS_SIZE)
+            return bytes(STATS_HEAD)
         saves, hits = g.saves_now(member), g.weapon_hits(member)
         if len(saves) != 5 or not hits:
-            return bytes(STATS_SIZE)
+            return bytes(STATS_HEAD)
         clamp = lambda n: max(-99, min(99, n))
         weapons = [h for h in hits if h.item >= 0][:3]
         out = struct.pack("<Bb5Bx", 1, clamp(hits[0].thac0), *(s.needs for s in saves))
@@ -1319,6 +1318,20 @@ class DiceLog:
             out += struct.pack("<B6B", STATS_RANGER, 0, 0, 0, *(min(n, 255) for _, n in ranger), 0)
         else:
             out += bytes(7)
+        return out
+
+    def stats_entry(self, member: int) -> bytes:
+        """A party member's STATS entry for DSCLOG: THAC0 with the main weapon, the five saves as
+        the d20 needed now, THAC0 with each weapon ready, a thief's skills as they stand (stats_head:
+        DSCLOG2's whole entry), the level Enlarge counts at on them (the Effects screen's ENLARGED
+        (+90% DAMAGE), or DICE), and the AC Barkskin, Flesh Armor and Magical Vestments give (BARKSKIN
+        (AC 4); -128 without), and their age with the rule (the inventory panel's AGE: 23), its
+        category and the next's age (which DSCLOG doesn't read now: kept for the layout)."""
+        g = self.game
+        head = self.stats_head(member)
+        if not head[0]:
+            return bytes(STATS_SIZE)
+        out = head
         out += bytes([min(g.enlarge_level(member), 255)])  # (DSCLOG prints the byte and a 0)
         armour = g.armour_spells_ac(member)
         out += struct.pack("<3b", *(max(-127, min(127, armour[e])) if e in armour else -128

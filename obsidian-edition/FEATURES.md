@@ -1599,10 +1599,8 @@ The Characters tab shows the same THAC0 and saves; without the Loader the game's
 back. How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#thac0-saves-and-thief-skills).
 
-**In Wake of the Ravager:** yes, with the THAC0 and saves on the character's sheet: what the weapon in
-hand, gear and spells add or take, each weapon's own THAC0 and a ranger's two skills aren't there yet.
-The thief skills count a worn belt, cloak and boots, but not what a kit or a spell changes ([not in the
-sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
+**In Wake of the Ravager:** yes, the same numbers as they stand, each weapon's THAC0 and a ranger's two
+skills too.
 
 ### The creation screen
 

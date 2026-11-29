@@ -608,12 +608,15 @@ whose pace may hang on it. Measured with a save (Zulak's inventory,
 (85 on average) before, 42-45 putting an item down and 63-67 picking one up
 after; skipping every retrace wait saves no more, and the rest is the game's
 own drawing (a faster game speed shortens it). Nothing else in the game changes.
-In Wake of the Ravager DSCLOG2's `PROBE_CHAR` and `PROBE_VIEW` draw the sheet's numbers: the creature's
-THAC0, the sheet's saves, and for a character with thief levels the thief skills from the tables with
-what is worn (`C_THIEF`, then `TH_GEAR`: [the thief gear](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab)),
-before the kits' changes and effects. The Loader's STATS, `PROBE_WEAPON`'s THAC0 on a weapon's line and a
-ranger's stealth aren't ported (`ravlog.PASS_LEFT_OUT`'s `answer_stats` and `write_stats`; on the player's [gap
-list](RAVAGER.md#not-in-the-sequel-yet)). The flip is the same code (its call to the wait at 1698Fh, the wait at 13BA4h):
+In Wake of the Ravager DSCLOG2's `PROBE_CHAR` and `PROBE_VIEW` draw the same, from the same Loader's numbers
+(`stats_head`, STATS' first 24 bytes: THAC0, saves, the weapons' THAC0 and the thief skills), which
+`RavDiceLog._write_stats_now` writes into DSCLOG2's tail (`rstats`, the header's `+162`); the header's
+`+166`/`+168` are the request and the answer, as DSCLOG's. The reading is all in the tail (`RS_CHAR`, `RS_VIEW`,
+`RS_THIEF`, `RS_RANGER`, `RS_ENTRY`, `RS_SYNC`, reached by `TAIL_CALL`), and a weapon's line gets its THAC0
+from `RS_WEAPON` (site 104: the "add sp,12h" at 7AE9Bh after the weapon list's line routine, which is SL's with
+one more word). With the Loader silent the sheet's numbers come back: the creature's THAC0, the sheet's saves,
+and for a thief the skills from the tables with what is worn (`C_THIEF`, then `TH_GEAR`: [the thief
+gear](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab)). Tests: `tests/test_ravstats.py`. The flip is the same code (its call to the wait at 1698Fh, the wait at 13BA4h):
 DSCLOG2's `FLIP_WAIT` (site 237, `flip_wait`) does the same, `SCREEN_IS` at `DS:0DABh` (seen: 2 with the
 inventory up, the flips there counted in `flip_quick`, the map's waiting as before).
 
