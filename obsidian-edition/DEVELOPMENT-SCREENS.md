@@ -1442,6 +1442,13 @@ black and white arrow of its own, so nothing of the game's is in the mod.
   `CINE_STEP` with DX 0), and a click there makes the wait give 0 (`927EFh`), which the scenes'
   player takes as a key's end, so the scene ends at once. A key is still read at the next step only
   (the game's queue isn't read in the wait).
+- **The song's fade after the intro** (`music_fade`, always applied): the script command that
+  changes the song (1FB12h, from the scripts' interpreter at B360h) gives the music routine
+  (35D1:265h, 3B375h) a fade of 1388h (5,000 ms); that routine fades the old song out and holds the
+  game in a loop on the timer's count (3B440h) until it is over, then fades the new one in over the
+  same time. That hold was the grey screen of about 5 seconds before the main menu. The patch makes
+  it 3E8h (1 second), for every script's change of song. Wake of the Ravager's script command for
+  it is an empty routine (no fade, no wait).
 - **At the end** (`CINE_END`, the scenes' routine's `or si,si / jz`, where
   every scene comes, played or skipped) the arrow is wiped.
 

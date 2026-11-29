@@ -949,6 +949,10 @@ PATCHES = (
     # each tick of a scene's wait (a still picture's hold) asks the step's check too, so a click or a
     # key ends the scene there, not after the hold (DSCLOG's CINE_WAIT)
     Patch("cine_wait", 0x927DF, bytes.fromhex("0bdb77d8"), _site(CINE_WAIT, 4)),
+    # a script's song change fades the old song out over 1 second, not 5 ("push 1388h" to the music
+    # routine 35D1:265h, which waits the fade out with the game held: the grey screen after the intro
+    # before the main menu). Wake of the Ravager's script command for it does nothing, no wait at all.
+    Patch("music_fade", 0x1FB2A, bytes.fromhex("688813"), bytes.fromhex("68e803")),
     # the pointer starts in the middle of the screen, not at its right edge, and moves as far up and
     # down as across, from the game's start (DSCLOG's MOUSE_SET, MOUSE_INIT)
     Patch("mouse_set", 0x2A912, bytes.fromhex("c7062da10000"), _site(MOUSE_SET, 6)),

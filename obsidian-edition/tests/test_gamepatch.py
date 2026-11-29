@@ -184,6 +184,12 @@ class GamePatchTests(unittest.TestCase):
         self.assertEqual(set(gamepatch.SCENE_POINTER) | set(gamepatch.MOUSE_START),
                          {"cine_step", "cine_end", "cine_wait", "mouse_set", "mouse_init"})
 
+    def test_music_fade(self):
+        """A script's song change fades out over 1 second (the music routine's "push 1388h" made 3E8h),
+        always applied."""
+        p = {p.name: p for p in gamepatch.PATCHES}["music_fade"]
+        self.assertEqual((p.offset, p.original, p.replacement), (0x1FB2A, bytes.fromhex("688813"), bytes.fromhex("68e803")))
+
     def test_party_spread(self):
         """The whole party in view: the loading routine's "mov word [1168h],0" DSCLOG's SPREAD_LOAD,
         and the gathering routine's (after a fight) SPREAD_GATHER, one switch (PARTY_SPREAD)."""

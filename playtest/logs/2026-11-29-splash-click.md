@@ -26,7 +26,11 @@ it, where Wake of the Ravager's intro skips at a click. Branch `claude/sl-splash
 - A pending click (clicked at 30,30 on the menu), then S: the king's decree shows and stays.
 - topartyfight.sh: START GAME, the opening, the arena gate, to the fight's first round: as before.
 - The grey screen of about 5 s between the skipped logos and the main menu is the stock game's too:
-  the music changing (a 5,000 fade the game waits out), not a scene; left as it is.
+  the music changing (a 5,000 fade the game waits out), not a scene. The owner asked to shorten it:
+  `music_fade` makes the fade 1,000. Clicks at 1 and 2 s: the logo ended at 2 s, the grey screen
+  about 1 s, the menu up by 4-5 s (was 10 s). topartyfight.sh to the arena fight again: as before.
+  The music itself goes to General MIDI here (no ALSA sequencer), so the fade wasn't heard: the
+  owner to listen.
 - Start-up tests on both games' files: 3 passed. The whole suite: 3,402 passed, 303 skipped.
 
 ## On the recompiled program

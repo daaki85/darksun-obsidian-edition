@@ -92,7 +92,8 @@ The game's scripts and code, the unchanged game, DOSBox-X, and the recompiled pr
   key until its end; DSCLOG's CINE_WAIT now makes each tick a step for the mouse. **The grey screen
   after the logos are skipped** (about 5 s before the main menu, the stock game's too) is the music
   changing: 1FB12h asks the music driver (35D1:265h) with 1388h (5000) when the song changes, and
-  the game waits in 3B440h (a loop on the timer's count) for the old song's fade. Finding where a
+  the game waits in 3B440h (a loop on the timer's count) for the old song's fade (the mod's
+  `music_fade` makes it 1 second; Ravager's script command for it does nothing). Finding where a
   wait is: the freeze report's TICKS (`dsloader.freeze.ticks` on the live memory, DSCLOG's header by
   its signature: works from the first logo, before the game's DS can be found); an overlay's
   CS:IP is the overlay buffer's (DC60h and up), so match its bytes in DSUN.EXE with the relocated
