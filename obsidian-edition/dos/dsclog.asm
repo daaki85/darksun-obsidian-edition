@@ -13196,11 +13196,11 @@ FR_GOALS_GAP equ 0x4356 - 0x3972        ; (DS less the walking goals' segment)
 FR_GOALS     equ 0x8A6
 FR_LEAD_GAP  equ 0x4356 - 0x3781        ; (DS less the leader's number's segment)
 FR_LEAD      equ 0x369
-FR_OUT_SKIP  equ 3                      ; (past the "jmp" back: the routine's end)
+FR_OUT_SKIP  equ 2 + 3                  ; (from the way back, just past the site's number: its two NOPs and the "jmp" back)
 ; FORMATION_SITE: the same routine's "mov word [1F8h],1" (20C8Ch; 6 bytes) once a member's goal is chosen:
 ; the store made, and the goal FORMATION_PICK's; one the member has already, on past its setting (239D1h, as
 ; the routine's own "nothing new").
-FR_SKIP      equ 0x239D1 - 0x23992      ; (the way back's IP, the image's addresses: past the goal's setting)
+FR_SKIP      equ 0x239D1 - (0x2398C + 3) ; (from the way back, just past the site's number; the image's addresses: past the goal's setting and its call)
 formation_site:
         mov word [0x1F8], 1
         call formation_pick
