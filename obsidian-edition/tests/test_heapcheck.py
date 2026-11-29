@@ -59,6 +59,7 @@ class NoteTests(unittest.TestCase):
         self.m = memory()
         self.read = reader(self.m)
         self.map_open(True)
+        struct.pack_into("<H", self.m, self.HDR + heapcheck.TSR_GHOST_SEG, 0xE99B)  # (the see-through tables placed)
 
     def map_open(self, on):
         struct.pack_into("<H", self.m, self.DS * 16 + heapcheck.MAP_OPEN, 1 if on else 0)
@@ -82,6 +83,16 @@ class NoteTests(unittest.TestCase):
         self.assertEqual(w.take(self.read, LOAD, self.DS, self.HDR), [heapcheck.OVERLAY_LOW_LINE])
         self.assertEqual(w.take(self.read, LOAD, self.DS, self.HDR), [])  # (once)
         self.assertIn("in the 640 KB", w.lines()[3])
+
+    def test_see_through_tables_not_there(self):
+        """Upper memory without the room for the see-through tables (a DOSBox whose chain UMBPLUS.COM
+        can't move): one line, once."""
+        struct.pack_into("<H", self.m, self.HDR + heapcheck.TSR_OVR_GIVEN, 0xDE1F)
+        struct.pack_into("<H", self.m, self.HDR + heapcheck.TSR_GHOST_SEG, 0)
+        w = heapcheck.Watch()
+        self.spare(80)
+        self.assertEqual(w.take(self.read, LOAD, self.DS, self.HDR), [heapcheck.GHOST_LOW_LINE])
+        self.assertEqual(w.take(self.read, LOAD, self.DS, self.HDR), [])
 
     def test_low_once_then_again_after_recovering(self):
         struct.pack_into("<H", self.m, self.HDR + heapcheck.TSR_OVR_GIVEN, 0xDE1F)

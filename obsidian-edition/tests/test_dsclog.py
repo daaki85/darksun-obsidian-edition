@@ -146,7 +146,7 @@ class HeaderTests(unittest.TestCase):
         hdr = struct.unpack_from("<H", image, 20)[0]
         need, = struct.unpack_from("<H", image, hdr + heapcheck.TSR_UMB_NEED)
         self.assertGreater(need, heapcheck.OVR_PARAS)
-        self.assertLessEqual(need, heapcheck.UMB_ROOM)
+        self.assertLessEqual(need, heapcheck.UMB_PLAIN)
         # (DSCLOG as loaded is the whole image, its tail too, past the header's +1836 paragraphs)
         tail_paras, = struct.unpack_from("<H", image, hdr + 1836)
         self.assertGreater(len(image), tail_paras * 16)

@@ -21,12 +21,15 @@ under MAP_BLOCK + MAP_MARGIN: the view can open again only in the place it gives
 closes, if nothing takes that meanwhile) is a line of its own, as often (again once it has been
 MAP_MARGIN more). And if the
 overlay buffer isn't in upper memory (DSCLOG's header +368, OVR_GIVEN, 0), a line says so: no
-room there for it, the game about 33 KB the poorer. And once if DSCLOG found A20 off (its header's
+room there for it, the game about 33 KB the poorer; and likewise if the see-through tables
+aren't (+1826, GHOST_SEG, 0: a DOSBox whose upper memory UMBPLUS.COM couldn't move). And once if DSCLOG found A20 off (its header's
 A20_LOST: its buffers above 1 MB out of reach till it turned it on again), again if it then
 couldn't."""
 
 import struct
 from typing import List, NamedTuple, Optional
+
+from .ghost import TSR_GHOST_SEG  # (DSCLOG's header: the see-through tables' block, 0 if no room)
 
 HEAP_VARS = 0x0FE7  # first, last, rover (words, in the load segment)
 MAP_BLOCK = 60000  # (what OEOpenGraph asks for in one piece)
@@ -36,7 +39,7 @@ TSR_OVR_GIVEN, TSR_UMB_NEED = 368, 372  # DSCLOG's header: the overlay buffer's 
 OVR_PARAS = 0x80E                       #   memory (0: not there); paragraphs it puts there
 TSR_A20_LOST = 1876  # ... times A20 was found off (A20_CHECK), 8000h added if it wouldn't come on again
 A20_STUCK = 0x8000
-UMB_ROOM = 0xF000 - 0xD00A  # paragraphs DOSBox's upper memory has from DSCLOG's MCB on
+UMB_PLAIN = 0xF000 - 0xD00A  # paragraphs DOSBox's upper memory has from DSCLOG's MCB on, unmoved
 LOW_SPARE, RECOVERED_SPARE = 24 * 1024, 32 * 1024  # bytes spare with the map open
 MAP_MARGIN = 4 * 1024  # (the largest free piece under MAP_BLOCK + this: SPLIT_LINE's)
 
@@ -120,6 +123,12 @@ class Watch:
                 self.overlay = None
             if self.overlay == 0:
                 out.append(OVERLAY_LOW_LINE)
+            try:
+                ghost, = struct.unpack("<H", read(hdr + TSR_GHOST_SEG, 2))
+            except (OSError, struct.error):
+                ghost = None
+            if ghost == 0:
+                out.append(GHOST_LOW_LINE)
         if hdr is not None:
             try:
                 lost, = struct.unpack("<H", read(hdr + TSR_A20_LOST, 2))
@@ -159,6 +168,12 @@ class Watch:
 OVERLAY_LOW_LINE = ("Memory: upper memory had no room for the game's overlay buffer, so it is in the game's own "
                     "640 KB: about 33 KB less room, and \"Out of memory\" more likely in long sessions. DOSBox "
                     "needs umb=true and ems=false (the Loader's config sets them).")
+
+
+GHOST_LOW_LINE = ("Memory: upper memory had too little room for all of DSCLOG's buffers, so figures behind "
+                  "walls aren't seen through and the music may use the game's own memory. The Loader's "
+                  "DOSBox 0.74 and DOSBox-X have the room; another DOSBox may not (UMBPLUS.COM can't move "
+                  "its upper memory): start the game with the Loader's own.")
 
 
 def low_line(spare: int) -> str:
