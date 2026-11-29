@@ -329,8 +329,15 @@ leaves. The ways to free the segment:
   each use, and a buffer the Loader keeps there has its offset in its header
   field (the Loader reads it at `tail_seg` x 16: LBL_SLOTS, +1838; TICKS, +356;
   LARGE_BITS, +1842; SAVE_TEXT, +1888, the file and the name
-  of a quick save, which the game's save routine is handed as far pointers). It is real-mode memory, so the game can be handed a far
+  of a quick save, which the game's save routine is handed as far pointers; LOOK_FULL, +158, which
+  `SHOW_WINDOW` hands the game with the tail's segment when `SHOW_TAIL` is set). It is real-mode memory, so the game can be handed a far
   pointer into it (the HMA is less safe for that);
+- **code in the header's room**: the header keeps its own buffers from +374 to +1813 (the swap,
+  pick and Look texts, STATS), each found by the Loader through a header field, so the fields after
+  keep their offsets. Since `LOOK_FULL` went to the tail (the memory pass of 2026-11-29), the room
+  it left, +1054 to +1813, holds code: `SHADOW_OF` and `WAR_HIT`, 3 bytes to spare. The Loader writes
+  nothing there but through a header field; a buffer or field wanted there again moves one of them
+  back out first;
 - **code in the tail** (`TAIL_CALL`): a routine that is long, called from one place and not
   called often can run from the tail: its stub in the segment tests whether there is anything
   to do and calls `TAIL_CALL` with the routine's offset in AX, which sets GS to DSCLOG's segment

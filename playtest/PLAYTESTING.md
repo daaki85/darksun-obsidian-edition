@@ -791,6 +791,9 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   the Look box works (logs/2026-11-29-recompiled-sewers.md). Escape doesn't close a creature's Look box: its fourth button (the
   plain rectangle at its bottom right, about 245,115 for a box at 171-263, 49-124) does, and the
   mod's whole description of a monster then comes in the dialogue window (Continue, 24,157). A YES/NO question first: Y or N.
+  The window comes only when the description is more than the box's one sentence (a plain Guard has none; magic
+  resistance goes in the first sentence): for a test, `foeset.py N race=9` makes a foe's sheet undead (two more
+  sentences; memory only, never save after) (logs/2026-11-29-helper-memory-pass.md).
 - **The Trustee's pocket** (his talk's "(PICK THE TRUSTEE'S POCKETS)"): offered only if the one
   talking is a thief, within 4 squares of him as the talk opens, and the key isn't stolen (flag 55;
   script 146 at 884h-8ABh): a talk opened from the Look box across a room has no such line. "You
