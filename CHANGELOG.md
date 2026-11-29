@@ -90,7 +90,7 @@ still open, and each kept 24 KB of the game's memory; they are now asked once DO
 Lands asks them. An Elementalist's second sphere is now chosen on the sequel's creation screen too, and in both
 games it no longer stays behind on the next character made in that slot. The sequel's Wanderer takes half the
 damage of a spell all fire or all cold, and its Shinobi has its READ LANG. line on the Effects screen, as in
-Shattered Lands. The sequel's weapon window after DONE offered kinds the kit forbids (a Brute a long sword, a Seeker a weapon outside its sphere) and left out a Battle Dancer's long sword and bow; it now offers Shattered Lands' list. A sequel Myrmidon who specialized twice in its first weapon now gets its polearm too. **Dev:** `playtest/kitsweep.py`, `ravkitsweep.py`, `kitspecs.py`, `kitbegin.sh`, `kitdrive.py`.
+Shattered Lands. The sequel's weapon window after DONE offered kinds the kit forbids (a Brute a long sword, a Seeker a weapon outside its sphere) and left out a Battle Dancer's long sword and bow; it now offers Shattered Lands' list. A sequel Myrmidon who specialized twice in its first weapon now gets its polearm too. A sequel Battle Dancer now starts with a bow and arrows, as in Shattered Lands (it had no missile weapon). **Dev:** `playtest/kitsweep.py`, `ravkitsweep.py`, `kitspecs.py`, `kitbegin.sh`, `kitdrive.py`.
 
 **Docs: documentation audit, round four** (branch `claude/docs-audit-round-four`, [the
 report](reports/docs-review-2026-11-28-round-four.md)). The patch notes caught up with the sequel's port
