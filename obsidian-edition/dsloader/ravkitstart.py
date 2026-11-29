@@ -188,6 +188,12 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
             if typ[0] & restrict.MELEE and restrict.kit_forbids(sheet, _type(item), typ) \
                     and ring.unlink(gd, ring.Items(gd), item_index, "kit gear", empty=True):
                 out.append(f"{who}'s {name(item)} is left behind: a Brute fights with two-handed weapons only")
+    for item_index, item, _ in worn():  # (a weapon the kit forbids in the backpack, the hand already armed: the
+        typ = read(_type(item))         #   sequel's ranger's Longsword behind a Seeker's dagger +1; Shattered
+        if item[game.ITEM_SLOT] >= BACKPACK and typ[0] & restrict.MELEE \
+                and restrict.kit_forbids(sheet, _type(item), typ) \
+                and ring.unlink(gd, ring.Items(gd), item_index, "kit gear", empty=True):  # Lands' made it the dagger)
+            out.append(f"{who}'s {name(item)} is left behind: a {kit} can't use it")
     if kid == kits.MYRMIDON:
         out += _myrmidon_polearm(gd, member, sheet, read, chosen)
     elif kid in (kits.RAVAGER, kits.BATTLE_DANCER):  # (a second of the right hand's weapon: Shattered Lands')
