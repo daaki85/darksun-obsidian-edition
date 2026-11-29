@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, gff, icons, ravager, ravui  # noqa: E402
+from dsloader import art, gff, icons, ravager, ravui, savepages  # noqa: E402
 from dsloader.files import find_file
 
 SL = os.environ.get("DSUN_SL")
@@ -131,10 +131,14 @@ class GameFileTests(unittest.TestCase):
 
     def test_the_loaders_copy_holds_them_after_the_mods_own(self):
         out, done = ravager.resources_fixed(self.data, frozenset(), None, SL, WOTR)
-        self.assertEqual(done[-1], ravui.SKIP)
+        self.assertEqual(done[-2:], [ravui.SKIP, savepages.SKIP])
         copy = gff.read_gff(out)
         for key, chunk in self.made.items():
             self.assertEqual(copy[key], chunk, key)
+        # (the save window's page buttons, after ravui: from Shattered Lands' EXIT as ravui put it in, run-length)
+        exit_rows = art.decode_frame(copy[("ICON", savepages.RAVAGER.exit_icon)], 0)[2]
+        page_rows = art.decode_frame(copy[("ICON", savepages.RAVAGER.pages[0])], 0)[2]
+        self.assertEqual(page_rows[2][2], exit_rows[2][2])
         off, done_off = ravager.resources_fixed(self.data, frozenset({ravui.SKIP}), None, SL, WOTR)
         self.assertNotIn(ravui.SKIP, done_off)
         self.assertEqual(gff.read_gff(off)[("BMP ", 10000)], self.stock[("BMP ", 10000)])
