@@ -1873,3 +1873,14 @@ For an outfit review with the loader detached, stage the walking and fighting ch
   know Fogbolt, on his turn in `fountain-user`'s ambush, at the Templar; the 25th grab). `spellsetup.py` can't teach the mod's new spells (196 and up): a new
   wizard spell is a bit in the sheet (`sheetbyte.py M 0x45 or0x40`, Fogbolt), a new 6th-level
   priest spell comes with the caster's sphere.
+- **Video for a trailer** (logs/2026-11-29-youtube-trailer.md, tools in [trailer/](trailer/README.md)):
+  `trailer/rec.sh OUT.mkv SECONDS` records the 320x240 window losslessly in the background while the kit's
+  scripts play (`topartyfight.sh` + `KEEP_HP=1 fightout.sh` gives the menu, the decree, the show fight and the
+  arena fight in one take). Leave the camera alone in a fight (a `scroll.py` drag left most of the ambush on an
+  empty corner). **The original game for a before-and-after** runs from a copy of the game folder with GOG's
+  configuration (autoexec cut, `scaler=none`, the kit's cycles) and its own autoexec: 320x240 too, so the kit's
+  clicks and `state.py` work on it; with no click it plays its whole intro. **The Loader's window** needs
+  `python3.12` (apt `python3-tk`) on a display of its own (`:56`), and its Dice log tab fills only once
+  start.sh's dice log is stopped and Reconnect pressed. **Shattered Lands' music** is General MIDI, silent here:
+  its GSEQ chunks (RESOURCE.GFF 1-23, CINE.GFF 26-29) through `trailer/xmi2mid.py` and fluidsynth. The sequel's is
+  Ogg files in its `MUSIC` folder.
