@@ -59,6 +59,11 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed** (branch `claude/wheel-no-move`). In DOSBox-X, turning the mouse wheel walked the party (up or down, a step a
+notch): DOSBox-X's default makes the wheel the arrow keys for a DOS program. The Loader now turns that off
+(`mouse_wheel_key=0`), so the wheel does nothing in either game, as on GOG's DOSBox and the recompiled program;
+pressing it to drag the map still works, and the combat log's panel still scrolls with it on Windows.
+
 **Changed** (branch `claude/weapon-of-choice-title`). The weapon window says **PICK A WEAPON OF CHOICE** and
 **WEAPON OF CHOICE** under the pointer for a Swashbuckler, whose pick gives a warrior's THAC0 alone, not
 specialization (it said SPECIALIZE IN); true specialists keep SPECIALIZE IN, in both games. In Wake of the
