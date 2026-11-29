@@ -20,9 +20,12 @@ def run(cmd):
         print(' '.join(cmd)); print(r.stderr[-3000:]); sys.exit(1)
 
 
-def game_chain(src_label, rav):
-    """filter text: a raw game clip -> 1920x1080 with the blurred pillars."""
+def game_chain(src_label, rav, crop=None):
+    """filter text: a raw game clip -> 1920x1080 with the blurred pillars. CROP [x, y, w, h] (4:3, in
+    the 320x240 picture): that part only, a close-up."""
     pre = 'scale=320:240:flags=neighbor,' if rav else ''
+    if crop:
+        pre += 'crop=%d:%d:%d:%d,scale=320:240:flags=neighbor,' % (crop[2], crop[3], crop[0], crop[1])
     return (f'[{src_label}]{pre}setsar=1,split[a][b];'
             f'[a]scale=1920:1440:flags=bilinear,crop=1920:1080,gblur=sigma=24,eq=brightness=-0.32:saturation=0.55[bg];'
             f'[b]scale=1280:960:flags=neighbor[fg];'
@@ -47,7 +50,7 @@ def segment(i, s):
     inputs = []
     if kind == 'game':
         inputs += ['-ss', str(s['at']), '-t', str(dur), '-i', f"{RAW}/{s['src']}"]
-        f = game_chain('0:v', s.get('rav', False))
+        f = game_chain('0:v', s.get('rav', False), s.get('crop'))
     elif kind == 'split':
         inputs += ['-ss', str(s['at_a']), '-t', str(dur), '-i', f"{RAW}/{s['a']}",
                    '-ss', str(s['at_b']), '-t', str(dur), '-i', f"{RAW}/{s['b']}"]
