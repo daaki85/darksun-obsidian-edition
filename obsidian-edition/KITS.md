@@ -529,7 +529,7 @@ Arrows another member had readied before (an old save) go back to the Spellarche
 Its weapon spec is the bow, and only the bow (the weapon window offers nothing
 else), and it **never gets a second weapon spec**: in Wake of the Ravager, where a fighter
 starts a second at 13th fighter level ([Past 13th level](WEAPON-SPECS.md#past-13th-level)),
-a Spellarcher doesn't; **no armour, helm or shield at all** (bracers, robes and a cloak of
+a Spellarcher doesn't; **no armour, helm or shield at all** (Bracers of Defense, robes and a cloak of
 protection are fine).
 
 **Starts with** a **Fine Bow** (a bow of fine make, The Complete Fighter's

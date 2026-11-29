@@ -2181,8 +2181,9 @@ The mod adds items the game never had, or never placed: here is what each
 is, not where it is ([Items](ITEMS.md) lists that, with spoilers, for those
 who want it). The magic weapons the mod adds or changes are marked \* in [magic weapons by
 class](#magic-weapons-by-class). *In Wake of the Ravager:* the mod's weapons and the Bone Helm are
-in its shops and on its people ([the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest
-come with a party taken across.
+in its shops and on its people, two shops sell Bracers of Defense AC 8, and the sequel's own magic
+bracers are the AC 4 and AC 2 pairs ([the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the
+rest come with a party taken across.
 
 **Mundane:**
 

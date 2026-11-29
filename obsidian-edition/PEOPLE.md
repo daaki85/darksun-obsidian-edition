@@ -44,7 +44,8 @@ Bolt and Haste at 9,000 (the game's own price, 3,000 a spell level, less with [t
 CHA](FEATURES.md#the-leaders-cha-at-shops)). None is a spell the game has a scroll of. Cat's Grace
 is there only with [the new spells](FEATURES.md#new-wizard-spells) on. A preserver learns from them
 as from any scroll, by the game's rules, rolling by [Preservers' INT](FEATURES.md#preservers-int).
-He also sells what he wears and carries (an Ashen Robe, a Cloak, a Quarterstaff), as the game's
+He also sells what he wears and carries (an Ashen Robe, a Cloak, a Quarterstaff and [Bracers of
+Defense](ITEMS.md#bracers-of-defense) AC 8, at 6,000), as the game's
 merchants sell everything they carry; once the party has bought it all, he has nothing more. He
 remembers a friend ("Back again? Keep your voice down."), and, as with the game's own people, a
 question goes from his list once asked, until the next talk; the shop stays.

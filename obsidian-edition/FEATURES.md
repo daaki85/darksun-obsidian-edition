@@ -961,7 +961,7 @@ class](PLAYER-GUIDE.md#magic-weapons-by-class); where each is, its numbers and i
 chest](ITEMS.md#pehtucls-chest). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items).
 
-**In Wake of the Ravager:** the mod's weapons and Bone Helm in its shops and on its people ([the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken across.
+**In Wake of the Ravager:** the mod's weapons and Bone Helm in its shops and on its people, and Bracers of Defense: an AC 8 pair in two shops, and the sequel's own Bracers +1 and +3 are the AC 4 and AC 2 pairs ([the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken across.
 
 ### The champions' bout
 
@@ -1774,7 +1774,7 @@ Helm of Might, Soulcrusher, the magic arrows, El's Drinker, Balk's Staff, El's S
 Contemplation, the Quicksilver Glove, the Wand of Missiles, the Wildwynd Wand and two necklaces). The
 Loader's own magic items shine too, never in fire by default: as their story has it (fire for the
 burning ones, such as the Searing Blade), else in the colour Wake of the Ravager gives its own of that
-kind: water's blue, the air's white and blue, violet or green. The named weapons and shields and the four
+kind: water's blue, the air's white and blue, violet or green. The named weapons and shields and the five
 Bracers of Defense have icons of their own, drawn pixel by pixel, their edges and fittings shimmering in
 that colour. Which item shines in which: [icons and names](ITEMS.md#icons-and-names). How it works:
 [the icons](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items)

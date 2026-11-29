@@ -1140,8 +1140,16 @@ by `worldgear.bracers_price` (the DMG's 3,000 a point). Kalzith wears the AC 8 p
 magic bracers (its type 20, objects 30007 and 30008, and the people who carry them)
 are made so by `ravager.bracers_objects` (the +1 AC 4, the +3 AC 2), and the
 people's plain Bracer (object 825) too, as AC 9; the shops' plain one (sellers 152
-and 154) by `ravgear.REPLACED` (AC 8, a picture object of its own). Their pictures:
-`ravicons.SWAPS` (each tier's; the plain one the Loader's **Bracers of Defense AC 9**).
+and 154) by `ravgear.REPLACED` (AC 8, a picture object of its own; with the new items' switch and
+Shattered Lands' folder, as the rest of `ravgear`: `bracers_objects` leaves those two objects alone either
+way, so without them the two shops keep the sequel's plain leather pair). Their pictures:
+`ravicons.SWAPS` (each tier's; the plain one the Loader's **Bracers of Defense AC 9**). The sequel makes its
+people as a new game starts, so a game saved before keeps the bracers it has (in the new pictures, which are
+changed in place); its two sellers get the AC 8 pair beside their plain one (`shopstock.SELLERS`). Played:
+[log](../playtest/logs/2026-11-29-leather-bracers.md)
+(Kalzith's pair bought; the AC 8 pair worn in the sequel, from a record made by hand: its shops are far from
+any save); tests: `tests/test_ravager.py` (`test_bracers_objects`), `tests/test_ravgear.py`,
+`tests/test_kalzith.py`, `tests/test_worldgear.py`.
 
 ## Robes
 
@@ -1229,8 +1237,9 @@ Loader marks it (flag 772) and the others speak of him as dead (see
 after the party's escape he is gone from the pens with everyone else.
 
 With his scrolls the Loader gives him his gear, worn (`kalzith.gear`, flag
-776): a Quarterstaff in the right hand, a Cloak (the game's own) and his Ashen
-Robe on the chest. His shop sells these too. The shop's list (built at
+776): a Quarterstaff in the right hand, a Cloak (the game's own), his Ashen
+Robe on the chest and Bracers of Defense AC 8 on the arms (`worldgear.bracers(8)`; with the rest, so in a
+game where he was stocked before he keeps what he had: flag 763, `STOCKED`). His shop sells these too. The shop's list (built at
 `8347Ah`) takes every entry of the merchant's item lists whose kind is an item
 (`+2` = 1) and whose record is below 9999, worn or not, and buying (`8382Dh`)
 checks only the price against the party's money; nothing in the game marks an
@@ -1522,7 +1531,8 @@ body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
 
 How a magic item's icon shines in a shop and in both games, and how Wake of the Ravager's item
 pictures are matched to Shattered Lands' (`ravshine.py`, `ravicons.py`, `ravglow.py`). The mod's
-named weapons, shields and the four tiers of Bracers of Defense have icons drawn pixel by pixel in
+named weapons, shields and the five tiers of Bracers of Defense (and the sequel's plain Leather Bracer, the
+AC 8 pair's cuffs drawn still) have icons drawn pixel by pixel in
 `namedicons.py`: each character of a pattern is one game pixel (`INK`, the palette's shades), and
 `sprite` walks the marked edge in the same diagonal phases as `icons.glow`. For players: [magic
 items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icons-and-names).

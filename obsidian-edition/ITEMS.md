@@ -419,8 +419,9 @@ game they are **BRACERS/DEFNS** with their plus (Bracers/Defns+4 is AC 6);
 their price: [Prices](#prices).
 
 They are the same item in [Wake of the Ravager](#wake-of-the-ravagers-items): its magic bracers are
-Bracers of Defense there: its plain Bracer AC 9 (the pairs its people carry), the Bracer +1 AC 4 and the
-Bracer +3 AC 2, and the Armorer and the Salesperson sell the AC 8 pair in place of their plain one.
+Bracers of Defense there: its plain Bracer AC 9 (the pairs its people carry), its Bracers +1 AC 4 and its
+Bracers +3 AC 2, and the Armorer and a Salesperson sell the AC 8 pair in place of their plain one ([the mod's
+gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) has what a game saved before gets).
 
 | AC 8 · Kalzith | AC 6 · Arena defiler | AC 5 · Wyrmias | AC 4 · Balkazar | AC 2 · Dagolar |
 |---|---|---|---|---|
@@ -452,7 +453,7 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 ### Icons and names
 
 The [item tables](#every-magic-item) show each magic item's inventory icon. Many adapt the
-plain item's picture. The named weapons, shields and four tiers of Bracers of Defense are
+plain item's picture. The named weapons, shields and five tiers of Bracers of Defense are
 drawn pixel by pixel. Their edges and fittings shimmer in each item's story colour as the game
 cycles its palette.
 
@@ -462,7 +463,7 @@ the Boots of Speed, the Sling +1, Greenbright and Ironbulwark (both of the Green
 and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
 Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
 arena's Ring of Protection +1, Stillwater and Hayneedle use water blue. Windlash, Galefang
-and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the colours of the sequel's own bracers: green for AC 9, AC 8, AC 6 and AC 5 (its Bracers +1), water blue for AC 4 and AC 2 (its Bracers +3).
+and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the two colours the sequel gave its own bracers: green for AC 9, AC 8, AC 6 and AC 5, water blue for AC 4 and AC 2 (so in the sequel its plain Bracer, the AC 9 pair, shines green, and its Bracers +1 and +3, the AC 4 and AC 2 pairs, both water blue).
 
 The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,
 Darts +1 and Javelin +1 shine green. The Lotulis +2, Trikals and Great Swords shine water
@@ -490,7 +491,7 @@ Boots of Speed, the two girdles, the Amulet of Magic Resistance, the spell
 arrows and Kalzith's scrolls when
 the party carries it, in the menu the game would put it in (swords, weapons,
 rings, armor, shields, clothes or other items), before "Nothing". As with the
-game's own, one story for each kind: the four pairs of bracers share one, and
+game's own, one story for each kind: the five pairs of bracers share one, and
 so do both rings of protection. The Warden's Plate's pieces each tell a part
 of Haldren's, the last of the Wardens.
 
@@ -573,7 +574,7 @@ the data says who but not where; their places here are where the sequel's story 
 | ![](docs/items/wotr-metal-longsword-plus2.png) | Metal | Longsword +2 | +2 | sold by **Notaku** from the party's second visit to Tyr *(story)* |
 | ![](docs/items/wotr-obsidian-longsword-plus2.png) | Obsidian | Longsword +2 | +2 | carried by **Surrakina** in El's temple, **Romila** at the Veiled Alliance's headquarters, **Firegazer** in Humbleton forest, **Donno** in the yuan-ti tunnels, **Draxans** in the volcano and the **Skeleton Warriors**; on a body by the fire ring in Kalak's pyramid; Promere's forge's reward in the Underdark *(story)* |
 | ![](docs/items/wotr-els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch on what it hits | carried by **El** in El's temple |
-| ![](docs/items/wotr-life-stealer.png) | Metal | Life Stealer | +2, Disintegrate on what it hits (9 charges in its data, which the sequel spent a hit) | carried by **Raenika** in Kalak's pyramid (with the Bracers +3) |
+| ![](docs/items/wotr-life-stealer.png) | Metal | Life Stealer | +2, Disintegrate on what it hits (9 charges in its data, which the sequel spent a hit) | carried by **Raenika** in Kalak's pyramid (with the Bracers of Defense AC 2) |
 | ![](docs/items/wotr-jasmine.png) | Metal | Jasmine | +3, Cloak of Bravery | Promere's forge in the Underdark, once El's Drinker is destroyed on it *(story)* |
 | ![](docs/items/wotr-mace-plus1.png) | Bone | Mace +1 | +1 | carried by **Templars** in Tyr and Kalak's pyramid; sold by a **Salesperson** |
 | ![](docs/items/wotr-mace-plus2.png) | Bone | Mace +2 | +2 | carried by a **Draxan** in the volcano's third level (with the Sling +2) |
@@ -664,9 +665,9 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)); th
 | ![](docs/items/wotr-helm-plus3.png) | — | Helm +3 | +3 | — |
 | ![](docs/items/wotr-helm-of-domination.png) | — | Helm of Domination | Dominate, cast from the USE screen (12 charges) | carried by **Fermin** in the volcano |
 | ![](docs/items/wotr-helm-gaze-reflection.png) | — | Helm | Gaze Reflection on its wearer while worn | — |
-| ![](docs/items/wotr-bracers.png) | none | ***Bracers of Defense*** AC 9 (the sequel's plain Bracer) | AC 9 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by the **Runner** in the yuan-ti tunnels, **VA Members** and a **Guard**; the Armorer and a Salesperson sell the AC 8 pair in its place |
-| ![](docs/items/wotr-bracers-plus1.png) | none | ***Bracers of Defense*** AC 4 (the sequel's Bracers +1) | AC 4 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Fermin** in the volcano and **Matthias** at the Veiled Alliance's headquarters |
-| ![](docs/items/wotr-bracers-plus3.png) | none | ***Bracers of Defense*** AC 2 (the sequel's Bracers +3) | AC 2 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Raenika** in Kalak's pyramid; in the Underdark's chest past the Elder Brain, with the rod of Magic Missile *(story)* |
+| ![](docs/items/wotr-bracers.png) | — | ***Bracers of Defense*** AC 9 (the sequel's plain Bracer) | AC 9 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by the **Runner** in the yuan-ti tunnels, **VA Members** and a **Guard**; the Armorer and a Salesperson sell the AC 8 pair in its place |
+| ![](docs/items/wotr-bracers-plus1.png) | — | ***Bracers of Defense*** AC 4 (the sequel's Bracers +1) | AC 4 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Fermin** in the volcano and **Matthias** at the Veiled Alliance's headquarters |
+| ![](docs/items/wotr-bracers-plus3.png) | — | ***Bracers of Defense*** AC 2 (the sequel's Bracers +3) | AC 2 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Raenika** in Kalak's pyramid; in the Underdark's chest past the Elder Brain, with the rod of Magic Missile *(story)* |
 | ![](docs/items/wotr-gloves-plus3.png) | — | Gloves +3 | +3; held in a hand, +10 to climbing walls (the mod's) | **Elovan**'s work in the volcano's temple, from the drake claws *(story)* |
 | ![](docs/items/wotr-belt.png) | — | Belt | STR at least 24 while worn (as Shattered Lands' Belt of Might) | — |
 | ![](docs/items/wotr-boots.png) | — | Boots | movement +6 while worn (a human's 12 is 18; the clue book's Ranger Boots); +20 to moving silently, where other boots add 10 (the mod's) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
@@ -677,6 +678,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)); th
 | ![](docs/items/wotr-circlet-of-clarity.png) | — | Circlet of Clarity | Synaptic Static | — |
 | ![](docs/items/wotr-ring.png) | — | Ring | STR +1 while worn (the clue book's Ring of Strength). Four more Rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)): CON +3, WIS +2, DEX +3 and Protection from Normal Missiles | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
 | ***[Bone Helm](RAVAGER.md#the-mods-gear-in-the-sequel)*** | Bone | | AC 1 | the mod's: sold by the armourers |
+| ***[Bracers of Defense](RAVAGER.md#the-mods-gear-in-the-sequel)*** AC 8 | — | | AC 8 with no armour worn: [Bracers of Defense](#bracers-of-defense) | the mod's: sold by the Armorer and a Salesperson, in place of the plain leather bracers |
 
 ### Held, or used from the pack, in the sequel
 
