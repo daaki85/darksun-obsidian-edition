@@ -139,16 +139,17 @@ def recompiled_program(settings: Optional[dict] = None) -> Optional[str]:
 
 
 # the recompiled program the command line named for this start (--recompiled): started whatever
-# engine the Options tab chose, as Dark Sun Recompiled's picker asks when it hands the mod to the Loader
+# engine the Options tab chose (which otherwise comes before a program found), as Dark Sun Recompiled's picker asks when it hands the mod to the Loader
 RECOMPILED_NOW: Optional[str] = None
 
 
 def recompiled_now(settings: dict) -> Optional[str]:
     """The recompiled program this start uses: the one the command line named, else the one found
-    or remembered unless DOSBox-X is chosen on the Options tab; None for DOSBox."""
+    or remembered unless an engine is chosen outright on the Options tab (DOSBox-X or GOG's DOSBox:
+    an emulator the player picked wins over a program found); None for DOSBox."""
     if RECOMPILED_NOW is not None:
         return RECOMPILED_NOW
-    return None if dosboxx.chosen(settings) == dosboxx.DOSBOX_X else recompiled_program(settings)
+    return None if dosboxx.chosen(settings) is not None else recompiled_program(settings)
 
 
 def recompiled_has_sequel(program: str) -> bool:
@@ -1510,7 +1511,7 @@ def _launch(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optional[s
     STARTED_ENGINE, STARTED_DOSBOX_X, MEMORY_FILE = dosboxx.GOG, None, None
     if ravager.is_wotr_dir(game_dir):
         return _launch_wotr(game_dir, settings)
-    program = recompiled_now(settings)  # (DOSBox-X chosen on the Options tab: before the recompiled program
+    program = recompiled_now(settings)  # (an engine chosen on the Options tab: before the recompiled program
     if program is None and dosboxx.chosen(settings) == dosboxx.DOSBOX_X:  # found beside the mod, not one named)
         return _launch_dosbox_x(game_dir, settings)
     if program is None and dosboxx.engine(settings) == dosboxx.DOSBOX_X:  # (the default, with one found)

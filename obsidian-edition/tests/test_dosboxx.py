@@ -612,7 +612,7 @@ class LaunchTests(unittest.TestCase):
     def test_wake_of_the_ravager_as_dark_sun_recompiled(self):
         """The sequel as Dark Sun Recompiled when the program found has its mod built in (build/ds2o
         beside it): its copies made and the sheets widened as for DOSBox, the program started with the
-        game's folder and the mod's dos folder; one without it, or DOSBox-X chosen, is passed over."""
+        game's folder and the mod's dos folder; one without it, or an engine chosen (DOSBox-X or GOG's), is passed over."""
         from dsloader import ravager
         wotr = os.path.join(self.dir.name, "wotr")
         os.mkdir(wotr)
@@ -648,7 +648,7 @@ class LaunchTests(unittest.TestCase):
         popen = launch.subprocess.Popen
         self.addCleanup(lambda: setattr(launch.subprocess, "Popen", popen))
         launch.subprocess.Popen = lambda args, **k: started.append((args, k.get("cwd"))) or Started()
-        proc, problem = launch._launch_wotr(wotr, self.settings(engine="gog"))
+        proc, problem = launch._launch_wotr(wotr, self.settings(engine=None))  # (no engine chosen)
         self.assertIsNone(problem)
         self.assertEqual(done, ["prepare", "widen"])
         self.assertEqual(started, [([program, "--game", wotr, "--cd", launch.DOS_DIR], here)])
@@ -660,10 +660,15 @@ class LaunchTests(unittest.TestCase):
         with self.assertRaises(launch.LaunchError):
             launch._launch_wotr(wotr, self.settings(engine="dosbox-x", dosbox_x_path=os.path.join(self.dir.name, "none")))
         self.assertEqual(started, [])
+        # GOG's DOSBox chosen outright comes first too: its DOSBox looked for, the program passed over
+        with self.assertRaises(launch.LaunchError) as raised:
+            launch._launch_wotr(wotr, self.settings(engine="gog"))
+        self.assertIn("GOG install of Wake of the Ravager", str(raised.exception))
+        self.assertEqual(started, [])
         # a program without the sequel's mod: GOG's DOSBox looked for as before
         os.remove(os.path.join(here, "build", "ds2o", "image.bin"))
         with self.assertRaises(launch.LaunchError) as raised:
-            launch._launch_wotr(wotr, self.settings(engine="gog"))
+            launch._launch_wotr(wotr, self.settings(engine=None))
         self.assertIn("GOG install of Wake of the Ravager", str(raised.exception))
         self.assertEqual(started, [])
 

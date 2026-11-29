@@ -1622,6 +1622,16 @@ so the small figure is the member's map figure, standing, in their class
 outfit and what they wear. A 0 there (no Loader, not dressed yet, the creation
 screen) or a failed read draws the handle's entry as before.
 
+The inventory's full-length painting is dressed too (`dsloader/inventoryart.py`): each figure's painting
+for each class combination is a layer in `dsloader/inventory-garments.zip` (`{figure}/body{classes}`) laid
+over the game's stock painting from the player's RESOURCE.GFF, written into the Loader's copy as a picture
+of its own (`inventoryart.picture_id`: `FIRST` + the figure x 256 + a bit for each class). DSCLOG's
+`CREATION_PORTRAIT` shows the creation screen the painting for the classes being picked, and the
+inventory the selected member's (`INVENTORY_FIGURE`), both read from the copy by `INVENTORY_LOAD`. In Wake of the Ravager the same pictures
+(`inventoryart.rav_chunks`, in the sequel's stable colours) are read by DSCLOG2's `INV_FIGURE` and
+`INV_LOAD`; with no class picked its creation screen asks for the class-less key (`CR_KEY`), which holds
+Shattered Lands' stock painting of the figure, as Shattered Lands shows (#371).
+
 ## Elves and half-elves
 
 ([In the features page](FEATURES.md#elves-and-half-elves).)

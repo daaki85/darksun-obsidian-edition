@@ -278,9 +278,9 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/bone-mace.png) | mace | bone | Jark, Weapon Merchant | Wyvern Master, Krikor, Templar, a chest in the Wyrm Belly, a chest in Dagolar's tunnels | — |
 | ![](docs/items/metal-mace.png) | mace | metal | — | Templar | **new**: the game's mace, in metal |
 | ![](docs/items/obsidian-mace.png) | mace | obsidian | Jark, Weapon Merchant | Tari | **new**: the game's Mace (1d6+1), in obsidian (its only obsidian mace is Blackmace) |
-| ![](docs/items/bone-axe.png) | axe | bone | Jark, Weapon Merchant | Wild Mul | **new**: 1d8; weighs 30, so not HEAVY: it goes in either hand with another weapon, and [backstabs](HOW-THE-GAME-WORKS.md#attacks-from-behind-and-backstabs) |
+| ![](docs/items/bone-axe.png) | axe | bone | Jark, Weapon Merchant | Wild Mul | **new**: 1d8; weighs 3 lb, so not HEAVY (over 3 lb): it goes in either hand with another weapon, and [backstabs](HOW-THE-GAME-WORKS.md#attacks-from-behind-and-backstabs) |
 | ![](docs/items/metal-axe.png) | axe | metal | — | Slaver Guard, Uzoma, a weapon rack in the Lower Castle, a weapon rack in the Subterranean Temple, a weapon rack in the slave pens | — |
-| ![](docs/items/obsidian-axe.png) | axe | obsidian | Weapon Merchant | Merzol | **new**: 1d8; 30, as the bone axe |
+| ![](docs/items/obsidian-axe.png) | axe | obsidian | Weapon Merchant | Merzol | **new**: 1d8; 3 lb, as the bone axe |
 | ![](docs/items/bone-great-axe.png) | great axe | bone | Jark, Weapon Merchant | Wild Mul, Scar's henchmen (two of the three) | **new**: 1d10, two-handed; lighter than metal (and breaks as bone does); a warrior's starting great axe |
 | ![](docs/items/metal-great-axe.png) | great axe | metal | Weapon Merchant | the arena's champions (the half-giant) | **new**: the game's great axe, in metal |
 | ![](docs/items/obsidian-great-axe.png) | great axe | obsidian | Jark, Weapon Merchant | — | **new**: 1d10, two-handed; a fire or earth cleric's starting great axe |
@@ -537,8 +537,8 @@ item run): six change an ability score (STR, DEX, CON, INT, WIS or CHA) by the i
 number under 16 is added, 16 to 31 is the score's least, as the Belt of Might's 24), one restores psionic
 strength, and one changes movement. **A score or movement counts on a worn item or a weapon in a hand**,
 not in the pack. The sequel counted only worn items (a weapon in a hand changed nothing); the Loader counts
-the hands too, as Shattered Lands does for Draketooth and Dag's Dagger (in play, 2026-11-28: a longsword of
-INT +3 readied took INT 18 to 21, a dagger of CHA +1 in the other hand CHA 18 to 19). Played on a member (2026-11-28): Promere's chest
+the hands too, as Shattered Lands does for Draketooth and Dag's Dagger (a longsword of
+INT +3 readied took INT 18 to 21, a dagger of CHA +1 in the other hand CHA 18 to 19). In play: Promere's chest
 piece took movement 12 to 9, a movement +6 like the Boots' 12 to 18, CON +3 like the Steadfast Ring's CON 17 to
 20, and STR at least 24 like the Belt's STR 18 to 24.
 
@@ -680,7 +680,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)); th
 | ![](docs/items/wotr-lyre-of-the-winds.png) | Lyre of the Winds | Charm Monster | the air drakes' nest in the Clouds *(story)* |
 | ![](docs/items/wotr-deck-of-illusions.png) | Deck of Illusions | Monster Summoning VII (6 charges) | **Notaku**'s reward for the air drakes' hides *(story)* |
 | ![](docs/items/wotr-gem.png) | Gem | Sunray | — |
-| ![](docs/items/wotr-powerstone.png) | Psionic Powerstone | Psionic Restore (the cluebook's name): used from its item box, its user's psionic strength is full again, a charge spent (4 charges; in play, 2026-11-28: PSP 50 to 98 of 98, charges 4 to 3) | **Notaku**'s last reward *(story)* |
+| ![](docs/items/wotr-powerstone.png) | Psionic Powerstone | Psionic Restore (the cluebook's name): used from its item box, its user's psionic strength is full again, a charge spent (4 charges; in play: PSP 50 to 98 of 98, charges 4 to 3) | **Notaku**'s last reward *(story)* |
 | | Crystal Rod | — | carried by **Melantha** and **Drisha** |
 
 ### Scrolls, spellbooks, bracelets, potions and fruit in the sequel
@@ -798,6 +798,9 @@ monsters](HOW-THE-GAME-WORKS.md#the-monsters-as-the-manual-describes-them) the
 Babau has its deadly poison instead of the corroding touch. A worn piece with
 no magical power is lost at once in the game (0%); one with a power never is
 (100%).
+
+*In Wake of the Ravager* the rule is the same (always on there too): an item of the sequel saves as the
+item of the same material and plus in these tables.
 
 ### Chest
 

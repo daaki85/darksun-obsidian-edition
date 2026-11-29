@@ -277,8 +277,9 @@ and again, by itself, after you update the mod (a new helper). Nothing is downlo
 anywhere; the Loader waits and attaches once the game appears. Unzip its
 `darksun-recompiled-windows-x64.zip` into this folder (so that `recompiled\dsun.exe`, or `dsun.exe`
 itself, is here) or into its own `darksun-recompiled...` folder next to this one, and the Loader
-starts it instead of DOSBox from then on, with the dice log and the Loader's window as usual; the
-dice log says which one runs as the game starts. The game's own `DSUN.EXE` is never taken for it.
+starts it instead of DOSBox from then on, with the dice log and the Loader's window as usual, unless
+an engine is chosen on the Options tab's **Engine** section (**DOSBox-X** or **GOG's DOSBox**: then that
+one runs; **Restore defaults** takes the choice away). The dice log says which one runs as the game starts. The game's own `DSUN.EXE` is never taken for it.
 A program elsewhere is named once, in a command prompt opened in this folder (the second line goes
 back to DOSBox):
 
@@ -295,7 +296,7 @@ It reads the game's data from the GOG folder and the mod's `dos` folder, and kee
 (`build\ds1o` and the like: the memory images and the translated code) next to itself; DOSBox's own settings (the window's size, full screen, the speed)
 don't apply to it. Double-clicked on its own, in or beside this folder, its picker's buttons marked
 OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader play`, with no window
-of its own, naming the program with `--recompiled`: that start is the program's even with DOSBox-X
+of its own, naming the program with `--recompiled`: that start is the program's whatever engine is
 chosen on the Options tab), so kits, the rules, the outfits and shadows on the map, the dust and
 the middle button's scrolling are all on, as through **Play**. Started without the Loader the
 program would have only the mod's files.
@@ -478,7 +479,7 @@ without the Loader's window (`Play Dark Sun (in-game rolls).bat`) keeps the jour
 
 ### The dice log
 
-![The Loader during the arena's opening show, in the readable layout: the Characters tab with the game's own party (Gerakis's Features: Wild Fighting and his age; K'ratchek's chatkcha 5/2 attacks a round and her open sky spells and psionics), and the dice log's last rounds: the Defiler's Cone of Cold on the Rampager (its magic resistance and its save for half), round 11's initiative, each attack with its outcome first, the d20 and the AC in columns and the working under it, the Defiler's death, the party's PSP back, and the fight's summary](docs/dicelog.png)
+![The Loader during the arena's opening show, in the readable layout: the Characters tab with the game's own party (Gerakis's Features: Wild Fighting and his age; K'ratchek's chatkcha 5/2 attacks a round and her open sky spells and psionics), and the dice log's last round: round 3's initiative, the Defiler's miss with a bone dagger and the Rampager's two hits, each with its outcome first, the d20 and the AC in columns and the working under it, the acid and the Defiler's save against it, the Defiler's death, the party's PSP back, the fight's summary and the autosave after it](docs/dicelog.png)
 
 Every roll the game makes appears here as it happens, with what it needed and where each bonus
 came from. **Readable layout** (above the log; on unless unticked, and remembered) puts what came
@@ -489,7 +490,7 @@ under it:
 ● Seneca hits Arena Guard for 11 — backstab, Bone Hayneedle +1      19/30 (−11)   d20 15 vs 4+ (85%) · AC 8
 ```
 
-**Show details** hides the working; **Show unlabelled rolls** adds everything else the game
+**Show details**, unticked, hides the working; **Show unlabelled rolls** adds everything else the game
 randomises, as raw numbers, for finding rolls worth labelling. As a fight ends, the log sums it up:
 `Fight over: 3 rounds, 4 kills; the party dealt 61 damage and took 19`, then a line for each
 member, `Seneca: 2 of 2 attacks hit, 30 dealt, 1 kill`.
@@ -624,7 +625,7 @@ The Loader's other settings are outside the Options tab, and **Restore defaults*
 | **Show details (the sums behind each roll)** | above the dice log | on | for this session |
 | **Show unlabelled rolls** | above the dice log | off | for this session |
 | **The game folder** | asked for at the first **Play Shattered Lands** when it isn't in GOG's usual folders, or `--game-dir` ([troubleshooting](#troubleshooting)) | found in GOG's usual folders | remembered (`settings.json`) |
-| **Dark Sun Recompiled or DOSBox** | found in or beside this folder, or `--recompiled` and `--dosbox` ([Dark Sun Recompiled](#dark-sun-recompiled)) | DOSBox, unless Recompiled is found | looked for at each start; a choice made with `--recompiled` or `--dosbox` remembered (`settings.json`) |
+| **Dark Sun Recompiled or DOSBox** | found in or beside this folder, or `--recompiled` and `--dosbox` ([Dark Sun Recompiled](#dark-sun-recompiled)) | Recompiled when it is found and no engine is chosen on the Options tab; else the Options tab's engine | looked for at each start; a choice made with `--recompiled` or `--dosbox` remembered (`settings.json`) |
 | **The DOSBox-X program** and **the soundfont file** | the Options tab (**Choose the DOSBox-X program...**, **Choose a soundfont file...**: [the engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x)) | none | remembered (`settings.json`); **Restore defaults** sets the engine back to the default (DOSBox-X when there is one, else GOG's DOSBox) and leaves these two |
 | **Speakers' names** | the Dialogue tab (**Name speaker...**, or a right-click on a name) | learned from the talk | remembered (`settings.json`) |
 | **Which Options sections are open** | the Options tab (a section's header) | all closed | remembered (`settings.json`) |

@@ -57,6 +57,7 @@
 - [Hiding in shadows to backstab](#hiding-in-shadows-to-backstab)
   - [A backstab multiplies the weapon's dice only](#a-backstab-multiplies-the-weapons-dice-only)
 - [Picking pockets](#picking-pockets)
+- [Item weights in Wake of the Ravager](#item-weights-in-wake-of-the-ravager)
 - [Sounds for hiding and picking pockets](#sounds-for-hiding-and-picking-pockets)
 
 ## The switches always on
