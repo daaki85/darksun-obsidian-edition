@@ -405,7 +405,7 @@ tick_seq   dw 0                 ; +358 records taken, counted: the newest in slo
 kit_shot   db 0                 ; +360 bit N: party member N's last weapon attack a shot or a throw
                                 ;      (PROBE_ATTACKS), so PROBE_POISON leaves it be (up to 2.10.0
                                 ;      a Poisoner's poison once a fight)
-lv_creating db 0                ; +361 1 while CR_WEAPONS has the weapon window up for a character
+lv_creating db 0                ; +361 1 while CR_WEAPONS asks a character's powers and weapon specs
                                 ;      being made: the Loader leaves its weapon specs till it is down
 read_lang  times 4 db 0         ; +362 the Loader's: each party member's chance to read languages (%),
                                 ;      as it stands (kept with STATS): a Shinobi reads a scroll with it
@@ -8571,7 +8571,9 @@ probe_cr_spells:
         push ax
         push bp
         mov bp, sp
+        call scr_keep            ; (the screen under CHOOSE A SPELL, put back when it closes)
         call pick_spells
+        call scr_back
         jmp ovr_back             ; (the way back as the overlay manager left it)
 
 ; Creation's scores and hit points as rolled (RULE_HI_ROLLED; game.RULE_ROLLED). The game lets
@@ -21346,8 +21348,10 @@ pp_close:
 ; Battle Mage) picks its weapon specs on the level-up window, as at a level up or DUAL (LV_CHECK,
 ; through the psionicists' pop-up, 620:57h: DK_PSI), as many as it is due (LV_DUE),
 ; from those its classes and kit allow; the creation screen has no weapon pages. Picks the window
-; was left with unmade are the Loader's defaults (weaponchoice.kinds_for). The way back is put in
-; a frame the overlay manager can fix up, as for PROBE_CR_SPELLS.
+; was left with unmade are the Loader's defaults (weaponchoice.kinds_for). Its psionic powers are
+; picked first (PSI_ASK), as a preserver's spells are; each window is taken away once closed
+; (SCR_KEEP), so one shows at a time over the creation screen. The way back is put in a frame the
+; overlay manager can fix up, as for PROBE_CR_SPELLS.
 cr_weapons:
         push bp                 ; (pop cx / push si: the word under the INT's frame)
         mov bp, sp
@@ -21360,6 +21364,10 @@ cr_weapons:
         pushad
         push es
         call ovr_frame          ; the interrupt frame at BX+34: IP, CS, flags
+        mov byte [cs:lv_creating], 1    ; (the Loader keeps off the new member till its specs are in)
+        call scr_keep           ; (the creation screen, put back after each window: SCR_KEEP)
+        call psi_ask            ; (its psionic powers first, PSI_GRANT's picks, then its weapon specs)
+        call scr_back
         les bx, [LV_SHEETS]     ; (none yet: whatever the kit page put in)
         imul ax, si, 0x47
         add bx, ax
@@ -21374,16 +21382,34 @@ cr_weapons:
         add ax, PICK_STUB
         mov word [cs:lv_psi], DK_PSI
         mov [cs:lv_psi + 2], ax
-        mov byte [cs:lv_creating], 1
         call lv_check
-        mov byte [cs:lv_creating], 0
+        call scr_back
         call myrm_polearm               ; (a Myrmidon's second, the polearm: in the sheet the game keeps)
         mov byte [cs:gear_due], 1       ; (the Loader's gear for it, before VIEW CHARACTER shows it: GEAR_WAIT)
-.done:  call psi_ask                    ; (its psionic powers: PSI_GRANT's picks)
+.done:  mov byte [cs:lv_creating], 0
         call gear_hold                  ; (the Loader's gear in it before the game writes the roster)
         mov byte [cs:ed_on], 0
         jmp ovr_back             ; (the way back as the overlay manager left it)
 .iret:  iret
+
+; SCR_KEEP, SCR_BACK: the screen shown (A000h or A400h, its four planes) kept in a block of XMS before a
+; window of DONE's (CHOOSE A SPELL, the psionicists' pop-up, the weapon window) opens, and put back once
+; it has closed: the game's windows leave their picture on the screen when they close, and the next was
+; drawn over what was left of the last (the owner's, 2026-11-29: one window at a time). The work is
+; SCR_FAR's, in the tail (TAIL_CALL), between VGA_SAVE and VGA_RESTORE. DS the game's; all registers kept.
+scr_keep:
+        pusha
+        mov si, scr_keep_far
+        jmp scr_go
+scr_back:
+        pusha
+        mov si, scr_back_far
+scr_go: call vga_save                   ; (AX, BX, DX changed)
+        mov ax, si
+        call tail_call
+        call vga_restore
+        popa
+        ret
 
 ; GEAR_HOLD: (CR_WEAPONS' end) a new member just made (GEAR_DUE), the Loader's pass waited for (GEAR_DUE
 ; cleared), at most GEAR_HOLD_TICKS, with the Loader there (its LOADER_BEAT under LOADER_FRESH old;
@@ -22666,7 +22692,7 @@ lock_barred times 4 * LOCK_MAX dw 0xFFFF, 0xFFFF
 ; mind has, is given (ZF clear); each other power is a pick due (PSI_DUE) and kept as a default
 ; (PSI_DEFAULTS), ZF set. EDIT on a party member with its own classes, race, kit and disciplines
 ; (ED_SAME, PSI_SNAP's): none given, none due, and PSI_ASK puts its powers back as they were.
-; PSI_ASK, from CR_WEAPONS once DONE has closed its windows: the psionicists' pop-up (620:57h, the
+; PSI_ASK, from CR_WEAPONS once DONE has closed its windows, before the weapon window: the psionicists' pop-up (620:57h, the
 ; level up's PICK A PSIONIC POWER) for the member, PSI_DUE picks (PROBE_PK_LEFT puts them in
 ; [4AECh] as the window is drawn), the game's own picking: a power clicked is known, [4AECh] one
 ; less, the window closed at none. Its discipline button (PSI_CYCLE) turns through all three for a
@@ -28818,6 +28844,81 @@ spans_flush_far:                     ; (SPANS_FLUSH, through TAIL_GO)
         pop ds
         pop fs
 .ret:   retf
+
+; SCR_FAR: SCR_KEEP's and SCR_BACK's work (from TAIL_CALL: GS DSCLOG's segment, the VGA's registers
+; kept), SI the move: SCR_TO (the screen kept) or SCR_FROM (put back). The block (SCR_SIZE KB, XMS 09h)
+; is taken at the first keep and kept; no XMS (FAR_INIT's entry), or none to give, and nothing is kept
+; or put back. Registers changed.
+SCR_SIZE  equ 63
+SCR_PLANE equ 16000                     ; (mode X: a screen's plane, 80 by 200)
+scr_keep_far:
+        mov si, scr_to
+        jmp scr_far
+scr_back_far:
+        mov si, scr_from
+scr_far:
+        push ds
+        push cs
+        pop ds
+        cmp word [gs:xms + 2], 0
+        je .out
+        mov dx, [scr_to + 10]
+        or dx, dx
+        jnz .move
+        cmp si, scr_to
+        jne .out                        ; (none kept: nothing to put back)
+        mov ah, 9
+        mov dx, SCR_SIZE
+        call far [gs:xms]
+        dec ax
+        jnz .out
+        mov [scr_to + 10], dx
+        mov [scr_from + 4], dx
+.move:  mov dx, 0x3D4                   ; (the screen shown, where the VGA starts it: A000h or A400h)
+        mov al, 0x0C
+        out dx, al
+        inc dx
+        in al, dx
+        xor ah, ah
+        shl ax, 4
+        add ah, 0xA0
+        mov [scr_to + 8], ax
+        mov [scr_from + 14], ax
+        xor bx, bx                      ; (where in the block: a plane's 16,000 bytes after another's)
+        xor cx, cx                      ; the plane
+.plane: mov dx, 0x3C4                   ; (written to, and read from)
+        mov al, 2
+        mov ah, 1
+        shl ah, cl
+        out dx, ax
+        mov dx, 0x3CE
+        mov al, 4
+        mov ah, cl
+        out dx, ax
+        mov [scr_to + 12], bx
+        mov [scr_from + 6], bx
+        push bx
+        push cx
+        mov ah, 0x0B                    ; (DS:SI the move: its length, from handle:offset, to)
+        call far [gs:xms]
+        pop cx
+        pop bx
+        add bx, SCR_PLANE
+        inc cx
+        cmp cl, 4
+        jb .plane
+.out:   pop ds
+        retf
+scr_to   dd SCR_PLANE                   ; (keep: from the screen, handle 0's A000:0, to the block)
+         dw 0
+         dd 0xA0000000
+         dw 0                           ; (+10 the block's handle)
+         dd 0
+scr_from dd SCR_PLANE                   ; (back: from the block to the screen)
+         dw 0                           ; (+4 the block's handle)
+         dd 0
+         dw 0
+         dd 0xA0000000
         align 16, db 0          ; (KEPT_PARAS counts whole paragraphs)
 tail_end:
 TAIL_BYTES equ tail_end - tail_start

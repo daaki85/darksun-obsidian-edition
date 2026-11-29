@@ -126,7 +126,8 @@ Run these in order, from `playtest/`, at the start of every test and again after
      memory with `dos/DSCLOG.EXE` (name others to compare them), checks every hooked vector in
      segment 0 points at its handler (two probes on one vector once made every attack's AC 255:
      [the story](HISTORY.md#two-probes-on-one-vector-target-ac-255)), checks the tail's segment
-     and data, and checks the game's item types and names in memory are the chunks of the Loader's copy
+     and data (from `kit_names` to `scr_to`: the two XMS move blocks after it change once a pick window has
+     been kept, so they aren't compared), and checks the game's item types and names in memory are the chunks of the Loader's copy
      of GPLDATA (`itemtables.py`, memory pass 7) with DSCLOG's notes of them (`types_first` 115). Compare code, not the whole image: the variables in it differ once the game runs.
      To do it by hand, take the offsets from [the helper's
      segment](../obsidian-edition/DEVELOPMENT-INTERNALS.md#dsclogs-segment) and [the far
@@ -944,17 +945,24 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   eye; 0 while a container is open, DS:05D6h its thing) tells which a right-click gave.
   The USE screen opens from the top-left icon (22,17); there the inventory is (75,171), View Character
   (170,188), the portraits (30,23 / 30,71 / 30,121 / 30,167) on the inventory screen.
-- **DONE for a new fighter** (logs/2026-11-23-memory-pass-6.md): PICK A WEAPON SPECIALTY comes up
-  over the screen (four rows of six icons, the Ravager kinds among them); a click on an icon (the
-  gythka at 210,66) takes it ("SPECIALIZE IN GYTHKA" below, the dice log's gear lines), then PICK
-  A PSIONIC POWER: its icons in a row at y 62 from x 124, the row closing up after each pick, so
-  click 124,62 again for each of the picks; after the last, VIEW CHARACTER with the new member.
+- **DONE for a new fighter** (logs/2026-11-29-one-pick-window.md; the order since 2026-11-29, both games:
+  a preserver's CHOOSE A SPELL, then PICK A PSIONIC POWER, then the weapon window): PICK A PSIONIC POWER
+  first, its icons in a row at y 62 from x 123, the row closing up after each pick, so click 123,62 again
+  for each of the picks (four for a 3rd-level human fighter); then PICK A WEAPON SPECIALTY (four rows of
+  six icons, the Ravager kinds among them); a click on an icon (the gythka at 210,66) takes it
+  ("SPECIALIZE IN GYTHKA" below, the dice log's gear lines); after the last, VIEW CHARACTER with the new
+  member. Each window goes once closed, the creation screen put back under the next (SCR_KEEP: a shot
+  between windows shows the creation screen whole, no rollers or frame of the last one left).
 - **First spells and powers in Wake of the Ravager** (logs/2026-11-25-ravager-first-spells.md): DONE opens
   CHOOSE A SPELL for a new preserver once a spell (icons five a row from 124,74, 19 by 17 apart; LEVEL
   107,147; EXIT 205,147, then EXIT 112,92), then PICK A PSIONIC POWER (icons from 121,62, 19 apart; the
   discipline button 115,140; EXIT 202,140, then EXIT 112,92). `ravfirst.py M` reads what came of it.
+  CHOOSE A SPELL's icons there are six a row from about 104,73 (2026-11-29). `shot.sh` finds no capture of the
+  sequel's DOSBox (its capture folder isn't the game's): grab its window, `import -window $(xdotool search --pid
+  $(cat $PLAYTEST_WORK/rav.pid) | tail -1)`, scaled to 320x200 (logs/2026-11-29-one-pick-window.md). With
+  `ravcreation.sh`'s start (no dice log) no weapon window comes: attach `ravdice.py` first.
 - **Weapon specs at creation in Wake of the Ravager** (logs/2026-11-26-ravager-spec-pick.md): after the
-  powers, a fighter, gladiator or ranger gets the weapon window (four rows of six, slots 34 apart: the
+  powers (again since 2026-11-29; 2026-11-28 to 29 the powers came after it), a fighter, gladiator or ranger gets the weapon window (four rows of six, slots 34 apart: the
   long sword 75,32, club 109,32, the two-handed sword 211,100, lotulis 245,100, double spear 75,134;
   EXIT 228,176, then EXIT 112,92 for the defaults). The pointer on a slot names it under them. To read a slot's
   line without picking it, `ravclick.py X Y none` (in SL kitdrive's relative moves without the press); a
@@ -973,8 +981,8 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   Shocking Grasp alone first at (189,91)), and the list closes up after each pick. Pick one at a
   time and read `known.py M` after each: the number of picks goes by INT (a half-elf
   fighter/preserver 2/2: four at INT 16-17, two at INT 15), and a click past the last pick lands in
-  the weapon window. LEVEL 1 turns LEVEL 2 for a 3rd-level preserver's 2nd-level picks.
-- **The weapon window** (after CHOOSE A SPELL, at DONE; PICK A WEAPON SPECIALTY, OF EXPERTISE for
+  the psionic powers' window (the weapon window before 2026-11-29). LEVEL 1 turns LEVEL 2 for a 3rd-level preserver's 2nd-level picks.
+- **The weapon window** (after CHOOSE A SPELL and the psionic powers, at DONE; PICK A WEAPON SPECIALTY, OF EXPERTISE for
   a ranger, Battle Mage, Crusader or Mind Warrior, OF CHOICE for a Swashbuckler, its slots WEAPON OF
   CHOICE under the pointer; at a level up too): icons 33 apart, **four rows
   of six since Wake of the Ravager's kinds** (logs/2026-11-23-ravager-weapons.md), the window taller
@@ -983,8 +991,8 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   from (72,46), the cahulaks (245,78), the bow (105,112). A click closes it and the dice log gives the start weapon ("starts with a plain
   obsidian cahulaks ... in place of the bone long sword"). A Battle Dancer's has only the long
   sword (72,46) and the bow in use, a Spellarcher's the bow alone.
-- **Psionic powers at creation** (logs/2026-11-11-psionic-picks.md): after the weapon window PICK A
-  PSIONIC POWER opens: icons from (123,62), 17 apart, five to a row (the list closes up after each
+- **Psionic powers at creation** (logs/2026-11-11-psionic-picks.md): before the weapon window (after it
+  until 2026-11-29) PICK A PSIONIC POWER opens: icons from (123,62), 17 apart, five to a row (the list closes up after each
   pick: clicking (123,62) again takes the next); the discipline button (117,140); the count beside
   it; EXIT (202,140), then EXIT at YOU HAVE MORE (140,91). The last pick closes it. Each member's
   known powers: `python3 powers.py`. **P-METAB's 14 powers** are powers 6-19 in order (Animal
