@@ -455,6 +455,7 @@ class BoxTallInDataTests(unittest.TestCase):
             "Bone Great Axe", "Obsidian Great Axe", "Bone Dagger", "Great Sword", "Lotulis",
             "Double Spear", "Trikal", "Javelin", "Darts", "Metal Great Sword", "Metal Lotulis",
             "Metal Javelin", "Obsidian Lotulis", "Bone Great Sword",
+            "Leather Bracer",  # (the sequel's plain leather pair its people carry, AC 1: not magic)
         }
         with open(OBJECTS, "rb") as f:
             pictures = icons.new_chunks(gff.read_gff(f.read()))
