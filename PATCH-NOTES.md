@@ -249,7 +249,7 @@ The main fixes; every bug of the original game the mod mends, with what the game
 
 **People and quests**
 
-- **[Fixed]** **Pehtucl's ambush** sent every guard in the pens; **Kurzak's door** could stand open and bar the way; Kurzak still called for a dead **Legcrusher**.
+- **[Fixed]** **Pehtucl's ambush** sent every guard in the pens; **Kurzak's door** could stand open and bar the way; Kurzak still called for a dead **Legcrusher**, and took a party that asked to fight off to **Pehtucl** once Mirlon had his gem.
 - **[Fixed]** The **Trustee** could stop on his rounds for good; walkers in a save stood still once it was loaded.
 - **[Fixed]** **Alagorn** told two items wrong, and showed an empty clothes menu.
 - **[Fixed]** The **sewer grate**'s hack, a ranger's **tracking** at the Wagon Train, the **Rebel Mindhome**'s repeated award, the **messenger** and the **Draj serf** (found by yuan-ti and OpenDS).
