@@ -26,7 +26,7 @@ The male and female portraits use separately fitted artwork for all eight classe
 
 The man shows his hair above the collar and wears an open hood as a Thief. The Druid wears a green folded wrap above the ochre kilt. Dark leather distinguishes the Fighter’s overlapping hip flaps and the Gladiator’s harness against exposed skin.
 
-The sheet shows Loader-rendered portraits at 2× on sand and at native size on a dark ground. Each map inset shows the corresponding human in front idle. [Compare the original poses and the previous and revised fittings](human-inventory-fittings.png).
+The sheet shows Loader-rendered portraits at 2× on sand and at native size on a dark ground. Each map inset shows the corresponding human in front idle. [Compare the original poses and the previous and revised fittings](human-inventory-fittings.png). The sheet was rendered on 27 November 2026, and all sixteen paintings have been touched since (among the changes the Cleric’s linen, the Rangers’ chins and shins, the man Preserver’s mantle, both Preservers’ chins and the woman Preserver’s skirt): where they differ, the game shows the later painting.
 
 ![All eight human outfits, with male and female inventory portraits and their map references](human-inventory.png)
 

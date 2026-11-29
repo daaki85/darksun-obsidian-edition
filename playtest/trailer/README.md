@@ -17,7 +17,7 @@ project's files (`trailer/`), never in this public repository.
 | `bed.sh D OUT` | The music bed (v7): the pieces levelled and crossfaded, D seconds long, then `alimiter`. |
 | `spec.json` | The cut: each segment's clip, start, length, captions, fades. |
 
-The music bed and the final file (ffmpeg, in the log): the intro's music (CIN.GFF's GSEQ 26) from 16.6 s so its
+The music bed and the final file (ffmpeg, in the log): the intro's music (CINE.GFF's GSEQ 26) from 16.6 s so its
 first big hit lands on the title card, Ravager's `MUSIC/Track02.ogg` under its shots, RES 12 under the montage,
 then `-af alimiter`, about -13 LUFS; muxed with AAC 320k and `+faststart`.
 

@@ -21,8 +21,9 @@ found or when it is chosen. Under DOSBox-X the Loader writes it a configuration 
 and writes the game's memory through DOSBox-X's memory file, not its process; DSCLOG and the patched
 game are the same under both ([the engine](DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x)).
 Where these pages say "DOSBox" alone they mean 0.74, the engine the mod was built and measured on.
-DOSBox-X has been played on Linux; on Windows the game has started under it (it loads and its music
-plays) and a fuller play is under way; on macOS its side of the Loader is written and unit-tested
+DOSBox-X has been played with both games on Linux and on Windows (the owner's plays: Shattered Lands
+under the one that comes with the mod, 2026-11-29, works; the sequel's wheel and combat log fixes of that
+day, #366 and #373, came from plays there); on macOS its side of the Loader is written and unit-tested
 but not yet run.
 
 ## Contents
@@ -143,8 +144,8 @@ them (`launch --ravager`).
 | `README.md`, `PLAYER-GUIDE.md`, `FEATURES.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
 | `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
-| `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#73 and older in the archive), and each release's notes |
-| `../.github/workflows/` | `tests.yml` (the tests on Windows at every push and pull request), `release.yml` ([Making a release](#making-a-release)), `pages.yml` (the online manual: [Build](#build)) and `test-package.yml` (a pull request's test download: the release's zip with DOSBox-X, as a run artifact); `../.github/scripts/add_dosbox_x.py` is the step both put DOSBox-X in with |
+| `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#94 and older in the archive), and each release's notes |
+| `../.github/workflows/` | `tests.yml` (the tests on Windows at every push and pull request, and again on Linux with both games' files: [Tests](#tests)), `release.yml` ([Making a release](#making-a-release)), `pages.yml` (the online manual: [Build](#build)) and `test-package.yml` (a pull request's test download: the release's zip with DOSBox-X, as a run artifact); `../.github/scripts/add_dosbox_x.py` is the step both put DOSBox-X in with |
 | `../playtest/` | the in-game test kit: tools that drive the game in DOSBox, saves, logs and [its guide](../playtest/PLAYTESTING.md); outside this folder, so never in the zip |
 | `../reports/` | research and reviews, each with a status line; `reports/archive/` for the finished ones |
 
@@ -208,17 +209,22 @@ Two more are made from the game's own data, so they need its folder (the one hol
 
 ```
 python -m dsloader.docicons GAME_FOLDER [--ravager WOTR_FOLDER]  # docs/items/*.png, the icons in ITEMS.md
-python -m dsloader.doccreatures GAME_FOLDER   # CREATURES.md and docs/creatures/*.png
+python -m dsloader.doccreatures GAME_FOLDER [WOTR_FOLDER]       # CREATURES.md and docs/creatures/*.png
 ```
 
 `docicons` reads the Loader's copy of `SEGOBJEX.GFF` in `dos/` (start the game from the Loader once
 first, so it is there with the mod's icons) and the game's palette; it says which icons it
 couldn't draw (a new item needs its line in `docicons.ICONS`: [New
-items](DEVELOPMENT-CONTENT.md#new-items)). `doccreatures` reads the game's `SEGOBJEX.GFF` and
+items](DEVELOPMENT-CONTENT.md#new-items)). For the sequel's, WOTR_FOLDER is a folder holding the Loader's copy
+of its objects as `OBJEX.GFF` (`dos/OBJEX2.GFF`) beside the sequel's `RESOURCE.GFF`, not the game's own folder
+([why](DEVELOPMENT-CONTENT.md#new-items)). `doccreatures` reads the game's `SEGOBJEX.GFF` and
 palette, and takes each creature's size from `sizes.py`, whether it can be tangled from
 `cahulaks.why_not`, and where a name more than one kind of creature has is met from
-`doccreatures.NOTES` (found from the regions' ETAB and named as the cluebook names the regions): run
-it again after changing any of them. (CREATURES.md itself says nothing of how it is made.)
+`doccreatures.NOTES` (found from the regions' ETAB and named as the clue book names the regions): run
+it again after changing any of them. Give it the sequel's folder too: it writes the whole page, and without
+that folder the page loses Wake of the Ravager's tables (its `OBJEX.GFF`, drawn with the mod's redrawn
+figures, `ravfigures`; the Tarrasque's fight figure is two map things, so the page shows its front half:
+`RAV_FIGHT_DRAWN`). (CREATURES.md itself says nothing of how it is made.)
 
 ## Tests
 
@@ -230,12 +236,14 @@ python -m unittest tests.test_kits
 python -m unittest tests.test_kits.KitEffectTests
 ```
 
-With the game's files (the Loader's patched copies are made from them; a game folder such as the
-one the playtest kit's `setup_game.sh` installs):
+With the games' files (the Loader's patched copies are made from them; game folders such as the
+ones the playtest kit's `setup_game.sh` and `setup_ravager.sh` install), every variable of the list
+below set, as the workflow's `game-files` job has them:
 
 ```
-G=/path/to/game; DSUN_GPLDATA=$G/GPLDATA.GFF DSUN_OBJECTS=$G/SEGOBJEX.GFF \
-    DSUN_RESOURCE=$G/RESOURCE.GFF python -m unittest discover -s tests
+G=/path/to/shattered-lands; W=/path/to/wake-of-the-ravager
+DSUN_SL=$G DSUN_EXE=$G/DSUN.EXE DSUN_GPLDATA=$G/GPLDATA.GFF DSUN_OBJECTS=$G/SEGOBJEX.GFF \
+    DSUN_RESOURCE=$G/RESOURCE.GFF DSUN_WOTR=$W python -m unittest discover -s tests
 ```
 
 Some tests need more, and are skipped without it (each skip says what it needs, which is the list
@@ -259,7 +267,12 @@ to trust when a test file is added):
   `test_audit_objects`, `test_cahulaks`, `test_sizenames`, `test_icons`, `test_scriptfixes`,
   `test_group4`, which falls back to `/tmp/playtest/inst/SEGOBJEX.GFF`, the playtest kit's game)
   and `DSUN_RESOURCE` (its `RESOURCE.GFF`: `test_kitpages`, `test_spelltexts_fit`,
-  `test_spellgrid`, `test_hitchance`'s header fit, `test_hover`'s label fit).
+  `test_spellgrid`, `test_hitchance`'s header fit, `test_hover`'s label fit). And the games' folders:
+  `DSUN_WOTR` (Wake of the Ravager's: `test_ravager` and the other `test_rav` files, `test_shopstock`,
+  `test_item_weights`, `test_inventoryart` and more) and `DSUN_SL` (Shattered Lands': what the sequel takes
+  from it in those tests, `test_slsaves`, and `test_start_files`, which makes both games' copies as a start
+  does: run it with both before any change to the Loader goes in); `DSUN_EXE` names the game's
+  `DSUN.EXE` for `test_gamepatch`'s scan of the patched program (else the playtest kit's).
 
 The **Obsidian Edition tests** workflow (`.github/workflows/tests.yml`) runs them on Windows, with
 unicorn 2.1.4 and NASM 2.16.01, on every push to `obsidian-edition` and every pull request,
@@ -321,13 +334,13 @@ Before it:
    source changed, and the web pages (`python -m dsloader.manual` and `python -m
    dsloader.patchnotes`) if their Markdown did; `test_manual` and `test_patchnotes` fail until they
    are.
-3. Run the tests with the game's files too (they never run in CI: the game isn't in the
-   repository), from `obsidian-edition/`, the game folder `G` an unmodded GOG install (the
-   playtest kit's `setup_game.sh` makes one at `/tmp/playtest/inst`):
-   `DSUN_GPLDATA=$G/GPLDATA.GFF DSUN_OBJECTS=$G/SEGOBJEX.GFF DSUN_RESOURCE=$G/RESOURCE.GFF python -m
-   unittest discover -s tests`. 43 tests more run than without them (the number claims, the patched
-   copies, the script repairs against the real bytes); only the window's tests may be skipped then
-   (tkinter).
+3. Run the tests with both games' files too (CI runs them only in the tests workflow's `game-files`
+   job, and that only once its secret is set: the games aren't in the repository), from
+   `obsidian-edition/`, with [Tests](#tests)' command that sets every variable, the folders unmodded
+   GOG installs (the playtest kit's `setup_game.sh` and `setup_ravager.sh` make them at
+   `/tmp/playtest/inst` and `/tmp/playtest/rav`). Then the number claims, the patched copies, the
+   script repairs and the sequel's tests run against the real bytes, and only the window's tests may
+   be skipped (tkinter).
 4. Check in the game anything DSCLOG or a script touches ([the playtesting
    guide](../playtest/PLAYTESTING.md)).
    Retake the docs pictures that the release's changes made out of date: what the outfits and paintings
@@ -348,6 +361,12 @@ Before it:
    `test_doclinks` fails otherwise).
 7. Merge to `main`, then push the tag `v<version>`, or run the workflow by hand (Actions → Release
    → Run workflow), which makes the tag.
+
+**The changelog's archive.** `CHANGELOG.md` keeps the unreleased work and the newest releases; an older
+release's sections go to `CHANGELOG-archive.md` whole, their headings (and so their anchors) unchanged:
+2.17.1 and older are there. When moving more, point the release list's links at
+`CHANGELOG-archive.md#...`, change the line in each file's first paragraph that says where the split
+is, and run `test_doclinks` (it reads both files).
 
 The zip's pages link to what stays outside it (the root's patch notes, CHANGELOG and release
 notes, these pages) by their GitHub address.
@@ -443,7 +462,7 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `weaponchoice.py` | new characters' weapon kinds and starting weapon | [RULES: weapon specialization](DEVELOPMENT-RULES.md#weapon-specialization) |
 | `weaponpages.py` | the weapon window and the creation panel's lettering | [RULES: weapon specialization](DEVELOPMENT-RULES.md#weapon-specialization) |
 | `startgear.py` | new characters' starting gear filled out | [RULES: fuller starting gear](DEVELOPMENT-RULES.md#fuller-starting-gear) |
-| `defaultparty.py` | the game's own party made ready for the rules | [RULES: the game's own party](DEVELOPMENT-RULES.md#the-games-own-party) |
+| `defaultparty.py` | the games' own parties made ready for the rules (Shattered Lands' four, and the sequel's: `RAV_PARTY`) | [RULES: the game's own party](DEVELOPMENT-RULES.md#the-games-own-party) |
 | `rollstore.py` | STORE and RECALL on the creation screen | [RULES: STORE and RECALL](DEVELOPMENT-RULES.md#store-and-recall-on-the-creation-screen) |
 | `prices.py` | the leader's CHA and shop prices | [RULES: CHA at shops](DEVELOPMENT-RULES.md#the-leaders-cha-at-shops) |
 | `buyback.py` | magical items sold kept, to buy back | [RULES: buying back](DEVELOPMENT-RULES.md#buying-back-magical-items) |
@@ -505,7 +524,7 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | Module | What it does | Section |
 |---|---|---|
 | `icons.py` | inventory and spell icons of the Loader's own; writes its RESOURCE.GFF copy | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
-| `namedicons.py` | inventory pictures drawn pixel by pixel in the source | [ITEMS: icons and names](ITEMS.md#icons-and-names) |
+| `namedicons.py` | inventory pictures drawn pixel by pixel in the source | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
 | `wotrart.py` | Wake of the Ravager's spell icons, from the player's copy | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `sequelicons.py` | Wake of the Ravager's weapon and great axe icons, from the player's copy | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `whirlart.py` | Whirlwind's picture on the ground | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
@@ -569,17 +588,17 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `ravkitstart.py` | new characters' starting gear fitted to their kits | [KITS: kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager) |
 | `ravfirstweapon.py` | a new warrior's +1 weapon of its first weapon-spec pick | [RULES: weapon specialization in Wake of the Ravager](DEVELOPMENT-RULES.md#weapon-specialization-in-wake-of-the-ravager) |
 | `ravarrows.py` | the Spellarcher's spell arrows in the sequel | [KITS: kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager) |
-| `ravspells.py` | the mod's six new wizard spells: records, icons and descriptions in RESOURC2.GFF | [RAVAGER: the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel) |
+| `ravspells.py` | the mod's six new wizard spells, Whirlwind and Restore Youth: records, icons and descriptions in RESOURC2.GFF | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `ravquests.py` | the sequel's quests, for the Journal tab | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
-| `ravscripts.py` | the sequel's own script bugs, mended in GPLDAT2.GFF | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
+| `ravscripts.py` | the sequel's own script bugs, mended in GPLDAT2.GFF, and Helmine's gift of one Net +1 (`helmine_net`) | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravobjects.py` | the sequel's own slips in its objects (OBJEX.GFF), mended in OBJEX2.GFF | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravui.py` | Shattered Lands' interface in the sequel: its screens' pictures and icons, from the player's SL copy | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravfigures.py` | the sequel's figures redrawn in Shattered Lands' style (`ravager-figures.zip`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravdress.py` | the class outfits on the sequel's party | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravportraits.py` | the sequel's talk portraits at Shattered Lands' size | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
-| `ravshine.py` | the sequel's magic items' shine | [CONTENT: the game's spells](DEVELOPMENT-CONTENT.md#the-games-spells) (its shop and shine items) |
-| `ravicons.py` | the sequel's item pictures made to match Shattered Lands' (`ravager-item-icons.txt`, its redraws) | [CONTENT: the game's spells](DEVELOPMENT-CONTENT.md#the-games-spells) (its shop and shine items) |
-| `ravglow.py` | magic items glowing alike in both games | [CONTENT: the game's spells](DEVELOPMENT-CONTENT.md#the-games-spells) (its shop and shine items) |
+| `ravshine.py` | the sequel's magic items' shine | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
+| `ravicons.py` | the sequel's item pictures made to match Shattered Lands' (`ravager-item-icons.txt`, its redraws) | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
+| `ravglow.py` | magic items glowing alike in both games | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
 
 **Docs generation**
 
@@ -619,6 +638,9 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
    whose segment `tests/test_dsclog2_room.py` keeps 2 KB short of full ([DSCLOG2's
    segment](DEVELOPMENT-INTERNALS.md#dsclog2s-segment-tail-and-install)). A routine the same in
    both goes in `dos/shared_routines.inc`.
+5. A change near one of [the game's bugs left alone](DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone),
+   or one that could reach one of them, fixes that bug first: the list says, for each, what a change would
+   have to do to reach it.
 
 **A game flag** (state a save keeps): all of 0-807 are in use, so find room first (a flag freed, or
 the save's flags made longer, if the game allows it). Then a module constant, a row in [the flags'
@@ -653,6 +675,20 @@ its own:
   each effect goes, spell arrows, how they're checked)
 - [Spells, items, people, graphics and the game's bugs](DEVELOPMENT-CONTENT.md) (its Contents lists
   each section)
+- **Wake of the Ravager's side** has no page of its own; start here. The Loader's modules are in the
+  [module map](#module-map) under "Wake of the Ravager: the sequel's side". The helper's parts and
+  room: [DSCLOG2's segment, tail and install](DEVELOPMENT-INTERNALS.md#dsclog2s-segment-tail-and-install).
+  The rules that differ: [its kits](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager), [weapon
+  specialization](DEVELOPMENT-RULES.md#weapon-specialization-in-wake-of-the-ravager), [its
+  weapons](DEVELOPMENT-RULES.md#wake-of-the-ravagers-weapons), [ages](DEVELOPMENT-RULES.md#ages-in-wake-of-the-ravager),
+  [item weights](DEVELOPMENT-RULES.md#item-weights-in-wake-of-the-ravager), [a thief's
+  gear](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab) and [the new
+  spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest). The pictures: [magic
+  items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures). What
+  the port found in the program (its addresses, records, screens, the transfer and the audit's checks) is
+  in the playtest guide's [Wake of the Ravager recipes](../playtest/RESEARCH-RAVAGER.md) and the three
+  pages it lists; what the sequel still lacks is on the player's [gap
+  list](RAVAGER.md#not-in-the-sequel-yet).
 
 What was checked in the game, and how, is in the [playtest logs](../playtest/logs);
 the pages link the log where one was kept ("Verified: log").

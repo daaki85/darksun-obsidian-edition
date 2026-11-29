@@ -5,6 +5,11 @@ Daaki's ask: compare every Wake of the Ravager item icon with Shattered Lands' a
 **redraw** (no SL counterpart, and it clashes). The preference is icons that match Shattered Lands.
 **Approved and imported (2026-11-28)**: the 62 swaps and the 11 redraws (the mix) are in the Loader's copy of
 the sequel's `OBJEX.GFF` (`dsloader/ravicons.py`, step `item_icons`; DEVELOPMENT-CONTENT.md has how).
+Since then (2026-11-29, pull request #392): four magic items the game has no picture of at all, so not among the
+428 compared here (the Net +1, the Metal Dagger +1 and +2, Darts +1), were given one, which makes 65 swaps and 12
+redraws in `ravicons.py`. And (pull request #404, the same day) the three bracers below no longer share one
+picture: the sequel's Bracers +1 and +3, made the mod's Bracers of Defense AC 4 and AC 2, take those tiers'
+pictures, and its plain Bracer, made the AC 9 pair by pull request #407, plain hide bands that shimmer green.
 
 ## The result
 

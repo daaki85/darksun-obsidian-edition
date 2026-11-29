@@ -13,6 +13,17 @@ first pointed out by the notes of
 [yuan-ti](https://github.com/CalvinRodo/yuan-ti), CalvinRodo's new engine for
 the game, and checked here in the game's own code.
 
+**Wake of the Ravager** runs on the same engine, and the mod's rules were ported to it routine by
+routine, so much of this page holds there too; but its findings were made and checked in Shattered
+Lands. A section says so where the sequel was checked or differs ([the game's keys](#the-games-keys),
+[weight and carrying](#weight-and-carrying), [attacks from behind and
+backstabs](#attacks-from-behind-and-backstabs), [resting](#resting)); with no such word, take a
+section as Shattered Lands'. [Where the game rolls thief skills](#where-the-game-rolls-thief-skills),
+[searching junk, hay and wardrobes](#searching-junk-hay-and-wardrobes), [the Bowyer's archery
+target](#the-bowyers-archery-target) and [the arena's count of fights](#the-arenas-count-of-fights) are
+Shattered Lands' own scripts and places. What the mod changes in the sequel: [Wake of the
+Ravager](RAVAGER.md).
+
 ## Contents
 
 - [Character creation](#character-creation)
@@ -180,6 +191,11 @@ features page](FEATURES.md#always-on) tells; **Tab**, **Shift+Tab** and **Enter*
 place of the game's menu key; and **F5** and **F9** for quick saves where the game's own do
 nothing to see.
 
+*In Wake of the Ravager:* the sequel has keys of its own where Shattered Lands' do nothing: **Tab**
+opens its menu, **O** its overhead map, **F5** is its sound effects' key, and **T** and **S** are its
+own in a body's window and a shop. With the Loader they do what the mod's keys do in Shattered Lands
+([the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel)).
+
 ## No critical hits
 
 A natural 20 on an attack always hits, and a natural 1 always misses, but
@@ -234,7 +250,7 @@ character carries with the **maximum press** of AD&D's STR table (by STR: 3, 10 
 55; 8-9, 90; 10-11, 115; 12-13, 140; 14-15, 170; 16, 195; 17, 220; 18, 330; 19, 640; 20, 700; and
 on up to 25), with "Too heavy a load to carry" ready, but the total it adds up isn't the items'
 weight and comes to nothing: Cilla at STR 1 (3 lb) took Gerakis's long sword in Shattered Lands, and
-in Wake of the Ravager a STR 1 character took 45 lb (both test edits, 2026-11-26).
+in Wake of the Ravager a STR 1 character took 45 lb (both by a test edit).
 
 **Nothing slows a loaded character** either. The manual says STR "determines how much a character can carry
 without becoming encumbered and slowed in combat", and Shattered Lands' program has a routine that
@@ -984,8 +1000,7 @@ chance out as:
   penalty](GAME-BUGS.md#thief-skills).)
 - plus the situation's bonus or penalty (a hard lock, say).
 
-With **Thieves as in AD&D** (see
-[Thief skills from AD&D's table](FEATURES.md#thief-skills-from-adds-table)),
+With the mod ([Thief skills from AD&D's table](FEATURES.md#thief-skills-from-adds-table)),
 the first two and the DEX part are AD&D's instead.
 
 Only characters with thief levels have the skills; everyone else's chance is

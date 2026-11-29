@@ -165,15 +165,22 @@ answer a byte) runs `CLASS_FORBIDS` with the sequel's offsets (a type's flags +0
 skill routine 8C647h's end; its jump to the "pop di", 8C6C3h, sent to the same epilogue at 87443h in
 the image, `thief_skill_armour_out`) gives 0 for a thief in armour that isn't light (`THIEF_HEAVY`, its
 `ARMOUR_WORN` reading the item lists as `MELEE_IN` does); `THIEF_REAR`, called from `MISSILE_REAR`
-(5C99Fh), takes the backstab back (the byte `[bp-21h]`, THAC0 `[bp-1Eh]`). The sequel has no kits,
-weapon specs, robes, bracers or cloak of protection, so none of their exceptions; its only weapon
-exception is the ranger's bow (`RANGER_BOW`). `CAST_ARMOUR` (site 21, `cast_armour`: 84F6Eh, `mov
+(5C99Fh), takes the backstab back (the byte `[bp-21h]`, THAC0 `[bp-1Eh]`). The mod's bracers, robes
+and Cloak of Protection (the sequel's types 102-145, in OBJEX2.GFF) aren't armour to the limits
+(`ARMOUR_TYPE`), as in SL. With the kits `CU_SITE` asks the kit's own gear and its limits as SL's
+`PROBE_CAN_USE` does (`KIT_ALLOWS`, `KIT_FORBIDS`, the Spellarcher's `ARROWS_FORBID`: [Kits in Wake
+of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)). Of SL's `SPECIALIZED_BACK`
+DSCLOG2 has the ranger's bow alone (`RANGER_BOW`): a dual-classed human's chosen weapon specs aren't
+let past the new class's limits as SL lets them (the port is older than the sequel's weapon specs,
+and `tests/test_ravrestrict.py` leaves dual-classed humans out; on the player's [gap
+list](RAVAGER.md#not-in-the-sequel-yet)). `CAST_ARMOUR` (site 21, `cast_armour`: 84F6Eh, `mov
 ax,1`, the "yes" of the casting case, 84EE7h, of the sequel's "can this creature do it", 84E94h, which
 reads the effect bits through 608h:25h: Can't Cast 68 is `test byte [bp-8],10h` there, never asked by
 number) is `PROBE_NO_CAST`: a multiclass preserver in armour, a helm too, or a human preserver and
-warrior, can't cast; the dice log's `no_spells` follows it. Not ported: a new character's starting
-gear ([played](../playtest/logs/2026-11-22-ravager-class-restrictions.md): the equip test, the thief
-skills, casting in armour and the backstab in a fight).
+warrior, can't cast; the dice log's `no_spells` follows it. A new character's gear its classes can't
+use is left behind as SL's is (`weaponchoice.class_gear`, from `RavDiceLog._gear_pass` after the
+kit's own step, `ravkitstart.kit_gear`). [Played](../playtest/logs/2026-11-22-ravager-class-restrictions.md):
+the equip test, the thief skills, casting in armour and the backstab in a fight.
 
 ## Multiclass hit points
 
@@ -279,7 +286,8 @@ most score DS:42D4h, 42D2h, the most hit points DS:42D6h; the creature being mad
 from +19h; the sheet DS:1429h). DSCLOG2's RL_SCORE, RL_HP, RL_ROLL, RL_CON and RL_SUM (sites 27-31
 at 6D1DDh, 6B7D2h, the three loops' 6D55Ah, 6D593h, 6D5CCh, 6B6CFh and 6CD98h) do what DSCLOG's do;
 the die's loops read the roll flag from `[BP+6]` (SL's DI). The scores' box (DS:11F4h) is made a line
-taller and wider as SL's. RL_TRY (the dice log's 4d4) is not ported.
+taller and wider as SL's. `RL_TRY` (site 81 at 6C585h, SL's 6498Bh) keeps each try's 4d4 for the dice
+log's creation lines, as SL's (`RavDiceLog._creation_pass`, the header's +280 and +282).
 
 ## AD&D's class tables
 
@@ -414,8 +422,13 @@ and unsigned jumps: the two portrait menus' test (7926Ch, 7948Bh) and the DUAL w
 `cmp byte [es:bx+1Eh],2`, the primes `cmp byte [es:bx+19h],0Fh` and `...,11h` (94B70h, 94BA5h; the
 creature's scores from +19h, the class map 360h:9Dh). DSCLOG2's `DUAL_LEVEL` (site 37) and
 `DUAL_PRIMES` (sites 38 and 39) do what DSCLOG's do with the rule, the game's compare without;
-`DUAL_PRIMES_OF` gives the sequel's classes 18 and 19 a wizard's INT and a priest's WIS. The kits'
-parts aren't ported (the sequel has no kits).
+`DUAL_PRIMES_OF` gives the sequel's classes 18 and 19 a wizard's INT and a priest's WIS. Of the kits'
+parts DSCLOG2 has the KIT menu the change ends with (`DUAL_KIT`, site 76, a barred kit left off by
+`DK_BANNED`: [Kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)). It has
+no `PROBE_DUAL_BAN` (the DUAL window greying the classes a kit bars), `DUAL_SPHERES` or
+`PROBE_SPHERE` (a Healer's sphere menu, a barred sphere's class refused), and after the change no
+`DK_SECOND` (an Elementalist's second sphere) or `LV_CHECK` (a new warrior's weapon picks, which its
+next level up asks for: `LV_WEAPONS`): the player's [gap list](RAVAGER.md#not-in-the-sequel-yet).
 
 ## Ages and magical aging
 
@@ -574,9 +587,12 @@ so only the years the clock passes while the Loader watches are counted: a year 
 Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (2 days), is lost.
 None is counted twice: the age is saved with the sheet (seen: saved and loaded again, the four ages
 came back the same, and the dice log gave none again), and a load's first look only records. Dead is the sequel's status 7 (`RAV_DEAD_STATUS`, bound to `kalzith.DEAD_STATUS`
-by `apply_layout`). DSCLOG2's `PROBE_CHAR` writes `AGE: 23` between SP and STR (`AGE_Y` 2Dh) from the
-sheet and the races' bases (`age_bases`), with RULE_HI_AGING. Not ported: Restore Youth (the mod's own
-spell, not in the sequel), the Characters tab's other numbers from STATS. The creation screen's age (2026-11-28):
+by `apply_layout`). DSCLOG2's `PROBE_CHAR` writes `AGE: 23` between SP and STR (`AGE_Y` 2Bh, SL's `AGE_INV_Y`: the sequel draws
+STR..CHR at SL's rows) from the
+sheet and the races' bases (`age_bases`), with RULE_HI_AGING. Restore Youth, the mod's spell in the sequel
+(`ravspells.RESTORE_YOUTH`), takes its years back as in SL (the dice log's `aging.restore`;
+`tests/test_ravlog.py`). DSCLOG2 keeps no `STATS_AGE`: the Characters tab reads the age, its category and the
+next from the sheet (`aging.describe`). The creation screen's age (2026-11-28):
 DSCLOG2's sites 235 and 236 (`CR_AGE_NEW`, `CR_AGE_CON`, in place of PROBE_CR_HP's INTs after PSP is drawn, 6D6AEh
 and 6B79Ch, which they go on to) draw `AGE: 23` at x 146 on PSP's line, the PSP box (the 8th, `DS:122Ch`) widened to
 x 200 (`cr_age_box`). The sheet being made (`DS:1429h`) is the game's 42h bytes with the creature straight after it,
@@ -792,6 +808,15 @@ item types in play, 2026-11-21):
 The Net (71) has no damage. In play (logs/2026-11-21-ravager-size.md): Terrannus's Twohand Sword hit a
 large Draxan for "3d6 = [2 + 6 + 1] +1 weapon (3d6 for 1d10: a large target)", and Gerakis's Polearm
 for "2d6 ... (2d6 for 1d10: a large target)".
+
+The sequel's item box shows both dice as Shattered Lands' does (`SIZE_PRE`, [above](#creature-size)):
+DSCLOG2's `SIZE_PRE` (site 250 at 7B1B2h, the "push word [bp+14h]" in the line routine 7AF9Eh; `ravager`
+"size_pre") makes Shillelagh's line 1D6+1 everywhere and adds an item box's dice against a large target
+(`SZ_CHANGE`: `RAV_LARGE` first, then `LARGE_DICE` by kind), and the same `BOX_FIT`
+(`dos/shared_routines.inc`; the sequel's helper runs it from its tail) cuts a line that would reach the
+box's INFO button to its first dice. Site 249, once `SIZE_LINE`'s, is kept free. Tests:
+`tests/test_ravsizeline.py` (emulated); played with the box's pictures
+([log](../playtest/logs/2026-11-29-item-box-dice.md)).
 
 ## Held targets
 
@@ -1443,7 +1468,12 @@ creature and three words; dicelog's `_manual`).
   rest's own free-cure cast (4787h:25h, 8D074h: spell, target, caster, level); the sequel's numbers
   (Neutralize Poison 178 on Poisoned 71, Cure Blindness 146 on Blind 10, Cure Disease 148 on Diseased
   27; Cure Light 117, Serious 170, Critical 194, Heal 210), the levels from its table at DS:0656h + 11.
-  A priest knows every priest spell (the sequel has no spheres). A psionicist's Cell Adjustment (248) as
+  `RP_FIND` asks only for a priest level and a slot of the spell's level: DSCLOG2 has no like of SL's
+  `RP_KNOWS`. It was written when the sequel was thought to have no spheres, and the sequel does sort
+  priest spells (62B45h: [Kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)),
+  so a cleric's slot goes on a cure only druids and a Healer cast there (Neutralize Poison, Cure Serious
+  and Critical Wounds, Heal: the sphere byte's 20h; in the play Terrannus, an earth cleric, cast the
+  first two). An open question, not a rule to keep. A psionicist's Cell Adjustment (248) as
   SL's (`RP_PSI_CAST`: on the Diseased, then on the most wounded when no cure is left): known if its
   byte at 370h:9CDh + 22h a member + the power's place from 235 has bits 1-7 (the game's own test,
   5C340h), its cost the powers' table's (3D0h:7E0h, 3 bytes a power, +1: 5), taken from the creature's
@@ -1659,7 +1689,10 @@ creature the routine has.
 
 The party transfer keeps each character's specs (SL's +14h..+16h) at the
 Loader's sheet +42h..+44h (`SPEC_SLOTS` in ravlog's layout), and DSCLOG2 reads
-them with DSCLOG's `SPEC_GET` and `SPEC_ANY` (all three layouts). The sequel's
+them with DSCLOG's `SPEC_GET` and `SPEC_ANY` (all three layouts). The four more
+the sequel's higher levels bring ([past 13th level](WEAPON-SPECS.md#past-13th-level))
+go in the sheet's last three bytes, +45h..+47h, five bits each (the kind + 1:
+`SPEC_MORE`, DSCLOG2's `SPEC_GET_MORE`, `game.spec_more`). The sequel's
 weapon attack routine (5CE80h) is SL's 58780h with its locals two bytes lower
 (the attacks a round `[BP-0Ah]`, the dice `[BP-10h]`, the sides `[BP-12h]`, the
 bonus `[BP-14h]`; `[BP+0Ah]` the THAC0, `[BP+10h]` the sheet, `[BP+14h]` the
@@ -1710,6 +1743,20 @@ restrictions and large dice stay as they were:
 | Rainbow (87) | bow | The Rainbow spell's bow |
 
 The Net (71) and the Rock (94) have none.
+
+**The picks.** DSCLOG2's WEAPON PICKS is DSCLOG's `CR_WEAPONS`, `LV_CHECK` and `PROBE_PK_*` on the
+sequel's routines. After DONE (`CR_WEAPONS`, site 120 at 6E2ECh, before the game's starting gear) and
+at a level up (`LV_WEAPONS`, site 150 at 957BEh) a character with fewer weapon specs than it is due
+(`LV_DUE`) picks them on the level up's psionicists' pop-up (93B62h) in weapon mode (`LV_MODE`):
+`PK_WIN`, `PK_TITLE`, `PK_FILL`, `PK_CLICK` and `PK_HOVER` (sites 121-125) show the Loader's weapon
+window in place of the powers' (RESOURC2.GFF's 3021, `weaponpages.rav_chunks`) and take its clicks.
+The kinds offered are `WP_KINDS`' (DSCLOG's `KINDS_ALLOWED`: the classes' limits, and the kits'
+`KIT_ALLOWS` and `KIT_FORBIDS` with `KF_SPEC`); a pick goes in `SPEC_SLOTS` (`SPEC_SET`), EXIT leaves
+the rest to `WP_FILL` (the long sword, else the club, a thri-kreen's chatkcha first), and EDIT asks
+only for picks still due. The Loader then makes a new warrior's weapon the +1 of its first pick
+(`ravfirstweapon.py`). Not there: the picks right after DUAL, and the kit's own weapon for a pick left
+unmade (the player's [gap list](RAVAGER.md#not-in-the-sequel-yet)). Tests:
+`tests/test_ravweaponpicks.py`, `tests/test_ravfirstweapon.py`.
 
 ## Kits
 
@@ -2027,6 +2074,25 @@ Scout's). The Effects screen's lines are `OWN_LINES` (after the kits', in
 `EF_LINES_OF`); the Characters tab's `GameData.kit` adds `kits.OWN_FEATURES`.
 Verified in play (no log kept).
 
+**The sequel's own party** ([in RAVAGER](RAVAGER.md#the-sequels-own-party)). `defaultparty.RAV_PARTY` knows
+Gerakis, Thy'rokh, Terrannus and Ar'Anda by name, race and classes together (`rav_who`), and the dice log's
+`own_party` pass (`RavDiceLog._party_pass`) fits them, the bytes it writes made writable for the pass
+(`rav_ranges`). With weapon specialization or kits on, `rav_ready` does a member once, by what its sheet lacks
+(so a game saved before, too): its weapon kinds where the spec bytes are empty (`game.respecced`), and, where
+the kit byte is 0 or open, Terrannus's Crusader and `kits.OWN_BIT`, the mark of a feature of its own
+(`kits.own_features`: Gerakis's Wild Fighting as in SL; Thy'rokh, a thri-kreen with no psionicist class, a
+Grove Warden's AC by his druid level, `kits.own_warden_level`, DSCLOG2's `OWN_DRUID`; Ar'Anda, an elf with no
+druid class, the Shadow-walker's hiding and casting in light armour, `kits.own_light_cast`, DSCLOG2's
+`OWN_LIGHT`; Terrannus the bit alone, the Loader's mark that it made him ready). A member done so has its spell
+slots left made the most the rules give (`rav_fill_slots`): the sequel's opening data has some spent, where
+SL's game fills its party's as it begins (SL's `_add_slots` adds only what a kit just given adds). The Effects
+screen's lines are DSCLOG2's `EF_OWN_LINES`. Whatever the rules, `rav_hands_due` looks once each time a game is
+begun or loaded, out of a fight, for a shield in a member's weapon hand (the game starts Terrannus with his
+Shield +1 there and his Longsword +1 in the left), and `rav_hands` swaps them (`startgear.weapon_hand`).
+`tests/test_defaultparty.py` (`SequelPartyTests`). Played: [the hands and the Effects
+lines](../playtest/logs/2026-11-28-ravager-own-party-hands.md), [the
+slots](../playtest/logs/2026-11-29-ravager-use-slots-start.md).
+
 ## The leader's CHA at shops
 
 ([In the features page](FEATURES.md#the-leaders-cha-at-shops); `prices.py`.)
@@ -2141,6 +2207,23 @@ own text routine when the item's type is worn as a cloak, on the feet or as a
 belt; and at the end of the game's thief skill routine (`INT D9h`, where it
 returns the chance, armour and effects counted) DSCLOG adds the belt's 5
 to picking pockets and opening locks for a thief wearing one.
+
+In Wake of the Ravager (DSCLOG2's `THIEF GEAR`): `PROT_SCAN`, which reads what a member wears for the
+protection items, notes the gear too (`P_GEAR`: anything worn as a belt, as a cloak or on the feet, the
+Cloak and Boots of Elvenkind, the sequel's own Boots and its Gloves +3). `BELT_BONUS`, first at
+`BELT_SITE` (site 20, 8C7C5h, the end of the game's thief skill routine), adds a belt's 5 to picking
+pockets and opening locks in the game's own rolls, before the kits' (`KIT_SKILL`). `TH_GEAR`, from
+`C_THIEF`, adds the same to the inventory's thief skills, with a cloak's 10 to hiding and boots' 10 to
+moving silently (no more than `THIEF_MOST`; the Elvenkind pair 95 at least); the kits' changes and the
+effects aren't on the sequel's panel. `IB_SKILLS`, from `PROBE_ITEM_BOX`, picks the box's line (the
+lines are in the tail: `IB_SEG`), by the type's worn place (its +05h; Shattered Lands' +09h). Two of
+the sequel's own items do more, the owner's choice: its Boots (movement +6; known by their power,
+`RANGER_BOOTS_POWER` 147h, on the feet) add `RANGER_QUIET`, 20, to moving silently in place of the 10,
+and its Gloves +3 (`GLOVES_TYPE` 42, a weapon held in a hand) `GLOVES_CLIMB`, 10, to climbing walls,
+in the game's rolls too. The Loader's rolls and numbers take both from `RavGameData.boots_quiet` and
+`climb_gear` (`ravager.RANGER_QUIET`, `GLOVES_CLIMB`); `GameData`'s own give Shattered Lands' 10 and 0.
+Verified: [log](../playtest/logs/2026-11-29-ravager-thief-gear.md) (the panel and the boxes; the game's
+own lock and climb rolls with a belt or the gloves were not played); tests: tests/test_ravthiefgear.py.
 
 Daylight (`stealth.daylight`): an outdoor map (`stealth.OUTDOORS`) is all
 daylight; on a map with buildings (`INDOOR_TILES`, the indoor floors' tile

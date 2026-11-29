@@ -242,7 +242,7 @@ the one place for the sizes; the sections after them name the symbols only.
 | Conventional (0-9FFFh) | 640 KB | DOS and the shell 8 KB; the game the rest: 97 KB free with the map open (the unmodded game's 57 KB) |
 | C000h-C7FFh | 32 KB | the video BIOS (ROM) |
 | C800h-C9FFh | 8 KB | DOSBox's own tables (`DOS_PRIVATE_SEGMENT`, handed out from C800h up: to C8C0h with the game running) |
-| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 68.9 KB (70,560 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 112Ah) paragraphs), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, this build): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); before quick save and the squares, 26,256 throughout a fight, a shop and a spell's picture ([log](../playtest/logs/2026-11-19-final-audit-memory.md)) |
+| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 69.5 KB (71,136 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 114Eh) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, DSCLOG 38 paragraphs shorter than now): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); before quick save and the squares, 26,256 throughout a fight, a shop and a spell's picture ([log](../playtest/logs/2026-11-19-final-audit-memory.md)) |
 | F000h-FFFFh | 64 KB | the BIOS (ROM) |
 | 1 MB-1 MB+64 KB | 64 KB | the HMA (A20 on): DSCLOG's [far block](#the-far-block), 65,484 bytes, 36 free |
 | above | 31 MB (`memsize=32`) | XMS: the game's memory layer (VMEM) |
@@ -271,24 +271,24 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 
 ### The limits
 
-Each fails the build when passed (a negative `times`). For the committed `dos/DSCLOG.EXE`, 70,112
-bytes (2026-11-29): the 32-byte header, the segment's image of 64,016 and the tail's 6,064
+Each fails the build when passed (a negative `times`). For the committed `dos/DSCLOG.EXE`, 70,912
+bytes (2026-11-29): the 32-byte header, the segment's image of 64,816 and the tail's 6,064
 (`TAIL_BYTES`). What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the
 memory passes' logs (below).
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,024 + `AFTER_INSTALL` 992, 2026-11-29) | 64,016 bytes | 65,536 | 1,520 bytes: 1,264 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,824 + `AFTER_INSTALL` 992, 2026-11-29) | 64,816 bytes | 65,536 | 720 bytes: 464 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 6,476 paragraphs | 8,182 (`UMB_ROOM`: D00Ah to F000h, upper memory without `UMBPLUS.COM`) | 1,706 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,098 paragraphs (2026-11-29) | 8,182 (`UMB_ROOM`) | 84 (1,344 bytes; `test_dsclog_room` keeps 32, so 832 for new code and data): the limit for new code and data, the segment's and the tail's alike |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 6,526 paragraphs | 8,182 (`UMB_ROOM`: D00Ah to F000h, upper memory without `UMBPLUS.COM`) | 1,656 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,148 paragraphs (2026-11-29) | 8,182 (`UMB_ROOM`) | 34 (544 bytes; `test_dsclog_room` keeps 32, so 32 bytes for new code and data): the limit for new code and data, the segment's and the tail's alike, and all but reached: the next change that adds to DSCLOG has to free upper memory first (a table of the tail to the Loader's files) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 56 names, 44 types | the same | 0: a new one raises both sides' count; it costs no resident memory (the game's tables are as long as the chunks) |
 
 To check them after a change, build a scratch copy with `[map all FILE]` as its
 first line (`nasm -f bin -I dos/ -o /tmp/x.exe COPY`, from `obsidian-edition/`)
 and read the symbols in the map. What each change took is in the
-[CHANGELOG](../CHANGELOG.md) (before 2.12.0, its
+[CHANGELOG](../CHANGELOG.md) (2.17.1 and older, its
 [archive](../CHANGELOG-archive.md)); the memory
 passes' steps, each verified in the game, are in the logs of [2026-11-08](../playtest/logs/2026-11-08-memory-pass.md),
 [2026-11-09](../playtest/logs/2026-11-09-memory-pass-2.md),
@@ -455,8 +455,9 @@ written before a table moved fails there, not in the game. The tail and the inst
 of their own.
 
 **Upper memory** (the audit's R3, measured 2026-11-27): with UMBPLUS.COM, as the Loader starts the sequel,
-upper memory is one block, CA00h-EFFFh, and the game puts nothing there; the helper's block sits at CA0Ah
-(4,151 paragraphs with its PSP), the see-through figures' at the top (352), 83,392 bytes free between. The
+upper memory is one block, CA00h-EFFFh (9,728 paragraphs), and the game puts nothing there; the helper's
+block sits at CA0Ah, the see-through figures' at the top (352 paragraphs), and the rest between them is
+free (9,728 less `UMB_KEPT`: 4,276 paragraphs, about 68,400 bytes, with today's build). The
 build fails (`UMB_NEED`, `UMB_KEPT` at the file's end) if the helper as loaded, or as kept with the
 see-through block, outgrows the block without UMBPLUS.COM (D00Ah on, 8,182 paragraphs: DSCLOG's
 `UMB_ROOM`).
@@ -469,19 +470,26 @@ spells' compares (`NS_CMP_TABLE`; the entry found is copied to `NS_ENTRY`), the 
 (`RAV_SLOTS`, `RAV_XP`) and the creation screen's spell list (`CR_DEFS`). The Loader finds each by
 its header word as an offset at `tail_seg` x 16 (`RavDiceLog._tail_at`; the quick save's and the
 labels' already did). A buffer handed to the game as a far pointer takes the tail's segment with it
-(`NAME_PUSH`, `SAVE_TICK`, `USE_DRAW`). Moving them freed 8,309 bytes of the segment (`resident_end` 59,925 to
-51,616 on obsidian-edition, 13,920 of the 64 KB free; with #218-#223 joined, 65,311, past the room
-with the install, to 56,902, 8,624 free; with every open pull request joined on 2026-11-27, 57,440,
-8,096 free); the upper memory taken is the same (the parts are one
-block: the tail's 8,512 bytes, its tables first, `section tail`, then its buffers, `section tailz`),
-and the install's 800 bytes never were kept. The memory pass of 2026-11-28 put the kits' names there too (`KIT_NAMES`, `KIT_SHORT`:
-`kit_names_table.inc`, DSCLOG's tail's table as well), read by one `KIT_NAME_PTR` as in DSCLOG: 592 bytes
-of the segment (`IMAGE_END` 63,392 to 62,800), and moved `LBL_SLOTS` to the tail's start after `ITEM_NAMES`, so
-the emulator tests' return spot at CS:FFF0 still lands in a buffer (`test_dsclog2_room`).
-**Now** (the committed build, 2026-11-29): `IMAGE_END` 63,328, so 2,208 bytes of the segment free, 160
-past `MARGIN`; the tail 16,176 bytes (`KEPT_PARAS` less `TAIL_PARAS`, 1,011 paragraphs); `UMB_NEED`
-5,055 and `UMB_KEPT` 5,339 paragraphs of the 8,182. A port that needs more of the segment moves a table
-to the tail first.
+(`NAME_PUSH`, `SAVE_TICK`, `USE_DRAW`). Moving them frees the segment and takes no more upper memory (the
+parts are one block: the tail's tables first, `section tail`, then its buffers, `section tailz`), and the
+install is never kept. The kits' names are there too (`KIT_NAMES`, `KIT_SHORT`: `kit_names_table.inc`,
+DSCLOG's tail's table as well), read by one `KIT_NAME_PTR` as in DSCLOG, and `LBL_SLOTS` sits at the
+tail's start after `ITEM_NAMES`, so the emulator tests' return spot at CS:FFF0 still lands in a buffer
+(`test_dsclog2_room`). The thief gear's port (2026-11-29) moved four more there to make its room: the
+files with copies (`COPIES`), the Seeker's and the Justifier's slots (`SEEKER_SLOTS`, `JUSTIFIER_SLOTS`)
+and the kits' thief skills (`KIT_SKILLS`), with the item box's thief-skill lines (`IB_SKILLS` hands the
+box the tail's segment in `IB_SEG`). What each move freed is in the [CHANGELOG](../CHANGELOG.md).
+Code runs from the tail as well (the file's `TAIL CODE`): a site's routine there has a stub in the segment that
+pushes its offset and jumps to `TAIL_SITE`, a routine of the segment calls one of the tail's through
+`TAIL_CALL` and one of the tail's calls back through `SEG_CALL`, and the tail's code reads the segment's
+data through GS (`SEG_GS`). Whirlwind's routines, the creation screen's figure (`CR_DRAW`), the labels'
+`LABEL_PUT` and, since the item box's fit (2026-11-29), `BOX_FIT` and `BOX_PICS` with its list of pictures
+are there.
+**Now** (the committed `dos/DSCLOG2.EXE`, 82,192 bytes, 2026-11-29): `IMAGE_END` 63,408, so 2,128 bytes
+of the segment free, 80 past `MARGIN`; the tail 17,904 bytes (`KEPT_PARAS` 5,082
+less `TAIL_PARAS` 3,963: 1,119 paragraphs); the install 848 bytes; `UMB_NEED` 5,168 and `UMB_KEPT`
+5,452 paragraphs of the 8,182. So the next port that needs more than a few bytes of the segment moves a
+table or a routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and
@@ -688,8 +696,8 @@ unchanged. No access to DOSBox-X's process is needed: on Linux no root and no
   raises as a `ProcessError`, as a read of a closed process is. The kernel keeps one copy of a
   file's pages for a mapping and for `read`/`write`, so both sides see each other's bytes at
   once. Windows has no `pread` and makes no such promise: there `FileMemory` maps the file
-  (untested; [the engine's section](DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x)
-  has why).
+  (never run here; the owner plays on Windows: [the engine's section](DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x)
+  has what is known of it, and why a mapping).
 - **A file reads on after DOSBox-X has gone**, unchanged for ever, and what the game left in
   memory as it quit is not the game any more. So `FileMemory` is given DOSBox-X's pid and asks
   after it at every read and write (a signal that sends nothing; and every tenth of a second,
@@ -1026,7 +1034,7 @@ begins or ends something the player would call a quest belongs in its table too.
 
 Bugs of DSUN.EXE that are known but not fixed, because nothing in play reaches them or they don't show
 (Shattered Lands Enhanced's list, checked 2026-11-29:
-[the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/enhanced-kept-bugs-2026-11-29.md)).
+[the report](../reports/enhanced-kept-bugs-2026-11-29.md)).
 The user's ask (2026-11-29): keep them in mind, so that **a change that could reach one fixes it first**.
 The addresses are Shattered Lands'. The sequel is likely alike where nothing says otherwise.
 

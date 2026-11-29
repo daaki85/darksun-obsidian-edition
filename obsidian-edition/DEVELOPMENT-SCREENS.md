@@ -608,7 +608,12 @@ whose pace may hang on it. Measured with a save (Zulak's inventory,
 (85 on average) before, 42-45 putting an item down and 63-67 picking one up
 after; skipping every retrace wait saves no more, and the rest is the game's
 own drawing (a faster game speed shortens it). Nothing else in the game changes.
-In Wake of the Ravager the flip is the same code (its call to the wait at 1698Fh, the wait at 13BA4h):
+In Wake of the Ravager DSCLOG2's `PROBE_CHAR` and `PROBE_VIEW` draw the sheet's numbers: the creature's
+THAC0, the sheet's saves, and for a character with thief levels the thief skills from the tables with
+what is worn (`C_THIEF`, then `TH_GEAR`: [the thief gear](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab)),
+before the kits' changes and effects. The Loader's STATS, `PROBE_WEAPON`'s THAC0 on a weapon's line and a
+ranger's stealth aren't ported (`ravlog.PASS_LEFT_OUT`'s `answer_stats` and `write_stats`; on the player's [gap
+list](RAVAGER.md#not-in-the-sequel-yet)). The flip is the same code (its call to the wait at 1698Fh, the wait at 13BA4h):
 DSCLOG2's `FLIP_WAIT` (site 237, `flip_wait`) does the same, `SCREEN_IS` at `DS:0DABh` (seen: 2 with the
 inventory up, the flips there counted in `flip_quick`, the map's waiting as before).
 
@@ -694,7 +699,9 @@ shifted 4, the level; 0 the heading), "|" between them. The numbers are
 `game.spell_slots`: the slots left from the game's own counts, and the most
 with WIS's bonus (`max_spell_slots`), at the levels the class levels reach
 without WIS (the game gives WIS's bonus slots at levels the class can't cast
-yet too). They are the Characters tab's.
+yet too), with the kit's rule or without it (`kit=False`: a Crusader's one fewer
+leaves a 7th-level cleric no 4th-level slot of the class's own, but WIS's is cast
+there, so the level keeps its line). They are the Characters tab's.
 
 ## Detonate's blast on an item
 
@@ -2048,8 +2055,11 @@ instead, which found no PulseAudio here and left the game silent (the experiment
 playtest/logs/2026-11-21-dosbox-x-unchecked.md). The Loader writes `synth`. MT-32 (`mididevice=mt32`, which needs the Roland ROMs) is not
 written for any setting.
 
-**Windows and macOS.** On Windows the game has started under DOSBox-X with its music (2026-11-27) and a
-fuller play is under way; on macOS the code is written and unit-tested, not run. What the code does there, from DOSBox-X's source
+**Windows and macOS.** On Windows the game started under DOSBox-X with its music (2026-11-27), and the
+owner has since played both games there: Shattered Lands under the one that comes with the mod
+(2026-11-29: "Dosbox-x works fine with Shattered Lands"), and Wake of the Ravager, where the wheel that
+walked the party (#366) and the combat log left on screen after L (#373) were found, and the L key's fix
+confirmed (2026-11-29). On macOS the code is written and unit-tested, not run. What the code does there, from DOSBox-X's source
 (`src/hardware/memory.cpp`, 2026.10.01):
 
 - *Windows.* DOSBox-X opens the memory file with `CreateFile` (read and write, sharing

@@ -4,7 +4,8 @@ It must say no problem and leave nothing out. The writers are unit-tested on mad
 this catches a writer that breaks on the real files (2026-11-26: weaponpages.slot's UnboundLocalError
 stopped every start, on either engine). Wake of the Ravager's start the same: ravager.prepare on the
 sequel's folder (DSUN_WOTR; with DSUN_SL, Shattered Lands' too, for the new items' pictures) writes every
-copy with no problem. Without the folders they are skipped (CI has no game files)."""
+copy with no problem. Without the folders they are skipped (CI has the games only in the tests workflow's
+game-files job, once its secret is set)."""
 
 import os
 import sys

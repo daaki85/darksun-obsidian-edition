@@ -4,7 +4,8 @@ A comparison of every picture of an item the sequel's party can carry with Shatt
 reports/ravager-item-icons/, its icons.csv the verdict of each) found most already SL's art or fitting it,
 and these to change:
 
-- SWAPS (62): the sequel's own drawings where Shattered Lands has the item, mostly armour and clothing
+- SWAPS (65): 62 of the sequel's own drawings where Shattered Lands has the item (and three pictures the game
+  never had, ravobjects.PICTURELESS: the two metal daggers and Darts +1), mostly armour and clothing
   (every body armour piece to SL's of the same place and material, the boots, bracers, belt, gloves), the
   plain bow, club and stone daggers, the obsidian long sword and axe, the pick, the javelins, the spell
   weapons, the One-use Scroll, the rope, hook and bags, and SL's own heirlooms that cross into a sequel

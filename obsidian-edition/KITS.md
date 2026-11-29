@@ -55,13 +55,13 @@ armour.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Myrmidon](#myrmidon) | with weapon specialization, a second weapon spec, the polearm; both on to mastery and grand mastery | −4 on saves against charms; initiative 2 worse |
+| [Myrmidon](#myrmidon) | a second weapon spec, the polearm; both on to mastery and grand mastery | −4 on saves against charms; initiative 2 worse |
 | [Sentinel](#sentinel) | AC 2 better with a shield in a hand | −1 on saves against wizards' and priests' spells; −1 to hit in melee without a shield |
 | [Ravager](#ravager) | +1 to hit and damage in melee; a base AC by level | no missile or thrown weapons; no shield; leather armour or none |
 
 #### Myrmidon
 
-With weapon specialization, a second weapon spec at 1st level, **the polearm**
+A second weapon spec at 1st level, **the polearm**
 (+1 to hit, +2 damage, 3/2 attacks a round; its reach of two squares with the
 weapon traits rule), its first chosen as any fighter's on the weapon window
 after DONE (any a fighter may take but the polearm). Both weapon specs go on to
@@ -141,13 +141,13 @@ would add to a thief's own.
 
 #### Justifier
 
-With weapon specialization, its expertise with its chosen weapon spec becomes
+Its expertise with its chosen weapon spec becomes
 specialization: +1 to hit, +2 damage (SPECIALIZED IN on the Effects screen); the
 bow stays at every ranger's expertise unless it is the chosen weapon spec
 ([Weapon specs](WEAPON-SPECS.md#who-picks-what)). No penalty for two weapons in
 any armour (another ranger's is in light armour only). Priest spell slots in place of a
 ranger's: **one 1st-level slot at 10th level, two at 11th, and a 2nd-level slot at 12th, two at
-13th, and a 3rd-level slot at 14th, two at 15th, and 3 2 2 from 16th** (the owner's table); cast
+13th, and a 3rd-level slot at 14th, two at 15th, and 3 2 2 from 16th**; cast
 at the ranger level less 9 (1st at 10th, 7th at 16th and no higher); WIS gives it no bonus slots. **Starts with** the
 ranger's gear. Can't dual to cleric.
 
@@ -181,9 +181,9 @@ A thief starts with a bone long sword, sling, leather chest armour.
 
 #### Swashbuckler
 
-Its **weapon of choice**, as *The Complete Thief's Handbook* has it: with weapon
-specialization, one weapon spec it picks on the weapon window after DONE of the
-long sword, dagger and short sword; without it, any of the three. It gives no
+Its **weapon of choice**, as *The Complete Thief's Handbook* has it: one weapon
+spec it picks on the weapon window after DONE, of the long sword, dagger and
+short sword. It gives no
 specialization's bonus or extra attacks, so the window is headed **PICK A WEAPON
 OF CHOICE** and names the weapon under the pointer **WEAPON OF CHOICE** (not
 SPECIALIZE IN), in both games; its weapon of choice is the long sword
@@ -191,9 +191,8 @@ for an EXIT.
 
 ![A new Swashbuckler's weapon window: only the long sword, dagger and short sword in use, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
  Its **bad luck** is rolled each time; the skills shown are without
-it, and the dice log names it. **Starts with** the thief's gear; with weapon
-specialization, a plain weapon of its weapon of choice in place of the long
-sword. Can't dual to fighter, gladiator or ranger.
+it, and the dice log names it. **Starts with** the thief's gear, and a plain
+weapon of its weapon of choice in place of the long sword. Can't dual to fighter, gladiator or ranger.
 
 #### Assassin
 
@@ -262,7 +261,7 @@ rule](PLAYER-GUIDE.md#initiative)). It has a d6 hit die, and wears light armour
 restrictions say of a preserver. One fewer spell slot at each spell level (none
 at 1st level); nothing in the off hand.
 
-**Starts with**, with weapon specialization, a plain weapon of its chosen weapon
+**Starts with** a plain weapon of its chosen weapon
 spec in place of the quarterstaff. Can't dual to fighter, gladiator or ranger.
 
 #### Arcanist
@@ -317,7 +316,7 @@ Slay Living does), **Energy Drain** (a life level drawn away by touch, Restore t
 **Symbol of Pain** (wracking pains); a Lifebinder never knows those three either. The Symbols of
 Hopelessness and Persuasion are left to them (a surrender and a charm, as Shattered Lands leaves them
 Cause Fear and Curse), and so are the spells that hurt by the elements, such as Sunstroke, as Shattered
-Lands leaves them Dehydrate and Flame Strike. Restore Youth is a cosmos spell there too (2026-11-28);
+Lands leaves them Dehydrate and Flame Strike. Restore Youth is a cosmos spell there too;
 Whirlwind is the air sphere's in both games, so not a Healer's.
 
 It is taken on the KIT page with WATER marked ([Choosing a kit](#choosing-a-kit));
@@ -447,8 +446,7 @@ shield; with fuller starting gear, a bow and arrows if it has no missile weapon.
 
 #### Shadowblade
 
-With the stealth rule, it tries to hide in shadows even with an enemy right beside
-it. **Starts with** its classes' gear, without the shield.
+It tries to hide in shadows even with an enemy right beside it. **Starts with** its classes' gear, without the shield.
 
 #### Military Scout
 
@@ -531,7 +529,7 @@ Arrows another member had readied before (an old save) go back to the Spellarche
 Its weapon spec is the bow, and only the bow (the weapon window offers nothing
 else), and it **never gets a second weapon spec**: in Wake of the Ravager, where a fighter
 starts a second at 13th fighter level ([Past 13th level](WEAPON-SPECS.md#past-13th-level)),
-a Spellarcher doesn't; **no armour, helm or shield at all** (bracers, robes and a cloak of
+a Spellarcher doesn't; **no armour, helm or shield at all** (Bracers of Defense, robes and a cloak of
 protection are fine).
 
 **Starts with** a **Fine Bow** (a bow of fine make, The Complete Fighter's
@@ -610,8 +608,8 @@ DUAL on the same menu. There a kit chosen goes with the character as it does her
 Mage's, Arcanist's or Mind Warrior's hit points and PSP rolled again as its kit is chosen or taken
 back (and its range of hit points the kit's, for a click on CON and on EDIT); what the sequel
 doesn't do yet: EDIT giving a kit back after its classes are changed and changed back
-([Wake of the Ravager](RAVAGER.md)). The Elementalist's second sphere is chosen there as here (below:
-since 2026-11-28).
+([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)). The Elementalist's second sphere is chosen
+there as here (below).
 
 The Healer is a water cleric's: its row is greyed unless WATER is the sphere
 marked (take back the game's AIR and mark WATER, then open KITS). Taking WATER
@@ -685,10 +683,7 @@ weapons), the first again after the last:
 The Swashbuckler, Battle Mage, Crusader and Mind Warrior have a warrior's THAC0,
 21 less its level (20 at 1st, 11 at 10th, 8 at 13th): the game's own for a
 fighter, where it is better than the class's. It counts only with the kit's
-chosen weapon spec (the Swashbuckler's weapon of choice; without weapon
-specialization, the kit's weapon kinds: a Swashbuckler's long sword, dagger and
-short sword, a Battle Mage's one-handed melee weapons, a Crusader's or Mind
-Warrior's any melee weapon). It is added on the attack, so the character sheet's
+chosen weapon spec (the Swashbuckler's weapon of choice). It is added on the attack, so the character sheet's
 THAC0 (the creation screen's, and the game's own without the Loader) is the
 class's; the inventory's and View Character's THAC0 with the chosen weapon, the
 Loader's THAC0 for each weapon and the dice log count it ("Swashbuckler (a
@@ -762,19 +757,11 @@ player's guide](PLAYER-GUIDE.md#spell-slots).
 where their class has only 1: the Battle Mage's 6th at 12th, the Crusader's 6th at 11th and 7th at
 14th and 15th. Kits not in the table have their class's slots.)
 
-**In Wake of the Ravager** a party taken there has these slots too, given at a rest by the sequel's
-own slot routine: the Battle Mage's and Crusader's one fewer, the Elementalist's a level behind, the
-Seeker's, Justifier's and Shinobi's own tables (no WIS bonus), the Veiled Robe's one more on top. A
-Shinobi casts there too: its USE screen has a MAGE list of the wizard spells it knows, cast at its thief level
-less 5; it learns one of its own at each thief level up from 6th (a new Shinobi made there at 6th or higher
-picks one for each level from 6th), and from a scroll only its own, after the read languages roll.
-
 - A **Crusader** and an **Elementalist** add WIS's bonus slots as a cleric
   does; the Crusader still has one fewer at each spell level with them.
 - An **Elementalist**'s slots are a level behind, but never none at a spell
   level a cleric of its own level casts: 1 there (1st-level spells at 1st, 2nd
-  at 3rd, 3rd at 5th, 4th at 7th, 5th at 9th, and 6th at 11th with AD&D's
-  tables, as a cleric's 6th-level slots come only with them; 7th at 14th, as a cleric's).
+  at 3rd, 3rd at 5th, 4th at 7th, 5th at 9th, 6th at 11th and 7th at 14th, as a cleric's).
 - A cleric's 11th level brings a **6th-level slot**
   ([6th-level priest spells](FEATURES.md#6th-level-priest-spells)); a
   Crusader's one fewer leaves it none, and an Elementalist has 1 there (above). A preserver has no 6th-level spells to cast.
@@ -788,11 +775,18 @@ picks one for each level from 6th), and from a scroll only its own, after the re
   Protection from Normal Missiles, Hold Person; **4th** (from thief level 13,
   where its 4th-level slot comes) Improved Invisibility, Solid Fog, Confusion.
 
+**In Wake of the Ravager** a party taken there has these slots too, given at a rest by the sequel's
+own slot routine: the Battle Mage's and Crusader's one fewer, the Elementalist's a level behind, the
+Seeker's, Justifier's and Shinobi's own tables (no WIS bonus), the Veiled Robe's one more on top. A
+Shinobi casts there too: its USE screen has a MAGE list of the wizard spells it knows, cast at its thief level
+less 5; it learns one of its own at each thief level up from 6th (a new Shinobi made there at 6th or higher
+picks one for each level from 6th), and from a scroll only its own, after the read languages roll.
+
 ## Past 13th level
 
 Shattered Lands stops a character near 10th-13th level; Wake of the Ravager's XP cap (5,625,000
 shared by a character's classes) and higher levels take a single class to 20th and on to 30th.
-The kits go on there as AD&D 2e and the kits' own books go on (the owner's choices, 2026-11-26):
+The kits go on there as AD&D 2e and the kits' own books go on:
 
 | Kit | Past Shattered Lands' levels |
 |---|---|
@@ -896,6 +890,9 @@ has changed class may use the weapon types it chose whatever the new class
 allows. While that class or kit sleeps, the types go with it, and come back
 when it wakes.
 
+*In Wake of the Ravager:* no kit keeps a character from them there either, but a new class's limits
+still do ([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
+
 **One kit a character.** A human who changes class keeps the kit it has, and
 takes no other: one that has a kit for an earlier class is offered none for
 the new one. A human with no kit yet may take one for the new class: right
@@ -906,12 +903,18 @@ classes (below) is left off the menu. A new **Elementalist** then picks its
 second sphere on the same menu (**SPHERE 2: NONE**, then the three other
 spheres). The kit sleeps and wakes with its own class.
 
+*In Wake of the Ravager:* the same KIT menu after DUAL, a barred kit left off; an Elementalist taken
+so picks no second sphere there yet ([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
+
 ![The KIT menu after DUAL for a human with no kit yet: a preserver turned thief, offered Swashbuckler and Assassin (not the Shinobi)](docs/dual-kit-menu.png)
 
 With [weapon specialization](WEAPON-SPECS.md), a human who becomes a fighter, gladiator
 or ranger (or a Battle Mage, Crusader, Mind Warrior or Swashbuckler) then picks
 the weapon specs it is due ([Changing class](WEAPON-SPECS.md#changing-class) on
 the weapon specs page).
+
+*In Wake of the Ravager:* those picks come at the new class's next level up, not right after DUAL
+([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
 
 ## Kits that rule out classes and each other
 
@@ -934,6 +937,10 @@ become the other, and a druid must be true neutral, a ranger good.
 
 For a Brute, CLERIC stays open on the DUAL window for earth, fire and water, and
 the sphere menu's AIR (or closing the menu) changes nothing.
+
+*In Wake of the Ravager:* the same kits are left off the KIT menu; the DUAL window does not grey the
+classes yet, nor does the sphere menu offer a Healer water alone ([not in the sequel
+yet](RAVAGER.md#not-in-the-sequel-yet)).
 
 A character of a save made before one kit a character may hold several; the pairs barred then,
 and how it all works: [DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#where-each-effect-goes).

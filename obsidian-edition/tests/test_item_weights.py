@@ -7,7 +7,7 @@ Two checks: PAIRS, each SL type and the sequel's type of the same thing (the arm
 differently in each game, so they are paired by hand); and every item name both games have, carried (the
 sequel's furniture, doors, bodies and scenery types SCENERY are left out, as RAV_WEIGHTS leaves them), each
 of its sequel weights one of its SL weights, but for NAMED, each with why. Without the folders they are
-skipped (CI has no game files)."""
+skipped (CI has the games only in the tests workflow's game-files job, once its secret is set)."""
 
 import collections
 import os

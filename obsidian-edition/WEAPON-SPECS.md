@@ -68,12 +68,12 @@ chooses. A warrior with another class chooses only the weapon specs that class l
 ## Attacks a round
 
 The game already gives every fighter, gladiator and ranger the specialist's attacks in melee (3/2 a
-round, 2 from 7th level). With the rule, a warrior fighting with a weapon outside its chosen weapon
+round, 2 from 7th level). With the mod, a warrior fighting with a weapon outside its chosen weapon
 specs gets AD&D's plain rate, half an attack less; with a chosen weapon spec it keeps the game's
 rate (a grand master one more).
 
 Missile weapons have a rate of fire of their own in the game, the same for everyone (a bow 2 a
-round, a sling, staff sling or chatkcha 1). With the rule, fighters and gladiators shoot faster
+round, a sling, staff sling or chatkcha 1). With the mod, fighters and gladiators shoot faster
 with a chosen weapon spec, and rangers with theirs and every bow: AD&D's specialist's rate for the
 sling and javelin, a step above it for the bow, staff sling and chatkcha, and one more a round than the
 weapon's own for darts. From 7th level every warrior shoots
@@ -99,8 +99,8 @@ and Mind Warrior go by their own class's level. 3/2 means one attack one round a
   share their rate: the javelin, 1 a round, with the sling (AD&D's specialist's rate for it, as
   for its other thrown weapons), and darts, 2 a round, with the bow (AD&D's darts specialist throws
   one more a round than the weapon's own).
-- A **thri-kreen** throws a chatkcha once more a round than the table says, whatever the rule (2
-  instead of 1: AD&D's 2/1 for the thri-kreen's own weapon).
+- A **thri-kreen** throws a chatkcha once more a round than the table says (2 instead of 1: AD&D's
+  2/1 for the thri-kreen's own weapon).
 - With [two weapons](PLAYER-GUIDE.md#two-weapons), the off hand attacks once a round whatever the
   rate.
 - From **13th level** (Wake of the Ravager's higher levels) each rate is a step higher again: in
@@ -221,13 +221,11 @@ game's own pop-up, made bigger, a picture of each weapon spec on a slot, six to 
 classes can't use (or it has) greyed. The pointer on a slot names it under them (**SPECIALIZE IN**
 / **POLEARM**, or **EXPERT IN** where the pick would be expertise: a ranger's, a Battle Mage's, a
 Crusader's or Mind Warrior's; **WEAPON OF CHOICE** for a Swashbuckler's, which gives no skill but a
-warrior's THAC0; as CHOOSE A SPELL names a spell), and lights the slot if it can be
+warrior's THAC0, pictured with [the kit](KITS.md#swashbuckler); as CHOOSE A SPELL names a spell), and lights the slot if it can be
 picked; off the slots the title comes back. The picks left are beside **EXIT** (which asks, as for
 powers, whether to leave with picks unmade: they're offered again at the next level).
 
 ![The weapon window (a new elf fighter/air cleric's; a level up opens the same): four rows of six slots, a picture for each weapon spec, the pointer on the dagger's, lit, and SPECIALIZE IN / DAGGER under them; the swords, axes, polearms and the rest a cleric can't use greyed, the throwing and missile weapons in colour](docs/weapon-picker.png)
-
-![A new Swashbuckler's weapon window: only the long sword, dagger and short sword in use, the pointer on the long sword's, and WEAPON OF CHOICE / LONG SWORD under them](docs/weapon-of-choice.png)
 
 ## Changing class
 
@@ -268,7 +266,9 @@ gladiator or ranger (or a Battle Mage, Crusader, Mind Warrior or Swashbuckler) g
 in the sequel's own colours and with its own weapons' pictures, and picks what it is due. The sequel's
 new characters start at 6th to 8th level, so a gladiator picks three. EXIT leaves the rest to the defaults (the
 long sword, then the club; a thri-kreen's chatkcha first), and EDIT asks only for picks still due. No
-picks come after DUAL there yet, and a kit's own weapons aren't offered first. A level up asks for
+picks come after DUAL there yet, a pick left unmade doesn't go to the kit's own weapon first, and a
+human who has changed class stays under its new class's weapon limits even for the weapons it
+specialized in ([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)). A level up asks for
 the picks a level brings, in the same window, as in Shattered Lands (a gladiator's 6th and 9th, and
 the picks past 13th below). A new fighter starts with
 its +1 long sword in the right hand and its shield in the left (the sequel's own gear had them the other
@@ -309,7 +309,8 @@ specialization alone:
 | Shillelagh | club |
 | Rainbow (the spell's bow) | bow |
 
-The Net and the Rock count as none: neither does damage of a weapon, so no spec covers them (the Net +1 is thrown for its +1 and the Hold Person its hit casts). The lotulis's, double spear's and trikal's own
+The Net and the Rock count as none: the Net does no damage (the Net +1 is thrown for its +1 and the Hold
+Person its hit casts), and a thrown Rock, 1d4, is none of the twenty-two kinds. The lotulis's, double spear's and trikal's own
 [traits](FEATURES.md#lotulis-and-double-spear) come to the sequel too, on its own Lotulis, Double Spear
 and Trikal: a lotulis or double spear specialist's last swing of a round of two goes to a second foe
 beside it (the double spear's for 1 less damage), a trikal specialist's hit trips a man-sized target
@@ -322,12 +323,14 @@ weapon. Under Computer Control a double spear specialist swung from 2 squares, o
 gives it a range of 1, as Shattered Lands' double spear has: it swings beside its foe at the warrior's
 rate, with the specialist's bonuses and its second foe.
 
-The sequel's own characters have no specs, so they fight as the sequel has them.
+The sequel's own party has weapon specs of its own, given once by the Loader: Gerakis the long sword,
+the gythka and the trikal, Thy'rokh the gythka, Terrannus the long sword ([the sequel's own
+party](RAVAGER.md#the-sequels-own-party)).
 
 ### Past 13th level
 
 The sequel's higher levels (a single class to 20th and on to 30th under its XP cap) bring more
-weapon specs (the owner's choices, 2026-11-26):
+weapon specs:
 
 - A **gladiator** picks one more every 4 levels past 9th: a 5th at 13th, a 6th at 17th, a 7th at
   21st and an 8th at 25th, specialized in each as in the first four.
@@ -336,6 +339,3 @@ weapon specs (the owner's choices, 2026-11-26):
   before). A **Myrmidon**, whose polearm is its second, picks a **third** at 13th, on the same steps.
   A **Spellarcher** picks none: the bow stays its only weapon spec at every level.
 - The window at a level up offers them as at 6th and 9th; EXIT leaves them for the next level.
-
-The four the sheet held in Shattered Lands stay where they were; the four more go in the sequel's
-sheet's last three bytes, five bits each.
