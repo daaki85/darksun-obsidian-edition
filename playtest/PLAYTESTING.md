@@ -1069,6 +1069,12 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   line under the paper doll and in the dice log ("X reads the scroll of Y: ..."). The dice log
   doesn't repeat a `Message:` line the same as the last one, so look for the "reads the scroll"
   line.
+- **An item box's layout** (logs/2026-11-29-item-box-dice.md): text at x 13 of the box's window, rows from 28
+  (a picture of 16 or less) or the picture's height + 12, 7 apart; the font 6 pixels a character. The fourth row
+  (y 49) shares INFO's row, and only ten characters fit before the button (x 73). To look at a particular item's
+  box: `giveobj.py MEMBER RDFF[:PLUS]` (Shattered Lands, the Loader's SEGOBJEX copy's item record into the pack)
+  or `ravsetitem.py ITEM OBJ[:PLUS]` (the sequel: an item made another object's, from OBJEX2.GFF); a tall picture
+  for a test is the item's +0Ch written in memory (never saved).
 - **The item box's INFO** (logs/2026-11-18-spell-arrows-info.md): its one button, at the box's
   bottom right (a pack's first cell: about 291,57, or 289,54 for a box with a price line; the right
   hand's: 160,115; zoom the box to find it), toggles the box to the game's "USEABLE BY:" list (the

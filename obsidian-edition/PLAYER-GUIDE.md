@@ -2104,7 +2104,8 @@ Mountain Stalker, anyone Enlarged) a weapon rolls AD&D's dice for large
 targets, the table's third column; its plus, STR and specialization are added
 as before. Shillelagh does 1d6+1 against smaller foes and 2d4 against large
 ones, Spiritual Hammer 1d4+1 and 1d4. A weapon's item box shows both
-(`1D8-1/1D12-1`); the inventory and View Character show the first. Hold Person
+(`1D8-1/1D12-1`; a line too long for the row beside the box's INFO button shows the first alone); the
+inventory and View Character show the first. Hold Person
 and Charm Person don't work on a large target ([how spells
 work](#how-spells-work)). [The creatures' table](CREATURES.md) (spoilers) gives
 every creature's size. *Without the mod:* the game keeps no sizes.

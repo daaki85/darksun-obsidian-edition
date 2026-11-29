@@ -206,7 +206,7 @@ def rav_creatures(chunks, mod=None) -> List[RavCreature]:
     return sorted(seen.values(), key=lambda c: (not 1 <= c.race <= 8, c.name.lower(), c.race))
 
 
-def _rav_frame(chunk: bytes, index: int) -> Optional[List[List[Optional[int]]]]:
+def rav_frame(chunk: bytes, index: int) -> Optional[List[List[Optional[int]]]]:
     """Frame INDEX of a sequel's picture in any of its forms (art's, PLNR, PLAN), None a clear pixel."""
     from . import wotrart
     try:
@@ -236,7 +236,7 @@ def rav_standing(chunks, number: int) -> Optional[List[List[Optional[int]]]]:
             frame, kind = script[at], ("CBMP" if script[at + 2] & RAV_COMBAT else "BMP ")
     if (kind, number) not in chunks:
         return None
-    return _rav_frame(chunks[(kind, number)], frame)
+    return rav_frame(chunks[(kind, number)], frame)
 
 
 def rav_race_name(race: int) -> str:
