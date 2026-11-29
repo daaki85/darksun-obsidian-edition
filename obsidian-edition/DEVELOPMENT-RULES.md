@@ -2199,6 +2199,23 @@ belt; and at the end of the game's thief skill routine (`INT D9h`, where it
 returns the chance, armour and effects counted) DSCLOG adds the belt's 5
 to picking pockets and opening locks for a thief wearing one.
 
+In Wake of the Ravager (DSCLOG2's `THIEF GEAR`): `PROT_SCAN`, which reads what a member wears for the
+protection items, notes the gear too (`P_GEAR`: anything worn as a belt, as a cloak or on the feet, the
+Cloak and Boots of Elvenkind, the sequel's own Boots and its Gloves +3). `BELT_BONUS`, first at
+`BELT_SITE` (site 20, 8C7C5h, the end of the game's thief skill routine), adds a belt's 5 to picking
+pockets and opening locks in the game's own rolls, before the kits' (`KIT_SKILL`). `TH_GEAR`, from
+`C_THIEF`, adds the same to the inventory's thief skills, with a cloak's 10 to hiding and boots' 10 to
+moving silently (no more than `THIEF_MOST`; the Elvenkind pair 95 at least); the kits' changes and the
+effects aren't on the sequel's panel. `IB_SKILLS`, from `PROBE_ITEM_BOX`, picks the box's line (the
+lines are in the tail: `IB_SEG`), by the type's worn place (its +05h; Shattered Lands' +09h). Two of
+the sequel's own items do more, the owner's choice: its Boots (movement +6; known by their power,
+`RANGER_BOOTS_POWER` 147h, on the feet) add `RANGER_QUIET`, 20, to moving silently in place of the 10,
+and its Gloves +3 (`GLOVES_TYPE` 42, a weapon held in a hand) `GLOVES_CLIMB`, 10, to climbing walls,
+in the game's rolls too. The Loader's rolls and numbers take both from `RavGameData.boots_quiet` and
+`climb_gear` (`ravager.RANGER_QUIET`, `GLOVES_CLIMB`); `GameData`'s own give Shattered Lands' 10 and 0.
+Verified: [log](../playtest/logs/2026-11-29-ravager-thief-gear.md) (the panel and the boxes; the game's
+own lock and climb rolls with a belt or the gloves were not played); tests: tests/test_ravthiefgear.py.
+
 Daylight (`stealth.daylight`): an outdoor map (`stealth.OUTDOORS`) is all
 daylight; on a map with buildings (`INDOOR_TILES`, the indoor floors' tile
 numbers by region) it goes by the floor under the thief, read from the game's

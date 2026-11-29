@@ -609,9 +609,10 @@ whose pace may hang on it. Measured with a save (Zulak's inventory,
 after; skipping every retrace wait saves no more, and the rest is the game's
 own drawing (a faster game speed shortens it). Nothing else in the game changes.
 In Wake of the Ravager DSCLOG2's `PROBE_CHAR` and `PROBE_VIEW` draw the sheet's numbers: the creature's
-THAC0, the sheet's saves, and for a character with thief levels the thief skills before equipment and
-effects (`C_THIEF`). The Loader's STATS, `PROBE_WEAPON`'s THAC0 on a weapon's line and a ranger's stealth
-aren't ported (`ravlog.PASS_LEFT_OUT`'s `answer_stats` and `write_stats`; on the player's [gap
+THAC0, the sheet's saves, and for a character with thief levels the thief skills from the tables with
+what is worn (`C_THIEF`, then `TH_GEAR`: [the thief gear](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab)),
+before the kits' changes and effects. The Loader's STATS, `PROBE_WEAPON`'s THAC0 on a weapon's line and a
+ranger's stealth aren't ported (`ravlog.PASS_LEFT_OUT`'s `answer_stats` and `write_stats`; on the player's [gap
 list](RAVAGER.md#not-in-the-sequel-yet)). The flip is the same code (its call to the wait at 1698Fh, the wait at 13BA4h):
 DSCLOG2's `FLIP_WAIT` (site 237, `flip_wait`) does the same, `SCREEN_IS` at `DS:0DABh` (seen: 2 with the
 inventory up, the flips there counted in `flip_quick`, the map's waiting as before).

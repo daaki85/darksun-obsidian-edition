@@ -457,7 +457,7 @@ of their own.
 **Upper memory** (the audit's R3, measured 2026-11-27): with UMBPLUS.COM, as the Loader starts the sequel,
 upper memory is one block, CA00h-EFFFh (9,728 paragraphs), and the game puts nothing there; the helper's
 block sits at CA0Ah, the see-through figures' at the top (352 paragraphs), and the rest between them is
-free (9,728 less `UMB_KEPT`: 4,368 paragraphs, about 69,900 bytes, with today's build). The
+free (9,728 less `UMB_KEPT`: 4,337 paragraphs, about 69,400 bytes, with today's build). The
 build fails (`UMB_NEED`, `UMB_KEPT` at the file's end) if the helper as loaded, or as kept with the
 see-through block, outgrows the block without UMBPLUS.COM (D00Ah on, 8,182 paragraphs: DSCLOG's
 `UMB_ROOM`).
@@ -475,12 +475,15 @@ parts are one block: the tail's tables first, `section tail`, then its buffers, 
 install is never kept. The kits' names are there too (`KIT_NAMES`, `KIT_SHORT`: `kit_names_table.inc`,
 DSCLOG's tail's table as well), read by one `KIT_NAME_PTR` as in DSCLOG, and `LBL_SLOTS` sits at the
 tail's start after `ITEM_NAMES`, so the emulator tests' return spot at CS:FFF0 still lands in a buffer
-(`test_dsclog2_room`). What each move freed is in the [CHANGELOG](../CHANGELOG.md).
-**Now** (the committed `dos/DSCLOG2.EXE`, 80,720 bytes, 2026-11-29): `IMAGE_END` 63,328, so 2,208 bytes
-of the segment free, 160 past `MARGIN`; the tail 16,512 bytes (`KEPT_PARAS` 4,990 less `TAIL_PARAS`
-3,958: 1,032 paragraphs); the install 848 bytes; `UMB_NEED` 5,076 and `UMB_KEPT` 5,360 paragraphs of
-the 8,182. A port that needs more of the segment moves a table
-to the tail first.
+(`test_dsclog2_room`). The thief gear's port (2026-11-29) moved four more there to make its room: the
+files with copies (`COPIES`), the Seeker's and the Justifier's slots (`SEEKER_SLOTS`, `JUSTIFIER_SLOTS`)
+and the kits' thief skills (`KIT_SKILLS`), with the item box's thief-skill lines (`IB_SKILLS` hands the
+box the tail's segment in `IB_SEG`). What each move freed is in the [CHANGELOG](../CHANGELOG.md).
+**Now** (the committed `dos/DSCLOG2.EXE`, 81,216 bytes, 2026-11-29): `IMAGE_END` 63,488, so 2,048 bytes
+of the segment free, `MARGIN` exactly and nothing past it; the tail 16,848 bytes (`KEPT_PARAS` 5,021
+less `TAIL_PARAS` 3,968: 1,053 paragraphs); the install 848 bytes; `UMB_NEED` 5,107 and `UMB_KEPT`
+5,391 paragraphs of the 8,182. So the next port that needs any of the segment moves a table to the
+tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
 `section tail` / `section image` pair around it, in place, so the lines round it are untouched) and

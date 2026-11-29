@@ -1319,7 +1319,8 @@ shadows](PLAYER-GUIDE.md#hiding-in-shadows), the kits that hide their own way in
 How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab).
 
-**In Wake of the Ravager:** yes, the gear too; there the sequel's Boots (movement +6) add 20 to moving silently and its Gloves +3 10 to climbing walls.
+**In Wake of the Ravager:** yes, the gear too; there the sequel's Boots (movement +6) add 20 to moving
+silently and its Gloves +3, held in a hand, 10 to climbing walls.
 
 #### Picking pockets
 
@@ -1598,8 +1599,9 @@ The Characters tab shows the same THAC0 and saves; without the Loader the game's
 back. How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#thac0-saves-and-thief-skills).
 
-**In Wake of the Ravager:** yes, with the numbers on the character's sheet: what the weapon in hand, gear
-and spells add or take, each weapon's own THAC0 and a ranger's two skills aren't there yet ([not in the
+**In Wake of the Ravager:** yes, with the THAC0 and saves on the character's sheet: what the weapon in
+hand, gear and spells add or take, each weapon's own THAC0 and a ranger's two skills aren't there yet.
+The thief skills count a worn belt, cloak and boots, but not what a kit or a spell changes ([not in the
 sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
 
 ### The creation screen

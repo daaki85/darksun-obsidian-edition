@@ -673,7 +673,8 @@ its own:
   The rules that differ: [its kits](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager), [weapon
   specialization](DEVELOPMENT-RULES.md#weapon-specialization-in-wake-of-the-ravager), [its
   weapons](DEVELOPMENT-RULES.md#wake-of-the-ravagers-weapons), [ages](DEVELOPMENT-RULES.md#ages-in-wake-of-the-ravager),
-  [item weights](DEVELOPMENT-RULES.md#item-weights-in-wake-of-the-ravager) and [the new
+  [item weights](DEVELOPMENT-RULES.md#item-weights-in-wake-of-the-ravager), [a thief's
+  gear](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab) and [the new
   spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest). The pictures: [magic
   items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures). What
   the port found in the program (its addresses, records, screens, the transfer and the audit's checks) is

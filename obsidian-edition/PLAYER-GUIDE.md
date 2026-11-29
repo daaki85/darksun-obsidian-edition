@@ -1370,6 +1370,10 @@ means no hiding: get clear first (a Shadowblade tries anyway).
 *Without the mod:* thieves backstab only a target that has turned to face
 someone else, and no one hides in a fight.
 
+*In Wake of the Ravager:* the same, with the sequel's own places under the open sky
+([which](RAVAGER.md#the-mod-in-the-sequel)). Two of its own items do more than any here: its Boots
+(movement +6) add 20 to moving silently, and its Gloves +3, held in a hand, 10 to climbing walls.
+
 ### Saving throws
 
 A save succeeds when **d20 + its modifiers reaches the save's number**; a 1
