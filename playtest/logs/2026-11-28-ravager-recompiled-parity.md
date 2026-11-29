@@ -62,9 +62,21 @@ the helper's ways back, both games' entry lists for these helpers), `build/cmake
    ![DOSBox](img/2026-11-28-parity-sl-fight-dosbox.png)
    (The log panel's state carries over between runs in the Loader's settings, `combat_log_open`.)
 
+## More controls (2026-11-29)
+- **S selling** (SL, `selling-junk-user`, `openshop.sh`, now with `PT_TARGET=recomp`): on the program, "Gerakis sells 9
+  things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...", the line DOSBox gives word for word.
+- **Shift+T and T looting** (the sequel, `ravager-after-ambush`, the eye on the Draxans' bodies, container 210): both
+  "Ar'Anda takes Bone Brigandine Armor (3)", "Plain weapons left: Wooden Bow, Stone Lotulis, Arrow", then T "Ar'Anda
+  takes Wooden Bow, Stone Lotulis, Arrow", the window shut by itself.
+- **The middle-button drag** scrolls both the same way (60 pixels of drag: the program 56 map pixels, DOSBox 48, as
+  each scales the mouse's moves: the same steps of 8).
+- **The look pointer on a party member** (SL, pens) opens its USE page: the same screen in both (69 pixels apart,
+  the pointer).
+- Two games on one display: the program's pointer follows the X pointer, so driving DOSBox with it over the
+  program's window's edge scrolls the program's map; press H there (the sequel) before a click by position.
+
 ## Left for later
-- The rest of the mod's mouse and keys in both games on the program: T and Shift+T looting, S selling,
-  the middle-button drag, the intro's click-skip, F10, the Effects screen. The walkthrough on from Acar
-  and Boric.
+- F10 in a fight and the intro's click-skip on the program; spells in fights, level up and creation,
+  saves crossing over after today's helpers. The walkthrough on from Acar and Boric.
 
 No new area reached (Tyr's streets, the slave pens): no water to add.
