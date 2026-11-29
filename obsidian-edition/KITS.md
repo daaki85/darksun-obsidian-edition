@@ -14,8 +14,7 @@ kit for the new class if it has none yet ([Changing class](#changing-class)).
 
 A party taken to Wake of the Ravager keeps its kits ([Taking the party to Wake of the
 Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)), and a new character takes a kit there
-as here. Nearly every kit works there as in Shattered Lands; the few that work only in part, and what
-they lack, are in [In Wake of the Ravager](#in-wake-of-the-ravager).
+as here. Every kit works there as in Shattered Lands: [In Wake of the Ravager](#in-wake-of-the-ravager).
 How the kits go on past the levels Shattered Lands reaches is in [Past 13th level](#past-13th-level).
 
 Each class has a table of its three kits, a line each for what it gives and
@@ -702,6 +701,9 @@ Elementalist adds its second sphere's weapons to its own's:
 | earth | stone, obsidian, metal, wood | yes (wooden) |
 | fire | obsidian | no |
 | water | bone, wood | yes (wooden) |
+
+*In Wake of the Ravager:* the same limits, the sequel's own weapons sorted by their materials
+([each sphere's](PLAYER-GUIDE.md#cleric)).
 
 ## Kits' spell slots
 

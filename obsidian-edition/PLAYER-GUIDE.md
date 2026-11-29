@@ -16,6 +16,11 @@ the Loader's **Options** tab: [the Options tab at a glance](README.md#the-option
 README, gives each switch's default and when it takes effect, and lists the changes that are always on.
 Where it helps to know what the mod changes, a **Without the mod** note says what the game does
 without it.
+
+**Wake of the Ravager**, started from the Loader, plays by the same rules: every table here holds
+there too, unless an *In Wake of the Ravager* line under it says what differs (most often the levels
+past Shattered Lands' cap: [the higher levels](#in-wake-of-the-ravager)). What the sequel hasn't
+got yet is on [the Wake of the Ravager page](RAVAGER.md#not-in-the-sequel-yet).
 The [features page](FEATURES.md) has every rule in full detail, and the
 [Kits](KITS.md) page each kit's numbers, and the [Weapon specs](WEAPON-SPECS.md) page
 weapon specialization's: the guide links to their tables.
@@ -152,7 +157,8 @@ What the scores do:
   Shops pay 60% of an item's price when you sell. A magical item you sell stays
   in the merchant's stock, to buy back; anything else sold is gone. *Without
   the mod:* CHA makes no difference to prices, shops pay the full price, and
-  everything sold is gone.
+  everything sold is gone. *In Wake of the Ravager:* the same, with a
+  shopkeeper's own discount on top.
 
 ### Races
 
@@ -212,6 +218,9 @@ years back. *Without the mod:* no ages, and Haste costs nothing.
 | Halfling | 25 + 3d6 | 45 | 60 | 90 | 90 + 4d12 |
 | Mul | 15 + 1d6 | 40 | 53 | 80 | 80 + 1d10 |
 | Thri-kreen | 6 | – | – | 25 | 25 + 1d10 |
+
+*In Wake of the Ravager:* the same, and the party ages between the games ([taking the party
+across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)); the grey hair on the map not yet.
 
 - **The scores change** on reaching each age, once and for good, adding up:
   middle age −1 STR and CON, +1 INT and WIS; old age −2 STR and DEX, −1 CON,
@@ -1074,18 +1083,12 @@ What the higher levels bring there:
 - **Thief skills** go on to 17th ([the table](#thieves-skills-and-picking-pockets)),
   the same past it. A ranger's hide in shadows and move silently follow them.
 - **Spell slots** go on to 20th by the Player's Handbook's tables, then to 30th
-  by AD&D's high-level tables: a preserver's (1st to 9th spell level) 5 5 5 5 5
-  4 4 4 2 at 21st, 5 5 5 5 5 5 5 5 5 at 25th, 7 7 7 7 7 7 7 6 6 at 30th; a
-  cleric 9 9 9 9 8 6 2 at 21st to 9 9 9 9 9 9 8 at 30th (no true dweomers). The
+  by AD&D's high-level tables (no true dweomers): [the table](#spell-slots). The
   sequel has four 10th-level wizard spells (Dome of Invulnerability, Magical Plague,
   Rift, Wall of Ash): they stay the monsters'. A preserver's level up offers
   spells up to 9th level only (the window opens on 9th or lower, and LEVEL pages
   1 to 9). *Without the mod:* from 20th the window opened on that 10th-level
-  page, with no slots to cast them. A druid's stop growing at 15th (6 6 6 6 4 2 1), and a ranger's priest spells
-  are AD&D's: one at 8th, two at 9th, 2 1 at 10th, 2 2 at 11th, 2 2 1 at 12th,
-  3 2 1 at 13th, 3 2 2 at 14th, 3 3 2 at 15th and 3 3 3 from 16th, cast at
-  its level less 7, no higher than 9th. *Without the mod:* the game gave a
-  ranger 3 2 1 at 12th, 3 2 2 at 13th and 3 3 2 at 14th.
+  page, with no slots to cast them.
 - **Hit points** past 20th keep the fixed gains (warriors +3, priests,
   psionicists and thieves +2, preservers +1), and the saves stay at their last
   row. **THAC0** stops at AD&D's best (High Level Campaigns): a warrior's 1
@@ -1107,6 +1110,8 @@ What the higher levels bring there:
 | Psionicist | d6 | +2 | +2 |
 | Thief | d6 | d6 | +2 |
 | Preserver | d4 | d4 | +1 |
+
+*In Wake of the Ravager:* the same, and past 20th the same gains a level.
 
 - **Every hit die is rolled twice and the better kept,** at creation (one die
   for every starting level) and at every level up. *Without the mod:* one roll.
@@ -1357,6 +1362,8 @@ save goes below 2. PPD/RSW/PP/BW/SP:
 | Thieves | 1-4: 13/14/12/16/15; 5-8: 12/12/11/15/13; 9-12: 11/10/10/14/11; 13-16: 10/8/9/13/9; 17-20: 9/6/8/12/7; 21+: 8/4/7/11/5 |
 | Psionicists | 1-4: 13/15/10/16/15; 5-8: 12/13/9/15/14; 9-12: 11/11/8/13/12; 13-16: 10/9/7/12/11; 17-20: 9/7/6/11/9; 21+: 8/5/5/9/7 |
 
+*In Wake of the Ravager:* the same table, its last rows to 30th.
+
 *Without the mod:* each save improved by a step a level but never by more than
 the table's last row, so a warrior stayed at 11/11/11/13/11 from 10th level and
 no save went below 8; and a psionicist saved as a thief.
@@ -1552,6 +1559,37 @@ no 6th-level spells.
 *Without the mod:* one table for all three: 1; 2; 2 1; 2 2; 3 2 1; 3 2 2;
 4 3 2 1; 4 3 2 2; 5 4 3 2 1; 5 4 3 2 2.
 
+*In Wake of the Ravager:* the same to 11th, then on to 20th by the Player's Handbook's tables
+and to 30th by AD&D's high-level ones, as far as [the cap](#in-wake-of-the-ravager) lets a class
+go (a druid's stop growing at 15th). The 7th-level priest slots and the preserver's 6th to 9th are
+for the sequel's own spells ([its lists](#spell-lists)):
+
+| Level | Cleric | Druid | Preserver |
+|---|---|---|---|
+| 12 | 6 5 5 3 2 2 | 6 5 5 3 2 2 | 4 4 4 4 4 1 |
+| 13 | 6 6 6 4 2 2 | 6 6 6 4 2 2 | 5 5 5 4 4 2 |
+| 14 | 6 6 6 5 3 2 1 | 6 6 6 5 3 2 1 | 5 5 5 4 4 2 1 |
+| 15 | 6 6 6 6 4 2 1 | 6 6 6 6 4 2 1 | 5 5 5 5 5 2 1 |
+| 16 | 7 7 7 6 4 3 1 | 6 6 6 6 4 2 1 | 5 5 5 5 5 3 2 1 |
+| 17 | 7 7 7 7 5 3 2 | the same | 5 5 5 5 5 3 3 2 |
+| 18 | 8 8 8 8 6 4 2 | the same | 5 5 5 5 5 3 3 2 1 |
+| 19 | 9 9 8 8 6 4 2 | the same | 5 5 5 5 5 3 3 3 1 |
+| 20 | 9 9 9 8 7 5 2 | the same | 5 5 5 5 5 4 3 3 2 |
+| 21 | 9 9 9 9 8 6 2 | the same | 5 5 5 5 5 4 4 4 2 |
+| 22 | 9 9 9 9 9 6 3 | the same | 5 5 5 5 5 5 4 4 3 |
+| 23 | 9 9 9 9 9 7 3 | the same | 5 5 5 5 5 5 5 5 3 |
+| 24 | 9 9 9 9 9 8 3 | the same | 5 5 5 5 5 5 5 5 4 |
+| 25 | 9 9 9 9 9 8 4 | the same | 5 5 5 5 5 5 5 5 5 |
+| 26 | 9 9 9 9 9 9 4 | the same | 6 6 6 6 5 5 5 5 5 |
+| 27 | 9 9 9 9 9 9 5 | the same | 6 6 6 6 6 6 6 5 5 |
+| 28 | 9 9 9 9 9 9 6 | the same | 6 6 6 6 6 6 6 6 6 |
+| 29 | 9 9 9 9 9 9 7 | the same | 7 7 7 7 6 6 6 6 6 |
+| 30 | 9 9 9 9 9 9 8 | the same | 7 7 7 7 7 7 7 6 6 |
+
+A ranger's priest spells there are AD&D's: 2 1 at 10th, 2 2 at 11th, 2 2 1 at 12th, 3 2 1 at 13th,
+3 2 2 at 14th, 3 3 2 at 15th and 3 3 3 from 16th, cast at its level less 7, no higher than 9th.
+*Without the mod:* the game gave a ranger 3 2 1 at 12th, 3 2 2 at 13th and 3 3 2 at 14th.
+
 **Rangers** have one 1st-level slot at 8th level, two at 9th, and a 2nd-level
 slot at 10th, as in AD&D.
 
@@ -1577,7 +1615,7 @@ class level reaches, the 6th-level ones too (AD&D's class tables bring the
 | 25 | 3 | 3 | 3 | 3 | 3 | 2 |
 
 These are more than AD&D's own table gives (WIS 18: 2 2 1 1 there). The game's
-rule also gives WIS 25 a 7th-level slot, of no use: there are no 7th-level
+rule also gives WIS 25 a 7th-level slot, of no use in Shattered Lands, which has no 7th-level
 spells.
 
 A character's classes add up their slots. Several [kits](#kits) have more or
@@ -1756,6 +1794,49 @@ Poison, Slay Living and Harm.
 
 An Elementalist has its second sphere's column too.
 
+*In Wake of the Ravager:* the sequel's own lists, which go higher (to 9th level for a preserver, 7th
+for a priest), with the mod's six wizard spells and its Whirlwind and Restore Youth added. A spell
+both games have works as in Shattered Lands; the sequel's own work as the sequel has them. Preservers':
+
+| Level | Spells |
+|---|---|
+| 1 | Armor, Burning Hands, Charm Person, Chill Touch, Color Spray, Enlarge, Erdlu Claw, Fogbolt, Friends, Gaze Reflection, Grease, Magic Missile, Reflected Image, Shield, Shocking Grasp, Spook, Wall of Fog |
+| 2 | Acid Arrow, Blur, Cat's Grace, Detect Invisibility, Flaming Sphere, Fog Cloud, Glitterdust, Invisibility, Mirror Image, Protection from Paralysis, Scare, Stinking Cloud, Strength, Web |
+| 3 | Blink, Dispel Magic, Fireball, Flame Arrow, Haste, Hold Person, Hold Undead, Lightning Bolt, Minor Malison, Minute Meteors, Protection from Normal Missiles, Slow, Spirit Armor, Vampiric Touch |
+| 4 | Charm Monster, Confusion, Fear, Fire Shield, Ice Storm, Improved Invisibility, Minor Globe of Invulnerability, Minor Spell Turning, Otiluke's Resilient Sphere, Psionic Dampener, Rainbow Pattern, Solid Fog, Spider Strand, Stoneskin, Turn Pebble to Boulder, Wall of Fire, Wall of Ice |
+| 5 | Chaos, Cloudkill, Cone of Cold, Conjure Elemental, Dismissal, Domination, Feeblemind, Hold Monster, Lower Resistance to Magic, Summon Shadow, Wall of Force, Wall of Stone |
+| 6 | Anti-Magic Shell, Chain Lightning, Death Fog, Death Spell, Disintegrate, Flesh to Stone, Globe of Invulnerability, Improved Haste, Improved Slow, Monster Summoning IV, Reincarnation, Stone to Flesh, Tenser's Transformation |
+| 7 | Conjure Greater Elemental, Control Undead, Delayed Blast Fireball, Finger of Death, Force Cage, Mass Invisibility, Monster Summoning V, Mordenkainen's Sword, Power Word Stun, Prismatic Spray, Spell Turning |
+| 8 | Bigby's Clenched Fist, Incendiary Cloud, Mass Charm, Mind Blank, Monster Summoning VI, Otiluke's Telekinetic Sphere, Otto's Irresistible Dance, Power Word Blind, Prismatic Wall, Spell Immunity |
+| 9 | Bigby's Crushing Hand, Crystal Brittle, Level Drain, Meteor Swarm, Monster Summoning VII, Mordenkainen's Disjunction, Power Word Kill, Prismatic Sphere, Time Stop |
+
+Priests', sorted as in Shattered Lands (the common spells of 4th level and up for druids and a Healer
+cleric; a spell of two spheres in both columns):
+
+| Level | Every priest | Druids only |
+|---|---|---|
+| 1 | Bless, Cause Fear, Cause Light Wounds, Cure Light Wounds, Curse, Entangle, Invisibility to Undead, Protection from Evil, Remove Fear, Sanctuary, Shillelagh | |
+| 2 | Aid, Altruism, Barkskin, Charm Person or Mammal, Find Traps, Hesitation, Hold Person, Music of the Spheres, Silence 15' Radius, Spiritual Hammer | |
+| 3 | Bestow Curse, Cause Blindness or Deafness, Cause Disease, Cure Blindness or Deafness, Cure Disease, Dispel Magic, Magical Vestments, Negative Plane Protection, Plant Growth, Prayer, Remove Curse, Remove Paralysis, Spike Growth, Strength of One, Summon Insects | |
+| 4 | | Abjure, Cause Serious Wounds, Cloak of Bravery, Cloak of Fear, Cure Serious Wounds, Free Action, Intensification of Weather, Neutralize Poison, Poison, Protection from Evil 10' Radius, Protection from Weather |
+| 5 | | Cause Critical Wounds, Cure Critical Wounds, Dispel Evil, Rainbow, Raise Dead, Slay Living |
+| 6 | | Harm, Heal, Restore Youth |
+| 7 | | Confusion, Creeping Doom, Energy Drain, Restore, Sunray, Symbol of Hopelessness, Symbol of Pain, Symbol of Persuasion |
+
+| Level | Air | Earth | Fire | Water |
+|---|---|---|---|---|
+| 1 | | Magical Stone | | |
+| 2 | Channel Stench, Dust Devil, Steal Breath | Dust Devil | Flame Blade, Resist Cold, Resist Fire | |
+| 3 | Air Lens, Create Smoke | Bramblestaff, Sand Spray, Stone Shape | Create Smoke, Heat Exhaustion, Protection from Fire | Bramblestaff |
+| 4 | Dust Cloud, Intensification of Weather, Protection from Lightning, Protection from Weather | Condense, Dust Cloud, Return to Earth, Thorns of Binding | Focus Heat, Magma Blade, Produce Fire, Quench Fire | Blood Flow, Dehydrate, Lungs of Water, Soothe, Thorns of Binding |
+| 5 | Conjure Air Elemental, Deflection, Insect Plague, Sandstorm | Conjure Earth Elemental, Crumble, Ironskin, Quicksand, Spike Stones | Conjure Fire Elemental, Flame Strike, Wall of Fire | Conjure Water Elemental, Crumble, Quicksand |
+| 6 | Blade Barrier, Whirlwind | Heartseeker, Wall of Thorns | Fire Seeds, Sunstroke | Heartseeker, Water of Life |
+| 7 | Conjure Greater Air Elemental, Scirocco, Sunray | Conjure Greater Earth Elemental, Glass Storm | Conjure Greater Fire Elemental, Firestorm, Sunray | Conjure Greater Water Elemental |
+
+The sequel's 10th-level wizard spells (Dome of Invulnerability, Magical Plague, Rift, Wall of Ash) and
+its priest spells of 8th level and up (Reverse Winds, Disruption, Insect Host, Rift) are its monsters'
+alone: no character has slots for them.
+
 **The 6th-level spells** are the mod's, for priests of 11th level and up (with
 the **New spells** switch on):
 
@@ -1895,6 +1976,9 @@ raises the best defence mode it knows and can pay for, by itself.
 | Psionic Blast (attack) | telepathy | 10 | |
 | Synaptic Static | telepathy | 15 | 10 |
 | Thought Shield (defence) | telepathy | 1 | |
+
+*In Wake of the Ravager:* the same 34 powers at the same costs (the sequel's table, read from its
+program, is Shattered Lands').
 
 Psionic Blast leaves a victim that fails its save at a fifth of its hit
 points; the wounds are imagined, so a party member gets them back as the fight
@@ -2064,7 +2148,9 @@ armour is destroyed outright.
 The mod adds items the game never had, or never placed: here is what each
 is, not where it is ([Items](ITEMS.md) lists that, with spoilers, for those
 who want it). The magic weapons the mod adds or changes are marked \* in [magic weapons by
-class](#magic-weapons-by-class).
+class](#magic-weapons-by-class). *In Wake of the Ravager:* the mod's weapons and the Bone Helm are
+in its shops and on its people ([the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest
+come with a party taken across.
 
 **Mundane:**
 

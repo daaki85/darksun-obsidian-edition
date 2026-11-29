@@ -76,7 +76,7 @@ stub for taking the party across (now RAVAGER). **Moved:** the glow colours into
 frame (`patchnotes.py`) said the mod runs "in DOSBox": it now names DOSBox-X, which comes with it, GOG's
 DOSBox, and the sequel. `patch-notes.html` and `manual/changes.html` made again.
 
-**Open (owner's call): the patch notes' links go to `blob/main`**, which lags `obsidian-edition`: until the
+**Open (owner's call; the online manual's copy fixed since by #358): the patch notes' links go to `blob/main`**, which lags `obsidian-edition`: until the
 release, RAVAGER.md and the newer FEATURES anchors are a 404 or a miss on GitHub (the zip's and the online
 manual's copies rewrite them and are fine). Pointing the Markdown's links at the online manual would fix it
 between releases; it is a `patchnotes.py` and `manual.py` change, so left for a decision.
@@ -141,6 +141,34 @@ The README's feature families, FEATURES' sections, the patch notes' parts and th
 the sequel now in all four. Every "In Wake of the Ravager: not yet" in FEATURES is on RAVAGER's gap list
 (hair greying, Sunstroke's heat, a second member with the same figure). Whether each of the list's other
 lines is still open was not re-checked in the code.
+
+## 13. The tables and Wake of the Ravager (the owner's note: "a lot of the tables don't show Ravager information")
+
+Every table of the player's pages read for whether it holds in the sequel. **The layout, now alike everywhere:**
+a page that has a sequel section keeps it (KITS, WEAPON-SPECS, DICE-LOG, RAVAGER); a table that holds there as
+it is gets nothing; one where the sequel differs or goes further gets an *In Wake of the Ravager* line under it,
+or a continuation table (as THAC0's already had); a table of fixes gets a column.
+
+- **GAME-BUGS:** each Shattered Lands table gains an "In Wake of the Ravager" column, filled from the old sequel
+  table, which repeated the rows in a second place; that section keeps its legend, the two fixes with no SL row
+  and the sequel's own bugs (fixed).
+- **PLAYER-GUIDE:** an opening paragraph says its tables hold in the sequel unless a line says otherwise, and
+  lines for the hit points, saves, ages (the hair greying not yet), the leader's CHA (the shopkeeper's discount on
+  top), psionics (the same 34 powers and costs: the sequel's table at 478F1h is Shattered Lands' byte for byte),
+  new items. **Added:** the sequel's spell slots, 12th to 30th, from `tables.RAV_*` (the long bullet that gave
+  some of them now links the table), and the sequel's own spell lists: wizard 1st to 9th, priest 1st to 7th by
+  every priest, druids only and sphere, read from its RESOURCE.GFF names, its level starts and its sphere bytes
+  (with the mod's sphere patch), with the 10th-level and 8th-to-10th priest spells noted as the monsters'. The WIS
+  table's "no 7th-level spells" now says Shattered Lands has none (the sequel has).
+- **KITS:** the opening still said "nearly every kit ... the few that work only in part" (fixed, and FEATURES'
+  "nearly all"); the sphere weapon limits gain a sequel line.
+- **Checked, already covering the sequel:** THAC0 (21-30), XP and levels (its own section), thieves' skills (to
+  17th), What each class may use and the sphere weapons (the sequel's kinds in the rows), equipment, magic weapons
+  by class, KITS' slots, Past 13th level and sequel table, WEAPON-SPECS' sequel tables, DICE-LOG's sequel section.
+- **Not given a line:** the races' scores and classes by race (the sequel's adjustment table is Shattered Lands'
+  96 bytes, but whether its creation screen greys the same classes was not checked); the status effects. The
+  opening paragraph covers them, as FEATURES' "Characters: yes" does.
+- **HOW-THE-GAME-WORKS** is the original game's rules; its few sequel notes stay as they are.
 
 ## Is anything missing? Are items where they belong?
 

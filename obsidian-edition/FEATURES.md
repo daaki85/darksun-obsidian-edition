@@ -746,7 +746,7 @@ human with none)*. Rules: [Kits](KITS.md), [choosing one](KITS.md#choosing-a-kit
 class](KITS.md#changing-class). How it works:
 [DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-KITS.md).
 
-**In Wake of the Ravager:** nearly all, kit by kit in [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager).
+**In Wake of the Ravager:** every kit, as in Shattered Lands ([In Wake of the Ravager](KITS.md#in-wake-of-the-ravager)).
 
 ### STORE and RECALL on the creation screen
 
