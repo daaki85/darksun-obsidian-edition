@@ -661,7 +661,9 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   can leave it the wrong way round). `panel.sh` reads a docked panel's frame pixel (140,150), so
   it reads "hidden" when the panel is expanded (its check is for the small panel): look at a shot,
   and press L yourself. Expanded, the panel covers the screen's right half from y 68 (docked from y
-  120), and a figure under it can't be clicked: drag the view (`scroll.py -96 0`) first. Out of a
+  120), and a figure under it can't be clicked: drag the view (`scroll.py -96 0`) first. In
+  `fountain-user`'s ambush the whole party and the Templar stand under the docked panel, so with it
+  open no figure shows at all: not a bug (2026-11-29, logs/2026-11-28-ravager-recompiled-parity.md). Out of a
   fight the panel shows only after `L`. More on the panel's buttons: [the combat log's doc
   pictures](#pictures-for-the-docs).
 - **The panel's buttons** (measured 2026-11-17, logs/2026-11-17-ingame-doc-checks.md): the
