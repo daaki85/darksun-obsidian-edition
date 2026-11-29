@@ -8973,7 +8973,7 @@ tu_site:
         mov [cs:tu_d20], ax
         mov [cs:tu_rounds], ax
         mov [cs:tu_need], ax
-        cmp byte [IN_COMBAT], 0
+        call pp_fighting
         jne .fight
         call tu_clear                   ; (out of a fight: a new one, nothing failed yet)
 .fight: mov word [cs:tu_outcome], TU_MORE_ONE
@@ -9913,8 +9913,8 @@ rs_frame dw 0, 0, 0, 0, 0, 0
 ; REST_PRE (site 18, "rest_spells"; RULE_HI_REST): SL's REST_PRE, the party's priests spending the
 ; spells they have left on the party before the night. The rest's first move, "mov word [bp-6],0"
 ; (8CA82h; 5 bytes), before its fight test and its slots' refill. With the rule, mode 0 and no fight
-; (DS:13FAh): RP_PASS in a frame the overlay manager can fix up (the casts load the spells' overlay
-; over the rest's). Each member's priest level: the best level of its cleric, druid or class-19 classes
+; (PP_FIGHTING, the fight's state; not DS:13FAh, PARTY_APART, set on the map too once the party is spread):
+; RP_PASS in a frame the overlay manager can fix up (the casts load the spells' overlay over the rest's). Each member's priest level: the best level of its cleric, druid or class-19 classes
 ; (the sheet's +1Bh..+1Dh, levels +1Eh..), 0 if it can't cast (RP_ABLE: status, creature +14h, Okay or
 ; New; not Feebleminded 37, Can't Cast 68 or Paralyzed 69). Then Neutralize Poison (178) on the
 ; Poisoned (71), Cure Blindness (146) on the Blind (10), Cure Disease (148) on the Diseased (27) only
@@ -9943,7 +9943,7 @@ rest_pre:
         jne .iret
         test word [cs:rules_hi], RULE_HI_REST
         jz .iret
-        cmp byte [IN_COMBAT], 0
+        call pp_fighting
         jne .iret
         sti
         pushad
@@ -16275,7 +16275,7 @@ prot_ac:
         cmp cx, PROT_BOOTS
         je .boots
         iret
-.boots: cmp byte [IN_COMBAT], 0         ; the Boots of Speed: AC 2 better in a fight, unless held
+.boots: call pp_fighting        ; the Boots of Speed: AC 2 better in a fight, unless held
         je .out
         push ax
         push cx
@@ -16986,7 +16986,8 @@ cah_off   dw 0                  ; (off head's swings paying the more)
 ; movement doubled (BOOTS_MOVE).
 MN_TANGLE     equ 10
 KIND_MANUAL   equ 14
-IN_COMBAT     equ 0x13FA            ; DS byte: in a fight
+PARTY_APART   equ 0x13FA            ; DS byte: the party not in one figure (in every fight, and on the map once
+                                    ;  PARTY_LOAD has spread it): PP_FIGHTING tells a fight
 WHOSE_TURN    equ 0x426D            ; DS word: the combatant whose turn it is
 INIT_FROM_DS  equ 0x47E0 - 0x3C4F   ; (the creatures' initiative, (load + 3C4Fh):0DCh, 4 bytes each: -1
 INIT_OFF      equ 0xDC              ;   once acted; their movement for the turn at +22Eh, 2 bytes each)
@@ -17116,7 +17117,7 @@ tangle_bit:
 swept_now:
         pushad
         push es
-        cmp byte [IN_COMBAT], 0
+        call pp_fighting
         je .no
         mov ax, bx
         call fighter_creature
@@ -19834,12 +19835,12 @@ camera_walk:
 ; set SPREAD_DUE; the 6 key's (18C9:0ED6h) clears it, so the party stays in one figure until the next
 ; fight or load. SPREAD_TICK does the spreading. All registers kept.
 party_load:
-        mov byte [IN_COMBAT], 0         ; (the displaced store)
+        mov byte [PARTY_APART], 0       ; (the displaced store)
         mov byte [cs:spread_due], 1
         iret
 
 party_gather:
-        mov byte [IN_COMBAT], 0         ; (the displaced store)
+        mov byte [PARTY_APART], 0       ; (the displaced store)
         push ax
         mov ax, ds
         sub ax, GATHER_CODE
@@ -19856,7 +19857,7 @@ party_gather:
 .out:   iret
 
 ; SPREAD_TICK: (PROBE_SCROLL's, DS the game's) with SPREAD_DUE set, on the map, out of a fight, and
-; the party still in one figure (IN_COMBAT 0): the game's 5 key's routine (46BD:002A, 6A6D1h, its
+; the party still in one figure (PARTY_APART 0): the game's 5 key's routine (46BD:002A, 6A6D1h, its
 ; argument 1: the view drawn again) called, which spreads the members round the leader (SPREAD_CALL, the
 ; tail's: room in the segment). All kept.
 spread_tick:
@@ -19882,7 +19883,7 @@ spread_call:
         cmp word [es:0x19], 0
         jne .out                        ; (a fight: after it)
         mov byte [gs:spread_due], 0
-        cmp byte [IN_COMBAT], 0
+        cmp byte [PARTY_APART], 0
         jne .out                        ; (spread already)
         mov ax, ds
         sub ax, SPREAD_STUB

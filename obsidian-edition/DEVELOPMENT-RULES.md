@@ -1469,12 +1469,12 @@ creature and three words; dicelog's `_manual`).
   rest's own free-cure cast (4787h:25h, 8D074h: spell, target, caster, level); the sequel's numbers
   (Neutralize Poison 178 on Poisoned 71, Cure Blindness 146 on Blind 10, Cure Disease 148 on Diseased
   27; Cure Light 117, Serious 170, Critical 194, Heal 210), the levels from its table at DS:0656h + 11.
-  `RP_FIND` asks only for a priest level and a slot of the spell's level: DSCLOG2 has no like of SL's
-  `RP_KNOWS`. It was written when the sequel was thought to have no spheres, and the sequel does sort
-  priest spells (62B45h: [Kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)),
-  so a cleric's slot goes on a cure only druids and a Healer cast there (Neutralize Poison, Cure Serious
-  and Critical Wounds, Heal: the sphere byte's 20h; in the play Terrannus, an earth cleric, cast the
-  first two). An open question, not a rule to keep. A psionicist's Cell Adjustment (248) as
+  `RP_FIND` asks for a priest level, a slot of the spell's level and the spell its own, as SL's: its
+  `RP_KNOWS` asks the game's 62C00h (spell, member: does a class of it cast the spell; 588h:25h), as the
+  USE screen's list does, the kits' changes in it (`EL_SPHERE`, site 90: an Elementalist's second sphere,
+  a Healer's cosmos, `KIT_BARS`; [Kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)).
+  So an earth cleric no longer casts the druids' cures at a rest (Neutralize Poison, Cure Serious and
+  Critical Wounds, Heal: the sphere byte's 20h), which the first play had Terrannus do. A psionicist's Cell Adjustment (248) as
   SL's (`RP_PSI_CAST`: on the Diseased, then on the most wounded when no cure is left): known if its
   byte at 370h:9CDh + 22h a member + the power's place from 235 has bits 1-7 (the game's own test,
   5C340h), its cost the powers' table's (3D0h:7E0h, 3 bytes a power, +1: 5), taken from the creature's
