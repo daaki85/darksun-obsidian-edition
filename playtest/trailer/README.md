@@ -1,0 +1,20 @@
+# The YouTube trailer's tools
+
+How the 2026-11-29 trailer was made ([its log](../logs/2026-11-29-youtube-trailer.md)). Nothing here holds
+game data: the footage and the music are recorded from the user's own copies at make time and stay in the
+work folder (`/tmp/trailer`, the paths the scripts use). The finished video and its upload text are in the
+project's files (`trailer/`), never in this public repository.
+
+| File | What it does |
+| --- | --- |
+| `rec.sh OUT.mkv SECONDS` | Records the DOSBox window (0,0, 320x240, the kit's `window_scale` 1) losslessly with ffmpeg's x11grab at 30 fps, the X pointer left out, in the background. |
+| `xmi2mid.py IN.xmi OUT.mid` | Shattered Lands' music: a `GSEQ` chunk of RESOURCE.GFF or CINE.GFF (an XMI, General MIDI) to a standard MIDI file at XMI's fixed 120 ticks a second (its tempo events dropped). Render with `fluidsynth -ni -g 0.7 -r 48000 -F OUT.wav /usr/share/sounds/sf2/FluidR3_GM.sf2 OUT.mid` (apt: `fluidsynth fluid-soundfont-gm`). |
+| `musicstats.py FILE...` | Each track's length, mean and loudest level, its first 10 s and an activity figure: for picking tracks without hearing them. |
+| `card.py` | Captions and title cards as transparent 1920x1080 PNGs in the mod's own fonts (Marcellus SC, Alegreya Sans: `dsloader/fonts`, made into .ttf with fontTools), a dark band under (or, `band='top'`, over) the words. |
+| `cards.py` | The title card and the end card. |
+| `compose.py spec.json [N...]` | Each segment of `spec.json` to a 1920x1080 60 fps clip (the game 4x by whole pixels at 1280x960 over a blurred, darkened copy of itself; a split of the original and the mod at 948x711 each with their labels; the Loader's window scaled to the height), its captions faded in and out, then all joined into `video.mp4`. Numbers given: only those segments made again. |
+| `spec.json` | The cut: each segment's clip, start, length, captions, fades. |
+
+The music bed and the final file (ffmpeg, in the log): the intro's music (CIN.GFF's GSEQ 26) from 16.6 s so its
+first big hit lands on the title card, Ravager's `MUSIC/Track02.ogg` under its shots, RES 12 under the montage,
+then `-af alimiter`, about -13 LUFS; muxed with AAC 320k and `+faststart`.
