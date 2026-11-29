@@ -38,6 +38,9 @@ it, where Wake of the Ravager's intro skips at a click. Branch `claude/sl-splash
 - Built from the branch's helper (`tools/build_mod.sh`), started by hand from its repository.
 - No click: SSI logo about 7 s, then the AD&D logo. Click at 3 s (its first click counts): the logo
   ended at once, the main menu after the music's grey screen. No `no function at` in its log.
-- Entry lists: converged with `tools/converge_mod.sh` and saved for this helper (see the recompiled PR).
+- Entry lists not saved: `tools/converge_mod.sh` on this helper (recompiled at #33) still ends the
+  arena and pens runs with garbage addresses after the arena click at 100 s, the crash recompiled #33
+  reports for #414's helper (00bf6e62, left out there: a port fix, not lists). The intro and the
+  click skip run clean.
 
 No new area, so no water to note.
