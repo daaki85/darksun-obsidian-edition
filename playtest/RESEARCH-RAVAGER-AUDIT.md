@@ -406,6 +406,10 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   (7, 14) hit the figure in the ambush's street. The undead are the sheet's race (+12h) 9: a test can
   make a kind undead there (the sheet is shared by the kind). A caster's level for a test: the class
   level (sheet +1Eh) is the cast's level (`probe.py level=N`).
+- **The opening party's slots** (logs/2026-11-29-ravager-use-slots-start.md): SSI's opening data starts some of them
+  spent (Ar'Anda WIZ 3/4, Thy'rokh 6 5 4 1 at a druid's 6 6 4 1); `defaultparty.rav_ready` fills them as it makes
+  the party ready (once: a game begun). On USE in a fight a portrait click is a target, not a change of member:
+  `ravfight.py until N`, then C, for each member's screen.
 - **Turn Undead in the sequel** (logs/2026-11-21-ravager-turn-undead.md): the opening party's cleric
   is Terrannus (member 1, earth cleric 7); his USE screen has a TURN UNDEAD icon under SPELLS LEFT
   (`ravclick.py 157 145`). It puts a circle round the pointer on the map; a click turns every undead
