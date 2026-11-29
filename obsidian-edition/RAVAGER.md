@@ -305,13 +305,13 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   frame cut down round them: each small pixel the average colour of the big pixels it covers, put back
   to the nearest colour the face itself uses, so it is smooth shading as in Shattered Lands' faces, not
   the big picture's dithering left as speckle ([the faces side by side](docs/ravager-portrait-resample.png)).
-  ![Before and after: Uhubito's talk box and the XP message at the end of the first fight (taken before the empty frame got the emblem, below)](docs/ravager-small-portraits.png)
+  ![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/ravager-small-portraits.png)
   With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (taken from the
   player's Shattered Lands with its interface; the sequel's grey wash without it), and the shop's
   right-hand panel is laid out as Shattered Lands': the merchant's face at the top, SELL under it, MORE
   alone at the bottom.
-  ![The no-speaker frame: Shattered Lands' and the sequel's now](docs/ravager-no-speaker.png)
-  ![The shop's right-hand panel: Shattered Lands', the sequel's with a first pattern, the sequel's now](docs/ravager-shop-panel.png)
+  ![The no-speaker frame: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-no-speaker.png)
+  ![The shop's right-hand panel: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-shop-panel.png)
 - **[Shadows](FEATURES.md#shadows)** under the figures in the sequel too: every living creature on the map (the
   party, the people, the monsters, the drakes and the Tarrasque too; not the dead) casts its see-through
   shadow on the floor from its feet, laid long toward the lower right, beside the shadows the Loader's copy
