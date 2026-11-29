@@ -69,6 +69,14 @@ laced leather cuffs, and the sequel's plain leather bracers drawn the same, stil
 Salesperson get the AC 8 pair beside their leather one; Kalzith's comes in a new game (played:
 playtest/logs/2026-11-29-leather-bracers.md).
 
+**Thief-skill gear in Wake of the Ravager** (branch `claude/ravager-thief-skill-items`). The owner found the items
+that raise thief skills in Shattered Lands did nothing in the sequel. Now, as in Shattered Lands, a worn belt adds 5
+to picking pockets and opening locks in the game's own rolls, and the inventory's thief skills count a belt, a cloak
+(+10 hiding), boots (+10 moving silently) and the Cloak and Boots of Elvenkind (95); the item box says so
+("Hide +10", "Pick +5, Lock +5"). The owner chose two of the sequel's own to do more: its Boots (movement +6) +20 to
+moving silently, and Elovan's Gloves +3 +10 to climbing walls. DSCLOG2's THIEF GEAR; room for it by moving four tables
+to the helper's tail. Played (playtest/logs/2026-11-29-ravager-thief-gear.md).
+
 **Fixed: spell slots on USE at the sequel's start** (branch `claude/ravager-spells-left`). The user's report: at the
 start of Wake of the Ravager, Terrannus's USE screen at CLERIC LEVEL 4 showed SPELLS LEFT with nothing under it, and
 Thy'rokh "PRI 1/2" with nothing cast. SSI's opening data starts the party with some slots spent (stock: Ar'Anda WIZ
