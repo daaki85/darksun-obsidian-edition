@@ -60,7 +60,8 @@ Releases, newest first (2.12.0 and older in the archive):
 ## Unreleased (branch `obsidian-edition`)
 
 **Fixed** (branch `claude/human-portrait-hems`, Codex's art). The human inventory and creation-screen paintings: both
-Rangers lose the pale green band across the chin, and the man's Preserver mantle hangs open behind his legs instead of
+Rangers wear the original boots again from the cuff down (the trousers had been painted over them) and lose the
+pale green band across the chin, and the man's Preserver mantle hangs open behind his legs instead of
 a dark ragged panel between them. Both games. [Before and after](reports/inventory-portrait-hems/README.md)
 
 **Fixed: DSCLOG and DSCLOG2, a fight with the dice log attached** (branch `claude/ravager-dicelog-crash`). Since 28 November the helpers' labels ("Miss", a spell's name, put again by the timer) worked out their edge in EAX and ECX but kept only their low halves, under game code that does fixed-point sums in them: Wake of the Ravager's opening ambush with the Loader attached hung, died ("Illegal GRP4 Call"), printed "Stack overflow!" or wrote over the game's data and the helper by round 1-5. LABEL_STAMP now keeps all 32 bits (both games), and DSCLOG2's call into its tail (FAR_NEAR) gives back the call word a timer tick may change. Played: the ambush 8 rounds with the full dice log, 23 labels, no fault; Shattered Lands' ambush fought out the same way (playtest/logs/2026-11-29-ravager-dicelog-crash.md).
