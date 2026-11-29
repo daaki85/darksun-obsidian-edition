@@ -16,7 +16,7 @@ project's files (`trailer/`), never in this public repository.
 | `pagerec.js URL OUTDIR SECONDS` | A manual page scrolling, as 30 PNGs a second at 1920x1080 (playwright, 1280x720 at 1.5x), for `ffmpeg -framerate 30 -i f%04d.png`: the bug-list shot (v2 on). |
 | `spec.json` | The cut: each segment's clip, start, length, captions, fades. |
 
-The music bed and the final file (ffmpeg, in the log): the intro's music (CIN.GFF's GSEQ 26) from 16.6 s so its
+The music bed and the final file (ffmpeg, in the log): the intro's music (CINE.GFF's GSEQ 26) from 16.6 s so its
 first big hit lands on the title card, Ravager's `MUSIC/Track02.ogg` under its shots, RES 12 under the montage,
 then `-af alimiter`, about -13 LUFS; muxed with AAC 320k and `+faststart`.
 

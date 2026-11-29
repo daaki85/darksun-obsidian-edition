@@ -279,6 +279,20 @@ after the `ns_list_` patches):
   STR test (80929h, Diseased) reads the same bitset, so a disease cured at a rest gives STR back
   that rest. Mode 1 (the scripts' rest; never called in DSUN.EXE) still kills the Poisoned
   (its removal, 80808h, comes after the read).
+- **Seven more of the program's bugs**, found from Shattered Lands Enhanced's list of the bugs it keeps and
+  read again in DSUN.EXE ([the report](../reports/enhanced-kept-bugs-2026-11-29.md) has each one's place,
+  both games' patches and how it was checked; the comments in `gamepatch.PATCHES` and `ravager.PATCHES` say
+  what each changes): a free attack's two questions asked of the combat records' indices, not the handles
+  (`free_attack_striker`, `free_attack_mover`); a creature sent to another measuring to the square (Y, Y)
+  (`order_target_x`); the recent spells' panel dimming a psionic power by the power plus its icon's offset
+  (`recent_psionic`, Shattered Lands alone); a talk menu's paging never set back (`menu_page`; the sequel's
+  `menu_page_up` and `menu_page_down`); a halfling's +1 with a sling or a thrown weapon (`halfling_range`,
+  `halfling_weapon`, `halfling_thrown`; `game.halfling_shot` for the dice logs and the THAC0 shown); Extra
+  Hit Points' renewal reading the record at its own number (`extra_hp_record_*`, Shattered Lands alone); and
+  the thri-kreen bite's race read only for a person (`kreen_bite_race`, `kreen_bite_test`, Shattered Lands
+  alone). Tests: `tests/test_enhanced_fixes.py`, `tests/test_menu_paging.py`. A patch may move a DS offset
+  but never an overlay's segment word, which is fixed up as the overlay loads (the sequel's first menu patch
+  froze its talk: [the research note](../playtest/RESEARCH-CODE.md)).
 
 ## Worn items, the gladiator's armour and Psionic Blast
 

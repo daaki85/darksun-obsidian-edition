@@ -7,7 +7,10 @@
 The patched game mends these whatever the Options tab says. The rules the game got wrong are
 [further down](#rules-it-got-wrong). The script bugs are mended in the
 Loader's copy of the game's scripts; many were found by yuan-ti and the OpenDS project
-([credits](https://github.com/daaki85/darksun-obsidian-edition#credits)). How the fixes work:
+([credits](https://github.com/daaki85/darksun-obsidian-edition#credits)). Seven of the program's own bugs were found from the list that
+Shattered Lands Enhanced, a rewrite of the game, keeps of the bugs it reproduces on purpose
+([which, and how each was checked](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/enhanced-kept-bugs-2026-11-29.md));
+their rows say so. How the fixes work:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md) (the script bugs, the spells, worn items), the
 memory fixes in [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#room-and-memory), and the rows' own links.
 

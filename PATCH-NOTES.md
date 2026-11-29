@@ -203,6 +203,7 @@ The sequel, started from the Loader when it is installed (GOG sells it with Shat
 - **[New]** The six new wizard spells, learnt and cast as in Shattered Lands, their spellbooks sold by Notaku in Tyr.
 - **[New]** **The spells as Shattered Lands'**: Whirlwind and Restore Youth for priests, the 6th-level spells sorted by sphere as in Shattered Lands, Produce Fire 1d6, Water of Life passing the wounds to the caster (with the manual's spells), and a Healer cleric's Heal and Restore Youth.
 - **[Fixed]** **Thief gear works**: as in Shattered Lands, a worn belt adds to picking pockets and opening locks, a cloak to hiding and boots to moving silently, shown on the inventory and in the item box *(the sequel's own rolls and screens counted none of them)*; the sequel's Boots add 20 to moving silently and its Gloves +3 10 to climbing walls ([hiding in shadows](https://daaki85.github.io/darksun-obsidian-edition/features.html#hiding-in-shadows-to-backstab)).
+- **[Changed]** **Helmine gives a Net +1**: freed from the air drakes' nest, she hands over one of her two with the Stalkercloak *(she kept both, the sequel's only ones, so no player ever had one)* ([the net](https://daaki85.github.io/darksun-obsidian-edition/items.html#wake-of-the-ravagers-items)).
 
 **Look**
 
@@ -219,9 +220,9 @@ The sequel, started from the Loader when it is installed (GOG sells it with Shat
 
 ## Bug Fixes
 
-The main fixes; every bug of the original games the mod mends, with what the game did and which game it is in, is in [the game's bugs, fixed](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html). Many were found by yuan-ti and the OpenDS project. The first five groups are Shattered Lands' bugs, and each group's heading says whether Wake of the Ravager, started from the Loader, has the fixes too ([how each was checked there](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html#shattered-lands-fixes-in-the-sequel)); the last group is the sequel's own bugs.
+The main fixes; every bug of the original games the mod mends, with what the game did and which game it is in, is in [the game's bugs, fixed](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html). Many were found by yuan-ti, the OpenDS project and Shattered Lands Enhanced. The first five groups are Shattered Lands' bugs, and each group's heading says whether Wake of the Ravager, started from the Loader, has the fixes too ([how each was checked there](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html#shattered-lands-fixes-in-the-sequel)); the last group is the sequel's own bugs.
 
-**Spells and psionics** (both games, but Dispel Magic: SSI mended that one in the sequel)
+**Spells and psionics** (both games, but Dispel Magic and Extra Hit Points: SSI mended those in the sequel)
 
 - **[Fixed]** **Mirror Image** stopped no blow and swallowed the caster's own spells; **Armor** spent two charges a hit, and one for a friend's Bless.
 - **[Fixed]** **Share Strength** stayed after the power ended; the preserver's **Dispel Magic** stopped everyone casting, your party too.
@@ -230,8 +231,9 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** Creatures that **can't save** saved anyway; **Scare** allowed no save at all; **Psionic Blast**'s imagined wounds were taken for good.
 - **[Fixed]** A click on a spell's icon on the Effects screen ended it by mistake.
 - **[Fixed]** **Energy Containment** shut out every spell of no damage kind, a heal or Bless as well; a spell of **several shots** (Hold Person and the like) stopped after a shot kept its slot.
+- **[Fixed]** **Extra Hit Points** that renew themselves looked for their renewals in another effect's record, so they lasted too long or not long enough.
 
-**Fights** (both games, but the people's weapons and armour, a confused member, the fire elementals and the music: the sequel hasn't those bugs)
+**Fights** (both games, but the people's weapons and armour, a confused member, the fire elementals, a monster's paralysing bite and the music: the sequel hasn't those bugs)
 
 - **[Fixed]** An archer that killed with its **last arrow** lost the rest of its turn, though a shot was still due.
 - **[Fixed]** The game's people put on their **weapons and armour only at their first action**: until then they were AC 10. Now from the start, and their worn items count.
@@ -239,6 +241,8 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** A **thri-kreen**'s claws and bite crushed, so some creatures were safe from it; the **fire elementals**' resistances were the wrong way round.
 - **[Fixed]** Monsters' **walls** came out a single point; an **arrow** counted as from behind by the target's facing, at any distance.
 - **[Fixed]** **Random monsters** came in numbers from the wrong monster; a fight's **music** took the wrong level.
+- **[Fixed]** A **halfling** never got AD&D's +1 to hit with a sling or a thrown weapon; a monster could get a **thri-kreen's paralysing bite** by chance, and a thri-kreen monster might not.
+- **[Fixed]** After a **free attack** on a creature walking away the game looked up another creature's turn; a creature **sent to someone** measured its way to the wrong square.
 
 **Characters and items** (both games, but the backpack, which the sequel never counted; the three items named are Shattered Lands', and cross to the sequel mended)
 
@@ -250,10 +254,11 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** The **Quicksilver Glove** fought as wood, the **Great Axe +3** had no material, and the Sling +1 no icon.
 - **[Fixed]** View Character's damage and a hasted or slowed character's attacks, and an archer's "can't shoot" pointer, were wrong.
 
-**Screens and memory** (both games)
+**Screens and memory** (both games, but the recent spells' panel: the sequel hasn't that bug)
 
 - **[Fixed]** In a busy area things stopped being drawn: the game's 300 picture slots are now reused.
 - **[Fixed]** **CHOOSE A SPELL** set its icons off-centre above 15 spells; the Effects screen showed stray charges; magic items stood still in a **shop**.
+- **[Fixed]** A **talk menu** of more than one page paged on from where the last one stopped; the six recent spells' panel greyed a psionic power by the wrong number.
 
 **People and quests** (Shattered Lands; the sequel's own are in the next group)
 

@@ -373,6 +373,10 @@ its spell (not in the shop's screen). Three of the sequel's wizards who carry a 
 Fogbolt, Spook or Reflected Image, as a defiler in Shattered Lands may. In Shattered Lands Kalzith sells Cat's
 Grace. A game saved before gets them at Notaku's as the weapons (four of the six fit his pack).
 
+**Helmine's Net +1.** The sequel's only Nets +1 are the two Helmine carries, and in the game she kept both, so
+no player ever had one. With the Loader she gives one of them with the Stalkercloak when the party frees her
+from the air drakes' nest ([the net's row](ITEMS.md#wake-of-the-ravagers-items)).
+
 ## The sequel's colours
 
 Wake of the Ravager keeps its own colours. Matching them to Shattered Lands' is a
