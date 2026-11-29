@@ -73,7 +73,7 @@ linked the private walkthrough or zips that aren't in the repository (now plain 
 named). No page links `main` now: a shipped page links `obsidian-edition` (the zip's manual still sends it to the
 release's tag), the others relatively. `test_doclinks` checks every Markdown page of the repository (reports,
 play-test guide and logs too): relative links, anchors, and GitHub links to `obsidian-edition`, and fails on
-any to `main`.
+any to `main`. **Kits' spell slots** (KITS.md, the owner's find): the Battle Mage, Elementalist and Crusader columns said n/a past 11th and the table stopped at "16+"; it now lists every level to 30th, the sequel's single-class most, from the same tables and kit rules the Loader gives (`kits.slots` on the sequel's AD&D slots).
 
 **Fixed** (#333). In Wake of the Ravager, the jars and sacks show above the walls in Tyr, Alliance headquarters and Under Tyr. Wall-side beds and drawers meet the wall again. Tyr’s banquet table and four market stalls join correctly, as do the four crate-and-barrel stacks in Tyr and the Pyramid. Two identical Forest beds now share the same height. [Room comparisons](reports/ravager-furniture/coverage-audit/README.md).
 
