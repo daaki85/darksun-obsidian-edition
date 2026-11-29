@@ -77,6 +77,11 @@ suit until a class was clicked); and a newly made member's small figure in the p
 game leaves its creation pointers on that member after DONE, and DSCLOG2 took it for the character being made: a
 stock figure until the next NEW or EDIT). Checked on screen for all 14 figures, EDIT and DONE.
 
+**Changed: the Loader** (branch `claude/recompiled-builder`). Dark Sun Recompiled's releases now carry none
+of the game and build it from the player's own copy on first start (darksun-recompiled's builder). The
+Loader starts such a release for Wake of the Ravager too (its `builder` folder, before `build\ds2o` exists)
+and waits while it builds; the README says what the first start does.
+
 **Changed** (branch `claude/weapon-of-choice-title`). The weapon window says **PICK A WEAPON OF CHOICE** and
 **WEAPON OF CHOICE** under the pointer for a Swashbuckler, whose pick gives a warrior's THAC0 alone, not
 specialization (it said SPECIALIZE IN); true specialists keep SPECIALIZE IN, in both games. In Wake of the
