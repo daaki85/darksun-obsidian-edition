@@ -1295,6 +1295,15 @@ PATCHES: Tuple[Patch, ...] = (
     # (85351h: NS_ABILITY); a natural attack's dice are Erdlu Claw's (86A45h: NS_CLAW); "ns_effects" names
     # the effects 113-116.
     *ravspells.program_patches(),
+    # Sunstroke as in Shattered Lands: paralysed for the spell's time (2 rounds a level: its record, ravspells.sunstroke)
+    # unless it saves, and nothing on a save. The sequel's spell switch (Sunstroke's case, 65B69h) gave a target that
+    # saved Heat Exhaustion (44: -2 to saves) for good, and the effects' start (Sunstroke's effect 101, 82321h) made
+    # the one that didn't Paralyzed for good (-9999), held still once the burn had ended. The case's "jne" made "je"
+    # past the jump out, to the hold spells' failed save (66554h: Paralyzed for the spell's time, [BP+18h]); the
+    # start's case a jump to its end (8268Eh)
+    Patch("sunstroke_saved", ravspells.SUNSTROKE_SAVED_AT, bytes.fromhex("807e10007503e9c00e6a0066"),
+          bytes.fromhex("807e10007403e9c00ee9df09")),
+    Patch("sunstroke_held", ravspells.SUNSTROKE_HELD_AT, bytes.fromhex("6a0066"), bytes.fromhex("e96a03")),
     # The talk portraits at Shattered Lands' size (ravportraits: its window, faces and frame in the copies):
     # the face or the empty frame drawn at (8, 6). RAV_SKIP=small_portraits leaves them out with the rest.
     *ravportraits.PATCHES,

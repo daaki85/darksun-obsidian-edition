@@ -57,7 +57,7 @@ class TableTests(unittest.TestCase):
                             "price_shown", "price_afford", "price_buy", "sell_price", "sell_keep",
                             "message_window", "message_shown", "text", "message", "mouse_init", "mouse_set", "speech_wait", "fli_key", "fli_end",
                             "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "wander_dmg", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
-                            "sound_3c", "sound_3e", "sfx_volume_full", "sheet_party_loop", "sheet_table", "sheet_record_size",
+                            "sound_3c", "sound_3e", "sfx_volume_full", "sunstroke_saved", "sunstroke_held", "sheet_party_loop", "sheet_table", "sheet_record_size",
                             "sheet_record_load", "sheet_save_size", "sheet_new_tail", "thief_table", "backstab_dice",
                             "cr_picks", "psi_grant", "psi_grant_psionicist", "psi_count", "psi_list", "psi_cycle",
                             "psi_click", "pick_top", "level_cap_up", "level_cap_view", "level_clamp", "xp_suffix", "level_ordinal",
@@ -579,7 +579,8 @@ class GameFileTests(unittest.TestCase):
                       and len(game[k]) == ravager.SPELL_SIZE
                       and struct.unpack_from("<H", game[k], ravager.SPELL_FLAGS)[0] & 0x86}
             self.assertEqual(changed_spells, {s for s, _ in ravager.SPELL_FIXES.values()} | dodged
-                             | {f[0] for f in ravager.RAV_SPELL_FIXES.values()})
+                             | {f[0] for f in ravager.RAV_SPELL_FIXES.values()}
+                             | {k[1] for k in ravspells.sunstroke(game) if k[0] == "DATA"})  # (Sunstroke's time)
             gpl = gff.read_gff(open(os.path.join(d, ravager.SCRIPT_COPY), "rb").read())
             own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
             fixed = {}

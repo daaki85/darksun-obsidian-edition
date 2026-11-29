@@ -431,18 +431,12 @@ greys, which is why [its interface art](#the-mod-in-the-sequel) is matched to th
 The mod's rule is that both games get each change. These are the parts of the mod that Shattered Lands has
 and the sequel does not yet, each checked against the Loader's code (2026-11-28):
 
-- **[What the party wears](FEATURES.md#what-the-party-wears)**: the party wears its class outfits on the map and in a fight
-  (2026-11-27) and its worn gear over them, magic gear glinting (2026-11-29), but not yet a second member with the
-  same figure (they share the first's picture, outfit and gear), nor the hair greying with [age](FEATURES.md#ages-and-magical-aging). The party column's and the creation
-  screen's small figures wear the outfits too.
-- **Spells**: Sunstroke's heat (the sequel casts its own Sunstroke).
-- **The [cahulaks](FEATURES.md#cahulaks)' tangle** goes by size alone: Shattered Lands spares the shapeless (a
-  shadow, a dust devil, an elemental) and a few creatures by name, the sequel only the half-giants and the
-  large ([its creatures](CREATURES.md#wake-of-the-ravager)).
-- **The DAM lines** leave out a thri-kreen's chatkcha throws.
-- **The Journal tab's open quests**: the sequel's 42 quests show once finished; five show while open (the
+- **The Journal tab's open quests**: the sequel's 42 quests show once finished; six show while open (the
   errands someone asks for: most of the rest are finds and fights no one asks for). Of its scripts' other
   awards, eight are left out because what earns them wasn't established (the rest are small finds, talk
   checks and the like, each with its reason in `dsloader/ravquests.py`).
-- **The game's bugs** the mod mends in Shattered Lands but not yet in the sequel:
-  [GAME-BUGS.md](GAME-BUGS.md#shattered-lands-fixes-in-the-sequel).
+
+Closed on 2026-11-29: a second member with the same figure in their own outfit and gear, the hair greying with age,
+Sunstroke as in Shattered Lands, the cahulaks sparing what Shattered Lands' spare, a thri-kreen's chatkcha throws,
+and the last of [Shattered Lands' fixes](GAME-BUGS.md#shattered-lands-fixes-in-the-sequel) (a fight's music: the
+sequel hasn't the fault).

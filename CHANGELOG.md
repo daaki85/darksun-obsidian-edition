@@ -59,6 +59,14 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: Wake of the Ravager** (branch `claude/sequel-gaps`). The last of RAVAGER.md's "Not in the sequel yet"
+but the Journal: a second party member with the same figure gets a picture of their own (their outfit and gear),
+and the hair greys with age, as in Shattered Lands; Sunstroke paralyses and burns for 2 rounds a level unless
+saved, nothing on a save (the sequel's held its target for good, and a save gave Heat Exhaustion for good), and the
+dice log names its heat; the cahulaks spare the shapeless, Shattered Lands' named creatures and the Enlarged; a
+thri-kreen throws its chatkcha once more a round, in the attack and the DAM line (DSCLOG2's OWN_THROWS); the
+Journal opens Velden's armour once he offers it. A fight's music: the sequel hasn't Shattered Lands' fault.
+
 **Changed: Wake of the Ravager's save and load pages as Shattered Lands'** (branch `claude/ravager-page-buttons`). The sequel's save and load window has Shattered Lands' PAGE 1 to PAGE 4 and QUICK buttons under EXIT (made from its EXIT in its own window, WIND 18500), the page shown greyed, in place of the "PAGE 2 / PGUP PGDN" label that overlapped the window's edge. As in Shattered Lands, a button shows its page even when empty (LOAD greyed), Enter does nothing on a row with no save, the save window can go on to QUICK, and the window opens on the page of 1 to 4 shown last. DSCLOG2's site 238 takes the clicks too; its label and mouse code are gone (16 bytes freed) (`playtest/logs/2026-11-29-ravager-page-buttons.md`).
 **Changed** (branch `claude/squares-hidden-default`). The squares in reach start hidden: R in a fight shows them,
 and R again hides them, as before; the choice is still remembered (settings.json's `squares_shown`, now false

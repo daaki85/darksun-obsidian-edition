@@ -199,6 +199,8 @@ def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str
 # Shattered Lands' holds it 2 rounds a caster level (+5 2, +7 60 seconds a round, Hold Person's), then the heat
 # ends with it. Its description Shattered Lands' too.
 SUNSTROKE = 213
+SUNSTROKE_SAVED_AT = 0x65B69  # (the spell switch's Sunstroke case: "cmp byte [bp+10h],0 / jne": ravager.PATCHES)
+SUNSTROKE_HELD_AT = 0x82321   # (the effects' start, Sunstroke's effect 101: Paralyzed for good: ravager.PATCHES)
 SUNSTROKE_DURATION = bytes((2, 0, 60, 0))  # (+5: per level; +7: seconds a unit)
 
 
