@@ -612,7 +612,7 @@ the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the 
 | ![](docs/items/wotr-arrows-plus3.png) | — | Arrows +3 | +3 | sold by **Sureshot**; on two bodies in the crypt; lying in the Jann's camp and three times in Under Tyr |
 | ![](docs/items/wotr-arrow-of-harm.png) | — | Arrow of Harm | Harm | — |
 | ![](docs/items/wotr-arrow-of-binding.png) | — | Arrow of Binding | Thorns of Binding | — |
-| ![](docs/items/wotr-net-plus1.png) | — | Net +1 | +1, no damage but its +1; a hit casts Hold Person (a saving throw allowed). Readied in the bow's place and thrown, never at a foe right beside; not used up | carried by **Helmine** (two), whom the party frees from the air drakes' nest in the Clouds |
+| ![](docs/items/wotr-net-plus1.png) | — | Net +1 | +1, no damage but its +1; a hit casts Hold Person (a saving throw allowed). Readied in the bow's place and thrown, never at a foe right beside; not used up | carried by **Helmine** (two), whom the party frees from the air drakes' nest in the Clouds: the mod has her give one with the Stalkercloak (in the game she kept both, so no player had one) |
 | ***[Staff Sling +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** and ***+2*** | Leather | | +1, +2 | the mod's: the ranged weapons' stall in Tyr, and **Sureshot** |
 
 ### By weapon spec in the sequel
