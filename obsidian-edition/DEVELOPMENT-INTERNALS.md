@@ -288,7 +288,7 @@ memory passes' logs (below).
 To check them after a change, build a scratch copy with `[map all FILE]` as its
 first line (`nasm -f bin -I dos/ -o /tmp/x.exe COPY`, from `obsidian-edition/`)
 and read the symbols in the map. What each change took is in the
-[CHANGELOG](../CHANGELOG.md) (before 2.12.0, its
+[CHANGELOG](../CHANGELOG.md) (2.17.1 and older, its
 [archive](../CHANGELOG-archive.md)); the memory
 passes' steps, each verified in the game, are in the logs of [2026-11-08](../playtest/logs/2026-11-08-memory-pass.md),
 [2026-11-09](../playtest/logs/2026-11-09-memory-pass-2.md),

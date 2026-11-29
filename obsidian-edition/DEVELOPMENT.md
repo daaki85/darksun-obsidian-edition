@@ -143,7 +143,7 @@ them (`launch --ravager`).
 | `README.md`, `PLAYER-GUIDE.md`, `FEATURES.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
 | `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
-| `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#73 and older in the archive), and each release's notes |
+| `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#94 and older in the archive), and each release's notes |
 | `../.github/workflows/` | `tests.yml` (the tests on Windows at every push and pull request), `release.yml` ([Making a release](#making-a-release)), `pages.yml` (the online manual: [Build](#build)) and `test-package.yml` (a pull request's test download: the release's zip with DOSBox-X, as a run artifact); `../.github/scripts/add_dosbox_x.py` is the step both put DOSBox-X in with |
 | `../playtest/` | the in-game test kit: tools that drive the game in DOSBox, saves, logs and [its guide](../playtest/PLAYTESTING.md); outside this folder, so never in the zip |
 | `../reports/` | research and reviews, each with a status line; `reports/archive/` for the finished ones |
@@ -351,6 +351,12 @@ Before it:
    `test_doclinks` fails otherwise).
 7. Merge to `main`, then push the tag `v<version>`, or run the workflow by hand (Actions → Release
    → Run workflow), which makes the tag.
+
+**The changelog's archive.** `CHANGELOG.md` keeps the unreleased work and the newest releases; an older
+release's sections go to `CHANGELOG-archive.md` whole, their headings (and so their anchors) unchanged:
+2.17.1 and older are there. When moving more, point the release list's links at
+`CHANGELOG-archive.md#...`, change the line in each file's first paragraph that says where the split
+is, and run `test_doclinks` (it reads both files).
 
 The zip's pages link to what stays outside it (the root's patch notes, CHANGELOG and release
 notes, these pages) by their GitHub address.
