@@ -418,6 +418,10 @@ them, a thief wears them, and a ring or cloak of protection still counts. In the
 game they are **BRACERS/DEFNS** with their plus (Bracers/Defns+4 is AC 6);
 their price: [Prices](#prices).
 
+| AC 6 · Arena defiler | AC 5 · Wyrmias | AC 4 · Balkazar | AC 2 · Dagolar |
+|---|---|---|---|
+| ![Short rolled cuffs](docs/items/bracers-of-defense.png) | ![Flared, double-banded cuffs](docs/items/bracers-of-defense-ac-5.png) | ![Overlapping steel plates](docs/items/bracers-of-defense-ac-4.png) | ![Pointed cuffs with a gold spine](docs/items/bracers-of-defense-ac-2.png) |
+
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#bracers-of-defense).
 
 ### Robes
@@ -443,25 +447,29 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 ### Icons and names
 
-Each of the mod's magic items has an icon of its own (in the [tables above](#every-magic-item)), made
-from the plain item's the way the game makes its magic items' (a few pixels in
-the colours it cycles, which shimmer: never fire by default, but as its story says (fire for
-the Searing Blade, Emberlash, Nightsliver, Drakejaw, the Drake Armor, the Burning Arrows) or else in
-the colour the sequel gives its own of that kind, the four spread (the game's own shine in all four:
-green, the water's blue, violet, and only Bloodwrath in fire): Kreenfang, Thornwall, Gutterknot,
-Deepbiter, Inixhide, Hornblade, Blackmace, the Boots of Speed and the Sling +1 green; Glasshewer, the
-Terror Blade and Dag's Dagger violet; Linebreaker, Gutterward, Dunesong, Light of Dawn and the arena's
-Ring of Protection +1 the water's blue; and Wake of the Ravager's weapons' in the colour the sequel gives its own of
-that item (the Lotulis +1, Double Spear +1, Darts +1 and Javelin +1 green; the Lotulis +2, the
-Trikals and the Great Swords the water's blue; the Double Spear +2 fire); the water's blue for Stillwater and Hayneedle,
-the air's white and blue for Windlash, Galefang and Skycutter, violet for
-Mindshard, green for Greenbright, the water's blue in every pixel of the Cahulaks +2's
-blades, night steel's dark blue-greys for Shadowseeker's blade; the Cahulaks +1's and Emberlash's
-blades burn in the fire colours every other pixel (the sequel's cahulaks shine in fire), Ironwhirl's in every pixel of their greys; the
-Silk Armor, the Living Cloak and the Elvenkind cloak and boots shimmer green; and the spell arrows'
-heads take their spell's colours: Chill Touch's icy white and blue, Shocking Grasp's gold and
-white, Vampiric Touch's violet); dropped on the map they look like their
-icons, and a magic weapon glints on its wielder's figure in the same colours. The game's names are at most 15 letters, so the rings are
+The [item tables](#every-magic-item) show each magic item's inventory icon. Many adapt the
+plain item's picture. The named weapons, shields and four tiers of Bracers of Defense in
+`namedicons.py` are drawn pixel by pixel. Their edges and fittings shimmer in each item's
+story colour as the game cycles its palette.
+
+Bloodwrath is the original game's fire example. In the mod, the Searing Blade, Emberlash,
+Nightsliver, Drakejaw, Ironbulwark, the Bracers of Defense, Drake Armor and Burning Arrows
+also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
+the Boots of Speed, the Sling +1 and Greenbright shine green. Silk Armor, the Living Cloak
+and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
+Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
+arena's Ring of Protection +1, Stillwater and Hayneedle use water blue. Windlash, Galefang
+and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade.
+
+The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,
+Darts +1 and Javelin +1 shine green. The Lotulis +2, Trikals and Great Swords shine water
+blue, and the Double Spear +2 shines fire. The Cahulaks +2 shimmer blue across both blades.
+The Cahulaks +1 and Emberlash carry fire on alternating blade pixels, and Ironwhirl's whole
+metal edge burns. Spell arrowheads take their spell's colours, with icy white and blue for
+Chill Touch, gold and white for Shocking Grasp, and violet for Vampiric Touch.
+
+Dropped items show their icons on the map. A magic weapon glints on its wielder's figure
+in the same colours. The game's names are at most 15 letters, so the rings are
 **RING/PROTECTION** and the cloak **Cloak/Protectn**; the Loader's screens and
 the log give them in full. As with its own items, the game puts the material
 first: **Leather Inixhide**, **Metal +1 Shadowseeker** in the item box.
