@@ -18,6 +18,7 @@ import test_dsclog as td  # noqa: E402
 SS, BP, GAME_DS = td.SS, td.BP, td.GAME_DS
 RULE = 16384  # RULES_HI's RULE_HI_SIZE
 LONG_SWORD, MACE, AXE, STAFF = 41, 20, 22, 3  # (types of those kinds: DSCLOG's KIND_OF_TYPE)
+GYTHKA = game.GYTHKA_TYPE
 
 
 def load_tests(loader, tests, pattern):
@@ -194,57 +195,12 @@ class SizeTests(tc.CahulaksTests):
         self.assertEqual(self.save(63, 30), 12)
         self.assertEqual(self.save(30, 30, rules=0), 110)  # (the rule's bit clear: as on)
 
-    def line(self, text, kind, box=True, rules=RULE, x=0xEC):
-        """SIZE_LINE after a damage line TEXT for a weapon of type KIND (the box's: no creature; else
-        the inventory's): (the line in SS:[BP-2Eh] after, the inventory's own line, [BP-2], the text
-        routine's calls, the y it was given)."""
-        self.rules_hi(rules)
-        stub = 0x7000
-        self.mu.mem_write(stub * 16, bytes.fromhex("55 89e5 8b4610 2ea30201 2eff060001 5d cb".replace(" ", "")))
-        self.mu.mem_write(stub * 16 + 0x100, bytes(4))
-        p = tc.tg.patch("size_line")
-        self.mu.mem_write(td.CALLER * 16 + self.at + 0x100 + 3 - 10, struct.pack("<HH", 0, stub))
-        self.mu.mem_write(SS * 16 + BP - 0x2E, text.encode() + bytes(40 - len(text)))
-        self.frame(m2=1, m6=0 if box else 0x30, m4=0 if box else 0x1000, pE=50, pC=x)
-        self.assertEqual(self.where("size_line", (), esi=kind), "end")
-        got = bytes(self.mu.mem_read(SS * 16 + BP - 0x2E, 40)).split(b"\0")[0].decode()
-        calls, y = struct.unpack("<HH", self.mu.mem_read(stub * 16 + 0x100, 4))
-        return got, struct.unpack("<h", self.mu.mem_read(SS * 16 + BP - 2, 2))[0], calls, y
-
-    def test_damage_lines(self):
-        """SIZE_LINE: an item box's damage line drawn again with the large dice after a slash
-        (Shillelagh's 2D4 after the 1D6+1 SIZE_PRE made); nothing on the inventory screen or in the
-        Look box, or for a weapon whose large dice are its own; the rule's bit clear as on."""
-        self.assertEqual(self.line("1D8-1", LONG_SWORD), ("1D8-1/1D12-1", 2, 1, 50))
-        self.assertEqual(self.line("1D6+1", MACE)[0], "1D6+1/1D6")
-        self.assertEqual(self.line("1D4+1", sizes.HAMMER_TYPE)[0], "1D4+1/1D4")
-        self.assertEqual(self.line("1D6+12", MACE)[0], "1D6+12/1D6+11")
-        self.assertEqual(self.line("1D6+1", sizes.SHILLELAGH_TYPE)[0], "1D6+1/2D4")
-        self.assertEqual(self.line("1D8+7", LONG_SWORD, box=False)[:3], ("1D8+7", 2, 0))
-        self.assertEqual(self.line("1D6", STAFF)[:3], ("1D6", 2, 0))
-        self.assertEqual(self.line("1D8", LONG_SWORD, rules=0)[:2], ("1D8/1D12", 2))
-
-    def test_line_interrupts(self):
-        """SIZE_LINE calls the game's text routine with interrupts on (the INT turned them off; the
-        timer and the mouse must not wait for the whole draw), and the caller's flags come back."""
-        self.rules_hi(RULE)
-        stub = 0x7000  # (push bp / mov bp,sp / pushf / pop ax / mov cs:[0104h],ax / pop bp / retf)
-        self.mu.mem_write(stub * 16, bytes.fromhex("5589e59c582ea304015dcb"))
-        self.mu.mem_write(stub * 16 + 0x104, bytes(2))
-        self.mu.mem_write(td.CALLER * 16 + self.at + 0x100 + 3 - 10, struct.pack("<HH", 0, stub))
-        self.mu.mem_write(SS * 16 + BP - 0x2E, b"1D8-1" + bytes(35))
-        self.frame(m2=1, m6=0, m4=0, pE=50, pC=0xEC)
-        self.assertEqual(self.where("size_line", (), esi=LONG_SWORD), "end")
-        flags, = struct.unpack("<H", self.mu.mem_read(stub * 16 + 0x104, 2))
-        self.assertTrue(flags & td.IF, hex(flags))
-        self.assertTrue(self.mu.reg_read(tc.r.UC_X86_REG_EFLAGS) & td.IF)
-
-    def pre(self, text, kind, box=False, rules=RULE, x=0xEC):
-        """SIZE_PRE on a damage line TEXT about to be drawn: (the line, [BP+10h] its colour, the word
-        it pushed, SP after)."""
+    def pre(self, text, kind, box=False, rules=RULE, x=0xEC, y=28):
+        """SIZE_PRE on a damage line TEXT about to be drawn at X, Y: (the line, [BP+10h] its colour, the
+        word it pushed, SP after)."""
         self.rules_hi(rules)
         self.mu.mem_write(SS * 16 + BP - 0x2E, text.encode() + bytes(40 - len(text)))
-        self.frame(m6=0 if box else 0x30, m4=0 if box else 0x1000, pC=x, p10=0x2F, p12=0x1234)
+        self.frame(m6=0 if box else 0x30, m4=0 if box else 0x1000, pC=x, pE=y, p10=0x2F, p12=0x1234)
         p = tc.tg.patch("size_pre")
         mu = self.mu
         self.at += 0x100
@@ -265,17 +221,50 @@ class SizeTests(tc.CahulaksTests):
         box, the inventory and the Look box; another weapon's line as it was; the rule's bit clear as
         on."""
         self.assertEqual(self.pre("1D8+7", LONG_SWORD), ("1D8+7", 0x2F, 0x1234, 0x7FE))
-        self.assertEqual(self.pre("2D4", sizes.SHILLELAGH_TYPE, box=True)[:2], ("1D6+1", 0x2F))
+        self.assertEqual(self.pre("2D4", sizes.SHILLELAGH_TYPE, box=True)[:2], ("1D6+1/2D4", 0x2F))
         self.assertEqual(self.pre("1.5x2D4+2", sizes.SHILLELAGH_TYPE)[:2], ("1.5x1D6+3", 0x2F))
         self.assertEqual(self.pre("2D4", sizes.SHILLELAGH_TYPE, x=0x50)[0], "1D6+1")
         self.assertEqual(self.pre("2D4", sizes.SHILLELAGH_TYPE, rules=0)[:2], ("1D6+1", 0x2F))
 
+    def test_damage_lines(self):
+        """SIZE_PRE: an item box's damage line given the large dice after a slash before it is drawn
+        (Shillelagh's 2D4 after its 1D6+1); nothing on the inventory screen or in the Look box, or for a
+        weapon whose large dice are its own; the rule's bit clear as on."""
+        box = lambda text, kind, **kw: self.pre(text, kind, box=True, x=13, **kw)[0]
+        self.assertEqual(self.pre("1D8-1", LONG_SWORD, box=True, x=13), ("1D8-1/1D12-1", 0x2F, 0x1234, 0x7FE))
+        self.assertEqual(box("1D6+1", MACE), "1D6+1/1D6")
+        self.assertEqual(box("1D4+1", sizes.HAMMER_TYPE), "1D4+1/1D4")
+        self.assertEqual(box("1D6+12", MACE), "1D6+12/1D6+11")
+        self.assertEqual(box("2D4", sizes.SHILLELAGH_TYPE), "1D6+1/2D4")
+        self.assertEqual(self.pre("1D8+7", LONG_SWORD)[0], "1D8+7")
+        self.assertEqual(box("1D6", STAFF), "1D6")
+        self.assertEqual(box("1D8", LONG_SWORD, rules=0), "1D8/1D12")
+
+    def test_box_fit(self):
+        """BOX_FIT: on the box's last row (y 46 on, the one INFO's button shares, at x 73: ten characters
+        from the text's 13) a line too long is cut to the game's own (its first dice:
+        "2D4/1D10+1" would misstate the small dice); on a row above it, or one that fits, as it is (Daaki's Bone +1
+        Gythka, 2026-11-29)."""
+        box = lambda text, kind, y=49, x=13: self.pre(text, kind, box=True, x=x, y=y)[0]
+        self.assertEqual(box("2D4+1", GYTHKA), "2D4+1")
+        self.assertEqual(box("2D4+1", GYTHKA, y=46), "2D4+1")
+        self.assertEqual(box("2D4+1", GYTHKA, y=45), "2D4+1/1D10+1")
+        self.assertEqual(box("2D4+1", GYTHKA, y=42), "2D4+1/1D10+1")
+        self.assertEqual(box("1D8-1", LONG_SWORD), "1D8-1")
+        self.assertEqual(box("1D8-1", LONG_SWORD, x=1), "1D8-1/1D12-1")  # (twelve fit from x 1)
+        self.assertEqual(box("1D8", LONG_SWORD), "1D8/1D12")
+        self.assertEqual(box("2D4", GYTHKA), "2D4/1D10")
+        self.assertEqual(box("1D4+1", sizes.HAMMER_TYPE), "1D4+1/1D4")
+        self.assertEqual(box("1D6+12", MACE), "1D6+12")  # (cut: its large dice too)
+        self.assertEqual(box("2D4", sizes.SHILLELAGH_TYPE), "1D6+1/2D4")
+        self.assertEqual(box("2D4+1", GYTHKA, x=80), "2D4+1/1D10+1")  # (past the button: none of its)
+
     def test_line_patch(self):
-        for name, offset, original, site in (("size_line", 0x72AA7, "ff46fe", gamepatch.SIZE_LINE_SITE),
-                                             ("size_pre", 0x72A8A, "ff7612", gamepatch.SIZE_PRE_SITE)):
-            p = tc.tg.patch(name)
-            self.assertEqual((p.offset, p.original.hex()), (offset, original))
-            self.assertEqual(p.replacement[:3], bytes((0xCD, 0x98, site)))
+        """SIZE_PRE is patched; SIZE_LINE's site (the line drawn again after) is not any more."""
+        p = tc.tg.patch("size_pre")
+        self.assertEqual((p.offset, p.original.hex()), (0x72A8A, "ff7612"))
+        self.assertEqual(p.replacement[:3], bytes((0xCD, 0x98, gamepatch.SIZE_PRE_SITE)))
+        self.assertNotIn("size_line", [q.name for q in gamepatch.PATCHES])
 
 
 if __name__ == "__main__":

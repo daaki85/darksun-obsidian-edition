@@ -59,6 +59,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ghostwatch.py SECONDS` | DSCLOG's GHOST_ON and its palette copy watched every 20 ms: each change of GHOST_ON, and how many samples had it 0. |
 | `givebonescale.py MEMBER` | gives party member MEMBER the bone scale set (the game's chest piece, object 1033, and the mod's arm and leg pieces and Bone Helm, bonescale.py's records) into free backpack cells, in memory, as giveitems.py gives... |
 | `giveitems.py MEMBER N [FIRST]` | gives party member MEMBER up to N items of different objects in memory (never save after). |
+| `giveobj.py MEMBER RDFF[:PLUS] ...` | gives party member MEMBER the item record of each RDFF chunk named (the Loader's copy of SEGOBJEX.GFF, obsidian-edition/dos/, so the Loader's own items too), its plus set to PLUS when given, into free backpack cells,... |
 | `groundfill.sh CYCLES [FIRST_TYPE]` | fill the ground with items (2026-11-09, the picture-cache test). |
 | `guard_start.sh` | the watchdog. Every 20 s: GONE if DOSBox has quit; |
 | `healparty.py` | each party member's hit points to their sheet's most (memory only: never save after) |
@@ -156,6 +157,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravring.py OUT SECONDS [PID]` | follows Wake of the Ravager's helper (DSCLOG2, header "DSCLOGR1") and appends every new ring entry (192 bytes, DSCLOG's ENTRY LAYOUT) to OUT as a hex line, polling 5 times a second, for SECONDS. |
 | `ravroute.py TX TY [PID]` | walk Wake of the Ravager's leader to world position TX, TY over any distance: a path found on the game's live walk grid (the far pointer DS:0538h, 128 squares a row, one byte a 16-pixel square: 0 open ground, 96 a... |
 | `ravscare.sh [FOLDER]` | Scare in Wake of the Ravager's first fight (the Draxans' ambush in Tyr), for the saving throw's fixes: ravstart.sh FOLDER (default $WORK/rav; |
+| `ravsetitem.py ITEM OBJ[:PLUS] [ITEM OBJ[:PLUS] ...]` | a test edit (never saved) in the running sequel ($WORK/rav.pid): item ITEM (ravitems.py's numbers) made object OBJ's own item record from the Loader's copy of OBJEX.GFF (obsidian-edition/dos/OBJEX2.GFF), its plus... |
 | `ravshop.py CMD ...` | Wake of the Ravager's shops and scrolls for a test (run from playtest/; |
 | `ravsites.py [NAME...]` | where Shattered Lands' patch sites (dsloader.gamepatch.PATCHES) are in Wake of the Ravager's DSUN.EXE, by likeness: SL's 64 bytes round each site (the patch's own bytes left out) scored against every place in WotR's... |
 | `ravspecs.py [MEMBER...\|check]` | the weapon specs of the running sequel's party and DSCLOG2's WEAPON PICKS' counts, read only. |

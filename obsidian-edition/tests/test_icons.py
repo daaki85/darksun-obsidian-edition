@@ -466,10 +466,10 @@ class BoxTallInDataTests(unittest.TestCase):
                     self.assertGreaterEqual(sum(p in cycled for row in rows for p in row), 4)
 
     def test_every_tall_weapon_icon_in_box_tall(self):
-        """In the copy as built: every weapon's icon (an item of a weapon kind's type in any
+        """In the copy as built: every carried item's icon (an item of a type not scenery in any
         RDFF, and the ICONS and SHINE items made from one) taller than the box's 16 is in
         BOX_TALL, so the item box draws its small copy (a Metal Pick's 19, drawn bare, put its
-        last line on the box's edge)."""
+        last line on the box's edge; Daaki, 2026-11-29: every item's, not only weapons')."""
         import tempfile
         from dsloader import dataitems, specialize
         with tempfile.TemporaryDirectory() as d:
@@ -487,7 +487,7 @@ class BoxTallInDataTests(unittest.TestCase):
                 continue
             for rec in recs:
                 if rec.kind == dataitems.ITEM and len(rec.data) >= game.ITEM_TYPE + 2 \
-                        and specialize.kind_of(struct.unpack_from("<H", rec.data, game.ITEM_TYPE)[0]) is not None:
+                        and struct.unpack_from("<H", rec.data, game.ITEM_TYPE)[0] not in icons.SCENERY_TYPES:
                     weapons.add(0x10000 - struct.unpack_from("<H", rec.data, 0)[0])
         weapons |= {number for _, plain, number, _, _ in icons.ICONS if 0x10000 - plain in weapons}
         weapons |= {number for _, number, _, _ in icons.SHINE if number in weapons}

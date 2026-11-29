@@ -70,7 +70,7 @@ class TableTests(unittest.TestCase):
                             "avenger_cause_one",
                             "cr_die", "cr_psp_wis", "cr_psp", "shinobi_cast_level", "shinobi_level_up", "poison_hit", "arrow_plus",
                             "lock_site", "shots_left", "roster_delete", "gladiator_armour", "ai_wall", "kreen_claws",
-                            "berserk_add", "berserk_end", "ef_charges", "size_line", "size_pre",
+                            "berserk_add", "berserk_end", "ef_charges", "size_pre", "box_picture_item", "box_picture_object",
                             "inventory_figure", "inventory_figure_load",
                             "creation_portrait", "creation_portrait_open", "small_figure"}
                          | {"sheet_stride_%x" % at for at in ravager.SHEET_STRIDES}  # (the 48h sheet)
@@ -584,6 +584,46 @@ class GameFileTests(unittest.TestCase):
             for index in range(20):
                 self.assertEqual(fixes.get((row, index), game[index] * 100), tables.RAV_XP[name][index])
                 self.assertEqual((row, index) in fixes, game[index] * 100 != tables.RAV_XP[name][index])
+
+    def test_every_tall_item_icon_in_box_tall(self):
+        """In the copy as built: every carried item's picture (an item record's object, of a type whose flags,
+        +4, have no 20h: not scenery) taller than the box's 16 is in BOX_TALL, so the item box draws its small
+        copy and the box's text keeps its three rows clear of INFO (Daaki, 2026-11-29)."""
+        from dsloader import doccreatures
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(ravager.prepare(WOTR, d, {}))
+            objs = gff.read_gff(open(os.path.join(d, ravager.OBJECTS_COPY), "rb").read())
+        types = objs[ravager.TYPES_CHUNK]
+        carried = set()
+        for (kind, _), chunk in objs.items():
+            if kind != "RDFF":
+                continue
+            try:
+                recs, _ = dataitems.records(chunk)
+            except (ValueError, IndexError, struct.error):
+                continue
+            for rec in recs:
+                if rec.kind == dataitems.ITEM and len(rec.data) >= 0x0C:
+                    t = struct.unpack_from("<H", rec.data, 0x0A)[0]
+                    if (t + 1) * ravager.TYPE_SIZE <= len(types) and not types[t * ravager.TYPE_SIZE + 4] & 0x20:
+                        carried.add((0x10000 - struct.unpack_from("<H", rec.data, 0)[0]) & 0xFFFF)
+        self.assertIn(632, carried)  # (a quarterstaff: the check sees the game's items)
+        tall = set()
+        for number in carried:
+            obj = objs.get(("OJFF", number))
+            if obj is None or len(obj) < 0x0E:
+                continue
+            icon = struct.unpack_from("<H", obj, 0x0C)[0]
+            if icon in ravager.BOX_TALL or ravager.BOX_SMALL <= icon < ravager.BOX_SMALL + len(ravager.BOX_TALL):
+                continue
+            picture = objs.get(("BMP ", icon))
+            try:
+                rows = doccreatures.rav_frame(picture, 0) if picture is not None else None
+            except (ValueError, IndexError, struct.error):
+                rows = None  # (not a picture the box could draw)
+            if rows and len(rows) > 16:
+                tall.add((number, icon, len(rows)))
+        self.assertEqual(tall, set())
 
     def test_copy_made(self):
         with tempfile.TemporaryDirectory() as d:

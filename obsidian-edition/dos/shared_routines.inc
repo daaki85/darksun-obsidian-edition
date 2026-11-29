@@ -1747,3 +1747,40 @@ framed:
         mov [ss:bx + 2], dx
         ret
 %endmacro
+
+%macro SHARED_box_fit 0
+box_fit:
+        pusha
+        cmp dx, BOX_INFO_ROW
+        jl .out                     ; (a row above INFO's: the box's width)
+        mov cx, BOX_INFO_X
+        sub cx, ax
+        jle .out
+        mov ax, cx
+        xor dx, dx
+        mov cx, BOX_GLYPH
+        div cx
+        mov cx, ax                  ; (CX: the most characters before the button)
+        lea si, [bp - BOX_LINE]
+        xor bx, bx                  ; (BX: the slash's place, 0 none)
+.scan:  mov al, [ss:si]
+        or al, al
+        jz .ends
+        cmp al, '/'
+        jne .step
+        or bx, bx
+        jnz .step
+        mov bx, si
+.step:  inc si
+        jmp .scan
+.ends:  mov ax, si
+        sub ax, bp
+        add ax, BOX_LINE            ; (AX: the line's length)
+        cmp ax, cx
+        jbe .out                    ; (it fits)
+        or bx, bx
+        jz .out                     ; (no large dice: the game's own line)
+.cut:   mov byte [ss:bx], 0         ; "2D4+1": the game's own line
+.out:   popa
+        ret
+%endmacro

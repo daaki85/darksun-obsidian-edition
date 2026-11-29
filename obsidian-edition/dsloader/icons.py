@@ -165,12 +165,19 @@ def shorter_blade(rows: Rows, steps: int = 4) -> Rows:
 # 2721, 2723, 2725), ICONS'; and those drawn as the sequel's (sequelicons.py, 2026-11-25): the darts'
 # (2691, 2693: 17 wide), and the great axes' when the sequel's are put in (23): the game's Great Axe
 # +3's own (2727: the game's 2084 is Soulcrusher's too, a hand axe) and the Loader's plain, metal, bone and obsidian ones' and Headsman's (2493, 2509,
-# 2575, 2577, 2559).
+# 2575, 2577, 2559). And since 2026-11-29 (Daaki: every item's picture small enough for the box's three
+# rows) the game's other things one carries taller than 16 (an item of a type not scenery, its +08h
+# without 20h: SCENERY_TYPES): type 60's 315, 319, 322 (17), 1186 (24), 1496 (20), 1614 (23), 2047
+# (22) and 2139 (18), type 49's 637 (19), and 1172 (32), an item's of the Loader's.
 BOX_PICTURE = 16
 BOX_TALL = (2383, 2311, 2157, 2143, 2287, 2254, 2384, 1494, 2392, 2255, 2334, 1199,
             2653, 2447, 2513, 2571, 2573, 2671, 2673, 2497, 2511, 2675, 2677, 2679,
             2681, 2683, 2685, 2687, 2689, 2695, 2697, 2699, 2701, 2703, 2705, 2707, 2709, 2711,
-            2713, 2715, 2717, 2719, 2721, 2723, 2725, 2691, 2693, 2727, 2493, 2509, 2575, 2577, 2559)
+            2713, 2715, 2717, 2719, 2721, 2723, 2725, 2691, 2693, 2727, 2493, 2509, 2575, 2577, 2559,
+            315, 319, 322, 637, 1172, 1186, 1496, 1614, 2047, 2139)
+# The game's item types that are scenery (their +08h with 20h: doors, walls, haystacks; read from the
+# running game's type table, 2026-11-29): never carried, so never in an item box.
+SCENERY_TYPES = frozenset((23, 51, 53, 61, 67, 91, 92, 95, 100, 103, 108, 114))
 BOX_SMALL = 2900  # (BOX_TALL[i]'s copy is BOX_SMALL + i: numbers no picture of the game's has)
 
 
@@ -828,8 +835,12 @@ def new_chunks(chunks: gff.Chunks) -> gff.Chunks:
                     out[("OJFF", obj)] = bytes(record)
     for i, icon in enumerate(BOX_TALL):  # (the item box's copies, from each picture as it ends up)
         picture = out.get(("BMP ", icon)) or chunks.get(("BMP ", icon))
-        if picture is not None:
-            out[("BMP ", BOX_SMALL + i)] = encode(fit_box(decode(picture)))
+        try:
+            rows = decode(picture) if picture is not None else None
+        except (ValueError, IndexError, struct.error):
+            rows = None  # (not a picture: left without a copy)
+        if rows:
+            out[("BMP ", BOX_SMALL + i)] = encode(fit_box(rows))
     return out
 
 

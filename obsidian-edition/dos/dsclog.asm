@@ -15769,6 +15769,8 @@ box_tall dw 2383, 2311, 2157, 2143, 2287, 2254, 2384, 1494, 2392, 2255, 2334, 11
          dw 2719, 2721, 2723, 2725       ; (the obsidian lotulis, the bone great sword and their +1s)
          dw 2691, 2693, 2727, 2493, 2509, 2575, 2577, 2559 ; (drawn as the sequel's: the darts; the
                                         ;   great axes, the game's +3 first: icons.BOX_TALL)
+         dw 315, 319, 322, 637, 1172, 1186, 1496, 1614, 2047, 2139 ; (the game's other things carried:
+                                        ;   every item's picture taller than 16 shrunk, 2026-11-29)
 BOX_TALL_COUNT equ ($ - box_tall) / 2
 
 ; PIC_REUSE: the game's picture cache (DSUN.EXE 25FA6h, a WALL or BMP chunk's slot) has 300 slots,
@@ -16794,56 +16796,11 @@ size_spared:                        ; (SAVE_SUM's: AX the save's sum) SAVE_MOST 
         mov ax, SAVE_MOST
 .out:   pop bx
         ret
-; SIZE_LINE ("inc word [bp-2]", 72AA7h; 3 bytes) in the routine writing a weapon's lines (7286Fh: an
-; item box's, [BP-6] its creature 0; the inventory screen's and the Look box's, its creature's), its
-; damage line just drawn from SS:[BP-2Eh] ("1D8-1"; SI the item type). With the size rule, an item
-; box's line drawn again with the dice against a large target after it ("1D8-1/1D12-1": the box has
-; no row to spare), when they differ (SL_CHANGE; Shillelagh's 2D4, its line 1D6+1 by SIZE_PRE). The
-; text routine's far address is the game's call's, before the site.
-SL_DRAW  equ 0x72AA0 - 0x72AAA      ; (the text routine's far address in that call, less the way back)
-SL_TEXT  equ 0x2E                   ; ([BP-2Eh]: the line)
+; SIZE_LINE (site SIZE_LINE_SITE, 72AA7h): no longer patched (the box's large dice are made before the
+; line is drawn, SIZE_PRE); the site's number kept, as the sites are numbered in order.
 size_line:
-        inc word [bp - 2]
-        cmp dword [bp - 6], 0
-        jne .ret                    ; (an item box's only)
-        sti                         ; (interrupts on while the game's text routine draws: the INT
-        pushad                      ;   turned them off; IRET puts the caller's back)
-        push es
-        mov ax, 0x0402              ; (Shillelagh: 2D4, its line 1D6+1)
-        mov dl, -1
-        cmp si, SHILLELAGH_TYPE
-        je .parse
-        call sl_change
-        jc .out
-.parse: call sl_parse
-        jc .out
-        mov si, sp
-        les bx, [ss:si + 34]        ; the way back (after ES and the PUSHAD)
-        mov ecx, [es:bx + SL_DRAW]
-        mov [cs:sl_draw], ecx
-        push ss                     ; "/1D12+7" after the line
-        pop es
-        lea di, [bp - SL_TEXT]
-.end:   cmp byte [es:di], 0
-        je .slash
-        inc di
-        jmp .end
-.slash: mov byte [es:di], '/'
-        inc di
-        call sl_write
-        push word [bp + 0x12]
-        push word [bp + 0x10]
-        push word [bp + 0x0E]
-        push word [bp + 0x0C]
-        push ss
-        lea cx, [bp - SL_TEXT]
-        push cx
-        push dword [bp + 6]         ; the window
-        call far [cs:sl_draw]
-        add sp, 16
-.out:   pop es
-        popad
-.ret:   iret
+        iret
+SL_TEXT  equ 0x2E                   ; ([BP-2Eh]: the damage line, SIZE_PRE's)
 
 ; SL_CHANGE: for item type SI, AL the count and AH the sides of its dice against a large target (0:
 ; its own) and DL its bonus's change (signed); CF if they are its own (LARGE_DICE by its weapon kind;
@@ -16926,23 +16883,48 @@ sl_parse:
         clc
         ret
 
-; SIZE_PRE ("push word [bp+12h]", 72A8Ah; 3 bytes) in the same routine, its damage line made at
-; SS:[BP-2Eh] and about to be drawn (SI the item type): with the size rule, Shillelagh's (the game's
-; 2D4, AD&D's against a large target) made 1D6+1, AD&D's against a smaller one (SIZE_DICE's), the
-; rate kept, in the item box, the inventory and the Look box; the box's then gets its "/2D4"
-; (SIZE_LINE). Then the push, the interrupt's frame moved down a word for it.
+; SIZE_PRE ("push word [bp+12h]", 72A8Ah; 3 bytes) in the routine writing a weapon's lines (7286Fh: an
+; item box's, [BP-6] its creature 0; the inventory screen's and the Look box's, its creature's), its damage
+; line made at SS:[BP-2Eh] and about to be drawn at x [BP+0Ch], y [BP+0Eh] of the window [BP+6] (SI the
+; item type). With the size rule (always on), Shillelagh's (the game's 2D4, AD&D's against a large target)
+; made 1D6+1, AD&D's against a smaller one (SIZE_DICE's), the rate kept, everywhere; and an item box's line
+; given the dice against a large target after it ("1D8-1/1D12-1": the box has no row to spare) when they
+; differ (SL_CHANGE; Shillelagh's "/2D4"), made to fit before the box's INFO button (BOX_FIT). The
+; inventory and View Character keep the game's lines: their rows are full. Then the push, the interrupt's
+; frame moved down a word for it.
 size_pre:
         pushad
         push es
+        push ss
+        pop es
         cmp si, SHILLELAGH_TYPE
-        jne .push
+        jne .box
         mov ax, 0x0601              ; 1D6, its bonus 1 more
         mov dl, 1
         call sl_parse
-        jc .push
-        push ss
-        pop es
+        jc .box
         call sl_write               ; (over the count on: "1.5x1D6+1")
+.box:   cmp dword [bp - 6], 0
+        jne .push                   ; (an item box's only)
+        mov ax, 0x0402              ; (Shillelagh: 2D4, its line 1D6+1)
+        mov dl, -1
+        cmp si, SHILLELAGH_TYPE
+        je .parse
+        call sl_change
+        jc .push
+.parse: call sl_parse
+        jc .push
+        lea di, [bp - SL_TEXT]      ; "/1D12+7" after the line
+.end:   cmp byte [es:di], 0
+        je .slash
+        inc di
+        jmp .end
+.slash: mov byte [es:di], '/'
+        inc di
+        call sl_write
+        mov ax, [bp + 0x0C]         ; (its x and y in the box)
+        mov dx, [bp + 0x0E]
+        call box_fit
 .push:  pop es
         popad
         sub sp, 2
@@ -16962,6 +16944,18 @@ size_pre:
         pop ax
         pop bp
         iret
+
+; BOX_FIT: an item box's damage line at SS:[BP-2Eh] ("2D4+1/1D10+1"), drawn at x AX and y DX of the box's
+; window: on the box's last row, the one its INFO button shares (y BOX_INFO_ROW on: the box's text starts at
+; 28, or under a picture taller than 16 at its height + 12, a row 7 down), a line that would run into the
+; button (BOX_GLYPH a character, the button at x BOX_INFO_X: ten characters from the text's 13) is cut
+; to its own dice ("2D4+1", the game's line: a shorter form of both, "2D4/1D10+1", would misstate the
+; small dice). Registers kept.
+BOX_LINE     equ SL_TEXT
+BOX_INFO_ROW equ 46                 ; (a row's letters y to y+5; the button's top at 51)
+BOX_INFO_X   equ 73
+BOX_GLYPH    equ 6
+        SHARED_box_fit
 
 ; SL_NUMBER: CX the number at SS:BX (its digits; 0 if none), BX past them. Others kept.
 sl_number:
@@ -17017,7 +17011,6 @@ sl_digits:
         inc di
         loop .put
         ret
-sl_draw   dd 0
 sl_dice   dw 0                      ; (the large dice: the count, then the sides)
 sl_bonus  dw 0
 

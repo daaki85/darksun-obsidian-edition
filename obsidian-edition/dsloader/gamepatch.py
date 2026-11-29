@@ -209,7 +209,8 @@ BOX_PIC_ITEM_SITE, BOX_PIC_OBJECT_SITE = NS_IMAGE + 98, NS_IMAGE + 99
 PIC_FULL_SITE, PIC_PLACE_SITE, PIC_COUNT_SITE = NS_IMAGE + 100, NS_IMAGE + 101, NS_IMAGE + 102
 # (the cahulaks' rule, RULE_CAHULAKS: two weapons ready, the off head's swing, the tangle: DSCLOG's CAHULAKS)
 CAH_TWO_SITE, CAH_SWING_SITE, CAH_HIT_SITE = NS_IMAGE + 103, NS_IMAGE + 104, NS_IMAGE + 105
-# (a weapon's damage line drawn, the item box's and the inventory's: its large dice, DSCLOG's SIZE_LINE)
+# (a weapon's damage line about to be drawn: Shillelagh's, and the item box's large dice made to fit before
+# its INFO button, DSCLOG's SIZE_PRE; SIZE_LINE's number kept free: the box's line was once drawn again after)
 SIZE_LINE_SITE, SIZE_PRE_SITE = NS_IMAGE + 106, NS_IMAGE + 107
 # (AD&D's held target, RULE_HELD: hit automatically, normal damage: DSCLOG's HELD)
 HELD_HIT_SITE, HELD_DAMAGE_SITE = NS_IMAGE + 108, NS_IMAGE + 109
@@ -712,11 +713,10 @@ PATCHES = (
     # (1A0A:2BA5h, 22045h), "mov ax,[bp-16h]" at 2211Fh: a distance of 2 made 1 for the game's melee
     # tests when the attacker's hands hold a polearm and no other weapon.
     Patch("polearm_reach", 0x2211F, bytes.fromhex("8b46ea"), _site(REACH_SITE, 3)),
-    # The creature size rule (RULE_SIZE): a weapon's damage line just drawn (7286Fh's "inc word [bp-2]"
-    # at 72AA7h, the item box's and the inventory's): its dice against a large target with it.
-    Patch("size_line", 0x72AA7, bytes.fromhex("ff46fe"), _site(SIZE_LINE_SITE, 3)),
-    # ... and Shillelagh's line, about to be drawn ("push word [bp+12h]" at 72A8Ah): 1D6+1, AD&D's
-    # against a smaller target, its 2D4 the large one.
+    # The creature size rule (RULE_SIZE): a weapon's damage line about to be drawn (7286Fh's "push word
+    # [bp+12h]" at 72A8Ah, the item box's, the inventory's and the Look box's): Shillelagh's 1D6+1, AD&D's
+    # against a smaller target, its 2D4 the large one; and the item box's with its dice against a large
+    # target after it, made to fit before the box's INFO button (else the game's line).
     Patch("size_pre", 0x72A8A, bytes.fromhex("ff7612"), _site(SIZE_PRE_SITE, 3)),
     # AD&D's held target (RULE_HELD; each site the game's with it off): the attack's natural 20 test
     # (589E9h, "cmp word [bp-6],14h", before its JE to the hit), the hit on a helpless target too; and
