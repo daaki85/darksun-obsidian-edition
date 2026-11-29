@@ -4765,7 +4765,8 @@ inv_figure:
 ; clicked; 6DBC4h, the screen opening; SL's 632BFh, 65F9Ch): the creation screen's full-length picture of
 ; the creature being made (ES:BX) made the inventory's for the classes of the sheet being made (CR_KEY).
 cr_figure:
-        call cr_key
+        push word cr_key
+        call tail_call
         pushad
         push es
         call cr_look
@@ -4784,9 +4785,11 @@ cr_look:
         or eax, edx
         ret
 
+section tail
 ; CR_KEY: AX the picture for the creation screen's figure (ES:BX its creature): INV_FIGURE's key for the
 ; classes of the sheet being made (WP_CREATION: numbered 1-8, the class groups; a human's one class), else
-; INV_PRELOAD + the figure. All other registers kept.
+; INV_PRELOAD + the figure. All other registers kept. The tail's code (TAIL_CALL: DS the game's), for the
+; segment's room.
 cr_key:
         mov ax, [es:bx + 0x10]
         cmp ax, INV_ART_FIGURES
@@ -4822,6 +4825,8 @@ cr_key:
 .stock: add ax, INV_PRELOAD
         ret
 
+section image
+
 ; CR_CHANGED: (KP_CLASS, after every click on the creation screen; CR_HP, as a new character's class is
 ; first shown) ZF clear if the classes or the figure being made have changed since the full-length picture
 ; was drawn (CR_FIGURE; the game draws it after a race's or a portrait's click, not after a class's), and
@@ -4854,7 +4859,8 @@ cr_draw:
         push dword 0x3C
         push word 0x32                  ; (its place, as the game pushes it)
         les bx, [CR_CREATURE]
-        call cr_key
+        push word cr_key
+        call tail_call
         push ax
         mov ax, ds
         add ax, CR_DRAW_SEG
