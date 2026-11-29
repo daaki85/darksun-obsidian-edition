@@ -61,7 +61,7 @@
    "note": "show fight",
    "kind": "game",
    "src": "newgame.mkv",
-   "at": 42,
+   "at": 41.2,
    "dur": 3.0
   },
   {
@@ -85,14 +85,6 @@
      ]
     }
    ]
-  },
-  {
-   "note": "rav tyr talk",
-   "kind": "game",
-   "src": "rav_start.mkv",
-   "rav": true,
-   "at": 60,
-   "dur": 2.5
   },
   {
    "note": "rav ambush",
@@ -142,8 +134,8 @@
   {
    "note": "combat log",
    "kind": "game",
-   "src": "fight2.mkv",
-   "at": 4,
+   "src": "newgame2.mkv",
+   "at": 0.4,
    "dur": 4.0,
    "caps": [
     {
@@ -157,8 +149,8 @@
   {
    "note": "hit chance",
    "kind": "game",
-   "src": "newgame.mkv",
-   "at": 103.5,
+   "src": "newgame2.mkv",
+   "at": 17.8,
    "dur": 4.0,
    "caps": [
     {
@@ -249,13 +241,13 @@
   {
    "note": "miss",
    "kind": "game",
-   "src": "fight2.mkv",
-   "at": 86,
-   "dur": 3.5,
+   "src": "newgame2.mkv",
+   "at": 10.4,
+   "dur": 4.0,
    "caps": [
     {
      "lines": [
-      "Every miss shown over the figure."
+      "Misses and spells, named over the figure."
      ],
      "pos": "top"
     }
@@ -278,6 +270,46 @@
    ]
   },
   {
+   "kind": "split",
+   "a": "rav_stock_inv.mkv",
+   "at_a": 0.6,
+   "b": "rav_mod_inv.mkv",
+   "at_b": 0.6,
+   "dur": 6.0,
+   "note": "rav split inventory",
+   "caps": [
+    {
+     "lines": [
+      "Wake of the Ravager, redrawn in Shattered Lands' style."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "game",
+   "src": "rav_add.mkv",
+   "at": 7.5,
+   "dur": 5.0,
+   "rav": true,
+   "note": "rav add SL party",
+   "caps": [
+    {
+     "lines": [
+      "Take your Shattered Lands party on into the sequel."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "kind": "game",
+   "src": "rav_slparty.mkv",
+   "at": 104,
+   "dur": 3.5,
+   "rav": true,
+   "note": "SL party in Tyr"
+  },
+  {
    "note": "bug list",
    "kind": "ui",
    "src": "bugs.mkv",
@@ -294,8 +326,8 @@
   {
    "note": "sligs fight",
    "kind": "game",
-   "src": "newgame.mkv",
-   "at": 105,
+   "src": "newgame2.mkv",
+   "at": 44.0,
    "dur": 4.0
   },
   {
