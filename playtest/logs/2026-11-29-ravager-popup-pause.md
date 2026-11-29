@@ -1,0 +1,45 @@
+# 2026-11-29: Wake of the Ravager's short notices as brief as Shattered Lands'
+
+**The report** (the user, playing in DOSBox-X at 42,000 cycles): "still a very long pause" at each small pop-up
+such as ONLY ACTIVE CHAR CAN CAST on the USE screen; Shattered Lands' closes by itself very quickly.
+
+**Under test**: branch `claude/ravager-popup-pause`, DSCLOG2's MSG_SHOWN (site 58) waiting 5 of the game's clock
+(DS:145Eh, 96 a second: 52 ms; at most 3 BIOS ticks) in place of the options' MESSAGE DELAY. Plain DOSBox 0.74 at
+35,000 cycles on `:55`, the games from `setup_game.sh` and `setup_ravager.sh`.
+
+## Why it paused
+
+- The sequel's message box (560h:2Ah, 59A0Bh) waits `[26B7h]` x 100 ms: `[26B7h]` is the options screen's
+  **MESSAGE DELAY** slider (the strings' "MESSAGE DELAY"; 8B3BBh keeps it at 20 or more: 2 to 10 s, 50 at first).
+  MSG_SHOWN (2026-11-25) kept that time, so each notice held the game 5 s unless clicked.
+- **Shattered Lands' box** (4D0h:2Ah, 5536Eh) sets DS:4938h to 10,000 (2710h) and loops on its events, the handler
+  (5561Bh) taking 1 off for each pass that is not a key or click (1, 2: closed at once) nor the pointer over it
+  (type 6 with [bp+12h] under 9 holds it). So its time is the CPU's: `slmsgwatch.py` timed the count **0.047 to
+  0.053 s** in five boxes (ONLY ACTIVE CHAR CAN CAST, Seneca's turn in `fountain-user`'s ambush, USE by the
+  top-left icon (18,15), another portrait clicked at 68,60 or 120,60). SL has no message-time option.
+
+## Timed on screen
+
+Window grabs at about 250 a second (PIL `ImageGrab` on `:55`, the box's rows against a grab before the click).
+
+| Game, build | The wait | The box on screen |
+|---|---|---|
+| Shattered Lands (stock box) | 0.05 s | 0.072 to 0.081 s (five boxes) |
+| Wake of the Ravager, before (MESSAGE DELAY 50) | 5 s | 4.9 s (logs/2026-11-27-ravager-cutscene-mouse.md) |
+| Wake of the Ravager, two BIOS ticks (a first try) | 0.055 to 0.104 s | 0.24 to 0.30 s |
+| Wake of the Ravager, the branch (5 of the game's clock) | 0.038 to 0.048 s | 0.21 to 0.23 s (six boxes) |
+
+`ravmsgtime.py 120 65` on Ar'Anda's USE screen from `ravhold.sh` (RAV_LOADER=1), Gerakis's portrait clicked:
+ONLY ACTIVE CHAR CAN CAST each time.
+
+**The last 0.18 s** is the USE screen's: after the wait one page flip comes at once with the box still on it, and
+the next two only 0.17 s later, when the box goes. Tried and dropped: the game's own close (59B76h) called from
+MSG_SHOWN (the game stopped answering: the close loads overlays under an INT frame), and a site in the close
+(59C08h) showing a new picture once or twice (0B0h:2A81h with 1): the flips came, the box stayed until the
+screen's own picture, the same 0.24 s.
+
+A click or a key still ends the wait (MSG_ENDED, untouched).
+
+## Water
+
+Nothing new: Tyr's street (the ambush) and the pens' fountain, as before.

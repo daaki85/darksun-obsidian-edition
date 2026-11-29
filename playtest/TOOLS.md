@@ -146,6 +146,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravload.sh NAME [FOLDER]` | Wake of the Ravager from the save in saves/NAME (SAVE01.SAV, CHARSAVE.GFF, DARKSAVE.GFF copied into FOLDER, default $WORK/rav, as slot 1), started as the Loader starts it (RAV_LOADER=1; |
 | `ravload_recomp.sh NAME [FOLDER]` | ravload.sh's run on Dark Sun Recompiled ($DSUN, its build/ds2o: Wake of the Ravager with the mod) instead of DOSBox, for comparing the two. |
 | `ravloot.py` | looting with T, selling with S and M/U/I in the running sequel ($WORK/rav.pid): DSCLOG2's LOOT_KEY and SELL_KEY fields (its header's +1846 to +1859, DSCLOG's), the shop loop's passes and OVERHEAD (from `nasm -l`'s... |
+| `ravmsgtime.py X Y [SECS]` | how long Wake of the Ravager's message box stays: clicks game X,Y (ravclick.py) and times DSCLOG2's msg_waiting (the box's wait) and the box on screen (pixels in BBOX, root-window x1,y1,x2,y2, default the middle of a... |
 | `ravmulticlass.py [RACE...]` | Wake of the Ravager's creation screen asked, race by race, which classes and multiclass combinations it lets a character take (the screen open, as ravcreation.sh gets it, the dice log not needed). |
 | `ravprobe.py HEX` | a script probe for a test in Wake of the Ravager: Reyhan's talk (GPL 140 from +45, ravjump.py's place, in the Loader's obsidian-edition/dos/GPLDAT2.GFF) replaced by the script commands HEX, then return and exit. |
 | `ravquick.py` | the quick saves in the running sequel ($WORK/rav.pid): DSCLOG2's QUICK SAVES (its header's +1904 on, MAIN_TICKS at +260) and the game's words the Loader writes for them. |
@@ -191,6 +192,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `shot.sh OUT.png` | a screenshot of the game (DOSBox's own capture, Ctrl+F5: the 320x200 picture) |
 | `shotinfo.py` | the camera, member 2's map and screen place, whose turn it is, and each foe on the screen with its place and distance (for a shot: click about 10 pixels above the foe's feet). |
 | `shut.py` | Pehtucl's chest (object 1568) given the shut type (pehtuclchest.SHUT_TYPE, 67h) in memory, as a new game makes it: the pens-new-chest save's chest was made before the shut type. |
+| `slmsgwatch.py` | Shattered Lands' message box timed: polls its countdown, DS:4938h (10,000 passes of the box's event loop, set as it opens, 0 as it closes; |
 | `slotcheck.py [LABEL]` | every map thing with a picture slot (+0Fh) finds its own picture's number in that slot (+18h, the walking picture, or +18h + 1 for its fighting one), and every wall's slot is taken. |
 | `slotcount.py [LABEL]` | one line: the leader's place, the game's picture slots taken (of 300), the store's end (of 741,376), how many are in memory and STALE, and with DSCLOG's PIC_REUSE how many slots it has reused. |
 | `soundmatch.py RAW START END WAV...` | in DOSBox's recorded output (RAW: 16-bit stereo at 44100 Hz, from start.sh with PT_AUDIO set; |

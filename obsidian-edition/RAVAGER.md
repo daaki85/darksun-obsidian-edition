@@ -258,8 +258,8 @@ bigger character sheets) as it goes in (a game already running lists it from its
   scenes), taken from your Shattered Lands folder each start (a plain arrow without it).
 - **The sequel's messages are seen**: its message box (a scroll's [YOU LEARN THE
   SPELL](FEATURES.md#what-a-scroll-says) and the rest, a shop's I COULDN'T SELL THAT) was never on screen, drawn
-  and gone at once; now it stays for the time the game's options set (five seconds at first) while the
-  game waits, or until a click or a key closes it, as in Shattered Lands (NO PATH FROM HERE or NO LINE
+  and gone at once; now it shows as briefly as Shattered Lands' does (about a twentieth of a second, the
+  game's MESSAGE DELAY option no longer holding it up to ten seconds), and a click or a key closes it, as in Shattered Lands (NO PATH FROM HERE or NO LINE
   OF SIGHT need not hold up a fight), and with it [a wizard's INT](FEATURES.md#preservers-int)'s YOU FAIL TO LEARN THE SPELL and TOO MANY
   SPELLS OF THAT LEVEL.
 - **The Loader's Dialogue and Journal tabs follow the sequel**: every conversation with the replies

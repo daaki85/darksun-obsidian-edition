@@ -59,7 +59,12 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+<<<<<<< HEAD
 **Changed: Wake of the Ravager's save and load pages as Shattered Lands'** (branch `claude/ravager-page-buttons`). The sequel's save and load window has Shattered Lands' PAGE 1 to PAGE 4 and QUICK buttons under EXIT (made from its EXIT in its own window, WIND 18500), the page shown greyed, in place of the "PAGE 2 / PGUP PGDN" label that overlapped the window's edge. As in Shattered Lands, a button shows its page even when empty (LOAD greyed), Enter does nothing on a row with no save, the save window can go on to QUICK, and the window opens on the page of 1 to 4 shown last. DSCLOG2's site 238 takes the clicks too; its label and mouse code are gone (16 bytes freed) (`playtest/logs/2026-11-29-ravager-page-buttons.md`).
+=======
+**Fixed: Wake of the Ravager's short notices pause no longer** (branch `claude/ravager-popup-pause`). Its message box (ONLY ACTIVE CHAR CAN CAST, NO PATH FROM HERE, a scroll's YOU LEARN THE SPELL) held the game for the options' MESSAGE DELAY, five seconds at first (two at the least); it now waits as briefly as Shattered Lands' own box, which counts 10,000 passes of its event loop and is gone in about 0.05 s: DSCLOG2's MSG_SHOWN waits 5 of the game's clock (52 ms). A click or a key still closes it at once. Measured in play: Shattered Lands' box on screen 0.08 s; the sequel's 0.22 s (the USE screen keeps it until its next picture), was 5 s (playtest/logs/2026-11-29-ravager-popup-pause.md).
+
+>>>>>>> 2847a86d (Wake of the Ravager: short notices as brief as Shattered Lands')
 **Changed** (branch `claude/squares-hidden-default`). The squares in reach start hidden: R in a fight shows them,
 and R again hides them, as before; the choice is still remembered (settings.json's `squares_shown`, now false
 when missing). The same in both games, in DOSBox and on the recompiled program (one Loader setting). The
