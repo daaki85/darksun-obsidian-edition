@@ -205,3 +205,23 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
 - **Where the sequel's memory is**: the program loads the game 66Eh paragraphs higher than DOSBox (DS
   4FF0h, DOSBox 4982h), so a fixed address such as the known-spells bitset (3F3DCh in DOSBox) is that
   much higher. Work it out from the data segment.
+- **The helpers' far-call tricks and the program** (2026-11-28, logs/2026-11-28-ravager-recompiled-parity.md): the
+  program lifts a `RET` or `RETF` as the routine's return to its caller. DSCLOG2's FAR_NEAR reached its near routine
+  by pushing the routine's offset and a RET, so the program returned instead and the sequel stopped at its first map
+  loop (`no function at C08C4`, then a stack overflow); it is now an indirect near call. SL's DSCLOG still goes into
+  its tail by a pushed address and RETF (TAIL_CALL, TAIL_GO): the program resumes there by its runtime, but **the
+  `ret` after each `call tail_go / dw X` stub and the tail's routines must be in the build's entry list**, or a
+  fight froze (no grid crosses, L, Tab and Enter dead) and the inventory crashed the program. Add the stubs' returns
+  (the listing's `call tail_go` offsets + 5, at B0100h) to `build/ds1o/misses.txt` after a helper change, and play a
+  fight and the inventory with the Loader attached (`converge_mod.sh` reaches neither). The code after a CALL inside
+  a function is not an entry: lifted as one, the fountain fight went astray (the program no longer notes those).
+- **The program's game clock in the sequel**: the AIL timer's own stack is in its code segment (SS = CS), and the
+  program dropped its BIOS-chain callback at 40A39h as "built on the stack", so 0:46Ch never moved: M never closed
+  the map, and the helper's timed keys stalled. darksun-recompiled's `note_miss` now drops a stack address only
+  when SS is DS. Check 0:46Ch advances (`ravdice.py`'s AGE line moves, or read it) after a program change.
+- **Recompiled and DOSBox played side by side** (the sequel from `ravager-after-ambush`, SL from `fountain-user`
+  and `pens-after-arena`): the same picture but for the pointer (compare 320x240 grabs row by row, a row up or down:
+  the two stretch 200 rows to 240 on different rows), the same keys (M, U, I, L, 5, 6, F5, F9, Tab, Enter, Escape),
+  the same log lines. `combat_log_open` in the Loader's settings carries L's choice from one run to the next, so
+  start both games with the same setting before comparing the log panel.
+- **`ravroute.py TX TY`** walks the sequel's leader over any distance by the live walk grid (press 6 first).
