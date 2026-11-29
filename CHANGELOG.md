@@ -67,6 +67,11 @@ keyboard's repeats, which DOSBox-X puts in the buffer: five flips on one turn in
 is one press now (`keywatch.KeyWatch.pressed`). **Docs**: the feature page, the player's guide, the Ravager
 page, the patch notes and the switch's label say so.
 
+**Fixed** (branch `claude/human-portrait-hems`, Codex's art). The human inventory and creation-screen paintings: both
+Rangers wear the original boots again from the cuff down (the trousers had been painted over them) and lose the
+pale green band across the chin, and the man's Preserver mantle hangs open behind his legs instead of
+a dark ragged panel between them. Both games. [Before and after](reports/inventory-portrait-hems/README.md)
+
 **Fixed: DSCLOG and DSCLOG2, a fight with the dice log attached** (branch `claude/ravager-dicelog-crash`). Since 28 November the helpers' labels ("Miss", a spell's name, put again by the timer) worked out their edge in EAX and ECX but kept only their low halves, under game code that does fixed-point sums in them: Wake of the Ravager's opening ambush with the Loader attached hung, died ("Illegal GRP4 Call"), printed "Stack overflow!" or wrote over the game's data and the helper by round 1-5. LABEL_STAMP now keeps all 32 bits (both games), and DSCLOG2's call into its tail (FAR_NEAR) gives back the call word a timer tick may change. Played: the ambush 8 rounds with the full dice log, 23 labels, no fault; Shattered Lands' ambush fought out the same way (playtest/logs/2026-11-29-ravager-dicelog-crash.md).
 
 **Fixed: the sequel's dice log names its monsters' powers** (branch `claude/ravager-dicelog-crash`). A thri-kreen's bite read "Mons305: lasts 5 rounds" (the sequel's own label for it); the powers are now named as Shattered Lands' are, by the effect they put on ("Paralysing attack"), matched by the effect's name since the sequel numbers its effects its own way.
