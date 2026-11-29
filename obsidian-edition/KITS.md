@@ -378,6 +378,8 @@ A psionicist starts with a club, bow and arrows, leather chest armour.
 | [Mind Warrior](#mind-warrior) | a [warrior's THAC0](#a-warriors-thac0) and expertise with its chosen weapon spec; a warrior's extra attacks | a fifth fewer PSP |
 | [Kineticist](#kineticist) | psychokinesis powers cost 2 PSP less | telepathy powers (the defence modes too) cost 2 PSP more |
 
+The USE screen's line under the pointer shows each power's cost with the kit's change, in both games.
+
 #### Mind Bender
 
 The 2 counts both to use a power and to keep it up each round, never below 1 (a

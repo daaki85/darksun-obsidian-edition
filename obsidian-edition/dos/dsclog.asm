@@ -7572,6 +7572,29 @@ probe_psp_table:
         pop bx
         iret
 
+; PSP_HOVER (site PSP_HOVER_SITE): "mov al,es:[bx+1]" (890A1h; 5 bytes) where the USE screen's line under the
+; pointer reads a power's PSP (BX its row, the power x 8): the kit's cost for the character on show
+; (PP_SHOWN_MEMBER, KIT_PSP_OF), as a use takes it (PROBE_PSP_TABLE's), not the table's. Others but AH kept
+; (the game's "mov ah,0" next).
+psp_hover:
+        push bx
+        push cx
+        push es
+        movzx cx, byte [es:bx + 1]
+        shr bx, 3
+        push bx
+        call pp_shown_member
+        mov ax, bx
+        shr ax, 1
+        pop bx
+        call psi_kit
+        xchg ax, cx             ; (CL the kit, AX the cost)
+        call kit_psp_of
+        pop es
+        pop cx
+        pop bx
+        iret
+
 ; PROBE_PSP_DEFENCE: INT VEC_PSP_DEFENCE replaces "sub es:[bx+2],ax" (4 bytes: INT + 2 NOPs;
 ; DSUN.EXE 5D820h) where a creature (ES:BX its record, [BP-6] its number) pays AX for the psionic
 ; defence it raises: the kit's (KIT_PSP_OF; the defences are all telepathy), then taken off.
@@ -20060,6 +20083,7 @@ GATHER_SITE equ NS_IMAGE + 55   ; 1DFE8h: the party put in one figure, at a figh
 FORMATION_SITE equ NS_IMAGE + 138  ; 20C8Ch: the party walking in formation, a member's goal chosen (FORMATION_SITE)
 FORMATION_IN_SITE equ NS_IMAGE + 139 ; 206C5h: the creatures' moves and the formation, as they start (FORMATION_IN)
 FORMATION_OUT_SITE equ NS_IMAGE + 140 ; 20CDFh: ... as they end (FORMATION_OUT)
+PSP_HOVER_SITE equ NS_IMAGE + 141 ; 890A1h: the USE screen's line under the pointer, a power's PSP (PSP_HOVER)
 FLIP_SITE equ NS_IMAGE + 56     ; 14444h: the game's flip of its two screens, the new one about to show (FLIP_SITE)
 WW_SITE   equ NS_IMAGE + 57     ; 7617Dh: a one-target spell's damage starting (WW_GATE)
 ENL_SITE  equ NS_IMAGE + 58     ; 7C246h: a melee hit's damage made bigger by Enlarge (ENL_SITE)
@@ -20269,6 +20293,7 @@ site_tab:
         site FORMATION_SITE, formation_site
         site FORMATION_IN_SITE, formation_in
         site FORMATION_OUT_SITE, formation_out
+        site PSP_HOVER_SITE, psp_hover
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.

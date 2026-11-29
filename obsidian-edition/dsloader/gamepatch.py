@@ -270,6 +270,7 @@ MS_SPEND_SITE = NS_IMAGE + 132  # (a multi-shot cast cancelled after a shot spen
 # (the party walking in formation: the squares under a creature standing between squares taken, so no
 # member is drawn into it: DSCLOG's FORMATION_SITE, FORMATION_IN, FORMATION_OUT; 133-137 held for other work)
 FORMATION_SITE, FORMATION_IN_SITE, FORMATION_OUT_SITE = NS_IMAGE + 138, NS_IMAGE + 139, NS_IMAGE + 140
+PSP_HOVER_SITE = NS_IMAGE + 141  # (the USE screen's line under the pointer, a power's PSP: DSCLOG's PSP_HOVER)
 
 
 def _site(number: int, length: int) -> bytes:
@@ -1212,6 +1213,8 @@ PATCHES = (
     Patch("psp_use", 0x5CBE7, bytes.fromhex("0bff7d0233ff"), _interrupt(VEC_PSP_USE, 6)),
     Patch("psp_can_use", 0x5CAA3, bytes.fromhex("268a870100"), _interrupt(VEC_PSP_TABLE, 5)),
     Patch("psp_failed", 0x5CCA2, bytes.fromhex("268a870100"), _interrupt(VEC_PSP_TABLE, 5)),
+    # ... and shown under the pointer on the USE screen (its line's PSP: the kit's for the character on show)
+    Patch("psp_hover", 0x890A1, bytes.fromhex("268a870100"), _site(PSP_HOVER_SITE, 5)),
     Patch("psp_defence", 0x5D820, bytes.fromhex("26294702"), _interrupt(VEC_PSP_DEFENCE, 4)),
     # a cure's healing (the spells' own handler, as it goes to be healed): a Healer's and a
     # Lifebinder's (kits.cure_bonus, kits.cure_die)

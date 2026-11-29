@@ -595,7 +595,8 @@ class KitTests(unittest.TestCase):
            ((7, 9, 12), 8, 0x40, "own"), ((9, 7), 8, 0x40, None), ((12,), 1, 0xFF, None)]
 
     def test_psp_cost(self):
-        """PSP_TABLE's AL (the powers' table, 3 bytes a power, BX the power x 3), PSP_KEEP's and PSP_KEEP_DX's
+        """PSP_TABLE's AL (the powers' table, 3 bytes a power, BX the power x 3), PSP_HOVER's (the character on
+        show's, USE_WHO), PSP_KEEP's and PSP_KEEP_DX's
         (63h none kept), PSP_USE's DI (no less than 0) and PSP_DEFENCE's cost (telepathy) are kits.psp_cost
         for each psionicist kit, every power and cost, the party member under the open sky or a roof
         (KIT_OUTDOORS) or a foe; a thri-kreen of the games' own party with a psionicist class is a
@@ -620,6 +621,10 @@ class KitTests(unittest.TestCase):
                                 got = self.run_int("psp_table", es=self.POWERS, ebx=power * 3, esi=member, eax=0xAB00)
                                 self.assertEqual(got["eax"] & 0xFFFF, 0xAB00 | want)
                                 self.assertEqual(got["ebx"] & 0xFFFF, power * 3)
+                                if member < 4:  # (PSP_HOVER: the USE screen's line, the character on show's)
+                                    self.mu.mem_write((GDS - (0x47E0 - 0x3E71)) * 16 + 0xB44, struct.pack("<H", member))
+                                    got = self.run_int("psp_hover", es=self.POWERS, ebx=power * 3, eax=0xAB00)
+                                    self.assertEqual((got["eax"] & 0xFF, got["ebx"] & 0xFFFF), (want, power * 3))
                                 keep = cost if cost == 0x63 else want
                                 self.assertEqual(self.run_int("psp_keep", es=self.POWERS, ebx=power * 3, esi=member)["eax"] & 0xFF, keep)
                                 self.assertEqual(self.run_int("psp_keep_dx", es=self.POWERS, ebx=power * 3, edx=member, esi=9)["eax"] & 0xFF, keep)
