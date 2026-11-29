@@ -160,10 +160,13 @@ class NamesTests(unittest.TestCase):
 class ObjectTests(unittest.TestCase):
     def test_picture_mapped(self):
         sl_palette = [(0, 0, 0)] * 256
-        sl_palette[5], sl_palette[6] = (250, 0, 0), (0, 0, 250)
+        sl_palette[50], sl_palette[60] = (250, 0, 0), (0, 0, 250)
         stable = [(40, (255, 10, 10)), (41, (10, 10, 255))]
-        out = icons.decode(ravitems.picture(icons.encode([[0, 5], [6, None]]), sl_palette, stable))
+        out = icons.decode(ravitems.picture(icons.encode([[0, 50], [60, None]]), sl_palette, stable))
         self.assertEqual(out, [[0, 40], [41, None]])
+        # (the colours Shattered Lands cycles: the sequel's of the same colour, so a magic item still shines)
+        out = icons.decode(ravitems.picture(icons.encode([[1, 6, 11, 240]]), sl_palette, stable))
+        self.assertEqual(out, [[11, 6, 24, 16]])
 
     def test_item_records(self):
         recs, end = dataitems.records(ravitems.item_records(22427, 2000, b"t" * 15, 102, 258, 0))

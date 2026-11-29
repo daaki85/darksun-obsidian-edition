@@ -1,0 +1,151 @@
+"""Magic items glowing alike in both games (the user's ask, 2026-11-29: every magic item of Wake of the Ravager
+shining as Shattered Lands' do, and an item both games have shining in the same colour in each).
+
+After ravshine's and ravicons' steps, in the Loader's copy of OBJEX.GFF:
+
+- MATCHED: the sequel's objects Shattered Lands' magic items cross into (ITEMS.BIN's pairs as the transfer
+  gives them: ravtransfer.loader_pairs) shine in the colour the Shattered Lands item does (ravshine.COLOUR:
+  the sequel's two blues are one), their cycled pixels moved to that colour's run at the same place along it
+  (ravshine.rerun), and given a shine (ravicons.shine) if they have fewer than SHINE_LEAST. Most are the
+  sequel's own items too (its Mace +2, Gythka +3, Dragonsbane, Chatchka +1, the magic arrows, Sling +2,
+  rings, gloves and the cloak SL's Living Cloak becomes), so the same item glows alike wherever it is found.
+- WEAK: every other magic item of the sequel (a plus or a power) whose picture has a cycled pixel or two but
+  fewer than SHINE_LEAST, a glint too small to see, is given a shine in its own run, as icons.SHINE does for
+  Shattered Lands' own (the Cahulaks +3, Bloodletter, the Helm of Domination, Promere's Armor...).
+
+A picture is changed only when every object showing it is magic (none of the game's is shared with a plain
+item), in place, so saved games glow too. What Shattered Lands' items the transfer makes objects of (the
+sequel lacks them) keep their shine by ravitems.picture. Potions, fruit, doors and other things (TYPES_LEFT)
+are left as the game has them, as in Shattered Lands; so are spellbooks and scrolls (all their pictures already
+shine or lie still, as Shattered Lands' do). Nothing from either game is in the repository: read from the
+player's own files.
+"""
+
+import collections
+import os
+import struct
+from typing import Dict, Iterable, Optional, Tuple
+
+from . import dataitems, gff, icons, ravicons, ravshine
+
+SKIP = "shine_match"
+TYPES_LEFT = frozenset((9, 41, 50))  # (the sequel's potions, fruit and like things; doors; scenery)
+SHINE_LEAST = ravicons.SHINE_LEAST
+
+
+def _records(objects: gff.Chunks) -> Dict[int, bytes]:
+    out = {}
+    for (kind, n), data in objects.items():
+        if kind != "RDFF":
+            continue
+        try:
+            recs, _ = dataitems.records(data)
+        except (ValueError, struct.error):
+            continue
+        if recs and recs[0].kind == dataitems.ITEM and len(recs[0].data) > 0x16:
+            out[n] = recs[0].data
+    return out
+
+
+def _users(objects: gff.Chunks) -> Dict[int, list]:
+    out: Dict[int, list] = collections.defaultdict(list)
+    for (kind, n), rec in objects.items():
+        if kind == "OJFF" and len(rec) >= icons.OJFF_ICON + 2:
+            out[struct.unpack_from("<H", rec, icons.OJFF_ICON)[0]].append(n)
+    return out
+
+
+def matched(rows, run: Tuple[int, ...], palette):
+    """A sequel picture's ROWS shining in RUN's colour: its cycled pixels moved to RUN if they are of another
+    colour, and a shine given if fewer than SHINE_LEAST."""
+    own = ravshine.run_of(rows)
+    if own is None or ravshine.COLOUR[own] != ravshine.COLOUR[run]:
+        return ravicons.shine(ravshine.rerun(rows, run), run, palette)
+    return ravicons.shine(rows, own, palette)  # (the same colour: its own blue kept)
+
+
+def chunks(objects: gff.Chunks, palette, sl_runs: Optional[Dict[int, Iterable[Tuple[int, ...]]]] = None) -> gff.Chunks:
+    """The BMP chunks to change in OBJECTS (the copy's, the steps before this one's in it), PALETTE the
+    sequel's: SL_RUNS (each sequel object a Shattered Lands magic item crosses into, the runs those items
+    shine in: from_files) MATCHED, the rest WEAK."""
+    from . import sequelicons
+    from .ravitems import sequel_magic
+    records = _records(objects)
+    magic = {n for n, r in records.items() if sequel_magic(r)
+             and struct.unpack_from("<H", r, 0x0A)[0] not in TYPES_LEFT}
+    users = _users(objects)
+    out: gff.Chunks = {}
+    done = set()
+
+    def picture(obj):
+        rec = objects.get(("OJFF", obj))
+        if rec is None or len(rec) < icons.OJFF_ICON + 2:
+            return None
+        icon = struct.unpack_from("<H", rec, icons.OJFF_ICON)[0]
+        if ("BMP ", icon) not in objects or not set(users[icon]) <= magic:
+            return None  # (no picture, or one a plain item shows too)
+        return icon
+
+    wanted: Dict[int, list] = collections.defaultdict(list)
+    for obj, runs in (sl_runs or {}).items():
+        icon = picture(obj) if obj in magic else None
+        if icon is not None:
+            wanted[icon] += runs
+    for icon, runs in sorted(wanted.items()):
+        if len({ravshine.COLOUR[r] for r in runs}) != 1:
+            continue  # (Shattered Lands items of two colours in one picture: left as it is)
+        run = runs[0]
+        rows = sequelicons.decode(objects[("BMP ", icon)])
+        new = matched(rows, run, palette)
+        done.add(icon)
+        if new != rows:
+            out[("BMP ", icon)] = icons.encode(new)
+    for obj in sorted(magic):
+        icon = picture(obj)
+        if icon is None or icon in done:
+            continue
+        done.add(icon)
+        rows = sequelicons.decode(objects[("BMP ", icon)])
+        if 0 < ravshine.cycled(rows) < SHINE_LEAST:
+            out[("BMP ", icon)] = icons.encode(ravicons.shine(rows, ravshine.run_of(rows), palette))
+    return out
+
+
+def sl_runs(sl_objects: gff.Chunks, pairs: Dict[int, int]) -> Dict[int, list]:
+    """Each sequel object of PAIRS (Shattered Lands object -> the sequel's), the sequel runs of the colours its
+    Shattered Lands magic items shine in (SL_OBJECTS: SEGOBJEX.GFF's with the Loader's own, icons.new_chunks);
+    an item lying still in Shattered Lands left out."""
+    from .ravitems import _first_record, sl_magic
+    out: Dict[int, list] = collections.defaultdict(list)
+    for sl, w in sorted(pairs.items()):
+        rec, oj = _first_record(sl_objects, sl), sl_objects.get(("OJFF", sl))
+        if rec is None or oj is None or not sl_magic(rec):
+            continue
+        bmp = sl_objects.get(("BMP ", struct.unpack_from("<H", oj, icons.OJFF_ICON)[0]))
+        run = ravshine.sl_run(icons.decode(bmp)) if bmp else None
+        if run is not None:
+            out[w].append(run)
+    return dict(out)
+
+
+def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str) -> gff.Chunks:
+    """chunks() from the sequel in SEQUEL_DIR (its RESOURCE.GFF's palette, ITEMS.BIN) and the Shattered Lands
+    in SL_DIR (None: WEAK alone)."""
+    from . import art, itemtables, ravager, ravtransfer
+
+    def read(path):
+        with open(path, "rb") as f:
+            return gff.read_gff(f.read())
+    palette = art.palette_colours(read(os.path.join(sequel_dir, ravager.RESOURCE_FILE))[("PAL ", 1000)])
+    if not sl_dir:
+        return chunks(objects, palette)
+    sl_objects = read(os.path.join(sl_dir, icons.OBJECTS_FILE))
+    sl_objects.update(icons.new_chunks(sl_objects))
+    gpl = read(os.path.join(sl_dir, "GPLDATA.GFF"))
+    sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
+    with open(os.path.join(sequel_dir, "ITEMS.BIN"), "rb") as f:
+        counterparts = ravtransfer.counterparts(f.read())
+    sequel = ravtransfer.Sequel(counterparts, objects)
+    table = ravager.mod_types_table(ravager.materialled_table(objects[ravager.TYPES_CHUNK]))
+    pairs, _ = ravtransfer.loader_pairs(sequel, sl_objects, sl_table, table)
+    return chunks(objects, palette, sl_runs(sl_objects, pairs))

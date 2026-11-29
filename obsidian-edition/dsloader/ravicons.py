@@ -11,15 +11,17 @@ and these to change:
   object (El's Drinker, El's Shield, the Quicksilver Glove, the Silver Necklace and three rings). Each
   takes Shattered Lands' picture (Swap.source: a picture of SEGOBJEX.GFF, the Loader's own SL pictures,
   icons.new_chunks, among them), each colour the nearest of the sequel's stable ones as ravitems.picture,
-  but for a magic item's colours that both games cycle (1-31, the same five runs: ravshine), which stay
-  so SL's shimmer stays (a plain item's are made still: the Bracers of Defense's on the plain Bracer). The Twohand Sword
+  but for a magic item's colours that Shattered Lands cycles, each the colour at the same place along the
+  item's run (ravshine.sequel_colour), so SL's shimmer stays (a plain item's are made still: the Bracers of
+  Defense's on the plain Bracer; SL's still greys 16-31, which the sequel cycles, take stable ones). The Twohand Sword
   (LONGER) is the sequel's own, its blade three steps longer, as Shattered Lands shows it
   (sequelicons.SHAPES, the user's ask, 2026-11-25).
 - Magic items (Swap.run): a swapped picture of an item with a plus or a power that has fewer than
   SHINE_LEAST pixels in a cycled run is given a shine as ravshine's (every other pixel of its brightest
   SHINE_SHADES shades, more till SHINE_PIXELS shine, in the run): the run the sequel's own picture had
   (so the violet and green ones still tell apart), else as Shattered Lands' (icons.SHINE): weapons in
-  the fire's, armour and worn things the water's.
+  the fire's, armour and worn things the water's; Shattered Lands' heirlooms and the spells' weapons in
+  their Shattered Lands colour (the same item glows alike in both games: the user's, 2026-11-29).
 - REDRAWN (11): pictures of things Shattered Lands has none of that clash with its style (Life Stealer,
   three pants, three hats, three sandals, the Stalker Cloak), redrawn for the mod (DRAWN_FILE: the mod's
   own art, in the sequel's palette numbers; Life Stealer's and the cloak's in cycled greens and blues, so
@@ -65,8 +67,8 @@ SWAPS: Tuple[Swap, ...] = (
     Swap(2307, "Bow", 2121),
     Swap(919, "Pick", 2396),
     Swap(2033, "El's Drinker", 2134, FIRE),
-    Swap(2041, "Flameblade (the spell's)", 2370),
-    Swap(2244, "Shillelagh (the spell's)", 2371),
+    Swap(2041, "Flameblade (the spell's)", 2370, FIRE),  # (both burning whole, as Shattered Lands')
+    Swap(2244, "Shillelagh (the spell's)", 2371, FIRE),
     Swap(2308, "Javelin", "mod:Javelin"),
     Swap(2312, "Javelin +2", "mod:Javelin +1", FIRE),
     Swap(2036, "Javelin of lightning", "mod:Javelin +1", FIRE),
@@ -97,7 +99,7 @@ SWAPS: Tuple[Swap, ...] = (
     Swap(2159, "Shield +1", 2378, FIRE),
     Swap(2163, "Shield +3", 2378, BLUE),
     Swap(3950, "El's Shield", 2087, BLUE),
-    Swap(2158, "Helm +1 (SL's Helm of Might crosses into it)", 2173, WATER),
+    Swap(2158, "Helm +1 (SL's Helm of Might's picture)", 2173, WATER),
     Swap(3946, "Helm +3", 2380, WATER),
     Swap(2241, "Bracer", "mod:Bracers of Defense"),
     Swap(2343, "Bracer +3", "mod:Bracers of Defense", BLUE),
@@ -109,7 +111,7 @@ SWAPS: Tuple[Swap, ...] = (
     Swap(2102, "Boots", 2388),
     Swap(2303, "Boots (violet)", 2388),
     Swap(2304, "Boots (green)", 2388),
-    Swap(3932, "Gloves (the Quicksilver Glove)", 2150, WATER),
+    Swap(3932, "Gloves (the Quicksilver Glove)", 2150, GREEN),
     Swap(1275, "Gloves +3 (ravshine's 680)", 2150, WATER),
     # other things
     Swap(1596, "One-use Scroll", 2256),
@@ -118,10 +120,10 @@ SWAPS: Tuple[Swap, ...] = (
     Swap(816, "Bag", 530),
     Swap(3785, "Bag", 599),
     Swap(3786, "Bag", 599),
-    # SL's heirlooms that cross into a sequel object (ITEMS.BIN), as SL shows them (icons.SHINE: water)
+    # SL's heirlooms that cross into a sequel object (ITEMS.BIN), as SL shows them, in its colour
     Swap(3935, "Necklace (SL's Silver Necklace, ravshine's 31209)", 2107, WATER),
-    Swap(3939, "Ring (SL's Ring of Insight)", 2145, WATER),
-    Swap(3938, "Ring (SL's Wind Ring)", 2116, WATER),
+    Swap(3939, "Ring (SL's Ring of Insight)", 2145, FIRE),
+    Swap(3938, "Ring (SL's Wind Ring)", 2116, FIRE),
     Swap(3940, "Ring (SL's El's Ring)", 769, WATER),
 )
 
@@ -140,17 +142,21 @@ def drawn(path: str = DRAWN_FILE) -> Dict[int, icons.Rows]:
     return out
 
 
-def in_sequel(rows: icons.Rows, sl_palette, stable, still: bool) -> icons.Rows:
-    """Shattered Lands' ROWS in the sequel's colours: the cycled ones kept (unless STILL), the rest the
-    nearest of STABLE's (ravitems.stable_colours) by SL_PALETTE's colour."""
+def in_sequel(rows: icons.Rows, sl_palette, stable, run: Optional[Tuple[int, ...]] = None) -> icons.Rows:
+    """Shattered Lands' ROWS in the sequel's colours: those Shattered Lands cycles at the same place along
+    RUN (a magic item's; ravshine.sequel_colour), the rest (all, with no RUN: a plain item lies still) the
+    nearest of STABLE's (ravitems.stable_colours) by SL_PALETTE's colour. (Shattered Lands' 16-31 are
+    still greys, which the sequel cycles: kept as they were, El's Shield, the bracers, gloves and the
+    necklace flickered fire and water all over till 2026-11-29.)"""
     cache: Dict[int, int] = {}
 
     def nearest(p):
-        if p is None or p == 0 or (p in ravshine.CYCLED and not still):
+        if p is None or p == 0:
             return p
         if p not in cache:
-            rgb = sl_palette[p]
-            cache[p] = min(stable, key=lambda e: sum((a - b) ** 2 for a, b in zip(e[1], rgb)))[0]
+            rgb, cycled = sl_palette[p], ravshine.sequel_colour(p, run) if run else None
+            cache[p] = cycled if cycled is not None else \
+                min(stable, key=lambda e: sum((a - b) ** 2 for a, b in zip(e[1], rgb)))[0]
         return cache[p]
     return [[nearest(p) for p in r] for r in rows]
 
@@ -208,7 +214,7 @@ def chunks(objects: gff.Chunks, sl_pictures: Optional[Dict[Source, icons.Rows]] 
         if s.source == LONGER:
             rows = sequelicons.SHAPES["great sword"](sequelicons.decode(objects[("BMP ", s.picture)]))
         elif s.source in sl_pictures:
-            rows = in_sequel(sl_pictures[s.source], sl_palette, stable, s.run is None)
+            rows = in_sequel(sl_pictures[s.source], sl_palette, stable, s.run)
         else:
             continue
         if s.run is not None:

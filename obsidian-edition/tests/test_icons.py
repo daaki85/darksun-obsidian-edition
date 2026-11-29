@@ -187,8 +187,10 @@ class CopyTests(unittest.TestCase):
         chunks[("BMP ", 40)] = plain
         new = icons.new_chunks(chunks)
         copies = sum(1 for k in new if k[0] == "BMP " and k[1] >= icons.BOX_SMALL and k[1] < icons.BOX_SMALL + len(icons.BOX_TALL))
+        shone = {obj for _, obj, _, _ in icons.SHINE if ("OJFF", obj) in chunks}  # (the Necklace: SHINE's too)
+        self.assertEqual(shone, {31011})
+        new.pop(("BMP ", 40))  # (... its own picture, here the plain one's, made to shine)
         self.assertEqual(len(new), 3 * len(icons.ICONS) + copies)  # (and the item box's copies of the tall ones)
-        self.assertNotIn(("BMP ", 40), new)  # (the plain picture kept)
         for name, number, obj, icon, _ in icons.ICONS:
             self.assertEqual(struct.unpack_from("<H", new[("OJFF", obj)], icons.OJFF_ICON)[0], icon)
             self.assertEqual(new.get(("BMP ", obj)), chunks.get(("BMP ", 0x10000 - number)))
