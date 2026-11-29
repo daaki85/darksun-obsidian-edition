@@ -835,7 +835,7 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   a class again** (fighter): to see a race with no class, click the portrait, then the class off (250,29).
   The thri-kreen's no-class key is its one painting, not the stock standing figure, in both games
   (logs/2026-11-29-thri-kreen-portrait.md): from NEW's human man, 13 portrait clicks reach the female
-  thri-kreen (the last figure; SL's NEW shows her as a fighter too), then 252,29 takes Fighter off.
+  thri-kreen (the last figure; SL's NEW shows her as a fighter too), then 252,29 takes Fighter off. At a native 320 × 200 window the sequel places the 79 × 95 painting at (11, 13). [Folded-arm pixel check](logs/2026-11-29-thri-kreen-arms.md)
 - **The figure at the top** wears the class's outfit (logs/2026-11-27-creation-figure-outfits.md):
   in the sequel from the screen's first draw too (CR_HP draws it again once a new character's class is set,
   2026-11-29). **After DONE the sequel leaves its creation pointers (DS:1429h, 142Dh) on the member made** (its
