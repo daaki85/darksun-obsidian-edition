@@ -253,6 +253,9 @@ map position. Nothing is built for it yet.
 - Wake of the Ravager, Mines 2. The western storeroom contains barrels, sacks and jars. No usable drinking-water source was identified there. [Storage room and railheads](logs/2026-11-28-ravager-mines2-rail-and-storage.md)
 - Wake of the Ravager, Mines 1 and Under Tyr. The furniture rooms contain barrels, storage jars and a small vase. These room checks identified no usable drinking-water source. [Maps and DOSBox checks](logs/2026-11-28-ravager-mines1-and-under-tyr.md)
 - Wake of the Ravager, Mosaic (3Ch), museum display room and Fletch’s bookcase. No water source identified during the [bust puzzle visit](logs/2026-11-27-ravager-mosaic-museum.md).
+- Wake of the Ravager, Tyr (2026-11-29, logs/2026-11-28-ravager-recompiled-parity.md): **Acar's mansion** (the
+  north-west, door at world ~620, 440) has goblets and jugs painted on the long dining table; **Boric's office**
+  (the north-west-most building) has a stack of barrels and pots by its inner wall. None looked at.
 - Wake of the Ravager, the first scene in Tyr (the street at the start): a red pot and a jug on the
   table of the room to the west; not looked at (2026-11-22, logs/2026-11-22-ravager-transfer-items.md).
 - Wake of the Ravager, Tyr (2026-11-25, logs/2026-11-25-ravager-shops-scrolls.md): **Uhubito's caravan
