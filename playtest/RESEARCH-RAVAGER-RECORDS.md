@@ -745,3 +745,21 @@ type's place on the body: the type's +5, 1 the chest, 3 the arms, 0Ah the legs, 
 class_gear, which leaves kit-forbidden armour behind. The creation screen's KITS (232,138), NO KIT (250,106) and the
 kit rows (250,114 / 122 / 130); a class at x 255 (FIGHTER y 29, GLADIATOR 37, THIEF 69); NEW on a slot's right-click
 menu 40 to the right of the click; DROP (140,129) and YES (140,117) on a member's.
+
+**Every kit made in both games (2026-11-28, [logs/2026-11-28-kits-both-games.md](logs/2026-11-28-kits-both-games.md))**:
+`kitsweep.py` (Shattered Lands) and `ravkitsweep.py` (the sequel) make `kitspecs.py`'s 37 characters by script,
+keeping each one's creation screen, View Character, inventory and Effects shots. What it taught:
+- **`ravstart.sh` kills no older DOSBox**: kill each one by pid (`pgrep -x dosbox`) before every start, or the
+  tools attach to the newest of a pile. Export `DISPLAY=:55` in every script step; an Xvfb that stops answering
+  (`xdotool` hangs) is killed by pid and started again by hand, then the game reloaded.
+- **NEW on the roster's right-click menu is at a different spot for each slot**: slot 1 (70,56) NEW (110,57),
+  ADD (110,69); slot 2 (120,56) NEW (160,57); slot 3 (70,127) NEW (105,117), ADD (105,129); slot 4 (120,127)
+  NEW (157,117), ADD (157,129). A lower slot's menu opens upwards, so a click 1 row down is ADD. `ravkitsweep.py`'s
+  SWEEP_SLOT picks one.
+- **The far heap (`dosmem.py`) after each character made** shows a leak at once: it must come back to the same
+  size (183 KB here) after the creation screen closes. A pop-up asked while the creation screen is still open (the
+  psionic powers, at CR_PICKS) kept 24 KB, and the fourth character closed the game ("Failed to open window").
+- **DOSBox dying with no message at the opening talk** (the dice log's next read: "Input/output error") was a
+  DSCLOG2 handler in the segment ending "jmp ms_flags", a label of the tail (THE IMAGE'S PARTS): nasm assembles
+  the tail's offset and the game runs whatever is there. Bisect such a death with `RAV_SKIP=name` (one patch off a
+  run); `tests/test_dsclog2_room.py` now fails on any jump or call into another part.

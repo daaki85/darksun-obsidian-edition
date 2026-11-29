@@ -841,3 +841,7 @@ flock waited until it was killed (logs/2026-11-21-ravager-creation-hp.md). Start
 - **2026-11-21**: DOSBox-X's unchecked items played: the start script's settings turned back for an
   autosave (the dice log restarted); Entangle's box over the party; a killed DOSBox-X's memory file
   left in /dev/shm (logs/2026-11-21-dosbox-x-unchecked.md).
+- **2026-11-28/29**: the kit sweep in both games: the sequel's fourth character made closed the game (a pop-up
+  asked with the creation screen open kept 24 KB of the far heap each time), and a new Wanderer handler in DSCLOG2's
+  segment jumped to a tail label, so DOSBox died at the opening talk; found by RAV_SKIP runs, a day's bisecting
+  (logs/2026-11-28-kits-both-games.md).

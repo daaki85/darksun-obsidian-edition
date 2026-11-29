@@ -603,8 +603,9 @@ button and KIT page, in the sequel's own letters, and a human with no kit is ask
 DUAL on the same menu. There a kit chosen goes with the character as it does here, a Battle
 Mage's, Arcanist's or Mind Warrior's hit points and PSP rolled again as its kit is chosen or taken
 back (and its range of hit points the kit's, for a click on CON and on EDIT); what the sequel
-doesn't do yet: the Elementalist's second sphere, and EDIT giving a kit back after its classes are
-changed and changed back ([Wake of the Ravager](RAVAGER.md)).
+doesn't do yet: EDIT giving a kit back after its classes are changed and changed back
+([Wake of the Ravager](RAVAGER.md)). The Elementalist's second sphere is chosen there as here (below:
+since 2026-11-28).
 
 The Healer is a water cleric's: its row is greyed unless WATER is the sphere
 marked (take back the game's AIR and mark WATER, then open KITS). Taking WATER
@@ -800,7 +801,7 @@ thief skills, movement and initiative.
 | Justifier | whole: its own slots and casting level |
 | Seeker | whole: its own slots, casting level and sphere's weapons |
 | Swashbuckler, Assassin | whole |
-| Shinobi | in part, all but a line on a screen: its gear, its wizard slots, its own spells learnt (level ups, scrolls, a new character's) and cast at its thief level less 5; not its READ LANG. line on the Effects screen |
+| Shinobi | whole: its gear, its wizard slots, its own spells learnt (level ups, scrolls, a new character's) and cast at its thief level less 5, its READ LANG. line on the Effects screen |
 | Scholar | whole: one more spell at each preserver level up and, made new, one more for each preserver level; its THAC0 1 worse |
 | Arcanist | whole: its spells a level higher, its d3 hit die at creation and a level up (1 a level past 10th) |
 | Battle Mage | whole: its THAC0, expertise, weapons, leather, one slot fewer, its d6 hit die at creation and a level up (2 a level past 10th), casting after a hit |
@@ -809,7 +810,7 @@ thief skills, movement and initiative.
 | Crusader | whole: its THAC0, expertise and one slot fewer |
 | Grove Warden | whole |
 | Lifebinder | whole: blunt weapons only, cures a die more, no harming spells |
-| Wanderer | in part: +3 saves against fire and cold, AC 1 worse; not half damage from them |
+| Wanderer | whole: +3 saves against fire and cold, half the damage of a spell all fire or all cold, AC 1 worse |
 | Mind Bender, Kineticist, Titan Mind | whole: their PSP costs |
 | Mind Warrior | whole: its THAC0, expertise, and a fifth fewer PSP at creation and a level up |
 | Battle Dancer, Shadowblade, Military Scout, Ghetto Fighter, Wayfinder | whole |

@@ -358,8 +358,8 @@ STOCK_INTERVAL = 1.0  # (seconds between looks for a saved game's sellers withou
 # list, no slot), by weapon kind (specialize.KINDS) in the order tried, each a material the classes may use
 # (restrict.usable): club (type 29, wood), mace (67, bone), dagger (72, obsidian), quarterstaff (85),
 # chatkcha (25, obsidian), sling (93), and for a weapon spec long sword (73, obsidian), axe (48, obsidian),
-# great axe (51), pick (79, stone), polearm (80), gythka (52), cahulaks (24); no short sword (the sequel has
-# none of its own) and no bow (a Battle Dancer has a sling: no arrows made). Its leather ("Armor", of leather:
+# great axe (51), pick (79, stone), polearm (80), gythka (52), cahulaks (24), bow (18: a Battle Dancer's, with the
+# sequel's Arrows: rav_arrows); no short sword (the sequel has none of its own). Its leather ("Armor", of leather:
 # type 32 for the chest, 3 the arms, 64 the legs; its armour types come in fives, 1-5 worn on the arms, 30-34
 # on the chest, 62-66 on the legs, as a new fighter wears them), and a cloak (type 28, object 1615) for the kits
 # that hide. An item's name number is its line in RESOURCE.GFF's TEXT 1000 counted from 1.
@@ -381,7 +381,15 @@ RAV_PLAIN: Dict[int, Tuple[Tuple[int, bytes], ...]] = {
     9: ((80, _rav_item("a2fd00000f2707000f27500000000000000004ff190000")),),   # polearm (606)
     10: ((52, _rav_item("99fd00000f2706000f27340000000000000004ff160000")),),  # gythka (615)
     11: ((24, _rav_item("9dfd00000f2701000f27180000000000000004ff310000")),),  # cahulaks (611)
+    13: ((18, _rav_item("44fd00000f271e000f27120000000000000004ff340000")),),  # bow (700): a Battle Dancer's
 }
+
+
+def rav_arrows(template: bytes) -> bytes:
+    """weaponchoice.arrows' for the sequel: its own Arrows (object 701, 24 of them: ravarrows.PLAIN_ARROWS), the
+    bow's mate in a Battle Dancer's starting gear (startgear), as Shattered Lands gives it."""
+    from . import ravarrows
+    return ravarrows.PLAIN_ARROWS
 RAV_LEATHER = ((game.EQUIP_SLOTS.index("chest"), _rav_item("d6fc00000f2718000f27200000000000000004ff450000")),
                (game.EQUIP_SLOTS.index("arm"), _rav_item("d1fc00000f2714000f27030000000000000004ff450000")),
                (game.EQUIP_SLOTS.index("legs"), _rav_item("ccfc00000f2714000f27400000000000000004ff450000")))
@@ -470,7 +478,8 @@ def rav_book(spell: int, price: int) -> bytes:
 def rav_items() -> Dict[object, Dict[str, object]]:
     """The modules' names rebound for looting and selling in the sequel (apply_layout), and for fuller
     starting gear (startgear's items: the sequel's)."""
-    from . import defilerscrolls, icons, itemgate, itemwatch, locks, loot, pickpocket, ring, startgear, stuckwalk
+    from . import defilerscrolls, icons, itemgate, itemwatch, locks, loot, pickpocket, ring, startgear, stuckwalk, \
+        weaponchoice
     words = {"FREE_THINGS": RAV_FREE_THINGS, "THINGS_USED": RAV_THINGS_USED, "FREE_ITEMS": RAV_FREE_ITEMS}
     return {ring: dict(words), itemgate: dict(words),
             # (a lock failed: the map things' object numbers and places, SL's 6694h + 1Ah and 669Dh, 32 bytes
@@ -487,6 +496,7 @@ def rav_items() -> Dict[object, Dict[str, object]]:
             icons: {"fit": lambda gd, item: None},
             startgear: {"LEATHER": RAV_LEATHER, "CLOAK": RAV_CLOAK, "_weapon": rav_weapon,
                         "HANDS": game.WEAPON_HANDS},
+            weaponchoice: {"arrows": rav_arrows},
             itemwatch: {"USED_UP": RAV_USED_UP, "SPELL_MADE": RAV_SPELL_MADE, "BROKEN": RAV_BROKEN},
             defilerscrolls: {"DEFILER_OBJECTS": RAV_DEFILER_OBJECTS, "SCROLL_OBJECT": RAV_BOOK_OBJECT,
                              "WIZARD_SPELLS": range(0, ravager.RAV_WIZARD_LAST + 1), "MOST_LEVEL": 9,

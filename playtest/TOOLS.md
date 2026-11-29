@@ -71,7 +71,11 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `itemplus.py ITEM PLUS` | item ITEM's (its number in the item table, carried.py's second column) plus byte (+14h) set: a plain piece made magic for a picture (docs/magic-glint.gif: Gerakis's leather pieces +2, the Loader dressing them with... |
 | `killfoes.py` | kill every foe in memory (aging.kill), not the arena's prisoners. |
 | `kinds.py [CREATURE=KIND ...]` | a creature record's monster kind (+16h: 0 people; |
+| `kitbegin.sh` | Shattered Lands started afresh for kitsweep.py: the game's own roster (CHARSAVE.GFF from __support/save: the roster holds 24 characters, and a 25th made stops the game with "CHARSAVE.GFF file not found"), start.sh,... |
+| `kitdrive.py` | helpers for driving Shattered Lands' creation screen by script (kitsweep.py): clicks by the game's pointer, the creation sheet's race, classes and kit byte, shots. |
 | `kitset.py MEMBER CLASS LEVEL KITBYTE` | the member made a single-class character of CLASS (the sheet's class number) at LEVEL with kit KITBYTE (0 none, 1-3 the class's kits in kitpages.KITS order). |
+| `kitspecs.py` | the characters the kit sweep (kitsweep.py, ravkitsweep.py) makes in each game: every kit of kitpages.KITS, each class's on a race of its own for the pictures, each multiclass kit on its race. |
+| `kitsweep.py [N...]` | Shattered Lands' creation screen driven for each character of kitspecs.SPECS (or those numbered N): from VIEW CHARACTER with a member in slot 1 and slot 2 empty, NEW in slot 2, the race by the portrait, the classes,... |
 | `known.py MEMBER` | the spells party member MEMBER knows (the known table, low four bits), by number and name |
 | `leasts.sh (on the creation screen; ROWS="y ..." to pick rows)` | for each score's square, a right click (lower) then the least the game worked out, then a left click back |
 | `leavearena.sh` | takes the party from the arena to the pens, right after "Go back to the pens" (arenawaves.sh), before the arena's patience runs out (a few actions). |
@@ -134,6 +138,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravjump.py REGION COL ROW` | a jump for a test to any region of Wake of the Ravager, the way the game itself moves the party there: Reyhan's talk in the Harbinger's Roost (GPL 140, the part a talk runs, from +45) made the script command 5Eh... |
 | `ravkeys.py` | R, F10 and Alt in the running sequel ($WORK/rav.pid): DSCLOG2's words for them and the game's. |
 | `ravkits.py` | the kits in the running sequel ($WORK/rav.pid; |
+| `ravkitsweep.py [N...]` | Wake of the Ravager's creation screen driven for each character of kitspecs.SPECS (or those numbered N), as kitsweep.py does Shattered Lands': from VIEW CHARACTER (the roster's) with a member in slot 1 and slot 2... |
 | `ravknow.py SPELL [LEVEL]` | a test edit (never saved): Wake of the Ravager's first party member (Ar'anda in the opening party; |
 | `ravlevel.py` | the level cap by XP in the running sequel ($WORK/rav.pid; |
 | `ravload.sh NAME [FOLDER]` | Wake of the Ravager from the save in saves/NAME (SAVE01.SAV, CHARSAVE.GFF, DARKSAVE.GFF copied into FOLDER, default $WORK/rav, as slot 1), started as the Loader starts it (RAV_LOADER=1; |
