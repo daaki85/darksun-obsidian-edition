@@ -85,6 +85,15 @@ setup_ravager.sh from the private checkout).
   rewritten to 179, POISON's record that allows a save, and 6; test_negative_plane_protections_records: RESOURCE.GFF's
   DATA 38 has no save bit, DATA 179 has it). Not seen on screen.
 
+## On Dark Sun Recompiled
+
+- darksun-recompiled main built against this branch (`tools/build_all.sh`), `DSUN=.../build/cmake/dsun
+  ravload_recomp.sh ravager-after-ambush` (the first load's clicks came before the menu: done again by hand).
+  Ar'Anda taught Absorb Disease and Terrannus given Diseased as above (rm.py reads `rav.pid`: the program's pid put
+  there for the run). Cast on Terrannus: the disease moved to her ("Diseased" under her portrait, Terrannus Okay),
+  her PSP spent, no score changed; cast again on Thy'rokh with no disease: PSP spent, no effect, no score changed.
+  As in DOSBox. ![recompiled](img/2026-11-29-ravager-unplayed-fixes-recompiled.png)
+
 ## Pictures
 
 ![Bless: two left out](img/2026-11-29-ravager-unplayed-fixes-bless-after.png) ![the bow after a kill](img/2026-11-29-ravager-unplayed-fixes-pointer-after-kill.png)
