@@ -3,7 +3,8 @@
 # 1 and slot 2 (SWEEP_SLOT) empty, NEW there, the race by the portrait, the classes, the sphere, the kit; a grab of the
 # creation screen, DONE and its picks (spells, powers, the weapon window: told apart by reference crops in
 # $WORK/ravref), grabs of View Character, the inventory and Effects, the sheet and the dice log's lines to
-# $WORK/sweep/rav/NN-label.*; then DROP. The game from ravstart.sh (RAV_LOADER=1 RAV_MENU=1) with ravdice.py
+# $WORK/sweep/rav/NN-label.* (SWEEP_OUT: elsewhere); then DROP (SWEEP_KEEP=1: kept, for a party; SWEEP_SLOT 2, 3
+# or 4 the roster's slot it is made in, 2 by default). The game from ravstart.sh (RAV_LOADER=1 RAV_MENU=1) with ravdice.py
 # attached before NEW (the kits rule). Coordinates are the game's 320x200 pixels (ravclick.py's).
 import os, sys, json, time, struct, subprocess, argparse
 PT = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, PT); sys.path.insert(0, os.path.join(PT, '..', 'obsidian-edition'))
@@ -14,7 +15,7 @@ from PIL import Image, ImageChops, ImageStat
 WORK = os.environ.get('PLAYTEST_WORK', '/tmp/playtest'); os.environ.setdefault('DISPLAY', ':55')
 PID = int(open(os.path.join(WORK, 'rav.pid')).read())
 g = connect(argparse.Namespace(pid=PID, host_base=None)); ds = game.find_data_segment(g)
-OUT = os.path.join(WORK, 'sweep', 'rav'); os.makedirs(OUT, exist_ok=True)
+OUT = os.environ.get('SWEEP_OUT') or os.path.join(WORK, 'sweep', 'rav'); os.makedirs(OUT, exist_ok=True)
 REF = os.path.join(WORK, 'ravref')
 DICE = os.environ.get('RAV_DICE', os.path.join(WORK, 'ravdice.txt'))
 WIN = subprocess.run(['xdotool', 'search', '--pid', str(PID)], capture_output=True, text=True).stdout.split()[-1]
@@ -73,7 +74,7 @@ WEAPON_ORDER = [(75, 32), (109, 32), (143, 32), (177, 32), (211, 32), (245, 32),
 P = {k: float(os.environ.get('RAV_' + k.upper(), d)) for k, d in ()}
 
 
-SLOT = {2: (120, 56), 3: (70, 127), 4: (120, 127)}[int(os.environ.get('SWEEP_SLOT', '2'))]   # (the roster's slots; NEW 40 right)
+SLOT, NEW = {2: ((120, 56), (160, 57)), 3: ((70, 127), (105, 117)), 4: ((120, 127), (157, 117))}[int(os.environ.get('SWEEP_SLOT', '2'))]   # (the roster's slots, and NEW on the menu a right-click opens)
 
 
 def make(spec):
@@ -83,7 +84,7 @@ def make(spec):
     if screen(grab()) != 'view':
         raise SystemExit(tag + ': not on VIEW CHARACTER at the start')
     sx, sy = SLOT
-    click(sx, sy, 'right'); click(sx + 40, sy + 1, wait=4)
+    click(sx, sy, 'right'); click(*NEW, wait=4)
     if screen(grab()) != 'create':
         raise SystemExit(tag + ': NEW did not open the creation screen')
     for _ in range(portrait_clicks(race, female)):
