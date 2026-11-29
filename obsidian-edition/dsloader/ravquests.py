@@ -10,9 +10,9 @@ game's text. quests.py's rules hold (a quest FINISHED by a `done` condition or i
 message, OPEN by a `given` one); the Loader's layout for the sequel (ravlog.apply_layout) puts this
 table in quests.QUESTS while the sequel runs.
 
-Most of the sequel's quests are seen only once finished: their `given` conditions (what opens
-them) are a later step (RAVAGER.md's "Not in the sequel yet"). tests/test_ravquests.py holds the
-table to the game's scripts (DSUN_WOTR).
+Most of the sequel's quests are seen only once finished, as most of Shattered Lands' are: they are
+finds and fights no one asks for. Every reward of script 27's routines is in a quest or in LEFT_OUT
+with its cause. tests/test_ravquests.py holds the table to the game's scripts (DSUN_WOTR).
 """
 
 from typing import Dict, Tuple
@@ -35,9 +35,9 @@ QUESTS: Tuple[Quest, ...] = (
           "Arslan offered his help in return for an errand.",
           given=(F(337),), done=(F(341),), sites=((131, 4900), (131, 3702))),
     Quest("fayina", "Fayina's debt", "Tyr",
-          "Acar let Fayina off her debt once Boric agreed to his terms.",
+          "Acar let Fayina off her debt once Boric agreed to his terms, and the party brought her the news.",
           "Fayina owes Acar money and asked the party to go and speak to him on her behalf.",
-          given=(F(325),), done=(F(324),), sites=((128, 7890),)),
+          given=(F(325),), done=(F(324),), sites=((128, 7890), (138, 1508))),
     Quest("kalak-statue", "The way into Kalak's pyramid", "Tyr",
           "The stone medallion opened Kalak's statue and the stairs beneath it.",
           "A stone medallion turned up in a bookcase. It must fit something in the city.",
@@ -107,6 +107,11 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("wall-tracks", "Tracks under the wall", "The yuan-ti tunnels",
           "Halfling-sized tracks were found leading under the tunnels' north wall.",
           done=(F(530),), sites=((236, 2913),)),
+    # (537 lets all but a half-giant squeeze through the gap, GPL 238 at 3100; the walkthrough's
+    # "attack the tree branch", the clue book's location 6)
+    Quest("tunnel-branch", "The branch across the way", "The yuan-ti tunnels",
+          "A branch blocking a narrow way out of the middle of the tunnels was broken off.",
+          done=(F(537),), sites=((237, 1116),)),
     Quest("tunnel-halflings", "The halflings in the tunnels", "The yuan-ti tunnels",
           "The halflings held in the yuan-ti tunnels were led out to freedom.",
           reward=Reward((TUNNELS,), 30000, True), confidence=MEDIUM, sites=((238, 4126),)),
@@ -185,7 +190,6 @@ QUESTS: Tuple[Quest, ...] = (
 # The rewards of script 27's routines the table leaves out, and why: (GPL script, offset).
 _SMALL_FIND = "a small find or skill check for one person, no deed of a quest, and no flag is kept"
 _TALK_CHECK = "a Charisma check in talk, which can be tried again and again"
-_UNKNOWN = "no flag beside it, and what earns it was not established"
 _NO_AMOUNT = "no amount is set before the call, so the journal can't know its message, and no flag is kept"
 LEFT_OUT: Dict[Tuple[int, int], str] = {
     (1, 639): "the flute played badly: it shatters for 5,000, the same deed as the drakes driven off (GPL 1 at 486)",
@@ -196,15 +200,15 @@ LEFT_OUT: Dict[Tuple[int, int], str] = {
     (18, 3046): _SMALL_FIND,
     (20, 618): "a rune lit by one of the four elements: a step of a puzzle whose end has no flag",
     (20, 1370): "a rune lit by one of the four elements: a step of a puzzle whose end has no flag",
-    (30, 4020): _UNKNOWN, (31, 3821): "Cleave revived with the flask: 5,000 for the party in Humbleton, as freeing Magnolia gives, and no flag is kept",
+    (30, 4020): "an ambush sprung from a tree in Humbleton by a thief or ranger on the yuan-ti passing below (the clue book's location 17): 5,000 for the party in the forest, as reviving Cleave gives, and only a scratch flag (65) is kept", (31, 3821): "Cleave revived with the flask: 5,000 for the party in Humbleton, as freeing Magnolia gives, and no flag is kept",
     (33, 206): "Dariya's last word: 10,000 for the party in the forest, as the hostages' thanks gives, and no flag is kept",
-    (35, 569): _UNKNOWN,
+    (35, 569): "Firegazer urged to go off adventuring once Humbleton is at peace: 500 for the party in the forest, as Ptar's price can give; number 43 is 200 after it, but GPL 48 at 843 sets that too, as Glade comes home",
     (38, 1373): _SMALL_FIND, (38, 2385): _SMALL_FIND, (38, 3258): _SMALL_FIND, (38, 3920): _SMALL_FIND,
     (40, 97): "what was paid for Magnolia's release, the amount the money given (number 3 set beforehand)",
     (40, 981): "Magnolia freed: 5,000 for the party in the forest, as reviving Cleave gives, and no flag is kept",
     (40, 6823): "Magnolia freed, the leader's share: 2,000 for one person in the forest, as the giant's key gives",
-    (45, 2451): _UNKNOWN, (46, 492): "a branch the script says it never reaches (no amount)",
-    (49, 232): _UNKNOWN,
+    (45, 2451): "never given: flag 127, which it waits for, is set by no script", (46, 492): "a branch the script says it never reaches (no amount)",
+    (49, 232): "Snaggle's request taken on (the walkthrough's 3,000 before the yuan-ti attack): 3,000 for the party in the forest, as Ptar's price can give; only bits of number 42 keep it, and other talks rewrite them",
     (51, 6744): "Humbleton's thanks: told by its message alone it could be the payment for Magnolia (GPL 40 at 97, any amount)",
     (51, 6439): "the hostages' thanks: 10,000 for the party in the forest, as Dariya's last word gives, and no flag is kept",
     (54, 8127): _NO_AMOUNT, (56, 89): _NO_AMOUNT,
@@ -221,7 +225,7 @@ LEFT_OUT: Dict[Tuple[int, int], str] = {
     **{(101, at): "one of the museum's eight tasks: 3,000 each, no flag kept, so one can't be told from another"
        for at in (1238, 1374, 1472, 1562, 1652, 1728, 1881, 1984)},
     (104, 7328): _TALK_CHECK, (108, 4201): _TALK_CHECK,
-    (118, 239): _UNKNOWN,
+    (118, 239): "the herb brought to Gilad the giant farmer: 10,000 for the party on the islands, as freeing the acolyte gives, and no flag is kept",
     (119, 3534): "a part added to the giants' skimmer: " + _NO_AMOUNT,
     (119, 3692): "a part added to the giants' skimmer: " + _NO_AMOUNT,
     (119, 3920): "a part added to the giants' skimmer: " + _NO_AMOUNT,
@@ -232,7 +236,7 @@ LEFT_OUT: Dict[Tuple[int, int], str] = {
     (133, 191): "a fight in the street: its flag (347) is cleared by another script",
     (133, 206): "a fight in the street: its flag (347) is cleared by another script",
     (133, 237): "a fight in the street: its flag (347) is cleared by another script",
-    (138, 1508): _UNKNOWN, (146, 1259): "a tapestry pulled back from a door: a find, no deed of a quest",
+    (146, 1259): "a tapestry pulled back from a door: a find, no deed of a quest",
     (150, 7470): _NO_AMOUNT, (159, 4876): "alms to the beggar: the amount goes by the money given, and no flag is kept",
     (162, 1577): "the headquarters cleared: its flag (392) is cleared by another script, and 25,000 is given there more than once",
     (172, 160): "a fight to clear the headquarters of Draxans: 25,000 each, and no flag is kept",
@@ -242,13 +246,12 @@ LEFT_OUT: Dict[Tuple[int, int], str] = {
     (185, 360): _SMALL_FIND, (185, 575): _SMALL_FIND,
     (236, 3061): "one halfling more out of the tunnels: one of several, each 1,000",
     (236, 3231): _SMALL_FIND,
-    (237, 1116): _UNKNOWN,
     (238, 769): _SMALL_FIND, (238, 968): "a patrol let pass from the alcove: a fight avoided, no deed of a quest",
     (238, 2297): _SMALL_FIND, (238, 4314): _SMALL_FIND,
     (241, 5589): "Donno revived with the flask: 5,000 for the party, as the giants' field gives (both scripts run from MAS 99 too)",
     (246, 2525): "the conch blown too early: a mistake, not a deed",
     (246, 2956): "a rock thrown at Tantris: a step of the temple's plan, no flag kept",
-    (246, 3561): _UNKNOWN,
+    (246, 3561): "the warning to Tantris tied to the rock: a step of the temple's plan, as the rock thrown is, and no flag is kept",
     (254, 304): _NO_AMOUNT, (255, 59): _NO_AMOUNT,
     (264, 681): "a bridge mended with vines: 5,000 for the party on the islands, as others there give, and no flag is kept",
     (264, 1241): "a lock picked on the way to the acolyte (flag 601): a step of that rescue",

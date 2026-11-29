@@ -59,6 +59,8 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the Journal's quests (Wake of the Ravager)** (branch `claude/ravager-journal-awards`). The last item of RAVAGER.md's "Not in the sequel yet": the eight awards in the sequel's scripts whose cause wasn't known were read from the scripts, the clue book and the walkthroughs. Breaking off the branch in the yuan-ti tunnels is a quest of its own (flag 537), and telling Fayina her debt is settled now ends hers; the other six (the tree ambush in Humbleton, Firegazer sent adventuring, Snaggle's request, Gilad's herb, the warning tied to the rock for Tantris, and one award no script can reach) are left out for their causes, as Shattered Lands' table leaves its like out. 43 quests; the list is empty. Shattered Lands' two unknown awards were read the same way: Semyon let into the Veiled Alliance in the arena (flags 30, 29) and the Wyvern Master slain in Tara's castle (flag 64) are quests of their own (47 quests), so neither game's table leaves out an award for a cause not known.
+
 **Changed: faster starts (both games)** (branch `claude/faster-ravager-start`). The Loader made its copies of the
 game's data again at every start: Wake of the Ravager's took about 17 seconds before DOSBox opened (its portraits
 made smaller, its party figures redrawn, its inventory pictures), Shattered Lands' about 2. A copy is now kept from

@@ -180,12 +180,14 @@ sure it is:
 `quests.status`: finished when any `done` holds or the reward is among the
 journal's reward entries of the chain shown (so it goes back with a load, as
 the chain does); open when not finished and any `given` holds; else not known
-and not listed. A quest with no `given` shows only once finished. 45 quests:
-39 from the rewards of the game's routine (49 of the 57 calls), 2 from
+and not listed. A quest with no `given` shows only once finished. 47 quests:
+41 from the rewards of the game's routine (51 of the 57 calls), 2 from
 scripts' own awards (two more such awards end quests of the 39: the chief's
 daughter and the alliance), 4 of the mod's own (Semyon's shipment, the
 champions' bout, the cooked vulture, the arena's ring: the modules' own
-flags). `LEFT_OUT` lists the other 8 calls with the reason for each. The
+flags). `LEFT_OUT` lists the other 6 calls with the reason for each; none is left out
+for a cause not known (the last two, Semyon let into the Veiled Alliance and
+the Wyvern Master slain, were read on 2026-11-29). The
 words are the project's own: with the game's scripts at hand,
 `NoGameTextTests` checks no line of the table holds a line of theirs.
 
@@ -264,12 +266,15 @@ the amount in number 3, the regions' scratch flags cleared at 228-353
 (`questdraft.SEQUEL`, chosen by the missing GPLX): 125 calls in 60 scripts and
 103 of the scripts' own awards, every one of its 350 scripts read (`gpl.py`:
 with no GPLX a query's test takes a value when the next byte can start one,
-and B3h is a field term as B1h). 42 quests: 37 by a flag set beside the
-reward, one by a number (Surrakina's bargain), four by their message alone;
-`LEFT_OUT` gives the reason for each of the other 82 calls (small finds and
+and B3h is a field term as B1h). 43 quests: 37 by a flag set beside the
+reward, one by a number (Surrakina's bargain), five by their message alone;
+`LEFT_OUT` gives the reason for each of the other 90 calls (small finds and
 skill checks, talk checks that can be tried again, amounts shared in a
-region, flags cleared later). Five have a `given` (Arslan's errand, the
-medallion, the villager in the rubble, Fayina's debt, the hermit's student);
+region, flags cleared later, one never given: GPL 45 at 2451 waits for flag
+127, which no script sets). None is left out for a cause not known: the last
+eight were read on 2026-11-29 with the clue book's maps and the walkthroughs. Six have a `given` (Arslan's errand, the
+medallion, the villager in the rubble, Fayina's debt, the hermit's student,
+Velden's armour);
 the walkthrough in the private repository helped name them, the words the
 project's own. The rest were looked for on 2026-11-28 (each reward script's
 flags tested before it and set in another script, the talk beside them read):

@@ -293,7 +293,7 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(self.keys("pens-thornwall-rack"), (["shipment"], []))
         open_, finished = self.keys("semyon-rack-user")
         self.assertEqual(open_, ["shipment"])
-        self.assertEqual(finished, ["bound-prisoner", "arena-ring", "gilal", "pens-door-east", "pens-door-west", "water-pot"])
+        self.assertEqual(finished, ["bound-prisoner", "semyon-alliance", "arena-ring", "gilal", "pens-door-east", "pens-door-west", "water-pot"])
 
     def test_by_the_grate(self):
         open_, finished = self.keys("grate-user")
@@ -335,7 +335,7 @@ class ScriptTests(unittest.TestCase):
                 self.assertNotIn(at, used, f"{q.key} and {used.get(at)}")
                 used[at] = q.key
         self.assertEqual(set(self.routine) - set(used), set(quests.LEFT_OUT))
-        self.assertEqual(len(set(self.routine) & set(used)), 49)
+        self.assertEqual(len(set(self.routine) & set(used)), 51)
 
     def near(self, q, cond):
         """COND is made true within questdraft.NEAR commands of one of the quest's rewards."""

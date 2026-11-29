@@ -267,10 +267,11 @@ bigger character sheets) as it goes in (a game already running lists it from its
   faces), and each message box in the journal and in the dice log (`Message: YOU ALREADY KNOW THIS
   SPELL`). The journal follows the sequel's saves as Shattered Lands' does: its place is kept in the
   last two of the game's global numbers (the sequel's are at DS:15F6h, saved as SAVE chunk 31), so a game
-  loaded shows its own journal. The Journal tab's **Quests** list the sequel's own: 42 deeds read from its
+  loaded shows its own journal. The Journal tab's **Quests** list the sequel's own: 43 deeds read from its
   scripts (the Elder Brain, Helmine in the drakes' nest, Fayina's debt, the halflings of the tunnels and the
   rest), each listed once its flag is set (the sequel's at DS:15F2h, SAVE chunk 30) or its reward's message
-  is in the journal; most show only once finished (below). The Spells
+  is in the journal. As in Shattered Lands, most show only once finished: six show while open (the errands
+  someone asks for), and the rest are finds and fights no one asks for. The Spells
   and Memory tools tabs read the sequel's spells and records. The **Freeze report** reads the sequel too:
   DSCLOG2 notes where the game was as its timer strikes.
 - **[Spells on the Effects screen](FEATURES.md#spells-on-the-effects-screen)**: a click on a spell's icon leaves it on in the sequel too.
@@ -337,8 +338,8 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
 - **[The party dressed as in Shattered Lands](FEATURES.md#what-the-party-wears)**: the party wears its class
   outfits on the map, in a fight, in the party column and on the creation screen's small figure,
   and over them the gear it has on (weapons, shields, armour, helms, cloaks, boots and belts), magic gear
-  glinting in its icon's colour. A second member with the same figure, and the hair greying with
-  age, not yet ([the gap list](#not-in-the-sequel-yet)).
+  glinting in its icon's colour. A second member with the same figure gets a picture of their own, and the
+  hair greys with age, as in Shattered Lands.
 - **Talk portraits at Shattered Lands' size**: the sequel's faces in its talk and message boxes were 72 by
   72 in a box 72 high, the text starting a quarter of the way across. The Loader's copy draws them as
   Shattered Lands does: a 32 by 32 face in a 48-pixel stone frame at the box's top left, the box 58 high
@@ -427,15 +428,13 @@ greys, which is why [its interface art](#the-mod-in-the-sequel) is matched to th
 
 ## Not in the sequel yet
 
-The mod's rule is that both games get each change. These are the parts of the mod that Shattered Lands has
-and the sequel does not yet, each checked against the Loader's code (2026-11-28):
-
-- **The Journal tab's open quests**: the sequel's 42 quests show once finished; six show while open (the
-  errands someone asks for: most of the rest are finds and fights no one asks for). Of its scripts' other
-  awards, eight are left out because what earns them wasn't established (the rest are small finds, talk
-  checks and the like, each with its reason in `dsloader/ravquests.py`).
+The mod's rule is that both games get each change. This is where a part of the mod that Shattered Lands has
+and the sequel does not yet is listed. **Nothing is on it now** (checked against the Loader's code, 2026-11-29).
 
 Closed on 2026-11-29: a second member with the same figure in their own outfit and gear, the hair greying with age,
 Sunstroke as in Shattered Lands, the cahulaks sparing what Shattered Lands' spare, a thri-kreen's chatkcha throws,
-and the last of [Shattered Lands' fixes](GAME-BUGS.md#shattered-lands-fixes-in-the-sequel) (a fight's music: the
-sequel hasn't the fault).
+the last of [Shattered Lands' fixes](GAME-BUGS.md#shattered-lands-fixes-in-the-sequel) (a fight's music: the
+sequel hasn't the fault), and the Journal's quests: every award in the sequel's scripts is now in a quest or left
+out for a reason, as in Shattered Lands (the eight whose cause wasn't known were read from the scripts, the clue
+book and the walkthroughs: the branch broken off in the yuan-ti tunnels is a quest of its own, telling Fayina her
+debt is settled ends hers, and the other six are left out with their causes in `dsloader/ravquests.py`).
