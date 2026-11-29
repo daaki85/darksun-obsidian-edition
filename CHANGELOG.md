@@ -75,11 +75,18 @@ weapon and a thri-kreen's paralysing bite from 5th level. Contributor pages: how
 sequel's weapon picks, new spells, kits' gear, starting gear, thief gear and bracers (AC 9, 8, 4, 2), the sequel's item
 box line, the code in DSCLOG2's tail, the tests' command with both games' files, and the checklist's word on the
 game's bugs left alone. Pictures: the Crystal Rod's icon, the Tarrasque's front half, two of RAVAGER's comparison
-pictures cut to what is now. The 2.20.0 release notes and the patch notes brought up to #418 (members kept off people's
-feet, Gerakis's gythka hand), with the entries this section lacked, and Shattered Lands played under DOSBox-X on
-Windows said in every page. The helpers' sizes after #414: DSCLOG 70,912 bytes, its upper memory 34 paragraphs spare
-(2 past the test's margin: the next change that adds to it frees room first); DSCLOG2 82,192. No change to the game;
-in the Loader only a help text, comments and the docs' generators.
+pictures cut to what is now. The 2.20.0 release notes and the patch notes brought up to #420 (members kept off people's
+feet, Gerakis's gythka hand, the dice log after RECALL), with the entries this section lacked, and both games played
+under DOSBox-X on Windows said in every page (the owner's plays; only macOS is untried). The helpers' sizes after
+#414: DSCLOG 70,912 bytes, its upper memory 34 paragraphs spare (2 past the test's margin: the next change that adds
+to it frees room first); DSCLOG2 82,192. The item box test's step list (#411's commit) comes with this branch. No
+change to the game; in the Loader only a help text, comments and the docs' generators.
+
+**Fixed: the dice log after RECALL** (branch `claude/dicelog-recall-hp`). RECALL on the creation screen rolls
+no die, so the dice log said nothing and its last hit points line was the last roll's, not the recalled one the
+character gets. It now gives the recalled roll's lines again (a roll changed by clicks before STORE: its scores and hit
+points in one line), and in Wake of the Ravager, whose hit dice come as level lines, each roll ends with the hit points
+the screen shows. Both games; the Loader only, no helper byte. Played (playtest/logs/2026-11-29-dicelog-recall.md).
 
 **Changed: Gerakis starts with the gythka in his weapon hand** (branch `claude/gerakis-gythka-main-hand`). The
 owner's ask: Shattered Lands' own party's Gerakis (his club made a bone gythka with the half-giants' rule) now has the
@@ -127,7 +134,7 @@ Played (playtest/logs/2026-11-29-gerakis-gythka-hand.md); `docs/default-party-ge
   kit, the reports and the root's pages too, and a pull request that touched only `playtest/` had gone unchecked.
 - **Dev: Shattered Lands played on both engines** from the bone crank to the Skull Temple (#413), with five saves for
   the kit (playtest/logs/2026-11-29-recompiled-sewers.md, `playtest/saves/README.md`).
-- **Dev: the trailer's tools and cuts** (#394, #396, #400, #406, #409, #412, #417, #418; `playtest/trailer/`).
+- **Dev: the trailer's tools and cuts** (#394, #396, #400, #406, #409, #412, #417, #418, #419; `playtest/trailer/`).
 
 **Changed: the sequel's bracers are Bracers of Defense** (branch `claude/leather-bracers`). The owner's calls
 (2026-11-29): Wake of the Ravager's Bracers +1 and +3 are the mod's Bracers of Defense AC 4 and AC 2 (not armour,

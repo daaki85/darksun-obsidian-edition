@@ -825,6 +825,10 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   what's spare). `leasts.sh` reads each score's least (`creationscores.py`). EXIT (278,160) leaves
   without keeping the character. The screen's memory (its sheet, the least and most, the stand-in
   sheet): [the creation screen in memory](RESEARCH-MEMORY.md#creation-and-levels).
+- **STORE and RECALL in Shattered Lands** (logs/2026-11-29-dicelog-recall.md): STORE (115,190), RECALL (176,190),
+  the die (152,96), in game pixels (kitdrive's `click`). After a RECALL the dice log gives the recalled roll's lines
+  again (`RECALL puts back the stored roll, as it was rolled:`), about half a second after the screen settles; a
+  score's click gives none.
 - **AGE and the dice log** (logs/2026-11-19-older-loader-bugs.md): the screen's AGE (155,97 rolls
   the die, AGE under THAC0: crop a shot at `80x10+150+176` and scale it 300% to read it) is the age
   the character keeps (DSCLOG's roll, put in its sheet at DONE). The dice log gives no age while the

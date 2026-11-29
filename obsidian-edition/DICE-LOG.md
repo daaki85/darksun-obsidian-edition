@@ -267,6 +267,7 @@ creatures save again as they stay in them; those lines have no "from".
 | `Character creation, DEX 9: best of four 4d4 (4, 4, 4, 4) = 4, +4, -1 dwarf = 7, raised to 9 (the Thief's minimum)` | An ability score rolled on the character creation screen. |
 | `Character creation: the six scores add up to 101` | After the scores, what they add up to: the most they may add up to with [Scores and hit points as rolled](FEATURES.md#scores-and-hit-points-as-rolled). |
 | `Character creation, hit points 15: Fighter d10 per level: 7 + 9; Thief d6 per level: 5 + 1 = 22, / 2 classes = 11, +4 CON 16 = 15` | A new character's hit points. |
+| `Character creation: RECALL puts back the stored roll, as it was rolled:` | [RECALL](FEATURES.md#store-and-recall-on-the-creation-screen) brought back the stored roll: its score and hit point lines follow again, as they were logged when it was rolled (a roll changed by clicks before STORE gives its six scores and hit points in one line). |
 | `Character creation: a name picked at random, 1d33 = 6` | The game picks a new name from its lists when the sex or race changes. |
 | `Grog starts with a plain obsidian long sword for the weapon specialization chosen, in place of the bone long sword` | A new character's starting weapon: a plain one of its [weapon spec](WEAPON-SPECS.md#starting-weapons). |
 | `Swat starts with more gear: Short Sword (in hand), Arm Armor, Leg Armor` | What [Fuller starting gear](FEATURES.md#fuller-starting-gear) gave a new character. |
