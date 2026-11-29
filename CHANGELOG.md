@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev: the helpers' room** (branch `claude/helper-memory-pass-2`; `reports/memory-pass-2026-11-29.md`). DSCLOG2's
+header room (DSCLOG's fields the sequel lacks, +360 to +1813) holds three of its routines instead of zeros: its
+segment 2,128 -> 3,552 bytes free. DSCLOG's Look box description (`LOOK_FULL`) moved to its tail, as DSCLOG2's, and
+two routines into the header room it left: its segment 720 -> 1,440 bytes free. The report ranks what is left and
+answers whether DOSBox-X must be required (no). New playtest tool `helpervars.py`.
+
 **Docs: the seventh review** (branch `claude/docs-review-round-seven`; `reports/docs-review-2026-11-29-round-seven.md`).
 One reviewer read the player pages in full and across each other, with the code, the data and the tests beside them.
 Wrong facts fixed: RAVAGER's "nothing is missing in the sequel" (eight things are, now listed), the sequel's own
