@@ -403,3 +403,8 @@ has and the sequel does not yet is listed:
   sequel](WEAPON-SPECS.md#in-wake-of-the-ravager)).
 - **EDIT** does not give a kit back after a character's classes are changed and changed back ([choosing a
   kit](KITS.md#choosing-a-kit)).
+- **The inventory panel and View Character** show the THAC0, saves and thief skills on the character's
+  sheet, not the numbers as they stand: what the weapon in hand, gear and spells add or take is left out
+  (the dice log has it at each roll). A weapon's damage line has no THAC0 of its own, and a ranger's move
+  silently and hide in shadows aren't listed ([THAC0, saves and thief
+  skills](FEATURES.md#thac0-saves-and-thief-skills)).
