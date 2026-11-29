@@ -116,13 +116,31 @@ class WorldGearTests(unittest.TestCase):
         for name in ("Wyrmias", "Balkazar", "Dagolar"):
             g = gift(name)
             rec = g.items[0]  # (Wyrmias has the Golden Girdle of Urnst too)
-            self.assertEqual(icons.which(rec), "Bracers of Defense")
+            model = icons.which(rec)
+            self.assertEqual(model, f"Bracers of Defense AC {10 - rec[game.ITEM_PLUS]}")
+            self.assertEqual(struct.unpack_from("<H", rec)[0], icons.picture(model, True))
+            legacy = bytearray(rec)
+            struct.pack_into("<H", legacy, 0, icons.PICTURES["Bracers of Defense"])
+            self.assertEqual(icons.which(legacy), model)
+            self.assertEqual(icons.picture(model, False), icons.PLAIN["Bracers of Defense"])
             self.assertEqual(struct.unpack_from("<H", rec, game.ITEM_TYPE)[0], game.BRACERS_TYPE)
             self.assertEqual(struct.unpack_from("<H", rec, game.ITEM_NAME)[0], worldgear.BRACERS_NAME)
             acs[name] = 10 - rec[game.ITEM_PLUS]
             self.assertEqual(struct.unpack_from("<H", rec, 6)[0], 5000 * rec[game.ITEM_PLUS])
         self.assertEqual(acs, {"Wyrmias": 5, "Balkazar": 4, "Dagolar": 2})
         self.assertEqual(names.NAMES[worldgear.BRACERS_NAME], b"Bracers/Defns")
+
+    def test_bracer_models_keep_distinct_profiles_and_fire_glints(self):
+        profiles = set()
+        pictures = {name: draw for name, _, _, _, draw in icons.ICONS}
+        for ac in (6, 5, 4, 2):
+            model = icons.which(worldgear.bracers(ac))
+            rows = pictures[model]([])
+            self.assertEqual((len(rows), {len(row) for row in rows}), (14, {16}))
+            self.assertTrue(any(p in icons.FIRE for row in rows for p in row))
+            profiles.add(tuple(tuple(p is not None for p in row) for row in rows))
+        self.assertEqual(len(profiles), 4)
+        self.assertEqual(icons.which(worldgear.bracers(7)), "Bracers of Defense")
 
     def test_head_items(self):
         """Arrowbane and the Sunking Crown: worn on the head, not armour, each with its spell (one
@@ -404,7 +422,7 @@ class DataTests(unittest.TestCase):
         chest = d.items_of(out[("RDFF", 1065)])
         self.assertEqual(len(chest), 2)
         self.assertEqual(icons.which(chest[1]), "Warden's Legs")
-        self.assertEqual([icons.which(r) for r in d.items_of(out[("RDFF", 26)])], ["Bracers of Defense", "Warden's Helm"])
+        self.assertEqual([icons.which(r) for r in d.items_of(out[("RDFF", 26)])], ["Bracers of Defense AC 2", "Warden's Helm"])
         recs, _ = d.records(out[("RDFF", 26)])
         self.assertEqual([(r.level, r.of, r.kind) for r in recs[1:]],
                          [(2, 0, 1), (3, 1, 5), (3, 1, 3), (4, 1, 1), (3, 4, 5), (3, 4, 3)])

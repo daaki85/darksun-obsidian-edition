@@ -1,0 +1,187 @@
+"""Shattered Lands inventory sprites. Each character is one indexed game pixel."""
+
+# Stable palette shades for steel, wood, leather, gold and bone.
+INK = {
+    '.': None, 'x': 208, 's': 210, 'S': 212, 'L': 215, 'W': 217,
+    'k': 48, 'm': 49, 'M': 50,
+    'b': 129, 'r': 135, 't': 138, 'h': 141, 'a': 180, 'A': 65,
+    'o': 64, 'g': 45, 'i': 62, 'I': 63, 'v': 211,
+}
+
+
+def sprite(pattern, shine):
+    """Walk the marked edge in the same diagonal phases as icons.glow."""
+    def draw(_):
+        return [[shine[(x + y) % len(shine)] if pixel == "*" else INK[pixel]
+                 for x, pixel in enumerate(row)] for y, row in enumerate(pattern)]
+    return draw
+
+
+
+GUTTERKNOT = (
+    "...trb........",
+    ".t**trr.......",
+    ".*rtttrb......",
+    ".v*t*rrbS.....",
+    "vsbbr*rb......",
+    "kxxr*trr......",
+    ".rr*trbb......",
+    "...bbbrtt.....",
+    ".......brt....",
+    "........btr...",
+    ".........rhr..",
+    "..........rtr.",
+    "...........btr",
+    "............rb",
+)
+
+DRAKEJAW = (
+    ".....o..",
+    ".s*Art..",
+    "*ttrbb..",
+    ".*ttxx..",
+    ".IAtxt..",
+    "..*..t..",
+    "......r.",
+    "......rr",
+    "......ba",
+)
+
+THORNWALL = (
+    "....*i*.............................",
+    "...*iii*aa..........................",
+    ".i*iiiii*o..........................",
+    ".*iAt*hAi*o.........................",
+    "*AA*k..tho*o........................",
+    "i*A.....hh*o........................",
+    "*t.......oksbb......................",
+    "Ax.......xSxvvs.....................",
+    "*x.......xbbavs.....................",
+    ".*s.......xbxxb.....................",
+    ".k*........xrrtr....................",
+    "............rrtr....................",
+    ".............brtt...................",
+    "...............btta.................",
+    "...............bttt.................",
+    "................brho................",
+    ".................brrt...............",
+    ".................krrt...............",
+    "...................bttt.............",
+    "....................rrtr............",
+    ".....................ttr............",
+    "......................bttt..........",
+    ".......................bttt.........",
+    "........................ttt.........",
+    ".........................rtt........",
+    "..........................btt.......",
+    "..........................btr.......",
+    "...........................brtb.....",
+    ".............................rtr....",
+    ".............................btr....",
+    "..............................rrt...",
+    "...............................brt..",
+    "................................rtb.",
+    ".................................rtt",
+    "..................................bb",
+    "..................................b.",
+)
+
+GLASSHEWER = (
+    "...*....",
+    ".*km....",
+    "*sxxx...",
+    "*xxxa...",
+    "xkxrr...",
+    ".*x.ba..",
+    "..x..ba.",
+    ".....brr",
+    ".......a",
+)
+
+HAYNEEDLE = (
+    "I.........",
+    ".*........",
+    "..L.......",
+    "...*i.....",
+    "....L*....",
+    ".....ii...",
+    ".....Lb*..",
+    "......bba.",
+    ".......bba",
+    ".........r",
+)
+
+NIGHTSLIVER = (
+    "M*........",
+    "Sxx*......",
+    ".sxxm.....",
+    ".sx*x.....",
+    ".mxx*x....",
+    "..mxx*ko..",
+    ".....xor..",
+    ".....obrr.",
+    ".......brb",
+    "........ba",
+)
+
+GUTTERWARD = (
+    ".....*rr*r.....",
+    "...*rbrbrrr*...",
+    ".*hrrbrrrrrrr..",
+    ".arrrxrrrrrrb*.",
+    "*rrrrbrrrrrbbrb",
+    "brArbbrrrrbbAb*",
+    "hh*aaaAAAAha*ah",
+    "brbbbxrrrrbrbrb",
+    "*rrrrxrrrrrrrrb",
+    ".bbrrxrrrrrrb*.",
+    "..*brxrbrrrbr..",
+    "...brbrbbbr*b..",
+    "......*b*b.....",
+)
+
+IRONBULWARK = (
+    "......*M*M.....",
+    "...W*SSvvsvM...",
+    ".M*MvvssSS*osk.",
+    ".*SMvvsvSSsasM.",
+    "*MMMMLssssSSSs*",
+    "ivMMLsL**sSSSsS",
+    "MvvvM*LMMSsssv*",
+    "*svvS*MMSvsvssM",
+    ".SvSSsss*svvsS.",
+    ".*vSSvxsssvssM.",
+    ".vMsssvvSSss*..",
+    "...Mvvvvss*M...",
+    ".....M*S*s.....",
+)
+
+# One cuff per pattern. The second sits two pixels lower to expose both openings.
+CUFFS = {
+    6: (  # short, rolled rim
+        ".g**gg.", "gkxxxkg", "Mg**ooS", "MLMmmms", "MLMmmms",
+        ".LMmms.", ".M*mms.", ".gggoo.",
+    ),
+    5: (  # flared mouth, doubled wrist band
+        "gg**ggg", "gkxxxkg", "Mgg**oS", "MLMmmsS", ".LMmms.",
+        ".LMmms.", ".g**oo.", ".Mmmms.", ".gggoo.",
+    ),
+    4: (  # overlapping steel lames
+        ".g**gg.", "gkxxxkg", "Mgg**oS", "MLMmmms", ".LMmmms",
+        "MLLLMms", ".LMmmms", "MLLLMms", ".L*mms.", ".Mmmms.", "..g*o..",
+    ),
+    2: (  # pointed vambrace with a gold spine and a glowing setting
+        ".g...g.", "gMg**Mg", "gkxxxkg", "Mgg**oS", "MLMgmms",
+        "MLg*gos", "MLMgmms", ".LM*ms.", ".LM*ms.", "..MgS..", "...g...",
+    ),
+}
+
+
+def bracers(ac, shine):
+    cuff = CUFFS[ac]
+    top = (14 - len(cuff) - 2) // 2
+    rows = [["."] * 16 for _ in range(14)]
+    for x, y in ((0, top), (8, top + 2)):
+        for dy, row in enumerate(cuff):
+            rows[y + dy][x:x + len(row)] = row
+    return sprite(rows, shine)
