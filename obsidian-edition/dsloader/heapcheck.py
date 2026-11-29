@@ -170,10 +170,11 @@ OVERLAY_LOW_LINE = ("Memory: upper memory had no room for the game's overlay buf
                     "needs umb=true and ems=false (the Loader's config sets them).")
 
 
-GHOST_LOW_LINE = ("Memory: upper memory had too little room for all of DSCLOG's buffers, so figures behind "
-                  "walls aren't seen through and the music may use the game's own memory. The Loader's "
-                  "DOSBox 0.74 and DOSBox-X have the room; another DOSBox may not (UMBPLUS.COM can't move "
-                  "its upper memory): start the game with the Loader's own.")
+# (the block is ghost.py's: without it the hidden and the invisible are drawn as the game draws them, solid)
+GHOST_LOW_LINE = ("Memory: upper memory had too little room for all of DSCLOG's buffers, so the hidden and the "
+                  "invisible are drawn solid, not see-through, and the music may use the game's own memory. "
+                  "GOG's DOSBox 0.74 and DOSBox-X have the room as the Loader starts them; this engine didn't "
+                  "(another DOSBox, whose upper memory UMBPLUS.COM can't move, or Dark Sun Recompiled).")
 
 
 def low_line(spare: int) -> str:

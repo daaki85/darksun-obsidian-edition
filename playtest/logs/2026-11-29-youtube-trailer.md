@@ -200,6 +200,13 @@ Lands figures hardly shown, scenes that didn't show their feature well.
   that picture goes; the party falls in about 25 s in the stock game and 30 s in the mod's (never saved).
   Put `rav/CHARSAVE.GFF` back after (`ravload.sh` copies the save's roster in).
 
+## v9: psionic powers before the weapon window (same day)
+
+- After mod PR #422 the creation's pick windows come one at a time (preserver spells, psionic powers, then weapon
+  specs), each taken away after its picks. `psipick2`: the human fighter's DONE (278,182), the pointer on each power
+  (123 + 17k, 62), four clicks at (123,62): three powers, then the weapon window alone (the fourth click took a
+  weapon there). Recorded on DOSBox (the recompiled program didn't have the fix yet).
+
 ## Water
 
 No new area reached.
