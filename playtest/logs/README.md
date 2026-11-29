@@ -427,3 +427,4 @@ schedules and diffs a log made or used.
 | [2026-11-29](2026-11-29-one-pick-window.md) | One pick window at a time after DONE: spells, powers, then weapon specs, each taken away (both games) |
 | [2026-11-29](2026-11-29-ravager-parity-followups.md) | The sequel at rest: priests cast only their own spheres' spells (an earth cleric no Neutralize Poison or Cure Serious), the casts back on a spread party (they had stopped); Reflected Image's own icon on Effects |
 | [2026-11-29](2026-11-29-kit-psp-hover.md) | The sequel's USE screen: a Mind Bender's psychokinesis powers show 2 PSP more under the pointer (Detonate 18 to 20), the kit's cost |
+| [2026-11-29](2026-11-29-splash-click.md) | A click skips the SSI and AD&D logos at once (the scenes' wait as steps), in DOSBox and on the recompiled program; keys as before; the grey screen after is the music's fade |
