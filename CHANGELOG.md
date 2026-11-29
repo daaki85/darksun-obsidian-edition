@@ -59,6 +59,10 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed** (branch `claude/human-portrait-hems`, Codex's art). The human inventory and creation-screen paintings: both
+Rangers lose the pale green band across the chin, and the man's Preserver mantle hangs open behind his legs instead of
+a dark ragged panel between them. Both games. [Before and after](reports/inventory-portrait-hems/README.md)
+
 **Fixed** (branch `claude/wheel-no-move`). In DOSBox-X, turning the mouse wheel walked the party (up or down, a step a
 notch): DOSBox-X's default makes the wheel the arrow keys for a DOS program. The Loader now turns that off
 (`mouse_wheel_key=0`), so the wheel does nothing in either game, as on GOG's DOSBox and the recompiled program;
