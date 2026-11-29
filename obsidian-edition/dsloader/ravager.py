@@ -1758,8 +1758,8 @@ def _write_copy(game_dir: str, name: str, dest: str, fixed, skip) -> List[str]:
 # 115-158, npcitems.TYPES, DSCLOG's EXTRA_TYPES) after them, as MOD_TYPES on (102-145): the party transfer's
 # items of those types take 102 on (mod_type), but five of the plain Ravager weapons backported (SL 148-152),
 # which go back as the sequel's own (sequel_weapon_type): their places, 135-139, are kept only to number the
-# rest as SL's. SL's darts (153) keep theirs (140): the sequel's two darts are of no material (38) and of stone
-# (43), SL's of wood (2026-11-27). The metal great sword, lotulis and javelin and the obsidian lotulis and bone great sword (SL
+# rest as SL's. SL's darts (153) keep theirs (140): the sequel's two darts were SSI's of no material (38; wooden
+# in the mod's copy since 2026-11-29, RAV_MATERIALS) and of stone (43), SL's of wood (2026-11-27). The metal great sword, lotulis and javelin and the obsidian lotulis and bone great sword (SL
 # 154-158, 141-145) keep their own: as the sequel's own kind they lost their material (a water cleric's Bone
 # Great Sword +1 the sequel's obsidian sword, which a water cleric can't wield; 2026-11-27).
 TYPES_CHUNK = ("ALL ", 4)
@@ -1837,8 +1837,8 @@ def rav_spec_kinds() -> Dict[int, int]:
 # Shattered Lands' plain Ravager weapons backported (game.TWOHAND_SWORD_TYPE to JAVELIN_TYPE, 148-152): in
 # the sequel the sequel's own type of that weapon, by its kind (specialize.KINDS' two-handed sword, lotulis,
 # double spear, trikal, javelin), of the same material. SL's darts (153, wood) are the mod's type (140), as the
-# metal, obsidian and bone ones (154-158): the sequel has no wooden darts (its 38 of no material, 43 stone),
-# so the darts kept their kind but not their material (2026-11-27).
+# metal, obsidian and bone ones (154-158): the sequel had no wooden darts (its 38 of no material, wooden
+# since 2026-11-29: RAV_MATERIALS; 43 stone), so the darts kept their kind but not their material (2026-11-27).
 SEQUEL_WEAPON_OF_KIND = {16: 101, 17: 61, 18: 39, 19: 100, 20: 59}
 SEQUEL_OWN_WEAPONS = range(game.TWOHAND_SWORD_TYPE, game.JAVELIN_TYPE + 1)
 
@@ -1961,8 +1961,20 @@ RAV_RANGES = {39: (2, 1)}
 # club and bow are wood (80h) and its sling leather (85h). By SL's rules (DSCLOG2's SPHERE_ALLOWS) an earth or
 # water cleric, druid or ranger may use a wooden club or bow and a leather sling, but nothing of no material,
 # so in the sequel they were refused them (2026-11-27). Each: (SSI's byte, SL's).
+# The sequel's other weapons and armour of no material made Shattered Lands' too, as its own Great Axe +3 and
+# Quicksilver Glove were (itemtables.TYPE_FIXES; the user's, 2026-11-29: "find material for them like we did for
+# Shattered Lands"), the 80h kept, so no attack changes (a magic weapon takes no weaker material's to-hit in either
+# game): the arrows (6, and 7, the Arrows of Harm and Binding) and darts (38) wood, as SL's; the Gloves +3 (42)
+# and the transfer's Quicksilver Glove (86) leather, as SL's gloves; the Helm, Helm +1 and Helm +3 (55, a hat too)
+# leather, as the Helm of Might, and the Helms of Gaze Reflection and Domination (56) metal, as the Helm of
+# Contemplation; the Crystal Sword (35) obsidian (its crystal is glass, the clue book's shard forged in the
+# volcano) and the Promere Hammer (81) metal, as Promere's Armor. Bloodletter (13) is metal already. What SL gives
+# no material keeps none: rings, amulets and necklaces, belts, boots, cloaks, the Ioun Stones and the Circlet,
+# and type 53, the Chameleon Gloves' in the transfer, which a gem and a sceptre share.
 TYPE_MATERIAL = 4
-RAV_MATERIALS = {29: (0x40, 0x80), 89: (0xC0, 0x80), 18: (0x40, 0x80), 93: (0x40, 0x85)}
+RAV_MATERIALS = {29: (0x40, 0x80), 89: (0xC0, 0x80), 18: (0x40, 0x80), 93: (0x40, 0x85),
+                 6: (0x40, 0x80), 7: (0xC0, 0x80), 38: (0x40, 0x80), 42: (0xC0, 0x85), 86: (0xC0, 0x85),
+                 55: (0x40, 0x05), 56: (0xC0, 0x04), 35: (0xC0, 0x83), 81: (0xC0, 0x84)}
 
 
 def materialled(record: bytes, kind: int) -> bytes:

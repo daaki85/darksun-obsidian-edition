@@ -61,7 +61,7 @@ ICONS: Dict[str, int] = {
 # are drawn from that copy, as the 65 pictures it takes from Shattered Lands and the 12 redrawn are (ravicons).
 RAV_ICONS: Dict[str, int] = {
     # magic weapons
-    "wotr-stone-dagger-plus1": 631, "wotr-stone-dagger-plus2": 648, "wotr-metal-dagger-plus1": 731, "wotr-metal-dagger-plus2": 745, "wotr-darts-plus1": 732, "wotr-net-plus1": 735, "wotr-quarterstaff-plus1": 632, "wotr-quarterstaff-plus2": 646,
+    "wotr-stone-dagger-plus1": 631, "wotr-stone-dagger-plus2": 648, "wotr-metal-dagger-plus1": 731, "wotr-metal-dagger-plus2": 745, "wotr-stone-dagger-plus3": 688, "wotr-wooden-longsword-plus1": 685, "wotr-darts-plus1": 732, "wotr-net-plus1": 735, "wotr-quarterstaff-plus1": 632, "wotr-quarterstaff-plus2": 646,
     "wotr-quarterstaff-plus3": 665, "wotr-staff-paralysis": 30017, "wotr-metal-longsword-plus1": 633,
     "wotr-metal-longsword-plus2": 650, "wotr-obsidian-longsword-plus2": 645, "wotr-els-drinker": 681,
     "wotr-life-stealer": 682, "wotr-jasmine": 683, "wotr-mace-plus1": 634, "wotr-mace-plus2": 647,

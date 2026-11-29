@@ -281,6 +281,19 @@ inventory drew PICK..CLMB 3 pixels below STR..CHR, and AGE close above STR: the 
 Shattered Lands does (y 35h), not a row lower as DSCLOG2 assumed. Both now sit where SL's do (played, both games:
 playtest/logs/2026-11-29-ravager-thief-column.md).
 
+**The sequel's lost items, and materials as in Shattered Lands** (branch `claude/ravager-hidden-items`). The owner's
+ask (2026-11-29): the sequel's items that are there only for SSI's transfer, or that no one gives, findable with the
+sequel's stats, and its items of no material given one as Shattered Lands' were. Every holder in OBJEX.GFF and every
+MAKE, GIVE, DROP and random pick in its scripts was read: 20 of its magic objects were in Limbo alone, two of them (the Wooden
+Longsword +1 of INT +3, 685, and the Stone Dagger +3 of movement +1, 688) what CHARTRAN made of Draketooth and Dag's
+Dagger. `ravgear.OWN` places them, each as the sequel has it, on its people, bodies and stalls; the Helm +3 (805), the
+clue book's "Cloud", drops in the air drakes' nest beside the Lyre (`ravscripts` `nest_helm`). Left out: the Belt and
+the Helms of STR +1 and Gaze Reflection (the transfer's pairs for the Belt, Helm of Might and Helm of Contemplation)
+and the Ioun Stone of movement +0. `ravager.RAV_MATERIALS` gives the arrows and darts wood, the gloves leather, the
+helms leather or metal, the Crystal Sword obsidian and the Promere Hammer metal, the weapons' 80h kept (no attack
+changes); Bloodletter was metal already (the docs said none). Type 53, the transfer's Chameleon Gloves', keeps none:
+a gem and a sceptre share it.
+
 **Helmine gives a Net +1** (branch `claude/helmine-net`). Wake of the Ravager's only Nets +1 were the two Helmine
 carries, and no script gave one, so the player never had one. The owner chose (2026-11-29) that freeing her in the
 air drakes' nest gives one of them with the Stalkercloak: her talk (GPL 3) now takes one net from her, makes it

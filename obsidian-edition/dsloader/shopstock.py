@@ -34,8 +34,8 @@ SELLERS = (153, 323, 152, 322, 155, 320, 321, 142, 58, 154)
 
 def seller_items(objects: gff.Chunks, sellers: Sequence[int] = SELLERS) -> Dict[int, List[bytes]]:
     """Each seller's new item records (23 bytes, no slot) from OBJEX.GFF's copy OBJECTS: its RDFF's items whose
-    picture is one of ravgear's (a spellbook's its object: ravgear.BOOKS)."""
-    mine = {ravgear.picture_object(k) for k in (*ravgear.GEAR, *ravgear.BOOKS)}
+    picture is one of ravgear's (a spellbook's its object: ravgear.BOOKS; the sequel's own placed, ravgear.OWN, theirs)."""
+    mine = {ravgear.picture_object(k) for k in (*ravgear.GEAR, *ravgear.BOOKS, *ravgear.OWN)}
     out: Dict[int, List[bytes]] = {}
     for obj in sellers:
         rdff = objects.get(("RDFF", obj))

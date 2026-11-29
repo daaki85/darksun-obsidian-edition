@@ -366,11 +366,11 @@ class ItemTypeTests(unittest.TestCase):
     def test_objects_fixed(self):
         from test_ravtransfer import _gff
         data = _gff({("ALL ", 4): bytes(range(102)) * 15, ("ALL ", 5): b"names", ("OJFF", 1): b"o" * 16})
-        out, done = ravager.objects_fixed(data, {"weights"})
+        out, done = ravager.objects_fixed(data, {"weights", "materials"})
         got = gff.read_gff(out)
         self.assertEqual((done, len(got[("ALL ", 4)]) // 15, got[("ALL ", 5)]), (["mod_types"], ravager.EXTRA_FIRST + len(ravager.SL_EXTRA_TYPES), b"names"))
         self.assertEqual(got[("ALL ", 4)][102 * 15:103 * 15], ravager.wotr_type(npcitems.TYPES[0]))
-        self.assertEqual(ravager.objects_fixed(data, {"mod_types", "weights"}), (data, []))
+        self.assertEqual(ravager.objects_fixed(data, {"mod_types", "weights", "materials"}), (data, []))
         with self.assertRaises(ravager.RavagerError):  # (a table whose weights aren't SSI's)
             ravager.objects_fixed(data)
         with self.assertRaises(ravager.RavagerError):
@@ -541,6 +541,17 @@ class ItemTypeTests(unittest.TestCase):
         self.assertEqual([got[t * 15 + 4] for t in (29, 89, 18, 93, 85)], [0x80, 0x80, 0x80, 0x85, 0x40])
         self.assertEqual(ravager.materialled_table(got), got)
 
+    def test_no_material_weapons_and_armour(self):
+        """The sequel's arrows, darts, gloves, helms, Crystal Sword and Promere Hammer of no material (40h) made
+        SL's (2026-11-29), the 80h kept (a weapon's exemption kept: no attack changes; the arrows and darts get SL's); SSI's bytes as the GOG release has them."""
+        want = {6: (0x40, 0x80), 7: (0xC0, 0x80), 38: (0x40, 0x80), 42: (0xC0, 0x85), 86: (0xC0, 0x85),
+                55: (0x40, 0x05), 56: (0xC0, 0x04), 35: (0xC0, 0x83), 81: (0xC0, 0x84)}
+        for t, pair in want.items():
+            self.assertEqual(ravager.RAV_MATERIALS[t], pair, t)
+            self.assertTrue(pair[1] & 0x80 or not pair[0] & 0x80 or t == 56, t)  # (a weapon's exemption kept)
+            self.assertFalse(pair[1] & 0x40, t)
+        self.assertNotIn(53, ravager.RAV_MATERIALS)  # (a gem's and a sceptre's type too)
+
     def test_extra_records_are_sls(self):
         """SL_EXTRA_RECORDS hold SL's types SL_EXTRA_TYPES' records (the bone long sword's: bone, 2 lb, a long
         sword of SL's kinds)."""
@@ -697,7 +708,7 @@ class GameFileTests(unittest.TestCase):
             shine = {("BMP ", ravshine.icon_of(own, s.obj)) for s in ravshine.SHINE}  # (the still magic items' icons)
             bracers = ravager.bracers_objects(own, types, ())  # (the bracers the mod's Bracers of Defense; no SL folder: the shops' AC 9)
             self.assertTrue(bracers)
-            weighed = {**bracers, **ravager.weighted_objects({**own, **bracers}, ranges=True)}  # (the objects' copies of
+            weighed = {**bracers, **ravager.weighted_objects({**own, **bracers}, ranges=True, materials=True)}  # (the objects' copies of
             # their types, weighed as ALL 4)
             weighed = {**ravobjects.devourer_objects(own), **weighed}  # (the intellect devourers' class: DEVOURER_CLASS)
             self.assertTrue(weighed)

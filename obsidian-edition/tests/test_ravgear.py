@@ -13,7 +13,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import dataitems, game, gff, ravager, ravgear, ravitems, ravspells  # noqa: E402
+from dsloader import dataitems, game, gff, ravager, ravgear, ravitems, ravscripts, ravspells  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
@@ -65,12 +65,32 @@ class TableTests(unittest.TestCase):
     def test_where_names_gear(self):
         for obj, keys in ravgear.WHERE.items():
             for k in keys:
-                self.assertIn(k, ravgear.GEAR, obj)
+                self.assertTrue(k in ravgear.GEAR or k in ravgear.OWN, (obj, k))
 
     def test_every_item_placed(self):
         used = {k for keys in ravgear.WHERE.values() for k in keys}
         used |= {k for rules in ravgear.REPLACED.values() for _, _, k in rules}
-        self.assertEqual(used, set(ravgear.GEAR))
+        self.assertEqual(used, set(ravgear.GEAR) | set(ravgear.OWN))
+
+    def test_own_items_placed_once(self):
+        """The sequel's own items no one gave (the user's, 2026-11-29) each in one place; the transfer-only
+        Wooden Longsword +1 (INT +3) with Solurnis and Stone Dagger +3 with the Runner; the transfer's own
+        pairs (Belt, the Helms of STR +1 and Gaze Reflection) left out; the Helm +3 the nest's (ravscripts)."""
+        where = [(obj, k) for obj, keys in ravgear.WHERE.items() for k in keys if k in ravgear.OWN]
+        self.assertEqual(sorted(k for _, k in where), sorted(ravgear.OWN))
+        self.assertIn((436, "wooden longsword +1"), where)
+        self.assertIn((7, "stone dagger +3"), where)
+        self.assertEqual((ravgear.OWN["wooden longsword +1"], ravgear.OWN["stone dagger +3"]), (685, 688))
+        self.assertFalse({836, 837, 844, *ravscripts.NEST_DROPS} & set(ravgear.OWN.values()))
+        self.assertEqual(len(set(ravgear.OWN.values())), len(ravgear.OWN))
+
+    def test_own_item_record(self):
+        """An OWN item's record is its object's own first item record, as the sequel has it."""
+        rec = bytes.fromhex("53fd00000f27e8fd0f27100000000300430106ff1a0001")
+        objects = {("RDFF", 685): dataitems.chunk([dataitems.Record(dataitems.FIRST, 0, dataitems.ITEM, 0, 0, rec)],
+                                                  dataitems.HEADER.pack(dataitems.END, 0, 0, 0, 0, 0))}
+        self.assertEqual(ravgear.item_record("wooden longsword +1", objects, b""), rec)
+        self.assertEqual(ravgear.picture_object("wooden longsword +1"), 685)
 
     def test_shop_bracers(self):
         """The Armorer's and the Salesperson's plain leather Bracer (the sequel's type 20, +0) is the mod's
@@ -100,7 +120,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(recs[1].data, bytes(other))
 
     def test_short_sword_plus_one_at_notaku(self):
-        self.assertEqual(ravgear.WHERE[58], ("short sword +1",))
+        self.assertEqual(ravgear.WHERE[58], ("short sword +1", "metal dagger +1"))
 
     def test_drawn_pictures_clear_of_the_transfer(self):
         # the transfer's numbers: 20000 + SL's below 10000, 14000 + SL's 30000 on (SL's highest is 32003);
