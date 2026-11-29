@@ -7,3 +7,9 @@ Each check covered the entire portrait panel, including each newly opened strip 
 The Shattered Lands import changed 21 of the 307 class pictures. In a separate check, the Wake of the Ravager converter produced the same 21 silhouettes from the revised resource using the sequel’s stable colours. The sequel and the character-creation screens were checked through their shared art path only.
 
 [Inventory captures and source PNGs](../../reports/inventory-portrait-hems/README.md)
+
+## Second art pass
+
+The half-giant Psionicist/Ranger was compared with the class painting before either repair. Only 15 pixels differ, all transparent cuts in rows 78 through 83 at the ends of two teal pleats. The silver piping, belt, skin and upper pleats match the original pixel for pixel. The human and half-elf Rangers also match their original class paintings across the head and shoulders. The updated 2× review sheet was checked against all pixels of both images in each pair, including the muls’ feet.
+
+[Three-way cloth comparison](../../reports/inventory-portrait-hems/psionicist-ranger-comparison.png) · [Half-giant inventory screen](../../reports/inventory-portrait-hems/psionicist-ranger-inventory.png)
