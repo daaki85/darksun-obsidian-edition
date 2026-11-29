@@ -589,7 +589,7 @@ the data says who but not where; their places here are where the sequel's story 
 | ![](docs/items/wotr-beast-club.png) | — | Beast Club | +2, Charm Mammal on what it hits (12 charges in its data, which the sequel spent a hit) | carried by **Ptar** in Humbleton forest |
 | ![](docs/items/wotr-crystal-sword.png) | — | Crystal Sword | +3, Cause Blindness | the volcano's temple *(story)* |
 | ![](docs/items/wotr-promere-hammer.png) | — | Promere Hammer | +3, Strength of One | the Underdark *(story)* |
-| ![](docs/items/wotr-bloodletter.png) | — | Bloodletter | +4 | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
+| ![](docs/items/wotr-bloodletter.png) | — | Bloodletter | +4; cursed: its wielder's AC 4 worse while it is in a hand (no worse than 10), as the clue book has it (the mod) | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
 | ***[Short Sword +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** to ***+3***, ***Pick +1*** to ***+3***, ***Great Axe +1*** and ***+2***, ***Cahulaks +1*** and ***+2***, ***Polearm +1*** and ***+2*** | | | +1 to +3 | the mod's: [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) has each one's place |
 
 The sequel's priest spells make five more: Shillelagh (+1), the Bramble Staff (+2), the Magma Blade (+3),
