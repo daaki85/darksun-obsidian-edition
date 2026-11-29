@@ -1454,8 +1454,10 @@ the ranges) and `MOUSE_INIT` (39F0Bh, after the reset). The sequel has no ICON
 folder (`ravager.write_pointer`).
 
 **The message box in the sequel** (NO PATH FROM HERE, NO LINE OF SIGHT, a
-scroll's YOU LEARN THE SPELL) waits the options' message time from
-`MSG_SHOWN`; a left or right press (taken from the game's events by DSCLOG2's
+scroll's YOU LEARN THE SPELL) waits Shattered Lands' time from `MSG_SHOWN`
+(5 of the game's clock, 52 ms, as SL's box counts 10,000 event passes, about
+0.05 s) plus the options' MESSAGE DELAY past its least (`[26B7h]`, tenths of a
+second, 20 to 100; the Loader's `message_delay` patch starts it at 20, not 50); a left or right press (taken from the game's events by DSCLOG2's
 mouse handler while the box waits) or a key (taken by its INT 16h hook) ends
 the wait at once, as Shattered Lands' own box closes on a key or a click.
 
