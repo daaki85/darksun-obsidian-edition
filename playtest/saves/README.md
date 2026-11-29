@@ -76,6 +76,9 @@ cannot be loaded in a fresh install (2026-11-01).
 - `ravager-fayina-key` (2026-11-29, made on Dark Sun Recompiled): **Wake of the Ravager**, from `ravager-fayina`:
   Acar's deal (Boric given his note), Fayina told (the knock, the storeroom key in Thy'rokh's pack), in
   Fayina's room. Quick save, no memory edit; loads in DOSBox. Next on the walkthrough: the Templars' storeroom.
+- `ravager-templar-offices` (2026-11-29, made on Dark Sun Recompiled): **Wake of the Ravager**, from
+  `ravager-fayina-key`: in the Templars' offices with the storeroom key, after the thieves' fight. No memory edit.
+  Next on the walkthrough: the storeroom itself.
 
   master script: the Loader's `dsloader/pehtuclchest.py`; the chest itself made before its shut
   type: `shut.py` after loading), through the arena's waves and out by the gate; in the pens at
