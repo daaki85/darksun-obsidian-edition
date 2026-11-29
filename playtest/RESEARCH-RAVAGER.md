@@ -33,6 +33,10 @@ come with me to the Veiled Alliance!" over the map. It runs with `ems=false` and
 **`dosmem.py [PID]`** reads the memory of any DOSBox (no helper needed): both MCB chains, the
 program's far heap (load + 0FE7h in SL, **+ 135Bh** in WotR) and DOS memory after it.
 
+**Keys in the sequel's window** (2026-11-29): `xdotool key --window W` delivers nothing; `xdotool
+windowfocus W` first, then a plain `xdotool key`. A DOSBox of the sequel's that ignores SIGTERM (a hung
+talk) goes with `kill -9 PID`, its own pid only.
+
 **The Loader's way** (the port, `dsloader/ravager.py`): `RAV_LOADER=1 sh ravstart.sh FOLDER` makes the
 Loader's copies (DSUNLOG2.EXE, RESOURC2.GFF in the mod's dos folder) and starts DSUNLOG2.EXE from D:
 (the mod's folder) with the game as C: and the CD as **F:**: the game finds its CD through MSCDEX

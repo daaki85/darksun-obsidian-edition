@@ -938,7 +938,7 @@ METAL = 2  # (a type's material, its SL +8h & 4Fh)
 # Grafted, Heat Exhaustion), Berserk's by the preserver level, Soothe's Extra Hit Points, the halfling's range
 HIT_EFFECTS_RAV = ((9, 1, "Blessed"), (22, -1, "Cursed"), (91, -4, "Slowed"), (50, -2, "Impeded"),
                    (106, 1, "Weapon Grafted"), (44, -2, "Heat Exhaustion"))
-BERSERK, BERSERK_CLASS, EXTRA_HP, SOOTHE, HALFLING_RANGE, ANTI_MAGIC = 102, 11, 34, 187, 0x1C, 4
+BERSERK, BERSERK_CLASS, EXTRA_HP, SOOTHE, HALFLING_RANGE, ANTI_MAGIC = 102, 11, 34, 187, 1, 4
 STINK_TO_HIT = 2  # (DSCLOG2's, on a nauseated attacker's swing)
 
 
@@ -1998,7 +1998,7 @@ class RavDiceLog(dicelog.DiceLog):
         """The sequel's to-hit routine (628h:66h, 8599Eh; SL's 5B8h:EDh), besides STR or DEX: the target's
         Life Drained, the attacker's effects (HIT_EFFECTS_RAV; Berserk by its preserver level), a Soothe's
         Extra Hit Points in melee, the target's Blurry, Prayer, a halfling's +1 with a sling or a thrown
-        weapon (a range past HALFLING_RANGE); the girdle of Urnst (DSCLOG2's ITEM_REAR)."""
+        weapon (a shot: a range past HALFLING_RANGE, the Loader's halfling_range); the girdle of Urnst (DSCLOG2's ITEM_REAR)."""
         g = self.game
         mine, theirs = g._effect_ids(attacker_combatant), g._effect_ids(target_combatant)
         parts: List[Tuple[str, int]] = []
@@ -2024,7 +2024,7 @@ class RavDiceLog(dicelog.DiceLog):
                 and mode > HALFLING_RANGE and item_type is not None and 0 <= item_type < 0x400:
             flags = g.guest.read(game.far_pointer(g.guest, g.ds, game.ITEM_TYPES_PTR)
                                  + item_type * game.ITEM_TYPE_SIZE, 1)
-            if flags and (flags[0] & 0x10 or flags[0] & 2 and not flags[0] & 8):
+            if flags and game.halfling_shot(sheet, flags[0]):
                 parts.append(("halfling", 1))
         on = lambda combatant, eid: eid in g._effect_ids(combatant)
         return parts + self._mod_hit_effects(attacker_combatant, target_combatant, mode, item_type, on)
