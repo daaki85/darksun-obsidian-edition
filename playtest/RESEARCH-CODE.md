@@ -262,3 +262,24 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   end the walk, on the program they never did (recompiled #27 changed the unused vectors' segment).
 - **The sequel's `ravclick.py` needs DOSBox's window at 640x480**: a DOSBox window resized to 320x240 (to
   match the program's) makes every click land in the wrong place.
+- **Rebuild the program's mod entries before a comparison** (2026-11-29, logs/2026-11-29-recompiled-ravager-offices.md):
+  the program runs the helper lifted into its `build/ds2o` (or `ds1o`) when that was built, not the helper in the
+  mod's `dos` folder now. A `ds2o` built that morning drew the save window's old "PAGE 1 / PGUP PGDN" text where
+  DOSBox had the PAGE 1-4 and QUICK buttons (#374). Check the build's time (`ls -la build/ds2o/image.bin`) against
+  the mod's last helper change, and if older: `tools/build_mod.sh <mod>/obsidian-edition ravager` (and without
+  `ravager` for SL), then `cmake --build build/cmake`.
+- **Two windows at 0,0 take the X pointer from each other**: with the program's 320x240 window over DOSBox's corner,
+  `ravclick.py` on DOSBox's pid stopped moving its pointer once the X pointer sat on the program's window (its
+  report stays at the old place). Raise DOSBox, put the X pointer in its window clear of the program's, click once to
+  capture, then go on (or keep DOSBox at 360,260 as above).
+- **Using an item on a thing in the sequel** (Fayina's key on the storeroom door): drop the item beside the thing,
+  a look click on it (it goes on the pointer, mode 3), then a click on the thing. Carried there from the pack it does
+  nothing (THE DOOR WON'T OPEN). The scripts say which item works on what: MAS `op 112 (-item, -object, address,
+  GPL)`; a talk's person is `op 110 (address, GPL, -object)`, a look's use `op 109 (address, GPL, -object)`. Find
+  a person by her lines (`gpl.load_scripts`, `gpl.strings`), then her object among the things (DS:67BBh, 25h
+  bytes each, the object at +1Bh, top-left +3/+5, feet +0Ah/+0Ch).
+- **Taking a container's items**: a click on each cell, then on the leader's figure on the map (the things' +3/+5
+  minus the view DS:1408h); T did not take them. The window stays open when emptied; Escape closes it.
+- **The game clock stands still while the party does**: it moves with walking, so two runs of the same steps differ
+  in time (and in regeneration: a member's HP) by how far each walked. Read it with the scale DS:9C0Ah and the dword
+  at the far pointer DS:9C0Ch.
