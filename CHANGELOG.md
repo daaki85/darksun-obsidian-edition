@@ -59,6 +59,16 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the sequel's bracers are Bracers of Defense** (branch `claude/leather-bracers`). The owner's calls
+(2026-11-29): Wake of the Ravager's Bracers +1 and +3 are the mod's Bracers of Defense AC 4 and AC 2 (not armour,
+every class, BRACERS/DEFNS+6 and +8), so they match Shattered Lands' and aren't outclassed by them; the Armorer and
+the Salesperson sell Bracers of Defense AC 8 in place of the plain leather bracers, while the ten its people carry
+stay leather (so selling them is no fortune). In Shattered Lands Kalzith wears and sells the AC 8 pair. Every pair
+is priced as the *Dungeon Master's Guide* has them, 3,000 a point of AC (was 5,000). New pictures: the AC 8 pair's
+laced leather cuffs, and the sequel's plain leather bracers drawn the same, still. A saved sequel game's Armorer and
+Salesperson get the AC 8 pair beside their leather one; Kalzith's comes in a new game (played:
+playtest/logs/2026-11-29-leather-bracers.md).
+
 **Fixed: spell slots on USE at the sequel's start** (branch `claude/ravager-spells-left`). The user's report: at the
 start of Wake of the Ravager, Terrannus's USE screen at CLERIC LEVEL 4 showed SPELLS LEFT with nothing under it, and
 Thy'rokh "PRI 1/2" with nothing cast. SSI's opening data starts the party with some slots spent (stock: Ar'Anda WIZ

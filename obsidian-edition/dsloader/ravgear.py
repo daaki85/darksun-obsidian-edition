@@ -39,7 +39,7 @@ teaches (DSCLOG2's NS_SCROLL).
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import dataitems, game, gff, icons, ravitems, ravspells
+from . import dataitems, game, gff, icons, ravitems, ravspells, worldgear
 
 PACK, NEXT_FLAGS = 4, 2  # (the item lists' first record's header flags: the pack's; each next item's)
 ITEM_SPELL, ITEM_VALUE, ITEM_POWER, ITEM_PLUS = 0x02, 0x06, 0x10, 0x16  # (the sequel's item record: words, a byte)
@@ -139,6 +139,12 @@ MAGIC: Dict[str, Gear] = {
     "staff sling +1": Gear(SEQUEL_STAFF_SLING, b"STAFF SLING", 2800, 1, Picture(2498), 706),
     "staff sling +2": Gear(SEQUEL_STAFF_SLING, b"STAFF SLING", 3500, 2, Picture(2498), 706),
 }
+# The shops' plain leather Bracer made Bracers of Defense AC 8 (the user's, 2026-11-29; the ones the sequel's people
+# carry stay leather, so its money isn't flooded): the mod's type (ravager.bracers_objects makes its magic Bracers
+# the mod's too), name and price, the AC 8 pair's laced leather picture shining (icons.ICONS)
+BRACERS_AC8 = "bracers of defense ac 8"
+MAGIC[BRACERS_AC8] = Gear(_mod(game.BRACERS_TYPE), worldgear.BRACERS_NAME, worldgear.bracers_price(8), 2,
+                          Picture(2736), 825)
 GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC}
 
 # Who carries or sells what: {the sequel's object: keys}. The shops (their sellers, in Limbo until their
@@ -224,6 +230,31 @@ BOOK_WHERE: Dict[int, Tuple[str, ...]] = {
     290: ("Spook book",),            # Kalaobuta
     496: ("Fogbolt book",),          # Raenika
 }
+
+
+# The sequel's items in a shop made the mod's, in their place in the seller's list: {seller: ((the sequel's type,
+# its plus, GEAR's key), ...)}: the plain Bracer of the Armorer (152) and the Salesperson (154)
+REPLACED: Dict[int, Tuple[Tuple[int, int, str], ...]] = {
+    152: ((20, 0, BRACERS_AC8),),
+    154: ((20, 0, BRACERS_AC8),),
+}
+
+
+def replaced_items(rdff: bytes, rules: Sequence[Tuple[int, int, str]], objects: gff.Chunks, sequel_text: bytes) -> bytes:
+    """An object's record with its items of RULES' type and plus each GEAR's key's (item_record), its slot and
+    list kept; its copy of a type no item has any more left (the game reads the item's type from the table)."""
+    recs, end = dataitems.records(rdff)
+    out = []
+    for r in recs:
+        if r.kind == dataitems.ITEM and len(r.data) > ITEM_PLUS:
+            kind, = struct.unpack_from("<H", r.data, ravitems.ITEM_TYPE)
+            key = next((k for t, plus, k in rules if t == kind and r.data[ITEM_PLUS] == plus), None)
+            if key is not None:
+                item = bytearray(item_record(key, objects, sequel_text))
+                item[0x13] = r.data[0x13]  # (its slot)
+                r = r._replace(data=bytes(item))
+        out.append(r)
+    return dataitems.chunk(out, end)
 
 
 def placed(books: bool = True) -> Dict[int, Tuple[str, ...]]:
@@ -356,7 +387,7 @@ def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequ
     from . import ravager
     where = placed(books) if where is None else where
     out: gff.Chunks = {}
-    used = {k for keys in where.values() for k in keys}
+    used = {k for keys in where.values() for k in keys} | {k for rules in REPLACED.values() for _, _, k in rules}
     table = ravager.mod_types_table(objects[ravager.TYPES_CHUNK][:ravager.GAME_TYPES * ravager.TYPE_SIZE])
     for key in GEAR:
         if key in used:
@@ -370,6 +401,10 @@ def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequ
         if rdff is None:
             raise ValueError(f"the sequel has no object {obj}")
         out[("RDFF", obj)] = with_pack_items(rdff, [item_record(k, objects, sequel_text) for k in keys])
+    for obj, rules in sorted(REPLACED.items()):
+        rdff = out.get(("RDFF", obj), objects.get(("RDFF", obj)))
+        if rdff is not None:
+            out[("RDFF", obj)] = replaced_items(rdff, rules, objects, sequel_text)
     return out
 
 

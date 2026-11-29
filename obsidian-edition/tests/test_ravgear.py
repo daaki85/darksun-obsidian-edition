@@ -59,7 +59,7 @@ def pack_chain(rdff):
 class TableTests(unittest.TestCase):
     def test_counts(self):
         magic = [k for k, g in ravgear.GEAR.items() if g.plus]
-        self.assertEqual(len(magic), 14)
+        self.assertEqual(len(magic), 15)  # (14 weapons and the shops' Bracers of Defense AC 8)
         self.assertEqual(len(ravgear.GEAR) - len(magic), 15)
 
     def test_where_names_gear(self):
@@ -69,7 +69,35 @@ class TableTests(unittest.TestCase):
 
     def test_every_item_placed(self):
         used = {k for keys in ravgear.WHERE.values() for k in keys}
+        used |= {k for rules in ravgear.REPLACED.values() for _, _, k in rules}
         self.assertEqual(used, set(ravgear.GEAR))
+
+    def test_shop_bracers(self):
+        """The Armorer's and the Salesperson's plain leather Bracer (the sequel's type 20, +0) is the mod's
+        Bracers of Defense AC 8 (its type, +2, the DMG's 6,000), the AC 8 pair's picture (the user's, 2026-11-29)."""
+        from dsloader import ravager, worldgear
+        self.assertEqual(set(ravgear.REPLACED), {152, 154})
+        g = ravgear.GEAR[ravgear.BRACERS_AC8]
+        self.assertEqual((g.type, g.name, g.value, g.plus, g.picture.sl),
+                         (ravager.mod_type(game.BRACERS_TYPE), worldgear.BRACERS_NAME, 6000, 2, 2736))
+
+    def test_replaced_in_place(self):
+        """A replaced item keeps its place and slot in the seller's list; the rest are left be."""
+        old = bytearray(0x17)
+        struct.pack_into("<H", old, 0x0A, 20)
+        old[0x13] = 3
+        other = bytearray(0x17)
+        struct.pack_into("<H", other, 0x0A, 20)
+        other[0x16] = 1  # (a +1: not the plain one)
+        like = bytearray(0x17)
+        objects = {("RDFF", 825): dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, bytes(like))], END)}
+        rdff = dataitems.chunk([dataitems.Record(1, 0, 1, 1, ravgear.PACK, bytes(old)),
+                                dataitems.Record(2, 0, 1, 2, 2, bytes(other))], END)
+        recs, _ = dataitems.records(ravgear.replaced_items(rdff, ((20, 0, ravgear.BRACERS_AC8),), objects, b""))
+        self.assertEqual(struct.unpack_from("<H", recs[0].data, 0x0A)[0], 110)
+        self.assertEqual((recs[0].data[0x13], recs[0].data[0x16]), (3, 2))
+        self.assertEqual(struct.unpack_from("<h", recs[0].data, 0)[0], -ravitems.own_object(2736))
+        self.assertEqual(recs[1].data, bytes(other))
 
     def test_short_sword_plus_one_at_notaku(self):
         self.assertEqual(ravgear.WHERE[58], ("short sword +1",))
@@ -90,7 +118,7 @@ class TableTests(unittest.TestCase):
 
     def test_magic_values(self):
         for key, g in ravgear.GEAR.items():
-            if g.plus and "sling" not in key and "cahulaks +1" != key:
+            if g.plus and "sling" not in key and "cahulaks +1" != key and key != ravgear.BRACERS_AC8:
                 self.assertEqual(g.value, ravgear.MELEE_PLUS * g.plus, key)
 
 

@@ -1111,7 +1111,9 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   it down). **No Loader for a test**: kill the dice log's pid (`pgrep -f '^python3 -u -m
   dsloade[r] dicelog'`), wait over 5 s (DSCLOG's LOADER_FRESH), sell; start it again as start.sh
   does (`setsid nohup python3 -u -m dsloader dicelog >> $WORK/dice.txt` from `obsidian-edition/`).
-  Money for a test: `gd.add_money(N)` through live.py (never saved).
+  Money for a test: `gd.add_money(N)` through live.py (never saved). **Kalzith's gear afresh in a save he
+  was stocked in** (logs/2026-11-29-leather-bracers.md): clear his STOCKED flag in memory (`gd.set_flag(763,
+  False)`, never saved) and the dice log stocks him again within seconds, new gear and all (scrolls twice).
 - **The leader's CHA in a shop** (logs/2026-11-19-free-dsclog-room.md): the prices are drawn as
   the shop opens, so a leader changed on the shop screen (its face buttons, as the inventory's)
   doesn't change them: make the leader on the inventory screen (I, the face button, Escape) before
