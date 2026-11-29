@@ -545,7 +545,8 @@ piece took movement 12 to 9, a movement +6 like the Boots' 12 to 18, CON +3 like
 Icons are the pictures the sequel shows with the mod: its own, but for 62 that are Shattered Lands' picture
 of the same item and 11 redrawn in its style ([the comparison](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md);
 `python -m dsloader.docicons GAME --ravager FOLDER`, FOLDER holding the Loader's copy of `OBJEX.GFF`).
-Four of its items have none in its data: the Metal Dagger +1 and +2, Darts +1 and the Net +1.
+Four of its items have none in its data, so they showed as an empty slot: the Metal Dagger +1 and +2 (Shattered
+Lands' metal dagger), Darts +1 (the mod's Darts +1) and the Net +1 (drawn for the mod) have one in the Loader's copy.
 
 The sequel's people are kept in its **Limbo** region until a script brings them out, so for most people
 the data says who but not where; their places here are where the sequel's story puts them.
@@ -556,8 +557,8 @@ the data says who but not where; their places here are where the sequel's story 
 |---|---|---|---|---|
 | ![](docs/items/wotr-stone-dagger-plus1.png) | Stone | Dagger +1 | +1 | carried by **Magnolia**, the prisoner chained in Humbleton forest (with the Metal Dagger +2) |
 | ![](docs/items/wotr-stone-dagger-plus2.png) | Stone | Dagger +2 | +2 | sold by **Notaku** in Tyr; carried by the **Runner** in the yuan-ti tunnels (with the tunnels' map); on a body in the Mosaic (the Chandelier of Ancestry) |
-| | Metal | Dagger +1 | +1 | — |
-| | Metal | Dagger +2 | +2 | carried by **Magnolia** (above) |
+| ![](docs/items/wotr-metal-dagger-plus1.png) | Metal | Dagger +1 | +1 | — |
+| ![](docs/items/wotr-metal-dagger-plus2.png) | Metal | Dagger +2 | +2 | carried by **Magnolia** (above) |
 | | Stone | Dagger +3 | +3, movement +1 while held (SSI's transfer's Dag's Dagger, which loses its CHA +1) | only SSI's own transfer (CHARTRAN) gives it, for Dag's Dagger: the Loader's makes Dag's Dagger a metal one |
 | ![](docs/items/wotr-quarterstaff-plus1.png) | Wooden | Quarterstaff +1 | +1 | sold by **Notaku** in Tyr |
 | ![](docs/items/wotr-quarterstaff-plus2.png) | Wooden | Quarterstaff +2 | +2 | carried by **Matthias** at the Veiled Alliance's headquarters, and by **Fermin**, the old man in the volcano (with the Helm of Domination) |
@@ -601,7 +602,7 @@ the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the 
 |---|---|---|---|---|
 | ![](docs/items/wotr-chatchka-focus-heat.png) | Obsidian | Chatchka +1 | +1, Focus Heat | **Notaku**'s reward for the Feyr's teeth, Under Tyr's quest *(story)* |
 | ![](docs/items/wotr-sling-plus2.png) | — | Sling +2 | +2 | carried by a **Draxan** in the volcano's third level (with the Mace +2) |
-| | — | Darts +1 | +1 | — |
+| ![](docs/items/wotr-darts-plus1.png) | — | Darts +1 | +1 | — |
 | ![](docs/items/wotr-javelin-plus2.png) | Obsidian | Javelin +2 | +2 | — |
 | ![](docs/items/wotr-javelin-lightning.png) | Obsidian | Javelin Lightning | Lightning Bolt on what it hits (1 charge in its data, which the sequel's first hit used up, the javelin with it) | — |
 | ![](docs/items/wotr-staff-sling-plus3.png) | Leather | Staff Sling +3 | +3 | **Shandel**'s reward in Under Tyr, for the captives *(story)* |
@@ -611,7 +612,7 @@ the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the 
 | ![](docs/items/wotr-arrows-plus3.png) | — | Arrows +3 | +3 | sold by **Sureshot**; on two bodies in the crypt; lying in the Jann's camp and three times in Under Tyr |
 | ![](docs/items/wotr-arrow-of-harm.png) | — | Arrow of Harm | Harm | — |
 | ![](docs/items/wotr-arrow-of-binding.png) | — | Arrow of Binding | Thorns of Binding | — |
-| | — | Net +1 | +1, Hold Person | carried by **Helmine** (two), whom the party frees from the air drakes' nest in the Clouds |
+| ![](docs/items/wotr-net-plus1.png) | — | Net +1 | +1, Hold Person | carried by **Helmine** (two), whom the party frees from the air drakes' nest in the Clouds |
 | ***[Staff Sling +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** and ***+2*** | Leather | | +1, +2 | the mod's: the ranged weapons' stall in Tyr, and **Sureshot** |
 
 ### By weapon spec in the sequel

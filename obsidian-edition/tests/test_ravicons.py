@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, gff, icons, ravager, ravicons, ravshine, sequelicons  # noqa: E402
+from dsloader import dataitems, gff, icons, ravager, ravicons, ravobjects, ravshine, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 SL = os.environ.get("DSUN_SL")
@@ -18,8 +18,8 @@ GREY = [(i, i, i) for i in range(256)]  # (a palette: brighter the higher)
 
 class Tests(unittest.TestCase):
     def test_table(self):
-        self.assertEqual(len(ravicons.SWAPS), 62)
-        self.assertEqual(len({s.picture for s in ravicons.SWAPS}), 62)
+        self.assertEqual(len(ravicons.SWAPS), 65)  # (62, and three of the pictures ravobjects.PICTURELESS adds)
+        self.assertEqual(len({s.picture for s in ravicons.SWAPS}), 65)
         runs = (ravshine.BLUE, ravshine.VIOLET, ravshine.GREEN, ravshine.FIRE, ravshine.WATER)
         self.assertTrue(all(s.run is None or s.run in runs for s in ravicons.SWAPS))
         names = {e[0] for e in icons.ICONS}
@@ -29,7 +29,7 @@ class Tests(unittest.TestCase):
 
     def test_redraws(self):
         drawn = ravicons.drawn()
-        self.assertEqual(len(drawn), 11)
+        self.assertEqual(len(drawn), 12)
         self.assertFalse({s.picture for s in ravicons.SWAPS} & set(drawn))
         for n, rows in drawn.items():
             self.assertTrue(all(len(r) == len(rows[0]) for r in rows), n)
@@ -78,6 +78,7 @@ class GameTests(unittest.TestCase):
     def setUpClass(cls):
         cls.data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
         cls.chunks = gff.read_gff(cls.data)
+        cls.chunks.update(ravobjects.pictureless_items(cls.chunks))  # (the pictures the Loader adds first)
 
     def users(self):
         out = {}

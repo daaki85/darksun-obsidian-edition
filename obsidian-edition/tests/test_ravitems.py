@@ -202,7 +202,7 @@ class GameTests(unittest.TestCase):
             self.assertEqual(again.counterparts, sequel.counterparts)
             copy, done = ravager.objects_fixed(open(os.path.join(WOTR, "OBJEX.GFF"), "rb").read(), frozenset(),
                                                ravager.read_added(d))
-            self.assertEqual(done, ["mod_types", "object_types", "free_action_potion", "devourers", "crystal_rod_picture", "transfer_items", "weights", "melee_range", "materials",
+            self.assertEqual(done, ["mod_types", "object_types", "free_action_potion", "devourers", "crystal_rod_picture", "pictureless_items", "transfer_items", "weights", "melee_range", "materials",
                                     "item_shine", "item_icons", "figures",
                                     "wide_sheets"])  # (the monsters' sheets 48h too)
             chunks = gff.read_gff(copy)

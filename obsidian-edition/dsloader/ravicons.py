@@ -22,8 +22,9 @@ and these to change:
   (so the violet and green ones still tell apart), else as Shattered Lands' (icons.SHINE): weapons in
   the fire's, armour and worn things the water's; Shattered Lands' heirlooms and the spells' weapons in
   their Shattered Lands colour (the same item glows alike in both games: the user's, 2026-11-29).
-- REDRAWN (11): pictures of things Shattered Lands has none of that clash with its style (Life Stealer,
-  three pants, three hats, three sandals, the Stalker Cloak), redrawn for the mod (DRAWN_FILE: the mod's
+- REDRAWN (12): pictures of things Shattered Lands has none of that clash with its style (Life Stealer,
+  three pants, three hats, three sandals, the Stalker Cloak) or that the game has no picture of (the Net +1,
+  its knots shimmering violet), redrawn for the mod (DRAWN_FILE: the mod's
   own art, in the sequel's palette numbers; Life Stealer's and the cloak's in cycled greens and blues, so
   they shine as before).
 
@@ -72,6 +73,10 @@ SWAPS: Tuple[Swap, ...] = (
     Swap(2308, "Javelin", "mod:Javelin"),
     Swap(2312, "Javelin +2", "mod:Javelin +1", GREEN),
     Swap(2036, "Javelin of lightning", "mod:Javelin +1", FIRE),
+    # the magic items the game gave no picture (ravobjects.PICTURELESS: pictures the Loader adds)
+    Swap(3990, "Metal Dagger +1", "mod:Metal Dagger", FIRE),
+    Swap(3991, "Metal Dagger +2", "mod:Metal Dagger", VIOLET),
+    Swap(3992, "Darts +1", "mod:Darts +1", GREEN),
     Swap(3531, "Twohand Sword", LONGER),
     Swap(2323, "Twohand Sword +3", LONGER, BLUE),
     # body armour: SL's piece of the same place and material (worn things shine in the water's)
