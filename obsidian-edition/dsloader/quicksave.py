@@ -22,7 +22,8 @@ names, as DSCLOG's page buttons do), chooses the row, and sets 2: DSCLOG opens t
 (428Ah:0020h).
 
 Wake of the Ravager has it too (ravlog.QUICK_LAYOUT: DSCLOG2's QUICK SAVES, its header's fields past
-DSCLOG's, the sequel's addresses), on its one page of ten slots: the QUICK page shows only through F9.
+DSCLOG's, the sequel's addresses), on the same QUICK page (DSCLOG2's MORE SAVES: its button, PgDn, F9); DSCLOG2
+puts the page back itself (SAVE_TICK), so the Loader's _page_back is off there.
 Its save window also keeps the map's limits as a GREQ chunk in the roster file, numbered by the slot; a
 quick save's is numbered GREQ_QUICK and the slot (Layout.greq), and DSCLOG2 reads that one back.
 

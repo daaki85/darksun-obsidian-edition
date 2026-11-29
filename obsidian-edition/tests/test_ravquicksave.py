@@ -431,8 +431,9 @@ class HelperTests(HelperRig):
                 self.assertEqual([mu.reg_read(getattr(r, "UC_X86_REG_" + n)) for n in ("AX", "BX", "SI", "SP")],
                                  [want, 0x4321, 4, 0x7F6], (letter, routine))
 
-    def test_pages_back_to_the_first(self):
-        """A page PgDn turned to (B, say): the game's again once the map is the screen, on its first row."""
+    def test_pages_kept_and_quick_back(self):
+        """A page of 1 to 4 PgDn or its button turned to (C, say) kept once the map is the screen (the window
+        opens on it again, as Shattered Lands'); QUICK back to it then, on its first row."""
         ds = self.GAME_DS * 16
         lst = (self.LOAD + 0x3C4C) * 16
         self.mu.mem_write(ds + 0x2088, b"C")
@@ -440,7 +441,12 @@ class HelperTests(HelperRig):
         self.mu.mem_write(lst, struct.pack("<HH", 6, 3))
         self.ask(0)
         self.assertEqual((self.letters_now(), self.word("pages_back"), bytes(self.mu.mem_read(lst, 4))),
-                         (b"EE", 1, bytes(4)))
+                         (b"CC", 0, struct.pack("<HH", 6, 3)))
+        self.mu.mem_write(ds + 0x2088, b"Q")
+        self.mu.mem_write(ds + 0x20B9, b"Q")
+        self.ask(0)
+        self.assertEqual((self.letters_now(), self.word("pages_back"), bytes(self.mu.mem_read(lst, 4))),
+                         (b"CC", 1, bytes(4)))
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
@@ -491,25 +497,46 @@ class PageKeyTests(HelperRig):
         uc.reg_write(r.UC_X86_REG_BX, 0xDEAD)
         uc.reg_write(r.UC_X86_REG_ES, 0xBEEF)
 
-    def press(self, key, letter=b"E", load=True):
+    def press(self, key, letter=b"E", load=True, button=None, chosen=0):
+        """PAGE_KEY run for KEY (or, BUTTON given, a click on it) in the load (or save) window on page LETTER,
+        row CHOSEN chosen: where the routine goes on ("ignored", "unknown", "done", "enter") and the page."""
         mu = self.mu
         ds = self.GAME_DS * 16
         mu.mem_write(ds + 0x2088, letter)
         mu.mem_write((self.LOAD + 0x40AF) * 16 + 4, bytes((1 if load else 0,)))
-        mu.mem_write(self.SS * 16 + 0x700 + 0x12, struct.pack("<H", key))   # (the routine's BP+12h)
-        mu.mem_write(self.SS * 16 + 0x7F0, struct.pack("<HHH", self.BACK, self.OVL, 0x2))
-        for name, value in dict(cs=self.TSR, ds=self.GAME_DS, ss=self.SS, esp=0x7F0, ebp=0x700, eflags=0x2).items():
+        mu.mem_write((self.LOAD + 0x3C4C) * 16, struct.pack("<HH", chosen, 0))
+        bp = self.SS * 16 + 0x700
+        mu.mem_write(bp + 6, struct.pack("<HH", 6 if button is None else 2, button or 0))  # (the event, the button)
+        mu.mem_write(bp + 0x12, struct.pack("<H", key))   # (the routine's BP+12h)
+        back = self.BACK + (0 if button is None else 0x7DD54 - 0x7DABF)
+        mu.mem_write(self.SS * 16 + 0x7F0, struct.pack("<HHH", back, self.OVL, 0x2))
+        for name, value in dict(cs=self.TSR, ds=self.GAME_DS, ss=self.SS, esp=0x7F0, ebp=0x700, eflags=0x2,
+                                esi=0x5555).items():
             mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
-        ends = {self.OVL * 16 + self.BACK + 0x7E00F - 0x7DABF: "ignored", self.OVL * 16 + self.BACK + 0x7DBD7 - 0x7DABF: "done"}
+        at = lambda a: self.OVL * 16 + self.BACK + a - 0x7DABF
+        ends = {at(0x7E00F): "ignored", at(0x7E008): "unknown", at(0x7DBD7): "done", at(0x7DE21): "enter"}
         self.ended = None
-        hooks = [mu.hook_add(UC_HOOK_CODE, lambda uc, *_, e=e: (setattr(self, "ended", e), uc.emu_stop()), begin=at, end=at)
-                 for at, e in ends.items()]
+        hooks = [mu.hook_add(UC_HOOK_CODE, lambda uc, *_, e=e: (setattr(self, "ended", e), uc.emu_stop()), begin=a, end=a)
+                 for a, e in ends.items()]
         mu.emu_start(self.TSR * 16 + self.sym["page_key"], 0, count=200000)
         for h in hooks:
             mu.hook_del(h)
         self.assertEqual((mu.reg_read(r.UC_X86_REG_SP), mu.reg_read(r.UC_X86_REG_BP), mu.reg_read(r.UC_X86_REG_DS)),
                          (0x7F6, 0x700, self.GAME_DS))
+        self.si = mu.reg_read(r.UC_X86_REG_SI)
         return self.ended, bytes(mu.mem_read(ds + 0x2088, 1)).decode()
+
+    def buttons(self, calls=None):
+        """The page buttons' and LOAD's states set (PAGE_BUTTONS), then the window drawn."""
+        return [c for c in (self.page_calls if calls is None else calls) if c[0] in ("button", "window") and
+                (c[0] == "window" or c[1] < 0 or c[1] >= 10)]
+
+    def states(self, page, load_out=None):
+        """PAGE_BUTTONS' calls: PAGE PAGE's button out of use, the others in use; LOAD's (the load window)."""
+        calls = [("button", 0x478A + i - 0x4780, int(i == page)) for i in range(5)]
+        if load_out is not None:
+            calls.append(("button", 0x477D - 0x4780, int(load_out)))
+        return calls + [("window",)]
 
     def test_other_keys(self):
         for key in (0x1E61, 0x4800, 0x011B):
@@ -517,12 +544,17 @@ class PageKeyTests(HelperRig):
         self.assertEqual(self.page_calls, [])
 
     def test_pgdn_on_the_save_window(self):
-        """The save window: the next page, its rows drawn again, the first chosen, the label; none past D."""
-        self.assertEqual(self.press(0x5100, load=False), ("done", "B"))
+        """The save window: the next page, its rows drawn again, its row chosen kept, the buttons; QUICK after
+        D (as Shattered Lands'), none past it."""
+        self.assertEqual(self.press(0x5100, load=False, chosen=3), ("done", "B"))
         self.assertEqual(self.page_calls, [("scan", "B")] + [("row", n) for n in range(10)] + [
-            ("button", 0, 5), ("button", 0, 4), ("pick", 0), ("window",), ("text", "PAGE 2"), ("text", "PGUP PGDN")])
+            ("button", 3, 5), ("button", 3, 4), ("pick", 3)] + self.states(1))
+        self.assertEqual(self.si, 0x5555)  # (a key's: SI as it was)
         self.page_calls.clear()
-        self.assertEqual(self.press(0x5100, b"D", load=False), ("ignored", "D"))  # (no QUICK to save on)
+        self.assertEqual(self.press(0x5100, b"D", load=False), ("done", "Q"))
+        self.assertEqual(self.buttons(), self.states(4))
+        self.page_calls.clear()
+        self.assertEqual(self.press(0x5100, b"Q", load=False), ("ignored", "Q"))
         self.assertEqual(self.page_calls, [])
         self.assertEqual(self.press(0x49E0, b"B", load=False)[1], "E")  # (the grey PgUp, as the pad's)
 
@@ -530,21 +562,54 @@ class PageKeyTests(HelperRig):
         """The load window: PgDn on to the next page with a save (its first chosen), QUICK last; PgUp back."""
         self.saves = {(b"D", 3), (b"Q", 0)}
         self.assertEqual(self.press(0x5100), ("done", "D"))
-        self.assertEqual([c for c in self.page_calls if c[0] in ("scan", "pick", "text")],
-                         [("scan", "B"), ("scan", "C"), ("scan", "D"), ("pick", 3), ("text", "PAGE 4"), ("text", "PGUP PGDN")])
+        self.assertEqual([c for c in self.page_calls if c[0] in ("scan", "pick")],
+                         [("scan", "B"), ("scan", "C"), ("scan", "D"), ("pick", 3)])
+        self.assertEqual(self.buttons(), self.states(3, load_out=False))
         self.page_calls.clear()
         self.assertEqual(self.press(0x5100, b"D"), ("done", "Q"))
-        self.assertEqual([c for c in self.page_calls if c[0] == "text"][0], ("text", "QUICK"))
         self.page_calls.clear()
         self.assertEqual(self.press(0x5100, b"Q"), ("ignored", "Q"))  # (no page after QUICK)
         self.saves = set()
         self.assertEqual(self.press(0x4900, b"D"), ("ignored", "D"))  # (none before with a save: D searched again)
         self.assertEqual([c[1] for c in self.page_calls if c[0] == "scan"], ["C", "B", "E", "D"])
 
+    def test_page_buttons(self):
+        """A click on PAGE 1 to PAGE 4 or QUICK (478Ah on): that page, with saves or none (an empty one shown, its
+        first row chosen, LOAD out of use), the routine returning 0 (SI); the page shown's own, or another
+        button the routine doesn't know: its end for those (SI 0 there)."""
+        self.saves = {(b"Q", 2)}
+        self.assertEqual(self.press(0, button=0x478E), ("done", "Q"))
+        self.assertEqual([c for c in self.page_calls if c[0] in ("scan", "pick")], [("scan", "Q"), ("pick", 2)])
+        self.assertEqual(self.buttons(), self.states(4, load_out=False))
+        self.assertEqual(self.si, 0)
+        self.page_calls.clear()
+        self.assertEqual(self.press(0, b"Q", button=0x478B, chosen=2), ("done", "B"))
+        self.assertEqual([c for c in self.page_calls if c[0] in ("scan", "pick")], [("scan", "B"), ("pick", 0)])
+        self.assertEqual(self.buttons(), self.states(1, load_out=True))
+        for button in (0x478B, 0x4799, 0x4700):
+            self.page_calls.clear()
+            self.assertEqual(self.press(0, b"B", button=button), ("unknown", "B"), hex(button))
+            self.assertEqual(self.page_calls, [])
+        self.page_calls.clear()
+        self.assertEqual(self.press(0, b"B", load=False, button=0x478A, chosen=7), ("done", "E"))
+        self.assertEqual([c for c in self.page_calls if c[0] == "pick"], [("pick", 7)])  # (the save window's row)
+        self.assertEqual(self.buttons(), self.states(0))
+
+    def test_enter(self):
+        """Enter (out of the game's key table): LOAD (or SAVE) as the table did, but not on a row with no save in
+        the load window."""
+        for row in range(10):  # (the page's saves as the window's search left them: row 1's alone)
+            self.mu.mem_write(self.SAVES * 16 + row * 0x7D, b"x" if row == 1 else b"\0")
+        self.assertEqual(self.press(0x1C0D, chosen=1), ("enter", "E"))
+        self.assertEqual(self.press(0x1C0D, chosen=2), ("ignored", "E"))
+        self.assertEqual(self.press(0x1C0D, load=False, chosen=2), ("enter", "E"))
+        self.assertEqual(self.page_calls, [])
+
     def test_page_open(self):
-        """Site 216 in place of "add sp,4" after the window is drawn as it opens: the label, then that add."""
+        """Site 216 in place of "add sp,4" after the window is drawn as it opens: the buttons, then that add."""
         mu = self.mu
         mu.mem_write(self.GAME_DS * 16 + 0x2088, b"Q")
+        mu.mem_write((self.LOAD + 0x3C4C) * 16, struct.pack("<HH", 0, 0))
         mu.mem_write(self.SS * 16 + 0x7EC, struct.pack("<HHHHH", 0x1111, 0x2222, 0x0202, 0xAAAA, 0xBBBB))
         for name, value in dict(cs=self.TSR, ds=self.GAME_DS, ss=self.SS, esp=0x7EC, ebp=0x700, esi=7).items():
             mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
@@ -553,30 +618,8 @@ class PageKeyTests(HelperRig):
         mu.emu_start(self.TSR * 16 + self.sym["page_open"], end, count=200000)
         self.assertEqual([mu.reg_read(getattr(r, "UC_X86_REG_" + n)) for n in ("SP", "BP", "SI", "DS", "CS", "IP")],
                          [0x7F6, 0x700, 7, self.GAME_DS, 0x2222, 0x1111])
-        self.assertEqual(self.page_calls, [("window",), ("text", "QUICK"), ("text", "PGUP PGDN")])
+        self.assertEqual(self.page_calls, self.states(4, load_out=True))
         self.assertEqual(self.word("pg_opens"), 1)
-
-    def test_page_mouse(self):
-        """A left press on PGUP or PGDN with the window up: the key posted as the game's keyboard handler posts
-        it (3464:0230, the event 1, 0Ah, 0, the key, 0), the press taken from the game; else nothing."""
-        mu, posted = self.mu, []
-        at = (self.LOAD + 0x3464) * 16 + 0x230
-        mu.mem_write(at, b"\xcb")
-        def post(uc, *_):
-            sp = uc.reg_read(r.UC_X86_REG_SS) * 16 + uc.reg_read(r.UC_X86_REG_SP)
-            off, seg = struct.unpack("<HH", uc.mem_read(sp + 4, 4))
-            posted.append((struct.unpack("<5H", uc.mem_read(seg * 16 + off, 10)), uc.reg_read(r.UC_X86_REG_DS)))
-        mu.hook_add(UC_HOOK_CODE, post, begin=at, end=at)
-        self.word("pg_win_seg", self.LOAD + 0x40AF)
-        for x, y, key in ((240, 86, 0x4900), (266, 86, 0x5100), (220, 86, None), (266, 70, None), (290, 86, None)):
-            posted.clear()
-            self.go("page_mouse", eax=0x0B, ecx=x, edx=y, ds=0x1234)
-            self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), 0x0B if key is None else 0x09, (x, y))  # (DS kept)
-            self.assertEqual(posted, [] if key is None else [((1, 0x0A, 0, key, 0), self.GAME_DS)], (x, y))
-        mu.mem_write((self.LOAD + 0x40AF) * 16, bytes(4))  # (the window shut)
-        self.go("page_mouse", eax=0x02, ecx=266, edx=86, ds=0x1234)
-        self.assertEqual((self.mu.reg_read(r.UC_X86_REG_AX), posted), (0x02, []))
-        self.assertEqual(self.word("pg_clicks"), 2)
 
 
 class PatchTests(unittest.TestCase):
@@ -593,10 +636,13 @@ class PatchTests(unittest.TestCase):
 
     def test_page_sites(self):
         """MORE SAVES' sites in the window's overlay: none on a far call's fixed-up segment."""
-        for name, at, before, site in (("save_page", 0x7DABC, "e95005", 238), ("save_page_open", 0x7D691, "83c404", 216),
+        for name, at, before, site in (("save_page", 0x7DABC, "e95005", 238), ("save_click", 0x7DD51, "e9b402", 238),
+                                       ("save_page_open", 0x7D691, "83c404", 216),
                                        ("greq_save", 0x7D8A1, "8bc640", 239), ("greq_save_2", 0x7D8BA, "8bc640", 239)):
             p = next(p for p in ravager.PATCHES if p.name == name)
             self.assertEqual((p.offset, p.original.hex(), p.replacement), (at, before, bytes((0xCD, ravager.VEC_SITE, site))))
+        p = next(p for p in ravager.PATCHES if p.name == "save_enter")  # (Enter out of the key table: Esc, Enter, Up, Down)
+        self.assertEqual((p.offset, p.original, p.replacement), (0x7E04A, struct.pack("<H", 0x1C0D), b"\xff\xff"))
 
     @unittest.skipUnless(WOTR, "DSUN_WOTR (the sequel's folder) not given")
     def test_the_games_bytes(self):

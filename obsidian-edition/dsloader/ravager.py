@@ -1027,12 +1027,17 @@ PATCHES: Tuple[Patch, ...] = (
     # + 1; DSCLOG2's site 84 (SITE_GREQ_LOAD) adds GREQ_QUICK on the quick saves' page, whose saves DSCLOG2
     # numbers so (GREQ_WRITE).
     Patch("greq_load", 0x7DA30, bytes.fromhex("26a10200"), _site(84, 4)),
-    # More saves (SL's save_page; savepages.py's pages, by key alone: the sequel's RESOURCE.GFF has no buttons
-    # of SL's to copy): the save and load window's jump for a key it has no use for (7DABCh, "jmp 7E00Fh"), where
-    # DSCLOG2's PAGE_KEY (site 238) turns the pages for PgUp and PgDn; and where the SAVE window's wrapper
-    # numbers a save's GREQ chunk ("mov ax,si / inc ax", 7D8A1h, 7D8BAh), its page's base more (GREQ_SAVE,
-    # site 239), as GREQ_LOAD reads them.
+    # More saves (SL's save_page, save_enter and save_click; savepages.py's pages and their buttons, in the copy of
+    # RESOURCE.GFF: savepages.rav_chunks): the save and load window's jump for a key it has no use for (7DABCh,
+    # "jmp 7E00Fh") and for a click on a button it doesn't know (7DD51h, "jmp 7E008h"), where DSCLOG2's PAGE_KEY
+    # (site 238, both: the routine's event 6 a key, 2 a button) turns the pages for PgUp and PgDn or a PAGE 1 to
+    # PAGE 4 or QUICK button; Enter taken out of the window's key table (the overlay's CS:D48h, at 7E048h: Esc,
+    # Enter, Up, Down), so it comes there too: DSCLOG2 goes on to LOAD (as the table did, 7DE21h) unless the row
+    # chosen in the load window has no save; and where the SAVE window's wrapper numbers a save's GREQ chunk
+    # ("mov ax,si / inc ax", 7D8A1h, 7D8BAh), its page's base more (GREQ_SAVE, site 239), as GREQ_LOAD reads them.
     Patch("save_page", 0x7DABC, bytes.fromhex("e95005"), _site(238, 3)),
+    Patch("save_click", 0x7DD51, bytes.fromhex("e9b402"), _site(238, 3)),
+    Patch("save_enter", 0x7E04A, bytes.fromhex("0d1c"), bytes.fromhex("ffff")),
     Patch("save_page_open", 0x7D691, bytes.fromhex("83c404"), _site(216, 3)),
     Patch("greq_save", 0x7D8A1, bytes.fromhex("8bc640"), _site(239, 3)),
     Patch("greq_save_2", 0x7D8BA, bytes.fromhex("8bc640"), _site(239, 3)),
@@ -1579,8 +1584,9 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     names of those applied; and the mod's six new wizard spells (ravspells: DATA 320-325, their icons
     from Shattered Lands' in SL_DIR, their texts) unless ravspells.SKIP is in SKIP; last, Shattered Lands'
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
-    where the copy still has the game's own, unless ravui.SKIP is in SKIP."""
-    from . import art, icons, inventoryart, kitpages, rollstore, spellgrid, weaponpages, wotrart
+    where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
+    buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
+    from . import art, icons, inventoryart, kitpages, rollstore, savepages, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -1630,6 +1636,9 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         (ravportraits.SKIP, portraits, (OSError, gff.GffError, struct.error)),
         # (Shattered Lands' interface)
         (ravui.SKIP, lambda c: ravui.chunks(c, sl_dir, game_dir, gff.read_gff(data)), (gff.GffError,)),
+        # (the save and load window's PAGE 1 to PAGE 4 and QUICK, after ravui: made from the EXIT the copy shows;
+        # DSCLOG2's PAGE_KEY, site 238, takes their clicks; none: PgUp and PgDn alone turn the pages)
+        (savepages.SKIP, savepages.rav_chunks, plain),
     )
     for name, make, errors in makers:
         if name in skip:

@@ -18995,7 +18995,6 @@ mouse_event:                            ; AX = events, BX = buttons held, CX, DX
         mov byte [cs:msg_ended], 1
         and al, ~EVENT_PRESSES
 .drag:  call panel_event               ; (a left press on the combat log's panel: not the game's)
-        call page_mouse                 ; (... on PGUP or PGDN in the save or load window: the key)
         test byte [cs:scroll_on], SCROLL_MIDDLE
         jz .pass
         test al, EVENT_MID_PRESS        ; the wheel pressed: a drag at once
@@ -23507,9 +23506,12 @@ save_tick:
         je .req
         cmp word [SCREEN_IS], 1         ; (nor a window up: F9's LOAD window, its own passes of the main
         jne .req                        ;   loop coming here, has the screen word 2)
-        cmp byte [QS_LETTER], QS_PAGE_GAME
-        je .req
-        mov al, QS_PAGE_GAME            ; (QUICK, or a page PgDn turned to: every window opens on the first)
+        mov al, [QS_LETTER]
+        cmp al, QS_PAGE_QUICK
+        je .back
+        mov [cs:pg_kept], al            ; (a page of 1 to 4: the window opens on it again)
+        jmp .req
+.back:  mov al, [cs:pg_kept]            ; (QUICK: back to the page of 1 to 4 shown last)
         call qs_page
         push es
         mov ax, ds
@@ -23581,13 +23583,14 @@ save_work:
         ret
 
 ; QS_PAGE: AL the page's letter put in the game's two save file names (QS_LETTER, QS_NAME_SAVE; DS the
-; game's). PAGE_BACK: the sequel's one page is the game's E; the QUICK page (Q) is only for F9's LOAD window,
-; put there by SAVE_WORK as it opens it and taken off by SAVE_TICK whenever the main loop runs on the map
-; (SCREEN_IS 1) with no quick load waiting (the Loader writes Q before asking): so F1's SAVE window (or F2's
-; LOAD) can never open on Q, where a save by hand would go to SAVQnn.SAV (its slots written over in turn).
+; game's). PAGE_BACK: the QUICK page (Q) is F9's LOAD window's (SAVE_WORK puts it there as it opens it) and
+; its button's or PgDn's; SAVE_TICK, whenever the main loop runs on the map (SCREEN_IS 1) with no quick load
+; waiting (the Loader writes Q before asking), notes the page of 1 to 4 shown (PG_KEPT) and puts Q back to it:
+; so F1's SAVE window (or F2's LOAD) opens on the page of 1 to 4 shown last, as Shattered Lands' (the Loader's
+; _page_back there), never on Q, where a save by hand would go to SAVQnn.SAV (its slots written over in turn).
 ; The window's routine returns with the window up (seen in play: SAVE_REQ 3 0.4 s after F9, the window
 ; still open) and the main loop runs it, with the screen word 2: Q is kept until it shuts. (The Loader's
-; own page-back, SL's, is off in the sequel: ravlog.QUICK_LAYOUT's page_back.)
+; own page-back is off in the sequel: ravlog.QUICK_LAYOUT's page_back.)
 qs_page:
         mov [QS_LETTER], al
         mov [QS_NAME_SAVE], al
@@ -23681,38 +23684,47 @@ greq_load:
 
 ; ---- MORE SAVES: SL's PROBE_SAVE_PAGE (savepages.py's pages) on the sequel's save and load window ----
 ; The window shows ten saves, on five pages, each a letter of the game's two save file names (QS_PAGE):
-; the game's own (SAVE01.SAV to SAVE10.SAV), then SAVB, SAVC and SAVD01.SAV to 10.SAV, and in the load
-; window the quick saves' (SAVQ: QUICK SAVES), in that order. PgDn shows the next page, PgUp the one before
-; (PAGE_KEY); the window's own routines (in its overlay, reached from the site's way back: what they call
-; is resident, so it stays put) search the folder again and draw the rows, the load window chooses the
-; page's first save (passing by pages with none), the row chosen is shown so, and the window is drawn
-; again with the page's name under EXIT (PAGE_LABEL; also as the window opens, PAGE_OPEN). Each page's
+; the game's own (SAVE01.SAV to SAVE10.SAV), then SAVB, SAVC and SAVD01.SAV to 10.SAV, and the quick
+; saves' (SAVQ: QUICK SAVES), in that order. PgDn shows the next page, PgUp the one before, the PAGE 1 to
+; PAGE 4 and QUICK buttons under EXIT theirs (savepages.rav_chunks, in the Loader's copy of RESOURCE.GFF):
+; PAGE_KEY, at both the window routine's way out for a key it has no use for and for a button it doesn't
+; know. The window's own routines (in its overlay, reached from the site's way back: what they call is
+; resident, so it stays put) search the folder again and draw the rows; the save window keeps its row
+; chosen, the load window chooses the page's first save (PgUp and PgDn pass by pages with none; a button's
+; page with none is shown, its first row chosen); the row chosen is shown so, and the window is drawn again
+; with the page's button out of use and, in the load window, LOAD out of use while the row chosen has no
+; save (PAGE_BUTTONS; also as the window opens, PAGE_OPEN). Enter, taken out of the window's key table,
+; comes here too and goes on to LOAD (or SAVE) but on a row with no save in the load window. Each page's
 ; saves keep their map limits in GREQ chunks of their own (PAGE_BASE: GREQ_SAVE, GREQ_LOAD), as the quick
-; saves' (GREQ_WRITE). The sequel's RESOURCE.GFF has no PAGE buttons to add (no WIND 3009 or EXIT icon of
-; SL's), so the keys alone turn the pages. Every window opens on the game's own page (SAVE_TICK's
-; page-back once the map is the screen again).
-PG_BACK    equ 0x7DABF                  ; (DSUN.EXE: PAGE_KEY's way back, past the INT and site byte at 7DABCh)
+; saves' (GREQ_WRITE). The window opens on the page of 1 to 4 shown last (SAVE_TICK's page-back of QUICK).
+PG_BACK    equ 0x7DABF                  ; (DSUN.EXE: the key's way back, past the INT and site byte at 7DABCh)
+PG_CLICKED equ 0x7DD54 - PG_BACK        ; (the button's, past 7DD51h's, from it)
 PG_IGNORE  equ 0x7E00F - PG_BACK        ; the routine's end, for a key it has no use for
+PG_UNKNOWN equ 0x7E008 - PG_BACK        ; ... and for a button (it returns 0)
 PG_DONE    equ 0x7DBD7 - PG_BACK        ; ... after Up or Down: the screen updated, then the end
+PG_ENTER   equ 0x7DE21 - PG_BACK        ; LOAD (or SAVE), where the key table took Enter
 PG_SCAN    equ 0x7D3F2 - PG_BACK        ; the overlay's routines: the folder searched (how many),
 PG_ROW     equ 0x7E058 - PG_BACK        ;   a row drawn (its number),
 PG_PICK    equ 0x7E0F4 - PG_BACK        ;   a row shown as chosen, its name below
-PG_KEY     equ 0x12                     ; (the key, at the routine's BP+12h)
+PG_EVENT   equ 6                        ; (the routine's BP+6: 6 a key, 2 a button)
+PG_BUTTON  equ 2
+PG_ID      equ 8                        ; (... BP+8: the button)
+PG_KEY     equ 0x12                     ; (... BP+12h: the key)
 PG_LIST    equ 0x3C4C - QS_DGROUP       ; (less DS) the list's words: +0 the row chosen, +2 the first shown
 PG_WINDOW  equ 0x40AF - QS_DGROUP       ; (less DS) +0 the window (far), +4 1 for the load window
 PG_SAVES   equ 0x6278                   ; DS: the saves (far), 7Dh bytes each, +0 the file's name
 PG_SAVE_SIZE equ 0x7D
 PG_ROW_ID  equ 0x4780                   ; the rows' buttons
+PG_LOAD_ID equ 0x477D                   ; LOAD (in the save window, SAVE)
+PAGE1_ID   equ 0x478A                   ; PAGE 1 to PAGE 4 and QUICK: 478Ah to 478Eh (savepages.RAVAGER)
 PG_BTN_SEG equ 0x2EBE - QS_DGROUP       ; (resident) a button's state (window, id, state) ...
 PG_BTN_OFF equ 0x071F
 PG_WIN_SEG equ 0x2A8E - QS_DGROUP       ; ... and a window brought to the front and drawn (window)
 PG_WIN_OFF equ 0x060D
 PAGE_COUNT equ 5
-PAGE_QUICK equ 4                        ; (the QUICK page: the load window's only)
 KEY_PGUP   equ 0x4900
 KEY_PGDN   equ 0x5100
-PG_LABEL_X equ 228                      ; (the window's coordinates, its top 32 lines down: under EXIT)
-PG_LABEL_Y equ 64
+KEY_ENTER  equ 0x1C0D
 page_key:
         push bp
         mov bp, sp
@@ -23720,45 +23732,60 @@ page_key:
         pushad
         push es
         mov si, [bp]                    ; (the routine's BP)
+        mov ax, [bp + 4]                ; (the overlay's routines: from the way back)
+        mov [cs:pg_call + 2], ax
+        mov ax, [bp + 2]
+        mov word [cs:pg_skip], PG_IGNORE
+        call page_now
+        mov [cs:pg_was], bl
+        cmp word [ss:si + PG_EVENT], PG_BUTTON
+        jne .key
+        sub ax, PG_CLICKED              ; (a button: its way back as the key's)
+        mov [cs:pg_ip], ax
+        mov word [cs:pg_skip], PG_UNKNOWN
+        mov byte [cs:pg_dir], 0         ; (that page, with saves or none)
+        mov ax, [ss:si + PG_ID]
+        sub ax, PAGE1_ID
+        cmp ax, PAGE_COUNT
+        jae .skip                       ; (not ours)
+        cmp al, bl
+        je .skip                        ; (on that page already)
+        mov bl, al
+        jmp .want
+.key:   mov [cs:pg_ip], ax
         mov ax, [ss:si + PG_KEY]
         cmp al, 0xE0
         jne .keys
         xor al, al                      ; (the grey keys: as the number pad's)
-.keys:  mov dl, -1
+.keys:  cmp ax, KEY_ENTER
+        je .enter
+        mov dl, -1
         cmp ax, KEY_PGUP
         je .step
         mov dl, 1
         cmp ax, KEY_PGDN
         jne .skip
 .step:  mov [cs:pg_dir], dl
-        mov ax, [bp + 4]                ; (the overlay's routines: from the way back)
-        mov [cs:pg_call + 2], ax
-        mov ax, [bp + 2]
-        mov [cs:pg_ip], ax
-        call page_now
-        mov [cs:pg_was], bl
 .next:  add bl, [cs:pg_dir]
-        cmp bl, PAGE_COUNT
+.want:  cmp bl, PAGE_COUNT
         jae .none                       ; (no page before the first, or after the last)
+        call pg_page
         call pg_es_window
-        cmp bl, PAGE_QUICK
-        jne .page
         cmp byte [es:4], 0
-        je .none                        ; (QUICK: not for the save window)
-.page:  call pg_page
-        call pg_es_window
-        xor di, di                      ; (the save window: its first row)
-        cmp byte [es:4], 0
-        je .rows
-.first: les bx, [PG_SAVES]              ; (the load window: the page's first save)
-        imul ax, di, PG_SAVE_SIZE
-        add bx, ax
-        cmp byte [es:bx], 0
-        jne .found
+        jne .load
+        call pg_es_list                 ; (the save window: the row it has chosen)
+        mov di, [es:0]
+        jmp .rows
+.load:  xor di, di                      ; (the load window: the page's first save)
+.first: call pg_saved
+        jne .rows
         inc di
         cmp di, 10
         jb .first
-        call page_now                   ; (none: the next page that way)
+        xor di, di                      ; (none: a button's page shown so, its first row chosen)
+        cmp byte [cs:pg_dir], 0
+        je .rows
+        call page_now                   ; (a key's: the next page that way)
         jmp .next
 .none:  call page_now
         cmp bl, [cs:pg_was]
@@ -23766,7 +23793,16 @@ page_key:
         mov bl, [cs:pg_was]             ; (back to the page there was)
         call pg_page
         jmp .skip
-.found:
+.enter: call pg_es_window               ; Enter: LOAD, as the game's own, but not on a row with no save
+        cmp byte [es:4], 0
+        je .go
+        call pg_es_list
+        mov di, [es:0]
+        add di, [es:2]
+        call pg_saved
+        je .skip
+.go:    mov word [cs:pg_skip], PG_ENTER
+        jmp .skip
 .rows:  xor cx, cx
 .row:   push cx
         push cx
@@ -23777,15 +23813,11 @@ page_key:
         inc cx
         cmp cx, 10
         jb .row
-        mov ax, ds
-        add ax, PG_LIST
-        mov es, ax
+        call pg_es_list
         push word 5                     ; (the row chosen before: as the others ...)
         mov ax, [es:0]
         call pg_button
-        mov ax, ds
-        add ax, PG_LIST
-        mov es, ax
+        call pg_es_list
         mov [es:0], di
         mov word [es:2], 0
         push word 4                     ; (... and the one chosen now)
@@ -23795,29 +23827,30 @@ page_key:
         mov ax, PG_PICK
         call pg_overlay
         add sp, 2
-        call page_label
+        call page_buttons
         inc word [cs:page_turns]
-        add word [bp + 2], PG_DONE
-        jmp .out
-.skip:  add word [bp + 2], PG_IGNORE
-.out:   pop es
+        mov word [cs:pg_skip], PG_DONE
+.skip:  mov ax, [cs:pg_ip]
+        add ax, [cs:pg_skip]
+        mov [bp + 2], ax
+        pop es
         popad
-        pop bp
+        cmp word [cs:pg_skip], PG_DONE
+        jne .out
+        cmp byte [cs:pg_dir], 0
+        jne .out
+        xor si, si                      ; (a button's page: the routine returns 0, as for its own)
+.out:   pop bp
         iret
 
 ; PAGE_OPEN (site 216, "save_page_open"): "add sp,4" (7D691h, 3 bytes) after the window's opening routine
-; draws it (the far call before it is fixed up as the overlay loads, so no site there): the page's label put in
-; (PAGE_LABEL), then the routine's own "add sp,4" done under the way back. AX to DI, ES kept.
+; draws it (the far call before it is fixed up as the overlay loads, so no site there): the page buttons'
+; states (PAGE_BUTTONS), then the routine's own "add sp,4" done under the way back. AX to DI, ES kept.
 page_open:
         inc word [cs:pg_opens]
-        push ax
-        mov ax, ds
-        add ax, PG_WINDOW
-        mov [cs:pg_win_seg], ax         ; (PAGE_MOUSE's test of the window)
-        pop ax
         pushad
         push es
-        call page_label
+        call page_buttons
         pop es
         popad
         pop word [cs:pg_near]           ; (the way back, IP, CS and flags, put 4 bytes higher)
@@ -23828,66 +23861,6 @@ page_open:
         push word [cs:pg_far]
         push word [cs:pg_near]
         iret
-
-; PAGE_MOUSE: (MOUSE_EVENT's: CX, DX where, in the game's pixels, AL the events) a left press on "PGUP" or
-; "PGDN" under EXIT, with the save or load window up (its far pointer, PG_WIN_SEG:0, cleared as it shuts), is
-; posted to the game as that key (PAGE_KEY then turns the page), and not the game's. The game's keyboard
-; handler (39E35h) posts each key it reads as an event (1, 0Ah, 0, the key, the shift keys) through
-; PG_POST_SEG:0230h; a key put in the BIOS's buffer instead waits for the next key pressed. AX's press bit
-; cleared for one; others kept.
-PG_HIT_Y0  equ 79                       ; (the screen's pixels: the "PGUP PGDN" line, a little more)
-PG_HIT_Y1  equ 93
-PG_UP_X0   equ 226                      ; PGUP's ...
-PG_DN_X0   equ 254                      ; ... and PGDN's
-PG_DN_X1   equ 282
-PG_POST_SEG equ 0x3464 - QS_DGROUP      ; (resident: an event posted, its far pointer pushed)
-PG_POST_OFF equ 0x0230
-page_mouse:
-        test al, EVENT_LEFT_PRESS
-        jz .ret
-        cmp word [cs:pg_win_seg], 0
-        je .ret
-        cmp dx, PG_HIT_Y0
-        jb .ret
-        cmp dx, PG_HIT_Y1
-        jae .ret
-        cmp cx, PG_UP_X0
-        jb .ret
-        cmp cx, PG_DN_X1
-        jae .ret
-        push ds
-        mov ds, [cs:pg_win_seg]
-        cmp dword [0], 0
-        pop ds
-        je .ret                         ; (no window up)
-        pusha
-        push ds
-        push es
-        mov word [cs:pg_event + 6], KEY_PGUP
-        cmp cx, PG_DN_X0
-        jb .post
-        mov word [cs:pg_event + 6], KEY_PGDN
-.post:  mov ax, [cs:pg_win_seg]
-        sub ax, PG_WINDOW               ; (the game's DS)
-        mov ds, ax
-        add ax, PG_POST_SEG
-        mov [cs:pg_post + 2], ax
-        mov word [cs:pg_post], PG_POST_OFF
-        pushf
-        cli
-        push cs
-        push word pg_event
-        call far [cs:pg_post]
-        add sp, 4
-        popf
-        inc word [cs:pg_clicks]
-        pop es
-        pop ds
-        popa
-        and al, ~EVENT_LEFT_PRESS
-.ret:   ret
-pg_event     dw 1, 0x0A, 0, 0, 0        ; (the key's event, as the game's keyboard handler posts it)
-pg_post      dd 0                       ; (its own: the mouse's handler may come in the middle of PG_FAR's use)
 
 ; PAGE_NOW: BL the page shown (0 to 4, by the letter in QS_LETTER: PAGE_LETTERS; another as the first).
 page_now:
@@ -23926,6 +23899,14 @@ pg_page:
         add sp, 2
         ret
 
+; PG_SAVED: ZF clear if row DI of the page has a save (AX, BX, ES changed).
+pg_saved:
+        les bx, [PG_SAVES]
+        imul ax, di, PG_SAVE_SIZE
+        add bx, ax
+        cmp byte [es:bx], 0
+        ret
+
 ; PG_OVERLAY: a far call to the window's overlay at AX from PAGE_KEY's way back (PG_CALL's segment set),
 ; its arguments pushed; the game's routines keep neither BX nor ES.
 pg_overlay:
@@ -23935,10 +23916,12 @@ pg_overlay:
         call far [cs:pg_call]
         jmp [cs:pg_near]
 
-; PG_BUTTON: row AX's button set to the state pushed (taken off: PG_BTN_SEG's routine, as the game does).
+; PG_BUTTON: row AX's button (PG_BUTTON_ID: button AX) set to the state pushed (taken off: PG_BTN_SEG's
+; routine, as the game does).
 pg_button:
-        pop word [cs:pg_near2]
         add ax, PG_ROW_ID
+pg_button_id:
+        pop word [cs:pg_near2]
         movzx edx, ax
         call pg_es_window
         pop cx                          ; (the state)
@@ -23953,35 +23936,55 @@ pg_button:
         add sp, 10
         jmp [cs:pg_near2]
 
+pg_es_list:                             ; ES the list's words (PG_LIST)
+        mov ax, ds
+        add ax, PG_LIST
+        mov es, ax
+        ret
+
 pg_es_window:                           ; ES the window's words (PG_WINDOW)
         mov ax, ds
         add ax, PG_WINDOW
         mov es, ax
         ret
 
-; PAGE_LABEL: the page's name ("PAGE 2", "QUICK") and "PGUP PGDN" under EXIT in the window, which is then
-; drawn again (PG_WIN_SEG's routine). DS the game's; changes all but DS and BP.
-page_label:
+; PAGE_BUTTONS: the page shown's button (PAGE 1 to PAGE 4, QUICK) out of use, the others in use, so it
+; shows which; in the load window LOAD out of use while the row chosen has no save (an empty page's); the
+; window then drawn again (PG_WIN_SEG's routine). No buttons in the window (savepages.SKIP): the game's
+; routine finds none to set. DS the game's; changes all but DS and BP.
+page_buttons:
         call pg_es_window
         mov eax, [es:0]
         or eax, eax
         jz .ret
-        mov [cs:c_winptr], eax
-        inc word [cs:pg_labels]
-        mov ax, ds
-        add ax, USE_TEXT_SEG
-        mov [cs:c_draw + 2], ax
-        mov word [cs:c_draw], USE_TEXT_OFF
         call page_now
-        mov al, '1'
-        add al, bl
-        mov [cs:pg_text + 5], al
-        mov si, pg_text
-        cmp bl, PAGE_QUICK
-        jne .win
-        mov si, pg_quick
-.win:   push si
+        mov [cs:pg_shown], bl
+        xor si, si
+.button:
+        xor cx, cx                      ; (states: 1 out of use, 0 in use)
+        mov ax, si
+        cmp al, [cs:pg_shown]
+        jne .state
+        inc cx
+.state: push cx
+        lea ax, [si + PAGE1_ID]
+        call pg_button_id
+        inc si
+        cmp si, PAGE_COUNT
+        jb .button
         call pg_es_window
+        cmp byte [es:4], 0
+        je .win
+        call pg_es_list
+        mov di, [es:0]
+        add di, [es:2]
+        call pg_saved
+        setz cl
+        movzx cx, cl
+        push cx
+        mov ax, PG_LOAD_ID
+        call pg_button_id
+.win:   call pg_es_window
         push dword [es:0]
         mov ax, ds
         add ax, PG_WIN_SEG
@@ -23989,26 +23992,15 @@ page_label:
         mov word [cs:pg_far], PG_WIN_OFF
         call far [cs:pg_far]
         add sp, 4
-        pop si
-.draw:  push word PG_LABEL_Y
-        push word PG_LABEL_X
-        push cs
-        push si
-        call c_draw_line
-        push word PG_LABEL_Y + 9
-        push word PG_LABEL_X
-        push cs
-        push word pg_keys
-        call c_draw_line
 .ret:   ret
 
 page_letters db QS_PAGE_GAME, 'B', 'C', 'D', QS_PAGE_QUICK
 page_bases   db 0, 2, 3, 4, GREQ_PAGE / 100
-pg_text      db 'PAGE 1', 0
-pg_quick     db 'QUICK', 0
-pg_keys      db 'PGUP PGDN', 0
+pg_kept      db QS_PAGE_GAME    ; (the page of 1 to 4 shown last: SAVE_TICK's page-back)
 pg_was       db 0
 pg_dir       db 0
+pg_shown     db 0
+pg_skip      dw 0               ; (where the routine goes on, from the key's way back)
 pg_ip        dw 0
 pg_call      dd 0
 pg_far       dd 0
@@ -24016,9 +24008,6 @@ pg_near      dw 0
 pg_near2     dw 0
 page_turns   dw 0               ; (pages turned, for a look in play)
 pg_opens     dw 0               ; (windows opened: PAGE_OPEN)
-pg_win_seg   dw 0               ; (the window's words, as PAGE_OPEN saw them: PAGE_MOUSE)
-pg_clicks    dw 0               ; (PGUP and PGDN clicked: PAGE_MOUSE)
-pg_labels    dw 0               ; (labels drawn: PAGE_LABEL)
 
 ; GREQ_SAVE (site 239, "greq_save"): "mov ax,si / inc ax" (7D8A1h, 7D8BAh; 3 bytes) where the SAVE window's
 ; wrapper numbers the GREQ chunk it takes out and writes again (the row and 1): the page's base more

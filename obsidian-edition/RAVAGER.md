@@ -114,10 +114,10 @@ swapped when a game is begun or loaded (a game saved before this fix is mended t
 ## Saves in the sequel
 
 The sequel's save and load window has [more saves](FEATURES.md#more-saves) as Shattered Lands' does: four
-pages of ten (`SAVE01.SAV` to `SAVE10.SAV`, then `SAVB..`, `SAVC..` and `SAVD..`) and, in the load window, the
-QUICK page, turned with PgDn and PgUp or a click on PGUP or PGDN under EXIT (with the page's name: the sequel has
-no PAGE buttons). It opens on
-page 1.
+pages of ten (`SAVE01.SAV` to `SAVE10.SAV`, then `SAVB..`, `SAVC..` and `SAVD..`) and the QUICK page, with the
+same PAGE 1 to PAGE 4 and QUICK buttons under EXIT (the page shown greyed) and PgDn and PgUp. In the load window
+an empty page shows with LOAD greyed (PgDn and PgUp pass it by), and the window opens on the page of 1 to 4
+shown last.
 
 [Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) work in the sequel too
 (started from the Loader), with the same switches, in its own save and load window: F9 opens its LOAD window
