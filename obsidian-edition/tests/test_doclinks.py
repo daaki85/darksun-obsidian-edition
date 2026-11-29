@@ -163,6 +163,9 @@ class DocLinkTests(unittest.TestCase):
                         if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target):
                             continue
                         file, _, frag = target.partition("#")
+                        if file.startswith("/"):  # (a path on one machine: GitHub has no such page)
+                            bad.append(f"{rel}:{n} {target} (an absolute path)")
+                            continue
                         dest = os.path.normpath(os.path.join(root, file)) if file else path
                         if not os.path.exists(dest):
                             bad.append(f"{rel}:{n} {target} (no file)")

@@ -51,7 +51,7 @@ for a 4-byte site the NOP, and PSI_LIST's, PSI_COUNT's and PSI_CLICK's jumps wer
 (PSI_LIST's into the middle of an instruction). Counted from the NOP: fixed.
 
 **3. A psionicist (T'Sharr, slot 1, after the fix).** DONE: PICK A PSIONIC POWER, Kinetics, **16**, the
-powers' icons ([picture](/mnt/project-files/ravager/first-spells-psi16.png)); Disintegrate and Project Force
+powers' icons (picture not kept in the repository); Disintegrate and Project Force
 clicked (15, 14: the list closing up, the known left out); the discipline button: Metabolism, Animal
 Affinity clicked; again: Telepath, 13 icons (Mind Blank, known, left out;
 [picture](img/2026-11-25-ravager-first-spells-powers.png)), Domination clicked; EXIT, "YOU HAVE MORE", EXIT:
@@ -71,7 +71,7 @@ the window closing at none. Powers: those and Mind Blank.
 psi_click,pick_top`, the same copy): a preserver (Garn, slot 3) DONE gave no window and the game's 10 at once
 (Armor, Chill Touch, Magic Missile, Wall of Fog; Detect Invisible, Glitter Dust, Acid Arrow; Fireball, Haste;
 Ice Storm: the draws differ from run to run) and Detonate, Disintegrate, Ballistic Attack, Inertial Barrier,
-Mind Blank ([picture](/mnt/project-files/ravager/first-spells-control.png)); a psionicist (slot 4) the table's
+Mind Blank (picture not kept in the repository); a psionicist (slot 4) the table's
 18 (Psionic Blast, Synaptic Static, Thought Shield among them), DSCLOG2's counts all 0.
 
 STDOUT.TXT empty after the fix. Each DOSBox and dice log was killed by pid, the lock let go.
