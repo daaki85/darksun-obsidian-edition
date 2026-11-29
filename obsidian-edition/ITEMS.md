@@ -453,13 +453,12 @@ plain item's picture. The named weapons, shields and four tiers of Bracers of De
 story colour as the game cycles its palette.
 
 Bloodwrath is the original game's fire example. In the mod, the Searing Blade, Emberlash,
-Nightsliver, Drakejaw, Ironbulwark, the Bracers of Defense, Drake Armor and Burning Arrows
-also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
-the Boots of Speed, the Sling +1 and Greenbright shine green. Silk Armor, the Living Cloak
+Nightsliver, Drakejaw, the Drake Armor and the Burning Arrows also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
+the Boots of Speed, the Sling +1, Greenbright and Ironbulwark (both of the Green Age's iron) shine green. Silk Armor, the Living Cloak
 and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
 Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
 arena's Ring of Protection +1, Stillwater and Hayneedle use water blue. Windlash, Galefang
-and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade.
+and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the colours of the sequel's own bracers: green for AC 6 and AC 5 (its Bracers +1), water blue for AC 4 and AC 2 (its Bracers +3).
 
 The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,
 Darts +1 and Javelin +1 shine green. The Lotulis +2, Trikals and Great Swords shine water

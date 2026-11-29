@@ -592,10 +592,13 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Deepbiter", 0xFB46, 2496, 2497, lambda r: glow(r, lambda p, x, y: p in PICK_HEAD and (x + y) % 2 == 0, GREEN)),
     ("Windlash", 0xFC08, 2498, 2499, lambda r: shining(r, lambda p, x, y: p in (59, 60, 61), SKY)),
     ("Greenbright", 0xFC0A, 2500, 2501, lambda r: glow(shorter_blade(r), lambda p, x, y: p in BLADE or p in (160, 161), GREEN)),
-    ("Bracers of Defense", 0xFC01, 2502, 2503, namedicons.bracers(6, FIRE)),
-    ("Bracers of Defense AC 5", 0xFC01, 2730, 2731, namedicons.bracers(5, FIRE)),
-    ("Bracers of Defense AC 4", 0xFC01, 2732, 2733, namedicons.bracers(4, FIRE)),
-    ("Bracers of Defense AC 2", 0xFC01, 2734, 2735, namedicons.bracers(2, FIRE)),
+    # the bracers have no burning story (Alagorn's: steel cuffs that ward), so the sequel's own bracers'
+    # colours: its Bracer +1 green, its Bracer +3 the water's; the two weaker tiers green, the two
+    # stronger the water's (never fire by default, the user's ask, 2026-11-29)
+    ("Bracers of Defense", 0xFC01, 2502, 2503, namedicons.bracers(6, GREEN)),
+    ("Bracers of Defense AC 5", 0xFC01, 2730, 2731, namedicons.bracers(5, GREEN)),
+    ("Bracers of Defense AC 4", 0xFC01, 2732, 2733, namedicons.bracers(4, WATER)),
+    ("Bracers of Defense AC 2", 0xFC01, 2734, 2735, namedicons.bracers(2, WATER)),
     # metal versions of the plain weapons the game has none of in metal: their heads and blades
     # in the metal long sword's colours
     ("Metal Dagger", 0xFB5A, 2504, 2505, lambda r: recolour(r, STONE_TO_METAL)),
@@ -680,9 +683,11 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     # the game's own Sling +1 (in a chest, object 1068) names a picture, object 2644, that its data
     # hasn't: blank in a shop or a pack. The Sling's, every other pixel of its strap in the green (the sequel's Sling's)
     ("Sling +1", 0xFC09, 2644, 2645, lambda r: glow(r, lambda p, x, y: 137 <= p <= 140 and (x + y) % 2 == 0, GREEN)),
-    # Sinew-bound planks and a forged boss, each with its own cycling fitting.
+    # the magic shields (worldgear.py), drawn (namedicons.py): Gutterward's sinew-bound planks, its fittings
+    # the water's (the sewers'); Ironbulwark's forged boss and rim green, the Green Age's iron (Alagorn's
+    # story; as Greenbright's)
     ("Gutterward", 0xFB5B, 2586, 2587, namedicons.sprite(namedicons.GUTTERWARD, WATER)),
-    ("Ironbulwark", 0xFC04, 2588, 2589, namedicons.sprite(namedicons.IRONBULWARK, FIRE)),
+    ("Ironbulwark", 0xFC04, 2588, 2589, namedicons.sprite(namedicons.IRONBULWARK, GREEN)),
     # the weapons for the kits with too few (worldgear.py): the bone and obsidian Daggers, every
     # other pixel of their blades shining (Nightsliver's the fire cooled into it; Hayneedle's the water's: a water cleric
     # prayed over it); the Bow, its string; the Chatkcha, its blades (the air's: the air clerics
