@@ -59,6 +59,14 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: spell slots on USE at the sequel's start** (branch `claude/ravager-spells-left`). The user's report: at the
+start of Wake of the Ravager, Terrannus's USE screen at CLERIC LEVEL 4 showed SPELLS LEFT with nothing under it, and
+Thy'rokh "PRI 1/2" with nothing cast. SSI's opening data starts the party with some slots spent (stock: Ar'Anda WIZ
+3/4, Thy'rokh 6 5 4 1); the Loader now fills them as it makes the opening party ready, once, as Shattered Lands'
+party starts full. And a level a kit empties but WIS fills (a Crusader cleric's 4th, from 7th level) was hidden,
+though the game casts there: such a level now has its line, in both games. Played
+(playtest/logs/2026-11-29-ravager-use-slots-start.md).
+
 **Fixed: the sequel's thief skills line up** (branch `claude/ravager-thief-skill-column`). Wake of the Ravager's
 inventory drew PICK..CLMB 3 pixels below STR..CHR, and AGE close above STR: the game draws the abilities where
 Shattered Lands does (y 35h), not a row lower as DSCLOG2 assumed. Both now sit where SL's do (played, both games:

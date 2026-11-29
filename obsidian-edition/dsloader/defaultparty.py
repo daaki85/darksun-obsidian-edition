@@ -303,7 +303,10 @@ def rav_sheet_at(gd: GameData, member: int) -> int:
 def rav_ready(gd: GameData, rules: int) -> List[str]:
     """The sequel's own party made ready: for each member found (rav_who) with no weapon spec, its
     kinds (with weapon specialization); with no kit or feature, Terrannus's Crusader and each one's
-    OWN_BIT (with kits). Lines for the log."""
+    OWN_BIT (with kits). A member made ready so, a game just begun, starts with every spell slot
+    (rav_fill_slots), as Shattered Lands' party does: the sequel's opening data has some spent
+    (Thy'rokh's PRI 1/2 at the 4th level, Ar'Anda's WIZ 3/4: the user's report, 2026-11-29). Lines
+    for the log."""
     from . import kits
     out: List[str] = []
     for member in range(game.PARTY_SIZE):
@@ -311,10 +314,12 @@ def rav_ready(gd: GameData, rules: int) -> List[str]:
         if not name:
             continue
         want, at, sheet = RAV_PARTY[name], rav_sheet_at(gd, member), gd.sheet(member)
+        fresh = False
         if want.kinds and rules & game.RULE_SPECIALIZE and not any(game.spec_kinds(sheet)):
             new = game.respecced(sheet, [KIND[k] + 1 for k in want.kinds])
             gd.guest.write(at + game.SPEC_SLOTS, new[:3])
             out.append(f"{name} specializes in the {' and the '.join(want.kinds)}.")
+            fresh = True
         byte = sheet[kitpages.KIT_BYTE]
         if rules & game.RULE_KITS and (byte == 0 or game.kit_open(sheet)):
             byte = 0
@@ -322,7 +327,21 @@ def rav_ready(gd: GameData, rules: int) -> List[str]:
                 byte = kitpages.kit_byte(sheet, 0, kitpages.KITS[1].index("Crusader") + 1)
             gd.guest.write(at + kitpages.KIT_BYTE, bytes([byte | kits.OWN_BIT]))
             out.append(RAV_LINES[name])
+            fresh = True
+        if fresh:
+            rav_fill_slots(gd, member)
     return out
+
+
+def rav_fill_slots(gd: GameData, member: int) -> None:
+    """MEMBER's spell slots left made the most it has (_most_slots: its kit's and the rules' counted), as a
+    rest leaves them."""
+    most = _most_slots(gd, member)
+    for kind, _bit in game.MAGIC_KINDS:
+        at = gd.ds * 16 + game.SLOTS_LEFT[kind] + member * game.SLOTS_STRIDE + 1
+        full = bytes(min(255, n) for n in most[kind])
+        if gd.guest.read(at, game.SPELL_LEVELS) != full:
+            gd.guest.write(at, full)
 
 
 def rav_hands_due(gd: GameData) -> List[int]:
@@ -355,10 +374,13 @@ def rav_hands(gd: GameData, members: List[int]) -> List[str]:
 
 
 def rav_ranges(gd: GameData) -> List[Tuple[int, int]]:
-    """The bytes rav_ready writes: each party member's sheet's packed specs and kit byte."""
+    """The bytes rav_ready writes: each party member's sheet's packed specs and kit byte, and its spell
+    slots left (rav_fill_slots)."""
     out = []
     for member in range(game.PARTY_SIZE):
         if rav_who(gd, member):
             at = rav_sheet_at(gd, member)
             out += [(at + game.SPEC_SLOTS, 3), (at + kitpages.KIT_BYTE, 1)]
+            out += [(gd.ds * 16 + game.SLOTS_LEFT[kind] + member * game.SLOTS_STRIDE + 1, game.SPELL_LEVELS)
+                    for kind, _bit in game.MAGIC_KINDS]
     return out
