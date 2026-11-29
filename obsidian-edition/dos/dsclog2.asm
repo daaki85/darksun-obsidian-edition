@@ -26771,7 +26771,7 @@ wp_fill:
         bt eax, ecx
         jc .take
         jmp .any
-.first: mov cx, DAGGER_KIND - 1
+.first: mov cx, DAGGER_KIND
         call kit_is_b
         db KIT_GHETTO
         je .own

@@ -174,6 +174,128 @@ class KitTests(unittest.TestCase):
                 return sheet
         raise AssertionError((classes, race, kid))
 
+    def test_wp_fill_as_kinds_for(self):
+        """WP_FILL (EXIT's picks left at creation) gives what weaponchoice.kinds_for does: the kit's own weapon
+        first (a Ghetto Fighter's or Poisoner's dagger, a Battle Dancer's long sword), a thri-kreen's chatkcha,
+        the long sword, the club, a gladiator's second the club; and nothing at a level up or DUAL (WP_FILLS 0),
+        whose picks wait for the next level as in Shattered Lands. (A Myrmidon's polearm is MYRM_POLEARM's.)"""
+        from dsloader import weaponchoice
+        seen = set()
+        for classes, levels, race, byte in characters():
+            sheet = wotr_sheet(classes, (1,) * len(classes), race, byte)
+            if kits.MYRMIDON in kitpages.kit_ids(sheet):
+                continue
+            for allowed in (list(range(game.KIND_COUNT)), [k for k in range(game.KIND_COUNT) if k not in (0, 2)]):
+                want = [k for k in weaponchoice.kinds_for(sheet, allowed) if k]
+                if not want:
+                    continue
+                avail = sum(1 << k for k in allowed)
+                for fills in (1, 0):
+                    self.mu.mem_write(TSR * 16 + self.sym["lv_avail"], struct.pack("<I", avail))
+                    self.mu.mem_write(TSR * 16 + self.sym["lv_left"], bytes((len(want),)))
+                    self.mu.mem_write(TSR * 16 + self.sym["wp_fills"], bytes((fills,)))
+                    self.run_routine("wp_fill", sheet)
+                    got = [k for k in game.spec_kinds(bytes(self.mu.mem_read(SS * 16 + 0x500, ravager.SHEET_SIZE))) if k]
+                    with self.subTest(classes=classes, race=race, kit=byte, allowed=len(allowed), fills=fills):
+                        self.assertEqual(got, want if fills else [])
+                seen.add(want[0])
+        self.assertTrue({K("dagger") + 1, K("chatkcha") + 1, 1, 2} <= seen, seen)
+
+    def dual_site(self, name: str, sheet: bytes, regs: dict) -> int:
+        """Site NAME run as the game's INT reaches it (member 0's sheet SHEET; the INT's way back TSR:FF00h, HLTs
+        past it): how far past FF00h it went back."""
+        mu = self.mu
+        mu.mem_write(SS * 16 + 0x500, sheet)
+        mu.mem_write(GDS * 16 + 0x19C5, struct.pack("<HH", 0x500, SS))
+        mu.mem_write(TSR * 16 + 0xFF00, bytes((0xF4,)) * 0x30)
+        mu.mem_write(SS * 16 + 0x700 + 6, struct.pack("<H", 0))  # (the window's [BP+6]: the member)
+        mu.mem_write(SS * 16 + 0x7F6, struct.pack("<HHH", 0xFF00, TSR, 0x202))
+        for reg, value in dict(dict(cs=TSR, ds=GDS, ss=SS, esp=0x7F6, ebp=0x700, eflags=0x2), **regs).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+        mu.emu_start(TSR * 16 + self.sym[name], 0, count=100000)
+        self.assertEqual(mu.reg_read(r.UC_X86_REG_SP), 0x7FC)
+        return mu.reg_read(r.UC_X86_REG_IP) - 1 - 0xFF00
+
+    def test_dual_ban(self):
+        """DUAL_BAN greys on the DUAL window (its JE's way, DB_NO) a class the game allows that one of the member's
+        kits (asleep too) bars (kits.dual_banned), and leaves those the game greys greyed; the sphere menu's texts
+        the Healer's WATER ONLY for a Healer, the game's for others (DUAL_SPHERES)."""
+        no = 0x943E3 - 0x943D8  # (DB_NO: the JE's target, less the NOP after the site)
+        healer = False
+        for classes, levels, race, byte in characters():
+            if race != 1:
+                continue
+            sheet = wotr_sheet(classes, levels, race, byte)
+            kids = [k for k, _, _ in kitpages.kits_of(sheet)]
+            for cls in range(1, 18):
+                want = any(kits.dual_banned(k, cls) for k in kids)
+                with self.subTest(classes=classes, levels=levels, kit=byte, cls=cls):
+                    self.assertEqual(self.dual_site("dual_ban", sheet, dict(eax=1, esi=cls)), no if want else 0)
+                    self.assertEqual(self.dual_site("dual_ban", sheet, dict(eax=0, esi=cls)), no)
+            texts = bytes(self.mu.mem_read(GDS * 16 + 0x2B4B, 29))
+            is_healer = kits.HEALER in kids
+            healer |= is_healer
+            self.assertEqual(texts, b"WATER ONLY".ljust(29, b"\0") if is_healer else b"SPHERE: AIR\0EARTH\0FIRE\0WATER\0")
+        self.assertTrue(healer)
+
+    def test_dual_sphere(self):
+        """DUAL_SPHERE after the sphere menu: a Healer's answer water whatever the row; a class a kit bars (a
+        Brute's air cleric) no change (SPH_ABORT past the change); the compare's flags as "cmp ax,1"'s."""
+        abort = 0x948AA - 0x94883  # (SPH_ABORT)
+        self.mu.mem_write((GDS + 0x3E71 - 0x47E0) * 16 + 0x0B44, struct.pack("<H", 0))  # (SELL_WHO: member 0)
+        brute = next(sh for sh in (wotr_sheet((17, 10), (6, 5), 1, b) for b in range(256))
+                     if [k for k, _, _ in kitpages.kits_of(sh)] == [kits.BRUTE])  # (a gladiator Brute turned thief)
+        for row, base, sph, want_ax, want_back in ((0, 1, 0, 0, abort), (1, 1, 0, 1, 0), (3, 1, 0, 3, 0),
+                                                   (0, 1, 1, 3, 0), (2, 1, 1, 3, 0)):
+            self.mu.mem_write(TSR * 16 + self.sym["sph_healer"], bytes((sph,)))
+            back = self.dual_site("dual_sphere", brute, dict(eax=row, esi=base))
+            with self.subTest(row=row, healer=sph):
+                self.assertEqual(back, want_back)
+                self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), want_ax)
+                flags = struct.unpack("<H", self.mu.mem_read(SS * 16 + 0x7FA, 2))[0]
+                self.assertEqual(bool(flags & 0x40), want_ax == 1)
+
+    def disc_win(self, sheet: bytes, editing: int, mask: int = 0) -> bytes:
+        """KP_DISC_WIN (site 62) on the creation screen's sheet SHEET (its classes 1-8, as the screen numbers
+        them), CR_EDITING EDITING, the spheres marked MASK: the sheet after."""
+        mu = self.mu
+        mu.mem_write(SS * 16 + 0x600, sheet)
+        mu.mem_write(GDS * 16 + 0x1429, struct.pack("<HH", 0x600, SS))  # (WP_CREATION)
+        mu.mem_write(GDS * 16 + 0x112E, struct.pack("<h", editing))  # (CR_EDITING)
+        mu.mem_write(GDS * 16 + 0x42C2, struct.pack("<H", mask))  # (WP_SPHERE_MASK)
+        mu.mem_write(TSR * 16 + 0xFF00, bytes((0xF4,)))
+        mu.mem_write(SS * 16 + 0x7F6, struct.pack("<HHH", 0xFF00, TSR, 0x202))
+        for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x7F6, ebp=0x700, eflags=0x2).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+        mu.emu_start(TSR * 16 + self.sym["kp_disc_win"], 0, count=100000)
+        self.assertEqual((mu.reg_read(r.UC_X86_REG_SP), mu.reg_read(r.UC_X86_REG_IP)), (0x7FA, 0xFF01))  # (the id pushed)
+        return bytes(mu.mem_read(SS * 16 + 0x600, len(sheet)))
+
+    def test_edit_gives_the_kit_back(self):
+        """EDIT on a party member (KP_DISC_WIN, as SL's PROBE_WP_DISC_WIN): the screen's first disciplines'
+        window keeps its kit; another class takes it back; the member's own classes again give it back (and an
+        Elementalist's second sphere), a Healer's only with the water sphere marked; a new character never."""
+        kit, second = 0x3D, 0x3F  # (KIT_BYTE, SPHERE2: the sequel's sheet)
+        for cls, byte, mask, back in ((3, 2, 0, True), (1, 1, 0, True), (1, 2, 0x10, True), (1, 2, 0x80, False)):
+            for editing in (0, -1):
+                sheet = bytearray(ravager.SHEET_SIZE)
+                sheet[0x12], sheet[0x1B], sheet[kit], sheet[second] = 1, cls, byte, 0x82
+                self.mu.mem_write(TSR * 16 + self.sym["kp_first"], b"\1")
+                self.mu.mem_write(TSR * 16 + self.sym["kit_keep"], b"\0")
+                self.mu.mem_write(TSR * 16 + self.sym["ed_on"], b"\0")
+                with self.subTest(cls=cls, kit=byte, mask=mask, editing=editing):
+                    first = self.disc_win(bytes(sheet), editing, mask)
+                    self.assertEqual(first[kit], byte if editing >= 0 else 0)
+                    other = bytearray(first)
+                    other[0x1B] = 8 if cls != 8 else 4
+                    other = self.disc_win(bytes(other), editing, mask)
+                    self.assertEqual((other[kit], other[second] & 7), (0, 0))
+                    again = bytearray(other)
+                    again[0x1B] = cls
+                    again = self.disc_win(bytes(again), editing, mask)
+                    want = back and editing >= 0
+                    self.assertEqual((again[kit], again[second]), (byte, 0x82) if want else (0, 0x80))
+
     def test_spellarcher_one_spec(self):
         """LV_DUE: a Spellarcher is due one weapon spec (the bow) at every fighter level, past 13th too, where a
         half-elf fighter/preserver without the kit is due a second (the user's, 2026-11-29)."""
