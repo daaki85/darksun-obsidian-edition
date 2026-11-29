@@ -45,6 +45,13 @@ kit's), the Loader's dice log attached (`start.sh`; in the sequel `ravdice.py`).
    screen, the weapon window over it, the long sword (75,32), the creation screen whole for the moment before
    VIEW CHARACTER (only the game's pointer where the click was). ![](img/2026-11-29-rav-psi-weapons.png)
 
+## After the rebase on the memory pass (#425)
+
+`kitbegin.sh`'s steps by hand on the rebased DSCLOG (71,104 bytes), a human fighter: DONE, PICK A PSIONIC POWER
+on the creation screen whole, four picks, the weapon window over the creation screen with no trace of the powers'
+window, the long sword (72,35), VIEW CHARACTER. `buildcheck.py` said the tail DIFFERS: its comparison ran to
+`tail_end`, past SCR_KEEP's move blocks, which the helper fills as it runs; it stops at `scr_to` now (OK).
+
 **Water**: no new area.
 
 **Learned** (into PLAYTESTING.md): the order of DONE's windows now; the sequel's screen grabbed from its window
