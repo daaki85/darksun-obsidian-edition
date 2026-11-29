@@ -59,6 +59,8 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed** (#333). In Wake of the Ravager, the jars and sacks show above the walls in Tyr, Alliance headquarters and Under Tyr. Wall-side beds and drawers meet the wall again. Tyr’s banquet table and four market stalls join correctly, as do the four crate-and-barrel stacks in Tyr and the Pyramid. Two identical Forest beds now share the same height. [Room comparisons](reports/ravager-furniture/coverage-audit/README.md).
+
 **Docs: the documentation audit, round five** (branch `claude/docs-audit-round-five`; report
 `reports/docs-review-2026-11-29-round-five.md`). The patch notes no longer say the Wanderer's half damage and
 the sequel's worn gear are still to come; the glow colours are one Graphics line, not three sequel ones; KITS'
@@ -71,7 +73,11 @@ Wake of the Ravager too: GAME-BUGS' tables gain a column for the sequel (in plac
 repeated their rows); the player's guide says its tables hold in the sequel unless a line under one says what
 differs, and gains such lines (hit points, saves, ages, shop prices, psionics, new items), the sequel's spell
 slots to 30th and its own spell lists (wizard to 9th level, priest to 7th, by sphere); KITS and FEATURES no
-longer say "nearly every kit".
+longer say "nearly every kit". The sequel's classes by race and multiclass combinations checked: its
+table of classes by race is Shattered Lands', and its creation screen offers every race the same combinations
+(`playtest/ravmulticlass.py`); the guide says so. RAVAGER gathers Shattered Lands' graphics in the sequel into
+one section (figures, furniture, screens and icons, item pictures, class paintings, outfits and worn gear,
+portraits, shadows, dust, glows), adding the item pictures and the outfits, which no player's page told.
 
 **Docs: the online manual from `obsidian-edition`, and the sequel's items as deep as Shattered Lands'** (branch
 `claude/ravager-items-creatures-manual`). The online manual was built from `main` (26 November: no Wake of the
