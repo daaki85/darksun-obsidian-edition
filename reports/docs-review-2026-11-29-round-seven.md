@@ -212,9 +212,9 @@ repository); the game's free attacks are in no player page, and are left to the 
   lines on the sequel were held against the Loader's list of steps (`RavDiceLog.PASS`) and `ravager.RULES_PORTED`,
   and searched in DSCLOG2 only where one looked doubtful: they were not each proven in code.
 - **At the round's end,** when the release notes and the changelog's Unreleased section were handed over: the notes
-  line by line against the Unreleased entries and the pages; the play logs of #395, #401, #403 and #404 for what
-  each says was not played; the tests workflow's run on the base's head; and both repositories searched for what
-  they say of DOSBox-X on Windows (the pages, the playtest guides, the Loader's text and the start files).
+  line by line against the Unreleased entries and the pages; the play logs of the merges #390 to #405 for what each
+  saw in a game (#407 has none); the tests workflow's run on the base's head; and both repositories searched for
+  what they say of DOSBox-X on Windows (the pages, the playtest guides, the Loader's text and the start files).
 - **By script or search only:** the rest of the DEVELOPMENT pages; `playtest/` (PLAYTESTING, ROUTE, the RESEARCH
   pages, HISTORY, `saves/README.md`, the logs) but for the paragraphs #388 to #410 changed; `reports/` but for the
   ones cited here; CHANGELOG-archive; the older release notes; darksun-recompiled's `docs/FIGURES.md`,
@@ -942,7 +942,7 @@ Sizes in bytes, the branch's base (fab30f6f) to its head.
 | CHANGELOG.md | 283,918 | 130,290 |
 | CHANGELOG-archive.md | 178,212 | 335,097 |
 | PATCH-NOTES.md | 49,800 | 52,401 |
-| release-notes/v2.20.0.md | 12,562 | 16,994 |
+| release-notes/v2.20.0.md | 12,562 | 17,171 |
 | README.md (the root's) | 6,106 | 6,387 |
 | obsidian-edition/README.md | 64,640 | 65,454 |
 | FEATURES.md | 125,714 | 125,719 |
@@ -1059,7 +1059,7 @@ Sizes in bytes, the branch's base (fab30f6f) to its head.
     stood (three times, as #403 and #402 changed the builds), and the code in DSCLOG2's tail is a few sentences in
     the paragraph on what the tail holds (l.482-487). The last 69 bytes are the word on the memory file's mapping on
     Windows (l.699-700).
-17. **`release-notes/v2.20.0.md`** (12,562 to 16,994): one fact moved, Helmine's net, out of the middle of the
+17. **`release-notes/v2.20.0.md`** (12,562 to 17,171): one fact moved, Helmine's net, out of the middle of the
     look's bullet into a bullet of its own (l.29). Eleven bullets added in the groups the notes had, six lines
     changed where they stood, and the closing part rewritten ([its
     section](#the-release-notes-and-the-changelogs-missing-entries)).
@@ -1354,7 +1354,7 @@ base.
 The 2.20.0 thread finished and merged while the round ran, and the owner found its "what's new" page behind the
 merges. `release-notes/v2.20.0.md` (that page's twin in the repository) and the changelog's Unreleased section were
 handed to this round at its end. The notes were read line by line against today's Unreleased entries and against the
-pages (12,562 bytes to 16,994). The line numbers here are the notes' own, after the edits.
+pages (12,562 bytes to 17,171). The line numbers here are the notes' own, after the edits.
 
 **Added to the notes**, each with the pull request it comes from:
 
@@ -1411,9 +1411,10 @@ nothing a player sees.
 - The plays. "on the final build" is out: the release's play (#391) came before the last twenty pull requests (#390,
   #392 to #410). The notes say that, and a new bullet (l.87) names what of those is checked by the tests and in the
   games' data and code but was not played, from each merge's own play log: the sequel's bracers on its people and in
-  its two shops (#404, #407), the sequel's own lock and climbing rolls with a belt or the Gloves +3 (#403), the
-  sequel's side of the spell areas and of the EXP line (#401), and most of the nine fixes found from the Enhanced
-  list (a talk menu's paging and the EXP line were seen).
+  its two shops (#404, #407), the sequel's own lock and climbing rolls with a belt or the Gloves +3 (#403), three of
+  the four new item pictures (#392: the Net +1's was seen), Helmine handing over her net at the nest (#393: her
+  talk's new lines were run from another talk), the sequel's side of the spell areas and of the EXP line (#401), and
+  most of the nine fixes found from the Enhanced list (a talk menu's paging and the EXP line were seen).
 - Dark Sun Recompiled on Windows. "how long its first start's build takes there is not measured" is replaced by a
   paragraph (l.82) with what another thread measured today on GitHub's Windows machines, from the release zip: 2 to
   3.7 minutes for the first start's build with GCC (8 seconds with TinyCC), then 121,900 timer polls a second with
@@ -1506,9 +1507,10 @@ done ([the release notes](#the-release-notes-and-the-changelogs-missing-entries)
    `squares-in-reach.png` (taken before the outfit colour rounds; the list's sentence should say whether it was
    judged current), `semyon-escape.png` (to look at), `ravager-shop-panel.png`'s sequel panel (its icons).
 5. **Not played** (the release notes name them, l.85-87): the sequel's bracers on its people and in its two shops, a
-   belt's and the Gloves +3's bonus in the sequel's own lock and climbing rolls, the sequel's side of the spell
-   areas and the EXP line, most of the nine fixes found from the Enhanced list; Wake of the Ravager on Windows,
-   anything on macOS, and Dark Sun Recompiled on Windows in a person's hands.
+   belt's and the Gloves +3's bonus in the sequel's own lock and climbing rolls, the Metal Dagger +1's and +2's and
+   Darts +1's new pictures, Helmine's gift at her nest, the sequel's side of the spell areas and the EXP line, most
+   of the nine fixes found from the Enhanced list; Wake of the Ravager on Windows, anything on macOS, and Dark Sun
+   Recompiled on Windows in a person's hands.
 6. **When `claude/attacks-of-opportunity` merges**: the free attack's row (GAME-BUGS.md l.101), the patch notes'
    line (l.247) and the release notes' "Six more bugs" bullet (l.57) should be read together, and the rule wants a
    place in the guide.
@@ -1613,8 +1615,9 @@ done ([the release notes](#the-release-notes-and-the-changelogs-missing-entries)
 - The owner's play on Windows (1.23): the owner's words of 29 November, passed on by the lead. What of the mod was
   tried in it is not known here. This round ran nothing on Windows; GitHub's run of the tests that need no game
   files, on the base's head, passed there (its `game-files` job skipped, the secret not being set).
-- The release notes' bullet on what was not played (l.87): this round's reading of four merges' own play logs
-  (#395's, #401's, #403's and #404's; #407 has none), not a list that was played against. That the release's play
+- The release notes' bullet on what was not played (l.87): this round's reading of the last merges' own play logs
+  (#392's, #393's, #395's, #401's, #403's and #404's say what they did not play; #390's, #397's, #398's, #399's,
+  #402's and #405's show theirs played; #407 has none), not a list that was played against. That the release's play
   came before #390 and #392 to #410 is from the order of the merges.
 - The release notes' lines added at the round's end: each is worded from its merge's changelog entry and the pages,
   which were held against the code earlier in the round. None was played here.
