@@ -606,10 +606,9 @@ character, as it does after another kit is chosen.
 button and KIT page, in the sequel's own letters, and a human with no kit is asked for one after
 DUAL on the same menu. There a kit chosen goes with the character as it does here, a Battle
 Mage's, Arcanist's or Mind Warrior's hit points and PSP rolled again as its kit is chosen or taken
-back (and its range of hit points the kit's, for a click on CON and on EDIT); what the sequel
-doesn't do yet: EDIT giving a kit back after its classes are changed and changed back
-([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)). The Elementalist's second sphere is chosen
-there as here (below).
+back (and its range of hit points the kit's, for a click on CON and on EDIT), and EDIT giving a kit
+back after its classes are changed and changed back. The Elementalist's second sphere is chosen there as
+here (below).
 
 The Healer is a water cleric's: its row is greyed unless WATER is the sphere
 marked (take back the game's AIR and mark WATER, then open KITS). Taking WATER
@@ -890,8 +889,7 @@ has changed class may use the weapon types it chose whatever the new class
 allows. While that class or kit sleeps, the types go with it, and come back
 when it wakes.
 
-*In Wake of the Ravager:* no kit keeps a character from them there either, but a new class's limits
-still do ([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
+*In Wake of the Ravager:* the same.
 
 **One kit a character.** A human who changes class keeps the kit it has, and
 takes no other: one that has a kit for an earlier class is offered none for
@@ -903,18 +901,14 @@ classes (below) is left off the menu. A new **Elementalist** then picks its
 second sphere on the same menu (**SPHERE 2: NONE**, then the three other
 spheres). The kit sleeps and wakes with its own class.
 
-*In Wake of the Ravager:* the same KIT menu after DUAL, a barred kit left off; an Elementalist taken
-so picks no second sphere there yet ([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
+*In Wake of the Ravager:* the same, the KIT menu and an Elementalist's SPHERE 2.
 
 ![The KIT menu after DUAL for a human with no kit yet: a preserver turned thief, offered Swashbuckler and Assassin (not the Shinobi)](docs/dual-kit-menu.png)
 
 With [weapon specialization](WEAPON-SPECS.md), a human who becomes a fighter, gladiator
 or ranger (or a Battle Mage, Crusader, Mind Warrior or Swashbuckler) then picks
 the weapon specs it is due ([Changing class](WEAPON-SPECS.md#changing-class) on
-the weapon specs page).
-
-*In Wake of the Ravager:* those picks come at the new class's next level up, not right after DUAL
-([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
+the weapon specs page). Wake of the Ravager does the same.
 
 ## Kits that rule out classes and each other
 
@@ -938,9 +932,8 @@ become the other, and a druid must be true neutral, a ranger good.
 For a Brute, CLERIC stays open on the DUAL window for earth, fire and water, and
 the sphere menu's AIR (or closing the menu) changes nothing.
 
-*In Wake of the Ravager:* the same kits are left off the KIT menu; the DUAL window does not grey the
-classes yet, nor does the sphere menu offer a Healer water alone ([not in the sequel
-yet](RAVAGER.md#not-in-the-sequel-yet)).
+*In Wake of the Ravager:* the same, both ways: the classes greyed on the DUAL window, a Brute's AIR
+changing nothing, a Healer's WATER ONLY, and the kits left off the KIT menu.
 
 A character of a save made before one kit a character may hold several; the pairs barred then,
 and how it all works: [DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md#where-each-effect-goes).

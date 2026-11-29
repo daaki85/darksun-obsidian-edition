@@ -264,13 +264,12 @@ Crusader's expertise, a Justifier's, a Myrmidon's second kind). A new character 
 picks its weapon specs as here: after DONE (and its first spells and psionic powers) a fighter,
 gladiator or ranger (or a Battle Mage, Crusader, Mind Warrior or Swashbuckler) gets the weapon window,
 in the sequel's own colours and with its own weapons' pictures, and picks what it is due. The sequel's
-new characters start at 6th to 8th level, so a gladiator picks three. EXIT leaves the rest to the defaults (the
-long sword, then the club; a thri-kreen's chatkcha first), and EDIT asks only for picks still due. No
-picks come after DUAL there yet, a pick left unmade doesn't go to the kit's own weapon first, and a
-human who has changed class stays under its new class's weapon limits even for the weapons it
-specialized in ([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)). A level up asks for
+new characters start at 6th to 8th level, so a gladiator picks three. EXIT leaves the rest to the same
+defaults as here (the kit's weapon first), and EDIT asks only for picks still due. A level up asks for
 the picks a level brings, in the same window, as in Shattered Lands (a gladiator's 6th and 9th, and
-the picks past 13th below). A new fighter starts with
+the picks past 13th below), and so does [DUAL](#changing-class); there EXIT leaves picks for the next
+level, as here. A human who has changed class gets back the weapons it specialized in once the new
+class's level passes the old, as here. A new fighter starts with
 its +1 long sword in the right hand and its shield in the left (the sequel's own gear had them the other
 way round, so a long sword specialist swung once a round until the player swapped them). As in Shattered
 Lands, the starting weapon is made the first pick's kind, but a **+1** one, as the sequel starts its warriors
