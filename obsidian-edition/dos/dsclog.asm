@@ -13205,6 +13205,32 @@ cine_where:                             ; CX, DX: the pointer (a video mode set 
 .ok:    mov [cs:mp_x], cx
         mov [cs:mp_y], dx
         ret
+; CINE_WAIT: "or bx,bx / ja" (927DFh; 4 bytes) in the scenes' wait (927A1h: BX of the game's ticks,
+; one a pass), which looks at nothing pressed, so a still picture's long hold (the SSI logo's) played
+; to its end whatever was clicked, the click ending the scene only at the next step. Each tick of a
+; wait is now a step as CINE_STEP has it with no event (DX 0: the arrow drawn, a button pressed
+; since the last step ends the scene): a click makes the wait give 0 (927EFh), so the scene player
+; ends the scene at once, as after a step. (Wake of the Ravager's intro, its own player, skips at a
+; click too.) A key still ends it at the next step, the game's event queue read there only.
+CW_LOOP  equ (0x927DF + 3) - 0x927BB  ; (the way back: past the site's 3 bytes, its NOP)
+CW_END   equ 0x927EF - (0x927DF + 3)
+cine_wait:
+        or bx, bx
+        jz .done                        ; (the wait over: on to 927E3h, as the game goes)
+        xor dx, dx                      ; (DX is free here: the wait reads it anew each tick)
+        pushf
+        push cs
+        call cine_step                  ; (DX 1: a click)
+        pop ax                          ; (the way back: AX is read anew each tick, too)
+        dec dx
+        jz .end
+        sub ax, CW_LOOP                 ; (the next tick: 927BBh)
+        push ax
+.done:  iret
+.end:   add ax, CW_END                  ; (the wait gives AX 0: 927EFh)
+        push ax
+        xor ax, ax
+        iret
 cine_hide:                              ; the arrow wiped (the game sets its ranges again with
         mov byte [cs:cine_shown], 0     ;   its next screen's video mode: MOUSE_SET)
         jmp cp_erase
@@ -20076,6 +20102,7 @@ HEAT_SITE equ NS_IMAGE + 41     ; 78C24h: a spell's damage on a creature, its sp
 DRAW_SITE equ NS_IMAGE + 42     ; 232D4h: a thing on the map about to be drawn (DRAW_SITE: Whirlwind's)
 CINE_STEP equ NS_IMAGE + 43     ; 92A28h: a scene's step, an event taken (CINE_STEP)
 CINE_END  equ NS_IMAGE + 44     ; 56BBEh: the scenes' routine at its end (CINE_END)
+CINE_WAIT equ NS_IMAGE + 142    ; 927DFh: a scene's wait, a tick of it gone (CINE_WAIT)
 MOUSE_SET equ NS_IMAGE + 45     ; 2A912h: the mouse given its ranges (MOUSE_SET)
 MOUSE_INIT equ NS_IMAGE + 46    ; 356F5h: the mouse driver reset, at the game's start (MOUSE_INIT)
 SPREAD_SITE equ NS_IMAGE + 48   ; 692CEh: a game loaded, the party in one figure (SPREAD_LOAD)
@@ -20294,6 +20321,7 @@ site_tab:
         site FORMATION_IN_SITE, formation_in
         site FORMATION_OUT_SITE, formation_out
         site PSP_HOVER_SITE, psp_hover
+        site CINE_WAIT, cine_wait
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.

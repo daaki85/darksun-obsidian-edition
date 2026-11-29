@@ -71,7 +71,15 @@ cannot be loaded in a fresh install (2026-11-01).
 - `ravager-templar-offices` (2026-11-29, made on Dark Sun Recompiled): **Wake of the Ravager**, from
   `ravager-fayina-key`: the thieves' fight won, the party outside the Templars' offices, just south of their
   north-east door (leader at world 1936,196), Fayina's storeroom key in Thy'rokh's pack. No memory edit. That
-  door says THE DOOR WON'T OPEN in DOSBox and on the program alike: how the key is used is still to find.
+  door says THE DOOR WON'T OPEN in DOSBox and on the program alike when the key is carried to it: drop the key
+  beside the door, a look click on it (it goes on the pointer), then a click on the door.
+- `ravager-storeroom-done` (2026-11-29, made on Dark Sun Recompiled): **Wake of the Ravager**, from
+  `ravager-templar-offices`: the storeroom opened with Fayina's key and its chest emptied (money 6100), the party
+  inside the storeroom. No memory edit; loads in DOSBox. Next on the walkthrough: Sirah by the offices' south door
+  (world 1569,387) and the knock.
+- `ravager-offices-chest` (2026-11-29, made on Dark Sun Recompiled): **Wake of the Ravager**, from
+  `ravager-storeroom-done`: Sirah's orange (third talk), the knock (twice, then once), the overheard talk and the
+  gray chest in the offices' southwest room emptied (money 6200). No memory edit. Next: Oberhan in the north-east.
 
 
 ## The user's saves

@@ -84,6 +84,21 @@ The game's scripts and code, the unchanged game, DOSBox-X, and the recompiled pr
 - **The inventory's input** (for anyone trying a click there by hand): the game takes clicks from
   its queue of events, never INT 33h's position; what was tried is in [HISTORY.md](HISTORY.md#the-inventorys-input).
 
+- **The scenes' player** (logs/2026-11-29-splash-click.md): the intro and every scene are a
+  script run by an interpreter (91D..92221h, 128 opcodes through `cs:[bx+512h]` at 91F48h), which
+  calls the step's check (929F5h: one event from the game's queue; DSCLOG's CINE_STEP) after each
+  opcode; a 0 from an opcode or the check ends the scene. Its wait opcode (927A1h) counts BX of the
+  game's ticks and asks nothing between them, so the SSI logo's 5-second hold ignored a click and a
+  key until its end; DSCLOG's CINE_WAIT now makes each tick a step for the mouse. **The grey screen
+  after the logos are skipped** (about 5 s before the main menu, the stock game's too) is the music
+  changing: 1FB12h asks the music driver (35D1:265h) with 1388h (5000) when the song changes, and
+  the game waits in 3B440h (a loop on the timer's count) for the old song's fade (the mod's
+  `music_fade` makes it 1 second; Ravager's script command for it does nothing). Finding where a
+  wait is: the freeze report's TICKS (`dsloader.freeze.ticks` on the live memory, DSCLOG's header by
+  its signature: works from the first logo, before the game's DS can be found); an overlay's
+  CS:IP is the overlay buffer's (DC60h and up), so match its bytes in DSUN.EXE with the relocated
+  segment words put back (less the load segment, 1A2h here).
+
 ## The unchanged game
 
 For a comparison with the game as it shipped (no DSCLOG, no Loader, no dice log;
@@ -155,6 +170,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   `dos/DSCLOG.EXE` into its `build/ds1o`; a branch with a newer helper needs
   `tools/build_mod.sh <this repo>/obsidian-edition` in the program's repository and its
   convergence runs first (a wrong helper shows as `no function at B....` in `$WORK/dsun.log`).
+- **Started by hand** (no Loader, no dice log: a quick look at the intro), run `dsun --game GAME --cd
+  MOD/dos` from the program's repository: it finds `build/ds1o` beside the current folder, and
+  says "cannot find build/ds1o" from anywhere else. Its first click is a click (DOSBox's only takes
+  the mouse, `autolock`), and its intro plays a second or so later than DOSBox's.
 - `shot.sh` grabs its window and scales it to 320x200 (there is no Ctrl+F5 capture). Its colours
   differ from DOSBox's by one (38 of 63 is 153, DOSBox says 154) and its picture is stretched to
   240 rows a row apart, so pixel checks go through `pixmatch.py` (within 3 a channel, a row up or
@@ -262,3 +281,24 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   end the walk, on the program they never did (recompiled #27 changed the unused vectors' segment).
 - **The sequel's `ravclick.py` needs DOSBox's window at 640x480**: a DOSBox window resized to 320x240 (to
   match the program's) makes every click land in the wrong place.
+- **Rebuild the program's mod entries before a comparison** (2026-11-29, logs/2026-11-29-recompiled-ravager-offices.md):
+  the program runs the helper lifted into its `build/ds2o` (or `ds1o`) when that was built, not the helper in the
+  mod's `dos` folder now. A `ds2o` built that morning drew the save window's old "PAGE 1 / PGUP PGDN" text where
+  DOSBox had the PAGE 1-4 and QUICK buttons (#374). Check the build's time (`ls -la build/ds2o/image.bin`) against
+  the mod's last helper change, and if older: `tools/build_mod.sh <mod>/obsidian-edition ravager` (and without
+  `ravager` for SL), then `cmake --build build/cmake`.
+- **Two windows at 0,0 take the X pointer from each other**: with the program's 320x240 window over DOSBox's corner,
+  `ravclick.py` on DOSBox's pid stopped moving its pointer once the X pointer sat on the program's window (its
+  report stays at the old place). Raise DOSBox, put the X pointer in its window clear of the program's, click once to
+  capture, then go on (or keep DOSBox at 360,260 as above).
+- **Using an item on a thing in the sequel** (Fayina's key on the storeroom door): drop the item beside the thing,
+  a look click on it (it goes on the pointer, mode 3), then a click on the thing. Carried there from the pack it does
+  nothing (THE DOOR WON'T OPEN). The scripts say which item works on what: MAS `op 112 (-item, -object, address,
+  GPL)`; a talk's person is `op 110 (address, GPL, -object)`, a look's use `op 109 (address, GPL, -object)`. Find
+  a person by her lines (`gpl.load_scripts`, `gpl.strings`), then her object among the things (DS:67BBh, 25h
+  bytes each, the object at +1Bh, top-left +3/+5, feet +0Ah/+0Ch).
+- **Taking a container's items**: a click on each cell, then on the leader's figure on the map (the things' +3/+5
+  minus the view DS:1408h); T did not take them. The window stays open when emptied; Escape closes it.
+- **The game clock stands still while the party does**: it moves with walking, so two runs of the same steps differ
+  in time (and in regeneration: a member's HP) by how far each walked. Read it with the scale DS:9C0Ah and the dword
+  at the far pointer DS:9C0Ch.

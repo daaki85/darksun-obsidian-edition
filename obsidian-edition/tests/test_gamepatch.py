@@ -166,22 +166,29 @@ class GamePatchTests(unittest.TestCase):
 
     def test_mouse_sites(self):
         """The scenes' pointer (SCENE_POINTER: the step's "or dx,dx / jz", the scenes' routine's
-        "or si,si / jz" at its end) and the pointer's start (MOUSE_START: the ranges' "mov word
+        "or si,si / jz" at its end, the wait's "or bx,bx / ja" each tick) and the pointer's start (MOUSE_START: the ranges' "mov word
         [0A12Dh],0", the reset's "or ax,ax / jnz"), each DSCLOG's numbered site over the bytes it
         replaces; two switches."""
         by = {p.name: p for p in gamepatch.PATCHES}
         for name, offset, number in (("cine_step", 0x92A28, gamepatch.CINE_STEP),
                                      ("cine_end", 0x56BBE, gamepatch.CINE_END),
+                                     ("cine_wait", 0x927DF, gamepatch.CINE_WAIT),
                                      ("mouse_set", 0x2A912, gamepatch.MOUSE_SET),
                                      ("mouse_init", 0x356F5, gamepatch.MOUSE_INIT)):
             p = by[name]
             self.assertEqual(p.offset, offset)
             self.assertEqual(p.replacement[:3], bytes((0xCD, gamepatch.VEC_CR_SPELLS, number)))
             self.assertEqual(len(p.replacement), len(p.original))
-        self.assertEqual(len({gamepatch.CINE_STEP, gamepatch.CINE_END, gamepatch.MOUSE_SET, gamepatch.MOUSE_INIT,
-                              gamepatch.DRAW_SITE}), 5)
+        self.assertEqual(len({gamepatch.CINE_STEP, gamepatch.CINE_END, gamepatch.CINE_WAIT, gamepatch.MOUSE_SET,
+                              gamepatch.MOUSE_INIT, gamepatch.DRAW_SITE}), 6)
         self.assertEqual(set(gamepatch.SCENE_POINTER) | set(gamepatch.MOUSE_START),
-                         {"cine_step", "cine_end", "mouse_set", "mouse_init"})
+                         {"cine_step", "cine_end", "cine_wait", "mouse_set", "mouse_init"})
+
+    def test_music_fade(self):
+        """A script's song change fades out over 1 second (the music routine's "push 1388h" made 3E8h),
+        always applied."""
+        p = {p.name: p for p in gamepatch.PATCHES}["music_fade"]
+        self.assertEqual((p.offset, p.original, p.replacement), (0x1FB2A, bytes.fromhex("688813"), bytes.fromhex("68e803")))
 
     def test_party_spread(self):
         """The whole party in view: the loading routine's "mov word [1168h],0" DSCLOG's SPREAD_LOAD,

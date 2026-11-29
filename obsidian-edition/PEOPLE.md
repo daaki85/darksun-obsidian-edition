@@ -34,7 +34,7 @@ Defiler's figure and a face of his own, painted in the game's portrait style: an
 brow and beard, in the green-teal hood his figure wears. No one else has it, so the Loader's
 Dialogue tab never mistakes him for anyone else.
 
-![Kalzith: his talk, and his shop: his scrolls at 6,000 to 9,000 ceramic, and the cloak, Ashen Robe and quarterstaff he wears](docs/kalzith.png)
+![Kalzith: his talk, and his shop: his scrolls at 6,000 to 9,000 ceramic, and the cloak, Ashen Robe, quarterstaff and Bracers of Defense AC 8 (6,000) he wears](docs/kalzith.png)
 
 Talk to him as to anyone (Look at him, then the Look box's Talk button). Spoken to with respect
 ("We mean no harm. We're slaves too."), he owns up to scribing spells on scraps of hide at night,
@@ -63,7 +63,7 @@ Killed, he leaves on his body what he still wears and one of the scrolls he stil
 random (the dice log says which), and Dinos and the Trustee speak of him as dead. After the party's
 escape he is gone from the pens with everyone else.
 
-![Kalzith's body opened in the game: a Scroll, the Quarterstaff, the Cloak and the Ashen Robe](docs/kalzith-body.png)
+![Kalzith's body opened in the game: a Scroll, his Bracers of Defense AC 8, the Quarterstaff, the Ashen Robe and the Cloak](docs/kalzith-body.png)
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#kalzith).
 
