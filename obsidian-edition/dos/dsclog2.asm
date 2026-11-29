@@ -3285,7 +3285,8 @@ probe_cr_hp:
         push word [cs:t_ip]
         push bp
         mov bp, sp
-        call cr_draw
+        push word cr_draw       ; (CR_DRAW, the tail's)
+        call tail_call
         pop bp
         pop word [cs:t_ip]      ; (as the overlay manager has left it)
         pop word [cs:t_cs]
@@ -3298,7 +3299,8 @@ probe_cr_hp:
         push word [cs:t_ip]
         push bp
         mov bp, sp
-        call cr_small_draw
+        push word cr_small_draw ; (CR_SMALL_DRAW, the tail's)
+        call tail_call
         pop bp
         pop word [cs:t_ip]
         pop word [cs:t_cs]
@@ -4869,10 +4871,12 @@ cr_changed:
         mov [cs:cr_seen], eax
 .ret:   ret
 
+section tail
 ; CR_DRAW: the full-length picture drawn again, as after a race's click: its box's backdrop put back (the
 ; root's 0C8h:3B30h, with the words at 1120h) and the picture drawn (the overlay's 5F0h:98h, CR_KEY's).
 ; Called in a frame the overlay manager can fix up (BP pushed last, the far way back below it): the draw
-; may load its overlay over the creation screen's. DS the game's; AX, BX, ES changed.
+; may load its overlay over the creation screen's. DS the game's; AX, BX, ES changed. The tail's code
+; (TAIL_CALL), for the segment's room, as CR_SMALL_DRAW and CR_CALL.
 CR_BACK_SEG  equ 0x1D40 - 0x47E0        ; (0C8h's segment less DS's: 3B30h the backdrop put back)
 CR_BACK_PUT  equ 0x3B30
 CR_BACK      equ 0x1120                 ; (DS: the picture's box's saved backdrop, two words)
@@ -4890,8 +4894,7 @@ cr_draw:
         push dword 0x3C
         push word 0x32                  ; (its place, as the game pushes it)
         les bx, [CR_CREATURE]
-        push word cr_key
-        call tail_call
+        call cr_key                     ; (the tail's too)
         push ax
         mov ax, ds
         add ax, CR_DRAW_SEG
@@ -4923,9 +4926,11 @@ cr_small_draw:
         call far [cs:cr_call]
         add sp, 8
         ret
+cr_call dd 0
+section image
+
 small_seen dw 0xFFFF                    ; (the creation screen's small figure as last drawn: SMALL_FIG, KP_CLASS, CR_HP)
 cr_seen dd 0xFFFFFFFF
-cr_call dd 0
 
 ; SMALL_FIG (site 254, "small_figure"): "mov ax,[es:bx+10h] / add ax,23h" (6F7EAh, SL's 6797Ah: DSCLOG's
 ; SMALL_FIGURE), the small figure of the creature ES:BX (the inventory's party column, the creation screen's):
@@ -17724,6 +17729,12 @@ kp_shown:
 .ret:   cmp ax, 8
         retf 2
 
+; FRAMED: the routine AX called in a frame the overlay manager can fix up, the INT's way back (IP, then CS) BX
+; bytes above the caller's SP: pushed as a far call's with BP, BP made that frame, and the way back put back as
+; the manager has left it (a call that opens windows through other overlays may move the creation screen's
+; overlay: an EDIT's portrait click quit the game with "Illegal Op", 2026-11-29). AX, BX, DX changed.
+        SHARED_framed
+
 ; KP_CLASS (site 67): "mov cl,1 / les bx,[1429h]" (6E026h) at the start of the routine run after each
 ; click on the creation screen (it puts DONE in or out of use): other classes than last seen (but the
 ; first look after the screen opens), no kit; the disciplines' window up opened again if it isn't the
@@ -17741,7 +17752,8 @@ kp_class:
         push word [ss:bx + 34]
         push bp
         mov bp, sp
-        call cr_draw            ; (another class: its picture, CR_DRAW)
+        push word cr_draw       ; (another class: its picture, CR_DRAW, the tail's)
+        call tail_call
         pop bp
         pop ax                  ; (the way back, as the overlay manager has left it)
         pop dx
@@ -17758,7 +17770,8 @@ kp_class:
         push word [ss:bx + 34]
         push bp
         mov bp, sp
-        call cr_small_draw
+        push word cr_small_draw ; (CR_SMALL_DRAW, the tail's)
+        call tail_call
         pop bp
         pop ax
         pop dx
@@ -17799,7 +17812,9 @@ kp_class:
         sti
         pushad
         push es
-        call wp_reopen_disc
+        mov bx, 40
+        mov ax, wp_reopen_disc
+        call framed       ; (the INT's way back past ES, PUSHAD, ES, BX and AX)
         jmp .done
 .page:  mov ax, [WP_SPHERE]     ; a kit page up: the window's id (+8)
         or ax, [WP_SPHERE + 2]
@@ -17824,10 +17839,13 @@ kp_class:
         cmp al, cl
         je .marks
         mov byte [cs:wp_from], 2
-        call kit_open
+        mov bx, 40
+        mov ax, kit_open
+        call framed
         jmp .done
-.back:  mov ax, WP_BACK
-        call wp_page_button
+.back:  mov bx, 40
+        mov ax, kp_back
+        call framed
         jmp .done
 .spheres:
         sti
@@ -17865,13 +17883,18 @@ kp_race:
         les bx, [WP_DISC]
         cmp ax, [es:bx + 8]
         je .done
-        call wp_reopen_disc
+        mov bx, 34
+        mov ax, wp_reopen_disc
+        call framed       ; (the INT's way back past ES and PUSHAD)
 .done:  pop es
         popad
         iret
 rp_ip   dw 0
 rp_cs   dw 0
 rp_fl   dw 0
+kp_back:                        ; (KP_CLASS's: back to the disciplines, VIEW PSIONICS pressed)
+        mov ax, WP_BACK
+        jmp wp_page_button
 
 ; WP_REOPEN_DISC: the disciplines' window opened again by the game (6BF3Fh, through the stub), its marks
 ; kept as 6BE6Bh keeps them, and the kit (KIT_KEEP). DS the game's.

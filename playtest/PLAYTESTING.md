@@ -831,6 +831,11 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   2026-11-29). **After DONE the sequel leaves its creation pointers (DS:1429h, 142Dh) on the member made** (its
   own sheet and creature) until the next NEW or EDIT: SMALL_KEY tells the two apart by the sheet
   (logs/2026-11-29-ravager-noclass-portrait.md).
+- **The sequel's creation screen with the Loader's rules**: `ravstart.sh` alone leaves DSCLOG2's rules 0 (no kits);
+  attach the dice log (`ravdice.py`) for the kits' panel and pages, as a player has them. EDIT then a portrait
+  click quit the game before 2026-11-29 (logs/2026-11-29-ravager-edit-crash.md). **Shattered Lands' EDIT** had the
+  same fault (kitbegin.sh, the member right-clicked (64,52), EDIT (110,57), the portrait 8 times to a half-giant,
+  then (250,26) takes fighter off: the game quit, return code 01h); `start.sh`'s dice log gives SL the kits.
   crop a shot at `60x45+130+12` and scale it 400% to see it; it changes at each class, race or
   portrait click. Read the game's blob of the screen's figures with `creationfigure.Figures(gd)`
   ([RESEARCH-MEMORY.md](RESEARCH-MEMORY.md#creation-and-levels)).

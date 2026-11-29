@@ -2336,18 +2336,28 @@ class DiceLog:
             self.guest.write(self.tsr_hdr + TSR_SWAP_ON, struct.pack("<H", 0))
         return out
 
+    def _creation_quiet(self, what: str) -> bool:
+        """Whether WHAT (hp, psp, abilities) is only recorded at this look, not said: while the creation
+        screen is up and at the first look after it, where a member made or edited (the die pressed, a level
+        rolled) has its numbers set from nothing ("now 155/84 HP", "0 HP (-72)" read as a death, 2026-11-29)."""
+        seen = self.__dict__.setdefault("_creating_seen", {})
+        creating = self.game.creation_up()
+        quiet, seen[what] = creating or seen.get(what, False), creating
+        return quiet
+
     def psp_changes(self) -> List[str]:
         """The party's PSP going down (a psionic power used, or kept up another round: the game
         takes each maintained power's cost every round) or back up."""
         out = []
+        quiet = self._creation_quiet("psp")
         for index in range(game.PARTY_SIZE):
             rec = self.game.creature(index)
             if len(rec) < 4:
                 continue
             psp = struct.unpack_from("<h", rec, game.CREATURE_PSP)[0]
             before, self._psp[index] = self._psp.get(index), psp
-            if before is None or before == psp or not rec[game.CREATURE_NAME] or not 0 <= before <= 1000:
-                continue  # unchanged, an empty party slot, or a record still being loaded
+            if quiet or before is None or before == psp or not rec[game.CREATURE_NAME] or not 0 <= before <= 1000:
+                continue  # (the creation screen's,) unchanged, an empty party slot, or a record still being loaded
             who = self.game.creature_name(index)
             if psp < before:
                 out.append(f"    {who} spends {before - psp} PSP ({before} -> {psp})")
@@ -2360,6 +2370,7 @@ class DiceLog:
         spell's or an effect's (Strength, Remove Curse giving back a lowered STR, Raise Dead's
         point of CON), and the game's own as time passes."""
         out = []
+        quiet = self._creation_quiet("abilities")
         for index in range(game.PARTY_SIZE):
             rec = self.game.creature(index)
             if len(rec) < game.CREATURE_ABILITIES + len(ABILITIES) or not rec[game.CREATURE_NAME]:
@@ -2367,8 +2378,8 @@ class DiceLog:
                 continue
             seen = (self.game.creature_name(index), tuple(rec[game.CREATURE_ABILITIES:game.CREATURE_ABILITIES + len(ABILITIES)]))
             before = self._abilities.get(index)
-            if before is None or before[0] != seen[0] or not all(1 <= v <= 25 for v in before[1]):
-                self._abilities[index] = seen  # (a new member, or a record being loaded)
+            if quiet or before is None or before[0] != seen[0] or not all(1 <= v <= 25 for v in before[1]):
+                self._abilities[index] = seen  # (the creation screen's, a new member, or a record being loaded)
                 self._abilities_new.pop(index, None)
                 continue
             if seen == before:
@@ -2418,6 +2429,7 @@ class DiceLog:
         if snapshot is None:
             snapshot = {combatant: (index, None) for combatant, index in g.combatants().items()}
         looks = sorted(snapshot.items())
+        quiet = self._creation_quiet("hp")
         # a creature killed leaves the fight's table, often before a look saw its last fall (the sequel's last
         # blows and kills went unlogged so): one seen at the last look and gone from the table, its record
         # still its own (the same name), is looked at once more, its fall said only if it is a death
@@ -2431,15 +2443,18 @@ class DiceLog:
             if len(rec) < 2:
                 continue
             hp = struct.unpack_from("<h", rec, 0)[0]
+            name = _creature_name_bytes(rec)
             if index not in seen:
                 if hp > 0 or self._hp.get(index, 0) <= hp:
                     continue  # (no death: gone for another reason, an area change's)
             else:
                 current[index] = hp
-                seen_who[index] = (combatant, _creature_name_bytes(rec))
+                seen_who[index] = (combatant, name)
             was_out_cold = self._out_cold.get(index, False)
             self._out_cold[index] = rec[game.CREATURE_STATUS] == game.OUT_COLD
             before = self._hp.get(index)
+            if quiet or self._hp_who.get(index, (None, name))[1] != name:
+                continue  # (first seen: the creation screen's, a record given to someone new)
             if before is None or before == hp or not -100 <= before <= 2000:
                 continue  # unchanged, or a record still being loaded
             who = g.creature_name(index)

@@ -1063,6 +1063,43 @@ class SaveTests(unittest.TestCase):
         struct.pack_into("<h", log.guest.mem, dag, 34)
         self.assertEqual(log.psp_changes(), ["    Dag spends 18 PSP (52 -> 34)"])
 
+    def test_creation_quiet(self):
+        """On the creation screen and at the first look after it, HP and PSP are only recorded: a member made or
+        edited there has them set from nothing ("now 155/84 HP", "0 HP (-72)" read as a death, 2026-11-29)."""
+        log = make_game()
+        m = log.guest.mem
+        stalker, dag = CREATURES + STALKER * game.CREATURE_SIZE, CREATURES + game.CREATURE_PSP
+        struct.pack_into("<h", m, stalker, 13)
+        struct.pack_into("<h", m, dag, 52)
+        self.assertEqual(log.hp_changes(0.5) + log.psp_changes(), [])
+        up = [True]
+        log.game.creation_up = lambda: up[0]
+        struct.pack_into("<h", m, stalker, 155)
+        struct.pack_into("<h", m, dag, 3)
+        self.assertEqual(log.hp_changes(1.0) + log.psp_changes(), [])
+        up[0] = False
+        struct.pack_into("<h", m, stalker, 84)
+        struct.pack_into("<h", m, dag, 30)
+        self.assertEqual(log.hp_changes(2.0) + log.psp_changes(), [])  # (the first look after it)
+        struct.pack_into("<h", m, stalker, 80)
+        struct.pack_into("<h", m, dag, 28)
+        self.assertEqual(log.hp_changes(3.0) + log.psp_changes(),
+                         ["  Mountain Stalker now 80 HP (-4)", "    Dag spends 2 PSP (30 -> 28)"])
+
+    def test_hp_record_given_to_another(self):
+        """A record seen under another name (a member made in its slot) is a first look, not a change."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 72)
+        log.hp_changes(0.5)
+        name = stalker + game.CREATURE_NAME
+        m[name:name + 4] = b"Zed\0"
+        struct.pack_into("<h", m, stalker, 0)
+        self.assertEqual(log.hp_changes(1.0), [])
+        struct.pack_into("<h", m, stalker, -3)
+        self.assertEqual(log.hp_changes(2.0), ["  Zed now -3 HP (-3)"])
+
     def test_script_request(self):
         """A script's REQUEST (DSCLOG's REQ_SITE), named; the everyday ones only with all rolls shown."""
         log = make_game()
