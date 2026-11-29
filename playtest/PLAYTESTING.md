@@ -1033,6 +1033,11 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   portrait goes to that member. A mod item's box shows its name only with the dice log attached (`ravdice.py`:
   DSCLOG2's ITEM_NAMES come with it), so `ravload.sh` alone shows a blank name line. A thri-kreen's arm slot
   refuses bracers ("THRIKREEN CAN'T USE"); `ravlevel.py set` (race 1) for a test of a druid's.
+- **Which hand holds what** without opening the screen (logs/2026-11-29-gerakis-gythka-hand.md):
+  `itemlists.py` prints each member's lists as (item, slot, type); slot 3 is the right hand (the weapon hand,
+  where the inventory's DAM line shows the 1.5x of a gladiator's attacks), 10 the left, 2 the missile. In the
+  sequel `ravitems.py N` (the new game's Gerakis is combatant 3). For a docs picture use `shot.sh` (the
+  game's own 320x200): a 320x240 window grab squeezed back to 200 rows garbles the panel's text.
 - **The inventory screen's places** (from hovering: the name shows in the bar at the bottom; the
   ones used): ammo (66,26), missile (66,48), arm (66,70), right hand (66,92); chest (173,70), left
   hand (173,92), legs (173,128); **the feet** (174,147) (logs/2026-11-09-silent-labels.md; a
