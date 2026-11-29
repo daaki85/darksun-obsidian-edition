@@ -295,7 +295,7 @@ def magic_weapon(spec: Tuple[int, int, int, int], plus: int, spell: int) -> byte
 # named for its kind (DSCLOG's names) and priced as the game prices its plain weapons of the
 # material (obsidian and stone blades in the tens; the Dark Sun weapons guide's costs, the two-handed
 # sword's 1,500 out of line): sold by the Weapon Merchant (the obsidian and stone ones), Jark (the
-# gladiators' two) and the Bowyer (the thrown ones). Not the sequel's net (the user's call, 2026-11-23).
+# gladiators' two) and the Bowyer (the thrown ones). Not the sequel's net (no damage, so no weapon spec: the user's call, 2026-11-23).
 TWOHAND_SWORD_NAME, LOTULIS_NAME, DOUBLE_SPEAR_NAME, TRIKAL_NAME = 0x174, 0x175, 0x176, 0x177
 JAVELIN_NAME, DARTS_NAME = 0x178, 0x179
 RAVAGER_NAMES = {TWOHAND_SWORD_NAME: b"Great Sword", LOTULIS_NAME: b"Lotulis", DOUBLE_SPEAR_NAME: b"Double Spear",

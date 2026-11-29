@@ -59,6 +59,10 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the net, exactly** (branch `claude/net-mentions`). The owner's 2026-11-23 rule was that the net is no weapon
+spec, as it does no damage; the pages now say so where they said only "the sequel's net is left out". Checked: neither
+game's weapon window offers it (the sequel's Net counts as no kind), and Shattered Lands has no net item.
+
 **Docs: the release prepared** (branch `claude/prepare-release`). `release-notes/v2.20.0.md`, and the pictures on
 DEVELOPMENT's retake list taken again (outfit colours round two, squares in reach hidden until R), their captions
 matched, and this section's longest entries cut to a few lines each (109 KB to 73 KB, every pull request's number kept).
@@ -729,7 +733,8 @@ DOSBox-X).
 **New: Wake of the Ravager's weapons in Shattered Lands** (#149, #154, #157)
 - Six weapons the game has none of: the two-handed sword, lotulis, double spear and trikal (gladiators only), javelin
   and darts, with names, icons and six new weapon specs (the weapon window four rows of six; specs saved in a v3
-  layout, older saves read as before). Not the sequel's net.
+  layout, older saves read as before). The sequel's net isn't brought over: it does no damage, so it is
+  no weapon spec in either game.
 - Their traits for a specialist: the lotulis and double spear swing at a second foe, a trikal hit can trip, the trikal
   reaches two squares, javelins and darts are thrown faster.
 - Carried by the arena's gladiators, Scar's henchmen, Drajian Guards, Silt Runners, White Sand Outlaws and Teaquetzl's

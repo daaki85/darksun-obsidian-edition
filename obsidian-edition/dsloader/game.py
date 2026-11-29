@@ -124,7 +124,7 @@ METAL_CAHULAKS_TYPE = GAME_TYPES + 31
 # of obsidian, the fire cleric's bit added (DSCLOG's OBSIDIAN_CAHULAKS)
 OBSIDIAN_CAHULAKS_TYPE = GAME_TYPES + 32
 # Wake of the Ravager's weapon kinds the game has none of (DSCLOG's EXTRA_TYPES' 34th to 39th): a two-handed
-# sword, a lotulis, a double spear, a trikal, a javelin and darts (not the net: the user's call, 2026-11-23)
+# sword, a lotulis, a double spear, a trikal, a javelin and darts (not the net: no damage, so no weapon spec; the user's call, 2026-11-23)
 TWOHAND_SWORD_TYPE, LOTULIS_TYPE, DOUBLE_SPEAR_TYPE = GAME_TYPES + 33, GAME_TYPES + 34, GAME_TYPES + 35
 TRIKAL_TYPE, JAVELIN_TYPE, DARTS_TYPE = GAME_TYPES + 36, GAME_TYPES + 37, GAME_TYPES + 38
 # ... metal ones of three (the user's, 2026-11-25): a two-handed sword, a lotulis and a javelin

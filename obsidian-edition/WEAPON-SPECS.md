@@ -33,7 +33,8 @@ axe; great axe, pick, quarterstaff, polearm, gythka, cahulaks; chatkcha, bow, sl
 two-handed sword, lotulis; double spear, trikal, javelin, darts. The last six are Wake of the
 Ravager's kinds, which the mod brings into Shattered Lands ([new items](FEATURES.md#new-items)):
 the double spear and the trikal are for gladiators only, as in the sequel (greyed for a fighter or
-ranger). The sequel's net is left out. The lotulis, double spear and
+ranger). The net is no weapon spec in either game, as it does no damage: Shattered Lands has none, and Wake of the
+Ravager's counts as no kind (below). The lotulis, double spear and
 trikal have [traits](FEATURES.md#lotulis-and-double-spear) of their own for a specialist. They take in
 the game's weapons of every material and its named ones (Bloodwrath, Swiftbite and the like are
 long swords; [the items by weapon spec](ITEMS.md#by-weapon-spec)); gloves are none. The weapons
@@ -308,7 +309,7 @@ specialization alone:
 | Shillelagh | club |
 | Rainbow (the spell's bow) | bow |
 
-The Net and the Rock count as none. The lotulis's, double spear's and trikal's own
+The Net and the Rock count as none: neither does damage of a weapon, so no spec covers them. The lotulis's, double spear's and trikal's own
 [traits](FEATURES.md#lotulis-and-double-spear) come to the sequel too, on its own Lotulis, Double Spear
 and Trikal: a lotulis or double spear specialist's last swing of a round of two goes to a second foe
 beside it (the double spear's for 1 less damage), a trikal specialist's hit trips a man-sized target
