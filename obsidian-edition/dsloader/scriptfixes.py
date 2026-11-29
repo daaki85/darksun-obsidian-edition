@@ -39,6 +39,9 @@ as it is).
   after the party, not only the five it makes; now those five (and Pehtucl). And a guard attacked
   in the passage before the fountain, where the party stands, raised the alarm the fountain's
   roar masks in its room; now there too.
+- The slave pens' main door: with Mirlon's gem given, Kurzak took the party the way to Pehtucl
+  whatever they said at the door, even "Take me to the Arena! I want a fight!"; now only after
+  "Let me in! Mirlon sent me." (the reply picked kept in the game's number MIRLON_SENT).
 
 (The OpenDS fix that starts the final battle's stages without their pause is left out: with the
 game's clock running, the stage gate waits its window out as it should.)
@@ -175,6 +178,10 @@ _MELEE_NOW = gpl.encode_op((TEST, [("expr", [
     *[t for kind in NOT_MELEE for t in ("and", "(", KIND, "!=", ("n", kind), ")")]])])) + _MELEE_WAS[-3:] + \
     _FOUND + bytes((JUMP,)) + _SEARCH_DONE.to_bytes(2, "big")
 
+# The game's number (read with var 87h, set with var 7; a save keeps 200, the scripts use 0-136)
+# keeping which reply the party gave at the pens' main door: 1 "Mirlon sent me", 0 a fight
+MIRLON_SENT = 137
+
 REPAIRS = (
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
@@ -292,6 +299,25 @@ REPAIRS = (
            "Pehtucl's ambush: only the guards he calls hunt the party, not every guard in the pens"),
     Repair(137, 0xFB5, _FOUNTAIN_WAS, _FOUNTAIN_NOW,
            "the fountain's roar masks a guard's yell in the passage before it too"),
+    # The slave pens' main door (GPL 137's menu at 1554h): once Mirlon has the gem (flag 512) it
+    # offers "Let me in! Mirlon sent me." beside the two asking for a fight, but all three only send
+    # for Kurzak, and Kurzak's arrival (GPL 141 at 7EDh) asks flag 512 (or 498, Mirlon coming along,
+    # when the door offers only that reply), not the reply: "Come on then, don't stand around" and
+    # the way to Pehtucl, even to a party that asked to fight (the user's find, 2026-11-29). Each
+    # reply now sets the game's number MIRLON_SENT (1 for Mirlon's, 0 for a fight; the scripts'
+    # numbers run to 136), and Kurzak asks that in place of 512
+    Repair(137, 0x16CC, bytes.fromhex("548f05"),
+           bytes.fromhex(f"168f01{0x87:02x}{MIRLON_SENT:02x}" "548f05"),
+           "the pens' door: 'Mirlon sent me' is kept for Kurzak"),
+    Repair(137, 0x161A, bytes.fromhex("18cd01f3d78f013e16a0"),
+           bytes.fromhex(f"168f00{0x87:02x}{MIRLON_SENT:02x}" "18cd01f3d78f013e16a0"),
+           "the pens' door: 'Summon Kurzak! I want to fight!' is kept for Kurzak"),
+    Repair(137, 0x160E, bytes.fromhex("168f01cd01fd"),
+           bytes.fromhex(f"168f00{0x87:02x}{MIRLON_SENT:02x}" "168f01cd01fd"),
+           "the pens' door: 'Take me to the Arena! I want a fight!' is kept for Kurzak"),
+    Repair(141, 0x7ED, bytes.fromhex("18e2cd0200d78f01e1d6e2cd01f2d78f01e1"),
+           bytes.fromhex(f"18e2c7{MIRLON_SENT:04x}d78f01e1d6e2cd01f2d78f01e1"),
+           "Kurzak at the pens' door takes the party to Pehtucl only when told Mirlon sent them"),
     # From OpenDS's triage (docs/ds1-sweep-triage-2026-10-07.md), each site checked in the game's file:
     # The elven slavers' leader (script 46): the first menu ("Who are you?", called from 313h) has
     # "Join us", "hire on" and "purchase slaves", which all return to the caller (the templar's

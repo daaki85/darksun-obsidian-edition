@@ -50,6 +50,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `follow.py OBJECT [ROUNDS]` | keep the party within a few squares of a map object that walks (an escort). |
 | `framegrab.sh DIR SECONDS` | the game window grabbed (import -window) as fast as it goes, about 36 a second, into DIR/f00000.png on, for SECONDS; |
 | `framerate.py SECONDS [X1 X2 Y]` | walks the party back and forth between screen points (X1,Y) and (X2,Y) for SECONDS and reports the frame rate, a second at a time and in all. |
+| `gameflags.py [F=0\|1 ...] [nN=V ...]` | set the game's script flags (F, read with var 141) and global numbers (nN, var 135) in memory, then show the ones named (flag 512 Mirlon's gem given, n137 the pens' door reply, 2026-11-29). |
 | `gamekeys.py [dis START [LEN]]` | the keys the game itself acts on with the map up, read from DSUN.EXE ($DS_GAME): the root's table at 1BC5Bh (26 keys, then their handlers), the map overlay's at 71C1Bh (overlay 4272h: 33 keys) and that overlay's jump... |
 | `gearpoll.py` | watches the Loader's creation gear reach the roster, for 110 s. |
 | `ghostchk.py [THING...]` | DSCLOG's see-through figures: its block (GHOST_SEG), GHOST_ON, the first REP and BLEND bytes and GHOST_TAB; |
@@ -123,6 +124,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravaudit.py` | DSCLOG2's words of the port audit's rest in the running sequel ($WORK/rav.pid): LOCK_BARRED (the tail's, its offset at the header's +2114: the locks each member failed at its thief level now, as the Loader wrote... |
 | `ravburst.sh NAME SECONDS [X Y W H]` | a burst of window grabs of the running Wake of the Ravager ($WORK/rav.pid's DOSBox), as fast as `import` goes (about 15 a second), into $WORK/burst/NAME-NNN.png, then a sheet of up to 24 of them, evenly spaced,... |
 | `ravclick.py X Y [left\|right\|none] [PID]` | Wake of the Ravager's click.py: moves the pointer to game pixel X,Y (320x200) by relative moves until the game's own pointer (DS:A109h x, A10Bh y; |
+| `ravcopied.py` | which of the Loader's copies the running sequel ($WORK/rav.pid) has opened: DSCLOG2's COPIED word (its header's +146), each bit named from dos/dsclog2.asm's COPIES table (the game file and the copy it was sent to). |
 | `ravcreation.py [ROLLS] [RULES] [PID]` | Wake of the Ravager's creation screen checked, the die pressed ROLLS times (default 20; |
 | `ravcreation.sh [ROLLS]` | Wake of the Ravager started as the Loader starts it (ravstart.sh, RAV_LOADER=1, to the title menu), CREATE CHARACTERS (160,92), a right-click on the roster's first slot (70,56), NEW (110,57), then ravcreation.py... |
 | `ravcreatures.py [OUT] [PID]` | Wake of the Ravager's creature records (31h bytes each, at the far pointer DS:19C9h; |
@@ -144,7 +146,6 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravknow.py SPELL [LEVEL]` | a test edit (never saved): Wake of the Ravager's first party member (Ar'anda in the opening party; |
 | `ravlevel.py` | the level cap by XP in the running sequel ($WORK/rav.pid; |
 | `ravload.sh NAME [FOLDER]` | Wake of the Ravager from the save in saves/NAME (SAVE01.SAV, CHARSAVE.GFF, DARKSAVE.GFF copied into FOLDER, default $WORK/rav, as slot 1), started as the Loader starts it (RAV_LOADER=1; |
-| `ravcopied.py [FILE]` | which of the Loader's copies the running sequel has opened: DSCLOG2's COPIED word (header +146), each bit named from `dos/dsclog2.asm`'s COPIES table; with FILE (as `RGN045.GFF`) exit status 1 unless that copy was opened. A region mend is seen to be in play this way after a ravjump into it. |
 | `ravload_recomp.sh NAME [FOLDER]` | ravload.sh's run on Dark Sun Recompiled ($DSUN, its build/ds2o: Wake of the Ravager with the mod) instead of DOSBox, for comparing the two. |
 | `ravloot.py` | looting with T, selling with S and M/U/I in the running sequel ($WORK/rav.pid): DSCLOG2's LOOT_KEY and SELL_KEY fields (its header's +1846 to +1859, DSCLOG's), the shop loop's passes and OVERHEAD (from `nasm -l`'s... |
 | `ravmsgtime.py X Y [SECS]` | how long Wake of the Ravager's message box stays: clicks game X,Y (ravclick.py) and times DSCLOG2's msg_waiting (the box's wait) and the box on screen (pixels in BBOX, root-window x1,y1,x2,y2, default the middle of a... |

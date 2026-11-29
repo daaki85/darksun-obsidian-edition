@@ -262,6 +262,46 @@ class OpenDSTriageTests(unittest.TestCase):
         self.assertEqual(after[3]["goto"][1], 0x583)
 
 
+@unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
+class MirlonSentTests(unittest.TestCase):
+    """The pens' main door: each reply keeps what was said (MIRLON_SENT), and Kurzak's arrival
+    reads it, not Mirlon's gem flag (512), in the Loader's whole copy of the scripts."""
+
+    @classmethod
+    def setUpClass(cls):
+        from dsloader import kalzith
+        with open(GPLDATA, "rb") as f:
+            data = f.read()
+        cls.game, cls.types = gpl.load_scripts(data)
+        cls.out = kalzith.script_chunks(data)
+
+    def run_reply(self, goto):
+        """The commands a door reply runs, through the jump to its detour, up to the jump back."""
+        ops = {o.at: o for o in gpl.decode(self.out[("GPL ", 137)], self.types)}
+        jump = ops[goto]
+        self.assertEqual(jump.code, sf.JUMP)
+        at, out = jump.args[0][1], []
+        while ops[at].code != sf.JUMP:
+            out.append(ops[at])
+            at = next(a for a in sorted(ops) if a > at)
+        return out
+
+    def test_door_replies_keep_what_was_said(self):
+        menu = next(o for o in gpl.decode(self.game[("GPL ", 137)], self.types) if o.at == 0x1554)
+        gotos = {r["text"][1].strip(): r["goto"][1] for r in menu.args[0]["replies"]}
+        sent = ("var", 7, sf.MIRLON_SENT)
+        for text, value in (("Let me in! Mirlon sent me.", 1), ("Summon Kurzak! I want to fight!", 0),
+                            ("Take me to the Arena! I want a fight!", 0)):
+            first = self.run_reply(gotos[text])[0]
+            self.assertEqual((first.code, first.args), (0x16, [("n", value), sent]), text)
+
+    def test_kurzak_asks_what_was_said(self):
+        test = next(o for o in gpl.decode(self.out[("GPL ", 141)], self.types) if o.at == 0x7ED)
+        parts = test.args[0][1]
+        self.assertIn(("var", 0x87, sf.MIRLON_SENT), parts)
+        self.assertIn(("var", 0x8D, 498), parts)  # (Mirlon coming along: the door offers his reply alone)
+        self.assertNotIn(("var", 0x8D, 512), parts)
+
 @unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA) and OBJECTS and os.path.isfile(OBJECTS),
                      "needs the game's GPLDATA.GFF and SEGOBJEX.GFF (DSUN_GPLDATA, DSUN_OBJECTS)")
 class NotMeleeTests(unittest.TestCase):

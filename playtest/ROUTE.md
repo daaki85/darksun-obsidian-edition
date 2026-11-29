@@ -80,6 +80,19 @@ the step forward) ends in the arena's first fight (region 2Ah), party at about (
 - **The pens' main door** (objects 2145-2146 at 1571-1611, 559: the entryway Kurzak opens) has
   the "Take me to the Arena! I want a fight!" menu (137:14CEh), but open it answers nothing to
   the look pointer.
+- **Knocking on the main door** (logs/2026-11-29-kurzak-arena-choice.md): it shuts (and the game's
+  number 91 goes 4 to 6) once every member stands at row 39 or below: from `pens-kurzak-door`,
+  `route.py 1592 600`, `route.py 1816 720` (the east passage), then back to `route.py 1592 584`.
+  Its menu (GPL 137 at 14CEh-1554h) needs number 91 at 5 or more: with the look pointer click the
+  spiked gate at (95, 42) of the 320x200 picture (party at 1592,584), then the Door box's green
+  button (163, 80): "This is the main door to the slavepens." and 1 "Summon Kurzak! I want to
+  fight!", 2 "Let me in! Mirlon sent me." (only with flag 512, Mirlon's gem given), 3 "Take me to
+  the Arena! I want a fight!" (no Kurzak: straight to "Enter the arena?" Yes/No), 4 "Ah,
+  nothing.". After 1 or 2, "I'm on my way, slave!"; put the walk pointer back and Kurzak comes in
+  under a minute: "So, you're ready for another fight, are you? Follow me to the arena, slave."
+  (number 91 = 9) or, for Mirlon's, "Come on then, don't stand around." (91 = 12, 13 = 2: the way
+  to Pehtucl). The game said the second whenever flag 512 was set; the Loader keeps the reply in
+  number 137 (`scriptfixes.MIRLON_SENT`; `gameflags.py 512 n137` shows both, `512=1` sets it).
 - The pens' cell doors (2141-2164) have USE (script 138) and ATTACK handlers ("This door is too
   strong to bash open" for the cells').
 - **Kurzak's door** (logs/2026-11-11-doorway-blocked.md): the entryway, squares 99,33-34 (99,34 is

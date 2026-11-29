@@ -1012,7 +1012,9 @@ sets or reads.
 **The game's numbers.** A save also keeps 200 global numbers (`SAVE` chunk 30, 400 bytes; read
 with var 87h, set with var 7). The scripts use 0-136; the Loader uses **198 and 199** for the
 journal's place ([the Journal tab](DEVELOPMENT-SCREENS.md#the-journal-tab);
-`tests/test_journal.py` checks no script uses them). 137-197 are free.
+`tests/test_journal.py` checks no script uses them), and **137** for the reply given at the
+slave pens' main door (`scriptfixes.MIRLON_SENT`: Kurzak leads to Pehtucl only after "Mirlon sent
+me"). 138-197 are free.
 
 **Reading them for the quests.** The Journal tab's quest list reads the game's own flags
 (0-755) and numbers, and the Loader's flags above, without changing any
