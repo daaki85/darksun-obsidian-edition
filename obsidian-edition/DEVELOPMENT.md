@@ -263,7 +263,12 @@ to trust when a test file is added):
 
 The **Obsidian Edition tests** workflow (`.github/workflows/tests.yml`) runs them on Windows, with
 unicorn 2.1.4 and NASM 2.16.01, on every push to `obsidian-edition` and every pull request that
-touches the mod or the root's pages.
+touches the mod or the root's pages. Its `game-files` job runs them again on Linux with both games'
+files, every variable above and `DSUN_SL`, `DSUN_EXE` and `DSUN_WOTR` set: it unpacks the owner's
+GOG installers from the private installation-files repository (`.github/scripts/ci_games.sh`),
+which it checks out with the `INSTALL_FILES_TOKEN` secret (a fine-grained token that can only read
+that repository), and skips, passing, without the secret. Nothing made from a game goes into an
+artifact.
 
 Tests that guard the whole project rather than one module:
 

@@ -4,9 +4,9 @@ name: Obsidian Edition tests
 on:
   push:
     branches: [obsidian-edition]
-    paths: ["obsidian-edition/**", "PATCH-NOTES.md", "patch-notes.html", "README.md", "CHANGELOG.md", "CHANGELOG-archive.md", "release-notes/**", ".github/workflows/tests.yml"]
+    paths: ["obsidian-edition/**", "PATCH-NOTES.md", "patch-notes.html", "README.md", "CHANGELOG.md", "CHANGELOG-archive.md", "release-notes/**", ".github/workflows/tests.yml", ".github/scripts/ci_games.sh"]
   pull_request:
-    paths: ["obsidian-edition/**", "PATCH-NOTES.md", "patch-notes.html", "README.md", "CHANGELOG.md", "CHANGELOG-archive.md", "release-notes/**", ".github/workflows/tests.yml"]
+    paths: ["obsidian-edition/**", "PATCH-NOTES.md", "patch-notes.html", "README.md", "CHANGELOG.md", "CHANGELOG-archive.md", "release-notes/**", ".github/workflows/tests.yml", ".github/scripts/ci_games.sh"]
   workflow_dispatch:
 
 jobs:
@@ -35,3 +35,56 @@ jobs:
         env:
           DSUN_REQUIRE_NASM: "1"
         run: python -m unittest discover -s tests
+
+  # The same tests with both games' files, so the ones that read them run too (test_start_files,
+  # the Ravager tests, test_icons and the rest: DEVELOPMENT.md's list). The games are not in this
+  # repository: the job checks out the owner's private repository of GOG installers
+  # (daaki85/darksun-installation-files) with the secret INSTALL_FILES_TOKEN (a fine-grained token
+  # that can only read that one repository) and unpacks them (.github/scripts/ci_games.sh). Without
+  # the secret it skips, passing. Nothing unpacked or made from a game may go into an artifact or
+  # the log: this repository and its runs are public.
+  game-files:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: obsidian-edition
+    steps:
+      - name: Is the installers' token set?
+        id: games
+        working-directory: .
+        env: { TOKEN: "${{ secrets.INSTALL_FILES_TOKEN }}" }
+        run: |
+          if [ -n "$TOKEN" ]; then echo "have=1" >> "$GITHUB_OUTPUT"; else echo "::notice::no INSTALL_FILES_TOKEN secret: the tests with the games' files are skipped"; fi
+      - uses: actions/checkout@v4
+        if: steps.games.outputs.have
+      - name: The installers (private)
+        if: steps.games.outputs.have
+        uses: actions/checkout@v4
+        with: { repository: daaki85/darksun-installation-files, token: "${{ secrets.INSTALL_FILES_TOKEN }}", path: install, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        if: steps.games.outputs.have
+        with:
+          python-version: "3.12"
+      - name: Packages (innoextract, NASM, unicorn, a display for the window's tests)
+        if: steps.games.outputs.have
+        # (Ubuntu 24.04's nasm is 2.16.01, the version DSCLOG.EXE is built with, as on Windows)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q innoextract nasm xvfb
+          nasm -v | grep -qw 2.16.01
+          python -m pip install -q unicorn==2.1.4
+      - name: The games (outside the checkout)
+        if: steps.games.outputs.have
+        run: sh ../.github/scripts/ci_games.sh ../install "$RUNNER_TEMP/games" && rm -rf ../install
+      - name: Tests, with both games
+        if: steps.games.outputs.have
+        env:
+          DSUN_REQUIRE_NASM: "1"
+        run: |
+          G="$RUNNER_TEMP/games/sl"
+          export DSUN_SL="$G" DSUN_EXE="$G/DSUN.EXE" DSUN_GPLDATA="$G/GPLDATA.GFF" DSUN_OBJECTS="$G/SEGOBJEX.GFF" DSUN_RESOURCE="$G/RESOURCE.GFF" DSUN_WOTR="$RUNNER_TEMP/games/rav"
+          xvfb-run -a python -m unittest discover -s tests
+      - name: Nothing of the games left behind
+        if: always() && steps.games.outputs.have
+        working-directory: .
+        run: rm -rf "$RUNNER_TEMP/games" install
