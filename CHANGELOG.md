@@ -59,6 +59,28 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the seventh review** (branch `claude/docs-review-round-seven`; `reports/docs-review-2026-11-29-round-seven.md`).
+One reviewer read the player pages in full and across each other, with the code, the data and the tests beside them.
+Wrong facts fixed: RAVAGER's "nothing is missing in the sequel" (eight things are, now listed), the sequel's own
+party's weapon specs, grey hair in the sequel, the quest count (47, and 43), the material of the sequel's clubs, bows
+and slings, the sequel's Rock (1d4), the helpers' sizes, the first start on Dark Sun Recompiled ("a few minutes,
+once"), the screen of the EXP line (View Character), and the contributor pages' word that the sequel has no kits,
+weapon specs, starting gear or new spells. Structure: RAVAGER's "The mod in the sequel" says only what differs (15.2 KB
+to 9.2 KB), one table for the cap's left-over XP and the sequel's spell lists as differences in the guide, the patch
+notes' sequel section grouped and each bug-fix group saying which game, FEATURES' sections in the Options tab's order,
+the releases 2.12.1 to 2.17.1 moved to `CHANGELOG-archive.md`. The bug list: a column for how each of the sequel's bugs
+stands in Shattered Lands, five rows it lacked (the sequel's opening party's spell slots among them), the patch notes
+naming the nine fixes found from the Enhanced list; the race table has the halfling's +1 with a sling or a thrown
+weapon and a thri-kreen's paralysing bite from 5th level. Contributor pages: how the sequel's own party is fitted, the
+sequel's weapon picks, new spells, kits' gear, starting gear, thief gear and bracers (AC 9, 8, 4, 2), the sequel's item
+box line, the code in DSCLOG2's tail, the tests' command with both games' files, and the checklist's word on the
+game's bugs left alone. Pictures: the Crystal Rod's icon, the Tarrasque's front half, two of RAVAGER's comparison
+pictures cut to what is now. The 2.20.0 release notes and the patch notes brought up to #418 (members kept off people's
+feet, Gerakis's gythka hand), with the entries this section lacked, and Shattered Lands played under DOSBox-X on
+Windows said in every page. The helpers' sizes after #414: DSCLOG 70,912 bytes, its upper memory 34 paragraphs spare
+(2 past the test's margin: the next change that adds to it frees room first); DSCLOG2 82,192. No change to the game;
+in the Loader only a help text, comments and the docs' generators.
+
 **Changed: Gerakis starts with the gythka in his weapon hand** (branch `claude/gerakis-gythka-main-hand`). The
 owner's ask: Shattered Lands' own party's Gerakis (his club made a bone gythka with the half-giants' rule) now has the
 gythka in the right hand, the one the attacks a round count for (1.5x on its DAM line), and the long sword in the
@@ -66,6 +88,13 @@ left, in a new game. Wake of the Ravager's Gerakis carries two long swords, no g
 Played (playtest/logs/2026-11-29-gerakis-gythka-hand.md); `docs/default-party-gerakis.png` retaken.
 
 **Entries missing from this section until now** (merged 2026-11-29 with no entry), each in short:
+- **Fixed: party members kept off people's feet** (#414, both games; the owner saw Gerakis drawn half inside Reyhan in
+  the sequel's Roost). Someone standing where squares meet marks only one of them as taken, so a member following the
+  leader could stop on another, and a member whose own square was taken walked up to the leader and stopped in the
+  leader's figure. While the party walks, every square under such a person's feet counts as taken, and a member with
+  no square of its own takes the free one round the leader nearest it; nobody else is moved. `FORMATION_IN`,
+  `FORMATION_OUT` and `FORMATION_SITE` (`dos/shared_routines.inc`; DSCLOG2's sites 105 to 107); DEVELOPMENT-SCREENS.md
+  has the routine. Played in both games (playtest/logs/2026-11-29-party-formation-npc-feet.md).
 - **Fixed: nine bugs of the original games, found from Shattered Lands Enhanced's list** (#395, #401;
   `reports/enhanced-kept-bugs-2026-11-29.md`). In both games: after a free attack the game looked up another
   creature's turn; a halfling never got AD&D's +1 to hit with a sling or a thrown weapon; a creature sent to someone
@@ -94,7 +123,11 @@ Played (playtest/logs/2026-11-29-gerakis-gythka-hand.md); `docs/default-party-ge
 - **Dev: the tests run in CI with both games' files** (#410): the tests workflow's `game-files` job on Linux, once
   the `INSTALL_FILES_TOKEN` secret is set. **The online manual's workflow builds and deploys in two jobs** (#408),
   so the deploy finds the site just uploaded.
-- **Dev: the trailer's tools and cuts** (#394, #396, #400, #406, #409; `playtest/trailer/`).
+- **Dev: the tests workflow runs on every pull request**, whatever it touches (#416): the tests read the playtest
+  kit, the reports and the root's pages too, and a pull request that touched only `playtest/` had gone unchecked.
+- **Dev: Shattered Lands played on both engines** from the bone crank to the Skull Temple (#413), with five saves for
+  the kit (playtest/logs/2026-11-29-recompiled-sewers.md, `playtest/saves/README.md`).
+- **Dev: the trailer's tools and cuts** (#394, #396, #400, #406, #409, #412, #417, #418; `playtest/trailer/`).
 
 **Changed: the sequel's bracers are Bracers of Defense** (branch `claude/leather-bracers`). The owner's calls
 (2026-11-29): Wake of the Ravager's Bracers +1 and +3 are the mod's Bracers of Defense AC 4 and AC 2 (not armour,

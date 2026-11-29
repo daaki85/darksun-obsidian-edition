@@ -88,7 +88,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 - **Psionicists**: the Mind Bender, Mind Warrior and Kineticist ([psionicist](https://daaki85.github.io/darksun-obsidian-edition/kits.html#psionicist-kits)).
 - **Thieves**: the Swashbuckler, Assassin and Shinobi, a Veiled Alliance thief who casts preserver spells of its own ([thief](https://daaki85.github.io/darksun-obsidian-edition/kits.html#thief-kits)).
 - **More than one class**, each for one race: Battle Dancer, Shadowblade, Military Scout, Wilderness Avenger, Rescuer, Ghetto Fighter, Wayfinder, Spellarcher, Titan Mind, Poisoner, Spirit Caller, Wasteland Seer and Wild Fury ([multiclass](https://daaki85.github.io/darksun-obsidian-edition/kits.html#multiclass-kits)).
-- **[New]** The game's own party has features of its own: Gerakis fights wild, K'ratchek casts as a Wasteland Seer, Cilla hides as well in the sun, and Cermak is an Arcanist ([the game's own party](https://daaki85.github.io/darksun-obsidian-edition/features.html#the-games-own-party)).
+- **[New]** The game's own party has features of its own: Gerakis fights wild, with a bone gythka (once his club) in his weapon hand and his long sword in the other, K'ratchek casts as a Wasteland Seer, Cilla hides as well in the sun, and Cermak is an Arcanist ([the game's own party](https://daaki85.github.io/darksun-obsidian-edition/features.html#the-games-own-party)).
 
 > *Developers' Notes: Each kit is built into the game's own code, so it works everywhere the game checks: THAC0, spell slots, hit dice, PSP costs, attacks a round and what you may hold. The Kits page has all 37, with a short description of who takes each one on Athas.*
 
@@ -261,6 +261,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** In a busy area things stopped being drawn: the game's 300 picture slots are now reused.
 - **[Fixed]** **CHOOSE A SPELL** set its icons off-centre above 15 spells; the Effects screen showed stray charges; magic items stood still in a **shop**.
 - **[Fixed]** A **talk menu** of more than one page paged on from where the last one stopped; the six recent spells' panel greyed a psionic power by the wrong number; View Character's **EXP** line lost the space after its colon.
+- **[Fixed]** A **party member** following the leader could stop inside a person standing where squares meet, or inside the leader, and be drawn half into them; members now stop on a free square beside them.
 
 **People and quests** (Shattered Lands; the sequel's own are in the next group)
 
