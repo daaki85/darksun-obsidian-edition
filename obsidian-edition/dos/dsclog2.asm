@@ -645,10 +645,29 @@ probe_ac:
         mov ax, [bp-4]
         add ax, [bp-6]
         call kit_ac             ; (the kits' AC: KITS)
+        call cursed_ac          ; (Bloodletter's curse)
         mov word [cs:kind], 2
         call record
         pop si
         retf 2
+
+; CURSED_AC: AX (the AC for combatant [BP+6]) CURSED_AC_WORSE worse while it holds Bloodletter in a hand
+; (PROT_HERE's P_CURSED_AC): the clue book's curse, which the sword's record has no power for (the owner's
+; choice, 2026-11-29). No worse than 10.
+CURSED_AC_WORSE equ 4
+cursed_ac:
+        push si
+        mov si, [bp + 6]
+        call prot_here
+        jc .ret
+        test byte [cs:p_flags], P_CURSED_AC
+        jz .ret
+        add ax, CURSED_AC_WORSE
+        cmp ax, 10
+        jle .ret
+        mov ax, 10
+.ret:   pop si
+        ret
 
 ; ---- MISSILE_REAR: DSCLOG's, at the sequel's attack set-up, with its STEALTH (PROBE_STEALTH) ----
 ; The routine setting up an attack makes it one from behind by the target's facing alone, at any distance:
@@ -15559,6 +15578,8 @@ P_MAGIC_ARMOUR equ 1             ; (PROT_SCAN's P_FLAGS: armour with a plus, arm
 P_METAL_ARMOUR equ 2             ; hand, any armour)
 P_SHIELD       equ 4
 P_ARMOUR       equ 8
+P_CURSED_AC    equ 16            ; (Bloodletter in a hand: CURSED_AC)
+BLOODLETTER    equ -30037        ; (its item's +0, its object negated)
 PROT_SPELL_LAST equ 0xEA         ; (the sequel's spells: its psionic powers EBh on)
 ; BOOTS OF SPEED (DSCLOG's BOOTS_AC, BOOTS_MOVE): worn on the feet, the mod's type (SL's 145), AC 2 better
 ; in a fight unless Cannot Move, Paralyzed or Slowed (PROT_AC: in [BP-6]), and the movement for a turn in
@@ -15897,7 +15918,16 @@ prot_scan:
         jne .item
         mov byte [cs:p_amulet], 1
         jmp .item
-.type:  imul di, di, CU_TYPE_SIZE
+.type:  cmp word [es:bx], BLOODLETTER   ; (the Sorrows' sword in a hand: CURSED_AC)
+        jne .kind
+        cmp al, RIGHT_HAND
+        je .cursed
+        cmp al, LEFT_HAND
+        jne .item
+.cursed:
+        or byte [cs:p_flags], P_CURSED_AC
+        jmp .item
+.kind:  imul di, di, CU_TYPE_SIZE
         les bx, [ITEM_TYPES_PTR]
         add bx, di
         test byte [es:bx], 4            ; a shield (the flag the AC function reads for one)

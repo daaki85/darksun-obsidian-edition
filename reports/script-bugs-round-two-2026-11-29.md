@@ -73,4 +73,7 @@ Its list of flags set and never read beside flags read and never set, each read 
 - **Bloodletter** (the Sorrows' sword): its record has no power at all. The clue book
   says it makes its wielder easier to hit (4 points of armour class) while in use, and the Sorrows' books tell of
   its curse; the game has no item power for armour class, so it would be new code, and it makes the sword worse.
-  Left for the owner's choice.
+  The owner chose the curse (2026-11-29): DSCLOG2's CURSED_AC makes the AC of whoever holds it in a hand 4 worse,
+  no worse than 10, at the AC function's end (PROBE_AC, with the kits' AC), which the inventory's AC and the
+  attacks read alike. Seen in play: Ar'Anda's AC 4, 8 with it in a hand, 4 again without
+  (`playtest/logs/2026-11-29-ravager-bloodletter-curse.md`). Test: `test_ravprotect`'s `CursedTests`.

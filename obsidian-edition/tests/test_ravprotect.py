@@ -475,3 +475,36 @@ class ProtectionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+BLOODLETTER, LONG_SWORD = -30037, 13  # (the Sorrows' sword: its item's +0, its object negated; its type)
+
+
+@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
+class CursedTests(unittest.TestCase):
+    """CURSED_AC: Bloodletter in a hand makes its holder's AC 4 worse, no worse than 10 (the clue book's
+    curse, the owner's choice 2026-11-29); in the pack, or another sword, nothing."""
+
+    def cursed(self, items, ac):
+        mu = self.machine([(typ, slot, 0) for _, typ, slot in items])
+        for n, (thing, _, _) in enumerate(items):
+            mu.mem_write(ITEMS * 16 + n * ITEM_SIZE, struct.pack("<h", thing))
+        mu.mem_write(SS * 16 + 0x600 + 6, struct.pack("<H", COMBATANT))
+        mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+        for name, value in dict(cs=TSR, ds=GAME_DS, ss=SS, esp=0x7FC, ebp=0x600, eflags=0x2, eax=ac).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        mu.emu_start(TSR * 16 + self.sym["cursed_ac"], TSR * 16 + 0xFFF0)
+        return struct.unpack("<h", struct.pack("<H", mu.reg_read(r.UC_X86_REG_AX)))[0]
+
+    setUpClass = classmethod(ProtectionTests.setUpClass.__func__)
+    machine = ProtectionTests.machine
+
+    def test_bloodletter(self):
+        for slot in (RIGHT_HAND, LEFT_HAND):
+            self.assertEqual(self.cursed([(BLOODLETTER, LONG_SWORD, slot)], 2), 6)
+            self.assertEqual(self.cursed([(BLOODLETTER, LONG_SWORD, slot)], -3), 1)
+            self.assertEqual(self.cursed([(BLOODLETTER, LONG_SWORD, slot)], 8), 10)
+            self.assertEqual(self.cursed([(-5, PLATE, CHEST), (BLOODLETTER, LONG_SWORD, slot)], 2), 6)
+        self.assertEqual(self.cursed([(BLOODLETTER, LONG_SWORD, 0xFF)], 2), 2)   # (in the pack)
+        self.assertEqual(self.cursed([(-1234, LONG_SWORD, RIGHT_HAND)], 2), 2)   # (another sword)
+        self.assertEqual(self.cursed([], 2), 2)
