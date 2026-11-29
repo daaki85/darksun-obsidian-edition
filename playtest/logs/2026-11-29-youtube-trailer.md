@@ -147,6 +147,21 @@ Lands figures hardly shown, scenes that didn't show their feature well.
 - Music: v5's bed to 120 s, then RES 12 again from 10 s crossfaded in (5 s), faded out over the last 5 s.
   Each segment comes out 4 frames short (14 of them): the chapters run about a second early by the end.
 
+## v7: a shorter opening, smoother music, creation (same day)
+
+- **STORE and RECALL** (`storerecall2`, padded 1.5 s with `tpad=stop_mode=clone` because the take ended just
+  after the recall): a new human fighter, the die (152,96) clicked until the dice log said `add up to 104`, then on
+  camera STORE (115,190), the die twice (102, 102), RECALL (176,190): 104 and 35/35 back. The dice log prints no
+  line for a recall: its last `hit points` line (29) is the last roll's, while the character got the recalled 35.
+- **Psionic powers at creation** (`psipick`): DONE, the long sword in the weapon window, then on PICK A PSIONIC
+  POWER the pointer on each icon names it (LEARN DETONATE, DISINTEGRATE, PROJECT FORCE, BALLISTIC ATTACK, CONTROL
+  BODY); four clicks at (123,62) take four, the row closing up. Cropped to the window.
+- **The opening** 4.5 s shorter (black 0.5, the sword 4.5, the scroll 3.5); CIN 26 now from 21.1 s, so its big hit
+  still lands on the title card at 12 s.
+- **The music** (`trailer/bed.sh`): v6 jumped about 7 dB from Track02 (about -21 dB mean) into RES 12 (about -14)
+  over a short fade. Now each piece is levelled (CIN +2.5 dB, Track02 0, RES 12 -3), with 3-4 s crossfades, and
+  Track02 comes back from 8 s under the Ravager section (a 5 s crossfade) instead of RES 12 restarting.
+
 ## Water
 
 No new area reached.
