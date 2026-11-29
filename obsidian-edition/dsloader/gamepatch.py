@@ -161,6 +161,7 @@ BURN_SITE, ONCE_SITE = NS_IMAGE + 35, NS_IMAGE + 36
 STAB_SITE, TIMES_SITE = NS_IMAGE + 39, NS_IMAGE + 40  # (a backstab: the weapon's dice only, RULE_BACKSTAB)
 DRAW_SITE = NS_IMAGE + 42  # (a thing on the map about to be drawn: Whirlwind's funnel once, DSCLOG's DRAW_SITE)
 CINE_STEP, CINE_END = NS_IMAGE + 43, NS_IMAGE + 44  # (scenes: the pointer shown, a click ends one)
+CINE_WAIT = NS_IMAGE + 142  # (a scene's wait, each tick: a click or a key ends the scene there)
 MOUSE_SET, MOUSE_INIT = NS_IMAGE + 45, NS_IMAGE + 46  # (the pointer starting in the middle, as fast up as across)
 SPREAD_SITE = NS_IMAGE + 48  # (a game loaded with the party in one figure: spread out on the map)
 GATHER_SITE = NS_IMAGE + 55  # (the party put in one figure: after a fight, spread out again)
@@ -945,6 +946,9 @@ PATCHES = (
     # as a key does, and hidden at the scenes' end (DSCLOG's CINE_STEP, CINE_END)
     Patch("cine_step", 0x92A28, bytes.fromhex("0bd2740d"), _site(CINE_STEP, 4)),
     Patch("cine_end", 0x56BBE, bytes.fromhex("0bf67406"), _site(CINE_END, 4)),
+    # each tick of a scene's wait (a still picture's hold) asks the step's check too, so a click or a
+    # key ends the scene there, not after the hold (DSCLOG's CINE_WAIT)
+    Patch("cine_wait", 0x927DF, bytes.fromhex("0bdb77d8"), _site(CINE_WAIT, 4)),
     # the pointer starts in the middle of the screen, not at its right edge, and moves as far up and
     # down as across, from the game's start (DSCLOG's MOUSE_SET, MOUSE_INIT)
     Patch("mouse_set", 0x2A912, bytes.fromhex("c7062da10000"), _site(MOUSE_SET, 6)),
@@ -1484,7 +1488,7 @@ class PatchError(Exception):
 EFFECTS_KEPT = ("effects_click_low", "effects_click_high")  # a click on the Effects screen keeps a spell
 ROLL_STORE = ("roll_store",)  # STORE and RECALL on the creation screen
 CAMERA = ("camera_still",)  # the view in a fight following a figure only off the screen
-SCENE_POINTER = ("cine_step", "cine_end")  # a pointer in the scenes, a click ending one
+SCENE_POINTER = ("cine_step", "cine_end", "cine_wait")  # a pointer in the scenes, a click ending one
 MOUSE_START = ("mouse_set", "mouse_init")  # the pointer starting in the middle, as fast up and down as across
 STEADY_PACE = ("pace_pass", "pace_draw")  # walking at full speed on the map, a late frame's next left undrawn
 SPELLS_MANUAL = ("bestow_curse_save", "blood_flow_save", "flaming_sphere_negates", "solid_fog_time",

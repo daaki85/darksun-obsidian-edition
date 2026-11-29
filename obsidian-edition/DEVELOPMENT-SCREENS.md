@@ -1436,6 +1436,12 @@ black and white arrow of its own, so nothing of the game's is in the mod.
   seen (`MP_X`, `MP_Y`: the arrow's place in a scene, the game's mouse events'
   out of one; the middle at first); a video mode set puts them back, which the
   next step sees (an x past 319) and sets again.
+- **In a scene's wait** (`CINE_WAIT`, the wait's `or bx,bx / ja` at `927DFh`; the wait, `927A1h`,
+  counts BX of the game's ticks and looks at nothing pressed, so a still picture's hold, the SSI
+  logo's 5 seconds, played to its end): each tick is a step as above with no event (DSCLOG calls
+  `CINE_STEP` with DX 0), and a click there makes the wait give 0 (`927EFh`), which the scenes'
+  player takes as a key's end, so the scene ends at once. A key is still read at the next step only
+  (the game's queue isn't read in the wait).
 - **At the end** (`CINE_END`, the scenes' routine's `or si,si / jz`, where
   every scene comes, played or skipped) the arrow is wiped.
 

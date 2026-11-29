@@ -1498,7 +1498,8 @@ game has it.
 
 The game shows no pointer in its intro and other scenes (the logos, the king's decree, the arena
 gate), and only a key skips them; now the game's own pointer follows the mouse there, and a click
-skips a scene as a key does (between a scene's steps, so a long still picture plays to its end). The
+skips a scene as a key does, at once, even in a logo's long hold (as in Wake of the Ravager; a key
+still waits for the hold's end). The
 game also left the pointer at the screen's right edge, moving half as far up and down as across; now
 it starts in the middle, stays where you leave it from one screen to the next, moves as far each
 way, and in a window as fast as your desktop's pointer, fine enough to place an item where you mean.
