@@ -152,6 +152,8 @@ keyboard's repeats, which DOSBox-X puts in the buffer: five flips on one turn in
 is one press now (`keywatch.KeyWatch.pressed`). **Docs**: the feature page, the player's guide, the Ravager
 page, the patch notes and the switch's label say so.
 
+**Fixed** (branch `claude/preserver-portrait-fixes`). The human Preservers' inventory and creation-screen paintings: both lose the flat mauve band under the jaw (the bare neck shows to the mantle's collar, as on the Rangers), and the woman's skirt keeps Codex's shape, but its near-black and navy pixels are plum and its doubled dark violet fold lines are single creases, so no black wedge hangs between her knees, and the parchment notch between her knees is filled with the cloak hanging behind them, against which her back knee keeps Codex's lit edge (Fable's knee fix), and no plum strays into her boots; no navy is left in either mantle. Both games.
+
 **Fixed** (branch `claude/human-portrait-hems`, Codex's art). The human inventory and creation-screen paintings: both
 Rangers wear the original boots again from the cuff down (the trousers had been painted over them) and lose the
 pale green band across the chin, and the man's Preserver mantle hangs open behind his legs instead of
