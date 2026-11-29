@@ -421,9 +421,9 @@ class HelperTests(unittest.TestCase):
         table = self.sym["site_table"]
         word = lambda n: struct.unpack_from("<H", self.image, table + 2 * n)[0]
         self.assertEqual(word(240), self.sym["pp_close"])
-        for n, name in zip(range(230, 240), ("camera_walk", "party_load", "party_gather", "pace_pass", "pace_draw", "cr_age_new", "cr_age_con", "flip_wait", "page_key", "greq_save")):
+        for n, name in zip(range(230, 240), ("camera_walk", "party_load", "party_gather", "pace_pass", "pace_draw", "cr_age_new", "cr_age_con", "flip_wait", "page_key_s", "greq_save")):
             self.assertEqual(word(n), self.sym[name], n)  # (the view in fights, the whole party, steady pace, the age, the flip, the save pages)
-        self.assertEqual(word(216), self.sym["page_open"])  # (the save pages' label as the window opens)
+        self.assertEqual(word(216), self.sym["page_open_s"])  # (the save pages' label as the window opens)
         for n, name in zip(range(217, 222), ("ammo_cap", "ammo_turn", "ammo_okay", "save_sum", "save_nat")):
             self.assertEqual(word(n), self.sym[name], n)  # (the engine fixes' audit: the quiver, a natural 20)
         for n, name in zip(range(222, 230), ("priest_sphere", "dv_dice_s", "dv_hit_s", "ww_setup_s", "ww_gate_s",

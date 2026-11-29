@@ -518,7 +518,7 @@ class PageKeyTests(HelperRig):
         self.ended = None
         hooks = [mu.hook_add(UC_HOOK_CODE, lambda uc, *_, e=e: (setattr(self, "ended", e), uc.emu_stop()), begin=a, end=a)
                  for a, e in ends.items()]
-        mu.emu_start(self.TSR * 16 + self.sym["page_key"], 0, count=200000)
+        mu.emu_start(self.TSR * 16 + self.sym["page_key_s"], 0, count=200000)
         for h in hooks:
             mu.hook_del(h)
         self.assertEqual((mu.reg_read(r.UC_X86_REG_SP), mu.reg_read(r.UC_X86_REG_BP), mu.reg_read(r.UC_X86_REG_DS)),
@@ -615,7 +615,7 @@ class PageKeyTests(HelperRig):
             mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
         end = 0x2222 * 16 + 0x1111
         mu.mem_write(end, bytes((0xF4,)))
-        mu.emu_start(self.TSR * 16 + self.sym["page_open"], end, count=200000)
+        mu.emu_start(self.TSR * 16 + self.sym["page_open_s"], end, count=200000)
         self.assertEqual([mu.reg_read(getattr(r, "UC_X86_REG_" + n)) for n in ("SP", "BP", "SI", "DS", "CS", "IP")],
                          [0x7F6, 0x700, 7, self.GAME_DS, 0x2222, 0x1111])
         self.assertEqual(self.page_calls, self.states(4, load_out=True))
