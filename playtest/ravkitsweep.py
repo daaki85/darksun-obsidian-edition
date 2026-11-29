@@ -68,6 +68,7 @@ def screen(im):
 
 
 WEAPON_TRIES = {'brute': [(211, 100), (245, 100)], 'spellarcher': [(109, 100), (143, 100), (177, 100)]}
+PSI_NEXT = tuple(int(v) for v in os.environ.get('RAV_PSI_NEXT', '117,140').split(','))   # (the pop-up's discipline button)
 WEAPON_ORDER = [(75, 32), (109, 32), (143, 32), (177, 32), (211, 32), (245, 32), (75, 66), (109, 66)]
 P = {k: float(os.environ.get('RAV_' + k.upper(), d)) for k, d in ()}
 
@@ -105,12 +106,16 @@ def make(spec):
     click(271, 182, wait=3)
     tries = WEAPON_TRIES.get(label, []) + WEAPON_ORDER; wi = 0; seen = []
     for step in range(80):
+        prev = im if step else None
         im = grab(); s = screen(im); seen.append(s)
         if os.environ.get('SWEEP_STEPS'):
             im.save(os.path.join(OUT, f'{tag}-step{step:02d}-{s}.png'))
         if s == 'view':
             break
         if s == 'psi':
+            # (a discipline with no power left to pick: its button shows the next, as kitsweep.py's)
+            if prev is not None and ImageStat.Stat(ImageChops.difference(im, prev)).mean == [0.0, 0.0, 0.0]:
+                click(*PSI_NEXT, wait=2)
             click(121, 62, wait=2)
         elif s == 'spell':
             click(113, 72, wait=2)
@@ -132,7 +137,7 @@ def make(spec):
     click(170, 188, wait=3); click(121, 171, wait=3); grab(os.path.join(OUT, tag + '-effects.png'))
     click(47, 171, wait=3)
     info = {'spec': spec, 'log': log}
-    for tool, args in (('ravkits.py', ['show']), ('ravitems.py', []), ('ravspecs.py', []), ('ravfirst.py', ['1'])):
+    for tool, args in (('ravkits.py', ['show']), ('ravitems.py', ['1']), ('ravspecs.py', []), ('ravfirst.py', ['1'])):
         try:
             info[tool] = subprocess.run(['python3', os.path.join(PT, tool)] + args, capture_output=True, text=True, timeout=90).stdout
         except Exception as e:

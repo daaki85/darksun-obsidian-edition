@@ -128,6 +128,15 @@ class KitGearTests(test_ravfirstweapon.FillTests):
         self.assertIn("plain polearm in the backpack", out[0])
         self.assertEqual(K.kit_gear(self.gd), [])
 
+    def test_myrmidon_polearm_after_a_double_spec(self):
+        """The sequel's 7th level: long sword twice, then the polearm; the polearm still given (the kit sweep)."""
+        right, left = self.kit(FIGHTER, 1, ["long sword", "long sword", "polearm"])
+        self.put(self.the("long sword").record, right)
+        self.put(ravkitstart.SHIELD_PLUS_ONE.record, left)
+        out = K.kit_gear(self.gd)
+        self.assertEqual(self.given, [80])
+        self.assertIn("plain polearm in the backpack", out[0])
+
     def test_battle_mage_its_spec(self):
         right, _ = self.kit(PRESERVER, 2, ["axe"])
         self.put(self.the("quarterstaff").record, right)

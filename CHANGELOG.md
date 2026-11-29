@@ -82,6 +82,16 @@ swapped icons whose SL still greys 16-31 flickered fire in the sequel (`ravicons
 SL magic items plain objects (made instead: `ravtransfer.loader_pairs`; the Helm of Contemplation the sequel's
 Helm 837), and one- or two-pixel glints in both games (12 more in `icons.SHINE`, the sequel's by rule).
 
+**Fixed: every kit and multiclass kit made and compared in both games** (branch `claude/kits-both-games-check`).
+All 37 made on each game's creation screen and their pictures, gear, specs and Effects lines compared, then a kit
+party through each game's first fight. Wake of the Ravager closed ("Failed to open window") when a fourth
+character was made in one sitting: the psionic power picks after DONE were asked while the creation screen was
+still open, and each kept 24 KB of the game's memory; they are now asked once DONE has closed it, as Shattered
+Lands asks them. An Elementalist's second sphere is now chosen on the sequel's creation screen too, and in both
+games it no longer stays behind on the next character made in that slot. The sequel's Wanderer takes half the
+damage of a spell all fire or all cold, and its Shinobi has its READ LANG. line on the Effects screen, as in
+Shattered Lands. **Dev:** `playtest/kitsweep.py`, `ravkitsweep.py`, `kitspecs.py`, `kitbegin.sh`, `kitdrive.py`.
+
 **Docs: documentation audit, round four** (branch `claude/docs-audit-round-four`, [the
 report](reports/docs-review-2026-11-28-round-four.md)). The patch notes caught up with the sequel's port
 (the party's outfits and class paintings there, its item pictures, saves, mouse and view, the score items

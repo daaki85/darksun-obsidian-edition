@@ -120,7 +120,10 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
     right, left = game.WEAPON_HANDS
     kid = kitpages.kit_at(sheet, 0)
     who, kit = gd.creature_name(member), kitpages.name_of(kid)
-    chosen = [k - 1 for k in game.spec_kinds(sheet) if k]
+    # (each kind once: the sequel's 7th-level fighter has more picks than Shattered Lands' 3rd-level one, and may
+    # specialize twice in one kind, so a Myrmidon's long sword, long sword, polearm still has the polearm second:
+    # 2026-11-28, the kit sweep's Myrmidon had none)
+    chosen = list(dict.fromkeys(k - 1 for k in game.spec_kinds(sheet) if k))
     worn = lambda: list(gd._worn(member))
     at = lambda slot: next(((i, item) for i, item, _ in worn() if item[game.ITEM_SLOT] == slot), None)
     write = lambda i, rec_: gd.guest.write(items + i * game.ITEM_SIZE, rec_)

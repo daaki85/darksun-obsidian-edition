@@ -10259,7 +10259,8 @@ EQUIP_OFF_HAND equ 14               ; (the equip routine's slot for the off hand
 ; KIT_FORBIDS: carry set if the kit of the character whose sheet is at ES:BX keeps it from item type DX
 ; (DSCLOG's): a Ravager a shield, a missile or thrown weapon, and armour that isn't light; a Twin-blade a
 ; shield, and a two-handed weapon (but a half-giant's, with RULE_HALF_GIANT; the cahulaks its own); a
-; Brute a one-handed melee weapon (the cahulaks too), and a shield (but a half-giant's, with the rule); a
+; Brute a one-handed melee weapon (the cahulaks too), a shield (but a half-giant's, with the rule), and
+; while a spec is chosen (KF_SPEC, the weapon window's: its specs not counting then) a missile weapon; a
 ; Stalker armour that isn't light; an Assassin, Shinobi, Shadowblade or Poisoner armour that isn't light,
 ; a Spellarcher any armour, helm or shield (KIT_LIGHT); a Grove Warden or a Seeker a weapon its druid's or
 ; ranger's sphere doesn't allow (SPHERE_ALLOWS, the bow too); a Lifebinder a weapon of a kind not blunt; a
@@ -10394,7 +10395,9 @@ kit_forbids_one:
         and al, 3
         mov [cs:kf_sphere], al
         mov byte [cs:kf_chosen], 0      ; (a weapon of a kind it specialized in: the kit keeps it from
-        call specs_awake                ;   none, but for the off hand's rules)
+        cmp byte [cs:kf_spec], 0        ;   none, but for the off hand's rules; not while a spec is
+        jne .forbids                    ;   chosen: KF_SPEC)
+        call specs_awake
         jc .forbids
         call kg_kind
         or al, al
@@ -10454,11 +10457,17 @@ kit_forbids_one:
         jnz .ok
         jmp .no
 .melee: test al, KG_MELEE       ; (a missile weapon: only a spec chosen is kept from it, KF_SPEC's)
-        jz .ok
+        jz .missile
         call .cahulaks          ; (the cahulaks: two weapons, not one two-handed one)
         je .no
         test ah, KG_TWO_HANDED
         jz .no
+        jmp .ok
+.missile:
+        test al, KG_MISSILE
+        jz .ok
+        cmp byte [cs:kf_spec], 0
+        jne .no
         jmp .ok
 .stalker:
         cmp cl, KIT_STALKER
@@ -10686,6 +10695,7 @@ kg_shinobi dd 0x20F10C          ; bits by kind: dagger, short sword, quarterstaf
 kf_off_hand db 0                ; (KIT_FORBIDS: the item going to the off hand)
 kf_sphere  db 0                 ; (a ranger's or druid's sphere, 0 air to 3 water)
 kf_chosen  db 0                 ; (a weapon of a kind it specialized in)
+kf_spec    db 0                 ; (KIT_FORBIDS: a weapon spec being chosen, WP_KINDS': DSCLOG's)
 kit_refused dw 0                ; (items a kit kept from its character, for a look in play)
 kit_allowed dw 0                ; (items a kit let its character use that the game's lists didn't)
 ; THIEF_HEAVY: carry set if creature AX (DS the game's) has a thief class and wears armour that isn't
@@ -26145,6 +26155,8 @@ wp_kinds:
         jc .no
         bt edi, ecx
         jc .no                  ; (one of its types already let in)
+        call kit_allows         ; (a Battle Dancer's long sword, whatever its cleric's sphere: DSCLOG's)
+        jc .let
         push es
         push bx
         imul ax, dx, TYPE_SIZE
@@ -26157,7 +26169,11 @@ wp_kinds:
         jz .no
         call class_forbids
         jc .no
-        bts edi, ecx
+        mov byte [cs:kf_spec], 1 ; (a spec being chosen: the kit's limits, its specs not counting, as
+        call kit_forbids        ;   DSCLOG's KINDS_ALLOWED: a Brute offered no long sword, 2026-11-28)
+        mov byte [cs:kf_spec], 0
+        jc .no
+.let:   bts edi, ecx
 .no:    inc dx
         cmp dx, KIND_TYPES
         jb .type
