@@ -29,9 +29,20 @@ class ShineTests(unittest.TestCase):
         for y, row in enumerate(rows):
             for x, p in enumerate(row):
                 if p in (232, 241) and (x + y) % 2 == 0:
-                    self.assertIn(got[y][x], ravshine.FIRE)
+                    self.assertIn(got[y][x], ravshine.WATER)  # (Dragonsbane's: as Shattered Lands')
                 else:
                     self.assertEqual(got[y][x], p)
+
+    def test_sequel_colour(self):
+        """Shattered Lands' cycled runs: the sequel's of the same colour, at the same place along it."""
+        self.assertEqual([ravshine.sequel_colour(p) for p in (1, 5, 6, 10, 11, 15, 240, 244, 248)],
+                         [11, 15, 6, 10, 24, 31, 16, 20, 23])
+        self.assertIsNone(ravshine.sequel_colour(20))  # (SL's still greys)
+        self.assertEqual(ravshine.sequel_colour(1, ravshine.FIRE), 16)
+        self.assertEqual(ravshine.sl_run([[1, 2, 240]]), ravshine.GREEN)
+        self.assertEqual(ravshine.run_of([[16, 24, 25]]), ravshine.WATER)
+        self.assertEqual(ravshine.rerun([[16, 23, 40]], ravshine.WATER), [[24, 31, 40]])
+        self.assertEqual(ravshine.COLOUR[ravshine.BLUE], ravshine.COLOUR[ravshine.WATER])
 
     def test_another_picture_left(self):
         """An icon with none of SHINE's colours (another release's) is left as it is; so is a missing object."""

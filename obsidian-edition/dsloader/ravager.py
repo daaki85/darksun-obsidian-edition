@@ -1979,7 +1979,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
                   arrows: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
                   party: Optional[Callable[[gff.Chunks], Tuple[gff.Chunks, Dict[Tuple[str, int], int]]]] = None,
                   funnel: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
-                  pictures: Optional[Callable[[gff.Chunks], gff.Chunks]] = None) -> Tuple[bytes, List[str]]:
+                  pictures: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
+                  glows: Optional[Callable[[gff.Chunks], gff.Chunks]] = None) -> Tuple[bytes, List[str]]:
     """OBJEX.GFF's bytes with the sequel's item types weighed (RAV_WEIGHTS, unless "weights" is in SKIP), the
     double spear's range 1 (RAV_RANGES, unless "melee_range" is), the club's, bow's and sling's material
     SL's (RAV_MATERIALS, unless "materials" is), Dragonsbane SL's metal (RAV_OBJECT_TYPES, unless
@@ -1993,7 +1994,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     ravarrows.SKIP is; and the party's pictures the Loader's own Shattered Lands ones with room for their class
     outfits (PARTY(the sequel's chunks): ravdress.copy_chunks) unless ravdress.SKIP is; and the item pictures
     made to match Shattered Lands' (PICTURES(the sequel's chunks): ravicons', its redraws alone without it)
-    unless ravicons.SKIP is."""
+    unless ravicons.SKIP is; and the magic items glowing as Shattered Lands' (GLOWS(the copy's chunks so far):
+    ravglow's) unless ravglow.SKIP is."""
     from . import icons, ravitems
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
@@ -2055,6 +2057,12 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(ravicons.SKIP)
+    from . import ravglow
+    if glows and ravglow.SKIP not in skip:  # (after both: the pictures as they now are)
+        made = glows({**chunks, **new})
+        if made:
+            new.update(made)
+            done.append(ravglow.SKIP)
     if ravfigures.SKIP not in skip:  # (the figures redrawn in Shattered Lands' style: ravfigures, the catalogue's)
         try:
             made = ravfigures.object_chunks({**chunks, **new})
@@ -2206,8 +2214,19 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
             return ravicons.from_files(chunks, sl_dir, game_dir)
         except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError):
             return ravicons.chunks(chunks)  # (Shattered Lands' pictures unreadable: the redraws alone)
+
+    def glows(chunks):
+        from . import ravglow
+        try:
+            return ravglow.from_files(chunks, sl_dir, game_dir)
+        except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError):
+            try:  # (Shattered Lands' files unreadable: the sequel's weak glints alone)
+                return ravglow.from_files(chunks, None, game_dir)
+            except (KeyError, ValueError, IndexError, struct.error, OSError, gff.GffError):
+                return {}
     return _write_copy(game_dir, OBJECTS_FILE, dest,
-                       lambda d, s: objects_fixed(d, s, added, gear, arrows, party if sl_dir else None, art, pictures),
+                       lambda d, s: objects_fixed(d, s, added, gear, arrows, party if sl_dir else None, art, pictures,
+                                                  glows),
                        skip)
 
 

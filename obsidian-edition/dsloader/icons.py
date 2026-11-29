@@ -800,7 +800,27 @@ SHINE: Tuple[Tuple[str, int, Callable[[Rows], Rows], Optional[int]], ...] = (
     ("Light of Dawn", 30008, lambda r: glow(r, lambda p, x, y: p in (58, 66, 200) and (x + y) % 2 == 0, FIRE), 2654),
     ("El's Ring", 30012, lambda r: glow(r, lambda p, x, y: p in (58, 66, 200) and (x + y) % 2 == 0, WATER), 2655),
     ("Orb of Knowledge", 31014, lambda r: glow(r, lambda p, x, y: 208 <= p <= 211, WATER), None),
+    # the game's magic items with only a pixel or two in a cycled run, a glint too small to see: every other
+    # pixel of their brightest shades in that run as well (ravglow gives the sequel's the same rule, so an
+    # item that crosses glows alike in both games: the user's, 2026-11-29)
+    ("Helm of Might", 1519, lambda r: brighter(r, (136, 137, 138, 140), GREEN), None),
+    ("Soulcrusher", 1607, lambda r: brighter(r, (61, 71, 72, 140, 213, 214, 215), GREEN), None),
+    ("Arrows +1, +2, +3", 2273, lambda r: brighter(r, (60, 65, 66, 146, 151, 152, 156), MIND), None),  # (one picture)
+    ("El's Drinker", 30001, lambda r: brighter(r, (161, 213, 214, 215, 216, 217), FIRE), None),
+    ("Balk's Staff", 30004, lambda r: brighter(r, (173, 185, 187), FIRE), None),
+    ("El's Shield", 30015, lambda r: brighter(r, (24, 56, 160), WATER), None),
+    ("Helm of Contemplation", 30019, lambda r: brighter(r, (212, 213, 215), MIND), None),
+    ("Quicksilver Glove", 30021, lambda r: brighter(r, (25, 26, 29, 30), GREEN), None),
+    ("Wand of Missiles", 31007, lambda r: brighter(r, (167, 168, 232), FIRE), None),
+    ("Wildwynd Wand", 31009, lambda r: brighter(r, (196, 200, 201), FIRE), None),
+    ("Necklace", 31011, lambda r: brighter(r, (19, 20, 235), FIRE), None),
+    ("Iron Necklace", 31012, lambda r: brighter(r, (23, 24, 233), FIRE), None),
 )
+
+
+def brighter(rows: Rows, colours: Tuple[int, ...], run: Tuple[int, ...]) -> Rows:
+    """ROWS with every other pixel (by x + y) of COLOURS in RUN, the cycled colours a weak glint is in."""
+    return glow(rows, lambda p, x, y: p in colours and (x + y) % 2 == 0, run)
 
 
 def new_chunks(chunks: gff.Chunks) -> gff.Chunks:
