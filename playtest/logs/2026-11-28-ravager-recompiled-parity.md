@@ -72,11 +72,22 @@ the helper's ways back, both games' entry lists for these helpers), `build/cmake
   each scales the mouse's moves: the same steps of 8).
 - **The look pointer on a party member** (SL, pens) opens its USE page: the same screen in both (69 pixels apart,
   the pointer).
+- **Saves cross over after today's helpers** (SL): a quick save made on the program (pens) loads in DOSBox, and
+  one made in DOSBox loads on the program, with no miss in its log.
+- **Spells in a fight**: SL (`fountain-user`, the ambush, the log panel shut first): Lex's Reflected Image on
+  himself gives the same lines on both ("Reflected Image has 1 charge (caster level 2 ...)", "Mirror Images on
+  Lex: ..."). The sequel on the program (Tyr's thieves, `ravfight.py cast 175 60 0` on member 1's turn, which
+  was Terrannus's): Bless, "Blessed on Terrannus: +1 to hit, +1 on saves". `ravfight.py`'s turn number is the
+  member's map object, not the party's order.
+- **F10** in the sequel's fight on the program: Thy'rokh walked 16 pixels, F10 put him back.
+- **A false alarm**: in SL's fountain fight the party and the Templar stand where the docked combat log
+  panel covers them, so with it open no figure shows; the build before #338 and DOSBox do the same. Shut the
+  panel (L, or `combat_log_open` false in the settings) before a fight picture or a click by position there.
 - Two games on one display: the program's pointer follows the X pointer, so driving DOSBox with it over the
   program's window's edge scrolls the program's map; press H there (the sequel) before a click by position.
 
 ## Left for later
-- F10 in a fight and the intro's click-skip on the program; spells in fights, level up and creation,
-  saves crossing over after today's helpers. The walkthrough on from Acar and Boric.
+- The intro's click-skip on the program; Whirlwind and Blade Barrier cast on the program; the walkthrough
+  on from Acar and Boric.
 
 No new area reached (Tyr's streets, the slave pens): no water to add.
