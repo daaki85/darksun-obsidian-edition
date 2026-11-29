@@ -60,6 +60,20 @@ Loader's copy starts it at its least (the data word at 4F6B7h, 50 made 20; nothi
 DSCLOG2's segment had 32 bytes too few for the slider's sums (the room test's 2,048 margin): MSG_SHOWN's code
 went to the tail (MSG_SHOWN_T, GS the segment for the flags the mouse and key handlers set).
 
+## On Dark Sun Recompiled
+
+The program's `build/ds2o` relifted on the merged helper (ce01bc40: this change on top of #374's save pages),
+`converge_mod.sh ... ravager` clean after three rounds (darksun-recompiled #23). A new game (START GAME, the talk
+answered 3 then Return x4) into the opening ambush, USE from the top-left icon on Thy'rokh's turn, Gerakis's
+portrait clicked: ONLY ACTIVE CHAR CAN CAST waited 0.039 to 0.042 s and was **on screen 0.04 to 0.06 s**: the
+program's USE screen draws its next picture at once, so there the box is as brief as Shattered Lands' in DOSBox.
+The slider at 50: 3.06 s. On the helper before #374 (549de858), F5's GAME SAVED on the map: 0.04 s waited, 0.05
+s on screen, Space closed it 0.02 s after, a click 0.10 s after.
+
+**Found on the way**: with #374's page buttons the program stops at LOAD SAVED GAME (`no function at 48396`,
+resumed from DSCLOG2's page_buttons at BD14D, then "Stack overflow!"), and so does `ravload_recomp.sh`; the
+address in the lists doesn't help. Passed on; START GAME runs.
+
 ## Water
 
 Nothing new: Tyr's street (the ambush) and the pens' fountain, as before.
