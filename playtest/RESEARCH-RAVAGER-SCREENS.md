@@ -232,7 +232,9 @@ from +8, DEX's low/high/top at +A0h/+A8h/+B0h, the armour penalty +B8h), the DEX
 tables at DS:084Ch and DS:0866h. The thief routine (8C647h) gets DEX and the level from functions; for a
 check run `ravthief.py MEMBER` (it needs `ravfixes.py` run first, for `$WORK/ravfix`). **Reading the
 panel's numbers**: zoom the screenshot, the small font's 6 looks like a 5. Portraits are at game x 30,
-y 21, 67, 112 and 158.
+y 21, 67, 112 and 158. **Its rows are SL's** (2026-11-29, logs/2026-11-29-ravager-thief-column.md): the game
+draws STR..CHR from y 35h, 7 apart, as SL; check a row of the mod's against the game's by the yellow pixels'
+rows in a grab scaled to 320x200, not by eye.
 
 **Its View Character screen** (2026-11-21, logs/2026-11-21-ravager-view-character.md): SL's screen and
 code, ending its panels at 987FBh (SL's 8A471h), the text routine, window and character at SL's distances

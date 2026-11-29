@@ -67,6 +67,11 @@ party starts full. And a level a kit empties but WIS fills (a Crusader cleric's 
 though the game casts there: such a level now has its line, in both games. Played
 (playtest/logs/2026-11-29-ravager-use-slots-start.md).
 
+**Fixed: the sequel's thief skills line up** (branch `claude/ravager-thief-skill-column`). Wake of the Ravager's
+inventory drew PICK..CLMB 3 pixels below STR..CHR, and AGE close above STR: the game draws the abilities where
+Shattered Lands does (y 35h), not a row lower as DSCLOG2 assumed. Both now sit where SL's do (played, both games:
+playtest/logs/2026-11-29-ravager-thief-column.md).
+
 **Helmine gives a Net +1** (branch `claude/helmine-net`). Wake of the Ravager's only Nets +1 were the two Helmine
 carries, and no script gave one, so the player never had one. The owner chose (2026-11-29) that freeing her in the
 air drakes' nest gives one of them with the Stalker Cloak: her talk (GPL 3) now takes one net from her, makes it
