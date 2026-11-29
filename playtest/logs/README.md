@@ -422,3 +422,4 @@ schedules and diffs a log made or used.
 | [2026-11-29](2026-11-29-gerakis-gythka-hand.md) | Gerakis's gythka to the weapon hand in a new game (itemlists.py slot 3, the DAM line's 1.5x); the sequel's Gerakis has two long swords |
 | [2026-11-29](2026-11-29-party-formation-npc-feet.md) | Party members kept off a creature's feet (Reyhan in the sequel's Roost, the pens' gladiator in SL): no member rests on one while walking round them, in both games |
 | [2026-11-29](2026-11-29-dicelog-recall.md) | The dice log after RECALL on the creation screen: the recalled roll's lines again, its hit points last, in both games; score clicks give none |
+| [2026-11-29](2026-11-29-one-pick-window.md) | One pick window at a time after DONE: spells, powers, then weapon specs, each taken away (both games) |

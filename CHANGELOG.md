@@ -59,7 +59,7 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Docs: level with #427** (branch `claude/helper-sizes-in-docs`). #425 changed both helpers and #426 the limits'
+**Docs: level with #427, and #422** (branch `claude/helper-sizes-in-docs`). #425 changed both helpers and #426 the limits'
 table within the hour, and DEVELOPMENT-INTERNALS.md was left with the figures of the build before (DSCLOG.EXE
 70,912 bytes and 720 of its segment spare, where the build has 70,880 and 1,440): they are the committed builds'
 again, with no date of their own, and a day's measurement there gives that day's size, not its distance from now.
@@ -70,6 +70,16 @@ small for the see-through tables (#426) said "figures behind walls aren't seen t
 mod does: it says the hidden and the invisible are drawn solid, and names Dark Sun Recompiled, where Shattered
 Lands' helper gets no room for them, beside another DOSBox. **Dev:** `test_dsclog_room` and `test_dsclog2_room`
 fail when the page gives another build's figures (`test_the_page_gives_this_builds_room`), and say which to write.
+#422 merged while this was up: the test named its build's figures (its page gave 71,120 bytes and a segment's
+image of 64,848, where the build has 71,104 and 64,144), and the 2.20.0 notes have its bullet.
+
+**Changed: one pick window at a time after DONE** (branch `claude/psionic-picks-after-weapon`). The owner's ask:
+the psionic powers' window opened inside what was left of the weapon window. Both games now ask a new character's
+preserver spells, then its psionic powers, then its weapon specs, and each window is taken away once its picks
+are made: the helpers keep the creation screen in a block of XMS before each window and put it back after (the
+game left a closed window's picture on the screen). Each helper's segment 48 bytes more (DSCLOG 1,392 free, DSCLOG2
+3,504), the work in their tails. Dark Sun Recompiled's XMS copy reads and writes video memory (its own pull request). Played in both
+games (playtest/logs/2026-11-29-one-pick-window.md).
 
 **Dev: the helpers' room** (branch `claude/helper-memory-pass-2`; `reports/memory-pass-2026-11-29.md`). DSCLOG2's
 header room (DSCLOG's fields the sequel lacks, +360 to +1813) holds three of its routines instead of zeros: its

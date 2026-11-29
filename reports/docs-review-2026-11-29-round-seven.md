@@ -111,8 +111,8 @@ for a new class by the old class's level (eleven rows by seven), replaced by the
 hour after the follow-up: #424 (the trailer's eighth cut), #425 (both helpers' header room), #426 (Shattered Lands'
 helper counted against the upper memory the Loader really gets) and #427 (the fifth code audit). #425 changed both
 helpers and #426 rewrote the limits' table from the build before, so DEVELOPMENT-INTERNALS.md gave DSCLOG.EXE as
-70,912 bytes with 720 of its segment spare, where the committed build has 70,880 and 1,440. This is the later word
-on "The helpers' sizes", above:
+70,912 bytes with 720 of its segment spare, where the committed build had 70,880 and 1,440. At #427's head
+(7cbf9d70) the builds were as follows; the page has the figures from then on:
 
 - `dos/DSCLOG.EXE` 70,880 bytes; `kept_end` 64,096, so 1,440 bytes spare in the segment, 1,184 past the margin;
   `UMB_NEED` 6,524 of 8,182 paragraphs (`UMB_PLAIN`), and `UMB_KEPT` 8,146 of 9,718 (`UMB_ROOM`, the block as
@@ -129,8 +129,13 @@ Lands' see-through figures are drawn there is the recompiled play-test's to see,
 Also brought level: DICE-LOG.md names #426's memory line, DEVELOPMENT.md says a push
 with no installers' secret fails (#427), the changelog has entries for #424, #426 and #427, and the 2.20.0 notes say
 "more than 3,400 tests" and "the pull requests from #392 on" where they gave a count and a list that every merge
-made stale. Four pull requests were open as this went in (#422, #428, #429 and #430, all of which change a helper):
-each brings the limits level with its own build.
+made stale.
+
+#422 (one pick window at a time) merged while this was up, and the new test earned its place at that merge: #422's
+page gave DSCLOG.EXE as 71,120 bytes with a segment's image of 64,848 and a tail of 6,240, where its build has
+71,104, 64,144 and 6,928, and the test's message named each figure, which the page now has. The pull requests open
+then that change a helper (#428, #429 and #430 among them) each bring the limits level with their own build as
+they merge.
 
 ## Summary
 
