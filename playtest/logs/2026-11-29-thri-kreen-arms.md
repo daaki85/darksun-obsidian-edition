@@ -19,3 +19,9 @@ The comparison sheet shows the four stages at native size and the same crop at 5
 ## Stray fragment above the abdomen
 
 A triangular piece of the original repaint survived outside the folded-arm repair. Clearing 25 opaque pixels restored the gap between the rear claw and the abdomen. In a fresh DOSBox creation run, all 25 positions matched the bare parchment visible at those same coordinates with a narrower character selected. Every other pixel in the portrait rectangle matched the previous Gladiator capture. Fighter and the classless state displayed the same correction. The lower pair on the comparison sheet shows the affected area in the two Gladiator captures.
+
+## Shattered Lands, and a second look at the sequel
+
+A review of this repair before it went in (Claude, the same day). Shattered Lands in DOSBox (`start.sh`, CREATE CHARACTERS, NEW, 13 portrait clicks to the female thri-kreen): with Fighter picked and with no class the creation screen showed the repaired painting at (11, 13), as the sequel places it. With no class every one of its 3,695 opaque pixels matched the Loader's picture; with Fighter the 73 that differed were under the pointer left on the portrait. The sequel (`ravstart.sh` with RAV_LOADER=1 and RAV_MENU=1, the same clicks by `ravclick.py`, a window grab sampled down to 320 × 200): all 3,695 matched in both states.
+
+A second repair of the same arms, painted from the first repaint's pixels alone, was set beside this one and the stock picture; the owner chose this one, the truer copy of the stock arms.
