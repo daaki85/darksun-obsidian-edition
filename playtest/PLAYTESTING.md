@@ -822,8 +822,14 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   (logs/2026-11-27-creation-inventory-pictures.md): DSCLOG's CREATION_PORTRAIT gives the game the
   inventory's key when it draws it (a race or portrait click, the screen opening), and FIG_DRAWS draws it
   again after a class click; with no class picked it is the game's own. The sequel's the same (DSCLOG2's
-  CR_FIGURE, CR_DRAW from KP_CLASS and CR_HP). Crop a shot at `110x120+0+0`.
+  CR_FIGURE, CR_DRAW from KP_CLASS and CR_HP), its no-class picture Shattered Lands' own (inventoryart.rav_chunks'
+  class-less keys, 2026-11-29). Crop a shot at `110x120+0+0`. **In the sequel a portrait click gives the new race
+  a class again** (fighter): to see a race with no class, click the portrait, then the class off (250,29).
 - **The figure at the top** wears the class's outfit (logs/2026-11-27-creation-figure-outfits.md):
+  in the sequel from the screen's first draw too (CR_HP draws it again once a new character's class is set,
+  2026-11-29). **After DONE the sequel leaves its creation pointers (DS:1429h, 142Dh) on the member made** (its
+  own sheet and creature) until the next NEW or EDIT: SMALL_KEY tells the two apart by the sheet
+  (logs/2026-11-29-ravager-noclass-portrait.md).
   crop a shot at `60x45+130+12` and scale it 400% to see it; it changes at each class, race or
   portrait click. Read the game's blob of the screen's figures with `creationfigure.Figures(gd)`
   ([RESEARCH-MEMORY.md](RESEARCH-MEMORY.md#creation-and-levels)).

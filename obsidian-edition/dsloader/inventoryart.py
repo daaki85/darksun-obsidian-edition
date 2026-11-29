@@ -91,8 +91,9 @@ def chunks(resources):
 def rav_chunks(sequel, sl_dir, game_dir):
     """The same pictures for Wake of the Ravager's inventory (DSCLOG2's INV_FIGURE and INV_LOAD, at the same
     keys): made from the Shattered Lands figures in SL_DIR, each colour the nearest of those no region of the
-    sequel (GAME_DIR) changes (ravitems.stable_colours). The sequel's own figures are left where no picture
-    is (another race's man, the mul, the thri-kreen, a class without one). None without both folders."""
+    sequel (GAME_DIR) changes (ravitems.stable_colours), and each figure's stock Shattered Lands picture at its
+    class-less key, which the creation screen shows before a class is picked. The sequel's own figures are
+    left where no picture is (a class without one). None without both folders."""
     from . import gff, ravitems
     path = sl_dir and find_file(sl_dir, "RESOURCE.GFF")
     if not path or not game_dir:
@@ -104,7 +105,14 @@ def rav_chunks(sequel, sl_dir, game_dir):
     with open(path, "rb") as f:
         sl = gff.read_gff(f.read())
     stable = ravitems.stable_colours(sequel, palettes)
-    return {key: ravitems.picture(chunk, gameart.colours, stable) for key, chunk in chunks(sl).items()}
+    made = chunks(sl)
+    # With no class picked yet, the creation screen (CR_KEY) asks for the class-less key: Shattered Lands'
+    # own picture of the figure there, as SL shows (its CREATION_PORTRAIT falls back to the stock figure).
+    for figure in range(len(FIGURES)):
+        stock = sl.get(("BMP ", art.FIGURE_FIRST + figure))
+        if stock:
+            made["BMP ", picture_id(figure, ())] = stock
+    return {key: ravitems.picture(chunk, gameart.colours, stable) for key, chunk in made.items()}
 
 
 def _steady():

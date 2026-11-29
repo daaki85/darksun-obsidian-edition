@@ -78,7 +78,9 @@ class InventoryArtTests(unittest.TestCase):
         from dsloader import gff, ravitems
         sequel = gff.read_gff(open(os.path.join(os.environ["DSUN_WOTR"], "RESOURCE.GFF"), "rb").read())
         pictures = inventoryart.rav_chunks(sequel, os.environ["DSUN_SL"], os.environ["DSUN_WOTR"])
-        self.assertEqual(len(pictures), 307)
+        self.assertEqual(len(pictures), 307 + 14)  # (and each figure's class-less stock picture)
+        for figure in range(14):
+            self.assertIn(("BMP ", inventoryart.picture_id(figure, ())), pictures)
         steady = {c for c, _ in ravitems.stable_colours(sequel, ravitems.region_palettes(os.environ["DSUN_WOTR"]))}
         for key, frame in pictures.items():
             with self.subTest(picture=key):

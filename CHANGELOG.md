@@ -74,6 +74,13 @@ notch): DOSBox-X's default makes the wheel the arrow keys for a DOS program. The
 (`mouse_wheel_key=0`), so the wheel does nothing in either game, as on GOG's DOSBox and the recompiled program;
 pressing it to drag the map still works, and the combat log's panel still scrolls with it on Windows.
 
+**Fixed** (branch `claude/ravager-noclass-portrait`). In Wake of the Ravager the creation screen's full-length
+picture with no class picked is Shattered Lands' own for the race and sex, as there (it was the sequel's stock
+picture); the small figure at the top wears the class's outfit from the screen's first draw (it opened in the stock
+suit until a class was clicked); and a newly made member's small figure in the party column keeps its outfit (the
+game leaves its creation pointers on that member after DONE, and DSCLOG2 took it for the character being made: a
+stock figure until the next NEW or EDIT). Checked on screen for all 14 figures, EDIT and DONE.
+
 **Changed** (branch `claude/weapon-of-choice-title`). The weapon window says **PICK A WEAPON OF CHOICE** and
 **WEAPON OF CHOICE** under the pointer for a Swashbuckler, whose pick gives a warrior's THAC0 alone, not
 specialization (it said SPECIALIZE IN); true specialists keep SPECIALIZE IN, in both games. In Wake of the
