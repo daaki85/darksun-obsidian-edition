@@ -630,6 +630,12 @@ class LaunchTests(unittest.TestCase):
         os.makedirs(here)
         launch.recompiled_program = lambda settings=None: program
         self.assertFalse(launch.recompiled_has_sequel(program))
+        # a release, which builds the sequel's mod from the player's game on first start (its builder)
+        os.makedirs(os.path.join(here, "builder", "tools"))
+        open(os.path.join(here, "builder", "tools", "build_game.py"), "w").close()
+        self.assertTrue(launch.recompiled_has_sequel(program))
+        os.remove(os.path.join(here, "builder", "tools", "build_game.py"))
+        self.assertFalse(launch.recompiled_has_sequel(program))
         os.makedirs(os.path.join(here, "build", "ds2o"))
         open(os.path.join(here, "build", "ds2o", "image.bin"), "wb").close()
         self.assertTrue(launch.recompiled_has_sequel(program))

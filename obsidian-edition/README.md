@@ -270,7 +270,11 @@ there, and the Loader starts either engine with them).
 ## Dark Sun Recompiled
 
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) is the game translated into a
-program of its own, with the mod's patched game and helper built in. Unzip its
+program of its own, with the mod's patched game and helper built in. Its release carries none of
+the game: the first time it starts a game (Shattered Lands or Wake of the Ravager, with or without
+the mod) it asks to build it from your own copy, which takes a minute or so in a window of its own,
+and again, by itself, after you update the mod (a new helper). Nothing is downloaded or sent
+anywhere; the Loader waits and attaches once the game appears. Unzip its
 `darksun-recompiled-windows-x64.zip` into this folder (so that `recompiled\dsun.exe`, or `dsun.exe`
 itself, is here) or into its own `darksun-recompiled...` folder next to this one, and the Loader
 starts it instead of DOSBox from then on, with the dice log and the Loader's window as usual; the
@@ -287,8 +291,8 @@ py -3-64 -m dsloader launch --dosbox
 installed beside it and first on the path, which can't follow the game. These pages' other
 commands are typed the same way.)
 
-It reads the game's data from the GOG folder and the mod's `dos` folder, and keeps its memory images
-(`build\ds1o`) next to itself; DOSBox's own settings (the window's size, full screen, the speed)
+It reads the game's data from the GOG folder and the mod's `dos` folder, and keeps what it builds
+(`build\ds1o` and the like: the memory images and the translated code) next to itself; DOSBox's own settings (the window's size, full screen, the speed)
 don't apply to it. Double-clicked on its own, in or beside this folder, its picker's buttons marked
 OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader play`, with no window
 of its own, naming the program with `--recompiled`: that start is the program's even with DOSBox-X
@@ -297,7 +301,8 @@ the middle button's scrolling are all on, as through **Play**. Started without t
 program would have only the mod's files.
 
 **Wake of the Ravager** runs on it too, with the mod, when the program has the sequel's mod built in
-(its zip has a `build\ds2o` folder beside `dsun.exe`): **Play Wake of the Ravager** then starts it
+(a `build\ds2o` folder beside `dsun.exe`) or can build it (a release's `builder` folder beside it):
+**Play Wake of the Ravager** then starts it
 instead of DOSBox, the same way, after making the sequel's copies and widening the roster's sheets
 as for DOSBox. An older program without it is passed over and the sequel starts in DOSBox. It unpacks the CD's files from `game.gog` into a `cd` folder in the sequel's folder
 the first time.
