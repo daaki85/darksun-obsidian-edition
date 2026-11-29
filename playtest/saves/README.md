@@ -103,9 +103,22 @@ Only the user's `SAVE01.SAV` came with each of these: its `CHARSAVE.GFF` and `DA
   sewers' first rooms, Churrr north.
 - `sewers-worshipper`: made on Dark Sun Recompiled (a quick save; it loads in DOSBox the same), the
   party at (632,1304) west of the double gates, just past a talk with a Tectuktitlay worshipper.
-- `temple-gate`: the same party at (744,1240) before Mikquetzl's temple gate (closed; the wheel on
-  the wall right of it, at 813,1265, opens the door at 856,1368 instead). Mikquetzl stands inside at
+- `temple-gate`: the same party at (744,1240) before Mikquetzl's temple gate (closed). The wheel left
+  of it (698,1210) opens it: step back first (`route.py 696 1272`, else the leader's figure catches
+  the click), then the look pointer on the wheel's rim (screen 116,80 with the camera at 584,1136) and
+  Use. The wheel right of it, at 813,1265, opens the door at 856,1368. Mikquetzl stands inside at
   680,1112 (`whereis.py mikq`).
+- `temple-open`: made on Dark Sun Recompiled, the gate up, the leader at (696,1272). `route.py 744
+  1192` and Mikquetzl talks (1, 1, 1, 1, 1: a fight).
+- `mikquetzl-dead`: made in DOSBox from `temple-open`: Mikquetzl and both waves of worshippers
+  killed, the party at (712,1128) in the temple; the bone crank is next.
+- `daughter-freed`: made in DOSBox from `mikquetzl-dead`: the wheel room opened with the bone crank
+  (Cromwell keeps it), its chest emptied, the chief's daughter untied (2,000 XP each), the party at
+  (792,840) beside her. `walkto.py 936 984` at the guard's gate brings the Tari guard's talk (Y).
+- `skull-temple-attack`: made in DOSBox: the chief asked to save the temple (his talk's 4), the
+  party at (1560,1032) in his room. North to (1560,808), then `route.py 1640 712` starts the fight.
+- `temple-saved`: made in DOSBox after the fight and the chief's reward (the Helm of Contemplation in
+  Cromwell's pack, 5,000 XP each), the party at (1720,872) by the Skull Temple.
 - `warren-gate`: made on Dark Sun Recompiled, the party at (936,984) just through the Tari guard's
   gate (1, 1, 1: "Gladiators? That changes things."; Yes, he goes ahead to the chief).
   `route.py 1544 1064` walks on until the Warren Chief stops the party and talks.

@@ -76,6 +76,14 @@ and clicks (saves `sewers-worshipper`, `temple-gate`). A save made on the progra
   squares reachable); three shots of it differ only in the walking worshippers (about 200 pixels).
 - The walkthrough reaches Mikquetzl from the Tari guard's door east of the Warren Chief ("head
   southwest"), not through this gate: the next stretch.
+- **Corrected later the same day**: the left wheel does open the gate, with the look pointer on
+  the wheel's rim (its spokes' gaps are see-through: the pointer shows "no" there), then Use in its
+  box (the third icon), as the user said. The "no" and THE DOOR WON'T OPEN came from where the
+  party stood: from (712,1240) the leader's figure covers part of the wheel, the game's
+  thing-under-the-pointer routine (DSUN.EXE 28852h: the draw list from the last, each thing's box
+  then its picture's pixel) finds the leader first, and the click goes on to the gate. One step back
+  (the leader at 696,1272) and the same click opens the box. Same in the stock game, DOSBox with the
+  mod and the program (the stock leader's smaller figure leaves that pixel clear from 712,1240).
 
 ## The Tari guard and the Warren Chief
 
@@ -95,11 +103,91 @@ and clicks (saves `sewers-worshipper`, `temple-gate`). A save made on the progra
 - Left as it is: the flash itself is that short on the program (the redraws run at the machine's
   speed, not an emulated 486's), so the player may not see the reply blink before the answer.
 
+## Mikquetzl
+
+Save `temple-open` (made on the program: the gate up, the leader at 696,1272). `route.py 744 1192`
+and Mikquetzl talks: "Finally, surface dwellers have come to seek my counsel..." 1 (I, too, revere
+the mighty Tectuktitlay), 1, 1, 1, then 1 "Is there no way to avoid this bloodbath?": "Guards!" and
+a fight, Mikquetzl and the worshippers. The talk the same line for line on both.
+
+- **DOSBox**: the fight with `KEEP_HP=1 fightout.sh` (no memory edit), then a second wave of
+  worshippers; Mikquetzl killed (192 XP each), the cahulaks' tangle rolled on two worshippers. Save
+  `mikquetzl-dead` (a quick save after both waves).
+- **The program quit in the fight** with "Stack overflow!" (exit 100/102) twice, both times just
+  after Balthbeorn's cahulaks hit a worshipper that lived: the tangle's save and its dice-log line
+  (DSCLOG cah_hit, then the record through rec_frame, whose `pop dx / ... / jmp dx` comes back by
+  hand). The program's build of the mod had been made from an older DSCLOG (05:24 that morning)
+  than the mod's now (08:15, md5 c195dd63): rebuilt (`tools/build_mod.sh`) and converged for it.
+- **Still quit after the rebuild**, now at the load ("no function at BD51A", build_dark + 5):
+  DSCLOG's `tail_go` / `tail_call` stubs and `call far_game` come back to addresses the lifter had
+  never been told were entries. Added from the nasm listing to `build/ds1o/misses.txt` (each `call
+  tail_go` + 5, `call tail_call` + 3, the `.back` labels, each `call far_game` + 4) and rebuilt.
+- **Then the tangle again**: REC_FRAME ends `pop dx / ... / jmp dx`, a return by hand. The lifted
+  `jmp dx` dispatched to the target without setting CS:IP first, so the caller's check of where the
+  call came back (`if (cpu->ip != back)`) failed and it unwound until the stack ran out. Fixed in
+  the lifter (recompiled #31, merged): an indirect `jmp reg` in a lifted helper sets CS:IP to the
+  target before it dispatches, as a `ret` would. After it the fight ends on the program as in
+  DOSBox, tangles and all (save `temple-open`, the same keys).
+
+## The bone crank and the wheel room
+
+From `mikquetzl-dead`, both engines, the same steps and results:
+
+- The crank (object 2250, map thing at 618,977, northwest of the temple). A **look click on it puts
+  it on the pointer** (pointer mode 3, DS:11B8h; it leaves the map). Don't change the pointer by
+  memory then (`pointer.py walk` from mode 3 lost it: on no map and in no pack); I and a click on
+  an empty pack cell puts it in the pack (Cromwell's slot 25).
+- **Using it**: the wheel is thing 159 (object 1311, at 756,968), the door it opens thing 299
+  (object 1131, 784,928: `doors.py` 10 doors before, 9 after). Region script MAS 40 at 659 sends
+  "item 2250 on object 1311" to GPL 124 at 3565. What worked: from the pack, DROP (213,134) at the
+  leader's feet beside the wheel (leader at 744,1000), a look click on the crank (mode 3, the crank
+  on the pointer), then a click on the wheel's box: no message, the door is open. The crank stays on
+  the pointer: I, a pack cell, to keep it (the walkthrough uses it again near Churrr). Clicking the
+  wheel with the crank taken from the pack (inventory, click it, the bottom-right button 300,188 back
+  to the map) did nothing; the wheel's own look box Use only says "The wheel is broken ... wear
+  marks". A look click on the crank from too far, then the wheel: "Cromwell cannot reach the Bone
+  Crank."
+- The chest (758,880, under the throne): look click, Use (224,105 in its box), T: "Cromwell takes
+  Metal Long Sword, Gem, Scroll (2)" (the Gem 250, a Color Spray scroll at power 5, the info scroll
+  9999), as the walkthrough has it.
+- The chief's daughter (832,800, a figure lying on the floor; walk the party aside first, it stands
+  on her): look click, then 3 "I'll untie you now.", 4 "Let's go now.": "Each party member receives
+  2000 experience points!" (+1,100 each shown with the prime bonus). Cromwell reaches 5th level
+  Preserver: CHOOSE A SPELL (`levelup.sh`). The talk, the XP and the level the same on both.
+  Saves `daughter-freed` (DOSBox).
+
+## Back to the chief and the Skull Temple
+
+- The guard's gate (936,968) is shut again, and "THE DOOR WON'T OPEN" from the south. The Tari
+  guard's talk is a square trigger (MAS 40 at 1022: squares 57-59, row 61): the leader must stand
+  on (936,984) (`walkto.py 936 984`; `route.py` stopped a square short, at 1000). "It is the
+  chief's daughter! ... Hold on a minute and I'll open the gate.", Y, and `route.py 1544 1064`
+  brings the chief's talk: 4 "I'll help save the temple." Save `skull-temple-attack` (DOSBox).
+- The way to the temple: north from the chief's room (1560,808), then east along row 44
+  (`route.py 1640 712`); the worshippers wait around 1700,850 and the fight starts as the party
+  comes near.
+- **The fight** (`KEEP_HP=1 fightout.sh`, no memory edit): eleven worshippers against the party, the
+  chief, his daughter, two Tari and two Skull Guardians (the same round 1 line-up on both engines).
+  Cenna hid in shadows and backstabbed on both ("BACKSTAB ... hits Worshipper for 23" in DOSBox, 17
+  on the program: the dice differ, the rules don't). Recorded in DOSBox for the trailer
+  (trailer/raw-playthrough/sl-skull-temple-backstab.mkv).
+- **The chief's thanks**: in the first DOSBox fight "You have saved the Skull Temple and rescued my
+  daughter!" came mid-fight, with two worshippers left, and ended it (7 kills). In a second DOSBox
+  fight and the first on the program every worshipper was killed (11) and no thanks came; a second
+  fight on the program had all 11 killed and the thanks. That is the fight's luck, not a
+  difference between the engines. With no thanks, the walk arrow on the chief says NO PATH
+  FROM HERE (even beside him); **his look box's first button (Talk, 148,166 with the box low)**
+  opens the same talk. 2 "Can I have my reward now?": the Helm of Contemplation (Cromwell's pack,
+  value 35,000) and 5,000 XP each (shown as +2,750 a class with the prime bonus); Balthbeorn 6th
+  level Druid and Cenna 6th level Thief. Save `temple-saved` (DOSBox, after the first fight).
+
+
 ## Water
 
-None seen in the sewers' entry rooms or Churrr's (ROUTE.md's water list unchanged).
+None seen in the sewers' entry rooms, Churrr's, Mikquetzl's temple, the wheel room or the chief's
+rooms and the Skull Temple (ROUTE.md's water list has it).
 
 ## Next
 
-Churrr's drain (the 500 cp ring), Mikquetzl (southwest of the guard's door) and the bone crank, in
-both.
+The Skull Temple's guardians and skulls (permission for the Staff of Parting), the second broken
+wheel near Churrr with the crank, and Churrr's drain (the 500 cp ring), in both.

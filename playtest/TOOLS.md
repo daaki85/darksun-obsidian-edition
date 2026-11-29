@@ -224,6 +224,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `toturn.sh N` | the party's turns played until member N's (state.py's turn): Tab + Return for each member, and E when the same member's turn is still up after that (no Move left: its END menu, wherever the game puts it, waits; |
 | `turnsetup.py MEMBER LEVEL [COMBATANT=HD ...]` | memory only, never save after (2026-11-09). |
 | `turnwatch.py MEMBER SECONDS` | polls whose turn it is and the member's turn bytes every 5 ms, printing each change with its time. |
+| `underpointer.py X Y` | which map things a click at game pixel X,Y (320x200) would find, by the box test of the game's finder (DSUN.EXE 28852h: the draw list, far pointer DS:6690h, walked from its last entry; |
 | `untilturn.sh NAME` | play party turns (Tab + Return) until NAME's turn comes, messages clicked away. |
 | `usable.py [all]` | what the Loader would mark as usable while Alt is held (dsloader/usable.py): each thing's number, kind, name, map place and screen place, those in the view only unless "all"; |
 | `viewto.py X Y` | drag the view (scroll.py, the middle button) until map point X, Y is near the screen's centre, so a far spot can be clicked. |
