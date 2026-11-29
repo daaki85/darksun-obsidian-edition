@@ -280,8 +280,8 @@ memory passes' logs (below).
 |---|---|---|---|
 | [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,824 + `AFTER_INSTALL` 992, 2026-11-29) | 64,816 bytes | 65,536 | 720 bytes: 464 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 6,526 paragraphs | 8,182 (`UMB_ROOM`: D00Ah to F000h, upper memory without `UMBPLUS.COM`) | 1,656 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,148 paragraphs (2026-11-29) | 8,182 (`UMB_ROOM`) | 34 (544 bytes; `test_dsclog_room` keeps 32, so 32 bytes for new code and data): the limit for new code and data, the segment's and the tail's alike, and all but reached: the next change that adds to DSCLOG has to free upper memory first (a table of the tail to the Loader's files) |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 6,526 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,656 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,148 paragraphs (2026-11-29) | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 1,570 (about 25 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so since 2026-11-29 (Daaki's choice; until then against `UMB_PLAIN`, with 34 left). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 56 names, 44 types | the same | 0: a new one raises both sides' count; it costs no resident memory (the game's tables are as long as the chunks) |
 
@@ -515,9 +515,10 @@ C8C0h throughout a save in the arena, walking and fighting). DOSBox hands its
 tables out up to D000h without knowing of the block, so the room is wide: up
 to 2.18.0 the block started at C900h, 64 paragraphs from them, which a CD
 mount, a program asking for many file handles or the game run twice in one
-DOSBox might have crossed. DSCLOG still has to fit D000h-EFFFh (`UMB_ROOM`),
-so it works where the block can't be moved, and with the block moved it has
-1,536 paragraphs (24 KB) more than that.
+DOSBox might have crossed. DSCLOG as it loads (`UMB_NEED`) still has to fit
+D000h-EFFFh (`UMB_PLAIN`), so it loads high where the block can't be moved;
+what it keeps (`UMB_KEPT`) has to fit the moved block, CA0Ah-EFFFh
+(`UMB_ROOM`, 1,536 paragraphs more).
 
 ### EMS off
 
@@ -565,7 +566,7 @@ bp,sp") takes them by size: `farmalloc(12001)` is given `POOL_SEG`, a block
 which the wrapper reads for the guard byte); farfree of it marks it free for
 the next such request; farrealloc of it keeps it if the size fits, else moves
 the contents to a block of the heap. Nothing else changes. The music buffer was
-chosen as it fits in `UMB_ROOM` beside the rest (752 paragraphs with its MCB;
+chosen as it fits in upper memory beside the rest (752 paragraphs with its MCB;
 `UMB_KEPT` counts it):
 the sound effects' 1,502 wouldn't, and the sound driver may play them by DMA,
 which can't cross a 64 KB page. Measured with a save in the arena: the buffer

@@ -415,7 +415,7 @@ ovr_given  dw 0                 ; +368 the overlay buffer's segment in upper mem
                                 ;      has it (PROBE_OVR_BUF), 0 while it hasn't or it is the heap's
 ovr_seg    dw 0                 ; +370 the block KEEP reserved for it, 0 once given (or none)
 umb_need   dw UMB_NEED          ; +372 paragraphs the helper puts in upper memory, its MCBs counted
-                                ;      (UMB_ROOM is what DOSBox gives it; the build fails past it)
+                                ;      (UMB_PLAIN is the least DOSBox gives it; the build fails past it)
                                 ; +374 to +1813: buffers of the helper's own, here so that the
                                 ;      fields after keep their offsets (LBL_SLOTS was here: the
                                 ;      tail's now, the header's +1838)
@@ -27577,20 +27577,27 @@ FAR_PARAS  equ (FAR_END - FAR_RING + 15) / 16
         times -((FAR_END - FAR_RING) & 1) db 0  ; (FAR_INIT clears it a word at a time)
 
 ; UPPER MEMORY: DOSBox (umb=true, ems=false, as the launcher's config has it) gives one block,
-; D000h-EFFFh, its first 10 paragraphs a free scrap ahead of the helper's MCB: UMB_ROOM paragraphs
-; from the helper's MCB on. In it: the helper (PSP and the image as loaded, its install code and
-; stack too) and the overlay buffer (OVR_RESERVE), each with its MCB. The build fails if they
-; outgrow it: the overlay buffer would go back into the game's heap (33 KB less for the game).
-; (UMBPLUS.COM, run first, moves the block's start down to CA00h where it can, 24 KB more; the
-; helper still has to fit without it, so UMB_ROOM is the limit either way.)
-UMB_ROOM equ 0xF000 - 0xD00A
+; D000h-EFFFh, its first 10 paragraphs a free scrap ahead of the helper's MCB: UMB_PLAIN paragraphs
+; from the helper's MCB on. UMBPLUS.COM, which the Loader runs first, moves the block's start down
+; to CA00h on DOSBox 0.74 (24 KB more; the helper's MCB at CA0Ah); DOSBox-X's block, as the Loader
+; configures it (dosboxx.UMB_END), runs from CC00h to FBFFh, 48 KB more again. UMB_ROOM is the
+; smaller of the two rooms the Loader really gets (0.74's), the limit for what stays (UMB_KEPT,
+; below); the recompiled program gives more (its block runs from the overlays' end to FFE0h).
+; What the helper takes AS IT LOADS still has to fit UMB_PLAIN, so that it installs high on a
+; DOSBox whose chain UMBPLUS.COM can't move: the helper (PSP and the image as loaded, its install
+; code and stack too) and the overlay buffer (OVR_RESERVE), each with its MCB. The build fails if
+; they outgrow it: the overlay buffer would go back into the game's heap (33 KB less for the game).
+; (Daaki's choice, 2026-11-29, for attacks of opportunity: count the room the Loader really gets.)
+UMB_PLAIN equ 0xF000 - 0xD00A
+UMB_ROOM equ 0xF000 - 0xCA0A
 UMB_NEED equ (1 + 0x10 + (image_len + TAIL_BYTES + STACK + 15) / 16) + (1 + OVR_RESERVE)
-        times -(UMB_NEED > UMB_ROOM) db 0   ; (a negative count: the helper no longer fits upper memory)
+        times -(UMB_NEED > UMB_PLAIN) db 0  ; (a negative count: the helper no longer fits upper memory)
 ; What KEEP leaves there after the install: the helper as it stays (to RESIDENT_END), the overlay
 ; buffer, the music pool (POOL_PARAS) and the see-through figures' tables (GHOST_PARAS), each with
-; its MCB. The last two are taken only if there's room, quietly: the build fails rather than lose
-; them without UMBPLUS.COM (with the far block in the HMA, as DOSBox gives it; without the HMA,
-; FAR_INIT takes the far block from upper memory first, and they don't fit).
+; its MCB. The last two are taken only if there's room: the build fails rather than lose them in
+; the room the Loader gets (with the far block in the HMA, as DOSBox gives it; without the HMA,
+; FAR_INIT takes the far block from upper memory first). Where they don't fit (a DOSBox whose
+; upper memory UMBPLUS.COM can't move) the dice log says so (heapcheck's GHOST_LOW_LINE).
 UMB_KEPT equ (1 + 0x10 + KEPT_PARAS) + (1 + OVR_RESERVE) + (1 + POOL_PARAS) + (1 + GHOST_PARAS)
 
 POINTER_FILE db "D:\POINTER.BIN", 0 ; (CP_DATA's file, read as the helper loads)
