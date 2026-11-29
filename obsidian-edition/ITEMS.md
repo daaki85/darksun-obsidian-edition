@@ -418,6 +418,10 @@ them, a thief wears them, and a ring or cloak of protection still counts. In the
 game they are **BRACERS/DEFNS** with their plus (Bracers/Defns+4 is AC 6);
 their price: [Prices](#prices).
 
+| AC 6 · Arena defiler | AC 5 · Wyrmias | AC 4 · Balkazar | AC 2 · Dagolar |
+|---|---|---|---|
+| ![Short rolled cuffs](docs/items/bracers-of-defense.png) | ![Flared, double-banded cuffs](docs/items/bracers-of-defense-ac-5.png) | ![Overlapping steel plates](docs/items/bracers-of-defense-ac-4.png) | ![Pointed cuffs with a gold spine](docs/items/bracers-of-defense-ac-2.png) |
+
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#bracers-of-defense).
 
 ### Robes

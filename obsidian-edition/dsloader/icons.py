@@ -41,7 +41,7 @@ import os
 import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import gff
+from . import gff, namedicons
 from .files import find_file
 
 OBJECTS_FILE = "SEGOBJEX.GFF"
@@ -220,20 +220,6 @@ def recolour(rows: Rows, colours: Dict[int, int]) -> Rows:
     return [[colours.get(p, p) if p is not None else None for p in r] for r in rows]
 
 
-def rim(rows: Rows, step: int, colours: Tuple[int, ...]) -> Rows:
-    """The picture's edge (its pixels beside a clear one, or the picture's side), each STEP-th along
-    the diagonals, in colours the game cycles."""
-    def edge(x: int, y: int) -> bool:
-        return any(not (0 <= x + dx < len(rows[0]) and 0 <= y + dy < len(rows)) or rows[y + dy][x + dx] is None
-                   for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-    return [[colours[(x + y) % len(colours)] if p is not None and (x + y) % step == 0 and edge(x, y) else p
-             for x, p in enumerate(r)] for y, r in enumerate(rows)]
-
-
-# the Shield's browns -> the metal long sword's greys, shade for shade (a step lighter than their brightness)
-SHIELD_METAL = {129: 210, 128: 211, 134: 212, 179: 211, 135: 212, 136: 213, 137: 214, 138: 215, 139: 216}
-
-
 GREAT_AXE_TYPE = 2
 MAGIC_KINDS = {18: "Gutterknot", 112: "Deepbiter", 0: "Windlash"}  # (the game's types: none has a plus)
 BLADE = range(0xD1, 0xDA)
@@ -245,9 +231,6 @@ AXE_OBSIDIAN = {210: 208, 211: 209, 212: 210, 213: 210, 214: 211, 215: 212}
 MACE_OBSIDIAN = {210: 208, 211: 209, 212: 209, 213: 210, 214: 211, 215: 212, 217: 213}
 OBSIDIAN_MACE_TYPE, MACE_NAME = 46, 0x13  # (the Mace's name: Blackmace has its own)  # a blade's greys, in the bone gythka's and the metal sword's icons
 
-# Bracers of defense (bracers.py): drawn, a pair of steel cuffs (the Chameleon Gloves' blue-greys,
-# which no region changes) with gold rims and a stud in the fire colours
-STEEL = (22, 23, 24, 25, 26, 27, 28, 29, 30)  # dark to light
 # metal, as the game's metal long sword: light greys (209-217) and its blade's blues (160, 161).
 # Dark stone greys raised to them (the dagger's and pick's), light bone-white heads given the blues
 # in their middle shades (the mace's, polearm's), the great axe's teal head too
@@ -263,26 +246,6 @@ TEAL_TO_BONE = {70: 206, 71: 61, 72: 152}
 TEAL_TO_OBSIDIAN = {70: 208, 71: 210, 72: 212}
 DAGGER_BONE = {208: 60, 209: 61, 210: 152, 211: 146, 213: 152, 215: 152}
 GOLD = (64, 65, 45)
-
-
-def bracers_icon(_rows: Rows = None) -> Rows:
-    out: Rows = [[None] * 16 for _ in range(14)]
-    for left in (1, 8):  # two cuffs, each wider at the top (the forearm's thick end)
-        for y in range(1, 13):
-            taper = (y - 1) // 6  # 0 at the top, 1 below
-            x0, x1 = left + taper, left + 6 - taper
-            for x in range(x0, x1 + 1):
-                shade = STEEL[min(len(STEEL) - 1, 1 + (x - x0) * 7 // max(1, x1 - x0))]
-                if x == x0:
-                    shade = STEEL[0]
-                if y in (1, 12) or y in (2, 11) and x in (x0, x1):
-                    shade = GOLD[1] if (x - x0) % 2 else GOLD[0]
-                out[y][x] = shade
-        out[6][left + 3] = FIRE[2]
-        out[7][left + 3] = FIRE[4]
-        out[6][left + 4] = FIRE[6]
-        out[7][left + 2] = FIRE[0]
-    return out
 
 
 # plate (worldgear.py's Warden's Plate): the chain armour's greys polished, two steps lighter (the
@@ -624,11 +587,14 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     # and Deepbiter's stone the green;
     # Windlash's cords the air's (a wind spirit's blessing), Greenbright's blade the green (the
     # Green Age's iron)
-    ("Gutterknot", 0xFB5F, 2494, 2495, lambda r: glow(r, lambda p, x, y: p >= 140 and p <= 143, GREEN)),
+    ("Gutterknot", 0xFB5F, 2494, 2495, namedicons.sprite(namedicons.GUTTERKNOT, GREEN)),
     ("Deepbiter", 0xFB46, 2496, 2497, lambda r: glow(r, lambda p, x, y: p in PICK_HEAD and (x + y) % 2 == 0, GREEN)),
     ("Windlash", 0xFC08, 2498, 2499, lambda r: shining(r, lambda p, x, y: p in (59, 60, 61), SKY)),
     ("Greenbright", 0xFC0A, 2500, 2501, lambda r: glow(shorter_blade(r), lambda p, x, y: p in BLADE or p in (160, 161), GREEN)),
-    ("Bracers of Defense", 0xFC01, 2502, 2503, bracers_icon),  # (on the map: the leather Arm Armor)
+    ("Bracers of Defense", 0xFC01, 2502, 2503, namedicons.bracers(6, FIRE)),
+    ("Bracers of Defense AC 5", 0xFC01, 2730, 2731, namedicons.bracers(5, FIRE)),
+    ("Bracers of Defense AC 4", 0xFC01, 2732, 2733, namedicons.bracers(4, FIRE)),
+    ("Bracers of Defense AC 2", 0xFC01, 2734, 2735, namedicons.bracers(2, FIRE)),
     # metal versions of the plain weapons the game has none of in metal: their heads and blades
     # in the metal long sword's colours
     ("Metal Dagger", 0xFB5A, 2504, 2505, lambda r: recolour(r, STONE_TO_METAL)),
@@ -669,10 +635,8 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     # the magic axes (worldgear.py): the bone and obsidian Axes and the metal Great Axe, every other
     # pixel of their heads shining: Drakejaw's the drake's fire, Glasshewer's violet (the sequel's magic
     # axe's), Headsman's fire (the user's)
-    ("Drakejaw", 0xFB61, 2554, 2555,
-     lambda r: glow(recolour(r, AXE_BONE), lambda p, x, y: p in AXE_BONE.values() and (x + y) % 2 == 0, FIRE)),
-    ("Glasshewer", 0xFB61, 2556, 2557,
-     lambda r: glow(recolour(r, AXE_OBSIDIAN), lambda p, x, y: 208 <= p <= 212 and (x + y) % 2 == 0, MIND)),
+    ("Drakejaw", 0xFB61, 2554, 2555, namedicons.sprite(namedicons.DRAKEJAW, FIRE)),
+    ("Glasshewer", 0xFB61, 2556, 2557, namedicons.sprite(namedicons.GLASSHEWER, MIND)),
     ("Headsman", 0xFC06, 2558, 2559,
      lambda r: glow(recolour(r, {1: 58, 2: 59, **TEAL_TO_METAL}), lambda p, x, y: 208 <= p <= 215 and (x + y) % 2 == 0, FIRE)),
     # the weapons for those who had too few (worldgear.py): the metal Dagger, the obsidian and bone
@@ -687,7 +651,7 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
      lambda r: glow(shorter_blade(r), lambda p, x, y: p in (0x92, 0x94, 0x98, 0x9C) and (x + y) % 2 == 0, WATER)),
     ("Linebreaker", 0xFB5E, 2570, 2571,
      lambda r: glow(recolour(r, LIGHT_TO_METAL), lambda p, x, y: p in LIGHT_TO_METAL.values() and (x + y) % 2 == 0, WATER)),
-    ("Thornwall", 0xFB5E, 2572, 2573, lambda r: glow(r, lambda p, x, y: 210 <= p <= 215 and (x + y) % 2 == 0, GREEN)),
+    ("Thornwall", 0xFB5E, 2572, 2573, namedicons.sprite(namedicons.THORNWALL, GREEN)),
     # the bone and obsidian Great Axes (weaponchoice.py): the Great Axe +3's, without its green gem,
     # its teal head in the bone long sword's whites and the obsidian long sword's greys
     ("Bone Great Axe", 0xFC06, 2574, 2575, lambda r: recolour(r, {1: 58, 2: 59, **TEAL_TO_BONE})),
@@ -715,17 +679,15 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     # the game's own Sling +1 (in a chest, object 1068) names a picture, object 2644, that its data
     # hasn't: blank in a shop or a pack. The Sling's, every other pixel of its strap in the green (the sequel's Sling's)
     ("Sling +1", 0xFC09, 2644, 2645, lambda r: glow(r, lambda p, x, y: 137 <= p <= 140 and (x + y) % 2 == 0, GREEN)),
-    # the magic shields (worldgear.py): the game's wooden Shield, every other pixel of its rim in
-    # the water's; its leather one in the metal long sword's greys, its whole rim burning
-    ("Gutterward", 0xFB5B, 2586, 2587, lambda r: rim(r, 2, WATER)),
-    ("Ironbulwark", 0xFC04, 2588, 2589, lambda r: rim(recolour(r, SHIELD_METAL), 1, FIRE)),
+    # Sinew-bound planks and a forged boss, each with its own cycling fitting.
+    ("Gutterward", 0xFB5B, 2586, 2587, namedicons.sprite(namedicons.GUTTERWARD, WATER)),
+    ("Ironbulwark", 0xFC04, 2588, 2589, namedicons.sprite(namedicons.IRONBULWARK, FIRE)),
     # the weapons for the kits with too few (worldgear.py): the bone and obsidian Daggers, every
     # other pixel of their blades shining (Nightsliver's the fire cooled into it; Hayneedle's the water's: a water cleric
     # prayed over it); the Bow, its string; the Chatkcha, its blades (the air's: the air clerics
     # blessed it)
-    ("Hayneedle", 0xFB60, 2590, 2591,
-     lambda r: glow(recolour(r, DAGGER_BONE), lambda p, x, y: p in DAGGER_BONE.values() and (x + y) % 2 == 0, WATER)),
-    ("Nightsliver", 0xFB60, 2592, 2593, lambda r: glow(r, lambda p, x, y: 208 <= p <= 215 and (x + y) % 2 == 0, FIRE)),
+    ("Hayneedle", 0xFB60, 2590, 2591, namedicons.sprite(namedicons.HAYNEEDLE, WATER)),
+    ("Nightsliver", 0xFB60, 2592, 2593, namedicons.sprite(namedicons.NIGHTSLIVER, FIRE)),
     ("Dunesong", 0xFC07, 2594, 2595, lambda r: glow(r, lambda p, x, y: 210 <= p <= 214 and (x + y) % 2 == 0, WATER)),
     ("Skycutter", 0xFC0E, 2596, 2597, lambda r: shining(r, lambda p, x, y: 158 <= p <= 162 and (x + y) % 2 == 0, SKY)),
     # Wake of the Ravager's weapon kinds (worldgear.py): on the map, the obsidian Long Sword, the Gythka,
@@ -1483,6 +1445,11 @@ WOODEN_SHIELD_TYPE, GUTTERWARD = 16, 0x163  # (the game's wooden Shield; Gutterw
 THORNWALL = 0x160  # (Thornwall's name, worldgear.THORNWALL: a bone polearm +1)
 
 
+def bracers_name(ac: int) -> str:
+    # The arena pair and legacy/unplaced AC values use the original picture slot.
+    return f"Bracers of Defense AC {ac}" if ac in (5, 4, 2) else "Bracers of Defense"
+
+
 def which(rec: bytes) -> Optional[str]:
     """Which of the Loader's items an item record is, if one: the Short Sword (Shadowseeker once +1) and the
     Cloak by their types, the rings by their names and plus, Inixhide (Leather Chest Armor +1) by its type and plus,
@@ -1538,7 +1505,7 @@ def which(rec: bytes) -> Optional[str]:
     if kind == game.METAL_SHORT_SWORD_TYPE:
         return "Greenbright" if plus == 2 else "Short Sword" if plus == 0 else None
     if kind == game.BRACERS_TYPE:
-        return "Bracers of Defense"
+        return bracers_name(10 - plus)
     if kind == game.ROBE_TYPE:
         return "Veiled Robe" if plus >= 2 else "Ashen Robe"
     if kind == game.METAL_SHIELD_TYPE:

@@ -157,7 +157,6 @@ NAMES[ARROWBANE], NAMES[SUNKING_CROWN] = b"Arrowbane", b"Sunking Crown"
 ITEM_SPELL, ITEM_SPELL_SHOWN = 0x0F, 0x02  # a magic item's spell, one past its number (as arms.py's)
 PROT_MISSILES, PROT_EVIL = 36, 76  # the game's Prot'n from Normal Missiles, Protection from Evil
 HEAD = game.EQUIP_SLOTS.index("head")
-BRACERS_PICTURE = 0x10000 - 2502
 ARM = game.EQUIP_SLOTS.index("arm")
 
 
@@ -172,8 +171,9 @@ def bracers(ac: int) -> bytes:
     """Bracers of defense of armour class AC (AD&D's 2-8): a plus of 10 - AC, priced 5,000 a
     point (AC 6 20,000, as the game's magic armour and shields: Shimmer Armor +3 24,000, the Drake
     Shield +1 25,400; AC 2 40,000, as its magic rings, 30,000-50,000)."""
+    from . import icons
     rec = bytearray(TEMPLATE)
-    struct.pack_into("<H", rec, 0, BRACERS_PICTURE)
+    struct.pack_into("<H", rec, 0, icons.PICTURES[icons.bracers_name(ac)])
     struct.pack_into("<H", rec, weaponchoice.ITEM_VALUE, 5000 * (10 - ac))
     struct.pack_into("<H", rec, game.ITEM_TYPE, game.BRACERS_TYPE)
     struct.pack_into("<H", rec, game.ITEM_NAME, BRACERS_NAME)
