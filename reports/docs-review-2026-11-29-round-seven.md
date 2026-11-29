@@ -707,6 +707,8 @@ the slave pens show what their captions say.
   space #401 gave the line; `kalzith.png` (his shop) and `kalzith-body.png` (his body's goods) were taken before
   #404 and show no Bracers of Defense AC 8, which a new game's Kalzith wears and sells (the captions name what the
   pictures show, and PEOPLE's text has the pair).
+  RETAKEN after the round (logs/2026-11-29-docs-pictures-bracers.md): all but `semyon-escape.png`, whose runners
+  are Scar's gladiators, not the party; the sequel's bracers then played as What's New says.
 - Checked, after #402: no picture of the docs shows the item box of an item whose picture the merge made small
   (Coverage), so none went stale with it; `large-dice.png` shows a line that fits (`1D8-1/1D12-1`).
 - PROPOSED. `ravager-portrait-resample.png` (linked, not shown) has "(in PR #274 now)" written in the picture.
