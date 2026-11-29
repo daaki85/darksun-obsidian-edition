@@ -548,8 +548,9 @@ piece took movement 12 to 9, a movement +6 like the Boots' 12 to 18, CON +3 like
 
 Icons are the pictures the sequel shows with the mod: its own, but for 62 that are Shattered Lands' picture
 of the same item and 11 redrawn in its style ([the comparison](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md)).
-Four of its items have none in its data, so they showed as an empty slot: the Metal Dagger +1 and +2 (Shattered
-Lands' metal dagger), Darts +1 (the mod's Darts +1) and the Net +1 (drawn for the mod) have one in the Loader's copy.
+Five of its items have no picture in its data and showed as an empty slot; with the mod each has one: the
+Metal Dagger +1 and +2 (Shattered Lands' metal dagger, shining as the sequel's stone Dagger +1 and +2 do),
+Darts +1 (the mod's Darts +1), the Net +1 (drawn for the mod) and the Crystal Rod (a rod picture of the sequel's own).
 
 The sequel's people are kept in its **Limbo** region until a script brings them out, so for most people
 the data says who but not where; their places here are where the sequel's story puts them.
@@ -686,7 +687,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)); th
 | ![](docs/items/wotr-deck-of-illusions.png) | Deck of Illusions | Monster Summoning VII (6 charges) | **Notaku**'s reward for the air drakes' hides *(story)* |
 | ![](docs/items/wotr-gem.png) | Gem | Sunray | — |
 | ![](docs/items/wotr-powerstone.png) | Psionic Powerstone | Psionic Restore (the clue book's name): used from its item box, its user's psionic strength is full again, a charge spent (4 charges; in play: PSP 50 to 98 of 98, charges 4 to 3) | **Notaku**'s last reward *(story)* |
-| | Crystal Rod | — | carried by **Melantha** and **Drisha** |
+| ![](docs/items/wotr-crystal-rod.png) | Crystal Rod | — | carried by **Melantha** and **Drisha** |
 
 ### Scrolls, spellbooks, bracelets, potions and fruit in the sequel
 

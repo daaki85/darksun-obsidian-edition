@@ -1773,7 +1773,8 @@ burning ones, such as the Searing Blade), else in the colour Wake of the Ravager
 kind: water's blue, the air's white and blue, violet or green. The named weapons and shields and the four
 Bracers of Defense have icons of their own, drawn pixel by pixel, their edges and fittings shimmering in
 that colour. Which item shines in which: [icons and names](ITEMS.md#icons-and-names). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items).
+[the icons](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items)
+and [the shine and its colours](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures).
 
 **In Wake of the Ravager:** yes, in its shops too, and an item both games have glows in the same colour
 in each (Shattered Lands'), what the party brings across too ([Shattered Lands' look in the

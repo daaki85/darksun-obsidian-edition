@@ -282,6 +282,8 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   style (outlined and shaded in each dye). The other 355 stay: 93 are already Shattered Lands' art, recoloured, and the rest are
   the sequel's own things (quest items, keys, notes, potions, its gems and named weapons), drawn by the same
   hands ([the comparison, icon by icon](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md)).
+  Five items the sequel gave no picture, which looked like an empty slot, have one: the Net +1, the Metal
+  Dagger +1 and +2, Darts +1 and the Crystal Rod ([which picture each](ITEMS.md#wake-of-the-ravagers-items)).
 - **Class pictures on the inventory**: as in Shattered Lands, the inventory shows a full-length picture
   dressed for the character's classes: a human in the active class's clothes (eight classes, the man and
   the woman), the dwarf, elf, half-elf, half-giant, halfling and mul in a picture for each class and

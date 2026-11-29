@@ -1070,9 +1070,17 @@ copy of `SEGOBJEX.GFF` in `dos/` (start the game from the Loader once first) and
 the game's palette: each picture twice its size, the rest transparent.
 `docicons.ICONS` names each image's object; a new item needs its line there, and
 `tests/test_docicons.py` checks that every icon the guide shows is there. Wake of the Ravager's (ITEMS.md's
-"Wake of the Ravager's items", `wotr-*.png`) come from the sequel's own `OBJEX.GFF` and palette (RESOURCE.GFF's
-PAL 1000) with `--ravager WOTR_FOLDER`, by `docicons.RAV_ICONS`; its pictures are PLNR (`wotrart.decode_plnr`)
-or PLAN, the same header and colour map with every pixel's code unpacked (`docicons.decode_plan`).
+"Wake of the Ravager's items", `wotr-*.png`) come from an `OBJEX.GFF` and the sequel's palette (RESOURCE.GFF's
+PAL 1000) with `--ravager WOTR_FOLDER`, by `docicons.RAV_ICONS`. WOTR_FOLDER must hold the **Loader's copy**
+of the objects under the name `OBJEX.GFF` (`dos/OBJEX2.GFF`, made at a start of the sequel with Shattered
+Lands' folder set; a link will do) beside the sequel's `RESOURCE.GFF`: the page shows the pictures the mod
+shows, and from the sequel's own file the 65 swapped and 12 redrawn pictures come out as the sequel's and
+the five it has no picture of (the four above and the crystal rod) not at all. The pictures are PLNR
+(`wotrart.decode_plnr`) or PLAN, the same header and colour map with every pixel's code unpacked
+(`docicons.decode_plan`), or, for one taken from Shattered Lands, its own form (`icons.decode`). No test
+compares the committed pictures with a fresh run: after a change to an icon the mod draws (`icons.py`,
+`namedicons.py`, `ravicons.py`), run both commands again (on 2026-11-29 the sequel's three bracers still
+showed the Bracers of Defense as they were before `namedicons` redrew them).
 
 **Dunesong at the Bowyer's target.** Shooting at the target in Teaquetzl runs script 178, which
 counts the bows in hand (objects 1017, 1039 and 30007: the bow, the Bow +2 and Phrain's Bow) into
@@ -1529,6 +1537,18 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   the sequel's palette numbers (Life Stealer's glints and the cloak in cycled greens and blues). Without
   Shattered Lands, the redraws alone. `RAV_SKIP=item_icons` leaves them all out. Tests:
   `tests/test_ravicons.py`.
+- **Four more pictures, for magic items the game gave none** (#392). The Metal Dagger +1 and +2 (objects 731,
+  745), Darts +1 (732) and the Net +1 (735) have an item record and no OJFF, as the crystal rod, so a slot
+  holding one looked empty. The object mend `pictureless_items` (`ravobjects.PICTURELESS`, with the crystal
+  rod's in `OBJECT_MENDS`) gives each an OJFF, a copy of a like object's (the stone Dagger +1's and +2's, the
+  Darts'), with a picture number of its own (3990 to 3993), and `item_icons` then draws them
+  (`objects_fixed` hands it the pictures the mends added): three more swaps, so `ravicons.SWAPS` holds 65
+  (the mod's Metal Dagger in the fire and the violet the sequel's stone Dagger +1 and +2 shine in, and the
+  mod's Darts +1 in green, as `icons.RAVAGER_SHINE` has Shattered Lands'), and a twelfth redraw in the art
+  file, the net (a rope mesh, its knots in the violet run). So the copy has 77 pictures of the Loader's: 73
+  changed in place and these four. `RAV_SKIP=pictureless_items` leaves them out. Played (the net thrown, its
+  picture on View Character): [log](../playtest/logs/2026-11-29-ravager-net.md). Tests:
+  `tests/test_ravager.py` (`test_pictureless_items`), `tests/test_ravicons.py`.
 - **Magic items glow alike in both games** (the user's ask, 2026-11-29: every magic item of the sequel shining
   as SL's, and an item both games have in the same colour). A survey of the Loader's two copies (every SL magic
   item with what the transfer gives it in the sequel, every sequel magic item) found four gaps, mended:

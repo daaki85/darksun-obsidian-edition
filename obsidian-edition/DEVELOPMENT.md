@@ -214,7 +214,9 @@ python -m dsloader.doccreatures GAME_FOLDER [WOTR_FOLDER]       # CREATURES.md a
 `docicons` reads the Loader's copy of `SEGOBJEX.GFF` in `dos/` (start the game from the Loader once
 first, so it is there with the mod's icons) and the game's palette; it says which icons it
 couldn't draw (a new item needs its line in `docicons.ICONS`: [New
-items](DEVELOPMENT-CONTENT.md#new-items)). `doccreatures` reads the game's `SEGOBJEX.GFF` and
+items](DEVELOPMENT-CONTENT.md#new-items)). For the sequel's, WOTR_FOLDER is a folder holding the Loader's copy
+of its objects as `OBJEX.GFF` (`dos/OBJEX2.GFF`) beside the sequel's `RESOURCE.GFF`, not the game's own folder
+([why](DEVELOPMENT-CONTENT.md#new-items)). `doccreatures` reads the game's `SEGOBJEX.GFF` and
 palette, and takes each creature's size from `sizes.py`, whether it can be tangled from
 `cahulaks.why_not`, and where a name more than one kind of creature has is met from
 `doccreatures.NOTES` (found from the regions' ETAB and named as the clue book names the regions): run

@@ -308,7 +308,8 @@ specialization alone:
 | Shillelagh | club |
 | Rainbow (the spell's bow) | bow |
 
-The Net and the Rock count as none: neither does damage of a weapon, so no spec covers them (the Net +1 is thrown for its +1 and the Hold Person its hit casts). The lotulis's, double spear's and trikal's own
+The Net and the Rock count as none: the Net does no damage (the Net +1 is thrown for its +1 and the Hold
+Person its hit casts), and a thrown Rock, 1d4, is none of the twenty-two kinds. The lotulis's, double spear's and trikal's own
 [traits](FEATURES.md#lotulis-and-double-spear) come to the sequel too, on its own Lotulis, Double Spear
 and Trikal: a lotulis or double spear specialist's last swing of a round of two goes to a second foe
 beside it (the double spear's for 1 less damage), a trikal specialist's hit trips a man-sized target

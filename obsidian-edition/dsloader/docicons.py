@@ -55,9 +55,10 @@ ICONS: Dict[str, int] = {
 }
 
 # Wake of the Ravager's items, by the sequel's object (its OJFF's picture): its magic items (their own objects,
-# 600 on and 30000 on) and its plain weapons and chest armour (the picture its items show). Four of its items have
-# no picture in its data (the Metal Dagger +1 and +2, Darts +1 and the Net +1, objects 731, 745, 732, 735): the
-# Loader's copy gives them theirs (ravobjects.PICTURELESS), so their icons are drawn from that copy.
+# 600 on and 30000 on) and its plain weapons and chest armour (the picture its items show). Five of its items have
+# no picture in its data (the Metal Dagger +1 and +2, Darts +1 and the Net +1, objects 731, 745, 732, 735, and the
+# Crystal Rod, 30046): the Loader's copy gives them theirs (ravobjects.PICTURELESS, CRYSTAL_ROD), so their icons
+# are drawn from that copy, as the 65 pictures it takes from Shattered Lands and the 12 redrawn are (ravicons).
 RAV_ICONS: Dict[str, int] = {
     # magic weapons
     "wotr-stone-dagger-plus1": 631, "wotr-stone-dagger-plus2": 648, "wotr-metal-dagger-plus1": 731, "wotr-metal-dagger-plus2": 745, "wotr-darts-plus1": 732, "wotr-net-plus1": 735, "wotr-quarterstaff-plus1": 632, "wotr-quarterstaff-plus2": 646,
@@ -82,7 +83,7 @@ RAV_ICONS: Dict[str, int] = {
     "wotr-gloves-plus3": 680, "wotr-scarab": 30010, "wotr-fire-ruby": 30001, "wotr-ioun-stone": 30012,
     "wotr-circlet-of-clarity": 30018, "wotr-ring": 31200,
     # held, or used from the pack
-    "wotr-rod": 31202, "wotr-lyre-of-the-winds": 30003, "wotr-deck-of-illusions": 30034, "wotr-gem": 30020,
+    "wotr-rod": 31202, "wotr-crystal-rod": 30046, "wotr-lyre-of-the-winds": 30003, "wotr-deck-of-illusions": 30034, "wotr-gem": 30020,
     "wotr-powerstone": 30033, "wotr-spellbook": 31002, "wotr-scroll": 31300, "wotr-bracelet": 31400,
     "wotr-potion": 31900, "wotr-fruit": 31940,
     # plain weapons
