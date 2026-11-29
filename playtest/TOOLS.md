@@ -59,6 +59,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ghostwatch.py SECONDS` | DSCLOG's GHOST_ON and its palette copy watched every 20 ms: each change of GHOST_ON, and how many samples had it 0. |
 | `givebonescale.py MEMBER` | gives party member MEMBER the bone scale set (the game's chest piece, object 1033, and the mod's arm and leg pieces and Bone Helm, bonescale.py's records) into free backpack cells, in memory, as giveitems.py gives... |
 | `giveitems.py MEMBER N [FIRST]` | gives party member MEMBER up to N items of different objects in memory (never save after). |
+| `giveobj.py MEMBER RDFF[:PLUS] ...` | gives party member MEMBER the item record of each RDFF chunk named (the Loader's copy of SEGOBJEX.GFF, obsidian-edition/dos/, so the Loader's own items too), its plus set to PLUS when given, into free backpack cells,... |
 | `groundfill.sh CYCLES [FIRST_TYPE]` | fill the ground with items (2026-11-09, the picture-cache test). |
 | `guard_start.sh` | the watchdog. Every 20 s: GONE if DOSBox has quit; |
 | `healparty.py` | each party member's hit points to their sheet's most (memory only: never save after) |
@@ -92,7 +93,6 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `movestate.py [R]` | in a fight, whose turn it is, its square, the movement points it has left (37BD:022Bh + creature x 2) and its turn's flags (37BD:01D5h; |
 | `msgbox.sh` | exit 0 if a message waits for a click: the speech box with a portrait at the top (its frame's pixel at 60,3 is 154,154,178) or the grey message window (113,113,138 at 200,50). |
 | `npcgear.py` | every creature on the map now (the game's things that are creatures), with the items in its three lists: +08h worn, +0Ah held (what the Look box lists and the game fights with), +0Ch backpack. |
-| `whereis.py [NAME]` | every creature on the map now with its thing and creature numbers and map position (for `route.py`/`viewto.py`); NAME keeps the names holding it, any case (`whereis.py mikq`). |
 | `openshop.sh` | from the "selling junk" save (saves/selling-junk-user), Kalzith's shop: the eye on him (his figure's square found from memory: his feet less 16), Talk, 1, the box clicked through, 1, the box. |
 | `orderwatch.py SECONDS` | fight_on and whose turn, with each new dice-log line, timed every 10 ms (which came first: a blow or the fight's start). |
 | `outfitcycle.py MEMBER SLOT N [SECONDS]` | changes MEMBER's outfit N times and prints the picture store after each. |
@@ -156,6 +156,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravring.py OUT SECONDS [PID]` | follows Wake of the Ravager's helper (DSCLOG2, header "DSCLOGR1") and appends every new ring entry (192 bytes, DSCLOG's ENTRY LAYOUT) to OUT as a hex line, polling 5 times a second, for SECONDS. |
 | `ravroute.py TX TY [PID]` | walk Wake of the Ravager's leader to world position TX, TY over any distance: a path found on the game's live walk grid (the far pointer DS:0538h, 128 squares a row, one byte a 16-pixel square: 0 open ground, 96 a... |
 | `ravscare.sh [FOLDER]` | Scare in Wake of the Ravager's first fight (the Draxans' ambush in Tyr), for the saving throw's fixes: ravstart.sh FOLDER (default $WORK/rav; |
+| `ravsetitem.py ITEM OBJ[:PLUS] [ITEM OBJ[:PLUS] ...]` | a test edit (never saved) in the running sequel ($WORK/rav.pid): item ITEM (ravitems.py's numbers) made object OBJ's own item record from the Loader's copy of OBJEX.GFF (obsidian-edition/dos/OBJEX2.GFF), its plus... |
 | `ravshop.py CMD ...` | Wake of the Ravager's shops and scrolls for a test (run from playtest/; |
 | `ravsites.py [NAME...]` | where Shattered Lands' patch sites (dsloader.gamepatch.PATCHES) are in Wake of the Ravager's DSUN.EXE, by likeness: SL's 64 bytes round each site (the patch's own bytes left out) scored against every place in WotR's... |
 | `ravspecs.py [MEMBER...\|check]` | the weapon specs of the running sequel's party and DSCLOG2's WEAPON PICKS' counts, read only. |
@@ -228,3 +229,4 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `walkprobe.py N X Y DIR [SECS]` | a click at screen X, Y (game pixels), then for SECS seconds (default 6) as often as it can, a sample of the walk. |
 | `walktime.py N X Y [DIR]` | a click at screen X, Y (game pixels), then party member N's map position every 50 ms until it has stood still for 1.5 s: each step's time (the walking pace), and with DIR a window grab at each step (DIR/wNN.png) |
 | `walkto.py TX TY [TRIES]` | walk the party's leader to map position TX, TY (16ths of a square, as party_position) with left clicks on the map in Walk mode (the plain arrow pointer; |
+| `whereis.py [NAME]` | every creature on the map now with its thing number, creature number and map position (x, y in map units, as route.py and viewto.py take them); |

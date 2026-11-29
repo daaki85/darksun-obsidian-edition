@@ -70,7 +70,7 @@ class TableTests(unittest.TestCase):
                             "avenger_cause_one",
                             "cr_die", "cr_psp_wis", "cr_psp", "shinobi_cast_level", "shinobi_level_up", "poison_hit", "arrow_plus",
                             "lock_site", "shots_left", "roster_delete", "gladiator_armour", "ai_wall", "kreen_claws",
-                            "berserk_add", "berserk_end", "ef_charges", "size_line", "size_pre",
+                            "berserk_add", "berserk_end", "ef_charges", "size_pre", "box_picture_item", "box_picture_object",
                             "inventory_figure", "inventory_figure_load",
                             "creation_portrait", "creation_portrait_open", "small_figure"}
                          | {"sheet_stride_%x" % at for at in ravager.SHEET_STRIDES}  # (the 48h sheet)

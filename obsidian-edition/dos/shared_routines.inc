@@ -1747,3 +1747,100 @@ framed:
         mov [ss:bx + 2], dx
         ret
 %endmacro
+
+%macro SHARED_box_fit 0
+box_fit:
+        pusha
+        cmp dx, BOX_INFO_ROW
+        jl .out                     ; (a row above INFO's: the box's width)
+        mov cx, BOX_INFO_X
+        sub cx, ax
+        jle .out
+        mov ax, cx
+        xor dx, dx
+        mov cx, BOX_GLYPH
+        div cx
+        mov cx, ax                  ; (CX: the most characters before the button)
+        lea si, [bp - BOX_LINE]
+        xor bx, bx                  ; (BX: the slash's place, 0 none)
+        xor di, di                  ; (DI: the first dice's bonus's place, 0 none)
+        xor dx, dx                  ; (DX: the second's)
+.scan:  mov al, [ss:si]
+        or al, al
+        jz .ends
+        cmp al, '/'
+        jne .sign
+        mov bx, si
+        jmp .step
+.sign:  cmp al, '+'
+        je .bonus
+        cmp al, '-'
+        jne .step
+.bonus: or bx, bx
+        jnz .second
+        or di, di
+        jnz .step
+        mov di, si
+        jmp .step
+.second:
+        or dx, dx
+        jnz .step
+        mov dx, si
+.step:  inc si
+        jmp .scan
+.ends:  mov ax, si
+        sub ax, bp
+        add ax, BOX_LINE            ; (AX: the line's length)
+        cmp ax, cx
+        jbe .out                    ; (it fits)
+        or bx, bx
+        jz .out                     ; (no large dice: the game's own line)
+        or di, di
+        jz .cut
+        or dx, dx
+        jz .cut
+        push ax                     ; the bonuses alike?
+        mov ax, bx
+        sub ax, di                  ; (the first's length)
+        push si
+        sub si, dx                  ; (the second's)
+        cmp ax, si
+        pop si
+        pop ax
+        jne .cut
+        push cx
+        push si
+        push di
+        mov cx, bx
+        sub cx, di
+        mov si, dx
+.same:  mov ah, [ss:di]
+        cmp ah, [ss:si]
+        jne .differ
+        inc di
+        inc si
+        loop .same
+        xor ah, ah                  ; (ZF: alike)
+.differ:
+        pop di
+        pop si
+        pop cx
+        jne .cut
+        mov ax, si                  ; the length without the first's bonus
+        sub ax, bx
+        add ax, di
+        sub ax, bp
+        add ax, BOX_LINE
+        cmp ax, cx
+        ja .cut
+.move:  mov al, [ss:bx]             ; "2D4/1D10+1": the first's bonus gone
+        mov [ss:di], al
+        inc bx
+        inc di
+        or al, al
+        jnz .move
+        jmp .out
+.cut:   mov byte [ss:bx], 0         ; "2D4+1": the game's own line
+.out:   popa
+        ret
+%endmacro

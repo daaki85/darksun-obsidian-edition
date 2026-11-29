@@ -945,12 +945,18 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("dam_line", 0x7B19E, bytes.fromhex("268a4724"), _site(70, 4)),
     Patch("missile_line", 0x7B124, bytes.fromhex("268a4707"), _site(71, 4)),
     Patch("view_dam", 0x6CAC9, bytes.fromhex("8956f2"), _site(72, 3)),
-    # ... and in the same line routine, an item box's damage line against a large foe too (SL's SIZE_LINE and
-    # SIZE_PRE, gamepatch's size_line and size_pre): "1D8+4/1D12+4" as Shattered Lands' box, after the line is
-    # drawn ("inc word [bp-2]", 7B1CFh), and Shillelagh's 1D6+1 before ("push word [bp+14h]", 7B1B2h):
-    # DSCLOG2's SIZE_LINE and SIZE_PRE (sites 249, 250; the user's both-games rule, 2026-11-27).
-    Patch("size_line", 0x7B1CF, bytes.fromhex("ff46fe"), _site(249, 3)),
+    # ... and in the same line routine, the line about to be drawn ("push word [bp+14h]", 7B1B2h): Shillelagh's
+    # 1D6+1, and an item box's with its dice against a large foe after it, made to fit before the box's INFO
+    # button ("1D8+4/1D12+4", "2D4/1D10+1"), as Shattered Lands' box (gamepatch's size_pre): DSCLOG2's SIZE_PRE
+    # (site 250; 249, SIZE_LINE's, which drew the box's line again after, kept free; the user's both-games
+    # rule, 2026-11-27).
     Patch("size_pre", 0x7B1B2, bytes.fromhex("ff7614"), _site(250, 3)),
+    # The item box's picture, as Shattered Lands' (gamepatch's box_picture_item and box_picture_object): the
+    # item's own number ("movsx eax,word [es:bx+0Ch]", 9A6A4h) or its object's icon ("movzx eax,word
+    # [bp-10h]", 9A6E6h) pushed for the load, a tall weapon picture's small copy instead (BOX_TALL,
+    # BOX_SMALL): DSCLOG2's BOX_PICS (site 255, both: the NOPs after tell them apart).
+    Patch("box_picture_item", 0x9A6A4, bytes.fromhex("66260fbf470c"), _site(255, 6)),
+    Patch("box_picture_object", 0x9A6E6, bytes.fromhex("660fb746f0"), _site(255, 5)),
     # The inventory's full-length picture in the selected character's class, as Shattered Lands' (gamepatch's
     # inventory_figure and inventory_figure_load; the user's both-games rule, 2026-11-27): the picture's number
     # ("mov ax,[es:bx+10h] / add ax,15h", 75DD0h, SL's 6D5A3h) and the preloaded pictures' loader ("mov dword
@@ -2049,6 +2055,37 @@ def mod_types_table(types: bytes) -> bytes:
     return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS)
 
 
+# The item box (right-click an item) draws a picture 16 pixels or less in a frame, its text from 28 down; a
+# bigger one bare, its text from its height + 12 down (DSUN.EXE 99F3Ah, Shattered Lands' 8BBE4h): the sequel's
+# gythkas (23), two-handed weapons and the like put a weapon's damage line on the row the box's INFO button
+# shares, and the line ran into it ("2D4+1/1D10+1", Daaki's, 2026-11-29). So, as Shattered Lands' box
+# (icons.BOX_TALL), the box alone is given a copy of each weapon picture taller or wider than 16 drawn 16 at
+# most (BOX_SMALL on, in the Loader's copy of OBJEX.GFF: box_copies; DSCLOG2's BOX_PICS, site 255, has the
+# box's two loads of the picture, 9A6A4h and 9A6E6h, load the copy); the inventory and the ground keep the
+# picture as it is. BOX_TALL: the pictures of the item records (kind 1) whose type has dice (+9) in the
+# Loader's copy of OBJEX.GFF of 2026-11-29 (the game's, the mod's own and those made from Shattered Lands'),
+# any of them that came out 16 or less copied as it is; DSCLOG2's box_tall has the same numbers.
+BOX_DONE = "box_pictures"
+BOX_SMALL = 4100  # (BOX_TALL[i]'s copy is BOX_SMALL + i: numbers no picture of the sequel's has, 3993-8432 free)
+BOX_TALL = (1050, 2036, 2075, 2078, 2087, 2236, 2238, 2239, 2308, 2312, 2313, 2314, 2320, 2321, 2322, 2323,
+            2325, 2326, 3531, 3734, 3898, 3899, 3900, 3901, 3923, 3931, 3992, 19903, 19904, 19906, 22496, 22498,
+            22510, 22512, 22570, 22572, 22670, 22674, 22676)
+
+
+def box_copies(chunks: gff.Chunks) -> gff.Chunks:
+    """The item box's copies of CHUNKS' pictures among BOX_TALL (icons.fit_box: 16 at most), at BOX_SMALL on,
+    from a picture in any of the sequel's forms (most of its own are PLNR: doccreatures.rav_frame); one missing
+    or unreadable is left without one."""
+    from . import doccreatures, icons
+    out: gff.Chunks = {}
+    for i, number in enumerate(BOX_TALL):
+        picture = chunks.get(("BMP ", number))
+        rows = doccreatures.rav_frame(picture, 0) if picture is not None else None
+        if rows:
+            out[("BMP ", BOX_SMALL + i)] = icons.encode(icons.fit_box(rows))
+    return out
+
+
 def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = None,
                   gear: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
                   arrows: Optional[Callable[[gff.Chunks], gff.Chunks]] = None,
@@ -2070,7 +2107,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     outfits (PARTY(the sequel's chunks): ravdress.copy_chunks) unless ravdress.SKIP is; and the item pictures
     made to match Shattered Lands' (PICTURES(the sequel's chunks): ravicons', its redraws alone without it)
     unless ravicons.SKIP is; and the magic items glowing as Shattered Lands' (GLOWS(the copy's chunks so far):
-    ravglow's) unless ravglow.SKIP is."""
+    ravglow's) unless ravglow.SKIP is; and always the item box's small copies of the tall weapon pictures
+    (box_copies; BOX_DONE in DONE)."""
     from . import icons, ravitems
     chunks = gff.read_gff(data)
     types = chunks.get(TYPES_CHUNK)
@@ -2139,6 +2177,10 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(ravglow.SKIP)
+    made = box_copies({**chunks, **new})  # (after the glows: the item box's copies of the pictures as they now are;
+    if made:                               #   always, as DSCLOG2's BOX_PICS asks for them)
+        new.update(made)
+        done.append(BOX_DONE)
     if ravfigures.SKIP not in skip:  # (the figures redrawn in Shattered Lands' style: ravfigures, the catalogue's)
         try:
             made = ravfigures.object_chunks({**chunks, **new})

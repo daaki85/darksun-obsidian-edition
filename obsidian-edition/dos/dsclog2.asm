@@ -5380,12 +5380,13 @@ site_table:
         dw berserk_end                      ; 246 SITE_BERSERK_END (827D6h: an effect's end, no case of its own: Berserk gives the side back)
         dw ef_charges                       ; 247 SITE_EF_CHARGES (8ABBDh: the Effects screen's line under the pointer: an effect's charges)
         dw scholar_thac0                    ; 248 SITE_SCHOLAR_THAC0 (953A1h: the THAC0 routine's end: a Scholar's 1 worse)
-        dw size_line                        ; 249 SITE_SIZE_LINE (7B1CFh: a weapon's damage line drawn: an item box's large dice)
-        dw size_pre                         ; 250 SITE_SIZE_PRE (7B1B2h: ... about to be drawn: Shillelagh's 1D6+1)
+        dw site_none                        ; 249 (free: SIZE_LINE's, the box's line drawn again after)
+        dw size_pre                         ; 250 SITE_SIZE_PRE (7B1B2h: a weapon's damage line about to be drawn: Shillelagh's 1D6+1, an item box's large dice)
         dw inv_figure                       ; 251 SITE_INV_FIGURE (75DD0h: the inventory's full-length picture: the class's)
         dw inv_load                         ; 252 SITE_INV_LOAD (7B831h: a preloaded picture's loader: the class's from the GFF)
         dw cr_figure                        ; 253 SITE_CR_FIGURE (6B04Fh, 6DBC4h: the creation screen's full-length picture: the class's)
         dw small_fig                        ; 254 SITE_SMALL_FIG (6F7EAh: the party column's small figure: the outfit's)
+        dw box_pic_s                        ; 255 SITE_BOX_PIC (9A6A4h, 9A6E6h: the item box's picture: a tall weapon's small copy)
 ; NEW SPELLS (the sequel; dsloader/ravspells.py, RULE_NEW_SPELLS): the mod's six new wizard spells, numbered
 ; past the sequel's 320 records (NS_FIRST: 320-325, Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook,
 ; Friends; their records, icons and descriptions in the Loader's RESOURC2.GFF), known by the sheet's bits as
@@ -17161,60 +17162,7 @@ size_spared:                        ; (PROBE_SAVE's) a save's total 101 for Hold
         mov byte [bp - 2], 101
         inc word [cs:spared_count]
 .ret:   ret
-; SIZE_LINE (site 249 at 7B1CFh, "inc word [bp-2]", 3 bytes; DSCLOG's SIZE_LINE, SL's 72AA7h) in the
-; routine writing a weapon's lines (7AF9Eh: an item box's, [BP-6] its creature 0; the inventory screen's and
-; the Look box's, its creature's), its damage line just drawn from SS:[BP-2Eh] ("1D8+4"; SI the item type):
-; an item box's line drawn again with the dice against a large target after it ("1D8+4/1D12+4", as
-; Shattered Lands' box), when they differ (SZ_CHANGE: RAV_LARGE, then LARGE_DICE by KIND_OF_TYPE, as
-; SIZE_DICE's; Shillelagh's 2D4, its line 1D6+1 by SIZE_PRE). Always, as SL's (the rule's on in both). The
-; text routine's far address is the game's call's, before the site; the line's x, y and colours the
-; call's ([BP+0Ch], [BP+10h], [BP+12h], [BP+14h]: the sequel's arguments 2 bytes on from SL's).
-SZ_DRAW  equ 0x7B1C8 - 0x7B1D2      ; (the text routine's far address in that call, less the way back)
-SZ_TEXT  equ 0x2E                   ; ([BP-2Eh]: the line)
-size_line:
-        inc word [bp - 2]
-        cmp dword [bp - 6], 0
-        jne .ret                    ; (an item box's only)
-        sti                         ; (interrupts on while the game's text routine draws: the INT
-        pushad                      ;   turned them off; IRET puts the caller's back)
-        push es
-        mov ax, 0x0402              ; (Shillelagh: 2D4, its line 1D6+1)
-        mov dl, -1
-        cmp si, SHILLELAGH_TYPE
-        je .parse
-        call sz_change
-        jc .out
-.parse: call sz_parse
-        jc .out
-        mov si, sp
-        les bx, [ss:si + 34]        ; the way back (after ES and the PUSHAD)
-        mov ecx, [es:bx + SZ_DRAW]
-        mov [cs:sz_draw], ecx
-        push ss                     ; "/1D12+4" after the line
-        pop es
-        lea di, [bp - SZ_TEXT]
-.end:   cmp byte [es:di], 0
-        je .slash
-        inc di
-        jmp .end
-.slash: mov byte [es:di], '/'
-        inc di
-        call sz_write
-        push word [bp + 0x14]
-        push word [bp + 0x12]
-        push word [bp + 0x10]
-        push word [bp + 0x0C]
-        push ss
-        lea cx, [bp - SZ_TEXT]
-        push cx
-        push dword [bp + 6]         ; the window
-        call far [cs:sz_draw]
-        add sp, 16
-        inc word [cs:sz_count]
-.out:   pop es
-        popad
-.ret:   iret
-
+SZ_TEXT  equ 0x2E                   ; ([BP-2Eh]: the damage line, SIZE_PRE's)
 ; SZ_CHANGE: for item type SI, AL the count and AH the sides of its dice against a large target (0: its
 ; own) and DL its bonus's change (signed); CF if they are its own. As SIZE_DICE: the Spiritual Hammer 1 off
 ; its bonus; the sequel's own weapons by RAV_LARGE first (a count 0 there: the same on any size), else by
@@ -17319,23 +17267,51 @@ sz_parse:
         clc
         ret
 
-; SIZE_PRE (site 250 at 7B1B2h, "push word [bp+14h]", 3 bytes; DSCLOG's SIZE_PRE, SL's 72A8Ah) in the same
-; routine, its damage line made at SS:[BP-2Eh] and about to be drawn (SI the item type): Shillelagh's (the
-; game's 2D4, AD&D's against a large target) made 1D6+1, AD&D's against a smaller one (SIZE_DICE's), the
-; rate kept, in the item box, the inventory and the Look box; the box's then gets its "/2D4" (SIZE_LINE).
-; Then the push, the interrupt's frame moved down a word for it.
+; SIZE_PRE (site 250 at 7B1B2h, "push word [bp+14h]", 3 bytes; DSCLOG's SIZE_PRE, SL's 72A8Ah) in the routine
+; writing a weapon's lines (7AF9Eh: an item box's, [BP-6] its creature 0; the inventory screen's and the Look
+; box's, its creature's), its damage line made at SS:[BP-2Eh] and about to be drawn at x [BP+0Ch], y [BP+10h]
+; of the window [BP+6] (the sequel's arguments 2 bytes on from SL's past the x; SI the item type): Shillelagh's
+; (the game's 2D4, AD&D's against a large target) made 1D6+1, AD&D's against a smaller one (SIZE_DICE's), the
+; rate kept, everywhere; and an item box's line given the dice against a large target after it ("1D8+4/1D12+4",
+; as Shattered Lands' box), when they differ (SZ_CHANGE: RAV_LARGE, then LARGE_DICE by KIND_OF_TYPE, as
+; SIZE_DICE's; Shillelagh's "/2D4"), made to fit before the box's INFO button (BOX_FIT, DSCLOG's). Always, as
+; SL's (the rule's on in both). Site 249 (SIZE_LINE, which drew the box's line again after) is free. Then the
+; push, the interrupt's frame moved down a word for it.
 size_pre:
         pushad
         push es
+        push ss
+        pop es
         cmp si, SHILLELAGH_TYPE
-        jne .push
+        jne .box
         mov ax, 0x0601              ; 1D6, its bonus 1 more
         mov dl, 1
         call sz_parse
-        jc .push
-        push ss
-        pop es
+        jc .box
         call sz_write               ; (over the count on: "1.5x1D6+1")
+.box:   cmp dword [bp - 6], 0
+        jne .push                   ; (an item box's only)
+        mov ax, 0x0402              ; (Shillelagh: 2D4, its line 1D6+1)
+        mov dl, -1
+        cmp si, SHILLELAGH_TYPE
+        je .parse
+        call sz_change
+        jc .push
+.parse: call sz_parse
+        jc .push
+        lea di, [bp - SZ_TEXT]      ; "/1D12+4" after the line
+.end:   cmp byte [es:di], 0
+        je .slash
+        inc di
+        jmp .end
+.slash: mov byte [es:di], '/'
+        inc di
+        call sz_write
+        mov ax, [bp + 0x0C]         ; (its x and y in the box)
+        mov dx, [bp + 0x10]
+        push word box_fit           ; (the tail's)
+        call tail_call
+        inc word [cs:sz_count]
 .push:  pop es
         popad
         sub sp, 2
@@ -17355,6 +17331,64 @@ size_pre:
         pop ax
         pop bp
         iret
+
+; BOX_FIT (DSCLOG's): an item box's damage line at SS:[BP-2Eh], drawn at x AX and y DX of the box's window,
+; that would run into the box's INFO button on the box's last row made "2D4/1D10+1" when both dice have the
+; same bonus and that fits, else cut to its own dice ("2D4+1"). The sequel's box is Shattered Lands' (the
+; text from 28, or under a picture taller than 16 at its height + 12, 99F3Ah; INFO's button the same).
+BOX_LINE     equ SZ_TEXT
+BOX_INFO_ROW equ 46
+BOX_INFO_X   equ 73
+BOX_GLYPH    equ 6
+section tail                        ; (BOX_FIT and BOX_PICS: the tail's, room in the segment)
+        SHARED_box_fit
+
+; BOX_PICS (site 255 at 9A6A4h, "movsx eax,word [es:bx+0Ch]", 6 bytes, and 9A6E6h, "movzx eax,word [bp-10h]",
+; 5 bytes; DSCLOG's BOX_PICS, SL's 8C344h and 8C384h): in the routine the item box loads its picture with
+; (9A650h; the box's alone), the picture number pushed for the load: the item's own (+0Ch) or its object's
+; icon (then kept in the item as it is). A weapon picture taller or wider than 16 (BOX_TALL: the box would
+; draw its text lower, the damage line on INFO's row) becomes its copy drawn 16 at most, which the Loader adds
+; to its OBJEX.GFF (ravager.BOX_TALL, BOX_SMALL: the copy of the Nth is BOX_SMALL + N). The item's site has
+; three NOPs after the INT, the object's two (then "push eax"). EAX the number; the rest kept.
+RBOX_SMALL equ 4100
+box_pic:
+        push bp
+        mov bp, sp
+        push ds
+        push si
+        lds si, [bp + 2]            ; (the way back: the NOPs)
+        cmp byte [si + 2], 0x90
+        pop si
+        pop ds
+        pop bp
+        jne .object
+        movsx eax, word [es:bx + 0x0C]
+        jmp .look
+.object:
+        movzx eax, word [bp - 0x10]
+.look:  push si
+        push cx
+        xor si, si
+        mov cx, RBOX_TALL_COUNT
+.next:  cmp ax, [cs:rbox_tall + si]
+        je .small
+        add si, 2
+        loop .next
+        jmp .out
+.small: shr si, 1
+        movzx eax, si
+        add eax, RBOX_SMALL
+.out:   pop cx
+        pop si
+        iret
+rbox_tall dw 1050, 2036, 2075, 2078, 2087, 2236, 2238, 2239, 2308, 2312, 2313, 2314, 2320 ; (ravager.BOX_TALL)
+          dw 2321, 2322, 2323, 2325, 2326, 3531, 3734, 3898, 3899, 3900, 3901, 3923, 3931
+          dw 3992, 19903, 19904, 19906, 22496, 22498, 22510, 22512, 22570, 22572, 22670, 22674, 22676
+RBOX_TALL_COUNT equ ($ - rbox_tall) / 2
+section image
+box_pic_s:                          ; (its site's stub: BOX_PICS the tail's)
+        push word box_pic
+        jmp tail_site
 
 ; SZ_NUMBER: CX the number at SS:BX (its digits; 0 if none), BX past them. Others kept.
 sz_number:
@@ -17410,10 +17444,9 @@ sz_digits:
         inc di
         loop .put
         ret
-sz_draw   dd 0
 sz_dice   dw 0                      ; (the large dice: the count, then the sides)
 sz_bonus  dw 0
-sz_count  dw 0                      ; (the box lines drawn again, for a look in play)
+sz_count  dw 0                      ; (the box lines given their large dice, for a look in play)
 ; KIND_OF_TYPE: the sequel's item types' weapon kinds, as specialize.KINDS + 1 (0 none): long sword 1,
 ; club 2, dagger 3, short sword 4, mace 5, axe 6, great axe 7, pick 8, quarterstaff 9, polearm 10, gythka
 ; 11, cahulaks 12, chatkcha 13, bow 14, sling 15, staff sling 16, two-handed sword 17, lotulis 18, double

@@ -67,6 +67,15 @@ party starts full. And a level a kit empties but WIS fills (a Crusader cleric's 
 though the game casts there: such a level now has its line, in both games. Played
 (playtest/logs/2026-11-29-ravager-use-slots-start.md).
 
+**Fixed: a weapon's dice ran into the item box's INFO button** (branch `claude/item-box-dice-fit`, both games). In Wake
+of the Ravager a tall weapon picture (the gythkas, the two-handed weapons) pushed the box's text down a row, so a line
+like the Bone +1 Gythka's `2D4+1/1D10+1` sat on INFO's row and ran into it (Daaki's find). The sequel's box now shows
+those pictures 16 pixels at most, as Shattered Lands' does (DSCLOG2's `BOX_PICS`, the copies in the Loader's
+OBJEX.GFF), so the line has its own row again. And in both games a dice line that still lands on INFO's row and
+would reach the button is shortened to `2D4/1D10+1` (the same bonus on both dice), else to the weapon's own dice
+(DSCLOG's and DSCLOG2's `SIZE_PRE` now make the line before the game draws it; `SIZE_LINE`'s redraw is gone).
+Played in both games (playtest/logs/2026-11-29-item-box-dice.md).
+
 **Fixed: the sequel's thief skills line up** (branch `claude/ravager-thief-skill-column`). Wake of the Ravager's
 inventory drew PICK..CLMB 3 pixels below STR..CHR, and AGE close above STR: the game draws the abilities where
 Shattered Lands does (y 35h), not a row lower as DSCLOG2 assumed. Both now sit where SL's do (played, both games:

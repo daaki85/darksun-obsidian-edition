@@ -1045,7 +1045,12 @@ its lines ran out of the box and at the gythka's 22 its last row (`Hit -1`, a
 wand's charges) sat at the edge. DSCLOG's `BOX_PICS` (gamepatch `box_picture_item`,
 `box_picture_object`, always applied) has the box's picture routine (8C2F1h, the
 box's alone) load the copy (8C344h: an item's own picture number, +0Ch; 8C384h: its
-object's icon, which it then keeps in the item as it is). The inventory and the
+object's icon, which it then keeps in the item as it is). Wake of the Ravager's box is
+the same (99F3Ah), and its gythkas (23), two-handed weapons and the like put a weapon's
+damage line on the row its INFO button shares, where the line ran into it (2026-11-29):
+DSCLOG2's `BOX_PICS` (site 255, both places: 9A6A4h and 9A6E6h) loads the copies the
+Loader adds to its OBJEX.GFF (`ravager.BOX_TALL`, `BOX_SMALL` on, 4100-4138:
+`ravager.box_copies`, from the sequel's PLNR pictures too). The inventory and the
 ground draw the game's own (a dropped item lies there with its icon; the weapon
 specs' picker draws the Polearm 22 pixels, `weaponpages.POLEARM_FIT`). Its icons of the game's
 own magic items that stood still (`icons.SHINE`: the Parting Staff, the
