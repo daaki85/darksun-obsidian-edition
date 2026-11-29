@@ -84,6 +84,20 @@ The game's scripts and code, the unchanged game, DOSBox-X, and the recompiled pr
 - **The inventory's input** (for anyone trying a click there by hand): the game takes clicks from
   its queue of events, never INT 33h's position; what was tried is in [HISTORY.md](HISTORY.md#the-inventorys-input).
 
+- **The scenes' player** (logs/2026-11-29-splash-click.md): the intro and every scene are a
+  script run by an interpreter (91D..92221h, 128 opcodes through `cs:[bx+512h]` at 91F48h), which
+  calls the step's check (929F5h: one event from the game's queue; DSCLOG's CINE_STEP) after each
+  opcode; a 0 from an opcode or the check ends the scene. Its wait opcode (927A1h) counts BX of the
+  game's ticks and asks nothing between them, so the SSI logo's 5-second hold ignored a click and a
+  key until its end; DSCLOG's CINE_WAIT now makes each tick a step for the mouse. **The grey screen
+  after the logos are skipped** (about 5 s before the main menu, the stock game's too) is the music
+  changing: 1FB12h asks the music driver (35D1:265h) with 1388h (5000) when the song changes, and
+  the game waits in 3B440h (a loop on the timer's count) for the old song's fade. Finding where a
+  wait is: the freeze report's TICKS (`dsloader.freeze.ticks` on the live memory, DSCLOG's header by
+  its signature: works from the first logo, before the game's DS can be found); an overlay's
+  CS:IP is the overlay buffer's (DC60h and up), so match its bytes in DSUN.EXE with the relocated
+  segment words put back (less the load segment, 1A2h here).
+
 ## The unchanged game
 
 For a comparison with the game as it shipped (no DSCLOG, no Loader, no dice log;
@@ -155,6 +169,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   `dos/DSCLOG.EXE` into its `build/ds1o`; a branch with a newer helper needs
   `tools/build_mod.sh <this repo>/obsidian-edition` in the program's repository and its
   convergence runs first (a wrong helper shows as `no function at B....` in `$WORK/dsun.log`).
+- **Started by hand** (no Loader, no dice log: a quick look at the intro), run `dsun --game GAME --cd
+  MOD/dos` from the program's repository: it finds `build/ds1o` beside the current folder, and
+  says "cannot find build/ds1o" from anywhere else. Its first click is a click (DOSBox's only takes
+  the mouse, `autolock`), and its intro plays a second or so later than DOSBox's.
 - `shot.sh` grabs its window and scales it to 320x200 (there is no Ctrl+F5 capture). Its colours
   differ from DOSBox's by one (38 of 63 is 153, DOSBox says 154) and its picture is stretched to
   240 rows a row apart, so pixel checks go through `pixmatch.py` (within 3 a channel, a row up or
