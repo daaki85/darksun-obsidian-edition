@@ -163,3 +163,19 @@ picture 2306 Sandals (red)
 bb .. .. bb .. .. df df bb bb df df df df .. ..
 df d6 d9 d9 d9 da da dc dc df .. .. .. .. .. ..
 .. df df df df df df df df .. .. .. .. .. .. ..
+
+picture 3993 Net +1 (the game has no picture of it: ravobjects.PICTURELESS; Hold Person, its knots violet)
+.. .. .. .. cb d4 d4 06 d4 d4 cb .. .. .. ..
+.. .. .. dd d4 .. .. d4 .. .. d4 dd .. .. ..
+.. .. dd .. d4 .. .. d4 .. .. d4 .. dd .. ..
+.. cb d4 d4 07 d4 d4 cb d4 d4 08 d8 d8 cb ..
+.. d4 .. .. d4 .. .. d4 .. .. d8 .. .. d8 ..
+dd d4 .. .. d4 .. .. d4 .. .. d8 .. .. d8 dd
+d4 09 d4 d4 cb d4 d4 0a d8 d8 cb d8 d8 06 dd
+dd d4 .. .. d4 .. .. d8 .. .. d8 .. .. dd dd
+dd d4 .. .. d4 .. .. d8 .. .. d8 .. .. dd dd
+.. cb d4 d4 07 d8 d8 cb d8 d8 08 dd dd cb ..
+.. d4 .. .. d8 .. .. d8 .. .. dd .. .. dd ..
+.. .. dd .. d8 .. .. d8 .. .. dd .. dd .. ..
+.. .. .. d8 cb d8 d8 09 dd dd cb dd .. .. ..
+.. .. .. .. d8 dd dd dd dd dd dd .. .. .. ..

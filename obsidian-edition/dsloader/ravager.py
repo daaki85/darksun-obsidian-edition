@@ -2104,7 +2104,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
             new.update(shine)
             done.append("item_shine")
     if ravicons.SKIP not in skip:  # (after the shine: ravicons' magic items shine as it has them)
-        made = pictures(chunks) if pictures else ravicons.chunks(chunks)
+        seen = {**chunks, **{k: v for k, v in new.items() if k not in chunks}}  # (the pictures the mends added)
+        made = pictures(seen) if pictures else ravicons.chunks(seen)
         if made:
             new.update(made)
             done.append(ravicons.SKIP)

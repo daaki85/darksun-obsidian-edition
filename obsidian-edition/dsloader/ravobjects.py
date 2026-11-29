@@ -99,6 +99,35 @@ def crystal_rod_picture(chunks: gff.Chunks) -> gff.Chunks:
 
 
 
+# Four of the sequel's magic items have an item record but no OJFF, so no picture, like the crystal rod: the
+# Metal Dagger +1 and +2 (objects 731, 745: Magnolia carries the +2), Darts +1 (732) and the Net +1 (735: Helmine
+# carries two). Their plain objects (707, 703, 708) have none either: none of the game's people or places hold
+# them. Each is given an OJFF of its own (a copy of a picture object of its kind, ITS_LOOK, with a new picture
+# number) and that picture (BMP), first a copy of the look's; ravicons then draws it as the item should look:
+# Shattered Lands' metal dagger and the mod's Darts +1 with their shine (SWAPS), the net redrawn (REDRAWN).
+PICTURELESS = {731: (3990, 631), 745: (3991, 648), 732: (3992, 790), 735: (3993, 790)}  # object: (picture, its look)
+PICTURELESS_FIX = "pictureless_items"
+
+
+def pictureless_items(chunks: gff.Chunks) -> gff.Chunks:
+    """OJFF and BMP chunks for OBJEX.GFF's (CHUNKS) magic items with no picture (PICTURELESS); none for one that
+    has a picture, isn't the game's object, or whose look is missing, or a picture number already taken."""
+    from . import icons
+    out: gff.Chunks = {}
+    for obj, (picture, look) in PICTURELESS.items():
+        if ("OJFF", obj) in chunks or ("RDFF", obj) not in chunks or ("OJFF", look) not in chunks \
+                or ("BMP ", picture) in chunks:
+            continue
+        ojff = bytearray(chunks[("OJFF", look)])
+        shown = struct.unpack_from("<H", ojff, icons.OJFF_ICON)[0]
+        if ("BMP ", shown) not in chunks:
+            continue
+        struct.pack_into("<H", ojff, icons.OJFF_ICON, picture)
+        out[("OJFF", obj)] = bytes(ojff)
+        out[("BMP ", picture)] = chunks[("BMP ", shown)]
+    return out
+
+
 # The Sorrows' bags (Under Tyr, RGN045.GFF's ETAB 69; the Sorrows walkthrough's "a bag that is neither a bag nor
 # money", 2026-11-29): three of the region's ceramic bags on the ground (at 51,215, 505,1030 and 522,1488) are object
 # 3229, the maze's "bag of money" for Kaldumeir's head (GPL 100's use-with on -3206; type 9, a plain thing, as
@@ -129,7 +158,7 @@ REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, bes
 
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
 # there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
-# rod's picture
+# rod's picture, the four pictureless magic items'
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
-    (CRYSTAL_ROD_FIX, crystal_rod_picture))
+    (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items))

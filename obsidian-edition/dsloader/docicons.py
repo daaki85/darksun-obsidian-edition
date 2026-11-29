@@ -56,10 +56,11 @@ ICONS: Dict[str, int] = {
 
 # Wake of the Ravager's items, by the sequel's object (its OJFF's picture): its magic items (their own objects,
 # 600 on and 30000 on) and its plain weapons and chest armour (the picture its items show). Four of its items have
-# no picture in its data (the Metal Dagger +1 and +2, Darts +1 and the Net +1, objects 731, 745, 732, 735).
+# no picture in its data (the Metal Dagger +1 and +2, Darts +1 and the Net +1, objects 731, 745, 732, 735): the
+# Loader's copy gives them theirs (ravobjects.PICTURELESS), so their icons are drawn from that copy.
 RAV_ICONS: Dict[str, int] = {
     # magic weapons
-    "wotr-stone-dagger-plus1": 631, "wotr-stone-dagger-plus2": 648, "wotr-quarterstaff-plus1": 632, "wotr-quarterstaff-plus2": 646,
+    "wotr-stone-dagger-plus1": 631, "wotr-stone-dagger-plus2": 648, "wotr-metal-dagger-plus1": 731, "wotr-metal-dagger-plus2": 745, "wotr-darts-plus1": 732, "wotr-net-plus1": 735, "wotr-quarterstaff-plus1": 632, "wotr-quarterstaff-plus2": 646,
     "wotr-quarterstaff-plus3": 665, "wotr-staff-paralysis": 30017, "wotr-metal-longsword-plus1": 633,
     "wotr-metal-longsword-plus2": 650, "wotr-obsidian-longsword-plus2": 645, "wotr-els-drinker": 681,
     "wotr-life-stealer": 682, "wotr-jasmine": 683, "wotr-mace-plus1": 634, "wotr-mace-plus2": 647,

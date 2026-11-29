@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import dataitems, game, gamepatch, gff, icons, launch, npcitems, ravager, ravobjects, ravportraits, ravscripts, ravspells  # noqa: E402
+from dsloader import dataitems, game, gamepatch, gff, icons, launch, npcitems, ravager, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 
@@ -937,6 +937,23 @@ class GameFileTests(unittest.TestCase):
         self.assertIn(ravobjects.CRYSTAL_ROD_FIX, done)
         chunks = gff.read_gff(copy)
         self.assertEqual(chunks[("OJFF", ravobjects.CRYSTAL_ROD)], game_chunks[("OJFF", ravobjects.ROD_PICTURE)])
+
+    def test_pictureless_items(self):
+        """The Metal Dagger +1 and +2, Darts +1 and Net +1 have item records and no picture in the game; the copy
+        gives each an OJFF of its own showing a picture of its own (the net's redrawn), and none is shared."""
+        data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
+        game_chunks = gff.read_gff(data)
+        copy, done = ravager.objects_fixed(data)
+        self.assertIn(ravobjects.PICTURELESS_FIX, done)
+        chunks = gff.read_gff(copy)
+        for obj, (picture, look) in ravobjects.PICTURELESS.items():
+            self.assertIn(("RDFF", obj), game_chunks)
+            self.assertNotIn(("OJFF", obj), game_chunks)
+            self.assertNotIn(("BMP ", picture), game_chunks)
+            self.assertEqual(struct.unpack_from("<H", chunks[("OJFF", obj)], icons.OJFF_ICON)[0], picture)
+            self.assertIn(("BMP ", picture), chunks)
+        self.assertEqual(sequelicons.decode(chunks[("BMP ", 3993)]), ravicons.drawn()[3993])
+        self.assertNotIn(ravobjects.PICTURELESS_FIX, ravager.objects_fixed(data, {ravobjects.PICTURELESS_FIX})[1])
 
     def test_walkthrough_program_fixes(self):
         """The damage routine's halving branches as Shattered Lands' does (jnz: a spell all of the kinds
