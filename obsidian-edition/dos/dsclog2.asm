@@ -19983,9 +19983,8 @@ panel_tick:
 .off:   cmp byte [cs:panel_shown], 0
         je .ret
         mov byte [cs:panel_shown], 0
-        xor ax, ax
-        xor bx, bx
-        call panel_erase                ; (the view under it drawn again)
+        call view_again                 ; (the view under it drawn again, whole, as SL's: PANEL_ERASE's
+                                        ;   rectangle left the panel on screen till a scroll in DOSBox-X)
 .ret:   ret
 .on:    mov ax, [CAM_X]                 ; the view moved by the game's own scrolling: the screen
         xchg ax, [cs:panel_cx]          ;   copied, the panel too; that copy drawn over (AX, BX:
@@ -20008,9 +20007,7 @@ panel_tick:
         mov ax, [cs:panel_top]          ; smaller than it was: the view drawn again under it first
         cmp ax, [cs:panel_drawn]
         jbe .draw
-        xor ax, ax
-        xor bx, bx
-        call panel_erase
+        call view_again
         jmp .draw
 .old:   cmp byte [cs:panel_shown], 0
         je .draw
@@ -20147,25 +20144,6 @@ view_moved:
 .ret:   ret
 centre_busy    db 0
 centre_redraws dw 0
-
-; PANEL_ERASE: where the panel was last drawn, moved by AX, BX (a scroll's copy: 0, 0 for its own
-; place), drawn again by the game's rectangle routine (REDRAW_RECT); DS the game's; keeps all
-panel_erase:
-        pusha
-        mov si, ax
-        mov di, bx
-        mov ax, PANEL_X0
-        add ax, si
-        mov cx, PANEL_X0 + PANEL_W - 1
-        add cx, si
-        mov bx, [cs:panel_drawn]
-        add bx, di
-        mov dx, bx
-        add dx, [cs:panel_drawn_rows]
-        dec dx
-        call redraw_rect
-        popa
-        ret
 
 ; REDRAW_RECT: the view's rectangle AX x0, BX y0, CX x1, DX y1 (on screen) drawn again by the game's
 ; routine (REDRAW_SEG:REDRAW_OFF, page 1 and a flip, as the game's own call), kept on the screen,
