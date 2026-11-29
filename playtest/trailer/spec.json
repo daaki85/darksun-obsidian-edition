@@ -227,6 +227,23 @@
    ]
   },
   {
+   "note": "new weapons",
+   "kind": "game",
+   "src": "newweapons2.mkv",
+   "at": 1.6,
+   "dur": 7.8,
+   "speed": 1.5,
+   "caps": [
+    {
+     "lines": [
+      "The sequel's weapons, new in Shattered Lands:",
+      "lotulis, trikal, double spear, great sword, javelin, darts."
+     ],
+     "pos": "bottom"
+    }
+   ]
+  },
+  {
    "note": "split walk",
    "kind": "split",
    "a": "stock_pens_walk.mkv",
@@ -309,6 +326,70 @@
    ]
   },
   {
+   "note": "pickpocket",
+   "kind": "game",
+   "src": "pocket2.mkv",
+   "at": 3.6,
+   "dur": 7.0,
+   "caps": [
+    {
+     "lines": [
+      "Pick pockets. Here, Kurzak's sword, unnoticed."
+     ],
+     "pos": "bottom"
+    }
+   ]
+  },
+  {
+   "note": "backstab",
+   "kind": "game",
+   "src": "backstab.mkv",
+   "at": 7.4,
+   "dur": 3.6,
+   "crop": [
+    120,
+    90,
+    160,
+    120
+   ],
+   "caps": [
+    {
+     "lines": [
+      "Hide in shadows, then backstab. The odds first."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "haste cast",
+   "kind": "game",
+   "src": "haste3.mkv",
+   "at": 12.0,
+   "dur": 6.0,
+   "caps": [
+    {
+     "lines": [
+      "Haste ages each target a year, as in AD&D."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "haste age",
+   "kind": "game",
+   "src": "haste_after.mkv",
+   "at": 1.6,
+   "dur": 2.8,
+   "crop": [
+    160,
+    0,
+    160,
+    120
+   ]
+  },
+  {
    "note": "rav fight 2",
    "kind": "game",
    "src": "rav_ambush.mkv",
@@ -373,12 +454,36 @@
    ]
   },
   {
+   "note": "sl items",
    "kind": "game",
-   "src": "rav_slparty.mkv",
-   "at": 104,
-   "dur": 3.5,
-   "rav": true,
-   "note": "SL party in Tyr"
+   "src": "sl_items2.mkv",
+   "at": 1.0,
+   "dur": 9.0,
+   "speed": 1.5,
+   "caps": [
+    {
+     "lines": [
+      "Items SSI's own transfer turned into coins or lesser things..."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "rav split items",
+   "kind": "split",
+   "a": "rav_stock_items.mkv",
+   "at_a": 1.0,
+   "b": "rav_mod_items.mkv",
+   "at_b": 1.0,
+   "dur": 7.0,
+   "caps": [
+    {
+     "lines": [
+      "...now cross into the sequel as themselves."
+     ]
+    }
+   ]
   },
   {
    "note": "bug list",

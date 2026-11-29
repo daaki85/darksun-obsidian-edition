@@ -114,6 +114,37 @@ Lands figures hardly shown, scenes that didn't show their feature well.
   (the crosses off, then on: the log says each); L twice (the panel away about 3.5 s). Then `toturn.sh 3`,
   `panel.sh hide`, Whirlwind on the beetle at the left (32,120) clear of the party (`whirl2`).
 
+## v6: items across, new weapons, thieves and Haste (same day)
+
+- **The sequel's weapons at creation** (`newweapons2`): `kitbegin.sh`'s first steps (a human fighter, NEW, DONE)
+  bring the weapon window; `click.py X Y none` on the new kinds names each (the two-hand sword 211,100, lotulis
+  245,100, double spear 75,134, trikal 109,134, javelin 143,134, darts 177,134). A fighter can't take the trikal
+  or the double spear (gladiators only): a click on them does nothing. The lotulis took (`starts with a plain
+  stone lotulis`).
+- **Items SSI's transfer turned into coins** (the walkthrough's import list: Hornblade, Drake Armor, Shimmer
+  Armor, Drake Shield, Storm Ring, Iron Necklace, a Necklace; Draketooth a wooden Longsword, the Belt of Might a
+  leather chest piece): a copy of `trap-user` with the nine records of Lex's backpack (items 243, 244, 242, 241,
+  293, 2, 8, 21, 104 of SAVE 7) made those objects (`worldgear.game_object_item`, the link, flags and slot kept,
+  as `setitem.py` does), in the work folder only (an edited save: never in `saves/`). Loaded in Shattered Lands,
+  the pointer on each pack cell names it in the bar (`sl_items2`). `python -m dsloader.ravtransfer SAVE
+  $WORK/rav` (no SL folder: CHARTRAN's way, every one a money bag) and the plain game: COINS, WOODEN LONGSWORD,
+  LEATHER ARMOR (`rav_stock_items`); the roster put back, `ravtransfer.transfer` and `RAV_LOADER=1`: each item as
+  itself (`rav_mod_items`). Both sweeps hover the same twelve cells on the same clock (`ravclick.py X Y none`,
+  x 192/213, y 25-117), so the split lines up. Put the roster (and `dos/RAVITEMS.GFF`) back after.
+- **The sequel's title menu with the Loader**: `ravclick.py`'s first move there didn't take (the pointer read
+  stayed 158,99) and a click started the game instead; **C** on the menu opens CREATE CHARACTERS.
+- **Picking a pocket** (`pocket2`): `pens-after-scar`, the walk to Kurzak (ROUTE above), `pocket.sh 108 108
+  Kurzak` until a success (the second: "Cilla lifts a metal short sword from Kurzak unnoticed", 200 XP).
+- **Haste's aging** (`haste3`, `haste_after`): a new game's arena fight. A caster hit before its turn has its
+  icons crossed ("YOU WERE HIT"): Cilla couldn't, so `spellsetup.py 2=9 29` and `toturn.sh 2` for Cermak; I (AGE
+  18), U, LEVEL to 3, Haste with a slow press (a quick click didn't take), a click on Cermak (144,104): one cast
+  hastes all four, each a system shock and a year (the panel: "Cilla ages 1 year (Haste): now 24"); the
+  inventory then shows Cermak at 19.
+- **The backstab** is the playthrough thread's `sl-skull-temple-backstab.mkv` (Cenna, the Skull Temple),
+  cropped close.
+- Music: v5's bed to 120 s, then RES 12 again from 10 s crossfaded in (5 s), faded out over the last 5 s.
+  Each segment comes out 4 frames short (14 of them): the chapters run about a second early by the end.
+
 ## Water
 
 No new area reached.
