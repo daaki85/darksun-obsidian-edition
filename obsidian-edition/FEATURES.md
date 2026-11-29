@@ -1411,7 +1411,7 @@ palette would turn the outfits' browns grey and their plums magenta).
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#what-the-party-wears)
 (and where the picture store can't be reached, on Dark Sun Recompiled).
 
-**In Wake of the Ravager:** the class outfits, on the map, in a fight and on the small figures; not yet the worn gear over them, nor a second member with the same figure ([the sequel's gaps](RAVAGER.md#not-in-the-sequel-yet)).
+**In Wake of the Ravager:** the class outfits, on the map, in a fight and on the small figures, and the worn gear over them as here (weapons, shields, armour, helms, cloaks, boots and belts, magic gear glinting in its icon's colour); not yet a second member with the same figure ([the sequel's gaps](RAVAGER.md#not-in-the-sequel-yet)).
 
 ### Shadows
 
