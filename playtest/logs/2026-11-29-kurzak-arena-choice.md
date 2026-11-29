@@ -36,6 +36,13 @@ that in place of flag 512.
 7. Reloaded, steps 1-3, with number 137 set to 1 first (as if Mirlon's reply had been given
    before), **reply 1**: 137 -> 0, and Kurzak's "So, you're ready for another fight..." (91 = 9).
 
+8. **Mirlon coming along** (the coordinator's ask): reloaded, steps 1-2 with flag 498 set too
+   (Mirlon following; the run's `FLAGS=498=1`), number 137 at 0. The door's menu offers only "Let me
+   in! Mirlon sent me." and "Ah, nothing." ([picture](img/2026-11-29-pens-door-mirlon-along.png)):
+   the game hides the fight replies while he follows. Reply 1, Mirlon's: 137 -> 1, "I'm on my way,
+   slave!", then "Come on then, don't stand around." (91 = 12, 13 = 2): the way to Pehtucl, as the
+   game's. (Flag 498 alone would take that way too: Kurzak's test keeps it.)
+
 **Result.** Only "Mirlon sent me" opens the way to Pehtucl; asking Kurzak for a fight takes the
 party to the arena, and the Mirlon deal (flag 512) stays for a later knock.
 
