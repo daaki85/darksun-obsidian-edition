@@ -1329,6 +1329,25 @@ gathering routine (6A823h, overlay stub 46BD:0025); its caller ([BP+2], [BP+4]) 
 (18C9:21C6h and 18C9:31A9h) from the 6 key (18C9:0ED6h). SPREAD_TICK calls the 5 key's routine through its
 stub, 46BD:002Ah, with the fight state's +19h (segment 3C10h) 0.
 
+**Members kept off a creature's feet** (both games; [the bug](GAME-BUGS.md#pictures-and-memory)). Out of a
+fight the routine moving the map's creatures (in SL's DSUN.EXE file, 206C5h and 20CDFh: its start's
+`mov di,[bp+6]` and its loop's end, `cmp si,4 / jge`) walks each member to a square worked out from the
+leader's by its facing; a taken square (tile byte 40h, map far pointer `DS:556h`) sends the member to the
+leader's square instead, to walk up and stop where its way ends. A creature standing where squares meet
+(Reyhan in the Roost at (1728, 1394)) gives 40h only to the square its feet are in, so a member could rest on
+the squares beside it, drawn into it. `FORMATION_IN` (site `NS_IMAGE+139`, over the `mov di,[bp+6]`) gives
+40h to every square whose middle is under 16 pixels from the feet of a creature within 8 squares of the leader
+(a thing 4 and on, drawn, not hidden or mid-step, its draw entry's flag 4; never the leader's own square),
+noting each; `FORMATION_OUT` (`NS_IMAGE+140`, over the loop's end, run once its last thing is done) takes them
+off again, so nothing else (a creature's own walk, a fight, a save) sees them. `FORMATION_SITE`
+(`NS_IMAGE+138`, over `mov word [1F8h],1` once a member's goal is chosen, 20C8Ch) gives a member the game
+sends to the leader's square the square round the leader nearest it that is free and no other member's goal
+(sides before corners), and skips the goal's setting when that is the goal it has already, so it doesn't step
+to and fro. The routines are `shared_routines.inc`'s SHARED_formation_marks. In Wake of the Ravager the same
+routine: `formation_in` 23F82h, `formation_out` 245A9h, `formation_room` over `mov byte [442h],1` at 24557h,
+DSCLOG2 sites 105 to 107 (the tail's); its things at `DS:67BBh`, 25h bytes each, the tiles' pointer `DS:538h`.
+A leader the player walks onto someone's feet still stands there: only the members' squares are chosen.
+
 ## The view in fights
 
 ([In the features page](FEATURES.md#the-view-in-fights).)
