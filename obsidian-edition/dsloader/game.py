@@ -1164,6 +1164,7 @@ HUMAN, THRI_KREEN = 1, 8
 THIEF_SKILLS = ("pick pockets", "open locks", "find/remove traps", "move silently", "hide in shadows",
                 "hear noise", "climb walls", "read languages")
 READ_LANGUAGES = 7  # (a Shinobi reads a scroll with it: intlearn.py)
+CLIMB_WALLS = 6
 # the ones shown: those the game ever rolls (no script asks for the other three), and move
 # silently, which the Loader rolls when a pocket isn't picked (pickpocket.py)
 ROLLED_SKILLS = (0, 1, 2, 3, 5, 6)
@@ -2188,12 +2189,23 @@ class GameData:
         if skill not in (3, 4):
             return chance
         slot, elven, best, bonus = (CLOAK_SLOT, ELVEN_CLOAK_TYPE, stealth.ELVEN_HIDE_OUT, stealth.CLOAK_HIDE) \
-            if skill == 4 else (FOOT, ELVEN_BOOTS_TYPE, stealth.ELVEN_QUIET, stealth.BOOTS_QUIET)
+            if skill == 4 else (FOOT, ELVEN_BOOTS_TYPE, stealth.ELVEN_QUIET, self.boots_quiet(creature))
         if stealth.wears(self, creature, elven, slot):
             return max(chance, best)
         if self.belt and any(item[ITEM_SLOT] == slot for _, item, _ in self._worn(creature)):
             return max(chance, min(stealth.MOST, chance + bonus))
         return chance
+
+    def boots_quiet(self, creature: int) -> int:
+        """What the boots a character wears add to moving silently (stealth.BOOTS_QUIET; the sequel's own Boots
+        more: RavGameData's)."""
+        from . import stealth
+        return stealth.BOOTS_QUIET
+
+    def climb_gear(self, creature: int) -> int:
+        """What a character's gear adds to climbing walls: nothing in Shattered Lands (the sequel's Gloves +3:
+        RavGameData's)."""
+        return 0
 
     def ranger_skill_now(self, creature: int, skill: int, gear: bool = True) -> Optional[int]:
         """A ranger's chance as it stands, to no more than THIEF_MOST: effects that rule hiding out
@@ -2245,6 +2257,8 @@ class GameData:
             chance = sum(n for _, n in parts) - (table[skill] if penalty and len(table) == 8 else 0)
             if belt and skill in BELT_SKILLS:
                 chance += BELT_BONUS
+            if skill == CLIMB_WALLS:
+                chance += self.climb_gear(creature)
             outdoors = self.outdoors(creature) if kits.SCOUT in kids else False
             for kid in kids:  # (an Assassin's, a Swashbuckler's...: no less than 0, as DSCLOG's PROBE_BELT)
                 if kits.thief_skill(kid, skill, outdoors):

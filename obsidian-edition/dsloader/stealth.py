@@ -226,7 +226,7 @@ def turn(gd: GameData, combatant: int, roll: Callable[[], int], gear: bool = Tru
         boots = " (Boots of Elvenkind)"
         quiet = max(quiet, ELVEN_QUIET)
     else:
-        extra, note = worn_bonus(gd, creature, game.FOOT, BOOTS_QUIET, "boots") if gear else (0, "")
+        extra, note = worn_bonus(gd, creature, game.FOOT, gd.boots_quiet(creature), "boots") if gear else (0, "")
         boots = f" ({quiet}{note})" if extra else ""
         quiet = max(quiet, min(MOST, quiet + extra))
     if kits.SWASHBUCKLER in gd.kit_ids(creature):

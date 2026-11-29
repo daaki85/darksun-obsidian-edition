@@ -1029,6 +1029,21 @@ class RavGameData(game.GameData):
         in armour)."""
         return bool(self.rules & game.RULE_RESTRICT) and super().no_spells(creature)
 
+    def boots_quiet(self, creature: int) -> int:
+        """SL's, but the sequel's own Boots (the power ravager.RANGER_BOOTS_POWER, worn on the feet) add
+        ravager.RANGER_QUIET (DSCLOG2's THIEF GEAR, the user's)."""
+        if any(item[game.ITEM_SLOT] == game.FOOT and game.item_power(item) == ravager.RANGER_BOOTS_POWER
+               for _, item, _ in self._worn(creature)):
+            return ravager.RANGER_QUIET
+        return super().boots_quiet(creature)
+
+    def climb_gear(self, creature: int) -> int:
+        """The sequel's Gloves +3 (ravager.GLOVES_TYPE) held in a hand: ravager.GLOVES_CLIMB (DSCLOG2's THIEF GEAR)."""
+        hands = (game.EQUIP_SLOTS.index("right hand"), game.EQUIP_SLOTS.index("left hand"))
+        return ravager.GLOVES_CLIMB if any(
+            item[game.ITEM_SLOT] in hands and struct.unpack_from("<H", item, game.ITEM_TYPE)[0] == ravager.GLOVES_TYPE
+            for _, item, _ in self._worn(creature)) else 0
+
     def thief_heavy(self, creature: int) -> bool:
         """SL's, with class restrictions on (DSCLOG2's BELT_SITE and THIEF_REAR: no thief skills or
         backstab in armour that isn't light)."""

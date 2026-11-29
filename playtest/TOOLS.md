@@ -140,6 +140,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravhold.sh [FOLDER]` | a real Hold Person in Wake of the Ravager's first fight (the Draxans' ambush in Tyr), for the held-target rule (DSCLOG2's HELD_HIT, HELD_DAMAGE): ravstart.sh FOLDER (default $WORK/rav; |
 | `ravinvfig.py [FIG C1 C2 C3 [RACE]]` | Wake of the Ravager: the creature named $WHO (default Thy, a name's start) its figure (+10h: 0 human man ... |
 | `ravitems.py N... [--worn]` | Wake of the Ravager's combatant N's items, as its helper reads them: the item number, type, worn slot (+13h), plus (+16h), power (the word at +10h) and the type's material (+4), flags (+0) and armour byte (+0Bh). |
+| `ravitemset.py ITEM TYPE SLOT POWER ...` | a test edit (never saved) of Wake of the Ravager's item ITEM: its type (+0Ah), worn slot (+13h) and power word (+10h; |
 | `ravjump.py REGION COL ROW` | a jump for a test to any region of Wake of the Ravager, the way the game itself moves the party there: Reyhan's talk in the Harbinger's Roost (GPL 140, the part a talk runs, from +45) made the script command 5Eh... |
 | `ravkeys.py` | R, F10 and Alt in the running sequel ($WORK/rav.pid): DSCLOG2's words for them and the game's. |
 | `ravkits.py` | the kits in the running sequel ($WORK/rav.pid; |
