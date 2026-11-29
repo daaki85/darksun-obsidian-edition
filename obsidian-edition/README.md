@@ -297,7 +297,8 @@ It reads the game's data from the GOG folder and the mod's `dos` folder, and kee
 don't apply to it. Double-clicked on its own, in or beside this folder, its picker's buttons marked
 OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader play`, with no window
 of its own, naming the program with `--recompiled`: that start is the program's whatever engine is
-chosen on the Options tab), so kits, the rules, the outfits and shadows on the map, the dust and
+chosen on the Options tab; a Loader window opened that way has the tab's engine choices greyed, with a line
+saying its games, both of them, start on Dark Sun Recompiled), so kits, the rules, the outfits and shadows on the map, the dust and
 the middle button's scrolling are all on, as through **Play**. Started without the Loader the
 program would have only the mod's files.
 
