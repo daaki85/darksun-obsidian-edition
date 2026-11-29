@@ -192,10 +192,12 @@ look_off   dw look_text         ; +156 offset of LOOK_TEXT: up to 3 short lines 
 look_full_off dw look_full      ; +158 offset of LOOK_FULL in the tail (+1834's): the whole description, shown in the dialogue
                                 ;      window as the Look box closes (UNLOOK), written by the Loader
 look_on    dw 0                 ; +160 the Loader sets 1 to have monsters described
-        times 164 - ($ - hdr) db 0  ; (DSCLOG's fields +162 to +163: none of them here yet, zero)
+stats_off  dw rstats            ; +162 offset of STATS in the tail (+1834's): the Loader's THAC0, saves and thief
+                                ;      skills as they stand, STATS_SIZE bytes a party member (RS_ENTRY)
 stats_stamp dw 0                ; +164 the BIOS timer when the Loader last passed (RavDiceLog): older
-                                ;      than STATS_FRESH, the panel is taken off
-        times 170 - ($ - hdr) db 0  ; (DSCLOG's fields +166 to +169: none of them here yet, zero)
+                                ;      than STATS_FRESH, the panel is taken off (and STATS not read)
+stats_req  dw 0                 ; +166 counted up when a screen is about to show STATS (RS_SYNC) ...
+stats_reply dw 0                ; +168 ... and set to it by the Loader once STATS are up to date
 rules      dw 0                 ; +170 the rule changes the Loader turns on, as DSCLOG's (RULE_HP_BEST, ...;
                                 ;      the Loader writes only the ported ones: ravager.RULES_PORTED)
         times 196 - ($ - hdr) db 0  ; (DSCLOG's fields +172 to +195: none of them here yet, zero)
@@ -1185,8 +1187,8 @@ probe_save:
         retf 2
 
 ; INT VEC_AC replaces "mov ax,[bp-4] / add ax,[bp-6]" (6 bytes) at the AC function's end (5D6E6h):
-; the AC the attack uses recorded, kind 2 (DSCLOG's PROBE_AC without its features' changes, which
-; aren't ported yet, but for the kits': KIT_AC), and left in AX as the game's code would.
+; the AC the attack uses recorded, kind 2 (DSCLOG's PROBE_AC; its features' changes are other sites' here:
+; the kits' KIT_AC, the helms' and the protection items'), and left in AX as the game's code would.
 probe_ac:
         sti
         push si
@@ -2336,6 +2338,9 @@ ms_spend_s:
 dv_kill_s:
         push word dv_kill
         jmp tail_site
+rs_weapon_s:                            ; (a weapon's THAC0 on its lines: RS_WEAPON, the tail's)
+        push word rs_weapon
+        jmp tail_site
 formation_s:                            ; (the party walking in formation: FORMATION_SITE, FORMATION_IN, FORMATION_OUT,
         push word formation_site        ;   the tail's)
         jmp tail_site
@@ -2768,8 +2773,8 @@ ib_charges_num  db '000000', 0          ; (a space, then the number, or the numb
 ; DS:19C5h: its entity +0Eh, race +12h, classes +1Bh, levels +1Eh, saves +31h-35h; creatures 31h bytes
 ; at DS:19C9h: THAC0 +16h, DEX +1Ah), the character's number at +0B44h, the DEX tables (DS:084Ch, 0866h),
 ; the thief tables (load + 449Bh:0, two more race rows: DEX limits at A0h, A8h, B0h); and the numbers are the
-; sheet's and the game's tables' with what's worn (THIEF GEAR's TH_GEAR: SL's numbers from the Loader's STATS; its
-; kits', effects' and a ranger's stealth aren't ported); and with
+; Loader's STATS as they stand, as SL's (THE LOADER'S STATS: RS_CHAR, RS_THIEF, a ranger's two skills RS_RANGER), or
+; with the Loader silent the sheet's and the game's tables' with what's worn (THIEF GEAR's TH_GEAR); and with
 ; ages the age in the row between the saves and STR, from the sheet (RULE_HI_AGING, below).
 IV_DRAW     equ -0x99           ; (from the patch) "lcall SEG:OFF" operand: the text routine
 IV_WHO      equ -0x8B           ; (from the patch) "mov ax,0370h" operand: the character number's selector
@@ -2841,6 +2846,8 @@ probe_char:
         mov [cs:c_vals + 1], eax
         mov al, [es:si + SHEET_SAVES + 4]
         mov [cs:c_vals + 5], al
+        push word rs_char       ; (or the Loader's, as they stand: RS_CHAR, the tail's)
+        call tail_call
         mov bx, c_cells_top
         mov byte [cs:c_signed], 1  ; (THAC0 can be below 0)
         mov cx, 6
@@ -2862,6 +2869,8 @@ probe_char:
         inc cx
         cmp cx, 3
         jb .cls
+        push word rs_ranger     ; (no thief levels: a ranger's move silently and hide in shadows, the
+        call tail_call          ;   Loader's: RS_RANGER, the tail's)
         jmp .react
 .thief: mov al, [es:si + bx + 3]  ; the thief level (levels follow the classes)
         call c_thief
@@ -3002,6 +3011,8 @@ c_thief:
         mov al, [cs:c_vals + 6] ; pick pockets, open locks, find traps, move silently, hide in
         mov [cs:c_vals + 5], al ; shadows and climb walls (not hear noise nor read languages)
         call th_gear            ; (what the thief wears: THIEF GEAR)
+        push word rs_thief      ; (or the Loader's, with the kits and effects too: RS_THIEF, the tail's)
+        call tail_call
         mov bx, c_cells_thief
         mov cx, 6
         mov byte [cs:c_signed], 0
@@ -3825,8 +3836,8 @@ w_flips db 0
 ; code at the same distances: the text routine's far address (-1A9h from the patch), the segment of the
 ; panel's window handle (-1B4h) and the selected character's segment (-19Bh: the number at +0B44h,
 ; as PROBE_CHAR's). What differs from DSCLOG's: the sequel's records (PROBE_CHAR's), the movement at
-; the creature's +13h (SL's +1Bh); the numbers the sheet's (no Loader's STATS, and no GEAR_WAIT: the
-; sequel's creation screen gets none of the Loader's gear).
+; the creature's +13h (SL's +1Bh); the THAC0 and saves the Loader's STATS (RS_VIEW), or the sheet's with the Loader
+; silent; no GEAR_WAIT (the sequel's creation screen gets none of the Loader's gear).
 CH_DRAW   equ -0x1A9            ; (from the patch) "lcall SEG:OFF" operand: the text routine
 CH_WIN    equ -0x1B4            ; (from the patch) "mov ax,04E0h" operand: the window's far pointer's segment
 CH_WHO    equ -0x19B            ; (from the patch) "mov ax,0370h" operand: the character number's selector
@@ -3868,6 +3879,8 @@ probe_view:
         mov al, [fs:di + CREATURE_MOVE]
         mov [cs:v_move_val], al
         mov al, [fs:di + CREATURE_THAC0]
+        push word rs_view       ; (or the Loader's THAC0 and saves, as they stand: RS_VIEW, the tail's)
+        call tail_call
         mov di, v_thac0 + 7
         call c_itoa_s
         mov byte [cs:di], 0
@@ -3942,6 +3955,260 @@ v_saves  dw .ppd, 0x3A, .rsw, 0x3A, .pp, 0x41, .bw, 0x41, .sp, 0x48
 .pp      db 'PP  00 ', 0
 .bw      db 'BW  00 ', 0
 .sp      db 'SP  00 ', 0
+
+; ---- THE LOADER'S STATS: DSCLOG's STATS, STATS_SYNC and STATS_FOR (2026-11-29) ----
+; The inventory panel (PROBE_CHAR) and View Character (PROBE_VIEW) show THAC0 and the saves as they stand, as
+; Shattered Lands' do: with the weapon in hand, what's worn and the spells on the character (the Loader's
+; game.weapon_hits and saves_now, ravlog.RavDiceLog._write_stats_now), and a thief's skills with its kit and effects
+; too, a ranger's move silently and hide in shadows (the stealth rule's) in the thief's places. The Loader keeps
+; STATS in the tail (the header's +162); before a screen's lines are drawn, RS_SYNC asks it for them fresh
+; (+166, +168) and waits half a second at most; with the Loader silent for STATS_FRESH, the sheet's numbers and the
+; tables' are drawn, as before. An entry is SL's STATS' first STATS_SIZE bytes (DSCLOG's layout: +0 1 in use, +1
+; the base THAC0, +2 the five saves as the d20 needed now, +8 three words the weapons ready, +14 the
+; THAC0 with each, +17 1 a thief, STATS_RANGER a ranger, +18 the six skills the panel shows). Kept in the tail
+; (TAIL CODE: CS the tail's, GS the segment's), reached by TAIL_CALL: the segment's room.
+STATS_SIZE   equ 24
+STATS_WAIT   equ 9                      ; BIOS ticks (half a second): the longest a screen waits for fresh STATS
+STATS_RANGER equ 2
+section tailz
+rstats times 4 * STATS_SIZE db 0        ; (STATS: the Loader's, a row a party member)
+section tail
+rs_sync_at dw 0
+; RS_CHAR (PROBE_CHAR's): C_VALS' THAC0 and five saves (+0 to +5) the Loader's for C_WHO. Registers kept.
+rs_char:
+        pushad
+        push gs
+        call seg_gs
+        mov bx, [gs:c_who]
+        call rs_entry
+        jc .out
+        mov eax, [cs:bx + 1]
+        mov [gs:c_vals], eax
+        mov ax, [cs:bx + 5]
+        mov [gs:c_vals + 4], ax
+.out:   pop gs
+        popad
+        ret
+; RS_VIEW (PROBE_VIEW's): AL the THAC0 and C_VALS' five saves (+0 to +4) the Loader's for C_WHO. Others kept.
+rs_view:
+        push bx
+        push gs
+        call seg_gs
+        mov bx, [gs:c_who]
+        call rs_entry
+        jc .out
+        push eax
+        mov eax, [cs:bx + 2]
+        mov [gs:c_vals], eax
+        mov al, [cs:bx + 6]
+        mov [gs:c_vals + 4], al
+        pop eax
+        mov al, [cs:bx + 1]
+.out:   pop gs
+        pop bx
+        ret
+; RS_THIEF (C_THIEF's, after TH_GEAR): C_VALS' six thief skills the Loader's for C_WHO, with the kits and
+; effects (game.thief_skills_now). Registers kept.
+rs_thief:
+        pushad
+        push gs
+        call seg_gs
+        mov bx, [gs:c_who]
+        call rs_entry
+        jc .out
+        cmp byte [cs:bx + 17], 0
+        je .out
+        mov eax, [cs:bx + 18]
+        mov [gs:c_vals], eax
+        mov ax, [cs:bx + 22]
+        mov [gs:c_vals + 4], ax
+.out:   pop gs
+        popad
+        ret
+; RS_RANGER (PROBE_CHAR's, no thief levels): a ranger's move silently and hide in shadows, the Loader's (the
+; stealth rule's, with what it wears: game.ranger_skills_now), in the thief's places. Registers kept.
+rs_ranger:
+        pushad
+        push gs
+        call seg_gs
+        mov bx, [gs:c_who]
+        call rs_entry
+        jc .out
+        cmp byte [cs:bx + 17], STATS_RANGER
+        jne .out
+        mov ax, [cs:bx + 18 + 3]
+        mov [gs:c_vals], ax
+        mov byte [gs:c_signed], 0
+        mov bx, c_cells_thief + 3 * 8
+        mov cx, 2
+        push word c_cells
+        call seg_call
+.out:   pop gs
+        popad
+        ret
+; RS_ENTRY: BX a party member (0-3): CF clear and CS:BX its STATS entry, brought up to date first (RS_SYNC); CF
+; set (BX lost) when the Loader keeps none (silent for STATS_FRESH, or the entry not in use). Others kept.
+rs_entry:
+        cmp bx, 3
+        ja .no
+        push word loader_fresh
+        call seg_call
+        jne .no
+        call rs_sync
+        imul bx, bx, STATS_SIZE
+        add bx, rstats
+        cmp byte [cs:bx], 0
+        je .no
+        clc
+        ret
+.no:    stc
+        ret
+; RS_SYNC: a screen is being drawn: the Loader asked to bring STATS up to date (an item just put on) and waited
+; for, once for all the screen's lines (not again within 2 timer ticks): DSCLOG's STATS_SYNC. The game stands
+; still meanwhile, so what's drawn is its state; the wait ends after STATS_WAIT BIOS ticks, or two changes of the
+; real-time clock's second (RTC_BEGIN, RTC_WAITED: the BIOS clock can stand still). Registers kept.
+rs_sync:
+        push ax
+        push dx
+        push es
+        push gs
+        call seg_gs
+        xor ax, ax
+        mov es, ax
+        mov dx, [es:0x46C]
+        mov ax, dx
+        sub ax, [cs:rs_sync_at]
+        cmp ax, 2
+        jb .out                 ; (this screen's already)
+        inc word [gs:stats_req]
+        push word rtc_begin
+        call seg_call
+.wait:  mov ax, [gs:stats_reply]
+        cmp ax, [gs:stats_req]
+        je .done
+        mov ax, [es:0x46C]
+        sub ax, dx
+        cmp ax, STATS_WAIT
+        jae .done
+        push word rtc_waited
+        call seg_call
+        jnc .wait
+.done:  mov ax, [es:0x46C]
+        mov [cs:rs_sync_at], ax
+.out:   pop gs
+        pop es
+        pop dx
+        pop ax
+        ret
+; RS_WEAPON (site 104, RS_WEAPON_S): DSCLOG's PROBE_WEAPON. SITE replaces "add sp,12h" (7AE9Bh, SL's "add sp,10h"
+; at 7276Eh: the sequel's routine is SL's with one more word for the line routine) straight after the routine that
+; lists a creature's weapons (on the inventory screen, and in the Look box) has drawn one: its name, then its damage,
+; AX lines from y = [BP+0Eh]. Does the add, then puts the THAC0 the Loader worked out for that weapon (STATS' +14,
+; by its item at +8) at the right of its last line, "T15"; for the arrows (or stones) the missile weapon's. The
+; frame is SL's: the creature (its combatant: the party's 0-3) at [BP+0Ah], the list's entry [BP-2] (10 bytes each
+; from [BP-330h], the item first), the window [BP+6], the colours [BP+10h], [BP+12h]; the line routine's far address
+; at the same distance from the patch, 2 more (RW_DRAW).
+RW_DRAW    equ 0x7AF80 - 0x7AE9B        ; (from the patch) "lcall SEG:OFF" operand: the routine that draws the lines
+RW_X       equ 0x12A                    ; (window coordinates: the lines start at 0ECh)
+RW_AMMO    equ 1                        ; (the slots: arrows, the missile weapon; ITEM_SLOT_AT)
+RW_MISSILE equ 2
+rw_ip    dw 0
+rw_cs    dw 0
+rw_fl    dw 0
+rw_lines dw 0
+rw_draw  dd 0
+rw_count dw 0                           ; (lines given a THAC0: a look in play)
+rs_weapon:
+        pop word [cs:rw_ip]
+        pop word [cs:rw_cs]
+        pop word [cs:rw_fl]
+        add sp, 0x12            ; the replaced instruction
+        sti
+        pushad
+        push es
+        push gs
+        call seg_gs
+        or ax, ax
+        jz .done
+        mov [cs:rw_lines], ax
+        mov bx, [bp + 0x0A]     ; the creature
+        call rs_entry
+        jc .done
+        mov si, [bp - 2]        ; the entry of the item list the weapon came from
+        imul si, si, 10
+        mov dx, [bp + si - 0x330]  ; its item number
+        xor cx, cx
+.find:  mov di, cx
+        shl di, 1
+        cmp [cs:bx + di + 8], dx
+        je .found
+        inc cx
+        cmp cx, 3
+        jb .find
+        mov ax, RW_AMMO         ; (the game lists the ammunition a missile weapon shoots, its arrows:
+        call rw_slot            ;   the THAC0 is the missile weapon's)
+        jne .done
+        xor cx, cx
+.missile:
+        mov di, cx
+        shl di, 1
+        mov dx, [cs:bx + di + 8]
+        mov ax, RW_MISSILE
+        call rw_slot
+        je .found
+        inc cx
+        cmp cx, 3
+        jb .missile
+        jmp .done
+.found: mov di, cx
+        mov al, [cs:bx + di + 14]
+        mov byte [gs:c_num], 'T'
+        mov di, c_num + 1
+        push word c_itoa_s
+        call seg_call
+        mov es, [cs:rw_cs]
+        mov di, [cs:rw_ip]
+        mov eax, [es:di - 3 + RW_DRAW]
+        mov [cs:rw_draw], eax
+        mov ax, [cs:rw_lines]
+        dec ax
+        imul ax, ax, 7
+        add ax, [bp + 0x0E]     ; the weapon's last line
+        push word [bp + 0x12]   ; the colours, as the routine draws its lines
+        push word [bp + 0x10]
+        push ax
+        push word RW_X
+        push gs
+        push word c_num
+        push dword [bp + 6]     ; the window
+        call far [cs:rw_draw]
+        add sp, 0x10
+        inc word [cs:rw_count]
+.done:  pop gs
+        pop es
+        popad
+        push word [cs:rw_fl]
+        push word [cs:rw_cs]
+        push word [cs:rw_ip]
+        iret
+; RW_SLOT: ZF set if item DX is worn in slot AL (ITEMS_PTR's, DS the game's). Registers kept.
+rw_slot:
+        cmp dx, 0x270F
+        jae .no
+        push bx
+        push es
+        push ax
+        imul bx, dx, ITEM_SIZE
+        les ax, [ITEMS_PTR]
+        add bx, ax
+        pop ax
+        cmp [es:bx + ITEM_SLOT_AT], al
+        pop es
+        pop bx
+        ret
+.no:    cmp sp, 0               ; (ZF clear)
+        ret
+section image
 
 ; ---- THE CREATION SCREEN'S THAC0: DSCLOG's CR_HP and CR_THAC0_DRAW ----
 ; INT VEC_CR_HP replaces "add sp,10h" (3 bytes: INT + NOP) after the creation screen draws its hit
@@ -4489,8 +4756,8 @@ COSMOS_BIT        equ 0x20          ; (a spell's sphere byte: the druids', which
 ; own cleric class (1-4; awake, the kits' rule on) and spell [BP+0Ah] one of the sphere of the cosmos: a
 ; priest spell whose sphere byte has COSMOS_BIT (every druid casts it, no cleric: in the sequel Cure Serious
 ; and Critical Wounds, Free Action, Neutralize Poison, Raise Dead, Heal and the rest; SL's HEALER_COSMOS, its
-; element's druid's bit), or one of COSMOS_MORE's (the header's +2060: for Whirlwind and Restore Youth once
-; they are in the sequel, FFFFh till then). All registers kept.
+; element's druid's bit), or one of COSMOS_MORE's (the header's +2060: Restore Youth, the Loader's
+; ravager.RAV_COSMOS_MORE; FFFFh none). All registers kept.
 healer_cosmos:
         push ax
         push si
@@ -5889,7 +6156,7 @@ site_table:
         dw ns_info                          ; 86 SITE_NS_INFO (9AA95h: an item's INFO text: no new spell's on an item's own effect)
         dw cr_picks                        ; 87 SITE_CR_PICKS (6ED55h: a new member's spells and powers given: picked on the game's windows)
         dw psi_grant                       ; 88 SITE_PSI_GRANT (6E9C9h, 6E9F7h: a new member's power given: a pick, or kept on EDIT)
-        dw site_none                        ; 89 (none here)
+        dw dual_ban                         ; 89 SITE_DUAL_BAN (943D5h: the DUAL window's class test: a class a kit bars greyed)
         dw sh_sphere_di                     ; 90 SITE_EL_KNOW (62C00h: a class of the member casts a spell: the Elementalist's second sphere, a Shinobi's wizard spells)
         dw sh_sphere_bp                     ; 91 SITE_EL_LEVEL (628AFh: the cast's level, the same)
         dw sh_sphere_bp                     ; 92 SITE_EL_CAST (97DC5h: the caster level, the same)
@@ -5903,13 +6170,13 @@ site_table:
         dw f10_pin                          ; 100 SITE_F10_PIN (1EC36h: F10's standing-still test: a pinned member left where it is)
         dw dv_kill_s                        ; 101 SITE_DV_KILL (86EC7h: Death Spell slays a creature: a devourer's chance)
         dw wander_dmg                       ; 102 SITE_WANDER_DMG (85178h: a spell's share of damage, the kinds the creature is guarded from: a Wanderer's fire and cold)
-        dw site_none                        ; 103 (none here)
-        dw site_none                        ; 104 (none here)
+        dw dual_sphere                      ; 103 SITE_DUAL_SPHERE (94880h: the sphere menu after DUAL: a Healer's water, a barred sphere no change)
+        dw rs_weapon_s                      ; 104 SITE_RS_WEAPON (7AE9Bh: a weapon's lines listed: its THAC0 at their right, the Loader's)
         dw formation_s                      ; 105 SITE_FORMATION (24557h: the party walking in formation, a member's goal chosen: by the leader, the square nearest)
         dw formation_in_s                   ; 106 SITE_FORMATION_IN (23F82h: the creatures' moves and the formation start: creatures' feet marked)
         dw formation_out_s                  ; 107 SITE_FORMATION_OUT (245A9h: ... end: the marks taken off)
-        dw site_none                        ; 108 (none here)
-        dw site_none                        ; 109 (none here)
+        dw ef_icon                          ; 108 SITE_EF_ICON (8ADB1h: an Effects cell's icon: Reflected Image's own)
+        dw psp_hover                        ; 109 SITE_PSP_HOVER (97135h: the USE screen's line under the pointer, a power's PSP: the kit's)
         dw lv_up                            ; 110 SITE_LV_UP (959A5h: the level up's cap: RAV_XP_CAP's share, LEVEL_ROOM)
         dw lv_view                          ; 111 SITE_LV_VIEW (6FB51h: View Character's next level: the same)
         dw lv_clamp                         ; 112 SITE_LV_CLAMP (958BDh: the level up's hold on XP: none past the table)
@@ -6016,7 +6283,7 @@ site_table:
         dw site_none                        ; 213 (none here: held for other work)
         dw poison_hit                       ; 214 SITE_POISON_HIT (5D20Dh: a weapon hit's "does it cast": a Poisoner's poison)
         dw arrow_plus                       ; 215 SITE_ARROW_PLUS (5D456h: the ammunition's plus kept: a Spellarcher's spell arrows')
-        dw page_open                        ; 216 SITE_PAGE_OPEN (7D691h: the save or load window drawn as it opens: its page's label)
+        dw page_open_s                      ; 216 SITE_PAGE_OPEN (7D691h: the save or load window drawn as it opens: its page's label)
         dw ammo_cap                         ; 217 SITE_AMMO_CAP (5D031h: a shot's attacks cut to the arrows left: the round's kept)
         dw ammo_turn                        ; 218 SITE_AMMO_TURN (5D32Ch: the attacks spent: a party member's turn kept with shots due)
         dw ammo_okay                        ; 219 SITE_AMMO_OKAY (5CA92h, 5CAF7h, 5CB64h: the attack command's target Okay: fallen for it)
@@ -6038,7 +6305,7 @@ site_table:
         dw cr_age_new                       ; 235 SITE_CR_AGE_NEW (6D6AEh: PSP drawn anew on the creation screen)
         dw cr_age_con                       ; 236 SITE_CR_AGE_CON (6B79Ch: PSP drawn after a click on CON)
         dw flip_wait                        ; 237 SITE_FLIP_WAIT (1698Fh: the page flip's wait for the retrace: none with a full screen up)
-        dw page_key                         ; 238 SITE_PAGE_KEY (7DABCh: a key the save and load window has no use for: PgUp, PgDn the pages)
+        dw page_key_s                       ; 238 SITE_PAGE_KEY (7DABCh: a key the save and load window has no use for: PgUp, PgDn the pages)
         dw greq_save                        ; 239 SITE_GREQ_SAVE (7D8A1h, 7D8BAh: a save's GREQ number: its page's own)
         times 240 - ($ - site_table) / 2 dw site_none
         dw pp_close                         ; 240 SITE_PP_CLOSE (9659Eh: the USE screen closing lets go of Turn Undead's icon: the arrows' too)
@@ -8973,7 +9240,7 @@ tu_site:
         mov [cs:tu_d20], ax
         mov [cs:tu_rounds], ax
         mov [cs:tu_need], ax
-        cmp byte [IN_COMBAT], 0
+        call pp_fighting
         jne .fight
         call tu_clear                   ; (out of a fight: a new one, nothing failed yet)
 .fight: mov word [cs:tu_outcome], TU_MORE_ONE
@@ -9913,8 +10180,8 @@ rs_frame dw 0, 0, 0, 0, 0, 0
 ; REST_PRE (site 18, "rest_spells"; RULE_HI_REST): SL's REST_PRE, the party's priests spending the
 ; spells they have left on the party before the night. The rest's first move, "mov word [bp-6],0"
 ; (8CA82h; 5 bytes), before its fight test and its slots' refill. With the rule, mode 0 and no fight
-; (DS:13FAh): RP_PASS in a frame the overlay manager can fix up (the casts load the spells' overlay
-; over the rest's). Each member's priest level: the best level of its cleric, druid or class-19 classes
+; (PP_FIGHTING, the fight's state; not DS:13FAh, PARTY_APART, set on the map too once the party is spread):
+; RP_PASS in a frame the overlay manager can fix up (the casts load the spells' overlay over the rest's). Each member's priest level: the best level of its cleric, druid or class-19 classes
 ; (the sheet's +1Bh..+1Dh, levels +1Eh..), 0 if it can't cast (RP_ABLE: status, creature +14h, Okay or
 ; New; not Feebleminded 37, Can't Cast 68 or Paralyzed 69). Then Neutralize Poison (178) on the
 ; Poisoned (71), Cure Blindness (146) on the Blind (10), Cure Disease (148) on the Diseased (27) only
@@ -9922,8 +10189,9 @@ rs_frame dw 0, 0, 0, 0, 0, 0
 ; the member (status Okay to Out Cold) with the most hit points missing after the night's natural
 ; healing (REST_HP's), the biggest cure (Cure Light 117, Serious 170, Critical 194, Heal 210: for 4,
 ; 10, 16 and 30 or more missing) of no more than that someone can cast, else the smallest, at most
-; RP_MOST_CASTS. A priest knows every priest spell (the sequel has no spheres: its USE screen shows a
-; cleric all of them); it casts with a slot of the spell's level left (DS:4474h + 22h a member + the
+; RP_MOST_CASTS. A priest casts only a spell of its own spheres (RP_KNOWS: the game's 62C00h, as its USE
+; screen's list asks, so an earth cleric no druid's Cure Serious Wounds or Neutralize Poison; SL's RP_KNOWS),
+; with a slot of the spell's level left (DS:4474h + 22h a member + the
 ; level, taken: pass 1 fills them again), through the rest's own free-cure cast (4787h:25h, 8D074h:
 ; spell, target, caster, level; 598h:66h with the rest's arguments). Then, as SL's, a psionicist's Cell
 ; Adjustment (RP_PSI_CAST) on the Diseased, and on the most wounded when no cure is left. Recorded
@@ -9942,7 +10210,7 @@ rest_pre:
         jne .iret
         test word [cs:rules_hi], RULE_HI_REST
         jz .iret
-        cmp byte [IN_COMBAT], 0
+        call pp_fighting
         jne .iret
         sti
         pushad
@@ -10111,8 +10379,8 @@ rp_effect:
         cmp si, RP_MEMBERS
         jb .each
         ret
-; RP_FIND: DI a member with a priest level and a slot of RP_SPELL's level left, RP_SLOT the level; CF
-; set if none. Others kept.
+; RP_FIND: DI a member with a priest level, a slot of RP_SPELL's level left and the spell its own (RP_KNOWS),
+; RP_SLOT the level; CF set if none. Others kept.
 rp_find:
         push ax
         push bx
@@ -10127,6 +10395,8 @@ rp_find:
         add bx, ax
         cmp byte [bx + PRIEST_SLOTS2], 0
         je .next
+        call rp_knows
+        jnc .next
         clc
         jmp .out
 .next:  inc di
@@ -10135,6 +10405,23 @@ rp_find:
         stc
 .out:   pop bx
         pop ax
+        ret
+; RP_KNOWS: CF set if member DI casts RP_SPELL (SL's RP_KNOWS, the game's known byte there): the sequel keeps
+; no priest spells known but asks 62C00h (spell, member: does a class of it cast the spell), 588h:25h, at each
+; use, as the USE screen's list does, its kits' changes in it (EL_SPHERE's site 90: an Elementalist's second
+; sphere, a Healer's cosmos, KIT_BARS; PRIEST_SPHERE's Whirlwind and Restore Youth). All registers kept.
+RP_KNOWS_STUB equ 0x4699 - 0x47E0   ; (62C00h's overlay stub, selector 588h's, less DS's)
+rp_knows:
+        pushad
+        push es
+        push di
+        push word [cs:rp_spell]
+        th_far RP_KNOWS_STUB, 0x25
+        add sp, 4
+        cmp al, 1                       ; (CF set for AL 0: the answer the other way)
+        cmc
+        pop es
+        popad
         ret
 ; RP_SPELL_LEVEL: AL priest spell AX's level (the sequel's table at DS:0656h + 11, the first spell of
 ; each level). Others kept.
@@ -10302,8 +10589,8 @@ RP_CURES_END equ $
 ; type's flags +0 (4 a shield, 2 missile, 10h thrown), material +4 (its low nibble; 40h with 0 none),
 ; armour +0Bh 80h, the classes that may use it +0Ch; a sheet's class bits +10h, race +12h (1 human),
 ; classes +1Bh, levels +1Eh. The mod's bracers, robes and Cloak of Protection (its types 102-145 in
-; OBJEX2.GFF, with the party transfer) aren't armour (ARMOUR_TYPE). Not in the sequel, so not here:
-; the Spellarcher's arrows. The kits' gear limits and own gear: KITS' GEAR, below.
+; OBJEX2.GFF, with the party transfer) aren't armour (ARMOUR_TYPE). The Spellarcher's arrows: ARROWS_FORBID,
+; called from CU_SITE. The kits' gear limits and own gear: KITS' GEAR, below.
 ; - CU_SITE (site 19) replaces "mov [bp-1],al" (775FDh) at the end of the sequel's "may this character
 ;   equip this item" (77525h on; SL's 6EE5xh, the same tests but its answer a byte): AL 1 if the item
 ;   type's classes include one of the character's, DX the type, [BP+0Ah] the sheet (far). An item the
@@ -10751,7 +11038,7 @@ class_forbids:
         mov al, [cs:si + kind_of_type]
         dec al
         mov [cs:cu_kind], al
-.kind:  call ranger_bow                 ; (a ranger's bow: its own, as the game has it)
+.kind:  call specialized_back           ; (a dual-classed warrior's own kinds, a ranger's bow: SL's)
         jnc .holds0
         mov byte [cs:cu_kind], 0xFF
 .holds0:
@@ -10778,23 +11065,51 @@ class_forbids:
         clc
 .out:   popa
         ret
-; RANGER_BOW: carry set if CU_KIND is the bow and the character (sheet ES:BX) is a ranger, a
-; multiclass one always, a human while a ranger or once its new class's level has passed its ranger
-; level (SL's SPECIALIZED_BACK's bow; the sequel has no weapon specs). All kept.
-ranger_bow:
+; SPECIALIZED_BACK: carry set if CU_KIND is a kind the character (sheet ES:BX) specialized in as a fighter,
+; gladiator or ranger, a human who has dual-classed and whose new class's level has passed the old; or the bow,
+; for a ranger (a multiclass one always, a human while a ranger or once its new class's level has passed its
+; ranger level): DSCLOG's, restrict.specialized_back. All kept.
+specialized_back:
         pusha
-        cmp byte [cs:cu_kind], CU_BOW_KIND - 1
-        jne .no
-        xor si, si
-.class: mov al, [es:bx + si + SH_CLASSES]
+        mov al, [cs:cu_kind]
+        cmp al, 0xFF
+        je .no
+        cmp al, CU_BOW_KIND - 1
+        jne .spec
+        xor si, si                      ; (the bow: a ranger's own)
+.rclass:
+        mov al, [es:bx + si + SH_CLASSES]
         cmp al, 13
-        jb .next
+        jb .rnext
         cmp al, 16
-        ja .next
+        ja .rnext
         cmp byte [es:bx + SH_RACE], CU_HUMAN
-        jne .yes
+        jne .yes                        ; (not human: multiclass, always)
         or si, si
-        jz .yes
+        jz .yes                         ; (a human ranger now)
+        mov al, [es:bx + si + SH_LEVELS]
+        cmp al, [es:bx + SH_LEVELS]
+        jb .yes
+.rnext: inc si
+        cmp si, 3
+        jb .rclass
+        mov al, [cs:cu_kind]
+.spec:  cmp byte [es:bx + SH_RACE], CU_HUMAN
+        jne .no
+        inc al
+        mov cl, al
+        xor si, si              ; (in any of its specs, the sequel's four more too)
+.find:  call spec_get
+        cmp al, cl
+        je .found
+        inc si
+        cmp si, SPEC_ALL
+        jb .find
+        jmp .no
+.found: mov si, 1
+.class: mov al, [es:bx + si + SH_CLASSES]
+        call warrior_al
+        jnc .next
         mov al, [es:bx + si + SH_LEVELS]
         cmp al, [es:bx + SH_LEVELS]
         jb .yes
@@ -11016,8 +11331,8 @@ cu_others  dw 0
 ; (0Fh bytes: KG_* below) for SL's (14h: its +8 here +4, its +9 +5, its +0Fh +0Bh), the sheet's as
 ; CLASS_FORBIDS reads it. Its kinds are KIND_OF_TYPE's (the sequel's own weapons too: the cahulaks its
 ; type 24 and the mod's two, kind 12; an item past KIND_TYPES, or of no kind, has none: as the game has it).
-; Not here: KF_SPEC (choosing a weapon spec: the sequel's weapon window doesn't ask the kits). The
-; Spellarcher's arrows are ARROWS_FORBID's, called from CU_SITE before these checks.
+; KF_SPEC: while a weapon spec is chosen (the weapon window's WP_KINDS). The Spellarcher's arrows are
+; ARROWS_FORBID's, called from CU_SITE before these checks.
 KG_FLAGS     equ 0x00               ; (1 melee, 2 missile, 4 shield, 10h thrown)
 KG_MATERIAL  equ 0x04               ; (the low nibble; 40h with 0 none: SL's +8)
 KG_WORN      equ 0x05               ; (where it is worn: 8 a cloak; SL's +9)
@@ -13034,7 +13349,8 @@ off_count   dw 0                ; (off-hand attacks cut so)
 ; [BP+10h] the attacker's sheet, [BP+12h] the weapon's item, [BP+14h] its type, [BP+16h] above 1 for a
 ; missile; its locals [BP-0Ah] the attacks a round in halves, [BP-10h] the damage dice, [BP-12h] their
 ; sides, [BP-14h] the damage bonus: SL's -8, -0Eh, -10h, -12h). The chosen kinds come over with the party
-; (the transfer's sheet +42h..+44h, SL's +14h..+16h: SPEC_SLOTS); no one picks them in the sequel.
+; (the transfer's sheet +42h..+44h, SL's +14h..+16h: SPEC_SLOTS), and a new character picks them on the weapon
+; window (WEAPON PICKS: at DONE, a level up and DUAL).
 ; - SPEC_ATTACKS, from OFF_HAND (5CEE8h, SL's PROBE_ATTACKS' site), before the off hand's cut: in melee
 ;   a warrior (more than 2 halves, the game's own specialist's rate for every fighter, gladiator and
 ;   ranger) with a weapon of a kind not chosen half an attack less, a grand master one more; a missile
@@ -14271,8 +14587,8 @@ ef_last      db 0
 ;   CELL_MORE), the Cause Wounds spells (AV_CAUSE: AVENGER_AREA, AVENGER_ONE, sites 207-208), the spells
 ;   known (EL_SPHERE's HEALER_COSMOS and KIT_BARS: the Healer's cosmos, the spells a kit never knows).
 ; The Loader's header bytes for them are DSCLOG's: KIT_OUTDOORS (+350), KIT_DANCE (+351), KIT_WILD
-; (+355), BAD_LUCK (+1862); COSMOS_MORE (+2060) and the counters after it DSCLOG2's own. Not here (yet):
-; poison, arrows, gear (KIT_FORBIDS, KIT_ALLOWS), the Effects lines.
+; (+355), BAD_LUCK (+1862); COSMOS_MORE (+2060) and the counters after it DSCLOG2's own. The Poisoner's poison,
+; the Spellarcher's arrows, the kits' gear (KITS' GEAR) and the Effects lines (EF_ROWS) are their own parts.
 RULE_HI_KITS equ 1
 KIT_BYTE     equ 0x3D               ; (SL's +43h: ravager.sheet_field)
 KIT_OPEN     equ 0xFF               ; (KIT_BYTE while the player has taken the kit back: none chosen)
@@ -15499,6 +15815,27 @@ psp_table:
         pop cx
         pop bx
         iret
+; PSP_HOVER (site 109): "mov al,es:[bx+7E1h]" (97135h; 5 bytes) where the USE screen's line under the pointer
+; reads a power's PSP (BX its row, the power x 3): the kit's cost for the character on show (USE_WHO,
+; KIT_PSP_OF), as a use takes it (PSP_TABLE's), not the table's; SL's PSP_HOVER. Others but AH kept (the
+; game's "mov ah,0" next).
+psp_hover:
+        push bx
+        push cx
+        push es
+        movzx cx, byte [es:bx + 0x7E1]
+        call psp_power
+        mov ax, ds
+        add ax, USE_WHO_SEG
+        mov es, ax
+        mov ax, [es:USE_WHO_OFF]
+        call psi_kit
+        xchg ax, cx             ; (CL the kit, AX the cost)
+        call kit_psp_of
+        pop es
+        pop cx
+        pop bx
+        iret
 psp_defence:
         push bx
         push cx
@@ -16226,7 +16563,7 @@ prot_ac:
         cmp cx, PROT_BOOTS
         je .boots
         iret
-.boots: cmp byte [IN_COMBAT], 0         ; the Boots of Speed: AC 2 better in a fight, unless held
+.boots: call pp_fighting        ; the Boots of Speed: AC 2 better in a fight, unless held
         je .out
         push ax
         push cx
@@ -16937,7 +17274,8 @@ cah_off   dw 0                  ; (off head's swings paying the more)
 ; movement doubled (BOOTS_MOVE).
 MN_TANGLE     equ 10
 KIND_MANUAL   equ 14
-IN_COMBAT     equ 0x13FA            ; DS byte: in a fight
+PARTY_APART   equ 0x13FA            ; DS byte: the party not in one figure (in every fight, and on the map once
+                                    ;  PARTY_LOAD has spread it): PP_FIGHTING tells a fight
 WHOSE_TURN    equ 0x426D            ; DS word: the combatant whose turn it is
 INIT_FROM_DS  equ 0x47E0 - 0x3C4F   ; (the creatures' initiative, (load + 3C4Fh):0DCh, 4 bytes each: -1
 INIT_OFF      equ 0xDC              ;   once acted; their movement for the turn at +22Eh, 2 bytes each)
@@ -17067,7 +17405,7 @@ tangle_bit:
 swept_now:
         pushad
         push es
-        cmp byte [IN_COMBAT], 0
+        call pp_fighting
         je .no
         mov ax, bx
         call fighter_creature
@@ -18284,9 +18622,9 @@ spared_count dw 0               ; (Hold or Charm Person spared so)
 ; - KP_OPEN (site 69, "mov byte [1C96h],0FFh", 6D891h: SL's CR_OPEN's place): the screen opening.
 ; A kit's own hit die or PSP rolled again on its choice: KIT_ROW's KIT_REROLL (KIT PSP COSTS ... AND CASTING
 ; AFTER A HIT); the Elementalist's second sphere chosen on the spheres' page: the tail's EL_CLICK and EL_REMARK
-; (2026-11-28). Not here (DSCLOG's, for rules the sequel hasn't yet): the THAC0 shown again, EDIT's kit given
-; back after its classes are changed and changed back (ED_*), the age and weapon specs (CR_AGE,
-; CR_WEAPONS).
+; (2026-11-28). EDIT gives a kit back after the classes are changed and changed back (KP_DISC_WIN's ED_*, SL's
+; PROBE_WP_DISC_WIN). The THAC0 with the kit is CR_KIT_THAC0's, the age and weapon specs the creation's own
+; parts (WEAPON PICKS' CR_WEAPONS).
 KP_DISC_ID   equ 19504              ; (the game's windows: SL's 3012, 3013)
 KP_SPHERE_ID equ 19505
 KIT_DISC_ID  equ 3022
@@ -18362,6 +18700,7 @@ kp_if_frame:
 kp_open:
         mov byte [0x1C96], 0xFF
         mov byte [cs:kp_first], 1
+        mov byte [cs:ed_on], 0
         mov byte [cs:kit_keep], 0
         mov dword [cs:wp_classes_seen], 0xFFFFFFFF
         mov byte [cs:cr_thac0_scholar], 0
@@ -18370,8 +18709,10 @@ kp_open:
 
 ; KP_DISC_WIN (site 62) and KP_SPHERE_WIN (site 63): the window's id pushed under the INT's frame: the
 ; game's or the kits' (WP_IDS). The disciplines' opened but on the way back to them (KIT_KEEP): a new
-; character's kit none, an EDIT's kept (its sheet the member's copy) when the screen opens; else none (a
-; class picked: the game opens them again).
+; character's kit none, an EDIT's kept (its sheet the member's copy) when the screen opens, and noted
+; (ED_*); else none (a class picked: the game opens them again), but for an EDIT whose classes and race are
+; back to the member's own: its kit (and an Elementalist's second sphere) given back, a Healer's only with
+; the water sphere marked, as DSCLOG's PROBE_WP_DISC_WIN.
 kp_disc_win:
         sub sp, 2               ; push the window's id: the frame down a word
         push bp
@@ -18398,9 +18739,39 @@ kp_disc_win:
         cmp byte [cs:kp_first], 0
         je .clear
         cmp word [CR_EDITING], -1
-        jne .kept               ; (EDIT: the member's own)
+        je .clear
+        mov byte [cs:ed_on], 1  ; (EDIT: the member's own, noted)
+        mov [cs:ed_classes], eax
+        mov al, [es:bx + SH_RACE]
+        mov [cs:ed_race], al
+        mov al, [es:bx + KIT_BYTE]
+        mov [cs:ed_kit], al
+        mov al, [es:bx + SPHERE2]
+        and al, SPHERE2_MASK
+        mov [cs:ed_second], al
+        jmp .kept
 .clear: mov byte [es:bx + KIT_BYTE], 0
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
+        cmp byte [cs:ed_on], 0
+        je .kept
+        cmp eax, [cs:ed_classes]
+        jne .kept
+        mov dl, [cs:ed_race]    ; (and the race: a multiclass kit's number is its group's)
+        cmp dl, [es:bx + SH_RACE]
+        jne .kept
+        mov dl, [cs:ed_kit]
+        cmp dl, KIT_OPEN
+        je .kept
+        and dl, 3
+        jz .kept
+        call kit_class
+        call healer_barred      ; (a Healer only with water marked, as the kit page has it)
+        jc .kept
+        mov al, [cs:ed_kit]
+        mov [es:bx + KIT_BYTE], al
+        mov al, [cs:ed_second]
+        or [es:bx + SPHERE2], al
+        inc word [cs:ed_kits_back]
 .kept:  pop eax
         pop bx
         pop es
@@ -18427,6 +18798,13 @@ kp_sphere_win:
         pop ax
         pop bp
         iret
+
+ed_on      db 0                 ; (EDIT on a party member: its classes, race, kit and second sphere as it opened)
+ed_race    db 0
+ed_kit     db 0
+ed_second  db 0
+ed_classes dd 0
+ed_kits_back dw 0               ; (for a look in play: kits given back)
 
 ; SHEET_CLASSES_CR: EAX the classes of the sheet at ES:BX (its three class bytes).
 sheet_classes_cr:
@@ -19226,9 +19604,11 @@ wp_sphere_seg dw 0
 ; row, which the menu leaves out); the one clicked goes in the kit byte's two bits for the new class
 ; (KIT_AT). A character keeps to one kit: one with a kit already (the byte's places, its low six bits, not 0;
 ; not KIT_OPEN) is asked none. The menu is overlay code of its own: the way back is put in a frame the
-; overlay manager can fix up, as DSCLOG's. Then the compare, its flags back to the JNZ (RETF 2). Not here
-; (DSCLOG's): an Elementalist's second sphere (DK_SECOND), a new warrior's weapon kinds (LV_CHECK), the DUAL
-; window greying the classes a kit bars (DUAL_BANS' other use).
+; overlay manager can fix up, as DSCLOG's. An Elementalist then picks its second sphere on the same menu
+; (DK_SECOND), and, with weapon specialization, a new warrior (or a Battle Mage, Crusader, Mind Warrior or
+; Swashbuckler) the weapon specs it is due on the weapon window, as at a level up (WP_ASK: DSCLOG's LV_CHECK
+; there). Then the compare, its flags back to the JNZ (RETF 2). The DUAL window's greying and the Healer's
+; sphere menu: DUAL_BAN and DUAL_SPHERE.
 DK_MENU_CALL  equ 0x94879 - 0x94A5A     ; (the menu's far call's operand, less the address after the site)
 DK_X       equ 0x5C
 DK_Y       equ 0x47
@@ -19266,10 +19646,15 @@ dual_kit:
         cmp word [bp + 8], 0x0C
         retf 2
 
-; DK_ASK: member SI (DS the game's), its new class AL first on its sheet: DUAL_KIT's menu. Registers changed.
+; DK_ASK: member SI (DS the game's), its new class AL first on its sheet: DUAL_KIT's menus and weapon specs.
+; Registers changed.
 dk_ask:
         cmp si, 4
-        jae .ret
+        jae .out
+        call dk_kit
+        call wp_ask             ; (the weapon specs it is due: SL's LV_CHECK at DUAL)
+.out:   ret
+dk_kit:
         les bx, [SHEETS_PTR]
         imul cx, si, SHEET_SIZE
         add bx, cx
@@ -19334,7 +19719,174 @@ dk_ask:
 .set:   or cl, dl
         mov [es:bx + KIT_BYTE], cl
         inc word [cs:dual_kits]
+        cmp al, KIT_ELEMENTALIST
+        jne .ret
+        call dk_second
 .ret:   ret
+
+; DK_SECOND: a new Elementalist (sheet ES:BX, its cleric class first) picks its second sphere on the menu:
+; the three that aren't its own; SPHERE2 that sphere + 1 (DSCLOG's). Registers changed.
+dk_second:
+        and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (the new spells known, above it, kept)
+        movzx cx, byte [es:bx + SH_CLASSES]
+        dec cx                  ; (CX its own sphere, 0-3: the cleric's class less 1)
+        mov di, dk_opts
+        xor dx, dx
+.sphere:
+        cmp dx, cx
+        je .next
+        push dx
+        imul dx, dx, 6
+        add dx, dk_spheres
+        mov [cs:di], dx
+        mov [cs:di + 2], cs
+        pop dx
+        add di, 4
+.next:  inc dx
+        cmp dx, 4
+        jb .sphere
+        mov dx, dk_title2
+        call dk_menu
+        dec ax
+        cmp ax, 2
+        ja .ret
+        cmp ax, cx              ; (the rows skip its own)
+        jb .take
+        inc ax
+.take:  inc ax
+        or [es:bx + SPHERE2], al
+        inc word [cs:dual_seconds]
+.ret:   ret
+
+; DUAL_BAN (site 89): "or al,al / je" (943D5h; 4 bytes: the site and a NOP) after the test whether a human may
+; change to a class (94B07h: AL 1 if so), made for each class (SI, 1-17) as the DUAL window (9439Eh, for member
+; [BP+6]) greys those it can't (SL's PROBE_DUAL_BAN at 866FFh): a class one of its kits bars (KIT_AT, asleep too;
+; KIT_BANS, kits.DUAL_BANS) is greyed too, the way back made the JE's (DB_NO). The window's sphere menu made for
+; the member first (DUAL_SPHERES). DS the game's; all registers kept.
+DB_NO        equ 0x943E3 - 0x943D8          ; (the JE's target, less the NOP after the site)
+dual_ban:
+        call dual_spheres
+        or al, al
+        jz .no
+        pushad
+        push es
+        les bx, [SHEETS_PTR]
+        imul ax, [bp + 6], SHEET_SIZE
+        add bx, ax
+        movzx ecx, si           ; (ECX the class)
+        call kit_place          ; (each of its kits, asleep too)
+        jc .yes
+.place: call kit_at
+        call kit_bans
+        bt edx, ecx
+        jc .barred
+        dec di
+        jns .place
+.yes:   pop es
+        popad
+        iret
+.barred:
+        inc word [cs:dual_bars]
+        pop es
+        popad
+.no:    push bx
+        mov bx, sp
+        add word [ss:bx + 2], DB_NO
+        pop bx
+        iret
+
+; DUAL_SPHERES: (DUAL_BAN, the DUAL window's frame: [BP+6] the member) the game's sphere menu after DUAL (its
+; title DS:2B4Bh the air row, then earth, fire and water, SL's DS:30A5h) made for the member: for one with a
+; Healer kit (asleep too: kits.DUAL_BANS, water's sphere only), its title WATER ONLY and no other row (an empty
+; row is left out), and SPH_HEALER set for DUAL_SPHERE; the game's own four for anyone else, or with kits off
+; (DSCLOG's). DS the game's; all registers kept.
+SPH_TEXTS   equ 0x2B4B
+SPH_SIZE    equ 29                      ; ("SPHERE: AIR", "EARTH", "FIRE", "WATER")
+dual_spheres:
+        pushad
+        push es
+        mov byte [cs:sph_healer], 0
+        test word [cs:rules_hi], RULE_HI_KITS
+        jz .set
+        les bx, [SHEETS_PTR]
+        imul ax, [bp + 6], SHEET_SIZE
+        add bx, ax
+        call kit_place          ; (each of its kits, asleep too)
+        jc .set
+.place: call kit_at
+        cmp al, KIT_HEALER
+        jne .next
+        mov byte [cs:sph_healer], 1
+.next:  dec di
+        jns .place
+.set:   mov si, sph_game
+        cmp byte [cs:sph_healer], 0
+        je .copy
+        mov si, sph_water
+.copy:  mov di, SPH_TEXTS
+        mov cx, SPH_SIZE
+.byte:  mov al, [cs:si]
+        mov [di], al
+        inc si
+        inc di
+        loop .byte
+        pop es
+        popad
+        ret
+sph_healer  db 0
+sph_game    db 'SPHERE: AIR', 0, 'EARTH', 0, 'FIRE', 0, 'WATER', 0
+sph_water   db 'WATER ONLY', 0
+            times SPH_SIZE - 11 db 0
+dual_bars   dw 0                ; (for a look in play: classes greyed by a kit, sphere menus' answers barred)
+sphere_bars dw 0
+
+; DUAL_SPHERE (site 103): "cmp ax,1" (94880h; 3 bytes) after the sphere menu that follows DUAL to a cleric, druid
+; or ranger (AX the row picked: the title air, 1 earth, 2 fire, 3 water; SL's PROBE_SPHERE at 86BC3h): for a
+; Healer (SPH_HEALER: the menu was WATER ONLY) water, whatever the row. The game makes any other answer (the
+; title, or the menu closed) the air class (SI) and changes the member to it: a class one of the member's kits
+; bars there (KIT_BANS: a Brute's air cleric) is made no change, the way back the change's skipped (SPH_ABORT).
+; The member: the character on show (SELL_WHO_SEG:SELL_WHO_OFF, the word the game passes, 370h:0B44h). Then the
+; compare, its flags in the INT's frame.
+SPH_WATER_ROW equ 3
+SPH_ABORT equ 0x948AA - 0x94883         ; (the change's way on past it, less the address after the site)
+dual_sphere:
+        cmp byte [cs:sph_healer], 0
+        je .ban
+        mov ax, SPH_WATER_ROW
+.ban:   pushad
+        push es
+        mov di, sp              ; ([SS:DI+38] the INT's flags, +34 its IP, +30 the AX POPAD gives back)
+        movzx ecx, si
+        cmp ax, 1
+        jb .air
+        cmp ax, 3
+        ja .air
+        add cx, ax
+.air:   push di
+        mov bx, ds
+        add bx, SELL_WHO_SEG
+        mov es, bx
+        mov ax, [es:SELL_WHO_OFF]
+        les bx, [SHEETS_PTR]
+        imul ax, ax, SHEET_SIZE
+        add bx, ax
+        call kit_place          ; (each of its kits, asleep too)
+        jc .ok
+.place: call kit_at
+        call kit_bans
+        bt edx, ecx
+        jc .barred
+        dec di
+        jns .place
+.ok:    pop di
+        jmp .cmp
+.barred:
+        pop di
+        add word [ss:di + 34], SPH_ABORT
+        inc word [cs:sphere_bars]
+.cmp:   mov ax, [ss:di + 30]    ; (the AX it goes on with: the Healer's water)
+        cmp ax, 1
+        jmp dual_flags
 
 ; DK_MENU: AX the row picked on the game's three-choice menu (DK_FAR), its title CS:DX, its rows DK_OPTS
 ; (far). ES:BX kept; others but CX, SI changed.
@@ -19445,9 +19997,12 @@ dual_bans   db KIT_SEEKER
 dk_opts    times 3 dd 0
 dk_far     dd 0
 dk_title   db 'KIT: NONE', 0
+dk_title2  db 'SPHERE 2: NONE', 0
 dk_blank   db 0
-dual_asks  dw 0                 ; (for a look in play: DUAL's kit menus shown, kits taken)
+dk_spheres db 'AIR', 0, 0, 0, 'EARTH', 0, 'FIRE', 0, 0, 'WATER', 0
+dual_asks  dw 0                 ; (for a look in play: DUAL's kit menus shown, kits taken, second spheres)
 dual_kits  dw 0
+dual_seconds dw 0
 
 ; ---- a spell cast: DSCLOG's CAST_SITE, recording only ----
 ; INT VEC_CAST replaces "mov cx,[bp+6]" (80585h, 3 bytes: INT + NOP) at the start of the routine
@@ -19568,12 +20123,12 @@ camera_walk:
 ; set SPREAD_DUE; the 6 key's (18C9:0ED6h) clears it, so the party stays in one figure until the next
 ; fight or load. SPREAD_TICK does the spreading. All registers kept.
 party_load:
-        mov byte [IN_COMBAT], 0         ; (the displaced store)
+        mov byte [PARTY_APART], 0       ; (the displaced store)
         mov byte [cs:spread_due], 1
         iret
 
 party_gather:
-        mov byte [IN_COMBAT], 0         ; (the displaced store)
+        mov byte [PARTY_APART], 0       ; (the displaced store)
         push ax
         mov ax, ds
         sub ax, GATHER_CODE
@@ -19590,7 +20145,7 @@ party_gather:
 .out:   iret
 
 ; SPREAD_TICK: (PROBE_SCROLL's, DS the game's) with SPREAD_DUE set, on the map, out of a fight, and
-; the party still in one figure (IN_COMBAT 0): the game's 5 key's routine (46BD:002A, 6A6D1h, its
+; the party still in one figure (PARTY_APART 0): the game's 5 key's routine (46BD:002A, 6A6D1h, its
 ; argument 1: the view drawn again) called, which spreads the members round the leader (SPREAD_CALL, the
 ; tail's: room in the segment). All kept.
 spread_tick:
@@ -19616,7 +20171,7 @@ spread_call:
         cmp word [es:0x19], 0
         jne .out                        ; (a fight: after it)
         mov byte [gs:spread_due], 0
-        cmp byte [IN_COMBAT], 0
+        cmp byte [PARTY_APART], 0
         jne .out                        ; (spread already)
         mov ax, ds
         sub ax, SPREAD_STUB
@@ -24506,6 +25061,44 @@ PAGE_COUNT equ 5
 KEY_PGUP   equ 0x4900
 KEY_PGDN   equ 0x5100
 KEY_ENTER  equ 0x1C0D
+page_key_s:                             ; (MORE SAVES' key and opening: PAGE_KEY, PAGE_OPEN, the tail's)
+        push word page_key
+        jmp tail_site
+page_open_s:
+        push word page_open
+        jmp tail_site
+
+; PAGE_NOW: BL the page shown (0 to 4, by the letter in QS_LETTER: PAGE_LETTERS; another as the first).
+page_now:
+        push ax
+        mov al, [QS_LETTER]
+        xor bx, bx
+.find:  cmp al, [cs:page_letters + bx]
+        je .ret
+        inc bx
+        cmp bx, PAGE_COUNT
+        jb .find
+        xor bx, bx
+.ret:   pop ax
+        ret
+
+; PAGE_BASE: BX the page's GREQ chunks' base (its saves' are this and the slot): the game's own 0, QUICK
+; GREQ_PAGE (GREQ_WRITE's), the others 200, 300, 400. DS the game's; keeps the rest.
+page_base:
+        push ax
+        call page_now
+        mov al, [cs:page_bases + bx]
+        mov bl, 100
+        mul bl
+        mov bx, ax
+        pop ax
+        ret
+
+page_letters db QS_PAGE_GAME, 'B', 'C', 'D', QS_PAGE_QUICK
+page_bases   db 0, 2, 3, 4, GREQ_PAGE / 100
+pg_kept      db QS_PAGE_GAME    ; (the page of 1 to 4 shown last: SAVE_TICK's page-back)
+section tail                            ; (MORE SAVES' window routines: the tail's code, its data with it;
+;   PAGE_NOW_T the tail's PAGE_NOW, on its own copy of the letters)
 page_key:
         push bp
         mov bp, sp
@@ -24517,7 +25110,7 @@ page_key:
         mov [cs:pg_call + 2], ax
         mov ax, [bp + 2]
         mov word [cs:pg_skip], PG_IGNORE
-        call page_now
+        call page_now_t
         mov [cs:pg_was], bl
         cmp word [ss:si + PG_EVENT], PG_BUTTON
         jne .key
@@ -24566,9 +25159,9 @@ page_key:
         xor di, di                      ; (none: a button's page shown so, its first row chosen)
         cmp byte [cs:pg_dir], 0
         je .rows
-        call page_now                   ; (a key's: the next page that way)
+        call page_now_t                   ; (a key's: the next page that way)
         jmp .next
-.none:  call page_now
+.none:  call page_now_t
         cmp bl, [cs:pg_was]
         je .skip                        ; (where it was: nothing to do)
         mov bl, [cs:pg_was]             ; (back to the page there was)
@@ -24645,37 +25238,12 @@ page_open:
         push word [cs:pg_near]
         iret
 
-; PAGE_NOW: BL the page shown (0 to 4, by the letter in QS_LETTER: PAGE_LETTERS; another as the first).
-page_now:
-        push ax
-        mov al, [QS_LETTER]
-        xor bx, bx
-.find:  cmp al, [cs:page_letters + bx]
-        je .ret
-        inc bx
-        cmp bx, PAGE_COUNT
-        jb .find
-        xor bx, bx
-.ret:   pop ax
-        ret
-
-; PAGE_BASE: BX the page's GREQ chunks' base (its saves' are this and the slot): the game's own 0, QUICK
-; GREQ_PAGE (GREQ_WRITE's), the others 200, 300, 400. DS the game's; keeps the rest.
-page_base:
-        push ax
-        call page_now
-        mov al, [cs:page_bases + bx]
-        mov bl, 100
-        mul bl
-        mov bx, ax
-        pop ax
-        ret
-
 ; PG_PAGE: page BL's letter put in the names (QS_PAGE), and the folder searched again (PG_SCAN).
 pg_page:
         movzx bx, bl
-        mov al, [cs:page_letters + bx]
-        call qs_page
+        mov al, [cs:page_letters_t + bx]
+        mov [QS_LETTER], al     ; (QS_PAGE's)
+        mov [QS_NAME_SAVE], al
         push word 10
         mov ax, PG_SCAN
         call pg_aim
@@ -24742,7 +25310,7 @@ page_buttons:
         mov eax, [es:0]
         or eax, eax
         jz .ret
-        call page_now
+        call page_now_t
         mov [cs:pg_shown], bl
         xor si, si
 .button:
@@ -24779,9 +25347,20 @@ page_buttons:
         add sp, 4
 .ret:   ret
 
-page_letters db QS_PAGE_GAME, 'B', 'C', 'D', QS_PAGE_QUICK
-page_bases   db 0, 2, 3, 4, GREQ_PAGE / 100
-pg_kept      db QS_PAGE_GAME    ; (the page of 1 to 4 shown last: SAVE_TICK's page-back)
+; PAGE_NOW_T: PAGE_NOW, the tail's (BL the page shown, by PAGE_LETTERS_T).
+page_now_t:
+        push ax
+        mov al, [QS_LETTER]
+        xor bx, bx
+.find:  cmp al, [cs:page_letters_t + bx]
+        je .ret
+        inc bx
+        cmp bx, PAGE_COUNT
+        jb .find
+        xor bx, bx
+.ret:   pop ax
+        ret
+page_letters_t db QS_PAGE_GAME, 'B', 'C', 'D', QS_PAGE_QUICK
 pg_was       db 0
 pg_dir       db 0
 pg_shown     db 0
@@ -24792,6 +25371,7 @@ pg_far       dd 0
 pg_near      dw 0
 page_turns   dw 0               ; (pages turned, for a look in play)
 pg_opens     dw 0               ; (windows opened: PAGE_OPEN)
+section image
 
 ; GREQ_SAVE (site 239, "greq_save"): "mov ax,si / inc ax" (7D8A1h, 7D8BAh; 3 bytes) where the SAVE window's
 ; wrapper numbers the GREQ chunk it takes out and writes again (the row and 1): the page's base more
@@ -26357,8 +26937,9 @@ section image
 ;   the pointer named in the window's two lines (93930h, the powers' own), "SPECIALIZE IN", "EXPERT IN" or
 ;   "WEAPON OF CHOICE" and the kind, the title when on none.
 ; - PSI_COUNT (site 95, FIRST SPELLS AND POWERS'): the picks left shown, LV_LEFT.
-; Not here (DSCLOG's): a kit's own weapon as a default pick, KIT_ALLOWS' and KIT_FORBIDS' kinds (the sequel's
-; kits have none yet), the picks after DUAL, the starting weapon of the kind picked first (startgear).
+; As DSCLOG's: the kit's own weapon first for a pick left unmade at DONE (WP_FILL), the kits' kinds (WP_KINDS),
+; the picks after DUAL (DUAL_KIT's WP_ASK); the starting weapon of the kind picked first is the Loader's
+; (ravfirstweapon).
 WP_STUB_CALL   equ 0x47B0 - 0x47E0  ; (688h's stub segment less DS's: CR_STUB)
 WP_PSI_ENTRY   equ 0x61             ; (the psionicists' pop-up, 93B62h)
 PICK_WIN       equ 0xBCD            ; (weaponpages.PICKER: 3021)
@@ -26430,7 +27011,9 @@ cr_weapons:
         mov byte [cs:psi_keep], 0 ; character made closed the game, 2026-11-28)
         call scr_back
         push si
+        mov byte [cs:wp_fills], 1       ; (EXIT's picks left: the defaults, at creation only)
         call wp_ask             ; (SI the member, as the game has it)
+        mov byte [cs:wp_fills], 0
         pop si
         call scr_last
         pop bp
@@ -26509,6 +27092,7 @@ lv_weapons:
         cmp word [bp + 8], 0x0C
         retf 2
 lv_weapon_calls dw 0            ; (for a look in play)
+wp_fills   db 0                 ; (1 while CR_WEAPONS asks: EXIT's picks left get the defaults, WP_FILL)
 
 ; WP_ASK: member SI (DS the game's) asked for the weapon specs it is due (LV_DUE) and hasn't, from those its
 ; classes and kit allow (WP_KINDS), on the pop-up in weapon mode; on EXIT the rest from WP_FILL; a
@@ -26608,17 +27192,49 @@ wp_bits:
         pop di
         ret
 
-; WP_FILL: sheet ES:BX given LV_LEFT more of LV_AVAIL (none left when every pick was made): a thri-kreen's
-; chatkcha, the long sword, the club, else the first it may (SL's weaponchoice.kinds_for, less the kits'
-; own weapons). Others kept.
+; WP_FILL: at creation (WP_FILLS: a level up and DUAL leave the picks unmade for the next level, as in Shattered
+; Lands) sheet ES:BX given LV_LEFT more of LV_AVAIL (none left when every pick was made), as SL's
+; weaponchoice.kinds_for: its kit's weapon (kits.default_kind: a Ghetto Fighter's or Poisoner's dagger, a Battle
+; Dancer's long sword), a thri-kreen's chatkcha, the long sword, the club, else the first it may; a gladiator's
+; second the club, then the long sword. Others kept.
 wp_fill:
         pushad
+        cmp byte [cs:wp_fills], 0
+        je .out
 .each:  cmp byte [cs:lv_left], 0
         je .out
         mov eax, [cs:lv_avail]
         or eax, eax
         jz .out
-        cmp byte [es:bx + SH_RACE], WP_THRI_KREEN
+        push ax
+        mov al, CU_GLADIATOR
+        call own_has
+        pop ax
+        jne .first
+        call spec_count
+        or dx, dx
+        jz .first
+        mov cx, 1               ; (a gladiator's second: the club, then the long sword)
+        bt eax, ecx
+        jc .take
+        dec cx
+        bt eax, ecx
+        jc .take
+        jmp .any
+.first: mov cx, DAGGER_KIND
+        call kit_is_b
+        db KIT_GHETTO
+        je .own
+        call kit_is_b
+        db KIT_POISONER
+        je .own
+        xor cx, cx
+        call kit_is_b
+        db KIT_BATTLE_DANCER
+        jne .kreen
+.own:   bt eax, ecx
+        jc .take
+.kreen: cmp byte [es:bx + SH_RACE], WP_THRI_KREEN
         jne .sword
         mov cx, CHATKCHA_KIND
         bt eax, ecx
@@ -26629,7 +27245,7 @@ wp_fill:
         inc cx
         bt eax, ecx
         jc .take
-        bsf ecx, eax
+.any:   bsf ecx, eax
 .take:  btr dword [cs:lv_avail], ecx
         mov ax, cx
         call wp_put
@@ -28367,7 +28983,7 @@ berserk_end:
 ;   with the AC they give, "Barkskin (AC 4)" (the AC routine's 85BA7h: 6 - level/4, 10 - level, 5 less 1 for
 ;   each 3 levels past 5, SL's 7C557h the same); only with the Loader there (LOADER_FRESH). Mirror Images
 ;   from Reflected Image (the record's spell 323) named "Reflected Image" (EC_REFLECT), with its charges.
-;   Not ported: Reflected Image's own icon (the cells' icons are drawn elsewhere).
+;   Reflected Image's own icon in the cells: EF_ICON (site 108).
 EC_PAST       equ 0x8ABC5 - 0x8ABC0     ; (the bytes replaced past the way back)
 EC_SEG_BACK   equ 0x8ABC0 - 0x8ABBA     ; ("push 318h"'s word, back from the way back)
 EC_LINE       equ 0x2C06                ; (the line's id, the game's push)
@@ -28481,6 +29097,36 @@ ef_charges:
         pop bp
         iret
 ec_word db ' charge', 0
+
+; EF_ICON (site 108): "movzx eax,word es:[bx+1Dh]" (8ADB1h; 7 bytes: the site and 5 NOPs) where the Effects
+; screen's cells take an effect's icon (ES:BX the effect's record, 318h's, 31 bytes from effect 0; 128:4ABh
+; then loads ICON EAX): Mirror Images from Reflected Image on the character on show (USE_WHO's; the record's
+; spell 323, EC_COUNTED's DX) take Reflected Image's own icon, ICON 21323 (ravspells' 21000 + the spell), as
+; SL's NS_REFLECT_ENTRY gives it, with the new spells on. DS the game's; all but EAX kept.
+EF_ICON_AT    equ 0x1D
+EF_ICON_SPELLS equ 21000
+ef_icon:
+        movzx eax, word [es:bx + EF_ICON_AT]
+        test byte [cs:rules], RULE_NEW_SPELLS
+        jz .out
+        cmp bx, MIRROR_EFFECT * EC_RECORD
+        jne .out
+        pushad
+        push es
+        mov ax, ds
+        add ax, USE_WHO_SEG
+        mov es, ax
+        mov ax, [es:USE_WHO_OFF]
+        mov cl, MIRROR_EFFECT
+        call ec_counted
+        cmp dx, EC_REFLECT_SPELL
+        pop es
+        popad
+        jne .out
+        mov eax, EF_ICON_SPELLS + EC_REFLECT_SPELL
+        inc word [cs:ef_icons]
+.out:   iret
+ef_icons dw 0                           ; (for a look in play: Reflected Image's icons drawn)
 
 ; EC_COUNTED: CF set, BL the charges, if thing AX's effect CL has charges that mean something (EF_CHARGES);
 ; DX the spell that made it (FFFFh: thing AX hasn't it). DS the game's; BX, DX, SI, ES changed.

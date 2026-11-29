@@ -3055,8 +3055,8 @@ probe_unlook:
         jmp ovr_back             ; (the way back as the overlay manager left it)
 .out:   jmp ovr_out
 
-; STATS: STATS_SIZE bytes for each party member, kept by the Loader: +0 1 if in use, +1 THAC0
-; with the main weapon (signed), +2 the five saves as the d20 needed now, +8 three words: the
+; STATS: STATS_SIZE bytes for each party member, kept by the Loader: +0 1 if in use, +1 the base
+; THAC0 (signed), +2 the five saves as the d20 needed now, +8 three words: the
 ; item numbers of the weapons ready, +14 three bytes: the THAC0 with each (signed), +17 1 for a
 ; thief (2 for a ranger: of the six, only move silently and hide in shadows count), +18 the six
 ; thief skills the panel shows, as they stand (equipment and effects too), +24 the level Enlarge
@@ -7568,6 +7568,29 @@ probe_psp_table:
         shr bx, 3
         call kit_psp
         mov ah, ch
+        pop cx
+        pop bx
+        iret
+
+; PSP_HOVER (site PSP_HOVER_SITE): "mov al,es:[bx+1]" (890A1h; 5 bytes) where the USE screen's line under the
+; pointer reads a power's PSP (BX its row, the power x 8): the kit's cost for the character on show
+; (PP_SHOWN_MEMBER, KIT_PSP_OF), as a use takes it (PROBE_PSP_TABLE's), not the table's. Others but AH kept
+; (the game's "mov ah,0" next).
+psp_hover:
+        push bx
+        push cx
+        push es
+        movzx cx, byte [es:bx + 1]
+        shr bx, 3
+        push bx
+        call pp_shown_member
+        mov ax, bx
+        shr ax, 1
+        pop bx
+        call psi_kit
+        xchg ax, cx             ; (CL the kit, AX the cost)
+        call kit_psp_of
+        pop es
         pop cx
         pop bx
         iret
@@ -14627,7 +14650,7 @@ PIC_COUNT_SITE equ NS_IMAGE + 102     ; 2612Bh: the slot's number, the count rai
 CAH_TWO_SITE equ NS_IMAGE + 103       ; 59627h: two weapons ready, or the cahulaks (CAHULAKS)
 CAH_SWING_SITE equ NS_IMAGE + 104     ; 589B6h: a swing's start: the off head's (CAHULAKS)
 CAH_HIT_SITE equ NS_IMAGE + 105       ; 58B54h: a weapon's hit that did damage: the tangle (CAHULAKS)
-SIZE_LINE_SITE equ NS_IMAGE + 106     ; 72AA7h: a weapon's damage line drawn: its large dice (SIZE_LINE)
+SIZE_LINE_SITE equ NS_IMAGE + 106     ; 72AA7h: no longer patched (SIZE_LINE: the box's large dice are made before)
 SIZE_PRE_SITE equ NS_IMAGE + 107      ; 72A8Ah: a weapon's damage line about to be drawn: Shillelagh's (SIZE_PRE)
 HELD_HIT_SITE equ NS_IMAGE + 108      ; 589E9h: the natural 20's test: a held target hit automatically (HELD)
 PIC_FAIL_SITE equ NS_IMAGE + 110      ; 25FD0h: no picture loaded (no slot, or its read failed): a reused slot let go (PIC_REUSE)
@@ -20060,6 +20083,7 @@ GATHER_SITE equ NS_IMAGE + 55   ; 1DFE8h: the party put in one figure, at a figh
 FORMATION_SITE equ NS_IMAGE + 138  ; 20C8Ch: the party walking in formation, a member's goal chosen (FORMATION_SITE)
 FORMATION_IN_SITE equ NS_IMAGE + 139 ; 206C5h: the creatures' moves and the formation, as they start (FORMATION_IN)
 FORMATION_OUT_SITE equ NS_IMAGE + 140 ; 20CDFh: ... as they end (FORMATION_OUT)
+PSP_HOVER_SITE equ NS_IMAGE + 141 ; 890A1h: the USE screen's line under the pointer, a power's PSP (PSP_HOVER)
 FLIP_SITE equ NS_IMAGE + 56     ; 14444h: the game's flip of its two screens, the new one about to show (FLIP_SITE)
 WW_SITE   equ NS_IMAGE + 57     ; 7617Dh: a one-target spell's damage starting (WW_GATE)
 ENL_SITE  equ NS_IMAGE + 58     ; 7C246h: a melee hit's damage made bigger by Enlarge (ENL_SITE)
@@ -20269,6 +20293,7 @@ site_tab:
         site FORMATION_SITE, formation_site
         site FORMATION_IN_SITE, formation_in
         site FORMATION_OUT_SITE, formation_out
+        site PSP_HOVER_SITE, psp_hover
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.

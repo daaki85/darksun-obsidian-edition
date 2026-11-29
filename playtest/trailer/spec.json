@@ -227,28 +227,6 @@
    ]
   },
   {
-   "note": "new weapons",
-   "kind": "game",
-   "src": "newweapons2.mkv",
-   "at": 1.6,
-   "dur": 7.8,
-   "speed": 1.5,
-   "caps": [
-    {
-     "lines": [
-      "Weapon specialization, now with the sequel's six weapons."
-     ],
-     "pos": "top"
-    }
-   ],
-   "crop": [
-    20,
-    10,
-    280,
-    210
-   ]
-  },
-  {
    "note": "new items",
    "kind": "game",
    "src": "newitems.mkv",
@@ -392,17 +370,60 @@
    ]
   },
   {
-   "note": "psionic picks",
+   "note": "spell picks",
    "kind": "game",
-   "src": "psipick.mkv",
-   "at": 1.2,
-   "dur": 10.0,
+   "src": "create4.mkv",
+   "at": 1.5,
+   "dur": 12.0,
    "speed": 1.6,
    "caps": [
     {
      "lines": [
-      "Pick your psionic powers at creation."
+      "Pick a preserver's spells at creation..."
      ]
+    }
+   ]
+  },
+  {
+   "note": "spell picks 2",
+   "kind": "game",
+   "src": "create4.mkv",
+   "at": 27.3,
+   "dur": 7.5,
+   "speed": 1.5,
+   "caps": []
+  },
+  {
+   "note": "psionic picks",
+   "kind": "game",
+   "src": "create4.mkv",
+   "at": 55.0,
+   "dur": 19.5,
+   "speed": 1.8,
+   "caps": [
+    {
+     "lines": [
+      "...then psionic powers..."
+     ],
+     "en": 18.0
+    }
+   ]
+  },
+  {
+   "note": "weapon specs",
+   "kind": "game",
+   "src": "create4.mkv",
+   "at": 80.5,
+   "dur": 16.0,
+   "speed": 1.6,
+   "caps": [
+    {
+     "lines": [
+      "...then weapon specialization,",
+      "now with the sequel's six weapons."
+     ],
+     "pos": "top",
+     "en": 15.0
     }
    ]
   },

@@ -422,4 +422,8 @@ schedules and diffs a log made or used.
 | [2026-11-29](2026-11-29-gerakis-gythka-hand.md) | Gerakis's gythka to the weapon hand in a new game (itemlists.py slot 3, the DAM line's 1.5x); the sequel's Gerakis has two long swords |
 | [2026-11-29](2026-11-29-party-formation-npc-feet.md) | Party members kept off a creature's feet (Reyhan in the sequel's Roost, the pens' gladiator in SL): no member rests on one while walking round them, in both games |
 | [2026-11-29](2026-11-29-dicelog-recall.md) | The dice log after RECALL on the creation screen: the recalled roll's lines again, its hit points last, in both games; score clicks give none |
+| [2026-11-29](2026-11-29-ravager-sl-gaps.md) | SL's DUAL rules in the sequel: the weapon window right after DUAL to a fighter, a Brute's psionicist greyed and air cleric refused, a Healer's WATER ONLY (water ranger), an Elementalist's SPHERE 2; a psionicist's old long sword spec back at 8th over 7th, refused at 6th |
+| [2026-11-29](2026-11-29-ravager-stats.md) | Wake of the Ravager: THAC0, saves, thief skills and each weapon's THAC0 as they stand (DSCLOG2's STATS) |
 | [2026-11-29](2026-11-29-one-pick-window.md) | One pick window at a time after DONE: spells, powers, then weapon specs, each taken away (both games) |
+| [2026-11-29](2026-11-29-ravager-parity-followups.md) | The sequel at rest: priests cast only their own spheres' spells (an earth cleric no Neutralize Poison or Cure Serious), the casts back on a spread party (they had stopped); Reflected Image's own icon on Effects |
+| [2026-11-29](2026-11-29-kit-psp-hover.md) | The sequel's USE screen: a Mind Bender's psychokinesis powers show 2 PSP more under the pointer (Detonate 18 to 20), the kit's cost |

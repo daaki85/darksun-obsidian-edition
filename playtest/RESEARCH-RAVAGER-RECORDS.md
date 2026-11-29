@@ -381,6 +381,13 @@ casts preserver spells by thief level (its slots: SHINOBI_MAGE, site 190, the ki
 - **After DUAL**: the routine that changes a human's class is 9493Ch (SI the member, [BP+8] the new
   class; SL's 86C80h), its "cmp word [bp+8],0Ch" at 94A57h (site 76); the game's three-choice menu
   (the new cleric's sphere's) is its call 560:25h at 94878h, read from the code at run time.
+- **The DUAL window and its sphere menu** (2026-11-29, logs/2026-11-29-ravager-sl-gaps.md): the window is
+  9439Eh; its class loop calls the class test 94B07h at 943CFh, then "or al,al / je 943E3h" at 943D5h (site 89,
+  DUAL_BAN: a class a kit bars greyed, SL's PROBE_DUAL_BAN). The sphere menu's texts are DS:2B4Bh (SL's
+  30A5h, 29 bytes), its answer's "cmp ax,1" at 94880h (site 103, DUAL_SPHERE), the change call at 948A4h and
+  "jmp" (no change) at 948AAh. The menu's title row is not a button: its close (207,113) is the title's
+  answer (air). DSCLOG2's counters: dual_bars, sphere_bars, dual_seconds; wp_asks for the weapon window
+  after DUAL.
 - **Looking at it**: `ravkits.py page` shows the sheet being made (race, classes, kit byte), the
   panel's windows by id (19504/19505 the game's, 3022/3023 the KITS ones, 3026 on a kit page) and
   DSCLOG2's counters (kit_pages_shown, kit_rows_taken; dual_asks, dual_kits for DUAL).

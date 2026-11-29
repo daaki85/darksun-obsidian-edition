@@ -230,8 +230,9 @@ class EmulatedTests(unittest.TestCase):
             self.assertEqual(self.run_routine("spec_count", sheet)["edx"] & 0xFFFF, len(kinds))
 
     def test_wp_fill(self):
-        """WP_FILL: the long sword, then the club, then the first left; a thri-kreen's chatkcha first; none
-        when nothing is left to pick."""
+        """WP_FILL at creation (WP_FILLS 1): the long sword, then the club, then the first left; a thri-kreen's
+        chatkcha first; none when nothing is left to pick. (Its kits' weapons: test_ravkits.)"""
+        self.poke("wp_fills", b"\1")
         for race, avail, left, want in ((1, 0x3FFFFF, 2, [1, 2]), (1, 0x3FFFFE, 2, [2, 3]),
                                         (1, 0x3FFFFC, 1, [3]), (8, 0x3FFFFF, 2, [13, 1]),
                                         (1, 0x3FFFFF, 0, []), (1, 0, 2, [])):

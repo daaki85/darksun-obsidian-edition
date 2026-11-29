@@ -377,8 +377,7 @@ them, the mod's limits below apply to every class, the strictest winning:
 - A ranger may always use a bow (a Seeker only where its sphere allows one).
 - A human who changed class is held by its new class (but for the warrior's
   or cleric's armour above), and may use the weapon specs it specialized in
-  once its old class wakes (not yet in Wake of the Ravager: [its
-  list](RAVAGER.md#not-in-the-sequel-yet)).
+  once its old class wakes (in both games).
 - A thief of any kind holds only leather shields, as in the game too:
   the game's own lists leave thieves out of the wooden shield, and the mod's
   metal one.

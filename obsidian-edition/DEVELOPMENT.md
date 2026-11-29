@@ -280,16 +280,18 @@ whatever it touches (the tests read the playtest kit, the reports and the root's
 files, every variable above and `DSUN_SL`, `DSUN_EXE` and `DSUN_WOTR` set: it unpacks the owner's
 GOG installers from the private installation-files repository (`.github/scripts/ci_games.sh`),
 which it checks out with the `INSTALL_FILES_TOKEN` secret (a fine-grained token that can only read
-that repository), and skips, passing, without the secret. The secret is set (2026-11-29), so the
-job's green tick means the tests ran, but for a pull request from a fork, which gets no secret: its
-log then says "the tests with the games' files are skipped". Nothing made from a game goes into an
-artifact.
+that repository). The secret is set (2026-11-29), so the job's green tick means the tests ran, but
+for a pull request from a fork, which gets no secret: the job then skips its steps, passing, and its
+log says "the tests with the games' files are skipped". A push or a run by hand with no secret
+fails, so a secret gone or expired can't leave `obsidian-edition` green with these tests unrun.
+Nothing made from a game goes into an artifact.
 
-`python -m unittest discover -s tests` is the command that counts the tests: 3,427 with both games'
-files at 2026-11-29 (75 of them run a second time, where a test file imports another's class).
-pytest runs them too and counts more (3,709 then), because it also runs the tests a class inherits
-from another file's class and the imported classes that the files' own `load_tests` leave out. A
-count in a page is the first command's.
+`python -m unittest discover -s tests` is the command that counts the tests: more than 3,400 with
+both games' files (3,427 at #421, 2026-11-29, 75 of them run a second time, where a test file imports
+another's class). pytest runs them too and counts more (3,709 then), because it also runs the tests a
+class inherits from another file's class and the imported classes that the files' own `load_tests`
+leave out. A count in a page is the first command's, and a page a player reads gives it in round
+figures ("more than 3,400"), so that it needn't change with every test added.
 
 Tests that guard the whole project rather than one module:
 
@@ -302,6 +304,7 @@ Tests that guard the whole project rather than one module:
 | `test_audit_objects` | each object and picture the Loader adds to its SEGOBJEX copy is made by one module only |
 | `test_scriptnumbers` | the Loader's scripts have a number each, their calls land inside them, and each fits the game's script buffer |
 | `test_dsclog`'s `test_fits_upper_memory` | what DSCLOG puts in upper memory fits the room DOSBox gives it |
+| `test_dsclog_room`, `test_dsclog2_room` | each helper keeps a margin in its segment and in upper memory, and [DEVELOPMENT-INTERNALS' limits](DEVELOPMENT-INTERNALS.md#the-limits) give the committed builds' figures: a helper changed without its page fails, and the message says what to write |
 | `test_header_offsets` | every field of DSCLOG's header is at the offset its comment gives, in a fresh build; every `TSR_*` constant of the Loader's is a field's; the spell arrows' table and names are `spellarrows.ARROWS`' and the names' room `names.EXTRA` |
 | `test_interrupt_hygiene` | DSCLOG's handlers leave interrupts as their caller had them, INT 33h's handler forgotten when the game removes it, the timer's tick with the direction flag clear, the scenes' arrow off the screen during a latch copy, A20 turned on again |
 | `test_version` | the version is the same in `__init__.py`, the patch notes and the front page, and its release notes exist |
@@ -737,6 +740,14 @@ What these pages owe to others:
 - **[OpenDS](https://github.com/VirInvictus/opends)**: the darkfix script repairs (Darkhold, the
   Lava Rifts ranger, Linara), its triage's rows (script 46, region 9's messenger), and [worn
   items](DEVELOPMENT-CONTENT.md#worn-items-the-gladiators-armour-and-psionic-blast).
+- **[Dark Sun Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-shattered-lands-enhanced)**,
+  Arkana-Mechanika-Studios' rewrite of the game (leads only, each read again in DSUN.EXE and in the
+  sequel's program; none of its code or text is used): the list it keeps of the original's bugs it
+  reproduces on purpose gave the leads for nine of [the game's bugs, fixed](GAME-BUGS.md) (their rows
+  say "found by Shattered Lands Enhanced"), and the ones the mod leaves are [the game's bugs left
+  alone](DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone). [The
+  report](../reports/enhanced-kept-bugs-2026-11-29.md) has every entry of the list and what was done
+  with it.
 - **SSI's note 2712** for Wake of the Ravager (the same engine): [graphics disappearing in a busy
   area](DEVELOPMENT-CONTENT.md#graphics-disappearing-in-a-busy-area).
 - **The X11 misc-fixed 5x7 font** (public domain): the combat log panel's lines (`smallfont.py`).

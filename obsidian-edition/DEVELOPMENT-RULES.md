@@ -169,11 +169,10 @@ the image, `thief_skill_armour_out`) gives 0 for a thief in armour that isn't li
 and Cloak of Protection (the sequel's types 102-145, in OBJEX2.GFF) aren't armour to the limits
 (`ARMOUR_TYPE`), as in SL. With the kits `CU_SITE` asks the kit's own gear and its limits as SL's
 `PROBE_CAN_USE` does (`KIT_ALLOWS`, `KIT_FORBIDS`, the Spellarcher's `ARROWS_FORBID`: [Kits in Wake
-of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)). Of SL's `SPECIALIZED_BACK`
-DSCLOG2 has the ranger's bow alone (`RANGER_BOW`): a dual-classed human's chosen weapon specs aren't
-let past the new class's limits as SL lets them (the port is older than the sequel's weapon specs,
-and `tests/test_ravrestrict.py` leaves dual-classed humans out; on the player's [gap
-list](RAVAGER.md#not-in-the-sequel-yet)). `CAST_ARMOUR` (site 21, `cast_armour`: 84F6Eh, `mov
+of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)). SL's `SPECIALIZED_BACK` is
+DSCLOG2's too: a ranger's bow, and a dual-classed human's weapon specs once the new class's level
+passes the old (`tests/test_ravrestrict.py`'s `test_dual_classed_specs_back` against
+`restrict.allowed`). `CAST_ARMOUR` (site 21, `cast_armour`: 84F6Eh, `mov
 ax,1`, the "yes" of the casting case, 84EE7h, of the sequel's "can this creature do it", 84E94h, which
 reads the effect bits through 608h:25h: Can't Cast 68 is `test byte [bp-8],10h` there, never asked by
 number) is `PROBE_NO_CAST`: a multiclass preserver in armour, a helm too, or a human preserver and
@@ -424,11 +423,13 @@ creature's scores from +19h, the class map 360h:9Dh). DSCLOG2's `DUAL_LEVEL` (si
 `DUAL_PRIMES` (sites 38 and 39) do what DSCLOG's do with the rule, the game's compare without;
 `DUAL_PRIMES_OF` gives the sequel's classes 18 and 19 a wizard's INT and a priest's WIS. Of the kits'
 parts DSCLOG2 has the KIT menu the change ends with (`DUAL_KIT`, site 76, a barred kit left off by
-`DK_BANNED`: [Kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)). It has
-no `PROBE_DUAL_BAN` (the DUAL window greying the classes a kit bars), `DUAL_SPHERES` or
-`PROBE_SPHERE` (a Healer's sphere menu, a barred sphere's class refused), and after the change no
-`DK_SECOND` (an Elementalist's second sphere) or `LV_CHECK` (a new warrior's weapon picks, which its
-next level up asks for: `LV_WEAPONS`): the player's [gap list](RAVAGER.md#not-in-the-sequel-yet).
+`DK_BANNED`: [Kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)), then
+`DK_SECOND` (an Elementalist's second sphere) and `WP_ASK` (SL's `LV_CHECK`: a new warrior's weapon
+picks). `DUAL_BAN` (site 89, "or al,al / je" at 943D5h after the class test, SL's `PROBE_DUAL_BAN`)
+greys the classes a kit bars, its `DUAL_SPHERES` making the sphere menu's texts (DS:2B4Bh) WATER ONLY
+for a Healer; `DUAL_SPHERE` (site 103, "cmp ax,1" at 94880h, SL's `PROBE_SPHERE`) makes a Healer's
+answer water and a barred sphere's class no change (948AAh). Tests: `tests/test_ravkits.py`'s
+`test_dual_ban` and `test_dual_sphere`.
 
 ## Ages and magical aging
 
@@ -1468,12 +1469,12 @@ creature and three words; dicelog's `_manual`).
   rest's own free-cure cast (4787h:25h, 8D074h: spell, target, caster, level); the sequel's numbers
   (Neutralize Poison 178 on Poisoned 71, Cure Blindness 146 on Blind 10, Cure Disease 148 on Diseased
   27; Cure Light 117, Serious 170, Critical 194, Heal 210), the levels from its table at DS:0656h + 11.
-  `RP_FIND` asks only for a priest level and a slot of the spell's level: DSCLOG2 has no like of SL's
-  `RP_KNOWS`. It was written when the sequel was thought to have no spheres, and the sequel does sort
-  priest spells (62B45h: [Kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)),
-  so a cleric's slot goes on a cure only druids and a Healer cast there (Neutralize Poison, Cure Serious
-  and Critical Wounds, Heal: the sphere byte's 20h; in the play Terrannus, an earth cleric, cast the
-  first two). An open question, not a rule to keep. A psionicist's Cell Adjustment (248) as
+  `RP_FIND` asks for a priest level, a slot of the spell's level and the spell its own, as SL's: its
+  `RP_KNOWS` asks the game's 62C00h (spell, member: does a class of it cast the spell; 588h:25h), as the
+  USE screen's list does, the kits' changes in it (`EL_SPHERE`, site 90: an Elementalist's second sphere,
+  a Healer's cosmos, `KIT_BARS`; [Kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)).
+  So an earth cleric no longer casts the druids' cures at a rest (Neutralize Poison, Cure Serious and
+  Critical Wounds, Heal: the sphere byte's 20h), which the first play had Terrannus do. A psionicist's Cell Adjustment (248) as
   SL's (`RP_PSI_CAST`: on the Diseased, then on the most wounded when no cure is left): known if its
   byte at 370h:9CDh + 22h a member + the power's place from 235 has bits 1-7 (the game's own test,
   5C340h), its cost the powers' table's (3D0h:7E0h, 3 bytes a power, +1: 5), taken from the creature's
@@ -1751,12 +1752,14 @@ at a level up (`LV_WEAPONS`, site 150 at 957BEh) a character with fewer weapon s
 `PK_WIN`, `PK_TITLE`, `PK_FILL`, `PK_CLICK` and `PK_HOVER` (sites 121-125) show the Loader's weapon
 window in place of the powers' (RESOURC2.GFF's 3021, `weaponpages.rav_chunks`) and take its clicks.
 The kinds offered are `WP_KINDS`' (DSCLOG's `KINDS_ALLOWED`: the classes' limits, and the kits'
-`KIT_ALLOWS` and `KIT_FORBIDS` with `KF_SPEC`); a pick goes in `SPEC_SLOTS` (`SPEC_SET`), EXIT leaves
-the rest to `WP_FILL` (the long sword, else the club, a thri-kreen's chatkcha first), and EDIT asks
-only for picks still due. The Loader then makes a new warrior's weapon the +1 of its first pick
-(`ravfirstweapon.py`). Not there: the picks right after DUAL, and the kit's own weapon for a pick left
-unmade (the player's [gap list](RAVAGER.md#not-in-the-sequel-yet)). Tests:
-`tests/test_ravweaponpicks.py`, `tests/test_ravfirstweapon.py`.
+`KIT_ALLOWS` and `KIT_FORBIDS` with `KF_SPEC`); a pick goes in `SPEC_SLOTS` (`SPEC_SET`), EXIT on the
+creation screen leaves the rest to `WP_FILL` (`weaponchoice.kinds_for`'s order: the kit's weapon, a
+thri-kreen's chatkcha, the long sword, a gladiator's second the club; only while `WP_FILLS` is set,
+so a level up and DUAL leave picks unmade, as SL's), and EDIT asks only for picks still due. After
+DUAL, `DUAL_KIT` (site 76) calls `WP_ASK`, DSCLOG's `LV_CHECK` there. The Loader then makes a new
+warrior's weapon the +1 of its first pick (`ravfirstweapon.py`). Tests:
+`tests/test_ravweaponpicks.py`, `tests/test_ravfirstweapon.py`, `tests/test_ravkits.py`
+(`test_wp_fill_as_kinds_for`).
 
 ## Kits
 
@@ -2097,9 +2100,11 @@ the kit byte is 0 or open, Terrannus's Crusader and `kits.OWN_BIT`, the mark of 
 (`kits.own_features`: Gerakis's Wild Fighting as in SL; Thy'rokh, a thri-kreen with no psionicist class, a
 Grove Warden's AC by his druid level, `kits.own_warden_level`, DSCLOG2's `OWN_DRUID`; Ar'Anda, an elf with no
 druid class, the Shadow-walker's hiding and casting in light armour, `kits.own_light_cast`, DSCLOG2's
-`OWN_LIGHT`; Terrannus the bit alone, the Loader's mark that it made him ready). A member done so has its spell
-slots left made the most the rules give (`rav_fill_slots`): the sequel's opening data has some spent, where
-SL's game fills its party's as it begins (SL's `_add_slots` adds only what a kit just given adds). The Effects
+`OWN_LIGHT`; Terrannus the bit alone, the Loader's mark that it made him ready). A member done so in a game
+just begun (`rav_new_game`: in Tyr, the clock under `tools.NEW_GAME`, as SL's `tools.new_game` in the arena)
+has its spell slots left made the most the rules give (`rav_fill_slots`): the sequel's opening data has some
+spent, where SL's game fills its party's as it begins (SL's `_add_slots` adds only what a kit just given adds).
+In a saved game further on, the rules switched on since, the slots stay as they are (no rest for nothing). The Effects
 screen's lines are DSCLOG2's `EF_OWN_LINES`. Whatever the rules, `rav_hands_due` looks once each time a game is
 begun or loaded, out of a fight, for a shield in a member's weapon hand (the game starts Terrannus with his
 Shield +1 there and his Longsword +1 in the left), and `rav_hands` swaps them (`startgear.weapon_hand`).

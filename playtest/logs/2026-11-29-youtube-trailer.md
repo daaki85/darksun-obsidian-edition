@@ -200,6 +200,25 @@ Lands figures hardly shown, scenes that didn't show their feature well.
   that picture goes; the party falls in about 25 s in the stock game and 30 s in the mod's (never saved).
   Put `rav/CHARSAVE.GFF` back after (`ravload.sh` copies the save's roster in).
 
+## v9: psionic powers before the weapon window (same day)
+
+- After mod PR #422 the creation's pick windows come one at a time (preserver spells, psionic powers, then weapon
+  specs), each taken away after its picks. `psipick2`: the human fighter's DONE (278,182), the pointer on each power
+  (123 + 17k, 62), four clicks at (123,62): three powers, then the weapon window alone (the fourth click took a
+  weapon there). Recorded on DOSBox (the recompiled program didn't have the fix yet).
+
+## v10: spells, powers and weapon specs in one creation (same day)
+
+- The user: the weapon window went by too fast, and preserver spells belonged there too. `create4`: the half-elf
+  man (six portrait clicks), preserver added (fighter/preserver), DONE (278,182). The windows come one at a time:
+  CHOOSE A SPELL (icons in rows from 113,71, 17 apart; a pick closes the row up, four picks), PICK A PSIONIC POWER
+  (123 + 17k, 62; three picks), then the weapon window (the six new kinds hovered, the lotulis taken; the dice log:
+  "starts with a plain stone lotulis"). A single-class preserver gets no weapon window, so a fighter/preserver
+  shows all three. The take's idle stretches (my checks between steps) are cut out in the spec (four segments).
+- **`kitdrive.click`'s third argument is not a hover**: anything but 'right' clicks the left button, so a
+  'none' there picks (v7's and v9's psionic hovers picked powers). Hover with `click.py X Y none`.
+- The earlier weapon-window shot (`newweapons2`) is dropped: this one covers it with the caption.
+
 ## Water
 
 No new area reached.

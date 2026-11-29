@@ -216,6 +216,7 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
 
 DV_DICE_SITE, DV_HIT_SITE, DV_KILL_SITE = 223, 224, 101  # (the intellect devourers as the rulebook has them: DSCLOG2's DV_HIT)
 MS_SETUP_SITE, MS_SPEND_SITE = 228, 229  # (a recast spends a multi-shot cast: DSCLOG2's MS_SETUP)
+RS_WEAPON_SITE = 104  # (a weapon's THAC0 on its lines on the inventory, the Loader's: DSCLOG2's RS_WEAPON)
 WANDER_DMG_SITE = 102  # (a Wanderer takes half from a spell all fire or all cold, as SL's: DSCLOG2's WANDER_DMG)
 
 
@@ -812,6 +813,12 @@ PATCHES: Tuple[Patch, ...] = (
     # (94A57h) in the routine that changes a human's class (9493Ch), the new class's kit asked on the game's
     # three-choice menu
     Patch("dual_kit", 0x94A57, bytes.fromhex("837e080c"), _site(76, 4)),
+    # ... the DUAL window greying a class one of the member's kits bars (SL's PROBE_DUAL_BAN at 866FFh): DSCLOG2's
+    # DUAL_BAN (site 89) at "or al,al / je" (943D5h) after its class test (94B07h), and the sphere menu after DUAL
+    # (SL's PROBE_SPHERE at 86BC3h): DSCLOG2's DUAL_SPHERE (site 103) at "cmp ax,1" (94880h), a Healer's water
+    # alone, a sphere a kit bars no change
+    Patch("dual_ban", 0x943D5, bytes.fromhex("0ac0740a"), _site(89, 4)),
+    Patch("dual_sphere", 0x94880, bytes.fromhex("3d0100"), _site(103, 3)),
     # Preservers' first spells and psionic powers at creation (SL's PROBE_CR_SPELLS, PSI_GRANT, PSI_ASK,
     # PSI_LIST, PSI_CYCLE; always on): DSCLOG2's FIRST SPELLS AND POWERS. The creation screen's DONE (6E0B9h,
     # SL's 6649Ch) gives the powers (6E906h [66CF1h]) and then a preserver's spells (6EA10h [66DF7h], the
@@ -895,6 +902,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("psp_use", 0x6178E, bytes.fromhex("0bff7d0233ff"), _site(191, 6)),
     Patch("psp_can_use", 0x6162D, bytes.fromhex("268a87e107"), _site(192, 5)),
     Patch("psp_failed", 0x6183D, bytes.fromhex("268a87e107"), _site(192, 5)),
+    # ... and shown under the pointer on the USE screen (SL's psp_hover: DSCLOG2's PSP_HOVER, site 109)
+    Patch("psp_hover", 0x97135, bytes.fromhex("268a87e107"), _site(109, 5)),
     Patch("psp_defence", 0x61FA1, bytes.fromhex("26294702"), _site(193, 4)),
     Patch("psp_keep", 0x619DC, bytes.fromhex("268a87e207"), _site(194, 5)),
     Patch("psp_can_keep", 0x616A8, bytes.fromhex("268a87e207"), _site(195, 5)),
@@ -998,6 +1007,9 @@ PATCHES: Tuple[Patch, ...] = (
     # a full screen up: DSCLOG2's FLIP_WAIT (site 237; DSCLOG's PROBE_FLIP).
     Patch("flip_wait", 0x1698F, bytes.fromhex("0ee811d2"), _site(237, 4)),
     Patch("inventory", 0x91286, bytes.fromhex("83c40e"), gamepatch._interrupt(VEC_CHAR, 3)),
+    # ... and each weapon's THAC0 at the right of its lines, the Loader's (SL's PROBE_WEAPON, 7276Eh): the "add
+    # sp,12h" after the weapon list's line routine (7AE9Bh; SL's "add sp,10h"): DSCLOG2's RS_WEAPON (site 104)
+    Patch("weapon", 0x7AE9B, bytes.fromhex("83c412"), _site(RS_WEAPON_SITE, 3)),
     # Names over figures (SL's labels.py, DSCLOG's LABELS): a spell cast recorded (80585h, SL's 772AAh:
     # "mov cx,[bp+6]", the caster), the map's main loop asking where the pointer is (20230h, SL's
     # 1CAACh: "call far 35B9:0034", its segment kept as a "test ax,imm" for the relocation), the
@@ -1280,6 +1292,9 @@ PATCHES: Tuple[Patch, ...] = (
     # it: a spell lasting a number of uses, or a timed effect, not an item's power's stray 15): the cells' handler's
     # "push 2C06h / push dword [1431h]" (8ABBDh, SL's 7ED47h) made DSCLOG2's EF_CHARGES (site 247)
     Patch("ef_charges", 0x8ABBD, bytes.fromhex("68062c66ff363114"), _site(247, 8)),
+    # ... and its cells' icons, "movzx eax,word es:[bx+1Dh]" (8ADB1h): Mirror Images from Reflected Image take
+    # Reflected Image's own icon (SL's NS_REFLECT_ENTRY), DSCLOG2's EF_ICON (site 108)
+    Patch("ef_icon", 0x8ADB1, bytes.fromhex("66260fb7871d00"), _site(108, 7)),
     Patch("shots_left", 0x20486, bytes.fromhex("2680bc8401007504"), bytes.fromhex("2680bc8401637d04")),
     # ... and the roster's DELETE (59160h, SL's 54AC1h) took the character by the row clicked alone, where ADD
     # adds how far the list is scrolled (es:[2] of the window's segment 2F8h): with the list scrolled another
@@ -2208,7 +2223,10 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         new.update(retyped)
         done.append("object_types")
     if "mod_types" not in skip and BRACERS_OBJECTS_SKIP not in skip:  # (the sequel's magic bracers the mod's)
-        made = bracers_objects(chunks, new[TYPES_CHUNK])
+        # (the two shops' plain pair left to ravgear's AC 8 only where the new items come; else AC 9, as the
+        # pairs the sequel's people carry: no plain leather Bracer left in any copy)
+        replaced = gear is not None and "new_items" not in skip
+        made = bracers_objects(chunks, new[TYPES_CHUNK], None if replaced else ())
         if made:
             new.update(made)
             done.append(BRACERS_OBJECTS_SKIP)
