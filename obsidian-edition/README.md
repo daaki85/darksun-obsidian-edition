@@ -13,9 +13,9 @@ which loads the mod with your options.
   the rest.
 - **If something goes wrong:** [When something goes
   wrong](#when-something-goes-wrong).
-- **Offline:** these pages are also web pages that link to each other, the
-  manual, in the `manual` folder: open `manual/index.html`, or press the
-  Loader's **Help** button.
+- **As web pages:** these pages are also the manual, web pages that link to each other, in the
+  `manual` folder (open `manual/index.html`, or press the Loader's **Help** button) and
+  [online](https://daaki85.github.io/darksun-obsidian-edition/).
 - **Everything in detail:** the contents below, and
   - [features and rules](FEATURES.md): every switch of the Options tab and every change with none,
     one short entry each;
@@ -65,7 +65,7 @@ which loads the mod with your options.
 
 ## What it does
 
-Eight families of changes. Most are always on; the new content and a few others have a switch on the
+Nine families of changes. Most are always on; the new content and a few others have a switch on the
 Loader's **Options** tab ([each switch, its default and when it counts](#the-options-tab-at-a-glance));
 [Features and rules](FEATURES.md) has every one in full.
 
@@ -106,6 +106,9 @@ Loader's **Options** tab ([each switch, its default and when it counts](#the-opt
 - **Fixes the game's bugs.** Dozens of them, always on, from spells that never did
   what they say to the scripts' broken checks, and the rules it got wrong
   ([The game's bugs, fixed](GAME-BUGS.md)).
+- **Wake of the Ravager too.** The sequel starts from the Loader with most of the mod, and your
+  party can go on into it with its gear, kits and weapon specs ([Wake of the Ravager](RAVAGER.md);
+  what it lacks yet, [its list](RAVAGER.md#not-in-the-sequel-yet)).
 
 **What it changes on your computer:** Shattered Lands' own files never; Wake of the Ravager's roster
 and saves are converted for the mod when you start it from the Loader, a copy of each kept ([Uninstalling](#uninstalling)
@@ -135,9 +138,9 @@ says what the mod writes, and where).
   `kernel.yama.ptrace_scope=0`), but the dice log can't follow that game. On macOS nothing has been
   run yet ([what has been tried](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x)).
 - **Wake of the Ravager** (optional; GOG sells it with Shattered Lands): the
-  [6th-level priest spells](FEATURES.md#6th-level-priest-spells) use its icons
-  and pictures, read from your copy as the game starts; without it they have
-  the Loader's own. The Loader looks beside Shattered Lands and in GOG's usual
+  [6th-level priest spells](FEATURES.md#6th-level-priest-spells) and the weapons taken from it use
+  its icons and pictures, read from your copy as the game starts; without it they have
+  the Loader's own ([Wake of the Ravager's art](FEATURES.md#wake-of-the-ravager)). The Loader looks beside Shattered Lands and in GOG's usual
   folders; the Options tab's **Wake of the Ravager** section says whether it
   found it, and **Choose its folder...** points it anywhere else. The sequel can
   be played from the Loader too: [Wake of the Ravager](#other-ways-to-start).
@@ -330,8 +333,8 @@ The **All fields** and **Memory tools** tabs are for mapping the game's memory
 A card holds, from the top (scroll with the mouse wheel, or Tab to the cards
 and use the arrow and Page keys):
 
-- the figure for their race and sex (as on the character creation screen,
-  read from your install), their name, and HP and PSP (PSP in blue);
+- the game's own figure for their race and sex (read from your install; the
+  creation screen shows the mod's [class paintings](FEATURES.md#what-the-party-wears) instead), their name, and HP and PSP (PSP in blue);
 - their condition (New, for a character not yet played, Okay, Stunned, Out
   Cold, Dying, Dead, Animated, Petrified or Gone), then the spells and
   effects on them with the rounds or charges left: `Blur (22 rounds)`,

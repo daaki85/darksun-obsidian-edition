@@ -228,7 +228,7 @@ says, in brackets, where each is met.
 
 Every creature [the sequel](RAVAGER.md) defines (its OBJEX.GFF), each with its figure as the mod draws it
 standing and facing you (the pose its animation script stands in, in Tyr's colours): the **Drawn** column
-says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#the-mod-in-the-sequel) (the
+says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel) (the
 Loader puts them in each start), *the game's (kept)* for the few the redrawing looked at and kept as they
 are, and *the game's* for the rest. The sequel's own party (Terrannus, Thy'rokh, Gerakis, Ar'Anda) is left
 out; a creature the sequel gives no figure of its own (one only its scripts name) says *none*. A name in two rows is two kinds of creature, each with its own figure, and a
