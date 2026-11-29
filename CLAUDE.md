@@ -18,7 +18,9 @@
 - **Before every push or merge that touches the Loader** (`dsloader/`, the patches, DSCLOG/DSCLOG2), run the
   start-up tests on the real game files: `DSUN_SL=/tmp/playtest/inst DSUN_WOTR=/tmp/playtest/rav python3 -m
   pytest obsidian-edition/tests/test_start_files.py` (both games' copies made with no problem: 2026-11-26, a Ravager change stopped every SL
-  start). The tests workflow's `game-files` job runs them too, but only once the `INSTALL_FILES_TOKEN` secret is set.
+  start). The tests workflow's `game-files` job runs them too, with the whole suite and both games' files (its
+  `INSTALL_FILES_TOKEN` secret is set since 2026-11-29; a pull request from a fork gets no secret, and the job then
+  skips, passing): run them here first all the same.
 - `playtest/` is outside `obsidian-edition/`, so it never ships in a release zip (the zip is that
   folder alone). Keep it that way.
 

@@ -90,8 +90,15 @@ for a new class by the old class's level (eleven rows by seven), replaced by the
   skipped, 876,473 subtests passed, in under five minutes; none failed. The 36 skipped are the window's tests, for
   which this Python 3.13 has no tkinter.
 - The window's tests under Python 3.12 with a display from `xvfb-run` (the command is under [Tests and checks
-  run](#tests-and-checks-run)): 97 tests, OK. So all 3,709 tests collected pass, and the release notes say so; the
-  count wants reading again at the release, as later merges add tests.
+  run](#tests-and-checks-run)): 97 tests, OK. So all 3,709 tests pytest collects pass; the count wants reading again
+  at the release, as later merges add tests.
+- After the merge the owner set the `INSTALL_FILES_TOKEN` secret, and the tests workflow's `game-files` job was run
+  again on the pull request's head (#421, run 46307622504, its second attempt): the installers checked out, both
+  games unpacked, "Ran 3427 tests in 225.776s", OK. Its first attempt, with no secret, had skipped every step and
+  ended green all the same. 3,427 is the count of the repository's own command (`python -m unittest discover -s
+  tests`); pytest's 3,709 counts 282 more because it also runs the tests a class inherits from another file's class
+  and the imported classes that the files' own `load_tests` leave out. The release notes give 3,427 now, and
+  DEVELOPMENT.md says which command counts.
 - From the mod's root: `DSUN_SL=/tmp/playtest/inst DSUN_WOTR=/tmp/playtest/rav python3 -m pytest
   obsidian-edition/tests/test_start_files.py`: 3 passed (both games' patched copies made with no problem).
 - The generated pages written again (`python3 -m dsloader.manual`, `python3 -m dsloader.patchnotes`, `python3
