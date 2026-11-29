@@ -228,4 +228,7 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   the two stretch 200 rows to 240 on different rows), the same keys (M, U, I, L, 5, 6, F5, F9, Tab, Enter, Escape),
   the same log lines. `combat_log_open` in the Loader's settings carries L's choice from one run to the next, so
   start both games with the same setting before comparing the log panel.
+- **The sequel's message box on the program** (2026-11-29, logs/2026-11-29-ravager-popup-pause.md): on screen as long
+  as DSCLOG2 waits (0.04 s), where DOSBox's USE screen keeps it 0.18 s more. Timing tools for it: `ravmsgtime.py`
+  (rav.pid pointed at the program's pid, `BBOX=65,112,255,142` for its 320x240 window at 0,0).
 - **`ravroute.py TX TY`** walks the sequel's leader over any distance by the live walk grid (press 6 first).
