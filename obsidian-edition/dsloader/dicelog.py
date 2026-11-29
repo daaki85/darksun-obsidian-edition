@@ -37,6 +37,8 @@ from .itemwatch import ItemWatch
 from .textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_SHOW_REPLIES, KIND_TEXT, Dialogue, DialogueEntry, TextBuffer
 from .tracker import PartyTracker
 
+SQUARES_SHOWN = False  # the squares in reach until R first shows them: hidden (the settings' squares_shown)
+
 HDR_SIG = b"DSCLOGvf"
 TSR_HDR_OFF = 20  # DSCLOG's header: where it is in DSCLOG's segment
 TSR_SEQ, TSR_SEED_OFF, TSR_NFILT = 8, 22, 32  # entries written; the seed's offset (and what follows); filters in use
@@ -624,7 +626,7 @@ class DiceLog:
         self.ring_mode = rings.ONLY_CHOSEN  # a ring in a fight: off, or the chosen enemy's (rings.py)
         self._rings = rings.Rings()
         self.show_squares = True  # the squares a party member can still walk to, marked in a fight (squares.py)
-        self.squares_shown = True  # ... shown, or hidden with R in a fight (the settings' squares_shown)
+        self.squares_shown = SQUARES_SHOWN  # ... shown with R in a fight, or hidden (the settings' squares_shown)
         self._squares = squares.Squares()
         self._keys = keywatch.KeyWatch()  # the keys pressed, for R (keywatch.py)
         self.move_back = True  # F10 after the last step: the move taken back can be walked again (moveback.py)
@@ -1101,7 +1103,7 @@ class DiceLog:
         self.ring_mode = rings.mode(settings)
         self.hit_chance = settings.get("hit_chance", True) is not False
         self.show_squares = settings.get("squares", True) is not False
-        self.squares_shown = settings.get("squares_shown", True) is not False
+        self.squares_shown = settings.get("squares_shown", SQUARES_SHOWN) is True
         self.move_back = settings.get("move_back", True) is not False
         self.quicksave.keys = settings.get("quick_save", True) is not False
         self.quicksave.auto = settings.get("autosave", True) is not False
@@ -2048,13 +2050,10 @@ class DiceLog:
         read from the BIOS keyboard buffer (keywatch.py): the game has no use for R."""
         if self.game is None:
             return []
-        pressed = [key for key in self._keys.take(self.game.guest)
-                   if key in (keywatch.KEY_R, keywatch.KEY_SHIFT_R)]
+        pressed = self._keys.pressed(self.game.guest, (keywatch.KEY_R, keywatch.KEY_SHIFT_R), now)
         if not pressed or not self.show_squares or self.tsr_hdr is None:
             return []
         if self.game._word(quicksave.SCREEN_IS) != quicksave.ON_MAP or not self.game.in_combat():
-            return []
-        if len(pressed) % 2 == 0:  # (pressed twice between two looks: as it was)
             return []
         self.squares_shown = not self.squares_shown
         _remember({"squares_shown": self.squares_shown})

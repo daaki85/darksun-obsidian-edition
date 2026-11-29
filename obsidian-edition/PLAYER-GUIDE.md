@@ -1266,8 +1266,8 @@ name box shows what is left, in Move); Hasted doubles them, Slowed halves
 them. A step costs **10 straight, 14 diagonally**. With fewer than 10 left the
 walk is over.
 
-- **The squares still in reach are marked** with small crosses on the
-  floor ([squares in reach](FEATURES.md#squares-in-reach)): a marked square is
+- **R marks the squares still in reach** with small crosses on the
+  floor, and R again hides them ([squares in reach](FEATURES.md#squares-in-reach)): a marked square is
   one click away (behind a wall the farthest may take two: click a nearer one
   first).
 - Nobody walks through anybody, allies included; corners can be cut.
