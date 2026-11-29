@@ -165,9 +165,14 @@ or a continuation table (as THAC0's already had); a table of fixes gets a column
 - **Checked, already covering the sequel:** THAC0 (21-30), XP and levels (its own section), thieves' skills (to
   17th), What each class may use and the sphere weapons (the sequel's kinds in the rows), equipment, magic weapons
   by class, KITS' slots, Past 13th level and sequel table, WEAPON-SPECS' sequel tables, DICE-LOG's sequel section.
-- **Not given a line:** the races' scores and classes by race (the sequel's adjustment table is Shattered Lands'
-  96 bytes, but whether its creation screen greys the same classes was not checked); the status effects. The
-  opening paragraph covers them, as FEATURES' "Characters: yes" does.
+- **Classes by race:** the sequel's table (DSUN.EXE 43880h, one word per race, a bit per class) is
+  Shattered Lands' (3E300h) byte for byte, so the guide's grid gains a line saying so. **Not verified:** the
+  multiclass combinations. Shattered Lands keeps them in a 576-byte table straight after that grid (per race and
+  first class, the second classes allowed and each pair's third); the sequel's copy of the segment has other data
+  there and none of the table's rows appear anywhere in its program, so it holds them another way, not traced. A
+  check on its creation screen (a dwarf, an elf, a half-giant, a halfling, a mul, a thri-kreen) would settle it.
+- **Not given a line:** the races' scores (the sequel's adjustment table is Shattered Lands' 96 bytes) and the
+  status effects. The opening paragraph covers them, as FEATURES' "Characters: yes" does.
 - **HOW-THE-GAME-WORKS** is the original game's rules; its few sequel notes stay as they are.
 
 ## Is anything missing? Are items where they belong?

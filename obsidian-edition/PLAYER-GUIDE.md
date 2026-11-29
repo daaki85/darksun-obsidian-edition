@@ -192,6 +192,9 @@ the same caps from these larger ones.)
 | Mul | ✓ | ✓ | ✓ | ✓ | | ✓ | | ✓ |
 | Thri-kreen | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ | |
 
+*In Wake of the Ravager:* the same (its program's table of classes by race is Shattered Lands', byte
+for byte; its manual's "thieves: all races" is wrong).
+
 **Alignment:** a druid must be true neutral, a ranger good (lawful, neutral
 or chaotic good). The others may be any good or neutral alignment.
 
