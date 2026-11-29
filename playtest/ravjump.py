@@ -15,7 +15,8 @@
 # (Volcano 1: the fire drakes), 0x44 33 43 (then Down x7 onto the Tarrasque's steps). Where no fight starts at
 # once the view stays where the Roost's was: write the camera (DS:1408h) to the leader's foot less (152, 88) and
 # open and close USE (game 24,20, then Escape) to redraw it; the party is still only half there (a fight there
-# hangs: 0x43, the earth drake, logs/2026-11-27-ravager-encounters.md). Never save after a jump: the story's
+# hangs: 0x43, the earth drake, logs/2026-11-27-ravager-encounters.md). At 0x45 61 13 (2026-11-29) that camera write drew a
+# broken half map and the game moved the camera again (logs/2026-11-29-ravager-sorrows-bags.md). Never save after a jump: the story's
 # flags are where Tyr left them.
 import os, sys
 HERE = os.path.dirname(os.path.abspath(__file__))

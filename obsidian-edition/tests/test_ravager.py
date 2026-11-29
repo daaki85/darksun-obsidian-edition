@@ -687,8 +687,8 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual((same, done), (data, []))
 
     def test_script_fixes_decode(self):
-        """Every fixed script still decodes whole and keeps its length (the sequel's script buffer is the
-        game's), each fix's replacement as long as what it replaces, and every jump in it lands on a command."""
+        """Every fixed script still decodes whole and keeps its length unless a detour or a mended text
+        lengthens it (test_script_detours_decode), each fix's replacement as long as what it replaces, and every jump in it lands on a command."""
         from dsloader import gpl
         data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
         fixed, _ = ravscripts.script_fixed(data)
@@ -698,7 +698,7 @@ class GameFileTests(unittest.TestCase):
             with self.subTest(name):
                 key = ravscripts.script_key(chunk)
                 self.assertEqual(len(original), len(replacement))
-                if key not in {("GPL ", r.script) for r in ravscripts.SCRIPT_DETOURS}:
+                if key not in {("GPL ", n) for n in {r.script for r in ravscripts.SCRIPT_DETOURS} | {t[0] for t in ravscripts.TEXT_FIXES}}:
                     self.assertEqual(len(scripts[key]), len(own[key]))
                 self.assertLessEqual(len(scripts[key]), ravscripts.SEQUEL_LONGEST)
                 ops = gpl.decode(scripts[key], types)
@@ -840,6 +840,76 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual([(o.code, o.args) for o in detour], [
             (0x16, [("n", 0), ("var", 0x0D, 506)]), (0x4F, [("n", 115), ("str", "A potion of ")]),
             (0x64, [("n", 0x1337)])])
+
+    def test_chest_disarm(self):
+        """The Sorrows' chests (GPL 325) check for and disarm a trap with find/remove traps, as Shattered Lands'
+        do: no pick pockets roll left in the script."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        def rolls(blob):
+            scripts, types = gpl.load_scripts(blob)
+            return sorted(c.what for c in gpl.checks({k: v for k, v in scripts.items() if k == ("GPL ", 325)}, types))
+        self.assertEqual(rolls(data), ["find/remove traps", "pick pockets"])
+        self.assertEqual(rolls(ravscripts.script_fixed(data)[0]), ["find/remove traps"] * 2)
+
+    def test_craft_clocks(self):
+        """Kell's and Elovan's crafts count their hours in numbers 161 and 162, which no game script used; the
+        mines' cart (60) and lift (70) keep theirs, and nothing of the crafts' scripts reads 60 or 70 any more."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        own, _ = gpl.load_scripts(data)
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+        def numbers(code):
+            out = set()
+            def look(x):
+                if isinstance(x, gpl.Op):
+                    look(x.args)
+                elif isinstance(x, tuple) and len(x) == 3 and x[0] == "var" and x[1] in (0x87, 0x07):
+                    out.add(x[2])
+                elif isinstance(x, (list, tuple)):
+                    for y in x:
+                        look(y)
+                elif isinstance(x, dict):
+                    for y in x.values():
+                        look(y)
+            look(gpl.decode(code, types))
+            return out
+        for old, (new, crafts) in ravscripts.CRAFT_CLOCKS.items():
+            self.assertFalse(any(new in numbers(code) for code in own.values()))
+            for number, *_ in crafts:
+                got = numbers(scripts[("GPL ", number)])
+                self.assertIn(new, got)
+                self.assertNotIn(old, got)
+        self.assertIn(60, numbers(scripts[("GPL ", 81)]))
+        self.assertIn(70, numbers(scripts[("GPL ", 96)]))
+
+    def test_sorrows_bags(self):
+        """The Sorrows' copy (RGN0452.GFF) differs from the game's region only in its entity table, where its three
+        maze bags on the ground (3229) are the 30-coin money bag (910) and nothing else moved; the maze keeps its
+        3229; with the mend skipped, no copy. DSCLOG2 opens the copy (its copies table names it)."""
+        import tempfile
+        from dsloader import ravobjects
+        with open(os.path.join(WOTR, ravobjects.SORROWS), "rb") as f:
+            own = gff.read_gff(f.read())
+        with tempfile.TemporaryDirectory() as d:
+            ravager.write_regions(WOTR, d)
+            with open(os.path.join(d, ravobjects.SORROWS_COPY), "rb") as f:
+                copy = gff.read_gff(f.read())
+            self.assertEqual({k for k in own if own[k] != copy[k] and k[0] != "GFFI"}, {ravobjects.SORROWS_TABLE})
+            old = list(struct.iter_unpack("<HHBBh", own[ravobjects.SORROWS_TABLE]))
+            new = list(struct.iter_unpack("<HHBBh", copy[ravobjects.SORROWS_TABLE]))
+            changed = [(a, b) for a, b in zip(old, new) if a != b]
+            self.assertEqual(len(old), len(new))
+            self.assertEqual(len(changed), 3)
+            self.assertTrue(all(a[4] == ravobjects.MAZE_BAG and b == a[:4] + (ravobjects.COIN_BAG,) for a, b in changed))
+            ravager.write_regions(WOTR, d, {ravobjects.SORROWS_BAGS_FIX})
+            self.assertFalse(os.path.exists(os.path.join(d, ravobjects.SORROWS_COPY)))
+        with open(os.path.join(WOTR, "RGN03C.GFF"), "rb") as f:
+            maze = gff.read_gff(f.read())[("ETAB", 0x3C)]
+        self.assertIn(ravobjects.MAZE_BAG, [e[4] for e in struct.iter_unpack("<HHBBh", maze)])
+        asm = open(os.path.join(os.path.dirname(__file__), "..", "dos", "dsclog2.asm")).read()
+        self.assertIn("db 10, '%s'" % ravobjects.SORROWS, asm)
+        self.assertIn("'D:\\%s'" % ravobjects.SORROWS_COPY, asm)
 
     def test_free_action_potion(self):
         """Xarax's potion of free action (31922) is in the copy of OBJEX.GFF: a Potion of the Cure Serious

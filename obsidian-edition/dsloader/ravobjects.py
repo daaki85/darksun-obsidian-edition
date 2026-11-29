@@ -99,6 +99,34 @@ def crystal_rod_picture(chunks: gff.Chunks) -> gff.Chunks:
 
 
 
+# The Sorrows' bags (Under Tyr, RGN045.GFF's ETAB 69; the Sorrows walkthrough's "a bag that is neither a bag nor
+# money", 2026-11-29): three of the region's ceramic bags on the ground (at 51,215, 505,1030 and 522,1488) are object
+# 3229, the maze's "bag of money" for Kaldumeir's head (GPL 100's use-with on -3206; type 9, a plain thing, as
+# the puzzle needs), while the others of the look are 910, the 30-coin money bag (eleven in the region, one at
+# 60,208 beside the first). Picked up, they were a "Bag" that held nothing and paid nothing. In the Loader's copy
+# of the region they are 910, so each pays its 30 coins; the maze keeps its own 3229 (RGN03C).
+SORROWS, SORROWS_COPY, SORROWS_TABLE = "RGN045.GFF", "RGN0452.GFF", ("ETAB", 0x45)
+MAZE_BAG, COIN_BAG = 3229, 910
+SORROWS_BAGS_FIX = "sorrows_bags"
+
+
+def sorrows_bags(chunks: gff.Chunks) -> gff.Chunks:
+    """RGN045.GFF's entity table (CHUNKS, the region's) with the maze's bags on the ground made money bags; none
+    where there are none."""
+    table = chunks.get(SORROWS_TABLE)
+    if table is None or len(table) % 8:
+        return {}
+    out = bytearray(table)
+    for i, (x, y, height, flags, obj) in enumerate(struct.iter_unpack("<HHBBh", table)):
+        if obj == MAZE_BAG:
+            struct.pack_into("<h", out, i * 8 + 6, COIN_BAG)
+    return {SORROWS_TABLE: bytes(out)} if out != table else {}
+
+
+# The regions' mends, by file: each (its name, as a SKIP takes it; the chunks it makes from the region's)
+REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags),)}
+REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, beside ravfigures.REGIONS')
+
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
 # there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
 # rod's picture

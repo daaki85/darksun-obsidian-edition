@@ -331,6 +331,14 @@ TEXT_FIXES = (
     (190, 0xBA5, "sorceror-king's power, he layed", "sorcerer-king's power, he laid"),
     (190, 0x165F, "sorceror", "sorcerer"),
     (212, 0xFA6, "existance", "existence"),
+    # The second sweep's (reports/script-bugs-round-two-2026-11-29.md), with a larger word list:
+    (32, 0xD9, "Freindly", "Friendly"),
+    (181, 0xF25, "Everone", "Everyone"),
+    (46, 0x453, "Petucl", "Pehtucl"),
+    (213, 0xED9, "Veilled", "Veiled"),
+    (63, 0x53E, "Teaqeatzl", "Teaquetzl"),
+    (46, 0x139E, "Teaqetzl", "Teaquetzl"),
+    (69, 0xF0A, "of out men to Teaqueatzl", "of our men to Teaquetzl"),
 )
 
 

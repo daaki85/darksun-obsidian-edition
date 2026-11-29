@@ -2297,26 +2297,47 @@ def write_scripts(game_dir: str, dest: str, skip=frozenset()) -> List[str]:
     return _write_copy(game_dir, SCRIPT_FILE, dest, lambda d, s: ravscripts.script_fixed(d, s, palette), skip)
 
 
+def region_copies() -> Dict[str, str]:
+    """The region files the Loader copies, each with its copy's name (DSCLOG2's copies table): the redrawn
+    figures' (ravfigures.REGIONS) and the mends' (ravobjects.REGION_COPIES)."""
+    from . import ravobjects
+    return {**ravfigures.REGIONS, **ravobjects.REGION_COPIES}
+
+
 def regions_fixed(name: str):
-    """The region file NAME's fixer for _write_copy: its chunks with the redrawn figures' (ravfigures)
-    unless ravfigures.SKIP is in its SKIP."""
+    """The region file NAME's fixer for _write_copy: its chunks with the redrawn figures' (ravfigures) unless
+    ravfigures.SKIP is in its SKIP, and the region's mends (ravobjects.REGION_MENDS) but those in it."""
     def fixed(data: bytes, skip) -> Tuple[bytes, List[str]]:
-        from . import icons
-        if ravfigures.SKIP in skip:
-            return data, []
+        from . import icons, ravobjects
+        added: gff.Chunks = {}
+        done: List[str] = []
         try:
-            added = ravfigures.region_chunks(name, gff.read_gff(data))
-        except (ravfigures.FigureError, gff.GffError, struct.error):
-            added = {}
-        return (icons.with_chunks(data, added), [ravfigures.SKIP]) if added else (data, [])
+            chunks = gff.read_gff(data)
+        except gff.GffError:
+            return data, []
+        if ravfigures.SKIP not in skip:
+            try:
+                added = ravfigures.region_chunks(name, chunks)
+            except (ravfigures.FigureError, struct.error):
+                added = {}
+            if added:
+                done.append(ravfigures.SKIP)
+        for mend, make in ravobjects.REGION_MENDS.get(name.upper(), ()):
+            if mend not in skip:
+                made = make({**chunks, **added})
+                if made:
+                    added.update(made)
+                    done.append(mend)
+        return (icons.with_chunks(data, added), done) if added else (data, [])
     return fixed
 
 
 def write_regions(game_dir: str, dos_dir: str, skip=frozenset()) -> List[str]:
-    """The region copies with revised furniture placements (ravfigures.REGIONS) in DOS_DIR, which DSCLOG2 opens in their place; with ravfigures.SKIP in SKIP, or a region
-    the figures leave as it is, no copy (an older one taken away), the game's own file read."""
+    """The region copies (region_copies: revised furniture placements, ravfigures.REGIONS, and the regions'
+    mends, ravobjects.REGION_MENDS) in DOS_DIR, which DSCLOG2 opens in their place; a region left as it is (its
+    figures and mends skipped, or none for it), no copy (an older one taken away), the game's own file read."""
     done: List[str] = []
-    for name, copy in ravfigures.REGIONS.items():
+    for name, copy in region_copies().items():
         dest = os.path.join(dos_dir, copy)
         made = _write_copy(game_dir, name, dest, regions_fixed(name), skip) if find_file(game_dir, name) else []
         if not made:
