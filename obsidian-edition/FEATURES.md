@@ -390,7 +390,7 @@ map. The game keeps no ages.
 [ages](PLAYER-GUIDE.md#ages) (the tables). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#ages-and-magical-aging).
 
-**In Wake of the Ravager:** yes, and the party ages between the games ([taking the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)); Restore Youth too; the hair greying on the map not yet ([the sequel's gaps](RAVAGER.md#not-in-the-sequel-yet)).
+**In Wake of the Ravager:** yes, and the party ages between the games ([taking the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)); Restore Youth too; the hair greys on the map and in a fight as here.
 
 #### Dual-classing as the manual has it
 
@@ -475,7 +475,7 @@ Lex attacks Templar with Bone Cahulaks (1d6): d20 = 16, needs 16+ (25%), hits AC
 Rules: [cahulaks](PLAYER-GUIDE.md#cahulaks). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#cahulaks).
 
-**In Wake of the Ravager:** yes, by size alone: a shadow or a dust devil can be tangled there ([the sequel's gaps](RAVAGER.md#not-in-the-sequel-yet), [its creatures](CREATURES.md#wake-of-the-ravager)).
+**In Wake of the Ravager:** yes, sparing the same (2026-11-29): the half-giants, the large (and the Enlarged), the shapeless (the sequel's elementals, dust devil and Mordenkainen's Sword too) and Shattered Lands' by name ([its creatures](CREATURES.md#wake-of-the-ravager)).
 
 ##### Lotulis and double spear
 
@@ -867,7 +867,7 @@ lists](PLAYER-GUIDE.md#spell-lists), [ages](PLAYER-GUIDE.md#ages) (Restore Youth
 **In Wake of the Ravager:** yes, with the switch: the sequel's own spells sorted as Shattered Lands' (Blade Barrier
 for air, Sunstroke for fire alone, Wall of Thorns for earth), the mod's Whirlwind and Restore Youth added, and Water of Life
 passing the wounds to the caster; a Healer cleric casts Heal and Restore Youth as the sphere of the cosmos's.
-Sunstroke's heat not yet ([the sequel's gaps](RAVAGER.md#not-in-the-sequel-yet)).
+Sunstroke as here: paralysed 2 rounds a level unless the target saves, burning 1d4 a round, and nothing on a save (the sequel's held its target for good, and gave one that saved Heat Exhaustion for good).
 
 ### Kalzith
 
@@ -1410,7 +1410,7 @@ palette would turn the outfits' browns grey and their plums magenta).
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-the-party-wears)
 (and where the picture store can't be reached, on Dark Sun Recompiled).
 
-**In Wake of the Ravager:** the class outfits, on the map, in a fight and on the small figures, and the worn gear over them as here (weapons, shields, armour, helms, cloaks, boots and belts, magic gear glinting in its icon's colour); not yet a second member with the same figure ([the sequel's gaps](RAVAGER.md#not-in-the-sequel-yet)).
+**In Wake of the Ravager:** the class outfits, on the map, in a fight and on the small figures, and the worn gear over them as here (weapons, shields, armour, helms, cloaks, boots and belts, magic gear glinting in its icon's colour), the hair greying with age, and a second member with the same figure in their own outfit and gear (2026-11-29).
 
 ### Shadows
 

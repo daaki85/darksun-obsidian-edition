@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravspells, ring, rings, \
     gff, shadows, sizes, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
@@ -1452,6 +1452,11 @@ class RavDiceLog(dicelog.DiceLog):
     rolls, the ported features' pass (_after_rolls: hit points, effects, slots, creation, spell
     arrows, locks and the rest)."""
 
+    # The sequel's own Sunstroke burns the creature it holds for 1d4 of fire at each of its turns (its per-creature
+    # routine, 81CE1h: the effect Sunstroke's, 101; the roll's way back 81CFAh): dicelog's HEAT_RETURN, so the
+    # dice log tells of it as Shattered Lands' heat
+    HEAT_RETURN = bytes.fromhex("83c4048946fc6a006a01")
+
     def __init__(self, guest, *args, **kwargs):
         apply_layout()
         super().__init__(ReadOnlyGuest(guest), *args, **kwargs)
@@ -1487,6 +1492,7 @@ class RavDiceLog(dicelog.DiceLog):
             dicelog.GameData = real
         self._write_item_names()
         self._ef_stats_written = None  # (a new helper at the same header: EF_STATS written anew)
+        self._untangled = None  # (and UNTANGLED)
         if self.text is not None:  # (the sequel's portraits apart from SL's: RAV_PORTRAITS)
             self.text = SequelText(self.text)
         return result
@@ -1602,6 +1608,21 @@ class RavDiceLog(dicelog.DiceLog):
         bits = (seg * 16 + off, sizes.LARGE_BYTES)
         self.guest.allow([bits])
         return bits[0]
+
+    def _untangled_pass(self) -> None:
+        """DSCLOG2's UNTANGLED (the cahulaks' tangle: who can't be tangled by name, cahulaks.Untangled), made
+        writable and kept; nothing in a helper before it."""
+        if self.tsr_hdr is None:
+            return
+        at = cahulaks.Untangled.place(self.guest, self.tsr_hdr)
+        if at is None:
+            return
+        self.guest.allow([(at, cahulaks.BIG_BYTES)])
+        if self._untangled is None:
+            self._untangled = cahulaks.Untangled()
+        self._untangled.update(self.game, self.tsr_hdr)
+
+    _untangled: Optional[cahulaks.Untangled] = None
 
     def _panel_ranges(self) -> bool:
         """DSCLOG2's combat log panel's picture (its far block, header +328:+140) and the header's
@@ -2646,6 +2667,7 @@ RavDiceLog.PASS = (
           quiet=False),  # (the chance to hit over the enemy under the pointer)
     _own("large", lambda log, now, loading: log._large.update(log.game, log.tsr_hdr)
          if log._large_bits() is not None else None, says=False),  # (the creature size rule: DSCLOG2's IS_LARGE)
+    _own("untangled", lambda log, now, loading: log._untangled_pass(), says=False),  # (the cahulaks: UNTANGLED)
     _take("learn_lines", phase=dicelog.EACH),  # (a wizard's try at a scroll: DSCLOG2's INT_LEARN)
     _take("take_text", run=lambda log, now, loading: log._take_text(now) if log.text is not None else None),
     _take("locks"),  # (the locks each member failed at its thief level now: LOCK_SITE)

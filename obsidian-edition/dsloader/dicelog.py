@@ -566,6 +566,10 @@ def _new_fight(log) -> None:
 
 
 class DiceLog:
+    # The code after the roll of a game's own per-round burn whose 1d4 is Sunstroke's heat: none in Shattered
+    # Lands (DSCLOG's KIND_HEAT tells of it there), the sequel's (ravlog.RavDiceLog)
+    HEAT_RETURN: Optional[bytes] = None
+
     def __init__(self, guest: GuestMemory, record_everything: bool = False):
         self.guest = guest
         self.record_everything = record_everything  # also rand() calls that aren't rolls (noisy)
@@ -3724,6 +3728,9 @@ class DiceLog:
                 return [f"    A fighter's sound picked at random: 1d{sides} = {faces[0]}"] if show_all else []
             if count == 1 and any(e.parent_code.startswith(c) for c in RANDOM_NAME_RETURNS):
                 return [f"Character creation: a name picked at random, 1d{sides} = {faces[0]}"]
+            if count == 1 and sides == 4 and self.HEAT_RETURN and e.parent_code.startswith(self.HEAT_RETURN):
+                return self.flush(now, force=True) + [  # (the sequel's own Sunstroke: its heat at the creature's turn)
+                    f"    Sunstroke's heat on {self._name(e.parent_arg(6))}: 1d4 = {faces[0]} fire damage"]
             if count == 1:
                 level_up = self._level_hp(e, sides, faces[0])
                 if level_up is not None:

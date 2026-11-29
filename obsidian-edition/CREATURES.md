@@ -237,9 +237,9 @@ game's tables. Names are the sequel's own, cut short as it has them ("Grt Air El
 
 **Size** goes by the sequel's own table, as Shattered Lands' does: people by race, the monsters the mod has
 looked up by name. A name the table doesn't have is taken as man-sized and marked **?**. The cahulaks in the
-sequel go by size alone: a half-giant or anything large or bigger can't be tangled (nor anyone Enlarged),
-but the shapeless (a shadow, a dust devil) and Shattered Lands' creatures kept from being tangled by name have
-no counterpart yet ([a gap](RAVAGER.md#not-in-the-sequel-yet)).
+sequel spare what Shattered Lands' do: a half-giant or anything large or bigger (nor anyone Enlarged), anything
+with nothing a rope could hold (a shadow, a dust devil, an elemental, Mordenkainen's Sword), and the creatures
+kept from being tangled by name.
 
 ### People in Wake of the Ravager
 
@@ -362,7 +362,7 @@ no counterpart yet ([a gap](RAVAGER.md#not-in-the-sequel-yet)).
 | Figure | Creature | Size | Cahulaks can tangle it | Drawn |
 |---|---|---|---|---|
 | ![](docs/creatures/ravager/air-drake-monster.png) | Air Drake | G ? | no: too big | redrawn |
-| ![](docs/creatures/ravager/air-elemental-elemental.png) | Air Elemental | L | no: too big | redrawn |
+| ![](docs/creatures/ravager/air-elemental-elemental.png) | Air Elemental | L | no: nothing to tangle | redrawn |
 | ![](docs/creatures/ravager/alhena-monster.png) | Alhena | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/aravinda-monster.png) | Aravinda | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/asim-drac-monster.png) | Asim Drac | M ? | yes | redrawn |
@@ -371,27 +371,27 @@ no counterpart yet ([a gap](RAVAGER.md#not-in-the-sequel-yet)).
 | ![](docs/creatures/ravager/brotel-monster.png) | Brotel | M ? | yes | redrawn |
 | none | Danya | M ? | yes | none |
 | ![](docs/creatures/ravager/davin-monster.png) | Davin | M ? | yes | redrawn |
-| ![](docs/creatures/ravager/dust-devil-monster.png) | Dust devil | M ? | yes | the game's (kept) |
+| ![](docs/creatures/ravager/dust-devil-monster.png) | Dust devil | M ? | no: nothing to tangle | the game's (kept) |
 | ![](docs/creatures/ravager/earth-drake-monster.png) | Earth Drake | G ? | no: too big | redrawn |
-| ![](docs/creatures/ravager/earth-elemental-elemental.png) | Earth Elemental | L | no: too big | redrawn |
+| ![](docs/creatures/ravager/earth-elemental-elemental.png) | Earth Elemental | L | no: nothing to tangle | redrawn |
 | ![](docs/creatures/ravager/elovan-monster.png) | Elovan | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/farmer-monster.png) | Farmer | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/female-hlfgnt-monster.png) | Female Hlfgnt | L | no: too big | redrawn |
 | ![](docs/creatures/ravager/fire-drake-monster.png) | Fire Drake | G ? | no: too big | redrawn |
-| ![](docs/creatures/ravager/fire-elemental-elemental.png) | Fire Elemental | L | no: too big | redrawn |
+| ![](docs/creatures/ravager/fire-elemental-elemental.png) | Fire Elemental | L | no: nothing to tangle | redrawn |
 | ![](docs/creatures/ravager/fori-monster.png) | Fori | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/galinix-monster.png) | Galinix | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/garzak-monster.png) | Garzak | M ? | yes | the game's (kept) |
 | ![](docs/creatures/ravager/giant-skeleton-undead.png) | Giant Skeleton | L | no: too big | redrawn |
 | ![](docs/creatures/ravager/giant-snake-monster.png) | Giant Snake | L ? | no: too big | redrawn |
 | ![](docs/creatures/ravager/gilad-monster.png) | Gilad | M ? | yes | redrawn |
-| ![](docs/creatures/ravager/gr-fire-elem-elemental.png) | Gr. Fire Elem | H ? | no: too big | redrawn |
+| ![](docs/creatures/ravager/gr-fire-elem-elemental.png) | Gr. Fire Elem | H ? | no: nothing to tangle | redrawn |
 | ![](docs/creatures/ravager/great-feyr-monster.png) | Great Feyr | L ? | no: too big | redrawn |
 | ![](docs/creatures/ravager/greater-feyr-monster.png) | Greater Feyr | L ? | no: too big | redrawn |
-| ![](docs/creatures/ravager/grt-air-elem-elemental.png) | Grt Air Elem | H ? | no: too big | redrawn |
-| ![](docs/creatures/ravager/grt-earth-elem-elemental.png) | Grt Earth Elem | H ? | no: too big | redrawn |
-| ![](docs/creatures/ravager/grt-fire-elem-elemental.png) | Grt Fire Elem | H ? | no: too big | redrawn |
-| ![](docs/creatures/ravager/grtr-water-elem-elemental.png) | Grtr Water Elem | H ? | no: too big | redrawn |
+| ![](docs/creatures/ravager/grt-air-elem-elemental.png) | Grt Air Elem | H ? | no: nothing to tangle | redrawn |
+| ![](docs/creatures/ravager/grt-earth-elem-elemental.png) | Grt Earth Elem | H ? | no: nothing to tangle | redrawn |
+| ![](docs/creatures/ravager/grt-fire-elem-elemental.png) | Grt Fire Elem | H ? | no: nothing to tangle | redrawn |
+| ![](docs/creatures/ravager/grtr-water-elem-elemental.png) | Grtr Water Elem | H ? | no: nothing to tangle | redrawn |
 | ![](docs/creatures/ravager/guard-monster.png) | Guard | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/guard-monster-54.png) | Guard | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/helmine-monster.png) | Helmine | M ? | yes | redrawn |
@@ -411,7 +411,7 @@ no counterpart yet ([a gap](RAVAGER.md#not-in-the-sequel-yet)).
 | ![](docs/creatures/ravager/melantha-monster.png) | Melantha | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/mind-flayer-illithid.png) | Mind Flayer | M | yes | redrawn |
 | ![](docs/creatures/ravager/mindflayer-illithid.png) | Mindflayer | M | yes | redrawn |
-| ![](docs/creatures/ravager/mordenks-sword-monster.png) | Mordenk's Sword | M ? | yes | the game's (kept) |
+| ![](docs/creatures/ravager/mordenks-sword-monster.png) | Mordenk's Sword | M ? | no: nothing to tangle | the game's (kept) |
 | ![](docs/creatures/ravager/nortemus-monster.png) | Nortemus | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/obsidian-golem-monster.png) | Obsidian Golem | L | no: too big | redrawn |
 | ![](docs/creatures/ravager/prim-marakian-illithid.png) | Prim. Marakian | M ? | yes | redrawn |
@@ -423,7 +423,7 @@ no counterpart yet ([a gap](RAVAGER.md#not-in-the-sequel-yet)).
 | ![](docs/creatures/ravager/rhone-monster.png) | Rhone | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/scout-monster.png) | Scout | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/senturnis-yuan-ti.png) | Senturnis | M ? | yes | redrawn |
-| ![](docs/creatures/ravager/shadow-undead.png) | Shadow | M | yes | redrawn |
+| ![](docs/creatures/ravager/shadow-undead.png) | Shadow | M | no: nothing to tangle | redrawn |
 | ![](docs/creatures/ravager/shambling-mound-monster.png) | Shambling Mound | L | no: too big | redrawn |
 | ![](docs/creatures/ravager/silvan-monster.png) | Silvan | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/skeletonwarrior-undead.png) | SkeletonWarrior | M | yes | redrawn |
@@ -442,7 +442,7 @@ no counterpart yet ([a gap](RAVAGER.md#not-in-the-sequel-yet)).
 | ![](docs/creatures/ravager/velden-monster.png) | Velden | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/verini-monster.png) | Verini | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/verini-child-monster.png) | Verini Child | M ? | yes | redrawn |
-| ![](docs/creatures/ravager/water-elemental-elemental.png) | Water Elemental | L | no: too big | redrawn |
+| ![](docs/creatures/ravager/water-elemental-elemental.png) | Water Elemental | L | no: nothing to tangle | redrawn |
 | ![](docs/creatures/ravager/winter-monster.png) | Winter | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/xarax-monster.png) | Xarax | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/yerath-monster.png) | Yerath | M ? | yes | redrawn |

@@ -498,3 +498,12 @@ scrolls' and spellbooks'). DSCLOG2's rules are 0 until the Loader or the dice lo
 
 
 **Checking market canopies.** A floor-anchored squash opens a gap when a lower picture starts directly below a fixed canopy. In Tyr, compare the last canopy row with the first row of the paired counter at the stock map anchors. At the blue stall also compare the feet of all three posts. At the cloth stall the ivory canopy meets the red front across ten pixels. A separate thin slice of a barrel can end above the main picture’s floor. Pad that slice to the same floor before comparing the two outlines. [Coordinates and room captures](logs/2026-11-28-ravager-market-join-repairs.md)
+
+**Sunstroke in the sequel's code** (2026-11-29, logs/2026-11-29-ravager-sequel-gaps.md): the spell switch (656D0h, 81
+cases at CS:28C1h of segment base 642E0h) sends spell 213 alone to 65B69h: a save (`[BP+10h]` set) added Heat
+Exhaustion (44) for -9999, a failure nothing there. The effects' start (82269h: creature `[BP+6]`, `[BP+8]`, the
+effect `[BP+0Ah]`; 19 cases at CS:0FB4h of base 81770h) gives Sunstroke's effect (101) Paralyzed (69) for -9999 at
+82321h. The hold spells' failed save (66554h) adds Paralyzed for the spell's own time (`[BP+18h]`) and ends at
+65703h. The burn is 101's, each of its owner's turns (81CE1h). The mod's `sunstroke_saved` sends the case's
+failure to 66554h and its save out; `sunstroke_held` skips 82321h's case. No other dispatch table holds effect 101.
+

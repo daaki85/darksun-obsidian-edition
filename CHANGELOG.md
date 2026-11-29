@@ -59,6 +59,14 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: Wake of the Ravager** (branch `claude/sequel-gaps`). The last of RAVAGER.md's "Not in the sequel yet"
+but the Journal: a second party member with the same figure gets a picture of their own (their outfit and gear),
+and the hair greys with age, as in Shattered Lands; Sunstroke paralyses and burns for 2 rounds a level unless
+saved, nothing on a save (the sequel's held its target for good, and a save gave Heat Exhaustion for good), and the
+dice log names its heat; the cahulaks spare the shapeless, Shattered Lands' named creatures and the Enlarged; a
+thri-kreen throws its chatkcha once more a round, in the attack and the DAM line (DSCLOG2's OWN_THROWS); the
+Journal opens Velden's armour once he offers it. A fight's music: the sequel hasn't Shattered Lands' fault.
+
 **Changed: the Loader opened from Dark Sun Recompiled says its engine** (branch `claude/recompiled-engine-note`). A Loader
 window that Dark Sun Recompiled's picker opened starts both games on Dark Sun Recompiled, whatever the Options
 tab's engine. The tab now greys its engine choices and the DOSBox-X button there, and a line says why and how to
