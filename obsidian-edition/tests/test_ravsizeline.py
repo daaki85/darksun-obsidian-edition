@@ -100,12 +100,12 @@ class SizeLineTests(unittest.TestCase):
 
     def test_box_fit(self):
         """On the box's last row, INFO's (y 46 on: a gythka's picture, 23 high, put the line at 49 before
-        BOX_PICS), a line too long for the ten characters before the button is "2D4/1D10+1" when both dice
-        have the same bonus, else the game's own (Daaki's Bone +1 Gythka, 2026-11-29); a row above, as it is."""
+        BOX_PICS), a line too long for the ten characters before the button is cut to the game's own, its first
+        dice (Daaki's Bone +1 Gythka, 2026-11-29); a row above, as it is."""
         box = lambda text, kind, y=49: self.pre(text, kind, box=True, x=13, y=y)[0]
-        self.assertEqual(box("2D4+1", GYTHKA), "2D4/1D10+1")
+        self.assertEqual(box("2D4+1", GYTHKA), "2D4+1")
         self.assertEqual(box("2D4+1", GYTHKA, y=42), "2D4+1/1D10+1")
-        self.assertEqual(box("1D10+1", TWOHAND_SWORD), "1D10/3D6+1")
+        self.assertEqual(box("1D10+1", TWOHAND_SWORD), "1D10+1")
         self.assertEqual(box("1D8", 73), "1D8/1D12")
         self.assertEqual(box("2D4", SHILLELAGH), "1D6+1/2D4")
 

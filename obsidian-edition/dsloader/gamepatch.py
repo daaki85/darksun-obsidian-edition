@@ -716,7 +716,7 @@ PATCHES = (
     # The creature size rule (RULE_SIZE): a weapon's damage line about to be drawn (7286Fh's "push word
     # [bp+12h]" at 72A8Ah, the item box's, the inventory's and the Look box's): Shillelagh's 1D6+1, AD&D's
     # against a smaller target, its 2D4 the large one; and the item box's with its dice against a large
-    # target after it, made to fit before the box's INFO button ("2D4/1D10+1", else the game's line).
+    # target after it, made to fit before the box's INFO button (else the game's line).
     Patch("size_pre", 0x72A8A, bytes.fromhex("ff7612"), _site(SIZE_PRE_SITE, 3)),
     # AD&D's held target (RULE_HELD; each site the game's with it off): the attack's natural 20 test
     # (589E9h, "cmp word [bp-6],14h", before its JE to the hit), the hit on a helpless target too; and

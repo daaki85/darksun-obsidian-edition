@@ -242,21 +242,21 @@ class SizeTests(tc.CahulaksTests):
 
     def test_box_fit(self):
         """BOX_FIT: on the box's last row (y 46 on, the one INFO's button shares, at x 73: ten characters
-        from the text's 13) a line too long is made "2D4/1D10+1" when both dice have the same bonus and
-        that fits, else the game's own; on a row above it, or one that fits, as it is (Daaki's Bone +1
+        from the text's 13) a line too long is cut to the game's own (its first dice:
+        "2D4/1D10+1" would misstate the small dice); on a row above it, or one that fits, as it is (Daaki's Bone +1
         Gythka, 2026-11-29)."""
         box = lambda text, kind, y=49, x=13: self.pre(text, kind, box=True, x=x, y=y)[0]
-        self.assertEqual(box("2D4+1", GYTHKA), "2D4/1D10+1")
-        self.assertEqual(box("2D4+1", GYTHKA, y=46), "2D4/1D10+1")
+        self.assertEqual(box("2D4+1", GYTHKA), "2D4+1")
+        self.assertEqual(box("2D4+1", GYTHKA, y=46), "2D4+1")
         self.assertEqual(box("2D4+1", GYTHKA, y=45), "2D4+1/1D10+1")
         self.assertEqual(box("2D4+1", GYTHKA, y=42), "2D4+1/1D10+1")
-        self.assertEqual(box("1D8-1", LONG_SWORD), "1D8/1D12-1")
+        self.assertEqual(box("1D8-1", LONG_SWORD), "1D8-1")
+        self.assertEqual(box("1D8-1", LONG_SWORD, x=1), "1D8-1/1D12-1")  # (twelve fit from x 1)
         self.assertEqual(box("1D8", LONG_SWORD), "1D8/1D12")
         self.assertEqual(box("2D4", GYTHKA), "2D4/1D10")
         self.assertEqual(box("1D4+1", sizes.HAMMER_TYPE), "1D4+1/1D4")
-        self.assertEqual(box("1D6+12", MACE), "1D6+12")  # (the bonuses differ)
+        self.assertEqual(box("1D6+12", MACE), "1D6+12")  # (cut: its large dice too)
         self.assertEqual(box("2D4", sizes.SHILLELAGH_TYPE), "1D6+1/2D4")
-        self.assertEqual(box("2D4+1", GYTHKA, x=19), "2D4+1")  # (nine characters: the short one too long)
         self.assertEqual(box("2D4+1", GYTHKA, x=80), "2D4+1/1D10+1")  # (past the button: none of its)
 
     def test_line_patch(self):

@@ -757,8 +757,8 @@ Loader's `RULE_SIZE`), `IS_LARGE` counts a combatant large when it is Enlarged
   the box's INFO button: the box's text starts at 28 (or under a picture taller than
   16 at its height + 12), a row 7 down, and the fourth row (y 46 on) shares its row
   with the button (x 73: ten characters of 6 from the text's 13), so a line too long
-  there becomes `2D4/1D10+1` when both dice have the same bonus, else the game's own
-  line (Daaki's Bone +1 Gythka ran into INFO in the sequel, 2026-11-29). The line
+  there is cut to the game's own line, its first dice (`2D4+1`: a shorter form of both,
+  `2D4/1D10+1`, would misstate the small dice) (Daaki's Bone +1 Gythka ran into INFO in the sequel, 2026-11-29). The line
   was once drawn again after the game's draw (`SIZE_LINE`, 72AA7h: its site's number
   is kept free); made before the draw it can be shortened. The inventory and View
   Character keep the game's lines: their rows are full, and a click to switch them

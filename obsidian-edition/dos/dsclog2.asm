@@ -17333,8 +17333,8 @@ size_pre:
         iret
 
 ; BOX_FIT (DSCLOG's): an item box's damage line at SS:[BP-2Eh], drawn at x AX and y DX of the box's window,
-; that would run into the box's INFO button on the box's last row made "2D4/1D10+1" when both dice have the
-; same bonus and that fits, else cut to its own dice ("2D4+1"). The sequel's box is Shattered Lands' (the
+; that would run into the box's INFO button on the box's last row cut to its own dice ("2D4+1", the game's
+; line). The sequel's box is Shattered Lands' (the
 ; text from 28, or under a picture taller than 16 at its height + 12, 99F3Ah; INFO's button the same).
 BOX_LINE     equ SZ_TEXT
 BOX_INFO_ROW equ 46

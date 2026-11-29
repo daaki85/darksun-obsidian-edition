@@ -16946,9 +16946,9 @@ size_pre:
 ; BOX_FIT: an item box's damage line at SS:[BP-2Eh] ("2D4+1/1D10+1"), drawn at x AX and y DX of the box's
 ; window: on the box's last row, the one its INFO button shares (y BOX_INFO_ROW on: the box's text starts at
 ; 28, or under a picture taller than 16 at its height + 12, a row 7 down), a line that would run into the
-; button (BOX_GLYPH a character, the button at x BOX_INFO_X: ten characters from the text's 13) is made
-; "2D4/1D10+1" when both dice have the same bonus and that fits, else cut to its own dice ("2D4+1", the
-; game's line). Registers kept.
+; button (BOX_GLYPH a character, the button at x BOX_INFO_X: ten characters from the text's 13) is cut
+; to its own dice ("2D4+1", the game's line: a shorter form of both, "2D4/1D10+1", would misstate the
+; small dice). Registers kept.
 BOX_LINE     equ SL_TEXT
 BOX_INFO_ROW equ 46                 ; (a row's letters y to y+5; the button's top at 51)
 BOX_INFO_X   equ 73

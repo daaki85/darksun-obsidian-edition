@@ -947,7 +947,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("view_dam", 0x6CAC9, bytes.fromhex("8956f2"), _site(72, 3)),
     # ... and in the same line routine, the line about to be drawn ("push word [bp+14h]", 7B1B2h): Shillelagh's
     # 1D6+1, and an item box's with its dice against a large foe after it, made to fit before the box's INFO
-    # button ("1D8+4/1D12+4", "2D4/1D10+1"), as Shattered Lands' box (gamepatch's size_pre): DSCLOG2's SIZE_PRE
+    # button ("1D8+4/1D12+4", else the game's line), as Shattered Lands' box (gamepatch's size_pre): DSCLOG2's SIZE_PRE
     # (site 250; 249, SIZE_LINE's, which drew the box's line again after, kept free; the user's both-games
     # rule, 2026-11-27).
     Patch("size_pre", 0x7B1B2, bytes.fromhex("ff7614"), _site(250, 3)),

@@ -38,7 +38,9 @@ OBJEX2.GFF held the 39 copies (BMP 4100-4138).
   INFO, as Shattered Lands' box.
 - The guard, both games: the item's own picture (+0Ch) set in memory to a tall picture not in the lists (the
   sequel's 2194, 26 high; Shattered Lands' 260, 24 high), so the line falls on INFO's row again: it reads
-  `2D4/1D10+1`, ending a pixel before the button.
+  `2D4/1D10+1`, ending a pixel before the button (that first build's short form; the coordinator's review: it
+  reads as if the small dice had no +1, so the merged build cuts the line to `2D4+1`, the game's own line, the
+  same code's other branch, which this test's `1D6+12` case had shown).
 
 ![Shattered Lands' box: Kreenfang as before; with a tall picture, the short line](img/2026-11-29-sl-item-box.png)
 
