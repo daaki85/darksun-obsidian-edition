@@ -130,7 +130,9 @@ Lands figures hardly shown, scenes that didn't show their feature well.
   $WORK/rav` (no SL folder: CHARTRAN's way, every one a money bag) and the plain game: COINS, WOODEN LONGSWORD,
   LEATHER ARMOR (`rav_stock_items`); the roster put back, `ravtransfer.transfer` and `RAV_LOADER=1`: each item as
   itself (`rav_mod_items`). Both sweeps hover the same twelve cells on the same clock (`ravclick.py X Y none`,
-  x 192/213, y 25-117), so the split lines up. Put the roster (and `dos/RAVITEMS.GFF`) back after.
+  x 192/213, y 25-117), so the split lines up. Put the roster (and `dos/RAVITEMS.GFF`) back after. The user saw
+  the pointer rest on an empty cell ("BACKPACK"): the takes `rav_stock_items2` and `rav_mod_items2` visit only
+  the nine cells filled in both (192,25 213,25 213,43 192,62 213,62 192,80 192,98 213,98 192,117), 1.3 s each.
 - **The sequel's title menu with the Loader**: `ravclick.py`'s first move there didn't take (the pointer read
   stayed 158,99) and a click started the game instead; **C** on the menu opens CREATE CHARACTERS.
 - **Picking a pocket** (`pocket2`): `pens-after-scar`, the walk to Kurzak (ROUTE above), `pocket.sh 108 108
