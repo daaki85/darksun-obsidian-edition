@@ -5,10 +5,12 @@ Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-s
 (Arkana-Mechanika-Studios), about its `docs/ORIGINAL_BUGS.md` as its public export has it (one commit,
 0.9.0). Checked against GOG's Shattered Lands 1.10, and GOG's Wake of the Ravager where the sequel is
 named. Facts and DSUN.EXE file offsets only, in our own words, free to use. Our working, entry by
-entry: [the report](../enhanced-kept-bugs-2026-11-29.md). **Before it is sent:** the list could not be
-read again on the day this was written (GitHub limited the fetch), so its entries are named here by
-their places and in our words. Set each beside the list's own heading first (section 6 most of all),
-and make the links to our pages whole addresses.*
+entry: [the
+report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/enhanced-kept-bugs-2026-11-29.md).
+**Before it is sent:** the list could not be read again on the day this was written (GitHub limited
+the fetch), so its entries are named here by their places and in our words. Set each beside the list's
+own heading first (section 6 most of all). The links to our pages are whole addresses, so the text can
+be posted as it stands.*
 
 Thank you for publishing the list. [The Obsidian Edition](https://github.com/daaki85/darksun-obsidian-edition)
 is a mod that patches the original program, so a list of its bugs with their places is something we
@@ -103,9 +105,9 @@ like to know the other.
 In case they are of use for the list. All are in the program itself (the scripts' bugs are another
 list), each has a place, and the ones marked "seen" were seen in the running original. Where one came
 to us from yuan-ti's notes it says so; each was read in the program. What each does in play is on [our
-page of the game's bugs](../../obsidian-edition/GAME-BUGS.md); every fix, with its offset, the bytes it
+page of the game's bugs](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/GAME-BUGS.md); every fix, with its offset, the bytes it
 expects and a comment on what the game does there, is in `PATCHES` of
-[`gamepatch.py`](../../obsidian-edition/dsloader/gamepatch.py).
+[`gamepatch.py`](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/dsloader/gamepatch.py).
 
 - **The saving throw's last compare is unsigned** (the routine 79A71h; `cmp al,[bp-1]` / `jae` at
   79BBAh). The modifiers' -100 for "can't save" (Chaos, Cloudkill, Color Spray, Scare below 6th level)
@@ -152,7 +154,7 @@ entry that gives only a `sub_...` name took longer: that is a load address, whic
 overlay, and we reached it through the overlay stubs. A file offset beside each name would save the
 next reader that step.
 
-Our pages for anything above: [the game's bugs, fixed](../../obsidian-edition/GAME-BUGS.md) (what each
-does in play), [how the fixes work](../../obsidian-edition/DEVELOPMENT-CONTENT.md), and [the bugs we
-leave alone](../../obsidian-edition/DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone). Corrections
+Our pages for anything above: [the game's bugs, fixed](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/GAME-BUGS.md) (what each
+does in play), [how the fixes work](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md), and [the bugs we
+leave alone](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone). Corrections
 are welcome as an issue on our repository.
