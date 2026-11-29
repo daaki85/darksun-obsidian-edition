@@ -271,17 +271,17 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 
 ### The limits
 
-Each fails the build when passed (a negative `times`). For the committed `dos/DSCLOG.EXE`, 70,912
-bytes (2026-11-29): the 32-byte header, the segment's image of 64,816 and the tail's 6,064
+Each fails the build when passed (a negative `times`). For the committed `dos/DSCLOG.EXE`, 71,120
+bytes (2026-11-29, one pick window at a time): the 32-byte header, the segment's image of 64,848 and the tail's 6,240
 (`TAIL_BYTES`). What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the
 memory passes' logs (below).
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,824 + `AFTER_INSTALL` 992, 2026-11-29) | 64,816 bytes | 65,536 | 720 bytes: 464 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (2026-11-29, after the one pick window) | 64,144 bytes | 65,536 | 1,392 bytes: 1,136 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
 | upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 6,526 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,656 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,148 paragraphs (2026-11-29) | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 1,570 (about 25 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so since 2026-11-29 (Daaki's choice; until then against `UMB_PLAIN`, with 34 left). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,160 paragraphs (2026-11-29) | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 1,558 (about 25 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so since 2026-11-29 (Daaki's choice; until then against `UMB_PLAIN`, with 34 left). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 56 names, 44 types | the same | 0: a new one raises both sides' count; it costs no resident memory (the game's tables are as long as the chunks) |
 
@@ -499,8 +499,8 @@ ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DR
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 `LOOK_FULL` went to the tail's start with them (after `LBL_SLOTS`), so that the emulator tests' HLT at
 CS:FFF0 still lands in a buffer with the segment shorter.
-**Now** (2026-11-29, after the header's room): `IMAGE_END` 61,984, so 3,552 bytes of the segment free,
-1,504 past `MARGIN`; `UMB_NEED` 5,079 and `UMB_KEPT` 5,363 paragraphs of the 8,182. A port that needs
+**Now** (2026-11-29, after the header's room and the one pick window): `IMAGE_END` 62,032, so 3,504 bytes of the segment free,
+1,456 past `MARGIN`; `UMB_NEED` 5,096 and `UMB_KEPT` 5,380 paragraphs of the 8,182. A port that needs
 more of the segment moves a table or a routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
