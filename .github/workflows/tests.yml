@@ -42,8 +42,10 @@ jobs:
   # repository: the job checks out the owner's private repository of GOG installers
   # (daaki85/darksun-installation-files) with the secret INSTALL_FILES_TOKEN (a fine-grained token
   # that can only read that one repository) and unpacks them (.github/scripts/ci_games.sh). Without
-  # the secret it skips, passing. Nothing unpacked or made from a game may go into an artifact or
-  # the log: this repository and its runs are public.
+  # the secret a pull request (one from a fork gets no secret) skips, passing; a push or a run by
+  # hand fails, so a secret gone or expired can't leave obsidian-edition green with these tests
+  # unrun (the push of #421's merge skipped them so, 2026-11-29). Nothing unpacked or made from a
+  # game may go into an artifact or the log: this repository and its runs are public.
   game-files:
     runs-on: ubuntu-24.04
     defaults:
@@ -53,9 +55,11 @@ jobs:
       - name: Is the installers' token set?
         id: games
         working-directory: .
-        env: { TOKEN: "${{ secrets.INSTALL_FILES_TOKEN }}" }
+        env: { TOKEN: "${{ secrets.INSTALL_FILES_TOKEN }}", EVENT: "${{ github.event_name }}" }
         run: |
-          if [ -n "$TOKEN" ]; then echo "have=1" >> "$GITHUB_OUTPUT"; else echo "::notice::no INSTALL_FILES_TOKEN secret: the tests with the games' files are skipped"; fi
+          if [ -n "$TOKEN" ]; then echo "have=1" >> "$GITHUB_OUTPUT"
+          elif [ "$EVENT" = pull_request ]; then echo "::notice::no INSTALL_FILES_TOKEN secret: the tests with the games' files are skipped"
+          else echo "::error::no INSTALL_FILES_TOKEN secret: the tests with the games' files can't run (set it again in the repository's Actions secrets)"; exit 1; fi
       - uses: actions/checkout@v4
         if: steps.games.outputs.have
       - name: The installers (private)
