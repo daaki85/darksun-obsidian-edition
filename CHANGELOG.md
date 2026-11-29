@@ -59,6 +59,15 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: Shattered Lands Enhanced credited with its link and its makers** (branch
+`claude/shattered-lands-enhanced-credit`; the owner asked whether the credit was proper). The pages named the
+project and said exactly what was taken from it, but none linked it or said whose it is, where yuan-ti and OpenDS
+have had both from the start. The root README's Research credit and GAME-BUGS.md's opening now link [Dark Sun
+Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-shattered-lands-enhanced) and name Arkana-Mechanika-Studios, the 2.20.0 notes link it at both mentions,
+DEVELOPMENT.md's Acknowledgements has its entry (it had none), and the patch notes' line on who found the bugs
+links the credits. What was taken is as before: its list of the bugs it keeps, as leads, each read again in the
+games' programs, and none of its code or text.
+
 **Docs: level with #427, and #422** (branch `claude/helper-sizes-in-docs`). #425 changed both helpers and #426 the limits'
 table within the hour, and DEVELOPMENT-INTERNALS.md was left with the figures of the build before (DSCLOG.EXE
 70,912 bytes and 720 of its segment spare, where the build has 70,880 and 1,440): they are the committed builds'

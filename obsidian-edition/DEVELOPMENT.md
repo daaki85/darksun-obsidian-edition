@@ -740,6 +740,14 @@ What these pages owe to others:
 - **[OpenDS](https://github.com/VirInvictus/opends)**: the darkfix script repairs (Darkhold, the
   Lava Rifts ranger, Linara), its triage's rows (script 46, region 9's messenger), and [worn
   items](DEVELOPMENT-CONTENT.md#worn-items-the-gladiators-armour-and-psionic-blast).
+- **[Dark Sun Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-shattered-lands-enhanced)**,
+  Arkana-Mechanika-Studios' rewrite of the game (leads only, each read again in DSUN.EXE and in the
+  sequel's program; none of its code or text is used): the list it keeps of the original's bugs it
+  reproduces on purpose gave the leads for nine of [the game's bugs, fixed](GAME-BUGS.md) (their rows
+  say "found by Shattered Lands Enhanced"), and the ones the mod leaves are [the game's bugs left
+  alone](DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone). [The
+  report](../reports/enhanced-kept-bugs-2026-11-29.md) has every entry of the list and what was done
+  with it.
 - **SSI's note 2712** for Wake of the Ravager (the same engine): [graphics disappearing in a busy
   area](DEVELOPMENT-CONTENT.md#graphics-disappearing-in-a-busy-area).
 - **The X11 misc-fixed 5x7 font** (public domain): the combat log panel's lines (`smallfont.py`).
