@@ -230,4 +230,4 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `walkprobe.py N X Y DIR [SECS]` | a click at screen X, Y (game pixels), then for SECS seconds (default 6) as often as it can, a sample of the walk. |
 | `walktime.py N X Y [DIR]` | a click at screen X, Y (game pixels), then party member N's map position every 50 ms until it has stood still for 1.5 s: each step's time (the walking pace), and with DIR a window grab at each step (DIR/wNN.png) |
 | `walkto.py TX TY [TRIES]` | walk the party's leader to map position TX, TY (16ths of a square, as party_position) with left clicks on the map in Walk mode (the plain arrow pointer; |
-| `whereis.py [NAME]` | every creature on the map now with its thing number, creature number and map position (x, y in map units, as route.py and viewto.py take them); |
+| `whereis.py [NAME]` | every creature on the map now with its thing number, creature number and map position (x, y in map units, as route.py and viewto.py take them), NAME keeping only the names that hold it (any case). |

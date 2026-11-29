@@ -1,6 +1,6 @@
 # whereis.py [NAME]: every creature on the map now with its thing number, creature number and map
-# position (x, y in map units, as route.py and viewto.py take them); NAME keeps only names holding it
-# (any case). For finding someone the walkthrough names: `whereis.py mikq`.
+# position (x, y in map units, as route.py and viewto.py take them), NAME keeping only the names that
+# hold it (any case). For finding someone the walkthrough names: `whereis.py mikq`.
 import os, sys, struct
 HERE = os.path.dirname(os.path.abspath(__file__))
 want = sys.argv[1].lower() if len(sys.argv) > 1 else ''
