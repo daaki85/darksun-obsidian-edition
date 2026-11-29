@@ -1724,3 +1724,26 @@ save_nat:
 .keep:  pop ax
 .out:   iret
 %endmacro
+
+; FRAMED: the routine AX called in a frame the overlay manager can fix up, the INT's way back (IP, then CS) BX
+; bytes above the caller's SP: pushed as a far call's with BP, BP made that frame, and the way back put back as
+; the manager has left it (a call that opens windows through other overlays may move the creation screen's
+; overlay: an EDIT's panel change quit both games, 2026-11-29). AX, BX, DX changed.
+%macro SHARED_framed 0
+framed:
+        add bx, sp
+        add bx, 2                       ; (past this call's way back)
+        push bx
+        push word [ss:bx + 2]
+        push word [ss:bx]
+        push bp
+        mov bp, sp
+        call ax
+        pop bp
+        pop ax
+        pop dx
+        pop bx
+        mov [ss:bx], ax
+        mov [ss:bx + 2], dx
+        ret
+%endmacro

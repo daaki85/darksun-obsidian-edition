@@ -122,11 +122,15 @@ copies are byte-identical, and the worn gear the same for 12,000 random parties.
 
 **Changed: Wake of the Ravager's save and load pages as Shattered Lands'** (branch `claude/ravager-page-buttons`). The sequel's save and load window has Shattered Lands' PAGE 1 to PAGE 4 and QUICK buttons under EXIT (made from its EXIT in its own window, WIND 18500), the page shown greyed, in place of the "PAGE 2 / PGUP PGDN" label that overlapped the window's edge. As in Shattered Lands, a button shows its page even when empty (LOAD greyed), Enter does nothing on a row with no save, the save window can go on to QUICK, and the window opens on the page of 1 to 4 shown last. DSCLOG2's site 238 takes the clicks too; its label and mouse code are gone (16 bytes freed) (`playtest/logs/2026-11-29-ravager-page-buttons.md`).
 
-**Fixed: DSCLOG2** (branch `claude/creation-edit-crash`). In Wake of the Ravager with the kits on, changing a
-character's race or sex in EDIT quit the game ("Illegal Op"; the user's crash report): the kits' panel was opened
-again from inside the game's code in a way the overlay manager couldn't follow when it moved the creation
-screen's code. Those panel changes (a race's, and a class click's: the disciplines, a kit page, back) now go
-through a frame it fixes up. Older than the no-class picture's fix; checked in DOSBox on EDIT and NEW.
+**Fixed: character creation's EDIT in both games, and the dice log's HP lines around it** (branch
+`claude/creation-edit-crash`). In Wake of the Ravager with the kits on, changing a character's race or sex in EDIT
+quit the game ("Illegal Op"; the user's crash report): the kits' panel was opened again from inside the game's code
+in a way the overlay manager couldn't follow when it moved the creation screen's code. Shattered Lands had the
+same fault (EDIT, then a class click that changes the panel, as taking the class off, quit the game). Those panel
+changes (a race's, and a class click's: the disciplines, a kit page, back) now go through a frame it fixes up, in
+DSCLOG and DSCLOG2. Checked in DOSBox on EDIT and NEW in both games. The dice log no longer prints HP, PSP or score
+changes while the creation screen is up or at its first look after it, nor for a record it sees under a new name:
+lines such as "now 155/84 HP" or "0 HP (-72)" were its first look at a member just made or edited, not a wound.
 
 **Changed** (branch `claude/squares-hidden-default`). The squares in reach start hidden: R in a fight shows them,
 and R again hides them, as before; the choice is still remembered (settings.json's `squares_shown`, now false

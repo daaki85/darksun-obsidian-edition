@@ -10295,14 +10295,9 @@ probe_wp_class:
         sti
         pushad
         push es
-        push word 0x7F8         ; (its marks kept, as 640E4h keeps them)
-        push word 0x7F6
-        push dword [WP_DISC]
-        call wp_marked
-        add sp, 8
-        mov [WP_DISC_MASK], ax
-        mov byte [cs:kit_keep], 1
-        game_far WP_STUB, WP_TO_DISC     ; and the game opens it again (641B9h), as for the class now
+        mov bx, 40
+        mov ax, wp_reopen_disc  ; and the game opens it again (641B9h), as for the class now
+        call framed             ; (the INT's way back past ES, PUSHAD, ES, BX and AX)
         jmp .done
 .page:  mov ax, [WP_SPHERE]     ; the spheres or a kit page up: the window's id (+8)
         or ax, [WP_SPHERE + 2]
@@ -10317,8 +10312,9 @@ probe_wp_class:
         cmp ax, KIT_GROUPS
         jae .out
         jmp .kit
-.back:  mov ax, WP_BACK
-        call wp_page_button
+.back:  mov bx, 40
+        mov ax, wc_back
+        call framed
         jmp .done
 .kit:   sti                     ; a kit page up: marked again if its class is still the one made,
         pushad                  ;   the class's own opened if another is, else back
@@ -10331,7 +10327,9 @@ probe_wp_class:
         cmp al, cl
         je .kit_marks
         mov byte [cs:wp_from], 2
-        call kit_open
+        mov bx, 40
+        mov ax, kit_open
+        call framed
         jmp .done
 .kit_marks:
         call kit_marks
@@ -10368,17 +10366,35 @@ probe_race_panel:
         les bx, [WP_DISC]
         cmp ax, [es:bx + 8]
         je .done
-        push word 0x7F8         ; (its marks kept, as PROBE_WP_CLASS keeps them)
+        mov bx, 34
+        mov ax, wp_reopen_disc  ; the game opens it again (641B9h), as for the class now
+        call framed             ; (the INT's way back past ES and PUSHAD)
+.done:  pop es
+        popad
+        iret
+wc_back:                        ; (PROBE_WP_CLASS's: back to the disciplines, VIEW PSIONICS pressed)
+        mov ax, WP_BACK
+        jmp wp_page_button
+
+; WP_REOPEN_DISC: the disciplines' window opened again by the game (641B9h, through the stub), its marks
+; kept as 640E4h keeps them, and the kit (KIT_KEEP). DS the game's.
+wp_reopen_disc:
+        push word 0x7F8
         push word 0x7F6
         push dword [WP_DISC]
         call wp_marked
         add sp, 8
         mov [WP_DISC_MASK], ax
         mov byte [cs:kit_keep], 1
-        game_far WP_STUB, WP_TO_DISC     ; the game opens it again (641B9h), as for the class now
-.done:  pop es
-        popad
-        iret
+        game_far WP_STUB, WP_TO_DISC
+        ret
+
+; FRAMED: the routine AX called in a frame the overlay manager can fix up, the INT's way back (IP, then CS) BX
+; bytes above the caller's SP: pushed as a far call's with BP, BP made that frame, and the way back put back as
+; the manager has left it (a call that opens windows through other overlays may move the creation screen's
+; overlay: in EDIT, a class or race change that reopened the disciplines quit the game, 2026-11-29, as in the
+; sequel). AX, BX, DX changed.
+        SHARED_framed
 
 probe_wp_disc_click:
         push bp

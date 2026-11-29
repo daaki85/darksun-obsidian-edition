@@ -30,3 +30,22 @@ RAV_MENU=1 RAV_NOEXIT=1 RAV_STDOUT=1 sh ravstart.sh`, the Loader's dice log atta
   tracker's first look at the new member, not the game's numbers (the rosters looked at after DONE showed current = most); left as it is.
 
 No water: no area reached.
+
+## Shattered Lands' EDIT, and the dice log's HP lines (the same day, later)
+
+- **Shattered Lands quit the same way**: `kitbegin.sh` (start.sh's dice log: the kits on), the member right-clicked
+  (64,52), EDIT (110,57), the portrait clicked 8 times (a half-giant), then (250,26), which took FIGHTER off: the
+  game stopped within 0.3 s (GAMEEND.TXT "Return code 01h, video mode 13h"). Without the Loader attached
+  (`PT_NO_LOADER=1`: no kits) the same clicks went on, the panel turning to VIEW SPHERES. PROBE_WP_CLASS and
+  PROBE_RACE_PANEL reopened the disciplines through the creation overlay's stub from inside their INT, as the
+  sequel's KP_CLASS and KP_RACE did.
+- **The fix**: DSCLOG's own FRAMED, WP_REOPEN_DISC and WC_BACK; PROBE_WP_CLASS's three panel changes and
+  PROBE_RACE_PANEL's reopen go through it. After it: the repro survives (VIEW SPHERES up), FIGHTER back (KITS), the
+  kit page, CLERIC with the page up (the clerical sphere's page, VIEW PSIONICS), 6 portrait clicks back to a human
+  (KITS), DONE to the roster.
+- **The dice log's HP lines** ("now 155/84 HP", "0 HP (-72)"): its HP, PSP and score trackers saw the creation
+  screen's numbers (the die pressed rolls new levels and scores) as changes. They now only record while the screen is
+  up (Shattered Lands' `creating()`; the sequel's `creation_up()`: the panel's windows DS:1134h, 1138h, both 0 in
+  play, checked on `ravager-arslan`) and at the first look after it, and an HP record seen under another name is a
+  first look. The sequel's EDIT repro with the dice log: no HP, PSP, score or max HP lines (earlier runs had 23 to 39); the SL run
+  above: none.

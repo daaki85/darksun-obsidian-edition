@@ -2943,6 +2943,11 @@ class GameData:
         """Character sheet number `index`."""
         return self.guest.read(far_pointer(self.guest, self.ds, SHEETS_PTR) + index * SHEET_SIZE, SHEET_SIZE)
 
+    def creation_up(self) -> bool:
+        """Whether the creation screen is up, for the logs (the HP and level lines, the tracker): its rolls
+        change the stand-in's numbers, which are no wound, heal or level. Shattered Lands' creating()."""
+        return self.creating()
+
     def creating(self) -> bool:
         """Whether the creation screen is up: the sheet it makes (DS:119Ch) with the creature
         record straight after it (DS:11A0h). Once the screen is left both stay set, the sheet on

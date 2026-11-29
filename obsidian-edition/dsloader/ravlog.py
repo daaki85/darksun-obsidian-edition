@@ -942,6 +942,9 @@ BERSERK, BERSERK_CLASS, EXTRA_HP, SOOTHE, HALFLING_RANGE, ANTI_MAGIC = 102, 11, 
 STINK_TO_HIT = 2  # (DSCLOG2's, on a nauseated attacker's swing)
 
 
+RAV_CREATION_WINDOWS = (0x1134, 0x1138)  # (DS: the creation panel's windows, far pointers: RavGameData.creation_up)
+
+
 class RavGameData(game.GameData):
     """game.GameData for the sequel: its item names from its own list (NAMES_START), and only the mod's
     rule changes ported to it (ravager.RULES_PORTED: the spell slots, for one, are the game's own)."""
@@ -998,6 +1001,13 @@ class RavGameData(game.GameData):
         if x >= 0xFFF0 or y >= 0xFFF0:  # (off the map)
             return None
         return max(abs(x - lx), abs(y - ly))
+
+    def creation_up(self) -> bool:
+        """Whether the sequel's creation screen is up (NEW or EDIT): its panel's windows, the disciplines' or the
+        spheres' (or a kit page), are open, DS:1134h or 1138h (SL's EA2h, EA6h; DSCLOG2's WP_DISC, WP_SPHERE),
+        which the screen closes as it goes. Its rolls change a party slot's numbers (0 HP, then the roll), which the
+        logs mustn't take for a wound or a level (the user's crash report, 2026-11-29: "now 0 HP (-72)")."""
+        return any(game.far_pointer(self.guest, self.ds, at) for at in RAV_CREATION_WINDOWS)
 
     def creating(self) -> bool:
         """Never (SL's test reads its creation screen's pointers, not the sequel's): the sequel's screen

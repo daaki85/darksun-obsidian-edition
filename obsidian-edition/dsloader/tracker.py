@@ -134,7 +134,7 @@ class PartyTracker:
                       tuple(sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]), sheet[game.SHEET_RACE])
 
     def check(self, now: float) -> List[str]:
-        if self.game.creating():  # (its stand-in sheet's XP is no award: start afresh after)
+        if self.game.creation_up():  # (its stand-in sheet's XP is no award: start afresh after)
             self.reset()
             return []
         out = self._check_monsters(now)

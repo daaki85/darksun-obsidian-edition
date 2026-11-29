@@ -17733,22 +17733,7 @@ kp_shown:
 ; bytes above the caller's SP: pushed as a far call's with BP, BP made that frame, and the way back put back as
 ; the manager has left it (a call that opens windows through other overlays may move the creation screen's
 ; overlay: an EDIT's portrait click quit the game with "Illegal Op", 2026-11-29). AX, BX, DX changed.
-framed:
-        add bx, sp
-        add bx, 2                       ; (past this call's way back)
-        push bx
-        push word [ss:bx + 2]
-        push word [ss:bx]
-        push bp
-        mov bp, sp
-        call ax
-        pop bp
-        pop ax
-        pop dx
-        pop bx
-        mov [ss:bx], ax
-        mov [ss:bx + 2], dx
-        ret
+        SHARED_framed
 
 ; KP_CLASS (site 67): "mov cl,1 / les bx,[1429h]" (6E026h) at the start of the routine run after each
 ; click on the creation screen (it puts DONE in or out of use): other classes than last seen (but the
