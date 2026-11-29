@@ -558,6 +558,16 @@ PATCHES = (
                                                      "46fc3d08007403"),
           bytes.fromhex("c45ef226837f16009c8b46f86bc047c41e611601c3268a47188846fc9d75073c087403")),
     Patch("kreen_bite_test", 0x7A7A5, bytes((0x83,)), bytes((0x80,))),
+    # ... a spell's area laid out piece by piece (7586Ah: Grease, Web, the clouds and fogs, Entangle, the walls,
+    # Insect Plague, Quicksand and the like) skips a square that bars the way, but meant to let one through
+    # when what bars it is a figure: its test asked whether the walk map's figure bit (20h, 1983Bh's answer)
+    # was 1, which it never is, so every creature's square was left out. "cmp ax,1" made "cmp ax,20h"
+    # (the user's choice, 2026-11-29)
+    Patch("area_over_figures", 0x7596D, bytes.fromhex("0100"), bytes.fromhex("2000")),
+    # ... a number with its label (651E7h: the inventory's "EXP: " and the experience): the label is copied to
+    # 348h:4Bh, but its end written at 4Ah + its length, over its last letter (the space, so "EXP:1234").
+    # The end at 4Bh + the length (the user's ask, 2026-11-29)
+    Patch("label_end", 0x65223, bytes((0x4A,)), bytes((0x4B,))),
     # ... and a talk's menu of more than one page paged on from where the last menu's paging left
     # off (DS:1F0Bh, moved by five by the arrows, 7DC50h, and never set back): a new menu (7D4FFh)
     # sets 1F0Ah to FFh and its first line to 0; "mov ax,0FFh / mov [1F0Ah],ax / mov [5502h],ah"

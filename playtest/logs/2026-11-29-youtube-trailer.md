@@ -54,6 +54,32 @@ settings.json for the session).
   big hit about 33 s in. `LSEQ` and `PSEQ` sit beside them (the other music devices' versions).
 - Ravager's music is the CD's audio: 40 Ogg tracks in its `MUSIC` folder (Track02-Track41).
 
+## v3: the party clear of the log panel, and the sequel's new look (same day)
+
+The user's notes on v2: shots with the party under the in-game combat log panel, the sequel's Shattered
+Lands figures hardly shown, scenes that didn't show their feature well.
+
+- **The panel covers the bottom right** (x 135+, y 120+ of 320x240), and in `fountain-user`'s ambush and
+  much of the arena's Sligs fight the party stands under it. A second new game's arena fight
+  (`start.sh`, `topartyfight.sh`, `rec.sh`, `KEEP_HP=1 fightout.sh`: `newgame2`) had the party left of the
+  panel for the whole fight: the log, the chance to hit (`15+ (30%), behind 13+` at 19.5-21.5 s, the
+  host's taunt over the screen from 22 s) and "Miss" with "Psychic Crush" over the figures (10-14 s).
+  Check the panel's place in a frame of the take before cutting; `panel.sh hide` sent during
+  `fightout.sh` didn't take (the panel stayed up).
+- **The stock sequel** (plain `ravstart.sh`, no `RAV_LOADER`; `python -m dsloader.ravager narrow` on the
+  folder first, run from `obsidian-edition/`): `xdotool key --window` reaches the Loader's copy but not the
+  plain game at the Tyr talk; `xdotool windowfocus` then plain `xdotool key` works in both. Its opening
+  ambush (3, Return x5, `ravfight.py fight 70`) and the same in the mod's copy look alike shot for shot,
+  but the mod's four small figures bunch into one in the street: the inventory made the better split.
+  `ravager-after-ambush` loaded in the stock game (`ravload.sh`'s clicks without `RAV_LOADER`), I, the
+  portraits clicked (`ravclick.py 28 25` and `28 83`), then the same with `ravload.sh`: the stock party
+  figures and paintings beside the mod's (`rav_stock_inv`, `rav_mod_inv`).
+- **The Shattered Lands party in the sequel**: `ravtransfer.transfer(save, rav, inst, launch.DOS_DIR)`
+  with `pens-after-arena` (the roster kept first and put back after), `RAV_LOADER=1 RAV_MENU=1
+  ravstart.sh`, CREATE CHARACTERS (`ravclick.py 160 92`), a right click on each slot (70,56 120,56
+  70,117 120,117), ADD (+70,+14), the list's ADD (252,46); EXIT (266,168), S. Cilla's party then walks
+  Tyr into the ambush, and loses it (3rd-level characters against the sequel's Draxans).
+
 ## Water
 
 No new area reached.

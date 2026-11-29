@@ -1029,6 +1029,21 @@ class RavGameData(game.GameData):
         in armour)."""
         return bool(self.rules & game.RULE_RESTRICT) and super().no_spells(creature)
 
+    def boots_quiet(self, creature: int) -> int:
+        """SL's, but the sequel's own Boots (the power ravager.RANGER_BOOTS_POWER, worn on the feet) add
+        ravager.RANGER_QUIET (DSCLOG2's THIEF GEAR, the user's)."""
+        if any(item[game.ITEM_SLOT] == game.FOOT and game.item_power(item) == ravager.RANGER_BOOTS_POWER
+               for _, item, _ in self._worn(creature)):
+            return ravager.RANGER_QUIET
+        return super().boots_quiet(creature)
+
+    def climb_gear(self, creature: int) -> int:
+        """The sequel's Gloves +3 (ravager.GLOVES_TYPE) held in a hand: ravager.GLOVES_CLIMB (DSCLOG2's THIEF GEAR)."""
+        hands = (game.EQUIP_SLOTS.index("right hand"), game.EQUIP_SLOTS.index("left hand"))
+        return ravager.GLOVES_CLIMB if any(
+            item[game.ITEM_SLOT] in hands and struct.unpack_from("<H", item, game.ITEM_TYPE)[0] == ravager.GLOVES_TYPE
+            for _, item, _ in self._worn(creature)) else 0
+
     def thief_heavy(self, creature: int) -> bool:
         """SL's, with class restrictions on (DSCLOG2's BELT_SITE and THIEF_REAR: no thief skills or
         backstab in armour that isn't light)."""
@@ -1050,12 +1065,12 @@ class RavGameData(game.GameData):
         casters = WIZARD_CLASSES if spell < RAV_PRIEST_FIRST else PRIEST_CLASSES
         return max([self.class_level(creature, c) - (7 if c in game.RANGER_CLASSES else 0) for c in casters] + [0])
 
-    def max_spell_slots(self, member: int, bit: int, spell_level: int, wis: bool = True) -> int:
+    def max_spell_slots(self, member: int, bit: int, spell_level: int, wis: bool = True, kit: bool = True) -> int:
         """The game's slot routine (626B7h; SL's 5E0ACh, the same but for its test switch, a byte at
         DS:13F8h, SL's word at 1164h, and which classes cast: CLASS_MAGIC)."""
         if member < 4 and self.guest.read(self.ds * 16 + SLOTS_ALL_19, 1)[0] == 1:
             return 19
-        return super().max_spell_slots(member, bit, spell_level, wis)
+        return super().max_spell_slots(member, bit, spell_level, wis, kit)
 
     def adnd_slots(self, cls: int, level: int, spell_level: int) -> Optional[int]:
         """The sequel's: AD&D's to 20th level with AD&D's class tables (tables.rav_slots, DSCLOG2's

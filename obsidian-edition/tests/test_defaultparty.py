@@ -253,6 +253,8 @@ class SequelPartyTests(unittest.TestCase):
                 return party[member][0] if member < len(party) else ""
             def sheet(self, member):
                 return bytes(mem[sheets + member * game.SHEET_SIZE:sheets + (member + 1) * game.SHEET_SIZE])
+            def max_spell_slots(self, member, bit, level):  # (a stand-in: the rules' count is test_slots')
+                return 3 if bit == 2 and level <= 4 and any(1 <= c <= 8 for c in party[member][2]) else 0
             def creature(self, member):
                 rec = bytearray(game.CREATURE_SIZE)
                 rec[game.CREATURE_SHEET_INDEX:game.CREATURE_SHEET_INDEX + 2] = member.to_bytes(2, "little")
@@ -271,7 +273,11 @@ class SequelPartyTests(unittest.TestCase):
                  ("Gerakis", 5, (10, 0, 0), 0)]
         with mock.patch.object(game, "table_pointer", return_value=0x2000):
             gd = self.game(party)
+            priest = lambda m: gd.guest.read(game.SLOTS_LEFT["Priest"] + m * game.SLOTS_STRIDE + 1, 5)
+            gd.guest.write(game.SLOTS_LEFT["Priest"] + 2 * game.SLOTS_STRIDE + 1, bytes((3, 2, 3, 1)))  # (spent)
             lines = dp.rav_ready(gd, game.RULE_KITS | game.RULE_SPECIALIZE)
+            # (a game just begun: every slot there, as Shattered Lands' party starts; Thy'rokh's spent ones too)
+            self.assertEqual([priest(m) for m in (1, 2)], [bytes((3, 3, 3, 3, 0))] * 2)
             self.assertEqual(len(lines), 7)
             names = lambda m: [specialize.KINDS[k - 1] for k in game.spec_kinds(gd.sheet(m)) if k]
             self.assertEqual([names(m) for m in range(4)], [[], ["long sword"], ["gythka"], ["long sword", "gythka", "trikal"]])
@@ -281,6 +287,9 @@ class SequelPartyTests(unittest.TestCase):
             self.assertTrue(kits.own_light_cast(gd.sheet(0)))
             self.assertEqual(kits.own_warden_level(gd.sheet(2)), 7)
             self.assertEqual(dp.rav_ready(gd, game.RULE_KITS | game.RULE_SPECIALIZE), [])  # (once)
-            self.assertEqual(len(dp.rav_ranges(gd)), 8)
+            gd.guest.write(game.SLOTS_LEFT["Priest"] + 2 * game.SLOTS_STRIDE + 1, bytes((2,)))  # (a cast after)
+            self.assertEqual(dp.rav_ready(gd, game.RULE_KITS | game.RULE_SPECIALIZE), [])
+            self.assertEqual(priest(2)[0], 2)  # (not filled again: only as the game begins)
+            self.assertEqual(len(dp.rav_ranges(gd)), 16)
             other = self.game([("Terrannus", 1, (11, 0, 0), 0), ("Gerakis", 1, (10, 0, 0), 0)])  # (not them)
             self.assertEqual(dp.rav_ready(other, game.RULE_KITS | game.RULE_SPECIALIZE), [])

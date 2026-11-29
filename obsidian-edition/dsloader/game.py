@@ -1164,6 +1164,7 @@ HUMAN, THRI_KREEN = 1, 8
 THIEF_SKILLS = ("pick pockets", "open locks", "find/remove traps", "move silently", "hide in shadows",
                 "hear noise", "climb walls", "read languages")
 READ_LANGUAGES = 7  # (a Shinobi reads a scroll with it: intlearn.py)
+CLIMB_WALLS = 6
 # the ones shown: those the game ever rolls (no script asks for the other three), and move
 # silently, which the Loader rolls when a pocket isn't picked (pickpocket.py)
 ROLLED_SKILLS = (0, 1, 2, 3, 5, 6)
@@ -1991,23 +1992,26 @@ class GameData:
         """A party member's spell slots: [(kind, [(spell level, left, most), ...]), ...] for
         the kinds of magic (Wizard, Priest) their classes cast, at the spell levels their class
         levels reach. (The game gives WIS's bonus slots at spell levels the class can't cast yet
-        too: no use to them, so not shown.)"""
+        too: no use to them, so not shown.) A level is shown when the class levels reach it with the kit's
+        rule or without it: a Crusader's 1 fewer leaves a 7th-level cleric no 4th-level slot of the class's
+        own, but WIS's is still cast there (the sequel's Terrannus, 2026-11-29: SPELLS LEFT with no line)."""
         out = []
         for kind, bit in MAGIC_KINDS:
             left = self.guest.read(self.ds * 16 + SLOTS_LEFT[kind] + member * SLOTS_STRIDE, SPELL_LEVELS + 1)
             levels = [(lvl, left[lvl], self.max_spell_slots(member, bit, lvl)) for lvl in range(1, SPELL_LEVELS + 1)
-                      if self.max_spell_slots(member, bit, lvl, wis=False)]
+                      if self.max_spell_slots(member, bit, lvl, wis=False)
+                      or self.max_spell_slots(member, bit, lvl, wis=False, kit=False)]
             if levels:
                 out.append((kind, levels))
         return out
 
-    def max_spell_slots(self, member: int, bit: int, spell_level: int, wis: bool = True) -> int:
+    def max_spell_slots(self, member: int, bit: int, spell_level: int, wis: bool = True, kit: bool = True) -> int:
         """The slots the game gives on resting (its routine at 5E0ACh in DSUN.EXE): for each class
         casting this kind of magic, rules from its tables applied to the class level and then WIS.
         A rule word: bits 8-11 the most it gives, bits 4-7 one more than the spell level it
         starts below, bit 0 how odd values round. A human's later (dual) classes count only while
         their level is below the first class's. Without `wis`, the class levels' alone. Then the
-        kit's (kits.slot_level, kits.slots), as DSCLOG's PROBE_SLOT_LEVEL and PROBE_SLOTS."""
+        kit's (kits.slot_level, kits.slots), as DSCLOG's PROBE_SLOT_LEVEL and PROBE_SLOTS (without `kit`, not)."""
         if member < 4 and self._word(SLOTS_ALL_19) == 1:  # the game's own test switch
             return 19
         sheet = self.sheet(member)
@@ -2016,10 +2020,10 @@ class GameData:
         ability = self.creature(member)[CREATURE_ABILITIES + 4]
         magic = self.guest.read((self.load_seg + CLASS_MAGIC_SEG) * 16 + CLASS_MAGIC_OFF, 4 * 32)
         from . import kitpages, kits, tables
-        kids = self.kit_ids(member)
+        kids = self.kit_ids(member) if kit else []
         total = 0
         for n in range(3):  # (an Elementalist's slots behind for its own class alone)
-            own = kitpages.kit_at(sheet, n) if self.rules & RULE_KITS and kitpages.kit_awake(sheet, n) else 0
+            own = kitpages.kit_at(sheet, n) if kit and self.rules & RULE_KITS and kitpages.kit_awake(sheet, n) else 0
             cls, level = sheet[SHEET_CLASSES + n], kits.slot_level(own, sheet[SHEET_LEVELS + n])
             if not cls or cls >= 32 or not magic[cls * 4] & bit:
                 continue
@@ -2185,12 +2189,23 @@ class GameData:
         if skill not in (3, 4):
             return chance
         slot, elven, best, bonus = (CLOAK_SLOT, ELVEN_CLOAK_TYPE, stealth.ELVEN_HIDE_OUT, stealth.CLOAK_HIDE) \
-            if skill == 4 else (FOOT, ELVEN_BOOTS_TYPE, stealth.ELVEN_QUIET, stealth.BOOTS_QUIET)
+            if skill == 4 else (FOOT, ELVEN_BOOTS_TYPE, stealth.ELVEN_QUIET, self.boots_quiet(creature))
         if stealth.wears(self, creature, elven, slot):
             return max(chance, best)
         if self.belt and any(item[ITEM_SLOT] == slot for _, item, _ in self._worn(creature)):
             return max(chance, min(stealth.MOST, chance + bonus))
         return chance
+
+    def boots_quiet(self, creature: int) -> int:
+        """What the boots a character wears add to moving silently (stealth.BOOTS_QUIET; the sequel's own Boots
+        more: RavGameData's)."""
+        from . import stealth
+        return stealth.BOOTS_QUIET
+
+    def climb_gear(self, creature: int) -> int:
+        """What a character's gear adds to climbing walls: nothing in Shattered Lands (the sequel's Gloves +3:
+        RavGameData's)."""
+        return 0
 
     def ranger_skill_now(self, creature: int, skill: int, gear: bool = True) -> Optional[int]:
         """A ranger's chance as it stands, to no more than THIEF_MOST: effects that rule hiding out
@@ -2242,6 +2257,8 @@ class GameData:
             chance = sum(n for _, n in parts) - (table[skill] if penalty and len(table) == 8 else 0)
             if belt and skill in BELT_SKILLS:
                 chance += BELT_BONUS
+            if skill == CLIMB_WALLS:
+                chance += self.climb_gear(creature)
             outdoors = self.outdoors(creature) if kits.SCOUT in kids else False
             for kid in kids:  # (an Assassin's, a Swashbuckler's...: no less than 0, as DSCLOG's PROBE_BELT)
                 if kits.thief_skill(kid, skill, outdoors):

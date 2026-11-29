@@ -226,6 +226,16 @@ it. **Using an item's power** (the powerstone, a fruit): its box from the pack's
 power's icon at about 289,20: point (`ravclick.py 289 20 none`), then a slow press (0.2 s); the box shuts and
 the power works (2026-11-28, logs/2026-11-28-ravager-item-powers.md). The material to-hit routine is 1D401h (SL's 5EB31h), the same table.
 
+**Thief gear on the panel and in boxes** (2026-11-29, logs/2026-11-29-ravager-thief-gear.md): Ar'Anda (member 0,
+the ambush saves' elf preserver/psionicist/thief 7) is the default party's thief. To see gear count without finding
+it, `ravitemset.py` turns her items into a cloak (type 28, slot 12), a belt (type 0, slot 5), the Boots (44, slot 13,
+power 327) or the Gloves +3 (42, a hand) for the test; **the panel keeps its numbers until another portrait is
+clicked and hers again** (game 30,75 then 30,25). The worn slots on the screen (640x480 window): the cloak slot's
+item at game 174,50, the feet's at 174,147, the right hand's at 65,91; a right click opens its box, Escape shuts it.
+An item type's +05h is where it is worn (8 a cloak, 4 the feet, 2 a belt, 5 a hand: the Gloves +3's type 42 is a
+weapon held in a hand); the sequel's own belts are types 0, 12, 15, boots 17 and 44 (its Boots: 44 with power
+147h), cloaks 28 (the Stalkercloak 28 too).
+
 **Its inventory panel** (2026-11-20, logs/2026-11-20-ravager-inventory.md): SL's code at the same
 distances, ending the weapon lines at 91286h (SL's 6F6BFh); the thief tables at load + 449Bh (race rows
 from +8, DEX's low/high/top at +A0h/+A8h/+B0h, the armour penalty +B8h), the DEX reaction and defence

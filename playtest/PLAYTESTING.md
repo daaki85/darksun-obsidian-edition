@@ -835,7 +835,7 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   a class again** (fighter): to see a race with no class, click the portrait, then the class off (250,29).
   The thri-kreen's no-class key is its one painting, not the stock standing figure, in both games
   (logs/2026-11-29-thri-kreen-portrait.md): from NEW's human man, 13 portrait clicks reach the female
-  thri-kreen (the last figure; SL's NEW shows her as a fighter too), then 252,29 takes Fighter off.
+  thri-kreen (the last figure; SL's NEW shows her as a fighter too), then 252,29 takes Fighter off. At a native 320 × 200 window the sequel places the 79 × 95 painting at (11, 13). The panel stays in place when the class changes, so the same crop can be compared across captures. For a transparency check along the outer edge, capture the human first and compare the newly exposed parchment at the same screen coordinates. [Folded-arm pixel check](logs/2026-11-29-thri-kreen-arms.md)
 - **The figure at the top** wears the class's outfit (logs/2026-11-27-creation-figure-outfits.md):
   in the sequel from the screen's first draw too (CR_HP draws it again once a new character's class is set,
   2026-11-29). **After DONE the sequel leaves its creation pointers (DS:1429h, 142Dh) on the member made** (its
@@ -1049,7 +1049,8 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   (view, inventory, cast, effects at x 52, 76, 100, 122), in play as on the creation screen, and
   the Effects page's MORE: CLICK HERE is a click on the panel (220,135) (the inventory's own Effects
   icon is 243,187; the portraits there at 65/112, 55/110). It shows each member's EXP and the
-  next level's need with its class letter ("EXP:4487 (5000 Pr)"): a quick check of the XP tables
+  next level's need with its class letter ("EXP: 4487 (5000 Pr)"; the space after the colon is the
+  Loader's `label_end`, 2026-11-29: SSI's copy dropped it): a quick check of the XP tables
   (AD&D's, always). For inventory or DUAL pictures
   use `pens-after-arena`: in `fountain-user` the ambush starts on loading.
 - **The leader**: the inventory screen's small face button left of each portrait (the first of the
@@ -1472,6 +1473,14 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
 (`foepos.py`: screen 224-240,134; click 6 pixels above: 10 above said "no creature there" for
 Magical Stone and Hold Person, 2026-11-19, while 6 above hit). Lex's first wizard icon (176,59) is
 Shocking Grasp, a touch spell: "too far away" from there.
+
+**An area spell over creatures** (logs/2026-11-29-trails-and-exp.md): the same start, a trail
+spell (Stinking Cloud, Web, a Wall...) cast on the Templar. **The view moves to the next turn
+about 0.7 s after the cast**, so grab within that (a later grab showed the next combatant and no
+cloud). A control run of a Loader patch: set its replacement to its original bytes for the run,
+restart, play the same steps, then put it back (`git diff` empty before the commit). Clouds and their
+saves looked alike with and without `area_over_figures`; what it changes is the area's pieces on
+the squares creatures stand on (lasting areas and walls), which one cast does not show.
 
 From `fountain-user` clicked into Pehtucl's ambush (logs/2026-11-08-manual-spells.md):
 `spellsetup.py 0=9 2=9 hp=200` teaches the spells, fills every slot and sets each of the member's
