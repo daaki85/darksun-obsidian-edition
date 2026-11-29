@@ -25,6 +25,7 @@
   - [The champions' bout](#the-champions-bout)
   - [The cooked vulture](#the-cooked-vulture)
   - [Defilers' scrolls](#defilers-scrolls)
+  - [Magic items' shine and item pictures](#magic-items-shine-and-item-pictures)
   - [What the party wears](#what-the-party-wears)
   - [Elves and half-elves](#elves-and-half-elves)
   - [Shadows](#shadows)
@@ -278,89 +279,6 @@ after the `ns_list_` patches):
   STR test (80929h, Diseased) reads the same bitset, so a disease cured at a rest gives STR back
   that rest. Mode 1 (the scripts' rest; never called in DSUN.EXE) still kills the Poisoned
   (its removal, 80808h, comes after the read).
-- **A shop's magic items shine.** The colour cycler (22F8h; its table at
-  CS:6, 16 x 8 bytes, set up by the region's load at 1CECFh: colours 1-5,
-  6-10, 11-15 and 240-248) turns only from the map's main loop (1A935h:
-  DS:1194h, set by the timer every 8 ticks, then a far call to 22F8h:047Ch,
-  then 1194h cleared). A shop, opened from a conversation, runs its own loop
-  (7DDE4h, while DS:11B2h is 1: a character's screen open) and, as the
-  pointer stands on some things, waits in the game's wait for an event
-  (2531:083Ch), so 1194h stayed 1 and the glow stood still. DSCLOG's
-  `SHOP_LOOP` (7DE11h, the loop's "cmp word [11B2h],1") and `SHOP_SHINE`
-  (2AFA6h, the wait's "or di,di / jz 084Fh") do as the main loop while 11B2h
-  is 1, then the replaced test. `SHOP_LOOP` also stamps the BIOS tick in
-  `shop_at` (header +1858), so S sells only on a shop's screen
-  ([DEVELOPMENT-SCREENS](DEVELOPMENT-SCREENS.md#selling-plain-gear-s)).
-- **In Wake of the Ravager** the same: its map loop turns the cycles (1CF0Eh: "cmp byte [1424h],0 / jz /
-  call far 2796:047C / mov byte [1424h],0"; the cycler at 2CFDCh is SL's, its runs 1-5, 6-10, 11-15,
-  16-23 and 24-31), its shop's loop (88D52h, while byte [143Dh] is 1) and the game's wait (its test "or
-  di,di / jz" at 2F7BEh) don't. DSCLOG2's SHOP_LOOP (site 82, already there for S) and SHOP_SHINE (site
-  163, `shop_shine`: the jump made by moving the way back 4Ah, as the site's INT returns past its byte)
-  call SHINE_TURN; header `shine_turns` +1982 counts the turns. **Twelve of the sequel's magic items had
-  no pixel in a cycled run** (a survey of OBJEX.GFF's item records with a plus or a power): the Loader's
-  copy of OBJEX.GFF (`ravager.objects_fixed`, step `item_shine`) has their icons, each its object's own,
-  with every other pixel of their blade, metal or brightest shades in a run (`dsloader/ravshine.py`: the
-  weapons and the Amulet's gold the fire's, the Toothed Club green, the Chatchka violet, the Boots green,
-  the rest the water's blue-greys), written in Shattered Lands' kind of picture, which the sequel draws as its own. Saved games
-  shine too (the icons are read from the copy). `RAV_SKIP=item_shine` (`playtest/ravstart.sh`) leaves them
-  out: the control. Played:
-  [log](../playtest/logs/2026-11-26-ravager-shine.md).
-  Tests: `tests/test_ravshine.py`, `tests/test_ravshopshine.py`.
-- **The sequel's item pictures match Shattered Lands'** (Daaki's approval, 2026-11-28; the comparison of all 428
-  carried items' pictures, every verdict and the sheets: `reports/ravager-item-icons/`). The Loader's copy of
-  OBJEX.GFF (`ravager.objects_fixed`, step `item_icons`, after `item_shine`; `dsloader/ravicons.py`) changes 73
-  pictures in place, each its one item's (the One-use Scroll's 39), so saves and the ground show them too. **62
-  swaps** (`ravicons.SWAPS`): the sequel's own drawings where Shattered Lands has the item (body armour by place
-  and material, boots, bracers, belt, gloves, the plain bow, club and stone daggers, the obsidian sword and axe,
-  the pick, javelins, the spell weapons, scroll, rope, hook, bags, SL's heirlooms) take SL's picture from the
-  player's SEGOBJEX.GFF (the Loader's own SL pictures among them), each colour the nearest stable one; the
-  Twohand Sword its own, its blade three steps longer, as SL shows it. A magic item's colours that SL cycles go
-  to its run at the same place along it (`ravshine.sequel_colour`: the two games cycle other numbers, SL's 1-5
-  green, 6-10 violet, 11-15 the water's blue and 240-248 fire, the sequel's 1-5 blue, 6-10 violet, 11-15 green,
-  16-23 fire and 24-31 the water's; SL's 16-31 are still greys, which kept as they were made El's Shield, the
-  bracers, gloves and necklace flicker fire all over till 2026-11-29) and, with fewer than three, it shines in the
-  run its own picture had (else the fire for weapons, the water for the rest; SL's heirlooms and the spells'
-  weapons their SL colour; ravshine's four in ravshine's run); a plain item's lie still. **11 redraws** (Life Stealer, three
-  pants, hats and sandals, the Stalker Cloak) are the mod's own art in `dsloader/ravager-item-icons.txt`, in
-  the sequel's palette numbers (Life Stealer's glints and the cloak in cycled greens and blues). Without
-  Shattered Lands, the redraws alone. `RAV_SKIP=item_icons` leaves them all out. Tests:
-  `tests/test_ravicons.py`.
-- **Magic items glow alike in both games** (the user's ask, 2026-11-29: every magic item of the sequel shining
-  as SL's, and an item both games have in the same colour). A survey of the Loader's two copies (every SL magic
-  item with what the transfer gives it in the sequel, every sequel magic item) found four gaps, mended:
-  (1) `ravitems.picture` (the transfer's own objects for what the sequel lacks, the mod's gear, ravgear, and the
-  spell arrows, ravarrows) turned SL's cycled colours into still ones, so Bloodwrath, Greenbright, Hayneedle,
-  the mod's 14 magic weapons and the rest lay still; it now gives them the sequel's of the same colour
-  (`ravshine.sequel_colour`). (2) The sequel's objects SL's magic items cross into (ITEMS.BIN) often shine in
-  another colour (the Mace +2, Gythka +3 and Dragonsbane fire for SL's blue, the arrows, sling, chatkcha, rings,
-  gloves and the Living Cloak's cloak): the Loader's copy (`ravager.objects_fixed`, step `shine_match`, after
-  `item_icons`; `dsloader/ravglow.py`) moves their cycled pixels to SL's colour (`ravshine.COLOUR`: the sequel's
-  two blues are one), and gives a shine where fewer than three; most are the sequel's own items too, so they
-  glow so wherever found. (3) SSI's pairs that give an SL magic item a plain sequel object (the Bow +2 a plain
-  Bow, Tanelyv's arm and leg pieces plain chain, the Silk Armor +2 a plain Brigandine Armor) and Soulcrusher
-  (into the Axe +1, as SL's Axe +1) are made as the Loader's own objects instead (`ravtransfer.loader_pairs`,
-  `PAIR_DROPS`), their type still the pair's (a wearable chain arm piece); the Helm of Contemplation, which
-  ITEMS.BIN made a Brigandine chest piece, is the sequel's Helm of its power (837, `PAIR_FIXES`). (4) Magic items
-  with a glint of one or two cycled pixels, too small to see, shine as the rest, in their own colour: in SL
-  twelve (`icons.SHINE`'s last: the Helm of Might, Soulcrusher, the magic arrows, El's Drinker, Balk's Staff,
-  El's Shield, the Helm of Contemplation, the Quicksilver Glove, three wands' and necklaces'), in the sequel
-  every such magic item (`ravglow`'s WEAK: the Cahulaks +3, Bloodletter, the Helm of Domination, Promere's
-  Armor, the Fire Ruby...). Potions, fruit, doors, spellbooks and scrolls are left as both games have them.
-  `RAV_SKIP=shine_match` leaves (2) and the sequel's (4) out. Tests: `tests/test_ravglow.py` (with both games:
-  every paired item's colour checked in the copy).
-- **No magic item fire by default** (the user's ask, 2026-11-29: an earlier audit found too many of SL's in fire;
-  the user: SL's colour wins, but an item SL has from the sequel keeps the sequel's). A survey of the stock
-  pictures showed the fire left came from the Loader's own choices (`icons.ICONS`, `icons.SHINE`, `ravgear.MAGIC`,
-  `ravshine.SHINE`), not the games': each now takes its story's colour (fire kept for the burning, the drakes'
-  and gold: the Searing Blade, Emberlash, Nightsliver, Drakejaw, Headsman, the Burning Arrows, the
-  Drake Armor, the Golden Torque's gold), else the colour the sequel gives its own of
-  that item or kind (Blackmace the sequel's Mace's green, Light of Dawn its Rod's blue, the great axes violet,
-  the Cahulaks +1 and the mod's cahulaks fire as the sequel's), else one of the four spread among the kind's
-  (the short swords and picks, which the sequel hasn't). Where a game's own picture had a glint (the twelve weak
-  ones, El's Drinker, the rings), its colour is kept: it is SSI's. The sequel's own Javelin +2, Helm +1 and
-  Helm +3 shine in their own picture's colour (green, fire, fire: `ravicons.SWAPS`); the sequel's weapons the
-  Loader brought to SL keep the sequel's colour (`icons.RAVAGER_SHINE`, unchanged), and none crosses back into
-  a sequel object of another colour (`ravglow`'s pairs hold none of them).
 
 ## Worn items, the gladiator's armour and Psionic Blast
 
@@ -1554,6 +1472,99 @@ sequel teaches from a 310xx object by its power (a 313xx one is cast instead), t
 DSCLOG2's `NS_SCROLL`. Checked in play (`playtest/logs/2026-11-27-ravager-defiler-scrolls.md`): a Draxan in
 Tyr's ambush made a defiler by its object (a test edit) was given a Spellbook of Blink (9,000), which lay in its
 body's container after it died, and Ar'Anda read it: `YOU LEARN THE SPELL`.
+
+## Magic items' shine and item pictures
+
+How a magic item's icon shines in a shop and in both games, and how Wake of the Ravager's item
+pictures are matched to Shattered Lands' (`ravshine.py`, `ravicons.py`, `ravglow.py`). The mod's
+named weapons, shields and the four tiers of Bracers of Defense have icons drawn pixel by pixel in
+`namedicons.py`: each character of a pattern is one game pixel (`INK`, the palette's shades), and
+`sprite` walks the marked edge in the same diagonal phases as `icons.glow`. For players: [magic
+items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icons-and-names).
+
+- **A shop's magic items shine.** The colour cycler (22F8h; its table at
+  CS:6, 16 x 8 bytes, set up by the region's load at 1CECFh: colours 1-5,
+  6-10, 11-15 and 240-248) turns only from the map's main loop (1A935h:
+  DS:1194h, set by the timer every 8 ticks, then a far call to 22F8h:047Ch,
+  then 1194h cleared). A shop, opened from a conversation, runs its own loop
+  (7DDE4h, while DS:11B2h is 1: a character's screen open) and, as the
+  pointer stands on some things, waits in the game's wait for an event
+  (2531:083Ch), so 1194h stayed 1 and the glow stood still. DSCLOG's
+  `SHOP_LOOP` (7DE11h, the loop's "cmp word [11B2h],1") and `SHOP_SHINE`
+  (2AFA6h, the wait's "or di,di / jz 084Fh") do as the main loop while 11B2h
+  is 1, then the replaced test. `SHOP_LOOP` also stamps the BIOS tick in
+  `shop_at` (header +1858), so S sells only on a shop's screen
+  ([DEVELOPMENT-SCREENS](DEVELOPMENT-SCREENS.md#selling-plain-gear-s)).
+- **In Wake of the Ravager** the same: its map loop turns the cycles (1CF0Eh: "cmp byte [1424h],0 / jz /
+  call far 2796:047C / mov byte [1424h],0"; the cycler at 2CFDCh is SL's, its runs 1-5, 6-10, 11-15,
+  16-23 and 24-31), its shop's loop (88D52h, while byte [143Dh] is 1) and the game's wait (its test "or
+  di,di / jz" at 2F7BEh) don't. DSCLOG2's SHOP_LOOP (site 82, already there for S) and SHOP_SHINE (site
+  163, `shop_shine`: the jump made by moving the way back 4Ah, as the site's INT returns past its byte)
+  call SHINE_TURN; header `shine_turns` +1982 counts the turns. **Twelve of the sequel's magic items had
+  no pixel in a cycled run** (a survey of OBJEX.GFF's item records with a plus or a power): the Loader's
+  copy of OBJEX.GFF (`ravager.objects_fixed`, step `item_shine`) has their icons, each its object's own,
+  with every other pixel of their blade, metal or brightest shades in a run (`dsloader/ravshine.py`: the
+  weapons and the Amulet's gold the fire's, the Toothed Club green, the Chatchka violet, the Boots green,
+  the rest the water's blue-greys), written in Shattered Lands' kind of picture, which the sequel draws as its own. Saved games
+  shine too (the icons are read from the copy). `RAV_SKIP=item_shine` (`playtest/ravstart.sh`) leaves them
+  out: the control. Played:
+  [log](../playtest/logs/2026-11-26-ravager-shine.md).
+  Tests: `tests/test_ravshine.py`, `tests/test_ravshopshine.py`.
+- **The sequel's item pictures match Shattered Lands'** (Daaki's approval, 2026-11-28; the comparison of all 428
+  carried items' pictures, every verdict and the sheets: `reports/ravager-item-icons/`). The Loader's copy of
+  OBJEX.GFF (`ravager.objects_fixed`, step `item_icons`, after `item_shine`; `dsloader/ravicons.py`) changes 73
+  pictures in place, each its one item's (the One-use Scroll's 39), so saves and the ground show them too. **62
+  swaps** (`ravicons.SWAPS`): the sequel's own drawings where Shattered Lands has the item (body armour by place
+  and material, boots, bracers, belt, gloves, the plain bow, club and stone daggers, the obsidian sword and axe,
+  the pick, javelins, the spell weapons, scroll, rope, hook, bags, SL's heirlooms) take SL's picture from the
+  player's SEGOBJEX.GFF (the Loader's own SL pictures among them), each colour the nearest stable one; the
+  Twohand Sword its own, its blade three steps longer, as SL shows it. A magic item's colours that SL cycles go
+  to its run at the same place along it (`ravshine.sequel_colour`: the two games cycle other numbers, SL's 1-5
+  green, 6-10 violet, 11-15 the water's blue and 240-248 fire, the sequel's 1-5 blue, 6-10 violet, 11-15 green,
+  16-23 fire and 24-31 the water's; SL's 16-31 are still greys, which kept as they were made El's Shield, the
+  bracers, gloves and necklace flicker fire all over till 2026-11-29) and, with fewer than three, it shines in the
+  run its own picture had (else the fire for weapons, the water for the rest; SL's heirlooms and the spells'
+  weapons their SL colour; ravshine's four in ravshine's run); a plain item's lie still. **11 redraws** (Life Stealer, three
+  pants, hats and sandals, the Stalker Cloak) are the mod's own art in `dsloader/ravager-item-icons.txt`, in
+  the sequel's palette numbers (Life Stealer's glints and the cloak in cycled greens and blues). Without
+  Shattered Lands, the redraws alone. `RAV_SKIP=item_icons` leaves them all out. Tests:
+  `tests/test_ravicons.py`.
+- **Magic items glow alike in both games** (the user's ask, 2026-11-29: every magic item of the sequel shining
+  as SL's, and an item both games have in the same colour). A survey of the Loader's two copies (every SL magic
+  item with what the transfer gives it in the sequel, every sequel magic item) found four gaps, mended:
+  (1) `ravitems.picture` (the transfer's own objects for what the sequel lacks, the mod's gear, ravgear, and the
+  spell arrows, ravarrows) turned SL's cycled colours into still ones, so Bloodwrath, Greenbright, Hayneedle,
+  the mod's 14 magic weapons and the rest lay still; it now gives them the sequel's of the same colour
+  (`ravshine.sequel_colour`). (2) The sequel's objects SL's magic items cross into (ITEMS.BIN) often shine in
+  another colour (the Mace +2, Gythka +3 and Dragonsbane fire for SL's blue, the arrows, sling, chatkcha, rings,
+  gloves and the Living Cloak's cloak): the Loader's copy (`ravager.objects_fixed`, step `shine_match`, after
+  `item_icons`; `dsloader/ravglow.py`) moves their cycled pixels to SL's colour (`ravshine.COLOUR`: the sequel's
+  two blues are one), and gives a shine where fewer than three; most are the sequel's own items too, so they
+  glow so wherever found. (3) SSI's pairs that give an SL magic item a plain sequel object (the Bow +2 a plain
+  Bow, Tanelyv's arm and leg pieces plain chain, the Silk Armor +2 a plain Brigandine Armor) and Soulcrusher
+  (into the Axe +1, as SL's Axe +1) are made as the Loader's own objects instead (`ravtransfer.loader_pairs`,
+  `PAIR_DROPS`), their type still the pair's (a wearable chain arm piece); the Helm of Contemplation, which
+  ITEMS.BIN made a Brigandine chest piece, is the sequel's Helm of its power (837, `PAIR_FIXES`). (4) Magic items
+  with a glint of one or two cycled pixels, too small to see, shine as the rest, in their own colour: in SL
+  twelve (`icons.SHINE`'s last: the Helm of Might, Soulcrusher, the magic arrows, El's Drinker, Balk's Staff,
+  El's Shield, the Helm of Contemplation, the Quicksilver Glove, three wands' and necklaces'), in the sequel
+  every such magic item (`ravglow`'s WEAK: the Cahulaks +3, Bloodletter, the Helm of Domination, Promere's
+  Armor, the Fire Ruby...). Potions, fruit, doors, spellbooks and scrolls are left as both games have them.
+  `RAV_SKIP=shine_match` leaves (2) and the sequel's (4) out. Tests: `tests/test_ravglow.py` (with both games:
+  every paired item's colour checked in the copy).
+- **No magic item fire by default** (the user's ask, 2026-11-29: an earlier audit found too many of SL's in fire;
+  the user: SL's colour wins, but an item SL has from the sequel keeps the sequel's). A survey of the stock
+  pictures showed the fire left came from the Loader's own choices (`icons.ICONS`, `icons.SHINE`, `ravgear.MAGIC`,
+  `ravshine.SHINE`), not the games': each now takes its story's colour (fire kept for the burning, the drakes'
+  and gold: the Searing Blade, Emberlash, Nightsliver, Drakejaw, Headsman, the Burning Arrows, the
+  Drake Armor, the Golden Torque's gold), else the colour the sequel gives its own of
+  that item or kind (Blackmace the sequel's Mace's green, Light of Dawn its Rod's blue, the great axes violet,
+  the Cahulaks +1 and the mod's cahulaks fire as the sequel's), else one of the four spread among the kind's
+  (the short swords and picks, which the sequel hasn't). Where a game's own picture had a glint (the twelve weak
+  ones, El's Drinker, the rings), its colour is kept: it is SSI's. The sequel's own Javelin +2, Helm +1 and
+  Helm +3 shine in their own picture's colour (green, fire, fire: `ravicons.SWAPS`); the sequel's weapons the
+  Loader brought to SL keep the sequel's colour (`icons.RAVAGER_SHINE`, unchanged), and none crosses back into
+  a sequel object of another colour (`ravglow`'s pairs hold none of them).
 
 ## What the party wears
 

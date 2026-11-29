@@ -208,7 +208,7 @@ Two more are made from the game's own data, so they need its folder (the one hol
 
 ```
 python -m dsloader.docicons GAME_FOLDER [--ravager WOTR_FOLDER]  # docs/items/*.png, the icons in ITEMS.md
-python -m dsloader.doccreatures GAME_FOLDER   # CREATURES.md and docs/creatures/*.png
+python -m dsloader.doccreatures GAME_FOLDER [WOTR_FOLDER]       # CREATURES.md and docs/creatures/*.png
 ```
 
 `docicons` reads the Loader's copy of `SEGOBJEX.GFF` in `dos/` (start the game from the Loader once
@@ -217,8 +217,11 @@ couldn't draw (a new item needs its line in `docicons.ICONS`: [New
 items](DEVELOPMENT-CONTENT.md#new-items)). `doccreatures` reads the game's `SEGOBJEX.GFF` and
 palette, and takes each creature's size from `sizes.py`, whether it can be tangled from
 `cahulaks.why_not`, and where a name more than one kind of creature has is met from
-`doccreatures.NOTES` (found from the regions' ETAB and named as the cluebook names the regions): run
-it again after changing any of them. (CREATURES.md itself says nothing of how it is made.)
+`doccreatures.NOTES` (found from the regions' ETAB and named as the clue book names the regions): run
+it again after changing any of them. Give it the sequel's folder too: it writes the whole page, and without
+that folder the page loses Wake of the Ravager's tables (its `OBJEX.GFF`, drawn with the mod's redrawn
+figures, `ravfigures`; the Tarrasque's fight figure is two map things, so the page shows its front half:
+`RAV_FIGHT_DRAWN`). (CREATURES.md itself says nothing of how it is made.)
 
 ## Tests
 
@@ -505,7 +508,7 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | Module | What it does | Section |
 |---|---|---|
 | `icons.py` | inventory and spell icons of the Loader's own; writes its RESOURCE.GFF copy | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
-| `namedicons.py` | inventory pictures drawn pixel by pixel in the source | [ITEMS: icons and names](ITEMS.md#icons-and-names) |
+| `namedicons.py` | inventory pictures drawn pixel by pixel in the source | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
 | `wotrart.py` | Wake of the Ravager's spell icons, from the player's copy | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `sequelicons.py` | Wake of the Ravager's weapon and great axe icons, from the player's copy | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `whirlart.py` | Whirlwind's picture on the ground | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
@@ -577,9 +580,9 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `ravfigures.py` | the sequel's figures redrawn in Shattered Lands' style (`ravager-figures.zip`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravdress.py` | the class outfits on the sequel's party | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravportraits.py` | the sequel's talk portraits at Shattered Lands' size | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
-| `ravshine.py` | the sequel's magic items' shine | [CONTENT: the game's spells](DEVELOPMENT-CONTENT.md#the-games-spells) (its shop and shine items) |
-| `ravicons.py` | the sequel's item pictures made to match Shattered Lands' (`ravager-item-icons.txt`, its redraws) | [CONTENT: the game's spells](DEVELOPMENT-CONTENT.md#the-games-spells) (its shop and shine items) |
-| `ravglow.py` | magic items glowing alike in both games | [CONTENT: the game's spells](DEVELOPMENT-CONTENT.md#the-games-spells) (its shop and shine items) |
+| `ravshine.py` | the sequel's magic items' shine | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
+| `ravicons.py` | the sequel's item pictures made to match Shattered Lands' (`ravager-item-icons.txt`, its redraws) | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
+| `ravglow.py` | magic items glowing alike in both games | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
 
 **Docs generation**
 

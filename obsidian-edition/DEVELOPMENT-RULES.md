@@ -1659,7 +1659,10 @@ creature the routine has.
 
 The party transfer keeps each character's specs (SL's +14h..+16h) at the
 Loader's sheet +42h..+44h (`SPEC_SLOTS` in ravlog's layout), and DSCLOG2 reads
-them with DSCLOG's `SPEC_GET` and `SPEC_ANY` (all three layouts). The sequel's
+them with DSCLOG's `SPEC_GET` and `SPEC_ANY` (all three layouts). The four more
+the sequel's higher levels bring ([past 13th level](WEAPON-SPECS.md#past-13th-level))
+go in the sheet's last three bytes, +45h..+47h, five bits each (the kind + 1:
+`SPEC_MORE`, DSCLOG2's `SPEC_GET_MORE`, `game.spec_more`). The sequel's
 weapon attack routine (5CE80h) is SL's 58780h with its locals two bytes lower
 (the attacks a round `[BP-0Ah]`, the dice `[BP-10h]`, the sides `[BP-12h]`, the
 bonus `[BP-14h]`; `[BP+0Ah]` the THAC0, `[BP+10h]` the sheet, `[BP+14h]` the
