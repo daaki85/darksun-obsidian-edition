@@ -2369,6 +2369,109 @@ seg_gs:
         mov gs, ax
         pop ax
         ret
+; SCR_MOVE (SCR_KEEP's and SCR_BACK's, the tail's: TAIL_CALL): SI the move, SCR_TO (the screen kept) or
+; SCR_FROM (put back). XMS's entry (SCR_XMS) asked for at the first; the block (SCR_SIZE KB, XMS 09h) taken
+; at the first keep and kept; no XMS, or none to give, and nothing is kept or put back. All registers kept.
+SCR_SIZE  equ 63
+SCR_PLANE equ 16000                     ; (mode X: a screen's plane, 80 by 200)
+scr_keep_t:                             ; (CR_PICKS': before CHOOSE A SPELL, the creation screen whole)
+        mov byte [cs:scr_kept], 1
+        jmp scr_keep_now
+scr_once_t:                             ; (CR_WEAPONS': unless CR_PICKS kept it, the sequel's DONE having
+        cmp byte [cs:scr_kept], 0       ;   left CHOOSE A SPELL's ends on the screen once it was put back)
+        jne scr_ret
+scr_keep_now:
+        push si
+        mov si, scr_to
+        jmp scr_move
+scr_last_t:                             ; (CR_WEAPONS' end: put back, the next DONE keeps it again)
+        mov byte [cs:scr_kept], 0
+scr_back_t:
+        push si
+        mov si, scr_from
+scr_move:
+        pusha
+        push ds
+        push es
+        push cs
+        pop ds
+        cmp word [scr_xms + 2], 0
+        jne .xms
+        mov ax, 0x4300
+        int 0x2F
+        cmp al, 0x80
+        jne .out
+        mov ax, 0x4310
+        int 0x2F
+        mov [scr_xms], bx
+        mov [scr_xms + 2], es
+.xms:   mov dx, [scr_to + 10]
+        or dx, dx
+        jnz .move
+        cmp si, scr_to
+        jne .out                        ; (none kept: nothing to put back)
+        mov ah, 9
+        mov dx, SCR_SIZE
+        call far [scr_xms]
+        dec ax
+        jnz .out
+        mov [scr_to + 10], dx
+        mov [scr_from + 4], dx
+.move:  push word vga_save
+        call seg_call
+        mov dx, 0x3D4                   ; (the screen shown, where the VGA starts it: A000h or A400h)
+        mov al, 0x0C
+        out dx, al
+        inc dx
+        in al, dx
+        xor ah, ah
+        shl ax, 4
+        add ah, 0xA0
+        mov [scr_to + 8], ax
+        mov [scr_from + 14], ax
+        xor bx, bx                      ; (where in the block: a plane's 16,000 bytes after another's)
+        xor cx, cx                      ; the plane
+.plane: mov dx, 0x3C4                   ; (written to, and read from)
+        mov al, 2
+        mov ah, 1
+        shl ah, cl
+        out dx, ax
+        mov dx, 0x3CE
+        mov al, 4
+        mov ah, cl
+        out dx, ax
+        mov [scr_to + 12], bx
+        mov [scr_from + 6], bx
+        push bx
+        push cx
+        mov ah, 0x0B                    ; (DS:SI the move: its length, from handle:offset, to)
+        call far [scr_xms]
+        pop cx
+        pop bx
+        add bx, SCR_PLANE
+        inc cx
+        cmp cl, 4
+        jb .plane
+        push word vga_restore
+        call seg_call
+.out:   pop es
+        pop ds
+        popa
+        pop si
+scr_ret:
+        ret
+scr_kept db 0
+scr_xms  dd 0
+scr_to   dd SCR_PLANE                   ; (keep: from the screen, handle 0's A000:0, to the block)
+         dw 0
+         dd 0xA0000000
+         dw 0                           ; (+10 the block's handle)
+         dd 0
+scr_from dd SCR_PLANE                   ; (back: from the block to the screen)
+         dw 0                           ; (+4 the block's handle)
+         dd 0
+         dw 0
+         dd 0xA0000000
 section image
 
 use_draw:                       ; the selected character's slots in the USE screen's panel (SLOTS_TEXT
@@ -25530,7 +25633,9 @@ cr_picks:
         je .shinobi
         cmp word [CR_EDITING], -1
         jne .psi
+        call scr_keep           ; (the screen under CHOOSE A SPELL, put back when it closes: SCR_KEEP)
         call cr_spells
+        call scr_back
         jmp .psi
 .shinobi:
         call sh_first_spells    ; (a new Shinobi of 6th thief level on: THE SHINOBI'S SPELLS)
@@ -26504,7 +26609,8 @@ section image
 ; they were), so an EDIT that keeps its classes asks none. The sites:
 ; - CR_WEAPONS (site 120): "push si / nop / push cs" (6E2ECh; 3 bytes) in DONE (6E0B9h) before its call for
 ;   the game's starting gear (6F197h): the screen's windows closed and their pictures let go by then (SL's
-;   CR_WEAPONS' place, just before its own); the spells and powers (CR_PICKS) are picked before it. The way
+;   CR_WEAPONS' place, just before its own); the spells (CR_PICKS) are picked before it, the powers (PSI_ASK) in it
+;   before the weapon window. The way
 ;   back is put in a frame the overlay manager can fix up, as CR_PICKS'; then the two pushes, under the frame.
 ; - PK_WIN (site 121): "push 445Dh" (93C94h; 3 bytes) in the pop-up's window routine (93BE4h): the weapon
 ;   window, centred (the place pushed before it: "push 2B0050h").
@@ -26580,15 +26686,20 @@ cr_weapons:
         push word [ss:bx + 34]
         push bp
         mov bp, sp
+        call scr_once           ; (the creation screen, put back after each window: SCR_KEEP)
+        cmp si, 4
+        jae .picked
+        push si
+        call psi_ask            ; (its psionic powers first, PSI_GRANT's picks, here as DSCLOG's: the weapon
+        pop si                  ;   window, bigger, then hides them as it hides CHOOSE A SPELL, one window at a
+.picked:                        ;   time, the owner's 2026-11-29; asked from CR_PICKS, with the creation screen
+        mov byte [cs:psi_due], 0 ;  still up, the pop-up kept 24 KB of the heap each time, and the fourth
+        mov byte [cs:psi_keep], 0 ; character made closed the game, 2026-11-28)
+        call scr_back
         push si
         call wp_ask             ; (SI the member, as the game has it)
         pop si
-        cmp si, 4
-        jae .picked
-        call psi_ask            ; (its psionic powers: PSI_GRANT's picks, here as DSCLOG's: asked from CR_PICKS,
-.picked:                        ;   with the creation screen still up, the pop-up kept 24 KB of the heap each
-        mov byte [cs:psi_due], 0 ;  time, and the fourth character made closed the game, 2026-11-28)
-        mov byte [cs:psi_keep], 0
+        call scr_last
         pop bp
         pop ax                  ; the way back, as the overlay manager has left it
         pop dx
@@ -26611,6 +26722,28 @@ cr_weapons:
         pop ax
         pop bp
         iret
+
+; SCR_KEEP, SCR_BACK: DSCLOG's, for the sequel's DONE (CR_PICKS, CR_WEAPONS): the screen shown (A000h or
+; A400h, its four planes) kept in a block of XMS before CHOOSE A SPELL, the psionicists' pop-up or the weapon
+; window opens, and put back once it has closed: the game's windows leave their picture on the screen when they
+; close (the owner's, 2026-11-29: one window at a time). The tail's code (SCR_MOVE), for the segment's room. DS
+; the game's; all registers kept.
+scr_keep:
+        push word scr_keep_t
+        call tail_call
+        ret
+scr_back:
+        push word scr_back_t
+        call tail_call
+        ret
+scr_once:
+        push word scr_once_t
+        call tail_call
+        ret
+scr_last:
+        push word scr_last_t
+        call tail_call
+        ret
 
 ; LV_WEAPONS (site 150): "cmp word [bp+8],0Ch" (957BEh; 4 bytes: the site and a NOP) in the routine that
 ; raises a character a level in a class (its frame [BP+8] the class, SI the member; the preserver's spell

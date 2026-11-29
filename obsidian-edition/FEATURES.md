@@ -1716,12 +1716,14 @@ Rules: [the preserver](PLAYER-GUIDE.md#preserver), [learning preserver spells](P
 
 ### Psionic powers at creation
 
-Every new character picks its psionic powers at **DONE**, on the game's **PICK A PSIONIC POWER**
-window, where the game always handed out the same ones: anyone not a psionicist picks **four** of
+Every new character picks its psionic powers at **DONE**, after a preserver's spells and before any weapon
+specs, on the game's **PICK A PSIONIC POWER** window, where the game always handed out the same ones: anyone not a psionicist picks **four** of
 its chosen discipline's, a psionicist as many as the game gave for its starting level (4 at 1st, 5
 at 2nd, 10 at 3rd) from all three. Everyone still knows **Mind Blank**. **EXIT** (twice) leaves the
 rest to the game's own; **EDIT** on a member that keeps its classes, race, kit and discipline keeps
-its powers, and the game's own party keeps the game's. Rules: [the psionicist](PLAYER-GUIDE.md#psionicist), [psionics](PLAYER-GUIDE.md#psionics).
+its powers, and the game's own party keeps the game's. Each of DONE's windows (spells, powers, weapon specs)
+goes once its picks are made, so only one shows at a time over the creation screen *(the game left a closed
+window's picture on the screen, and the next was drawn over it)*. Rules: [the psionicist](PLAYER-GUIDE.md#psionicist), [psionics](PLAYER-GUIDE.md#psionics).
 How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#psionic-powers-at-creation).
 
