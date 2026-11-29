@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: a draft note for the makers of Shattered Lands Enhanced, with the notes for OpenDS and yuan-ti** (branch
+`claude/enhanced-note-community-report`; the owner's ask). `reports/community/` has the project in its list and
+[the note](reports/community/2026-11-29-enhanced-kept-bugs.md): what became of each of its list's 37 entries, what
+our reading adds to the nine fixed and the four fixed before, why nothing reaches 19, where SSI's sequel has a
+routine mended, and 14 more of the program's bugs with their places. Not sent: that is the owner's call, and their
+list is to be read again first (GitHub limited the fetch that day).
+
 **New: the USE screen shows a psionicist kit's PSP cost under the pointer, both games** (branch `claude/kit-psp-hover`).
 A power's line under the pointer read the powers' table, so a Mind Bender, Kineticist, Titan Mind or Wasteland Seer saw
 the cost before the kit's change, though a use took the kit's. SL's `PSP_HOVER` (site `PSP_HOVER_SITE`, 890A1h) and
@@ -221,7 +228,7 @@ Played (playtest/logs/2026-11-29-gerakis-gythka-hand.md); `docs/default-party-ge
 - **Dev: the fifth code audit** (#427; `reports/code-audit-2026-11-29-round-five.md`), over #376 to #421. The tests
   workflow's `game-files` job now fails on a push or a run by hand with no installers' secret (a pull request still
   skips, passing), so a secret gone or expired can't leave `obsidian-edition` green with those tests unrun.
-- **Dev: the trailer's tools and cuts** (#394, #396, #400, #406, #409, #412, #417, #418, #419, #424; `playtest/trailer/`).
+- **Dev: the trailer's tools and cuts** (#394, #396, #400, #406, #409, #412, #417, #418, #419, #424, #432, #435; `playtest/trailer/`).
 
 **Changed: the sequel's bracers are Bracers of Defense** (branch `claude/leather-bracers`). The owner's calls
 (2026-11-29): Wake of the Ravager's Bracers +1 and +3 are the mod's Bracers of Defense AC 4 and AC 2 (not armour,
