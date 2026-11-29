@@ -172,7 +172,8 @@ and Cloak of Protection (the sequel's types 102-145, in OBJEX2.GFF) aren't armou
 of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager)). Of SL's `SPECIALIZED_BACK`
 DSCLOG2 has the ranger's bow alone (`RANGER_BOW`): a dual-classed human's chosen weapon specs aren't
 let past the new class's limits as SL lets them (the port is older than the sequel's weapon specs,
-and `tests/test_ravrestrict.py` leaves dual-classed humans out). `CAST_ARMOUR` (site 21, `cast_armour`: 84F6Eh, `mov
+and `tests/test_ravrestrict.py` leaves dual-classed humans out; on the player's [gap
+list](RAVAGER.md#not-in-the-sequel-yet)). `CAST_ARMOUR` (site 21, `cast_armour`: 84F6Eh, `mov
 ax,1`, the "yes" of the casting case, 84EE7h, of the sequel's "can this creature do it", 84E94h, which
 reads the effect bits through 608h:25h: Can't Cast 68 is `test byte [bp-8],10h` there, never asked by
 number) is `PROBE_NO_CAST`: a multiclass preserver in armour, a helm too, or a human preserver and

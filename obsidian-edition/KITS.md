@@ -890,6 +890,9 @@ has changed class may use the weapon types it chose whatever the new class
 allows. While that class or kit sleeps, the types go with it, and come back
 when it wakes.
 
+*In Wake of the Ravager:* no kit keeps a character from them there either, but a new class's limits
+still do ([not in the sequel yet](RAVAGER.md#not-in-the-sequel-yet)).
+
 **One kit a character.** A human who changes class keeps the kit it has, and
 takes no other: one that has a kit for an earlier class is offered none for
 the new one. A human with no kit yet may take one for the new class: right

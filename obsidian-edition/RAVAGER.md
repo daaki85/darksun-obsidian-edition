@@ -394,6 +394,10 @@ has and the sequel does not yet is listed:
   an Elementalist's second sphere. The DUAL window does not grey the classes a kit bars, and the sphere
   menu is not narrowed to water for a Healer ([kits that rule out classes and each
   other](KITS.md#kits-that-rule-out-classes-and-each-other)).
+- **A human who has changed class** stays under its new class's limits (a psionicist's weapons, a
+  cleric's sphere) even for the weapons it specialized in before. In Shattered Lands those are its own
+  again once the new class's level passes the old. A ranger's bow is let past in both games ([what each
+  class may use](PLAYER-GUIDE.md#what-each-class-may-use)).
 - **The weapon window**: a pick left unmade with EXIT goes to the long sword or the club (a thri-kreen's
   to the chatkcha), not to the kit's own weapon first as in Shattered Lands ([weapon specs in the
   sequel](WEAPON-SPECS.md#in-wake-of-the-ravager)).
