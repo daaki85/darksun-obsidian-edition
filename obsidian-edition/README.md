@@ -274,7 +274,7 @@ there, and the Loader starts either engine with them).
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) is the game translated into a
 program of its own, with the mod's patched game and helper built in. Its release carries none of
 the game: the first time it starts a game (Shattered Lands or Wake of the Ravager, with or without
-the mod) it asks to build it from your own copy, which takes a minute or so in a window of its own,
+the mod) it asks to build it from your own copy, which takes a few minutes in a window of its own,
 and again, by itself, after you update the mod (a new helper). Nothing is downloaded or sent
 anywhere; the Loader waits and attaches once the game appears. Unzip its
 `darksun-recompiled-windows-x64.zip` into this folder (so that `recompiled\dsun.exe`, or `dsun.exe`

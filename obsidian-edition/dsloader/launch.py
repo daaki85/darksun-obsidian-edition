@@ -85,7 +85,7 @@ def game_dir_wanted() -> str:
 # the data files DSCLOG replaces); it keeps its memory images (build/ds1o) beside itself. A release
 # of it carries none of the game: the first time it starts a game it builds that game's code from
 # the player's own copy (and the mod's build from this folder's dos files, again after each new
-# release of the helper) with the builder in its "builder" folder, a minute or so in a window of
+# release of the helper) with the builder in its "builder" folder, a few minutes in a window of
 # its own, before the game appears (the Loader attaches once it does, as after any slow start).
 RECOMPILED_EXE = "dsun.exe" if os.name == "nt" else "dsun"
 
