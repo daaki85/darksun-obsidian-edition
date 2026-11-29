@@ -59,6 +59,14 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the release prepared** (branch `claude/prepare-release`). `release-notes/v2.20.0.md`, and the pictures on
+DEVELOPMENT's retake list taken again (outfit colours round two, squares in reach hidden until R).
+
+**Fixed: the prime requisite bonus kept across an area change** (#384, both games). Leaving an area the game copies
+the party's sheets out and back as the next one loads, and a bonus the Loader wrote in between was lost (on Dark Sun
+Recompiled after the slave pens' grate: "XP: Cromwell -400"); a bonus undone so within `REGRANT_WAIT` is written
+again. **Dev:** the play log of Shattered Lands into the sewers on the recompiled program.
+
 **Fixed: Kurzak at the slave pens' door (Shattered Lands)** (branch `claude/kurzak-arena-choice`). With Mirlon's gem given, Kurzak led the party to the way to Pehtucl whatever they said at the pens' main door, even "Summon Kurzak! I want to fight!" (the user's find in the game): his script asked whether Mirlon had the gem, not what was said. Each reply at the door is now kept (the game's number 137) and Kurzak reads that: only "Let me in! Mirlon sent me." opens the way to Pehtucl. Played both ways. Wake of the Ravager has no such door, and a sweep of its menus found no reply forgotten the same way.
 
 **Changed: the Journal's quests (Wake of the Ravager)** (branch `claude/ravager-journal-awards`). The last item of RAVAGER.md's "Not in the sequel yet": the eight awards in the sequel's scripts whose cause wasn't known were read from the scripts, the clue book and the walkthroughs. Breaking off the branch in the yuan-ti tunnels is a quest of its own (flag 537), and telling Fayina her debt is settled now ends hers; the other six (the tree ambush in Humbleton, Firegazer sent adventuring, Snaggle's request, Gilad's herb, the warning tied to the rock for Tantris, and one award no script can reach) are left out for their causes, as Shattered Lands' table leaves its like out. 43 quests; the list is empty. Shattered Lands' two unknown awards were read the same way: Semyon let into the Veiled Alliance in the arena (flags 30, 29) and the Wyvern Master slain in Tara's castle (flag 64) are quests of their own (47 quests), so neither game's table leaves out an award for a cause not known.
