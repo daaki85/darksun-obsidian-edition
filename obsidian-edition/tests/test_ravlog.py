@@ -1210,6 +1210,10 @@ class StartGearTests(unittest.TestCase):
         try:
             self.assertIs(startgear.LEATHER, ravlog.RAV_LEATHER)
             self.assertIs(startgear._weapon, ravlog.rav_weapon)
+            from dsloader import ravarrows, weaponchoice  # (a Battle Dancer's bow and the sequel's Arrows)
+            self.assertEqual(weaponchoice.arrows(ravlog.RAV_PLAIN[weaponchoice.BOW][0][1]), ravarrows.PLAIN_ARROWS)
         finally:
             ravlog.restore_layout()
         self.assertIs(startgear.LEATHER, sl)
+        from dsloader import weaponchoice
+        self.assertIsNot(weaponchoice.arrows, ravlog.rav_arrows)

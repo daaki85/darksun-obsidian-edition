@@ -22,7 +22,7 @@ sequel's and the mod's in it; last, each item's chance [against acid](#items-aga
   [Bracers of Defense](#bracers-of-defense), [robes](#robes), [icons and names](#icons-and-names),
   [Alagorn's stories](#alagorns-stories), [Pehtucl's chest](#pehtucls-chest)
 - [Wake of the Ravager's items](#wake-of-the-ravagers-items): [magic weapons](#magic-weapons-in-the-sequel),
-  [missile weapons](#missile-weapons-and-ammunition-in-the-sequel), [armour and worn
+  [missile weapons](#missile-weapons-and-ammunition-in-the-sequel), [by weapon spec](#by-weapon-spec-in-the-sequel), [armour and worn
   items](#armour-and-worn-items-in-the-sequel), [held items](#held-or-used-from-the-pack-in-the-sequel),
   [scrolls and the like](#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel), [plain weapons and
   armour](#plain-weapons-and-armour-in-the-sequel), [Shattered Lands' items in the
@@ -607,6 +607,38 @@ the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the 
 | | — | Net +1 | +1, Hold Person | carried by **Helmine** (two), whom the party frees from the air drakes' nest in the Clouds |
 | ***[Staff Sling +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** and ***+2*** | Leather | | +1, +2 | the mod's: the ranged weapons' stall in Tyr, and **Sureshot** |
 
+### By weapon spec in the sequel
+
+The sequel's magic weapons and missile weapons above, for [weapon specialization](WEAPON-SPECS.md#in-wake-of-the-ravager)
+in the weapon window's order, as [Shattered Lands' list](#by-weapon-spec); the mod's in ***bold italics***. A weapon
+with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)); the two that only SSI's own transfer makes
+(the Stone Dagger +3, the Wooden Longsword +1) are left out.
+
+| Weapon spec | Magic weapons |
+|---|---|
+| Long sword | Bloodletter +4 (counts as one), Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2, Metal Longsword +1 |
+| Club | Toothed Club +2, Beast Club +2 |
+| Dagger | Stone Dagger +2, Metal Dagger +2, Stone Dagger +1, Metal Dagger +1 |
+| Short sword | ***Short Sword +3***, ***Short Sword +2***, ***Short Sword +1*** |
+| Mace | Promere Hammer +3 and Jasmine +3 (count as maces), Bone Mace +2, Bone Mace +1 |
+| Axe | Metal Axe +2, Metal Axe +1 |
+| Great axe | Obsidian Great Axe +3, ***Great Axe +2***, ***Great Axe +1*** |
+| Pick | ***Pick +3***, ***Pick +2***, ***Pick +1*** |
+| Quarterstaff | Quarterstaff +3, Quarterstaff +2, Staff Paralysis +2, Quarterstaff +1 |
+| Polearm | Bone Polearm +3, ***Polearm +2***, ***Polearm +1*** |
+| Gythka | Bone Gythka +3, Bone Gythka +1 |
+| Cahulaks | Bone Cahulaks +3, ***Cahulaks +2***, ***Cahulaks +1*** |
+| Chatkcha | Chatchka +1 |
+| Bow | Bow/Accuracy +3 |
+| Sling | Sling +2 |
+| Staff sling | Staff Sling +3, ***Staff Sling +2***, ***Staff Sling +1*** |
+| Two-handed sword | Obsidian Twohand Sword +3, Crystal Sword +3 |
+| Lotulis | Stone Lotulis +2, Stone Lotulis +1 |
+| Double spear | Wooden Double Spear +3, Wooden Double Spear +1 |
+| Trikal | Wooden Trikal +2 |
+| Javelin | Obsidian Javelin +2, Javelin Lightning |
+| Darts | Darts +1 |
+
 ### Armour and worn items in the sequel
 
 | Icon | Material | Item | Bonus / power | Where |
@@ -705,6 +737,20 @@ has where each is.
 | ![](docs/items/wotr-helm.png) | helm | — | Armorers, Receptionist | a Fighter |
 | ![](docs/items/bone-helm.png) | helm | bone | Armorers | ***new*** (AC 1, as the sequel's Helm: [helms give AC 1](FEATURES.md#helms-give-ac-1)) |
 | ![](docs/items/wotr-bracers.png) | bracers | leather | Armorer, a Salesperson | the Runner, VA Members, a Guard |
+
+**AC better by**, as [Shattered Lands' armour table](#every-mundane-armour-piece) has it: what each plain piece takes off
+AC 10, the sequel's own numbers (its item types, `OBJEX.GFF`'s ALL 4; a magic piece adds its plus):
+
+| Armour | Material | Chest | Arms | Legs |
+|---|---|---|---|---|
+| Leather armour | leather | 1 | 1 | 1 |
+| Ring armour | bone | 1 | 1 | 1 |
+| Brigandine armour | bone | 2 | 1 | 1 |
+| Scale armour | bone | 2 | 1 | 1 |
+| Chain armour | metal | 2 | 2 | 1 |
+
+A shield, leather or wooden, and the leather bracers take off 1 each. The sequel's Helm takes off 1 with
+[helms give AC 1](FEATURES.md#helms-give-ac-1) on (its type counts none of its own), as the mod's Bone Helm.
 
 ### Shattered Lands' items in the sequel
 

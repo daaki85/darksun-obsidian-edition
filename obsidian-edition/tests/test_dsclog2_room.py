@@ -131,6 +131,28 @@ class RoomTests(unittest.TestCase):
                     found.append(f"line {number} ({section}): {line.strip()}")
         self.assertEqual(found, [])
 
+    def test_no_jump_or_call_into_another_part(self):
+        """A near jump or call names a label of its own part: one of the segment's code to a tail label
+        assembles the tail's offset into the segment, and the game runs whatever is there (2026-11-29: the
+        Wanderer's WANDER_DMG, in the segment, ended "jmp ms_flags", the tail's, and DOSBox died at Wake of
+        the Ravager's first talk). The way across is TAIL_SITE, TAIL_CALL or SEG_CALL (TAIL CODE)."""
+        parts = {}
+        for name, labels in self.sections.items():
+            for label in labels:
+                parts.setdefault(label, "tail" if name in ("tail", "tailz") else name)
+        section, found = "image", []
+        for number, line in enumerate(self.source.splitlines(), 1):
+            code = line.split(";")[0]
+            m = re.match(r"\s*section\s+(\w+)", code)
+            if m:
+                section = "tail" if m.group(1) in ("tail", "tailz") else m.group(1)
+                continue
+            m = re.match(r"(?:[A-Za-z_.][A-Za-z0-9_]*:)?\s*(?:jmp|call|j[a-z]{1,4}|loop[a-z]*)\s+"
+                         r"(?:near\s+|short\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*$", code)
+            if m and parts.get(m.group(1), section) != section:
+                found.append(f"line {number} ({section}): {line.strip()}")
+        self.assertEqual(found, [])
+
 
 @unittest.skipUnless(shutil.which("nasm"), "needs nasm")
 class InstallTests(unittest.TestCase):

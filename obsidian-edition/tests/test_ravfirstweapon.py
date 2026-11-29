@@ -78,12 +78,13 @@ class RecordTests(unittest.TestCase):
 
 class AirDaggerTests(unittest.TestCase):
     def test_mod_types_table(self):
-        """The sequel's daggers 37 and 72 the air clerics' too; nothing else changed."""
+        """The sequel's daggers 37 and 72 the air clerics' too, its polearm 80 Shattered Lands' polearm classes;
+        nothing else changed."""
         table = bytes(ravager.GAME_TYPES * ravager.TYPE_SIZE)
         out = ravager.mod_types_table(table)
         for t in range(ravager.GAME_TYPES):
             classes = struct.unpack_from("<H", out, t * ravager.TYPE_SIZE + 0x0C)[0]
-            self.assertEqual(classes, 1 if t in (37, 72) else 0, t)
+            self.assertEqual(classes, {37: 1, 72: 1, ravager.POLEARM_TYPE: ravager.POLEARM_CLASSES}.get(t, 0), t)
         self.assertEqual(out[:37 * 15], table[:37 * 15])
 
 

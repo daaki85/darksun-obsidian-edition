@@ -86,8 +86,35 @@ the helper's ways back, both games' entry lists for these helpers), `build/cmake
 - Two games on one display: the program's pointer follows the X pointer, so driving DOSBox with it over the
   program's window's edge scrolls the program's map; press H there (the sequel) before a click by position.
 
-## Left for later
-- The intro's click-skip on the program; Whirlwind and Blade Barrier cast on the program; the walkthrough
-  on from Acar and Boric.
+## Spells, the intro and the walkthrough (2026-11-29, later)
+- **Whirlwind did nothing on the program** (Tyr's thieves, Terrannus made an 18th-level air cleric by memory edit,
+  `ravager-after-ambush`; no save after it). DOSBox: "Whirlwind damage: 2d8", saves, "swept off its feet". The
+  program: the cast, then nothing. DSCLOG2's WW_SETUP rewrites the game at start-up to use its copy of the areas'
+  table (7 `mov ax, <segment>` and the overlays' selector 3D0h); the program had both fixed at build time. Fixed in
+  darksun-recompiled #16 (the lifted code reads those words from memory). After it, the same lines as DOSBox and
+  the funnel drawn. ![Whirlwind](img/2026-11-29-recompiled-whirlwind.png)
+- **Blade Barrier** (LEVEL 6's second icon, game 197,60): the same on both, "Blade Barrier damage: 8d8", a save
+  for half, the blades drawn. A spot right beside the caster is ignored silently on both; one a few squares off
+  takes. ![Blade Barrier](img/2026-11-29-recompiled-blade-barrier.png)
+- **The intro**: a click skips the logos to the title menu on both (DOSBox's first click only takes the mouse).
+  ![intro](img/2026-11-29-ravager-intro-click-skip.png)
+- **The walkthrough from Acar** on the program, `ravager-fayina`: Acar's door (the eye on it opens it, as in
+  DOSBox), Bohimur ("I'd like to speak to the owner", 3), Acar in the mansion's east room (2 Fayina, 2 forget the
+  debt, 1 pay, 2 "how can I get that kind of money", 2, 1, 1, 1: talk to Boric for him), his note on the floor
+  beside him (the eye picks it up, a click on the leader puts it in the pack), Boric in the north-west building's
+  inner room (the look window's red mouth icon, 2 "deliver a note"), back to Acar (1: 5,000 XP each), Fayina
+  (1: 5,000 XP, the knock and the storeroom key). Saved: `ravager-fayina-key`, which loads in DOSBox. Tyr's
+  thieves met on the way under Computer Control: won in 4 rounds, autosave written. Fayina's key did not open the
+  door at the Templars' offices' north-east corner (world ~1975, 175): "THE DOOR WON'T OPEN" with the key in
+  Thy'rokh's pack and with it on the pointer; left there.
+- **A street gang across town was my own doing**: `ravclick.py` sent to y 199 (or with DOSBox's mouse grab
+  holding the X pointer) leaves the pointer on the bottom edge, which scrolls the map down and right in DOSBox
+  too, and the scroll brought a scripted gang ("Hey, sewer-scum!") into view. The program behaves as DOSBox.
+- **The long session**: the program ran 27 minutes of this play and then idled, its memory flat (128 MB at the
+  start, 129 MB after 27 minutes and the same when left idle), no miss, stack fault or unhandled call in
+  its log.
 
-No new area reached (Tyr's streets, the slave pens): no water to add.
+## Left for later
+- The Templars' storeroom with Fayina's key; the walkthrough on from there.
+
+New areas reached: Acar's mansion, Boric's office, the Templars' offices' east side. Water noted in ROUTE.md.

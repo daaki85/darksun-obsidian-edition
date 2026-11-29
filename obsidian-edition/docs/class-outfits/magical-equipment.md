@@ -29,11 +29,11 @@ The Warden’s Plate comparison shows the same figure with empty slots, each of 
 
 | Item in the gallery | Visible material and shine |
 |---|---|
-| Legcrusher’s Inixhide +1 | Warm leather shades pick out the chest fabric while the original garment color stays visible. Fire-colored glints follow the material. |
+| Legcrusher’s Inixhide +1 | Warm leather shades pick out the chest fabric while the original garment color stays visible. Green glints follow the material, as on its icon. |
 | Bone Scale Chest Armor +1 | A test copy of the retail bone chest piece has a +1 bonus. Pale bone shades follow the existing seams, with a blue shimmer on the exposed surface. |
 | Cloak of Elvenkind | Green shine follows the visible folds as the cloak trails, settles behind the arm or covers the lower garment. |
 | Bracers of Defense AC 5 | The shine sits on visible wrist cuffs. Watch the wrist pass the shoulder in a strike. A sleeve, shield or robe can hide a cuff. |
-| Boots of Speed | Look for the red leather and fire-colored glint on each exposed foot as it lifts. Robes can hide both feet. |
+| Boots of Speed | Look for the red leather and green glint on each exposed foot as it lifts. Robes can hide both feet. |
 | Girdle of Back Defense | The visible waistband takes brown leather, violet stitching and a blue glint. A passing forearm or closed cloak can hide the band. |
 
 [Compare the strength of the armor tints with the preceding build](subtle-armor.md)
@@ -44,7 +44,7 @@ On the half-elf woman, two bone shoulder guards now move separately over her lea
 
 The gallery uses the Loader’s encoded walk and combat pictures. Pose holds are extended for inspection. The color runs use RGB samples and approximate timing measured on the Slave Pens map in DOSBox. Blue advanced about every 84 ms, fire and violet about every 167 ms, and green about every 209 ms.
 
-This short DOSBox capture shows four stationary figures with the equipped sprites staged in a disposable copy of the game. The female half-elf Fighter in leather is at the top of the group. The elf in the green cloak is at left, the dwarf wearing bracers and boots is at right, and the human Priest in bone armor is closest to the viewer. The attached Loader was also checked separately through equip and removal. [Original-size map capture](magic-gear-dosbox.gif) · [Live cloak and belt checks on the fitted figures](../../../playtest/logs/2026-11-25-class-equipment.md#fitted-figures-cloaks-and-magical-girdles)
+This short DOSBox capture shows four stationary figures with the equipped sprites staged in a disposable copy of the game. The female half-elf Fighter in leather is at the top of the group. The elf in the green cloak is at left, the dwarf wearing bracers and boots is at right, and the human Priest in bone armor is closest to the viewer. The attached Loader was also checked separately through equip and removal. [Original-size map capture](magic-gear-dosbox.gif) (taken before 2026-11-29, when the leather's and the boots' glints were still fire, not green) · [Live cloak and belt checks on the fitted figures](../../../playtest/logs/2026-11-25-class-equipment.md#fitted-figures-cloaks-and-magical-girdles)
 
 ## Armor dye studies
 

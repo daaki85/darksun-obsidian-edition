@@ -120,12 +120,16 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
     right, left = game.WEAPON_HANDS
     kid = kitpages.kit_at(sheet, 0)
     who, kit = gd.creature_name(member), kitpages.name_of(kid)
-    chosen = [k - 1 for k in game.spec_kinds(sheet) if k]
+    # (each kind once: the sequel's 7th-level fighter has more picks than Shattered Lands' 3rd-level one, and may
+    # specialize twice in one kind, so a Myrmidon's long sword, long sword, polearm still has the polearm second:
+    # 2026-11-28, the kit sweep's Myrmidon had none)
+    chosen = list(dict.fromkeys(k - 1 for k in game.spec_kinds(sheet) if k))
     worn = lambda: list(gd._worn(member))
     at = lambda slot: next(((i, item) for i, item, _ in worn() if item[game.ITEM_SLOT] == slot), None)
     write = lambda i, rec_: gd.guest.write(items + i * game.ITEM_SIZE, rec_)
     leather = ravlog.RAV_LEATHER
     out: List[str] = []
+    moved = set()  # (the weapons put in the backpack here: kept there, as Shattered Lands')
 
     for item_index, item, _ in worn():
         slot, type_ = item[game.ITEM_SLOT], _type(item)
@@ -161,6 +165,7 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
                 continue
             cell = pickpocket.free_cell(gd, ring.Items(gd), member)
             if cell is not None and pickpocket.place(gd, member, item_index, cell):
+                moved.add(item_index)
                 out.append(f"{who}'s {name(item)} goes into the backpack: a {kit} can't use it")
             continue
         kind, weapon = new
@@ -185,6 +190,12 @@ def kit_member(gd, member: int, sheet: bytes, new_items: bool = True) -> List[st
             if typ[0] & restrict.MELEE and restrict.kit_forbids(sheet, _type(item), typ) \
                     and ring.unlink(gd, ring.Items(gd), item_index, "kit gear", empty=True):
                 out.append(f"{who}'s {name(item)} is left behind: a Brute fights with two-handed weapons only")
+    for item_index, item, _ in worn():  # (a weapon the kit forbids in the backpack, the hand already armed: the
+        typ = read(_type(item))         #   sequel's ranger's Longsword behind a Seeker's dagger +1; Shattered
+        if item[game.ITEM_SLOT] >= BACKPACK and typ[0] & restrict.MELEE and item_index not in moved \
+                and restrict.kit_forbids(sheet, _type(item), typ) \
+                and ring.unlink(gd, ring.Items(gd), item_index, "kit gear", empty=True):  # Lands' made it the dagger)
+            out.append(f"{who}'s {name(item)} is left behind: a {kit} can't use it")
     if kid == kits.MYRMIDON:
         out += _myrmidon_polearm(gd, member, sheet, read, chosen)
     elif kid in (kits.RAVAGER, kits.BATTLE_DANCER):  # (a second of the right hand's weapon: Shattered Lands')

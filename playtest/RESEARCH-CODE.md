@@ -184,6 +184,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
     the program. Put the X pointer over the program's window (`xdotool mousemove 160 120`) and keep it
     there; the program's pointer follows the X pointer only while it is over its window.
   - The pointer left at a window's edge scrolls that game's map, which shows as a view far from the party.
+    The game's own rule, in both: its pointer on the bottom row (y 199) scrolls down and right, on the right
+    column right. `ravclick.py` sent to y 199 or more (a talk's lower options in screen rows, 2026-11-29) parks
+    it there, and a long scroll can bring a scripted scene into view (Tyr's street gang); the game's y is the
+    screen's x 200/240 in the 320x240 window.
   - **DOSBox takes clicks only with its window focused** (`xdotool windowfocus`): with the program's
     window last focused, a level up's CHOOSE A SPELL ignored every click while the pointer still moved.
 - **The Loader's own lines need the dice log**: the inventory's AGE, the Grove Warden's AC and a

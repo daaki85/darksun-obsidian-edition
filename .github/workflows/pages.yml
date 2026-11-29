@@ -1,0 +1,56 @@
+# Publishes the online manual (https://daaki85.github.io/darksun-obsidian-edition/) from the branch
+# obsidian-edition on every push to it, so the manual players read online is the one being worked on,
+# not the last release's (main lags obsidian-edition until a release). The site is the repository's
+# root index.html (which opens obsidian-edition/manual/), the patch notes' page, the manual and the
+# pictures it shows (obsidian-edition/docs), in the repository's own layout so every link lands; their links to
+# GitHub (a DEVELOPMENT page, the changelog, a Markdown page) are made to read the branch, not the release.
+#
+# Needs, once, in the repository's settings: Pages -> Build and deployment -> Source "GitHub
+# Actions", and Environments -> github-pages -> Deployment branches allowing obsidian-edition.
+name: Online manual
+
+on:
+  push:
+    branches: [obsidian-edition]
+    paths: ["obsidian-edition/manual/**", "obsidian-edition/docs/**", "index.html", "patch-notes.html", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            obsidian-edition/manual
+            obsidian-edition/docs
+            index.html
+            patch-notes.html
+          sparse-checkout-cone-mode: false
+      - name: The site, in the repository's layout
+        run: |
+          mkdir -p _site/obsidian-edition
+          cp index.html patch-notes.html _site/
+          cp -r obsidian-edition/manual obsidian-edition/docs _site/obsidian-edition/
+          touch _site/.nojekyll
+      - name: Links to GitHub follow the branch published
+        # (the committed pages link the release's tag, blob/vX, so a zip's links match its version, and the
+        # patch notes' page blob/main: online, a page or anchor added since the release would miss)
+        run: find _site -name '*.html' -exec sed -i -E 's#(github\.com/daaki85/darksun-obsidian-edition/blob/)(v[0-9][0-9.]*|main)/#\1obsidian-edition/#g' {} +
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

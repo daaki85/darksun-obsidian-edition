@@ -61,6 +61,29 @@ Releases, newest first (2.12.0 and older in the archive):
 
 **Fixed** (#333). In Wake of the Ravager, the jars and sacks show above the walls in Tyr, Alliance headquarters and Under Tyr. Wall-side beds and drawers meet the wall again. Tyr’s banquet table and four market stalls join correctly, as do the four crate-and-barrel stacks in Tyr and the Pyramid. Two identical Forest beds now share the same height. [Room comparisons](reports/ravager-furniture/coverage-audit/README.md).
 
+**Docs: the online manual from `obsidian-edition`, and the sequel's items as deep as Shattered Lands'** (branch
+`claude/ravager-items-creatures-manual`). The online manual was built from `main` (26 November: no Wake of the
+Ravager page, items or creatures); `.github/workflows/pages.yml` now publishes it from `obsidian-edition` on every
+push (Pages' source set to GitHub Actions), its links to GitHub read from that branch too, not the release's tag. ITEMS gains the sequel's magic weapons by weapon spec and its plain
+armour's AC, as Shattered Lands' lists have.
+
+**Docs: the manual caught up with 2026-11-29's changes** (branch `claude/manual-tonights-changes`). FEATURES'
+outfits paragraph no longer says the sequel's figures lack the worn gear; the outfit gallery's ten magic gear
+loops re-rendered (`prototypes/magicgearreview.py`, fixed for `files.find_file`), so Inixhide, the Boots of Speed
+and Deepbiter glint green as their icons, on today's outfits; the one DOSBox capture is marked as older.
+
+**Fixed: Wake of the Ravager on Dark Sun Recompiled** (branch `claude/ravager-recompiled-graphics`, #346). The
+sequel stopped at its first map loop on the recompiled program (a stack overflow at load, from DSCLOG2's
+Whirlwind tick): DSCLOG2 now reaches a near routine by an indirect call, not a RET to a pushed address, the
+same in DOSBox. Both games played on the program beside DOSBox (`playtest/logs/2026-11-28-ravager-recompiled-parity.md`).
+
+**New: worn gear on Wake of the Ravager's party figures** (branch `claude/ravager-worn-gear`). The sequel's dresser
+(`ravdress.RavDresser`) now draws what each figure's first member wears over the class outfit, as Shattered Lands'
+Dresser does (`spritegear.armed`, by code: no new art): the sequel's worn items read through the dice log's rebound
+item fields (`ravdress.worn`), each sequel type read as Shattered Lands' of its kind and material (`gear_types`), a
+magic item's glint in its icon's colour, kept cycling in the sequel's run of that colour (`Colours`). Played in the
+Tyr street and the Draxans' ambush (`playtest/logs/2026-11-29-ravager-worn-gear.md`).
+
 **Changed: no magic item glows fire by default** (branch `claude/magic-glow-playcheck`). The fire left in both
 games' glows was the Loader's own choice, not the games': about 30 of the Loader's magic items (Kreenfang,
 Thornwall, Gutterknot, Deepbiter, Inixhide, Glasshewer, Linebreaker, Gutterward, Dunesong, the Terror Blade,
@@ -76,6 +99,16 @@ SL's magic items cross into shining in other colours (new step `shine_match`, `d
 swapped icons whose SL still greys 16-31 flickered fire in the sequel (`ravicons.in_sequel`), SSI pairs giving
 SL magic items plain objects (made instead: `ravtransfer.loader_pairs`; the Helm of Contemplation the sequel's
 Helm 837), and one- or two-pixel glints in both games (12 more in `icons.SHINE`, the sequel's by rule).
+
+**Fixed: every kit and multiclass kit made and compared in both games** (branch `claude/kits-both-games-check`).
+All 37 made on each game's creation screen and their pictures, gear, specs and Effects lines compared, then a kit
+party through each game's first fight. Wake of the Ravager closed ("Failed to open window") when a fourth
+character was made in one sitting: the psionic power picks after DONE were asked while the creation screen was
+still open, and each kept 24 KB of the game's memory; they are now asked once DONE has closed it, as Shattered
+Lands asks them. An Elementalist's second sphere is now chosen on the sequel's creation screen too, and in both
+games it no longer stays behind on the next character made in that slot. The sequel's Wanderer takes half the
+damage of a spell all fire or all cold, and its Shinobi has its READ LANG. line on the Effects screen, as in
+Shattered Lands. The sequel's weapon window after DONE offered kinds the kit forbids (a Brute a long sword, a Seeker a weapon outside its sphere) and left out a Battle Dancer's long sword and bow; it now offers Shattered Lands' list. A sequel Myrmidon had no polearm: the sequel's only polearm (type 80) left fighters and rangers off its class list, so none could use it; the Loader's copy now gives it Shattered Lands' polearm classes too, and a Myrmidon who specialized twice in its first weapon still gets its polearm. A weapon a kit forbids left in the backpack (a sequel Seeker's Longsword) is left behind, as Shattered Lands replaces it. A sequel Battle Dancer now starts with a bow and arrows, as in Shattered Lands (it had no missile weapon). **Dev:** `playtest/kitsweep.py`, `ravkitsweep.py`, `kitspecs.py`, `kitbegin.sh`, `kitdrive.py`.
 
 **Docs: documentation audit, round four** (branch `claude/docs-audit-round-four`, [the
 report](reports/docs-review-2026-11-28-round-four.md)). The patch notes caught up with the sequel's port
