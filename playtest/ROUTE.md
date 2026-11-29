@@ -266,3 +266,5 @@ map position. Nothing is built for it yet.
   no water, jug or waterskin among Alt's marks there (a scroll, sandals, the bodies).
 - Wake of the Ravager, the Pyramid (RGN034, by a jump, 2026-11-27, logs/2026-11-27-ravager-defiler-scrolls.md):
   no water, jug or waterskin on the screens seen during the Defilers' fight. The furniture survey also found no drinking-water source among the listed pieces. [Pyramid rooms and cabinet passage](logs/2026-11-28-ravager-pyramid-furniture.md)
+- Shattered Lands, the sewers (28h, 2026-11-29, logs/2026-11-29-recompiled-sewers.md): the entry rooms and
+  Churrr's: no water, jug or waterskin seen; the dry sewer drain on the entry room's north wall gave a shell.

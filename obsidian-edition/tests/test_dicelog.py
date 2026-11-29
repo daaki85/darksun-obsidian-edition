@@ -2357,6 +2357,24 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<I", m, SHEETS, 237)
         self.assertEqual(tracker.check(6.0) + tracker.check(7.0), ["XP: Dag +100"])
 
+    def test_prime_bonus_given_again_after_an_area_change(self):
+        """An area change puts back the XP the party left with: a bonus written in between is
+        given again (no "XP: Dag -12" line), within REGRANT_WAIT only, and not over a new gain."""
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        m[SHEETS + game.SHEET_CLASSES] = 9  # a Fighter, STR 17
+        m[SHEETS + game.SHEET_ABILITIES:SHEETS + game.SHEET_ABILITIES + 6] = bytes((17, 10, 21, 8, 9, 6))
+        tracker.check(1.0)
+        struct.pack_into("<I", m, SHEETS, 125)
+        tracker.check(2.0)
+        self.assertEqual(tracker.check(3.0), ["XP: Dag +137 (+12 for Fighter, STR 17)"])
+        struct.pack_into("<I", m, SHEETS, 125)  # (the area change's copy, from before the bonus)
+        self.assertEqual(tracker.check(4.0) + tracker.check(5.0) + tracker.check(70.0), [])
+        self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 137)
+        struct.pack_into("<I", m, SHEETS, 125)  # (past REGRANT_WAIT: a loss like any other)
+        tracker.check(70.0 + tracker_module.REGRANT_WAIT)
+        self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 125)
+
     def test_no_xp_on_the_creation_screen(self):
         """On the creation screen the party's first slot carries the character being made, on a
         stand-in sheet whose XP moves with the class chosen: no XP line and no bonus there, and
