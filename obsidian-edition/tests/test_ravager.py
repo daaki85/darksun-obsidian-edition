@@ -65,7 +65,7 @@ class TableTests(unittest.TestCase):
                             "cr_weapons", "pk_win", "pk_title", "pk_fill", "pk_click", "pk_hover", "gear_hands", "lv_weapons",
                             "fig_wide_all", "fig_wide", "fig_keep", "shop_shine",
                             "pp_show", "pp_click", "pp_lit", "pp_arm", "pp_text_hover", "pp_text_info", "pp_info",
-                            "pp_hand", "shinobi_mage", "psp_use", "psp_can_use", "psp_failed", "psp_defence", "psp_keep",
+                            "pp_hand", "shinobi_mage", "psp_use", "psp_can_use", "psp_failed", "psp_hover", "psp_defence", "psp_keep",
                             "psp_can_keep", "hit_die", "hit_gain", "max_psp", "hit_round", "kit_cast_level", "kit_cure", "avenger_cause_area",
                             "avenger_cause_one",
                             "cr_die", "cr_psp_wis", "cr_psp", "shinobi_cast_level", "shinobi_level_up", "poison_hit", "arrow_plus",

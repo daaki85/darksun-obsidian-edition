@@ -7414,6 +7414,17 @@ class KitTests(unittest.TestCase):
 
     PSP_CASES = ((12, 1), (12, 3), (12, 2), (12, 0), (11, 1), (9, 1, 12, 5))  # (a half-giant fighter/psionicist Titan Mind)
 
+    def run_hover(self, **regs):
+        """PSP_HOVER's site (INT VEC_CR_SPELLS, PSP_HOVER_SITE, 2 NOPs) run from a call site of its own."""
+        from dsloader.gamepatch import VEC_CR_SPELLS, PSP_HOVER_SITE
+        at = install_at(self.image, VEC_CR_SPELLS)
+        self.mu.mem_write(VEC_CR_SPELLS * 4, struct.pack("<HH", struct.unpack_from("<H", self.image, at + 4)[0], TSR))
+        self.mu.mem_write(CALLER * 16 + 0x500, bytes((0xCD, VEC_CR_SPELLS, PSP_HOVER_SITE, 0x90, 0x90)))
+        for name, value in dict(cs=CALLER, ds=self.DS, ss=SS, esp=0x7FC, ebp=BP, eflags=IF | 2, **regs).items():
+            self.mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        self.mu.emu_start(CALLER * 16 + 0x500, CALLER * 16 + 0x505, count=20000)
+        self.assertEqual((self.mu.reg_read(r.UC_X86_REG_IP), self.mu.reg_read(r.UC_X86_REG_SP)), (0x505, 0x7FC))
+
     def run_int(self, vector, handler_hex, code_len, **regs):
         """INT VECTOR (its handler found by HANDLER_HEX) and the NOPs after it, CODE_LEN in all, run
         from a call site of its own (the emulator keeps code it has seen)."""
@@ -7432,7 +7443,8 @@ class KitTests(unittest.TestCase):
                          (site + code_len, 0x7FC))
 
     def test_psp(self):
-        """PROBE_PSP_USE (DI), PROBE_PSP_TABLE (AL from the table) and PROBE_PSP_DEFENCE (AX taken
+        """PROBE_PSP_USE (DI), PROBE_PSP_TABLE (AL from the table), PSP_HOVER (the same, for the character on show)
+        and PROBE_PSP_DEFENCE (AX taken
         off the record's PSP) as kits.psp_cost: a Mind Bender's telepathy 2 less and psychokinesis
         2 more, a Kineticist's the other way, psychometabolism as it is; kits off, the game's."""
         from dsloader import kits
@@ -7443,6 +7455,8 @@ class KitTests(unittest.TestCase):
             for cls, kit, *two in self.PSP_CASES:
                 kid = self.kit_of(cls, kit, rules, *two)
                 self.creature(cls, kit, second=two[0] if two else 0, race=two[1] if two else 0)  # (combatant 7, creature 5)
+                self.creature(cls, kit, index=2, second=two[0] if two else 0, race=two[1] if two else 0)
+                self.mu.mem_write((self.DS - (0x4356 - 0x3931)) * 16 + 0x25B, struct.pack("<H", 2))
                 for power in (0, 5, 6, 19, 20, 33):
                     for cost in (0, 1, 2, 9):
                         with self.subTest(rules=rules, cls=cls, kit=kit, power=power, cost=cost):
@@ -7457,6 +7471,9 @@ class KitTests(unittest.TestCase):
                                          ebx=power * 8)
                             self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), 0x7700 | want)
                             self.assertEqual(self.mu.reg_read(r.UC_X86_REG_BX), power * 8)
+                            self.run_hover(es=table, ebx=power * 8, eax=0x7700)  # (party member 2, on show)
+                            self.assertEqual((self.mu.reg_read(r.UC_X86_REG_AL), self.mu.reg_read(r.UC_X86_REG_BX)),
+                                             (want, power * 8))
                             if power != 20:
                                 continue
                             rec = self.CREATURES * 16 + 5 * 0x3A

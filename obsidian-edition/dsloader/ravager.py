@@ -902,6 +902,8 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("psp_use", 0x6178E, bytes.fromhex("0bff7d0233ff"), _site(191, 6)),
     Patch("psp_can_use", 0x6162D, bytes.fromhex("268a87e107"), _site(192, 5)),
     Patch("psp_failed", 0x6183D, bytes.fromhex("268a87e107"), _site(192, 5)),
+    # ... and shown under the pointer on the USE screen (SL's psp_hover: DSCLOG2's PSP_HOVER, site 109)
+    Patch("psp_hover", 0x97135, bytes.fromhex("268a87e107"), _site(109, 5)),
     Patch("psp_defence", 0x61FA1, bytes.fromhex("26294702"), _site(193, 4)),
     Patch("psp_keep", 0x619DC, bytes.fromhex("268a87e207"), _site(194, 5)),
     Patch("psp_can_keep", 0x616A8, bytes.fromhex("268a87e207"), _site(195, 5)),

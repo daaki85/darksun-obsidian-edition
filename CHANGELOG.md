@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: the USE screen shows a psionicist kit's PSP cost under the pointer, both games** (branch `claude/kit-psp-hover`).
+A power's line under the pointer read the powers' table, so a Mind Bender, Kineticist, Titan Mind or Wasteland Seer saw
+the cost before the kit's change, though a use took the kit's. SL's `PSP_HOVER` (site `PSP_HOVER_SITE`, 890A1h) and
+DSCLOG2's (site 109, 97135h) give the kit's cost for the character on show (`KIT_PSP_OF`), as the use does.
+Emulated: test_dsclog `test_psp`, test_ravkits `test_psp_cost`.
+
 **Fixed: the sequel's rest cures by sphere, and four checks of "a fight"** (branch `claude/ravager-parity-followups`).
 DSCLOG2's RP_FIND asks the game's own 62C00h (RP_KNOWS, as the USE screen's list does, the kits' sphere hooks in it)
 before a priest casts at rest, as SL's RP_KNOWS: an earth cleric no longer casts a druid's Neutralize Poison or Cure

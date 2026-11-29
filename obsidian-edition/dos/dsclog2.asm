@@ -6176,7 +6176,7 @@ site_table:
         dw formation_in_s                   ; 106 SITE_FORMATION_IN (23F82h: the creatures' moves and the formation start: creatures' feet marked)
         dw formation_out_s                  ; 107 SITE_FORMATION_OUT (245A9h: ... end: the marks taken off)
         dw ef_icon                          ; 108 SITE_EF_ICON (8ADB1h: an Effects cell's icon: Reflected Image's own)
-        dw site_none                        ; 109 (none here)
+        dw psp_hover                        ; 109 SITE_PSP_HOVER (97135h: the USE screen's line under the pointer, a power's PSP: the kit's)
         dw lv_up                            ; 110 SITE_LV_UP (959A5h: the level up's cap: RAV_XP_CAP's share, LEVEL_ROOM)
         dw lv_view                          ; 111 SITE_LV_VIEW (6FB51h: View Character's next level: the same)
         dw lv_clamp                         ; 112 SITE_LV_CLAMP (958BDh: the level up's hold on XP: none past the table)
@@ -15812,6 +15812,27 @@ psp_table:
         call psp_power
         call kit_psp
         mov ah, ch
+        pop cx
+        pop bx
+        iret
+; PSP_HOVER (site 109): "mov al,es:[bx+7E1h]" (97135h; 5 bytes) where the USE screen's line under the pointer
+; reads a power's PSP (BX its row, the power x 3): the kit's cost for the character on show (USE_WHO,
+; KIT_PSP_OF), as a use takes it (PSP_TABLE's), not the table's; SL's PSP_HOVER. Others but AH kept (the
+; game's "mov ah,0" next).
+psp_hover:
+        push bx
+        push cx
+        push es
+        movzx cx, byte [es:bx + 0x7E1]
+        call psp_power
+        mov ax, ds
+        add ax, USE_WHO_SEG
+        mov es, ax
+        mov ax, [es:USE_WHO_OFF]
+        call psi_kit
+        xchg ax, cx             ; (CL the kit, AX the cost)
+        call kit_psp_of
+        pop es
         pop cx
         pop bx
         iret
