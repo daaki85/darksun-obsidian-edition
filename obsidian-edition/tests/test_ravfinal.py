@@ -107,6 +107,43 @@ class EffectChargesTests(unittest.TestCase):
         self.line(46, [(2, 323, 46, 1, 2)])  # (with charges: both counted)
         self.assertEqual([_word(self.mu_last, TSR * 16 + self.sym["hdr"] + n) for n in (2128, 2136)], [1, 1])
 
+    def icon(self, effect, records, rules=32, member=2):
+        """EF_ICON (site 108) for the cell of EFFECT (its record at ES:BX, its icon word +1Dh 21046 + the effect),
+        these active effects (thing, spell, effect, handle, charges), the character on show MEMBER: EAX after."""
+        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        mu.mem_write(TSR * 16, self.image)
+        mu.mem_write(CODE * 16, b"\xF4" * 0x400)
+        mu.mem_write(TSR * 16 + self.sym["hdr"] + 170, struct.pack("<H", rules))
+        mu.mem_write(NAMES * 16 + effect * 31 + 0x1D, struct.pack("<H", 21046 + effect))
+        mu.mem_write(USE_WHO * 16 + 0x0B44, struct.pack("<H", member))
+        mu.mem_write(GDS * 16 + 0x2100, struct.pack("<H", len(records)))
+        for k, (thing, spell, eff, handle, charges) in enumerate(records):
+            mu.mem_write(EFFECTS * 16 + 0x24D + k * 10, struct.pack("<HHHBBBB", thing, 0, spell, eff, handle, charges, 0))
+        mu.mem_write(GDS * 16 + 0x2A6B, struct.pack("<H", 0))
+        sp = 0x7F0
+        mu.mem_write(SS * 16 + sp, struct.pack("<HHH", WAY_BACK, CODE, 0x2))
+        for reg, value in dict(cs=TSR, ds=GDS, es=NAMES, ss=SS, esp=sp, ebp=0x600, eax=0xAAAAAAAA, ebx=effect * 31,
+                               ecx=0xCCCC, edx=0xDDDD, esi=0x5151, edi=0xD1D1, eflags=0x2).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+        mu.emu_start(TSR * 16 + self.sym["ef_icon"], CODE * 16 + WAY_BACK, count=100000)
+        self.assertEqual([mu.reg_read(x) & 0xFFFF for x in (r.UC_X86_REG_SP, r.UC_X86_REG_BX, r.UC_X86_REG_CX,
+                                                             r.UC_X86_REG_DX, r.UC_X86_REG_SI, r.UC_X86_REG_DI,
+                                                             r.UC_X86_REG_ES, r.UC_X86_REG_DS)],
+                         [sp + 6, effect * 31, 0xCCCC, 0xDDDD, 0x5151, 0xD1D1, NAMES, GDS])
+        return mu.reg_read(r.UC_X86_REG_EAX)
+
+    def test_reflected_image_icon(self):
+        """An Effects cell's icon (SL's NS_REFLECT_ENTRY): Mirror Images from Reflected Image (spell 323) on the
+        character on show take ICON 21323 with the new spells on; Mirror Image's, another member's, other
+        effects' and with the rule off keep the record's."""
+        self.assertEqual(self.icon(46, [(2, 323, 46, 1, 0)]), 21323)
+        self.assertEqual(self.icon(46, [(2, 19, 46, 1, 3)]), 21046 + 46)
+        self.assertEqual(self.icon(46, [(1, 323, 46, 1, 3), (2, 19, 46, 1, 0)]), 21046 + 46)
+        self.assertEqual(self.icon(46, [(2, 323, 46, 1, 0)], rules=0), 21046 + 46)
+        self.assertEqual(self.icon(5, [(2, 323, 46, 1, 0), (2, 0, 5, 3, 3)]), 21046 + 5)
+        self.assertEqual(self.icon(46, []), 21046 + 46)
+
     def test_enlarge_and_the_armour_spells(self):
         """SL's mod lines from the Loader's EF_STATS (member 2's row): Enlarge's damage ("dice" with RULE_HI_ENLARGE),
         the armour spells' AC; nothing from a row without one, another member's, or with the Loader gone."""

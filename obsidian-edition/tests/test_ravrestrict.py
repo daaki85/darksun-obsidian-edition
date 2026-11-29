@@ -1,7 +1,7 @@
 """DSCLOG2's class restrictions on the mod's item types in Wake of the Ravager (CLASS_FORBIDS, run in an
 emulated CPU): for each of the mod's 44 types (OBJEX2.GFF's 102-145, and SL's bone long sword at 146, ravager.mod_type) and the classes
-alone and together, the same answer as Shattered Lands' rules (restrict.allowed, its kits aside: the
-sequel has none). Its kinds come from DSCLOG2's kind_of_type, which goes on past the sequel's 102
+alone and together, the same answer as Shattered Lands' rules (restrict.allowed, kits aside: the kits'
+gear is KITS' GEAR's, test_ravkits'). Its kinds come from DSCLOG2's kind_of_type, which goes on past the sequel's 102
 types (test_ravager.ItemTypeTests.test_mod_kinds_in_dsclog2). Needs nasm and unicorn, else skipped."""
 
 import os

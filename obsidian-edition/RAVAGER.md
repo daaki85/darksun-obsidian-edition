@@ -380,7 +380,7 @@ Defense](ITEMS.md#bracers-of-defense): the plain pairs its people carry are the 
 AC 4 pair and its Bracers +3 the AC 2 pair, worn by any class and giving their AC only with no armour worn,
 and a preserver casts in them (the sequel's were leather arm armour, plain, +1 and +3, on its list for
 preservers alone). The Armorer and a Salesperson sell the AC 8 pair, at 6,000, in place of their plain pair
-(with the new items on and the Shattered Lands folder set). A game saved before gets the AC 8 pair in those
+(with the new items on and the Shattered Lands folder set; else they sell the AC 9 pair). A game saved before gets the AC 8 pair in those
 two shops beside the plain one, and the bracers it already holds stay the sequel's own, in the new pictures.
 
 **Helmine's Net +1.** The sequel's only Nets +1 are the two Helmine carries, and in the game she kept both, so

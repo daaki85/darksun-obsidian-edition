@@ -2720,7 +2720,7 @@ PASS_LEFT_OUT = {
     "answer_stats": "the inventory's THAC0 and saves come from DSCLOG2's PROBE_CHAR, not the Loader",
     "answer_use": "the USE screen's slots are written ahead (write_slots), not answered",
     "gear_due": "the sequel's starting gear is its own step (gear)",
-    "creation_figure": "the sequel has no class outfits",
+    "creation_figure": "the creation screen's figure is DSCLOG2's SMALL_FIG, made at the copy",
     "changes": "split into hp_changes, psp_abilities and blast (the kills: tracker)",
     "write_stats": "not ported",
     "arena_ring": "Shattered Lands' arena only",
