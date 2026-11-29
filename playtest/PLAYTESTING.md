@@ -1277,6 +1277,11 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
 
 ### Foes in a test fight
 
+- **A thrown weapon's power in the sequel** (logs/2026-11-29-ravager-net.md): the item made in memory
+  before the fight, in the bow's place (slot 2), the hand weapon put in the pack; aim the sword pointer at a
+  foe in reach but not beside the thrower (beside, it is barred), and read the power's saving throw in the
+  dice log. Two Escapes in a row bring EXIT GAME: one closes the inventory, the second opens the menu
+  (CANCEL at game 145,117). Never save after.
 - **One foe's AC or attacks out of several** (logs/2026-11-18-champions-gear.md): name the foes
   apart in memory (the creature record's name, `game.CREATURE_NAME`, 16 bytes: the champions are
   all "Champion"; `foeset.py C name=S` writes it, logs/2026-11-23-ravager-weapons.md: a tripped
