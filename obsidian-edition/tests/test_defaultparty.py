@@ -290,6 +290,11 @@ class SequelPartyTests(unittest.TestCase):
                 return bytes(mem[sheets + member * game.SHEET_SIZE:sheets + (member + 1) * game.SHEET_SIZE])
             def max_spell_slots(self, member, bit, level):  # (a stand-in: the rules' count is test_slots')
                 return 3 if bit == 2 and level <= 4 and any(1 <= c <= 8 for c in party[member][2]) else 0
+            clock, place = 48, 0x32  # (a game just begun: Tyr, the opening talk's clock)
+            def game_time(self):
+                return self.clock
+            def region(self):
+                return self.place
             def creature(self, member):
                 rec = bytearray(game.CREATURE_SIZE)
                 rec[game.CREATURE_SHEET_INDEX:game.CREATURE_SHEET_INDEX + 2] = member.to_bytes(2, "little")
@@ -326,5 +331,16 @@ class SequelPartyTests(unittest.TestCase):
             self.assertEqual(dp.rav_ready(gd, game.RULE_KITS | game.RULE_SPECIALIZE), [])
             self.assertEqual(priest(2)[0], 2)  # (not filled again: only as the game begins)
             self.assertEqual(len(dp.rav_ranges(gd)), 16)
+            later = self.game(party)  # (a saved game further on, the rules just switched on: SL's party's way)
+            later.clock = 7200
+            later.guest.write(game.SLOTS_LEFT["Priest"] + 2 * game.SLOTS_STRIDE + 1, bytes((1, 2, 3, 1)))
+            self.assertEqual(len(dp.rav_ready(later, game.RULE_KITS | game.RULE_SPECIALIZE)), 7)
+            left = lambda g: g.guest.read(game.SLOTS_LEFT["Priest"] + 2 * game.SLOTS_STRIDE + 1, 4)
+            self.assertEqual(left(later), bytes((1, 2, 3, 1)))  # (made ready, the slots left as they were)
+            later = self.game(party)
+            later.place = 0x33  # (elsewhere than Tyr, however young)
+            later.guest.write(game.SLOTS_LEFT["Priest"] + 2 * game.SLOTS_STRIDE + 1, bytes((1, 2, 3, 1)))
+            dp.rav_ready(later, game.RULE_KITS | game.RULE_SPECIALIZE)
+            self.assertEqual(left(later), bytes((1, 2, 3, 1)))
             other = self.game([("Terrannus", 1, (11, 0, 0), 0), ("Gerakis", 1, (10, 0, 0), 0)])  # (not them)
             self.assertEqual(dp.rav_ready(other, game.RULE_KITS | game.RULE_SPECIALIZE), [])

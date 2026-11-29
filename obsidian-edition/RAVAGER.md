@@ -104,8 +104,9 @@ it finds them with no weapon specs and no kit (a game saved before, too), and sa
 | **Ar'Anda**, elf preserver, psionicist and thief | | the **Elven Shadow-walker's** hiding (never halved in daylight), and she **casts in light armour** (leather, or of no material), though a multiclass preserver |
 
 Without these, the sequel's level up would ask each of them for weapon specs, as it does in Shattered Lands
-for a game begun before the rule. Fitted so, each starts with every spell slot the rules give, as Shattered
-Lands' party does: the sequel's opening data has some of them spent.
+for a game begun before the rule. Fitted so at a new game, each starts with every spell slot the rules give, as
+Shattered Lands' party does: the sequel's opening data has some of them spent. A saved game further on, the
+rules switched on since, keeps the slots left as they are.
 
 Each one's features of their own are listed on the Effects screen's panel, under the kits and weapon specs, as
 Shattered Lands' Cilla's are. And whatever the rules, Terrannus, whom the sequel starts with his shield in the

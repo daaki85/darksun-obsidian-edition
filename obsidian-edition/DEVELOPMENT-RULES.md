@@ -2086,9 +2086,11 @@ the kit byte is 0 or open, Terrannus's Crusader and `kits.OWN_BIT`, the mark of 
 (`kits.own_features`: Gerakis's Wild Fighting as in SL; Thy'rokh, a thri-kreen with no psionicist class, a
 Grove Warden's AC by his druid level, `kits.own_warden_level`, DSCLOG2's `OWN_DRUID`; Ar'Anda, an elf with no
 druid class, the Shadow-walker's hiding and casting in light armour, `kits.own_light_cast`, DSCLOG2's
-`OWN_LIGHT`; Terrannus the bit alone, the Loader's mark that it made him ready). A member done so has its spell
-slots left made the most the rules give (`rav_fill_slots`): the sequel's opening data has some spent, where
-SL's game fills its party's as it begins (SL's `_add_slots` adds only what a kit just given adds). The Effects
+`OWN_LIGHT`; Terrannus the bit alone, the Loader's mark that it made him ready). A member done so in a game
+just begun (`rav_new_game`: in Tyr, the clock under `tools.NEW_GAME`, as SL's `tools.new_game` in the arena)
+has its spell slots left made the most the rules give (`rav_fill_slots`): the sequel's opening data has some
+spent, where SL's game fills its party's as it begins (SL's `_add_slots` adds only what a kit just given adds).
+In a saved game further on, the rules switched on since, the slots stay as they are (no rest for nothing). The Effects
 screen's lines are DSCLOG2's `EF_OWN_LINES`. Whatever the rules, `rav_hands_due` looks once each time a game is
 begun or loaded, out of a fight, for a shield in a member's weapon hand (the game starts Terrannus with his
 Shield +1 there and his Longsword +1 in the left), and `rav_hands` swaps them (`startgear.weapon_hand`).
