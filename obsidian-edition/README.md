@@ -270,7 +270,11 @@ there, and the Loader starts either engine with them).
 ## Dark Sun Recompiled
 
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) is the game translated into a
-program of its own, with the mod's patched game and helper built in. Unzip its
+program of its own, with the mod's patched game and helper built in. Its release carries none of
+the game: the first time it starts a game (Shattered Lands or Wake of the Ravager, with or without
+the mod) it asks to build it from your own copy, which takes a minute or so in a window of its own,
+and again, by itself, after you update the mod (a new helper). Nothing is downloaded or sent
+anywhere; the Loader waits and attaches once the game appears. Unzip its
 `darksun-recompiled-windows-x64.zip` into this folder (so that `recompiled\dsun.exe`, or `dsun.exe`
 itself, is here) or into its own `darksun-recompiled...` folder next to this one, and the Loader
 starts it instead of DOSBox from then on, with the dice log and the Loader's window as usual; the
@@ -287,8 +291,8 @@ py -3-64 -m dsloader launch --dosbox
 installed beside it and first on the path, which can't follow the game. These pages' other
 commands are typed the same way.)
 
-It reads the game's data from the GOG folder and the mod's `dos` folder, and keeps its memory images
-(`build\ds1o`) next to itself; DOSBox's own settings (the window's size, full screen, the speed)
+It reads the game's data from the GOG folder and the mod's `dos` folder, and keeps what it builds
+(`build\ds1o` and the like: the memory images and the translated code) next to itself; DOSBox's own settings (the window's size, full screen, the speed)
 don't apply to it. Double-clicked on its own, in or beside this folder, its picker's buttons marked
 OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader play`, with no window
 of its own, naming the program with `--recompiled`: that start is the program's even with DOSBox-X
@@ -297,7 +301,8 @@ the middle button's scrolling are all on, as through **Play**. Started without t
 program would have only the mod's files.
 
 **Wake of the Ravager** runs on it too, with the mod, when the program has the sequel's mod built in
-(its zip has a `build\ds2o` folder beside `dsun.exe`): **Play Wake of the Ravager** then starts it
+(a `build\ds2o` folder beside `dsun.exe`) or can build it (a release's `builder` folder beside it):
+**Play Wake of the Ravager** then starts it
 instead of DOSBox, the same way, after making the sequel's copies and widening the roster's sheets
 as for DOSBox. An older program without it is passed over and the sequel starts in DOSBox. It unpacks the CD's files from `game.gog` into a `cd` folder in the sequel's folder
 the first time.
@@ -541,7 +546,7 @@ A settings file from an older Loader with one of these unticked has it on all th
 | A red ring on the ground in a fight: ... none / ... under the enemy chosen with Tab | under the enemy | at once | [Choosing an enemy](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) |
 | The chance to hit: with an enemy chosen with Tab, what the d20 must show to hit it and the chance, in the dice log and the combat log's header | on | at once | [The chance to hit before the swing](FEATURES.md#the-chance-to-hit-before-the-swing) |
 | The chance to hit under the pointer: in a fight, with the pointer over an enemy, what the d20 must show and the chance float over it | on | at once | [The chance to hit before the swing](FEATURES.md#the-chance-to-hit-before-the-swing) |
-| Squares in reach: in a fight, a small cross on each square the party member whose turn it is can still walk to (R in a fight hides and shows them) | on | at once | [Squares in reach](FEATURES.md#squares-in-reach) |
+| Squares in reach: in a fight, a small cross on each square the party member whose turn it is can still walk to (hidden until R shows them in a fight) | on | at once | [Squares in reach](FEATURES.md#squares-in-reach) |
 | F10 takes a whole move back: after the last step too, the party member can walk again (the game's F10 puts it back but lets it walk no more) | on | at once | [F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back) |
 | Showing what can be used: hold Alt on the map, out of a fight | on | at once | [Showing what can be used](FEATURES.md#showing-what-can-be-used-alt) |
 

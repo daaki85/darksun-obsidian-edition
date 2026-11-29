@@ -635,7 +635,7 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   letters: B, D, F, J, K, L, R, X, Z** (the mod has L and R). `gamekeys.py` prints the tables
   (and `gamekeys.py dis START` disassembles a handler); an overlay's routine is found from its
   stub (the stub segment's dword at +4, plus 52EB0h, plus the entry's offset).
-- **R in a fight hides and shows the squares in reach** (the Loader reads it from the BIOS keyboard
+- **R in a fight shows and hides the squares in reach**, hidden until R first shows them (2026-11-29: a settings.json without `squares_shown` means hidden) (the Loader reads it from the BIOS keyboard
   buffer, 0040:001Ah-003Dh: `xdotool key r` works; the game does nothing with it): the dice log's
   line "Squares in reach: hidden (R shows them)", "Squares hidden" over the member, and
   `squares_shown` in settings.json, which **stays as the last test left it**: check it before a

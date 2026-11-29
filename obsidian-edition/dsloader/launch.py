@@ -82,7 +82,11 @@ def game_dir_wanted() -> str:
 # ("recompiled"; `dsloader launch --recompiled <path>` remembers a path, `--dosbox` turns the
 # program off until `--recompiled` again). It is started with the game's folder (its data files;
 # the game is recognised by its DSUN.EXE) and the mod's dos folder as drive D (DSUNLOG.EXE and
-# the data files DSCLOG replaces); it keeps its memory images (build/ds1o) beside itself.
+# the data files DSCLOG replaces); it keeps its memory images (build/ds1o) beside itself. A release
+# of it carries none of the game: the first time it starts a game it builds that game's code from
+# the player's own copy (and the mod's build from this folder's dos files, again after each new
+# release of the helper) with the builder in its "builder" folder, a minute or so in a window of
+# its own, before the game appears (the Loader attaches once it does, as after any slow start).
 RECOMPILED_EXE = "dsun.exe" if os.name == "nt" else "dsun"
 
 
@@ -149,9 +153,13 @@ def recompiled_now(settings: dict) -> Optional[str]:
 
 def recompiled_has_sequel(program: str) -> bool:
     """Whether the recompiled PROGRAM has Wake of the Ravager with the mod built in (its memory
-    image build/ds2o beside it, as its zip has it; darksun-recompiled's tools/build_mod.sh ... ravager).
-    One without it would start the sequel without the mod, so the Loader starts DOSBox instead."""
-    return os.path.isfile(os.path.join(os.path.dirname(os.path.abspath(program)), "build", "ds2o", "image.bin"))
+    image build/ds2o beside it, as its zip has it; darksun-recompiled's tools/build_mod.sh ... ravager),
+    or can build it (a release: its builder folder beside it, which makes build/ds2o from the
+    player's own game the first time). One with neither would start the sequel without the mod, so
+    the Loader starts DOSBox instead."""
+    here = os.path.dirname(os.path.abspath(program))
+    return (os.path.isfile(os.path.join(here, "build", "ds2o", "image.bin"))
+            or os.path.isfile(os.path.join(here, "builder", "tools", "build_game.py")))
 
 
 def recompiled_command(program: str, game_dir: str) -> List[str]:

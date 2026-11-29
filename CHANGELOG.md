@@ -59,6 +59,14 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed** (branch `claude/squares-hidden-default`). The squares in reach start hidden: R in a fight shows them,
+and R again hides them, as before; the choice is still remembered (settings.json's `squares_shown`, now false
+when missing). The same in both games, in DOSBox and on the recompiled program (one Loader setting). The
+Options switch (`squares`) stays on, so R works. **Fixed**: a held R flipped the squares at every look (the
+keyboard's repeats, which DOSBox-X puts in the buffer: five flips on one turn in Wake of the Ravager); a held R
+is one press now (`keywatch.KeyWatch.pressed`). **Docs**: the feature page, the player's guide, the Ravager
+page, the patch notes and the switch's label say so.
+
 **Fixed** (branch `claude/human-portrait-hems`, Codex's art). The human inventory and creation-screen paintings: both
 Rangers wear the original boots again from the cuff down (the trousers had been painted over them) and lose the
 pale green band across the chin, and the man's Preserver mantle hangs open behind his legs instead of
@@ -81,6 +89,11 @@ picture); the small figure at the top wears the class's outfit from the screen's
 suit until a class was clicked); and a newly made member's small figure in the party column keeps its outfit (the
 game leaves its creation pointers on that member after DONE, and DSCLOG2 took it for the character being made: a
 stock figure until the next NEW or EDIT). Checked on screen for all 14 figures, EDIT and DONE.
+
+**Changed: the Loader** (branch `claude/recompiled-builder`). Dark Sun Recompiled's releases now carry none
+of the game and build it from the player's own copy on first start (darksun-recompiled's builder). The
+Loader starts such a release for Wake of the Ravager too (its `builder` folder, before `build\ds2o` exists)
+and waits while it builds; the README says what the first start does.
 
 **Changed** (branch `claude/weapon-of-choice-title`). The weapon window says **PICK A WEAPON OF CHOICE** and
 **WEAPON OF CHOICE** under the pointer for a Swashbuckler, whose pick gives a warrior's THAC0 alone, not
