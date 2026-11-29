@@ -544,6 +544,14 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   DOSBox-X had gone). The mouse is let go with Ctrl+F10 (`xdotool key --window $W ctrl+F10`)
   before clicking in the Loader's window on the same display, and taken again by a click in the
   game's.
+- **The mouse wheel in a DOSBox-X game**: `xdotool click --window $W 4` (5 down) is a notch up. With
+  DOSBox-X's default `mouse_wheel_key=-1` each notch reached the game as an up arrow and walked the
+  party; the Loader's `mouse_wheel_key=0` stops it (logs/2026-11-29-wheel-no-move.md). A middle
+  drag for the map: `xdotool mousedown 2`, `mousemove_relative`, `mouseup 2`.
+- **A quick DOSBox-X check without a 2025 build** (no memory file, so no dice log or live.py tools):
+  Ubuntu's `apt-get install dosbox-x` (2024.03.01) and a `dosbox` wrapper first in `PATH` that
+  `exec`s it with the conf and `-set "sdl NAME=VALUE"` lines (`-nomenu -fastlaunch`): `ravload.sh`
+  then loads a sequel save in DOSBox-X as it does in 0.74 (its pid kept, so `rav.pid` is right).
 - **An autosave or a quick save in a DOSBox-X game**: `start_dosboxx.sh` writes `autosave` and
   `quick_save` false; set them true in `obsidian-edition/settings.json` after it and restart the
   dice log alone (kill `dice.pid`'s pid, then `python3 -u -m dsloader dicelog --pid $(cat

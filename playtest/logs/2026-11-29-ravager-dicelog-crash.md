@@ -29,6 +29,7 @@ Nothing was saved.
 | ravfight, labels step dropped | hover labels only | SIG MOVED after 42 s. |
 | ravfight, every step dropped, no floats | nothing written | Ran 8 rounds clean to the timeout. |
 | **fixed helper** | all | **Ran 8 rounds clean to the timeout. 23 misses were labelled, and no fault.** |
+| **fixed helper, again** | all | **Ran 7 rounds to the fight's own end (YOUR PARTY HAS BEEN DEFEATED). No fault.** |
 
 A label in a slot is what sets the helper's timer drawing it: `probe_tick`, then `label_stamp`, then `label_put`.
 Since 2026-11-28 (54abad2e, "Room in both helpers"), `label_put` and `lp_vrow` have worked the label's edge out in

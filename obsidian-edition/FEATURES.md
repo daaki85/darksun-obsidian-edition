@@ -1478,7 +1478,8 @@ ring on the ground in a fight:* *... none* or *... under the enemy chosen with T
 
 Press the mouse wheel on the map and move the mouse: the map moves with the pointer, as if dragged,
 in fights too. The game still scrolls when the pointer touches the screen's edge, and brings the
-view back to whoever's turn it is. The view can't be zoomed: the game draws a 320 by 200 screen at
+view back to whoever's turn it is. Turning the wheel does nothing (in DOSBox-X it was taken as the arrow keys and walked
+the party, in both games). The view can't be zoomed: the game draws a 320 by 200 screen at
 one scale, built into its drawing code.
 
 **Always on** (no switch). How it works:

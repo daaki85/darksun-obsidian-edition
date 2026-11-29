@@ -269,7 +269,8 @@ class ConfTests(unittest.TestCase):
             self.assertIn(line, section(conf, "dosbox"))
         self.assertEqual(section(conf, "config"), ["dos=umb"])
         self.assertEqual(section(conf, "sblaster"), ["sbtype=sb16", "sbbase=220", "irq=5", "dma=1", "hdma=5"])
-        for line in ("showmenu=false", "autolock=true", "middle_unlock=none", "clip_mouse_button=none"):
+        for line in ("showmenu=false", "autolock=true", "middle_unlock=none", "clip_mouse_button=none",
+                     "mouse_wheel_key=0"):  # (DOSBox-X's default makes the wheel arrow keys: the party walked)
             self.assertIn(line, section(conf, "sdl"))
         for line in ("aspect=true", "doublescan=false"):
             self.assertIn(line, section(conf, "render"))
