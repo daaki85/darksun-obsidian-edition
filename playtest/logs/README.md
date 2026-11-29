@@ -378,3 +378,4 @@ schedules and diffs a log made or used.
 | [2026-11-29](2026-11-29-magic-glows.md) | Magic item glows alike in both games: a transferred party of SL heirlooms in the sequel's inventory (each in SL's colour) and SL's weak glints |
 | [2026-11-29](2026-11-29-ravager-worn-gear.md) | Worn gear on Wake of the Ravager's party figures: the street and the Draxans' ambush, magic gear glinting |
 | [2026-11-28](2026-11-28-kits-both-games.md) | Every kit and multiclass kit made in both games and compared (37 pairs of pictures); 8 sequel differences fixed; both games' first battle with a kit party |
+| [2026-11-29](2026-11-29-ravager-steady-pace.md) | Steady pace timed in both games at 20,000 cycles: the party walks about a tenth quicker with it on in each (SL 101 to 110, the sequel 40 to 45 map units a second, 6 and 8 runs each); ravframerate.py |

@@ -131,6 +131,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravfight.py [state\|end\|wait N\|until N\|cast X Y LEVELS\|attack\|fight [S]\|tabfight [S]]` | Wake of the Ravager's fight by its memory. |
 | `ravfirst.py` | a sequel party member's wizard spells and psionic powers as the game holds them, and DSCLOG2's first spells' and powers' counts (the running sequel, $WORK/rav.pid; |
 | `ravfixes.py [OUT] [--skip=NAME,...]` | a copy of Wake of the Ravager ($RAV, default $WORK/rav) in OUT (default $WORK/ravfix, hard links but for the two files changed and those the game writes) with the mod's bug fixes that carry over unchanged: five of... |
+| `ravframerate.py SECONDS [X1 Y1 X2 Y2]` | Wake of the Ravager's framerate.py: walks the party back and forth between game points (X1,Y1) and (X2,Y2) (ravclick.py; |
 | `ravgo.py [x\|y TARGET]... [PID]` | walk Wake of the Ravager's leader with the arrow keys until its world x (or y) is within 10 of each TARGET in turn (the leader: the party's map object 0-3 on screen; |
 | `ravhold.sh [FOLDER]` | a real Hold Person in Wake of the Ravager's first fight (the Draxans' ambush in Tyr), for the held-target rule (DSCLOG2's HELD_HIT, HELD_DAMAGE): ravstart.sh FOLDER (default $WORK/rav; |
 | `ravinvfig.py [FIG C1 C2 C3 [RACE]]` | Wake of the Ravager: the creature named $WHO (default Thy, a name's start) its figure (+10h: 0 human man ... |
