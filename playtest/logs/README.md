@@ -413,3 +413,4 @@ schedules and diffs a log made or used.
 | [2026-11-29](2026-11-29-thri-kreen-portrait.md) | The female thri-kreen's creation picture in both games: the crouching painting with a class and with none (before, the stock standing figure with none) |
 | [2026-11-29](2026-11-29-ravager-thief-column.md) | The sequel's inventory thief skills 3 pixels below their abilities: its STR..CHR are at SL's y 35h, the column (and AGE) moved there; SL checked unchanged |
 | [2026-11-29](2026-11-29-thri-kreen-arms.md) | The thri-kreen’s two folded arms restored and checked on the sequel’s creation screen with Fighter, Gladiator and no class selected |
+| [2026-11-29](2026-11-29-ravager-use-slots-start.md) | The sequel's opening party on USE: SSI's opening data has slots spent (now filled as the party is made ready) and a Crusader's WIS-only 4th level had no line (now shown); Shattered Lands' USE unchanged |
