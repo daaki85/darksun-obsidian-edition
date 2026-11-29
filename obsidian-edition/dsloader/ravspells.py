@@ -189,7 +189,25 @@ def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str
         out["DATA", spell] = bytes(data)
         out["ICON", ICON_BASE + spell] = whirl_icon if spell == WHIRLWIND else youth_icon
         out["SPIN", spell + TEXT_BASE] = spelltexts.TEXTS[original + 1].encode("ascii") + b"\r\n"
+    out.update(sunstroke(resource))
     return out
+
+
+# Sunstroke as Shattered Lands' (the 6th-level priest spells' switch): the sequel's own (213, its effect Sunstroke,
+# 101, then Paralyzed, 69, and 1d4 of fire on the creature at each of its turns while Sunstroke holds: its
+# per-creature routine at 81CE1h, the dice log's HEAT_RETURN) held it for good (+7 -9999, the victim burnt to death);
+# Shattered Lands' holds it 2 rounds a caster level (+5 2, +7 60 seconds a round, Hold Person's), then the heat
+# ends with it. Its description Shattered Lands' too.
+SUNSTROKE = 213
+SUNSTROKE_DURATION = bytes((2, 0, 60, 0))  # (+5: per level; +7: seconds a unit)
+
+
+def sunstroke(resource: gff.Chunks) -> Dict[Tuple[str, int], bytes]:
+    """The sequel's Sunstroke record (DATA 213) lasting as Shattered Lands' does, and its description (SPIN 214)."""
+    data = bytearray(_record(resource, SUNSTROKE))
+    data[5:9] = SUNSTROKE_DURATION
+    return {("DATA", SUNSTROKE): bytes(data),
+            ("SPIN", SUNSTROKE + TEXT_BASE): spelltexts.TEXTS[game.SUNSTROKE_SPELL + 1].encode("ascii") + b"\r\n"}
 
 
 # ---- The program's side (DSCLOG2's NEW SPELLS, sites 140-149) ----

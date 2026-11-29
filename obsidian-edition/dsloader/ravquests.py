@@ -141,9 +141,11 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("giants-field", "The giants' field", ISLANDS,
           "The giants' field was sprayed and the crop saved.",
           done=(F(306),), sites=((119, 2352),)),
+    # (311 is set as he offers, again as he takes the hide, and cleared as the armour is made)
     Quest("drake-armour", "Armour of drake hide", ISLANDS,
           "Velden the smith made a suit of armour from an air drake's hide.",
-          done=(F(312),), sites=((120, 673),)),
+          "Velden the smith offered to make the party armour from a drake's hide, if it brings him one.",
+          given=(F(311),), done=(F(312),), sites=((120, 673),)),
     Quest("generoe-treasure", "Generoe's treasure", ISLANDS,
           "Generoe's buried treasure was dug up.",
           done=(F(598),), sites=((264, 293),)),
