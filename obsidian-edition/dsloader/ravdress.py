@@ -36,7 +36,7 @@ The small figures (the inventory's party column, the creation screen's) are made
 import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import art, classoutfits, gff
+from . import art, classoutfits, game, gff
 from .files import find_file
 
 SKIP = "class_outfits"
@@ -58,8 +58,8 @@ PARTY_SIZE = 4
 # figure * 256 + a bit per class group (as INV_FIGURE's keys: inventoryart.picture_id) instead, which INV_LOAD reads
 # from the Loader's OBJEX2.GFF (frame 0 of the walking picture in that outfit), the preloaded one where there is none.
 SMALL_BASE = 0x7000
-SMALL_FIGURES = 13
-BUILT_KEPT = 32  # (looks built and kept, for a member changing gear back and forth)  # (0-12: the thri-kreen, 13, has no outfits)
+SMALL_FIGURES = 13  # (0-12: the thri-kreen, 13, has no outfits)
+BUILT_KEPT = 32  # (looks built and kept, for a member changing gear back and forth)
 
 RGB = Tuple[int, int, int]
 
@@ -265,7 +265,7 @@ def small_chunks(sources: Sources) -> gff.Chunks:
 # Sequel types no pair gives a Shattered Lands type, by hand: its bracers (the Loader's Bracers of Defense picture,
 # ravicons), its belt, its helms, the spells' weapons (spritegear.SPELL_WEAPONS': Shillelagh 28, Spiritual Hammer 30;
 # Flame Blade 29)
-GEAR_FIXES = {20: "BRACERS_TYPE", 15: 42, 56: 109, 62: 14, 90: 28, 95: 30, 47: 29}  # (62: the brigandine legs, as
+GEAR_FIXES = {20: game.BRACERS_TYPE, 15: 42, 56: 109, 62: 14, 90: 28, 95: 30, 47: 29}  # (62: the brigandine legs, as
 # the sequel's 1-5 are SL's arm pieces, 30-34 its chest pieces and 63-66 its leg pieces by the pairs)
 GLOW_OF = {"fire": 0, "green": 1, "violet": 2, "blue": 3}  # (ravshine.COLOUR's names: spritegear's *_GLOW)
 
@@ -306,8 +306,7 @@ def gear_types(sl_objects: gff.Chunks, objects: gff.Chunks, sl_table: bytes, pai
             armour = [t for t, _ in seen[w].most_common() if t in sg.ARMOUR]  # (an armour piece's pairs: the
             sl = armour[0] if armour else seen[w].most_common(1)[0][0]  # pieces, not a shield sold with them)
         if sl is None and w in GEAR_FIXES:
-            fix = GEAR_FIXES[w]
-            sl = getattr(game, fix) if isinstance(fix, str) else fix
+            sl = GEAR_FIXES[w]
         if sl is not None:
             if w in kinds and sl not in ravitems.sl_kinds():
                 continue
@@ -333,34 +332,12 @@ def item_glow(objects: gff.Chunks, item: bytes) -> int:
 
 
 def worn(gd, member: int, types: Dict[int, Tuple[int, int]], objects: gff.Chunks):
-    """What a party member of the sequel wears, as sprites.worn gives it for Shattered Lands (its item fields
+    """What a party member of the sequel wears, by Shattered Lands' rule (sprites.worn_gear; its item fields
     game.py's, as the dice log has rebound them to the sequel's): each item's type the SL type of TYPES
-    (gear_types), its glint item_glow's. A type TYPES hasn't is left out."""
-    from . import game, robes, sprites, spritegear as sg
-    from .quiver import count
-    gear: Dict[str, Tuple[int, ...]] = {}
-    armour: List[int] = []
-    for _, item, _ in gd._worn(member):
-        slot = item[game.ITEM_SLOT]
-        if slot >= len(game.EQUIP_SLOTS):
-            continue
-        name = game.EQUIP_SLOTS[slot]
-        mapped = types.get(struct.unpack_from("<H", item, game.ITEM_TYPE)[0])
-        if mapped is None or (name not in sprites.ARMOUR_SLOTS and name not in sprites.HANDS):
-            continue
-        kind, material = mapped
-        if name == "ammo" and kind == 62 and not count(item):
-            continue
-        plus = struct.unpack("b", item[game.ITEM_PLUS:game.ITEM_PLUS + 1])[0]
-        magic = plus > 0 or bool(item[game.ITEM_POWER]) or kind in sprites.MAGIC_TYPES or kind in sg.SPELL_WEAPONS
-        glow = item_glow(objects, item) if magic else sg.FIRE_GLOW
-        if name in sprites.ARMOUR_SLOTS:
-            if kind == game.ROBE_TYPE and robes.VEILED_PLUS <= (plus & 0xFF) < 128:
-                kind |= sg.VEILED_DYE
-            armour.append(kind | (sg.MAGIC_ARMOUR | glow << sg.GLOW_SHIFT if magic else 0))
-        else:
-            gear[sprites.HANDS[name]] = (kind, material, sg.MAGIC, glow) if magic else (kind, material)
-    return gear, tuple(sorted(armour))
+    (gear_types; a type TYPES hasn't is left out), its glint item_glow's."""
+    from . import game, sprites
+    return sprites.worn_gear(gd._worn(member), lambda item, _: types.get(struct.unpack_from("<H", item, game.ITEM_TYPE)[0]),
+                             lambda item: item_glow(objects, item))
 
 
 class RavDresser:

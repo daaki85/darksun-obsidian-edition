@@ -1628,13 +1628,18 @@ class GameData:
             return 0
         return struct.unpack_from("b", rec, 0x19)[0] if len(rec) > 0x19 else 0
 
+    def sl_power_effect(self, spell: int) -> Optional[int]:
+        """power_effect in Shattered Lands' numbers (POWER_EFFECT_NAMES' keys): its own here."""
+        return self.power_effect(spell)
+
     def _power_name(self, spell: int) -> str:
         """A monster's power, named by what its record does: the effect it puts on ("Paralysing
         attack"), else its damage's kind ("Fire attack (6d6 fire)"), else its number."""
         dice = self._power_dice(spell)
         harms = " " in dice.strip(" ()")  # (dice with a damage kind: else they may be its time)
-        if self.power_effect(spell) in POWER_EFFECT_NAMES:
-            return POWER_EFFECT_NAMES[self.power_effect(spell)] + (dice if harms else "")
+        effect = self.sl_power_effect(spell)
+        if effect in POWER_EFFECT_NAMES:
+            return POWER_EFFECT_NAMES[effect] + (dice if harms else "")
         if harms:
             kind = dice.strip(" ()").split(" ", 1)[1].split(",")[0]
             return f"{POWER_KIND_NAMES.get(kind, kind).capitalize()} attack{dice}"
