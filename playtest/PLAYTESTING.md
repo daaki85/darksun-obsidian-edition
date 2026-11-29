@@ -1742,6 +1742,8 @@ For an outfit review with the loader detached, stage the walking and fighting ch
     `DOSBox-X version 2025.12.01`, so the Engine section shows the default as a player has it, and
     `options_open` with `engine` and `picture` too (nine sections). The Options tab was at
     (1116,132) by then (the Journal tab came before it); the picture 706x2619, y 116 to 2735.
+  Retaken 2026-11-29 the same way (squares in reach's new label, the sequel's Shattered Lands' screens
+  box): Xvfb `:57` 1400x3400 (`:55` left to the game), HOME pointed at a scratch folder; 706x2685.
 - **The Loader window under Xvfb** (logs/2026-11-27-loader-pictures.md): a click on a tab or button
   reaches Tk only after `xdotool windowfocus --sync $W`, and `xdotool type --window` types nothing
   (focus, then a plain `type`); a Tk message box grabs black with `import -window`, so crop from
@@ -1784,6 +1786,12 @@ For an outfit review with the loader detached, stage the walking and fighting ch
   kept saves copied to `$PLAYTEST_WORK/inst/SAVE01-10.SAV` with that field rewritten in place
   (`gff.read_gff` for the old bytes, then `find` and overwrite). Title, LOAD SAVED GAME (170,109),
   the pointer moved off the list, a shot; PAGE 2 (252,106), a shot; both side by side at 200%.
+  Retaken 2026-11-29 for the QUICK button (under PAGE 4 since the QUICK page): from `playtest/saves/`:
+  pens-after-arena, pens-kurzak-door, pens-thornwall-rack, rest-no-call-user, fountain-user, pens-new-chest,
+  pens-after-scar, trap-user, grate-user and legcrusher-fountain-user (semyon-rack-user's name bytes occur
+  twice in its file: skip such a save rather than guess). `namedsaves.save_name` takes the file's bytes, not
+  its path. The pointer off the list before the first shot: `click.py 300 190 none` (an `xdotool mousemove`
+  doesn't reach the game's pointer); PAGE 1 is at (252,86). `shot.sh` gives the 320x200 picture.
 - **`docs/viewer.png`**: Xvfb `:56` 1440x900, `dosbox FAKEPTY.COM -exit` in a scratch folder,
   `python3.12 -m dsloader view` (apt's `python3-tk`). Clicks by window position (`xdotool mousemove
   --window W X Y click 1`): Memory tools (950,132), name box (735,199), Search (913,199), the hit

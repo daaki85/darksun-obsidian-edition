@@ -192,17 +192,16 @@ the same caps from these larger ones.)
 | Mul | ✓ | ✓ | ✓ | ✓ | | ✓ | | ✓ |
 | Thri-kreen | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ | |
 
-*In Wake of the Ravager:* the same (its program's table of classes by race is Shattered Lands', byte
-for byte, and its creation screen offers the same, race by race; its manual's "thieves: all races" is
-wrong).
+*In Wake of the Ravager:* the same, whatever the sequel's manual says ("thieves: all races" is
+wrong there).
 
 **Alignment:** a druid must be true neutral, a ranger good (lawful, neutral
 or chaotic good). The others may be any good or neutral alignment.
 
 ### Ages
 
-With [Ages and magical aging](FEATURES.md#ages-and-magical-aging)
-on, each character has an age from the Dark Sun rules (on the inventory
+With [ages and magical aging](FEATURES.md#ages-and-magical-aging)
+(always on), each character has an age from the Dark Sun rules (on the inventory
 panel, under the saves). Middle, old and venerable age change the scores, and
 a character dies at the most its race lives. Each 365 days of game time adds
 a year, and their hair greys on the map as they age (with what the party wears
@@ -274,7 +273,7 @@ multiclass.** The combinations, by race:
 No character is both cleric and druid, druid and ranger (a druid is true
 neutral, a ranger good), or fighter and ranger.
 
-*In Wake of the Ravager:* the same combinations, every one tried on its creation screen (2026-11-29).
+*In Wake of the Ravager:* the same combinations.
 
 **Dual class (humans only).** A human has one class, and can change to another
 with **DUAL** on a portrait's right-click menu when:
@@ -552,15 +551,15 @@ whatever its other classes allow (a Seeker: its sphere's weapons).
 where no one is watching and striking before anyone knows they are there. Heavy
 armour would only slow them down and give them away.
 
-*Seeker.* Wanderers on a lifelong pilgrimage through the wastes, looking for
-the spirit that still lives in Athas's broken land. As they come to understand
-it, the elements begin to answer them, though only through the arms a priest
-would carry.
-
 *Justifier.* Hunters hired to deal with whatever is too dangerous for anyone
 else: a tribe's chieftain, a defiler's lair, a beast that has emptied a
 village. They train their weapons to a killer's edge and leave prayer to
 others.
+
+*Seeker.* Wanderers on a lifelong pilgrimage through the wastes, looking for
+the spirit that still lives in Athas's broken land. As they come to understand
+it, the elements begin to answer them, though only through the arms a priest
+would carry.
 
 Each kit's gains, costs and starting gear:
 [Ranger kits](KITS.md#ranger-kits) on the Kits page.
@@ -616,15 +615,15 @@ class).
 
 **Kits.**
 
-*Assassin.* Knives for hire in the templars' cities, where a noble house pays
-well to see a rival fall. They learn to vanish in the full glare of the sun,
-strike from behind deadlier than any other thief, and leave locks and purses
-to lesser thieves.
-
 *Swashbuckler.* Swaggering rogues of the merchant houses and the elven markets,
 as handy with a blade as any soldier. Their luck is another matter: a lock
 that opens for them one day sticks the next, and every try at a thief's craft
 may go a little or a lot worse (0 to 25 off, rolled each time).
+
+*Assassin.* Knives for hire in the templars' cities, where a noble house pays
+well to see a rival fall. They learn to vanish in the full glare of the sun,
+strike from behind deadlier than any other thief, and leave locks and purses
+to lesser thieves.
 
 *Shinobi.* Spies trained in secret by the Veiled Alliance, who carry a few
 spells beside their knives. Their masters teach them only what they need, so
@@ -680,10 +679,6 @@ allows them).
 
 **Kits.**
 
-*Arcanist.* Scholars of the Veiled Alliance who live for the Art, hoarding
-spells while their bodies wither from years of study in hiding. Their spells
-strike and last as a preserver's a level beyond them.
-
 *Scholar.* Keepers of forbidden lore who have spent more time over hidden
 libraries than learning to hold a weapon. A Scholar learns two spells at
 each level where another preserver learns one, and so has the right one to
@@ -693,6 +688,10 @@ hand more often; its touch spells miss a little more often for it.
 is no use if you are dead before you finish it. They fight in leather with a
 chosen weapon and keep casting while others bleed, at the cost of a little of
 their magic.
+
+*Arcanist.* Scholars of the Veiled Alliance who live for the Art, hoarding
+spells while their bodies wither from years of study in hiding. Their spells
+strike and last as a preserver's a level beyond them.
 
 Each kit's gains, costs and starting gear:
 [Preserver kits](KITS.md#preserver-kits) on the Kits page.
@@ -737,6 +736,10 @@ WIS's bonus slots as ever.
 
 **Kits.**
 
+*Elementalist.* Priests who have bargained with two of the elemental lords at
+once and wield both powers. Divided worship comes slowly, and their spells lag
+a level behind.
+
 *Healer.* Water priests who answer to the needs of the dying more than to the
 temples. They pray to the cosmos as well as to water, so they have the cures
 and other spells only druids are given, Cure Serious and Critical Wounds and
@@ -746,10 +749,6 @@ They keep a free hand for the work and won't fill it with a weapon.
 
 *Crusader.* Warrior priests who carry their element's anger into battle, as
 deadly with a weapon as any soldier. Their prayers are fewer for it.
-
-*Elementalist.* Priests who have bargained with two of the elemental lords at
-once and wield both powers. Divided worship comes slowly, and their spells lag
-a level behind.
 
 Each kit's gains, costs and starting gear:
 [Cleric kits](KITS.md#cleric-kits) on the Kits page.
@@ -792,14 +791,14 @@ weapon but the great axes (the game's lists).
 like bark the longer they keep watch. They take up only the weapons their
 element allows, as a cleric of it does.
 
-*Wanderer.* Druids with no grove of their own, crossing salt flats and stony
-barrens under the sun and the freezing night. Heat and cold barely touch them,
-but they rarely stop long enough to armour themselves properly.
-
 *Lifebinder.* Druids devoted to the life in what defilers have left behind,
 mending wounds as they would mend a dying field. They fight only with blunt
 weapons, which wound without spilling blood, and never learn the spells that
 harm.
+
+*Wanderer.* Druids with no grove of their own, crossing salt flats and stony
+barrens under the sun and the freezing night. Heat and cold barely touch them,
+but they rarely stop long enough to armour themselves properly.
 
 Each kit's gains, costs and starting gear:
 [Druid kits](KITS.md#druid-kits) on the Kits page.
@@ -843,12 +842,12 @@ cleric class.
 
 **Kits.**
 
+*Mind Bender.* Masters of other minds, at ease reaching into thoughts and
+bending wills. Moving the world with thought alone comes harder to them.
+
 *Mind Warrior.* Students of the Way who turned their discipline to the body,
 fighting like trained soldiers with minds as sharp as their blades. Their
 training leaves a little less room for the powers of the mind.
-
-*Mind Bender.* Masters of other minds, at ease reaching into thoughts and
-bending wills. Moving the world with thought alone comes harder to them.
 
 *Kineticist.* Psionicists who move the world with their minds, throwing stone
 and flame with a thought. Reaching into another mind costs them more.
@@ -970,7 +969,7 @@ spec a warrior keeps 3/2 attacks a round in melee (2 from 7th level) and shoots
 faster; with any other weapon it attacks once a round until 7th level. The
 Battle Mage, Crusader, Mind Warrior and Swashbuckler pick one too.
 
-Who picks what, the sixteen weapon specs, the attacks a round with every kind of
+Who picks what, the twenty-two weapon specs, the attacks a round with every kind of
 weapon, grand mastery's dice and the starting weapons: [Weapon
 specs](WEAPON-SPECS.md).
 
@@ -1267,12 +1266,11 @@ them. A step costs **10 straight, 14 diagonally**. With fewer than 10 left the
 walk is over.
 
 - **R marks the squares still in reach** with small crosses on the
-  floor, and R again hides them ([squares in reach](FEATURES.md#squares-in-reach)): a marked square is
-  one click away (behind a wall the farthest may take two: click a nearer one
-  first).
+  floor ([squares in reach](FEATURES.md#squares-in-reach)): they are hidden at first, R shows them
+  and R again hides them, and the choice is kept. A marked square is one click away (behind a wall
+  the farthest may take two: click a nearer one first).
 - Nobody walks through anybody, allies included; corners can be cut.
 - Walking past an enemy costs nothing and brings no free blow.
-- **R hides the crosses and shows them again**; the choice is kept.
 - **F10 takes a move back** (the game's own key): the character stands where
   its turn began, with its movement, and can walk again, after the last step
   too ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).
@@ -1400,8 +1398,8 @@ means no hiding: get clear first (a Shadowblade tries anyway).
 - Thieves' hiding is **halved in daylight** (under the open sky; not an
   Assassin's, a Military Scout's or Cilla's); rangers' is halved indoors
   instead. Open desert and rock, the villages' open ground and the arena are
-  under the open sky; the slave pens, the sewers, the lava caverns and other
-  underground or roofed places aren't. Where buildings stand on open ground,
+  under the open sky; the slave pens and other underground or roofed places
+  aren't. Where buildings stand on open ground,
   it goes by the floor under the hider: in a building it is out of the sun, in
   a roofless ruin it isn't.
 - A worn cloak adds 10 to hiding in shadows and worn boots 10 to moving
@@ -1586,7 +1584,7 @@ and the same race and DEX adjustments.
   - **When there is no try:** a thief whose backpack is full can't try
     ("Daaki's backpack is full."): nothing is rolled, and it doesn't count. A
     right click on the map that changes the pointer puts the try away. The
-    Trustee is left to his own conversation, where the game's one pocket is.
+    one pocket the story itself has you pick is left to its own conversation.
   - **Who remembers:** the Loader keeps who has caught a thief, or been
     emptied of coins, for this party, by the time on the game's clock: load a
     game saved before the try and the clock goes back past it, so the try is
@@ -1594,7 +1592,7 @@ and the same race and DEX adjustments.
     line says why it can't try yet (the person "remembers Daaki, and keeps a
     close hand on their purse").
   - The game's message window and the dice log say what happened:
-    `Daaki picks Kurzak's pocket: d100 = 71, needs 63 or less -> failed`, then
+    `Daaki picks Kalzith's pocket: d100 = 71, needs 63 or less -> failed`, then
     `Daaki moves silently to get away: d100 = 12, needs 55 or less -> success`.
 - **Read languages** is rolled only when a Shinobi reads a scroll.
 
@@ -1769,7 +1767,7 @@ limits:
   drain STR; the list is in [How the game
   works](HOW-THE-GAME-WORKS.md#the-spells-and-powers-it-changes)).
 - **Turn Undead**, the cleric's button on the USE screen, follows AD&D's
-  turning table (with the manual's spells): it tries each undead in its area,
+  turning table (part of the manual's spells, above): it tries each undead in its area,
   one at a time; by the undead's hit dice and the cleric's level, a d20 turns it
   (it flees for 3d4 rounds), or it is turned or destroyed with no roll, or
   can't be turned at all. A cleric who fails against an undead can't try it
@@ -1808,7 +1806,7 @@ limits:
     depends on the class (a rogue 1d8; a wizard, warrior or psionicist 1d6; a
     priest 1d4; a multiclass character's best; at most 24) for an hour of game
     time a caster level, which betters AC, initiative, thief skills and
-    dodging. *Without the manual's spells:* DEX + 1d6 for anyone.
+    dodging.
   - **Erdlu Claw** (1st level, on a party member): talons for 5 rounds a
     caster level. Unarmed attacks, a thri-kreen's claws but not its bite, do
     1d6+1 where that's better, are +1 to hit and count as a +1 magical edged
@@ -1914,8 +1912,8 @@ alone: no character has slots for them.
 **The 6th-level spells** are the mod's, for priests of 11th level and up (with
 the **New spells** switch on):
 
-- **Heal** (touch): every wound healed, disease and blindness cured (and,
-  with the manual's spells, Feeblemind).
+- **Heal** (touch): every wound healed, disease, blindness and Feeblemind
+  cured.
 - **Harm** (touch): the creature is left 1d4 hit points, a helpless one too;
   no save. It also leaves the creature Diseased, as in AD&D, which here only
   keeps a STR lowered by something else from coming back.
@@ -1923,7 +1921,7 @@ the **New spells** switch on):
   takes back a year of magical aging (from Haste) a caster level, never below
   the creature's true age (its starting age and the game's years). It must
   survive a system shock first; one with no magical years rolls nothing. It
-  needs the **Ages and magical aging** rule, and does nothing to a monster.
+  does nothing to a monster, which has no age.
 - **Blade Barrier** and **Wall of Thorns**: a wall that does 8d8 (blades,
   edged, a save for none) or 8 plus the creature's AC (thorns, no save: the
   less armour, the worse; a party member's AC as the game last worked it out
@@ -2008,6 +2006,9 @@ spells back for the night. The dice log shows each: `At rest: Seneca casts Cure
 Light Wounds on Gerakis (1st-level slots: 1 left)` and `Gerakis rests 8 hours:
 +3, +2 (CON 16) = +5, now 35/40 HP`.
 
+*In Wake of the Ravager:* the same rules. The party rests at a fire ring, or for a night in a room
+paid for at an inn, which is the same 8-hour rest; there is no camping anywhere else.
+
 ## Psionics
 
 A power costs PSP to use, and one kept up costs more at the start of each
@@ -2051,8 +2052,7 @@ raises the best defence mode it knows and can pay for, by itself.
 | Synaptic Static | telepathy | 15 | 10 |
 | Thought Shield (defence) | telepathy | 1 | |
 
-*In Wake of the Ravager:* the same 34 powers at the same costs (the sequel's table, read from its
-program, is Shattered Lands').
+*In Wake of the Ravager:* the same 34 powers at the same costs.
 
 Psionic Blast leaves a victim that fails its save at a fifth of its hit
 points; the wounds are imagined, so a party member gets them back as the fight
@@ -2247,7 +2247,7 @@ come with a party taken across.
 New characters with weapon specialization start with a plain weapon of their
 chosen type, often one of these.
 
-**Magic weapons** (each class's list in [The classes](#the-classes) says who can wield them):
+**Magic weapons** ([magic weapons by class](#magic-weapons-by-class) says who can wield them):
 
 | Item | What it is |
 |---|---|

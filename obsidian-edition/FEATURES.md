@@ -19,7 +19,7 @@ game speed is **Fastest**, the picture is **Plain** and the music device is **Wi
 (**Play Dark Sun (in-game rolls)** uses the Options as last set), most at once; one whose label says
 "from the next start" waits until the game is started again. Untick one and the game's own way is
 back. What is always on can't be turned off: a settings file from before, with one of those
-unticked, has it on all the same. When each takes effect, switch by switch: the player's guide's [Options tab at a
+unticked, has it on all the same. When each takes effect, switch by switch: the README's [Options tab at a
 glance](README.md#the-options-tab-at-a-glance). Installing, running the game and the Loader's
 window are in the [README](README.md).
 
@@ -390,7 +390,7 @@ map. The game keeps no ages.
 [ages](PLAYER-GUIDE.md#ages) (the tables). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#ages-and-magical-aging).
 
-**In Wake of the Ravager:** yes, and the party ages between the games ([taking the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)); Restore Youth too (2026-11-28); the hair greying on the map not yet ([the sequel's gaps](RAVAGER.md#not-in-the-sequel-yet)).
+**In Wake of the Ravager:** yes, and the party ages between the games ([taking the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)); Restore Youth too; the hair greying on the map not yet ([the sequel's gaps](RAVAGER.md#not-in-the-sequel-yet)).
 
 #### Dual-classing as the manual has it
 
@@ -864,7 +864,7 @@ Rules: [how spells work](PLAYER-GUIDE.md#how-spells-work) (each spell), [spell
 lists](PLAYER-GUIDE.md#spell-lists), [ages](PLAYER-GUIDE.md#ages) (Restore Youth). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest).
 
-**In Wake of the Ravager:** yes, with the switch (2026-11-28): the sequel's own spells sorted as Shattered Lands' (Blade Barrier
+**In Wake of the Ravager:** yes, with the switch: the sequel's own spells sorted as Shattered Lands' (Blade Barrier
 for air, Sunstroke for fire alone, Wall of Thorns for earth), the mod's Whirlwind and Restore Youth added, and Water of Life
 passing the wounds to the caster; a Healer cleric casts Heal and Restore Youth as the sphere of the cosmos's.
 Sunstroke's heat not yet ([the sequel's gaps](RAVAGER.md#not-in-the-sequel-yet)).
@@ -1077,7 +1077,9 @@ own): it has no DOS of its own, so it can't run the game. On Windows the right o
 DOSBox-X you choose goes before the one that comes with the mod. To play in GOG's DOSBox, choose it
 in the same section. **Wake of the Ravager**, started from the Loader, runs in the same engine: in
 DOSBox-X with its CD and its music tracks mounted as in GOG's DOSBox (GOG's `DOSBOX` folder isn't
-needed then), or in its own GOG DOSBox when that is the engine.
+needed then), or in its own GOG DOSBox when that is the engine. A third way needs no emulator:
+[Dark Sun Recompiled](README.md#dark-sun-recompiled), the game translated into a program of its own,
+started in place of DOSBox when it is found and DOSBox-X isn't chosen here.
 
 Why DOSBox-X:
 
@@ -1171,7 +1173,7 @@ Page 1 is the game's own `SAVE01.SAV` to `SAVE10.SAV` (in the game folder or GOG
 pages 2 to 4 are `SAVB..`, `SAVC..` and `SAVD..` and the QUICK page `SAVQ..` beside them, which the game started without the
 Loader doesn't see.
 
-![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
+![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 and QUICK buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
 
 How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-saves).
@@ -1478,8 +1480,8 @@ ring on the ground in a fight:* *... none* or *... under the enemy chosen with T
 
 Press the mouse wheel on the map and move the mouse: the map moves with the pointer, as if dragged,
 in fights too. The game still scrolls when the pointer touches the screen's edge, and brings the
-view back to whoever's turn it is. Turning the wheel does nothing (in DOSBox-X it was taken as the arrow keys and walked
-the party, in both games). The view can't be zoomed: the game draws a 320 by 200 screen at
+view back to whoever's turn it is. Turning the wheel does nothing (in DOSBox-X too, where it would
+have walked the party, in both games). The view can't be zoomed: the game draws a 320 by 200 screen at
 one scale, built into its drawing code.
 
 **Always on** (no switch). How it works:
@@ -1673,7 +1675,7 @@ The Effects screen (Current Spell Effects) shows more in its lower panel and und
 - **The armour spells' AC**: BARKSKIN (AC 3) from a 12th-level druid (Barkskin 6 less a quarter of
   the level, Flesh Armor 10 less the psionicist level, Magical Vestments 5, 1 better for each 3
   levels above 5); armour already better is kept.
-- A click on a spell's icon no longer ends it: [spells on the Effects
+- A click on a spell's icon doesn't end it: [spells on the Effects
   screen](#spells-on-the-effects-screen).
 
 ![The Effects screen for Cilla: the pointer on Armor's icon, and IMPROVED AC (10 CHARGES) at the foot; her own feature, SHADOW-WALKER, below](docs/effects-charges.png)
@@ -1775,10 +1777,10 @@ twelve whose glint is a pixel or two, too small to see, a shine as the rest in t
 Helm of Might, Soulcrusher, the magic arrows, El's Drinker, Balk's Staff, El's Shield, the Helm of
 Contemplation, the Quicksilver Glove, the Wand of Missiles, the Wildwynd Wand and two necklaces). The
 Loader's own magic items shine too, never in fire by default: as their story has it (fire for the
-burning ones: the Searing Blade, Emberlash, Nightsliver, Drakejaw), else in the colour Wake of the
-Ravager gives its own of that kind, the four colours spread among the rest: water's blue (Stillwater,
-Hayneedle, Linebreaker, Dunesong), the air's white and blue (Windlash, Galefang, Skycutter), violet
-(Mindshard, Glasshewer, the Terror Blade) or green (Greenbright, Kreenfang, Thornwall, Blackmace). How it works:
+burning ones, such as the Searing Blade), else in the colour Wake of the Ravager gives its own of that
+kind: water's blue, the air's white and blue, violet or green. The named weapons and shields and the four
+Bracers of Defense have icons of their own, drawn pixel by pixel, their edges and fittings shimmering in
+that colour. Which item shines in which: [icons and names](ITEMS.md#icons-and-names). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items).
 
 **In Wake of the Ravager:** yes, in its shops too, and an item both games have glows in the same colour
@@ -1797,7 +1799,7 @@ Fire Seeds' burst, and Whirlwind's funnel of dust, which turns as you watch.
 How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest).
 
-**In Wake of the Ravager:** the sequel's own pictures for its own spells, and Whirlwind's funnel (2026-11-28).
+**In Wake of the Ravager:** the sequel's own pictures for its own spells, and Whirlwind's funnel.
 
 ### The game's bugs, fixed
 

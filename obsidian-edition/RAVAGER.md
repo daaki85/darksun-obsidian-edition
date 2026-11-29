@@ -93,7 +93,7 @@ on its CREATE CHARACTERS screen. A window lists what came across.
 ## The sequel's own party
 
 The sequel's own four (a new game started with no party made) are fitted to the mod as [Shattered Lands' own
-party](FEATURES.md#the-games-own-party) is, the owner's choices of 2026-11-26. The Loader does so once, when
+party](FEATURES.md#the-games-own-party) is. The Loader does so once, when
 it finds them with no weapon specs and no kit (a game saved before, too), and says so in the dice log:
 
 | Character | Weapon specialization | With kits |
@@ -119,11 +119,13 @@ same PAGE 1 to PAGE 4 and QUICK buttons under EXIT (the page shown greyed) and P
 an empty page shows with LOAD greyed (PgDn and PgUp pass it by), and the window opens on the page of 1 to 4
 shown last.
 
+![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
+
 [Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) work in the sequel too
 (started from the Loader), with the same switches, in its own save and load window: F9 opens its LOAD window
-on the quick saves (`SAVQ01.SAV` to `SAVQ10.SAV` beside the game's `SAVE..`), and once it is shut the window
-is back on the game's own ten (the sequel's own F1 and F2 windows never open on the quick saves). Its
-autosaves have shorter names, to fit its narrower rows (`Auto Day 1, 09:05 Mines 1`, `Auto Day 1, 00:06
+on the QUICK page (`SAVQ01.SAV` to `SAVQ10.SAV` beside the game's `SAVE..`) with the newest chosen, and once it
+is shut the window is back on the page of 1 to 4 shown last (the sequel's own F1 and F2 windows never open on
+the QUICK page by themselves). Its autosaves have shorter names, to fit its narrower rows (`Auto Day 1, 09:05 Mines 1`, `Auto Day 1, 00:06
 fight`). Each quick save keeps its own part of the map's limits, which the sequel stores beside a save, so
 loading one never takes another save's. There is no camp in the sequel, so no camp autosave. While the
 switch is on and the Loader is there, F5 is the quick save, not the sequel's own F5 (the sound effects on
@@ -139,8 +141,7 @@ bigger character sheets) as it goes in (a game already running lists it from its
 
 - **[The combat log in the game](FEATURES.md#the-combat-log-in-the-game)**: L on the map shows the dice
   log's lines over the sequel's map too, as in Shattered Lands: L again hides it, and its buttons, filters
-  and scrollbar take clicks without the party walking there (until 2026-11-27 a quick click went past
-  it to the game, and in DOSBox-X L could leave it up, or its picture until the view scrolled).
+  and scrollbar take clicks without the party walking there.
 - **[Kits](KITS.md#in-wake-of-the-ravager)** come across with each character on its character sheet
   (with its spells and starting age), and work there whole: their fight rules, spell slots,
   spells known, PSP costs, hit dice and the gear each forbids or allows (a Ravager's shield and bow are
@@ -179,12 +180,9 @@ bigger character sheets) as it goes in (a game already running lists it from its
   melee with a light weapon, a backstab). The Cloak and Boots of Elvenkind work as they did: hidden
   95% of the time under the open sky (90% under a roof), silent 95%. Tyr's streets, the forest, the
   Jann's desert, the Silt Sea islands and the clouds count as daylight.
-- **[Thieves as in AD&D](FEATURES.md#thief-skills-from-adds-table)** hold in the sequel too: a thief's skills are
-  the Player's Handbook's average for the thief level plus the race's and Dark Sun's DEX adjustment
-  (no more than 95 after armour), the inventory shows those numbers, and a backstab multiplies the
-  weapon's dice only (Enlarge's enlarged dice), STR's bonus and the weapon's plus added once, on the
-  round's first attack; an Assassin's backstab multiplies them once more (x3 to x6), as in Shattered
-  Lands.
+- **[Thieves as in AD&D](FEATURES.md#thief-skills-from-adds-table)** hold in the sequel too, as in Shattered
+  Lands: the skills from the Player's Handbook's table, shown in the inventory, and the backstab (an
+  Assassin's too).
 - **[Picking pockets](FEATURES.md#picking-pockets)** comes too: a thief's **Pick Pockets** button (the purse, where
   a cleric's Turn Undead is on the USE screen), then a click on anyone in sight, not in a fight, with the
   look pointer it gives: made, one small thing (a dagger, a sling, a ring; not a long sword nor anything
@@ -225,10 +223,9 @@ bigger character sheets) as it goes in (a game already running lists it from its
   skills, spell slots and **saving throws** go on by AD&D's tables too (the game held every save at its
   table's last row, and a psionicist saved as a thief), and a preserver learns spells up to 9th level only:
   the sequel's four 10th-level spells stay the monsters'. A level up past 20th says "21st", not "21th".
-- **[Shops as in AD&D](FEATURES.md#the-leaders-cha-at-shops)** hold in the sequel too: the party leader's CHA takes 5%
-  (CHA 18) to 40% (25) off what a shop asks, a shop pays 60% of an item's price, and a magical item sold
-  (a plus or a power: a scroll, a ring, a wand...) goes into the merchant's pack, listed again to be
-  bought back. A shopkeeper's own discount in the sequel (Tasarla's for the Veiled Alliance) comes on top.
+- **[Shops as in AD&D](FEATURES.md#the-leaders-cha-at-shops)** hold in the sequel too: the leader's CHA sets the
+  price, a shop pays 60%, and [a magical item sold](FEATURES.md#buying-back-magical-items) can be bought back.
+  A shopkeeper's own discount in the sequel (Tasarla's for the Veiled Alliance) comes on top.
 - **[Two weapons](FEATURES.md#two-weapons)** as in Shattered Lands: -2 in the main hand and -4 in the off hand, DEX's
   adjustment, one attack a round with the off hand; a ranger has none of it only in light armour (leather, or
   armour of no material), as in Shattered Lands, where the sequel let a ranger off in any armour. And over the
@@ -237,7 +234,7 @@ bigger character sheets) as it goes in (a game already running lists it from its
   too ("Seneca shakes off Psionic Blast's imagined wounds as the fight ends"), and until then a blow that would kill
   the member knocks it out instead. The dice log's saving throws there show the d20 rolled and each modifier by
   name, as in Shattered Lands (`d20 = 13 +1 Ring of Protection -1 WIS 6 +1 CON 19 = 14, needs 13`), with a
-  natural 1's line that went missing before, and the creation screen's rolls each score's four 4d4 (`best of
+  natural 1's line too, and the creation screen's rolls each score's four 4d4 (`best of
   four 4d4 (12, 9, 8, 7) = 12, +4 = 16`). Its attack lines break the THAC0 down as Shattered Lands' do (`THAC0
   13, +3 STR, -2 stone, +2 difficulty = 10`), the cahulaks' heads named (`-2 cahulaks, main head at DEX 12`);
   a Battle Dancer in light armour has no head penalty with the cahulaks, as in Shattered Lands.
@@ -322,7 +319,7 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   buttons stay the sequel's, since they sit on its own talk boxes. Without a Shattered Lands folder the
   sequel's own are used. The box "Shattered Lands' screens and icons in Wake of the Ravager", in the Options
   tab's Wake of the Ravager section, turns it off (from the sequel's next start).
-- **Item pictures as Shattered Lands'** (2026-11-28): where Shattered Lands has the same item, 62 of the
+- **Item pictures as Shattered Lands'**: where Shattered Lands has the same item, 62 of the
   sequel's item pictures are Shattered Lands' picture of it (weapons, armour pieces, shields, helms, boots,
   belts, rings), and 11 of its own that clashed (ten clothes and a weapon) are redrawn in Shattered Lands'
   style (outlined and shaded in each dye). The other 355 stay: 93 are already Shattered Lands' art, recoloured, and the rest are
@@ -338,9 +335,9 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   the figure, as there. Without a Shattered Lands folder the sequel's own pictures are
   used throughout.
 - **[The party dressed as in Shattered Lands](FEATURES.md#what-the-party-wears)**: the party wears its class
-  outfits on the map, in a fight, in the party column and on the creation screen's small figure (2026-11-27),
+  outfits on the map, in a fight, in the party column and on the creation screen's small figure,
   and over them the gear it has on (weapons, shields, armour, helms, cloaks, boots and belts), magic gear
-  glinting in its icon's colour (2026-11-29). A second member with the same figure, and the hair greying with
+  glinting in its icon's colour. A second member with the same figure, and the hair greying with
   age, not yet ([the gap list](#not-in-the-sequel-yet)).
 - **Talk portraits at Shattered Lands' size**: the sequel's faces in its talk and message boxes were 72 by
   72 in a box 72 high, the text starting a quarter of the way across. The Loader's copy draws them as
@@ -419,7 +416,7 @@ Grace. A game saved before gets them at Notaku's as the weapons (four of the six
 
 ## The sequel's colours
 
-Wake of the Ravager keeps its own colours (the owner's choice, 2026-11-27). Matching them to Shattered Lands' is a
+Wake of the Ravager keeps its own colours (the owner's choice). Matching them to Shattered Lands' is a
 long-term job for the [recompiled program](https://github.com/daaki85/darksun-recompiled) (its plan's Phase 10):
 a tone grade toward Shattered Lands' lighter, warmer look, applied where the picture goes to the screen, and later
 Shattered Lands' interface art drawn in its own exact colours. It depends on the sequel playing in the recompiled

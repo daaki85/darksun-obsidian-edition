@@ -475,7 +475,9 @@ dice log running:
   waiting on keys, where L is the game's) and the Loader is there. The Loader
   shows the panel while `Panel.open` (saved as `combat_log_open`, off at
   first): L with it hidden shows it, L or the header's **L** button
-  (`combatlog.key_rect`) with it shown hides it, in a fight or out of one. Out
+  (`combatlog.key_rect`) with it shown hides it, in a fight or out of one (in
+  the sequel too: DSCLOG2 has the whole view drawn again, `VIEW_AGAIN`, when the
+  panel hides or shrinks, so it goes at once there as well, #373). Out
   of fights the log takes the lines with a roll in them
   (`Log.add(rolls_only=True)`). The level and size are saved in the settings
   (`combat_log_level`, `combat_log_size`). Out of a fight the header says the
@@ -1488,23 +1490,6 @@ the last three stay as they are. The routine and its clicks are the game's: only
 
 ([In the features page](FEATURES.md#more-saves).)
 
-**In the sequel** (DSCLOG2's MORE SAVES): the same letters in the same two names (DS:2088h, 20B9h) and the
-same buttons. The sequel's save and load window is WIND 18500 (Shattered Lands' 3009, the same items at the same
-places), its EXIT button 18302 with picture 18109 (the same drawing in the sequel's colours, in its packed form):
-`savepages.rav_chunks` puts PAGE 1 to PAGE 4 and QUICK (478Ah to 478Eh) in the Loader's copy of RESOURCE.GFF,
-made after ravui from the EXIT the copy then shows (Shattered Lands' with the interface on), their colours read off
-that picture (`savepages.SAMPLES`). Site 238 takes both of the window routine's ways out for what it has no use
-for: a key (7DABCh) and a button (7DD51h; the routine's `[BP+6]` says which, 6 or 2). PgUp, PgDn and the buttons
-change the letter and run the window's own routines, as DSCLOG does (search the folder, draw the ten rows, choose
-a row, its name below), then set the buttons' states (PAGE_BUTTONS: the page shown out of use, and LOAD while the
-row chosen has no save) and draw the window again. Enter is out of the window's key table (7E04Ah: Esc, Enter, Up,
-Down), so it comes to site 238 too: on to LOAD (7DE21h) unless the load window's row chosen has no save. Site 216
-sets the states as the window opens (in place of the `add sp,4` after the opening routine draws the window: the
-far call before it is fixed up as the overlay loads). Site 239 gives each page's GREQ chunks their own numbers (B
-200 + the slot, C 300, D 400, QUICK 100), and the load's GREQ read (site 84) takes the same base. The map's first
-pass with no window up notes the page of 1 to 4 shown and puts QUICK back to it, so a window opens on the page of
-1 to 4 shown last, as in Shattered Lands (where the Loader does it).
-
 How: the save names the game searches the folder for and writes a save to
 (`SAVE??.SAV`, `SAVE%.2d.SAV`) are two strings in its memory; DSCLOG changes
 their fourth letter for the page. The window's event routine leaves keys and
@@ -1535,6 +1520,23 @@ slot's copy under another name is removed. **Put a save in a slot...** copies
 a file with valid party tables back as `SAVE`/`SAVB`/`SAVC`/`SAVD` + the slot, through a temporary file,
 the slot's save first kept as `Replaced - Page P slot NN - NAME.SAV` (which
 `sync` doesn't match, so never removes).
+
+**In the sequel** (DSCLOG2's MORE SAVES): the same letters in the same two names (DS:2088h, 20B9h) and the
+same buttons. The sequel's save and load window is WIND 18500 (Shattered Lands' 3009, the same items at the same
+places), its EXIT button 18302 with picture 18109 (the same drawing in the sequel's colours, in its packed form):
+`savepages.rav_chunks` puts PAGE 1 to PAGE 4 and QUICK (478Ah to 478Eh) in the Loader's copy of RESOURCE.GFF,
+made after ravui from the EXIT the copy then shows (Shattered Lands' with the interface on), their colours read off
+that picture (`savepages.SAMPLES`). Site 238 takes both of the window routine's ways out for what it has no use
+for: a key (7DABCh) and a button (7DD51h; the routine's `[BP+6]` says which, 6 or 2). PgUp, PgDn and the buttons
+change the letter and run the window's own routines, as DSCLOG does (search the folder, draw the ten rows, choose
+a row, its name below), then set the buttons' states (PAGE_BUTTONS: the page shown out of use, and LOAD while the
+row chosen has no save) and draw the window again. Enter is out of the window's key table (7E04Ah: Esc, Enter, Up,
+Down), so it comes to site 238 too: on to LOAD (7DE21h) unless the load window's row chosen has no save. Site 216
+sets the states as the window opens (in place of the `add sp,4` after the opening routine draws the window: the
+far call before it is fixed up as the overlay loads). Site 239 gives each page's GREQ chunks their own numbers (B
+200 + the slot, C 300, D 400, QUICK 100), and the load's GREQ read (site 84) takes the same base. The map's first
+pass with no window up notes the page of 1 to 4 shown and puts QUICK back to it, so a window opens on the page of
+1 to 4 shown last, as in Shattered Lands (where the Loader does it).
 
 ### Quick save, quick load and autosave
 
@@ -1845,9 +1847,13 @@ found that isn't too old (`dosboxx.usable`, its version asked once a program and
 GOG's. The program (`dosboxx.program`) is `dosbox_x_path`, the player's, if that file is there,
 else the one in the Loader's `dosbox-x` folder (`dosboxx.bundled`: `dosbox-x.exe` on Windows,
 `dosbox-x` or `dosbox-x.app` elsewhere), which the release puts there for Windows (below).
-`soundfont` is a `.sf2` file. The order at a start (`launch._launch`): DOSBox-X chosen; the
-[recompiled program](README.md#dark-sun-recompiled) when it is found; DOSBox-X by default; GOG's
-DOSBox. Restore defaults removes `engine` (`SWITCH_DEFAULTS` has `None` for it). Wake of the
+`soundfont` is a `.sf2` file. The order at a start (`launch._launch`, `launch.recompiled_now`): a
+recompiled program the command line names for this start (`--recompiled`, as Dark Sun Recompiled's
+picker hands its starts to the Loader: `RECOMPILED_NOW`, whatever the engine chosen); DOSBox-X chosen;
+the [recompiled program](README.md#dark-sun-recompiled) when it is found or remembered; DOSBox-X by
+default; GOG's DOSBox. For the sequel the recompiled program is taken only when it has the sequel's
+mod built (`build/ds2o`) or a release's `builder` folder to build it on first start
+(`launch.recompiled_has_sequel`), else DOSBox. Restore defaults removes `engine` (`SWITCH_DEFAULTS` has `None` for it). Wake of the
 Ravager follows the same engine (`launch._launch_wotr`): with DOSBox-X, `_launch_wotr_dosbox_x`
 makes its copies as for GOG's DOSBox and writes DOSBox-X's whole configuration with the sequel's
 autoexec (`dosboxx.conf_lines(sequel=...)`, from `ravager.conf_lines`), the CD as F: from
@@ -2017,7 +2023,8 @@ instead, which found no PulseAudio here and left the game silent (the experiment
 playtest/logs/2026-11-21-dosbox-x-unchecked.md). The Loader writes `synth`. MT-32 (`mididevice=mt32`, which needs the Roland ROMs) is not
 written for any setting.
 
-**Windows and macOS: written, not run.** What the code does there, from DOSBox-X's source
+**Windows and macOS.** On Windows the game has started under DOSBox-X with its music (2026-11-27) and a
+fuller play is under way; on macOS the code is written and unit-tested, not run. What the code does there, from DOSBox-X's source
 (`src/hardware/memory.cpp`, 2026.10.01):
 
 - *Windows.* DOSBox-X opens the memory file with `CreateFile` (read and write, sharing

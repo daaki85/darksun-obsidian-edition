@@ -10,6 +10,10 @@ fountain. All but Legcrusher's scene have a switch in the Options tab's **New co
 on by default; people and the bout count from the next start, in places not yet visited, and a
 saved game keeps what it already has.
 
+*In Wake of the Ravager*: these people and scenes are Shattered Lands' story, so the sequel has none of
+them. There **Notaku**, in Tyr, sells a spellbook of each new wizard spell ([the mod's gear in the
+sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
+
 ## Contents
 
 - [Kalzith](#kalzith)
