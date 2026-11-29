@@ -106,6 +106,9 @@ Only the user's `SAVE01.SAV` came with each of these: its `CHARSAVE.GFF` and `DA
 - `temple-gate`: the same party at (744,1240) before Mikquetzl's temple gate (closed; the wheel on
   the wall right of it, at 813,1265, opens the door at 856,1368 instead). Mikquetzl stands inside at
   680,1112 (`whereis.py mikq`).
+- `warren-gate`: made on Dark Sun Recompiled, the party at (936,984) just through the Tari guard's
+  gate (1, 1, 1: "Gladiators? That changes things."; Yes, he goes ahead to the chief).
+  `route.py 1544 1064` walks on until the Warren Chief stops the party and talks.
 - `legcrusher-fountain-user`: the user's save "legcrusher fountain" (2026-11-11): the party at
   square (68,94) before the fountain; Legcrusher's fetching speech comes on loading (with the
   Loader's fountain branch: his lines, then a fight with him alone).

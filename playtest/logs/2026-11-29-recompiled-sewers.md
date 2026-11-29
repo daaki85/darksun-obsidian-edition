@@ -77,11 +77,29 @@ and clicks (saves `sewers-worshipper`, `temple-gate`). A save made on the progra
 - The walkthrough reaches Mikquetzl from the Tari guard's door east of the Warren Chief ("head
   southwest"), not through this gate: the next stretch.
 
+## The Tari guard and the Warren Chief
+
+- The guard's door north at (936,968): "Stop right there! Are you friend or enemy?", 1, 1, 1, then
+  Yes to "Do you want me to take you to the chief?": the gate opens and the guard is at the chief's
+  side; walking east, the chief stops the party and talks. The same lines on both (save
+  `warren-gate`, then the same keys in DOSBox: the dice logs' talk compared line by line).
+- "I would be glad to rescue your daughter" is not needed: "I'm not interested in your problems"
+  brings "No, I beg you ... Will you help?", and Yes gives "Each party member receives 500
+  experience points." (+275 each with the prime bonus) and "The low warrens are to the southeast".
+- **The Loader's talk log lost answers on the program**: "> What is your problem?" and the like
+  were missing, now and then, on recompiled only. The game flashes the chosen reply three times
+  (DS:1F0Ah holds its row), each a redraw of the screen: 27-40 ms in DOSBox, about 7 ms on the
+  program, and the log's passes, 20 ms and more apart, missed it. The stats thread, which looks
+  every millisecond, now notes each reply flashed and the next pass tells it before the answer
+  (both games). Checked live: every answer in order.
+- Left as it is: the flash itself is that short on the program (the redraws run at the machine's
+  speed, not an emulated 486's), so the player may not see the reply blink before the answer.
+
 ## Water
 
 None seen in the sewers' entry rooms or Churrr's (ROUTE.md's water list unchanged).
 
 ## Next
 
-Churrr's drain (the 500 cp ring), the Tari guard's door and the Warren Chief, then Mikquetzl and the
-bone crank, in both.
+Churrr's drain (the 500 cp ring), Mikquetzl (southwest of the guard's door) and the bone crank, in
+both.

@@ -2669,6 +2669,27 @@ class NewLinesTests(unittest.TestCase):
         log.lines(now=1.3)
         self.assertEqual(log.take_dialogue(), [])
 
+    def test_a_reply_flashed_between_two_passes(self):
+        # Dark Sun Recompiled flashes a reply for about 7 ms: only the stats thread's millisecond
+        # looks see it, and the next pass still tells it, each one once (the same row twice too).
+        log = make_game()
+        m = log.guest.mem
+        for n, text in enumerate((b"Yes", b"No")):
+            at = DS * 16 + game.REPLY_TEXTS + n * game.REPLY_SIZE
+            m[at:at + len(text) + 1] = text + b"\0"
+        m[DS * 16 + game.REPLY_CHOSEN] = 0xFF
+        log.lines(now=1.0)
+        log.take_dialogue()
+        for row in (1, 1):
+            m[DS * 16 + game.REPLY_CHOSEN] = row
+            log._answer_stats()
+            m[DS * 16 + game.REPLY_CHOSEN] = 0xFF
+            log._answer_stats()
+        log.lines(now=1.1)
+        self.assertEqual([d.chosen for d in log.take_dialogue()], ["No", "No"])
+        log.lines(now=1.2)
+        self.assertEqual(log.take_dialogue(), [])
+
     def test_no_hp_or_psp_news_while_a_game_loads(self):
         log = make_game()
         m = log.guest.mem
