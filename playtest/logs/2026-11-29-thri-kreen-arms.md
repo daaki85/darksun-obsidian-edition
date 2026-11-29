@@ -9,3 +9,9 @@ Wake of the Ravager was opened to CREATE CHARACTERS in DOSBox using the Loader�
 [Gladiator creation screen](../../reports/thri-kreen-portrait/ravager-creation.png)
 
 For each game, the Loader produced one identical repaired picture for the 16 thri-kreen class keys and the classless key. All other picture chunks matched the branch baseline byte for byte. The inventory-art and real-installation startup tests passed for both games.
+
+## Arm detail pass
+
+The second pass changes 257 opaque pixels inside the repaired arms. It carries the original repaint’s shoulder facets down to the elbow, gives the folded wrist a raised lip, and restores the small reflected light inside the rear claw. The 79 × 95 transparency mask matches the first repair exactly.
+
+The comparison sheet shows the four stages at native size and the same crop at 5×. Its bottom row compares two actual Ravager creation captures at 2×. In the new DOSBox run the revised painting matched the prepared game resource at (11, 13) in all three class states. Both games’ Loader outputs were also checked against the first repair. Only the 17 thri-kreen keys changed in each game.
