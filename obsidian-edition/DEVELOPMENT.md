@@ -454,7 +454,7 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `weaponchoice.py` | new characters' weapon kinds and starting weapon | [RULES: weapon specialization](DEVELOPMENT-RULES.md#weapon-specialization) |
 | `weaponpages.py` | the weapon window and the creation panel's lettering | [RULES: weapon specialization](DEVELOPMENT-RULES.md#weapon-specialization) |
 | `startgear.py` | new characters' starting gear filled out | [RULES: fuller starting gear](DEVELOPMENT-RULES.md#fuller-starting-gear) |
-| `defaultparty.py` | the game's own party made ready for the rules | [RULES: the game's own party](DEVELOPMENT-RULES.md#the-games-own-party) |
+| `defaultparty.py` | the games' own parties made ready for the rules (Shattered Lands' four, and the sequel's: `RAV_PARTY`) | [RULES: the game's own party](DEVELOPMENT-RULES.md#the-games-own-party) |
 | `rollstore.py` | STORE and RECALL on the creation screen | [RULES: STORE and RECALL](DEVELOPMENT-RULES.md#store-and-recall-on-the-creation-screen) |
 | `prices.py` | the leader's CHA and shop prices | [RULES: CHA at shops](DEVELOPMENT-RULES.md#the-leaders-cha-at-shops) |
 | `buyback.py` | magical items sold kept, to buy back | [RULES: buying back](DEVELOPMENT-RULES.md#buying-back-magical-items) |

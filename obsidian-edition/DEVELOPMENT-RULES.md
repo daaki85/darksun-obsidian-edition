@@ -587,7 +587,8 @@ so only the years the clock passes while the Loader watches are counted: a year 
 Loader not running, or inside one jump of the clock of more than `NATURAL_JUMP` (2 days), is lost.
 None is counted twice: the age is saved with the sheet (seen: saved and loaded again, the four ages
 came back the same, and the dice log gave none again), and a load's first look only records. Dead is the sequel's status 7 (`RAV_DEAD_STATUS`, bound to `kalzith.DEAD_STATUS`
-by `apply_layout`). DSCLOG2's `PROBE_CHAR` writes `AGE: 23` between SP and STR (`AGE_Y` 2Dh) from the
+by `apply_layout`). DSCLOG2's `PROBE_CHAR` writes `AGE: 23` between SP and STR (`AGE_Y` 2Bh, SL's `AGE_INV_Y`: the sequel draws
+STR..CHR at SL's rows) from the
 sheet and the races' bases (`age_bases`), with RULE_HI_AGING. Restore Youth, the mod's spell in the sequel
 (`ravspells.RESTORE_YOUTH`), takes its years back as in SL (the dice log's `aging.restore`;
 `tests/test_ravlog.py`). DSCLOG2 keeps no `STATS_AGE`: the Characters tab reads the age, its category and the
@@ -2063,6 +2064,25 @@ halved in daylight (`kits.not_halved_by_sun`, as an Assassin's and a Military
 Scout's). The Effects screen's lines are `OWN_LINES` (after the kits', in
 `EF_LINES_OF`); the Characters tab's `GameData.kit` adds `kits.OWN_FEATURES`.
 Verified in play (no log kept).
+
+**The sequel's own party** ([in RAVAGER](RAVAGER.md#the-sequels-own-party)). `defaultparty.RAV_PARTY` knows
+Gerakis, Thy'rokh, Terrannus and Ar'Anda by name, race and classes together (`rav_who`), and the dice log's
+`own_party` pass (`RavDiceLog._party_pass`) fits them, the bytes it writes made writable for the pass
+(`rav_ranges`). With weapon specialization or kits on, `rav_ready` does a member once, by what its sheet lacks
+(so a game saved before, too): its weapon kinds where the spec bytes are empty (`game.respecced`), and, where
+the kit byte is 0 or open, Terrannus's Crusader and `kits.OWN_BIT`, the mark of a feature of its own
+(`kits.own_features`: Gerakis's Wild Fighting as in SL; Thy'rokh, a thri-kreen with no psionicist class, a
+Grove Warden's AC by his druid level, `kits.own_warden_level`, DSCLOG2's `OWN_DRUID`; Ar'Anda, an elf with no
+druid class, the Shadow-walker's hiding and casting in light armour, `kits.own_light_cast`, DSCLOG2's
+`OWN_LIGHT`; Terrannus the bit alone, the Loader's mark that it made him ready). A member done so has its spell
+slots left made the most the rules give (`rav_fill_slots`): the sequel's opening data has some spent, where
+SL's game fills its party's as it begins (SL's `_add_slots` adds only what a kit just given adds). The Effects
+screen's lines are DSCLOG2's `EF_OWN_LINES`. Whatever the rules, `rav_hands_due` looks once each time a game is
+begun or loaded, out of a fight, for a shield in a member's weapon hand (the game starts Terrannus with his
+Shield +1 there and his Longsword +1 in the left), and `rav_hands` swaps them (`startgear.weapon_hand`).
+`tests/test_defaultparty.py` (`SequelPartyTests`). Played: [the hands and the Effects
+lines](../playtest/logs/2026-11-28-ravager-own-party-hands.md), [the
+slots](../playtest/logs/2026-11-29-ravager-use-slots-start.md).
 
 ## The leader's CHA at shops
 

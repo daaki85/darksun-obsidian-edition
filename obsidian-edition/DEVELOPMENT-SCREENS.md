@@ -698,7 +698,9 @@ shifted 4, the level; 0 the heading), "|" between them. The numbers are
 `game.spell_slots`: the slots left from the game's own counts, and the most
 with WIS's bonus (`max_spell_slots`), at the levels the class levels reach
 without WIS (the game gives WIS's bonus slots at levels the class can't cast
-yet too). They are the Characters tab's.
+yet too), with the kit's rule or without it (`kit=False`: a Crusader's one fewer
+leaves a 7th-level cleric no 4th-level slot of the class's own, but WIS's is cast
+there, so the level keeps its line). They are the Characters tab's.
 
 ## Detonate's blast on an item
 

@@ -1711,7 +1711,9 @@ of its own (`inventoryart.picture_id`: `FIRST` + the figure x 256 + a bit for ea
 inventory the selected member's (`INVENTORY_FIGURE`), both read from the copy by `INVENTORY_LOAD`. In Wake of the Ravager the same pictures
 (`inventoryart.rav_chunks`, in the sequel's stable colours) are read by DSCLOG2's `INV_FIGURE` and
 `INV_LOAD`; with no class picked its creation screen asks for the class-less key (`CR_KEY`), which holds
-Shattered Lands' stock painting of the figure, as Shattered Lands shows (#371).
+Shattered Lands' stock painting of the figure, as Shattered Lands shows (#371). The thri-kreen's class-less key
+is its one painting in both games (`inventoryart.KREEN`; Shattered Lands' `CREATION_PORTRAIT` fell back to the
+stock figure there, another pose, so the picture changed as a class was picked or dropped).
 
 ## Elves and half-elves
 
