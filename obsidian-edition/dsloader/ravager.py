@@ -2070,12 +2070,17 @@ def mod_types_table(types: bytes) -> bytes:
 # box's two loads of the picture, 9A6A4h and 9A6E6h, load the copy); the inventory and the ground keep the
 # picture as it is. BOX_TALL: the pictures of the item records (kind 1) whose type has dice (+9) in the
 # Loader's copy of OBJEX.GFF of 2026-11-29 (the game's, the mod's own and those made from Shattered Lands'),
-# any of them that came out 16 or less copied as it is; DSCLOG2's box_tall has the same numbers.
+# any of them that came out 16 or less copied as it is; and since 2026-11-29 (Daaki: every item's picture small
+# enough for the box's three rows) every other carried item's taller than 16 (an item of a type whose flags, +4,
+# have no 20h: not scenery), the four quarterstaffs' 18 (2240, 2315, 2317, 2324) among them. DSCLOG2's
+# rbox_tall has the same numbers.
 BOX_DONE = "box_pictures"
 BOX_SMALL = 4100  # (BOX_TALL[i]'s copy is BOX_SMALL + i: numbers no picture of the sequel's has, 3993-8432 free)
 BOX_TALL = (1050, 2036, 2075, 2078, 2087, 2236, 2238, 2239, 2308, 2312, 2313, 2314, 2320, 2321, 2322, 2323,
             2325, 2326, 3531, 3734, 3898, 3899, 3900, 3901, 3923, 3931, 3992, 19903, 19904, 19906, 22496, 22498,
-            22510, 22512, 22570, 22572, 22670, 22674, 22676)
+            22510, 22512, 22570, 22572, 22670, 22674, 22676,
+            533, 703, 744, 809, 813, 817, 1047, 1049, 1480, 1483, 1744, 1746, 1749, 2211, 2240, 2315, 2317, 2324,
+            2443, 3108, 3448, 3692, 3743, 3895)
 
 
 def box_copies(chunks: gff.Chunks) -> gff.Chunks:

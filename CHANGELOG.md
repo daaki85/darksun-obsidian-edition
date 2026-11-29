@@ -79,7 +79,9 @@ though the game casts there: such a level now has its line, in both games. Playe
 of the Ravager a tall weapon picture (the gythkas, the two-handed weapons) pushed the box's text down a row, so a line
 like the Bone +1 Gythka's `2D4+1/1D10+1` sat on INFO's row and ran into it (Daaki's find). The sequel's box now shows
 those pictures 16 pixels at most, as Shattered Lands' does (DSCLOG2's `BOX_PICS`, the copies in the Loader's
-OBJEX.GFF), so the line has its own row again. And in both games a dice line that still lands on INFO's row and
+OBJEX.GFF), so the line has its own row again. And in both games every item one carries now gets the small
+picture when its own is taller than 16, not only weapons (Daaki: always room for the box's three rows): ten more
+in Shattered Lands (a Genie Bottle among them) and 24 in the sequel (its quarterstaffs among them). And in both games a dice line that still lands on INFO's row and
 would reach the button shows only the weapon's own dice (`2D4+1`), as the stock game's box
 (DSCLOG's and DSCLOG2's `SIZE_PRE` now make the line before the game draws it; `SIZE_LINE`'s redraw is gone).
 Played in both games (playtest/logs/2026-11-29-item-box-dice.md).

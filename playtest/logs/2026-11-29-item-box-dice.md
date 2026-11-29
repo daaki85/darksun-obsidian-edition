@@ -44,6 +44,22 @@ OBJEX2.GFF held the 39 copies (BMP 4100-4138).
 
 ![Shattered Lands' box: Kreenfang as before; with a tall picture, the short line](img/2026-11-29-sl-item-box.png)
 
+## Every carried item's picture (Daaki's ask)
+
+Daaki: make sure every icon is small enough for the box's three rows. The lists had only weapons. A scan of the
+Loader's copies for every item of a type not scenery (Shattered Lands' types with 20h in +08h, read from the
+running game's table: 23, 51, 53, 61, 67, 91, 92, 95, 100, 103, 108, 114; the sequel's +4) found ten more pictures
+taller than 16 in Shattered Lands and 24 in the sequel (the four quarterstaffs' 18 among them, missed by the
+weapon scan). Both added; tests now check every carried item (`test_every_tall_weapon_icon_in_box_tall`, the
+sequel's `test_every_tall_item_icon_in_box_tall`, with the game files).
+
+![A Genie Bottle in Shattered Lands, a Quarterstaff in the sequel, both 18 high, both framed](img/2026-11-29-every-item-small.png)
+
+- Shattered Lands (`pens-after-arena`, `giveobj.py 0 31`, the Genie Bottle, picture 2139, 18 high): framed, the
+  name from row 28.
+- The sequel (`ravager-roost`, `ravsetitem.py 13 632`, a Quarterstaff +1, picture 2315, 18 high): framed, the
+  three rows from 28, INFO clear.
+
 ## Water
 
 No new area visited.

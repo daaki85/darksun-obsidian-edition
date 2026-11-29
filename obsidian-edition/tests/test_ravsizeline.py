@@ -152,7 +152,8 @@ class SizeLineTests(unittest.TestCase):
         self.assertEqual(self.box_pic(False, 7, 2314), ravager.BOX_SMALL + gythka)
         self.assertEqual(self.box_pic(True, 2210, 2314), 2210)
         self.assertEqual(self.box_pic(False, 2314, 2210), 2210)
-        self.assertEqual(self.box_pic(True, 22676, 0), ravager.BOX_SMALL + len(ravager.BOX_TALL) - 1)
+        self.assertEqual(self.box_pic(True, 3895, 0), ravager.BOX_SMALL + len(ravager.BOX_TALL) - 1)
+        self.assertEqual(self.box_pic(True, 2240, 0), ravager.BOX_SMALL + ravager.BOX_TALL.index(2240))  # (a quarterstaff)
         self.assertEqual(self.box_pic(True, -2, 0), 0xFFFFFFFE)  # (movsx, as the game's)
 
     def test_box_tall_table(self):

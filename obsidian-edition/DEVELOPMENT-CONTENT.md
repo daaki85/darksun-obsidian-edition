@@ -1037,8 +1037,9 @@ use any dagger, as its sphere allows; the Loader's item names
 (`dsloader/names.py`) are entries it adds after the game's 322 (the game puts
 the item type's material before the name when it shows one); and the icons are
 objects in the Loader's copy of `SEGOBJEX.GFF` (`dsloader/icons.py`), which DSCLOG has the game open instead of its own (its `INT 21h` hook). The copy also
-has, for the item box alone, a copy of each weapon picture taller than 16 drawn
-16 at most (`icons.BOX_TALL`, `BOX_SMALL` on, 2900-2952; `icons.fit_box`): the box
+has, for the item box alone, a copy of each carried item's picture taller than 16 drawn
+16 at most (`icons.BOX_TALL`, `BOX_SMALL` on, 2900-2966; `icons.fit_box`; weapons' at
+first, every carried thing's since 2026-11-29: a type not in `icons.SCENERY_TYPES`): the box
 draws a picture of 16 or less in a frame with its text from 28 down, a bigger one
 bare with its text from its height + 12 down (8BBE4h), so at the Polearm's own 36
 its lines ran out of the box and at the gythka's 22 its last row (`Hit -1`, a
@@ -1049,7 +1050,8 @@ object's icon, which it then keeps in the item as it is). Wake of the Ravager's 
 the same (99F3Ah), and its gythkas (23), two-handed weapons and the like put a weapon's
 damage line on the row its INFO button shares, where the line ran into it (2026-11-29):
 DSCLOG2's `BOX_PICS` (site 255, both places: 9A6A4h and 9A6E6h) loads the copies the
-Loader adds to its OBJEX.GFF (`ravager.BOX_TALL`, `BOX_SMALL` on, 4100-4138:
+Loader adds to its OBJEX.GFF (`ravager.BOX_TALL`, every carried item's picture taller than 16,
+a type whose flags have no 20h; `BOX_SMALL` on, 4100-4162:
 `ravager.box_copies`, from the sequel's PLNR pictures too). The inventory and the
 ground draw the game's own (a dropped item lies there with its icon; the weapon
 specs' picker draws the Polearm 22 pixels, `weaponpages.POLEARM_FIT`). Its icons of the game's
