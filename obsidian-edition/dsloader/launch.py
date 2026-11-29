@@ -134,6 +134,19 @@ def recompiled_program(settings: Optional[dict] = None) -> Optional[str]:
     return found_recompiled_program()
 
 
+# the recompiled program the command line named for this start (--recompiled): started whatever
+# engine the Options tab chose, as Dark Sun Recompiled's picker asks when it hands the mod to the Loader
+RECOMPILED_NOW: Optional[str] = None
+
+
+def recompiled_now(settings: dict) -> Optional[str]:
+    """The recompiled program this start uses: the one the command line named, else the one found
+    or remembered unless DOSBox-X is chosen on the Options tab; None for DOSBox."""
+    if RECOMPILED_NOW is not None:
+        return RECOMPILED_NOW
+    return None if dosboxx.chosen(settings) == dosboxx.DOSBOX_X else recompiled_program(settings)
+
+
 def recompiled_has_sequel(program: str) -> bool:
     """Whether the recompiled PROGRAM has Wake of the Ravager with the mod built in (its memory
     image build/ds2o beside it, as its zip has it; darksun-recompiled's tools/build_mod.sh ... ravager).
@@ -1380,7 +1393,7 @@ def _launch_wotr(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optio
     del LEFT_OUT[:]  # (Shattered Lands' last start's: not this game's, so not said again after it, 2026-11-26)
     # (the recompiled program as for Shattered Lands: after DOSBox-X chosen, before DOSBox-X found;
     # only one with the sequel's mod built in)
-    program = None if dosboxx.chosen(settings) == dosboxx.DOSBOX_X else recompiled_program(settings)
+    program = recompiled_now(settings)
     if program is not None and recompiled_has_sequel(program):
         return _launch_wotr_recompiled(game_dir, settings, program)
     if dosboxx.engine(settings) == dosboxx.DOSBOX_X:
@@ -1489,9 +1502,9 @@ def _launch(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optional[s
     STARTED_ENGINE, STARTED_DOSBOX_X, MEMORY_FILE = dosboxx.GOG, None, None
     if ravager.is_wotr_dir(game_dir):
         return _launch_wotr(game_dir, settings)
-    if dosboxx.chosen(settings) == dosboxx.DOSBOX_X:  # (chosen on the Options tab: before the recompiled
-        return _launch_dosbox_x(game_dir, settings)    #   program found beside the mod, a choice made there)
-    program = recompiled_program(settings)
+    program = recompiled_now(settings)  # (DOSBox-X chosen on the Options tab: before the recompiled program
+    if program is None and dosboxx.chosen(settings) == dosboxx.DOSBOX_X:  # found beside the mod, not one named)
+        return _launch_dosbox_x(game_dir, settings)
     if program is None and dosboxx.engine(settings) == dosboxx.DOSBOX_X:  # (the default, with one found)
         return _launch_dosbox_x(game_dir, settings)
     if program is not None:
