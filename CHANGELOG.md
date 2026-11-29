@@ -59,10 +59,41 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Entries missing from this section until now** (merged 2026-11-29 with no entry), each in short:
+- **Fixed: nine bugs of the original games, found from Shattered Lands Enhanced's list** (#395, #401;
+  `reports/enhanced-kept-bugs-2026-11-29.md`). In both games: after a free attack the game looked up another
+  creature's turn; a halfling never got AD&D's +1 to hit with a sling or a thrown weapon; a creature sent to someone
+  measured its way to the wrong square; a talk menu of more than one page paged on from where the last one stopped;
+  a spell's area was laid out with a gap at each square where a creature stood; View Character's EXP label lost its
+  space. In Shattered Lands alone (the sequel's program has them right): Extra Hit Points' renewals looked in
+  another effect's record; a monster could get a thri-kreen's paralysing bite by chance; the six recent spells'
+  panel greyed a psionic power by the wrong number. GAME-BUGS.md has a row for each, and the patch notes their
+  lines. #401 also lists the game's bugs left alone (DEVELOPMENT-INTERNALS.md), with the rule to fix one before a
+  change that could reach it.
+- **Fixed: the Dialogue tab keeps every reply on Dark Sun Recompiled** (#390, both games). The game flashes a chosen
+  reply for about 7 ms on the recompiled program (27 to 40 ms in DOSBox), and the log's passes, 20 ms and more
+  apart, missed many; the stats thread's millisecond look now notes each reply flashed. **Dev:** Shattered Lands
+  played on the recompiled program from the sewers to Mikquetzl's temple, and its saves
+  (playtest/logs/2026-11-29-recompiled-sewers.md).
+- **Changed: the thri-kreen keeps its one painting on the creation screen with no class picked** (#397, both games).
+  It was the stock figure there, so a female thri-kreen changed pose as a class was picked or dropped.
+- **Fixed: the thri-kreen's painting has its two folded arms again** (#405, Codex's repair, both games): both right
+  forearms had been joined at the upper arm's elbow (playtest/logs/2026-11-29-thri-kreen-arms.md,
+  `reports/thri-kreen-portrait/`).
+- **Dev: the sequel's last eight Shattered Lands engine fixes checked** (#388): Bless and Aid in melee, the
+  archer's pointer after a kill, an arrow at a turned back, the roster's DELETE with the list scrolled and Absorb
+  Disease played; the walls were played before, Slay Living's record was read and Negative Plane Protection is held
+  by two emulated tests. GAME-BUGS.md's column for the sequel says which
+  (playtest/logs/2026-11-29-ravager-unplayed-fixes.md).
+- **Dev: the tests run in CI with both games' files** (#410): the tests workflow's `game-files` job on Linux, once
+  the `INSTALL_FILES_TOKEN` secret is set. **The online manual's workflow builds and deploys in two jobs** (#408),
+  so the deploy finds the site just uploaded.
+- **Dev: the trailer's tools and cuts** (#394, #396, #400, #406, #409; `playtest/trailer/`).
+
 **Changed: the sequel's bracers are Bracers of Defense** (branch `claude/leather-bracers`). The owner's calls
 (2026-11-29): Wake of the Ravager's Bracers +1 and +3 are the mod's Bracers of Defense AC 4 and AC 2 (not armour,
 every class, BRACERS/DEFNS+6 and +8), so they match Shattered Lands' and aren't outclassed by them; the Armorer and
-the Salesperson sell Bracers of Defense AC 8 in place of the plain leather bracers, and the plain pairs its people
+a Salesperson sell Bracers of Defense AC 8 in place of the plain leather bracers, and the plain pairs its people
 carry (the Runner, VA Members, a Guard) are Bracers of Defense AC 9. In Shattered Lands Kalzith wears and sells the
 AC 8 pair. Every pair is priced as the *Dungeon Master's Guide* has them, 3,000 a point of AC (was 5,000). New
 pictures: the AC 8 pair's laced leather cuffs and the AC 9 pair's plain hide bands, both shimmering green. A saved sequel game's Armorer and
@@ -103,7 +134,7 @@ playtest/logs/2026-11-29-ravager-thief-column.md).
 
 **Helmine gives a Net +1** (branch `claude/helmine-net`). Wake of the Ravager's only Nets +1 were the two Helmine
 carries, and no script gave one, so the player never had one. The owner chose (2026-11-29) that freeing her in the
-air drakes' nest gives one of them with the Stalker Cloak: her talk (GPL 3) now takes one net from her, makes it
+air drakes' nest gives one of them with the Stalkercloak: her talk (GPL 3) now takes one net from her, makes it
 and hands it over the way it hands over the cloak (`ravscripts` `helmine_net`, a detour after the cloak's hand-over).
 Played through the game's own interpreter (playtest/logs/2026-11-29-helmine-net.md): the cloak and the Net +1
 arrive in the active member's pack.
