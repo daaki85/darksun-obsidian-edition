@@ -59,6 +59,15 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the documentation audit, round five** (branch `claude/docs-audit-round-five`; report
+`reports/docs-review-2026-11-29-round-five.md`). The patch notes no longer say the Wanderer's half damage and
+the sequel's worn gear are still to come; the glow colours are one Graphics line, not three sequel ones; KITS'
+sequel table no longer explains "in part" and "not yet" (every kit is whole there). The Loader's text: the
+sequel's start line in the dice log points to RAVAGER.md (it named FEATURES' stub), the Options tab's Wake of
+the Ravager line says Play Wake of the Ravager needs it, and the patch notes' page footer names DOSBox-X and the
+sequel. The README gains the sequel among what the mod does and the online manual; DEVELOPMENT says how the
+online manual is published; RAVAGER's convert-back command is typed as the README's (`py -3-64`).
+
 **Docs: the online manual from `obsidian-edition`, and the sequel's items as deep as Shattered Lands'** (branch
 `claude/ravager-items-creatures-manual`). The online manual was built from `main` (26 November: no Wake of the
 Ravager page, items or creatures); `.github/workflows/pages.yml` now publishes it from `obsidian-edition` on every

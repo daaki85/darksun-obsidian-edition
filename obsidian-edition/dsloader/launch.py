@@ -1350,7 +1350,7 @@ LAST_SETTINGS: Optional[dict] = None
 
 
 RAVAGER_NO_LOG = ("Wake of the Ravager runs with the mod's fixes, rules and in-game additions ported to it "
-                  "(FEATURES.md: Taking the party to Wake of the Ravager)")
+                  "(the manual's Wake of the Ravager page, RAVAGER.md)")
 
 
 def _prepare_wotr(game_dir: str, settings: dict) -> None:

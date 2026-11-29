@@ -144,12 +144,9 @@ weapon less the enemy's AC as it counts against this attacker. Each weapon is na
 differ, and both numbers are given where the swing may come from behind.
 
 **Under the pointer.** On a party member's turn, rest the game's pointer on an enemy and the same
-number floats over it, as "Miss" does: `12+ (45%)`. It goes when the pointer leaves the enemy or
-the turn passes. A label is narrow, so it gives one weapon, the one a click would swing first:
-next to the enemy the first weapon in hand; farther off the walk-up's with the walk arrow and the
-shot's with the attack pointer. With the look pointer (the eye) nothing shows: a click there only
-looks. Tab's choice is left alone: the pointer changes neither the ring nor the combat log's
-header.
+number floats over it, as "Miss" does: `12+ (45%)`, for the one weapon a click there would swing
+first. Tab's choice is left alone. Which weapon, from behind and what the number can't know: [the
+player's guide](PLAYER-GUIDE.md#the-chance-shown-before-the-swing).
 
 ![Jenna's turn, the pointer on the Arena Guard beside the party: "13+ (40%)" floats over the guard](docs/hit-chance-hover.png)
 

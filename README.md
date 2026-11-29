@@ -37,7 +37,8 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
   change with none
 - [The patch notes](PATCH-NOTES.md): what the mod adds and changes from the original game, in one
   page to share
-- The manual: these pages as web pages, in the release's `manual` folder (open
+- The manual: these pages as web pages, [online](https://daaki85.github.io/darksun-obsidian-edition/)
+  (kept up with the work in progress) and in the release's `manual` folder (open
   `manual/index.html`, or press the Loader's **Help** button)
 - For developers, [the development notes](obsidian-edition/DEVELOPMENT.md) and the
   [changelog](CHANGELOG.md)
