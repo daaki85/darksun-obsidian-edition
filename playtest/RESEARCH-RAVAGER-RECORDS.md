@@ -477,6 +477,17 @@ casts preserver spells by thief level (its slots: SHINOBI_MAGE, site 190, the ki
     handler, the window takes it at once (PAGE_MOUSE).
   - The window keeps its chosen row (load+3C4Ch) when it shuts: the page-back sets it to 0 with the letter, or
     the window opens on page 1 with an empty row chosen.
+- **The page buttons, as Shattered Lands'** (2026-11-29, logs/2026-11-29-ravager-page-buttons.md): the sequel's
+  save and load window **is** in its RESOURCE.GFF, as **WIND 18500** (SL's 3009 renumbered: the same 14 items at
+  the same places; title 18300, SAVE/LOAD 18301, EXIT 18302, rows 18304-18313, name box 18400), its buttons'
+  pictures in a field of their own (BUTN +60h: EXIT's is ICON 18109, the carved EXIT in the packed form, pixel for
+  pixel SL's 80Ah in the sequel's colours). WIND 18501 (a title at 110, DELETE 18303 and scroll arrows 10314/10315)
+  is another window. The routine's button branch (7DD38h: `[BP+8]` the button, its table at the overlay's CS:D14h,
+  the overlay's CS at file 7D300h) leaves an unknown one by `jmp 7E008h` at 7DD51h (site 238 too; `[BP+6]` 2 a
+  button, 6 a key); its key table (CS:D48h, 7E048h) is Esc, Enter, Up, Down, Enter going to LOAD/SAVE (7DE21h).
+  Played: PAGE 1-4 and QUICK under EXIT in both windows, the page shown greyed, an empty QUICK with LOAD greyed and
+  Enter doing nothing there, PgDn in the save window on to QUICK, a save on PAGE 2 (SAVB01.SAV) and F2 opening on
+  PAGE 2, Enter loading it, F5 twice and F9 on QUICK with the newest chosen, F1 after it back on PAGE 2.
 - **Played** (the log): F5, F9 and the autosave after a won fight in the sequel, GREQ 101-103 and 106 written,
   a quick load through site 84 with GREQ 102's limits; F5 with the dice log stopped the game's SOUND EFFECTS
   ON. **DOSBox caches a mounted folder's listing**: a save written into the folder by the Loader from outside

@@ -1486,17 +1486,22 @@ the last three stay as they are. The routine and its clicks are the game's: only
 
 ([In the features page](FEATURES.md#more-saves).)
 
-**In the sequel** (DSCLOG2's MORE SAVES): the same letters in the same two names (DS:2088h, 20B9h), the keys
-alone (its RESOURCE.GFF has no PAGE buttons to copy). Site 238 takes the window routine's way out for a key
-it has no use for (7DABCh): PgUp and PgDn change the letter and run the window's own routines, as DSCLOG
-does (search the folder, draw the ten rows, choose the first row, its name below), then draw the page's
-name and "PGUP PGDN" under EXIT. Site 216 draws them as the window opens (in place of the `add sp,4` after
-the opening routine draws the window: the far call before it is fixed up as the overlay loads). Site 239
-gives each page's GREQ chunks their own numbers (B 200 + the slot, C 300, D 400, QUICK 100), and the load's
-GREQ read (site 84) takes the same base. A left press on the label's PGUP or PGDN, with the window up, is
-taken in DSCLOG2's mouse handler (PAGE_MOUSE) and posted to the game as that key, through the routine its own
-keyboard handler posts keys with (3464:0230), so PAGE_KEY turns the page as for the key. The map's first pass after a window shuts puts the game's page and
-its first row back, so every window opens on page 1.
+**In the sequel** (DSCLOG2's MORE SAVES): the same letters in the same two names (DS:2088h, 20B9h) and the
+same buttons. The sequel's save and load window is WIND 18500 (Shattered Lands' 3009, the same items at the same
+places), its EXIT button 18302 with picture 18109 (the same drawing in the sequel's colours, in its packed form):
+`savepages.rav_chunks` puts PAGE 1 to PAGE 4 and QUICK (478Ah to 478Eh) in the Loader's copy of RESOURCE.GFF,
+made after ravui from the EXIT the copy then shows (Shattered Lands' with the interface on), their colours read off
+that picture (`savepages.SAMPLES`). Site 238 takes both of the window routine's ways out for what it has no use
+for: a key (7DABCh) and a button (7DD51h; the routine's `[BP+6]` says which, 6 or 2). PgUp, PgDn and the buttons
+change the letter and run the window's own routines, as DSCLOG does (search the folder, draw the ten rows, choose
+a row, its name below), then set the buttons' states (PAGE_BUTTONS: the page shown out of use, and LOAD while the
+row chosen has no save) and draw the window again. Enter is out of the window's key table (7E04Ah: Esc, Enter, Up,
+Down), so it comes to site 238 too: on to LOAD (7DE21h) unless the load window's row chosen has no save. Site 216
+sets the states as the window opens (in place of the `add sp,4` after the opening routine draws the window: the
+far call before it is fixed up as the overlay loads). Site 239 gives each page's GREQ chunks their own numbers (B
+200 + the slot, C 300, D 400, QUICK 100), and the load's GREQ read (site 84) takes the same base. The map's first
+pass with no window up notes the page of 1 to 4 shown and puts QUICK back to it, so a window opens on the page of
+1 to 4 shown last, as in Shattered Lands (where the Loader does it).
 
 How: the save names the game searches the folder for and writes a save to
 (`SAVE??.SAV`, `SAVE%.2d.SAV`) are two strings in its memory; DSCLOG changes

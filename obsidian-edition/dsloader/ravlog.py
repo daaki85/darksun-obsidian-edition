@@ -1364,7 +1364,8 @@ def region_short(region: Optional[int]) -> str:
 # sequel's addresses: the map's screen word (DS:0DABh, SL's 0BC9h), the save path (44F2h, SL's 4B81h, the
 # Loader's "path" patch), the page letter in "SAVE??.SAV" and "SAVE%.2d.SAV" (DS:2085h + 3, 20B6h + 3), the
 # save window's chosen row (its data 2F8h, the load + 3C4Ch: the word at 0; SL's 388h:4E4h). The sequel has
-# no camp the F9 key breaks (its rests are at fire rings and inns, the party not on the map), and one page.
+# no camp the F9 key breaks (its rests are at fire rings and inns, the party not on the map); its pages are
+# DSCLOG2's MORE SAVES (the page put back by DSCLOG2 itself: page_back False, kept_pages unused).
 # An autosave's name at most 28 letters ("Auto Day 1, 00:06 fight"; the sequel's LOAD window cut "Auto - Day 1,
 # 00:06 - after a fight" at 29 in its name field, and the row ran past its edge at 32)
 # The page goes back to the game's E by DSCLOG2 itself (SAVE_TICK), not by the Loader (page_back False): the

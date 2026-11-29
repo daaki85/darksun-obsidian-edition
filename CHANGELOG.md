@@ -59,6 +59,7 @@ Releases, newest first (2.12.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: Wake of the Ravager's save and load pages as Shattered Lands'** (branch `claude/ravager-page-buttons`). The sequel's save and load window has Shattered Lands' PAGE 1 to PAGE 4 and QUICK buttons under EXIT (made from its EXIT in its own window, WIND 18500), the page shown greyed, in place of the "PAGE 2 / PGUP PGDN" label that overlapped the window's edge. As in Shattered Lands, a button shows its page even when empty (LOAD greyed), Enter does nothing on a row with no save, the save window can go on to QUICK, and the window opens on the page of 1 to 4 shown last. DSCLOG2's site 238 takes the clicks too; its label and mouse code are gone (16 bytes freed) (`playtest/logs/2026-11-29-ravager-page-buttons.md`).
 **Changed** (branch `claude/squares-hidden-default`). The squares in reach start hidden: R in a fight shows them,
 and R again hides them, as before; the choice is still remembered (settings.json's `squares_shown`, now false
 when missing). The same in both games, in DOSBox and on the recompiled program (one Loader setting). The
