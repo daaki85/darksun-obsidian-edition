@@ -1643,6 +1643,11 @@ For an outfit review with the loader detached, stage the walking and fighting ch
   glow's hue that change. In `fountain-user`, items written with `setitem.py` before the ambush's
   speech is clicked are in hand for the fight: Jenna (member 1; her slot-10 weapon at the
   inventory's 173,92, her chest at 173,70), Seneca (member 3: the 4th portrait, 22,160).
+  Twelve icons side by side (logs/2026-11-29-named-icons-review.md): Jenna's backpack items are 118, 26,
+  105, 107, 106, 121, 122, 120, 117, 116, 22, 23 (cells column by column from 195,26); write them with `setitem.py`
+  ITEM rec=HEX (records from `worldgear`), then a plain `xdotool key i` (`key --window` never reaches the game) and
+  her portrait (20,62). With twelve writes the ambush starts first (about 15 s after loading): I still opens
+  the inventory in the fight and the portraits still switch, so the look works either way.
 - **A shimmer across many items at once** (logs/2026-11-29-magic-glows.md): a burst of grabs (`ravburst.sh`, or
   any numbered `$WORK/burst/NAME-N.png`) read with `cellshimmer.py NAME`: each 40-pixel cell that changes, with
   the changing pixels' mean colour (blue, violet, green or fire tells the run). The inventory draws a picture once:
