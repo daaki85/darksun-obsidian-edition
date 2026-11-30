@@ -1940,13 +1940,21 @@ def mod_type(sl_type: int) -> int:
 # air cleric's, the staff sling a water cleric's and no preserver's, the polearm no fighter's or ranger's (so a
 # Myrmidon, whose second weapon spec is the polearm, could use none: the kit sweep, 2026-11-28), the stone dagger
 # no air cleric's or druid's (so an air cleric's starting obsidian dagger was refused). The kit thread's list,
-# then the rest compared by kind and material against SL's (2026-11-29). Those with no plain type of SL's of the
-# same kind and material keep SSI's: the wooden long sword (16), the obsidian mace (74), the crystal sword (35);
-# and the sequel's own named blades (Flameblade 47, Magma blade 69). Those already as SL's (the metal long sword 97,
+# then the rest compared by kind and material against SL's (2026-11-29). Bloodletter (13), the Promere Hammer (81),
+# Jasmine (68) and the Crystal Sword (35) kept SSI's lists till the user's ask of 2026-11-30 ("fix them first"):
+# now SL's metal long sword's, metal mace's and obsidian two-handed sword's. The wooden long sword (16, Agafari
+# Sage) has no SL type of its kind and material: SL's rule by material, its plain wooden melee weapons' classes
+# (the club's 177Ah) less the psionicist (no long sword is a psionicist's), so an earth or water cleric's as wood
+# is. The obsidian mace (74) keeps SSI's, as the spells' named blades (Flameblade 47, Magma blade 69): a mace
+# never magic, and the spells' own weapons. Those already as SL's (the metal long sword 97,
 # the club, pick, quarterstaff, chatkcha, bow and sling) aren't listed. Set, not or-ed: a class SL's type refuses is
 # refused in the sequel too. test_ravfirstweapon checks each against SL's own file.
 SL_CLASSES = {
     37: 0x1FF3, 72: 0x1FF7, 99: 0x1FF3,  # the stone, obsidian and metal daggers (SL's 33, 17, 124)
+    13: 0x1672,  # Bloodletter, a metal long sword (SL's 47)
+    16: 0x167A,  # the wooden long sword, Agafari Sage (SL has none: its wooden melee weapons' classes, no psionicist)
+    81: 0x1672, 68: 0x1672,  # the Promere Hammer and Jasmine, metal maces (SL's 125)
+    35: 0x166E,  # the Crystal Sword, an obsidian two-handed sword (SL's 148)
     73: 0x167E,  # the obsidian long sword (SL's 45)
     67: 0x167A,  # the bone mace (SL's 20)
     8: 0x177A, 48: 0x177E,  # the metal and obsidian axes (SL's 22, 121)
