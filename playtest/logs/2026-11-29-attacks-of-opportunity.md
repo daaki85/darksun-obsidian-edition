@@ -161,3 +161,7 @@ built fix plays right. The guide's start step now says to run nasm first.
   said NO PATH FROM HERE: Tab + Return is the way to attack there. Whether an emptied held list makes a sequel
   character punch is not known (those two tries never reached the attack).
 - No shot in the sequel (no one in this party shoots).
+- 2026-11-30, rebased on #429, #430, #438 and the rest: sites 108 and 109 were taken (EF_ICON, PSP_HOVER), so the
+  sequel's AOO_SHOT moved to site 119. Played again: Terrannus beside Thug#26, hand weapons' slots 255, Tab + Return:
+  "Terrannus#1 fights bare-handed in Thug#26's reach: an attack of opportunity (3 more this round)", the thug's one
+  swing, then his attack. Weapons put back; nothing saved.
