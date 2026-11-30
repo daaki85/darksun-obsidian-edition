@@ -3731,12 +3731,8 @@ class DiceLog:
                 parts.append((EFFECT_NAMES[eid], value))
         if on(target_combatant, 55):
             parts.append(("target's Blur", -2))
-        if mode is not None and mode > 1 and item_type is not None and 0 <= item_type < 0x400:
-            # (a halfling's +1 with a sling or a thrown weapon: the Loader's halfling_range, halfling_weapon
-            # and halfling_thrown)
-            flags = g.guest.read(game.far_pointer(g.guest, g.ds, game.ITEM_TYPES_PTR) + item_type * game.ITEM_TYPE_SIZE, 1)
-            if flags and game.halfling_shot(g.sheet(attacker), flags[0]):
-                parts.append(("halfling", 1))
+        if self._halfling_shot(attacker, mode, item_type, e):
+            parts.append(("halfling", 1))
         parts += self._mod_hit_effects(attacker_combatant, target_combatant, mode, item_type, on)
         prayer = next((x for x in effects if x.owner == attacker_combatant and x.id == 73), None)
         if prayer:
@@ -3756,6 +3752,13 @@ class DiceLog:
     def _plus_counts(self, target_combatant: int, on) -> bool:
         """Whether the weapon's plus is in the set-up's bonus (always in Shattered Lands)."""
         return True
+
+    def _halfling_shot(self, attacker: int, mode: Optional[int], item_type: Optional[int], e) -> bool:
+        """Whether the attack gets a halfling's +1 (game.halfling_shot: the Loader's halfling_range and
+        halfling_sling): a shot (a distance past game.HALFLING_RANGE) with a weapon (the attack's item, its
+        [BP+12h], -1 for none: Shattered Lands' staff sling is item type 0), a sling or a staff sling."""
+        return mode is not None and mode > game.HALFLING_RANGE and item_type is not None \
+            and e.arg(0x12) not in (None, -1) and game.halfling_shot(self.game.sheet(attacker), item_type)
 
     def _mod_hit_effects(self, attacker_combatant: int, target_combatant: int, mode: Optional[int],
                          item_type: Optional[int], on) -> List[Tuple[str, int]]:

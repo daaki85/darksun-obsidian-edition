@@ -287,8 +287,9 @@ after the `ns_list_` patches):
   (`free_attack_striker`, `free_attack_mover`); a creature sent to another measuring to the square (Y, Y)
   (`order_target_x`); the recent spells' panel dimming a psionic power by the power plus its icon's offset
   (`recent_psionic`, Shattered Lands alone); a talk menu's paging never set back (`menu_page`; the sequel's
-  `menu_page_up` and `menu_page_down`); a halfling's +1 with a sling or a thrown weapon (`halfling_range`,
-  `halfling_weapon`, `halfling_thrown`; `game.halfling_shot` for the dice logs and the THAC0 shown); Extra
+  `menu_page_up` and `menu_page_down`); a halfling's +1, given for a sling or a staff sling alone, by the
+  item type of the weapon of the attack in the attack set-up's frame (`halfling_range`, `halfling_sling`,
+  `halfling_sling_types`, both games; `game.halfling_shot` for the dice logs and the THAC0 shown); Extra
   Hit Points' renewal reading the record at its own number (`extra_hp_record_*`, Shattered Lands alone);
   the thri-kreen bite's race read only for a person (`kreen_bite_race`, `kreen_bite_test`, Shattered Lands
   alone); and two the report had first left, both games: a spell's area, laid out piece by piece, left out

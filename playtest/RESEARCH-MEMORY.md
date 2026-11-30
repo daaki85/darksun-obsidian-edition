@@ -202,8 +202,24 @@ raised before stopping.
 - **A mod weapon put on a member for a test** (logs/2026-11-26-sl-saves-scout.md): `setitem.py` has no
   record for a mod type ("no item record for 152"); write the whole record instead, `setitem.py ITEM
   rec=$(python3 -c "from dsloader import worldgear; print(worldgear.weapon(worldgear.JAVELIN).hex())")`.
-  A changed type word alone leaves it unused. The javelin was thrown only with the attack pointer on a
-  foe right beside the member; darts made so gave "NO PATH FROM HERE" on every try.
+  A changed type word alone leaves it unused. In that play the javelin was thrown only with the attack
+  pointer on a foe right beside the member, and darts made so gave "NO PATH FROM HERE" on every try: most
+  likely the range, for **a thrown weapon flies from the missile slot only inside its type's range**
+  (the type record's +0Ah: darts 4 squares, the javelin 6, the chatkcha 9; a sling 16, a bow 17;
+  logs/2026-11-30-halfling-sling.md): Seneca's darts would not fly at the Templar from 5 squares and
+  flew, two a turn, from 3 (`pointer.py walk`, `squarewalk.py 57 96` first), and Ester's javelin flew
+  from 6.
+- **A member's race changed in memory changes its kit** (logs/2026-11-30-halfling-sling.md): the sheet's
+  race byte (+18h; the party's sheets by `gd.sheet(creature)`) written before the ambush's speech makes
+  a halfling of anyone for a rule's test (6; the party's own halfling in `fountain-user` is Seneca, with
+  a Leather Sling), but a kit goes by race and classes: Lex, a half-elf Spellarcher, was none as a
+  halfling, the Loader put his shocking arrows away ("only a Spellarcher readies them") and his bow
+  said "Out of ammo". For a bow shot by a made halfling use Jenna or Ester (plain arrows).
+- **Was a to-hit bonus given? Read it off the DEX part** (the same log): the dice log's THAC0 line takes
+  the game's own number and prints what its named parts leave over as `DEX` (a missile) or `STR`, so a
+  part the log names and the game did not give shows as a DEX part 1 too low, and the other way round 1
+  too high. Compare it with the member's own adjustment (the table at DS:07DCh by the DEX score: +3 at
+  20, +4 at 21 and 22).
 - **A kit's open-sky rule in an indoor area** (the same log): the dice log writes KIT_OUTDOORS (DSCLOG's
   header +350) once a second from `stealth.daylight` and `stealth.OUTDOORS`; the slave pens (region
   29h) are indoors. For a Military Scout's or Arcane Archer's test run the dice log through a small

@@ -1286,14 +1286,18 @@ class Weapon(NamedTuple):
 
 
 HALFLING_RACE = 6
+HALFLING_RANGE = 1  # (a shot: a distance over 1, the Loader's halfling_range)
+HALFLING_KINDS = ("sling", "staff sling")  # (specialize.KINDS': the types the Loader's halfling_sling tests)
 
 
-def halfling_shot(sheet: bytes, flags: int) -> bool:
-    """A halfling's +1 with a sling or a thrown weapon (the game's to-hit modifiers, 7C3E9h, both games, as
-    the Loader's halfling_range, halfling_weapon and halfling_thrown fix them): the attacker a halfling, its
-    weapon's type flags (the type's first byte) thrown (10h) or shooting with no ammunition (2 without 8)."""
+def halfling_shot(sheet: bytes, item_type: int) -> bool:
+    """A halfling's +1 with a sling or a staff sling and nothing else (the game's to-hit modifiers, 7C3E9h,
+    the sequel's 8599Eh, as the Loader's halfling_range and halfling_sling make them): the attacker a
+    halfling, the item type of the weapon of the attack one of HALFLING_KINDS'."""
+    from . import specialize
+    kind = specialize.kind_of(item_type)
     return len(sheet) > SHEET_RACE and sheet[SHEET_RACE] == HALFLING_RACE \
-        and bool(flags & 0x10 or flags & 2 and not flags & 8)
+        and kind is not None and specialize.KINDS[kind] in HALFLING_KINDS
 
 
 class GameData:
@@ -2517,7 +2521,7 @@ class GameData:
                 parts.append((f"{kits.name(war_kid)} (a warrior's THAC0)", war))
             if creature in self.wild:  # (DSCLOG's WILD_TO_HIT: a Wild Fury, or Gerakis, whatever the check)
                 parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
-            if missile and halfling_shot(self.sheet(creature), typ[0]):
+            if missile and halfling_shot(self.sheet(creature), struct.unpack_from("<H", item, ITEM_TYPE)[0]):
                 parts.append(("halfling", 1))
             if struct.unpack_from("<H", item, ITEM_NAME)[0] == FINE_BOW_NAME:  # (DSCLOG's FINE_HIT)
                 parts.append(("fine", FINE_TO_HIT))

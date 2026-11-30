@@ -249,7 +249,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** A **thri-kreen**'s claws and bite crushed, so some creatures were safe from it; the **fire elementals**' resistances were the wrong way round.
 - **[Fixed]** Monsters' **walls** came out a single point; an **arrow** counted as from behind by the target's facing, at any distance.
 - **[Fixed]** **Random monsters** came in numbers from the wrong monster; a fight's **music** took the wrong level.
-- **[Fixed]** A **halfling** never got AD&D's +1 to hit with a sling or a thrown weapon; a monster could get a **thri-kreen's paralysing bite** by chance, and a thri-kreen monster might not.
+- **[Fixed]** A **halfling** never got its +1 to hit with a sling, and has it now with a sling or a staff sling (no other weapon); a monster could get a **thri-kreen's paralysing bite** by chance, and a thri-kreen monster might not.
 - **[Fixed]** After a **free attack** on a creature walking away the game looked up another creature's turn; a creature **sent to someone** measured its way to the wrong square.
 
 **Characters and items** (both games, but the backpack, which the sequel never counted; the three items named are Shattered Lands', and cross to the sequel mended)
