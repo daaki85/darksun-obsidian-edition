@@ -59,6 +59,17 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: a ranger casts its cures at a rest, in both games** (branch `claude/ranger-rest-cures`; the user's ask,
+2026-11-30). The rest's first pass (Resting as in AD&D) counted only clerics' and druids' levels (Shattered Lands'
+5B8:B1h and B6h, the sequel's classes 1-8 and 19), so a ranger's priest slots were left unspent at a rest. Now a ranger
+casts at its casting level (its level less 7, a Seeker's less 5, a Justifier's less 9), in party order with the
+clerics and druids and before Cell Adjustment; its level never counts for the rest's free cures (5th-level clerics
+and druids). **Dev:** DSCLOG's `RP_RANGER` (SL's segment 80 bytes more: 576 left, 320 past the margin) and DSCLOG2's
+`RP_PRIEST` AH, `RANGER_DROP`, `RANGER_MOST` (48 bytes of its segment); tests/test_group4.py `test_rest_ranger`, the new
+tests/test_ravrest.py. [Played in both games](playtest/logs/2026-11-30-ranger-rest-cures.md).
+**Fixed** on the way: the sequel's dice log put a rest's Cell Adjustment healing down to the cure cast before it
+("regains 3 HP from Cure Light Wounds"); a rest's cast line now names the healing that follows it (`dicelog._rest`).
+
 **Added: names for the sequel's items of a power of their own** (branch `claude/ravager-item-names`; the user's ask,
 2026-11-30). The sequel showed "Longsword", "Dagger", "Gloves", "Boots", "Amulet", "Ring", "Helm" for them; DSCLOG2's
 ITEM_NAMES had room (160, the mod's 56 and the keepsakes'), so its last 16 are `ravager.RAV_NAMES` and the keepsakes end

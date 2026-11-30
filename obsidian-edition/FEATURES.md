@@ -729,8 +729,8 @@ Flame Arrow, areas, cones and psionic powers are left as they are.
 #### Resting as in AD&D
 
 The game's rest fills every member's hit points ([how the game
-rests](HOW-THE-GAME-WORKS.md#resting)). With the rule the priests first spend the spells they have
-left on the party (Neutralize Poison, Cure Blindness, Cure Disease, then the cures on the most
+rests](HOW-THE-GAME-WORKS.md#resting)). With the rule the priests (clerics, druids and rangers, a ranger at its casting
+level) first spend the spells they have left on the party (Neutralize Poison, Cure Blindness, Cure Disease, then the cures on the most
 wounded), the psionicists their Cell Adjustment, and then each member heals **3 hit points plus
 CON's bonus**: a middle way between AD&D's night and the game's full heal. Slots and PSP still fill.
 

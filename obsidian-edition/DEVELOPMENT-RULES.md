@@ -1282,7 +1282,10 @@ each the game's own instruction in mode 1:
   fills; not 806A0h's far call, whose segment word the overlay manager writes): with the rule, mode 0
   and no fight (`PP_FIGHTING`; the rest's own test comes after), `RP_PASS` in a frame the overlay
   manager can fix up (as `TURN_SITE`'s: the casts load the spells' overlay over the rest's): each
-  member's priest level, the better of 5B8:B1h and B6h, for those who can cast (`RP_ABLE`: status Okay
+  member's priest level, the better of 5B8:B1h and B6h, or its casting level as a ranger where that is
+  more (`RP_RANGER`: the ranger class's level, 13-16, less 7, a Seeker's 5, a Justifier's 9, as
+  `PROBE_RANGER_CAST`; not a human's earlier class while it sleeps; a ranger never raises `rp_best`,
+  the free cures' test), for those who can cast (`RP_ABLE`: status Okay
   or New, none of Feeblemind, No spell use, Paralyzed, Charmed); then Neutralize Poison (118) on the
   Poisoned (35), Cure Blindness (94) on the Blind (8), Cure Disease (96) on the Diseased (13) only
   with no cleric or druid of `FREE_CURES` (5th) or more, Cell Adjustment (151) on the Diseased, then
@@ -1307,9 +1310,10 @@ each the game's own instruction in mode 1:
   PSP; the sixth word 0), `RS_HEAL` (member, before, CON's part, after, most, CON).
 
 Kept: slots and PSP refilled, STR, the free cures, Acid, the poison kill (for one no cure reached),
-the 8 hours, mode 1. Not cast: a ranger's priest spells (5B8:B1h and B6h count clerics and druids);
-a Dying member isn't healed (pass 2 leaves it). Tests: tests/test_group4.py (`test_rest_spells`,
-`test_rest_hp`), test_dicelog's `test_group4_lines`.
+the 8 hours, mode 1. A ranger's priest spells are cast in its turn in party order (5B8:B1h and B6h
+count only clerics and druids, so `RP_RANGER` adds it: the user's ask, 2026-11-30,
+[played](../playtest/logs/2026-11-30-ranger-rest-cures.md)); a Dying member isn't healed (pass 2
+leaves it). Tests: tests/test_group4.py (`test_rest_spells`, `test_rest_hp`, `test_rest_ranger`), test_dicelog's `test_group4_lines`.
 
 ## Spells and psionics as the manual describes them
 
@@ -1502,7 +1506,8 @@ creature and three words; dicelog's `_manual`).
   creature's CON at +1Bh, the level hit point table at load + 45BEh (selector 4D0h; the same bytes as
   SL's, classes 18 and 19 added: groups 2 and 0) ([played](../playtest/logs/2026-11-22-ravager-rest.md)).
   Site 18, `rest_spells` (8CA82h, the rest's first move), is `REST_PRE`: the priests (classes 1-8 and
-  19, the sheet's own levels) spend their slots left (DS:4474h + 22h a member + the level) through the
+  19, the sheet's own levels, and a ranger at its casting level, `RP_PRIEST`'s AH: `RANGER_DROP`'s 7, a
+  Seeker's 5, a Justifier's 9, no more than `RANGER_MOST`; tests/test_ravrest.py) spend their slots left (DS:4474h + 22h a member + the level) through the
   rest's own free-cure cast (4787h:25h, 8D074h: spell, target, caster, level); the sequel's numbers
   (Neutralize Poison 178 on Poisoned 71, Cure Blindness 146 on Blind 10, Cure Disease 148 on Diseased
   27; Cure Light 117, Serious 170, Critical 194, Heal 210), the levels from its table at DS:0656h + 11.
