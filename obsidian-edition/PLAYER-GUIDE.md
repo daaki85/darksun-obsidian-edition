@@ -1567,62 +1567,69 @@ Casting uses a slot of the spell's level; resting fills them.
 
 AD&D's tables (the slots at 1st, 2nd, 3rd... spell level), to the highest
 level each class reaches under the XP cap (a druid's 12th, a cleric's and a
-preserver's 11th):
+preserver's 11th, a ranger's 10th). – means none: a ranger's priest slots
+start at 8th level, and the last rows are past a preserver's or a ranger's
+highest level:
 
-| Level | Cleric, druid | Preserver |
-|---|---|---|
-| 1 | 1 | 1 |
-| 2 | 2 | 2 |
-| 3 | 2 1 | 2 1 |
-| 4 | 3 2 | 3 2 |
-| 5 | 3 3 1 | 4 2 1 |
-| 6 | 3 3 2 | 4 2 2 |
-| 7 | 3 3 2 1 | 4 3 2 1 |
-| 8 | 3 3 3 2 | 4 3 3 2 |
-| 9 | 4 4 3 2 1 | 4 3 3 2 1 |
-| 10 | 4 4 3 3 2 | 4 4 3 2 2 |
-| 11 | 5 4 4 3 2 1 | 4 4 4 3 3 |
-| 12 (druid) | 6 5 5 3 2 2 | – |
+| Level | Cleric, druid | Preserver | Ranger |
+|---|---|---|---|
+| 1 | 1 | 1 | – |
+| 2 | 2 | 2 | – |
+| 3 | 2 1 | 2 1 | – |
+| 4 | 3 2 | 3 2 | – |
+| 5 | 3 3 1 | 4 2 1 | – |
+| 6 | 3 3 2 | 4 2 2 | – |
+| 7 | 3 3 2 1 | 4 3 2 1 | – |
+| 8 | 3 3 3 2 | 4 3 3 2 | 1 |
+| 9 | 4 4 3 2 1 | 4 3 3 2 1 | 2 |
+| 10 | 4 4 3 3 2 | 4 4 3 2 2 | 2 1 |
+| 11 | 5 4 4 3 2 1 | 4 4 4 3 3 | – |
+| 12 (druid) | 6 5 5 3 2 2 | – | – |
 
 The 6th-level slots are for the mod's 6th-level priest spells. Preservers have
 no 6th-level spells.
 
-**Rangers** have one 1st-level slot at 8th level, two at 9th, and a 2nd-level
-slot at 10th, as in AD&D.
+A **ranger** casts as a priest of its level less 7
+([how spells work](#how-spells-work)) and has no more slots for WIS. Its slots
+are the game's own count, which is AD&D's at these levels; a Seeker's and a
+Justifier's are [their kits'](KITS.md#kits-spell-slots).
 
-*Without the mod:* one table for all three: 1; 2; 2 1; 2 2; 3 2 1; 3 2 2;
-4 3 2 1; 4 3 2 2; 5 4 3 2 1; 5 4 3 2 2.
+*Without the mod:* one table for clerics, druids and preservers: 1; 2; 2 1;
+2 2; 3 2 1; 3 2 2; 4 3 2 1; 4 3 2 2; 5 4 3 2 1; 5 4 3 2 2. A ranger's slots
+are the same as with it.
 
-*In Wake of the Ravager:* the same to 11th, then on to 20th by the Player's Handbook's tables
-and to 30th by AD&D's high-level ones, as far as [the cap](#in-wake-of-the-ravager) lets a class
-go (a druid's stop growing at 15th). The 7th-level priest slots and the preserver's 6th to 9th are
-for the sequel's own spells ([its lists](#spell-lists)):
+*In Wake of the Ravager:* the same, and on past Shattered Lands' levels: to 20th by the Player's
+Handbook's tables and to 30th by AD&D's high-level ones, as far as
+[the cap](#in-wake-of-the-ravager) lets a class go (a druid's stop growing at 15th, a ranger's at
+16th). The 7th-level priest slots and the preserver's 6th to 9th are for the sequel's own spells
+([its lists](#spell-lists)):
 
-| Level | Cleric | Druid | Preserver |
-|---|---|---|---|
-| 12 | 6 5 5 3 2 2 | 6 5 5 3 2 2 | 4 4 4 4 4 1 |
-| 13 | 6 6 6 4 2 2 | 6 6 6 4 2 2 | 5 5 5 4 4 2 |
-| 14 | 6 6 6 5 3 2 1 | 6 6 6 5 3 2 1 | 5 5 5 4 4 2 1 |
-| 15 | 6 6 6 6 4 2 1 | 6 6 6 6 4 2 1 | 5 5 5 5 5 2 1 |
-| 16 | 7 7 7 6 4 3 1 | 6 6 6 6 4 2 1 | 5 5 5 5 5 3 2 1 |
-| 17 | 7 7 7 7 5 3 2 | the same | 5 5 5 5 5 3 3 2 |
-| 18 | 8 8 8 8 6 4 2 | the same | 5 5 5 5 5 3 3 2 1 |
-| 19 | 9 9 8 8 6 4 2 | the same | 5 5 5 5 5 3 3 3 1 |
-| 20 | 9 9 9 8 7 5 2 | the same | 5 5 5 5 5 4 3 3 2 |
-| 21 | 9 9 9 9 8 6 2 | the same | 5 5 5 5 5 4 4 4 2 |
-| 22 | 9 9 9 9 9 6 3 | the same | 5 5 5 5 5 5 4 4 3 |
-| 23 | 9 9 9 9 9 7 3 | the same | 5 5 5 5 5 5 5 5 3 |
-| 24 | 9 9 9 9 9 8 3 | the same | 5 5 5 5 5 5 5 5 4 |
-| 25 | 9 9 9 9 9 8 4 | the same | 5 5 5 5 5 5 5 5 5 |
-| 26 | 9 9 9 9 9 9 4 | the same | 6 6 6 6 5 5 5 5 5 |
-| 27 | 9 9 9 9 9 9 5 | the same | 6 6 6 6 6 6 6 5 5 |
-| 28 | 9 9 9 9 9 9 6 | the same | 6 6 6 6 6 6 6 6 6 |
-| 29 | 9 9 9 9 9 9 7 | the same | 7 7 7 7 6 6 6 6 6 |
-| 30 | 9 9 9 9 9 9 8 | the same | 7 7 7 7 7 7 7 6 6 |
+| Level | Cleric | Druid | Preserver | Ranger |
+|---|---|---|---|---|
+| 11 | 5 4 4 3 2 1 | 5 4 4 3 2 1 | 4 4 4 3 3 | 2 2 |
+| 12 | 6 5 5 3 2 2 | 6 5 5 3 2 2 | 4 4 4 4 4 1 | 2 2 1 |
+| 13 | 6 6 6 4 2 2 | 6 6 6 4 2 2 | 5 5 5 4 4 2 | 3 2 1 |
+| 14 | 6 6 6 5 3 2 1 | 6 6 6 5 3 2 1 | 5 5 5 4 4 2 1 | 3 2 2 |
+| 15 | 6 6 6 6 4 2 1 | 6 6 6 6 4 2 1 | 5 5 5 5 5 2 1 | 3 3 2 |
+| 16 | 7 7 7 6 4 3 1 | 6 6 6 6 4 2 1 | 5 5 5 5 5 3 2 1 | 3 3 3 |
+| 17 | 7 7 7 7 5 3 2 | the same | 5 5 5 5 5 3 3 2 | the same |
+| 18 | 8 8 8 8 6 4 2 | the same | 5 5 5 5 5 3 3 2 1 | the same |
+| 19 | 9 9 8 8 6 4 2 | the same | 5 5 5 5 5 3 3 3 1 | the same |
+| 20 | 9 9 9 8 7 5 2 | the same | 5 5 5 5 5 4 3 3 2 | the same |
+| 21 | 9 9 9 9 8 6 2 | the same | 5 5 5 5 5 4 4 4 2 | the same |
+| 22 | 9 9 9 9 9 6 3 | the same | 5 5 5 5 5 5 4 4 3 | the same |
+| 23 | 9 9 9 9 9 7 3 | the same | 5 5 5 5 5 5 5 5 3 | the same |
+| 24 | 9 9 9 9 9 8 3 | the same | 5 5 5 5 5 5 5 5 4 | the same |
+| 25 | 9 9 9 9 9 8 4 | the same | 5 5 5 5 5 5 5 5 5 | the same |
+| 26 | 9 9 9 9 9 9 4 | the same | 6 6 6 6 5 5 5 5 5 | the same |
+| 27 | 9 9 9 9 9 9 5 | the same | 6 6 6 6 6 6 6 5 5 | the same |
+| 28 | 9 9 9 9 9 9 6 | the same | 6 6 6 6 6 6 6 6 6 | the same |
+| 29 | 9 9 9 9 9 9 7 | the same | 7 7 7 7 6 6 6 6 6 | the same |
+| 30 | 9 9 9 9 9 9 8 | the same | 7 7 7 7 7 7 7 6 6 | the same |
 
-A ranger's priest spells there are AD&D's: 2 1 at 10th, 2 2 at 11th, 2 2 1 at 12th, 3 2 1 at 13th,
-3 2 2 at 14th, 3 3 2 at 15th and 3 3 3 from 16th, cast at its level less 7, no higher than 9th.
-*Without the mod:* the game gave a ranger 3 2 1 at 12th, 3 2 2 at 13th and 3 3 2 at 14th.
+A ranger's are the Player's Handbook's there, cast at its level less 7, no higher than 9th.
+*Without the mod:* the game's own count gave a ranger more from 12th: 3 2 1 at 12th, 3 2 2 at 13th,
+and 3 3 2 with a 4th-level slot at 14th.
 
 **Clerics and druids** have more for WIS, the game's own rule (the bonus
 slots at 1st, 2nd, 3rd... spell level). They count only at spell levels the

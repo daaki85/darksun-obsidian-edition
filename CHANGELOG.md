@@ -59,6 +59,22 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the attacks a round table to 13th level, and a ranger's spell slots in the guide's tables** (branch
+`claude/attacks-table-level-13`; the owner's asks, 2026-11-30). [The attacks a round
+table](obsidian-edition/WEAPON-SPECS.md#attacks-a-round) stopped at 7th to 10th level, with the 13th-level rates in a
+line under it. They are a column now: the level ranges are the columns (1–6, 7–12, 13+) and the three weapon groups
+(melee; bow and darts; sling, staff sling, chatkcha and javelin) are sections of the one table, since three more
+columns ran off the side of the manual's page. 13th is the last step with level: both programs set a warrior's
+attacks in one routine, one more half at a level above 0, 6 and 12 (Shattered Lands' 875DFh, the sequel's 952C5h),
+and the mod's rates (`specialize.MISSILE_RATES`, `expert_attacks`) end there too; past it only skill moves a rate (a
+fighter's second weapon spec at grand mastery, 21st). Only the sequel reaches the last column. [The spell slots
+section](obsidian-edition/PLAYER-GUIDE.md#spell-slots) had a ranger's slots in two sentences; both tables have a
+Ranger column now: Shattered Lands' to its 10th level (1 at 8th, 2 at 9th, 2 1 at 10th, the game's own count), the
+sequel's from 11th (to 3 3 3 from 16th), with the lines that a ranger has none for WIS and casts at its level less 7.
+The sequel's "without the mod" line now has the 4th-level slot the game's own rule gave a ranger at 14th. **Dev:**
+`test_specialize.AttacksTableTests` holds every cell of the attacks table to the rules and reads the three steps in
+both programs; `test_tables.GuideSlotTests` holds the guide's three slot tables (WIS's too) to `tables.py` and the
+games' own rule, whose tables it reads in both programs where their slot routines read them (5E4C2h, 62A10h).
 **Changed: the sequel's story timers run on the game clock, with more time** (branch
 `claude/ravager-timers-game-clock`; the owner's choice 2026-11-30, the limits approved by them). The volcano's
 countdown, the escape after it and the earth temple's hours counted passes of their scripts, so they ran with the

@@ -718,8 +718,8 @@ cleric at 11th, a ranger at 10th and a thief at 13th; the rows past those are
 the sequel's ([Past 13th level](#past-13th-level)), with its 7th-level priest
 and 6th- to 9th-level wizard slots. — means no slot yet at that level. A
 Justifier's, Seeker's and Shinobi's slots stop growing at 16th. The
-preserver's, cleric's and druid's own slots, to set these beside: [the
-player's guide](PLAYER-GUIDE.md#spell-slots).
+preserver's, cleric's, druid's and ranger's own slots, to set these beside:
+[the player's guide](PLAYER-GUIDE.md#spell-slots).
 
 | Level | Battle Mage (preserver) | Elementalist (cleric) | Crusader (cleric) | Justifier (ranger) | Seeker (ranger) | Shinobi (thief) |
 |---|---|---|---|---|---|---|
