@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.17.1 and older in the archive):
-[2.19.2](#pull-request-127-merged-2026-11-20) (#127), [2.19.1](#pull-request-124-merged-2026-11-20) (#124), [2.19.0](#pull-request-119-merged-2026-11-19) (#119), [2.18.0](#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.20.0](#pull-request-487-merged-2026-11-30) (#487), [2.19.2](#pull-request-127-merged-2026-11-20) (#127), [2.19.1](#pull-request-124-merged-2026-11-20) (#124), [2.19.0](#pull-request-119-merged-2026-11-19) (#119), [2.18.0](#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -58,6 +58,25 @@ Releases, newest first (2.17.1 and older in the archive):
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
 ## Unreleased (branch `obsidian-edition`)
+
+## Pull request #487 ([merged 2026-11-30](https://github.com/daaki85/darksun-obsidian-edition/pull/487))
+
+Obsidian Edition 2.20.0 ([release notes](release-notes/v2.20.0.md)).
+
+**Docs: the release made level** (this pull request). The release's own work (branch
+`claude/release-2-20-0-prep`): the version is 2.20.0 in `dsloader`, the patch notes and the front page, and the
+release notes, the patch notes and this changelog are level with every pull request merged up to #486. **Docs:** the
+release notes gain the sequel's added items and their carriers (#445, #447, #450), its items' names (#452), its timers
+on the game clock (#449), the logos skipped by a click (#434), the Chitinward (#454), the rangers' rest cures (#459)
+and the manual's new pages (#460, #461, #462); the patch notes gain the Chitinward, the sequel's Ring and Cloak of
+Protection and Robe +3, its items' names and its Ioun Stone; the lines below for the pull requests that came without
+one.
+
+**Changed: softer magic item glows, in both games** (#485, branch `claude/softer-item-glows`; the owner's ask,
+2026-11-30: the glows were too strong). A Loader glow lights at most 15% of an icon, as sparks spread along it, the
+stock games' look (`icons.glow`, `icons.shining`, `namedicons.sprite`); smaller glows are unchanged. Spell arrows glow
+at their heads, the Chill Arrows in ice blues, the Vampiric Arrows in the cycled violet. About 85 Shattered Lands
+icons and 73 of the sequel's pictures change, and `docs/items/` with them.
 
 **New: Gravis UltraSound patches for Dark Sun Recompiled** (branch `claude/gus-patches-option`; the user's go,
 2026-11-30, for darksun-recompiled issue #1). The Options tab's Picture and music section has **GUS patches (Dark Sun
@@ -147,6 +166,39 @@ Shattered Lands a +1 set (2, 1 and 1 better: AC 5 to 1), worn by the champions' 
 **Docs** (branch `claude/chitinward-champion-docs`): People's champions table and the champions' bout in Features
 name the Tohr-kreen's set; DEVELOPMENT-CONTENT.md has a section on it.
 [Played in both games](playtest/logs/2026-11-30-chitinward.md).
+
+**Changed: Kalaobuta's book and club when a charm ends her fight, in the sequel** (#474, branch
+`claude/ravager-kalaobuta-reload`; the owner's choice, 2026-11-30). Charmed, she left with the Pebble to Boulder book
+and her Toothed Club +2; a script detour in GPL 133 (`ravscripts.py`) now drops both where she stood, as her death
+does. Played both ways, killed and charmed.
+
+**Fixed: Kalaobuta's fight after a load, in the sequel** (#469, branch `claude/ravager-kalaobuta-reload`). The curtained
+cabinet's portal in Tyr's Templar building (GPL 300) moved the party into the meeting room without setting the view's
+limits, which each save slot keeps, so after a load from a slot made in the east wing the meeting never began (a stock
+bug). The `portal_view` detour (`ravscripts.py`) sets the region's sector and whole map first, as the game's other
+in-region moves do. GAME-BUGS.md has its row; [played](playtest/logs/2026-11-30-ravager-kalaobuta-reload.md), with the
+`ravager-oberhan-done` save.
+
+**Fixed: DSCLOG, DSCLOG2: the formation sites' skips** (#429, branch `claude/formation-skip-fix`). #414 counted
+`FR_OUT_SKIP` and `FR_SKIP` from the site's end, not from just past its number as every other skip, which left the
+direction flag set after `formation_out` and the stack 4 bytes high on `formation_site`'s "goal already" path (the
+recompiled program's opening bout crashed about 83 s in). Played in both games in DOSBox.
+
+**Docs: the sequel's redrawn figures in the manual** (#456, #458, #460, #462; branches `claude/drake-redraw-gif`,
+`claude/danya-figure-row`, `claude/ravager-redraws-section`, `claude/drop-unplaced-creatures`). RAVAGER.md has a
+section on the figures redrawn in Shattered Lands' style: 16 monsters before and after, the Crypt's skeletons rising,
+the skeleton warrior and umber hulk, the furniture's squash, the air drakes and the Aurumvorax as GIFs; FEATURES.md
+a short entry under Graphics. The six creatures the sequel defines but never places (Danya, Jhathar, Jumper, the
+halfling Prisoner, the Fleeing Dwarf and Human) are off the creatures' table.
+
+**Docs: the backstab from hiding as a GIF** (#457, #463; branches `claude/backstab-gif-manual`,
+`claude/remove-see-through-still`). FEATURES.md's See-through figures shows the trailer's backstab from the shadows,
+in place of the arena still.
+
+**Dev: play logs and saves** (#440, #453, #455, #464; branches `claude/recompiled-ravager-offices`,
+`claude/aoo-recompiled-play`, `claude/ravager-aurumvorax-save`, `claude/ravager-templar-quarter`): the sequel's
+offices leg and its Templar quarter on DOSBox and the recompiled program, attacks of opportunity played on the
+recompiled program, and the `ravager-aurumvorax` play-test save.
 
 **Docs: Outfits and portraits, a page of the manual** (branch `claude/manual-outfits-portraits`; the owner's ask,
 2026-11-30: the manual had no section on the class outfits or the inventory paintings, only links to the galleries on

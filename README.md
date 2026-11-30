@@ -45,11 +45,12 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
-**Obsidian Edition 2.19.2** is out: F10 does nothing for a held or stuck character
-([release notes](release-notes/v2.19.2.md)). It follows 2.19.0: the chance to hit shown before the
-swing, the squares a character can still walk to, quick saves and autosaves, a journal with the
-quests, Alt to show what can be used, and fewer switches ([its notes](release-notes/v2.19.0.md);
-earlier releases' in [`release-notes`](release-notes)).
+**Obsidian Edition 2.20.0** is out: Wake of the Ravager played from the Loader with Shattered
+Lands' rules, spells, screens and controls, and your party carried across; class outfits, worn
+gear and a painted inventory picture for every class in both games; the sequel's six weapons in
+Shattered Lands; attacks of opportunity; DOSBox-X as the engine, bundled on Windows; and both
+games on Dark Sun Recompiled ([release notes](release-notes/v2.20.0.md); earlier releases' in
+[`release-notes`](release-notes)).
 
 ## About
 
