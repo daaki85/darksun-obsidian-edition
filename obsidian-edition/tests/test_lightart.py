@@ -19,16 +19,22 @@ class LightArtTests(unittest.TestCase):
             self.assertEqual((len(rows[0]), len(rows)), size)
             self.assertEqual(icons.decode(icons.encode(rows)), rows)
             pixels = [p for row in rows for p in row if p is not None]
-            self.assertFalse(set(pixels) - steady - set(icons.FIRE))
-            glow = [p for p in pixels if p in icons.FIRE]
-            self.assertIn(244, glow)
-            if obj == lightart.COIN:
-                self.assertEqual(set(glow), {244})
-                self.assertGreaterEqual(len(glow), 4)
+            coin = obj == lightart.COIN
+            run = icons.WATER if coin else icons.FIRE
+            self.assertFalse(set(pixels) - steady - set(run))
+            glow = [p for p in pixels if p in run]
+            self.assertIn(13 if coin else 244, glow)  # brightest phase of each reference run
+            if coin:
+                lit = {(x, y) for y, row in enumerate(rows) for x, p in enumerate(row) if p in run}
+                self.assertEqual(lit, {(3, 6), (2, 7), (6, 7), (3, 9)})
                 self.assertLessEqual(len(glow) * 100, len(pixels) * 15)
             stable = [(p, (p, p, p)) for p in range(40, 200)]
             converted = ravitems.picture(icons.encode(rows), [(p, p, p) for p in range(256)], stable)
-            self.assertEqual(sum(p in ravshine.FIRE for r in icons.decode(converted) for p in r), len(glow))
+            sequel_pixels = [p for row in icons.decode(converted) for p in row]
+            sequel_run = ravshine.WATER if coin else ravshine.FIRE
+            self.assertEqual(sum(p in sequel_run for p in sequel_pixels), len(glow))
+            if coin:
+                self.assertTrue(set(ravshine.FIRE).isdisjoint(sequel_pixels))
 
     def test_worn_slots_in_both_games(self):
         for sequel in (False, True):

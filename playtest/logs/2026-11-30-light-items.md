@@ -13,4 +13,15 @@ Each pair of rows shows one figure before and after equipping both lights. The b
 | Standing and walking | [1×](../reviews/light-items/walk-1x.png) | [4×](../reviews/light-items/walk-4x.png) |
 | Combat | [1×](../reviews/light-items/combat-1x.png) | [4×](../reviews/light-items/combat-4x.png) |
 
-The figure test checked four fire pixels per torch and two per lantern after frame encoding, separately on all 406 cels. The necklace has four lit edge pixels at palette index 244, the yellow midpoint in the reference palette. All entries in this fire run cycle through red in game. Daaki's colour choice is pending. No day-and-night branch was available for the night sheets.
+The figure test checked four fire pixels per torch and two per lantern after frame encoding, separately on all 406 cels. No day-and-night branch was available for the night sheets.
+
+## Cold white-blue necklace
+
+Daaki chose the water cycle on November 30. Four of the pendant’s 38 drawn pixels shimmer along its edge. The other 34 retain the cord and bronze colours.
+
+Both games displayed the updated picture in an inventory opened from a disposable save. The native DOSBox captures match the built icon at every drawn pixel. The 10× crops enlarge the same 20×20 inventory cells with nearest-neighbour scaling.
+
+| Game | Native inventory cell | Enlarged cell |
+|---|---|---|
+| Shattered Lands | [1×](../reviews/light-items/necklace-sl-1x.png) | [10×](../reviews/light-items/necklace-sl-10x.png) |
+| Wake of the Ravager | [1×](../reviews/light-items/necklace-ravager-1x.png) | [10×](../reviews/light-items/necklace-ravager-10x.png) |
