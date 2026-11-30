@@ -1,5 +1,5 @@
-# nightprobe.py [HOUR | off]: DSCLOG's day and night pass (NIGHT_PASS): NIGHT_ON and the game's clock;
-# with HOUR (0-23.75), the map's colours for that hour written (nighttint.night_table from DSCLOG's DAC)
+# nightprobe.py [HOUR | off]: the map's colours for an hour, written into DSCLOG's day and night pass by hand.
+# (NIGHT_PASS: NIGHT_ON and the game's clock.) With HOUR (0-23.75), the map's colours for that hour written (nighttint.night_table from DSCLOG's DAC)
 # and the view drawn again, whatever the area (a test's: the Loader writes it again when the hour, the
 # palette or the area under the sky changes); "off" puts the colours back. Memory only: no save after.
 import os, sys, struct; HERE = os.path.dirname(os.path.abspath(__file__))
