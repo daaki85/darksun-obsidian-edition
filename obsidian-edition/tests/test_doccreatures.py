@@ -29,9 +29,9 @@ def page(sequel: bool = False):
     return (tail if sequel else head).splitlines()
 
 
-# the sequel's rows: its figure (or "none"), name, race (people), size, the tangle column, how it's drawn
-RAV_ROW = re.compile(r"^\| (?:!\[\]\(docs/creatures/ravager/([a-z0-9-]+)\.png\)|none) \| ([^|]+?) \| (?:([a-z -]+) \| )?"
-                     r"([TSMLHG])( \?)? \| (yes|no: [^|]+?) \| (redrawn[^|]*|the game's(?: \(kept\))?|none) \|$")
+# the sequel's rows: its figure (or "no figure"), name, race (people), size, the tangle column, how it's drawn
+RAV_ROW = re.compile(r"^\| (?:!\[\]\(docs/creatures/ravager/([a-z0-9-]+)\.png\)|no figure) \| ([^|]+?) \| (?:([a-z -]+) \| )?"
+                     r"([TSMLHG])( \?)? \| (yes|no: [^|]+?) \| (redrawn[^|]*|the game's(?: \(kept\))?|no figure: never seen in the sequel) \|$")
 
 
 def rav_rows():
@@ -136,11 +136,11 @@ class RavagerCreaturesTests(unittest.TestCase):
 
     def test_redrawn_marked(self):
         """The redrawn figures are marked so, and most of the sequel's figures are; the Tarrasque has its fight's
-        figure; a row with no figure says none."""
+        figure; a row with no figure says so."""
         found = rav_rows()
         drawn = [d for *_, d in found]
         self.assertGreater(sum(d.startswith("redrawn") for d in drawn), len(drawn) * 3 // 4)
-        self.assertTrue(all((f is None) == (d == "none") for f, *_, d in found))
+        self.assertTrue(all((f is None) == d.startswith("no figure") for f, *_, d in found))
         self.assertTrue(any(f and name == "Tarrasque" for f, name, *_ in found))
 
     def test_standing_frame(self):

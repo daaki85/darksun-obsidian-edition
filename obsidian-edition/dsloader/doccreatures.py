@@ -302,7 +302,9 @@ standing and facing you (the pose its animation script stands in, in Tyr's colou
 says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel) (the
 Loader puts them in each start), *the game's (kept)* for the few the redrawing looked at and kept as they
 are, and *the game's* for the rest. The sequel's own party (Terrannus, Thy'rokh, Gerakis, Ar'Anda) is left
-out; a creature the sequel gives no figure of its own (one only its scripts name) says *none*. A name in two rows is two kinds of creature, each with its own figure, and a
+out. Six creatures the sequel defines are never seen in it (Danya, Jhathar, Jumper, the halfling Prisoner and the
+two Fleeing ones): it gives them no figure (no object record to draw one from) and puts them on no map, so
+there is nothing to show or redraw, and their rows say *no figure*. A name in two rows is two kinds of creature, each with its own figure, and a
 name met in both games is a different creature in each (its own figure and numbers), so it is in each
 game's tables. Names are the sequel's own, cut short as it has them ("Grt Air Elem").
 
@@ -315,11 +317,11 @@ kept from being tangled by name.
 
 
 def rav_drawn(c: RavCreature, chunks, mod, data: Optional[dict] = None) -> str:
-    """The Drawn column: "redrawn", "the game's (kept)" (RAV_KEPT), "the game's", or "none" (no figure)."""
+    """The Drawn column: "redrawn", "the game's (kept)" (RAV_KEPT), "the game's", or "no figure: never seen in the sequel" (no object record)."""
     if c.name in RAV_FIGHT_DRAWN:
         return "redrawn (its fight's figure, the front half of the two the game draws it in; none on the map)"
     if c.picture is None:
-        return "none"
+        return "no figure: never seen in the sequel"
     if rav_redrawn(c, chunks, mod, data):
         return "redrawn"
     return "the game's (kept)" if c.picture in RAV_KEPT else "the game's"
@@ -337,7 +339,7 @@ def rav_table(rows: List[RavCreature], chunks, mod, drawn: frozenset, data: Opti
         for c in rows:
             if (1 <= c.race <= 8) != people:
                 continue
-            figure = f"![](docs/creatures/{RAV_FOLDER}/{slugs[c.obj]}.png)" if c.obj in drawn else "none"
+            figure = f"![](docs/creatures/{RAV_FOLDER}/{slugs[c.obj]}.png)" if c.obj in drawn else "no figure"
             cells = [figure, c.name] + ([rav_race_name(c.race)] if people else [])
             out.append("| " + " | ".join(cells + [rav_size_text(c), rav_tangle(c), rav_drawn(c, chunks, mod, data)])
                        + " |")
