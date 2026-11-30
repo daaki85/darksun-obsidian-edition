@@ -37,6 +37,8 @@ LIGHT = ((0, 0.36, 0.44, 0.74), (4, 0.36, 0.44, 0.74), (5, 0.55, 0.55, 0.78), (6
          (21, 0.36, 0.44, 0.74), (24, 0.36, 0.44, 0.74))
 PLAIN = 0.03  # a light this near the colours as drawn draws them as they are (the pass off)
 WEIGHTS = (2, 4, 3)  # how much a difference in red, green and blue counts in finding the nearest colour
+OPEN_SKY = frozenset((0x29,))  # maps under the open sky that stealth.OUTDOORS leaves out: the slave pens (no
+# roofs on their cells: RGN29's map as drawn, 2026-11-30; Daaki's choice that they darken)
 REDRAW_AFTER = 0.3  # seconds after a new table to have the view drawn again
 
 
@@ -89,7 +91,7 @@ class NightTint:
         if not on:
             return None
         seconds = gd.game_time()
-        if seconds is None or not gd.outdoors(0):
+        if seconds is None or not (gd.region() in OPEN_SKY or gd.outdoors(0)):
             return None
         rgb = light(seconds)
         return None if plain(rgb) else rgb

@@ -180,8 +180,11 @@ class Memory:
 
 
 class Game:
-    def __init__(self, seconds, outdoors=True):
-        self.guest, self.seconds, self.out = Memory(), seconds, outdoors
+    def __init__(self, seconds, outdoors=True, region=0x02):
+        self.guest, self.seconds, self.out, self.where = Memory(), seconds, outdoors, region
+
+    def region(self):
+        return self.where
 
     def game_time(self):
         return self.seconds
@@ -264,6 +267,12 @@ class LoaderTests(unittest.TestCase):
         before = bytes(old.guest.mem)
         fresh._night.update(fresh.game, log_header, False, 0, 1.0)
         self.assertTrue(old.guest.mem == before, "disabling tint changed memory on an older helper")
+
+    def test_the_pens_follow_the_clock(self):
+        gd = game(0, outdoors=False)
+        self.assertIsNone(nighttint.NightTint().wanted(gd, True))
+        gd.where = 0x29  # (the slave pens: no roofs, though stealth's OUTDOORS leaves them out)
+        self.assertEqual(nighttint.NightTint().wanted(gd, True), (0.36, 0.44, 0.74))
 
     def test_no_mark_no_write(self):
         gd = game(0)

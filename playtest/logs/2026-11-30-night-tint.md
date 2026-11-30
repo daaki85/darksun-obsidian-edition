@@ -21,6 +21,19 @@ Tools: `hostbase.py` finds the guest's RAM by DSCLOG's header when the BIOS date
 (seen this day on DOSBox 0.74: F000:FFF0-FFFF written over); it checks the candidate by 640 KB at
 0:0413h, since DOSBox also keeps a copy of DSCLOG.EXE as read from disk.
 
+## The clock driving it: the fountain ambush (save `fountain-user`)
+
+With the pens in `nighttint.OPEN_SKY` (the user's choice; RGN29's map has no roofs on its cells), the Loader
+itself drew the pens at night: the save's clock reads 3,204 s, 00:53 on the first day (the game's clock starts
+at midnight). Pehtucl's speech box over the night map in its own colours
+([picture](../reviews/night-tint/fountain-speech-0053.png)); the fight (`PT_NO_EDIT=1 sh fightout.sh 120`,
+done after 26 passes) with the status box and the EXIT GAME? box in their own colours
+([picture](../reviews/night-tint/fountain-fight.png)). Blood and the red figures stay reddish at night: the
+palette has no dark blue-reds, so a red's nearest stays a dark red.
+
+Also found: the wall tops' colours 249-255 stayed in day colours; only 0-15 and 240-248 cycle, so every
+other colour is now tinted.
+
 Still to check: a fight's boxes, a rest at night (the clock moves 8 hours, the view redraws), fire and
 lightning spells, the Loader driving the light in an area under the open sky, and the pass's speed.
 
