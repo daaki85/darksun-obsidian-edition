@@ -966,6 +966,55 @@ class GameFileTests(unittest.TestCase):
             (0x16, [("n", 0), ("var", 0x0D, 506)]), (0x4F, [("n", 115), ("str", "A potion of ")]),
             (0x64, [("n", 0x1337)])])
 
+    def test_thief_reads(self):
+        """The story's writing a thief may read (the user's ask, 2026-11-30): the pay schedule (GPL 38) and Zydeko's
+        shelf (GPL 220) each roll the character acting's read languages; the shelf's reward (number SHELF_READ, 500
+        XP, a Stone Skin scroll by GPL 27's hand-over) once; every IF of theirs lands on an ELSE or an ENDIF."""
+        from dsloader import gpl, scriptfixes
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        own, types = gpl.load_scripts(data)
+        scripts, _ = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+        for script, at, back in ((38, 0x5A4, 0x5AD), (220, 0x435, 0x43D)):
+            with self.subTest(script=script):
+                code = scripts[("GPL ", script)]
+                start = int.from_bytes(code[at + 1:at + 3], "big")
+                self.assertEqual(code[at], scriptfixes.JUMP)
+                self.assertGreater(start, len(own[("GPL ", script)]))
+                ops = gpl.decode(code[start:], types)
+                by = {o.at + start: o for o in ops}
+                rolls = [o.args[0][1][1][1] for o in ops if o.code == scriptfixes.TEST and isinstance(o.args[0], tuple)
+                         and o.args[0][0] == "expr" and len(o.args[0][1]) == 3 and isinstance(o.args[0][1][1], tuple)
+                         and o.args[0][1][1][0] == "op"]
+                self.assertEqual([(r.code, r.args) for r in rolls],
+                                 [(gpl.DO_ACTION, [("n", 3), scriptfixes.ACTOR, ("n", 7), ("n", 0)])])
+                for o in ops:
+                    if o.code == scriptfixes.IF:
+                        self.assertIn(by[o.args[0][1]].code, (scriptfixes.ELSE, scriptfixes.ENDIF))
+                self.assertEqual((ops[-1].code, ops[-1].args), (scriptfixes.JUMP, [("n", back)]))
+        shelf = gpl.decode(scripts[("GPL ", 220)], types)
+        cmds = [(o.code, o.args) for o in shelf]
+        self.assertIn((0x16, [("n", 1), ("var", 7, ravscripts.SHELF_READ)]), cmds)
+        self.assertIn((0x21, [scriptfixes.ACTOR, ("n", 500)]), cmds)
+        self.assertIn((0x14, [("n", 491), ("n", 27)]), cmds)
+        self.assertTrue(any(o.code == 0x16 and isinstance(o.args[0], tuple) and o.args[0][0] == "op"
+                            and o.args[0][1].args == [("n", -ravscripts.STONE_SKIN_SCROLL)] for o in shelf))
+        used = set()
+        def look(x):
+            if isinstance(x, tuple) and x and x[0] == "var" and x[1] in (7, 135):
+                used.add(x[2])
+            elif isinstance(x, gpl.Op):
+                look(x.args)
+            elif isinstance(x, (list, tuple)):
+                for y in x:
+                    look(y)
+            elif isinstance(x, dict):
+                for y in x.values():
+                    look(y)
+        for code in own.values():
+            for o in gpl.decode(code, types):
+                look(o.args)
+        self.assertNotIn(ravscripts.SHELF_READ, used)  # (no script of the game's own uses the number)
+
     def test_chest_disarm(self):
         """The Sorrows' chests (GPL 325) check for and disarm a trap with find/remove traps, as Shattered Lands'
         do: no pick pockets roll left in the script."""

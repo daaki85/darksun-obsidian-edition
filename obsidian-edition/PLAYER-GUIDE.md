@@ -1559,7 +1559,11 @@ and the same race and DEX adjustments.
   tried again. The game's message window and the dice log say what happened:
   `Daaki picks Kalzith's pocket: d100 = 71, needs 63 or less -> failed`, then
   `Daaki moves silently to get away: d100 = 12, needs 55 or less -> success`.
-- **Read languages** is rolled only when a Shinobi reads a scroll.
+- **Read languages** is rolled when a Shinobi reads a scroll, and when a thief
+  reads [old writing](FEATURES.md#reading-old-writing) the story puts in the
+  way: Dagolar's slime-covered book in Shattered Lands, the Pay Schedule and
+  Zydeko's scroll shelf in Wake of the Ravager. The Effects screen shows every
+  thief's chance, `READ LANG. 35%`.
 
 *Without the mod:* the game's own chances, which run much higher (a base of its
 own plus 4 a level), and a penalty when a thief holds anything in either hand,

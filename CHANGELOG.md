@@ -59,6 +59,17 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: thieves read old writing, in both games** (branch `claude/read-languages-writing`; the user's ask, 2026-11-30:
+"Do the story writing for read languages", "make sure it won't break something"). Three script detours roll the game's
+own read languages check where the story has writing not everyone reads: Shattered Lands' slime book (GPL 56, before
+only a cleric, druid, preserver or psionicist), the sequel's Pay Schedule (GPL 38, before only INT 17) and Zydeko's
+shelf (GPL 220: once a game by number 163, a thief reading the old quake records earns 500 XP and a Stone Skin scroll,
+the user's choice). The story's own readers read as before and no story flag is set earlier. The game's thief skill
+routine adds INT's adjustment for read languages in both helpers (DSCLOG `RL_INT` in `PROBE_BELT`, 16 bytes past the
+segment's margin now; DSCLOG2 in `BELT_SITE`), and the Effects screen's `READ LANG.` line is every thief's, not a
+Shinobi's alone. Dark Sun Recompiled needs its usual rebuild for both games. **Docs**: FEATURES' new "Reading old
+writing", the player's guide, KITS.md, HOW-THE-GAME-WORKS, DEVELOPMENT-RULES, the patch notes and the 2.20.0 notes.
+
 **New: INT adjusts thieves' read languages, in both games** (branch `claude/int-read-languages`; the user's ask,
 2026-11-30, the DEX table's steps, capped at find/remove traps' +17): −15 at INT 8 or less, −10 at 9, −5 at 10, 0 for
 11-17, then +5, +10, +12, +15, +17 for 18-22. Neither game's scripts roll read languages, so it changes a Shinobi's

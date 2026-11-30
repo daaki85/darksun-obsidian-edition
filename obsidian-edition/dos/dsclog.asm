@@ -6588,14 +6588,20 @@ ef_lines_of:
         jnc .line
         call kit_line_asleep
 .line:  call ef_line
-        cmp al, KIT_SHINOBI             ; (a Shinobi: its read languages too, READ_LANG's, which
-        jne .kit_next                   ;   it reads a scroll with)
-        call rl_line_of
-        call ef_line
 .kit_next:
         dec di
         jns .kit
-.specs: call own_race_b         ; (the game's own party's features: a line each, OWN_LINES)
+.specs: xor si, si              ; (a thief: its read languages, READ_LANG's: a Shinobi reads a scroll
+.thief: cmp byte [es:bx + si + 0x21], THIEF_CLASS  ;   with it, any thief the story's writing)
+        je .read
+        inc si
+        cmp si, 3
+        jb .thief
+        jmp .own_race
+.read:  call rl_line_of
+        call ef_line
+.own_race:
+        call own_race_b         ; (the game's own party's features: a line each, OWN_LINES)
         jz .spec_rule
         mov si, own_lines
 .own:   cmp byte [cs:si], 0
@@ -27419,12 +27425,14 @@ info_head_text db 'SPELLARCHERS:', 0
 ; gets BELT_BONUS more to pick pockets (0) and open locks (1); then the kit's (KIT_SKILL), and a
 ; Swashbuckler's bad luck, 0 to BAD_LUCK off at each roll (BAD_LUCK_WHO, the header's: the dice
 ; log's), no less than 0, as the Loader counts them (game.py's thief_skills_now); 0 for a thief in armour that
-; isn't light (THIEF_HEAVY); no more than THIEF_MOST (Thieves as in AD&D, always on: AD&D's most after
+; isn't light (THIEF_HEAVY); read languages (7) with INT's adjustment too (RL_INT: as the Loader's
+; READ_LANG, which the story's writing rolls); no more than THIEF_MOST (Thieves as in AD&D, always on: AD&D's most after
 ; every adjustment: game.THIEF_MOST; the situation's bonus and the effects', which the game's caller
 ; adds after (DSUN.EXE 803D0h), not counted); then AX = the chance, as the code would have.
 WAIST      equ 5                ; the item's slot byte while worn as a belt
 BAD_LUCK   equ 25               ; (kits.BAD_LUCK)
 BELT_BONUS equ 5
+READ_SKILL equ 7
 THIEF_MOST equ 95
 COMBATANT_CREATURE equ 0xC37    ; in the things table: an object's creature (3 bytes an object)
 probe_belt:
@@ -27461,7 +27469,10 @@ probe_belt:
         mov si, [bp + 8]
         call kit_skill
         pop si
-        push ax                 ; (a Swashbuckler's bad luck: a d26 less 1 more off, rolled each time)
+        cmp word [bp + 8], READ_SKILL
+        jne .swash
+        call rl_int             ; (read languages: INT's too, as the Loader's READ_LANG)
+.swash: push ax                 ; (a Swashbuckler's bad luck: a d26 less 1 more off, rolled each time)
         mov ax, cx
         call cr_is
         db KIT_SWASHBUCKLER
@@ -27495,6 +27506,31 @@ probe_belt:
         pop cx
         pop bx
 .out:   iret
+
+; RL_INT: AX += INT's adjustment to read languages for creature CX (DS the game's): game.py's
+; INT_READ_ADJUST, from INT RL_INT_FIRST or less to RL_INT_FIRST + 14 or more. Others kept.
+RL_INT_FIRST equ 8
+rl_int:
+        push bx
+        push es
+        push ax
+        les bx, [CREATURES]
+        imul ax, cx, 0x3A
+        add bx, ax
+        movzx bx, byte [es:bx + 0x25]   ; (INT: the creature's abilities, +22h, the fourth)
+        sub bx, RL_INT_FIRST
+        jae .high
+        xor bx, bx
+.high:  cmp bx, 14
+        jbe .row
+        mov bx, 14
+.row:   movsx bx, byte [cs:rl_int_table + bx]
+        pop ax
+        add ax, bx
+        pop es
+        pop bx
+        ret
+rl_int_table db -15, -10, -5, 0, 0, 0, 0, 0, 0, 0, 5, 10, 12, 15, 17
 
 ; THIEF_HEAVY: carry set if creature AX (DS the game's) has a thief class and
 ; wears armour that isn't light (HEAVY_WORN): a multiclass thief, or a human thief once a warrior
