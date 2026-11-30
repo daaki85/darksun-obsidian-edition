@@ -33,6 +33,16 @@ def shooter(gd: game.GameData, member: int) -> bool:
                and gd.item_type_record(item)[TYPE_FLAGS] & SHOOTS_AMMO for _, item, _ in gd._worn(member))
 
 
+def loaded(gd: game.GameData, member: int) -> bool:
+    """Whether the member's missile slot can shoot now: a weapon that needs no ammunition (a chatkcha,
+    darts, a sling in the sequel) always can, one that shoots it (a bow) with a stack in the quiver."""
+    for _, item, _ in gd._worn(member):
+        if item[game.ITEM_SLOT] == weaponchoice.MISSILE_SLOT \
+                and not gd.item_type_record(item)[TYPE_FLAGS] & SHOOTS_AMMO:
+            return True
+    return quiver(gd, member) is not None
+
+
 def word(gd: game.GameData, stack: bytes) -> str:
     """The stack's kind in a word for its label: its name's last, made plural ("Arrows", "Stones": Wake of
     the Ravager names its arrows "Arrow", which read "Arrow: 24 left")."""

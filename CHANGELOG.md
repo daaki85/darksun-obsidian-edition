@@ -63,12 +63,23 @@ Obsidian Edition 2.20.0 ([release notes](release-notes/v2.20.0.md)).
 
 **Docs: the release made level** (this pull request). The release's own work (branch
 `claude/release-2-20-0-prep`): the version is 2.20.0 in `dsloader`, the patch notes and the front page, and the
-release notes, the patch notes and this changelog are level with every pull request merged up to #470. **Docs:** the
+release notes, the patch notes and this changelog are level with every pull request merged up to #472. **Docs:** the
 release notes gain the sequel's added items and their carriers (#445, #447, #450), its items' names (#452), its timers
 on the game clock (#449), the logos skipped by a click (#434), the Chitinward (#454), the rangers' rest cures (#459)
 and the manual's new pages (#460, #461, #462); the patch notes gain the Chitinward, the sequel's Ring and Cloak of
 Protection and Robe +3, its items' names and its Ioun Stone; the lines below for the pull requests that came without
 one.
+
+**Changed: every missile weapon throws or shoots at least once a turn, in both games** (#472, branch
+`claude/missile-shots-label`; the user's rule, 2026-11-30). The sequel rates darts, the net, the throwing dagger and
+arrows at one shot every two rounds, so in every other round the shot was lost, with or without an attack of
+opportunity before it. The helpers (DSCLOG `probe_attacks`, DSCLOG2 `missile_floor`) now raise a missile's rate to
+one a round, and the Loader's hit chances follow (`game.MISSILE_LEAST`); the sequel's own darts (type 38, Darts
+and Darts +1) are rated 2 a round, as SL's darts (`ravager.RAV_RATES`, `RAV_SKIP=dart_rate`). No SL weapon is rated below that, so SL
+plays as before. The helpers change, so Dark Sun Recompiled needs its usual converge.
+
+**Fixed: the attack pointer's chance over a far enemy is the missile weapon's** (#472): a thrown weapon needs no
+quiver (`quiver.loaded`), so darts no longer showed the hand weapon's chance.
 
 **Changed: a halfling's +1 to hit is the sling's and the staff sling's alone, in both games** (#470, branch
 `claude/halfling-sling-only`; the user's rule, 2026-11-30). #395's fix gave it for any thrown weapon and any
