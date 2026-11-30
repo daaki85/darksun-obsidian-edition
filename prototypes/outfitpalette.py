@@ -216,6 +216,17 @@ def material_frames(model, roles, tag, archive, game):
                 linen = {p:spritegear.steady_colour(ink) for p,ink in pigments.items()
                          if 0<=p[0]+left+offset<len(bare[0]) and ink!=bare[p[1]+top][p[0]+left+offset]}
                 edits.update(linenfolds.priest(linen,pose,parts.waist))
+            if role in ('Cleric', 'Priest'):
+                cloth = {p: edits.get(p, spritegear.steady_colour(v)) for p, v in pigments.items()}
+                if model == 2095:
+                    cloth = {p: cloth[p] for p in linen}
+                if model in co.DWARVES:
+                    # Keep the original cream return fold above the crossing wrist.
+                    for p in frame.regions[co.CHEST]:
+                        if pigments.get(p) == 121 and p not in edits:
+                            cloth.pop(p, None)
+                deep_hem = model in (*co.DWARVES, 2068, 2070, 2093)
+                edits.update(linenfolds.shade_hem(cloth, pose, deep_hem))
             # Transfer a parent stroke only where the composite still has the
             # same material and neighbouring brushwork. A sash on top owns its pixels.
             if len(members) > 1:

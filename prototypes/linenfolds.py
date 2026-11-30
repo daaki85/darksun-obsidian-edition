@@ -76,3 +76,30 @@ def skirt(cloth, legs, waist, slender):
         elif slender and x==round(axis)-1 and VALUE[ink]>=5:
             edits[x, y] = 199
     return edits
+
+
+def shade_hem(cloth, pose, deep_hem):
+    """Follow the far edge of each row and the scalloped bottom of the linen."""
+    # Three value planes on the turn of the cloth. Keep the darkest seams and
+    # the warm cream on the ridges, including narrow folds inside the shadow.
+    lower = {205: 204, 194: 207, 206: 205, 197: 205,
+             199: 61, 155: 199, 62: 199, 63: 62}
+    panel = {pt: ink for pt, ink in cloth.items() if ink in VALUE}
+    if not panel:
+        return {}
+    rows, bottoms = {}, {}
+    for x, y in panel:
+        rows.setdefault(y, []).append(x)
+        bottoms[x] = max(y, bottoms.get(x, y))
+    hem = max(rows) - (max(rows) - min(rows)) / 3
+    edits = {}
+    for (x, y), ink in panel.items():
+        xs = rows[y]
+        span = max(xs) - min(xs)
+        far = max(xs) - x if pose == 28 else x - min(xs)
+        at_hem = y >= hem and (deep_hem or y >= bottoms[x] - 1)
+        if ink not in lower:
+            continue
+        if (span and 3 * far >= 2 * span) or at_hem:
+            edits[x, y] = 207 if ink == 206 and (deep_hem or y >= hem) else lower[ink]
+    return edits
