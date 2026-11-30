@@ -1,6 +1,6 @@
 # The halfling's +1 limited to the sling and the staff sling: fight checks in both games (2026-11-30)
 
-**Under test**: branch `claude/halfling-staff-sling-docs`. The Loader's patches `halfling_range` and the new
+**Under test**: branch `claude/halfling-sling-only`. The Loader's patches `halfling_range` and the new
 `halfling_sling` and `halfling_sling_types` (Shattered Lands 7C4E7h and 7C4FCh; Wake of the Ravager 85B35h and
 85B4Ah), which give a halfling's +1 to hit for the weapon of the attack when it is a sling or a staff sling and
 for nothing else, and the dice logs' `+1 halfling` part (`game.halfling_shot`, `DiceLog._halfling_shot`).
