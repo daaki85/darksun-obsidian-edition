@@ -1,5 +1,13 @@
 # Talk face study · Kael
 
+Kael’s stock PORT 54 supplied the proportions and expression for this revision. The lowered eyelids sit below a lighter brow, the lip line is shorter, and the jaw tapers sooner on the shadowed side. Only Kael is enabled.
+
+![Stock face and painted face at 1× and 4×](img/2026-11-30-talk-faces/kael-likeness.png)
+
+![Kael speaking in Tyr](img/2026-11-30-talk-faces/kael-likeness-in-game.png)
+
+## Earlier Kael study
+
 After the first art review, Kael (PORT 54) was redrawn on a fresh 32×32 grid from her 72×72 stock portrait. She is the only painted face currently enabled. The loader uses its existing shrink for the other 177 IDs.
 
 The top row shows the native pixels. Below it are 4× details of the same images. Legcrusher is the Shattered Lands reference.
