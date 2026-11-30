@@ -1,4 +1,16 @@
-# Ten talk faces at Shattered Lands’ size
+# Talk face study · Kael
+
+After the first art review, Kael (PORT 54) was redrawn on a fresh 32×32 grid from her 72×72 stock portrait. She is the only painted face currently enabled. The loader uses its existing shrink for the other 177 IDs.
+
+The top row shows the native pixels. Below it are 4× details of the same images. Legcrusher is the Shattered Lands reference.
+
+![Kael at native size and 4×](img/2026-11-30-talk-faces/kael-study.png)
+
+Captured Kael’s opening line in Tyr in DOSBox after rebuilding GPLDAT2.GFF. The adjacent Shattered Lands box is the Legcrusher capture from the first round. Both crops are shown at native game resolution.
+
+![Kael and Legcrusher in conversation](img/2026-11-30-talk-faces/kael-in-game.png)
+
+## Superseded first round
 
 The installed Wake of the Ravager GPLDATA.GFF has 178 PORT chunks, IDs 1–175 and 177–179. This first round covers Tyr, the Veiled Alliance and the Lord Warrior’s crypt. The other 168 use the loader’s shrink pending review.
 
@@ -6,7 +18,7 @@ The sheet shows the stock PORT, the existing area average and the painted face a
 
 ![First round comparison](img/2026-11-30-talk-faces/round-one.png)
 
-## In-game comparison
+### First-round captures
 
 - Started the patched sequel in DOSBox and captured Kael’s first speech in Tyr (PORT 54).
 - Loaded `ravager-after-ambush`, entered the caravan office, and used the Look window to speak to Uhubito (PORT 18). The second reply brings up his introduction. Both dialogue boxes show his painted portrait.
@@ -14,4 +26,4 @@ The sheet shows the stock PORT, the existing area average and the painted face a
 
 ![Kael, Uhubito and Legcrusher in game](img/2026-11-30-talk-faces/talk-boxes.png)
 
-The route stayed in Tyr and at the saved fountain encounter. Claude’s in-game art review is pending.
+The route stayed in Tyr and at the saved fountain encounter.
