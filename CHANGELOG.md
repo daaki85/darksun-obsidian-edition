@@ -59,6 +59,27 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+Obsidian Edition 2.20.1 ([release notes](release-notes/v2.20.1.md)).
+
+**Docs: the release made level** (this pull request, branch `claude/release-2-20-1`): the version is 2.20.1 in
+`dsloader`, the patch notes and the front page; the release notes; the lines below for the pull requests that came
+without one.
+
+**Fixed: attacks of opportunity** (#492, closes #488; tests from Codex's independent review of #437). **DSCLOG,
+DSCLOG2:** with all 16 places of `AOO_PAIRS` taken, `AOO_MAY` strikes the blow and keeps no pair, where it refused the
+seventeenth before; the blows a round still cap it. **Loader:** `aoo.Count` reads the threats again whenever the
+mover changes, so a new mover no longer shows the last one's count. **Dev:** Unicorn tests of both helpers' eligibility
+routines and a hover test.
+
+**Changed: the Chitinward's icons** (#491, Codex's `codex/chitinward-icons`): jointed chitin shell armour, a thoracic
+shield over two lower plates and paired arm and leg guards, green shine along the rims, both games; the items page's
+six pictures rebuilt. **The greater set amber-bronze** (#496): the sequel's +2 set (Gamemaster Yiss) uses seven
+amber-bronze shell shades, objects 19907-19909; a transferred +1 keeps 22740, 22742 and 22744 and stays green; older
+saved +2 records are repointed when loaded. [Played in both games](playtest/logs/2026-11-30-chitinward-icons.md).
+
+**Changed, then undone: Kael's talk face** (#490, reverted by #500): a painted 32x32 face for Kael in the sequel;
+Daaki preferred the Loader's shrink, so every sequel talk face is the shrink again.
+
 **Changed: the human portraits repainted.** The human man's and woman's inventory and creation paintings, all
 eight classes, are whole new figures in the style of the other races' (Codex's roster, branch
 `codex/human-whole-figure-roster`), faces and hair too: the first fittings were outfits drawn over the stock
