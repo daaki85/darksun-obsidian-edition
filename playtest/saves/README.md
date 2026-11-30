@@ -92,7 +92,9 @@ Only the user's `SAVE01.SAV` came with each of these: its `CHARSAVE.GFF` and `DA
   room"), his key dropped on the floor by his table; the Aurumvorax (object 521) waits behind the east door. To bring
   it out: the eye (two right-clicks), a look click on the key (game 201,92, camera 1448,0: the key goes on the pointer,
   mode 3), then a click on the door (277,100): the door opens with the Aurumvorax beside it. Ar'Anda and Terrannus
-  are at 1 HP.
+  are at 1 HP The party is on Computer Control: its fights run themselves, and in the meeting room
+  (2026-11-30) a member's Charm Mammal on Kalaobuta ended the fight and took her off the map with her loot; turn it off,
+  or reload, for the walkthrough's loot.
 - `fountain-user`: the user's save "templar fountain" (2026-11-08): the slave pens, Pehtucl leading
   the party to the fountain, the ambush a moment away (its speech comes on loading). The ambush's
   fight: Pehtucl, 4 Arena Guards and a Guard; the script also sends every guard of those kinds in

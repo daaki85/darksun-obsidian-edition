@@ -1,5 +1,5 @@
 # ravroute.py TX TY [PID]: walk Wake of the Ravager's leader to world position TX, TY over any distance: a path found
-# on the game's live walk grid (the far pointer DS:0538h, 128 squares a row, one byte a 16-pixel square: 0 open
+# from the leader's feet on the game's live walk grid (the far pointer DS:0538h, 128 squares a row, one byte a 16-pixel square: 0 open
 # ground, 96 a figure; the region's GMAP as the game has it now), walked in clicks a few squares ahead (RAV_STEP, default
 # 6; the pointer must be the walk arrow; with the whole party shown, press 6 first so the leader is the one on the map). Prints each leg; exits 0 on arrival, 1 when stuck. Run from playtest/.
 import sys, os, time, struct, argparse, subprocess
@@ -18,12 +18,12 @@ def grid():
 def leader():
     cx, cy = struct.unpack('<HH', g.read(ds * 16 + 0x1408, 4))
     for i in range(4):
-        x, y = struct.unpack_from('<HH', g.read(ds * 16 + 0x67BB + 0x25 * i, 0x25), 3)
+        x, y = struct.unpack_from('<HH', g.read(ds * 16 + 0x67BB + 0x25 * i, 0x25), 0xA)   # (the feet: the top-left square can be a wall)
         if 0 <= x - cx < 330 and 0 <= y - cy < 210:
             return x, y
 gm = grid(); W = 128
-DOORS = os.environ.get('RAV_DOORS', '1') == '1'   # (squares 1-31, wall edges and doors, taken as passable; RAV_DOORS=0 not)
-free = lambda c, r: 0 <= c < W and 0 <= r < 98 and (gm[r * W + c] in (0, 96) or (DOORS and 0 < gm[r * W + c] < 32))
+DOORS = os.environ.get('RAV_DOORS', '1') == '1'   # (squares 1-31 and 128, wall edges and doors, taken as passable; RAV_DOORS=0 not)
+free = lambda c, r: 0 <= c < W and 0 <= r < 98 and (gm[r * W + c] in (0, 96) or (DOORS and (0 < gm[r * W + c] < 32 or gm[r * W + c] == 128)))
 def bfs(start, goal):
     prev = {start: None}; q = deque([start])
     while q:
