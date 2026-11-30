@@ -216,8 +216,8 @@ SCRIPT_DETOURS += (scriptfixes.Repair(1, 0x56F, _NEST_AXE_DROP,
 #   the same: scriptfixes), a read languages roll (scriptfixes.read_languages_test: the game's skill check, with the
 #   Loader's INT adjustment), as often as the party looks:
 #   - thief_reads_pay_schedule: the Templar's Pay Schedule in Kalak's old dialect (GPL 38 at 5A4h) wants INT 17;
-#     below it a thief who reads languages reads it too ("pieces out the old dialect"), then the book as the
-#     game shows it. Anyone clever enough could read it already, so the story gets nothing sooner.
+#     below it a thief who reads languages reads it too, the schedule as the game shows it with nothing added
+#     (the user's, 2026-11-30: a line of the mod's on the parchment broke the page). Anyone clever enough could read it already, so the story gets nothing sooner.
 #   - thief_reads_shelf: Zydeko's shelf by Galinix's quake papers (GPL 220 at 435h): once it has spilled (flag 489)
 #     its last scrolls are "in a language he doesn't understand", for everyone. A thief who reads languages reads
 #     them, once a game (number SHELF_READ, which no script used): Galinix's predecessors' records of the great
@@ -230,7 +230,6 @@ _ACTOR_NAME = ("field", 0x8025, [0x22])  # (the character acting's name, as the 
 _PAY_WAS = bytes.fromhex("18b18026011dda8f11")
 _PAY_NOW = scriptfixes.flow(
     _PAY_WAS, (scriptfixes.IF, "clever"), scriptfixes.read_languages_test(), (scriptfixes.IF, "unread"),
-    scriptfixes.say(_ACTOR_NAME, " pieces out the old dialect, as thieves learn to read what others write. "),
     scriptfixes.FALSE, ("label", "unread"), (scriptfixes.ELSE, "read"), scriptfixes.TRUE, ("label", "read"),
     bytes((scriptfixes.ENDIF,)), ("label", "clever"), (scriptfixes.ELSE, "end"), scriptfixes.FALSE, ("label", "end"),
     bytes((scriptfixes.ENDIF,)))

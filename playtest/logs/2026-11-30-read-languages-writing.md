@@ -30,7 +30,7 @@ None was walked to. Each spot's script part was run where it stands, from a talk
 |---|---|---|---|
 | Pay Schedule | Thy'rokh, druid, INT 16 | roll needs 0, failure | "can't read the strange dialect" (as before) |
 | Pay Schedule | Ar'Anda, thief, INT 18 | no roll | the schedule, as before |
-| Pay Schedule | Ar'Anda, INT 12 | 15, needs 35 (thief 7) -> success | "Ar'Anda pieces out the old dialect, as thieves learn to read what others write." then the schedule |
+| Pay Schedule | Ar'Anda, INT 12 | 15, needs 35 (thief 7) -> success | "Ar'Anda pieces out the old dialect, as thieves learn to read what others write." then the schedule; the user had the line taken off (it broke the parchment), played again: the schedule alone |
 | Pay Schedule | Ar'Anda, INT 8 | 64, 21, 23, needs 20 (35 - 15 INT 8) -> failures | "can't read the strange dialect" |
 | Zydeko's shelf, flag 489 clear | Thy'rokh | none | the first pull ("pulls a scroll ... along with all the others!"), the game's |
 | Zydeko's shelf | Thy'rokh | roll needs 0, failure | the game's "better spent looking through the piles" |
@@ -46,8 +46,7 @@ INT's adjustment (SL's DSCLOG `RL_INT` in `PROBE_BELT`, the sequel's in `BELT_SI
 gives the game's text, and the shelf pays once. A non-thief's INT never adds: the game's thief skill routine gives
 a non-thief 0 before the helper's end (INT 22 gladiator: needs 0).
 
-Small things seen, left as they are: a non-thief's try shows in the dice log as a roll needing 0; the Pay Schedule's
-thief line runs on into the schedule's title on the parchment; after the shelf pays, the game's later text still
+Small things seen, left as they are: a non-thief's try shows in the dice log as a roll needing 0; after the shelf pays, the game's later text still
 says most scrolls are "in a language she doesn't understand".
 
 Pictures: [the Pay Schedule](img/2026-11-30-pay-schedule-thief.png), [Zydeko's shelf](img/2026-11-30-zydeko-shelf-thief.png),
