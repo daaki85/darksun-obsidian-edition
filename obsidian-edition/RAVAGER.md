@@ -305,7 +305,7 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   no area changes. The creation screen's full-length picture is the same, for the classes being picked,
   changing with a class, the race or the sex, and with no class picked it is Shattered Lands' own picture of
   the figure, as there (the thri-kreen keeps its one painting). Without a Shattered Lands folder the sequel's own pictures are
-  used throughout.
+  used throughout. Every painting and outfit, race by race: [Outfits and portraits](OUTFITS.md#in-wake-of-the-ravager).
 - **[The party dressed as in Shattered Lands](FEATURES.md#what-the-party-wears)**: the party wears its class
   outfits on the map, in a fight, in the party column and on the creation screen's small figure,
   and over them the gear it has on (weapons, shields, armour, helms, cloaks, boots and belts), magic gear

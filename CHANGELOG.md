@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: Outfits and portraits, a page of the manual** (branch `claude/manual-outfits-portraits`; the owner's ask,
+2026-11-30: the manual had no section on the class outfits or the inventory paintings, only links to the galleries on
+GitHub, which the release zip leaves out). [OUTFITS.md](obsidian-edition/OUTFITS.md) (`outfits.html`): which outfit a
+character wears, a count table, and every race's outfits on the map and paintings on the inventory, both games;
+Features, Wake of the Ravager and the start page link it. Its 22 pictures (`docs/outfits/`, under 1 MB) are drawn by
+`dsloader/docoutfits.py` from the game's files with the Loader's own code; `tests/test_docoutfits.py` holds the page's
+counts, class lists and pictures to the rosters.
+
 **Changed: a ranger casts its cures at a rest, in both games** (branch `claude/ranger-rest-cures`; the user's ask,
 2026-11-30). The rest's first pass (Resting as in AD&D) counted only clerics' and druids' levels (Shattered Lands'
 5B8:B1h and B6h, the sequel's classes 1-8 and 19), so a ranger's priest slots were left unspent at a rest. Now a ranger

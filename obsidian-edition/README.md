@@ -21,6 +21,8 @@ with most of the mod, and your party can go on into it ([Wake of the Ravager](RA
 - **Everything in detail:** the contents below, and
   - [features and rules](FEATURES.md): every switch of the Options tab and every change with none,
     one short entry each;
+  - [outfits and portraits](OUTFITS.md): every class outfit the party wears and every inventory
+    painting, race by race;
   - [kits](KITS.md): every kit's gains, costs and starting gear;
   - [Wake of the Ravager](RAVAGER.md): the sequel from the Loader, your party taken across, and the mod there;
   - [weapon specs](WEAPON-SPECS.md): weapon specialization, who picks what, and the attacks a round;
