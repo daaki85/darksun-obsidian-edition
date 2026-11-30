@@ -29,6 +29,9 @@ cleric's sphere), and so may a human once ranger, as its chosen weapons. No kit 
 character from a kind it specialized in either (kit_forbids), while its specs count
 (specs_awake), but for the off hand's rules.
 
+The Chitinward (worldgear.CHITINWARD) is a thri-kreen's alone, and to these rules not armour: a druid
+thri-kreen wears it (is_chitin; DSCLOG's KREEN_DX).
+
 Helms count as armour. A human who has changed class (dual-classed: the class it has now is the
 first) is held only by that class; another race's classes (multiclass) all hold it. Weapons of
 no kind (spell-made weapons, gloves, the broken weapon) are as the game has them.
@@ -76,11 +79,22 @@ def is_armour(typ: bytes) -> bool:
     """Body, arm and leg armour and helms: not shields, nor bracers of defense (worn on the arms,
     of no material: DSCLOG's BRACERS), nor a cloak of protection (worn as a cloak)."""
     return bool(typ[TYPE_KIND_FLAGS] & ARMOUR) and not is_shield(typ) and not is_bracers(typ) \
-        and not is_robe(typ) and typ[9] != CLOAK_SLOT
+        and not is_robe(typ) and not is_chitin(typ) and typ[9] != CLOAK_SLOT
 
 
 def is_bracers(typ: bytes) -> bool:
-    return len(typ) > 9 and typ[9] == BRACERS_SLOT and typ[8] & 0x40 and not typ[8] & 0x0F
+    return len(typ) > 9 and typ[9] == BRACERS_SLOT and typ[8] & 0x40 and not typ[8] & 0x0F and not is_chitin(typ)
+
+
+KREEN_CLASSES = b"\x7f\x13"  # (the Chitinward's class list, +10h: every class a thri-kreen may be)
+
+
+def is_chitin(typ: bytes) -> bool:
+    """The Chitinward (worldgear.CHITINWARD, game.KREEN_TYPES): worn on the chest, arms or legs, of no material,
+    the thri-kreen's classes' list; a thri-kreen's alone (DSCLOG's KREEN_RACE, PROBE_CAN_USE) and not armour to
+    the class rules (KREEN_DX)."""
+    return len(typ) > 0x11 and typ[9] in (1, 3, 10) and typ[8] == 0x40 \
+        and typ[TYPE_CLASSES:TYPE_CLASSES + 2] == KREEN_CLASSES
 
 
 def is_robe(typ: bytes) -> bool:
@@ -289,6 +303,8 @@ def usable(sheet: bytes, type_: int, typ: bytes, kit: bool = True) -> bool:
     """Whether the game's class lists, these restrictions and the kit's let the character use an
     item of this type (TYP its record); KIT false: the classes' alone (what the kit forbids not
     counted)."""
+    if is_chitin(typ) and sheet[game.SHEET_RACE] != game.THRI_KREEN:
+        return False  # (the Chitinward: a thri-kreen's alone, DSCLOG's PROBE_CAN_USE)
     flags = int.from_bytes(sheet[game.SHEET_FLAGS:game.SHEET_FLAGS + 2], "little")
     game_lets = bool(int.from_bytes(typ[TYPE_CLASSES:TYPE_CLASSES + 2], "little") & flags)
     return (game_lets or kit_allows(sheet, type_, typ)) and allowed(sheet, type_, typ) \

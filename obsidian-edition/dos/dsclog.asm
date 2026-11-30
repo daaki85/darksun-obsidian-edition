@@ -4428,7 +4428,11 @@ frame_speed:
 ; (CLASS_FORBIDS) is not allowed either. The kit's own (KIT_ALLOWS) are allowed whatever the
 ; game's lists and the restrictions; the kit's limits (KIT_FORBIDS) hold over everything.
 probe_can_use:
-        and ax, [es:bx + 0x12]
+        call kreen_dx           ; (the Chitinward: a thri-kreen's alone, whatever the lists)
+        jnc .lists
+        cmp byte [es:bx + 0x18], THRI_KREEN_RACE
+        jne .no
+.lists: and ax, [es:bx + 0x12]
         jnz .game
         call kit_allows         ; (the game's lists say no: the kit's own, all the same)
         jnc .done
@@ -4576,6 +4580,8 @@ kit_light:
         mov ax, dx
         call bracers_ax
         je .no                  ; (bracers of defense, a robe)
+        call kreen_dx
+        jc .no                  ; (the Chitinward: a thri-kreen's own shell)
         stc
         jmp .out
 .no:    clc
@@ -4919,6 +4925,8 @@ class_forbids:
         call bracers_ax
         pop ax
         je .armour
+        call kreen_dx                   ; (nor the Chitinward: the kreen's own shell, a druid's too)
+        jc .armour
         cmp byte [si + 9], 8
         je .armour
         test byte [si + 0x0F], 0x80
@@ -5283,6 +5291,42 @@ bracers_ax:
 .no:    inc bx                  ; (ZF clear)
         pop bx
         ret
+
+; KREEN_DX: carry set if item type DX is one of the Chitinward's (TYPES_FIRST + KREEN_CHEST and the two
+; after it, once the types are in: game.KREEN_TYPES), the thri-kreen's own armour. All registers kept.
+kreen_dx:
+        push ax
+        mov ax, [cs:types_first]
+        or ax, ax
+        jz .no
+        add ax, KREEN_CHEST
+        cmp dx, ax
+        jb .no
+        add ax, 3
+        cmp dx, ax              ; (CF set: below the last + 1)
+        pop ax
+        ret
+.no:    clc
+        pop ax
+        ret
+
+; KREEN_RACE (site KREEN_RACE_SITE): "cmp byte [es:bx+18h],8 / jnz 6EF22h" (6EEAEh; 7 bytes: the INT, the
+; site's number and four NOPs) in the equip test (6EE5Ch), its thri-kreen's rule: a thri-kreen (the sheet at
+; ES:BX, its race 8) may only use what is held or worn in a hand or at the neck (the type's +9 0, 5, 7, 0Bh,
+; 0Ch), the rest "Thrikreen can't use". Goes on to those tests for a thri-kreen and an item not of the
+; Chitinward (item type DX: KREEN_DX), else to the class lists' test (6EF22h; PROBE_CAN_USE there refuses the
+; Chitinward to anyone not a thri-kreen). All registers kept.
+KREEN_TO_CLASS equ 0x6EF22 - 0x6EEB1    ; (the class lists' test, less the address after the site's number)
+kreen_race:
+        push bp
+        mov bp, sp
+        cmp byte [es:bx + 0x18], THRI_KREEN_RACE
+        jne .class
+        call kreen_dx
+        jnc .out                ; (a thri-kreen, and not the Chitinward: the game's slot tests)
+.class: add word [bp + 2], KREEN_TO_CLASS
+.out:   pop bp
+        iret
 
 ; ROBE_PLUS: AX the plus of the robe creature AX wears (on the chest: TYPES_FIRST + ROBE), 0 for
 ; none: 1 the Ashen Robe, 2 the Veiled Robe (dsloader/robes.py). DS the game's; others kept.
@@ -20568,6 +20612,7 @@ DRAW_SITE equ NS_IMAGE + 42     ; 232D4h: a thing on the map about to be drawn (
 CINE_STEP equ NS_IMAGE + 43     ; 92A28h: a scene's step, an event taken (CINE_STEP)
 CINE_END  equ NS_IMAGE + 44     ; 56BBEh: the scenes' routine at its end (CINE_END)
 CINE_WAIT equ NS_IMAGE + 142    ; 927DFh: a scene's wait, a tick of it gone (CINE_WAIT)
+KREEN_RACE_SITE equ NS_IMAGE + 143 ; 6EEAEh: the equip test's thri-kreen rule, the Chitinward a kreen's alone (KREEN_RACE)
 MOUSE_SET equ NS_IMAGE + 45     ; 2A912h: the mouse given its ranges (MOUSE_SET)
 MOUSE_INIT equ NS_IMAGE + 46    ; 356F5h: the mouse driver reset, at the game's start (MOUSE_INIT)
 SPREAD_SITE equ NS_IMAGE + 48   ; 692CEh: a game loaded, the party in one figure (SPREAD_LOAD)
@@ -20787,6 +20832,7 @@ site_tab:
         site FORMATION_OUT_SITE, formation_out
         site PSP_HOVER_SITE, psp_hover
         site CINE_WAIT, cine_wait
+        site KREEN_RACE_SITE, kreen_race
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
@@ -23086,7 +23132,7 @@ ns_fist:
 ; ones the game read have the Loader's: with the game's own file they haven't.
 NAMES_OWN    equ 0x142
 NAME_SIZE    equ 25
-NAMES_EXTRA  equ 56             ; (the Loader's names.EXTRA: test_header_offsets checks)
+NAMES_EXTRA  equ 59             ; (the Loader's names.EXTRA: test_header_offsets checks)
 NAMES_PTR    equ 0x166D         ; DS: far pointer to the name table
 
 ; PROBE_NAMES_FILL: INT VEC_NAMES_FILL replaces "add sp,0Ch" (3 bytes: INT + NOP) after the call
@@ -23113,7 +23159,7 @@ probe_names_fill:
 .out:   iret
 
 TYPE_SIZE   equ 20
-TYPES_EXTRA equ 44
+TYPES_EXTRA equ 47
 TYPES_PTR   equ 0x1669          ; DS: far pointer to the item types
 BRACERS     equ 8               ; (the bracers of defense: the ninth of them)
 ROBE        equ 25              ; (the robes: dsloader/robes.py)
@@ -23122,6 +23168,7 @@ GIRDLE_URNST equ 28             ;   Amulet of Magic Resistance: dsloader/worldge
 MR_AMULET   equ 29              ;   AMULET_MR)
 ELVEN_CLOAK equ 19              ; (the Cloak and Boots of Elvenkind)
 ELVEN_BOOTS equ 20
+KREEN_CHEST equ 44              ; (the Chitinward's chest, arms and legs: game.KREEN_TYPES, KREEN_DX)
 
 TYPES_OWN   equ 115             ; (the game's own: the number the Loader's first gets, TYPES_FIRST)
 

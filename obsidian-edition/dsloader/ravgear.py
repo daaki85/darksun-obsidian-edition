@@ -58,13 +58,15 @@ class Picture(NamedTuple):
 
 class Gear(NamedTuple):
     """An item: its sequel type, its name (the sequel's own, by its letters, or the mod's entry), its
-    value, its plus, its picture and the sequel object whose item record it is made from."""
+    value, its plus, its picture and the sequel object whose item record it is made from; with POWER, its
+    power (the spell + 1, at the record's +2 and +10h), else none (the LIKE's +2 kept)."""
     type: int
     name: object  # (bytes: the sequel's name of those letters; int: the mod's name entry)
     value: int
     plus: int
     picture: Picture
     like: int
+    power: Optional[int] = None
 
 
 def _mod(sl_type: int) -> int:
@@ -166,6 +168,20 @@ MAGIC[CLOAK_OF_PROTECTION] = Gear(_mod(game.CLOAK_TYPE), npcitems.CLOAK, 2 * PRO
 # the Veiled Robe's picture and glow, 60,000 (the Veiled Robe's 40,000 and 20,000 for the plus more).
 ROBE, ROBE_VALUE, SL_VEILED_ROBE = "robe +3", 60000, 2582  # (icons.ICONS' Veiled Robe)
 MAGIC[ROBE] = Gear(_mod(game.ROBE_TYPE), b"ROBES", ROBE_VALUE, 3, Picture(SL_VEILED_ROBE), SEQUEL_PLAIN_CLOAK)
+# The Chitinward, the thri-kreen's own armour (the user's, 2026-11-30: a lesser set in Shattered Lands, a greater
+# in the sequel, both a thri-kreen's alone, worldgear.CHITINWARD): the greater +2, its chest of Free Action (the
+# power of the Urik team's Armor +3, 834's, whose record the three are made from), at three times the lesser's
+# price for the chest, a little over three for each limb (30,000, 20,000, 20,000; Shattered Lands' 10,000 and 6,000);
+# the mod's types (ravager.KREEN_OWN on) and names, Shattered Lands' green pictures (icons.ICONS: its cycled green,
+# the sequel's shine of that colour)
+KREEN_LIKE = 834
+FREE_ACTION_POWER = 175 + 1  # (ravobjects.FREE_ACTION_POWER: Free Action, DATA 175, the spell + 1)
+GREATER_CHITINWARD = ("chitinward chest +2", "chitinward arms +2", "chitinward legs +2")
+for _key, _type, _name, _pic, _value, _power in zip(
+        GREATER_CHITINWARD, game.KREEN_TYPES, (worldgear.CHITINWARD_CHEST, worldgear.CHITINWARD_ARMS,
+                                               worldgear.CHITINWARD_LEGS),
+        worldgear.CHITINWARD_PICTURES, (30000, 20000, 20000), (FREE_ACTION_POWER, 0, 0)):
+    MAGIC[_key] = Gear(_mod(_type), _name, _value, 2, Picture(_pic), KREEN_LIKE, _power)
 GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC}
 
 # The sequel's own items that no person, body, chest or script of it gives (the user's, 2026-11-29: findable, with
@@ -232,6 +248,10 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # of CON +1. Not Zorani (scared off),
     # a Mind Flayer of the Underdark (one a fight may skip), the Mosaic's dead (an optional side trip) or a
     # pyramid Gladiator or Draxan the walkthrough doesn't fight by name: their first placements (2026-11-29).
+    # The greater Chitinward (2026-11-30): Gamemaster Yiss (531, a mind flayer, the Underdark's arena master), whom
+    # the party kills for his piece of the tri-key (MAS 58's death trigger runs GPL 95 at 1100); the sequel has no
+    # thri-kreen foe to carry it (its clue book's bestiary).
+    531: GREATER_CHITINWARD,
     436: ("wooden longsword +1",),
     496: ("trikal +2", "double spear +3", "circlet of clarity", RING_OF_PROTECTION),
     464: ("shield +3",),
@@ -386,7 +406,9 @@ def item_record(key: str, objects: gff.Chunks, sequel_text: bytes) -> bytes:
     struct.pack_into("<h", item, 0, -picture_object(key))
     struct.pack_into("<H", item, ITEM_VALUE, g.value)
     struct.pack_into("<H", item, ravitems.ITEM_TYPE, g.type)
-    struct.pack_into("<H", item, ITEM_POWER, 0)
+    struct.pack_into("<H", item, ITEM_POWER, g.power or 0)
+    if g.power is not None:
+        struct.pack_into("<H", item, ITEM_SPELL, g.power)
     struct.pack_into("<H", item, ravitems.ITEM_NAME, name_number(g.name, sequel_text))
     item[ITEM_PLUS] = g.plus & 0xFF
     return bytes(item)

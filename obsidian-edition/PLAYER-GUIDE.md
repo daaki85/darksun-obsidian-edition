@@ -170,7 +170,7 @@ What the scores do:
 | Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; holds a two-handed weapon in one hand; large: weapons roll their larger dice against it, Hold and Charm Person fail on it, cahulaks can't tangle it ([size](#size)) |
 | Halfling | −2 | +2 | −1 | | +2 | −1 | better CON saves; +1 to hit with a sling or a thrown weapon (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
 | Mul | +2 | | +1 | −1 | | −2 | |
-| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5, moves 15 (others 12); four claws (1d4) and a bite (1d4+1) a round, that cut (edged, not crushing); with weapons in hand, the weapons in the claws' place, and the bite still; from 5th level (its highest class's) a bite that hits paralyses for 2d8 rounds unless the target saves (paralysis, poison and death); throws a chatkcha once more a round; no armour, cloaks, belts, boots or rings |
+| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5, moves 15 (others 12); four claws (1d4) and a bite (1d4+1) a round, that cut (edged, not crushing); with weapons in hand, the weapons in the claws' place, and the bite still; from 5th level (its highest class's) a bite that hits paralyses for 2d8 rounds unless the target saves (paralysis, poison and death); throws a chatkcha once more a round; no armour (but the [Chitinward](ITEMS.md#the-chitinward), made for it), cloaks, belts, boots or rings |
 
 With each score rolled 8 to 20 before the adjustment, a race's scores run from
 8 to 20 plus its adjustment: a half-giant's STR 12 to 24, its DEX and INT 3 to
@@ -2268,6 +2268,7 @@ own Polearm +1, which it never placed, can be found now.
 | Gutterward | a wooden shield +1: AC 2 better in a hand |
 | Ironbulwark | a metal shield +3, the game's only metal shield: AC 4 better in a hand |
 | Warden's Chest, Arms, Legs and Helm | plate armour +1 in four pieces: the chest 4 points of AC better, the arms and legs 3 each, the helm 2 (a helm's AC 1, +1): 12 better as a set, so AC 10 becomes −2 before DEX; the chest gives Resist Fire, the helm Cloak of Bravery, while worn |
+| Chitinward, Chitinward Arms and Legs | armour only a thri-kreen can wear, of no material and not armour to the class rules: +1, the chest 2 points of AC better and the arms and legs 1 each, so a thri-kreen's AC 5 becomes 1; Wake of the Ravager has a greater set, +2 (AC 5 to −2), its chest giving Free Action |
 | Arrowbane | a circlet: Protection from Normal Missiles while worn; not armour |
 | Girdle of Back Defense | a belt: no enemy gets the bonuses for attacking its wearer from behind, and no backstab |
 | Golden Girdle of Urnst | a belt: AC 3 better against long and short swords |

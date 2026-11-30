@@ -131,6 +131,11 @@ TRIKAL_TYPE, JAVELIN_TYPE, DARTS_TYPE = GAME_TYPES + 36, GAME_TYPES + 37, GAME_T
 METAL_TWOHAND_SWORD_TYPE, METAL_LOTULIS_TYPE, METAL_JAVELIN_TYPE = GAME_TYPES + 39, GAME_TYPES + 40, GAME_TYPES + 41
 # ... an obsidian lotulis for fire clerics and a bone great sword for water clerics (the user's, 2026-11-25)
 OBSIDIAN_LOTULIS_TYPE, BONE_GREAT_SWORD_TYPE = GAME_TYPES + 42, GAME_TYPES + 43
+# ... the Chitinward, the thri-kreen's own armour (worldgear.py's CHITINWARD; DSCLOG's KREEN_RACE): chitin plates
+# bound to a kreen's shell on its chest, arms and legs, worn by a thri-kreen alone and not armour to the class
+# rules (a druid kreen wears it); AC 1, 0 and 0 with the plus on top
+KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE = GAME_TYPES + 44, GAME_TYPES + 45, GAME_TYPES + 46
+KREEN_TYPES = (KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE)
 # ... and the sequel's type each is for a party carried across: five plain ones the sequel's own (its OBJEX's),
 # the darts (wood; the sequel's are of stone or of none) and the metal, obsidian and bone ones the mod's own
 # there (ravager.mod_type: 102 + their number less 115), so their material, and the clerics' spheres that go
