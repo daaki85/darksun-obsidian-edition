@@ -13938,6 +13938,7 @@ acid_round:
         je .marks
         inc word [cs:initiative_fight]
         mov word [cs:initiative_round], 0
+        mov word [cs:pc_used], 0        ; (a fight's first round: no gythka wounds, PIERCE_HIT)
         mov byte [cs:poison_used], 0    ; (a fight's first round: each Poisoner's weapon poisons again;
                                         ;   up to 2.17 the dice log cleared it, a pass late at times)
         push cx                         ; (a fight's first round: no SWEPT left from another)
@@ -16423,7 +16424,8 @@ cah_swing:
         add [bp + 0x0A], ax
         mov word [cs:cah_who], -1   ; (once)
 .pop:   pop ax
-.out:   iret
+.out:   call pierce_swing       ; (the gythka's piercing attack, and a pierced target's AC: every swing)
+        iret
 
 ; CAH_HIT ("mov byte [bp-15h],0", 58B54h; 4 bytes: a weapon's hit has done damage): the cahulaks'
 ; tangle (see CAHULAKS), and the staff sling's stinkpot (STINKPOTS).
@@ -16437,6 +16439,7 @@ cah_hit:
         jg stink_hit
 .rule:  cmp word [bp + 0x16], 1
         jg .out
+        call pierce_hit             ; (the gythka's piercing swing: a wound)
         mov word [cs:tg_how], MN_TANGLE << 8 | TANGLE_SAVE
         cmp word [bp + 0x14], CAHULAKS
         je .cah
@@ -16633,6 +16636,83 @@ sf_distance dw 0x2BA5, 0
 sf_target  dw -1                    ; (the first target while a second foe is swung at; -1 none)
 sf_ac      dw 0
 tg_how     dw 0                     ; (CAH_HIT: the save's offset, and above it the record's MN_)
+
+; THE GYTHKA'S PIERCING ATTACK (Weapon traits, with CAHULAKS' sites; Thri-Kreen of Athas' called shot, the
+; user's choices of 2026-11-30): a melee swing with a gythka (KIND_OF_TYPE's GYTHKA_KIND, any material)
+; that is the round's first ([BP-14h] 0) is at -4 to hit (PIERCE_TO_HIT added to [BP+0Ah]); a hit with it
+; that does damage, on a target still standing, opens a wound (PIERCE_HIT): the target's AC 1 worse for
+; every attack on it till the fight ends (no worse than AC 10: PIERCE_AC_MOST), recorded (MN_PIERCE: +6 the
+; target, +8 the attacker, +0Ah its wounds, +0Ch the AC it now has). PIERCE_SWING, from CAH_SWING at every
+; swing, puts the target's wounds into the attack's AC ([BP+0Ch]): what it added this call in PC_ADDED, so
+; the AC is the game's plus the wounds whichever swing; a missed piercing swing's -4 is taken off at the
+; next. A second foe's swing (SF_TARGET set: SF_SWING made [BP+0Ch] that foe's) counts its own. The wounds
+; are kept for PIERCE_SLOTS targets a fight (PC_WHO, PC_WOUNDS), cleared at a fight's first round.
+GYTHKA_KIND    equ 11           ; (kind_of_type's gythka: its kind + 1)
+PIERCE_TO_HIT  equ 4
+PIERCE_AC_MOST equ 10
+PIERCE_MOST    equ 20           ; (wounds kept, at most: AC -10 to 10)
+PIERCE_SLOTS   equ 16
+MN_PIERCE      equ 18
+pierce_swing:                       ; (CAH_SWING's, every swing; all kept)
+        call tail_go            ; (the tail's: PIERCE_SWING_FAR)
+        dw pierce_swing_far
+        ret
+; PIERCE_HIT (CAH_HIT's, a melee hit with an item that did damage): the piercing swing's wound. All kept.
+pierce_hit:
+        cmp byte [cs:pc_pen], 1
+        jne .ret
+        pushad
+        push es
+        mov byte [cs:pc_pen], 2     ; (one wound a swing; its -4 still taken off at the next)
+        mov ax, [TARGET]
+        cmp ax, MAP_COUNT
+        jae .done
+        call combatant_creature
+        jc .done
+        imul ax, ax, 0x3A
+        les bx, [CREATURES]
+        add bx, ax
+        cmp word [es:bx], 0
+        jle .done                   ; (felled by the blow)
+        mov ax, [TARGET]
+        call pierce_find
+        jnc .got
+        mov bx, [cs:pc_used]
+        cmp bx, PIERCE_SLOTS
+        jae .done                   ; (no slot left this fight)
+        inc word [cs:pc_used]
+        mov byte [cs:bx + pc_wounds], 0
+        add bx, bx
+        mov [cs:bx + pc_who], ax
+        shr bx, 1
+.got:   cmp byte [cs:bx + pc_wounds], PIERCE_MOST
+        jae .rec
+        inc byte [cs:bx + pc_wounds]
+.rec:   mov [cs:mn_frame], ax
+        mov ax, [bp + 0x18]
+        mov [cs:mn_frame + 2], ax
+        movzx ax, byte [cs:bx + pc_wounds]
+        mov [cs:mn_frame + 4], ax
+        mov ax, [bp + 0x0C]         ; (the AC it was hit at, the wounds in it, and one more to AC 10)
+        cmp ax, PIERCE_AC_MOST
+        jge .ac
+        inc ax
+.ac:    mov [cs:mn_frame + 6], ax
+        mov ax, MN_PIERCE
+        call mn_rec
+.done:  pop es
+        popad
+.ret:   ret
+; PIERCE_FIND: BX combatant AX's slot in PC_WHO (from 0), CF none. Others kept.
+pierce_find:
+        call tail_go            ; (the tail's: PIERCE_FIND_FAR)
+        dw pierce_find_far
+        ret
+pc_added   dw 0                     ; (what PIERCE_SWING has added to this call's AC)
+pc_pen     db 0                     ; (1 the swing is a piercing one, 2 it has wounded)
+pc_used    dw 0                     ; (slots used this fight)
+pc_who     times PIERCE_SLOTS dw 0
+pc_wounds  times PIERCE_SLOTS db 0
 
 ; STINKPOTS (RULE_HI_CAHULAKS, the Loader's rule "cahulaks", Weapon traits): the staff sling's shot is a stinkpot, a
 ; clay pot of burning sulphur (AD&D's Arms and Equipment Guide). Its damage is 1d3 crushing against
@@ -29665,6 +29745,67 @@ lp_vrow_t:                        ; (LP_VROW, the tail's: LABEL_PUT_FAR's)
         cmp di, LBL_ROW
         jb .d
         pop di
+        ret
+pierce_swing_far:                   ; (PIERCE_SWING, through TAIL_GO)
+        pusha
+        mov ax, [bp - 0x14]
+        cmp ax, [bp - 0x0A]
+        jne .on
+        mov word [gs:pc_added], 0   ; (the call's first swing: nothing in its AC yet)
+        mov byte [gs:pc_pen], 0
+.on:    cmp byte [gs:pc_pen], 0
+        je .ac
+        sub word [bp + 0x0A], PIERCE_TO_HIT ; (the piercing swing past: the next is plain)
+        mov byte [gs:pc_pen], 0
+.ac:    cmp word [gs:sf_target], -1
+        je .find
+        mov word [gs:pc_added], 0   ; (a second foe: its own AC, none added)
+.find:  xor cx, cx
+        mov ax, [TARGET]
+        call pierce_find_t
+        jc .have
+        mov cl, [gs:bx + pc_wounds]
+.have:  mov ax, [bp + 0x0C]
+        sub ax, [gs:pc_added]       ; AX the game's AC
+        mov dx, PIERCE_AC_MOST
+        sub dx, ax
+        jge .room
+        xor dx, dx
+.room:  cmp cx, dx
+        jle .set
+        mov cx, dx
+.set:   add ax, cx
+        mov [bp + 0x0C], ax
+        mov [gs:pc_added], cx
+        cmp word [bp - 0x14], 0
+        jne .done                   ; (not the round's first swing)
+        cmp word [bp + 0x12], 0
+        jl .done                    ; (no item)
+        cmp word [bp + 0x16], 1
+        jg .done                    ; (a missile)
+        mov bx, [bp + 0x14]
+        cmp bx, KIND_TYPES
+        jae .done
+        cmp byte [gs:bx + kind_of_type], GYTHKA_KIND
+        jne .done
+        add word [bp + 0x0A], PIERCE_TO_HIT
+        mov byte [gs:pc_pen], 1
+.done:  popa
+        retf
+pierce_find_far:                    ; (PIERCE_FIND, through TAIL_GO)
+        call pierce_find_t
+        retf
+pierce_find_t:                      ; (PIERCE_FIND, the tail's)
+        mov bx, [gs:pc_used]
+.each:  dec bx
+        js .no
+        push bx
+        add bx, bx
+        cmp ax, [gs:bx + pc_who]
+        pop bx
+        jne .each
+        ret                         ; (CF clear: equal)
+.no:    stc
         ret
         align 16, db 0          ; (KEPT_PARAS counts whole paragraphs)
 tail_end:

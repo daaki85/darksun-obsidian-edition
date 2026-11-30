@@ -225,6 +225,22 @@ class PredictTests(unittest.TestCase):
         log = fight()
         self.assertEqual(needs(log, ac_gap=-2)[0][1], 9)
 
+    def test_the_gythkas_piercing_attack(self):
+        """WOUNDS: the target's AC 1 worse a wound, no worse than 10; PIERCING: the round's first gythka
+        swing 4 worse (DSCLOG's PIERCE_SWING); neither for another weapon."""
+        log = fight()
+        self.assertEqual(needs(log, wounds=3)[0][1], 4)       # (AC 2 + 3 = 5)
+        self.assertEqual(needs(log, wounds=20)[0][1], -1)     # (AC 10 at worst)
+        self.assertEqual(needs(log, piercing=True)[0][1], 7)  # (a long sword: no -4)
+        self.assertEqual([hitchance.pierced_ac(ac, w) for ac, w in ((2, 3), (9, 3), (10, 2), (12, 1))], [5, 10, 10, 12])
+        m = log.guest.mem
+        struct.pack_into("<H", m, ITEMS + 5 * game.ITEM_SIZE + game.ITEM_TYPE, game.GYTHKA_TYPE)
+        sword = ITEM_TYPES + SWORD * game.ITEM_TYPE_SIZE  # (the gythka's type record the sword's)
+        gythka = ITEM_TYPES + game.GYTHKA_TYPE * game.ITEM_TYPE_SIZE
+        m[gythka:gythka + game.ITEM_TYPE_SIZE] = m[sword:sword + game.ITEM_TYPE_SIZE]
+        swing = hitchance.predict(log.game, 0, FOE)[0]
+        self.assertEqual(needs(log, piercing=True)[0][1], swing.need + hitchance.PIERCE_TO_HIT)
+
     def test_the_ends_of_the_d20(self):
         """A 20 always hits, a 1 always misses: 95% at best, 5% at worst."""
         self.assertEqual([hitchance.chance(n) for n in (-3, 2, 3, 11, 20, 21, 30)], [95, 95, 90, 50, 5, 5, 5])

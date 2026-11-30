@@ -891,7 +891,9 @@ What the game's code does, and the Loader after it:
 - **THAC0** before the target counts: `GameData.weapon_hits` (with `unarmed=True` a member with only
   a bow gets its fists for melee). The target's part, from 5B8:EDh (7C3E9h) and DSCLOG's
   `PROBE_STEALTH`: its Blur 2 worse, its Fogbolt 2 better, the Golden Girdle of Urnst 3 worse for a
-  sword in melee.
+  sword in melee. With Weapon traits, a gythka's first melee swing 4 worse (DSCLOG's piercing
+  attack), and the target's wounds from piercing hits this fight (`DiceLog.pierced`, from the
+  `pierces` lines) its AC 1 worse each, no worse than 10 (`hitchance.pierced_ac`).
 - **AC**: `GameData.attack_ac(target, attacker, rear)`, the game's routine (58DD3h) and its effects'
   part (5B8:F2h, 7C557h) read from the code. The sheet's base (+27h) and the worn pieces whose type
   counts (+0Fh 80h): those on the arms, legs and chest (the item's +11h 0, 6, 9) are the armour the
