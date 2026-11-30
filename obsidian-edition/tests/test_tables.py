@@ -2,12 +2,16 @@
 
 import os
 import re
+import struct
 import sys
 import unittest
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import game, tables
+from dsloader import game, kits, ravager, ravlog, tables
+from test_dicelog import DS
+from test_slots import CLASS_RULES, RULES, set_character, with_tables
 
 
 class TablesTests(unittest.TestCase):
@@ -169,6 +173,161 @@ class TablesTests(unittest.TestCase):
         rows = [tuple(int(n) for n in line.split(";")[0].replace("db", "").split(","))
                 for line in body.splitlines()[2:10]]
         self.assertEqual(rows, [tuple(r[:13]) for r in game.AD_D_THIEF])
+
+
+class GuideSlotTests(unittest.TestCase):
+    """PLAYER-GUIDE.md's spell slot tables: every cell the tables' (tables.slots; Wake of the Ravager's
+    tables.rav_slots), a ranger's in Shattered Lands and WIS's bonus slots the games' own rule as the Loader reads
+    it (GameData.max_spell_slots on test_slots' tables), and those tables read in both programs."""
+    HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    CLERIC, DRUID, PRESERVER, RANGER = 1, 5, 11, 14
+    RANGERS = range(13, 17)
+    NONE, SAME = "\u2013", "the same"
+    # the games' slot routine, asked one class's slots at a spell level: the same code in both programs but for
+    # the places of its two tables, the class rule bytes (read at +16h) and the rule words (at +26h)
+    ROUTINE = {"Shattered Lands": 0x5E4C2, "Wake of the Ravager": 0x62A10}
+
+    def section(self):
+        """The spell slots section's tables: [(the header's cells, [each row's cells])]."""
+        with open(os.path.join(self.HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+            page = f.read()
+        body = page[page.index("\n### Spell slots\n"):page.index("\n### Learning preserver spells\n")]
+        found, rows = [], None
+        for line in body.splitlines():
+            if not line.startswith("|"):
+                rows = None
+                continue
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if rows is None:
+                rows = []
+                found.append((cells, rows))
+            elif set(line) - set("|-: "):
+                rows.append(cells)
+        return found
+
+    def table(self, *first):
+        """The one table of the section whose header starts with FIRST."""
+        (header, rows), = [t for t in self.section() if tuple(t[0][:len(first)]) == first]
+        return header, rows
+
+    @classmethod
+    def text(cls, counts):
+        """A row of slots as the page writes it: "3 2 1", NONE for none."""
+        counts = list(counts)
+        while counts and not counts[-1]:
+            counts.pop()
+        return " ".join(map(str, counts)) or cls.NONE
+
+    @staticmethod
+    def own(cls, level, wis=10, with_wis=True):
+        """The games' own rule for a character of one class at spell levels 1 to 7 (for a cleric, druid or
+        preserver the level's part is AD&D's, the mod's)."""
+        log = with_tables()
+        g = game.GameData(log.guest, DS)
+        g.rules = 0
+        set_character(log, 1, (cls, 0, 0), (level, 0, 0), wis)
+        return [g.max_spell_slots(1, 2, s, wis=with_wis) for s in range(1, 8)]
+
+    def test_shattered_lands(self):
+        """The first table: AD&D's for a cleric, druid and preserver, the game's own for a ranger, each to its
+        highest level under the XP cap, NONE past it."""
+        header, rows = self.table("Level", "Cleric, druid")
+        self.assertEqual(header, ["Level", "Cleric, druid", "Preserver", "Ranger"])
+        top = {row: sum(xp <= game.XP_CAP for xp in tables.XP[row])
+               for row in ("cleric", "druid", "preserver", "ranger")}
+        self.assertEqual(top, {"cleric": 11, "druid": 12, "preserver": 11, "ranger": 10})
+        self.assertEqual([r[0] for r in rows], [str(n) for n in range(1, 12)] + ["12 (druid)"])
+        for level, row in enumerate(rows, 1):
+            with self.subTest(level=level):
+                priest = [tables.slots(self.DRUID, level, s) for s in range(1, 7)]
+                self.assertEqual(priest, [tables.slots(self.CLERIC, level, s) for s in range(1, 7)])
+                self.assertEqual(row[1], self.text(priest))
+                wizard = [tables.slots(self.PRESERVER, level, s) for s in range(1, 7)]
+                self.assertEqual(row[2], self.text(wizard) if level <= top["preserver"] else self.NONE)
+                self.assertEqual(row[3], self.text(self.own(self.RANGER, level)) if level <= top["ranger"]
+                                 else self.NONE)
+
+    def test_a_rangers_own(self):
+        """What the page says of a ranger's slots: the game's own count for every ranger class, nothing for WIS,
+        AD&D's to 11th level (the Player's Handbook's, the sequel's table), and more from 12th."""
+        for level in range(1, 31):
+            own = self.own(self.RANGER, level)
+            for cls in self.RANGERS:
+                self.assertEqual(self.own(cls, level, wis=25), own)
+            handbook = [tables.rav_slots(self.RANGER, level, s) for s in range(1, 8)]
+            if level <= 11:
+                self.assertEqual(own, handbook)
+            else:
+                self.assertNotEqual(own, handbook)
+        self.assertEqual([self.text(self.own(self.RANGER, level)) for level in (7, 8, 9, 10, 11, 12, 13, 14)],
+                         [self.NONE, "1", "2", "2 1", "2 2", "3 2 1", "3 2 2", "3 3 2 1"])
+        # "casts as a priest of its level less 7", in the sequel "no higher than 9th"
+        self.assertEqual((kits.ranger_cast_drop(0), kits.ranger_cast_most(0)), (7, 9))
+
+    def test_wake_of_the_ravager(self):
+        """The sequel's table: from the level after a ranger's last in Shattered Lands to 30th, every cell
+        tables.rav_slots' (SAME: the level before's); below it the two games' tables are one."""
+        header, rows = self.table("Level", "Cleric")
+        self.assertEqual(header, ["Level", "Cleric", "Druid", "Preserver", "Ranger"])
+        self.assertEqual([r[0] for r in rows], [str(n) for n in range(11, tables.RAV_SLOT_LEVELS + 1)])
+        classes = (self.CLERIC, self.DRUID, self.PRESERVER, self.RANGER)
+        slots = lambda cls, level: [tables.rav_slots(cls, level, s) for s in range(1, 10)]
+        for row in rows:
+            level = int(row[0])
+            for name, cell, cls in zip(header[1:], row[1:], classes):
+                with self.subTest(level=level, column=name):
+                    if cell == self.SAME:
+                        self.assertEqual(slots(cls, level), slots(cls, level - 1))
+                    else:
+                        self.assertEqual(cell, self.text(slots(cls, level)))
+        for level in range(1, 11):
+            for cls in (self.CLERIC, self.DRUID, self.PRESERVER):
+                self.assertEqual(slots(cls, level)[:6], [tables.slots(cls, level, s) for s in range(1, 7)])
+            self.assertEqual(slots(self.RANGER, level)[:7], self.own(self.RANGER, level))
+        # "a druid's stop growing at 15th, a ranger's at 16th"
+        for cls, last in ((self.DRUID, 15), (self.RANGER, 16)):
+            self.assertNotEqual(slots(cls, last), slots(cls, last - 1))
+            self.assertEqual({tuple(slots(cls, level)) for level in range(last, 31)}, {tuple(slots(cls, last))})
+        self.assertEqual(self.text(slots(self.RANGER, 30)), "3 3 3")
+
+    def test_wis(self):
+        """The bonus slots for WIS: the games' own rule for a cleric and a druid, and WIS 25's 7th-level slot."""
+        header, rows = self.table("WIS")
+        self.assertEqual(header, ["WIS", "1st", "2nd", "3rd", "4th", "5th", "6th"])
+        self.assertEqual([r[0] for r in rows], [str(n) for n in range(13, 26)])
+        bonus = lambda cls, wis: [a - b for a, b in zip(self.own(cls, 12, wis), self.own(cls, 12, wis, False))]
+        for row in rows:
+            wis = int(row[0])
+            with self.subTest(wis=wis):
+                self.assertEqual([int(c or 0) for c in row[1:]], bonus(self.CLERIC, wis)[:6])
+                self.assertEqual(bonus(self.DRUID, wis), bonus(self.CLERIC, wis))
+                self.assertEqual(bonus(self.CLERIC, wis)[6], int(wis == 25))
+        self.assertEqual(bonus(self.CLERIC, 12), [0] * 7)
+
+    def test_the_games_own_tables(self):
+        """Both programs hold the rule's tables as test_slots has them (a ranger's rule 2 for its level and none
+        for WIS; the rule words), where their slot routines read them. Skipped without the games' files
+        (DSUN_EXE, DSUN_WOTR)."""
+        self.assertEqual({CLASS_RULES[cls] for cls in self.RANGERS}, {0x02})
+        self.assertEqual(RULES[2], 0x0331)
+        places = {
+            "Shattered Lands": (os.environ.get("DSUN_EXE") or "/tmp/playtest/inst/DSUN.EXE", game.DGROUP,
+                                game.SLOT_CLASS_RULES, game.SLOT_RULES),
+            "Wake of the Ravager": (os.path.join(os.environ.get("DSUN_WOTR") or "/tmp/playtest/rav", "DSUN.EXE"),
+                                    ravager.DGROUP, ravlog.ADDRESSES["SLOT_CLASS_RULES"],
+                                    ravlog.ADDRESSES["SLOT_RULES"])}
+        for name, (path, dgroup, class_rules, rules) in places.items():
+            if not os.path.isfile(path):
+                self.skipTest(f"needs {name}'s DSUN.EXE")
+            with open(path, "rb") as f:
+                exe = f.read()
+            data = struct.unpack_from("<H", exe, 8)[0] * 16 + dgroup * 16  # (the header, then DS's place)
+            routine = self.ROUTINE[name]
+            with self.subTest(game=name):
+                self.assertEqual(exe[data + class_rules:data + class_rules + len(CLASS_RULES)], CLASS_RULES)
+                self.assertEqual(struct.unpack_from(f"<{len(RULES)}H", exe, data + rules), RULES)
+                self.assertEqual(exe[routine + 0x16:routine + 0x1A], b"\x8a\x87" + struct.pack("<H", class_rules))
+                self.assertEqual(exe[routine + 0x26:routine + 0x2A], b"\x8b\x97" + struct.pack("<H", rules))
 
 
 if __name__ == "__main__":
