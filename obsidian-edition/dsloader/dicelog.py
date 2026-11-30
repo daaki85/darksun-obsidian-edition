@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, aoo, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, aoo, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -642,6 +642,8 @@ class DiceLog:
         self.ring_mode = rings.ONLY_CHOSEN  # a ring in a fight: off, or the chosen enemy's (rings.py)
         self._rings = rings.Rings()
         self.show_squares = True  # the squares a party member can still walk to, marked in a fight (squares.py)
+        self.night_tint = True  # the map's colours following the hour under the open sky (nighttint.py)
+        self._night = nighttint.NightTint()
         self.squares_shown = SQUARES_SHOWN  # ... shown with R in a fight, or hidden (the settings' squares_shown)
         self._squares = squares.Squares()
         self._keys = keywatch.KeyWatch()  # the keys pressed, for R (keywatch.py)
@@ -819,6 +821,7 @@ class DiceLog:
         self._dust = dust.Dust()
         self._rings = rings.Rings()
         self._squares = squares.Squares()
+        self._night = nighttint.NightTint()
         self._keys.forget()
         self._move_back = moveback.MoveBack()
         self._usable = usable.Usable()
@@ -1128,6 +1131,7 @@ class DiceLog:
         self.ring_mode = rings.mode(settings)
         self.hit_chance = settings.get("hit_chance", True) is not False
         self.show_squares = settings.get("squares", True) is not False
+        self.night_tint = settings.get("night_tint", True) is not False
         self.squares_shown = settings.get("squares_shown", SQUARES_SHOWN) is True
         self.move_back = settings.get("move_back", True) is not False
         self.quicksave.keys = settings.get("quick_save", True) is not False
@@ -2063,6 +2067,7 @@ class DiceLog:
             self._dust.update(self.game, self.tsr_hdr, True, self._shadows.palettes)
             self._squares.update(self.game, self.tsr_hdr, self.show_squares and self.squares_shown,
                                  self._shadows.palettes)
+            self._night.update(self.game, self.tsr_hdr, self.night_tint, self._shadows.palettes, now)
             hdr = self.tsr_hdr
             self._ghosts.update(self.game, hdr, True, self._shadows.palettes,
                                 lambda: shadows.redraw(self.game, hdr))

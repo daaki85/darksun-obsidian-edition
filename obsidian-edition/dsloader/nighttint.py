@@ -1,0 +1,116 @@
+"""Day and night on the map (DSCLOG's NIGHT_PASS), kept up by the Loader.
+
+The game has a clock (seconds from day 1, 00:00; a rest at a fire moves it on 8 hours) but no time of
+day. Under the open sky the map's colours now follow the hour: blue at night, warm at dawn and dusk,
+as they are by day. The palette isn't touched (the interface, the portraits and the screens share its
+colours): DSCLOG puts each pixel of the map the game has just drawn (its floor, walls and things, before
+its boxes and the pointer go on) through a table of 256 colours, each colour's nearest among the
+palette's to itself in the hour's light. The Loader makes the table from the palette as DSCLOG last read
+it (the shadows' DAC), for the hour in steps of a quarter of an hour, writes it into DSCLOG's tail
+(NIGHT_TAB, the header's +1901 giving NIGHT_ON's offset there, the table after it) and has the view drawn
+again. The colours the game animates (its fire and water) are left as they are, so fires still glow.
+
+Under a roof (stealth.daylight: the areas underground or roofed, and the buildings of a town's map,
+where the party's leader stands) and by day the pass is off.
+"""
+
+import functools
+import struct
+from typing import Optional, Tuple
+
+from . import rings, shadows
+
+TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
+TSR_TAIL_SEG = 1834  # (the tail's segment)
+FIRST, LAST = 16, 223  # the colours the game doesn't animate: taken and given (Shattered Lands')
+DAY = 24 * 3600
+STEP = 15 * 60  # the light changes every quarter of an hour of the game's clock
+# The light through the day: (hour, red, green, blue), each a part of the colour kept; between two, a
+# straight line. Night blue and dim, dawn and dusk warm, noon a little warmer than the colours as drawn.
+LIGHT = ((0, 0.36, 0.44, 0.74), (4, 0.36, 0.44, 0.74), (5, 0.55, 0.55, 0.78), (6, 1.0, 0.78, 0.72),
+         (7, 1.0, 0.9, 0.85), (9, 1.0, 1.0, 1.0), (12, 1.04, 1.02, 0.95), (15, 1.0, 1.0, 1.0),
+         (17, 1.0, 0.9, 0.75), (18, 1.0, 0.70, 0.48), (19, 0.72, 0.55, 0.55), (20, 0.48, 0.48, 0.70),
+         (21, 0.36, 0.44, 0.74), (24, 0.36, 0.44, 0.74))
+PLAIN = 0.03  # a light this near the colours as drawn draws them as they are (the pass off)
+WEIGHTS = (2, 4, 3)  # how much a difference in red, green and blue counts in finding the nearest colour
+REDRAW_AFTER = 0.3  # seconds after a new table to have the view drawn again
+
+
+def light(seconds: int) -> Tuple[float, float, float]:
+    """The light at that time of the game's clock, in steps of STEP."""
+    hour = (seconds % DAY) // STEP * STEP / 3600
+    for (h0, *a), (h1, *b) in zip(LIGHT, LIGHT[1:]):
+        if h0 <= hour < h1:
+            f = (hour - h0) / (h1 - h0)
+            return tuple(round(x + (y - x) * f, 3) for x, y in zip(a, b))
+    return tuple(LIGHT[0][1:])
+
+
+def plain(rgb) -> bool:
+    return all(abs(v - 1.0) <= PLAIN for v in rgb)
+
+
+@functools.lru_cache(maxsize=16)
+def night_table(dac: bytes, rgb: Tuple[float, float, float], first: int = FIRST, last: int = LAST) -> bytes:
+    """Each colour's nearest among FIRST to LAST to itself in the light RGB (DAC: 0-63 values, as DSCLOG
+    read the palette); the others as they are."""
+    pal = [tuple(min(63, dac[i * 3 + k]) * 4 for k in range(3)) for i in range(256)]
+    out = bytearray(range(256))
+    seen = {}
+    for i in range(first, last + 1):
+        want = tuple(min(255.0, v * k) for v, k in zip(pal[i], rgb))
+        if want in seen:
+            out[i] = seen[want]
+            continue
+        best, score = i, None
+        for j in range(first, last + 1):
+            p = pal[j]
+            d = sum(w * (a - b) ** 2 for w, a, b in zip(WEIGHTS, p, want))
+            if score is None or d < score:
+                best, score = j, d
+        out[i] = seen[want] = best
+    return bytes(out)
+
+
+class NightTint:
+    def __init__(self, first: int = FIRST, last: int = LAST):
+        self.first, self.last = first, last
+        self._written: Optional[tuple] = None  # (the light, the palettes) of the table DSCLOG has
+        self._redraw_at: Optional[float] = None
+
+    def wanted(self, gd, on: bool) -> Optional[Tuple[float, float, float]]:
+        """The light the map is to be drawn in, None for its colours as they are."""
+        if not on:
+            return None
+        seconds = gd.game_time()
+        if seconds is None or not gd.outdoors(0):
+            return None
+        rgb = light(seconds)
+        return None if plain(rgb) else rgb
+
+    def update(self, gd, tsr_hdr: int, on: bool, palettes: int, now: float, dac=None) -> None:
+        """ON: the Options tab's switch. PALETTES: the shadows' count of palettes read (a new one, a new
+        table). DAC: a reader of the palette DSCLOG last read (768 bytes), the far block's by default."""
+        guest = gd.guest
+        rgb = self.wanted(gd, on) if palettes else None
+        want = (rgb, palettes if rgb is not None else None)
+        if want != self._written:
+            base = struct.unpack("<H", guest.read(tsr_hdr + TSR_TAIL_SEG, 2))[0] * 16
+            at = base + struct.unpack("<H", guest.read(tsr_hdr + TSR_NIGHT_OFF, 2))[0]
+            if rgb is None:
+                guest.write(at, b"\x00")
+            else:
+                if dac is None:
+                    far = struct.unpack("<H", guest.read(tsr_hdr + rings.TSR_FAR_SEG, 2))[0] * 16
+                    dac_off = struct.unpack("<H", guest.read(tsr_hdr + rings.TSR_DAC, 2))[0]
+                    palette = guest.read(far + dac_off, 768)
+                else:
+                    palette = dac()
+                guest.write(at, b"\x00")  # (off while the table is written: no part drawn half and half)
+                guest.write(at + 1, night_table(bytes(palette), rgb, self.first, self.last))
+                guest.write(at, b"\x01")
+            self._written = want
+            self._redraw_at = now + REDRAW_AFTER
+        if self._redraw_at is not None and now >= self._redraw_at:
+            self._redraw_at = None
+            shadows.redraw(gd, tsr_hdr)

@@ -459,6 +459,11 @@ class Viewer:
         ttk.Checkbutton(in_game, text="Squares in reach: in a fight, a small cross on each square the party member "
                         "whose turn it is can still walk to (hidden until R shows them in a fight)",
                         variable=self.show_squares, command=self._options_changed).pack(anchor="w", pady=(4, 0))
+        # the map's colours following the hour under the open sky (nighttint.py)
+        self.night_tint = tk.BooleanVar(value=settings.get("night_tint", True) is not False)
+        ttk.Checkbutton(in_game, text="Day and night: under the open sky the map's colours follow the game's clock "
+                        "(blue at night, warm at dawn and dusk); the boxes and screens keep theirs",
+                        variable=self.night_tint, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # F10 after the last step: the move taken back can be walked again (moveback.py)
         self.move_back = tk.BooleanVar(value=settings.get("move_back", True) is not False)
         ttk.Checkbutton(in_game, text="F10 takes a whole move back: after the last step too, the party member can "
@@ -938,7 +943,7 @@ class Viewer:
         for var in list(self.rule_vars.values()) + list(self.content_vars.values()):
             var.set(True)
         for var in (self.monster_info, self.floating_names, self.starting_gear, self.steady_pace,
-                    self.hit_chance, self.hit_hover, self.show_squares, self.move_back, self.show_usable, self.quick_save, self.autosave,
+                    self.hit_chance, self.hit_hover, self.show_squares, self.night_tint, self.move_back, self.show_usable, self.quick_save, self.autosave,
                     self.sl_interface):
             var.set(True)
         self.combat_log_level.set(dicelog.combat_log_level({}))
@@ -1487,6 +1492,7 @@ class Viewer:
                 self.dice.hit_chance = self.hit_chance.get()
                 self.dice.hit_hover = self.hit_hover.get()
                 self.dice.show_squares = self.show_squares.get()
+                self.dice.night_tint = self.night_tint.get()
                 self.dice.move_back = self.move_back.get()
                 self.dice.show_usable = self.show_usable.get()
                 self.dice.quicksave.keys = self.quick_save.get()
@@ -1623,7 +1629,7 @@ class Viewer:
         values = {"monster_info": self.monster_info.get(), "floating_names": self.floating_names.get(),
                   "combat_log_level": self.combat_log_level.get(), "starting_gear": self.starting_gear.get(),
                   "rings": self.ring_mode.get(), "steady_pace": self.steady_pace.get(),
-                  "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), "squares": self.show_squares.get(), "move_back": self.move_back.get(), "show_usable": self.show_usable.get(), "quick_save": self.quick_save.get(),
+                  "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), "squares": self.show_squares.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(), "show_usable": self.show_usable.get(), "quick_save": self.quick_save.get(),
                   "autosave": self.autosave.get(), "picture": self.picture.get(), "sl_interface": self.sl_interface.get(),
                   dosboxx.SETTING: self.engine.get()}
         device = self._midi_value()  # (something typed that is no device: the one remembered stays)
@@ -1668,6 +1674,7 @@ class Viewer:
             self.dice.hit_chance = self.hit_chance.get()
             self.dice.hit_hover = self.hit_hover.get()
             self.dice.show_squares = self.show_squares.get()
+            self.dice.night_tint = self.night_tint.get()
             self.dice.move_back = self.move_back.get()
             self.dice.show_usable = self.show_usable.get()
             self.dice.quicksave.keys = self.quick_save.get()

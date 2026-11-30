@@ -1,0 +1,29 @@
+# nightprobe.py [HOUR | off]: DSCLOG's day and night pass (NIGHT_PASS): NIGHT_ON and the game's clock;
+# with HOUR (0-23.75), the map's colours for that hour written (nighttint.night_table from DSCLOG's DAC)
+# and the view drawn again, whatever the area (a test's: the Loader writes it again when the hour, the
+# palette or the area under the sky changes); "off" puts the colours back. Memory only: no save after.
+import os, sys, struct; HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from paths import REPO
+sys.path.insert(0, os.path.join(REPO, 'obsidian-edition'))
+from dsloader import nighttint, rings
+from dsloader.process import find_dosbox_processes
+from hostbase import connect
+g = connect(max(p for p, _ in find_dosbox_processes()))
+mem = g.read(0, 0x110000)
+hdr = next(i for i in range(0, len(mem), 16) if mem[i:i + 8] == b'DSCLOGvf')
+tail, off = struct.unpack('<H', g.read(hdr + 1834, 2))[0], struct.unpack('<H', g.read(hdr + 1901, 2))[0]
+at = tail * 16 + off
+print('night_on %d (tail %04X:%04X)' % (g.read(at, 1)[0], tail, off))
+if len(sys.argv) > 1:
+    if sys.argv[1] == 'off':
+        g.write(at, b'\x00')
+    else:
+        rgb = nighttint.light(int(float(sys.argv[1]) * 3600))
+        far = struct.unpack('<H', g.read(hdr + rings.TSR_FAR_SEG, 2))[0] * 16
+        dac = g.read(far + struct.unpack('<H', g.read(hdr + rings.TSR_DAC, 2))[0], 768)
+        g.write(at, b'\x00')
+        g.write(at + 1, nighttint.night_table(bytes(dac), rgb))
+        g.write(at, b'\x01')
+        print('light', rgb)
+    g.write(hdr + 242, struct.pack('<H', 1))

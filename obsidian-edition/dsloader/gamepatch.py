@@ -276,6 +276,8 @@ AOO_TEST_SITE, AOO_POST_SITE, AOO_ROUND_SITE, AOO_SWING_SITE, AOO_SHOT_SITE = ra
 FORMATION_SITE, FORMATION_IN_SITE, FORMATION_OUT_SITE = NS_IMAGE + 138, NS_IMAGE + 139, NS_IMAGE + 140
 PSP_HOVER_SITE = NS_IMAGE + 141  # (the USE screen's line under the pointer, a power's PSP: DSCLOG's PSP_HOVER)
 KREEN_RACE_SITE = NS_IMAGE + 143  # (the equip test's thri-kreen rule: the Chitinward a kreen's alone, DSCLOG's KREEN_RACE)
+NIGHT_SITE = NS_IMAGE + 144  # (the map's walls and things drawn: DSCLOG's NIGHT_PASS, the hour's colours)
+NIGHT_SITES = (0x1E707, 0x24814, 0x24B66, 0x27465, 0x274F1, 0x275A2)  # ("add sp,8" after each 1DBD:0002 call)
 
 
 def _site(number: int, length: int) -> bytes:
@@ -1012,6 +1014,11 @@ PATCHES = (
     # the panel copied along: drawn again round it at once (DSCLOG's PANEL_FOLLOW)
     *(Patch(f"panel_follow_{n}", at, bytes.fromhex("83c408"), _site(FOLLOW_SITE, 3))
       for n, at in enumerate(FOLLOW_SITES, 1)),
+    # the map's walls and things drawn over its floor (1DBD:0002, after 2191:02FE or 2191:0452): the view,
+    # a rectangle of it, what moved, a scroll's strips; the part drawn put through the hour's colours
+    # before the game's boxes and pointer go on (DSCLOG's NIGHT_PASS, nighttint.py)
+    *(Patch(f"night_pass_{n}", at, bytes.fromhex("83c408"), _site(NIGHT_SITE, 3))
+      for n, at in enumerate(NIGHT_SITES, 1)),
     # ... and centred, on a thing (191F:01FF) or on (x, y) (191F:0281), at each routine's end: "mov
     # word [11B6h],0" (DSCLOG's CENTRE_THING, CENTRE_XY)
     Patch("panel_centre_thing", 0x1E869, bytes.fromhex("c706b6110000"), _site(CENTRE_THING_SITE, 6)),
