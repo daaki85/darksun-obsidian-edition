@@ -16,8 +16,8 @@ jobs:
         with: { repository: daaki85/darksun-installation-files, token: "${{ secrets.INSTALL_FILES_TOKEN }}", path: install, persist-credentials: false }
       - name: Packages
         run: |
-          sudo apt-get update -q
-          sudo apt-get install -y -q innoextract nasm xvfb dosbox xdotool imagemagick
+          for i in 1 2 3 4; do sudo apt-get update -q && sudo apt-get install -y -q -o Acquire::Retries=5 innoextract nasm xvfb dosbox xdotool imagemagick && break; sleep 30; done
+          command -v dosbox xdotool innoextract
           sudo sysctl -w kernel.yama.ptrace_scope=0
           python3 -m pip install -q --break-system-packages unicorn==2.1.4 capstone || python3 -m pip install -q unicorn==2.1.4 capstone
       - name: The games
