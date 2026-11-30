@@ -20,6 +20,7 @@ How it works:
 - [Humans](#humans)
 - [Dwarves](#dwarves)
 - [Elves](#elves)
+  - [Cilla](#cilla)
 - [Half-elves](#half-elves)
 - [Half-giants](#half-giants)
 - [Halflings](#halflings)
@@ -38,7 +39,7 @@ How it works:
 - **The thri-kreen** has no outfit on the map. It has one painting for every build.
 - **A combination outside the roster** keeps the game's own figure on the map: an elf with Druid among
   her classes, such as Cilla of the ready-made party, is drawn bare (an elf made new can't be a druid).
-  Cilla has a painting of her own on the inventory.
+  Cilla has a painting of her own on the inventory ([Cilla](#cilla)).
 - **The creation screen** changes the painting and the small figure as a class, the race or the sex is
   picked. With no class picked, the painting is Shattered Lands' own picture of the figure (the
   thri-kreen keeps its one painting throughout).
@@ -100,6 +101,14 @@ are below in three pictures: single classes, two classes and three.
 ![The elf man's and woman's inventory paintings for the fourteen two-class combinations](docs/outfits/portraits-elf-2.png)
 
 ![The elf man's and woman's inventory paintings for the three-class combinations, with the woman's Druid/Preserver/Thief, Cilla's, which the man has none of](docs/outfits/portraits-elf-3.png)
+
+### Cilla
+
+Cilla, the ready-made party's elf, is a Druid/Preserver/Thief. An elf made new can't be a druid, so no
+elf outfit has Druid, and on the map she is the game's elf woman, bare. On the inventory she has a
+painting of her own, in a ragged plum mantle with a staff (in the picture of three classes above, too).
+
+![Cilla's inventory painting, the elf woman in a plum mantle and kilt with a staff, beside her figure on the map, the game's elf woman with no outfit](docs/outfits/cilla.png)
 
 ## Half-elves
 

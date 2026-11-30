@@ -5,6 +5,7 @@ own code, as the game shows them: `python -m dsloader.docoutfits SL_FOLDER [WOTR
   facing the viewer (frame 0 of the walking picture, sprites.Pictures.build with no gear), on a sand floor.
 - `portraits-RACE.png` (the elves' and half-elves' in three, `-1`, `-2` and `-3`, by the number of classes):
   every inventory painting of the race (inventoryart.chunks), on the inventory's parchment.
+- `cilla.png`: Cilla's painting (the elf woman's Druid/Preserver/Thief) and her figure on the map, bare.
 - `thri-kreen.png`: its picture in the game, its one painting for every build, and its map figure.
 - `human-walk.gif`: both humans walking towards the viewer in the eight outfits (frames 3-6).
 - With WOTR_FOLDER, `ravager-portraits-human.png` and `ravager-map-human.png`: the humans' paintings and
@@ -41,6 +42,7 @@ RACES = (("human", 300, 301, None), ("dwarf", 302, 303, classoutfits.DWARF_ROLES
          ("mul", 312, None, classoutfits.MUL_ROLES))
 SPLIT = ("elf", "half-elf")  # (their paintings in three pictures, by the number of classes)
 THRI_KREEN = 313
+CILLA = (305, (2, 5, 8))  # (the ready-made party's elf: the elf woman, Druid/Preserver/Thief, a painting of her own)
 WALK = (3, 4, 5, 6)  # (the walking picture's frames: walking towards the viewer)
 
 Colour = Tuple[int, int, int]
@@ -52,7 +54,7 @@ def pictures(sequel: bool = True) -> List[str]:
     for race, _, _, _ in RACES:
         out.append(f"map-{race}.png")
         out += [f"portraits-{race}-{n}.png" for n in (1, 2, 3)] if race in SPLIT else [f"portraits-{race}.png"]
-    out += ["thri-kreen.png", "human-walk.gif"]
+    out += ["cilla.png", "thri-kreen.png", "human-walk.gif"]
     return out + (["ravager-portraits-human.png", "ravager-map-human.png"] if sequel else [])
 
 
@@ -62,9 +64,10 @@ def builds(roles) -> List[Tuple[int, ...]]:
     return sorted(combos, key=lambda combo: (len(combo), combo))
 
 
-def label(classes: Sequence[int]) -> List[str]:
-    """A build's name, a class a line ("Cleric/", "Fighter")."""
-    return [NAMES[c] + ("/" if i < len(classes) - 1 else "") for i, c in enumerate(classes)]
+def label(classes: Sequence[int], figure: Optional[int] = None) -> List[str]:
+    """A build's name, a class a line ("Cleric/", "Fighter"), Cilla's (CILLA) under her name."""
+    named = ["Cilla:"] if figure is not None and (figure, tuple(classes)) == CILLA else []
+    return named + [NAMES[c] + ("/" if i < len(classes) - 1 else "") for i, c in enumerate(classes)]
 
 
 class Drawing:
@@ -119,7 +122,7 @@ class Drawing:
         pictures = [picture for picture, _ in cells]
         labels = [self.text(lines, colours) for _, lines in cells]
         cell = max(max(p.width for p in pictures), max(t.width for t in labels)) + gap
-        columns = max(1, (WIDTH - 2 * pad) // cell)
+        columns = max(1, min(len(cells), (WIDTH - 2 * pad) // cell))
         tall = max(p.height for p in pictures)
         rows = (len(cells) + columns - 1) // columns
         under = [max(t.height for t in labels[r * columns:(r + 1) * columns]) for r in range(rows)]
@@ -175,11 +178,15 @@ def write(sl_dir: str, wotr_dir: Optional[str] = None, out_dir: str = OUT) -> Li
         save(draw.grid(cells, FLOOR, LIGHT_LABEL), f"map-{race}.png")
         numbers = [man - 300] + ([woman - 300] if woman else [])
         combos = builds({combo for n in numbers for combo in painted.get(n, [])})
-        cells = [(draw.side_by_side([painting(n, c) for n in numbers], 4), label(c), len(c)) for c in combos]
+        cells = [(draw.side_by_side([painting(n, c) for n in numbers], 4), label(c, woman), len(c)) for c in combos]
         groups = ([(f"portraits-{race}-{n}.png", [c for c in cells if c[2] == n]) for n in (1, 2, 3)] if race in SPLIT
                   else [(f"portraits-{race}.png", cells)])
         for name, group in groups:
             save(draw.grid([c[:2] for c in group], PARCHMENT, DARK_LABEL), name)
+
+    her, classes = CILLA
+    save(draw.grid([(painting(her - 300, classes), ["Inventory"]), (figure(her, None), ["On the map"])],
+                   PARCHMENT, DARK_LABEL), "cilla.png")
 
     stock = draw.image(art.decode_frame(resources[("BMP ", art.FIGURE_FIRST + THRI_KREEN - 300)])[2])
     kreen = painting(THRI_KREEN - 300, inventoryart.THRI_KREEN[0])
