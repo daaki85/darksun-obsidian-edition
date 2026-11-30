@@ -431,7 +431,7 @@ a kit that wears no armour may too. Its pieces have no material.
 The lesser set is worn by the champions' Tohr-kreen, so it is there only in a
 game where the [champions' bout](PEOPLE.md#the-champions-bout) happens. A party
 [taken to the sequel](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps
-its lesser pieces as they are; the greater set is a second, better one.
+the lesser set’s green shell. The greater set has amber-bronze plates. Both sets shimmer green.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-chitinward).
 

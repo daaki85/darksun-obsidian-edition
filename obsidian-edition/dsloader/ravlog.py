@@ -2343,6 +2343,46 @@ class RavDiceLog(dicelog.DiceLog):
         finally:
             itemgate.release(self.game)
 
+    _chitinward_at = None
+
+    def _mend_chitinward(self) -> None:
+        """Repoint a saved +2 piece still using the shared green picture. Check live lists under the item gate."""
+        from . import icons, ravgear
+        gd = self.game
+        if gd is None or self.tsr_hdr is None:
+            return
+        area = (self._party_changed_at, gd.region())
+        if self._chitinward_at == area:
+            return
+        base = game.far_pointer(self.guest, gd.ds, game.ITEMS_PTR)
+        if not base:
+            return
+        table = self.guest.read(base, itemgate.ITEM_RECORDS * game.ITEM_SIZE)
+        if not any(ravgear.legacy_shell(table[i:i + game.ITEM_SIZE])
+                   for i in range(0, len(table) - game.ITEM_SIZE + 1, game.ITEM_SIZE)):
+            self._chitinward_at = area
+            return
+        # Only install picture numbers present in the running build (the SL files supply them).
+        try:
+            with open(shopstock.default_path(), "rb") as f:
+                objects = gff.read_gff(f.read())
+        except (OSError, gff.GffError):
+            return
+        try:
+            items = ring.held(gd)
+            for thing in range(ring.THING_COUNT):
+                for index, rec in items.chain(thing, inside=False):
+                    picture = ravgear.legacy_shell(rec)
+                    if picture is not None and ("BMP ", picture) in objects:
+                        at = items.items + index * game.ITEM_SIZE
+                        cache = at + icons.PICTURE_CACHE
+                        with self._writable([(at, 2), (cache, 2)]):
+                            self.guest.write(cache, bytes(2))
+                            self.guest.write(at, struct.pack("<h", -picture))
+            self._chitinward_at = area
+        finally:
+            itemgate.release(gd)
+
     def _stock_pass(self, now: float) -> List[str]:
         """A saved game's sellers given the mod's new items once (shopstock.py), every STOCK_INTERVAL while the
         new items are on (the "new_items" setting): the sellers loaded and not yet marked, then, with the game's
@@ -2739,6 +2779,7 @@ RavDiceLog.PASS = (
     _take("loading"),
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
+    _own("chitinward", lambda log, now, loading: log._mend_chitinward(), dicelog.LOADED, says=False),
     _take("mend_saves"),  # (a loaded party's saves as the game's routine puts them: savemend)
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)

@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the human portraits repainted.** The human man's and woman's inventory and creation paintings, all
+eight classes, are whole new figures in the style of the other races' (Codex's roster, branch
+`codex/human-whole-figure-roster`), faces and hair too: the first fittings were outfits drawn over the stock
+figure, keeping its face. Both games. **Dev:** `inventoryart` keeps no stock head any more (its `HEAD` box and
+`--repaint-head` are gone, the user's call). **Docs:** the outfits page's human paintings and text, the
+class-outfits notes.
+
 ## Pull request #487 ([merged 2026-11-30](https://github.com/daaki85/darksun-obsidian-edition/pull/487))
 
 Obsidian Edition 2.20.0 ([release notes](release-notes/v2.20.0.md)).

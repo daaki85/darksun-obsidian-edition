@@ -2,6 +2,8 @@
 
 # Stable palette shades for steel, wood, leather, gold and bone.
 INK = {
+    # Chitin shell, from deep teal shadow to the pale green of a plate rim.
+    'd': 69, 'e': 70, 'j': 53, 'u': 54, 'n': 55, 'l': 56, 'p': 57,
     '.': None, 'x': 208, 's': 210, 'S': 212, 'L': 215, 'W': 217,
     'k': 48, 'm': 49, 'M': 50,
     'b': 129, 'r': 135, 't': 138, 'h': 141, 'a': 180, 'A': 65,
@@ -212,3 +214,53 @@ def bracers(ac, shine):
         for dy, row in enumerate(cuff):
             rows[y + dy][x:x + len(row)] = row
     return sprite(rows, shine)
+
+# Broad thoracic shield over two abdominal plates. Asterisks mark the cycling rim pixels.
+CHITINWARD_CHEST = (
+    "..dd....dd..",
+    ".d*l.jj.l*d.",
+    "dlnn*pl*nned",
+    "dunnnlnnuujd",
+    ".dunulnuujd.",
+    "..djulujjd..",
+    ".d*l*d*l*ed.",
+    ".dunnlnujjd.",
+    "..djuluujd..",
+    "..d*l*l*ed..",
+    "...dnuujd...",
+    "....djed....",
+)
+
+# Two folded arm guards, each with a cupped elbow and a pointed forearm.
+CHITINWARD_ARMS = (
+    ".d*l*d........",
+    "dlnnujd..d*l*d",
+    ".dnuujd.dlnujd",
+    "..djjed..duujd",
+    "...dbd...djed.",
+    "..d*l*d..dbd..",
+    ".dlunjd.d*l*d.",
+    ".dnuud.dlnujd.",
+    "d*njd..dnujd..",
+    "dled..d*njd...",
+    "ded...dled....",
+    "d.....ded.....",
+)
+
+# Long swept thigh plates and narrow, angled shin plates around exposed knee joints.
+CHITINWARD_LEGS = (
+    ".d*l*d...........",
+    "dlnnujd....d*l*d.",
+    ".dlnnujd..dlnnujd",
+    "..d*nujd...dlnujd",
+    "...dluujd...d*ujd",
+    "....djjed...dlujd",
+    ".....dbd.....djed",
+    "....d*l*d....dbd.",
+    "...dlnujd...d*l*d",
+    "..d*nujd...dlnujd",
+    ".dlujd....d*nujd.",
+    ".dujd....dlujd...",
+    "d*jd....dujd.....",
+    "ded....ded.......",
+)

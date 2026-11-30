@@ -136,6 +136,7 @@ class Count:
         self._count = 0
         self._foes: Dict[int, Square] = {}
         self._read_at = -1.0
+        self._foes_of: Optional[int] = None  # (the mover the threats were read for)
         self.up: Optional[int] = None  # the member the count is over
 
     def update(self, gd, tsr_hdr: Optional[int], on: bool, now: float, names, enemies: Sequence[int],
@@ -149,8 +150,9 @@ class Count:
         col, row, points = who
         turn = gd.whose_turn()
         at = ((seen.pointer[0] + seen.camera[0]) >> 4, (seen.pointer[1] + seen.camera[1]) >> 4)
-        if not 0 <= now - self._read_at < AGAIN:  # (the threats read again AGAIN seconds on)
-            self._foes, self._read_at = threats(gd, tsr_hdr, turn, enemies), now
+        if turn != self._foes_of or not 0 <= now - self._read_at < AGAIN:  # (read again AGAIN seconds on,
+            self._foes, self._read_at = threats(gd, tsr_hdr, turn, enemies), now  # and for each new mover)
+            self._foes_of = turn
         foes = self._foes
         key = (turn, col, row, points, at, tuple(sorted(foes.items())))
         if key != self._key:

@@ -17592,7 +17592,8 @@ aoo_test:
         iret
 ; AOO_MAY: CF clear if combatant DI (its creature BX) may strike combatant SI (its creature DL) now:
 ; DI has blows left, the two on other sides (SF_SIDE), DI neither helpless nor Afraid, nor has it struck
-; SI since its own turn (AOO_PAIRS, which then takes the pair); its blow spent and recorded (MN_AOO, CX
+; SI since its own turn (AOO_PAIRS, which then takes the pair; with all 16 taken the blow is
+; still struck, the pair not kept); its blow spent and recorded (MN_AOO, CX
 ; what drew it: 0 a walk, 1 a shot, 2 bare hands). CF set: none. DS the game's; AX, ES changed, others kept.
 aoo_may:
         push bx
@@ -17641,9 +17642,9 @@ aoo_may:
 .next:  add bx, 2
         loop .pair
         or si, si
-        jz .taken                       ; (the pairs all taken: no more)
+        jz .unkept                      ; (the pairs all taken: the blow struck, the pair not kept)
         mov [cs:si], ax
-        pop si
+.unkept: pop si
         pop cx
         pop bx
         mov ax, ds
