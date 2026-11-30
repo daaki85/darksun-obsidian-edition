@@ -59,6 +59,46 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+Obsidian Edition 2.20.0 ([release notes](release-notes/v2.20.0.md)).
+
+**Docs: the release made level** (this pull request). The release's own work (branch
+`claude/release-2-20-0-prep`): the version is 2.20.0 in `dsloader`, the patch notes and the front page, and the
+release notes, the patch notes and this changelog are level with every pull request merged up to #464. **Docs:** the
+release notes gain the sequel's added items and their carriers (#445, #447, #450), its items' names (#452), its timers
+on the game clock (#449), the logos skipped by a click (#434), the Chitinward (#454), the rangers' rest cures (#459)
+and the manual's new pages (#460, #461, #462); the patch notes gain the Chitinward, the sequel's Ring and Cloak of
+Protection and Robe +3, its items' names and its Ioun Stone; the lines below for the pull requests that came without
+one.
+
+**New: the Chitinward, armour only a thri-kreen can wear, both games** (#454, branch `claude/thri-kreen-armour`).
+Chest, arm and leg pieces of chitin that a thri-kreen alone may put on (anyone else is told they can't use it); not
+armour to the class rules, as Bracers of Defense aren't, so a thri-kreen druid or psionicist wears it with class
+restrictions on. Shattered Lands' set is +1 (AC 5 to 1), on the champions' Tohr-kreen; the sequel's is +2 (AC 5 to
+-2, Free Action on the chest), on Gamemaster Yiss; a transferred party keeps its lesser set. **Dev:** DSCLOG and
+DSCLOG2's thri-kreen armour test, `champions.py`, `ravgear`/`ravobjects`, six icons in `docs/items/`
+([played](playtest/logs/2026-11-30-chitinward.md)).
+
+**Fixed: DSCLOG, DSCLOG2: the formation sites' skips** (#429, branch `claude/formation-skip-fix`). #414 counted
+`FR_OUT_SKIP` and `FR_SKIP` from the site's end, not from just past its number as every other skip, which left the
+direction flag set after `formation_out` and the stack 4 bytes high on `formation_site`'s "goal already" path (the
+recompiled program's opening bout crashed about 83 s in). Played in both games in DOSBox.
+
+**Docs: the sequel's redrawn figures in the manual** (#456, #458, #460, #462; branches `claude/drake-redraw-gif`,
+`claude/danya-figure-row`, `claude/ravager-redraws-section`, `claude/drop-unplaced-creatures`). RAVAGER.md has a
+section on the figures redrawn in Shattered Lands' style: 16 monsters before and after, the Crypt's skeletons rising,
+the skeleton warrior and umber hulk, the furniture's squash, the air drakes and the Aurumvorax as GIFs; FEATURES.md
+a short entry under Graphics. The six creatures the sequel defines but never places (Danya, Jhathar, Jumper, the
+halfling Prisoner, the Fleeing Dwarf and Human) are off the creatures' table.
+
+**Docs: the backstab from hiding as a GIF** (#457, #463; branches `claude/backstab-gif-manual`,
+`claude/remove-see-through-still`). FEATURES.md's See-through figures shows the trailer's backstab from the shadows,
+in place of the arena still.
+
+**Dev: play logs and saves** (#440, #453, #455, #464; branches `claude/recompiled-ravager-offices`,
+`claude/aoo-recompiled-play`, `claude/ravager-aurumvorax-save`, `claude/ravager-templar-quarter`): the sequel's
+offices leg and its Templar quarter on DOSBox and the recompiled program, attacks of opportunity played on the
+recompiled program, and the `ravager-aurumvorax` play-test save.
+
 **Docs: Outfits and portraits, a page of the manual** (branch `claude/manual-outfits-portraits`; the owner's ask,
 2026-11-30: the manual had no section on the class outfits or the inventory paintings, only links to the galleries on
 GitHub, which the release zip leaves out). [OUTFITS.md](obsidian-edition/OUTFITS.md) (`outfits.html`): which outfit a
