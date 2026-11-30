@@ -757,6 +757,7 @@ class GameFileTests(unittest.TestCase):
                              {ravager.TYPES_CHUNK} | sheets | shine | set(weighed) | redrawn | glints
                              | set(ravager.retyped_objects(own))  # (Dragonsbane metal, the Chameleon Gloves SL's)
                              | set(ravobjects.ioun_stone(own))  # (the Ioun Stone of movement +0 WIS +1)
+                             | set(ravobjects.item_names(own))  # (the named items' names)
 
                              | {k for k in figures if k in own})  # (GFFI: the index)
             for name, copy in ravfigures.REGIONS.items():
@@ -1149,6 +1150,23 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(new[6:8], twin[6:8])
         self.assertEqual(ravobjects.ioun_record(new), new)  # (once only)
         self.assertNotIn(ravobjects.IOUN_STONE_FIX, ravager.objects_fixed(data, {ravobjects.IOUN_STONE_FIX})[1])
+
+    def test_item_names(self):
+        """The sequel's items of a power of their own named (the user's, 2026-11-30): each of RAV_NAMED's objects
+        in the copy has its name's number, ITEM_NAMES holds the names last, after the keepsakes' room."""
+        data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
+        copy, done = ravager.objects_fixed(data)
+        self.assertIn(ravobjects.NAMES_FIX, done)
+        chunks = gff.read_gff(copy)
+        for obj, text in ravager.RAV_NAMED.items():
+            rec = next(r.data for r in dataitems.records(chunks[("RDFF", obj)])[0] if r.kind == dataitems.ITEM)
+            self.assertEqual(struct.unpack_from("<H", rec, 0x14)[0], ravager.rav_name(text), obj)
+        table = ravager.item_names([b"Keep%d" % i for i in range(200)])
+        for text in ravager.RAV_NAMES:
+            self.assertLessEqual(len(text), ravager.NAME_KEPT - 1, text)
+            at = (ravager.rav_name(text) - ravager.NAMES_GAME) * ravager.NAME_KEPT
+            self.assertEqual(table[at:at + ravager.NAME_KEPT].rstrip(b"\0"), text)
+        self.assertEqual(ravager.RAV_NAMES_FIRST + len(ravager.RAV_NAMES), ravager.NAMES_GAME + ravager.NAMES_ROOM - 1)
 
     def test_helmine_net(self):
         """Helmine's talk (GPL 3) gives one of her Nets +1 after the Stalker Cloak: taken from her, made and handed

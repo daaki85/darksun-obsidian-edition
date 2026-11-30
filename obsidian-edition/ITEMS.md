@@ -568,13 +568,13 @@ the data says who but not where; their places here are where the sequel's story 
 | ![](docs/items/wotr-stone-dagger-plus2.png) | Stone | Dagger +2 | +2 | sold by **Notaku** in Tyr; carried by the **Runner** in the yuan-ti tunnels (with the tunnels' map); on a body in the Mosaic (the Chandelier of Ancestry) |
 | ![](docs/items/wotr-metal-dagger-plus1.png) | Metal | Dagger +1 | +1 | sold by **Notaku** in Tyr (the mod: no one had it) |
 | ![](docs/items/wotr-metal-dagger-plus2.png) | Metal | Dagger +2 | +2 | carried by **Magnolia** (above) |
-| ![](docs/items/wotr-stone-dagger-plus3.png) | Stone | Dagger +3 | +3, movement +1 while held (what SSI's own transfer, CHARTRAN, made of Dag's Dagger; the Loader's keeps Dag's Dagger a metal one) | carried by the **Runner** in the yuan-ti tunnels (the mod: only SSI's transfer gave it) |
+| ![](docs/items/wotr-stone-dagger-plus3.png) | Stone | ***Sandstrider***, Dagger +3 (the game's plain name: the mod's) | +3, movement +1 while held (what SSI's own transfer, CHARTRAN, made of Dag's Dagger; the Loader's keeps Dag's Dagger a metal one) | carried by the **Runner** in the yuan-ti tunnels (the mod: only SSI's transfer gave it) |
 | ![](docs/items/wotr-quarterstaff-plus1.png) | Wooden | Quarterstaff +1 | +1 | sold by **Notaku** in Tyr |
 | ![](docs/items/wotr-quarterstaff-plus2.png) | Wooden | Quarterstaff +2 | +2 | carried by **Matthias** at the Veiled Alliance's headquarters, and by **Fermin**, the old man in the volcano (with the Helm of Domination) |
 | ![](docs/items/wotr-quarterstaff-plus3.png) | Wooden | Quarterstaff +3 | +3 | in the west sarcophagus of the crypt *(story)* |
 | ![](docs/items/wotr-staff-paralysis.png) | Wooden | Staff Paralysis | +2, Hold Monster on what it hits (13 charges in its data, which the sequel spent a hit; the clue book's Staff of Paralysis) | carried by **Solurnis** in El's temple |
 | ![](docs/items/wotr-metal-longsword-plus1.png) | Metal | Longsword +1 | +1 | carried by the **VA Guards** of the Veiled Alliance's headquarters (with Arrows +1), a **Guard** and **Draxans** (the volcano's third level's among them); sold by two **Salespersons** |
-| ![](docs/items/wotr-wooden-longsword-plus1.png) | Wooden | Longsword +1 | +1, INT +3 while held (what SSI's own transfer, CHARTRAN, made of Draketooth; the Loader's keeps Draketooth a bone one) | carried by **Solurnis**, the yuan-ti's senior mage, in El's temple (the mod: only SSI's transfer gave it) |
+| ![](docs/items/wotr-wooden-longsword-plus1.png) | Wooden | ***Agafari Sage***, Longsword +1 (the game's plain name: the mod's) | +1, INT +3 while held (what SSI's own transfer, CHARTRAN, made of Draketooth; the Loader's keeps Draketooth a bone one) | carried by **Solurnis**, the yuan-ti's senior mage, in El's temple (the mod: only SSI's transfer gave it) |
 | ![](docs/items/wotr-metal-longsword-plus2.png) | Metal | Longsword +2 | +2 | sold by **Notaku** from the party's second visit to Tyr *(story)* |
 | ![](docs/items/wotr-obsidian-longsword-plus2.png) | Obsidian | Longsword +2 | +2 | carried by **Surrakina** in El's temple, **Romila** at the Veiled Alliance's headquarters, **Firegazer** in Humbleton forest, **Donno** in the yuan-ti tunnels, **Draxans** in the volcano and the **Skeleton Warriors**; on a body by the fire ring in Kalak's pyramid; Promere's forge's reward in the Underdark *(story)* |
 | ![](docs/items/wotr-els-drinker.png) | Metal | El's Drinker | +2, Vampiric Touch on what it hits | carried by **El** in El's temple |
@@ -677,7 +677,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
 | ![](docs/items/wotr-helm-plus1.png) | Leather | Helm +1 | +1 (another +1 with STR +1 while worn) | carried by **Helmine** in the Clouds |
-| ![](docs/items/wotr-helm-plus3.png) | Leather | Helm +3 | +3 | in the air drakes' nest in the Clouds, beside the Lyre of the Winds (the clue book's place; the mod: no script dropped it) *(story)* |
+| ![](docs/items/wotr-helm-plus3.png) | Leather | ***Cloud Helm***, Helm +3 (the clue book's "Cloud"; the game's plain name: the mod's) | +3 | in the air drakes' nest in the Clouds, beside the Lyre of the Winds (the clue book's place; the mod: no script dropped it) *(story)* |
 | ![](docs/items/wotr-helm-of-domination.png) | Metal | Helm of Domination | Dominate, cast from the USE screen (12 charges) | carried by **Fermin** in the volcano |
 | ![](docs/items/wotr-helm-gaze-reflection.png) | Metal | Helm | Gaze Reflection on its wearer while worn | only with a party from Shattered Lands: its Helm of Contemplation |
 | ![](docs/items/bone-helm.png) | Bone | ***Bone Helm*** | AC 1 | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): sold by the armourers |
@@ -691,7 +691,7 @@ Worn in a hand, as in Shattered Lands.
 |---|---|---|---|---|
 | ![](docs/items/wotr-shield-plus1.png) | Leather | Shield +1 | +1 (another with Resist Fire) | carried by **Ptar** in Humbleton forest, a **Draxan** in the volcano's third level; on the body by the fire ring in Kalak's pyramid; the Jann Sultan's treasure room *(story)* |
 | ![](docs/items/wotr-shield-plus3.png) | Leather | Shield +3 | +3 | carried by **Senturnis**, leader of the yuan-ti hunting party in the yuan-ti tunnels (the mod: no one had it) |
-| ![](docs/items/wotr-gloves-plus3.png) | Leather | Gloves +3 | +3; held in a hand, +10 to climbing walls (the mod's) | **Elovan**'s work in the volcano's temple, from the drake claws *(story)* |
+| ![](docs/items/wotr-gloves-plus3.png) | Leather | ***Drakeclaw Glove***, Gloves +3 (the game's plain name: the mod's) | +3; held in a hand, +10 to climbing walls (the mod's) | **Elovan**'s work in the volcano's temple, from the drake claws *(story)* |
 
 ### Other worn items in the sequel
 
@@ -703,13 +703,13 @@ Worn in a hand, as in Shattered Lands.
 | ![](docs/items/wotr-bracers-plus1.png) | Arms | ***Bracers of Defense*** AC 4 (the sequel's Bracers +1) | AC 4 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Fermin** in the volcano and **Matthias** at the Veiled Alliance's headquarters |
 | ![](docs/items/wotr-bracers-plus3.png) | Arms | ***Bracers of Defense*** AC 2 (the sequel's Bracers +3) | AC 2 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Raenika** in Kalak's pyramid; in the Underdark's chest past the Elder Brain, with the rod of Magic Missile *(story)* |
 | ![](docs/items/wotr-belt.png) | Waist | Belt | STR at least 24 while worn (as Shattered Lands' Belt of Might) | only with a party from Shattered Lands: its Belt of Might |
-| ![](docs/items/wotr-boots.png) | Feet | Boots | movement +6 while worn (a human's 12 is 18; the clue book's Ranger Boots); +20 to moving silently, where other boots add 10 (the mod's) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
+| ![](docs/items/wotr-boots.png) | Feet | ***Ranger Boots*** (the clue book's name; the game's "Boots": the mod's) | movement +6 while worn (a human's 12 is 18; the clue book's Ranger Boots); +20 to moving silently, where other boots add 10 (the mod's) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
 | ![](docs/items/wotr-stalker-cloak.png) | Cloak | Stalkercloak | Invisibility on its wearer while worn | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
 | ![](docs/items/cloak-of-protection-plus1.png) | Cloak | ***Cloak of Protection +2*** | +2 AC and +2 on every saving throw, as Shattered Lands' Cloak of Protection +1 with a bigger plus (only without magical or metal armour and without a shield) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands |
-| ![](docs/items/veiled-robe.png) | Chest | ***Robe +3*** (the sequel's name "Robes") | +3 AC; +1 on every save; a wizard slot more at spell levels 1-3, as the [Veiled Robe](#robes) (for those who go without armour) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Fermin**, the old defiler at the Crypt's door in Tyr |
-| ![](docs/items/wotr-scarab.png) | Neck | Amulet +1 | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
+| ![](docs/items/veiled-robe.png) | Chest | ***Dusk Robe***, a Robe +3 | +3 AC; +1 on every save; a wizard slot more at spell levels 1-3, as the [Veiled Robe](#robes) (for those who go without armour) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Fermin**, the old defiler at the Crypt's door in Tyr |
+| ![](docs/items/wotr-scarab.png) | Neck | ***Scarab/Protectn***, the Scarab of Protection (the game's "Amulet": the mod's) | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
 | ![](docs/items/wotr-fire-ruby.png) | Neck | Fire Ruby | +1, Protection from Fire on its wearer while worn | the volcano: the story's key to its core *(story)* |
-| ![](docs/items/wotr-ring.png) | Finger | Ring | STR +1 while worn (the clue book's Ring of Strength). Four more Rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)): CON +3, WIS +2, DEX +3 and Protection from Normal Missiles | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
+| ![](docs/items/wotr-ring.png) | Finger | ***Ring/Strength***, the clue book's Ring of Strength (the game's "Ring": the mod's) | STR +1 while worn. Four more Rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)), with the Loader their Shattered Lands names: the Steadfast Ring (CON +3), Ring of Insight (WIS +2), El's Ring (DEX +3) and Wind Ring (Protection from Normal Missiles) | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
 | ![](docs/items/ring-of-protection-plus1.png) | Finger | ***Ring of Protection +3*** | +3 AC and +3 on every saving throw, as Shattered Lands' Ring of Protection +1 with a bigger plus (AC only without magical armour; of two rings the better) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Raenika** in Kalak's pyramid |
 
 ### Held, or used from the pack, in the sequel
@@ -821,7 +821,9 @@ DEX +3 while worn, and the Wind Ring Protection from Normal Missiles (the sequel
 Four more keep their score through the Loader: the Helm of Might comes across as the sequel's Helm +1 of STR +1
 (SSI's pair made it a plain Helm +1) and the Belt of Might as the sequel's Belt of STR at least 24 (SSI's: a
 Leather Armor chest piece), and Draketooth keeps its STR +3 and Dag's Dagger its CHA +1 while wielded (the
-sequel's own score effects; SSI's transfer loses all four).
+sequel's own score effects; SSI's transfer loses all four). With the Loader the four Rings, the Belt and the two Helms keep their
+Shattered Lands names too (the sequel's showed "Ring", "Belt", "Helm"): Steadfast Ring, Ring of Insight, El's Ring,
+Wind Ring, Belt of Might, Helm of Might, Helm/Contempltn.
 
 With the mod a weapon keeps its kind and material: where SSI's pair would change one (Dark Flame a Metal
 Magic Weapon, Draketooth a wooden Longsword, Dag's Dagger a stone one, Dragonsbane obsidian, the Polearm +1
