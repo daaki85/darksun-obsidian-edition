@@ -29709,10 +29709,10 @@ aoo_test:
 .next:  add bx, 2
         loop .pair
         test dx, dx
-        jz .back
+        jz .unkept                      ; (the pairs all taken: the blow struck, the pair not kept)
         mov bx, dx
         mov [cs:bx], ax
-        movzx bx, al
+.unkept: movzx bx, al
         mov ax, ds
         sub ax, AOO_REACT_GAP
         mov es, ax
@@ -30014,7 +30014,8 @@ aoo_near:
         ret
 ; AOO_MAY: CF clear if combatant DI (its creature BX) may strike combatant SI (its creature DL) now: DI has
 ; blows left, the two on other sides (SF_SIDE), DI neither Paralyzed nor Afraid, nor has it struck SI since its
-; own turn (AOO_PAIRS, which then takes the pair); its blow spent and recorded (MN_AOO, CX what drew it). CF
+; own turn (AOO_PAIRS, which then takes the pair; with all 16 taken the blow is still struck, the pair not
+; kept); its blow spent and recorded (MN_AOO, CX what drew it). CF
 ; set: none. DS the game's, GS the segment; all registers kept.
 aoo_may:
         pusha
@@ -30063,10 +30064,10 @@ aoo_may:
 .nx:    add si, 2
         loop .pair
         test dx, dx
-        jz .no
+        jz .unkept                      ; (the pairs all taken: the blow struck, the pair not kept)
         mov si, dx
         mov [cs:si], ax
-        movzx bx, al
+.unkept: movzx bx, al
         mov ax, ds
         sub ax, AOO_REACT_GAP
         mov es, ax
