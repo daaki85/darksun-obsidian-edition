@@ -165,3 +165,23 @@ built fix plays right. The guide's start step now says to run nasm first.
   sequel's AOO_SHOT moved to site 119. Played again: Terrannus beside Thug#26, hand weapons' slots 255, Tab + Return:
   "Terrannus#1 fights bare-handed in Thug#26's reach: an attack of opportunity (3 more this round)", the thug's one
   swing, then his attack. Weapons put back; nothing saved.
+
+## On the recompiled program (2026-11-30)
+
+The program built from darksun-recompiled's `claude/aoo-helper-entries` (recompiled #38), with the mod at
+obsidian-edition 159305b4 (DSCLOG 581705f4, DSCLOG2 61f3e097), and the dice log on.
+
+- The convergence runs (`converge_mod.sh`) came out clean in both games, but loading `fountain-user` stopped at
+  `no function at BD2FD`: PAGE_SETUP's way back from `call tail_go / dw ROUTINE`, a stub kind no run reached. The
+  first fight then missed `B9DB7`, AOO_BARE's WORN_ALL visit (`mov word [cs:we_visit], .item`), on an Arena
+  Guard's shot. The program's build now finds both kinds from the helper's source (recompiled #38).
+- Shattered Lands, `fountain-user` after the fix: Jenna (68,94) beside an Arena Guard, `squarewalk.py 66 94`:
+  `Jenna walks out of Arena Guard's reach: an attack of opportunity (2 more this round)`, the guard's swing
+  (a hit, 8). No missing function in the fight.
+- Wake of the Ravager, `ravager-after-ambush` (`ravload_recomp.sh`, then `ravgo.py y 1224`, `ravgo.py y 1232 x
+  1839`, answer 2, Space), the thieves' fight: turns ended with `ravfight.py end` until Thy'rokh's started beside
+  foes; the walk arrow two squares down-left: three "walks out of ... reach" lines (two thieves, a thug), one swing
+  each. No missing function.
+- `ravload_recomp.sh`'s clicks went nowhere (the menu stayed up) until the window was focused and the X pointer put
+  over it; the script now does both before its clicks.
+- Nothing saved.

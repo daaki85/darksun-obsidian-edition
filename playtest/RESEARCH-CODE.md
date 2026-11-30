@@ -170,6 +170,9 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   `dos/DSCLOG.EXE` into its `build/ds1o`; a branch with a newer helper needs
   `tools/build_mod.sh <this repo>/obsidian-edition` in the program's repository and its
   convergence runs first (a wrong helper shows as `no function at B....` in `$WORK/dsun.log`).
+  **The convergence runs don't fight**: a new helper's fight code is first reached in play, so after a
+  helper change load a fight save on the program (`fountain-user`, `ravager-after-ambush`) and play a turn
+  or two, then grep `dsun.log` for `no function` (2026-11-30: AOO_BARE's visit, found that way).
 - **Started by hand** (no Loader, no dice log: a quick look at the intro), run `dsun --game GAME --cd
   MOD/dos` from the program's repository: it finds `build/ds1o` beside the current folder, and
   says "cannot find build/ds1o" from anywhere else. Its first click is a click (DOSBox's only takes

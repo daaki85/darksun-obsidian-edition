@@ -32,6 +32,9 @@ timeout 5 xdotool windowmove $W 0 0; timeout 5 xdotool windowsize $W 320 240; sl
 for t in 1 2 3; do xdotool keydown --window "$W" Shift_L; sleep 1; xdotool keyup --window "$W" Shift_L; sleep 3; done
 import -window "$W" "$WORK/ravr-menu.png"
 cd "$PT"
+# (the program takes clicks only focused, and its pointer follows the X pointer only over its window:
+#  without these the clicks went nowhere and the menu stayed up, 2026-11-30)
+xdotool windowfocus "$W"; xdotool mousemove 160 120; sleep 1
 python3 ravclick.py 159 110 left "$(cat "$WORK/dsun.pid")" >/dev/null; sleep 4
 python3 ravclick.py 127 46 left "$(cat "$WORK/dsun.pid")" >/dev/null; sleep 1
 python3 ravclick.py 252 47 left "$(cat "$WORK/dsun.pid")" >/dev/null; sleep 15
