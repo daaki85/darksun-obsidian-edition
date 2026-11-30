@@ -756,7 +756,7 @@ class GameFileTests(unittest.TestCase):
             self.assertEqual({k for k in own if own[k] != objs[k] and k[0] != "GFFI"},
                              {ravager.TYPES_CHUNK} | sheets | shine | set(weighed) | redrawn | glints
                              | set(ravager.retyped_objects(own))  # (Dragonsbane metal, the Chameleon Gloves SL's)
-                             | set(ravobjects.ioun_stone(own))  # (the Ioun Stone of movement +0 INT +1)
+                             | set(ravobjects.ioun_stone(own))  # (the Ioun Stone of movement +0 WIS +1)
 
                              | {k for k in figures if k in own})  # (GFFI: the index)
             for name, copy in ravfigures.REGIONS.items():
@@ -1080,7 +1080,7 @@ class GameFileTests(unittest.TestCase):
         self.assertNotIn(ravobjects.PICTURELESS_FIX, ravager.objects_fixed(data, {ravobjects.PICTURELESS_FIX})[1])
 
     def test_ioun_stone(self):
-        """The second Ioun Stone (30012) is movement +0 in the game, which changes nothing; the copy makes it INT +1
+        """The second Ioun Stone (30012) is movement +0 in the game, which changes nothing; the copy makes it WIS +1
         at the other stone's price, and the other (CON +1) is left as it is."""
         data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
         game_chunks = gff.read_gff(data)
@@ -1091,8 +1091,8 @@ class GameFileTests(unittest.TestCase):
             return next(r.data for r in dataitems.records(cs[("RDFF", obj)])[0] if r.kind == dataitems.ITEM)
         old, new = item(game_chunks, ravobjects.IOUN_STONE), item(chunks, ravobjects.IOUN_STONE)
         self.assertEqual(struct.unpack_from("<hH", old, 0x0E), (0, ravobjects.IOUN_MOVE))
-        self.assertEqual(struct.unpack_from("<hH", new, 0x0E), (1, ravobjects.IOUN_INT))
-        self.assertEqual(struct.unpack_from("<H", new, 2)[0], ravobjects.IOUN_INT)
+        self.assertEqual(struct.unpack_from("<hH", new, 0x0E), (1, ravobjects.IOUN_WIS))
+        self.assertEqual(struct.unpack_from("<H", new, 2)[0], ravobjects.IOUN_WIS)
         twin = item(chunks, ravobjects.IOUN_TWIN)
         self.assertEqual(twin, item(game_chunks, ravobjects.IOUN_TWIN))
         self.assertEqual(new[6:8], twin[6:8])
