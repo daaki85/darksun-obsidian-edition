@@ -60,7 +60,9 @@ runs of that save the party walked to the door before using the key. Not looked 
 
 ## Still open
 
-- The Web after a fight, DOSBox against the program (it needs a run where someone casts it).
+- ~~The Web after a fight~~: settled by another run in DOSBox (the thread that made the fix, later that day): she
+  cast Web, the fight ended by a charm, and the web's pictures stayed over the room and the street outside, as on
+  the program. So the program matches DOSBox here; the web staying is the game's own.
 - Her note on the program.
 - The psionic pick's first page from a load.
 - Her body's loot this time: Terrannus lies where she fell, and looks there select him.
