@@ -202,6 +202,16 @@ SCRIPT_DETOURS += (scriptfixes.Repair(3, 0x4EA, bytes.fromhex("1401eb001b"),
                                                     f"16e28c1e91{HELMINE_NET:04x}e18702" "1401eb001b"),
                                       "helmine_net"),)
 
+#   nest_helm: the clue book has the Helm +3 (object 805) in the Clouds, but nothing in the sequel gives it: its
+#   one object is in Limbo. The air drakes' nest's treasure (GPL 1 at 561h: the Lyre of the Winds dropped at
+#   85,57, then the Axe +1 at 85,58) drops it beside them, at 86,58 (the user's, 2026-11-29: the sequel's items
+#   only SSI's transfer or no one gave, findable; ravgear.OWN has the rest).
+NEST_DROPS = (805,)  # (a tuple: an object, not one of the flags test_audit_flags counts)
+_NEST_AXE_DROP = bytes.fromhex("2591027b8f018f558f3a8f068f00")
+SCRIPT_DETOURS += (scriptfixes.Repair(1, 0x56F, _NEST_AXE_DROP,
+                                      _NEST_AXE_DROP + bytes.fromhex(f"2591{NEST_DROPS[0]:04x}8f018f568f3a8f068f00"),
+                                      "nest_helm"),)
+
 #   TEXT_FIXES: typos in the sequel's text (the sweep's word list: every string through a dictionary; the
 #   dialects, the yuan-ti's hisses and the run-together words of the mind flayer's victim are meant and left),
 #   each (script, the command printing it, the words, the words mended), as Shattered Lands' (scriptfixes.

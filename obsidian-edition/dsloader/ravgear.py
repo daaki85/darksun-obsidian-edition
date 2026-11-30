@@ -147,6 +147,26 @@ MAGIC[BRACERS_AC8] = Gear(_mod(game.BRACERS_TYPE), worldgear.BRACERS_NAME, world
                           Picture(2736), 825)
 GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC}
 
+# The sequel's own items that no person, body, chest or script of it gives (the user's, 2026-11-29: findable, with
+# the sequel's stats): {key: its object}, each placed as it is (its record, picture, name, plus and power the
+# sequel's). Two are what SSI's own transfer (CHARTRAN) made of Draketooth and Dag's Dagger, which the Loader's
+# transfer makes as they are in Shattered Lands (ravtransfer.weapon_pairs), so only SSI's ever gave them: the
+# Wooden Longsword +1 of INT +3 (685) and the Stone Dagger +3 of movement +1 (688). The rest are the sequel's
+# magic items in its Limbo region alone (its templates; OBJEX.GFF's every holder and every script's MAKE, GIVE,
+# DROP and random pick, 2026-11-29). Left out: the Belt (836) and the Helms of STR +1 (844) and Gaze Reflection
+# (837), what the transfer makes of Shattered Lands' Belt of Might, Helm of Might and Helm of Contemplation
+# (ravtransfer.PAIR_FIXES: a second would come with a party from Shattered Lands); the Ioun Stone of movement +0
+# (30012, which changes nothing); and SSI's pairs for Shattered Lands' own items (Dark Flame's Magic Weapon 684,
+# the Cahulaks +1's 686, Balk's Staff's 687, Blackmace's 689, the rings, the gloves...). The Helm +3 (805), the
+# clue book's "Cloud", is the air drakes' nest's (ravscripts' nest_helm), with the Lyre of the Winds.
+OWN: Dict[str, int] = {
+    "wooden longsword +1": 685, "stone dagger +3": 688, "metal dagger +1": 731, "trikal +2": 653,
+    "double spear +3": 664, "polearm +3": 666, "darts +1": 732, "javelin +2": 748, "javelin lightning": 30023,
+    "arrow of harm": 30024, "arrow of binding": 30025, "shield +3": 843, "armor +3": 834,
+    "scale armor +1 chest": 852, "scale armor +1 arms": 850, "scale armor +1 legs": 851, "ioun stone": 30013,
+    "circlet of clarity": 30018, "gem": 30020,
+}
+
 # Who carries or sells what: {the sequel's object: keys}. The shops (their sellers, in Limbo until their
 # scripts bring them out): the Weaponer (153, Tyr's melee-weapon stall), the ranged-weapon stall (323),
 # the Armorers (152, 322), the Salespersons with weapons in their stock (155, 320, 321), the mines' shop
@@ -168,19 +188,37 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     320: ("bone short sword", "metal short sword", "bone axe", "metal cahulaks", "metal pick"),
     321: ("obsidian short sword", "obsidian mace", "bone great axe", "obsidian cahulaks"),
     142: ("metal pick", "pick +1"),
-    58: ("short sword +1",),
-    103: ("staff sling +2",),
+    58: ("short sword +1", "metal dagger +1"),
+    103: ("staff sling +2", "darts +1", "arrow of binding"),
     # magic weapons' carriers
     202: ("short sword +2",),
     3087: ("short sword +3",),
     5164: ("pick +2",),
-    195: ("pick +3",),
+    195: ("pick +3", "javelin lightning"),
     107: ("great axe +1",),
     502: ("great axe +2",),
     8: ("cahulaks +1",),
-    7: ("cahulaks +2",),
+    7: ("cahulaks +2", "stone dagger +3"),
     166: ("polearm +1",),
     209: ("polearm +2",),
+    # the sequel's own items (OWN): Solurnis, the yuan-ti's senior mage (El's Temple), a mage's blade; the
+    # Runner (above), a runner's quick dagger; Notaku (above) and Sureshot, Humbleton forest's archer, the
+    # dagger, the darts and the forest's arrow of thorns; a Gladiator of Kalak's pyramid (518; the trikal
+    # Gladiator, 515, is made again by GPL 305) and a Draxan of the volcano's third level (210), the arena's
+    # weapons; Zorani, the Draxan templar at the Jann camp, and the silt giants' Leader (above), the javelins;
+    # Surrakina, El's priestess, the arrow of Harm; Senturnis, the yuan-ti hunters' leader (a fight with no way
+    # round it), the shield; a Draxan of the pyramid (503) the scale set; the dead of the Crypt and the Mosaic
+    # (3086, 3088, 3089, 2217) the polearm, the leather, the gem of Sunray and the Ioun Stone; and a Mind Flayer
+    # of the Underdark (533), the psionic Circlet of Clarity
+    436: ("wooden longsword +1",),
+    518: ("trikal +2",),
+    210: ("double spear +3",),
+    470: ("javelin +2",),
+    10: ("arrow of harm",),
+    464: ("shield +3",),
+    503: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs"),
+    3086: ("polearm +3",),
+    533: ("circlet of clarity",),
     # plain carriers
     98: ("bone short sword",),       # the Halfling (in Limbo: Humbleton's)
     100: ("bone dagger",),           # Irma, El's Temple
@@ -197,9 +235,9 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     203: ("obsidian cahulaks",),     # a Draxan with cahulaks
     60: ("obsidian short sword",),   # a Thief
     201: ("bone helm",),             # Draxans in the Crypt
-    3088: ("metal dagger",),
-    3089: ("bone helm",),
-    2217: ("bone short sword",),
+    3088: ("metal dagger", "armor +3"),
+    3089: ("bone helm", "gem"),
+    2217: ("bone short sword", "ioun stone"),
     3124: ("obsidian short sword",),
 }
 
@@ -296,6 +334,8 @@ def picture_object(key: str) -> int:
     """The sequel object whose picture item KEY shows (a spellbook's its own object)."""
     if key in BOOKS:
         return BOOKS[key].object
+    if key in OWN:
+        return OWN[key]
     pic = GEAR[key].picture
     if pic.make is not None:
         return OWN_ICONS + drawn().index(key)
@@ -320,6 +360,9 @@ def item_record(key: str, objects: gff.Chunks, sequel_text: bytes) -> bytes:
     """Item KEY's record (23 bytes, in no list and no slot), made from its Gear.like's (a Book's: book_record)."""
     if key in BOOKS:
         return book_record(key, objects)
+    if key in OWN:
+        recs, _ = dataitems.records(objects[("RDFF", OWN[key])])
+        return bytes(recs[0].data)
     g = GEAR[key]
     recs, _ = dataitems.records(objects[("RDFF", g.like)])
     item = bytearray(recs[0].data)

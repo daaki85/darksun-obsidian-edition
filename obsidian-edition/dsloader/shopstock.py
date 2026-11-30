@@ -15,7 +15,8 @@ gear does: npcitems.add_to, from the game's free list of item records, into a ba
   the save keeps, so what the party buys isn't put back. A seller with all its items already (a new game's)
   is only marked.
 
-A pack has 12 cells: an item with no free cell is left out (npcitems.add_to)."""
+A pack has 12 cells: an item with no free cell is left out (npcitems.add_to), the sequel's own placed items
+(ravgear.OWN) first, so a full pack keeps the books and gear it had before them (a new game's seller has all)."""
 
 import os
 import struct
@@ -34,16 +35,20 @@ SELLERS = (153, 323, 152, 322, 155, 320, 321, 142, 58, 154)
 
 def seller_items(objects: gff.Chunks, sellers: Sequence[int] = SELLERS) -> Dict[int, List[bytes]]:
     """Each seller's new item records (23 bytes, no slot) from OBJEX.GFF's copy OBJECTS: its RDFF's items whose
-    picture is one of ravgear's (a spellbook's its object: ravgear.BOOKS)."""
-    mine = {ravgear.picture_object(k) for k in (*ravgear.GEAR, *ravgear.BOOKS)}
+    picture is one of ravgear's (a spellbook's its object: ravgear.BOOKS; the sequel's own placed, ravgear.OWN, theirs)."""
+    own = {ravgear.picture_object(k) for k in ravgear.OWN}
+    mine = own | {ravgear.picture_object(k) for k in (*ravgear.GEAR, *ravgear.BOOKS)}
+    picture = lambda r: -struct.unpack_from("<h", r, 0)[0]
     out: Dict[int, List[bytes]] = {}
     for obj in sellers:
         rdff = objects.get(("RDFF", obj))
         if rdff is None:
             continue
         recs, _ = dataitems.records(rdff)
-        out[obj] = [r.data for r in recs if r.kind == dataitems.ITEM and len(r.data) >= 2
-                    and -struct.unpack_from("<h", r.data, 0)[0] in mine]
+        mine_here = [r.data for r in recs
+                     if r.kind == dataitems.ITEM and len(r.data) >= 2 and picture(r.data) in mine]
+        # the sequel's own placed last: a full pack in a saved game keeps the new spells' books before them
+        out[obj] = sorted(mine_here, key=lambda d: picture(d) in own)
     return out
 
 

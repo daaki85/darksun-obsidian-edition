@@ -387,6 +387,40 @@ two shops beside the plain one, and the bracers it already holds stay the sequel
 no player ever had one. With the Loader she gives one of them with the Stalkercloak when the party frees her
 from the air drakes' nest ([the net's row](ITEMS.md#wake-of-the-ravagers-items)).
 
+**The sequel's lost items.** Some of the sequel's own items were in its data but in no one's hands: no
+person, body, chest or script gave them, and two only SSI's own party transfer (CHARTRAN) made, for
+Draketooth and Dag's Dagger, which the Loader's transfer keeps as they are. With the Loader each is in a
+new game, with the sequel's own stats ([where each is](ITEMS.md#wake-of-the-ravagers-items)):
+
+| Item | Where |
+|---|---|
+| Wooden Longsword +1 (INT +3 while held) | Solurnis, the yuan-ti's senior mage, El's temple |
+| Stone Dagger +3 (movement +1 while held) | the Runner, the Yuan-ti tunnels |
+| Metal Dagger +1 | Notaku's stall, Tyr |
+| Trikal +2 | a Gladiator in the Pyramid |
+| Double Spear +3 | a Draxan, the third volcano level |
+| Polearm +3 | a body in the Crypt |
+| Darts +1, Arrow of Binding | Sureshot, in the forest |
+| Javelin +2 | Zorani, the Jann's lands |
+| Javelin Lightning | the silt giants' leader |
+| Arrow of Harm | Surrakina, El's temple |
+| Helm +3 | the air drakes' nest in the Clouds, beside the Lyre (the clue book's place) |
+| Shield +3 | Senturnis, the yuan-ti hunters' leader |
+| Leather Armor +3 of Free Action | a body in the Crypt |
+| Scale Armor +1 (arms, legs, and a chest of STR +1) | a Draxan in the Pyramid |
+| Ioun Stone (CON +1) | the body in the Mosaic |
+| Circlet of Clarity | a Mind Flayer in the Underdark |
+| Gem of Sunray | a body in the Crypt |
+
+A game saved before keeps what its people and chests had, but Notaku's stall gets the dagger as the mod's
+weapons. The Belt and the Helms of STR +1 and of Gaze Reflection stay as they were: they are what Shattered
+Lands' Belt of Might, Helm of Might and Helm of Contemplation become with a party brought across.
+
+**Materials.** The sequel's arrows and darts are wooden with the Loader, its helms and gloves leather or
+metal, its Crystal Sword obsidian and Promere Hammer metal, each as Shattered Lands has the same kind of item
+(the sequel gave them none); [the plain items' table](ITEMS.md#plain-weapons-and-armour-in-the-sequel) says
+which.
+
 ## The sequel's colours
 
 Wake of the Ravager keeps its own colours. Matching them to Shattered Lands' is a

@@ -57,6 +57,13 @@ class StockTests(unittest.TestCase):
         self.assertEqual(list(stock), [58])  # (153 isn't in these chunks)
         self.assertEqual([-struct.unpack_from("<h", r, 0)[0] for r in stock[58]], [ss1])
 
+    def test_own_items_last(self):
+        """The sequel's own placed items come after the books and gear, so a full pack in a saved game keeps those."""
+        dagger, ss1 = ravgear.picture_object("metal dagger +1"), ravgear.picture_object("short sword +1")
+        objects = {("RDFF", 58): seller(58, [dagger, ss1])}
+        stock = shopstock.seller_items(objects, (58,))
+        self.assertEqual([-struct.unpack_from("<h", r, 0)[0] for r in stock[58]], [ss1, dagger])
+
     def test_top_up_adds_the_missing_and_marks(self):
         ss1, pick = ravgear.picture_object("short sword +1"), ravgear.picture_object("metal pick")
         stock = {58: [item(ss1), item(pick)]}
