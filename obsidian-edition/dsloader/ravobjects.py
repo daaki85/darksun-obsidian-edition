@@ -154,13 +154,52 @@ def sorrows_bags(chunks: gff.Chunks) -> gff.Chunks:
     return {SORROWS_TABLE: bytes(out)} if out != table else {}
 
 
+# The sequel's second Ioun Stone (30012; the user's, 2026-11-30: "one Ion Stone is identified as doing nothing.
+# Let's fix that"; then "Change it to be +1 wisdom"): its power 147h, movement, by its +0Eh word 0, so worn it
+# changed nothing; no one in the game had it. Made the AD&D incandescent blue sphere, WIS +1 (140h-145h: STR, DEX, CON, INT, WIS, CHA by +0Eh, as
+# the other stone's CON +1, 30013, 142h and 1), its power word at +2 and +10h both, its value the other's
+# (30,000: the two are one price in the Dungeon Master's Guide). ravgear places it (OWN's "ioun stone wis").
+IOUN_STONE, IOUN_TWIN = 30012, 30013
+IOUN_MOVE, IOUN_WIS, IOUN_VALUE = 0x147, 0x144, 30000
+IOUN_STONE_FIX = "ioun_stone"
+
+
+def ioun_record(item: bytes) -> bytes:
+    """The Ioun Stone's item record ITEM (IOUN_STONE's, 23 bytes) of WIS +1; ITEM itself if it isn't the GOG
+    release's (movement +0)."""
+    if len(item) < 0x12 or struct.unpack_from("<h", item, 0)[0] != -IOUN_STONE \
+            or struct.unpack_from("<hH", item, 0x0E) != (0, IOUN_MOVE):
+        return item
+    out = bytearray(item)
+    struct.pack_into("<H", out, 2, IOUN_WIS)
+    struct.pack_into("<H", out, 6, IOUN_VALUE)
+    struct.pack_into("<h", out, 0x0E, 1)
+    struct.pack_into("<H", out, 0x10, IOUN_WIS)
+    return bytes(out)
+
+
+def ioun_stone(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's (CHUNKS) Ioun Stone of movement +0 (IOUN_STONE's RDFF) made WIS +1 (ioun_record); none where
+    it isn't the game's."""
+    from . import dataitems
+    try:
+        recs, end = dataitems.records(chunks[("RDFF", IOUN_STONE)])
+    except (KeyError, ValueError, struct.error):
+        return {}
+    fixed = [r._replace(data=ioun_record(r.data)) if r.kind == dataitems.ITEM else r for r in recs]
+    if fixed == list(recs):
+        return {}
+    return {("RDFF", IOUN_STONE): dataitems.chunk(fixed, end)}
+
+
 # The regions' mends, by file: each (its name, as a SKIP takes it; the chunks it makes from the region's)
 REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags),)}
 REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, beside ravfigures.REGIONS')
 
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
 # there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
-# rod's picture, the four pictureless magic items'
+# rod's picture, the four pictureless magic items', the Ioun Stone that did nothing
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
-    (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items))
+    (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
+    (IOUN_STONE_FIX, ioun_stone))

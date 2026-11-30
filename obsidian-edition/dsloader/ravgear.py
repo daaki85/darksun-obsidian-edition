@@ -155,16 +155,17 @@ GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC}
 # magic items in its Limbo region alone (its templates; OBJEX.GFF's every holder and every script's MAKE, GIVE,
 # DROP and random pick, 2026-11-29). Left out: the Belt (836) and the Helms of STR +1 (844) and Gaze Reflection
 # (837), what the transfer makes of Shattered Lands' Belt of Might, Helm of Might and Helm of Contemplation
-# (ravtransfer.PAIR_FIXES: a second would come with a party from Shattered Lands); the Ioun Stone of movement +0
-# (30012, which changes nothing); and SSI's pairs for Shattered Lands' own items (Dark Flame's Magic Weapon 684,
+# (ravtransfer.PAIR_FIXES: a second would come with a party from Shattered Lands); and SSI's pairs for Shattered Lands' own items (Dark Flame's Magic Weapon 684,
 # the Cahulaks +1's 686, Balk's Staff's 687, Blackmace's 689, the rings, the gloves...). The Helm +3 (805), the
-# clue book's "Cloud", is the air drakes' nest's (ravscripts' nest_helm), with the Lyre of the Winds.
+# clue book's "Cloud", is the air drakes' nest's (ravscripts' nest_helm), with the Lyre of the Winds. The second Ioun
+# Stone (30012), movement +0 in the game, which changed nothing, is WIS +1 (ravobjects.ioun_record: its record here
+# and its object both).
 OWN: Dict[str, int] = {
     "wooden longsword +1": 685, "stone dagger +3": 688, "metal dagger +1": 731, "trikal +2": 653,
     "double spear +3": 664, "polearm +3": 666, "darts +1": 732, "javelin +2": 748, "javelin lightning": 30023,
     "arrow of harm": 30024, "arrow of binding": 30025, "shield +3": 843, "armor +3": 834,
     "scale armor +1 chest": 852, "scale armor +1 arms": 850, "scale armor +1 legs": 851, "ioun stone": 30013,
-    "circlet of clarity": 30018, "gem": 30020,
+    "circlet of clarity": 30018, "gem": 30020, "ioun stone wis": 30012,
 }
 
 # Who carries or sells what: {the sequel's object: keys}. The shops (their sellers, in Limbo until their
@@ -208,15 +209,16 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # the pyramid's preserver (killed), the arena's trikal and double spear and the psionic Circlet of Clarity;
     # Keign (195, the wolf-headed giants' leader, killed for Drisha's key), both javelins; Surrakina, El's
     # priestess (killed by El), the arrow of Harm; Senturnis, the yuan-ti hunters' leader (a fight with no way
-    # round it), the shield; Tantris, the yuan-ti's leader (killed), the scale set; the Urik team's dead in the
-    # Crypt (3086, 3088), the polearm, the leather, the gem of Sunray and the Ioun Stone. Not Zorani (scared off),
+    # round it), the shield; Tantris, the yuan-ti's leader (killed), the scale set and the Ioun Stone of WIS +1;
+    # the Urik team's dead in the Crypt (3086, 3088), the polearm, the leather, the gem of Sunray and the Ioun Stone
+    # of CON +1. Not Zorani (scared off),
     # a Mind Flayer of the Underdark (one a fight may skip), the Mosaic's dead (an optional side trip) or a
     # pyramid Gladiator or Draxan the walkthrough doesn't fight by name: their first placements (2026-11-29).
     436: ("wooden longsword +1",),
     496: ("trikal +2", "double spear +3", "circlet of clarity"),
     10: ("arrow of harm",),
     464: ("shield +3",),
-    438: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs"),
+    438: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs", "ioun stone wis"),
     3086: ("polearm +3", "ioun stone"),
     # plain carriers
     98: ("bone short sword",),       # the Halfling (in Limbo: Humbleton's)
@@ -360,8 +362,9 @@ def item_record(key: str, objects: gff.Chunks, sequel_text: bytes) -> bytes:
     if key in BOOKS:
         return book_record(key, objects)
     if key in OWN:
+        from .ravobjects import ioun_record
         recs, _ = dataitems.records(objects[("RDFF", OWN[key])])
-        return bytes(recs[0].data)
+        return ioun_record(bytes(recs[0].data))  # (the Ioun Stone of movement +0 made WIS +1; any other as it is)
     g = GEAR[key]
     recs, _ = dataitems.records(objects[("RDFF", g.like)])
     item = bytearray(recs[0].data)

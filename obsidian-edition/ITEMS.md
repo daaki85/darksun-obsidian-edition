@@ -695,7 +695,7 @@ Worn in a hand, as in Shattered Lands.
 
 | Icon | Slot | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/wotr-ioun-stone.png) | Head | Ioun Stone | two: one CON +1 while worn; the other's power is movement +0, which changes nothing | the CON +1 one on the dead team from Urik in the Crypt (the mod: no one had either; the other, which does nothing, is left out) |
+| ![](docs/items/wotr-ioun-stone.png) | Head | Ioun Stone | two: one CON +1 while worn; the other WIS +1 while worn (the game's power was movement +0, which changed nothing; the mod's is the AD&D incandescent blue stone's) | the CON +1 one on the dead team from Urik in the Crypt, the WIS +1 one on Tantris, the yuan-ti's leader (the mod: no one had either) |
 | ![](docs/items/wotr-bracers.png) | Arms | ***Bracers of Defense*** AC 9 (the sequel's plain Bracer) | AC 9 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by the **Runner** in the yuan-ti tunnels, **VA Members** and a **Guard**; the Armorer and a Salesperson sell the AC 8 pair in its place |
 | ![](docs/items/bracers-of-defense-ac-8.png) | Arms | ***Bracers of Defense*** AC 8 | AC 8 with no armour worn: [Bracers of Defense](#bracers-of-defense) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): sold by the Armorer and a Salesperson, in place of their plain pair |
 | ![](docs/items/wotr-bracers-plus1.png) | Arms | ***Bracers of Defense*** AC 4 (the sequel's Bracers +1) | AC 4 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Fermin** in the volcano and **Matthias** at the Veiled Alliance's headquarters |
