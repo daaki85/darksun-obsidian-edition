@@ -372,7 +372,7 @@ class ShinobiTests(unittest.TestCase):
                 ax, msg, result = self.scroll(3, 8)  # (Magic Missile: not its own)
                 self.assertEqual((ax, msg, result), (1, 4, 4))
                 self.mu.mem_write(TSR * 16 + self.sym["learn_msg"], b"\0")
-                read = min(95, game.AD_D_THIEF[7][level - 1] + race * 5)
+                read = min(95, game.AD_D_THIEF[7][level - 1] + race * 5)  # (INT 12: no adjustment)
                 for seed in range(0, 4000, 97):
                     self.mu.mem_write(GDS * 16 + SEED, struct.pack("<I", seed))
                     ax, msg, result = self.scroll(3, 17)  # (Invisibility)
@@ -388,6 +388,22 @@ class ShinobiTests(unittest.TestCase):
                     results.add(result)
                     self.mu.mem_write(TSR * 16 + self.sym["learn_msg"], b"\0")
         self.assertEqual(results, {0, 1, 3})
+
+    def test_scroll_int(self):
+        """The read languages roll's chance has the mod's INT adjustment (RL_INT, game.int_read_adjustment):
+        a 10th-level Shinobi of race 1 (+5) at INT 3 to 25, no more than THIEF_MOST."""
+        self.rules(RULE_THIEF_TABLE, RULE_HI_KITS)
+        table = bytearray(8 + 8 * 8)
+        table[8 + 8 + 7] = 5  # (race 1: the tables' rows from race 0)
+        self.mu.mem_write((GDS + THIEF_TABLE) * 16, bytes(table))
+        for level in (2, 10, 17):
+            for intelligence in (3, 8, 9, 10, 12, 17, 18, 19, 20, 21, 22, 25):
+                self.member(2, wotr_sheet((THIEF,), (level,), 1, SHINOBI_BYTE), intelligence=intelligence)
+                self.scroll(2, 17)
+                with self.subTest(level=level, intelligence=intelligence):
+                    want = game.AD_D_THIEF[7][level - 1] + 5 + game.int_read_adjustment(intelligence)
+                    self.assertEqual(self.header(2077), max(0, min(95, want)))
+                self.mu.mem_write(TSR * 16 + self.sym["learn_msg"], b"\0")
 
     def test_scroll_others(self):
         """A preserver's and a plain thief's scroll as before: no read roll, no refusal."""

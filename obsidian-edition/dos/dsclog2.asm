@@ -8477,14 +8477,17 @@ sh_fill:
 ; SH_READ_LANG: AL party member SI's chance to read languages (a Shinobi's: SH_MEMBER, AL its thief level), as
 ; the thief tables have it for the inventory's skills (C_THIEF, SH_READ_SKILL): with Thieves as in AD&D
 ; (RULE_THIEF_TABLE) AD&D's average for the level (THIEF_ADND) + the race's, no more than THIEF_MOST; else
-; the table's base + 4 a level + the race's; 0 to 100. DS the game's; others kept.
+; the table's base + 4 a level + the race's; 0 to 100. With the AD&D table INT's adjustment too (RL_INT). DS
+; the game's; others kept.
 sh_read_lang:
         push bx
         push cx
+        push dx
         push si
         push es
         push gs
         movzx cx, al            ; (CX the thief level)
+        call rl_int             ; (DX INT's adjustment)
         mov ax, si
         call kit_sheet
         movzx si, byte [es:bx + SHEET_RACE]
@@ -8501,6 +8504,7 @@ sh_read_lang:
         call thief_adnd
         pop bx
         add ax, bx
+        add ax, dx
         cmp ax, THIEF_MOST
         jle .clip
         mov ax, THIEF_MOST
@@ -8518,9 +8522,34 @@ sh_read_lang:
 .out:   pop gs
         pop es
         pop si
+        pop dx
         pop cx
         pop bx
         ret
+; RL_INT: DX the mod's INT adjustment to party member SI's read languages (RL_INT_TABLE, INT 8-22: below as 8,
+; above as 22; game.INT_READ_ADJUST). DS the game's; others kept.
+rl_int:
+        push bx
+        push es
+        push fs
+        imul bx, si, CREATURE_SIZE
+        les dx, [CREATURES_PTR]
+        add bx, dx
+        movzx bx, byte [es:bx + CREATURE_INT]
+        sub bx, RL_INT_FIRST
+        jge .low
+        xor bx, bx
+.low:   cmp bx, RL_INT_ROWS - 1
+        jbe .row
+        mov bx, RL_INT_ROWS - 1
+.row:   call tail_fs            ; (RL_INT_TABLE: the tail's)
+        movsx dx, byte [fs:rl_int_table + bx]
+        pop fs
+        pop es
+        pop bx
+        ret
+RL_INT_FIRST equ 8
+RL_INT_ROWS  equ 15
 ; SH_ROLLS: party member SI, a Shinobi (SH_MEMBER: AL its thief level), tries to learn its spell DX from a
 ; scroll (SL's SHINOBI_READ): a d100 against its read languages (SH_READ_LANG; LEARN_READ, LEARN_READ_CHANCE):
 ; above it LEARN_UNREAD (the scroll used up, nothing learnt); read, with RULE_HI_INT a d100 against INT's
@@ -10938,6 +10967,9 @@ dex_table:
         db 20, 25, 12, 20, 17
         db 25, 27, 15, 25, 20
         db 27, 30, 17, 30, 22
+; The mod's INT adjustments to read languages, INT 8-22 (game.INT_READ_ADJUST; RL_INT)
+rl_int_table:
+        db -15, -10, -5, 0, 0, 0, 0, 0, 0, 0, 5, 10, 12, 15, 17
 section image
 ; STAB_FIRST (SL's, called from MISSILE_REAR: SI the attacker, DS the game's): with the rule, only a party
 ; member's first attack of a round is a backstab, as in AD&D. The game's own test (5D10Ch) lets two through

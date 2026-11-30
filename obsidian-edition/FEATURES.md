@@ -1336,7 +1336,8 @@ shadows](PLAYER-GUIDE.md#hiding-in-shadows).
 
 #### Thief skills from AD&D's table
 
-A skill is AD&D's average for the thief level plus the race's and DEX's adjustments, at most 95,
+A skill is AD&D's average for the thief level plus the race's and DEX's adjustments (and INT's, from
+−15 to +17, for read languages: a Shinobi's scroll), at most 95,
 where the game's came out high (a 3rd-level elf with move silently 66). A backstab multiplies the
 weapon's dice only, STR and the plus added once after, on the round's first attack. A lock the thief
 failed, or a pocket it was caught at, waits for a thief level gained (*Player's Option: Skills &
