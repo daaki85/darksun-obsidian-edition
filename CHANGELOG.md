@@ -59,6 +59,16 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the note for Shattered Lands Enhanced set beside their own page** (branch
+`claude/enhanced-note-community-report`; follows #441). Their list loaded on a second try, so [the
+note](reports/community/2026-11-29-enhanced-kept-bugs.md) names each of the 37 entries as their page does, with file
+offsets for the routines the list names by `sub_...` alone. It is shaped to what their `CONTRIBUTING.md` asks: [the
+index](reports/community/README.md#for-shattered-lands-enhanced-2026-11-29) has their rules, what is kept out of the
+text (the bugs whose leads were yuan-ti's, so nine more bugs and not 14) and a short text for an issue. The read
+corrected three things of ours: script 62's place is 5749 decimal, the sound entries' places, and the 37 entries being
+34 faults. [The bugs left alone](obsidian-edition/DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone) have the
+corrected places, and one more: the roster's DELETE leaving its file open. Still not sent: the owner's call.
+
 **Docs: a draft note for the makers of Shattered Lands Enhanced, with the notes for OpenDS and yuan-ti** (branch
 `claude/enhanced-note-community-report`; the owner's ask). `reports/community/` has the project in its list and
 [the note](reports/community/2026-11-29-enhanced-kept-bugs.md): what became of each of its list's 37 entries, what
