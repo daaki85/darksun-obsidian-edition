@@ -485,12 +485,11 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 
 The [item tables](#every-magic-item) show each magic item's inventory icon. Many adapt the
 plain item's picture. The named weapons, shields and each tier of Bracers of Defense are
-drawn pixel by pixel. Each shimmers in its story colour as the game cycles its palette, in one or
-two small spots of 4 to 6 pixels (a sword's guard, a spear's head), as the original games draw their
-own magic items: never a whole blade.
+drawn pixel by pixel. Each shimmers in its story colour as the game cycles its palette. No glow
+covers more than 15% of an icon: where a whole blade or head would glow, sparks run along it.
 
 Bloodwrath is the original game's fire example. In the mod, the Searing Blade, Emberlash,
-Nightsliver, Drakejaw, the Drake Armor and the Burning Arrows also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
+Nightsliver, Drakejaw and the Drake Armor also use fire. Kreenfang, Thornwall, Gutterknot, Deepbiter, Inixhide, Hornblade, Blackmace,
 the Boots of Speed, the Sling +1, Greenbright and Ironbulwark (both of the Green Age's iron) shine green. Silk Armor, the Living Cloak
 and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
 Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
@@ -500,7 +499,7 @@ and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark 
 The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,
 Darts +1 and Javelin +1 shine green. The Lotulis +2, Trikals and Great Swords shine water
 blue, and the Double Spear +2 shines fire. The Cahulaks +2 shimmer blue; the Cahulaks +1,
-Emberlash and Ironwhirl carry fire. Spell arrowheads take their spell's colours, with icy white and blue for
+Emberlash and Ironwhirl carry fire. Spell arrows' heads, not the quiver, take their spell's colours, with icy white and blue for
 Chill Touch, gold and white for Shocking Grasp, and violet for Vampiric Touch.
 
 Dropped items show their icons on the map. A magic weapon glints on its wielder's figure

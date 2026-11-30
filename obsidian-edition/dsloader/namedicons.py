@@ -10,7 +10,7 @@ INK = {
 
 
 def sprite(pattern, shine):
-    """Walk the marked edge in the same diagonal phases as icons.glow: a spot of it (icons.glint), the
+    """Walk the marked edge in the same diagonal phases as icons.glow: no more of it than icons.glint keeps, the
     rest of the edge in the ink most of its unmarked neighbours have."""
     def draw(_):
         from .icons import glint
