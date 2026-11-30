@@ -300,6 +300,139 @@ TEXT_FIXES = (
     (325, 0x6C3, "The lid remains firmly shut.", "The lid remains firmly shut; it would take someone stronger to lift it."),
 )
 
+#   Game-clock timers (the user's, 2026-11-30: the sequel's time kept as Shattered Lands keeps it). The two
+#   games' clock is one code (a game second every 64 ticks of the 96-a-second timer while the walk pointer is up
+#   with no fight or menu, 60 a fight round, a rest's 8 hours), and every timer of Shattered Lands' scripts reads
+#   it (variable 89h 29h, seconds). Three of the sequel's counted runs of a no-orders handler (6Fh) instead, a
+#   count DOSBox's speed changed and that idling spent: the volcano's countdown (GPL 200 at F5Fh: long number 12
+#   up by one a run, against long number 13), its escape countdown (the same numbers, GPL 188) and the earth
+#   temple's hours and days (GPL 197: 60 runs a "minute", 60 of those an hour, 24 hours a day), which move the
+#   verini and count the crafts down. Now:
+#   - the volcano: number 12 gains the game seconds since its last run (long number 18, a long no script uses:
+#     the sequel's scripts use 1-15 of the save's 20), a jump of 2 hours or more, or back, counting nothing (a
+#     load, a rest: the temple's fire ring's own "Do you really want to rest?" still ends the countdown);
+#   - its limits in game seconds, more than SSI's (the user's choice): 4 h, 3 h, 2 h 30 and 2 h by difficulty
+#     (were 55,000 to 20,000 runs), the escape 90, 75, 60 and 45 minutes (were 15,000 to 5,000), the core's
+#     other start (GPL 200 at D57h) an hour (14,000), and back in the temple after the core 30 minutes left
+#     (the temple's master script, 800 before); the red flash at each quarter is the game's, on the same numbers;
+#   - the time bonus at the core's end (GPL 199 at 7BEh) 4 XP a game second left of both countdowns (it was 1 a
+#     run, and showed the escape's alone);
+#   - an hour of the temple's is an hour of the game clock (long number 19 the hours counted, one a run, so
+#     the 8 of a rest or the hours spent away, up to 720, all count; a jump past that, or back, counts none), and
+#     the hourly rumble is left out for the hours caught up; a rest at the temple's ring no longer takes 8 off each
+#     craft itself (its 8 hours count on the clock);
+#   - the crafts a sixth as long (were 24 hours a day of work, now 4): Zydeko's scrolls and Xarax's potions 8 to
+#     36 hours, Kell's sword and Elovan's gloves 4, their words of how long matched;
+#   - Romila's rescue 15 game minutes after the Lord Warrior's men fall, not 6 (GPL 162 at 633h).
+CLOCK = ("var", 137, 41)
+VOLCANO_SPENT, VOLCANO_LIMIT, VOLCANO_LAST, TEMPLE_HOUR = 12, 13, 18, 19  # (long numbers)
+CLOCK_JUMP, HOURS_CAUGHT_UP = 7200, 720
+VOLCANO_LIMITS = (4 * 3600, 3 * 3600, 9000, 2 * 3600)  # (by difficulty, the easiest first)
+ESCAPE_LIMITS = (90 * 60, 75 * 60, 60 * 60, 45 * 60)
+VOLCANO_OTHER_START, VOLCANO_BACK = 3600, 30 * 60
+ROMILA_MINUTES, CRAFT_HOURS_A_DAY, TIME_BONUS = 15, 4, 4
+
+
+def _long(n: int):
+    return ("var", 138, n)
+
+
+def _set_long(n: int, value) -> bytes:
+    return gpl.encode_op((0x16, [value, ("var", 10, n)]))
+
+
+def _code(*parts) -> Tuple[bytes, Tuple[int, ...]]:
+    """Commands (bytes) with IF and ENDIF markers ("if", "endif"): the IF's address its ENDIF's, from the
+    code's start, and the addresses' places (a Repair's relocate)."""
+    out, ifs, places = bytearray(), [], []
+    for part in parts:
+        if part == "if":
+            out.append(scriptfixes.IF)
+            ifs.append(len(out))
+            out += b"\0\0"
+        elif part == "endif":
+            at = ifs.pop()
+            out[at:at + 2] = len(out).to_bytes(2, "big")
+            places.append(at)
+            out.append(scriptfixes.ENDIF)
+        else:
+            out += part
+    return bytes(out), tuple(sorted(places))
+
+
+def _test(*expr) -> bytes:
+    return gpl.encode_op((scriptfixes.TEST, [("expr", list(expr))]))
+
+
+_SINCE = ["(", CLOCK, "-", _long(VOLCANO_LAST), ")"]
+_VOLCANO_NOW, _VOLCANO_PLACES = _code(
+    _test("(", *_SINCE, ">", ("n", 0), ")", "and", "(", *_SINCE, "<", ("n", CLOCK_JUMP), ")"), "if",
+    _set_long(VOLCANO_SPENT, ("expr", [_long(VOLCANO_SPENT), "+", *_SINCE])), "endif",
+    _set_long(VOLCANO_LAST, CLOCK))
+_HOUR = ["(", CLOCK, "/", ("n", 3600), ")"]
+_TEMPLE_NOW, _TEMPLE_PLACES = _code(
+    _test("(", _long(TEMPLE_HOUR), "==", ("n", 0), ")", "or", "(", *_HOUR, "<", _long(TEMPLE_HOUR), ")", "or",
+          "(", "(", *_HOUR, "-", _long(TEMPLE_HOUR), ")", ">", ("n", HOURS_CAUGHT_UP), ")"), "if",
+    _set_long(TEMPLE_HOUR, ("expr", _HOUR)), "endif",
+    _test(*_HOUR, "<=", _long(TEMPLE_HOUR)), "if", bytes((scriptfixes.EXIT,)), "endif",
+    _set_long(TEMPLE_HOUR, ("expr", [_long(TEMPLE_HOUR), "+", ("n", 1)])),
+    gpl.encode_op((0x16, [("n", 0), ("var", 7, 109)])))
+_RUMBLE_IF = bytes.fromhex("3e007f")  # (its IF too, to the game's ENDIF: the detour's jump back keeps no test)
+_RUMBLE_NOW = _test("(", ("var", 141, 333), "==", ("n", 0), ")", "and", "(", *_HOUR, "<=", _long(TEMPLE_HOUR),
+                    ")") + _RUMBLE_IF
+_BONUS_NOW, _ = _code(
+    gpl.encode_op((0x16, [("expr", ["(", "(", _long(VOLCANO_LIMIT), "-", _long(VOLCANO_SPENT), ")", "+",
+                                    _long(11), ")", "*", ("n", TIME_BONUS)]), ("var", 5, 1)])),
+    gpl.encode_op((0x7E, [("var", 133, 0), ("var", 133, 1)])))
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(200, 0xF5F, bytes.fromhex("078a0c"), _VOLCANO_NOW, "volcano_game_clock",
+                       relocate=_VOLCANO_PLACES),
+    scriptfixes.Repair(197, 0x35, bytes.fromhex("18876dda8f3c" "3e003f" "31" "67" "168f00876d"), _TEMPLE_NOW,
+                       "temple_hours_game_clock", relocate=_TEMPLE_PLACES),
+    scriptfixes.Repair(197, 0x5D, bytes.fromhex("18cd014dd78f00") + _RUMBLE_IF, _RUMBLE_NOW, "temple_rumble_caught_up"),
+    scriptfixes.Repair(199, 0x7BE, bytes.fromhex("168a0dd28a0c8501" "7e8a0b8501" "7e85008a0b"), _BONUS_NOW,
+                       "volcano_time_bonus"),
+)
+
+
+def _number(value: int, size: int) -> str:
+    """VALUE as a script's number in SIZE bytes' form: 2 (a word under 8000h) or 5 (8Bh and a dword)."""
+    return f"{value:04x}" if size == 2 else f"8b{value:08x}"
+
+
+_LIMITS = [(200, at, f"16{old}8500", f"16{_number(new, len(old) // 2)}8500")
+           for at, old, new in zip((0xCE6, 0xCF3, 0xD00, 0xD0A), ("8b0000d6d8", "8b0000a410", "7530", "4e20"),
+                                   VOLCANO_LIMITS)]
+_LIMITS += [(188, at, f"16{old}8209", f"16{new:04x}8209")
+            for at, old, new in zip((0x935, 0x93F, 0x949, 0x951), ("3a98", "1f40", "1770", "1388"), ESCAPE_LIMITS)]
+_LIMITS += [(200, 0xD57, "1636b08a0d", f"16{VOLCANO_OTHER_START:04x}8a0d"),
+            (("MAS ", 62), 0x32F, "16e28a0dd20320e18a0c", f"16e28a0dd2{VOLCANO_BACK:04x}e18a0c"),
+            (162, 0x633, "168929d1e28f06d38f3ce18a03", f"168929d1e28f{ROMILA_MINUTES:02x}d38f3ce18a03"),
+            (229, 0x1364, "168201d38f188203", f"168201d38f{CRAFT_HOURS_A_DAY:02x}8203"),
+            (230, 0x188, "16e28f18d38205e18772", f"16e28f{CRAFT_HOURS_A_DAY:02x}d38205e18772"),
+            (230, 0x182A, "168205d38f188206", f"168205d38f{CRAFT_HOURS_A_DAY:02x}8206"),
+            (218, 0x346, "7b87728f08", "7b87728f00")]
+SCRIPT_FIXES.update({f"game_clock_{script if isinstance(script, int) else script[0].strip() + str(script[1])}_{at:x}":
+                     (script, at, bytes.fromhex(was), bytes.fromhex(now)) for script, at, was, now in _LIMITS})
+#   ... and the clocks the mod moved (potion_clock_*, craft_clock_*): their day's hours and a rest's 8 likewise,
+#   and Kell's words of how far along (left under 3, 8, 14 or 23 of 24 hours) at 2, 3, 4 and 4 of 4.
+_RETIMED = {(229, 0x1454): ("8f18", f"8f{CRAFT_HOURS_A_DAY:02x}"), (225, 0x7D3): ("8f18", f"8f{CRAFT_HOURS_A_DAY:02x}"),
+            (221, 0x1205): ("8f18", f"8f{CRAFT_HOURS_A_DAY:02x}"),
+            (218, 0x2E1): ("8f08", "8f00"), (218, 0x302): ("8f08", "8f00"), (218, 0x325): ("8f08", "8f00"),
+            (225, 0x53F): ("8f03", "8f02"), (225, 0x586): ("8f08", "8f03"), (225, 0x5C0): ("8f0e", "8f04"),
+            (225, 0x5FA): ("8f17", "8f04")}
+for _name, (_script, _at, _was, _now) in list(SCRIPT_FIXES.items()):
+    if (_script, _at) in _RETIMED:
+        _old, _new = _RETIMED[_script, _at]
+        if _now.hex().count(_old) != 1:
+            raise RavagerError(f"{_name}: no {_old} to retime")
+        SCRIPT_FIXES[_name] = (_script, _at, _was, bytes.fromhex(_now.hex().replace(_old, _new)))
+TEXT_FIXES += (
+    (225, 0x603, "at least 24 hours", "at least 4 hours"),
+    (225, 0x760, "in a day or so", "in a few hours"),
+    (221, 0x115E, "in a day or so", "in a few hours"),
+)
+
 
 def text_repairs(script: int, code: bytes) -> List[scriptfixes.Repair]:
     """TEXT_FIXES' for GPL SCRIPT (CODE, the game's) as scriptfixes.Repair's (scriptfixes.text_repairs);

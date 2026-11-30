@@ -196,6 +196,15 @@ which bugs of its own are mended. Below is only what is different in the sequel.
   4 lb or less (no great axe, polearm or two-handed sword), and picking pockets goes by weight. The few
   weapons SSI made oddly light weigh as Shattered Lands' copies of them do (the two-handed sword 15 lb,
   the lotulis 10). As in Shattered Lands, no load is too heavy and nothing slows a loaded character.
+- **The story's timers run on the game clock**, as every timer in Shattered Lands does (the clock the mod's
+  ages and the combat log's `Day 47, 14:20` read): the sequel counted the volcano's countdown, the escape after it
+  and the earth temple's hours in passes of its scripts, so they ran faster or slower with the computer's speed and
+  stood still in the Look pointer and the menus. With more time too: the volcano's core 4 hours, 3, 2½ or 2 by
+  difficulty, the escape 90, 75, 60 or 45 minutes, half an hour left on the way back through the temple; the
+  countdown still flashes red at each quarter, and resting at the temple's fire ring still sets off the eruption.
+  The temple's crafts (Kell's crystal sword, Elovan's gloves, Xarax's potions) take 4 hours of game time where they
+  took a day, and Romila waits 15 minutes for the party where she waited 6. Aravinda's and the Cup of Life's times
+  were on the game clock already and are as they were.
 - **[Shops](FEATURES.md#the-leaders-cha-at-shops)**: a shopkeeper's own discount (Tasarla's for the Veiled
   Alliance) comes on top of the leader's CHA.
 - **The mod's items** work as they did, by the sequel's own rules where those differ: Focus Heat burns for
