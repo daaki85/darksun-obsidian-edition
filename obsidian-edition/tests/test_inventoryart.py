@@ -60,15 +60,16 @@ class InventoryArtTests(unittest.TestCase):
                 with self.subTest(layer=name):
                     self.assertFalse({p for row in rows for p in row} & REGIONAL)
 
-    def test_whole_picture_becomes_layer_keeping_the_head(self):
+    def test_whole_picture_becomes_layer(self):
         from dsloader.spritegear import STEADY
         colours = [(i, i, i) for i in range(256)]
         stock = [[50, 60, 70], [50, 60, 70], [None, 60, None]]
         picture = [[(200, 200, 200), (90, 90, 90), (70, 70, 70)],
                    [(50, 50, 50), None, (100, 100, 100)],
                    [None, (60, 60, 60), (61, 61, 61)]]
-        layer = inventoryart.layer_from_picture(picture, stock, colours, head=(0, 1, 0, 2))
-        self.assertEqual(layer[0][:2], [None, None])  # The head stays stock.
+        layer = inventoryart.layer_from_picture(picture, stock, colours)
+        self.assertIn(layer[0][0], STEADY)  # The head is the painter's too: no stock pixel kept.
+        self.assertIn(layer[0][1], STEADY)
         self.assertIsNone(layer[0][2])  # The stock colour is kept as it is.
         self.assertEqual(layer[1][:2], [None, inventoryart.CLEAR])  # Unpainted stock goes.
         self.assertIn(layer[1][2], STEADY)  # A new colour is drawn from the fixed ones.
