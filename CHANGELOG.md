@@ -59,6 +59,21 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the sequel's Darts +1 shows the sequel's own darts, the same in both games** (branch
+`claude/sequel-darts-own-picture`; the docs review's open question, the owner's choice 2026-11-30). The picture #392 gave it was
+the Loader's stand-in drawing (17 by 16), beside darts of the sequel's own drawing (15 by 11: what a party brings from
+Shattered Lands). Now it is the sequel's own darts with their points and their flights in the green
+(`ravicons.OWN`), read from the sequel alone: without Shattered Lands it had no green at all. Shattered Lands'
+Darts +1, drawn from the same picture when the sequel is found, has its flights in the green too (two pixels more),
+so the item is one drawing and one glow in both games. Seen in the sequel ([the
+log](playtest/logs/2026-11-30-ravager-darts-plus1.md)): in the inventory, its item box and View Character, the points
+and flights shimmering green and nothing else; Shattered Lands' picture is checked in the Loader's built copy. The
+[items page](obsidian-edition/ITEMS.md#plain-weapons-and-armour-in-the-sequel) no longer sends a reader to "a body"
+for the sequel's plain darts: the one body that holds them (2204) is in Limbo's entity table alone and the one script
+that names it (GPL 137) sends it to Limbo, so no play meets them (they have no picture either, and would show as an
+empty slot: seen with a test edit). The review's other open call is answered with it: the guide's table of the room
+left for a new class stays out, the rule and its two worked examples in its place.
+
 **Docs: the note for Shattered Lands Enhanced set beside their own page** (branch
 `claude/enhanced-note-community-report`; follows #441). Their list loaded on a second try, so [the
 note](reports/community/2026-11-29-enhanced-kept-bugs.md) names each of the 37 entries as their page does, with file

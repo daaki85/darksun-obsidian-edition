@@ -1088,7 +1088,8 @@ item's own material (the obsidian, metal, stone or bone blade's greys of the
 game's icons), a gem to the cycled green, and the rest (a dart's gold point, an
 outline's black) to the nearest stable colour, each kind in its brightness order.
 A magic one shines in every other pixel of its steel and gold (all of them for the
-stronger of a kind), in the colour the sequel's own of that item has (`icons.RAVAGER_SHINE`,
+stronger of a kind) and in every pixel the sequel's own picture has cycling (the darts' four flight pixels, in its
+fire run there; a plain one's lie still), in the colour the sequel's own of that item has (`icons.RAVAGER_SHINE`,
 its cycled runs 1-5 blue, 6-10 violet, 11-15 green, 16-23 fire: its Lotulis +1 green, Lotulis +2
 blue, Double Spear +1 green and +3 fire, Trikal +2 blue, Twohand Sword +3 blue, magic Darts
 green, Javelin +2 green; ones it hasn't as their kind's), the fallback drawings too; the
@@ -1582,7 +1583,7 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   weapons their SL colour; ravshine's four in ravshine's run); a plain item's lie still. **11 redraws** (Life Stealer, three
   pants, hats and sandals, the Stalker Cloak) are the mod's own art in `dsloader/ravager-item-icons.txt`, in
   the sequel's palette numbers (Life Stealer's glints and the cloak in cycled greens and blues). Without
-  Shattered Lands, the redraws alone. `RAV_SKIP=item_icons` leaves them all out. Tests:
+  Shattered Lands, the redraws and Darts +1 (below) alone. `RAV_SKIP=item_icons` leaves them all out. Tests:
   `tests/test_ravicons.py`.
 - **Four more pictures, for magic items the game gave none** (#392). The Metal Dagger +1 and +2 (objects 731,
   745), Darts +1 (732) and the Net +1 (735) have an item record and no OJFF, as the crystal rod, so a slot
@@ -1590,8 +1591,11 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   rod's in `OBJECT_MENDS`) gives each an OJFF, a copy of a like object's (the stone Dagger +1's and +2's, the
   Darts'), with a picture number of its own (3990 to 3993), and `item_icons` then draws them
   (`objects_fixed` hands it the pictures the mends added): three more swaps, so `ravicons.SWAPS` holds 65
-  (the mod's Metal Dagger in the fire and the violet the sequel's stone Dagger +1 and +2 shine in, and the
-  mod's Darts +1 in green, as `icons.RAVAGER_SHINE` has Shattered Lands'), and a twelfth redraw in the art
+  (the mod's Metal Dagger in the fire and the violet the sequel's stone Dagger +1 and +2 shine in, and Darts +1
+  the sequel's own darts, the picture it was given a copy of, with their points and their flights in the green:
+  `ravicons.OWN`, read from the sequel alone, so it needs no Shattered Lands, and `sequelicons.look` gives
+  Shattered Lands' Darts +1 the same pixels; till 2026-11-30 (the owner's choice) it was the Loader's stand-in
+  drawing, 17 by 16, beside darts of the sequel's own 15 by 11), and a twelfth redraw in the art
   file, the net (a rope mesh, its knots in the violet run). So the copy has 77 pictures of the Loader's: 73
   changed in place and these four. `RAV_SKIP=pictureless_items` leaves them out. Played (the net thrown, its
   picture on View Character): [log](../playtest/logs/2026-11-29-ravager-net.md). Tests:

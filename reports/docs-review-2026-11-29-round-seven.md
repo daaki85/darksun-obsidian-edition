@@ -82,6 +82,7 @@ sequel spell lists, now given as differences, by a script over both games' lists
 against DSCLOG2; the contributor pages' site numbers and addresses in `dsloader/ravager.py` and `dos/dsclog2.asm`;
 the pictures made new. Nothing was found wrong. One cut the owner may want back: the guide's table of the room left
 for a new class by the old class's level (eleven rows by seven), replaced by the rule and two worked examples.
+(Answered 2026-11-30: it stays out.)
 
 **Tests at the final head** (both games' files in `/tmp/playtest/inst` and `/tmp/playtest/rav`):
 
@@ -265,7 +266,10 @@ repository); the game's free attacks are in no player page, and are left to the 
    says what the helper does and that it is open.
 3. **Code question, Darts +1 in the sequel** takes the mod's drawn darts (17 by 16), while the sequel's plain Darts,
    and Shattered Lands' Darts +1 when the sequel is found, are the sequel's own drawing (15 by 11). Was the sequel's
-   own picture with the green shine meant?
+   own picture with the green shine meant? (Answered 2026-11-30: yes. Branch `claude/sequel-darts-own-picture` gives
+   it the sequel's own darts, their points and flights in the green, the same in both games. Read for it: the
+   sequel's own plain Darts, object 703, have no picture either and no play meets them; the drawing is that of its
+   objects 790 and 791, and what a party brings from Shattered Lands shows.)
 4. **Code question, stale comments.** `dos/dsclog2.asm` says "not here", "not ported" or "the sequel has none" of
    things DSCLOG2 has: l.3832 (Whirlwind and Restore Youth "once they are in the sequel"), l.9645 (the Spellarcher's
    arrows, against l.9705), l.10123 (weapon specs), l.10359 (`KF_SPEC`, against l.26619-26621), l.12377 (no one
