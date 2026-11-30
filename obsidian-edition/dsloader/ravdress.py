@@ -359,7 +359,7 @@ def worn(gd, member: int, types: Dict[int, Tuple[int, int]], objects: gff.Chunks
     (gear_types; a type TYPES hasn't is left out), its glint item_glow's."""
     from . import game, sprites
     return sprites.worn_gear(gd._worn(member), lambda item, _: types.get(struct.unpack_from("<H", item, game.ITEM_TYPE)[0]),
-                             lambda item: item_glow(objects, item))
+                             lambda item: item_glow(objects, item), sequel=True)
 
 
 class RavDresser:

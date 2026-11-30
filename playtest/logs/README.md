@@ -444,3 +444,4 @@ schedules and diffs a log made or used.
 | [2026-11-30](2026-11-30-missile-rates.md) | Missile rates by the books (C&T, Thri-Kreen of Athas): a thri-kreen's chatkcha 3 a round in an even round, a gladiator's bow 3 at 7th level, in the sequel; `specset.py` is SL's alone |
 | [2026-11-30](2026-11-30-read-languages-writing.md) | Thieves read old writing (#483), played in both games with no walk there: each spot's script part called from a talk (`ravprobe.py`, the new `kalprobe.py` for SL); story readers as before, a thief's roll with INT's adjustment, the shelf paying once |
 | [2026-11-30](2026-11-30-gythka-piercing.md) | The gythka's piercing attack in both games, played on a GitHub runner (no DOSBox in the container): the round's first swing at -4, a hit's wound counted by everyone after; found the Tab chance blind to both, fixed |
+| [2026-11-30](2026-11-30-light-items.md) | Torch, lantern and coin pendant in both games and all party poses |

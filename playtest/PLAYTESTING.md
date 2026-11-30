@@ -1821,6 +1821,10 @@ For an outfit review with the loader detached, stage the walking and fighting ch
   (SEGOBJEX `BMP` frames 0 front, 1 back, 2 side) on it, feet on one line: the scripts are in project files
   `class-figures/stock-comparison/tools/`.
 - **A magic item for a look at its box**: [items in memory](RESEARCH-MEMORY.md#items-in-memory).
+- **Testing pictures before their item records exist**: in a disposable second save slot, replace existing
+  items' signed object words with the negative picture-object numbers and clear their two cached picture bytes
+  at +0Ch. Keep the other fields and list links. Both games load the scratch slot with L from the title,
+  then a click on its row and LOAD. I opens the inventory. [Carried lights in both games](logs/2026-11-30-light-items.md)
 - **An icon's shimmer** (logs/2026-11-18-item-glows.md): the game cycles four runs of the palette
   in the inventory too (1-5 green, 6-10 violet, 11-15 the water's, 240-248 fire). Move the pointer
   off (`click.py 280 190 none`), take four `shot.sh` captures 0.4 s apart, crop the cell

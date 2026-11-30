@@ -471,6 +471,13 @@ def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequ
     from . import ravager
     where = placed(books) if where is None else where
     out: gff.Chunks = {}
+    from . import lightart
+    for obj in lightart.FILES:
+        own = ravitems.own_object(obj)
+        record = bytearray(sl_objects[("OJFF", obj)])
+        struct.pack_into("<H", record, ravitems.OJFF_ICON, own)
+        out["OJFF", own] = bytes(record)
+        out["BMP ", own] = ravitems.picture(sl_objects["BMP ", obj + 1], sl_palette, stable)
     used = {k for keys in where.values() for k in keys} | {k for rules in REPLACED.values() for _, _, k in rules}
     table = ravager.mod_types_table(objects[ravager.TYPES_CHUNK][:ravager.GAME_TYPES * ravager.TYPE_SIZE])
     for key in GEAR:
