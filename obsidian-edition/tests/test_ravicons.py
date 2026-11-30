@@ -200,7 +200,7 @@ class GameTests(unittest.TestCase):
                     self.assertEqual(a, b)  # (the shafts and outline as the game drew them)
                 self.assertNotIn(a, ravshine.FIRE)
         self.assertEqual(sum(1 for r in stock for p in r if p in ravshine.CYCLED), 4)  # (the flights)
-        self.assertEqual(len(cycled), 16)  # (and the twelve pixels of the points)
+        self.assertEqual(len(cycled), 4 + icons.glint_budget(rows))  # (and the points icons.glint keeps)
 
     @unittest.skipUnless(SL, "DSUN_SL: the player's Shattered Lands")
     def test_darts_plus_one_alike_in_both_games(self):

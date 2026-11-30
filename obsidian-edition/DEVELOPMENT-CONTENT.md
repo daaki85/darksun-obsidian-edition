@@ -1090,7 +1090,7 @@ the sequel's palette (RESOURCE.GFF's PAL 1000) is sorted by kind
 item's own material (the obsidian, metal, stone or bone blade's greys of the
 game's icons), a gem to the cycled green, and the rest (a dart's gold point, an
 outline's black) to the nearest stable colour, each kind in its brightness order.
-A magic one shines in every other pixel of its steel and gold (all of them for the
+A magic one shines in no more than `icons.glint` keeps of every other pixel of its steel and gold (of all of them for the
 stronger of a kind) and in every pixel the sequel's own picture has cycling (the darts' four flight pixels, in its
 fire run there; a plain one's lie still), in the colour the sequel's own of that item has (`icons.RAVAGER_SHINE`,
 its cycled runs 1-5 blue, 6-10 violet, 11-15 green, 16-23 fire: its Lotulis +1 green, Lotulis +2
@@ -1563,6 +1563,19 @@ them) have icons drawn pixel by pixel in
 `namedicons.py`: each character of a pattern is one game pixel (`INK`, the palette's shades), and
 `sprite` walks the marked edge in the same diagonal phases as `icons.glow`. For players: [magic
 items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icons-and-names).
+
+- **How much glows** (the user's ask, 2026-11-30: the glows that were all glow, a whole blade or head, too
+  strong; the others fine). Both games' own magic items (every one measured) shine in 3 to 12 in a hundred of
+  the icon's pixels. Every glow the Loader draws goes through `icons.glint`, called by `icons.glow`,
+  `icons.shining`, `namedicons.sprite`, `ravicons.own` and `sequelicons.look`, so it holds in both games and for
+  every builder (the SHINE items, ravshine's, ravglow's, ravgear's): a glow lights at most `GLINT_SHARE` (15 in
+  a hundred) of the icon's drawn pixels (`GLINT_LEAST`, 4, at least; less what already shines in the run); one
+  that asks for more lights that many spread evenly along it (by x + y), sparks from one end to the other; the
+  rest keep their colour (a sprite's marked edge the ink beside it). 59 Shattered Lands icons were over it
+  (the Great Swords, Trikals, Lotulis, Double Spears, Searing Blade, Kreenfang, most SHINE items); the rest
+  are as they were. What the stock picture already cycles is left (the sequel's darts' flights, the
+  Flameblade). Tests: `tests/test_icons.py` (`test_glow_sparks`, and every Loader magic icon at 4 to its
+  `glint_budget` with the game's files).
 
 - **A shop's magic items shine.** The colour cycler (22F8h; its table at
   CS:6, 16 x 8 bytes, set up by the region's load at 1CECFh: colours 1-5,
