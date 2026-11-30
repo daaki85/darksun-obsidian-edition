@@ -756,6 +756,7 @@ class GameFileTests(unittest.TestCase):
             self.assertEqual({k for k in own if own[k] != objs[k] and k[0] != "GFFI"},
                              {ravager.TYPES_CHUNK} | sheets | shine | set(weighed) | redrawn | glints
                              | set(ravager.retyped_objects(own))  # (Dragonsbane metal, the Chameleon Gloves SL's)
+                             | set(ravobjects.ioun_stone(own))  # (the Ioun Stone of movement +0 INT +1)
 
                              | {k for k in figures if k in own})  # (GFFI: the index)
             for name, copy in ravfigures.REGIONS.items():
@@ -1077,6 +1078,26 @@ class GameFileTests(unittest.TestCase):
             self.assertIn(("BMP ", picture), chunks)
         self.assertEqual(sequelicons.decode(chunks[("BMP ", 3993)]), ravicons.drawn()[3993])
         self.assertNotIn(ravobjects.PICTURELESS_FIX, ravager.objects_fixed(data, {ravobjects.PICTURELESS_FIX})[1])
+
+    def test_ioun_stone(self):
+        """The second Ioun Stone (30012) is movement +0 in the game, which changes nothing; the copy makes it INT +1
+        at the other stone's price, and the other (CON +1) is left as it is."""
+        data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
+        game_chunks = gff.read_gff(data)
+        copy, done = ravager.objects_fixed(data)
+        self.assertIn(ravobjects.IOUN_STONE_FIX, done)
+        chunks = gff.read_gff(copy)
+        def item(cs, obj):
+            return next(r.data for r in dataitems.records(cs[("RDFF", obj)])[0] if r.kind == dataitems.ITEM)
+        old, new = item(game_chunks, ravobjects.IOUN_STONE), item(chunks, ravobjects.IOUN_STONE)
+        self.assertEqual(struct.unpack_from("<hH", old, 0x0E), (0, ravobjects.IOUN_MOVE))
+        self.assertEqual(struct.unpack_from("<hH", new, 0x0E), (1, ravobjects.IOUN_INT))
+        self.assertEqual(struct.unpack_from("<H", new, 2)[0], ravobjects.IOUN_INT)
+        twin = item(chunks, ravobjects.IOUN_TWIN)
+        self.assertEqual(twin, item(game_chunks, ravobjects.IOUN_TWIN))
+        self.assertEqual(new[6:8], twin[6:8])
+        self.assertEqual(ravobjects.ioun_record(new), new)  # (once only)
+        self.assertNotIn(ravobjects.IOUN_STONE_FIX, ravager.objects_fixed(data, {ravobjects.IOUN_STONE_FIX})[1])
 
     def test_helmine_net(self):
         """Helmine's talk (GPL 3) gives one of her Nets +1 after the Stalker Cloak: taken from her, made and handed
