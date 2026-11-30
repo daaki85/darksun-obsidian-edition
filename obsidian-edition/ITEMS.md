@@ -744,7 +744,7 @@ and the Circlet have none, as in Shattered Lands.
 | ![](docs/items/wotr-trikal.png) | trikal | wooden | — | a Draxan, a Gladiator |
 | ![](docs/items/chatkcha.png) | chatchka | obsidian | the ranged weapons' stall, a Salesperson | — |
 | ![](docs/items/wotr-javelin.png) | javelin | obsidian | a Salesperson | — |
-| ![](docs/items/darts.png) | darts | wooden | — | a body |
+| ![](docs/items/darts.png) | darts | wooden | — | — (in the sequel's data one body holds 24, and its story never brings that body out of Limbo; a party from Shattered Lands brings its own) |
 | ![](docs/items/wotr-bow.png) | bow | wooden | the ranged weapons' stall, Sureshot | Dhukkar, Jann, VA Guards, Draxans, Templars, Gladiators |
 | ![](docs/items/wotr-arrows.png) | arrows | wooden | the ranged weapons' stall, Sureshot | the bows' carriers |
 | ![](docs/items/wotr-sling.png) | sling | leather | the ranged weapons' stall | a Templar |

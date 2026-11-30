@@ -67,7 +67,11 @@ Shattered Lands). Now it is the sequel's own darts with their points and their f
 Darts +1, drawn from the same picture when the sequel is found, has its flights in the green too (two pixels more),
 so the item is one drawing and one glow in both games. Seen in the sequel ([the
 log](playtest/logs/2026-11-30-ravager-darts-plus1.md)): in the inventory, its item box and View Character, the points
-and flights shimmering green and nothing else; Shattered Lands' picture is checked in the Loader's built copy.
+and flights shimmering green and nothing else; Shattered Lands' picture is checked in the Loader's built copy. The
+[items page](obsidian-edition/ITEMS.md#plain-weapons-and-armour-in-the-sequel) no longer sends a reader to "a body"
+for the sequel's plain darts: the one body that holds them (2204) is in Limbo's entity table alone and the one script
+that names it (GPL 137) sends it to Limbo, so no play meets them (they have no picture either, and would show as an
+empty slot: seen with a test edit).
 
 **Docs: the note for Shattered Lands Enhanced set beside their own page** (branch
 `claude/enhanced-note-community-report`; follows #441). Their list loaded on a second try, so [the
