@@ -59,6 +59,20 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the sequel's story timers run on the game clock, with more time** (branch
+`claude/ravager-timers-game-clock`; the owner's choice 2026-11-30, the limits approved by them). The volcano's
+countdown, the escape after it and the earth temple's hours counted passes of their scripts, so they ran with the
+computer's speed, stood still in the Look pointer and the menus, and were short enough at the GOG speed for the
+walkthrough to call the hardest impossible. Both games' clocks are the same code (real time: 1.5 game seconds a
+second with the walk pointer up, a minute a round, a rest's hours), so the change is the sequel's scripts alone
+(`ravscripts.py`): the volcano 4 h / 3 h / 2 h 30 / 2 h by difficulty, the escape 90 / 75 / 60 / 45 min, 30 min
+left back in the temple, the red flash at each quarter kept, the fire ring's rest still sets off the eruption; the
+temple's hours from the clock (a rest's hours count once), its crafts 4 hours where they took 24 (Kell's progress
+lines and the craftsmen's "a day or so" to match), Romila's wait 6 to 15 minutes. Aravinda, the Cup of Life and
+Shattered Lands unchanged. The game's own scripts use long globals 1-15; the clock's marks are 18 and 19.
+`test_game_clock_timers` holds it. RESEARCH-CODE.md's "the clock stands still while the party does" was wrong and
+is corrected.
+
 **Added: a Ring of Protection +3 and a Cloak of Protection +2 in the sequel** (branch `claude/ravager-protection-gear`;
 the user's ask, 2026-11-30). Shattered Lands' Ring and Cloak of Protection +1 (the ring the sequel's Ring type 45, the
 cloak the mod's type 103: DSCLOG2's PROT_RING and PROT_CLOAK count them for AC and saves as AD&D has it) with a bigger

@@ -1007,6 +1007,57 @@ class GameFileTests(unittest.TestCase):
         self.assertIn(60, numbers(scripts[("GPL ", 81)]))
         self.assertIn(70, numbers(scripts[("GPL ", 96)]))
 
+    def test_game_clock_timers(self):
+        """The volcano's countdown, its escape and the earth temple's hours count the game clock (89h 29h), not a
+        handler's runs: no script of the copy adds one to the volcano's long 12 any more, the detours read the clock
+        and longs 18 and 19 (which no game script uses), and the limits, crafts and Romila's time are the new
+        ones; with the fixes skipped, the game's own."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        own, _ = gpl.load_scripts(data)
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+
+        def walked(code):
+            out = []
+            def look(x):
+                if isinstance(x, gpl.Op):
+                    out.append(x)
+                    look(x.args)
+                elif isinstance(x, (list, tuple)):
+                    for y in x:
+                        look(y)
+                elif isinstance(x, dict):
+                    for y in x.values():
+                        look(y)
+            look(gpl.decode(code, types))
+            return out
+
+        def uses(code, var):
+            return str(var) in str([op.args for op in walked(code)])
+        for long in (ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR):
+            self.assertFalse(any(uses(code, ("var", 138, long)) for code in own.values()))
+        incs = [op for op in walked(scripts[("GPL ", 200)]) if op.code == 0x07]
+        self.assertEqual(incs, [])
+        self.assertTrue(uses(scripts[("GPL ", 200)], ("var", 10, ravscripts.VOLCANO_LAST)))
+        self.assertTrue(uses(scripts[("GPL ", 197)], ("var", 10, ravscripts.TEMPLE_HOUR)))
+        numbers = lambda n: {a[1] for op in walked(scripts[("GPL ", n)]) for a in op.args
+                             if isinstance(a, tuple) and len(a) == 2 and a[0] == "n"}
+        for limit in ravscripts.VOLCANO_LIMITS:
+            self.assertIn(limit, numbers(200))
+        for limit in ravscripts.ESCAPE_LIMITS:
+            self.assertIn(limit, numbers(188))
+        self.assertNotIn(55000, numbers(200))
+        self.assertNotIn(15000, numbers(188))
+        text = str([op.args for op in walked(scripts[("GPL ", 162)])])
+        self.assertIn(f"('n', {ravscripts.ROMILA_MINUTES}), '*', ('n', 60)", text)
+        for n in (221, 225, 229, 230):
+            self.assertNotIn("('n', 24)", str([op.args for op in walked(scripts[("GPL ", n)])
+                                                if op.code in (0x16,)]), n)
+        rest = str([op.args for op in walked(scripts[("GPL ", 218)]) if op.code == 0x7B])
+        self.assertNotIn("('n', 8)", rest)
+        skipped = ravscripts.script_fixed(data, skip=frozenset(ravscripts.script_fix_names()))[0]
+        self.assertEqual(gpl.load_scripts(skipped)[0][("GPL ", 200)], own[("GPL ", 200)])
+
     def test_sorrows_bags(self):
         """The Sorrows' copy (RGN0452.GFF) differs from the game's region only in its entity table, where its three
         maze bags on the ground (3229) are the 30-coin money bag (910) and nothing else moved; the maze keeps its

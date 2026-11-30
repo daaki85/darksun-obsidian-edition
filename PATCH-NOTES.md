@@ -210,6 +210,8 @@ The sequel, started from the Loader when it is installed (GOG sells it with Shat
 - **[Changed]** **The sequel's lost items are found**: 18 of its own items that no one gave are in a new game, with the sequel's stats, among them the Wooden Longsword +1 of INT +3 and the Stone Dagger +3 of movement +1 *(only SSI's own party transfer made them)* and the Helm +3 in the air drakes' nest ([where each is](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#the-mods-gear-in-the-sequel)).
 - **[Changed]** **Materials as in Shattered Lands**: the sequel's arrows and darts are wooden, its gloves and helms leather or metal, its Crystal Sword obsidian and Promere Hammer metal *(it gave them none, so no earth or water cleric, druid or ranger could use them)*; the Chameleon Gloves a party brings are leather, worn in a hand, as in Shattered Lands *(the sequel had made them a gem)*.
 
+- **[Changed]** **The story's timers on the game clock**, as Shattered Lands': the volcano's core 4 hours to 2 by difficulty, the escape 90 minutes to 45, the earth temple's crafts 4 hours and Romila's wait 15 minutes *(they counted passes of the scripts, so ran with the computer's speed and stopped in the menus, and were far shorter)* ([the timers](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#the-mod-in-the-sequel)).
+
 **Look**
 
 - **[New]** **The sequel's figures in Shattered Lands' style**: its people, the party, its creatures, the Tarrasque and its drakes redrawn to Shattered Lands' size and look, and the furniture of Tyr and the other regions lowered for Shattered Lands' steeper view; the sequel's own files are not changed ([the figures](https://daaki85.github.io/darksun-obsidian-edition/ravager.html#shattered-lands-look-in-the-sequel)).

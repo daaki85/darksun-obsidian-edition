@@ -299,6 +299,9 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   bytes each, the object at +1Bh, top-left +3/+5, feet +0Ah/+0Ch).
 - **Taking a container's items**: a click on each cell, then on the leader's figure on the map (the things' +3/+5
   minus the view DS:1408h); T did not take them. The window stays open when emptied; Escape closes it.
-- **The game clock stands still while the party does**: it moves with walking, so two runs of the same steps differ
-  in time (and in regeneration: a member's HP) by how far each walked. Read it with the scale DS:9C0Ah and the dword
-  at the far pointer DS:9C0Ch.
+- **The game clock** runs in real time, not with the party: +1 game second every 64 ticks of the 96 Hz timer
+  (1.5 a real second) while the walk pointer is up, out of a fight and with no menu (SL 25D62h, the sequel
+  2A1EFh, the same code), +60 a round in a fight (SL 57431h, the sequel 5B5B0h), and a rest's minutes through the
+  pass-time routine (SL 78AC2h, the sequel 82C85h); DOSBox's cycles don't change it. Two runs of the same steps
+  differ in time (and in regeneration: a member's HP) by how long each took. Read it with the scale DS:9C0Ah and
+  the dword at the far pointer DS:9C0Ch (scripts: variable 89h, index 29h).
