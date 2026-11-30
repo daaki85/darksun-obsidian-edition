@@ -1,0 +1,46 @@
+# TEMPORARY (removed before PR #475 merges): a play check of the gythka's piercing attack in DOSBox on the
+# runner, Shattered Lands' fountain-user ambush with Lex's short sword made a plain gythka. Only the dice log's
+# own lines go to the log; nothing unpacked from the games goes into an artifact (this repository is public).
+name: Gythka play check (temporary)
+on:
+  push:
+    branches: [claude/gythka-piercing-attack]
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: The installers (private)
+        uses: actions/checkout@v4
+        with: { repository: daaki85/darksun-installation-files, token: "${{ secrets.INSTALL_FILES_TOKEN }}", path: install, persist-credentials: false }
+      - name: Packages
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q innoextract nasm xvfb dosbox xdotool imagemagick
+          sudo sysctl -w kernel.yama.ptrace_scope=0
+          python3 -m pip install -q --break-system-packages unicorn==2.1.4 capstone || python3 -m pip install -q unicorn==2.1.4 capstone
+      - name: The games
+        run: sh .github/scripts/ci_games.sh install "$RUNNER_TEMP/games" && rm -rf install
+      - name: The fight
+        env: { PLAYTEST_WORK: "${{ runner.temp }}/pt", DS_GAME: "${{ runner.temp }}/games/sl", DISPLAY: ":55" }
+        working-directory: playtest
+        run: |
+          mkdir -p "$PLAYTEST_WORK"
+          (Xvfb :55 -screen 0 1024x768x24 >/dev/null 2>&1 &); sleep 2
+          timeout 240 sh loadsave.sh fountain-user || true
+          timeout 20 python3 state.py || true
+          for i in 1 2 3 4 5 6; do timeout 15 python3 click.py 160 30 left >/dev/null || true; sleep 3; done
+          timeout 20 python3 state.py || true
+          timeout 30 python3 setitem.py 43 44 || true
+          KEEP_HP=1 HEAL=1 timeout 600 sh fightout.sh 40 || true
+          echo "==== dice log: Lex's attacks and the gythka's lines"
+          grep -n -A3 "Lex attacks\|pierces\|piercing" "$PLAYTEST_WORK/dice.txt" | head -150 || true
+          echo "==== counts"
+          echo "piercing swings: $(grep -c 'piercing attack' "$PLAYTEST_WORK/dice.txt")"
+          echo "wounds: $(grep -c 'gythka pierces' "$PLAYTEST_WORK/dice.txt")"
+          echo "lines: $(wc -l < "$PLAYTEST_WORK/dice.txt")"
+          grep -q "gythka pierces" "$PLAYTEST_WORK/dice.txt"
+      - name: Nothing of the games left behind
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/games" "$RUNNER_TEMP/pt" install
