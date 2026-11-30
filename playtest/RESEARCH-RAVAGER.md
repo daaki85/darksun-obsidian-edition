@@ -431,6 +431,16 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   dims, 8 hours: HP back, spells, DSCLOG2's REST_POISON per member) only with the Loader's `inn_rest`
   fix: the game's own script loses the one paid night (dsloader/ravscripts.py SCRIPT_FIXES; logs/
   2026-11-20-ravager-dicelog.md 25-26). A second look takes the spent ring away.
+  **The route by `ravroute.py`** (2026-11-30, logs/2026-11-30-ranger-rest-cures.md): after the rent, 6 and
+  `ravroute.py 1976 1420`, then Up 4 (the leader at 1968,1348, the ring at game 270,110 with the camera
+  1728,1256: the look pointer on its right edge, 276,112). Look with the leader alone: with the whole party
+  shown (5) the members stand over the ring. Inside the room the doorways' squares read 40h on the walk grid
+  (`ravroute.py`: NO ROUTE): Down 11 with the arrow keys to the corridor first, then `ravroute.py 1746 1364`
+  back to Reyhan (the look pointer on him at game 152,100). His "more than one night" (1, then 2) offers one
+  night (2), two days (3), a week (4) and a month (5): untried. **A rest test's edits**: `ravmem.py` (hit
+  points, PSP, status, priest and wizard slots left: `hp=M:V slots=M:L:N`), `ravkits.py set/levels/flags` for
+  the class (a ranger: class 13-16, flags 200h; keep the kit byte's 40h on the game's own party), `ravdice.py`
+  with `RAV_NO_SAVES=1`, `restvars.py --rav` for the pass's levels.
 - **How a look reaches a rest** (2026-11-20): the look dispatcher (63174h-63400h) runs the object's look
   trigger scripts (a 66h trigger: trigger list load+3C10h:13h, bit 8 of 28:834's flags), then, if the
   object is still there, the program's own look (5B0h:70h, 69473h), whose kind-525h (1317, fire ring)
