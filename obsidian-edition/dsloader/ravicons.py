@@ -19,8 +19,8 @@ and these to change:
   ravobjects.PICTURELESS gave it a copy of (its object 790's: the sequel has one drawing of darts, 791's the
   same with its flights in the green), with their points and their flights in the green (own()): the drawing
   Shattered Lands shows for its Darts +1 when the sequel is found (sequelicons.SEQUEL), the same pixels in the
-  green. Till 2026-11-30 it was the Loader's stand-in drawing (icons.darts_icon, 17 by 16), another shape than
-  the darts a party brings from Shattered Lands. It needs no Shattered Lands.
+  green. Till 2026-11-30 (the user's choice) it was the Loader's stand-in drawing (icons.darts_icon, 17 by 16),
+  another shape than the darts a party brings from Shattered Lands. It needs no Shattered Lands.
 - Magic items (Swap.run): a swapped picture of an item with a plus or a power that has fewer than
   SHINE_LEAST pixels in a cycled run is given a shine as ravshine's (every other pixel of its brightest
   SHINE_SHADES shades, more till SHINE_PIXELS shine, in the run): the run the sequel's own picture had

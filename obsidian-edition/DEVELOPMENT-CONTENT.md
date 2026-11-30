@@ -1594,8 +1594,8 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   (the mod's Metal Dagger in the fire and the violet the sequel's stone Dagger +1 and +2 shine in, and Darts +1
   the sequel's own darts, the picture it was given a copy of, with their points and their flights in the green:
   `ravicons.OWN`, read from the sequel alone, so it needs no Shattered Lands, and `sequelicons.look` gives
-  Shattered Lands' Darts +1 the same pixels; till 2026-11-30 it was the Loader's stand-in drawing, 17 by 16,
-  beside darts of the sequel's own 15 by 11), and a twelfth redraw in the art
+  Shattered Lands' Darts +1 the same pixels; till 2026-11-30 (the owner's choice) it was the Loader's stand-in
+  drawing, 17 by 16, beside darts of the sequel's own 15 by 11), and a twelfth redraw in the art
   file, the net (a rope mesh, its knots in the violet run). So the copy has 77 pictures of the Loader's: 73
   changed in place and these four. `RAV_SKIP=pictureless_items` leaves them out. Played (the net thrown, its
   picture on View Character): [log](../playtest/logs/2026-11-29-ravager-net.md). Tests:
