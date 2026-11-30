@@ -80,6 +80,10 @@ cannot be loaded in a fresh install (2026-11-01).
 - `ravager-offices-chest` (2026-11-29, made on Dark Sun Recompiled): **Wake of the Ravager**, from
   `ravager-storeroom-done`: Sirah's orange (third talk), the knock (twice, then once), the overheard talk and the
   gray chest in the offices' southwest room emptied (money 6200). No memory edit. Next: Oberhan in the north-east.
+- `ravager-oberhan-done` (2026-11-30): **Wake of the Ravager**, from `ravager-offices-chest`: Oberhan's talk done,
+  the party in the Templar building's east wing before the curtained cabinet. No memory edit. Its CHARSAVE's GREQ 1
+  is the whole map; copied into another slot (SAVE04, its GREQ the east wing's) it shows the portal's view bug the
+  `portal_view` fix mends (logs/2026-11-30-ravager-kalaobuta-reload.md).
 
 
 ## The user's saves
