@@ -72,11 +72,16 @@ over an ochre kilt, the Fighter in a leather jerkin with bone shoulder caps, the
 with a strap across from a single bronze shoulder guard and a leather kilt, the Preserver in a plum
 mantle, the Psionicist in teal, the Ranger in a long green cloak, and the Thief in a slate hood.
 
+The inventory paintings are whole figures, face and hair too, painted in the same style as every other
+race's, so a class looks alike in every race: the Cleric in a draped cream toga, the Druid in a green
+and gold sash over a pleated kilt, the Psionicist in a teal tunic over one shoulder, and the Thief in
+dark leather under a slate hood.
+
 ![The human man and woman on sand-coloured ground in each of their eight outfits: Cleric, Druid, Fighter, Gladiator, Preserver, Psionicist, Ranger and Thief](docs/outfits/map-human.png)
 
 ![The human man and woman in their eight outfits walking towards the viewer, step by step](docs/outfits/human-walk.gif)
 
-![The human man's and woman's inventory paintings in each of the eight classes: the Cleric in cream, the Druid in a green wrap and ochre kilt, the Fighter in a leather jerkin, the Gladiator with a shoulder guard and strap, the Preserver in a plum mantle, the Psionicist in teal, the Ranger in a green cloak and the Thief hooded](docs/outfits/portraits-human.png)
+![The human man's and woman's inventory paintings in each of the eight classes: the Cleric in a cream toga, the Druid in a green and gold sash over a pleated kilt, the Fighter in a leather jerkin, the Gladiator with a shoulder guard and strap, the Preserver in a plum mantle, the Psionicist in a teal tunic, the Ranger in a green cloak and the Thief hooded in dark leather](docs/outfits/portraits-human.png)
 
 ## Dwarves
 
