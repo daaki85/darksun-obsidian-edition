@@ -65,8 +65,8 @@ class TableTests(unittest.TestCase):
 
     def test_greater_chitinward(self):
         """The greater Chitinward (the user's, 2026-11-30): the thri-kreen's types (ravager.KREEN_OWN on, made from
-        Shattered Lands' records), +2, 30,000 / 20,000 / 20,000, the chest of Free Action, Shattered Lands' green
-        pictures, on Gamemaster Yiss (531), whom the party kills for his piece of the tri-key."""
+        Shattered Lands' records), +2, 30,000 / 20,000 / 20,000, the chest of Free Action, amber shell plates with green
+        shine, on Gamemaster Yiss (531), whom the party kills for his piece of the tri-key."""
         from dsloader import npcitems, ravager, ravobjects, worldgear
         gear = [ravgear.GEAR[k] for k in ravgear.GREATER_CHITINWARD]
         self.assertEqual([(g.type, g.plus, g.value, g.power, g.picture.sl) for g in gear],
@@ -89,6 +89,35 @@ class TableTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<H", chest, 0x10)[0], ravobjects.FREE_ACTION_POWER)
         self.assertEqual((struct.unpack_from("<H", arms, 2)[0], struct.unpack_from("<H", arms, 0x10)[0]), (0, 0))
         self.assertEqual((chest[0x16], struct.unpack_from("<H", chest, 0x0A)[0]), (2, ravager.KREEN_OWN))
+
+    def test_chitinward_shell_colours_and_shimmer(self):
+        from dsloader import icons
+        for key in ravgear.GREATER_CHITINWARD:
+            picture = ravgear.GEAR[key].picture
+            draw = next(make for _, _, obj, _, make in icons.ICONS if obj == picture.sl)
+            green = draw([])
+            amber = picture.make(green)
+            self.assertNotEqual(amber, green)
+            self.assertEqual(amber, icons.recolour(green, {69: 204, 70: 207, 53: 179, 54: 180,
+                                                          55: 181, 56: 182, 57: 184}))
+            lit = sum(p in icons.GREEN for row in amber for p in row)
+            self.assertGreaterEqual(lit, 4)
+            self.assertLessEqual(lit * 100, 15 * sum(p is not None for row in amber for p in row))
+
+    def test_old_chitinward_picture_is_upgraded_only_for_plus_two(self):
+        for key in ravgear.GREATER_CHITINWARD:
+            gear = ravgear.GEAR[key]
+            old = ravitems.own_object(gear.picture.sl)
+            new = ravgear.picture_object(key)
+            self.assertNotEqual(old, new)
+            record = bytearray(item(old))
+            struct.pack_into("<H", record, ravitems.ITEM_TYPE, gear.type)
+            record[ravgear.ITEM_PLUS] = 1
+            self.assertIsNone(ravgear.legacy_shell(record))
+            record[ravgear.ITEM_PLUS] = 2
+            self.assertEqual(ravgear.legacy_shell(record), new)
+            struct.pack_into("<h", record, 0, -new)
+            self.assertIsNone(ravgear.legacy_shell(record))
 
     def test_where_names_gear(self):
         for obj, keys in ravgear.WHERE.items():
