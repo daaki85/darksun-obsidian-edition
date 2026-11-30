@@ -930,7 +930,11 @@ sf_lesses  dw 0                 ; +2022 ... the double spear's of them done 1 le
 sf_backs   dw 0                 ; +2024 ... and the first targets put back as the round ended (SF_BACK)
 trip_saves dw 0                 ; +2026 a trikal specialist's hits that asked a save against paralysis ...
 trips      dw 0                 ; +2028 ... and the targets tripped (CAH_HIT, counted)
-        times 2060 - ($ - hdr) db 0  ; (+2030 to +2059: this block's, free)
+aoo_pairs_off dw aoo_pairs      ; +2030 offset of AOO_PAIRS in the tail (+1834's): the round's blows (ATTACKS
+                                ;      OF OPPORTUNITY), read by the Loader for the threatened squares (aoo.py) ...
+sq_aoo_off dw sq_aoo            ; +2032 ... and of SQ_AOO there: the Loader's, a bit for each of SQ_MAP's squares
+                                ;      a walk to would draw a blow (SQUARES_T draws its mark red)
+        times 2060 - ($ - hdr) db 0  ; (+2034 to +2059: this block's, free)
 cosmos_more dw NS_YOUTH, 0xFFFF ; +2060 two spells more a Healer's cleric casts as the sphere of the cosmos's
                                 ;      (HEALER_COSMOS), FFFFh none: Restore Youth (ravager.RAV_COSMOS_MORE)
 kc_levels  dw 0                 ; +2064 spells' levels a kit changed (KIT_CAST_LEVEL, counted) ...
@@ -1695,7 +1699,9 @@ acid_round:
         call tangle_clear               ; (the cahulaks' tangles: none at a fight's start)
         call tu_clear                   ; (and no failed turnings)
         mov word [cs:poison_used], 0    ; (and each Poisoner's weapon poisons again: POISON_HIT)
-.on:    test byte [cs:rules], RULE_NEW_SPELLS
+.on:    push word aoo_mark              ; (the squares as the round begins: AOO_OLD, the tail's)
+        call tail_call
+        test byte [cs:rules], RULE_NEW_SPELLS
         jz .flags
         mov bx, sp
         push word ww_clear_hits         ; (Whirlwind's: none of its creatures hit this round yet,
@@ -6186,7 +6192,7 @@ site_table:
         dw save_base                        ; 116 SITE_SAVE_BASE (955DFh: a save: the Player's Handbook's table)
         dw xp_suffix_site                   ; 117 SITE_XP_SUFFIX (6FC08h: View Character's next XP: the class it is for)
         dw lv_ordinal                       ; 118 SITE_LV_ORDINAL (959D3h: the level up's "21st", not "21th")
-        dw site_none                        ; 119 (none here)
+        dw aoo_shot_s                       ; 119 SITE_AOO_SHOT (20F3Eh: an attack's last test: a shot's or a bare-handed attack's neighbours strike first)
         dw cr_weapons                      ; 120 SITE_CR_WEAPONS (6E2ECh: DONE before the game's gear: a new member's weapon specs picked on the weapon window)
         dw pk_win                          ; 121 SITE_PK_WIN (93C94h: the psionicists' pop-up's window: the weapon window in weapon mode)
         dw pk_title                        ; 122 SITE_PK_TITLE (93D63h: its title: none in weapon mode)
@@ -6278,9 +6284,9 @@ site_table:
         dw avenger_one                      ; 208 SITE_AVENGER_ONE (7F727h: ... a one-creature spell's)
         dw sh_cast_level                    ; 209 SITE_SHINOBI_CAST_LEVEL (97DF1h: the caster level's class level: a Shinobi's thief level less 5)
         dw scholar_level_up                 ; 210 SITE_SHINOBI_LEVEL_UP (957ABh: a level up's preserver's spell pick: a Scholar's one more, a Shinobi's at its thief level up)
-        dw site_none                        ; 211 (none here: held for other work)
-        dw site_none                        ; 212 (none here: held for other work)
-        dw site_none                        ; 213 (none here: held for other work)
+        dw aoo_test_s                       ; 211 SITE_AOO_TEST (23997h: the free attack's distance test: ATTACKS OF OPPORTUNITY's)
+        dw aoo_post_s                       ; 212 SITE_AOO_POST (239EAh: the blow's end, the striker's turn put back)
+        dw aoo_round_s                      ; 213 SITE_AOO_ROUND (5BAE0h: a creature's turn's start, its blows)
         dw poison_hit                       ; 214 SITE_POISON_HIT (5D20Dh: a weapon hit's "does it cast": a Poisoner's poison)
         dw arrow_plus                       ; 215 SITE_ARROW_PLUS (5D456h: the ammunition's plus kept: a Spellarcher's spell arrows')
         dw page_open_s                      ; 216 SITE_PAGE_OPEN (7D691h: the save or load window drawn as it opens: its page's label)
@@ -17684,13 +17690,18 @@ sf_back:
         pop ax
 .ret:   ret
 ; SF_SITE (site 202, "cmp ax,[bp-0Ah]" at 5D308h, the swing loop's test after each swing): SF_BACK, then
-; the compare, its flags in the INT's frame.
+; the compare, its flags in the INT's frame; for an attack of opportunity's character (AOO_ONE) against 1, one
+; swing (the loop's count starts at the round's attacks made, which AOO_TEST made 0).
 sf_site:
         call sf_back
         push bx
         push ax
-        cmp ax, [bp - 0x0A]
-        pushf
+        cmp byte [cs:aoo_one], 0
+        je .game
+        cmp ax, 1                   ; (an attack of opportunity's character: one swing, AOO_ONE)
+        jmp short .flags
+.game:  cmp ax, [bp - 0x0A]
+.flags: pushf
         pop ax                      ; (the compare's flags)
         mov bx, sp
         and word [ss:bx + 8], ~0x08D5
@@ -24550,67 +24561,11 @@ SQ_MAP_BYTES equ 2 + SQ_SIDE * SQ_SIDE / 8
 SQ_REACH   equ 2                ; how far the cross reaches from the square's middle
 SQ_DOTS    equ 5                ; (a quarter of the cross, as the rings': RING_POINTS mirrors it)
 sq_dots    db 0 << 3 | 0, 1 << 3 | 0, 2 << 3 | 0, 0 << 3 | 1, 0 << 3 | 2
-squares_pass:
+squares_pass:                           ; (the work is the tail's: SQUARES_T)
         cmp word [cs:squares_on], 0
         je .ret
-        call loader_fresh
-        jne .ret
-        inc word [cs:square_draws]
-        call vga_save
-        mov es, [cs:v_seg]
-        mov word [cs:r_tab], FAR_LIGHT
-        mov word [cs:r_times], 4
-        push ds
-        mov ax, cs
-        sub ax, 0x10
-        mov ds, ax                      ; (the PSP)
-        xor di, di                      ; the row
-.row:   movzx ax, byte [SQ_MAP + 1]
-        add ax, di
-        shl ax, 4
-        add ax, 8
-        sub ax, [cs:cam_y]              ; its squares' middle, on the screen
-        mov [cs:r_fy], ax
-        add ax, SQ_REACH
-        cmp ax, [cs:clip_y0]            ; (a row or a square whose cross is all outside what is
-        jl .rnext                       ;   being drawn is passed over: a walker's rectangle is
-        sub ax, 2 * SQ_REACH            ;   small, and RING_DOT would test every pixel)
-        cmp ax, [cs:clip_y1]
-        jg .rnext
-        mov bx, di
-        shl bx, 2
-        mov edx, [bx + SQ_MAP + 2]      ; the row's bits
-        movzx si, byte [SQ_MAP]
-        shl si, 4
-        add si, 8
-        sub si, [cs:cam_x]              ; the middle of the row's first square
-.col:   shr edx, 1
-        jnc .next
-        lea ax, [si + SQ_REACH]
-        cmp ax, [cs:clip_x0]
-        jl .next
-        lea ax, [si - SQ_REACH]
-        cmp ax, [cs:clip_x1]
-        jg .next
-        mov [cs:r_fx], si
-        push edx
-        push si
-        push di
-        mov si, sq_dots
-        mov cx, SQ_DOTS
-        call ring_points
-        pop di
-        pop si
-        pop edx
-.next:  add si, 16
-        or edx, edx
-        jnz .col
-.rnext: inc di
-        cmp di, SQ_SIDE
-        jb .row
-        pop ds
-        mov word [cs:r_tab], FAR_RED
-        call vga_restore
+        push word squares_t
+        call tail_call
 .ret:   ret
 
 ; REDRAW_TICK: (PROBE_SCROLL's, DS the game's) on the map, the view drawn again, all of it (VIEW_AGAIN),
@@ -29329,7 +29284,19 @@ ammo_cap:
         iret
 ammo_turn:
         push bx
-        mov bx, -1
+        cmp byte [cs:aoo_one], 0
+        je .any
+        push es                         ; (an attack of opportunity's character: its flags 0 till
+        push ax                         ;   AOO_POST, so the attack command makes no other weapon's)
+        mov ax, ds
+        sub ax, AOO_TURN_GAP
+        mov es, ax
+        mov bx, [bp + 0x0E]
+        add bx, bx
+        mov word [es:bx + 0x1D8], 0
+        pop ax
+        pop es
+.any:   mov bx, -1
         xchg bx, [cs:ammo_real]         ; (one shot's: never the next attack's)
         mov word [cs:ammo_out], -1
         cmp bx, -1
@@ -29359,6 +29326,665 @@ ammo_okay:
         retf 2
 ammo_real dw -1                         ; (AMMO_CAP's: the round's attacks before the cut; -1 none)
 ammo_out  dw -1                         ; (AMMO_TURN's: the party member whose shots were cut, attacks left)
+
+; ATTACKS OF OPPORTUNITY (always on: DSCLOG's, Player's Option: Combat & Tactics' rule as Daaki approved it
+; 2026-11-29): a creature that walks out of an enemy's reach takes a free melee blow from it. The sequel's
+; walk routine has SL's free attack (1E5C3h, file 237C3h on: the loop over the 48 slots, DI; the may-react
+; byte 3E71h:0B1Ah + the slot's creature, [BP-0Ch]; the mover SI, its creature [BP-0Eh]; the groups' tests,
+; then the distance, 1E797h; the blow, 1E7A9h: the attack command 4671h:57h, its flags all set first). The
+; byte was set only by the computer's turn end (5D933h: gone, gamepatch) and cleared as a creature's turn
+; starts (5BAE0h) and after the blow. Here (the tail's code, through TAIL_SITE):
+; - AOO_ROUND (site 213, 5BAE0h, "mov byte [es:bx+0B1Ah],0", 6 bytes: BX the creature, ES the bytes'): the
+;   byte the creature's blows until its next turn (AOO_ALLOW: warriors and creatures with no class 3, the
+;   rest 1, + 1 per 5 levels or hit dice, the best class), the pairs struck by it forgotten;
+; - AOO_TEST (site 211, the distance's test, "push si / push di / ... / cmp ax,1", 1E797h, 13 bytes; its
+;   "jng" to the blow kept): the blow when DI holds neither Paralyzed nor Afraid, the mover's last square
+;   (its square less the step just made: the walk's +11h, [BP-1Ch] far) was beside DI and its square now
+;   isn't, and DI hasn't struck it since its own turn (AOO_PAIRS); a blow spent and recorded (MN_AOO), the
+;   striker's turn's flags (3C4Fh:1D8h + 2 x the creature), attacks made (+184h), attack used (+1AEh) and
+;   facing (+5Eh) kept, the made and used 0, AOO_ONE for a character (SF_SITE's one swing). The flags for
+;   the JNG in the INT's frame (IRET: RETF 2 would leave interrupts off);
+; - AOO_POST (site 212, "or ax,ax / jnz", 1E7EAh, 4 bytes; the byte's clearing after it NOPs): what
+;   AOO_TEST kept put back.
+MN_AOO         equ 17                   ; (+6 the mover, +8 the striker, +0Ah its blows left, +0Ch 0)
+AOO_REACT_GAP  equ 0x47E0 - 0x3E71      ; (the game's DS less the may-react bytes' segment)
+AOO_TURN_GAP   equ 0x47E0 - 0x3C4F      ; (... less the turns' segment)
+AOO_CREATURES  equ 42                   ; (the may-react bytes, 0B1Ah-0B43h: 0B44h is the character on show)
+AOO_PAIRS      equ 16
+aoo_test_s:
+        push word aoo_test
+        jmp tail_site
+aoo_post_s:
+        push word aoo_post
+        jmp tail_site
+aoo_round_s:
+        push word aoo_round
+        jmp tail_site
+aoo_shot_s:
+        push word aoo_shot
+        jmp tail_site
+aoo_one db 0                            ; (1 while a character's blow is struck: SF_SITE's one swing)
+section tail
+aoo_test:
+        pushad
+        push es
+        push gs
+        call seg_gs
+        mov byte [cs:aoo_go], 2         ; (2: no blow; 0 the blow, for the JNG)
+        mov bx, [bp - 0x0C]             ; (the striker's creature)
+        cmp bx, AOO_CREATURES
+        jae .back
+        mov ax, di
+        mov cl, HELD_EFFECT
+        push word has_effect
+        call seg_call
+        je .back
+        mov cl, TU_AFRAID               ; (the sequel's Afraid)
+        push word has_effect
+        call seg_call
+        je .back
+        les bx, [bp - 0x1C]             ; (the mover's walk: +11h the step's way, 0 north to 7 north-west)
+        movzx bx, byte [es:bx + 0x11]
+        cmp bl, 7
+        ja .back                        ; (no step yet)
+        mov ax, si
+        call aoo_square
+        sub al, [cs:bx + aoo_dx]        ; (less the step: the last square)
+        add ah, [cs:bx + aoo_dx + 2]
+        mov dx, ax
+        mov ax, di
+        call aoo_square
+        mov cx, ax                      ; (the striker's)
+        call aoo_apart
+        cmp al, 1
+        jne .back
+        mov ax, si
+        call aoo_square
+        mov dx, cx
+        call aoo_apart
+        cmp al, 1
+        jbe .back                       ; (still beside it)
+        mov al, [bp - 0x0C]             ; AL the striker, AH the mover (creatures)
+        mov ah, [bp - 0x0E]
+        mov bx, aoo_pairs
+        mov cx, AOO_PAIRS
+        xor dx, dx                      ; (DX a free pair's place)
+.pair:  cmp [cs:bx], ax
+        je .back                        ; (struck it already)
+        test dx, dx
+        jnz .next
+        cmp word [cs:bx], -1
+        jne .next
+        mov dx, bx
+.next:  add bx, 2
+        loop .pair
+        test dx, dx
+        jz .back
+        mov bx, dx
+        mov [cs:bx], ax
+        movzx bx, al
+        mov ax, ds
+        sub ax, AOO_REACT_GAP
+        mov es, ax
+        dec byte [es:bx + 0x0B1A]
+        movzx cx, byte [es:bx + 0x0B1A]
+        mov dx, di
+        mov di, si
+        mov ax, MN_AOO
+        call dv_rec
+        mov byte [cs:aoo_go], 0
+        call aoo_keep                   ; (the striker's turn kept for AOO_POST: the blow is free)
+.back:  pop gs
+        pop es
+        popad
+        push bp
+        push ax
+        mov bp, sp                      ; ([BP] AX, +2 BP, +4 the INT's IP, CS, flags)
+        and word [bp + 8], ~0x08D5
+        cmp byte [cs:aoo_go], 1         ; (the flags for the JNG, into the INT's frame: IRET keeps IF on)
+        pushf
+        pop ax
+        and ax, 0x08D5
+        or [bp + 8], ax
+        pop ax
+        pop bp
+        iret
+; AOO_SQUARE: AL, AH thing AX's square (x, y: its feet, WALL_POS, in sixteenths). DS the game's; others kept.
+aoo_square:
+        push bx
+        imul bx, ax, THING_SIZE
+        mov ax, [bx + WALL_POS]
+        shr ax, 4
+        push ax
+        mov ax, [bx + WALL_POS + 2]
+        shr ax, 4
+        mov ah, al
+        pop bx
+        mov al, bl
+        pop bx
+        ret
+; AOO_APART: AL the steps between squares AX and DX (the greater distance). Others kept.
+aoo_apart:
+        sub al, dl
+        jns .x
+        neg al
+.x:     sub ah, dh
+        jns .y
+        neg ah
+.y:     cmp ah, al
+        jbe .ret
+        mov al, ah
+.ret:   ret
+aoo_post:
+        push gs
+        push bx
+        call seg_gs
+        mov bx, [bp - 0x0C]
+        call aoo_put
+        pop bx
+        pop gs
+        iret
+; AOO_KEEP: creature BX's turn kept for AOO_PUT (its flags, attacks made, attack used, facing), the made and
+; used 0 so the blow is free; AOO_ONE for a character (SF_SITE's one swing). DS the game's, GS the segment.
+; All kept.
+aoo_keep:
+        pushad
+        push es
+        mov ax, ds
+        sub ax, AOO_TURN_GAP
+        mov es, ax
+        mov si, bx
+        add si, si
+        mov ax, [es:si + 0x1D8]
+        mov [cs:aoo_flags], ax
+        xor ax, ax
+        xchg al, [es:bx + 0x184]
+        mov [cs:aoo_made], al
+        xor ax, ax
+        xchg al, [es:bx + 0x1AE]
+        mov [cs:aoo_used], al
+        mov al, [es:bx + 0x5E]
+        mov [cs:aoo_facing], al
+        mov ax, bx
+        push word kit_sheet
+        call seg_call
+        mov eax, [es:bx + SH_CLASSES]
+        and eax, 0x00FFFFFF
+        setnz [gs:aoo_one]              ; (a character: one swing)
+        pop es
+        popad
+        ret
+; AOO_PUT: what AOO_KEEP kept put back in creature BX's turn, AOO_ONE 0. DS the game's, GS the segment.
+; All kept.
+aoo_put:
+        pushad
+        push es
+        mov ax, ds
+        sub ax, AOO_TURN_GAP
+        mov es, ax
+        mov si, bx
+        add si, si
+        mov ax, [cs:aoo_flags]
+        mov [es:si + 0x1D8], ax
+        mov al, [cs:aoo_made]
+        mov [es:bx + 0x184], al
+        mov al, [cs:aoo_used]
+        mov [es:bx + 0x1AE], al
+        mov al, [cs:aoo_facing]
+        mov [es:bx + 0x5E], al
+        mov byte [gs:aoo_one], 0
+        pop es
+        popad
+        ret
+; AOO_SHOT (site 119, "test word [es:bx+1D8h],2", 20F3Eh, 7 bytes: ES:BX the attacker's turn flags) in the
+; attack routine (1BCEFh linear: [BP+6] the attacker, [BP+8] the target, [BP+0Ah] the distance; SL's 18BF2h),
+; its last test before the attack: the attacker's neighbours strike first (AOO_NEAR) for a shot (distance above
+; 1; its target doesn't strike, nor a foe beside the shooter since the round began: AOO_OLD) and for an unarmed
+; attack on a foe not an unarmed human-like one (AOO_UNARMED; not for a blow of opportunity itself): SL's;
+; fallen, its attack goes (ZF set: the JNZ to it not taken). The test's flags in the INT's frame.
+aoo_shot:
+        pushad
+        push es
+        test word [es:bx + 0x1D8], 2
+        jz .flags
+        mov cx, 1
+        mov ax, [bp + 8]                ; (a shot's target: shot at, it doesn't strike)
+        cmp word [bp + 0x0A], 1
+        jg .go
+        push gs
+        call seg_gs
+        cmp byte [gs:aoo_one], 0
+        pop gs
+        jne .near                       ; (a blow of opportunity: no more for it)
+        mov ax, [bp + 6]
+        mov dx, [bp + 8]
+        call aoo_unarmed
+        jc .near                        ; (a blow beside the foe: attack as ever)
+        mov cx, 2
+        mov ax, -1
+.go:    sti
+        mov [cs:aoo_spare], ax
+        mov ax, [bp + 6]
+        call aoo_near
+        mov word [cs:aoo_spare], -1
+        setnc [cs:aoo_go]               ; (0: fallen, no attack)
+        cmp byte [cs:aoo_go], 0
+        jmp .flags
+.near:  test word [es:bx + 0x1D8], 2    ; (ZF clear again: the test's own answer)
+.flags: pushf
+        pop ax
+        mov bp, sp                      ; ([BP] ES, +2 PUSHAD's, +34 the INT's IP, CS, flags)
+        and word [bp + 38], ~0x08D5
+        and ax, 0x08D5
+        or [bp + 38], ax
+        pop es
+        popad
+        iret
+; AOO_UNARMED: CF clear if combatant AX attacking combatant DX beside it draws blows (PO:CT): AX fights
+; bare-handed (AOO_BARE) and DX doesn't (an unarmed human-like foe: no blow). DS the game's; all kept.
+        SHARED_aoo_unarmed
+; AOO_BARE: CF clear if combatant AX is a character fighting bare-handed: one with a class but not a
+; thri-kreen (its claws), no melee weapon in its hands (MELEE_IN; a bow alone, it fights hand to hand with
+; its fists). DS the game's; all registers kept.
+aoo_bare:
+        pusha
+        push es
+        push word fighter_creature
+        call seg_call
+        jc .armed
+        mov dx, ax
+        push word kit_sheet
+        call seg_call
+        cmp byte [es:bx + SH_CLASSES], 0
+        je .armed                       ; (no class: a monster, its own weapons)
+        cmp byte [es:bx + SH_RACE], WP_THRI_KREEN
+        je .armed
+        mov bx, dx
+        mov al, RIGHT_HAND
+        push word melee_in
+        call seg_call
+        jc .out                         ; (CF: a weapon)
+        mov al, LEFT_HAND
+        push word melee_in
+        call seg_call
+        jmp .out
+.armed: stc
+.out:   pop es
+        popa
+        ret
+; AOO_OLD: CF clear for a shot (CX 1) if the striker (creature BX) and the shooter (creature DL) were beside
+; each other as the round began (AOO_START): PO:CT's shot provokes only in the round the threat first starts.
+; Else CF set. All registers kept.
+        SHARED_aoo_old
+; AOO_MARK: for ACID_ROUND (TAIL_CALL), each creature's square as the round begins (AOO_START; -1 none, and
+; all -1 in a fight's first round: every threat then new). DS the game's; all registers kept.
+aoo_start times AOO_CREATURES dw -1
+aoo_mark:
+        pusha
+        push es
+        push cs
+        pop es
+        mov di, aoo_start
+        mov cx, AOO_CREATURES
+        mov ax, -1
+        cld
+        rep stosw
+        cmp byte [FIRST_ROUND], 0
+        jne .out                        ; (the fight's first round)
+        xor di, di
+.each:  mov ax, di
+        push word fighter_creature
+        call seg_call
+        jc .next
+        cmp ax, AOO_CREATURES
+        jae .next
+        mov bx, ax
+        add bx, bx
+        mov ax, di
+        call aoo_square
+        mov [cs:bx + aoo_start], ax
+.next:  inc di
+        cmp di, AOO_SLOTS
+        jb .each
+.out:   pop es
+        popa
+        ret
+; AOO_NEAR: AX a combatant shooting (CX 1), not at AOO_SPARE: each enemy beside it but AOO_SPARE with a blow left
+; strikes it once (AOO_MAY: recorded), the striker's turn kept (AOO_KEEP), the game's free attack's calls, then
+; put back (AOO_PUT). CF set when it falls. Only in a fight. DS the game's; all registers kept.
+AOO_FIGHT_GAP equ 0x47E0 - 0x3C10       ; (the game's DS less the fight's segment: +19h a fight on)
+AOO_LIST_SEG  equ 0x3F49 - 0x47E0       ; (the free attack's attack list, 3F49h:000Eh)
+AOO_ROOT_SEG  equ 0x1000 - 0x47E0       ; (the list's builder, 1000h:F596h)
+AOO_ATK_STUB  equ 0x4671 - 0x47E0       ; (the attack overlay's stub: 57h the attack command, 89h, 98h)
+AOO_VIEW_SEG  equ 0x1C5F - 0x47E0       ; (18Ch: the view on a thing)
+AOO_SLOTS     equ 48
+%macro aoo_far 2                        ; a far call to segment DS + %1, offset %2 (AX changed)
+        mov ax, ds
+        add ax, %1
+        mov [cs:aoo_call + 2], ax
+        mov word [cs:aoo_call], %2
+        call far [cs:aoo_call]
+%endmacro
+aoo_near:
+        pushad
+        push es
+        push gs
+        call seg_gs
+        mov si, ax
+        mov bx, ds
+        sub bx, AOO_FIGHT_GAP
+        mov es, bx
+        cmp word [es:0x19], 0
+        je .done                        ; (no fight)
+        push word fighter_creature
+        call seg_call
+        jc .done
+        mov dx, ax                      ; (DL the target's creature)
+        mov ax, si
+        call aoo_square
+        mov [cs:aoo_at], ax
+        xor di, di
+.each:  cmp di, si
+        je .next
+        cmp di, [cs:aoo_spare]
+        je .next                        ; (a shot's target: it doesn't strike, PO:CT)
+        mov ax, di
+        call aoo_square
+        push dx
+        mov dx, [cs:aoo_at]
+        call aoo_apart
+        pop dx
+        cmp al, 1
+        jne .next
+        mov ax, di
+        push word fighter_creature
+        call seg_call
+        jc .next
+        mov bx, ax
+        call aoo_old
+        jnc .next                       ; (a shot beside a foe there since the round began: PO:CT)
+        call aoo_may
+        jc .next
+        call aoo_keep
+        call aoo_blow
+        call aoo_put
+        mov ax, si
+        push word sf_side
+        call seg_call
+        jc .fell
+.next:  inc di
+        cmp di, AOO_SLOTS
+        jb .each
+.done:  clc
+        jmp .out
+.fell:  stc
+.out:   pop gs
+        pop es
+        popad
+        ret
+; AOO_MAY: CF clear if combatant DI (its creature BX) may strike combatant SI (its creature DL) now: DI has
+; blows left, the two on other sides (SF_SIDE), DI neither Paralyzed nor Afraid, nor has it struck SI since its
+; own turn (AOO_PAIRS, which then takes the pair); its blow spent and recorded (MN_AOO, CX what drew it). CF
+; set: none. DS the game's, GS the segment; all registers kept.
+aoo_may:
+        pusha
+        push es
+        cmp bx, AOO_CREATURES
+        jae .no
+        mov ax, ds
+        sub ax, AOO_REACT_GAP
+        mov es, ax
+        cmp byte [es:bx + 0x0B1A], 0
+        je .no
+        mov ax, di
+        push word sf_side
+        call seg_call
+        jc .no
+        push ax
+        mov ax, si
+        push word sf_side
+        call seg_call
+        pop bx
+        jc .no
+        cmp ax, bx
+        je .no
+        mov ax, di
+        mov cl, HELD_EFFECT
+        push word has_effect
+        call seg_call
+        je .no
+        mov cl, TU_AFRAID
+        push word has_effect
+        call seg_call
+        je .no
+        mov bp, sp                      ; ([BP] ES, +2 DI, +4 SI, +10 BX, +12 DX, +14 CX: PUSHA's)
+        mov al, [bp + 10]               ; AL the striker, AH the target (creatures)
+        mov ah, [bp + 12]
+        mov si, aoo_pairs
+        mov cx, AOO_PAIRS
+        xor dx, dx                      ; (DX a free pair's place)
+.pair:  cmp [cs:si], ax
+        je .no                          ; (struck it already)
+        test dx, dx
+        jnz .nx
+        cmp word [cs:si], -1
+        jne .nx
+        mov dx, si
+.nx:    add si, 2
+        loop .pair
+        test dx, dx
+        jz .no
+        mov si, dx
+        mov [cs:si], ax
+        movzx bx, al
+        mov ax, ds
+        sub ax, AOO_REACT_GAP
+        mov es, ax
+        dec byte [es:bx + 0x0B1A]
+        movzx ax, byte [es:bx + 0x0B1A]
+        mov [gs:mn_frame + 4], ax       ; (+6 the target, +8 the striker, +0Ah its blows left, +0Ch the kind)
+        mov ax, [bp + 4]
+        mov [gs:mn_frame], ax
+        mov ax, [bp + 2]
+        mov [gs:mn_frame + 2], ax
+        mov ax, [bp + 14]
+        mov [gs:mn_frame + 6], ax
+        mov ax, MN_AOO
+        push word mn_rec
+        call seg_call
+        pop es
+        popa
+        clc
+        ret
+.no:    pop es
+        popa
+        stc
+        ret
+; AOO_BLOW: the walk's free attack's calls (1E7A9h on): DI's attack list, its turn's flags all set, the view on
+; SI, the attack command (DI at SI, one square), the acts test (creature BX). DS the game's; all kept.
+aoo_blow:
+        pusha
+        push es
+        push bx
+        mov ax, ds
+        add ax, AOO_LIST_SEG
+        push ax
+        push word 0x0E
+        push di
+        aoo_far AOO_ROOT_SEG, 0xF596
+        add sp, 6
+        push word 0x3FF
+        push di
+        aoo_far AOO_ATK_STUB, 0x98
+        add sp, 4
+        push word 1
+        push si
+        aoo_far AOO_VIEW_SEG, 0x18C
+        add sp, 4
+        push word 1
+        mov ax, ds
+        add ax, AOO_LIST_SEG
+        push ax
+        push word 0x0E
+        push si
+        push di
+        aoo_far AOO_ATK_STUB, 0x57
+        add sp, 10
+        mov bp, sp
+        push word [bp]                  ; (the striker's creature)
+        aoo_far AOO_ATK_STUB, 0x89
+        add sp, 4
+        pop es
+        popa
+        ret
+aoo_call dw 0, 0
+aoo_spare dw -1                         ; (a combatant AOO_NEAR passes over: a shot's target, -1 none)
+aoo_at   dw 0
+aoo_round:
+        push ax
+        push cx
+        push si
+        mov ax, bx
+        call aoo_allow
+        mov [es:bx + 0x0B1A], al
+        mov si, aoo_pairs
+        mov cx, AOO_PAIRS
+.each:  cmp [cs:si], bl
+        jne .next
+        mov word [cs:si], -1
+.next:  add si, 2
+        loop .each
+        pop si
+        pop cx
+        pop ax
+        iret
+; AOO_ALLOW: AL creature AX's blows a round: 3 for a warrior (WARRIOR_AL) or a creature with no class, else
+; 1, + 1 per 5 levels (the class's) or hit dice (+1Eh), the best of its classes. DS the game's; others kept.
+aoo_allow:
+        push es
+        push bx
+        push cx
+        push dx
+        push si
+        push word kit_sheet
+        call seg_call
+        xor cx, cx                      ; (CL the best so far, CH a class seen)
+        xor si, si
+.each:  mov al, [es:bx + si + SH_CLASSES]
+        test al, al
+        jz .next
+        mov ch, 1
+        mov dl, 1
+        push word warrior_al
+        call seg_call
+        jnc .lvl
+        mov dl, 3
+.lvl:   movzx ax, byte [es:bx + si + SH_LEVELS]
+        call .add
+.next:  inc si
+        cmp si, 3
+        jb .each
+        test ch, ch
+        jnz .done
+        mov dl, 3                       ; (no class: a monster's hit dice)
+        movzx ax, byte [es:bx + SH_LEVELS]
+        call .add
+.done:  mov al, cl
+        pop si
+        pop dx
+        pop cx
+        pop bx
+        pop es
+        ret
+.add:   push dx
+        mov dh, 5
+        div dh
+        pop dx
+        add al, dl
+        cmp al, cl
+        jbe .ret
+        mov cl, al
+.ret:   ret
+aoo_go     db 2
+aoo_flags  dw 0                         ; (AOO_TEST's: the striker's turn as it was, for AOO_POST)
+aoo_made   db 0
+aoo_used   db 0
+aoo_facing db 0
+aoo_dx     db 0, 1, 1, 1, 0, -1, -1, -1, 0, 1 ; (a step's way: its x; from +2, its y negated)
+aoo_pairs  times AOO_PAIRS dw -1        ; (the blows since the strikers' turns: striker, mover; -1 free)
+sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0 ; (the Loader's: SQ_MAP's squares a walk to draws a blow from, red)
+
+; SQUARES_T: SQUARES_PASS's work (the tail's), each square SQ_MAP marks a light cross, or a red one where
+; SQ_AOO marks it too (the Loader's threatened squares, aoo.py: a walk there draws an attack of opportunity).
+squares_t:
+        call seg_gs                     ; (GS: the segment)
+        push word loader_fresh
+        call seg_call
+        jne .ret
+        inc word [gs:square_draws]
+        push word vga_save
+        call seg_call
+        mov es, [gs:v_seg]
+        push ds
+        mov ax, gs
+        sub ax, 0x10
+        mov ds, ax                      ; (the PSP)
+        xor di, di                      ; the row
+.row:   movzx ax, byte [SQ_MAP + 1]
+        add ax, di
+        shl ax, 4
+        add ax, 8
+        sub ax, [gs:cam_y]              ; its squares' middle, on the screen
+        mov [gs:r_fy], ax
+        add ax, SQ_REACH
+        cmp ax, [gs:clip_y0]            ; (a row or a square whose cross is all outside what is
+        jl .rnext                       ;   being drawn is passed over)
+        sub ax, 2 * SQ_REACH
+        cmp ax, [gs:clip_y1]
+        jg .rnext
+        mov bx, di
+        shl bx, 2
+        mov edx, [bx + SQ_MAP + 2]      ; the row's bits
+        mov ecx, [cs:bx + sq_aoo]       ; ... and those of them that draw a blow (red)
+        movzx si, byte [SQ_MAP]
+        shl si, 4
+        add si, 8
+        sub si, [gs:cam_x]              ; the middle of the row's first square
+.col:   shr ecx, 1
+        setc bl                         ; (BL 1: this square's mark red)
+        shr edx, 1
+        jnc .next
+        lea ax, [si + SQ_REACH]
+        cmp ax, [gs:clip_x0]
+        jl .next
+        lea ax, [si - SQ_REACH]
+        cmp ax, [gs:clip_x1]
+        jg .next
+        mov [gs:r_fx], si
+        mov word [gs:r_tab], FAR_LIGHT  ; (lightened four times, or reddened twice)
+        mov word [gs:r_times], 4
+        or bl, bl
+        jz .light
+        mov word [gs:r_tab], FAR_RED
+        mov word [gs:r_times], 2
+.light: pushad
+        mov si, sq_dots
+        mov cx, SQ_DOTS
+        push word ring_points
+        call seg_call
+        popad
+.next:  add si, 16
+        or edx, edx
+        jnz .col
+.rnext: inc di
+        cmp di, SQ_SIDE
+        jb .row
+        pop ds
+        mov word [gs:r_tab], FAR_RED
+        push word vga_restore
+        call seg_call
+.ret:   ret
+section image
 
 ; A NATURAL 20 AND "CAN'T SAVE" (always on: SL's SAVE_SUM, gamepatch "save_natural"): the saving throw (the
 ; sequel's 66D??h, SL's 79A71h, the same code) took a natural 20 as saved before it added the modifiers

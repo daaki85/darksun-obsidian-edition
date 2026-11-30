@@ -174,7 +174,9 @@ in a fight](PLAYER-GUIDE.md#moving-in-a-fight)). **One limit:** where a wall or 
 the game go round, its own way can cost a little more than the shortest, so the farthest crosses
 behind a wall may be a step out of one click's reach: click a nearer cross first, then the far
 one. Walking past an enemy costs nothing more, and a click on an enemy's figure is still an
-attack, not a walk. **F10**, the game's own key, takes a move back ([below](#f10-takes-a-whole-move-back)).
+attack, not a walk. A square a walk to would draw [attacks of opportunity](#attacks-of-opportunity)
+has a red cross, and with the walk arrow on it their count floats over the member ("2 attacks of
+opportunity"). **F10**, the game's own key, takes a move back ([below](#f10-takes-a-whole-move-back)).
 
 **The crosses are hidden at first: R shows them, and R again hides them**, on the map in a fight,
 as L does the combat log: the dice log says which (`Squares in reach: shown (R hides them)`), "Squares hidden" or "Squares
@@ -251,7 +253,7 @@ works](HOW-THE-GAME-WORKS.md) has what the game does without them, and the playe
 with them.
 
 Most put right a rule the game gets wrong ([below](#rules-the-game-got-wrong)). The rest are the
-mod's own choices: helms' AC, resting, the XP level cap, hit dice, creation scores, half-giants'
+mod's own choices: helms' AC, attacks of opportunity, resting, the XP level cap, hit dice, creation scores, half-giants'
 weapons, creature size, weapon traits (cahulaks, stinkpots, polearm reach), rings and cloaks of
 protection, and ages.
 
@@ -560,6 +562,35 @@ blow.
 **Always on** (no switch). Rules: [hitting](PLAYER-GUIDE.md#hitting). How
 it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#held-targets).
+
+**In Wake of the Ravager:** yes.
+
+#### Attacks of opportunity
+
+Player's Option: Combat & Tactics' threatened squares, as Daaki chose them: an enemy beside a creature
+(one square, diagonals too) gets a free blow at it when it:
+
+- **walks out of the enemy's reach**: a step from a square beside the enemy to one that isn't; walking
+  past an enemy draws its blow too, once;
+- **shoots or throws** at anyone but that enemy, in the round the enemy first came beside it (a foe
+  already beside the shooter when the round began strikes no more for a shot);
+- **attacks bare-handed** (a character with no melee weapon in its hands; a thri-kreen fights with its
+  claws), unless its target is a character with no weapon either: each enemy beside it strikes.
+
+Casting a spell draws no blow, and there is no facing: an enemy threatens every square round it. The
+rule holds for the party and its foes alike. An enemy has **blows a round**: a warrior (a ranger too)
+or a monster 3, anyone else 1, and 1 more for each 5 levels (a monster's hit dice), by its best class;
+it strikes a creature once at most until its own next turn, and not while helpless, Paralyzed or
+Afraid. A character's blow is one swing, a monster's its whole set of attacks, and the blow costs the
+striker nothing of its own turn. A walker or shooter felled by a blow stops there.
+
+With the [squares in reach](#squares-in-reach) shown, the squares a walk to would draw a blow are
+red, and with the walk arrow on one, "2 attacks of opportunity" floats over the member whose turn it
+is (shown or not). The dice log says each: `Seneca walks out of Templar's reach: an attack of
+opportunity (1 more this round)`, then the blow.
+
+**Always on** (no switch). Rules: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#attacks-of-opportunity).
 
 **In Wake of the Ravager:** yes.
 

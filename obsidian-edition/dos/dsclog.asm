@@ -251,7 +251,8 @@ panel_off dw FAR_PANEL          ; +140 the panel's picture's offset in PANEL_SEG
 far_seg   dw 0                  ; +142 the far block's segment (FAR_INIT): its buffers from FAR_RING on
 vec_table  dw all_vectors       ; +144 as built: where ALL_VECTORS (the install's table of the
                                 ;      vectors and their handlers) is in the image (the tests read it)
-ended     dw 0                  ; +146 unused (was the combatant whose turn just ended: nothing sets or reads it)
+aoo_pairs_off dw aoo_pairs     ; +146 offset of AOO_PAIRS in this segment (the round's blows: ATTACKS OF
+                                ;      OPPORTUNITY), read by the Loader for the threatened squares (aoo.py)
 slots_off dw slots_text         ; +148 offset of SLOTS_TEXT: 4 x SLOTS_SIZE bytes, one per party
                                 ;      member, lines separated by "|", NUL-terminated (the Loader
                                 ;      keeps them up to date); PROBE_USE draws them
@@ -296,8 +297,9 @@ names_ptr  dd 0                 ; +200 the game's name table, as last loaded wit
 stealth    dw 0                 ; +204 the Loader sets bit N when party member N is hidden and
                                 ;      unheard (RULE_STEALTH): their next attack is from behind
 stealth_used dw 0               ; +206 counted up each time one is (the bit cleared)
-types_off  dw 0                 ; +208 (unused: the item types past the game's own are in the Loader's
-                                ;      copy of GPLDATA, as the names)
+sq_aoo_off dw sq_aoo            ; +208 offset of SQ_AOO in the tail: the Loader's, a bit for each of SQ_MAP's
+                                ;      squares a walk to would draw an attack of opportunity (aoo.py), drawn red
+                                ;      (until 2026-11-29 TYPES_OFF, unused since the seventh memory pass)
 types_count dw TYPES_EXTRA      ; +210 how many item types there are past the game's own
 types_first dw 0                ; +212 the number the first of them gets (the game's own count)
 types_ptr  dd 0                 ; +214 the game's item type table, as last loaded with them
@@ -13472,8 +13474,6 @@ formation_site:
         pop bp
 .out:   iret
         SHARED_formation_marks
-site_held:
-        iret
 
 ; MOUSE_SET: "mov word [0A12Dh],0" (2A912h; 6 bytes) just after the game gives the mouse its
 ; ranges (the screen's 320 by 200), as its screens start. A video mode set leaves the driver's
@@ -13590,112 +13590,9 @@ whirl_tick:
 ; of the thing with 20h), WT_KX, WT_KY the copy nearest it: from its entry in WT_TABLE, else worked
 ; out and kept in a free entry (none free: one in turn, WT_NEXT). CF set if the thing has no copies.
 whirl_pick:
-        pushad
-        push es
-        mov ax, bx
-        sub ax, MAP_THINGS
-        shr ax, 5
-        mov di, wt_table
-.find:  cmp [cs:di], ax
-        je .found
-        add di, WT_SIZE
-        cmp di, wt_table + WT_MAX * WT_SIZE
-        jb .find
-        mov di, wt_table
-.free:  cmp word [cs:di], 0xFFFF
-        je .take
-        add di, WT_SIZE
-        cmp di, wt_table + WT_MAX * WT_SIZE
-        jb .free
-        movzx di, byte [cs:wt_next]
-        inc byte [cs:wt_next]
-        and byte [cs:wt_next], WT_MAX - 1
-        imul di, di, WT_SIZE
-        add di, wt_table
-.take:  mov [cs:wt_entry], di
-        mov [cs:di], ax
-        xor ebx, ebx                    ; (the sums of x and y, and the count)
-        xor ebp, ebp
-        xor esi, esi
-        call .scan
-        or esi, esi
-        jz .none
-        mov eax, ebx
-        cdq
-        div esi
-        mov [cs:wt_x], ax
-        mov eax, ebp
-        cdq
-        div esi
-        mov [cs:wt_y], ax
-        mov si, 0xFFFF                  ; (SI: now the nearest; BP the least |dx| + |dy| so far)
-        mov bp, si
-        mov di, [cs:wt_entry]
-        mov ax, [cs:di]
-        call .scan
-        mov di, [cs:wt_entry]           ; (kept in the entry)
-        mov ax, [cs:wt_x]
-        mov [cs:di + 2], ax
-        mov ax, [cs:wt_y]
-        mov [cs:di + 4], ax
-        mov ax, [cs:wt_kx]
-        mov [cs:di + 6], ax
-        mov ax, [cs:wt_ky]
-        mov [cs:di + 8], ax
-        jmp short .done
-.found: mov ax, [cs:di + 2]             ; (from the entry)
-        mov [cs:wt_x], ax
-        mov ax, [cs:di + 4]
-        mov [cs:wt_y], ax
-        mov ax, [cs:di + 6]
-        mov [cs:wt_kx], ax
-        mov ax, [cs:di + 8]
-        mov [cs:wt_ky], ax
-.done:  pop es
-        popad
-        clc
+        call tail_go
+        dw whirl_pick_far
         ret
-.none:  mov di, [cs:wt_entry]
-        mov word [cs:di], 0xFFFF
-        pop es
-        popad
-        stc
-        ret
-.scan:                                  ; each copy: summed (SI 32 bits: a count), else the nearest
-        les di, [OBJ_LIST]
-        mov cx, [OBJ_COUNT]
-.next:  jcxz .end
-        cmp [es:di + 6], ax
-        jne .on
-        test byte [es:di + 5], 0x20
-        jz .on
-        movzx edx, word [es:di]
-        cmp si, 0xFFFF
-        jae .near
-        add ebx, edx
-        movzx edx, word [es:di + 2]
-        add ebp, edx
-        inc esi
-        jmp short .on
-.near:  sub dx, [cs:wt_x]
-        jns .dx
-        neg dx
-.dx:    mov bx, [es:di + 2]
-        sub bx, [cs:wt_y]
-        jns .dy
-        neg bx
-.dy:    add dx, bx
-        cmp dx, bp
-        jae .on
-        mov bp, dx
-        mov dx, [es:di]
-        mov [cs:wt_kx], dx
-        mov dx, [es:di + 2]
-        mov [cs:wt_ky], dx
-.on:    add di, 8
-        dec cx
-        jmp short .next
-.end:   ret
 
 ; SWEPT_MARK: for ACID_ONCE, Whirlwind's damage on combatant [BP+6] after a failed save: its next
 ; turn taken. One yet to act this round (SWEPT_NOW) loses this round's at once; else it is marked
@@ -14003,6 +13900,7 @@ acid_round:
         pop di
         pop cx
 .marks: inc word [cs:initiative_round]
+        call aoo_mark                   ; (the squares as the round begins: AOO_OLD)
         mov byte [cs:sun_pass], 0
         call burn_pass                  ; each creature's Acid
         mov byte [cs:sun_pass], 1
@@ -17346,11 +17244,26 @@ ammo_cap:
         push ax
         mov ax, [bp - 8]
         mov [cs:ammo_real], ax
-        pop ax
         mov [bp - 8], dx
+        pop ax
         iret
 ammo_turn:
         call sf_back                    ; (a lotulis or double spear's second foe: the first back)
+        cmp byte [cs:aoo_one], 0
+        je .any
+        push es                         ; (an attack of opportunity's character: its flags 0 till
+        push bx                         ;   AOO_POST, so the attack command makes no other weapon's)
+        push ax
+        mov ax, ds
+        sub ax, TURN_FROM_DS
+        mov es, ax
+        mov bx, [bp + 0x0E]
+        add bx, bx
+        mov word [es:bx + 0x1D5], 0
+        pop ax
+        pop bx
+        pop es
+.any:
         push bx
         push bp
         mov bx, [cs:ammo_real]
@@ -17404,6 +17317,558 @@ ammo_okay:
         iret
 ammo_real dw -1                     ; (AMMO_CAP's: the round's attacks before the cut; -1 none)
 ammo_out dw -1                      ; (AMMO_TURN's: the party member whose shots were cut, attacks left)
+
+; ATTACKS OF OPPORTUNITY (always on; Player's Option: Combat & Tactics' rule, the design Daaki approved
+; 2026-11-29): a creature that walks out of an enemy's reach takes a free melee blow from it. The game
+; has a narrow free attack of its own: the walk routine (1ABAFh, thing SI's walk, called as it arrives
+; on each square) runs, with a fight on, a loop over the 48 combat slots (1ACCFh), and a slot DI on
+; another side, standing, holding the "may react" byte (3931h:231h + its creature; the overlay's
+; 348h:231h) and beside the mover strikes with the attack command (41BEh:5Ch, 58019h), its flags all
+; set first (41BEh:9Dh): its whole round's attacks, which it spends. The byte was set only by the
+; computer's turn end with the attack unused (591FEh), and cleared as a creature's turn starts
+; (5778Bh) and after the blow. Here:
+; - AOO_ROUND (5778Bh, "mov byte [es:bx+231h],0", 6 bytes: BX the creature, ES the bytes' segment): the
+;   byte is the creature's blows left until its next turn, its allowance (AOO_ALLOW: warriors and
+;   creatures with no class 3, the rest 1, + 1 per 5 levels or hit dice, the best of a multiclass's
+;   classes), and the pairs struck by it forgotten. Before its first turn of a fight a creature has
+;   none (caught flat-footed). The computer's mark (591FEh) is gone (gamepatch);
+; - AOO_TEST ("mov bx,[bp-0Ch]" on, 1AD04h, the byte's test, 16 bytes; "mov ax,3931h" before it kept,
+;   DOS relocates its word): DI strikes, back to the blow (1AD4Bh; the side's test and the distance's
+;   passed by), when it has blows left, is on another side, standing and Okay (SF_SIDE), neither
+;   helpless (HELPLESS_OF) nor Afraid, the mover's last square (its square less the step just made:
+;   its walk's +11h, [BP-1Eh] far, the way 0 north to 7 north-west; 0FFh before the first step) was
+;   beside DI and its square now isn't, and DI hasn't struck this mover since its own turn
+;   (AOO_PAIRS); a blow spent and recorded (MN_AOO), and the striker's turn's flags (37BDh:1D5h + 2 x
+;   its creature), attacks made (+181h), attack used (+1ABh) and facing (+5Bh) kept, the attacks made
+;   and used 0: so the blow is free (its own turn as it was) and a character's is one swing (AOO_ONE:
+;   AOO_SWING), a monster's its whole set. Else back to the next slot (1ADE0h);
+; - AOO_POST ("or ax,ax / jnz", 1AD81h, 4 bytes; the byte's clearing after it NOPs): what AOO_TEST kept
+;   put back.
+aoo_back   dw AOO_NEXT
+aoo_flags  dw 0                     ; (AOO_TEST's: the striker's turn as it was, for AOO_POST)
+aoo_made   db 0
+aoo_used   db 0
+aoo_facing db 0
+aoo_go     db 0
+aoo_at     dw 0                     ; (AOO_NEAR's target's square)
+aoo_one    db 0                     ; (1 while a character's blow is struck: AOO_SWING makes it one swing)
+aoo_dx     db 0, 1, 1, 1, 0, -1, -1, -1, 0, 1 ; (a step's way: its x; from +2, its y negated)
+AOO_PAIRS  equ 16
+aoo_pairs  times AOO_PAIRS dw -1    ; (the round's blows: the striker's creature, the mover's; -1 free)
+AOO_TEST_SITE equ NS_IMAGE + 133  ; 1AD04h: a slot's free attack on the mover, the rule's tests (AOO_TEST)
+AOO_POST_SITE equ NS_IMAGE + 134  ; 1AD81h: the blow's end, the striker's turn put back (AOO_POST)
+AOO_ROUND_SITE equ NS_IMAGE + 135 ; 5778Bh: a round's start, each creature's blows (AOO_ROUND)
+AOO_SWING_SITE equ NS_IMAGE + 136 ; 58C14h: the swing loop's test: a character's blow one swing (AOO_SWING)
+AOO_SHOT_SITE equ NS_IMAGE + 137  ; 1E03Ah: an attack's last test: a shot's neighbours strike first (AOO_SHOT)
+MN_AOO       equ 17               ; (+6 the mover, +8 the striker, +0Ah its blows left, +0Ch 0: a walk)
+AOO_ATTACK   equ 0x1AD4B - 0x1AD07 ; (the blow, less the address after the site's number)
+AOO_NEXT     equ 0x1ADE0 - 0x1AD07 ; (the next slot)
+REACT_FROM_DS equ DGROUP_SEG - 0x3931 ; (the game's DS less the may-react bytes' segment)
+TURN_FROM_DS equ DGROUP_SEG - 0x37BD  ; (... less the turns' segment: +1D5h flags x 2, +181h, +1ABh, +5Bh)
+AOO_CREATURES equ 42              ; (the may-react bytes, 231h-25Ah: 25Bh is the character on show)
+aoo_test:
+        pushad
+        push es
+        mov word [cs:aoo_back], AOO_NEXT
+        les bx, [bp - 0x1E]             ; (the mover's walk: +11h the step's way, 0 north to 7 north-west)
+        movzx bx, byte [es:bx + 0x11]
+        cmp bl, 7
+        ja .back                        ; (no step yet)
+        mov ax, si
+        call aoo_square                 ; (its square now, less the step: the last)
+        sub al, [cs:bx + aoo_dx]
+        add ah, [cs:bx + aoo_dx + 2]
+        mov dx, ax
+        mov ax, di
+        call aoo_square                 ; (the striker's)
+        mov cx, ax
+        call aoo_apart                  ; (the last square from the striker's)
+        cmp al, 1
+        jne .back
+        mov ax, si
+        call aoo_square
+        mov dx, cx
+        call aoo_apart                  ; (the square now from the striker's)
+        cmp al, 1
+        jbe .back
+        mov bx, [bp - 0x0C]
+        mov dx, [bp - 0x0E]
+        xor cx, cx                      ; (a walk's)
+        call aoo_may
+        jc .back
+        call aoo_keep
+        mov word [cs:aoo_back], AOO_ATTACK
+.back:  mov bp, sp
+        mov ax, [cs:aoo_back]
+        add [bp + 2 + 32], ax           ; (the INT's IP, past ES and PUSHAD's)
+        pop es
+        popad
+        iret
+; AOO_MAY: CF clear if combatant DI (its creature BX) may strike combatant SI (its creature DL) now:
+; DI has blows left, the two on other sides (SF_SIDE), DI neither helpless nor Afraid, nor has it struck
+; SI since its own turn (AOO_PAIRS, which then takes the pair); its blow spent and recorded (MN_AOO, CX
+; what drew it: 0 a walk, 1 a shot, 2 bare hands). CF set: none. DS the game's; AX, ES changed, others kept.
+aoo_may:
+        push bx
+        push cx
+        cmp bx, AOO_CREATURES
+        jae .no
+        mov ax, ds
+        sub ax, REACT_FROM_DS
+        mov es, ax
+        cmp byte [es:bx + 0x231], 0
+        je .no
+        mov ax, di
+        call sf_side
+        jc .no
+        mov cx, ax
+        mov ax, si
+        call sf_side
+        jc .no
+        cmp ax, cx
+        je .no
+        mov ax, di
+        call helpless_of
+        or al, al
+        jnz .no
+        mov ax, di
+        mov cl, AFRAID_EFFECT
+        call ns_has
+        je .no
+        pop cx
+        pop bx
+        push bx
+        push cx
+        push si
+        mov al, bl                      ; AL the striker, AH the target (creatures)
+        mov ah, dl
+        mov bx, aoo_pairs
+        mov cx, AOO_PAIRS
+        xor si, si                      ; (SI a free pair's place)
+.pair:  cmp [cs:bx], ax
+        je .taken                       ; (struck it already)
+        or si, si
+        jnz .next
+        cmp word [cs:bx], -1
+        jne .next
+        mov si, bx
+.next:  add bx, 2
+        loop .pair
+        or si, si
+        jz .taken                       ; (the pairs all taken: no more)
+        mov [cs:si], ax
+        pop si
+        pop cx
+        pop bx
+        mov ax, ds
+        sub ax, REACT_FROM_DS
+        mov es, ax
+        dec byte [es:bx + 0x231]
+        movzx ax, byte [es:bx + 0x231]
+        mov [cs:mn_frame], si
+        mov [cs:mn_frame + 2], di
+        mov [cs:mn_frame + 4], ax
+        mov [cs:mn_frame + 6], cx
+        pusha
+        mov ax, MN_AOO
+        call mn_rec
+        popa
+        clc
+        ret
+.taken: pop si
+.no:    pop cx
+        pop bx
+        stc
+        ret
+; AOO_KEEP: the striker's turn (creature BX) kept for AOO_PUT, its attacks made and used 0, so the blow
+; is free; AOO_ONE for a character (one swing: AOO_SWING). AOO_PUT puts it back. DS the game's; all kept.
+aoo_keep:
+        pushad
+        push es
+        mov ax, ds
+        sub ax, TURN_FROM_DS
+        mov es, ax
+        mov si, bx
+        add si, si
+        mov ax, [es:si + 0x1D5]
+        mov [cs:aoo_flags], ax
+        xor ax, ax
+        xchg al, [es:bx + 0x181]
+        mov [cs:aoo_made], al
+        xor ax, ax
+        xchg al, [es:bx + 0x1AB]
+        mov [cs:aoo_used], al
+        mov al, [es:bx + 0x5B]
+        mov [cs:aoo_facing], al
+        mov ax, bx
+        call creature_sheet
+        call sheet_classes
+        or eax, eax
+        setnz [cs:aoo_one]              ; (a character: one swing)
+        pop es
+        popad
+        ret
+aoo_put:
+        pushad
+        push es
+        mov ax, ds
+        sub ax, TURN_FROM_DS
+        mov es, ax
+        mov si, bx
+        add si, si
+        mov ax, [cs:aoo_flags]
+        mov [es:si + 0x1D5], ax
+        mov al, [cs:aoo_made]
+        mov [es:bx + 0x181], al
+        mov al, [cs:aoo_used]
+        mov [es:bx + 0x1AB], al
+        mov al, [cs:aoo_facing]
+        mov [es:bx + 0x5B], al
+        mov byte [cs:aoo_one], 0
+        pop es
+        popad
+        ret
+; AOO_NEAR: every enemy beside combatant AX that may (AOO_MAY, CX what drew it) strikes it, through the
+; game's own free attack's calls (the attack list built, the striker's flags set, the attack command,
+; then its "acts" test), each blow free (AOO_KEEP, AOO_PUT). CF set if AX is no longer standing and Okay
+; after. Called in a frame the overlay manager can fix up (OVR_FRAME), interrupts on. DS the game's;
+; all registers kept.
+AOO_LIST_SEG equ 0x3972 - DGROUP_SEG ; (the free attack's attack list, 3972h:0010h)
+aoo_spare dw -1                      ; (a combatant AOO_NEAR passes over: a shot's target, -1 none)
+aoo_near:
+        pushad
+        push es
+        mov si, ax
+        mov ax, ds
+        sub ax, FIGHT_FROM_DS
+        mov es, ax
+        cmp word [es:0x19], 0
+        je .done                        ; (no fight)
+        mov ax, si
+        call combatant_creature
+        jc .done
+        mov dx, ax                      ; (DL the target's creature)
+        mov ax, si
+        call aoo_square
+        mov [cs:aoo_at], ax
+        xor di, di
+.each:  cmp di, si
+        je .next
+        cmp di, [cs:aoo_spare]
+        je .next                        ; (a shot's target: it doesn't strike, PO:CT)
+        mov ax, di
+        call aoo_square
+        push dx
+        mov dx, [cs:aoo_at]
+        call aoo_apart
+        pop dx
+        cmp al, 1
+        jne .next
+        mov ax, di
+        call combatant_creature
+        jc .next
+        mov bx, ax
+        call aoo_old
+        jnc .next                       ; (a shot beside a foe there since the round began: PO:CT)
+        call aoo_may
+        jc .next
+        call aoo_keep
+        pusha                           ; (BX the striker's creature, at [BP] below for the last call)
+        push bx
+        mov ax, ds
+        add ax, AOO_LIST_SEG
+        push ax
+        push word 0x10
+        push di
+        game_far 0x1A0A - DGROUP_SEG, 0x1A2D
+        add sp, 6
+        push word 0x3FF
+        push di
+        game_far 0x41BE - DGROUP_SEG, 0x9D
+        add sp, 4
+        push word 1
+        mov ax, ds
+        add ax, AOO_LIST_SEG
+        push ax
+        push word 0x10
+        push si
+        push di
+        game_far 0x41BE - DGROUP_SEG, 0x5C
+        add sp, 10
+        mov bp, sp
+        push word [bp]                  ; (the creature, as the walk's free attack has it)
+        game_far 0x41BE - DGROUP_SEG, 0x8E
+        add sp, 4
+        popa
+        call aoo_put
+        mov ax, si
+        call sf_side
+        jc .fell
+.next:  inc di
+        cmp di, MAP_COUNT
+        jb .each
+.done:  clc
+        jmp .out
+.fell:  stc
+.out:   pop es
+        popad
+        ret
+; AOO_SHOT: "test word [es:bx+1D5h],2" (1E03Ah; 7 bytes: ES:BX the attacker's turn flags) in the attack
+; routine (1DFF2h: [BP+6] the attacker, [BP+8] the target, SI the distance), its last test before the
+; attack: the attacker's neighbours strike first (AOO_NEAR) for PO:CT's "missile combat other than at
+; the threatening creature" (a shot: SI above 1; its target doesn't strike, and a foe beside the shooter
+; since the round began neither: AOO_OLD) and its "unarmed attack against any foe except an unarmed
+; human-like creature" (AOO_UNARMED; not for a blow of opportunity itself). Fallen, its attack goes
+; (ZF: the JNZ to it not taken). The test's flags into the INT's frame.
+aoo_shot:
+        pushad
+        push es
+        test word [es:bx + 0x1D5], 2
+        jz .flags
+        mov cx, 1
+        mov ax, [bp + 8]                ; (a shot's target: shot at, it doesn't strike)
+        cmp si, 1
+        jg .go
+        cmp byte [cs:aoo_one], 0
+        jne .near                       ; (a blow of opportunity: no more for it)
+        mov ax, [bp + 6]
+        mov dx, [bp + 8]
+        call aoo_unarmed
+        jc .near                        ; (a blow beside the foe: attack as ever)
+        mov cx, 2
+        mov ax, -1
+.go:    mov [cs:aoo_spare], ax
+        call ovr_frame
+        sti
+        push bp                         ; (BP the frame's: the game's BP at [BP])
+        mov bp, [bp]
+        mov ax, [bp + 6]
+        pop bp
+        call aoo_near
+        mov word [cs:aoo_spare], -1
+        mov al, 0                       ; (ZF: fallen, no attack)
+        jc .lost
+        mov al, 1
+.lost:  mov [cs:aoo_go], al
+        pop bp
+        pop ax                          ; (OVR_BACK's: the way back as the manager left it)
+        pop dx
+        mov bx, sp
+        mov [ss:bx + 34], ax
+        mov [ss:bx + 36], dx
+        cmp byte [cs:aoo_go], 0
+        jmp .flags
+.near:  test word [es:bx + 0x1D5], 2    ; (ZF clear again: the test's own answer)
+.flags: pushf
+        pop ax
+        mov bp, sp
+        and word [bp + 2 + 32 + 4], ~AMMO_FLAGS
+        and ax, AMMO_FLAGS
+        or [bp + 2 + 32 + 4], ax
+        pop es
+        popad
+        iret
+; AOO_UNARMED: CF clear if combatant AX attacking combatant DX beside it draws blows (PO:CT): AX fights
+; bare-handed (AOO_BARE) and DX doesn't (an unarmed human-like foe: no blow). DS the game's; all kept.
+        SHARED_aoo_unarmed
+; AOO_BARE: CF clear if combatant AX is a character fighting bare-handed: one with a class but not a
+; thri-kreen (its claws), no melee weapon in its hands (its type's +0Ah 1; a bow alone, it fights hand to
+; hand with its fists: game.py's hit chances). DS the game's; all registers kept.
+aoo_bare:
+        pushad
+        push es
+        push word [cs:r_things]
+        call combatant_creature
+        jc .armed
+        mov dx, ax
+        call creature_sheet
+        cmp byte [es:bx + 0x21], 0
+        je .armed                       ; (no class: a monster, its own weapons)
+        cmp byte [es:bx + 0x18], THRI_KREEN_RACE
+        je .armed
+        mov ax, ds
+        add ax, THINGS_SEG
+        mov [cs:r_things], ax
+        imul ax, dx, 0x3A
+        mov [cs:r_creature], ax
+        mov word [cs:we_visit], .item
+        call worn_all                   ; (CF: a melee weapon in a hand)
+        jmp .out
+.armed: stc
+.out:   pop word [cs:r_things]
+        pop es
+        popad
+        ret
+.item:  mov al, [es:bx + 0x11]          ; (WORN_ALL's visit: item ES:BX)
+        cmp al, HAND_RIGHT
+        je .hand
+        cmp al, HAND_LEFT
+        jne .on
+.hand:  mov si, [es:bx + 0x0A]
+        imul si, si, 0x14
+        les bx, [ITEM_TYPES]
+        cmp byte [es:bx + si + 0x0A], 1
+        jne .on                         ; (a shield: no weapon)
+        stc
+        ret
+.on:    clc
+        ret
+; AOO_OLD: CF clear for a shot (CX 1) if the striker (creature BX) and the shooter (creature DL) were
+; beside each other as the round began (AOO_START): PO:CT's shot provokes only in the round the threat
+; first starts. Else CF set. All registers kept.
+        SHARED_aoo_old
+; AOO_MARK: for ACID_ROUND, each creature's square as the round begins (AOO_START; -1 none, and all -1
+; in a fight's first round: every threat then new). DS the game's; all registers kept.
+aoo_start times AOO_CREATURES dw -1
+aoo_mark:
+        pusha
+        push es
+        push cs
+        pop es
+        mov di, aoo_start
+        mov cx, AOO_CREATURES
+        mov ax, -1
+        cld
+        rep stosw
+        cmp word [0x55A], 0
+        jne .out                        ; (the fight's first round)
+        xor di, di
+.each:  mov ax, di
+        call combatant_creature
+        jc .next
+        cmp ax, AOO_CREATURES
+        jae .next
+        mov bx, ax
+        add bx, bx
+        mov ax, di
+        call aoo_square
+        mov [cs:bx + aoo_start], ax
+.next:  inc di
+        cmp di, MAP_COUNT
+        jb .each
+.out:   pop es
+        popa
+        ret
+; AOO_SQUARE: AX thing AX's square (AL x, AH y: its place +669Dh, +669Fh, / 16). DS the game's; others kept.
+aoo_square:
+        push bx
+        mov bx, ax
+        shl bx, 5
+        mov ax, [bx + WALL_POS + 2]
+        shr ax, 4
+        xchg al, ah
+        push dx
+        mov dx, [bx + WALL_POS]
+        shr dx, 4
+        mov al, dl
+        pop dx
+        pop bx
+        ret
+; AOO_APART: AL how many steps square AX is from square DX (the greater of the two distances). Others kept.
+aoo_apart:
+        push dx
+        sub al, dl
+        jns .x
+        neg al
+.x:     sub ah, dh
+        jns .y
+        neg ah
+.y:     cmp al, ah
+        jae .ret
+        mov al, ah
+.ret:   pop dx
+        ret
+; AOO_SWING: the swing loop's "cmp ax,[bp-8]" (58C14h; 3 bytes: AX the swings made, from the round's
+; attacks made, which AOO_TEST made 0; passed once before the first swing too): for a character's blow
+; (AOO_ONE) against 1, so it is one swing, a monster's its whole set. The flags for the JNL in the INT's
+; frame (not RETF 2: the INT cleared IF, and the swing loop left with interrupts off hung the game).
+aoo_swing:
+        push bp
+        push ax
+        cmp byte [cs:aoo_one], 0
+        je .game
+        cmp ax, 1
+        jmp short .flags
+.game:  cmp ax, [bp - 8]
+.flags: pushf                           ; (the compare's flags into the INT's frame: IRET keeps IF on)
+        pop ax
+        mov bp, sp                      ; ([BP] AX, +2 BP, +4 the INT's IP, CS, flags)
+        and word [bp + 8], ~AMMO_FLAGS
+        and ax, AMMO_FLAGS
+        or [bp + 8], ax
+        pop ax
+        pop bp
+        iret
+aoo_post:
+        push bx
+        mov bx, [bp - 0x0C]
+        call aoo_put
+        pop bx
+        iret
+aoo_round:
+        push ax
+        push cx
+        push si
+        mov ax, bx
+        call aoo_allow
+        mov [es:bx + 0x231], al
+        mov si, aoo_pairs
+        mov cx, AOO_PAIRS
+.each:  cmp [cs:si], bl
+        jne .next
+        mov word [cs:si], -1
+.next:  add si, 2
+        loop .each
+        pop si
+        pop cx
+        pop ax
+        iret
+; AOO_ALLOW: AL creature AX's blows a round: 3 for a warrior (WARRIOR_AL) or a creature with no class,
+; else 1, + 1 per 5 levels (the class's) or hit dice (its sheet's +24h), the best of its classes. DS the
+; game's; others kept.
+aoo_allow:
+        push es
+        push bx
+        push cx
+        push dx
+        push si
+        call creature_sheet
+        xor cx, cx                      ; (CL the best so far, CH a class seen)
+        xor si, si
+.each:  mov al, [es:bx + si + 0x21]
+        or al, al
+        jz .next
+        mov ch, 1
+        mov dl, 1
+        call warrior_al
+        jnc .lvl
+        mov dl, 3
+.lvl:   movzx ax, byte [es:bx + si + 0x24]
+        call .add
+.next:  inc si
+        cmp si, 3
+        jb .each
+        or ch, ch
+        jnz .done
+        mov dl, 3                       ; (no class: a monster's hit dice)
+        movzx ax, byte [es:bx + 0x24]
+        call .add
+.done:  mov al, cl
+        pop si
+        pop dx
+        pop cx
+        pop bx
+        pop es
+        ret
+.add:   push dx
+        mov dh, 5
+        div dh
+        pop dx
+        add al, dl
+        cmp al, cl
+        jbe .ret
+        mov cl, al
+.ret:   ret
 ; F10_PIN: "or ax,ax / jz 1B872h" (1B86Bh; 4 bytes: the INT, the site's number and a NOP), the F10
 ; key's last test (1B83Ah, with a fight on and a party member's turn): AX 1BF9Dh's, 0 if the member
 ; stands still, and the jump to the move taken back (the member put on the turn's first square, its
@@ -20312,11 +20777,11 @@ site_tab:
         site NS_IMAGE + 130, small_figure
         site NS_IMAGE + 131, creation_portrait
         site NS_IMAGE + 132, ms_spend
-        site NS_IMAGE + 133, site_held     ; (133 to 137 held for the attacks of opportunity's sites)
-        site NS_IMAGE + 134, site_held
-        site NS_IMAGE + 135, site_held
-        site NS_IMAGE + 136, site_held
-        site NS_IMAGE + 137, site_held
+        site AOO_TEST_SITE, aoo_test
+        site AOO_POST_SITE, aoo_post
+        site AOO_ROUND_SITE, aoo_round
+        site AOO_SWING_SITE, aoo_swing
+        site AOO_SHOT_SITE, aoo_shot
         site FORMATION_SITE, formation_site
         site FORMATION_IN_SITE, formation_in
         site FORMATION_OUT_SITE, formation_out
@@ -25141,76 +25606,8 @@ label_stamp:
 ; LABEL_PUT: label DI (the Loader's slot; SI its state) into ES, the screen, a plane at a time;
 ; AX to DX not kept
 label_put:
-        push bp
-        push di
-        mov ax, [fs:di + 4]
-        mov [cs:lp_ink], ax             ; (and LP_EDGE)
-        add di, 8                       ; (DI: the ink's mask, a row of it)
-        xor bp, bp                      ; (BP: the plane)
-.plane: mov dx, 0x3C4
-        mov cx, bp
-        mov ax, 0x0102
-        shl ah, cl
-        out dx, ax
-        mov bx, di
-        mov ax, [cs:si + LS_Y]
-        imul ax, ax, 80
-        mov [cs:lp_line], ax
-        xor dx, dx                      ; (DX: the row)
-.row:   call lp_vrow                    ; (LP_V: the ink's rows round this one)
-        mov cx, bp
-        sub cx, [cs:si + LS_X]
-        and cx, 3                       ; (CX: the label's first x in this plane)
-        push di
-        mov di, [cs:si + LS_X]
-        add di, cx
-        shr di, 2
-        add di, [cs:lp_line]
-.px:    cmp cl, [cs:si + LS_W]
-        jae .nrow
-        bt word [fs:bx], cx
-        mov al, [cs:lp_ink]
-        jc .put
-        lea eax, [ecx + 7]              ; (the edge: off the ink, next to it; LP_V's bit 8 is x 0)
-        bt word [cs:lp_v], ax
-        jc .edge
-        inc ax
-        bt word [cs:lp_v], ax
-        jc .edge
-        inc ax
-        bt word [cs:lp_v], ax
-        jnc .npx
-.edge:  mov al, [cs:lp_edge]
-.put:   cmp byte [cs:lp_clip], 0
-        je .w
-        push ax
-        mov ax, [cs:si + LS_X]
-        add ax, cx
-        cmp ax, PANEL_X0
-        jb .wp
-        mov ax, [cs:si + LS_Y]
-        add ax, dx
-        sub ax, [cs:panel_top]
-        cmp ax, [cs:panel_rows]
-        pop ax
-        jb .npx
-        jmp .w
-.wp:    pop ax
-.w:     mov [es:di], al
-.npx:   add cx, 4
-        inc di
-        jmp .px
-.nrow:  pop di
-        add bx, LBL_ROW
-        add word [cs:lp_line], 80
-        inc dx
-        cmp dl, [cs:si + LS_H]
-        jb .row
-        inc bp
-        cmp bp, 4
-        jb .plane
-        pop di
-        pop bp
+        call tail_go
+        dw label_put_far
         ret
 
 
@@ -25218,24 +25615,6 @@ label_put:
 ; label SI) or'ed with the rows above and below it that are the label's: an edge pixel is one off
 ; the ink with one of its three bits at x - 1, x, x + 1 set (LABEL_PUT), the Loader's edge exactly
 ; (labels.masks), which it no longer writes (2026-11-28: 4 x 176 bytes of the tail). Keeps all but EAX.
-lp_vrow:
-        push di
-        xor di, di
-.d:     mov eax, [fs:bx + di]
-        or dx, dx
-        jz .up                          ; (the first row: none above)
-        or eax, [fs:bx + di - LBL_ROW]
-.up:    inc dx
-        cmp dl, [cs:si + LS_H]
-        jae .down                       ; (the last: none below)
-        or eax, [fs:bx + di + LBL_ROW]
-.down:  dec dx
-        mov [cs:lp_v + 1 + di], eax
-        add di, 4
-        cmp di, LBL_ROW
-        jb .d
-        pop di
-        ret
 lp_v    times LBL_ROW + 2 db 0
 
 ; PANEL: the combat log's panel over the map, bottom right. The Loader draws it (combatlog.py:
@@ -26526,42 +26905,9 @@ KEY_SHIFT_S  equ 0x1F53
 SHOP_FRESH   equ 2
 SELL_WHO_SEG equ 0x4356 - 0x3931        ; (the game's DS less the segment of the member on show)
 sell_key:
-        cmp ax, KEY_S
-        je .s
-        cmp ax, KEY_SHIFT_S
-        jne .ret
-.s:     push ds
-        push bx
-        push ax
-        mov bx, [cs:game_ds]
-        or bx, bx
-        jz .out
-        cmp word [cs:shop_at], 0
-        je .out
-        xor ax, ax
-        mov ds, ax
-        mov ax, [0x46C]
-        sub ax, [cs:shop_at]
-        cmp ax, SHOP_FRESH
-        ja .out
-        cmp byte [cs:mk_read], 0
-        je .esc                         ; (peeked: told it is Escape, counted when read)
-        mov ds, bx
-        mov ax, [SHOP_MERCHANT]
-        mov [cs:sell_merchant], ax
-        sub bx, SELL_WHO_SEG
-        mov ds, bx
-        mov ax, [0x25B]
-        mov [cs:sell_member], ax
-        inc word [cs:sell_seq]
-        mov word [cs:shop_at], 0        ; (shut: the next S is a key of the game's)
-.esc:   pop ax
-        mov ax, KEY_ESCAPE
-        push ax
-.out:   pop ax
-        pop bx
-        pop ds
-.ret:   ret
+        call tail_go
+        dw sell_key_far
+        ret
 
 ; TARGET_CLICK: (in PROBE_SCROLL, DS = the game's) Enter on the chosen enemy: a left click at its feet
 target_click:
@@ -26753,58 +27099,9 @@ probe_item_box:
 ; type, ES:BX its type's record) if it casts a spell with charges, else 0. Not for scenery (doors,
 ; walls: their +0Eh and +0Fh hold something else). DS the game's; others kept.
 ib_charges:
-        xor dx, dx
-        cmp si, TYPE_FRUIT
-        je .ret
-        push ax
-        push bx
-        push es
-        mov al, [es:bx + 8]
-        and al, TYPE_SCENERY
-        cmp al, TYPE_SCENERY
-        je .none
-        les bx, [0x165D]                ; (the items, 15h bytes each)
-        imul ax, [bp + 6], 0x15
-        add bx, ax
-        mov al, [es:bx + ITEM_SPELL]
-        or al, al
-        jz .none
-        cmp al, ITEM_SPECIAL
-        jae .none
-        movzx ax, byte [es:bx + ITEM_CHARGES]
-        or ax, ax
-        jz .none
-        mov bl, 10                      ; (up to 255: three digits at most)
-        mov dx, ib_charges_num
-        push di
-        mov di, dx
-        div bl                          ; AL tens and hundreds, AH ones
-        mov dh, ah
-        xor ah, ah
-        div bl                          ; AL hundreds, AH tens
-        or al, al
-        jz .tens
-        add al, '0'
-        mov [cs:di], al
-        inc di
-        jmp .tens_always
-.tens:  or ah, ah
-        jz .ones
-.tens_always:
-        add ah, '0'
-        mov [cs:di], ah
-        inc di
-.ones:  add dh, '0'
-        mov [cs:di], dh
-        mov byte [cs:di + 1], 0
-        pop di
-        mov dx, ib_charges_text
-        jmp .out
-.none:  xor dx, dx
-.out:   pop es
-        pop bx
-        pop ax
-.ret:   ret
+        call tail_go
+        dw ib_charges_far
+        ret
 
 ; FINE_HIT: AX 1 if the weapon of PROBE_ATTACKS' attack (its item, [BP+12h]) is a Fine Bow (named
 ; FINE_BOW_NAME: the Spellarcher's starting bow, The Complete Fighter's Handbook's fine quality),
@@ -28051,6 +28348,7 @@ tail_start:
 lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's +1838)
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
+sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
 ticks      times TICK_SLOTS * TICK_SIZE db 0 ; (PROBE_TICK's, the Loader's to read: the header's +356)
 look_full  times LOOK_FULL_SIZE db 0 ; (LOOK_FULL_OFF's: the whole description, PROBE_UNLOOK's; SHOW_TAIL)
 ; SEG_MOVE's two tables of the game's: the stack's 60h bytes then the monster kinds', and the pictures'
@@ -28347,8 +28645,6 @@ feet_far:
 
 ; TINT_FAR: TINT_PASS's work (from TAIL_CALL: GS DSCLOG's segment, FS the far block).
 tint_far:
-        mov byte [gs:r_kind], 3         ; (lightened four times)
-        mov word [gs:r_tab], FAR_LIGHT
         xor di, di                      ; the row
 .row:   mov ax, gs
         sub ax, 0x10
@@ -28368,11 +28664,14 @@ tint_far:
         mov bx, di
         shl bx, 2
         mov edx, [bx + SQ_MAP + 2]      ; the row's bits
+        mov ecx, [cs:bx + sq_aoo]       ; ... and those of them that draw a blow (SQ_AOO: red)
         movzx si, byte [SQ_MAP]
         shl si, 4
         add si, 8
         sub si, [gs:cam_x]              ; the middle of the row's first square
-.col:   shr edx, 1
+.col:   shr ecx, 1
+        setc bl                         ; (BL 1: this square's mark red)
+        shr edx, 1
         jnc .next
         lea ax, [si + SQ_REACH]
         cmp ax, [gs:clip_x0]
@@ -28381,7 +28680,13 @@ tint_far:
         cmp ax, [gs:clip_x1]
         jg .next
         mov [gs:r_fx], si
-        pusha                           ; (EDX's upper half is kept: RING_POINTS is 16-bit code)
+        mov byte [gs:r_kind], 3         ; (lightened four times, or reddened twice: SQ_AOO)
+        mov word [gs:r_tab], FAR_LIGHT
+        or bl, bl
+        jz .light
+        mov byte [gs:r_kind], 1
+        mov word [gs:r_tab], FAR_RED
+.light: pushad
         mov si, sq_dots
         mov cx, SQ_DOTS
         push cs                         ; (RING_POINTS, in DSCLOG's segment: RING_POINTS_FAR)
@@ -28389,7 +28694,7 @@ tint_far:
         push gs
         push word ring_points_far
         retf
-.back:  popa
+.back:  popad
 .next:  add si, 16
         or edx, edx
         jnz .col
@@ -28972,6 +29277,293 @@ scr_from dd SCR_PLANE                   ; (back: from the block to the screen)
          dd 0
          dw 0
          dd 0xA0000000
+whirl_pick_far:                   ; (WHIRL_PICK, through TAIL_GO)
+        pushad
+        push es
+        mov ax, bx
+        sub ax, MAP_THINGS
+        shr ax, 5
+        mov di, wt_table
+.find:  cmp [gs:di], ax
+        je .found
+        add di, WT_SIZE
+        cmp di, wt_table + WT_MAX * WT_SIZE
+        jb .find
+        mov di, wt_table
+.free:  cmp word [gs:di], 0xFFFF
+        je .take
+        add di, WT_SIZE
+        cmp di, wt_table + WT_MAX * WT_SIZE
+        jb .free
+        movzx di, byte [gs:wt_next]
+        inc byte [gs:wt_next]
+        and byte [gs:wt_next], WT_MAX - 1
+        imul di, di, WT_SIZE
+        add di, wt_table
+.take:  mov [gs:wt_entry], di
+        mov [gs:di], ax
+        xor ebx, ebx                    ; (the sums of x and y, and the count)
+        xor ebp, ebp
+        xor esi, esi
+        call .scan
+        or esi, esi
+        jz .none
+        mov eax, ebx
+        cdq
+        div esi
+        mov [gs:wt_x], ax
+        mov eax, ebp
+        cdq
+        div esi
+        mov [gs:wt_y], ax
+        mov si, 0xFFFF                  ; (SI: now the nearest; BP the least |dx| + |dy| so far)
+        mov bp, si
+        mov di, [gs:wt_entry]
+        mov ax, [gs:di]
+        call .scan
+        mov di, [gs:wt_entry]           ; (kept in the entry)
+        mov ax, [gs:wt_x]
+        mov [gs:di + 2], ax
+        mov ax, [gs:wt_y]
+        mov [gs:di + 4], ax
+        mov ax, [gs:wt_kx]
+        mov [gs:di + 6], ax
+        mov ax, [gs:wt_ky]
+        mov [gs:di + 8], ax
+        jmp short .done
+.found: mov ax, [gs:di + 2]             ; (from the entry)
+        mov [gs:wt_x], ax
+        mov ax, [gs:di + 4]
+        mov [gs:wt_y], ax
+        mov ax, [gs:di + 6]
+        mov [gs:wt_kx], ax
+        mov ax, [gs:di + 8]
+        mov [gs:wt_ky], ax
+.done:  pop es
+        popad
+        clc
+        retf
+.none:  mov di, [gs:wt_entry]
+        mov word [gs:di], 0xFFFF
+        pop es
+        popad
+        stc
+        retf
+.scan:                                  ; each copy: summed (SI 32 bits: a count), else the nearest
+        les di, [OBJ_LIST]
+        mov cx, [OBJ_COUNT]
+.next:  jcxz .end
+        cmp [es:di + 6], ax
+        jne .on
+        test byte [es:di + 5], 0x20
+        jz .on
+        movzx edx, word [es:di]
+        cmp si, 0xFFFF
+        jae .near
+        add ebx, edx
+        movzx edx, word [es:di + 2]
+        add ebp, edx
+        inc esi
+        jmp short .on
+.near:  sub dx, [gs:wt_x]
+        jns .dx
+        neg dx
+.dx:    mov bx, [es:di + 2]
+        sub bx, [gs:wt_y]
+        jns .dy
+        neg bx
+.dy:    add dx, bx
+        cmp dx, bp
+        jae .on
+        mov bp, dx
+        mov dx, [es:di]
+        mov [gs:wt_kx], dx
+        mov dx, [es:di + 2]
+        mov [gs:wt_ky], dx
+.on:    add di, 8
+        dec cx
+        jmp short .next
+.end:   ret
+ib_charges_far:                   ; (IB_CHARGES, through TAIL_GO)
+        xor dx, dx
+        cmp si, TYPE_FRUIT
+        je .ret
+        push ax
+        push bx
+        push es
+        mov al, [es:bx + 8]
+        and al, TYPE_SCENERY
+        cmp al, TYPE_SCENERY
+        je .none
+        les bx, [0x165D]                ; (the items, 15h bytes each)
+        imul ax, [bp + 6], 0x15
+        add bx, ax
+        mov al, [es:bx + ITEM_SPELL]
+        or al, al
+        jz .none
+        cmp al, ITEM_SPECIAL
+        jae .none
+        movzx ax, byte [es:bx + ITEM_CHARGES]
+        or ax, ax
+        jz .none
+        mov bl, 10                      ; (up to 255: three digits at most)
+        mov dx, ib_charges_num
+        push di
+        mov di, dx
+        div bl                          ; AL tens and hundreds, AH ones
+        mov dh, ah
+        xor ah, ah
+        div bl                          ; AL hundreds, AH tens
+        or al, al
+        jz .tens
+        add al, '0'
+        mov [gs:di], al
+        inc di
+        jmp .tens_always
+.tens:  or ah, ah
+        jz .ones
+.tens_always:
+        add ah, '0'
+        mov [gs:di], ah
+        inc di
+.ones:  add dh, '0'
+        mov [gs:di], dh
+        mov byte [gs:di + 1], 0
+        pop di
+        mov dx, ib_charges_text
+        jmp .out
+.none:  xor dx, dx
+.out:   pop es
+        pop bx
+        pop ax
+.ret:   retf
+sell_key_far:                   ; (SELL_KEY, through TAIL_GO)
+        cmp ax, KEY_S
+        je .s
+        cmp ax, KEY_SHIFT_S
+        jne .ret
+.s:     push ds
+        push bx
+        push ax
+        mov bx, [gs:game_ds]
+        or bx, bx
+        jz .out
+        cmp word [gs:shop_at], 0
+        je .out
+        xor ax, ax
+        mov ds, ax
+        mov ax, [0x46C]
+        sub ax, [gs:shop_at]
+        cmp ax, SHOP_FRESH
+        ja .out
+        cmp byte [gs:mk_read], 0
+        je .esc                         ; (peeked: told it is Escape, counted when read)
+        mov ds, bx
+        mov ax, [SHOP_MERCHANT]
+        mov [gs:sell_merchant], ax
+        sub bx, SELL_WHO_SEG
+        mov ds, bx
+        mov ax, [0x25B]
+        mov [gs:sell_member], ax
+        inc word [gs:sell_seq]
+        mov word [gs:shop_at], 0        ; (shut: the next S is a key of the game's)
+.esc:   pop ax
+        mov ax, KEY_ESCAPE
+        push ax
+.out:   pop ax
+        pop bx
+        pop ds
+.ret:   retf
+label_put_far:                    ; (LABEL_PUT, through TAIL_GO)
+        push bp
+        push di
+        mov ax, [fs:di + 4]
+        mov [gs:lp_ink], ax             ; (and LP_EDGE)
+        add di, 8                       ; (DI: the ink's mask, a row of it)
+        xor bp, bp                      ; (BP: the plane)
+.plane: mov dx, 0x3C4
+        mov cx, bp
+        mov ax, 0x0102
+        shl ah, cl
+        out dx, ax
+        mov bx, di
+        mov ax, [gs:si + LS_Y]
+        imul ax, ax, 80
+        mov [gs:lp_line], ax
+        xor dx, dx                      ; (DX: the row)
+.row:   call lp_vrow_t                    ; (LP_V: the ink's rows round this one)
+        mov cx, bp
+        sub cx, [gs:si + LS_X]
+        and cx, 3                       ; (CX: the label's first x in this plane)
+        push di
+        mov di, [gs:si + LS_X]
+        add di, cx
+        shr di, 2
+        add di, [gs:lp_line]
+.px:    cmp cl, [gs:si + LS_W]
+        jae .nrow
+        bt word [fs:bx], cx
+        mov al, [gs:lp_ink]
+        jc .put
+        lea eax, [ecx + 7]              ; (the edge: off the ink, next to it; LP_V's bit 8 is x 0)
+        bt word [gs:lp_v], ax
+        jc .edge
+        inc ax
+        bt word [gs:lp_v], ax
+        jc .edge
+        inc ax
+        bt word [gs:lp_v], ax
+        jnc .npx
+.edge:  mov al, [gs:lp_edge]
+.put:   cmp byte [gs:lp_clip], 0
+        je .w
+        push ax
+        mov ax, [gs:si + LS_X]
+        add ax, cx
+        cmp ax, PANEL_X0
+        jb .wp
+        mov ax, [gs:si + LS_Y]
+        add ax, dx
+        sub ax, [gs:panel_top]
+        cmp ax, [gs:panel_rows]
+        pop ax
+        jb .npx
+        jmp .w
+.wp:    pop ax
+.w:     mov [es:di], al
+.npx:   add cx, 4
+        inc di
+        jmp .px
+.nrow:  pop di
+        add bx, LBL_ROW
+        add word [gs:lp_line], 80
+        inc dx
+        cmp dl, [gs:si + LS_H]
+        jb .row
+        inc bp
+        cmp bp, 4
+        jb .plane
+        pop di
+        pop bp
+        retf
+lp_vrow_t:                        ; (LP_VROW, the tail's: LABEL_PUT_FAR's)
+        push di
+        xor di, di
+.d:     mov eax, [fs:bx + di]
+        or dx, dx
+        jz .up                          ; (the first row: none above)
+        or eax, [fs:bx + di - LBL_ROW]
+.up:    inc dx
+        cmp dl, [gs:si + LS_H]
+        jae .down                       ; (the last: none below)
+        or eax, [fs:bx + di + LBL_ROW]
+.down:  dec dx
+        mov [gs:lp_v + 1 + di], eax
+        add di, 4
+        cmp di, LBL_ROW
+        jb .d
+        pop di
+        ret
         align 16, db 0          ; (KEPT_PARAS counts whole paragraphs)
 tail_end:
 TAIL_BYTES equ tail_end - tail_start

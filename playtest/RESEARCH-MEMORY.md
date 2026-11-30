@@ -117,6 +117,11 @@ raised before stopping.
 
 ### Items in memory
 
+- **A character made bare-handed for a test** (logs/2026-11-29-attacks-of-opportunity.md): the game's attack
+  list is built from the creature's held list (+0Ah), not the slot byte, so a hand weapon's slot set to 255
+  alone leaves the swings with the weapon (enough to test a rule that reads the slots, as `AOO_BARE` does).
+  In Shattered Lands the held list's thing set to 9999 as well makes the attack a punch (not yet tried in
+  Wake of the Ravager). Put both back before anything else (never save).
 - **An item turned into another in memory** (a whole record but its link +4, flags +10h and slot
   +11h, so the price comes with it) shows in its box once the portrait is switched away and back.
   `setitem.py ITEM obj=N` takes object N's own item record (Tanelyv's chest piece: `obj=2004`),

@@ -36,7 +36,7 @@ they differ. In the order of [the guide's checklist](playtest/PLAYTESTING.md#2-t
    dosbox` and `pgrep -x Xvfb`, restart what is gone (a lost Xvfb by hand: `setsid nohup Xvfb :55
    -screen 0 1024x768x24 &`) and reload.
 2. **`sh start.sh`** starts Xvfb, DOSBox with the Loader's patched game and the dice log
-   (`$PLAYTEST_WORK/dice.txt`).
+   (`$PLAYTEST_WORK/dice.txt`); it does not assemble the helpers: run nasm after an `.asm` change.
 3. **`sh loadsave.sh NAME`** (it runs start.sh itself) loads a save from `playtest/saves/`
    (`pens-after-arena` the usual start, `fountain-user` for a fight, spell or rule test;
    `saves/README.md` lists them).

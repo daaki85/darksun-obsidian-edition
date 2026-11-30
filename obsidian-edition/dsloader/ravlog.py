@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravspells, ring, rings, \
     gff, shadows, sizes, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
@@ -682,6 +682,8 @@ class RavGhosts(ghost.Ghosts):
 
 DUST_LIGHTER = 0.2  # (and less toward white than SL's 0.45, which made it near white there: a step up its ramp)
 RAV_FIGHT_KEYS = {
+    aoo: {"TSR_AOO_PAIRS_OFF": 2030, "TSR_SQ_AOO_OFF": 2032, "PAIRS_IN_TAIL": True, "REACT_SEG": 0x3E71,
+          "REACT_OFF": 0xB1A, "POSITIONS": RAV_POSITIONS, "POSITION_SIZE": RAV_POSITION_SIZE},
     squares: {"TSR_SQUARES_ON": FK_SQUARES_ON, "TSR_LIGHT": FK_LIGHT, "WALK_MAP": 0x0538, "POINTS_SEG": 0x3C4F,
               "POINTS_OFF": 0x22E, "FLAGS_OFF": 0x1D8, "POSITIONS": RAV_POSITIONS, "POSITION_SIZE": RAV_POSITION_SIZE,
               "LIGHT_FIRST": 32, "LIGHT_LAST": 255, "LIGHT_LEAST": DUST_LEAST,
@@ -1839,12 +1841,15 @@ class RavDiceLog(dicelog.DiceLog):
         return self.tsr_hdr is not None and self.guest.read(self.tsr_hdr + rings.TSR_RING_TAB, 2) != b"\0\0"
 
     def _squares_ranges(self) -> List[Tuple[int, int]]:
-        """What squares.Squares writes: SQUARES_ON, VIEW_REDRAW, SQ_MAP in DSCLOG2's PSP and LIGHT in its far block."""
+        """What squares.Squares writes: SQUARES_ON, VIEW_REDRAW, SQ_MAP in DSCLOG2's PSP, LIGHT in its far block and
+        SQ_AOO in its tail."""
         hdr = self.tsr_hdr
         far, = struct.unpack("<H", self.guest.read(hdr + rings.TSR_FAR_SEG, 2))
         light, = struct.unpack("<H", self.guest.read(hdr + FK_LIGHT, 2))
-        return [(hdr + FK_VIEW_REDRAW, 2), (hdr + FK_SQUARES_ON, 2),
-                (hdr - squares.PSP_BYTES + squares.SQ_MAP_PSP, squares.MAP_BYTES), (far * 16 + light, 256)]
+        out = [(hdr + FK_VIEW_REDRAW, 2), (hdr + FK_SQUARES_ON, 2),
+               (hdr - squares.PSP_BYTES + squares.SQ_MAP_PSP, squares.MAP_BYTES), (far * 16 + light, 256)]
+        red = aoo.sq_aoo_at(self.guest, hdr)  # (the threatened squares: SQ_AOO, in its tail)
+        return out + [(red, squares.MAP_BYTES - 2)] if red else out
 
     def _dac_changes(self) -> int:
         """DSCLOG2's count of the palette's changes (DAC_TICK's): LIGHT made again when it counts (SL's

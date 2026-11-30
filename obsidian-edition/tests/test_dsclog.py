@@ -179,7 +179,7 @@ class StubTests(unittest.TestCase):
                                     (r.UC_X86_REG_SS, SS), (r.UC_X86_REG_SP, 0x800),
                                     (r.UC_X86_REG_BP, BP), (r.UC_X86_REG_DI, combatant)):
                 mu.reg_write(register, value)
-            mu.emu_start(start, start + len(instructions), count=10000)
+            mu.emu_start(start, start + len(instructions), count=100000)  # (AOO_MARK looks at every thing as a round starts)
             self.assertEqual(mu.reg_read(r.UC_X86_REG_IP), 0x10 + len(instructions))
             self.assertEqual(mu.reg_read(r.UC_X86_REG_DI), combatant)
             e = Entry.parse(bytes(mu.mem_read(ring + slot * Entry.SIZE, Entry.SIZE)))

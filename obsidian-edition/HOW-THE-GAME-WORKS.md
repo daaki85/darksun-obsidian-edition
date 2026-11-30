@@ -134,7 +134,8 @@ From the game's code, and walked in the game square by square
   only the square stepped into to be free, so corners are cut, between two
   figures too.
 - **Enemies don't hold a walker.** Walking past one costs nothing more and
-  stops nothing; there are no free blows at someone walking away. A click on an
+  stops nothing; there are no free blows at someone walking away (the mod adds them:
+  [attacks of opportunity](FEATURES.md#attacks-of-opportunity)). A click on an
   enemy's figure walks up to it and attacks.
 - **F10 takes the move back**: on a party member's turn it puts the member
   where its turn began, with the points it had. It works while some movement

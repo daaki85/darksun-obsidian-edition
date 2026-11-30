@@ -24,6 +24,7 @@
 - [Lotulis, double spear and trikal](#lotulis-double-spear-and-trikal)
 - [Creature size](#creature-size)
 - [Held targets](#held-targets)
+- [Attacks of opportunity](#attacks-of-opportunity)
 - [Staff sling stinkpots](#staff-sling-stinkpots)
 - [Polearm reach](#polearm-reach)
 - [Rings and cloaks of protection](#rings-and-cloaks-of-protection)
@@ -844,6 +845,42 @@ target's state at the roll at +188 (8000h, plus 1 Paralyzed or 2 Out Cold), read
 line is written still reads right (an older DSCLOG's entries fall back to `GameData.helpless`).
 The attack's line says HIT, with `Paralyzed: hit
 automatically, for normal damage (AD&D's held target)` under it, and the damage line has no x2.
+
+## Attacks of opportunity
+
+([In the features page](FEATURES.md#attacks-of-opportunity).) Player's Option: Combat & Tactics' threatened
+squares (approved by Daaki 2026-11-29: no switch; a character's blow one swing, a monster's its set; shots and
+unarmed attacks provoke, casting not; rangers as warriors; reach one square). Both helpers' code is under their
+`ATTACKS OF OPPORTUNITY` comment, which gives every site's address and bytes.
+
+The game's way: the walk routine (SL 1ABAFh, the sequel 1E5C3h) has a free attack for each slot whose may-react
+byte (SL `(load + 3931h) * 16 + 231h + creature`, the sequel 3E71h:0B1Ah) is set, when the walker **arrives**
+beside it; nothing sets the byte in Shattered Lands, and the blow spent the striker's whole coming turn.
+
+The mod's rule:
+- **The byte** is filled as each creature's turn starts (`AOO_ROUND`): `AOO_ALLOW`'s blows until its next turn
+  (3 for a warrior or a creature with no class, else 1, + 1 per 5 levels or hit dice, the best class), and the
+  pairs it struck (`AOO_PAIRS`: striker's creature, mover's) forgotten.
+- **A step** (`AOO_TEST`, at the free attack's distance test): the blow when the mover's last square (its
+  square less the step just made, the walk's +11h) was beside the slot and its square now isn't, and the slot
+  may strike (`AOO_MAY`: a blow left, other sides, not helpless or Afraid, the pair not struck yet). The
+  striker's turn flags, attacks made and used and facing are kept (`AOO_KEEP`) and put back after
+  (`AOO_POST`), so the blow is free; `AOO_ONE` makes a character's blow one swing (SL `AOO_SWING` at the swing
+  loop's test, the sequel the loop's `SF_SITE`).
+- **A shot or an unarmed attack** (`AOO_SHOT`, the attack routine's last test before the attack: SL 18C3Ah,
+  the sequel 1BD3Eh): for a distance above 1, each enemy beside the attacker but its target strikes first
+  (`AOO_NEAR`, through the game's own free attack's calls), except one beside it when the round began
+  (`AOO_MARK` keeps each creature's square at each round's start in `AOO_START`, from `ACID_ROUND`; all -1 in
+  a fight's first round; `AOO_OLD` tests the pair). For a blow beside the target, `AOO_UNARMED`: the attacker
+  a character (a class), not a thri-kreen, with no melee weapon (type class 1) in either hand (`AOO_BARE`),
+  and the target not the same: each enemy beside it strikes. Never for a blow of opportunity itself
+  (`AOO_ONE`). The attacker felled, its attack is lost (ZF for the game's JNZ).
+- **The threatened squares** (`aoo.py`): the Loader works out the same rule for each square in reach (the
+  game's route, diagonal steps first) and writes `SQ_AOO`, a bit a square in `SQ_MAP`'s layout, which the
+  squares' drawing (SL `TINT_FAR`, the sequel `SQUARES_T`) marks red; `aoo.Count` puts the count over the
+  member in the hover label's slot. The dice log's line is `MN_AOO` (+0Ch: 0 a walk, 1 a shot, 2 bare hands).
+- **The computer's creatures** were measured, not taught (Daaki's choice): in two fights none walked out of a
+  party member's reach; the game's own targeting already goes for a foe in reach when its target is out of it.
 
 ## Staff sling stinkpots
 

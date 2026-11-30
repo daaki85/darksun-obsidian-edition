@@ -2114,6 +2114,17 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(say(dicelog.MANUAL_BAY, 0, 0x29, 0, 0),
                          ["    Mountain Stalker can't touch Dag: Protection from Evil keeps an intellect devourer at bay"])
 
+    def test_attack_of_opportunity_line(self):
+        """A walk out of an enemy's reach, its blow (KIND_MANUAL 17: the mover, the striker, the blows left)."""
+        log = self.make()
+        say = lambda *frame: log.describe(entry(dicelog.MANUAL_AOO, frame=words(0, 0, *frame), kind=dicelog.KIND_MANUAL))
+        self.assertEqual(say(0, 0x29, 2, 0),
+                         ["Dag walks out of Mountain Stalker's reach: an attack of opportunity (2 more this round)"])
+        self.assertTrue(say(0, 0x29, 0, 0)[0].endswith("(no more this round)"))
+        self.assertEqual(say(0, 0x29, 1, 1), ["Dag shoots in Mountain Stalker's reach: an attack of opportunity (1 more this round)"])
+        self.assertEqual(say(0, 0x29, 0, 2),
+                         ["Dag fights bare-handed in Mountain Stalker's reach: an attack of opportunity (no more this round)"])
+
     def test_second_head_damage(self):
         """The double spear's hit on the second foe shows SF_LESS's 1 less; the lotulis' none, nor a hit
         on another foe."""
