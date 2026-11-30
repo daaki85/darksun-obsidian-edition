@@ -87,6 +87,44 @@ on the left, the program on the right, in `logs/img/2026-11-30-templar/`.
   the program's window at 0,0 sends DOSBox's load clicks into the program: start the program after DOSBox, or move
   one window first.
 
+## Follow-ups, the same night
+
+- **The dark grey party after a load is the bare figure, not a fault**: the sequel's party pictures are Shattered
+  Lands' figures with room for an outfit (`ravdress.copy_chunks`), and the outfits are drawn by the Loader's
+  running helper (`ravlog._dress_pass`, four times a second). `ravload.sh` starts the game without it, so the party
+  shows the bare figures; the program had `ravdice.py` attached and was dressed. A player always has the helper.
+- **The party "inside" the table** (the user's question): the game layers a figure and a piece of furniture by
+  their feet's height on screen, the table's feet at its front edge; a member beside the table's left end, a little
+  further back, is drawn behind it and loses half its body. The same in DOSBox and the program, and SSI's own: the
+  user chose to leave the stock layering (2026-11-30).
+- **Kalaobuta's fight never starts after a fresh load of a save made before the portal** (an SSI bug, the stock
+  game the same): from "oberhan done" loaded at the title menu (the mod three times, the stock game in
+  `$WORK/ravstock` with `python -m dsloader.ravager narrow` once), the portal's Yes moves the party into the meeting
+  room (feet about 1368-1416, 104-120) but the view stays at x 1632 (only its y moves), the talk plays over the old
+  room, the Draxans walk out (their things FFh after), Kalaobuta walks up beside the party, and nothing more: no
+  fight, map clicks answer NO PATH FROM HERE, and the arrows don't take the view west. Writing the view (DS:1408h)
+  and opening and closing the menu shows the room, but she still doesn't attack. The save holds the Draxans and
+  Kalaobuta (SAVE 1, the things table, 320 x 37 bytes). In the first play (no load since before the Aurumvorax) the
+  view went to x 1256 and the fight began at once. The portal (GPL 300 at 829: `20 [1120, 24]`) sets no view of its
+  own; Tyr's MAS 50 sets the whole map as the view's bounds at a load (`34 [33, .., 0, 128098]`); DS:13FAh is 1
+  (the party in four figures) in these saves. Not found yet: what keeps the view at 1632 and what her script
+  (GPL 23 place 33, attached by GPL 299) waits for. In the stock game, with the view written to 1232 and the menu
+  opened and closed, the room showed; a sword click on Kalaobuta then put the party back into one figure (things 0,
+  1 and 3 parked at 2112,1632, the leader at 1400,104), started no fight, and the view snapped back to 1632. DS:140Ch
+  holds 50 (the region), 140Eh 1192 and 1410h 1496 in this state.
+- **The charm** (first play only, `aur-dice.txt`): "Thy'rokh gives Controlled to Kalaobuta", then at once
+  "Controlled ends on Kalaobuta" and "Fight over: 1 round, 0 kills"; she left the map with her Spellbook of Pebble to
+  Boulder (the sequel's only one, the walkthrough's list), the Toothed Club +2, the fruit and her 8000 XP; the note
+  stayed, so the story goes on. Whether the stock game does the same is not yet seen: the fight can't be reached
+  from a fresh load (above).
+
+- **The Web on the program**: its dice log has Ar'Anda's Web (cast under Computer Control; the cast itself has no
+  line) holding Kalaobuta and the party, and three more saves against it in the fight's last round, before "Fight
+  over": the Web is a spell left on the ground (DICE-LOG.md), so its pictures staying after the fight may be the
+  game's own. Not yet compared with DOSBox: a fresh load of `ravager-aurumvorax` in DOSBox (the mod) opened the door
+  with the key (the second click on it; the pointer kept the key until a right-click) and the Aurumvorax came out
+  to 1784,224, but no fight began in two minutes and the sword showed barred on it.
+
 ## Water
 
 No water, jugs or waterskins in the Templar Quarter's rooms seen this leg.
