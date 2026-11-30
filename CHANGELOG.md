@@ -59,7 +59,7 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Changed: a halfling's +1 to hit is the sling's and the staff sling's alone, in both games** (branch
+**Changed: a halfling's +1 to hit is the sling's and the staff sling's alone, in both games** (#470, branch
 `claude/halfling-sling-only`; the user's rule, 2026-11-30). #395's fix gave it for any thrown weapon and any
 that shoots without ammunition (the chatkcha, javelins and darts; in the sequel the net, the Spirit Hammer and the
 Rainbow as well), and by the first such weapon the game's finder met, not the one the attack was made with. The
