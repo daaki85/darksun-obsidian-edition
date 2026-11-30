@@ -1,5 +1,15 @@
 # Talk face study · Kael
 
+## Open eyes at dialogue size
+
+The revised eyes have a two-row iris, a dark pupil, and a pale sclera on each side. The lower irises use the muted violet from Kael’s stock portrait.
+
+![Previous and revised eyes at 1× and 4×](img/2026-11-30-talk-faces/kael-eyes.png)
+
+![Revised Kael in the opening dialogue](img/2026-11-30-talk-faces/kael-eyes-in-game.png)
+
+## Previous likeness study
+
 Kael’s stock PORT 54 supplied the proportions and expression for this revision. The lowered eyelids sit below a lighter brow, the lip line is shorter, and the jaw tapers sooner on the shadowed side. Only Kael is enabled.
 
 ![Stock face and painted face at 1× and 4×](img/2026-11-30-talk-faces/kael-likeness.png)
