@@ -47,3 +47,22 @@ The game, the dice logs and the watchdog were ended by pid; nothing was saved.
 - **The Roost on the program**: the same clicks and keys as DOSBox (logs/2026-11-30-ranger-rest-cures.md); `Up 4`
   left the leader at 1968,1332, a square above DOSBox's, and the ring's right edge at game 278,125 took the look.
 - **Water**: nothing new (no new area).
+
+## Again after #469 and #470 (06:40 to 07:10 UTC)
+
+The mod at obsidian-edition ba1e1a36 (the halfling's +1 for slings only, Kalaobuta's script): the helpers
+unchanged (DSCLOG 32c3721f, DSCLOG2 22c15c3d), the program rebuilt for the new game patches; both games converged
+clean in one round (recompiled `claude/recompiled-sling-rest`).
+
+- Shattered Lands, `fountain-user`: the ambush fought out (`fightout.sh 120`, DONE after 12), no missed code.
+  Reloaded, the speech clicked away, on Seneca's turn (the party's halfling, her Leather Sling) `pointer.py
+  attack` and a click 10 above the Templar's feet (`shotinfo.py 3`: screen 240,144, 80 pixels off): "Seneca attacks
+  Templar with Leather Sling (1d4) ... THAC0 19, +1 halfling, +4 DEX = 14", a hit for 4. As in DOSBox
+  (logs/2026-11-30-halfling-sling.md).
+- Shattered Lands, `rest-no-call-user`, Cromwell at 5: the druid's two Cure Serious Wounds, then the night; no
+  missed code.
+- The sequel, `ravager-after-ambush`: Tyr's thieves fought out (`ravfight.py tabfight`, 4 rounds, 4 kills).
+  `ravager-roost`, Thy'rokh at 5: the druid's cures at the ring; no missed code.
+- **Learned**: on the program the talk with Reyhan opened only when `ravload_recomp.sh` had settled for ten
+  seconds before the two right-clicks; at six the clicks and keys went elsewhere (a USE screen opened, the room
+  stayed unrented and `ravroute.py` said NO ROUTE). Grab the window before pressing 1.
