@@ -266,6 +266,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   as DSCLOG2 waits (0.04 s), where DOSBox's USE screen keeps it 0.18 s more. Timing tools for it: `ravmsgtime.py`
   (rav.pid pointed at the program's pid, `BBOX=65,112,255,142` for its 320x240 window at 0,0).
 - **`ravroute.py TX TY`** walks the sequel's leader over any distance by the live walk grid (press 6 first).
+- **A look click on the program** (2026-11-30, logs/2026-11-30-ravager-templar-quarter.md): focus its window first,
+  and aim at the middle of the figure's drawn body (Oberhan: his thing's top-left + 22, 17); at the top-left the
+  click found nothing. `ravload.sh` run while the program's window sits at 0,0 sends DOSBox's load clicks into the
+  program (its party walked off): start the program after DOSBox, or move a window first.
 - **Helper code only the Loader reaches needs a run with the Loader attached** (2026-11-29,
   logs/2026-11-29-recompiled-sewers.md): darksun-recompiled's converge run plays headless, without the
   Loader, so a load of a save on the program with the dice log attached can stop on "no function at
