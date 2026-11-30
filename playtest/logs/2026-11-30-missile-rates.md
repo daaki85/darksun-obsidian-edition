@@ -26,3 +26,24 @@ Shattered Lands was not replayed: its helper's MISSILE_RATE has the same table a
 both run by the tests in the emulator (test_dsclog's test_missile_rate).
 
 Water: none new (Tyr's street).
+
+## On Dark Sun Recompiled (after #476)
+
+The program rebuilt for DSCLOG ddb53a78 and DSCLOG2 066ad5cb; both games' lists converged clean in one round
+(darksun-recompiled #41). With the Loader's dice log, nothing saved:
+
+- Shattered Lands, `fountain-user`: the speech clicked away (160,30), the ambush fought out with `fightout.sh 120`
+  (DONE after 11); `rest-no-call-user` and `resthere.sh 205 120`: THE PARTY RESTS, the night's hit points.
+- The sequel, `ravager-after-ambush`: the thieves fought out with `ravfight.py tabfight 400` (4 rounds, 63
+  attacks); `ravager-roost`: Reyhan's room (1, 3, 4, Space, waiting for each line), the arrow, 6, `ravroute.py 1976
+  1420`, Up 4, Thy'rokh at 5 HP (`ravmem.py hp=2:5`), the look pointer on the ring (278,125): the druid's two Cure
+  Serious Wounds and six Cure Light Wounds on Gerakis, then the night.
+- No "no function" in dsun.log in any of them.
+
+## Learned
+
+- **The sequel's tools on the program read `$WORK/rav.pid`**: `ravload_recomp.sh` writes `dsun.pid` only, so
+  `ravgo.py` and the rest attach to a dead DOSBox's pid. Copy `dsun.pid` to `rav.pid` after the load.
+- **Ending a party member's turn in the sequel's fight** (the mod's): Q opens GUARD / WAIT / END TURN beside the member;
+  grab the window and click END TURN where it is (its place moves with the member).
+- **`specset.py` is Shattered Lands' alone** (above).
