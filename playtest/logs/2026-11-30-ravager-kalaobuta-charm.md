@@ -28,8 +28,19 @@ game stopped unsaved (its autosaves went to the QUICK page of the test copy).
   "Controlled ends on Kalaobuta", "Fight over: 1 round, 0 kills". She was gone; on the floor where she stood lay
   the note and the Toothed Club +2 (its green shine). In memory the book and the club were new item records 190
   and 191, made in the detour's order (book, then club), not her pack's.
-- Not seen: the book drawn alone on the floor (the pile showed the note on top) or picked up; the club was taken
-  onto the pointer by a look click and the run ended there.
+- Not seen in this run: the book drawn alone on the floor (the pile showed the note on top) or picked up.
+
+## Picked up (about 14:15 UTC, after PR #474 merged)
+
+The coordinator's review asked for proof that the party can get the book. Same set-up (slot 1, the cabinet, HP
+written to full, unsaved). Thy'rokh's Charm Mammal on her own turn: "d20 = 7, needs 10 -> failed", "Controlled
+ends on Kalaobuta", fight over.
+
+- On the ground: dynamic things 227 (item 191, the club, at 1348,120) and 228 (item 190, the book, at 1352,120),
+  kind 1, beside the note (thing 71, item 42, at 1344,116); her Web stayed drawn over the room.
+- A look at game 127,106 (camera 1224,16) took the club onto the pointer (mode 3); a click on the leader put it
+  in Thy'rokh's pack. A look at 131,108 took the book the same way. `ravitems.py 2`: item 190, type 77, power 54
+  (Pebble to Boulder), and item 191, type 89, plus 2. The inventory showed the book as SPELLBOOK in his backpack.
 - No water: the Templar building's rooms only.
 
 ## Notes for the guide
