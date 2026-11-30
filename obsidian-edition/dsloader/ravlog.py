@@ -940,7 +940,7 @@ METAL = 2  # (a type's material, its SL +8h & 4Fh)
 # Grafted, Heat Exhaustion), Berserk's by the preserver level, Soothe's Extra Hit Points, the halfling's range
 HIT_EFFECTS_RAV = ((9, 1, "Blessed"), (22, -1, "Cursed"), (91, -4, "Slowed"), (50, -2, "Impeded"),
                    (106, 1, "Weapon Grafted"), (44, -2, "Heat Exhaustion"))
-BERSERK, BERSERK_CLASS, EXTRA_HP, SOOTHE, HALFLING_RANGE, ANTI_MAGIC = 102, 11, 34, 187, 1, 4
+BERSERK, BERSERK_CLASS, EXTRA_HP, SOOTHE, ANTI_MAGIC = 102, 11, 34, 187, 4
 STINK_TO_HIT = 2  # (DSCLOG2's, on a nauseated attacker's swing)
 
 
@@ -2019,8 +2019,8 @@ class RavDiceLog(dicelog.DiceLog):
                      item_type: Optional[int], e) -> List[Tuple[str, int]]:
         """The sequel's to-hit routine (628h:66h, 8599Eh; SL's 5B8h:EDh), besides STR or DEX: the target's
         Life Drained, the attacker's effects (HIT_EFFECTS_RAV; Berserk by its preserver level), a Soothe's
-        Extra Hit Points in melee, the target's Blurry, Prayer, a halfling's +1 with a sling or a thrown
-        weapon (a shot: a range past HALFLING_RANGE, the Loader's halfling_range); the girdle of Urnst (DSCLOG2's ITEM_REAR)."""
+        Extra Hit Points in melee, the target's Blurry, Prayer, a halfling's +1 with a sling or a staff sling
+        (SL's _halfling_shot); the girdle of Urnst (DSCLOG2's ITEM_REAR)."""
         g = self.game
         mine, theirs = g._effect_ids(attacker_combatant), g._effect_ids(target_combatant)
         parts: List[Tuple[str, int]] = []
@@ -2041,13 +2041,8 @@ class RavDiceLog(dicelog.DiceLog):
             prayer = g._first_effect(attacker_combatant, PRAYER)
             same = prayer is not None and g._side(struct.unpack_from("<h", prayer, 2)[0]) == g._side(attacker_combatant)
             parts.append(("Prayer", 1 if same else -1))
-        sheet = g.sheet(attacker)
-        if len(sheet) > game.SHEET_RACE and sheet[game.SHEET_RACE] == HALFLING_RACE and mode is not None \
-                and mode > HALFLING_RANGE and item_type is not None and 0 <= item_type < 0x400:
-            flags = g.guest.read(game.far_pointer(g.guest, g.ds, game.ITEM_TYPES_PTR)
-                                 + item_type * game.ITEM_TYPE_SIZE, 1)
-            if flags and game.halfling_shot(sheet, flags[0]):
-                parts.append(("halfling", 1))
+        if self._halfling_shot(attacker, mode, item_type, e):
+            parts.append(("halfling", 1))
         on = lambda combatant, eid: eid in g._effect_ids(combatant)
         return parts + self._mod_hit_effects(attacker_combatant, target_combatant, mode, item_type, on)
 

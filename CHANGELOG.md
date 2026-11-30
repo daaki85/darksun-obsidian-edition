@@ -59,6 +59,16 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: a halfling's +1 to hit is the sling's and the staff sling's alone, in both games** (branch
+`claude/halfling-staff-sling-docs`; the user's rule, 2026-11-30). #395's fix gave it for any thrown weapon and any
+that shoots without ammunition (the chatkcha, javelins and darts; in the sequel the net, the Spirit Hammer and the
+Rainbow as well), and by the first such weapon the game's finder met, not the one the attack was made with. The
+Loader's patches (`halfling_sling`, `halfling_sling_types`, in place of `halfling_weapon` and `halfling_thrown`)
+now read the item type of the weapon of the attack from the attack set-up; the dice logs' `+1 halfling` and the
+THAC0 shown follow (`game.halfling_shot`). The patched programs change, so Dark Sun Recompiled needs its usual
+rebuild. **Docs**: the player's guide's race table, Game bugs, the dice log page, the patch notes and the 2.20.0
+notes. [Played in both games](playtest/logs/2026-11-30-halfling-sling.md).
+
 **New: the Chitinward, armour only a thri-kreen can wear, in both games** (#454, branch `claude/thri-kreen-armour`;
 the user's ask, 2026-11-30). Chest, arm and leg pieces of chitin, the one armour the game's thri-kreen rule lets a
 kreen put on (anyone else is told they can't use it), not armour to the class rules, so a druid kreen wears it. In

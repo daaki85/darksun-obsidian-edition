@@ -552,16 +552,31 @@ PATCHES = (
     # used (4F8h:2Ah) of the power plus its icon's offset (BB8h - 8Ah), not the power: "sub ax,8Ah"
     # made "sub ax,0BB8h", the icon's offset taken back off (the sequel asks before adding it)
     Patch("recent_psionic", 0x560BE, bytes.fromhex("8a00"), bytes.fromhex("b80b")),
-    # ... a halfling's +1 with a sling or a thrown weapon (the to-hit modifiers, 7C3E9h: race 6, AD&D's
-    # rule) was never given. Its test asked for a distance over 1Ch, past any attack (over 18h squares
-    # ends the turn, 57A6Dh); it looked for the weapon from index -1, which the finder (5900Ah) takes
-    # as "none" (every other caller passes -2, "from the first"); and its thrown test was "test
-    # 0FFFFh", any weapon at all (the sequel's is "test 10h"). A distance over 1 (a shot, as the
-    # ranged test below it), -2, and 10h: a thrown weapon, or one that shoots without ammunition
-    # (flag 2 without 8: the slings), gives +1; a bow doesn't
+    # ... a halfling's +1 with a sling (the to-hit modifiers, 7C3E9h: race 6, AD&D's rule) was never given.
+    # Its test asked for a distance over 1Ch, past any attack (over 18h squares ends the turn, 57A6Dh); it
+    # looked for the weapon from index -1, which the finder (5900Ah) takes as "none" (every other caller
+    # passes -2, "from the first"); and its thrown test was "test 0FFFFh", any weapon at all. A distance
+    # over 1 (a shot, as the ranged test below it), and the weapon of this attack, not the first the finder
+    # meets: the attack set-up's (58019h, the routine's one caller with a weapons list; the helpers' own
+    # calls for a spell pass none and leave before this) frame is the caller's ([bp+0]), its weapon's
+    # index at -18h (below 0: none) and item type at -4. The type is read only with a weapon found: with
+    # none it is a leftover (DEVELOPMENT-INTERNALS.md, the game's bugs left alone), and the staff sling is
+    # type 0. The +1 for a sling (type 40h) or a staff sling and nothing else: no thrown weapon, no bow, no
+    # Storm Ring. The finder's call and the flag tests after it (7C4F7h-7C4FBh, 7C507h-7C538h) are left as
+    # they were and never run: the call's segment word (7C4F7h) is one the program's loader relocates
     Patch("halfling_range", 0x7C4DD, bytes((0x1C,)), bytes((0x01,))),
-    Patch("halfling_weapon", 0x7C4F3, bytes((0xFF,)), bytes((0xFE,))),
-    Patch("halfling_thrown", 0x7C527, bytes.fromhex("ffff"), bytes.fromhex("1000")),
+    Patch("halfling_sling", 0x7C4E7, bytes.fromhex("8d46fc50ff760e66ff760a6aff9a8900"),
+          bytes.fromhex("8b5e00"        # mov bx,[bp+0]: the set-up's frame
+                        "36837fe800"    # cmp word [ss:bx-18h],0: this attack's weapon, its index
+                        "7c49"          # jl 7C53Ah: none
+                        "368b47fc"      # mov ax,[ss:bx-4]: its item type
+                        "eb05")),       # jmp 7C4FCh
+    Patch("halfling_sling_types", 0x7C4FC, bytes.fromhex("6bc00ac45e0a03d8268b47"),
+          bytes.fromhex("3d4000"        # cmp ax,40h: the sling
+                        "7438"          # je 7C539h (inc si: the +1)
+                        "0bc0"          # or ax,ax: the staff sling
+                        "7434"          # je 7C539h
+                        "eb33")),       # jmp 7C53Ah
     # ... Extra Hit Points (effect 45h) ending (7872Fh, the routine an effect's removal calls first) renews
     # itself from its record's count (+9) for another 600 ticks: but it read the record at index 45h, the
     # effect's own number, not the one going (the routine isn't given it; another creature's record, or the
