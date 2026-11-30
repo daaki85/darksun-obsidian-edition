@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the Pay Schedule takes an INT roll** (branch `claude/pay-schedule-int-roll`; the user's ask, 2026-11-30: the
+thief's read languages first, INT a roll that a cleverer character makes more often). Before, INT 17 read it at once; now
+a thief rolls read languages first, and anyone it fails rolls a d20 no higher than INT less 16 (5% at INT 17 to 30% at
+22, never below 17) at each look (`ravscripts.PAY_INT_LESS`). Reading it sets nothing the story checks. **Docs**:
+FEATURES, DEVELOPMENT-RULES, the player's guide, the 2.20.0 notes.
+
 **New: thieves read old writing, in both games** (branch `claude/read-languages-writing`; the user's ask, 2026-11-30:
 "Do the story writing for read languages", "make sure it won't break something"). Three script detours roll the game's
 own read languages check where the story has writing not everyone reads: Shattered Lands' slime book (GPL 56, before
