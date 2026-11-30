@@ -13349,6 +13349,7 @@ off_hand:
         call fine_hit                   ; (the Fine Bow's +1: POISON AND ARROWS)
         call spec_attacks               ; (weapon specialization: the skill's rate and THAC0)
         call own_throws                 ; (a thri-kreen's chatkcha: one more a round, whatever the rules)
+        call missile_floor              ; (every missile at least one a round)
         call kit_wild_more              ; (Wild Fighting passed: one more in melee)
         call cah_more                   ; (the cahulaks: the off head's one more a round)
         test word [cs:rules], RULE_TWO_WEAPONS
@@ -13578,6 +13579,19 @@ own_throws:
         pop si
         pop cx
         pop bx
+.ret:   ret
+; MISSILE_FLOOR: AX (the attacks a round in halves) at least MISSILE_LEAST (one a round) for a missile attack
+; ([BP+16h] above 1). The game's shots are (halves + 1 in an odd round) / 2, so its darts, nets and throwing
+; daggers (half a shot a round, their types' +7) and a shot with an arrow's own type threw nothing in an even
+; round, the turn gone for it: every missile throws at least once a turn, both games (DSCLOG's MISSILE_LEAST;
+; the user's choice, 2026-11-30). Others kept.
+MISSILE_LEAST equ 2
+missile_floor:
+        cmp word [bp + 0x16], 1
+        jle .ret
+        cmp ax, MISSILE_LEAST
+        jae .ret
+        mov ax, MISSILE_LEAST
 .ret:   ret
 ; OWN_THROW_OF: ZF set when the sheet at ES:BX is a thri-kreen's and item type SI a chatkcha (SPEC_KIND's).
 ; CL lost; others kept.

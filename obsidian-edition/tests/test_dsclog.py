@@ -2136,6 +2136,15 @@ class SpecializeTests(unittest.TestCase):
     def test_not_a_warrior(self):
         self.assertEqual(self.attack(2, self.AXE, chosen=(0,), classes=(11, 0, 0)), (2, 15, 3, 8))
 
+    def test_a_missile_at_least_one_a_round(self):
+        """A missile of half a shot a round shoots once a round (MISSILE_LEAST: the game's (halves + an
+        odd round) / 2 gave none in even rounds, the turn spent); one of more keeps its own; melee untouched."""
+        sling = 64
+        for halves, missile, want in ((1, True, 2), (0, True, 2), (2, True, 2), (3, True, 3), (1, False, 1)):
+            with self.subTest(halves=halves, missile=missile):
+                self.assertEqual(self.attack(halves, sling if missile else self.AXE, classes=(11, 0, 0),
+                                             missile=missile)[0], want)
+
     def dam_line(self, halves, weapon, chosen=(), classes=(9, 0, 0), levels=(5, 0, 0), rules=4096, kit=0):
         """(attacks, bonus, sides, count) for the DAM line (PROBE_DAM_LINE): bonus 4, 1d8 pushed."""
         mu = self.mu

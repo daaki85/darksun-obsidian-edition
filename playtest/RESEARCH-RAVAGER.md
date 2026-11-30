@@ -477,7 +477,7 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
 - **Keys** (gibberishh's walkthrough, in the private repository's guide/): I inventory, O overhead map, V
   character, C cast, 1-4 leader, 5 the whole party shown, 6 the leader only, F1 save (straight to the save
   screen), F2 load, Tab preferences (difficulty), A animations, H the view back to the party; in a fight
-  W wait, G guard, Q end turn; in a talk the number keys, Space to go on. The save screen's name field:
+  W wait, G guard, Q end turn (with the mod Q opens a GUARD / WAIT / END TURN menu beside the member: click END TURN, its place found on a grab, 2026-11-30); in a talk the number keys, Space to go on. The save screen's name field:
   End, then Backspace, before typing (the cursor starts at its start).
 - **Resting**: only at a fire ring (the Look icon on it), or a room at an inn (Tyr's Harbinger's Roost,
   25 cp, southeast of the start). The Mines of Tyr level 1 have a fire ring in the room past exit C
@@ -563,3 +563,10 @@ effect `[BP+0Ah]`; 19 cases at CS:0FB4h of base 81770h) gives Sunstroke's effect
 65703h. The burn is 101's, each of its owner's turns (81CE1h). The mod's `sunstroke_saved` sends the case's
 failure to 66554h and its save out; `sunstroke_held` skips 82321h's case. No other dispatch table holds effect 101.
 
+**The shots a turn and the fight's clock** (2026-11-30, logs/2026-11-30-missile-shots.md): the swing (the combat
+overlay's 2560h, file 5CE80h) takes the type's halves (+7; SL's +0Bh), doubles or halves them for the attacker's
+speed (628h:5Ch), then makes them (halves + 1 in an odd round) / 2, the round being the fight's clock (selector
+2E8h, the load + 3C13h:035Bh, a dword, +60 at each round's start: overlay 0C90h) over 60. A weapon rated 1 (the
+darts, type 38; the net, 71; the throwing dagger, 99; an arrow's own type, 6) gave nothing in an even round, the
+turn spent: DSCLOG2's `MISSILE_FLOOR` makes every missile one a round. A read of the clock: `(load + 0x3C13) * 16
++ 0x35B`, load = the game's DS less 47E0h.

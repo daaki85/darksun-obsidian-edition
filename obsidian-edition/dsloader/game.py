@@ -144,6 +144,10 @@ RAVAGER_TYPES = {TWOHAND_SWORD_TYPE: 101, LOTULIS_TYPE: 61, DOUBLE_SPEAR_TYPE: 3
                  JAVELIN_TYPE: 59, DARTS_TYPE: 140, METAL_TWOHAND_SWORD_TYPE: 141, METAL_LOTULIS_TYPE: 142,
                  METAL_JAVELIN_TYPE: 143, OBSIDIAN_LOTULIS_TYPE: 144, BONE_GREAT_SWORD_TYPE: 145}
 SPEED_AC = 2
+# A missile attack's least, in halves (one a round): the games' shots are (halves + 1 in an odd round) / 2,
+# so the sequel's darts, nets and throwing daggers (half a shot a round) threw nothing in an even round and
+# the turn went for it; DSCLOG's MISSILE_LEAST makes it one a round in both games (the user's choice, 2026-11-30)
+MISSILE_LEAST = 2
 GYTHKA_TYPE = 0x2C  # the game's gythka ("2 handed Bone Gythka")
 # The Loader's rule changes (DSCLOG's RULES): helms count AC 1; AD&D's two-weapon penalties;
 # spells saved against with the spell save; no doubled d20
@@ -2542,6 +2546,9 @@ class GameData:
             if missile and kind == kits.CHATKCHA and len(sheet) > SHEET_RACE and sheet[SHEET_RACE] == kits.THRI_KREEN:
                 # (a thri-kreen's chatkcha, 2/1 as in AD&D: DSCLOG's OWN_THROWS)
                 halves = (typ[0x0B] if halves is None else halves) + kits.OWN_THROWS_MORE
+            if missile and (typ[0x0B] if halves is None else halves) < MISSILE_LEAST:
+                # (every missile at least one a round: DSCLOG's MISSILE_LEAST, DSCLOG2's MISSILE_FLOOR)
+                halves = MISSILE_LEAST
             if not missile and self.wild.get(creature):
                 # (Wild Fighting, its check passed: 1 more attack a round in melee; DSCLOG's WILD_HALVES)
                 halves = (self.sheet(creature)[SHEET_ATTACKS] if halves is None else halves) + kits.WILD_HALVES
