@@ -164,6 +164,22 @@ class OptionsTests(unittest.TestCase):
         v.no_soundfont()
         self.assertEqual(self.saved()["soundfont"], "")
         self.assertIn("mididevice=default", dosboxx.midi_lines(self.saved()))
+        # Dark Sun Recompiled's GUS patches: a folder, a .cfg, none
+        asked = viewer.filedialog.askdirectory
+        self.addCleanup(lambda: setattr(viewer.filedialog, "askdirectory", asked))
+        viewer.filedialog.askdirectory = lambda **k: d
+        v.choose_gus_folder()
+        self.assertEqual(self.saved()["gus_patches"], d)
+        self.assertEqual(launch.recompiled_env(self.saved())["DS_GUS_PATCHES"], d)
+        self.assertIn("Gravis UltraSound", v.gus_status.get())
+        cfg = os.path.join(d, "freepats.cfg")
+        open(cfg, "w").close()
+        viewer.filedialog.askopenfilename = lambda **k: cfg
+        v.choose_gus_cfg()
+        self.assertEqual(self.saved()["gus_patches"], cfg)
+        v.no_gus()
+        self.assertEqual(self.saved()["gus_patches"], "")
+        self.assertNotIn("DS_GUS_PATCHES", launch.recompiled_env(self.saved()))
         # back to GOG's
         v.engine.set("gog")
         v._engine_chosen()

@@ -63,7 +63,7 @@ Obsidian Edition 2.20.0 ([release notes](release-notes/v2.20.0.md)).
 
 **Docs: the release made level** (this pull request). The release's own work (branch
 `claude/release-2-20-0-prep`): the version is 2.20.0 in `dsloader`, the patch notes and the front page, and the
-release notes, the patch notes and this changelog are level with every pull request merged up to #485 and #481. **Docs:** the
+release notes, the patch notes and this changelog are level with every pull request merged up to #486. **Docs:** the
 release notes gain the sequel's added items and their carriers (#445, #447, #450), its items' names (#452), its timers
 on the game clock (#449), the logos skipped by a click (#434), the Chitinward (#454), the rangers' rest cures (#459)
 and the manual's new pages (#460, #461, #462); the patch notes gain the Chitinward, the sequel's Ring and Cloak of
@@ -75,6 +75,13 @@ one.
 stock games' look (`icons.glow`, `icons.shining`, `namedicons.sprite`); smaller glows are unchanged. Spell arrows glow
 at their heads, the Chill Arrows in ice blues, the Vampiric Arrows in the cycled violet. About 85 Shattered Lands
 icons and 73 of the sequel's pictures change, and `docs/items/` with them.
+
+**New: Gravis UltraSound patches for Dark Sun Recompiled** (branch `claude/gus-patches-option`; the user's go,
+2026-11-30, for darksun-recompiled issue #1). The Options tab's Picture and music section has **GUS patches (Dark Sun
+Recompiled only)**: a folder of GUS patches (Gravis's `ULTRASND\MIDI`) or a TiMidity `.cfg` (freepats, eawpats),
+remembered as `gus_patches` and given to the recompiled program as `DS_GUS_PATCHES` (`launch.recompiled_env`), which
+then plays Shattered Lands' GUS music from them (darksun-recompiled #42). DOSBox and DOSBox-X are not given it.
+**Docs**: FEATURES (Picture and music), DEVELOPMENT-SCREENS.
 
 **Fixed: five of the sequel's weapons usable by Shattered Lands' classes** (branch `claude/magic-weapons-by-class`;
 the user's ask, 2026-11-30, "fix them first"). Bloodletter, the Promere Hammer, Jasmine, the Crystal Sword and the

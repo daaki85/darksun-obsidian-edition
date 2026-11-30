@@ -1179,10 +1179,18 @@ Shattered Lands only: [Wake of the Ravager](RAVAGER.md)'s music is its CD's audi
 which DOSBox plays itself, so the Loader starts it with the picture and speed chosen here but leaves
 its music as it is.
 
+**GUS patches (Dark Sun Recompiled only)**: with
+[Dark Sun Recompiled](README.md#dark-sun-recompiled) as the engine, Shattered Lands can play the
+music it came with for the Gravis UltraSound card, from patch files (`.pat`) of yours: **Choose a
+folder...** for Gravis's own `ULTRASND\MIDI` folder (the game's own instrument map finds them by
+name), or **Choose a .cfg file...** for a patch set that comes with a TiMidity configuration, such
+as freepats or eawpats. The Loader comes with no patches; **No patches** goes back to the FM music.
+The line under the buttons says what is chosen. DOSBox doesn't use it.
+
 **Switches** (Picture and music, from the next start): *Plain: every pixel of the game as a block
 (the default)*, *Scanlines: a black line under each row of the picture, as on an old monitor*, *TV: a
 dimmed line under each row of the picture, softer than scanlines* or *Sharp: hard-edged pixels at
-any size, the stretching left unsmoothed (DOSBox's OpenGL)*; and *Music device*. How it works:
+any size, the stretching left unsmoothed (DOSBox's OpenGL)*; *Music device*; and *GUS patches*. How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#picture-and-music).
 
 **In Wake of the Ravager:** the picture, yes; the music device isn't needed (the sequel's music is its CD's audio).
