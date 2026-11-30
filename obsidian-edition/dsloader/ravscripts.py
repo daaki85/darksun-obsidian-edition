@@ -511,3 +511,24 @@ def script_fixed(data: bytes, skip=frozenset(), palette=None) -> Tuple[bytes, Li
             added.update(faces)
             done.append(ravportraits.SKIP)
     return (icons.with_chunks(bytes(out), added) if added else bytes(out)), done
+
+#   charm_drops: a charm that ends Kalaobuta's fight (Charm Person, Charm Mammal) takes her off the map, as the game
+#   does with every charmed foe when its fight ends, with what she carries: the sequel's only Spellbook of Pebble to
+#   Boulder (object 31033) and her Toothed Club +2 (30014). Her handler for leaving the fight (GPL 133 at 2C0h, run
+#   at her death and at her charm's end alike) drops the note there unless storming the offices dropped it (flag
+#   350); now, first, each of the two she still holds is taken from her (5Ch) and left on the ground where she
+#   stood (25h), as the note is (the user's choice, 2026-11-30). The game's test of 350 and its IF come after (the
+#   jump back keeps no test), the IF's ENDIF the game's own.
+KALAOBUTA_DROPS = (-31033, -30014)  # (the book, the club)
+_HER = ("var", 137, 38)  # (the one leaving: the game's command 09h at 2FAh gives her square from it)
+_NOTE_TEST = bytes.fromhex("18cd015ed78f00" "3e0354")  # (flag 350 clear, and its IF)
+_SQUARE = (("var", 137, 33), ("var", 137, 34))
+_DROPS_NOW, _DROPS_PLACES = _code(
+    gpl.encode_op((0x09, [_HER])),
+    *[part for item in KALAOBUTA_DROPS for part in (
+        _test("(", ("op", gpl.Op(0, 0x5C, [("n", 1), ("n", item), _HER, ("n", 9999)])), ")", ">", ("n", 0)), "if",
+        gpl.encode_op((0x25, [("n", item), ("n", 1), *_SQUARE, ("n", 6), ("n", 0)])), "endif")],
+    _NOTE_TEST)
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(133, 0x2EA, _NOTE_TEST, _DROPS_NOW, "charm_drops", relocate=_DROPS_PLACES),
+)

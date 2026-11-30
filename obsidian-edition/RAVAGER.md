@@ -483,6 +483,12 @@ two shops beside the plain one, and the bracers it already holds stay the sequel
 no player ever had one. With the Loader she gives one of them with the Stalkercloak when the party frees her
 from the air drakes' nest ([the net's row](ITEMS.md#wake-of-the-ravagers-items)).
 
+**Kalaobuta's book and club when she is charmed.** A charm (Charm Person, Charm Mammal) that ends the fight in
+the templars' meeting room takes Kalaobuta off the map, as the game does with every charmed foe when its fight
+ends, and in the game her things went with her: the sequel's only Spellbook of Pebble to Boulder and her Toothed
+Club +2. With the Loader she leaves both on the floor where she stood, beside her note. Killed, she drops them
+as before.
+
 **The sequel's lost items.** Some of the sequel's own items were in its data but in no one's hands: no
 person, body, chest or script gave them, and two only SSI's own party transfer (CHARTRAN) made, for
 Draketooth and Dag's Dagger, which the Loader's transfer keeps as they are. With the Loader each is in a
