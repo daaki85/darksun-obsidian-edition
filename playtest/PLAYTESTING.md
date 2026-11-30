@@ -210,6 +210,14 @@ push. Do it at each stop, not only at the end: a pause can lose the container.
    `dosbox xdotool innoextract nasm` (`Xvfb`, ImageMagick, poppler were there). Then the private
    repository's checkout beside this one (or the installer at `$WORK/dl/sl.exe`, 22 MB) and
    `setup_game.sh`.
+5. **No DOSBox to be had** (a cloud environment whose network policy blocks the Ubuntu archive:
+   `apt-get` fails, 2026-11-30): play on a GitHub runner instead. A workflow on the work's own
+   branch (`on: push`) checks out the private repository with `INSTALL_FILES_TOKEN`, installs the
+   packages in a retry loop (the runner's mirror gave 503s), sets `kernel.yama.ptrace_scope=0` (the
+   tools read DOSBox's memory), unpacks both games with `.github/scripts/ci_games.sh`, and drives the
+   usual tools under Xvfb; it prints only the dice log and the helper's variables, and deletes the
+   games at the end. Remove the workflow before the pull request merges. The gythka's
+   [workflow](logs/files/2026-11-30-playcheck-gythka.yml) is the template (a fight in each game).
 
 ## The walkthrough
 

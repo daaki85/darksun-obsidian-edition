@@ -35,12 +35,12 @@ DISTANCE = GAME_DS + 0x1D40 - 0x47E0         # (the distance routine's segment: 
 DIST_TABLE = 0x4000                          # (the stub's distances, a word a combatant)
 TARGET, SEED = 0x4206, 0x384A
 RULE_HI_CAHULAKS, RULE_HI_SIZE = 0x2000, 0x4000
-LOTULIS, DOUBLE_SPEAR, TRIKAL, LONG_SWORD, POLEARM = 61, 39, 100, 16, 80
+LOTULIS, DOUBLE_SPEAR, TRIKAL, LONG_SWORD, POLEARM, GYTHKA = 61, 39, 100, 16, 80, 52
 NO_ITEM = 9999
 ATTACKER, FIRST, SECOND, THIRD = 2, 20, 21, 22   # (combatants: each creature its number)
 SHEET = 1                                         # (the attacker's sheet)
 K = specialize.KINDS.index
-MN_TRIP, MN_SECOND = 13, 14
+MN_TRIP, MN_SECOND, MN_PIERCE = 13, 14, 18
 
 
 def game_die(seed: int, sides: int):
@@ -247,6 +247,58 @@ class TraitsTests(unittest.TestCase):
             self.hit(mu, **kw)
             with self.subTest(name):
                 self.assertEqual(self.header(mu, ravlog.TRIP_SAVES), 0)
+
+    def pierce_frame(self, mu, swing, first=0, ac=7, hit_need=0, type_=GYTHKA, distance=1):
+        self.frame(mu, type_, swings=2, swing=swing, ac=ac, distance=distance)
+        mu.mem_write(SS * 16 + BP - 0x0C, struct.pack("<h", first))   # (the call's first swing)
+        mu.mem_write(SS * 16 + BP + 0x0A, struct.pack("<h", hit_need))
+
+    def test_piercing_attack(self):
+        """THE GYTHKA'S PIERCING ATTACK: the round's first gythka swing 4 worse to hit ([BP+0Ah]); its hit wounds
+        the target (MN_PIERCE: the target, the attacker, its wounds, its AC now); the next swing plain again and
+        at the AC 1 worse; a later call's swings at the target too; cleared by TANGLE_CLEAR."""
+        mu = self.machine()
+        self.pierce_frame(mu, swing=0)
+        self.swing(mu)
+        self.assertEqual(self.word(mu, SS * 16 + BP + 0x0A), 4)
+        self.assertEqual(self.word(mu, SS * 16 + BP + 0x0C), 7)
+        seq = self.header(mu, 8)
+        self.hit(mu, type_=GYTHKA)
+        frame = [self.word(mu, TSR * 16 + self.sym["mn_frame"] + 2 * i) for i in range(4)]
+        self.assertEqual(frame, [FIRST, ATTACKER, 1, 8])
+        self.assertEqual(self.header(mu, 8), seq + 1)
+        # (HIT's frame put [BP+0Ah] back to 0 and the swing to 1: the call's next swing)
+        self.pierce_frame(mu, swing=1, hit_need=4)
+        self.swing(mu)
+        self.assertEqual(self.word(mu, SS * 16 + BP + 0x0A), 0)   # (the -4 off)
+        self.assertEqual(self.word(mu, SS * 16 + BP + 0x0C), 8)   # (the wound)
+        self.pierce_frame(mu, swing=1, first=1, ac=9, type_=LONG_SWORD)  # (another attacker's call: any weapon)
+        self.swing(mu)
+        self.assertEqual(self.word(mu, SS * 16 + BP + 0x0C), 10)
+        self.pierce_frame(mu, swing=1, first=1, ac=10)  # (no worse than AC 10)
+        self.swing(mu)
+        self.assertEqual(self.word(mu, SS * 16 + BP + 0x0C), 10)
+        self.assertEqual(self.word(mu, TSR * 16 + self.sym["pc_hits"]), 1)
+        mu.mem_write(SS * 16 + 0x7F0, struct.pack("<H", 0xFFF0))
+        self.regs(mu, 0, esp=0x7F0)
+        mu.emu_start(TSR * 16 + self.sym["tangle_clear"], TSR * 16 + 0xFFF0, count=10000)
+        self.pierce_frame(mu, swing=1, first=1)
+        self.swing(mu)
+        self.assertEqual(self.word(mu, SS * 16 + BP + 0x0C), 7)   # (a new fight: no wounds)
+
+    def test_no_piercing(self):
+        """No -4 and no wound: not the round's first swing, another weapon, a missile, the rule off; a hit with
+        no piercing swing before it."""
+        for name, mu, kw in (("second swing", self.machine(), dict(swing=1)),
+                             ("long sword", self.machine(), dict(swing=0, type_=LONG_SWORD)),
+                             ("missile", self.machine(), dict(swing=0, distance=5)),
+                             ("rule off", self.machine(rules_hi=0), dict(swing=0))):
+            self.pierce_frame(mu, **kw)
+            with self.subTest(name):
+                self.swing(mu)
+                self.assertEqual(self.word(mu, SS * 16 + BP + 0x0A), 0)
+                self.hit(mu, type_=GYTHKA)
+                self.assertEqual(self.word(mu, TSR * 16 + self.sym["pc_hits"]), 0)
 
     def test_trikal_reach(self):
         """REACH_HANDS: ZF with a trikal in the right hand, as with a polearm; not with a long sword or a trikal

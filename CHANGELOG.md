@@ -63,12 +63,21 @@ Obsidian Edition 2.20.0 ([release notes](release-notes/v2.20.0.md)).
 
 **Docs: the release made level** (this pull request). The release's own work (branch
 `claude/release-2-20-0-prep`): the version is 2.20.0 in `dsloader`, the patch notes and the front page, and the
-release notes, the patch notes and this changelog are level with every pull request merged up to #476. **Docs:** the
+release notes, the patch notes and this changelog are level with every pull request merged up to #476 and #475. **Docs:** the
 release notes gain the sequel's added items and their carriers (#445, #447, #450), its items' names (#452), its timers
 on the game clock (#449), the logos skipped by a click (#434), the Chitinward (#454), the rangers' rest cures (#459)
 and the manual's new pages (#460, #461, #462); the patch notes gain the Chitinward, the sequel's Ring and Cloak of
 Protection and Robe +3, its items' names and its Ioun Stone; the lines below for the pull requests that came without
 one.
+
+**New: the gythka's piercing attack, in both games** (branch `claude/gythka-piercing-attack`; the user's ask,
+2026-11-30, with *Thri-Kreen of Athas*' rule). The first gythka swing of each round is a called shot at −4 to hit;
+its hit pierces the foe's hide, every attack on it then against an AC 1 worse till the fight ends, a wound a hit,
+never worse than AC 10 (the user's choices: the wound to the fight's end, the −4 kept, the +1 initiative left out).
+Anyone with a gythka, any foe. DSCLOG and DSCLOG2 (`PIERCE_SWING`, `PIERCE_HIT` on the cahulaks' sites, SL's in the
+tail), the dice log's `-4 piercing attack` and its `pierces` line. Dark Sun Recompiled needs its usual rebuild.
+**Docs**: the features page, the player's guide, the dice log page, RAVAGER.md, the patch notes, the 2.20.0 notes,
+DEVELOPMENT-RULES and the helpers' limits.
 
 **Changed: missile weapons shoot at the books' rates, in both games** (branch `claude/missile-rates-books`; the
 user's rule, 2026-11-30: "they shouldn't be off"). A specialist's rate of fire is Player's Option: Combat & Tactics'
