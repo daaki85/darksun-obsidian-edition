@@ -118,6 +118,13 @@ on the left, the program on the right, in `logs/img/2026-11-30-templar/`.
   stayed, so the story goes on. Whether the stock game does the same is not yet seen: the fight can't be reached
   from a fresh load (above).
 
+- **The Web on the program**: its dice log has Ar'Anda's Web (cast under Computer Control; the cast itself has no
+  line) holding Kalaobuta and the party, and three more saves against it in the fight's last round, before "Fight
+  over": the Web is a spell left on the ground (DICE-LOG.md), so its pictures staying after the fight may be the
+  game's own. Not yet compared with DOSBox: a fresh load of `ravager-aurumvorax` in DOSBox (the mod) opened the door
+  with the key (the second click on it; the pointer kept the key until a right-click) and the Aurumvorax came out
+  to 1784,224, but no fight began in two minutes and the sword showed barred on it.
+
 ## Water
 
 No water, jugs or waterskins in the Templar Quarter's rooms seen this leg.
