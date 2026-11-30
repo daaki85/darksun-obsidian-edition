@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: INT adjusts thieves' read languages, in both games** (branch `claude/int-read-languages`; the user's ask,
+2026-11-30, the DEX table's steps, capped at find/remove traps' +17): −15 at INT 8 or less, −10 at 9, −5 at 10, 0 for
+11-17, then +5, +10, +12, +15, +17 for 18-22. Neither game's scripts roll read languages, so it changes a Shinobi's
+scroll roll and the Effects screen's `READ LANG.` line. Shattered Lands' chance is the Loader's
+(`game.int_read_adjustment`); the sequel's DSCLOG2 `SH_READ_LANG` (`RL_INT`, its table in the tail: 64 bytes of the
+segment). Dark Sun Recompiled needs its usual rebuild for the sequel. **Docs**: the player's guide's thief tables, the
+features page, KITS.md, DEVELOPMENT-RULES, the patch notes and the 2.20.0 notes.
+
 **New: the gythka's piercing attack, in both games** (branch `claude/gythka-piercing-attack`; the user's ask,
 2026-11-30, with *Thri-Kreen of Athas*' rule). The first gythka swing of each round is a called shot at −4 to hit;
 its hit pierces the foe's hide, every attack on it then against an AC 1 worse till the fight ends, a wound a hit,

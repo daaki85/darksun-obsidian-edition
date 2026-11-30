@@ -214,7 +214,7 @@ most), in light armour too.
 It learns one spell at each level up from 6th, from its own 21 (a 4th-level one
 at a level up from 13th, with its slot, or sooner from a scroll, to cast from
 13th); and one of its own from a scroll too, if it first reads it (a d100 against
-its **read languages**) and then learns it ([INT's
+its **read languages**, [INT's adjustment](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) in it) and then learns it ([INT's
 chance](FEATURES.md#preservers-int)): a failed roll uses the scroll up. No spell but its own from a scroll.
 
 Its weapons: dagger, short sword, quarterstaff, chatkcha, sling, staff sling and

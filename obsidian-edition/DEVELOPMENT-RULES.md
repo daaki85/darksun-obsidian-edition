@@ -2263,6 +2263,14 @@ armour and effects. At the routine's end (`INT D9h`, below) DSCLOG keeps
 the chance to 95 (`THIEF_MOST`). The Loader's screens and the inventory
 screen's panel work the chances out the same way.
 
+Read languages also gets the mod's INT adjustment (`game.INT_READ_ADJUST`, INT 8-22: −15 to +17, the
+owner's table of 2026-11-30, topping out at find/remove traps' +17). The game's own routine never adds it:
+neither game's scripts roll read languages, so the only roll is a Shinobi's scroll, whose chance is the
+Loader's in Shattered Lands (`game.thief_skill_parts`, the header's `+362`) and DSCLOG2's `SH_READ_LANG`
+in the sequel (`RL_INT`, its table `rl_int_table` in the tail). The Effects screen's `READ LANG.` line reads
+the same chance in both. Tests: tests/test_now.py's `test_int_read_languages`, tests/test_ravshinobi.py's
+`test_scroll_int`.
+
 The game's equipment penalty on thief skills is gone whatever the switch: the
 slots where anything brings it (the legs, the quiver and both hands) are a list
 of words at the thief table's +D0h, ended by 13 (`game.THIEF_PENALTY_LIST`), and
