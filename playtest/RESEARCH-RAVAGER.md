@@ -290,11 +290,32 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
 **Playing it** (2026-11-20, logs/2026-11-20-ravager-dicelog.md; the walkthrough: `setup_guide.sh`, then
 `$WORK/guide/ravager.txt`, the owner's copy from the private repository):
 - **Attacking**: in a fight the **Walk pointer, the plain arrow**, clicked on a foe walks to it and attacks
-  (the manual); the sword pointer shows a barred sword in a fight and does nothing. Right clicks on bare
+  (the manual); the sword pointer shows a barred sword in a fight and does nothing, unless the member has a
+  missile weapon (the next entry). Right clicks on bare
   floor cycle arrow, sword, look: track the pointer by picture, not by count. A foe under the arrow turns
   red. In a crowd a click can take the wrong figure (`ravfight.py attack` aims at a figure's place + 10,
   22). `ravfight.py fight` attacks on every party turn; the ambush was lost that way (Gerakis never
   struck).
+- **Shooting and throwing** (2026-11-30, [log](logs/2026-11-30-halfling-sling.md)): with a missile weapon
+  in the bow's place (item slot 2; the quiver is slot 1) the **sword pointer** (pointer mode 4, DS:1440h:
+  one right click on bare floor from the arrow) on a foe more than a square off shoots it, even with a
+  hand weapon held. It stays barred on bare floor, on a party member, on a foe out of the weapon's range
+  and for a weapon the class may not use (a cleric's staff sling). In a clump the figures hide each other
+  from the pointer: **Tab** (the nearest enemy, then the next) **and Enter** shoot a far foe as well, and
+  Tab's log line gives the bow's chance beside the hand weapon's. To arm a member for it:
+  `ravsetitem.py ITEM OBJ[:PLUS[:SLOT[:COUNT]]]` (`14 700::2 13 701::1:24`: a bow in the bow's place, 24
+  arrows in the quiver) before the fight, or the weapon already in the bow's place made another in place on
+  the member's own turn (`ravsetitem.py 3 706`, a staff sling; `3 703:::24`, darts): it is used at once.
+  The objects: 700 bow, 701 arrows, 703 darts, 704 chatkcha, 705 sling, 706 staff sling, 707 throwing
+  dagger, 708 net, 6981 the Rainbow. **The sequel's javelin (702) is a hand weapon**: its type's range is 1
+  (`ravtypes.py TYPE...` prints a type's flags and range: chatkcha, darts and throwing dagger 9, the net
+  4, sling 16, staff sling 15, bow 17). **A bow's shot is the arrows' attack**: the attack's item type is
+  the arrows' (6), and the Rainbow shoots the quiver's arrows while there are some. `RAV_FRAMES=1` on
+  `ravdice.py` ends each THAC0 line with the set-up's own numbers (its THAC0 after the to-hit routine,
+  the attack's item type and the distance, "mode"): the way to see what an attack was made with. A race
+  for a rule's test: `ravkits.py set M KITBYTE RACE` (6 a halfling; the opening party has none). A shot
+  beside a foe that came up that round, and a walk out of a foe's reach, draw its blow: raise the hit
+  points first (`ravmem.py hp=M:250`).
 - **A helper's work in the timer's interrupt keeps all 32 bits** (2026-11-29, logs/2026-11-29-ravager-dicelog-crash.md):
   both games do fixed-point sums in EAX, ECX and the others (`movsx eax,si`, `imul eax,[bp-0Ah]`), so a
   handler the timer runs (LABEL_STAMP and LABEL_PUT) must PUSHAD, not PUSHA. With PUSHA the sequel's

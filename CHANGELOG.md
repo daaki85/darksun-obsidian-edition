@@ -63,12 +63,22 @@ Obsidian Edition 2.20.0 ([release notes](release-notes/v2.20.0.md)).
 
 **Docs: the release made level** (this pull request). The release's own work (branch
 `claude/release-2-20-0-prep`): the version is 2.20.0 in `dsloader`, the patch notes and the front page, and the
-release notes, the patch notes and this changelog are level with every pull request merged up to #469. **Docs:** the
+release notes, the patch notes and this changelog are level with every pull request merged up to #470. **Docs:** the
 release notes gain the sequel's added items and their carriers (#445, #447, #450), its items' names (#452), its timers
 on the game clock (#449), the logos skipped by a click (#434), the Chitinward (#454), the rangers' rest cures (#459)
 and the manual's new pages (#460, #461, #462); the patch notes gain the Chitinward, the sequel's Ring and Cloak of
 Protection and Robe +3, its items' names and its Ioun Stone; the lines below for the pull requests that came without
 one.
+
+**Changed: a halfling's +1 to hit is the sling's and the staff sling's alone, in both games** (#470, branch
+`claude/halfling-sling-only`; the user's rule, 2026-11-30). #395's fix gave it for any thrown weapon and any
+that shoots without ammunition (the chatkcha, javelins and darts; in the sequel the net, the Spirit Hammer and the
+Rainbow as well), and by the first such weapon the game's finder met, not the one the attack was made with. The
+Loader's patches (`halfling_sling`, `halfling_sling_types`, in place of `halfling_weapon` and `halfling_thrown`)
+now read the item type of the weapon of the attack from the attack set-up; the dice logs' `+1 halfling` and the
+THAC0 shown follow (`game.halfling_shot`). The patched programs change, so Dark Sun Recompiled needs its usual
+rebuild. **Docs**: the player's guide's race table, Game bugs, the dice log page, the patch notes and the 2.20.0
+notes. [Played in both games](playtest/logs/2026-11-30-halfling-sling.md).
 
 **New: the Chitinward, armour only a thri-kreen can wear, in both games** (#454, branch `claude/thri-kreen-armour`;
 the user's ask, 2026-11-30). Chest, arm and leg pieces of chitin, the one armour the game's thri-kreen rule lets a

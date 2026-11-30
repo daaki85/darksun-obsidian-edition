@@ -406,15 +406,29 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("aoo_shot", 0x20F3E, bytes.fromhex("26f787d8010200"), _site(119, 7)),
     # A creature ordered to go to another measured to the square (Y, Y): the sequel's positions are
     # 25h-byte rows (+67C5h X, +67C7h Y), its second read at 2410Ch, so its own byte
-    # A halfling's +1 with a sling or a thrown weapon (gamepatch's halfling_range and halfling_weapon; its
-    # thrown test was already "test 10h"): the to-hit modifiers at 85B28h
+    # A halfling's +1 with a sling or a staff sling and nothing else (gamepatch's halfling_range and
+    # halfling_sling): the to-hit modifiers at 85B28h, the attack set-up (5C5E1h) its one caller with a
+    # weapons list, the weapon's index and item type at the same places in its frame; the sling (type 5Dh)
+    # and the staff sling (62h). The sequel's own test (thrown, or shooting with no ammunition) would have
+    # given it to a chatkcha, a javelin, darts, a net, the Spirit Hammer and the Rainbow too
     # A spell's area laid out over creatures' squares too (gamepatch's area_over_figures): its test "cmp al,1"
     # of the walk map's figure bit (20h, 1B293h's answer) made "cmp al,20h"
     Patch("area_over_figures", 0x7EC07, bytes((0x01,)), bytes((0x20,))),
     # A number's label kept whole (gamepatch's label_end): its end at 370h:0A71h + its length, not 0A70h
     Patch("label_end", 0x6CE37, bytes((0x70,)), bytes((0x71,))),
     _sl("halfling_range", 0x85B2B),
-    _sl("halfling_weapon", 0x85B41),
+    Patch("halfling_sling", 0x85B35, bytes.fromhex("8d46fc50ff760e66ff760a6aff9a8400"),
+          bytes.fromhex("8b5e00"        # mov bx,[bp+0]: the set-up's frame
+                        "36837fe800"    # cmp word [ss:bx-18h],0: this attack's weapon, its index
+                        "7c4b"          # jl 85B8Ah: none
+                        "368b47fc"      # mov ax,[ss:bx-4]: its item type
+                        "eb05")),       # jmp 85B4Ah
+    Patch("halfling_sling_types", 0x85B4A, bytes.fromhex("6bc00ac45e0a03d8268b4704"),
+          bytes.fromhex("3d5d00"        # cmp ax,5Dh: the sling
+                        "743a"          # je 85B89h (inc si: the +1)
+                        "3d6200"        # cmp ax,62h: the staff sling
+                        "7435"          # je 85B89h
+                        "eb34")),       # jmp 85B8Ah
     Patch("order_target_x", 0x2410E, bytes((0xC7,)), bytes((0xC5,))),
     # A talk menu of more than one page paged from where the last menu's paging left off: the menu's
     # first line (DS:6321h) is set to 0 as a menu opens (883A5h), but the paging word (044Ch) that the
