@@ -1,4 +1,16 @@
-# Talk face study · Kael
+# Fresh redraws · first ten
+
+Ten new drawings are enabled in the archive. For each, a fresh color sketch defines the pose, silhouette and lighting from the retail PORT. Single-pixel marks on the 32×32 grid define the lids, irises, mouth and character-specific details. Colors come from the fixed entries used by that speaker’s stock interior. The other 168 IDs use the loader shrink.
+
+![Ten redraws, with each native-size face alongside its enlargement](img/2026-11-30-talk-faces/fresh-round-faces.png)
+
+[All ten speakers with stock PORT, loader shrink and new painting at 1× and 4×](img/2026-11-30-talk-faces/fresh-round-sheet.png)
+
+DOSBox playtest: started a new party in Tyr for Kael’s first speech, then used the after-ambush save to speak to Uhubito in the caravan office and ask his name. The Shattered Lands reference is the earlier Legcrusher fountain capture. The area palette from RGN032 renders the paintings identically to PAL 1000. All ten painted interiors matched their built PORT chunks.
+
+![Kael and Uhubito beside the Shattered Lands reference](img/2026-11-30-talk-faces/fresh-round-dialogue.png)
+
+## Earlier single-face reviews
 
 ## Open eyes at dialogue size
 
