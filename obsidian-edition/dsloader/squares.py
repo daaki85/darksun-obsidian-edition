@@ -1,4 +1,5 @@
-"""Where a party member can still walk this turn, marked on the floor in a fight (DSCLOG's SQUARES).
+"""Where a party member can still walk this turn, marked on the floor in a fight (DSCLOG's SQUARES), red
+where a walk there would draw an attack of opportunity (aoo.py).
 
 The Loader works the squares out by the game's own rules and DSCLOG draws them: a small cross
 on each, in the floor pass (as the shadows and the rings, so figures and walls stand on them),
@@ -26,7 +27,7 @@ import heapq
 import struct
 from typing import Dict, Optional, Set, Tuple
 
-from . import dust, game, shadows
+from . import aoo, dust, game, rings, shadows
 
 TSR_SQUARES_ON = 1890  # DSCLOG's header: marks on
 PSP_BYTES, SQ_MAP_PSP = 0x100, 0x5C  # SQ_MAP: in DSCLOG's PSP (the 100h bytes before its header), at 5Ch
@@ -128,7 +129,7 @@ def walk_map(gd) -> bytes:
 class Squares:
     def __init__(self):
         self._palettes = -1
-        self._map: Optional[bytes] = None  # SQ_MAP as written
+        self._map: Optional[Tuple[bytes, bytes]] = None  # SQ_MAP and SQ_AOO as written
         self._on: Optional[bool] = None
         self._seen: Optional[Tuple[int, int, int]] = None  # the member's square and points at the last look
 
@@ -158,11 +159,17 @@ class Squares:
             return  # each change has the whole view drawn again, which slows the walk)
         self._seen = who
         col, row, points = who
-        table = bitmap(reach(grid, col, row, points), col, row)
-        if table == self._map and self._on:
+        near = reach(grid, col, row, points)
+        table = bitmap(near, col, row)
+        red_at = aoo.sq_aoo_at(guest, tsr_hdr)  # (the threatened squares: aoo.py, drawn red)
+        red = aoo.bitmap(near, (col, row), aoo.threats(gd, tsr_hdr, gd.whose_turn(), rings.enemies(gd)),
+                         col, row) if red_at else b""
+        if (table, red) == self._map and self._on:
             return
         guest.write(tsr_hdr + TSR_SQUARES_ON, struct.pack("<H", 0))  # (never a half-written map drawn)
         guest.write(tsr_hdr - PSP_BYTES + SQ_MAP_PSP, table)
+        if red_at:
+            guest.write(red_at, red)
         guest.write(tsr_hdr + TSR_SQUARES_ON, struct.pack("<H", 1))
-        self._map, self._on = table, True
+        self._map, self._on = (table, red), True
         shadows.redraw(gd, tsr_hdr)

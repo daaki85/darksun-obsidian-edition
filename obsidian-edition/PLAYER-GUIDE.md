@@ -1236,7 +1236,12 @@ walk is over.
   and R again hides them, and the choice is kept. A marked square is one click away (behind a wall
   the farthest may take two: click a nearer one first).
 - Nobody walks through anybody, allies included; corners can be cut.
-- Walking past an enemy costs nothing and brings no free blow.
+- **Attacks of opportunity**: stepping out of an enemy's reach (from a square beside it), shooting
+  beside an enemy that came up this round (at anyone else), or attacking bare-handed draws a free
+  blow from it: a character's one swing, a monster's whole set ([attacks of
+  opportunity](FEATURES.md#attacks-of-opportunity)). An enemy has 3 blows a round as a warrior or
+  monster, else 1, +1 per 5 levels, and strikes each creature once until its next turn. R's crosses
+  are red where a walk draws blows. Casting is safe.
 - **F10 takes a move back** (the game's own key): the character stands where
   its turn began, with its movement, and can walk again, after the last step
   too ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).

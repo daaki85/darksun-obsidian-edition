@@ -106,7 +106,10 @@ Run these in order, from `playtest/`, at the start of every test and again after
    expecting it to be there.
 2. **Start the game: `sh start.sh`.** Xvfb `:55`, the Loader's patched game
    (`prepare_patched_game`, so a rebuild is a restart), DOSBox, and the Loader's dice log
-   (`$WORK/dice.txt`). It kills any old ones. `loadsave.sh` (next) runs it itself, so start.sh on
+   (`$WORK/dice.txt`). **It does not assemble the helpers**: after a change to `dsclog.asm` or
+   `dsclog2.asm`, run nasm first (DEVELOPMENT.md's two lines) or the game runs the old `DSCLOG.EXE`
+   (2026-11-29, an hour lost: a fix that "did nothing", a probe that never counted; `buildcheck.py`
+   passed, comparing memory with the old EXE). It kills any old ones. `loadsave.sh` (next) runs it itself, so start.sh on
    its own is for a new game (`topartyfight.sh`) or the creation screen.
 3. **Load a save: `sh loadsave.sh NAME`** ([loading and saving](#loading-and-saving); the saves:
    [saves/README.md](saves/README.md)). It clicks past the title, loads the save as slot 1 and
@@ -1218,6 +1221,7 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
    it again. **In Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md) a Tab + Return
    loop must press Q and then E to end a member's turn (Q alone leaves END MOVE up), and
    `ravfight.py fight` doesn't reach foes inside a building (the walk to them stops at the door): `ravfight.py tabfight` is that loop and does.
+   `ravfight.py attack` beside a foe can also end in NO PATH FROM HERE (2026-11-29): Tab then Return attacks it.
    **A fight that dies only with the dice log attached** (2026-11-29, logs/2026-11-29-ravager-dicelog-crash.md):
    play it twice the same way, once with the dice log and once without (`ravfight.py fight` drives the party's
    turns the same each time; Computer Control's icons often didn't take), and watch the game's data

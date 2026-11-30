@@ -268,8 +268,11 @@ INVENTORY_FIGURE_SITE, INVENTORY_LOAD_SITE = NS_IMAGE + 128, NS_IMAGE + 129
 SMALL_FIGURE_SITE = NS_IMAGE + 130
 CREATION_PORTRAIT_SITE = NS_IMAGE + 131  # (the creation screen's full-length picture: the inventory's)
 MS_SPEND_SITE = NS_IMAGE + 132  # (a multi-shot cast cancelled after a shot spent: DSCLOG's MS_SPEND)
+# attacks of opportunity (DSCLOG's ATTACKS OF OPPORTUNITY): the walk's free attack, its tests, the blow's start and
+# end, a round's blows
+AOO_TEST_SITE, AOO_POST_SITE, AOO_ROUND_SITE, AOO_SWING_SITE, AOO_SHOT_SITE = range(NS_IMAGE + 133, NS_IMAGE + 138)
 # (the party walking in formation: the squares under a creature standing between squares taken, so no
-# member is drawn into it: DSCLOG's FORMATION_SITE, FORMATION_IN, FORMATION_OUT; 133-137 held for other work)
+# member is drawn into it: DSCLOG's FORMATION_SITE, FORMATION_IN, FORMATION_OUT)
 FORMATION_SITE, FORMATION_IN_SITE, FORMATION_OUT_SITE = NS_IMAGE + 138, NS_IMAGE + 139, NS_IMAGE + 140
 PSP_HOVER_SITE = NS_IMAGE + 141  # (the USE screen's line under the pointer, a power's PSP: DSCLOG's PSP_HOVER)
 
@@ -527,6 +530,18 @@ PATCHES = (
     # Shattered Lands Enhanced's kept bugs, 2026-11-29; read here in DSUN.EXE)
     Patch("free_attack_striker", 0x20178, bytes.fromhex("ff76f4"), bytes.fromhex("579090")),
     Patch("free_attack_mover", 0x20193, bytes.fromhex("ff76f2"), bytes.fromhex("569090")),
+    # attacks of opportunity (DSCLOG's ATTACKS OF OPPORTUNITY): that free attack made the rule's. The walk
+    # loop's tests of a slot (the may-react byte and on; 1AD04h, past "mov ax,3931h", whose word DOS
+    # relocates), the blow's end (1AD81h: the striker's turn put back) and the byte no longer cleared
+    # after it (1AD88h), a creature's turn's start filling its byte with its blows (5778Bh), and the
+    # computer's turn end no longer marking a creature that kept its attack (591FEh: every creature threatens)
+    Patch("aoo_test", 0x20104, bytes.fromhex("8b5ef48ec02680bf3102007503e9cc00"), _site(AOO_TEST_SITE, 16)),
+    Patch("aoo_post", 0x20181, bytes.fromhex("0bc0750e"), _site(AOO_POST_SITE, 4)),
+    Patch("aoo_kept", 0x20188, bytes.fromhex("8b5ef48ec026c687310200"), b"\x90" * 11),
+    Patch("aoo_round", 0x5778B, bytes.fromhex("26c687310200"), _site(AOO_ROUND_SITE, 6)),
+    Patch("aoo_swing", 0x58C14, bytes.fromhex("3b46f8"), _site(AOO_SWING_SITE, 3)),
+    Patch("aoo_shot", 0x1E03A, bytes.fromhex("26f787d5010200"), _site(AOO_SHOT_SITE, 7)),
+    Patch("aoo_no_mark", 0x591FE, bytes.fromhex("26c684310201"), bytes.fromhex("909090909090")),
     # ... a creature ordered to go to another (its order not a square, 2081Dh) measured how far it
     # had to go to the square (Y, Y) of where the other stood: both words read from +669Fh (the Y),
     # so a creature away from the party skipped its turn's walk (over 18h squares, 20860h) or went on

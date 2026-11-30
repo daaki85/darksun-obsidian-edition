@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, aoo, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -291,6 +291,9 @@ MANUAL_TRIP, MANUAL_SECOND = 13, 14
 # (+6 the devourer, +8 the d100, +0Ah 1 it works: on DEVOURER_CHANCE or less); a devourer's blow on a target
 # under Protection from Evil, kept at bay (+6 the target, +8 the devourer)
 MANUAL_DEVOURER, MANUAL_BAY = 15, 16
+# ... and an attack of opportunity (DSCLOG's ATTACKS OF OPPORTUNITY): +6 the mover, +8 the striker, +0Ah the
+# striker's blows left this round, +0Ch 0 (a walk out of its reach); the blow's own lines follow
+MANUAL_AOO = 17  # (DSCLOG's MN_AOO: +6 the one struck, +8 the striker, +0Ah its blows left, +0Ch 0 a walk, 1 a shot, 2 bare hands)
 DEVOURER_CHANCE = 25
 STINK_SAVES, STINK_UNDEAD, STINK_IMMUNE = 0, 1, 2
 # DSCLOG's rest (game.RULE_REST: REST_PRE, REST_HP, RS_REC): raw = what; a cast at rest (REST_CAST): its
@@ -648,6 +651,7 @@ class DiceLog:
         self._usable = usable.Usable()
         self.hit_hover = True  # the chance to hit over the enemy under the pointer (hover.py)
         self._hover = hover.Hover()
+        self._aoo_count = aoo.Count()
         self._foes: List[int] = []  # the fight's enemies as _drawn last found them (rings.enemies)
         self._targeting = targeting.Targeting()  # Tab chooses an enemy in a fight, Enter attacks it (targeting.py)
         self._scrolling = scrolling.Scrolling()  # the map scrolled by dragging with the wheel pressed (scrolling.py)
@@ -813,6 +817,7 @@ class DiceLog:
         self._move_back = moveback.MoveBack()
         self._usable = usable.Usable()
         self._hover = hover.Hover()
+        self._aoo_count = aoo.Count()
         self._foes = []
         self._labels.attached()
         self._big = cahulaks.Big()
@@ -2115,6 +2120,8 @@ class DiceLog:
             self._labels.font = _game_font(self.game_dir)
         self._hover.update(self.game, self.tsr_hdr, self.hit_hover, now, self._labels,
                            lambda: self._foes, self._predict)
+        self._aoo_count.update(self.game, self.tsr_hdr, self.hit_hover, now, self._labels, self._foes,
+                               self._hover.thing is not None)  # (the attacks of opportunity a walk draws)
         self._labels_gone()
 
     def _labels_gone(self) -> None:
@@ -3394,6 +3401,10 @@ class DiceLog:
         if e.raw == MANUAL_BAY:
             return [f"    {self._name(a)} can't touch {name}: Protection from Evil keeps an intellect devourer "
                     f"at bay"]
+        if e.raw == MANUAL_AOO:
+            more = "no more" if not b else f"{b} more"
+            did = {1: "shoots in", 2: "fights bare-handed in"}.get(c, "walks out of")
+            return [f"{name} {did} {self._name(a)}'s reach: an attack of opportunity ({more} this round)"]
         if e.raw == MANUAL_SECOND:
             weapon, less = ("double spear", ", 1 less damage") if c else ("lotulis", "")
             self._second_head = (who, a) if c else None

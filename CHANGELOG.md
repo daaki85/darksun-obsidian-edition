@@ -118,6 +118,14 @@ Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-s
 DEVELOPMENT.md's Acknowledgements has its entry (it had none), and the patch notes' line on who found the bugs
 links the credits. What was taken is as before: its list of the bugs it keeps, as leads, each read again in the
 games' programs, and none of its code or text.
+**New: attacks of opportunity, both games** (branch `claude/attacks-of-opportunity`). Player's Option: Combat &
+Tactics' threatened squares as Daaki approved them: walking out of an enemy's reach draws its blow, and so do a
+shot in the round an enemy came beside the shooter (at anyone but that enemy) and a bare-handed attack (but at an
+unarmed character); casting doesn't. Blows a round by class and level, one a striker a mover till its next turn, a
+character's one swing, a monster's whole set, free to the striker. R's squares in reach are red where a walk draws
+blows, with the count over the member on hover. Always on. **Dev:** `aoo.py`, `test_aoo.py`; the sequel's squares
+drawn by its tail (`SQUARES_T`); `aoo_unarmed`, `aoo_old` shared. Played in both games
+([log](playtest/logs/2026-11-29-attacks-of-opportunity.md)).
 
 **Docs: level with #427, and #422** (branch `claude/helper-sizes-in-docs`). #425 changed both helpers and #426 the limits'
 table within the hour, and DEVELOPMENT-INTERNALS.md was left with the figures of the build before (DSCLOG.EXE

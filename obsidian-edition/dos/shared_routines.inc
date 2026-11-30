@@ -2046,3 +2046,46 @@ fm_best  dw 0
 fm_own   dw 0
 fm_steps db 0, -1, -1, 0, 1, 0, 0, 1, -1, -1, 1, -1, -1, 1, 1, 1   ; (the four sides, then the corners)
 %endmacro
+
+%macro SHARED_aoo_unarmed 0
+aoo_unarmed:
+        call aoo_bare
+        jc .ret
+        xchg ax, dx
+        call aoo_bare
+        xchg ax, dx
+        cmc
+.ret:   ret
+%endmacro
+
+%macro SHARED_aoo_old 0
+aoo_old:
+        cmp cx, 1
+        jne .new
+        push ax
+        push bx
+        push dx
+        cmp bx, AOO_CREATURES
+        jae .newp
+        cmp dx, AOO_CREATURES
+        jae .newp
+        add bx, bx
+        mov ax, [cs:bx + aoo_start]
+        mov bx, dx
+        add bx, bx
+        mov dx, [cs:bx + aoo_start]
+        cmp ax, -1
+        je .newp
+        cmp dx, -1
+        je .newp
+        call aoo_apart
+        cmp al, 1
+        je .out                         ; (ZF: CF clear)
+.newp:  stc
+.out:   pop dx
+        pop bx
+        pop ax
+        ret
+.new:   stc
+        ret
+%endmacro
