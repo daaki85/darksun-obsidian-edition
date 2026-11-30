@@ -63,7 +63,7 @@ Obsidian Edition 2.20.0 ([release notes](release-notes/v2.20.0.md)).
 
 **Docs: the release made level** (this pull request). The release's own work (branch
 `claude/release-2-20-0-prep`): the version is 2.20.0 in `dsloader`, the patch notes and the front page, and the
-release notes, the patch notes and this changelog are level with every pull request merged up to #472. **Docs:** the
+release notes, the patch notes and this changelog are level with every pull request merged up to #474. **Docs:** the
 release notes gain the sequel's added items and their carriers (#445, #447, #450), its items' names (#452), its timers
 on the game clock (#449), the logos skipped by a click (#434), the Chitinward (#454), the rangers' rest cures (#459)
 and the manual's new pages (#460, #461, #462); the patch notes gain the Chitinward, the sequel's Ring and Cloak of
@@ -99,6 +99,11 @@ Shattered Lands a +1 set (2, 1 and 1 better: AC 5 to 1), worn by the champions' 
 **Docs** (branch `claude/chitinward-champion-docs`): People's champions table and the champions' bout in Features
 name the Tohr-kreen's set; DEVELOPMENT-CONTENT.md has a section on it.
 [Played in both games](playtest/logs/2026-11-30-chitinward.md).
+
+**Changed: Kalaobuta's book and club when a charm ends her fight, in the sequel** (#474, branch
+`claude/ravager-kalaobuta-reload`; the owner's choice, 2026-11-30). Charmed, she left with the Pebble to Boulder book
+and her Toothed Club +2; a script detour in GPL 133 (`ravscripts.py`) now drops both where she stood, as her death
+does. Played both ways, killed and charmed.
 
 **Fixed: Kalaobuta's fight after a load, in the sequel** (#469, branch `claude/ravager-kalaobuta-reload`). The curtained
 cabinet's portal in Tyr's Templar building (GPL 300) moved the party into the meeting room without setting the view's
