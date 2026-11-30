@@ -2173,8 +2173,8 @@ Double Spear\* +1; trikals Trikal\* +2, Trikal\* +1; javelin Javelin\* +1; darts
 
 **In Wake of the Ravager** the same rules hold: the sequel's weapons are usable by the classes
 Shattered Lands' weapons of the same kind and material are (the Loader gives them Shattered Lands'
-lists), with SSI's own list kept where Shattered Lands has no such weapon (Agafari Sage, Bloodletter,
-the Crystal Sword, the Promere Hammer and Jasmine), and the kits' rules as above. Its magic weapons,
+lists), but five keep SSI's own list for now (Agafari Sage, Bloodletter, the Crystal Sword, the
+Promere Hammer and Jasmine), and the kits' rules as above. Its magic weapons,
 by weapon spec ([where each is](ITEMS.md#magic-weapons-in-the-sequel); the mod's marked \*): long
 swords Bloodletter +4, Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2,
 Metal Longsword +1, Agafari Sage +1; clubs Toothed Club +2, Beast Club +2; daggers Sandstrider +3,
