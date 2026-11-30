@@ -198,6 +198,7 @@ def game(seconds, outdoors=True):
     m = gd.guest
     m.write(HDR + nighttint.TSR_TAIL_SEG, struct.pack("<H", TAIL))
     m.write(HDR + nighttint.TSR_NIGHT_OFF, struct.pack("<H", NIGHT))
+    m.write(TAIL * 16 + NIGHT - len(nighttint.MARK), nighttint.MARK)
     m.write(HDR + 142, struct.pack("<H", FAR))
     m.write(HDR + 238, struct.pack("<H", DAC))
     m.write(FAR * 16 + DAC, bytes((i * 7 + k * 13) % 64 for i in range(256) for k in range(3)))
@@ -263,6 +264,15 @@ class LoaderTests(unittest.TestCase):
         before = bytes(old.guest.mem)
         fresh._night.update(fresh.game, log_header, False, 0, 1.0)
         self.assertTrue(old.guest.mem == before, "disabling tint changed memory on an older helper")
+
+    def test_no_mark_no_write(self):
+        gd = game(0)
+        gd.guest.write(TAIL * 16 + NIGHT - len(nighttint.MARK), b"\x83\xc4\x08\x90\x90")
+        gd.guest.writes.clear()
+        nt = nighttint.NightTint()
+        nt.update(gd, HDR, True, 1, 1.0)
+        nt.update(gd, HDR, False, 1, 2.0)
+        self.assertEqual(gd.guest.writes, [])
 
     def test_written_once_per_light(self):
         gd = game(0)

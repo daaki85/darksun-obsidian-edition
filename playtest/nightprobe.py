@@ -14,6 +14,8 @@ mem = g.read(0, 0x110000)
 hdr = next(i for i in range(0, len(mem), 16) if mem[i:i + 8] == b'DSCLOGvf')
 tail, off = struct.unpack('<H', g.read(hdr + 1834, 2))[0], struct.unpack('<H', g.read(hdr + 1901, 2))[0]
 at = tail * 16 + off
+if g.read(at - len(nighttint.MARK), len(nighttint.MARK)) != nighttint.MARK:
+    sys.exit('no NIGHT mark before +1901\'s offset: this helper has no night pass')
 print('night_on %d (tail %04X:%04X)' % (g.read(at, 1)[0], tail, off))
 if len(sys.argv) > 1:
     if sys.argv[1] == 'off':
