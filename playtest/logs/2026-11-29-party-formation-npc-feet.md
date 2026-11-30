@@ -36,3 +36,16 @@ its way ends: once beside Reyhan, once inside the leader.
 - In `ravager-roost` the leader is party object 2; object 1 is an undrawn empty slot that never moves.
 
 Water: nothing new (the Roost was already noted).
+
+## Follow-up, the same evening: the skips counted from the wrong place
+
+On the recompiled program the opening bout crashed about 83 s in (a stack overflow, then "Null pointer
+assignment"). Both helpers' site dispatchers return just past the site's number (site + 3), and every
+skip is counted from there; FR_SKIP and FR_OUT_SKIP had been counted from the site's end. So
+`formation_out` with the loop done went on in the middle of the "jmp" back (F9 FD: STC, STD), leaving the
+direction flag set, and `formation_site`'s "goal already" path landed on "add sp,4" past its two pushes,
+4 bytes off the stack (SL; in the sequel mid-instruction). DOSBox had not shown it in the plays above.
+Fixed (FR_OUT_SKIP 5; FR_SKIP 42h in SL, 41h in the sequel, both written as target less site + 3), and
+played again: SL's opening bout through to the arena fight (`topartyfight.sh`), the Roost walked round
+Reyhan in four legs with `onfeet.py --rav` after each (none on his feet), and the recompiled program's
+bout run (see darksun-recompiled).

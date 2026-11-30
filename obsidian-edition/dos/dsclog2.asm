@@ -20201,11 +20201,11 @@ FR_GOALS_GAP equ DGROUP_GAP - 0x3F49    ; (DS less the walking goals' segment)
 FR_GOALS     equ 0x8A3
 FR_LEAD_GAP  equ DGROUP_GAP - 0x3C13    ; (DS less the leader's number's segment)
 FR_LEAD      equ 0x369
-FR_OUT_SKIP  equ 3                      ; (past the "jmp" back: the routine's end)
+FR_OUT_SKIP  equ 2 + 3                  ; (from the way back, just past the site's number: its two NOPs and the "jmp" back)
 ; FORMATION_SITE (site 105): the same routine's "mov byte [442h],1" (24557h; 5 bytes) once a member's goal is
 ; chosen: the store made, and the goal FORMATION_PICK's; one the member has already, on past its setting (as the
 ; routine's own "nothing new").
-FR_SKIP      equ 0x2749B - 0x2745C      ; (the way back's IP, the image's addresses: past the goal's setting)
+FR_SKIP      equ 0x2749B - (0x27457 + 3) ; (from the way back, just past the site's number; the image's addresses: past the goal's setting and its call)
 formation_site:
         mov byte [0x442], 1
         call formation_pick
