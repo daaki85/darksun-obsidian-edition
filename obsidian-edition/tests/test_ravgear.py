@@ -59,7 +59,8 @@ def pack_chain(rdff):
 class TableTests(unittest.TestCase):
     def test_counts(self):
         magic = [k for k, g in ravgear.GEAR.items() if g.plus]
-        self.assertEqual(len(magic), 15)  # (14 weapons and the shops' Bracers of Defense AC 8)
+        self.assertEqual(len(magic), 18)  # (14 weapons, the shops' Bracers of Defense AC 8, the Ring and Cloak of
+        # Protection, the Robe +3)
         self.assertEqual(len(ravgear.GEAR) - len(magic), 15)
 
     def test_where_names_gear(self):
@@ -153,8 +154,42 @@ class TableTests(unittest.TestCase):
 
     def test_magic_values(self):
         for key, g in ravgear.GEAR.items():
-            if g.plus and "sling" not in key and "cahulaks +1" != key and key != ravgear.BRACERS_AC8:
+            if key == ravgear.ROBE:
+                self.assertEqual(g.value, 40000 + 20000, key)  # (the Veiled Robe's and 20,000 for the plus more)
+            elif key in (ravgear.RING_OF_PROTECTION, ravgear.CLOAK_OF_PROTECTION):
+                self.assertEqual(g.value, ravgear.PROTECTION_PLUS * g.plus, key)
+            elif g.plus and "sling" not in key and "cahulaks +1" != key and key != ravgear.BRACERS_AC8:
                 self.assertEqual(g.value, ravgear.MELEE_PLUS * g.plus, key)
+
+    def test_protection_items(self):
+        """The Ring of Protection +3 (the sequel's Ring, DSCLOG2's PROT_RING) with Raenika and the Cloak of
+        Protection +2 (the mod's cloak, PROT_CLOAK) with Keign (the user's ask, 2026-11-30), named and pictured as
+        Shattered Lands' +1s."""
+        from dsloader import npcitems, ravager, ring
+        r, c = ravgear.GEAR[ravgear.RING_OF_PROTECTION], ravgear.GEAR[ravgear.CLOAK_OF_PROTECTION]
+        self.assertEqual((r.type, r.name, r.plus, r.value), (45, ring.NAME_ENTRY, 3, 45000))
+        self.assertEqual((c.type, c.name, c.plus, c.value), (ravager.mod_type(game.CLOAK_TYPE), npcitems.CLOAK, 2, 30000))
+        self.assertEqual(c.type, 103)
+        self.assertIn(ravgear.RING_OF_PROTECTION, ravgear.WHERE[496])
+        self.assertIn(ravgear.CLOAK_OF_PROTECTION, ravgear.WHERE[195])
+
+    def test_robe(self):
+        """The Robe +3 (the user's ask, 2026-11-30): the mod's robe type, which the robes' rules know by its plus
+        (the Veiled Robe's every-save +1 and slots at 2 or more), on Fermin at the Crypt's door."""
+        from dsloader import kits, ravager, robes
+        g = ravgear.GEAR[ravgear.ROBE]
+        self.assertEqual((g.type, g.plus, g.value), (ravager.mod_type(game.ROBE_TYPE), 3, 60000))
+        self.assertEqual(g.type, 127)
+        self.assertEqual(robes.save(3, 500), 1)
+        self.assertEqual(robes.slots(3, kits.WIZARD, 2, 3), 4)
+        self.assertEqual(ravgear.WHERE[160], (ravgear.ROBE,))
+
+    def test_carriers_fought(self):
+        """No new item on a friendly person (the user's rule, 2026-11-30: on people the party fights, in its shops
+        or in chests it can loot): the Humbleton halflings, Irma, Jumah, Dhukkar, Arslan, Alhena, Surrakina, a
+        Veiled Alliance guard, a Thief the walkthrough never fights."""
+        friendly = {98, 102, 87, 83, 100, 263, 143, 141, 8, 10, 166, 60}
+        self.assertFalse(friendly & set(ravgear.placed()))
 
 
 class RecordTests(unittest.TestCase):

@@ -354,6 +354,20 @@ as Shattered Lands' do, in the colour the sequel gives its own of the kind (the 
 cahulaks fire, the staff slings the water's blue) or spread among the four (short swords green, violet
 and blue, picks violet, green and blue), never fire by default.
 
+It adds a Ring of Protection +3 and a Cloak of Protection +2 too (Daaki's ask, 2026-11-30): Shattered Lands' Ring
+and Cloak of Protection +1 with a bigger plus, their names, pictures and glows (the ring water blue, the cloak
+violet), counted for AC and saves as AD&D has them (a ring's AC only without magical armour, of two rings the
+better; a cloak's only without magical or metal armour and without a shield), at 15,000 a plus. Shattered Lands
+has only the +1s, so a party brought across can't have these twice. And a third robe after Shattered Lands' Ashen
+(+1) and Veiled (+2) Robes: a **Robe +3** for those who go without armour, AC 3 better, +1 on every save and a
+wizard spell slot more at levels 1 to 3, as the Veiled Robe (the robes' rules know them by their plus), 60,000.
+It is the sequel's "Robes" by name (the mod's own names are all used) with the Veiled Robe's picture.
+
+Every one of these is on someone the party fights, in a shop it uses or a body or chest it can loot (Daaki's
+rule, 2026-11-30). Optional places count; friendly people don't, so the Cahulaks +1, the Polearm +1, the Arrow
+of Harm and the plain weapons first given to Alhena, a Veiled Alliance guard, Surrakina, the Humbleton
+halflings, Irma, Jumah, Dhukkar and Arslan are on Draxans, templars, a gladiator and Tantris instead.
+
 | Item | Where |
 |---|---|
 | Short Sword +1 | Notaku's stall, Tyr |
@@ -364,12 +378,15 @@ and blue, picks violet, green and blue), never fire by default.
 | Pick +3 | the silt giants' leader |
 | Great Axe +1 | a Draxan in Tyr |
 | Great Axe +2 | a Draxan in the Pyramid |
-| Cahulaks +1 | Alhena, the Jann's lands |
+| Cahulaks +1 | a Draxan with cahulaks |
 | Cahulaks +2 | the Runner, the Yuan-ti tunnels |
-| Polearm +1 | a guard at the Veiled Alliance's headquarters |
+| Polearm +1 | a Draxan with a polearm, Tyr |
 | Polearm +2 | a Draxan, the third volcano level |
 | Staff Sling +1 | the ranged-weapon stall, Tyr |
 | Staff Sling +2 | Sureshot, in the forest |
+| Ring of Protection +3 | Raenika, the Pyramid's preserver |
+| Cloak of Protection +2 | Keign, the wolf-headed giants' leader on the Silt Sea Islands |
+| Robe +3 | Fermin, the old defiler at the Crypt's door in Tyr |
 
 The weaponer sells all 13 plain weapons; the armourers the Bone Helm; other stalls a few each. A game
 saved before has them in its shops too: the Loader stocks each seller once, as you meet it, and what you
@@ -411,7 +428,7 @@ new game, with the sequel's own stats ([where each is](ITEMS.md#wake-of-the-rava
 | Polearm +3 | the Urik team's dead in the Crypt |
 | Darts +1, Arrow of Binding | Sureshot, in the forest |
 | Javelin +2, Javelin Lightning | Keign, the wolf-headed giants' leader on the Silt Sea Islands (killed for Drisha's key) |
-| Arrow of Harm | Surrakina, El's temple |
+| Arrow of Harm | Tantris, the yuan-ti's leader, El's temple |
 | Helm +3 | the air drakes' nest in the Clouds, beside the Lyre (the clue book's place) |
 | Shield +3 | Senturnis, the yuan-ti hunters' leader |
 | Leather Armor +3 of Free Action | the Urik team's dead in the Crypt |

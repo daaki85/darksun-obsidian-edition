@@ -39,7 +39,7 @@ teaches (DSCLOG2's NS_SCROLL).
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import dataitems, game, gff, icons, ravitems, ravspells, worldgear
+from . import dataitems, game, gff, icons, npcitems, ravitems, ravspells, ring, worldgear
 
 PACK, NEXT_FLAGS = 4, 2  # (the item lists' first record's header flags: the pack's; each next item's)
 ITEM_SPELL, ITEM_VALUE, ITEM_POWER, ITEM_PLUS = 0x02, 0x06, 0x10, 0x16  # (the sequel's item record: words, a byte)
@@ -145,6 +145,27 @@ MAGIC: Dict[str, Gear] = {
 BRACERS_AC8 = "bracers of defense ac 8"
 MAGIC[BRACERS_AC8] = Gear(_mod(game.BRACERS_TYPE), worldgear.BRACERS_NAME, worldgear.bracers_price(8), 2,
                           Picture(2736), 825)
+# A Ring of Protection +3 and a Cloak of Protection +2 (the user's ask, 2026-11-30), as Shattered Lands' Ring and
+# Cloak of Protection +1 (ring.py, npcitems.CLOAK_ITEM) with a bigger plus: the ring the sequel's Ring (45, as the
+# party transfer makes Shattered Lands' rings: DSCLOG2's PROT_RING), the cloak the mod's (103, PROT_CLOAK), each
+# counted for AC and saves by DSCLOG2's PROTECTION as AD&D has it; the names, pictures and glows Shattered Lands'
+# (Ring/Protection, Cloak/Protectn; the ring's water, the cloak's violet); 15,000 a plus, as SL's +1s.
+RING_OF_PROTECTION, CLOAK_OF_PROTECTION = "ring of protection +3", "cloak of protection +2"
+PROTECTION_PLUS = 15000  # (ITEMS.md's Prices: SL's Ring and Cloak of Protection +1)
+SEQUEL_RING, SEQUEL_PLAIN_RING, SEQUEL_PLAIN_CLOAK = 45, 959, 1615  # (the sequel's Ring type, a plain Ring and Cloak)
+SL_RING_OF_PROTECTION, SL_CLOAK_OF_PROTECTION = 2431, 2429  # (icons.ICONS' objects)
+MAGIC[RING_OF_PROTECTION] = Gear(SEQUEL_RING, ring.NAME_ENTRY,
+                                 3 * PROTECTION_PLUS, 3, Picture(SL_RING_OF_PROTECTION), SEQUEL_PLAIN_RING)
+MAGIC[CLOAK_OF_PROTECTION] = Gear(_mod(game.CLOAK_TYPE), npcitems.CLOAK, 2 * PROTECTION_PLUS, 2, Picture(SL_CLOAK_OF_PROTECTION),
+                                  SEQUEL_PLAIN_CLOAK)
+# A third robe after Shattered Lands' Ashen (+1) and Veiled (+2) Robes (robes.py; the user's ask, 2026-11-30): a
+# Robe +3, the mod's robe type (127, DSCLOG2's PROT_ROBE), which the robes' rules tell apart by the plus alone: AC 3
+# better on top of the rest, +1 on every save and a wizard slot more at spell levels 1-3, as the Veiled Robe's (any
+# plus of 2 or more: robes.save, robes.slots, PROT_SAVE, VEILED_SLOT); for those who go without armour (the type's
+# classes: preservers, psionicists, druids). The sequel's own name "Robes" (the mod's 56 extra names are all taken),
+# the Veiled Robe's picture and glow, 60,000 (the Veiled Robe's 40,000 and 20,000 for the plus more).
+ROBE, ROBE_VALUE, SL_VEILED_ROBE = "robe +3", 60000, 2582  # (icons.ICONS' Veiled Robe)
+MAGIC[ROBE] = Gear(_mod(game.ROBE_TYPE), b"ROBES", ROBE_VALUE, 3, Picture(SL_VEILED_ROBE), SEQUEL_PLAIN_CLOAK)
 GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC}
 
 # The sequel's own items that no person, body, chest or script of it gives (the user's, 2026-11-29: findable, with
@@ -172,8 +193,8 @@ OWN: Dict[str, int] = {
 # scripts bring them out): the Weaponer (153, Tyr's melee-weapon stall), the ranged-weapon stall (323),
 # the Armorers (152, 322), the Salespersons with weapons in their stock (155, 320, 321), the mines' shop
 # (142, the Receptionist, who sells the party its pick), Notaku (58) and Sureshot (103, Humbleton forest).
-# People met once: Draxans 107 and 202 (Tyr), 502 (the Pyramid), 209 (Volcano 3), Alhena (8, the Jann),
-# the Runner (7, Yuan-ti Tunnels), a Veiled Alliance guard (166), the silt giants' Leader (195). Bodies and
+# People met once: Draxans 107 and 202 (Tyr), 502 (the Pyramid), 209 (Volcano 3), the Runner (7, Yuan-ti
+# Tunnels), the silt giants' Leader (195). Bodies and
 # a crate: the dead team from Urik (3087-3089, the Crypt), a body in the Mosaic (2217), one in the Pyramid
 # (3124), a crate in the deepest mine (5164). And people of a kind who fight with the like.
 WEAPONS_ALL = ("bone short sword", "metal short sword", "obsidian short sword", "bone dagger", "metal dagger",
@@ -195,47 +216,41 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     202: ("short sword +2",),
     3087: ("short sword +3",),
     5164: ("pick +2",),
-    195: ("pick +3", "javelin lightning", "javelin +2"),
+    195: ("pick +3", "javelin lightning", "javelin +2", CLOAK_OF_PROTECTION),
     107: ("great axe +1",),
     502: ("great axe +2",),
-    8: ("cahulaks +1",),
     7: ("cahulaks +2", "stone dagger +3"),
-    166: ("polearm +1",),
     209: ("polearm +2",),
     # the sequel's own items (OWN), each on someone a usual playthrough kills and loots, or a body on its path (the
     # user's, 2026-11-30: checked against the walkthrough): Solurnis, the yuan-ti's senior mage (El's Temple, killed
     # at the end), a mage's blade; the Runner (above, killed for his map), a runner's quick dagger; Notaku (above) and
     # Sureshot, Humbleton forest's archer (shops), the dagger, the darts and the forest's arrow of thorns; Raenika,
     # the pyramid's preserver (killed), the arena's trikal and double spear and the psionic Circlet of Clarity;
-    # Keign (195, the wolf-headed giants' leader, killed for Drisha's key), both javelins; Surrakina, El's
-    # priestess (killed by El), the arrow of Harm; Senturnis, the yuan-ti hunters' leader (a fight with no way
-    # round it), the shield; Tantris, the yuan-ti's leader (killed), the scale set and the Ioun Stone of WIS +1;
+    # Keign (195, the wolf-headed giants' leader, killed for Drisha's key), both javelins; Senturnis, the yuan-ti hunters' leader (a fight with no way
+    # round it), the shield; Tantris, the yuan-ti's leader (killed), the scale set, the Ioun Stone of WIS +1 and the arrow of Harm;
     # the Urik team's dead in the Crypt (3086, 3088), the polearm, the leather, the gem of Sunray and the Ioun Stone
     # of CON +1. Not Zorani (scared off),
     # a Mind Flayer of the Underdark (one a fight may skip), the Mosaic's dead (an optional side trip) or a
     # pyramid Gladiator or Draxan the walkthrough doesn't fight by name: their first placements (2026-11-29).
     436: ("wooden longsword +1",),
-    496: ("trikal +2", "double spear +3", "circlet of clarity"),
-    10: ("arrow of harm",),
+    496: ("trikal +2", "double spear +3", "circlet of clarity", RING_OF_PROTECTION),
     464: ("shield +3",),
-    438: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs", "ioun stone wis"),
+    438: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs", "ioun stone wis", "arrow of harm"),
     3086: ("polearm +3", "ioun stone"),
-    # plain carriers
-    98: ("bone short sword",),       # the Halfling (in Limbo: Humbleton's)
-    100: ("bone dagger",),           # Irma, El's Temple
-    102: ("bone axe",),              # Strongrip, Humbleton forest
-    87: ("bone great axe",),         # Axestopper, Humbleton forest
-    83: ("metal great axe",),        # Cleave
-    263: ("metal short sword",),     # Jumah, the Crypt
-    143: ("metal dagger",),          # Dhukkar, Tyr
-    141: ("metal pick",),            # Arslan, Tyr (the Veiled Alliance's miner)
-    122: ("metal mace",),            # a Templar in Tyr
-    506: ("obsidian mace",),         # a Templar in the Pyramid
-    207: ("metal polearm",),         # a Draxan with a polearm, Tyr
-    516: ("metal cahulaks",),        # a Gladiator with cahulaks, the Pyramid
-    203: ("obsidian cahulaks",),     # a Draxan with cahulaks
-    60: ("obsidian short sword",),   # a Thief
-    201: ("bone helm",),             # Draxans in the Crypt
+    # plain carriers: people the party fights (the user's rule, 2026-11-30: "on NPCs the party fights or in shops
+    # the party has access to, or in treasure chests the party is able to loot"), the bodies and chests below. Not the
+    # Humbleton halflings (the Halfling 98, Strongrip 102, Axestopper 87, Cleave 83, whom the party heals), Irma (a
+    # prisoner the party frees), Jumah (whose help the Crypt needs), Dhukkar (a templar's servant the party talks
+    # to), Arslan (the Veiled Alliance's), Alhena (the Jann's champion, who fights beside the party), a Veiled
+    # Alliance guard (166) or a Thief (60) the walkthrough never fights: their first placements (2026-11-29),
+    # moved to the Draxans, templars and gladiators of the same weapons, and the magic Cahulaks +1 and Polearm +1 too.
+    122: ("metal mace", "metal dagger"),          # a Templar in Tyr (the walkthrough's at the pyramid's grate)
+    506: ("obsidian mace", "bone dagger"),        # a Templar in the Pyramid
+    207: ("metal polearm", "polearm +1", "metal short sword"),  # a Draxan with a polearm, Tyr
+    516: ("metal cahulaks", "metal pick", "metal great axe"),   # a Gladiator with cahulaks, the Pyramid
+    203: ("obsidian cahulaks", "cahulaks +1", "bone axe"),     # a Draxan with cahulaks
+    201: ("bone helm", "bone short sword", "obsidian short sword", "bone great axe"),  # Draxans in the Crypt
+    160: (ROBE,),                    # Fermin, the defiler at the Crypt's door (the walkthrough's old man, killed)
     3088: ("metal dagger", "armor +3", "gem"),
     3089: ("bone helm",),
     2217: ("bone short sword",),
