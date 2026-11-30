@@ -52,7 +52,7 @@ def put_tail(s, name, data):
 
 def table():
     """A table that moves every colour the pass may change, and none of the others."""
-    return bytes(((c * 5 + 17) % 208) + 16 if nighttint.FIRST <= c <= nighttint.LAST else c for c in range(256))
+    return bytes(((c * 5 + 17) % 208) + 16 if c not in nighttint.CYCLED else c for c in range(256))
 
 
 @unittest.skipUnless(drawing.Uc and shutil.which("nasm"), "needs unicorn and nasm")
@@ -205,8 +205,12 @@ class LoaderTests(unittest.TestCase):
     def test_table_keeps_the_animated_colours(self):
         dac = bytes((i * 7 + k * 13) % 64 for i in range(256) for k in range(3))
         tab = nighttint.night_table(dac, (0.36, 0.44, 0.74))
-        self.assertEqual(tab[:16] + tab[224:], bytes(range(16)) + bytes(range(224, 256)))
-        self.assertTrue(all(16 <= c <= 223 for c in tab[16:224]))
+        cycled = sorted(nighttint.CYCLED)
+        self.assertEqual(cycled, list(range(16)) + list(range(240, 249)))  # (icons.FIRE and the low runs)
+        self.assertEqual([tab[c] for c in cycled], cycled)
+        # every other colour is given one the game doesn't cycle: the wall tops' 249-255 too
+        self.assertTrue(all(tab[c] not in nighttint.CYCLED for c in range(256) if c not in nighttint.CYCLED))
+        self.assertNotEqual(bytes(tab[249:]), bytes(range(249, 256)))
         same = nighttint.night_table(dac, (1.0, 1.0, 1.0))
         for c in range(256):  # (each its own nearest, or a colour just like it)
             self.assertEqual(dac[same[c] * 3:same[c] * 3 + 3], dac[c * 3:c * 3 + 3])

@@ -1,4 +1,4 @@
-# nightprobe.py [HOUR | off]: the map's colours for an hour, written into DSCLOG's day and night pass by hand.
+# nightprobe.py [HOUR | R,G,B | off]: the map's colours for an hour, written into DSCLOG's day and night pass by hand.
 # (NIGHT_PASS: NIGHT_ON and the game's clock.) With HOUR (0-23.75), the map's colours for that hour written (nighttint.night_table from DSCLOG's DAC)
 # and the view drawn again, whatever the area (a test's: the Loader writes it again when the hour, the
 # palette or the area under the sky changes); "off" puts the colours back. Memory only: no save after.
@@ -19,7 +19,8 @@ if len(sys.argv) > 1:
     if sys.argv[1] == 'off':
         g.write(at, b'\x00')
     else:
-        rgb = nighttint.light(int(float(sys.argv[1]) * 3600))
+        arg = sys.argv[1]  # an hour, or a light of its own: R,G,B (each a part of the colour kept)
+        rgb = tuple(float(v) for v in arg.split(',')) if ',' in arg else nighttint.light(int(float(arg) * 3600))
         far = struct.unpack('<H', g.read(hdr + rings.TSR_FAR_SEG, 2))[0] * 16
         dac = g.read(far + struct.unpack('<H', g.read(hdr + rings.TSR_DAC, 2))[0], 768)
         g.write(at, b'\x00')

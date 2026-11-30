@@ -8,7 +8,8 @@ its boxes and the pointer go on) through a table of 256 colours, each colour's n
 palette's to itself in the hour's light. The Loader makes the table from the palette as DSCLOG last read
 it (the shadows' DAC), for the hour in steps of a quarter of an hour, writes it into DSCLOG's tail
 (NIGHT_TAB, the header's +1901 giving NIGHT_ON's offset there, the table after it) and has the view drawn
-again. The colours the game animates (its fire and water) are left as they are, so fires still glow.
+again. The colours the game cycles (0-15: its water and glints; 240-248: its fire) are left as they are,
+so fires and magic still glow.
 
 Under a roof (stealth.daylight: the areas underground or roofed, and the buildings of a town's map,
 where the party's leader stands) and by day the pass is off.
@@ -16,13 +17,14 @@ where the party's leader stands) and by day the pass is off.
 
 import functools
 import struct
-from typing import Optional, Tuple
+from typing import FrozenSet, Optional, Tuple
 
 from . import rings, shadows
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
-FIRST, LAST = 16, 223  # the colours the game doesn't animate: taken and given (Shattered Lands')
+CYCLED = frozenset(range(16)) | frozenset(range(240, 249))  # Shattered Lands' cycled colours (icons.FIRE): kept
+# as they are, and never given to another colour
 DAY = 24 * 3600
 STEP = 15 * 60  # the light changes every quarter of an hour of the game's clock
 # The light through the day: (hour, red, green, blue), each a part of the colour kept; between two, a
@@ -51,19 +53,20 @@ def plain(rgb) -> bool:
 
 
 @functools.lru_cache(maxsize=16)
-def night_table(dac: bytes, rgb: Tuple[float, float, float], first: int = FIRST, last: int = LAST) -> bytes:
-    """Each colour's nearest among FIRST to LAST to itself in the light RGB (DAC: 0-63 values, as DSCLOG
-    read the palette); the others as they are."""
+def night_table(dac: bytes, rgb: Tuple[float, float, float], keep: FrozenSet[int] = CYCLED) -> bytes:
+    """Each colour's nearest among those not in KEEP to itself in the light RGB (DAC: 0-63 values, as
+    DSCLOG read the palette); KEEP's as they are."""
     pal = [tuple(min(63, dac[i * 3 + k]) * 4 for k in range(3)) for i in range(256)]
     out = bytearray(range(256))
     seen = {}
-    for i in range(first, last + 1):
+    free = [i for i in range(256) if i not in keep]
+    for i in free:
         want = tuple(min(255.0, v * k) for v, k in zip(pal[i], rgb))
         if want in seen:
             out[i] = seen[want]
             continue
         best, score = i, None
-        for j in range(first, last + 1):
+        for j in free:
             p = pal[j]
             d = sum(w * (a - b) ** 2 for w, a, b in zip(WEIGHTS, p, want))
             if score is None or d < score:
@@ -73,8 +76,8 @@ def night_table(dac: bytes, rgb: Tuple[float, float, float], first: int = FIRST,
 
 
 class NightTint:
-    def __init__(self, first: int = FIRST, last: int = LAST):
-        self.first, self.last = first, last
+    def __init__(self, keep: FrozenSet[int] = CYCLED):
+        self.keep = keep
         self._written: Optional[tuple] = None  # (the light, the palettes) of the table DSCLOG has
         self._redraw_at: Optional[float] = None
 
@@ -107,7 +110,7 @@ class NightTint:
                 else:
                     palette = dac()
                 guest.write(at, b"\x00")  # (off while the table is written: no part drawn half and half)
-                guest.write(at + 1, night_table(bytes(palette), rgb, self.first, self.last))
+                guest.write(at + 1, night_table(bytes(palette), rgb, self.keep))
                 guest.write(at, b"\x01")
             self._written = want
             self._redraw_at = now + REDRAW_AFTER
