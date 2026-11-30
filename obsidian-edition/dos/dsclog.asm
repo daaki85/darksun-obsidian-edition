@@ -15444,7 +15444,7 @@ POWERS_KNOWN_FROM_DS equ 0x4356 - 0x37F0 ; (selector 2F0h) the powers each knows
 CELL_KNOWN equ 0x77 + CELL_ADJUST - 138  ;   + the power's number from 138
 CELL_PSP   equ 5                ; (Cell Adjustment's PSP: the powers' table, 3FB9h:0000h + 13 x 8 + 1)
 rs_frame   dw 0, 0, 0, 0, 0, 0
-rp_level   times RP_MEMBERS db 0 ; (each member's priest level, cleric's or druid's, 0 if it can't cast)
+rp_level   times RP_MEMBERS db 0 ; (each member's priest level, cleric's, druid's or ranger's, 0 if it can't cast)
 rp_best    db 0
 rp_tmp     db 0
 rp_slot    db 0
@@ -15482,10 +15482,11 @@ rest_pre:
         jmp ovr_back
 .iret:  iret
 
-; RP_PASS: each member's priest level (5B8:B1h, 5B8:B6h: the rest's own), for those who can cast
-; (RP_ABLE); then Neutralize Poison on the Poisoned, Cure Blindness on the Blind, Cure Disease on the
-; Diseased (only with no cleric or druid of FREE_CURES or more: the rest's own pass cures them), Cell
-; Adjustment on the Diseased, then the wounded (RP_WOUNDS). BP the frame REST_PRE made.
+; RP_PASS: each member's priest level (5B8:B1h, 5B8:B6h: the rest's own; a ranger's its casting level,
+; RP_RANGER), for those who can cast (RP_ABLE); then Neutralize Poison on the Poisoned, Cure Blindness on
+; the Blind, Cure Disease on the Diseased (only with no cleric or druid of FREE_CURES or more: the rest's
+; own pass cures them, and a ranger's level is none of its), Cell Adjustment on the Diseased, then the
+; wounded (RP_WOUNDS). BP the frame REST_PRE made.
 rp_pass:
         mov byte [cs:rp_best], 0
         xor si, si
@@ -15501,10 +15502,11 @@ rp_pass:
         cmp al, [cs:rp_tmp]
         jge .most
         mov al, [cs:rp_tmp]
-.most:  mov [cs:rp_level + si], al
-        cmp al, [cs:rp_best]
-        jle .next
+.most:  cmp al, [cs:rp_best]
+        jle .mine
         mov [cs:rp_best], al
+.mine:  call rp_ranger
+        mov [cs:rp_level + si], al
 .next:  inc si
         cmp si, RP_MEMBERS
         jb .level
@@ -15547,6 +15549,51 @@ rp_pass:
         loop .again
         ret
 .done:  pop cx
+        ret
+
+; RP_RANGER: AL (member SI's priest level, 0 or more) no less than its casting level as a ranger, so
+; that a ranger casts its cures at a rest too: the level of its ranger class (13-16; not a human's
+; earlier class while it sleeps, KIT_AWAKE) less 7, a Seeker's 5, a Justifier's 9 (PROBE_RANGER_CAST's;
+; kits.ranger_cast_drop). Others kept.
+rp_ranger:
+        push bx
+        push cx
+        push di
+        push es
+        mov ch, al
+        mov ax, si
+        call thing_sheet
+        mov di, 2
+.class: mov al, [es:bx + di + 0x21]
+        sub al, 13
+        cmp al, 3
+        ja .next                        ; (not a ranger)
+        cmp byte [es:bx + 0x18], 1      ; (a human's classes come one after another: DUAL)
+        jne .drop
+        call kit_awake
+        jc .next
+.drop:  mov cl, 5
+        call kit_is_b
+        db KIT_SEEKER
+        je .take
+        mov cl, 9
+        call kit_is_b
+        db KIT_JUSTIFIER
+        je .take
+        mov cl, 7
+.take:  mov al, [es:bx + di + 0x24]
+        sub al, cl
+        jc .next
+        cmp al, ch
+        jbe .next
+        mov ch, al
+.next:  dec di
+        jns .class
+        mov al, ch
+        pop es
+        pop di
+        pop cx
+        pop bx
         ret
 
 ; RP_ABLE: ZF set if member AX can cast: Okay (or New), not feebleminded, of no spell use, paralysed
