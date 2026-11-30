@@ -11347,7 +11347,8 @@ warrior_al:
 .no:    clc
         ret
 ; ARMOUR_TYPE: carry set if the item type at ES:BX is armour (restrict.is_armour): +0Bh 80h, and not a
-; shield (+0 4), nor of these the mod's types bring (OBJEX2.GFF's 102-145): bracers of defense (worn on
+; shield or a weapon (+0 4, 1 or 2: SSI's Bloodletter, 13, has the armour bit; the user's, 2026-11-30, its
+; classes as SL's metal long sword's), nor of these the mod's types bring (OBJEX2.GFF's 102-145): bracers of defense (worn on
 ; the arms, +5 3, of no material: +4 40h), a robe (on the chest, +5 1, +4 40h, for preservers,
 ; psionicists and druids alone: +0Ch 190h) or a cloak of protection (+5 8, as a cloak). All kept.
 CU_WORN     equ 0x05
@@ -11359,7 +11360,7 @@ armour_type:
         push ax
         test byte [es:bx + CU_KIND_FLAGS], 0x80
         jz .no
-        test byte [es:bx + CU_FLAGS], 4
+        test byte [es:bx + CU_FLAGS], 7         ; (a shield, or a melee or missile weapon)
         jnz .no
         mov al, [es:bx + CU_WORN]
         cmp al, CU_CLOAK_WORN
