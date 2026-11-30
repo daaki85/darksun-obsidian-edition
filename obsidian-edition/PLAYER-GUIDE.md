@@ -1449,7 +1449,7 @@ nothing from poison or draining, and mind-affecting spells don't work on them.
 ## Thieves' skills and picking pockets
 
 A thief's skills come from the table by thief level, plus the race's and
-DEX's adjustments. A thief who isn't Okay, or is Blind, Afraid, Confused,
+DEX's adjustments, and for read languages INT's. A thief who isn't Okay, or is Blind, Afraid, Confused,
 Berserk or Paralyzed, can't use them. Worn gear doesn't lower the skills.
 The one exception: a thief with another class, in armour heavier than leather,
 hide or silk, has all skills at 0. No skill goes above 95, whatever the table
@@ -1504,6 +1504,10 @@ In Wake of the Ravager the table goes on to 17th, the same past it:
 | 21 | +25 | +27 | +15 | +25 | +20 |
 | 22 | +27 | +30 | +17 | +30 | +22 |
 
+| INT | 8 or less | 9 | 10 | 11-17 | 18 | 19 | 20 | 21 | 22 |
+|---|---|---|---|---|---|---|---|---|---|
+| Read languages | −15 | −10 | −5 | 0 | +5 | +10 | +12 | +15 | +17 |
+
 Rangers hide and move silently with the thief's numbers for their ranger level
 and the same race and DEX adjustments.
 
@@ -1555,7 +1559,13 @@ and the same race and DEX adjustments.
   tried again. The game's message window and the dice log say what happened:
   `Daaki picks Kalzith's pocket: d100 = 71, needs 63 or less -> failed`, then
   `Daaki moves silently to get away: d100 = 12, needs 55 or less -> success`.
-- **Read languages** is rolled only when a Shinobi reads a scroll.
+- **Read languages** is rolled when a Shinobi reads a scroll, and when a thief
+  reads [old writing](FEATURES.md#reading-old-writing) the story puts in the
+  way: Dagolar's slime-covered book in Shattered Lands, the Pay Schedule and
+  Zydeko's scroll shelf in Wake of the Ravager. At the Pay Schedule anyone it
+  fails, or who isn't a thief, rolls INT: a d20 no higher than INT less 16 (5%
+  at INT 17, 30% at 22). The Effects screen shows every thief's chance,
+  `READ LANG. 35%`.
 
 *Without the mod:* the game's own chances, which run much higher (a base of its
 own plus 4 a level), and a penalty when a thief holds anything in either hand,

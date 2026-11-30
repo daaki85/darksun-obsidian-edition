@@ -71,6 +71,58 @@ def _through_71(field: int) -> str:
     return "b18025" + "0247" + f"{field:02x}"
 
 TEST, IF, ELSE, ENDIF, PRINT, TAKE = 0x18, 0x3E, 0x3F, 0x67, 0x4F, 0x5C
+ACTOR = ("var", 0x89, 0x25)  # the character acting
+READ_LANGUAGES = 7  # (the thief skills' eighth: game.READ_LANGUAGES)
+
+
+def read_languages_test() -> bytes:
+    """A test of the character acting's read languages (the scripts' skill check, which rolls it with the
+    Loader's INT adjustment: DSCLOG's PROBE_BELT, DSCLOG2's BELT_SITE), no bonus: the story's writing a
+    thief may read (the user's ask, 2026-11-30)."""
+    return gpl.encode_op((TEST, [("expr", ["(", ("op", gpl.Op(0, gpl.DO_ACTION, [
+        ("n", gpl.ACTION_SKILL), ACTOR, ("n", READ_LANGUAGES), ("n", 0)])), ")"])]))
+
+
+def flow(*parts) -> Tuple[bytes, Tuple[int, ...]]:
+    """Commands (bytes) with jump markers: ("label", NAME) marks a place, (code, NAME) a command CODE (IF,
+    ELSE, JUMP) to it; the addresses from the code's start and their places (a Repair's relocate). A
+    number for NAME is an address of the script's own, left as it is."""
+    out, labels, holes = bytearray(), {}, []
+    for part in parts:
+        if isinstance(part, tuple) and part[0] == "label":
+            labels[part[1]] = len(out)
+        elif isinstance(part, tuple):
+            code, to = part
+            out.append(code)
+            if isinstance(to, int):
+                out += to.to_bytes(2, "big")
+            else:
+                holes.append((len(out), to))
+                out += b"\0\0"
+        else:
+            out += part
+    for at, name in holes:
+        out[at:at + 2] = labels[name].to_bytes(2, "big")
+    return bytes(out), tuple(at for at, _ in holes)
+
+
+def say(*texts) -> bytes:
+    """PRINT commands in the story's window (98): a string each, or a field or variable term."""
+    return b"".join(gpl.encode_op((PRINT, [("n", 98), ("str", t) if isinstance(t, str) else t])) for t in texts)
+
+
+TRUE, FALSE = gpl.encode_op((TEST, [("n", 1)])), gpl.encode_op((TEST, [("n", 0)]))
+
+
+def _slime_book_thief() -> Tuple[bytes, Tuple[int, ...]]:
+    """Dagolar's slime book (GPL 56 at 125h): with no magical training, a thief who reads languages reads it
+    too, its own words in place of "with his magical training" (on at 1A7h, the passage); else the game's
+    "having no magical training". The test after it, the game's IF at 134h, gets the answer."""
+    return flow(bytes.fromhex("18e2b18025024711dd019fe1d98f00"), (IF, "skill"), TRUE, ("label", "skill"),
+                (ELSE, "end"), read_languages_test(), (IF, "unread"),
+                say("and, with a thief's knowledge of old scripts and strange tongues, is able to decipher the "
+                    "writing on the page! "), (JUMP, 0x1A7), ("label", "unread"), (ELSE, "end"), FALSE,
+                ("label", "end"), bytes((ENDIF,)))
 
 
 def _grate_hack_fails() -> Tuple[bytes, Tuple[int, ...]]:
@@ -230,9 +282,12 @@ REPAIRS = (
                                       (0x14C3, 0x100, 0x14D5, "psionicist", "read his thoughts"))),
     # Dagolar's slime book (region 27h, by his jars of slime and glyph circle): "magical training"
     # tested the class bits against 417 (1A1h: psionicist, preserver, fighter and the air cleric
-    # alone), most likely a slip for 415 (19Fh: every cleric, druid, preserver and psionicist)
-    Repair(56, 0x125, bytes.fromhex("18e2b18025024711dd01a1e1"), bytes.fromhex("18e2b18025024711dd019fe1"),
-           "Dagolar's slime book: read with magical training by a cleric, druid, preserver or psionicist"),
+    # alone), most likely a slip for 415 (19Fh: every cleric, druid, preserver and psionicist); and without it a
+    # thief who reads languages reads it too (the user's ask, 2026-11-30: a cleric or the like could read it
+    # already, so nothing in the story comes sooner than it might)
+    Repair(56, 0x125, bytes.fromhex("18e2b18025024711dd01a1e1d98f00"), _slime_book_thief()[0],
+           "Dagolar's slime book: read with magical training by a cleric, druid, preserver or psionicist, or by a "
+           "thief with read languages", relocate=_slime_book_thief()[1]),
     # The ranger's tracking (region 8's bodies): a ranger is the flags word's bit, its ranger level
     # the class whose code is 13 to 16 (the game's tests a bit of the class code), and the roll
     # comes under the score (the game's over it)

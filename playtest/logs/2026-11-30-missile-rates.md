@@ -47,3 +47,15 @@ The program rebuilt for DSCLOG ddb53a78 and DSCLOG2 066ad5cb; both games' lists 
 - **Ending a party member's turn in the sequel's fight** (the mod's): Q opens GUARD / WAIT / END TURN beside the member;
   grab the window and click END TURN where it is (its place moves with the member).
 - **`specset.py` is Shattered Lands' alone** (above).
+
+## Again at the tip with #475 (the gythka's thrust)
+
+The program rebuilt for DSCLOG f860ad9e and DSCLOG2 83bd3765 (obsidian-edition dd8451d3); both games converged clean
+in one round (darksun-recompiled #41). Shattered Lands: `fountain-user`'s ambush fought out (DONE after 13 passes) and
+a rest at `rest-no-call-user`. The sequel: the thieves fought out, then `ravager-roost`: Reyhan's room, the druid's
+two Cure Serious Wounds and six Cure Light Wounds, Ar'Anda's Cellular Adjustments, THE PARTY RESTS and the night. No
+"no function" in dsun.log.
+
+- **Learned**: the first `ravroute.py 1976 1420` after renting said NO ROUTE (the leader at 1880,1480) yet walked
+  the party into the corridor; run again from there it ARRIVED (1976,1416). Take a picture after each line of the
+  talk with Reyhan: with 15 s settled after the load, the menu came up at once and 1, 3, 4, Space went through.

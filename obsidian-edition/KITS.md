@@ -214,7 +214,7 @@ most), in light armour too.
 It learns one spell at each level up from 6th, from its own 21 (a 4th-level one
 at a level up from 13th, with its slot, or sooner from a scroll, to cast from
 13th); and one of its own from a scroll too, if it first reads it (a d100 against
-its **read languages**) and then learns it ([INT's
+its **read languages**, [INT's adjustment](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) in it) and then learns it ([INT's
 chance](FEATURES.md#preservers-int)): a failed roll uses the scroll up. No spell but its own from a scroll.
 
 Its weapons: dagger, short sword, quarterstaff, chatkcha, sling, staff sling and
@@ -667,9 +667,9 @@ Ravager](#in-wake-of-the-ravager)).
 
 The Effects screen names the kit (a longer name shortened as on the KIT page,
 `(ASLEEP)` after one that sleeps: [changing class](#changing-class) says
-when; a Shinobi's with its read languages under it,
-`READ LANG. 35%`; a character of an older save may have several, oldest first),
-then the weapon specs.
+when; a character of an older save may have several, oldest first), a thief's
+read languages, `READ LANG. 35%` (a Shinobi reads a scroll with it), then the
+weapon specs.
 Its lower panel has room for five lines: when there are more, it shows four and
 **MORE: CLICK HERE** under them, and a click on the panel shows the next page
 (a weapon spec's heading again at the top of a page that goes on with its
@@ -822,7 +822,7 @@ thief skills, movement and initiative.
 | Justifier | whole: its own slots and casting level |
 | Seeker | whole: its own slots, casting level and sphere's weapons |
 | Swashbuckler, Assassin | whole |
-| Shinobi | whole: its gear, its wizard slots, its own spells learnt (level ups, scrolls, a new character's) and cast at its thief level less 5, its READ LANG. line on the Effects screen |
+| Shinobi | whole: its gear, its wizard slots, its own spells learnt (level ups, scrolls, a new character's) and cast at its thief level less 5 |
 | Scholar | whole: one more spell at each preserver level up and, made new, one more for each preserver level; its THAC0 1 worse |
 | Arcanist | whole: its spells a level higher, its d3 hit die at creation and a level up (1 a level past 10th) |
 | Battle Mage | whole: its THAC0, expertise, weapons, leather, one slot fewer, its d6 hit die at creation and a level up (2 a level past 10th), casting after a hit |

@@ -1216,6 +1216,18 @@ DEX_ADJUST = ((-15, -10, -10, -20, -10), (-10, -5, -10, -15, -5), (-5, 0, -5, -1
               (20, 25, 12, 20, 17), (25, 27, 15, 25, 20), (27, 30, 17, 30, 22))  # 20-22
 
 
+# The mod's INT adjustment to read languages (the owner's table, 2026-11-30, in the DEX table's
+# steps and topping out at find/remove traps' +17): INT 8 and below as 8, above 22 as 22
+INT_FIRST_READ = 8
+INT_READ_ADJUST = (-15, -10, -5, 0, 0, 0, 0, 0, 0, 0, 5, 10, 12, 15, 17)  # INT 8-22
+
+
+def int_read_adjustment(intelligence: int) -> int:
+    """The mod's INT adjustment to a thief's read languages (DSCLOG2's RL_INT_TABLE the same)."""
+    row = min(max(intelligence, INT_FIRST_READ), INT_FIRST_READ + len(INT_READ_ADJUST) - 1)
+    return INT_READ_ADJUST[row - INT_FIRST_READ]
+
+
 def dex_adjustment(dex: int, skill: int) -> int:
     """Dark Sun's DEX adjustment to a thief skill (DEX below 9 as 9, above 22 as 22)."""
     if skill >= len(DEX_ADJUST[0]):
@@ -2131,6 +2143,9 @@ class GameData:
         if 1 <= race <= 8:
             parts.append((RACE_NAMES[race], signed_byte(THIEF_RACE + race * 8 + skill)))
         parts.append((f"DEX {dex}", dex_adjustment(dex, skill)))  # (Dark Sun's table: RULE_THIEF_TABLE)
+        if skill == READ_LANGUAGES:
+            intelligence = rec[CREATURE_ABILITIES + 3]
+            parts.append((f"INT {intelligence}", int_read_adjustment(intelligence)))
         return [(what, n) for what, n in parts if n or what == parts[0][0]]
 
     def thief_skills(self, creature: int) -> List[Tuple[str, int]]:

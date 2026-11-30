@@ -1060,7 +1060,9 @@ their own they make no difference, nor does the equipment penalty on them. The
 Loader rolls them: move silently when a pocket isn't picked ([Picking
 pockets](FEATURES.md#picking-pockets)), hide in shadows and move silently in
 fights ([backstabs](FEATURES.md#hiding-in-shadows-to-backstab)), and read
-languages when a [Shinobi](KITS.md#thief-kits) reads a scroll. The scripts also
+languages when a [Shinobi](KITS.md#thief-kits) reads a scroll and in three
+places its scripts add, where a thief reads [old writing](FEATURES.md#reading-old-writing)
+with the game's own skill check. The scripts also
 make 3 ability checks (a d20 under the ability): CHA twice and STR once.
 
 The Loader's developer tools list them all with the script's text around each (spoilers:

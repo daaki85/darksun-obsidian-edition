@@ -216,7 +216,8 @@ push. Do it at each stop, not only at the end: a pause can lose the container.
    packages in a retry loop (the runner's mirror gave 503s), sets `kernel.yama.ptrace_scope=0` (the
    tools read DOSBox's memory), unpacks both games with `.github/scripts/ci_games.sh`, and drives the
    usual tools under Xvfb; it prints only the dice log and the helper's variables, and deletes the
-   games at the end. Remove the workflow before the pull request merges. The gythka's
+   games at the end. Remove the workflow before the pull request merges. (On 2026-11-30 a later session's
+   `apt-get install dosbox xvfb xdotool imagemagick` worked again: try it first.) The gythka's
    [workflow](logs/files/2026-11-30-playcheck-gythka.yml) is the template (a fight in each game).
 
 ## The walkthrough
@@ -823,6 +824,12 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   down (the sequel's 044Ch; its menu's first line 6321h). Kurzak's talk paged down once reads 1; with the
   Loader's `menu_page` a new talk opens at 0 (the game alone kept the old page).
 - Kalzith's talk and shop, and another speaker's talk put on him for a test: [Kalzith](ROUTE.md#kalzith).
+- **A script's part run from a talk, with no walk there** (2026-11-30, logs/2026-11-30-read-languages-writing.md):
+  `kalprobe.py HEX` (SL, Kalzith's talk from `selling-junk-user`) and `ravprobe.py HEX` (the sequel, Reyhan's)
+  put script commands in the talk; a call, `14h` with the place and the script (`gpl.encode_op((0x14, [('n',
+  PLACE), ('n', SCRIPT)]))`), runs a region's USE or look part as the one talking (the leader: the sequel's
+  number keys 1-4 pick it). SL reads the talk afresh each time; **the sequel keeps a talk once run**, so a
+  second `ravprobe.py` needs a reload. A region's USE parts: MAS N's 6Dh commands (place, script, object).
 
 ## The creation screen
 

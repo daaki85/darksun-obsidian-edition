@@ -310,6 +310,7 @@ class ThiefTests(unittest.TestCase):
         adjustment (17: +5 pick, +10 open, +5 move and hide), the race's as the game's."""
         m = self.log.guest.mem
         m[CREATURES + game.CREATURE_ABILITIES + 1] = 17
+        m[CREATURES + game.CREATURE_ABILITIES + 3] = 12  # (INT: no read languages adjustment)
         total = lambda skill: sum(n for _, n in self.log.game.thief_skill_parts(0, skill))
         self.assertEqual([total(s) for s in range(8)], [50, 47, 35, 38, 30, 15, 88, 20])
         self.assertEqual(self.log.game.thief_skill_parts(0, 0), [("thief level 4", 45), ("DEX 17", 5)])
@@ -323,6 +324,17 @@ class ThiefTests(unittest.TestCase):
         m[ITEMS + 6 * game.ITEM_SIZE + game.ITEM_SLOT] = 0xFF
         self.assertEqual(self.now(), [95, 95, 95, 95, 40, 95])
         self.assertEqual(sum(n for _, n in self.log.game.thief_skill_parts(0, 3)), 129)
+
+    def test_int_read_languages(self):
+        """The mod's INT table adds to read languages alone (the owner's, 2026-11-30: -15 at INT 8 and
+        below, 0 for 11-17, +17 at 22 and above, find/remove traps' top)."""
+        self.assertEqual([game.int_read_adjustment(i) for i in (3, 8, 9, 10, 11, 17, 18, 19, 20, 21, 22, 25)],
+                         [-15, -15, -10, -5, 0, 0, 5, 10, 12, 15, 17, 17])
+        m = self.log.guest.mem
+        m[CREATURES + game.CREATURE_ABILITIES + 3] = 19
+        self.assertEqual(self.log.game.thief_skill_parts(0, game.READ_LANGUAGES)[-1], ("INT 19", 10))
+        self.assertNotIn("INT 19", [w for w, _ in self.log.game.thief_skill_parts(0, 0)])
+        self.assertEqual(self.log.read_languages(0), sum(n for _, n in self.log.game.thief_skill_parts(0, 7)))
 
     def test_dex_adjustment(self):
         self.assertEqual([game.dex_adjustment(d, 3) for d in (5, 9, 12, 16, 18, 22, 24)], [-20, -20, -5, 0, 10, 30, 30])
