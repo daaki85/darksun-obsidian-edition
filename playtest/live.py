@@ -16,7 +16,8 @@ def _pid():
         if os.path.exists(f'/proc/{pid}'):
             return pid
     return max(p for p, _ in find_dosbox_processes())
-g = connect(argparse.Namespace(pid=_pid(), host_base=None))
+from hostbase import connect as _hb_connect
+g = _hb_connect(_pid())  # (hostbase.py: found by DSCLOG's header when the BIOS's date is gone)
 ds = game.find_data_segment(g)
 gd = game.GameData(g, ds)
 CAMERA = 0x1178  # DS: the map view's top-left, x and y words: screen = map - camera, 1 unit a pixel

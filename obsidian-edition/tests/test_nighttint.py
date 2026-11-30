@@ -1,0 +1,245 @@
+"""DSCLOG's NIGHT_PASS (the map's colours for the hour, nighttint.py) run in an emulator: after the game
+draws the walls and things of a part of the view, that part's pixels (and none beside it) go through
+NIGHT_TAB, plane by plane; nothing without NIGHT_ON or with no map drawn (FLOOR_ON 0); the INT's frame
+and the game's 8 bytes of arguments taken off, interrupts back as the caller had them, the VGA's
+registers put back. And the Loader's side: the hour's light, the table, the areas under the sky.
+
+Skipped without nasm or unicorn, as test_dsclog_drawing."""
+
+import os
+import shutil
+import struct
+import sys
+import unittest
+
+TESTS = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, TESTS)
+sys.path.insert(0, os.path.dirname(TESTS))
+
+import test_dsclog_drawing as drawing  # noqa: E402
+from dsloader import nighttint  # noqa: E402
+
+FLOOR_ON = 0x2F44
+UNTIL = 0x1234
+_tail = {}
+
+
+def tail_labels():
+    """{label: offset in the tail} of DSCLOG's tail section (a build with a symbol map)."""
+    if not _tail:
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            src, out, mp = (os.path.join(tmp, n) for n in ("m.asm", "m.exe", "m.map"))
+            with open(drawing.ASM, encoding="latin-1") as f:
+                text = f.read()
+            with open(src, "w", encoding="latin-1") as f:
+                f.write(f"[map symbols {mp}]\n" + text)
+            subprocess.run(["nasm", "-f", "bin", "-I", drawing.DOS + "/", "-o", out, src], check=True)
+            with open(mp) as f:
+                block = f.read().split("Section tail ")[1].split("---- Section")[0]
+        for line in block.splitlines():
+            parts = line.split()
+            if len(parts) == 3 and all(c in "0123456789ABCDEF" for c in parts[1]):
+                _tail[parts[2]] = int(parts[1], 16)
+    return _tail
+
+
+def put_tail(s, name, data):
+    paras = struct.unpack_from("<H", s.image, 1836)[0]
+    s.mu.mem_write((drawing.TSR + paras) * 16 + tail_labels()[name], data)
+
+
+def table():
+    """A table that moves every colour the pass may change, and none of the others."""
+    return bytes(((c * 5 + 17) % 208) + 16 if nighttint.FIRST <= c <= nighttint.LAST else c for c in range(256))
+
+
+@unittest.skipUnless(drawing.Uc and shutil.which("nasm"), "needs unicorn and nasm")
+class NightPassTests(unittest.TestCase):
+    def scene(self, on=1, floor=1):
+        real = drawing.Uc
+
+        def no_in(*args):  # (the scene's IN, which reads 0, left out: this one reads back what was written)
+            mu = real(*args)
+            add = mu.hook_add
+
+            def hook_add(kind, cb, data=None, begin=1, end=0, arg1=0, *a):
+                if kind == drawing.UC_HOOK_INSN and arg1 == drawing.r.UC_X86_INS_IN:
+                    return None
+                return add(kind, cb, data, begin, end, arg1, *a)
+            mu.hook_add, mu.plain_hook_add = hook_add, add
+            return mu
+        drawing.Uc = no_in
+        try:
+            s = drawing.Scene()
+        finally:
+            drawing.Uc = real
+        s.fill()
+        s.ds(FLOOR_ON, struct.pack("<H", floor))
+        put_tail(s, "night_on", bytes((on,)))
+        put_tail(s, "night_tab", table())
+        regs = {}  # (the VGA's registers, read back as written: the save and put back)
+
+        def out(uc, port, size, value, _):
+            for k, v in enumerate((value & 0xFF, value >> 8)[:size]):
+                p = port + k
+                if p in (0x3C4, 0x3CE):
+                    regs[p] = v
+                elif p in (0x3C5, 0x3CF):
+                    regs[(p, regs.get(p - 1, 0))] = v
+            s._out(uc, port, size, value, _)
+
+        def inp(uc, port, size, _):
+            if port in (0x3C4, 0x3CE):
+                return regs.get(port, 0)
+            idx = regs.get(port - 1, 0)
+            if port == 0x3C5 and idx == 2:
+                return s.mask
+            if port == 0x3CF and idx == 4:
+                return s.readmap
+            return regs.get((port, idx), 0)
+
+        s.mu.hook_add(drawing.UC_HOOK_INSN, out, None, 1, 0, drawing.r.UC_X86_INS_OUT)
+        s.mu.plain_hook_add(drawing.UC_HOOK_INSN, inp, None, 1, 0, drawing.r.UC_X86_INS_IN)
+        # page 4: a part of page 3 (the screen), as 980:282D makes one (its parent's place in the table)
+        for field, value in ((4, 6), (0x404, 16), (0x604, 20), (0x804, 79), (0xA04, 59), (0xC04, 0x40)):
+            s.mu.mem_write(drawing.PAGES + 8 + field, struct.pack("<H", value))
+        return s
+
+    def run_site(self, s, page, flags=0x0202):
+        sp = 0x700
+        frame = struct.pack("<HHH", UNTIL, drawing.CALLER, flags) + struct.pack("<HHHH", 1000, 500, page, 1)
+        s.mu.mem_write(drawing.SS * 16 + sp, frame)
+        s.run(s.sym["night_site"], UNTIL, sp, eflags=0x0002)
+        r = drawing.r
+        self.assertEqual(s.mu.reg_read(r.UC_X86_REG_SP), sp + 6 + 8)
+        return s.mu.reg_read(r.UC_X86_REG_EFLAGS)
+
+    def test_the_part_drawn_alone(self):
+        s = self.scene()
+        before = s.screen()
+        fl = self.run_site(s, 4)
+        after = s.screen()
+        tab = table()
+        for y in range(200):
+            for x in range(320):
+                was, now = before[y * 320 + x], after[y * 320 + x]
+                inside = 16 <= x <= 79 and 20 <= y <= 59
+                self.assertEqual(now, tab[was] if inside else was, (x, y))
+        self.assertTrue(fl & 0x200)  # (interrupts on again, as the caller had them)
+
+    def test_whole_screen(self):
+        s = self.scene()
+        before = s.screen()
+        self.run_site(s, 3)
+        tab = table()
+        self.assertEqual(s.screen(), bytes(tab[c] for c in before))
+
+    def test_interrupts_kept_off(self):
+        s = self.scene()
+        self.assertFalse(self.run_site(s, 4, flags=0x0002) & 0x200)
+
+    def test_off_nothing(self):
+        for on, floor in ((0, 1), (1, 0)):
+            s = self.scene(on, floor)
+            before = s.screen()
+            self.run_site(s, 3)
+            self.assertEqual(s.screen(), before, (on, floor))
+
+    def test_vga_registers_put_back(self):
+        s = self.scene()
+        s.mask, s.readmap = 0b0101, 2
+        self.run_site(s, 4)
+        self.assertEqual((s.mask, s.readmap), (0b0101, 2))
+
+
+class Memory:
+    def __init__(self):
+        self.mem = bytearray(0x110000)
+        self.writes = []
+
+    def read(self, at, n):
+        return bytes(self.mem[at:at + n])
+
+    def write(self, at, data):
+        self.mem[at:at + len(data)] = data
+        self.writes.append((at, bytes(data)))
+
+
+class Game:
+    def __init__(self, seconds, outdoors=True):
+        self.guest, self.seconds, self.out = Memory(), seconds, outdoors
+
+    def game_time(self):
+        return self.seconds
+
+    def outdoors(self, member):
+        return self.out
+
+
+HDR, TAIL, NIGHT, FAR, DAC = 0x10000, 0x2000, 0x40, 0x3000, 0x100
+
+
+def game(seconds, outdoors=True):
+    gd = Game(seconds, outdoors)
+    m = gd.guest
+    m.write(HDR + nighttint.TSR_TAIL_SEG, struct.pack("<H", TAIL))
+    m.write(HDR + nighttint.TSR_NIGHT_OFF, struct.pack("<H", NIGHT))
+    m.write(HDR + 142, struct.pack("<H", FAR))
+    m.write(HDR + 238, struct.pack("<H", DAC))
+    m.write(FAR * 16 + DAC, bytes((i * 7 + k * 13) % 64 for i in range(256) for k in range(3)))
+    m.writes.clear()
+    return gd
+
+
+class LoaderTests(unittest.TestCase):
+    def test_light_through_the_day(self):
+        self.assertEqual(nighttint.light(0), (0.36, 0.44, 0.74))
+        self.assertEqual(nighttint.light(18 * 3600), (1.0, 0.7, 0.48))
+        self.assertEqual(nighttint.light(18 * 3600 + 14 * 60), nighttint.light(18 * 3600))  # (a quarter's steps)
+        self.assertNotEqual(nighttint.light(18 * 3600 + 15 * 60), nighttint.light(18 * 3600))
+        self.assertEqual(nighttint.light(3 * 86400 + 3600), nighttint.light(3600))  # (any day)
+        self.assertTrue(nighttint.plain(nighttint.light(9 * 3600)))
+
+    def test_table_keeps_the_animated_colours(self):
+        dac = bytes((i * 7 + k * 13) % 64 for i in range(256) for k in range(3))
+        tab = nighttint.night_table(dac, (0.36, 0.44, 0.74))
+        self.assertEqual(tab[:16] + tab[224:], bytes(range(16)) + bytes(range(224, 256)))
+        self.assertTrue(all(16 <= c <= 223 for c in tab[16:224]))
+        same = nighttint.night_table(dac, (1.0, 1.0, 1.0))
+        for c in range(256):  # (each its own nearest, or a colour just like it)
+            self.assertEqual(dac[same[c] * 3:same[c] * 3 + 3], dac[c * 3:c * 3 + 3])
+
+    def at(self, gd, n=1):
+        return gd.guest.read(TAIL * 16 + NIGHT, n)
+
+    def test_night_on_under_the_sky(self):
+        gd = game(0)
+        nt = nighttint.NightTint()
+        nt.update(gd, HDR, True, 1, 10.0)
+        self.assertEqual(self.at(gd), b"\x01")
+        self.assertEqual(len(self.at(gd, 257)), 257)
+        nt.update(gd, HDR, True, 1, 10.5)  # (the view drawn again after it)
+        self.assertEqual(gd.guest.read(HDR + 242, 2), b"\x01\x00")
+
+    def test_off_by_day_indoors_switched_off_or_no_palette(self):
+        for args in ((9 * 3600, True, True, 1), (0, False, True, 1), (0, True, False, 1), (0, True, True, 0)):
+            gd = game(args[0], args[1])
+            nighttint.NightTint().update(gd, HDR, args[2], args[3], 10.0)
+            self.assertEqual(self.at(gd), b"\x00", args)
+
+    def test_written_once_per_light(self):
+        gd = game(0)
+        nt = nighttint.NightTint()
+        nt.update(gd, HDR, True, 1, 10.0)
+        n = len(gd.guest.writes)
+        nt.update(gd, HDR, True, 1, 10.1)
+        self.assertEqual(len(gd.guest.writes), n)
+        gd.seconds = 6 * 3600  # (dawn: a new table)
+        nt.update(gd, HDR, True, 1, 10.2)
+        self.assertGreater(len(gd.guest.writes), n)
+
+
+if __name__ == "__main__":
+    unittest.main()

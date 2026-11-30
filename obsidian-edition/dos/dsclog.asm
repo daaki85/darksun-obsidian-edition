@@ -777,6 +777,8 @@ small_pics times 4 dw 0         ; +1893 the Loader's: each party member's (by cr
                                 ;      picture in their outfit (sprites.Dresser.small_pictures), its
                                 ;      frame 0 drawn as their small figure (SMALL_FIGURE); 0 the
                                 ;      game's own (its preload table's)
+night_off  dw night_on          ; +1901 offset of NIGHT in the tail: the Loader's: the map's colours
+                                ;      for the hour (NIGHT_PASS: NIGHT_ON, then NIGHT_TAB)
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
 ;   byte 0FEh, byte kind (the dialogue window's: 0 = a reply to choose, the
@@ -20755,6 +20757,7 @@ DRAW_SITE equ NS_IMAGE + 42     ; 232D4h: a thing on the map about to be drawn (
 CINE_STEP equ NS_IMAGE + 43     ; 92A28h: a scene's step, an event taken (CINE_STEP)
 CINE_END  equ NS_IMAGE + 44     ; 56BBEh: the scenes' routine at its end (CINE_END)
 CINE_WAIT equ NS_IMAGE + 142    ; 927DFh: a scene's wait, a tick of it gone (CINE_WAIT)
+NIGHT_SITE equ NS_IMAGE + 144  ; 1E707h, 24814h, 24B66h, 27465h, 274F1h, 275A2h: the map's walls and things drawn (NIGHT_PASS)
 KREEN_RACE_SITE equ NS_IMAGE + 143 ; 6EEAEh: the equip test's thri-kreen rule, the Chitinward a kreen's alone (KREEN_RACE)
 MOUSE_SET equ NS_IMAGE + 45     ; 2A912h: the mouse given its ranges (MOUSE_SET)
 MOUSE_INIT equ NS_IMAGE + 46    ; 356F5h: the mouse driver reset, at the game's start (MOUSE_INIT)
@@ -20976,6 +20979,7 @@ site_tab:
         site PSP_HOVER_SITE, psp_hover
         site CINE_WAIT, cine_wait
         site KREEN_RACE_SITE, kreen_race
+        site NIGHT_SITE, night_site
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
@@ -25925,6 +25929,21 @@ panel_follow:
         call if_frame
         retf 2 + 8
 
+; NIGHT_PASS (site NIGHT_SITE): "add sp,8" (3 bytes: the INT and the site's number) after each of the
+; game's six calls drawing the walls and things of the map's view (1DBD:0002: the camera's x and y, the
+; page drawn, a flag) over the floor just drawn (2191:02FE or 2191:0452): the view, a rectangle of it,
+; what moved, the strips a scroll brings in. The game's boxes come after (the status box, the menu's
+; button), the pointer after them, so the pass has the map's pixels alone: each one is put through
+; NIGHT_TAB, the Loader's (nighttint.py: each colour's nearest to it in the hour's light, among the
+; colours the game doesn't animate; its fires and water, 224-255, as they are). The palette isn't
+; touched, so the interface, the portraits and the screens keep theirs. The work is the tail's
+; (NIGHT_FAR), which also puts interrupts back as the caller had them; the caller's 8 bytes of arguments
+; are taken off with the INT's flags (RETF). Keeps all.
+night_site:
+        call tail_go
+        dw night_far
+        retf 2 + 8
+
 ; CENTRE_THING, CENTRE_XY: CENTRE_THING_SITE, CENTRE_XY_SITE, "mov word [11B6h],0" (6 bytes: the INT,
 ; the site's number, NOPs) at the end of the game's routines centring the view on a thing (191F:01FF,
 ; 1E7EFh; [BP+8] 1 to draw it) and on (x, y) (191F:0281, 1E871h; [BP+0Ah]): the replaced, and the
@@ -28569,6 +28588,14 @@ lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
+night_on   db 0                         ; (the Loader's, +1901: 1 while the map is drawn in the hour's
+                                        ;   colours, set once NIGHT_TAB is theirs; NIGHT_FAR)
+night_tab  times 256 db 0               ; (... each colour's in the hour's light)
+n_b0       dw 0                         ; (NIGHT_FAR's: the part's first byte in a row of a plane,
+n_bytes    dw 0                         ;   the bytes, its first row, the rows, and the VGA's registers
+n_y0       dw 0                         ;   kept: the sequencer's index and map mask, the graphics
+n_rows     dw 0                         ;   controller's index, then NIGHT_GC's)
+n_vga      times 8 db 0
 ticks      times TICK_SLOTS * TICK_SIZE db 0 ; (PROBE_TICK's, the Loader's to read: the header's +356)
 look_full  times LOOK_FULL_SIZE db 0 ; (LOOK_FULL_OFF's: the whole description, PROBE_UNLOOK's; SHOW_TAIL)
 ; SEG_MOVE's two tables of the game's: the stack's 60h bytes then the monster kinds', and the pictures'
@@ -28862,6 +28889,149 @@ feet_far:
 ; FEET_ROW: AX the lowest row frame ES:SI (width, height, then its rows of runs) draws anything on, its last
 ; (FFFFh: none). Keeps the rest.
         SHARED_feet_row
+
+; NIGHT_FAR: NIGHT_SITE's work (through TAIL_GO, DS the game's): with NIGHT_ON, the page the game has
+; just drawn the map's walls and things into (the handle of a part of a screen, 980:282D's) put through
+; NIGHT_TAB, plane by plane (the VGA's registers it changes kept and put back); nothing when the floor
+; routines draw nothing (FLOOR_ON 0: no map on the screen). Interrupts off while it draws (the game's
+; pointer is drawn from the mouse's interrupt, with the VGA's registers), then as the site's caller had
+; them. The stack: the way back to TAIL_GO (4), its BP and GS, the stub's word, the INT's IP, CS and
+; flags, then the game's arguments (the camera's x and y, the page).
+NIGHT_FL   equ 16                       ; (from BP, once pushed: the INT's flags)
+NIGHT_PAGE equ 22                       ; (... the page drawn)
+night_far:
+        push bp
+        mov bp, sp
+        cmp byte [cs:night_on], 0
+        je .back
+        cmp word [FLOOR_ON], 0
+        je .back
+        pushad
+        push ds
+        push es
+        cld
+        mov bx, [ss:bp + NIGHT_PAGE]
+        push cs
+        call page_setup_far             ; (CLIP_X0 to CLIP_Y1: the part, V_SEG and V_ROW: its screen)
+        mov ax, [gs:clip_x0]            ; (kept on the screen, in whole bytes of the planes)
+        or ax, ax
+        jge .x0
+        xor ax, ax
+.x0:    shr ax, 2
+        mov [cs:n_b0], ax
+        mov ax, [gs:clip_x1]
+        cmp ax, 0x13F
+        jle .x1
+        mov ax, 0x13F
+.x1:    shr ax, 2
+        sub ax, [cs:n_b0]
+        jl .done
+        inc ax
+        mov [cs:n_bytes], ax
+        mov ax, [gs:clip_y0]
+        or ax, ax
+        jge .y0
+        xor ax, ax
+.y0:    mov [cs:n_y0], ax
+        mov ax, [gs:clip_y1]
+        cmp ax, 0xC7
+        jle .y1
+        mov ax, 0xC7
+.y1:    sub ax, [cs:n_y0]
+        jl .done
+        inc ax
+        mov [cs:n_rows], ax
+        mov dx, 0x3C4                   ; the VGA's registers kept: the map mask, the read map, the
+        in al, dx                       ;   mode, set/reset's enable, the function, the bit mask, and
+        mov [cs:n_vga], al              ;   both index registers
+        mov al, 2
+        out dx, al
+        inc dx
+        in al, dx
+        mov [cs:n_vga + 1], al
+        mov dx, 0x3CE
+        in al, dx
+        mov [cs:n_vga + 2], al
+        xor si, si
+.gsave: mov al, [cs:si + night_gc]
+        out dx, al
+        inc dx
+        in al, dx
+        dec dx
+        mov [cs:si + n_vga + 3], al
+        inc si
+        cmp si, NIGHT_GC
+        jb .gsave
+        mov ax, 0x0001                  ; set/reset off, the function a plain write, the bit mask all,
+        out dx, ax                      ;   read mode 0 and write mode 0 (a byte read, put through
+        mov ax, 0x0003                  ;   the table and written, one plane at a time)
+        out dx, ax
+        mov ax, 0xFF08
+        out dx, ax
+        mov ax, 0x0005
+        out dx, ax
+        mov es, [gs:v_seg]
+        push cs
+        pop ds
+        mov bx, night_tab
+        xor cx, cx                      ; CL the plane
+.plane: mov dx, 0x3C4
+        mov ax, 0x0102
+        shl ah, cl
+        out dx, ax
+        mov dx, 0x3CE
+        mov al, 4
+        mov ah, cl
+        out dx, ax
+        mov dx, [cs:n_y0]               ; DX the row
+        mov bp, [cs:n_rows]
+.row:   mov ax, dx
+        sub ax, [gs:v_y0]
+        push dx
+        mul word [gs:v_row]
+        pop dx
+        add ax, [cs:n_b0]
+        sub ax, [gs:v_x0]
+        mov di, ax
+        mov si, [cs:n_bytes]
+.byte:  mov al, [es:di]
+        xlatb
+        mov [es:di], al
+        inc di
+        dec si
+        jnz .byte
+        inc dx
+        dec bp
+        jnz .row
+        inc cl
+        cmp cl, 4
+        jb .plane
+        mov dx, 0x3CE                   ; the VGA's registers put back
+        xor si, si
+.grest: mov al, [cs:si + night_gc]
+        mov ah, [cs:si + n_vga + 3]
+        out dx, ax
+        inc si
+        cmp si, NIGHT_GC
+        jb .grest
+        mov al, [cs:n_vga + 2]
+        out dx, al
+        mov dx, 0x3C4
+        mov al, 2
+        mov ah, [cs:n_vga + 1]
+        out dx, ax
+        mov al, [cs:n_vga]
+        out dx, al
+.done:  pop es
+        pop ds
+        popad                           ; (BP the frame again)
+.back:  test byte [ss:bp + NIGHT_FL + 1], 2 ; (the caller's flags' IF)
+        jz .off
+        sti
+.off:   pop bp
+        retf
+night_gc   db 1, 3, 4, 5, 8             ; (the graphics controller's registers NIGHT_FAR changes)
+NIGHT_GC   equ $ - night_gc
 
 ; TINT_FAR: TINT_PASS's work (from TAIL_CALL: GS DSCLOG's segment, FS the far block).
 tint_far:
