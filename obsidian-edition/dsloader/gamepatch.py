@@ -275,6 +275,7 @@ AOO_TEST_SITE, AOO_POST_SITE, AOO_ROUND_SITE, AOO_SWING_SITE, AOO_SHOT_SITE = ra
 # member is drawn into it: DSCLOG's FORMATION_SITE, FORMATION_IN, FORMATION_OUT)
 FORMATION_SITE, FORMATION_IN_SITE, FORMATION_OUT_SITE = NS_IMAGE + 138, NS_IMAGE + 139, NS_IMAGE + 140
 PSP_HOVER_SITE = NS_IMAGE + 141  # (the USE screen's line under the pointer, a power's PSP: DSCLOG's PSP_HOVER)
+KREEN_RACE_SITE = NS_IMAGE + 143  # (the equip test's thri-kreen rule: the Chitinward a kreen's alone, DSCLOG's KREEN_RACE)
 
 
 def _site(number: int, length: int) -> bytes:
@@ -1198,6 +1199,8 @@ PATCHES = (
     # always)
     Patch("dam_half", 0x72AC0, bytes.fromhex("83fa027e55"), bytes.fromhex("83fa027455")),
     Patch("can_use", 0x6EF34, bytes.fromhex("26234712"), _interrupt(VEC_CAN_USE, 4)),
+    # "cmp byte [es:bx+18h],8 / jnz 6EF22h": the thri-kreen's slot tests passed by for the Chitinward (DSCLOG's KREEN_RACE)
+    Patch("kreen_race", 0x6EEAE, bytes.fromhex("26807f1808756d"), _site(KREEN_RACE_SITE, 7)),
     Patch("no_cast", 0x89B84, bytes.fromhex("83c404"), _interrupt(VEC_NO_CAST, 3)),
     Patch("mc_con", 0x87523, bytes.fromhex("03f8"), _interrupt(VEC_MC_CON, 2)),
     Patch("mc_uncon", 0x877DA, bytes.fromhex("2bd0"), _interrupt(VEC_MC_UNCON, 2)),

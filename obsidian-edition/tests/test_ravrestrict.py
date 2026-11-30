@@ -54,6 +54,8 @@ class ModTypeRestrictionTests(unittest.TestCase):
         table = bytes(ravager.TYPE_SIZE * ravager.GAME_TYPES) + b"".join(
             ravager.wotr_type(bytes.fromhex(t) if isinstance(t, str) else t) for t in npcitems.TYPES[:ravager.MOD_TYPES]) + \
             b"".join(ravager.wotr_type(t) for t in ravager.SL_EXTRA_RECORDS)
+        table += ravager.wotr_type(ravager.SL_GLOVES_RECORD) + b"".join(
+            ravager.wotr_type(npcitems.TYPES[t - game.GAME_TYPES]) for t in game.KREEN_TYPES)  # (the Chitinward's)
         mu.mem_write(TYPES * 16, table)
         refused = 0
         for classes in CLASSES:
@@ -73,6 +75,11 @@ class ModTypeRestrictionTests(unittest.TestCase):
                     want = not restrict.allowed(bytes(sl), sl_type, record)  # (SL's bone long sword, 146)
                     with self.subTest(classes=classes, race=race, type=sl_type, extra=True):
                         self.assertEqual(self.run_forbids(mu, wotr, ravager.EXTRA_FIRST + i), want)
+                for sl_type in game.KREEN_TYPES:  # (the Chitinward: not armour to the classes, KREEN_DX)
+                    record = npcitems.TYPES[sl_type - game.GAME_TYPES]
+                    want = not restrict.allowed(bytes(sl), sl_type, record)
+                    with self.subTest(classes=classes, race=race, type=sl_type, kreen=True):
+                        self.assertEqual(self.run_forbids(mu, wotr, ravager.mod_type(sl_type)), want)
         self.assertGreater(refused, 50)  # (the test means something: many refused)
 
     def test_dual_classed_specs_back(self):
@@ -159,6 +166,30 @@ class ModTypeRestrictionTests(unittest.TestCase):
             kinds.append((restrict.is_bracers(typ), restrict.is_robe(typ), typ[9] == restrict.CLOAK_SLOT, got))
         self.assertTrue(any(b for b, _, _, _ in kinds) and any(r_ for _, r_, _, _ in kinds)
                         and any(c for _, _, c, _ in kinds) and any(g for _, _, _, g in kinds))
+
+
+    def test_kreen_only(self):
+        """KREEN_ONLY_DX (CU_SITE's): the Chitinward's types (ravager.KREEN_OWN on, CU_KREEN_FIRST) refused to
+        anyone not a thri-kreen; every other type, and a thri-kreen, let be (restrict.usable's race test)."""
+        with open(ASM) as f:
+            first = next(int(line.split()[2]) for line in f if line.startswith("CU_KREEN_FIRST equ"))
+        self.assertEqual(first, ravager.KREEN_OWN)
+        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        mu.mem_write(TSR * 16, self.image)
+        mu.mem_write(TSR * 16 + 0xFFF0, bytes((0xF4,)))
+        for race in (1, 2, game.THRI_KREEN):
+            wotr = bytearray(ravtransfer.sheet(bytes(ravtransfer.SL_SHEET)))
+            wotr[0x12] = race
+            mu.mem_write(SS * 16 + 0x500, bytes(wotr))
+            for t in range(ravager.KREEN_OWN - 3, ravager.RAV_TYPE_COUNT + 2):
+                mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+                for name, value in dict(cs=TSR, es=SS, ebx=0x500, edx=t, ss=SS, esp=0x7FC, eflags=0x2).items():
+                    mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+                mu.emu_start(TSR * 16 + self.sym["kreen_only_dx"], TSR * 16 + 0xFFF0)
+                want = ravager.KREEN_OWN <= t < ravager.RAV_TYPE_COUNT and race != game.THRI_KREEN
+                with self.subTest(race=race, type=t):
+                    self.assertEqual(bool(mu.reg_read(r.UC_X86_REG_EFLAGS) & 1), want)
 
 
 def ravager_types_ptr() -> int:

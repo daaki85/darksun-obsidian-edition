@@ -182,10 +182,11 @@ NAME_READS = (0x5E496, 0x768A3, 0x7B036, 0x7B081, 0x98CAA, 0x9A227, 0x9A252)
 # names.OWN (so the mod's Short Sword, SL's 144h, is 258).
 NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 160, 16
 TSR_NAMES_OFF, TSR_NAMES_COUNT = 196, 198
-# The party transfer's keepsakes' names (ravitems) after the mod's, names.EXTRA (56) of them: at 50 they took
-# the places of the last six, the Ravager weapons' (Great Sword, Lotulis, Double Spear, Trikal, Javelin, Darts),
-# so a Bone Great Sword +1 showed "Long Sword", the first keepsake's (2026-11-27).
-KEEPSAKE_NAMES_FIRST = NAMES_GAME + 56
+# The party transfer's keepsakes' names (ravitems) after the mod's, names.EXTRA (59 since the Chitinward's three,
+# 2026-11-30) of them: at 50 they took the places of the last six, the Ravager weapons' (Great Sword, Lotulis,
+# Double Spear, Trikal, Javelin, Darts), so a Bone Great Sword +1 showed "Long Sword", the first keepsake's
+# (2026-11-27).
+KEEPSAKE_NAMES_FIRST = NAMES_GAME + 59
 
 
 # Names of the sequel's own for its items of a power of their own that the game showed plainly ("Longsword",
@@ -709,6 +710,10 @@ PATCHES: Tuple[Patch, ...] = (
     # SL's 803B2h), BELT_SITE (no skills in armour that isn't light); the backstab is taken back at the
     # "stealth" patch's MISSILE_REAR (THIEF_REAR)
     Patch("class_can_use", 0x775FD, bytes.fromhex("8846ff"), _site(19, 3)),
+    # ... and its thri-kreen's rule (77569h, "cmp byte [es:bx+12h],8 / jnz 775DDh", SL's 6EEAEh: a thri-kreen
+    # only what is held or worn in a hand or at the neck), DSCLOG2's KREEN_RACE: the Chitinward (KREEN_OWN on)
+    # past it, a thri-kreen's own armour, which CU_SITE refuses to anyone else
+    Patch("kreen_race", 0x77569, bytes.fromhex("26807f1208756d"), _site(126, 7)),
     Patch("thief_skill_armour", 0x8C7C5, bytes.fromhex("8bc65f"), _site(20, 3)),
     # ... whose "jmp 875C7h" (874C3h in the image) to that "pop di" landed on the site number 14h, so
     # the skill came back about 5Eh where the game's answer was 0: sent to the same "pop di / pop si /
@@ -1824,7 +1829,11 @@ EXTRA_FIRST = GAME_TYPES + MOD_TYPES  # (146)
 SL_GLOVES_TYPE = 37
 SL_GLOVES_RECORD = bytes.fromhex("010000000100fa000505010102010000ff1f0000")
 GLOVES_OWN = EXTRA_FIRST + len(SL_EXTRA_TYPES)  # (147)
-RAV_TYPE_COUNT = GLOVES_OWN + 1  # (ALL 4's rows in the Loader's copy)
+# ... and after them the Chitinward's three (SL 159-161, game.KREEN_TYPES: npcitems.TYPES' last three, thri-kreen
+# only; the user's, 2026-11-30), so the sequel's numbers before them stay as they were (a save already in the sequel
+# keeps its items' types): mod_type gives them.
+KREEN_OWN = GLOVES_OWN + 1  # (148-150)
+RAV_TYPE_COUNT = KREEN_OWN + 3  # (ALL 4's rows in the Loader's copy)
 
 
 def wotr_type(sl: bytes) -> bytes:
@@ -1903,7 +1912,9 @@ def sequel_weapon_type(sl_type: int) -> Optional[int]:
 
 
 def mod_type(sl_type: int) -> int:
-    """The sequel's number for the mod's Shattered Lands item type SL_TYPE (115 on)."""
+    """The sequel's number for the mod's Shattered Lands item type SL_TYPE (115 on; the Chitinward's KREEN_OWN on)."""
+    if sl_type in game.KREEN_TYPES:
+        return KREEN_OWN + game.KREEN_TYPES.index(sl_type)
     return GAME_TYPES + sl_type - game.GAME_TYPES
 
 
@@ -2199,7 +2210,8 @@ def mod_types_table(types: bytes) -> bytes:
     for t in SL_CLASSES:
         if (t + 1) * TYPE_SIZE <= len(out):
             out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _sl_classes(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
-    return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS + (SL_GLOVES_RECORD,))
+    return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS + (SL_GLOVES_RECORD,)
+                                             + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in game.KREEN_TYPES))
 
 
 # The item box (right-click an item) draws a picture 16 pixels or less in a frame, its text from 28 down; a

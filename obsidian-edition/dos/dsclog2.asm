@@ -6199,7 +6199,7 @@ site_table:
         dw pk_fill                         ; 123 SITE_PK_FILL (93DECh: its powers' list: the weapon slots in use or not)
         dw pk_click                        ; 124 SITE_PK_CLICK (93FABh: a button clicked: a weapon slot taken)
         dw pk_hover                        ; 125 SITE_PK_HOVER (93BBAh: its event loop: the weapon slot under the pointer named)
-        dw site_none                        ; 126 (none here)
+        dw kreen_race                       ; 126 SITE_KREEN_RACE (77569h: the equip test's thri-kreen rule: the Chitinward a kreen's alone)
         dw site_none                        ; 127 (none here)
         dw site_none                        ; 128 (none here)
         dw site_none                        ; 129 (none here)
@@ -10680,6 +10680,8 @@ cu_site:
         push bx
         push es
         les bx, [bp + 0x0A]
+        call kreen_only_dx              ; (the Chitinward: a thri-kreen's alone, whatever the lists)
+        jc .kreen_no
         or al, al
         jnz .game
         call kit_allows                 ; (the game's lists say no: the kit's own, all the same)
@@ -10712,9 +10714,51 @@ cu_site:
 .arrows_no:
         xor al, al
         inc word [cs:arrows_barred]
+        jmp .out
+.kreen_no:
+        xor al, al
 .out:   pop es
         pop bx
         mov [bp - 1], al
+        iret
+
+; KREEN_DX: carry set if item type DX is one of the Chitinward's (ravager.KREEN_OWN on: the thri-kreen's own
+; armour, its chest, arms and legs; Shattered Lands' DSCLOG's KREEN_DX). All registers kept.
+; KREEN_ONLY_DX: carry set if it is and the sheet at ES:BX isn't a thri-kreen's (race +12h 8).
+CU_KREEN_FIRST equ 148                  ; (ravager.KREEN_OWN: test_ravrestrict checks)
+CU_THRI_KREEN equ 8
+kreen_dx:
+        cmp dx, CU_KREEN_FIRST
+        jb .no
+        cmp dx, CU_KREEN_FIRST + 3      ; (CF set: below the last + 1)
+        ret
+.no:    clc
+        ret
+kreen_only_dx:
+        call kreen_dx
+        jnc .out
+        cmp byte [es:bx + SH_RACE], CU_THRI_KREEN
+        je .no
+        stc
+        ret
+.no:    clc
+.out:   ret
+
+; KREEN_RACE (site 126) replaces "cmp byte [es:bx+12h],8 / jnz 775DDh" (77569h; 7 bytes) in the equip test
+; (77514h), its thri-kreen's rule: a thri-kreen (the sheet at ES:BX) may only use what is held or worn in a hand
+; or at the neck (the type's +5 0, 5, 7, 0Bh, 0Ch), the rest "Thrikreen can't use" (DS:1B28h). Goes on to those
+; tests for a thri-kreen and an item (type DX) not of the Chitinward (KREEN_DX), else to the class lists' test
+; (775DDh; CU_SITE after it refuses the Chitinward to anyone not a thri-kreen): Shattered Lands' KREEN_RACE.
+KREEN_TO_CLASS equ 0x775DD - 0x7756C    ; (the class lists' test, less the address after the site's number)
+kreen_race:
+        push bp
+        mov bp, sp
+        cmp byte [es:bx + SH_RACE], CU_THRI_KREEN
+        jne .class
+        call kreen_dx
+        jnc .out                        ; (a thri-kreen, and not the Chitinward: the game's slot tests)
+.class: add word [bp + 2], KREEN_TO_CLASS
+.out:   pop bp
         iret
 
 ; ARROWS_FORBID (from CU_SITE): CF set if the item being equipped (the equip routine's [BP+6], 7761Bh: the
@@ -11057,7 +11101,10 @@ class_forbids:
         pop es
         mov bx, si
         call armour_type
-        pop bx
+        jnc .worn
+        call kreen_dx                   ; (nor the Chitinward: the kreen's own shell, a druid's too)
+        cmc
+.worn:  pop bx
         pop es
         setc al
         mov [cs:cu_armour], al
@@ -11490,6 +11537,9 @@ kit_light:
         test byte [es:bx + KG_FLAGS], KG_SHIELD
         jnz .yes
         call armour_type        ; (not bracers, a robe or a cloak: its CF)
+        jnc .out
+        call kreen_dx           ; (nor the Chitinward: a thri-kreen's own shell)
+        cmc
         jmp .out
 .yes:   stc
         jmp .out

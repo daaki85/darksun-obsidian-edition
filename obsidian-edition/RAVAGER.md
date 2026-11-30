@@ -280,6 +280,11 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   the Cloud, El's Temple and the Yuan-ti tunnels), with what stands on them kept at its size and pieces drawn
   in two still meeting. Freeing Kovar leaves his shackles on the wall. Each region's pictures and what was
   checked in play: [the furniture review](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-furniture/README.md).
+
+  ![The sequel's air drakes in their fight at the Cloud, the same moment of the fight in each game: on the left the sequel's own figures, long cyan and white serpents; on the right the Loader's redraw, winged grey drakes with teal wings at Shattered Lands' scale around the party](docs/ravager-air-drakes.gif)
+
+  ![The Aurumvorax prowling the room behind the Templars' offices in Limbo: on the left the sequel's own figure, a spiky golden blob; on the right the Loader's redraw, a golden badger-like beast with legs, head and tail at Shattered Lands' scale](docs/ravager-aurumvorax.gif)
+
 - **Shattered Lands' screens and icons in the sequel**: the USE screen, the inventory, the status box, the
   END menu and the other screens the two games share draw Shattered Lands' own pictures (smoother, a little
   bluer stone), and 221 spell, psionic and button icons are Shattered Lands' drawings of the same thing,
@@ -401,6 +406,11 @@ saved before has them in its shops too: the Loader stocks each seller once, as y
 buy isn't put back; its other people and chests keep what they had. The Bone Helm gives AC 1 with
 [Helms give AC 1](FEATURES.md#helms-give-ac-1), as in Shattered Lands (a transferred one too). The Loader
 makes all of these when the Shattered Lands folder is set.
+
+**The Chitinward.** The greater set of the mod's [thri-kreen armour](ITEMS.md#the-chitinward), +2 (chest, arms
+and legs: AC 5 to −2 on a thri-kreen; its chest gives Free Action), is carried by **Gamemaster Yiss** in the
+Underdark, whom the party kills for his piece of the tri-key. Only a thri-kreen can wear it, as in Shattered
+Lands; a party from Shattered Lands keeps its lesser set (+1) as it is. New games only, as the weapons on people.
 
 With the [new wizard spells](FEATURES.md#new-wizard-spells) on, **Notaku** sells a spellbook of each of the six (Cat's
 Grace 6000, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends 3000 each: 3000 a level, the sequel's own

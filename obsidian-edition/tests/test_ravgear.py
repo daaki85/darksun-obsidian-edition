@@ -59,9 +59,36 @@ def pack_chain(rdff):
 class TableTests(unittest.TestCase):
     def test_counts(self):
         magic = [k for k, g in ravgear.GEAR.items() if g.plus]
-        self.assertEqual(len(magic), 18)  # (14 weapons, the shops' Bracers of Defense AC 8, the Ring and Cloak of
-        # Protection, the Robe +3)
+        self.assertEqual(len(magic), 21)  # (14 weapons, the shops' Bracers of Defense AC 8, the Ring and Cloak of
+        # Protection, the Robe +3, the greater Chitinward)
         self.assertEqual(len(ravgear.GEAR) - len(magic), 15)
+
+    def test_greater_chitinward(self):
+        """The greater Chitinward (the user's, 2026-11-30): the thri-kreen's types (ravager.KREEN_OWN on, made from
+        Shattered Lands' records), +2, 30,000 / 20,000 / 20,000, the chest of Free Action, Shattered Lands' green
+        pictures, on Gamemaster Yiss (531), whom the party kills for his piece of the tri-key."""
+        from dsloader import npcitems, ravager, ravobjects, worldgear
+        gear = [ravgear.GEAR[k] for k in ravgear.GREATER_CHITINWARD]
+        self.assertEqual([(g.type, g.plus, g.value, g.power, g.picture.sl) for g in gear],
+                         [(ravager.KREEN_OWN, 2, 30000, ravobjects.FREE_ACTION_POWER, 2740),
+                          (ravager.KREEN_OWN + 1, 2, 20000, 0, 2742), (ravager.KREEN_OWN + 2, 2, 20000, 0, 2744)])
+        self.assertEqual([g.name for g in gear], [worldgear.CHITINWARD_CHEST, worldgear.CHITINWARD_ARMS,
+                                                  worldgear.CHITINWARD_LEGS])
+        self.assertEqual(ravgear.WHERE[531], ravgear.GREATER_CHITINWARD)
+        self.assertEqual([ravager.mod_type(t) for t in game.KREEN_TYPES], [g.type for g in gear])
+        table = ravager.mod_types_table(bytes(ravager.GAME_TYPES * ravager.TYPE_SIZE))
+        self.assertEqual(len(table), ravager.RAV_TYPE_COUNT * ravager.TYPE_SIZE)
+        for t in game.KREEN_TYPES:
+            at = ravager.mod_type(t) * ravager.TYPE_SIZE
+            self.assertEqual(table[at:at + ravager.TYPE_SIZE], ravager.wotr_type(npcitems.TYPES[t - game.GAME_TYPES]))
+        objects = {("RDFF", 834): dataitems.chunk([dataitems.Record(dataitems.FIRST, 0, dataitems.ITEM, 0, 0, bytes.fromhex(
+            "befcb0000f27c05d0f27200000000000b00006ff450003"))], dataitems.HEADER.pack(dataitems.END, 0, 0, 0, 0, 0))}
+        chest = ravgear.item_record("chitinward chest +2", objects, b"")
+        arms = ravgear.item_record("chitinward arms +2", objects, b"")
+        self.assertEqual(struct.unpack_from("<H", chest, 2)[0], ravobjects.FREE_ACTION_POWER)
+        self.assertEqual(struct.unpack_from("<H", chest, 0x10)[0], ravobjects.FREE_ACTION_POWER)
+        self.assertEqual((struct.unpack_from("<H", arms, 2)[0], struct.unpack_from("<H", arms, 0x10)[0]), (0, 0))
+        self.assertEqual((chest[0x16], struct.unpack_from("<H", chest, 0x0A)[0]), (2, ravager.KREEN_OWN))
 
     def test_where_names_gear(self):
         for obj, keys in ravgear.WHERE.items():
@@ -162,7 +189,8 @@ class TableTests(unittest.TestCase):
                 self.assertEqual(g.value, 40000 + 20000, key)  # (the Veiled Robe's and 20,000 for the plus more)
             elif key in (ravgear.RING_OF_PROTECTION, ravgear.CLOAK_OF_PROTECTION):
                 self.assertEqual(g.value, ravgear.PROTECTION_PLUS * g.plus, key)
-            elif g.plus and "sling" not in key and "cahulaks +1" != key and key != ravgear.BRACERS_AC8:
+            elif g.plus and "sling" not in key and "cahulaks +1" != key and key != ravgear.BRACERS_AC8 \
+                    and key not in ravgear.GREATER_CHITINWARD:  # (weapons: the armour's its own, test_greater_chitinward)
                 self.assertEqual(g.value, ravgear.MELEE_PLUS * g.plus, key)
 
     def test_protection_items(self):

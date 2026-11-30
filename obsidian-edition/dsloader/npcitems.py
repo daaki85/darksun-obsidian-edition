@@ -111,6 +111,12 @@ TYPES = (  # as DSCLOG's EXTRA_TYPES has them
     # lighter as the game's other bone weapons: the user's, 2026-11-27)
     bytes.fromhex("010038006400fa00030501010a0100" "407e160002"),
     bytes.fromhex("010010006e00fa00010501010a0100" "406e160002"),
+    # the Chitinward (worldgear.py; game.KREEN_TYPES): the game's leather chest, arm and leg armour's (6, 7, 8),
+    # their weights too, of no material, for every class a thri-kreen may be (+10h 137Fh: the clerics, druid,
+    # fighter, gladiator, psionicist, ranger), AC 1, 0 and 0 (the plus on top); a kreen's alone (DSCLOG's KREEN_RACE)
+    bytes.fromhex("000000006000fa004001000000000080" "7f130101"),
+    bytes.fromhex("000000002400fa004003000000000080" "7f130000"),
+    bytes.fromhex("000000001200fa00400a000000000080" "7f130000"),
 )
 TSR_TYPES_COUNT, TSR_TYPES_FIRST, TSR_TYPES_PTR = 210, 212, 214
 

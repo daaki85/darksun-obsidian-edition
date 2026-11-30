@@ -961,7 +961,7 @@ Items the game never had, or never placed: weapons of every type in more materia
 bone and obsidian axes and great axes, metal and obsidian cahulaks...), twenty-two magic weapons
 (Shadowseeker, Kreenfang, Thornwall, Emberlash, Ironwhirl...), the rest of the bone scale set with a
 Bone Helm, rings and a cloak of protection, bracers of defense, two robes, the Warden's Plate, the
-Boots of Speed, the Cloak and Boots of Elvenkind and more, on the game's people, in its shops and
+Chitinward (armour for thri-kreen alone), the Boots of Speed, the Cloak and Boots of Elvenkind and more, on the game's people, in its shops and
 chests; and six of Wake of the Ravager's weapons the game has none of (a two-handed sword, the
 lotulis, double spear and trikal, the javelin and darts) in the shops of Teaquetzl and Kel's
 caravan and on people of the like (the arena's gladiators, one of Scar's henchmen, the Drajian Guards,

@@ -19,7 +19,7 @@ sequel's and the mod's in it; last, each item's chance [against acid](#items-aga
 - [Every mundane weapon](#every-mundane-weapon)
 - [Every mundane armour piece](#every-mundane-armour-piece)
 - [The mod's new items](#the-mods-new-items): [prices](#prices), [the Warden's Plate](#the-wardens-plate),
-  [Bracers of Defense](#bracers-of-defense), [robes](#robes), [icons and names](#icons-and-names),
+  [the Chitinward](#the-chitinward), [Bracers of Defense](#bracers-of-defense), [robes](#robes), [icons and names](#icons-and-names),
   [Alagorn's stories](#alagorns-stories), [Pehtucl's chest](#pehtucls-chest)
 - [Wake of the Ravager's items](#wake-of-the-ravagers-items): [magic weapons](#magic-weapons-in-the-sequel),
   [missile weapons](#missile-weapons-and-ammunition-in-the-sequel), [by weapon spec](#by-weapon-spec-in-the-sequel),
@@ -168,6 +168,7 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 | ![](docs/items/inixhide.png) | Leather | ***Inixhide*** | Leather Chest Armor +1: the leather's AC, +1 | worn by **Legcrusher**, the pens' half-giant |
 | ![](docs/items/wardens-chest.png) | Metal | ***Warden's Chest*** | plate chest armour +1 (AC 3, +1): Resist Fire on its wearer while worn | on **Balkazar**'s body |
 | ![](docs/items/tanelyvs-chest-armor.png) | Metal | Tanelyv's Armor | no plus (AC 4 better: the chain chest's is 2) | the spirit Tanelyv's gift in the Wyrm Temple (with the arm and leg pieces), once Balkazar is dead |
+| ![](docs/items/chitinward.png) | none | ***Chitinward*** | a thri-kreen's alone: chest armour +1, 2 better than none; [the Chitinward](#the-chitinward) | worn by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)), with the other two pieces |
 | ![](docs/items/silk-armor.png) | none | Silk Armor | +2 | the Outcast's gift in Undermountain, once the party has ended the curse, unless it has killed the dark spiders of Darkhold |
 
 ### Arm and leg armour
@@ -176,9 +177,11 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 |---|---|---|---|---|---|
 | ![](docs/items/tanelyvs-arm-armor.png) | Arms | Metal | Tanelyv's Armor | chain +2 | the spirit Tanelyv's gift in the Wyrm Temple (with the chest piece), once Balkazar is dead |
 | ![](docs/items/wardens-arms.png) | Arms | Metal | ***Warden's Arms*** | plate arm armour +1 (AC 2, +1) | the Lower Castle's treasure chest, with Dark Flame (behind the wall the Serpent Boots show, where the vrock perch) |
+| ![](docs/items/chitinward-arms.png) | Arms | none | ***Chitinward Arms*** | a thri-kreen's alone: arm armour +1, 1 better | worn by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)), with the other two pieces |
 | ![](docs/items/greys-scale-arms.png) | Arms | Metal | Grey's Scale | no plus (AC 3 with the Loader) | Arant |
 | ![](docs/items/tanelyvs-leg-armor.png) | Legs | Metal | Tanelyv's Armor | chain +2 | the spirit Tanelyv's gift in the Wyrm Temple (with the chest piece), once Balkazar is dead |
 | ![](docs/items/wardens-legs.png) | Legs | Metal | ***Warden's Legs*** | plate leg armour +1 (AC 2, +1) | the Wagon Train's chest, in magera country |
+| ![](docs/items/chitinward-legs.png) | Legs | none | ***Chitinward Legs*** | a thri-kreen's alone: leg armour +1, 1 better | worn by the **Tohr-kreen** leading the champions in the arena, after **Scar** is killed ([the champions' bout](PEOPLE.md#the-champions-bout)), with the other two pieces |
 | ![](docs/items/greys-scale-legs.png) | Legs | Metal | Grey's Scale | no plus (AC 3 with the Loader) | Arant |
 
 ### Head
@@ -384,6 +387,8 @@ dearest, the Wand of Missiles, is 65,000):
 | Warden's Arms | 27,000 |
 | Warden's Legs | 27,000 |
 | Warden's Helm | 30,000 |
+| Chitinward | 10,000 (the sequel's greater, +2 with Free Action, 30,000) |
+| Chitinward Arms, Chitinward Legs | 6,000 each (the sequel's greater, +2, 20,000) |
 | Arrowbane | 30,000 |
 | Sunking Crown | 40,000 |
 | Girdle of Back Defense | 25,000 |
@@ -407,6 +412,26 @@ this way for all armour, so a full set does better than AD&D's plate mail +1
 wear the game's chain (no single-class thieves), and kept from more with
 [class restrictions](FEATURES.md#class-restrictions). **Grey's Scale**'s arm and leg
 armour is AC 3 each (the game's is 2).
+
+### The Chitinward
+
+The **Chitinward** is armour only a thri-kreen can wear: a chest, arm and leg
+piece of shaped chitin, the one armour the game's rule for thri-kreen (held
+items, gloves, amulets and the like, nothing else) lets one put on. Anyone
+else is told they can't use it. A thri-kreen's own shell is already AC 5, so
+the set is light: in Shattered Lands the chest is 2 better and the arms and
+legs 1 each (each piece +1), so the full set takes a thri-kreen from AC 5 to
+AC 1. In [Wake of the Ravager](#arm-and-leg-armour-in-the-sequel) there is a
+greater set, +2: the chest 3 better and the arms and legs 2 each, AC 5 to AC −2,
+and its chest gives Free Action while worn. Neither is armour to the class
+rules, as Bracers of Defense aren't, so a thri-kreen druid (Thy'rokh, K'ratchek)
+or psionicist may wear it with [class restrictions](FEATURES.md#class-restrictions) on;
+a kit that wears no armour may too. Its pieces have no material.
+
+The lesser set is worn by the champions' Tohr-kreen, so it is there only in a
+game where the [champions' bout](PEOPLE.md#the-champions-bout) happens. A party
+[taken to the sequel](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps
+its lesser pieces as they are; the greater set is a second, better one.
 
 ### Bracers of Defense
 
@@ -661,6 +686,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 |---|---|---|---|---|
 | ![](docs/items/wotr-promeres-armor.png) | Metal | Promere's Armor | +3, slowing its wearer while worn: movement 3 less (a human's 12 is 5 with its [arm and leg pieces](#arm-and-leg-armour-in-the-sequel) on too; the Boots win back 6) | the chest north-east of the earth drakes in the Underdark, with its arm and leg pieces *(story)* |
 | ![](docs/items/wotr-scale-armor-plus1.png) | Metal | Scale Armor +1 | +1 (chain armour's type), STR +1 while worn | carried by **Tantris**, the yuan-ti's leader in El's temple, with its arm and leg pieces (the mod: no one had them) |
+| ![](docs/items/wotr-chitinward-chest-plus2.png) | none | ***Chitinward*** | a thri-kreen's alone ([the Chitinward](#the-chitinward)): +2, 3 better, Free Action on its wearer while worn | carried by **Gamemaster Yiss**, the mind flayers' arena master in the Underdark, killed for his piece of the tri-key (the mod) |
 | ![](docs/items/wotr-leather-armor-plus3.png) | Leather | Armor +3 | +3 (another +3, with Free Action, and a +1 with Resist Cold) | the plain one the silt giants' (the clue book's Leathers +3 of the Silt Sea Islands) *(story)*; the one of Free Action on the dead team from Urik in the Crypt (the mod: no one had it); the +1 only with a party from Shattered Lands, its Drake Armor |
 
 ### Arm and leg armour in the sequel
@@ -669,8 +695,10 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 |---|---|---|---|---|---|
 | ![](docs/items/wotr-promeres-arms.png) | Arms | Metal | Promere's Armor | +3, movement 2 less while worn | with the [chest piece](#body-armour-in-the-sequel): north-east of the earth drakes in the Underdark *(story)* |
 | ![](docs/items/wotr-scale-arms-plus1.png) | Arms | Metal | Scale Armor +1 | +1 (chain armour's type); it carries CON +0, which changes nothing | carried by **Tantris** in El's temple, with the [chest piece](#body-armour-in-the-sequel) (the mod: no one had them) |
+| ![](docs/items/wotr-chitinward-arms-plus2.png) | Arms | none | ***Chitinward Arms*** | a thri-kreen's alone: +2, 2 better | carried by **Gamemaster Yiss**, the mind flayers' arena master in the Underdark, killed for his piece of the tri-key (the mod), with the [chest piece](#body-armour-in-the-sequel) |
 | ![](docs/items/wotr-promeres-legs.png) | Legs | Metal | Promere's Armor ("Chain Armor" in the game's data) | +3, movement 2 less while worn | with the [chest piece](#body-armour-in-the-sequel): north-east of the earth drakes in the Underdark *(story)* |
 | ![](docs/items/wotr-scale-legs-plus1.png) | Legs | Metal | Scale Armor +1 | +1 (chain armour's type); it carries CON +0, which changes nothing | carried by **Tantris** in El's temple, with the [chest piece](#body-armour-in-the-sequel) (the mod: no one had them) |
+| ![](docs/items/wotr-chitinward-legs-plus2.png) | Legs | none | ***Chitinward Legs*** | a thri-kreen's alone: +2, 2 better | carried by **Gamemaster Yiss**, the mind flayers' arena master in the Underdark, killed for his piece of the tri-key (the mod), with the [chest piece](#body-armour-in-the-sequel) |
 
 ### Head in the sequel
 
@@ -861,7 +889,8 @@ item of the same material and plus in these tables.
 | Chain chest | 0% | 40% (needs 13) |
 | Tanelyv's Armor (metal, no plus) | 0% | 40% (needs 13) |
 | Silk Armor +2 (no material: cloth's) | 0% | 55% (needs 10) |
-| Drake Armor +1, Shimmer Armor +3, ***Warden's Chest*** +1 (each with a power) | 100% | 100% (the game's) |
+| ***Chitinward*** (no material: cloth's, +1) | 0% | 50% (needs 11) |
+| Drake Armor +1, Shimmer Armor +3, ***Warden's Chest*** +1, the sequel's ***Chitinward*** +2 (each with a power) | 100% | 100% (the game's) |
 | ***Ashen Robe*** (cloth, +1) | 0% | 50% (needs 11) |
 | ***Veiled Robe*** (cloth, +2) | 0% | 55% (needs 10) |
 
@@ -876,6 +905,8 @@ Each piece on its own, as the chest.
 | Chain arm or leg armour; Grey's Scale (metal) | 0% | 40% (needs 13) |
 | ***Warden's Arms***, ***Warden's Legs*** (metal, +1) | 0% | 45% (needs 12) |
 | Tanelyv's Armor arms or legs (metal, +2) | 0% | 50% (needs 11) |
+| ***Chitinward Arms***, ***Chitinward Legs*** (no material: cloth's, +1) | 0% | 50% (needs 11) |
+| The sequel's ***Chitinward Arms***, ***Chitinward Legs*** (+2) | 0% | 55% (needs 10) |
 | ***Bracers of Defense*** AC 9 (the sequel's plain pair; no material: cloth's, +1) | 0% | 50% (needs 11) |
 | ***Bracers of Defense*** AC 8 (+2) | 0% | 55% (needs 10) |
 | ***Bracers of Defense*** AC 6 (+4) | 0% | 65% (needs 8) |
