@@ -305,7 +305,7 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   no area changes. The creation screen's full-length picture is the same, for the classes being picked,
   changing with a class, the race or the sex, and with no class picked it is Shattered Lands' own picture of
   the figure, as there (the thri-kreen keeps its one painting). Without a Shattered Lands folder the sequel's own pictures are
-  used throughout.
+  used throughout. Every painting and outfit, race by race: [Outfits and portraits](OUTFITS.md#in-wake-of-the-ravager).
 - **[The party dressed as in Shattered Lands](FEATURES.md#what-the-party-wears)**: the party wears its class
   outfits on the map, in a fight, in the party column and on the creation screen's small figure,
   and over them the gear it has on (weapons, shields, armour, helms, cloaks, boots and belts), magic gear
@@ -360,10 +360,19 @@ redraw, at the game's size doubled:
 
 ![Eight more: the Intellect Devourer, the Fire Elemental, the Jann, the Ptar, the Snappersaw, the Sundew, the Shadow and the Obsidian Golem, the sequel's figure above and the redraw below](docs/ravager-redraws-2.png)
 
+**Rising.** In the Crypt the Giant Skeletons lie as piles of bones until the scene wakes them, and
+each rises from the floor. Recorded in the game, the sequel on the left and the Loader's redraw on the
+right, slowed down so the rise can be seen:
+
+![The Crypt in the game, the party by the stone portal: on the left the sequel's piles of bones rise into tall white skeletons with glowing yellow ribcages; on the right the same piles rise into the redraw, smaller grey skeletons with a sword and a round shield at Shattered Lands' size](docs/ravager-skeleton-rising.gif)
+
+The rise up close, at the game's size: the sequel's skeleton and the redraw in the Crypt, and the
+redraw beside a Shattered Lands creature (the Outcast) for scale:
+
+![A pile of bones rising, frame by frame: on the left the sequel's tall white skeleton in the Crypt; in the middle the redraw in the same place; on the right the redraw alone beside Shattered Lands' Outcast, the two the same size](docs/ravager-skeleton-rising-close.gif)
+
 **Moving.** The sequel's figure above and the redraw below, in each facing, standing, walking and
 attacking:
-
-![The Crypt's Giant Skeleton walking and attacking toward, from the side and away: above, the sequel's tall white skeleton with a glowing yellow ribcage; below, the redraw, smaller and greyer at Shattered Lands' scale, with a sword, a round shield and its ribcage still glowing](docs/ravager-skeleton.gif)
 
 ![The SkeletonWarrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/ravager-skeleton-warrior.gif)
 
@@ -380,6 +389,15 @@ the right:
 and the redraw on the right, frame by frame:
 
 ![The Tarrasque's cinematic: on the left the sequel's pale, rounded beast with a curled tail; on the right the redraw, a darker, more muscled Tarrasque with tusks, its tail sweeping and its head lunging toward the viewer](docs/ravager-tarrasque-cinematic.gif)
+
+**The furniture.** The sequel's tables, beds, chests, jars and thrones were drawn for its bigger
+people, so beside the redrawn party they stood too tall. The Loader lowers them to Shattered Lands'
+scale in all twenty of the sequel's areas, keeping each one's place on the floor: the sequel's room
+before, the same room after, and a Shattered Lands room for scale:
+
+![Three rooms of the sequel before and after, with a Shattered Lands room beside each: the Forest dining room, its table, chairs and pot lowered; the Veiled Alliance's crate and vase, smaller; the throne in the third mine, shorter and narrower; and beside them Gedron's table, the upper castle's chest and Gedron's throne from Shattered Lands](docs/ravager-furniture-squash.png)
+
+Every room checked in play: [the furniture review](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-furniture/README.md).
 
 ## The mod's gear in the sequel
 

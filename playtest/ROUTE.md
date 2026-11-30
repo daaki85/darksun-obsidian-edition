@@ -245,6 +245,7 @@ map position. Nothing is built for it yet.
   game has such an item (2026-11-18).
 - The arena (2Ah): no water, jug or waterskin seen on the platform or on the champions' bodies
   (2026-11-18).
+- Wake of the Ravager, Tyr's Templar quarter (the offices, Oberhan's room, the Aurumvorax's room, the meeting room): no water, jugs or waterskins seen (2026-11-30, logs/2026-11-30-ravager-templar-quarter.md).
 - Wake of the Ravager, Forest (01h): The Hero Flask holds water from the Pool of Heroism. Using one dose on Cleave revives him. The two western plants offer acorns and grapes. [Forest playtest](logs/2026-11-27-ravager-forest-plants-and-sickbeds.md) The northern tables carry jugs and cups. Their presence did not establish a refill action. [Forest dining rooms](logs/2026-11-27-ravager-forest-dining.md)
 - Wake of the Ravager, Silt Sea Giants (41h). Velden’s workshop has blue troughs beside him and the anvil. Their use as drinking water was untested. [Workshop visit](logs/2026-11-28-ravager-silt-sea-giants.md)
 - Wake of the Ravager, Volcano Core (3Fh). The orange channels at the spires are lava. No drinking-water source was identified on these visits. [Volcano Core playtest](logs/2026-11-28-ravager-volcano-core-spires.md)

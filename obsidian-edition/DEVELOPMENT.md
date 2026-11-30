@@ -139,9 +139,9 @@ them (`launch --ravager`).
 | `dos/` | DSCLOG (`dsclog.asm`, built to `DSCLOG.EXE`), `umbplus.asm` (`UMBPLUS.COM`), `gameend.asm` (`GAMEEND.COM`), `least_scores.asm` and its table (assembled into a patch); the Loader writes DSUNLOG.EXE and its copies of the game's files here |
 | `layouts/` | the game's memory layout (`shattered_lands.json`), for the Loader's window and Memory tools |
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
-| `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), and `docs/creatures/`, the creatures' figures (`doccreatures.py`) ([Generated pages](#generated-pages)) |
+| `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)) |
 | `*.bat` | what players double-click: `Start Obsidian Edition.bat` runs `view`, `Start Game with Dice Log.bat` `launch`, `Play Dark Sun (in-game rolls).bat` `play` (no console), `Play Wake of the Ravager (in-game rolls).bat` `play --ravager`, `Play Wake of the Ravager.bat` `launch --ravager`, `Show Save.bat` `save` on the file dropped on it |
-| `README.md`, `PLAYER-GUIDE.md`, `FEATURES.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
+| `README.md`, `PLAYER-GUIDE.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
 | `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
 | `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#94 and older in the archive), and each release's notes |
@@ -176,14 +176,14 @@ nasm -f bin -o dos/UMBPLUS.COM dos/umbplus.asm
 
 The web pages are made from Markdown. Edit the Markdown, then run the module:
 
-- **The manual**, `manual/` (`python -m dsloader.manual`): thirteen pages, each from its Markdown, which
+- **The manual**, `manual/` (`python -m dsloader.manual`): fourteen pages, each from its Markdown, which
   stays the source and reads the same on GitHub. `index.html`, the start page the Loader's
   **Help** button opens, is made from `README.md`; then `player-guide.html`, `features.html`,
-  `kits.html`, `ravager.html`, `weapon-specs.html`, `items.html`, `creatures.html`, `people.html`,
+  `outfits.html`, `kits.html`, `ravager.html`, `weapon-specs.html`, `items.html`, `creatures.html`, `people.html`,
   `game-bugs.html`, `dice-log.html`, `how-the-game-works.html` and `changes.html`
   (`../PATCH-NOTES.md`, read by `patchnotes.py`). `manual.PAGES` lists them (every player's page
   of `obsidian-edition/`, the DEVELOPMENT pages aside: `test_manual` checks). Each page has a bar
-  of all thirteen (the spoiler pages marked) and an index
+  of all fourteen (the spoiler pages marked) and an index
   of its own sections; the pages share `manual/manual.css` (`pagestyle.css` and the fonts). The
   generator rewrites the links, not the Markdown: a link to another of the pages (`KITS.md#x`,
   `README.md`, `../PATCH-NOTES.md` or its GitHub address) goes to its HTML file with the same
@@ -205,11 +205,12 @@ and pushed is online within minutes, ahead of the release; the zip's copy is the
 
 ### Generated pages
 
-Two more are made from the game's own data, so they need its folder (the one holding `DSUN.EXE`):
+Three more are made from the game's own data, so they need its folder (the one holding `DSUN.EXE`):
 
 ```
 python -m dsloader.docicons GAME_FOLDER [--ravager WOTR_FOLDER]  # docs/items/*.png, the icons in ITEMS.md
 python -m dsloader.doccreatures GAME_FOLDER [WOTR_FOLDER]       # CREATURES.md and docs/creatures/*.png
+python -m dsloader.docoutfits GAME_FOLDER [WOTR_FOLDER]         # docs/outfits/, OUTFITS.md's pictures (needs Pillow)
 ```
 
 `docicons` reads the Loader's copy of `SEGOBJEX.GFF` in `dos/` (start the game from the Loader once
@@ -224,7 +225,11 @@ palette, and takes each creature's size from `sizes.py`, whether it can be tangl
 it again after changing any of them. Give it the sequel's folder too: it writes the whole page, and without
 that folder the page loses Wake of the Ravager's tables (its `OBJEX.GFF`, drawn with the mod's redrawn
 figures, `ravfigures`; the Tarrasque's fight figure is two map things, so the page shows its front half:
-`RAV_FIGHT_DRAWN`). (CREATURES.md itself says nothing of how it is made.)
+`RAV_FIGHT_DRAWN`). (CREATURES.md itself says nothing of how it is made.) `docoutfits` reads the game's
+`SEGOBJEX.GFF`, `RESOURCE.GFF` and palette and draws every outfit and painting with the Loader's own code
+(`sprites.Pictures`, `inventoryart`), and with WOTR_FOLDER (the sequel's own folder) the humans' in the sequel's
+colours: run it again after changing an outfit or a painting. `tests/test_docoutfits.py` holds OUTFITS.md's counts
+and pictures to the rosters in `classoutfits` and `inventory-garments.zip`.
 
 ## Tests
 

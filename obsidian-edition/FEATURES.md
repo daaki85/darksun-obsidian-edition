@@ -997,7 +997,7 @@ chest](ITEMS.md#pehtucls-chest). How it works:
 ### The champions' bout
 
 With the new items: kill Scar in the arena, and on the party's next visit six champions from a
-distant arena, led by a Tohr-kreen with Kreenfang, come to try the pens' new king, armed and
+distant arena, led by a Tohr-kreen with Kreenfang and the Chitinward, come to try the pens' new king, armed and
 armoured as the party is. It comes once. The bout: [People: the champions'
 bout](PEOPLE.md#the-champions-bout) (spoilers). How it works:
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
@@ -1399,10 +1399,12 @@ combination. Each half-elf has 48 outfits, including the Cleric/Preserver’s cr
 The thri-kreen and combinations outside the outfit roster, such as an elf with Druid among her
 classes, keep the game's own figure. The creation screen's small figure wears the outfit
 of the class (or classes) picked, and changes as the class, race or sex does. The outfits were drawn
-for the mod on the game's own figures and poses: [every outfit, animated
-online](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/docs/class-outfits/README.md).
+for the mod on the game's own figures and poses: every outfit and painting, race by race, is on
+[Outfits and portraits](OUTFITS.md).
 
-In the inventory (both games: the sequel draws the same pictures in its own colours), selecting a character shows a full-length portrait dressed for their classes. Both human figures have eight outfits for the active class. The dwarf, elf, half-elf, half-giant, halfling and mul figures have a painting for every class and multiclass their race can take, and the thri-kreen has one painting for all its builds. The creation screen's full-length picture (top left) is the same painting, for the classes being picked: it changes as a class, the race or the sex does, and with no class picked it is Shattered Lands' own picture of the figure (the sequel shows Shattered Lands' too), except the thri-kreen, which keeps its one painting throughout. [Human inventory gallery](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/docs/class-outfits/README.md#human-inventory-fittings)
+![The human man and woman on sand-coloured ground in each of their eight outfits: Cleric, Druid, Fighter, Gladiator, Preserver, Psionicist, Ranger and Thief](docs/outfits/map-human.png)
+
+In the inventory (both games: the sequel draws the same pictures in its own colours), selecting a character shows a full-length portrait dressed for their classes. Both human figures have eight outfits for the active class. The dwarf, elf, half-elf, half-giant, halfling and mul figures have a painting for every class and multiclass their race can take, and the thri-kreen has one painting for all its builds. The creation screen's full-length picture (top left) is the same painting, for the classes being picked: it changes as a class, the race or the sex does, and with no class picked it is Shattered Lands' own picture of the figure (the sequel shows Shattered Lands' too), except the thri-kreen, which keeps its one painting throughout. [Every painting](OUTFITS.md).
 
 The game draws each race and sex the same whatever they carry; the Loader keeps the outfit (or, outside
 the outfits, the artist's picture) and adds the gear, frame by frame, walking and fighting, changing as
@@ -1471,8 +1473,6 @@ party detects invisibility (the spell, or [Shadowseeker](ITEMS.md#every-magic-it
 game draws the invisible like anyone else; being unseen only makes them harder to hit (4 worse) and
 better at saving against a spell aimed at them, for whoever can't detect invisibility.
 
-![Gerakis in the slave pens drawn as ever (left) and see-through (right): the floor and his shadow show through him, the others solid beside him](docs/see-through.png)
-
 ![Cenna, a fighter-thief, in the Skull Temple fight in the sewers: she hides in shadows and goes see-through, the floor showing through her; the label over a worshipper reads Backstab 2+ (95%), she backstabs him for 23 and turns solid again](docs/backstab-see-through.gif)
 
 *A backstab from hiding, the clip from the trailer: Cenna goes see-through as she hides, and solid
@@ -1482,6 +1482,20 @@ with the stab that gives her away.*
 [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#see-through-figures).
 
 **In Wake of the Ravager:** yes.
+
+### The sequel redrawn
+
+Wake of the Ravager's figures were drawn bigger and smoother than Shattered Lands'. In the Loader's
+copy of the sequel its people and monsters, the Tarrasque and its drakes are redrawn at Shattered
+Lands' size and in its style, on every side, walking, attacking and (the Crypt's skeletons) rising
+from their bones, and its furniture is lowered to match. Before and after pictures and the redraws
+moving: [The sequel's figures redrawn](RAVAGER.md#the-sequels-figures-redrawn).
+
+![The sequel's Umber Hulk, Mind Flayer, Yuan-ti and more, the sequel's figure above and the redraw below, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
+
+**Always on** in the sequel (no switch).
+
+**In Wake of the Ravager:** this is the sequel's own.
 
 ## Controls
 
