@@ -59,6 +59,15 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: missile weapons shoot at the books' rates, in both games** (branch `claude/missile-rates-books`; the
+user's rule, 2026-11-30: "they shouldn't be off"). A specialist's rate of fire is Player's Option: Combat & Tactics'
+(the bow 2, 3, 4 a round by 1-6, 7-12 and 13+, was 3, 4, 5; the staff sling 1, 3/2, 2, was 3/2, 2, 5/2; darts 4,
+5, 6, was 3, 4, 5; the sling and javelin as before) and Thri-Kreen of Athas' for the chatkcha (anyone else's 3/2,
+2, 5/2 as before; a thri-kreen's 3, 4, 5, was 5/2, 3, 7/2: DSCLOG's and DSCLOG2's `KREEN_AT`). A warrior's missile
+weapon of a kind not chosen keeps the weapon's own rate, as AD&D (from 7th level it shot a band behind a
+specialist). A grand master still shoots once more a round (C&T). The Loader's figures follow
+(`specialize.MISSILE_RATES`, `KREEN_RATES`). Both helpers change, so Dark Sun Recompiled needs its usual converge.
+
 **Changed: every missile weapon throws or shoots at least once a turn, in both games** (#472, branch
 `claude/missile-shots-label`; the user's rule, 2026-11-30). The sequel rates darts, the net, the throwing dagger and
 arrows at one shot every two rounds, so in every other round the shot was lost, with or without an attack of

@@ -200,11 +200,15 @@ def attacks(halves: int, level: int, missile: bool = False) -> int:
 
 
 # A specialist's rate of fire (in halves) by kind, at specialist levels 1-6, 7-12 and 13 on
-# (DSCLOG's MISSILE_RATE): AD&D's for the sling; the bow, staff sling and chatkcha (AD&D's other
-# thrown weapons) a step above AD&D's; Wake of the Ravager's javelin AD&D's (an other thrown weapon),
-# its darts AD&D's one more a round than the weapon's own (the mod's two a round: 3, 4, 5)
-MISSILE_RATES = {"bow": (6, 8, 10), "sling": (3, 4, 5), "staff sling": (3, 4, 5), "chatkcha": (3, 4, 5),
-                 "javelin": (3, 4, 5), "darts": (6, 8, 10)}
+# (DSCLOG's MISSILE_RATE): Player's Option: Combat & Tactics' specialist table (the user's rule,
+# 2026-11-30: the rates "shouldn't be off" the books): the bow 2, 3, 4 a round, the sling 3/2, 2, 5/2,
+# the staff sling 1, 3/2, 2, Wake of the Ravager's javelin 3/2, 2, 5/2 and darts 4, 5, 6; the chatkcha
+# Thri-Kreen of Athas' Table 3.1, 3/2, 2, 5/2, and a thri-kreen's (KREEN_RATES) 3, 4, 5 with the
+# thri-kreen's own throw more (kits.OWN_THROWS_MORE, given after)
+MISSILE_RATES = {"bow": (4, 6, 8), "sling": (3, 4, 5), "staff sling": (2, 3, 4), "chatkcha": (3, 4, 5),
+                 "javelin": (3, 4, 5), "darts": (8, 10, 12)}
+KREEN_RATES = (4, 6, 8)  # (DSCLOG's KREEN_AT)
+THRI_KREEN_RACE = 8  # (kits.THRI_KREEN, both games)
 
 
 def warrior_level(sheet: bytes) -> int:
@@ -216,16 +220,17 @@ def warrior_level(sheet: bytes) -> int:
 def missile_attacks(halves: int, level: int, item_type: Optional[int], sheet: bytes) -> int:
     """A missile weapon's attacks a round (in halves): the weapon type's (HALVES, its +0Bh, as the
     game has it), or a specialist's rate of fire (LEVEL EXPERT or above: a ranger's too) when greater,
-    by the kind it counts as (spec_kind_of: the sequel's darts and javelins the chatkcha's);
-    a warrior's of a kind not chosen (PLAIN), from 7th level, the specialist's a band lower, as in melee."""
+    by the kind it counts as (spec_kind_of: the sequel's darts and javelins their own) and the warrior's
+    level, a thri-kreen's chatkcha KREEN_RATES; a kind not chosen (PLAIN) keeps the weapon's own rate,
+    as AD&D. A grand master one more a round."""
     kind = spec_kind_of(item_type) if item_type is not None else None
     rates = MISSILE_RATES.get(KINDS[kind]) if kind is not None else None
-    if level < PLAIN or not rates:
+    if level <= PLAIN or not rates:
         return halves
+    if KINDS[kind] == "chatkcha" and len(sheet) > game.SHEET_RACE and sheet[game.SHEET_RACE] == THRI_KREEN_RACE:
+        rates = KREEN_RATES
     warrior = warrior_level(sheet)
     band = 0 if warrior < 7 else 1 if warrior < 13 else 2
-    if level == PLAIN:
-        return max(halves, rates[band - 1]) if band else halves
     rate = max(halves, rates[band])
     return rate + 2 if level == GRAND else rate  # (a grand master one more, as in melee)
 

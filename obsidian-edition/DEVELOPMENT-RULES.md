@@ -1713,10 +1713,11 @@ lines it drew before), or the title again off the slots. A missile weapon's
 attacks a round are its item type's (+0Bh, in halves: a bow and darts 4, the rest 2),
 not the character's (sheet +2Ah) as in melee; `INT D1h` raises them to a
 specialist's (`MISSILE_RATE`, by the fighter, gladiator or ranger level, by kind:
-the chatkcha, bow, sling and staff sling, kinds 13-16, and the javelin and darts, 21-22, `MISSILE_RAV`; a
-grand master one more; a weapon type not chosen, from 7th level, a
-specialist's a band lower), and the Loader's Characters tab does the same
-(`specialize.missile_attacks`). Every ranger's expertise with the bow is in
+the chatkcha, bow, sling and staff sling, kinds 13-16, and the javelin and darts, 21-22, `MISSILE_RAV`, by
+Combat & Tactics' specialist table and Thri-Kreen of Athas' for the chatkcha, a thri-kreen's own row
+`KREEN_AT` (with `OWN_THROWS`' one more); a grand master one more; a weapon type not chosen keeps its
+own rate, as AD&D: the user's rule of 2026-11-30, "they shouldn't be off" the books), and the Loader's
+Characters tab does the same (`specialize.missile_attacks`, `KREEN_RATES`). Every ranger's expertise with the bow is in
 `SPEC_OF_SHEET` (`specialize.skill`), not in its chosen weapon types, so
 `KINDS_ALLOWED` (`restrict.allowed_kinds`) leaves the bow out of a ranger's
 choices, and `EF_LINES_OF` (`GameData.specializations`) lists it after the
