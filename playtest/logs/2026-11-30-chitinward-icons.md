@@ -17,3 +17,10 @@ ravager-after-ambush. Memory edits only, nothing saved.
 
 Verdict: passed; merged (#491). The user then asked for the +2 to differ in colour from the +1: the colour note is
 in the project's codex-notes (2026-11-30-chitinward-greater-colour.md). Both DOSBoxes stopped by pid.
+
+## The greater set in amber-bronze (#496), the same day
+The user chose amber-bronze for the +2 (option A). Under test: branch claude/amber-chitinward. Save
+ravager-after-ambush; `ravsetitem.py 10 19907:2 3 19908:2 1 19909:2` (the greater set's own picture objects now,
+`ravgear.picture_object`). The chest in Thy'rokh's missile slot, the arms and legs in Ar'Anda's missile slot and left
+hand: amber-bronze shell plates at game size, a little redder than in Shattered Lands' palette, with the green
+shine; clearly not the lesser set's green. Full suite and start-up tests passed; merged (#496). DOSBox stopped by pid.
