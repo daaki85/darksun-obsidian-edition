@@ -193,6 +193,7 @@ class Game:
         return self.out
 
 
+MIDNIGHT = 16 * 3600  # (the clock's 0 is 08:00 to the light: nighttint.START)
 HDR, TAIL, NIGHT, FAR, DAC = 0x10000, 0x2000, 0x40, 0x3000, 0x100
 
 
@@ -235,7 +236,7 @@ class LoaderTests(unittest.TestCase):
         return gd.guest.read(TAIL * 16 + NIGHT, n)
 
     def test_night_on_under_the_sky(self):
-        gd = game(0)
+        gd = game(MIDNIGHT)
         nt = nighttint.NightTint()
         nt.update(gd, HDR, True, 1, 10.0)
         self.assertEqual(self.at(gd), b"\x01")
@@ -244,7 +245,8 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(gd.guest.read(HDR + 242, 2), b"\x01\x00")
 
     def test_off_by_day_indoors_switched_off_or_no_palette(self):
-        for args in ((9 * 3600, True, True, 1), (0, False, True, 1), (0, True, False, 1), (0, True, True, 0)):
+        for args in ((1 * 3600, True, True, 1), (MIDNIGHT, False, True, 1), (MIDNIGHT, True, False, 1),
+                     (MIDNIGHT, True, True, 0)):
             gd = game(args[0], args[1])
             nighttint.NightTint().update(gd, HDR, args[2], args[3], 10.0)
             self.assertEqual(self.at(gd), b"\x00", args)
@@ -268,14 +270,18 @@ class LoaderTests(unittest.TestCase):
         fresh._night.update(fresh.game, log_header, False, 0, 1.0)
         self.assertTrue(old.guest.mem == before, "disabling tint changed memory on an older helper")
 
+    def test_the_first_day_starts_in_the_morning(self):
+        self.assertEqual(nighttint.NightTint().wanted(game(0), True), nighttint.light(8 * 3600))
+        self.assertEqual(nighttint.NightTint().wanted(game(MIDNIGHT), True), (0.36, 0.44, 0.74))
+
     def test_the_pens_follow_the_clock(self):
-        gd = game(0, outdoors=False)
+        gd = game(MIDNIGHT, outdoors=False)
         self.assertIsNone(nighttint.NightTint().wanted(gd, True))
         gd.where = 0x29  # (the slave pens: no roofs, though stealth's OUTDOORS leaves them out)
         self.assertEqual(nighttint.NightTint().wanted(gd, True), (0.36, 0.44, 0.74))
 
     def test_no_mark_no_write(self):
-        gd = game(0)
+        gd = game(MIDNIGHT)
         gd.guest.write(TAIL * 16 + NIGHT - len(nighttint.MARK), b"\x83\xc4\x08\x90\x90")
         gd.guest.writes.clear()
         nt = nighttint.NightTint()
@@ -284,7 +290,7 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(gd.guest.writes, [])
 
     def test_written_once_per_light(self):
-        gd = game(0)
+        gd = game(MIDNIGHT)
         nt = nighttint.NightTint()
         nt.update(gd, HDR, True, 1, 10.0)
         n = len(gd.guest.writes)
