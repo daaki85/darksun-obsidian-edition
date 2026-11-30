@@ -141,7 +141,7 @@ The first wave is six **champions** in place of the game's:
 
 | Champion | Weapons | Armour |
 |---|---|---|
-| Tohr-kreen | **Kreenfang** (a gythka +1) | none |
+| Tohr-kreen | **Kreenfang** (a gythka +1) | the **Chitinward** +1, chest, arms and legs ([the thri-kreen's own armour](ITEMS.md#the-chitinward): AC 5 to 1) |
 | Half-giant | a metal great axe | full scale, a bone helm, a leather shield |
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
@@ -154,9 +154,10 @@ halfling's staff sling, two-handed, sits in the missile slot as the game's sling
 and shield stay, and needs no ammunition; the defiler's Darts +1 sit there too, beside its dagger), and their armour counts on top of their kinds' AC, as the
 party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
 from the start too). What they carry is on their bodies afterwards; the Tohr-kreen falls as a dead
-Tohr-kreen of its own (as every thri-kreen now does), Kreenfang in it (and the elf's Fine Bow and
+Tohr-kreen of its own (as every thri-kreen now does), Kreenfang and the Chitinward in it (and the elf's Fine Bow and
 the Chill Arrows it didn't shoot in the elf's, the defiler's Bracers of Defense in its: a party can
-have them early, the arrows for a Spellarcher alone). The bout comes once. A party that breaks out
+have them early, the arrows for a Spellarcher alone, the Chitinward, Shattered Lands' only set, for a
+thri-kreen alone). The bout comes once. A party that breaks out
 with Scar instead, or leaves the pens another way, doesn't meet them.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).

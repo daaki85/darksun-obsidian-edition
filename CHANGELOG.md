@@ -59,6 +59,15 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: the Chitinward, armour only a thri-kreen can wear, in both games** (#454, branch `claude/thri-kreen-armour`;
+the user's ask, 2026-11-30). Chest, arm and leg pieces of chitin, the one armour the game's thri-kreen rule lets a
+kreen put on (anyone else is told they can't use it), not armour to the class rules, so a druid kreen wears it. In
+Shattered Lands a +1 set (2, 1 and 1 better: AC 5 to 1), worn by the champions' Tohr-kreen; in Wake of the Ravager a
++2 set (3, 2 and 2: AC 5 to −2, the chest with Free Action), carried by Gamemaster Yiss. Both glow green.
+**Docs** (branch `claude/chitinward-champion-docs`): People's champions table and the champions' bout in Features
+name the Tohr-kreen's set; DEVELOPMENT-CONTENT.md has a section on it.
+[Played in both games](playtest/logs/2026-11-30-chitinward.md).
+
 **Docs: Outfits and portraits, a page of the manual** (branch `claude/manual-outfits-portraits`; the owner's ask,
 2026-11-30: the manual had no section on the class outfits or the inventory paintings, only links to the galleries on
 GitHub, which the release zip leaves out). [OUTFITS.md](obsidian-edition/OUTFITS.md) (`outfits.html`): which outfit a
