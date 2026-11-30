@@ -59,6 +59,16 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the sequel's Darts +1 shows the sequel's own darts, the same in both games** (branch
+`claude/sequel-darts-own-picture`; the docs review's open question). The picture #392 gave it was
+the Loader's stand-in drawing (17 by 16), beside darts of the sequel's own drawing (15 by 11: what a party brings from
+Shattered Lands). Now it is the sequel's own darts with their points and their flights in the green
+(`ravicons.OWN`), read from the sequel alone: without Shattered Lands it had no green at all. Shattered Lands'
+Darts +1, drawn from the same picture when the sequel is found, has its flights in the green too (two pixels more),
+so the item is one drawing and one glow in both games. Seen in the sequel ([the
+log](playtest/logs/2026-11-30-ravager-darts-plus1.md)): in the inventory, its item box and View Character, the points
+and flights shimmering green and nothing else; Shattered Lands' picture is checked in the Loader's built copy.
+
 **Docs: the note for Shattered Lands Enhanced set beside their own page** (branch
 `claude/enhanced-note-community-report`; follows #441). Their list loaded on a second try, so [the
 note](reports/community/2026-11-29-enhanced-kept-bugs.md) names each of the 37 entries as their page does, with file

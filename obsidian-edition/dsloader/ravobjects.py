@@ -104,7 +104,9 @@ def crystal_rod_picture(chunks: gff.Chunks) -> gff.Chunks:
 # carries two). Their plain objects (707, 703, 708) have none either: none of the game's people or places hold
 # them. Each is given an OJFF of its own (a copy of a picture object of its kind, ITS_LOOK, with a new picture
 # number) and that picture (BMP), first a copy of the look's; ravicons then draws it as the item should look:
-# Shattered Lands' metal dagger and the mod's Darts +1 with their shine (SWAPS), the net redrawn (REDRAWN).
+# Shattered Lands' metal dagger with its shine (SWAPS), Darts +1 the look's own darts with their points and
+# flights in the green (ravicons.OWN: the sequel's drawing, as Shattered Lands' Darts +1), the net redrawn
+# (REDRAWN).
 PICTURELESS = {731: (3990, 631), 745: (3991, 648), 732: (3992, 790), 735: (3993, 790)}  # object: (picture, its look)
 PICTURELESS_FIX = "pictureless_items"
 

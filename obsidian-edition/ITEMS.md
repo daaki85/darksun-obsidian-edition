@@ -551,7 +551,7 @@ Icons are the pictures the sequel shows with the mod: its own, but for 62 that a
 of the same item and 11 redrawn in its style ([the comparison](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md)).
 Five of its items have no picture in its data and showed as an empty slot; with the mod each has one: the
 Metal Dagger +1 and +2 (Shattered Lands' metal dagger, shining as the sequel's stone Dagger +1 and +2 do),
-Darts +1 (the mod's Darts +1), the Net +1 (drawn for the mod) and the Crystal Rod (a rod picture of the sequel's own).
+Darts +1 (the sequel's own darts, their points and flights shining green, as Shattered Lands shows its Darts +1), the Net +1 (drawn for the mod) and the Crystal Rod (a rod picture of the sequel's own).
 
 The sequel's people are kept in its **Limbo** region until a script brings them out, so for most people
 the data says who but not where; their places here are where the sequel's story puts them.

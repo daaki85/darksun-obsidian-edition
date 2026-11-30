@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, icons, sequelicons, sprites, wotrart
+from dsloader import art, icons, ravicons, ravshine, sequelicons, sprites, wotrart
 from test_core import build_gff
 from test_wotrart import palette, plnr
 
@@ -21,9 +21,11 @@ def plan(width, height, bits, colours, codes):
     return bytes(chunk)
 
 
-# the sequel's colours here: a wood, two steels, a gold, a magenta gem, an outline's black
-THEIRS = {1: (150, 90, 40), 2: (90, 90, 110), 3: (200, 200, 215), 4: (255, 200, 20), 5: (200, 0, 200),
-          6: (4, 4, 8)}
+# the sequel's colours here: a wood, two steels, a gold, a magenta gem, an outline's black (numbers the sequel
+# keeps still: its 1-31 cycle, ravshine.CYCLED), and FLIGHT, one it cycles (the fire's: a dart's flight)
+WOOD, DARK, LIGHT, GOLD, GEM, BLACK, FLIGHT = 41, 42, 43, 44, 45, 46, 17
+THEIRS = {WOOD: (150, 90, 40), DARK: (90, 90, 110), LIGHT: (200, 200, 215), GOLD: (255, 200, 20),
+          GEM: (200, 0, 200), BLACK: (4, 4, 8), FLIGHT: (234, 105, 20)}
 
 
 class DecodeTests(unittest.TestCase):
@@ -49,15 +51,15 @@ class LookTests(unittest.TestCase):
     STABLE = [(30, (0, 0, 0)), (31, (255, 210, 30))]
 
     def test_kinds(self):
-        self.assertEqual([sequelicons.kind_of(THEIRS[p]) for p in sorted(THEIRS)],
-                         ["wood", "steel", "steel", "gold", "gem", "other"])
+        self.assertEqual([sequelicons.kind_of(THEIRS[p]) for p in (WOOD, DARK, LIGHT, GOLD, GEM, BLACK, FLIGHT)],
+                         ["wood", "steel", "steel", "gold", "gem", "other", "wood"])
         self.assertEqual(sequelicons.kind_of((68, 141, 214)), "steel")  # (a blade's blue edge)
 
     def test_colours(self):
         """The wood the game's staves' (a lone colour three quarters up), the steel the material's by brightness (the darkest its
         darkest, the brightest its brightest), the gem the cycled green, the rest the nearest stable;
         the head's colours the steel's and the gold's."""
-        rows = [[1, 2, 3, None], [4, 5, 6, 3]]
+        rows = [[WOOD, DARK, LIGHT, None], [GOLD, GEM, BLACK, LIGHT]]
         out, head = sequelicons.in_shattered_lands(rows, THEIRS, "obsidian", self.STABLE)
         ramp = sequelicons.MATERIALS["obsidian"]
         self.assertEqual(out, [[lone(sequelicons.WOOD), ramp[0], ramp[-1], None],
@@ -66,7 +68,7 @@ class LookTests(unittest.TestCase):
 
     def test_magic_burns_the_head(self):
         """A +1's head every other pixel in the fire colours, the wood kept; a stronger one's all."""
-        rows = [[2, 2, 1, 1]]
+        rows = [[DARK, DARK, WOOD, WOOD]]
         half = sequelicons.look(rows, THEIRS, "metal", (icons.FIRE, True), self.STABLE)
         full = sequelicons.look(rows, THEIRS, "metal", (icons.FIRE, False), self.STABLE)
         self.assertIn(half[0][0], icons.FIRE)
@@ -74,9 +76,27 @@ class LookTests(unittest.TestCase):
         self.assertTrue(all(p in icons.FIRE for p in full[0][:2]))
         self.assertEqual(full[0][2:], [lone(sequelicons.WOOD)] * 2)
 
+    def test_magic_burns_what_the_sequel_cycles(self):
+        """What the sequel's own picture has cycling (its darts' flights, in the fire's there) is in a magic
+        one's glow too, every pixel, a +1's as a stronger one's; a plain one's lies still (the user's: a plain
+        item doesn't shine). So Darts +1 is in Shattered Lands what ravicons.own makes it in the sequel."""
+        rows = [[GOLD, WOOD, FLIGHT, FLIGHT]]
+        cycled = icons.FIRE + icons.WATER + icons.GREEN + icons.MIND
+        plain = sequelicons.look(rows, THEIRS, "flint", None, self.STABLE)
+        self.assertFalse([p for p in plain[0] if p in cycled])
+        for half in (True, False):
+            lit = sequelicons.look(rows, THEIRS, "flint", (icons.GREEN, half), self.STABLE)
+            self.assertEqual([p in icons.GREEN for p in lit[0]], [True, False, True, True], half)
+            self.assertEqual(lit[0][1], plain[0][1])  # (the shaft as the plain one's)
+        # the same pixels, at the same step along the green, as the sequel's own (ravicons.own)
+        full = sequelicons.look(rows, THEIRS, "flint", (icons.GREEN, False), self.STABLE)
+        theirs = ravicons.own(rows, ravshine.GREEN, THEIRS)
+        to = dict(zip(icons.GREEN, ravshine.GREEN))
+        self.assertEqual([to.get(p) for p in full[0]], [p if p in ravshine.GREEN else None for p in theirs[0]])
+
     def test_great_sword_longer(self):
         """The sequel's great sword (its long sword's size) three steps longer."""
-        rows = [[2 if x == y else None for x in range(15)] for y in range(15)]
+        rows = [[DARK if x == y else None for x in range(15)] for y in range(15)]
         out = sequelicons.look(rows, THEIRS, "metal", None, self.STABLE, "great sword")
         self.assertEqual((len(out), len(out[0])), (18, 18))
 
@@ -110,7 +130,8 @@ class ChunkTests(unittest.TestCase):
         resources = os.path.join(wotr, "RESOURCE.GFF")
         with open(resources, "wb") as f:
             f.write(build_gff({sequelicons.PALETTE: palette(THEIRS)}))
-        pictures = {("BMP ", n): plan(20, 20, 4, [0, 1, 2, 3], [1, 2, 3] * 140) for n in sequelicons.PICTURES.values()}
+        pictures = {("BMP ", n): plan(20, 20, 4, [0, WOOD, DARK, LIGHT], [1, 2, 3] * 140)
+                    for n in sequelicons.PICTURES.values()}
         with open(os.path.join(wotr, wotrart.OBJECTS_FILE), "wb") as f:
             f.write(build_gff(pictures))
         return resources

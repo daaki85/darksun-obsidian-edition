@@ -2460,7 +2460,8 @@ def write_objects(game_dir: str, dest: str, skip=frozenset(), sl_dir: Optional[s
         try:
             return ravicons.from_files(chunks, sl_dir, game_dir)
         except (KeyError, ValueError, IndexError, StopIteration, struct.error, OSError, gff.GffError):
-            return ravicons.chunks(chunks)  # (Shattered Lands' pictures unreadable: the redraws alone)
+            # (Shattered Lands' pictures unreadable: the redraws and the sequel's own, ravicons.OWN, alone)
+            return ravicons.chunks(chunks, palette=ravicons.own_palette(game_dir))
 
     def glows(chunks):
         from . import ravglow

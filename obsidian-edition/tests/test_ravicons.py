@@ -24,8 +24,13 @@ class Tests(unittest.TestCase):
         self.assertTrue(all(s.run is None or s.run in runs for s in ravicons.SWAPS))
         names = {e[0] for e in icons.ICONS}
         for s in ravicons.SWAPS:
-            if isinstance(s.source, str) and s.source != ravicons.LONGER:
+            if isinstance(s.source, str) and s.source not in (ravicons.LONGER, ravicons.OWN):
                 self.assertIn(s.source[4:], names, s)
+        # (the one OWN: Darts +1, the sequel's own darts in the colour Shattered Lands' Darts +1 shines in)
+        self.assertEqual([(s.picture, s.run) for s in ravicons.SWAPS if s.source == ravicons.OWN],
+                         [(ravobjects.PICTURELESS[732][0], ravshine.GREEN)])
+        self.assertEqual(sequelicons.SEQUEL["Darts +1"][2], (icons.RAVAGER_SHINE["Darts +1"], sequelicons.ALL))
+        self.assertIn((icons.RAVAGER_SHINE["Darts +1"], ravshine.GREEN), ravshine.SL_RUNS)
 
     def test_redraws(self):
         drawn = ravicons.drawn()
@@ -65,11 +70,40 @@ class Tests(unittest.TestCase):
         shone = [[1, 2, 3, 200]]  # (already shining: left)
         self.assertEqual(ravicons.shine(shone, ravshine.WATER, GREY), shone)
 
+    def test_own(self):
+        """The sequel's own picture in one run: its gold and steel (a dart's points) and what it has cycling (its
+        flights, in the fire's there), every pixel stepping along the run; wood, an outline and a hole left."""
+        palette = {40: (255, 206, 0), 41: (105, 56, 28), 42: (0, 0, 0), 43: (200, 200, 215), 16: (226, 85, 20)}
+        rows = [[40, 41, None], [42, 16, 43]]
+        g = ravshine.GREEN
+        self.assertEqual(ravicons.own(rows, g, palette), [[g[0], 41, None], [42, g[2], g[3]]])
+        still = [[41, 42, None]]  # (nothing of a head, nothing cycling: as it stands)
+        self.assertEqual(ravicons.own(still, g, palette), still)
+
     def test_chunks_without_the_picture(self):
-        """Another release's OBJEX.GFF without a picture: left out; without Shattered Lands, the redraws alone."""
+        """Another release's OBJEX.GFF without a picture: left out; without Shattered Lands, the redraws and,
+        with the sequel's colours, its own (OWN) alone."""
         self.assertEqual(ravicons.chunks({}), {})
-        objects = {("BMP ", 2389): icons.encode([[1]]), ("BMP ", 2031): icons.encode([[1]])}
+        darts = ravobjects.PICTURELESS[732][0]
+        objects = {("BMP ", 2389): icons.encode([[1]]), ("BMP ", 2031): icons.encode([[1]]),
+                   ("BMP ", darts): icons.encode([[40, 41, 16]])}
         self.assertEqual(set(ravicons.chunks(objects)), {("BMP ", 2389)})
+        palette = {40: (255, 206, 0), 41: (105, 56, 28), 16: (226, 85, 20)}
+        out = ravicons.chunks(objects, palette=palette)
+        self.assertEqual(set(out), {("BMP ", 2389), ("BMP ", darts)})
+        g = ravshine.GREEN
+        self.assertEqual(sequelicons.decode(out[("BMP ", darts)]), [[g[0], 41, g[2]]])
+        self.assertEqual(set(ravicons.chunks({k: v for k, v in objects.items() if k[1] != darts}, palette=palette)),
+                         {("BMP ", 2389)})
+
+    def test_own_palette(self):
+        """The sequel's colours for OWN, None from a folder without them (the copy then keeps the redraws alone)."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            self.assertIsNone(ravicons.own_palette(folder))
+            with open(os.path.join(folder, ravager.RESOURCE_FILE), "wb") as f:
+                f.write(b"not a GFF")
+            self.assertIsNone(ravicons.own_palette(folder))
 
 
 @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager")
@@ -142,6 +176,48 @@ class GameTests(unittest.TestCase):
                 self.assertEqual(swap.run, s.run, s.name)
         _, done = ravager.objects_fixed(self.data, frozenset({ravicons.SKIP}), None, None, None, None, None, pictures)
         self.assertNotIn(ravicons.SKIP, done)
+
+    def darts(self, sl):
+        """Darts +1's picture in the Loader's copy, made with the Shattered Lands in SL (None: without it)."""
+        pictures = lambda c: ravicons.from_files(c, sl, WOTR)  # noqa: E731
+        copy, _ = ravager.objects_fixed(self.data, frozenset(), None, None, None, None, None, pictures)
+        out = gff.read_gff(copy)
+        self.assertEqual(ravshine.icon_of(out, 732), ravobjects.PICTURELESS[732][0])
+        return sequelicons.decode(out[("BMP ", ravshine.icon_of(out, 732))])
+
+    def test_darts_plus_one_the_sequels_own(self):
+        """Darts +1 (no picture in the game) is the sequel's own darts, the drawing its other darts have, in the
+        green alone: its points, and the flights that flicker in the fire's on the game's picture. It needs no
+        Shattered Lands."""
+        rows, stock = self.darts(None), sequelicons.decode(self.chunks[("BMP ", sequelicons.PICTURES["darts"])])
+        self.assertEqual((len(rows), len(rows[0])), (len(stock), len(stock[0])))
+        cycled = [p for r in rows for p in r if p in ravshine.CYCLED]
+        self.assertTrue(cycled and set(cycled) <= set(ravshine.GREEN), sorted(set(cycled)))
+        for mine, theirs in zip(rows, stock):
+            for a, b in zip(mine, theirs):
+                self.assertEqual(a is None, b is None)
+                if a not in ravshine.GREEN:
+                    self.assertEqual(a, b)  # (the shafts and outline as the game drew them)
+                self.assertNotIn(a, ravshine.FIRE)
+        self.assertEqual(sum(1 for r in stock for p in r if p in ravshine.CYCLED), 4)  # (the flights)
+        self.assertEqual(len(cycled), 16)  # (and the twelve pixels of the points)
+
+    @unittest.skipUnless(SL, "DSUN_SL: the player's Shattered Lands")
+    def test_darts_plus_one_alike_in_both_games(self):
+        """With Shattered Lands found the same picture as without, and the one Shattered Lands shows for its Darts
+        +1 when it finds the sequel (sequelicons.look): the same pixels in the green, at the same step along it."""
+        from dsloader import wotrart
+        rows = self.darts(SL)
+        self.assertEqual(rows, self.darts(None))
+        resources = os.path.join(WOTR, ravager.RESOURCE_FILE)
+        theirs, palette = sequelicons.read(resources)
+        with open(os.path.join(SL, "GPLDATA.GFF"), "rb") as f:
+            stable = wotrart.stable_colours(f.read())
+        kind, material, glow = sequelicons.SEQUEL["Darts +1"]
+        sl = sequelicons.look(theirs[kind], palette, material, glow, stable, kind)
+        to = dict(zip(icons.GREEN, ravshine.GREEN))
+        self.assertEqual([[to.get(p) for p in r] for r in sl],
+                         [[p if p in ravshine.GREEN else None for p in r] for r in rows])
 
 
 if __name__ == "__main__":

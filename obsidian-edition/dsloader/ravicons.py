@@ -5,17 +5,22 @@ reports/ravager-item-icons/, its icons.csv the verdict of each) found most alrea
 and these to change:
 
 - SWAPS (65): 62 of the sequel's own drawings where Shattered Lands has the item (and three pictures the game
-  never had, ravobjects.PICTURELESS: the two metal daggers and Darts +1), mostly armour and clothing
-  (every body armour piece to SL's of the same place and material, the boots, bracers, belt, gloves), the
-  plain bow, club and stone daggers, the obsidian long sword and axe, the pick, the javelins, the spell
-  weapons, the One-use Scroll, the rope, hook and bags, and SL's own heirlooms that cross into a sequel
+  never had, ravobjects.PICTURELESS: the two metal daggers, and Darts +1, which is OWN, below), mostly armour
+  and clothing (every body armour piece to SL's of the same place and material, the boots, bracers, belt,
+  gloves), the plain bow, club and stone daggers, the obsidian long sword and axe, the pick, the javelins, the
+  spell weapons, the One-use Scroll, the rope, hook and bags, and SL's own heirlooms that cross into a sequel
   object (El's Drinker, El's Shield, the Quicksilver Glove, the Silver Necklace and three rings). Each
   takes Shattered Lands' picture (Swap.source: a picture of SEGOBJEX.GFF, the Loader's own SL pictures,
   icons.new_chunks, among them), each colour the nearest of the sequel's stable ones as ravitems.picture,
   but for a magic item's colours that Shattered Lands cycles, each the colour at the same place along the
   item's run (ravshine.sequel_colour), so SL's shimmer stays (a plain item's are made still; SL's still greys 16-31, which the sequel cycles, take stable ones). The Twohand Sword
   (LONGER) is the sequel's own, its blade three steps longer, as Shattered Lands shows it
-  (sequelicons.SHAPES, the user's ask, 2026-11-25).
+  (sequelicons.SHAPES, the user's ask, 2026-11-25). Darts +1 (OWN) is the sequel's own darts, the picture
+  ravobjects.PICTURELESS gave it a copy of (its object 790's: the sequel has one drawing of darts, 791's the
+  same with its flights in the green), with their points and their flights in the green (own()): the drawing
+  Shattered Lands shows for its Darts +1 when the sequel is found (sequelicons.SEQUEL), the same pixels in the
+  green. Till 2026-11-30 it was the Loader's stand-in drawing (icons.darts_icon, 17 by 16), another shape than
+  the darts a party brings from Shattered Lands. It needs no Shattered Lands.
 - Magic items (Swap.run): a swapped picture of an item with a plus or a power that has fewer than
   SHINE_LEAST pixels in a cycled run is given a shine as ravshine's (every other pixel of its brightest
   SHINE_SHADES shades, more till SHINE_PIXELS shine, in the run): the run the sequel's own picture had
@@ -31,10 +36,12 @@ and these to change:
 Each picture is shown by one object (the One-use Scroll's by its 39), so each is changed in place in the
 Loader's copy of OBJEX.GFF (ravager.objects_fixed, step SKIP, after ravshine's: its four items here shine
 as it has them): saved games show them too, and on the ground as in the inventory. The swaps need the
-player's Shattered Lands (nothing from either game is in the repository); without it only the redraws.
+player's Shattered Lands (nothing from either game is in the repository); without it only the redraws and
+Darts +1 (OWN).
 """
 
 import os
+import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple, Union
 
 from . import gff, icons, ravshine
@@ -42,10 +49,11 @@ from . import gff, icons, ravshine
 SKIP = "item_icons"
 DRAWN_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "ravager-item-icons.txt")
 LONGER = "longer"  # (Swap.source: the sequel's own picture, its blade longer: sequelicons.SHAPES' great sword)
+OWN = "own"  # (Swap.source: the sequel's own picture as it stands, its head and what it cycles in the run: own())
 SHINE_LEAST, SHINE_SHADES, SHINE_PIXELS = 3, 3, 4
 FIRE, WATER, GREEN, VIOLET, BLUE = ravshine.FIRE, ravshine.WATER, ravshine.GREEN, ravshine.VIOLET, ravshine.BLUE
 
-Source = Union[int, str]  # (a picture of SL's SEGOBJEX.GFF; "mod:NAME", the Loader's icons.ICONS NAME; LONGER)
+Source = Union[int, str]  # (a picture of SL's SEGOBJEX.GFF; "mod:NAME", the Loader's icons.ICONS NAME; LONGER; OWN)
 
 
 class Swap(NamedTuple):
@@ -76,7 +84,7 @@ SWAPS: Tuple[Swap, ...] = (
     # the magic items the game gave no picture (ravobjects.PICTURELESS: pictures the Loader adds)
     Swap(3990, "Metal Dagger +1", "mod:Metal Dagger", FIRE),
     Swap(3991, "Metal Dagger +2", "mod:Metal Dagger", VIOLET),
-    Swap(3992, "Darts +1", "mod:Darts +1", GREEN),
+    Swap(3992, "Darts +1", OWN, GREEN),  # (the sequel's own darts, as Shattered Lands' Darts +1 shows them)
     Swap(3531, "Twohand Sword", LONGER),
     Swap(2323, "Twohand Sword +3", LONGER, BLUE),
     # body armour: SL's piece of the same place and material (worn things shine in the water's)
@@ -184,6 +192,17 @@ def shine(rows: icons.Rows, run: Tuple[int, ...], palette) -> icons.Rows:
     return icons.glow(rows, lambda p, x, y: p in bright and (x + y) % 2 == 0, run)
 
 
+def own(rows: icons.Rows, run: Tuple[int, ...], palette) -> icons.Rows:
+    """The sequel's own ROWS shining in RUN alone: their head, the colours sequelicons calls gold or steel in
+    PALETTE (the sequel's: a dart's points), and what they have cycling (the darts' flights, which flicker in
+    the fire's on the sequel's picture), every pixel stepping along RUN. It is what sequelicons.look makes of the
+    same drawing for Shattered Lands (SEQUEL's Darts +1), so the item is one drawing and one glow in both games."""
+    from . import sequelicons
+    head = {p for r in rows for p in r if p is not None and p not in ravshine.CYCLED
+            and sequelicons.kind_of(palette[p]) in ("gold", "steel")}
+    return icons.glow(rows, lambda p, x, y: p in head or p in ravshine.CYCLED, run)
+
+
 def lit(rows: icons.Rows, colours) -> int:
     """How many of ROWS' pixels in COLOURS a shine takes (every other one, by x + y)."""
     return sum(1 for y, r in enumerate(rows) for x, p in enumerate(r) if p in colours and (x + y) % 2 == 0)
@@ -195,7 +214,7 @@ def sources(sl_objects: gff.Chunks) -> Dict[Source, icons.Rows]:
     mod = {e[0]: e[3] for e in icons.ICONS}
     out: Dict[Source, icons.Rows] = {}
     for s in SWAPS:
-        if s.source == LONGER or s.source in out:
+        if s.source in (LONGER, OWN) or s.source in out:
             continue
         number = mod.get(s.source[4:]) if isinstance(s.source, str) else s.source
         if ("BMP ", number) in sl_objects:
@@ -205,18 +224,24 @@ def sources(sl_objects: gff.Chunks) -> Dict[Source, icons.Rows]:
 
 def chunks(objects: gff.Chunks, sl_pictures: Optional[Dict[Source, icons.Rows]] = None, sl_palette=None,
            stable: Sequence = (), palette=None) -> gff.Chunks:
-    """The BMP chunks for the copy of OBJEX.GFF (OBJECTS, the sequel's): REDRAWN's always, SWAPS' with
-    SL_PICTURES (sources()), SL_PALETTE (Shattered Lands' colours), STABLE (the sequel's stable ones) and
-    PALETTE (its own, for the shine). A picture the sequel lacks (another release) is left out."""
+    """The BMP chunks for the copy of OBJEX.GFF (OBJECTS, the sequel's): REDRAWN's always, SWAPS' OWN ones with
+    PALETTE (the sequel's own), the others with SL_PICTURES (sources()), SL_PALETTE (Shattered Lands' colours),
+    STABLE (the sequel's stable ones) and PALETTE (for the shine). A picture the sequel lacks (another release)
+    is left out."""
     from . import sequelicons
     out: gff.Chunks = {}
     for number, rows in drawn().items():
         if ("BMP ", number) in objects:
             out[("BMP ", number)] = icons.encode(rows)
-    if sl_pictures is None:
-        return out
     for s in SWAPS:
         if ("BMP ", s.picture) not in objects:
+            continue
+        if s.source == OWN:
+            if palette is not None and s.run is not None:
+                out[("BMP ", s.picture)] = icons.encode(own(sequelicons.decode(objects[("BMP ", s.picture)]),
+                                                            s.run, palette))
+            continue
+        if sl_pictures is None:
             continue
         if s.source == LONGER:
             rows = sequelicons.SHAPES["great sword"](sequelicons.decode(objects[("BMP ", s.picture)]))
@@ -231,15 +256,15 @@ def chunks(objects: gff.Chunks, sl_pictures: Optional[Dict[Source, icons.Rows]] 
 
 
 def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str) -> gff.Chunks:
-    """chunks() from the Shattered Lands in SL_DIR (None: the redraws only) and the sequel in SEQUEL_DIR (its
-    RESOURCE.GFF and region palettes, as ravgear's)."""
+    """chunks() from the Shattered Lands in SL_DIR (None: the redraws and the OWN ones only) and the sequel in
+    SEQUEL_DIR (its RESOURCE.GFF and region palettes, as ravgear's)."""
     from . import art, ravager, ravitems
-    if not sl_dir:
-        return chunks(objects)
 
     def read(path):
         with open(path, "rb") as f:
             return gff.read_gff(f.read())
+    if not sl_dir:
+        return chunks(objects, palette=own_palette(sequel_dir))
     sl_objects = read(os.path.join(sl_dir, icons.OBJECTS_FILE))
     sl_objects.update(icons.new_chunks(sl_objects))
     gpl = read(os.path.join(sl_dir, "GPLDATA.GFF"))
@@ -247,3 +272,15 @@ def from_files(objects: gff.Chunks, sl_dir: Optional[str], sequel_dir: str) -> g
     resources = read(os.path.join(sequel_dir, ravager.RESOURCE_FILE))
     stable = ravitems.stable_colours(resources, ravitems.region_palettes(sequel_dir))
     return chunks(objects, sources(sl_objects), sl_palette, stable, art.palette_colours(resources[("PAL ", 1000)]))
+
+
+def own_palette(sequel_dir: str):
+    """The sequel's own colours (SEQUEL_DIR's RESOURCE.GFF, PAL 1000) for chunks()' OWN pictures; None if they
+    can't be read."""
+    from . import art, ravager
+    from .files import find_file
+    try:
+        with open(find_file(sequel_dir, ravager.RESOURCE_FILE) or "", "rb") as f:
+            return art.palette_colours(gff.read_gff(f.read())[("PAL ", 1000)])
+    except (OSError, KeyError, ValueError, IndexError, struct.error, gff.GffError):
+        return None

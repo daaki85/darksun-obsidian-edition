@@ -15,7 +15,9 @@ PAL 1000). Each is brought into Shattered Lands' colours by kind of pixel, in it
 - any other (a dart's gold point, an outline's black) into the nearest colour no region changes.
 A magic one then shines as the Loader's others do (icons.glow): every other pixel of its head or
 blade (its steel, a dart's gold), or every pixel for the stronger of a kind (a +2 beside a +1, a +3
-beside a +2), in the colour the sequel's own of that item shines in (icons.RAVAGER_SHINE); the
+beside a +2), and whatever the sequel's own picture has cycling (the darts' flights: Darts +1 is so the
+drawing the sequel's own Darts +1 shows, ravicons.OWN), in the colour the sequel's own of that item
+shines in (icons.RAVAGER_SHINE); the
 Obsidian Lotulis +1 (a fire cleric's) and Headsman in the fire's, the Bone Great Sword +1 (a water
 cleric's) in the water's, as Hayneedle's; the game's own Great Axe +3 its gem in the green, as in
 Shattered Lands."""
@@ -24,7 +26,7 @@ import os
 import struct
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import art, gff, icons, wotrart
+from . import art, gff, icons, ravshine, wotrart
 from .files import find_file
 
 Rows = List[List[Optional[int]]]
@@ -164,12 +166,15 @@ SHAPES = {"great sword": lambda rows: icons.longer_blade(rows, cut=7)}
 
 def look(rows: Rows, palette, material: str, glow, stable, kind: str = "") -> Rows:
     """The sequel's ROWS (of KIND) as an icon of Shattered Lands: its shape (SHAPES), in its
-    colours, and burning as GLOW says."""
-    out, head = in_shattered_lands(SHAPES.get(kind, lambda r: r)(rows), palette, material, stable)
+    colours, and burning as GLOW says: its head, and every pixel the sequel's own picture has cycling
+    (the darts' flights, which flicker there: a plain one's lie still), as ravicons.own has the sequel's."""
+    shaped = SHAPES.get(kind, lambda r: r)(rows)
+    out, head = in_shattered_lands(shaped, palette, material, stable)
     if glow is None:
         return out
     colours, half = glow
-    return icons.glow(out, lambda p, x, y: p in head and (not half or (x + y) % 2 == 0), colours)
+    lit = {(x, y) for y, row in enumerate(shaped) for x, p in enumerate(row) if p in ravshine.CYCLED}
+    return icons.glow(out, lambda p, x, y: (x, y) in lit or p in head and (not half or (x + y) % 2 == 0), colours)
 
 
 def read(wotr_resources: Optional[str]) -> Tuple[Dict[str, Rows], Sequence[Tuple[int, int, int]]]:
