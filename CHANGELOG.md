@@ -59,6 +59,18 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Added: a Ring of Protection +3 and a Cloak of Protection +2 in the sequel** (branch `claude/ravager-protection-gear`;
+the user's ask, 2026-11-30). Shattered Lands' Ring and Cloak of Protection +1 (the ring the sequel's Ring type 45, the
+cloak the mod's type 103: DSCLOG2's PROT_RING and PROT_CLOAK count them for AC and saves as AD&D has it) with a bigger
+plus, their names, pictures and glows, 15,000 a plus (`ravgear.MAGIC`). New games: the ring on Raenika in Kalak's
+pyramid, the cloak on Keign on the Silt Sea Islands, both killed on the story's path (the walkthrough). Shattered Lands
+has only the +1s, so a transferred party can't bring a second. With them a third robe after SL's Ashen and Veiled
+Robes: a Robe +3 (the mod's robe type, the Veiled Robe's powers by its plus and AC 3, the sequel's name "Robes"), on
+Fermin at the Crypt's door. Each new item's carrier checked against the user's rule (people the party fights, its
+shops, chests and bodies it loots; optional places count): the Cahulaks +1, Polearm +1, Arrow of Harm and the plain
+weapons on friendly people (Alhena, a VA guard, Surrakina, Humbleton's halflings, Irma, Jumah, Dhukkar, Arslan, a
+Thief never fought) moved to Draxans, templars, a gladiator and Tantris. Not played.
+
 **Docs: the sequel's armour and worn items in Shattered Lands' groups** (branch `claude/sequel-worn-item-groups`;
 the owner's ask, 2026-11-30). [The items page](obsidian-edition/ITEMS.md#body-armour-in-the-sequel) had one table,
 "Armour and worn items in the sequel", whose Material column was a dash for twelve of its 23 rows (the bracers, the

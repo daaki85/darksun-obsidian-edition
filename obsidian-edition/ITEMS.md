@@ -372,6 +372,8 @@ dearest, the Wand of Missiles, is 65,000):
 | Bracers of Defense | 3,000 a point of AC, as the *Dungeon Master's Guide* has them (AC 9 3,000, AC 8 6,000, AC 2 24,000) |
 | Ring of Protection +1 | 15,000 |
 | Cloak of Protection +1 | 15,000 |
+| Ring of Protection +3, Cloak of Protection +2 (the sequel's) | 15,000 a plus: 45,000 and 30,000 |
+| Robe +3 (the sequel's) | 60,000 (the Veiled Robe's and 20,000 for the plus more) |
 | Inixhide | 6,000 |
 | Ashen Robe | 6,000 |
 | Veiled Robe | 40,000 |
@@ -617,7 +619,7 @@ the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the 
 | ![](docs/items/wotr-arrows-plus1.png) | Wooden | Arrows +1 | +1 | carried by the **VA Guards**, a **Templar** and a **Draxan**; sold by the ranged weapons' stall and two **Salespersons** |
 | ![](docs/items/wotr-arrows-plus2.png) | Wooden | Arrows +2 | +2 | sold by **Notaku** and **Sureshot**; carried by a **Draxan** |
 | ![](docs/items/wotr-arrows-plus3.png) | Wooden | Arrows +3 | +3 | sold by **Sureshot**; on two bodies in the crypt; lying in the Jann's camp and three times in Under Tyr |
-| ![](docs/items/wotr-arrow-of-harm.png) | Wooden | Arrow of Harm | Harm | carried by **Surrakina** in El's temple (the mod: no one had it) |
+| ![](docs/items/wotr-arrow-of-harm.png) | Wooden | Arrow of Harm | Harm | carried by **Tantris**, the yuan-ti's leader in El's temple (the mod: no one had it) |
 | ![](docs/items/wotr-arrow-of-binding.png) | Wooden | Arrow of Binding | Thorns of Binding | sold by **Sureshot** in Humbleton forest (the mod: no one had it) |
 | ![](docs/items/wotr-net-plus1.png) | none | Net +1 | +1, no damage but its +1; a hit casts Hold Person (a saving throw allowed). Readied in the bow's place and thrown, never at a foe right beside; not used up | carried by **Helmine** (two), whom the party frees from the air drakes' nest in the Clouds: the mod has her give one with the Stalkercloak (in the game she kept both, so no player had one) |
 | ***[Staff Sling +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** and ***+2*** | Leather | | +1, +2 | the mod's: the ranged weapons' stall in Tyr, and **Sureshot** |
@@ -703,9 +705,12 @@ Worn in a hand, as in Shattered Lands.
 | ![](docs/items/wotr-belt.png) | Waist | Belt | STR at least 24 while worn (as Shattered Lands' Belt of Might) | only with a party from Shattered Lands: its Belt of Might |
 | ![](docs/items/wotr-boots.png) | Feet | Boots | movement +6 while worn (a human's 12 is 18; the clue book's Ranger Boots); +20 to moving silently, where other boots add 10 (the mod's) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
 | ![](docs/items/wotr-stalker-cloak.png) | Cloak | Stalkercloak | Invisibility on its wearer while worn | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
+| ![](docs/items/cloak-of-protection-plus1.png) | Cloak | ***Cloak of Protection +2*** | +2 AC and +2 on every saving throw, as Shattered Lands' Cloak of Protection +1 with a bigger plus (only without magical or metal armour and without a shield) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands |
+| ![](docs/items/veiled-robe.png) | Chest | ***Robe +3*** (the sequel's name "Robes") | +3 AC; +1 on every save; a wizard slot more at spell levels 1-3, as the [Veiled Robe](#robes) (for those who go without armour) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Fermin**, the old defiler at the Crypt's door in Tyr |
 | ![](docs/items/wotr-scarab.png) | Neck | Amulet +1 | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
 | ![](docs/items/wotr-fire-ruby.png) | Neck | Fire Ruby | +1, Protection from Fire on its wearer while worn | the volcano: the story's key to its core *(story)* |
 | ![](docs/items/wotr-ring.png) | Finger | Ring | STR +1 while worn (the clue book's Ring of Strength). Four more Rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)): CON +3, WIS +2, DEX +3 and Protection from Normal Missiles | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
+| ![](docs/items/ring-of-protection-plus1.png) | Finger | ***Ring of Protection +3*** | +3 AC and +3 on every saving throw, as Shattered Lands' Ring of Protection +1 with a bigger plus (AC only without magical armour; of two rings the better) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): carried by **Raenika** in Kalak's pyramid |
 
 ### Held, or used from the pack, in the sequel
 
