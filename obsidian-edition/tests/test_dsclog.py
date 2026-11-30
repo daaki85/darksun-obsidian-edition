@@ -900,6 +900,7 @@ class BeltTests(unittest.TestCase):
         for thing, kind, index in ((3, 2, 1), (10, 1, 4)):
             mu.mem_write(things + thing * 3, struct.pack("<BH", kind, index))
         mu.mem_write(self.CREATURES * 16 + 0x3A + 8, struct.pack("<HHH", 10, 9999, 9999))
+        mu.mem_write(self.CREATURES * 16 + 0x3A + 0x25, bytes((12,)))  # (INT 12: nothing to read languages)
         self.wear(5)
 
     def wear(self, slot):
@@ -932,6 +933,17 @@ class BeltTests(unittest.TestCase):
     def test_no_belt(self):
         self.wear(20)  # (in the pack)
         self.assertEqual(self.chance(1), 40)
+
+    def test_read_languages(self):
+        """Read languages in the game's own rolls (the story's writing: scriptfixes' slime book) gets INT's
+        adjustment too (RL_INT, game.INT_READ_ADJUST), as the Loader's READ_LANG; the other skills not."""
+        from dsloader import game
+        for intelligence in (3, 8, 9, 10, 12, 17, 18, 20, 22, 25):
+            self.mu.mem_write(self.CREATURES * 16 + 0x3A + 0x25, bytes((intelligence,)))
+            with self.subTest(intelligence=intelligence):
+                self.assertEqual(self.chance(7), max(0, 40 + game.int_read_adjustment(intelligence)))
+                self.assertEqual(self.chance(7, si=90), min(95, 90 + game.int_read_adjustment(intelligence)))
+                self.assertEqual(self.chance(5), 40)
 
     def test_assassin(self):
         """An Assassin (kits on): 15 less to pick pockets and open locks (kits.thief_skill), the

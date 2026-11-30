@@ -73,6 +73,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `itemedit.py MEMBER SLOT [slot=N] [e=N] [f=N]` | show (and change) the item party member MEMBER has in slot SLOT: its slot byte (+11h), +0Eh (an ability item's amount) and +0Fh (its ability byte, FAh-FFh STR-CHA, or a spell). |
 | `itemlists.py` | each party member's three item lists (+08h worn, +0Ah held weapons, +0Ch the backpack) as (item, slot byte, type). |
 | `itemplus.py ITEM PLUS` | item ITEM's (its number in the item table, carried.py's second column) plus byte (+14h) set: a plain piece made magic for a picture (docs/magic-glint.gif: Gerakis's leather pieces +2, the Loader dressing them with... |
+| `kalprobe.py HEX` | a script probe for a test in Shattered Lands, ravprobe.py's twin: Kalzith's talk (GPL 218 from 1, the Loader's script, in obsidian-edition/dos/GPLDATA.GFF) replaced by the script commands HEX, then return and exit. |
 | `killfoes.py` | kill every foe in memory (aging.kill), not the arena's prisoners. |
 | `kinds.py [CREATURE=KIND ...]` | a creature record's monster kind (+16h: 0 people; |
 | `kitbegin.sh` | Shattered Lands started afresh for kitsweep.py: the game's own roster (CHARSAVE.GFF from __support/save: the roster holds 24 characters, and a 25th made stops the game with "CHARSAVE.GFF file not found"), start.sh,... |
@@ -153,7 +154,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravload.sh NAME [FOLDER]` | Wake of the Ravager from the save in saves/NAME (SAVE01.SAV, CHARSAVE.GFF, DARKSAVE.GFF copied into FOLDER, default $WORK/rav, as slot 1), started as the Loader starts it (RAV_LOADER=1; |
 | `ravload_recomp.sh NAME [FOLDER]` | ravload.sh's run on Dark Sun Recompiled ($DSUN, its build/ds2o: Wake of the Ravager with the mod) instead of DOSBox, for comparing the two. |
 | `ravloot.py` | looting with T, selling with S and M/U/I in the running sequel ($WORK/rav.pid): DSCLOG2's LOOT_KEY and SELL_KEY fields (its header's +1846 to +1859, DSCLOG's), the shop loop's passes and OVERHEAD (from `nasm -l`'s... |
-| `ravmem.py [hp=M:V] [psp=M:V] [status=M:V] [slots=M:L:N] [wslots=M:L:N]` | Wake of the Ravager's party for a rest or spell test, setmem.py's twin (the running sequel, $WORK/rav.pid). |
+| `ravmem.py [hp=M:V] [psp=M:V] [status=M:V] [int=M:V] [slots=M:L:N] [wslots=M:L:N]` | Wake of the Ravager's party for a rest or spell test, setmem.py's twin (the running sequel, $WORK/rav.pid). |
 | `ravmsgtime.py X Y [SECS]` | how long Wake of the Ravager's message box stays: clicks game X,Y (ravclick.py) and times DSCLOG2's msg_waiting (the box's wait) and the box on screen (pixels in BBOX, root-window x1,y1,x2,y2, default the middle of a... |
 | `ravmulticlass.py [RACE...]` | Wake of the Ravager's creation screen asked, race by race, which classes and multiclass combinations it lets a character take (the screen open, as ravcreation.sh gets it, the dice log not needed). |
 | `ravprobe.py HEX` | a script probe for a test in Wake of the Ravager: Reyhan's talk (GPL 140 from +45, ravjump.py's place, in the Loader's obsidian-edition/dos/GPLDAT2.GFF) replaced by the script commands HEX, then return and exit. |
@@ -208,7 +209,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `slotcheck.py [LABEL]` | every map thing with a picture slot (+0Fh) finds its own picture's number in that slot (+18h, the walking picture, or +18h + 1 for its fighting one), and every wall's slot is taken. |
 | `slotcount.py [LABEL]` | one line: the leader's place, the game's picture slots taken (of 300), the store's end (of 741,376), how many are in memory and STALE, and with DSCLOG's PIC_REUSE how many slots it has reused. |
 | `soundmatch.py RAW START END WAV...` | in DOSBox's recorded output (RAW: 16-bit stereo at 44100 Hz, from start.sh with PT_AUDIO set; |
-| `specset.py MEMBER KIND...` | party member MEMBER's weapon specs made KIND... (Shattered Lands only: in the sequel it writes at SL's offsets; there write `game.packed_specs` at the 48h sheet's +42h) |
+| `specset.py MEMBER KIND...` | party member MEMBER's weapon specs made KIND... |
 | `spellsetup.py [MEMBER=LEVEL ...] [hp=N] [SPELL ...]` | teaches each MEMBER the spells, fills its slots and sets its casting classes to LEVEL, in memory (never save after). |
 | `squarecost.py LEGS COL1 ROW COL2 [POINTS]` | what a walk costs in a fight, for the squares in reach: on a party member's turn it walks the member along row ROW between columns COL1 and COL2, LEGS times, its points set to POINTS (250) before each leg (a test's... |
 | `squaresweep.py POINTS [all\|edge\|out][here] [MAX]` | the Loader's squares in reach (dsloader/squares.py) against the game, on a party member's turn in a fight, from where its turn began. |

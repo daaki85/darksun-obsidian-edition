@@ -71,6 +71,27 @@ class RepairTests(unittest.TestCase):
                 # and back to the bytes after WAS
                 self.assertEqual(detour[len(r.now):], bytes((sf.JUMP,)) + (r.at + len(r.was)).to_bytes(2, "big"))
 
+    def test_slime_book_thief(self):
+        """Dagolar's slime book: magical training reads it as before; without it, a read languages roll by the
+        character acting, whose success prints the thief's line and goes on at the passage (1A7h), its failure
+        the game's "no magical training"; every IF lands on an ELSE or an ENDIF."""
+        code = script_with(56)
+        fixed = sf.repaired(56, code)
+        start = int.from_bytes(fixed[0x126:0x128], "big")
+        ops = gpl.decode(fixed[start:], b"")
+        by = {o.at + start: o for o in ops}
+        tests = [o for o in ops if o.code == sf.TEST]
+        self.assertEqual(tests[0].args[0][1][-2:], [">", ("n", 0)])
+        self.assertIn(("n", 415), tests[0].args[0][1])
+        roll = tests[2].args[0][1][1]
+        self.assertEqual((roll[1].code, roll[1].args), (gpl.DO_ACTION, [("n", 3), sf.ACTOR, ("n", 7), ("n", 0)]))
+        for o in ops:
+            if o.code == sf.IF:
+                self.assertIn(by[o.args[0][1]].code, (sf.ELSE, sf.ENDIF))
+        self.assertIn((sf.JUMP, [("n", 0x1A7)]), [(o.code, o.args) for o in ops])
+        self.assertEqual((ops[-1].code, ops[-1].args), (sf.JUMP, [("n", 0x134)]))
+        self.assertTrue(any("thief's knowledge" in t for o in ops for t in gpl.strings(o.args)))
+
     def test_same_length_repairs_keep_the_length(self):
         self.assertEqual(len(sf.repaired(100, script_with(100))), 0x800)
         self.assertTrue(all(len(r.now) >= len(r.was) >= 3 or len(r.now) == len(r.was) for r in sf.REPAIRS))

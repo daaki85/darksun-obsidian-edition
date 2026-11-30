@@ -109,7 +109,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 
 ## Improved Thieving
 
-- **[Fixed]** Thief skills follow AD&D's table by level, with Dark Sun's race and DEX adjustments, none above 95 *(was a 3rd-level elf with move silently 66)*; **[New]** INT adjusts read languages, −15 to +17 ([thief skills](https://daaki85.github.io/darksun-obsidian-edition/features.html#thief-skills-from-adds-table)).
+- **[Fixed]** Thief skills follow AD&D's table by level, with Dark Sun's race and DEX adjustments, none above 95 *(was a 3rd-level elf with move silently 66)*; **[New]** INT adjusts read languages, −15 to +17 ([thief skills](https://daaki85.github.io/darksun-obsidian-edition/features.html#thief-skills-from-adds-table)); **[New]** a thief can read old writing the story puts in the way, in both games, and every thief's Effects screen shows READ LANG. ([old writing](https://daaki85.github.io/darksun-obsidian-edition/features.html#reading-old-writing)).
 - **[New]** Thieves **hide in shadows and move silently** in a fight to backstab, halved in daylight; rangers to attack from behind *(was a backstab only on a target facing away)* ([hiding](https://daaki85.github.io/darksun-obsidian-edition/features.html#hiding-in-shadows-to-backstab)).
 - **[Fixed]** A **backstab** multiplies only the weapon's dice, on the round's first attack only *(was the whole damage, STR included, on two attacks)*.
 - **[Fixed]** A thief's **later attacks in a round after a backstab** from hiding count as from behind only when the thief is behind the target *(was the first attack's "from behind" kept for the whole round)*.

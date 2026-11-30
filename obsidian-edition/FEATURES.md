@@ -1337,7 +1337,7 @@ shadows](PLAYER-GUIDE.md#hiding-in-shadows).
 #### Thief skills from AD&D's table
 
 A skill is AD&D's average for the thief level plus the race's and DEX's adjustments (and INT's, from
-−15 to +17, for read languages: a Shinobi's scroll), at most 95,
+−15 to +17, for read languages: a Shinobi's scroll and [old writing](#reading-old-writing)), at most 95,
 where the game's came out high (a 3rd-level elf with move silently 66). A backstab multiplies the
 weapon's dice only, STR and the plus added once after, on the round's first attack. A lock the thief
 failed, or a pocket it was caught at, waits for a thief level gained (*Player's Option: Skills &
@@ -1389,6 +1389,22 @@ pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#picking-pockets).
 
 **In Wake of the Ravager:** yes ([the purse there](RAVAGER.md#the-mod-in-the-sequel)).
+
+#### Reading old writing
+
+A thief's read languages (with INT's adjustment) is rolled where the story puts writing in the
+party's way that not everyone can read: the character who reads it, if a thief, rolls, and on a
+success reads it as the story's own readers do. In Shattered Lands, Dagolar's slime-covered book,
+which only a cleric, druid, preserver or psionicist could read before. In Wake of the Ravager, the
+Pay Schedule, which only INT 17 or more could read, and Zydeko's scroll shelf, where a thief who
+reads the old records, once a game, earns 500 XP and finds a Stone Skin scroll among them. Nothing
+the story checks later is set earlier than it would be: the readers it already allowed read as
+before. Every thief's Effects screen shows the chance, `READ LANG. 35%`.
+
+**Always on** (no switch). Rules: [thieves' skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets).
+How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#thief-skills-from-adds-table).
+
+**In Wake of the Ravager:** yes, its two places above.
 
 ## Graphics
 
@@ -1733,7 +1749,7 @@ Rules: [weaker materials](PLAYER-GUIDE.md#what-each-class-may-use). How it works
 The Effects screen (Current Spell Effects) shows more in its lower panel and under the pointer:
 
 - **Kits and weapon specs**: each kit (`KIT: RAVAGER`; the game's own party's features with no
-  prefix, `SHADOW-WALKER`), a Shinobi's chance to read a scroll (`READ LANG. 35%`), then the weapon
+  prefix, `SHADOW-WALKER`), a thief's chance to read languages (`READ LANG. 35%`: a Shinobi reads a scroll with it), then the weapon
   specs, a page at a time ([changing class](KITS.md#changing-class) has pictures).
 - **Charges left**, with the pointer on a spell that lasts a number of uses: IMPROVED AC (4 CHARGES)
   for Armor, MIRROR IMAGES (3 CHARGES), REFLECTED IMAGE (2 CHARGES). In Wake of the Ravager the

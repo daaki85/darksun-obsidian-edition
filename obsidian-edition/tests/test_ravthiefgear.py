@@ -110,6 +110,22 @@ class ThiefGearTests(unittest.TestCase):
             with self.subTest(worn=worn, skill=skill, chance=chance):
                 self.assertEqual(self.belt_site(worn, skill, chance), want)
 
+    def test_read_languages_int(self):
+        """Read languages in the game's own rolls (the story's writing: ravscripts' thief_reads_*) has the mod's INT
+        adjustment (RL_INT, game.int_read_adjustment) for a party member; no other skill does."""
+        for intelligence in (3, 9, 12, 18, 22):
+            for skill, chance in ((7, 40), (7, 90), (0, 40)):
+                with self.subTest(intelligence=intelligence, skill=skill, chance=chance):
+                    mu = self.machine([])
+                    mu.mem_write(rp.CREATURES * 16 + 0x1C, bytes((intelligence,)))
+                    self.machine = lambda worn, mu=mu: mu
+                    try:
+                        got = self.belt_site([], skill, chance)
+                    finally:
+                        del self.machine
+                    want = chance + (game.int_read_adjustment(intelligence) if skill == 7 else 0)
+                    self.assertEqual(got, min(game.THIEF_MOST, want))
+
     def test_inventory(self):
         """TH_GEAR: the inventory's six with what's worn, as the Loader counts them in Shattered Lands."""
         plain = [(RING, WAIST, 0), (CLOAK, BACK, 1), (BOOTS, FOOT, 0)]

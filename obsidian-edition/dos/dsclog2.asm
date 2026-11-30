@@ -10668,7 +10668,8 @@ RP_CURES_END equ $
 ;   leaves before this site (to 77561h), so AL 0 here is the classes' lists alone.
 ; - BELT_SITE (site 20) replaces "mov ax,si / pop di" (8C7C5h) at the end of the thief skill routine
 ;   (8C647h; SL's 803B2h): SI the chance, DI the thief's combatant. A worn belt's bonus and the Gloves +3's
-;   (THIEF GEAR's BELT_BONUS), then the kits'; 0 for a thief in armour that isn't light (THIEF_HEAVY).
+;   (THIEF GEAR's BELT_BONUS), then the kits'; a party member's read languages INT's adjustment (RL_INT, as
+;   SH_READ_LANG's: the story's writing rolls it); 0 for a thief in armour that isn't light (THIEF_HEAVY).
 ; - THIEF_REAR, called from MISSILE_REAR (5C99Fh, in the attack's set-up after its from behind, [BP-19h],
 ;   and backstab, [BP-21h], bytes; [BP-1Eh] the THAC0 both lower by 2; SI the attacker): a party thief in
 ;   armour that isn't light backstabs no more.
@@ -10831,7 +10832,24 @@ belt_site:
         call kit_skill                  ; (the kits': KITS)
         test word [cs:rules], RULE_THIEF_TABLE
         jz .heavy
-        cmp ax, THIEF_MOST
+        cmp word [bp + 8], SH_READ_SKILL ; (read languages: INT's adjustment, RL_INT, a party member's, as
+        jne .most                       ;   SH_READ_LANG's: the story's writing rolls it)
+        push dx
+        push si
+        push ax
+        mov ax, di
+        call fighter_creature
+        mov si, ax
+        pop ax
+        jc .no_int
+        cmp si, 3
+        ja .no_int
+        call rl_int
+        add ax, dx
+.no_int:
+        pop si
+        pop dx
+.most:  cmp ax, THIEF_MOST
         jle .heavy
         mov ax, THIEF_MOST              ; (Thieves as in AD&D: AD&D's most, SL's PROBE_BELT)
 .heavy: test word [cs:rules], RULE_RESTRICT
@@ -14349,14 +14367,13 @@ ef_lines_of:
         jz .kit_next
         call ef_kit_line
         call ef_line
-        cmp al, KIT_SHINOBI             ; (a Shinobi: its read languages too, which it reads a scroll with:
-        jne .kit_next                   ;   RL_LINE_OF, as DSCLOG's)
-        call rl_line_of
-        call ef_line
 .kit_next:
         dec di
         jns .kit
-.specs: call ef_own_lines               ; (the own party's features: a line each, as DSCLOG's OWN_LINES)
+.specs: call rl_line_of                 ; (a thief: its read languages, which a Shinobi reads a scroll
+        jc .own                         ;   with, any thief the story's writing: as DSCLOG's)
+        call ef_line
+.own:   call ef_own_lines               ; (the own party's features: a line each, as DSCLOG's OWN_LINES)
         test word [cs:rules], RULE_SPECIALIZE
         jz .ret
         xor di, di
@@ -14462,22 +14479,29 @@ own_shadow     db 'SHADOW-WALKER', 0
 own_light_line db 'LIGHT ARMOUR CASTING', 0
 
 ; RL_LINE_OF: CS:SI the line of party member EF_MEMBER's read languages ("READ LANG. 45%", SH_READ_LANG's
-; chance at its thief level: the one a scroll is read with), as DSCLOG's (which has the Loader's). Others kept.
+; chance at its thief level: the one a scroll and the story's writing are read with), as DSCLOG's (which has the
+; Loader's), CF clear; CF set if it has no thief class (no line). Others kept.
 rl_line_of:
         pushad
         push es
         mov si, [cs:ef_member]
-        xor ax, ax
+        xor di, di
         cmp si, 3
-        ja .num
+        ja .none
         mov ax, si
         call kit_sheet
-        call sh_sheet_is                ; (AL its thief level)
-        mov ah, 0
-        je .read
-        xor al, al                      ; (no thief class: 0%, not the member's number)
-        jmp .num
-.read:  call sh_read_lang
+        xor di, di
+.class: cmp byte [es:bx + di + SH_CLASSES], THIEF_CLASS
+        je .level
+        inc di
+        cmp di, 3
+        jb .class
+.none:  pop es                          ; (no thief class: no line)
+        popad
+        stc
+        ret
+.level: mov al, [es:bx + di + SH_LEVELS] ; (AL its thief level)
+        call sh_read_lang
 .num:   mov si, rl_line + RL_DIGITS
         mov bl, 10
         cmp al, 100
@@ -14501,6 +14525,7 @@ rl_line_of:
         pop es
         popad
         mov si, rl_line
+        clc
         ret
 RL_DIGITS    equ 11
 rl_line      db 'READ LANG. ', 0, 0, 0, 0, 0
