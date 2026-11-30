@@ -419,7 +419,8 @@ Lands' Belt of Might, Helm of Might and Helm of Contemplation become with a part
 **Materials.** The sequel's arrows and darts are wooden with the Loader, its helms and gloves leather or
 metal, its Crystal Sword obsidian and Promere Hammer metal, each as Shattered Lands has the same kind of item
 (the sequel gave them none); [the plain items' table](ITEMS.md#plain-weapons-and-armour-in-the-sequel) says
-which.
+which. The Chameleon Gloves a Shattered Lands party brings are Shattered Lands' own again: leather, worn in a hand
+and blinding whoever they touch (the sequel had given them a gem's type, of no material and no weapon).
 
 ## The sequel's colours
 
