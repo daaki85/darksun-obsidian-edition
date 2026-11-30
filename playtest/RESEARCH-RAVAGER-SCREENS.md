@@ -236,6 +236,19 @@ An item type's +05h is where it is worn (8 a cloak, 4 the feet, 2 a belt, 5 a ha
 weapon held in a hand); the sequel's own belts are types 0, 12, 15, boots 17 and 44 (its Boots: 44 with power
 147h), cloaks 28 (the Stalkercloak 28 too).
 
+**An item's picture seen in the game, and its shimmer counted** (2026-11-30, logs/2026-11-30-ravager-darts-plus1.md):
+`ravsetitem.py ITEM OBJ` makes a held item any object of the Loader's copy (never saved), so its picture shows where
+the item sits: in `ravager-after-ambush` Ar'Anda's items are 0 to 3 (`ravitems.py 0`: the chest piece, the dagger in
+slot 10, the Longsword +1 in slot 3, the sling in slot 2, the bow's place), and `ravsetitem.py 3 732` puts the
+Darts +1 in the bow's place. I, her portrait (25,25): the bow's place is at game 65,51 (a right click opens its box,
+which shows the price of the whole stack, "20000$" for ten at 2,000, and "10 Wooden +1 Darts"; a second right click
+shuts it); the inventory bar's first icon (170,187) is View Character, whose three weapon boxes show the missile
+weapon first. **The shimmer**: `ravburst.sh NAME 3 X Y W H` (51 grabs in 3 seconds), then count the slot's window
+pixels that change from grab to grab and the colours they pass through (PIL: each grab cropped to the slot, 110,100
+44 by 44 for the bow's place): a game pixel is 2 by 2.4 window pixels, so 16 cycled pixels gave 76, all in the green
+run's four colours on screen. **An object with no OJFF** (the sequel's plain Darts, 703) shows an empty cell, and
+its line still stands in the weapon list. Check `ravcopied.py` first: the game must have opened `OBJEX2.GFF`.
+
 **Its inventory panel** (2026-11-20, logs/2026-11-20-ravager-inventory.md): SL's code at the same
 distances, ending the weapon lines at 91286h (SL's 6F6BFh); the thief tables at load + 449Bh (race rows
 from +8, DEX's low/high/top at +A0h/+A8h/+B0h, the armour penalty +B8h), the DEX reaction and defence
