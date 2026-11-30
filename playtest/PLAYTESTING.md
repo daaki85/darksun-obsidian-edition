@@ -1238,6 +1238,11 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
    loop must press Q and then E to end a member's turn (Q alone leaves END MOVE up), and
    `ravfight.py fight` doesn't reach foes inside a building (the walk to them stops at the door): `ravfight.py tabfight` is that loop and does.
    `ravfight.py attack` beside a foe can also end in NO PATH FROM HERE (2026-11-29): Tab then Return attacks it.
+   **Kalaobuta between the table and the west wall** (2026-11-30, logs/2026-11-30-ravager-kalaobuta-fixed-play.md): only a
+   member already beside her reaches her (Thy'rokh and Gerakis answer NO PATH FROM HERE to every click); never end
+   the blocked members' turns in a loop (the party was defeated so): walk them round, or let Computer Control fight.
+   `ravfight.py tabfight` and `attack` find no foes there (she isn't on FOE_SIDE): click her with `ravclick.py`
+   (an `xdotool click` into the window did nothing in that fight, the END menu included).
    **A fight that dies only with the dice log attached** (2026-11-29, logs/2026-11-29-ravager-dicelog-crash.md):
    play it twice the same way, once with the dice log and once without (`ravfight.py fight` drives the party's
    turns the same each time; Computer Control's icons often didn't take), and watch the game's data
