@@ -361,7 +361,15 @@ better; a cloak's only without magical or metal armour and without a shield), at
 has only the +1s, so a party brought across can't have these twice. And a third robe after Shattered Lands' Ashen
 (+1) and Veiled (+2) Robes: a **Robe +3** for those who go without armour, AC 3 better, +1 on every save and a
 wizard spell slot more at levels 1 to 3, as the Veiled Robe (the robes' rules know them by their plus), 60,000.
-It is the sequel's "Robes" by name (the mod's own names are all used) with the Veiled Robe's picture.
+Its name is the Dusk Robe, with the Veiled Robe's picture.
+
+**Names.** The sequel's items of a power of their own that it showed plainly have names with the Loader (Daaki's
+ask, 2026-11-30): the Wooden Longsword +1 of INT +3 is **Agafari Sage**, the Stone Dagger +3 of movement +1
+**Sandstrider**, Elovan's Gloves +3 the **Drakeclaw Glove**, the Boots **Ranger Boots**, the Amulet +1
+**Scarab/Protectn**, the Ring of STR +1 **Ring/Strength** and the Helm +3 the **Cloud Helm** (the clue book's
+names where it has them), and what a party brings of Shattered Lands' Steadfast Ring, Ring of Insight, El's Ring,
+Wind Ring, Belt of Might, Helm of Might and Helm of Contemplation keeps its name. A game saved before keeps the
+names its items had.
 
 Every one of these is on someone the party fights, in a shop it uses or a body or chest it can loot (Daaki's
 rule, 2026-11-30). Optional places count; friendly people don't, so the Cahulaks +1, the Polearm +1, the Arrow
@@ -386,7 +394,7 @@ halflings, Irma, Jumah, Dhukkar and Arslan are on Draxans, templars, a gladiator
 | Staff Sling +2 | Sureshot, in the forest |
 | Ring of Protection +3 | Raenika, the Pyramid's preserver |
 | Cloak of Protection +2 | Keign, the wolf-headed giants' leader on the Silt Sea Islands |
-| Robe +3 | Fermin, the old defiler at the Crypt's door in Tyr |
+| Dusk Robe (a Robe +3) | Fermin, the old defiler at the Crypt's door in Tyr |
 
 The weaponer sells all 13 plain weapons; the armourers the Bone Helm; other stalls a few each. A game
 saved before has them in its shops too: the Loader stocks each seller once, as you meet it, and what you

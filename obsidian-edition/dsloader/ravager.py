@@ -188,6 +188,33 @@ TSR_NAMES_OFF, TSR_NAMES_COUNT = 196, 198
 KEEPSAKE_NAMES_FIRST = NAMES_GAME + 56
 
 
+# Names of the sequel's own for its items of a power of their own that the game showed plainly ("Longsword",
+# "Ring"...), and for what the party transfer makes of Shattered Lands' named rings, belt and helms (the user's,
+# 2026-11-30: "can we give these names?"): the last RAV_NAMES_ROOM places of ITEM_NAMES, so the keepsakes' end
+# before them. Each object of RAV_NAMED is given its name (ravobjects.named): its OBJEX.GFF record (an object
+# mend), ravgear's placed copies and the transfer's items. 15 letters at most (NAME_KEPT), as the game's own.
+RAV_NAMES_ROOM = 16
+RAV_NAMES_FIRST = NAMES_GAME + NAMES_ROOM - RAV_NAMES_ROOM  # (400)
+RAV_NAMES = (b"Agafari Sage", b"Sandstrider", b"Drakeclaw Glove", b"Ranger Boots", b"Scarab/Protectn",
+             b"Ring/Strength", b"Cloud Helm", b"Dusk Robe", b"Steadfast Ring", b"Ring of Insight", b"El's Ring",
+             b"Wind Ring", b"Belt of Might", b"Helm of Might", b"Helm/Contempltn")
+# the objects: the Wooden Longsword +1 of INT +3 (685) and Stone Dagger +3 of movement +1 (688), what SSI's
+# transfer made of Draketooth and Dag's Dagger, here a blade of their own; Elovan's Gloves +3 (680); the Boots
+# (1603, the clue book's Ranger Boots); the Amulet +1 (30010, its Scarab of Protection); the Ring of STR +1
+# (31200, its Ring of Strength); the Helm +3 (805, its "Cloud"); the transfer's Rings for the Steadfast Ring,
+# the Ring of Insight, the Wind Ring and El's Ring (31205-31208), its Belt (836) and Helms (844, 837) of the
+# Belt of Might, Helm of Might and Helm of Contemplation. (The Robe +3 is ravgear's: "Dusk Robe".)
+RAV_NAMED = {685: b"Agafari Sage", 688: b"Sandstrider", 680: b"Drakeclaw Glove", 1603: b"Ranger Boots",
+             30010: b"Scarab/Protectn", 31200: b"Ring/Strength", 805: b"Cloud Helm", 31205: b"Steadfast Ring",
+             31206: b"Ring of Insight", 31207: b"Wind Ring", 31208: b"El's Ring", 836: b"Belt of Might",
+             844: b"Helm of Might", 837: b"Helm/Contempltn"}
+
+
+def rav_name(text: bytes) -> int:
+    """The sequel's name number for RAV_NAMES' TEXT."""
+    return RAV_NAMES_FIRST + RAV_NAMES.index(text)
+
+
 def mod_name(sl_entry: int) -> int:
     """The sequel's name number for the mod's Shattered Lands name entry SL_ENTRY (names.OWN on)."""
     from . import names
@@ -202,14 +229,18 @@ FINE_BOW_NAME = NAMES_GAME + SL_FINE_BOW_NAME - 0x142  # (mod_name: names.OWN 14
 
 def item_names(kept: Sequence[bytes] = ()) -> bytes:
     """DSCLOG2's ITEM_NAMES as the Loader writes them: the mod's names at mod_name's places, then the
-    party transfer's keepsakes' KEPT from KEEPSAKE_NAMES_FIRST (as many as there is room for)."""
+    party transfer's keepsakes' KEPT from KEEPSAKE_NAMES_FIRST (as many as there is room for before
+    RAV_NAMES_FIRST), and RAV_NAMES last."""
     from . import names
     out = bytearray(NAMES_ROOM * NAME_KEPT)
     for entry, name in names.NAMES.items():
         at = (mod_name(entry) - NAMES_GAME) * NAME_KEPT
         out[at:at + NAME_KEPT] = name[:NAME_KEPT - 1].ljust(NAME_KEPT, b"\0")
-    for i, name in enumerate(kept[:NAMES_GAME + NAMES_ROOM - KEEPSAKE_NAMES_FIRST]):
+    for i, name in enumerate(kept[:RAV_NAMES_FIRST - KEEPSAKE_NAMES_FIRST]):
         at = (KEEPSAKE_NAMES_FIRST - NAMES_GAME + i) * NAME_KEPT
+        out[at:at + NAME_KEPT] = name[:NAME_KEPT - 1].ljust(NAME_KEPT, b"\0")
+    for i, name in enumerate(RAV_NAMES):  # (the sequel's items' own names: the last places)
+        at = (RAV_NAMES_FIRST - NAMES_GAME + i) * NAME_KEPT
         out[at:at + NAME_KEPT] = name[:NAME_KEPT - 1].ljust(NAME_KEPT, b"\0")
     return bytes(out)
 

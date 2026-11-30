@@ -89,11 +89,15 @@ class TableTests(unittest.TestCase):
         self.assertFalse({obj for obj, _ in where} & {470, 533, 2217, 3089, 518, 503, 210})
 
     def test_own_item_record(self):
-        """An OWN item's record is its object's own first item record, as the sequel has it."""
+        """An OWN item's record is its object's own first item record, as the sequel has it, but a named one's
+        name (ravager.RAV_NAMED: the Wooden Longsword +1 the Agafari Sage)."""
         rec = bytes.fromhex("53fd00000f27e8fd0f27100000000300430106ff1a0001")
         objects = {("RDFF", 685): dataitems.chunk([dataitems.Record(dataitems.FIRST, 0, dataitems.ITEM, 0, 0, rec)],
                                                   dataitems.HEADER.pack(dataitems.END, 0, 0, 0, 0, 0))}
-        self.assertEqual(ravgear.item_record("wooden longsword +1", objects, b""), rec)
+        made = ravgear.item_record("wooden longsword +1", objects, b"")
+        self.assertEqual(made[:0x14] + made[0x16:], rec[:0x14] + rec[0x16:])
+        from dsloader import ravager
+        self.assertEqual(struct.unpack_from("<H", made, 0x14)[0], ravager.rav_name(b"Agafari Sage"))
         self.assertEqual(ravgear.picture_object("wooden longsword +1"), 685)
 
     def test_own_ioun_stone(self):

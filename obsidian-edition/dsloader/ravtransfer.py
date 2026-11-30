@@ -328,6 +328,9 @@ def item(rec: bytes, sequel: Sequel) -> Tuple[bytes, int]:
     out = bytearray(sequel.record(new))
     for w, s, n in ITEM_RUNS:
         out[w:w + n] = rec[s:s + n]
+    if sequel.loader:  # (the Steadfast Ring, the Ring of Insight, the Wind Ring, El's Ring, the Belt and Helm of
+        from .ravobjects import named  # Might, the Helm of Contemplation: their own names, ravager.RAV_NAMED)
+        out[:] = named(bytes(out))
     if struct.unpack_from("<H", rec, SL_ITEM_NAME)[0] == ravager.SL_FINE_BOW_NAME:  # (the Spellarcher's Fine
         struct.pack_into("<H", out, ITEM_NAME_AT, ravager.FINE_BOW_NAME)  # Bow: the sequel's bow, its name kept)
     if is_tome(rec) and is_own(new):
