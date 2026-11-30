@@ -1,7 +1,7 @@
 """ravtail.py: DSCLOG2's parts in the running sequel ($WORK/rav.pid): its segment (the INT F5h vector's), the tail's
 segment the helper set at its header's +1834 (it must be the segment + TAIL_PARAS, +1836) and the tail's signature
 there, the tail's tables compared with the built dos/DSCLOG2.EXE's (SITE_TABLE, NS_CMP_TABLE, RAV_SLOTS, LARGE_DICE,
-RAV_XP: section tail, which nothing writes), and the start of the Loader's buffers in it (SLOTS_TEXT, the item names,
+RAV_XP: tables nothing writes; the tail's code after LARGE_DICE has variables of its own, so that one ends at EL_CLICK), and the start of the Loader's buffers in it (SLOTS_TEXT, the item names,
 LBL_SLOTS, LOOK_FULL), so a look at the USE screen can be matched with what the Loader wrote.
   python3 ravtail.py           all of it; exit status 1 if the tail's segment, signature or tables are wrong"""
 import argparse, os, struct, subprocess, sys, tempfile
@@ -11,6 +11,7 @@ from dsloader.__main__ import connect
 WORK = os.environ.get('PLAYTEST_WORK', '/tmp/playtest')
 DOS = os.path.join(PT, '..', 'obsidian-edition', 'dos')
 TABLES = ('site_table', 'ns_cmp_table', 'rav_slots', 'large_dice', 'rav_xp', 'tail_mid')
+ENDS = {'large_dice': 'el_click'}  # (a table that ends before the next one: the tail's code and its variables follow it)
 BUFFERS = (('slots_text', 128 * 4), ('item_names', 16 * 8), ('lbl_slots', 32), ('look_full', 64))
 
 
@@ -52,9 +53,10 @@ def main():
     built = image[equs['TAIL_PARAS'] * 16:]
     t = sym['tail']
     for a, b in zip(TABLES, TABLES[1:]):
-        same = g.read(tail + t[a], t[b] - t[a]) == built[t[a]:t[b]]
+        end = t[ENDS.get(a, b)]
+        same = g.read(tail + t[a], end - t[a]) == built[t[a]:end]
         bad |= not same
-        print(f'  {a:13} +{t[a]:04X}h {t[b] - t[a]:5} bytes: {"as built" if same else "DIFFERENT"}')
+        print(f'  {a:13} +{t[a]:04X}h {end - t[a]:5} bytes: {"as built" if same else "DIFFERENT"}')
     z = {**sym['tail'], **sym['tailz']}  # (the item names first in the tail, the rest after its tables)
     for name, n in BUFFERS:
         data = g.read(tail + z[name], n)

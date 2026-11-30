@@ -1720,6 +1720,13 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   comes: [resting in the pens](ROUTE.md#resting-and-kurzaks-call). An effect given in memory before
   a rest (`addeffect.py`, `restfixmem.py`): [fights and foes in
   memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
+- **Rest after rest**: `loadsave.sh rest-no-call-user`, then `resthere.sh 205 120` as often as wanted (no
+  call from Kurzak there). `restvars.py` (`--rav` for the sequel) reads the rest pass's `rp_level` (each
+  member's casting level) and `rp_best` afterwards. **A ranger for it**: `kitset.py M 13 LEVEL KITBYTE`
+  (13-16 the ranger by sphere; the kit byte 0 plain, 1 Stalker, 2 Justifier, 3 Seeker), `sheetedit.py M
+  flags=0x200`, and `knownbyte.py M 71 1` (the creation screen marks a ranger's sphere spells known, 01h, as a
+  priest's; a member turned ranger in memory has none). One rest gives it its slots, the next has it cast
+  ([the log](logs/2026-11-30-ranger-rest-cures.md); the sequel's side: [RESEARCH-RAVAGER.md](RESEARCH-RAVAGER.md)).
 
 **A power aimed at a party member, in Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md):
 the game refuses a member as a power's target; make the target's side byte (creature +15h) 7, a

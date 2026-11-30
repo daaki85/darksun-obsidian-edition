@@ -3256,7 +3256,7 @@ class DiceLog:
         if e.kind == KIND_MANUAL:
             return self.flush(now, force=True) + self._manual(e)
         if e.kind == KIND_REST:
-            return self.flush(now, force=True) + self._rest(e)
+            return self.flush(now, force=True) + self._rest(e, now)
         if e.kind == KIND_CAST:
             self._cast = (e.arg(6), e.raw)  # (who cast what, for a kit's damage: DSCLOG's CAST_WHO)
             # (Turn Undead, 190, has no name in the game's spell names: game.spell_name calls it a
@@ -3435,14 +3435,16 @@ class DiceLog:
         self._stink = self._stink[:2] + (True,)
         return True
 
-    def _rest(self, e: Entry) -> List[str]:
+    def _rest(self, e: Entry, now: float) -> List[str]:
         """What DSCLOG's rest did (KIND_REST): a priest's or psionicist's cast before it, a member's
-        natural healing in it."""
+        natural healing in it. A cast names the healing that follows it: the sequel's Cell Adjustment
+        brings no cast line of the game's own, so its healing was put down to the cure before it."""
         args = [e.arg(at) for at in (6, 8, 0x0A, 0x0C, 0x0E, 0x10)]
         if None in args[:5]:
             return []
         if e.raw == REST_CAST:
             caster, target, spell, level, left = args[:5]
+            self._spell_cast(spell, now)
             name = self.game.spell_name(spell)
             if level:
                 what = f"{game.ordinal(level)}-level slots: {left} left"

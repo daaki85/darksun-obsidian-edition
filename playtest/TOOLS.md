@@ -81,6 +81,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `kitspecs.py` | the characters the kit sweep (kitsweep.py, ravkitsweep.py) makes in each game: every kit of kitpages.KITS, each class's on a race of its own for the pictures, each multiclass kit on its race. |
 | `kitsweep.py [N...]` | Shattered Lands' creation screen driven for each character of kitspecs.SPECS (or those numbered N): from VIEW CHARACTER with a member in slot 1 and slot 2 empty, NEW in slot 2, the race by the portrait, the classes,... |
 | `known.py MEMBER` | the spells party member MEMBER knows (the known table, low four bits), by number and name |
+| `knownbyte.py MEMBER SPELL [VALUE]` | the raw known byte of a Shattered Lands party member's spell (the game's known table, 138 bytes a member; |
 | `leasts.sh (on the creation screen; ROWS="y ..." to pick rows)` | for each score's square, a right click (lower) then the least the game worked out, then a left click back |
 | `leavearena.sh` | takes the party from the arena to the pens, right after "Go back to the pens" (arenawaves.sh), before the arena's patience runs out (a few actions). |
 | `levelup.sh` | if CHOOSE A SPELL is up (a preserver's level-up, mid-fight; |
@@ -152,6 +153,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravload.sh NAME [FOLDER]` | Wake of the Ravager from the save in saves/NAME (SAVE01.SAV, CHARSAVE.GFF, DARKSAVE.GFF copied into FOLDER, default $WORK/rav, as slot 1), started as the Loader starts it (RAV_LOADER=1; |
 | `ravload_recomp.sh NAME [FOLDER]` | ravload.sh's run on Dark Sun Recompiled ($DSUN, its build/ds2o: Wake of the Ravager with the mod) instead of DOSBox, for comparing the two. |
 | `ravloot.py` | looting with T, selling with S and M/U/I in the running sequel ($WORK/rav.pid): DSCLOG2's LOOT_KEY and SELL_KEY fields (its header's +1846 to +1859, DSCLOG's), the shop loop's passes and OVERHEAD (from `nasm -l`'s... |
+| `ravmem.py [hp=M:V] [psp=M:V] [status=M:V] [slots=M:L:N] [wslots=M:L:N]` | Wake of the Ravager's party for a rest or spell test, setmem.py's twin (the running sequel, $WORK/rav.pid). |
 | `ravmsgtime.py X Y [SECS]` | how long Wake of the Ravager's message box stays: clicks game X,Y (ravclick.py) and times DSCLOG2's msg_waiting (the box's wait) and the box on screen (pixels in BBOX, root-window x1,y1,x2,y2, default the middle of a... |
 | `ravmulticlass.py [RACE...]` | Wake of the Ravager's creation screen asked, race by race, which classes and multiclass combinations it lets a character take (the screen open, as ravcreation.sh gets it, the dice log not needed). |
 | `ravprobe.py HEX` | a script probe for a test in Wake of the Ravager: Reyhan's talk (GPL 140 from +45, ravjump.py's place, in the Loader's obsidian-edition/dos/GPLDAT2.GFF) replaced by the script commands HEX, then return and exit. |
@@ -175,6 +177,8 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `rec.py [FIRST LAST]` | the combat records (58 bytes) of creatures FIRST to LAST (default the party, 0-3), hex from +10h, to find a field by comparing what the screen shows |
 | `restalarm.sh` | in the fire room (toalarm.sh), rest at the ring (map 1931, 856) with the look pointer until Kurzak calls, then wait there till his patience runs out: the alarm, and a fight with the guards. |
 | `restfixmem.py [check\|fix\|undo]` | the rest routine's pass 2 (DSUN.EXE 8066Dh, overlay 5E8h) in the overlay buffer, if loaded: `check` says which version is there (the game's: the effects read before the free cures; |
+| `resthere.sh X Y` | rest at the fire ring at screen X Y in Shattered Lands (ringrest.sh's steps for any ring: the eye, a slow press, the walk arrow back, about 8 s). |
+| `restvars.py [--rav]` | the rest pass's bytes in the running helper, after a rest (DSCLOG's, or with --rav DSCLOG2's in the running sequel, $WORK/rav.pid): rp_level (each member's casting level in the pass: a priest's level, a ranger's... |
 | `ringall.py [N \| all \| still \| clear] [KIND]` | for measuring the rings' cost (framerate.py): a ring (DSCLOG's RING_TAB, kind 1) under every one of the game's things on the screen now, whatever it is (N: under the N nearest the screen's middle; |
 | `ringrest.sh` | rest at the fire room's ring in pens-fire-count4 (camera 1728,768: the ring at screen 203,88): the eye, a slow press on the ring, the walk arrow back (2026-11-09). |
 | `rolog.py [--d20]` | a read-only dice log beside the session's own Loader (2026-11-08). |

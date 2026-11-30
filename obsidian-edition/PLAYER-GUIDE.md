@@ -524,7 +524,9 @@ the open sky to strike from behind, and a little priest magic late on.
   attack from behind.
 - Priest spells of its sphere from 8th level, cast as a priest of its level
   less 7 for damage and duration too (1 slot at 8th, 2 at 9th, 2 and 1 at
-  10th). *Without the mod:* cast at its full level.
+  10th). The cures it has left are cast on the party at a
+  [rest](#resting), as a cleric's and a druid's are. *Without the mod:* cast
+  at its full level, and none at a rest.
 - AD&D's experience table (2,250 for 2nd level; *without the mod:* 2,200).
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 
@@ -1949,15 +1951,18 @@ rest ends dies.
 With **Resting as in AD&D** (a rule change, always on), the rest heals as
 AD&D's does:
 
-1. **The priests' spells first.** Before the slots fill again, each priest who
-   can cast spends the priest spells it has left on the party: Neutralize
+1. **The priests' spells first.** Before the slots fill again, each cleric,
+   druid and ranger who can cast spends the priest spells it has left on the
+   party, in party order: Neutralize
    Poison on the Poisoned, Cure Blindness on the Blind, Cure Disease on the
    Diseased (when no cleric or druid of 5th level would cure it free), then
    Cure Light, Serious and Critical Wounds and Heal on the most wounded, the
    cure that fits what the night won't heal (Cure Light for a wound of 4 or
    more, Serious 10, Critical 16, Heal 30, else the smallest left). A priest
    casts only if it can (Okay, not feebleminded, paralysed, charmed or barred
-   from spells). So a 4th-level slot kept back
+   from spells). A ranger casts at its level less 7 (a Seeker's less 5, a
+   Justifier's less 9), so from 8th level its Cure Light Wounds count too; it
+   never casts the free cures above. So a 4th-level slot kept back
    keeps a poisoned friend alive.
 2. **Then psionicists' Cell Adjustment** (5 PSP each: 1d4 HP and a disease
    cured), on the Diseased, then the wounded, while their PSP last.
