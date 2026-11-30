@@ -2263,6 +2263,26 @@ armour and effects. At the routine's end (`INT D9h`, below) DSCLOG keeps
 the chance to 95 (`THIEF_MOST`). The Loader's screens and the inventory
 screen's panel work the chances out the same way.
 
+Read languages also gets the mod's INT adjustment (`game.INT_READ_ADJUST`, INT 8-22: −15 to +17, the
+owner's table of 2026-11-30, topping out at find/remove traps' +17). A Shinobi's scroll rolls the
+Loader's chance in Shattered Lands (`game.thief_skill_parts`, the header's `+362`) and DSCLOG2's
+`SH_READ_LANG` in the sequel (`RL_INT`, its table `rl_int_table` in the tail). Neither game's own scripts
+roll read languages; the Loader's script changes add three rolls, the game's own skill check
+(`do_action 3`, skill 7: `scriptfixes.read_languages_test`) where a thief reads old writing: GPL 56's slime
+book in Shattered Lands (`scriptfixes._slime_book_thief`), GPL 38's Pay Schedule and GPL 220's shelf in
+the sequel (`ravscripts`' `thief_reads_pay_schedule` and `thief_reads_shelf`, the shelf once a game by
+number 163, `SHELF_READ`, which no script uses). That check goes through the thief skill routine, so
+its end adds INT's adjustment for skill 7 (DSCLOG's `RL_INT` in `PROBE_BELT`, DSCLOG2's in `BELT_SITE`
+for a party member), never below 0 and at most 95. Each detour
+only adds a reader at the slime book and the shelf: the story's own readers (a class) take the game's
+way, and nothing the story tests later is set. The Pay Schedule's INT 17 is an INT roll since (the
+user's, 2026-11-30: the thief's skill first): read languages, then GPL 69's d20 form, `random(19) + 1 <=
+INT - PAY_INT_LESS` (16); reading it sets nothing. The Effects screen's `READ LANG.` line, every thief's in both games, reads
+the same chance. Tests: tests/test_now.py's `test_int_read_languages`, tests/test_dsclog.py's
+`BeltTests.test_read_languages`, tests/test_scriptfixes.py's `test_slime_book_thief`, tests/test_ravager.py's
+`test_thief_reads`, tests/test_ravthiefgear.py's `test_read_languages_int`, tests/test_ravshinobi.py's
+`test_scroll_int`.
+
 The game's equipment penalty on thief skills is gone whatever the switch: the
 slots where anything brings it (the legs, the quiver and both hands) are a list
 of words at the thief table's +D0h, ended by 13 (`game.THIEF_PENALTY_LIST`), and

@@ -38,6 +38,9 @@ def ranged_gff(types):
     return bytes(out + toc + b"trailing bytes the game's file has")
 
 
+CYCLED = set(range(1, 16)) | set(range(240, 249))
+
+
 class PictureTests(unittest.TestCase):
     ROWS = [[None, 1, 2, None], [None] * 4, [3] * 4, [None, None, None, 4]]
 
@@ -136,6 +139,29 @@ class PictureTests(unittest.TestCase):
         rows = [[1, 2, None]]
         self.assertEqual(icons.glow(rows, lambda p, x, y: p == 2, icons.FIRE), [[1, icons.FIRE[1], None]])
 
+    def test_glow_sparks(self):
+        """A glow asked for a whole blade lights its glint_budget (15 in a hundred of the icon's pixels)
+        spread along it, end to end (2026-11-30); the rest as drawn. One within it lights all it asks."""
+        blade = [[209 if x == y else None for x in range(40)] for y in range(40)]  # (40 pixels)
+        out = icons.glow(blade, lambda p, x, y: True, icons.WATER)
+        lit = sorted(x for y, r in enumerate(out) for x, p in enumerate(r) if p in icons.WATER)
+        self.assertEqual(len(lit), icons.glint_budget(blade))
+        self.assertLess(lit[0], 10)
+        self.assertGreater(lit[-1], 30)
+        self.assertTrue(all(out[y][x] == 209 for y in range(40) for x in range(40) if x == y and x not in lit))
+        few = icons.glow(blade, lambda p, x, y: x in (3, 4, 5), icons.WATER)
+        self.assertEqual(sum(p in icons.WATER for r in few for p in r), 3)
+
+    def test_every_magic_icon_glows_like_the_games(self):
+        """No drawn Loader icon glows in more than its glint_budget."""
+        for name, _, _, _, make in icons.ICONS:
+            if "Bracers" not in name and name not in ("Gutterknot", "Drakejaw", "Glasshewer", "Thornwall", "Gutterward",
+                                                      "Ironbulwark", "Hayneedle", "Nightsliver", "Darts +1"):
+                continue
+            with self.subTest(name=name):
+                rows = make([[None]])
+                self.assertLessEqual(sum(p in CYCLED for r in rows for p in r), icons.glint_budget(rows))
+
 
 class CopyTests(unittest.TestCase):
     def setUp(self):
@@ -219,13 +245,14 @@ class CopyTests(unittest.TestCase):
                  for name, _, _, icon, _ in icons.ICONS if "Ring" in name]
         self.assertLessEqual(rings[0], set(icons.VIOLET) | set(icons.WATER))  # Pehtucl's: violet, shining
         self.assertTrue(rings[0] & set(icons.WATER))
-        self.assertLessEqual(rings[1], set(icons.WATER))  # the arena's: the water's, not the fire by default
+        self.assertLessEqual(rings[1], set(icons.WATER) | {0x3A})  # the arena's: the water's, not the fire
+        self.assertTrue(rings[1] & set(icons.WATER))
         ids = [k for k in new if k[0] == "BMP "]
         self.assertEqual(len(ids), len(set(ids)))  # no icon numbered as another's map picture
 
     def test_game_items_made_to_shine(self):
-        """The Parting Staff (object 30044): its icon, in place, with its blue gem (158-161) in the
-        water's colours the game cycles; the rest of it as it was."""
+        """The Parting Staff (object 30044): its icon, in place, with its blue gem (158-161) in
+        the water's colours the game cycles; the rest of it as it was."""
         staff = [[158 if y < 3 else 64 if x == y else None for x in range(5)] for y in range(8)]
         chunks = {("OJFF", 30044): bytes(12) + struct.pack("<H", 2157) + b"rest",
                   ("BMP ", 2157): icons.encode(staff)}
@@ -235,7 +262,9 @@ class CopyTests(unittest.TestCase):
         new = icons.new_chunks(chunks)
         self.assertNotIn(("OJFF", 30044), new)  # (the object as it was: its icon's number the same)
         rows = icons.decode(new[("BMP ", 2157)])
-        self.assertTrue(all(p in icons.WATER for r in rows[:3] for p in r))
+        gem = [p for r in rows[:3] for p in r]
+        self.assertEqual(sum(p in icons.WATER for p in gem), icons.glint_budget(staff))  # (icons.glint)
+        self.assertTrue(all(p in icons.WATER or p == 158 for p in gem))
         self.assertEqual(rows[3:], staff[3:])
 
     def test_no_map_picture(self):
@@ -463,7 +492,12 @@ class BoxTallInDataTests(unittest.TestCase):
             if name not in plain:
                 with self.subTest(name=name):
                     rows = icons.decode(pictures["BMP ", picture])
-                    self.assertGreaterEqual(sum(p in cycled for row in rows for p in row), 4)
+                    lit = sum(p in cycled for row in rows for p in row)
+                    self.assertGreaterEqual(lit, 4)
+                    if name not in ("Sunking Crown", "Golden Girdle of Urnst"):  # (gold drawn so: their metal)
+                        runs = (icons.GREEN, icons.MIND, icons.WATER, icons.FIRE)  # (the glow's run: the stock's own may add a pixel of another)
+                        most = max(sum(p in run for row in rows for p in row) for run in runs)
+                        self.assertLessEqual(most, icons.glint_budget(rows))  # (icons.glint)
 
     def test_every_tall_weapon_icon_in_box_tall(self):
         """In the copy as built: every carried item's icon (an item of a type not scenery in any

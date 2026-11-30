@@ -1,4 +1,4 @@
-"""ravmem.py [hp=M:V] [psp=M:V] [status=M:V] [slots=M:L:N] [wslots=M:L:N]: Wake of the Ravager's party
+"""ravmem.py [hp=M:V] [psp=M:V] [status=M:V] [int=M:V] [slots=M:L:N] [wslots=M:L:N]: Wake of the Ravager's party
 for a rest or spell test, setmem.py's twin (the running sequel, $WORK/rav.pid). With no argument it prints each
 member: its creature (31h bytes at the far pointer DS:19C9h: hit points +0, PSP +2, the sheet's number +4, status
 +14h (1 fine, 7 dead), CON +1Bh), the sheet's most hit points (+8), classes and levels, its priest slots left
@@ -7,7 +7,7 @@ on it (10 bytes each at (DS-96Fh):24Dh, their count DS:2100h: the owner's word, 
 The arguments are test edits (never save after one), M the member 0-3:
   hp=M:V       the creature's hit points          psp=M:V      its PSP
   status=M:V   its status byte                    slots=M:L:N  its priest slots left of spell level L
-  wslots=M:L:N its wizard slots left of level L
+  wslots=M:L:N its wizard slots left of level L   int=M:V      its INT (+1Ch, what the game's rolls read)
 Run from playtest/."""
 import argparse, os, struct, sys
 PT = os.path.dirname(os.path.abspath(__file__))
@@ -41,6 +41,8 @@ for arg in sys.argv[1:]:
         g.write(cr, struct.pack('<H', v[1]))
     elif name == 'psp':
         g.write(cr + 2, struct.pack('<H', v[1]))
+    elif name == 'int':  # (a test edit: the INT the game's rolls read, creature +1Ch)
+        g.write(cr + 0x1C, bytes((v[1],)))
     elif name == 'status':
         g.write(cr + 0x14, bytes((v[1],)))
     elif name in ('slots', 'wslots'):

@@ -63,12 +63,43 @@ Obsidian Edition 2.20.0 ([release notes](release-notes/v2.20.0.md)).
 
 **Docs: the release made level** (this pull request). The release's own work (branch
 `claude/release-2-20-0-prep`): the version is 2.20.0 in `dsloader`, the patch notes and the front page, and the
-release notes, the patch notes and this changelog are level with every pull request merged up to #476 and #475. **Docs:** the
+release notes, the patch notes and this changelog are level with every pull request merged up to #485. **Docs:** the
 release notes gain the sequel's added items and their carriers (#445, #447, #450), its items' names (#452), its timers
 on the game clock (#449), the logos skipped by a click (#434), the Chitinward (#454), the rangers' rest cures (#459)
 and the manual's new pages (#460, #461, #462); the patch notes gain the Chitinward, the sequel's Ring and Cloak of
 Protection and Robe +3, its items' names and its Ioun Stone; the lines below for the pull requests that came without
 one.
+
+**Changed: softer magic item glows, in both games** (#485, branch `claude/softer-item-glows`; the owner's ask,
+2026-11-30: the glows were too strong). A Loader glow lights at most 15% of an icon, as sparks spread along it, the
+stock games' look (`icons.glow`, `icons.shining`, `namedicons.sprite`); smaller glows are unchanged. Spell arrows glow
+at their heads, the Chill Arrows in ice blues, the Vampiric Arrows in the cycled violet. About 85 Shattered Lands
+icons and 73 of the sequel's pictures change, and `docs/items/` with them.
+
+**Changed: the Pay Schedule takes an INT roll** (branch `claude/pay-schedule-int-roll`; the user's ask, 2026-11-30: the
+thief's read languages first, INT a roll that a cleverer character makes more often). Before, INT 17 read it at once; now
+a thief rolls read languages first, and anyone it fails rolls a d20 no higher than INT less 16 (5% at INT 17 to 30% at
+22, never below 17) at each look (`ravscripts.PAY_INT_LESS`). Reading it sets nothing the story checks. **Docs**:
+FEATURES, DEVELOPMENT-RULES, the player's guide, the 2.20.0 notes.
+
+**New: thieves read old writing, in both games** (branch `claude/read-languages-writing`; the user's ask, 2026-11-30:
+"Do the story writing for read languages", "make sure it won't break something"). Three script detours roll the game's
+own read languages check where the story has writing not everyone reads: Shattered Lands' slime book (GPL 56, before
+only a cleric, druid, preserver or psionicist), the sequel's Pay Schedule (GPL 38, before only INT 17) and Zydeko's
+shelf (GPL 220: once a game by number 163, a thief reading the old quake records earns 500 XP and a Stone Skin scroll,
+the user's choice). The story's own readers read as before and no story flag is set earlier. The game's thief skill
+routine adds INT's adjustment for read languages in both helpers (DSCLOG `RL_INT` in `PROBE_BELT`, 16 bytes past the
+segment's margin now; DSCLOG2 in `BELT_SITE`), and the Effects screen's `READ LANG.` line is every thief's, not a
+Shinobi's alone. Dark Sun Recompiled needs its usual rebuild for both games. **Docs**: FEATURES' new "Reading old
+writing", the player's guide, KITS.md, HOW-THE-GAME-WORKS, DEVELOPMENT-RULES, the patch notes and the 2.20.0 notes.
+
+**New: INT adjusts thieves' read languages, in both games** (branch `claude/int-read-languages`; the user's ask,
+2026-11-30, the DEX table's steps, capped at find/remove traps' +17): −15 at INT 8 or less, −10 at 9, −5 at 10, 0 for
+11-17, then +5, +10, +12, +15, +17 for 18-22. Neither game's scripts roll read languages, so it changes a Shinobi's
+scroll roll and the Effects screen's `READ LANG.` line. Shattered Lands' chance is the Loader's
+(`game.int_read_adjustment`); the sequel's DSCLOG2 `SH_READ_LANG` (`RL_INT`, its table in the tail: 64 bytes of the
+segment). Dark Sun Recompiled needs its usual rebuild for the sequel. **Docs**: the player's guide's thief tables, the
+features page, KITS.md, DEVELOPMENT-RULES, the patch notes and the 2.20.0 notes.
 
 **New: the gythka's piercing attack, in both games** (branch `claude/gythka-piercing-attack`; the user's ask,
 2026-11-30, with *Thri-Kreen of Athas*' rule). The first gythka swing of each round is a called shot at −4 to hit;

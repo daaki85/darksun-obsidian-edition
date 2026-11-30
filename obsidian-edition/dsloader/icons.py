@@ -27,7 +27,8 @@ its story (alagorn.py; fire for a burning, drake or sun's thing, the water (WATE
 water's blues and white), the mind or the night (MIND), a beast, thorn, earth or the Green Age (GREEN)),
 else the colour the sequel's own of that item or kind shines in (RAVAGER_SHINE; Blackmace the sequel's
 Mace's green, Light of Dawn its Rod's blue), else one of the four spread among the kind's. The game's own
-magic weapons shine in all four (only Bloodwrath in the fire).
+magic weapons shine in all four (only Bloodwrath in the fire). A glow lights at most 15 in a hundred of an
+icon's pixels (glint): one that asks for more (a whole blade) lights sparks spread along it.
 
 The game reads object pictures from SEGOBJEX.GFF. The game folder is never changed: the Loader
 writes a copy of that file next to the patched game (the dos folder, D: in DOSBox) with an
@@ -196,28 +197,71 @@ def fit_box(rows: Rows, size: int = BOX_PICTURE) -> Rows:
     return out
 
 
-CHILL = (46, 220, 161, 220)  # (Magic Missile's white, cyan and blue)
+CHILL = (162, 161, 220, 161)  # (ice blues and Magic Missile's cyan: bluer, the user's ask, 2026-11-30)
 SHOCK = (45, 64, 46, 65)  # (the purse's coin golds, and white)
 
 
 def arrow_head(p: int, x: int, y: int) -> bool:
-    """The Arrows icon's heads: its browns at the lower right."""
-    return (p == 129 or 134 <= p <= 141) and x + y >= 15
+    """The Arrows icon's arrowheads: every other pixel of its golds at the upper left (the user's ask,
+    2026-11-30: a little less glow; the browns at the lower right are the
+    quiver, which glowed till the user's ask, 2026-11-30: the arrows glow, not the quiver)."""
+    return p in (58, 60, 64, 66) and x + y <= 13 and (x + y) % 2 == 0  # (every other one: the gold between)
+
+
+# How much of an icon glows: the stock games' magic items (both games' every one, measured 2026-11-30)
+# shine in 3 to 12 in a hundred of their pixels, never a whole blade; most of the Loader's glows were so
+# too, but some had grown to a third of the icon or more (a whole blade or head: the Great Sword +3's, the
+# Trikal +2's, the Searing Blade's). The user's ask (2026-11-30): those all glow brought down, the others
+# left as they were. A glow keeps at most GLINT_SHARE of the icon's drawn pixels (GLINT_LEAST at least,
+# the shimmer still seen: the user's 2026-11-29 floor), the rest of what it asked for as drawn: sparks
+# spread evenly along it, so a blade still glows end to end.
+GLINT_LEAST, GLINT_SHARE = 4, 0.15
+
+
+def glint_budget(rows: Rows) -> int:
+    """How many pixels of ROWS may glow: GLINT_SHARE of its drawn pixels, GLINT_LEAST at least."""
+    drawn = sum(1 for r in rows for p in r if p is not None)
+    return max(GLINT_LEAST, round(drawn * GLINT_SHARE))
+
+
+def glint(rows: Rows, lit: Set[Tuple[int, int]], already: int = 0) -> Set[Tuple[int, int]]:
+    """Which of LIT (the (x, y) a glow would light in ROWS, ALREADY more shining in its run) to keep: all
+    if they are few enough (glint_budget), else that many spread evenly along them (by x + y, the way a
+    blade runs and the glow steps), a spark every so often from one end to the other."""
+    keep = glint_budget(rows) - already
+    if len(lit) <= keep:
+        return set(lit)
+    if keep <= 0:
+        return set()
+    order = sorted(lit, key=lambda q: (q[0] + q[1], q[0]))
+    step = len(order) / keep
+    return {order[int(i * step + step / 2)] for i in range(keep)}
 
 
 def glow(rows: Rows, which: Callable[[int, int, int], bool], colours: Tuple[int, ...]) -> Rows:
-    """Pixels chosen by WHICH(colour, x, y) in colours the game cycles, stepping along them."""
-    return [[colours[(x + y) % len(colours)] if p is not None and which(p, x, y) else p
+    """Pixels chosen by WHICH(colour, x, y) in colours the game cycles, stepping along them: no more than
+    glint keeps, the rest as they were."""
+    run = set(colours)
+    lit = {(x, y) for y, r in enumerate(rows) for x, p in enumerate(r) if p is not None and which(p, x, y)}
+    already = sum(1 for y, r in enumerate(rows) for x, p in enumerate(r) if p in run and (x, y) not in lit)
+    keep = glint(rows, lit, already)
+    return [[colours[(x + y) % len(colours)] if (x, y) in keep else p
              for x, p in enumerate(r)] for y, r in enumerate(rows)]
 
 
 def shining(rows: Rows, which: Callable[[int, int, int], bool], colours: Tuple[int, ...],
             shine: Tuple[int, ...] = WATER) -> Rows:
-    """As `glow`, every other column of its pixels in the WATER colours the game cycles (or SHINE's:
-    GREEN for a green tint): COLOURS (which the game doesn't cycle: violet, night steel, ice, gold)
-    tint it, the cycled ones make it shine as a magic item's does."""
-    return [[(shine[(x + y) % len(shine)] if x % 2 == 0 else colours[(x + y) % len(colours)])
-             if p is not None and which(p, x, y) else p for x, p in enumerate(r)] for y, r in enumerate(rows)]
+    """Pixels chosen by WHICH in COLOURS (which the game doesn't cycle: violet, night steel, ice, gold),
+    stepping along them, every other column of them (no more than glint keeps) in the SHINE colours the game
+    cycles (the WATER's unless said: GREEN for a green tint), to shine as a magic item's does."""
+    tinted = [[colours[(x + y) % len(colours)] if p is not None and which(p, x, y) else p
+               for x, p in enumerate(r)] for y, r in enumerate(rows)]
+    lit = {(x, y) for y, r in enumerate(rows) for x, p in enumerate(r)
+           if p is not None and x % 2 == 0 and which(p, x, y)}
+    already = sum(1 for r in rows for p in r if p in shine)
+    keep = glint(rows, lit, already)
+    return [[shine[(x + y) % len(shine)] if (x, y) in keep else p
+             for x, p in enumerate(r)] for y, r in enumerate(tinted)]
 
 
 # the leather Helm's shades -> the bone scale armour's (its icons' mauves) of the same brightness
@@ -706,7 +750,8 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Burning Arrows", 0xFBD2, 2614, 2615, lambda r: glow(r, arrow_head, FIRE)),
     ("Chill Arrows", 0xFBD2, 2616, 2617, lambda r: shining(r, arrow_head, CHILL)),
     ("Shocking Arrows", 0xFBD2, 2618, 2619, lambda r: shining(r, arrow_head, SHOCK)),
-    ("Vampiric Arrows", 0xFBD2, 2620, 2621, lambda r: shining(r, arrow_head, VIOLET)),
+    # (Vampiric Touch's shine the mind's violet the game cycles, in both games the violet run: the user's, 2026-11-30)
+    ("Vampiric Arrows", 0xFBD2, 2620, 2621, lambda r: shining(r, arrow_head, VIOLET, MIND)),
     # the game's own Sling +1 (in a chest, object 1068) names a picture, object 2644, that its data
     # hasn't: blank in a shop or a pack. The Sling's, every other pixel of its strap in the green (the sequel's Sling's)
     ("Sling +1", 0xFC09, 2644, 2645, lambda r: glow(r, lambda p, x, y: 137 <= p <= 140 and (x + y) % 2 == 0, GREEN)),
@@ -807,7 +852,8 @@ SHINE: Tuple[Tuple[str, int, Callable[[Rows], Rows], Optional[int]], ...] = (
     # item that crosses glows alike in both games: the user's, 2026-11-29)
     ("Helm of Might", 1519, lambda r: brighter(r, (136, 137, 138, 140), GREEN), None),
     ("Soulcrusher", 1607, lambda r: brighter(r, (61, 71, 72, 140, 213, 214, 215), GREEN), None),
-    ("Arrows +1, +2, +3", 2273, lambda r: brighter(r, (60, 65, 66, 146, 151, 152, 156), MIND), None),  # (one picture)
+    # (one picture: its bone head at the upper left, not its gold fletching, the user's ask, 2026-11-30)
+    ("Arrows +1, +2, +3", 2273, lambda r: brighter(r, (146, 151, 152, 156), MIND), None),
     ("El's Drinker", 30001, lambda r: brighter(r, (161, 213, 214, 215, 216, 217), FIRE), None),
     ("Balk's Staff", 30004, lambda r: brighter(r, (173, 185, 187), FIRE), None),
     ("El's Shield", 30015, lambda r: brighter(r, (24, 56, 160), WATER), None),

@@ -212,6 +212,53 @@ SCRIPT_DETOURS += (scriptfixes.Repair(1, 0x56F, _NEST_AXE_DROP,
                                       _NEST_AXE_DROP + bytes.fromhex(f"2591{NEST_DROPS[0]:04x}8f018f568f3a8f068f00"),
                                       "nest_helm"),)
 
+#   thief_reads_*: the story's writing a thief may read (the user's ask, 2026-11-30; Shattered Lands' slime book
+#   the same: scriptfixes), a read languages roll (scriptfixes.read_languages_test: the game's skill check, with the
+#   Loader's INT adjustment), as often as the party looks:
+#   - thief_reads_pay_schedule: the Templar's Pay Schedule in Kalak's old dialect (GPL 38 at 5A4h) wanted INT 17,
+#     read at once. Now (the user's, 2026-11-30: the thief's skill first, the INT a roll) a thief rolls read
+#     languages first; failing that, or not a thief, a d20 must come no higher than INT less PAY_INT_LESS (5% at
+#     INT 17, 10% at 18, 20% at 20, 30% at 22, never below 17), each look. Read, the schedule as the game shows it
+#     with nothing added (a line of the mod's on the parchment broke the page, the user's). Reading it sets nothing
+#     the story reads (the pages only).
+#   - thief_reads_shelf: Zydeko's shelf by Galinix's quake papers (GPL 220 at 435h): once it has spilled (flag 489)
+#     its last scrolls are "in a language he doesn't understand", for everyone. A thief who reads languages reads
+#     them, once a game (number SHELF_READ, which no script used): Galinix's predecessors' records of the great
+#     quakes, 500 XP, and a scroll of Stone Skin (object 31333, the sequel's own, as GPL 241 gives: the earth
+#     study's spell, not one of the floor's four) by GPL 27's hand-over (the pack, else the reader's feet). It
+#     sets nothing the story reads; after it, the shelf says what it said before.
+SHELF_READ = 163  # (the scripts use the numbers 0-150; the Loader 160-162, 198, 199)
+STONE_SKIN_SCROLL = 31333
+_ACTOR_NAME = ("field", 0x8025, [0x22])  # (the character acting's name, as the scripts print it)
+_PAY_WAS = bytes.fromhex("18b18026011dda8f11")
+PAY_INT_LESS = 16  # (the INT roll: a d20 no more than INT less this, 5% at INT 17, 30% at 22, none below 17)
+_PAY_INT_ROLL = gpl.encode_op((scriptfixes.TEST, [("expr", [
+    "(", "(", ("op", gpl.Op(0, 0x52, [("n", 19)])), ")", "+", ("n", 1), ")", "<=",
+    "(", ("field", 0x8026, [29]), "-", ("n", PAY_INT_LESS), ")"])]))  # (GPL 69's own way: random(19) + 1, a d20)
+_PAY_NOW = scriptfixes.flow(
+    scriptfixes.read_languages_test(), (scriptfixes.IF, "no_thief"), scriptfixes.FALSE, ("label", "no_thief"),
+    (scriptfixes.ELSE, "end"), _PAY_INT_ROLL, (scriptfixes.IF, "unread"), scriptfixes.FALSE, ("label", "unread"),
+    (scriptfixes.ELSE, "int_end"), scriptfixes.TRUE, ("label", "int_end"), bytes((scriptfixes.ENDIF,)),
+    ("label", "end"), bytes((scriptfixes.ENDIF,)))
+_SHELF_WAS = bytes.fromhex("4f0062b180250122")
+_SHELF_NOW = scriptfixes.flow(
+    gpl.encode_op((scriptfixes.TEST, [("expr", [("var", 135, SHELF_READ), "==", ("n", 0)])])), (scriptfixes.IF, "end"),
+    scriptfixes.read_languages_test(), (scriptfixes.IF, "end2"),
+    gpl.encode_op((0x16, [("n", 1), ("var", 7, SHELF_READ)])),
+    scriptfixes.say(_ACTOR_NAME, " knows something of the old tongues, and reads the scrolls left on the shelf: "
+                    "records of the great quakes that shook these lands long before Galinix, each foretold by "
+                    "tremors like the ones of late. Tucked among them is a spell scroll of Stone Skin. ",
+                    ("var", 134, 2), "Congratulations! ", _ACTOR_NAME, " earns 500 Exp!", ("var", 134, 2),
+                    ("var", 134, 3)),
+    gpl.encode_op((0x21, [scriptfixes.ACTOR, ("n", 500)])),
+    gpl.encode_op((0x16, [("op", gpl.Op(0, 0x1E, [("n", -STONE_SKIN_SCROLL)])), ("var", 7, 2)])),
+    gpl.encode_op((0x14, [("n", 491), ("n", 27)])),
+    bytes((scriptfixes.EXIT,)), ("label", "end2"), bytes((scriptfixes.ENDIF,)), ("label", "end"),
+    bytes((scriptfixes.ENDIF,)), _SHELF_WAS)
+SCRIPT_DETOURS += (scriptfixes.Repair(38, 0x5A4, _PAY_WAS, _PAY_NOW[0], "thief_reads_pay_schedule", relocate=_PAY_NOW[1]),
+                   scriptfixes.Repair(220, 0x435, _SHELF_WAS, _SHELF_NOW[0], "thief_reads_shelf",
+                                      relocate=_SHELF_NOW[1]))
+
 #   TEXT_FIXES: typos in the sequel's text (the sweep's word list: every string through a dictionary; the
 #   dialects, the yuan-ti's hisses and the run-together words of the mind flayer's victim are meant and left),
 #   each (script, the command printing it, the words, the words mended), as Shattered Lands' (scriptfixes.

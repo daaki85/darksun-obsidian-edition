@@ -1336,7 +1336,8 @@ shadows](PLAYER-GUIDE.md#hiding-in-shadows).
 
 #### Thief skills from AD&D's table
 
-A skill is AD&D's average for the thief level plus the race's and DEX's adjustments, at most 95,
+A skill is AD&D's average for the thief level plus the race's and DEX's adjustments (and INT's, from
+−15 to +17, for read languages: a Shinobi's scroll and [old writing](#reading-old-writing)), at most 95,
 where the game's came out high (a 3rd-level elf with move silently 66). A backstab multiplies the
 weapon's dice only, STR and the plus added once after, on the round's first attack. A lock the thief
 failed, or a pocket it was caught at, waits for a thief level gained (*Player's Option: Skills &
@@ -1388,6 +1389,24 @@ pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#picking-pockets).
 
 **In Wake of the Ravager:** yes ([the purse there](RAVAGER.md#the-mod-in-the-sequel)).
+
+#### Reading old writing
+
+A thief's read languages (with INT's adjustment) is rolled where the story puts writing in the
+party's way that not everyone can read: the character who reads it, if a thief, rolls, and on a
+success reads it as the story's own readers do. In Shattered Lands, Dagolar's slime-covered book,
+which only a cleric, druid, preserver or psionicist could read before. In Wake of the Ravager, the
+Pay Schedule, which INT 17 or more read at once: now a thief rolls read languages first, and
+anyone it fails (or who isn't a thief) rolls INT: a d20 no higher than INT less 16 (5% at INT 17,
+10% at 18, 20% at 20, 30% at 22, never below 17), at each look. Reading it shows its pages and
+sets nothing the story checks. And Zydeko's scroll shelf, where a thief who reads the old records,
+once a game, earns 500 XP and finds a Stone Skin scroll among them. Nothing the story checks later
+is set earlier than it would be; the slime book's readers read as before. Every thief's Effects screen shows the chance, `READ LANG. 35%`.
+
+**Always on** (no switch). Rules: [thieves' skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets).
+How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#thief-skills-from-adds-table).
+
+**In Wake of the Ravager:** yes, its two places above.
 
 ## Graphics
 
@@ -1732,7 +1751,7 @@ Rules: [weaker materials](PLAYER-GUIDE.md#what-each-class-may-use). How it works
 The Effects screen (Current Spell Effects) shows more in its lower panel and under the pointer:
 
 - **Kits and weapon specs**: each kit (`KIT: RAVAGER`; the game's own party's features with no
-  prefix, `SHADOW-WALKER`), a Shinobi's chance to read a scroll (`READ LANG. 35%`), then the weapon
+  prefix, `SHADOW-WALKER`), a thief's chance to read languages (`READ LANG. 35%`: a Shinobi reads a scroll with it), then the weapon
   specs, a page at a time ([changing class](KITS.md#changing-class) has pictures).
 - **Charges left**, with the pointer on a spell that lasts a number of uses: IMPROVED AC (4 CHARGES)
   for Armor, MIRROR IMAGES (3 CHARGES), REFLECTED IMAGE (2 CHARGES). In Wake of the Ravager the
@@ -1853,7 +1872,8 @@ Loader's own magic items shine too, never in fire by default: as their story has
 burning ones, such as the Searing Blade), else in the colour Wake of the Ravager gives its own of that
 kind: water's blue, the air's white and blue, violet or green. The named weapons and shields and each tier of
 Bracers of Defense have icons of their own, drawn pixel by pixel, their edges and fittings shimmering in
-that colour. Which item shines in which: [icons and names](ITEMS.md#icons-and-names). How it works:
+that colour. No glow covers more than 15% of an icon (the games' own: 3 to 12%): where a whole blade or
+head would glow, sparks run along it. Which item shines in which: [icons and names](ITEMS.md#icons-and-names). How it works:
 [the icons](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items)
 and [the shine and its colours](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures).
 
