@@ -17,8 +17,8 @@ same figure takes its place and it never takes theirs).
 - Which number, one (a label is 128 pixels): the weapon a click would swing first, as
   hitchance.predict orders them. Next to the enemy the first melee weapon. Farther off the pointer
   decides, as it does for the click: the walk arrow gives the walk-up melee number, the attack
-  pointer (the sword) the shot when the missile weapon reaches and its quiver isn't empty, else
-  the melee number too. With the eye up nothing shows: a click there only looks.
+  pointer (the sword) the shot when the missile weapon reaches and can shoot (a thrown weapon
+  always, a bow with arrows in the quiver: quiver.loaded), else the melee number too. With the eye up nothing shows: a click there only looks.
 - When: a fight on, a party member's turn, the map up with no window, menu or talk over it
   (DS:0BC9h 1), the pointer the walk arrow or the sword (DS:11B8h) and not on the combat log's
   panel (the game's finder knows nothing of the panel: it answers with the enemy behind it, and
@@ -109,8 +109,8 @@ def on_panel(guest, tsr_hdr: int, pointer: Tuple[int, int]) -> bool:
 def swing(swings: List["hitchance.Swing"], mode: int, loaded: bool) -> Optional["hitchance.Swing"]:
     """The one of SWINGS (hitchance.predict's, in the game's order) a click would make first with
     the pointer in MODE: the shot with the attack pointer when there is one (the enemy out of
-    melee reach, the missile weapon reaching it) and LOADED (ammunition in the quiver), else the
-    first melee weapon's."""
+    melee reach, the missile weapon reaching it) and LOADED (quiver.loaded: a thrown weapon, or
+    ammunition in the quiver), else the first melee weapon's."""
     if mode == ATTACK and loaded:
         shot = next((s for s in swings if s.missile), None)
         if shot is not None:
@@ -158,7 +158,7 @@ class Hover:
             return self.thing
         key = (turn, found, seen.mode, targeting.feet(gd, turn), targeting.feet(gd, found))
         if key != self._key or not 0 <= now - self._made_at < AGAIN:
-            chosen = swing(predict(turn, found), seen.mode, quiver.quiver(gd, turn) is not None)
+            chosen = swing(predict(turn, found), seen.mode, quiver.loaded(gd, turn))
             self._text = hitchance.over(chosen) if chosen is not None else ""
             self._key, self._made_at = key, now
             self.made += 1

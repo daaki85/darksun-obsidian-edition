@@ -66,6 +66,17 @@ class HitTests(unittest.TestCase):
         set_effects(log, [(1, 1, game.HASTED_EFFECT)])  # (someone else's)
         self.assertEqual([h.halves for h in g.weapon_hits(0)], [None, 2])
 
+    def test_a_missile_at_least_one_a_round(self):
+        """A missile weapon of half a shot a round (the sequel's darts: its type's 1) shoots once a round,
+        as DSCLOG's MISSILE_LEAST makes it (the game's (halves + an odd round) / 2 gave none in even
+        rounds); Slowed halves that, after."""
+        log = dag()
+        g = log.game
+        log.guest.mem[ITEM_TYPES + 11 * game.ITEM_TYPE_SIZE + 0x0B] = 1
+        self.assertEqual(g.weapon_hits(0)[-1].halves, game.MISSILE_LEAST)
+        set_effects(log, [(0, 0, game.SLOWED_EFFECT)])
+        self.assertEqual(g.weapon_hits(0)[-1].halves, 1)
+
     def test_to_hit_effects(self):
         """Dag's THAC0 with his long sword (9: +6 STR, +1 weapon) under each effect the game's
         attack counts (HIT_EFFECTS, Prayer by its caster's side), named in the breakdown; another

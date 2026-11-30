@@ -29,6 +29,7 @@ def fight(near=True, facing=None):
     m[SHEETS + STALKER * game.SHEET_SIZE + game.SHEET_BASE_AC] = 4
     m[ITEM_TYPES + SWORD * game.ITEM_TYPE_SIZE + 0x0A] = 1
     m[ITEM_TYPES + BOW * game.ITEM_TYPE_SIZE + 0x0A] = 12
+    m[ITEM_TYPES + BOW * game.ITEM_TYPE_SIZE] |= 0x08  # (a bow: it shoots ammunition, quiver.SHOOTS_AMMO)
     struct.pack_into("<3h", m, CREATURES + STALKER * game.CREATURE_SIZE + game.CREATURE_ITEM_LISTS[0], *[game.NO_ITEM] * 3)
     place(log, 0, 10 if near else 6, 10)
     place(log, FOE, 11, 10)

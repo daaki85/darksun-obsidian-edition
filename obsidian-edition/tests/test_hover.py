@@ -10,9 +10,9 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, combatlog, game, gff, hitchance, hover, labels, launch, shadows, targeting, usable
-from test_dicelog import DS, HDR
-from test_hitchance import FOE, fight, place
+from dsloader import art, combatlog, game, gff, hitchance, hover, labels, launch, quiver, shadows, targeting, usable
+from test_dicelog import DS, HDR, ITEM_TYPES
+from test_hitchance import BOW, FOE, fight, place
 from test_labels import Font
 
 TAIL, SLOTS_OFF, FAR, DAC = 0x7800, 0x20, 0x7900, 0x100
@@ -138,6 +138,20 @@ class WhichSwing(unittest.TestCase):
         m[ITEMS + 7 * game.ITEM_SIZE + game.ITEM_SLOT] = weaponchoice.AMMO_SLOT
         log._hover.update(log.game, HDR, True, 10.7, log._labels, lambda: [FOE], log._predict)
         self.assertEqual(texts(log), [(FOE, "16+ (25%)")])
+
+    def test_thrown_needs_no_quiver(self):
+        """A missile weapon that shoots no ammunition (darts, a chatkcha: its type's SHOOTS_AMMO bit
+        clear) is thrown with the attack pointer, quiver or none: its number, not the sword's (the
+        sequel's darts showed the hand weapon's, logs/2026-11-30-halfling-sling.md)."""
+        log = scene(near=False)
+        log.guest.mem[ITEM_TYPES + BOW * game.ITEM_TYPE_SIZE] &= ~quiver.SHOOTS_AMMO & 0xFF
+        point(log, 170, 120, mode=hover.ATTACK)
+        log._hover.update(log.game, HDR, True, 10.0, log._labels, lambda: [FOE], log._predict)
+        log._hover.update(log.game, HDR, True, 10.05, log._labels, lambda: [FOE], log._predict)
+        self.assertEqual(texts(log), [(FOE, "16+ (25%)")])
+        point(log, 170, 120, mode=hover.WALK)  # (the walk arrow walks up: the sword's)
+        log._hover.update(log.game, HDR, True, 10.7, log._labels, lambda: [FOE], log._predict)
+        self.assertEqual(texts(log), [(FOE, "7+ (70%)")])
 
 
 class Words(unittest.TestCase):

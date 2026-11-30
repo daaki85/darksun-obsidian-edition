@@ -117,6 +117,17 @@ class SpecializeTests(unittest.TestCase):
                     changed += got != halves
         self.assertGreater(changed, 100)
 
+    def test_missile_floor(self):
+        """MISSILE_FLOOR: a missile attack ([BP+16h] above 1) at least game.MISSILE_LEAST halves (one a round:
+        the sequel's darts are half a shot, which the game's (halves + an odd round) / 2 made none in even
+        rounds); more kept, melee untouched."""
+        for halves, distance, want in ((1, 4, 2), (0, 2, 2), (2, 4, 2), (5, 4, 5), (1, 1, 1), (1, 0, 1)):
+            self.mu.mem_write(SS * 16 + 0x600 + 0x16, struct.pack("<H", distance))
+            got = self.run_routine("missile_floor", b"", eax=halves, ebp=0x600)["eax"] & 0xFFFF
+            with self.subTest(halves=halves, distance=distance):
+                self.assertEqual(got, want)
+        self.assertEqual(game.MISSILE_LEAST, 2)
+
     def test_spec_get(self):
         """SPEC_GET reads each slot of the three layouts (a byte each, five bits each, base 17) as
         game.spec_kinds, the upper half of EAX kept."""

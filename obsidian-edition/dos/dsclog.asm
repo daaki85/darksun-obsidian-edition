@@ -3786,6 +3786,9 @@ probe_attacks:
         cmp word [bp + 0x16], 1
         jle .melee_kit
         call own_throws         ; (a thri-kreen's chatkcha: one more a round)
+        cmp ax, MISSILE_LEAST   ; (every missile at least one a round: MISSILE_LEAST)
+        jae .kept
+        mov ax, MISSILE_LEAST
         jmp .kept
 .melee_kit:
         call wild_passed        ; (Wild Fighting, its check passed: 1 more a round in melee)
@@ -3817,6 +3820,11 @@ probe_attacks:
 ; [BP+10h], race 8): AD&D's 2/1 for a thri-kreen with its own throwing weapon (it was K'ratchek's
 ; alone, a feature of the game's own party, until 2026-11-10). Always. DS the game's; others kept.
 OWN_THROWS_MORE equ 2
+; MISSILE_LEAST: a missile attack's least, in halves (one a round). The game's shots are (halves + 1 in an
+; odd round) / 2, so a weapon of half a shot a round (the sequel's darts, nets and throwing daggers; an
+; arrow's own type) threw nothing in an even round and the turn went for it: every missile throws at least
+; once a turn, in both games (the user's choice, 2026-11-30; DSCLOG2's MISSILE_FLOOR).
+MISSILE_LEAST equ 2
 own_throws:
         push bx
         push si

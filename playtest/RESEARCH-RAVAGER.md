@@ -563,3 +563,10 @@ effect `[BP+0Ah]`; 19 cases at CS:0FB4h of base 81770h) gives Sunstroke's effect
 65703h. The burn is 101's, each of its owner's turns (81CE1h). The mod's `sunstroke_saved` sends the case's
 failure to 66554h and its save out; `sunstroke_held` skips 82321h's case. No other dispatch table holds effect 101.
 
+**The shots a turn and the fight's clock** (2026-11-30, logs/2026-11-30-missile-shots.md): the swing (the combat
+overlay's 2560h, file 5CE80h) takes the type's halves (+7; SL's +0Bh), doubles or halves them for the attacker's
+speed (628h:5Ch), then makes them (halves + 1 in an odd round) / 2, the round being the fight's clock (selector
+2E8h, the load + 3C13h:035Bh, a dword, +60 at each round's start: overlay 0C90h) over 60. A weapon rated 1 (the
+darts, type 38; the net, 71; the throwing dagger, 99; an arrow's own type, 6) gave nothing in an even round, the
+turn spent: DSCLOG2's `MISSILE_FLOOR` makes every missile one a round. A read of the clock: `(load + 0x3C13) * 16
++ 0x35B`, load = the game's DS less 47E0h.
