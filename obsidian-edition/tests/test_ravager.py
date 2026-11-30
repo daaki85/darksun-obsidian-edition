@@ -368,7 +368,7 @@ class ItemTypeTests(unittest.TestCase):
         data = _gff({("ALL ", 4): bytes(range(102)) * 15, ("ALL ", 5): b"names", ("OJFF", 1): b"o" * 16})
         out, done = ravager.objects_fixed(data, {"weights", "materials"})
         got = gff.read_gff(out)
-        self.assertEqual((done, len(got[("ALL ", 4)]) // 15, got[("ALL ", 5)]), (["mod_types"], ravager.EXTRA_FIRST + len(ravager.SL_EXTRA_TYPES), b"names"))
+        self.assertEqual((done, len(got[("ALL ", 4)]) // 15, got[("ALL ", 5)]), (["mod_types"], ravager.RAV_TYPE_COUNT, b"names"))
         self.assertEqual(got[("ALL ", 4)][102 * 15:103 * 15], ravager.wotr_type(npcitems.TYPES[0]))
         self.assertEqual(ravager.objects_fixed(data, {"mod_types", "weights", "materials"}), (data, []))
         with self.assertRaises(ravager.RavagerError):  # (a table whose weights aren't SSI's)
@@ -412,6 +412,36 @@ class ItemTypeTests(unittest.TestCase):
         struct.pack_into("<H", item, 0x0A, 16)
         other = dataitems.chunk([dataitems.Record(1, 0, 1, 366, 0, bytes(item))], self.END)
         self.assertEqual(ravager.retyped_objects({ravager.TYPES_CHUNK: types, ("RDFF", 675): other}), {})
+
+    def test_chameleon_gloves_retyped(self):
+        """SSI's pair for the Chameleon Gloves (31210, type 53, which a gem and a sceptre share) takes a type of its own,
+        GLOVES_OWN, Shattered Lands' record: leather (no weaker material's to-hit), a weapon worn in a hand; 53 kept."""
+        types = bytes(k % 256 for k in range(ravager.GAME_TYPES) for _ in range(ravager.TYPE_SIZE))
+        item = bytearray(23)
+        struct.pack_into("<hH", item, 0, -31210, 0)
+        struct.pack_into("<H", item, 0x0A, 53)
+        rdff = dataitems.chunk([dataitems.Record(1, 0, 1, 147, 0, bytes(item)),
+                                dataitems.Record(3, 0, ravager.TYPE_KIND_RECORD, 53, 5, types[53 * 15:54 * 15])], self.END)
+        got = ravager.retyped_objects({ravager.TYPES_CHUNK: types, ("RDFF", 31210): rdff})
+        recs, _ = dataitems.records(got[("RDFF", 31210)])
+        self.assertEqual(struct.unpack_from("<H", recs[0].data, 0x0A)[0], ravager.GLOVES_OWN)
+        want = ravager.wotr_type(ravager.SL_GLOVES_RECORD)
+        self.assertEqual((recs[1].number, recs[1].data), (ravager.GLOVES_OWN, want))
+        self.assertEqual(want[ravager.TYPE_MATERIAL], 0x05)  # (leather)
+        self.assertEqual(want[0] & 1, 1)  # (a weapon, as SL's)
+        table = ravager.mod_types_table(types)
+        self.assertEqual(table[ravager.GLOVES_OWN * 15:(ravager.GLOVES_OWN + 1) * 15], want)
+        self.assertEqual(table[53 * 15:54 * 15], types[53 * 15:54 * 15])
+        self.assertEqual(len(table), ravager.RAV_TYPE_COUNT * ravager.TYPE_SIZE)
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "DSUN_SL: the player's Shattered Lands folder")
+    def test_chameleon_gloves_record_sls(self):
+        """SL_GLOVES_RECORD is Shattered Lands' Chameleon Gloves' type (37) in the Loader's copy (itemtables)."""
+        from dsloader import itemtables
+        with open(os.path.join(os.environ["DSUN_SL"], "GPLDATA.GFF"), "rb") as f:
+            own = gff.read_gff(f.read())
+        table = itemtables.types_chunk(own[itemtables.TYPES_CHUNK])
+        self.assertEqual(table[37 * 20:38 * 20], ravager.SL_GLOVES_RECORD)
 
     def test_bracers_objects(self):
         """The sequel's bracers (type 20: the plain, +1 and +3) the mod's Bracers of Defense AC 9, AC 4 and AC 2: its
@@ -550,7 +580,7 @@ class ItemTypeTests(unittest.TestCase):
             self.assertEqual(ravager.RAV_MATERIALS[t], pair, t)
             self.assertTrue(pair[1] & 0x80 or not pair[0] & 0x80 or t == 56, t)  # (a weapon's exemption kept)
             self.assertFalse(pair[1] & 0x40, t)
-        self.assertNotIn(53, ravager.RAV_MATERIALS)  # (a gem's and a sceptre's type too)
+        self.assertNotIn(53, ravager.RAV_MATERIALS)  # (a gem's and a sceptre's: the gloves take GLOVES_OWN)
 
     def test_extra_records_are_sls(self):
         """SL_EXTRA_RECORDS hold SL's types SL_EXTRA_TYPES' records (the bone long sword's: bone, 2 lb, a long
@@ -700,7 +730,7 @@ class GameFileTests(unittest.TestCase):
             for t, classes in ravager.SL_CLASSES.items():
                 struct.pack_into("<H", mended, t * ravager.TYPE_SIZE + ravager.TYPE_CLASSES, classes)
             self.assertEqual(types[:len(own[ravager.TYPES_CHUNK])], bytes(mended))
-            self.assertEqual(len(types), (ravager.EXTRA_FIRST + len(ravager.SL_EXTRA_TYPES)) * ravager.TYPE_SIZE)
+            self.assertEqual(len(types), ravager.RAV_TYPE_COUNT * ravager.TYPE_SIZE)
             sheets = {k for k in own if k[0] == "RDFF" and any(
                 r.kind == ravager.SHEET_KIND for r in dataitems.records(own[k])[0])}
             self.assertEqual(len(sheets), 352)  # (the monsters, each with a sheet: made 48h, zeros added)
@@ -725,6 +755,7 @@ class GameFileTests(unittest.TestCase):
             self.assertTrue(glints)
             self.assertEqual({k for k in own if own[k] != objs[k] and k[0] != "GFFI"},
                              {ravager.TYPES_CHUNK} | sheets | shine | set(weighed) | redrawn | glints
+                             | set(ravager.retyped_objects(own))  # (Dragonsbane metal, the Chameleon Gloves SL's)
 
                              | {k for k in figures if k in own})  # (GFFI: the index)
             for name, copy in ravfigures.REGIONS.items():

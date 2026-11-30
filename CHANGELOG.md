@@ -291,8 +291,10 @@ clue book's "Cloud", drops in the air drakes' nest beside the Lyre (`ravscripts`
 the Helms of STR +1 and Gaze Reflection (the transfer's pairs for the Belt, Helm of Might and Helm of Contemplation)
 and the Ioun Stone of movement +0. `ravager.RAV_MATERIALS` gives the arrows and darts wood, the gloves leather, the
 helms leather or metal, the Crystal Sword obsidian and the Promere Hammer metal, the weapons' 80h kept (no attack
-changes); Bloodletter was metal already (the docs said none). Type 53, the transfer's Chameleon Gloves', keeps none:
-a gem and a sceptre share it.
+changes); Bloodletter was metal already (the docs said none). The transfer's Chameleon Gloves (31210) had type 53,
+which a gem and a sceptre share: they take a type of their own now (`ravager.GLOVES_OWN`, 147, after the bone long
+sword's), Shattered Lands' record (leather, a weapon worn in a hand: `SL_GLOVES_RECORD`, `RAV_OBJECT_TYPES`). In
+Shattered Lands they were always leather; the -3 to hit was the Quicksilver Glove's, mended there since 2026-11-09.
 
 **Helmine gives a Net +1** (branch `claude/helmine-net`). Wake of the Ravager's only Nets +1 were the two Helmine
 carries, and no script gave one, so the player never had one. The owner chose (2026-11-29) that freeing her in the

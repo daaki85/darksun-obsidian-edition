@@ -1775,6 +1775,15 @@ MOD_TYPES = 44  # (npcitems.TYPES)
 SL_EXTRA_TYPES = (81,)
 SL_EXTRA_RECORDS = (bytes.fromhex("010030001400fa00010501010801000078160001"),)
 EXTRA_FIRST = GAME_TYPES + MOD_TYPES  # (146)
+# ... and after those Shattered Lands' Chameleon Gloves' type (37: leather, a weapon worn in a hand, 1d2, their touch
+# blinding), SL's record. SSI's transfer gave the gloves (ITEMS.BIN's pair, 31210: RAV_OBJECT_TYPES) type 53, of no
+# material and no weapon, which a gem and a sceptre share; they take SL's own now, so they are as in Shattered Lands
+# (the user's, 2026-11-29: materials for the sequel's items of none, as Shattered Lands' got; SL's gloves are
+# leather, no weaker material's to-hit: the -3 was the Quicksilver Glove's, itemtables.TYPE_FIXES).
+SL_GLOVES_TYPE = 37
+SL_GLOVES_RECORD = bytes.fromhex("010000000100fa000505010102010000ff1f0000")
+GLOVES_OWN = EXTRA_FIRST + len(SL_EXTRA_TYPES)  # (147)
+RAV_TYPE_COUNT = GLOVES_OWN + 1  # (ALL 4's rows in the Loader's copy)
 
 
 def wotr_type(sl: bytes) -> bytes:
@@ -1970,7 +1979,7 @@ RAV_RANGES = {39: (2, 1)}
 # Contemplation; the Crystal Sword (35) obsidian (its crystal is glass, the clue book's shard forged in the
 # volcano) and the Promere Hammer (81) metal, as Promere's Armor. Bloodletter (13) is metal already. What SL gives
 # no material keeps none: rings, amulets and necklaces, belts, boots, cloaks, the Ioun Stones and the Circlet,
-# and type 53, the Chameleon Gloves' in the transfer, which a gem and a sceptre share.
+# and type 53, a gem's and a sceptre's (the Chameleon Gloves, SSI's transfer's, take SL's own: GLOVES_OWN).
 TYPE_MATERIAL = 4
 RAV_MATERIALS = {29: (0x40, 0x80), 89: (0xC0, 0x80), 18: (0x40, 0x80), 93: (0x40, 0x85),
                  6: (0x40, 0x80), 7: (0xC0, 0x80), 38: (0x40, 0x80), 42: (0xC0, 0x85), 86: (0xC0, 0x85),
@@ -2047,7 +2056,7 @@ def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True,
 # record but the material and the fire cleric's bit). So SL's Dragonsbane crosses as the sequel's own (ITEMS.BIN's
 # pair, the same kind and material again: ravtransfer.weapon_pairs), one Dragonsbane, not two. Each object:
 # (SSI's type, SL's material's).
-RAV_OBJECT_TYPES = {675: (73, 97)}
+RAV_OBJECT_TYPES = {675: (73, 97), 31210: (53, GLOVES_OWN)}  # (and the Chameleon Gloves: SL_GLOVES_RECORD)
 
 
 def retyped_objects(chunks: gff.Chunks) -> gff.Chunks:
@@ -2059,6 +2068,8 @@ def retyped_objects(chunks: gff.Chunks) -> gff.Chunks:
     out: gff.Chunks = {}
     if types is None:
         return out
+    if len(types) == GAME_TYPES * TYPE_SIZE:
+        types = mod_types_table(types)  # (a new type among the mod's: the Chameleon Gloves')
     for obj, (old, new) in RAV_OBJECT_TYPES.items():
         rdff = chunks.get(("RDFF", obj))
         if rdff is None or (new + 1) * TYPE_SIZE > len(types):
@@ -2147,7 +2158,7 @@ def mod_types_table(types: bytes) -> bytes:
     for t in SL_CLASSES:
         if (t + 1) * TYPE_SIZE <= len(out):
             out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _sl_classes(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
-    return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS)
+    return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS + (SL_GLOVES_RECORD,))
 
 
 # The item box (right-click an item) draws a picture 16 pixels or less in a frame, its text from 28 down; a
