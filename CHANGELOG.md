@@ -322,7 +322,9 @@ Longsword +1 of INT +3, 685, and the Stone Dagger +3 of movement +1, 688) what C
 Dagger. `ravgear.OWN` places them, each as the sequel has it, on its people, bodies and stalls (checked against the walkthrough, 2026-11-30: each on someone a usual playthrough kills and loots or a body on its path; the javelin first given Zorani, who is only scared off, and the items on a Mind Flayer, the Mosaic's dead, a body of the Crypt off the path and two pyramid people moved to Keign, Raenika, Tantris and the Urik team's dead); the Helm +3 (805), the
 clue book's "Cloud", drops in the air drakes' nest beside the Lyre (`ravscripts` `nest_helm`). Left out: the Belt and
 the Helms of STR +1 and Gaze Reflection (the transfer's pairs for the Belt, Helm of Might and Helm of Contemplation)
-and the Ioun Stone of movement +0. `ravager.RAV_MATERIALS` gives the arrows and darts wood, the gloves leather, the
+and the Ioun Stone of movement +0, which changed nothing (since made WIS +1, the AD&D incandescent blue stone, and
+placed on Tantris: the user's ask, 2026-11-30, `ravobjects`' `ioun_stone` mend, at the CON +1 stone's price).
+`ravager.RAV_MATERIALS` gives the arrows and darts wood, the gloves leather, the
 helms leather or metal, the Crystal Sword obsidian and the Promere Hammer metal, the weapons' 80h kept (no attack
 changes); Bloodletter was metal already (the docs said none). The transfer's Chameleon Gloves (31210) had type 53,
 which a gem and a sceptre share: they take a type of their own now (`ravager.GLOVES_OWN`, 147, after the bone long

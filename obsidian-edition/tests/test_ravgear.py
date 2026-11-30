@@ -95,6 +95,18 @@ class TableTests(unittest.TestCase):
         self.assertEqual(ravgear.item_record("wooden longsword +1", objects, b""), rec)
         self.assertEqual(ravgear.picture_object("wooden longsword +1"), 685)
 
+    def test_own_ioun_stone(self):
+        """The Ioun Stone of movement +0 (30012) placed is WIS +1 (ravobjects.ioun_record), with Tantris."""
+        from dsloader import ravobjects
+        rec = bytes.fromhex("c48a47010f27983a0f27360000000000470105ffe40000")
+        objects = {("RDFF", 30012): dataitems.chunk([dataitems.Record(dataitems.FIRST, 0, dataitems.ITEM, 0, 0, rec)],
+                                                    dataitems.HEADER.pack(dataitems.END, 0, 0, 0, 0, 0))}
+        made = ravgear.item_record("ioun stone wis", objects, b"")
+        self.assertEqual(struct.unpack_from("<HHhH", made, 2)[0], 0x144)
+        self.assertEqual(struct.unpack_from("<hH", made, 0x0E), (1, 0x144))
+        self.assertEqual(struct.unpack_from("<H", made, 6)[0], ravobjects.IOUN_VALUE)
+        self.assertIn("ioun stone wis", ravgear.WHERE[438])
+
     def test_shop_bracers(self):
         """The Armorer's and the Salesperson's plain leather Bracer (the sequel's type 20, +0) is the mod's
         Bracers of Defense AC 8 (its type, +2, the DMG's 6,000), the AC 8 pair's picture (the user's, 2026-11-29)."""

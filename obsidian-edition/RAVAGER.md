@@ -408,6 +408,7 @@ new game, with the sequel's own stats ([where each is](ITEMS.md#wake-of-the-rava
 | Leather Armor +3 of Free Action | the Urik team's dead in the Crypt |
 | Scale Armor +1 (arms, legs, and a chest of STR +1) | Tantris, the yuan-ti's leader, El's temple |
 | Ioun Stone (CON +1) | the Urik team's dead in the Crypt |
+| Ioun Stone (WIS +1; the game's was movement +0, which did nothing) | Tantris, the yuan-ti's leader, El's temple |
 | Circlet of Clarity | Raenika, the Pyramid's preserver |
 | Gem of Sunray | the Urik team's dead in the Crypt |
 
