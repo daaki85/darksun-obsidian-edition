@@ -74,11 +74,11 @@ the game's rate (a grand master one more).
 
 Missile weapons have a rate of fire of their own in the game, the same for everyone (a bow 2 a
 round, a sling, staff sling or chatkcha 1). With the mod, fighters and gladiators shoot faster
-with a chosen weapon spec, and rangers with theirs and every bow: AD&D's specialist's rate for the
-sling and javelin, a step above it for the bow, staff sling and chatkcha, and one more a round than the
-weapon's own for darts. From 7th level every warrior shoots
-its other missile weapons faster too, a step behind a specialist, as in melee (AD&D keeps the
-weapon's own rate). Mastery's and grand mastery's bonuses to hit and damage count for missiles too.
+with a chosen weapon spec, and rangers with theirs and every bow, at the specialist's rates of
+*Player's Option: Combat & Tactics* (the bow, sling, staff sling, javelin and darts) and *Thri-Kreen of
+Athas* (the chatkcha, a thri-kreen's own and anyone else's). A warrior's other missile weapons keep
+the weapon's own rate, as in AD&D. Mastery's and grand mastery's bonuses to hit and damage count for
+missiles too, and a grand master shoots once more a round (C&T).
 
 Every missile weapon throws or shoots **at least once a turn**, in both games. Wake of the Ravager
 rates its own darts (and its nets and throwing daggers) at half a throw a round, and the game threw
@@ -102,24 +102,38 @@ one round and two the next; — means none at that level.
 | grand mastery (a fighter's, from 9th level) | — | 3 | 7/2 |
 | a Battle Mage, Crusader or Mind Warrior, its chosen weapon spec (expertise, by its own class's level) | 3/2 | 2 | 5/2 |
 | a Battle Mage, Crusader or Mind Warrior, any other weapon | 1 | 1 | 1 |
-| **With a bow or darts** | | | |
+| **With a bow** | | | |
 | anyone who isn't a warrior (a Battle Mage, Crusader or Mind Warrior too) | 2 | 2 | 2 |
-| a warrior, a weapon spec it hasn't chosen | 2 | 3 | 4 |
-| a chosen weapon spec: specialized, mastery, or a ranger's expertise (a ranger's with every bow, a Seeker's only by choosing it) | 3 | 4 | 5 |
-| grand mastery (a fighter's, from 9th level) | — | 5 | 6 |
-| **With a sling, staff sling, chatkcha or javelin** | | | |
+| a warrior, a weapon spec it hasn't chosen | 2 | 2 | 2 |
+| a chosen weapon spec: specialized, mastery, or a ranger's expertise (a ranger's with every bow, a Seeker's only by choosing it) | 2 | 3 | 4 |
+| grand mastery (a fighter's, from 9th level) | — | 4 | 5 |
+| **With darts** | | | |
+| anyone who isn't a warrior (a Battle Mage, Crusader or Mind Warrior too) | 2 | 2 | 2 |
+| a warrior, a weapon spec it hasn't chosen | 2 | 2 | 2 |
+| a chosen weapon spec: specialized, mastery, or a ranger's expertise | 4 | 5 | 6 |
+| grand mastery (a fighter's, from 9th level) | — | 6 | 7 |
+| **With a sling, javelin or chatkcha (not a thri-kreen's)** | | | |
 | anyone who isn't a warrior (a Battle Mage, Crusader or Mind Warrior too) | 1 | 1 | 1 |
-| a warrior, a weapon spec it hasn't chosen | 1 | 3/2 | 2 |
+| a warrior, a weapon spec it hasn't chosen | 1 | 1 | 1 |
 | a chosen weapon spec: specialized, mastery, or a ranger's expertise | 3/2 | 2 | 5/2 |
 | grand mastery (a fighter's, from 9th level) | — | 3 | 7/2 |
-| a thri-kreen Mind Warrior, the chatkcha as its chosen weapon spec (by its fighter, gladiator or ranger level, if any) | 3/2 | 2 | 5/2 |
+| **With a staff sling** | | | |
+| anyone who isn't a warrior (a Battle Mage, Crusader or Mind Warrior too) | 1 | 1 | 1 |
+| a warrior, a weapon spec it hasn't chosen | 1 | 1 | 1 |
+| a chosen weapon spec: specialized, mastery, or a ranger's expertise | 1 | 3/2 | 2 |
+| grand mastery (a fighter's, from 9th level) | — | 5/2 | 3 |
+| **With a chatkcha, by a thri-kreen** | | | |
+| anyone who isn't a warrior (a Battle Mage, Crusader or Mind Warrior too) | 2 | 2 | 2 |
+| a warrior, a weapon spec it hasn't chosen | 2 | 2 | 2 |
+| a chosen weapon spec: specialized, mastery, or a ranger's expertise | 3 | 4 | 5 |
+| grand mastery (a fighter's, from 9th level) | — | 5 | 6 |
+| a thri-kreen Mind Warrior, the chatkcha as its chosen weapon spec (by its fighter, gladiator or ranger level, if any) | 3 | 4 | 5 |
 
-- The **javelin** and **darts** (Wake of the Ravager's) are in the table with the weapons that
-  share their rate: the javelin, 1 a round, with the sling (AD&D's specialist's rate for it, as
-  for its other thrown weapons), and darts, 2 a round, with the bow (AD&D's darts specialist throws
-  one more a round than the weapon's own).
-- A **thri-kreen** throws a chatkcha once more a round than the table says (2 instead of 1: AD&D's
-  2/1 for the thri-kreen's own weapon).
+- The rates are the specialist's table of *Player's Option: Combat & Tactics* (its "thrown dart" row for
+  Wake of the Ravager's darts, the javelin's and sling's alike) and *Thri-Kreen of Athas*' Table 3.1 for the
+  chatkcha: any thri-kreen throws 2 a round, AD&D's 2/1 for its own weapon. The bow's and staff sling's
+  first column is the weapon's own rate: C&T gives a specialist no more shots there, only its +1 to hit and
+  the damage.
 - With [two weapons](PLAYER-GUIDE.md#two-weapons), the off hand attacks once a round whatever the
   rate.
 - Past **13th level** (Wake of the Ravager's higher levels) one thing still moves a rate, and it
@@ -309,7 +323,7 @@ specs (the six that came from the sequel by its own weapons of them; the rest by
 | double spear | Double Spear |
 | trikal | Trikal |
 | javelin | Javelin (a specialist's rate of fire: 3/2 a round, 2 from 7th level, 5/2 from 13th) |
-| darts | both Darts (3 a round, 4 from 7th level, 5 from 13th) |
+| darts | both Darts (a specialist's rate of fire: 4 a round, 5 from 7th level, 6 from 13th) |
 | long sword | the Longswords, Flameblade, Magma blade |
 | the other fourteen | the sequel's weapons of that name (its Chatchka the chatkcha; it has no short sword of its own) |
 

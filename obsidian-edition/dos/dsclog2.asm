@@ -13754,16 +13754,19 @@ spec_digits times SPEC_COUNT + 1 db 0  ; (one past: SPEC_UNPACK clears four from
 ; MISSILE_RATE: AX (the attacks a round in halves: the weapon type's, +7, as the game has a missile's)
 ; made a specialist's rate of fire when greater, for skill DL (SPEC_EXPERT or above) with item type SI
 ; (its kind SPEC_KIND's), the sheet at ES:BX, by the warrior's level (the highest fighter, gladiator or
-; ranger level of the classes it has now: 1-6, 7-12, 13 on): DSCLOG's, the bow 3, 4, 5 a round, the
-; sling, staff sling and chatkcha 3/2, 2, 5/2, the javelin 3/2, 2, 5/2 and darts 3, 4, 5 (MISSILE_RAV,
-; kinds 21 and 22 after the staff sling's); a grand master one more; a kind not chosen (SPEC_PLAIN), from
-; 7th level, the specialist's a band lower. Others kept.
+; ranger level of the classes it has now: 1-6, 7-12, 13 on): DSCLOG's, Combat & Tactics' specialist
+; table, the bow 2, 3, 4 a round, the sling 3/2, 2, 5/2, the staff sling 1, 3/2, 2, the javelin 3/2, 2,
+; 5/2 and darts 4, 5, 6 (MISSILE_RAV, kinds 21 and 22 after the staff sling's); the chatkcha Thri-Kreen of
+; Athas' 3/2, 2, 5/2, a thri-kreen's 3, 4, 5 with OWN_THROWS (KREEN_AT); a grand master one more. A kind
+; not chosen (SPEC_PLAIN) keeps the weapon's own rate. Others kept.
 MISSILE_KIND equ 13             ; (the chatkcha's kind + 1; then the bow, the sling, the staff sling)
 MISSILE_RAV  equ 21             ; (the javelin's kind + 1; then the darts)
-missile_halves db 3, 4, 5, 6, 8, 10, 3, 4, 5, 3, 4, 5, 3, 4, 5, 6, 8, 10
+missile_halves db 3, 4, 5, 4, 6, 8, 3, 4, 5, 2, 3, 4, 3, 4, 5, 8, 10, 12
+KREEN_AT equ $ - missile_halves  ; (a thri-kreen's chatkcha: Thri-Kreen of Athas' 3, 4, 5 a round with OWN_THROWS)
+        db 4, 6, 8
 missile_rate:
         cmp dl, SPEC_PLAIN
-        jb .ret
+        jbe .ret                ; (a kind not chosen: the weapon's own rate, as AD&D)
         push cx
         push dx
         push si
@@ -13813,12 +13816,11 @@ missile_rate:
         cmp dl, 13
         jb .tier
         inc cx
-.tier:  mov si, sp
-        cmp byte [ss:si + 2], SPEC_PLAIN  ; (the skill: DX, pushed before SI)
+.tier:  cmp cx, 3               ; (the chatkcha, by a thri-kreen: KREEN_AT's rates)
+        jae .rate
+        cmp byte [es:bx + SH_RACE], WP_THRI_KREEN
         jne .rate
-        cmp dl, 7
-        jb .out                 ; (a kind not chosen before 7th level: the weapon's own rate)
-        dec cx                  ; (from 7th: a specialist's a band lower)
+        add cx, KREEN_AT
 .rate:  mov si, cx
         movzx cx, byte [cs:si + missile_halves]
         cmp cx, ax

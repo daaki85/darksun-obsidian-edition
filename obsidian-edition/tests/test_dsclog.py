@@ -2045,11 +2045,11 @@ class SpecializeTests(unittest.TestCase):
         bow's expertise any ranger's but a Seeker's."""
         ranger = dict(classes=(13, 0, 0), levels=(4, 0, 0))
         both = 4096 | game.RULE_KITS
-        # every ranger's bow expertise (3/1 at 4th level), not chosen; a Seeker's none (its bow plain),
-        # unless the bow is its chosen weapon spec (specialize.skill)
-        self.assertEqual(self.attack(2, 1, missile=True, chosen=(0,), rules=both, **ranger)[0], 6)
+        # every ranger's bow expertise (2/1 at 4th level, C&T's), not chosen; a Seeker's none (its bow
+        # plain), unless the bow is its chosen weapon spec (specialize.skill)
+        self.assertEqual(self.attack(2, 1, missile=True, chosen=(0,), rules=both, **ranger)[0], 4)
         self.assertEqual(self.attack(2, 1, missile=True, chosen=(0,), kit=3, rules=both, **ranger)[0], 2)
-        self.assertEqual(self.attack(2, 1, missile=True, chosen=(13,), kit=3, rules=both, **ranger)[0], 6)
+        self.assertEqual(self.attack(2, 1, missile=True, chosen=(13,), kit=3, rules=both, **ranger)[0], 4)
         from dsloader import specialize
         seeker = bytearray(game.SHEET_SIZE)
         seeker[0x14], seeker[0x21], seeker[0x24], seeker[0x43] = 1, 13, 4, 3
@@ -2066,37 +2066,39 @@ class SpecializeTests(unittest.TestCase):
 
     def test_missile_rate(self):
         """A missile weapon: the weapon's rate (the game's), or a specialist's when greater, by the
-        fighter's or gladiator's level (1-6, 7-12): AD&D's for the sling, a step above for the bow,
-        staff sling and chatkcha; a grand master one more, as in melee. As specialize.missile_attacks."""
+        fighter's or gladiator's level (1-6, 7-12, 13 on): Combat & Tactics' specialist table (the bow
+        2, 3, 4, the sling and javelin 3/2, 2, 5/2, the staff sling 1, 3/2, 2, darts 4, 5, 6), the
+        chatkcha Thri-Kreen of Athas' (3/2, 2, 5/2); a grand master one more; a kind not chosen the
+        weapon's own rate. As specialize.missile_attacks."""
         from dsloader import specialize
         BOW, SLING, STAFF_SLING, CHATKCHA = 1, 64, 0, 48
         JAVELIN, DARTS = game.JAVELIN_TYPE, game.DARTS_TYPE
-        cases = ((4, BOW, 13, (9, 0, 0), (4, 0, 0), (6, 14, 5, 8)),       # bow 3/1 at 1-6
-                 (4, BOW, 13, (9, 0, 0), (7, 0, 0), (8, 12, 6, 8)),       # 4/1 at 7 (and mastery)
-                 (4, BOW, 13, (9, 0, 0), (9, 0, 0), (10, 12, 6, 10)),     # grand mastery: one more
-                 (4, BOW, 13, (10, 0, 0), (8, 0, 0), (8, 14, 5, 8)),      # a gladiator
+        cases = ((4, BOW, 13, (9, 0, 0), (4, 0, 0), (4, 14, 5, 8)),       # bow 2/1 at 1-6 (the bow's own)
+                 (4, BOW, 13, (9, 0, 0), (7, 0, 0), (6, 12, 6, 8)),       # 3/1 at 7 (and mastery)
+                 (4, BOW, 13, (9, 0, 0), (9, 0, 0), (8, 12, 6, 10)),      # grand mastery: one more
+                 (4, BOW, 13, (10, 0, 0), (8, 0, 0), (6, 14, 5, 8)),      # a gladiator
                  (2, SLING, 14, (9, 0, 0), (2, 0, 0), (3, 14, 5, 8)),     # sling 3/2
                  (2, SLING, 14, (11, 9, 0), (3, 7, 0), (4, 12, 6, 8)),    # 2/1 by the fighter level
-                 (2, STAFF_SLING, 15, (9, 0, 0), (4, 0, 0), (3, 14, 5, 8)),   # staff sling 3/2 at 1-6
-                 (2, STAFF_SLING, 15, (9, 0, 0), (8, 0, 0), (4, 12, 6, 8)),   # 2/1 at 7-12
-                 (2, CHATKCHA, 12, (9, 0, 0), (7, 0, 0), (4, 12, 6, 8)),  # chatkcha, as the staff sling
+                 (2, STAFF_SLING, 15, (9, 0, 0), (4, 0, 0), (2, 14, 5, 8)),   # staff sling 1/1 at 1-6
+                 (2, STAFF_SLING, 15, (9, 0, 0), (8, 0, 0), (3, 12, 6, 8)),   # 3/2 at 7-12
+                 (2, CHATKCHA, 12, (9, 0, 0), (7, 0, 0), (4, 12, 6, 8)),  # chatkcha 2/1 at 7-12 (not a kreen)
                  (4, BOW, 0, (9, 0, 0), (6, 0, 0), (4, 15, 3, 8)),        # another kind: the game's
-                 (4, BOW, 0, (9, 0, 0), (8, 0, 0), (6, 15, 3, 8)),        # from 7th, a specialist's 1-6
-                 (2, CHATKCHA, 0, (10, 0, 0), (7, 0, 0), (3, 15, 3, 8)),  # a gladiator's chatkcha 3/2
-                 (4, BOW, 13, (13, 0, 0), (8, 0, 0), (8, 15, 3, 8)),      # a ranger's expertise: the rate
-                 (4, BOW, 0, (13, 0, 0), (4, 0, 0), (6, 15, 3, 8)),       # every ranger's bow, chosen or not
-                 (4, BOW, 0, (9, 14, 0), (8, 3, 0), (8, 15, 3, 8)),       # a fighter/ranger: the higher level
+                 (4, BOW, 0, (9, 0, 0), (8, 0, 0), (4, 15, 3, 8)),        # ... from 7th too (AD&D)
+                 (2, CHATKCHA, 0, (10, 0, 0), (7, 0, 0), (2, 15, 3, 8)),  # a gladiator's unchosen chatkcha
+                 (4, BOW, 13, (13, 0, 0), (8, 0, 0), (6, 15, 3, 8)),      # a ranger's expertise: the rate
+                 (4, BOW, 0, (13, 0, 0), (8, 0, 0), (6, 15, 3, 8)),       # every ranger's bow, chosen or not
+                 (4, BOW, 0, (9, 14, 0), (8, 3, 0), (6, 15, 3, 8)),       # a fighter/ranger: the higher level
                  (2, SLING, 0, (13, 0, 0), (6, 0, 0), (2, 15, 3, 8)),     # a ranger's unchosen sling: the game's
-                 (2, SLING, 0, (13, 0, 0), (8, 0, 0), (3, 15, 3, 8)),     # ... 3/2 from 7th
+                 (2, SLING, 0, (13, 0, 0), (8, 0, 0), (2, 15, 3, 8)),     # ... from 7th too
                  (2, SLING, 0, (11, 0, 0), (8, 0, 0), (2, 15, 3, 8)),     # not a warrior: the game's
                  (2, JAVELIN, 20, (9, 0, 0), (4, 0, 0), (3, 14, 5, 8)),   # the javelin 3/2 at 1-6
                  (2, JAVELIN, 20, (10, 0, 0), (8, 0, 0), (4, 14, 5, 8)),  # 2/1 at 7-12 (a gladiator)
                  (2, JAVELIN, 20, (9, 0, 0), (13, 0, 0), (7, 12, 6, 10)),  # 5/2 at 13, grand mastery one more
-                 (4, DARTS, 21, (9, 0, 0), (4, 0, 0), (6, 14, 5, 8)),     # darts 3/1 at 1-6 (the weapon's 2/1)
-                 (4, DARTS, 21, (10, 0, 0), (9, 0, 0), (8, 14, 5, 8)),    # 4/1 at 7-12 (a gladiator)
-                 (4, DARTS, 21, (9, 0, 0), (9, 0, 0), (10, 12, 6, 10)),   # a fighter's grand mastery: one more
+                 (4, DARTS, 21, (9, 0, 0), (4, 0, 0), (8, 14, 5, 8)),     # darts 4/1 at 1-6
+                 (4, DARTS, 21, (10, 0, 0), (9, 0, 0), (10, 14, 5, 8)),   # 5/1 at 7-12 (a gladiator)
+                 (4, DARTS, 21, (9, 0, 0), (9, 0, 0), (12, 12, 6, 10)),   # a fighter's grand mastery: one more
                  (4, DARTS, 0, (9, 0, 0), (6, 0, 0), (4, 15, 3, 8)),      # another kind: the weapon's
-                 (4, DARTS, 0, (9, 0, 0), (8, 0, 0), (6, 15, 3, 8)),      # from 7th, a specialist's 1-6
+                 (4, DARTS, 0, (9, 0, 0), (8, 0, 0), (4, 15, 3, 8)),      # ... from 7th too
                  (2, JAVELIN, 20, (11, 0, 0), (8, 0, 0), (2, 15, 3, 8)))  # not a warrior: the weapon's
         for halves, weapon, kind, classes, levels, want in cases:
             with self.subTest(weapon=weapon, classes=classes, levels=levels):
@@ -2114,16 +2116,16 @@ class SpecializeTests(unittest.TestCase):
         both, kits_on = 4096 | game.RULE_KITS, game.RULE_KITS
         for rules, weapon, kit, chosen, race, want in (
                 (both, CHATKCHA, kits.OWN_BIT, (), 8, 4), (kits_on, CHATKCHA, kits.OWN_BIT, (), 8, 4),
-                (both, CHATKCHA, kits.OWN_BIT, (12,), 8, 5), (both, SLING, kits.OWN_BIT, (), 8, 2),
+                (both, CHATKCHA, kits.OWN_BIT, (12,), 8, 6), (both, SLING, kits.OWN_BIT, (), 8, 2),
                 (both, CHATKCHA, 0, (), 8, 4), (4096, CHATKCHA, kits.OWN_BIT, (), 8, 4), (0, CHATKCHA, 0, (), 8, 4),
                 (both, CHATKCHA, 0, (), 1, 2)):
             with self.subTest(rules=rules, weapon=weapon, kit=kit, chosen=chosen, race=race):
                 self.assertEqual(self.attack(2, weapon, chosen=chosen, classes=(9, 7, 12), levels=(2, 2, 2),
                                              missile=True, race=race, kit=kit, rules=rules)[0], want)
         # (a human ranger turned preserver: no bow expertise until the preserver level passes the ranger's)
-        self.assertEqual(self.attack(4, BOW, chosen=(0,), classes=(11, 13, 0), levels=(3, 5, 0), missile=True,
+        self.assertEqual(self.attack(4, BOW, chosen=(0,), classes=(11, 13, 0), levels=(6, 7, 0), missile=True,
                                      race=1), (4, 15, 3, 8))
-        self.assertEqual(self.attack(4, BOW, chosen=(0,), classes=(11, 13, 0), levels=(6, 5, 0), missile=True,
+        self.assertEqual(self.attack(4, BOW, chosen=(0,), classes=(11, 13, 0), levels=(8, 7, 0), missile=True,
                                      race=1), (6, 15, 3, 8))
 
     def test_dual_class(self):

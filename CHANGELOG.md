@@ -63,12 +63,21 @@ Obsidian Edition 2.20.0 ([release notes](release-notes/v2.20.0.md)).
 
 **Docs: the release made level** (this pull request). The release's own work (branch
 `claude/release-2-20-0-prep`): the version is 2.20.0 in `dsloader`, the patch notes and the front page, and the
-release notes, the patch notes and this changelog are level with every pull request merged up to #474. **Docs:** the
+release notes, the patch notes and this changelog are level with every pull request merged up to #476. **Docs:** the
 release notes gain the sequel's added items and their carriers (#445, #447, #450), its items' names (#452), its timers
 on the game clock (#449), the logos skipped by a click (#434), the Chitinward (#454), the rangers' rest cures (#459)
 and the manual's new pages (#460, #461, #462); the patch notes gain the Chitinward, the sequel's Ring and Cloak of
 Protection and Robe +3, its items' names and its Ioun Stone; the lines below for the pull requests that came without
 one.
+
+**Changed: missile weapons shoot at the books' rates, in both games** (branch `claude/missile-rates-books`; the
+user's rule, 2026-11-30: "they shouldn't be off"). A specialist's rate of fire is Player's Option: Combat & Tactics'
+(the bow 2, 3, 4 a round by 1-6, 7-12 and 13+, was 3, 4, 5; the staff sling 1, 3/2, 2, was 3/2, 2, 5/2; darts 4,
+5, 6, was 3, 4, 5; the sling and javelin as before) and Thri-Kreen of Athas' for the chatkcha (anyone else's 3/2,
+2, 5/2 as before; a thri-kreen's 3, 4, 5, was 5/2, 3, 7/2: DSCLOG's and DSCLOG2's `KREEN_AT`). A warrior's missile
+weapon of a kind not chosen keeps the weapon's own rate, as AD&D (from 7th level it shot a band behind a
+specialist). A grand master still shoots once more a round (C&T). The Loader's figures follow
+(`specialize.MISSILE_RATES`, `KREEN_RATES`). Both helpers change, so Dark Sun Recompiled needs its usual converge.
 
 **Changed: every missile weapon throws or shoots at least once a turn, in both games** (#472, branch
 `claude/missile-shots-label`; the user's rule, 2026-11-30). The sequel rates darts, the net, the throwing dagger and

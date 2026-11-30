@@ -910,16 +910,27 @@ class AttacksTableTests(unittest.TestCase):
     def test_the_page(self):
         sp = specialize
         sections = self.table()
-        self.assertEqual(list(sections), ["In melee", "With a bow or darts",
-                                          "With a sling, staff sling, chatkcha or javelin"])
+        self.assertEqual(list(sections), ["In melee", "With a bow", "With darts",
+                                          "With a sling, javelin or chatkcha (not a thri-kreen's)",
+                                          "With a staff sling", "With a chatkcha, by a thri-kreen"])
         kind = lambda t: sp.spec_kind_of(t)
         fighter = lambda t: (lambda lv: sheet((kind(t),), levels=(lv, 0, 0)))                     # its one kind
         gladiator = lambda t: (lambda lv: sheet((kind(t),), classes=(10, 0, 0), levels=(lv, 0, 0)))
         ranger = lambda t: (lambda lv: sheet((kind(t),), classes=(13, 0, 0), levels=(lv, 0, 0)))
         cleric = lambda lv: sheet((), classes=(1, 0, 0), levels=(lv, 0, 0))
-        missiles = {"With a bow or darts": ((self.BOW, 4), (game.DARTS_TYPE, 4)),
-                    "With a sling, staff sling, chatkcha or javelin":
-                        ((self.SLING, 2), (self.STAFF_SLING, 2), (self.CHATKCHA, 2), (game.JAVELIN_TYPE, 2))}
+        missiles = {"With a bow": ((self.BOW, 4, False),), "With darts": ((game.DARTS_TYPE, 4, False),),
+                    "With a sling, javelin or chatkcha (not a thri-kreen's)":
+                        ((self.SLING, 2, False), (self.CHATKCHA, 2, False), (game.JAVELIN_TYPE, 2, False)),
+                    "With a staff sling": ((self.STAFF_SLING, 2, False),),
+                    "With a chatkcha, by a thri-kreen": ((self.CHATKCHA, 2, True),)}
+        from dsloader import kits
+
+        def kreened(s, yes):  # (a thri-kreen's sheet; its own throw more: game.py's, DSCLOG's OWN_THROWS)
+            if not yes:
+                return s
+            s = bytearray(s)
+            s[game.SHEET_RACE] = game.THRI_KREEN
+            return bytes(s)
         # melee: the long sword chosen, the axe not
         rows = sections["In melee"]
         self.assertEqual(self.row(rows, "anyone who isn't a warrior"),
@@ -936,8 +947,9 @@ class AttacksTableTests(unittest.TestCase):
         # the missile weapons: each of a section's at the row's rate
         for section, weapons in missiles.items():
             rows = sections[section]
-            for t, own in weapons:
-                shot = lambda who, lv: sp.missile_attacks(own, sp.skill(who, t), t, who)
+            for t, own, kreen in weapons:
+                shot = lambda who, lv: sp.missile_attacks(own, sp.skill(kreened(who, kreen), t), t,
+                                                          kreened(who, kreen)) + kits.OWN_THROWS_MORE * kreen
                 with self.subTest(section=section, weapon=t):
                     self.assertEqual(self.row(rows, "anyone who isn't a warrior"),
                                      self.cells(lambda lv: shot(cleric(lv), lv)))
@@ -949,7 +961,7 @@ class AttacksTableTests(unittest.TestCase):
                     self.assertEqual(self.row(rows, "grand mastery"),
                                      self.cells(lambda lv: shot(fighter(t)(lv), lv), grand=True))
         # every ranger's bow, chosen or not (the bow section's row says so)
-        self.assertEqual(self.row(sections["With a bow or darts"], "a chosen weapon spec"), self.cells(
+        self.assertEqual(self.row(sections["With a bow"], "a chosen weapon spec"), self.cells(
             lambda lv: sp.missile_attacks(4, sp.skill(ranger(self.LONG_SWORD)(lv), self.BOW), self.BOW,
                                           ranger(self.LONG_SWORD)(lv))))
 
@@ -974,8 +986,8 @@ class AttacksTableTests(unittest.TestCase):
                                      self.cells(lambda lv: self.melee(kitted(lv), self.LONG_SWORD, lv)))
                     self.assertEqual(self.row(rows, "a Battle Mage, Crusader or Mind Warrior, any other"),
                                      self.cells(lambda lv: self.melee(kitted(lv), self.AXE, lv)))
-                    for section, t, own in (("With a bow or darts", self.BOW, 4),
-                                            ("With a sling, staff sling, chatkcha or javelin", self.SLING, 2)):
+                    for section, t, own in (("With a bow", self.BOW, 4),
+                                            ("With a sling, javelin or chatkcha (not a thri-kreen's)", self.SLING, 2)):
                         self.assertIn("a Battle Mage, Crusader or Mind Warrior too", "".join(sections[section]))
                         self.assertEqual(self.row(sections[section], "anyone who isn't a warrior"), self.cells(
                             lambda lv: sp.missile_attacks(own, sp.skill(kitted(lv), t), t, kitted(lv))))
@@ -985,8 +997,9 @@ class AttacksTableTests(unittest.TestCase):
                                     levels=(lv, lv if ranger else 0, 0)))
                 s[game.SHEET_RACE], s[0x43] = game.THRI_KREEN, 2
                 return bytes(s)
-            throw = lambda s: sp.missile_attacks(2, sp.skill(s, self.CHATKCHA), self.CHATKCHA, s)
-            row = self.row(sections["With a sling, staff sling, chatkcha or javelin"], "a thri-kreen Mind Warrior")
+            from dsloader import kits
+            throw = lambda s: sp.missile_attacks(2, sp.skill(s, self.CHATKCHA), self.CHATKCHA, s) + kits.OWN_THROWS_MORE
+            row = self.row(sections["With a chatkcha, by a thri-kreen"], "a thri-kreen Mind Warrior")
             self.assertEqual(sp.skill(kreen(3, False), self.CHATKCHA), sp.EXPERT)
             self.assertEqual(row, self.cells(lambda lv: throw(kreen(lv, True))))
             self.assertEqual([self.text(throw(kreen(lv, False))) for lv in (1, 7, 13, 30)], [row[0]] * 4)
