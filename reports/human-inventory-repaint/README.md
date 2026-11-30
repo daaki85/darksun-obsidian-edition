@@ -4,4 +4,6 @@ The [roster](roster/) contains eight single-class portraits per human figure. Th
 
 [Compare the new humans with the half-elves at 2×](preview.png) · [View both games’ Loader output at native size](game-size.png)
 
-Both heads are repainted, including the uncovered faces and hair. For an individual import, use `--repaint-head` for every class. For a batch import, turn off the human stock-head rule in `import-roster` for this set. The native-size sheet was rendered from a temporary import of these files with the head box disabled. In-game review and installation follow separately.
+Both heads are repainted, including the uncovered faces and hair. For an individual import, use `--repaint-head` for every class. For a batch import, turn off the human stock-head rule in `import-roster` for this set. The native-size sheet was rendered from a temporary import of these files with the head box disabled. The DOSBox captures below show the same temporary import running on both inventory screens.
+
+[Shattered Lands inventory captures](dosbox/shattered-lands.png) · [Wake of the Ravager inventory captures](dosbox/wake-of-the-ravager.png) · [Full inventory screens by class](dosbox/)
