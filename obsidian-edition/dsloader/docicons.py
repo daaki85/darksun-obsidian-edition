@@ -76,7 +76,9 @@ RAV_ICONS: Dict[str, int] = {
     "wotr-bow-of-accuracy": 760, "wotr-arrows-plus1": 730, "wotr-arrows-plus2": 746, "wotr-arrows-plus3": 761,
     "wotr-arrow-of-harm": 30024, "wotr-arrow-of-binding": 30025,
     # armour and worn items
-    "wotr-promeres-armor": 802, "wotr-scale-armor-plus1": 852, "wotr-leather-armor-plus3": 853,
+    "wotr-promeres-armor": 802, "wotr-promeres-arms": 804, "wotr-promeres-legs": 803,
+    "wotr-scale-armor-plus1": 852, "wotr-scale-arms-plus1": 850, "wotr-scale-legs-plus1": 851,
+    "wotr-leather-armor-plus3": 853,
     "wotr-shield-plus1": 842, "wotr-shield-plus3": 843, "wotr-helm-plus1": 831, "wotr-helm-plus3": 805,
     "wotr-helm-of-domination": 30021, "wotr-helm-gaze-reflection": 837, "wotr-bracers-plus1": 30007,
     "wotr-bracers-plus3": 30008, "wotr-belt": 836, "wotr-boots": 1603, "wotr-stalker-cloak": 30011,

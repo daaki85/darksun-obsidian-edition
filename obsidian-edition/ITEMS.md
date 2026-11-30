@@ -22,8 +22,10 @@ sequel's and the mod's in it; last, each item's chance [against acid](#items-aga
   [Bracers of Defense](#bracers-of-defense), [robes](#robes), [icons and names](#icons-and-names),
   [Alagorn's stories](#alagorns-stories), [Pehtucl's chest](#pehtucls-chest)
 - [Wake of the Ravager's items](#wake-of-the-ravagers-items): [magic weapons](#magic-weapons-in-the-sequel),
-  [missile weapons](#missile-weapons-and-ammunition-in-the-sequel), [by weapon spec](#by-weapon-spec-in-the-sequel), [armour and worn
-  items](#armour-and-worn-items-in-the-sequel), [held items](#held-or-used-from-the-pack-in-the-sequel),
+  [missile weapons](#missile-weapons-and-ammunition-in-the-sequel), [by weapon spec](#by-weapon-spec-in-the-sequel),
+  [body armour](#body-armour-in-the-sequel), [arm and leg armour](#arm-and-leg-armour-in-the-sequel),
+  [head](#head-in-the-sequel), [shields and gloves](#shields-and-gloves-in-the-sequel), [other worn
+  items](#other-worn-items-in-the-sequel), [held items](#held-or-used-from-the-pack-in-the-sequel),
   [scrolls and the like](#scrolls-spellbooks-bracelets-potions-and-fruit-in-the-sequel), [plain weapons and
   armour](#plain-weapons-and-armour-in-the-sequel), [Shattered Lands' items in the
   sequel](#shattered-lands-items-in-the-sequel)
@@ -617,7 +619,7 @@ the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the 
 | ![](docs/items/wotr-arrows-plus3.png) | Wooden | Arrows +3 | +3 | sold by **Sureshot**; on two bodies in the crypt; lying in the Jann's camp and three times in Under Tyr |
 | ![](docs/items/wotr-arrow-of-harm.png) | Wooden | Arrow of Harm | Harm | carried by **Surrakina** in El's temple (the mod: no one had it) |
 | ![](docs/items/wotr-arrow-of-binding.png) | Wooden | Arrow of Binding | Thorns of Binding | sold by **Sureshot** in Humbleton forest (the mod: no one had it) |
-| ![](docs/items/wotr-net-plus1.png) | — | Net +1 | +1, no damage but its +1; a hit casts Hold Person (a saving throw allowed). Readied in the bow's place and thrown, never at a foe right beside; not used up | carried by **Helmine** (two), whom the party frees from the air drakes' nest in the Clouds: the mod has her give one with the Stalkercloak (in the game she kept both, so no player had one) |
+| ![](docs/items/wotr-net-plus1.png) | none | Net +1 | +1, no damage but its +1; a hit casts Hold Person (a saving throw allowed). Readied in the bow's place and thrown, never at a foe right beside; not used up | carried by **Helmine** (two), whom the party frees from the air drakes' nest in the Clouds: the mod has her give one with the Stalkercloak (in the game she kept both, so no player had one) |
 | ***[Staff Sling +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** and ***+2*** | Leather | | +1, +2 | the mod's: the ranged weapons' stall in Tyr, and **Sureshot** |
 
 ### By weapon spec in the sequel
@@ -651,33 +653,59 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 | Javelin | Obsidian Javelin +2, Javelin Lightning |
 | Darts | Darts +1 |
 
-### Armour and worn items in the sequel
+### Body armour in the sequel
 
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/wotr-promeres-armor.png) | Metal | Promere's Armor | +3 a piece (chest, arms and legs), each slowing its wearer while worn: movement 3 less for the chest, 2 less each for the arms and legs (a human's 12 is 5 in all three; the Boots win back 6). The leg piece is named "Chain Armor" in the game's data | the chest north-east of the earth drakes in the Underdark *(story)* |
-| ![](docs/items/wotr-scale-armor-plus1.png) | Metal | Scale Armor +1 | +1 a piece (chest, arms and legs; chain armour's type); the chest piece STR +1 while worn. The arm and leg pieces carry CON +0, which changes nothing | carried by **Tantris**, the yuan-ti's leader in El's temple (the mod: no one had them) |
+| ![](docs/items/wotr-promeres-armor.png) | Metal | Promere's Armor | +3, slowing its wearer while worn: movement 3 less (a human's 12 is 5 with its [arm and leg pieces](#arm-and-leg-armour-in-the-sequel) on too; the Boots win back 6) | the chest north-east of the earth drakes in the Underdark, with its arm and leg pieces *(story)* |
+| ![](docs/items/wotr-scale-armor-plus1.png) | Metal | Scale Armor +1 | +1 (chain armour's type), STR +1 while worn | carried by **Tantris**, the yuan-ti's leader in El's temple, with its arm and leg pieces (the mod: no one had them) |
 | ![](docs/items/wotr-leather-armor-plus3.png) | Leather | Armor +3 | +3 (another +3, with Free Action, and a +1 with Resist Cold) | the plain one the silt giants' (the clue book's Leathers +3 of the Silt Sea Islands) *(story)*; the one of Free Action on the dead team from Urik in the Crypt (the mod: no one had it); the +1 only with a party from Shattered Lands, its Drake Armor |
-| ![](docs/items/wotr-shield-plus1.png) | Leather | Shield +1 | +1 (another with Resist Fire) | carried by **Ptar** in Humbleton forest, a **Draxan** in the volcano's third level; on the body by the fire ring in Kalak's pyramid; the Jann Sultan's treasure room *(story)* |
-| ![](docs/items/wotr-shield-plus3.png) | Leather | Shield +3 | +3 | carried by **Senturnis**, leader of the yuan-ti hunting party in the yuan-ti tunnels (the mod: no one had it) |
+
+### Arm and leg armour in the sequel
+
+| Icon | Slot | Material | Item | Bonus / power | Where |
+|---|---|---|---|---|---|
+| ![](docs/items/wotr-promeres-arms.png) | Arms | Metal | Promere's Armor | +3, movement 2 less while worn | with the [chest piece](#body-armour-in-the-sequel): north-east of the earth drakes in the Underdark *(story)* |
+| ![](docs/items/wotr-scale-arms-plus1.png) | Arms | Metal | Scale Armor +1 | +1 (chain armour's type); it carries CON +0, which changes nothing | carried by **Tantris** in El's temple, with the [chest piece](#body-armour-in-the-sequel) (the mod: no one had them) |
+| ![](docs/items/wotr-promeres-legs.png) | Legs | Metal | Promere's Armor ("Chain Armor" in the game's data) | +3, movement 2 less while worn | with the [chest piece](#body-armour-in-the-sequel): north-east of the earth drakes in the Underdark *(story)* |
+| ![](docs/items/wotr-scale-legs-plus1.png) | Legs | Metal | Scale Armor +1 | +1 (chain armour's type); it carries CON +0, which changes nothing | carried by **Tantris** in El's temple, with the [chest piece](#body-armour-in-the-sequel) (the mod: no one had them) |
+
+### Head in the sequel
+
+| Icon | Material | Item | Bonus / power | Where |
+|---|---|---|---|---|
 | ![](docs/items/wotr-helm-plus1.png) | Leather | Helm +1 | +1 (another +1 with STR +1 while worn) | carried by **Helmine** in the Clouds |
 | ![](docs/items/wotr-helm-plus3.png) | Leather | Helm +3 | +3 | in the air drakes' nest in the Clouds, beside the Lyre of the Winds (the clue book's place; the mod: no script dropped it) *(story)* |
 | ![](docs/items/wotr-helm-of-domination.png) | Metal | Helm of Domination | Dominate, cast from the USE screen (12 charges) | carried by **Fermin** in the volcano |
 | ![](docs/items/wotr-helm-gaze-reflection.png) | Metal | Helm | Gaze Reflection on its wearer while worn | only with a party from Shattered Lands: its Helm of Contemplation |
-| ![](docs/items/wotr-bracers.png) | — | ***Bracers of Defense*** AC 9 (the sequel's plain Bracer) | AC 9 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by the **Runner** in the yuan-ti tunnels, **VA Members** and a **Guard**; the Armorer and a Salesperson sell the AC 8 pair in its place |
-| ![](docs/items/wotr-bracers-plus1.png) | — | ***Bracers of Defense*** AC 4 (the sequel's Bracers +1) | AC 4 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Fermin** in the volcano and **Matthias** at the Veiled Alliance's headquarters |
-| ![](docs/items/wotr-bracers-plus3.png) | — | ***Bracers of Defense*** AC 2 (the sequel's Bracers +3) | AC 2 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Raenika** in Kalak's pyramid; in the Underdark's chest past the Elder Brain, with the rod of Magic Missile *(story)* |
+| ![](docs/items/bone-helm.png) | Bone | ***Bone Helm*** | AC 1 | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): sold by the armourers |
+| ![](docs/items/wotr-circlet-of-clarity.png) | none (not armour) | Circlet of Clarity | Synaptic Static; worn on the head, not armour | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |
+
+### Shields and gloves in the sequel
+
+Worn in a hand, as in Shattered Lands.
+
+| Icon | Material | Item | Bonus / power | Where |
+|---|---|---|---|---|
+| ![](docs/items/wotr-shield-plus1.png) | Leather | Shield +1 | +1 (another with Resist Fire) | carried by **Ptar** in Humbleton forest, a **Draxan** in the volcano's third level; on the body by the fire ring in Kalak's pyramid; the Jann Sultan's treasure room *(story)* |
+| ![](docs/items/wotr-shield-plus3.png) | Leather | Shield +3 | +3 | carried by **Senturnis**, leader of the yuan-ti hunting party in the yuan-ti tunnels (the mod: no one had it) |
 | ![](docs/items/wotr-gloves-plus3.png) | Leather | Gloves +3 | +3; held in a hand, +10 to climbing walls (the mod's) | **Elovan**'s work in the volcano's temple, from the drake claws *(story)* |
-| ![](docs/items/wotr-belt.png) | — | Belt | STR at least 24 while worn (as Shattered Lands' Belt of Might) | only with a party from Shattered Lands: its Belt of Might |
-| ![](docs/items/wotr-boots.png) | — | Boots | movement +6 while worn (a human's 12 is 18; the clue book's Ranger Boots); +20 to moving silently, where other boots add 10 (the mod's) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
-| ![](docs/items/wotr-stalker-cloak.png) | — | Stalkercloak | Invisibility on its wearer while worn | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
-| ![](docs/items/wotr-scarab.png) | — | Amulet +1 | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
-| ![](docs/items/wotr-fire-ruby.png) | — | Fire Ruby | +1, Protection from Fire on its wearer while worn | the volcano: the story's key to its core *(story)* |
-| ![](docs/items/wotr-ioun-stone.png) | — | Ioun Stone | two: one CON +1 while worn; the other WIS +1 while worn (the game's power was movement +0, which changed nothing; the mod's is the AD&D incandescent blue stone's) | the CON +1 one on the dead team from Urik in the Crypt, the WIS +1 one on Tantris, the yuan-ti's leader (the mod: no one had either) |
-| ![](docs/items/wotr-circlet-of-clarity.png) | — | Circlet of Clarity | Synaptic Static | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |
-| ![](docs/items/wotr-ring.png) | — | Ring | STR +1 while worn (the clue book's Ring of Strength). Four more Rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)): CON +3, WIS +2, DEX +3 and Protection from Normal Missiles | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
-| ***[Bone Helm](RAVAGER.md#the-mods-gear-in-the-sequel)*** | Bone | | AC 1 | the mod's: sold by the armourers |
-| ***[Bracers of Defense](RAVAGER.md#the-mods-gear-in-the-sequel)*** AC 8 | — | | AC 8 with no armour worn: [Bracers of Defense](#bracers-of-defense) | the mod's: sold by the Armorer and a Salesperson, in place of their plain pair |
+
+### Other worn items in the sequel
+
+| Icon | Slot | Item | Bonus / power | Where |
+|---|---|---|---|---|
+| ![](docs/items/wotr-ioun-stone.png) | Head | Ioun Stone | two: one CON +1 while worn; the other WIS +1 while worn (the game's power was movement +0, which changed nothing; the mod's is the AD&D incandescent blue stone's) | the CON +1 one on the dead team from Urik in the Crypt, the WIS +1 one on Tantris, the yuan-ti's leader (the mod: no one had either) |
+| ![](docs/items/wotr-bracers.png) | Arms | ***Bracers of Defense*** AC 9 (the sequel's plain Bracer) | AC 9 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by the **Runner** in the yuan-ti tunnels, **VA Members** and a **Guard**; the Armorer and a Salesperson sell the AC 8 pair in its place |
+| ![](docs/items/bracers-of-defense-ac-8.png) | Arms | ***Bracers of Defense*** AC 8 | AC 8 with no armour worn: [Bracers of Defense](#bracers-of-defense) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): sold by the Armorer and a Salesperson, in place of their plain pair |
+| ![](docs/items/wotr-bracers-plus1.png) | Arms | ***Bracers of Defense*** AC 4 (the sequel's Bracers +1) | AC 4 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Fermin** in the volcano and **Matthias** at the Veiled Alliance's headquarters |
+| ![](docs/items/wotr-bracers-plus3.png) | Arms | ***Bracers of Defense*** AC 2 (the sequel's Bracers +3) | AC 2 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by **Raenika** in Kalak's pyramid; in the Underdark's chest past the Elder Brain, with the rod of Magic Missile *(story)* |
+| ![](docs/items/wotr-belt.png) | Waist | Belt | STR at least 24 while worn (as Shattered Lands' Belt of Might) | only with a party from Shattered Lands: its Belt of Might |
+| ![](docs/items/wotr-boots.png) | Feet | Boots | movement +6 while worn (a human's 12 is 18; the clue book's Ranger Boots); +20 to moving silently, where other boots add 10 (the mod's) | under the middle barrel in the tunnel north-east of Ptar's cave, Humbleton forest *(story)* |
+| ![](docs/items/wotr-stalker-cloak.png) | Cloak | Stalkercloak | Invisibility on its wearer while worn | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
+| ![](docs/items/wotr-scarab.png) | Neck | Amulet +1 | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
+| ![](docs/items/wotr-fire-ruby.png) | Neck | Fire Ruby | +1, Protection from Fire on its wearer while worn | the volcano: the story's key to its core *(story)* |
+| ![](docs/items/wotr-ring.png) | Finger | Ring | STR +1 while worn (the clue book's Ring of Strength). Four more Rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)): CON +3, WIS +2, DEX +3 and Protection from Normal Missiles | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
 
 ### Held, or used from the pack, in the sequel
 
