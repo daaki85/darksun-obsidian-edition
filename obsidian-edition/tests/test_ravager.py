@@ -1201,6 +1201,26 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(ops[-1], (0x64, [("n", 0x41C)]))  # (back to the view's unfreeze)
         self.assertEqual(fixed[0x411], 0x64)
 
+    def test_charm_drops(self):
+        """Kalaobuta's leaving handler (GPL 133) takes her Pebble to Boulder book and Toothed Club +2 from her and
+        leaves each where she stood, before the game's own test of the note's flag (350) and its IF."""
+        own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        from dsloader import gpl as gplmod, scriptfixes
+        _, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        code = own[("GPL ", 133)]
+        self.assertEqual(code[0x2C0:0x2C6], bytes.fromhex("279101220355"))  # (the case: -290, Kalaobuta)
+        fixed = scriptfixes.repaired(133, code, [r for r in ravscripts.SCRIPT_DETOURS if r.script == 133],
+                                     ravscripts.SEQUEL_LONGEST)
+        ops = [(o.code, o.args) for o in gplmod.decode(fixed, types) if o.at > len(code)]
+        her, square = ("var", 137, 38), [("var", 137, 33), ("var", 137, 34)]
+        for item in ravscripts.KALAOBUTA_DROPS:
+            take = f"code=92, args={[('n', 1), ('n', item), her, ('n', 9999)]!r}"
+            self.assertTrue(any(c == 0x18 and take in repr(args) for c, args in ops))
+            self.assertIn((0x25, [("n", item), ("n", 1), *square, ("n", 6), ("n", 0)]), ops)
+        self.assertEqual(ops[-3:-1], [(0x18, [("expr", [("var", 141, 350), "==", ("n", 0)])]), (0x3E, [("n", 0x354)])])
+        self.assertEqual(ops[-1], (0x64, [("n", 0x2F4)]))
+        self.assertEqual(fixed[0x2EA], 0x64)
+
     def test_walkthrough_program_fixes(self):
         """The damage routine's halving branches as Shattered Lands' does (jnz: a spell all of the kinds
         guarded against), and the pop-up's discipline of a power takes power 0 as the program's other copy
