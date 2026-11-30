@@ -339,8 +339,10 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   DS:14D7h in play, set by the scripts' request 33), so a save copied into another slot can load with another
   view (`ravload.sh` copies into SAVE01 with the save's own CHARSAVE). A slot whose LOAD button stays grey loads
   with Return (2026-11-30, logs/2026-11-30-ravager-kalaobuta-reload.md).
-  **Items on the floor**: a look click on one picks it up onto the pointer; a look on a body's pile opens it
-  (2026-11-30, logs/2026-11-30-ravager-kalaobuta-charm.md).
+  **Items on the floor**: a look click on one picks it up onto the pointer (mode 3); a click on the leader then
+  puts it in the leader's pack. A look on a body's pile opens it. Each item on the floor is a dynamic thing of
+  kind 1 (the things table at (load+3F49h):0C33h, 3 bytes: kind, first item; its place in the DS:67BBh record
+  +3, +5) (2026-11-30, logs/2026-11-30-ravager-kalaobuta-charm.md).
 - **Walking**: the **arrow keys** (not the keypad's) walk the leader a step (16 px) a press and the view
   follows; clicks with the arrow walk too but only on screen, and are barred near its edges or on
   walls. Out of a fight only the leader is on the map (its object, 2 for Thy'rokh as leader); world
