@@ -45,3 +45,7 @@ The sheet shows the stock PORT, the existing area average and the painted face a
 ![Kael, Uhubito and Legcrusher in game](img/2026-11-30-talk-faces/talk-boxes.png)
 
 The route stayed in Tyr and at the saved fountain encounter.
+
+## Reverted (2026-11-30)
+
+Daaki compared Kael's painting with the Loader's shrink at game size and found the shrink better, so the painted face was taken out again: every sequel face is the shrink.

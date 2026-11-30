@@ -29,10 +29,7 @@ the face in its frame at (252, 11), SELL under it, MORE alone at the bottom.
 The frame is the sequel's own art (Shattered Lands' drawing enlarged), so Shattered Lands' interface
 (ravui) on or off it looks the same. SKIP ("small_portraits", RAV_SKIP's control) leaves all of it out."""
 
-from pathlib import Path
 import struct
-from zipfile import ZipFile
-import zlib
 from typing import List, Optional, Sequence, Tuple
 
 from . import art, gff
@@ -155,41 +152,11 @@ def smaller(rows: Rows, x0: int, y0: int, side: int, palette: Optional[Sequence[
     return out
 
 
-ARCHIVE = Path(__file__).with_name("ravager-talk-faces.zip")
-
-
-def painted_faces():
-    """Read the bundled 8-bit indexed PNGs. Store unfiltered rows so the Loader needs only zlib."""
-    faces = {}
-    with ZipFile(ARCHIVE) as archive:
-        for name in archive.namelist():
-            png = archive.read(name)
-            header = struct.pack(">IIBBBBB", FACE, FACE, 8, 3, 0, 0, 0)
-            if png[:16] != b"\x89PNG\r\n\x1a\n\0\0\0\rIHDR" or png[16:29] != header:
-                raise ValueError(f"Invalid portrait header in {name}")
-            at = 8
-            compressed = bytearray()
-            while at < len(png):
-                length, kind = struct.unpack_from(">I4s", png, at)
-                if kind == b"IDAT":
-                    compressed.extend(png[at + 8:at + 8 + length])
-                at += length + 12
-            raw = zlib.decompress(compressed)
-            stride = FACE + 1
-            if len(raw) != FACE * stride or any(raw[::stride]):
-                raise ValueError(f"Expected unfiltered portrait rows in {name}")
-            faces[int(Path(name).stem)] = [list(raw[y + 1:y + stride]) for y in range(0, len(raw), stride)]
-    return faces
-
-
-def portrait(chunk: bytes, border: Optional[Rows] = None, palette=None, face=None) -> bytes:
-    """Compose a painted or reduced face inside this speaker's own frame."""
+def portrait(chunk: bytes, border: Rows, palette=None) -> bytes:
+    """A sequel PORT chunk made Shattered Lands' size: BORDER (`frame`) round its face made FACE square."""
     rows = _rows(chunk)
-    if border is None:
-        border = frame(rows)
-    if face is None:
-        x0, y0, side, _ = _hole(rows)
-        face = smaller(rows, x0, y0, side, palette)
+    x0, y0, side, _ = _hole(rows)
+    face = smaller(rows, x0, y0, side, palette)
     out = [list(r) for r in border]
     for y in range(FACE):
         out[TOP + y][LEFT:LEFT + FACE] = face[y]
@@ -202,18 +169,20 @@ def _sized(chunk: bytes) -> Tuple[int, int]:
 
 
 def script_chunks(scripts: gff.Chunks, palette=None) -> gff.Chunks:
-    """Make each sequel PORT with its own frame, using the shrink for any unpainted ID."""
+    """GPLDATA.GFF's PORT chunks made smaller (`portrait`), the frame the first face's (PORT 1, else the
+    first); none if the faces aren't the sequel's (72 or so square) or one isn't in the PLNR form."""
     faces = sorted(k for k in scripts if k[0] == "PORT")
     if not faces:
         return {}
-    paintings = painted_faces()
+    first = ("PORT", 1) if ("PORT", 1) in faces else faces[0]
     try:
+        border = frame(_rows(scripts[first]))
         out = {}
         for key in faces:
             w, h = _sized(scripts[key])
             if w <= WIDTH or h <= HEIGHT:
                 return {}  # (already small: Shattered Lands' or a copy made before)
-            out[key] = portrait(scripts[key], palette=palette, face=paintings.get(key[1]))
+            out[key] = portrait(scripts[key], border, palette)
         return out
     except (ValueError, IndexError, struct.error):
         return {}
