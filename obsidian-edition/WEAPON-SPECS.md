@@ -68,9 +68,9 @@ chooses. A warrior with another class chooses only the weapon specs that class l
 ## Attacks a round
 
 The game already gives every fighter, gladiator and ranger the specialist's attacks in melee (3/2 a
-round, 2 from 7th level). With the mod, a warrior fighting with a weapon outside its chosen weapon
-specs gets AD&D's plain rate, half an attack less; with a chosen weapon spec it keeps the game's
-rate (a grand master one more).
+round, 2 from 7th level, 5/2 from 13th). With the mod, a warrior fighting with a weapon outside its
+chosen weapon specs gets AD&D's plain rate, half an attack less; with a chosen weapon spec it keeps
+the game's rate (a grand master one more).
 
 Missile weapons have a rate of fire of their own in the game, the same for everyone (a bow 2 a
 round, a sling, staff sling or chatkcha 1). With the mod, fighters and gladiators shoot faster
@@ -80,20 +80,33 @@ weapon's own for darts. From 7th level every warrior shoots
 its other missile weapons faster too, a step behind a specialist, as in melee (AD&D keeps the
 weapon's own rate). Mastery's and grand mastery's bonuses to hit and damage count for missiles too.
 
-By skill and level: a warrior's level is the highest of its fighter, gladiator and ranger levels
-(no higher than 10th under the [XP cap](FEATURES.md#level-cap-by-xp)); the Battle Mage, Crusader
-and Mind Warrior go by their own class's level. 3/2 means one attack one round and two the next;
-— means none at that level, or not that kind of weapon.
+By skill and level: a warrior's level is the highest of its fighter, gladiator and ranger levels;
+the Battle Mage, Crusader and Mind Warrior go by their own class's level. The rates step up at 7th
+level and, for the last time, at 13th: from 13th to 30th nothing more changes with level. Only Wake
+of the Ravager reaches the last column: Shattered Lands' [XP cap](FEATURES.md#level-cap-by-xp)
+stops a warrior at 10th and a Battle Mage, Crusader or Mind Warrior at 11th. 3/2 means one attack
+one round and two the next; — means none at that level.
 
-| With the weapon | Melee, 1–6 | Melee, 7–10 | Bow, darts, 1–6 | Bow, darts, 7–10 | Sling, staff sling, chatkcha, javelin, 1–6 | Sling, staff sling, chatkcha, javelin, 7–10 |
-|---|---|---|---|---|---|---|
-| anyone who isn't a warrior (clerics, druids, preservers, psionicists, thieves) | 1 | 1 | 2 | 2 | 1 | 1 |
-| a warrior, a weapon spec it hasn't chosen | 1 | 3/2 | 2 | 3 | 1 | 3/2 |
-| a chosen weapon spec: specialized (a fighter's, a gladiator's, a Justifier's), mastery, or a ranger's expertise (every bow, a Seeker's only by choosing it) | 3/2 | 2 | 3 | 4 | 3/2 | 2 |
-| grand mastery (a fighter's, from 9th level) | — | 3 | — | 5 | — | 3 |
-| a Battle Mage, Crusader or Mind Warrior, its chosen weapon spec (expertise, by its own class's level) | 3/2 | 2 | — | — | — | — |
-| a thri-kreen Mind Warrior, the chatkcha as its chosen weapon spec (by its fighter, gladiator or ranger level, if any) | — | — | — | — | 3/2 | 2 |
-| a Battle Mage, Crusader or Mind Warrior, any other weapon | 1 | 1 | 2 | 2 | 1 | 1 |
+| With the weapon | Level 1–6 | Level 7–12 | Level 13+ |
+|---|---|---|---|
+| **In melee** | | | |
+| anyone who isn't a warrior (clerics, druids, preservers, psionicists, thieves) | 1 | 1 | 1 |
+| a warrior, a weapon spec it hasn't chosen | 1 | 3/2 | 2 |
+| a chosen weapon spec: specialized (a fighter's, a gladiator's, a Justifier's), mastery, or a ranger's expertise | 3/2 | 2 | 5/2 |
+| grand mastery (a fighter's, from 9th level) | — | 3 | 7/2 |
+| a Battle Mage, Crusader or Mind Warrior, its chosen weapon spec (expertise, by its own class's level) | 3/2 | 2 | 5/2 |
+| a Battle Mage, Crusader or Mind Warrior, any other weapon | 1 | 1 | 1 |
+| **With a bow or darts** | | | |
+| anyone who isn't a warrior (a Battle Mage, Crusader or Mind Warrior too) | 2 | 2 | 2 |
+| a warrior, a weapon spec it hasn't chosen | 2 | 3 | 4 |
+| a chosen weapon spec: specialized, mastery, or a ranger's expertise (a ranger's with every bow, a Seeker's only by choosing it) | 3 | 4 | 5 |
+| grand mastery (a fighter's, from 9th level) | — | 5 | 6 |
+| **With a sling, staff sling, chatkcha or javelin** | | | |
+| anyone who isn't a warrior (a Battle Mage, Crusader or Mind Warrior too) | 1 | 1 | 1 |
+| a warrior, a weapon spec it hasn't chosen | 1 | 3/2 | 2 |
+| a chosen weapon spec: specialized, mastery, or a ranger's expertise | 3/2 | 2 | 5/2 |
+| grand mastery (a fighter's, from 9th level) | — | 3 | 7/2 |
+| a thri-kreen Mind Warrior, the chatkcha as its chosen weapon spec (by its fighter, gladiator or ranger level, if any) | 3/2 | 2 | 5/2 |
 
 - The **javelin** and **darts** (Wake of the Ravager's) are in the table with the weapons that
   share their rate: the javelin, 1 a round, with the sling (AD&D's specialist's rate for it, as
@@ -103,10 +116,9 @@ and Mind Warrior go by their own class's level. 3/2 means one attack one round a
   2/1 for the thri-kreen's own weapon).
 - With [two weapons](PLAYER-GUIDE.md#two-weapons), the off hand attacks once a round whatever the
   rate.
-- From **13th level** (Wake of the Ravager's higher levels) each rate is a step higher again: in
-  melee 5/2 with a chosen weapon spec (the game's own warrior's rate at 13th) and 7/2 for a grand
-  master, a plain weapon 2; a bow or darts 5 (a grand master 6), a sling, staff sling, chatkcha or
-  javelin 5/2 (7/2); an expert's (a Battle Mage's, Crusader's or Mind Warrior's) 5/2.
+- Past **13th level** (Wake of the Ravager's higher levels) one thing still moves a rate, and it
+  is skill, not level: a fighter's second weapon spec, picked at 13th, reaches grand mastery at
+  21st and has grand mastery's rate from then ([Past 13th level](#past-13th-level)).
 - In a fight **Haste** doubles all of these and **Slow** halves them, rounded down (and a slowed
   character loses every other turn); the game's DAM lines and the Characters tab show them so.
 
@@ -290,8 +302,8 @@ specs (the six that came from the sequel by its own weapons of them; the rest by
 | lotulis | Lotulis |
 | double spear | Double Spear |
 | trikal | Trikal |
-| javelin | Javelin (a specialist's rate of fire: 3/2 a round, 2 from 7th level) |
-| darts | both Darts (3 a round, 4 from 7th level) |
+| javelin | Javelin (a specialist's rate of fire: 3/2 a round, 2 from 7th level, 5/2 from 13th) |
+| darts | both Darts (3 a round, 4 from 7th level, 5 from 13th) |
 | long sword | the Longswords, Flameblade, Magma blade |
 | the other fourteen | the sequel's weapons of that name (its Chatchka the chatkcha; it has no short sword of its own) |
 
