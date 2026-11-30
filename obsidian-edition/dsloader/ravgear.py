@@ -194,31 +194,30 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     202: ("short sword +2",),
     3087: ("short sword +3",),
     5164: ("pick +2",),
-    195: ("pick +3", "javelin lightning"),
+    195: ("pick +3", "javelin lightning", "javelin +2"),
     107: ("great axe +1",),
     502: ("great axe +2",),
     8: ("cahulaks +1",),
     7: ("cahulaks +2", "stone dagger +3"),
     166: ("polearm +1",),
     209: ("polearm +2",),
-    # the sequel's own items (OWN): Solurnis, the yuan-ti's senior mage (El's Temple), a mage's blade; the
-    # Runner (above), a runner's quick dagger; Notaku (above) and Sureshot, Humbleton forest's archer, the
-    # dagger, the darts and the forest's arrow of thorns; a Gladiator of Kalak's pyramid (518; the trikal
-    # Gladiator, 515, is made again by GPL 305) and a Draxan of the volcano's third level (210), the arena's
-    # weapons; Zorani, the Draxan templar at the Jann camp, and the silt giants' Leader (above), the javelins;
-    # Surrakina, El's priestess, the arrow of Harm; Senturnis, the yuan-ti hunters' leader (a fight with no way
-    # round it), the shield; a Draxan of the pyramid (503) the scale set; the dead of the Crypt and the Mosaic
-    # (3086, 3088, 3089, 2217) the polearm, the leather, the gem of Sunray and the Ioun Stone; and a Mind Flayer
-    # of the Underdark (533), the psionic Circlet of Clarity
+    # the sequel's own items (OWN), each on someone a usual playthrough kills and loots, or a body on its path (the
+    # user's, 2026-11-30: checked against the walkthrough): Solurnis, the yuan-ti's senior mage (El's Temple, killed
+    # at the end), a mage's blade; the Runner (above, killed for his map), a runner's quick dagger; Notaku (above) and
+    # Sureshot, Humbleton forest's archer (shops), the dagger, the darts and the forest's arrow of thorns; Raenika,
+    # the pyramid's preserver (killed), the arena's trikal and double spear and the psionic Circlet of Clarity;
+    # Keign (195, the wolf-headed giants' leader, killed for Drisha's key), both javelins; Surrakina, El's
+    # priestess (killed by El), the arrow of Harm; Senturnis, the yuan-ti hunters' leader (a fight with no way
+    # round it), the shield; Tantris, the yuan-ti's leader (killed), the scale set; the Urik team's dead in the
+    # Crypt (3086, 3088), the polearm, the leather, the gem of Sunray and the Ioun Stone. Not Zorani (scared off),
+    # a Mind Flayer of the Underdark (one a fight may skip), the Mosaic's dead (an optional side trip) or a
+    # pyramid Gladiator or Draxan the walkthrough doesn't fight by name: their first placements (2026-11-29).
     436: ("wooden longsword +1",),
-    518: ("trikal +2",),
-    210: ("double spear +3",),
-    470: ("javelin +2",),
+    496: ("trikal +2", "double spear +3", "circlet of clarity"),
     10: ("arrow of harm",),
     464: ("shield +3",),
-    503: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs"),
-    3086: ("polearm +3",),
-    533: ("circlet of clarity",),
+    438: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs"),
+    3086: ("polearm +3", "ioun stone"),
     # plain carriers
     98: ("bone short sword",),       # the Halfling (in Limbo: Humbleton's)
     100: ("bone dagger",),           # Irma, El's Temple
@@ -235,9 +234,9 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     203: ("obsidian cahulaks",),     # a Draxan with cahulaks
     60: ("obsidian short sword",),   # a Thief
     201: ("bone helm",),             # Draxans in the Crypt
-    3088: ("metal dagger", "armor +3"),
-    3089: ("bone helm", "gem"),
-    2217: ("bone short sword", "ioun stone"),
+    3088: ("metal dagger", "armor +3", "gem"),
+    3089: ("bone helm",),
+    2217: ("bone short sword",),
     3124: ("obsidian short sword",),
 }
 

@@ -83,6 +83,9 @@ class TableTests(unittest.TestCase):
         self.assertEqual((ravgear.OWN["wooden longsword +1"], ravgear.OWN["stone dagger +3"]), (685, 688))
         self.assertFalse({836, 837, 844, *ravscripts.NEST_DROPS} & set(ravgear.OWN.values()))
         self.assertEqual(len(set(ravgear.OWN.values())), len(ravgear.OWN))
+        # (none where a usual playthrough can miss it, by the walkthrough, 2026-11-30: Zorani is scared off, a Mind
+        # Flayer may be skipped, the Mosaic is a side trip, a pyramid Gladiator's or Draxan's fight isn't sure)
+        self.assertFalse({obj for obj, _ in where} & {470, 533, 2217, 3089, 518, 503, 210})
 
     def test_own_item_record(self):
         """An OWN item's record is its object's own first item record, as the sequel has it."""

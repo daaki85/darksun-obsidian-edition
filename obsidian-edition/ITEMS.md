@@ -583,14 +583,14 @@ the data says who but not where; their places here are where the sequel's story 
 | ![](docs/items/wotr-lotulis-plus1.png) | Stone | Lotulis +1 | +1 | carried by **Boric** in Tyr |
 | ![](docs/items/wotr-lotulis-plus2.png) | Stone | Lotulis +2 | +2 | carried by a **Draxan**; on a body in the crypt |
 | ![](docs/items/wotr-double-spear-plus1.png) | Wooden | Double Spear +1 | +1 | carried by a **Draxan** |
-| ![](docs/items/wotr-double-spear-plus3.png) | Wooden | Double Spear +3 | +3 | carried by a **Draxan** in the volcano's third level (the mod: no one had it) |
-| ![](docs/items/wotr-trikal-plus2.png) | Wooden | Trikal +2 | +2 | carried by a **Gladiator** in Kalak's pyramid (the mod: no one had it) |
+| ![](docs/items/wotr-double-spear-plus3.png) | Wooden | Double Spear +3 | +3 | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |
+| ![](docs/items/wotr-trikal-plus2.png) | Wooden | Trikal +2 | +2 | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |
 | ![](docs/items/wotr-gythka-plus1.png) | Bone | Gythka +1 | +1 | the sequel's own opening party, in a game begun without a party from Shattered Lands; random treasure *(story)* |
 | ![](docs/items/wotr-gythka-plus3.png) | Bone | Gythka +3 | +3 | **Matthias**'s reward in Tyr, late in the story *(story)* |
 | ![](docs/items/wotr-great-axe-plus3.png) | Obsidian | Great Axe +3 | +3 | carried by a **Miner** |
 | ![](docs/items/wotr-cahulaks-plus3.png) | Bone | Cahulaks +3 | +3 | carried by **Tantris** in El's temple |
 | ![](docs/items/wotr-twohand-sword-plus3.png) | Obsidian | Twohand Sword +3 | +3 | the Jann Sultan's treasure room, on the second visit *(story)* |
-| ![](docs/items/wotr-polearm-plus3.png) | Bone | Polearm +3 | +3 | on a body of the dead team from Urik in the Crypt (the mod: no one had it) |
+| ![](docs/items/wotr-polearm-plus3.png) | Bone | Polearm +3 | +3 | on the dead team from Urik in the Crypt (the mod: no one had it) |
 | ![](docs/items/wotr-toothed-club.png) | Wooden | Toothed Club | +2, Shocking Grasp | carried by **Kalaobuta** in Tyr |
 | ![](docs/items/wotr-beast-club.png) | Wooden | Beast Club | +2, Charm Mammal on what it hits (12 charges in its data, which the sequel spent a hit) | carried by **Ptar** in Humbleton forest |
 | ![](docs/items/wotr-crystal-sword.png) | Obsidian | Crystal Sword | +3, Cause Blindness | the volcano's temple *(story)* |
@@ -608,8 +608,8 @@ the Rainbow (a +2 bow) and the Heartseeker (an arrow); they last as long as the 
 | ![](docs/items/wotr-chatchka-focus-heat.png) | Obsidian | Chatchka +1 | +1, Focus Heat | **Notaku**'s reward for the Feyr's teeth, Under Tyr's quest *(story)* |
 | ![](docs/items/wotr-sling-plus2.png) | Leather | Sling +2 | +2 | carried by a **Draxan** in the volcano's third level (with the Mace +2) |
 | ![](docs/items/wotr-darts-plus1.png) | Wooden | Darts +1 | +1 | sold by **Sureshot** in Humbleton forest (the mod: no one had them) |
-| ![](docs/items/wotr-javelin-plus2.png) | Obsidian | Javelin +2 | +2 | carried by **Zorani**, the Draxan templar at the Jann camp (the mod: no one had it) |
-| ![](docs/items/wotr-javelin-lightning.png) | Obsidian | Javelin Lightning | Lightning Bolt on what it hits (1 charge in its data, which the sequel's first hit used up, the javelin with it; with the mod no hit spends one) | carried by the silt giants' **Leader** (the mod: no one had it) |
+| ![](docs/items/wotr-javelin-plus2.png) | Obsidian | Javelin +2 | +2 | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands (the mod: no one had it) |
+| ![](docs/items/wotr-javelin-lightning.png) | Obsidian | Javelin Lightning | Lightning Bolt on what it hits (1 charge in its data, which the sequel's first hit used up, the javelin with it; with the mod no hit spends one) | carried by **Keign**, the wolf-headed giants' leader on the Silt Sea Islands (the mod: no one had it) |
 | ![](docs/items/wotr-staff-sling-plus3.png) | Leather | Staff Sling +3 | +3 | **Shandel**'s reward in Under Tyr, for the captives *(story)* |
 | ![](docs/items/wotr-bow-of-accuracy.png) | Wooden | Bow/Accuracy | +3 | sold by **Sureshot** in Humbleton forest (50,000); the Jann Sultan's treasure room *(story)* |
 | ![](docs/items/wotr-arrows-plus1.png) | Wooden | Arrows +1 | +1 | carried by the **VA Guards**, a **Templar** and a **Draxan**; sold by the ranged weapons' stall and two **Salespersons** |
@@ -656,8 +656,8 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 | Icon | Material | Item | Bonus / power | Where |
 |---|---|---|---|---|
 | ![](docs/items/wotr-promeres-armor.png) | Metal | Promere's Armor | +3 a piece (chest, arms and legs), each slowing its wearer while worn: movement 3 less for the chest, 2 less each for the arms and legs (a human's 12 is 5 in all three; the Boots win back 6). The leg piece is named "Chain Armor" in the game's data | the chest north-east of the earth drakes in the Underdark *(story)* |
-| ![](docs/items/wotr-scale-armor-plus1.png) | Metal | Scale Armor +1 | +1 a piece (chest, arms and legs; chain armour's type); the chest piece STR +1 while worn. The arm and leg pieces carry CON +0, which changes nothing | carried by a **Draxan** in Kalak's pyramid (the mod: no one had them) |
-| ![](docs/items/wotr-leather-armor-plus3.png) | Leather | Armor +3 | +3 (another +3, with Free Action, and a +1 with Resist Cold) | the plain one the silt giants' (the clue book's Leathers +3 of the Silt Sea Islands) *(story)*; the one of Free Action on a body in the Crypt (the mod: no one had it); the +1 only with a party from Shattered Lands, its Drake Armor |
+| ![](docs/items/wotr-scale-armor-plus1.png) | Metal | Scale Armor +1 | +1 a piece (chest, arms and legs; chain armour's type); the chest piece STR +1 while worn. The arm and leg pieces carry CON +0, which changes nothing | carried by **Tantris**, the yuan-ti's leader in El's temple (the mod: no one had them) |
+| ![](docs/items/wotr-leather-armor-plus3.png) | Leather | Armor +3 | +3 (another +3, with Free Action, and a +1 with Resist Cold) | the plain one the silt giants' (the clue book's Leathers +3 of the Silt Sea Islands) *(story)*; the one of Free Action on the dead team from Urik in the Crypt (the mod: no one had it); the +1 only with a party from Shattered Lands, its Drake Armor |
 | ![](docs/items/wotr-shield-plus1.png) | Leather | Shield +1 | +1 (another with Resist Fire) | carried by **Ptar** in Humbleton forest, a **Draxan** in the volcano's third level; on the body by the fire ring in Kalak's pyramid; the Jann Sultan's treasure room *(story)* |
 | ![](docs/items/wotr-shield-plus3.png) | Leather | Shield +3 | +3 | carried by **Senturnis**, leader of the yuan-ti hunting party in the yuan-ti tunnels (the mod: no one had it) |
 | ![](docs/items/wotr-helm-plus1.png) | Leather | Helm +1 | +1 (another +1 with STR +1 while worn) | carried by **Helmine** in the Clouds |
@@ -673,8 +673,8 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 | ![](docs/items/wotr-stalker-cloak.png) | — | Stalkercloak | Invisibility on its wearer while worn | carried by **Helmine**; the reward for freeing her in the Clouds *(story)* |
 | ![](docs/items/wotr-scarab.png) | — | Amulet +1 | +1 AC, Protection from Evil 10' on its wearer while worn | the Scarab of Protection, at the Veiled Alliance's headquarters *(story)* |
 | ![](docs/items/wotr-fire-ruby.png) | — | Fire Ruby | +1, Protection from Fire on its wearer while worn | the volcano: the story's key to its core *(story)* |
-| ![](docs/items/wotr-ioun-stone.png) | — | Ioun Stone | two: one CON +1 while worn; the other's power is movement +0, which changes nothing | the CON +1 one on the body in the Mosaic (the mod: no one had either; the other, which does nothing, is left out) |
-| ![](docs/items/wotr-circlet-of-clarity.png) | — | Circlet of Clarity | Synaptic Static | carried by a **Mind Flayer** in the Underdark (the mod: no one had it) |
+| ![](docs/items/wotr-ioun-stone.png) | — | Ioun Stone | two: one CON +1 while worn; the other's power is movement +0, which changes nothing | the CON +1 one on the dead team from Urik in the Crypt (the mod: no one had either; the other, which does nothing, is left out) |
+| ![](docs/items/wotr-circlet-of-clarity.png) | — | Circlet of Clarity | Synaptic Static | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |
 | ![](docs/items/wotr-ring.png) | — | Ring | STR +1 while worn (the clue book's Ring of Strength). Four more Rings come only with a party from Shattered Lands ([below](#shattered-lands-items-in-the-sequel)): CON +3, WIS +2, DEX +3 and Protection from Normal Missiles | a ring of +1 STR lies in the drain of the room west of Romila's, at the Veiled Alliance's headquarters *(story)* |
 | ***[Bone Helm](RAVAGER.md#the-mods-gear-in-the-sequel)*** | Bone | | AC 1 | the mod's: sold by the armourers |
 | ***[Bracers of Defense](RAVAGER.md#the-mods-gear-in-the-sequel)*** AC 8 | — | | AC 8 with no armour worn: [Bracers of Defense](#bracers-of-defense) | the mod's: sold by the Armorer and a Salesperson, in place of their plain pair |
@@ -686,7 +686,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 | ![](docs/items/wotr-rod.png) | Rod (four) | cast from the USE screen: Fireball (25 charges), Magic Missile (50), Lightning Bolt (1) and Power Word Blind (12) | the **Mind Flayers** of the Underdark (Fireball) and its chest past the Elder Brain (Magic Missile); **Matthias**'s reward late in the story *(story)* |
 | ![](docs/items/wotr-lyre-of-the-winds.png) | Lyre of the Winds | Charm Monster | the air drakes' nest in the Clouds *(story)* |
 | ![](docs/items/wotr-deck-of-illusions.png) | Deck of Illusions | Monster Summoning VII (6 charges) | **Notaku**'s reward for the air drakes' hides *(story)* |
-| ![](docs/items/wotr-gem.png) | Gem | Sunray | on a body in the Crypt (the mod: no one had it) |
+| ![](docs/items/wotr-gem.png) | Gem | Sunray | on the dead team from Urik in the Crypt (the mod: no one had it) |
 | ![](docs/items/wotr-powerstone.png) | Psionic Powerstone | Psionic Restore (the clue book's name): used from its item box, its user's psionic strength is full again, a charge spent (4 charges; in play: PSP 50 to 98 of 98, charges 4 to 3) | **Notaku**'s last reward *(story)* |
 | ![](docs/items/wotr-crystal-rod.png) | Crystal Rod | — | carried by **Melantha** and **Drisha** |
 
