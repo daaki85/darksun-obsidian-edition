@@ -100,8 +100,11 @@ class AirDaggerTests(unittest.TestCase):
         pairs = {37: 33, 72: 17, 99: game.METAL_DAGGER_TYPE, 73: 45, 67: 20, 8: 22, 48: game.OBSIDIAN_AXE_TYPE,
                  51: game.OBSIDIAN_GREAT_AXE_TYPE, 80: 19, 52: game.GYTHKA_TYPE, 24: 21, 98: 0,
                  101: game.TWOHAND_SWORD_TYPE, 61: game.LOTULIS_TYPE, 39: game.DOUBLE_SPEAR_TYPE,
-                 100: game.TRIKAL_TYPE, 59: game.JAVELIN_TYPE, 38: game.DARTS_TYPE, 43: game.DARTS_TYPE}
-        self.assertEqual(set(pairs), set(ravager.SL_CLASSES))
+                 100: game.TRIKAL_TYPE, 59: game.JAVELIN_TYPE, 38: game.DARTS_TYPE, 43: game.DARTS_TYPE,
+                 13: 47, 81: game.METAL_MACE_TYPE, 68: game.METAL_MACE_TYPE, 35: game.TWOHAND_SWORD_TYPE}
+        self.assertEqual(set(pairs) | {16}, set(ravager.SL_CLASSES))
+        club, = struct.unpack_from("<H", types, 18 * game.ITEM_TYPE_SIZE + 0x10)  # (the wooden long sword: SL's
+        self.assertEqual(ravager.SL_CLASSES[16], club & ~0x100)  # wooden melee weapons', the club's, no psionicist)
         for t, sl in pairs.items():
             self.assertEqual(ravager.SL_CLASSES[t], struct.unpack_from("<H", types, sl * game.ITEM_TYPE_SIZE + 0x10)[0], t)
 

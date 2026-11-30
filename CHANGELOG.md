@@ -59,6 +59,15 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: five of the sequel's weapons usable by Shattered Lands' classes** (branch `claude/magic-weapons-by-class`;
+the user's ask, 2026-11-30, "fix them first"). Bloodletter, the Promere Hammer, Jasmine, the Crystal Sword and the
+wooden long sword (Agafari Sage) kept SSI's class lists: now Shattered Lands' metal long sword's, metal mace's and
+obsidian two-handed sword's, and for the wooden long sword (none in SL) its wooden weapons' (an earth or water
+cleric's). Bloodletter's type also has the armour bit, so thieves and druids were refused it: DSCLOG2's
+`ARMOUR_TYPE` and `restrict.is_armour` no longer count a weapon as armour (one byte). Dark Sun Recompiled needs
+its usual converge. **Docs**: the player's guide has the sequel's magic weapons by class; ITEMS names Agafari
+Sage and Sandstrider in its sequel table.
+
 **Changed: the Pay Schedule takes an INT roll** (branch `claude/pay-schedule-int-roll`; the user's ask, 2026-11-30: the
 thief's read languages first, INT a roll that a cleverer character makes more often). Before, INT 17 read it at once; now
 a thief rolls read languages first, and anyone it fails rolls a d20 no higher than INT less 16 (5% at INT 17 to 30% at

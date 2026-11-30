@@ -658,9 +658,9 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 
 | Weapon spec | Magic weapons |
 |---|---|
-| Long sword | Bloodletter +4 (counts as one), Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2, Metal Longsword +1, Wooden Longsword +1 |
+| Long sword | Bloodletter +4 (counts as one), Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2, Metal Longsword +1, ***Agafari Sage*** +1 |
 | Club | Toothed Club +2, Beast Club +2 |
-| Dagger | Stone Dagger +3, Stone Dagger +2, Metal Dagger +2, Stone Dagger +1, Metal Dagger +1 |
+| Dagger | ***Sandstrider*** +3, Stone Dagger +2, Metal Dagger +2, Stone Dagger +1, Metal Dagger +1 |
 | Short sword | ***Short Sword +3***, ***Short Sword +2***, ***Short Sword +1*** |
 | Mace | Promere Hammer +3 and Jasmine +3 (count as maces), Bone Mace +2, Bone Mace +1 |
 | Axe | Metal Axe +2, Metal Axe +1 |

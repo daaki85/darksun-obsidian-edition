@@ -77,8 +77,10 @@ def is_shield(typ: bytes) -> bool:
 
 def is_armour(typ: bytes) -> bool:
     """Body, arm and leg armour and helms: not shields, nor bracers of defense (worn on the arms,
-    of no material: DSCLOG's BRACERS), nor a cloak of protection (worn as a cloak)."""
+    of no material: DSCLOG's BRACERS), nor a cloak of protection (worn as a cloak), nor a weapon (the
+    sequel's Bloodletter has the armour bit: DSCLOG2's ARMOUR_TYPE)."""
     return bool(typ[TYPE_KIND_FLAGS] & ARMOUR) and not is_shield(typ) and not is_bracers(typ) \
+        and not typ[TYPE_FLAGS] & (MELEE | MISSILE) \
         and not is_robe(typ) and not is_chitin(typ) and typ[9] != CLOAK_SLOT
 
 
