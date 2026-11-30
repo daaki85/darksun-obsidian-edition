@@ -80,7 +80,7 @@ saved +2 records are repointed when loaded. [Played in both games](playtest/logs
 **Changed, then undone: Kael's talk face** (#490, reverted by #500): a painted 32x32 face for Kael in the sequel;
 Daaki preferred the Loader's shrink, so every sequel talk face is the shrink again.
 
-**Changed: the human portraits repainted.** The human man's and woman's inventory and creation paintings, all
+**Changed: the human portraits repainted** (#495). The human man's and woman's inventory and creation paintings, all
 eight classes, are whole new figures in the style of the other races' (Codex's roster, branch
 `codex/human-whole-figure-roster`), faces and hair too: the first fittings were outfits drawn over the stock
 figure, keeping its face. Both games. **Dev:** `inventoryart` keeps no stock head any more (its `HEAD` box and
