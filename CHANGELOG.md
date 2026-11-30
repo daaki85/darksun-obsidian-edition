@@ -59,6 +59,15 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Added: names for the sequel's items of a power of their own** (branch `claude/ravager-item-names`; the user's ask,
+2026-11-30). The sequel showed "Longsword", "Dagger", "Gloves", "Boots", "Amulet", "Ring", "Helm" for them; DSCLOG2's
+ITEM_NAMES had room (160, the mod's 56 and the keepsakes'), so its last 16 are `ravager.RAV_NAMES` and the keepsakes end
+before them. Agafari Sage (685), Sandstrider (688), Drakeclaw Glove (680), Ranger Boots (1603), Scarab/Protectn
+(30010), Ring/Strength (31200), Cloud Helm (805), the Robe +3 the Dusk Robe, and the transfer's Rings, Belt and Helms
+their Shattered Lands names (31205-31208, 836, 844, 837): the object mend `item_names`, ravgear's copies and the
+transfer's items (`ravobjects.named`). New games and new transfers; Shattered Lands unchanged. Not played.
+
+
 **Docs: the attacks a round table to 13th level, and a ranger's spell slots in the guide's tables** (branch
 `claude/attacks-table-level-13`; the owner's asks, 2026-11-30). [The attacks a round
 table](obsidian-edition/WEAPON-SPECS.md#attacks-a-round) stopped at 7th to 10th level, with the 13th-level rates in a

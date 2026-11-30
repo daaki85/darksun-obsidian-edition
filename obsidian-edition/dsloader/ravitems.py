@@ -211,7 +211,9 @@ class Names:
             return self.sequel[text.upper()]
         if text not in self.kept:
             self.kept.append(text)
-        return ravager.KEEPSAKE_NAMES_FIRST + self.kept.index(text)
+        number = ravager.KEEPSAKE_NAMES_FIRST + self.kept.index(text)
+        # (past the keepsakes' room, before the sequel's own names RAV_NAMES: no name, as past the table)
+        return number if number < ravager.RAV_NAMES_FIRST else ravager.NAMES_GAME + ravager.NAMES_ROOM
 
 
 SCREEN_OWN = range(1, 16)  # (palette numbers the sequel's screens set for themselves)

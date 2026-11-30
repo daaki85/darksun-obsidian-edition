@@ -192,14 +192,48 @@ def ioun_stone(chunks: gff.Chunks) -> gff.Chunks:
     return {("RDFF", IOUN_STONE): dataitems.chunk(fixed, end)}
 
 
+# The sequel's items of a power of their own given names (ravager.RAV_NAMED; the user's, 2026-11-30)
+NAMES_FIX = "item_names"
+ITEM_NAME = 0x14
+
+
+def named(item: bytes) -> bytes:
+    """Item record ITEM with its object's name of RAV_NAMED (ravager.rav_name's number), else as it is."""
+    from .ravager import RAV_NAMED, rav_name
+    if len(item) < ITEM_NAME + 2:
+        return item
+    text = RAV_NAMED.get(-struct.unpack_from("<h", item, 0)[0])
+    if text is None:
+        return item
+    out = bytearray(item)
+    struct.pack_into("<H", out, ITEM_NAME, rav_name(text))
+    return bytes(out)
+
+
+def item_names(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's (CHUNKS) objects of RAV_NAMED with their names (named); none where they have them."""
+    from . import dataitems
+    from .ravager import RAV_NAMED
+    out: gff.Chunks = {}
+    for obj in RAV_NAMED:
+        try:
+            recs, end = dataitems.records(chunks[("RDFF", obj)])
+        except (KeyError, ValueError, struct.error):
+            continue
+        fixed = [r._replace(data=named(r.data)) if r.kind == dataitems.ITEM else r for r in recs]
+        if fixed != list(recs):
+            out[("RDFF", obj)] = dataitems.chunk(fixed, end)
+    return out
+
+
 # The regions' mends, by file: each (its name, as a SKIP takes it; the chunks it makes from the region's)
 REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags),)}
 REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, beside ravfigures.REGIONS')
 
 # The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
 # there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
-# rod's picture, the four pictureless magic items', the Ioun Stone that did nothing
+# rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names
 OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
     (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
     (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
-    (IOUN_STONE_FIX, ioun_stone))
+    (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names))

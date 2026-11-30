@@ -164,10 +164,10 @@ MAGIC[CLOAK_OF_PROTECTION] = Gear(_mod(game.CLOAK_TYPE), npcitems.CLOAK, 2 * PRO
 # Robe +3, the mod's robe type (127, DSCLOG2's PROT_ROBE), which the robes' rules tell apart by the plus alone: AC 3
 # better on top of the rest, +1 on every save and a wizard slot more at spell levels 1-3, as the Veiled Robe's (any
 # plus of 2 or more: robes.save, robes.slots, PROT_SAVE, VEILED_SLOT); for those who go without armour (the type's
-# classes: preservers, psionicists, druids). The sequel's own name "Robes" (the mod's 56 extra names are all taken),
+# classes: preservers, psionicists, druids). Its name the Dusk Robe (ravager.RAV_NAMES, the user's, 2026-11-30),
 # the Veiled Robe's picture and glow, 60,000 (the Veiled Robe's 40,000 and 20,000 for the plus more).
 ROBE, ROBE_VALUE, SL_VEILED_ROBE = "robe +3", 60000, 2582  # (icons.ICONS' Veiled Robe)
-MAGIC[ROBE] = Gear(_mod(game.ROBE_TYPE), b"ROBES", ROBE_VALUE, 3, Picture(SL_VEILED_ROBE), SEQUEL_PLAIN_CLOAK)
+MAGIC[ROBE] = Gear(_mod(game.ROBE_TYPE), b"Dusk Robe", ROBE_VALUE, 3, Picture(SL_VEILED_ROBE), SEQUEL_PLAIN_CLOAK)
 # The Chitinward, the thri-kreen's own armour (the user's, 2026-11-30: a lesser set in Shattered Lands, a greater
 # in the sequel, both a thri-kreen's alone, worldgear.CHITINWARD): the greater +2, its chest of Free Action (the
 # power of the Urik team's Armor +3, 834's, whose record the three are made from), at three times the lesser's
@@ -386,6 +386,8 @@ def name_number(name, sequel_text: bytes) -> int:
     from . import ravager
     if isinstance(name, int):
         return ravager.mod_name(name)
+    if name in ravager.RAV_NAMES:  # (the sequel's items' own names: ITEM_NAMES' last places)
+        return ravager.rav_name(name)
     numbers = ravitems.sequel_names(sequel_text)
     if name not in numbers:
         raise ValueError(f"the sequel has no item name {name.decode('latin1')!r}")
@@ -397,9 +399,9 @@ def item_record(key: str, objects: gff.Chunks, sequel_text: bytes) -> bytes:
     if key in BOOKS:
         return book_record(key, objects)
     if key in OWN:
-        from .ravobjects import ioun_record
+        from .ravobjects import ioun_record, named
         recs, _ = dataitems.records(objects[("RDFF", OWN[key])])
-        return ioun_record(bytes(recs[0].data))  # (the Ioun Stone of movement +0 made WIS +1; any other as it is)
+        return named(ioun_record(bytes(recs[0].data)))  # (the Ioun Stone made WIS +1, a named one its name)
     g = GEAR[key]
     recs, _ = dataitems.records(objects[("RDFF", g.like)])
     item = bytearray(recs[0].data)
