@@ -254,7 +254,7 @@ with them.
 
 Most put right a rule the game gets wrong ([below](#rules-the-game-got-wrong)). The rest are the
 mod's own choices: helms' AC, attacks of opportunity, resting, the XP level cap, hit dice, creation scores, half-giants'
-weapons, creature size, weapon traits (cahulaks, stinkpots, polearm reach), rings and cloaks of
+weapons, creature size, weapon traits (cahulaks, the gythka, stinkpots, polearm reach), rings and cloaks of
 protection, and ages.
 
 ### Rules the game got wrong
@@ -449,8 +449,9 @@ light weapon in the other*. Rules: [races](PLAYER-GUIDE.md#races). How it works:
 #### Weapon traits
 
 The mod gives weapons what AD&D's books give them and the game doesn't: the cahulaks their two
-heads and their tangle, the staff sling its stinkpots, the polearm its reach; and Wake of the
-Ravager's lotulis, double spear and trikal what the sequel's weapons guide gives them.
+heads and their tangle, the gythka its piercing attack, the staff sling its stinkpots, the polearm
+its reach; and Wake of the Ravager's lotulis, double spear and trikal what the sequel's weapons
+guide gives them.
 
 **Always on** (no switch).
 
@@ -475,6 +476,27 @@ Rules: [cahulaks](PLAYER-GUIDE.md#cahulaks). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#cahulaks).
 
 **In Wake of the Ravager:** yes, sparing the same: the half-giants, the large (and the Enlarged), the shapeless (the sequel's elementals, dust devil and Mordenkainen's Sword too) and Shattered Lands' by name ([its creatures](CREATURES.md#wake-of-the-ravager)).
+
+##### Gythka
+
+*Thri-Kreen of Athas*' piercing attack, a called shot swung to break chitin: the **first gythka
+swing of each round** is at **−4 to hit**, and a hit that does damage **pierces** the foe's hide:
+every attack on it, by anyone, is against an AC 1 worse until the fight ends, a wound for each such
+hit, but never worse than AC 10. Anyone wielding a gythka makes it, the party and its foes alike,
+against any foe; the round's other swings are plain. The wounds last to the end of the fight
+(nothing is kept on a character's sheet or in a save).
+
+```
+Gerakis attacks Templar with Bone Gythka (2d4): d20 = 17, needs 11+ (50%), hits AC -3, target AC 3 -> HIT
+    THAC0 14, +3 STR, -1 bone, +2 specialized, -4 piercing attack = 14
+  Gerakis hits Templar for 11: 2d4 = [4, 3] +2 specialized +2 STR 18
+    Gerakis's gythka pierces Templar: AC 4 till the fight ends (1 wound)
+```
+
+Rules: [the gythka](PLAYER-GUIDE.md#gythka). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-gythkas-piercing-attack).
+
+**In Wake of the Ravager:** yes, on the sequel's gythka too.
 
 ##### Lotulis and double spear
 

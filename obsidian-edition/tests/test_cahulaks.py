@@ -236,6 +236,40 @@ class CahulaksTests(tg.SiteTests):
         self.assertTrue(self.hit(2))
         self.assertTrue(self.swept(28))
 
+    # ---- the gythka's piercing attack (DSCLOG's THE GYTHKA'S PIERCING ATTACK) ----
+
+    def pierce(self, index=0, first=0, kind=game.GYTHKA_TYPE, reach=1, ac=5, need=12, item=0):
+        self.frame(m4=99, m14=index, mA=first, m8=2, p14=kind, p16=reach, p12=item, p18=6, pC=ac, pA=need)
+        self.assertEqual(self.where("cahulaks_swing", ()), "end")
+        return tuple(struct.unpack("<h", self.mu.mem_read(SS * 16 + BP + at, 2))[0] for at in (0x0A, 0x0C))
+
+    def test_piercing_attack(self):
+        """CAH_SWING's PIERCE_SWING: the round's first gythka swing in melee 4 worse to hit; CAH_HIT's PIERCE_HIT
+        wounds the target it hits (recorded kind 14, 18: target, attacker, its wounds, its AC now); the call's
+        next swing plain and at AC 1 worse, any attacker's after it too, never past AC 10; none for a later
+        swing, another weapon, a missile or no item; cleared at a fight's first round."""
+        self.manual(False)
+        self.word("pc_used", 0)
+        self.assertEqual(self.pierce(), (16, 5))
+        self.target(thing=20, pp=3)
+        self.assertTrue(self.hit(2, kind=game.GYTHKA_TYPE))
+        self.assertEqual(self.entry(), (14, 18, 20, 6, 1, 6))
+        self.assertEqual(self.pierce(index=1, need=16), (12, 6))       # (the -4 off, the wound on)
+        self.assertEqual(self.pierce(index=0, first=0, kind=81), (12, 6))  # (another weapon: no -4, the wound)
+        self.assertEqual(self.pierce(index=0, first=0, ac=9, kind=81), (12, 10))
+        self.assertEqual(self.pierce(index=0, first=0, ac=10, kind=81), (12, 10))  # (no worse than 10)
+        self.assertEqual(self.pierce(index=0), (16, 6))
+        self.assertTrue(self.hit(2, kind=game.GYTHKA_TYPE))
+        self.assertEqual(self.entry(), (14, 18, 20, 6, 2, 7))
+        self.assertEqual(self.pierce(index=1, need=16, ac=6), (12, 7))  # (the call's AC: its 1 already in)
+        before = self.seq()
+        self.assertFalse(self.hit(2, kind=game.GYTHKA_TYPE))       # (no piercing swing before it: no wound)
+        self.assertEqual(self.seq(), before)
+        for change in (dict(index=1, first=1), dict(kind=81), dict(reach=2), dict(item=-1)):
+            self.assertEqual(self.pierce(**change)[0], 12, change)
+        self.word("pc_used", 0)                                     # (as a fight's first round leaves it)
+        self.assertEqual(self.pierce(index=1, first=1, kind=81), (12, 5))
+
     # ---- the Wake of the Ravager weapons' traits (DSCLOG's TRIKAL AND THE TWO-HEADED WEAPONS) ----
 
     TRIKAL, LOTULIS, DOUBLE_SPEAR = game.TRIKAL_TYPE, game.LOTULIS_TYPE, game.DOUBLE_SPEAR_TYPE

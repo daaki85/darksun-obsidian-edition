@@ -2097,6 +2097,14 @@ marks each). Twin-blades fight with them as with any two weapons, with no
 penalty in light armour; Battle Dancers and Brutes can't use them.
 *Without the mod:* a plain two-handed 1d6 weapon.
 
+### Gythka
+
+The gythka's first swing each round is a **piercing attack** (*Thri-Kreen of Athas*' called shot):
+it is at −4 to hit, and a hit that does damage opens a hole in the foe's hide, so every attack on
+it is against an AC 1 worse until the fight ends (a wound for each such hit, never worse than AC
+10). The round's other gythka swings are plain. It works for anyone with a gythka, foes too, and
+on any foe. *Without the mod:* a plain two-handed 2d4/1d10 polearm.
+
 ### Lotulis, double spear and trikal
 
 Wake of the Ravager's weapons have their sequel's traits, for a character specialized in them (its

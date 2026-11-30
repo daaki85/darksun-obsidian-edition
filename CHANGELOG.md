@@ -59,6 +59,15 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: the gythka's piercing attack, in both games** (branch `claude/gythka-piercing-attack`; the user's ask,
+2026-11-30, with *Thri-Kreen of Athas*' rule). The first gythka swing of each round is a called shot at −4 to hit;
+its hit pierces the foe's hide, every attack on it then against an AC 1 worse till the fight ends, a wound a hit,
+never worse than AC 10 (the user's choices: the wound to the fight's end, the −4 kept, the +1 initiative left out).
+Anyone with a gythka, any foe. DSCLOG and DSCLOG2 (`PIERCE_SWING`, `PIERCE_HIT` on the cahulaks' sites, SL's in the
+tail), the dice log's `-4 piercing attack` and its `pierces` line. Dark Sun Recompiled needs its usual rebuild.
+**Docs**: the features page, the player's guide, the dice log page, RAVAGER.md, the patch notes, the 2.20.0 notes,
+DEVELOPMENT-RULES and the helpers' limits.
+
 **Changed: missile weapons shoot at the books' rates, in both games** (branch `claude/missile-rates-books`; the
 user's rule, 2026-11-30: "they shouldn't be off"). A specialist's rate of fire is Player's Option: Combat & Tactics'
 (the bow 2, 3, 4 a round by 1-6, 7-12 and 13+, was 3, 4, 5; the staff sling 1, 3/2, 2, was 3/2, 2, 5/2; darts 4,

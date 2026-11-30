@@ -293,6 +293,10 @@ MANUAL_TRIP, MANUAL_SECOND = 13, 14
 MANUAL_DEVOURER, MANUAL_BAY = 15, 16
 # ... and an attack of opportunity (DSCLOG's ATTACKS OF OPPORTUNITY): +6 the mover, +8 the striker, +0Ah the
 # striker's blows left this round, +0Ch 0 (a walk out of its reach); the blow's own lines follow
+# ... and the gythka's piercing attack (DSCLOG's THE GYTHKA'S PIERCING ATTACK): +6 the target, +8 the attacker,
+# +0Ah its wounds this fight, +0Ch the AC it now has (no worse than AC 10)
+MANUAL_PIERCE = 18
+PIERCE_TO_HIT = 4  # (DSCLOG's: the round's first gythka swing in melee)
 MANUAL_AOO = 17  # (DSCLOG's MN_AOO: +6 the one struck, +8 the striker, +0Ah its blows left, +0Ch 0 a walk, 1 a shot, 2 bare hands)
 DEVOURER_CHANCE = 25
 STINK_SAVES, STINK_UNDEAD, STINK_IMMUNE = 0, 1, 2
@@ -3405,6 +3409,9 @@ class DiceLog:
             more = "no more" if not b else f"{b} more"
             did = {1: "shoots in", 2: "fights bare-handed in"}.get(c, "walks out of")
             return [f"{name} {did} {self._name(a)}'s reach: an attack of opportunity ({more} this round)"]
+        if e.raw == MANUAL_PIERCE:
+            wounds = f"{b} wound{'s' if b != 1 else ''}"
+            return [f"    {self._name(a)}'s gythka pierces {name}: AC {c} till the fight ends ({wounds})"]
         if e.raw == MANUAL_SECOND:
             weapon, less = ("double spear", ", 1 less damage") if c else ("lotulis", "")
             self._second_head = (who, a) if c else None
@@ -3653,6 +3660,13 @@ class DiceLog:
         expected = None if None in (after_f1, hit_bonus) else after_f1 - hit_bonus - skill[1] - sum(v for _, v in kit)
         off_head = bool(heads) and expected is not None and heads[0][1] != heads[1][1] \
             and thac0 == expected + heads[0][1] - heads[1][1]
+        # the gythka's piercing attack (DSCLOG's PIERCE_SWING): the round's first melee swing PIERCE_TO_HIT
+        # worse, added to [BP+0Ah] after the setup
+        piercing = mode is not None and mode <= 1 and specialize.kind_of(item_type) == specialize.KINDS.index("gythka") \
+            and g.rules & game.RULE_CAHULAKS and expected is not None and thac0 == expected + PIERCE_TO_HIT
+        if piercing:
+            expected += PIERCE_TO_HIT
+            kit = tuple(kit) + (("piercing attack", -PIERCE_TO_HIT),)
         if expected is None or thac0 != expected and not off_head:
             named = f", {signed(skill[1])} {skill[0]}" if skill[1] else ""  # (DSCLOG's, taken off last)
             return f"THAC0 {base} base, {signed(base - thac0 - skill[1])} in bonuses{named} = {thac0}"

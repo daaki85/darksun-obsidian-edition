@@ -2104,6 +2104,13 @@ class ManualGroup3Tests(unittest.TestCase):
                           "(a specialist's second foe)"])
         self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(a specialist's second foe, 1 less damage)"))
 
+    def test_piercing_line(self):
+        """The gythka's piercing attack's wound (KIND_MANUAL 18: target, attacker, wounds, the AC now)."""
+        log = self.make()
+        say = lambda *frame: log.describe(entry(dicelog.MANUAL_PIERCE, frame=words(0, 0, *frame), kind=dicelog.KIND_MANUAL))
+        self.assertEqual(say(0x29, 0, 1, 5), ["    Dag's gythka pierces Mountain Stalker: AC 5 till the fight ends (1 wound)"])
+        self.assertTrue(say(0x29, 0, 3, 10)[0].endswith("AC 10 till the fight ends (3 wounds)"))
+
     def test_devourer_lines(self):
         """Death Spell on an intellect devourer and Protection from Evil keeping one off (KIND_MANUAL 15, 16)."""
         log = self.make()

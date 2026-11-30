@@ -703,6 +703,38 @@ swings made this round), [BP+0Ah] - [BP+0Ch] the d20 needed. With the rule
   failure marks it as Whirlwind's sweep does (`SWEPT_NOW`: yet to act this round,
   its turn taken at once; else `FAR_SWEPT`, `PROBE_MOVE` takes the next).
 
+## The gythka's piercing attack
+
+([In the features page](FEATURES.md#gythka).)
+
+Where it comes from: *Thri-Kreen of Athas*' gythka, its **Piercing Attack** a called shot at −4 to hit
+(and +1 to initiative, left out) whose hit opens a hole in the foe's chitin, its AC 1 worse a hit, to
+a base of AC 10 at worst, healing in 1d4 weeks. The user's choices (2026-11-30): the first gythka
+swing of every round is that attack, for anyone and against any foe, at −4 to hit, and its wounds last
+to the end of the fight. Both helpers have it with the Weapon traits rule (`RULE_HI_CAHULAKS`), on the
+cahulaks' sites:
+
+- `PIERCE_SWING`, last in `CAH_SWING` (SL 589B6h; the sequel's 5D052h, its frame two bytes lower:
+  [BP-16h] the swing, [BP-0Ch] the call's first), at every swing of every attack: the target's
+  (`TARGET`) wounds go into the attack's AC ([BP+0Ch]), which the game sets once a call (a call swings
+  until a hit), so `PC_ADDED` keeps what it has put in this call and the AC is the game's plus the
+  wounds whichever swing it is; never past AC 10 (`PIERCE_AC_MOST`; the AC the attack's own, spells and
+  DEX in it, the book's "base" not being kept apart by either game). At the round's first swing
+  ([BP-14h] 0) with an item ([BP+12h]) of the gythka's kind (`KIND_OF_TYPE`'s 11, any material) in melee
+  ([BP+16h] 1 or less), 4 is added to [BP+0Ah] (the d20 needed is [BP+0Ah] − [BP+0Ch]), `PC_PEN` set; the
+  call's next swing takes it off. A second foe's swing (`SF_TARGET` set, its AC fresh from `SF_SWING`)
+  counts that foe's wounds alone.
+- `PIERCE_HIT`, from `CAH_HIT` (a melee hit that did damage) after the piercing swing (`PC_PEN` 1): a
+  target still standing gets a wound (`PC_WHO`, `PC_WOUNDS`: 16 targets a fight, 20 wounds each at
+  most), recorded (`MN_PIERCE`, 18: the target, the attacker, its wounds, the AC it now has). The table
+  is emptied at a fight's first round (SL: `ACID_ROUND`'s first-round block; the sequel's `TANGLE_CLEAR`).
+- In SL `PIERCE_SWING` and the table search (`PIERCE_FIND`) are in the tail (`TAIL_GO`); the variables
+  and `PIERCE_HIT` in the segment (SL's far block has no room for a byte a combatant).
+
+The dice log's breakdown names the piercing swing's −4 (`piercing attack`, `dicelog.PIERCE_TO_HIT`) when the
+THAC0 is 4 over the set-up's. Tests: `test_piercing_attack` (`test_cahulaks`, `test_ravtraits`),
+`test_no_piercing`, `test_piercing_line`.
+
 ## Lotulis, double spear and trikal
 
 ([In the features page](FEATURES.md#lotulis-and-double-spear).)

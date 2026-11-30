@@ -187,7 +187,7 @@ which bugs of its own are mended. Below is only what is different in the sequel.
   armour.
 - **[Weapon traits](FEATURES.md#weapon-traits)**: the sequel's own Lotulis, Double Spear and Trikal have a
   specialist's [second foe](FEATURES.md#lotulis-and-double-spear) and [trip](FEATURES.md#trikal), the trikal
-  reaching two squares. The Double Spear's range is 1, as Shattered Lands' double spear's, so it swings
+  reaching two squares; the gythka has Shattered Lands' [piercing attack](FEATURES.md#gythka). The Double Spear's range is 1, as Shattered Lands' double spear's, so it swings
   beside its foe at the warrior's rate ([its bug](GAME-BUGS.md#the-sequels-own-bugs)).
 - **Items weigh what they do in Shattered Lands** (most weighed nothing: [the sequel's own
   bugs](GAME-BUGS.md#the-sequels-own-bugs)), so the sequel's own rules of [weight and
