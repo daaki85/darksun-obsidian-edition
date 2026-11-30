@@ -59,7 +59,7 @@ def pack_chain(rdff):
 class TableTests(unittest.TestCase):
     def test_counts(self):
         magic = [k for k, g in ravgear.GEAR.items() if g.plus]
-        self.assertEqual(len(magic), 15)  # (14 weapons and the shops' Bracers of Defense AC 8)
+        self.assertEqual(len(magic), 17)  # (14 weapons, the shops' Bracers of Defense AC 8, the Ring and Cloak of Protection)
         self.assertEqual(len(ravgear.GEAR) - len(magic), 15)
 
     def test_where_names_gear(self):
@@ -153,8 +153,22 @@ class TableTests(unittest.TestCase):
 
     def test_magic_values(self):
         for key, g in ravgear.GEAR.items():
-            if g.plus and "sling" not in key and "cahulaks +1" != key and key != ravgear.BRACERS_AC8:
+            if key in (ravgear.RING_OF_PROTECTION, ravgear.CLOAK_OF_PROTECTION):
+                self.assertEqual(g.value, ravgear.PROTECTION_PLUS * g.plus, key)
+            elif g.plus and "sling" not in key and "cahulaks +1" != key and key != ravgear.BRACERS_AC8:
                 self.assertEqual(g.value, ravgear.MELEE_PLUS * g.plus, key)
+
+    def test_protection_items(self):
+        """The Ring of Protection +3 (the sequel's Ring, DSCLOG2's PROT_RING) with Raenika and the Cloak of
+        Protection +2 (the mod's cloak, PROT_CLOAK) with Keign (the user's ask, 2026-11-30), named and pictured as
+        Shattered Lands' +1s."""
+        from dsloader import npcitems, ravager, ring
+        r, c = ravgear.GEAR[ravgear.RING_OF_PROTECTION], ravgear.GEAR[ravgear.CLOAK_OF_PROTECTION]
+        self.assertEqual((r.type, r.name, r.plus, r.value), (45, ring.NAME_ENTRY, 3, 45000))
+        self.assertEqual((c.type, c.name, c.plus, c.value), (ravager.mod_type(game.CLOAK_TYPE), npcitems.CLOAK, 2, 30000))
+        self.assertEqual(c.type, 103)
+        self.assertIn(ravgear.RING_OF_PROTECTION, ravgear.WHERE[496])
+        self.assertIn(ravgear.CLOAK_OF_PROTECTION, ravgear.WHERE[195])
 
 
 class RecordTests(unittest.TestCase):

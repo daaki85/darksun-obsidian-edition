@@ -345,6 +345,12 @@ as Shattered Lands' do, in the colour the sequel gives its own of the kind (the 
 cahulaks fire, the staff slings the water's blue) or spread among the four (short swords green, violet
 and blue, picks violet, green and blue), never fire by default.
 
+It adds a Ring of Protection +3 and a Cloak of Protection +2 too (Daaki's ask, 2026-11-30): Shattered Lands' Ring
+and Cloak of Protection +1 with a bigger plus, their names, pictures and glows (the ring water blue, the cloak
+violet), counted for AC and saves as AD&D has them (a ring's AC only without magical armour, of two rings the
+better; a cloak's only without magical or metal armour and without a shield), at 15,000 a plus. Shattered Lands
+has only the +1s, so a party brought across can't have these twice.
+
 | Item | Where |
 |---|---|
 | Short Sword +1 | Notaku's stall, Tyr |
@@ -361,6 +367,8 @@ and blue, picks violet, green and blue), never fire by default.
 | Polearm +2 | a Draxan, the third volcano level |
 | Staff Sling +1 | the ranged-weapon stall, Tyr |
 | Staff Sling +2 | Sureshot, in the forest |
+| Ring of Protection +3 | Raenika, the Pyramid's preserver |
+| Cloak of Protection +2 | Keign, the wolf-headed giants' leader on the Silt Sea Islands |
 
 The weaponer sells all 13 plain weapons; the armourers the Bone Helm; other stalls a few each. A game
 saved before has them in its shops too: the Loader stocks each seller once, as you meet it, and what you

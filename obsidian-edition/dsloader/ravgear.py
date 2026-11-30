@@ -39,7 +39,7 @@ teaches (DSCLOG2's NS_SCROLL).
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import dataitems, game, gff, icons, ravitems, ravspells, worldgear
+from . import dataitems, game, gff, icons, npcitems, ravitems, ravspells, ring, worldgear
 
 PACK, NEXT_FLAGS = 4, 2  # (the item lists' first record's header flags: the pack's; each next item's)
 ITEM_SPELL, ITEM_VALUE, ITEM_POWER, ITEM_PLUS = 0x02, 0x06, 0x10, 0x16  # (the sequel's item record: words, a byte)
@@ -145,6 +145,19 @@ MAGIC: Dict[str, Gear] = {
 BRACERS_AC8 = "bracers of defense ac 8"
 MAGIC[BRACERS_AC8] = Gear(_mod(game.BRACERS_TYPE), worldgear.BRACERS_NAME, worldgear.bracers_price(8), 2,
                           Picture(2736), 825)
+# A Ring of Protection +3 and a Cloak of Protection +2 (the user's ask, 2026-11-30), as Shattered Lands' Ring and
+# Cloak of Protection +1 (ring.py, npcitems.CLOAK_ITEM) with a bigger plus: the ring the sequel's Ring (45, as the
+# party transfer makes Shattered Lands' rings: DSCLOG2's PROT_RING), the cloak the mod's (103, PROT_CLOAK), each
+# counted for AC and saves by DSCLOG2's PROTECTION as AD&D has it; the names, pictures and glows Shattered Lands'
+# (Ring/Protection, Cloak/Protectn; the ring's water, the cloak's violet); 15,000 a plus, as SL's +1s.
+RING_OF_PROTECTION, CLOAK_OF_PROTECTION = "ring of protection +3", "cloak of protection +2"
+PROTECTION_PLUS = 15000  # (ITEMS.md's Prices: SL's Ring and Cloak of Protection +1)
+SEQUEL_RING, SEQUEL_PLAIN_RING, SEQUEL_PLAIN_CLOAK = 45, 959, 1615  # (the sequel's Ring type, a plain Ring and Cloak)
+SL_RING_OF_PROTECTION, SL_CLOAK_OF_PROTECTION = 2431, 2429  # (icons.ICONS' objects)
+MAGIC[RING_OF_PROTECTION] = Gear(SEQUEL_RING, ring.NAME_ENTRY,
+                                 3 * PROTECTION_PLUS, 3, Picture(SL_RING_OF_PROTECTION), SEQUEL_PLAIN_RING)
+MAGIC[CLOAK_OF_PROTECTION] = Gear(_mod(game.CLOAK_TYPE), npcitems.CLOAK, 2 * PROTECTION_PLUS, 2, Picture(SL_CLOAK_OF_PROTECTION),
+                                  SEQUEL_PLAIN_CLOAK)
 GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC}
 
 # The sequel's own items that no person, body, chest or script of it gives (the user's, 2026-11-29: findable, with
@@ -195,7 +208,7 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     202: ("short sword +2",),
     3087: ("short sword +3",),
     5164: ("pick +2",),
-    195: ("pick +3", "javelin lightning", "javelin +2"),
+    195: ("pick +3", "javelin lightning", "javelin +2", CLOAK_OF_PROTECTION),
     107: ("great axe +1",),
     502: ("great axe +2",),
     8: ("cahulaks +1",),
@@ -215,7 +228,7 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # a Mind Flayer of the Underdark (one a fight may skip), the Mosaic's dead (an optional side trip) or a
     # pyramid Gladiator or Draxan the walkthrough doesn't fight by name: their first placements (2026-11-29).
     436: ("wooden longsword +1",),
-    496: ("trikal +2", "double spear +3", "circlet of clarity"),
+    496: ("trikal +2", "double spear +3", "circlet of clarity", RING_OF_PROTECTION),
     10: ("arrow of harm",),
     464: ("shield +3",),
     438: ("scale armor +1 chest", "scale armor +1 arms", "scale armor +1 legs", "ioun stone wis"),
