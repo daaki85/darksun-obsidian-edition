@@ -1061,17 +1061,18 @@ The addresses are Shattered Lands'. The sequel is likely alike where nothing say
 | The script text decoder shifting, not rotating | C50Bh | added scripts with that encoding (the installed ones don't use it) |
 | A menu with no line enabled asked forever | the script menu (B265h, CB5Bh) | let a talk menu run with every line off (only the endgame talk out of story order) |
 | A script context's stubs recursing until 16 contexts overflow | A744h | ran script contexts out of story order |
-| A GIVE to a handle past the item catalog | GPL 62, 5749h | made a script give to a bad handle (the original's own case is out of story order) |
-| The sound driver's voice and sequence paths (2 entries), and a voice's balance sent as controller 7 | the sound driver (37093h, 37793h) | made the game play voice sounds (no device type takes these paths, and SSI never shipped them working) |
+| A GIVE to a handle past the item catalog | script 62 at 5749 (decimal: the script is 8,288 bytes long) | made a script give to a bad handle (the original's own case is out of story order) |
+| The sound driver's three paths for a sound of type 4, 6 or 7, behind a test nothing passes (2 entries: the paths and the test), and a balance sent as controller 7 | the start routine 37093h (the test at 371A9h, 373C7h and 374A1h: one word asked whether it is 0, then whether it is 3); the balance routine 37793h (`push 7` at 37842h; its one caller, 37463h, is inside the second path) | made the game play those sounds (none gets past the test, and SSI never shipped them working) |
 | A skill check's item bonus (item 2005 on the legs: Move Silently certain, Hear Noise impossible), its two lists passed swapped | 80425h (80530h) | added an item 2005, or used that bonus |
 | An unarmed first blow's weapon type a leftover (always 5Ch, a heavy type: no unarmed backstab) | 58019h ([bp-4], read at 58322h) | let an unarmed thief backstab, or read the weapon type of a blow with no weapon |
 | Renaming a creature's effects renames every owner above the old number (and may loop) | 77336h (598h:CFh) | called it (nothing does) |
 | A combat step with no direction reads below its cost table | 59106h | gave a combat handle of 256 or more (the byte read is 0 below that) |
 | printf: "%n" printed as "n", a left-justified field padded with the letter, a string's precision ignored (3 entries) | the formatter | used those in a format the game prints (the game uses only numbers and `%.2d`) |
-| A picture's frame removal losing 1 from a size's low word | sub_5E2AD (a load address) | added a picture of 64 KiB plus 0 to 3 bytes |
+| A picture's frame removal losing 1 from a size's low word | 5379Dh (the `sbb word [si],0` at 539ABh, which should take the high word) | added a picture of 64 KiB plus 0 to 3 bytes |
 | Wrapped text whose last word is wider than a line runs past its end | 14F9Bh | added a word wider than a text line |
 | A use-with object's second key compared on the list's first node only | 9720h | relied on USE WITH being offered for the second item of a later use-with script |
 | The active window after a redraw is the bottom one | 2C313h | relied on the active window after a redraw |
 | An action menu already open is not moved to the place asked | DS:9CDCh | opened a menu that is already open somewhere else |
 | The trigger pool full: a new trigger overwrites the node the walk stopped at | CD25h | added many triggers (the pool has never come close to full) |
+| The roster's DELETE leaves the roster's file open when none of its chunks holds the character | 54AC1h (the jump at 54B66h goes past the close at 54BB5h) | let DELETE run for a character whose chunk is not in the file |
 
