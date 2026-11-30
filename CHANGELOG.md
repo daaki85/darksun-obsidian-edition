@@ -63,20 +63,21 @@ Obsidian Edition 2.20.0 ([release notes](release-notes/v2.20.0.md)).
 
 **Docs: the release made level** (this pull request). The release's own work (branch
 `claude/release-2-20-0-prep`): the version is 2.20.0 in `dsloader`, the patch notes and the front page, and the
-release notes, the patch notes and this changelog are level with every pull request merged up to #464. **Docs:** the
+release notes, the patch notes and this changelog are level with every pull request merged up to #468. **Docs:** the
 release notes gain the sequel's added items and their carriers (#445, #447, #450), its items' names (#452), its timers
 on the game clock (#449), the logos skipped by a click (#434), the Chitinward (#454), the rangers' rest cures (#459)
 and the manual's new pages (#460, #461, #462); the patch notes gain the Chitinward, the sequel's Ring and Cloak of
 Protection and Robe +3, its items' names and its Ioun Stone; the lines below for the pull requests that came without
 one.
 
-**New: the Chitinward, armour only a thri-kreen can wear, both games** (#454, branch `claude/thri-kreen-armour`).
-Chest, arm and leg pieces of chitin that a thri-kreen alone may put on (anyone else is told they can't use it); not
-armour to the class rules, as Bracers of Defense aren't, so a thri-kreen druid or psionicist wears it with class
-restrictions on. Shattered Lands' set is +1 (AC 5 to 1), on the champions' Tohr-kreen; the sequel's is +2 (AC 5 to
--2, Free Action on the chest), on Gamemaster Yiss; a transferred party keeps its lesser set. **Dev:** DSCLOG and
-DSCLOG2's thri-kreen armour test, `champions.py`, `ravgear`/`ravobjects`, six icons in `docs/items/`
-([played](playtest/logs/2026-11-30-chitinward.md)).
+**New: the Chitinward, armour only a thri-kreen can wear, in both games** (#454, branch `claude/thri-kreen-armour`;
+the user's ask, 2026-11-30). Chest, arm and leg pieces of chitin, the one armour the game's thri-kreen rule lets a
+kreen put on (anyone else is told they can't use it), not armour to the class rules, so a druid kreen wears it. In
+Shattered Lands a +1 set (2, 1 and 1 better: AC 5 to 1), worn by the champions' Tohr-kreen; in Wake of the Ravager a
++2 set (3, 2 and 2: AC 5 to −2, the chest with Free Action), carried by Gamemaster Yiss. Both glow green.
+**Docs** (branch `claude/chitinward-champion-docs`): People's champions table and the champions' bout in Features
+name the Tohr-kreen's set; DEVELOPMENT-CONTENT.md has a section on it.
+[Played in both games](playtest/logs/2026-11-30-chitinward.md).
 
 **Fixed: DSCLOG, DSCLOG2: the formation sites' skips** (#429, branch `claude/formation-skip-fix`). #414 counted
 `FR_OUT_SKIP` and `FR_SKIP` from the site's end, not from just past its number as every other skip, which left the

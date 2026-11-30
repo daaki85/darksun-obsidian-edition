@@ -433,6 +433,8 @@ game where the [champions' bout](PEOPLE.md#the-champions-bout) happens. A party
 [taken to the sequel](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps
 its lesser pieces as they are; the greater set is a second, better one.
 
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-chitinward).
+
 ### Bracers of Defense
 
 A preserver can't cast in armour (with [class

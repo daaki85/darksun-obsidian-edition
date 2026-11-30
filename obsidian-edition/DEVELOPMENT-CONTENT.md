@@ -14,6 +14,7 @@
 - **Spells, items, people and graphics:**
   - [New spells (wizard and 6th-level priest)](#new-spells-wizard-and-6th-level-priest)
   - [New items](#new-items)
+  - [The Chitinward](#the-chitinward)
   - [Bracers of defense](#bracers-of-defense)
   - [Robes](#robes)
   - [Girdles and the amulet](#girdles-and-the-amulet)
@@ -910,7 +911,7 @@ Whirlwind the air's, Restore Youth the druids' and, by `COSMOS_MORE`, a Healer's
 ([In the features page](FEATURES.md#new-items).)
 
 How: the new items (the slave pens' and the world's, the bone scale set,
-Kreenfang) are in the game's data (`dsloader/dataitems.py`, `worldgear.py`,
+Kreenfang, the Chitinward) are in the game's data (`dsloader/dataitems.py`, `worldgear.py`,
 `npcitems.py`, `arms.py`): in the Loader's copy of `SEGOBJEX.GFF`, each person's
 or chest's object (its RDFF: the object's record, then its items, each a child
 or the next of the one before, with its type and name as attributes) has the new
@@ -918,6 +919,7 @@ items after its own, so the game makes them where it makes the object. Kreenfang
 (`arms.magic`: a gythka made +1 and renamed, its name attribute with it) is the
 champions' Tohr-kreen's ([the champions' bout](#the-champions-bout)); without
 the champions' objects it is the arena's dead body's (object 1204) own gythka.
+The Chitinward ([below](#the-chitinward)) is the champions' Tohr-kreen's too, on its chest, arms and legs.
 One Castle Guard, one Undermountain miner and one Magera
 (Drakejaw's) have an object of their own (2560, 2561, 2562: copies of their
 kind's, their record renumbered), their entity in the Loader's copies of
@@ -1126,6 +1128,29 @@ variables 1 to 3, added up at 40Dh. The Loader's copy (`bowyer.with_dunesong`) j
 code added at the script's end, which counts Dunesong (2594) into variable 5, adds the four and
 jumps back to 41Ah, so nothing in the script moves. The target itself: [the Bowyer's archery
 target](DEVELOPMENT-INTERNALS.md#the-bowyers-archery-target).
+
+## The Chitinward
+
+([In the items page](ITEMS.md#the-chitinward).)
+
+How: three item types of the mod's (`game.KREEN_TYPES`, 159-161: the chest, the arms and the legs), worn in
+the leather chest, arm and leg armour's slots (`npcitems.TYPES`), of no material, AC 1, 0 and 0 with the
+plus on top (`worldgear.CHITINWARD`: +1, priced 10,000, 6,000 and 6,000). The game's equip test (DS 6EE5Ch)
+lets a thri-kreen (race 8) use only what is held or worn in a hand or at the neck (an item type whose worn
+slot is 0, 5, 7, 0Bh or 0Ch), the rest "THRIKREEN CAN'T USE". DSCLOG's `KREEN_RACE` (the race test at
+6EEAEh, patch `kreen_race`) sends a thri-kreen with one of the three (`KREEN_DX`) on to the class lists'
+test instead, where `PROBE_CAN_USE` refuses them to anyone not a thri-kreen; to the class rules
+(`restrict.py`) they are not armour, as Bracers of Defense aren't, so a druid kreen wears them. A
+thri-kreen's own AC 5 is the base the pieces count off, as for anyone. The champions' Tohr-kreen wears
+the set (`champions.SLOTS`), so it is in a game only where the champions' bout happens.
+
+In Wake of the Ravager the types are the sequel's 148-150 (`ravager.KREEN_OWN`, after `GLOVES_OWN`, so
+the sequel's numbers before them stay), DSCLOG2's site 126 the same test (77569h, its equip test at
+77514h). The greater set (`ravgear.GREATER_CHITINWARD`: +2, priced 30,000, 20,000 and 20,000, its chest
+with Free Action, power 176) is Gamemaster Yiss's (object 531). A party carried across keeps its lesser
+pieces (`ravdress.py`, `ravitems.py`). Their pictures are the bone scale set's recoloured to chitin
+(`icons.chitin_icon`) until Codex's own are in; both glow green. Tests: `tests/test_ravrestrict.py`,
+`tests/test_ravgear.py`, `tests/test_champions.py`.
 
 ## Bracers of defense
 
