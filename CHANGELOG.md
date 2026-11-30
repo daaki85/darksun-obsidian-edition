@@ -304,7 +304,7 @@ ask (2026-11-29): the sequel's items that are there only for SSI's transfer, or 
 sequel's stats, and its items of no material given one as Shattered Lands' were. Every holder in OBJEX.GFF and every
 MAKE, GIVE, DROP and random pick in its scripts was read: 20 of its magic objects were in Limbo alone, two of them (the Wooden
 Longsword +1 of INT +3, 685, and the Stone Dagger +3 of movement +1, 688) what CHARTRAN made of Draketooth and Dag's
-Dagger. `ravgear.OWN` places them, each as the sequel has it, on its people, bodies and stalls; the Helm +3 (805), the
+Dagger. `ravgear.OWN` places them, each as the sequel has it, on its people, bodies and stalls (checked against the walkthrough, 2026-11-30: each on someone a usual playthrough kills and loots or a body on its path; the javelin first given Zorani, who is only scared off, and the items on a Mind Flayer, the Mosaic's dead, a body of the Crypt off the path and two pyramid people moved to Keign, Raenika, Tantris and the Urik team's dead); the Helm +3 (805), the
 clue book's "Cloud", drops in the air drakes' nest beside the Lyre (`ravscripts` `nest_helm`). Left out: the Belt and
 the Helms of STR +1 and Gaze Reflection (the transfer's pairs for the Belt, Helm of Might and Helm of Contemplation)
 and the Ioun Stone of movement +0. `ravager.RAV_MATERIALS` gives the arrows and darts wood, the gloves leather, the

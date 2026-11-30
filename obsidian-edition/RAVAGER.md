@@ -397,20 +397,19 @@ new game, with the sequel's own stats ([where each is](ITEMS.md#wake-of-the-rava
 | Wooden Longsword +1 (INT +3 while held) | Solurnis, the yuan-ti's senior mage, El's temple |
 | Stone Dagger +3 (movement +1 while held) | the Runner, the Yuan-ti tunnels |
 | Metal Dagger +1 | Notaku's stall, Tyr |
-| Trikal +2 | a Gladiator in the Pyramid |
-| Double Spear +3 | a Draxan, the third volcano level |
-| Polearm +3 | a body in the Crypt |
+| Trikal +2 | Raenika, the Pyramid's preserver |
+| Double Spear +3 | Raenika, the Pyramid's preserver |
+| Polearm +3 | the Urik team's dead in the Crypt |
 | Darts +1, Arrow of Binding | Sureshot, in the forest |
-| Javelin +2 | Zorani, the Jann's lands |
-| Javelin Lightning | the silt giants' leader |
+| Javelin +2, Javelin Lightning | Keign, the wolf-headed giants' leader on the Silt Sea Islands (killed for Drisha's key) |
 | Arrow of Harm | Surrakina, El's temple |
 | Helm +3 | the air drakes' nest in the Clouds, beside the Lyre (the clue book's place) |
 | Shield +3 | Senturnis, the yuan-ti hunters' leader |
-| Leather Armor +3 of Free Action | a body in the Crypt |
-| Scale Armor +1 (arms, legs, and a chest of STR +1) | a Draxan in the Pyramid |
-| Ioun Stone (CON +1) | the body in the Mosaic |
-| Circlet of Clarity | a Mind Flayer in the Underdark |
-| Gem of Sunray | a body in the Crypt |
+| Leather Armor +3 of Free Action | the Urik team's dead in the Crypt |
+| Scale Armor +1 (arms, legs, and a chest of STR +1) | Tantris, the yuan-ti's leader, El's temple |
+| Ioun Stone (CON +1) | the Urik team's dead in the Crypt |
+| Circlet of Clarity | Raenika, the Pyramid's preserver |
+| Gem of Sunray | the Urik team's dead in the Crypt |
 
 A game saved before keeps what its people and chests had, but Notaku's stall gets the dagger as the mod's
 weapons. The Belt and the Helms of STR +1 and of Gaze Reflection stay as they were: they are what Shattered
