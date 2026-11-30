@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: Outfits and portraits, a page of the manual** (branch `claude/manual-outfits-portraits`; the owner's ask,
+2026-11-30: the manual had no section on the class outfits or the inventory paintings, only links to the galleries on
+GitHub, which the release zip leaves out). [OUTFITS.md](obsidian-edition/OUTFITS.md) (`outfits.html`): which outfit a
+character wears, a count table, and every race's outfits on the map and paintings on the inventory, both games;
+Features, Wake of the Ravager and the start page link it. Its 22 pictures (`docs/outfits/`, under 1 MB) are drawn by
+`dsloader/docoutfits.py` from the game's files with the Loader's own code; `tests/test_docoutfits.py` holds the page's
+counts, class lists and pictures to the rosters.
+
 **Added: names for the sequel's items of a power of their own** (branch `claude/ravager-item-names`; the user's ask,
 2026-11-30). The sequel showed "Longsword", "Dagger", "Gloves", "Boots", "Amulet", "Ring", "Helm" for them; DSCLOG2's
 ITEM_NAMES had room (160, the mod's 56 and the keepsakes'), so its last 16 are `ravager.RAV_NAMES` and the keepsakes end
