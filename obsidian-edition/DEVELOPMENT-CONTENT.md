@@ -1150,7 +1150,7 @@ the sequel's numbers before them stay), DSCLOG2's site 126 the same test (77569h
 77514h). The greater set (`ravgear.GREATER_CHITINWARD`: +2, priced 30,000, 20,000 and 20,000, its chest
 with Free Action, power 176) is Gamemaster Yiss's (object 531). A party carried across keeps its lesser
 pieces (`ravdress.py`, `ravitems.py`). Both sets use the same drawn shell plates
-(`namedicons.CHITINWARD_CHEST`, `CHITINWARD_ARMS` and `CHITINWARD_LEGS`), with green shine on the ridges. Tests: `tests/test_ravrestrict.py`,
+(`namedicons.CHITINWARD_CHEST`, `CHITINWARD_ARMS` and `CHITINWARD_LEGS`), with green shine on the ridges. The greater set uses an amber-bronze shell and its own sequel picture objects. Tests: `tests/test_ravrestrict.py`,
 `tests/test_ravgear.py`, `tests/test_champions.py`.
 
 ## Bracers of defense

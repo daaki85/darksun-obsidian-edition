@@ -18,7 +18,7 @@ import sys
 import zlib
 from typing import Dict, List, Optional, Sequence, Tuple
 
-from . import art, gff, icons, wotrart
+from . import art, gff, icons, ravgear, wotrart
 
 ZOOM = 2
 LEDGER = {name: number for name, _, number, _, _ in icons.ICONS}
@@ -100,9 +100,8 @@ RAV_ICONS: Dict[str, int] = {
     "wotr-leather-armor": 810, "wotr-ring-armor": 812, "wotr-brigandine-armor": 811, "wotr-scale-armor": 813,
     "wotr-chain-armor": 814, "wotr-leather-shield": 840, "wotr-wooden-shield": 841, "wotr-helm": 830,
     "wotr-bracers": 825,
-    # the mod's greater Chitinward (ravgear.GREATER_CHITINWARD: its pictures the party transfer's objects for
-    # Shattered Lands' 2740, 2742, 2744)
-    "wotr-chitinward-chest-plus2": 22740, "wotr-chitinward-arms-plus2": 22742, "wotr-chitinward-legs-plus2": 22744,
+    **{"wotr-" + key.replace(" +2", "-plus2").replace(" ", "-"): ravgear.picture_object(key)
+       for key in ravgear.GREATER_CHITINWARD},
 }
 
 
