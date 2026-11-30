@@ -1,0 +1,12 @@
+region,stock_x,stock_y,object,picture,capture_condition,review_sheet,stock_camera_x,stock_camera_y,stock_picture_frame,stock_matching_pixels,stock_opaque_pixels,stock_on_screen,before_camera_x,before_camera_y,before_picture_frame,before_matching_pixels,before_opaque_pixels,before_on_screen,after_camera_x,after_camera_y,after_picture_frame,after_matching_pixels,after_opaque_pixels,after_on_screen
+032,1217,135,9268,3554,intact room,jar-pile-all-placements.png,1152,24,0,1658,1658,1658,1152,24,0,1107,1107,1107,1096,80,0,1355,1355,1355
+032,1213,473,9268,3554,intact room,jar-pile-all-placements.png,1136,360,0,1521,1658,1658,1136,360,0,1107,1107,1107,1128,416,0,1355,1355,1355
+032,1496,675,9268,3554,intact room,jar-pile-all-placements.png,1424,568,0,1651,1658,1658,1424,568,0,1103,1107,1107,1336,656,0,1069,1355,1075
+032,727,952,9268,3554,intact room,jar-pile-all-placements.png,656,840,0,1637,1658,1658,656,840,0,1093,1107,1107,600,880,0,1337,1355,1355
+032,1889,1128,9268,3554,intact room,jar-pile-all-placements.png,1728,1016,0,699,1658,1658,1728,1016,0,122,1107,1107,1728,1040,0,381,1355,1355
+032,1371,1363,9268,3554,intact room,jar-pile-all-placements.png,1248,1240,0,1653,1658,1658,1248,1240,0,1107,1107,1107,1208,1312,0,1355,1355,1355
+033,129,1276,9640,3554,intact room,jar-pile-all-placements.png,48,1176,0,996,1658,1658,0,1160,0,380,1107,1107,0,1160,0,1048,1107,1107
+033,1153,1276,9640,3554,intact room,jar-pile-all-placements.png,1072,1168,0,997,1658,1658,1048,1184,0,380,1107,1107,1048,1184,0,1048,1107,1107
+036,1890,49,9832,3554,intact room,jar-pile-all-placements.png,1728,0,0,1658,1658,1658,1728,0,0,1107,1107,1107,1728,0,0,1107,1107,1107
+03D,241,667,10652,3554,intact room,jar-pile-all-placements.png,80,552,0,1640,1658,1658,80,552,0,1097,1107,1107,80,552,0,1097,1107,1107
+045,1517,1105,11864,3554,intact room,jar-pile-all-placements.png,1360,984,0,985,1658,1658,1360,984,0,369,1107,1107,1360,984,0,1043,1107,1107

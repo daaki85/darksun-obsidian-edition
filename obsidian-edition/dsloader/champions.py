@@ -4,7 +4,9 @@ Kreenfang (the arena's gythka +1, no longer on the dead body by the stone arch).
 
 - The team: six people of the arena's own kinds, each an object of its own (a copy of the kind's,
   OBJECTS, so the others of the kind stay as they are), named "Champion", with gear of its own in
-  its record: the Tohr-kreen (the arena's, 292) with Kreenfang; a half-giant (the arena's Guard,
+  its record: the Tohr-kreen (the arena's, 292) with Kreenfang, wearing the Chitinward (worldgear.CHITINWARD,
+  a thri-kreen's own armour, the user's, 2026-11-30: 4 better AC, as the game would put it on at its first
+  action in any case); a half-giant (the arena's Guard,
   293) with a metal great axe, a leather shield and full scale armour and a bone helm; a mul
   gladiator (the Wild Mul, 290) with metal cahulaks (worldgear.METAL_CAHULAKS) and the same armour; a halfling renegade (the
   Renegade, 289) with a staff sling (the game's, type 0: in the missile slot, which asks nothing of
@@ -14,7 +16,7 @@ Kreenfang (the arena's gythka +1, no longer on the dead body by the stone arch).
   Spellarcher's: spellarrows.arrows_item; DSCLOG casts a spell arrow's spell for anyone not in
   the party, PROBE_ARROW's AMMO_ARCHER, so the elf's cast Chill Touch on a hit, at its highest
   level, spellarrows.archer_level, which gives their plus too), an obsidian
-  long sword and the same leather, helm and shield (the Tohr-kreen and the defiler wear none); a
+  long sword and the same leather, helm and shield (the defiler wears none, the Tohr-kreen its own Chitinward); a
   defiler (the arena's, 296) with a bone dagger, Bracers of Defense AC 6 (worldgear.bracers, worn
   on the arms: no armour to cancel them; Mikquetzl's until 2026-11-18) and one scroll, chosen as it comes on, of
   Fogbolt, Spook or Reflected Image (the new spells; without them, of the game's own spells).
@@ -65,7 +67,6 @@ LEATHER_ARM, LEATHER_LEGS, LEATHER_HELM, BONE_HELM = 0x07, 0x08, 0x05, game.BONE
 HELM = npcitems._item("03fc000000000500000005000000000004ff060000")
 BOW_TYPE, ARROWS_TYPE, SLING_TYPE, LONG_SWORD_TYPE = 0x01, 0x3E, 0x40, 0x2D
 BONE_SHORT_SWORD_TYPE, BONE_DAGGER_TYPE = game.BONE_SHORT_SWORD_TYPE, game.BONE_DAGGER_TYPE
-STAFF_SLING_TYPE = game.STAFF_SLING_TYPE  # (the halfling's: the game's Staff Sling)
 
 SCROLL_SPELLS = (game.FOG_SPELL, game.SPOOK_SPELL, game.REFLECT_SPELL)
 
@@ -114,20 +115,22 @@ def gear(chunks) -> Dict[int, List[Tuple[bytes, int]]]:
     item = lambda kind: game_item(chunks, kind)
     gythka = item(game.GYTHKA_TYPE)
     out = {
-        TOHR_KREEN: [(arms.magic(gythka, arms.GYTHKA_VALUE, arms.GYTHKA_NAME) if gythka else None, RIGHT)],
+        TOHR_KREEN: [(arms.magic(gythka, arms.GYTHKA_VALUE, arms.GYTHKA_NAME) if gythka else None, RIGHT)]
+        + list(zip(worldgear.CHITINWARD, (CHEST, ARM, LEGS))),
         HALF_GIANT: [(worldgear.weapon(worldgear.METAL_GREAT_AXE), RIGHT), (item(SHIELD_TYPE), LEFT),
                      (item(SCALE_CHEST), CHEST), (item(SCALE_ARM), ARM), (item(SCALE_LEGS), LEGS),
                      (bonescale.HELM, HEAD)],
         MUL: [(worldgear.weapon(worldgear.METAL_CAHULAKS), RIGHT),
               (item(SCALE_CHEST), CHEST), (item(SCALE_ARM), ARM), (item(SCALE_LEGS), LEGS),
               (bonescale.HELM, HEAD)],
-        HALFLING: [(item(STAFF_SLING_TYPE), MISSILE), (worldgear.weapon(worldgear.BONE_SHORT_SWORD), RIGHT),
+        HALFLING: [(item(game.STAFF_SLING_TYPE), MISSILE), (worldgear.weapon(worldgear.BONE_SHORT_SWORD), RIGHT),
                    (item(LEATHER_CHEST), CHEST), (item(LEATHER_ARM), ARM), (item(LEATHER_LEGS), LEGS),
                    (HELM, HEAD), (item(SHIELD_TYPE), LEFT)],
         ELF: [(fine_bow(item(BOW_TYPE)), MISSILE), (chill_arrows(), AMMO), (item(LONG_SWORD_TYPE), RIGHT),
               (item(LEATHER_CHEST), CHEST), (item(LEATHER_ARM), ARM), (item(LEATHER_LEGS), LEGS),
               (HELM, HEAD), (item(SHIELD_TYPE), LEFT)],
-        DEFILER: [(worldgear.weapon(worldgear.BONE_DAGGER), RIGHT), (worldgear.bracers(6), ARM)],
+        DEFILER: [(worldgear.weapon(worldgear.BONE_DAGGER), RIGHT), (worldgear.weapon(*worldgear.DARTS_1), MISSILE),
+                  (worldgear.bracers(6), ARM)],
     }
     missing = [obj for obj, items in out.items() if any(rec is None for rec, _ in items)]
     if missing:
@@ -182,8 +185,9 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     for obj in OBJECTS + (BODY,):
         if any((kind, obj) in chunks for kind in ("OJFF", "RDFF", "BMP ")):
             raise KeyError(f"object {obj} taken")
+    from . import worldgear
     things = gear(chunks)
-    numbers = dataitems.numbers(chunks)
+    numbers = worldgear.header_numbers(chunks)  # (the game's types' and the Loader's own: the Chitinward's)
     out: Dict[Tuple[str, int], bytes] = {}
     for obj in OBJECTS:
         base = BASES[obj]
@@ -215,16 +219,17 @@ def body_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
 
 # the slot each champion's item goes to, by item type
 SLOTS: Dict[int, Sequence[Tuple[int, int]]] = {
-    TOHR_KREEN: ((game.GYTHKA_TYPE, RIGHT),),
+    TOHR_KREEN: ((game.GYTHKA_TYPE, RIGHT), (game.KREEN_CHEST_TYPE, CHEST), (game.KREEN_ARMS_TYPE, ARM),
+                 (game.KREEN_LEGS_TYPE, LEGS)),
     HALF_GIANT: ((game.METAL_GREAT_AXE_TYPE, RIGHT), (SHIELD_TYPE, LEFT), (SCALE_CHEST, CHEST),
                  (SCALE_ARM, ARM), (SCALE_LEGS, LEGS), (BONE_HELM, HEAD)),
     MUL: ((game.METAL_CAHULAKS_TYPE, RIGHT), (SCALE_CHEST, CHEST), (SCALE_ARM, ARM),
           (SCALE_LEGS, LEGS), (BONE_HELM, HEAD)),
-    HALFLING: ((STAFF_SLING_TYPE, MISSILE), (BONE_SHORT_SWORD_TYPE, RIGHT), (LEATHER_CHEST, CHEST),
+    HALFLING: ((game.STAFF_SLING_TYPE, MISSILE), (BONE_SHORT_SWORD_TYPE, RIGHT), (LEATHER_CHEST, CHEST),
                (LEATHER_ARM, ARM), (LEATHER_LEGS, LEGS), (LEATHER_HELM, HEAD), (SHIELD_TYPE, LEFT)),
     ELF: ((BOW_TYPE, MISSILE), (ARROWS_TYPE, AMMO), (LONG_SWORD_TYPE, RIGHT), (LEATHER_CHEST, CHEST),
           (LEATHER_ARM, ARM), (LEATHER_LEGS, LEGS), (LEATHER_HELM, HEAD), (SHIELD_TYPE, LEFT)),
-    DEFILER: ((BONE_DAGGER_TYPE, RIGHT), (game.BRACERS_TYPE, ARM)),
+    DEFILER: ((BONE_DAGGER_TYPE, RIGHT), (game.DARTS_TYPE, MISSILE), (game.BRACERS_TYPE, ARM)),
 }
 
 

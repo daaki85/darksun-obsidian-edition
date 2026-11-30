@@ -10,6 +10,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import art, figures as fg, gff, halfelf as he, sprites, spritegear as sg, spriteparts as sp
+from dsloader.files import find_file
 
 N = None
 
@@ -97,10 +98,10 @@ class GearTests(unittest.TestCase):
             return bytes(rec)
         for kind in (game.SPEED_BOOTS_TYPE, game.ELVEN_CLOAK_TYPE, game.ELVEN_BOOTS_TYPE,
                      game.BACK_GIRDLE_TYPE, game.URNST_GIRDLE_TYPE, game.MR_AMULET_TYPE):
-            self.assertTrue(sprites._magic(item(kind)), kind)
-        self.assertFalse(sprites._magic(item(0x2C)))
-        self.assertTrue(sprites._magic(item(0x2C, plus=1)))
-        self.assertFalse(sprites._magic(item(0x2C, plus=-1)))
+            self.assertTrue(sprites._magic(item(kind), kind), kind)
+        self.assertFalse(sprites._magic(item(0x2C), 0x2C))
+        self.assertTrue(sprites._magic(item(0x2C, plus=1), 0x2C))
+        self.assertFalse(sprites._magic(item(0x2C, plus=-1), 0x2C))
 
     def test_armour_only_where_worn(self):
         """Armour recolours the figure's own clothes (Own.clothes), only where it wore them."""
@@ -132,9 +133,22 @@ class GameTests(unittest.TestCase):
         path = os.environ["DSUN_OBJECTS"]
         with open(path, "rb") as f:
             cls.chunks = gff.read_gff(f.read())
-        icons_palette = art._find(os.path.dirname(os.path.abspath(path)), "GPLDATA.GFF")
+        icons_palette = find_file(os.path.dirname(os.path.abspath(path)), "GPLDATA.GFF")
         with open(icons_palette, "rb") as f:
             sg.set_palette(art.palette_colours(gff.read_gff(f.read())[("PAL ", art.PORTRAIT_PALETTE)]))
+
+    def test_half_elf_woman_eye_cheek_and_nape(self):
+        pics = sprites.Pictures(self.chunks)
+        for combat, frame, x, y, expected in (
+            (False, 0, 7, 3, 129), (False, 0, 8, 3, 146),  # front eye and bridge
+            (False, 1, 11, 2, 179), (False, 1, 11, 6, 134),  # hair and nape
+            (False, 13, 16, 2, 129), (True, 1, 12, 7, 132),  # profile and strike
+        ):
+            with self.subTest(combat=combat, frame=frame, x=x, y=y):
+                built = pics.build(he.WOMAN, combat, {}, ())
+                left, top = sprites.room(combat)
+                rows = art.decode_frame(built, frame)[2]
+                self.assertEqual(rows[y + top][x + left], expected)
 
     def test_figures(self):
         pics = sprites.Pictures(self.chunks)

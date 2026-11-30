@@ -108,6 +108,8 @@ every script in the built copy should decode.
 
 ## The view and scrolling
 
+- On 2026-11-28, stock and modded views of Tyr and the Pyramid exposed nine split joins outside the 943-placement furniture inventory. Matching the same world rectangle showed the foreground cloth had moved even where the camera or vendor differed between captures. [Placement audit](logs/2026-11-28-ravager-furniture-coverage-audit.md)
+
 - 2026-11-01, in the arena: the view stayed put with the leader at the top edge (screen y 24, under
   the top bar), so nothing north of it could be clicked; resting the pointer on the edge didn't
   scroll it, and writing DS:1178h (`camera.py X Y`) changed the number but not the picture.
@@ -579,6 +581,47 @@ scores are the creature record's (raising INT on the sheet did nothing); the tur
   nothing, so a window attached to a DOSBox it hadn't started never saw it go, and its party table
   failed on the empty reads at each kit reload; the Loader's reads now raise then.
 
+## DOSBox-X and the memory file
+
+2026-11-18, an experiment for the modernisation plan ([the log](logs/2026-11-18-dosbox-x.md)): the
+mod ran under DOSBox-X 2026.10.01 (built here) with the game's memory in a file the Loader read
+and wrote.
+
+- The first start stopped at "Mel Fatal Error #: 26 ... DSP Detect Fail": DOSBox-X's Sound
+  Blaster is on IRQ 7 by default, the game is set up for 5.
+- `follow.py 29` stalled with the view on a wall: the middle-button drag did nothing, because
+  DOSBox-X gives that button to unlocking the mouse unless `middle_unlock=none`.
+- With DOSBox-X's default `dos=high` the helper was refused the HMA and put its far block in
+  upper memory (its other path worked), leaving no room there for the game's buffers.
+- A write to code through the file was acted on at once in the helper and not in the game's own
+  code, on the dynamic core; the same test on DOSBox 0.74 (through the process) was stale in
+  both. Before that day nobody had tested whether 0.74's dynamic core sees the Loader's writes
+  to code: it doesn't, once the code has run.
+- The session was paused by a usage limit in the middle; every process was gone afterwards
+  (Xvfb and the `/dev/shm` memory file too) and the game was started afresh.
+
+2026-11-19, the engine built from it ([the log](logs/2026-11-19-dosbox-x-engine.md)):
+
+- **The pointer went three times too fast down the screen in a Triple window.** `sensitivity=33`
+  is DOSBox-X's speed across only; the speed down wants a second number (`33,33`). The
+  experiment never saw it: it played in the single window, where 100 is right either way. Found
+  by moving the hand 60 pixels each way and reading the game's pointer on both engines.
+- **Plain at Triple and Quadruple was an empty grey window** (`normal3x`, `normal4x` on the
+  surface output), while Scanlines and TV at the same sizes drew. The first grabs were taken at
+  the dark SSI logo and showed nothing wrong; only a grab at the main menu did.
+- **Full screen "switched" with nothing to see** on a bare Xvfb (the window stayed 640x400): it
+  needs a window manager. With openbox the picture filled the screen's height at 4:3.
+- **A start one second after killing the last game failed**, twice, with nothing on the screen
+  to say why: DOSBox-X was still closing, and the Loader rightly refused ("still running"). The
+  script's output had been cut by `tail`, which hid the refusal.
+- **`fightout.sh` with no edit lost the fountain ambush** (the party defeated in round 8, four
+  foes killed): a whole fight all the same, but no autosave follows a defeat, so the autosave
+  seen under DOSBox-X is the area change's.
+- The menu's first click after the title was lost twice when the game was started by the
+  Loader (never from `start_dosboxx.sh`): the clicks again loaded the save.
+- A usage limit paused the session; Xvfb, the games and the Loader were gone afterwards, the
+  built DOSBox-X and the work folder were still there.
+
 ## When things were learned
 
 The recipes in the guide mostly carry no date; a recipe with a log names its date in the log's
@@ -638,6 +681,96 @@ index](logs/README.md), by date.
   BackSpace); the Loader's gear and the roster (`gearpoll.py`); the DUAL sphere menu; `kitset.py`,
   `canuse.py`, `sheetinfo.py`'s kits; a level-up for a test (XP just short, then a kill).
 - **2026-11-16**: the main menu's 30 s after a fresh start; the roster's order (the game's five
+  first); a party made on the creation screen into a fight; CHOOSE A SPELL's picks by INT and its new
+  grid (`spellgrid.py`); a named weapon for a shot; the unchanged game for a comparison; View
+  Character's icons in play and the Effects page's MORE; `levelup.sh` on the first icon (113,71).
+
+
+## The roster and the Loader's creation gear (2026-11-15)
+
+In-game checks of the kit rebalance (logs/2026-11-15-kit-rebalance-checks.md): a Myrmidon made in
+one session had "long sword, polearm" and a polearm in the backpack; ADDed from the roster in the
+next session it had the long sword spec alone and only the game's gear. The game writes the new
+character to the roster at DONE; the Loader's changes (weapon spec defaults, kit gear, fuller
+starting gear) come after, in memory, and reach the party that is played then, never the roster.
+The Myrmidon's polearm spec went into DSCLOG (MYRM_POLEARM, written at DONE) and was seen kept after
+a restart; the Loader's creation gear for the roster took three fixes (log part 7): VIEW
+CHARACTER's GEAR_WAIT cleared the gear flag when STATS weren't fresh (never, on the creation
+screen); the Loader cleared it in a pass made while the weapon window was up, giving nothing; and
+the character being made reads Okay, not New, until after the roster write, so the Loader's gear
+steps skipped it. With DSCLOG naming the character (GEAR_WHO) and holding the roster write
+(GEAR_HOLD) for the Loader's heartbeat-checked pass, two fighters ADDed after a restart had their
+gear. Along the way: a worker restart killed Xvfb and DOSBox (restart both); clicks at the main
+menu did nothing until the mouse was captured (the guide's note); a kit row ignored its click
+because NO KIT was still marked; BackSpace in the name field does nothing (Delete does).
+
+2026-11-16 (logs/2026-11-16-roster-gear.md): a review of that fix found it only for weapon
+specialization on: with the rule off, CR_WEAPONS returned before naming the character, and kit and
+fuller starting gear still missed the roster. DSCLOG's GEAR_MARK names it there too. A Swashbuckler
+made with the rule off (Arm and Leg Armor from the Loader) and a Myrmidon with it on (the bone
+polearm in the backpack, the sling, specs long sword and polearm) were each ADDed after a restart
+with all of it. A worker restart between DONE and the ADD killed Xvfb and DOSBox again, which here
+served as the restart; the main menu took about 30 s after the title clicks.
+
+## The Brute who became an air cleric (2026-11-16)
+
+Checking the kits' DUAL bans in the game (logs/2026-11-15-kit-rebalance-checks.md part 9): a Brute
+may not change class to air cleric, and DSCLOG greyed that class, but the DUAL window has one CLERIC
+row for all four spheres, lit while any is allowed, and the game's sphere menu after it makes its
+title row, or the menu closed, the air class. Cermak, a Brute in memory, became an air cleric by
+closing the menu. DSCLOG's PROBE_SPHERE now refuses a barred class there (no change, the window
+shut). The same session: untilturn.sh stalled on a member with no Move whose END menu was at the
+screen's left (toturn.sh presses E instead), and chestuse.sh's press on Pehtucl's chest opened the
+USE screen: `pointer.py look`, the press at (163,70) and the look box's third button worked.
+
+## The level-up and DUAL checks (2026-11-16)
+
+The Arcanist's and the Scholar's level-up and DUAL were played from `fountain-user` (log part 10).
+DOSBox and Xvfb had died again while the session sat idle. Lessons: the DUAL window's scores are the
+creature record's (raising INT on the sheet did nothing); `toturn.sh`'s E with no END menu up opened
+the Effects screen once (Seneca's Tab chose a foe out of reach, so Return did nothing), and closing
+it left the view at the map's corner: Tab moved it to the foe, `scroll.py` brought it back, and
+`passuntil.sh` (a click on the figure for the END menu) passed the turns cleanly.
+
+## The test log cut short (2026-11-16)
+
+A script editing logs/2026-11-15-kit-rebalance-checks.md cut the file at the first "Not played: the
+Arcanist" it found, meaning the summary's last line, but part 9 had a line starting the same way:
+part 10 and the summary table were lost in a commit and put back in the next from the version
+before it (the rule now in the guide's "After a play").
+
+## A hang in a lasting cloud (fixed)
+
+Moved from the guide: a kill made by DSCLOG's own far call of 4E0:61h inside a lasting cloud's
+round left the screen still and the pointer stuck at DS:A133h while the game's clock (DS:11D6h) ran
+on: `compare -metric AE` of two shots 5 s apart gave 0, and clicks did nothing. A restart was the
+way out; DSCLOG no longer makes that call there.
+
+
+## The Spellarcher's Fine Bow and starting arrows (2026-11-16)
+
+Four half-elf fighter/preserver Spellarchers made from CREATE CHARACTERS
+(logs/2026-11-16-spellarcher-fine-bow.md). CHOOSE A SPELL came before the weapon window, so the
+Loader's kit gear (after the window) saw the picks. A third character, at INT 15, had two picks, not
+four: the third click meant for CHOOSE A SPELL took Shocking Grasp's place after the list closed up,
+and the fourth landed on the weapon window. Two of the four got a gear pass while their creation
+screen was still up (the stand-in record is New), its lines in the dice log before the picks; the
+game threw that gear away at DONE. The party of fresh characters then lost the arena's first wave
+in melee, so the Fine Bow's shot was taken from `tofight.sh` with Ester's bow renamed in memory.
+
+## CHOOSE A SPELL's grid and the unchanged game (2026-11-16)
+
+The user saw the spell icons sit right of centre. The unchanged game (its own DSUN.EXE in DOSBox,
+no DSCLOG or Loader) gives a new preserver no CHOOSE A SPELL, so its window was read from the
+game's RESOURCE.GFF instead (WIND 17500, the same as the Loader's copy then): 21 places in seven
+columns, filled middle five first, then the right-hand column. A level-up in the unchanged game
+from fountain-user (Lex's XP to 4,999, the Templar killed by Jenna) didn't come before the party,
+passing its turns, was beaten.
+
+**2026-11-21, the shared lock held by Xvfb.** A Wake of the Ravager start (`ravstart.sh`) run under
+`flock /tmp/playtest/dosbox.lock` started Xvfb itself; Xvfb kept the lock's descriptor, so the next
+flock waited until it was killed (logs/2026-11-21-ravager-creation-hp.md). Start Xvfb first.
+
   first); a party made on the creation screen into a fight; CHOOSE A SPELL's picks by INT and its
   new grid (`spellgrid.py`); a named weapon for a shot; the unchanged game for a comparison; View
   Character's icons in play and the Effects page's MORE; `levelup.sh` on the first icon (113,71);
@@ -685,8 +818,32 @@ index](logs/README.md), by date.
   that kills leaves the turn, +1ABh counts the commands), the panel under windows; the arena
   reached with no memory edit and its autosave loaded; the Loader's window on a second display,
   where the Characters tab's KeyError showed (logs/2026-11-18-modernisation-features.md).
+- **2026-11-18**: DOSBox-X with a memory file (`start_dosboxx.sh`, `PT_DISPLAY`,
+  `DSLOADER_MEMORY_FILE`); `codepatch.py`; a dynamic core runs on with old code after a write
+  from outside (logs/2026-11-18-dosbox-x.md).
+- **2026-11-19**: DOSBox-X as the Loader's other engine: a game the Loader started adopted by the
+  kit (`dbxadopt.sh`), the tools finding its memory file by its pid; the pointer's two
+  sensitivities; the pictures that draw; the speeds measured on both engines; `dosboxx_memtest.py`
+  (logs/2026-11-19-dosbox-x-engine.md).
 - **2026-11-20**: F10 after a spell and after a pin, 2.19.0's last "not seen" item: a cast zeroes
   the turn flags (the mend stays out); a pin after the last step got the walk back (fixed: the
   member's Paralyzed or Stuck read at F10); a held member's turn is skipped; `f10watch.py` (logs/2026-11-20-f10-after-spell.md).
 - **2026-11-20**: DSCLOG's `F10_PIN`: the game's F10 itself leaves a Paralyzed or Stuck member where
   it is, after the last step and with movement left; the controls unchanged (logs/2026-11-20-f10-held-stays.md).
+- **2026-11-16**: the class-outfit pictures (`prototypes/outfits.py`) first put only into each
+  party object's own pair in the Loader's copy of SEGOBJEX.GFF, and the game, run without the
+  Loader so it wouldn't dress the figures again, drew the party as ever: without the Loader the game
+  draws the figure's own picture (2095...), not the pair. `outfitgame.py` writes both
+  (logs/2026-11-16-outfit-look.md).
+- **2026-11-21**: the looks by what's worn (`prototypes/wornlooks.py`) in the game, standing,
+  walking and in Pehtucl's ambush; with no Loader attached Tab + Return opened the game's menu and
+  E the Effects screen (the nearest-enemy pick is the Loader's): attack by clicking the foe. The
+  `fountain-user` party was first taken from the screen for a human man's and was four women
+  (`dsloader save` lists it) (logs/2026-11-21-worn-looks-in-game.md).
+- **2026-11-21**: DOSBox-X's unchecked items played: the start script's settings turned back for an
+  autosave (the dice log restarted); Entangle's box over the party; a killed DOSBox-X's memory file
+  left in /dev/shm (logs/2026-11-21-dosbox-x-unchecked.md).
+- **2026-11-28/29**: the kit sweep in both games: the sequel's fourth character made closed the game (a pop-up
+  asked with the creation screen open kept 24 KB of the far heap each time), and a new Wanderer handler in DSCLOG2's
+  segment jumped to a tail label, so DOSBox died at the opening talk; found by RAV_SKIP runs, a day's bisecting
+  (logs/2026-11-28-kits-both-games.md).

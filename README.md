@@ -3,14 +3,17 @@
 **[Read the Obsidian Edition manual](https://daaki85.github.io/darksun-obsidian-edition/)**
 
 Obsidian Edition is a mod for **Dark Sun: Shattered Lands** (the GOG release)
-in DOSBox: rules closer to AD&D, kits, new spells, items and people, the
-party's gear drawn on the map, and every roll shown as it happens. You start
+in DOSBox (DOSBox-X, which comes with the mod on Windows, or GOG's own): rules
+closer to AD&D, kits, new spells, items and people, the party dressed for its classes and its gear
+drawn on the map, and every roll shown as it happens. You start
 the game with the **Dark Sun Obsidian Edition Loader**, which loads the mod
 with your options and keeps the full dice log while you play. Most of it is
 always on; the new content and a few rules have a switch on the Loader's Options
-tab ([each one, its default and when it takes effect](obsidian-edition/PLAYER-GUIDE.md#the-options-tab-at-a-glance)).
+tab ([each one, its default and when it takes effect](obsidian-edition/README.md#the-options-tab-at-a-glance)).
+If you have **Wake of the Ravager** too, the Loader starts the sequel with most of the mod, and
+your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
 
-![Round 4 of Pehtucl's ambush at the slave pens' fountain: Jenna's turn, with the combat log over the map's lower right, in short and its small font, seven lines: the Arena Guard's hit points after each blow, Seneca's miss, and Jenna seen as she tries to hide in shadows](obsidian-edition/docs/combat-log.png)
+![Round 3 of Pehtucl's ambush at the slave pens' fountain, the party in its class outfits: Jenna's turn, with the combat log over the map's lower right, in short and its small font: an Arena Guard's hit and miss on her, her hit points after them, and her try at hiding in shadows, seen (81 vs 52 or less)](obsidian-edition/docs/combat-log.png)
 
 ## Getting started
 
@@ -19,7 +22,7 @@ tab ([each one, its default and when it takes effect](obsidian-edition/PLAYER-GU
 2. Download the latest release from the
    [Releases page](https://github.com/daaki85/darksun-obsidian-edition/releases) and unzip it
    anywhere.
-3. Double-click **`Start Obsidian Edition.bat`**, pick your options and press **Start the game**
+3. Double-click **`Start Obsidian Edition.bat`**, pick your options and press **Play Shattered Lands**
    ([running it](obsidian-edition/README.md#running-it-windows), step by step).
 
 ## Documentation
@@ -29,22 +32,25 @@ tab ([each one, its default and when it takes effect](obsidian-edition/PLAYER-GU
   items, creatures, the dice log and more)
 - [The player's guide](obsidian-edition/PLAYER-GUIDE.md), without spoilers, with a
   [glossary](obsidian-edition/PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and the rest
+- [Class outfits on the map](obsidian-edition/docs/class-outfits/README.md), with animated galleries of the female and male figures
 - [Features and rules](obsidian-edition/FEATURES.md): every switch of the Options tab and every
   change with none
 - [The patch notes](PATCH-NOTES.md): what the mod adds and changes from the original game, in one
   page to share
-- The manual: these pages as web pages, in the release's `manual` folder (open
+- The manual: these pages as web pages, [online](https://daaki85.github.io/darksun-obsidian-edition/)
+  (kept up with the work in progress) and in the release's `manual` folder (open
   `manual/index.html`, or press the Loader's **Help** button)
 - For developers, [the development notes](obsidian-edition/DEVELOPMENT.md) and the
   [changelog](CHANGELOG.md)
 
 ## What's new
 
-**Obsidian Edition 2.19.2** is out: F10 does nothing for a held or stuck character
-([release notes](release-notes/v2.19.2.md)). It follows 2.19.0: the chance to hit shown before the
-swing, the squares a character can still walk to, quick saves and autosaves, a journal with the
-quests, Alt to show what can be used, and fewer switches ([its notes](release-notes/v2.19.0.md);
-earlier releases' in [`release-notes`](release-notes)).
+**Obsidian Edition 2.20.0** is out: Wake of the Ravager played from the Loader with Shattered
+Lands' rules, spells, screens and controls, and your party carried across; class outfits, worn
+gear and a painted inventory picture for every class in both games; the sequel's six weapons in
+Shattered Lands; attacks of opportunity; DOSBox-X as the engine, bundled on Windows; and both
+games on Dark Sun Recompiled ([release notes](release-notes/v2.20.0.md); earlier releases' in
+[`release-notes`](release-notes)).
 
 ## About
 
@@ -77,7 +83,12 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   original game's bugs fixed here (facts only, each checked in the game's own
   code; none of its code is used), and the
   [OpenDS](https://github.com/VirInvictus/opends) project's notes and fixes to
-  the game's scripts.
+  the game's scripts; and
+  [Dark Sun Shattered Lands Enhanced](https://github.com/Arkana-Mechanika-Studios/dark-sun-shattered-lands-enhanced),
+  Arkana-Mechanika-Studios' rewrite of the game, whose list of the original's
+  bugs it reproduces on purpose gave the leads for nine more ([which, and how
+  each was checked](reports/enhanced-kept-bugs-2026-11-29.md); leads only, each
+  read again in the game's own code; none of its code or text is used).
 - **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Demihuman Deities*,
   *Player's Option: Combat & Tactics* and *Skills & Powers*, and the
   *Complete* handbooks (*Ranger's*, *Fighter's*, *Thief's* and *Barbarian's*,
@@ -85,7 +96,8 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   half-elves' Spellarcher, Shadowblade, Military Scout, Wilderness Avenger and Rescuer),
   where the mod's rule changes and its kits come from; Baldur's Gate, for keeping a
   creation roll (STORE and RECALL) and Charisma's shop prices.
-- **Tools:** [DOSBox](https://www.dosbox.com/), [NASM](https://www.nasm.us/),
+- **Tools:** [DOSBox](https://www.dosbox.com/) and [DOSBox-X](https://dosbox-x.com) (which comes with the mod on
+  Windows, under the GNU GPL, version 2), [NASM](https://www.nasm.us/),
   [Python](https://www.python.org/) and
   [Unicorn](https://www.unicorn-engine.org/) (the CPU emulator the helper's
   tests run in); the web pages' fonts, Marcellus SC, Alegreya Sans and IBM Plex

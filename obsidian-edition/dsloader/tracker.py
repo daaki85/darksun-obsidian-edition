@@ -8,10 +8,17 @@ fight in the arena gives none, whoever dies).
 The game gives no bonus for high prime requisites, which the manual promises: 10% more XP for a
 class whose prime requisites are all 16 or more. The tracker adds it to each gain it sees
 (prime_bonus), whatever it came from.
+
+The Loader's XP cap (game.XP_CAP, DSCLOG's LEVEL_ROOM) caps levels; the tracker caps XP too: a party
+member's XP above its share of the cap (game.xp_share) is held there, in memory, at each look
+(hold_at_cap), with a line saying how much wasn't counted. So nothing is banked past the
+character's top level (the user's, 2026-11-25), and View Character shows what counts. Wake of the
+Ravager's cap is its own (ravager.RAV_XP_CAP, DSCLOG2's LEVEL_ROOM): ravlog.apply_layout sets CAP and SHARE
+for it.
 """
 
 import struct
-from typing import Dict, List, NamedTuple, Optional, Tuple
+from typing import Callable, Dict, List, NamedTuple, Optional, Tuple
 
 from . import aging, game
 from .game import CLASS_NAMES, GameData, ordinal
@@ -22,6 +29,11 @@ KILL_WINDOW = 5.0  # seconds before an XP award in which kills count towards it
 # later (the log showed "XP: Azil Wildthorn -557, ..." then "+557"): a loss is held this long, and
 # only logged if it isn't undone; a loss and its return log nothing
 LOSS_WAIT = 60.0
+# ... and gives back the XP it took when it left, so a prime requisite bonus written between the two
+# (the XP line comes as the award settles, the area changes after a click or two) was lost: "XP:
+# Cromwell -400, ..." after the slave pens' grate, on Dark Sun Recompiled, 2026-11-29. A bonus
+# undone like that within REGRANT_WAIT is given again (regrant).
+REGRANT_WAIT = 60.0
 # Going from one area to another, the game also drops the old area's people from the fight table
 # and clears or reuses their records: none of that is a death (the log once listed every guard in
 # the arena, "is killed", on leaving the pens). A creature gone from the table counts as
@@ -35,6 +47,10 @@ PRIME_REQUISITES = {**{c: (4,) for c in (1, 2, 3, 4)}, **{c: (4, 5) for c in (5,
 PRIME_BONUS_SCORE, PRIME_BONUS_PERCENT = 16, 10
 ABILITY_NAMES = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
 XP_MOST = 2_000_000_000  # (the game's own cap, in its XP routine 6B817h)
+# The XP cap in force and a sheet's share of it: Shattered Lands' (game.XP_CAP, game.xp_share), rebound to
+# Wake of the Ravager's while the sequel runs (ravlog.apply_layout, as quests.QUESTS is)
+CAP: int = game.XP_CAP
+SHARE: Callable[[bytes], int] = game.xp_share
 
 
 def prime_bonus(sheet: bytes, gain: int) -> Tuple[int, List[str]]:
@@ -63,6 +79,19 @@ def prime_bonus(sheet: bytes, gain: int) -> Tuple[int, List[str]]:
     return gain * len(why) * PRIME_BONUS_PERCENT // (100 * len(classes)), why
 
 
+def cap_why(sheet: bytes) -> str:
+    """For the hold line: how a share of the XP cap below the cap came about ("" for all of it)."""
+    share, cap = SHARE(sheet), CAP
+    if share == cap:
+        return ""
+    if sheet[game.SHEET_RACE] != game.HUMAN:
+        count = sum(1 for c in sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] if c)
+        return f", {cap:,} shared by {count} classes"
+    old = sum(1 for c, level in zip(sheet[game.SHEET_CLASSES + 1:game.SHEET_CLASSES + 3],
+                                    sheet[game.SHEET_LEVELS + 1:game.SHEET_LEVELS + 3]) if c and level)
+    return f", {cap:,} less the {cap - share:,} the old class{'es' if old > 1 else ''} needed"
+
+
 class Member(NamedTuple):
     name: str
     xp: int
@@ -89,6 +118,7 @@ class PartyTracker:
         self.xp_changed_at = 0.0
         self.xp_started_at = 0.0
         self.loss: Optional[Tuple[List[Optional[Member]], float]] = None  # (XP before a loss, when)
+        self.granted: Dict[int, Tuple[str, int, int, float]] = {}  # member -> (name, XP with the bonus, bonus, when)
 
     def reset(self) -> None:
         """Forget everything (a game was loaded)."""
@@ -98,6 +128,7 @@ class PartyTracker:
         self.kills = []
         self.xp_before = None
         self.loss = None
+        self.granted = {}
 
     def _member(self, index: int) -> Optional[Member]:
         name = self.game.creature_name(index)
@@ -110,11 +141,13 @@ class PartyTracker:
                       tuple(sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]), sheet[game.SHEET_RACE])
 
     def check(self, now: float) -> List[str]:
-        if self.game.creating():  # (its stand-in sheet's XP is no award: start afresh after)
+        if self.game.creation_up():  # (its stand-in sheet's XP is no award: start afresh after)
             self.reset()
             return []
         out = self._check_monsters(now)
         members = [self._member(i) for i in range(game.PARTY_SIZE)]
+        out += self.hold_at_cap(members)
+        self.regrant(members, now)
         if self.members is None:
             self.members = members
             return out
@@ -134,13 +167,51 @@ class PartyTracker:
             elif self._only_losses(before, members):
                 self.loss = (before, now)  # held: it may be an area change's
                 return out
-            out += self._xp_line(before, members, bonuses=self._prime_bonuses(before, members))
+            out += self._xp_line(before, members, bonuses=self._prime_bonuses(before, members, now))
         elif self.loss is not None and self.xp_before is None and now - self.loss[1] >= LOSS_WAIT:
             before, self.loss = self.loss[0], None
             out += self._xp_line(before, members)
         return out
 
-    def _prime_bonuses(self, before: List[Optional[Member]], after: List[Optional[Member]]) -> Dict[int, str]:
+    def hold_at_cap(self, members: List[Optional[Member]]) -> List[str]:
+        """Each party member's XP above its share of the XP cap (SHARE) put back to it, on the
+        sheet and in MEMBERS: a line for each, with what wasn't counted. (An award is seen held as
+        it lands, before the XP line, which then shows the gain that counted.)"""
+        out = []
+        for i, member in enumerate(members):
+            if member is None:
+                continue
+            sheet = self.game.sheet(i)
+            share = SHARE(sheet)
+            if member.xp <= share:
+                continue
+            at = aging.sheet_address(self.game, i)
+            xp = struct.unpack("<I", self.game.guest.read(at + game.SHEET_XP, 4))[0]  # (as it is now)
+            if xp <= share:
+                continue
+            self.game.guest.write(at + game.SHEET_XP, struct.pack("<I", share))
+            members[i] = member._replace(xp=share)
+            out.append(f"{member.name}'s XP held at the cap: {share:,}{cap_why(sheet)} ({xp - share:,} not counted)")
+        return out
+
+    def regrant(self, members: List[Optional[Member]], now: float) -> None:
+        """A prime requisite bonus the game has undone (an area change puts back the XP the party
+        left with: REGRANT_WAIT) given again, on the sheet and in MEMBERS, so it is no loss."""
+        for i, (name, with_bonus, bonus, at) in list(self.granted.items()):
+            member = members[i] if i < len(members) else None
+            if now - at > REGRANT_WAIT or (member and member.name == name and member.xp > with_bonus):
+                del self.granted[i]
+                continue
+            if not (member and member.name == name and member.xp == with_bonus - bonus):
+                continue
+            sheet_at = aging.sheet_address(self.game, i)
+            if struct.unpack("<I", self.game.guest.read(sheet_at + game.SHEET_XP, 4))[0] != member.xp:
+                continue
+            self.game.guest.write(sheet_at + game.SHEET_XP, struct.pack("<I", with_bonus))
+            members[i] = member._replace(xp=with_bonus)
+
+    def _prime_bonuses(self, before: List[Optional[Member]], after: List[Optional[Member]],
+                       now: float = 0.0) -> Dict[int, str]:
         """Give each member who gained XP the bonus for their prime requisites (prime_bonus), on
         their sheet, and remember their XP with it, so that it isn't taken for a gain of its own.
         A level the bonus alone reaches comes with the game's next award or level check. (Each
@@ -154,12 +225,16 @@ class PartyTracker:
                 continue
             at = aging.sheet_address(self.game, i)
             xp = struct.unpack("<I", self.game.guest.read(at + game.SHEET_XP, 4))[0]  # (as it is now)
-            given = min(xp + bonus, max(xp, XP_MOST)) - xp
+            most = min(XP_MOST, SHARE(self.game.sheet(i)))
+            given = min(xp + bonus, max(xp, most)) - xp
             if not given:
+                notes[i] = f"the {bonus:+d} for {'; '.join(why)} held at the cap"
                 continue
+            held = f", {bonus - given:,} of it held at the cap" if given < bonus else ""
             self.game.guest.write(at + game.SHEET_XP, struct.pack("<I", xp + given))
             after[i] = new._replace(xp=new.xp + given)
-            notes[i] = f"{given:+d} for {'; '.join(why)}"
+            self.granted[i] = (new.name, xp + given, given, now)
+            notes[i] = f"{given:+d} for {'; '.join(why)}{held}"
         return notes
 
     @staticmethod

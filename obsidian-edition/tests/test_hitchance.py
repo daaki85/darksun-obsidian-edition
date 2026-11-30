@@ -29,6 +29,7 @@ def fight(near=True, facing=None):
     m[SHEETS + STALKER * game.SHEET_SIZE + game.SHEET_BASE_AC] = 4
     m[ITEM_TYPES + SWORD * game.ITEM_TYPE_SIZE + 0x0A] = 1
     m[ITEM_TYPES + BOW * game.ITEM_TYPE_SIZE + 0x0A] = 12
+    m[ITEM_TYPES + BOW * game.ITEM_TYPE_SIZE] |= 0x08  # (a bow: it shoots ammunition, quiver.SHOOTS_AMMO)
     struct.pack_into("<3h", m, CREATURES + STALKER * game.CREATURE_SIZE + game.CREATURE_ITEM_LISTS[0], *[game.NO_ITEM] * 3)
     place(log, 0, 10 if near else 6, 10)
     place(log, FOE, 11, 10)
@@ -224,6 +225,22 @@ class PredictTests(unittest.TestCase):
         log = fight()
         self.assertEqual(needs(log, ac_gap=-2)[0][1], 9)
 
+    def test_the_gythkas_piercing_attack(self):
+        """WOUNDS: the target's AC 1 worse a wound, no worse than 10; PIERCING: the round's first gythka
+        swing 4 worse (DSCLOG's PIERCE_SWING); neither for another weapon."""
+        log = fight()
+        self.assertEqual(needs(log, wounds=3)[0][1], 4)       # (AC 2 + 3 = 5)
+        self.assertEqual(needs(log, wounds=20)[0][1], -1)     # (AC 10 at worst)
+        self.assertEqual(needs(log, piercing=True)[0][1], 7)  # (a long sword: no -4)
+        self.assertEqual([hitchance.pierced_ac(ac, w) for ac, w in ((2, 3), (9, 3), (10, 2), (12, 1))], [5, 10, 10, 12])
+        m = log.guest.mem
+        struct.pack_into("<H", m, ITEMS + 5 * game.ITEM_SIZE + game.ITEM_TYPE, game.GYTHKA_TYPE)
+        sword = ITEM_TYPES + SWORD * game.ITEM_TYPE_SIZE  # (the gythka's type record the sword's)
+        gythka = ITEM_TYPES + game.GYTHKA_TYPE * game.ITEM_TYPE_SIZE
+        m[gythka:gythka + game.ITEM_TYPE_SIZE] = m[sword:sword + game.ITEM_TYPE_SIZE]
+        swing = hitchance.predict(log.game, 0, FOE)[0]
+        self.assertEqual(needs(log, piercing=True)[0][1], swing.need + hitchance.PIERCE_TO_HIT)
+
     def test_the_ends_of_the_d20(self):
         """A 20 always hits, a 1 always misses: 95% at best, 5% at worst."""
         self.assertEqual([hitchance.chance(n) for n in (-3, 2, 3, 11, 20, 21, 30)], [95, 95, 90, 50, 5, 5, 5])
@@ -245,6 +262,24 @@ class PredictTests(unittest.TestCase):
         for (x, y), squares in (((10, 10), 1), ((10, 9), 1), ((9, 10), 2), ((9, 9), 2), ((9, 8), 3), ((11, 10), 0)):
             place(log, 0, x, y)
             self.assertEqual(hitchance.squares(log.game, 0, FOE), squares, (x, y))
+
+
+class EnemiesTests(unittest.TestCase):
+    def test_the_sequels_sides(self):
+        """Shattered Lands': another side than the leader's, not the neutral 4. Wake of the Ravager's
+        (rings.HOSTILE_SIDES, ravlog's 0F80h): the sides whose bit is in the mask, 7-11 (the Draxans' 7),
+        not the street's people on 1-6."""
+        from dsloader import rings
+        log = fight()
+        log.game.in_combat = lambda: True
+        side = CREATURES + STALKER * game.CREATURE_SIZE + game.CREATURE_SIDE
+        struct.pack_into("<h", log.guest.mem, CREATURES + STALKER * game.CREATURE_SIZE, 30)  # (its HP)
+        self.assertEqual(rings.enemies(log.game), [FOE])
+        self.addCleanup(setattr, rings, "HOSTILE_SIDES", rings.HOSTILE_SIDES)
+        rings.HOSTILE_SIDES = 0xF80
+        for value, foe in ((2, False), (1, False), (6, False), (7, True), (11, True), (12, False), (200, False)):
+            log.guest.mem[side] = value
+            self.assertEqual(rings.enemies(log.game), [FOE] if foe else [], value)
 
 
 class AttackAcTests(unittest.TestCase):
@@ -274,6 +309,29 @@ class AttackAcTests(unittest.TestCase):
         self.assertEqual(self.ac(), 4)  # (6)
         set_effects(self.log, [(FOE, FOE, game.EFFECT_SHIELDED)])
         self.assertEqual((self.ac(), self.ac(True)), (2, 7))  # (Shielded: 4, from the front only)
+
+    def test_a_gladiators_armour_before_it_has_fought(self):
+        """A gladiator in armour is a fifth of its level better (level 8: 1). A monster that hasn't fought
+        yet has its gear unplaced (every slot byte past the equip slots: a Draxan's brigandine in 14-16 in
+        Wake of the Ravager's Tyr ambush, 2026-11-25); the game puts it on before its first attacker's
+        swing, so its armour counts as worn then too (armour_ready). In a pack beside gear in place, not."""
+        m = self.log.guest.mem
+        sheet = SHEETS + STALKER * game.SHEET_SIZE
+        struct.pack_into("<H", m, sheet + game.SHEET_FLAGS, game.SHEET_FLAG_GLADIATOR)
+        m[sheet + game.SHEET_CLASSES:sheet + game.SHEET_CLASSES + 3] = bytes((game.GLADIATOR_CLASS, 0, 0))
+        m[sheet + game.SHEET_LEVELS:sheet + game.SHEET_LEVELS + 3] = bytes((8, 0, 0))
+        chest = game.EQUIP_SLOTS.index("chest")
+        wear(self.log, STALKER, 60, 30, 40, chest, type_ac=3)
+        placed = self.ac()
+        self.assertEqual(placed, -2)  # (4 - 3, DEX -2, the gladiator's 1)
+        m[ITEMS + 30 * game.ITEM_SIZE + game.ITEM_SLOT] = len(game.EQUIP_SLOTS)  # (unplaced)
+        self.assertEqual(self.ac(), placed)
+        struct.pack_into("<h", m, ITEMS + 30 * game.ITEM_SIZE + game.ITEM_NEXT, 31)  # (a ring in place beside it)
+        at = ITEMS + 31 * game.ITEM_SIZE
+        struct.pack_into("<H", m, at + game.ITEM_TYPE, game.RING_TYPE)
+        struct.pack_into("<h", m, at + game.ITEM_NEXT, game.NO_ITEM)
+        m[at + game.ITEM_SLOT], m[at + game.ITEM_PLUS] = game.FINGERS[0], 0
+        self.assertEqual(self.ac(), placed + 1)
 
     def test_other_effects(self):
         """Displacement 2 better, Blind and Slowed 4 worse each, Biofeedback 1 better; the attacker

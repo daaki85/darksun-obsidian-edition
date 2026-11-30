@@ -17,10 +17,11 @@ from dsloader.dicelog import FILTERS, HDR_SIG, INITIATIVE_TIE, Entry
 from dsloader.textlog import TextBuffer
 from dsloader.gamepatch import (VEC_WORN, VEC_MC_CON, VEC_MC_UNCON, VEC_NO_CAST, VEC_CAN_USE, VEC_VIEW_DAM, VEC_DAM_LINE, VEC_SPEC_DAMAGE, VEC_ATTACKS, VEC_XP_NEXT, VEC_SCRIPT_RAND, VEC_ITEM_ARMOUR, VEC_ITEM_SKIP, VEC_ITEM_WEAPON, VEC_AC, VEC_DOUBLE, VEC_MSG, VEC_RAND, VEC_RING_AC, VEC_USE_ITEM,
                                   VEC_RING_SAVE, VEC_SAVE, VEC_TEXT, VEC_TWO, VEC_GRACE_CAST, VEC_GRACE_EFFECT,
-                                  VEC_GRACE_ABILITY, VEC_NAMES_FILL, VEC_NAMES_SIZE, VEC_STEALTH, VEC_TYPES_FILL,
-                                  VEC_TYPES_SIZE, VEC_LEVEL, VEC_HD_ROLL, VEC_HD_CON, VEC_THIEF_SKILL, VEC_TWO_HANDED,
+                                  VEC_GRACE_ABILITY, VEC_NAMES_FILL, VEC_STEALTH, VEC_TYPES_FILL,
+                                  VEC_LEVEL, VEC_HD_ROLL, VEC_HD_CON, VEC_THIEF_SKILL, VEC_TWO_HANDED,
                                   VEC_SPELL_TEXT, VEC_CHUNK_ID, VEC_CR_SPELLS, ROUND_SITE)
-from dsloader import game, restrict, specialize
+from dsloader import game, npcitems, restrict, specialize
+from dsloader import names as item_names
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import test_restrict  # noqa: E402 (its item types and sheets)
@@ -84,11 +85,10 @@ def install_at(image, vector):
 
 
 def fill_probes(image):
-    """PROBE_NAMES_FILL and PROBE_TYPES_FILL, in that order: "add sp,0Ch", its three pushes back,
-    then "or ax,ax" (other probes replace an "add sp,0Ch" the same way)."""
-    import re
-    return [m.start() - 15 for m in re.finditer(re.escape(bytes.fromhex("83c40c" "2eff36")), image)
-            if image[m.start() + 18:m.start() + 20] == bytes.fromhex("09c0")]
+    """PROBE_NAMES_FILL and PROBE_TYPES_FILL, in that order: their handlers, from ALL_VECTORS."""
+    from dsloader.gamepatch import VEC_NAMES_FILL, VEC_TYPES_FILL
+    table = vector_table(image)
+    return [table[VEC_NAMES_FILL][1], table[VEC_TYPES_FILL][1]]
 
 
 def if_framed(image, rest):
@@ -146,7 +146,7 @@ class HeaderTests(unittest.TestCase):
         hdr = struct.unpack_from("<H", image, 20)[0]
         need, = struct.unpack_from("<H", image, hdr + heapcheck.TSR_UMB_NEED)
         self.assertGreater(need, heapcheck.OVR_PARAS)
-        self.assertLessEqual(need, heapcheck.UMB_ROOM)
+        self.assertLessEqual(need, heapcheck.UMB_PLAIN)
         # (DSCLOG as loaded is the whole image, its tail too, past the header's +1836 paragraphs)
         tail_paras, = struct.unpack_from("<H", image, hdr + 1836)
         self.assertGreater(len(image), tail_paras * 16)
@@ -179,7 +179,7 @@ class StubTests(unittest.TestCase):
                                     (r.UC_X86_REG_SS, SS), (r.UC_X86_REG_SP, 0x800),
                                     (r.UC_X86_REG_BP, BP), (r.UC_X86_REG_DI, combatant)):
                 mu.reg_write(register, value)
-            mu.emu_start(start, start + len(instructions), count=10000)
+            mu.emu_start(start, start + len(instructions), count=100000)  # (AOO_MARK looks at every thing as a round starts)
             self.assertEqual(mu.reg_read(r.UC_X86_REG_IP), 0x10 + len(instructions))
             self.assertEqual(mu.reg_read(r.UC_X86_REG_DI), combatant)
             e = Entry.parse(bytes(mu.mem_read(ring + slot * Entry.SIZE, Entry.SIZE)))
@@ -900,6 +900,7 @@ class BeltTests(unittest.TestCase):
         for thing, kind, index in ((3, 2, 1), (10, 1, 4)):
             mu.mem_write(things + thing * 3, struct.pack("<BH", kind, index))
         mu.mem_write(self.CREATURES * 16 + 0x3A + 8, struct.pack("<HHH", 10, 9999, 9999))
+        mu.mem_write(self.CREATURES * 16 + 0x3A + 0x25, bytes((12,)))  # (INT 12: nothing to read languages)
         self.wear(5)
 
     def wear(self, slot):
@@ -932,6 +933,17 @@ class BeltTests(unittest.TestCase):
     def test_no_belt(self):
         self.wear(20)  # (in the pack)
         self.assertEqual(self.chance(1), 40)
+
+    def test_read_languages(self):
+        """Read languages in the game's own rolls (the story's writing: scriptfixes' slime book) gets INT's
+        adjustment too (RL_INT, game.INT_READ_ADJUST), as the Loader's READ_LANG; the other skills not."""
+        from dsloader import game
+        for intelligence in (3, 8, 9, 10, 12, 17, 18, 20, 22, 25):
+            self.mu.mem_write(self.CREATURES * 16 + 0x3A + 0x25, bytes((intelligence,)))
+            with self.subTest(intelligence=intelligence):
+                self.assertEqual(self.chance(7), max(0, 40 + game.int_read_adjustment(intelligence)))
+                self.assertEqual(self.chance(7, si=90), min(95, 90 + game.int_read_adjustment(intelligence)))
+                self.assertEqual(self.chance(5), 40)
 
     def test_assassin(self):
         """An Assassin (kits on): 15 less to pick pockets and open locks (kits.thief_skill), the
@@ -1627,7 +1639,7 @@ class KindTableTests(unittest.TestCase):
         """DSCLOG's weapon kinds by item type are specialize.py's."""
         from dsloader import specialize
         image = load_image()
-        want = bytearray(148)
+        want = bytearray(max(specialize.KIND_OF_TYPE) + 1)
         for t, k in specialize.KIND_OF_TYPE.items():
             want[t] = k + 1
         self.assertGreater(image.find(bytes(want)), 0)
@@ -2045,11 +2057,11 @@ class SpecializeTests(unittest.TestCase):
         bow's expertise any ranger's but a Seeker's."""
         ranger = dict(classes=(13, 0, 0), levels=(4, 0, 0))
         both = 4096 | game.RULE_KITS
-        # every ranger's bow expertise (3/1 at 4th level), not chosen; a Seeker's none (its bow plain),
-        # unless the bow is its chosen weapon spec (specialize.skill)
-        self.assertEqual(self.attack(2, 1, missile=True, chosen=(0,), rules=both, **ranger)[0], 6)
+        # every ranger's bow expertise (2/1 at 4th level, C&T's), not chosen; a Seeker's none (its bow
+        # plain), unless the bow is its chosen weapon spec (specialize.skill)
+        self.assertEqual(self.attack(2, 1, missile=True, chosen=(0,), rules=both, **ranger)[0], 4)
         self.assertEqual(self.attack(2, 1, missile=True, chosen=(0,), kit=3, rules=both, **ranger)[0], 2)
-        self.assertEqual(self.attack(2, 1, missile=True, chosen=(13,), kit=3, rules=both, **ranger)[0], 6)
+        self.assertEqual(self.attack(2, 1, missile=True, chosen=(13,), kit=3, rules=both, **ranger)[0], 4)
         from dsloader import specialize
         seeker = bytearray(game.SHEET_SIZE)
         seeker[0x14], seeker[0x21], seeker[0x24], seeker[0x43] = 1, 13, 4, 3
@@ -2066,28 +2078,40 @@ class SpecializeTests(unittest.TestCase):
 
     def test_missile_rate(self):
         """A missile weapon: the weapon's rate (the game's), or a specialist's when greater, by the
-        fighter's or gladiator's level (1-6, 7-12): AD&D's for the sling, a step above for the bow,
-        staff sling and chatkcha; a grand master one more, as in melee. As specialize.missile_attacks."""
+        fighter's or gladiator's level (1-6, 7-12, 13 on): Combat & Tactics' specialist table (the bow
+        2, 3, 4, the sling and javelin 3/2, 2, 5/2, the staff sling 1, 3/2, 2, darts 4, 5, 6), the
+        chatkcha Thri-Kreen of Athas' (3/2, 2, 5/2); a grand master one more; a kind not chosen the
+        weapon's own rate. As specialize.missile_attacks."""
         from dsloader import specialize
         BOW, SLING, STAFF_SLING, CHATKCHA = 1, 64, 0, 48
-        cases = ((4, BOW, 13, (9, 0, 0), (4, 0, 0), (6, 14, 5, 8)),       # bow 3/1 at 1-6
-                 (4, BOW, 13, (9, 0, 0), (7, 0, 0), (8, 12, 6, 8)),       # 4/1 at 7 (and mastery)
-                 (4, BOW, 13, (9, 0, 0), (9, 0, 0), (10, 12, 6, 10)),     # grand mastery: one more
-                 (4, BOW, 13, (10, 0, 0), (8, 0, 0), (8, 14, 5, 8)),      # a gladiator
+        JAVELIN, DARTS = game.JAVELIN_TYPE, game.DARTS_TYPE
+        cases = ((4, BOW, 13, (9, 0, 0), (4, 0, 0), (4, 14, 5, 8)),       # bow 2/1 at 1-6 (the bow's own)
+                 (4, BOW, 13, (9, 0, 0), (7, 0, 0), (6, 12, 6, 8)),       # 3/1 at 7 (and mastery)
+                 (4, BOW, 13, (9, 0, 0), (9, 0, 0), (8, 12, 6, 10)),      # grand mastery: one more
+                 (4, BOW, 13, (10, 0, 0), (8, 0, 0), (6, 14, 5, 8)),      # a gladiator
                  (2, SLING, 14, (9, 0, 0), (2, 0, 0), (3, 14, 5, 8)),     # sling 3/2
                  (2, SLING, 14, (11, 9, 0), (3, 7, 0), (4, 12, 6, 8)),    # 2/1 by the fighter level
-                 (2, STAFF_SLING, 15, (9, 0, 0), (4, 0, 0), (3, 14, 5, 8)),   # staff sling 3/2 at 1-6
-                 (2, STAFF_SLING, 15, (9, 0, 0), (8, 0, 0), (4, 12, 6, 8)),   # 2/1 at 7-12
-                 (2, CHATKCHA, 12, (9, 0, 0), (7, 0, 0), (4, 12, 6, 8)),  # chatkcha, as the staff sling
+                 (2, STAFF_SLING, 15, (9, 0, 0), (4, 0, 0), (2, 14, 5, 8)),   # staff sling 1/1 at 1-6
+                 (2, STAFF_SLING, 15, (9, 0, 0), (8, 0, 0), (3, 12, 6, 8)),   # 3/2 at 7-12
+                 (2, CHATKCHA, 12, (9, 0, 0), (7, 0, 0), (4, 12, 6, 8)),  # chatkcha 2/1 at 7-12 (not a kreen)
                  (4, BOW, 0, (9, 0, 0), (6, 0, 0), (4, 15, 3, 8)),        # another kind: the game's
-                 (4, BOW, 0, (9, 0, 0), (8, 0, 0), (6, 15, 3, 8)),        # from 7th, a specialist's 1-6
-                 (2, CHATKCHA, 0, (10, 0, 0), (7, 0, 0), (3, 15, 3, 8)),  # a gladiator's chatkcha 3/2
-                 (4, BOW, 13, (13, 0, 0), (8, 0, 0), (8, 15, 3, 8)),      # a ranger's expertise: the rate
-                 (4, BOW, 0, (13, 0, 0), (4, 0, 0), (6, 15, 3, 8)),       # every ranger's bow, chosen or not
-                 (4, BOW, 0, (9, 14, 0), (8, 3, 0), (8, 15, 3, 8)),       # a fighter/ranger: the higher level
+                 (4, BOW, 0, (9, 0, 0), (8, 0, 0), (4, 15, 3, 8)),        # ... from 7th too (AD&D)
+                 (2, CHATKCHA, 0, (10, 0, 0), (7, 0, 0), (2, 15, 3, 8)),  # a gladiator's unchosen chatkcha
+                 (4, BOW, 13, (13, 0, 0), (8, 0, 0), (6, 15, 3, 8)),      # a ranger's expertise: the rate
+                 (4, BOW, 0, (13, 0, 0), (8, 0, 0), (6, 15, 3, 8)),       # every ranger's bow, chosen or not
+                 (4, BOW, 0, (9, 14, 0), (8, 3, 0), (6, 15, 3, 8)),       # a fighter/ranger: the higher level
                  (2, SLING, 0, (13, 0, 0), (6, 0, 0), (2, 15, 3, 8)),     # a ranger's unchosen sling: the game's
-                 (2, SLING, 0, (13, 0, 0), (8, 0, 0), (3, 15, 3, 8)),     # ... 3/2 from 7th
-                 (2, SLING, 0, (11, 0, 0), (8, 0, 0), (2, 15, 3, 8)))     # not a warrior: the game's
+                 (2, SLING, 0, (13, 0, 0), (8, 0, 0), (2, 15, 3, 8)),     # ... from 7th too
+                 (2, SLING, 0, (11, 0, 0), (8, 0, 0), (2, 15, 3, 8)),     # not a warrior: the game's
+                 (2, JAVELIN, 20, (9, 0, 0), (4, 0, 0), (3, 14, 5, 8)),   # the javelin 3/2 at 1-6
+                 (2, JAVELIN, 20, (10, 0, 0), (8, 0, 0), (4, 14, 5, 8)),  # 2/1 at 7-12 (a gladiator)
+                 (2, JAVELIN, 20, (9, 0, 0), (13, 0, 0), (7, 12, 6, 10)),  # 5/2 at 13, grand mastery one more
+                 (4, DARTS, 21, (9, 0, 0), (4, 0, 0), (8, 14, 5, 8)),     # darts 4/1 at 1-6
+                 (4, DARTS, 21, (10, 0, 0), (9, 0, 0), (10, 14, 5, 8)),   # 5/1 at 7-12 (a gladiator)
+                 (4, DARTS, 21, (9, 0, 0), (9, 0, 0), (12, 12, 6, 10)),   # a fighter's grand mastery: one more
+                 (4, DARTS, 0, (9, 0, 0), (6, 0, 0), (4, 15, 3, 8)),      # another kind: the weapon's
+                 (4, DARTS, 0, (9, 0, 0), (8, 0, 0), (4, 15, 3, 8)),      # ... from 7th too
+                 (2, JAVELIN, 20, (11, 0, 0), (8, 0, 0), (2, 15, 3, 8)))  # not a warrior: the weapon's
         for halves, weapon, kind, classes, levels, want in cases:
             with self.subTest(weapon=weapon, classes=classes, levels=levels):
                 self.assertEqual(self.attack(halves, weapon, chosen=(kind,), classes=classes, levels=levels,
@@ -2104,16 +2128,16 @@ class SpecializeTests(unittest.TestCase):
         both, kits_on = 4096 | game.RULE_KITS, game.RULE_KITS
         for rules, weapon, kit, chosen, race, want in (
                 (both, CHATKCHA, kits.OWN_BIT, (), 8, 4), (kits_on, CHATKCHA, kits.OWN_BIT, (), 8, 4),
-                (both, CHATKCHA, kits.OWN_BIT, (12,), 8, 5), (both, SLING, kits.OWN_BIT, (), 8, 2),
+                (both, CHATKCHA, kits.OWN_BIT, (12,), 8, 6), (both, SLING, kits.OWN_BIT, (), 8, 2),
                 (both, CHATKCHA, 0, (), 8, 4), (4096, CHATKCHA, kits.OWN_BIT, (), 8, 4), (0, CHATKCHA, 0, (), 8, 4),
                 (both, CHATKCHA, 0, (), 1, 2)):
             with self.subTest(rules=rules, weapon=weapon, kit=kit, chosen=chosen, race=race):
                 self.assertEqual(self.attack(2, weapon, chosen=chosen, classes=(9, 7, 12), levels=(2, 2, 2),
                                              missile=True, race=race, kit=kit, rules=rules)[0], want)
         # (a human ranger turned preserver: no bow expertise until the preserver level passes the ranger's)
-        self.assertEqual(self.attack(4, BOW, chosen=(0,), classes=(11, 13, 0), levels=(3, 5, 0), missile=True,
+        self.assertEqual(self.attack(4, BOW, chosen=(0,), classes=(11, 13, 0), levels=(6, 7, 0), missile=True,
                                      race=1), (4, 15, 3, 8))
-        self.assertEqual(self.attack(4, BOW, chosen=(0,), classes=(11, 13, 0), levels=(6, 5, 0), missile=True,
+        self.assertEqual(self.attack(4, BOW, chosen=(0,), classes=(11, 13, 0), levels=(8, 7, 0), missile=True,
                                      race=1), (6, 15, 3, 8))
 
     def test_dual_class(self):
@@ -2125,6 +2149,15 @@ class SpecializeTests(unittest.TestCase):
 
     def test_not_a_warrior(self):
         self.assertEqual(self.attack(2, self.AXE, chosen=(0,), classes=(11, 0, 0)), (2, 15, 3, 8))
+
+    def test_a_missile_at_least_one_a_round(self):
+        """A missile of half a shot a round shoots once a round (MISSILE_LEAST: the game's (halves + an
+        odd round) / 2 gave none in even rounds, the turn spent); one of more keeps its own; melee untouched."""
+        sling = 64
+        for halves, missile, want in ((1, True, 2), (0, True, 2), (2, True, 2), (3, True, 3), (1, False, 1)):
+            with self.subTest(halves=halves, missile=missile):
+                self.assertEqual(self.attack(halves, sling if missile else self.AXE, classes=(11, 0, 0),
+                                             missile=missile)[0], want)
 
     def dam_line(self, halves, weapon, chosen=(), classes=(9, 0, 0), levels=(5, 0, 0), rules=4096, kit=0):
         """(attacks, bonus, sides, count) for the DAM line (PROBE_DAM_LINE): bonus 4, 1d8 pushed."""
@@ -2867,7 +2900,13 @@ class KindsAllowedTests(unittest.TestCase):
                game.METAL_PICK_TYPE: (1, 4, 0x1772), game.METAL_POLEARM_TYPE: (1, 4, 0x1672),
                game.AIR_DAGGER_TYPE: (1, 4, 0x1FF3), game.BONE_GREAT_AXE_TYPE: (1, 1, 0x1668),
                game.OBSIDIAN_GREAT_AXE_TYPE: (1, 3, 0x166E), game.BONE_DAGGER_TYPE: (1, 1, 0x1FFA),
-               game.METAL_CAHULAKS_TYPE: (1, 4, 0x167B), game.OBSIDIAN_CAHULAKS_TYPE: (1, 3, 0x167F)}
+               game.METAL_CAHULAKS_TYPE: (1, 4, 0x167B), game.OBSIDIAN_CAHULAKS_TYPE: (1, 3, 0x167F),
+               # (Wake of the Ravager's kinds, npcitems.TYPES' 34th to 42nd, three metal: the double spear and trikal gladiators')
+               game.TWOHAND_SWORD_TYPE: (1, 3, 0x166E), game.LOTULIS_TYPE: (1, 2, 0x167A),
+               game.DOUBLE_SPEAR_TYPE: (1, 0x80, 0x1040), game.TRIKAL_TYPE: (1, 0x80, 0x1040),
+               game.JAVELIN_TYPE: (0x12, 0x83, 0x127F), game.DARTS_TYPE: (0x12, 0x80, 0x1FFB),
+               game.METAL_TWOHAND_SWORD_TYPE: (1, 4, 0x166E), game.METAL_LOTULIS_TYPE: (1, 4, 0x167A),
+               game.METAL_JAVELIN_TYPE: (0x12, 4, 0x127F)}
     TYPES = 0x8000  # (segment)
 
     def record(self, t):
@@ -2881,14 +2920,14 @@ class KindsAllowedTests(unittest.TestCase):
     def test_as_the_python(self):
         image = load_image()
         import re
-        start = re.search(rb"\x51\x52\x56\x57\xe8..\x16", image, re.S).start()  # (KINDS_ALLOWED: its kit first)
+        start = re.search(rb"\x51\x52\x56\x66\x57\xe8..\x16", image, re.S).start()  # (KINDS_ALLOWED: its kit first)
         self.assertGreater(start, 0)
         mu = Uc(UC_ARCH_X86, UC_MODE_16)
         mu.mem_map(0, 0x100000)
         mu.mem_write(TSR * 16, image)
         mu.mem_write(TSR * 16 + 0xFFF0, bytes((0xF4,)))  # (hlt: where KINDS_ALLOWED returns)
         mu.mem_write(GAME_DS * 16 + 0x1669, struct.pack("<HH", 0, self.TYPES))
-        mu.mem_write(self.TYPES * 16, b"".join(self.record(t) for t in range(148)))  # (KIND_TYPES: the game's and the Loader's)
+        mu.mem_write(self.TYPES * 16, b"".join(self.record(t) for t in range(game.DARTS_TYPE + 1)))  # (KIND_TYPES: the game's and the Loader's)
         sheet = test_restrict.sheet
         combos = [(9,), (13,), (10,), (11,), (12,), (17,), (9, 12), (9, 17), (9, 11), (13, 5), (13, 12)]
         for c in range(1, 5):
@@ -2901,9 +2940,9 @@ class KindsAllowedTests(unittest.TestCase):
                 for name, value in dict(cs=TSR, ds=GAME_DS, es=SS, ebx=0x500, ss=SS, esp=0x7FC).items():
                     mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
                 mu.emu_start(TSR * 16 + start, TSR * 16 + 0xFFF0)
-                got = mu.reg_read(r.UC_X86_REG_AX)
+                got = mu.reg_read(r.UC_X86_REG_EAX)
                 want = restrict.allowed_kinds(s, self.record)
-                self.assertEqual([k for k in range(16) if got >> k & 1], want)
+                self.assertEqual([k for k in range(len(specialize.KINDS)) if got >> k & 1], want)
         old, hdr = game.RULES_IN_FORCE, TSR * 16 + image.find(HDR_SIG)
         try:  # the kits that limit weapons: a Brute's two-handed melee kinds (no missile spec), a Lifebinder's blunt
             game.RULES_IN_FORCE = game.RULE_KITS
@@ -2919,8 +2958,8 @@ class KindsAllowedTests(unittest.TestCase):
                     for name, value in dict(cs=TSR, ds=GAME_DS, es=SS, ebx=0x500, ss=SS, esp=0x7FC).items():
                         mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
                     mu.emu_start(TSR * 16 + start, TSR * 16 + 0xFFF0)
-                    got = mu.reg_read(r.UC_X86_REG_AX)
-                    self.assertEqual([k for k in range(16) if got >> k & 1], restrict.allowed_kinds(bytes(s), self.record))
+                    got = mu.reg_read(r.UC_X86_REG_EAX)
+                    self.assertEqual([k for k in range(len(specialize.KINDS)) if got >> k & 1], restrict.allowed_kinds(bytes(s), self.record))
             from dsloader import kits
             # a Seeker: the bow offered where its sphere allows one (no ranger's expertise with it), never
             # for fire; every kind offered one it can use (restrict.kit_forbids passes it); another
@@ -2961,9 +3000,9 @@ class KindsAllowedTests(unittest.TestCase):
                     for name, value in dict(cs=TSR, ds=GAME_DS, es=SS, ebx=0x500, ss=SS, esp=0x7FC).items():
                         mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
                     mu.emu_start(TSR * 16 + start, TSR * 16 + 0xFFF0)
-                    got = mu.reg_read(r.UC_X86_REG_AX)
+                    got = mu.reg_read(r.UC_X86_REG_EAX)
                     want = restrict.allowed_kinds(bytes(s), self.record)
-                    self.assertEqual([k for k in range(16) if got >> k & 1], want)
+                    self.assertEqual([k for k in range(len(specialize.KINDS)) if got >> k & 1], want)
                     self.assertEqual(chatkcha in want, race == 8)
                     self.assertTrue(set(want) - {chatkcha} <= kits.MELEE_KINDS)
             s = bytearray(sheet(9, 11))  # a half-elf fighter/preserver Spellarcher: the bow only
@@ -2973,7 +3012,7 @@ class KindsAllowedTests(unittest.TestCase):
             for name, value in dict(cs=TSR, ds=GAME_DS, es=SS, ebx=0x500, ss=SS, esp=0x7FC).items():
                 mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
             mu.emu_start(TSR * 16 + start, TSR * 16 + 0xFFF0)
-            self.assertEqual(mu.reg_read(r.UC_X86_REG_AX), 1 << specialize.KINDS.index("bow"))
+            self.assertEqual(mu.reg_read(r.UC_X86_REG_EAX), 1 << specialize.KINDS.index("bow"))
             self.assertEqual(restrict.allowed_kinds(bytes(s), self.record), [specialize.KINDS.index("bow")])
             s = bytearray(sheet(9, 17))  # a halfling fighter/thief Poisoner: the dagger and short sword
             s[0x18], s[0x43] = 6, 1
@@ -2983,7 +3022,7 @@ class KindsAllowedTests(unittest.TestCase):
                 mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
             mu.emu_start(TSR * 16 + start, TSR * 16 + 0xFFF0)
             poison = [specialize.KINDS.index("dagger"), specialize.KINDS.index("short sword")]
-            self.assertEqual([k for k in range(16) if mu.reg_read(r.UC_X86_REG_AX) >> k & 1], poison)
+            self.assertEqual([k for k in range(len(specialize.KINDS)) if mu.reg_read(r.UC_X86_REG_EAX) >> k & 1], poison)
             self.assertEqual(restrict.allowed_kinds(bytes(s), self.record), poison)
             for cls in (1, 2, 3, 4):  # an elf cleric/fighter Battle Dancer: the long sword and bow, whatever its sphere
                 s = bytearray(sheet(9, cls))
@@ -2994,8 +3033,8 @@ class KindsAllowedTests(unittest.TestCase):
                     for name, value in dict(cs=TSR, ds=GAME_DS, es=SS, ebx=0x500, ss=SS, esp=0x7FC).items():
                         mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
                     mu.emu_start(TSR * 16 + start, TSR * 16 + 0xFFF0)
-                    got = mu.reg_read(r.UC_X86_REG_AX)
-                    self.assertEqual([k for k in range(16) if got >> k & 1], restrict.allowed_kinds(bytes(s), self.record))
+                    got = mu.reg_read(r.UC_X86_REG_EAX)
+                    self.assertEqual([k for k in range(len(specialize.KINDS)) if got >> k & 1], restrict.allowed_kinds(bytes(s), self.record))
                     self.assertEqual(restrict.allowed_kinds(bytes(s), self.record), [0, specialize.KINDS.index("bow")])
             game.RULES_IN_FORCE = game.RULE_KITS | game.RULE_RESTRICT  # an Elementalist's second sphere's kinds too
             for cls, second in ((1, 3), (3, 3), (3, 0), (2, 2)):
@@ -3007,9 +3046,9 @@ class KindsAllowedTests(unittest.TestCase):
                     for name, value in dict(cs=TSR, ds=GAME_DS, es=SS, ebx=0x500, ss=SS, esp=0x7FC).items():
                         mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
                     mu.emu_start(TSR * 16 + start, TSR * 16 + 0xFFF0)
-                    got = mu.reg_read(r.UC_X86_REG_AX)
+                    got = mu.reg_read(r.UC_X86_REG_EAX)
                     want = restrict.allowed_kinds(bytes(s), self.record)
-                    self.assertEqual([k for k in range(16) if got >> k & 1], want)
+                    self.assertEqual([k for k in range(len(specialize.KINDS)) if got >> k & 1], want)
                     s[0x45] = 0
                     self.assertLessEqual(set(restrict.allowed_kinds(bytes(s), self.record)), set(want))
         finally:
@@ -3020,7 +3059,8 @@ class KindsAllowedTests(unittest.TestCase):
         self.assertIn(specialize.KINDS.index("bow"), restrict.allowed_kinds(sheet(9), self.record))
         fire = restrict.allowed_kinds(sheet(9, 3), self.record)
         self.assertEqual([specialize.KINDS[k] for k in fire],
-                         ["long sword", "dagger", "short sword", "mace", "axe", "great axe", "cahulaks", "chatkcha"])
+                         ["long sword", "dagger", "short sword", "mace", "axe", "great axe", "cahulaks", "chatkcha",
+                          "two-handed sword", "javelin"])
 
 
 @unittest.skipIf(Uc is None, "unicorn is not installed")
@@ -3477,6 +3517,35 @@ class RuleTests(RingTests):
                 self.assertEqual(self.level(12, (druid,), race=1, view=view), at)
         self.mu.mem_write(TSR * 16 + self.RULES + 100, struct.pack("<H", 0))
 
+    def test_level_room_is_the_xp_share(self):
+        """The Loader's twin of LEVEL_ROOM's share (game.xp_share, where tracker.py holds a party
+        member's XP): a class rises exactly while its next level needs no more than the share, for
+        one class, several and a human who changed class; so XP held at the share is at, or just
+        short of, the top level."""
+        from dsloader import game, tables
+        self.mu.mem_write(TSR * 16 + self.RULES + 100, struct.pack("<H", 8))  # (RULES_HI: AD&D's tables)
+        self.rules(128)
+        try:
+            for race, classes, levels in ((2, (9,), (1,)), (3, (17,), (1,)), (2, (1, 9), (1, 1)),
+                                          (3, (5, 11, 17), (1, 1, 1)), (6, (10, 12), (1, 1)),
+                                          (1, (13,), (1,)), (1, (1, 9), (1, 7)), (1, (12, 10), (1, 9)),
+                                          (1, (11, 17, 9), (1, 9, 5))):
+                sheet = bytearray(game.SHEET_SIZE)
+                sheet[game.SHEET_RACE] = race
+                sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + len(classes)] = bytes(classes)
+                sheet[game.SHEET_LEVELS:game.SHEET_LEVELS + len(levels)] = bytes(levels)
+                share = game.xp_share(bytes(sheet))
+                slots = (0,) if race == game.HUMAN else range(len(classes))
+                for slot in slots:
+                    row = tables.CLASS_ROWS[classes[slot]]
+                    for n in range(6, 14):
+                        with self.subTest(race=race, classes=classes, slot=slot, level=n):
+                            below = tables.xp_needed(row, n) <= share
+                            self.assertEqual(self.level(n, classes, levels, race=race, slot=slot),
+                                             (below, not below))
+        finally:
+            self.mu.mem_write(TSR * 16 + self.RULES + 100, struct.pack("<H", 0))
+
     def hit_dice(self, cls, levels=9):
         """INT VEC_HD_ROLL with ES:BX a hit point group whose dice go up to LEVELS and the
         game's [BP+8] the class: the levels that roll dice, in AL."""
@@ -3584,13 +3653,14 @@ class RuleTests(RingTests):
         self.assertEqual(self.two_handed(5), True)
 
     def tu_info_at(self, image):
-        """DSCLOG's TU_INFO (TSR's segment), from PROBE_SPELL_TEXT: three pops, "add sp,0Ch",
-        three pushes, then "mov byte [cs:tu_info],0" and IRET; and the probe's offset."""
+        """DSCLOG's TU_INFO (TSR's segment), from PROBE_SPELL_TEXT (its handler in ALL_VECTORS):
+        six calls (FRAME_UP: "add sp,0Ch"), then "mov byte [cs:tu_info],0" and IRET; and the
+        probe's offset."""
         import re
-        found = re.search(rb"(?:\x2e\x8f\x06..){3}\x83\xc4\x0c(?:\x2e\xff\x36..){3}\x2e\xc6\x06(..)\x00\xcf",
-                          image, re.S)
+        probe = vector_table(image)[VEC_SPELL_TEXT][1]
+        found = re.compile(rb"(?:\xe8..){6}\x2e\xc6\x06(..)\x00\xcf", re.S).match(image, probe)
         self.assertIsNotNone(found)
-        return TSR * 16 + struct.unpack("<H", found.group(1))[0], found.start()
+        return TSR * 16 + struct.unpack("<H", found.group(1))[0], probe
 
     def test_spell_text_ends_tu_info(self):
         """After the game read a description (SPIN DI, 12 bytes of arguments): SP past them,
@@ -5244,7 +5314,8 @@ class NewSpellTests(RuleTests):
 
 @unittest.skipIf(Uc is None, "unicorn not installed")
 class NamesTests(unittest.TestCase):
-    """The game's name table: room for NAMES_EXTRA more names, and DSCLOG's copied in."""
+    """The game's name table: noted in NAMES_PTR once read with the Loader's names in it (its copy of
+    GPLDATA's NAME chunk, dsloader/itemtables.py: the chunk's length the dword at [BP-4])."""
     NAMES_SEG = 0x5000
 
     def setUp(self):
@@ -5252,46 +5323,41 @@ class NamesTests(unittest.TestCase):
         self.mu = mu = Uc(UC_ARCH_X86, UC_MODE_16)
         mu.mem_map(0, 0x100000)
         mu.mem_write(TSR * 16, image)
-        size = image.find(bytes.fromhex("8146fce204" "8356fe00"))  # 50 names of 25 bytes: 4E2h
         fill = fill_probes(image)[0]
-        self.assertGreater(min(size, fill), 0)
-        mu.mem_write(VEC_NAMES_SIZE * 4, struct.pack("<HH", size, TSR))
+        self.assertGreater(fill, 0)
         mu.mem_write(VEC_NAMES_FILL * 4, struct.pack("<HH", fill, TSR))
         mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
         mu.mem_write(GAME_DS * 16 + 0x166D, struct.pack("<HH", 4, self.NAMES_SEG))
         self.hdr = TSR * 16 + image.find(HDR_SIG)
 
-    def interrupt(self, vector, **regs):
+    def interrupt(self, vector, size=(0x142 + item_names.EXTRA) * 25, **regs):
         mu = self.mu
+        mu.mem_write(SS * 16 + BP - 4, struct.pack("<I", size))
         mu.mem_write(CALLER * 16 + 0x600, bytes((0xCD, vector, 0x90)))
         for name, value in dict(cs=CALLER, ds=GAME_DS, ss=SS, esp=0x800, ebp=BP, eflags=IF | 2, **regs).items():
             mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
         mu.emu_start(CALLER * 16 + 0x600, CALLER * 16 + 0x602)
         return mu.reg_read(r.UC_X86_REG_SP)
 
-    def test_room(self):
-        """In place of "push dword 1": the chunk's size (the dword at [BP-4]) gets the room."""
-        for size, want in ((8050, 9300), (0xFF00, 0xFF00 + 1250)):  # (50 names of 25 bytes)
-            self.mu.mem_write(SS * 16 + BP - 4, struct.pack("<I", size))
-            self.assertEqual(self.interrupt(VEC_NAMES_SIZE), 0x7FC)
-            self.assertEqual(struct.unpack("<II", self.mu.mem_read(SS * 16 + 0x7FC, 4) +
-                                           self.mu.mem_read(SS * 16 + BP - 4, 4)), (1, want))
-
-    def test_filled(self):
-        """In place of "add sp,0Ch": with the chunk read (AX 0), DSCLOG's names after the game's."""
-        names = self.NAMES_SEG * 16 + 4 + 0x142 * 25
-        self.assertEqual(self.interrupt(VEC_NAMES_FILL, eax=0), 0x80C)
-        self.assertEqual(bytes(self.mu.mem_read(names, 50)),
-                         b"Ring/Protection".ljust(25, b"\0") + b"Thieves' Tools".ljust(25, b"\0"))
+    def test_noted(self):
+        """In place of "add sp,0Ch": with the chunk read (AX 0) and the Loader's names in it, the
+        table noted; nothing written to it; registers as they were."""
+        self.assertEqual(self.interrupt(VEC_NAMES_FILL, eax=0, edi=0xD1D1, es=0xE5E5), 0x80C)
         self.assertEqual(struct.unpack("<HH", self.mu.mem_read(self.hdr + 200, 4)), (4, self.NAMES_SEG))
-        self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_DS, r.UC_X86_REG_BP)],
-                         [0, GAME_DS, BP])
+        self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_DS, r.UC_X86_REG_BP,
+                                                       r.UC_X86_REG_DI, r.UC_X86_REG_ES)],
+                         [0, GAME_DS, BP, 0xD1D1, 0xE5E5])
 
     def test_not_read(self):
         self.assertEqual(self.interrupt(VEC_NAMES_FILL, eax=1), 0x80C)
-        self.assertEqual(bytes(self.mu.mem_read(self.NAMES_SEG * 16 + 4 + 0x142 * 25, 4)), bytes(4))
         self.assertEqual(bytes(self.mu.mem_read(self.hdr + 200, 4)), bytes(4))
         self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), 1)
+
+    def test_the_games_own_chunk(self):
+        """The game's own file read (322 names, no copy of the Loader's): not noted, so the Loader
+        names none of its items."""
+        self.assertEqual(self.interrupt(VEC_NAMES_FILL, size=8050, eax=0), 0x80C)
+        self.assertEqual(bytes(self.mu.mem_read(self.hdr + 200, 4)), bytes(4))
 
 
 def kits_to_level():
@@ -5553,7 +5619,8 @@ class StealthTests(unittest.TestCase):
 
 @unittest.skipIf(Uc is None, "unicorn not installed")
 class TypesTests(unittest.TestCase):
-    """The game's item type table: room for TYPES_EXTRA more, and DSCLOG's copied in after."""
+    """The game's item type table: noted, and the Loader's types counted from the game's 115 when
+    the chunk read has them (its copy of GPLDATA's IT1R chunk, dsloader/itemtables.py)."""
     TYPES_SEG = 0x5000
 
     def setUp(self):
@@ -5561,12 +5628,9 @@ class TypesTests(unittest.TestCase):
         self.mu = mu = Uc(UC_ARCH_X86, UC_MODE_16)
         mu.mem_map(0, 0x100000)
         mu.mem_write(TSR * 16, image)
-        size = image.find(bytes.fromhex("8146fc9402" "8356fe00"))  # 33 types of 20 bytes: 294h
         names_fill, fill = fill_probes(image)
-        self.assertGreater(min(size, fill - names_fill), 0)
-        mu.mem_write(VEC_TYPES_SIZE * 4, struct.pack("<HH", size, TSR))
+        self.assertGreater(fill - names_fill, 0)
         mu.mem_write(VEC_TYPES_FILL * 4, struct.pack("<HH", fill, TSR))
-        # (EXTRA_TYPES: the tail's, loaded with the image; load_image sets TAIL_SEG)
         mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
         mu.mem_write(GAME_DS * 16 + 0x1669, struct.pack("<HH", 0, self.TYPES_SEG))
         self.hdr = TSR * 16 + image.find(HDR_SIG)
@@ -5580,32 +5644,26 @@ class TypesTests(unittest.TestCase):
         return mu.reg_read(r.UC_X86_REG_SP)
 
     def test_room_and_filled(self):
-        """The game's 115 types (2300 bytes): 660 bytes more reserved, and after the read
-        DSCLOG's types at 115 on, the number noted, and Grey's Scale's arm and leg armour AC 3."""
+        """The Loader's chunk read (the game's 115 types and its 44 more): the table noted, its types
+        numbered from 115; registers as they were."""
         from dsloader import npcitems
-        self.mu.mem_write(SS * 16 + BP - 4, struct.pack("<I", 2300))
-        self.assertEqual(self.interrupt(VEC_TYPES_SIZE), 0x7FC)
-        self.assertEqual(struct.unpack("<I", self.mu.mem_read(SS * 16 + BP - 4, 4))[0], 2960)
-        self.mu.mem_write(SS * 16 + 0x7FC, bytes(4))
-        self.assertEqual(self.interrupt(VEC_TYPES_FILL, eax=0), 0x80C)
-        at = self.TYPES_SEG * 16 + 115 * 20
-        self.assertEqual(bytes(self.mu.mem_read(at, 20 * len(npcitems.TYPES))), b"".join(npcitems.TYPES))
+        self.mu.mem_write(SS * 16 + BP - 4, struct.pack("<I", 2300 + 20 * len(npcitems.TYPES)))
+        self.assertEqual(self.interrupt(VEC_TYPES_FILL, eax=0, edi=0xD1D1, es=0xE5E5), 0x80C)
         first, off, seg = struct.unpack("<HHH", self.mu.mem_read(self.hdr + 212, 6))
         self.assertEqual((first, off, seg), (115, 0, self.TYPES_SEG))
-        for kind in (24, 54):  # (Grey's Scale's legs and arms)
-            self.assertEqual(self.mu.mem_read(self.TYPES_SEG * 16 + kind * 20 + 0x12, 1)[0], 3)
-        for dagger in (17, 33, 84, 94):  # (the game's daggers: the air cleric's bit set, the rest kept)
-            self.assertEqual(self.mu.mem_read(self.TYPES_SEG * 16 + dagger * 20 + 0x10, 2), b"\x01\x00")
-        self.assertEqual(self.mu.mem_read(self.TYPES_SEG * 16 + 18 * 20 + 0x10, 2), b"\x00\x00")  # (a club: not)
-        self.assertEqual([self.mu.mem_read(self.TYPES_SEG * 16 + t * 20 + 8, 1)[0] for t in (2, 113)], [4, 5])
-        # (the Great Axe +3's type metal, the Quicksilver Glove's leather: both no material in the game)
-        self.assertEqual(self.mu.mem_read(self.TYPES_SEG * 16 + 112 * 20 + 0x0C, 1)[0], 6)
-        # (the game's pick, Deepbiter's and the stone picks': the footman's pick's 1d6+1, Skills & Powers)
-        self.assertEqual(npcitems.TYPES[127 - 115][0x0C], 6)  # (the Loader's Metal Pick's too)
-        self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_DS)], [0, GAME_DS])
+        self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_DS, r.UC_X86_REG_DI,
+                                                       r.UC_X86_REG_ES)], [0, GAME_DS, 0xD1D1, 0xE5E5])
+
+    def test_the_games_own_chunk(self):
+        """The game's own 115 (no copy of the Loader's): the table noted (for STINK_SIDES), but none
+        of the Loader's types counted in (TYPES_FIRST 0)."""
+        self.mu.mem_write(self.hdr + 212, struct.pack("<H", 115))
+        self.mu.mem_write(SS * 16 + BP - 4, struct.pack("<I", 2300))
+        self.assertEqual(self.interrupt(VEC_TYPES_FILL, eax=0), 0x80C)
+        self.assertEqual(struct.unpack("<HHH", self.mu.mem_read(self.hdr + 212, 6)), (0, 0, self.TYPES_SEG))
 
     def test_not_read(self):
-        self.mu.mem_write(SS * 16 + BP - 4, struct.pack("<I", 2460))
+        self.mu.mem_write(SS * 16 + BP - 4, struct.pack("<I", 3180))
         self.assertEqual(self.interrupt(VEC_TYPES_FILL, eax=1), 0x80C)
         self.assertEqual(bytes(self.mu.mem_read(self.hdr + 212, 6)), bytes(6))
 
@@ -5850,7 +5908,7 @@ class LevelPickTests(unittest.TestCase):
 
     def run_probe(self, pattern, vector, code, regs, stop):
         import re
-        at = re.search(pattern, self.image, re.S).start()
+        at = vector_table(self.image)[vector][1] if pattern is None else re.search(pattern, self.image, re.S).start()
         mu = self.mu
         mu.mem_write(vector * 4, struct.pack("<HH", at, TSR))
         self.code_at = getattr(self, "code_at", 0x800) + 0x20  # (each its own: the emulator keeps
@@ -5871,10 +5929,10 @@ class LevelPickTests(unittest.TestCase):
             self.run_probe(rb"\x89\xc2\x2e\x80\x3e..\x00\x74\x03\xba\x02\x00", VEC_PK_COUNT, (0xCD, VEC_PK_COUNT, 0x90, 0x90), dict(eax=ax, edx=0x99), 4)
             self.assertEqual(mu.reg_read(r.UC_X86_REG_DX), ax)
             self.assertEqual(bool(mu.reg_read(r.UC_X86_REG_EFLAGS) & 0x40), zero)
-        self.run_probe(rb"\x83\xec\x02\x55\x89\xe5\x50.{18}\xc7\x46\x08\x5d\x44", VEC_PK_WIN, (0xCD, VEC_PK_WIN, 0x90), {}, 3)
+        self.run_probe(None, VEC_PK_WIN, (0xCD, VEC_PK_WIN, 0x90), {}, 3)
         self.assertEqual(mu.reg_read(r.UC_X86_REG_SP), 0x7FA)
         self.assertEqual(struct.unpack("<H", mu.mem_read(SS * 16 + 0x7FA, 2))[0], 0x445D)
-        self.run_probe(rb"\x83\xec\x04\x55\x89\xe5\x50.{18}\x8c\x5e\x0a", VEC_PK_TITLE, bytes((0xCD, VEC_PK_TITLE, 0x90, 0x90)) + bytes(16), {}, 4)
+        self.run_probe(None, VEC_PK_TITLE, bytes((0xCD, VEC_PK_TITLE, 0x90, 0x90)) + bytes(16), {}, 4)
         self.assertEqual(mu.reg_read(r.UC_X86_REG_SP), 0x7F8)
         self.assertEqual(struct.unpack("<HH", mu.mem_read(SS * 16 + 0x7F8, 4)), (0x3026, GAME_DS))
         after = CALLER * 16 + self.code_at + 2  # (the line's colours, in the pushes after it: the game's)
@@ -6203,7 +6261,8 @@ class KitTests(unittest.TestCase):
 
     def test_pick_word(self):
         """PK_WORD: the weapon window's first line for a kind pointed at, as weaponchoice.pick_word:
-        "EXPERT IN" for a ranger's or a Battle Mage's kind, "SPECIALIZE IN" for a fighter's or
+        "EXPERT IN" for a ranger's or a Battle Mage's kind, "WEAPON OF CHOICE" for a Swashbuckler's,
+        "SPECIALIZE IN" for a fighter's or
         gladiator's (any of its kinds) and a Justifier's; LV_MEMBER's sheet as it was after."""
         from dsloader import weaponchoice
         rules = game.RULE_SPECIALIZE | game.RULE_KITS
@@ -6216,6 +6275,8 @@ class KitTests(unittest.TestCase):
                  ((13, 0, 0), (1,), 0, 13, "EXPERT IN"),        # ... its bow
                  ((13, 0, 0), (), 2, 0, "SPECIALIZE IN"),       # a Justifier
                  ((11, 0, 0), (), 2, 1, "EXPERT IN"),           # a Battle Mage
+                 ((17, 0, 0), (), 1, 2, "WEAPON OF CHOICE"),    # a Swashbuckler (no skill from it)
+                 ((9, 17, 0), (), 1, 2, "SPECIALIZE IN"),       # ... a fighter/thief one specializes
                  ((9, 0, 0), (1, 2, 3, 4), 0, 5, "SPECIALIZE IN"))  # (no slot left: as before)
         old = game.RULES_IN_FORCE
         try:
@@ -6239,14 +6300,15 @@ class KitTests(unittest.TestCase):
     def test_pick_title(self):
         """LV_TITLE_OF: the weapon window's title for LV_MEMBER, judged as PK_WORD judges its first
         kind: "PICK A WEAPON OF EXPERTISE," for a ranger or a Battle Mage (the user's report: a
-        ranger was asked for a specialty), "PICK A WEAPON SPECIALTY," for a fighter, a gladiator or a
+        ranger was asked for a specialty), "PICK A WEAPON OF CHOICE," for a Swashbuckler,
+        "PICK A WEAPON SPECIALTY," for a fighter, a gladiator or a
         Justifier; the sheet as it was after."""
         rules = game.RULE_SPECIALIZE | game.RULE_KITS
         self.rules(rules)
         self.mu.mem_write(self.DS * 16 + 0x1661, struct.pack("<HH", 0, self.SHEET))
         cases = (((9, 0, 0), 0, "PICK A WEAPON SPECIALTY,"), ((10, 0, 0), 0, "PICK A WEAPON SPECIALTY,"),
                  ((13, 0, 0), 0, "PICK A WEAPON OF EXPERTISE,"), ((13, 0, 0), 2, "PICK A WEAPON SPECIALTY,"),
-                 ((11, 0, 0), 2, "PICK A WEAPON OF EXPERTISE,"))
+                 ((11, 0, 0), 2, "PICK A WEAPON OF EXPERTISE,"), ((17, 0, 0), 1, "PICK A WEAPON OF CHOICE,"))
         old = game.RULES_IN_FORCE
         try:
             game.RULES_IN_FORCE = rules
@@ -6255,7 +6317,7 @@ class KitTests(unittest.TestCase):
                     sheet = bytearray(game.SHEET_SIZE)
                     sheet[0x21:0x24], sheet[0x24], sheet[0x43] = bytes(classes), 4, kit
                     self.mu.mem_write(self.SHEET * 16, bytes(sheet))
-                    self.call(rb"\x52\x31\xc0\xe8..\xb8..\x81\xfa..\x75\x03\xb8..\x5a\xc3", edx=0x1234)
+                    self.call(rb"\x52\x31\xc0\xe8..\xb8..\x81\xfa..\x74", edx=0x1234)
                     ax = self.mu.reg_read(r.UC_X86_REG_AX)
                     text = bytes(self.mu.mem_read(TSR * 16 + ax, 32)).split(b"\0")[0].decode()
                     self.assertEqual(text, want)
@@ -6265,20 +6327,21 @@ class KitTests(unittest.TestCase):
             game.RULES_IN_FORCE = old
 
     SPEC_GET = rb"\x26\xf6\x47\x16\x80\x75\x06\x26\x0f\xb6\x40\x14\xc3"
-    SPEC_SET = rb"\xe8..\xe8..\x2e\x88\x84..\xe8..\xc3"
+    SPEC_SET = rb"\x50\x56\x57\x89\xf7\x31\xf6\x50\xe8"
     # (a new member's sheet at creation's DONE, CR_WEAPONS: no specs and no age, packed)
     AGE_PUT = rb"\x66\x50\x66\x52\x56\x26\x0f\xb6\x77\x18"
 
     def test_spec_layouts(self):
-        """SPEC_GET reads the three layouts alike (a gladiator's four kinds: a byte each up to 2.12,
-        5 bits each in 2.13, base 17 now); SPEC_SET puts any in the new one first, 2.13's age kept
+        """SPEC_GET reads the four layouts alike (a gladiator's four kinds: a byte each up to 2.12,
+        5 bits each in 2.13, base 17 in V2; V3's the first and the others ascending); SPEC_SET puts any in V3, 2.13's age kept
         and no roll known, a roll kept as it was. As game.spec_kinds and game.packed_specs."""
         import re
         for pattern in (self.SPEC_GET, self.SPEC_SET, self.AGE_PUT):
             self.assertEqual(len(re.findall(pattern, self.image, re.S)), 1)
-        kinds = (1, 16, 9, 2)
+        kinds = (9, 16, 1, 2)
         at = self.SHEET * 16
         five = (sum(k << 5 * i for i, k in enumerate(kinds)) | 0x800000).to_bytes(3, "little") + bytes((30,))
+        base17 = (sum(k * 17 ** i for i, k in enumerate(kinds)) | 7 << 17 | 0xC00000).to_bytes(3, "little") + bytes((30,))
 
         def slots():
             out = []
@@ -6287,18 +6350,36 @@ class KitTests(unittest.TestCase):
                 out.append(self.mu.reg_read(r.UC_X86_REG_AX))
             return tuple(out)
 
-        for name, layout in (("bytes", bytes(kinds)), ("2.13", five), ("base 17", game.packed_specs(kinds, 30, 7))):
+        for name, layout, want in (("bytes", bytes(kinds), kinds), ("2.13", five, kinds), ("base 17", base17, kinds),
+                                   ("V3", game.packed_specs(kinds, 30, 7), (9, 1, 2, 16))):
             with self.subTest(layout=name):
                 sheet = bytes(0x14) + layout + bytes(0x2F)
                 self.mu.mem_write(at, sheet)
-                self.assertEqual(slots(), kinds)
-                self.assertEqual(tuple(game.spec_kinds(sheet)), kinds)
-        for layout, age, roll in ((bytes(kinds), 0, None), (five, 30, None), (game.packed_specs(kinds, 30, 7), 30, 7)):
+                self.assertEqual(slots(), want)
+                self.assertEqual(tuple(game.spec_kinds(sheet)), want)
+        for layout, age, roll in ((bytes(kinds), 0, None), (five, 30, None), (base17, 30, 7),
+                                  (game.packed_specs(kinds, 30, 7), 30, 7)):
             with self.subTest(set_on=layout.hex()):
                 self.mu.mem_write(at, bytes(0x14) + layout + bytes(0x2F))
-                self.call(self.SPEC_SET, es=self.SHEET, ebx=0, esi=3, eax=7)
-                self.assertEqual(bytes(self.mu.mem_read(at + 0x14, 4)), game.packed_specs((1, 16, 9, 7), age, roll))
-                self.assertEqual(slots(), (1, 16, 9, 7))
+                new = list(slots())  # (slot 3 as SPEC_GET reads it now: 2, or V3's 16)
+                new[3] = 22
+                self.call(self.SPEC_SET, es=self.SHEET, ebx=0, esi=3, eax=22)
+                self.assertEqual(bytes(self.mu.mem_read(at + 0x14, 4)), game.packed_specs(new, age, roll))
+                self.assertEqual(slots(), tuple(game.spec_kinds(bytes(0x14) + game.packed_specs(new))))
+        import random
+        picks = [(22, 21, 20, 19), (17, 0, 0, 0), (0, 0, 0, 0), (3, 22, 0, 0), (19, 18, 0, 0), (1, 2, 3, 4)]
+        rng = random.Random(5)
+        picks += [tuple(rng.sample(range(1, 23), 4)) for _ in range(40)]
+        for many in picks:
+            with self.subTest(many=many):  # (SPEC_SET slot by slot: as game.packed_specs, the first kept first)
+                self.mu.mem_write(at, bytes(0x14) + game.packed_specs((), 4, 2) + bytes(0x2F))
+                for i, k in enumerate(many):
+                    if k:
+                        self.call(self.SPEC_SET, es=self.SHEET, ebx=0, esi=i, eax=k)
+                self.assertEqual(bytes(self.mu.mem_read(at + 0x14, 4)), game.packed_specs(many, 4, 2))
+                chosen = [k for k in many if k]
+                chosen = chosen[:1] + sorted(chosen[1:])
+                self.assertEqual(slots(), tuple(chosen + [0] * (4 - len(chosen))))
 
     def test_age_put(self):
         """DONE's AGE_PUT: the new member's +14h..+17h no specs, a roll of its race's dice (0 to the
@@ -6999,9 +7080,13 @@ class KitTests(unittest.TestCase):
             self.mu.mem_write(hdr + 350, bytes((1,)))  # (under the open sky)
             self.assertEqual((initiative(0), initiative(1), move(0)), (2, 0, 0))
             self.assertEqual([to_hit(0, t) for t in (1, 64, 0, 45, 48)], [1, 1, 1, 0, 0])  # bow, slings; not a sword, chatkcha
+            # (nor a javelin, metal javelin or darts: kinds 20 and 21, past the staff sling's 15)
+            self.assertEqual([to_hit(0, t) for t in (game.JAVELIN_TYPE, game.METAL_JAVELIN_TYPE, game.DARTS_TYPE)],
+                             [0, 0, 0])
             self.assertEqual(to_hit(1, 1), 0)
             self.assertEqual(kits.initiative(kits.SCOUT, True), 2)
-            self.assertEqual([kits.missile_to_hit(kits.SCOUT, k, True) for k in (13, 14, 15, 0, 12)], [1, 1, 1, 0, 0])
+            self.assertEqual([kits.missile_to_hit(kits.SCOUT, k, True) for k in (13, 14, 15, 0, 12, 20, 21)],
+                             [1, 1, 1, 0, 0, 0, 0])
             self.assertEqual(kits.missile_to_hit(kits.SCOUT, 13, False), 0)
             self.creature(9, 2, index=3, second=17, race=2)  # a dwarf fighter/thief Wayfinder
             # (up, New or Okay: 1 more; down, stunned to petrified, or Gone: none, no less since 2.18;
@@ -7137,7 +7222,7 @@ class KitTests(unittest.TestCase):
             self.assertEqual([mu.reg_read(x) for x in (r.UC_X86_REG_BX, r.UC_X86_REG_SI, r.UC_X86_REG_ES)],
                              [0x2222, 0x3333, ammo_seg])
             return struct.unpack("b", mu.mem_read(ammo_seg * 16 + 6, 1))[0]
-        for level in (1, 4, 5, 8, 9, 12):
+        for level in (1, 4, 5, 8, 9, 12, 13, 16):
             self.creature(9, 1, index=2, second=11, race=4, level=level)  # thing 7 is creature 2: a Spellarcher
             self.assertEqual(self.kit_of(9, 1, game.RULE_KITS, 11, 4), kits.SPELLARCHER)
             for plus in (0, 1, 3, -1):
@@ -7147,7 +7232,7 @@ class KitTests(unittest.TestCase):
                     self.assertEqual(shot(plus, 69, spell), want)  # (Phrain's Bow)
                     self.assertEqual(shot(plus, 1, plain), plus)  # (plain arrows: as they are)
                     self.assertEqual(shot(plus, 64, spell), plus)  # (a sling: as it is)
-        self.assertEqual([kits.arrow_plus(kits.SPELLARCHER, 0, True, lv) for lv in (4, 5, 8, 9)], [0, 1, 1, 2])
+        self.assertEqual([kits.arrow_plus(kits.SPELLARCHER, 0, True, lv) for lv in (4, 5, 8, 9, 12, 13)], [0, 1, 1, 2, 2, 3])
         self.assertEqual([kits.arrow_plus(kits.SPELLARCHER, p, True, 5) for p in (0, 1, 3, -1)], [1, 1, 3, 1])
         self.assertEqual(kits.arrow_plus(kits.SPELLARCHER, -1, True, 1), 0)
         self.assertEqual([kits.arrow_plus(kits.SPELLARCHER, p) for p in (0, 2, -1)], [0, 2, -1])  # (plain arrows)
@@ -7241,10 +7326,10 @@ class KitTests(unittest.TestCase):
             self.rules(rules)
             for cls, kit in self.KIT_CASES + ((17, 3),):
                 kid = self.kit_of(cls, kit, rules)
-                for level in (1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15):
+                for level in (1, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 18):
                     self.creature(cls, kit, level=level)
                     for magic in (kits.WIZARD, kits.PRIEST):
-                        for spell_level in (1, 2, 3, 4, 5, 6):
+                        for spell_level in (1, 2, 3, 4, 5, 6, 7):
                             for given in (0, 1, 3):
                                 with self.subTest(rules=rules, cls=cls, kit=kit, level=level, magic=magic,
                                                   spell_level=spell_level, given=given):
@@ -7262,7 +7347,11 @@ class KitTests(unittest.TestCase):
                                         r.UC_X86_REG_BX, r.UC_X86_REG_CX, r.UC_X86_REG_DX, r.UC_X86_REG_ES,
                                         r.UC_X86_REG_SP)], [0x2222, 0x3333, 0x4444, 0x6666, 0x7FC])
         self.assertEqual([kits.slots(kits.SEEKER, kits.PRIEST, lv, sl, 9) for lv in (5, 6, 8, 10, 15) for sl in (1, 3)],
-                         [0, 0, 1, 0, 2, 0, 2, 1, 3, 2])
+                         [0, 0, 1, 0, 2, 0, 2, 1, 4, 3])  # (15th: the owner's Table 51, 4 4 3 1)
+        # a Justifier's: the owner's Table 46 (10th 1, 12th 2 1, 14th 2 2 1, 16th and on 3 2 2)
+        self.assertEqual([[kits.slots(kits.JUSTIFIER, kits.PRIEST, lv, sl, 9) for sl in (1, 2, 3, 4)] for lv in (9, 10, 12, 14, 16, 20)],
+                         [[0, 0, 0, 0], [1, 0, 0, 0], [2, 1, 0, 0], [2, 2, 1, 0], [3, 2, 2, 0], [3, 2, 2, 0]])
+        self.assertEqual([kits.slots(kits.ELEMENTALIST, kits.PRIEST, lv, 7, 0) for lv in (13, 14)], [0, 1])
         # a Shinobi's wizard slots past a ranger's 10th, to its thief's 13th: The Complete Ranger's
         # Handbook's Seeker table (3 2 1, 3 2 2, 3 3 2 1)
         self.assertEqual([[kits.slots(kits.SHINOBI, kits.WIZARD, lv, sl, 0) for sl in (1, 2, 3, 4)] for lv in (10, 11, 12, 13)],
@@ -7348,6 +7437,17 @@ class KitTests(unittest.TestCase):
 
     PSP_CASES = ((12, 1), (12, 3), (12, 2), (12, 0), (11, 1), (9, 1, 12, 5))  # (a half-giant fighter/psionicist Titan Mind)
 
+    def run_hover(self, **regs):
+        """PSP_HOVER's site (INT VEC_CR_SPELLS, PSP_HOVER_SITE, 2 NOPs) run from a call site of its own."""
+        from dsloader.gamepatch import VEC_CR_SPELLS, PSP_HOVER_SITE
+        at = install_at(self.image, VEC_CR_SPELLS)
+        self.mu.mem_write(VEC_CR_SPELLS * 4, struct.pack("<HH", struct.unpack_from("<H", self.image, at + 4)[0], TSR))
+        self.mu.mem_write(CALLER * 16 + 0x500, bytes((0xCD, VEC_CR_SPELLS, PSP_HOVER_SITE, 0x90, 0x90)))
+        for name, value in dict(cs=CALLER, ds=self.DS, ss=SS, esp=0x7FC, ebp=BP, eflags=IF | 2, **regs).items():
+            self.mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        self.mu.emu_start(CALLER * 16 + 0x500, CALLER * 16 + 0x505, count=20000)
+        self.assertEqual((self.mu.reg_read(r.UC_X86_REG_IP), self.mu.reg_read(r.UC_X86_REG_SP)), (0x505, 0x7FC))
+
     def run_int(self, vector, handler_hex, code_len, **regs):
         """INT VECTOR (its handler found by HANDLER_HEX) and the NOPs after it, CODE_LEN in all, run
         from a call site of its own (the emulator keeps code it has seen)."""
@@ -7366,7 +7466,8 @@ class KitTests(unittest.TestCase):
                          (site + code_len, 0x7FC))
 
     def test_psp(self):
-        """PROBE_PSP_USE (DI), PROBE_PSP_TABLE (AL from the table) and PROBE_PSP_DEFENCE (AX taken
+        """PROBE_PSP_USE (DI), PROBE_PSP_TABLE (AL from the table), PSP_HOVER (the same, for the character on show)
+        and PROBE_PSP_DEFENCE (AX taken
         off the record's PSP) as kits.psp_cost: a Mind Bender's telepathy 2 less and psychokinesis
         2 more, a Kineticist's the other way, psychometabolism as it is; kits off, the game's."""
         from dsloader import kits
@@ -7377,6 +7478,8 @@ class KitTests(unittest.TestCase):
             for cls, kit, *two in self.PSP_CASES:
                 kid = self.kit_of(cls, kit, rules, *two)
                 self.creature(cls, kit, second=two[0] if two else 0, race=two[1] if two else 0)  # (combatant 7, creature 5)
+                self.creature(cls, kit, index=2, second=two[0] if two else 0, race=two[1] if two else 0)
+                self.mu.mem_write((self.DS - (0x4356 - 0x3931)) * 16 + 0x25B, struct.pack("<H", 2))
                 for power in (0, 5, 6, 19, 20, 33):
                     for cost in (0, 1, 2, 9):
                         with self.subTest(rules=rules, cls=cls, kit=kit, power=power, cost=cost):
@@ -7391,6 +7494,9 @@ class KitTests(unittest.TestCase):
                                          ebx=power * 8)
                             self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), 0x7700 | want)
                             self.assertEqual(self.mu.reg_read(r.UC_X86_REG_BX), power * 8)
+                            self.run_hover(es=table, ebx=power * 8, eax=0x7700)  # (party member 2, on show)
+                            self.assertEqual((self.mu.reg_read(r.UC_X86_REG_AL), self.mu.reg_read(r.UC_X86_REG_BX)),
+                                             (want, power * 8))
                             if power != 20:
                                 continue
                             rec = self.CREATURES * 16 + 5 * 0x3A

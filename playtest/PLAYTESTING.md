@@ -9,7 +9,7 @@ the container is reclaimed: an earlier version of this guide and its tools were 
 **How to use it.** Read [the startup procedure](#startup-procedure) in full before every in-game
 test and follow it in order. Then read the [recipes](#recipes) for the job in hand, [the
 route](ROUTE.md) (its own page) when the party has to get somewhere, and [the research
-recipes](RESEARCH.md) (memory edits for a test, sounds, the picture store, frame rate, the picture and the music device, the game's
+recipes](RESEARCH.md), split by subject (memory edits for a test, sounds, the picture store, frame rate, the picture and the music device, the game's
 scripts, the recompiled program, Wake of the Ravager) when a test needs memory written or the game
 looked into. **Add to it after every play** ([after a play](#3-after-a-play)). How things were
 found, the incidents behind the rules and the approaches given up are in [HISTORY.md](HISTORY.md),
@@ -71,7 +71,7 @@ tools, but a shell you type in doesn't have it, so type `$PLAYTEST_WORK` there.
 11. **A DOSBox shared with another agent**: run every play step under `flock
     /tmp/playtest/dosbox.lock`, held for the whole session by a background `flock ... -c 'while [ -e
     HELDFILE ]; do sleep 2; done'` (each Bash call is a new shell, so `exec 9>` doesn't last);
-    removing HELDFILE releases it. **Everything `start.sh` starts inside the lock inherits it** (Xvfb,
+    removing HELDFILE releases it. **Everything `start.sh` (or `ravstart.sh`) starts inside the lock inherits it** (Xvfb,
     DOSBox, the dice log: [an Xvfb left from a finished session held it for an
     hour](HISTORY.md#the-shell); `lslocks` and `ls -l /proc/PID/fd` show who): start Xvfb before
     taking the lock, and end a session by killing its DOSBox and dice log by pid. Stop only what
@@ -85,7 +85,11 @@ tools, but a shell you type in doesn't have it, so type `$PLAYTEST_WORK` there.
     loop. **With that holder running, don't take the lock again in a step** (`flock
     /tmp/playtest/dosbox.lock -c ...`): it is another open of the file, so it waits for the holder,
     this session's own, until its `timeout` (200 s lost, 2026-11-19); the holder already keeps other
-    agents out, so the steps run without it.
+    agents out, so the steps run without it. **A dice log is not under the lock**: another agent's Loader
+    test once attached its dice log to a DOSBox it didn't start (2026-11-24) and wrote its own rules
+    into the sequel's helper, voiding that run: check the helper's rules word (header +170) is the one
+    your run set before trusting a rule's run ([the sequel's
+    specialization](RESEARCH-RAVAGER.md#wake-of-the-ravager)).
 
 ## 2. The checklist
 
@@ -102,7 +106,10 @@ Run these in order, from `playtest/`, at the start of every test and again after
    expecting it to be there.
 2. **Start the game: `sh start.sh`.** Xvfb `:55`, the Loader's patched game
    (`prepare_patched_game`, so a rebuild is a restart), DOSBox, and the Loader's dice log
-   (`$WORK/dice.txt`). It kills any old ones. `loadsave.sh` (next) runs it itself, so start.sh on
+   (`$WORK/dice.txt`). **It does not assemble the helpers**: after a change to `dsclog.asm` or
+   `dsclog2.asm`, run nasm first (DEVELOPMENT.md's two lines) or the game runs the old `DSCLOG.EXE`
+   (2026-11-29, an hour lost: a fix that "did nothing", a probe that never counted; `buildcheck.py`
+   passed, comparing memory with the old EXE). It kills any old ones. `loadsave.sh` (next) runs it itself, so start.sh on
    its own is for a new game (`topartyfight.sh`) or the creation screen.
 3. **Load a save: `sh loadsave.sh NAME`** ([loading and saving](#loading-and-saving); the saves:
    [saves/README.md](saves/README.md)). It clicks past the title, loads the save as slot 1 and
@@ -115,17 +122,28 @@ Run these in order, from `playtest/`, at the start of every test and again after
    figwatch.py, ghostturn.py), which at 960x720 read the wrong pixels (before pixmatch.py sampled down,
    message boxes and CHOOSE A SPELL went unseen that way and the loops stalled: [the
    story](HISTORY.md#the-window-size-and-pixel-checks)).
+   In a detached DOSBox run, confirm the visible pointer is over LOAD SAVED GAME before clicking. The 320 × 240 window stretches the vertical coordinates of the 320 × 200 game. For the PENS save, wait until the slot list has appeared and then check the pointer over the first slot and LOAD. [Staged elf outfit test](logs/2026-11-22-elf-outfits.md)
 5. **Check the build under test is in place** (after every restart: memory edits are lost on any
    restart). The game runs `obsidian-edition/dos/` (GPLDATA.GFF, DSUN.EXE's patched copy...).
    - For a DSCLOG change, **`python3 buildcheck.py`**: it compares 40 bytes of a set of routines in
      memory with `dos/DSCLOG.EXE` (name others to compare them), checks every hooked vector in
      segment 0 points at its handler (two probes on one vector once made every attack's AC 255:
-     [the story](HISTORY.md#two-probes-on-one-vector-target-ac-255)) and checks the tail's segment
-     and data. Compare code, not the whole image: the variables in it differ once the game runs.
+     [the story](HISTORY.md#two-probes-on-one-vector-target-ac-255)), checks the tail's segment
+     and data (from `kit_names` to `scr_to`: the two XMS move blocks after it change once a pick window has
+     been kept, so they aren't compared), and checks the game's item types and names in memory are the chunks of the Loader's copy
+     of GPLDATA (`itemtables.py`, memory pass 7) with DSCLOG's notes of them (`types_first` 115). Compare code, not the whole image: the variables in it differ once the game runs.
      To do it by hand, take the offsets from [the helper's
      segment](../obsidian-edition/DEVELOPMENT-INTERNALS.md#dsclogs-segment) and [the far
      block](../obsidian-edition/DEVELOPMENT-INTERNALS.md#the-far-block): a tool reading the far block's data
      at the helper's segment reads stale bytes. `ghostchk.py` shows the see-through block is there.
+   - For a DSCLOG2 change (Wake of the Ravager), **`python3 ravtail.py`** with the sequel running: the
+     helper's tail where its header says (+1834 the segment + TAIL_PARAS), its tables as built, and what
+     the Loader has written in its buffers (the USE screen's lines, the item names, the labels)
+     ([DSCLOG2's segment, tail and install](../obsidian-edition/DEVELOPMENT-INTERNALS.md#dsclog2s-segment-tail-and-install)).
+     The sequel's DOSBox runs `dos/DSCLOG2.EXE` as it was when DOSBox started: after a rebuild, restart
+     it (`ps -o lstart= -p $(cat $WORK/rav.pid)` against the EXE's time; 2026-11-28 a test ran on the old
+     build). A helper variable's offset for a look in memory: `ravtail.symbols()`, its `image` section, at
+     the INT F5h vector's segment.
    - For a script change, decode the built copy (`GPLDATA=../obsidian-edition/dos/GPLDATA.GFF
      python3 dec.py SCRIPT LO HI`) and check the change is there before trusting anything seen in
      play. `dec.py` stops with "unknown term" when LO falls inside a command: start it at a command
@@ -192,6 +210,15 @@ push. Do it at each stop, not only at the end: a pause can lose the container.
    `dosbox xdotool innoextract nasm` (`Xvfb`, ImageMagick, poppler were there). Then the private
    repository's checkout beside this one (or the installer at `$WORK/dl/sl.exe`, 22 MB) and
    `setup_game.sh`.
+5. **No DOSBox to be had** (a cloud environment whose network policy blocks the Ubuntu archive:
+   `apt-get` fails, 2026-11-30): play on a GitHub runner instead. A workflow on the work's own
+   branch (`on: push`) checks out the private repository with `INSTALL_FILES_TOKEN`, installs the
+   packages in a retry loop (the runner's mirror gave 503s), sets `kernel.yama.ptrace_scope=0` (the
+   tools read DOSBox's memory), unpacks both games with `.github/scripts/ci_games.sh`, and drives the
+   usual tools under Xvfb; it prints only the dice log and the helper's variables, and deletes the
+   games at the end. Remove the workflow before the pull request merges. (On 2026-11-30 a later session's
+   `apt-get install dosbox xvfb xdotool imagemagick` worked again: try it first.) The gythka's
+   [workflow](logs/files/2026-11-30-playcheck-gythka.yml) is the template (a fight in each game).
 
 ## The walkthrough
 
@@ -200,6 +227,11 @@ push. Do it at each stop, not only at the end: a pause can lose the container.
 -n -i caravan`): where things are, who sells what, quest steps and talk choices ("2-4-2"), region
 by region. Someone else's work: never commit it ([rule 10](#1-the-rules)). Weigh it with the
 game's data: it is one player's account.
+
+Wake of the Ravager's walkthrough (the user's copy, already text) comes the same way, from the
+private repository's `guide/wake-of-the-ravager-walkthrough.txt` to `$WORK/guide/ravager.txt`. The
+sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private repository, or put at
+`$WORK/dl/rav.exe`), into `$WORK/rav`; it plays in DOSBox by [its recipe](RESEARCH-RAVAGER.md#wake-of-the-ravager).
 
 ## Loading and saving
 
@@ -254,9 +286,17 @@ game's data: it is one player's account.
     dsloader dicelog --pid PID` (not the command line the shared `start.sh` kills), stopping only
     its own by their pid files. Run a tool there through a wrapper that sets `PLAYTEST_WORK` and
     `DISPLAY` and changes to the copy's `playtest/` (logs/2026-11-18-integration.md: `:60`,
-    `dbint`). `pgrep -a dosbox` also lists another agent's `dosbox-x`; `pgrep -x` tells them apart.
+    `dbint`). `pgrep -a dosbox` also lists another agent's `dosbox-x`; `pgrep -x` tells them apart. For the sequel (logs/2026-11-25-ravager-level-cap.md): the copied
+    kit's `ravstart.sh` with `dosbox` changed to the renamed copy and its Xvfb line off, `env.sh` and
+    `paths.py` on the copy's display; ravstart's tools read `$WORK/rav.pid`, so a `PLAYTEST_WORK` of its
+    own keeps them on the copy's game.
     `framerate.py` and the tools that look for a window of class `dosbox` on `:55` are the shared
-    game's: in a copy, change the display in `env.sh` and `paths.py` only.
+    game's: in a copy, change the display in `env.sh` and `paths.py` only. **The copy's `inst` goes
+    in its own work folder** (`$PLAYTEST_WORK/inst`, or set `DS_GAME`): `loadsave.sh` copies the
+    save there and the copy's `start.sh` starts DOSBox from it. **A control run with the old
+    Loader**: the kit's `obsidian-edition` a link to a detached `git worktree` of
+    `origin/obsidian-edition` (its own patched files and `settings.json`), then the same steps;
+    remove the worktree after (logs/2026-11-25-xp-held-at-cap.md: `:56`, `dbxp`).
   - **The arena with no memory edit** (for the autosave on an area change): `PT_NO_EDIT=1 sh
     arenatrip.sh` from `pens-after-scar` (toalarm.sh then leaves Cilla's thief level alone; the
     rests, the call and the walk went the same, 2026-11-18): "Autosave: "Auto - Day 2, 17:01 - The
@@ -286,7 +326,16 @@ game's data: it is one player's account.
   (`start.sh`'s too): delete it before a test that counts its entries. `follow.py 29` from
   `pens-after-arena` makes Kurzak's two speeches at his stop, two entries.
 - A save made in DOSBox loads on the recompiled program and the other way round ([the recompiled
-  program](RESEARCH.md#the-recompiled-program-as-the-target)).
+  program](RESEARCH-CODE.md#the-recompiled-program-as-the-target)).
+
+- **The stock game** (no Loader, no dice log: OpenDS's darkfix betas, or the original's behaviour):
+  `darkfix_apply.py inst/GPLDATA.GFF darkfix-inst/GPLDATA.GFF FIXES` into a copy of `inst` in the work
+  folder (it reads their fix files, never runs them), then `start_stock.sh` (GOG's
+  `dosbox_darksun.conf` first: with our conf alone DSUN.EXE went straight back to DOS). The intro
+  plays (Escape), then the main menu and loadsave.sh's clicks; the Loader's saves load in it, and
+  `click.py`, `walkto.py`, `pointer.py`, `state.py` work (they read memory). No dice log: read the
+  screen. **A reload replays the same rolls** (a load doesn't reseed): wait a different time before a
+  roll to see the other outcome ([the grate's QA](logs/2026-11-24-darkfix-beta-qa.md)).
 
 ## Reading the game
 
@@ -307,6 +356,13 @@ game's data: it is one player's account.
   height stretched: a pixel at y in a capture is at y x 1.2 in a grab. Take a pixel's coordinates
   from the same kind of picture the check uses ([panel.sh read the wrong row this
   way](HISTORY.md#the-window-size-and-pixel-checks)).
+- **Grab the window, not the screen**: `import -window $(xdotool search --class dosbox | tail -1)`. A crop of
+  the root window misses: after `ravload.sh` the sequel's 640x480 window doesn't sit at the screen's corner
+  ([2026-11-28](logs/2026-11-28-outfit-colours.md)).
+- **A dressed figure checked with `outfitlive.py`** matches the Loader's copy only with the portrait palette set
+  (`spritegear.set_palette`, which the tool now does): without it the steady-colour remap is skipped on the
+  tool's side and every dressed figure reads "as built [False, False]"
+  ([2026-11-28](logs/2026-11-28-outfit-colours.md)).
 - **Pixel checks** go through `pixmatch.py` (colours within 3, a row either way, for the
   recompiled program); it uses PIL, or ImageMagick where PIL is broken ("cannot import name
   '_imaging'").
@@ -340,6 +396,20 @@ game's data: it is one player's account.
   `python3 -u -m dsloader dicelog >> $PLAYTEST_WORK/dice.txt` from obsidian-edition, setsid nohup
   (or `python3 -u -m dsloader dicelog --pid ... >> $PLAYTEST_WORK/dice.txt`, naming the game's
   process).
+- **Check a dice log is really gone with `pgrep`** (logs/2026-11-25-ravager-blast-log.md): one
+  started by `setsid nohup` inside a backgrounded bash keeps running after the job shows Done, and
+  a second one then writes into the same file (every line twice, and both write the game's memory).
+  Before starting one, `pgrep -af "dsloader dicelog"` and kill the old pid.
+- **The old dice log beside the new one, a control on the same game** (logs/2026-11-25-ravager-save-mods.md):
+  `git worktree add --detach BASE HEAD~1`, the Loader's `dos/` copies put in BASE's (`cp -n`), and BASE's
+  `ravdice.py` attached with BASE's Loader on PYTHONPATH: the same rolls in both logs, the lines old and new. Both
+  make the Python side's own rolls (hiding), so those differ. Why an attack line didn't break down:
+  `RAV_FRAMES=1` prints the attack set-up's locals after it.
+- **A queued series of runs** (logs/2026-11-25-ravager-kits.md): never edit a shell script while it
+  runs (`sh` reads it as it goes, and an edit breaks the run in progress): write a new file. In a run
+  script, keep the arguments in variables before any `set --` in a loop, which replaces them. A run on
+  a merged build can use a second worktree (`git worktree add DIR HEAD --detach`): the tools use the
+  Loader beside them (`env.sh`'s REPO).
 - **A scratch copy of the mod for a Loader change**: `git archive HEAD | tar -x -C DIR`, the game
   copied to its own `PLAYTEST_WORK`, and the tools run from `DIR/playtest` (start.sh takes the
   Loader from the kit's parent folder); restart the dice log as above, from `DIR/obsidian-edition`.
@@ -352,6 +422,16 @@ game's data: it is one player's account.
   old build), copy it into `obsidian-edition/dos/` for one `loadsave.sh`, run `memaudit.py`, then
   put the new one back and `cmp` it with a fresh build; not while the unit tests run (they read
   `dos/DSCLOG.EXE`).
+- **The shadow cache in use** (logs/2026-11-28-memory-pass-play.md): `scwatch.py SECONDS` reads DSCLOG's
+  SHADOW CACHE every second (slots filled, the next, the rounds). The fountain ambush filled all 80 slots in two
+  minutes and went round once in five, so the cache is used in full in a big fight. (`fountain-user`'s
+  speech on loading went with eight clicks on its box, `click.py 160 30` 2.5 s apart; msgbox.sh only tells one is up.)
+- **Comparing two builds' screens** (logs/2026-11-28-memory-pass-play.md): the old helper from
+  `git show origin/obsidian-edition:obsidian-edition/dos/DSCLOG.EXE` (or `DSCLOG2.EXE`) copied into `dos/` for one
+  load, the same clicks, `compare -metric AE` on each pair of grabs. In Shattered Lands' inventory the bag icon's
+  dot (196,189) cycles its colour by itself, so a pair differs there in four pixels and nowhere else; the
+  sequel's Effects screen has nothing moving (AE 0). ravtail.py's tail_paras against "built" tells which
+  sequel helper is running. Put the new EXE back and `cmp` it with a fresh build after.
 - **Memory at the hungry moments** (logs/2026-11-19-final-audit-memory.md): `memaudit.py` run with
   the map open, in `fountain-user`'s ambush (ten combatants), with a USE screen up, 0.4 s into a
   spell's picture (Ester's Curse, below), with Kalzith's shop up (`openshop.sh`) and after it:
@@ -394,10 +474,118 @@ game's data: it is one player's account.
   Reconnect path says "process N has ended"); either way no party table error. **`start.sh` starts no Xvfb when any Xvfb is running** (`pgrep -x Xvfb`): with
   `:77` up, start `:55` by hand first. Look at the Characters tab once: an error there shows as
   a line in the dice log's pane ("Loader error in the party table") and only with a game attached.
+- **The Loader's own start of Wake of the Ravager with GOG's DOSBox** (`play --ravager`, `launch --ravager`
+  with the GOG engine): it runs the sequel folder's `DOSBOX/DOSBox.exe`, a Windows program. On a **copy** of
+  `$WORK/rav`, replace it with a bash shim that drops `-noconsole` and execs `/usr/bin/dosbox "$@"`, and copy
+  `__support/save/*` into the folder first (as `ravstart.sh` does; without them the game stops at once with
+  `DARKSAVE.GFF to DARKRUN.GFF failed`). `play.log` in `obsidian-edition/` says when the dice log
+  attaches ([the run](logs/2026-11-27-ravager-ingame-rolls.md)).
 - **The Loader window's Help**: in this container `gio` takes the URL and finds no browser, so
   nothing opens; the status line names the guide either way.
 - The kit drives the recompiled program as well (`PT_TARGET=recomp`, `start_recomp.sh`): [the
-  recompiled program](RESEARCH.md#the-recompiled-program-as-the-target).
+  recompiled program](RESEARCH-CODE.md#the-recompiled-program-as-the-target).
+
+## A game in DOSBox-X
+
+The Options tab's DOSBox-X engine, the default (`dsloader/dosboxx.py`; logs/2026-11-18-dosbox-x.md, the
+experiment, and logs/2026-11-19-dosbox-x-engine.md, the engine as built). It is always **a game
+of its own beside the shared one**: its own display and work folder, never `:55` or
+`/tmp/playtest`. `PT_DISPLAY` names the display for every tool (`env.sh`, `paths.py`; default
+`:55`), `PLAYTEST_WORK` the work folder, whose `inst` is a copy of the shared game folder (36 MB).
+
+- **DOSBox-X itself**: 2025.01.01 or later (Ubuntu 24.04's package is 2024.03.01: too old).
+  Built here from the project's GitHub source in 6 minutes (`apt-get install libsdl2-dev
+  libfluidsynth-dev libgl-dev libxkbfile-dev libxrandr-dev libasound2-dev libsdl2-net-dev`, then
+  `./autogen.sh && ./configure --enable-sdl2 && make -j4`; the program is `src/dosbox-x`). It is
+  lost with the container: build it again.
+- **`PT_DISPLAY=:59 PLAYTEST_WORK=DIR sh start_dosboxx.sh /path/to/dosbox-x [name=value ...]`**
+  starts the mod in DOSBox-X with the Loader's own configuration for it (window single, no quick
+  saves or autosaves), an Xvfb on that display if there is none (1600x1000), and the dice log
+  (`$WORK/dice.txt`). `PT_SAVE=NAME` loads a save as `loadsave.sh` does. `cycles=N`,
+  `core=normal`, `window_scale=3`, `picture=tv`, `fullscreen=true`, `soundfont=FILE` after the
+  program change the configuration. It stops only the DOSBox-X and dice log it started before
+  (pid files in the work folder).
+- **How the tools find a DOSBox-X game**: by its pid in `$PLAYTEST_WORK/dsun.pid` (`live.py`
+  reads it before looking for the newest process named dosbox; the start script writes it). The
+  Loader's `connect` then reads that DOSBox-X's memory file, named in the configuration its
+  command line gives (`dosboxx.process_memory_file`), or in the Loader's `game.lock` for a game
+  the Loader started. So each shell needs only `PT_DISPLAY` and `PLAYTEST_WORK`; state, click,
+  walkto, route, follow, scroll, memaudit, buildcheck, qsave, framerate, altflag, tabhit,
+  hoverlabel, squarewalk, movestate, foepos, panel, dismiss, fightout and toarena all ran
+  unchanged. `DSLOADER_MEMORY_FILE` (and `DSLOADER_MEMORY_PID`) in the environment name a file
+  outright.
+- **A game the Loader itself started** (its window's Start the game, `launch`, `play`, or
+  `launch.launch()` from a script): `sh dbxadopt.sh` writes its pid from `obsidian-edition/game.lock`
+  into `dsun.pid` and moves the window to 0,0. With `play` or the window there is no
+  `$WORK/dice.txt` (the dice log is inside the Loader), and the tools that read it (dismiss.sh's
+  question check, toarena.sh, fightout.sh's waits) want one: start the game with a few lines of
+  Python that call `launch.launch(game_dir, "a test")` and then `launch.release_game()` (the game
+  runs on and `game.lock` keeps its pid and memory file), and then `python3 -u -m dsloader dicelog
+  > $WORK/dice.txt` with no `--pid` (it finds the game by the lock file's memory line).
+- **The Loader refuses a start while the last game still runs** ("The game started from this
+  Obsidian Edition folder earlier is still running"): DOSBox-X takes a second or two to close
+  after `kill`, so wait four seconds, or for the pid to go, before the next start (a start one
+  second after the kill failed twice, 2026-11-19).
+- **The menu's clicks want the title past**: two clicks, then 15 seconds, before LOAD SAVED GAME
+  (12 was too short once, and the clicks landed on the menu as it came up).
+- **`shot.sh` doesn't work** (it presses 0.74's Ctrl+F5 and looks in GOG's capture folder): `import
+  -window root -crop 320x240+0+0 +repage OUT.png` on the game's display, the window at 0,0.
+  A grab taken as the pointer moves can show its arrow twice.
+- **`start.sh`, `loadsave.sh` and everything that calls them (toalarm.sh, arenatrip.sh,
+  loadquick.sh, picstart.sh) are the shared game's**: they kill every process named dosbox. For a
+  trip, load the save yourself and run the steps after the loadsave line.
+- **DOSBox 0.74 beside it, for a comparison**: a copy of `/usr/bin/dosbox` under another name
+  (`db74`), started with GOG's configuration and the Loader's (`launch.write_conf` with `engine`
+  "gog"), `SDL_VIDEO_X11_WMCLASS=dosbox`, its pid in `dsun.pid`, the dice log with `--pid`. One
+  game at a time in one work folder: both engines share `obsidian-edition/dos`.
+- **Full screen needs a window manager**: on a bare Xvfb SDL2 says "switched to full screen
+  mode" and the window stays 640x400. `apt-get install openbox`, `DISPLAY=:58 openbox &` on an
+  Xvfb of the size wanted (1280x720 shows the black bars of a wide screen).
+- **The pointer's speed in a larger window**: with the mouse captured, `xdotool
+  mousemove_relative 60 60` and the game's pointer (DS:A133h) before and after: 20 across and 16
+  down in a Triple window on both engines.
+- **`dosboxx_memtest.py /path/to/dosbox-x`** needs no game: it starts DOSBox-X with a memory
+  file and a 26-byte DOS program and says whether a second program reads and writes the file (by
+  file reads and by a mapping), whether DOSBox-X can be held still, and whether a write to code
+  is acted on. It is the check for Windows and macOS (its header has the owner's instructions);
+  on Linux it passes.
+- **Ending it**: the game's own QUIT (Escape with nothing up, then QUIT at 130, 104) closes
+  DOSBox-X about 4 seconds later, with `dos/GAMEOK.TXT` written; the Loader then removes the
+  memory file and its `game.lock`. To watch an end, poll the process (`/proc/PID/stat`), `ls
+  /dev/shm`, the lock file and `obsidian-edition/Journal/quests.json` every tenth of a second
+  from before the click (the first such watch showed the Loader reading on for 16 s after
+  DOSBox-X had gone). The mouse is let go with Ctrl+F10 (`xdotool key --window $W ctrl+F10`)
+  before clicking in the Loader's window on the same display, and taken again by a click in the
+  game's.
+- **The mouse wheel in a DOSBox-X game**: `xdotool click --window $W 4` (5 down) is a notch up. With
+  DOSBox-X's default `mouse_wheel_key=-1` each notch reached the game as an up arrow and walked the
+  party; the Loader's `mouse_wheel_key=0` stops it (logs/2026-11-29-wheel-no-move.md). A middle
+  drag for the map: `xdotool mousedown 2`, `mousemove_relative`, `mouseup 2`.
+- **A quick DOSBox-X check without a 2025 build** (no memory file, so no dice log or live.py tools):
+  Ubuntu's `apt-get install dosbox-x` (2024.03.01) and a `dosbox` wrapper first in `PATH` that
+  `exec`s it with the conf and `-set "sdl NAME=VALUE"` lines (`-nomenu -fastlaunch`): `ravload.sh`
+  then loads a sequel save in DOSBox-X as it does in 0.74 (its pid kept, so `rav.pid` is right).
+- **An autosave or a quick save in a DOSBox-X game**: `start_dosboxx.sh` writes `autosave` and
+  `quick_save` false; set them true in `obsidian-edition/settings.json` after it and restart the
+  dice log alone (kill `dice.pid`'s pid, then `python3 -u -m dsloader dicelog --pid $(cat
+  $WORK/dbx.pid) >> $WORK/dice.txt` from `obsidian-edition/`): it reads the settings once, at its
+  start. A fight won with no edit then autosaves (logs/2026-11-21-dosbox-x-unchecked.md:
+  `fountain-user` won by Tab + Return and `PT_NO_EDIT=1 fightout.sh`, 5 rounds).
+- **The sound of a DOSBox-X game, into a file**: `PT_SDL_AUDIO=disk PT_AUDIO=$WORK/audio.raw` and
+  `soundfont=/usr/share/sounds/sf2/TimGM6mb.sf2` after the program (`apt-get install
+  fluid-soundfont-gm`): DOSBox-X's own mix, 48 kHz stereo 16-bit, the Sound Blaster's effects and
+  the music (the Loader's `mididevice=synth` plays into that mix; DOSBox-X's log says "Opened
+  device:synth"). `sox -t raw -r 48000 -e signed -b 16 -c 2 audio.raw out.ogg trim 70 40` makes a
+  clip. Its other FluidSynth, `mididevice=fluidsynth`, needs a sound server (no music here:
+  logs/2026-11-21-dosbox-x-unchecked.md part 3).
+- **More upper memory in DOSBox-X** (logs/2026-11-25-dosbox-x-upper-memory.md): `extra=dos|umb
+  end=FBFF extra=dosbox|rom bios allocation max=16 extra=dosbox|rom bios minimum size=16` gives
+  48 KB more (CC00-FBFF; `memaudit.py` free upper 16,368 to 65,520 bytes), the game played a
+  fight with it. `umb end` past EFFF without the two BIOS lines turns upper memory off.
+- **A killed DOSBox-X leaves its memory file** in /dev/shm (32 MB): the next `start_dosboxx.sh`
+  removes it, the last one's by hand (`$WORK/memfile.path` names it).
+- **`codepatch.py [SECONDS] [game]`**: is a write to code acted on at once (the helper's own
+  counter, or the game's main loop).
 
 ## Controls
 
@@ -428,12 +616,21 @@ game's data: it is one player's account.
   screen): no fight tool works with the key or the flag left down, so let go before `fightout.sh`.
   DOSBox lets go of every key when its window loses the focus (`xdotool windowfocus` of another
   window cleared the flag at once).
+  In Wake of the Ravager the names need the dice log: `ravload.sh` alone attaches none, so Alt shows
+  nothing until `ravdice.py SECONDS` runs (its view is read-only but for the buffers the Loader writes,
+  the label slots among them). To compare a label between two builds, crop to its box: the braziers,
+  fires and banners animate, so whole grabs differ by a hundred pixels or so
+  (logs/2026-11-28-helper-room-play.md).
 - **Message boxes** (a speech box with a portrait at the top, or the grey message window) take a
   click to go away, and while one is up Tab, Return, map clicks and drags do nothing. `msgbox.sh`
   tells whether one is up; **click ON the box** (`boxclick.sh`: 160, 20): a click wherever the
   pointer was [leaves the box up](HISTORY.md#message-boxes-and-yesno-questions). `dismiss.sh`
   does this for several. **Once a fight is on, boxclick.sh clicks the map**: on a member's turn its
   clicks at 160,20 walk it.
+  **In Wake of the Ravager** the grey box flashes as briefly as Shattered Lands' (DSCLOG2 waits 52 ms plus the
+  options' MESSAGE DELAY past its lowest, where the Loader starts it: 2026-11-29), and a click anywhere or a
+  key closes it at once and is used up by it (2026-11-27, [the sequel's scenes, pointer and message
+  box](RESEARCH-RAVAGER.md)); its films and narrated opening show the arrow and skip on a click.
 - **YES/NO questions** ("Yell something back at the Announcer? (Answer Yes or No)") look like a
   message box, but a click doesn't answer them: press **N** (or Y). One is waiting only while the
   dice log's last line is `    2. No` (answered, `    > No` follows): a check for "2. No" in the
@@ -452,7 +649,7 @@ game's data: it is one player's account.
   letters: B, D, F, J, K, L, R, X, Z** (the mod has L and R). `gamekeys.py` prints the tables
   (and `gamekeys.py dis START` disassembles a handler); an overlay's routine is found from its
   stub (the stub segment's dword at +4, plus 52EB0h, plus the entry's offset).
-- **R in a fight hides and shows the squares in reach** (the Loader reads it from the BIOS keyboard
+- **R in a fight shows and hides the squares in reach**, hidden until R first shows them (2026-11-29: a settings.json without `squares_shown` means hidden) (the Loader reads it from the BIOS keyboard
   buffer, 0040:001Ah-003Dh: `xdotool key r` works; the game does nothing with it): the dice log's
   line "Squares in reach: hidden (R shows them)", "Squares hidden" over the member, and
   `squares_shown` in settings.json, which **stays as the last test left it**: check it before a
@@ -475,6 +672,9 @@ game's data: it is one player's account.
   creation](#the-creation-screen)); fightout.sh runs it each turn. PICK A PSIONIC POWER (a
   psionicist's level) isn't levelup.sh's: click a red power's icon (about 158, 62), then FINISHED
   (112, 139).
+- **A turn with nothing in reach stalls `toturn.sh`** (logs/2026-11-26-sl-saves-scout.md): its E for a
+  turn that stays up opened Ester's Effects screen in the slave pens' ambush and the turns stopped there;
+  close the screen (Escape, a screen being up) and end the turn by hand.
 - **The combat log panel covers the bottom right** (x 135+, y 120+): a click there lands on the
   panel, not the map, and a party member's figure under it can't be clicked (its END menu). Hide it
   before walking near it (the party's first step into the arena, for one, is right above it) with
@@ -483,7 +683,9 @@ game's data: it is one player's account.
   can leave it the wrong way round). `panel.sh` reads a docked panel's frame pixel (140,150), so
   it reads "hidden" when the panel is expanded (its check is for the small panel): look at a shot,
   and press L yourself. Expanded, the panel covers the screen's right half from y 68 (docked from y
-  120), and a figure under it can't be clicked: drag the view (`scroll.py -96 0`) first. Out of a
+  120), and a figure under it can't be clicked: drag the view (`scroll.py -96 0`) first. In
+  `fountain-user`'s ambush the whole party and the Templar stand under the docked panel, so with it
+  open no figure shows at all: not a bug (2026-11-29, logs/2026-11-28-ravager-recompiled-parity.md). Out of a
   fight the panel shows only after `L`. More on the panel's buttons: [the combat log's doc
   pictures](#pictures-for-the-docs).
 - **The panel's buttons** (measured 2026-11-17, logs/2026-11-17-ingame-doc-checks.md): the
@@ -559,6 +761,10 @@ game's data: it is one player's account.
   it crosses and its turns; `BLOCK="C,R C,R"` rules out squares (a locked door).
 - **Look needs line of sight**: "NO LINE OF SIGHT" from a party round a wall corner, and still
   from beside the pens' gold post at (1528, 456) (whatever part of it was clicked).
+- **A look click must land on the thing's own pixels**: a click a pixel or two off a small thing (a
+  wall wheel) gives the red "no" pointer, in DOSBox and on the program alike; try the middle of
+  the picture or a few pixels around before calling it a difference (2026-11-29, the sewers'
+  broken wheel). Some wheels give "no" wherever they are clicked (the temple gate's, in both).
 - **Moving the party in memory** (for a check where the way is shut): `teleport.py X Y CX CY`
   writes each of map objects 0-3's x, y words at DS:669Dh + 32n (map units) and the camera at
   DS:1178h; then walk one step with `walkto.py`: the game redraws and makes the objects near the new
@@ -566,6 +772,16 @@ game's data: it is one player's account.
 - **Where the party's figures are**: `memberpos.py N` out of a fight gave the leader's place for
   every member: find the figure on a shot. In a fight it gives member N's figure on the screen, and
   can miss a figure in a crowd (about 12 pixels higher opened the END menu): check a shot first.
+- **A member drawn into someone** (2026-11-29, logs/2026-11-29-party-formation-npc-feet.md): out of a fight the
+  members walk to squares worked out from the leader's, and since the fix (DEVELOPMENT-SCREENS.md, "Members kept
+  off a creature's feet") every square under a creature's feet counts as taken. `onfeet.py [--rav] SECONDS`
+  reports any member resting on one; walk the leader round the creature (`walkto.py` in SL, the arrow keys in
+  the sequel) and run it after each leg. A member walking back and forth between two squares (its feet
+  changing every second while the leader stands) is a goal that keeps changing: watch the goals (SL
+  3972h:08A6h, Ravager 4759h:08A3h in a load-relative image; DS less 4356h-3972h, or DGROUP_GAP-3F49h in
+  Ravager), 13h bytes a creature, x, y and the mode (0Fh: walking to it). In `ravager-roost` the leader is
+  party object 2 and object 1 is an empty slot that is never drawn: tools taking the first object on screen
+  as the leader (ravgo.py) read the wrong one.
 - **Timing a walk**: `walktime.py N X Y [DIR]` (about 0.07 s a step, see-through or not; for frames,
   crops of `import` grabs, 120,50 70x70, tiled with montage).
 
@@ -583,9 +799,14 @@ game's data: it is one player's account.
   `gd.combatants()`, his place at DS:669Dh + 32n), and when he is on screen and near, `pointer.py
   look`: the eye pauses the game, so he stops. A slow press on his figure (about 12 pixels above
   his feet; a red eye means bare floor) opens the Look box; its first button (left, about 188,158
-  when the box is low) talks. Escape doesn't close a creature's Look box: its fourth button (the
+  when the box is low; 148,166 for the Warren Chief's, low in the middle) talks. Someone who doesn't
+  walk to the party may answer the walk arrow with NO PATH FROM HERE even from beside them: Talk in
+  the Look box works (logs/2026-11-29-recompiled-sewers.md). Escape doesn't close a creature's Look box: its fourth button (the
   plain rectangle at its bottom right, about 245,115 for a box at 171-263, 49-124) does, and the
   mod's whole description of a monster then comes in the dialogue window (Continue, 24,157). A YES/NO question first: Y or N.
+  The window comes only when the description is more than the box's one sentence (a plain Guard has none; magic
+  resistance goes in the first sentence): for a test, `foeset.py N race=9` makes a foe's sheet undead (two more
+  sentences; memory only, never save after) (logs/2026-11-29-helper-memory-pass.md).
 - **The Trustee's pocket** (his talk's "(PICK THE TRUSTEE'S POCKETS)"): offered only if the one
   talking is a thief, within 4 squares of him as the talk opens, and the key isn't stolen (flag 55;
   script 146 at 884h-8ABh): a talk opened from the Look box across a room has no such line. "You
@@ -599,7 +820,16 @@ game's data: it is one player's account.
   470`, and Kurzak stands just south of the party (thing 47 at 1592,504; his figure at 190,118).
   A failure the thief slips away from can be tried again at once. `pocket.sh X Y NAME`: one pocket
   try by the thief at USE-screen portrait X,Y on NAME; its result window wants the key 1.
+- **A talk menu's paging** (logs/2026-11-29-enhanced-bug-fixes.md): DS:1F0Bh is how far the menu is paged
+  down (the sequel's 044Ch; its menu's first line 6321h). Kurzak's talk paged down once reads 1; with the
+  Loader's `menu_page` a new talk opens at 0 (the game alone kept the old page).
 - Kalzith's talk and shop, and another speaker's talk put on him for a test: [Kalzith](ROUTE.md#kalzith).
+- **A script's part run from a talk, with no walk there** (2026-11-30, logs/2026-11-30-read-languages-writing.md):
+  `kalprobe.py HEX` (SL, Kalzith's talk from `selling-junk-user`) and `ravprobe.py HEX` (the sequel, Reyhan's)
+  put script commands in the talk; a call, `14h` with the place and the script (`gpl.encode_op((0x14, [('n',
+  PLACE), ('n', SCRIPT)]))`), runs a region's USE or look part as the one talking (the leader: the sequel's
+  number keys 1-4 pick it). SL reads the talk afresh each time; **the sequel keeps a talk once run**, so a
+  second `ravprobe.py` needs a reload. A region's USE parts: MAS N's 6Dh commands (place, script, object).
 
 ## The creation screen
 
@@ -616,7 +846,11 @@ game's data: it is one player's account.
   and the most, going round past either (with the as-rolled rule a round trip upward is cut to
   what's spare). `leasts.sh` reads each score's least (`creationscores.py`). EXIT (278,160) leaves
   without keeping the character. The screen's memory (its sheet, the least and most, the stand-in
-  sheet): [the creation screen in memory](RESEARCH.md#creation-and-levels).
+  sheet): [the creation screen in memory](RESEARCH-MEMORY.md#creation-and-levels).
+- **STORE and RECALL in Shattered Lands** (logs/2026-11-29-dicelog-recall.md): STORE (115,190), RECALL (176,190),
+  the die (152,96), in game pixels (kitdrive's `click`). After a RECALL the dice log gives the recalled roll's lines
+  again (`RECALL puts back the stored roll, as it was rolled:`), about half a second after the screen settles; a
+  score's click gives none.
 - **AGE and the dice log** (logs/2026-11-19-older-loader-bugs.md): the screen's AGE (155,97 rolls
   the die, AGE under THAC0: crop a shot at `80x10+150+176` and scale it 300% to read it) is the age
   the character keeps (DSCLOG's roll, put in its sheet at DONE). The dice log gives no age while the
@@ -630,6 +864,35 @@ game's data: it is one player's account.
   sex: read the sheet's +18h after each click (two clicks a race: 1 human, 2 dwarf, 3 elf, 4
   half-elf ... 7 mul). The race text and the small figure at the top don't change it (the figure
   rolls a new character).
+- **The full-length picture** (top left) is the inventory's painting for the classes picked
+  (logs/2026-11-27-creation-inventory-pictures.md): DSCLOG's CREATION_PORTRAIT gives the game the
+  inventory's key when it draws it (a race or portrait click, the screen opening), and FIG_DRAWS draws it
+  again after a class click; with no class picked it is the game's own. The sequel's the same (DSCLOG2's
+  CR_FIGURE, CR_DRAW from KP_CLASS and CR_HP), its no-class picture Shattered Lands' own (inventoryart.rav_chunks'
+  class-less keys, 2026-11-29). Crop a shot at `110x120+0+0`. **In the sequel a portrait click gives the new race
+  a class again** (fighter): to see a race with no class, click the portrait, then the class off (250,29).
+  The thri-kreen's no-class key is its one painting, not the stock standing figure, in both games
+  (logs/2026-11-29-thri-kreen-portrait.md): from NEW's human man, 13 portrait clicks reach the female
+  thri-kreen (the last figure; SL's NEW shows her as a fighter too), then 252,29 takes Fighter off. At a native 320 × 200 window the sequel places the 79 × 95 painting at (11, 13). The panel stays in place when the class changes, so the same crop can be compared across captures. For a transparency check along the outer edge, capture the human first and compare the newly exposed parchment at the same screen coordinates. [Folded-arm pixel check](logs/2026-11-29-thri-kreen-arms.md)
+- **The figure at the top** wears the class's outfit (logs/2026-11-27-creation-figure-outfits.md):
+  in the sequel from the screen's first draw too (CR_HP draws it again once a new character's class is set,
+  2026-11-29). **After DONE the sequel leaves its creation pointers (DS:1429h, 142Dh) on the member made** (its
+  own sheet and creature) until the next NEW or EDIT: SMALL_KEY tells the two apart by the sheet
+  (logs/2026-11-29-ravager-noclass-portrait.md).
+- **The sequel's rest at the Roost** (2026-11-29, [the rest cures by sphere](logs/2026-11-29-ravager-parity-followups.md)):
+  `pointer.py` and `click.py` are Shattered Lands' (its pointer words): in the sequel they only right-click and
+  move the party about; use `ravclick.py` (two right-clicks from the arrow give the look). After a load the party is
+  spread (DS:13FAh 1), and the arrow keys stop: press 6 first, then 5 to spread it again before the look on the
+  ring if the test is a spread party's rest. `helpervars.py rp_spell rp_best` after a rest says whether the
+  priests' pass ran at all (0 and 0: it didn't).
+- **The sequel's creation screen with the Loader's rules**: `ravstart.sh` alone leaves DSCLOG2's rules 0 (no kits);
+  attach the dice log (`ravdice.py`) for the kits' panel and pages, as a player has them. EDIT then a portrait
+  click quit the game before 2026-11-29 (logs/2026-11-29-ravager-edit-crash.md). **Shattered Lands' EDIT** had the
+  same fault (kitbegin.sh, the member right-clicked (64,52), EDIT (110,57), the portrait 8 times to a half-giant,
+  then (250,26) takes fighter off: the game quit, return code 01h); `start.sh`'s dice log gives SL the kits.
+  crop a shot at `60x45+130+12` and scale it 400% to see it; it changes at each class, race or
+  portrait click. Read the game's blob of the screen's figures with `creationfigure.Figures(gd)`
+  ([RESEARCH-MEMORY.md](RESEARCH-MEMORY.md#creation-and-levels)).
 - **The classes**: click a name (x 250; cleric 13, druid 21, fighter 29, gladiator 37, preserver
   45, psionicist 53, ranger 61, thief 69); a human's class must be clicked off before another is
   chosen.
@@ -647,6 +910,97 @@ game's data: it is one player's account.
   mul druid/fighter: WILD FURY; a dwarf fighter/thief: G-FIGHTER, WAYFINDER). `sheetinfo.py` lists
   each member's classes, kits and weapon specs by name; `known.py M` its spells; `canuse.py M
   TYPE...` the kit rules for item types; `carried.py NAME` what it holds.
+- **Classes and combinations by race in Wake of the Ravager** (logs/2026-11-29-ravager-multiclass.md):
+  `ravmulticlass.py [RACE...]` on the open creation screen steps the portrait (40,60) to each race (the sheet's
+  +12h), clicks every class, pair and triple on and off (x 255, y 13 to 69) and compares what took with
+  Shattered Lands' table in its program (3E300h, 3E310h); about 25 minutes for the seven races. Every race
+  matched (2026-11-29).
+- **A kit in Wake of the Ravager** (logs/2026-11-25-ravager-kit-choice.md; `ravclick.py`, its
+  coordinates the same 320x200 game pixels): from the main menu CREATE CHARACTERS (160,92); the
+  roster's slots are 2 by 2 (portraits at 70,56, 120,56, 70,112): a right click on an empty one
+  brings NEW / ADD / CANCEL, NEW just under the click (slot 1 110,57, slot 2 160,57, slot 3
+  140,117). The class list is at x 255 from fighter's y 29 (the same order and spacing as SL's), a
+  class clicked off before another is taken; KITS (234,138), NO KIT 106 and the kit rows 114, 122,
+  130 at x 250, VIEW PSIONICS (260,138) back, DONE (271,182). `ravkits.py page` reads the sheet
+  being made (race, classes, kit byte) and which window is up (3022/3023/3026+ the KIT PAGE's,
+  19504/19505 the game's own: no KITS button; it is up at NEW when the dice log was attached after NEW, as `ravcreation.py` does, so the helper's kits rule wasn't set: click the class off and on again, logs/2026-11-28-ravager-hand-checks.md), and its hit points with their least and most and its PSP
+  (a Battle Mage's, Arcanist's or Mind Warrior's rolled again as the kit is chosen:
+  logs/2026-11-26-ravager-kit-psp-hd.md, step 3). A new character there is 7th level (a preserver with
+  CON 18: 21 to 42 hit points). A member's menu (a right click on its roster portrait) has EDIT at
+  (110,57) for slot 1 and DROP 10 below: a click a little low drops it (CANCEL at 110,82). **STORE and RECALL** in the sequel (2026-11-25,
+  logs/2026-11-25-ravager-store-gear.md) at (114,192) and (175,192), under the hit points and PSP; the die
+  (145,92); `ravstore.py roll` prints the roll on screen and DSCLOG2's counts, `ravstore.py gear` the
+  starting gear's flags (GEAR_DONE holds DONE for the Loader: the dice log must run). The sphere list's
+  AIR (240,106), FIRE (240,122). The roster's slot 4 NEW at (162,117). **DUAL**: the roster's inventory (75,171), a right
+  click on the member's portrait (30,69 / 30,114 / ...) gives EDIT / DROP / DUAL, DUAL just under
+  (the menu's third row: 70,98 for the top member, 100,147 for the third); in the DUAL window the
+  classes are at x 181-200 from y 105 (preserver 105, thief 132 ...), and a human's kit menu then
+  comes up (its first row 145,104). The Effects button is (121,171) in View Character, (242,185) on
+  the inventory bar. Escape on Effects goes all the way back to the main menu.
+- **A kit's THAC0 in Wake of the Ravager** (logs/2026-11-27-ravager-scholar.md): the sequel writes a
+  member's THAC0 (+16h of its creature) only when the character is made and at a level up, never on
+  equip, so a THAC0 change is seen by making a new member or by levelling one in a fight (set it one XP
+  short with `ravlevel.py set`, then the fight route with Computer Control). `ravkits.py show` lists
+  DSCLOG2's counters (`scholar_thac0s` among them). A kit's extra spell window counts when it closes, not
+  while it is up. The creation screen's THAC0 line is drawn again at a roll (the die, 145,92) and at a
+  click at (40,162), the second without the game working the THAC0 out again
+  (logs/2026-11-27-ravager-dam-lines.md). **A kit or rule test in the sequel needs the dice log running**
+  (`ravdice.py`): `ravload.sh` alone leaves DSCLOG2's rules words 0 (`ravkits.py count`'s first line).
+  Its age pass puts a test-edited weapon spec (+42h) back within a second or two: once the rules are set
+  (they stay), stop it before such an edit (2026-11-29).
+  **The sequel's dice log writes only where a feature names the bytes** (`guest.writable`, `_writable`):
+  a write anywhere else is dropped without a word, so a ported feature that writes memory (the tracker's
+  XP bonus: logs/2026-11-27-ravager-xp-lines.md) must name its ranges. An XP edit by hand counts as an
+  award (and gets the bonus): make it before the dice log attaches.
+  **To see the sequel's item report**, free a party item's record with a test edit (its +0 word 0:
+  logs/files/2026-11-27-ravager-item-watch-edit.py): two seconds on the dice log names the report in
+  `obsidian-edition/crash-logs/` (git ignores it); an item of an ordinary type (an arrow, 6) freed says nothing.
+  **The sequel's inventory and shop by clicks** (logs/2026-11-27-ravager-item-watch.md): its window is
+  640x480, so a game y is the window's / 2.4 (not / 2): Ar'Anda's left hand 173,90, missile 65,50, right
+  hand 65,91, portraits 30,21 / 30,71, backpack 196,27 / 45 / 63 / 81, DROP 206,135. In Notaku's shop SELL is
+  292,164 (an item on the pointer first), TAKE IT 145,92, the list's first place 253,88, MORE 255,164; the
+  list is drawn one change behind, so read `ravshop.py shop` before buying. **An item's AC in the sequel** (logs/2026-11-29-docs-pictures-bracers.md): the
+  inventory panel's `AC:` line (with `ravdice.py` attached), after another portrait and back, twice; an item's
+  slot byte (+13h) written in memory moves it (0 the arm slot, 14 and up the pack). Read each step right after its
+  edit: a save left open in the inventory can run on into a fight. A one-use scroll's spell icon
+  out of a fight gives a casting pointer that found no valid target; a right-click ends it.
+  **A defiler for a test** (logs/2026-11-27-ravager-defiler-scrolls.md): `ravjump.py 0x34 45 32` (the Pyramid,
+  RGN034, among its five Defilers, creatures 15, 17, 21, 22 and 23, object 363 in the running game) with
+  `RAV_DEFILER_CHANCE=100`. `ravjump.py`'s REGION is the region file's hex number: 0x22 (34 decimal) asks for
+  RGN022.GFF, which the game hasn't, and it quits to DOS printing the name (DOSBox closes; stock does the same).
+  For a defiler in a smaller fight, give one of Tyr's ambush's Draxans (creatures 25, 26, 29, 31 in the fight; 5,
+  7, 8 are the street's, not in it) the Defiler's object (logs/files/...-defiler-crobj.py `25 369`) and start the
+  dice log again (a running log keeps its answer for the fight). The pointer's mode (DS:1440h: 1 walk, 4, 2 the
+  eye; 0 while a container is open, DS:05D6h its thing) tells which a right-click gave.
+  The USE screen opens from the top-left icon (22,17); there the inventory is (75,171), View Character
+  (170,188), the portraits (30,23 / 30,71 / 30,121 / 30,167) on the inventory screen.
+- **DONE for a new fighter** (logs/2026-11-29-one-pick-window.md; the order since 2026-11-29, both games:
+  a preserver's CHOOSE A SPELL, then PICK A PSIONIC POWER, then the weapon window): PICK A PSIONIC POWER
+  first, its icons in a row at y 62 from x 123, the row closing up after each pick, so click 123,62 again
+  for each of the picks (four for a 3rd-level human fighter); then PICK A WEAPON SPECIALTY (four rows of
+  six icons, the Ravager kinds among them); a click on an icon (the gythka at 210,66) takes it
+  ("SPECIALIZE IN GYTHKA" below, the dice log's gear lines); after the last, VIEW CHARACTER with the new
+  member. Each window goes once closed, the creation screen put back under the next (SCR_KEEP: a shot
+  between windows shows the creation screen whole, no rollers or frame of the last one left).
+- **First spells and powers in Wake of the Ravager** (logs/2026-11-25-ravager-first-spells.md): DONE opens
+  CHOOSE A SPELL for a new preserver once a spell (icons five a row from 124,74, 19 by 17 apart; LEVEL
+  107,147; EXIT 205,147, then EXIT 112,92), then PICK A PSIONIC POWER (icons from 121,62, 19 apart; the
+  discipline button 115,140; EXIT 202,140, then EXIT 112,92). `ravfirst.py M` reads what came of it.
+  CHOOSE A SPELL's icons there are six a row from about 104,73 (2026-11-29). `shot.sh` finds no capture of the
+  sequel's DOSBox (its capture folder isn't the game's): grab its window, `import -window $(xdotool search --pid
+  $(cat $PLAYTEST_WORK/rav.pid) | tail -1)`, scaled to 320x200 (logs/2026-11-29-one-pick-window.md). With
+  `ravcreation.sh`'s start (no dice log) no weapon window comes: attach `ravdice.py` first.
+- **Weapon specs at creation in Wake of the Ravager** (logs/2026-11-26-ravager-spec-pick.md): after the
+  powers (again since 2026-11-29; 2026-11-28 to 29 the powers came after it), a fighter, gladiator or ranger gets the weapon window (four rows of six, slots 34 apart: the
+  long sword 75,32, club 109,32, the two-handed sword 211,100, lotulis 245,100, double spear 75,134;
+  EXIT 228,176, then EXIT 112,92 for the defaults). The pointer on a slot names it under them. To read a slot's
+  line without picking it, `ravclick.py X Y none` (in SL kitdrive's relative moves without the press); a
+  Swashbuckler's reads WEAPON OF CHOICE (logs/2026-11-29-weapon-of-choice.md), and a thief goes from DONE
+  straight to the window. It needs
+  the Loader or the dice log attached (DSCLOG2's rules word 0 before: no window). `ravspecs.py` reads the
+  specs and the pick's counters; EDIT (right click on a "New" member's portrait, 170,117) asks only for
+  picks still due. In CREATE CHARACTERS after a restart the party is empty: right click, ADD (the
+  menu's second line), the roster's rows from 100,45, 11 apart, ADD 253,46.
 - **A name**: click the name (40,128), press **Delete** 16 times (BackSpace does nothing; typing
   goes in front of the old name), type it, Return.
 - **CHOOSE A SPELL at creation** (a preserver, after DONE): the icons are 6 a row, filled row by row
@@ -656,15 +1010,18 @@ game's data: it is one player's account.
   Shocking Grasp alone first at (189,91)), and the list closes up after each pick. Pick one at a
   time and read `known.py M` after each: the number of picks goes by INT (a half-elf
   fighter/preserver 2/2: four at INT 16-17, two at INT 15), and a click past the last pick lands in
-  the weapon window. LEVEL 1 turns LEVEL 2 for a 3rd-level preserver's 2nd-level picks.
-- **The weapon window** (after CHOOSE A SPELL, at DONE; PICK A WEAPON SPECIALTY, or OF EXPERTISE for
-  a ranger, Battle Mage, Crusader or Mind Warrior; at a level up too): icons 33 apart from (72,46),
-  three rows; the cahulaks are the second row's last (245,78), the bow the third row's second
-  (105,112). A click closes it and the dice log gives the start weapon ("starts with a plain
+  the psionic powers' window (the weapon window before 2026-11-29). LEVEL 1 turns LEVEL 2 for a 3rd-level preserver's 2nd-level picks.
+- **The weapon window** (after CHOOSE A SPELL and the psionic powers, at DONE; PICK A WEAPON SPECIALTY, OF EXPERTISE for
+  a ranger, Battle Mage, Crusader or Mind Warrior, OF CHOICE for a Swashbuckler, its slots WEAPON OF
+  CHOICE under the pointer; at a level up too): icons 33 apart, **four rows
+  of six since Wake of the Ravager's kinds** (logs/2026-11-23-ravager-weapons.md), the window taller
+  and the rows higher: row four is y 134 (the double spear 75,134, the trikal 109,134), so row one
+  about 35 (the long sword about 72,35). The title is under row four. Before 2026-11-23: three rows
+  from (72,46), the cahulaks (245,78), the bow (105,112). A click closes it and the dice log gives the start weapon ("starts with a plain
   obsidian cahulaks ... in place of the bone long sword"). A Battle Dancer's has only the long
   sword (72,46) and the bow in use, a Spellarcher's the bow alone.
-- **Psionic powers at creation** (logs/2026-11-11-psionic-picks.md): after the weapon window PICK A
-  PSIONIC POWER opens: icons from (123,62), 17 apart, five to a row (the list closes up after each
+- **Psionic powers at creation** (logs/2026-11-11-psionic-picks.md): before the weapon window (after it
+  until 2026-11-29) PICK A PSIONIC POWER opens: icons from (123,62), 17 apart, five to a row (the list closes up after each
   pick: clicking (123,62) again takes the next); the discipline button (117,140); the count beside
   it; EXIT (202,140), then EXIT at YOU HAVE MORE (140,91). The last pick closes it. Each member's
   known powers: `python3 powers.py`. **P-METAB's 14 powers** are powers 6-19 in order (Animal
@@ -698,7 +1055,7 @@ game's data: it is one player's account.
   (CANCEL in DUAL's place when it isn't offered; the menu opens at different heights: shoot it
   first, DUAL at 90,145 or 90,97); the classes greyed or white (zoom a shot: `convert -crop
   120x110+150+30 -scale 300%`); EXIT 213,145. Its scores, a kit's menu and the rule switched off in
-  memory: [DUAL in memory](RESEARCH.md#creation-and-levels).
+  memory: [DUAL in memory](RESEARCH-MEMORY.md#creation-and-levels).
 - **The DUAL sphere menu** (logs/2026-11-15-kit-rebalance-checks.md part 9): after CLERIC, DRUID or
   RANGER on the DUAL window, a menu whose title row is "SPHERE: AIR" (no click there), EARTH
   (140,92), FIRE (140,104), WATER (140,116), and a close button (210,116). **The game makes the
@@ -713,6 +1070,36 @@ game's data: it is one player's account.
 
 ## Inventory, looting, selling and shops
 
+For a portrait with newly opened hems, compare the transparent pixels and the margins with an empty parchment panel captured in the same area. Checking only the painted pixels misses a stock garment showing through the opening. [Inventory portrait hem checks](logs/2026-11-29-portrait-hems.md)
+
+- **The sequel's class outfits** (logs/2026-11-27-ravager-class-outfits.md): `ravdress` dresses only with the dice log attached (`ravdice.py`; its `dress` pass), the copy's pictures plain until then, and only with `game_dir` (Shattered Lands' folder) in `obsidian-edition/settings.json`: a fresh container has none and the dresser never starts, quietly (2026-11-29). Only the leader is drawn outside a fight: keys 1-4 make each member the leader, to see each outfit. Thy'rokh (the thri-kreen) has none. `RAV_SKIP=class_outfits` is the control. The inventory's party column and the creation screen's small figure (DSCLOG2's SMALL_FIG) need no dice log: their pictures are keyed by figure and classes, made at the copy. On the creation screen it follows every class, race and portrait click; with no class it is the stock figure (a class-less key quit the game with "Math Err").
+- **The party column's small figures** (logs/2026-11-27-small-party-figures.md): each is frame 0 of the member's walking picture in the Loader's SEGOBJEX (DSCLOG's `SMALL_FIGURE`; the member's picture in the header's `SMALL_PICS`, +1893), so with the Loader attached it is their map figure, outfit and gear; with it detached (0 there) the game's stock figure from start-up. To see a class change, close the inventory and open it again (Escape, I) after the Loader's pass (about 2 s).
+- **Class portraits.** From the PENS save, press I and select each party face. Cermak wears his active Preserver outfit. Compare Gerakis, K’ratchek and Cilla with their retail half-giant, thri-kreen and elf inventory pictures. The DOS helper reads the portrait from the prepared RESOURCE.GFF, so this check also works with the host dice log detached. To compare human fittings, capture the central parchment after each party selection and again after returning to the first member. In a 320 × 240 DOSBox window, horizontal pixels are native and the 200 game rows stretch to 240. Use that vertical scale when aligning a capture with the Loader’s decoded picture.
+
+- **An item's box on the inventory screen**: a right-click on the item opens it (lower for a lower
+  backpack cell), a left-click on the box closes it. Escape closes the whole inventory, and
+  right-clicks after that cycle the map's pointer (`pointer.py walk` puts the arrow back). Click
+  with `click.py X Y right` at game pixels (the backpack's first column x 195, y 27, 45, 63, 81
+  opened the four boxes; 250,33 closes one): an `xdotool click --window` never reaches the game,
+  whose pointer DOSBox holds (logs/2026-11-25-obsidian-lotulis-bone-great-sword.md).
+- **The sequel's inventory** (logs/2026-11-29-leather-bracers.md): the same places as above (arm 66,70, chest
+  173,70, the pack's first cells 196,28 and 215,28; `ravclick.py` at game pixels); an item held over another
+  portrait goes to that member. A mod item's box shows its name only with the dice log attached (`ravdice.py`:
+  DSCLOG2's ITEM_NAMES come with it), so `ravload.sh` alone shows a blank name line. A thri-kreen's arm slot
+  refuses bracers ("THRIKREEN CAN'T USE"); `ravlevel.py set` (race 1) for a test of a druid's.
+- **The Chitinward, thri-kreen only armour, for a test** (logs/2026-11-30-chitinward.md): in Shattered Lands
+  `setitem.py ITEM rec=HEX` with `worldgear.CHITINWARD`'s records (`python3 -c "from dsloader import worldgear;
+  print([i.hex() for i in worldgear.CHITINWARD])"`) on held items of K'ratchek's and another member's; in the sequel
+  `ravsetitem.py ITEM 22740:2 ITEM 22742:2 ITEM 22744:2` (the greater set's objects; Thy'rokh is combatant 2 of
+  `ravager-after-ambush`, Ar'Anda 0). An item made armour in memory but held in a hand or the missile slot is moved
+  to the worn list when the inventory opens, so its AC counts at once: read the AC line before and after a piece
+  is put on, not against the AC before the edit. In the sequel the portraits are at game (30, 25), (30, 71), (30,
+  117), (30, 162).
+- **Which hand holds what** without opening the screen (logs/2026-11-29-gerakis-gythka-hand.md):
+  `itemlists.py` prints each member's lists as (item, slot, type); slot 3 is the right hand (the weapon hand,
+  where the inventory's DAM line shows the 1.5x of a gladiator's attacks), 10 the left, 2 the missile. In the
+  sequel `ravitems.py N` (the new game's Gerakis is combatant 3). For a docs picture use `shot.sh` (the
+  game's own 320x200): a 320x240 window grab squeezed back to 200 rows garbles the panel's text.
 - **The inventory screen's places** (from hovering: the name shows in the bar at the bottom; the
   ones used): ammo (66,26), missile (66,48), arm (66,70), right hand (66,92); chest (173,70), left
   hand (173,92), legs (173,128); **the feet** (174,147) (logs/2026-11-09-silent-labels.md; a
@@ -724,6 +1111,10 @@ game's data: it is one player's account.
   213,134). **To give an item to another member**: click it, click the other's portrait (22,160 for
   the fourth), click the place. The screen can draw the backpack one change behind: close the
   inventory and open it again (Escape, I) before believing a cell is empty.
+- **Wake of the Ravager's weapon icons** (`sequelicons.py`) are put in the Loader's copy only when
+  it finds the sequel (`$WORK/rav`, from `setup_ravager.sh`); without it the game shows the
+  Loader's own drawings. Check which a play has before judging an icon
+  (logs/2026-11-25-sequel-weapon-icons.md).
 - **AC in the inventory**: the AC line is the game's own, worked out afresh from what is worn, but
   drawn one change behind: switch to another member's portrait and back (20,62 then 20,20) before
   reading it. It follows a gladiator level raised in memory (`sheetedit.py`); the THAC0 line
@@ -732,7 +1123,8 @@ game's data: it is one player's account.
   (view, inventory, cast, effects at x 52, 76, 100, 122), in play as on the creation screen, and
   the Effects page's MORE: CLICK HERE is a click on the panel (220,135) (the inventory's own Effects
   icon is 243,187; the portraits there at 65/112, 55/110). It shows each member's EXP and the
-  next level's need with its class letter ("EXP:4487 (5000 Pr)"): a quick check of the XP tables
+  next level's need with its class letter ("EXP: 4487 (5000 Pr)"; the space after the colon is the
+  Loader's `label_end`, 2026-11-29: SSI's copy dropped it): a quick check of the XP tables
   (AD&D's, always). For inventory or DUAL pictures
   use `pens-after-arena`: in `fountain-user` the ambush starts on loading.
 - **The leader**: the inventory screen's small face button left of each portrait (the first of the
@@ -746,6 +1138,12 @@ game's data: it is one player's account.
   line under the paper doll and in the dice log ("X reads the scroll of Y: ..."). The dice log
   doesn't repeat a `Message:` line the same as the last one, so look for the "reads the scroll"
   line.
+- **An item box's layout** (logs/2026-11-29-item-box-dice.md): text at x 13 of the box's window, rows from 28
+  (a picture of 16 or less) or the picture's height + 12, 7 apart; the font 6 pixels a character. The fourth row
+  (y 49) shares INFO's row, and only ten characters fit before the button (x 73). To look at a particular item's
+  box: `giveobj.py MEMBER RDFF[:PLUS]` (Shattered Lands, the Loader's SEGOBJEX copy's item record into the pack)
+  or `ravsetitem.py ITEM OBJ[:PLUS]` (the sequel: an item made another object's, from OBJEX2.GFF); a tall picture
+  for a test is the item's +0Ch written in memory (never saved).
 - **The item box's INFO** (logs/2026-11-18-spell-arrows-info.md): its one button, at the box's
   bottom right (a pack's first cell: about 291,57, or 289,54 for a box with a price line; the right
   hand's: 160,115; zoom the box to find it), toggles the box to the game's "USEABLE BY:" list (the
@@ -761,7 +1159,22 @@ game's data: it is one player's account.
   (logs/2026-11-18-spell-arrows-info.md).
 - **Items changed in memory** (an item turned into another, a held item rewritten, an item's icon,
   a figure's glow and outfit): `itemedit.py`, `setitem.py`, `sprites.worn` and the item records'
-  fields, in [items in memory](RESEARCH.md#items-in-memory).
+  fields, in [items in memory](RESEARCH-MEMORY.md#items-in-memory).
+- **An item lying on the map, and using one on a thing** (logs/2026-11-29-recompiled-sewers.md,
+  the bone crank): a look click on the item puts it on the pointer (DS:11B8h 3; it leaves the map),
+  and I with a click on a pack cell keeps it. **Never change the pointer's mode in memory with an
+  item on it** (`pointer.py walk` from 3 lost the crank: on no map, in no pack). To use it on a
+  thing (a key item on a wheel or a door): DROP it (213,134) at the leader's feet beside the thing,
+  look-click it again (3), then click the thing's box (in mode 3 the finder tests boxes only, no
+  pixels). A wrong use gives no message at all; one too far says "X cannot reach the ...". The item
+  taken from the pack and carried back to the map (the inventory's button 300,188) did nothing on
+  the wheel, and the thing's own look box Use runs its plain script. The script that answers a use
+  is in the region's MAS script: op 112 (item, object, address, GPL script); `dsloader.gpl` decodes
+  it. The party's figures cover small things: walk aside before a click; **`underpointer.py X Y`**
+  lists what a click there would find, the first line the one it gets.
+- **Square triggers** (MAS op 106: column, row, width, height, address, script): a talk that starts
+  when the leader steps on a square (the Tari guard's gate, 936,984) wants the leader **on** it:
+  `route.py` may stop a square short, `walkto.py X Y` lands on it.
 - **Looting a body** (the user): the **look pointer** on the body's picture; the plain eye (not the
   red one) shows when it is over it. A body's map position isn't where its picture is drawn when
   others lie on it: move the pointer over the picture, beside the party (a body far off opened
@@ -793,7 +1206,9 @@ game's data: it is one player's account.
   it down). **No Loader for a test**: kill the dice log's pid (`pgrep -f '^python3 -u -m
   dsloade[r] dicelog'`), wait over 5 s (DSCLOG's LOADER_FRESH), sell; start it again as start.sh
   does (`setsid nohup python3 -u -m dsloader dicelog >> $WORK/dice.txt` from `obsidian-edition/`).
-  Money for a test: `gd.add_money(N)` through live.py (never saved).
+  Money for a test: `gd.add_money(N)` through live.py (never saved). **Kalzith's gear afresh in a save he
+  was stocked in** (logs/2026-11-29-leather-bracers.md): clear his STOCKED flag in memory (`gd.set_flag(763,
+  False)`, never saved) and the dice log stocks him again within seconds, new gear and all (scrolls twice).
 - **The leader's CHA in a shop** (logs/2026-11-19-free-dsclog-room.md): the prices are drawn as
   the shop opens, so a leader changed on the shop screen (its face buttons, as the inventory's)
   doesn't change them: make the leader on the inventory screen (I, the face button, Escape) before
@@ -813,7 +1228,8 @@ game's data: it is one player's account.
   chest, `pointer.py walk` then `look` again. The chest itself: [Pehtucl's
   chest](ROUTE.md#pehtucls-chest).
 - **The pens' weapon rack** (logs/2026-11-11-semyon-rack.md): `rackcheck.py` shows it (object
-  2599), what's in it and where any Thornwall is. A rack the party emptied has contents 9999 (no
+  2599), what's in it and where any Thornwall is. In a new game answer Kurzak's greeting first: until then
+  it finds no thing of the rack (logs/2026-11-25-ravager-magic-metal.md). A rack the party emptied has contents 9999 (no
   list). Where it is: [the slave pens](ROUTE.md#the-way-west-the-stalker-pen-and-the-grate).
 
 ## Fights
@@ -825,7 +1241,27 @@ game's data: it is one player's account.
    party stuck in place). **A Tab + Return loop of your own stalls on a member with no Move left**
    (Tab keeps choosing, nothing attacks): use fightout.sh, which presses E for it. When the alarm
    sends waves, `fight_on` is 0 only a moment between them and fightout.sh stops "DONE" there: run
-   it again.
+   it again. **In Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md) a Tab + Return
+   loop must press Q and then E to end a member's turn (Q alone leaves END MOVE up), and
+   `ravfight.py fight` doesn't reach foes inside a building (the walk to them stops at the door): `ravfight.py tabfight` is that loop and does.
+   `ravfight.py attack` beside a foe can also end in NO PATH FROM HERE (2026-11-29): Tab then Return attacks it.
+   **Kalaobuta between the table and the west wall** (2026-11-30, logs/2026-11-30-ravager-kalaobuta-fixed-play.md): only a
+   member already beside her reaches her (Thy'rokh and Gerakis answer NO PATH FROM HERE to every click); never end
+   the blocked members' turns in a loop (the party was defeated so): walk them round, or let Computer Control fight.
+   `ravfight.py tabfight` and `attack` find no foes there (she isn't on FOE_SIDE): click her with `ravclick.py`
+   (an `xdotool click` into the window did nothing in that fight, the END menu included).
+   **A fight that dies only with the dice log attached** (2026-11-29, logs/2026-11-29-ravager-dicelog-crash.md):
+   play it twice the same way, once with the dice log and once without (`ravfight.py fight` drives the party's
+   turns the same each time; Computer Control's icons often didn't take), and watch the game's data
+   segment's Borland signature (DS:4), the BIOS clock (0:46Ch) and DOSBox's pid every 2 s: "SIG MOVED",
+   "CLOCK STOPPED" or "GONE" tell the kind of fault and when. Then leave the dice log's steps out until the
+   fault goes (ravdice.py's `RavDiceLog.PASS`): there it was the labels, i.e. the helper's timer work.
+   **`fountain-user`'s ambush needs Pehtucl's speech clicked away first** (2026-11-26): loaded, the
+   speech box is up with `fight_on` 0 and fightout.sh says NO FIGHT ON; `msgbox.sh` only reports the
+   box. Five clicks on it (`click.py 160 30 left`, 3 s apart) start the fight (`fight_on 1`).
+   **The sequel's ravclick.py coordinates in the 640x480 window** (2026-11-27): the game's x is the screen's / 2,
+   its y the screen's / 2.4 (USE's spell icons at y 58, the portraits at 47/98, 53/112). A killed creature
+   leaves the combatants' table at once: a watcher of that table misses its last hit points.
 2. **Never `killfoes.py` in a fight a script waits on.** Kills made in memory bypass the scripts'
    reactions to them (in the arena, none of the Announcer's lines about the kills). It is only for
    fights no story depends on, and the fight still needs its turn ended. To kill one foe in memory
@@ -837,7 +1273,7 @@ game's data: it is one player's account.
 5. **Movement**: a member with no Move left can't reach anyone; a click then opens its END menu or
    does nothing ("Move : 0"). **Move running out doesn't pass the turn**: the walk stops and END
    <NAME>'S MOVE opens and waits. For a test that needs reach, raise its Move in memory first ([the
-   turn's movement word](RESEARCH.md#fights-and-foes-in-memory)), and restore it after; never save
+   turn's movement word](RESEARCH-MEMORY.md#fights-and-foes-in-memory)), and restore it after; never save
    the game while it's raised. The END menu shows what is left ("Move : 12").
    **Walking a member square by square** (logs/2026-11-18-squares-in-reach.md): `movestate.py`
    prints whose turn it is, its square, points and flags and the walk map round it with the
@@ -929,19 +1365,37 @@ game's data: it is one player's account.
    Effects screen comes up; Escape closes it). `panel.sh hide` first (2026-11-20).
    By hand: `memberpos.py N` gives a member's figure on the screen; a click there opens its END
    menu, and E in that menu ends the turn (E with no menu opens the Effects screen). A Stuck or
-   Paralyzed member's turn opens with its END menu up: E ends it, Escape closes it to act. A turn
+   Paralyzed member's turn opens with its END menu up: E ends it, Escape closes it to act. So does
+   a member with no Move left at its turn's start (seen after memory edits that moved foes):
+   `untilturn.sh` then presses Tab for ever; click the figure and E, or use `passuntil.sh`
+   (logs/2026-11-23-ravager-weapons.md). A turn
    passed can come straight back (the round's last but one, then first in the next): check the round
    order in the dice log. `stepfight.sh` from the arena gate clicks south until the fight is on. The
    incidents behind these notes are in [HISTORY.md](HISTORY.md).
 9. **"target AC" in the dice log** is the AC the game uses for an attack: check it against
    `gd.counted_ac` (`acs.py`) whenever the foes seem to hit too often. A test fight that
    goes badly: `healparty.py` puts the party's hit points back in memory (never save after).
+10. **R, F10 and Alt in Wake of the Ravager** (logs/2026-11-25-ravager-fight-keys.md): after a
+   member's last step the sequel opens its own **END <name>'s MOVE** menu (GUARD, WAIT, END TURN)
+   and F10 does nothing while it is up: press Escape first (the menu is a screen up, so it's safe),
+   then F10. `ravkeys.py` shows the squares, F10's counts (moves taken back, refused), the points,
+   the flags (bit 0 clear: no walk) and the turn's start; `ravkeys.py effect OWNER 66` (Cannot
+   Move) or `69` (Paralyzed) holds a member for the pin's test and `del` takes it off (never save
+   after). The crosses on Tyr's grey street are dark (no light for stone). Alt's rings come only out
+   of a fight; in one RING_TAB stays empty. Put the four on Computer Control (the small icons beside
+   USE) to end the ambush quickly: they win it in a few minutes with HP 250.
 
 ### Foes in a test fight
 
+- **A thrown weapon's power in the sequel** (logs/2026-11-29-ravager-net.md): the item made in memory
+  before the fight, in the bow's place (slot 2), the hand weapon put in the pack; aim the sword pointer at a
+  foe in reach but not beside the thrower (beside, it is barred), and read the power's saving throw in the
+  dice log. Two Escapes in a row bring EXIT GAME: one closes the inventory, the second opens the menu
+  (CANCEL at game 145,117). Never save after.
 - **One foe's AC or attacks out of several** (logs/2026-11-18-champions-gear.md): name the foes
   apart in memory (the creature record's name, `game.CREATURE_NAME`, 16 bytes: the champions are
-  all "Champion"), put the others at 1 HP and the one wanted at 200 (`foeset.py C hp=N`, by the
+  all "Champion"; `foeset.py C name=S` writes it, logs/2026-11-23-ravager-weapons.md: a tripped
+  foe's lost turn seen that way), put the others at 1 HP and the one wanted at 200 (`foeset.py C hp=N`, by the
   combatant number `foeset.py` lists), then `KEEP_HP=1 HEAL=1 sh fightout.sh` (the foes' HP kept,
   the party healed each pass): the party's Tab + Return kill the rest and then strike the one, each
   line its "target AC". Never save after.
@@ -1019,13 +1473,17 @@ game's data: it is one player's account.
   before the member's next turn (standing where it was), and its next round is from behind.
 - **Hidden members** (logs/2026-11-05-fight-test.md): Cilla, thief level raised to 12 in memory,
   hides at 95. Hidden, Tab + Return walks the thief up and backstabs; it is drawn solid from the
-  blow on. The see-through drawing: [see-through figures](RESEARCH.md#see-through-figures).
+  blow on. The see-through drawing: [see-through figures](RESEARCH-PICTURES.md#see-through-figures).
 - Foes and effects written in memory (`foeset.py`, `addeffect.py`, `effects.py`, `kinds.py`, a
   foe's saves, level and class, Psionic Blast without a blaster, held targets on any roll):
-  [fights and foes in memory](RESEARCH.md#fights-and-foes-in-memory).
+  [fights and foes in memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
 
 ### An archer's shots
 
+- **A Computer Control archer in Wake of the Ravager shoots only when the bow outclasses its melee**
+  (logs/2026-11-26-ravager-poison-arrows.md): with a short sword in hand, or with it put in the pack in
+  memory (its readied list is the fight's start's), it closes in and strikes; with its bow +15 (`ravitems.py N
+  --bow15`, a test edit, never saved) it shoots every turn. `--fine` names its bows the Fine Bow.
 - **An archer's shots and its turn** (logs/2026-11-14-quiver-turn.md): `shotinfo.py [MEMBER]` lists
   the foes on the screen with their places (click about 10 pixels above the feet in attack mode);
   `turnwatch.py MEMBER SECONDS`, started in the background just before the click, prints each
@@ -1033,7 +1491,7 @@ game's data: it is one player's account.
   unless it kills its target**: against one still standing the turn passes after the shots
   whatever is left; a kill with attacks left keeps it (walk, ready, strike again). For a kill on
   demand, `foeset.py C hp=1`. **Arrows set in memory must be set before the fight starts**
-  ([arrows in memory](RESEARCH.md#items-in-memory)). With no arrows at all, a click on a far foe
+  ([arrows in memory](RESEARCH-MEMORY.md#items-in-memory)). With no arrows at all, a click on a far foe
   walks the member up and strikes with its melee weapon instead of shooting.
 - **Readying arrows in a fight** (logs/2026-11-14-quiver-turn.md): on the member's turn, I, then
   the quiver (66,26) and a backpack cell (195,26) by clicks; another member's arrows: its portrait
@@ -1056,8 +1514,8 @@ game's data: it is one player's account.
   "+3 Dag's Dagger" the same; measured in the game's font, `art.GameArt(GAME).font`).
 - A weapon or a rule tried in a fight by a memory edit (a weapon put on a member, a named weapon, a
   shot with a weapon put in memory with `setitem.py`, melee reach, grand mastery, a rule by size):
-  [items in memory](RESEARCH.md#items-in-memory) and [fights and foes in
-  memory](RESEARCH.md#fights-and-foes-in-memory).
+  [items in memory](RESEARCH-MEMORY.md#items-in-memory) and [fights and foes in
+  memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
 
 ### The chance to hit against the swing
 
@@ -1119,6 +1577,14 @@ game's data: it is one player's account.
 Magical Stone and Hold Person, 2026-11-19, while 6 above hit). Lex's first wizard icon (176,59) is
 Shocking Grasp, a touch spell: "too far away" from there.
 
+**An area spell over creatures** (logs/2026-11-29-trails-and-exp.md): the same start, a trail
+spell (Stinking Cloud, Web, a Wall...) cast on the Templar. **The view moves to the next turn
+about 0.7 s after the cast**, so grab within that (a later grab showed the next combatant and no
+cloud). A control run of a Loader patch: set its replacement to its original bytes for the run,
+restart, play the same steps, then put it back (`git diff` empty before the commit). Clouds and their
+saves looked alike with and without `area_over_figures`; what it changes is the area's pieces on
+the squares creatures stand on (lasting areas and walls), which one cast does not show.
+
 From `fountain-user` clicked into Pehtucl's ambush (logs/2026-11-08-manual-spells.md):
 `spellsetup.py 0=9 2=9 hp=200` teaches the spells, fills every slot and sets each of the member's
 casting classes (any place) to level 9 (Lex, #0, is the preserver there, Ester, #2, the priest), and
@@ -1140,12 +1606,23 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   The arc at (266,171) is RETURN TO GAME. Icons are about 18 apart, five a row: x 176, 194, 212,
   230, 248; y 59, 77, 97; in spell-number order of the spells known at that level (`gd.spell_level`).
   Hover an icon for its name in the bar at the bottom (y 182-194).
+  In Wake of the Ravager (logs/2026-11-26-ravager-kit-casting.md) the same five a row at x 175, 197, 220,
+  242, 262 and y 60, 79, 98 (game pixels); a quick hover sweep names only the first three of a row (the
+  rest show "N LEVEL N SPELLS TO CAST"): a right-click on an icon shows its description with the name, a
+  left-click closes it. A spell for a party member is picked up and dropped on the member's **portrait** in
+  the USE screen (`ravfight.py cast ... OBJECT` with a member leaves it on the pointer). To reach a member's
+  next turn in the Tyr ambush let the others attack (`ravfight.py attack`): ending every turn with Q lost it.
+  **The sequel's USE screen keeps the LEVEL last shown** (logs/2026-11-29-ravager-sequel-gaps.md): `ravfight.py cast
+  X Y LEVELS` counts LEVEL clicks from where it is, so a second cast with the same count lands on another level
+  (a level-4 slot spent for Sunstroke's 6th); shoot the bar first. Sunstroke is Thy'rokh's (fire druid)
+  CLERIC LEVEL 6, the first row's fourth icon (233,62). An effect's end comes sooner for a test by moving its
+  event in the queue (`game.EVENT_QUEUE`, kind 7 for the effect's owner) to the game time + N.
 - **The LEVEL button skips levels with nothing known** (or no class slot, or past the caster level's
   cap); the USE screen opens on the kind with slots (PSIONIC when a member has no wizard or priest
   slots), the kind button (CLERIC/MAGE) at 150,171: Lex at preserver 10 with only 3rd-level spells
   known went 1 to 3; at preserver 4 it stayed on 1 (no 3rd-level spells at that level: the least for
   Flame Arrow is 5). spellsetup.py prints the pages and warns when a human's second class counts 0
-  ([the game's rule for the pages](RESEARCH.md#spells-and-powers-in-memory)). A stuck button means
+  ([the game's rule for the pages](RESEARCH-MEMORY.md#spells-and-powers-in-memory)). A stuck button means
   a caster level of 0 or 1: check what else was written to the sheet ([the one time it
   stuck](HISTORY.md#the-level-button-that-stuck)). **The first click after U opens the screen was
   lost twice**: shoot the page after each LEVEL click.
@@ -1178,7 +1655,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   levels move with the sky: K'ratchek counts as a Wasteland Seer). Out of a fight, U then Cilla
   (108,108), the CLERIC/MAGE button (150,171) switches the spell kind; an aimed summon there did
   nothing (red no-sign). In a fight a summon keeps no effect timer (effects.py shows none) and no
-  "lasts" line. The detail: [spells and powers in memory](RESEARCH.md#spells-and-powers-in-memory).
+  "lasts" line. The detail: [spells and powers in memory](RESEARCH-MEMORY.md#spells-and-powers-in-memory).
 - **Range**: Cloudkill at about 230 map units said "too far away"; at 80 it cast. Rainbow Pattern
   and Cloudkill are areas that stay: Rainbow Pattern (2d3 rounds) made Lex, Jenna and Seneca save
   each turn and paralysed some, so aim them away from the party; Cloudkill near the party: raise
@@ -1187,6 +1664,9 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
 - **Without `spellsetup.py`** (logs/2026-11-20-f10-after-spell.md): Ester's level-1 page is Bless
   (176,59), Curse (194), Cure Light Wounds (212), Cause Light Wounds (230), Entangle (248);
   Invisibility to Undead (176,79), Protection from Evil (194), Remove Fear (212), Cause Fear (230).
+  **Entangle's aiming box is as wide as half the view** at the ambush's start and took the party in
+  wherever it was put (2026-11-21): cancel with a right-click (the turn stays the caster's). Bless
+  aimed at a member (Jenna, 170,140) blesses those near ("Ester gives Blessed to Jenna, Ester").
   Lex's: Shocking Grasp (176,59), Erdlu Claw (194), Reflected Image (212, a self spell: cast at the
   icon's click), Friends (230). Hover an icon and shoot to read its name; the first hover after U
   can show nothing.
@@ -1216,7 +1696,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
 - **Spells rolling to hit** (logs/2026-11-08-spell-to-hit.md): each missile
   or hostile touch spell has a line `X's SPELL at Y: [touch ]attack d20 = ...` after its damage
   roll; each of Magical Stone's three throws rolls. Hits on demand and a weapon's spell on a hit:
-  [spells and powers in memory](RESEARCH.md#spells-and-powers-in-memory).
+  [spells and powers in memory](RESEARCH-MEMORY.md#spells-and-powers-in-memory).
 - **Turn Undead** (logs/2026-11-08-turn-undead.md): U (in a fight it opens the USE screen for the
   one whose turn it is; the click at 24,17 opened the inventory), the TURN UNDEAD button at
   (158,146) with a slow press (out of a fight the thief's purse is beside it, at 176), then the
@@ -1227,7 +1707,7 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   off and doesn't attack. Kalzith's pen (`route.py 1592 584`, then `route.py 1560 880`) puts the
   party beside him for a turning, and the aiming box reaches him there (the guards west of
   Kurzak's stop are behind a wall: "no line of sight"). A cleric and undead made in memory
-  (`turnsetup.py`): [Turn Undead in memory](RESEARCH.md#spells-and-powers-in-memory).
+  (`turnsetup.py`): [Turn Undead in memory](RESEARCH-MEMORY.md#spells-and-powers-in-memory).
 - **A power out of a fight** (logs/2026-11-15-kit-rebalance-checks.md): U, the user's portrait,
   the kind button (150,171) CLERIC/MAGE -> PSIONIC (the P-METAB powers then: Animal Affinity 176,59,
   Energy Containment 194, Life Draining 212, Cell Adjustment 230), the icon, the target's portrait.
@@ -1239,7 +1719,8 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   Burning Hands button); a slow press makes one arrow ("makes one of the shocking arrows in the
   pack (1 of 24 now)") and **closes the screen** (an Escape after it opens EXIT: SAVE GAME?). With
   wooden arrows in the quiver the new stack goes to the pack: swap them in the inventory (quiver
-  66,26, a backpack cell).
+  66,26, a backpack cell). **In the sequel** the same buttons and places ([spell arrows made in
+  the sequel](RESEARCH-RAVAGER-RECORDS.md): the party to ADD again at every start, the way out to a fight, the quiver).
 - **A spell's description box**: U, a member's portrait (Cermak 66,108), then right-click a spell's
   icon (from 177,59, about 14 apart); in a fight the same on the USE screen (Fire Shield's and Cat's
   Grace's, logs/img/2026-11-09-group-3-*.png); a known bit or `spellsetup.py 0=10 44` first. Seven
@@ -1258,25 +1739,88 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   regeneration's +12 for the 8 hours then follows as an HP line. Where the ring is and how the call
   comes: [resting in the pens](ROUTE.md#resting-and-kurzaks-call). An effect given in memory before
   a rest (`addeffect.py`, `restfixmem.py`): [fights and foes in
-  memory](RESEARCH.md#fights-and-foes-in-memory).
+  memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
+- **Rest after rest**: `loadsave.sh rest-no-call-user`, then `resthere.sh 205 120` as often as wanted (no
+  call from Kurzak there). `restvars.py` (`--rav` for the sequel) reads the rest pass's `rp_level` (each
+  member's casting level) and `rp_best` afterwards. **A ranger for it**: `kitset.py M 13 LEVEL KITBYTE`
+  (13-16 the ranger by sphere; the kit byte 0 plain, 1 Stalker, 2 Justifier, 3 Seeker), `sheetedit.py M
+  flags=0x200`, and `knownbyte.py M 71 1` (the creation screen marks a ranger's sphere spells known, 01h, as a
+  priest's; a member turned ranger in memory has none). One rest gives it its slots, the next has it cast
+  ([the log](logs/2026-11-30-ranger-rest-cures.md); the sequel's side: [RESEARCH-RAVAGER.md](RESEARCH-RAVAGER.md)).
+
+**A power aimed at a party member, in Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md):
+the game refuses a member as a power's target; make the target's side byte (creature +15h) 7, a
+Draxan's, for the click, and both members' if two stand on the spot; put it back after. A failed
+power check costs 5 PSP and leaves no dice log line. `ravkits.py power MEMBER POWER` gives a member
+a power for a test (PSP 200), `ravkits.py blast` reads the blast's counters.
+
+**Aiming a spell in Wake of the Ravager's fight** (logs/2026-11-27-ravager-shinobi-spells.md): with the
+spell pointer up, a party member under it turns yellow, and a click there says INVALID TARGET. A foe shows
+a red edge and the pointer becomes the spell's own icon: press then. `ravfight.py state` gives the places
+(a figure's body about 12 right and 18 down of its object), but in ravhold.sh's bunched party the Draxans
+stand behind the members (one at game 164,86 there). After the cast the pointer stays up on the
+caster's turn: a right-click on bare floor drops it. In a fight USE serves only the member whose turn
+it is: another's portrait says ONLY ACTIVE CHAR CAN CAST. So close USE with **one** Escape and wait
+for that member's turn. A second Escape, with nothing open, brought EXIT, and the next keys
+(ravfight.py's Q and E) quit the game.
+
+**Hit points raised for a test, then a level-up** (same log): the level's hit points are worked
+from the edited ones and can come out negative. Raise them after a level-up, not before.
 
 ## Memory edits for a test
 
-The game's records and how to write them for a test are in [RESEARCH.md's memory
-edits](RESEARCH.md#memory-edits-for-a-test), by subject. Never save after any of them (rule 8). The
+The game's records and how to write them for a test are in [the research recipes' memory
+edits](RESEARCH-MEMORY.md#memory-edits-for-a-test), by subject. Never save after any of them (rule 8). The
 tools, and where each is described:
 
 | Subject | Tools |
 |---|---|
-| [The party and the map's people](RESEARCH.md#the-party-and-the-maps-people) | `itemlists.py`, `party.py`, `sheetedit.py`, `thief.py`, `award.py`, `kitset.py`, `scrolltest.py`, `npcgear.py`, `thingsfree.py`, `arenatrip.sh` |
-| [Items](RESEARCH.md#items-in-memory) | `itemedit.py`, `setitem.py`, `setarrows.py`, `ammodump.py`, `sprites.worn`, `ring.unlink` |
-| [Fights and foes](RESEARCH.md#fights-and-foes-in-memory) | `foeset.py`, `addeffect.py`, `effects.py`, `kinds.py`, `restfixmem.py`, `setmem.py`, `turnwatch.py` |
-| [Spells and powers](RESEARCH.md#spells-and-powers-in-memory) | `spellsetup.py`, `turnsetup.py`, `powers.py`, `setmem.py power=` |
-| [Creation and levels](RESEARCH.md#creation-and-levels) | `creationscores.py`, `sheetscore.py`, `sheetinfo.py`, `gearpoll.py`, `foeset.py C int=` |
+| [The party and the map's people](RESEARCH-MEMORY.md#the-party-and-the-maps-people) | `itemlists.py`, `party.py`, `sheetedit.py`, `thief.py`, `award.py`, `kitset.py`, `scrolltest.py`, `npcgear.py`, `thingsfree.py`, `arenatrip.sh` |
+| [Items](RESEARCH-MEMORY.md#items-in-memory) | `itemedit.py`, `setitem.py`, `specset.py`, `setarrows.py`, `ammodump.py`, `sprites.worn`, `ring.unlink` |
+| [Fights and foes](RESEARCH-MEMORY.md#fights-and-foes-in-memory) | `foeset.py`, `addeffect.py`, `effects.py`, `kinds.py`, `restfixmem.py`, `setmem.py`, `turnwatch.py` |
+| [Spells and powers](RESEARCH-MEMORY.md#spells-and-powers-in-memory) | `spellsetup.py`, `turnsetup.py`, `powers.py`, `setmem.py power=` |
+| [Creation and levels](RESEARCH-MEMORY.md#creation-and-levels) | `creationscores.py`, `sheetscore.py`, `sheetinfo.py`, `gearpoll.py`, `foeset.py C int=` |
 
 ## Pictures for the docs
 
-- **A magic item for a look at its box**: [items in memory](RESEARCH.md#items-in-memory).
+For an outfit review with the loader detached, stage the walking and fighting chunks in the disposable pictures file before DOSBox starts. Record the object, figure, class combination, and worn items for each party member. A fixed-state capture can verify how the sprite and its palette cycle look in the map view. Exercise inventory changes separately with the loader attached. [Dwarf and human play log](logs/2026-11-23-dwarf-human-outfits.md)
+
+- **Which pictures the class outfits change** (logs/2026-11-27-docs-pictures-retake.md,
+  logs/2026-11-28-docs-audit-pictures.md): the map figures, the creation screen's small figure and its
+  full-length picture (#294), the inventory's full-length painting (#285), and the small party figures in
+  the left column of the inventory, Effects and USE screens (#286). So a picture of any of those screens
+  needs a retake when the outfits or the paintings change, and a change of the outfits' colours (#305,
+  #326) dates every map picture with the party in it. Check a map picture's figures are the party (the
+  Trustee, Dinos, Scar's gladiators are the game's).
+- **The Effects pictures' set-ups**: `effects-charges.png` needs Armor on Cilla, and `pens-after-arena`'s
+  Cermak has Enlarge, Grease and Magic Missile memorised, not Armor (2026-11-28: the first icon at (177,59)
+  is Enlarge); `new-spells-effects.png` is `pens-after-arena`'s Cilla with Cat's Grace, Erdlu Claw and Armor (NEW_KNOWN at
+  sheet +45h: 10h, 20h), `effects-weapons.png` its Gerakis made a 9th-level fighter (SHEET_CLASSES 21h = 9), memory only.
+- **Kalzith's shop and body** (`docs/kalzith.png`, `kalzith-body.png`; logs/2026-11-29-release-pictures.md): both from
+  `pens-after-scar` (`selling-junk-user`'s shop holds the party's sold junk) by [ROUTE.md's Kalzith](ROUTE.md#kalzith) to
+  `route.py 1560 880`. The talk: the look pointer on him (his square from memory, as openshop.sh finds it), the look box's
+  Talk at (163,150) there, 1, four box clicks, the shot; 1 and a box for the shop (his scrolls and his worn gear); reply
+  lines take a click once the shop has been open. The body: **reload first** (after a talk the attack pointer shows the
+  barred sword on him), `camera.py 1320 752`, `pointer.py attack 120 185` and a click at (262,126) (from (1496,840) it
+  says NO PATH FROM HERE); then `walkto.py 1544 856`, `pointer.py look 120 185` and a slow press on the body at about
+  (252,140) opens it (a scroll, the Quarterstaff, the Cloak, the Ashen Robe); `shot.sh`, 200%.
+- **The weapon window for a picture** (`docs/weapon-picker.png`): `kitbegin.sh`, NEW in slot 2, the race by its
+  portrait, the classes (kitspecs.CLASS_Y), DONE; move the pointer onto a slot without clicking (SPECIALIZE IN ...),
+  then `shot.sh`.
+- **Ending a member's turn while capturing**: E with no END menu up opens the Effects screen, so check for the menu
+  before E (its grey (125,125,150) covers over 2,100 pixels of an `import -window` grab, about 1,390 without), and take
+  that grab with `import -window`, not `shot.sh`, while a Ctrl+F5 loop runs (shot.sh moves the loop's captures).
+  `toturn.sh` and `passto.sh` stall on a turn that stays up after Tab + Return (nothing in reach).
+- **Wake of the Ravager's screen in its own pixels and colours** (logs/2026-11-28-outfits-vs-stock.md):
+  `shot.sh` is Shattered Lands' capture only. The sequel's grab (`ravload.sh`'s `$WORK/rav-loaded.png`, or
+  `import -window`) is 640x480, each game pixel twice across and 2.4 times down, in ImageMagick's own palette: take
+  every second column and row `int((y+0.5)*2.4)` for the 320x200 picture, and the region palette
+  (`ravitems.region_palettes`, each 6-bit value as `v*4+v//16`) for the game's colours (region 1 is Tyr's).
+- **Outfits beside the stock people on a real floor**: cut a clean floor patch from a `shot.sh` capture (its
+  palette is the game's), tile it, and paint the built pictures (`sprites.Pictures.build`) and the stock ones
+  (SEGOBJEX `BMP` frames 0 front, 1 back, 2 side) on it, feet on one line: the scripts are in project files
+  `class-figures/stock-comparison/tools/`.
+- **A magic item for a look at its box**: [items in memory](RESEARCH-MEMORY.md#items-in-memory).
 - **An icon's shimmer** (logs/2026-11-18-item-glows.md): the game cycles four runs of the palette
   in the inventory too (1-5 green, 6-10 violet, 11-15 the water's, 240-248 fire). Move the pointer
   off (`click.py 280 190 none`), take four `shot.sh` captures 0.4 s apart, crop the cell
@@ -1284,6 +1828,23 @@ tools, and where each is described:
   glow's hue that change. In `fountain-user`, items written with `setitem.py` before the ambush's
   speech is clicked are in hand for the fight: Jenna (member 1; her slot-10 weapon at the
   inventory's 173,92, her chest at 173,70), Seneca (member 3: the 4th portrait, 22,160).
+  Twelve icons side by side (logs/2026-11-29-named-icons-review.md): Jenna's backpack items are 118, 26,
+  105, 107, 106, 121, 122, 120, 117, 116, 22, 23 (cells column by column from 195,26); write them with `setitem.py`
+  ITEM rec=HEX (records from `worldgear`), then a plain `xdotool key i` (`key --window` never reaches the game) and
+  her portrait (20,62). With twelve writes the ambush starts first (about 15 s after loading): I still opens
+  the inventory in the fight and the portraits still switch, so the look works either way.
+- **A shimmer across many items at once** (logs/2026-11-29-magic-glows.md): a burst of grabs (`ravburst.sh`, or
+  any numbered `$WORK/burst/NAME-N.png`) read with `cellshimmer.py NAME`: each 40-pixel cell that changes, with
+  the changing pixels' mean colour (blue, violet, green or fire tells the run). The inventory draws a picture once:
+  after a change to OBJEX, start the game again before judging it.
+- **SL heirlooms in the sequel for a look**: `heirsave.py IN.SAV OUT.SAV OBJ...` gives the save's party items
+  in turn (any object of the Loader's SL copy, its own items too), then the Loader's transfer
+  ([RESEARCH-RAVAGER-RECORDS.md](RESEARCH-RAVAGER-RECORDS.md)); a copy of `$WORK/rav` needs `CHARSAVE.GFF`
+  (from `saves/ravager-after-ambush`).
+  A Loader item with no record of its own (the bracers' tiers, the named weapons) goes in as `rec=HEX`
+  (`worldgear.bracers(5).hex()`). **Look at their shimmer in a started game**: the roster's inventory from the
+  title menu doesn't cycle the palette (logs/2026-11-29-named-icons-review.md); START GAME, "Lead on!", and I in
+  the Draxans' ambush does.
 - **`docs/look-box.png`** (logs/2026-11-17-ingame-doc-checks.md): the pens' Zombie (creature 21,
   map 1272,856, a room west of Kurzak's), the one creature in the saves' pens with a defence line
   (IMM POISON); none there has magic resistance (`monsters.monster_lines` for each creature shows
@@ -1299,7 +1860,7 @@ tools, and where each is described:
   +184+18, the boots' 112x66 at +173+95, each 200%, side by side, a black row under (410x133).
 - **The inventory panel's picture**: I opens the inventory; the panel is `shot.sh`'s x 230-319, y
   0-199, scaled 2x (`convert -crop 90x200+230+0 +repage -scale 200%`). A class can be tried in
-  memory ([a class in memory](RESEARCH.md#the-party-and-the-maps-people)); never save after.
+  memory ([a class in memory](RESEARCH-MEMORY.md#the-party-and-the-maps-people)); never save after.
 - **The Loader's own window for a screenshot** (`docs/dicelog.png`): the container's Python has no
   tkinter; `apt-get install -y python3-tk` gives it to `/usr/bin/python3.12`, which runs
   `python3.12 -m dsloader view` from `obsidian-edition/`. Stop start.sh's text dice log first (by
@@ -1324,9 +1885,26 @@ tools, and where each is described:
     finds the window: its title, "Dark Sun Obsidian Edition Loader ..."). The Options tab at
     (1061,132); a section's header toggles it (Rule changes at 720,260 with all closed), or
     settings.json's `options_open` (a list of the sections' keys: `in_game`, `rules`, `custom`,
-    `new_content`, `speed`, `ravager`, `saves`) opens them as the window starts; the picture is x
+    `new_content`, `engine`, `speed`, `picture`, `ravager`, `saves`) opens them as the window starts; the picture is x
     608-1314 from y 116 to under Restore defaults (706x1964 on 2026-11-16; with every section open
     and the fewer switches, 706x1536 on a 1400x2400 screen, 2026-11-18), saved as a 256-colour PNG.
+  - Retaken 2026-11-27 (the docs audit), no game needed: the Loader alone, `python3.12 -m dsloader
+    view` (the container's python3 has no tkinter) from an export of the folder at a neutral path
+    (`git archive HEAD:obsidian-edition | tar -x -C /opt/obsidian-edition`: the Engine section prints
+    the program's path), with a stub `dosbox-x/dosbox-x` there that answers `-version` with
+    `DOSBox-X version 2025.12.01`, so the Engine section shows the default as a player has it, and
+    `options_open` with `engine` and `picture` too (nine sections). The Options tab was at
+    (1116,132) by then (the Journal tab came before it); the picture 706x2619, y 116 to 2735.
+  Retaken 2026-11-29 the same way (squares in reach's new label, the sequel's Shattered Lands' screens
+  box): Xvfb `:57` 1400x3400 (`:55` left to the game), HOME pointed at a scratch folder; 706x2685.
+- **The Loader window under Xvfb** (logs/2026-11-27-loader-pictures.md): a click on a tab or button
+  reaches Tk only after `xdotool windowfocus --sync $W`, and `xdotool type --window` types nothing
+  (focus, then a plain `type`); a Tk message box grabs black with `import -window`, so crop from
+  `import -window root`. A tab click leaves a focus ring on the pane's last button (the Dialogue tab's
+  Clear): click in the text before the grab. With the window at 0,0 the tabs are at y 132 (Memory
+  tools x 1017, All fields 157, Dialogue 744). The window's dice lines never hold "Step forward" (the
+  Dialogue tab has it): wait for "Fight over" when the window, not the text dice log, writes
+  `dice.txt`. A script that sources `env.sh` from outside `playtest/` sets `PT` first.
 - **`docs/dicelog-readable.png`** (logs/2026-11-19-final-audit-fixes.md): the Loader's window
   attached to a game the kit started, so the kit's loops still run. Xvfb `:55` at 1700x900 (start it
   by hand before `loadsave.sh`: start.sh only starts one when none runs), DOSBox at 0,0 and the
@@ -1340,7 +1918,11 @@ tools, and where each is described:
   hit on the second). For the picture: `xdotool windowsize` 1320x880, the panes' sash dragged from
   x 951 to 420 (mousedown, two moves, mouseup), the round cropped from the root window with **Show
   details** ticked, and again unticked (its box at 438,240), one crop above the other.
-- **The window's Start the game in the container** (the same log): it runs `prepare_patched_game`
+  Retaken 2026-11-29 (logs/2026-11-29-docs-pictures-bracers.md) more simply: the window on a second display
+  (Xvfb `:56` 1700x900, `python3.12 -m dsloader view --pid N` from the same wrapper), the game left on `:55`
+  at 320x240, so no move, no Reconnect, no Ctrl+F10. **Take the target's hold off before the first Tab**
+  (`addeffect.py del C 34`): a Paralyzed target's Tab line says "hits whatever the roll", not the chances.
+- **The window's Play Shattered Lands (once Start the game) in the container** (the same log): it runs `prepare_patched_game`
   (the copies rewritten, a check of `write_atomic`), then stops at GOG's `DOSBox.exe`, a Windows
   program ("[Errno 13] Permission denied", a message box: OK at 1000,470). A game it was attached
   to that is killed is seen within a few seconds since 2026-11-19 (`Disconnected (process N has
@@ -1361,6 +1943,12 @@ tools, and where each is described:
   kept saves copied to `$PLAYTEST_WORK/inst/SAVE01-10.SAV` with that field rewritten in place
   (`gff.read_gff` for the old bytes, then `find` and overwrite). Title, LOAD SAVED GAME (170,109),
   the pointer moved off the list, a shot; PAGE 2 (252,106), a shot; both side by side at 200%.
+  Retaken 2026-11-29 for the QUICK button (under PAGE 4 since the QUICK page): from `playtest/saves/`:
+  pens-after-arena, pens-kurzak-door, pens-thornwall-rack, rest-no-call-user, fountain-user, pens-new-chest,
+  pens-after-scar, trap-user, grate-user and legcrusher-fountain-user (semyon-rack-user's name bytes occur
+  twice in its file: skip such a save rather than guess). `namedsaves.save_name` takes the file's bytes, not
+  its path. The pointer off the list before the first shot: `click.py 300 190 none` (an `xdotool mousemove`
+  doesn't reach the game's pointer); PAGE 1 is at (252,86). `shot.sh` gives the 320x200 picture.
 - **`docs/viewer.png`**: Xvfb `:56` 1440x900, `dosbox FAKEPTY.COM -exit` in a scratch folder,
   `python3.12 -m dsloader view` (apt's `python3-tk`). Clicks by window position (`xdotool mousemove
   --window W X Y click 1`): Memory tools (950,132), name box (735,199), Search (913,199), the hit
@@ -1395,3 +1983,33 @@ tools, and where each is described:
   the two sides look alike: record at 20,000.
 - A spell's description box and the doc panels of spells: [casting
   spells](#casting-spells-for-a-test).
+- **The party wears its class outfits only with the dice log attached** (2026-11-27,
+  logs/2026-11-27-outfit-screenshots.md): the Loader dresses the figures live, so a game started
+  without it (picstart.sh before that day) shows the copy's older looks. Every picture of the party
+  comes from a game the kit started (start.sh, loadsave.sh, picstart.sh) or the window attached.
+- **The pictures retaken for the outfits** (the same log): the combat log's four and
+  `hit-chance-hover.png`, `squares-in-reach.png`, `floating-names.png` from `fountain-user` (the
+  camera put left of the panel with `camera.py`, `untilturn.sh` with Ctrl+F5 in a loop for the
+  GIF); `shadows.png` (`shadowsw.py 0`, the view scrolled a pixel and back), `rings.png`,
+  `default-party-armor.png`, `floating-charges.png` (Armor dropped on Gerakis's portrait: Cilla
+  hides and isn't struck), `whirlwind.gif` (Cilla made an air druid with `sheetbyte.py 3 0x22 5`
+  and `spellsetup.py 3=12`, LEVEL to 6), `dust.png`, `magic-glint.gif` (`itemplus.py`) from the
+  arena's waves after `topartyfight.sh`; `picture-modes.png`, `steady-pace.gif`,
+  `gear.png` from `pens-after-arena`; `creation-store-recall.png` from a new character. To catch a
+  label or a spell's bolt, start a grab loop before the click. A Ctrl+F5 loop was too slow for
+  Fogbolt's bolt (gone by the first capture); a loop of `import -window $W` grabs (60, `sleep 0.03`
+  between, about 0.1 s apart) caught it in flight (logs/2026-11-27-docs-review-pictures.md: Lex, made to
+  know Fogbolt, on his turn in `fountain-user`'s ambush, at the Templar; the 25th grab). `spellsetup.py` can't teach the mod's new spells (196 and up): a new
+  wizard spell is a bit in the sheet (`sheetbyte.py M 0x45 or0x40`, Fogbolt), a new 6th-level
+  priest spell comes with the caster's sphere.
+- **Video for a trailer** (logs/2026-11-29-youtube-trailer.md, tools in [trailer/](trailer/README.md)):
+  `trailer/rec.sh OUT.mkv SECONDS` records the 320x240 window losslessly in the background while the kit's
+  scripts play (`topartyfight.sh` + `KEEP_HP=1 fightout.sh` gives the menu, the decree, the show fight and the
+  arena fight in one take). Leave the camera alone in a fight (a `scroll.py` drag left most of the ambush on an
+  empty corner). **The original game for a before-and-after** runs from a copy of the game folder with GOG's
+  configuration (autoexec cut, `scaler=none`, the kit's cycles) and its own autoexec: 320x240 too, so the kit's
+  clicks and `state.py` work on it; with no click it plays its whole intro. **The Loader's window** needs
+  `python3.12` (apt `python3-tk`) on a display of its own (`:56`), and its Dice log tab fills only once
+  start.sh's dice log is stopped and Reconnect pressed. **Shattered Lands' music** is General MIDI, silent here:
+  its GSEQ chunks (RESOURCE.GFF 1-23, CINE.GFF 26-29) through `trailer/xmi2mid.py` and fluidsynth. The sequel's is
+  Ogg files in its `MUSIC` folder.

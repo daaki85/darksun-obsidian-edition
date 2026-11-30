@@ -6,6 +6,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import launch
+from dsloader.files import find_file
 
 
 def make_game(root: str, cloud_saves: bool) -> str:
@@ -59,7 +60,12 @@ class LaunchTests(unittest.TestCase):
         saved = launch.STARTED
         try:
             launch.STARTED = None
-            self.assertIn("in DOSBox", launch.started_line("G"))
+            self.assertEqual(launch.started_line("G"), "Starting Shattered Lands from G in DOSBox.")
+            with tempfile.TemporaryDirectory() as d:  # (the sequel's folder: its DSUN.EXE's size)
+                from dsloader import ravager
+                with open(os.path.join(d, "DSUN.EXE"), "wb") as f:
+                    f.truncate(ravager.WOTR_SIZE)
+                self.assertEqual(launch.started_line(d), f"Starting Wake of the Ravager from {d} in DOSBox.")
             self.assertEqual(launch.closed_line(0), "DOSBox closed.")
             launch.STARTED = "C:/dsr/dsun.exe"
             self.assertIn("as Dark Sun Recompiled (C:/dsr/dsun.exe)", launch.started_line("G"))
@@ -96,6 +102,11 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(launch.found_recompiled_program(mod), beside)
             self.assertEqual(launch.recompiled_command(program, game),
                              [program, "--game", game, "--cd", launch.DOS_DIR])
+            # the GUS patches go to the program as DS_GUS_PATCHES, only when they are there
+            self.assertNotIn("DS_GUS_PATCHES", launch.recompiled_env({launch.GUS_SETTING: os.path.join(d, "gone")}))
+            self.assertEqual(launch.recompiled_env({launch.GUS_SETTING: d})["DS_GUS_PATCHES"], d)
+            self.assertIn("GUS patches aren't there", launch.gus_line({launch.GUS_SETTING: os.path.join(d, "gone")}))
+            self.assertIn("No GUS patches", launch.gus_line({}))
             saved = launch.SETTINGS
             try:
                 launch.SETTINGS = os.path.join(d, "settings.json")
@@ -104,6 +115,27 @@ class LaunchTests(unittest.TestCase):
                 self.assertFalse(launch.is_game_dir(d))
             finally:
                 launch.SETTINGS = saved
+
+    def test_a_program_named_for_this_start_beats_the_engine_chosen(self):
+        """Dark Sun Recompiled's picker hands the mod to the Loader with --recompiled (so the Loader
+        switches its rules, kits, shadows and the rest on): that start is the program's even with
+        DOSBox-X chosen on the Options tab, which otherwise comes before a program found."""
+        with tempfile.TemporaryDirectory() as d:
+            program = os.path.join(d, "dsun.exe")
+            native(program)
+            chosen = {"engine": "dosbox-x", "recompiled": program}
+            saved = launch.RECOMPILED_NOW
+            try:
+                launch.RECOMPILED_NOW = None
+                self.assertIsNone(launch.recompiled_now(chosen))
+                gog = {"engine": "gog", "recompiled": program}  # (GOG's DOSBox chosen wins too)
+                self.assertIsNone(launch.recompiled_now(gog))
+                self.assertEqual(launch.recompiled_now({"recompiled": program}), program)
+                launch.RECOMPILED_NOW = program
+                self.assertEqual(launch.recompiled_now(chosen), program)
+                self.assertEqual(launch.recompiled_now(gog), program)
+            finally:
+                launch.RECOMPILED_NOW = saved
 
     def test_recognises_the_game_folder(self):
         with tempfile.TemporaryDirectory() as d:
@@ -129,11 +161,25 @@ class LaunchTests(unittest.TestCase):
         the recompiled program's, and prepare_patched_game says why (it gave a TypeError)."""
         with tempfile.TemporaryDirectory() as d:
             game = make_game(d, cloud_saves=False)
-            os.remove(launch._find_file(game, "DSUN.EXE"))
+            os.remove(find_file(game, "DSUN.EXE"))
             with self.assertRaises(launch.LaunchError) as raised:
                 launch._launch(game, {"recompiled": False})
             self.assertIn("has no DSUN.EXE", str(raised.exception))
             self.assertIn("has no DSUN.EXE", launch.prepare_patched_game(game, {}))
+
+    def test_shattered_lands_layout_back_before_its_copies(self):
+        """A sequel's game played from this Loader leaves the sequel's layout on (ravlog.apply_layout)
+        until a dice log is made for Shattered Lands, after its copies: prepare_patched_game puts
+        Shattered Lands' back first (2026-11-27's code audit: the copies made with the sequel's item
+        offsets left out the new items, people and icons)."""
+        from dsloader import game, ravlog
+        sl = game.ITEM_PLUS, game.SHEET_SIZE
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+        self.assertNotEqual((game.ITEM_PLUS, game.SHEET_SIZE), sl)
+        with tempfile.TemporaryDirectory() as d:
+            launch.prepare_patched_game(d, {})
+        self.assertEqual((game.ITEM_PLUS, game.SHEET_SIZE), sl)
 
     def test_settings_not_the_loaders_kept_aside(self):
         """A settings.json that is JSON but not an object (a list, a number) is read as none and
@@ -177,7 +223,7 @@ class LaunchTests(unittest.TestCase):
     def test_conf_loads_the_helper_before_the_game(self):
         with tempfile.TemporaryDirectory() as d:
             game = make_game(d, cloud_saves=True)
-            conf = launch.write_conf(game, os.path.join(d, "test.conf"))
+            conf = launch.write_conf(game, os.path.join(d, "test.conf"), settings={})  # (not this folder's own settings: its engine)
             with open(conf, newline="") as f:
                 text = f.read()
         lines = text.split("\r\n")
@@ -213,13 +259,19 @@ class LaunchTests(unittest.TestCase):
             raise gamepatch.PatchError("not in a test")
         gamepatch.write_patched = write_patched
         try:
+            from dsloader import dosboxx
+            x = {dosboxx.SETTING: dosboxx.DOSBOX_X}  # (the engine: SFX_VOLUME_DBX's patch in DOSBox-X alone)
+
             def skip(settings):
-                self.assertEqual(launch.prepare_patched_game(self.dsun_only(), settings), "not in a test")
+                self.assertEqual(launch.prepare_patched_game(self.dsun_only(), dict(x, **settings)), "not in a test")
                 return skips[-1]
             self.assertEqual(skip({}), frozenset())
             off = {key: skip({key: False}) for key in launch.CONTENT}
+            # (GOG's DOSBox: the effects' starting volume left as the game's, every switch's patches in)
+            self.assertEqual(skip({dosboxx.SETTING: dosboxx.GOG}), frozenset(gamepatch.SFX_VOLUME_DBX))
         finally:
             gamepatch.write_patched = saved
+        del switches["SFX_VOLUME_DBX"]  # (the engine's, not an Options key's)
         # (the switches gone from the tab, game.ALWAYS_ON: their patches always in, whatever is saved)
         always = {"EFFECTS_KEPT", "ROLL_STORE", "CAMERA", "SCENE_POINTER", "MOUSE_START", "PARTY_SPREAD",
                   "SPELLS_MANUAL", "SPELL_TO_HIT"}
@@ -264,7 +316,7 @@ class LaunchTests(unittest.TestCase):
     def test_conf_without_the_helper_leaves_ems_alone(self):
         with tempfile.TemporaryDirectory() as d:
             game = make_game(d, cloud_saves=False)
-            conf = launch.write_conf(game, os.path.join(d, "test.conf"), dice_log=False)
+            conf = launch.write_conf(game, os.path.join(d, "test.conf"), dice_log=False, settings={})
             with open(conf, newline="") as f:
                 self.assertNotIn("ems=", f.read())
 
@@ -375,7 +427,8 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(launch.prepare_patched_game(self.dsun_only(), old), "not in a test")
         finally:
             gamepatch.write_patched = saved
-        self.assertEqual(skips[-1], frozenset(gamepatch.STEADY_PACE))  # (only the kept switch's)
+        # (only the kept switch's, and the engine's: GOG's DOSBox here, the effects' volume the game's)
+        self.assertEqual(skips[-1], frozenset(gamepatch.STEADY_PACE) | frozenset(gamepatch.SFX_VOLUME_DBX))
         self.assertIn("sensitivity=33", launch.display_lines(old))  # (the pointer's speed: mouse_start)
 
     def test_settings_saved_whole_and_never_over_an_unreadable_file(self):
@@ -705,6 +758,27 @@ class LaunchTests(unittest.TestCase):
         self.assertIn("midiconfig=128:0", lines)
         self.assertEqual(launch.effective_switches({"midi_device": 3})["midi_device"], 3)
         self.assertEqual(launch.effective_switches({"midi_device": -1})["midi_device"], "default")
+
+    def test_the_sequels_configuration_has_the_picture_and_speed_but_no_music_device(self):
+        """write_conf_wotr: the Options tab's picture and speed reach Wake of the Ravager, the music
+        device doesn't (its music is the CD's audio tracks, not MIDI: write_conf_wotr)."""
+        def conf(settings):
+            with tempfile.TemporaryDirectory() as d:
+                game = os.path.join(d, "Ravager")
+                os.mkdir(game)
+                open(os.path.join(game, "game.ins"), "w").close()
+                path = launch.write_conf_wotr(game, os.path.join(d, "test.conf"), settings=settings)
+                with open(path, newline="") as f:
+                    text = f.read().replace(d, "GAMES")  # (each call's own folder)
+                return text.split("\r\n")
+        usual = conf({})
+        self.assertIn(f"cycles=fixed {launch.DEFAULT_SPEED}", usual)
+        lines = conf({"picture": "scanlines", "cycles": 20000, "midi_device": 2})
+        self.assertIn("scaler=scan3x", lines)
+        self.assertIn("cycles=fixed 20000", lines)
+        self.assertNotIn("[midi]", lines)
+        self.assertFalse([line for line in lines if line.startswith("midiconfig")])
+        self.assertEqual(conf({"midi_device": "128:0"}), usual)
 
     def test_without_the_dice_log_it_runs_the_game_as_usual(self):
         with tempfile.TemporaryDirectory() as d:

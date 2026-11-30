@@ -6,12 +6,21 @@
   Its tools are in `playtest/`. **After every play**, add everything learned to the guide and commit
   and push: [after a play](playtest/PLAYTESTING.md#3-after-a-play). Keep the summary below in step
   with the guide.
+- **The game's bugs left alone**: before a change near one of the addresses in [DEVELOPMENT-INTERNALS.md's
+  list](obsidian-edition/DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone), or one that could reach one of
+  them, fix that bug first (the user's ask, 2026-11-29).
 - **Code audits**: when the user asks for a code audit / code quality review, use the project skill
   `/thermo-nuclear-code-quality-review` (`.claude/skills/thermo-nuclear-code-quality-review/SKILL.md`)
   and follow it in full.
 - **Documentation reviews**: when the user asks for a documentation / docs review or audit, use the
   project skill `/documentation-review` (`.claude/skills/documentation-review/SKILL.md`) and follow
   it in full.
+- **Before every push or merge that touches the Loader** (`dsloader/`, the patches, DSCLOG/DSCLOG2), run the
+  start-up tests on the real game files: `DSUN_SL=/tmp/playtest/inst DSUN_WOTR=/tmp/playtest/rav python3 -m
+  pytest obsidian-edition/tests/test_start_files.py` (both games' copies made with no problem: 2026-11-26, a Ravager change stopped every SL
+  start). The tests workflow's `game-files` job runs them too, with the whole suite and both games' files (its
+  `INSTALL_FILES_TOKEN` secret is set since 2026-11-29; a pull request from a fork gets no secret, and the job then
+  skips, passing): run them here first all the same.
 - `playtest/` is outside `obsidian-edition/`, so it never ships in a release zip (the zip is that
   folder alone). Keep it that way.
 
@@ -27,7 +36,7 @@ they differ. In the order of [the guide's checklist](playtest/PLAYTESTING.md#2-t
    dosbox` and `pgrep -x Xvfb`, restart what is gone (a lost Xvfb by hand: `setsid nohup Xvfb :55
    -screen 0 1024x768x24 &`) and reload.
 2. **`sh start.sh`** starts Xvfb, DOSBox with the Loader's patched game and the dice log
-   (`$PLAYTEST_WORK/dice.txt`).
+   (`$PLAYTEST_WORK/dice.txt`); it does not assemble the helpers: run nasm after an `.asm` change.
 3. **`sh loadsave.sh NAME`** (it runs start.sh itself) loads a save from `playtest/saves/`
    (`pens-after-arena` the usual start, `fountain-user` for a fight, spell or rule test;
    `saves/README.md` lists them).
@@ -47,6 +56,10 @@ And always:
   guide's rule 10).
 - **Never cut steps out of a bigger script with sed** (its header may restart the game): use the
   small tools.
+- **A game in DOSBox-X** (the Options tab's default engine) is always a game of its own: `PT_DISPLAY`
+  and `PLAYTEST_WORK` set, `start_dosboxx.sh /path/to/dosbox-x` (or `dbxadopt.sh` for one the
+  Loader started); the tools find it by `$PLAYTEST_WORK/dsun.pid` and read its memory file.
+  `start.sh` and `loadsave.sh` are the shared game's (they kill every process named dosbox).
 - **A second DOSBox must run under another name** (a copy of the program, as `picpattern.sh`'s
   `dbpat`): the tools attach to the newest process named dosbox and `start.sh` kills them all.
 - **Press Escape only with a screen or menu up** (with nothing open it brings EXIT: SAVE GAME?), and
@@ -62,7 +75,7 @@ And always:
   the route through the story (new game, arena, slave pens, Kurzak's call, back to the arena) is in
   [ROUTE.md](playtest/ROUTE.md), the research recipes (memory edits for a test, sounds, the picture
   store, frame rate, the picture and the music device, the game's scripts, the recompiled program as the target, Wake of the Ravager)
-  in [RESEARCH.md](playtest/RESEARCH.md), and every tool in [TOOLS.md](playtest/TOOLS.md).
+  in [RESEARCH.md](playtest/RESEARCH.md) (an index of their pages), and every tool in [TOOLS.md](playtest/TOOLS.md).
 
 **Git.** The repository is `daaki85/darksun-obsidian-edition`. Work on a `claude/<task>` branch
 (Branch names, below) made from `origin/obsidian-edition`; other sessions push to

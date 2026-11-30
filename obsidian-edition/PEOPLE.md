@@ -10,6 +10,10 @@ fountain. All but Legcrusher's scene have a switch in the Options tab's **New co
 on by default; people and the bout count from the next start, in places not yet visited, and a
 saved game keeps what it already has.
 
+*In Wake of the Ravager*: these people and scenes are Shattered Lands' story, so the sequel has none of
+them. There **Notaku**, in Tyr, sells a spellbook of each new wizard spell ([the mod's gear in the
+sequel](RAVAGER.md#the-mods-gear-in-the-sequel)).
+
 ## Contents
 
 - [Kalzith](#kalzith)
@@ -30,7 +34,7 @@ Defiler's figure and a face of his own, painted in the game's portrait style: an
 brow and beard, in the green-teal hood his figure wears. No one else has it, so the Loader's
 Dialogue tab never mistakes him for anyone else.
 
-![Kalzith: his talk, and his shop of six scrolls, 3,000 to 9,000 ceramic](docs/kalzith.png)
+![Kalzith: his talk, and his shop: his scrolls at 6,000 to 9,000 ceramic, and the cloak, Ashen Robe, quarterstaff and Bracers of Defense AC 8 (6,000) he wears](docs/kalzith.png)
 
 Talk to him as to anyone (Look at him, then the Look box's Talk button). Spoken to with respect
 ("We mean no harm. We're slaves too."), he owns up to scribing spells on scraps of hide at night,
@@ -39,8 +43,9 @@ one of each: Shield and Burning Hands at 3,000 ceramic, Blur and Cat's Grace at 
 Bolt and Haste at 9,000 (the game's own price, 3,000 a spell level, less with [the leader's
 CHA](FEATURES.md#the-leaders-cha-at-shops)). None is a spell the game has a scroll of. Cat's Grace
 is there only with [the new spells](FEATURES.md#new-wizard-spells) on. A preserver learns from them
-as from any scroll, by the game's rules, rolling with [Preservers' INT](FEATURES.md#preservers-int)
-on. He also sells what he wears and carries (an Ashen Robe, a Cloak, a Quarterstaff), as the game's
+as from any scroll, by the game's rules, rolling by [Preservers' INT](FEATURES.md#preservers-int).
+He also sells what he wears and carries (an Ashen Robe, a Cloak, a Quarterstaff and [Bracers of
+Defense](ITEMS.md#bracers-of-defense) AC 8, at 6,000), as the game's
 merchants sell everything they carry; once the party has bought it all, he has nothing more. He
 remembers a friend ("Back again? Keep your voice down."), and, as with the game's own people, a
 question goes from his list once asked, until the next talk; the shop stays.
@@ -58,9 +63,9 @@ Killed, he leaves on his body what he still wears and one of the scrolls he stil
 random (the dice log says which), and Dinos and the Trustee speak of him as dead. After the party's
 escape he is gone from the pens with everyone else.
 
-![Kalzith's body opened in the game: a Scroll, the Quarterstaff, the Cloak and the Ashen Robe](docs/kalzith-body.png)
+![Kalzith's body opened in the game: a Scroll, his Bracers of Defense AC 8, the Quarterstaff, the Ashen Robe and the Cloak](docs/kalzith-body.png)
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#kalzith).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#kalzith).
 
 ## Semyon
 
@@ -86,7 +91,7 @@ the guards fussed over. From then on the pens' weapon rack holds **Thornwall**, 
 ([Items](ITEMS.md#every-magic-item)), and once the party carries it he has a word about it ("We
 found what was in that crate.").
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon).
 
 ### Breaking out with Scar
 
@@ -122,7 +127,7 @@ After the party's escape, when the game empties the pens ("They killed everybody
 myself", the Trustee says on the torture rack), Kalzith and Semyon are taken off the map too, the
 way the game takes the others, and Semyon is never put in his pen after it.
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-dinos-and-the-trustee-say-about-them).
 
 ## The champions' bout
 
@@ -136,25 +141,26 @@ The first wave is six **champions** in place of the game's:
 
 | Champion | Weapons | Armour |
 |---|---|---|
-| Tohr-kreen | **Kreenfang** (a gythka +1) | none |
+| Tohr-kreen | **Kreenfang** (a gythka +1) | the **Chitinward** +1, chest, arms and legs ([the thri-kreen's own armour](ITEMS.md#the-chitinward): AC 5 to 1) |
 | Half-giant | a metal great axe | full scale, a bone helm, a leather shield |
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
 | Elf | a **Fine Bow** and 24 **Chill Arrows**, the Spellarcher's ([items](ITEMS.md#missile-weapons-and-ammunition): the arrows cast Chill Touch, here at the elf's level 7), an obsidian long sword | full leather, a leather helm, a leather shield |
-| Defiler | a bone dagger, and a scroll of Fogbolt, Spook or Reflected Image (chosen as the bout starts; of the game's own spells with the new spells off) | **Bracers of Defense** AC 6 (no armour to cancel them) |
+| Defiler | a bone dagger, **Darts +1** (Wake of the Ravager's), and a scroll of Fogbolt, Spook or Reflected Image (chosen as the bout starts; of the game's own spells with the new spells off) | **Bracers of Defense** AC 6 (no armour to cancel them) |
 
 The Tohr-kreen, the halfling and the elf have DEX 22 (AC 5 better and +4 with missiles and to
 initiative, as AD&D's table has it). They fight with their weapons, the two archers shooting (the
 halfling's staff sling, two-handed, sits in the missile slot as the game's slings do, so its sword
-and shield stay, and needs no ammunition), and their armour counts on top of their kinds' AC, as the
+and shield stay, and needs no ammunition; the defiler's Darts +1 sit there too, beside its dagger), and their armour counts on top of their kinds' AC, as the
 party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
 from the start too). What they carry is on their bodies afterwards; the Tohr-kreen falls as a dead
-Tohr-kreen of its own (as every thri-kreen now does), Kreenfang in it (and the elf's Fine Bow and
+Tohr-kreen of its own (as every thri-kreen now does), Kreenfang and the Chitinward in it (and the elf's Fine Bow and
 the Chill Arrows it didn't shoot in the elf's, the defiler's Bracers of Defense in its: a party can
-have them early, the arrows for a Spellarcher alone). The bout comes once. A party that breaks out
+have them early, the arrows for a Spellarcher alone, the Chitinward, Shattered Lands' only set, for a
+thri-kreen alone). The bout comes once. A party that breaks out
 with Scar instead, or leaves the pens another way, doesn't meet them.
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
 
 ## The cooked vulture
 
@@ -172,7 +178,7 @@ to be worth the chewing.)
 
 ![Dinos's answer in his dialogue window with his portrait, then the game's own window for the reward: "Each party member receives 100 experience points!"](docs/vulture-meal.png)
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#the-cooked-vulture).
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-cooked-vulture).
 
 ## Legcrusher at the fountain
 
@@ -194,5 +200,5 @@ No alarm goes up and no guards come. Killed, he is missed: Kurzak's later lines 
 trainer has gone, and Dinos says Kurzak will come down himself. Elsewhere Legcrusher says what the
 game has him say. With the new items on he fights with a **Cahulaks +1** in place of his two clubs.
 
-How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
+How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-script-bugs)
 ("Kurzak and Legcrusher", "Legcrusher at the fountain").

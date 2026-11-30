@@ -35,7 +35,7 @@ has passed. An attack is known by either of two bytes of the creature's: the swi
 this turn (37BDh:01ABh + creature, which stays). An attack ends the member's turn (the flags
 zeroed) unless it kills: then the turn goes on, the game's F10 still puts the member back with its
 points, and without the second byte the walk would be given too (seen in the game with the first
-version of this: [the log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-modernisation-features.md)). With the bit the walk the points ran
+version of this: [the log](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-11-18-modernisation-features.md)). With the bit the walk the points ran
 out on is forgotten (its next step, 3972h:0377h + thing x 1Ch, and 3972h:08AAh + thing x 13h): the
 game would go on with it from the square F10 put the member on.
 
@@ -51,7 +51,9 @@ POINTS_SEG, POINTS_OFF, FLAGS_OFF = 0x37BD, 0x22B, 0x1D5  # (a creature's: a wor
 ATTACKS_OFF, COMMANDS_OFF = 0x181, 0x1AB  # (a byte each: the swings made, the attack commands this turn)
 CAN_WALK = 1  # the turn flags' bit 0
 START_POINTS, START_Y, START_X = 0x4964, 0x4966, 0x4968  # DS words: the turn's own, as F10 gives them back
-MAP_RECORD, WALKING = 0x6694, 0x20  # DS: a map thing's record (32 bytes each), its flags' bit while it walks
+MAP_RECORD, WALKING = 0x6694, 0x20  # DS: a map thing's record (MAP_SIZE bytes each), its flags' bit while it walks
+MAP_SIZE = 32
+POSITIONS = game.POSITIONS  # DS: each map thing's feet (x, y), MAP_SIZE bytes apart (the sequel's: ravlog)
 WALK_SEG, WALK_STEP, WALK_STEP_SIZE, WALK_LEFT, WALK_LEFT_SIZE = 0x3972, 0x377, 0x1C, 0x8AA, 0x13
 STEP = 10  # a straight step's points: with fewer the game lets nobody walk
 PINNING = (game.PARALYZED_EFFECT, 51)  # Paralyzed (22h) and Stuck (33h): the effects whose landing clears the bit (786A9h)
@@ -102,8 +104,8 @@ class MoveBack:
             return None
         ds = gd.ds * 16
         start, start_y, start_x = struct.unpack("<hHH", guest.read(ds + START_POINTS, 6))
-        here = struct.unpack("<HH", guest.read(ds + game.POSITIONS + turn * 32, 4))
-        walking = guest.read(ds + MAP_RECORD + turn * 32, 1)[0] & WALKING
+        here = struct.unpack("<HH", guest.read(ds + POSITIONS + turn * MAP_SIZE, 4))
+        walking = guest.read(ds + MAP_RECORD + turn * MAP_SIZE, 1)[0] & WALKING
         if points != start or points < STEP or here != (start_x, start_y) or walking:
             return None
         if any(e.owner == turn and e.id in PINNING for e in gd.effects()):

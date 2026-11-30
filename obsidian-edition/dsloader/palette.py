@@ -13,7 +13,7 @@ lighter stone is kept for bevels and edges, not behind text.
 from typing import Dict, Tuple
 
 NAME = "Dark Sun Obsidian Edition Loader"
-SUBTITLE = "starts Shattered Lands with your options, and shows every roll"
+SUBTITLE = "starts Shattered Lands or Wake of the Ravager with your options, and shows every roll"
 
 # Stone, darkest to lightest (panels, buttons, frames)
 SHADOW = "#202038"  # outlines and text shadows

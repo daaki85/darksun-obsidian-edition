@@ -3,7 +3,7 @@ can choose, and which of the game's item types each takes in.
 
 The game has no notion of a weapon's kind: its item types are one per weapon and material (a
 metal, a bone and an obsidian long sword are three), and its named weapons are types of their
-own (Bloodwrath, Swiftbite). KIND_OF_TYPE sorts every weapon type into one of the sixteen KINDS,
+own (Bloodwrath, Swiftbite). KIND_OF_TYPE sorts every weapon type into one of the 22 KINDS,
 by its dice, weight and name; the spell-made weapons (Flame Blade, Shillelagh, Spiritual
 Hammer), the gloves and the broken weapon are none. For specialization alone the spell-made ones
 count as their AD&D weapon's kind (CONJURED_KINDS, spec_kind_of): the Flame Blade a long sword
@@ -11,7 +11,8 @@ count as their AD&D weapon's kind (CONJURED_KINDS, spec_kind_of): the Flame Blad
 hammer's nearest); restrictions treat them as the game does.
 
 The kinds come in the order of the weapon window's slots, long sword first: the default for a
-pick left unmade; a gladiator's second is the club, the next.
+pick left unmade; a gladiator's second is the club, the next. The last six are Wake of the Ravager's
+kinds (game.RAVAGER_TYPES).
 """
 
 from typing import Dict, List, Optional, Tuple
@@ -21,7 +22,8 @@ from . import game
 KINDS = ("long sword", "club", "dagger", "short sword",
          "mace", "axe", "great axe", "pick",
          "quarterstaff", "polearm", "gythka", "cahulaks",
-         "chatkcha", "bow", "sling", "staff sling")
+         "chatkcha", "bow", "sling", "staff sling",
+         "two-handed sword", "lotulis", "double spear", "trikal", "javelin", "darts")
 DEFAULT = 0  # long sword
 
 # The game's item types (DSUN's IT1R, numbered from 0) by kind, and the Loader's own short sword
@@ -44,6 +46,12 @@ _TYPES = {
     "bow": (1, 69),  # Bow, Seeker; Phrain's Bow
     "sling": (64,),
     "staff sling": (0,),
+    "two-handed sword": (game.TWOHAND_SWORD_TYPE, game.METAL_TWOHAND_SWORD_TYPE, game.BONE_GREAT_SWORD_TYPE),
+    "lotulis": (game.LOTULIS_TYPE, game.METAL_LOTULIS_TYPE, game.OBSIDIAN_LOTULIS_TYPE),
+    "double spear": (game.DOUBLE_SPEAR_TYPE,),
+    "trikal": (game.TRIKAL_TYPE,),
+    "javelin": (game.JAVELIN_TYPE, game.METAL_JAVELIN_TYPE),
+    "darts": (game.DARTS_TYPE,),
 }
 KIND_OF_TYPE: Dict[int, int] = {t: KINDS.index(kind) for kind, types in _TYPES.items() for t in types}
 
@@ -73,6 +81,8 @@ NONE, PLAIN, EXPERT, SPECIAL, MASTER, GRAND = range(6)
 SKILL_NAMES = {SPECIAL: "specialized", MASTER: "mastery", GRAND: "grand mastery"}
 FIGHTER, GLADIATOR = 9, 10
 MASTERY, GRAND_MASTERY = 5, 9
+SECOND_FROM = 13  # (a fighter's second weapon spec, past SL's levels: mastery 4 levels on, grand mastery 8)
+MYRMIDON_POLEARM = 9  # (the polearm's kind: kits.POLEARM, a Myrmidon's own)
 
 
 RANGERS = range(13, 17)
@@ -112,7 +122,7 @@ def _skill(sheet: bytes, item_type: Optional[int]) -> int:
         return NONE
     kind = spec_kind_of(item_type) if item_type is not None else None
     bm = kitpages.kit_place_of(sheet, kits.BATTLE_MAGE)
-    if game.RULES_IN_FORCE & game.RULE_KITS and bm is not None and sheet[0x22]:
+    if game.RULES_IN_FORCE & game.RULE_KITS and bm is not None and sheet[game.SHEET_CLASSES + 1]:
         # (a Battle Mage who has changed class: its weapon spec the kit's alone, nothing while asleep)
         if not kitpages.kit_awake(sheet, bm):
             return NONE
@@ -132,9 +142,16 @@ def _skill(sheet: bytes, item_type: Optional[int]) -> int:
     if not {FIGHTER, GLADIATOR} & classes:
         return EXPERT
     first = chosen.index(kind + 1)
-    if first > 1 or first == 1 and not myrmidon(sheet):
-        return SPECIAL  # (a fighter's first kind goes on to mastery, a Myrmidon's second too)
     fighter = next((level for c, level in active if c == FIGHTER), 0)
+    if game.SPEC_MORE:  # (the sequel, DSCLOG2's SPEC_OF_SHEET: a Myrmidon's polearm by its kind, wherever its
+        # V3 sheet keeps it; a fighter's other kind, its pick at 13th, by its fighter level less 12: mastery
+        # at 17th and grand mastery at 21st, the owner's 2026-11-26)
+        if first and fighter and not (myrmidon(sheet) and kind == MYRMIDON_POLEARM):
+            fighter = max(0, fighter - SECOND_FROM + 1)
+        elif first and not fighter:
+            return SPECIAL
+    elif first > 1 or first == 1 and not myrmidon(sheet):
+        return SPECIAL  # (a fighter's first kind goes on to mastery, a Myrmidon's second too)
     return GRAND if fighter >= GRAND_MASTERY else MASTER if fighter >= MASTERY else SPECIAL
 
 
@@ -163,12 +180,14 @@ def expert_attacks(halves: int, level: int, sheet: bytes) -> int:
     """The melee attacks a round (in halves) of a character who isn't a warrior (HALVES the game's,
     2 or fewer) with skill LEVEL, as DSCLOG's EXPERT_HALVES: a Battle Mage's, Crusader's or Mind
     Warrior's chosen weapon spec (EXPERT) the expertise rate, 3/2 a round, 2 from 7th level (of the
-    kit's class); else HALVES."""
+    kit's class), 5/2 from 13th (a specialist's, as Combat & Tactics' expertise; only Wake of the
+    Ravager's cap reaches it, the owner's 2026-11-26); else HALVES."""
     from . import kitpages, kits
     if level != EXPERT or halves > 2:
         return halves
     kid = kits.BATTLE_MAGE if battle_mage(sheet) else war_kit(sheet)
-    return 4 if kid is not None and kitpages.kit_level(sheet, kid) >= 7 else 3
+    level = kitpages.kit_level(sheet, kid) if kid is not None else 0
+    return 5 if level >= 13 else 4 if level >= 7 else 3
 
 
 def attacks(halves: int, level: int, missile: bool = False) -> int:
@@ -181,9 +200,15 @@ def attacks(halves: int, level: int, missile: bool = False) -> int:
 
 
 # A specialist's rate of fire (in halves) by kind, at specialist levels 1-6, 7-12 and 13 on
-# (DSCLOG's MISSILE_RATE): AD&D's for the sling; the bow, staff sling and chatkcha (AD&D's other
-# thrown weapons) a step above AD&D's
-MISSILE_RATES = {"bow": (6, 8, 10), "sling": (3, 4, 5), "staff sling": (3, 4, 5), "chatkcha": (3, 4, 5)}
+# (DSCLOG's MISSILE_RATE): Player's Option: Combat & Tactics' specialist table (the user's rule,
+# 2026-11-30: the rates "shouldn't be off" the books): the bow 2, 3, 4 a round, the sling 3/2, 2, 5/2,
+# the staff sling 1, 3/2, 2, Wake of the Ravager's javelin 3/2, 2, 5/2 and darts 4, 5, 6; the chatkcha
+# Thri-Kreen of Athas' Table 3.1, 3/2, 2, 5/2, and a thri-kreen's (KREEN_RATES) 3, 4, 5 with the
+# thri-kreen's own throw more (kits.OWN_THROWS_MORE, given after)
+MISSILE_RATES = {"bow": (4, 6, 8), "sling": (3, 4, 5), "staff sling": (2, 3, 4), "chatkcha": (3, 4, 5),
+                 "javelin": (3, 4, 5), "darts": (8, 10, 12)}
+KREEN_RATES = (4, 6, 8)  # (DSCLOG's KREEN_AT)
+THRI_KREEN_RACE = 8  # (kits.THRI_KREEN, both games)
 
 
 def warrior_level(sheet: bytes) -> int:
@@ -194,16 +219,18 @@ def warrior_level(sheet: bytes) -> int:
 
 def missile_attacks(halves: int, level: int, item_type: Optional[int], sheet: bytes) -> int:
     """A missile weapon's attacks a round (in halves): the weapon type's (HALVES, its +0Bh, as the
-    game has it), or a specialist's rate of fire (LEVEL EXPERT or above: a ranger's too) when greater;
-    a warrior's of a kind not chosen (PLAIN), from 7th level, the specialist's a band lower, as in melee."""
-    kind = kind_of(item_type) if item_type is not None else None
+    game has it), or a specialist's rate of fire (LEVEL EXPERT or above: a ranger's too) when greater,
+    by the kind it counts as (spec_kind_of: the sequel's darts and javelins their own) and the warrior's
+    level, a thri-kreen's chatkcha KREEN_RATES; a kind not chosen (PLAIN) keeps the weapon's own rate,
+    as AD&D. A grand master one more a round."""
+    kind = spec_kind_of(item_type) if item_type is not None else None
     rates = MISSILE_RATES.get(KINDS[kind]) if kind is not None else None
-    if level < PLAIN or not rates:
+    if level <= PLAIN or not rates:
         return halves
+    if KINDS[kind] == "chatkcha" and len(sheet) > game.SHEET_RACE and sheet[game.SHEET_RACE] == THRI_KREEN_RACE:
+        rates = KREEN_RATES
     warrior = warrior_level(sheet)
     band = 0 if warrior < 7 else 1 if warrior < 13 else 2
-    if level == PLAIN:
-        return max(halves, rates[band - 1]) if band else halves
     rate = max(halves, rates[band])
     return rate + 2 if level == GRAND else rate  # (a grand master one more, as in melee)
 

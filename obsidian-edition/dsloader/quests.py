@@ -81,6 +81,12 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("bound-prisoner", "Water for the bound prisoner", ARENA,
           "The prisoner tied up in the arena was given water.",
           done=(F(26),), sites=((5, 408), (5, 649))),
+    # (30 as he asks; 29 as he is let in, read by hand on the way to the reward: the talk sets a local the
+    # reward waits for as it ends)
+    Quest("semyon-alliance", "Semyon and the Veiled Alliance", ARENA,
+          "Semyon was welcomed into the Veiled Alliance and stayed behind to guard the way out.",
+          "Semyon guessed the party belongs to the Veiled Alliance and asked to join it.",
+          given=(F(30),), done=(F(29),), confidence=MEDIUM, sites=((5, 3697),)),
     Quest("arena-ring", "The dead prisoner's ring", ARENA,
           "A ring was found on the body of the arena's prisoner.",
           done=(F(783),), ours=True),
@@ -207,6 +213,10 @@ QUESTS: Tuple[Quest, ...] = (
     Quest("shimmering-wall", "The shimmering wall", CASTLE,
           "A wall that shimmered gave way to the right touch.",
           done=(F(110),), sites=((17, 347),)),
+    # (MAS 28 gives the Wyvern Master, object -5, script 10's 491 as his death's handler)
+    Quest("wyvern-master", "The Wyvern Master", CASTLE,
+          "The Wyvern Master, the bandit lord of Tara's castle, was slain.",
+          done=(F(64),), sites=((10, 528),)),
     Quest("tara", "Tara's end", CASTLE,
           "Tara was destroyed for good, to the thanks of the Druid of the Howling Wind.",
           done=(F(77),), sites=((17, 1493), (12, 428))),
@@ -249,9 +259,7 @@ QUESTS: Tuple[Quest, ...] = (
 
 # The rewards of script 74's routines the table leaves out, and why: (GPL script, offset).
 LEFT_OUT: Dict[Tuple[int, int], str] = {
-    (5, 3697): "a reward in Semyon's talk in the arena on a local the script alone keeps; no flag, and what earns it was not established",
     (8, 2494): "a find in a haystack (10 XP), one of its random finds and not a deed",
-    (10, 528): "flags 64 and 65 are set beside it, but what the party did to earn it was not established",
     (33, 936): "alms to the refugees: the amount is what was given, and no flag is kept",
     (138, 1531): "a door of the pens: no flag, and the script's local decides it",
     (146, 226): "250 XP to one person in the pens, as the two secret doors give: its message can't be told from theirs, and no flag is kept",

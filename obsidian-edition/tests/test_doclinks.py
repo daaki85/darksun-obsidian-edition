@@ -87,15 +87,16 @@ class DocLinkTests(unittest.TestCase):
     def test_shipped_pages_stay_in_the_zip(self):
         """The release zip holds the obsidian-edition folder alone, less what its .gitattributes marks
         export-ignore (the developer pages, tests/, docs/viewer.png, .gitattributes, .gitignore, the quest
-        table's drafting tool): the shipped pages' relative
+        table's drafting tool, the outfits page's picture tool, the class outfits' galleries): the shipped pages' relative
         links never leave it (what is outside goes by its GitHub address), and the GitHub links to
         files of the repository name files that are there. A developer page (DEVELOPMENT*.md) is
         left out of the zip, so a shipped page links to it by its GitHub address too, never
         relatively (the manual sends that address to the release's tag)."""
         self.assertEqual(export_ignored(), ["/DEVELOPMENT*.md", "/tests", "docs/viewer.png", "/.gitattributes",
-                                            "/.gitignore", "/dsloader/questdraft.py"])
+                                            "/.gitignore", "/dsloader/questdraft.py", "/dsloader/docoutfits.py",
+                                            "/docs/class-outfits"])
         bad = []
-        base = re.compile(r"https://github\.com/daaki85/darksun-obsidian-edition/blob/(?:main|v[0-9.]+)/")
+        base = re.compile(r"https://github\.com/daaki85/darksun-obsidian-edition/blob/(?:main|obsidian-edition|v[0-9.]+)/")
         pages = glob.glob(os.path.join(HERE, "*.md")) + glob.glob(os.path.join(HERE, "docs", "**", "*.md"), recursive=True)
         for path in pages:
             if not ships(path):
@@ -117,6 +118,62 @@ class DocLinkTests(unittest.TestCase):
                                 bad.append(f"{rel}:{n} {target} (left out of the zip)")
         self.assertEqual(bad, [])
 
+    def test_every_page_of_the_repository(self):
+        """Every Markdown page of the repository (the reports, the play-test guide and its logs, the
+        release notes, the development pages too), outside code: a relative link names a file that's there
+        and an anchor its page has; a link to this repository on GitHub at obsidian-edition, the branch the
+        work is on, names a file and an anchor there; and none goes to main, which lags obsidian-edition
+        until a release, so a page or anchor added since is a 404 or a miss on GitHub (the owner found two,
+        2026-11-29). A link to a release's tag (blob/vX) is that release's and isn't checked."""
+        github = re.compile(r"https://github\.com/daaki85/darksun-obsidian-edition/(?:blob|tree)/([^/]+)/([^#]*)(?:#(.*))?$")
+        found, bad = {}, []
+
+        def has_anchor(dest, frag):
+            if dest not in found:
+                found[dest] = anchors(dest)
+                with open(dest, encoding="utf-8") as f:
+                    found[dest] |= set(re.findall(r'<a (?:name|id)="([^"]+)"', f.read()))
+            # (GitHub keeps a heading's underscores; slug() drops them with the emphasis marks)
+            return frag in found[dest] or frag.replace("_", "") in found[dest]
+
+        for root, dirs, files in os.walk(REPO):
+            dirs[:] = [d for d in dirs if not d.startswith(".") and d not in ("manual", "node_modules")]
+            for name in files:
+                if not name.endswith(".md"):
+                    continue
+                path = os.path.join(root, name)
+                rel = os.path.relpath(path, REPO)
+                with open(path, encoding="utf-8") as f:
+                    text = f.read()
+                text = re.sub(r"^```.*?^```", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.M | re.S)
+                for n, line in enumerate(text.split("\n"), 1):
+                    line = re.sub(r"`[^`]*`", "", line)
+                    for target in re.findall(r"\]\(<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\)", line):
+                        m = github.match(target)
+                        if m:
+                            ref, file, frag = m.group(1), m.group(2).rstrip("/"), m.group(3)
+                            if ref == "main":
+                                bad.append(f"{rel}:{n} {target} (main lags: link obsidian-edition, or relatively)")
+                            elif ref == "obsidian-edition":
+                                dest = os.path.join(REPO, file)
+                                if not os.path.exists(dest):
+                                    bad.append(f"{rel}:{n} {target} (no such file)")
+                                elif frag and dest.endswith(".md") and not has_anchor(dest, frag):
+                                    bad.append(f"{rel}:{n} {target} (no anchor)")
+                            continue
+                        if re.match(r"^[a-zA-Z][a-zA-Z0-9+.-]*:", target):
+                            continue
+                        file, _, frag = target.partition("#")
+                        if file.startswith("/"):  # (a path on one machine: GitHub has no such page)
+                            bad.append(f"{rel}:{n} {target} (an absolute path)")
+                            continue
+                        dest = os.path.normpath(os.path.join(root, file)) if file else path
+                        if not os.path.exists(dest):
+                            bad.append(f"{rel}:{n} {target} (no file)")
+                        elif frag and dest.endswith(".md") and not has_anchor(dest, frag):
+                            bad.append(f"{rel}:{n} {target} (no anchor)")
+        self.assertEqual(bad, [])
+
     def test_readme_links_how_it_works(self):
         """The development pages on how each part works (DEVELOPMENT-INTERNALS, -SCREENS, -RULES, -KITS
         and -CONTENT)
@@ -132,7 +189,7 @@ class DocLinkTests(unittest.TestCase):
                         explained[h] = f"{page}#{slug(h)}"
         explained["Kits"] = "DEVELOPMENT-KITS.md"  # (the rules' "Kits" is a stub: the kits have their own page)
         self.assertGreater(len(explained), 60)
-        missing = [heading for page in ("README.md", "FEATURES.md", "ITEMS.md", "KITS.md", "PEOPLE.md",
+        missing = [heading for page in ("README.md", "FEATURES.md", "ITEMS.md", "KITS.md", "RAVAGER.md", "PEOPLE.md",
                                         "GAME-BUGS.md", "HOW-THE-GAME-WORKS.md")
                    for heading, body in sections(os.path.join(HERE, page))
                    if heading in explained and explained[heading] not in body]

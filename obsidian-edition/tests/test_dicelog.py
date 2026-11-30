@@ -35,6 +35,14 @@ class FakeGuest:
         self.mem[addr:addr + len(data)] = data
 
 
+def set_rules(test, log, rules):
+    """LOG's set_rules(RULES) for TEST, the module's globals it sets (game.RULES_IN_FORCE,
+    game.BELT_IN_FORCE) put back after the test, so no later test runs under its rules."""
+    test.addCleanup(setattr, game, "RULES_IN_FORCE", game.RULES_IN_FORCE)
+    test.addCleanup(setattr, game, "BELT_IN_FORCE", game.BELT_IN_FORCE)
+    log.set_rules(rules)
+
+
 def far(addr):
     return struct.pack("<HH", addr & 0xF, addr >> 4)
 
@@ -255,8 +263,7 @@ class AttackTests(unittest.TestCase):
         """With the Loader's rule: -2 main hand, -4 off hand, the DEX reaction adjustment
         (the game's initiative table) added, never above 0."""
         log = make_game()
-        log.set_rules(game.RULE_TWO_WEAPONS)
-        self.addCleanup(setattr, game, "RULES_IN_FORCE", game.RULES_ALWAYS)
+        set_rules(self, log, game.RULE_TWO_WEAPONS)
         m = log.guest.mem
         dex = CREATURES + game.CREATURE_ABILITIES + 1
         m[dex], m[DS * 16 + game.DEX_INITIATIVE + 17] = 17, 2
@@ -282,8 +289,7 @@ class AttackTests(unittest.TestCase):
         """With the rule a ranger has no penalty only in light armour (DSCLOG's RG_TWO): a metal
         chest piece (item 7, type 12) brings AD&D's; leather takes it away again."""
         log = make_game()
-        log.set_rules(game.RULE_TWO_WEAPONS)
-        self.addCleanup(setattr, game, "RULES_IN_FORCE", game.RULES_ALWAYS)
+        set_rules(self, log, game.RULE_TWO_WEAPONS)
         m = log.guest.mem
         dex = CREATURES + game.CREATURE_ABILITIES + 1
         m[dex], m[DS * 16 + game.DEX_INITIATIVE + 17] = 17, 2
@@ -307,7 +313,7 @@ class AttackTests(unittest.TestCase):
                 self.assertEqual(lines[1], want)
         # a Justifier (the ranger's second kit, kits on) in metal: none still
         m[typ + 8] = 4
-        log.set_rules(game.RULE_TWO_WEAPONS | game.RULE_KITS)
+        set_rules(self, log, game.RULE_TWO_WEAPONS | game.RULE_KITS)
         m[SHEETS + game.SHEET_CLASSES], m[SHEETS + 0x43] = 13, 2
         lines = log.describe(self.attack(18, 9, 4, 5, 9, after_f1=10, hit_bonus=1, m16=2))
         self.assertEqual(lines[1], "    THAC0 16, +6 STR, +1 weapon = 9")
@@ -402,6 +408,9 @@ class AttackTests(unittest.TestCase):
         log.last_ac[STALKER], log._ac_whose[STALKER] = 4, "Mountain Stalker"
         struct.pack_into("<H", m, HDR + dicelog.TSR_HDR_OFF, 0)
         struct.pack_into("<HH", m, HDR + dicelog.TSR_LOOK_OFF, 0x300, 0x500)
+        tail = (HDR + 0x2000) // 16  # (LOOK_FULL is the tail's: at the header's +1834's segment)
+        struct.pack_into("<H", m, HDR + dicelog.TSR_TAIL_SEG, tail)
+        full = tail * 16 + 0x500
         log.set_monster_info(True)
         self.assertEqual(struct.unpack_from("<H", m, HDR + dicelog.TSR_LOOK_ON)[0], 1)
         struct.pack_into("<HH", m, HDR + dicelog.TSR_LOOK_SEQ, 1, 0)
@@ -410,7 +419,7 @@ class AttackTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<H", m, HDR + dicelog.TSR_LOOK_REPLY)[0], 1)
         self.assertEqual(bytes(m[HDR + 0x300:HDR + 0x340]).split(b"\0")[0],
                          b"\x01MR 30|HP 38/60 AC 4|THAC0 11 AL CE|NEEDS +1 WEAPON")
-        whole = bytes(m[HDR + 0x500:HDR + 0x600]).split(b"\0")[0].decode()
+        whole = bytes(m[full:full + 0x100]).split(b"\0")[0].decode()
         self.assertIn("magic resistance 30 pct", whole)
         self.assertIn("Only +1 or better weapons hurt it.", whole)
         self.assertEqual(lines[0], "Look: Mountain Stalker: HP 38/60, AC 4, THAC0 11, magic resistance 30%, "
@@ -423,7 +432,7 @@ class AttackTests(unittest.TestCase):
         log._look_seq = 4
         self.assertEqual(len(log._answer_look()), 1)
         self.assertEqual(bytes(m[HDR + 0x300:HDR + 0x340]).split(b"\0")[0], b"\x01MR 30|HP 38/60 AC 4|THAC0 11 AL CE")
-        self.assertEqual(m[HDR + 0x500], 0)
+        self.assertEqual(m[full], 0)
         # no magic resistance: nothing beside LEVEL
         m[sheet + game.SHEET_MAGIC_RESISTANCE] = 0
         struct.pack_into("<HH", m, HDR + dicelog.TSR_LOOK_SEQ, 6, 5)
@@ -515,14 +524,37 @@ class BackstabTests(unittest.TestCase):
                          ["  Dag hits Mountain Stalker for 33: 1d8 = [5] +12 STR 24 +2 Enlarge (the dice 5 x140% = 7, "
                           "level 4) +14 backstab (the dice 7 x3 = 21)"])
 
-    def backstab(self, level, made=0):
+    def backstab(self, level, made=0, rules=None, local="m14"):
         log = make_game()
+        if rules is not None:
+            log.game.rules = rules
         sheet = SHEETS + 0 * game.SHEET_SIZE
         log.guest.mem[sheet + game.SHEET_CLASSES + 1], log.guest.mem[sheet + game.SHEET_LEVELS + 1] = 17, level
         parent = words(0, 0, 0, 0, 10, 4, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1)
         e = entry(raw_for(5, 8), dicelog.DICE_SITE, words(0, 0, 1, 8, 0), parent, (0x29, 0, 0, 0),
-                  parent_code=dicelog.WEAPON_DAMAGE_RETURN, parent_locals=locals_at(0x28, m14=made))
+                  parent_code=dicelog.WEAPON_DAMAGE_RETURN, parent_locals=locals_at(0x28, **{local: made}))
         return log.describe(e)
+
+    def test_rule_off(self):
+        """Without RULE_BACKSTAB (the sequel's helper with the rule off: DSCLOG2's STAB_TIMES) the game's:
+        all of the damage multiplied, on the round's first two attacks."""
+        off = game.RULES_ALWAYS & ~game.RULE_BACKSTAB
+        self.assertEqual(self.backstab(6, rules=off), ["  Dag hits Mountain Stalker for 51: (1d8 = [5] +12 STR 24) x3 backstab"])
+        self.assertEqual(self.backstab(6, made=1, rules=off),
+                         ["  Dag hits Mountain Stalker for 51: (1d8 = [5] +12 STR 24) x3 backstab"])
+        self.assertEqual(self.backstab(6, made=2, rules=off), ["  Dag hits Mountain Stalker for 17: 1d8 = [5] +12 STR 24"])
+
+    def test_attacks_made_local(self):
+        """The count of the round's attacks is game.ATTACKS_MADE_LOCAL (the sequel's [BP-16h], its [BP-14h]
+        the roll's bonus: ravlog's layout)."""
+        old = game.ATTACKS_MADE_LOCAL
+        try:
+            game.ATTACKS_MADE_LOCAL = -0x16
+            self.assertEqual(self.backstab(6, made=1, local="m16"), ["  Dag hits Mountain Stalker for 17: 1d8 = [5] +12 STR 24"])
+            self.assertEqual(self.backstab(6, made=0, local="m16"),
+                             ["  Dag hits Mountain Stalker for 27: 1d8 = [5] +12 STR 24 +10 backstab (the dice 5 x3 = 15)"])
+        finally:
+            game.ATTACKS_MADE_LOCAL = old
 
     def test_the_rounds_second_attack(self):
         """Only the round's first attack ([BP-14h] 0) is multiplied, as in AD&D (RULE_BACKSTAB,
@@ -603,6 +635,27 @@ class HelplessTests(unittest.TestCase):
         log._hit(STALKER, 9, 1.02)
         self.assertEqual(log.hp_changes(1.02), ["  Mountain Stalker now 21 HP (-9)"])
         self.assertEqual(log.hp_changes(1.2 + dicelog.HIT_WAIT), [])  # (no "none of the damage")
+
+    def test_a_kill_off_the_table(self):
+        """A creature killed leaves the fight's table, often before a look saw its last fall: one seen at the
+        last look, gone from the table with its record still its own (the name), is looked at once more and its
+        fall said if it died (the sequel's last blows went unlogged); not if it lives, nor a record reused."""
+        def gone_with(hp, name=None):
+            log = make_game()
+            stalker = CREATURES + STALKER * game.CREATURE_SIZE
+            struct.pack_into("<h", log.guest.mem, stalker, 30)
+            log.hp_changes(0.5)
+            struct.pack_into("<h", log.guest.mem, stalker, hp)
+            if name is not None:
+                log.guest.mem[stalker + game.CREATURE_NAME:stalker + game.CREATURE_NAME + 16] = name.ljust(16, b"\0")
+            table = (LOAD_SEG + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
+            struct.pack_into("<Bh", log.guest.mem, table + 0x29 * 3, 0, -1)  # (off the table)
+            first = log.hp_changes(1.0)
+            return first, log.hp_changes(1.5)
+        self.assertEqual(gone_with(-3), (["  Mountain Stalker now -3 HP (-33)"], []))  # (said once)
+        self.assertEqual(gone_with(0), (["  Mountain Stalker now 0 HP (-30)"], []))
+        self.assertEqual(gone_with(12), ([], []))  # (alive: gone for another reason)
+        self.assertEqual(gone_with(-3, b"Thug"), ([], []))  # (the record another's)
 
     def test_the_hp_fall_matches(self):
         """A held target's damage, as it is, is what its HP is matched against: no "resisted" note."""
@@ -761,8 +814,7 @@ class SaveTests(unittest.TestCase):
         """With the Loader's rule (always on) the game doesn't double the d20, and neither does the
         log; the target's DEX defensive adjustment counts instead (DEX 16: +2)."""
         log = make_game()
-        log.set_rules(game.RULE_NO_DOUBLE)
-        self.addCleanup(setattr, game, "RULES_IN_FORCE", game.RULES_ALWAYS)
+        set_rules(self, log, game.RULE_NO_DOUBLE)
         self.damage_formula(log, FIREBALL, 0x20, 0x01, 0x06)
         for f in (6, 5, 4):
             log.describe(entry(raw_for(f, 6), dicelog.DICE_SITE, words(0, 0, 3, 6), words(0, 0, FIREBALL, 3),
@@ -771,7 +823,7 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.describe(self.probe(11, needed=14, spell=FIREBALL)),
                          ["Mountain Stalker's saving throw vs Fireball from Dag (spell): d20 = 9 +2 DEX 16 dodging = 11, "
                           "needs 14 (45% to save) -> failed: full damage, 15"])
-        log.set_rules(0)  # (the rule's bit clear: the mark stays, the rule always on)
+        set_rules(self, log, 0)  # (the rule's bit clear: the mark stays, the rule always on)
         rules = (LOAD_SEG + game.SPELLS_SEG) * 16 + game.SPELLS_OFF + FIREBALL * game.SPELL_SIZE
         self.assertTrue(log.guest.mem[rules + 1] & game.CATEGORY_DODGE)
 
@@ -977,12 +1029,12 @@ class SaveTests(unittest.TestCase):
         log = make_game()
         set_effects(log, [])
         log.effect_changes(10.0)
-        set_effects(log, [(0x29, 2, dicelog.AFRAID_EFFECT)])
+        set_effects(log, [(0x29, 2, game.AFRAID_EFFECT)])
         self.assertIn("immune", log.effect_changes(20.0)[0])  # (a living one: the game's words)
         set_effects(log, [])
         log.effect_changes(21.0)
         self.make_undead(log, 2)
-        set_effects(log, [(0x29, 2, dicelog.AFRAID_EFFECT)])
+        set_effects(log, [(0x29, 2, game.AFRAID_EFFECT)])
         self.assertEqual(log.effect_changes(30.0), ["Jellybelly gives Afraid to Mountain Stalker: it flees "
                                                     "(the computer controls it; can't attack or cast spells)"])
 
@@ -1013,6 +1065,43 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log.psp_changes(), [])  # the first look
         struct.pack_into("<h", log.guest.mem, dag, 34)
         self.assertEqual(log.psp_changes(), ["    Dag spends 18 PSP (52 -> 34)"])
+
+    def test_creation_quiet(self):
+        """On the creation screen and at the first look after it, HP and PSP are only recorded: a member made or
+        edited there has them set from nothing ("now 155/84 HP", "0 HP (-72)" read as a death, 2026-11-29)."""
+        log = make_game()
+        m = log.guest.mem
+        stalker, dag = CREATURES + STALKER * game.CREATURE_SIZE, CREATURES + game.CREATURE_PSP
+        struct.pack_into("<h", m, stalker, 13)
+        struct.pack_into("<h", m, dag, 52)
+        self.assertEqual(log.hp_changes(0.5) + log.psp_changes(), [])
+        up = [True]
+        log.game.creation_up = lambda: up[0]
+        struct.pack_into("<h", m, stalker, 155)
+        struct.pack_into("<h", m, dag, 3)
+        self.assertEqual(log.hp_changes(1.0) + log.psp_changes(), [])
+        up[0] = False
+        struct.pack_into("<h", m, stalker, 84)
+        struct.pack_into("<h", m, dag, 30)
+        self.assertEqual(log.hp_changes(2.0) + log.psp_changes(), [])  # (the first look after it)
+        struct.pack_into("<h", m, stalker, 80)
+        struct.pack_into("<h", m, dag, 28)
+        self.assertEqual(log.hp_changes(3.0) + log.psp_changes(),
+                         ["  Mountain Stalker now 80 HP (-4)", "    Dag spends 2 PSP (30 -> 28)"])
+
+    def test_hp_record_given_to_another(self):
+        """A record seen under another name (a member made in its slot) is a first look, not a change."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 72)
+        log.hp_changes(0.5)
+        name = stalker + game.CREATURE_NAME
+        m[name:name + 4] = b"Zed\0"
+        struct.pack_into("<h", m, stalker, 0)
+        self.assertEqual(log.hp_changes(1.0), [])
+        struct.pack_into("<h", m, stalker, -3)
+        self.assertEqual(log.hp_changes(2.0), ["  Zed now -3 HP (-3)"])
 
     def test_script_request(self):
         """A script's REQUEST (DSCLOG's REQ_SITE), named; the everyday ones only with all rolls shown."""
@@ -1935,7 +2024,7 @@ class ManualGroup3Tests(unittest.TestCase):
             log = self.make(manual)
             struct.pack_into("<H", log.guest.mem, CREATURES + STALKER * game.CREATURE_SIZE + game.CREATURE_SHEET_INDEX, 3)
             log.guest.mem[sheet + game.SHEET_MAGIC_RESISTANCE] = 80
-            set_effects(log, [(0x29, 0, dicelog.LOW_RESISTANCE)] if effect else [])
+            set_effects(log, [(0x29, 0, game.LOW_RESISTANCE_EFFECT)] if effect else [])
             self.amount(log, 0, 12)
             e = entry(raw_for(20, 100), dicelog.DICE_SITE, words(0, 0, 1, 100), words(0, 0, 0x29, spell, level),
                       parent_code=dicelog.RESISTANCE_ROLL_RETURN)
@@ -1996,10 +2085,67 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(rest(dicelog.REST_CAST, 0, 1, 71, 1, 2, 0),
                          [f"At rest: Dag casts {log.game.spell_name(71)} on Daaki (1st-level slots: 2 left)"])
         self.assertTrue(rest(dicelog.REST_CAST, 2, 1, 151, 0, 7, 0)[0].endswith(" on Daaki (7 PSP left)"))
+        self.assertEqual(log._spell_name, log.game.spell_name(151))  # (its healing named Cell Adjustment, not the cure before it)
         self.assertEqual(rest(dicelog.REST_HEAL, 0, 30, 2, 35, 40, 16),
                          ["Dag rests 8 hours: +3, +2 (CON 16) = +5, now 35/40 HP"])
         self.assertEqual(rest(dicelog.REST_HEAL, 0, 38, 2, 40, 40, 16),
                          ["Dag rests 8 hours: +3, +2 (CON 16) = +5 (+2: no more than the most), now 40/40 HP"])
+
+    def test_ravager_weapon_lines(self):
+        """The trikal's trip and the lotulis' and double spear's second foe (KIND_MANUAL 13, 14)."""
+        log = self.make()
+        say = lambda what, *frame: log.describe(entry(what, frame=words(0, 0, *frame), kind=dicelog.KIND_MANUAL))
+        self.assertEqual(say(dicelog.MANUAL_TRIP, 0x29, 0, 7, 12),
+                         ["    Dag's trikal trips Mountain Stalker? Save against paralysis: d20 = 7, needs 12+ -> "
+                          "tripped: loses its next turn"])
+        self.assertTrue(say(dicelog.MANUAL_TRIP, 0x29, 0, 20, 21)[0].endswith("-> saved"))
+        self.assertEqual(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 0),
+                         ["    Dag turns the lotulis's last swing from Daaki to Mountain Stalker, beside it "
+                          "(a specialist's second foe)"])
+        self.assertTrue(say(dicelog.MANUAL_SECOND, 0x29, 0, 1, 1)[0].endswith("(a specialist's second foe, 1 less damage)"))
+
+    def test_piercing_line(self):
+        """The gythka's piercing attack's wound (KIND_MANUAL 18: target, attacker, wounds, the AC now)."""
+        log = self.make()
+        say = lambda *frame: log.describe(entry(dicelog.MANUAL_PIERCE, frame=words(0, 0, *frame), kind=dicelog.KIND_MANUAL))
+        self.assertEqual(say(0x29, 0, 1, 5), ["    Dag's gythka pierces Mountain Stalker: AC 5 till the fight ends (1 wound)"])
+        self.assertTrue(say(0x29, 0, 3, 10)[0].endswith("AC 10 till the fight ends (3 wounds)"))
+
+    def test_devourer_lines(self):
+        """Death Spell on an intellect devourer and Protection from Evil keeping one off (KIND_MANUAL 15, 16)."""
+        log = self.make()
+        say = lambda what, *frame: log.describe(entry(what, frame=words(0, 0, *frame), kind=dicelog.KIND_MANUAL))
+        self.assertEqual(say(dicelog.MANUAL_DEVOURER, 0x29, 25, 1, 0),
+                         ["    Death Spell on Mountain Stalker, an intellect devourer: d100 = 25, works on 25 or less "
+                          "-> it works"])
+        self.assertTrue(say(dicelog.MANUAL_DEVOURER, 0x29, 26, 0, 0)[0].endswith("-> no effect"))
+        self.assertEqual(say(dicelog.MANUAL_BAY, 0, 0x29, 0, 0),
+                         ["    Mountain Stalker can't touch Dag: Protection from Evil keeps an intellect devourer at bay"])
+
+    def test_attack_of_opportunity_line(self):
+        """A walk out of an enemy's reach, its blow (KIND_MANUAL 17: the mover, the striker, the blows left)."""
+        log = self.make()
+        say = lambda *frame: log.describe(entry(dicelog.MANUAL_AOO, frame=words(0, 0, *frame), kind=dicelog.KIND_MANUAL))
+        self.assertEqual(say(0, 0x29, 2, 0),
+                         ["Dag walks out of Mountain Stalker's reach: an attack of opportunity (2 more this round)"])
+        self.assertTrue(say(0, 0x29, 0, 0)[0].endswith("(no more this round)"))
+        self.assertEqual(say(0, 0x29, 1, 1), ["Dag shoots in Mountain Stalker's reach: an attack of opportunity (1 more this round)"])
+        self.assertEqual(say(0, 0x29, 0, 2),
+                         ["Dag fights bare-handed in Mountain Stalker's reach: an attack of opportunity (no more this round)"])
+
+    def test_second_head_damage(self):
+        """The double spear's hit on the second foe shows SF_LESS's 1 less; the lotulis' none, nor a hit
+        on another foe."""
+        for spear, target, want in ((1, 0x29, "for 17: 1d8 = [5] +1 weapon +12 STR 24 -1 second head"),
+                                    (0, 0x29, "for 18: 1d8 = [5] +1 weapon +12 STR 24"),
+                                    (1, 0x2A, "for 18: 1d8 = [5] +1 weapon +12 STR 24")):
+            log = self.make()
+            log.describe(entry(dicelog.MANUAL_SECOND, frame=words(0, 0, target, 0, 1, spear), kind=dicelog.KIND_MANUAL))
+            parent = words(0, 0, 0, 0, 10, 4, 0, 0, 5, game.DOUBLE_SPEAR_TYPE, 1)
+            e = entry(raw_for(5, 8), dicelog.DICE_SITE, words(0, 0, 1, 8, 1), parent, (0x29, 0, 0, 0),
+                      parent_code=dicelog.WEAPON_DAMAGE_RETURN)
+            with self.subTest(spear=spear, target=target):
+                self.assertTrue(log.describe(e)[0].endswith(want), log.describe(e))
 
     def test_biofeedback_hit(self):
         """The game's 2 less from a blow on a creature with Biofeedback (79BF9h; at least 1 with BIO_SITE)."""
@@ -2062,7 +2208,7 @@ class NewLinesTests(unittest.TestCase):
         """RULE_HP_BEST: the game rolls the die twice (DSCLOG's PROBE_HP_BEST); the line comes with
         the second, the better kept."""
         log = make_game()
-        log.set_rules(game.RULE_HP_BEST)
+        set_rules(self, log, game.RULE_HP_BEST)
         first = entry(raw_for(2, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0, 9, 4))
         second = entry(raw_for(7, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0, 9, 4))
         self.assertEqual(log.describe(first), [])
@@ -2233,6 +2379,24 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<I", m, SHEETS, 237)
         self.assertEqual(tracker.check(6.0) + tracker.check(7.0), ["XP: Dag +100"])
 
+    def test_prime_bonus_given_again_after_an_area_change(self):
+        """An area change puts back the XP the party left with: a bonus written in between is
+        given again (no "XP: Dag -12" line), within REGRANT_WAIT only, and not over a new gain."""
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        m[SHEETS + game.SHEET_CLASSES] = 9  # a Fighter, STR 17
+        m[SHEETS + game.SHEET_ABILITIES:SHEETS + game.SHEET_ABILITIES + 6] = bytes((17, 10, 21, 8, 9, 6))
+        tracker.check(1.0)
+        struct.pack_into("<I", m, SHEETS, 125)
+        tracker.check(2.0)
+        self.assertEqual(tracker.check(3.0), ["XP: Dag +137 (+12 for Fighter, STR 17)"])
+        struct.pack_into("<I", m, SHEETS, 125)  # (the area change's copy, from before the bonus)
+        self.assertEqual(tracker.check(4.0) + tracker.check(5.0) + tracker.check(70.0), [])
+        self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 137)
+        struct.pack_into("<I", m, SHEETS, 125)  # (past REGRANT_WAIT: a loss like any other)
+        tracker.check(70.0 + tracker_module.REGRANT_WAIT)
+        self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 125)
+
     def test_no_xp_on_the_creation_screen(self):
         """On the creation screen the party's first slot carries the character being made, on a
         stand-in sheet whose XP moves with the class chosen: no XP line and no bonus there, and
@@ -2286,6 +2450,46 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(bonus(sheet(game.HUMAN, [17, 9], [12, 16, 10, 10, 10, 10]), 1000), (100, ["Thief, DEX 16"]))
         # no gain, no bonus
         self.assertEqual(bonus(sheet(dwarf, [9], [18, 10, 10, 10, 10, 10]), -50), (0, []))
+
+    def test_xp_held_at_the_cap(self):
+        """A party member's XP above its share of the XP cap (game.xp_share: 749,999 for one class)
+        is held there on the sheet as soon as it is seen, with a line; the XP line then shows the
+        gain that counted, and the prime requisite bonus stops at the share too."""
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        struct.pack_into("<I", m, SHEETS, 749_000)
+        self.assertEqual(tracker.check(1.0), [])
+        struct.pack_into("<I", m, SHEETS, 761_345)  # (an award of 12,345)
+        self.assertEqual(tracker.check(2.0), ["Dag's XP held at the cap: 749,999 (11,346 not counted)"])
+        self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 749_999)
+        self.assertEqual(tracker.check(3.0), ["XP: Dag +999"])
+        struct.pack_into("<I", m, SHEETS, 750_100)  # (another: all of it held)
+        self.assertEqual(tracker.check(4.0) + tracker.check(5.0), ["Dag's XP held at the cap: 749,999 (101 not counted)"])
+        # the prime requisite bonus: what passes the share held
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        m[SHEETS + game.SHEET_ABILITIES] = 17
+        struct.pack_into("<I", m, SHEETS, 749_000)
+        tracker.check(6.0)
+        struct.pack_into("<I", m, SHEETS, 749_950)
+        self.assertEqual(tracker.check(8.0) + tracker.check(9.0),
+                         ["XP: Dag +999 (+49 for Fighter, STR 17, 46 of it held at the cap)"])
+        self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 749_999)
+        # a fighter/thief: half the cap each; a save from before, over it, held at the first look
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_CLASSES + 3] = bytes((9, 17, 0))
+        struct.pack_into("<I", m, SHEETS, 400_000)
+        self.assertEqual(tracker.check(1.0), ["Dag's XP held at the cap: 374,999, 749,999 shared by 2 classes "
+                                              "(25,001 not counted)"])
+        self.assertEqual(tracker.check(2.0) + tracker.check(3.0), [])
+        # a human once a 7th level fighter, now a thief: the cap less the 64,000 the fighter's levels needed
+        m[SHEETS + game.SHEET_RACE] = game.HUMAN
+        m[SHEETS + game.SHEET_CLASSES:SHEETS + game.SHEET_LEVELS + 3] = bytes((17, 9, 0, 10, 7, 0))
+        struct.pack_into("<I", m, SHEETS, 700_000)
+        self.assertEqual(tracker.check(4.0)[0], "Dag's XP held at the cap: 685,999, 749,999 less the 64,000 the old "
+                                                "class needed (14,001 not counted)")  # (then its levels, new to it)
+        self.assertEqual(struct.unpack_from("<I", m, SHEETS)[0], 685_999)
 
     def test_leaving_an_area_kills_no_one(self):
         """Going to another area the game drops the old area's people and clears or reuses their
@@ -2485,6 +2689,27 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(log.take_dialogue(), [])
         m[DS * 16 + game.REPLY_CHOSEN] = 0xFF
         log.lines(now=1.3)
+        self.assertEqual(log.take_dialogue(), [])
+
+    def test_a_reply_flashed_between_two_passes(self):
+        # Dark Sun Recompiled flashes a reply for about 7 ms: only the stats thread's millisecond
+        # looks see it, and the next pass still tells it, each one once (the same row twice too).
+        log = make_game()
+        m = log.guest.mem
+        for n, text in enumerate((b"Yes", b"No")):
+            at = DS * 16 + game.REPLY_TEXTS + n * game.REPLY_SIZE
+            m[at:at + len(text) + 1] = text + b"\0"
+        m[DS * 16 + game.REPLY_CHOSEN] = 0xFF
+        log.lines(now=1.0)
+        log.take_dialogue()
+        for row in (1, 1):
+            m[DS * 16 + game.REPLY_CHOSEN] = row
+            log._answer_stats()
+            m[DS * 16 + game.REPLY_CHOSEN] = 0xFF
+            log._answer_stats()
+        log.lines(now=1.1)
+        self.assertEqual([d.chosen for d in log.take_dialogue()], ["No", "No"])
+        log.lines(now=1.2)
         self.assertEqual(log.take_dialogue(), [])
 
     def test_no_hp_or_psp_news_while_a_game_loads(self):
@@ -2869,7 +3094,7 @@ class CreationTests(unittest.TestCase):
         """RULE_MULTI_HP: as Demihuman Deities, CON's bonus (a warrior's, the character having a warrior
         class) on each die, the total shared between the classes."""
         log = make_creation()
-        log.set_rules(game.RULE_MULTI_HP)
+        set_rules(self, log, game.RULE_MULTI_HP)
         for cls, sides, level, face in ((9, 10, 1, 10), (9, 10, 2, 5), (17, 6, 1, 1), (17, 6, 2, 6)):
             e = entry(raw_for(face, sides), dicelog.DICE_SITE, words(0, 0, 1, sides),
                       words(dicelog.CREATION_HP_CALLER, 0x54FA, 1, cls, level), parent_code=dicelog.LEVEL_HP_RETURN)
@@ -2882,7 +3107,7 @@ class CreationTests(unittest.TestCase):
     def test_hit_points_best_of_two(self):
         """RULE_HP_BEST: each level's die rolled twice, the better kept."""
         log = make_creation()
-        log.set_rules(game.RULE_HP_BEST)
+        set_rules(self, log, game.RULE_HP_BEST)
         for cls, sides, level, faces in ((9, 10, 1, (2, 10)), (9, 10, 2, (5, 1)), (17, 6, 1, (3, 3)), (17, 6, 2, (1, 6))):
             for face in faces:
                 e = entry(raw_for(face, sides), dicelog.DICE_SITE, words(0, 0, 1, sides),
@@ -2894,10 +3119,77 @@ class CreationTests(unittest.TestCase):
                           "5 (the better of 5 and 1); Thief d6 per level: 3 (the better of 3 and 3) + "
                           "6 (the better of 1 and 6) = 24, +3 CON 17 on each of 4 dice = 36, / 2 classes = 18"])
 
+    def test_recall(self):
+        """RECALL (rollstore.py) puts a stored roll back with no die: its lines again, once the screen is still;
+        not for a click on a score or the hit points, nor a new class."""
+        log = make_creation()
+        m = log.guest.mem
+        m[DS * 16 + game.CREATION_CREATURE_PTR:DS * 16 + game.CREATION_CREATURE_PTR + 4] = \
+            far(CREATION + game.SHEET_SIZE)  # (the screen up: game.creating)
+        scores_at = CREATION + game.SHEET_SIZE + game.CREATURE_ABILITIES
+
+        def roll(faces, scores, hp, now):
+            for (cls, sides, level), face in zip(((9, 10, 1), (17, 6, 1), (17, 6, 2)), faces):
+                log.describe(entry(raw_for(face, sides), dicelog.DICE_SITE, words(0, 0, 1, sides),
+                                   words(dicelog.CREATION_HP_CALLER, 0x54FA, 1, cls, level),
+                                   parent_code=dicelog.LEVEL_HP_RETURN), now)
+            show(scores, hp)
+            return log._creation_due(now + 1)
+
+        def show(scores, hp):
+            m[scores_at:scores_at + 6] = bytes(scores)
+            struct.pack_into("<h", m, CREATION + game.SHEET_MAX_HP, hp)
+
+        stored = roll((10, 3, 6), (16, 12, 17, 10, 11, 6), 14, 0.0)
+        self.assertEqual(stored, ["Character creation, hit points 14: Fighter d10 per level: 10; Thief d6 per "
+                                  "level: 3 + 6 = 19, +3 CON 17 on each of 3 dice = 28, / 2 classes = 14"])
+        self.assertTrue(roll((2, 1, 1), (9, 13, 17, 8, 9, 10), 6, 2.0))  # (rolled again)
+        show((16, 12, 17, 10, 11, 6), 14)  # (RECALL)
+        self.assertEqual(log._creation_due(4.0), [])  # (not yet still)
+        self.assertEqual(log._creation_due(4.1), [])
+        self.assertEqual(log._creation_due(4.5),
+                         ["Character creation: RECALL puts back the stored roll, as it was rolled:"] + stored)
+        self.assertEqual(log._creation_due(5.0), [])  # (once)
+        show((16, 12, 17, 10, 11, 7), 14)  # a click on CHA, then back: no recall
+        show((16, 12, 17, 10, 11, 6), 14)
+        self.assertEqual([log._creation_due(t) for t in (6.0, 7.0)], [[], []])
+        show((16, 12, 17, 10, 11, 6), 15)  # the hit points clicked
+        self.assertEqual([log._creation_due(t) for t in (8.0, 9.0)], [[], []])
+        show((17, 12, 16, 10, 11, 6), 20)  # a roll changed by clicks before STORE, RECALLed
+        self.assertEqual([log._creation_due(t) for t in (10.0, 11.0)],
+                         [[], ["Character creation: RECALL puts back the stored roll: STR 17, DEX 12, CON 16, INT 10, "
+                               "WIS 11, CHA 6; the six add up to 72; hit points 20"]])
+        m[CREATION + game.SHEET_CLASSES] = 4  # a new class: no recall
+        show((16, 12, 17, 10, 11, 6), 14)
+        self.assertEqual([log._creation_due(t) for t in (12.0, 13.0)], [[], []])
+        m[DS * 16 + game.CREATION_CREATURE_PTR:DS * 16 + game.CREATION_CREATURE_PTR + 4] = far(0)  # (the screen left)
+        self.assertEqual(log._creation_due(14.0), [])
+        self.assertFalse(log._creation_rolls)
+
+    def test_hit_points_shown_without_creation_dice(self):
+        """Scores rolled with no hit die seen as the creation screen's (the sequel's come as level lines): the
+        hit points the screen shows follow them, so a RECALL gives them too."""
+        log = make_creation()
+        m = log.guest.mem
+        m[DS * 16 + game.CREATION_CREATURE_PTR:DS * 16 + game.CREATION_CREATURE_PTR + 4] = far(CREATION + game.SHEET_SIZE)
+        at = CREATION + game.SHEET_SIZE + game.CREATURE_ABILITIES
+        m[at:at + 6] = bytes((16, 9, 19, 10, 11, 6))
+        struct.pack_into("<h", m, CREATION + game.SHEET_MAX_HP, 54)
+        ability_rolls(log, 0, [(1, 2, 2, 2), (4, 4, 2, 1), (3, 3, 2, 1), (4, 3, 2, 1)])
+        self.assertEqual(log.creation_lines()[-1], "Character creation, hit points 54")
+
     def test_random_name(self):
         log = make_creation()
         e = entry(raw_for(16, 33), dicelog.DICE_SITE, words(0, 0, 1, 33), parent_code=dicelog.RANDOM_NAME_RETURNS[0])
         self.assertEqual(log.describe(e), ["Character creation: a name picked at random, 1d33 = 16"])
+
+    def test_ravager_sound_picks_named_among_all_rolls_only(self):
+        """Wake of the Ravager's combat sounds (by kind and sex: 1d12, 1d8, 1d5, 1d4): not bare "Dice:" lines."""
+        for ret, sides in zip(dicelog.SOUND_PICK_RETURNS, (12, 8, 5, 4)):
+            for show_all, want in ((False, []), (True, [f"    A fighter's sound picked at random: 1d{sides} = 2"])):
+                log = make_creation()
+                e = entry(raw_for(2, sides), dicelog.DICE_SITE, words(0, 0, 1, sides), parent_code=ret)
+                self.assertEqual(log.describe(e, show_all), want)
 
 
 if __name__ == "__main__":
@@ -3281,6 +3573,30 @@ class Audit2Tests(unittest.TestCase):
         self.assertIsNone(log.take_picked())
         log.use_settings({"pickpocketed": ["Dag|41|7|Trader@500"]})
         self.assertEqual(log.picked, {"Dag|41|7|Trader"})
+
+    def test_the_quick_save_switches_follow_the_settings_file(self):
+        """With no Loader window, a change to settings.json (autosave turned off by hand) is taken
+        at the next look, a second at most after the last, with no restart."""
+        import json
+        import tempfile
+        from dsloader import launch
+        log = make_game()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "settings.json")
+            with open(path, "w") as f:
+                json.dump({"autosave": True}, f)
+            with mock.patch.object(launch, "SETTINGS", path):
+                log.use_settings({"autosave": True})
+                self.assertFalse(log.follow_switches(now=100.0))  # (the first look: the file as read)
+                with open(path, "w") as f:
+                    json.dump({"autosave": False, "quick_save": False}, f)
+                os.utime(path, ns=(1, os.stat(path).st_mtime_ns + 10**9))
+                self.assertFalse(log.follow_switches(now=100.5))  # (under a second since)
+                self.assertTrue(log.quicksave.auto)
+                self.assertTrue(log.follow_switches(now=101.0))
+                self.assertFalse(log.quicksave.auto)
+                self.assertFalse(log.quicksave.keys)
+                self.assertFalse(log.follow_switches(now=102.0))  # (unchanged since)
 
     def test_a_slot_written_during_the_read_is_not_taken(self):
         """DSCLOG wrote slot 0 while the ring was read: the old entry 5 the read found there may be

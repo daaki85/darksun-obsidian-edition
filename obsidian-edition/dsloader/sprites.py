@@ -33,12 +33,15 @@ import collections
 import struct
 from typing import Callable, Dict, List, Optional, Tuple
 
-from . import art, figures, game, greyhair, halfelf, spritegear as sg, spriteparts as sp
+from . import art, classoutfits, figures, game, gff, greyhair, halfelf, spritegear as sg, spriteparts as sp
 from .game import GameData
+from .files import find_file
 
+BMP = "BMP "  # (the pictures' chunk type, in the copy's index: gff.CopyIndex)
 SPRITE_BASE = 2450  # (pairs: object 300's walking picture 2450, its combat one 2451, ...)
 PARTY_OBJECTS = range(300, 314)
 SPARES = range(314, 314 + game.PARTY_SIZE)  # (each party place's spare pair: 314 + the member)
+TSR_SMALL_PICS = 1893  # DSCLOG's header: each member's walking picture for their small figure (SMALL_FIGURE)
 # Things on the map: 32 bytes each, by combatant; +0Fh the picture-cache slot it is drawn from,
 # +18h its walking picture's number
 MAP_ENTRIES, MAP_ENTRY_SIZE, MAP_SLOT, MAP_PICTURE = 0x6694, 32, 0x0F, 0x18
@@ -51,12 +54,12 @@ MAP_FLAGS, MAP_CHANGED = 0x00, 0x01  # (+0: bit 0 marks it changed, for the game
 NO_SLOT = 0xFFFF
 OJFF_PICTURE = 0x0C
 CREATURE_FIGURE = 0x18
-PAD = 10  # (room round the game's own picture that gear is drawn in)
+PAD = sg.COMBAT_MARGIN  # (room round the game's own picture that gear is drawn in)
 # ... of which a walking picture keeps WALK_SIDE on each side and WALK_TOP above: as much as
 # anything worn reaches out walking (gear in a fight reaches further: a fight picture keeps it
 # all). The game draws a walking figure's whole picture again at each step, so room it doesn't
 # need slows walking (four figures with ten all round: a third slower)
-WALK_SIDE, WALK_TOP = 6, 2
+WALK_SIDE, WALK_TOP = sg.WALK_SIDE, sg.WALK_TOP
 ROOM = 2  # the room in the file for a picture, of its plain size (the bulkiest outfit: 1.38)
 # The game's table of the pictures it has loaded (DSUN.EXE: segment 3E60h of its image), how many
 # it has (DS:1F84h, at most 300), and the number a picture is given to take it out of the table
@@ -95,6 +98,33 @@ SLOT_FAR, SLOT_FLAGS, IN_MEMORY = 0x0A, 0x0E, 2
 CHECKED_MOST = 32  # (in-memory pictures the store's place is checked against when found)
 
 
+def handle_pages(gd: GameData, handle_at: int, expected: int) -> Optional[List[int]]:
+    """The pages of the paged memory handle at DS:HANDLE_AT (of EXPECTED size, on the XMS backend:
+    Store), or None."""
+    g, d = gd.guest, gd.ds * 16
+    handle, = struct.unpack("<I", g.read(d + handle_at, 4))
+    first, hid, size = struct.unpack("<HHI", g.read(d + HANDLES + (handle & 0xFFFF) * HANDLE_SIZE, 8))
+    if hid != handle >> 16 or size != expected:
+        return None
+    write, = struct.unpack("<I", g.read(d + BACKEND_WRITE, 4))
+    if (write >> 16, write & 0xFFFF) != (gd.load_seg + XMS_WRITE[0], XMS_WRITE[1]):
+        return None  # (not the XMS backend)
+    blocks = {}
+    for b in range(DIR_COUNT):
+        at = d + DIR_BLOCKS + b * DIR_BLOCK
+        blocks[struct.unpack("<HH", g.read(at + 2, 4))] = at + DIR_ENTRIES
+    pages, link = [], first
+    for _ in range((size + STORE_PAGE - 1) // STORE_PAGE):
+        at = blocks.get(((link >> 12) + 1, (link & 0xFFF) >> 6))
+        if at is None:
+            return None
+        desc, link = struct.unpack("<HH", g.read(at + (link & 0x3F) * 4, 4))
+        if desc >> 12:
+            return None
+        pages.append(desc & 0xFFF)
+    return pages
+
+
 class Store:
     """The game's picture store, read and written where it is (DOSBox's XMS block). Anything not
     as DOSBox has it (another backend, a page not in the cached directory, no picture in memory
@@ -108,28 +138,7 @@ class Store:
         self.pages: List[int] = []
 
     def _pages(self) -> Optional[List[int]]:
-        g, d = self.gd.guest, self.gd.ds * 16
-        handle, = struct.unpack("<I", g.read(d + STORE_HANDLE, 4))
-        first, hid, size = struct.unpack("<HHI", g.read(d + HANDLES + (handle & 0xFFFF) * HANDLE_SIZE, 8))
-        if hid != handle >> 16 or size != STORE_SIZE:
-            return None
-        write, = struct.unpack("<I", g.read(d + BACKEND_WRITE, 4))
-        if (write >> 16, write & 0xFFFF) != (self.gd.load_seg + XMS_WRITE[0], XMS_WRITE[1]):
-            return None  # (not the XMS backend)
-        blocks = {}
-        for b in range(DIR_COUNT):
-            at = d + DIR_BLOCKS + b * DIR_BLOCK
-            blocks[struct.unpack("<HH", g.read(at + 2, 4))] = at + DIR_ENTRIES
-        pages, link = [], first
-        for _ in range((size + STORE_PAGE - 1) // STORE_PAGE):
-            at = blocks.get(((link >> 12) + 1, (link & 0xFFF) >> 6))
-            if at is None:
-                return None
-            desc, link = struct.unpack("<HH", g.read(at + (link & 0x3F) * 4, 4))
-            if desc >> 12:
-                return None
-            pages.append(desc & 0xFFF)
-        return pages
+        return handle_pages(self.gd, STORE_HANDLE, STORE_SIZE)
 
     def locate(self, slots) -> bool:
         """The store's pages and the XMS block's place (found again when the handle or its pages
@@ -257,8 +266,15 @@ class Pictures:
 
     def __init__(self, chunks):
         self.chunks = chunks
+        self.outfit_models = {model for model in classoutfits.MAP_OUTFITS.values() if classoutfits.supports(chunks, model)}
         self.frames: Dict[int, List[sg.Rows]] = {}
         self.made: Dict[Tuple[int, bool], Optional[Tuple[int, List[sg.Rows], List[Optional[sg.Own]]]]] = {}
+
+    def supports_outfits(self, figure, model):
+        if figure in classoutfits.HALF_ELF_SOURCES:
+            return (model is not None and model == self.model(figure)
+                    and classoutfits.HALF_ELF_SOURCES[figure] in self.outfit_models)
+        return model in self.outfit_models and classoutfits.MAP_OUTFITS.get(figure) == model
 
     def model(self, obj: int) -> Optional[int]:
         rec = self.chunks.get(("OJFF", obj))
@@ -303,19 +319,34 @@ class Pictures:
         return model, frames, [None] * len(frames)
 
     def build(self, obj: int, combat: bool, gear: Dict[str, Tuple[int, ...]], armour: Tuple[int, ...],
-              model: Optional[int] = None, figure: Optional[int] = None, stage: int = 0) -> bytes:
+              model: Optional[int] = None, figure: Optional[int] = None, stage: int = 0, role: Optional[str] = None,
+              only: Optional[int] = None) -> bytes:
         """The object's walking (or COMBAT) picture in this outfit (a spare (SPARES): MODEL's, in
         FIGURE's looks: a half-elf's are their own, figures.py and halfelf.py; an elf has pointed
-        ears), the hair greyed for age category STAGE (greyhair.py)."""
+        ears), the hair greyed for age category STAGE (greyhair.py). With ONLY, that frame alone
+        (the creation screen's figure: creationfigure.py)."""
         model = self.model(obj) if model is None else model
         figure = obj if figure is None else figure
+        fitted = self.supports_outfits(figure, model)
+        eligible = role and fitted
         model, frames, owns = self.base(model, figure, combat)
         own = self.made.get((figure, combat)) is not None  # (a half-elf's own figure)
         cloaks = self.own(sg.CLOAK_MODEL + combat)
         out = []
+        layers = model
+        if figure in classoutfits.HALF_ELF_SOURCES:
+            eligible = eligible and own and role in classoutfits.HALF_ELF_ROLES.values()
+            layers = figure
+        elif model in classoutfits.FITTED_RACES:
+            roles = classoutfits.FITTED_ROLES[classoutfits.FITTED_RACES[model]]
+            eligible = eligible and role in roles.values()
+        costumes = classoutfits.frames(role, combat, layers) if eligible else None
         for f, rows in enumerate(frames):
+            if only is not None and f != only:
+                continue
             template = sg.cloak_template(cloaks[f], sg.CLOAK_MODEL, f, combat) if f < len(cloaks) else None
-            dressed = sg.armed(rows, model, f, combat, gear, PAD, armour, template, owns[f])
+            dressed = sg.armed(rows, model, f, combat, gear, PAD, armour, template, owns[f],
+                               costumes[f] if costumes else None, registered=fitted and (own or layers == model))
             if not own:
                 dressed = halfelf.over(dressed, rows, figure, PAD)
             if model in figures.ELVES and figure not in (halfelf.MAN, halfelf.WOMAN):
@@ -329,7 +360,7 @@ class Pictures:
                     if figure == halfelf.WOMAN:  # (the game's woman in her colours: halfelf.recolour's hair)
                         hair |= halfelf._hair(rows)
                 dressed = greyhair.aged(dressed, hair, greyhair.look(model, figure), stage, PAD)
-            out.append(trimmed(dressed, combat))
+            out.append(trimmed(sg.steadied(dressed, rows, PAD), combat))
         return encode_frames(out)
 
     def room(self, obj: int, combat: bool) -> int:
@@ -391,10 +422,10 @@ MAGIC_TYPES = frozenset((game.SPEED_BOOTS_TYPE, game.ELVEN_CLOAK_TYPE, game.ELVE
                          game.BACK_GIRDLE_TYPE, game.URNST_GIRDLE_TYPE, game.MR_AMULET_TYPE))
 
 
-def _magic(item) -> bool:
-    """A plus or a power, or one of MAGIC_TYPES."""
+def _magic(item, kind: int) -> bool:
+    """A plus or a power, or KIND (the item's Shattered Lands type) one of MAGIC_TYPES."""
     return struct.unpack("b", item[game.ITEM_PLUS:game.ITEM_PLUS + 1])[0] > 0 or bool(item[game.ITEM_POWER]) \
-        or struct.unpack_from("<H", item, game.ITEM_TYPE)[0] in MAGIC_TYPES
+        or kind in MAGIC_TYPES
 
 
 def item_glow(chunks, item) -> int:
@@ -415,31 +446,55 @@ def item_glow(chunks, item) -> int:
 
 
 def worn(gd: GameData, member: int, chunks=None) -> Tuple[Dict[str, Tuple[int, ...]], Tuple[int, ...]]:
-    """What a party member wears, as spritegear takes it: ({place: (item type, material[, name])},
-    armour), the name for one of the Loader's weapons spritegear colours as its icon, else MAGIC for
-    any other with a plus or a power (its edge glints); a magic piece of armour's type with
-    MAGIC_ARMOUR added (it glints too). With the objects file's CHUNKS, each glows in the colours
-    nearest its icon's (item_glow: a 4th element, or GLOW_SHIFT's bits); without, the fire's."""
+    """What a party member wears, as spritegear takes it (worn_gear's), each item's type its own and its
+    material its type record's. With the objects file's CHUNKS, each magic one glows in the colours nearest
+    its icon's (item_glow); without, the fire's. One of the Loader's weapons spritegear colours as its icon
+    has its name (icons.which)."""
     from .icons import which
+
+    def read(item, typ):
+        return (struct.unpack_from("<H", item, game.ITEM_TYPE)[0],
+                typ[0x08] & 0x0F if len(typ) == game.ITEM_TYPE_SIZE else 4)
+    glow = (lambda item: item_glow(chunks, item)) if chunks is not None else (lambda item: sg.FIRE_GLOW)
+    return worn_gear(gd._worn(member), read, glow, which)
+
+
+def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda item: None) \
+        -> Tuple[Dict[str, Tuple[int, ...]], Tuple[int, ...]]:
+    """ITEMS (GameData._worn's: index, item, type record) as spritegear takes them, the rule both games'
+    figures share (ravdress.worn the sequel's): ({place: (Shattered Lands type, material[, name], glow)},
+    armour). READ(item, type record): the item's (Shattered Lands type, material), None for one not drawn;
+    GLOW(item): the glow of a magic one (spritegear.GLOWS); SPECIAL(item): the name of one of the Loader's
+    weapons spritegear colours as its icon (spritegear.BLADE_COLOURS), else None. A magic thing (a plus, a
+    power, one of MAGIC_TYPES or a spell's weapon) is MAGIC in a hand (its edge glints) and its armour type
+    has MAGIC_ARMOUR and GLOW_SHIFT's bits; the quiver without arrows is left out."""
+    from .quiver import count
+    from .robes import VEILED_PLUS
     gear: Dict[str, Tuple[int, ...]] = {}
     armour: List[int] = []
-    for _, item, typ in gd._worn(member):
+    for _, item, typ in items:
         slot = item[game.ITEM_SLOT]
         if slot >= len(game.EQUIP_SLOTS):
             continue
         name = game.EQUIP_SLOTS[slot]
-        kind = struct.unpack_from("<H", item, game.ITEM_TYPE)[0]
-        material = typ[0x08] & 0x0F if len(typ) == game.ITEM_TYPE_SIZE else 4
-        magic = _magic(item) or kind in sg.SPELL_WEAPONS  # (Shillelagh's no plus, but a spell's)
-        glow = item_glow(chunks, item) if magic and chunks is not None else sg.FIRE_GLOW
+        mapped = read(item, typ)
+        if mapped is None:
+            continue
+        kind, material = mapped
+        if name == "ammo" and kind == 62 and not count(item):
+            continue
+        magic = _magic(item, kind) or kind in sg.SPELL_WEAPONS  # (Shillelagh's no plus, but a spell's)
+        shine = glow(item) if magic else sg.FIRE_GLOW
         if name in ARMOUR_SLOTS:
-            armour.append(kind | (sg.MAGIC_ARMOUR | glow << sg.GLOW_SHIFT if magic else 0))
+            if kind == game.ROBE_TYPE and VEILED_PLUS <= item[game.ITEM_PLUS] < 128:
+                kind |= sg.VEILED_DYE
+            armour.append(kind | (sg.MAGIC_ARMOUR | shine << sg.GLOW_SHIFT if magic else 0))
         elif name in HANDS:
-            special = which(bytes(item))
-            if special in sg.BLADE_COLOURS:
-                gear[HANDS[name]] = (kind, material, special, glow)
+            named = special(bytes(item))
+            if named in sg.BLADE_COLOURS:
+                gear[HANDS[name]] = (kind, material, named, shine)
             elif magic:
-                gear[HANDS[name]] = (kind, material, sg.MAGIC, glow)  # (its edge glints: spritegear.GLOWS)
+                gear[HANDS[name]] = (kind, material, sg.MAGIC, shine)  # (its edge glints: spritegear.GLOWS)
             else:
                 gear[HANDS[name]] = (kind, material)
     return gear, tuple(sorted(armour))
@@ -470,9 +525,7 @@ class Dresser:
                 self.items = collections.ChainMap(own, self.pics.chunks)
             except (OSError, GffError, ValueError, struct.error):
                 pass
-        self.places: Dict[int, Tuple[int, int, int]] = {}  # picture: (index entry, offset, length)
-        self.rooms: Dict[int, int] = {}  # picture: the bytes free from its offset in the copy (gff.rooms)
-        self._stamp: Optional[Tuple[int, int]] = None  # the copy as the Loader last saw it
+        self.copy = gff.CopyIndex(copy_file) if copy_file else None  # (its pictures' places and room)
         self.shown: Dict[int, tuple] = {}  # object: the outfit its pictures in the copy show
         self.request_redraw: Optional[Callable[[], None]] = None  # has the view drawn again (DSCLOG)
         self._redraw_at: Optional[float] = None  # (once pictures loaded anew are in)
@@ -484,8 +537,8 @@ class Dresser:
     def for_game(cls, gd: GameData, game_dir: Optional[str], copy_file: Optional[str] = None) -> Optional["Dresser"]:
         """A Dresser from the game's own files (the objects and the palette), or None."""
         from .gff import GffError, read_gff
-        objects = art._find(game_dir, "SEGOBJEX.GFF") if game_dir else None
-        gpl = art._find(game_dir, "GPLDATA.GFF") if game_dir else None
+        objects = find_file(game_dir, "SEGOBJEX.GFF") if game_dir else None
+        gpl = find_file(game_dir, "GPLDATA.GFF") if game_dir else None
         if not objects or not gpl:
             return None
         try:
@@ -498,66 +551,27 @@ class Dresser:
     def _check_copy(self) -> bool:
         """The copy's index read (again, if the Loader has written it anew since: then what it
         shows is plain). Whether there is a copy to dress."""
-        import os
-        from .gff import GffError, index_places, rooms
-        if not self.copy_file:
+        if self.copy is None:
             return False
-        try:
-            st = os.stat(self.copy_file)
-        except OSError:
-            return False
-        stamp = (st.st_mtime_ns, st.st_size)
-        if stamp != self._stamp:
-            try:
-                with open(self.copy_file, "rb") as f:
-                    data = f.read()
-                self.places = index_places(data, "BMP ")
-                self.rooms = rooms(data, "BMP ")
-            except (OSError, GffError):
-                return False
-            self._stamp = stamp
+        ok, data = self.copy.refresh()
+        if data is not None:
             self.shown = {}
-        return True
+        return ok
+
+    def _room(self, picture: int) -> int:
+        """The bytes the copy has for PICTURE in place (gff.rooms)."""
+        return self.copy.rooms.get((BMP, picture), 0)
 
     def _write(self, pictures: Dict[int, bytes]) -> bool:
         """PICTURES ({number: chunk}) into the copy, each where its plain one is, its length in the
         file's index. False (nothing written) if one has no place or no room there: the room the
-        copy has after it (ROOMS), whatever Pictures reckons (the copy may have been written with
-        the other LOOKS, the switch changed and the Loader connected again since)."""
-        import os
-        for picture, chunk in pictures.items():
-            place = self.places.get(picture)
-            if place is None or len(chunk) > self.rooms.get(picture, 0):
-                return False
-        try:
-            with open(self.copy_file, "r+b") as f:
-                for picture, chunk in pictures.items():
-                    entry, offset, length = self.places[picture]
-                    f.seek(offset)
-                    f.write(chunk)
-                    f.seek(entry + 4)
-                    f.write(struct.pack("<I", len(chunk)))
-                    self.places[picture] = (entry, offset, len(chunk))
-            st = os.stat(self.copy_file)
-            self._stamp = (st.st_mtime_ns, st.st_size)
-        except OSError:
-            return False  # (tried again at the next update)
-        return True
+        copy has after it, whatever Pictures reckons (the copy may have been written with the other
+        LOOKS, the switch changed and the Loader connected again since)."""
+        return self.copy.write({(BMP, p): chunk for p, chunk in pictures.items()})
 
     def _same_in_copy(self, pictures: Dict[int, bytes]) -> bool:
         """Whether the copy already holds each of PICTURES ({number: chunk}) as it is."""
-        try:
-            with open(self.copy_file, "rb") as f:
-                for picture, chunk in pictures.items():
-                    place = self.places.get(picture)
-                    if place is None or place[2] != len(chunk):
-                        return False
-                    f.seek(place[1])
-                    if f.read(len(chunk)) != chunk:
-                        return False
-        except (OSError, TypeError):
-            return False
-        return bool(pictures)
+        return self.copy.holds({(BMP, p): chunk for p, chunk in pictures.items()})
 
     def _unload(self, pictures) -> None:
         """PICTURES taken out of the game's table of those it has loaded: it loads them anew."""
@@ -675,6 +689,24 @@ class Dresser:
                 out.setdefault(obj, (member, obj))
         return out
 
+    def small_pictures(self) -> List[int]:
+        """Each party member's (0-3) walking picture as the copy shows it dressed, 0 for one not
+        dressed yet: DSCLOG's SMALL_PICS, whose frame 0 the game draws as the member's small figure
+        (the inventory's party column; else the plain frame it read once at start-up)."""
+        out = [0] * game.PARTY_SIZE
+        for obj, (member, _) in self.objects().items():
+            if obj in self.shown and member < game.PARTY_SIZE:
+                out[member] = picture_ids(obj)[0]
+        return out
+
+    def write_small(self, tsr_hdr: int, creating: bool = False) -> None:
+        """SMALL_PICTURES written to DSCLOG's SMALL_PICS where they changed (all 0 while a character is
+        being made: the creation screen's figure is creationfigure's)."""
+        want = struct.pack("<%dH" % game.PARTY_SIZE,
+                           *([0] * game.PARTY_SIZE if creating else self.small_pictures()))
+        if self.gd.guest.read(tsr_hdr + TSR_SMALL_PICS, len(want)) != want:
+            self.gd.guest.write(tsr_hdr + TSR_SMALL_PICS, want)
+
     def _point(self, member: int, figure: int, target: int, reload: bool = False) -> bool:
         """MEMBER's things on the map drawn with TARGET's pictures (their FIGURE's object's, or
         their place's spare) where they name another of the party's, or the game's own picture of
@@ -732,7 +764,11 @@ class Dresser:
             outfit = worn(self.gd, member, self.items) if on else ({}, ())
             model = self.pics.model(figure)
             stage = greyhair.stage_of(self.gd, member) if on else 0
-            key = (model, figure, repr(sorted(outfit[0].items())), outfit[1], stage)
+            role = None
+            if on and self.pics.supports_outfits(figure, model):
+                layers = figure if figure in classoutfits.HALF_ELF_SOURCES else model
+                role = classoutfits.for_sheet(self.gd.sheet(member), layers)
+            key = (model, figure, repr(sorted(outfit[0].items())), outfit[1], stage, role)
             fresh = self.shown.get(obj) != key
             if fresh:
                 built = self._built.get(obj)
@@ -742,10 +778,10 @@ class Dresser:
                     pictures = {}
                     for combat, picture in zip((False, True), picture_ids(obj)):
                         # (the room the copy has, which Pictures' reckoning may overstate: _write)
-                        room = min(self.pics.room(obj, combat), self.rooms.get(picture, 0))
-                        chunk = self.pics.build(obj, combat, outfit[0], outfit[1], model, figure, stage)
+                        room = min(self.pics.room(obj, combat), self._room(picture))
+                        chunk = self.pics.build(obj, combat, outfit[0], outfit[1], model, figure, stage, role)
                         if len(chunk) > room:  # (more than there is room for: plain)
-                            chunk = self.pics.build(obj, combat, {}, (), model, figure, stage)
+                            chunk = self.pics.build(obj, combat, {}, (), model, figure, stage, role)
                         if len(chunk) > room:
                             chunk = self.pics.build(obj, combat, {}, (), model, figure)
                         pictures[picture] = chunk
@@ -760,7 +796,7 @@ class Dresser:
                 # (a new slot for any the store has no cell for: room for it? On the first dressing
                 # too: after a reconnect it took up to 8 new slots each time, unchecked)
                 left = [p for p in pictures if p not in self._in_store(pictures, dry=True)]
-                if left and not self._room_for(sum(self.rooms.get(p, 0) for p in left), len(left)):
+                if left and not self._room_for(sum(self._room(p) for p in left), len(left)):
                     continue  # (no room to load it anew: left as it is, tried again: STORE_SIZE)
                 if not self._write(pictures):
                     continue

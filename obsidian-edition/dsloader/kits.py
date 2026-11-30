@@ -7,7 +7,8 @@ that number, 0 for none (the rule off, more than one class, none chosen).
 import struct
 from typing import List, Optional, Tuple
 
-from .game import FOG_SPELL, FRIENDS_SPELL, HARM_SPELL, HEAL_SPELL, NEW_SPELLS, REFLECT_SPELL, SPOOK_SPELL, WATER_LIFE_SPELL
+from . import game
+from .game import HARM_SPELL, HEAL_SPELL, WATER_LIFE_SPELL
 from .kitpages import KIT_IDS, KITS
 
 RAVAGER, SENTINEL, STALKER = KIT_IDS["Ravager"], KIT_IDS["Sentinel"], KIT_IDS["Stalker"]
@@ -22,7 +23,14 @@ WIZARD, PRIEST = 1, 2  # (the kinds of magic, as game.MAGIC_KINDS has their bits
 # slots (by thief level) to 13th, its 4th-level slot at 13th (SHINOBI_FOURTH); a Justifier's one
 # 1st-level slot from 10th level
 SEEKER_SLOTS = ((1, 0, 0, 0), (2, 0, 0, 0), (2, 1, 0, 0), (2, 2, 0, 0), (2, 2, 1, 0), (3, 2, 1, 0), (3, 2, 2, 0),
-                (3, 3, 2, 1))
+                (3, 3, 2, 1), (3, 3, 3, 1), (4, 4, 3, 1), (4, 4, 3, 2))  # (14th-16th+: the owner's Table 51,
+# 2026-11-26; DSCLOG's and DSCLOG2's seeker_slots the same)
+# a Justifier's priest slots at spell levels 1 to 3, by level from 10 to 16 and up (the owner's Table 46,
+# 2026-11-26: 10th's one slot as before; DSCLOG's and DSCLOG2's justifier_slots the same)
+JUSTIFIER_SLOTS = ((1, 0, 0), (2, 0, 0), (2, 1, 0), (2, 2, 0), (2, 2, 1), (2, 2, 2), (3, 2, 2))
+# the most a ranger's casting level reaches (AD&D's 9, a ranger's from 16th), a Seeker's (and a Shinobi's,
+# by the Seeker's table) 11 and a Justifier's 7: the owner's tables' 16th+ rows (DSCLOG2's RANGER_MOST)
+RANGER_CAST_MOST, SEEKER_CAST_MOST, JUSTIFIER_CAST_MOST = 9, 11, 7
 SHINOBI_FOURTH = 13
 SEEKER_FIRST, JUSTIFIER_FIRST = 6, 10
 MIND_BENDER, KINETICIST = KIT_IDS["Mind Bender"], KIT_IDS["Kineticist"]
@@ -57,20 +65,20 @@ METAL, LEATHER, NO_MATERIAL_BIT = 4, 5, 0x40
 # a Lifebinder's weapon kinds (specialize.KINDS' numbers): club, mace, quarterstaff, sling, staff sling
 BLUNT = frozenset((1, 4, 8, 14, 15))
 # a Shinobi's: dagger, short sword, quarterstaff, chatkcha, bow, sling, staff sling
-SHINOBI_KINDS = frozenset((2, 3, 8, 12, 13, 14, 15))
+SHINOBI_KINDS = frozenset((2, 3, 8, 12, 13, 14, 15, 21))
 SHINOBI = KIT_IDS["Shinobi"]
 BOW = 13  # (the bow's weapon kind: every ranger's expertise but a Seeker's, whose sphere decides)
 # an Elementalist's second sphere: the low three bits of the sheet's byte SPHERE2, 0 none, else the
 # sphere (0 air, 1 earth, 2 fire, 3 water) + 1 (DSCLOG's SPHERE2; the bits above it are the new spells
 # known, game.NEW_KNOWN)
-SPHERE2, SPHERE2_MASK = 0x45, 0x07
+SPHERE2, SPHERE2_MASK = 0x45, 0x07  # (the sequel's +3Fh: ravlog's layout)
 # a Battle Mage's weapon specs to choose from (DSCLOG's KIT_BM_KINDS): the one-handed melee ones, not
 # thrown: long sword, club, dagger, short sword, mace, axe, pick
 BATTLE_MAGE_KINDS = frozenset((0, 1, 2, 3, 4, 5, 7))
 # a Crusader's and a Mind Warrior's one weapon spec of expertise (DSCLOG's SPEC_OF_SHEET): any
 # melee one its class lets it use (not the chatkcha, bow, sling or staff sling: kinds 12-15)
 WAR_KIT_EXPERT = (CRUSADER, MIND_WARRIOR)
-MELEE_KINDS = frozenset(range(12))
+MELEE_KINDS = frozenset(range(12)) | frozenset(range(16, 20))  # (and Wake of the Ravager's four)
 # ... and a thri-kreen Mind Warrior's the chatkcha as well (DSCLOG's KIT_KREEN_KINDS)
 KREEN_WARRIOR_KINDS = frozenset((12,))
 # a Poisoner's weapon specs to choose from (DSCLOG's KIT_POISON_KINDS): the dagger and short sword
@@ -80,12 +88,18 @@ SWASHBUCKLER_KINDS = frozenset((0, 2, 3))
 # the Shinobi's wizard spells (DSCLOG's SHINOBI_SPELLS): (spell, spell level). It learns one at each
 # level up from thief level SHINOBI_FIRST, and its own from scrolls once read (read languages); it casts at its thief level less 5.
 # Fogbolt, Reflected Image, Spook and Friends, new spells, only with the new spells on (their known bits: NS_KNOWS)
-SHINOBI_SPELLS = ((6, 1), (2, 1), (9, 1), (4, 1), (11, 1), (FOG_SPELL, 1),  # Gaze Reflection, Charm Person, Shield, Color Spray, Wall of Fog, Fogbolt
-                  (REFLECT_SPELL, 1), (SPOOK_SPELL, 1), (FRIENDS_SPELL, 1),  # Reflected Image, Spook, Friends
+SHINOBI_SPELLS = ((6, 1), (2, 1), (9, 1), (4, 1), (11, 1), (game.FOG_SPELL, 1),  # Gaze Reflection, Charm Person, Shield, Color Spray, Wall of Fog, Fogbolt
+                  (game.REFLECT_SPELL, 1), (game.SPOOK_SPELL, 1), (game.FRIENDS_SPELL, 1),  # Reflected Image, Spook, Friends
                   (17, 2), (19, 2), (12, 2), (13, 2), (15, 2),  # Invisibility, Mirror Image, Blur, Detect Invisibility, Fog Cloud
                   (25, 3), (29, 3), (36, 3), (30, 3),  # Blink, Haste, Protection from Normal Missiles, Hold Person
                   (46, 4), (51, 4), (41, 4))  # Improved Invisibility, Solid Fog, Confusion
 SHINOBI_FIRST, WIZARD_LAST = 6, 68  # (wizard spells are 0 to WIZARD_LAST)
+# ... as Wake of the Ravager numbers them (DSCLOG2's SH_SPELLS: the same spells by name, ravtransfer.spell_map;
+# the new ones ravspells' 322-325), its wizard spells 0-72h, the new ones only with their rule on
+RAV_SHINOBI_SPELLS = ((6, 1), (2, 1), (9, 1), (4, 1), (11, 1), (322, 1), (323, 1), (324, 1), (325, 1),
+                      (17, 2), (19, 2), (12, 2), (13, 2), (15, 2), (25, 3), (29, 3), (35, 3), (30, 3),
+                      (44, 4), (50, 4), (40, 4))
+RAV_NEW_SPELLS = frozenset(range(320, 326))
 RANGER_CLASSES = range(13, 17)
 # the charms (DSCLOG's KIT_CHARMS): Charm Person, Charm Monster, Domination, Charm Person or
 # Mammal, and the psionic Domination and Mass Domination
@@ -93,8 +107,9 @@ CHARMS = (2, 40, 61, 82, 158, 159)
 SPELL_LAST = 137  # (the wizards' and priests' spells: 0 to this; psionic powers and monsters' after)
 FIRE, COLD = 0x02, 0x04  # (a spell record's +1Ah: what it is, as the game's Resist Fire and Resist Cold read it)
 WANDERER_GUARDS = FIRE | COLD  # (a Wanderer halves a spell all fire or cold: DSCLOG's WANDER_DMG)
-# a Ravager's base AC by level, 1-10, the highest the game goes (DSCLOG's RAVAGER_AC)
-RAVAGER_AC = (7, 7, 6, 6, 5, 5, 4, 4, 3, 3)
+# a Ravager's base AC by level (DSCLOG's and DSCLOG2's RAVAGER_AC)
+RAVAGER_AC = (7, 7, 6, 6, 5, 5, 4, 4, 3, 3, 2, 2, 1, 1, 0)  # (to 15th, then 0: past 10th only Wake of the
+# Ravager reaches, the owner's 2026-11-26; SL's DSCLOG keeps the first ten, its cap stopping a fighter at 10th)
 # the multiclass kits (kitpages.MULTI)
 BATTLE_DANCER, SHADOWBLADE, SCOUT = KIT_IDS["Battle Dancer"], KIT_IDS["Shadowblade"], KIT_IDS["Military Scout"]
 AVENGER, RESCUER = KIT_IDS["Wilderness Avenger"], KIT_IDS["Rescuer"]
@@ -160,25 +175,64 @@ def extra(kid: int, dance: int = 0) -> int:
     return int(kid == AVENGER)
 
 
-# The game's own party (defaultparty.py), three of them given features of their own (not kits;
-# none is something no kit gives): the kit byte's OWN_BIT (KIT_BYTE: bits 0-5 the
-# classes' kits, 7 Friends known), set by the Loader as a new game starts; which feature by the
-# race (DSCLOG's OWN_RACE_B). Gerakis (a half-giant) Wild Fighting (wild.py); K'ratchek (a
-# thri-kreen) a Wasteland Seer's casting and PSP (SKY_LEVEL, PSI_KIT; her chatkcha's
-# 2/1, OWN_THROWS, is every thri-kreen's, so not listed as hers); Cilla (an elf) the Elven Shadow-walker's hiding, never halved in daylight (stealth.py).
+# The games' own parties (defaultparty.py), given features of their own (not kits; none is
+# something no kit gives): the kit byte's OWN_BIT (KIT_BYTE: bits 0-5 the classes' kits, 7 Friends
+# known), set by the Loader; which feature by the race (DSCLOG's OWN_RACE_B), and the classes where a
+# race has two. Shattered Lands': Gerakis (a half-giant) Wild Fighting (wild.py); K'ratchek (a
+# thri-kreen with a psionicist class) a Wasteland Seer's casting and PSP (SKY_LEVEL, PSI_KIT; her
+# chatkcha's 2/1, OWN_THROWS, is every thri-kreen's, so not listed as hers); Cilla (an elf with a
+# druid class) the Elven Shadow-walker's hiding, never halved in daylight (stealth.py). Wake of the
+# Ravager's (the owner's choices, 2026-11-26): Gerakis Wild Fighting as before; Thy'rokh (a thri-kreen
+# with no psionicist class) a Grove Warden's AC by his druid level (OWN_WARDEN, DSCLOG2's KIT_AC);
+# Ar'Anda (an elf with no druid class) the Shadow-walker's hiding and casting in light armour
+# (OWN_LIGHT_CAST, DSCLOG2's CAST_ARMOUR); Terrannus (a human) a Crusader with the kit's full cost, so
+# no feature of his own (his kit byte has OWN_BIT all the same, the Loader's mark that it made him ready).
 OWN_BIT, KIT_OPEN = 0x40, 0xFF
 HALF_GIANT, ELF, THRI_KREEN = 5, 3, 8
 OWN_FEATURES = {HALF_GIANT: ("Wild Fighting",), THRI_KREEN: ("Open sky spells and psionics",),
                 ELF: ("Elven Shadow-walker",)}
+OWN_WARDEN = ("Grove Warden's AC",)  # (a thri-kreen with no psionicist class: Thy'rokh)
+OWN_LIGHT_CAST = ("Elven Shadow-walker", "Casting in light armour")  # (an elf with no druid class: Ar'Anda)
 CHATKCHA, OWN_THROWS_MORE = 12, 2  # (the chatkcha's weapon kind; one more throw a round, in halves)
 
 
 def own_race(sheet: bytes) -> int:
     """The race of SHEET if it is one of the game's own party given a feature of its own (OWN_BIT),
     else 0 (the kits rule is the caller's to weigh)."""
-    if len(sheet) <= 0x43 or sheet[0x43] == KIT_OPEN or not sheet[0x43] & OWN_BIT:
+    from . import game, kitpages
+    at = kitpages.KIT_BYTE
+    if len(sheet) <= at or game.kit_open(sheet) or not sheet[at] & OWN_BIT:
         return 0
-    return sheet[0x18] if sheet[0x18] in OWN_FEATURES else 0
+    return sheet[game.SHEET_RACE] if sheet[game.SHEET_RACE] in OWN_FEATURES else 0
+
+
+def _classes(sheet: bytes):
+    from . import game
+    return sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]
+
+
+def own_features(sheet: bytes) -> Tuple[str, ...]:
+    """The features of its own of one of the games' own party (OWN_FEATURES, by race and, for a
+    thri-kreen or an elf, classes), or ()."""
+    race = own_race(sheet)
+    if race == THRI_KREEN and 12 not in _classes(sheet):  # (no psionicist class: Thy'rokh)
+        return OWN_WARDEN
+    if race == ELF and not any(5 <= c <= 8 for c in _classes(sheet)):  # (no druid class: Ar'Anda)
+        return OWN_LIGHT_CAST
+    return OWN_FEATURES.get(race, ())
+
+
+def own_warden_level(sheet: bytes) -> int:
+    """The druid level a Grove Warden's AC goes by for Thy'rokh (OWN_WARDEN), else 0."""
+    from . import game
+    if own_features(sheet) != OWN_WARDEN:
+        return 0
+    return max((sheet[game.SHEET_LEVELS + p] for p, c in enumerate(_classes(sheet)) if 5 <= c <= 8), default=0)
+
+
+def own_light_cast(sheet: bytes) -> bool:
+    """Whether the character casts in light armour though a multiclass preserver (Ar'Anda)."""
+    return own_features(sheet) == OWN_LIGHT_CAST
 
 
 def wild_fighter(kids, race: int) -> bool:
@@ -285,7 +339,7 @@ def war_hit(sheet: bytes, kind: Optional[int], own_thac0: int, specialization: b
                 return kid, 0
         elif kind not in war_kinds(kid):
             return kid, 0
-        warrior = max(1, 21 - sheet[0x24 + place])
+        warrior = max(1, 21 - sheet[game.SHEET_LEVELS + place])
         return kid, max(0, own_thac0 - warrior)
     return 0, 0
 
@@ -304,10 +358,11 @@ def slots(kid: int, magic: int, level: int, spell_level: int, game_slots: int, a
     Shinobi's wizard slots the Seeker's by its thief level."""
     if (kid == BATTLE_MAGE and magic == WIZARD) or (kid == CRUSADER and magic == PRIEST):
         return max(0, game_slots - 1)
-    if kid == ELEMENTALIST and magic == PRIEST and not game_slots and level >= 2 * spell_level - 1 \
+    if kid == ELEMENTALIST and magic == PRIEST and not game_slots \
+            and level >= 2 * spell_level - 1 + (spell_level == 7) \
             and (spell_level < 6 or adnd):
-        return 1  # (its slots a level behind, but 1 at a spell level its own level reaches; a 6th-level
-        # one only with AD&D's tables, ADND: the game's own give a cleric none)
+        return 1  # (its slots a level behind, but 1 at a spell level its own level reaches, a 7th at 14th
+        # as a cleric's; a 6th-level one only with AD&D's tables, ADND: the game's own give a cleric none)
     if kid == SHINOBI and magic == WIZARD:
         kid = SEEKER
     elif kid in (SEEKER, JUSTIFIER) and magic != PRIEST:
@@ -316,7 +371,9 @@ def slots(kid: int, magic: int, level: int, spell_level: int, game_slots: int, a
         if not 1 <= spell_level <= 4:
             return 0
         if kid == JUSTIFIER:
-            return int(level >= JUSTIFIER_FIRST and spell_level == 1)
+            if level < JUSTIFIER_FIRST or spell_level > 3:
+                return 0
+            return JUSTIFIER_SLOTS[min(level - JUSTIFIER_FIRST, len(JUSTIFIER_SLOTS) - 1)][spell_level - 1]
         if level < SEEKER_FIRST:
             return 0
         return SEEKER_SLOTS[min(level, SEEKER_FIRST + len(SEEKER_SLOTS) - 1) - SEEKER_FIRST][spell_level - 1]
@@ -378,10 +435,16 @@ def ranger_cast_drop(kid: int) -> int:
     return {SEEKER: 5, JUSTIFIER: 9}.get(kid, 7)
 
 
+def ranger_cast_most(kid: int) -> int:
+    """The most a ranger's casting level reaches (DSCLOG2's RANGER_MOST): AD&D's 9, a Seeker's 11, a
+    Justifier's 7 (the owner's tables' last rows)."""
+    return {SEEKER: SEEKER_CAST_MOST, JUSTIFIER: JUSTIFIER_CAST_MOST}.get(kid, RANGER_CAST_MOST)
+
+
 def shinobi_cast(level: int) -> int:
     """The level a Shinobi of thief level LEVEL casts its wizard spells at (DSCLOG's SHINOBI_CAST):
-    5 less, 1st at 6th level."""
-    return max(0, level - (SHINOBI_FIRST - 1))
+    5 less, 1st at 6th level, no more than the Seeker's table's 11 (SEEKER_CAST_MOST: 16th and up)."""
+    return min(SEEKER_CAST_MOST, max(0, level - (SHINOBI_FIRST - 1)))
 
 
 def spook_penalty(preserver_level: int, shinobi_thief_level: int = 0) -> int:
@@ -399,7 +462,7 @@ def cast_level(kid: int, spell: int, level: int, thief_level: int) -> int:
     (81B16h: the spell levels it may cast, half that rounded up; Dispel Magic) has it with
     PROBE_CAST_LEVEL, and the level a spell's duration and damage take (5E25Ch) with
     PROBE_SPELL_LEVEL."""
-    if kid == SHINOBI and (spell <= WIZARD_LAST or spell in NEW_SPELLS):
+    if kid == SHINOBI and (spell <= WIZARD_LAST or spell in game.NEW_SPELLS):
         return max(level, shinobi_cast(thief_level))
     return level
 
@@ -432,17 +495,26 @@ def spell_class_level(kid: int, cls: int, level: int, ranger_rule: bool) -> int:
     """The level of class CLS (LEVEL) that a spell's duration and damage count (the game's routine
     at 5E25Ch, which takes the best of the caster's classes that cast the spell), with
     PROBE_RANGER_LEVEL's: a ranger's whole in the game, 7 less with the rule (RANGER_RULE), a
-    Seeker's 5 less and a Justifier's 9 (ranger_cast_drop) whatever the rule; no less than 0."""
+    Seeker's 5 less and a Justifier's 9 (ranger_cast_drop) whatever the rule; no less than 0, no more
+    than ranger_cast_most (only Wake of the Ravager's levels reach it)."""
     if cls not in RANGER_CLASSES:
         return level
-    drop = ranger_cast_drop(kid) if kid in (SEEKER, JUSTIFIER) or ranger_rule else 0
-    return max(0, level - drop)
+    if kid not in (SEEKER, JUSTIFIER) and not ranger_rule:
+        return level
+    return min(ranger_cast_most(kid), max(0, level - ranger_cast_drop(kid)))
 
 
 def hit_die(kid: int, sides: int) -> int:
     """A level's hit die, SIDES the class's (PROBE_HIT_DIE, PROBE_CR_DIE): a Battle Mage's a d6,
     an Arcanist's a d3."""
     return {BATTLE_MAGE: 6, ARCANIST: 3}.get(kid, sides)
+
+
+def hit_gain(kid: int, gain: int) -> int:
+    """A level's hit points past its class's dice (a preserver's 1 a level from 11th), GAIN the class's
+    (Wake of the Ravager's KIT_HIT_GAIN; the owner's choice, 2026-11-26): a Battle Mage's 2, an
+    Arcanist's 1. Shattered Lands' 11th, a preserver's last there, gives the preserver's 1 (not yet the kits')."""
+    return {BATTLE_MAGE: 2, ARCANIST: 1}.get(kid, gain)
 
 
 MIND_PSP = 5  # (a Mind Warrior's PSP a fifth fewer; a tenth up to 2.17)
@@ -465,14 +537,22 @@ def shinobi_pick_level(level: int) -> int:
     return min((shinobi_cast(level) + 1) // 2, 4 if level >= SHINOBI_FOURTH else 3)
 
 
+def rav_pick_top(known, most: int, new_spells: bool = True) -> int:
+    """The highest spell level, MOST or lower, with one of a Shinobi's spells it doesn't know (KNOWN(spell)
+    true) in Wake of the Ravager (RAV_SHINOBI_SPELLS; the new ones only with game.NEW_SPELLS), 0 if none: the
+    page CHOOSE A SPELL looks for (DSCLOG2's SH_TOP)."""
+    return max((lvl for spell, lvl in RAV_SHINOBI_SPELLS if lvl <= most and not known(spell)
+                and (new_spells or spell not in RAV_NEW_SPELLS)), default=0)
+
+
 def pick_list(kid: int, known, most: int, new_spells: bool = True):
     """The spells a character of kit KID may pick at a level up, for a Shinobi (PROBE_PICK_LIST):
     its own up to spell level MOST that it doesn't know (KNOWN(spell) true), Fogbolt only with the
-    new spells on (NEW_SPELLS); None for others (the game's list)."""
+    new spells on (game.NEW_SPELLS); None for others (the game's list)."""
     if kid != SHINOBI:
         return None
     return [spell for spell, lvl in SHINOBI_SPELLS
-            if lvl <= most and not known(spell) and (new_spells or spell not in NEW_SPELLS)]
+            if lvl <= most and not known(spell) and (new_spells or spell not in game.NEW_SPELLS)]
 
 
 def move(kid: int) -> int:
@@ -530,12 +610,13 @@ def ghetto_to_hit(kid: int, kind: Optional[int]) -> int:
 SCOUT_MISSILE_KINDS = frozenset((BOW, BOW + 1, BOW + 2))  # (the bow, sling and staff sling)
 
 
-SPELL_ARROW_LEVELS = (5, 9)  # a Spellarcher's preserver levels for its spell arrows' +1 and +2
+SPELL_ARROW_LEVELS = (5, 9, 13)  # a Spellarcher's preserver levels for its spell arrows' +1, +2 and +3
+# (+3 for Wake of the Ravager's higher levels: the owner's 2026-11-26)
 
 
 def arrow_plus(kid: int, plus: int, spell_arrow: bool = False, preserver_level: int = 0) -> int:
     """An arrow's plus as a character of kit KID shoots it from a bow (PROBE_ARROW): a Spellarcher's
-    spell arrows (SPELL_ARROW) +1 from its 5th preserver level and +2 from its 9th (a cursed one's
+    spell arrows (SPELL_ARROW) +1 from its 5th preserver level, +2 from its 9th and +3 from its 13th (a cursed one's
     minus counted as none), so they hurt what only magic weapons hurt; any other arrow as it is.
     Anyone not in the party shoots them as a Spellarcher, its highest level for PRESERVER_LEVEL
     (spellarrows.archer_level)."""

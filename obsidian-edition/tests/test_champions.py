@@ -48,7 +48,7 @@ class ObjectTests(unittest.TestCase):
                                    champions.SCALE_ARM, champions.SCALE_LEGS, champions.SLING_TYPE,
                                    champions.LEATHER_ARM, champions.LEATHER_LEGS, champions.LEATHER_HELM,
                                    champions.LEATHER_CHEST, champions.BOW_TYPE, champions.ARROWS_TYPE,
-                                   champions.LONG_SWORD_TYPE, champions.STAFF_SLING_TYPE)]
+                                   champions.LONG_SWORD_TYPE, game.STAFF_SLING_TYPE)]
         self.chunks = {("RDFF", 900): person(900, b"Merchant", items=stock)}
         for obj, base in champions.BASES.items():
             self.chunks[("RDFF", base)] = person(base, b"Kind %d" % base, items=[item(18)])
@@ -77,8 +77,12 @@ class ObjectTests(unittest.TestCase):
             recs = dataitems.records(out[("RDFF", obj)])[0]
             self.assertEqual(recs[0].data[game.CREATURE_ABILITIES + 1], dex)
             self.assertEqual(recs[1].data[game.SHEET_ABILITIES + 1], dex)
-        gythka, = dataitems.items_of(out[("RDFF", champions.TOHR_KREEN)])
+        gythka, *chitin = dataitems.items_of(out[("RDFF", champions.TOHR_KREEN)])
         self.assertEqual((gythka[game.ITEM_PLUS], struct.unpack_from("<H", gythka, game.ITEM_NAME)[0]), (1, 0x148))
+        # (and the Chitinward it wears, the lesser set: +1, 10,000 / 6,000 / 6,000, the user's)
+        self.assertEqual([(struct.unpack_from("<H", r, game.ITEM_TYPE)[0], r[game.ITEM_PLUS],
+                           struct.unpack_from("<H", r, 6)[0]) for r in chitin],
+                         [(game.KREEN_CHEST_TYPE, 1, 10000), (game.KREEN_ARMS_TYPE, 1, 6000), (game.KREEN_LEGS_TYPE, 1, 6000)])
         self.assertEqual(struct.unpack_from("<H", out[("OJFF", champions.BODY)], kalzith.OJFF_PICTURE)[0], champions.BODY)
         self.assertIn(("BMP ", champions.BODY), out)
         body = out[("RDFF", champions.BODY)]
@@ -107,7 +111,8 @@ class ObjectTests(unittest.TestCase):
             self.assertEqual(rec[at:at + 2], want[at:at + 2])
         self.assertEqual(10 - rec[game.ITEM_PLUS], 6)
         self.assertIn((game.BRACERS_TYPE, champions.ARM), champions.SLOTS[champions.DEFILER])
-        self.assertEqual({slot for _, slot in champions.SLOTS[champions.DEFILER]}, {champions.RIGHT, champions.ARM})
+        self.assertEqual({slot for _, slot in champions.SLOTS[champions.DEFILER]},
+                         {champions.RIGHT, champions.MISSILE, champions.ARM})  # (no armour; the Darts +1)
 
     def test_dex_22(self):
         """The Tohr-kreen's, the halfling's and the elf's DEX is 22, in the creature record and the
@@ -124,6 +129,18 @@ class ObjectTests(unittest.TestCase):
                  for r in dataitems.items_of(champions.object_chunks(self.chunks)[("RDFF", champions.HALFLING)])]
         self.assertIn(game.STAFF_SLING_TYPE, kinds)
         self.assertNotIn(champions.SLING_TYPE, kinds)
+
+    def test_defiler_darts(self):
+        """The defiler's missile weapon is Wake of the Ravager's Darts +1 (the user's, 2026-11-24), its own
+        shining picture, beside its bone dagger."""
+        from dsloader import icons
+        items = dataitems.items_of(champions.object_chunks(self.chunks)[("RDFF", champions.DEFILER)])
+        darts, = [r for r in items if struct.unpack_from("<H", r, game.ITEM_TYPE)[0] == game.DARTS_TYPE]
+        self.assertEqual(darts[game.ITEM_PLUS], 1)
+        self.assertEqual(icons.which(darts), "Darts +1")
+        self.assertEqual(struct.unpack_from("<H", darts, 0)[0], icons.PICTURES["Darts +1"])
+        self.assertIn((game.DARTS_TYPE, champions.MISSILE), champions.SLOTS[champions.DEFILER])
+        self.assertIn(game.BONE_DAGGER_TYPE, [struct.unpack_from("<H", r, game.ITEM_TYPE)[0] for r in items])
 
     def test_elf_chill_arrows(self):
         """The elf's arrows are 24 Chill Arrows, made as a Spellarcher's (spellarrows.arrows_item)."""
@@ -159,7 +176,7 @@ class GearTests(unittest.TestCase):
         self.ring = ring
         self.log = test_ring.arena()
         self.m, self.gd = self.log.guest.mem, self.log.game
-        struct.pack_into("<H", self.m, test_ring.DS * 16 + ring.REGION, champions.ARENA)
+        struct.pack_into("<H", self.m, test_ring.DS * 16 + game.REGION, champions.ARENA)
         self.creature = 5
         base = game.far_pointer(self.gd.guest, self.gd.ds, game.CREATURES_PTR) + self.creature * game.CREATURE_SIZE
         self.base = base
@@ -244,7 +261,7 @@ class GearTests(unittest.TestCase):
     def test_elsewhere(self):
         import test_ring
         self.make(champions.MUL, [game.BONE_AXE_TYPE])
-        struct.pack_into("<H", self.m, test_ring.DS * 16 + self.ring.REGION, 0x29)
+        struct.pack_into("<H", self.m, test_ring.DS * 16 + game.REGION, 0x29)
         champions.Gear().watch(self.gd)
         self.assertEqual(self.lists()[2], [(game.BONE_AXE_TYPE, 14)])
 

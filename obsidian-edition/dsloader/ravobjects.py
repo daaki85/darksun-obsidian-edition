@@ -1,0 +1,239 @@
+"""Wake of the Ravager's objects mended (OBJEX.GFF's): the game's own slips in its objects, each a function from
+the file's chunks to the chunks it changes or adds, none where there is nothing to do. ravager.objects_fixed
+runs OBJECT_MENDS with the rest of the objects' changes (weights, the mod's types, the new items...).
+"""
+
+import struct
+from typing import Callable, Tuple
+
+from . import game, gff
+from .ravager import CREATURE_SIZE, creature_field
+
+# Xarax's potion of free action (the walkthrough's bugs, 2026-11-28): his potions (GPL 229) are the sequel's
+# objects 31900-31930, but the one of free action, 31922, was never made: its 24,000 was paid and nothing
+# came (the give and the create of a missing object do nothing). Made as the potion beside it, Cure Serious
+# Wounds (31921: the same type, picture and price class), with Free Action's power (175, as the item's +2 and
+# +10h have it: the spell + 1, the fruit's, 31971) and the Cloak of Bravery potion's value (31920's +6).
+FREE_ACTION_POTION, POTION_TEMPLATE, BRAVERY_POTION = 31922, 31921, 31920
+FREE_ACTION_POWER = 175 + 1  # (Free Action, DATA 175: the item's power the spell + 1)
+FREE_ACTION_POTION_FIX = "free_action_potion"
+
+
+def free_action_potion(chunks: gff.Chunks) -> gff.Chunks:
+    """The potion of free action's OJFF and RDFF (FREE_ACTION_POTION) for OBJEX.GFF's CHUNKS, from the potion
+    beside it; none where the game has it already or its template isn't the GOG release's."""
+    from . import dataitems
+    if ("RDFF", FREE_ACTION_POTION) in chunks or ("OJFF", FREE_ACTION_POTION) in chunks:
+        return {}
+    try:
+        recs, tail = dataitems.records(chunks[("RDFF", POTION_TEMPLATE)])
+        value = dataitems.records(chunks[("RDFF", BRAVERY_POTION)])[0][0].data[6:8]
+        icon = chunks[("OJFF", POTION_TEMPLATE)]
+    except (KeyError, IndexError, ValueError, gff.GffError, struct.error):
+        return {}
+    item = bytearray(recs[0].data)
+    if len(item) < 0x16 or struct.unpack_from("<h", item, 0)[0] != -POTION_TEMPLATE:
+        return {}
+    struct.pack_into("<h", item, 0, -FREE_ACTION_POTION)
+    struct.pack_into("<H", item, 2, FREE_ACTION_POWER)
+    struct.pack_into("<H", item, 0x10, FREE_ACTION_POWER)
+    item[6:8] = value
+    rdff = dataitems.chunk([recs[0]._replace(number=0, data=bytes(item)), *recs[1:]], tail)
+    return {("RDFF", FREE_ACTION_POTION): rdff, ("OJFF", FREE_ACTION_POTION): icon}
+
+
+# The intellect devourers (objects named "Int.Devourer" or "Int. Devourer") get resistance class 17, theirs alone
+# (the game gave them 11 and 12, the Obsidian Golem's and a Scout's), for DSCLOG2's DV_HIT: the creature
+# record's +0Fh (ravlog.CREATURE_RESIST). The patch "devourer_class" makes the class's mask 0.
+DEVOURER_CLASS = 17
+DEVOURER_FIX = "devourers"
+DEVOURER_PREFIX = b"Int."  # (DSCLOG2's DV_NAME, which DV_IS compares: the start of both names the sequel gives
+# them, "Int.Devourer" and "Int. Devourer", and of no other creature's)
+
+
+def is_devourer(rec: bytes) -> bool:
+    """Whether REC (a creature record, the file's or the game's in memory) is an intellect devourer: by its
+    name, as DSCLOG2's DV_IS knows one."""
+    name_at = creature_field(game.CREATURE_NAME)
+    return len(rec) >= CREATURE_SIZE and rec[name_at:name_at + len(DEVOURER_PREFIX)] == DEVOURER_PREFIX
+
+
+def devourer_objects(chunks: gff.Chunks) -> gff.Chunks:
+    """The RDFF chunks of CHUNKS (OBJEX.GFF's) holding an intellect devourer, its creature record's resistance
+    class made DEVOURER_CLASS."""
+    from . import dataitems
+    out: gff.Chunks = {}
+    for (kind, obj), data in chunks.items():
+        if kind != "RDFF":
+            continue
+        try:
+            recs, tail = dataitems.records(data)
+        except (ValueError, struct.error):
+            continue
+        changed = False
+        for i, rec in enumerate(recs):
+            if len(rec.data) == CREATURE_SIZE and is_devourer(rec.data) and rec.data[0x0F] != DEVOURER_CLASS:
+                rec_data = bytearray(rec.data)
+                rec_data[0x0F] = DEVOURER_CLASS
+                recs[i] = rec._replace(data=bytes(rec_data))
+                changed = True
+        if changed:
+            out[(kind, obj)] = dataitems.chunk(recs, tail)
+    return out
+
+
+# The crystal rod (object 30046, name 174, a loot item of two people's: no power, no script uses it) has an item
+# record but no OJFF, so no picture: in a body's or the party's slots it looked like an empty cell (the
+# walkthrough's bugs, 2026-11-28). Given the Rod's picture (object 31201's OJFF, the sequel's rod of the same
+# look), its record as it is.
+CRYSTAL_ROD, ROD_PICTURE = 30046, 31201
+CRYSTAL_ROD_FIX = "crystal_rod_picture"
+
+
+def crystal_rod_picture(chunks: gff.Chunks) -> gff.Chunks:
+    """The crystal rod's OJFF (CRYSTAL_ROD) for OBJEX.GFF's CHUNKS, the rod's (ROD_PICTURE); none where it has one
+    or isn't the game's object."""
+    if ("OJFF", CRYSTAL_ROD) in chunks or ("RDFF", CRYSTAL_ROD) not in chunks or ("OJFF", ROD_PICTURE) not in chunks:
+        return {}
+    return {("OJFF", CRYSTAL_ROD): chunks[("OJFF", ROD_PICTURE)]}
+
+
+
+# Four of the sequel's magic items have an item record but no OJFF, so no picture, like the crystal rod: the
+# Metal Dagger +1 and +2 (objects 731, 745: Magnolia carries the +2), Darts +1 (732) and the Net +1 (735: Helmine
+# carries two). Their plain objects (707, 703, 708) have none either: none of the game's people or places hold
+# them. Each is given an OJFF of its own (a copy of a picture object of its kind, ITS_LOOK, with a new picture
+# number) and that picture (BMP), first a copy of the look's; ravicons then draws it as the item should look:
+# Shattered Lands' metal dagger with its shine (SWAPS), Darts +1 the look's own darts with their points and
+# flights in the green (ravicons.OWN: the sequel's drawing, as Shattered Lands' Darts +1), the net redrawn
+# (REDRAWN).
+PICTURELESS = {731: (3990, 631), 745: (3991, 648), 732: (3992, 790), 735: (3993, 790)}  # object: (picture, its look)
+PICTURELESS_FIX = "pictureless_items"
+
+
+def pictureless_items(chunks: gff.Chunks) -> gff.Chunks:
+    """OJFF and BMP chunks for OBJEX.GFF's (CHUNKS) magic items with no picture (PICTURELESS); none for one that
+    has a picture, isn't the game's object, or whose look is missing, or a picture number already taken."""
+    from . import icons
+    out: gff.Chunks = {}
+    for obj, (picture, look) in PICTURELESS.items():
+        if ("OJFF", obj) in chunks or ("RDFF", obj) not in chunks or ("OJFF", look) not in chunks \
+                or ("BMP ", picture) in chunks:
+            continue
+        ojff = bytearray(chunks[("OJFF", look)])
+        shown = struct.unpack_from("<H", ojff, icons.OJFF_ICON)[0]
+        if ("BMP ", shown) not in chunks:
+            continue
+        struct.pack_into("<H", ojff, icons.OJFF_ICON, picture)
+        out[("OJFF", obj)] = bytes(ojff)
+        out[("BMP ", picture)] = chunks[("BMP ", shown)]
+    return out
+
+
+# The Sorrows' bags (Under Tyr, RGN045.GFF's ETAB 69; the Sorrows walkthrough's "a bag that is neither a bag nor
+# money", 2026-11-29): three of the region's ceramic bags on the ground (at 51,215, 505,1030 and 522,1488) are object
+# 3229, the maze's "bag of money" for Kaldumeir's head (GPL 100's use-with on -3206; type 9, a plain thing, as
+# the puzzle needs), while the others of the look are 910, the 30-coin money bag (eleven in the region, one at
+# 60,208 beside the first). Picked up, they were a "Bag" that held nothing and paid nothing. In the Loader's copy
+# of the region they are 910, so each pays its 30 coins; the maze keeps its own 3229 (RGN03C).
+SORROWS, SORROWS_COPY, SORROWS_TABLE = "RGN045.GFF", "RGN0452.GFF", ("ETAB", 0x45)
+MAZE_BAG, COIN_BAG = 3229, 910
+SORROWS_BAGS_FIX = "sorrows_bags"
+
+
+def sorrows_bags(chunks: gff.Chunks) -> gff.Chunks:
+    """RGN045.GFF's entity table (CHUNKS, the region's) with the maze's bags on the ground made money bags; none
+    where there are none."""
+    table = chunks.get(SORROWS_TABLE)
+    if table is None or len(table) % 8:
+        return {}
+    out = bytearray(table)
+    for i, (x, y, height, flags, obj) in enumerate(struct.iter_unpack("<HHBBh", table)):
+        if obj == MAZE_BAG:
+            struct.pack_into("<h", out, i * 8 + 6, COIN_BAG)
+    return {SORROWS_TABLE: bytes(out)} if out != table else {}
+
+
+# The sequel's second Ioun Stone (30012; the user's, 2026-11-30: "one Ion Stone is identified as doing nothing.
+# Let's fix that"; then "Change it to be +1 wisdom"): its power 147h, movement, by its +0Eh word 0, so worn it
+# changed nothing; no one in the game had it. Made the AD&D incandescent blue sphere, WIS +1 (140h-145h: STR, DEX, CON, INT, WIS, CHA by +0Eh, as
+# the other stone's CON +1, 30013, 142h and 1), its power word at +2 and +10h both, its value the other's
+# (30,000: the two are one price in the Dungeon Master's Guide). ravgear places it (OWN's "ioun stone wis").
+IOUN_STONE, IOUN_TWIN = 30012, 30013
+IOUN_MOVE, IOUN_WIS, IOUN_VALUE = 0x147, 0x144, 30000
+IOUN_STONE_FIX = "ioun_stone"
+
+
+def ioun_record(item: bytes) -> bytes:
+    """The Ioun Stone's item record ITEM (IOUN_STONE's, 23 bytes) of WIS +1; ITEM itself if it isn't the GOG
+    release's (movement +0)."""
+    if len(item) < 0x12 or struct.unpack_from("<h", item, 0)[0] != -IOUN_STONE \
+            or struct.unpack_from("<hH", item, 0x0E) != (0, IOUN_MOVE):
+        return item
+    out = bytearray(item)
+    struct.pack_into("<H", out, 2, IOUN_WIS)
+    struct.pack_into("<H", out, 6, IOUN_VALUE)
+    struct.pack_into("<h", out, 0x0E, 1)
+    struct.pack_into("<H", out, 0x10, IOUN_WIS)
+    return bytes(out)
+
+
+def ioun_stone(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's (CHUNKS) Ioun Stone of movement +0 (IOUN_STONE's RDFF) made WIS +1 (ioun_record); none where
+    it isn't the game's."""
+    from . import dataitems
+    try:
+        recs, end = dataitems.records(chunks[("RDFF", IOUN_STONE)])
+    except (KeyError, ValueError, struct.error):
+        return {}
+    fixed = [r._replace(data=ioun_record(r.data)) if r.kind == dataitems.ITEM else r for r in recs]
+    if fixed == list(recs):
+        return {}
+    return {("RDFF", IOUN_STONE): dataitems.chunk(fixed, end)}
+
+
+# The sequel's items of a power of their own given names (ravager.RAV_NAMED; the user's, 2026-11-30)
+NAMES_FIX = "item_names"
+ITEM_NAME = 0x14
+
+
+def named(item: bytes) -> bytes:
+    """Item record ITEM with its object's name of RAV_NAMED (ravager.rav_name's number), else as it is."""
+    from .ravager import RAV_NAMED, rav_name
+    if len(item) < ITEM_NAME + 2:
+        return item
+    text = RAV_NAMED.get(-struct.unpack_from("<h", item, 0)[0])
+    if text is None:
+        return item
+    out = bytearray(item)
+    struct.pack_into("<H", out, ITEM_NAME, rav_name(text))
+    return bytes(out)
+
+
+def item_names(chunks: gff.Chunks) -> gff.Chunks:
+    """OBJEX.GFF's (CHUNKS) objects of RAV_NAMED with their names (named); none where they have them."""
+    from . import dataitems
+    from .ravager import RAV_NAMED
+    out: gff.Chunks = {}
+    for obj in RAV_NAMED:
+        try:
+            recs, end = dataitems.records(chunks[("RDFF", obj)])
+        except (KeyError, ValueError, struct.error):
+            continue
+        fixed = [r._replace(data=named(r.data)) if r.kind == dataitems.ITEM else r for r in recs]
+        if fixed != list(recs):
+            out[("RDFF", obj)] = dataitems.chunk(fixed, end)
+    return out
+
+
+# The regions' mends, by file: each (its name, as a SKIP takes it; the chunks it makes from the region's)
+REGION_MENDS = {SORROWS: ((SORROWS_BAGS_FIX, sorrows_bags),)}
+REGION_COPIES = {SORROWS: SORROWS_COPY}  # (the copies the mends alone need, beside ravfigures.REGIONS')
+
+# The game's objects mended, each (its name, as a SKIP takes it; the chunks it makes from OBJEX.GFF's, none where
+# there's nothing to do): Xarax's potion of free action, the intellect devourers' resistance class, the crystal
+# rod's picture, the four pictureless magic items', the Ioun Stone that did nothing, the named items' names
+OBJECT_MENDS: Tuple[Tuple[str, Callable[[gff.Chunks], gff.Chunks]], ...] = (
+    (FREE_ACTION_POTION_FIX, free_action_potion), (DEVOURER_FIX, devourer_objects),
+    (CRYSTAL_ROD_FIX, crystal_rod_picture), (PICTURELESS_FIX, pictureless_items),
+    (IOUN_STONE_FIX, ioun_stone), (NAMES_FIX, item_names))

@@ -38,8 +38,31 @@ def ranged_gff(types):
     return bytes(out + toc + b"trailing bytes the game's file has")
 
 
+CYCLED = set(range(1, 16)) | set(range(240, 249))
+
+
 class PictureTests(unittest.TestCase):
     ROWS = [[None, 1, 2, None], [None] * 4, [3] * 4, [None, None, None, 4]]
+
+    def test_drawn_magic_items_have_traveling_highlights(self):
+        groups = (
+            (icons.GREEN, ("Gutterknot", "Thornwall", "Ironbulwark", "Bracers of Defense", "Bracers of Defense AC 5")),
+            (icons.WATER, ("Gutterward", "Hayneedle", "Bracers of Defense AC 4", "Bracers of Defense AC 2")),
+            (icons.MIND, ("Glasshewer",)),
+            (icons.FIRE, ("Drakejaw", "Nightsliver")),
+        )
+        draw = {name: make for name, _, _, _, make in icons.ICONS}
+        cycled = set(range(1, 16)) | set(range(240, 249))
+        for run, names in groups:
+            for name in names:
+                with self.subTest(name=name):
+                    rows = draw[name]([])
+                    highlights = [(x, y, p) for y, row in enumerate(rows)
+                                  for x, p in enumerate(row) if p in cycled]
+                    self.assertGreaterEqual(len(highlights), 4)
+                    self.assertGreaterEqual(len({p for _, _, p in highlights}), 2)
+                    for x, y, p in highlights:
+                        self.assertEqual(p, run[(x + y) % len(run)])
 
     def test_round_trip(self):
         chunk = icons.encode(self.ROWS)
@@ -116,6 +139,29 @@ class PictureTests(unittest.TestCase):
         rows = [[1, 2, None]]
         self.assertEqual(icons.glow(rows, lambda p, x, y: p == 2, icons.FIRE), [[1, icons.FIRE[1], None]])
 
+    def test_glow_sparks(self):
+        """A glow asked for a whole blade lights its glint_budget (15 in a hundred of the icon's pixels)
+        spread along it, end to end (2026-11-30); the rest as drawn. One within it lights all it asks."""
+        blade = [[209 if x == y else None for x in range(40)] for y in range(40)]  # (40 pixels)
+        out = icons.glow(blade, lambda p, x, y: True, icons.WATER)
+        lit = sorted(x for y, r in enumerate(out) for x, p in enumerate(r) if p in icons.WATER)
+        self.assertEqual(len(lit), icons.glint_budget(blade))
+        self.assertLess(lit[0], 10)
+        self.assertGreater(lit[-1], 30)
+        self.assertTrue(all(out[y][x] == 209 for y in range(40) for x in range(40) if x == y and x not in lit))
+        few = icons.glow(blade, lambda p, x, y: x in (3, 4, 5), icons.WATER)
+        self.assertEqual(sum(p in icons.WATER for r in few for p in r), 3)
+
+    def test_every_magic_icon_glows_like_the_games(self):
+        """No drawn Loader icon glows in more than its glint_budget."""
+        for name, _, _, _, make in icons.ICONS:
+            if "Bracers" not in name and name not in ("Gutterknot", "Drakejaw", "Glasshewer", "Thornwall", "Gutterward",
+                                                      "Ironbulwark", "Hayneedle", "Nightsliver", "Darts +1"):
+                continue
+            with self.subTest(name=name):
+                rows = make([[None]])
+                self.assertLessEqual(sum(p in CYCLED for r in rows for p in r), icons.glint_budget(rows))
+
 
 class CopyTests(unittest.TestCase):
     def setUp(self):
@@ -146,6 +192,35 @@ class CopyTests(unittest.TestCase):
         self.assertEqual(runs[b"OJFF"], [(5, 3), (100, 1), (900, 1)])
         self.assertEqual(runs[b"BMP "], [(1, 3), (7, 1), (50, 1)])
 
+    def test_free_list_count(self):
+        """The table of contents ends as the game's own: the type table, then the free list's word
+        count (0) where the table's second dword says. A roster (types listed one by one, as the
+        sequel's CHARSAVE.GFF) whose new table lacked the count had that dword on the last entry's
+        length, and the game's next write put its holes' count there (CHAR 53 1E1h -> 101E1h)."""
+        chunks = {1: b"a" * 5, 2: b"b" * 7}
+        out = bytearray(28)
+        places = []
+        for cid, chunk in chunks.items():
+            places.append((cid, len(out), len(chunk)))
+            out += chunk
+        toc = bytearray(struct.pack("<IIH4sI", 8, 0, 1, b"CHAR", len(places)))
+        for place in places:
+            toc += struct.pack("<III", *place)
+        end = len(toc)
+        toc += struct.pack("<HII", 1, 28, 3)  # (the game's: a hole's count and the hole)
+        struct.pack_into("<I", toc, 4, end)
+        out[:20] = struct.pack("<4sIIII", b"GFFI", 0x30000, 28, len(out), len(toc))
+        data = bytes(out + toc)
+        new = icons.with_chunks(data, {("CHAR", 2): b"c" * 9})
+        toc_offset, toc_length = struct.unpack_from("<II", new, 12)
+        types_end = 10 + 8 + 12 * 2
+        self.assertEqual(struct.unpack_from("<I", new, toc_offset + 4)[0], types_end)
+        self.assertEqual(toc_length, types_end + 2)
+        self.assertEqual(struct.unpack_from("<H", new, toc_offset + types_end)[0], 0)
+        game_write = bytearray(new)  # (the game's own count written where the dword says)
+        struct.pack_into("<H", game_write, toc_offset + types_end, 1)
+        self.assertEqual(gff.read_gff(bytes(game_write)), {("CHAR", 1): b"a" * 5, ("CHAR", 2): b"c" * 9})
+
     def test_new_chunks(self):
         """Each icon's object: the plain one's with the new icon named; its map picture the plain
         one's; its icon made from the plain one's."""
@@ -158,8 +233,10 @@ class CopyTests(unittest.TestCase):
         chunks[("BMP ", 40)] = plain
         new = icons.new_chunks(chunks)
         copies = sum(1 for k in new if k[0] == "BMP " and k[1] >= icons.BOX_SMALL and k[1] < icons.BOX_SMALL + len(icons.BOX_TALL))
+        shone = {obj for _, obj, _, _ in icons.SHINE if ("OJFF", obj) in chunks}  # (the Necklace: SHINE's too)
+        self.assertEqual(shone, {31011})
+        new.pop(("BMP ", 40))  # (... its own picture, here the plain one's, made to shine)
         self.assertEqual(len(new), 3 * len(icons.ICONS) + copies)  # (and the item box's copies of the tall ones)
-        self.assertNotIn(("BMP ", 40), new)  # (the plain picture kept)
         for name, number, obj, icon, _ in icons.ICONS:
             self.assertEqual(struct.unpack_from("<H", new[("OJFF", obj)], icons.OJFF_ICON)[0], icon)
             self.assertEqual(new.get(("BMP ", obj)), chunks.get(("BMP ", 0x10000 - number)))
@@ -168,13 +245,14 @@ class CopyTests(unittest.TestCase):
                  for name, _, _, icon, _ in icons.ICONS if "Ring" in name]
         self.assertLessEqual(rings[0], set(icons.VIOLET) | set(icons.WATER))  # Pehtucl's: violet, shining
         self.assertTrue(rings[0] & set(icons.WATER))
-        self.assertLessEqual(rings[1], set(icons.FIRE))  # the arena's
+        self.assertLessEqual(rings[1], set(icons.WATER) | {0x3A})  # the arena's: the water's, not the fire
+        self.assertTrue(rings[1] & set(icons.WATER))
         ids = [k for k in new if k[0] == "BMP "]
         self.assertEqual(len(ids), len(set(ids)))  # no icon numbered as another's map picture
 
     def test_game_items_made_to_shine(self):
-        """The Parting Staff (object 30044): its icon, in place, with its blue gem (158-161) in the
-        water's colours the game cycles; the rest of it as it was."""
+        """The Parting Staff (object 30044): its icon, in place, with its blue gem (158-161) in
+        the water's colours the game cycles; the rest of it as it was."""
         staff = [[158 if y < 3 else 64 if x == y else None for x in range(5)] for y in range(8)]
         chunks = {("OJFF", 30044): bytes(12) + struct.pack("<H", 2157) + b"rest",
                   ("BMP ", 2157): icons.encode(staff)}
@@ -184,7 +262,9 @@ class CopyTests(unittest.TestCase):
         new = icons.new_chunks(chunks)
         self.assertNotIn(("OJFF", 30044), new)  # (the object as it was: its icon's number the same)
         rows = icons.decode(new[("BMP ", 2157)])
-        self.assertTrue(all(p in icons.WATER for r in rows[:3] for p in r))
+        gem = [p for r in rows[:3] for p in r]
+        self.assertEqual(sum(p in icons.WATER for p in gem), icons.glint_budget(staff))  # (icons.glint)
+        self.assertTrue(all(p in icons.WATER or p == 158 for p in gem))
         self.assertEqual(rows[3:], staff[3:])
 
     def test_no_map_picture(self):
@@ -395,11 +475,35 @@ OBJECTS = os.environ.get("DSUN_OBJECTS")
 
 @unittest.skipUnless(OBJECTS and os.path.isfile(OBJECTS), "needs the game's SEGOBJEX.GFF (DSUN_OBJECTS)")
 class BoxTallInDataTests(unittest.TestCase):
+    def test_every_loader_magic_item_shimmers(self):
+        # Exempt only ordinary equipment. A newly registered icon is checked by default.
+        plain = {
+            "Short Sword", "Bone Helm", "Bone Short Sword", "Bone Axe", "Obsidian Short Sword",
+            "Obsidian Axe", "Great Axe", "Obsidian Mace", "Metal Dagger", "Metal Mace",
+            "Metal Great Axe", "Metal Pick", "Metal Polearm", "Metal Cahulaks", "Obsidian Cahulaks",
+            "Bone Great Axe", "Obsidian Great Axe", "Bone Dagger", "Great Sword", "Lotulis",
+            "Double Spear", "Trikal", "Javelin", "Darts", "Metal Great Sword", "Metal Lotulis",
+            "Metal Javelin", "Obsidian Lotulis", "Bone Great Sword",
+        }
+        with open(OBJECTS, "rb") as f:
+            pictures = icons.new_chunks(gff.read_gff(f.read()))
+        cycled = set(range(1, 16)) | set(range(240, 249))
+        for name, _, _, picture, _ in icons.ICONS:
+            if name not in plain:
+                with self.subTest(name=name):
+                    rows = icons.decode(pictures["BMP ", picture])
+                    lit = sum(p in cycled for row in rows for p in row)
+                    self.assertGreaterEqual(lit, 4)
+                    if name not in ("Sunking Crown", "Golden Girdle of Urnst"):  # (gold drawn so: their metal)
+                        runs = (icons.GREEN, icons.MIND, icons.WATER, icons.FIRE)  # (the glow's run: the stock's own may add a pixel of another)
+                        most = max(sum(p in run for row in rows for p in row) for run in runs)
+                        self.assertLessEqual(most, icons.glint_budget(rows))  # (icons.glint)
+
     def test_every_tall_weapon_icon_in_box_tall(self):
-        """In the copy as built: every weapon's icon (an item of a weapon kind's type in any
+        """In the copy as built: every carried item's icon (an item of a type not scenery in any
         RDFF, and the ICONS and SHINE items made from one) taller than the box's 16 is in
         BOX_TALL, so the item box draws its small copy (a Metal Pick's 19, drawn bare, put its
-        last line on the box's edge)."""
+        last line on the box's edge; Daaki, 2026-11-29: every item's, not only weapons')."""
         import tempfile
         from dsloader import dataitems, specialize
         with tempfile.TemporaryDirectory() as d:
@@ -417,7 +521,7 @@ class BoxTallInDataTests(unittest.TestCase):
                 continue
             for rec in recs:
                 if rec.kind == dataitems.ITEM and len(rec.data) >= game.ITEM_TYPE + 2 \
-                        and specialize.kind_of(struct.unpack_from("<H", rec.data, game.ITEM_TYPE)[0]) is not None:
+                        and struct.unpack_from("<H", rec.data, game.ITEM_TYPE)[0] not in icons.SCENERY_TYPES:
                     weapons.add(0x10000 - struct.unpack_from("<H", rec.data, 0)[0])
         weapons |= {number for _, plain, number, _, _ in icons.ICONS if 0x10000 - plain in weapons}
         weapons |= {number for _, number, _, _ in icons.SHINE if number in weapons}

@@ -9,7 +9,9 @@ starts. Each is known by name, race and classes together.
 - With weapon specialization: their weapon kinds, matching what they carry. Gerakis (a
   half-giant gladiator) the long sword and the gythka, with the half-giants' rule his club a
   bone gythka, in the same hand: a two-handed weapon beside a one-handed one (the long sword
-  weighs 20, the gythka 120: one heavy weapon, as the game allows). K'ratchek (a fighter,
+  weighs 20, the gythka 120: one heavy weapon, as the game allows); then the gythka goes to the
+  right hand, the weapon hand, and the long sword to the left (the user's ask, 2026-11-29: the
+  game starts him with the sword in the right, the club in the left). K'ratchek (a fighter,
   druid and psionicist) the chatkcha, the one weapon she has. Cermak (a gladiator who became a
   preserver) the long sword and the axe, which count once his gladiator levels do again.
 - With kits: Cermak an Arcanist (his preserver class's kit; none for his gladiator class), with
@@ -34,7 +36,7 @@ it: the map shows her new figure from the next area or load on).
 import struct
 from typing import Dict, List, NamedTuple, Set, Tuple
 
-from . import game, restrict, ring, specialize, weaponchoice
+from . import game, kitpages, restrict, ring, specialize, weaponchoice
 from .game import GameData
 
 CILLA_OBJECT = 32003  # (her record in SEGOBJEX: the party's objects are 32000 to 32003)
@@ -46,7 +48,7 @@ KNOWN_SPELLS_PTR = 0x132A  # DS: far pointer to the party's known spells, a byte
 KNOWN_STRIDE = game.SPELL_COUNT + 1
 ARMOR = 0  # the spell
 CLUB_TYPE = 18
-KIND = {k: specialize.KINDS.index(k) for k in ("long sword", "axe", "gythka", "chatkcha")}
+KIND = {k: specialize.KINDS.index(k) for k in specialize.KINDS}
 
 
 class Member(NamedTuple):
@@ -144,6 +146,38 @@ def club_to_gythka(gd: GameData, member: int, name: str) -> List[str]:
             gd.guest.write(items + index * game.ITEM_SIZE, new)
             return [f"{name} carries a bone gythka in place of the club."]
     return []
+
+
+def gythka_hand(gd: GameData, member: int, name: str) -> List[str]:
+    """Gerakis's gythka (the club made one, club_to_gythka) in the right hand, the weapon hand
+    (the one the attacks a round are counted for), and the long sword the game starts him with
+    there in the left: the user's ask, 2026-11-29. Nothing if the gythka isn't in the left hand;
+    ItemsBusy if the game's lists can't take the move (tried again next pass, as it was)."""
+    from . import itemgate, pickpocket, ring, startgear
+    owned = list(gd._worn(member))
+    at = lambda slot: next(((i, item) for i, item, _ in owned if item[game.ITEM_SLOT] == slot), None)
+    right, left = at(startgear.RIGHT), at(startgear.LEFT)
+    gythka = lambda found: found is not None and struct.unpack_from("<H", found[1], game.ITEM_TYPE)[0] == game.GYTHKA_TYPE
+    if not gythka(left) or gythka(right):
+        return []
+    if right is None:
+        if not pickpocket.place(gd, member, left[0], startgear.RIGHT):
+            raise itemgate.ItemsBusy(f"{name}'s gythka: the game's item lists moved")
+        return [f"{name}'s gythka goes to the right hand, the weapon hand."]
+    cell = pickpocket.free_cell(gd, ring.Items(gd), member)
+    if cell is None:
+        return []
+    if not pickpocket.place(gd, member, right[0], cell):
+        raise itemgate.ItemsBusy(f"{name}'s weapons: the game's item lists moved")
+    if not pickpocket.place(gd, member, left[0], startgear.RIGHT):
+        pickpocket.place(gd, member, right[0], startgear.RIGHT)  # (as it was)
+        raise itemgate.ItemsBusy(f"{name}'s weapons: the game's item lists moved")
+    if not pickpocket.place(gd, member, right[0], startgear.LEFT):
+        pickpocket.place(gd, member, left[0], startgear.LEFT)  # (as it was)
+        pickpocket.place(gd, member, right[0], startgear.RIGHT)
+        raise itemgate.ItemsBusy(f"{name}'s weapons: the game's item lists moved")
+    other = gd.item_name(struct.unpack_from("<H", right[1], game.ITEM_NAME)[0])
+    return [f"{name}'s gythka goes to the right hand, the weapon hand, and the {other} to the left."]
 
 
 def take_armour(gd: GameData, member: int, name: str) -> List[str]:
@@ -247,7 +281,7 @@ def ready(gd: GameData, rules: int, done: Set[Tuple[str, str]], starting_gear: b
         steps = []
         steps.append(("kinds", set_kinds))
         if name == "Gerakis" and rules & game.RULE_HALF_GIANT:
-            steps.append(("gythka", club_to_gythka))
+            steps += [("gythka", club_to_gythka), ("gythka hand", gythka_hand)]
         if name == "Cermak" and rules & game.RULE_KITS:
             steps.append(("kit", set_kit))
         if name in OWN_LINES and rules & game.RULE_KITS:
@@ -261,4 +295,138 @@ def ready(gd: GameData, rules: int, done: Set[Tuple[str, str]], starting_gear: b
                 continue
             out += step(gd, member, name)
             done.add((name, key))  # (after: a step the game's busy lists put off is tried again)
+    return out
+
+
+# Wake of the Ravager's own party (the owner's choices, 2026-11-26), made ready once the Loader finds them
+# with no weapon specs and no kit (RavDiceLog's _party_pass; a saved game begun before, too): each weapon
+# spec its weapons' (the level up's weapon window would ask otherwise), Terrannus a Crusader, and each a
+# feature of its own (kits.own_features): Gerakis Wild Fighting, as in Shattered Lands; Thy'rokh a Grove
+# Warden's AC by his druid level; Terrannus none (a Crusader at the kit's full cost, one fewer priest slot at
+# each spell level, DSCLOG2's ADND_SLOTS); Ar'Anda the Elven Shadow-walker's hiding and casting in light armour.
+RAV_PARTY: Dict[str, Member] = {
+    "Gerakis": Member(5, (10, 0, 0), ("long sword", "gythka", "trikal")),  # half-giant gladiator
+    "Thy'rokh": Member(8, (9, 7, 0), ("gythka",)),  # thri-kreen fighter, druid (fire)
+    "Terrannus": Member(1, (2, 0, 0), ("long sword",)),  # human cleric (earth): his Crusader's weapon spec
+    "Ar'Anda": Member(3, (11, 12, 17), ()),  # elf preserver, psionicist, thief
+}
+RAV_LINES = {"Gerakis": "Gerakis fights wild: Wild Fighting, as a fight starts.",
+             "Thy'rokh": "Thy'rokh has a Grove Warden's AC: 1 better for every 3 druid levels.",
+             "Terrannus": "Terrannus is a Crusader.",
+             "Ar'Anda": "Ar'Anda is an Elven Shadow-walker who casts in light armour."}
+
+
+def rav_who(gd: GameData, member: int) -> str:
+    """The sequel's own party's name for party member MEMBER (by name, race and classes), or ""."""
+    name = gd.creature_name(member)
+    want = next((m for n, m in RAV_PARTY.items() if n.lower() == name.lower()), None)
+    sheet = gd.sheet(member)
+    if want is None or len(sheet) <= kitpages.KIT_BYTE:
+        return ""
+    if sheet[game.SHEET_RACE] != want.race or tuple(sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]) != want.classes:
+        return ""
+    return next(n for n in RAV_PARTY if n.lower() == name.lower())
+
+
+def rav_sheet_at(gd: GameData, member: int) -> int:
+    """The address of party member MEMBER's sheet."""
+    index = struct.unpack_from("<H", gd.creature(member), game.CREATURE_SHEET_INDEX)[0]
+    return game.table_pointer(gd.guest, gd.ds, game.SHEETS_PTR) + index * game.SHEET_SIZE
+
+
+def rav_ready(gd: GameData, rules: int) -> List[str]:
+    """The sequel's own party made ready: for each member found (rav_who) with no weapon spec, its
+    kinds (with weapon specialization); with no kit or feature, Terrannus's Crusader and each one's
+    OWN_BIT (with kits). A member made ready so in a game just begun (rav_new_game) starts with every
+    spell slot (rav_fill_slots), as Shattered Lands' party does: the sequel's opening data has some spent
+    (Thy'rokh's PRI 1/2 at the 4th level, Ar'Anda's WIZ 3/4: the user's report, 2026-11-29). In a saved
+    game further on (the rules switched on since) the slots stay as they are, as SL's party's do
+    (defaultparty.ready works only while the game is new): no rest for nothing. Lines for the log."""
+    from . import kits
+    out: List[str] = []
+    new_game = rav_new_game(gd)
+    for member in range(game.PARTY_SIZE):
+        name = rav_who(gd, member)
+        if not name:
+            continue
+        want, at, sheet = RAV_PARTY[name], rav_sheet_at(gd, member), gd.sheet(member)
+        fresh = False
+        if want.kinds and rules & game.RULE_SPECIALIZE and not any(game.spec_kinds(sheet)):
+            new = game.respecced(sheet, [KIND[k] + 1 for k in want.kinds])
+            gd.guest.write(at + game.SPEC_SLOTS, new[:3])
+            out.append(f"{name} specializes in the {' and the '.join(want.kinds)}.")
+            fresh = True
+        byte = sheet[kitpages.KIT_BYTE]
+        if rules & game.RULE_KITS and (byte == 0 or game.kit_open(sheet)):
+            byte = 0
+            if name == "Terrannus":
+                byte = kitpages.kit_byte(sheet, 0, kitpages.KITS[1].index("Crusader") + 1)
+            gd.guest.write(at + kitpages.KIT_BYTE, bytes([byte | kits.OWN_BIT]))
+            out.append(RAV_LINES[name])
+            fresh = True
+        if fresh and new_game:
+            rav_fill_slots(gd, member)
+    return out
+
+
+RAV_START_REGION = 0x32  # Tyr: where the sequel's new game begins (its clock 48 s at the opening talk)
+
+
+def rav_new_game(gd: GameData) -> bool:
+    """The sequel's game just begun: in Tyr, its clock under tools.NEW_GAME (SL's tools.new_game, the arena)."""
+    from . import tools
+    now = gd.game_time()
+    return gd.region() == RAV_START_REGION and now is not None and now < tools.NEW_GAME
+
+
+def rav_fill_slots(gd: GameData, member: int) -> None:
+    """MEMBER's spell slots left made the most it has (_most_slots: its kit's and the rules' counted), as a
+    rest leaves them."""
+    most = _most_slots(gd, member)
+    for kind, _bit in game.MAGIC_KINDS:
+        at = gd.ds * 16 + game.SLOTS_LEFT[kind] + member * game.SLOTS_STRIDE + 1
+        full = bytes(min(255, n) for n in most[kind])
+        if gd.guest.read(at, game.SPELL_LEVELS) != full:
+            gd.guest.write(at, full)
+
+
+def rav_hands_due(gd: GameData) -> List[int]:
+    """The sequel's own party's members (rav_who) whose shield is in the weapon hand: the game starts Terrannus
+    with his Shield +1 in the right hand, his Longsword +1 in the left, one swing a round (2026-11-28). Looked at
+    once each time a game is loaded or begun (RavDiceLog's _party_pass), so a game saved before is mended too.
+    Shattered Lands' own party starts with the weapons in the right hand already."""
+    types = game.far_pointer(gd.guest, gd.ds, game.ITEM_TYPES_PTR)
+    right = game.WEAPON_HANDS[0]
+    out = []
+    for member in range(game.PARTY_SIZE):
+        if not rav_who(gd, member):
+            continue
+        for _, item, _ in gd._worn(member):
+            kind = struct.unpack_from("<H", item, game.ITEM_TYPE)[0]
+            if item[game.ITEM_SLOT] == right and kind < game.NO_ITEM \
+                    and gd.guest.read(types + kind * game.ITEM_TYPE_SIZE, 1)[0] & restrict.SHIELD:
+                out.append(member)
+    return out
+
+
+def rav_hands(gd: GameData, members: List[int]) -> List[str]:
+    """MEMBERS' (rav_hands_due's) weapons put in the weapon hand, their shields in the other
+    (startgear.weapon_hand). Lines for the log."""
+    from . import startgear
+    out: List[str] = []
+    for member in members:
+        out += startgear.weapon_hand(gd, member)
+    return out
+
+
+def rav_ranges(gd: GameData) -> List[Tuple[int, int]]:
+    """The bytes rav_ready writes: each party member's sheet's packed specs and kit byte, and its spell
+    slots left (rav_fill_slots)."""
+    out = []
+    for member in range(game.PARTY_SIZE):
+        if rav_who(gd, member):
+            at = rav_sheet_at(gd, member)
+            out += [(at + game.SPEC_SLOTS, 3), (at + kitpages.KIT_BYTE, 1)]
+            out += [(gd.ds * 16 + game.SLOTS_LEFT[kind] + member * game.SLOTS_STRIDE + 1, game.SPELL_LEVELS)
+                    for kind, _bit in game.MAGIC_KINDS]
     return out

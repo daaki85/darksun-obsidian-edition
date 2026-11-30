@@ -28,6 +28,8 @@ as it is).
   and a hack that works leaves it shut; one that fails says the weapon breaks, and keeps it (now one that can break, as in a fight, is gone; a metal or magic one
   rings off the grate unharmed); and an attack on it always broke the lock (now a Strength roll,
   as ripping it open has).
+- Typos in the text (TEXT_FIXES: the same sweep as Wake of the Ravager's, ravscripts.TEXT_FIXES, every string
+  through a dictionary; the dialects, cries and the first letters printed apart are meant and left).
 - The Rebel Mindhome's 5000 XP for killing the spiders came again at every talk to their leader;
   now once.
 - Region 9's messenger (the slaves' rising from the sand) came only if the party left the region
@@ -37,12 +39,15 @@ as it is).
   after the party, not only the five it makes; now those five (and Pehtucl). And a guard attacked
   in the passage before the fountain, where the party stands, raised the alarm the fountain's
   roar masks in its room; now there too.
+- The slave pens' main door: with Mirlon's gem given, Kurzak took the party the way to Pehtucl
+  whatever they said at the door, even "Take me to the Arena! I want a fight!"; now only after
+  "Let me in! Mirlon sent me." (the reply picked kept in the game's number MIRLON_SENT).
 
 (The OpenDS fix that starts the final battle's stages without their pause is left out: with the
 game's clock running, the stage gate waits its window out as it should.)
 """
 
-from typing import Dict, NamedTuple, Tuple
+from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import gpl
 
@@ -66,6 +71,58 @@ def _through_71(field: int) -> str:
     return "b18025" + "0247" + f"{field:02x}"
 
 TEST, IF, ELSE, ENDIF, PRINT, TAKE = 0x18, 0x3E, 0x3F, 0x67, 0x4F, 0x5C
+ACTOR = ("var", 0x89, 0x25)  # the character acting
+READ_LANGUAGES = 7  # (the thief skills' eighth: game.READ_LANGUAGES)
+
+
+def read_languages_test() -> bytes:
+    """A test of the character acting's read languages (the scripts' skill check, which rolls it with the
+    Loader's INT adjustment: DSCLOG's PROBE_BELT, DSCLOG2's BELT_SITE), no bonus: the story's writing a
+    thief may read (the user's ask, 2026-11-30)."""
+    return gpl.encode_op((TEST, [("expr", ["(", ("op", gpl.Op(0, gpl.DO_ACTION, [
+        ("n", gpl.ACTION_SKILL), ACTOR, ("n", READ_LANGUAGES), ("n", 0)])), ")"])]))
+
+
+def flow(*parts) -> Tuple[bytes, Tuple[int, ...]]:
+    """Commands (bytes) with jump markers: ("label", NAME) marks a place, (code, NAME) a command CODE (IF,
+    ELSE, JUMP) to it; the addresses from the code's start and their places (a Repair's relocate). A
+    number for NAME is an address of the script's own, left as it is."""
+    out, labels, holes = bytearray(), {}, []
+    for part in parts:
+        if isinstance(part, tuple) and part[0] == "label":
+            labels[part[1]] = len(out)
+        elif isinstance(part, tuple):
+            code, to = part
+            out.append(code)
+            if isinstance(to, int):
+                out += to.to_bytes(2, "big")
+            else:
+                holes.append((len(out), to))
+                out += b"\0\0"
+        else:
+            out += part
+    for at, name in holes:
+        out[at:at + 2] = labels[name].to_bytes(2, "big")
+    return bytes(out), tuple(at for at, _ in holes)
+
+
+def say(*texts) -> bytes:
+    """PRINT commands in the story's window (98): a string each, or a field or variable term."""
+    return b"".join(gpl.encode_op((PRINT, [("n", 98), ("str", t) if isinstance(t, str) else t])) for t in texts)
+
+
+TRUE, FALSE = gpl.encode_op((TEST, [("n", 1)])), gpl.encode_op((TEST, [("n", 0)]))
+
+
+def _slime_book_thief() -> Tuple[bytes, Tuple[int, ...]]:
+    """Dagolar's slime book (GPL 56 at 125h): with no magical training, a thief who reads languages reads it
+    too, its own words in place of "with his magical training" (on at 1A7h, the passage); else the game's
+    "having no magical training". The test after it, the game's IF at 134h, gets the answer."""
+    return flow(bytes.fromhex("18e2b18025024711dd019fe1d98f00"), (IF, "skill"), TRUE, ("label", "skill"),
+                (ELSE, "end"), read_languages_test(), (IF, "unread"),
+                say("and, with a thief's knowledge of old scripts and strange tongues, is able to decipher the "
+                    "writing on the page! "), (JUMP, 0x1A7), ("label", "unread"), (ELSE, "end"), FALSE,
+                ("label", "end"), bytes((ENDIF,)))
 
 
 def _grate_hack_fails() -> Tuple[bytes, Tuple[int, ...]]:
@@ -173,6 +230,10 @@ _MELEE_NOW = gpl.encode_op((TEST, [("expr", [
     *[t for kind in NOT_MELEE for t in ("and", "(", KIND, "!=", ("n", kind), ")")]])])) + _MELEE_WAS[-3:] + \
     _FOUND + bytes((JUMP,)) + _SEARCH_DONE.to_bytes(2, "big")
 
+# The game's number (read with var 87h, set with var 7; a save keeps 200, the scripts use 0-136)
+# keeping which reply the party gave at the pens' main door: 1 "Mirlon sent me", 0 a fight
+MIRLON_SENT = 137
+
 REPAIRS = (
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
@@ -221,9 +282,12 @@ REPAIRS = (
                                       (0x14C3, 0x100, 0x14D5, "psionicist", "read his thoughts"))),
     # Dagolar's slime book (region 27h, by his jars of slime and glyph circle): "magical training"
     # tested the class bits against 417 (1A1h: psionicist, preserver, fighter and the air cleric
-    # alone), most likely a slip for 415 (19Fh: every cleric, druid, preserver and psionicist)
-    Repair(56, 0x125, bytes.fromhex("18e2b18025024711dd01a1e1"), bytes.fromhex("18e2b18025024711dd019fe1"),
-           "Dagolar's slime book: read with magical training by a cleric, druid, preserver or psionicist"),
+    # alone), most likely a slip for 415 (19Fh: every cleric, druid, preserver and psionicist); and without it a
+    # thief who reads languages reads it too (the user's ask, 2026-11-30: a cleric or the like could read it
+    # already, so nothing in the story comes sooner than it might)
+    Repair(56, 0x125, bytes.fromhex("18e2b18025024711dd01a1e1d98f00"), _slime_book_thief()[0],
+           "Dagolar's slime book: read with magical training by a cleric, druid, preserver or psionicist, or by a "
+           "thief with read languages", relocate=_slime_book_thief()[1]),
     # The ranger's tracking (region 8's bodies): a ranger is the flags word's bit, its ranger level
     # the class whose code is 13 to 16 (the game's tests a bit of the class code), and the roll
     # comes under the score (the game's over it)
@@ -290,6 +354,25 @@ REPAIRS = (
            "Pehtucl's ambush: only the guards he calls hunt the party, not every guard in the pens"),
     Repair(137, 0xFB5, _FOUNTAIN_WAS, _FOUNTAIN_NOW,
            "the fountain's roar masks a guard's yell in the passage before it too"),
+    # The slave pens' main door (GPL 137's menu at 1554h): once Mirlon has the gem (flag 512) it
+    # offers "Let me in! Mirlon sent me." beside the two asking for a fight, but all three only send
+    # for Kurzak, and Kurzak's arrival (GPL 141 at 7EDh) asks flag 512 (or 498, Mirlon coming along,
+    # when the door offers only that reply), not the reply: "Come on then, don't stand around" and
+    # the way to Pehtucl, even to a party that asked to fight (the user's find, 2026-11-29). Each
+    # reply now sets the game's number MIRLON_SENT (1 for Mirlon's, 0 for a fight; the scripts'
+    # numbers run to 136), and Kurzak asks that in place of 512
+    Repair(137, 0x16CC, bytes.fromhex("548f05"),
+           bytes.fromhex(f"168f01{0x87:02x}{MIRLON_SENT:02x}" "548f05"),
+           "the pens' door: 'Mirlon sent me' is kept for Kurzak"),
+    Repair(137, 0x161A, bytes.fromhex("18cd01f3d78f013e16a0"),
+           bytes.fromhex(f"168f00{0x87:02x}{MIRLON_SENT:02x}" "18cd01f3d78f013e16a0"),
+           "the pens' door: 'Summon Kurzak! I want to fight!' is kept for Kurzak"),
+    Repair(137, 0x160E, bytes.fromhex("168f01cd01fd"),
+           bytes.fromhex(f"168f00{0x87:02x}{MIRLON_SENT:02x}" "168f01cd01fd"),
+           "the pens' door: 'Take me to the Arena! I want a fight!' is kept for Kurzak"),
+    Repair(141, 0x7ED, bytes.fromhex("18e2cd0200d78f01e1d6e2cd01f2d78f01e1"),
+           bytes.fromhex(f"18e2c7{MIRLON_SENT:04x}d78f01e1d6e2cd01f2d78f01e1"),
+           "Kurzak at the pens' door takes the party to Pehtucl only when told Mirlon sent them"),
     # From OpenDS's triage (docs/ds1-sweep-triage-2026-10-07.md), each site checked in the game's file:
     # The elven slavers' leader (script 46): the first menu ("Who are you?", called from 313h) has
     # "Join us", "hire on" and "purchase slaves", which all return to the caller (the templar's
@@ -301,12 +384,126 @@ REPAIRS = (
 )
 
 
-def repaired(script: int, code: bytes) -> bytes:
-    """CODE (GPL SCRIPT) with the repairs that fit it: a longer one run from after the script's end
-    (after an exit, so a script that ran off its end still stops there), its bytes at AT a jump
-    there and exits, and it a jump back."""
+# Typos in Shattered Lands' text (the scripts' strings through a dictionary, 2026-11-28, as Wake of the
+# Ravager's): (script, the command printing it or the menu holding it, the words, the words mended)
+TEXT_FIXES = (
+    (3, 0x678, "tommorrow", "tomorrow"),
+    (26, 0x1F9, "setn me", "sent me"),
+    (26, 0x751, "fulfullied his prohecy", "fulfilled his prophecy"),
+    (39, 0x8A2, "glady", "gladly"),
+    (52, 0x206E, "woudn't", "wouldn't"),
+    (53, 0x2EE, "woudn't", "wouldn't"),
+    (56, 0xCB, "archane", "arcane"),
+    (56, 0x16A, "dicipher", "decipher"),
+    (57, 0x35A, "curiousity", "curiosity"),
+    (60, 0xA0E, "assualted", "assaulted"),
+    (70, 0x10A, "himelf", "himself"),
+    (105, 0x10, "dias", "dais"),
+    (117, 0x37, "destory", "destroy"),
+    (12, 0xAEF, "castl.", "castle."),
+    (123, 0x969, "warrrens", "warrens"),
+    (126, 0x80D, "parchement", "parchment"),
+    (135, 0x721, "resorceless", "resourceless"),
+    (139, 0x148B, "kepp", "keep"),
+    (139, 0x17AB, "fiercly", "fiercely"),
+    (156, 0x3C6, "paly", "play"),
+    (182, 0x989, "resistence", "resistance"),
+    (189, 0xC48, "seige", "siege"),
+    (190, 0xBA5, "sorceror-king's power, he layed", "sorcerer-king's power, he laid"),
+    (190, 0x165F, "sorceror", "sorcerer"),
+    (212, 0xFA6, "existance", "existence"),
+    # The second sweep's (reports/script-bugs-round-two-2026-11-29.md), with a larger word list:
+    (32, 0xD9, "Freindly", "Friendly"),
+    (181, 0xF25, "Everone", "Everyone"),
+    (46, 0x453, "Petucl", "Pehtucl"),
+    (213, 0xED9, "Veilled", "Veiled"),
+    (63, 0x53E, "Teaqeatzl", "Teaquetzl"),
+    (46, 0x139E, "Teaqetzl", "Teaquetzl"),
+    (69, 0xF0A, "of out men to Teaqueatzl", "of our men to Teaquetzl"),
+)
+
+
+def text_name(script: int, at: int) -> str:
+    """A text fix's name, as a copy's SKIP takes it."""
+    return f"text_{script}_{at:x}"
+
+
+def _mended(x, words: str, mended: str, count: list):
+    """X (a command's arguments) with WORDS made MENDED in its strings, COUNT[0] the strings changed."""
+    if isinstance(x, tuple) and len(x) == 2 and x[0] == "str" and isinstance(x[1], str):
+        if words in x[1]:
+            count[0] += 1
+            return ("str", x[1].replace(words, mended))
+        return x
+    if isinstance(x, tuple):
+        return tuple(_mended(y, words, mended, count) for y in x)
+    if isinstance(x, list):
+        return [_mended(y, words, mended, count) for y in x]
+    if isinstance(x, dict):
+        return {k: _mended(v, words, mended, count) for k, v in x.items()}
+    return x
+
+
+def _padded(x, pad: int):
+    """X (a command's arguments) with PAD spaces after its last string."""
+    done = [False]
+    def text(y):
+        return isinstance(y, tuple) and len(y) == 2 and y[0] == "str" and isinstance(y[1], str)
+    def walk(y):
+        if done[0]:
+            return y
+        if text(y):
+            if y[1] == "<name>":
+                return y
+            done[0] = True
+            return ("str", y[1] + " " * pad)
+        if isinstance(y, (list, tuple)):
+            items = [walk(v) for v in reversed(y)][::-1]
+            return items if isinstance(y, list) else tuple(items)
+        if isinstance(y, dict):
+            vals = {k: walk(y[k]) for k in reversed(list(y))}
+            return {k: vals[k] for k in y}
+        return y
+    return walk(x)
+
+
+def text_repairs(fixes: Sequence[Tuple[int, int, str, str]], script: int, code: bytes,
+                 field_types: bytes = b"", strict: bool = False) -> List[Repair]:
+    """FIXES' (TEXT_FIXES' form) for GPL SCRIPT (CODE) as Repair's: each command whole, its strings
+    mended (a shorter command padded with spaces after its last string to its length). One not found as
+    expected is left out, or with STRICT raises gpl.ScriptError."""
+    out = []
+    for number, at, words, mended in fixes:
+        if number != script:
+            continue
+        try:
+            op = gpl.op_at(code, at, field_types)
+            was = gpl.encode_op(op)
+            count = [0]
+            args = _mended(op.args, words, mended, count)
+            if code[at:at + len(was)] != was or count[0] != 1:
+                raise gpl.ScriptError(f"no {words!r} at {at:X}h")
+            now, pad = gpl.encode_op((op.code, args)), 0
+            while len(now) < len(was):
+                pad += 1
+                if pad > 8:
+                    raise gpl.ScriptError(f"no string to pad at {at:X}h")
+                now = gpl.encode_op((op.code, _padded(args, pad)))
+        except gpl.ScriptError:
+            if strict:
+                raise
+            continue
+        out.append(Repair(script, at, was, now, text_name(script, at)))
+    return out
+
+
+def repaired(script: int, code: bytes, repairs=None, longest: int = 0) -> bytes:
+    """CODE (GPL SCRIPT) with the repairs that fit it (REPAIRS, or Wake of the Ravager's), no longer
+    than LONGEST (else the game's: SCRIPT_BUFFER less a margin): a longer one run from after the
+    script's end (after an exit, so a script that ran off its end still stops there), its bytes at AT
+    a jump there and exits, and it a jump back."""
     out, added = bytearray(code), bytearray()
-    for r in REPAIRS:
+    for r in (REPAIRS if repairs is None else repairs):
         if r.script != script or out[r.at:r.at + len(r.was)] != r.was or len(r.now) < len(r.was):
             continue
         if len(r.now) > len(r.was) and len(r.was) < 3:  # (no room there for the jump, 3 bytes)
@@ -322,7 +519,7 @@ def repaired(script: int, code: bytes) -> bytes:
             detour[i:i + 2] = (int.from_bytes(detour[i:i + 2], "big") + start).to_bytes(2, "big")
         added += detour
         out[r.at:r.at + len(r.was)] = (bytes((JUMP,)) + start.to_bytes(2, "big")).ljust(len(r.was), bytes((EXIT,)))
-    if len(out) + len(added) > _longest():
+    if len(out) + len(added) > (longest or _longest()):
         return code
     return bytes(out + added)
 
@@ -335,11 +532,11 @@ def _longest() -> int:
 def script_chunks(chunks, out: Dict[Tuple[str, int], bytes]) -> Dict[Tuple[str, int], bytes]:
     """The repaired scripts, each from OUT (the Loader's changes so far) or else CHUNKS (the game's)."""
     changed: Dict[Tuple[str, int], bytes] = {}
-    for script in sorted({r.script for r in REPAIRS}):
+    for script in sorted({r.script for r in REPAIRS} | {t[0] for t in TEXT_FIXES}):
         key = ("GPL ", script)
         code = out.get(key, chunks.get(key))
         if code is not None:
-            fixed = repaired(script, code)
+            fixed = repaired(script, code, [r for r in REPAIRS if r.script == script] + text_repairs(TEXT_FIXES, script, code))
             if fixed != code:
                 changed[key] = fixed
     return changed

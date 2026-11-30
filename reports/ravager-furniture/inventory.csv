@@ -1,0 +1,340 @@
+Picture,Family to inspect,Review status,Catalogue package (when listed),Region:placement count
+270,Cosmos jewel-topped stone post,Keep the cap and base joined at each original placement,,044:6
+271,Cosmos jewel-topped stone post,Keep the cap and base joined at each original placement,,044:6
+455,Sacks,Rear sack pile moved 11 px onto the Alliance barrels. Floor piles keep their positions,,001:1 032:6 033:3 038:2
+458,Vase,"On Alliance crate at (599,1261) moved 17 px in total with its support",,001:1 033:7 038:1 03D:1
+515,"Tables, counters and benches",Lowered and placements reviewed,,038:1
+517,"Tables, counters and benches",Lowered and placements reviewed,,034:1 045:1
+522,"Chairs, beds and small furnishings",Lowered and placements reviewed,,032:4 033:5 045:1
+523,"Chairs, beds and small furnishings",Lowered and placements reviewed,,032:8 033:3 038:2 045:1
+524,Head of two-piece red bed,Joined to 525 before scaling. Tyr’s head and foot both draw 23 px toward the wall. All four beds verified in DOSBox.,,032:1 033:2 038:1
+525,Foot of two-piece red bed,Joined to 524 before scaling. The Tyr foot follows its head and preserves the continuous blanket.,,032:1 033:2 038:1
+530,Torn red bed / pillow and blanket,Joined to 531 for a continuous blanket. Both beds verified in Volcano 1 and Tyr,,032:1 03E:1
+531,Torn red bed / blanket and feet,Joined to 530 before scaling at both placements,,032:1 03E:1
+532,Barrels and crates,Open Alliance barrel moved 7 px. Remains at its own floor line at the base of the Volcano 2 stack,,001:1 033:4 038:1 03D:2 045:1
+533,Barrels and crates,Two Alliance barrels moved 7 and 2 px. Volcano 2 rear barrel moved 8 px onto its partner,,001:6 032:1 033:4 038:3 03D:2 03E:1 045:3
+541,"Chairs, beds and small furnishings",Lowered and placements reviewed,,03E:1
+543,"Chairs, beds and small furnishings",Lowered and placements reviewed,,033:2
+544,"Chairs, beds and small furnishings",Lowered and placements reviewed,,033:4 03E:1
+545,"Chairs, beds and small furnishings",Lowered and placements reviewed,,03E:1
+546,"Chairs, beds and small furnishings",Lowered and placements reviewed,,033:2
+547,Turquoise bed,Single-piece figure redraw reviewed beside the other Volcano 1 beds and in the Tyr bedroom,,032:3 033:2 03E:1
+567,"Tables, desks and benches",Full-size settings on lowered wood. All Forest placements checked in DOSBox,,001:2
+568,"Tables, desks and benches",Full-size settings on lowered wood. All Forest placements checked in DOSBox,,001:1
+569,"Tables, desks and benches",Full-size settings on lowered wood. All Forest placements checked in DOSBox,,001:2
+570,"Tables, desks and benches",Full-size settings on lowered wood. All Forest placements checked in DOSBox,,001:2
+571,"Tables, desks and benches",Lowered and checked in all Forest dining groups in DOSBox,,001:1
+572,"Tables, desks and benches",Full-size settings on lowered wood. All Forest placements checked in DOSBox,,001:3
+573,"Tables, desks and benches",Full-size settings on lowered wood. All Forest placements checked in DOSBox,,001:4
+574,"Tables, desks and benches",Lowered and checked in all Forest dining groups in DOSBox,,001:1
+575,"Tables, desks and benches",Lowered and checked in all Forest dining groups in DOSBox,,001:6
+576,"Tables, desks and benches",Lowered and checked in all Forest dining groups in DOSBox,,001:2
+577,"Tables, desks and benches",Lowered and checked in all Forest dining groups in DOSBox,,001:2
+578,"Tables, desks and benches",Lowered and checked in all Forest dining groups in DOSBox,,001:2
+579,"Tables, desks and benches",Lowered and checked in all Forest dining groups in DOSBox,,001:4
+580,"Tables, desks and benches",Lowered and checked in all Forest dining groups in DOSBox,,001:4
+581,"Tables, desks and benches",Lowered and checked in all Forest dining groups in DOSBox,,001:2
+626,"Chairs, beds and small furnishings",Lowered and placements reviewed,,001:1
+627,"Chairs, beds and small furnishings",Lowered and placements reviewed,,001:1
+628,Cup table,Full-size vessels on shorter legs. All three Forest and Alliance placements checked in DOSBox,,001:1 033:2
+629,Acorn plant,Preserve the fruit on its lowered support. Acorn harvest prompt checked in DOSBox,,001:1
+630,Grape plant,Preserve the fruit on its lowered support. Grape harvest prompt checked in DOSBox,,001:1
+631,Forest foot chest,Closed state and staged raised lid checked at their native offsets. No registered Use found,,001:1
+632,"Chairs, beds and small furnishings",Lowered and placements reviewed,,001:1
+633,"Chairs, beds and small furnishings",Lowered and placements reviewed,,001:1
+634,"Chairs, beds and small furnishings",Lowered and placements reviewed,,001:2
+635,"Chairs, beds and small furnishings",Lowered and placements reviewed,,001:1
+649,Occupied bed,Cleave’s catalogue pose and his scripted transition to the empty bed checked in DOSBox,649-cleave-sickbed.zip,001:1
+703,"Counters, stalls and attendants",Moved beside Fletch to reveal the book in the Mosaic museum. Retain the current scale.,,032:1 03C:1
+785,Temple fixture beside the prisoner,All 623 visible pixels match stock in DOSBox at the original floor position,,037:1
+787,Pavis at his writing basin,Occupied and vacated poses checked in DOSBox. Paper and rim keep their floor anchor,scenery-and-miner.zip,037:1
+788,Tantris seated in his throne,Occupied poses retained. The live transition uses 789 for the vacated throne,alternate-pose-continuity.zip,037:1
+789,Empty throne for Tantris,Lowered and aligned in play with 788 on the temple floor. GPL 256 brings it from Limbo,,0FF:1
+917,"Occupied beds, beds and basins",Reviewed at current scale,scenery-and-miner.zip,033:2 038:1
+927,Mine ventilation fan,Used the Mines 1 fan and selected all four directions. GPL 79 uses this stored orientation.,,0FF:1
+928,Mine ventilation fan,Used the Mines 1 fan and selected all four directions. GPL 79 uses this stored orientation.,,0FF:1
+929,Mine ventilation fan,Used the Mines 1 fan and selected all four directions. GPL 79 uses this stored orientation.,,0FF:1
+930,Mine ventilation fan,Used the Mines 1 fan and selected all four directions. GPL 79 uses this stored orientation.,,0FF:1
+1014,Open clay jar,82% vertical scale checked at the hut entrance in DOSBox,,042:1
+1015,Loose clay lid,82% vertical scale checked at the hut entrance in DOSBox,,042:1
+1016,Clay jar with leaning lid,82% vertical scale checked at the hut entrance in DOSBox,,042:1
+1032,Elderbrain tank and platform,Approved parts supply the redraw for live RESOURCE pictures 11008 and 11016. Destruction verified,3511-elderbrain.zip,
+1033,Elderbrain tank and platform,Approved parts supply the redraw for live RESOURCE pictures 11008 and 11016. Destruction verified,3511-elderbrain.zip,
+1034,Elderbrain tank and platform,Approved parts supply the redraw for live RESOURCE pictures 11008 and 11016. Destruction verified,3511-elderbrain.zip,
+1035,Elderbrain tank and platform,Approved parts supply the redraw for live RESOURCE pictures 11008 and 11016. Destruction verified,3511-elderbrain.zip,
+1112,Mines 3 loot chest,Both poses lowered to match the identical Pyramid chest drawing,,03A:1
+1113,Plate armor chest,Lowered both states. The party takes plate armor and the lid stays raised in play,,03A:1
+1115,"Seats, loom and restraints",Occupied and empty rack verified through the miner’s release,1115-captive-and-rack.zip,03A:1
+1116,"Seats, loom and restraints","Occupied and empty rack verified through the miner’s release. GPL 86 (4275), Mines 3.",1115-captive-and-rack.zip,0FF:1
+1135,Kitchen crates,Lowered all three boxes. Each opens through its item card in DOSBox,,03A:3
+1136,Chef’s locked chest,Lowered both pictures. Key and scroll verified in play. Raised drawing checked in a staged visit,,03A:1
+1137,Freestanding shelves,Chemical choices and smash response checked in Mines 3 in DOSBox,,03A:1
+1138,Floor safe,"Kept all three poses. Verified the Inquisitor’s key, extended clamps, detached lid and empty-safe response in DOSBox",,03A:1
+1140,Freestanding shelves,Loaded boards lowered eight pixels in total with all six orbs intact. Mind Flayer interaction checked in play,,03A:1
+1160,"Counters, stalls and attendants",Reviewed at current scale,scenery-and-miner.zip,033:1
+1161,"Counters, stalls and attendants",Reviewed at current scale,scenery-and-miner.zip,033:1
+1170,Freestanding shelves,Lowered and placements reviewed,,033:3
+1171,Freestanding shelves,Lowered and placements reviewed,,033:3
+1172,Freestanding shelves,Lowered and placements reviewed,,033:2
+1185,Alliance travel tapestry,"Keep the full wall panel. Both stored placements checked. Hung the tapestry at headquarters and used the fan to reach the Giants. GPL 163, Alliance HQ.",,0FF:2
+1247,"Seats, loom and restraints",Both seated poses and the empty cushion checked in DOSBox,1247-sultan.zip,03B:1
+1249,Seated storyteller,Heroga and her cushion checked at the camp placement,1249-heroga-storyteller.zip,03B:1
+1251,Covered wagon and shafts,Hidden and covered states checked. Using the cart reveals the open wagon and releases its tapestry,,03B:1
+1321,Set round dining table,Four Volcano 1 tables match 2624. Intact place settings on the lowered bare tabletop,,03E:4
+1334,Freestanding shelves,Lowered and placements reviewed,,03D:1
+1342,"Tables, counters and benches",Shortened the bottom nine rows to retain the jug and cloth on the short counter,,03D:1
+1376,Lava spires,Keep full terrain height. All placements checked in DOSBox. Shorter trial compared at three sites,,03F:36
+1377,Lava spires,Keep full terrain height. All placements checked in DOSBox. Shorter trial compared at three sites,,03F:45
+1378,Lava spires,Keep full terrain height. All placements checked in DOSBox. Shorter trial compared at three sites,,03F:47
+1477,"Seats, loom and restraints",Seen seated beside the movable bookcase in play. Retain figure redraw,1477-fletch-chair.zip,03C:1
+1479,"Counters, stalls and attendants",All four poses captured in the workshop. Ikibod keeps working after the potion. Attacking him leaves the bench empty.,scenery-and-miner.zip,03C:1
+1501,Mosaic bust and pedestal,Terris left in place through the completed puzzle. Retain current height,,03C:2
+1502,Mosaic bust and pedestal,Horace on his stand and empty stand seen in play. Retain current height,,03C:2
+1503,Mosaic bust and pedestal,Ellith on her stand and removed in play. Retain current height,,03C:1
+1504,Mosaic bust and pedestal,Biblid before the book was placed seen in play. Retain current height,,03C:1
+1506,Mosaic bust and pedestal,Tamind uncovered before the offering in play. Retain current height,,03C:1
+1507,Mosaic bust and pedestal,Sheet covered Tamind in play. Retain current height,,03C:1
+1508,Mosaic bust and pedestal,Kaldumeir acknowledged the coins in play. Retain current height,,03C:2
+1509,Mosaic bust and pedestal,Finali before receiving the hand mirror in play. Retain current height,,03C:1
+1510,Mosaic bust and pedestal,Finali displayed the hand mirror in play. Retain current height,,03C:1
+1511,Mosaic bust and pedestal,Khildril before breaking seen in play. Retain current height,,03C:1
+1512,Mosaic bust and pedestal,Khildril in pieces on his stand seen in play. Retain current height,,03C:1
+1608,Crypt stone coffins and lid pieces,Both drawings checked at all four sites. Using a closed sarcophagus woke its occupant,,043:4
+1617,Kovar in wall shackles,All three captive poses checked. The released figure leaves aligned wall plates,1617-kovar.zip,043:1
+1716,Elemental gate capstone,Keep the cap on its supports. The four scepter toggles were played in DOSBox,,044:2
+1717,Elemental gate capstone,Keep the cap on its supports. The four scepter toggles were played in DOSBox,,044:2
+1718,Elemental gate capstone,Keep the cap on its supports. The four scepter toggles were played in DOSBox,,044:2
+1719,Elemental gate capstone,Keep the cap on its supports. The four scepter toggles were played in DOSBox,,044:2
+1720,Elemental ritual statue,Both poses verified. The relic stays visible on the assembled platform,,044:2
+1721,Elemental ritual statue,Both poses verified. The relic stays visible on the assembled platform,,044:2
+1722,Elemental ritual statue,Both poses verified. The relic stays visible on the assembled platform,,044:2
+1723,Elemental ritual statue,Both poses verified. The relic stays visible on the assembled platform,,044:2
+2016,Key beside Jumah’s table,Picking up the key was challenged before cooperation and succeeded with the cooperation flag set,,043:1
+2050,"Tables, counters and benches",Lowered and placements reviewed,,033:2
+2166,Thick camp cushions,Lowered cushion edges and reviewed all placements around the seated figure and in other tents,,03B:3
+2167,Thick camp cushions,Lowered cushion edges and reviewed all placements around the seated figure and in other tents,,03B:2
+2217,Empty patient cot,Match the occupied 37 x 39 cot at all six placements. Keep the original foot line,,038:4 045:2
+2218,Headquarters beds,Lowered and reviewed in the intact and ruined rooms with their separate pillows,,033:3
+2220,Barrels and crates,Northern Mines 1 barrel moved 7 px onto its support. Other placements keep their floor lines,,038:2 045:2
+2221,Barrels and crates,Lowered and placements reviewed,,045:1
+2222,Barrels and crates,Lowered and placements reviewed,,038:1
+2223,Barrels and crates,Lowered and placements reviewed,,038:1 045:1
+2224,Barrels and crates,Moved 10 px onto the intact crates below in the Alliance,,033:1
+2225,Barrels and crates,Lowered and placements reviewed,,032:1 033:1 03D:1 045:2
+2226,Mine storage surroundings,Checked the join to the upper Alliance crate in play,,032:4 033:1 038:1 039:4 03D:1 045:3
+2227,Cloud table and rug,Retain the joined rug and its tabletop and seat,,042:1
+2228,Cloud table and rug,Retain the joined rug and its tabletop and seat,,042:1
+2229,Cloud table and rug,Retain the joined rug and its tabletop and seat,,042:1
+2230,Melantha’s bed,Retain approved 82% bed assembly checked beside the occupied and vacated seat,2783-giant-and-bed.zip,042:1
+2231,Melantha’s bed,Retain approved 82% bed assembly checked beside the occupied and vacated seat,2783-giant-and-bed.zip,042:1
+2232,Melantha’s bed,Retain approved 82% bed assembly checked beside the occupied and vacated seat,2783-giant-and-bed.zip,042:1
+2233,Melantha’s bed,Retain approved 82% bed assembly checked beside the occupied and vacated seat,2783-giant-and-bed.zip,042:1
+2234,Melantha’s bed,Transparent corner of the approved smaller bed; stock corner verified in DOSBox,2783-giant-and-bed.zip,042:1
+2354,Barrels and crates,Lowered and placements reviewed,,034:1
+2356,Barrels and crates,Lowered and placements reviewed,,032:1
+2371,Notaku’s assembled stall,Retain the approved stall art. Each piece is visible in the assembled room,2409-notaku-stall-66.zip,032:1
+2374,Notaku’s assembled stall,Retain the approved stall art. Each piece is visible in the assembled room,2409-notaku-stall-66.zip,032:1
+2375,Notaku’s assembled stall,Retain the approved stall art. Each piece is visible in the assembled room,2409-notaku-stall-66.zip,032:1
+2376,Notaku’s assembled stall,Retain the approved stall art. Each piece is visible in the assembled room,2409-notaku-stall-66.zip,032:1
+2377,Notaku’s assembled stall,Retain the approved stall art. Each piece is visible in the assembled room,2409-notaku-stall-66.zip,032:1
+2378,"Counters, stalls and attendants",Reviewed at current scale,2409-notaku-stall-66.zip,032:1
+2379,Notaku’s assembled stall,Retain the approved stall art. Each piece is visible in the assembled room,2409-notaku-stall-66.zip,032:1
+2380,"Counters, stalls and attendants",Reviewed at current scale,2409-notaku-stall-66.zip,032:1
+2440,Mosaic bust and pedestal,Book displayed on Biblid in play. Retain current height,,03C:1
+2441,Detached Mosaic bust,"Ellith detached and placed in backpack in play. Retain bust scale. GPL 101 (1284), Mosaic.",,0FF:1
+2442,Mosaic bust and pedestal,"Horace on the destination stand in play. Script links objects 3220 and 3222. Retain current height. GPL 101 (1340), Mosaic.",,0FF:1
+2443,Detached Mosaic bust,"Horace detached then carried to Ellith’s stand in play. Retain bust scale. GPL 101 (1133), Mosaic.",,0FF:1
+2444,Mosaic bust and pedestal,Empty stand appearance confirmed in play. Identical artwork also occurs in the empty frames of 1502 1503 and 2442,,03C:1
+2465,Empty Jann loom,"Matched the occupied frame and its world origin. Checked in both Jann camps and at its mirrored storage placement. GPL 58 (525) and GPL 74 (4484), Jann.",,0FF:1
+2479,Miner at opening,Both placements checked in DOSBox. Keep both redrawn poses against the tunnel,2479-miner.zip,039:2
+2510,Ore-car whistle,Retain three stored states at the railhead. Resting pose checked in DOSBox,,039:2
+2511,Ore-car whistle,Retain three stored states at the railhead. Resting pose checked in DOSBox,,039:1
+2512,Ore-car whistle,Retain three stored states at the railhead. Resting pose checked in DOSBox,,039:1
+2513,Ore-car whistle,Retain three stored states at the railhead. Resting pose checked in DOSBox,,039:1
+2514,Ore-car whistle,Retain three stored states at the railhead. Resting pose checked in DOSBox,,039:1
+2515,Ore-car whistle,Retain three stored states at the railhead. Resting pose checked in DOSBox,,039:1
+2516,Ore-car whistle,Retain three stored states at the railhead. Resting pose checked in DOSBox,,039:1
+2517,Ore-car whistle,Retain three stored states at the railhead. Resting pose checked in DOSBox,,039:1
+2518,Ore-car whistle,Tested Use at the northern station. Resting pose checked in DOSBox,,039:1
+2519,Ore-car whistle,Retain three stored states at the railhead. Resting pose checked in DOSBox,,039:1
+2520,Ore-car whistle,Retain three stored states at the railhead. Resting pose checked in DOSBox,,039:1
+2521,Ore-car whistle,Retain three stored states at the railhead. Resting pose checked in DOSBox,,039:1
+2546,Teleportation cabinet,Keep full height at both endpoints. Doors and passage to the Garden verified in DOSBox,,034:2
+2570,Seated figure by campfire,Zorani’s seated redraw checked beside the coals,2570-zorani-matched-mantle.zip,03B:1
+2572,"Seats, loom and restraints",Both weaving poses and the loom checked in DOSBox,2572-utella-revised.zip,03B:1
+2573,Occupied bed,"The Forest entry script brings the injured Snaggle to the lowered bed after the expedition counter passes four. GPL 48, Forest.",2573-snaggle-sickbed.zip,0FF:2
+2574,Empty sickbed,Lowered to the occupied bed frame. Checked at the Forest placement and after Cleave’s cure,,001:1
+2585,"Tables, counters and benches",Lowered and placements reviewed,,033:1
+2589,"Tables, counters and benches",Lowered and placements reviewed,,033:2 038:1
+2590,"Chairs, beds and small furnishings",Lowered and placements reviewed,,032:9 033:6
+2591,Red chair,Thirteen chair placements reviewed across Tyr and the Alliance,,032:9 033:4
+2621,Silver table,Lowered to 29 rows. All five tables checked in DOSBox with their seats or surrounding floor.,,03D:3 03E:2
+2622,Silver stool,"Lowered to 20 rows. All twelve checked in DOSBox, including the group of seven.",,03D:2 03E:10
+2623,Rolled silver seat,Lowered to 17 rows. Both placements move toward their particular table to preserve the join.,,03D:1 03E:1
+2624,"Tables, counters and benches",Same stocked drawing as 1321. Intact place settings on the lowered tabletop,,033:2 03D:1
+2625,"Tables, counters and benches",Lowered and placements reviewed,,03D:5 03E:4
+2626,"Tables, counters and benches",Lowered and placements reviewed,,03D:3 03E:5
+2627,"Tables, counters and benches",Lowered and placements reviewed,,03D:5 03E:4
+2628,Freestanding shelves,Lowered and placements reviewed,,03D:4 03E:3
+2629,Freestanding shelves,Lowered and placements reviewed,,03D:4 03E:1
+2630,"Tables, counters and benches",Shortened the bottom 22 rows to retain the jug and cloth on the tall counter,,033:1 03D:1 03E:2
+2631,Freestanding shelves,Lowered and placements reviewed,,032:1 033:2 03D:2 03E:1
+2674,Freestanding shelves,Yuan-ti placement checked against stock in DOSBox,,036:1
+2675,Freestanding shelves,Both placements checked against stock in Mines 3 and the Yuan-ti tunnels in DOSBox,,036:1 03A:1
+2676,Freestanding shelves,Both placements checked against stock in Mines 3 and the Yuan-ti tunnels in DOSBox,,036:1 03A:1
+2692,Thin camp pillows,Keep shallow faces at current depth alongside the occupied cushion,,03B:2
+2693,Thin camp pillows,Keep shallow faces at current depth alongside the occupied cushion,,03B:5
+2694,Thin camp pillows,Keep shallow faces at current depth alongside the occupied cushion,,03B:5
+2695,Thin camp pillows,Keep shallow faces at current depth alongside the occupied cushion,,03B:4
+2696,Thin camp pillows,Keep shallow faces at current depth alongside the occupied cushion,,03B:5
+2697,Thick camp cushions,Lowered cushion edges and reviewed all placements around the seated figure and in other tents,,03B:2
+2698,Thick camp cushions,Lowered cushion edges and reviewed all placements around the seated figure and in other tents,,03B:2
+2699,Thick camp cushions,Lowered cushion edges and reviewed all placements around the seated figure and in other tents,,03B:4
+2701,Covered wagon and shafts,Hidden and covered states checked. Using the cart reveals the open wagon and releases its tapestry,,03B:1
+2703,"Tables, counters and benches",Lowered and placements reviewed,,033:1
+2704,Pale table,Six table placements reviewed in the Alliance,,033:6
+2729,Open Jann wagon,"The uncovered wagon pieces were checked together in Jann. Stored placement checked in Limbo. GPL 74 (2644), Jann.",,0FF:1
+2730,Open Jann wagon,"The uncovered wagon pieces were checked together in Jann. Stored placement checked in Limbo. GPL 74 (2644), Jann.",,0FF:1
+2732,Temple braziers,Lowered the bowls to 15 rows beneath the intact smoke and checked all six placements,,037:4
+2733,Temple braziers,Lowered the bowls to 15 rows beneath the intact smoke and checked all six placements,,037:2
+2763,Filled produce basket,Woven sides lowered at all three placements to match the empty handled basket,,03B:3
+2767,Weaving supplies basket,Lowered the woven side while preserving the top of the tools,,03B:1
+2769,Camp baskets,Shortened empty basket verified beside the matching filled baskets in DOSBox,,03B:1
+2770,Camp baskets,Shortened empty basket verified beside the matching filled baskets in DOSBox,,03B:1
+2783,Melantha and her chair,Retain approved seated giant and chair; handing over the flute removes the seat,2783-giant-and-bed.zip,042:1
+2784,Melantha and her chair,Retain approved seated giant and chair; handing over the flute removes the seat,2783-giant-and-bed.zip,042:1
+2785,"Chairs, stools and beds",Lowered and reviewed as an assembled throne,,03A:1
+2786,"Chairs, stools and beds",Lowered and reviewed as an assembled throne,,03A:1
+2789,"Chairs, beds and small furnishings",Lowered. Both front-facing chairs checked in DOSBox,,03A:2
+2790,"Chairs, beds and small furnishings",Lowered. Both side chairs checked in DOSBox including the one beside the red bowl,,03A:2
+2793,"Tables, counters and benches",Lowered. Stone table checked beside the loose blue orb and chairs in DOSBox,,03A:1
+2794,Two-piece weapon display,Both halves joined at their common floor line in both regions in DOSBox,,036:1 03A:1
+2795,Two-piece weapon display,Both halves joined at their common floor line in both regions in DOSBox,,036:1 03A:1
+2796,Upright polearm stand,Lower 43 rows scaled with blade tips intact. All four placements checked in DOSBox,,036:1 03A:2 03D:1
+2824,"Chairs, beds and small furnishings",Lowered and placements reviewed,,032:3
+2825,Two-state storage or fixture,Both poses drawn 7 px toward the wall. Opened all four Tyr six-slot containers. The cabinet stays closed on the map during use. Alternate raised art checked separately.,,032:4 033:2
+2840,"Chairs, beds and small furnishings",Lowered and placements reviewed,,033:2
+2962,Forge throne and skeleton,Retain both poses. Hammer and hand meet the lower picture before and after the release,,03A:1
+2963,Forge throne and skeleton,Retain both poses. Lower picture meets the upper drawing through the hammer release,,03A:1
+2979,Freestanding shelves,Removed bare rows between boards and beneath the shelf. All occupied rows retain their original pixels,,033:5 03D:1
+2980,Freestanding shelves,Removed bare rows between boards and beneath the shelf. All occupied rows retain their original pixels,,033:4 03D:1
+2981,Freestanding shelves,Removed bare rows between boards and beneath the shelf. All occupied rows retain their original pixels,,03D:1
+2982,Freestanding shelves,Removed bare rows between boards and beneath the shelf. All occupied rows retain their original pixels,,033:2 03D:1
+3002,Pale stone coffin with lifted lid,Retain the original width and depth of the stone rim,,043:1
+3003,Pale open coffin with bones,Retain the original width and depth of the stone rim,,043:1
+3004,Stone bier with skeleton relief,Keep the end piece joined to the horizontal slab,,043:1
+3005,End piece of the stone bier,Keep the end piece joined to the horizontal slab,,043:1
+3006,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:4
+3007,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:4
+3008,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:4
+3009,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:4
+3010,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:2
+3011,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:2
+3012,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:4
+3013,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:4
+3014,Cosmos jewel-topped stone post,Keep the cap and base joined at each original placement,,044:6
+3015,Cosmos jewel-topped stone post,Keep the cap and base joined at each original placement,,044:4
+3016,Cosmos jewel-topped stone post,Keep the cap and base joined at each original placement,,044:10
+3037,Carved sarcophagus holding the staff,Using the carved sarcophagus yielded the staff and left an open stone rim,,043:1
+3040,Dark stone sarcophagus facing right,Retain the original width and depth of the stone rim,,043:2
+3041,Dark stone sarcophagus facing left,Retain the original width and depth of the stone rim,,043:1
+3042,Dark pedestal beside the staff tomb,Retain silhouette and plinth at both placements in the tiled rooms,,043:2
+3043,Armoured stone statue on plinth,Retain silhouette and plinth at both placements in the tiled rooms,,043:2
+3045,Open coffin with skeleton,Retain the original width and depth of the stone rim,,043:2
+3072,Headquarters beds,Lowered and reviewed in the intact and ruined rooms with their separate pillows,,033:2
+3073,Loose pillow against torn bedding,Both placements lowered 11 pixels to follow the bed,,033:2
+3074,Floor pillow,Reviewed beside damaged beds and retained on the floor,,033:2
+3078,Torn red couch,Lowered and compared with the intact red couch,,033:2
+3114,Food tray,Retain the floor footprint and both handles alongside the jugs and goblets,,03B:1
+3115,Gold jug,Retain the handle and open mouth at game size,,03B:2
+3116,Goblet,Retain the bowl and narrow stem at game size,,03B:5
+3121,Green candle stand,Retain the full candle tips and pedestal at game size,,043:2
+3172,Yuan-ti jar and bowls,82% height and distinct rim and contents checked in DOSBox,,036:1
+3173,Yuan-ti jar and bowls,82% height and distinct rim and contents checked in DOSBox,,036:1
+3174,Yuan-ti jar and bowls,82% height and distinct rim and contents checked in DOSBox,,036:1
+3191,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:2
+3192,Cosmos elemental gate support,Preserve the post beneath the rune in both layouts,,044:2
+3231,Mines dining-room assembly,Eating and slumped room checked in DOSBox,3231-dining-room.zip,03A:5
+3246,"Chairs, beds and small furnishings",Lowered and placements reviewed,,034:6
+3247,"Tables, counters and benches",Lowered and placements reviewed,,034:1
+3248,"Tables, counters and benches",Lowered and placements reviewed,,034:2
+3249,"Tables, counters and benches",Lowered and placements reviewed,,034:2
+3250,Pyramid chest,Both stored poses share the artwork of Mines 3 picture 1112. Retain the Pyramid drawing offsets,,034:1
+3275,Mines dining-room assembly,Eating and slumped room checked in DOSBox,3231-dining-room.zip,03A:2
+3276,"Chairs, beds and small furnishings",Lowered. Smaller chair checked beside the stone table in DOSBox,,03A:1
+3277,Mines dining-room assembly,Eating and slumped room checked in DOSBox,3231-dining-room.zip,03A:5
+3279,Mines dining-room assembly,Eating and slumped room checked in DOSBox,3231-dining-room.zip,03A:4
+3280,Mines dining-room assembly,Eating and slumped room checked in DOSBox,3231-dining-room.zip,03A:4
+3287,Mines dining-room assembly,Five bowls moved forward eight pixels. Checked in play while eating and after slump,3231-dining-room.zip,03A:5
+3343,Kitchen soup kettle,"Retain the ladle, pot and low glowing burner. Try-the-soup interaction checked in play",,03A:1
+3356,Freestanding shelves,Lowered and placements reviewed,,03E:1
+3364,Barrels and crates,Previously lowered. Box of cooking poisons checked with all three neighboring crates in DOSBox,,03A:1
+3414,Freestanding shelves,Both Mines 3 vial shelves checked against stock in DOSBox,,03A:2
+3416,Freestanding shelves,Both Mines 3 shelves checked against stock in DOSBox including the separate vials below the eastern shelf,,03A:2
+3442,Angled furnishing with green cloth,All listed placements checked against stock in DOSBox at matching cameras. Kept the lowered proportions,,041:1
+3443,Angled furnishing with purple cloth,All listed placements checked against stock in DOSBox at matching cameras. Kept the lowered proportions,,041:1
+3485,Side-facing counter with stacked goods,"Only the bottom 18 rows take the reduction. All six placements checked, including both mirrored counters.",,033:2 03D:2 03E:2
+3486,Side-facing counter with jug,"The jug keeps its original outline and depth. All six placements checked, including both mirrored counters.",,033:2 03D:3 03E:1
+3503,"Tables, counters and benches",Lowered and placements reviewed,,033:2
+3504,"Tables, counters and benches",Lowered and placements reviewed,,032:2
+3505,"Tables, counters and benches",Lowered and placements reviewed,,033:2 045:1
+3511,"Tank, platform and mine openings",Approved still retained. Live tank and destruction verified using RESOURCE 11008 and 11016,3511-elderbrain.zip,03A:1
+3525,"Tables, counters and benches",Lowered and placements reviewed,,03D:1
+3527,"Tables, desks and benches",Retain floor display at current depth,,03D:1
+3528,"Tables, desks and benches",Retain floor display at current depth,,03D:1
+3529,"Tables, desks and benches",Retain floor display at current depth,,03D:1
+3542,Empty wall shackles,"Limbo object 1017 replaces Kovar in the Crypt. Offset the empty drawing to preserve both wall plate positions. GPL 11, Crypt.",,0FF:1
+3554,Storage jars and sacks,All 11 sites checked on their floors. Six Tyr piles use the 82% drawing (3975). Both HQ piles and the Under Tyr pile draw 13 px higher. Yuan-ti and Volcano 2 keep the approved redraw.,,032:6 033:2 036:1 03D:1 045:1
+3555,Mine storage surroundings,Earlier redraw reviewed beside the mine pile and checked against stock in the Yuan-ti storeroom in DOSBox,,032:1 036:1 039:2 03D:1 045:1
+3558,Barrels with sacks,Lowered to 82% at five placements to keep both lids visible over the wall in Tyr,,032:2 039:1 03D:1 045:1
+3613,Miner with pick,Both pick poses checked against the figure redraw in DOSBox,scenery-and-miner.zip,039:1
+3627,"Chairs, beds and small furnishings",Lowered and placements reviewed,,034:2
+3628,"Chairs, beds and small furnishings",Lowered and placements reviewed,,034:5
+3629,"Chairs, beds and small furnishings",Lowered and placements reviewed,,034:2
+3633,Central ritual platform,Retain the joined platform under the statues. The western lip is hidden by bushes,,044:2
+3634,Central ritual platform,Retain the joined platform under the statues. The western lip is hidden by bushes,,044:2
+3635,Central ritual platform,Retain the joined platform under the statues. The western lip is hidden by bushes,,044:2
+3636,Central ritual platform,Retain the joined platform under the statues. The western lip is hidden by bushes,,044:2
+3668,"Occupied beds, beds and basins",Reviewed at current scale,3668-sickbed.zip,045:1
+3695,Wall-side wooden table,All listed placements checked against stock in DOSBox at matching cameras. Kept the lowered proportions,,041:1
+3698,Plank tables,All listed placements checked against stock in DOSBox at matching cameras. Kept the lowered proportions,,041:3
+3699,Stump stools,All listed placements checked against stock in DOSBox at matching cameras. Kept the lowered proportions,,041:2
+3733,Elevator winch,Both placements checked in DOSBox. The eastern winch played out and rewound the cable,,039:2
+3739,Winged statue on a plinth,Retain scale. Both round plinths seen in DOSBox,,03A:2
+3740,Winged statue,Retain scale. Both statues on the north chamber floor seen in DOSBox,,03A:2
+3766,Two-piece worktable,Lowered the joined surface five pixels. The bottle crossing the front-to-back seam remains whole in DOSBox,,03A:1
+3767,Two-piece worktable,Lowered the joined surface five pixels. The bottle crossing the front-to-back seam remains whole in DOSBox,,03A:1
+3770,Two-piece worktable,Lowered the base five pixels. Both halves and the floor line checked in DOSBox at every placement,,03A:1
+3771,Two-piece worktable,Lowered the base five pixels. Both halves and the floor line checked in DOSBox at every placement,,03A:1
+3772,Two-piece worktable,Lowered the base five pixels. Both halves and the floor line checked in DOSBox at every placement,,03A:2
+3773,Two-piece worktable,Lowered the base five pixels. Both halves and the floor line checked in DOSBox at every placement,,03A:2
+3774,Two-piece worktable,Lowered the base five pixels. Both halves and the floor line checked in DOSBox at every placement,,03A:1
+3775,Two-piece worktable,Lowered the base five pixels. Both halves and the floor line checked in DOSBox at every placement,,03A:1
+3777,"Occupied beds, beds and basins",Reviewed at current scale,scenery-and-miner.zip,045:1
+3778,"Occupied beds, beds and basins",Reviewed at current scale,scenery-and-miner.zip,045:1
+3779,"Occupied beds, beds and basins",Reviewed at current scale,scenery-and-miner.zip,045:1
+3792,Headquarters beds,Lowered and reviewed in the intact and ruined rooms with their separate pillows,,033:1
+3793,Headquarters beds,Both ruined Alliance beds retain their shortened blankets and draw 19 px toward the back wall.,,033:2
+3795,Broken crates,Lowered to 82% and reviewed as two piles with their pottery,,033:2
+3796,Broken crates,Lowered to 82% and reviewed as two piles with their pottery,,033:1
+3797,Broken crates,Lowered to 82% and reviewed as two piles with their pottery,,033:2
+3798,Broken crates,Lowered to 82% and reviewed as two piles with their pottery,,033:2
+3807,Pot on broken crate,Moved down 15 pixels with the storeroom crate,,033:1
+3818,Low coal bowl,Retain the visible coals and their support at game size,,043:3
+3819,Black pedestal coal bowl,Retain the visible coals and their support at game size,,043:3
+3820,Green pedestal coal bowl,Retain the visible coals and their support at game size,,043:2
+3821,Black candle stand,Retain the full candle tips and pedestal at game size,,043:3
+3822,Wide candle stand,Retain the full candle tips and pedestal at game size,,043:1
+3824,Crypt tables and seats,Earlier squash verified against stock at every barracks placement in DOSBox,,043:1
+3825,Crypt tables and seats,Earlier squash verified against stock at every barracks placement in DOSBox,,043:1
+3826,Crypt tables and seats,Earlier squash verified against stock at every barracks placement in DOSBox,,043:1
+3828,Crypt tables and seats,Earlier squash verified against stock at every barracks placement in DOSBox,,043:1
+3829,Crypt tables and seats,Earlier squash verified against stock at every barracks placement in DOSBox,,043:2
+3830,Crypt tables and seats,Earlier squash verified against stock at every barracks placement in DOSBox,,043:1
+3831,Green stool beside Jumah’s key,Retain the table and seat. The silver key remains visible and reachable,,043:1
+3832,Green table beside Jumah’s key,Retain the table and seat. The silver key remains visible and reachable,,043:1
+3835,Crypt beds,Earlier squash verified against stock at every barracks placement in DOSBox,,043:2
+3836,Crypt beds,Earlier squash verified against stock at every barracks placement in DOSBox,,043:2
+3866,Generoe in his rocking chair,Three occupied poses played in DOSBox at home. The empty pose was staged,3866-generoe-chair.zip,041:1
+3870,Red chairs,All listed placements checked against stock in DOSBox at matching cameras. Kept the lowered proportions,,041:2
+3871,Footstool beside the red chair,All listed placements checked against stock in DOSBox at matching cameras. Kept the lowered proportions,,041:1

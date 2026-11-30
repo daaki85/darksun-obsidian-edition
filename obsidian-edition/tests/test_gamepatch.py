@@ -1,4 +1,6 @@
 import os
+import re
+import struct
 import sys
 import tempfile
 import unittest
@@ -6,6 +8,8 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import game, gamepatch
+
+SL_EXE = os.environ.get("DSUN_EXE") or "/tmp/playtest/inst/DSUN.EXE"  # (the game's, from setup_game.sh)
 
 
 def fake_dsun() -> bytearray:
@@ -162,22 +166,29 @@ class GamePatchTests(unittest.TestCase):
 
     def test_mouse_sites(self):
         """The scenes' pointer (SCENE_POINTER: the step's "or dx,dx / jz", the scenes' routine's
-        "or si,si / jz" at its end) and the pointer's start (MOUSE_START: the ranges' "mov word
+        "or si,si / jz" at its end, the wait's "or bx,bx / ja" each tick) and the pointer's start (MOUSE_START: the ranges' "mov word
         [0A12Dh],0", the reset's "or ax,ax / jnz"), each DSCLOG's numbered site over the bytes it
         replaces; two switches."""
         by = {p.name: p for p in gamepatch.PATCHES}
         for name, offset, number in (("cine_step", 0x92A28, gamepatch.CINE_STEP),
                                      ("cine_end", 0x56BBE, gamepatch.CINE_END),
+                                     ("cine_wait", 0x927DF, gamepatch.CINE_WAIT),
                                      ("mouse_set", 0x2A912, gamepatch.MOUSE_SET),
                                      ("mouse_init", 0x356F5, gamepatch.MOUSE_INIT)):
             p = by[name]
             self.assertEqual(p.offset, offset)
             self.assertEqual(p.replacement[:3], bytes((0xCD, gamepatch.VEC_CR_SPELLS, number)))
             self.assertEqual(len(p.replacement), len(p.original))
-        self.assertEqual(len({gamepatch.CINE_STEP, gamepatch.CINE_END, gamepatch.MOUSE_SET, gamepatch.MOUSE_INIT,
-                              gamepatch.DRAW_SITE}), 5)
+        self.assertEqual(len({gamepatch.CINE_STEP, gamepatch.CINE_END, gamepatch.CINE_WAIT, gamepatch.MOUSE_SET,
+                              gamepatch.MOUSE_INIT, gamepatch.DRAW_SITE}), 6)
         self.assertEqual(set(gamepatch.SCENE_POINTER) | set(gamepatch.MOUSE_START),
-                         {"cine_step", "cine_end", "mouse_set", "mouse_init"})
+                         {"cine_step", "cine_end", "cine_wait", "mouse_set", "mouse_init"})
+
+    def test_music_fade(self):
+        """A script's song change fades out over 1 second (the music routine's "push 1388h" made 3E8h),
+        always applied."""
+        p = {p.name: p for p in gamepatch.PATCHES}["music_fade"]
+        self.assertEqual((p.offset, p.original, p.replacement), (0x1FB2A, bytes.fromhex("688813"), bytes.fromhex("68e803")))
 
     def test_party_spread(self):
         """The whole party in view: the loading routine's "mov word [1168h],0" DSCLOG's SPREAD_LOAD,
@@ -383,3 +394,60 @@ class ScareTests(unittest.TestCase):
         self.assertEqual(patch.replacement[0], 0x74)  # je
         self.assertEqual(patch.offset + 2 + patch.replacement[1], 0x7A01D)  # the second test's je
         self.assertEqual(patch.offset + 2 + patch.original[1], 0x7A018)  # was: the -100
+
+
+class JumpIntoSiteTests(unittest.TestCase):
+    """A near jump from outside a patch must not land past a patch's first byte: there it runs the
+    middle of the patch's INT and its site number (Wake of the Ravager's spell_hit: "Illegal Op").
+    SL's one such jump, the window routine's failure exit, is sent to the same epilogue nearby."""
+    REDIRECTS = {"window_fail": ("window", bytes.fromhex("5ec9cb"))}  # name: (the patch, the epilogue)
+    # "jmp rel16" and "call rel16" bytes a byte scan finds landing in a patch that are no instruction
+    # (data or the middle of one, checked against a disassembly): rand's, camera_still's, party_spread's
+    # and pp_click's. (Short jumps, the switch tables' targets and the overlays' entries were checked
+    # once against a disassembly too: only "path"'s jnz at 60D82h, in code that patch steps over.)
+    NOT_CODE = {0x7BE9, 0x1BFCA, 0x6BBCC, 0x89251}
+
+    @staticmethod
+    def target(at: int, code: bytes) -> int:
+        """The file offset a 3-byte "jmp/call rel16" at AT goes to."""
+        return at + 3 + struct.unpack("<h", code[1:3])[0]
+
+    def test_redirects(self):
+        by_name = {p.name: p for p in gamepatch.PATCHES}
+        for name, (site, epilogue) in self.REDIRECTS.items():
+            p, s = by_name[name], by_name[site]
+            self.assertEqual((p.original[0], p.replacement[0]), (0xE9, 0xE9), name)
+            old, new = self.target(p.offset, p.original), self.target(p.offset, p.replacement)
+            self.assertTrue(s.offset < old < s.offset + len(s.replacement), name)  # (the jump's old place)
+            self.assertEqual(s.original[old - s.offset:], epilogue[:s.offset + len(s.original) - old], name)
+            self.assertLess(abs(new - p.offset), 0x800, name)  # (near: the same routine's segment)
+
+    @unittest.skipUnless(os.path.isfile(SL_EXE) and os.path.getsize(SL_EXE) == gamepatch.GOG_SIZE,
+                         "DSUN_EXE: the game's DSUN.EXE (GOG 1.1)")
+    def test_in_the_program(self):
+        """Each redirect lands on its epilogue, left unpatched, and a byte scan of every "jmp rel16"
+        and "call rel16" of the patched program finds none from outside a patch landing in one past
+        its first byte (but NOT_CODE's); the game's own program has the redirects' jumps besides."""
+        with open(SL_EXE, "rb") as f:
+            exe = f.read()
+        patched = gamepatch.patched(exe)
+        by_name = {p.name: p for p in gamepatch.PATCHES}
+        covered, inside = set(), {}
+        for p in gamepatch.PATCHES:
+            covered.update(range(p.offset, p.offset + len(p.replacement)))
+            for k in range(1, len(p.replacement)):
+                if p.replacement[k:] != p.original[k:]:
+                    inside[p.offset + k] = p.name
+        for name, (_, epilogue) in self.REDIRECTS.items():
+            new = self.target(by_name[name].offset, by_name[name].replacement)
+            self.assertEqual(patched[new:new + len(epilogue)], epilogue, name)
+            self.assertFalse(covered & set(range(new, new + len(epilogue))), name)
+        start = gamepatch.struct.unpack_from("<H", exe, 8)[0] * 16  # (the header's end)
+        redirects = {by_name[n].offset for n in self.REDIRECTS}
+
+        def into(data, skip):
+            return sorted(at for at in (start + m.start() for m in re.finditer(rb"[\xe8\xe9]", data[start:]))
+                          if not skip & {at, at + 1, at + 2} and self.target(at, data[at:at + 3]) in inside)
+        self.assertEqual(into(patched, covered), sorted(self.NOT_CODE))
+        others = covered - {at + k for at in redirects for k in range(3)}
+        self.assertEqual(into(exe, others), sorted(self.NOT_CODE | redirects))

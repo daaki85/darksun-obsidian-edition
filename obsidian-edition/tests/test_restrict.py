@@ -127,6 +127,19 @@ class RestrictTests(unittest.TestCase):
         for classes in ((5,), (9, 5, 17), (11,), (12,), (9, 17)):
             self.assertTrue(restrict.usable(sheet(*classes), game.CLOAK_TYPE, cloak), classes)
 
+    def test_chitinward(self):
+        """The Chitinward (the user's, 2026-11-30): a thri-kreen's alone, any of its classes (a druid's too), and
+        not armour to the class rules; anyone else may not use it, whatever the class (DSCLOG's PROBE_CAN_USE)."""
+        from dsloader import npcitems
+        for t in game.KREEN_TYPES:
+            typ = npcitems.TYPES[t - game.GAME_TYPES]
+            self.assertTrue(restrict.is_chitin(typ))
+            self.assertFalse(restrict.is_armour(typ) or restrict.is_bracers(typ) or restrict.is_robe(typ))
+            for classes in ((5,), (9, 5, 12), (1, 9), (13,), (12, 13)):
+                self.assertTrue(restrict.usable(sheet(*classes, race=game.THRI_KREEN), t, typ), (t, classes))
+                self.assertFalse(restrict.usable(sheet(*classes, race=1), t, typ), (t, classes))
+        self.assertFalse(any(restrict.is_chitin(t) for t in npcitems.TYPES[:-3]))
+
     def test_cleric_spheres(self):
         allowed = lambda cls: [t for t in TYPES if TYPES[t][0] & 3 and ok(sheet(cls), t)]
         self.assertEqual(allowed(1), [0, 1, 17, 21, 29, 37, 48])   # air: missile, thrown, daggers, cahulaks

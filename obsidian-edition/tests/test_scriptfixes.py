@@ -71,6 +71,27 @@ class RepairTests(unittest.TestCase):
                 # and back to the bytes after WAS
                 self.assertEqual(detour[len(r.now):], bytes((sf.JUMP,)) + (r.at + len(r.was)).to_bytes(2, "big"))
 
+    def test_slime_book_thief(self):
+        """Dagolar's slime book: magical training reads it as before; without it, a read languages roll by the
+        character acting, whose success prints the thief's line and goes on at the passage (1A7h), its failure
+        the game's "no magical training"; every IF lands on an ELSE or an ENDIF."""
+        code = script_with(56)
+        fixed = sf.repaired(56, code)
+        start = int.from_bytes(fixed[0x126:0x128], "big")
+        ops = gpl.decode(fixed[start:], b"")
+        by = {o.at + start: o for o in ops}
+        tests = [o for o in ops if o.code == sf.TEST]
+        self.assertEqual(tests[0].args[0][1][-2:], [">", ("n", 0)])
+        self.assertIn(("n", 415), tests[0].args[0][1])
+        roll = tests[2].args[0][1][1]
+        self.assertEqual((roll[1].code, roll[1].args), (gpl.DO_ACTION, [("n", 3), sf.ACTOR, ("n", 7), ("n", 0)]))
+        for o in ops:
+            if o.code == sf.IF:
+                self.assertIn(by[o.args[0][1]].code, (sf.ELSE, sf.ENDIF))
+        self.assertIn((sf.JUMP, [("n", 0x1A7)]), [(o.code, o.args) for o in ops])
+        self.assertEqual((ops[-1].code, ops[-1].args), (sf.JUMP, [("n", 0x134)]))
+        self.assertTrue(any("thief's knowledge" in t for o in ops for t in gpl.strings(o.args)))
+
     def test_same_length_repairs_keep_the_length(self):
         self.assertEqual(len(sf.repaired(100, script_with(100))), 0x800)
         self.assertTrue(all(len(r.now) >= len(r.was) >= 3 or len(r.now) == len(r.was) for r in sf.REPAIRS))
@@ -262,6 +283,46 @@ class OpenDSTriageTests(unittest.TestCase):
         self.assertEqual(after[3]["goto"][1], 0x583)
 
 
+@unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
+class MirlonSentTests(unittest.TestCase):
+    """The pens' main door: each reply keeps what was said (MIRLON_SENT), and Kurzak's arrival
+    reads it, not Mirlon's gem flag (512), in the Loader's whole copy of the scripts."""
+
+    @classmethod
+    def setUpClass(cls):
+        from dsloader import kalzith
+        with open(GPLDATA, "rb") as f:
+            data = f.read()
+        cls.game, cls.types = gpl.load_scripts(data)
+        cls.out = kalzith.script_chunks(data)
+
+    def run_reply(self, goto):
+        """The commands a door reply runs, through the jump to its detour, up to the jump back."""
+        ops = {o.at: o for o in gpl.decode(self.out[("GPL ", 137)], self.types)}
+        jump = ops[goto]
+        self.assertEqual(jump.code, sf.JUMP)
+        at, out = jump.args[0][1], []
+        while ops[at].code != sf.JUMP:
+            out.append(ops[at])
+            at = next(a for a in sorted(ops) if a > at)
+        return out
+
+    def test_door_replies_keep_what_was_said(self):
+        menu = next(o for o in gpl.decode(self.game[("GPL ", 137)], self.types) if o.at == 0x1554)
+        gotos = {r["text"][1].strip(): r["goto"][1] for r in menu.args[0]["replies"]}
+        sent = ("var", 7, sf.MIRLON_SENT)
+        for text, value in (("Let me in! Mirlon sent me.", 1), ("Summon Kurzak! I want to fight!", 0),
+                            ("Take me to the Arena! I want a fight!", 0)):
+            first = self.run_reply(gotos[text])[0]
+            self.assertEqual((first.code, first.args), (0x16, [("n", value), sent]), text)
+
+    def test_kurzak_asks_what_was_said(self):
+        test = next(o for o in gpl.decode(self.out[("GPL ", 141)], self.types) if o.at == 0x7ED)
+        parts = test.args[0][1]
+        self.assertIn(("var", 0x87, sf.MIRLON_SENT), parts)
+        self.assertIn(("var", 0x8D, 498), parts)  # (Mirlon coming along: the door offers his reply alone)
+        self.assertNotIn(("var", 0x8D, 512), parts)
+
 @unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA) and OBJECTS and os.path.isfile(OBJECTS),
                      "needs the game's GPLDATA.GFF and SEGOBJEX.GFF (DSUN_GPLDATA, DSUN_OBJECTS)")
 class NotMeleeTests(unittest.TestCase):
@@ -295,3 +356,34 @@ class NotMeleeTests(unittest.TestCase):
         hand = {k for k, flags in kinds.items() if all(f & 0x16 and not f & 1 for f in flags)}
         self.assertLessEqual(hand, set(sf.NOT_MELEE))
         self.assertFalse({k for k in sf.NOT_MELEE if any(f & 1 for f in kinds.get(k, ()))})
+
+
+SL = os.environ.get("DSUN_SL")
+
+
+@unittest.skipUnless(SL, "needs DSUN_SL (Shattered Lands' folder)")
+class TextTests(unittest.TestCase):
+    def test_typos_mended_in_the_copy(self):
+        """Each typo is mended in the Loader's copy of GPLDATA.GFF, with every new piece of content on
+        (their scripts changed first), and the typo is nowhere in its script."""
+        import tempfile
+        from dsloader import kalzith
+        source = os.path.join(SL, kalzith.SCRIPTS_FILE)
+        with tempfile.TemporaryDirectory() as d:
+            dest = os.path.join(d, kalzith.SCRIPTS_FILE)
+            kalzith.write_scripts(source, dest, cloak=True, tome=True, hay=True, champions=True)
+            with open(dest, "rb") as f:
+                scripts, types = gpl.load_scripts(f.read())
+        for number, at, words, mended in sf.TEXT_FIXES:
+            with self.subTest(f"{number} {words}"):
+                printed = " ".join(t for o in gpl.decode(scripts[("GPL ", number)], types) for t in gpl.strings(o) if t)
+                self.assertIn(mended, printed)
+                self.assertNotIn(words, printed)
+
+    def test_shorter_text_padded(self):
+        """A mended string shorter than the game's keeps the command's length, spaces after its last string."""
+        with open(os.path.join(SL, "GPLDATA.GFF"), "rb") as f:
+            scripts, types = gpl.load_scripts(f.read())
+        r, = [r for r in sf.text_repairs(sf.TEXT_FIXES, 123, scripts[("GPL ", 123)], types, strict=True) if r.at == 0x969]
+        self.assertEqual(len(r.now), len(r.was))
+        self.assertIn("high warrens? ", "".join(gpl.strings(gpl.op_at(r.now, 0, types))))

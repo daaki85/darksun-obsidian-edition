@@ -93,9 +93,6 @@ class SlotTests(unittest.TestCase):
         self.assertEqual(game.slots_text([(1, 3, 5), (2, 0, 2)]), "1st 3/5, 2nd 0/2")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
     def test_kits(self):
         """The kits' slots (kits.slots, kits.slot_level), as DSCLOG's PROBE_SLOTS and
         PROBE_SLOT_LEVEL: a Crusader's 1 fewer, an Elementalist's a level
@@ -119,11 +116,28 @@ if __name__ == "__main__":
         kit(0)
         sixth = [g.max_spell_slots(0, 2, n) for n in range(1, 6)]
         set_character(log, 0, (1, 0, 0), (7, 0, 0), 18)
-        kit(1)  # an Elementalist at 7th level: a 6th level cleric's
-        self.assertEqual([g.max_spell_slots(0, 2, n) for n in range(1, 6)], sixth)
+        kit(1)  # an Elementalist at 7th level: a 6th level cleric's, but 1 at the 4th level its own level reaches
+        self.assertEqual([g.max_spell_slots(0, 2, n) for n in range(1, 6)], sixth[:3] + [max(1, sixth[3]), 0])
         set_character(log, 0, (13, 0, 0), (8, 0, 0), 18)
         kit(3)  # a Seeker
         self.assertEqual([g.max_spell_slots(0, 2, n) for n in range(1, 5)], [2, 1, 0, 0])
         self.assertEqual(g.spell_slots(0), [("Priest", [(1, 0, 2), (2, 0, 1)])])
-        g.rules = 0
-        self.assertEqual([g.max_spell_slots(0, 2, n) for n in range(1, 5)], [0, 0, 0, 0])
+        g.rules = 0  # (without kits an 8th-level ranger's own: AD&D's one 1st-level slot)
+        self.assertEqual([g.max_spell_slots(0, 2, n) for n in range(1, 5)], [1, 0, 0, 0])
+
+    def test_crusader_wis_level(self):
+        """A Crusader cleric of 7th level with WIS 19 (the sequel's Terrannus): its 1 fewer leaves the class
+        no 4th-level slot of its own, but WIS's is cast there, so the 4th level's line is shown (USE showed
+        SPELLS LEFT and nothing under it, 2026-11-29)."""
+        log = with_tables()
+        g = game.GameData(log.guest, DS, rules=game.RULE_KITS)
+        set_character(log, 0, (1, 0, 0), (7, 0, 0), 19)
+        log.guest.mem[SHEETS + 0x43] = 3  # a Crusader
+        most = [g.max_spell_slots(0, 2, n) for n in range(1, 5)]
+        self.assertEqual(g.max_spell_slots(0, 2, 4, wis=False), 0)
+        self.assertGreater(most[3], 0)
+        self.assertEqual([level for level, _, _ in g.spell_slots(0)[0][1]], [1, 2, 3, 4])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,545 @@
+# Wake of the Ravager
+
+*Part of Obsidian Edition's documentation, from the [README](README.md) and
+[Features and rules](FEATURES.md#wake-of-the-ravager).*
+
+Dark Sun: Wake of the Ravager, the sequel (GOG sells it with Shattered Lands), starts from the Loader
+with most of the mod, and a Shattered Lands party can go on into it. This page is what the mod does
+there: how to start it, how the party comes across, and the mod's rules, screens and keys in the
+sequel, and [how it looks](#shattered-lands-look-in-the-sequel), with [its figures redrawn](#the-sequels-figures-redrawn). Which kits work there: [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager). Which of
+the game's bugs are mended there: [the game's bugs](GAME-BUGS.md#in-wake-of-the-ravager). The levels
+past Shattered Lands': [the player's guide](PLAYER-GUIDE.md#in-wake-of-the-ravager). Its creatures, their sizes and redrawn
+figures: [Creatures](CREATURES.md#wake-of-the-ravager). Its dice log: [the dice log](DICE-LOG.md#in-wake-of-the-ravager).
+
+## Starting the sequel
+
+**Play Wake of the Ravager**, beside **Play Shattered Lands** at the top of the window, or `Play Wake
+of the Ravager.bat`, starts it from its folder in the same engine as Shattered Lands ([the
+engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x)), with the mod's fixes and rules ported to it
+(below) and the dice log of its fights. When the Loader hasn't found it, the button says so and points
+to **Choose its folder...** ([starting it](README.md#other-ways-to-start)). **It converts the sequel's
+roster and saves first** ([below](#your-sequel-saves-are-converted)). `Play Wake of the Ravager (in-game rolls).bat` starts it with
+the in-game additions and no Loader window, as `Play Dark Sun (in-game rolls).bat` does Shattered Lands (a
+problem said in a message box and written to `play.log`).
+
+### Your sequel saves are converted
+
+**Each start from the Loader converts the sequel's roster and saves**, in the sequel's own folder:
+`CHARSAVE.GFF` (the roster), `DARKRUN.GFF`, `DARKSAVE.GFF`, the saves `SAVEnn.SAV` and the quick
+saves and autosaves `SAVQnn.SAV`, each made to hold the Loader's longer character sheet. Each file
+is copied first as it was, as `NAME.42H` (`CHARSAVE.GFF.42H`). A file already converted is left
+alone; one the game wrote again in its own form (the sequel played without the Loader) is converted
+again at the next start, and its `.42H` copy replaced by the newer one. [Taking the party
+across](#taking-the-party-to-wake-of-the-ravager) changes the roster too (kept first as
+`CHARSAVE.GFF.BAK`). Shattered Lands' files are never converted.
+
+Converted, they are the Loader's: **the sequel started by itself can't read them**, shows the Loader's
+items as money bags, and can stop in a fight on the turn of a member with a kit.
+
+**To play the sequel without the Loader again** (and before you delete the Loader, since this needs
+it), convert them back: in a command prompt opened in the Loader's folder, type
+
+    py -3-64 -m dsloader.ravager narrow "FOLDER"
+
+with FOLDER the sequel's (on Linux, `python3 -m dsloader.ravager narrow FOLDER`). The roster and the saves become the game's again, the weapon specs dropped,
+each file copied first as `NAME.48H`. The Loader converts them again at its next start. Or put back a
+`.42H` copy by hand (rename it without `.42H`): the file as it was before that conversion.
+
+## Taking the party to Wake of the Ravager
+
+The Options tab's **Take the party to Wake of the Ravager...** button puts the party of a Shattered
+Lands save into the sequel's roster, for a game that goes on with the same characters. Choose the
+save; the save itself is not changed. Then start Wake of the Ravager from the Loader and **ADD** them
+on its CREATE CHARACTERS screen. A window lists what came across.
+
+- **XP comes across up to Shattered Lands' cap.** A member arrives with no more than its share of
+  749,999 XP (the whole for one class, an equal share for several, a human's the cap less its old
+  classes' levels' XP), so XP banked past the cap in an older save stays behind; the report after the
+  transfer says so (`XP 749,999 (Shattered Lands' cap: 2,000,000 in the save)`).
+- **Every item comes across.** What the sequel has, it gets as the sequel's own item (as SSI's
+  CHARTRAN does); the rest, which CHARTRAN turns into money bags, the Loader makes for the sequel,
+  with its picture and name from your own Shattered Lands files: the mod's weapons, armour and magic
+  items, and the game's quest items as keepsakes (carried and sold, no use in the sequel's story).
+  Scrolls come across as the sequel's scroll of that spell (a wizard learns a spellbook's spell from its
+  box outside a fight); a spell the sequel lacks makes a keepsake.
+  Weapons a spell made (Shillelagh, Flame Blade, Spiritual Hammer) stay behind. The sequel's own
+  weapons the mod brought into Shattered Lands (the two-handed sword, lotulis, double spear, trikal
+  and javelin, and their magic ones of the same material) go back as the sequel's own weapon of that
+  kind (the darts, wooden, as the mod's own: the sequel's are stone or of no material), and a spec in one of them stays that spec, for the sequel's own weapons of it ([In Wake of
+  the Ravager](WEAPON-SPECS.md#in-wake-of-the-ravager)). **Every weapon keeps its kind and its
+  material**: the metal great sword, lotulis and javelin, the obsidian lotulis and the bone great sword
+  (a fire cleric's Obsidian Lotulis +1, a water cleric's Bone Great Sword +1) are their own types there,
+  with Shattered Lands' damage, weight and who may wield them; and where SSI's own swap gave one of
+  Shattered Lands' weapons another material or kind (a bone Long Sword the sequel's obsidian one, the
+  Great Axe +3 an obsidian axe, the Polearm +1 a double spear, Terror Blade a stone dagger, Bloodwrath a
+  metal sword) the Loader makes it in its own material and kind instead. The sequel had no bone long
+  sword: the Loader adds Shattered Lands' to it. Dragonsbane is metal in both games (SSI made the sequel's
+  obsidian), so Shattered Lands' Dragonsbane crosses as the sequel's own, and there is one of it.
+  **Items that raise a score keep it**: Draketooth (STR +3) and Dag's Dagger (CHA +1) while wielded, the Helm
+  of Might (STR +1) as the sequel's Helm +1 of STR +1 and the Belt of Might (STR at least 24) as its Belt (SSI's
+  pairs made them a plain Helm +1 and a leather chest piece), and a score or movement on any weapon in a hand
+  counts, as in Shattered Lands (the sequel counted worn items only; [the sequel's own
+  powers](ITEMS.md#wake-of-the-ravagers-items)).
+  A weapon's item box shows its damage against a large foe too, as Shattered Lands' does
+  (`1D8+4/1D12+4`; [creature size](FEATURES.md#creature-size)). Its club and bow are wood and its sling leather, as in
+  Shattered Lands (SSI made them of no material), so an earth or water cleric, druid or ranger may use
+  them there too.
+- **Time passes between the games**: 3 to 12 months, rolled once. Each member ages a year with a
+  chance of the months in twelve, with the [age rule](FEATURES.md#ages-and-magical-aging)'s usual effects.
+- **The roster**: the sequel's own is kept first as CHARSAVE.GFF.BAK (the first time). A character
+  taken across before takes its old place again; the others take free places. With too few free, the
+  Loader says so: delete characters in the sequel first.
+
+## The sequel's own party
+
+The sequel's own four (a new game started with no party made) are fitted to the mod as [Shattered Lands' own
+party](FEATURES.md#the-games-own-party) is. The Loader does so once, when
+it finds them with no weapon specs and no kit (a game saved before, too), and says so in the dice log:
+
+| Character | Weapon specialization | With kits |
+|---|---|---|
+| **Gerakis**, half-giant gladiator | the long sword, the gythka and the trikal | **Wild Fighting**, as in Shattered Lands |
+| **Thy'rokh**, thri-kreen fighter and fire druid | the gythka (mastery at once: he is a 6th-level fighter) | a **Grove Warden's AC**: 1 better for every 3 druid levels |
+| **Terrannus**, human earth cleric | the long sword, his kit's chosen weapon spec | a **Crusader** (a warrior's THAC0, expertise with the long sword, a warrior's extra attacks), at the kit's full cost: one fewer spell slot at each spell level |
+| **Ar'Anda**, elf preserver, psionicist and thief | | the **Elven Shadow-walker's** hiding (never halved in daylight), and she **casts in light armour** (leather, or of no material), though a multiclass preserver |
+
+Without these, the sequel's level up would ask each of them for weapon specs, as it does in Shattered Lands
+for a game begun before the rule. Fitted so at a new game, each starts with every spell slot the rules give, as
+Shattered Lands' party does: the sequel's opening data has some of them spent. A saved game further on, the
+rules switched on since, keeps the slots left as they are.
+
+Each one's features of their own are listed on the Effects screen's panel, under the kits and weapon specs, as
+Shattered Lands' Cilla's are. And whatever the rules, Terrannus, whom the sequel starts with his shield in the
+right hand (the weapon hand, the one the attacks a round count for) and his long sword in the left, has them
+swapped when a game is begun or loaded (a game under way is mended too).
+
+## Saves in the sequel
+
+The sequel's save and load window has [more saves](FEATURES.md#more-saves) as Shattered Lands' does: four
+pages of ten (`SAVE01.SAV` to `SAVE10.SAV`, then `SAVB..`, `SAVC..` and `SAVD..`) and the QUICK page, with the
+same PAGE 1 to PAGE 4 and QUICK buttons under EXIT (the page shown greyed) and PgDn and PgUp. In the load window
+an empty page shows with LOAD greyed (PgDn and PgUp pass it by), and the window opens on the page of 1 to 4
+shown last.
+
+![Wake of the Ravager's load window opened with F9 on the QUICK page (its button greyed): two quick saves, the newest chosen, and the PAGE 1 to PAGE 4 and QUICK buttons under LOAD and EXIT](docs/ravager-save-pages.png)
+
+[Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) work in the sequel too
+(started from the Loader), with the same switches, in its own save and load window: F9 opens its LOAD window
+on the QUICK page (`SAVQ01.SAV` to `SAVQ10.SAV` beside the game's `SAVE..`) with the newest chosen, and once it
+is shut the window is back on the page of 1 to 4 shown last (the sequel's own F1 and F2 windows never open on
+the QUICK page by themselves). Its autosaves have shorter names, to fit its narrower rows (`Auto Day 1, 09:05 Mines 1`, `Auto Day 1, 00:06
+fight`). Each quick save keeps its own part of the map's limits, which the sequel stores beside a save, so
+loading one never takes another save's. There is no camp in the sequel, so no camp autosave. While the
+switch is on and the Loader is there, F5 is the quick save, not the sequel's own F5 (the sound effects on
+and off: F4 and the game's menu still have the music, and the menu the sound effects); with the switch off
+or without the Loader, F5 is the game's again.
+
+[Saves under their names](FEATURES.md#saves-under-their-names) work for the sequel too: its ten manual slots
+are copied into **Named saves (Wake of the Ravager)** (`Page 1 slot 02 - In Tyr.SAV`), the **Wake of the
+Ravager's** button opens that folder, and a sequel's save put back into a slot is made the Loader's (the
+bigger character sheets) as it goes in (a game already running lists it from its next start).
+
+## The mod in the sequel
+
+Started from the Loader, the sequel has the mod's rules, screens and keys as Shattered Lands does. Each
+entry of [Features and rules](FEATURES.md) ends with a line, **In Wake of the Ravager**, that says so; the
+[kits](KITS.md#in-wake-of-the-ravager) and the [weapon specs](WEAPON-SPECS.md#in-wake-of-the-ravager) have
+a section for the sequel each, the [dice log](DICE-LOG.md#in-wake-of-the-ravager) lists its lines there,
+and [the game's bugs, fixed](GAME-BUGS.md#in-wake-of-the-ravager) says which fixes the sequel shares and
+which bugs of its own are mended. Below is only what is different in the sequel.
+
+**Characters**
+
+- **[Kits](KITS.md#in-wake-of-the-ravager)** come across with each character (with its spells and
+  starting age), and every kit works there whole. A new character takes one from KITS on the creation
+  panel, and a human with no kit is asked for one right after DUAL. The Spellarcher's spell arrows need
+  Shattered Lands found too, for their pictures.
+- **[Weapon specs](WEAPON-SPECS.md#in-wake-of-the-ravager)** come across, in all twenty-two: the sequel's
+  Twohand Sword and Crystal sword count as two-handed swords. A new warrior's starting weapon becomes a
+  +1 weapon of its first pick's kind.
+- **[Fuller starting gear](FEATURES.md#fuller-starting-gear)** is fitted to the class and kit from the
+  sequel's own items.
+- **[Preservers' first spells](FEATURES.md#preservers-first-spells) and [psionic powers at
+  creation](FEATURES.md#psionic-powers-at-creation)** are picked in the sequel too, in place of its own
+  grants (a new 7th-level preserver's ten spells, some at random, and a psionicist's fixed eighteen powers).
+  With the Loader, **DONE** opens **CHOOSE A SPELL** for as many as the game would have given, level by
+  level, then **PICK A PSIONIC POWER**, then any weapon specs, one window at a time. **EXIT** leaves the rest to the game, and **EDIT** keeps the powers
+  of a member whose classes and disciplines stay.
+- **[A level cap by XP](FEATURES.md#level-cap-by-xp)** of its own in the sequel: **5,625,000 XP**, shared between a
+  character's classes as Shattered Lands' 749,999 is, in place of the game's stop at 15th. Levels go past
+  the sequel's table (20th) to 30th by AD&D's tables, as far as the share allows: most characters of three
+  classes reach 15th, a fighter alone 30th ([the table](PLAYER-GUIDE.md#in-wake-of-the-ravager)). THAC0, thief
+  skills, spell slots and **saving throws** go on by AD&D's tables too (the game held every save at its
+  table's last row, and a psionicist saved as a thief), and a preserver learns spells up to 9th level only:
+  the sequel's four 10th-level spells stay the monsters'. A level up past 20th says "21st", not "21th".
+
+**Rules**
+
+- **[Hiding in shadows](FEATURES.md#hiding-in-shadows-to-backstab)**: Tyr's streets, the forest, the Jann's
+  desert, the Silt Sea islands and the clouds count as daylight. A cloak, boots and a belt help as in
+  Shattered Lands, and two of the sequel's own items do more: its Boots (movement +6) add 20 to moving
+  silently, where other boots add 10, and its Gloves +3, held in a hand, add 10 to climbing walls.
+- **[Picking pockets](FEATURES.md#picking-pockets)**: a cleric/thief keeps Turn Undead alone on the USE
+  screen (no purse beside it), a right click on the purse shows no description, and there are no weapons
+  worth XP to lift.
+- **[Two weapons](FEATURES.md#two-weapons)**: a ranger is let off the penalties only in light armour
+  (leather, or armour of no material), as in Shattered Lands; the sequel by itself let a ranger off in any
+  armour.
+- **[Weapon traits](FEATURES.md#weapon-traits)**: the sequel's own Lotulis, Double Spear and Trikal have a
+  specialist's [second foe](FEATURES.md#lotulis-and-double-spear) and [trip](FEATURES.md#trikal), the trikal
+  reaching two squares; the gythka has Shattered Lands' [piercing attack](FEATURES.md#gythka). The Double Spear's range is 1, as Shattered Lands' double spear's, so it swings
+  beside its foe at the warrior's rate ([its bug](GAME-BUGS.md#the-sequels-own-bugs)).
+- **Items weigh what they do in Shattered Lands** (most weighed nothing: [the sequel's own
+  bugs](GAME-BUGS.md#the-sequels-own-bugs)), so the sequel's own rules of [weight and
+  carrying](HOW-THE-GAME-WORKS.md#weight-and-carrying) work again: two heavy weapons (over 3 lb each: metal
+  long swords, maces, axes) can't be held together, the item box says HEAVY, a backstab needs a weapon of
+  4 lb or less (no great axe, polearm or two-handed sword), and picking pockets goes by weight. The few
+  weapons SSI made oddly light weigh as Shattered Lands' copies of them do (the two-handed sword 15 lb,
+  the lotulis 10). As in Shattered Lands, no load is too heavy and nothing slows a loaded character.
+- **The story's timers run on the game clock**, as every timer in Shattered Lands does (the clock the mod's
+  ages and the combat log's `Day 47, 14:20` read): the sequel counted the volcano's countdown, the escape after it
+  and the earth temple's hours in passes of its scripts, so they ran faster or slower with the computer's speed and
+  stood still in the Look pointer and the menus. With more time too: the volcano's core 4 hours, 3, 2½ or 2 by
+  difficulty, the escape 90, 75, 60 or 45 minutes, half an hour left on the way back through the temple; the
+  countdown still flashes red at each quarter, and resting at the temple's fire ring still sets off the eruption.
+  The temple's crafts (Kell's crystal sword, Elovan's gloves, Xarax's potions) take 4 hours of game time where they
+  took a day, and Romila waits 15 minutes for the party where she waited 6. Aravinda's and the Cup of Life's times
+  were on the game clock already and are as they were.
+- **[Shops](FEATURES.md#the-leaders-cha-at-shops)**: a shopkeeper's own discount (Tasarla's for the Veiled
+  Alliance) comes on top of the leader's CHA.
+- **The mod's items** work as they did, by the sequel's own rules where those differ: Focus Heat burns for
+  2d6+6. The Tome of Understanding is read from its box (right-click it in the pack, then its icon) in a
+  fight, on its reader's turn: outside a fight its icon does nothing.
+
+**Screens, keys and the mouse**
+
+- **[Choosing an enemy](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings)** with Tab and Enter: without
+  the Loader, Tab opens the sequel's own menu.
+- **[Looting with T and Shift+T](FEATURES.md#looting-a-body-t-and-shiftt), [selling with
+  S](FEATURES.md#selling-plain-gear-s) and [M, U and I](FEATURES.md#m-u-and-i-open-a-screen-close-it-again)**:
+  a body's window opens with the eye (right-click twice). S sells the plain gear of the member on show and
+  shuts the shop back to the talk. M is the sequel's own overhead map (its O). No purse sound plays in the
+  sequel. Without the Loader, T and S are the game's keys and leave the window or the shop open.
+- **[Squares in reach](FEATURES.md#squares-in-reach), [F10](FEATURES.md#f10-takes-a-whole-move-back) and
+  [Alt](FEATURES.md#showing-what-can-be-used-alt)**: after the last step the sequel opens its own **END MOVE**
+  menu (GUARD, WAIT, END TURN), and F10 does nothing while it is up: Escape closes it, and F10 then puts the
+  member back where the turn began, with the move to walk again (`F10: Lex's move taken back (can walk
+  again)`). Without the Loader the sequel gives the points back but not the walk, so a click goes nowhere.
+- **[Scrolling the map](FEATURES.md#scrolling-the-map)** with the mouse wheel held down, in fights too (the
+  sequel by itself scrolls only at the screen's edge).
+- **[The pointer in scenes, and where it starts](FEATURES.md#the-pointer-in-scenes-and-where-it-starts)**:
+  the arrow is on screen in the sequel's films and in the narrated opening after START GAME, and a click
+  skips them (the sequel by itself skips its intro only with Shift held about a second, and its opening not
+  at all). The pointer starts in the middle, keeps its place between screens and moves as far up and down
+  as across, as in Shattered Lands. The arrow is Shattered Lands' (the sequel has none of its own for
+  scenes), taken from your Shattered Lands folder each start (a plain arrow without it).
+- **The Look box** gives a monster's whole description in the dialogue window.
+- **The sequel's messages are seen**: its message box (a scroll's [YOU LEARN THE
+  SPELL](FEATURES.md#what-a-scroll-says) and the rest, a shop's I COULDN'T SELL THAT) was never on screen, drawn
+  and gone at once; now it shows as briefly as Shattered Lands' does (about a twentieth of a second; it held
+  the game five seconds before), and a click or a key closes it, as in Shattered Lands. The options' **MESSAGE
+  DELAY** slider starts at its lowest, that brief flash, and each step up keeps notices longer (up to eight
+  seconds more), for a player who wants time to read them (NO PATH FROM HERE or NO LINE
+  OF SIGHT need not hold up a fight), and with it [a wizard's INT](FEATURES.md#preservers-int)'s YOU FAIL TO LEARN THE SPELL and TOO MANY
+  SPELLS OF THAT LEVEL.
+
+**The Loader's window**
+
+- **The Loader's Dialogue and Journal tabs follow the sequel**: every conversation with the replies
+  offered and the one chosen (`You chose: Who are you?`), the speaker named once a talk shows whose
+  face it is (`Caravan Master`; or name it with **Name speaker...**, kept apart from Shattered Lands'
+  faces), and each message box in the journal and in the dice log (`Message: YOU ALREADY KNOW THIS
+  SPELL`). The journal follows the sequel's saves as Shattered Lands' does: its place is kept in the
+  save, so a game loaded shows its own journal. The Journal tab's **Quests** list the sequel's own: 43 deeds read from its
+  scripts (the Elder Brain, Helmine in the drakes' nest, Fayina's debt, the halflings of the tunnels and the
+  rest), each listed once the game has marked it or its reward's message
+  is in the journal. As in Shattered Lands, most show only once finished: six show while open (the errands
+  someone asks for), and the rest are finds and fights no one asks for. The Spells
+  and Memory tools tabs read the sequel's spells and records. The **Freeze report** reads the sequel too:
+  the mod's helper in the game notes where the game was as its timer strikes.
+
+## Shattered Lands' look in the sequel
+
+Started from the Loader, the sequel is drawn as much like Shattered Lands as its colours allow: its figures,
+furniture, screens, icons, portraits and the party's clothes are Shattered Lands' or redrawn in its style. The
+Shattered Lands pictures are taken from your Shattered Lands folder at each start and put into the Loader's
+copies of the sequel's files (nothing in the sequel's own folder changes); without a Shattered Lands folder the
+sequel's own are used. Its colours stay its own ([the sequel's colours](#the-sequels-colours)). What isn't
+drawn yet is on [the gap list](#not-in-the-sequel-yet).
+
+- **The sequel's figures drawn in Shattered Lands' style**: its people, the party's figures, its creatures,
+  the people lying or sitting in its scenes, the Tarrasque and its three drakes, redrawn to Shattered Lands'
+  size and look (the Shattered Lands party figures, a mul or an elf of the sequel on the same body as
+  Shattered Lands', its elementals Shattered Lands' own). The Loader puts them into its copies of the
+  sequel's files each start (nothing in the sequel's folder changes), with the Mines' dining room laid
+  out again for its smaller furniture. Five soup bowls sit in front of the seated mind flayers, and the
+  redrawn Elderbrain appears in its tank and when the glass breaks. The furniture is lowered for Shattered
+  Lands' steeper view: Tyr's to two-thirds of its height, and the beds, tables, seats, shelves, chests,
+  crates, baskets, pottery, braziers and weapon stands of the other regions (the Forest, the Veiled
+  Alliance's headquarters, the mines, both volcano levels, the Jann camp, the Silt Sea Giants, the Crypt,
+  the Cloud, El's Temple and the Yuan-ti tunnels), with what stands on them kept at its size and pieces drawn
+  in two still meeting. Freeing Kovar leaves his shackles on the wall. Each region's pictures and what was
+  checked in play: [the furniture review](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-furniture/README.md).
+  The sequel's figures beside the redraws, many of them moving: [the sequel's figures redrawn](#the-sequels-figures-redrawn).
+
+- **Shattered Lands' screens and icons in the sequel**: the USE screen, the inventory, the status box, the
+  END menu and the other screens the two games share draw Shattered Lands' own pictures (smoother, a little
+  bluer stone), and 221 spell, psionic and button icons are Shattered Lands' drawings of the same thing,
+  taken from your Shattered Lands folder each start and put in the sequel's colours. The MORE and scroll
+  buttons stay the sequel's, since they sit on its own talk boxes. Without a Shattered Lands folder the
+  sequel's own are used. The box "Shattered Lands' screens and icons in Wake of the Ravager", in the Options
+  tab's Wake of the Ravager section, turns it off (from the sequel's next start).
+- **Item pictures as Shattered Lands'**: where Shattered Lands has the same item, 62 of the
+  sequel's item pictures are Shattered Lands' picture of it (weapons, armour pieces, shields, helms, boots,
+  belts, rings), and 11 of its own that clashed (ten clothes and a weapon) are redrawn in Shattered Lands'
+  style (outlined and shaded in each dye). The other 355 stay: 93 are already Shattered Lands' art, recoloured, and the rest are
+  the sequel's own things (quest items, keys, notes, potions, its gems and named weapons), drawn by the same
+  hands ([the comparison, icon by icon](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md)).
+  Five items the sequel gave no picture, which looked like an empty slot, have one: the Net +1, the Metal
+  Dagger +1 and +2, Darts +1 and the Crystal Rod ([which picture each](ITEMS.md#wake-of-the-ravagers-items)).
+- **Class pictures on the inventory**: as in Shattered Lands, the inventory shows a full-length picture
+  dressed for the character's classes: a human in the active class's clothes (eight classes, the man and
+  the woman), the dwarf, elf, half-elf, half-giant, halfling and mul in a picture for each class and
+  multiclass, and the thri-kreen in one picture for all its builds. They are Shattered Lands' figures,
+  dressed as there, taken from your Shattered Lands folder each start and put in the sequel's colours that
+  no area changes. The creation screen's full-length picture is the same, for the classes being picked,
+  changing with a class, the race or the sex, and with no class picked it is Shattered Lands' own picture of
+  the figure, as there (the thri-kreen keeps its one painting). Without a Shattered Lands folder the sequel's own pictures are
+  used throughout. Every painting and outfit, race by race: [Outfits and portraits](OUTFITS.md#in-wake-of-the-ravager).
+- **[The party dressed as in Shattered Lands](FEATURES.md#what-the-party-wears)**: the party wears its class
+  outfits on the map, in a fight, in the party column and on the creation screen's small figure,
+  and over them the gear it has on (weapons, shields, armour, helms, cloaks, boots and belts), magic gear
+  glinting in its icon's colour. A second member with the same figure gets a picture of their own, and the
+  hair greys with age, as in Shattered Lands.
+- **Talk portraits at Shattered Lands' size**: the sequel's faces in its talk and message boxes were 72 by
+  72 in a box 72 high, the text starting a quarter of the way across. The Loader's copy draws them as
+  Shattered Lands does: a 32 by 32 face in a 48-pixel stone frame at the box's top left, the box 58 high
+  and the text from the same place as Shattered Lands' (five lines, as there). The empty frame at the end
+  of a fight ("Each party member receives ... experience points!") and the merchant's face in a shop are
+  the smaller size too. The faces are the sequel's own, made smaller each start, with the sequel's own
+  frame cut down round them: each small pixel the average colour of the big pixels it covers, put back
+  to the nearest colour the face itself uses, so it is smooth shading as in Shattered Lands' faces, not
+  the big picture's dithering left as speckle ([the faces side by side](docs/ravager-portrait-resample.png)).
+  ![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/ravager-small-portraits.png)
+  With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (taken from the
+  player's Shattered Lands with its interface; the sequel's grey wash without it), and the shop's
+  right-hand panel is laid out as Shattered Lands': the merchant's face at the top, SELL under it, MORE
+  alone at the bottom.
+  ![The no-speaker frame: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-no-speaker.png)
+  ![The shop's right-hand panel: Shattered Lands' (left) and the sequel's with the Loader (right)](docs/ravager-shop-panel.png)
+- **[Shadows](FEATURES.md#shadows)** under the figures in the sequel too: every living creature on the map (the
+  party, the people, the monsters, the drakes and the Tarrasque too; not the dead) casts its see-through
+  shadow on the floor from its feet, laid long toward the lower right, beside the shadows the Loader's copy
+  gives the sequel's walls (it draws none of its own).
+- **[Dust](FEATURES.md#dust)** in the sequel too: whoever walks over dirt or sand raises little puffs behind them
+  (Tyr's squares and yards; its grey cobbles and the dark floors indoors take none).
+- **[Magic items' icons](FEATURES.md#magic-items-icons)** shine in the sequel's shops too (they stood still on a
+  shop's screen), and twelve of its own magic items that never shone now do as the others: Dragonsbane,
+  the Toothed Club, the Chatchka +1, the Gloves +3, three magic armours, the Boots, the Amulet, the Ioun
+  Stone, the Necklace and the Rod; those with a glint of a pixel or two shine as the rest too. **An item both
+  games have glows in the same colour in each**, Shattered Lands' (its Mace +2, Gythka +3 and Dragonsbane the
+  water's blue, not fire; its magic arrows violet; its rings, gloves and Living Cloak as there), and what the
+  party brings across shines as it did (its own picture where the sequel's was a plain one: the Bow +2,
+  Tanelyv's arm and leg pieces, the Silk Armor, Soulcrusher).
+- **[See-through figures](FEATURES.md#see-through-figures)** in the sequel too: a party member hidden in shadows in
+  a fight, and anyone invisible (unless the party detects invisibility), is drawn half see-through.
+
+## The sequel's figures redrawn
+
+The sequel's figures were drawn bigger and in a different hand from Shattered Lands': tall, pale and
+smooth beside Shattered Lands' small, dark, outlined people and monsters. The Loader's copies of the
+sequel's files carry redraws of them at Shattered Lands' size and in its style: the people, the creatures,
+the Tarrasque (in its fight and in the cinematic where it appears) and its three drakes, each drawn
+again from the sequel's own figure on every side it shows, walking and attacking, and checked in play. They are put in at each start, as [the rest of the look](#shattered-lands-look-in-the-sequel),
+and every redrawn creature is marked in [the creatures' table](CREATURES.md#monsters-in-wake-of-the-ravager).
+
+**Before and after.** Sixteen of the sequel's monsters standing, the sequel's own figure above the
+redraw, at the game's size doubled:
+
+![Eight of the sequel's monsters, the sequel's figure above and the redraw below: the Umber Hulk, the Mind Flayer, the Yuan-ti, the Giant Snake, the Shambling Mound, the Revenant, the SkeletonWarrior and the Magma Golem, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
+
+![Eight more: the Intellect Devourer, the Fire Elemental, the Jann, the Ptar, the Snappersaw, the Sundew, the Shadow and the Obsidian Golem, the sequel's figure above and the redraw below](docs/ravager-redraws-2.png)
+
+**Rising.** In the Crypt the Giant Skeletons lie as piles of bones until the scene wakes them, and
+each rises from the floor. Recorded in the game, the sequel on the left and the Loader's redraw on the
+right, slowed down so the rise can be seen:
+
+![The Crypt in the game, the party by the stone portal: on the left the sequel's piles of bones rise into tall white skeletons with glowing yellow ribcages; on the right the same piles rise into the redraw, smaller grey skeletons with a sword and a round shield at Shattered Lands' size](docs/ravager-skeleton-rising.gif)
+
+The rise up close, at the game's size: the sequel's skeleton and the redraw in the Crypt, and the
+redraw beside a Shattered Lands creature (the Outcast) for scale:
+
+![A pile of bones rising, frame by frame: on the left the sequel's tall white skeleton in the Crypt; in the middle the redraw in the same place; on the right the redraw alone beside Shattered Lands' Outcast, the two the same size](docs/ravager-skeleton-rising-close.gif)
+
+**Moving.** The sequel's figure above and the redraw below, in each facing, standing, walking and
+attacking:
+
+![The SkeletonWarrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/ravager-skeleton-warrior.gif)
+
+![The Umber Hulk, a horned grey beast with green eyes: above, the sequel's big smooth figure; below, the redraw, smaller and outlined, walking and striking in each facing](docs/ravager-umber-hulk.gif)
+
+**In their fights.** The same moment in each game, the sequel's figure on the left and the redraw on
+the right:
+
+![The sequel's air drakes in their fight at the Cloud, the same moment of the fight in each game: on the left the sequel's own figures, long cyan and white serpents; on the right the Loader's redraw, winged grey drakes with teal wings at Shattered Lands' scale around the party](docs/ravager-air-drakes.gif)
+
+![The Aurumvorax prowling the room behind the Templars' offices in Limbo: on the left the sequel's own figure, a spiky golden blob; on the right the Loader's redraw, a golden badger-like beast with legs, head and tail at Shattered Lands' scale](docs/ravager-aurumvorax.gif)
+
+**The Tarrasque.** The cinematic of the Tarrasque rising before its fight, the sequel's on the left
+and the redraw on the right, frame by frame:
+
+![The Tarrasque's cinematic: on the left the sequel's pale, rounded beast with a curled tail; on the right the redraw, a darker, more muscled Tarrasque with tusks, its tail sweeping and its head lunging toward the viewer](docs/ravager-tarrasque-cinematic.gif)
+
+**The furniture.** The sequel's tables, beds, chests, jars and thrones were drawn for its bigger
+people, so beside the redrawn party they stood too tall. The Loader lowers them to Shattered Lands'
+scale in all twenty of the sequel's areas, keeping each one's place on the floor: the sequel's room
+before, the same room after, and a Shattered Lands room for scale:
+
+![Three rooms of the sequel before and after, with a Shattered Lands room beside each: the Forest dining room, its table, chairs and pot lowered; the Veiled Alliance's crate and vase, smaller; the throne in the third mine, shorter and narrower; and beside them Gedron's table, the upper castle's chest and Gedron's throne from Shattered Lands](docs/ravager-furniture-squash.png)
+
+Every room checked in play: [the furniture review](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-furniture/README.md).
+
+## The mod's gear in the sequel
+
+[The item tables](ITEMS.md#wake-of-the-ravagers-items) list every item of the sequel and where it is.
+Wake of the Ravager has no short sword at all and no magic pick, and few magic great axes, cahulaks,
+staff slings and polearms. The mod adds 14 magic weapons, +1 to +3, plain-named as the game's own,
+and puts the 15 plain items the mod brought to Shattered Lands (bone, metal and obsidian short swords,
+daggers, maces, axes, great axes, picks, polearms, cahulaks and the Bone Helm) in the sequel's shops,
+on its people and in its chests. Pictures are Shattered Lands', from your copy; the magic ones shimmer
+as Shattered Lands' do, in the colour the sequel gives its own of the kind (the great axes violet, the
+cahulaks fire, the staff slings the water's blue) or spread among the four (short swords green, violet
+and blue, picks violet, green and blue), never fire by default.
+
+It adds a Ring of Protection +3 and a Cloak of Protection +2 too (Daaki's ask, 2026-11-30): Shattered Lands' Ring
+and Cloak of Protection +1 with a bigger plus, their names, pictures and glows (the ring water blue, the cloak
+violet), counted for AC and saves as AD&D has them (a ring's AC only without magical armour, of two rings the
+better; a cloak's only without magical or metal armour and without a shield), at 15,000 a plus. Shattered Lands
+has only the +1s, so a party brought across can't have these twice. And a third robe after Shattered Lands' Ashen
+(+1) and Veiled (+2) Robes: a **Robe +3** for those who go without armour, AC 3 better, +1 on every save and a
+wizard spell slot more at levels 1 to 3, as the Veiled Robe (the robes' rules know them by their plus), 60,000.
+Its name is the Dusk Robe, with the Veiled Robe's picture.
+
+**Names.** The sequel's items of a power of their own that it showed plainly have names with the Loader (Daaki's
+ask, 2026-11-30): the Wooden Longsword +1 of INT +3 is **Agafari Sage**, the Stone Dagger +3 of movement +1
+**Sandstrider**, Elovan's Gloves +3 the **Drakeclaw Glove**, the Boots **Ranger Boots**, the Amulet +1
+**Scarab/Protectn**, the Ring of STR +1 **Ring/Strength** and the Helm +3 the **Cloud Helm** (the clue book's
+names where it has them), and what a party brings of Shattered Lands' Steadfast Ring, Ring of Insight, El's Ring,
+Wind Ring, Belt of Might, Helm of Might and Helm of Contemplation keeps its name. A game saved before keeps the
+names its items had.
+
+Every one of these is on someone the party fights, in a shop it uses or a body or chest it can loot (Daaki's
+rule, 2026-11-30). Optional places count; friendly people don't, so the Cahulaks +1, the Polearm +1, the Arrow
+of Harm and the plain weapons first given to Alhena, a Veiled Alliance guard, Surrakina, the Humbleton
+halflings, Irma, Jumah, Dhukkar and Arslan are on Draxans, templars, a gladiator and Tantris instead.
+
+| Item | Where |
+|---|---|
+| Short Sword +1 | Notaku's stall, Tyr |
+| Short Sword +2 | a Draxan in Tyr |
+| Short Sword +3 | a body in the Crypt |
+| Pick +1 | the receptionist who sells picks |
+| Pick +2 | a crate in the third mine level |
+| Pick +3 | the silt giants' leader |
+| Great Axe +1 | a Draxan in Tyr |
+| Great Axe +2 | a Draxan in the Pyramid |
+| Cahulaks +1 | a Draxan with cahulaks |
+| Cahulaks +2 | the Runner, the Yuan-ti tunnels |
+| Polearm +1 | a Draxan with a polearm, Tyr |
+| Polearm +2 | a Draxan, the third volcano level |
+| Staff Sling +1 | the ranged-weapon stall, Tyr |
+| Staff Sling +2 | Sureshot, in the forest |
+| Ring of Protection +3 | Raenika, the Pyramid's preserver |
+| Cloak of Protection +2 | Keign, the wolf-headed giants' leader on the Silt Sea Islands |
+| Dusk Robe (a Robe +3) | Fermin, the old defiler at the Crypt's door in Tyr |
+
+The weaponer sells all 13 plain weapons; the armourers the Bone Helm; other stalls a few each. A game
+saved before has them in its shops too: the Loader stocks each seller once, as you meet it, and what you
+buy isn't put back; its other people and chests keep what they had. The Bone Helm gives AC 1 with
+[Helms give AC 1](FEATURES.md#helms-give-ac-1), as in Shattered Lands (a transferred one too). The Loader
+makes all of these when the Shattered Lands folder is set.
+
+**The Chitinward.** The greater set of the mod's [thri-kreen armour](ITEMS.md#the-chitinward), +2 (chest, arms
+and legs: AC 5 to −2 on a thri-kreen; its chest gives Free Action), is carried by **Gamemaster Yiss** in the
+Underdark, whom the party kills for his piece of the tri-key. Only a thri-kreen can wear it, as in Shattered
+Lands; a party from Shattered Lands keeps its lesser set (+1) as it is. New games only, as the weapons on people.
+
+With the [new wizard spells](FEATURES.md#new-wizard-spells) on, **Notaku** sells a spellbook of each of the six (Cat's
+Grace 6000, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends 3000 each: 3000 a level, the sequel's own
+price), on his list's second and third pages after the Short Sword +1; read from the inventory, a book teaches
+its spell (not in the shop's screen). Three of the sequel's wizards who carry a spellbook carry one more,
+Fogbolt, Spook or Reflected Image, as a defiler in Shattered Lands may. In Shattered Lands Kalzith sells Cat's
+Grace. A game saved before gets them at Notaku's as the weapons (four of the six fit his pack).
+
+**Bracers of Defense.** The sequel's own bracers are the mod's [Bracers of
+Defense](ITEMS.md#bracers-of-defense): the plain pairs its people carry are the AC 9 pair, its Bracers +1 the
+AC 4 pair and its Bracers +3 the AC 2 pair, worn by any class and giving their AC only with no armour worn,
+and a preserver casts in them (the sequel's were leather arm armour, plain, +1 and +3, on its list for
+preservers alone). The Armorer and a Salesperson sell the AC 8 pair, at 6,000, in place of their plain pair
+(with the new items on and the Shattered Lands folder set; else they sell the AC 9 pair). A game saved before gets the AC 8 pair in those
+two shops beside the plain one, and the bracers it already holds stay the sequel's own, in the new pictures.
+
+**Helmine's Net +1.** The sequel's only Nets +1 are the two Helmine carries, and in the game she kept both, so
+no player ever had one. With the Loader she gives one of them with the Stalkercloak when the party frees her
+from the air drakes' nest ([the net's row](ITEMS.md#wake-of-the-ravagers-items)).
+
+**Kalaobuta's book and club when she is charmed.** A charm (Charm Person, Charm Mammal) that ends the fight in
+the templars' meeting room takes Kalaobuta off the map, as the game does with every charmed foe when its fight
+ends, and in the game her things went with her: the sequel's only Spellbook of Pebble to Boulder and her Toothed
+Club +2. With the Loader she leaves both on the floor where she stood, beside her note. Killed, she drops them
+as before.
+
+**The sequel's lost items.** Some of the sequel's own items were in its data but in no one's hands: no
+person, body, chest or script gave them, and two only SSI's own party transfer (CHARTRAN) made, for
+Draketooth and Dag's Dagger, which the Loader's transfer keeps as they are. With the Loader each is in a
+new game, with the sequel's own stats ([where each is](ITEMS.md#wake-of-the-ravagers-items)):
+
+| Item | Where |
+|---|---|
+| Wooden Longsword +1 (INT +3 while held) | Solurnis, the yuan-ti's senior mage, El's temple |
+| Stone Dagger +3 (movement +1 while held) | the Runner, the Yuan-ti tunnels |
+| Metal Dagger +1 | Notaku's stall, Tyr |
+| Trikal +2 | Raenika, the Pyramid's preserver |
+| Double Spear +3 | Raenika, the Pyramid's preserver |
+| Polearm +3 | the Urik team's dead in the Crypt |
+| Darts +1, Arrow of Binding | Sureshot, in the forest |
+| Javelin +2, Javelin Lightning | Keign, the wolf-headed giants' leader on the Silt Sea Islands (killed for Drisha's key) |
+| Arrow of Harm | Tantris, the yuan-ti's leader, El's temple |
+| Helm +3 | the air drakes' nest in the Clouds, beside the Lyre (the clue book's place) |
+| Shield +3 | Senturnis, the yuan-ti hunters' leader |
+| Leather Armor +3 of Free Action | the Urik team's dead in the Crypt |
+| Scale Armor +1 (arms, legs, and a chest of STR +1) | Tantris, the yuan-ti's leader, El's temple |
+| Ioun Stone (CON +1) | the Urik team's dead in the Crypt |
+| Ioun Stone (WIS +1; the game's was movement +0, which did nothing) | Tantris, the yuan-ti's leader, El's temple |
+| Circlet of Clarity | Raenika, the Pyramid's preserver |
+| Gem of Sunray | the Urik team's dead in the Crypt |
+
+A game saved before keeps what its people and chests had, but Notaku's stall gets the dagger as the mod's
+weapons. The Belt and the Helms of STR +1 and of Gaze Reflection stay as they were: they are what Shattered
+Lands' Belt of Might, Helm of Might and Helm of Contemplation become with a party brought across.
+
+**Materials.** The sequel's arrows and darts are wooden with the Loader, its helms and gloves leather or
+metal, its Crystal Sword obsidian and Promere Hammer metal, each as Shattered Lands has the same kind of item
+(the sequel gave them none); [the plain items' table](ITEMS.md#plain-weapons-and-armour-in-the-sequel) says
+which. The Chameleon Gloves a Shattered Lands party brings are Shattered Lands' own again: leather, worn in a hand
+and blinding whoever they touch (the sequel had given them a gem's type, of no material and no weapon).
+
+**Darts' rate.** The sequel's Darts and Darts +1 throw 2 a round with the Loader, as Shattered Lands' darts
+(the sequel threw them half a dart a round); every missile weapon throws at least once a turn ([the rule](WEAPON-SPECS.md#attacks-a-round)).
+
+## The sequel's colours
+
+Wake of the Ravager keeps its own colours. Matching them to Shattered Lands' is a
+long-term job for the [recompiled program](https://github.com/daaki85/darksun-recompiled) (its plan's Phase 10):
+a tone grade toward Shattered Lands' lighter, warmer look, applied where the picture goes to the screen, and later
+Shattered Lands' interface art drawn in its own exact colours. It depends on the sequel playing in the recompiled
+program past the start of Tyr. Why the mod doesn't do it here: the two games number their 256 colours differently, so
+Shattered Lands' palettes can't simply be used in the sequel, and no palette slot is free in every one of the sequel's
+areas (a count over every picture, the redrawn figures included). That leaves no room for Shattered Lands' interface
+greys, which is why [its interface art](#shattered-lands-look-in-the-sequel) is matched to the sequel's nearest colours.
+
+## Not in the sequel yet
+
+The mod's rule is that both games get each change. This is where a part of the mod that Shattered Lands
+has and the sequel does not yet is listed. Nothing is left on it now: Shattered Lands' DUAL, kit and
+weapon-spec rules and its panel's THAC0, saves and thief skills are all in the sequel too.

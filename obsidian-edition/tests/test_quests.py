@@ -256,9 +256,14 @@ class ReadingTests(unittest.TestCase):
             self.assertFalse(quests.save_snapshot(os.path.join(path, "under", "a-file"), 1, reading))
 
 
+# The test saves made in the sewers, past the slave pens' grate (playtest/saves/README.md).
+ESCAPED = {"sewers-entry", "sewers-worshipper", "temple-gate", "warren-gate", "temple-open", "mikquetzl-dead",
+           "daughter-freed", "skull-temple-attack", "temple-saved"}
+
+
 class SaveTests(unittest.TestCase):
     """The test saves (playtest/saves): each gives a reading, and its quests are the pens' and the
-    arena's, as far as its README tells."""
+    arena's (and the sewers', in a save past the grate), as far as its README tells."""
 
     def reading(self, name):
         with open(os.path.join(SAVES, name, "SAVE01.SAV"), "rb") as f:
@@ -277,8 +282,12 @@ class SaveTests(unittest.TestCase):
                 self.assertEqual(read.number(96), 0)  # (none has left Draj: Notaku not met)
                 for part in quests.listing(read):
                     for q in part:
-                        self.assertIn(q.area, (quests.ARENA, quests.PENS), q.key)
-                self.assertNotIn("escape", self.keys(name)[1])
+                        self.assertIn(q.area, (quests.ARENA, quests.PENS)
+                                      + ((quests.SEWERS,) if name in ESCAPED else ()), q.key)
+                if name in ESCAPED:  # (down the grate: the escape finished)
+                    self.assertIn("escape", self.keys(name)[1])
+                else:
+                    self.assertNotIn("escape", self.keys(name)[1])
 
     def test_just_out_of_the_arena(self):
         for name in ("pens-after-arena", "pens-kurzak-door", "pens-fire-count4", "pens-new-chest"):
@@ -293,7 +302,7 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(self.keys("pens-thornwall-rack"), (["shipment"], []))
         open_, finished = self.keys("semyon-rack-user")
         self.assertEqual(open_, ["shipment"])
-        self.assertEqual(finished, ["bound-prisoner", "arena-ring", "gilal", "pens-door-east", "pens-door-west", "water-pot"])
+        self.assertEqual(finished, ["bound-prisoner", "semyon-alliance", "arena-ring", "gilal", "pens-door-east", "pens-door-west", "water-pot"])
 
     def test_by_the_grate(self):
         open_, finished = self.keys("grate-user")
@@ -335,7 +344,7 @@ class ScriptTests(unittest.TestCase):
                 self.assertNotIn(at, used, f"{q.key} and {used.get(at)}")
                 used[at] = q.key
         self.assertEqual(set(self.routine) - set(used), set(quests.LEFT_OUT))
-        self.assertEqual(len(set(self.routine) & set(used)), 49)
+        self.assertEqual(len(set(self.routine) & set(used)), 51)
 
     def near(self, q, cond):
         """COND is made true within questdraft.NEAR commands of one of the quest's rewards."""

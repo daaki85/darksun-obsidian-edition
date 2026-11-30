@@ -206,16 +206,20 @@ class KalzithTests(unittest.TestCase):
                 return bytes(t)
         gd, given = Game(), []
         with mock.patch.object(npcitems, "add_to", lambda g, i, rec, slot=None: given.append((i, rec, slot)) or True):
-            self.assertEqual(kalzith.stock(gd, new_spells=False), ["Quarterstaff", "Cloak", "Ashen Robe"]
+            self.assertEqual(kalzith.stock(gd, new_spells=False), ["Quarterstaff", "Cloak", "Ashen Robe", "Bracers of Defense AC 8"]
                              + [n for s, n, _ in kalzith.SCROLLS if s not in game.NEW_SPELLS])
             self.assertEqual({i for i, _, _ in given}, {9})
-            self.assertEqual([slot for _, _, slot in given[:3]], [kalzith.RIGHT_HAND, game.CLOAK_SLOT, 9])
+            self.assertEqual([slot for _, _, slot in given[:4]], [kalzith.RIGHT_HAND, game.CLOAK_SLOT, 9, 0])
+            bracers = given[3][1]  # (as the sequel's shops sell: AC 8, +2, the DMG's 6,000)
+            self.assertEqual(struct.unpack_from("<H", bracers, game.ITEM_TYPE)[0], game.BRACERS_TYPE)
+            self.assertEqual(bracers[game.ITEM_PLUS], 2)
+            self.assertEqual(struct.unpack_from("<H", bracers, kalzith.ITEM_VALUE)[0], 6000)
             self.assertTrue({kalzith.STOCKED, kalzith.DRESSED} <= gd.flags)
             self.assertEqual(kalzith.stock(gd, new_spells=True), [])  # (done this game)
             gd.flags.clear(); given.clear()
-            self.assertEqual(len(kalzith.stock(gd, new_spells=True)), 3 + 6)
+            self.assertEqual(len(kalzith.stock(gd, new_spells=True)), 4 + 6)
             # each scroll its own object
-            self.assertEqual(len({struct.unpack_from("<h", r, 0)[0] for _, r, _ in given[3:]}), 6)
+            self.assertEqual(len({struct.unpack_from("<h", r, 0)[0] for _, r, _ in given[4:]}), 6)
 
     def test_mend(self):
         """His scrolls stocked with the spell before their own are made to teach their own,

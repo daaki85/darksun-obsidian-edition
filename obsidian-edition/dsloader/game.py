@@ -63,6 +63,14 @@ THING_ITEM = 1
 CREATURE_ITEM_LISTS = (0x08, 0x0A, 0x0C)  # (+0Ch: where the game puts items handed to a character)
 ITEM_NEXT, ITEM_SLOT, ITEM_TYPE, ITEM_NAME, ITEM_PLUS = 0x04, 0x11, 0x0A, 0x12, 0x14
 ITEM_POWER = 0x0F  # an item's magical power (0: none; the game's weapon breaking and acid read it)
+POWER_BYTES = 1  # ... its size (the sequel's a word: its spells and powers past 255; ravlog's layout)
+
+
+def item_power(rec: bytes) -> int:
+    """An item record's magical power (0: none), the byte or the sequel's word (POWER_BYTES)."""
+    return int.from_bytes(rec[ITEM_POWER:ITEM_POWER + POWER_BYTES], "little")
+
+
 NO_ITEM = 9999
 # (as the inventory screen shows them: a ring on each hand, 4 and 11; the cloak 12, the feet 13)
 EQUIP_SLOTS = ("arm", "ammo", "missile", "right hand", "finger", "waist", "legs", "head", "neck", "chest",
@@ -115,7 +123,31 @@ METAL_CAHULAKS_TYPE = GAME_TYPES + 31
 # cahulaks): the game's Cahulaks (21),
 # of obsidian, the fire cleric's bit added (DSCLOG's OBSIDIAN_CAHULAKS)
 OBSIDIAN_CAHULAKS_TYPE = GAME_TYPES + 32
+# Wake of the Ravager's weapon kinds the game has none of (DSCLOG's EXTRA_TYPES' 34th to 39th): a two-handed
+# sword, a lotulis, a double spear, a trikal, a javelin and darts (not the net: no damage, so no weapon spec; the user's call, 2026-11-23)
+TWOHAND_SWORD_TYPE, LOTULIS_TYPE, DOUBLE_SPEAR_TYPE = GAME_TYPES + 33, GAME_TYPES + 34, GAME_TYPES + 35
+TRIKAL_TYPE, JAVELIN_TYPE, DARTS_TYPE = GAME_TYPES + 36, GAME_TYPES + 37, GAME_TYPES + 38
+# ... metal ones of three (the user's, 2026-11-25): a two-handed sword, a lotulis and a javelin
+METAL_TWOHAND_SWORD_TYPE, METAL_LOTULIS_TYPE, METAL_JAVELIN_TYPE = GAME_TYPES + 39, GAME_TYPES + 40, GAME_TYPES + 41
+# ... an obsidian lotulis for fire clerics and a bone great sword for water clerics (the user's, 2026-11-25)
+OBSIDIAN_LOTULIS_TYPE, BONE_GREAT_SWORD_TYPE = GAME_TYPES + 42, GAME_TYPES + 43
+# ... the Chitinward, the thri-kreen's own armour (worldgear.py's CHITINWARD; DSCLOG's KREEN_RACE): chitin plates
+# bound to a kreen's shell on its chest, arms and legs, worn by a thri-kreen alone and not armour to the class
+# rules (a druid kreen wears it); AC 1, 0 and 0 with the plus on top
+KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE = GAME_TYPES + 44, GAME_TYPES + 45, GAME_TYPES + 46
+KREEN_TYPES = (KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE)
+# ... and the sequel's type each is for a party carried across: five plain ones the sequel's own (its OBJEX's),
+# the darts (wood; the sequel's are of stone or of none) and the metal, obsidian and bone ones the mod's own
+# there (ravager.mod_type: 102 + their number less 115), so their material, and the clerics' spheres that go
+# by it, come across with them (2026-11-27)
+RAVAGER_TYPES = {TWOHAND_SWORD_TYPE: 101, LOTULIS_TYPE: 61, DOUBLE_SPEAR_TYPE: 39, TRIKAL_TYPE: 100,
+                 JAVELIN_TYPE: 59, DARTS_TYPE: 140, METAL_TWOHAND_SWORD_TYPE: 141, METAL_LOTULIS_TYPE: 142,
+                 METAL_JAVELIN_TYPE: 143, OBSIDIAN_LOTULIS_TYPE: 144, BONE_GREAT_SWORD_TYPE: 145}
 SPEED_AC = 2
+# A missile attack's least, in halves (one a round): the games' shots are (halves + 1 in an odd round) / 2,
+# so the sequel's darts, nets and throwing daggers (half a shot a round) threw nothing in an even round and
+# the turn went for it; DSCLOG's MISSILE_LEAST makes it one a round in both games (the user's choice, 2026-11-30)
+MISSILE_LEAST = 2
 GYTHKA_TYPE = 0x2C  # the game's gythka ("2 handed Bone Gythka")
 # The Loader's rule changes (DSCLOG's RULES): helms count AC 1; AD&D's two-weapon penalties;
 # spells saved against with the spell save; no doubled d20
@@ -133,7 +165,7 @@ STINK_EFFECT, STINK_TO_HIT_MOD, STINK_SAVE_POWER = 75, -2, 176  # (_MOD signed, 
 RULE_NEW_SPELLS = 32  # the new wizard spells (NEW_SPELLS)
 RULE_STEALTH = 64  # a thief hiding in shadows and moving silently backstabs (stealth.py)
 RULE_LEVEL_10 = 128  # an XP cap (XP_CAP, shared out) in place of the game's level cap of 9
-XP_CAP = 749_999  # DSCLOG's XP_CAP
+XP_CAP = 749_999  # DSCLOG's XP_CAP: the XP a character may gather (xp_share), and so its levels
 RULE_THIEF_TABLE = 256  # thief skills from AD&D's table and Dark Sun's DEX adjustments
 RULE_HALF_GIANT = 512  # half-giants wield two-handed weapons in one hand
 # AD&D's rings and cloaks of protection: of two rings only the better counts, and a ring betters
@@ -218,9 +250,65 @@ SPEC_SLOTS, SPEC_COUNT = 0x14, 4
 # plus 1; 0 not yet given; aging.py); now (SPEC_V2 too) the four a number base 17 in bits 0-16 (17
 # values each: four in 17 bits, not 20), the starting age's roll in bits 17-21 (Table 7's dice less
 # their count; ROLL_UNKNOWN: none kept, a character from before), +17h the age. A sheet keeps its
-# layout until something is written to it (all read alike: spec_kinds; DSCLOG's SPEC_GET).
+# layout until something is written to it (all read alike: spec_kinds; DSCLOG's SPEC_GET). With 22
+# kinds (23 values: four base 23 take 19 bits, and the roll 5 more of the 22 there are) a sheet written
+# now is V3: bits 0-16 V3_BASE (17^4, past every V2 number) and then the first spec (0 to 22: the one
+# picked first, which a Battle Mage's kit and the starting weapon go by) times REST_SETS, plus the
+# rank of the others as a set (spec_rank: up to three of the 22, no kind twice, 1,794 sets); the roll
+# and age as V2's. Its specs read back the first, the others ascending, then the empty slots.
 SPEC_PACKED, SPEC_V2, SPEC_BITS, SHEET_AGE = 0x80, 0x40, 5, 0x17
 SPEC_KINDS_MASK, ROLL_SHIFT, ROLL_UNKNOWN = 0x1FFFF, 17, 31
+# Wake of the Ravager (ravlog's layout) keeps the age alone in a byte of its own (SHEET_AGE there: a
+# byte the sequel's program never reads or writes), and the specs and the roll (+14h..+16h's three
+# bytes, as here) in the three the Loader's copy adds to its sheet (SPEC_SLOTS there, +42h: ravager's
+# SHEET_SIZE); the fourth (+17h here) is not the age there (respecced writes three)
+AGE_PLAIN = False
+# ... and four more slots past SL's levels (a gladiator's 5th to 8th weapon specs, at 13th, 17th, 21st and
+# 25th level: the owner's 2026-11-26) in the sequel's +45h..+47h, 5 bits a slot, kind + 1 (SPEC_MORE there,
+# ravlog's layout; DSCLOG2's SPEC_GET_MORE); 0 here: Shattered Lands' sheet has no room and its cap stops a
+# gladiator at 10th
+SPEC_MORE, SPEC_MORE_COUNT = 0, 4
+KIND_COUNT, V3_BASE = 22, 17 ** 4
+REST_OFFSETS = (0, 1, 1 + 22, 1 + 22 + 231)  # (the sets of 0, 1, 2 and 3 of the 22 kinds before each size)
+REST_SETS = 1 + 22 + 231 + 1540
+
+
+def spec_order(kinds: Sequence[int]) -> List[int]:
+    """KINDS (+ 1 each, 0 none) as a V3 sheet keeps them: the first picked, the others ascending, a
+    kind twice once, none and no such kind left out (DSCLOG's SPEC_REPACK)."""
+    seen: List[int] = []
+    for k in list(kinds)[:SPEC_COUNT]:
+        if 0 < k <= KIND_COUNT and k not in seen:
+            seen.append(k)
+    return seen[:1] + sorted(seen[1:])
+
+
+def spec_rank(kinds: Sequence[int]) -> int:
+    """V3's number for KINDS (less V3_BASE): the first times REST_SETS, plus the others' rank as a set
+    (the sets of fewer first; within a size the combinatorial number of the kinds, less 1, ascending)."""
+    from math import comb
+    order = spec_order(kinds)
+    if not order:
+        return 0
+    rest = [k - 1 for k in order[1:]]
+    return order[0] * REST_SETS + REST_OFFSETS[len(rest)] + sum(comb(c, i + 1) for i, c in enumerate(rest))
+
+
+def spec_unrank(rank: int) -> bytes:
+    """The four specs of V3's RANK: the first, the others ascending, then the empty slots (SPEC_UNPACK)."""
+    from math import comb
+    first, rest_rank = divmod(rank, REST_SETS)
+    size = max(n for n, offset in enumerate(REST_OFFSETS) if rest_rank >= offset)
+    rest_rank -= REST_OFFSETS[size]
+    rest = []
+    for i in range(size - 1, -1, -1):
+        c = KIND_COUNT - 1
+        while comb(c, i + 1) > rest_rank:
+            c -= 1
+        rest_rank -= comb(c, i + 1)
+        rest.append(c + 1)
+    kinds = ([first] if first else []) + rest[::-1]
+    return bytes(kinds + [0] * (SPEC_COUNT - len(kinds)))
 
 
 def spec_packed(sheet: bytes) -> bool:
@@ -233,48 +321,82 @@ def spec_v2(sheet: bytes) -> bool:
     return spec_packed(sheet) and bool(sheet[SPEC_SLOTS + 2] & SPEC_V2)
 
 
-def spec_kinds(sheet: bytes) -> bytes:
-    """The four weapon specs chosen, kind + 1 each (0 none), from any layout."""
-    raw = bytes(sheet[SPEC_SLOTS:SPEC_SLOTS + SPEC_COUNT])
-    if not spec_packed(sheet):
-        return raw
+def specs_of(raw: bytes) -> Tuple[bytes, Optional[int]]:
+    """The four weapon specs (kind + 1 each, 0 none) and the starting age's roll (None: none kept) in
+    RAW, the four bytes at SPEC_SLOTS in any of its layouts (unpacked: the specs a byte each, no roll).
+    Read by no name a layout rebinds: the party transfer reads a Shattered Lands sheet with the
+    sequel's attached."""
+    raw = bytes(raw[:SPEC_COUNT]).ljust(SPEC_COUNT, b"\0")
+    if not raw[2] & SPEC_PACKED:
+        return raw, None
     value = int.from_bytes(raw[:3], "little")
-    if spec_v2(sheet):
-        value &= SPEC_KINDS_MASK
-        return bytes(value // 17 ** i % 17 for i in range(SPEC_COUNT))
-    return bytes((value >> SPEC_BITS * i) & 0x1F for i in range(SPEC_COUNT))
+    if not raw[2] & SPEC_V2:
+        return bytes((value >> SPEC_BITS * i) & 0x1F for i in range(SPEC_COUNT)), None
+    roll = value >> ROLL_SHIFT & 0x1F
+    kinds = value & SPEC_KINDS_MASK
+    specs = (spec_unrank(kinds - V3_BASE) if kinds >= V3_BASE
+             else bytes(kinds // 17 ** i % 17 for i in range(SPEC_COUNT)))
+    return specs, None if roll == ROLL_UNKNOWN else roll
+
+
+def spec_kinds(sheet: bytes) -> bytes:
+    """The four weapon specs chosen, kind + 1 each (0 none), from any layout; in the sequel
+    (AGE_PLAIN) only from the packed bytes (a sheet of its own has 0 there, the Loader's widening),
+    and then SPEC_MORE's four after them (spec_more: eight in all)."""
+    if AGE_PLAIN and not spec_packed(sheet):
+        return bytes(SPEC_COUNT + (SPEC_MORE_COUNT if SPEC_MORE else 0))
+    return specs_of(sheet[SPEC_SLOTS:SPEC_SLOTS + SPEC_COUNT])[0] + spec_more(sheet)
+
+
+def spec_more(sheet: bytes) -> bytes:
+    """The sequel's four more weapon specs (SPEC_MORE: slots 4 to 7, 5 bits each, kind + 1, 0 none);
+    nothing where the layout has none (Shattered Lands')."""
+    if not SPEC_MORE:
+        return b""
+    value = int.from_bytes(bytes(sheet[SPEC_MORE:SPEC_MORE + 3]).ljust(3, b"\0"), "little")
+    return bytes((value >> SPEC_BITS * i) & 0x1F for i in range(SPEC_MORE_COUNT))
+
+
+def with_spec_more(sheet: bytes, slot: int, kind: int) -> bytes:
+    """SHEET with KIND (+ 1; 0 none) in SPEC_MORE's slot SLOT (4 to 7: DSCLOG2's SPEC_SET_MORE)."""
+    value = int.from_bytes(sheet[SPEC_MORE:SPEC_MORE + 3], "little")
+    shift = SPEC_BITS * (slot - SPEC_COUNT)
+    value = value & ~(0x1F << shift) | (kind & 0x1F) << shift
+    return sheet[:SPEC_MORE] + value.to_bytes(3, "little") + sheet[SPEC_MORE + 3:]
 
 
 def sheet_age(sheet: bytes) -> int:
-    """+17h of a packed sheet: years past the race's base starting age, plus 1 (0: none given yet)."""
+    """+17h of a packed sheet: years past the race's base starting age, plus 1 (0: none given yet);
+    the sequel's SHEET_AGE byte (AGE_PLAIN)."""
+    if AGE_PLAIN:
+        return sheet[SHEET_AGE] if len(sheet) > SHEET_AGE else 0
     return sheet[SHEET_AGE] if len(sheet) > SHEET_AGE and spec_packed(sheet) else 0
 
 
 def sheet_roll(sheet: bytes) -> Optional[int]:
     """The starting age's roll kept on the sheet (Table 7's dice less their count), None if none."""
-    if not spec_v2(sheet):
-        return None
-    roll = int.from_bytes(sheet[SPEC_SLOTS:SPEC_SLOTS + 3], "little") >> ROLL_SHIFT & 0x1F
-    return None if roll == ROLL_UNKNOWN else roll
+    return specs_of(sheet[SPEC_SLOTS:SPEC_SLOTS + SPEC_COUNT])[1]
 
 
 def packed_specs(kinds: Sequence[int], age: int = 0, roll: Optional[int] = None) -> bytes:
-    """+14h to +17h in the SPEC_V2 layout: KINDS (kind + 1 each, up to four, 0 to 16), AGE (the
-    +17h byte) and ROLL (None: not known)."""
-    kinds = list(kinds) + [0] * (SPEC_COUNT - len(kinds))
-    value = sum(min(max(k, 0), 16) * 17 ** i for i, k in enumerate(kinds[:SPEC_COUNT]))
+    """+14h to +17h in the V3 layout: KINDS (kind + 1 each, up to four, 0 to KIND_COUNT; a kind twice
+    counted once; the first kept first), AGE (the +17h byte) and ROLL (None: not known)."""
+    value = V3_BASE + spec_rank(kinds)
     value |= (ROLL_UNKNOWN if roll is None else roll & 0x1F) << ROLL_SHIFT | (SPEC_PACKED | SPEC_V2) << 16
     return value.to_bytes(3, "little") + bytes([age & 0xFF])
 
 
 def with_specs(sheet: bytes, kinds: Sequence[int]) -> bytes:
     """SHEET with its weapon specs KINDS, packed, its age and roll kept."""
-    return bytes(sheet[:SPEC_SLOTS]) + respecced(sheet, kinds) + bytes(sheet[SPEC_SLOTS + SPEC_COUNT:])
+    new = respecced(sheet, kinds)
+    return bytes(sheet[:SPEC_SLOTS]) + new + bytes(sheet[SPEC_SLOTS + len(new):])
 
 
 def respecced(sheet: bytes, kinds: Sequence[int]) -> bytes:
-    """+14h to +17h for SHEET with weapon specs KINDS, its age and starting roll as they are."""
-    return packed_specs(kinds, sheet_age(sheet), sheet_roll(sheet))
+    """+14h to +17h for SHEET with weapon specs KINDS, its age and starting roll as they are (AGE_PLAIN:
+    the three bytes before the age alone, the age a byte elsewhere)."""
+    out = packed_specs(kinds, sheet_age(sheet), sheet_roll(sheet))
+    return out[:3] if AGE_PLAIN else out
 # AD&D's item saving throws against acid (the DMG's table), by the game's materials: wood
 # (thick), bone, stone and obsidian (glass's), metal, leather; and cloth for no material
 ACID_SAVES = {0: ("wood", 8), 1: ("bone", 11), 2: ("stone", 5), 3: ("obsidian", 5), 4: ("metal", 13),
@@ -390,10 +512,19 @@ NEW_KNOWN = {GRACE_SPELL: (NEW_KNOWN_SHEET, 0x10), CLAW_SPELL: (NEW_KNOWN_SHEET,
              SPOOK_SPELL: (NEW_KNOWN_SHEET, 0x80), FRIENDS_SPELL: (KIT_SHEET, 0x80)}
 
 
+def kit_open(sheet: bytes) -> bool:
+    """Whether SHEET's kit byte is KIT_OPEN (a kit taken back on the creation screen, none chosen):
+    0FFh on any sheet but a human's with three classes, whose 0FFh is its kits (the third of each class),
+    OWN_BIT and Friends known, a byte the kits can make (the sequel's Terrannus could: 2026-11-27's code
+    audit). A sheet being made has one class, so its 0FFh is always KIT_OPEN (DSCLOG2's KIT_OPEN_AT)."""
+    return (len(sheet) > KIT_SHEET and sheet[KIT_SHEET] == KIT_OPEN_BYTE
+            and not (sheet[SHEET_RACE] == HUMAN and sheet[SHEET_CLASSES + 2]))
+
+
 def knows_new_spell(sheet: bytes, spell: int) -> bool:
     """Whether SHEET says it knows new spell SPELL (NEW_KNOWN)."""
     at, bit = NEW_KNOWN[spell]
-    if len(sheet) <= at or at == KIT_SHEET and sheet[at] == KIT_OPEN_BYTE:
+    if len(sheet) <= at or at == KIT_SHEET and kit_open(sheet):
         return False
     return bool(sheet[at] & bit)
 # The game's table of effects (DSUN.EXE 44CD0h, from the load segment 3F8Dh), 6 bytes each from
@@ -456,6 +587,7 @@ def duration_bonus(spell: int, rec: bytes) -> int:
 # blow; Cloudkill's bands; Cell Adjustment's 1d4
 FIRE_SHIELD_EFFECT, BLUR_EFFECT, BIOFEEDBACK_EFFECT, LOW_RESISTANCE_EFFECT = 20, 55, 4, 31
 FIRE_SHIELD_SAVE, BLUR_SAVE, BIOFEEDBACK_LESS, LOWER_RESISTANCE_BASE = 2, 1, 2, 30
+MIND_BAR_EFFECT = 32  # (Mind Bar's +75% magic resistance against mind-affecting spells)
 CLOUD_DIES, CLOUD_SAVES = 4, 5  # (under 4 levels no save; to 5 a failed save kills)
 MANUAL_DICE = {**{c: (6, 4) for c in range(1, 9)}, 9: (8, 6), 10: (8, 6), 11: (4, 6), 12: (6, 6),
                **{c: (8, 6) for c in range(13, 17)}, 17: (6, 8)}
@@ -576,6 +708,18 @@ THRI_KREEN_ATTACKS = {0: "claw", 2: "bite"}
 SHEET_XP, SHEET_XP_VALUE, SHEET_MAX_HP = 0x00, 0x04, 0x08  # a monster's sheet holds its XP value at +4
 SHEET_RACE, SHEET_ABILITIES = 0x18, 0x1B
 SHEET_CLASSES, SHEET_LEVELS, SHEET_BASE_AC = 0x21, 0x24, 0x27
+# the AC function's local holding the AC after armour (and spells that replace armour), at its end
+# (PROBE_AC): [BP-6] here, [BP-4] in Wake of the Ravager's
+AC_ARMOUR_LOCAL = -6
+# the attack's (5883Ah) count of the attacker's attacks already made this round, a local (its [BP-14h]: a
+# backstab only on the first, RULE_BACKSTAB; the dice log's damage line)
+ATTACKS_MADE_LOCAL = -0x14
+# the attack set-up's (58019h) locals the dice log's THAC0 line reads: the THAC0 after the situational
+# adjustments (from behind, backstab, STR or DEX and effects), the weapon's bonus taken off it (plus, material,
+# two weapons, the difficulty), the from-behind and backstab flags (words here, bytes in Wake of the Ravager's
+# set-up: SETUP_FLAG_MASK), the set of natural attacks it is on and the weapons ready
+SETUP_THAC0_LOCAL, SETUP_BONUS_LOCAL, SETUP_REAR_LOCAL, SETUP_BACKSTAB_LOCAL = -0x20, -8, -0x1A, -0x24
+SETUP_NATURAL_LOCAL, SETUP_READY_LOCAL, SETUP_FLAG_MASK = -0x22, -0x16, 0xFFFF
 SHEET_HP_BASE = 0x0A  # the hit points rolled (the game divides them by the classes for the most)
 SHEET_LEVELS_BEFORE = 0x3F  # the levels before any were lost (the game scales SHEET_HP_BASE by them)
 # sheet +0x12: a word of flags, one bit per class the character has (druid 0x10, fighter
@@ -833,6 +977,10 @@ def party_records(guest: GuestMemory, ds: int) -> List[Tuple[Optional[int], Opti
 # Effects that change initiative (effect id -> adjustment), from the game's code
 INITIATIVE_EFFECTS = {8: -2, 22: 2, 47: -2}  # Blind, Hasted, Slowed
 HASTED_EFFECT, SLOWED_EFFECT = 22, 47  # (twice the attacks a round, and half: weapon_hits)
+# The attack's speed from the attacker's effects, the first set it has deciding (its halves doubled "x2",
+# halved "/2", or kept None): Shattered Lands' Hasted twice, Slowed half (5883Ah). The sequel's speed
+# routine has more (ravlog's SPEED_EFFECTS)
+SPEED_EFFECTS = (((HASTED_EFFECT,), "x2"), ((SLOWED_EFFECT,), "/2"))
 
 
 # A saving throw's modifiers, as the game's routine (79D3Ch in DSUN.EXE) adds them to the d20:
@@ -843,7 +991,7 @@ EVIL_ALIGNMENTS = (3, 6, 9)  # lawful, neutral and chaotic evil
 SAVE_WIS_CATEGORY = 0x1E  # spells WIS counts against: mind-affecting, charms and holds, fear, illusions
 SAVE_PSIONICIST_CATEGORY = 0x06  # ... and psionicists' +2: mind-affecting, charms and holds
 DRUID_CLASSES, PSIONICIST = range(5, 9), 12
-DWARF, HALFLING, UNDEAD = 2, 6, 9
+DWARF, ELF, HALFLING, UNDEAD = 2, 3, 6, 9
 EFFECT_BLESSED, EFFECT_BLIND, EFFECT_DETECT_INVIS, EFFECT_INVISIBLE, EFFECT_INVIS_UNDEAD = 7, 8, 15, 23, 24
 EFFECT_PROT_EVIL, EFFECT_PROT_COLD, EFFECT_PROT_FIRE, EFFECT_PROT_LIGHTNING = 38, 36, 40, 41
 EFFECT_FIRE_SHIELD = 20
@@ -940,6 +1088,15 @@ def class_share(sheet: bytes) -> int:
     return max(sum(1 for c in sheet[SHEET_CLASSES:SHEET_CLASSES + 3] if c), 1)
 
 
+def xp_share(sheet: bytes) -> int:
+    """The XP a character may gather: its share of XP_CAP (tables.xp_share, DSCLOG's LEVEL_ROOM).
+    The Loader holds a party member's XP there (tracker.py), so that none is banked past the
+    character's top level."""
+    from . import tables
+    return tables.xp_share(sheet[SHEET_CLASSES:SHEET_CLASSES + 3], sheet[SHEET_LEVELS:SHEET_LEVELS + 3],
+                           sheet[SHEET_RACE] == HUMAN, XP_CAP)
+
+
 def con_share(sheet: bytes, bonus: int, groups: Dict[int, int], last_die: Dict[int, int]) -> Optional[int]:
     """With RULE_MULTI_HP (DSCLOG's CON_SHARE), the hit points CON adds to the most of a character of
     more than one class, as Demihuman Deities (TSR 1998) has them: each hit die so far with CON's
@@ -1016,6 +1173,7 @@ HUMAN, THRI_KREEN = 1, 8
 THIEF_SKILLS = ("pick pockets", "open locks", "find/remove traps", "move silently", "hide in shadows",
                 "hear noise", "climb walls", "read languages")
 READ_LANGUAGES = 7  # (a Shinobi reads a scroll with it: intlearn.py)
+CLIMB_WALLS = 6
 # the ones shown: those the game ever rolls (no script asks for the other three), and move
 # silently, which the Loader rolls when a pocket isn't picked (pickpocket.py)
 ROLLED_SKILLS = (0, 1, 2, 3, 5, 6)
@@ -1037,23 +1195,37 @@ THIEF_PER_LEVEL = 4  # (the game's base, DEX and per-level parts: not read, AD&D
 THIEF_PENALTY_LIST, PENALTY_LIST_END = 0xD0, 13
 THIEF_PENALTY_SLOTS = tuple(EQUIP_SLOTS.index(s) for s in ("legs", "ammo", "left hand", "right hand"))
 # RULE_THIEF_TABLE (DSCLOG's PROBE_THIEF_SKILL does the same in the game): a skill is AD&D's
-# average for the thief level (1-13, by skill) in place of the game's base + 4 a level, plus the
+# average for the thief level (1-17, by skill; past it as 17th) in place of the game's base + 4 a level, plus the
 # game's race adjustment (Dark Sun's own numbers already), plus Dark Sun's DEX adjustment (AD&D's
 # table to 19, the Dark Sun rules' past it, 9-22; none for the last three skills) in place of the
 # game's DEX formula
-AD_D_THIEF = ((30, 35, 40, 45, 50, 55, 60, 65, 70, 80, 90, 95, 99),  # pick pockets
-              (25, 29, 33, 37, 42, 47, 52, 57, 62, 67, 72, 77, 82),  # open locks
-              (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80),  # find/remove traps
-              (15, 21, 27, 33, 40, 47, 55, 62, 70, 78, 86, 94, 99),  # move silently
-              (10, 15, 20, 25, 31, 37, 43, 49, 56, 63, 70, 77, 85),  # hide in shadows
-              (10, 10, 15, 15, 20, 20, 25, 25, 30, 30, 35, 35, 40),  # hear noise
-              (85, 86, 87, 88, 90, 92, 94, 96, 98, 99, 99, 99, 99),  # climb walls
-              (0, 0, 0, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65))     # read languages
+AD_D_THIEF = ((30, 35, 40, 45, 50, 55, 60, 65, 70, 80, 90, 95, 99, 99, 99, 99, 99),  # pick pockets
+              (25, 29, 33, 37, 42, 47, 52, 57, 62, 67, 72, 77, 82, 87, 92, 97, 99),  # open locks
+              (20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 99),  # find/remove traps
+              (15, 21, 27, 33, 40, 47, 55, 62, 70, 78, 86, 94, 99, 99, 99, 99, 99),  # move silently
+              (10, 15, 20, 25, 31, 37, 43, 49, 56, 63, 70, 77, 85, 93, 99, 99, 99),  # hide in shadows
+              (10, 10, 15, 15, 20, 20, 25, 25, 30, 30, 35, 35, 40, 40, 50, 50, 55),  # hear noise
+              (85, 86, 87, 88, 90, 92, 94, 96, 98, 99, 99, 99, 99, 99, 99, 99, 99),  # climb walls
+              (0, 0, 0, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 80))     # read languages
+# (levels 14-17 the owner's table, 2026-11-25, for the sequel's thieves past 13th: DSCLOG2's THIEF_TABLE;
+# Shattered Lands' cap stops a thief at 13th, so DSCLOG's keeps 13 rows)
 DEX_FIRST = 9
 DEX_ADJUST = ((-15, -10, -10, -20, -10), (-10, -5, -10, -15, -5), (-5, 0, -5, -10, 0), (0, 0, 0, -5, 0),  # 9-12
               (0, 0, 0, 0, 0), (0, 0, 0, 0, 0), (0, 0, 0, 0, 0), (0, 5, 0, 0, 0),  # 13-16
               (5, 10, 0, 5, 5), (10, 15, 5, 10, 10), (15, 20, 10, 15, 15),  # 17-19
               (20, 25, 12, 20, 17), (25, 27, 15, 25, 20), (27, 30, 17, 30, 22))  # 20-22
+
+
+# The mod's INT adjustment to read languages (the owner's table, 2026-11-30, in the DEX table's
+# steps and topping out at find/remove traps' +17): INT 8 and below as 8, above 22 as 22
+INT_FIRST_READ = 8
+INT_READ_ADJUST = (-15, -10, -5, 0, 0, 0, 0, 0, 0, 0, 5, 10, 12, 15, 17)  # INT 8-22
+
+
+def int_read_adjustment(intelligence: int) -> int:
+    """The mod's INT adjustment to a thief's read languages (DSCLOG2's RL_INT_TABLE the same)."""
+    row = min(max(intelligence, INT_FIRST_READ), INT_FIRST_READ + len(INT_READ_ADJUST) - 1)
+    return INT_READ_ADJUST[row - INT_FIRST_READ]
 
 
 def dex_adjustment(dex: int, skill: int) -> int:
@@ -1063,7 +1235,7 @@ def dex_adjustment(dex: int, skill: int) -> int:
     return DEX_ADJUST[min(max(dex, DEX_FIRST), DEX_FIRST + len(DEX_ADJUST) - 1) - DEX_FIRST][skill]
 
 
-# AD&D's ranger: hide in shadows and move silently by ranger level (1-13), the Loader's own
+# AD&D's ranger: hide in shadows and move silently by ranger level (1-17, the owner's table), the Loader's own
 # (the game gives rangers no thief skills); race and DEX adjust them as a thief's
 RANGER_HIDE = AD_D_THIEF[4]
 RANGER_MOVE = AD_D_THIEF[3]
@@ -1129,8 +1301,25 @@ class Weapon(NamedTuple):
         return f"{self.count}d{self.sides}" + (f"{bonus:+d}" if bonus else "")
 
 
+HALFLING_RACE = 6
+HALFLING_RANGE = 1  # (a shot: a distance over 1, the Loader's halfling_range)
+HALFLING_KINDS = ("sling", "staff sling")  # (specialize.KINDS': the types the Loader's halfling_sling tests)
+
+
+def halfling_shot(sheet: bytes, item_type: int) -> bool:
+    """A halfling's +1 with a sling or a staff sling and nothing else (the game's to-hit modifiers, 7C3E9h,
+    the sequel's 8599Eh, as the Loader's halfling_range and halfling_sling make them): the attacker a
+    halfling, the item type of the weapon of the attack one of HALFLING_KINDS'."""
+    from . import specialize
+    kind = specialize.kind_of(item_type)
+    return len(sheet) > SHEET_RACE and sheet[SHEET_RACE] == HALFLING_RACE \
+        and kind is not None and specialize.KINDS[kind] in HALFLING_KINDS
+
+
 class GameData:
     """Lookups into the running game's memory for one session."""
+
+    psionic_first = PSIONIC_FIRST  # (the first psionic power's spell number: the sequel's view has its own)
 
     def __init__(self, guest: GuestMemory, ds: int, rules: Optional[int] = None):
         self.guest = guest
@@ -1476,13 +1665,18 @@ class GameData:
             return 0
         return struct.unpack_from("b", rec, 0x19)[0] if len(rec) > 0x19 else 0
 
+    def sl_power_effect(self, spell: int) -> Optional[int]:
+        """power_effect in Shattered Lands' numbers (POWER_EFFECT_NAMES' keys): its own here."""
+        return self.power_effect(spell)
+
     def _power_name(self, spell: int) -> str:
         """A monster's power, named by what its record does: the effect it puts on ("Paralysing
         attack"), else its damage's kind ("Fire attack (6d6 fire)"), else its number."""
         dice = self._power_dice(spell)
         harms = " " in dice.strip(" ()")  # (dice with a damage kind: else they may be its time)
-        if self.power_effect(spell) in POWER_EFFECT_NAMES:
-            return POWER_EFFECT_NAMES[self.power_effect(spell)] + (dice if harms else "")
+        effect = self.sl_power_effect(spell)
+        if effect in POWER_EFFECT_NAMES:
+            return POWER_EFFECT_NAMES[effect] + (dice if harms else "")
         if harms:
             kind = dice.strip(" ()").split(" ", 1)[1].split(",")[0]
             return f"{POWER_KIND_NAMES.get(kind, kind).capitalize()} attack{dice}"
@@ -1770,7 +1964,7 @@ class GameData:
             if sheet[SHEET_RACE] in (DWARF, HALFLING):
                 out.append((con * 2 // 7, f"{'dwarf' if sheet[SHEET_RACE] == DWARF else 'halfling'} CON {con}"))
             adjust = struct.unpack("b", self.guest.read(self.ds * 16 + SAVE_CON + con, 1))[0] if con < 26 else 0
-            if sheet[SHEET_RACE] in (DWARF, HALFLING):
+            if sheet[SHEET_RACE] in (DWARF, HALFLING) and self.rules & RULE_CON:
                 adjust = 0  # (only the racial bonus: DSCLOG's CON_SAVE)
             if adjust:
                 out.append((adjust, f"CON {con}"))
@@ -1823,23 +2017,26 @@ class GameData:
         """A party member's spell slots: [(kind, [(spell level, left, most), ...]), ...] for
         the kinds of magic (Wizard, Priest) their classes cast, at the spell levels their class
         levels reach. (The game gives WIS's bonus slots at spell levels the class can't cast yet
-        too: no use to them, so not shown.)"""
+        too: no use to them, so not shown.) A level is shown when the class levels reach it with the kit's
+        rule or without it: a Crusader's 1 fewer leaves a 7th-level cleric no 4th-level slot of the class's
+        own, but WIS's is still cast there (the sequel's Terrannus, 2026-11-29: SPELLS LEFT with no line)."""
         out = []
         for kind, bit in MAGIC_KINDS:
             left = self.guest.read(self.ds * 16 + SLOTS_LEFT[kind] + member * SLOTS_STRIDE, SPELL_LEVELS + 1)
             levels = [(lvl, left[lvl], self.max_spell_slots(member, bit, lvl)) for lvl in range(1, SPELL_LEVELS + 1)
-                      if self.max_spell_slots(member, bit, lvl, wis=False)]
+                      if self.max_spell_slots(member, bit, lvl, wis=False)
+                      or self.max_spell_slots(member, bit, lvl, wis=False, kit=False)]
             if levels:
                 out.append((kind, levels))
         return out
 
-    def max_spell_slots(self, member: int, bit: int, spell_level: int, wis: bool = True) -> int:
+    def max_spell_slots(self, member: int, bit: int, spell_level: int, wis: bool = True, kit: bool = True) -> int:
         """The slots the game gives on resting (its routine at 5E0ACh in DSUN.EXE): for each class
         casting this kind of magic, rules from its tables applied to the class level and then WIS.
         A rule word: bits 8-11 the most it gives, bits 4-7 one more than the spell level it
         starts below, bit 0 how odd values round. A human's later (dual) classes count only while
         their level is below the first class's. Without `wis`, the class levels' alone. Then the
-        kit's (kits.slot_level, kits.slots), as DSCLOG's PROBE_SLOT_LEVEL and PROBE_SLOTS."""
+        kit's (kits.slot_level, kits.slots), as DSCLOG's PROBE_SLOT_LEVEL and PROBE_SLOTS (without `kit`, not)."""
         if member < 4 and self._word(SLOTS_ALL_19) == 1:  # the game's own test switch
             return 19
         sheet = self.sheet(member)
@@ -1848,17 +2045,17 @@ class GameData:
         ability = self.creature(member)[CREATURE_ABILITIES + 4]
         magic = self.guest.read((self.load_seg + CLASS_MAGIC_SEG) * 16 + CLASS_MAGIC_OFF, 4 * 32)
         from . import kitpages, kits, tables
-        kids = self.kit_ids(member)
+        kids = self.kit_ids(member) if kit else []
         total = 0
         for n in range(3):  # (an Elementalist's slots behind for its own class alone)
-            own = kitpages.kit_at(sheet, n) if self.rules & RULE_KITS and kitpages.kit_awake(sheet, n) else 0
+            own = kitpages.kit_at(sheet, n) if kit and self.rules & RULE_KITS and kitpages.kit_awake(sheet, n) else 0
             cls, level = sheet[SHEET_CLASSES + n], kits.slot_level(own, sheet[SHEET_LEVELS + n])
             if not cls or cls >= 32 or not magic[cls * 4] & bit:
                 continue
             if n and sheet[SHEET_RACE] == HUMAN and level >= sheet[SHEET_LEVELS]:
                 continue
             rules = self.guest.read(self.ds * 16 + SLOT_CLASS_RULES + cls, 1)[0]
-            ours = tables.slots(cls, level, spell_level)
+            ours = self.adnd_slots(cls, level, spell_level)
             if ours is not None:  # (AD&D's for the level, the game's for WIS: DSCLOG's PROBE_ADND_SLOTS)
                 total += ours
                 rules >>= 4
@@ -1874,6 +2071,16 @@ class GameData:
                 rules >>= 4
         for kid in kids:
             total = kits.slots(kid, bit, kitpages.kit_level(sheet, kid), spell_level, total, True)
+        return self.robe_slots(member, bit, spell_level, total)
+
+    def adnd_slots(self, cls: int, level: int, spell_level: int) -> Optional[int]:
+        """AD&D's slots for a class's level (tables.slots; always on), None for a class with the game's."""
+        from . import tables
+        return tables.slots(cls, level, spell_level)
+
+    def robe_slots(self, member: int, bit: int, spell_level: int, total: int) -> int:
+        """TOTAL slots at SPELL_LEVEL with the member's worn robe's (the Veiled Robe's one more:
+        robes.slots, DSCLOG's PROBE_SLOTS)."""
         from . import robes
         return robes.slots(robes.worn_plus(self._worn(member)), bit, spell_level, total)
 
@@ -1905,11 +2112,15 @@ class GameData:
             for kid in kids:
                 spheres = kits.spell_spheres(kid, kitpages.kit_class_of(sheet, kid), kits.second_sphere(kid, sheet),
                                              spheres)
-        drop = kits.ranger_cast_drop(next((k for k in kids if k in (kits.SEEKER, kits.JUSTIFIER)), 0))  # (the game's 7)
+        ranger_kit = next((k for k in kids if k in (kits.SEEKER, kits.JUSTIFIER)), 0)
+        drop = kits.ranger_cast_drop(ranger_kit)  # (the game's 7)
         best = 0
         for cls in range(1, 20):
             if struct.unpack_from("<I", classes, cls * 4)[0] & spheres:
-                level = self.class_level(creature, cls) - (drop if cls in RANGER_CLASSES else 0)
+                level = self.class_level(creature, cls)
+                if cls in RANGER_CLASSES:  # (no more than AD&D's 9, a Seeker's 11, a Justifier's 7: past
+                    # SL's levels, DSCLOG2's RANGER_MOST)
+                    level = min(kits.ranger_cast_most(ranger_kit), level - drop)
                 best = max(best, level)
         for kid in kids:
             best = kits.cast_level(kid, spell, best, self.class_level(creature, THIEF))
@@ -1932,6 +2143,9 @@ class GameData:
         if 1 <= race <= 8:
             parts.append((RACE_NAMES[race], signed_byte(THIEF_RACE + race * 8 + skill)))
         parts.append((f"DEX {dex}", dex_adjustment(dex, skill)))  # (Dark Sun's table: RULE_THIEF_TABLE)
+        if skill == READ_LANGUAGES:
+            intelligence = rec[CREATURE_ABILITIES + 3]
+            parts.append((f"INT {intelligence}", int_read_adjustment(intelligence)))
         return [(what, n) for what, n in parts if n or what == parts[0][0]]
 
     def thief_skills(self, creature: int) -> List[Tuple[str, int]]:
@@ -2003,12 +2217,23 @@ class GameData:
         if skill not in (3, 4):
             return chance
         slot, elven, best, bonus = (CLOAK_SLOT, ELVEN_CLOAK_TYPE, stealth.ELVEN_HIDE_OUT, stealth.CLOAK_HIDE) \
-            if skill == 4 else (FOOT, ELVEN_BOOTS_TYPE, stealth.ELVEN_QUIET, stealth.BOOTS_QUIET)
+            if skill == 4 else (FOOT, ELVEN_BOOTS_TYPE, stealth.ELVEN_QUIET, self.boots_quiet(creature))
         if stealth.wears(self, creature, elven, slot):
             return max(chance, best)
         if self.belt and any(item[ITEM_SLOT] == slot for _, item, _ in self._worn(creature)):
             return max(chance, min(stealth.MOST, chance + bonus))
         return chance
+
+    def boots_quiet(self, creature: int) -> int:
+        """What the boots a character wears add to moving silently (stealth.BOOTS_QUIET; the sequel's own Boots
+        more: RavGameData's)."""
+        from . import stealth
+        return stealth.BOOTS_QUIET
+
+    def climb_gear(self, creature: int) -> int:
+        """What a character's gear adds to climbing walls: nothing in Shattered Lands (the sequel's Gloves +3:
+        RavGameData's)."""
+        return 0
 
     def ranger_skill_now(self, creature: int, skill: int, gear: bool = True) -> Optional[int]:
         """A ranger's chance as it stands, to no more than THIEF_MOST: effects that rule hiding out
@@ -2060,6 +2285,8 @@ class GameData:
             chance = sum(n for _, n in parts) - (table[skill] if penalty and len(table) == 8 else 0)
             if belt and skill in BELT_SKILLS:
                 chance += BELT_BONUS
+            if skill == CLIMB_WALLS:
+                chance += self.climb_gear(creature)
             outdoors = self.outdoors(creature) if kits.SCOUT in kids else False
             for kid in kids:  # (an Assassin's, a Swashbuckler's...: no less than 0, as DSCLOG's PROBE_BELT)
                 if kits.thief_skill(kid, skill, outdoors):
@@ -2243,7 +2470,7 @@ class GameData:
                 if sheet[SHEET_RACE] in (DWARF, HALFLING):
                     parts.append((con * 2 // 7, f"{'dwarf' if sheet[SHEET_RACE] == DWARF else 'halfling'} CON {con}"))
                 adjust = struct.unpack("b", self.guest.read(self.ds * 16 + SAVE_CON + con, 1))[0] if con < 26 else 0
-                if sheet[SHEET_RACE] in (DWARF, HALFLING):
+                if sheet[SHEET_RACE] in (DWARF, HALFLING) and self.rules & RULE_CON:
                     adjust = 0
                 if adjust:
                     parts.append((adjust, f"CON {con}"))
@@ -2313,6 +2540,8 @@ class GameData:
                 parts.append((f"{kits.name(war_kid)} (a warrior's THAC0)", war))
             if creature in self.wild:  # (DSCLOG's WILD_TO_HIT: a Wild Fury, or Gerakis, whatever the check)
                 parts.append(("Wild Fighting", kits.WILD_TO_HIT_MOD))
+            if missile and halfling_shot(self.sheet(creature), struct.unpack_from("<H", item, ITEM_TYPE)[0]):
+                parts.append(("halfling", 1))
             if struct.unpack_from("<H", item, ITEM_NAME)[0] == FINE_BOW_NAME:  # (DSCLOG's FINE_HIT)
                 parts.append(("fine", FINE_TO_HIT))
             from . import specialize  # (weapon specialization: DSCLOG's PROBE_ATTACKS)
@@ -2332,6 +2561,9 @@ class GameData:
             if missile and kind == kits.CHATKCHA and len(sheet) > SHEET_RACE and sheet[SHEET_RACE] == kits.THRI_KREEN:
                 # (a thri-kreen's chatkcha, 2/1 as in AD&D: DSCLOG's OWN_THROWS)
                 halves = (typ[0x0B] if halves is None else halves) + kits.OWN_THROWS_MORE
+            if missile and (typ[0x0B] if halves is None else halves) < MISSILE_LEAST:
+                # (every missile at least one a round: DSCLOG's MISSILE_LEAST, DSCLOG2's MISSILE_FLOOR)
+                halves = MISSILE_LEAST
             if not missile and self.wild.get(creature):
                 # (Wild Fighting, its check passed: 1 more attack a round in melee; DSCLOG's WILD_HALVES)
                 halves = (self.sheet(creature)[SHEET_ATTACKS] if halves is None else halves) + kits.WILD_HALVES
@@ -2341,11 +2573,12 @@ class GameData:
                 have = self.sheet(creature)[SHEET_ATTACKS] if halves is None else halves
                 if have > 2:
                     halves = 2
-            if HASTED_EFFECT in ids or SLOWED_EFFECT in ids:
+            speed = next((how for these, how in SPEED_EFFECTS if ids.intersection(these)), None)
+            if speed:
                 # (the game's attack, after all the rest: Hasted twice the attacks, Slowed half,
-                # rounded down, at 5883Ah; its speed from these effects)
+                # rounded down, at 5883Ah; its speed from these effects: SPEED_EFFECTS)
                 have = (typ[0x0B] if missile else self.sheet(creature)[SHEET_ATTACKS]) if halves is None else halves
-                halves = have * 2 if HASTED_EFFECT in ids else have // 2
+                halves = have * 2 if speed == "x2" else have // 2
             parts = [(why, n) for why, n in parts if n]
             out.append(WeaponHit(index, slot, self.item_label(item, typ), base - sum(n for _, n in parts), parts,
                                  skill, halves, struct.unpack_from("<H", item, ITEM_TYPE)[0],
@@ -2404,6 +2637,21 @@ class GameData:
         from . import restrict
         return any(item[ITEM_SLOT] in ARMOUR_SLOTS and len(typ) > 0x0F and restrict.is_armour(typ)
                    for _, item, typ in self._worn(creature))
+
+    def armour_ready(self, creature: int) -> bool:
+        """armour_worn, or, for a monster none of whose items is in place yet (every item's slot byte
+        past EQUIP_SLOTS: one that hasn't fought yet, its gear as it was loaded), an armour piece
+        among them: the game puts its gear on as it first fights, before the AC routine weighs an
+        attack on it (a Draxan in Wake of the Ravager's Tyr ambush: its brigandine's three pieces in
+        slots 14-16 until then, at 9, 6 and 0 by its first attacker's swing; a gladiator's AC a fifth
+        of its level better with armour on, so the chance shown before its first fight was 1 too
+        easy, 2026-11-25)."""
+        if self.armour_worn(creature):
+            return True
+        from . import restrict
+        gear = list(self._worn(creature)) if creature >= PARTY_SIZE else []
+        return bool(gear) and all(item[ITEM_SLOT] >= len(EQUIP_SLOTS) for _, item, _ in gear) \
+            and any(len(typ) > 0x0F and restrict.is_armour(typ) for _, _, typ in gear)
 
     def heavy_armour_worn(self, creature: int) -> bool:
         """Armour worn that isn't light (not leather, and of a material: DSCLOG's HEAVY_WORN),
@@ -2546,7 +2794,7 @@ class GameData:
                 name += (f", dormant until the {CLASS_NAMES[sheet[SHEET_CLASSES]].split(' (')[0].lower()} level "
                          f"passes {sheet[SHEET_LEVELS + place]}")
             names.append(name)
-        names += kits.OWN_FEATURES.get(kits.own_race(sheet), ())  # (the game's own party's: Gerakis...)
+        names += kits.own_features(sheet)  # (the games' own parties': Gerakis...)
         return "; ".join(names) or None
 
     def specializations(self, creature: int) -> List[Tuple[str, str]]:
@@ -2651,7 +2899,7 @@ class GameData:
                 armour -= part
             else:
                 other -= part
-        if struct.unpack_from("<H", sheet, SHEET_FLAGS)[0] & SHEET_FLAG_GLADIATOR and self.armour_worn(target):
+        if struct.unpack_from("<H", sheet, SHEET_FLAGS)[0] & SHEET_FLAG_GLADIATOR and self.armour_ready(target):
             for n in range(3):
                 if sheet[SHEET_CLASSES + n] == GLADIATOR_CLASS:
                     level = sheet[SHEET_LEVELS + n]
@@ -2756,6 +3004,11 @@ class GameData:
         """Character sheet number `index`."""
         return self.guest.read(far_pointer(self.guest, self.ds, SHEETS_PTR) + index * SHEET_SIZE, SHEET_SIZE)
 
+    def creation_up(self) -> bool:
+        """Whether the creation screen is up, for the logs (the HP and level lines, the tracker): its rolls
+        change the stand-in's numbers, which are no wound, heal or level. Shattered Lands' creating()."""
+        return self.creating()
+
     def creating(self) -> bool:
         """Whether the creation screen is up: the sheet it makes (DS:119Ch) with the creature
         record straight after it (DS:11A0h). Once the screen is left both stay set, the sheet on
@@ -2816,7 +3069,7 @@ class GameData:
                               ITEM_TYPE_SIZE)
         if len(rec) < ITEM_SIZE or len(typ) < ITEM_TYPE_SIZE:
             return False
-        return not typ[0x08] & 0x80 and rec[0x14] == 0 and rec[0x0F] == 0 and typ[0x08] & 0x0F <= 3
+        return not typ[0x08] & 0x80 and rec[ITEM_PLUS] == 0 and rec[ITEM_POWER] == 0 and typ[0x08] & 0x0F <= 3
 
     def weapon(self, item: int, item_type: int) -> Optional[Weapon]:
         if item < 0 or item_type < 0:
@@ -2827,7 +3080,7 @@ class GameData:
         if len(rec) < ITEM_SIZE or len(typ) < ITEM_TYPE_SIZE:
             return None
         return Weapon(self.item_name(struct.unpack_from("<H", rec, ITEM_NAME)[0]), typ[0x0D], typ[0x0C], struct.unpack("b", typ[0x0E:0x0F])[0],
-                      struct.unpack("b", rec[0x14:0x15])[0], typ[0x08] & 0x0F, bool(typ[0x08] & 0x80))
+                      struct.unpack("b", rec[ITEM_PLUS:ITEM_PLUS + 1])[0], typ[0x08] & 0x0F, bool(typ[0x08] & 0x80))
 
     def is_fine_bow(self, item: Optional[int]) -> bool:
         """Whether item number ITEM is the Spellarcher's Fine Bow (DSCLOG's FINE_HIT: +1 to hit)."""

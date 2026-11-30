@@ -6,16 +6,21 @@ levels, with the tables you need.
 
 It is **spoiler-free**: no places, people or quests past the opening arena but
 those the Loader's Options tab names (the slave pens, Kalzith, Semyon, Dinos's
-cooked vulture, Scar and the champions' bout, in the labels [at the end](#the-options-tab-at-a-glance)),
+cooked vulture, Scar and the champions' bout, in the labels of [the Options tab](README.md#the-options-tab-at-a-glance)),
 and no word of where any item is found (the mod's new items are listed by what
 they are).
 
 Everything here is the mod with its **default options**, which is how the
 Loader starts. Most of the rule changes are always on; a few, and the new content, have a switch on
-the Loader's **Options** tab: [the Options tab at a glance](#the-options-tab-at-a-glance), at the
-end, gives each switch's default and when it takes effect, and lists the changes that are always on.
+the Loader's **Options** tab: [the Options tab at a glance](README.md#the-options-tab-at-a-glance), in the
+README, gives each switch's default and when it takes effect, and lists the changes that are always on.
 Where it helps to know what the mod changes, a **Without the mod** note says what the game does
 without it.
+
+**Wake of the Ravager**, started from the Loader, plays by the same rules: every table here holds
+there too, unless an *In Wake of the Ravager* line under it says what differs (most often the levels
+past Shattered Lands' cap: [the higher levels](#in-wake-of-the-ravager)). What the sequel hasn't
+got yet is on [the Wake of the Ravager page](RAVAGER.md#not-in-the-sequel-yet).
 The [features page](FEATURES.md) has every rule in full detail, and the
 [Kits](KITS.md) page each kit's numbers, and the [Weapon specs](WEAPON-SPECS.md) page
 weapon specialization's: the guide links to their tables.
@@ -67,8 +72,6 @@ weapon specialization's: the guide links to their tables.
 - [Quality of life](#quality-of-life)
 - [Worth knowing](#worth-knowing)
 - [Glossary](#glossary)
-- [The Options tab at a glance](#the-options-tab-at-a-glance)
-  - [Elsewhere in the Loader](#elsewhere-in-the-loader)
 
 ## Getting started
 
@@ -80,10 +83,9 @@ Installing and starting the game, and carrying on a saved game, are in the
 The pointer has three modes, changed with a right-click: **Walk**, **Attack**
 and **Look**; a left-click acts. Look at someone to **Talk**, at a thing to
 **Use** or **Pick Up** it, and at a monster in a fight to see its hit points,
-AC and defences. Resting at a fire ring fills PSP and spell slots; with the
-mod's [Resting as in AD&D](#resting) the party's priests and psionicists first cure the party with the
-spells and powers they have left, and each member heals 3 hit points plus CON's bonus a
-night, not all of them.
+AC and defences. Resting at a fire ring fills PSP and spell slots; the party's priests and
+psionicists first cure the party with the spells and powers they have left, and each member
+heals 3 hit points plus CON's bonus a night, not all of them ([resting](#resting)).
 What the mod adds to the game's screens and controls is under [Quality of
 life](#quality-of-life).
 
@@ -92,10 +94,10 @@ life](#quality-of-life).
 On the main menu choose **CREATE CHARACTERS**, right-click an empty slot and
 choose **NEW**, then set race, classes, sphere and alignment, roll, and press
 **DONE**. [Choosing a kit](KITS.md#choosing-a-kit) walks through the panel,
-the mod's **KIT** page among it (the **KITS** button). After DONE a warrior (and a Swashbuckler, Battle Mage, Crusader or Mind Warrior) picks its weapon specs
-([weapon specialization](#weapon-specialization-and-attacks)), as a preserver
-picks its spells, and every character then picks its psionic powers
-([features](FEATURES.md#psionic-powers-at-creation)). A party has one to four characters, all good or neutral.
+the mod's **KIT** page among it (the **KITS** button). After DONE a preserver picks its spells, every
+character its psionic powers ([features](FEATURES.md#psionic-powers-at-creation)), and a warrior (and a
+Swashbuckler, Battle Mage, Crusader or Mind Warrior) its weapon specs
+([weapon specialization](#weapon-specialization-and-attacks)), in that order, one window at a time. A party has one to four characters, all good or neutral.
 
 ### Ability scores
 
@@ -154,7 +156,8 @@ What the scores do:
   Shops pay 60% of an item's price when you sell. A magical item you sell stays
   in the merchant's stock, to buy back; anything else sold is gone. *Without
   the mod:* CHA makes no difference to prices, shops pay the full price, and
-  everything sold is gone.
+  everything sold is gone. *In Wake of the Ravager:* the same, with a
+  shopkeeper's own discount on top.
 
 ### Races
 
@@ -165,9 +168,9 @@ What the scores do:
 | Elf | | +2 | −2 | +1 | −1 | | |
 | Half-elf | | +1 | −1 | | | | |
 | Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; holds a two-handed weapon in one hand; large: weapons roll their larger dice against it, Hold and Charm Person fail on it, cahulaks can't tangle it ([size](#size)) |
-| Halfling | −2 | +2 | −1 | | +2 | −1 | better CON saves |
+| Halfling | −2 | +2 | −1 | | +2 | −1 | better CON saves; +1 to hit with a sling or a staff sling (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
 | Mul | +2 | | +1 | −1 | | −2 | |
-| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5, moves 15 (others 12); four claws (1d4) and a bite (1d4+1) a round, that cut (edged, not crushing); with weapons in hand, the weapons in the claws' place, and the bite still; throws a chatkcha once more a round; no armour, cloaks, belts, boots or rings |
+| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5, moves 15 (others 12); four claws (1d4) and a bite (1d4+1) a round, that cut (edged, not crushing); with weapons in hand, the weapons in the claws' place, and the bite still; from 5th level (its highest class's) a bite that hits paralyses for 2d8 rounds unless the target saves (paralysis, poison and death); throws a chatkcha once more a round; no armour (but the [Chitinward](ITEMS.md#the-chitinward), made for it), cloaks, belts, boots or rings |
 
 With each score rolled 8 to 20 before the adjustment, a race's scores run from
 8 to 20 plus its adjustment: a half-giant's STR 12 to 24, its DEX and INT 3 to
@@ -188,21 +191,17 @@ the same caps from these larger ones.)
 | Mul | ✓ | ✓ | ✓ | ✓ | | ✓ | | ✓ |
 | Thri-kreen | ✓ | ✓ | ✓ | ✓ | | ✓ | ✓ | |
 
+*In Wake of the Ravager:* the same, whatever the sequel's manual says ("thieves: all races" is
+wrong there).
+
 **Alignment:** a druid must be true neutral, a ranger good (lawful, neutral
 or chaotic good). The others may be any good or neutral alignment.
 
 ### Ages
 
-With [Ages and magical aging](FEATURES.md#ages-and-magical-aging)
-on, each character has an age from the Dark Sun rules (on the inventory
-panel, under the saves). Middle, old and venerable age change the scores, and
-a character dies at the most its race lives. Each 365 days of game time adds
-a year, and their hair greys on the map as they age (with what the party wears
-on); the creation screen shows the age a new character starts at. Magic ages
-them faster: **Haste**
-costs a year, after a system shock roll by CON that a character can fail and
-die (85% to survive at CON 13, 99% from 18); **Restore Youth** gives magical
-years back. *Without the mod:* no ages, and Haste costs nothing.
+With [ages and magical aging](FEATURES.md#ages-and-magical-aging), each character has an
+age from the Dark Sun rules: it changes the scores, ends in death of old age, and magic
+makes it pass faster. *Without the mod:* no ages, and Haste costs nothing.
 
 | Race | Starting age | Middle age | Old age | Venerable | Most it lives |
 |---|---|---|---|---|---|
@@ -214,6 +213,9 @@ years back. *Without the mod:* no ages, and Haste costs nothing.
 | Halfling | 25 + 3d6 | 45 | 60 | 90 | 90 + 4d12 |
 | Mul | 15 + 1d6 | 40 | 53 | 80 | 80 + 1d10 |
 | Thri-kreen | 6 | – | – | 25 | 25 + 1d10 |
+
+*In Wake of the Ravager:* the same, the grey hair too, and the party ages between the games ([taking
+the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)).
 
 - **The scores change** on reaching each age, once and for good, adding up:
   middle age −1 STR and CON, +1 INT and WIS; old age −2 STR and DEX, −1 CON,
@@ -232,12 +234,13 @@ years back. *Without the mod:* no ages, and Haste costs nothing.
   (one that passes in the arena counts as the party leaves it).
 - **Haste** makes each creature it hastes roll **system shock** (85% at CON 13,
   88% at 14, 90% at 15, 95% at 16, 97% at 17, 99% at 18 to 24, 100% at 25) or
-  die; a party member who survives is a year older. Monsters have no ages: for
-  them it is the roll alone. A thri-kreen, venerable at 25, feels it most.
+  die; a party member who survives is a year older, and **Restore Youth** gives
+  magical years back. Monsters have no ages: for them it is the roll alone. A
+  thri-kreen, venerable at 25, feels it most.
 - **Grey hair:** iron grey streaks when middle-aged, grey when old, white when
-  venerable, on the map with what the party wears on (a helm or cloak over the
-  hair is left as it is; dwarves, muls and thri-kreen have no hair to grey).
-- The age shows on the creation screen, the inventory panel (`AGE: 23`) and
+  venerable, on the map (a helm or cloak over the hair is left as it is; dwarves,
+  muls and thri-kreen have no hair to grey).
+- The age shows on the creation screen, the inventory panel (`AGE: 23`, under the saves) and
   the Loader's Characters tab, with the category and the next age to come
   (`Age: 45, middle-aged; old at 53`).
 
@@ -262,6 +265,8 @@ multiclass.** The combinations, by race:
 
 No character is both cleric and druid, druid and ranger (a druid is true
 neutral, a ranger good), or fighter and ranger.
+
+*In Wake of the Ravager:* the same combinations.
 
 **Dual class (humans only).** A human has one class, and can change to another
 with **DUAL** on a portrait's right-click menu when:
@@ -288,7 +293,7 @@ classes ([kits](#kits)).
 
 The change starts the new class at 0 XP, and any XP past the old level's need
 is lost: change as soon as the level you want comes. How far the new class can
-then rise: [XP left over at the top](#xp-left-over-at-the-top).
+then rise: [XP stops at the cap](#xp-stops-at-the-cap).
 
 ## The classes
 
@@ -306,6 +311,24 @@ then rise: [XP left over at the top](#xp-left-over-at-the-top).
 The [THAC0](#thac0-by-level) and [experience](#experience-and-levels) tables
 cover every class; [new items](#new-items) lists what the mod adds to find, and
 [magic weapons by class](#magic-weapons-by-class) which of them each class can wield.
+
+**In Wake of the Ravager** the classes go on past Shattered Lands' levels: its XP cap, 5,625,000
+shared by a character's classes, takes a single class up to 30th ([the highest levels, class by
+class](#in-wake-of-the-ravager)). Each class's section says what it gains there; in short:
+
+| Class | THAC0 at best | Hit points a level past 10th | What goes on growing |
+|---|---|---|---|
+| [Fighter](#fighter) | 1 (20th) | +3 | a second weapon spec at 13th, mastery at 17th, grand mastery at 21st; attacks a round a step up from 13th |
+| [Gladiator](#gladiator) | 1 (20th) | +3 | a weapon spec more at 13th, 17th, 21st and 25th; armour AC 1 better every 5 levels (5 at 25th); attacks from 13th |
+| [Ranger](#ranger) | 1 (20th) | +3 | priest slots to 3 3 3 at 16th; hiding and moving silently to 17th; attacks from 13th |
+| [Thief](#thief) | 11 (19th) | +2 (a d6 to 10th) | thief skills to 17th; backstab ×5 from 13th |
+| [Preserver](#preserver) | 14 (19th) | +1 | spell slots to 30th, spells of 6th to 9th level |
+| [Cleric](#cleric) | 8 (19th) | +2 | spell slots to 30th, 7th-level spells from 14th |
+| [Druid](#druid) | 8 (19th) | +2 | spell slots to 15th, then the same |
+| [Psionicist](#psionicist) | 11 (19th) | +2 | a power a level (two at odd levels); with all 34, a known power's number |
+
+Every class's saves go on to their table's last row ([saving throws](#saving-throws)), and its
+[kits](KITS.md#past-13th-level) go on with it.
 
 **More than one class.** Each class's section gives its dual-class rule. The
 multiclass combinations and their races are in [More than one
@@ -354,7 +377,7 @@ them, the mod's limits below apply to every class, the strictest winning:
 - A ranger may always use a bow (a Seeker only where its sphere allows one).
 - A human who changed class is held by its new class (but for the warrior's
   or cleric's armour above), and may use the weapon specs it specialized in
-  once its old class wakes.
+  once its old class wakes (in both games).
 - A thief of any kind holds only leather shields, as in the game too:
   the game's own lists leave thieves out of the wooden shield, and the mod's
   metal one.
@@ -395,6 +418,13 @@ it is the fighter's weapon for the whole game.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 - [Two weapons](#two-weapons) cost to-hit, and the off hand attacks once a
   round.
+
+**In Wake of the Ravager.** Up to 30th alone (19th with two classes, 15th with three):
+5,500,000 XP for 30th. THAC0 reaches 1 at 20th; +3 hit points a level; the warriors' saves
+reach their best, 3/5/4/4/6, at 17th. A **second weapon spec** at 13th, specialized at once,
+mastery at 17th and grand mastery at 21st (a Myrmidon's third), and from 13th every
+[attack rate](WEAPON-SPECS.md#attacks-a-round) is a step higher (5/2 with a chosen weapon spec in
+melee, 7/2 for a grand master). [Weapon specs past 13th](WEAPON-SPECS.md#past-13th-level).
 
 **Weapons and armour.** Everything. A fighter with other classes is held to
 theirs ([what each class may use](#what-each-class-may-use)).
@@ -443,6 +473,12 @@ single class** (a human may still change class).
 - AD&D's experience table. *Without the mod:* the fighter's.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 
+**In Wake of the Ravager.** Up to 26th, still a single class: 5,400,000 XP for 26th. THAC0 1 at 20th; +3 hit points a
+level; the warriors' saves at their best from 17th. A **weapon spec more** at 13th, 17th, 21st
+and 25th (eight in all), and the attack rates a step higher from 13th
+([past 13th](WEAPON-SPECS.md#past-13th-level)). The armour optimizing goes on, 1 better every 5
+gladiator levels: AC 3 better at 15th, 4 at 20th, 5 at 25th.
+
 **Weapons and armour.** Everything.
 
 **Kits.**
@@ -488,9 +524,17 @@ the open sky to strike from behind, and a little priest magic late on.
   attack from behind.
 - Priest spells of its sphere from 8th level, cast as a priest of its level
   less 7 for damage and duration too (1 slot at 8th, 2 at 9th, 2 and 1 at
-  10th). *Without the mod:* cast at its full level.
+  10th). The cures it has left are cast on the party at a
+  [rest](#resting), as a cleric's and a druid's are. *Without the mod:* cast
+  at its full level, and none at a rest.
 - AD&D's experience table (2,250 for 2nd level; *without the mod:* 2,200).
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
+
+**In Wake of the Ravager.** Up to 26th alone (17th with two classes, 14th with three):
+5,400,000 XP for 26th. THAC0 1 at 20th; +3 hit points a level; the warriors' saves at their best
+from 17th. **Priest slots** go on by AD&D's table, to 3 3 3 from 16th, cast at its level less 7, no
+higher than 9th ([spell slots](#spell-slots)). Hiding in shadows and moving silently follow the thief's table
+to 17th, and the attack rates are a step higher from 13th.
 
 **Weapons and armour.** Everything; any multiclass ranger keeps the bow
 whatever its other classes allow (a Seeker: its sphere's weapons).
@@ -501,15 +545,15 @@ whatever its other classes allow (a Seeker: its sphere's weapons).
 where no one is watching and striking before anyone knows they are there. Heavy
 armour would only slow them down and give them away.
 
-*Seeker.* Wanderers on a lifelong pilgrimage through the wastes, looking for
-the spirit that still lives in Athas's broken land. As they come to understand
-it, the elements begin to answer them, though only through the arms a priest
-would carry.
-
 *Justifier.* Hunters hired to deal with whatever is too dangerous for anyone
 else: a tribe's chieftain, a defiler's lair, a beast that has emptied a
 village. They train their weapons to a killer's edge and leave prayer to
 others.
+
+*Seeker.* Wanderers on a lifelong pilgrimage through the wastes, looking for
+the spirit that still lives in Athas's broken land. As they come to understand
+it, the elements begin to answer them, though only through the arms a priest
+would carry.
 
 Each kit's gains, costs and starting gear:
 [Ranger kits](KITS.md#ranger-kits) on the Kits page.
@@ -547,6 +591,13 @@ so keep it off the front line.
 - A d6 at 10th too; hit dice rolled twice; levels up to the
   [XP cap](#experience-and-levels).
 
+**In Wake of the Ravager.** Up to 30th alone (22nd with two classes, 18th with three):
+4,400,000 XP for 30th. A d6 for hit points to 10th, then +2 a level. THAC0 11 from 19th; the
+thieves' saves at their best, 8/4/7/11/5, from 21st. The [skills](#thieves-skills-and-picking-pockets)
+go on to 17th (open locks and find/remove traps 99 at 17th, hide in shadows from 15th), the
+same past it; a backstab
+multiplies the weapon's dice ×5 from 13th (an Assassin's ×6).
+
 **Weapons and armour.** Any weapon, but only one no heavier than a long sword
 backstabs (see [Equipment](#equipment)); light armour only (leather, hide,
 silk), and of shields only leather ones (the game's own rule), with another
@@ -558,15 +609,15 @@ class).
 
 **Kits.**
 
-*Assassin.* Knives for hire in the templars' cities, where a noble house pays
-well to see a rival fall. They learn to vanish in the full glare of the sun,
-strike from behind deadlier than any other thief, and leave locks and purses
-to lesser thieves.
-
 *Swashbuckler.* Swaggering rogues of the merchant houses and the elven markets,
 as handy with a blade as any soldier. Their luck is another matter: a lock
 that opens for them one day sticks the next, and every try at a thief's craft
 may go a little or a lot worse (0 to 25 off, rolled each time).
+
+*Assassin.* Knives for hire in the templars' cities, where a noble house pays
+well to see a rival fall. They learn to vanish in the full glare of the sun,
+strike from behind deadlier than any other thief, and leave locks and purses
+to lesser thieves.
 
 *Shinobi.* Spies trained in secret by the Veiled Alliance, who carry a few
 spells beside their knives. Their masters teach them only what they need, so
@@ -610,15 +661,17 @@ character hit in a round [can't cast](#initiative)), and choose its spells well.
   being armour.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 
+**In Wake of the Ravager.** Up to 25th alone, the cap's XP exactly (17th with two
+classes, 15th with three). +1 hit point a level; THAC0 14 from 19th; the wizards' saves at their
+best, 8/3/5/7/4, from 21st. [Spell slots](#spell-slots) go on to 30th with **6th- to 9th-level
+spells** (6th at 12th, 7th at 14th, 8th at 16th, 9th at 18th: 5 5 5 5 5 3 3 2 1 there), from the
+sequel's own [spell lists](#spell-lists), and the level up offers a spell up to 9th level.
+
 **Weapons and armour.** No armour or shield as a single class. Daggers,
 quarterstaffs, slings and staff slings (and the odd magic weapon the game
 allows them).
 
 **Kits.**
-
-*Arcanist.* Scholars of the Veiled Alliance who live for the Art, hoarding
-spells while their bodies wither from years of study in hiding. Their spells
-strike and last as a preserver's a level beyond them.
 
 *Scholar.* Keepers of forbidden lore who have spent more time over hidden
 libraries than learning to hold a weapon. A Scholar learns two spells at
@@ -629,6 +682,10 @@ hand more often; its touch spells miss a little more often for it.
 is no use if you are dead before you finish it. They fight in leather with a
 chosen weapon and keep casting while others bleed, at the cost of a little of
 their magic.
+
+*Arcanist.* Scholars of the Veiled Alliance who live for the Art, hoarding
+spells while their bodies wither from years of study in hiding. Their spells
+strike and last as a preserver's a level beyond them.
 
 Each kit's gains, costs and starting gear:
 [Preserver kits](KITS.md#preserver-kits) on the Kits page.
@@ -656,16 +713,31 @@ has the most, air and fire the fewest.
   other class's list was enough.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 
+**In Wake of the Ravager.** Up to 30th alone (20th with two classes, 16th with three):
+4,950,000 XP for 30th. +2 hit points a level; THAC0 8 from 19th; the priests' saves at their best,
+2/6/5/8/7, from 19th. [Spell slots](#spell-slots) go on to 30th, **7th-level spells** from 14th
+(6 6 6 5 3 2 1 there, 9 9 9 9 9 9 8 at 30th), from the sequel's own [spell lists](#spell-lists);
+WIS's bonus slots as ever.
+
 **Weapons and armour.** Any armour and shield. Weapons by sphere:
 
 | Sphere | May wield | Plain weapons |
 |---|---|---|
-| Air | missile and thrown weapons, daggers, cahulaks | daggers (any material), cahulaks, chatkcha, bow, sling, staff sling |
-| Earth | stone, obsidian, metal, wood | obsidian and metal long swords, daggers and short swords; metal and obsidian maces, axes and great axes; club; stone and metal picks; quarterstaff; metal polearm; metal and obsidian cahulaks; chatkcha; bow |
-| Fire | obsidian | obsidian long sword, dagger, short sword, mace, axe, great axe and cahulaks; chatkcha |
-| Water | bone, wood | bone long sword, dagger, short sword, mace, axe, great axe and polearm; club; quarterstaff; gythka; cahulaks; bow |
+| Air | missile and thrown weapons, daggers, cahulaks | daggers (any material), cahulaks, chatkcha, bow, sling, staff sling; obsidian and metal javelins; darts |
+| Earth | stone, obsidian, metal, wood | obsidian and metal long swords, daggers and short swords; metal and obsidian maces, axes and great axes; club; stone and metal picks; quarterstaff; metal polearm; metal and obsidian cahulaks; chatkcha; bow; obsidian and metal two-handed swords; stone, obsidian and metal lotulises; obsidian and metal javelins; darts |
+| Fire | obsidian | obsidian long sword, dagger, short sword, mace, axe, great axe and cahulaks; chatkcha; obsidian two-handed sword, lotulis and javelin |
+| Water | bone, wood | bone long sword, dagger, short sword, mace, axe, great axe and polearm; club; quarterstaff; gythka; cahulaks; bow; bone two-handed sword; darts |
+
+*In Wake of the Ravager:* the same rule, by the weapon's material: each sphere wields the sequel's
+weapons of the materials above, and the sequel's club and bow are wood and its sling leather with
+the mod, as here (by itself the sequel gave them no material, so an earth or water cleric was
+refused them).
 
 **Kits.**
+
+*Elementalist.* Priests who have bargained with two of the elemental lords at
+once and wield both powers. Divided worship comes slowly, and their spells lag
+a level behind.
 
 *Healer.* Water priests who answer to the needs of the dying more than to the
 temples. They pray to the cosmos as well as to water, so they have the cures
@@ -676,10 +748,6 @@ They keep a free hand for the work and won't fill it with a weapon.
 
 *Crusader.* Warrior priests who carry their element's anger into battle, as
 deadly with a weapon as any soldier. Their prayers are fewer for it.
-
-*Elementalist.* Priests who have bargained with two of the elemental lords at
-once and wield both powers. Divided worship comes slowly, and their spells lag
-a level behind.
 
 Each kit's gains, costs and starting gear:
 [Cleric kits](KITS.md#cleric-kits) on the Kits page.
@@ -708,6 +776,11 @@ cleric. +2 on saves against fire and electricity.
 - AD&D's priest [spell slots](#spell-slots) and THAC0, as the cleric's.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 
+**In Wake of the Ravager.** Up to 20th alone, its 5,500,000 XP within the cap (its 21st
+needs 6,000,000; 14th with two or three classes). +2 hit points a level; THAC0 8 from 19th; the
+priests' saves at their best from 19th. [Spell slots](#spell-slots) grow as a cleric's to 15th
+(6 6 6 6 4 2 1, 7th-level spells from 14th) and stay there.
+
 **Weapons and armour.** No armour or shield, but the mod's two robes. Every
 weapon but the great axes (the game's lists).
 
@@ -717,14 +790,14 @@ weapon but the great axes (the game's lists).
 like bark the longer they keep watch. They take up only the weapons their
 element allows, as a cleric of it does.
 
-*Wanderer.* Druids with no grove of their own, crossing salt flats and stony
-barrens under the sun and the freezing night. Heat and cold barely touch them,
-but they rarely stop long enough to armour themselves properly.
-
 *Lifebinder.* Druids devoted to the life in what defilers have left behind,
 mending wounds as they would mend a dying field. They fight only with blunt
 weapons, which wound without spilling blood, and never learn the spells that
 harm.
+
+*Wanderer.* Druids with no grove of their own, crossing salt flats and stony
+barrens under the sun and the freezing night. Heat and cold barely touch them,
+but they rarely stop long enough to armour themselves properly.
 
 Each kit's gains, costs and starting gear:
 [Druid kits](KITS.md#druid-kits) on the Kits page.
@@ -753,6 +826,12 @@ Blank ([features](FEATURES.md#psionic-powers-at-creation)).
   the mod:* another class's lists were enough.
 - Hit dice rolled twice; levels up to the [XP cap](#experience-and-levels).
 
+**In Wake of the Ravager.** Up to 27th alone (19th with two classes, 16th with three):
+the psionicist's own XP table, 3,000,000 for 20th and 7,000,000 for 30th. A d6 for hit points to
+9th, then +2 a level; THAC0 11 from 19th; its saves at their best, 8/5/5/9/7, from 21st. It still
+picks a power at each level (two at odd levels); with all 34 known, a pick raises a known power's
+number instead ([psionics](#psionics)).
+
 **Weapons and armour.** Light armour, a leather shield, or one of the mod's
 robes. Daggers, bone and obsidian short swords, clubs, chatkchas and bows (the
 game's lists leave out its maces, slings and the metal short sword). With
@@ -762,12 +841,12 @@ cleric class.
 
 **Kits.**
 
+*Mind Bender.* Masters of other minds, at ease reaching into thoughts and
+bending wills. Moving the world with thought alone comes harder to them.
+
 *Mind Warrior.* Students of the Way who turned their discipline to the body,
 fighting like trained soldiers with minds as sharp as their blades. Their
 training leaves a little less room for the powers of the mind.
-
-*Mind Bender.* Masters of other minds, at ease reaching into thoughts and
-bending wills. Moving the world with thought alone comes harder to them.
 
 *Kineticist.* Psionicists who move the world with their minds, throwing stone
 and flame with a thought. Reaching into another mind costs them more.
@@ -889,7 +968,7 @@ spec a warrior keeps 3/2 attacks a round in melee (2 from 7th level) and shoots
 faster; with any other weapon it attacks once a round until 7th level. The
 Battle Mage, Crusader, Mind Warrior and Swashbuckler pick one too.
 
-Who picks what, the sixteen weapon specs, the attacks a round with every kind of
+Who picks what, the twenty-two weapon specs, the attacks a round with every kind of
 weapon, grand mastery's dice and the starting weapons: [Weapon
 specs](WEAPON-SPECS.md).
 
@@ -913,13 +992,14 @@ of several classes has one XP for them all, so each class with the bonus adds
 human counts the class it follows now. The Loader adds the bonus as each
 award comes (the dice log shows it: `+12 for Fighter, STR 17`), so it needs the
 Loader following the game; a level that the bonus alone reaches comes with the
-next award. *Without the mod:* no bonus.
+next award. In Wake of the Ravager too. *Without the mod:* no bonus.
 
 Levels stop at a cap of **749,999 XP**, shared out: a character of one class
 goes up while its next level needs no more; two classes share it evenly
 (374,999 each), three too (249,999); and a human who changed class has the
 cap less what its old classes' levels needed (the game starts the new class
-at 0 XP). XP keeps counting past the cap. The highest levels:
+at 0 XP). XP stops at the cap too ([XP stops at the cap](#xp-stops-at-the-cap)). The
+highest levels:
 
 | Class | One class | Two classes | Three classes |
 |---|---|---|---|
@@ -965,64 +1045,102 @@ AD&D's tables:
 *Without the mod:* a gladiator needs what a fighter does, a ranger 2,200 for
 2nd level and a thief 1,200.
 
-### XP left over at the top
+### XP stops at the cap
 
-The cap stops levels, not XP: past a class's highest level the XP keeps
-counting (to the game's own limit, 2,000,000,000), but no level comes of it.
-What is left over is the cap less the XP the highest level needed. For a human
-it is also the room a new class has: dual-classing starts the new class at 0
-XP, and the new class may rise only as far as the cap less the old class's
-level's XP allows.
+A character's XP stops at its share of the cap: once it gets there, nothing
+more counts. The Loader holds it there as each award comes, and the dice log
+says what wasn't counted (`Jenna's XP held at the cap: 749,999 (30 not
+counted)`); View Character shows the XP held. So no XP is banked past the top: a character at its share is at its
+highest level, and the XP between that level's need and the share brings no
+level. *Without the mod* (or the game played without the Loader following it):
+XP counts on to the game's own limit, 2,000,000,000, and no level comes of it.
 
-One class, with AD&D's tables:
+What is left over at the highest level (the XP between that level's need and the share), with one,
+two or three classes:
 
-| Class | Highest level | XP it needs | Next level needs | Left over |
-|---|---|---|---|---|
-| Fighter | 10 | 500,000 | 750,000 | 249,999 |
-| Gladiator | 10 | 600,000 | 900,000 | 149,999 |
-| Ranger | 10 | 600,000 | 900,000 | 149,999 |
-| Thief | 13 | 660,000 | 880,000 | 89,999 |
-| Preserver | 11 | 375,000 | 750,000 | 374,999 |
-| Cleric | 11 | 675,000 | 900,000 | 74,999 |
-| Druid | 12 | 300,000 | 750,000 | 449,999 |
-| Psionicist | 11 | 600,000 | 800,000 | 149,999 |
+| Class | One class | Two classes | Three classes |
+|---|---|---|---|
+| Fighter | 249,999 | 124,999 | 124,999 |
+| Gladiator | 149,999 | – | – |
+| Ranger | 149,999 | 74,999 | 99,999 |
+| Thief | 89,999 | 154,999 | 29,999 |
+| Preserver | 374,999 | 124,999 | 114,999 |
+| Cleric | 74,999 | 149,999 | 24,999 |
+| Druid | 449,999 | 74,999 | 49,999 |
+| Psionicist | 149,999 | 174,999 | 49,999 |
 
-A human can change class before the top. The room left for the new class, by
-the level the old class had when it changed:
-
-| Old class's level | Fighter | Gladiator, ranger | Thief | Preserver | Cleric | Druid | Psionicist |
-|---|---|---|---|---|---|---|---|
-| 3 | 745,999 | 745,499 | 747,499 | 744,999 | 746,999 | 745,999 | 745,599 |
-| 4 | 741,999 | 740,999 | 744,999 | 739,999 | 743,999 | 742,499 | 741,199 |
-| 5 | 733,999 | 731,999 | 739,999 | 729,999 | 736,999 | 737,499 | 733,499 |
-| 6 | 717,999 | 713,999 | 729,999 | 709,999 | 722,499 | 729,999 | 719,999 |
-| 7 | 685,999 | 674,999 | 709,999 | 689,999 | 694,999 | 714,999 | 694,999 |
-| 8 | 624,999 | 599,999 | 679,999 | 659,999 | 639,999 | 689,999 | 649,999 |
-| 9 | 499,999 | 449,999 | 639,999 | 614,999 | 524,999 | 659,999 | 549,999 |
-| 10 | 249,999 | 149,999 | 589,999 | 499,999 | 299,999 | 624,999 | 349,999 |
-| 11 | – | – | 529,999 | 374,999 | 74,999 | 549,999 | 149,999 |
-| 12 | – | – | 309,999 | – | – | 449,999 | – |
-| 13 | – | – | 89,999 | – | – | – | – |
-
-Look the room up in the XP table above: a fighter who changes at 9th has
-499,999, enough for a 10th-level cleric (450,000); one who changes at 10th has
-249,999, enough for a 9th. A human who changes class twice has the cap less
-both old levels' XP.
-
-Two or three classes share the cap (374,999 or 249,999 each):
-
-| Class | Two classes: highest level | Left over | Three classes: highest level | Left over |
-|---|---|---|---|---|
-| Fighter | 9 | 124,999 | 8 | 124,999 |
-| Ranger | 9 | 74,999 | 8 | 99,999 |
-| Thief | 11 | 154,999 | 11 | 29,999 |
-| Preserver | 10 | 124,999 | 9 | 114,999 |
-| Cleric | 9 | 149,999 | 9 | 24,999 |
-| Druid | 12 | 74,999 | 11 | 49,999 |
-| Psionicist | 9 | 174,999 | 9 | 49,999 |
+The share is also, for a human, the room a new class has: dual-classing starts the new class at 0 XP,
+and it may rise only as far as the cap less the XP the old class's level needed
+([AD&D's tables](#experience-and-levels), above). A fighter who changes at 9th (250,000) has 499,999,
+enough for a 10th-level cleric (450,000); one who changes at 10th (500,000) has 249,999, enough for a
+9th. A human who changes class twice has the cap less both old levels' XP.
 
 *Without the mod:* every class stops at 9th, all
 XP past 9th's need is left over, and a human who changes class loses it.
+
+### In Wake of the Ravager
+
+Started from the Loader, the sequel has a cap of its own: **5,625,000 XP**, shared
+out the same way (one class all of it, two 2,812,500 each, three 1,875,000 each, a
+human the cap less what its old classes' levels needed). It replaces the game's
+stop at 15th, and levels go on past the sequel's XP table (20th) by AD&D's
+tables, up to 30th, as far as the share allows. Most characters of three classes
+reach 15th; one or two classes go higher:
+
+| Class | One class | Two classes | Three classes | XP for 20th | XP for 21st | Then a level | XP for 30th |
+|---|---|---|---|---|---|---|---|
+| Cleric | 30 | 20 | 16 | 2,700,000 | 2,925,000 | +225,000 | 4,950,000 |
+| Druid | 20 | 14 | 14 | 5,500,000 | 6,000,000 | +500,000 | 10,500,000 |
+| Fighter | 30 | 19 | 15 | 3,000,000 | 3,250,000 | +250,000 | 5,500,000 |
+| Gladiator | 26 | – | – | 3,600,000 | 3,900,000 | +300,000 | 6,600,000 |
+| Preserver | 25 | 17 | 15 | 3,750,000 | 4,125,000 | +375,000 | 7,500,000 |
+| Psionicist | 27 | 19 | 16 | 3,000,000 | 3,300,000 | see below | 7,000,000 |
+| Ranger | 26 | 17 | 14 | 3,600,000 | 3,900,000 | +300,000 | 6,600,000 |
+| Thief | 30 | 22 | 18 | 2,200,000 | 2,420,000 | +220,000 | 4,400,000 |
+
+A psionicist needs 3,300,000, 3,600,000, 4,000,000, 4,400,000, 4,800,000,
+5,200,000, 5,600,000, 6,000,000, 6,500,000 and 7,000,000 for 21st to 30th. A
+druid's 21st is a hierophant's count on top of 20th (6,000,000), past the cap.
+
+**XP stops at the cap there**: unlike Shattered Lands, nothing is left over. At
+each level up (each award) a character's XP is held at its share, so a fighter
+alone stays at 5,625,000 and a fighter/preserver/thief at 1,875,000; a human's
+share is the cap less what its old classes' levels needed. (The game also holds
+XP to three levels ahead of each class, so one award raises a class four levels at
+most: a fighter at 20th with 5,600,000 XP goes to 24th and keeps 4,000,000, and the
+next award takes it on. Past 27th only the share holds it.) A new character starts at 6th to 8th level, far below any
+share. XP a character banked past Shattered Lands' cap in an older save stays
+behind when the party goes across: it arrives with its Shattered Lands share at
+most.
+
+What the higher levels bring there:
+
+- **Saving throws** are the Player's Handbook's, by class group and level, as
+  in Shattered Lands ([the table](#saving-throws)).
+  *Without the mod:* the same bugs as Shattered Lands', a warrior at 11/11/11/13/11
+  from 10th level, a psionicist saving as a thief.
+- **A thief rolls a d6 for hit points up to 10th level** (then +2 a level); a
+  psionicist rolls to 9th. *Without the mod:* the game counts both to 9th.
+- **Thief skills** go on to 17th ([the table](#thieves-skills-and-picking-pockets)),
+  the same past it. A ranger's hide in shadows and move silently follow them.
+- **Spell slots** go on to 20th by the Player's Handbook's tables, then to 30th
+  by AD&D's high-level tables (no true dweomers): [the table](#spell-slots). The
+  sequel has four 10th-level wizard spells (Dome of Invulnerability, Magical Plague,
+  Rift, Wall of Ash): they stay the monsters'. A preserver's level up offers
+  spells up to 9th level only (the window opens on 9th or lower, and LEVEL pages
+  1 to 9). *Without the mod:* from 20th the window opened on that 10th-level
+  page, with no slots to cast them.
+- **Hit points** past 20th keep the fixed gains (warriors +3, priests,
+  psionicists and thieves +2, preservers +1), and the saves stay at their last
+  row. **THAC0** stops at AD&D's best (High Level Campaigns): a warrior's 1
+  (reached at 20th), a priest's 8, a thief's or psionicist's 11, a preserver's 14
+  ([the table](#thac0-by-level)).
+- **Psionic powers**: a psionicist still picks one a level (two at odd levels);
+  with all 34 known, a pick raises a known power's number instead.
+- **View Character** shows no next level at the cap, and for a character of two
+  or three classes it names the class the next XP is for (`(2,000,000 F)`).
+- **The level up's message** says "21st", "22nd", "23rd" past 20th. *Without
+  the mod:* the game's message ends every level past 3rd in "th".
 
 ### Hit points
 
@@ -1033,6 +1151,8 @@ XP past 9th's need is left over, and a human who changes class loses it.
 | Psionicist | d6 | +2 | +2 |
 | Thief | d6 | d6 | +2 |
 | Preserver | d4 | d4 | +1 |
+
+*In Wake of the Ravager:* the same, and past 20th the same gains a level.
 
 - **Every hit die is rolled twice and the better kept,** at creation (one die
   for every starting level) and at every level up. *Without the mod:* one roll.
@@ -1074,6 +1194,19 @@ screen's THAC0 counts the weapon in hand too.
 | Psionicist | 20 | 20 | 19 | 19 | 18 | 18 | 17 | 17 | 16 | 16 | 15 | 15 | 14 |
 | Preserver | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 17 | 17 | 17 | 16 |
 
+In Wake of the Ravager, where levels go past 20th, THAC0 goes on the same way
+up to each class's best and stays there:
+
+| Level | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21-30 |
+|---|---|---|---|---|---|---|---|---|
+| Fighter, gladiator, ranger | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 1 |
+| Cleric, druid | 12 | 12 | 10 | 10 | 10 | 8 | 8 | 8 |
+| Thief, psionicist | 14 | 13 | 13 | 12 | 12 | 11 | 11 | 11 |
+| Preserver | 16 | 16 | 15 | 15 | 15 | 14 | 14 | 14 |
+
+*Without the mod (the sequel past 20th):* THAC0 went on falling, a fighter's
+to −9 at 30th.
+
 *Without the mod:* clerics and druids improve by about 2/3 a level (19 at
 3rd, 17 at 6th, 15 at 9th); the rest are as above.
 
@@ -1100,13 +1233,17 @@ name box shows what is left, in Move); Hasted doubles them, Slowed halves
 them. A step costs **10 straight, 14 diagonally**. With fewer than 10 left the
 walk is over.
 
-- **The squares still in reach are marked** with small crosses on the
-  floor ([squares in reach](FEATURES.md#squares-in-reach)): a marked square is
-  one click away (behind a wall the farthest may take two: click a nearer one
-  first).
+- **R marks the squares still in reach** with small crosses on the
+  floor ([squares in reach](FEATURES.md#squares-in-reach)): they are hidden at first, R shows them
+  and R again hides them, and the choice is kept. A marked square is one click away (behind a wall
+  the farthest may take two: click a nearer one first).
 - Nobody walks through anybody, allies included; corners can be cut.
-- Walking past an enemy costs nothing and brings no free blow.
-- **R hides the crosses and shows them again**; the choice is kept.
+- **Attacks of opportunity**: stepping out of an enemy's reach (from a square beside it), shooting
+  beside an enemy that came up this round (at anyone else), or attacking bare-handed draws a free
+  blow from it: a character's one swing, a monster's whole set ([attacks of
+  opportunity](FEATURES.md#attacks-of-opportunity)). An enemy has 3 blows a round as a warrior or
+  monster, else 1, +1 per 5 levels, and strikes each creature once until its next turn. R's crosses
+  are red where a walk draws blows. Casting is safe.
 - **F10 takes a move back** (the game's own key): the character stands where
   its turn began, with its movement, and can walk again, after the last step
   too ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).
@@ -1176,42 +1313,32 @@ attacks at the character's full rate.
 
 With an enemy chosen with **Tab** ([the chance to hit before the
 swing](FEATURES.md#the-chance-to-hit-before-the-swing)), the dice log's line and the combat log's
-header say what the member whose turn it is must roll, and the chance: `needs 14+ (35%)`; with the
-pointer resting on an enemy, the number floats over it (under the pointer, below). A 20
-always hits and a 1 always misses, so the chance is never above 95% or below 5%.
+header say what the member whose turn it is must roll, and the chance: `needs 14+ (35%)`. With the
+game's pointer resting on an enemy, on a party member's turn, the same number floats over it:
+`12+ (45%)`. A 20 always hits and a 1 always misses, so the chance is never above 95% or below 5%.
 
-- **Which weapon.** Next to the enemy it is the weapon in hand (each of two, named, when their
-  numbers differ). Farther off, Enter walks the member up to fight hand to hand, and the attack
-  pointer shoots: both are given, `Bone Long Sword needs 14+ (35%); Short Bow needs 12+ (45%)`.
-  They are listed in the order the game swings them (often the left hand's first), and the header
-  gives the first.
-- **From behind.** Next to the enemy the Loader knows whether the attack is [from
-  behind](#from-behind-and-backstabs) and says so: `needs 10+ (55%) from behind`, `a backstab` for a
-  thief's. Farther off it depends on where the walk ends, so both numbers are given: `needs 14+
-  (35%), from behind 10+ (55%)` (in the header `14+ 35%, behind 10+`). An enemy nobody has attacked
-  yet this round turns to face its first attacker, so only the first number is given; and a shot is
-  never from behind, except a hidden archer's (`unseen`).
+| | With Tab (the dice log and the header) | Under the pointer |
+|---|---|---|
+| **Which weapon** | Next to the enemy, the weapon in hand (each of two, named, when their numbers differ). Farther off, Enter walks the member up to fight hand to hand and the attack pointer shoots, so both are given: `Bone Long Sword needs 14+ (35%); Short Bow needs 12+ (45%)`. They are listed in the order the game swings them (often the left hand's first), and the header gives the first | One weapon, the first a click would swing. Next to the enemy, the first weapon in hand (often the left hand's). Farther off, the pointer decides as it does for the click: the walk arrow walks the member up, so the number is the first melee weapon's; the attack pointer shoots, so it is the missile weapon's when it reaches the enemy and the quiver isn't empty. With the look pointer (the eye) there is no number: a click there only looks |
+| **[From behind](#from-behind-and-backstabs)** | Next to the enemy: `needs 10+ (55%) from behind`, `a backstab` for a thief's. Farther off it depends on where the walk ends, so both numbers are given: `needs 14+ (35%), from behind 10+ (55%)` (in the header `14+ 35%, behind 10+`) | Next to the enemy: `Behind 10+ (55%)`, `Backstab 8+ (65%)`. Farther off, where the walk decides: `14+ (35%), behind 10+` |
+| **A hidden archer's shot** | `unseen` (no other shot is from behind) | `Unseen 10+ (55%)` |
+| **A held enemy** (Paralyzed or Out Cold) | `hits whatever the roll (Paralyzed)` | `Hits` |
+
+With Tab, also:
+
+- An enemy nobody has attacked yet this round turns to face its first attacker, so only the first
+  number is given.
 - **A hidden thief** ([hiding in shadows](#hiding-in-shadows)) attacks from behind wherever it
   stands, and the number is the backstab's.
-- **A held enemy** (Paralyzed or Out Cold): `hits whatever the roll (Paralyzed)`.
 
-**Under the pointer.** The same number floats over an enemy while the game's pointer rests on it,
-on a party member's turn: `12+ (45%)`. It follows the pointer from enemy to enemy and goes when
-the pointer leaves, the turn passes, or a menu or window opens. It shows the enemy a click there
-would attack: where figures overlap, the one in front, and nothing where an ally stands in front.
+Under the pointer, also:
 
-- **One weapon**, the first a click would swing. Next to the enemy, the first weapon in hand
-  (often the left hand's). Farther off, the pointer decides as it does for the click: the walk
-  arrow walks the member up to fight hand to hand, so the number is the first melee weapon's; the
-  attack pointer shoots, so the number is the missile weapon's when it reaches the enemy and the
-  quiver isn't empty. With the look pointer (the eye) there is no number: a click there only
-  looks.
-- **From behind.** Next to the enemy: `Behind 10+ (55%)`, `Backstab 8+ (65%)` (a hidden archer's
-  shot: `Unseen 10+ (55%)`). Farther off, where the walk decides: `14+ (35%), behind 10+`.
-- **A held enemy**: `Hits`.
+- The number follows the pointer from enemy to enemy and goes when the pointer leaves, the turn
+  passes, or a menu or window opens. It shows the enemy a click there would attack: where figures
+  overlap, the one in front, and nothing where an ally stands in front.
 - "Miss", a spell's name and a spell's charges take its place over the same figure while they
   show, and it comes back after them. It doesn't show through the combat log's panel.
-- The dice log's `Chosen with Tab` line still gives every weapon; the pointer writes no line.
+- The pointer writes no line: the dice log's `Chosen with Tab` line still gives every weapon.
 
 What it can't know: the number is for things as they stand when Tab is pressed (the header's
 follows them while the enemy stays chosen, the pointer's while it rests there); a spell cast or an
@@ -1234,8 +1361,8 @@ means no hiding: get clear first (a Shadowblade tries anyway).
 - Thieves' hiding is **halved in daylight** (under the open sky; not an
   Assassin's, a Military Scout's or Cilla's); rangers' is halved indoors
   instead. Open desert and rock, the villages' open ground and the arena are
-  under the open sky; the slave pens, the sewers, the lava caverns and other
-  underground or roofed places aren't. Where buildings stand on open ground,
+  under the open sky; the slave pens and other underground or roofed places
+  aren't. Where buildings stand on open ground,
   it goes by the floor under the hider: in a building it is out of the sun, in
   a roofless ruin it isn't.
 - A worn cloak adds 10 to hiding in shadows and worn boots 10 to moving
@@ -1249,6 +1376,10 @@ means no hiding: get clear first (a Shadowblade tries anyway).
 *Without the mod:* thieves backstab only a target that has turned to face
 someone else, and no one hides in a fight.
 
+*In Wake of the Ravager:* the same, with the sequel's own places under the open sky
+([which](RAVAGER.md#the-mod-in-the-sequel)). Two of its own items do more than any here: its Boots
+(movement +6) add 20 to moving silently, and its Gloves +3, held in a hand, 10 to climbing walls.
+
 ### Saving throws
 
 A save succeeds when **d20 + its modifiers reaches the save's number**; a 1
@@ -1256,6 +1387,25 @@ always fails and a 20 always saves. Everyone has five: paralysis, poison and
 death (`PPD`), rod, staff and wand (`RSW`), petrification and polymorph
 (`PP`), breath weapon (`BW`) and spell (`SP`). Each character's five numbers,
 by class and level, are on the inventory screen's panel and on View Character.
+They are the Player's Handbook's by class group and level, a psionicist's Dark
+Sun's own (a character of several classes has the best of each), set at each
+level up and again each time a game is loaded (so a party from before is put
+right at once). A dwarf's or halfling's CON bonus comes off a warrior's, but no
+save goes below 2. PPD/RSW/PP/BW/SP:
+
+| Group | Level: saves |
+|---|---|
+| Priests (clerics, druids) | 1-3: 10/14/13/16/15; 4-6: 9/13/12/15/14; 7-9: 7/11/10/13/12; 10-12: 6/10/9/12/11; 13-15: 5/9/8/11/10; 16-18: 4/8/7/10/9; 19+: 2/6/5/8/7 |
+| Warriors (fighters, gladiators, rangers) | 1-2: 14/16/15/17/17; 3-4: 13/15/14/16/16; 5-6: 11/13/12/13/14; 7-8: 10/12/11/12/13; 9-10: 8/10/9/9/11; 11-12: 7/9/8/8/10; 13-14: 5/7/6/5/8; 15-16: 4/6/5/4/7; 17+: 3/5/4/4/6 |
+| Wizards (preservers) | 1-5: 14/11/13/15/12; 6-10: 13/9/11/13/10; 11-15: 11/7/9/11/8; 16-20: 10/5/7/9/6; 21+: 8/3/5/7/4 |
+| Thieves | 1-4: 13/14/12/16/15; 5-8: 12/12/11/15/13; 9-12: 11/10/10/14/11; 13-16: 10/8/9/13/9; 17-20: 9/6/8/12/7; 21+: 8/4/7/11/5 |
+| Psionicists | 1-4: 13/15/10/16/15; 5-8: 12/13/9/15/14; 9-12: 11/11/8/13/12; 13-16: 10/9/7/12/11; 17-20: 9/7/6/11/9; 21+: 8/5/5/9/7 |
+
+*In Wake of the Ravager:* the same table, its last rows to 30th.
+
+*Without the mod:* each save improved by a step a level but never by more than
+the table's last row, so a warrior stayed at 11/11/11/13/11 from 10th level and
+no save went below 8; and a psionicist saved as a thief.
 
 - **Spells are saved against with the spell save**, except poisons, death
   spells and psionic attacks (paralysis, poison and death).
@@ -1299,7 +1449,7 @@ nothing from poison or draining, and mind-affecting spells don't work on them.
 ## Thieves' skills and picking pockets
 
 A thief's skills come from the table by thief level, plus the race's and
-DEX's adjustments. A thief who isn't Okay, or is Blind, Afraid, Confused,
+DEX's adjustments, and for read languages INT's. A thief who isn't Okay, or is Blind, Afraid, Confused,
 Berserk or Paralyzed, can't use them. Worn gear doesn't lower the skills.
 The one exception: a thief with another class, in armour heavier than leather,
 hide or silk, has all skills at 0. No skill goes above 95, whatever the table
@@ -1315,6 +1465,19 @@ says (its 99s are 95 in play).
 | Hear noise | 10 | 10 | 15 | 15 | 20 | 20 | 25 | 25 | 30 | 30 | 35 | 35 | 40 |
 | Climb walls | 85 | 86 | 87 | 88 | 90 | 92 | 94 | 96 | 98 | 99 | 99 | 99 | 99 |
 | Read languages | 0 | 0 | 0 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 |
+
+In Wake of the Ravager the table goes on to 17th, the same past it:
+
+| Thief level | 14 | 15 | 16 | 17 |
+|---|---|---|---|---|
+| Pick pockets | 99 | 99 | 99 | 99 |
+| Open locks | 87 | 92 | 97 | 99 |
+| Find/remove traps | 85 | 90 | 95 | 99 |
+| Move silently | 99 | 99 | 99 | 99 |
+| Hide in shadows | 93 | 99 | 99 | 99 |
+| Hear noise | 40 | 50 | 50 | 55 |
+| Climb walls | 99 | 99 | 99 | 99 |
+| Read languages | 70 | 75 | 80 | 80 |
 
 | Race | Pick pockets | Open locks | Find/remove traps | Move silently | Hide in shadows | Hear noise | Climb walls | Read languages |
 |---|---|---|---|---|---|---|---|---|
@@ -1341,6 +1504,10 @@ says (its 99s are 95 in play).
 | 21 | +25 | +27 | +15 | +25 | +20 |
 | 22 | +27 | +30 | +17 | +30 | +22 |
 
+| INT | 8 or less | 9 | 10 | 11-17 | 18 | 19 | 20 | 21 | 22 |
+|---|---|---|---|---|---|---|---|---|---|
+| Read languages | −15 | −10 | −5 | 0 | +5 | +10 | +12 | +15 | +17 |
+
 Rangers hide and move silently with the thief's numbers for their ranger level
 and the same race and DEX adjustments.
 
@@ -1349,9 +1516,8 @@ and the same race and DEX adjustments.
 - **Open locks, find/remove traps, climb walls, hear noise** and the one
   pocket the game has to pick: when the game asks, at certain locks, traps
   and walls. A locked and trapped chest the mod adds asks a thief to check
-  it for traps first, then to pick the lock (again and again; with **Thieves as in AD&D**, a thief
-  who fails must gain a thief level before trying that lock again, though
-  another thief may try); anyone
+  it for traps first, then to pick the lock (a thief who fails must gain a thief
+  level before trying that lock again, though another thief may try); anyone
   else may try to bash it open, which sets off a trap still in it. A trap
   that goes off may still be avoided by the party's best at find/remove
   traps.
@@ -1359,46 +1525,47 @@ and the same race and DEX adjustments.
   turn in a fight ([hiding in shadows](#hiding-in-shadows)).
 - **Picking pockets** (the mod's): on the **USE** screen, press the thief's
   **Pick Pockets** button (a purse, where a priest's Turn Undead is), then
-  click someone in sight with the talking pointer (not in a fight). Any thief
-  can, party leader or not, so long as their backpack has room. The thief
-  rolls **pick pockets**:
-  - **success:** one small thing from them goes into the thief's backpack
-    (with a purse's jingle): something light that isn't worn on the body;
+  click someone in sight with the talking pointer (not in a fight; a right click
+  on the map that changes the pointer puts the try away). Any thief can, party
+  leader or not, so long as their backpack has room: with a full one nothing is
+  rolled, and it doesn't count ("Daaki's backpack is full."). The thief rolls
+  **pick pockets**:
+  - **success:** one small thing from them goes into the thief's backpack, with
+    a purse's jingle: something of 1 lb or less (a bag or arrows weigh 1 lb, a
+    helm 1.5, a long sword 3) that isn't worn on the body (armour, a belt,
+    boots, a helm, a cloak), wherever its owner keeps it: a dagger, a ring, an
+    amulet, a gem, food. Keys stay, as scripts may look for them;
   - **failure:** the thief rolls **move silently** to slip away. Made, they can
     try again at once; missed, they are caught, and that person keeps a hand on
-    their pockets from then on (with Thieves as in AD&D, until that thief has
-    gained a level; another thief may try at once).
+    their pockets until that thief has gained a level (another thief may try at
+    once): the dice log says why the thief can't try yet (the person "remembers
+    Daaki, and keeps a close hand on their purse").
 
   When nothing worth taking is left, the thief takes 2 to 5 ceramic pieces
   from the purse for each thief level (a 4th-level thief 8 to 20), and that is
   the last try on them. A cleric/thief has both buttons outside fights, the
-  purse beside Turn Undead; in a fight, Turn Undead alone.
+  purse beside Turn Undead; in a fight, Turn Undead alone. The one pocket the
+  story itself has you pick is left to its own conversation.
 
-  In more detail:
-  - **What can be lifted:** something weighing 10 or less (a bag or arrows are
-    10, a helm 15, a long sword 30) that isn't worn on the body (armour, a belt,
-    boots, a helm, a cloak), wherever its owner keeps it: a dagger, a ring, an
-    amulet, a gem, food. Keys stay, as scripts may look for them. Three weapons
-    some of the game's people carry can be lifted whatever their weight
-    ([Items](ITEMS.md#every-magic-item) says which, with spoilers): each is
-    worth 200 XP to the thief once a game, given as a quest's is, with its
-    sound (split among a multiclass thief's classes; sold and lifted back, it
-    is worth nothing more). Anything else lifted, or the coins, comes with a
-    purse's jingle.
-  - **When there is no try:** a thief whose backpack is full can't try
-    ("Daaki's backpack is full."): nothing is rolled, and it doesn't count. A
-    right click on the map that changes the pointer puts the try away. The
-    Trustee is left to his own conversation, where the game's one pocket is.
-  - **Who remembers:** the Loader keeps who has caught a thief, or been
-    emptied of coins, for this party, by the time on the game's clock: load a
-    game saved before the try and the clock goes back past it, so the try is
-    forgotten and that person can be tried again. A caught thief's dice log
-    line says why it can't try yet (the person "remembers Daaki, and keeps a
-    close hand on their purse").
-  - The game's message window and the dice log say what happened:
-    `Daaki picks Kurzak's pocket: d100 = 71, needs 63 or less -> failed`, then
-    `Daaki moves silently to get away: d100 = 12, needs 55 or less -> success`.
-- **Read languages** is rolled only when a Shinobi reads a scroll.
+  Three weapons some of the game's people carry can be lifted whatever their
+  weight ([Items](ITEMS.md#every-magic-item) says which, with spoilers): each is
+  worth 200 XP to the thief once a game, given as a quest's is, with its sound
+  (split among a multiclass thief's classes; sold and lifted back, it is worth
+  nothing more).
+
+  The Loader keeps who has caught a thief, or been emptied of coins, for this
+  party, by the time on the game's clock: load a game saved before the try and
+  the clock goes back past it, so the try is forgotten and that person can be
+  tried again. The game's message window and the dice log say what happened:
+  `Daaki picks Kalzith's pocket: d100 = 71, needs 63 or less -> failed`, then
+  `Daaki moves silently to get away: d100 = 12, needs 55 or less -> success`.
+- **Read languages** is rolled when a Shinobi reads a scroll, and when a thief
+  reads [old writing](FEATURES.md#reading-old-writing) the story puts in the
+  way: Dagolar's slime-covered book in Shattered Lands, the Pay Schedule and
+  Zydeko's scroll shelf in Wake of the Ravager. At the Pay Schedule anyone it
+  fails, or who isn't a thief, rolls INT: a d20 no higher than INT less 16 (5%
+  at INT 17, 30% at 22). The Effects screen shows every thief's chance,
+  `READ LANG. 35%`.
 
 *Without the mod:* the game's own chances, which run much higher (a base of its
 own plus 4 a level), and a penalty when a thief holds anything in either hand,
@@ -1412,31 +1579,69 @@ Casting uses a slot of the spell's level; resting fills them.
 
 AD&D's tables (the slots at 1st, 2nd, 3rd... spell level), to the highest
 level each class reaches under the XP cap (a druid's 12th, a cleric's and a
-preserver's 11th):
+preserver's 11th, a ranger's 10th). – means none: a ranger's priest slots
+start at 8th level, and the last rows are past a preserver's or a ranger's
+highest level:
 
-| Level | Cleric, druid | Preserver |
-|---|---|---|
-| 1 | 1 | 1 |
-| 2 | 2 | 2 |
-| 3 | 2 1 | 2 1 |
-| 4 | 3 2 | 3 2 |
-| 5 | 3 3 1 | 4 2 1 |
-| 6 | 3 3 2 | 4 2 2 |
-| 7 | 3 3 2 1 | 4 3 2 1 |
-| 8 | 3 3 3 2 | 4 3 3 2 |
-| 9 | 4 4 3 2 1 | 4 3 3 2 1 |
-| 10 | 4 4 3 3 2 | 4 4 3 2 2 |
-| 11 | 5 4 4 3 2 1 | 4 4 4 3 3 |
-| 12 (druid) | 6 5 5 3 2 2 | – |
+| Level | Cleric, druid | Preserver | Ranger |
+|---|---|---|---|
+| 1 | 1 | 1 | – |
+| 2 | 2 | 2 | – |
+| 3 | 2 1 | 2 1 | – |
+| 4 | 3 2 | 3 2 | – |
+| 5 | 3 3 1 | 4 2 1 | – |
+| 6 | 3 3 2 | 4 2 2 | – |
+| 7 | 3 3 2 1 | 4 3 2 1 | – |
+| 8 | 3 3 3 2 | 4 3 3 2 | 1 |
+| 9 | 4 4 3 2 1 | 4 3 3 2 1 | 2 |
+| 10 | 4 4 3 3 2 | 4 4 3 2 2 | 2 1 |
+| 11 | 5 4 4 3 2 1 | 4 4 4 3 3 | – |
+| 12 (druid) | 6 5 5 3 2 2 | – | – |
 
 The 6th-level slots are for the mod's 6th-level priest spells. Preservers have
 no 6th-level spells.
 
-*Without the mod:* one table for all three: 1; 2; 2 1; 2 2; 3 2 1; 3 2 2;
-4 3 2 1; 4 3 2 2; 5 4 3 2 1; 5 4 3 2 2.
+A **ranger** casts as a priest of its level less 7
+([how spells work](#how-spells-work)) and has no more slots for WIS. Its slots
+are the game's own count, which is AD&D's at these levels; a Seeker's and a
+Justifier's are [their kits'](KITS.md#kits-spell-slots).
 
-**Rangers** have one 1st-level slot at 8th level, two at 9th, and a 2nd-level
-slot at 10th, as in AD&D.
+*Without the mod:* one table for clerics, druids and preservers: 1; 2; 2 1;
+2 2; 3 2 1; 3 2 2; 4 3 2 1; 4 3 2 2; 5 4 3 2 1; 5 4 3 2 2. A ranger's slots
+are the same as with it.
+
+*In Wake of the Ravager:* the same, and on past Shattered Lands' levels: to 20th by the Player's
+Handbook's tables and to 30th by AD&D's high-level ones, as far as
+[the cap](#in-wake-of-the-ravager) lets a class go (a druid's stop growing at 15th, a ranger's at
+16th). The 7th-level priest slots and the preserver's 6th to 9th are for the sequel's own spells
+([its lists](#spell-lists)):
+
+| Level | Cleric | Druid | Preserver | Ranger |
+|---|---|---|---|---|
+| 11 | 5 4 4 3 2 1 | 5 4 4 3 2 1 | 4 4 4 3 3 | 2 2 |
+| 12 | 6 5 5 3 2 2 | 6 5 5 3 2 2 | 4 4 4 4 4 1 | 2 2 1 |
+| 13 | 6 6 6 4 2 2 | 6 6 6 4 2 2 | 5 5 5 4 4 2 | 3 2 1 |
+| 14 | 6 6 6 5 3 2 1 | 6 6 6 5 3 2 1 | 5 5 5 4 4 2 1 | 3 2 2 |
+| 15 | 6 6 6 6 4 2 1 | 6 6 6 6 4 2 1 | 5 5 5 5 5 2 1 | 3 3 2 |
+| 16 | 7 7 7 6 4 3 1 | 6 6 6 6 4 2 1 | 5 5 5 5 5 3 2 1 | 3 3 3 |
+| 17 | 7 7 7 7 5 3 2 | the same | 5 5 5 5 5 3 3 2 | the same |
+| 18 | 8 8 8 8 6 4 2 | the same | 5 5 5 5 5 3 3 2 1 | the same |
+| 19 | 9 9 8 8 6 4 2 | the same | 5 5 5 5 5 3 3 3 1 | the same |
+| 20 | 9 9 9 8 7 5 2 | the same | 5 5 5 5 5 4 3 3 2 | the same |
+| 21 | 9 9 9 9 8 6 2 | the same | 5 5 5 5 5 4 4 4 2 | the same |
+| 22 | 9 9 9 9 9 6 3 | the same | 5 5 5 5 5 5 4 4 3 | the same |
+| 23 | 9 9 9 9 9 7 3 | the same | 5 5 5 5 5 5 5 5 3 | the same |
+| 24 | 9 9 9 9 9 8 3 | the same | 5 5 5 5 5 5 5 5 4 | the same |
+| 25 | 9 9 9 9 9 8 4 | the same | 5 5 5 5 5 5 5 5 5 | the same |
+| 26 | 9 9 9 9 9 9 4 | the same | 6 6 6 6 5 5 5 5 5 | the same |
+| 27 | 9 9 9 9 9 9 5 | the same | 6 6 6 6 6 6 6 5 5 | the same |
+| 28 | 9 9 9 9 9 9 6 | the same | 6 6 6 6 6 6 6 6 6 | the same |
+| 29 | 9 9 9 9 9 9 7 | the same | 7 7 7 7 6 6 6 6 6 | the same |
+| 30 | 9 9 9 9 9 9 8 | the same | 7 7 7 7 7 7 7 6 6 | the same |
+
+A ranger's are the Player's Handbook's there, cast at its level less 7, no higher than 9th.
+*Without the mod:* the game's own count gave a ranger more from 12th: 3 2 1 at 12th, 3 2 2 at 13th,
+and 3 3 2 with a 4th-level slot at 14th.
 
 **Clerics and druids** have more for WIS, the game's own rule (the bonus
 slots at 1st, 2nd, 3rd... spell level). They count only at spell levels the
@@ -1460,8 +1665,11 @@ class level reaches, the 6th-level ones too (AD&D's class tables bring the
 | 25 | 3 | 3 | 3 | 3 | 3 | 2 |
 
 These are more than AD&D's own table gives (WIS 18: 2 2 1 1 there). The game's
-rule also gives WIS 25 a 7th-level slot, of no use: there are no 7th-level
+rule also gives WIS 25 a 7th-level slot, of no use in Shattered Lands, which has no 7th-level
 spells.
+
+*In Wake of the Ravager:* the same bonus slots, and WIS 25's 7th-level slot counts there, for
+the sequel's 7th-level priest spells.
 
 A character's classes add up their slots. Several [kits](#kits) have more or
 fewer. The game's USE screen shows what is left of each level.
@@ -1540,7 +1748,7 @@ limits:
   drain STR; the list is in [How the game
   works](HOW-THE-GAME-WORKS.md#the-spells-and-powers-it-changes)).
 - **Turn Undead**, the cleric's button on the USE screen, follows AD&D's
-  turning table (with the manual's spells): it tries each undead in its area,
+  turning table (part of the manual's spells, above): it tries each undead in its area,
   one at a time; by the undead's hit dice and the cleric's level, a d20 turns it
   (it flees for 3d4 rounds), or it is turned or destroyed with no roll, or
   can't be turned at all. A cleric who fails against an undead can't try it
@@ -1571,15 +1779,14 @@ limits:
 - **Enlarge** adds 10% a caster level to the weapon's dice only, rounded up;
   STR and magic are added after. *Without the mod:* to the whole melee damage,
   STR included.
-- Shillelagh, Flame Blade and Spiritual Hammer need an empty hand. With weapon
-  specialization on, a spec counts with them as with a club, a long sword and a
-  mace.
+- Shillelagh, Flame Blade and Spiritual Hammer need an empty hand. A weapon
+  spec counts with them as with a club, a long sword and a mace.
 - Six **new wizard spells**, learnt like any other:
   - **Cat's Grace** (2nd level, on a party member): DEX up by a die that
     depends on the class (a rogue 1d8; a wizard, warrior or psionicist 1d6; a
     priest 1d4; a multiclass character's best; at most 24) for an hour of game
     time a caster level, which betters AC, initiative, thief skills and
-    dodging. *Without the manual's spells:* DEX + 1d6 for anyone.
+    dodging.
   - **Erdlu Claw** (1st level, on a party member): talons for 5 rounds a
     caster level. Unarmed attacks, a thri-kreen's claws but not its bite, do
     1d6+1 where that's better, are +1 to hit and count as a +1 magical edged
@@ -1639,11 +1846,54 @@ Poison, Slay Living and Harm.
 
 An Elementalist has its second sphere's column too.
 
+*In Wake of the Ravager:* the sequel's own lists, which go higher (to 9th level for a preserver, 7th
+for a priest), with the mod's six wizard spells and its Whirlwind and Restore Youth added. A spell
+both games have works as in Shattered Lands; the sequel's own work as the sequel has them.
+
+Preservers' spells of 1st and 2nd level are those above. The sequel has no Monster Summoning I (3rd
+level), II (4th) or III (5th) and no Black Tentacles (4th), and its 4th level adds Otiluke's Resilient
+Sphere, Psionic Dampener and Spider Strand. Above 5th level:
+
+| Level | Spells |
+|---|---|
+| 6 | Anti-Magic Shell, Chain Lightning, Death Fog, Death Spell, Disintegrate, Flesh to Stone, Globe of Invulnerability, Improved Haste, Improved Slow, Monster Summoning IV, Reincarnation, Stone to Flesh, Tenser's Transformation |
+| 7 | Conjure Greater Elemental, Control Undead, Delayed Blast Fireball, Finger of Death, Force Cage, Mass Invisibility, Monster Summoning V, Mordenkainen's Sword, Power Word Stun, Prismatic Spray, Spell Turning |
+| 8 | Bigby's Clenched Fist, Incendiary Cloud, Mass Charm, Mind Blank, Monster Summoning VI, Otiluke's Telekinetic Sphere, Otto's Irresistible Dance, Power Word Blind, Prismatic Wall, Spell Immunity |
+| 9 | Bigby's Crushing Hand, Crystal Brittle, Level Drain, Meteor Swarm, Monster Summoning VII, Mordenkainen's Disjunction, Power Word Kill, Prismatic Sphere, Time Stop |
+
+Priests' spells are sorted as in Shattered Lands (the common ones of 4th level and up for druids and a
+Healer cleric). The common ones are those above and these more:
+
+| Level | Every priest, more | Druids only, more |
+|---|---|---|
+| 1 | Sanctuary |  |
+| 2 | Altruism, Hesitation, Music of the Spheres, Silence 15' Radius |  |
+| 3 | Plant Growth, Spike Growth, Strength of One, Summon Insects |  |
+| 4 |  | Intensification of Weather, Protection from Weather |
+| 5 |  | Rainbow |
+
+Druids alone (and a Healer cleric) have the common 6th-level spells, Harm, Heal, Restore Youth, and
+a 7th level: Confusion, Creeping Doom, Energy Drain, Restore, Sunray, Symbol of Hopelessness, Symbol of Pain, Symbol of Persuasion. The spheres' own (a spell of two spheres in both columns):
+
+| Level | Air | Earth | Fire | Water |
+|---|---|---|---|---|
+| 1 | | Magical Stone | | |
+| 2 | Channel Stench, Dust Devil, Steal Breath | Dust Devil | Flame Blade, Resist Cold, Resist Fire | |
+| 3 | Air Lens, Create Smoke | Bramblestaff, Sand Spray, Stone Shape | Create Smoke, Heat Exhaustion, Protection from Fire | Bramblestaff |
+| 4 | Dust Cloud, Intensification of Weather, Protection from Lightning, Protection from Weather | Condense, Dust Cloud, Return to Earth, Thorns of Binding | Focus Heat, Magma Blade, Produce Fire, Quench Fire | Blood Flow, Dehydrate, Lungs of Water, Soothe, Thorns of Binding |
+| 5 | Conjure Air Elemental, Deflection, Insect Plague, Sandstorm | Conjure Earth Elemental, Crumble, Ironskin, Quicksand, Spike Stones | Conjure Fire Elemental, Flame Strike, Wall of Fire | Conjure Water Elemental, Crumble, Quicksand |
+| 6 | Blade Barrier, Whirlwind | Heartseeker, Wall of Thorns | Fire Seeds, Sunstroke | Heartseeker, Water of Life |
+| 7 | Conjure Greater Air Elemental, Scirocco, Sunray | Conjure Greater Earth Elemental, Glass Storm | Conjure Greater Fire Elemental, Firestorm, Sunray | Conjure Greater Water Elemental |
+
+The sequel's 10th-level wizard spells (Dome of Invulnerability, Magical Plague, Rift, Wall of Ash) and
+its priest spells of 8th level and up (Reverse Winds, Disruption, Insect Host, Rift) are its monsters'
+alone: no character has slots for them.
+
 **The 6th-level spells** are the mod's, for priests of 11th level and up (with
 the **New spells** switch on):
 
-- **Heal** (touch): every wound healed, disease and blindness cured (and,
-  with the manual's spells, Feeblemind).
+- **Heal** (touch): every wound healed, disease, blindness and Feeblemind
+  cured.
 - **Harm** (touch): the creature is left 1d4 hit points, a helpless one too;
   no save. It also leaves the creature Diseased, as in AD&D, which here only
   keeps a STR lowered by something else from coming back.
@@ -1651,7 +1901,7 @@ the **New spells** switch on):
   takes back a year of magical aging (from Haste) a caster level, never below
   the creature's true age (its starting age and the game's years). It must
   survive a system shock first; one with no magical years rolls nothing. It
-  needs the **Ages and magical aging** rule, and does nothing to a monster.
+  does nothing to a monster, which has no age.
 - **Blade Barrier** and **Wall of Thorns**: a wall that does 8d8 (blades,
   edged, a save for none) or 8 plus the creature's AC (thorns, no save: the
   less armour, the worse; a party member's AC as the game last worked it out
@@ -1711,15 +1961,18 @@ rest ends dies.
 With **Resting as in AD&D** (a rule change, always on), the rest heals as
 AD&D's does:
 
-1. **The priests' spells first.** Before the slots fill again, each priest who
-   can cast spends the priest spells it has left on the party: Neutralize
+1. **The priests' spells first.** Before the slots fill again, each cleric,
+   druid and ranger who can cast spends the priest spells it has left on the
+   party, in party order: Neutralize
    Poison on the Poisoned, Cure Blindness on the Blind, Cure Disease on the
    Diseased (when no cleric or druid of 5th level would cure it free), then
    Cure Light, Serious and Critical Wounds and Heal on the most wounded, the
    cure that fits what the night won't heal (Cure Light for a wound of 4 or
    more, Serious 10, Critical 16, Heal 30, else the smallest left). A priest
    casts only if it can (Okay, not feebleminded, paralysed, charmed or barred
-   from spells). So a 4th-level slot kept back
+   from spells). A ranger casts at its level less 7 (a Seeker's less 5, a
+   Justifier's less 9), so from 8th level its Cure Light Wounds count too; it
+   never casts the free cures above. So a 4th-level slot kept back
    keeps a poisoned friend alive.
 2. **Then psionicists' Cell Adjustment** (5 PSP each: 1d4 HP and a disease
    cured), on the Diseased, then the wounded, while their PSP last.
@@ -1735,6 +1988,9 @@ So rest more than once to heal a badly hurt party with no priest, or keep cure
 spells back for the night. The dice log shows each: `At rest: Seneca casts Cure
 Light Wounds on Gerakis (1st-level slots: 1 left)` and `Gerakis rests 8 hours:
 +3, +2 (CON 16) = +5, now 35/40 HP`.
+
+*In Wake of the Ravager:* the same rules. The party rests at a fire ring, or for a night in a room
+paid for at an inn, which is the same 8-hour rest; there is no camping anywhere else.
 
 ## Psionics
 
@@ -1779,6 +2035,8 @@ raises the best defence mode it knows and can pay for, by itself.
 | Synaptic Static | telepathy | 15 | 10 |
 | Thought Shield (defence) | telepathy | 1 | |
 
+*In Wake of the Ravager:* the same 34 powers at the same costs.
+
 Psionic Blast leaves a victim that fails its save at a fifth of its hit
 points; the wounds are imagined, so a party member gets them back as the fight
 ends, and until then a blow that would kill it only knocks it out (it wakes
@@ -1808,10 +2066,16 @@ materials, the short sword among them.
 | Cahulaks (both hands) | 1d6 | 1d6 | no |
 | Gythka (two-handed) | 2d4 | 1d10 | no |
 | Polearm (two-handed) | 1d10 | 2d6 | no |
+| Two-handed sword (two-handed) | 1d10 | 3d6 | no |
+| Lotulis (two-handed) | 1d10 | 1d12 | no |
+| Double spear (two-handed; gladiators only) | 1d8 | 1d8 | no |
+| Trikal (two-handed; gladiators only) | 1d10 | 1d10 | no |
 | Chatkcha | 1d6+2 | 1d4+2 | no: missiles never backstab |
 | Bow (two-handed) | 1d8: the bow's own dice, whatever the arrows | the same | no |
 | Sling | 1d4: the sling's own | the same | no |
 | Staff sling (two-handed) | 1d3: a stinkpot | the same | no |
+| Javelin | 1d6 | 1d6 | no |
+| Darts | 1d3 | 1d2 | no |
 
 A half-giant holds a two-handed weapon in one hand, with a shield or a light
 weapon in the other.
@@ -1823,7 +2087,8 @@ Mountain Stalker, anyone Enlarged) a weapon rolls AD&D's dice for large
 targets, the table's third column; its plus, STR and specialization are added
 as before. Shillelagh does 1d6+1 against smaller foes and 2d4 against large
 ones, Spiritual Hammer 1d4+1 and 1d4. A weapon's item box shows both
-(`1D8-1/1D12-1`); the inventory and View Character show the first. Hold Person
+(`1D8-1/1D12-1`; a line too long for the row beside the box's INFO button shows the first alone); the
+inventory and View Character show the first. Hold Person
 and Charm Person don't work on a large target ([how spells
 work](#how-spells-work)). [The creatures' table](CREATURES.md) (spoilers) gives
 every creature's size. *Without the mod:* the game keeps no sizes.
@@ -1842,6 +2107,25 @@ marks each). Twin-blades fight with them as with any two weapons, with no
 penalty in light armour; Battle Dancers and Brutes can't use them.
 *Without the mod:* a plain two-handed 1d6 weapon.
 
+### Gythka
+
+The gythka's first swing each round is a **piercing attack** (*Thri-Kreen of Athas*' called shot):
+it is at −4 to hit, and a hit that does damage opens a hole in the foe's hide, so every attack on
+it is against an AC 1 worse until the fight ends (a wound for each such hit, never worse than AC
+10). The round's other gythka swings are plain. It works for anyone with a gythka, foes too, and
+on any foe. *Without the mod:* a plain two-handed 2d4/1d10 polearm.
+
+### Lotulis, double spear and trikal
+
+Wake of the Ravager's weapons have their sequel's traits, for a character specialized in them (its
+weapon spec chosen; mastery too). The **lotulis** and **double spear** have a head at each end: in a
+round of two swings or more, the last goes to a second foe beside the wielder, on the first
+target's side, if there is one; the double spear's second head does 1 less damage. A **trikal**
+hit that does damage **trips** a man-sized or smaller foe unless it saves against paralysis: it
+loses its next turn (who is too big, as for the [cahulaks](#cahulaks)). A trikal also has a
+polearm's [reach](#polearm-reach), for anyone who holds it. The double spear and
+trikal are for gladiators only, as in the sequel. *Without the mod:* the game has none of them.
+
 ### Stinkpots
 
 The staff sling throws clay pots of burning sulphur: 1d3 damage
@@ -1857,7 +2141,7 @@ which only a half-giant can hold beside it, is fine; a bow in the missile slot
 too) strikes a foe two squares away as well as an adjacent one: two squares
 straight, or two across and one along, not two diagonally. The attack pointer
 shows the sword over such a foe; it reaches over a creature in between, not
-through a wall. Foes with polearms have the reach too. With a bow in the
+through a wall. The trikal, a polearm with three blades, has it too. Foes with polearms have the reach too. With a bow in the
 missile slot, a click on a foe two squares away swings the polearm; from three
 on, the bow shoots. *Without the mod:* a polearm strikes only an adjacent foe.
 
@@ -1878,22 +2162,56 @@ Kreenfang\* +1; polearms Linebreaker\* +2, Polearm +1, Thornwall\* +1; maces Mac
 quarterstaffs Quarterstaff +2, Balk's Staff +1, Parting Staff +1; club Gutterknot\* +1; pick
 Deepbiter\* +1; cahulaks Ironwhirl\* +2, Cahulaks +2\*, Emberlash\* +1, Cahulaks +1\*; bows Bow +2,
 Phrain's Bow +1, Dunesong\* +1; slings Sling +2, Sling +1; staff sling Windlash\* +1; chatkchas
-Skycutter\* +2, Chatkcha +1.
+Skycutter\* +2, Chatkcha +1; and Wake of the Ravager's kinds: two-handed swords Great Sword\* +3, Great Sword\* +2,
+Bone Great Sword\* +1; lotulises Lotulis\* +2, Lotulis\* +1, Obsidian Lotulis\* +1; double spears Double Spear\* +2,
+Double Spear\* +1; trikals Trikal\* +2, Trikal\* +1; javelin Javelin\* +1; darts Darts\* +1.
 
 | Class | Magic weapons | Its kits |
 |---|---|---|
-| Fighter | every one | **Ravager:** none of the bows, slings, Windlash\*, chatkchas or Dag's Dagger (thrown) |
-| Gladiator | every one | **Twin-blade:** none of the two-handed ones (great axes, gythkas, polearms, quarterstaffs, bows, staff sling), but the cahulaks, a blade in each hand. **Brute:** in melee only Great Axe +3, Headsman\*, the gythkas, the polearms and the quarterstaffs (not the cahulaks); any missile weapon |
-| Ranger | every one | **Seeker:** only its sphere's, bows too: air, the daggers, the cahulaks, bows, slings, Windlash\*, the chatkchas; earth, the metal, obsidian, stone and wooden ones (wooden bows; no bone, no slings); fire, the obsidian ones alone (no bow); water, the bone and wooden ones. It has no ranger's expertise with the bow either, unless the bow is its weapon spec |
-| Thief | every one | **Shinobi:** only Greenbright\*, Searing Blade\*, Shadowseeker\*, Mindshard\*, Stillwater\*, Dag's Dagger, Terror Blade, Galefang\*, Nightsliver\*, Hayneedle\*, the quarterstaffs, bows, slings, Windlash\* and the chatkchas |
-| Preserver | Hornblade +1 (a bone long sword the game lets preservers use), Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Quarterstaff +2, Balk's Staff +1, Parting Staff +1, Sling +2, Sling +1, Windlash\* +1 | **Battle Mage:** also those of its chosen weapon spec |
-| Cleric of air | every dagger (Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1), Bow +2, Phrain's Bow +1, Dunesong\* +1, Sling +2, Sling +1, Windlash\* +1, Skycutter\* +2, Chatkcha +1, Ironwhirl\* +2, Cahulaks +2\*, Emberlash\* +1, Cahulaks +1\* | **Elementalist:** its second sphere's too |
-| Cleric of earth | Dragonsbane +4, El's Drinker +2, Dark Flame +2, Bloodwrath +1, Greenbright\* +2, Searing Blade\* +2, Shadowseeker\* +1, Mindshard\* +1, Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Glasshewer\* +2, Soulcrusher +1, Axe +1, Great Axe +3, Headsman\* +2, Linebreaker\* +2, Blackmace +1, the three quarterstaffs, Gutterknot\* +1, Deepbiter\* +1, Ironwhirl\* +2, Emberlash\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1 | **Elementalist:** its second sphere's too |
-| Cleric of fire | Dark Flame +2, Bloodwrath +1, Searing Blade\* +2, Mindshard\* +1, Nightsliver\* +2, Glasshewer\* +2, Blackmace +1, Emberlash\* +1, Skycutter\* +2, Chatkcha +1 (not the obsidian Terror Blade: the game's own lists keep it from fire clerics) | **Elementalist:** its second sphere's too |
-| Cleric of water | Stillwater\* +1, Hayneedle\* +1, Drakejaw\* +1, Gythka +3, Gythka +2\*, Kreenfang\* +1, Polearm +1, Thornwall\* +1, Mace +2, the three quarterstaffs, Gutterknot\* +1, Cahulaks +2\*, Cahulaks +1\*, Bow +2, Phrain's Bow +1, Dunesong\* +1 (not the bone Swiftbite, Draketooth or Hornblade: the game's own lists keep them from water clerics) | **Elementalist:** its second sphere's too |
-| Druid | every one but Great Axe +3 and Headsman\* | **Grove Warden:** only those its sphere allows, as a cleric of that sphere. **Lifebinder:** only Mace +2, Blackmace +1, the three quarterstaffs, Gutterknot\* +1, the slings and Windlash\* |
-| Psionicist | Searing Blade\* +2, Mindshard\* +1, Stillwater\* +1, Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Gutterknot\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1; with a fighter, gladiator, ranger or thief class, also Greenbright\* +2, Shadowseeker\* +1, Mace +2, Blackmace +1, Sling +2 and Sling +1, its other class's lists allowing them; with a cleric class, only those its sphere allows too (the Searing Blade and Mindshard with fire or earth, Stillwater with water) | — |
+| Fighter | every one but the double spears and trikals (gladiators' alone) | **Ravager:** none of the bows, slings, Windlash\*, chatkchas, Dag's Dagger, Javelin\* +1 or Darts\* +1 (thrown) |
+| Gladiator | every one | **Twin-blade:** none of the two-handed ones (great axes, gythkas, polearms, quarterstaffs, two-handed swords, lotulises, double spears, trikals, bows, staff sling), but the cahulaks, a blade in each hand. **Brute:** in melee only Great Axe +3, Headsman\*, the gythkas, the polearms, the quarterstaffs and Wake of the Ravager's two-handed swords, lotulises, double spears and trikals (not the cahulaks); any missile weapon |
+| Ranger | every one but the double spears and trikals (gladiators' alone) | **Seeker:** only its sphere's, bows too: air, the daggers, the cahulaks, bows, slings, Windlash\*, the chatkchas, Javelin\* +1, Darts\* +1; earth, the metal, obsidian, stone and wooden ones (wooden bows; no bone, no slings); fire, the obsidian ones alone (no bow); water, the bone and wooden ones. It has no ranger's expertise with the bow either, unless the bow is its weapon spec |
+| Thief | every one but the double spears, trikals and Javelin\* +1 | **Shinobi:** only Greenbright\*, Searing Blade\*, Shadowseeker\*, Mindshard\*, Stillwater\*, Dag's Dagger, Terror Blade, Galefang\*, Nightsliver\*, Hayneedle\*, the quarterstaffs, bows, slings, Windlash\*, the chatkchas and Darts\* +1 |
+| Preserver | Hornblade +1 (a bone long sword the game lets preservers use), Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Quarterstaff +2, Balk's Staff +1, Parting Staff +1, Sling +2, Sling +1, Windlash\* +1, Darts\* +1 | **Battle Mage:** also those of its chosen weapon spec |
+| Cleric of air | every dagger (Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1), Bow +2, Phrain's Bow +1, Dunesong\* +1, Sling +2, Sling +1, Windlash\* +1, Skycutter\* +2, Chatkcha +1, Ironwhirl\* +2, Cahulaks +2\*, Emberlash\* +1, Cahulaks +1\*, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
+| Cleric of earth | Dragonsbane +4, El's Drinker +2, Dark Flame +2, Bloodwrath +1, Greenbright\* +2, Searing Blade\* +2, Shadowseeker\* +1, Mindshard\* +1, Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Glasshewer\* +2, Soulcrusher +1, Axe +1, Great Axe +3, Headsman\* +2, Linebreaker\* +2, Blackmace +1, the three quarterstaffs, Gutterknot\* +1, Deepbiter\* +1, Ironwhirl\* +2, Emberlash\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Great Sword\* +3, Great Sword\* +2, Lotulis\* +2, Lotulis\* +1, Obsidian Lotulis\* +1, Javelin\* +1, Darts\* +1 | **Elementalist:** its second sphere's too |
+| Cleric of fire | Dark Flame +2, Bloodwrath +1, Searing Blade\* +2, Mindshard\* +1, Nightsliver\* +2, Glasshewer\* +2, Blackmace +1, Emberlash\* +1, Skycutter\* +2, Chatkcha +1, Obsidian Lotulis\* +1, Javelin\* +1 (not the obsidian Terror Blade: the game's own lists keep it from fire clerics) | **Elementalist:** its second sphere's too |
+| Cleric of water | Stillwater\* +1, Hayneedle\* +1, Drakejaw\* +1, Gythka +3, Gythka +2\*, Kreenfang\* +1, Polearm +1, Thornwall\* +1, Mace +2, the three quarterstaffs, Gutterknot\* +1, Cahulaks +2\*, Cahulaks +1\*, Bow +2, Phrain's Bow +1, Dunesong\* +1, Bone Great Sword\* +1, Darts\* +1 (not the bone Swiftbite, Draketooth or Hornblade: the game's own lists keep them from water clerics) | **Elementalist:** its second sphere's too |
+| Druid | every one but Great Axe +3, Headsman\*, the great swords, double spears and trikals | **Grove Warden:** only those its sphere allows, as a cleric of that sphere. **Lifebinder:** only Mace +2, Blackmace +1, the three quarterstaffs, Gutterknot\* +1, the slings and Windlash\* |
+| Psionicist | Searing Blade\* +2, Mindshard\* +1, Stillwater\* +1, Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Gutterknot\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Darts\* +1; with a fighter, gladiator, ranger or thief class, also Greenbright\* +2, Shadowseeker\* +1, Mace +2, Blackmace +1, Sling +2 and Sling +1, its other class's lists allowing them; with a cleric class, only those its sphere allows too (the Searing Blade and Mindshard with fire or earth, Stillwater with water) | — |
 | Cleric with a fighter class | its sphere's, as a cleric of that sphere, and those the game's lists keep from that sphere's clerics alone (the Terror Blade with fire; Swiftbite, Draketooth and Hornblade with water) | **Battle Dancer** (an elf cleric/fighter): only the long swords and bows, whatever its sphere: Dragonsbane +4, Swiftbite +2, El's Drinker +2, Dark Flame +2, Draketooth +1, Hornblade +1, Bloodwrath +1, Bow +2, Phrain's Bow +1, Dunesong\* +1 |
+
+**In Wake of the Ravager** the same rules hold: the sequel's weapons are usable by the classes
+Shattered Lands' weapons of the same kind and material are (the Loader gives them Shattered Lands'
+lists; Agafari Sage, of a kind and material Shattered Lands hasn't, by its rule for wooden weapons),
+and the kits' rules as above. Its magic weapons,
+by weapon spec ([where each is](ITEMS.md#magic-weapons-in-the-sequel); the mod's marked \*): long
+swords Bloodletter +4, Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2,
+Metal Longsword +1, Agafari Sage +1; clubs Toothed Club +2, Beast Club +2; daggers Sandstrider +3,
+Stone Dagger +2, Metal Dagger +2, Stone Dagger +1, Metal Dagger +1; short swords Short Sword\* +3
+(metal), +2 (obsidian), +1 (metal); maces Promere Hammer +3, Jasmine +3, Bone Mace +2, Bone Mace +1;
+axes Metal Axe +2, +1; great axes Obsidian Great Axe +3, Great Axe\* +2 (bone), +1 (metal); picks
+Pick\* +3 (metal), +2 (stone), +1 (metal); quarterstaffs Quarterstaff +3, +2, +1, Staff Paralysis
++2; polearms Bone Polearm +3, Polearm\* +2 (bone), +1 (metal); gythkas Bone Gythka +3, +1; cahulaks
+Bone Cahulaks +3, Cahulaks\* +2 (obsidian), +1 (bone); chatkcha Chatchka +1; bow Bow/Accuracy +3;
+sling Sling +2; staff slings Staff Sling +3, Staff Sling\* +2, +1; two-handed swords Obsidian
+Twohand Sword +3, Crystal Sword +3; lotulises Stone Lotulis +2, +1; double spears Wooden Double Spear
++3, +1; trikal Wooden Trikal +2; javelins Obsidian Javelin +2, Javelin Lightning; darts Darts +1; and
+the Net +1 (no weapon spec: the game's own list).
+
+| Class | The sequel's magic weapons |
+|---|---|
+| Fighter | every one but the double spears and the trikal (gladiators' alone) |
+| Gladiator | every one |
+| Ranger | every one but the double spears and the trikal |
+| Thief | every one but the double spears, the trikal and the javelins |
+| Preserver | the daggers (Sandstrider, the Stone and Metal Daggers), the quarterstaffs and Staff Paralysis, Sling +2, the staff slings, Darts +1 |
+| Cleric of air | the daggers, the cahulaks, Chatchka +1, Bow/Accuracy, Sling +2, the staff slings, the javelins, Darts +1 |
+| Cleric of earth | the long swords, the clubs, the daggers, the short swords, Promere Hammer, Jasmine, the Metal Axes, Obsidian Great Axe +3, Great Axe\* +1, the picks, the quarterstaffs and Staff Paralysis, Polearm\* +1, Cahulaks\* +2, Chatchka +1, Bow/Accuracy, the two-handed swords, the lotulises, the javelins, Darts +1, Net +1 |
+| Cleric of fire | Obsidian Longsword +2, Short Sword\* +2, Obsidian Great Axe +3, Cahulaks\* +2, Chatchka +1, the two-handed swords, the javelins |
+| Cleric of water | Agafari Sage, the clubs, the Bone Maces, Great Axe\* +2, the quarterstaffs and Staff Paralysis, Bone Polearm +3, Polearm\* +2, the gythkas, Bone Cahulaks +3, Cahulaks\* +1, Bow/Accuracy, Darts +1, Net +1 |
+| Druid | every one but the great axes, the two-handed swords, the double spears and the trikal |
+| Psionicist | the daggers, Short Sword\* +2, the clubs, Chatchka +1, Bow/Accuracy, Darts +1; with another class, also those its other class's lists allow, as in Shattered Lands |
 
 ### Armour
 
@@ -1910,7 +2228,7 @@ save, by AD&D's rules: two rings don't add up (the better counts, the left
 hand's if they're equal); a ring gives no AC with magical armour (its saves
 still count); a cloak does nothing with magical or metal armour or a shield
 (leather, bone and plain helms are fine), and still adds to a ring. A cloak isn't armour: any class may wear one, druids too.
-**Bracers of Defense** give their AC (6, 5, 4 or 2), and the mod's two
+**Bracers of Defense** give their AC (8, 6, 5, 4 or 2), and the mod's two
 **robes** their plus, only with no armour worn, and a preserver casts in
 either. These are rare finds.
 
@@ -1928,7 +2246,10 @@ armour is destroyed outright.
 The mod adds items the game never had, or never placed: here is what each
 is, not where it is ([Items](ITEMS.md) lists that, with spoilers, for those
 who want it). The magic weapons the mod adds or changes are marked \* in [magic weapons by
-class](#magic-weapons-by-class).
+class](#magic-weapons-by-class). *In Wake of the Ravager:* the mod's weapons and the Bone Helm are
+in its shops and on its people, two shops sell Bracers of Defense AC 8, and the sequel's own bracers are
+Bracers of Defense too: its plain pair AC 9, its +1 AC 4 and its +3 AC 2 ([the mod's
+gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken across.
 
 **Mundane:**
 
@@ -1943,11 +2264,15 @@ class](#magic-weapons-by-class).
 | Obsidian cahulaks | the game's cahulaks, in obsidian: earth, fire and air clerics may use them |
 | Bone Scale Arm Armor, Leg Armor and Bone Helm | the rest of the bone scale set whose chest piece the game has |
 | Helm | a leather helm |
+| Two-handed sword | Wake of the Ravager's: obsidian, metal or bone (the bone one a water cleric's), 1d10 (3d6 against a large target), two-handed |
+| Lotulis | Wake of the Ravager's: stone, metal or obsidian (the obsidian one a fire cleric's too), 1d10 (1d12 against a large target), two-handed, two-headed ([above](#lotulis-double-spear-and-trikal)) |
+| Double spear, trikal | Wake of the Ravager's, for gladiators only: wood, 1d8 and 1d10, two-handed ([above](#lotulis-double-spear-and-trikal)) |
+| Javelin, darts | Wake of the Ravager's, thrown from the missile slot: javelins (obsidian or metal) 1d6, one a round; darts 1d3, two a round; a specialist throws either faster ([rates of fire](WEAPON-SPECS.md)) |
 
 New characters with weapon specialization start with a plain weapon of their
 chosen type, often one of these.
 
-**Magic weapons** (each class's list in [The classes](#the-classes) says who can wield them):
+**Magic weapons** ([magic weapons by class](#magic-weapons-by-class) says who can wield them):
 
 | Item | What it is |
 |---|---|
@@ -1973,6 +2298,14 @@ chosen type, often one of these.
 | Windlash | staff sling +1 |
 | Dunesong | bow +1 |
 | Skycutter | chatkcha +2 |
+| Great Sword +3, Great Sword +2 | metal two-handed sword (Wake of the Ravager's kind), two-handed |
+| Bone Great Sword +1 | bone two-handed sword +1: a water cleric can wield it |
+| Lotulis +2, Lotulis +1 | metal lotulis +2, stone lotulis +1, two-handed, two-headed ([above](#lotulis-double-spear-and-trikal)) |
+| Obsidian Lotulis +1 | obsidian lotulis +1: a fire or earth cleric can wield it |
+| Double Spear +2, Double Spear +1 | wooden double spear, two-handed, two-headed; gladiators only |
+| Trikal +2, Trikal +1 | wooden trikal, two-handed, a specialist's hit trips, reaches two squares; gladiators only |
+| Javelin +1 | obsidian javelin +1, thrown from the missile slot |
+| Darts +1 | darts +1, thrown from the missile slot, two a round |
 
 The game's own Gythka +1 and Cahulaks +1 are a Gythka +2 and a Cahulaks +2
 with the mod (the cahulaks still cast Cause Light Wounds on a hit). The game's
@@ -1983,13 +2316,14 @@ own Polearm +1, which it never placed, can be found now.
 | Item | What it does |
 |---|---|
 | Ring of Protection +1 (two), Cloak of Protection +1 | +1 AC and +1 on every save ([protection](#protection)) |
-| Bracers of Defense (four pairs: AC 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
+| Bracers of Defense (five pairs: AC 8, sold by Kalzith, and 6, 5, 4 and 2) | their AC with no armour worn; a preserver casts in them |
 | Ashen Robe | worn on the chest by preservers, psionicists and druids, not armour: AC 1 better with no armour, +1 on saves against spells |
 | Veiled Robe, a robe of the Veiled Alliance | the same, AC 2 better, +1 on every save, and a wizard spell slot more at spell levels 1, 2 and 3 |
 | Inixhide | leather chest armour +1 |
 | Gutterward | a wooden shield +1: AC 2 better in a hand |
 | Ironbulwark | a metal shield +3, the game's only metal shield: AC 4 better in a hand |
 | Warden's Chest, Arms, Legs and Helm | plate armour +1 in four pieces: the chest 4 points of AC better, the arms and legs 3 each, the helm 2 (a helm's AC 1, +1): 12 better as a set, so AC 10 becomes −2 before DEX; the chest gives Resist Fire, the helm Cloak of Bravery, while worn |
+| Chitinward, Chitinward Arms and Legs | armour only a thri-kreen can wear, of no material and not armour to the class rules: +1, the chest 2 points of AC better and the arms and legs 1 each, so a thri-kreen's AC 5 becomes 1; Wake of the Ravager has a greater set, +2 (AC 5 to −2), its chest giving Free Action |
 | Arrowbane | a circlet: Protection from Normal Missiles while worn; not armour |
 | Girdle of Back Defense | a belt: no enemy gets the bonuses for attacking its wearer from behind, and no backstab |
 | Golden Girdle of Urnst | a belt: AC 3 better against long and short swords |
@@ -2008,44 +2342,16 @@ without).
 
 ## Quality of life
 
-**On the game's screens** the mod shows what the game kept hidden: every roll in the combat log
-(**L** on the map), names over figures (a spell cast, "Miss", "Armor: 7 left", the arrows left),
-THAC0, all five saves and thief skills on the inventory and View Character screens, spell slots on
-the USE screen, a monster's hit points and defences in the Look box, charges and to-hit in item
-boxes, and the kit, weapon specs and spells' uses left on the Effects screen. Each is in [the
-features page](FEATURES.md#always-on).
-
-**Keys** (always on):
-
-| Key | What it does |
-|---|---|
-| **S** (selling) | On a shop's screen, **S** sells the plain gear (weapons, armour, shields, clothing: no plus, no magic) in the backpack of the member on show, at the shop's prices; worn and held things, ammunition, metal, magic, keys, scrolls, food and gems stay. *Without the mod:* one thing at a time. |
-| **T** (looting) | With a body's (or a chest's) window open, **T** puts everything in it into the party's backpacks, and **Shift+T** everything but plain weapons; what doesn't fit stays. *Without the mod:* a click to take each thing and another to put it down. |
-| **M**, **U** and **I** | **M** on the map opens the overhead map (the game's **O**), and **M** again closes it. **U** and **I** close the USE and inventory screens when pressed again (and still switch from one to the other). *Without the mod:* only **O** opens the map, and **U** and **I** only switch. |
-
-The mod's other controls are always on too: Tab and Enter to choose and attack an enemy (the red
-ring under it, and the chance to hit it shown before the swing and under the pointer, are on the Options tab), the squares in reach marked on a party member's turn and **Alt** held to ring and name
-everything in view that can be used (switches in the tab's **In the game** section), scrolling with the mouse wheel, the whole party in
-view, the view in fights, the pointer, and spells on the Effects screen ([controls](FEATURES.md#controls)). Quick save and
-quick load with **F5** and **F9**, and autosave, have switches under **Saves** on the Options tab.
-
-**Saves and characters:** 40 saves, four pages of ten (**PAGE 1** to **PAGE 4**, or **PgUp** and
-**PgDn**), a fifth page, **QUICK**, for the quick saves (**F5**; **F9** loads) and the autosaves
-the game makes on coming into another area and after a fight, the last five of each kept ([quick
-save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave)), and 29 characters
-in the roster ([more saves and characters](FEATURES.md#saves)).
-
-**Graphics** (figures in what they wear, shadows, dust, see-through hiders) are in
-[Features: graphics](FEATURES.md#graphics), and **steady pace** in [Features: game
-speed](FEATURES.md#game-speed); scanlines or hard-edged pixels for the game window, and another
-MIDI device for the music, in [Features: picture and music](FEATURES.md#picture-and-music).
-**Running the game** (the game window's size, crash and freeze
-reports) and **the Loader's window** (the dice log, the characters' sheets, the dialogue, the
-[journal](README.md#the-journal-tab) that keeps what was said and every reward, follows your
-saves and lists your quests, open and finished, without naming one you haven't been given, every
-spell's dice) are in the README: [running it](README.md#running-it-windows), [the Loader's
-window](README.md#the-loaders-window) and [reports](README.md#crash-freeze-and-item-reports); [the
-dice log, line by line](DICE-LOG.md) says what each of its lines means.
+The mod's screens, keys, saves, graphics and engine are described once, in [Features and
+rules](FEATURES.md): what the game's own screens show ([always on](FEATURES.md#always-on)), the keys
+**T**, **S**, **M**, **U** and **I** ([looting](FEATURES.md#looting-a-body-t-and-shiftt) and the next
+entries), Tab and Enter and the other [controls](FEATURES.md#controls), [40 saves, quick saves and 29
+characters](FEATURES.md#saves), [graphics](FEATURES.md#graphics), [game speed](FEATURES.md#game-speed),
+[picture and music](FEATURES.md#picture-and-music) and [the engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x).
+Running the game and the Loader's window (the dice log, the characters' sheets, the dialogue, the
+[journal](README.md#the-journal-tab) and its quests) are in the README: [running
+it](README.md#running-it-windows), [the Loader's window](README.md#the-loaders-window) and
+[reports](README.md#crash-freeze-and-item-reports).
 
 ## Worth knowing
 
@@ -2106,151 +2412,3 @@ dice log, line by line](DICE-LOG.md) says what each of its lines means.
 | **Under the open sky** | An outdoor map, or open ground outside a city's buildings. |
 | **Ceramic pieces** | Athas's money. |
 | **The Loader** | The window that starts the game with the mod and shows the dice log and the party. |
-
-## The Options tab at a glance
-
-Every switch on the Loader's **Options** tab, in the tab's order and under its
-sections, with the words the Loader gives it. They count in games started from
-the Loader or its `.bat` files. **Restore defaults**, at the bottom of the tab,
-sets every switch back to the default below; it leaves the Wake of the Ravager folder and the
-settings [elsewhere in the Loader](#elsewhere-in-the-loader) as they are. Where a row lists
-choices (separated by /), one of them is picked.
-
-**Takes effect** says when a change counts:
-
-- **at once**: in the game running, as soon as the box is ticked or unticked;
-- **next start**: the next time the game is started (the Loader writes it into
-  the game's copy as it starts it; the label says "from the next start");
-- **new characters**: characters made from then on, while those already made
-  keep what they have;
-- **first visit**: from the next start, in an area the party hasn't visited
-  yet. A saved game keeps what it already has (people met, items given); a new
-  game has it all.
-
-Most of the mod has no switch and is always on:
-
-- **The rule changes** but three (hit dice, half-giants' two-handed weapons and helms' AC, which keep
-  their switches): [class restrictions](FEATURES.md#class-restrictions), [multiclass hit
-  points](FEATURES.md#multiclass-hit-points), [scores and hit points as
-  rolled](FEATURES.md#scores-and-hit-points-as-rolled), [AD&D's class
-  tables](FEATURES.md#adds-class-tables), [CON as in AD&D](FEATURES.md#con-as-in-add), [ages and
-  magical aging](FEATURES.md#ages-and-magical-aging), [dual-classing as the manual has
-  it](FEATURES.md#dual-classing-as-the-manual-has-it), [the level cap by XP](FEATURES.md#level-cap-by-xp),
-  AD&D's [two-weapon](#two-weapons) penalties, [weapon traits](FEATURES.md#weapon-traits),
-  [creature size](FEATURES.md#creature-size) (the footman's pick's 1d6+1 among it), [held
-  targets](FEATURES.md#held-targets), [rings and cloaks of
-  protection](FEATURES.md#rings-and-cloaks-of-protection), [items saving against
-  acid](FEATURES.md#items-saving-against-acid), and all of the magic ones: [rangers' casting
-  level](FEATURES.md#rangers-casting-level), [preservers' INT](FEATURES.md#preservers-int), [saving
-  throws against spells](FEATURES.md#spells-saved-against-with-the-spell-save),
-  [Enlarge](FEATURES.md#enlarge-multiplies-the-weapons-dice-only), [spells and psionics as the manual
-  describes them](FEATURES.md#spells-and-psionics-as-the-manual-describes-them), [spells rolling to
-  hit](FEATURES.md#spells-roll-to-hit) and [resting as in AD&D](FEATURES.md#resting-as-in-add).
-- [Weapon specialization](FEATURES.md#weapon-specialization) and [STORE and
-  RECALL](FEATURES.md#store-and-recall-on-the-creation-screen).
-- [The combat log in the game](FEATURES.md#the-combat-log-in-the-game) (its level is a choice:
-  below).
-- [Shops as in AD&D](FEATURES.md#the-leaders-cha-at-shops), and all of [improved
-  thieving](FEATURES.md#improved-thieving): thief skills from AD&D's table, hiding in shadows to
-  backstab (and what a cloak, boots and belt add), picking pockets.
-- [The graphics](FEATURES.md#graphics): elves' ears and half-elves' figures, Cilla as an elf, what
-  the party wears, shadows, dust, see-through figures.
-- [The controls](FEATURES.md#controls): choosing an enemy with Tab and Enter, scrolling the map, the
-  view in fights, the pointer in scenes and where it starts, the whole party in view, spells on the
-  Effects screen; and the keys **T** and **Shift+T** (looting), **S** (selling), **M**, **U** and **I**.
-- What the game's own screens show ([always on](FEATURES.md#always-on)), the fixes to [the game's
-  own bugs](GAME-BUGS.md), the [magic items' icons](FEATURES.md#magic-items-icons) and [spells on the
-  ground](FEATURES.md#spells-on-the-ground), [40 saves and 29 characters](FEATURES.md#saves), and the
-  picks at **DONE**: [preservers' first spells](FEATURES.md#preservers-first-spells) and [psionic
-  powers](FEATURES.md#psionic-powers-at-creation).
-
-A settings file from an older Loader with one of these unticked has it on all the same.
-[Features](FEATURES.md) has them all.
-
-**In the game**
-
-| Loader label | Default | Takes effect | Details |
-|---|---|---|---|
-| The combat log in the game (L on the map shows and hides it): ... at the least: what came of each attack and spell / ... in short: each roll, what it needed and the damage / ... in detail, as in the log | in short | at once | [The combat log in the game](FEATURES.md#the-combat-log-in-the-game) |
-| What hurts a monster (the Look box): Look at one in a fight for its hit points, AC, THAC0 and defences; closing the box shows the rest in a window | on | at once | [What hurts a monster](FEATURES.md#what-hurts-a-monster-the-look-box) |
-| Names over figures: a spell's name over its caster, "Miss" over whoever an attack missed, a used charge ("Armor: 7 left") over its owner, and the arrows left over a party archer after each shot | on | at once | [Names over figures](FEATURES.md#names-over-figures) |
-| A red ring on the ground in a fight: ... none / ... under the enemy chosen with Tab | under the enemy | at once | [Choosing an enemy](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) |
-| The chance to hit: with an enemy chosen with Tab, what the d20 must show to hit it and the chance, in the dice log and the combat log's header | on | at once | [The chance to hit before the swing](FEATURES.md#the-chance-to-hit-before-the-swing) |
-| The chance to hit under the pointer: in a fight, with the pointer over an enemy, what the d20 must show and the chance float over it | on | at once | [The chance to hit before the swing](FEATURES.md#the-chance-to-hit-before-the-swing) |
-| Squares in reach: in a fight, a small cross on each square the party member whose turn it is can still walk to (R in a fight hides and shows them) | on | at once | [Squares in reach](FEATURES.md#squares-in-reach) |
-| F10 takes a whole move back: after the last step too, the party member can walk again (the game's F10 puts it back but lets it walk no more) | on | at once | [F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back) |
-| Showing what can be used: hold Alt on the map, out of a fight | on | at once | [Showing what can be used](FEATURES.md#showing-what-can-be-used-alt) |
-
-**Rule changes**
-
-| Loader label | Default | Takes effect | Details |
-|---|---|---|---|
-| Hit dice: the better of two, each die rolled twice at creation and at every level (every character) | on | at once | [Hit dice](FEATURES.md#hit-dice-the-better-of-two) |
-| Half-giants' two-handed weapons: a half-giant wields one in one hand, a shield or a light weapon in the other | on | at once | [Half-giants' two-handed weapons](FEATURES.md#half-giants-two-handed-weapons) |
-| Helms give AC 1 (the game's helms give none) | on | at once | [Helms give AC 1](FEATURES.md#helms-give-ac-1) |
-
-**More character customization**
-
-| Loader label | Default | Takes effect | Details |
-|---|---|---|---|
-| Kits: three for each class and some for multiclass characters, one a character, each giving something and costing something (chosen on the creation panel's KIT page, or after DUAL by a human with none) | on | new characters, and a human's DUAL | [Kits](FEATURES.md#kits); [every kit](KITS.md) |
-| Fuller starting gear: new characters (and the game's own party) also get a weapon they can use, a sling, and leather armour where they may wear it | on | new characters (the game's own party: in a new game) | [Fuller starting gear](FEATURES.md#fuller-starting-gear) |
-
-**New content** (the tab's note: "People, a quest, an arena bout and items:
-from the next start, in places not yet visited. What a saved game already has
-(people met, items given) stays in it. The new spells and defilers' scrolls: at
-once.")
-
-| Loader label | Default | Takes effect | Details |
-|---|---|---|---|
-| New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...) | on | at once | [New wizard spells](FEATURES.md#new-wizard-spells); [6th-level priest spells](FEATURES.md#6th-level-priest-spells) |
-| Kalzith, a defiler slave in the slave pens who sells arcane scrolls | on | first visit (the slave pens) | [Kalzith](FEATURES.md#kalzith) (spoilers) |
-| Semyon in the slave pens after he leaves the arena, and breaking out with Scar | on | first visit (the slave pens) | [Semyon](FEATURES.md#semyon) (spoilers) |
-| The cooked vulture: Dinos cooks it for the party (XP and a full rest) | on | next start | [The cooked vulture](FEATURES.md#the-cooked-vulture) (spoilers) |
-| Defilers' scrolls: a defiler in a fight carries a scroll of a random preserver spell one time in 20, dropped where it dies | on | at once | [Defilers' scrolls](FEATURES.md#defilers-scrolls) (spoilers) |
-| New items, magical and mundane: weapons, armour and other gear on the game's people, in its shops and chests, and the champions' arena bout after Scar's death | on | first visit (each item's area) | [New items](FEATURES.md#new-items) (spoilers); this guide's [New items](#new-items) |
-
-**Game speed (from the next start)**
-
-| Loader label | Default | Takes effect | Details |
-|---|---|---|---|
-| GOG's own (walking can be choppy with shadows and dust) / Faster: for an older PC (fewer pictures a second with the whole party in view) / Fastest: the whole party walks at full speed, nearly every picture shown (the default) | Fastest | next start | [Game speed](FEATURES.md#game-speed) |
-| Steady pace: walking at full speed on the map whatever is drawn (a picture skipped rather than the party slowed) | on | next start | [Game speed](FEATURES.md#game-speed) |
-
-**Picture and music (from the next start)**
-
-| Loader label | Default | Takes effect | Details |
-|---|---|---|---|
-| Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture and music](FEATURES.md#picture-and-music) |
-| Music device | Windows' default | next start | a MIDI device of Windows' to play the game's music, by name: [Picture and music](FEATURES.md#picture-and-music) |
-
-**Wake of the Ravager (optional)** and **Saves**
-
-| Loader label | Default | Takes effect | Details |
-|---|---|---|---|
-| Choose its folder... | found by itself where it can be | next start | where Wake of the Ravager is installed, for the new priest spells' icons and pictures: [Requirements](README.md#requirements) |
-| Quick save and quick load: on the map, F5 saves at once on the QUICK page of the save window, and F9 opens the load window there | on | at once | [Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) |
-| Autosave: on coming into another area and after a fight, on the QUICK page of the save window | on | at once | [Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) |
-| Open the folder | (a button) | | opens the Named saves folder: [Saves under their names](FEATURES.md#saves-under-their-names) |
-| Put a save in a slot... | (a button) | | puts a named save back in one of the game's slots: [Saves under their names](FEATURES.md#saves-under-their-names) |
-
-### Elsewhere in the Loader
-
-The Loader's other settings are outside the Options tab, and **Restore defaults** leaves them be.
-
-| Setting | Where | Default | Kept |
-|---|---|---|---|
-| **Game window**: Single (320x240), Double (640x480), Triple (960x720), Quadruple (1280x960) or Full screen | the top of the window | Triple (960x720) | remembered (`settings.json`); counts from the next start |
-| **Text size**: **A+** and **A-** (or Ctrl +, Ctrl - and Ctrl 0), up to 2.5 times | the top of the window | normal | for this session: the Loader opens at the normal size |
-| **Readable layout** | above the dice log | on | remembered (`settings.json`) |
-| **Show details (the sums behind each roll)** | above the dice log | on | for this session |
-| **Show unlabelled rolls** | above the dice log | off | for this session |
-| **The game folder** | asked for at the first **Start the game** when it isn't in GOG's usual folders, or `--game-dir` ([troubleshooting](README.md#troubleshooting)) | found in GOG's usual folders | remembered (`settings.json`) |
-| **Dark Sun Recompiled or DOSBox** | found in or beside this folder, or `--recompiled` and `--dosbox` ([Dark Sun Recompiled](README.md#dark-sun-recompiled)) | DOSBox, unless Recompiled is found | looked for at each start; a choice made with `--recompiled` or `--dosbox` remembered (`settings.json`) |
-| **Speakers' names** | the Dialogue tab (**Name speaker...**, or a right-click on a name) | learned from the talk | remembered (`settings.json`) |
-| **Which Options sections are open** | the Options tab (a section's header) | all closed | remembered (`settings.json`) |
-| **Show** and **Only spells the party has a caster level for** | the Spells tab | all, off | for this session |
-| **Keep a journal** | the Journal tab | on | remembered (`settings.json`) |
-
-What each does: [the Loader's window](README.md#the-loaders-window) and [the dice
-log](README.md#the-dice-log).

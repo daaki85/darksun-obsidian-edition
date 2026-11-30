@@ -10,9 +10,10 @@ from typing import Optional
 from . import values
 from .guestmem import GuestMemory, locate
 from .layout import Layout
-from .process import ProcessMemory, find_dosbox_processes
+from .process import FileMemory, ProcessMemory, find_dosbox_processes, is_dosbox_x, memory_file
 from .savefile import load_party
 from .search import OPS, SearchSession
+from .files import find_file
 
 DEFAULT_LAYOUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                               "layouts", "shattered_lands.json")
@@ -26,18 +27,48 @@ class CliError(Exception):
 def connect(args, started: Optional[int] = None) -> GuestMemory:
     """DOSBox's guest memory: in the process --pid names, else in STARTED (the pid of the DOSBox,
     or recompiled program, this Loader started: another DOSBox running beside it doesn't matter),
-    else in the only DOSBox running."""
+    else in the game started from this folder earlier if it still runs in DOSBox-X, else in the
+    only DOSBox running (of several, the only one of the Options tab's engine: a DOSBox-X beside
+    a DOSBox 0.74 is not taken for it, nor the other way). A game in DOSBox-X is read through its
+    memory file (process.FileMemory), found by its process (launch.game_memory_file); the
+    environment's DSLOADER_MEMORY_FILE names one outright (the playtest kit's)."""
+    from . import launch
     pid = args.pid if args.pid is not None else started
-    if pid is None:
-        found = find_dosbox_processes()
-        if not found:
-            raise CliError("No DOSBox process found: start the game (Start the game, top left).")
-        if len(found) > 1:
-            listing = ", ".join(f"{p} ({n})" for p, n in found)
-            raise CliError(f"Several DOSBox processes are running: {listing}. Pick one with --pid.")
-        pid = found[0][0]
     host_base = None if args.host_base is None else values.parse_int(args.host_base)
+    if memory_file():
+        return _located_file(memory_file(), pid or 0)
+    if pid is None:
+        pid, memory = launch.memory_game()
+        if pid:
+            return _located_file(memory, pid)
+        pid = _the_dosbox(find_dosbox_processes(), launch.dosboxx.engine(launch.load_settings()))
+    memory = launch.game_memory_file(pid) if host_base is None else ""
+    if memory:
+        return _located_file(memory, pid)
     return _located(pid, host_base)
+
+
+def _the_dosbox(found, engine: str) -> int:
+    """The one DOSBox of FOUND ((pid, name) each) to read: the only one; of several, the only one
+    that is the ENGINE's kind (DOSBox-X, or not). CliError when there is none, or no telling."""
+    from .dosboxx import DOSBOX_X
+    if not found:
+        raise CliError("No DOSBox process found: start the game (Play Shattered Lands, top left).")
+    mine = [(p, n) for p, n in found if is_dosbox_x(n) == (engine == DOSBOX_X)]
+    if len(found) > 1 and len(mine) != 1:
+        listing = ", ".join(f"{p} ({n})" for p, n in found)
+        raise CliError(f"Several DOSBox processes are running: {listing}. Pick one with --pid.")
+    return (mine or found)[0][0]
+
+
+def _located_file(path: str, pid: int) -> GuestMemory:
+    """The guest memory in DOSBox-X's memory file PATH (PID its process, 0 if not known)."""
+    proc = FileMemory(path, pid)
+    try:
+        return locate(proc)
+    except BaseException:
+        proc.close()
+        raise
 
 
 def _located(pid: int, host_base=None) -> GuestMemory:
@@ -65,8 +96,11 @@ def cmd_processes(args) -> None:
         print("No DOSBox processes found.")
     for pid, name in found:
         try:
-            guest = _located(pid)
-            print(f"{pid:>7}  {name}  guest RAM: {guest.size // (1024 * 1024)} MB at host {guest.base:#x}")
+            from . import launch
+            memory = launch.game_memory_file(pid)
+            guest = _located_file(memory, pid) if memory else _located(pid)
+            where = f"in its memory file {memory}" if memory else f"at host {guest.base:#x}"
+            print(f"{pid:>7}  {name}  guest RAM: {guest.size // (1024 * 1024)} MB {where}")
             guest.proc.close()
         except Exception as e:
             print(f"{pid:>7}  {name}  ({e})")
@@ -120,8 +154,12 @@ def cmd_next(args) -> None:
 
 
 def cmd_save(args) -> None:
+    from . import namedsaves
     layout = Layout.load(args.layout)
-    mem = load_party(args.file, layout)
+    if namedsaves.is_wotr_save(args.file):  # (Wake of the Ravager's: its records' sizes and places)
+        mem, layout = _sequel_party(args.file, layout)
+    else:
+        mem = load_party(args.file, layout)
     slots = [layout.decode_slot(i, mem.read) for i in range(layout.count)]
     slots = [s for s in slots if s[0]]
     if not slots:
@@ -134,12 +172,27 @@ def cmd_save(args) -> None:
         print(label.ljust(width) + "".join(cell.ljust(w) for cell, w in zip(cells, cols)))
 
 
+def _sequel_party(path: str, sl_layout: Layout):
+    """A Wake of the Ravager save's party and the layout to read it with, as cmd_save reads Shattered Lands':
+    the sequel's layout (ravlog.apply_layout, and the window's party layout made from Shattered Lands'
+    SL_LAYOUT, ravlog.window_layout), its sheets made the Loader's 48h first if the game wrote them 42h
+    (ravager.resized_chunks)."""
+    from . import gff, ravager, ravlog
+    from .savefile import party_from_chunks
+    ravlog.apply_layout()
+    layout = Layout(ravlog.window_layout(sl_layout.raw), sl_layout.path)
+    with open(path, "rb") as f:
+        chunks = gff.read_gff(f.read())
+    chunks.update(ravager.resized_chunks(chunks, ravager.SHEET_SIZE))
+    return party_from_chunks(chunks, layout, path), layout
+
+
 def cmd_checks(args) -> None:
     from . import gpl, launch
     game_dir = launch.find_game_dir(args.game_dir)
     if game_dir is None:
         raise CliError("Can't find the game folder; pass --game-dir.")
-    path = launch._find_file(game_dir, "GPLDATA.GFF")
+    path = find_file(game_dir, "GPLDATA.GFF")
     if path is None:
         raise CliError(f"No GPLDATA.GFF in {game_dir}.")
     with open(path, "rb") as f:
@@ -192,7 +245,8 @@ def _follow_once(args) -> None:
             time.sleep(2)
     with ExitStack() as connection:
         connection.callback(guest.proc.close)
-        log = DiceLog(guest, record_everything=args.raw)
+        from . import ravlog
+        log = ravlog.make(guest, record_everything=args.raw)  # (Wake of the Ravager's when its helper is loaded)
         connection.callback(log.close, stats_timeout=None)
         connection.callback(log.detach)
         log.answer_stats_in_background()
@@ -229,6 +283,9 @@ def _follow_once(args) -> None:
                 for line in log.lines(show_all=args.all):
                     print(line, flush=True)
                 learned, _ = log.save_learned(add_learned_speakers, set_pickpocketed)  # (one refused: next pass)
+                if log.follow_switches():
+                    print(f"(settings.json changed: quick save keys {'on' if log.quicksave.keys else 'off'}, "
+                          f"autosave {'on' if log.quicksave.auto else 'off'})", flush=True)
                 for portrait, name in learned.items():
                     print(f"(Portrait {portrait} is {name})", flush=True)
                 for entry in log.take_dialogue():
@@ -248,14 +305,7 @@ def _follow_once(args) -> None:
 def _game_dir(args) -> str:
     """The game folder: remembered, found, or asked for (and then remembered)."""
     from . import launch
-    # (the recompiled program first: with it the game folder needs no DOSBox)
-    if getattr(args, "recompiled", None):
-        program = os.path.abspath(args.recompiled)
-        if not os.path.isfile(program):
-            raise CliError(f"{program} is not there; give the path of Dark Sun Recompiled's program (dsun.exe).")
-        launch.update_settings({"recompiled": program})
-    elif getattr(args, "dosbox", False):
-        launch.update_settings({"recompiled": False})   # (also not the one found beside the mod)
+    _engine_args(args)  # (the recompiled program first: with it the game folder needs no DOSBox)
     game_dir = launch.find_game_dir(args.game_dir)
     if game_dir is None:
         import tkinter
@@ -267,7 +317,7 @@ def _game_dir(args) -> str:
         if not game_dir:
             raise CliError("No game folder chosen.")
         if not launch.is_game_dir(game_dir):
-            raise CliError(f"{game_dir} has no DSUN.EXE and DOSBOX folder; pick the GOG install folder.")
+            raise CliError(f"{game_dir} has no {launch.game_dir_wanted()}.")
     with launch.SETTINGS_LOCK, launch._settings_file_lock():  # (another process's change kept)
         settings = launch.load_settings(strict=True)
         changed = dict(settings, game_dir=os.path.abspath(game_dir))
@@ -280,11 +330,44 @@ def _game_dir(args) -> str:
     return os.path.abspath(game_dir)
 
 
+def _engine_args(args) -> None:
+    """--recompiled PROGRAM: remembered, and this start uses it whatever engine the Options tab
+    chose (Dark Sun Recompiled's own picker starts the mod this way, so that the Loader is there to
+    switch on its rules, kits, shadows and the rest: launch.RECOMPILED_NOW); --dosbox: not again."""
+    from . import launch
+    if getattr(args, "recompiled", None):
+        program = os.path.abspath(args.recompiled)
+        if not os.path.isfile(program):
+            raise CliError(f"{program} is not there; give the path of Dark Sun Recompiled's program (dsun.exe).")
+        launch.update_settings({"recompiled": program})
+        launch.RECOMPILED_NOW = program
+    elif getattr(args, "dosbox", False):
+        launch.update_settings({"recompiled": False})   # (also not the one found beside the mod)
+
+
+def _ravager_dir(args) -> Optional[str]:
+    """With --ravager: Wake of the Ravager's folder (given, chosen on the Options tab, or found);
+    None without it."""
+    if not getattr(args, "ravager", None):
+        return None
+    from . import launch, ravager
+    _engine_args(args)
+    given = None if args.ravager is True else args.ravager
+    folder = ravager.find_dir(launch.load_settings().get("game_dir"), given)
+    if folder is None:
+        raise CliError(f"Wake of the Ravager (GOG 1.1, DSUN.EXE {ravager.WOTR_SIZE:,} bytes) isn't "
+                       f"{'in ' + given if given else 'found'}: give its folder, --ravager FOLDER.")
+    return folder
+
+
 def cmd_launch(args) -> None:
     from . import launch
-    game_dir = _game_dir(args)
+    ravager_dir = _ravager_dir(args)
+    game_dir = ravager_dir or _game_dir(args)
     dosbox, problem = launch.launch(game_dir, "the Loader's window")
     print(launch.started_line(game_dir))
+    if ravager_dir:
+        print(launch.RAVAGER_NO_LOG[0].upper() + launch.RAVAGER_NO_LOG[1:] + ".")
     if launch.left_out_line():
         print(launch.left_out_line())
     if problem:
@@ -298,11 +381,13 @@ def cmd_launch(args) -> None:
 def cmd_play(args) -> None:
     """Start the game with DSCLOG and the in-game additions, with no window of our own:
     the dice log runs in the background (for each turn's rolls and the spell slots) until
-    DOSBox closes. Problems are shown in a message box and written to play.log."""
+    DOSBox closes. Problems are shown in a message box and written to play.log. With --ravager,
+    Wake of the Ravager's (its dice log the sequel's, ravlog.make, once its helper is loaded)."""
     import time
     import traceback
     from . import launch
-    from .dicelog import DiceLog, DiceLogError, error_key
+    from . import ravlog
+    from .dicelog import DiceLogError, error_key
     from .guestmem import GuestMemoryError
     from .process import ProcessError
     log_path = os.path.join(launch.HERE, "play.log")
@@ -318,14 +403,18 @@ def cmd_play(args) -> None:
             from tkinter import messagebox
             root = tkinter.Tk()
             root.withdraw()
-            messagebox.showwarning("Dark Sun (in-game rolls)", text)
+            messagebox.showwarning(title, text)
             root.destroy()
         except Exception:
             print(text)
 
+    title = "Dark Sun (in-game rolls)"
     try:
-        game_dir = _game_dir(args)
-        dosbox, problem = launch.launch(game_dir, "Play Dark Sun (in-game rolls)")
+        ravager_dir = _ravager_dir(args)
+        if ravager_dir:
+            title = "Wake of the Ravager (in-game rolls)"
+        game_dir = ravager_dir or _game_dir(args)
+        dosbox, problem = launch.launch(game_dir, "Play " + title)
         if problem:
             tell(f"The in-game additions can't run with this copy of the game ({problem}). "
                  "The game starts without them.")
@@ -344,11 +433,15 @@ def cmd_play(args) -> None:
                 time.sleep(1)
         if guest is None:
             return
-        log = DiceLog(guest)
-        log.answer_stats_in_background()
-        log.use_settings(settings)  # as last set on the Loader's Options tab
-        log.speaker_names = launch.speaker_names()
-        log.learned_speakers = launch.learned_speakers()
+        def new_log():
+            # (the game's own: Shattered Lands' or the sequel's, by the helper it has loaded, as the window's)
+            made = ravlog.make(guest)
+            made.answer_stats_in_background()
+            made.use_settings(settings)  # as last set on the Loader's Options tab
+            made.speaker_names = launch.speaker_names()
+            made.learned_speakers = launch.learned_speakers()
+            return made
+        log = None
         started = time.time()
         said = collections.deque(maxlen=300)  # the dice log's and dialogue's last lines, for a crash report
         talk = collections.deque(maxlen=80)
@@ -357,9 +450,18 @@ def cmd_play(args) -> None:
         while dosbox.poll() is None:
             try:
                 if not attached:
+                    loaded = ravlog.running(guest)  # (True the sequel's helper, False Shattered Lands', None neither yet)
+                    if loaded is None:
+                        time.sleep(1)
+                        continue
+                    if log is None or loaded != isinstance(log, ravlog.RavDiceLog):
+                        if log is not None:
+                            log.close()
+                        log = new_log()
                     try:
                         log.attach()
                         attached = True
+                        note("The dice log follows " + ("Wake of the Ravager" if loaded else "Shattered Lands") + ".")
                     except (DiceLogError, GuestMemoryError, ProcessError, OSError):
                         time.sleep(1)
                         continue
@@ -371,6 +473,7 @@ def cmd_play(args) -> None:
                 for entry in log.take_dialogue():
                     talk.extend(line for line in (entry.text, *entry.replies, entry.chosen and "You chose: " + entry.chosen) if line)
                 log.save_learned(launch.add_learned_speakers, launch.set_pickpocketed)  # (one refused: next pass)
+                log.follow_switches()  # (settings.json changed by hand: the quick save switches)
             except ProcessError:
                 # (DOSBox closing, or gone: the loop's test says which; if it runs on, attached again)
                 attached = False
@@ -415,7 +518,7 @@ def main(argv=None) -> int:
     common.add_argument("--pid", type=int, help="DOSBox process id (default: the only DOSBox running)")
     common.add_argument("--host-base", help="skip auto-detection: host address of guest RAM")
 
-    p = argparse.ArgumentParser(prog="dsloader", description="Dark Sun Obsidian Edition Loader: starts Dark Sun: Shattered Lands with the mod; party, dice log and memory tools")
+    p = argparse.ArgumentParser(prog="dsloader", description="Dark Sun Obsidian Edition Loader: starts Dark Sun: Shattered Lands and Wake of the Ravager with the mod; party, dice log and memory tools")
     sub = p.add_subparsers(dest="command", required=True)
 
     s = sub.add_parser("view", parents=[common], help="open the Loader's window")
@@ -424,6 +527,8 @@ def main(argv=None) -> int:
 
     s = sub.add_parser("launch", parents=[common], help="start the game with the dice log helper, then the Loader's window")
     s.add_argument("--game-dir", help="the game's install folder (remembered after the first time)")
+    s.add_argument("--ravager", nargs="?", const=True, metavar="FOLDER",
+                   help="start Wake of the Ravager instead (its folder found, or FOLDER)")
     s.add_argument("--layout", default=DEFAULT_LAYOUT, help="layout JSON file")
     s.add_argument("--window-scale", type=int, choices=(1, 2, 3, 4),
                    help="DOSBox's window: 3 (the default) is three times the game's 320x200, 2 twice, 4 four times "
@@ -451,6 +556,8 @@ def main(argv=None) -> int:
                         "one unzipped into this folder, or into a darksun-recompiled folder beside it, is found by itself; "
                         "--dosbox undoes it)")
     s.add_argument("--dosbox", action="store_true", help="back to starting the game in DOSBox")
+    s.add_argument("--ravager", nargs="?", const=True, metavar="FOLDER",
+                   help="start Wake of the Ravager instead (its folder found, or FOLDER)")
     s.set_defaults(func=cmd_play)
 
     s = sub.add_parser("dicelog", parents=[common], help="print the game's dice rolls as they happen")

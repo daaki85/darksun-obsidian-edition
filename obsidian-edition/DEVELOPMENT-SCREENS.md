@@ -40,6 +40,7 @@
 - [More characters](#more-characters)
 - [Game speed](#game-speed)
 - [Picture and music](#picture-and-music)
+- [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 
 ## The Dialogue tab
 
@@ -135,7 +136,7 @@ themselves are worded each their own way ("The party gains 4,000 exp!").
 
 Tests: `tests/test_journal.py` (entries kept and read again, a save loaded showing its own chain,
 a branch played from it, entries from while the numbers were away, a lost file, the tab on a real
-window, and with `DSUN_GPLDATA` no script using the journal's numbers). Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-16-journal.md)
+window, and with `DSUN_GPLDATA` no script using the journal's numbers). Verified: [log](../playtest/logs/2026-11-16-journal.md)
 (Kurzak's speeches recorded; a save holding an older id loaded, its id read back from the game,
 and the talk after it filed as a branch).
 
@@ -179,12 +180,14 @@ sure it is:
 `quests.status`: finished when any `done` holds or the reward is among the
 journal's reward entries of the chain shown (so it goes back with a load, as
 the chain does); open when not finished and any `given` holds; else not known
-and not listed. A quest with no `given` shows only once finished. 45 quests:
-39 from the rewards of the game's routine (49 of the 57 calls), 2 from
+and not listed. A quest with no `given` shows only once finished. 47 quests:
+41 from the rewards of the game's routine (51 of the 57 calls), 2 from
 scripts' own awards (two more such awards end quests of the 39: the chief's
 daughter and the alliance), 4 of the mod's own (Semyon's shipment, the
 champions' bout, the cooked vulture, the arena's ring: the modules' own
-flags). `LEFT_OUT` lists the other 8 calls with the reason for each. The
+flags). `LEFT_OUT` lists the other 6 calls with the reason for each; none is left out
+for a cause not known (the last two, Semyon let into the Veiled Alliance and
+the Wyvern Master slain, were read on 2026-11-29). The
 words are the project's own: with the game's scripts at hand,
 `NoGameTextTests` checks no line of the table holds a line of theirs.
 
@@ -253,6 +256,33 @@ strongholds' ends), and "given" flags for most quests (of the game's, only
 Gilal, the chief's daughter, the temple, Notaku's three errands and the
 alliance have one): the rest show under Finished only.
 
+**Wake of the Ravager.** `dsloader/ravquests.py` is the sequel's table, put in
+`quests.QUESTS` (with `BY_KEY` and the saves' chunks) by `ravlog.apply_layout`
+while the sequel runs; `game.FLAGS_PTR` and `NUMBERS_PTR` are its DS:15F2h and
+DS:15F6h then (SAVE chunks 30 and 31; the flags' bytes in memory the same as a
+loaded save's, 2026-11-28), so `quest_look` reads it as Shattered Lands'. Its
+rewards: script 27's routines at 112 (each party member) and 148 (one person),
+the amount in number 3, the regions' scratch flags cleared at 228-353
+(`questdraft.SEQUEL`, chosen by the missing GPLX): 125 calls in 60 scripts and
+103 of the scripts' own awards, every one of its 350 scripts read (`gpl.py`:
+with no GPLX a query's test takes a value when the next byte can start one,
+and B3h is a field term as B1h). 43 quests: 37 by a flag set beside the
+reward, one by a number (Surrakina's bargain), five by their message alone;
+`LEFT_OUT` gives the reason for each of the other 90 calls (small finds and
+skill checks, talk checks that can be tried again, amounts shared in a
+region, flags cleared later, one never given: GPL 45 at 2451 waits for flag
+127, which no script sets). None is left out for a cause not known: the last
+eight were read on 2026-11-29 with the clue book's maps and the walkthroughs. Six have a `given` (Arslan's errand, the
+medallion, the villager in the rubble, Fayina's debt, the hermit's student,
+Velden's armour);
+the walkthrough in the private repository helped name them, the words the
+project's own. The rest were looked for on 2026-11-28 (each reward script's
+flags tested before it and set in another script, the talk beside them read):
+most are finds, fights and puzzles that no one asks for, so they have nothing
+to show before they are done. Tests:
+`tests/test_ravquests.py` (with `DSUN_WOTR`, the same checks as Shattered
+Lands' against the sequel's scripts, and none of the table's lines theirs).
+
 ## The combat log in the game
 
 ([In the features page](FEATURES.md#the-combat-log-in-the-game).)
@@ -260,7 +290,7 @@ alliance have one): the rest show under Finished only.
 ### What the game allows
 
 What was measured before the panel was built (Stage 0 of
-[the design brief](https://github.com/daaki85/darksun-obsidian-edition/blob/main/reports/archive/combat-log-design-handoff.md)), with the patched game and the
+[the design brief](../reports/archive/combat-log-design-handoff.md)), with the patched game and the
 dice log running:
 
 - **Pages.** The game keeps a table of pages at `0980:0004` (DSUN.EXE
@@ -335,7 +365,15 @@ dice log running:
   into view, which left copies of the panel on the map; so when `PANEL_TICK`
   finds the view moved since its last pass (`CAM_X`, `CAM_Y` against
   `panel_cx`, `panel_cy`), it has the view drawn again whole (`VIEW_AGAIN`),
-  round the panel, and then puts the panel. The inline routine's way back
+  round the panel, and then puts the panel. That came a pass late, so the copies stood
+  for up to 49 frames grabbed at a fight's turn (the header in a row, "Needs Needs
+  Needs"): since 2026-11-27 the game's moves of the view are caught as they end, as
+  the sequel's (`PANEL_FOLLOW` at the three "add sp,8" after 2191:0648, the view
+  following a figure; `CENTRE_THING`, `CENTRE_XY` at the end of the centring routines
+  191F:01FF and 191F:0281, a turn's centring), and `VIEW_MOVED` draws again only where
+  the scroll copied the panel to (its place moved by the old view less the new: one
+  rectangle, `REDRAW_CLIPPED`), then puts the panel; a copy now shows for 2 frames at
+  most, while the game itself is still drawing. The inline routine's way back
   (`RESUME`, which the floor's and the rectangle routine's probes also use,
   and which the parts come through) is kept on the stack while the parts are
   drawn: overwritten, the game went on from the wrong place and wrote over its
@@ -404,7 +442,11 @@ dice log running:
   (`art.Font`); without it the panel has no lines. A new picture is written
   only when something in it changes.
 - **Scrolling (Stage 3).** DSCLOG's mouse handler (`PANEL_MOUSE`, in
-  `MOUSE_EVENT`) notes where the pointer is (header `+332`, game pixels, as
+  `MOUSE_EVENT`; DSCLOG2's `PANEL_EVENT`, in its own `MOUSE_EVENT`, with
+  `PANEL_HERE`, the panel shown on the map, in place of `PANEL_LIVE`'s page
+  test, for L too; the sequel's first version looked for the press in the
+  main loop's call for the pointer, which missed a quick click and let the
+  game walk there) notes where the pointer is (header `+332`, game pixels, as
   the driver gives them), and a left press on the panel, while the page on
   show is the one the panel was last drawn into (not under a game window), is
   counted with where it was (`+338` on) and kept from the game with its
@@ -438,7 +480,9 @@ dice log running:
   waiting on keys, where L is the game's) and the Loader is there. The Loader
   shows the panel while `Panel.open` (saved as `combat_log_open`, off at
   first): L with it hidden shows it, L or the header's **L** button
-  (`combatlog.key_rect`) with it shown hides it, in a fight or out of one. Out
+  (`combatlog.key_rect`) with it shown hides it, in a fight or out of one (in
+  the sequel too: DSCLOG2 has the whole view drawn again, `VIEW_AGAIN`, when the
+  panel hides or shrinks, so it goes at once there as well, #373). Out
   of fights the log takes the lines with a roll in them
   (`Log.add(rolls_only=True)`). The level and size are saved in the settings
   (`combat_log_level`, `combat_log_size`). Out of a fight the header says the
@@ -459,7 +503,10 @@ dice log running:
 
 - **The quiver's count.** After each party shot the dice log floats "Arrows: N left" (the quiver's
   count) or "Out of arrows" over the archer (`quiver.py` through `labels.py`, in the charges' blue
-  and priority; none with names over figures off). The turn kept when the quiver runs dry: [An
+  and priority; none with names over figures off), for a missile weapon whose type's first word has
+  bit 3 set (`SHOOTS_AMMO`: what both games' count of a shot's ammunition asks, SL's 58C97h, the
+  sequel's 5D3BAh; a chatkcha has none, and the sequel's sling neither). The sequel's attack routine
+  logs its d20 at the same code (5D05Ch, SL's 589C0h) with SL's frame, so the same step serves it. The turn kept when the quiver runs dry: [An
   archer's last arrow](DEVELOPMENT-CONTENT.md#an-archers-last-arrow-and-a-dry-quiver).
 - **What starts one.** A spell's cast: `CAST_SITE` (INT 98h and its site
   number over `mov cx,[bp+6]` at 772AAh, the start of the routine at 772A5h
@@ -473,12 +520,15 @@ dice log running:
   combatants, `3972:0C36h`, has one entry a thing).
 - **The Loader's side** (`labels.py`). Each label is drawn in the game's font,
   its ink with a dark edge a pixel round it (the colours nearest gold or
-  light grey and near black in the palette DSCLOG last read), as two one-bit
-  masks of 16 bytes a row (128 pixels; longer names shortened word by word,
+  light grey and near black in the palette DSCLOG last read), as a one-bit
+  mask of the ink, 16 bytes a row (128 pixels; longer names shortened word by word,
   then cut) and 11 rows. They go into one of four slots in DSCLOG's tail
-  (the header's `+1834` its segment, `+1838` their offset; `LBL_SIZE` 360
+  (the header's `+1834` its segment, `+1838` their offset; `LBL_SIZE` 184
   bytes each: the label's number, width, height, how far above
-  the feet, the two colours, the map thing, the masks), the number written
+  the feet, the two colours, the map thing, the mask). The helper puts the
+  edge on each pixel off the ink with ink among its eight neighbours
+  (`LP_VROW`, `LABEL_PUT`), the edge `labels.masks` makes: until 2026-11-28 the
+  Loader wrote that as a second mask, 704 bytes of upper memory in all. The number is written
   0 first and last of all, so DSCLOG never takes a half-written one. A label
   stays 1.5 seconds, a charge used 3 (`CHARGE_FOR`); a new one takes the slot
   of one over the same figure, else a free one, else the oldest, but a "Miss"
@@ -537,7 +587,8 @@ Character screen does the same through `INT F3h`, called once it has drawn the
 character's two panels (the saves under the item icons; MOVE, the creature
 record's +1Bh, and THAC0 at x D8h on HP's and PSI's lines, 7Fh and 86h, clear
 of HP's value at its longest), and the routine that lists the weapons through
-`INT FAh` after each one. The Loader keeps the numbers in DSCLOG's memory,
+`INT FAh` after each one. The THAC0 at the top is the creature's own (its base, +1 of STATS), the weapon
+lines' each with all that counts. The Loader keeps the numbers in DSCLOG's memory,
 with the time it last did: older than 5 seconds, DSCLOG shows the sheet's
 numbers instead. Before a screen is drawn, DSCLOG asks the Loader to
 update them and waits for its answer, half a second at most (`STATS_SYNC`:
@@ -558,6 +609,17 @@ whose pace may hang on it. Measured with a save (Zulak's inventory,
 (85 on average) before, 42-45 putting an item down and 63-67 picking one up
 after; skipping every retrace wait saves no more, and the rest is the game's
 own drawing (a faster game speed shortens it). Nothing else in the game changes.
+In Wake of the Ravager DSCLOG2's `PROBE_CHAR` and `PROBE_VIEW` draw the same, from the same Loader's numbers
+(`stats_head`, STATS' first 24 bytes: the base THAC0, saves, the weapons' THAC0 and the thief skills), which
+`RavDiceLog._write_stats_now` writes into DSCLOG2's tail (`rstats`, the header's `+162`); the header's
+`+166`/`+168` are the request and the answer, as DSCLOG's. The reading is all in the tail (`RS_CHAR`, `RS_VIEW`,
+`RS_THIEF`, `RS_RANGER`, `RS_ENTRY`, `RS_SYNC`, reached by `TAIL_CALL`), and a weapon's line gets its THAC0
+from `RS_WEAPON` (site 104: the "add sp,12h" at 7AE9Bh after the weapon list's line routine, which is SL's with
+one more word). With the Loader silent the sheet's numbers come back: the creature's THAC0, the sheet's saves,
+and for a thief the skills from the tables with what is worn (`C_THIEF`, then `TH_GEAR`: [the thief
+gear](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab)). Tests: `tests/test_ravstats.py`. The flip is the same code (its call to the wait at 1698Fh, the wait at 13BA4h):
+DSCLOG2's `FLIP_WAIT` (site 237, `flip_wait`) does the same, `SCREEN_IS` at `DS:0DABh` (seen: 2 with the
+inventory up, the flips there counted in `flip_quick`, the map's waiting as before).
 
 Which class levels up next, on View Character: the game looks up the XP for
 each class's next level in its tables and shows the lowest. Where it adds the
@@ -623,6 +685,15 @@ the level (DS:4AECh, the LEVEL button's), and prints them in the empty panel
 under the spells with the game's text routine (2B7Ah:16Dh). The PSIONIC list
 has no lines, so it shows none.
 
+The routine's failure exit (2B8FCh, "mov ax,-1 / jmp", a null window) jumped to the
+"pop si" that `window` replaces, so it ran the patch's NOP and returned without the pop
+(SI not yet changed there, so nothing seen); `window_fail` sends it to the same "pop si /
+leave / retf" at 2B8B7h, the routine before's end. `JumpIntoSiteTests` (test_gamepatch.py,
+the game's DSUN.EXE from `DSUN_EXE` or `/tmp/playtest/inst`) scans every near jump and call
+for one landing past a patch's first byte; short jumps, the switch tables and the overlays'
+entries were checked against a disassembly once (only `path`'s jnz at 60D82h, in code that
+patch steps over).
+
 The Loader writes the lines (`DiceLog.slots_lines`, `_write_slots`, only when
 they change): for each kind of magic the member casts, a heading (`SPELLS
 LEFT`, or `NO SPELLS IN ARMOUR` for a multiclass preserver's wizard spells
@@ -632,7 +703,9 @@ shifted 4, the level; 0 the heading), "|" between them. The numbers are
 `game.spell_slots`: the slots left from the game's own counts, and the most
 with WIS's bonus (`max_spell_slots`), at the levels the class levels reach
 without WIS (the game gives WIS's bonus slots at levels the class can't cast
-yet too). They are the Characters tab's.
+yet too), with the kit's rule or without it (`kit=False`: a Crusader's one fewer
+leaves a 7th-level cleric no 4th-level slot of the class's own, but WIS's is cast
+there, so the level keeps its line). They are the Characters tab's.
 
 ## Detonate's blast on an item
 
@@ -818,7 +891,9 @@ What the game's code does, and the Loader after it:
 - **THAC0** before the target counts: `GameData.weapon_hits` (with `unarmed=True` a member with only
   a bow gets its fists for melee). The target's part, from 5B8:EDh (7C3E9h) and DSCLOG's
   `PROBE_STEALTH`: its Blur 2 worse, its Fogbolt 2 better, the Golden Girdle of Urnst 3 worse for a
-  sword in melee.
+  sword in melee. With Weapon traits, a gythka's first melee swing 4 worse (DSCLOG's piercing
+  attack), and the target's wounds from piercing hits this fight (`DiceLog.pierced`, from the
+  `pierces` lines) its AC 1 worse each, no worse than 10 (`hitchance.pierced_ac`).
 - **AC**: `GameData.attack_ac(target, attacker, rear)`, the game's routine (58DD3h) and its effects'
   part (5B8:F2h, 7C557h) read from the code. The sheet's base (+27h) and the worn pieces whose type
   counts (+0Fh 80h): those on the arms, legs and chest (the item's +11h 0, 6, 9) are the armour the
@@ -885,7 +960,7 @@ What the game's code does, and the Loader after it:
 - **The d20**: a 20 hits and a 1 misses whatever is needed (589E9h), so `chance` is 5 to 95; with
   the held-target rule a Paralyzed or Out Cold target is hit on any roll (`HELD_HIT`).
 
-Tests: `tests/test_hitchance.py`. Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-17-hit-chance.md).
+Tests: `tests/test_hitchance.py`. Verified: [log](../playtest/logs/2026-11-17-hit-chance.md).
 
 ### Under the pointer
 
@@ -951,7 +1026,7 @@ Tests: `tests/test_hitchance.py`. Verified: [log](https://github.com/daaki85/dar
 Tests: `tests/test_hover.py` (the box and the game's word believed inside it; the swing by the
 pointer's mode; every text within a label's width in the game's font; "Miss" and charges before
 it, no write for the same text; two looks, the linger, the turn, the map, the panel; the switch
-with the other two off; the view asked for again). Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-hit-chance-hover.md).
+with the other two off; the view asked for again). Verified: [log](../playtest/logs/2026-11-18-hit-chance-hover.md).
 
 ## Squares in reach
 
@@ -1025,7 +1100,7 @@ squares in the floor pass.
 
 - **R shows and hides them** (`DiceLog._squares_key`, every pass): with the switch on (`squares`),
   the map up (`DS:0BC9h` 1) and a fight on, R or Shift+R flips `squares_shown` (settings.json,
-  on by default), DSCLOG's marks are written at once, a line goes to the dice log and a word
+  off by default: `dicelog.SQUARES_SHOWN`, user's choice 2026-11-29), DSCLOG's marks are written at once, a line goes to the dice log and a word
   floats over the member whose turn it is (`_float`: with "Names over figures" on). The marks are
   drawn while both `squares` and `squares_shown` are on. **The key costs DSCLOG nothing**
   (`dsloader/keywatch.py`): DOSBox's keyboard handler puts every key into the BIOS keyboard
@@ -1036,14 +1111,17 @@ squares in the floor pass.
   keys](HOW-THE-GAME-WORKS.md#the-games-keys): the map's and the fight's at DSUN.EXE 1BC5Bh, 26
   keys; the map's second at 71C1Bh, overlay 4272h, 33 keys; and its letters' jump table at
   71BE3h, c to v), and pressed in the game it did nothing to see. A key the game does use is
-  counted by DSCLOG instead and taken from the game (L, T, S, F5, F9). Two presses between two
-  looks leave things as they were.
+  counted by DSCLOG instead and taken from the game (L, T, S, F5, F9). **A held R is one press**
+  (`KeyWatch.pressed`): an R seen within `HELD` (0.6 s) of the last R seen is the keyboard's own
+  repeat, which DOSBox-X puts in the buffer about ten times a second; any number of Rs in one look
+  are one press too. Before 2026-11-29 each look with an odd number of Rs flipped the squares, and a
+  held R in Wake of the Ravager on DOSBox-X flipped them five times on one turn.
 
 Tests: `tests/test_squares.py` (the rules on a made-up walk map, the bitmap, the upkeep),
 `tests/test_squares_drawing.py` (`TINT_PASS` in the emulator: the crosses, the clip, the rings'
 red kept), `tests/test_keywatch.py` (the buffer's keys, and R). Verified:
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-squares-in-reach.md),
-R and the PSP's map: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-modernisation-features.md).
+[log](../playtest/logs/2026-11-18-squares-in-reach.md),
+R and the PSP's map: [log](../playtest/logs/2026-11-18-modernisation-features.md).
 
 ## F10 takes a whole move back
 
@@ -1103,18 +1181,18 @@ in the game, and mended before anything was committed as finished).
 
 Tests: `tests/test_moveback.py`; `tests/test_f10pin.py` runs `F10_PIN` in Unicorn (Paralyzed or Stuck on
 the member: no move; neither, or a pin on another combatant: the game's). Verified:
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-modernisation-features.md)
+[log](../playtest/logs/2026-11-18-modernisation-features.md)
 (F10 with movement left: the game's, nothing written; after the last step: walks again; after a
 kill made on the last step's square: put back by the game, no walk);
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-20-f10-after-spell.md)
+[log](../playtest/logs/2026-11-20-f10-after-spell.md)
 (after a spell: a cast zeroes the flags, nothing written, Curse, Reflected Image and Magical Stone,
 after the last step and with movement left; Paralyzed by a memory edit after the last step: the
 first version gave the walk, the mended one none, and a plain last step still walks again);
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-20-f10-held-stays.md)
+[log](../playtest/logs/2026-11-20-f10-held-stays.md)
 (`F10_PIN`: Paralyzed after the last step, Stuck after the last step and Paralyzed with movement
 left, every foe Paralyzed too: F10 left the member on its square with its points, no Loader line;
 the pin taken off, F10 the game's again, after the last step with the walk given back);
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-20-f10-real-pin.md)
+[log](../playtest/logs/2026-11-20-f10-real-pin.md)
 (a real pin, no memory edit to it: Stuck by the game's Web on the member's own walk, with movement
 left and after the last step, and at a Stuck turn's start; Paralyzed by the member's own Hold
 Person turned back by Spell Turning, before and after a walk: F10 left the member on its square
@@ -1194,7 +1272,7 @@ bodies, items, things with a trigger; not the party, the dead, secret doors or s
 trigger lists walked; Alt's flag and a stuck one; the rings' table and colours shared with the
 Tab ring, gold out of a fight and red in one; the names' slots).
 
-Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-17-show-usable.md) (the marks in the pens and at the
+Verified: [log](../playtest/logs/2026-11-17-show-usable.md) (the marks in the pens and at the
 fountain, a fight beginning with Alt held, bodies after it, Alt+Tab and Alt+Enter leaving nothing
 stuck). Not seen: a door opened or a talk begun with Alt held, any region but the pens, GOG's
 DOSBox on Windows.
@@ -1213,6 +1291,13 @@ the game centre its view where the drag puts it, with the game's own routine
 keeps the pointer it reports off the edges meanwhile. The Loader only switches
 it (`dsloader/scrolling.py`). (Turning the wheel isn't used: DOSBox 0.74,
 GOG's, never passes it on to the game.)
+
+**In Wake of the Ravager** DSCLOG2 does the same, always (its header's +228,
+`scroll_on`): the same `INT 33h` hook in front of the game's handler, and the
+drag in its `PROBE_SCROLL` (the sequel's main loop's pointer read, where its
+pointer box and the panel already are), centring the view with the sequel's own
+routine (1C5F:01F3, the camera at DS:1408h) while the map is up and no label or
+picture is being drawn.
 
 ## M, U and I: open a screen, close it again
 
@@ -1251,6 +1336,31 @@ still one figure. (A 5 put in the BIOS's buffer waits there: the game reads
 keys only in its keyboard interrupt.) Switch: `gamepatch.PARTY_SPREAD`
 (`party_spread`, always on: [the switches always on](DEVELOPMENT-RULES.md#the-switches-always-on)).
 
+**In Wake of the Ravager** (DSCLOG2's PARTY_LOAD, PARTY_GATHER and SPREAD_TICK, sites 231 and 232): the
+same store, `mov byte [13FAh],0`, where a load finds the party in the leader's figure (70DA6h) and in the
+gathering routine (6A823h, overlay stub 46BD:0025); its caller ([BP+2], [BP+4]) tells a fight's end
+(18C9:21C6h and 18C9:31A9h) from the 6 key (18C9:0ED6h). SPREAD_TICK calls the 5 key's routine through its
+stub, 46BD:002Ah, with the fight state's +19h (segment 3C10h) 0.
+
+**Members kept off a creature's feet** (both games; [the bug](GAME-BUGS.md#pictures-and-memory)). Out of a
+fight the routine moving the map's creatures (in SL's DSUN.EXE file, 206C5h and 20CDFh: its start's
+`mov di,[bp+6]` and its loop's end, `cmp si,4 / jge`) walks each member to a square worked out from the
+leader's by its facing; a taken square (tile byte 40h, map far pointer `DS:556h`) sends the member to the
+leader's square instead, to walk up and stop where its way ends. A creature standing where squares meet
+(Reyhan in the Roost at (1728, 1394)) gives 40h only to the square its feet are in, so a member could rest on
+the squares beside it, drawn into it. `FORMATION_IN` (site `NS_IMAGE+139`, over the `mov di,[bp+6]`) gives
+40h to every square whose middle is under 16 pixels from the feet of a creature within 8 squares of the leader
+(a thing 4 and on, drawn, not hidden or mid-step, its draw entry's flag 4; never the leader's own square),
+noting each; `FORMATION_OUT` (`NS_IMAGE+140`, over the loop's end, run once its last thing is done) takes them
+off again, so nothing else (a creature's own walk, a fight, a save) sees them. `FORMATION_SITE`
+(`NS_IMAGE+138`, over `mov word [1F8h],1` once a member's goal is chosen, 20C8Ch) gives a member the game
+sends to the leader's square the square round the leader nearest it that is free and no other member's goal
+(sides before corners), and skips the goal's setting when that is the goal it has already, so it doesn't step
+to and fro. The routines are `shared_routines.inc`'s SHARED_formation_marks. In Wake of the Ravager the same
+routine: `formation_in` 23F82h, `formation_out` 245A9h, `formation_room` over `mov byte [442h],1` at 24557h,
+DSCLOG2 sites 105 to 107 (the tail's); its things at `DS:67BBh`, 25h bytes each, the tiles' pointer `DS:538h`.
+A leader the player walks onto someone's feet still stands there: only the members' squares are chosen.
+
 ## The view in fights
 
 ([In the features page](FEATURES.md#the-view-in-fights).)
@@ -1279,6 +1389,12 @@ table), and a first version, which put other code there, ran garbled.
 opening, the party walking out through the gate: held still, the party never
 left the view and the scene never went on), so there it is as the game has it,
 as is the map's own walking.
+
+**In Wake of the Ravager** (DSCLOG2's CAMERA_WALK, site 230): the sequel's routine stepping a fight's
+figure (1FD6Bh) centres the view at once when the figure leaves the middle of the screen (64-256 across,
+64-136 down) and otherwise steps it toward the figure (262C:0D80). The site, over `mov bx,[426Dh]`
+(200B7h), sends the routine to its end (2019Bh) in a fight while the figure's feet (SI, DI) are on the
+screen. The turn's start still scrolls the view to whoever's turn it is (21341h), as the game has it.
 
 ## The pointer in scenes, and where it starts
 
@@ -1322,6 +1438,19 @@ black and white arrow of its own, so nothing of the game's is in the mod.
   seen (`MP_X`, `MP_Y`: the arrow's place in a scene, the game's mouse events'
   out of one; the middle at first); a video mode set puts them back, which the
   next step sees (an x past 319) and sets again.
+- **In a scene's wait** (`CINE_WAIT`, the wait's `or bx,bx / ja` at `927DFh`; the wait, `927A1h`,
+  counts BX of the game's ticks and looks at nothing pressed, so a still picture's hold, the SSI
+  logo's 5 seconds, played to its end): each tick is a step as above with no event (DSCLOG calls
+  `CINE_STEP` with DX 0), and a click there makes the wait give 0 (`927EFh`), which the scenes'
+  player takes as a key's end, so the scene ends at once. A key is still read at the next step only
+  (the game's queue isn't read in the wait).
+- **The song's fade after the intro** (`music_fade`, always applied): the script command that
+  changes the song (1FB12h, from the scripts' interpreter at B360h) gives the music routine
+  (35D1:265h, 3B375h) a fade of 1388h (5,000 ms); that routine fades the old song out and holds the
+  game in a loop on the timer's count (3B440h) until it is over, then fades the new one in over the
+  same time. That hold was the grey screen of about 5 seconds before the main menu. The patch makes
+  it 3E8h (1 second), for every script's change of song. Wake of the Ravager's script command for
+  it is an empty routine (no fade, no wait).
 - **At the end** (`CINE_END`, the scenes' routine's `or si,si / jz`, where
   every scene comes, played or skipped) the arrow is wiped.
 
@@ -1354,6 +1483,35 @@ screen the scale depends on the monitor, and DOSBox's own is kept.
 The two are switches (`SCENE_POINTER`: `cine_step`, `cine_end`; `MOUSE_START`:
 `mouse_set`, `mouse_init`). The room in upper memory came from the freeze
 report's records (32 to 16, taken half as often).
+
+**In Wake of the Ravager** (DSCLOG2, always on). The sequel plays its films
+(FLI, the intro and the rest) with a player of its own (831D4h) in mode 13h,
+chained, and asks after each frame for the Shift keys only (`test ax,3` at
+8335Ch: Shift held about a second skips the intro; no other key does). Its
+narrated opening after START GAME, and any spoken map scene, waits in a loop
+for the speech to end (69BDDh: `call 230:51 / or al,al / jnz`), with a planar
+picture up, and can't be skipped at all. DSCLOG2 puts SL's arrow in both:
+`FLI_KEY` after each frame (a press makes the Shift bits, so the game's own
+skip follows; the arrow drawn each frame, as a frame overwrites it), `FLI_END`
+as the player ends (the arrow wiped), and `SPEECH_WAIT` in the speech loop (a
+press stops the speech with the game's own routine, 37B3h:3A5h, and the loop
+ends as if it had; the arrow drawn only when the pointer moves or every 4 BIOS
+ticks: the loop runs hundreds of times a second while the speech plays, with
+the game's timer at about 1 kHz, and redrawing on each pass left the arrow
+never on screen). The drawing is SL's (`cp_draw`), with each pixel's address
+by the sequencer's chain-4 bit: `y*320+x` chained, SL's plane and offset
+otherwise. The pointer's start and speed are SL's `MOUSE_SET` (2F110h, after
+the ranges) and `MOUSE_INIT` (39F0Bh, after the reset). The sequel has no ICON
+6001 or PAL 1, so the Loader writes `POINTER.BIN` from the Shattered Lands
+folder (`ravager.write_pointer`).
+
+**The message box in the sequel** (NO PATH FROM HERE, NO LINE OF SIGHT, a
+scroll's YOU LEARN THE SPELL) waits Shattered Lands' time from `MSG_SHOWN`
+(5 of the game's clock, 52 ms, as SL's box counts 10,000 event passes, about
+0.05 s) plus the options' MESSAGE DELAY past its least (`[26B7h]`, tenths of a
+second, 20 to 100; the Loader's `message_delay` patch starts it at 20, not 50); a left or right press (taken from the game's events by DSCLOG2's
+mouse handler while the box waits) or a key (taken by its INT 16h hook) ends
+the wait at once, as Shattered Lands' own box closes on a key or a click.
 
 ## Spells on the Effects screen
 
@@ -1413,6 +1571,23 @@ a file with valid party tables back as `SAVE`/`SAVB`/`SAVC`/`SAVD` + the slot, t
 the slot's save first kept as `Replaced - Page P slot NN - NAME.SAV` (which
 `sync` doesn't match, so never removes).
 
+**In the sequel** (DSCLOG2's MORE SAVES): the same letters in the same two names (DS:2088h, 20B9h) and the
+same buttons. The sequel's save and load window is WIND 18500 (Shattered Lands' 3009, the same items at the same
+places), its EXIT button 18302 with picture 18109 (the same drawing in the sequel's colours, in its packed form):
+`savepages.rav_chunks` puts PAGE 1 to PAGE 4 and QUICK (478Ah to 478Eh) in the Loader's copy of RESOURCE.GFF,
+made after ravui from the EXIT the copy then shows (Shattered Lands' with the interface on), their colours read off
+that picture (`savepages.SAMPLES`). Site 238 takes both of the window routine's ways out for what it has no use
+for: a key (7DABCh) and a button (7DD51h; the routine's `[BP+6]` says which, 6 or 2). PgUp, PgDn and the buttons
+change the letter and run the window's own routines, as DSCLOG does (search the folder, draw the ten rows, choose
+a row, its name below), then set the buttons' states (PAGE_BUTTONS: the page shown out of use, and LOAD while the
+row chosen has no save) and draw the window again. Enter is out of the window's key table (7E04Ah: Esc, Enter, Up,
+Down), so it comes to site 238 too: on to LOAD (7DE21h) unless the load window's row chosen has no save. Site 216
+sets the states as the window opens (in place of the `add sp,4` after the opening routine draws the window: the
+far call before it is fixed up as the overlay loads). Site 239 gives each page's GREQ chunks their own numbers (B
+200 + the slot, C 300, D 400, QUICK 100), and the load's GREQ read (site 84) takes the same base. The map's first
+pass with no window up notes the page of 1 to 4 shown and puts QUICK back to it, so a window opens on the page of
+1 to 4 shown last, as in Shattered Lands (where the Loader does it).
+
 ### Quick save, quick load and autosave
 
 ([In the features page](FEATURES.md#quick-save-quick-load-and-autosave).) `dsloader/quicksave.py`
@@ -1445,7 +1620,7 @@ chunks and `STXT 1` into `DARKRUN.GFF` and copies it to the file; it shows nothi
 gives up a request not taken within 6 seconds.
 
 What the window does besides, and why the direct call needs none of it (Verified:
-[log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-17-quick-save.md)):
+[log](../playtest/logs/2026-11-17-quick-save.md)):
 
 - opening the window (overlay 428Ah, 7452Dh) closes the item boxes (1587h:22BAh), stops the
   map's drawing while the window is made (1587h:2CCBh, undone by 2C8Dh at the end) and sets the
@@ -1619,6 +1794,12 @@ A walker now raises a puff every 6 pixels, as meant. Before, the clock's tick
 was added in place of the distance, so it raised one nearly every pass. A
 walker off the view raises none.
 
+**In Wake of the Ravager** (DSCLOG2's PACE_PASS and PACE_DRAW, sites 233 and 234): the sequel's map frame
+(21A61h) has Shattered Lands' shape: the step for everything 21E0:2BB9 (its "something moved" a byte at
+[BP-1]), the drawing and flip 21E0:1478, the step flag DS:265Ah and the clock DS:145Eh set by the timer
+(2A1AAh), the list of what moved at 42A2h:0028h. The counters `pace_ran`, `pace_lost` and
+`pace_skipped` are in DSCLOG2's segment (offsets from `nasm -l`).
+
 ## Picture and music
 
 ([In the features page](FEATURES.md#picture-and-music).)
@@ -1659,7 +1840,7 @@ the output stretches it to 4:3 (and in full screen to the desktop).
   starts](#the-pointer-in-scenes-and-where-it-starts)) is too.
 
 Seen on Linux's DOSBox 0.74-3, which has no DirectDraw and takes its plain
-surface for GOG's `output=ddraw` (Verified: [log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-17-picture-music.md)):
+surface for GOG's `output=ddraw` (Verified: [log](../playtest/logs/2026-11-17-picture-music.md)):
 
 - Every window opens at its size with every picture (640x480, 960x720,
   1280x960; 320x240 at Single whatever is asked), and OpenGL takes both
@@ -1705,3 +1886,231 @@ Tests: `tests/test_launch.py` (the picture's lines for every window), `tests/tes
 stored choice read, anything unknown the default; DOSBox's `[midi]` lines; Windows' device names
 read through a stand-in for winmm; the Loader's list) and `tests/test_viewer_options.py` (the
 window's two choices).
+
+## The engine: GOG's DOSBox or DOSBox-X
+
+([In the features page](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x).)
+
+`engine` in `settings.json` is "dosbox-x" or "gog" when the player chose one (`dosboxx.chosen`).
+With neither (the default, and anything else stored) `dosboxx.engine` gives DOSBox-X when one is
+found that isn't too old (`dosboxx.usable`, its version asked once a program and file time), else
+GOG's. The program (`dosboxx.program`) is `dosbox_x_path`, the player's, if that file is there,
+else the one in the Loader's `dosbox-x` folder (`dosboxx.bundled`: `dosbox-x.exe` on Windows,
+`dosbox-x` or `dosbox-x.app` elsewhere), which the release puts there for Windows (below).
+`soundfont` is a `.sf2` file. The order at a start (`launch._launch`, `launch.recompiled_now`): a
+recompiled program the command line names for this start (`--recompiled`, as Dark Sun Recompiled's
+picker hands its starts to the Loader: `RECOMPILED_NOW`, whatever the engine chosen); DOSBox-X chosen (GOG's
+DOSBox chosen skips the recompiled program too);
+the [recompiled program](README.md#dark-sun-recompiled) when it is found or remembered; DOSBox-X by
+default; GOG's DOSBox. For the sequel the recompiled program is taken only when it has the sequel's
+mod built (`build/ds2o`) or a release's `builder` folder to build it on first start
+(`launch.recompiled_has_sequel`), else DOSBox. Restore defaults removes `engine` (`SWITCH_DEFAULTS` has `None` for it). Wake of the
+Ravager follows the same engine (`launch._launch_wotr`): with DOSBox-X, `_launch_wotr_dosbox_x`
+makes its copies as for GOG's DOSBox and writes DOSBox-X's whole configuration with the sequel's
+autoexec (`dosboxx.conf_lines(sequel=...)`, from `ravager.conf_lines`), the CD as F: from
+`dosbox-x/ravager-cd.cue` (`ravager.cd_sheet`: GOG's `game.ins` with each file's full path as the
+folder has it; GOG names `music\Track02.ogg` where the folder is `MUSIC`, which DOSBox-X couldn't
+open on Linux, so the CD wasn't mounted and the game quit); both games start through
+`launch._start_dosbox_x`. With GOG's
+nothing below runs: `launch._launch`, `write_conf` and `is_game_dir` take their old path. With
+DOSBox-X (`launch._launch_dosbox_x`):
+
+1. `dosboxx.problem` refuses the start with no program, one that is gone, or one older than
+   2025.01.01 (`dosboxx.version`: `dosbox-x -version` asked of the program; on Windows, where
+   that opens a console and waits for a key, and where the program gives no answer, the version
+   is read from the program's own file, which holds the name of its configuration file,
+   `dosbox-x-2026.10.01.conf`). A version that can't be read at all is let through: the memory
+   file then says (below).
+2. The patched game and the copies are made as ever (`prepare_patched_game`).
+3. The memory file's name is `dosboxx.memory_path`: `obsidian-edition-<ten hex digits of the
+   Loader folder's path>.mem`, in `/dev/shm` on Linux (memory, not a disk), else the temp folder
+   (`dosbox_x_memory_dir` in `settings.json` names another folder; hand-edited). One name for
+   each Loader folder, since only one game runs from a folder at a time ([the game's
+   lock](DEVELOPMENT-INTERNALS.md#reading-and-writing-memory)). A file left by an earlier game is
+   removed before the start.
+4. `launch.write_conf` writes DOSBox-X's **whole** configuration to `dosbox-x/obsidian.conf` in
+   the Loader's folder (`dosboxx.conf_lines`; nothing of GOG's `dosbox_darksun.conf` is read,
+   because DOSBox-X's defaults differ from 0.74's), and DOSBox-X is started in that folder as
+   `dosbox-x -conf obsidian.conf -nopromptfolder -nomenu -fastlaunch`, what it prints kept in
+   `dosbox-x/dosbox-x.log` for the crash report. The game's folder is mounted by its full path
+   and never written to.
+5. `launch.note_game` writes the game's pid, program and memory file in `game.lock` (a third
+   line, `memory PATH`), so a Loader opened later finds the game and its file again
+   (`launch.memory_game`).
+
+**Following the game.** `__main__.connect` reads a game in DOSBox-X through
+`process.FileMemory` (the file) and anything else through `process.ProcessMemory` (the
+process): [reading and writing memory](DEVELOPMENT-INTERNALS.md#reading-and-writing-memory)
+has how, and the memory's layout under each engine. Which file a process has is
+`launch.game_memory_file(pid)`: the Loader's own record, the lock file's, or, for a DOSBox-X
+started outside the Loader (the playtest kit's `start_dosboxx.sh`), the `memory file=` line of
+the configuration its command line names (`dosboxx.process_memory_file`, Linux's `/proc`).
+With no pid given and several DOSBoxes running, the only one of the chosen engine's kind is
+taken (`process.is_dosbox_x`: a `dosbox-x` beside a `dosbox` is never taken for it, nor the
+other way), and two of a kind are listed for `--pid` as before. The window's status line says
+"Connected to the game (DOSBox-X, process N, through its memory file PATH)".
+
+**The end.** `launch.closed_line` names what closed ("DOSBox-X closed."; ended by a signal on
+Linux, "it was ended by signal 9 (killed)"), `GAMEEND.COM` and `GAMEOK.TXT` work as on 0.74 (a
+DOSBox-X closed mid-game is a [crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) with
+"The game didn't end on its own"), and `launch.release_game` removes the memory file once the
+game has ended (DOSBox-X leaves it). The window lets go of the file the moment its DOSBox-X
+closes (`_dosbox_closed`), so file and lock are gone a tenth of a second after the process (a
+kill: 2.5 seconds, the crash report written first). If the Loader closes first the file stays, with the lock
+file's lines, for the next Loader to attach by; if the game then ends unseen, the next
+`hold_game` or start removes the file.
+
+**The configuration**, line by line (`dosboxx.conf_lines`; each was needed, found in
+[the experiment](../playtest/logs/2026-11-18-dosbox-x.md)
+and [the engine's own log](../playtest/logs/2026-11-19-dosbox-x-engine.md)):
+
+| Setting | Without it |
+|---|---|
+| `[dosbox] memory file=PATH`, `memsize=32`, `machine=svga_s3` | (the point; GOG's machine and memory) the file is 32 MB, sparse, mode 0600, made as DOSBox-X starts |
+| `[sblaster] irq=5` (`sb16`, 220h, DMA 1, high DMA 5) | DOSBox-X's default is IRQ 7: the game stops, "Mel Fatal Error ... DSP Detect Fail" |
+| `[config] dos=umb` (not DOSBox-X's `high, umb`) | DOS takes the HMA; DSCLOG's far block goes into upper memory and leaves no room there for the game's overlay buffer |
+| `[dos] minimum mcb free=100`, `kernel allocation in umb=true` | the game loads at 0824h, not 0224h: 26.7 KB less conventional memory than on 0.74 |
+| `[dos] ems=false`, `xms=true`, `umb=true` | as on 0.74 ([EMS off](DEVELOPMENT-INTERNALS.md#ems-off)) |
+| `[dos] umb end=FBFF`, with `[dosbox] rom bios allocation max=16` and `rom bios minimum size=16` | upper memory ends at EFFFh (the BIOS takes F000h up): 48 KB less for DSCLOG (free upper memory 16,368 bytes in place of 65,520 in `fountain-user`). `umb end` past EFFFh without the two BIOS lines turns upper memory off ([the log](../playtest/logs/2026-11-25-dosbox-x-upper-memory.md)) |
+| `[sdl] autolock=true`, `middle_unlock=none`, `clip_mouse_button=none`, `autolock_feedback=none` | the middle button unlocks the mouse and the right one is DOSBox-X's clipboard: no map drag |
+| `[sdl] mouse_wheel_key=0` | each turn of the mouse wheel is an up or down arrow key to the game (DOSBox-X's default, -1): the wheel walked the party, in both games (2026-11-29) |
+| `[sdl] sensitivity=N,N` (100 over the window's scale, across and down) | one number alone is across only: in a Triple window the pointer went three times too fast down the screen (60 of the hand's pixels moved it 48 game pixels; 16 on 0.74 and with both) |
+| `[render] doublescan=false`, `aspect=true` | the 320x200 mode handed on as 640x400: a window twice the size asked for |
+| `[sdl] showmenu=false`, and `-nomenu` | DOSBox-X's menu bar makes the window taller than the picture |
+| `[dosbox] quit warning=false`, `fastbioslogo=true`, `startbanner=false`; `-fastlaunch`, `-nopromptfolder` | a question at closing, a logo and a banner at the start, a question about the working folder |
+| `[dos] log console=true` | (kept for the crash report: DOS's own text, "DSCLOG loaded.", goes to `dosbox-x.log`) |
+
+`UMBPLUS.COM` runs in the autoexec as on 0.74 and changes nothing (the upper memory chain isn't
+0.74's; DOSBox-X's block already starts lower, at CC00h, after the VGA BIOS, C000h-C3FFh, and
+DOS's own tables, C400h-CBFFh, and ends at FBFFh: 192 KB, where 0.74's D000h-EFFFh is 128 KB).
+Moving DOS's tables out of upper memory (`kernel allocation in umb=false`, `private area in
+umb=false`) would add 32 KB there but take 32 KB of conventional memory; `umb start` can't go
+below them.
+
+**DOSBox-X in the release.** `.github/workflows/release.yml` downloads DOSBox-X's own 64-bit
+Windows build of `DOSBOX_X_VERSION` (`dosbox-x-vsbuild-win64-VERSION-portable.zip` from its GitHub
+release; `DOSBOX_X_SHA256`, when set, is checked: it holds that zip's) and adds `dosbox-x.exe`, `COPYING.txt` (GPL 2),
+its `README.txt` and a `SOURCE.txt` of its own to the zip's `dosbox-x` folder. DOSBox-X's source
+archive of the same tag goes beside the zip as an asset of the release, so the source is offered
+from the same place as the program (GPL 2, section 3). Nothing of DOSBox-X is in this repository
+(`dosbox-x/` is in `.gitignore`: the Loader's work folder). Linux has no DOSBox-X build of its
+own (its project ships a Flatpak) and macOS's is unsigned, so neither comes with the mod.
+The step is `.github/scripts/add_dosbox_x.py`. The **Test package** workflow
+(`.github/workflows/test-package.yml`) runs it too, on every pull request and by hand on any branch, so a
+tester downloads what a release would give: the run's artifact `Obsidian-Edition-test-BRANCH-COMMIT` (the
+PR's Checks tab, Test package, Summary, Artifacts) is the unpacked zip with DOSBox-X in its `dosbox-x`
+folder, and `dosbox-x-source-VERSION` is the run's other artifact.
+
+**The Options tab's other settings on this engine.**
+
+*Game speed* (`dosboxx.SPEEDS`; the `cycles` setting's three values name the choice, not
+DOSBox-X's cycles). DOSBox-X does less with the same cycles than 0.74, and each core needs its
+own number. Measured with `playtest/framerate.py 20` in the slave pens (`pens-after-arena`), the
+whole party walking, everything on, a fresh start for each run, both engines in one session
+(2026-11-19; 0.74 is Ubuntu's 0.74-3 with the Loader's configuration):
+
+| Engine, core, cycles | Pictures a second | Steps run / lost a second | Walking, map units a second | Host CPU |
+|---|---|---|---|---|
+| 0.74, GOG's own (normal core, 7,000; two runs) | 6.4, 6.0 | 44 / 35, 46 / 33 | 97, 102 | 14%, 13% |
+| **DOSBox-X normal 8,000** (through the Loader's start; two runs) | 6.5, 6.8 | 50 / 33, 49 / 34 | 99, 97 | 14% |
+| DOSBox-X normal 7,000; 8,500; 10,000 | 6.1; 7.1; 7.7 | 42 / 38; 49 / 33; 58 / 31 | 91; 99; 106 | 15%; 15%; 16% |
+| 0.74 dynamic 20,000 | 15.4 | 68 / 26 | 113 | 20% |
+| **DOSBox-X dynamic 22,000** | 15.2 | 67 / 26 | 114 | 16% |
+| DOSBox-X dynamic 20,000; 24,000 | 14.2; 15.9 | 67 / 26; 68 / 26 | 114; 113 | 15%; 17% |
+| 0.74 dynamic 35,000 (two runs) | 18.8, 18.9 | 81 / 13, 81 / 14 | 139, 142 | 28%, 26% |
+| **DOSBox-X dynamic 42,000** | 18.8 | 81 / 14 | 141 | 23% |
+| DOSBox-X dynamic 40,000; 44,000 | 18.4; 18.9 | 78 / 17; 83 / 12 | 133; 141 | 22%; 22% |
+
+So: **GOG's own** is `core=normal`, `cycles=fixed 8000` (0.74's `core=auto` runs this game on its
+normal core at GOG's 7,000); **Faster** `core=dynamic`, 22,000; **Fastest** `core=dynamic`,
+42,000. `dynamic` is DOSBox-X's dynamic core for the computer it runs on: `dynamic_x86` here; on
+an ARM computer (an Apple Silicon Mac) it is `dynamic_rec`, which did more per cycle in the
+experiment (165 map units a second at 45,000 against 151), so the numbers would want measuring
+there. The BIOS clock and the game's clock kept real time in every run.
+
+*The game window and the picture* (`dosboxx.display`; `launch.picture` decides which picture the
+window has, as for 0.74):
+
+| Game window | Plain | Scanlines, TV | Sharp |
+|---|---|---|---|
+| Single | `output=surface`, `scaler=none` | plain | plain |
+| Double | `output=surface`, `scaler=normal2x` | `output=surface`, `scaler=scan2x`, `tv2x` | `output=openglnb`, `windowresolution=640x480`, `scaler=none` |
+| Triple | `output=openglnb`, `windowresolution=960x720`, `scaler=normal3x` | `output=surface`, `scaler=scan3x`, `tv3x` | `output=openglnb`, `windowresolution=960x720`, `scaler=none` |
+| Quadruple | `output=openglnb`, `windowresolution=1280x960`, `scaler=normal4x` | `output=openglnb`, `windowresolution=1280x960`, `scaler=scan2x`, `tv2x` | `output=openglnb`, `windowresolution=1280x960`, `scaler=none` |
+| Full screen | `fullscreen=true`, `fullresolution=desktop`, `output=opengl`, `scaler=normal3x` | the same with `scan3x`, `tv3x` | the same with `output=openglnb`, `scaler=none` |
+
+- Seen (Xvfb, Mesa's software OpenGL 4.5): every window opens at its size with every picture;
+  Scanlines and TV draw as on 0.74; Sharp is hard-edged.
+- **`normal3x` and `normal4x` on the surface output drew an empty grey window** with this game
+  (`normal2x`, `scan3x` and `tv3x` draw there), so Plain at Triple and Quadruple goes through
+  `openglnb`, which stretches the scaler's picture to 4:3 unsmoothed, as 0.74's surface does
+  with its line table. Where OpenGL fails DOSBox-X falls back to the surface by itself.
+- Quadruple Scanlines and TV are the 2x scaler doubled by `openglnb` (0.74: by `opengl`,
+  smoothed), so the dark lines stay whole lines.
+- Full screen was seen under a window manager (openbox on Xvfb, a 1280x720 screen): the window
+  takes the screen and the picture is 942 pixels wide, as in the 960x720 window: 4:3, black at
+  the sides. Without a window manager (bare Xvfb) SDL2 switches to full screen in name only.
+  Plain is smoothed there (`opengl`), as GOG's own full screen is.
+- Not offered yet: `output=openglpp` (pixel-perfect: whole multiples only, so 4:3 just at
+  1600x1200, 5x6; at 960x720 it draws 960x600), which fits none of the four windows, and
+  `glshader=` (CRT shaders: files that come with DOSBox-X's packages, not with every build). Both
+  want a setting of their own.
+- Full screen is switched while playing with DOSBox-X's host key and F (F12, on Windows F11);
+  the window's status line says so.
+
+*The music device* (`dosboxx.midi_lines`, from `midi_device` and `soundfont`):
+
+| Chosen | Written |
+|---|---|
+| a device number (Windows' MIDI outputs, as `midiout.devices` lists them) | `mididevice=win32`, `midiconfig=N` |
+| an ALSA port (`128:0`) | `mididevice=alsa`, `midiconfig=128:0` |
+| the default, and a soundfont file that is there | `mididevice=synth`, `midiconfig=FILE` |
+| the default, no soundfont | `mididevice=default` |
+
+DOSBox-X has FluidSynth twice. `mididevice=synth` plays into DOSBox-X's own mixer beside the
+Sound Blaster, so the music needs nothing outside DOSBox-X and is in DOSBox-X's own recordings;
+`mididevice=fluidsynth` (with `fluid.soundfont`) plays through FluidSynth's own sound driver
+instead, which found no PulseAudio here and left the game silent (the experiment;
+playtest/logs/2026-11-21-dosbox-x-unchecked.md). The Loader writes `synth`. MT-32 (`mididevice=mt32`, which needs the Roland ROMs) is not
+written for any setting.
+
+*The GUS patches* (`gus_patches`, `launch.GUS_SETTING`): a folder or a TiMidity `.cfg` file, for
+Dark Sun Recompiled only. When it is there, `launch.recompiled_env` starts the program with it as
+`DS_GUS_PATCHES` (darksun-recompiled's `runtime/gus.c`: a stand-in for Gravis's UltraMID behind
+the game's own GUS music driver, playing from those patches); with none the program's own
+`dsun.ini` (`guspatches=`) decides. DOSBox and DOSBox-X are not given it.
+
+**Windows and macOS.** On Windows the game started under DOSBox-X with its music (2026-11-27), and the
+owner has since played both games there: Shattered Lands under the one that comes with the mod
+(2026-11-29: "Dosbox-x works fine with Shattered Lands"), and Wake of the Ravager, where the wheel that
+walked the party (#366) and the combat log left on screen after L (#373) were found, and the L key's fix
+confirmed (2026-11-29). On macOS the code is written and unit-tested, not run. What the code does there, from DOSBox-X's source
+(`src/hardware/memory.cpp`, 2026.10.01):
+
+- *Windows.* DOSBox-X opens the memory file with `CreateFile` (read and write, sharing
+  `FILE_SHARE_READ | FILE_SHARE_WRITE`, not delete), cuts it to nothing, sets its size, marks it
+  sparse, and maps it with `CreateFileMapping` **with no name**: another program can't open the
+  mapping, only the file. Python's `os.open` shares read and write, so the open succeeds. There
+  is no `pread` on Windows, and Windows doesn't promise that `ReadFile`/`WriteFile` agree with a
+  mapped view; it does promise that views of one local file agree, whichever mapping object they
+  come from. So `FileMemory` maps the file itself there (`mmap`). While the Loader holds its
+  mapping the file can't be cut (`ERROR_USER_MAPPED_FILE`): a DOSBox-X started again would get
+  no memory file, so the Loader drops the mapping when the game ends and removes the file before
+  each start (a start is refused, with the reason, if it can't). The game is held still for the
+  item gate with `NtSuspendProcess` on a handle opened by pid. `-version` isn't run there. The
+  configuration is written in the ANSI code page, as for 0.74 (`conf_encoding`): untried.
+- *macOS.* The same code as Linux (`mmap` of the file, `MAP_SHARED`; the Loader reads with
+  `pread`). No `/dev/shm`: the file goes in the temp folder, on disk, where the system writes
+  changed pages back now and then. The process list comes from `ps` (no `/proc`), and a stop
+  signal is taken as done. The Loader has never run on macOS with either engine.
+- `playtest/dosboxx_memtest.py` checks the file's half of this on any system without the game
+  ([the kit's tools](../playtest/TOOLS.md)).
+
+Tests: `tests/test_dosboxx.py` (the engine setting, the version read three ways and refused when
+old, the memory file's name and folder, every line of the configuration for each window, picture,
+speed, music device and soundfont, the start with a stand-in program: the lock file's memory
+line, the file removed at the end, a killed DOSBox-X's lines), `tests/test_filememory.py` (the
+file as guest memory both ways, `pread` and mapped; a cut file and a closed DOSBox-X as
+`ProcessError`; holding the process still by pid; `connect`'s choice among a DOSBox, a DOSBox-X
+and the Loader's own game), `tests/test_viewer_options.py` (the Engine section: chosen, saved,
+an old program refused, the soundfont, Restore defaults).

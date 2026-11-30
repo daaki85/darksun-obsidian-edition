@@ -1,7 +1,7 @@
 """The Options tab's switches (viewer.Viewer._options_changed, restore_defaults) on a real Loader
 window: every switch the Loader reads (launch.CONTENT, game.RULE_SETTINGS, launch.SWITCH_DEFAULTS)
 saved when one changes, and set back by Restore defaults; the picture and the music device; and the Help button, which opens the
-player's guide. Needs tkinter and a display (else skipped:
+player's guide; and Play Wake of the Ravager, beside Play Shattered Lands. Needs tkinter and a display (else skipped:
 run under xvfb-run for it)."""
 
 import json
@@ -16,6 +16,7 @@ from dsloader import game, launch  # noqa: E402
 
 try:
     import tkinter as tk
+    import tkinter.ttk  # noqa: F401
     from dsloader import viewer
     from dsloader.layout import Layout
 except ImportError:  # no tkinter in this Python
@@ -44,6 +45,9 @@ class OptionsTests(unittest.TestCase):
         devices = viewer.midiout.devices
         self.addCleanup(lambda: setattr(viewer.midiout, "devices", devices))
         viewer.midiout.devices = lambda: None
+        bundled = viewer.dosboxx.BUNDLED_DIR  # (the Loader's own may hold a DOSBox-X a release brought)
+        self.addCleanup(lambda: (setattr(viewer.dosboxx, "BUNDLED_DIR", bundled), viewer.dosboxx._USABLE.clear()))
+        viewer.dosboxx.BUNDLED_DIR = os.path.join(d, "mod-dosbox-x")
 
         def no_game():
             raise OSError("no game in a test")
@@ -67,9 +71,11 @@ class OptionsTests(unittest.TestCase):
         v.combat_log_level.set("detail")
         v.ring_mode.set("off")
         v.picture.set("tv")
+        v.engine.set("dosbox-x")
         v._show_midi(2)
         v._options_changed()
         settings = self.saved()
+        self.assertEqual(settings["engine"], "dosbox-x")
         # (every switch off; the game changes with no switch, game.ALWAYS_ON, none of theirs written)
         self.assertEqual(launch.content(settings), {key: False for key in launch.CONTENT})
         self.assertFalse(set(settings) & game.ALWAYS_ON)
@@ -97,6 +103,142 @@ class OptionsTests(unittest.TestCase):
         for key, default in launch.SWITCH_DEFAULTS.items():
             self.assertEqual(settings.get(key), default, key)
         self.assertEqual(launch.effective_switches(settings), launch.effective_switches({}))
+
+    def test_engine(self):
+        """The engine (Engine, from the next start): GOG's DOSBox with no DOSBox-X found and none
+        chosen; the DOSBox-X program asked for, its version said, one too old for the memory file
+        refused and not kept; the soundfont file; Restore defaults back to no engine chosen (so
+        DOSBox-X, one being remembered) with the program remembered; the mod's own DOSBox-X."""
+        v = self.viewer
+        dosboxx = viewer.dosboxx
+        self.assertEqual(v.engine.get(), "gog")
+        self.assertIn("engine", v.sections)
+        d = os.path.dirname(launch.SETTINGS)
+        old, new = os.path.join(d, "old-dosbox-x"), os.path.join(d, "dosbox-x")
+        with open(old, "wb") as f:
+            f.write(b"dosbox-x-2024.03.01.conf")
+        with open(new, "wb") as f:
+            f.write(b"dosbox-x-2026.10.01.conf")
+        saved = viewer.filedialog.askopenfilename, viewer.messagebox.showerror, viewer.messagebox.askyesno
+        self.addCleanup(lambda: (setattr(viewer.filedialog, "askopenfilename", saved[0]),
+                                 setattr(viewer.messagebox, "showerror", saved[1]),
+                                 setattr(viewer.messagebox, "askyesno", saved[2])))
+        errors = []
+        viewer.messagebox.showerror = lambda title, text, **k: errors.append(text)
+        # DOSBox-X chosen with no program yet: remembered, and the status says it can't start
+        v.engine.set("dosbox-x")
+        v._engine_chosen()
+        self.assertEqual(self.saved()["engine"], "dosbox-x")
+        self.assertIn("can't start yet", v.status.get())
+        self.assertIsNotNone(dosboxx.problem(self.saved()))
+        # one too old: said, and not kept
+        viewer.filedialog.askopenfilename = lambda **k: old
+        v.choose_dosbox_x()
+        self.assertEqual(len(errors), 1)
+        self.assertIn("too old", errors[0])
+        self.assertNotIn("dosbox_x_path", self.saved())
+        # a new one: kept, its version shown
+        viewer.filedialog.askopenfilename = lambda **k: new
+        v.choose_dosbox_x()
+        self.assertEqual(self.saved()["dosbox_x_path"], new)
+        self.assertIn("2026.10.01", v.dosbox_x_status.get())
+        self.assertIn("new enough", v.dosbox_x_status.get())
+        self.assertIsNone(dosboxx.problem(self.saved()))
+        self.assertEqual(launch.effective_switches(self.saved())["engine"], "dosbox-x")
+        # nothing chosen in the dialog: nothing changed
+        viewer.filedialog.askopenfilename = lambda **k: ""
+        v.choose_dosbox_x()
+        self.assertEqual(self.saved()["dosbox_x_path"], new)
+        # the full screen keys named for the engine
+        v.window_choice.set("Double (640x480)")
+        v._window_chosen()
+        self.assertIn("F12 and F", v.status.get())
+        # the soundfont file
+        font = os.path.join(d, "gm.sf2")
+        open(font, "wb").close()
+        viewer.filedialog.askopenfilename = lambda **k: font
+        v.choose_soundfont()
+        self.assertEqual(self.saved()["soundfont"], font)
+        self.assertIn("gm.sf2", v.soundfont_status.get())
+        self.assertIn(f"midiconfig={font}", dosboxx.midi_lines(self.saved()))
+        v.no_soundfont()
+        self.assertEqual(self.saved()["soundfont"], "")
+        self.assertIn("mididevice=default", dosboxx.midi_lines(self.saved()))
+        # Dark Sun Recompiled's GUS patches: a folder, a .cfg, none
+        asked = viewer.filedialog.askdirectory
+        self.addCleanup(lambda: setattr(viewer.filedialog, "askdirectory", asked))
+        viewer.filedialog.askdirectory = lambda **k: d
+        v.choose_gus_folder()
+        self.assertEqual(self.saved()["gus_patches"], d)
+        self.assertEqual(launch.recompiled_env(self.saved())["DS_GUS_PATCHES"], d)
+        self.assertIn("Gravis UltraSound", v.gus_status.get())
+        cfg = os.path.join(d, "freepats.cfg")
+        open(cfg, "w").close()
+        viewer.filedialog.askopenfilename = lambda **k: cfg
+        v.choose_gus_cfg()
+        self.assertEqual(self.saved()["gus_patches"], cfg)
+        v.no_gus()
+        self.assertEqual(self.saved()["gus_patches"], "")
+        self.assertNotIn("DS_GUS_PATCHES", launch.recompiled_env(self.saved()))
+        # back to GOG's
+        v.engine.set("gog")
+        v._engine_chosen()
+        self.assertEqual(self.saved()["engine"], "gog")
+        self.assertIn("GOG's DOSBox", v.status.get())
+        v._window_chosen()
+        self.assertIn("Alt+Enter", v.status.get())
+        v.engine.set("dosbox-x")
+        v._engine_chosen()
+        viewer.messagebox.askyesno = lambda *a, **k: True
+        v.restore_defaults()
+        self.assertEqual(v.engine.get(), "dosbox-x")  # (none chosen, and one is remembered)
+        self.assertNotIn("engine", self.saved())
+        self.assertEqual(self.saved()["dosbox_x_path"], new)  # (the program stays remembered)
+        self.assertEqual(launch.effective_switches(self.saved())["engine"], "dosbox-x")
+        # the mod's own DOSBox-X (a release's dosbox-x folder): said as the one that runs the game
+        v.dosbox_x_path = ""
+        os.makedirs(dosboxx.BUNDLED_DIR, exist_ok=True)
+        with open(os.path.join(dosboxx.BUNDLED_DIR, dosboxx.BUNDLED_NAMES[0]), "wb") as f:
+            f.write(b"dosbox-x-2026.10.01.conf")
+        self.assertIn("comes with the mod", v._dosbox_x_line())
+        self.assertEqual(dosboxx.engine({}), "dosbox-x")
+
+    def test_engine_fixed_in_a_window_recompiled_opened(self):
+        """Opened from Dark Sun Recompiled's picker (launch.RECOMPILED_NOW: both games start on it): the engine's
+        choices and the DOSBox-X button greyed, and a line says why; a window opened on its own has them."""
+        def widgets(frame):
+            out = []
+            for w in frame.winfo_children():
+                out += [w] + widgets(w)
+            return out
+
+        def engine_part(v):
+            body = widgets(v.sections["engine"].body)  # (not its header, which opens it)
+            return ([w for w in body if isinstance(w, (tk.ttk.Radiobutton, tk.ttk.Button))],
+                    [w.cget("text") for w in body if isinstance(w, tk.ttk.Label)])
+        controls, texts = engine_part(self.viewer)
+        self.assertTrue(controls)
+        self.assertFalse(any(w.instate(["disabled"]) for w in controls))
+        self.assertNotIn(viewer.RECOMPILED_ENGINE_NOTE, texts)
+        saved = launch.RECOMPILED_NOW
+        self.addCleanup(lambda: setattr(launch, "RECOMPILED_NOW", saved))
+        launch.RECOMPILED_NOW = os.path.join(os.path.dirname(launch.SETTINGS), "dsun")
+
+        def no_game():
+            raise OSError("no game in a test")
+        other = tk.Toplevel(self.root)
+        self.addCleanup(other.destroy)
+        controls, texts = engine_part(viewer.Viewer(other, Layout.load(LAYOUT), no_game))
+        self.assertTrue(controls)
+        self.assertTrue(all(w.instate(["disabled"]) for w in controls))
+        self.assertIn(viewer.RECOMPILED_ENGINE_NOTE, texts)
+
+    def test_a_stored_engine_the_loader_doesnt_know_is_gogs(self):
+        with open(launch.SETTINGS, "w") as f:
+            json.dump({"engine": "dosbox-y", "dosbox_x_path": 7, "soundfont": ["x"]}, f)
+        v = viewer.Viewer(self.root, Layout.load(LAYOUT), lambda: (_ for _ in ()).throw(OSError("no game")))
+        self.assertEqual(v.engine.get(), "gog")
+        self.assertEqual((v.dosbox_x_path, v.soundfont), ("", ""))
 
     def test_picture_and_music_device(self):
         """The picture and the music device (Picture and music): each saved as it is chosen, in
@@ -203,6 +345,114 @@ class OptionsTests(unittest.TestCase):
         viewer.webbrowser.open = lambda url: False
         self.viewer.open_guide()
         self.assertIn(os.path.join("manual", "index.html"), self.viewer.status.get())
+
+    def _ravager_button(self, found):
+        """Play Wake of the Ravager pressed with ravager.find_dir answering FOUND: what launch.launch
+        was given and the message boxes shown."""
+        from dsloader import ravager
+        started, shown = [], []
+
+        class Running:
+            args, pid, returncode = ["DOSBox.exe"], 1, None
+
+            def poll(self):
+                return None
+        for module, name, stand_in in (
+                (ravager, "find_dir", lambda sl_dir=None, given=None: found),
+                (launch, "launch", lambda game_dir, what="": started.append(game_dir) or (Running(), None)),
+                (viewer.messagebox, "showinfo", lambda *a, **k: shown.append(a)),
+                (viewer.messagebox, "showerror", lambda *a, **k: shown.append(a))):
+            real = getattr(module, name)
+            self.addCleanup(setattr, module, name, real)
+            setattr(module, name, stand_in)
+        def every(widget):
+            for child in widget.winfo_children():
+                yield child
+                yield from every(child)
+        buttons = [b for b in every(self.root)
+                   if isinstance(b, viewer.ttk.Button) and b.cget("text") == "Play Wake of the Ravager"]
+        self.assertEqual(len(buttons), 1)
+        self.assertFalse(buttons[0].instate(["disabled"]))
+        buttons[0].invoke()
+        return started, shown, buttons[0]
+
+    def test_top_row_wraps_when_narrow(self):
+        """The right-hand group of the top row (Game window, Text size, Freeze report...) goes under
+        the start buttons, whole, exactly when the row is too narrow for both groups, and is beside
+        them otherwise. (Measured, not by fixed widths: the fonts, and the widest window the
+        screen allows, differ from one computer to another.)"""
+        row, starts, top = self.viewer.top_row
+        self.root.deiconify()
+        need = None
+        for width in (1080, 2400):
+            self.root.geometry(f"{width}x700")
+            self.root.update()
+            self.viewer._wrap_top()
+            self.root.update()
+            need = starts.winfo_reqwidth() + top.winfo_reqwidth()
+            wrapped = need > row.winfo_width() - 12
+            self.assertEqual(int(top.grid_info()["row"]), 1 if wrapped else 0, (width, row.winfo_width(), need))
+            self.assertLessEqual(top.winfo_reqwidth(), row.winfo_width(), width)
+        # (so narrow that it must wrap, wherever it runs: below the Loader's least width)
+        self.root.minsize(1, 1)
+        self.root.geometry(f"{need // 2}x700")
+        self.root.update()
+        self.viewer._wrap_top()
+        self.assertEqual(int(top.grid_info()["row"]), 1)
+
+    def test_ravager_button_not_found(self):
+        """Without the sequel found, the button starts nothing and points to Options' Choose its folder..."""
+        started, shown, _ = self._ravager_button(None)
+        self.assertEqual(started, [])
+        self.assertEqual(len(shown), 1)
+        self.assertIn("Choose its folder...", shown[0][1])
+        self.assertIsNone(self.viewer.dosbox)
+
+    def test_ravager_button_starts_the_sequel(self):
+        """Found, the button starts the game in the sequel's folder (launch._launch runs it as Wake of
+        the Ravager), says what isn't ported yet, and both start buttons wait for the game to close."""
+        folder = os.path.join(os.sep, "games", "Dark Sun 2")
+        started, shown, button = self._ravager_button(folder)
+        self.assertEqual((started, shown), ([folder], []))
+        self.assertEqual(self.viewer._game_dir, folder)
+        self.assertIn(launch.RAVAGER_NO_LOG[1:], self.viewer.dice_text.get("1.0", "end"))
+        self.assertTrue(button.instate(["disabled"]))
+        self.assertTrue(self.viewer.start_button.instate(["disabled"]))
+
+
+    def test_take_the_party_across(self):
+        """Take the party to Wake of the Ravager (Options, Wake of the Ravager): the save picked, asked,
+        ravtransfer.transfer run with the folders, its report shown in a window of its own; nothing run
+        without the sequel's folder or when the player says no."""
+        from dsloader import ravager, ravtransfer, wotrart
+        mod = viewer
+        real = (launch.find_game_dir, wotrart.find_resources, ravager.is_wotr_dir, mod.filedialog.askopenfilename,
+                mod.messagebox.askyesno, mod.messagebox.showinfo, ravtransfer.transfer)
+
+        def put_back():
+            (launch.find_game_dir, wotrart.find_resources, ravager.is_wotr_dir, mod.filedialog.askopenfilename,
+             mod.messagebox.askyesno, mod.messagebox.showinfo, ravtransfer.transfer) = real
+        self.addCleanup(put_back)
+        calls, told = [], []
+        launch.find_game_dir = lambda: "/sl"
+        wotrart.find_resources = lambda sl, given=None: "/wotr/RESOURCE.GFF"
+        ravager.is_wotr_dir = lambda folder: folder == "/wotr"
+        mod.filedialog.askopenfilename = lambda **kw: "/sl/SAVE03.SAV"
+        mod.messagebox.showinfo = lambda *a, **kw: told.append(a)
+        mod.messagebox.askyesno = lambda *a, **kw: False
+        ravtransfer.transfer = lambda *a: calls.append(a) or "Lex: place 4 of the roster\n"
+        self.viewer.take_party_to_wotr()
+        self.assertEqual(calls, [])  # (said no)
+        mod.messagebox.askyesno = lambda *a, **kw: True
+        self.viewer.take_party_to_wotr()
+        self.assertEqual(calls, [("/sl/SAVE03.SAV", "/wotr", "/sl", launch.DOS_DIR)])
+        texts = [w for w in self.root.winfo_children() if isinstance(w, tk.Toplevel)]
+        self.assertTrue(any("Lex: place 4" in c.get("1.0", "end") for t in texts for c in t.winfo_children()
+                            if isinstance(c, tk.Text)))
+        ravager.is_wotr_dir = lambda folder: False
+        self.viewer.take_party_to_wotr()
+        self.assertEqual(len(calls), 1)
+        self.assertIn("hasn't found Wake of the Ravager", told[-1][1])
 
 
 if __name__ == "__main__":

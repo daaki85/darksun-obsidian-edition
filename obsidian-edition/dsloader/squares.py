@@ -1,4 +1,5 @@
-"""Where a party member can still walk this turn, marked on the floor in a fight (DSCLOG's SQUARES).
+"""Where a party member can still walk this turn, marked on the floor in a fight (DSCLOG's SQUARES), red
+where a walk there would draw an attack of opportunity (aoo.py).
 
 The Loader works the squares out by the game's own rules and DSCLOG draws them: a small cross
 on each, in the floor pass (as the shadows and the rings, so figures and walls stand on them),
@@ -26,7 +27,7 @@ import heapq
 import struct
 from typing import Dict, Optional, Set, Tuple
 
-from . import dust, game, shadows
+from . import aoo, dust, game, rings, shadows
 
 TSR_SQUARES_ON = 1890  # DSCLOG's header: marks on
 PSP_BYTES, SQ_MAP_PSP = 0x100, 0x5C  # SQ_MAP: in DSCLOG's PSP (the 100h bytes before its header), at 5Ch
@@ -36,6 +37,10 @@ BARRED = 0x40  # a square's bit: nothing walks into it
 POINTS_SEG, POINTS_OFF, FLAGS_OFF = 0x37BD, 0x22B, 0x1D5  # a word a creature: movement, the turn's flags
 CAN_WALK = 1  # (the flags' bit 0)
 STRAIGHT, DIAGONAL = 10, 14
+POSITIONS, POSITION_SIZE = game.POSITIONS, 32  # DS: each map thing's feet (x, y), a record each (the sequel's: ravlog)
+LIGHT_FIRST, LIGHT_LAST = dust.FIRST, dust.LAST  # the colours LIGHT takes and gives (the sequel's: ravlog)
+LIGHT_LEAST, LIGHT_LIGHTER = 0.4, dust.LIGHTER  # (dust.light_table's: the sequel's darker dirt, ravlog's DUST_LEAST and
+                                                #  DUST_LIGHTER)
 SIDE = 32  # the bitmap: SIDE x SIDE squares, a bit each (DSCLOG's SQ_SIDE)
 MAP_BYTES = 2 + SIDE * SIDE // 8  # its origin (column, row), then SIDE // 8 bytes a row
 STEPS = ((0, -1, STRAIGHT), (1, -1, DIAGONAL), (1, 0, STRAIGHT), (1, 1, DIAGONAL),
@@ -107,7 +112,7 @@ def mover(gd) -> Optional[Tuple[int, int, int]]:
     creature = gd.combatant_creature(turn)
     if creature is None:
         return None
-    x, y = struct.unpack("<HH", gd.guest.read(gd.ds * 16 + game.POSITIONS + turn * 32, 4))
+    x, y = struct.unpack("<HH", gd.guest.read(gd.ds * 16 + POSITIONS + turn * POSITION_SIZE, 4))
     at = (gd.load_seg + POINTS_SEG) * 16 + creature * 2
     points, = struct.unpack("<h", gd.guest.read(at + POINTS_OFF, 2))
     flags, = struct.unpack("<H", gd.guest.read(at + FLAGS_OFF, 2))
@@ -124,7 +129,7 @@ def walk_map(gd) -> bytes:
 class Squares:
     def __init__(self):
         self._palettes = -1
-        self._map: Optional[bytes] = None  # SQ_MAP as written
+        self._map: Optional[Tuple[bytes, bytes]] = None  # SQ_MAP and SQ_AOO as written
         self._on: Optional[bool] = None
         self._seen: Optional[Tuple[int, int, int]] = None  # the member's square and points at the last look
 
@@ -144,19 +149,27 @@ class Squares:
             return
         if palettes != self._palettes and palettes:
             far = struct.unpack("<H", guest.read(tsr_hdr + TSR_FAR_SEG, 2))[0] * 16
-            light_off, dac_off = struct.unpack("<HH", guest.read(tsr_hdr + TSR_LIGHT, 4))
-            guest.write(far + light_off, dust.light_table(guest.read(far + dac_off, 768)))
+            light_off, = struct.unpack("<H", guest.read(tsr_hdr + TSR_LIGHT, 2))  # (apart: the sequel's
+            dac_off, = struct.unpack("<H", guest.read(tsr_hdr + TSR_DAC, 2))        #  aren't side by side)
+            dac = guest.read(far + dac_off, 768)
+            guest.write(far + light_off, dust.light_table(dac, LIGHT_FIRST, LIGHT_LAST, LIGHT_LEAST, LIGHT_LIGHTER))
             self._palettes = palettes
         if who != self._seen and self._on:
             self._seen = who  # (walking: the marks stay as they were until the member stands, as
             return  # each change has the whole view drawn again, which slows the walk)
         self._seen = who
         col, row, points = who
-        table = bitmap(reach(grid, col, row, points), col, row)
-        if table == self._map and self._on:
+        near = reach(grid, col, row, points)
+        table = bitmap(near, col, row)
+        red_at = aoo.sq_aoo_at(guest, tsr_hdr)  # (the threatened squares: aoo.py, drawn red)
+        red = aoo.bitmap(near, (col, row), aoo.threats(gd, tsr_hdr, gd.whose_turn(), rings.enemies(gd)),
+                         col, row) if red_at else b""
+        if (table, red) == self._map and self._on:
             return
         guest.write(tsr_hdr + TSR_SQUARES_ON, struct.pack("<H", 0))  # (never a half-written map drawn)
         guest.write(tsr_hdr - PSP_BYTES + SQ_MAP_PSP, table)
+        if red_at:
+            guest.write(red_at, red)
         guest.write(tsr_hdr + TSR_SQUARES_ON, struct.pack("<H", 1))
-        self._map, self._on = table, True
+        self._map, self._on = (table, red), True
         shadows.redraw(gd, tsr_hdr)

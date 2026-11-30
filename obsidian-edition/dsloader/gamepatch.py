@@ -161,6 +161,7 @@ BURN_SITE, ONCE_SITE = NS_IMAGE + 35, NS_IMAGE + 36
 STAB_SITE, TIMES_SITE = NS_IMAGE + 39, NS_IMAGE + 40  # (a backstab: the weapon's dice only, RULE_BACKSTAB)
 DRAW_SITE = NS_IMAGE + 42  # (a thing on the map about to be drawn: Whirlwind's funnel once, DSCLOG's DRAW_SITE)
 CINE_STEP, CINE_END = NS_IMAGE + 43, NS_IMAGE + 44  # (scenes: the pointer shown, a click ends one)
+CINE_WAIT = NS_IMAGE + 142  # (a scene's wait, each tick: a click or a key ends the scene there)
 MOUSE_SET, MOUSE_INIT = NS_IMAGE + 45, NS_IMAGE + 46  # (the pointer starting in the middle, as fast up as across)
 SPREAD_SITE = NS_IMAGE + 48  # (a game loaded with the party in one figure: spread out on the map)
 GATHER_SITE = NS_IMAGE + 55  # (the party put in one figure: after a fight, spread out again)
@@ -209,7 +210,8 @@ BOX_PIC_ITEM_SITE, BOX_PIC_OBJECT_SITE = NS_IMAGE + 98, NS_IMAGE + 99
 PIC_FULL_SITE, PIC_PLACE_SITE, PIC_COUNT_SITE = NS_IMAGE + 100, NS_IMAGE + 101, NS_IMAGE + 102
 # (the cahulaks' rule, RULE_CAHULAKS: two weapons ready, the off head's swing, the tangle: DSCLOG's CAHULAKS)
 CAH_TWO_SITE, CAH_SWING_SITE, CAH_HIT_SITE = NS_IMAGE + 103, NS_IMAGE + 104, NS_IMAGE + 105
-# (a weapon's damage line drawn, the item box's and the inventory's: its large dice, DSCLOG's SIZE_LINE)
+# (a weapon's damage line about to be drawn: Shillelagh's, and the item box's large dice made to fit before
+# its INFO button, DSCLOG's SIZE_PRE; SIZE_LINE's number kept free: the box's line was once drawn again after)
 SIZE_LINE_SITE, SIZE_PRE_SITE = NS_IMAGE + 106, NS_IMAGE + 107
 # (AD&D's held target, RULE_HELD: hit automatically, normal damage: DSCLOG's HELD)
 HELD_HIT_SITE, HELD_DAMAGE_SITE = NS_IMAGE + 108, NS_IMAGE + 109
@@ -232,6 +234,18 @@ AMMO_OK_SITES = ((0x5843F, NS_IMAGE + 118), (0x584A4, NS_IMAGE + 119), (0x5850E,
 INFO_HEAD_SITE = NS_IMAGE + 121
 # (F10's standing-still test: a member Paralyzed or Stuck isn't moved back, DSCLOG's F10_PIN)
 F10_PIN_SITE = NS_IMAGE + 122
+# (a class group's 1st-level save at a level up: the Player's Handbook's, RULE_ADND_TABLES; DSCLOG's
+# SAVE_BASE, tables.rav_saves)
+SAVE_BASE_SITE = NS_IMAGE + 123
+# (the creation screen's figure first drawn once the Loader has written it in the class's outfit:
+# DSCLOG's FIG_OPEN, creationfigure.py)
+FIG_OPEN_SITE = NS_IMAGE + 124
+# (the view moved by the game's following a figure, drawn by its scroll: drawn again round the
+# combat log's panel at once, DSCLOG's PANEL_FOLLOW)
+FOLLOW_SITE = NS_IMAGE + 125
+FOLLOW_SITES = (0x1B296, 0x1CA52, 0x1E457)  # ("add sp,8" after each 2191:0648 call)
+# (the view centred, on a thing and on (x, y), the same: DSCLOG's CENTRE_THING, CENTRE_XY)
+CENTRE_THING_SITE, CENTRE_XY_SITE = NS_IMAGE + 126, NS_IMAGE + 127
 # the monster kinds' table (DSUN.EXE, the load segment's 3E45h: monsters.MONSTER_KINDS_SEG): a kind's
 # properties (a dword), its resistance class (a byte), a class's damage kinds (four words) and percents
 KINDS_FILE = 0x5400 + 0x3E45 * 16
@@ -248,6 +262,20 @@ HEAT_SITE = NS_IMAGE + 41  # (a spell's damage on a creature: Sunstroke's heat n
 USE_SITE, ROUND_SITE = NS_IMAGE + 37, NS_IMAGE + 38  # (Acid spent once a round, at its start, and only then)  # (an Acid's burn: its damage puts no Acid on again)
 NS_LIST_ENDS = (0x5DDEF, 0x5DE72, 0x5DF06)
 NS_END = 0xD4  # (past the new spells: 196-211, DSCLOG's NS_FIRST + NS_COUNT; game.NEW_SPELLS_END)
+
+
+INVENTORY_FIGURE_SITE, INVENTORY_LOAD_SITE = NS_IMAGE + 128, NS_IMAGE + 129
+SMALL_FIGURE_SITE = NS_IMAGE + 130
+CREATION_PORTRAIT_SITE = NS_IMAGE + 131  # (the creation screen's full-length picture: the inventory's)
+MS_SPEND_SITE = NS_IMAGE + 132  # (a multi-shot cast cancelled after a shot spent: DSCLOG's MS_SPEND)
+# attacks of opportunity (DSCLOG's ATTACKS OF OPPORTUNITY): the walk's free attack, its tests, the blow's start and
+# end, a round's blows
+AOO_TEST_SITE, AOO_POST_SITE, AOO_ROUND_SITE, AOO_SWING_SITE, AOO_SHOT_SITE = range(NS_IMAGE + 133, NS_IMAGE + 138)
+# (the party walking in formation: the squares under a creature standing between squares taken, so no
+# member is drawn into it: DSCLOG's FORMATION_SITE, FORMATION_IN, FORMATION_OUT)
+FORMATION_SITE, FORMATION_IN_SITE, FORMATION_OUT_SITE = NS_IMAGE + 138, NS_IMAGE + 139, NS_IMAGE + 140
+PSP_HOVER_SITE = NS_IMAGE + 141  # (the USE screen's line under the pointer, a power's PSP: DSCLOG's PSP_HOVER)
+KREEN_RACE_SITE = NS_IMAGE + 143  # (the equip test's thri-kreen rule: the Chitinward a kreen's alone, DSCLOG's KREEN_RACE)
 
 
 def _site(number: int, length: int) -> bytes:
@@ -282,8 +310,8 @@ NEW_AS_OKAY = ((0x1C97F, 0x75), (0x1DE08, 0x75), (0x1E0C5, 0x75), (0x1EBB3, 0x75
                (0x5843F, 0x74), (0x584A4, 0x75), (0x5850E, 0x74), (0x586C7, 0x74), (0x58809, 0x75),
                (0x59E35, 0x75), (0x5A73F, 0x75), (0x5CA45, 0x75), (0x6B6D4, 0x75), (0x761F0, 0x74),
                (0x802AC, 0x74), (0x806FA, 0x75), (0x80864, 0x74), (0x89B75, 0x75))
-_OKAY_TEST = bytes.fromhex("26807f1c01")  # cmp byte es:[bx+1Ch],1
-_OKAY_JUMPS = {0x74: 0x76, 0x75: 0x77}  # jz -> jbe, jnz -> ja
+OKAY_TEST = bytes.fromhex("26807f1c01")  # cmp byte es:[bx+1Ch],1 (the sequel's at +14h: ravager's)
+OKAY_JUMPS = {0x74: 0x76, 0x75: 0x77}  # jz -> jbe, jnz -> ja
 
 
 # The object records routine's "lea dx/ax,[bp-1F8h]" (96h dx, 86h ax), its table's start, and
@@ -293,9 +321,18 @@ RECORDS_TABLE = ((0x680FA, 0x96), (0x6813B, 0x96), (0x6814D, 0x86), (0x68198, 0x
 RECORDS_MOST = 120
 
 
-def _new_as_okay(offset: int, jump: int) -> "Patch":
-    return Patch(f"new_okay_{offset:x}", offset, _OKAY_TEST + bytes((jump,)), _OKAY_TEST + bytes((_OKAY_JUMPS[jump],)))
+def new_as_okay(offset: int, jump: int, test: bytes = OKAY_TEST) -> "Patch":
+    """A test for Okay (TEST then the jump JUMP at OFFSET) that takes New as Okay too: its jump made jbe or ja."""
+    return Patch(f"new_okay_{offset:x}", offset, test + bytes((jump,)), test + bytes((OKAY_JUMPS[jump],)))
 
+
+def ammo_okay(n: int, offset: int, jump: int, site: bytes, test: bytes = OKAY_TEST) -> "Patch":
+    """The attack command's Nth test of its target still Okay (TEST, JUMP at OFFSET) made the helper's SITE,
+    then New as Okay's jump (AMMO_OKAY, in both helpers)."""
+    return Patch(f"ammo_okay_{n}", offset, test + bytes((jump,)), site + bytes((OKAY_JUMPS[jump],)))
+
+
+EXTRA_HP_READS = (0x7878E, 0x787A4, 0x787BF, 0x787CF)  # (extra_hp_record's: Extra Hit Points' renewal)
 
 PATCHES = (
     # rand(): mov cx,[seed+2] / mov bx,... (the second instruction's first byte)
@@ -320,6 +357,13 @@ PATCHES = (
     # the end of the routine that brings a window to the front and redraws it: xor ax,ax /
     # pop si (for the USE screen's window, DSCLOG draws the spell slots again)
     Patch("window", 0x2BBA9, bytes.fromhex("33c05e"), _interrupt(VEC_WIN, 3)),
+    # ... and the same routine's failure exit (2B8FCh, "mov ax,-1 / jmp 2BBABh", a null window) jumped
+    # to that "pop si", the patch's third byte: its NOP ran, then "leave / retf" without the pop (SI
+    # not yet changed there, so no harm seen, but a jump into a patch). Sent instead to the same
+    # "pop si / leave / retf" at 2B8B7h, the routine before's end (window_fail; Wake of the Ravager's
+    # port mends the same jump the same way). The other near jumps into a patch's middle: "path"'s
+    # "jnz 60D6Eh" (60D82h), in the code that patch's own jump now steps over
+    Patch("window_fail", 0x2B8FC, bytes.fromhex("e9ac02"), bytes.fromhex("e9b8ff")),
     # the Look box (a creature in a fight), once its first status rows are drawn: mov si,ax /
     # xor di,di (DSCLOG then adds the monster's defences in the rows left, and does the moves)
     Patch("look", 0x5FCDA, bytes.fromhex("8bf033ff"), _interrupt(VEC_LOOK, 4)),
@@ -478,6 +522,95 @@ PATCHES = (
     # that starts at 0: none was ever lower, so the first member rolled. "jna" made "jge": the
     # highest chance above 0 (one who can't, or isn't standing, has 0: the first then, as before)
     Patch("party_best", 0x80201, bytes.fromhex("7605"), bytes.fromhex("7d05")),
+    # ... a free attack (the walk's loop over the combatants, 200B5h: an enemy beside a mover that
+    # walks away strikes it) then asks whether the striker has actions left, to take its free
+    # attack away, and whether the mover may walk on, by the routine that takes a handle (41BE:8Eh,
+    # 590B2h: the catalog's kind and index, then the round's actions), but passed the combat
+    # records' indices ([bp-0Ch], [bp-0Eh]): another creature's actions wherever the two differ.
+    # "push word [bp-0Ch]" and "[bp-0Eh]" made "push di" and "push si", the handles (the leads:
+    # Shattered Lands Enhanced's kept bugs, 2026-11-29; read here in DSUN.EXE)
+    Patch("free_attack_striker", 0x20178, bytes.fromhex("ff76f4"), bytes.fromhex("579090")),
+    Patch("free_attack_mover", 0x20193, bytes.fromhex("ff76f2"), bytes.fromhex("569090")),
+    # attacks of opportunity (DSCLOG's ATTACKS OF OPPORTUNITY): that free attack made the rule's. The walk
+    # loop's tests of a slot (the may-react byte and on; 1AD04h, past "mov ax,3931h", whose word DOS
+    # relocates), the blow's end (1AD81h: the striker's turn put back) and the byte no longer cleared
+    # after it (1AD88h), a creature's turn's start filling its byte with its blows (5778Bh), and the
+    # computer's turn end no longer marking a creature that kept its attack (591FEh: every creature threatens)
+    Patch("aoo_test", 0x20104, bytes.fromhex("8b5ef48ec02680bf3102007503e9cc00"), _site(AOO_TEST_SITE, 16)),
+    Patch("aoo_post", 0x20181, bytes.fromhex("0bc0750e"), _site(AOO_POST_SITE, 4)),
+    Patch("aoo_kept", 0x20188, bytes.fromhex("8b5ef48ec026c687310200"), b"\x90" * 11),
+    Patch("aoo_round", 0x5778B, bytes.fromhex("26c687310200"), _site(AOO_ROUND_SITE, 6)),
+    Patch("aoo_swing", 0x58C14, bytes.fromhex("3b46f8"), _site(AOO_SWING_SITE, 3)),
+    Patch("aoo_shot", 0x1E03A, bytes.fromhex("26f787d5010200"), _site(AOO_SHOT_SITE, 7)),
+    Patch("aoo_no_mark", 0x591FE, bytes.fromhex("26c684310201"), bytes.fromhex("909090909090")),
+    # ... a creature ordered to go to another (its order not a square, 2081Dh) measured how far it
+    # had to go to the square (Y, Y) of where the other stood: both words read from +669Fh (the Y),
+    # so a creature away from the party skipped its turn's walk (over 18h squares, 20860h) or went on
+    # by the wrong distance. The second read made +669Dh, the X
+    Patch("order_target_x", 0x20846, bytes((0x9F,)), bytes((0x9D,))),
+    # ... the six recent spells' panel (55F4Fh) dimmed a psionic power by asking whether it may be
+    # used (4F8h:2Ah) of the power plus its icon's offset (BB8h - 8Ah), not the power: "sub ax,8Ah"
+    # made "sub ax,0BB8h", the icon's offset taken back off (the sequel asks before adding it)
+    Patch("recent_psionic", 0x560BE, bytes.fromhex("8a00"), bytes.fromhex("b80b")),
+    # ... a halfling's +1 with a sling (the to-hit modifiers, 7C3E9h: race 6, AD&D's rule) was never given.
+    # Its test asked for a distance over 1Ch, past any attack (over 18h squares ends the turn, 57A6Dh); it
+    # looked for the weapon from index -1, which the finder (5900Ah) takes as "none" (every other caller
+    # passes -2, "from the first"); and its thrown test was "test 0FFFFh", any weapon at all. A distance
+    # over 1 (a shot, as the ranged test below it), and the weapon of this attack, not the first the finder
+    # meets: the attack set-up's (58019h, the routine's one caller with a weapons list; the helpers' own
+    # calls for a spell pass none and leave before this) frame is the caller's ([bp+0]), its weapon's
+    # index at -18h (below 0: none) and item type at -4. The type is read only with a weapon found: with
+    # none it is a leftover (DEVELOPMENT-INTERNALS.md, the game's bugs left alone), and the staff sling is
+    # type 0. The +1 for a sling (type 40h) or a staff sling and nothing else: no thrown weapon, no bow, no
+    # Storm Ring. The finder's call and the flag tests after it (7C4F7h-7C4FBh, 7C507h-7C538h) are left as
+    # they were and never run: the call's segment word (7C4F7h) is one the program's loader relocates
+    Patch("halfling_range", 0x7C4DD, bytes((0x1C,)), bytes((0x01,))),
+    Patch("halfling_sling", 0x7C4E7, bytes.fromhex("8d46fc50ff760e66ff760a6aff9a8900"),
+          bytes.fromhex("8b5e00"        # mov bx,[bp+0]: the set-up's frame
+                        "36837fe800"    # cmp word [ss:bx-18h],0: this attack's weapon, its index
+                        "7c49"          # jl 7C53Ah: none
+                        "368b47fc"      # mov ax,[ss:bx-4]: its item type
+                        "eb05")),       # jmp 7C4FCh
+    Patch("halfling_sling_types", 0x7C4FC, bytes.fromhex("6bc00ac45e0a03d8268b47"),
+          bytes.fromhex("3d4000"        # cmp ax,40h: the sling
+                        "7438"          # je 7C539h (inc si: the +1)
+                        "0bc0"          # or ax,ax: the staff sling
+                        "7434"          # je 7C539h
+                        "eb33")),       # jmp 7C53Ah
+    # ... Extra Hit Points (effect 45h) ending (7872Fh, the routine an effect's removal calls first) renews
+    # itself from its record's count (+9) for another 600 ticks: but it read the record at index 45h, the
+    # effect's own number, not the one going (the routine isn't given it; another creature's record, or the
+    # bytes past the list's end). Both its callers (7662Dh, 766EAh) hold that record's index in SI, which
+    # the routine saves at [bp-0Eh]: "mov bx,[bp+8]" made "mov bx,[bp-0Eh]" in its four reads (the sequel
+    # is passed the index, 82924h)
+    *(Patch(f"extra_hp_record_{at:x}", at, bytes((0x08,)), bytes((0xF2,))) for at in EXTRA_HP_READS),
+    # ... a thri-kreen's paralysing bite from 5th level (the power BDh) on a hit with its bite (the hit's
+    # retaliations, 7A6BAh): the attacker's race was read ([bp-4]) only when it isn't a monster (its
+    # creature's word +16h 0), and the test of it (7A7A5h) then read a stale word for every monster, so a
+    # monster got the bite by chance and a monster thri-kreen not at all. The race is read for both now (the
+    # skip of a non-monster that isn't a thri-kreen as before), as a byte, and tested as one (the sequel
+    # tests the race itself, 8657Bh)
+    # (the skip's jump after it, 7A6DDh, is the poison patch's)
+    Patch("kreen_bite_race", 0x7A6BA, bytes.fromhex("c45ef226837f1600751c8b46f86bc047c41e611603d8268a47189889"
+                                                     "46fc3d08007403"),
+          bytes.fromhex("c45ef226837f16009c8b46f86bc047c41e611601c3268a47188846fc9d75073c087403")),
+    Patch("kreen_bite_test", 0x7A7A5, bytes((0x83,)), bytes((0x80,))),
+    # ... a spell's area laid out piece by piece (7586Ah: Grease, Web, the clouds and fogs, Entangle, the walls,
+    # Insect Plague, Quicksand and the like) skips a square that bars the way, but meant to let one through
+    # when what bars it is a figure: its test asked whether the walk map's figure bit (20h, 1983Bh's answer)
+    # was 1, which it never is, so every creature's square was left out. "cmp ax,1" made "cmp ax,20h"
+    # (the user's choice, 2026-11-29)
+    Patch("area_over_figures", 0x7596D, bytes.fromhex("0100"), bytes.fromhex("2000")),
+    # ... a number with its label (651E7h: the inventory's "EXP: " and the experience): the label is copied to
+    # 348h:4Bh, but its end written at 4Ah + its length, over its last letter (the space, so "EXP:1234").
+    # The end at 4Bh + the length (the user's ask, 2026-11-29)
+    Patch("label_end", 0x65223, bytes((0x4A,)), bytes((0x4B,))),
+    # ... and a talk's menu of more than one page paged on from where the last menu's paging left
+    # off (DS:1F0Bh, moved by five by the arrows, 7DC50h, and never set back): a new menu (7D4FFh)
+    # sets 1F0Ah to FFh and its first line to 0; "mov ax,0FFh / mov [1F0Ah],ax / mov [5502h],ah"
+    # does both and sets the paging to 0 with them (ax is loaded again at once)
+    Patch("menu_page", 0x7D4FF, bytes.fromhex("c6060a1fffc606025500"),
+          bytes.fromhex("b8ff00a30a1f88260255")),
     # ... and an archer's pointer showed "can't shoot" (ICON 6006) after a shot that killed, with
     # shots left: the weapon attack routine (5883Ah) counts a combatant's attacks this round in a
     # byte (+181h of the round's tables, 37BDh) and makes it 63h (99) once all are made, and lets
@@ -616,11 +749,10 @@ PATCHES = (
     # (1A0A:2BA5h, 22045h), "mov ax,[bp-16h]" at 2211Fh: a distance of 2 made 1 for the game's melee
     # tests when the attacker's hands hold a polearm and no other weapon.
     Patch("polearm_reach", 0x2211F, bytes.fromhex("8b46ea"), _site(REACH_SITE, 3)),
-    # The creature size rule (RULE_SIZE): a weapon's damage line just drawn (7286Fh's "inc word [bp-2]"
-    # at 72AA7h, the item box's and the inventory's): its dice against a large target with it.
-    Patch("size_line", 0x72AA7, bytes.fromhex("ff46fe"), _site(SIZE_LINE_SITE, 3)),
-    # ... and Shillelagh's line, about to be drawn ("push word [bp+12h]" at 72A8Ah): 1D6+1, AD&D's
-    # against a smaller target, its 2D4 the large one.
+    # The creature size rule (RULE_SIZE): a weapon's damage line about to be drawn (7286Fh's "push word
+    # [bp+12h]" at 72A8Ah, the item box's, the inventory's and the Look box's): Shillelagh's 1D6+1, AD&D's
+    # against a smaller target, its 2D4 the large one; and the item box's with its dice against a large
+    # target after it, made to fit before the box's INFO button (else the game's line).
     Patch("size_pre", 0x72A8A, bytes.fromhex("ff7612"), _site(SIZE_PRE_SITE, 3)),
     # AD&D's held target (RULE_HELD; each site the game's with it off): the attack's natural 20 test
     # (589E9h, "cmp word [bp-6],14h", before its JE to the hit), the hit on a helpless target too; and
@@ -845,6 +977,13 @@ PATCHES = (
     # as a key does, and hidden at the scenes' end (DSCLOG's CINE_STEP, CINE_END)
     Patch("cine_step", 0x92A28, bytes.fromhex("0bd2740d"), _site(CINE_STEP, 4)),
     Patch("cine_end", 0x56BBE, bytes.fromhex("0bf67406"), _site(CINE_END, 4)),
+    # each tick of a scene's wait (a still picture's hold) asks the step's check too, so a click or a
+    # key ends the scene there, not after the hold (DSCLOG's CINE_WAIT)
+    Patch("cine_wait", 0x927DF, bytes.fromhex("0bdb77d8"), _site(CINE_WAIT, 4)),
+    # a script's song change fades the old song out over 1 second, not 5 ("push 1388h" to the music
+    # routine 35D1:265h, which waits the fade out with the game held: the grey screen after the intro
+    # before the main menu). Wake of the Ravager's script command for it does nothing, no wait at all.
+    Patch("music_fade", 0x1FB2A, bytes.fromhex("688813"), bytes.fromhex("68e803")),
     # the pointer starts in the middle of the screen, not at its right edge, and moves as far up and
     # down as across, from the game's start (DSCLOG's MOUSE_SET, MOUSE_INIT)
     Patch("mouse_set", 0x2A912, bytes.fromhex("c7062da10000"), _site(MOUSE_SET, 6)),
@@ -855,10 +994,36 @@ PATCHES = (
     # ... and the end of the routine putting it in one figure, after a fight too (not after 6:
     # DSCLOG's SPREAD_GATHER)
     Patch("party_gather", 0x1DFE8, bytes.fromhex("c70668110000"), _site(GATHER_SITE, 6)),
+    # the party walking in formation (each member's square from the leader's, by its facing): the game marks
+    # only one square under a creature standing between squares (Reyhan in the sequel's Roost), so a member
+    # could stop on the others, drawn into the creature (the game's bug). Around the routine moving the
+    # creatures and the party ("mov di,[bp+6]" at its start, "cmp si,4 / jge" at its loop's end), all the
+    # squares under such a creature's feet marked taken and cleared again (DSCLOG's FORMATION_IN,
+    # FORMATION_OUT); at "mov word [1F8h],1" once a member's goal is chosen, a member the game sends to the
+    # leader's square (its own taken) given the nearest free square round the leader (FORMATION_SITE)
+    Patch("formation_room", 0x20C8C, bytes.fromhex("c706f8010100"), _site(FORMATION_SITE, 6)),
+    Patch("formation_in", 0x206C5, bytes.fromhex("8b7e06"), _site(FORMATION_IN_SITE, 3)),
+    Patch("formation_out", 0x20CDF, bytes.fromhex("83fe047d03"), _site(FORMATION_OUT_SITE, 5)),
     # the game's flip of its two screens (0980:5814): "mov ax,0A000h / cmp word [118Eh],0", where the
     # screen to show is set and the VGA not yet told; the combat log's panel put on it first, if it
     # is on the screen shown now (DSCLOG's FLIP_SITE: else the panel went from the screen at a flip)
     Patch("panel_flip", 0x14444, bytes.fromhex("b800a0833e8e1100"), _site(FLIP_SITE, 8)),
+    # the view moved by the game's following a figure (2191:0BE3) and drawn by scrolling (2191:0648),
+    # the panel copied along: drawn again round it at once (DSCLOG's PANEL_FOLLOW)
+    *(Patch(f"panel_follow_{n}", at, bytes.fromhex("83c408"), _site(FOLLOW_SITE, 3))
+      for n, at in enumerate(FOLLOW_SITES, 1)),
+    # ... and centred, on a thing (191F:01FF) or on (x, y) (191F:0281), at each routine's end: "mov
+    # word [11B6h],0" (DSCLOG's CENTRE_THING, CENTRE_XY)
+    Patch("panel_centre_thing", 0x1E869, bytes.fromhex("c706b6110000"), _site(CENTRE_THING_SITE, 6)),
+    # Only the inventory supplies an outfit ID to the shared picture reader.
+    Patch("inventory_figure", 0x6D5A3, bytes.fromhex("268b4718051200"), _site(INVENTORY_FIGURE_SITE, 7)),
+    Patch("inventory_figure_load", 0x7303E, bytes.fromhex("66c746fc00000000"), _site(INVENTORY_LOAD_SITE, 8)),
+    # a creature's small figure (the inventory's party column): each member's own walking picture
+    # in their outfit, from the Loader's SEGOBJEX (DSCLOG's SMALL_FIGURE, sprites.small_pictures)
+    Patch("small_figure", 0x6797A, bytes.fromhex("268b4718052000"), _site(SMALL_FIGURE_SITE, 7)),
+    Patch("creation_portrait", 0x632BF, bytes.fromhex("268b4718051200"), _site(CREATION_PORTRAIT_SITE, 7)),
+    Patch("creation_portrait_open", 0x65F9C, bytes.fromhex("268b4718051200"), _site(CREATION_PORTRAIT_SITE, 7)),
+    Patch("panel_centre_xy", 0x1E8DC, bytes.fromhex("c706b6110000"), _site(CENTRE_XY_SITE, 6)),
     # a backstab: in the attack, "cmp word [bp+16h],1" just after the damage's roll (its dice kept),
     # and the multiplying (only the dice with RULE_BACKSTAB: DSCLOG's STAB_ROLL, STAB_TIMES)
     Patch("stab_roll", 0x58A29, bytes.fromhex("837e1601"), _site(STAB_SITE, 4)),
@@ -900,18 +1065,13 @@ PATCHES = (
     Patch("pp_arm", 0x89610, bytes.fromhex("6668ffffbe00"), _site(PP_ARM, 6)),
     Patch("pp_hand", 0x5ECD8, bytes.fromhex("8b7606"), _site(PP_HAND, 3)),
     # The name table (GPLDATA's NAME chunk), loaded as the game starts and as a game is loaded:
-    # the memory reserved for it, "push dword 1" before the size (DSCLOG adds room for more
-    # names) ...
-    Patch("names_size_start", 0x56676, bytes.fromhex("666a01"), _interrupt(VEC_NAMES_SIZE, 3)),
-    Patch("names_size_load", 0x6A5A2, bytes.fromhex("666a01"), _interrupt(VEC_NAMES_SIZE, 3)),
-    # ... and the "add sp,0Ch" after reading it in (DSCLOG copies its names after the game's)
+    # the "add sp,0Ch" after reading it in (DSCLOG notes where it is; the Loader's names are in
+    # the chunk, itemtables.py)
     Patch("names_fill_start", 0x566AD, bytes.fromhex("83c40c"), _interrupt(VEC_NAMES_FILL, 3)),
     Patch("names_fill_load", 0x6A5D6, bytes.fromhex("83c40c"), _interrupt(VEC_NAMES_FILL, 3)),
     # where an attack is worked out from behind / a backstab: a hidden thief's is (RULE_STEALTH)
     Patch("stealth", 0x58353, bytes.fromhex("ff76e6"), _interrupt(VEC_STEALTH, 3)),
-    # the item types (IT1R), read in just before the names: room for the Loader's own
-    Patch("types_size_start", 0x56618, bytes.fromhex("666a01"), _interrupt(VEC_TYPES_SIZE, 3)),
-    Patch("types_size_load", 0x6A54A, bytes.fromhex("666a01"), _interrupt(VEC_TYPES_SIZE, 3)),
+    # the item types (IT1R), read in just before the names: the same
     Patch("types_fill_start", 0x56647, bytes.fromhex("83c40c"), _interrupt(VEC_TYPES_FILL, 3)),
     Patch("types_fill_load", 0x6A579, bytes.fromhex("83c40c"), _interrupt(VEC_TYPES_FILL, 3)),
     # the class level cap (9, or 10 with the rule): "cmp byte es:[bx+24h],9" where a character
@@ -1054,6 +1214,8 @@ PATCHES = (
     # always)
     Patch("dam_half", 0x72AC0, bytes.fromhex("83fa027e55"), bytes.fromhex("83fa027455")),
     Patch("can_use", 0x6EF34, bytes.fromhex("26234712"), _interrupt(VEC_CAN_USE, 4)),
+    # "cmp byte [es:bx+18h],8 / jnz 6EF22h": the thri-kreen's slot tests passed by for the Chitinward (DSCLOG's KREEN_RACE)
+    Patch("kreen_race", 0x6EEAE, bytes.fromhex("26807f1808756d"), _site(KREEN_RACE_SITE, 7)),
     Patch("no_cast", 0x89B84, bytes.fromhex("83c404"), _interrupt(VEC_NO_CAST, 3)),
     Patch("mc_con", 0x87523, bytes.fromhex("03f8"), _interrupt(VEC_MC_CON, 2)),
     Patch("mc_uncon", 0x877DA, bytes.fromhex("2bd0"), _interrupt(VEC_MC_UNCON, 2)),
@@ -1092,6 +1254,8 @@ PATCHES = (
     Patch("psp_use", 0x5CBE7, bytes.fromhex("0bff7d0233ff"), _interrupt(VEC_PSP_USE, 6)),
     Patch("psp_can_use", 0x5CAA3, bytes.fromhex("268a870100"), _interrupt(VEC_PSP_TABLE, 5)),
     Patch("psp_failed", 0x5CCA2, bytes.fromhex("268a870100"), _interrupt(VEC_PSP_TABLE, 5)),
+    # ... and shown under the pointer on the USE screen (its line's PSP: the kit's for the character on show)
+    Patch("psp_hover", 0x890A1, bytes.fromhex("268a870100"), _site(PSP_HOVER_SITE, 5)),
     Patch("psp_defence", 0x5D820, bytes.fromhex("26294702"), _interrupt(VEC_PSP_DEFENCE, 4)),
     # a cure's healing (the spells' own handler, as it goes to be healed): a Healer's and a
     # Lifebinder's (kits.cure_bonus, kits.cure_die)
@@ -1197,9 +1361,13 @@ PATCHES = (
     # F10 in a fight (1B83Ah): its standing-still test and the jump to the move taken back, "or ax,ax /
     # jz 1B872h": made only for a member neither Paralyzed nor Stuck (DSCLOG's F10_PIN)
     Patch("f10_pin", 0x1B86B, bytes.fromhex("0bc07403"), _site(F10_PIN_SITE, 4)),
+    # the save routine (877EBh, at a level up): a class group's 1st-level save, "mov al,es:[bx+6Ch]", the
+    # Player's Handbook's plus the game's improvement, so its sum is the Handbook's save; the game's held
+    # a save at its table's last row (a warrior 11/11/11/13/11 from 9th level; DSCLOG's SAVE_BASE)
+    Patch("save_table", 0x878F7, bytes.fromhex("268a876c00"), _site(SAVE_BASE_SITE, 5)),
     # the attack command's tests of its target still Okay after the attacks (cmp byte es:[bx+1Ch],1):
     # for that member, as fallen, so its turn goes on to ready arrows (DSCLOG's AMMO_OKAY)
-    *(Patch(f"ammo_okay_{n}", offset, _OKAY_TEST + bytes((jump,)), _site(site, 5) + bytes((_OKAY_JUMPS[jump],)))
+    *(ammo_okay(n, offset, jump, _site(site, 5))
       for n, ((offset, site), jump) in enumerate(zip(AMMO_OK_SITES, (0x74, 0x75, 0x74)), 1)),
     # the sphere menu after DUAL to a cleric, druid or ranger, its answer compared: cmp ax,1 (DSCLOG
     # makes it WATER ONLY for a Healer, when the DUAL window opens, and its answer water)
@@ -1269,6 +1437,7 @@ PATCHES = (
     Patch("cr_age_con", 0x63A13, bytes.fromhex("83c410"), _site(CR_AGE_CON_SITE, 3)),
     # the creation screen opening: EDIT on a party member keeps its kit, age and weapon specs
     Patch("cr_open", 0x65C68, bytes.fromhex("c606581aff"), _site(CR_OPEN_SITE, 5)),
+    Patch("fig_open", 0x65FAC, bytes.fromhex("666891001600"), _site(FIG_OPEN_SITE, 6)),
     Patch("cr_age_name", 0x66045, bytes.fromhex("83c40e"), _site(CR_NAME_SITE, 3)),
     Patch("cr_age_figure", 0x6349F, bytes.fromhex("83c40e"), _site(CR_NAME2_SITE, 3)),
     Patch("cr_age_typed", 0x63AE8, bytes.fromhex("83c40e"), _site(CR_NAME3_SITE, 3)),
@@ -1325,8 +1494,26 @@ PATCHES = (
           bytes.fromhex("c706814b2e5c"  # mov word [4B81h], ".\"
                         "be834b"  # mov si, 4B83h
                         "eb14")),  # jmp to mov byte [si],0
-    *(_new_as_okay(offset, jump) for offset, jump in NEW_AS_OKAY
+    *(new_as_okay(offset, jump) for offset, jump in NEW_AS_OKAY
       if offset not in {o for o, _ in AMMO_OK_SITES}),  # (those three: ammo_okay_*)
+    # The game menu's SOUND EFFECT VOLUME (DS:232Eh the slider, DS:232Fh the driver's volume) starting
+    # at 79 of 127 in DOSBox-X alone, not the game's 63, which plays the effects 8 dB quieter there than
+    # in GOG's DOSBox (SFX_VOLUME_DBX; sfxvolume: a loaded game's in the roster)
+    Patch("sfx_volume_dosbox_x", 0x4AC8E, bytes.fromhex("643f"), bytes.fromhex("9f4f")),
+    # Energy Containment shut out every spell with no kind of damage (a heal, Bless, Haste) as well as fire,
+    # cold, electricity and magic: the damage routine's percentage (7B492h) is 0 under the power (+4 20h)
+    # whenever the spell's kinds (its record's +1Ah) are none but those four, "test [bp+0Ch],0FD79h / jnz",
+    # and a spell of no kind is none but those four; the spell effect routine (7A22Ah) takes 0 to mean
+    # "unaffected". The manual's power stops damage of those kinds only: the kinds 0 made to skip it too
+    # (the walkthrough's bug in the sequel, which has the same code; ravager.py's "energy_kinds")
+    Patch("energy_kinds", 0x7B589, bytes.fromhex("f7460c79fd750cc45e0826f6470420740233f6"),
+          bytes.fromhex("8b460ca979fd750b85c0740726f647042075" + "19")),
+    # A spell of more shots than one (Hold Person, Magical Stone, Hold Undead: its record's +0 bits 2-7)
+    # is spent after its last shot (580h:B1h given 1, 720F4h); a right-click cancel gave 0 (1AECAh), so a
+    # cast cancelled after a shot kept the slot, the scroll or the charge. DSCLOG's MS_SPEND (the
+    # spender's "cmp byte [54FBh],0FFh") makes it 1 when shots were taken (DS:942Ch). The sequel has the
+    # same code, and a recast there too (ravager.py's "ms_setup")
+    Patch("ms_spend", 0x720F7, bytes.fromhex("803efb54ff"), _site(MS_SPEND_SITE, 5)),
 )
 
 
@@ -1338,7 +1525,7 @@ class PatchError(Exception):
 EFFECTS_KEPT = ("effects_click_low", "effects_click_high")  # a click on the Effects screen keeps a spell
 ROLL_STORE = ("roll_store",)  # STORE and RECALL on the creation screen
 CAMERA = ("camera_still",)  # the view in a fight following a figure only off the screen
-SCENE_POINTER = ("cine_step", "cine_end")  # a pointer in the scenes, a click ending one
+SCENE_POINTER = ("cine_step", "cine_end", "cine_wait")  # a pointer in the scenes, a click ending one
 MOUSE_START = ("mouse_set", "mouse_init")  # the pointer starting in the middle, as fast up and down as across
 STEADY_PACE = ("pace_pass", "pace_draw")  # walking at full speed on the map, a late frame's next left undrawn
 SPELLS_MANUAL = ("bestow_curse_save", "blood_flow_save", "flaming_sphere_negates", "solid_fog_time",
@@ -1355,6 +1542,7 @@ SPELLS_MANUAL = ("bestow_curse_save", "blood_flow_save", "flaming_sphere_negates
                  "tari_kind", "tari_bite", "shadow_cold", "greater_shadow_class",
                  "shadow_drain")  # the spells and psionics as the manual has them (spells_manual)
 SPELL_TO_HIT = ("spell_hit", "spell_hit_stub")  # missile and hostile touch spells roll to hit (spell_to_hit)
+SFX_VOLUME_DBX = ("sfx_volume_dosbox_x",)  # the sound effects' starting volume, in DOSBox-X alone
 PARTY_SPREAD = ("party_spread", "party_gather")  # the whole party in view after a load and a fight
 
 
@@ -1375,31 +1563,34 @@ def relocated(data: bytes) -> set:
     return out
 
 
-def patched(original: bytes, skip=frozenset()) -> bytes:
+def patched(original: bytes, skip=frozenset(), patches=None, size: int = GOG_SIZE) -> bytes:
     """DSUN.EXE's bytes with the dice log patches applied (but those named in SKIP). A patch
-    must leave the words DOS relocates as they were (RELOCATED: camera_still's "mov ax,377Eh")."""
-    if len(original) != GOG_SIZE:
+    must leave the words DOS relocates as they were (RELOCATED: camera_still's "mov ax,377Eh").
+    PATCHES and SIZE: another game's table and GOG size (Wake of the Ravager's: ravager.py);
+    Shattered Lands' by default."""
+    patches = PATCHES if patches is None else patches
+    if len(original) != size:
         raise PatchError(f"DSUN.EXE is {len(original)} bytes; the dice log knows the GOG release "
-                         f"({GOG_SIZE} bytes) only")
+                         f"({size} bytes) only")
     data = bytearray(original)
-    for p in PATCHES:
+    for p in patches:
         if data[p.offset:p.offset + len(p.original)] != p.original:
             raise PatchError(f"DSUN.EXE is not the version the dice log knows ({p.name} differs)")
         if p.name not in skip:
             data[p.offset:p.offset + len(p.original)] = p.replacement
     moved = relocated(original)
-    for p in PATCHES:
+    for p in patches:
         for at in range(p.offset - 1, p.offset + len(p.original)):
             if at in moved and data[at:at + 2] != original[at:at + 2]:
                 raise PatchError(f"the patch {p.name} changes a word DOS relocates (at {at:X}h)")
     return bytes(data)
 
 
-def write_patched(source: str, dest: str, skip=frozenset()) -> None:
+def write_patched(source: str, dest: str, skip=frozenset(), patches=None, size: int = GOG_SIZE) -> None:
     """Write the patched copy of `source` to `dest` (but the patches in SKIP), unless it is
-    already there."""
+    already there. PATCHES and SIZE as patched()'s."""
     with open(source, "rb") as f:
-        data = patched(f.read(), skip)
+        data = patched(f.read(), skip, patches, size)
     try:
         with open(dest, "rb") as f:
             if f.read() == data:

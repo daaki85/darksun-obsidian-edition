@@ -1,0 +1,1335 @@
+"""Wake of the Ravager's side of the Loader (dsloader.ravager): its patch table, its spell records'
+fixes, the config that starts it, and the launch's choice of game. With DSUN_WOTR naming the
+player's own Wake of the Ravager folder (never in the repository), the copy is made from its files."""
+import os
+import re
+import struct
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from dsloader import dataitems, game, gamepatch, gff, icons, launch, npcitems, ravager, ravicons, ravobjects, ravportraits, ravscripts, ravspells, sequelicons  # noqa: E402
+
+WOTR = os.environ.get("DSUN_WOTR")
+
+
+def helper_parts(exe):
+    """DSCLOG2.EXE's image (past its 32-byte EXE header), its header's place there, and where its tail and
+    its install are in the image (the header's +1836, TAIL_PARAS; the EXE header's CS, INSTALL_PARAS)."""
+    image = exe[32:]
+    hdr = image.find(b"DSCLOGR1")
+    return image, hdr, struct.unpack_from("<H", image, hdr + 1836)[0] * 16, struct.unpack_from("<H", exe, 0x16)[0] * 16
+
+
+def helper_vectors(exe):
+    """The interrupts DSCLOG2 hooks: ALL_VECTORS (the header's +144, in the install), a byte each."""
+    image, hdr, _, install = helper_parts(exe)
+    table = install + struct.unpack_from("<H", image, hdr + 144)[0]
+    return {image[at] for at in range(table, len(image), 3)}
+
+
+class TableTests(unittest.TestCase):
+    def test_patches_reuse_sl_bytes_but_their_own(self):
+        """A patch named after one of Shattered Lands' has its bytes, at the sequel's offset; only the
+        path (the sequel's DS address), rand() (its seed's address), the saving throw's compare (its
+        branch the other way), the AC function's end (rewritten), the least scores (the sequel's sheet and table) and Share Strength's loop (its effect
+        records' fields and live count elsewhere) differ; the sequel's own patches (none of SL's name) count
+        as differing."""
+        sl = {p.name: p for p in gamepatch.PATCHES}
+        own = set()
+        for p in ravager.PATCHES:
+            if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
+                own.add(p.name)
+        self.assertEqual(own, {"path", "save_signed", "rand", "ac", "save_natural", "save_sum", "save_nat",
+                               "ammo_cap", "least_scores", "ammo_turn", "aoo_test", "aoo_post", "aoo_kept", "aoo_round", "aoo_no_mark", "aoo_shot", "ammo_okay_1", "ammo_okay_2", "ammo_okay_3",
+                               *(f"new_okay_{at:x}" for at, _ in ravager.NEW_AS_OKAY), "power_end_live", "power_end_handle",
+                               "power_end_owner", "power_end_count",  # (Share Strength's: the sequel's fields)
+                               "pic_full", "pic_place", "pic_count", "pic_fail", "arrows_close", "arrows_lit_on", "arrows_lit_off", "stealth", "bless_from_cell", "order_target_x", "halfling_sling", "halfling_sling_types", "area_over_figures", "label_end", "menu_page_up", "menu_page_down", "absorb_no_strength", "absorb_end", "rest_cures_first", "npp_save", "acid_rounds", "acid_burn", "acid_once", "acid_use", "acid_round", "ns_image", "ns_blow", "use", "window", "window_fail", "item_box", "view", "look", "inventory", "weapon", "spell_cast", "scroll", "tick", "panel_flip", "pointer", "centre", "follow_1", "follow_2", "follow_3", "camera_still", "party_spread", "party_gather", "formation_room", "formation_in", "formation_out", "pace_pass", "pace_draw",
+                               "cr_thac0_hp", "cr_thac0_hp2", "cr_thac0_psp", "cr_thac0_con", "flip_wait", "save_page", "save_click", "save_page_open", "greq_save", "greq_save_2", "hp_best", "helm_ac", "helm_ac_2", "box_ac", "held_hit", "held_damage", "two_weapons", "off_hand", "roll_max_hp",
+                               "two_handed_other", "two_handed_new", "cahulaks_two", "cahulaks_swing",
+                               "cahulaks_hit", "cahulaks_move", "nauseated_name", "reach", "second_foe_back", "no_double", "ranger_level", "enlarge_roll", "enlarge_dice", "scroll_learn", "learn_said", "learn_refused", "pick_any", "pick_list", "pick_page", "blur_save", "fire_shield_save", "stinking_cloud_round", "classless_save_level", "chaos_int", "color_spray_level", "cloudkill_save", "cloudkill_kills", "flame_arrow_count", "biofeedback_least", "cast_level_kept", "lower_resistance_manual", "strength_dice", "cell_adjustment_heal", "feeblemind_psionics", "rainbow_pattern_damage", "hold_undead_level", "turn_undead_manual", "spell_hit", "spell_hit_immune", "rest_hp", "rest_spells", "class_can_use", "kreen_race", "thief_skill_armour", "thief_skill_armour_out", "cast_armour", "item_weapon", "item_skip", "item_armour", "mc_con", "mc_uncon", "rl_score", "rl_hp", "rl_roll_4", "rl_roll_6", "rl_roll_7", "rl_con", "rl_sum", "priest_thac0", "scholar_thac0", "adnd_slots", "regen_rate", "con_save", "dual_level_menu", "dual_level_view",
+                            "kit_initiative", "kit_ranger_cast", "kp_disc_win", "kp_sphere_win", "kp_disc_click",
+                            "kp_sphere_click", "kp_shown", "kp_class", "kp_race", "kp_open", "dual_kit", "dual_ban", "dual_sphere",
+                            "el_sphere_know", "el_sphere_level", "el_sphere_cast",
+                            "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
+                            "price_shown", "price_afford", "price_buy", "sell_price", "sell_keep",
+                            "message_window", "message_shown", "message_delay", "text", "message", "mouse_init", "mouse_set", "speech_wait", "fli_key", "fli_end",
+                            "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "wander_dmg", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
+                            "sound_3c", "sound_3e", "sfx_volume_full", "sunstroke_saved", "sunstroke_held", "sheet_party_loop", "sheet_table", "sheet_record_size",
+                            "sheet_record_load", "sheet_save_size", "sheet_new_tail", "thief_table", "backstab_dice",
+                            "cr_picks", "psi_grant", "psi_grant_psionicist", "psi_count", "psi_list", "psi_cycle",
+                            "psi_click", "pick_top", "level_cap_up", "level_cap_view", "level_clamp", "xp_suffix", "level_ordinal",
+                            "thief_hd_roll", "thief_hd_con", "thief_hd_clamp", "save_table", "f10_pin",
+                            "cr_weapons", "pk_win", "pk_title", "pk_fill", "pk_click", "pk_hover", "gear_hands", "lv_weapons",
+                            "fig_wide_all", "fig_wide", "fig_keep", "shop_shine",
+                            "pp_show", "pp_click", "pp_lit", "pp_arm", "pp_text_hover", "pp_text_info", "pp_info",
+                            "pp_hand", "shinobi_mage", "psp_use", "psp_can_use", "psp_failed", "psp_hover", "psp_defence", "psp_keep",
+                            "psp_can_keep", "hit_die", "hit_gain", "max_psp", "hit_round", "kit_cast_level", "kit_cure", "avenger_cause_area",
+                            "avenger_cause_one",
+                            "cr_die", "cr_psp_wis", "cr_psp", "shinobi_cast_level", "shinobi_level_up", "poison_hit", "arrow_plus",
+                            "lock_site", "shots_left", "roster_delete", "gladiator_armour", "ai_wall", "kreen_claws",
+                            "berserk_add", "berserk_end", "ef_charges", "ef_icon", "size_pre", "box_picture_item", "box_picture_object",
+                            "inventory_figure", "inventory_figure_load",
+                            "creation_portrait", "creation_portrait_open", "small_figure"}
+                         | {"sheet_stride_%x" % at for at in ravager.SHEET_STRIDES}  # (the 48h sheet)
+                         | {"sheet4_%x" % f[0] for f in ravager.SHEET4_FIELDS}  # (the summoned ally's sheet)
+                         | {"xp_need_%x" % at for at in ravager.XP_READS}  # (DSCLOG2's own interrupts)
+                         | {"item_name_%x" % at for at in ravager.NAME_READS}
+                         | {p.name for p in ravspells.program_patches()}  # (the new spells)
+                         | ravportraits.PATCH_NAMES)  # (the talk portraits at Shattered Lands' size)
+        self.assertEqual(len({p.name for p in ravager.PATCHES}), len(ravager.PATCHES))
+
+    def test_gear_hands(self):
+        """A new character's starting gear (the table of GEAR_TABLE_AT) puts every weapon in the right hand
+        (3) and every shield in the left (10): the fighter's long sword and the cleric's club in front of their
+        shields, the druid's, preserver's and psionicist's weapon out of the empty left hand; only slots
+        change, and the gladiator's second long sword stays in the left hand."""
+        old, new = ravager.GEAR_TABLE, ravager.gear_table_fixed()
+        self.assertEqual(len(old), 35 * 3)
+        entries = lambda t: [(struct.unpack_from("<H", t, 3 * n)[0], t[3 * n + 2]) for n in range(35)]
+        before, after = entries(old), entries(new)
+        self.assertEqual([o for o, _ in before], [o for o, _ in after])
+        changed = {n: (before[n][1], after[n][1]) for n in range(35) if before[n] != after[n]}
+        self.assertEqual(changed, {2: (3, 10), 3: (10, 3), 7: (10, 3), 0x0A: (10, 3), 0x16: (3, 10),
+                                   0x17: (10, 3), 0x1B: (10, 3)})
+        self.assertEqual(after[0x16], (842, 10))  # (the fighter's +1 shield)
+        self.assertEqual(after[0x17], (633, 3))   # (its +1 long sword)
+        self.assertEqual(after[0x13], (633, 10))  # (the gladiator's second)
+
+    def test_item_names(self):
+        """The helper's header names ITEM_NAMES (+196) and its room (+198), as ravager has them; the mod's
+        names land at their places (the Short Sword, SL's 144h, at 258)."""
+        exe = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
+                                "DSCLOG2.EXE"), "rb").read()
+        image, hdr, tail, _ = helper_parts(exe)
+        off, count = struct.unpack_from("<HH", image, hdr + ravager.TSR_NAMES_OFF)
+        self.assertEqual(count, ravager.NAMES_ROOM)
+        self.assertEqual(image[tail + off:tail + off + count * ravager.NAME_KEPT],  # (in the tail)
+                         bytes(count * ravager.NAME_KEPT))
+        table = ravager.item_names()
+        self.assertEqual(ravager.mod_name(npcitems.SHORT_SWORD), 258)
+        place = (258 - 256) * ravager.NAME_KEPT
+        self.assertEqual(table[place:place + 12], b"Short Sword\0")
+        self.assertTrue(len(table) == count * ravager.NAME_KEPT)
+
+    def test_screens_sites(self):
+        """The DAM lines, the Effects screen's lines and the Look box's whole description are DSCLOG2's sites
+        70-75 (the kits' take 60 up, the kit pages 62-69), each a routine in its SITE_TABLE, and the
+        header's +158 points at LOOK_FULL (700 zeros in the tail)."""
+        from dsloader import dicelog
+        sites = {"dam_line": 70, "missile_line": 71, "view_dam": 72, "ef_rows": 73, "ef_click": 74, "unlook": 75}
+        for name, number in sites.items():
+            p = next(p for p in ravager.PATCHES if p.name == name)
+            self.assertEqual(p.replacement[:3], bytes((0xCD, ravager.VEC_SITE, number)), name)
+        src = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
+                                "dsclog2.asm")).read()
+        for name, number in sites.items():
+            self.assertRegex(src, r"\n        dw %s +; %d SITE_" % (name, number))
+        exe = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
+                                ravager.HELPER_EXE), "rb").read()
+        image, hdr, tail, _ = helper_parts(exe)
+        full = tail + struct.unpack_from("<H", image, hdr + dicelog.TSR_LOOK_FULL_OFF)[0]
+        self.assertGreater(full, tail + 16)
+        self.assertEqual(image[full:full + dicelog.LOOK_FULL_SIZE], bytes(dicelog.LOOK_FULL_SIZE))
+
+    def test_helper_has_the_use_probes(self):
+        """DSCLOG2 hooks the spell slots' two interrupts, and its header's +148 points at SLOTS_TEXT
+        (zeros, four members' worth, in the tail)."""
+        from dsloader import dicelog
+        exe = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
+                                ravager.HELPER_EXE), "rb").read()
+        image, hdr, tail, _ = helper_parts(exe)
+        self.assertEqual(hdr % 16, 0)
+        slots = tail + struct.unpack_from("<H", image, hdr + dicelog.TSR_SLOTS_OFF)[0]
+        self.assertGreater(slots, tail + 16)
+        self.assertEqual(image[slots:slots + 4 * dicelog.SLOTS_SIZE], bytes(4 * dicelog.SLOTS_SIZE))
+        vectors = helper_vectors(exe)
+        self.assertTrue({ravager.VEC_USE, ravager.VEC_WIN} <= vectors)
+        self.assertTrue({ravager.VEC_ITEM_BOX, ravager.VEC_CHAR} <= vectors)
+        for name, vec in (("use", ravager.VEC_USE), ("window", ravager.VEC_WIN), ("item_box", ravager.VEC_ITEM_BOX), ("inventory", ravager.VEC_CHAR)):
+            p = next(p for p in ravager.PATCHES if p.name == name)
+            self.assertEqual(p.replacement, bytes((0xCD, vec)) + b"\x90" * (len(p.original) - 2))
+
+    def test_helper_has_the_labels(self):
+        """DSCLOG2 hooks the labels' three interrupts (the scroll's segment kept as an immediate for the
+        relocation); its header has DSCLOG's DAC offset (+238) and LBL_SLOTS (+1838, zeros, in the
+        tail), its +1834 the tail's segment, which it sets as it loads."""
+        from dsloader import combatlog, labels
+        exe = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
+                                ravager.HELPER_EXE), "rb").read()
+        image, hdr, tail, install = helper_parts(exe)
+        self.assertGreater(struct.unpack_from("<H", image, hdr + combatlog.TSR_DAC)[0], 0x10)
+        seg, paras, off = struct.unpack_from("<HHH", image, hdr + labels.TSR_TAIL_SEG)
+        self.assertEqual((seg, paras * 16), (0, tail))
+        self.assertGreater(off, 0)
+        off += tail
+        self.assertEqual(image[off:off + labels.SLOTS * labels.SIZE], bytes(labels.SLOTS * labels.SIZE))
+        self.assertLessEqual(off + labels.SLOTS * labels.SIZE, install)
+        vectors = helper_vectors(exe)
+        self.assertTrue({ravager.VEC_CAST, ravager.VEC_SCROLL, ravager.VEC_TICK} <= vectors)
+        by = {p.name: p for p in ravager.PATCHES}
+        self.assertEqual(by["spell_cast"].replacement, bytes((0xCD, ravager.VEC_CAST, 0x90)))
+        self.assertEqual(by["tick"].replacement, bytes((0xCD, ravager.VEC_TICK)) + b"\x90" * 3)
+        self.assertEqual(by["scroll"].replacement, bytes((0xCD, ravager.VEC_SCROLL, 0xA9)))
+
+    def test_helper_has_the_panel(self):
+        """DSCLOG2 hooks the panel's flip and pointer interrupts; its header has DSCLOG's panel fields:
+        the picture's offset in the far block (+140, after the ring and the palette, room for
+        PANEL_H_MOST rows), its segment set as it loads (+328: 0 in the file), its place (+344)."""
+        from dsloader import combatlog, ravlog
+        exe = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
+                                ravager.HELPER_EXE), "rb").read()
+        image = exe[32:]
+        hdr = image.find(b"DSCLOGR1")
+        dac = struct.unpack_from("<H", image, hdr + combatlog.TSR_DAC)[0]
+        off = struct.unpack_from("<H", image, hdr + combatlog.TSR_PANEL_OFF)[0]
+        self.assertEqual(off, dac + 768)
+        self.assertLess(off + combatlog.PANEL_W * ravlog.PANEL_H_MOST, 0xFFF0)  # (in the HMA)
+        self.assertEqual(struct.unpack_from("<H", image, hdr + combatlog.TSR_PANEL_SEG)[0], 0)
+        self.assertEqual(struct.unpack_from("<HH", image, hdr + combatlog.TSR_PANEL_TOP),
+                         (combatlog.PANEL_Y0, combatlog.PANEL_H))
+        vectors = helper_vectors(exe)
+        self.assertTrue({ravager.VEC_FLIP, ravager.VEC_POINTER} <= vectors)
+        by = {p.name: p for p in ravager.PATCHES}
+        self.assertEqual(by["panel_flip"].replacement, bytes((0xCD, ravager.VEC_FLIP)) + b"\x90" * 6)
+        self.assertEqual(by["pointer"].replacement, bytes((0xCD, ravager.VEC_POINTER, 0x90, 0x90)))
+        self.assertEqual(by["centre"].replacement, bytes((0xCD, ravager.VEC_CENTRE, 0x90, 0x90, 0x90)))
+        for n in ("follow_1", "follow_2", "follow_3"):
+            self.assertEqual(by[n].replacement, bytes((0xCD, ravager.VEC_FOLLOW, 0x90)))
+
+    def test_helper_pans_to_the_chosen_enemy(self):
+        """DSCLOG2 has DSCLOG's PAN_X and PAN_Y (+230, +232: zeros in the file, targeting.TSR_PAN), PAN_TICK
+        called from PROBE_SCROLL and kept resident (before RESIDENT_END), and the Loader makes the two words
+        writable with Tab's (RavDiceLog._target_ranges); with DSUN_WOTR, the game's centring routine (file
+        219E3h, VIEW_AGAIN's CENTRE) starts as PAN_TICK has it: x less 160 and y less 100, rounded to 8, to
+        the view's top left (DS:1408h, 140Ah), then kept inside the map's limits (DS:14D7h to 14DDh)."""
+        import inspect
+        from dsloader import ravlog, targeting
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        image = open(os.path.join(here, "dos", ravager.HELPER_EXE), "rb").read()[32:]
+        hdr = image.find(b"DSCLOGR1")
+        self.assertEqual(struct.unpack_from("<HH", image, hdr + targeting.TSR_PAN), (0, 0))
+        src = open(os.path.join(here, "dos", "dsclog2.asm")).read()
+        self.assertRegex(src, r"\npan_x +dw 0 +; \+%d " % targeting.TSR_PAN)
+        self.assertRegex(src, r"\npan_y +dw 0 +; \+%d " % (targeting.TSR_PAN + 2))
+        scroll = src[src.index("\nprobe_scroll:"):]
+        self.assertIn("call pan_tick", scroll[:scroll.index("iret")])
+        self.assertLess(src.index("\npan_tick:"), src.index("\nresident_end:"))
+        self.assertIn("targeting.TSR_PAN", inspect.getsource(ravlog.RavDiceLog._target_ranges))
+        if WOTR:
+            exe = open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()
+            self.assertEqual(exe[0x219E3:0x219E3 + 15], bytes.fromhex("558bec8b46060560ff25f8ffa30814"))
+            self.assertEqual(exe[0x219E3 + 0x1E:0x219E3 + 0x22], bytes.fromhex("3b06d714"))
+            self.assertEqual(exe[0x219E3 + 0x54:0x219E3 + 0x58], bytes.fromhex("3b06dd14"))
+
+    def test_item_fields(self):
+        """SL's item power (a byte at 0Fh) is the sequel's word at 10h; from SL's 10h on, two bytes on."""
+        self.assertEqual([ravager.item_field(sl) for sl in (0x0A, 0x0E, 0x0F, 0x10, 0x11, 0x12, 0x14, 0x15)],
+                         [0x0A, 0x0E, 0x10, 0x12, 0x13, 0x14, 0x16, None])
+
+
+    def test_path_writes_dot_backslash_at_its_ds(self):
+        p = next(p for p in ravager.PATCHES if p.name == "path")
+        self.assertEqual(p.replacement[:6], bytes.fromhex("c706f244") + b".\\")
+        self.assertEqual(len(p.replacement), len(p.original))
+
+    def test_spell_fixes_are_gamepatch_patches_in_its_records(self):
+        names = {p.name for p in gamepatch.PATCHES}
+        for name, (spell, field) in ravager.SPELL_FIXES.items():
+            self.assertIn(name, names)
+            self.assertLess(spell, ravager.SPELL_COUNT)
+            self.assertLessEqual(field + len(next(p for p in gamepatch.PATCHES if p.name == name).original), 32)
+        # (SSI fixed these two itself: not in the table)
+        self.assertNotIn("dispel_effect", ravager.SPELL_FIXES)
+        self.assertNotIn("bestow_curse_save", ravager.SPELL_FIXES)
+
+    def test_spells_manual_switch_leaves_its_fixes_out(self):
+        self.assertEqual(ravager.skipped({}), frozenset())
+        self.assertEqual(ravager.skipped({"spells_manual": False}),
+                         frozenset(gamepatch.SPELLS_MANUAL) | frozenset(ravager.RAV_SPELLS_MANUAL))
+        self.assertLessEqual(set(ravager.RAV_SPELLS_MANUAL), {p.name for p in ravager.PATCHES})
+
+    def test_conf_lines(self):
+        lines = ravager.conf_lines(r"C:\GOG\Ravager", r"C:\mod\dos", cd=r"C:\GOG\Ravager\game.ins",
+                                   game_end="GAMEEND.COM")
+        self.assertIn("ems=false", lines)
+        self.assertIn(r'mount c "C:\GOG\Ravager"', lines)
+        self.assertIn(r'imgmount f "C:\GOG\Ravager\game.ins" -t iso', lines)
+        self.assertIn(r'mount d "C:\mod\dos"', lines)
+        self.assertLess(lines.index(r"d:\umbplus.com"), lines.index(r"lh d:\dsclog2.exe"))
+        self.assertLess(lines.index(r"lh d:\dsclog2.exe"), lines.index(r"d:\dsunlog2.exe -W0 -L"))
+        self.assertLess(lines.index("c:"), lines.index(r"d:\dsunlog2.exe -W0 -L"))
+        self.assertEqual(lines[-3:], [r"d:\gameend.com", "exit", ""])
+
+    def test_not_a_wotr_dir(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertFalse(ravager.is_wotr_dir(d))
+            with open(os.path.join(d, "DSUN.EXE"), "wb") as f:
+                f.write(b"\0" * gamepatch.GOG_SIZE)  # (Shattered Lands' size)
+            self.assertFalse(ravager.is_wotr_dir(d))
+            with open(os.path.join(d, "DSUN.EXE"), "wb") as f:
+                f.write(b"\0" * ravager.WOTR_SIZE)
+            self.assertTrue(ravager.is_wotr_dir(d))
+
+    def test_launch_takes_the_sequel_its_own_way(self):
+        """_launch hands a Wake of the Ravager folder to _launch_wotr (its own DOSBox config)."""
+        called = []
+        real = launch._launch_wotr
+        launch._launch_wotr = lambda game_dir, settings: called.append(game_dir) or ("proc", "why")
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                with open(os.path.join(d, "DSUN.EXE"), "wb") as f:
+                    f.write(b"\0" * ravager.WOTR_SIZE)
+                self.assertEqual(launch._launch(d, {}), ("proc", "why"))
+                self.assertEqual(called, [d])
+        finally:
+            launch._launch_wotr = real
+
+    def test_start_forgets_shattered_lands_left_out(self):
+        """What Shattered Lands' last start left out isn't said again after the sequel's start (it showed
+        a SEGOBJEX warning that was Shattered Lands', 2026-11-26)."""
+        launch.LEFT_OUT[:] = ["the new items, people and icons (SEGOBJEX.GFF: Shattered Lands')"]
+        self.addCleanup(launch.LEFT_OUT.clear)
+        with tempfile.TemporaryDirectory() as d:
+            with self.assertRaises(launch.LaunchError):  # (no GOG DOSBox in it: the start stops there)
+                launch._launch_wotr(d, {})
+        self.assertIsNone(launch.left_out_line())
+
+
+class JumpIntoSiteTests(unittest.TestCase):
+    """A near jump from outside a patch must not land past a patch's first byte: there it runs the
+    middle of the patch's INT and its site number (spell_hit's "immune" exit quit the game). The three
+    such jumps of the game's are sent to the same epilogue elsewhere in their segment."""
+    REDIRECTS = {  # name: (the patch the jump landed in, the epilogue's bytes)
+        "window_fail": ("window", bytes.fromhex("5ec9cb")),
+        "spell_hit_immune": ("spell_hit", bytes.fromhex("5f5ec9cb")),
+        "thief_skill_armour_out": ("thief_skill_armour", bytes.fromhex("5f5ec9cb")),
+    }
+
+    @staticmethod
+    def target(at: int, code: bytes) -> int:
+        """The file offset a 3-byte "jmp rel16" at AT goes to."""
+        assert code[0] == 0xE9
+        return at + 3 + struct.unpack("<h", code[1:3])[0]
+
+    def test_redirects(self):
+        by_name = {p.name: p for p in ravager.PATCHES}
+        for name, (site, epilogue) in self.REDIRECTS.items():
+            p, s = by_name[name], by_name[site]
+            old, new = self.target(p.offset, p.original), self.target(p.offset, p.replacement)
+            self.assertTrue(s.offset < old < s.offset + len(s.replacement), name)  # (the jump's old place)
+            self.assertEqual(s.original[old - s.offset:], epilogue[:s.offset + len(s.original) - old], name)
+            self.assertLess(abs(new - p.offset), 0x800, name)  # (near: the same routine's segment)
+
+    @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
+    def test_in_the_program(self):
+        """Each redirect lands on its epilogue, left unpatched, and a scan of every "jmp rel16" of the
+        patched program finds none from outside a patch landing in one past its first byte (a byte scan:
+        calls and short jumps found the same way were all data or mid-instruction bytes, checked against
+        a disassembly)."""
+        exe = open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()
+        patched = gamepatch.patched(exe, patches=ravager.PATCHES, size=ravager.WOTR_SIZE)
+        by_name = {p.name: p for p in ravager.PATCHES}
+        covered, inside = set(), {}
+        for p in ravager.PATCHES:
+            covered.update(range(p.offset, p.offset + len(p.replacement)))
+            for k in range(1, len(p.replacement)):
+                if p.replacement[k:] != p.original[k:]:
+                    inside[p.offset + k] = p.name
+        for name, (_, epilogue) in self.REDIRECTS.items():
+            new = self.target(by_name[name].offset, by_name[name].replacement)
+            self.assertEqual(patched[new:new + len(epilogue)], epilogue, name)
+            self.assertFalse(covered & set(range(new, new + len(epilogue))), name)
+        found = []
+        for m in re.finditer(rb"\xe9", patched[0x5200:]):
+            at = 0x5200 + m.start()
+            if not covered & {at, at + 1, at + 2} and self.target(at, patched[at:at + 3]) in inside:
+                found.append(hex(at))
+        self.assertEqual(found, [])
+        # (and in the game's own program, the redirects' three jumps and no others)
+        others = covered - {by_name[n].offset + k for n in self.REDIRECTS for k in range(3)}
+        found = [hex(at) for at in (0x5200 + m.start() for m in re.finditer(rb"\xe9", exe[0x5200:]))
+                 if self.target(at, exe[at:at + 3]) in inside and not others & {at, at + 1, at + 2}]
+        self.assertEqual(sorted(found), sorted(hex(by_name[n].offset) for n in self.REDIRECTS))
+
+
+class ItemTypeTests(unittest.TestCase):
+    def test_wotr_type(self):
+        """The mod's metal short sword (SL 115) in the sequel's 15 bytes: the words as bytes, the rest moved up."""
+        self.assertEqual(ravager.wotr_type(npcitems.TYPES[0]).hex(), "01301efa040501010601000072160001"[:30])
+        self.assertEqual(ravager.mod_type(game.SHORT_SWORD_TYPE), 102)
+        with self.assertRaises(ravager.RavagerError):
+            ravager.wotr_type(bytes(2) + struct.pack("<H", 300) + bytes(16))
+
+    def test_objects_fixed(self):
+        from test_ravtransfer import _gff
+        data = _gff({("ALL ", 4): bytes(range(102)) * 15, ("ALL ", 5): b"names", ("OJFF", 1): b"o" * 16})
+        out, done = ravager.objects_fixed(data, {"weights", "materials"})
+        got = gff.read_gff(out)
+        self.assertEqual((done, len(got[("ALL ", 4)]) // 15, got[("ALL ", 5)]), (["mod_types"], ravager.RAV_TYPE_COUNT, b"names"))
+        self.assertEqual(got[("ALL ", 4)][102 * 15:103 * 15], ravager.wotr_type(npcitems.TYPES[0]))
+        self.assertEqual(ravager.objects_fixed(data, {"mod_types", "weights", "materials"}), (data, []))
+        with self.assertRaises(ravager.RavagerError):  # (a table whose weights aren't SSI's)
+            ravager.objects_fixed(data)
+        with self.assertRaises(ravager.RavagerError):
+            ravager.objects_fixed(_gff({("ALL ", 4): bytes(15)}))
+
+
+    END = dataitems.HEADER.pack(dataitems.END, 0, 0, 0, 0, 0)
+
+    def test_devourer_objects(self):
+        """Only a creature record named as an intellect devourer gets the resistance class (+0Fh), once."""
+        name_at = ravager.creature_field(game.CREATURE_NAME)
+        def creature(name, cls=4):
+            rec = bytearray(ravager.CREATURE_SIZE); rec[0x0F] = cls
+            rec[name_at:name_at + len(name)] = name
+            return bytes(rec)
+        end = b"\xff" + bytes(9)
+        chunks = {("RDFF", 1): dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, creature(b"Int.Devourer"))], end),
+                  ("RDFF", 2): dataitems.chunk([dataitems.Record(1, 0, 1, 2, 0, creature(b"Draxan"))], end),
+                  ("RDFF", 3): dataitems.chunk([dataitems.Record(1, 0, 1, 3, 0, creature(b"Int. Devourer",
+                                                                                         ravobjects.DEVOURER_CLASS))], end),
+                  ("OJFF", 1): b"o" * 16}
+        out = ravobjects.devourer_objects(chunks)
+        self.assertEqual(list(out), [("RDFF", 1)])
+        self.assertEqual(dataitems.records(out[("RDFF", 1)])[0][0].data[0x0F], ravobjects.DEVOURER_CLASS)
+
+    def test_retyped_objects(self):
+        """Dragonsbane (675) of the sequel's metal long sword (97): its item's type word and its copy of the
+        type (number and record, ALL 4's); an object not SSI's (another type) is left as it is."""
+        types = bytes(k % 256 for k in range(ravager.GAME_TYPES) for _ in range(ravager.TYPE_SIZE))
+        item = bytearray(23)
+        struct.pack_into("<hH", item, 0, -675, 0)
+        struct.pack_into("<H", item, 0x0A, 73)
+        rdff = dataitems.chunk([dataitems.Record(1, 0, 1, 366, 0, bytes(item)),
+                                dataitems.Record(3, 0, ravager.TYPE_KIND_RECORD, 73, 5, types[73 * 15:74 * 15])], self.END)
+        got = ravager.retyped_objects({ravager.TYPES_CHUNK: types, ("RDFF", 675): rdff})
+        recs, _ = dataitems.records(got[("RDFF", 675)])
+        self.assertEqual(struct.unpack_from("<H", recs[0].data, 0x0A)[0], 97)
+        self.assertEqual((recs[1].number, recs[1].data), (97, types[97 * 15:98 * 15]))
+        struct.pack_into("<H", item, 0x0A, 16)
+        other = dataitems.chunk([dataitems.Record(1, 0, 1, 366, 0, bytes(item))], self.END)
+        self.assertEqual(ravager.retyped_objects({ravager.TYPES_CHUNK: types, ("RDFF", 675): other}), {})
+
+    def test_chameleon_gloves_retyped(self):
+        """SSI's pair for the Chameleon Gloves (31210, type 53, which a gem and a sceptre share) takes a type of its own,
+        GLOVES_OWN, Shattered Lands' record: leather (no weaker material's to-hit), a weapon worn in a hand; 53 kept."""
+        types = bytes(k % 256 for k in range(ravager.GAME_TYPES) for _ in range(ravager.TYPE_SIZE))
+        item = bytearray(23)
+        struct.pack_into("<hH", item, 0, -31210, 0)
+        struct.pack_into("<H", item, 0x0A, 53)
+        rdff = dataitems.chunk([dataitems.Record(1, 0, 1, 147, 0, bytes(item)),
+                                dataitems.Record(3, 0, ravager.TYPE_KIND_RECORD, 53, 5, types[53 * 15:54 * 15])], self.END)
+        got = ravager.retyped_objects({ravager.TYPES_CHUNK: types, ("RDFF", 31210): rdff})
+        recs, _ = dataitems.records(got[("RDFF", 31210)])
+        self.assertEqual(struct.unpack_from("<H", recs[0].data, 0x0A)[0], ravager.GLOVES_OWN)
+        want = ravager.wotr_type(ravager.SL_GLOVES_RECORD)
+        self.assertEqual((recs[1].number, recs[1].data), (ravager.GLOVES_OWN, want))
+        self.assertEqual(want[ravager.TYPE_MATERIAL], 0x05)  # (leather)
+        self.assertEqual(want[0] & 1, 1)  # (a weapon, as SL's)
+        table = ravager.mod_types_table(types)
+        self.assertEqual(table[ravager.GLOVES_OWN * 15:(ravager.GLOVES_OWN + 1) * 15], want)
+        self.assertEqual(table[53 * 15:54 * 15], types[53 * 15:54 * 15])
+        self.assertEqual(len(table), ravager.RAV_TYPE_COUNT * ravager.TYPE_SIZE)
+
+    @unittest.skipUnless(os.environ.get("DSUN_SL"), "DSUN_SL: the player's Shattered Lands folder")
+    def test_chameleon_gloves_record_sls(self):
+        """SL_GLOVES_RECORD is Shattered Lands' Chameleon Gloves' type (37) in the Loader's copy (itemtables)."""
+        from dsloader import itemtables
+        with open(os.path.join(os.environ["DSUN_SL"], "GPLDATA.GFF"), "rb") as f:
+            own = gff.read_gff(f.read())
+        table = itemtables.types_chunk(own[itemtables.TYPES_CHUNK])
+        self.assertEqual(table[37 * 20:38 * 20], ravager.SL_GLOVES_RECORD)
+
+    def test_bracers_objects(self):
+        """The sequel's bracers (type 20: the plain, +1 and +3) the mod's Bracers of Defense AC 9, AC 4 and AC 2: its
+        type, name, plus and the DMG's price, the copy of the type its (the user's, 2026-11-29)."""
+        from dsloader import worldgear
+        table = ravager.mod_types_table(bytes(ravager.GAME_TYPES * ravager.TYPE_SIZE))
+        bod = ravager.mod_type(game.BRACERS_TYPE)
+
+        def bracer(plus):
+            item = bytearray(23)
+            struct.pack_into("<H", item, 0x0A, 20)
+            item[0x16] = plus
+            return bytes(item)
+        copy = dataitems.Record(3, 0, ravager.TYPE_KIND_RECORD, 20, 5, bytes(15))
+        one = dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, bracer(1)), copy], self.END)
+        three = dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, bracer(3)), copy], self.END)
+        plain = dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, bracer(0)), copy], self.END)
+        mixed = dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, bracer(0)),
+                                 dataitems.Record(2, 0, 1, 2, 2, bracer(3)), copy], self.END)
+        other = dataitems.chunk([dataitems.Record(1, 0, 1, 1, 0, bracer(2)), copy], self.END)
+        got = ravager.bracers_objects({("RDFF", 1): one, ("RDFF", 2): three, ("RDFF", 3): plain, ("RDFF", 4): mixed,
+                                       ("RDFF", 5): other}, table)
+        self.assertEqual(set(got), {("RDFF", 1), ("RDFF", 2), ("RDFF", 3), ("RDFF", 4)})
+        for key, plus, value in ((1, 6, 18000), (2, 8, 24000), (3, 1, 3000)):
+            recs, _ = dataitems.records(got[("RDFF", key)])
+            self.assertEqual(struct.unpack_from("<H", recs[0].data, 0x0A)[0], bod)
+            self.assertEqual(struct.unpack_from("<H", recs[0].data, 0x14)[0], ravager.mod_name(worldgear.BRACERS_NAME))
+            self.assertEqual((recs[0].data[0x16], struct.unpack_from("<H", recs[0].data, 6)[0]), (plus, value))
+            self.assertEqual((recs[1].number, recs[1].data), (bod, table[bod * 15:(bod + 1) * 15]))
+        recs, _ = dataitems.records(got[("RDFF", 4)])
+        self.assertEqual([struct.unpack_from("<H", r.data, 0x0A)[0] for r in recs[:2]], [bod, bod])
+        self.assertEqual(recs[2].number, bod)
+        self.assertEqual(set(ravager.bracers_objects({("RDFF", 3): plain, ("RDFF", 152): plain}, table)), {("RDFF", 3)})
+        # (with no new items to make the shops' pair AC 8 (ravgear.REPLACED): theirs AC 9 too, none leather left)
+        self.assertEqual(set(ravager.bracers_objects({("RDFF", 3): plain, ("RDFF", 152): plain}, table, ())),
+                         {("RDFF", 3), ("RDFF", 152)})
+        self.assertEqual(ravager.bracers_objects({("RDFF", 1): one}, b""), {})
+
+    @staticmethod
+    def _ssi_table() -> bytes:
+        """A type table with SSI's weights where RAV_WEIGHTS names them (the rest of each record its number)."""
+        out = bytearray()
+        for k in range(ravager.GAME_TYPES):
+            rec = bytearray([k % 256] * ravager.TYPE_SIZE)
+            rec[ravager.TYPE_WEIGHT] = ravager.RAV_WEIGHTS[k][0] if k in ravager.RAV_WEIGHTS else 0
+            out += rec
+        return bytes(out)
+
+    def test_weights(self):
+        """The Loader's weights in ALL 4's +2 (a long sword 40, the leather chest 96, the two-handed sword 150,
+        SSI's 20 replaced), nothing else in the records changed, the types not named left; and every weight
+        fits the sequel's byte (the mod's types too, through wotr_type)."""
+        from test_ravtransfer import _gff
+        table = self._ssi_table()
+        got = gff.read_gff(ravager.objects_fixed(_gff({("ALL ", 4): table}), {"mod_types"})[0])[("ALL ", 4)]
+        self.assertEqual(len(got), len(table))
+        for k in range(ravager.GAME_TYPES):
+            old, new = table[k * 15:(k + 1) * 15], got[k * 15:(k + 1) * 15]
+            self.assertEqual(old[:2] + old[3:], new[:2] + new[3:])
+            self.assertEqual(new[2], ravager.RAV_WEIGHTS[k][1] if k in ravager.RAV_WEIGHTS else old[2], k)
+        self.assertEqual([got[k * 15 + 2] for k in (97, 32, 101, 0, 41)], [40, 96, 150, 0, 0])
+        self.assertTrue(all(0 < w <= 255 for _, w in ravager.RAV_WEIGHTS.values()))
+        self.assertTrue(all(k < ravager.GAME_TYPES for k in ravager.RAV_WEIGHTS))
+        self.assertEqual(ravager.weighted_table(got), got)  # (already weighed: as it is)
+
+    def test_weights_skipped_and_guarded(self):
+        """RAV_SKIP=weights leaves SSI's bytes (the control's copy); a byte neither SSI's nor the Loader's
+        stops the copy (not the GOG release's table)."""
+        from test_ravtransfer import _gff
+        table = self._ssi_table()
+        data = _gff({("ALL ", 4): table})
+        self.assertEqual(ravager.objects_fixed(data, {"mod_types", "weights"}), (data, []))
+        odd = bytearray(table)
+        odd[97 * 15 + 2] = 33
+        with self.assertRaises(ravager.RavagerError):
+            ravager.objects_fixed(_gff({("ALL ", 4): bytes(odd)}))
+
+    def test_weights_in_objects(self):
+        """Each object's copy of its type (RDFF kind 4, its number the type's) weighed as ALL 4 is; another
+        record, a type past the sequel's or a copy that isn't SSI's left as it is."""
+        from dsloader import dataitems
+        from test_ravtransfer import _gff
+        table = self._ssi_table()
+        recs = [dataitems.Record(1, 0, 1, 7, 0, bytes(23)),
+                dataitems.Record(3, 0, 4, 97, 5, table[97 * 15:98 * 15]),
+                dataitems.Record(3, 0, 4, 101, 5, b"\x55" * 15),
+                dataitems.Record(3, 0, 4, 110, 5, bytes(15))]
+        chunk = dataitems.chunk(recs, dataitems.HEADER.pack(dataitems.END, 0, 0, 0, 0, 0))
+        got = gff.read_gff(ravager.objects_fixed(_gff({("ALL ", 4): table, ("RDFF", 5): chunk}), {"mod_types"})[0])
+        out, _ = dataitems.records(got[("RDFF", 5)])
+        self.assertEqual([r.data for r in out], [bytes(23), ravager.weighted(table[97 * 15:98 * 15], 97),
+                                                 b"\x55" * 15, bytes(15)])
+        self.assertEqual(out[1].data[2], 40)
+
+    def test_mod_kinds_in_dsclog2(self):
+        """DSCLOG2's kind_of_type goes on past the sequel's 102 types with the mod's 44 (SL's 115-158 as
+        mod_type numbers them), each SL's kind (specialize.KIND_OF_TYPE) + 1: its class restrictions,
+        polearm reach and large dice take them in (KIND_TYPES)."""
+        from dsloader import specialize
+        asm = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
+                                "dsclog2.asm")).read()
+        body = asm[asm.index("\nkind_of_type:") + 1:]
+        rows = []
+        for line in body.splitlines()[1:]:
+            code = line.split(";")[0].strip()
+            if not code:
+                continue
+            if not code.startswith("db "):
+                break
+            rows += [int(n) for n in code[3:].split(",")]
+        self.assertEqual(len(rows), ravager.EXTRA_FIRST + len(ravager.SL_EXTRA_TYPES))
+        self.assertIn("KIND_TYPES  equ %d" % len(rows), asm)
+        for sl in range(game.GAME_TYPES, game.GAME_TYPES + ravager.MOD_TYPES):
+            self.assertEqual(rows[ravager.mod_type(sl)], specialize.KIND_OF_TYPE.get(sl, -1) + 1, sl)
+        for i, sl in enumerate(ravager.SL_EXTRA_TYPES):  # (SL's own weapon types the sequel lacks)
+            self.assertEqual(rows[ravager.EXTRA_FIRST + i], specialize.KIND_OF_TYPE[sl] + 1, sl)
+        self.assertEqual(ravager.rav_kinds()[ravager.EXTRA_FIRST], specialize.KINDS.index("long sword"))
+
+    def test_materials(self):
+        """The sequel's club, toothed club, bow and sling of SL's materials (wood, wood, wood, leather, with the
+        80h that spares them a weaker material's to-hit), in ALL 4 and the objects' copies; another byte left."""
+        table = bytearray(ravager.GAME_TYPES * ravager.TYPE_SIZE)
+        for t, (ssi, _) in ravager.RAV_MATERIALS.items():
+            table[t * ravager.TYPE_SIZE + ravager.TYPE_MATERIAL] = ssi
+        table[85 * ravager.TYPE_SIZE + ravager.TYPE_MATERIAL] = 0x40
+        got = ravager.materialled_table(bytes(table))
+        self.assertEqual([got[t * 15 + 4] for t in (29, 89, 18, 93, 85)], [0x80, 0x80, 0x80, 0x85, 0x40])
+        self.assertEqual(ravager.materialled_table(got), got)
+
+    def test_no_material_weapons_and_armour(self):
+        """The sequel's arrows, darts, gloves, helms, Crystal Sword and Promere Hammer of no material (40h) made
+        SL's (2026-11-29), the 80h kept (a weapon's exemption kept: no attack changes; the arrows and darts get SL's); SSI's bytes as the GOG release has them."""
+        want = {6: (0x40, 0x80), 7: (0xC0, 0x80), 38: (0x40, 0x80), 42: (0xC0, 0x85), 86: (0xC0, 0x85),
+                55: (0x40, 0x05), 56: (0xC0, 0x04), 35: (0xC0, 0x83), 81: (0xC0, 0x84)}
+        for t, pair in want.items():
+            self.assertEqual(ravager.RAV_MATERIALS[t], pair, t)
+            self.assertTrue(pair[1] & 0x80 or not pair[0] & 0x80 or t == 56, t)  # (a weapon's exemption kept)
+            self.assertFalse(pair[1] & 0x40, t)
+        self.assertNotIn(53, ravager.RAV_MATERIALS)  # (a gem's and a sceptre's: the gloves take GLOVES_OWN)
+
+    def test_extra_records_are_sls(self):
+        """SL_EXTRA_RECORDS hold SL's types SL_EXTRA_TYPES' records (the bone long sword's: bone, 2 lb, a long
+        sword of SL's kinds)."""
+        from dsloader import restrict, specialize
+        for t, rec in zip(ravager.SL_EXTRA_TYPES, ravager.SL_EXTRA_RECORDS):
+            self.assertEqual(len(rec), 20)
+            self.assertEqual(specialize.KINDS[specialize.KIND_OF_TYPE[t]], "long sword")
+            self.assertEqual(restrict.material(rec), restrict.BONE)
+            self.assertEqual(struct.unpack_from("<H", rec, 4)[0], 20)
+
+
+class LayoutTests(unittest.TestCase):
+    def test_fields_checked_in_memory(self):
+        """The fields read from Gerakis's records in a running game (2026-11-19)."""
+        self.assertEqual([ravager.creature_field(o) for o in (0, 2, 4, 6, 0x1A, 0x1B, 0x1C, 0x1D, 0x1F, 0x22, 0x28)],
+                         [0, 2, 4, 6, 0x12, 0x13, 0x14, 0x15, 0x16, 0x19, 0x21])
+        self.assertEqual([ravager.sheet_field(o) for o in (0, 8, 0x10, 0x12, 0x18, 0x21, 0x24, 0x37, 0x3F, 0x43, 0x45)],
+                         [0, 8, 0x0E, 0x10, 0x12, 0x1B, 0x1E, 0x31, 0x39, 0x3D, 0x3F])
+        for gone in (0x0E, 0x0F, 0x17, 0x3C):
+            self.assertIsNone(ravager.sheet_field(gone))
+        self.assertEqual([ravager.sheet_field(o) for o in (0x14, 0x15, 0x16)], [0x42, 0x43, 0x44])  # (the Loader's)
+
+    def test_fields_fit_the_records(self):
+        for o in range(0x3A):
+            f = ravager.creature_field(o)
+            self.assertTrue(f is None or f < ravager.CREATURE_SIZE, hex(o))
+        for o in range(0x47):
+            f = ravager.sheet_field(o)
+            self.assertTrue(f is None or f < ravager.SHEET_SIZE, hex(o))
+
+
+@unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
+class GameFileTests(unittest.TestCase):
+    def test_xp_table_fixed(self):
+        """The sequel's XP table (DATA 1000, in hundreds) with DSCLOG2's XP_FIXES is tables.RAV_XP;
+        the fixes are where they differ."""
+        from dsloader import tables
+        data = gff.read_gff(open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb").read())[("DATA", 1000)]
+        asm = open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos",
+                                "dsclog2.asm")).read()
+        fixes = {(int(r), int(i)): int(x) for r, i, x in re.findall(r"^\s+XP_FIX (\d+), (\d+), (\d+)", asm, re.M)}
+        for row, name in enumerate(tables.ROWS):
+            game = struct.unpack_from("<20H", data, row * 40)
+            for index in range(20):
+                self.assertEqual(fixes.get((row, index), game[index] * 100), tables.RAV_XP[name][index])
+                self.assertEqual((row, index) in fixes, game[index] * 100 != tables.RAV_XP[name][index])
+
+    def test_every_tall_item_icon_in_box_tall(self):
+        """In the copy as built: every carried item's picture (an item record's object, of a type whose flags,
+        +4, have no 20h: not scenery) taller than the box's 16 is in BOX_TALL, so the item box draws its small
+        copy and the box's text keeps its three rows clear of INFO (Daaki, 2026-11-29)."""
+        from dsloader import doccreatures
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(ravager.prepare(WOTR, d, {}))
+            objs = gff.read_gff(open(os.path.join(d, ravager.OBJECTS_COPY), "rb").read())
+        types = objs[ravager.TYPES_CHUNK]
+        carried = set()
+        for (kind, _), chunk in objs.items():
+            if kind != "RDFF":
+                continue
+            try:
+                recs, _ = dataitems.records(chunk)
+            except (ValueError, IndexError, struct.error):
+                continue
+            for rec in recs:
+                if rec.kind == dataitems.ITEM and len(rec.data) >= 0x0C:
+                    t = struct.unpack_from("<H", rec.data, 0x0A)[0]
+                    if (t + 1) * ravager.TYPE_SIZE <= len(types) and not types[t * ravager.TYPE_SIZE + 4] & 0x20:
+                        carried.add((0x10000 - struct.unpack_from("<H", rec.data, 0)[0]) & 0xFFFF)
+        self.assertIn(632, carried)  # (a quarterstaff: the check sees the game's items)
+        tall = set()
+        for number in carried:
+            obj = objs.get(("OJFF", number))
+            if obj is None or len(obj) < 0x0E:
+                continue
+            icon = struct.unpack_from("<H", obj, 0x0C)[0]
+            if icon in ravager.BOX_TALL or ravager.BOX_SMALL <= icon < ravager.BOX_SMALL + len(ravager.BOX_TALL):
+                continue
+            picture = objs.get(("BMP ", icon))
+            try:
+                rows = doccreatures.rav_frame(picture, 0) if picture is not None else None
+            except (ValueError, IndexError, struct.error):
+                rows = None  # (not a picture the box could draw)
+            if rows and len(rows) > 16:
+                tall.add((number, icon, len(rows)))
+        self.assertEqual(tall, set())
+
+    def test_copy_made(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(ravager.prepare(WOTR, d, {}))
+            exe = open(os.path.join(d, ravager.PATCHED_EXE), "rb").read()
+            orig = open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()
+            for p in ravager.PATCHES:
+                self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
+            changed = sum(len(p.original) for p in ravager.PATCHES)
+            self.assertEqual(sum(a != b for a, b in zip(exe, orig)) <= changed, True)
+            res = gff.read_gff(open(os.path.join(d, ravager.RESOURCE_COPY), "rb").read())
+            game = gff.read_gff(open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb").read())
+            from dsloader import kitpages, ravspells, rollstore, savepages, weaponpages
+            objects = gff.read_gff(open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read())
+            self.assertEqual(set(res.keys()), set(game.keys()) | set(kitpages.rav_chunks(game))  # (the kit pages,
+                             | set(rollstore.rav_chunks(game))  # STORE and RECALL,
+                             | set(weaponpages.rav_chunks(game, objects))  # the weapon window,
+                             | set(ravspells.chunks(game))  # the new spells,
+                             | set(savepages.rav_chunks(game))  # the save window's page buttons,
+                             | {("ICON", icons.PICK_ICON)}  # the Pick Pockets button's purse,
+                             | {("ICON", 3050), ("ICON", 3051), ("ICON", 3052)})  # the spell arrows' buttons)
+            from dsloader import wotrart
+            purse = wotrart.decode_plnr(res[("ICON", icons.PICK_ICON)])
+            self.assertEqual(purse, icons.rav_pick_icon(wotrart.decode_plnr(game[("ICON", icons.TURN_EARTH_ICON)])))
+            changed_spells = {k[1] for k in game if k[0] == "DATA" and game[k] != res[k]}  # (the index chunks grow: GFFI)
+            dodged = {k[1] for k in game if k[0] == "DATA" and k[1] < ravager.SPELL_COUNT
+                      and len(game[k]) == ravager.SPELL_SIZE
+                      and struct.unpack_from("<H", game[k], ravager.SPELL_FLAGS)[0] & 0x86}
+            self.assertEqual(changed_spells, {s for s, _ in ravager.SPELL_FIXES.values()} | dodged
+                             | {f[0] for f in ravager.RAV_SPELL_FIXES.values()}
+                             | {k[1] for k in ravspells.sunstroke(game) if k[0] == "DATA"})  # (Sunstroke's time)
+            gpl = gff.read_gff(open(os.path.join(d, ravager.SCRIPT_COPY), "rb").read())
+            own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+            fixed = {}
+            for chunk, offset, original, replacement in ravscripts.SCRIPT_FIXES.values():
+                key = ravscripts.script_key(chunk)
+                script = bytearray(fixed.get(key, own[key]))
+                self.assertEqual(bytes(script[offset:offset + len(original)]), original)
+                script[offset:offset + len(original)] = replacement
+                fixed[key] = bytes(script)
+            from dsloader import scriptfixes
+            for number in {r.script for r in ravscripts.SCRIPT_DETOURS} | {t[0] for t in ravscripts.TEXT_FIXES}:
+                key = ("GPL ", number)
+                fixed[key] = scriptfixes.repaired(number, fixed.get(key, own[key]), [
+                    r for r in ravscripts.SCRIPT_DETOURS if r.script == number] + ravscripts.text_repairs(number, own[key]),
+                    ravscripts.SEQUEL_LONGEST)
+            faces = {k for k in own if k[0] == "PORT"}  # (made smaller: ravportraits)
+            self.assertEqual(set(gpl), set(own))
+            self.assertEqual({k for k in own if own[k] != gpl[k] and k[0] != "GFFI"}, set(fixed) | faces)
+            for key, script in fixed.items():
+                self.assertEqual(gpl[key], script)
+            self.assertTrue(all(struct.unpack_from("<HH", gpl[k], struct.unpack_from("<I", gpl[k], 6)[0])
+                                == (ravportraits.WIDTH, ravportraits.HEIGHT) for k in faces))
+            objs = gff.read_gff(open(os.path.join(d, ravager.OBJECTS_COPY), "rb").read())
+            own = gff.read_gff(open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read())
+            types = objs[ravager.TYPES_CHUNK]
+            mended = bytearray(ravager.rated_table(ravager.materialled_table(ravager.ranged_table(ravager.weighted_table(
+                own[ravager.TYPES_CHUNK])))))  # (weighed, the darts 2 a round, the double spear's range 1, the club's, bow's and sling's
+            # material SL's; the plain weapons' class lists SL's)
+            for t, classes in ravager.SL_CLASSES.items():
+                struct.pack_into("<H", mended, t * ravager.TYPE_SIZE + ravager.TYPE_CLASSES, classes)
+            self.assertEqual(types[:len(own[ravager.TYPES_CHUNK])], bytes(mended))
+            self.assertEqual(len(types), ravager.RAV_TYPE_COUNT * ravager.TYPE_SIZE)
+            sheets = {k for k in own if k[0] == "RDFF" and any(
+                r.kind == ravager.SHEET_KIND for r in dataitems.records(own[k])[0])}
+            self.assertEqual(len(sheets), 352)  # (the monsters, each with a sheet: made 48h, zeros added)
+            from dsloader import ravshine
+            shine = {("BMP ", ravshine.icon_of(own, s.obj)) for s in ravshine.SHINE}  # (the still magic items' icons)
+            bracers = ravager.bracers_objects(own, types, ())  # (the bracers the mod's Bracers of Defense; no SL folder: the shops' AC 9)
+            self.assertTrue(bracers)
+            weighed = {**bracers, **ravager.weighted_objects({**own, **bracers}, ranges=True, materials=True, rates=True)}  # (the objects' copies of
+            # their types, weighed as ALL 4)
+            weighed = {**ravobjects.devourer_objects(own), **weighed}  # (the intellect devourers' class: DEVOURER_CLASS)
+            self.assertTrue(weighed)
+            from dsloader import ravfigures
+            figures = ravfigures.object_chunks(own)  # (the redrawn figures: their pictures and moved objects)
+            self.assertTrue(figures)
+            for k, chunk in figures.items():
+                self.assertEqual(objs[k], chunk, k)
+            from dsloader import ravicons
+            redrawn = {("BMP ", n) for n in ravicons.drawn() if ("BMP ", n) in own}  # (no Shattered Lands: no swaps)
+            self.assertEqual(len(redrawn), 11)
+            from dsloader import ravglow  # (the weak glints given a shine: no Shattered Lands, no colours matched)
+            glints = set(ravglow.from_files({**own, **{k: objs[k] for k in shine | redrawn}}, None, WOTR))
+            self.assertTrue(glints)
+            self.assertEqual({k for k in own if own[k] != objs[k] and k[0] != "GFFI"},
+                             {ravager.TYPES_CHUNK} | sheets | shine | set(weighed) | redrawn | glints
+                             | set(ravager.retyped_objects(own))  # (Dragonsbane metal, the Chameleon Gloves SL's)
+                             | set(ravobjects.ioun_stone(own))  # (the Ioun Stone of movement +0 WIS +1)
+                             | set(ravobjects.item_names(own))  # (the named items' names)
+
+                             | {k for k in figures if k in own})  # (GFFI: the index)
+            for name, copy in ravfigures.REGIONS.items():
+                with open(os.path.join(d, copy), "rb") as f:
+                    region = gff.read_gff(f.read())
+                with open(os.path.join(WOTR, name), "rb") as f:
+                    original = gff.read_gff(f.read())
+                key = ("ETAB", int(name[3:6], 16))
+                self.assertEqual({k for k in original if original[k] != region[k] and k[0] != "GFFI"}, {key})
+                before = ravfigures.load()["files"].get(name, {}).get(key, original[key])
+                changes = []
+                for old, new in zip(struct.iter_unpack("<HHBBh", before), struct.iter_unpack("<HHBBh", region[key])):
+                    if old != new:
+                        x, y, height, flags, obj = old
+                        self.assertEqual(new, (x, new[1], height, flags, obj))
+                        changes.append((obj, x, y, new[1]))
+                self.assertEqual(len(region[key]), len(before))
+                expected = [move for region, _, moves in ravfigures.ASSEMBLIES if region == name for move in moves]
+                self.assertCountEqual(changes, expected)
+            ravager.write_regions(WOTR, d, {ravfigures.SKIP})
+            for copy in ravfigures.REGIONS.values():
+                self.assertFalse(os.path.exists(os.path.join(d, copy)))
+            for k, chunk in weighed.items():  # (every copy of a type now ALL 4's record of it)
+                for r in dataitems.records(objs[k])[0]:
+                    if r.kind == ravager.TYPE_KIND_RECORD and r.number < ravager.GAME_TYPES:
+                        self.assertEqual(r.data, types[r.number * 15:(r.number + 1) * 15], (k, r.number))
+            for k in sheets:
+                old, new = dataitems.records(weighed.get(k, own[k]))[0], dataitems.records(objs[k])[0]
+                self.assertEqual([r._replace(data=r.data[:ravager.GAME_SHEET_SIZE]) for r in new], old)
+                self.assertEqual({len(r.data) for r in new if r.kind == ravager.SHEET_KIND}, {ravager.SHEET_SIZE})
+                self.assertFalse(any(any(r.data[ravager.GAME_SHEET_SIZE:]) for r in new))
+
+    def test_effects_kept_switch(self):
+        """Spells kept on the Effects screen: SL's two patches by name, left out with the switch off."""
+        names = {p.name for p in ravager.PATCHES}
+        self.assertTrue(set(gamepatch.EFFECTS_KEPT) <= names)
+        self.assertEqual(ravager.skipped({}) & set(gamepatch.EFFECTS_KEPT), frozenset())
+        self.assertEqual(ravager.skipped({"effects_kept": False}) & set(gamepatch.EFFECTS_KEPT),
+                         frozenset(gamepatch.EFFECTS_KEPT))
+
+    def test_hp_best(self):
+        """The better hit die: SL's patch by name at the sequel's roll, DSCLOG2's PROBE_HP_BEST (the
+        Options tab's switch is DSCLOG2's RULES word, written by the Loader: no patch left out)."""
+        p = next(p for p in ravager.PATCHES if p.name == "hp_best")
+        self.assertEqual((p.offset, p.original, p.replacement), (0x95025, b"\x8b\xc8", bytes((0xCD, ravager.VEC_HP_BEST))))
+        self.assertEqual(ravager.RULES_PORTED & game.RULE_HP_BEST, game.RULE_HP_BEST)
+        self.assertNotIn("hp_best", ravager.skipped({"best_hit_die": False}))
+
+    def test_script_fix_skipped(self):
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        same, done = ravscripts.script_fixed(data, set(ravscripts.script_fix_names()) | {ravportraits.SKIP})
+        self.assertEqual((same, done), (data, []))
+
+    def test_script_fixes_decode(self):
+        """Every fixed script still decodes whole and keeps its length unless a detour or a mended text
+        lengthens it (test_script_detours_decode), each fix's replacement as long as what it replaces, and every jump in it lands on a command."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        fixed, _ = ravscripts.script_fixed(data)
+        own, _ = gpl.load_scripts(data)
+        scripts, types = gpl.load_scripts(fixed)
+        for name, (chunk, offset, original, replacement) in ravscripts.SCRIPT_FIXES.items():
+            with self.subTest(name):
+                key = ravscripts.script_key(chunk)
+                self.assertEqual(len(original), len(replacement))
+                if key not in {("GPL ", n) for n in {r.script for r in ravscripts.SCRIPT_DETOURS} | {t[0] for t in ravscripts.TEXT_FIXES}}:
+                    self.assertEqual(len(scripts[key]), len(own[key]))
+                self.assertLessEqual(len(scripts[key]), ravscripts.SEQUEL_LONGEST)
+                ops = gpl.decode(scripts[key], types)
+                starts = {o.at for o in ops}
+                for o in gpl.walk(ops):
+                    if o.code in (0x3E, 0x3F, 0x64) and o.args[0][0] == "n":
+                        self.assertIn(o.args[0][1], starts, f"{o.code:02X}h at {o.at:X}h")
+
+    def test_script_detours_decode(self):
+        """Every script a detour or a mended text lengthens decodes whole, no longer than the Loader's
+        script buffer runs, and every jump in it lands on a command."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        fixed, done = ravscripts.script_fixed(data)
+        self.assertTrue(set(ravscripts.script_fix_names()) <= set(done))
+        scripts, types = gpl.load_scripts(fixed)
+        for number in {r.script for r in ravscripts.SCRIPT_DETOURS} | {t[0] for t in ravscripts.TEXT_FIXES}:
+            with self.subTest(number):
+                code = scripts[("GPL ", number)]
+                self.assertLessEqual(len(code), ravscripts.SEQUEL_LONGEST)
+                ops = gpl.decode(code, types)
+                starts = {o.at for o in ops}
+                for o in gpl.walk(ops):
+                    if o.code in (0x3E, 0x3F, 0x64) and o.args[0][0] == "n":
+                        self.assertIn(o.args[0][1], starts, f"{o.code:02X}h at {o.at:X}h")
+
+    def test_race_and_sex_read_from_the_character(self):
+        """No script reads a race (41) or sex (42) straight off a creature any more: each through field 15,
+        the character's own record, as the rest of the sequel's scripts do."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        def reads(scripts, types):
+            got = {"own": 0, "through": 0}
+            def look(x):
+                if isinstance(x, gpl.Op):
+                    look(x.args)
+                elif isinstance(x, tuple) and len(x) == 3 and x[0] == "field" and x[2] and x[2][-1] in (41, 42):
+                    got["own" if len(x[2]) == 1 else "through"] += x[2] in ([41], [42], [15, 41], [15, 42])
+                elif isinstance(x, (list, tuple)):
+                    for y in x:
+                        look(y)
+                elif isinstance(x, dict):
+                    for y in x.values():
+                        look(y)
+            for code in scripts.values():
+                look(gpl.decode(code, types))
+            return got
+        before = reads(*gpl.load_scripts(data))
+        after = reads(*gpl.load_scripts(ravscripts.script_fixed(data)[0]))
+        self.assertEqual(before["own"], len(ravscripts.RACE_SEX))
+        self.assertEqual(after, {"own": 0, "through": before["through"] + len(ravscripts.RACE_SEX)})
+
+    def test_text_mended(self):
+        """Each typo's command prints the mended words, and the typo is nowhere in it."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        own, _ = gpl.load_scripts(data)
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+        for number, at, words, mended in ravscripts.TEXT_FIXES:
+            with self.subTest(f"{number} {words}"):
+                printed = " ".join(t for o in gpl.decode(scripts[("GPL ", number)], types) for t in gpl.strings(o) if t)
+                self.assertIn(mended, printed)
+                self.assertNotIn(words, printed)
+
+    def test_vouchers_sold_327_at_most(self):
+        """Each cashier caps the vouchers counted at 327 before the game's sums (its total, vouchers times
+        100, stays a 16-bit number), and takes as many as it counted, not every one."""
+        from dsloader import gpl
+        fixed, _ = ravscripts.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        scripts, types = gpl.load_scripts(fixed)
+        for number, at, take in ((143, 0xC54, 0xD5A), (144, 0xAE7, 0xC84)):
+            with self.subTest(number):
+                ops = gpl.decode(scripts[("GPL ", number)], types)
+                by = {o.at: o for o in ops}
+                self.assertEqual(by[at].code, 0x64)
+                detour = [o for o in ops if o.at >= by[at].args[0][1]][:5]
+                self.assertEqual([(o.code, o.args) for o in detour[:3]], [
+                    (0x18, [("expr", [("var", 0x82, 0), ">", ("n", 327)])]), (0x3E, [("n", detour[3].at)]),
+                    (0x16, [("n", 327), ("var", 2, 0)])])
+                self.assertEqual(detour[3].code, 0x67)
+                self.assertEqual(by[take].args[0], ("var", 0x82, 0))
+
+    def test_ptar_key_is_taken_once(self):
+        """What asks whether Ptar's key is gone reads the flag his picked pocket sets (131), and nothing
+        reads 82 (never set) any more."""
+        from dsloader import gpl
+        fixed, _ = ravscripts.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        scripts, types = gpl.load_scripts(fixed)
+        def flags(x):
+            if isinstance(x, gpl.Op):
+                yield from flags(x.args)
+            elif isinstance(x, tuple) and len(x) == 3 and x[0] == "var" and x[1] == 0x8D:
+                yield x[2]
+            elif isinstance(x, (list, tuple)):
+                for y in x:
+                    yield from flags(y)
+            elif isinstance(x, dict):
+                for y in x.values():
+                    yield from flags(y)
+        read = {n: {f for f in flags(gpl.decode(scripts[("GPL ", n)], types))} for n in (29, 46, 47)}
+        self.assertTrue(all(131 in f and 82 not in f for f in read.values()), read)
+
+    def test_walkthrough_scripts(self):
+        """The ranger's ambush warnings read the tracking roll's flag 70; Xarax's potions keep their hours in
+        number 160, which no game script used, and nothing of 229, 197 or 218 reads 113 any more (the
+        earth temple's GPL 200 still does); his batch flag is cleared before each order's batch question."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        own, _ = gpl.load_scripts(data)
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+        def numbers(code, kinds):
+            out = set()
+            def look(x):
+                if isinstance(x, gpl.Op):
+                    look(x.args)
+                elif isinstance(x, tuple) and len(x) == 3 and x[0] == "var" and x[1] in kinds:
+                    out.add(x[2])
+                elif isinstance(x, (list, tuple)):
+                    for y in x:
+                        look(y)
+                elif isinstance(x, dict):
+                    for y in x.values():
+                        look(y)
+            look(gpl.decode(code, types))
+            return out
+        for number, at in ((234, 0x2BA), (187, 0x12A0)):
+            by = {o.at: o for o in gpl.decode(scripts[("GPL ", number)], types)}
+            self.assertEqual((by[at].code, by[at].args), (0x18, [("var", 0x8D, 70)]))
+        self.assertFalse(any(424 in numbers(code, (0x8D, 0x0D)) for code in scripts.values()))
+        self.assertFalse(any(ravscripts.POTION_CLOCK_NUMBER in numbers(code, (0x87, 0x07)) for code in own.values()))
+        for number, *_ in ravscripts.POTION_CLOCK:
+            got = numbers(scripts[("GPL ", number)], (0x87, 0x07))
+            self.assertIn(ravscripts.POTION_CLOCK_NUMBER, got)
+            self.assertNotIn(113, got)
+        self.assertIn(113, numbers(scripts[("GPL ", 200)], (0x87, 0x07)))
+        ops = gpl.decode(scripts[("GPL ", 229)], types)
+        by = {o.at: o for o in ops}
+        detour = [o for o in ops if o.at >= by[0x1326].args[0][1]][:3]
+        self.assertEqual([(o.code, o.args) for o in detour], [
+            (0x16, [("n", 0), ("var", 0x0D, 506)]), (0x4F, [("n", 115), ("str", "A potion of ")]),
+            (0x64, [("n", 0x1337)])])
+
+    def test_thief_reads(self):
+        """The story's writing a thief may read (the user's ask, 2026-11-30): the pay schedule (GPL 38) and Zydeko's
+        shelf (GPL 220) each roll the character acting's read languages; the shelf's reward (number SHELF_READ, 500
+        XP, a Stone Skin scroll by GPL 27's hand-over) once; every IF of theirs lands on an ELSE or an ENDIF."""
+        from dsloader import gpl, scriptfixes
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        own, types = gpl.load_scripts(data)
+        scripts, _ = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+        for script, at, back in ((38, 0x5A4, 0x5AD), (220, 0x435, 0x43D)):
+            with self.subTest(script=script):
+                code = scripts[("GPL ", script)]
+                start = int.from_bytes(code[at + 1:at + 3], "big")
+                self.assertEqual(code[at], scriptfixes.JUMP)
+                self.assertGreater(start, len(own[("GPL ", script)]))
+                ops = gpl.decode(code[start:], types)
+                by = {o.at + start: o for o in ops}
+                rolls = [o.args[0][1][1][1] for o in ops if o.code == scriptfixes.TEST and isinstance(o.args[0], tuple)
+                         and o.args[0][0] == "expr" and len(o.args[0][1]) == 3 and isinstance(o.args[0][1][1], tuple)
+                         and o.args[0][1][1][0] == "op"]
+                self.assertEqual([(r.code, r.args) for r in rolls],
+                                 [(gpl.DO_ACTION, [("n", 3), scriptfixes.ACTOR, ("n", 7), ("n", 0)])])
+                for o in ops:
+                    if o.code == scriptfixes.IF:
+                        self.assertIn(by[o.args[0][1]].code, (scriptfixes.ELSE, scriptfixes.ENDIF))
+                self.assertEqual((ops[-1].code, ops[-1].args), (scriptfixes.JUMP, [("n", back)]))
+        pay = [(o.code, o.args) for o in gpl.decode(scripts[("GPL ", 38)], types)]  # (the INT roll after: a d20)
+        self.assertIn((scriptfixes.TEST, [("expr", ["(", "(", ("op", gpl.Op(0, 0x52, [("n", 19)])), ")", "+", ("n", 1), ")",
+                       "<=", "(", ("field", 0x8026, [29]), "-", ("n", ravscripts.PAY_INT_LESS), ")"])]),
+                      [(c, [("expr", [x if not isinstance(x, tuple) or x[0] != "op" else ("op", gpl.Op(0, x[1].code, x[1].args))
+                                      for x in a[0][1]])] if a and isinstance(a[0], tuple) and a[0][0] == "expr" else a)
+                       for c, a in pay])
+        self.assertEqual(ravscripts.PAY_INT_LESS, 16)
+        shelf = gpl.decode(scripts[("GPL ", 220)], types)
+        cmds = [(o.code, o.args) for o in shelf]
+        self.assertIn((0x16, [("n", 1), ("var", 7, ravscripts.SHELF_READ)]), cmds)
+        self.assertIn((0x21, [scriptfixes.ACTOR, ("n", 500)]), cmds)
+        self.assertIn((0x14, [("n", 491), ("n", 27)]), cmds)
+        self.assertTrue(any(o.code == 0x16 and isinstance(o.args[0], tuple) and o.args[0][0] == "op"
+                            and o.args[0][1].args == [("n", -ravscripts.STONE_SKIN_SCROLL)] for o in shelf))
+        used = set()
+        def look(x):
+            if isinstance(x, tuple) and x and x[0] == "var" and x[1] in (7, 135):
+                used.add(x[2])
+            elif isinstance(x, gpl.Op):
+                look(x.args)
+            elif isinstance(x, (list, tuple)):
+                for y in x:
+                    look(y)
+            elif isinstance(x, dict):
+                for y in x.values():
+                    look(y)
+        for code in own.values():
+            for o in gpl.decode(code, types):
+                look(o.args)
+        self.assertNotIn(ravscripts.SHELF_READ, used)  # (no script of the game's own uses the number)
+
+    def test_chest_disarm(self):
+        """The Sorrows' chests (GPL 325) check for and disarm a trap with find/remove traps, as Shattered Lands'
+        do: no pick pockets roll left in the script."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        def rolls(blob):
+            scripts, types = gpl.load_scripts(blob)
+            return sorted(c.what for c in gpl.checks({k: v for k, v in scripts.items() if k == ("GPL ", 325)}, types))
+        self.assertEqual(rolls(data), ["find/remove traps", "pick pockets"])
+        self.assertEqual(rolls(ravscripts.script_fixed(data)[0]), ["find/remove traps"] * 2)
+
+    def test_craft_clocks(self):
+        """Kell's and Elovan's crafts count their hours in numbers 161 and 162, which no game script used; the
+        mines' cart (60) and lift (70) keep theirs, and nothing of the crafts' scripts reads 60 or 70 any more."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        own, _ = gpl.load_scripts(data)
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+        def numbers(code):
+            out = set()
+            def look(x):
+                if isinstance(x, gpl.Op):
+                    look(x.args)
+                elif isinstance(x, tuple) and len(x) == 3 and x[0] == "var" and x[1] in (0x87, 0x07):
+                    out.add(x[2])
+                elif isinstance(x, (list, tuple)):
+                    for y in x:
+                        look(y)
+                elif isinstance(x, dict):
+                    for y in x.values():
+                        look(y)
+            look(gpl.decode(code, types))
+            return out
+        for old, (new, crafts) in ravscripts.CRAFT_CLOCKS.items():
+            self.assertFalse(any(new in numbers(code) for code in own.values()))
+            for number, *_ in crafts:
+                got = numbers(scripts[("GPL ", number)])
+                self.assertIn(new, got)
+                self.assertNotIn(old, got)
+        self.assertIn(60, numbers(scripts[("GPL ", 81)]))
+        self.assertIn(70, numbers(scripts[("GPL ", 96)]))
+
+    def test_game_clock_timers(self):
+        """The volcano's countdown, its escape and the earth temple's hours count the game clock (89h 29h), not a
+        handler's runs: no script of the copy adds one to the volcano's long 12 any more, the detours read the clock
+        and longs 18 and 19 (which no game script uses), and the limits, crafts and Romila's time are the new
+        ones; with the fixes skipped, the game's own."""
+        from dsloader import gpl
+        data = open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read()
+        own, _ = gpl.load_scripts(data)
+        scripts, types = gpl.load_scripts(ravscripts.script_fixed(data)[0])
+
+        def walked(code):
+            out = []
+            def look(x):
+                if isinstance(x, gpl.Op):
+                    out.append(x)
+                    look(x.args)
+                elif isinstance(x, (list, tuple)):
+                    for y in x:
+                        look(y)
+                elif isinstance(x, dict):
+                    for y in x.values():
+                        look(y)
+            look(gpl.decode(code, types))
+            return out
+
+        def uses(code, var):
+            return str(var) in str([op.args for op in walked(code)])
+        for long in (ravscripts.VOLCANO_LAST, ravscripts.TEMPLE_HOUR):
+            self.assertFalse(any(uses(code, ("var", 138, long)) for code in own.values()))
+        incs = [op for op in walked(scripts[("GPL ", 200)]) if op.code == 0x07]
+        self.assertEqual(incs, [])
+        self.assertTrue(uses(scripts[("GPL ", 200)], ("var", 10, ravscripts.VOLCANO_LAST)))
+        self.assertTrue(uses(scripts[("GPL ", 197)], ("var", 10, ravscripts.TEMPLE_HOUR)))
+        numbers = lambda n: {a[1] for op in walked(scripts[("GPL ", n)]) for a in op.args
+                             if isinstance(a, tuple) and len(a) == 2 and a[0] == "n"}
+        for limit in ravscripts.VOLCANO_LIMITS:
+            self.assertIn(limit, numbers(200))
+        for limit in ravscripts.ESCAPE_LIMITS:
+            self.assertIn(limit, numbers(188))
+        self.assertNotIn(55000, numbers(200))
+        self.assertNotIn(15000, numbers(188))
+        text = str([op.args for op in walked(scripts[("GPL ", 162)])])
+        self.assertIn(f"('n', {ravscripts.ROMILA_MINUTES}), '*', ('n', 60)", text)
+        for n in (221, 225, 229, 230):
+            self.assertNotIn("('n', 24)", str([op.args for op in walked(scripts[("GPL ", n)])
+                                                if op.code in (0x16,)]), n)
+        rest = str([op.args for op in walked(scripts[("GPL ", 218)]) if op.code == 0x7B])
+        self.assertNotIn("('n', 8)", rest)
+        skipped = ravscripts.script_fixed(data, skip=frozenset(ravscripts.script_fix_names()))[0]
+        self.assertEqual(gpl.load_scripts(skipped)[0][("GPL ", 200)], own[("GPL ", 200)])
+
+    def test_sorrows_bags(self):
+        """The Sorrows' copy (RGN0452.GFF) differs from the game's region only in its entity table, where its three
+        maze bags on the ground (3229) are the 30-coin money bag (910) and nothing else moved; the maze keeps its
+        3229; with the mend skipped, no copy. DSCLOG2 opens the copy (its copies table names it)."""
+        import tempfile
+        from dsloader import ravobjects
+        with open(os.path.join(WOTR, ravobjects.SORROWS), "rb") as f:
+            own = gff.read_gff(f.read())
+        with tempfile.TemporaryDirectory() as d:
+            ravager.write_regions(WOTR, d)
+            with open(os.path.join(d, ravobjects.SORROWS_COPY), "rb") as f:
+                copy = gff.read_gff(f.read())
+            self.assertEqual({k for k in own if own[k] != copy[k] and k[0] != "GFFI"}, {ravobjects.SORROWS_TABLE})
+            old = list(struct.iter_unpack("<HHBBh", own[ravobjects.SORROWS_TABLE]))
+            new = list(struct.iter_unpack("<HHBBh", copy[ravobjects.SORROWS_TABLE]))
+            changed = [(a, b) for a, b in zip(old, new) if a != b]
+            self.assertEqual(len(old), len(new))
+            self.assertEqual(len(changed), 3)
+            self.assertTrue(all(a[4] == ravobjects.MAZE_BAG and b == a[:4] + (ravobjects.COIN_BAG,) for a, b in changed))
+            ravager.write_regions(WOTR, d, {ravobjects.SORROWS_BAGS_FIX})
+            self.assertFalse(os.path.exists(os.path.join(d, ravobjects.SORROWS_COPY)))
+        with open(os.path.join(WOTR, "RGN03C.GFF"), "rb") as f:
+            maze = gff.read_gff(f.read())[("ETAB", 0x3C)]
+        self.assertIn(ravobjects.MAZE_BAG, [e[4] for e in struct.iter_unpack("<HHBBh", maze)])
+        asm = open(os.path.join(os.path.dirname(__file__), "..", "dos", "dsclog2.asm")).read()
+        self.assertIn("db 10, '%s'" % ravobjects.SORROWS, asm)
+        self.assertIn("'D:\\%s'" % ravobjects.SORROWS_COPY, asm)
+
+    def test_free_action_potion(self):
+        """Xarax's potion of free action (31922) is in the copy of OBJEX.GFF: a Potion of the Cure Serious
+        Wounds potion's type and picture with Free Action's power."""
+        data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
+        self.assertNotIn(("RDFF", ravobjects.FREE_ACTION_POTION), gff.read_gff(data))
+        copy, done = ravager.objects_fixed(data)
+        self.assertIn(ravobjects.FREE_ACTION_POTION_FIX, done)
+        chunks = gff.read_gff(copy)
+        item = dataitems.records(chunks[("RDFF", ravobjects.FREE_ACTION_POTION)])[0][0].data
+        template = dataitems.records(chunks[("RDFF", ravobjects.POTION_TEMPLATE)])[0][0].data
+        self.assertEqual(struct.unpack_from("<hH", item, 0), (-ravobjects.FREE_ACTION_POTION, 176))
+        self.assertEqual(struct.unpack_from("<H", item, 0x10)[0], 176)
+        self.assertEqual(item[0x0A:0x10] + item[0x12:], template[0x0A:0x10] + template[0x12:])
+        self.assertEqual(chunks[("OJFF", ravobjects.FREE_ACTION_POTION)], chunks[("OJFF", ravobjects.POTION_TEMPLATE)])
+        self.assertNotIn(ravobjects.FREE_ACTION_POTION_FIX, ravager.objects_fixed(data, {ravobjects.FREE_ACTION_POTION_FIX})[1])
+
+    def test_crystal_rod_picture(self):
+        """The crystal rod (30046) has an item record and no picture in the game; the copy gives it the rod's."""
+        data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
+        game_chunks = gff.read_gff(data)
+        self.assertIn(("RDFF", ravobjects.CRYSTAL_ROD), game_chunks)
+        self.assertNotIn(("OJFF", ravobjects.CRYSTAL_ROD), game_chunks)
+        copy, done = ravager.objects_fixed(data)
+        self.assertIn(ravobjects.CRYSTAL_ROD_FIX, done)
+        chunks = gff.read_gff(copy)
+        self.assertEqual(chunks[("OJFF", ravobjects.CRYSTAL_ROD)], game_chunks[("OJFF", ravobjects.ROD_PICTURE)])
+
+    def test_pictureless_items(self):
+        """The Metal Dagger +1 and +2, Darts +1 and Net +1 have item records and no picture in the game; the copy
+        gives each an OJFF of its own showing a picture of its own (the net's redrawn), and none is shared."""
+        data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
+        game_chunks = gff.read_gff(data)
+        copy, done = ravager.objects_fixed(data)
+        self.assertIn(ravobjects.PICTURELESS_FIX, done)
+        chunks = gff.read_gff(copy)
+        for obj, (picture, look) in ravobjects.PICTURELESS.items():
+            self.assertIn(("RDFF", obj), game_chunks)
+            self.assertNotIn(("OJFF", obj), game_chunks)
+            self.assertNotIn(("BMP ", picture), game_chunks)
+            self.assertEqual(struct.unpack_from("<H", chunks[("OJFF", obj)], icons.OJFF_ICON)[0], picture)
+            self.assertIn(("BMP ", picture), chunks)
+        self.assertEqual(sequelicons.decode(chunks[("BMP ", 3993)]), ravicons.drawn()[3993])
+        self.assertNotIn(ravobjects.PICTURELESS_FIX, ravager.objects_fixed(data, {ravobjects.PICTURELESS_FIX})[1])
+
+    def test_ioun_stone(self):
+        """The second Ioun Stone (30012) is movement +0 in the game, which changes nothing; the copy makes it WIS +1
+        at the other stone's price, and the other (CON +1) is left as it is."""
+        data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
+        game_chunks = gff.read_gff(data)
+        copy, done = ravager.objects_fixed(data)
+        self.assertIn(ravobjects.IOUN_STONE_FIX, done)
+        chunks = gff.read_gff(copy)
+        def item(cs, obj):
+            return next(r.data for r in dataitems.records(cs[("RDFF", obj)])[0] if r.kind == dataitems.ITEM)
+        old, new = item(game_chunks, ravobjects.IOUN_STONE), item(chunks, ravobjects.IOUN_STONE)
+        self.assertEqual(struct.unpack_from("<hH", old, 0x0E), (0, ravobjects.IOUN_MOVE))
+        self.assertEqual(struct.unpack_from("<hH", new, 0x0E), (1, ravobjects.IOUN_WIS))
+        self.assertEqual(struct.unpack_from("<H", new, 2)[0], ravobjects.IOUN_WIS)
+        twin = item(chunks, ravobjects.IOUN_TWIN)
+        self.assertEqual(twin, item(game_chunks, ravobjects.IOUN_TWIN))
+        self.assertEqual(new[6:8], twin[6:8])
+        self.assertEqual(ravobjects.ioun_record(new), new)  # (once only)
+        self.assertNotIn(ravobjects.IOUN_STONE_FIX, ravager.objects_fixed(data, {ravobjects.IOUN_STONE_FIX})[1])
+
+    def test_item_names(self):
+        """The sequel's items of a power of their own named (the user's, 2026-11-30): each of RAV_NAMED's objects
+        in the copy has its name's number, ITEM_NAMES holds the names last, after the keepsakes' room."""
+        data = open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read()
+        copy, done = ravager.objects_fixed(data)
+        self.assertIn(ravobjects.NAMES_FIX, done)
+        chunks = gff.read_gff(copy)
+        for obj, text in ravager.RAV_NAMED.items():
+            rec = next(r.data for r in dataitems.records(chunks[("RDFF", obj)])[0] if r.kind == dataitems.ITEM)
+            self.assertEqual(struct.unpack_from("<H", rec, 0x14)[0], ravager.rav_name(text), obj)
+        table = ravager.item_names([b"Keep%d" % i for i in range(200)])
+        for text in ravager.RAV_NAMES:
+            self.assertLessEqual(len(text), ravager.NAME_KEPT - 1, text)
+            at = (ravager.rav_name(text) - ravager.NAMES_GAME) * ravager.NAME_KEPT
+            self.assertEqual(table[at:at + ravager.NAME_KEPT].rstrip(b"\0"), text)
+        self.assertEqual(ravager.RAV_NAMES_FIRST + len(ravager.RAV_NAMES), ravager.NAMES_GAME + ravager.NAMES_ROOM - 1)
+
+    def test_helmine_net(self):
+        """Helmine's talk (GPL 3) gives one of her Nets +1 after the Stalker Cloak: taken from her, made and handed
+        over by GPL 27 at 491 as the cloak is, then back to her script."""
+        own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        from dsloader import gpl as gplmod, scriptfixes
+        _, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        code = own[("GPL ", 3)]
+        fixed = scriptfixes.repaired(3, code, [r for r in ravscripts.SCRIPT_DETOURS if r.script == 3],
+                                     ravscripts.SEQUEL_LONGEST)
+        ops = [(o.code, o.args) for o in gplmod.decode(fixed, types) if o.at > len(code)]
+        net = ("n", -ravscripts.HELMINE_NET)
+        self.assertIn((0x5C, [("n", 1), net, ("n", -1), ("n", 9999)]), ops)
+        self.assertIn((0x14, [("n", 491), ("n", 27)]), ops)
+        self.assertTrue(any(c == 0x16 and repr(net) in repr(a) for c, a in ops))  # (the net made)
+        self.assertEqual(fixed[0x4EA], 0x64)  # (the jump to it, where the cloak's hand-over was)
+
+    def test_portal_view(self):
+        """The Templar building's cabinet portal (GPL 300) sets the region's sector and whole-map view limits
+        before it moves the party to the meeting room, then goes back to unfreeze the view."""
+        own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        from dsloader import gpl as gplmod, scriptfixes
+        _, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        code = own[("GPL ", 300)]
+        fixed = scriptfixes.repaired(300, code, [r for r in ravscripts.SCRIPT_DETOURS if r.script == 300],
+                                     ravscripts.SEQUEL_LONGEST)
+        ops = [(o.code, o.args) for o in gplmod.decode(fixed, types) if o.at > len(code)]
+        region = ("var", 137, 40)
+        self.assertEqual([c for c, _ in ops if c != 0x31], [0x22, 0x22, 0x5E, 0x64])
+        self.assertIn((0x22, [("n", 34), region, ("n", 0), ("n", 0)]), ops)
+        self.assertIn((0x22, [("n", 33), region, ("n", 0), ("n", 128098)]), ops)
+        self.assertEqual(ops[-1], (0x64, [("n", 0x41C)]))  # (back to the view's unfreeze)
+        self.assertEqual(fixed[0x411], 0x64)
+
+    def test_charm_drops(self):
+        """Kalaobuta's leaving handler (GPL 133) takes her Pebble to Boulder book and Toothed Club +2 from her and
+        leaves each where she stood, before the game's own test of the note's flag (350) and its IF."""
+        own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        from dsloader import gpl as gplmod, scriptfixes
+        _, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        code = own[("GPL ", 133)]
+        self.assertEqual(code[0x2C0:0x2C6], bytes.fromhex("279101220355"))  # (the case: -290, Kalaobuta)
+        fixed = scriptfixes.repaired(133, code, [r for r in ravscripts.SCRIPT_DETOURS if r.script == 133],
+                                     ravscripts.SEQUEL_LONGEST)
+        ops = [(o.code, o.args) for o in gplmod.decode(fixed, types) if o.at > len(code)]
+        her, square = ("var", 137, 38), [("var", 137, 33), ("var", 137, 34)]
+        for item in ravscripts.KALAOBUTA_DROPS:
+            take = f"code=92, args={[('n', 1), ('n', item), her, ('n', 9999)]!r}"
+            self.assertTrue(any(c == 0x18 and take in repr(args) for c, args in ops))
+            self.assertIn((0x25, [("n", item), ("n", 1), *square, ("n", 6), ("n", 0)]), ops)
+        self.assertEqual(ops[-3:-1], [(0x18, [("expr", [("var", 141, 350), "==", ("n", 0)])]), (0x3E, [("n", 0x354)])])
+        self.assertEqual(ops[-1], (0x64, [("n", 0x2F4)]))
+        self.assertEqual(fixed[0x2EA], 0x64)
+
+    def test_walkthrough_program_fixes(self):
+        """The damage routine's halving branches as Shattered Lands' does (jnz: a spell all of the kinds
+        guarded against), and the pop-up's discipline of a power takes power 0 as the program's other copy
+        of the routine does (jl)."""
+        sl = open(os.path.join(os.environ["DSUN_SL"], "DSUN.EXE"), "rb").read() if os.environ.get("DSUN_SL") else None
+        exe = open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()
+        if sl:
+            self.assertEqual(sl[0x7B56F:0x7B589], exe[0x85178:0x85187] + bytes.fromhex("7509") + exe[0x85189:0x85192])
+        self.assertEqual(exe[0x62038:0x6204B], exe[0x93DA6:0x93DB3] + bytes.fromhex("7c03") + exe[0x93DB5:0x93DB9])
+
+    def test_manual_check_decodes(self):
+        """The copy's GPL 331 still decodes whole, and starts with the right answer's settings."""
+        from dsloader import gpl
+        data, _ = ravscripts.script_fixed(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        scripts, types = gpl.load_scripts(data)
+        ops = gpl.decode(scripts[("GPL ", 331)], types)
+        self.assertEqual([(o.code, o.args) for o in ops[1:5]],
+                         [(0x16, [("n", 0), ("var", 14, 0)]), (0x16, [("n", 255), ("var", 7, 32)]),
+                          (0x16, [("n", 7), ("var", 7, 29)]), (0x15, [])])
+
+    def test_spells_manual_off(self):
+        data = open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb").read()
+        _, done = ravager.spell_fixed(data, ravager.skipped({"spells_manual": False}))
+        self.assertEqual(set(done), {"cause_serious", "cause_critical", "brave_fear_21", "brave_fear_43",
+                                     "brave_fear_78", "brave_fear_132", "scare_save", ravager.DODGE_FIX,
+                                     *ravager.RAV_SPELL_FIXES})
+
+    def test_produce_fire_d6(self):
+        """Produce Fire's die (+1Eh) a d6 as Shattered Lands' record's, from the sequel's d4."""
+        data = open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb").read()
+        places = gff.index_places(data, "DATA")
+        self.assertEqual(data[places[180][1] + 0x1E], 4)
+        fixed, done = ravager.spell_fixed(data)
+        self.assertIn("produce_fire_d6", done)
+        self.assertEqual(fixed[places[180][1] + 0x1E], 6)
+
+    def test_dodge(self):
+        """Fire, cold and electricity: the spells the saving throw doubled the d20 for (flags 86h) carry
+        the dodge bit (SL's CATEGORY_DODGE), Fireball and Cone of Cold among them, Hold Person not; the
+        doubling gone (no_double)."""
+        data = open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb").read()
+        fixed, done = ravager.spell_fixed(data)
+        places = gff.index_places(fixed, "DATA")
+        marked = {s for s in range(ravager.SPELL_COUNT) if s in places
+                  and fixed[places[s][1] + ravager.SPELL_CATEGORY] & game.CATEGORY_DODGE}
+        self.assertEqual(len(marked), 32)
+        self.assertTrue({27, 58, 32, 1} <= marked)  # Fireball, Cone of Cold, Lightning Bolt, Burning Hands
+        self.assertNotIn(30, marked)  # Hold Person
+        self.assertEqual(ravager.spell_fixed(data, {ravager.DODGE_FIX})[0][places[27][1] + 0x11], 0)
+        p = next(p for p in ravager.PATCHES if p.name == "no_double")
+        self.assertEqual(open(os.path.join(WOTR, "DSUN.EXE"), "rb").read()[p.offset - 0x0A:p.offset + 2],
+                         bytes.fromhex("f746f48600" "7408" "8a46fe" "d0e0"))
+
+
+if __name__ == "__main__":
+    unittest.main()

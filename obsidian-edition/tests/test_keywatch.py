@@ -93,6 +93,7 @@ class SquaresKeyTests(unittest.TestCase):
         self.floated = []
         log._float = lambda thing, text, colour, now, priority=0: self.floated.append((thing, text))
         self.saved = []
+        self.now = 10.0
         patch = mock.patch.object(dicelog, "_remember", self.saved.append)
         patch.start()
         self.addCleanup(patch.stop)
@@ -101,9 +102,11 @@ class SquaresKeyTests(unittest.TestCase):
     def on_map(self, value):
         struct.pack_into("<H", self.gd.guest.mem, DS * 16 + quicksave.SCREEN_IS, value)
 
-    def press(self, *keys):
+    def press(self, *keys, after=1.0):
+        """KEYS pressed, looked at AFTER seconds past the last look."""
+        self.now += after
         self.kb.press(*keys)
-        return self.log._squares_key(10.0)
+        return self.log._squares_key(self.now)
 
     def test_r_hides_and_shows(self):
         log = self.log
@@ -130,15 +133,41 @@ class SquaresKeyTests(unittest.TestCase):
         log.show_squares = False  # (the Options tab's switch off: R is nobody's)
         self.assertEqual(self.press(keywatch.KEY_R), [])
         log.show_squares = True
-        self.assertEqual(self.press(keywatch.KEY_R, keywatch.KEY_R), [])  # (twice between two looks)
-        self.assertEqual((log.squares_shown, self.saved, self.floated), (True, [], []))
         self.assertEqual(len(self.press(keywatch.KEY_R)), 1)  # (and the key still works)
+
+    def test_a_held_key_is_one_press(self):
+        """The keyboard's repeats of a held R (about ten a second, each in the buffer in DOSBox-X) flip
+        the squares once, not at every look (Wake of the Ravager, 2026-11-29: five flips on one turn);
+        two seen in one look are one press too."""
+        log = self.log
+        self.assertEqual(len(self.press(keywatch.KEY_R)), 1)
+        for _ in range(8):
+            self.assertEqual(self.press(keywatch.KEY_R, after=0.1), [])
+        self.assertEqual(self.press(after=0.1), [])  # (let go)
+        self.assertEqual((log.squares_shown, len(self.saved)), (False, 1))
+        self.assertEqual(len(self.press(keywatch.KEY_R, keywatch.KEY_R)), 1)  # (a new press, two in one look)
+        self.assertEqual((log.squares_shown, len(self.saved)), (True, 2))
 
     def test_an_enemys_turn(self):
         """On an enemy's turn the word floats over the leader."""
         self.gd.turn = 9
         self.assertEqual(len(self.press(keywatch.KEY_R)), 1)
         self.assertEqual(self.floated, [(0, "Squares hidden")])
+
+
+class SquaresHiddenFirst(unittest.TestCase):
+    """The squares in reach are hidden until R shows them; the choice, once made, is kept."""
+
+    def test_hidden_until_r(self):
+        from test_hitchance import fight
+        log = fight()
+        self.assertFalse(log.squares_shown)
+        log.use_settings({})
+        self.assertEqual((log.show_squares, log.squares_shown), (True, False))  # (the switch on, the marks hidden)
+        log.use_settings({"squares_shown": True})
+        self.assertTrue(log.squares_shown)
+        log.use_settings({"squares_shown": False})
+        self.assertFalse(log.squares_shown)
 
 
 if __name__ == "__main__":

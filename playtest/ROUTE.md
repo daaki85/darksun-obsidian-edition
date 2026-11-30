@@ -80,6 +80,19 @@ the step forward) ends in the arena's first fight (region 2Ah), party at about (
 - **The pens' main door** (objects 2145-2146 at 1571-1611, 559: the entryway Kurzak opens) has
   the "Take me to the Arena! I want a fight!" menu (137:14CEh), but open it answers nothing to
   the look pointer.
+- **Knocking on the main door** (logs/2026-11-29-kurzak-arena-choice.md): it shuts (and the game's
+  number 91 goes 4 to 6) once every member stands at row 39 or below: from `pens-kurzak-door`,
+  `route.py 1592 600`, `route.py 1816 720` (the east passage), then back to `route.py 1592 584`.
+  Its menu (GPL 137 at 14CEh-1554h) needs number 91 at 5 or more: with the look pointer click the
+  spiked gate at (95, 42) of the 320x200 picture (party at 1592,584), then the Door box's green
+  button (163, 80): "This is the main door to the slavepens." and 1 "Summon Kurzak! I want to
+  fight!", 2 "Let me in! Mirlon sent me." (only with flag 512, Mirlon's gem given), 3 "Take me to
+  the Arena! I want a fight!" (no Kurzak: straight to "Enter the arena?" Yes/No), 4 "Ah,
+  nothing.". After 1 or 2, "I'm on my way, slave!"; put the walk pointer back and Kurzak comes in
+  under a minute: "So, you're ready for another fight, are you? Follow me to the arena, slave."
+  (number 91 = 9) or, for Mirlon's, "Come on then, don't stand around." (91 = 12, 13 = 2: the way
+  to Pehtucl). The game said the second whenever flag 512 was set; the Loader keeps the reply in
+  number 137 (`scriptfixes.MIRLON_SENT`; `gameflags.py 512 n137` shows both, `512=1` sets it).
 - The pens' cell doors (2141-2164) have USE (script 138) and ATTACK handlers ("This door is too
   strong to bash open" for the cells').
 - **Kurzak's door** (logs/2026-11-11-doorway-blocked.md): the entryway, squares 99,33-34 (99,34 is
@@ -232,3 +245,45 @@ map position. Nothing is built for it yet.
   game has such an item (2026-11-18).
 - The arena (2Ah): no water, jug or waterskin seen on the platform or on the champions' bodies
   (2026-11-18).
+- Wake of the Ravager, Tyr's Templar quarter (the offices, Oberhan's room, the Aurumvorax's room, the meeting room): no water, jugs or waterskins seen (2026-11-30, logs/2026-11-30-ravager-templar-quarter.md).
+- Wake of the Ravager, Forest (01h): The Hero Flask holds water from the Pool of Heroism. Using one dose on Cleave revives him. The two western plants offer acorns and grapes. [Forest playtest](logs/2026-11-27-ravager-forest-plants-and-sickbeds.md) The northern tables carry jugs and cups. Their presence did not establish a refill action. [Forest dining rooms](logs/2026-11-27-ravager-forest-dining.md)
+- Wake of the Ravager, Silt Sea Giants (41h). Velden’s workshop has blue troughs beside him and the anvil. Their use as drinking water was untested. [Workshop visit](logs/2026-11-28-ravager-silt-sea-giants.md)
+- Wake of the Ravager, Volcano Core (3Fh). The orange channels at the spires are lava. No drinking-water source was identified on these visits. [Volcano Core playtest](logs/2026-11-28-ravager-volcano-core-spires.md)
+- Wake of the Ravager, Forest (01h): the Roost test jump and overhead-map check did not establish a water source (2026-11-27).
+- Wake of the Ravager, Veiled Alliance HQ (33h), Forest dining room and Mines 3 throne room: no water seen in the rooms looked at (2026-11-27, logs/2026-11-27-ravager-furniture-review.md).
+- Wake of the Ravager, El’s Temple throne aisle and Ikibod’s workroom in Mosaic. No water source identified in these two rooms during the [furniture check](logs/2026-11-27-ravager-throne-and-workshop.md).
+- Wake of the Ravager, the Mines laboratory shelf offers named chemicals. The northeast Yuan-ti storeroom holds barrels, jars and sacks. Drinking-water use was untested. [Room visits](logs/2026-11-27-ravager-mine-and-tunnel-shelves.md)
+- Wake of the Ravager, the four Mines 3 kitchen boxes contain cooking poisons or scripted crate contents including spices. [Kitchen visits](logs/2026-11-27-ravager-mine-kitchen-and-chests.md)
+- Wake of the Ravager, Mines 3. The kitchen kettle offers soup. The sealed laboratory safe yields a vial of greenish gas. Neither interaction supplied drinking water. [Room checks](logs/2026-11-27-ravager-mine-worktables-and-forge.md)
+- Wake of the Ravager, the narrow side-facing counters in both Volcano levels and the Alliance rooms show the same grey jug painted into picture 3486. The visual check did not exercise a drinking-water action. [Counter visits](logs/2026-11-27-ravager-silver-furniture.md)
+- Wake of the Ravager, Tyr: the Templars' storeroom and the Lyceum's south rooms (Sirah's door, the southwest room with the gray chest): no water seen. [Offices visit](logs/2026-11-29-recompiled-ravager-offices.md)
+- Wake of the Ravager, Volcano 1 and 2. The grey jugs on the stocked counters and the bowls and goblets in the dining hall are painted into their tables. No drinking-water interaction was tested in these rooms. [Volcano room visits](logs/2026-11-27-ravager-volcano-furniture.md)
+- Wake of the Ravager, the Yuan-ti tunnels’ vessel room has a grey jar and two bowls with turquoise and blue contents. Their use as drinking water was untested. No rest-water source was identified at the Mines racks or the Volcano 2 stand. [Room visits](logs/2026-11-27-ravager-racks-and-polearms.md)
+- Wake of the Ravager, Mines 3 dining room and Elderbrain chamber. No rest-water source identified during the [encounter checks](logs/2026-11-27-ravager-mines-diners-and-elderbrain.md).
+- Wake of the Ravager, El’s Temple scribe’s desk and the Mines 3 chest chamber. No water source identified in either room during the [basin and chest playtest](logs/2026-11-27-ravager-basin-and-chests.md).
+- Wake of the Ravager, Mines 1 (38h), bedroom beside the worktable. No water source identified during the [bed placement check](logs/2026-11-27-ravager-furniture-joins.md).
+- Wake of the Ravager, Crypt. The late portal puzzle has a font for making a rune with the staff. Drinking or refilling from it remains unverified. [Crypt playtest](logs/2026-11-28-ravager-crypt-shackles.md)
+- Wake of the Ravager, Cloud. Two clay jars stand outside Melantha’s hut. A jug is painted on the table indoors. Their use as drinking-water sources is unverified. [Cloud playtest](logs/2026-11-28-ravager-cloud-hut.md)
+- Wake of the Ravager, Jann camp. Two gold jugs and five goblets stand around the tray and cushions in the Sultan’s tent. Their use as a drinking-water source is unverified. [Jann playtest](logs/2026-11-28-ravager-jann-baskets-and-wagon.md)
+- Wake of the Ravager, Mines 2. The western storeroom contains barrels, sacks and jars. No usable drinking-water source was identified there. [Storage room and railheads](logs/2026-11-28-ravager-mines2-rail-and-storage.md)
+- Wake of the Ravager, Mines 1 and Under Tyr. The furniture rooms contain barrels, storage jars and a small vase. These room checks identified no usable drinking-water source. [Maps and DOSBox checks](logs/2026-11-28-ravager-mines1-and-under-tyr.md)
+- Wake of the Ravager, Mosaic (3Ch), museum display room and Fletch’s bookcase. No water source identified during the [bust puzzle visit](logs/2026-11-27-ravager-mosaic-museum.md).
+- Wake of the Ravager, Tyr (2026-11-29, logs/2026-11-28-ravager-recompiled-parity.md): **Acar's mansion** (the
+  north-west, door at world ~620, 440) has goblets and jugs painted on the long dining table; **Boric's office**
+  (the north-west-most building) has a stack of barrels and pots by its inner wall. None looked at.
+- Wake of the Ravager, the first scene in Tyr (the street at the start): a red pot and a jug on the
+  table of the room to the west; not looked at (2026-11-22, logs/2026-11-22-ravager-transfer-items.md).
+- Wake of the Ravager, Tyr (2026-11-25, logs/2026-11-25-ravager-shops-scrolls.md): **Uhubito's caravan
+  office** (the street's east side, world y ~1340-1420) has clay jugs by its counter and on the shelves at
+  the back; **Shadow Square** (the city's west) has barrels, jars and sacks at the stalls south-west of
+  Notaku's (world ~150-250, 1000-1100). None looked at; Notaku sells no water.
+- Wake of the Ravager, the Draxans' ambush street in Tyr (2026-11-25, logs/2026-11-25-ravager-fight-keys.md):
+  no water, jug or waterskin among Alt's marks there (a scroll, sandals, the bodies).
+- Wake of the Ravager, the Pyramid (RGN034, by a jump, 2026-11-27, logs/2026-11-27-ravager-defiler-scrolls.md):
+  no water, jug or waterskin on the screens seen during the Defilers' fight. The furniture survey also found no drinking-water source among the listed pieces. [Pyramid rooms and cabinet passage](logs/2026-11-28-ravager-pyramid-furniture.md)
+- Shattered Lands, the sewers (28h, 2026-11-29, logs/2026-11-29-recompiled-sewers.md): the entry rooms and
+  Churrr's: no water, jug or waterskin seen; the dry sewer drain on the entry room's north wall gave a shell.
+  Mikquetzl's temple, the bone crank's wheel room (its chest: no water) and the Warren Chief's rooms and the
+  Skull Temple: none seen either. The party carries an **Empty Water Pot** (Cromwell's pack since the pens), and
+  the walkthrough has a fire ring to rest at north of the chief, and later a container of water to fill liquid
+  holders at, not reached yet.

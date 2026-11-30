@@ -40,20 +40,70 @@ cannot be loaded in a fresh install (2026-11-01).
   champions' bout is due on the next trip.
 - `pens-new-chest` (2026-11-06): a new game with the ready-made party, made with the Loader of that
   day (Pehtucl's Cloak of Protection in the chest beside him, the chest's USE command in the pens'
-  master script: the Loader's `dsloader/pehtuclchest.py`; the chest itself made before its shut
-  type: `shut.py` after loading), through the arena's waves and out by the gate; in the pens at
-  (1816, 440), Kurzak's greeting answered Goodbye. Nothing else done. Its `DARKSAVE.GFF` is the one
-  in the game folder (not rewritten at this save).
+  master script: pehtuclchest.py; the chest itself made before its shut type: `shut.py` after
+  loading), through the arena's waves and out by the gate; in the pens at (1816, 440), Kurzak's
+  greeting answered Goodbye. Nothing else done. Its `DARKSAVE.GFF` is the one in the game folder
+  (not rewritten at this save).
+- `ravager-after-ambush` (2026-11-20): **Wake of the Ravager** (`ravload.sh ravager-after-ambush`), a new game
+  with its ready-made party, the opening talk (3, Return x4), the party up the street into the ambush (3
+  Draxans and a templar), won by the game's own Computer Control (the inventory screen's small screen icon
+  by each character box: on for all four, then off again before the save): "Each party member receives
+  10000 experience points!". On the Loader's patched copy with DSCLOG2 (the fixes of the day), no memory
+  edit. Thy'rokh leads; Terrannus at 1/64 HP, Gerakis 143/165, Ar'anda 48/48, Thy'rokh 75/75 (she rose a
+  level). The street in Tyr outside Uhubito's; the Harbinger's Roost (a room, a rest, 25 cp) to the
+  southeast. Its `DARKSAVE.GFF` is the install's own (991 bytes: the save didn't rewrite it).
+- `ravager-roost` (2026-11-20): **Wake of the Ravager**, from `ravager-after-ambush`: walked (the arrow keys) east
+  along the alley north of the Harbinger's Roost, two thieves fought there (Computer Control; won), into
+  the Roost by its north door (the arrow on the doorway's steps, world ~1621, 1330), talked to Reyhan the
+  innkeeper (the look pointer on him; a room 25 cp), saved beside him before renting. **Terrannus is dead
+  in it** (the thieves' fight; status 7), Ar'anda 1 HP, Gerakis 32, Thy'rokh 59/75 (a 7th-level druid).
+  No memory edit. Its `DARKSAVE.GFF` the install's own.
+- `ravager-arslan` (2026-11-28): **Wake of the Ravager**, from `ravager-after-ambush`: Uhubito talked to, the
+  beggar, then Arslan's errand taken (asked for help from the Veiled Alliance: 1 "I'm Thy'rokh", 3 "She thought I
+  was from the VA", 2 "No, but I want to join", y). Quick save (F5), no memory edit. Next on the walkthrough:
+  Acar and Boric.
+- `ravager-fayina` (2026-11-28): **Wake of the Ravager**, from `ravager-arslan`: Fayina's deal taken (her door: the
+  look pointer on the shut door near world 1858, 1460, then walk in; talk 1, 1, 1, 2, 3, then goodbye). Quick save,
+  no memory edit.
+- `ravager-fayina-key` (2026-11-29, made on Dark Sun Recompiled): **Wake of the Ravager**, from `ravager-fayina`:
+  Acar's deal (Boric given his note), Fayina told (the knock, the storeroom key in Thy'rokh's pack), in
+  Fayina's room. Quick save, no memory edit; loads in DOSBox. Next on the walkthrough: the Templars' storeroom.
+- `ravager-templar-offices` (2026-11-29, made on Dark Sun Recompiled): **Wake of the Ravager**, from
+  `ravager-fayina-key`: the thieves' fight won, the party outside the Templars' offices, just south of their
+  north-east door (leader at world 1936,196), Fayina's storeroom key in Thy'rokh's pack. No memory edit. That
+  door says THE DOOR WON'T OPEN in DOSBox and on the program alike when the key is carried to it: drop the key
+  beside the door, a look click on it (it goes on the pointer), then a click on the door.
+- `ravager-storeroom-done` (2026-11-29, made on Dark Sun Recompiled): **Wake of the Ravager**, from
+  `ravager-templar-offices`: the storeroom opened with Fayina's key and its chest emptied (money 6100), the party
+  inside the storeroom. No memory edit; loads in DOSBox. Next on the walkthrough: Sirah by the offices' south door
+  (world 1569,387) and the knock.
+- `ravager-offices-chest` (2026-11-29, made on Dark Sun Recompiled): **Wake of the Ravager**, from
+  `ravager-storeroom-done`: Sirah's orange (third talk), the knock (twice, then once), the overheard talk and the
+  gray chest in the offices' southwest room emptied (money 6200). No memory edit. Next: Oberhan in the north-east.
+- `ravager-oberhan-done` (2026-11-30): **Wake of the Ravager**, from `ravager-offices-chest`: Oberhan's talk done,
+  the party in the Templar building's east wing before the curtained cabinet. No memory edit. Its CHARSAVE's GREQ 1
+  is the whole map; copied into another slot (SAVE04, its GREQ the east wing's) it shows the portal's view bug the
+  `portal_view` fix mends (logs/2026-11-30-ravager-kalaobuta-reload.md).
+
 
 ## The user's saves
 
 Only the user's `SAVE01.SAV` came with each of these: its `CHARSAVE.GFF` and `DARKSAVE.GFF` are
 `pens-after-scar`'s (it loads and plays), except where said.
 
+- `ravager-aurumvorax` (2026-11-30, made in DOSBox from `ravager-offices-chest`): **Wake of the Ravager**, the
+  Templars' offices: Oberhan talked round (5 "The Draxans plan to kill you all!", 2 "the evidence is in that
+  room"), his key dropped on the floor by his table; the Aurumvorax (object 521) waits behind the east door. To bring
+  it out: the eye (two right-clicks), a look click on the key (game 201,92, camera 1448,0: the key goes on the pointer,
+  mode 3), then a click on the door (277,100): the door opens with the Aurumvorax beside it. Ar'Anda and Terrannus
+  are at 1 HP The party is on Computer Control: its fights run themselves, and in the meeting room
+  (2026-11-30) a member's Charm Mammal on Kalaobuta ended the fight and took her off the map with her loot; turn it off,
+  or reload, for the walkthrough's loot.
 - `fountain-user`: the user's save "templar fountain" (2026-11-08): the slave pens, Pehtucl leading
   the party to the fountain, the ambush a moment away (its speech comes on loading). The ambush's
   fight: Pehtucl, 4 Arena Guards and a Guard; the script also sends every guard of those kinds in
-  the region hunting (GPL 145 at 0xE99).
+  the region hunting (GPL 145 at 0xE99). A click on the speech (160,30) puts it away and the fight
+  starts; `fightout.sh 120` then finishes it (about 11 passes, 6 kills).
 - `trap-user`: the user's save "trap" (2026-11-08): the party (Lex, Jenna, Ester, Seneca) in
   Pehtucl's room, beside his chest (leader 136,1400; the chest about 200,1393 on the map, at screen
   200,95 with the camera 0,1296). A game that came to the pens before 2.14.0: its chest was the
@@ -67,6 +117,31 @@ Only the user's `SAVE01.SAV` came with each of these: its `CHARSAVE.GFF` and `DA
   Thornwall had nowhere to go (`rackcheck.py`).
 - `grate-user`: the user's save "slave pen grate" (2026-11-11): the party (Cromwell leading) at map
   (56,152) beside the sewer grate; `walkto.py 60 100` brings up its menu (Y, then 1 rip, 2 hack).
+  Rip it open until it gives, walk to it again, Y: 8,000 XP and the sewers, the Tari ratmen's toll
+  at once. (Dark Sun Recompiled hung on PLEASE WAIT there until recompiled #27, 2026-11-29.)
+- `sewers-entry`: grate-user's party just down the grate (2026-11-29), the Tari toll answered: the
+  sewers' first rooms, Churrr north.
+- `sewers-worshipper`: made on Dark Sun Recompiled (a quick save; it loads in DOSBox the same), the
+  party at (632,1304) west of the double gates, just past a talk with a Tectuktitlay worshipper.
+- `temple-gate`: the same party at (744,1240) before Mikquetzl's temple gate (closed). The wheel left
+  of it (698,1210) opens it: step back first (`route.py 696 1272`, else the leader's figure catches
+  the click), then the look pointer on the wheel's rim (screen 116,80 with the camera at 584,1136) and
+  Use. The wheel right of it, at 813,1265, opens the door at 856,1368. Mikquetzl stands inside at
+  680,1112 (`whereis.py mikq`).
+- `temple-open`: made on Dark Sun Recompiled, the gate up, the leader at (696,1272). `route.py 744
+  1192` and Mikquetzl talks (1, 1, 1, 1, 1: a fight).
+- `mikquetzl-dead`: made in DOSBox from `temple-open`: Mikquetzl and both waves of worshippers
+  killed, the party at (712,1128) in the temple; the bone crank is next.
+- `daughter-freed`: made in DOSBox from `mikquetzl-dead`: the wheel room opened with the bone crank
+  (Cromwell keeps it), its chest emptied, the chief's daughter untied (2,000 XP each), the party at
+  (792,840) beside her. `walkto.py 936 984` at the guard's gate brings the Tari guard's talk (Y).
+- `skull-temple-attack`: made in DOSBox: the chief asked to save the temple (his talk's 4), the
+  party at (1560,1032) in his room. North to (1560,808), then `route.py 1640 712` starts the fight.
+- `temple-saved`: made in DOSBox after the fight and the chief's reward (the Helm of Contemplation in
+  Cromwell's pack, 5,000 XP each), the party at (1720,872) by the Skull Temple.
+- `warren-gate`: made on Dark Sun Recompiled, the party at (936,984) just through the Tari guard's
+  gate (1, 1, 1: "Gladiators? That changes things."; Yes, he goes ahead to the chief).
+  `route.py 1544 1064` walks on until the Warren Chief stops the party and talks.
 - `legcrusher-fountain-user`: the user's save "legcrusher fountain" (2026-11-11): the party at
   square (68,94) before the fountain; Legcrusher's fetching speech comes on loading (with the
   Loader's fountain branch: his lines, then a fight with him alone).

@@ -4,7 +4,7 @@
 the curious, and the detail of one rule change ([Spells and psionics as the
 manual describes them](#spells-and-psionics-as-the-manual-describes-them)).
 [The README](README.md) is about the mod. Where in the game's code each of these is, and how the
-Loader patches it: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-RULES.md).*
+Loader patches it: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md).*
 
 What the game does that its manual doesn't say, from its code and checked in
 play. The dice log shows each as it happens, and the [rule
@@ -12,6 +12,17 @@ changes](FEATURES.md#rule-changes) change some of it. Several findings were
 first pointed out by the notes of
 [yuan-ti](https://github.com/CalvinRodo/yuan-ti), CalvinRodo's new engine for
 the game, and checked here in the game's own code.
+
+**Wake of the Ravager** runs on the same engine, and the mod's rules were ported to it routine by
+routine, so much of this page holds there too; but its findings were made and checked in Shattered
+Lands. A section says so where the sequel was checked or differs ([the game's keys](#the-games-keys),
+[weight and carrying](#weight-and-carrying), [attacks from behind and
+backstabs](#attacks-from-behind-and-backstabs), [resting](#resting)); with no such word, take a
+section as Shattered Lands'. [Where the game rolls thief skills](#where-the-game-rolls-thief-skills),
+[searching junk, hay and wardrobes](#searching-junk-hay-and-wardrobes), [the Bowyer's archery
+target](#the-bowyers-archery-target) and [the arena's count of fights](#the-arenas-count-of-fights) are
+Shattered Lands' own scripts and places. What the mod changes in the sequel: [Wake of the
+Ravager](RAVAGER.md).
 
 ## Contents
 
@@ -22,6 +33,7 @@ the game, and checked here in the game's own code.
 - [No critical hits](#no-critical-hits)
 - [Helpless targets take double](#helpless-targets-take-double)
 - [The game's two weapons](#the-games-two-weapons)
+- [Weight and carrying](#weight-and-carrying)
 - [Attacks from behind and backstabs](#attacks-from-behind-and-backstabs)
 - [The game's saving throws](#the-games-saving-throws)
 - [Monsters' defences](#monsters-defences)
@@ -97,7 +109,7 @@ to 10 (or by one, if it's 10 or less already) so they act later in the round.
 ## Moving in a fight
 
 From the game's code, and walked in the game square by square
-([the log](https://github.com/daaki85/darksun-obsidian-edition/blob/main/playtest/logs/2026-11-18-squares-in-reach.md)):
+([the log](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-11-18-squares-in-reach.md)):
 
 - **Movement points.** As a round starts every combatant gets ten points for
   each point of Move (twice as many Hasted, half Slowed). The name box's "Move"
@@ -122,7 +134,8 @@ From the game's code, and walked in the game square by square
   only the square stepped into to be free, so corners are cut, between two
   figures too.
 - **Enemies don't hold a walker.** Walking past one costs nothing more and
-  stops nothing; there are no free blows at someone walking away. A click on an
+  stops nothing; there are no free blows at someone walking away (the mod adds them:
+  [attacks of opportunity](FEATURES.md#attacks-of-opportunity)). A click on an
   enemy's figure walks up to it and attacks.
 - **F10 takes the move back**: on a party member's turn it puts the member
   where its turn began, with the points it had. It works while some movement
@@ -179,6 +192,11 @@ features page](FEATURES.md#always-on) tells; **Tab**, **Shift+Tab** and **Enter*
 place of the game's menu key; and **F5** and **F9** for quick saves where the game's own do
 nothing to see.
 
+*In Wake of the Ravager:* the sequel has keys of its own where Shattered Lands' do nothing: **Tab**
+opens its menu, **O** its overhead map, **F5** is its sound effects' key, and **T** and **S** are its
+own in a body's window and a shop. With the Loader they do what the mod's keys do in Shattered Lands
+([the mod in the sequel](RAVAGER.md#the-mod-in-the-sequel)).
+
 ## No critical hits
 
 A natural 20 on an attack always hits, and a natural 1 always misses, but
@@ -217,6 +235,39 @@ single one would. It looks like a sign slip: AD&D uses the same DEX adjustment t
 fighting *harder* at low DEX. The mod always uses AD&D's rule instead ([Two
 weapons](FEATURES.md#two-weapons)).
 
+## Weight and carrying
+
+From the game's code (both games: Shattered Lands and Wake of the Ravager have the same routines). An
+item type has a weight, in the game's units, which look like tenths of a pound (a dagger 10, a long
+sword 30 or 40, a mace 100). It counts in three places:
+
+- **Two heavy weapons** (over 30 each) can't be held in the two hands at once: "Cannot use two heavy
+  weapons". The item box says **HEAVY** under a one-handed weapon over 30.
+- **A backstab** needs a weapon of 40 or less (below).
+- The game equips a monster or a townsman with no two heavy weapons.
+
+**No load is too heavy.** Each time an item is put on a character the game compares what the
+character carries with the **maximum press** of AD&D's STR table (by STR: 3, 10 lb; 4-5, 25; 6-7,
+55; 8-9, 90; 10-11, 115; 12-13, 140; 14-15, 170; 16, 195; 17, 220; 18, 330; 19, 640; 20, 700; and
+on up to 25), with "Too heavy a load to carry" ready, but the total it adds up isn't the items'
+weight and comes to nothing: Cilla at STR 1 (3 lb) took Gerakis's long sword in Shattered Lands, and
+in Wake of the Ravager a STR 1 character took 45 lb (both by a test edit).
+
+**Nothing slows a loaded character** either. The manual says STR "determines how much a character can carry
+without becoming encumbered and slowed in combat", and Shattered Lands' program has a routine that
+cuts the Move between the STR table's weight allowance and its maximum press, but nothing calls it:
+a fight's movement is the character's Move alone. Wake of the Ravager left the routine out.
+
+**In Wake of the Ravager** the routines are all there, but SSI left 71 of its 102 item types weighing
+0, so its long swords, armour and shields weighed nothing. With the Loader they weigh as Shattered
+Lands' ([Wake of the Ravager](RAVAGER.md)).
+
+**The same item weighs the same in both games.** The Loader gives Shattered Lands' leather chest armour
+9.6 lb (the game's 75 lb, five times AD&D's whole suit of 15 lb; the sequel's one byte can't hold 75 lb),
+and the sequel's small things (keys, gems, rope) 0.1 lb, as Shattered Lands'. No rule reads an armour's
+or a small thing's weight, so nothing plays differently. Dragonsbane, an obsidian long sword in SSI's
+sequel (3 lb), is Shattered Lands' metal one there too (4 lb), so it is the same sword in both games.
+
 ## Attacks from behind and backstabs
 
 From the game's code:
@@ -244,7 +295,7 @@ Which weapons can backstab, the game's and the [Loader's](FEATURES.md#new-items)
 (magic ones included). Weight belongs to the weapon's type and material, in the
 game's units, which look like tenths of a pound (a dagger is 10, a club 30, a
 mace 100, as AD&D's 1, 3 and 10 lb), so the limit is 4 lb. Missile weapons
-(slings, bows, a thrown chatkcha) never backstab: it has to be melee.
+(slings, bows, a thrown chatkcha, the javelin (20) and darts (5)) never backstab: it has to be melee.
 
 | Weapon | Material (weight) | Damage | Backstab |
 |---|---|---|---|
@@ -262,6 +313,10 @@ mace 100, as AD&D's 1, 3 and 10 lb), so the limit is 4 lb. Missile weapons
 | Cahulaks | bone, metal (120) | 1d6 | no |
 | Gythka | bone (120) | 2d4 | no |
 | Polearm | bone, metal (150) | 1d10 | no |
+| Double spear (Wake of the Ravager's, gladiators only) | wood (60) | 1d8 | no |
+| Trikal (Wake of the Ravager's, gladiators only) | wood (80) | 1d10 | no |
+| Lotulis (Wake of the Ravager's) | stone, obsidian, metal (100) | 1d10 | no |
+| Two-handed sword (Wake of the Ravager's great sword) | bone, obsidian, metal (150) | 1d10 | no |
 
 About a dozen more weapon types are in the game's tables with no item of
 theirs in its data (monsters' own, made by scripts, or unused).
@@ -324,7 +379,7 @@ Spells with rules of their own: creatures of 6th level or lower can't save
 against Cloudkill; against Chaos only warriors (fighters, gladiators and
 rangers) can; against Dismissal the target adds its level and takes away the
 caster's. But "can't save" is −100 on the save, and the game compares the total
-with the number needed unsigned ([where](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-RULES.md#the-saves-and-the-other-spells-and-psionics)), so a total such as −85 reads as 171
+with the number needed unsigned ([where](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-saves-and-the-other-spells-and-psionics)), so a total such as −85 reads as 171
 and the creature **always saves** (seen in DOSBox: Arena Guards "unable to
 save" took half Cloudkill's damage). The patched game's compare is signed, so
 "can't save" fails, even on a natural 20 (which the game took as a save before
@@ -349,9 +404,8 @@ AD&D's DEX defensive adjustment for attacks that can be dodged (+5 at DEX 1 to
 electricity spells. And nothing in the game gives saves from items: there are
 no rings or cloaks of protection, which is why the mod adds
 [two rings and a cloak](FEATURES.md#new-items). Their +1 is in the log's
-saving throws as `+1 Ring of Protection` and `+1 Cloak of Protection` (with
-[AD&D's rules for them](FEATURES.md#rings-and-cloaks-of-protection) off, all
-of it as `Ring of Protection`).
+saving throws as `+1 Ring of Protection` and `+1 Cloak of Protection`
+([AD&D's rules for them](FEATURES.md#rings-and-cloaks-of-protection)).
 
 ## Monsters' defences
 
@@ -423,7 +477,7 @@ the damage, or stops it all for spells such as Chill Touch. A helpless creature
 Pebble to Boulder, Magical Stone, Condense and the touch spells (Chill Touch,
 Shocking Grasp, Vampiric Touch, the Cause spells, Poison) always land, whatever
 the target's AC. Its code has a place for a to-hit test (the routine applying a
-spell to its target calls one for the missile spells: [where](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-RULES.md#spells-roll-to-hit)), but
+spell to its target calls one for the missile spells: [where](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-roll-to-hit)), but
 the routine there always answers "hit". With the mod's [spells roll to
 hit](FEATURES.md#spells-roll-to-hit) they roll against
 the target's AC as a weapon does.
@@ -622,7 +676,7 @@ Tristram and Tynan 6. A 3rd-level cleric needs 7 against a Zombie and a 20 again
 level cleric can't turn those at all).
 
 The dice log shows each try: `Seneca turns Zombie: d20 = 12, needs 7+ (priest level 3 vs 2 HD) ->
-destroyed` ([where in the code](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-RULES.md#turn-undead-minute-meteors-and-flame-arrow)).
+destroyed` ([where in the code](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#turn-undead-minute-meteors-and-flame-arrow)).
 
 **With "Spells and psionics as the manual describes them"** (always on) all of the above is the game's rule
 without the mod. With it, the mod takes over where the game works out its number
@@ -773,7 +827,7 @@ priest's Turn Undead goes by AD&D's turning table ([above](#adds-turning-table))
 for its saves is its hit dice, and seven monsters' powers are as the manual describes them
 ([below](#the-monsters-as-the-manual-describes-them)). Some spells are left as the game has them
 ([known differences](#known-differences-left-as-they-are)).
-How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them).
+How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them).
 
 ### The spells and powers it changes
 
@@ -916,7 +970,7 @@ manual says, or the change would make a different spell rather than fix one:
 | Biofeedback | damage −2 | −2 from blows and any crushing, edged or pointed damage, not from fire or other spells |
 
 What else the manual and the game disagree on, and why the rest is left:
-[spells against the manual](https://github.com/daaki85/darksun-obsidian-edition/blob/main/reports/spells-against-the-manual.md)
+[spells against the manual](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/spells-against-the-manual.md)
 (a report in the repository).
 
 ## How the game works out thief skills
@@ -947,8 +1001,7 @@ chance out as:
   penalty](GAME-BUGS.md#thief-skills).)
 - plus the situation's bonus or penalty (a hard lock, say).
 
-With **Thieves as in AD&D** (see
-[Thief skills from AD&D's table](FEATURES.md#thief-skills-from-adds-table)),
+With the mod ([Thief skills from AD&D's table](FEATURES.md#thief-skills-from-adds-table)),
 the first two and the DEX part are AD&D's instead.
 
 Only characters with thief levels have the skills; everyone else's chance is
@@ -1007,11 +1060,13 @@ their own they make no difference, nor does the equipment penalty on them. The
 Loader rolls them: move silently when a pocket isn't picked ([Picking
 pockets](FEATURES.md#picking-pockets)), hide in shadows and move silently in
 fights ([backstabs](FEATURES.md#hiding-in-shadows-to-backstab)), and read
-languages when a [Shinobi](KITS.md#thief-kits) reads a scroll. The scripts also
+languages when a [Shinobi](KITS.md#thief-kits) reads a scroll and in three
+places its scripts add, where a thief reads [old writing](FEATURES.md#reading-old-writing)
+with the game's own skill check. The scripts also
 make 3 ability checks (a d20 under the ability): CHA twice and STR once.
 
 The Loader's developer tools list them all with the script's text around each (spoilers:
-[DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-INTERNALS.md#ability-checks-in-the-scripts-conditions)).
+[DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#ability-checks-in-the-scripts-conditions)).
 
 (The Loader's [Characters tab](README.md#the-characters-tab) shows each
 thief's chances as they stand.)
@@ -1028,6 +1083,9 @@ level or more casts Neutralize Poison on each too (found by CalvinRodo's
 yuan-ti). Anyone still poisoned when the rest ends dies. The game looked at who
 was poisoned before those cures, so a 7th-level druid's cure saved no one; the
 mod casts the cures first ([the fix](GAME-BUGS.md#resting)).
+
+*In Wake of the Ravager:* the same rest, at a fire ring or in a room paid for at an inn (the room
+works as a fire ring: [its fix](GAME-BUGS.md#in-wake-of-the-ravager)).
 
 ## Searching junk, hay and wardrobes
 
@@ -1049,7 +1107,7 @@ mummified rat, in a wardrobe a butterfly, a spider and 15 coins. Its "nothing"
 check comes first, so they never happen: the only scorpion a junk pile gives is
 the one dodged on 2, which does no harm.
 
-How it works: [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-INTERNALS.md#searching-junk-hay-and-wardrobes).
+How it works: [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#searching-junk-hay-and-wardrobes).
 
 ## The Bowyer's archery target
 
@@ -1073,7 +1131,7 @@ So a centre from 14 squares needs DEX 17 or more: at DEX 21 a roll of 4 or
 less (5 in 21), at DEX 18 a 1 or less (2 in 21), at DEX 17 a 0. Each shot is in
 the dice log with the distances and what it needed.
 
-How it works: [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-bowyers-archery-target).
+How it works: [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-bowyers-archery-target).
 
 ## The arena's count of fights
 

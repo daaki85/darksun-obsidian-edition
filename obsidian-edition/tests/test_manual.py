@@ -58,10 +58,10 @@ class ManualPagesTests(unittest.TestCase):
                 self.assertIn("obsidian-edition/" + name, sources, f"{name} has no page in manual.PAGES")
 
     def test_every_page(self):
-        """The twelve pages, the start page first, each from its Markdown, each with the bar of all
-        twelve (itself marked) and its own index; the spoiler pages marked so in the bar."""
+        """The fourteen pages, the start page first, each from its Markdown, each with the bar of all
+        fourteen (itself marked) and its own index; the spoiler pages marked so in the bar."""
         self.assertEqual(manual.PAGES[0][0], "index.html")
-        self.assertEqual(len(manual.PAGES), 12)
+        self.assertEqual(len(manual.PAGES), 14)
         for page, source, name, _ in manual.PAGES:
             self.assertTrue(os.path.exists(os.path.join(manual.ROOT, source)), source)
             html = self.pages[page]
@@ -138,7 +138,7 @@ class ManualPagesTests(unittest.TestCase):
         self.assertIn('<span class="tag new">New</span>', page)
         self.assertIn('<span class="was">(was 10)</span>', page)
         self.assertIn('<div class="dev"><b>Developers\' Notes</b>', page)
-        self.assertNotIn("github.com/daaki85/darksun-obsidian-edition/blob/main/obsidian-edition/KITS.md", page)
+        self.assertNotIn("github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/KITS.md", page)
 
 
 class HelpButtonTests(unittest.TestCase):
@@ -224,8 +224,14 @@ class MarkdownTests(unittest.TestCase):
         self.assertEqual(to(manual.MAIN + "PATCH-NOTES.md"), "changes.html")  # (the Markdown's own addresses)
         self.assertEqual(to(manual.MAIN + "obsidian-edition/DEVELOPMENT.md#x"), manual.DOCS + "DEVELOPMENT.md#x")
         self.assertEqual(to(manual.MAIN + "CHANGELOG.md"), manual.BLOB + "CHANGELOG.md")
-        # (the root's patch-notes.html, published from main, keeps main's addresses)
-        self.assertEqual(manual.href("KITS.md#x"), manual.MAIN + "obsidian-edition/KITS.md#x")
+        # (the online manual's pages, as the patch notes link them: this manual's own copies)
+        self.assertEqual(notes(manual.ONLINE + "kits.html#x"), "kits.html#x")
+        self.assertEqual(notes(manual.ONLINE), "index.html")
+        self.assertEqual(notes(manual.ONLINE + "changes.html#x"), "#x")
+        # (the root's patch-notes.html links the branch the work is on)
+        self.assertEqual(manual.href("KITS.md#x"), manual.DEV + "obsidian-edition/KITS.md#x")
+        self.assertEqual(to(manual.DEV + "obsidian-edition/ITEMS.md#x"), "items.html#x")
+        self.assertEqual(to(manual.DEV + "CHANGELOG.md"), manual.BLOB + "CHANGELOG.md")
 
     def test_github_links_at_the_release(self):
         """The manual's GitHub links are to its release's tag (blob/v and __version__), so a zip's

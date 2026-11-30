@@ -484,6 +484,79 @@ class SiteTests(unittest.TestCase):
                                                   td.Entry.SIZE)))
         self.assertEqual(e.arg(0x10), 0)  # (a cast's last word 0, not the heal's CON left over)
 
+    def ranger_rest(self, classes, levels, race=2, kit=0, rules=0, slots=(0, 2), known=(71,), cleric=0, ill=False):
+        """A rest (REST_PRE, mode 0, no fight) of TEST_REST_SPELLS's party with no cleric's or druid's level
+        but member 0's CLERIC (5B8:B1h's answer; it has slots and knows the spells still) and no PSP for
+        Cell Adjustment: member 1's sheet CLASSES at LEVELS, its RACE (1 a human) and KIT byte, its priest
+        SLOTS left (from level 0) and the spells KNOWN; member 3 Diseased if ILL; the header's second rules
+        word RULES. The casts as (target, caster, spell, level), and member 1's slots after."""
+        mu = self.mu
+        self.party()
+        self.priests()
+        mu.mem_write(GAME_DS * 16 + 0x6F0, bytes((cleric,)))
+        mu.mem_write(GAME_DS * 16 + 0x4B11 + 3, bytes((1,)))  # (member 0 a 3rd-level slot too)
+        mu.mem_write(CREATURES * 16 + 2 * 0x3A + 2, bytes(2))
+        self.effects(*(((3, 13),) if ill else ()))
+        sheet = SHEETS * 16 + 0x47
+        mu.mem_write(sheet + 0x18, bytes((race,)))
+        mu.mem_write(sheet + 0x21, bytes(classes).ljust(3, b"\0") + bytes(levels).ljust(3, b"\0"))
+        mu.mem_write(sheet + 0x43, bytes((kit,)))
+        mu.mem_write(GAME_DS * 16 + 0x4B11 + 0x1E, bytes(slots).ljust(7, b"\0"))
+        known_at = (GAME_DS - (0x4356 - 0x3800)) * 16 + 0x168 + 0x8A
+        mu.mem_write(known_at, bytes(0x8A))
+        for spell in known:
+            mu.mem_write(known_at + spell, bytes((1,)))
+        self.rules_hi(rules)
+        mu.mem_write((GAME_DS - (0x4356 - 0x377E)) * 16 + 0x19, bytes(2))
+        mu.mem_write(SS * 16 + BP + 6, struct.pack("<H", 0))
+        mu.mem_write(GAME_DS * 16 + 0x5FE, bytes(2))
+        self.site("rest_spells", count=2000000)
+        casts = [(c[0], c[1], c[2], c[11]) for c in self.logged(0x600, 0x5FE, 13)]
+        return casts, tuple(mu.mem_read(GAME_DS * 16 + 0x4B11 + 0x1E, len(slots)))
+
+    def test_rest_ranger(self):
+        """RP_RANGER: a ranger spends its priest spells at a rest too, at its casting level: its ranger class's
+        level (13-16) less 7, a Seeker's 5 and a Justifier's 9 with the kits (kits.ranger_cast_drop), none
+        below 1; a human's earlier ranger class only once it is awake again. Its level is none of the rest's
+        own free cures': Cure Disease by its slot unless a cleric or druid of FREE_CURES is there."""
+        from dsloader import kits
+        cure = lambda level, n=2: ([(3, 1, 71, level)] * n, (0, 2 - n))
+        for cls in (13, 14, 15, 16):
+            self.assertEqual(self.ranger_rest((cls,), (9,)), cure(2), cls)
+        self.assertEqual(self.entry(), (15, 1, 1, 3, 71, 1))  # (recorded: the caster, the target, the spell, its slot's level)
+        self.assertEqual(self.ranger_rest((13,), (8,)), cure(1))
+        self.assertEqual(self.ranger_rest((13,), (10,), slots=(0, 1)), ([(3, 1, 71, 3)], (0, 0)))
+        for classes, levels in (((13,), (7,)), ((13,), (1,)), ((12,), (9,)), ((17,), (12,)), ((9,), (20,))):
+            self.assertEqual(self.ranger_rest(classes, levels), cure(0, 0), (classes, levels))  # (no casting level)
+        self.assertEqual(self.ranger_rest((13,), (9,), known=()), cure(0, 0))  # (the spell not its own)
+        # the kits: a ranger's first, second and third (Stalker, Justifier, Seeker), with the rule and without
+        for kit, level, want in ((1, 9, 2), (2, 9, 0), (2, 10, 1), (3, 9, 4), (3, 6, 1), (3, 5, 0), (0, 9, 2)):
+            kid = (0, kits.STALKER, kits.JUSTIFIER, kits.SEEKER)[kit]  # (the kit byte's two bits for a ranger)
+            self.assertEqual(max(0, level - kits.ranger_cast_drop(kid)), want, (kit, level))
+            self.assertEqual(self.ranger_rest((13,), (level,), kit=kit, rules=1), cure(want, 2 if want else 0), (kit, level))
+            self.assertEqual(self.ranger_rest((13,), (level,), kit=kit), cure(max(0, level - 7), 2 if level > 7 else 0))
+        self.assertEqual(self.ranger_rest((13,), (9,), kit=0xFF, rules=1), cure(2))  # (KIT_OPEN: no kit chosen)
+        # a human's classes one after another (DUAL): the earlier class asleep until the new one's level is higher
+        self.assertEqual(self.ranger_rest((9, 13), (5, 9), race=1), cure(0, 0))
+        self.assertEqual(self.ranger_rest((9, 13), (9, 9), race=1), cure(0, 0))
+        self.assertEqual(self.ranger_rest((9, 13), (10, 9), race=1), cure(2))
+        self.assertEqual(self.ranger_rest((9, 13), (10, 9), race=1, kit=3, rules=1), cure(4))  # (a Seeker once)
+        self.assertEqual(self.ranger_rest((9, 13), (5, 9), race=1, kit=3, rules=1), cure(0, 0))
+        self.assertEqual(self.ranger_rest((13, 9), (9, 12), race=1), cure(2))  # (the class it has now)
+        self.assertEqual(self.ranger_rest((17, 9, 13), (10, 3, 9), race=1), cure(2))
+        self.assertEqual(self.ranger_rest((9, 13), (5, 9)), cure(2))  # (two classes at once: no sleep)
+        self.assertEqual(self.ranger_rest((9, 11, 13), (5, 5, 8)), cure(1))
+        # Cure Disease: a Seeker of 10th casts at 5th, FREE_CURES, but the rest's own free cure goes by a
+        # cleric's or druid's level, so the Seeker's slot is spent; not with a cleric of 5th there
+        seeker = dict(kit=3, rules=1, slots=(0, 0, 0, 1), known=(96,), ill=True)
+        self.assertEqual(self.ranger_rest((13,), (10,), **seeker), ([(3, 1, 96, 5)], (0, 0, 0, 0)))
+        self.assertEqual(self.ranger_rest((13,), (10,), cleric=4, **seeker)[0][0], (3, 0, 96, 4))  # (the first who can)
+        casts, slots = self.ranger_rest((13,), (10,), cleric=5, **seeker)
+        self.assertEqual(slots, (0, 0, 0, 1))
+        self.assertNotIn(96, [c[2] for c in casts])
+        seeker["ill"] = False
+        self.assertEqual(self.ranger_rest((13,), (10,), **seeker), ([], (0, 0, 0, 1)))  # (nobody Diseased: the slot kept)
+
     def test_rest_hp(self):
         """REST_HP (808AFh, "mov [es:bx],ax": ES:BX the creature, AX the most, SI the member): the most
         in mode 1; else (the rule always on, its bit clear too) 3 + CON's part (a warrior's, else at most +2), at most the

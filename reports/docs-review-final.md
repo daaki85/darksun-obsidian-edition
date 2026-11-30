@@ -173,9 +173,9 @@ referenced. The Options tab's picture matches the code.
 15. **`HOW-THE-GAME-WORKS.md:437` and `:684`**: Spells and psionics as the manual describes them,
     "on by default" (684 also "from the next start"); `spells_manual` is in `ALWAYS_ON`.
 16. **Weapon traits written as conditional**:
-    - "with [the rule](FEATURES.md#polearm-reach)" or "#staff-sling-stinkpots": `ITEMS.md:56`,
+    - "`with [the rule](FEATURES.md#polearm-reach)`" or "#staff-sling-stinkpots": `ITEMS.md:56`,
       `:57`, `:73`, `:96`, `:265`, `:266`, `:275` (`cahulaks` is in `ALWAYS_ON`). The fix: "(its
-      reach: [polearm reach](...))".
+      reach: `[polearm reach](...)`)".
     - `FEATURES.md:1128`'s alt text has "(with creature size on: ...)".
 17. **The dice log page lists lines only a game without the rule shows.** No game the Loader starts
     lacks these rules, and a game started without it has no dice log (`obsidian-edition/README.md:211-214`).
@@ -288,7 +288,7 @@ referenced. The Options tab's picture matches the code.
     "(DSCLOG's roll)" or "(the kit's die)", with the page. `launch.py:1158`'s "runs the game with
     the helper" and the README's "the dice log helper" are kept: the player pages use the word
     consistently.
-33. **`README.md:25-26`** (the root README): "[the full list of pages](obsidian-edition/README.md)"
+33. **`README.md:25-26`** (the root README): "`[the full list of pages](obsidian-edition/README.md)`"
     goes to the same place as "The full documentation" on the line above. The fix: link the folder
     README's `#contents`, or drop it.
 

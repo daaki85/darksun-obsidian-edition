@@ -52,6 +52,7 @@ class DefaultPartyTests(unittest.TestCase):
         with mock.patch("dsloader.tools.new_game", return_value=new), \
                 mock.patch.object(dp, "set_kinds", stub("kinds")), \
                 mock.patch.object(dp, "club_to_gythka", stub("gythka")), \
+                mock.patch.object(dp, "gythka_hand", stub("gythka hand")), \
                 mock.patch.object(dp, "take_armour", stub("armour")), \
                 mock.patch.object(dp, "learn", stub("armor spell")), \
                 mock.patch.object(dp, "set_kit", stub("kit")), \
@@ -65,7 +66,7 @@ class DefaultPartyTests(unittest.TestCase):
         class restrictions always on); the gythka with the half-giants' switch, the kit and their
         own features with the kits'."""
         calls, _ = self.ready(game.RULE_HALF_GIANT)
-        self.assertEqual(calls, [("Gerakis", "kinds"), ("Gerakis", "gythka"), ("K'ratchek", "kinds"),
+        self.assertEqual(calls, [("Gerakis", "kinds"), ("Gerakis", "gythka"), ("Gerakis", "gythka hand"), ("K'ratchek", "kinds"),
                                  ("Cermak", "kinds"), ("Cilla", "kinds"), ("Cilla", "armour"), ("Cilla", "armor spell")])
         calls, _ = self.ready(0)  # (no gythka without the half-giants' rule)
         self.assertEqual(calls, [("Gerakis", "kinds"), ("K'ratchek", "kinds"), ("Cermak", "kinds"),
@@ -161,6 +162,40 @@ class DefaultPartyTests(unittest.TestCase):
         self.assertEqual(self.ready(game.RULE_RESTRICT, new=False)[0], [])
 
 
+class GythkaHandTests(unittest.TestCase):
+    """Gerakis's gythka to the right hand (the weapon hand), the long sword to the left."""
+
+    def run_hands(self, right_type, left_type, cell=40):
+        from dsloader import startgear
+        def item(type_, slot):
+            rec = bytearray(game.ITEM_SIZE)
+            rec[game.ITEM_TYPE:game.ITEM_TYPE + 2] = type_.to_bytes(2, "little")
+            rec[game.ITEM_SLOT] = slot
+            return bytes(rec)
+        worn = [(7, item(right_type, startgear.RIGHT), None), (9, item(left_type, startgear.LEFT), None)]
+        slots = {7: startgear.RIGHT, 9: startgear.LEFT}
+        gd = mock.Mock(_worn=lambda member: worn, item_name=lambda n: "Long Sword")
+        place = lambda gd_, member, index, slot: slots.__setitem__(index, slot) or True
+        with mock.patch("dsloader.pickpocket.place", side_effect=place), \
+                mock.patch("dsloader.pickpocket.free_cell", return_value=cell), \
+                mock.patch("dsloader.ring.Items"):
+            lines = dp.gythka_hand(gd, 0, "Gerakis")
+        return slots, lines
+
+    def test_swapped(self):
+        from dsloader import startgear
+        slots, lines = self.run_hands(0x01, game.GYTHKA_TYPE)
+        self.assertEqual(slots, {7: startgear.LEFT, 9: startgear.RIGHT})
+        self.assertEqual(lines, ["Gerakis's gythka goes to the right hand, the weapon hand, and the Long Sword to the left."])
+
+    def test_left_alone(self):
+        """Already in the right hand, or no gythka in the left (the club, without the half-giants' rule)."""
+        from dsloader import startgear
+        for right, left in ((game.GYTHKA_TYPE, 0x01), (0x01, dp.CLUB_TYPE)):
+            slots, lines = self.run_hands(right, left)
+            self.assertEqual((slots, lines), ({7: startgear.RIGHT, 9: startgear.LEFT}, []))
+
+
 class CillaFigureTests(unittest.TestCase):
     """Cilla, an elf, drawn with the elf woman's figure, not the half-elf woman's."""
 
@@ -224,3 +259,88 @@ class SpellZeroTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SequelPartyTests(unittest.TestCase):
+    """Wake of the Ravager's own party (defaultparty.rav_ready) in the sequel's layout: their weapon specs,
+    Terrannus's Crusader, each one's OWN_BIT, once; written to their sheets in memory."""
+
+    def setUp(self):
+        from dsloader import ravlog
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+
+    def game(self, party):
+        from dsloader import kitpages, ravager
+        mem = bytearray(0x10000)
+        sheets = 0x2000
+
+        class Guest:
+            def read(self, at, n):
+                return bytes(mem[at:at + n])
+
+            def write(self, at, data):
+                mem[at:at + len(data)] = data
+
+        class Gd:
+            guest, ds = Guest(), 0
+            def creature_name(self, member):
+                return party[member][0] if member < len(party) else ""
+            def sheet(self, member):
+                return bytes(mem[sheets + member * game.SHEET_SIZE:sheets + (member + 1) * game.SHEET_SIZE])
+            def max_spell_slots(self, member, bit, level):  # (a stand-in: the rules' count is test_slots')
+                return 3 if bit == 2 and level <= 4 and any(1 <= c <= 8 for c in party[member][2]) else 0
+            clock, place = 48, 0x32  # (a game just begun: Tyr, the opening talk's clock)
+            def game_time(self):
+                return self.clock
+            def region(self):
+                return self.place
+            def creature(self, member):
+                rec = bytearray(game.CREATURE_SIZE)
+                rec[game.CREATURE_SHEET_INDEX:game.CREATURE_SHEET_INDEX + 2] = member.to_bytes(2, "little")
+                return bytes(rec)
+        for m, (name, race, classes, byte) in enumerate(party):
+            at = sheets + m * game.SHEET_SIZE
+            mem[at + game.SHEET_RACE] = race
+            mem[at + game.SHEET_CLASSES:at + game.SHEET_CLASSES + 3] = bytes(classes)
+            mem[at + game.SHEET_LEVELS:at + game.SHEET_LEVELS + 3] = bytes(7 if c else 0 for c in classes)
+            mem[at + kitpages.KIT_BYTE] = byte
+        return Gd()
+
+    def test_ready(self):
+        from dsloader import kitpages, kits
+        party = [("Ar'Anda", 3, (11, 12, 17), 0), ("Terrannus", 1, (2, 0, 0), 0xFF), ("Thy'rokh", 8, (9, 7, 0), 0),
+                 ("Gerakis", 5, (10, 0, 0), 0)]
+        with mock.patch.object(game, "table_pointer", return_value=0x2000):
+            gd = self.game(party)
+            priest = lambda m: gd.guest.read(game.SLOTS_LEFT["Priest"] + m * game.SLOTS_STRIDE + 1, 5)
+            gd.guest.write(game.SLOTS_LEFT["Priest"] + 2 * game.SLOTS_STRIDE + 1, bytes((3, 2, 3, 1)))  # (spent)
+            lines = dp.rav_ready(gd, game.RULE_KITS | game.RULE_SPECIALIZE)
+            # (a game just begun: every slot there, as Shattered Lands' party starts; Thy'rokh's spent ones too)
+            self.assertEqual([priest(m) for m in (1, 2)], [bytes((3, 3, 3, 3, 0))] * 2)
+            self.assertEqual(len(lines), 7)
+            names = lambda m: [specialize.KINDS[k - 1] for k in game.spec_kinds(gd.sheet(m)) if k]
+            self.assertEqual([names(m) for m in range(4)], [[], ["long sword"], ["gythka"], ["long sword", "gythka", "trikal"]])
+            self.assertEqual(kitpages.kit_ids(gd.sheet(1)), [kits.CRUSADER])
+            self.assertEqual([kits.own_features(gd.sheet(m)) for m in range(4)],
+                             [kits.OWN_LIGHT_CAST, (), kits.OWN_WARDEN, ("Wild Fighting",)])
+            self.assertTrue(kits.own_light_cast(gd.sheet(0)))
+            self.assertEqual(kits.own_warden_level(gd.sheet(2)), 7)
+            self.assertEqual(dp.rav_ready(gd, game.RULE_KITS | game.RULE_SPECIALIZE), [])  # (once)
+            gd.guest.write(game.SLOTS_LEFT["Priest"] + 2 * game.SLOTS_STRIDE + 1, bytes((2,)))  # (a cast after)
+            self.assertEqual(dp.rav_ready(gd, game.RULE_KITS | game.RULE_SPECIALIZE), [])
+            self.assertEqual(priest(2)[0], 2)  # (not filled again: only as the game begins)
+            self.assertEqual(len(dp.rav_ranges(gd)), 16)
+            later = self.game(party)  # (a saved game further on, the rules just switched on: SL's party's way)
+            later.clock = 7200
+            later.guest.write(game.SLOTS_LEFT["Priest"] + 2 * game.SLOTS_STRIDE + 1, bytes((1, 2, 3, 1)))
+            self.assertEqual(len(dp.rav_ready(later, game.RULE_KITS | game.RULE_SPECIALIZE)), 7)
+            left = lambda g: g.guest.read(game.SLOTS_LEFT["Priest"] + 2 * game.SLOTS_STRIDE + 1, 4)
+            self.assertEqual(left(later), bytes((1, 2, 3, 1)))  # (made ready, the slots left as they were)
+            later = self.game(party)
+            later.place = 0x33  # (elsewhere than Tyr, however young)
+            later.guest.write(game.SLOTS_LEFT["Priest"] + 2 * game.SLOTS_STRIDE + 1, bytes((1, 2, 3, 1)))
+            dp.rav_ready(later, game.RULE_KITS | game.RULE_SPECIALIZE)
+            self.assertEqual(left(later), bytes((1, 2, 3, 1)))
+            other = self.game([("Terrannus", 1, (11, 0, 0), 0), ("Gerakis", 1, (10, 0, 0), 0)])  # (not them)
+            self.assertEqual(dp.rav_ready(other, game.RULE_KITS | game.RULE_SPECIALIZE), [])

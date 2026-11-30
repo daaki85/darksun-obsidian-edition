@@ -1,0 +1,661 @@
+{
+ "segments": [
+  {
+   "note": "black",
+   "kind": "black",
+   "dur": 0.5
+  },
+  {
+   "note": "sword and planet",
+   "kind": "game",
+   "src": "stock_intro.mkv",
+   "at": 45.5,
+   "dur": 4.5,
+   "fade_in": 1.0
+  },
+  {
+   "note": "lore scroll",
+   "kind": "game",
+   "src": "stock_intro.mkv",
+   "at": 66,
+   "dur": 3.5
+  },
+  {
+   "note": "stock title",
+   "kind": "game",
+   "src": "stock_intro.mkv",
+   "at": 20,
+   "dur": 3.5,
+   "fade_out": 0.6,
+   "caps": [
+    {
+     "lines": [
+      "In 1993, SSI took us to Athas."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "title card",
+   "kind": "black",
+   "dur": 4.5,
+   "card": "/tmp/trailer/cards/title.png",
+   "card_st": 0.1
+  },
+  {
+   "note": "mod arena gate",
+   "kind": "game",
+   "src": "newgame.mkv",
+   "at": 38.2,
+   "dur": 3.0,
+   "fade_in": 0.3,
+   "caps": [
+    {
+     "lines": [
+      "Shattered Lands"
+     ]
+    }
+   ]
+  },
+  {
+   "note": "show fight",
+   "kind": "game",
+   "src": "newgame.mkv",
+   "at": 41.2,
+   "dur": 3.0
+  },
+  {
+   "note": "pens walk",
+   "kind": "game",
+   "src": "pens_walk.mkv",
+   "at": 1,
+   "dur": 3.5
+  },
+  {
+   "note": "rav orb",
+   "kind": "game",
+   "src": "rav_start.mkv",
+   "rav": true,
+   "at": 6,
+   "dur": 3.5,
+   "caps": [
+    {
+     "lines": [
+      "Wake of the Ravager"
+     ]
+    }
+   ]
+  },
+  {
+   "note": "rav ambush",
+   "kind": "game",
+   "src": "rav_ambush.mkv",
+   "rav": true,
+   "at": 160,
+   "dur": 4.0,
+   "caps": [
+    {
+     "lines": [
+      "Two classics. One set of rules."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "loader options",
+   "kind": "ui",
+   "src": "loader_options.mkv",
+   "at": 0.8,
+   "dur": 5.0,
+   "caps": [
+    {
+     "lines": [
+      "A Loader with every change as a switch.",
+      "All on by default. Untick one and the original is back."
+     ],
+     "pos": "bottom"
+    }
+   ]
+  },
+  {
+   "note": "loader dice log",
+   "kind": "ui",
+   "src": "loader_fight.mkv",
+   "at": 70,
+   "dur": 5.0,
+   "caps": [
+    {
+     "lines": [
+      "Every roll, explained."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "combat log",
+   "kind": "game",
+   "src": "newgame2.mkv",
+   "at": 0.4,
+   "dur": 4.0,
+   "caps": [
+    {
+     "lines": [
+      "The combat log, in the game itself."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "kind": "game",
+   "src": "toggles.mkv",
+   "at": 13.2,
+   "dur": 5.5,
+   "note": "log toggle",
+   "caps": [
+    {
+     "lines": [
+      "L puts the log away, and back."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "hit chance",
+   "kind": "game",
+   "src": "toggles.mkv",
+   "at": 2.0,
+   "dur": 5.0,
+   "caps": [
+    {
+     "lines": [
+      "Point at a foe: your odds before the swing."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "squares",
+   "kind": "game",
+   "src": "toggles.mkv",
+   "at": 8.3,
+   "dur": 5.5,
+   "caps": [
+    {
+     "lines": [
+      "Every square in reach, marked. R shows or hides them."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "look box",
+   "kind": "game",
+   "src": "squares_look.mkv",
+   "at": 11.0,
+   "dur": 4.0,
+   "caps": [
+    {
+     "lines": [
+      "A monster's HP, AC and THAC0, at a glance."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "kind": "game",
+   "src": "itembox.mkv",
+   "at": 4.0,
+   "dur": 3.5,
+   "crop": [
+    45,
+    50,
+    160,
+    120
+   ],
+   "note": "large dice",
+   "caps": [
+    {
+     "lines": [
+      "Every weapon\u2019s dice, against large foes too."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "new items",
+   "kind": "game",
+   "src": "newitems.mkv",
+   "at": 0.8,
+   "dur": 16.5,
+   "speed": 1.4,
+   "caps": [
+    {
+     "lines": [
+      "New items: named magic weapons, shields, Boots of Speed."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "traits log",
+   "kind": "game",
+   "src": "cah_log.mkv",
+   "at": 1.0,
+   "dur": 5.5,
+   "crop": [
+    128,
+    84,
+    192,
+    144
+   ],
+   "caps": [
+    {
+     "lines": [
+      "Weapons get their AD&D traits:",
+      "cahulaks tangle, and the foe loses its next turn."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "split walk",
+   "kind": "split",
+   "a": "stock_pens_walk.mkv",
+   "at_a": 1,
+   "b": "pens_walk.mkv",
+   "at_b": 1,
+   "dur": 4.5,
+   "caps": [
+    {
+     "lines": [
+      "Your party wears its class."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "split inventory",
+   "kind": "split",
+   "a": "stock_inv2.mkv",
+   "at_a": 2.6,
+   "b": "inv.mkv",
+   "at_b": 3.2,
+   "dur": 4.0,
+   "caps": [
+    {
+     "lines": [
+      "And the paintings match."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "game",
+   "src": "pens_walk.mkv",
+   "at": 1.2,
+   "dur": 3.5,
+   "crop": [
+    20,
+    80,
+    160,
+    120
+   ],
+   "note": "dust shadows",
+   "caps": [
+    {
+     "lines": [
+      "A shadow under every figure, dust at their feet."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "creation",
+   "kind": "game",
+   "src": "kits.mkv",
+   "at": 0.3,
+   "dur": 4.8,
+   "speed": 1.5,
+   "caps": [
+    {
+     "lines": [
+      "Kits for every class."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "class portraits",
+   "kind": "game",
+   "src": "classpics.mkv",
+   "at": 1.0,
+   "dur": 28.5,
+   "speed": 1.9,
+   "caps": [
+    {
+     "lines": [
+      "Each class has its own portrait."
+     ],
+     "en": 13.8
+    },
+    {
+     "lines": [
+      "Multiclasses too."
+     ],
+     "st": 19.5
+    }
+   ]
+  },
+  {
+   "note": "store recall",
+   "kind": "game",
+   "src": "storerecall2p.mkv",
+   "at": 1.6,
+   "dur": 12.9,
+   "speed": 1.6,
+   "caps": [
+    {
+     "lines": [
+      "STORE a good roll, roll again, RECALL it."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "spell picks",
+   "kind": "game",
+   "src": "create4.mkv",
+   "at": 1.5,
+   "dur": 12.0,
+   "speed": 1.6,
+   "caps": [
+    {
+     "lines": [
+      "Pick a preserver's spells at creation..."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "spell picks 2",
+   "kind": "game",
+   "src": "create4.mkv",
+   "at": 27.3,
+   "dur": 7.5,
+   "speed": 1.5,
+   "caps": []
+  },
+  {
+   "note": "psionic picks",
+   "kind": "game",
+   "src": "create4.mkv",
+   "at": 55.0,
+   "dur": 19.5,
+   "speed": 1.8,
+   "caps": [
+    {
+     "lines": [
+      "...then psionic powers..."
+     ],
+     "en": 18.0
+    }
+   ]
+  },
+  {
+   "note": "weapon specs",
+   "kind": "game",
+   "src": "create4.mkv",
+   "at": 80.5,
+   "dur": 16.0,
+   "speed": 1.6,
+   "caps": [
+    {
+     "lines": [
+      "...then weapon specialization,",
+      "now with the sequel's six weapons."
+     ],
+     "pos": "top",
+     "en": 15.0
+    }
+   ]
+  },
+  {
+   "note": "miss",
+   "kind": "game",
+   "src": "newgame2.mkv",
+   "at": 10.4,
+   "dur": 4.0,
+   "caps": [
+    {
+     "lines": [
+      "Misses and spells, named over the figure."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "pickpocket",
+   "kind": "game",
+   "src": "pocket2.mkv",
+   "at": 3.6,
+   "dur": 7.0,
+   "caps": [
+    {
+     "lines": [
+      "Pick pockets. Here, Kurzak's sword, unnoticed."
+     ],
+     "pos": "bottom"
+    }
+   ]
+  },
+  {
+   "note": "backstab",
+   "kind": "game",
+   "src": "backstab.mkv",
+   "at": 7.4,
+   "dur": 3.6,
+   "crop": [
+    120,
+    90,
+    160,
+    120
+   ],
+   "caps": [
+    {
+     "lines": [
+      "Hide in shadows, then backstab. The odds first."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "haste cast",
+   "kind": "game",
+   "src": "haste3.mkv",
+   "at": 12.0,
+   "dur": 6.0,
+   "caps": [
+    {
+     "lines": [
+      "Haste ages each target a year, as in AD&D."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "haste age",
+   "kind": "game",
+   "src": "haste_after.mkv",
+   "at": 1.6,
+   "dur": 2.8,
+   "crop": [
+    160,
+    0,
+    160,
+    120
+   ]
+  },
+  {
+   "note": "rav fight 2",
+   "kind": "game",
+   "src": "rav_ambush.mkv",
+   "rav": true,
+   "at": 27.2,
+   "dur": 3.0,
+   "caps": [
+    {
+     "lines": [
+      "The same in Wake of the Ravager."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "kind": "split",
+   "a": "rav_stock_inv.mkv",
+   "at_a": 0.6,
+   "b": "rav_mod_inv3.mkv",
+   "at_b": 0.6,
+   "dur": 6.0,
+   "note": "rav split inventory",
+   "caps": [
+    {
+     "lines": [
+      "Wake of the Ravager, redrawn in Shattered Lands' style."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "split",
+   "a": "roost_stock2.mkv",
+   "at_a": 0.5,
+   "b": "roost_mod2.mkv",
+   "at_b": 0.5,
+   "dur": 5.0,
+   "note": "rav split inn",
+   "caps": [
+    {
+     "lines": [
+      "Its rooms and people, at Shattered Lands\u2019 scale."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "rav drakes split",
+   "kind": "split",
+   "a": "drakes_stock.mkv",
+   "at_a": 6.0,
+   "b": "drakes_mod.mkv",
+   "at_b": 16.5,
+   "dur": 15.0,
+   "speed": 1.25,
+   "caps": [
+    {
+     "lines": [
+      "Its monsters redrawn: the air drakes."
+     ]
+    }
+   ]
+  },
+  {
+   "kind": "game",
+   "src": "rav_add.mkv",
+   "at": 7.5,
+   "dur": 5.0,
+   "rav": true,
+   "note": "rav add SL party",
+   "caps": [
+    {
+     "lines": [
+      "Take your Shattered Lands party on into the sequel."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "sl items",
+   "kind": "game",
+   "src": "sl_items2.mkv",
+   "at": 1.0,
+   "dur": 9.0,
+   "speed": 1.5,
+   "caps": [
+    {
+     "lines": [
+      "Items SSI's own transfer turned into coins or lesser things..."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "rav split items",
+   "kind": "split",
+   "a": "rav_stock_items2.mkv",
+   "at_a": 1.0,
+   "b": "rav_mod_items2.mkv",
+   "at_b": 1.0,
+   "dur": 12.8,
+   "caps": [
+    {
+     "lines": [
+      "...now cross into the sequel as themselves."
+     ]
+    }
+   ],
+   "speed": 1.6
+  },
+  {
+   "note": "bug list",
+   "kind": "ui",
+   "src": "bugs.mkv",
+   "at": 0.2,
+   "dur": 4.0,
+   "caps": [
+    {
+     "lines": [
+      "Dozens of the original bugs fixed, each one in the manual."
+     ]
+    }
+   ]
+  },
+  {
+   "note": "whirlwind",
+   "kind": "game",
+   "src": "whirl2.mkv",
+   "at": 1.2,
+   "dur": 5.5,
+   "caps": [
+    {
+     "lines": [
+      "New spells, like Whirlwind."
+     ],
+     "pos": "top"
+    }
+   ]
+  },
+  {
+   "note": "end card",
+   "kind": "black",
+   "dur": 8.0,
+   "card": "/tmp/trailer/cards/end.png",
+   "card_st": 0.4,
+   "card_en": 7.8
+  }
+ ]
+}

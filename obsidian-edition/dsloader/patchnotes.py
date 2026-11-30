@@ -13,7 +13,7 @@ import os
 import re
 from typing import List, Tuple
 
-from .manual import _cells, inline, inline as _inline, slug
+from .manual import ONLINE, _cells, inline, inline as _inline, slug
 from . import pagefonts
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -161,7 +161,7 @@ def build() -> str:
 {status}  <p class="lede">{head["lede"]}</p>
   <div class="actions">
     <a class="btn" href="{html.escape(head["download"])}">Download</a>
-    <a class="btn ghost" href="{REPO}/blob/main/obsidian-edition/PLAYER-GUIDE.md">Player's guide</a>
+    <a class="btn ghost" href="{ONLINE}player-guide.html">Player's guide</a>
     <button class="btn ghost" id="copy" type="button">Copy as Markdown</button>
     <span class="copied" id="copied" hidden>Copied</span>
   </div>
@@ -176,7 +176,7 @@ def build() -> str:
   </main>
 </div>
 <footer>
-  <p>Obsidian Edition runs on Windows with the GOG release of Dark Sun: Shattered Lands, in DOSBox, and needs 64-bit Python 3.8 or later (its .bat files offer to install it). It never changes the game's own files. <a href="{REPO}/releases/latest">Download the latest release</a> · <a href="{REPO}/blob/main/obsidian-edition/README.md">Full documentation</a> · <a href="{REPO}/blob/main/CHANGELOG.md">Changelog</a></p>
+  <p>Obsidian Edition runs on Windows with the GOG release of Dark Sun: Shattered Lands, and of Wake of the Ravager if you have it, in DOSBox-X (which comes with it) or GOG's DOSBox, and needs 64-bit Python 3.8 or later (its .bat files offer to install it). It never changes the game's own files. <a href="{REPO}/releases/latest">Download the latest release</a> · <a href="{ONLINE}">Full documentation</a> · <a href="{REPO}/blob/obsidian-edition/CHANGELOG.md">Changelog</a></p>
 </footer>
 <textarea id="md" aria-hidden="true" tabindex="-1"></textarea>
 <script type="text/markdown" id="source">{source}</script>

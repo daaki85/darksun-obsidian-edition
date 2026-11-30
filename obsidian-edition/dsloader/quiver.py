@@ -20,18 +20,39 @@ def quiver(gd: game.GameData, member: int) -> Optional[Item]:
                  if item[game.ITEM_SLOT] == weaponchoice.AMMO_SLOT), None)
 
 
+# An item type's first word: bit 3 set for a missile weapon that shoots ammunition (a bow, a crossbow):
+# the games' count of a shot's ammunition (SL's 58C97h, the sequel's 5D3BAh) gives one without it (a
+# chatkcha, a sling there) no end of shots, so no arrows to count
+TYPE_FLAGS, SHOOTS_AMMO = 0, 0x08
+
+
 def shooter(gd: game.GameData, member: int) -> bool:
-    """Whether the member has a missile weapon in its missile slot."""
-    return any(item[game.ITEM_SLOT] == weaponchoice.MISSILE_SLOT for _, item, _ in gd._worn(member))
+    """Whether the member has a missile weapon that shoots ammunition in its missile slot (a thrown
+    chatkcha is no archer's: it was "Out of arrows" after every throw)."""
+    return any(item[game.ITEM_SLOT] == weaponchoice.MISSILE_SLOT
+               and gd.item_type_record(item)[TYPE_FLAGS] & SHOOTS_AMMO for _, item, _ in gd._worn(member))
+
+
+def loaded(gd: game.GameData, member: int) -> bool:
+    """Whether the member's missile slot can shoot now: a weapon that needs no ammunition (a chatkcha,
+    darts, a sling in the sequel) always can, one that shoots it (a bow) with a stack in the quiver."""
+    for _, item, _ in gd._worn(member):
+        if item[game.ITEM_SLOT] == weaponchoice.MISSILE_SLOT \
+                and not gd.item_type_record(item)[TYPE_FLAGS] & SHOOTS_AMMO:
+            return True
+    return quiver(gd, member) is not None
 
 
 def word(gd: game.GameData, stack: bytes) -> str:
-    """The stack's kind in a word for its label: its name's last ("Arrows", "Stones")."""
+    """The stack's kind in a word for its label: its name's last, made plural ("Arrows", "Stones": Wake of
+    the Ravager names its arrows "Arrow", which read "Arrow: 24 left")."""
     try:
         name = gd.item_label(stack, gd.item_type_record(stack)).split()
     except (struct.error, IndexError, ValueError):
         name = []
-    return name[-1] if name else "Arrows"
+    if not name:
+        return "Arrows"
+    return name[-1] if name[-1][-1:].lower() == "s" else name[-1] + "s"
 
 
 def left_label(gd: game.GameData, member: int, last: Optional[bytes] = None) -> Optional[str]:

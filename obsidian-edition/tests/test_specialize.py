@@ -20,15 +20,15 @@ NO_KIND = (28, 29, 30, 31, 32, 37, 93, 107, 113)
 
 
 class KindTests(unittest.TestCase):
-    def test_sixteen_kinds(self):
-        self.assertEqual(len(specialize.KINDS), 16)
+    def test_twenty_two_kinds(self):
+        self.assertEqual(len(specialize.KINDS), 22)
         self.assertEqual(specialize.KINDS[specialize.DEFAULT], "long sword")
 
     def test_every_weapon_sorted(self):
         """Every weapon type is a kind, or one of the few that are none; every kind has a type."""
         for t in WEAPON_TYPES:
             self.assertEqual(specialize.kind_of(t) is None, t in NO_KIND, t)
-        self.assertEqual(set(specialize.KIND_OF_TYPE.values()), set(range(16)))
+        self.assertEqual(set(specialize.KIND_OF_TYPE.values()), set(range(22)))
 
     def test_some_kinds(self):
         name = lambda t: specialize.KINDS[specialize.kind_of(t)]
@@ -127,15 +127,19 @@ class PickerTests(unittest.TestCase):
         dialogue window's replies are 81Ch-821h), and its id is none of the game's windows
         (3000-3013, 3020, 3024...) nor the kit panel's."""
         from dsloader import kitpages, weaponpages
-        rows = [weaponpages.PICK_FIRST + k for k in range(16)]
+        from dsloader import rollstore
+        rows = [weaponpages.PICK_FIRST + k for k in range(22)]
         self.assertTrue(all(0x834 <= i < 0xBB8 and i != kitpages.KIT_BACK for i in rows))
+        # (and clear of the kit pages' rows, 870h to 8A8h and so on, and STORE and RECALL: the 17th
+        # to 22nd slots at 870h-875h were the kit rows' buttons, and the window left them out)
+        self.assertFalse(set(rows) & set(range(kitpages.KIT_ROW, max(rollstore.STORE, rollstore.RECALL) + 1)))
         self.assertNotIn(weaponpages.PICKER, set(range(3000, 3014)) | {3020, 3024, kitpages.KIT_DISCIPLINES,
                                                                        kitpages.KIT_SPHERES})
-        # (six slots across, three rows, inside the 214 by 156 window and above its title)
+        # (six slots across, four rows, inside the 214 by 182 window and above its title)
         w = weaponpages
         left = (w.PICK_WIDTH - w.PICK_COLUMNS * w.PICK_PITCH + (w.PICK_PITCH - w.PICK_SLOT)) // 2
-        xs = [left + w.PICK_PITCH * (k % w.PICK_COLUMNS) for k in range(16)]
-        ys = [w.PICK_TOP + w.PICK_PITCH * (k // w.PICK_COLUMNS) for k in range(16)]
+        xs = [left + w.PICK_PITCH * (k % w.PICK_COLUMNS) for k in range(22)]
+        ys = [w.PICK_TOP + w.PICK_PITCH * (k // w.PICK_COLUMNS) for k in range(22)]
         self.assertGreaterEqual(min(xs), 4)
         self.assertLessEqual(max(xs) + w.PICK_SLOT, w.PICK_WIDTH - 4)
         self.assertLess(max(ys) + w.PICK_SLOT, w.PICK_TITLE_Y)
@@ -369,7 +373,7 @@ class FinishNewTests(unittest.TestCase):
         self.items = 0
         for patch in (mock.patch("dsloader.pickpocket.free_cell", lambda gd, it, m: 30),
                       mock.patch("dsloader.ring.Items", lambda gd: None),
-                      mock.patch("dsloader.restrict.allowed_kinds", lambda sheet, read: list(range(16))),
+                      mock.patch("dsloader.restrict.allowed_kinds", lambda sheet, read: list(range(22))),
                       mock.patch("dsloader.pickpocket.place", self.place)):
             patch.start()
             self.addCleanup(patch.stop)
@@ -837,6 +841,190 @@ class GrandMasteryTableTests(unittest.TestCase):
         staff = rows[sp.KINDS.index("staff sling")]
         self.assertEqual(dice(staff[1])[:2], game.STINK_DICE)
         self.assertEqual(dice(staff[3])[:2], (1, 4))
+
+
+class AttacksTableTests(unittest.TestCase):
+    """WEAPON-SPECS.md's attacks a round table: every cell the rules' (specialize.attacks, expert_attacks,
+    missile_attacks) on the games' own rate by level, and that rate's three steps read in both programs."""
+    LONG_SWORD, AXE, BOW, SLING, STAFF_SLING, CHATKCHA = 45, 22, 1, 64, 0, 48
+    LEVELS = ((1, 6), (7, 12), (13, 30))  # (the table's columns: Wake of the Ravager's levels end at 30th)
+    # Both games set the sheet's melee attacks a round (in halves: +2Ah, the sequel's +24h) in one routine, at
+    # creation and at each level gained (Shattered Lands' 875DFh, Wake of the Ravager's 952C5h): 2, and one
+    # more for a warrior's level above 0, above 6 and above 12, then the store. No step after 13th.
+    OWN_START, OWN_STEPS = bytes.fromhex("c746f60200"), bytes.fromhex(
+        "807efa00" "7e15" "ff46f6" "807efa06" "7e0c" "ff46f6" "807efa0c" "7e03" "ff46f6")
+    OWN_AT = {"Shattered Lands": 0x875FD, "Wake of the Ravager": 0x952E3}
+    OWN_STORE = {"Shattered Lands": bytes.fromhex("2688472a"), "Wake of the Ravager": bytes.fromhex("26884724")}
+
+    @staticmethod
+    def own(level):
+        """The games' own melee halves for a warrior of LEVEL (a non-warrior's level 0: 2)."""
+        return 2 + (level > 0) + (level > 6) + (level > 12)
+
+    @staticmethod
+    def text(halves):
+        return str(halves // 2) if halves % 2 == 0 else f"{halves}/2"
+
+    def table(self):
+        with open(os.path.join(os.path.dirname(__file__), "..", "WEAPON-SPECS.md"), encoding="utf-8") as f:
+            page = f.read()
+        block = page[page.index("## Attacks a round"):page.index("## Grand mastery's damage")]
+        sections, rows = {}, None
+        for line in block.splitlines():
+            cells = [c.strip() for c in line.strip("|").split("|")]
+            if not line.startswith("| ") or cells[0] == "With the weapon":
+                if cells[0] == "With the weapon":
+                    self.assertEqual(cells[1:], ["Level 1–6", "Level 7–12", "Level 13+"])
+                continue
+            if cells[0].startswith("**"):
+                rows = sections.setdefault(cells[0].strip("*"), {})
+                self.assertEqual(cells[1:], ["", "", ""])
+            else:
+                rows[cells[0]] = cells[1:]
+        return sections
+
+    def row(self, rows, starts):
+        found = [cells for label, cells in rows.items() if label.startswith(starts)]
+        self.assertEqual(len(found), 1, starts)
+        return found[0]
+
+    def melee(self, s, weapon, level):
+        skill = specialize.skill(s, weapon)
+        own = self.own(specialize.warrior_level(s) and level)
+        return specialize.expert_attacks(own, skill, s) if skill == specialize.EXPERT and own <= 2 \
+            else specialize.attacks(own, skill)
+
+    def cells(self, how, grand=False):
+        """A row's three cells: HOW(level)'s halves at both ends of each column's levels, which must agree
+        (GRAND: none before the fighter's 9th level, and the middle column from 9th)."""
+        out = []
+        for low, high in self.LEVELS:
+            if grand and high < specialize.GRAND_MASTERY:
+                out.append("—")
+                continue
+            low = max(low, specialize.GRAND_MASTERY) if grand else low
+            self.assertEqual(how(low), how(high), (low, high))
+            out.append(self.text(how(low)))
+        return out
+
+    def test_the_page(self):
+        sp = specialize
+        sections = self.table()
+        self.assertEqual(list(sections), ["In melee", "With a bow", "With darts",
+                                          "With a sling, javelin or chatkcha (not a thri-kreen's)",
+                                          "With a staff sling", "With a chatkcha, by a thri-kreen"])
+        kind = lambda t: sp.spec_kind_of(t)
+        fighter = lambda t: (lambda lv: sheet((kind(t),), levels=(lv, 0, 0)))                     # its one kind
+        gladiator = lambda t: (lambda lv: sheet((kind(t),), classes=(10, 0, 0), levels=(lv, 0, 0)))
+        ranger = lambda t: (lambda lv: sheet((kind(t),), classes=(13, 0, 0), levels=(lv, 0, 0)))
+        cleric = lambda lv: sheet((), classes=(1, 0, 0), levels=(lv, 0, 0))
+        missiles = {"With a bow": ((self.BOW, 4, False),), "With darts": ((game.DARTS_TYPE, 4, False),),
+                    "With a sling, javelin or chatkcha (not a thri-kreen's)":
+                        ((self.SLING, 2, False), (self.CHATKCHA, 2, False), (game.JAVELIN_TYPE, 2, False)),
+                    "With a staff sling": ((self.STAFF_SLING, 2, False),),
+                    "With a chatkcha, by a thri-kreen": ((self.CHATKCHA, 2, True),)}
+        from dsloader import kits
+
+        def kreened(s, yes):  # (a thri-kreen's sheet; its own throw more: game.py's, DSCLOG's OWN_THROWS)
+            if not yes:
+                return s
+            s = bytearray(s)
+            s[game.SHEET_RACE] = game.THRI_KREEN
+            return bytes(s)
+        # melee: the long sword chosen, the axe not
+        rows = sections["In melee"]
+        self.assertEqual(self.row(rows, "anyone who isn't a warrior"),
+                         self.cells(lambda lv: self.melee(cleric(lv), self.LONG_SWORD, lv)))
+        self.assertEqual(self.row(rows, "a warrior, a weapon spec it hasn't chosen"),
+                         self.cells(lambda lv: self.melee(fighter(self.LONG_SWORD)(lv), self.AXE, lv)))
+        for who in (gladiator, ranger):  # (specialized at every level; a ranger's expertise)
+            self.assertEqual(self.row(rows, "a chosen weapon spec"),
+                             self.cells(lambda lv: self.melee(who(self.LONG_SWORD)(lv), self.LONG_SWORD, lv)))
+        self.assertEqual(self.melee(fighter(self.LONG_SWORD)(8), self.LONG_SWORD, 8),  # (mastery, 5th to 8th)
+                         self.melee(gladiator(self.LONG_SWORD)(8), self.LONG_SWORD, 8))
+        self.assertEqual(self.row(rows, "grand mastery"), self.cells(
+            lambda lv: self.melee(fighter(self.LONG_SWORD)(lv), self.LONG_SWORD, lv), grand=True))
+        # the missile weapons: each of a section's at the row's rate
+        for section, weapons in missiles.items():
+            rows = sections[section]
+            for t, own, kreen in weapons:
+                shot = lambda who, lv: sp.missile_attacks(own, sp.skill(kreened(who, kreen), t), t,
+                                                          kreened(who, kreen)) + kits.OWN_THROWS_MORE * kreen
+                with self.subTest(section=section, weapon=t):
+                    self.assertEqual(self.row(rows, "anyone who isn't a warrior"),
+                                     self.cells(lambda lv: shot(cleric(lv), lv)))
+                    self.assertEqual(self.row(rows, "a warrior, a weapon spec it hasn't chosen"),
+                                     self.cells(lambda lv: shot(fighter(self.LONG_SWORD)(lv), lv)))
+                    for who in (gladiator, ranger):
+                        self.assertEqual(self.row(rows, "a chosen weapon spec"),
+                                         self.cells(lambda lv: shot(who(t)(lv), lv)))
+                    self.assertEqual(self.row(rows, "grand mastery"),
+                                     self.cells(lambda lv: shot(fighter(t)(lv), lv), grand=True))
+        # every ranger's bow, chosen or not (the bow section's row says so)
+        self.assertEqual(self.row(sections["With a bow"], "a chosen weapon spec"), self.cells(
+            lambda lv: sp.missile_attacks(4, sp.skill(ranger(self.LONG_SWORD)(lv), self.BOW), self.BOW,
+                                          ranger(self.LONG_SWORD)(lv))))
+
+    def test_the_kits_rows(self):
+        """The Battle Mage's, Crusader's and Mind Warrior's rows: expertise by the kit's class's level with the
+        chosen weapon spec, the game's rate with any other weapon; a thri-kreen Mind Warrior's chatkcha by its
+        warrior level (a ranger's here), a specialist's first rate with none."""
+        sp = specialize
+        sections = self.table()
+        old = game.RULES_IN_FORCE
+        try:
+            game.RULES_IN_FORCE = game.RULE_KITS | game.RULE_SPECIALIZE
+            for cls, kit in ((11, 2), (1, 3), (12, 2)):  # (Battle Mage, Crusader, Mind Warrior: test_dsclog's)
+                def kitted(lv, chosen=self.LONG_SWORD, cls=cls, kit=kit):
+                    s = bytearray(sheet((sp.spec_kind_of(chosen),), classes=(cls, 0, 0), levels=(lv, 0, 0)))
+                    s[0x43] = kit
+                    return bytes(s)
+                with self.subTest(cls=cls):
+                    rows = sections["In melee"]
+                    self.assertEqual(sp.skill(kitted(3), self.LONG_SWORD), sp.EXPERT)
+                    self.assertEqual(self.row(rows, "a Battle Mage, Crusader or Mind Warrior, its chosen"),
+                                     self.cells(lambda lv: self.melee(kitted(lv), self.LONG_SWORD, lv)))
+                    self.assertEqual(self.row(rows, "a Battle Mage, Crusader or Mind Warrior, any other"),
+                                     self.cells(lambda lv: self.melee(kitted(lv), self.AXE, lv)))
+                    for section, t, own in (("With a bow", self.BOW, 4),
+                                            ("With a sling, javelin or chatkcha (not a thri-kreen's)", self.SLING, 2)):
+                        self.assertIn("a Battle Mage, Crusader or Mind Warrior too", "".join(sections[section]))
+                        self.assertEqual(self.row(sections[section], "anyone who isn't a warrior"), self.cells(
+                            lambda lv: sp.missile_attacks(own, sp.skill(kitted(lv), t), t, kitted(lv))))
+
+            def kreen(lv, ranger):
+                s = bytearray(sheet((sp.spec_kind_of(self.CHATKCHA),), classes=(12, 13 if ranger else 0, 0),
+                                    levels=(lv, lv if ranger else 0, 0)))
+                s[game.SHEET_RACE], s[0x43] = game.THRI_KREEN, 2
+                return bytes(s)
+            from dsloader import kits
+            throw = lambda s: sp.missile_attacks(2, sp.skill(s, self.CHATKCHA), self.CHATKCHA, s) + kits.OWN_THROWS_MORE
+            row = self.row(sections["With a chatkcha, by a thri-kreen"], "a thri-kreen Mind Warrior")
+            self.assertEqual(sp.skill(kreen(3, False), self.CHATKCHA), sp.EXPERT)
+            self.assertEqual(row, self.cells(lambda lv: throw(kreen(lv, True))))
+            self.assertEqual([self.text(throw(kreen(lv, False))) for lv in (1, 7, 13, 30)], [row[0]] * 4)
+        finally:
+            game.RULES_IN_FORCE = old
+
+    def test_the_games_own_steps(self):
+        """Both programs' routine for the sheet's attacks byte: it starts at 2, steps at a level above 0, 6
+        and 12, and stores the byte: OWN's three steps, the last at 13th. Skipped without the games' files
+        (DSUN_EXE, DSUN_WOTR)."""
+        exes = {"Shattered Lands": os.environ.get("DSUN_EXE") or "/tmp/playtest/inst/DSUN.EXE",
+                "Wake of the Ravager": os.path.join(os.environ.get("DSUN_WOTR") or "/tmp/playtest/rav", "DSUN.EXE")}
+        self.assertEqual([self.own(lv) for lv in (0, 1, 6, 7, 12, 13, 30)], [2, 3, 3, 4, 4, 5, 5])
+        for name, path in exes.items():
+            if not os.path.isfile(path):
+                self.skipTest(f"needs {name}'s DSUN.EXE")
+            with open(path, "rb") as f:
+                exe = f.read()
+            at = self.OWN_AT[name]
+            with self.subTest(game=name):
+                self.assertEqual(exe[at:at + len(self.OWN_STEPS)], self.OWN_STEPS)
+                self.assertEqual(exe[at - 0x14:at - 0x14 + len(self.OWN_START)], self.OWN_START)
+                self.assertEqual(exe[at + 0x29:at + 0x29 + 4], self.OWN_STORE[name])
+                # the one store of that byte from a register in the program: no other routine works it out
+                self.assertEqual(exe.count(self.OWN_STORE[name]), 1)
 
 
 if __name__ == "__main__":

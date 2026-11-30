@@ -44,8 +44,13 @@ class Marks(Figures):
         self.mu.mem_write(TSR * 16 + hdr - squares.PSP_BYTES + squares.SQ_MAP_PSP, bytes(bits))  # (DSCLOG's PSP)
 
 
-def expected(marked, clip=(0, 0, 319, 199)):
-    """The floor with each marked square's cross lightened PASSES times (as far as LIGHT goes)."""
+def red(c):
+    return 0 if c % 17 == 0 else (c * 5 + 1) & 0xFF  # (the scene's RED)
+
+
+def expected(marked, clip=(0, 0, 319, 199), threatened=()):
+    """The floor with each marked square's cross lightened PASSES times (as far as LIGHT goes), those
+    THREATENED reddened twice (as far as RED goes)."""
     x0, y0, x1, y1 = clip
     out = bytearray(floor(x, y) for y in range(200) for x in range(320))
     for col, row in marked:
@@ -53,6 +58,12 @@ def expected(marked, clip=(0, 0, 319, 199)):
             x, y = col * 16 + 8 - CAM[0] + dx, row * 16 + 8 - CAM[1] + dy
             if x0 <= x <= x1 and y0 <= y <= y1:
                 c = out[y * 320 + x]
+                if (col, row) in threatened:
+                    for _ in range(2):
+                        if red(c):
+                            c = red(c)
+                    out[y * 320 + x] = c
+                    continue
                 table = light if light(c) else dark  # (no lighter colour at the first look: darkened)
                 for _ in range(PASSES):
                     if not table(c):
@@ -116,6 +127,25 @@ class SquaresDrawingTests(unittest.TestCase):
         empty = Marks([]).floor(3, 300, 190, 320, 199, *CAM)
         self.assertLess(small - empty, 45 * len(MARKED))  # (the rows' tests and a square's: no cross's pixels)
         self.assertGreater(whole - small, 3000)
+
+    def test_threatened_squares_red(self):
+        """The squares SQ_AOO marks too (the Loader's threatened squares, aoo.py; SQ_MAP's bits, its origin
+        left out, in the tail at the header's +208) reddened twice through RED, the others as ever."""
+        from dsloader import aoo
+        threatened = MARKED[:3] + [(C0 - 1, R0 + 6)]
+        scene = Marks(MARKED)
+        bits = bytearray(squares.MAP_BYTES - 2)
+        for col, row in threatened:
+            bit = (row - ORIGIN[1]) * squares.SIDE + col - ORIGIN[0]
+            bits[bit // 8] |= 1 << bit % 8
+        hdr = scene.sym["hdr"]
+        tail = struct.unpack_from("<H", scene.image, 1836)[0]
+        self.assertEqual(aoo.TSR_SQ_AOO_OFF, 208)
+        off = struct.unpack_from("<H", scene.image, hdr + aoo.TSR_SQ_AOO_OFF)[0]
+        scene.mu.mem_write((TSR + tail) * 16 + off, bytes(bits))
+        scene.floor(3, *CAM)
+        self.assertEqual(scene.screen(), expected(MARKED, threatened=threatened))
+        self.assertNotEqual(scene.screen(), expected(MARKED))
 
     def test_off(self):
         """SQUARES_ON 0: nothing drawn, whatever the bitmap holds."""
