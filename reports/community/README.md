@@ -107,7 +107,10 @@ noted first, the free cures at a rest. The bug itself, the Poisoned killed by wh
 those cures, is our own find (seen in DOSBox, 2026-11-09), so it stays.
 
 **How it would go:** a short plain issue on their repository that says what the note is and links it,
-with nothing pasted. A text for it:
+with nothing pasted. Their rule against other projects' material may well cover ours too: our
+reading of the program is reverse engineering as much as anyone's. So the issue asks first and puts
+nothing on their pages, and every claim in the note has a file offset they can read for themselves.
+A text for it:
 
 > **Notes on `docs/ORIGINAL_BUGS.md` from a mod of the original: reach, places and nine more bugs**
 >
