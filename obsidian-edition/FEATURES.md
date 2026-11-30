@@ -487,10 +487,11 @@ against any foe; the round's other swings are plain. The wounds last to the end 
 (nothing is kept on a character's sheet or in a save).
 
 ```
-Gerakis attacks Templar with Bone Gythka (2d4): d20 = 17, needs 11+ (50%), hits AC -3, target AC 3 -> HIT
-    THAC0 14, +3 STR, -1 bone, +2 specialized, -4 piercing attack = 14
-  Gerakis hits Templar for 11: 2d4 = [4, 3] +2 specialized +2 STR 18
-    Gerakis's gythka pierces Templar: AC 4 till the fight ends (1 wound)
+Lex attacks Arena Guard with Bone Gythka (2d4): d20 = 18, needs 16+ (25%), hits AC 2, target AC 4 -> HIT
+    THAC0 18, +3 STR, -1 bone, -4 piercing attack = 20
+  Lex hits Arena Guard for 12: 2d4 = [1 + 4] -1 bone +8 STR 20
+    Lex's gythka pierces Arena Guard: AC 5 till the fight ends (1 wound)
+  Arena Guard now 18/30 HP (-12)
 ```
 
 Rules: [the gythka](PLAYER-GUIDE.md#gythka). How it works:

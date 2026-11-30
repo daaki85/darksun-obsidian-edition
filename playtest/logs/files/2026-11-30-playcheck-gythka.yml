@@ -1,4 +1,4 @@
-# TEMPORARY (removed before PR #475 merges): a play check of the gythka's piercing attack in DOSBox on the
+# A KEPT COPY of the temporary workflow that played the gythka on a runner (PR #475; it ran from .github/workflows/ and was removed before the merge). A play check in DOSBox on the
 # runner, Shattered Lands' fountain-user ambush with Lex's short sword made a plain gythka. Only the dice log's
 # own lines go to the log; nothing unpacked from the games goes into an artifact (this repository is public).
 name: Gythka play check (temporary)

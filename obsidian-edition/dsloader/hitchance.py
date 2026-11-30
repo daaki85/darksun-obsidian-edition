@@ -22,6 +22,9 @@ attack set (58019h) reads, in the order it does.
   (DSCLOG's MISSILE_REAR), a hidden thief's first attack always is (its backstab by the game's
   conditions, DSCLOG's PROBE_STEALTH), and a Girdle of Back Defense takes both back. A hidden
   one's later swings in the round are judged as anyone's (DSCLOG's REAR_FRESH, #116).
+- The gythka's piercing attack (DSCLOG's PIERCE_SWING, with Weapon traits): the round's first melee
+  swing with a gythka 4 worse (PIERCING), and the target's wounds from earlier piercing hits (WOUNDS)
+  making its AC worse, never past 10.
 - A 20 always hits and a 1 always misses (dicelog.hit_chance); a held target is hit whatever the
   roll (AD&D's held target, RULE_HELD, always on).
 """
@@ -35,6 +38,7 @@ WAIST_SLOT = game.EQUIP_SLOTS.index("waist")
 THIEF_FLAG = 0x400  # (the sheet's class flags, +12h: a thief)
 STAB_WEIGHT = 40  # (a backstab's weapon weighs this or less: the type's word +4)
 BLUR, BACKSTAB = 55, 2
+GYTHKA_KIND = specialize.KINDS.index("gythka")
 # the game's eight directions (its routine 96C:009Bh, 0EB5Bh: the table at 3779:0000h), by the
 # signs of the squares' difference (x, y): 0 north, then clockwise; a target faces its attacker,
 # and one in the opposite direction is behind it
@@ -91,18 +95,30 @@ def _on(effects, combatant: int, effect: int) -> bool:
     return any(e.owner == combatant and e.id == effect for e in effects)
 
 
-def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 0) -> List[Swing]:
+PIERCE_TO_HIT, PIERCE_AC_MOST = 4, 10  # (DSCLOG's: the piercing swing's -4, the wounds' worst AC)
+
+
+def pierced_ac(ac: int, wounds: int) -> int:
+    """AC with WOUNDS from the gythka's piercing hits added, no worse than PIERCE_AC_MOST (an AC
+    already past it kept): DSCLOG's PIERCE_SWING."""
+    return ac + max(0, min(wounds, PIERCE_AC_MOST - ac))
+
+
+def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 0, wounds: int = 0,
+            piercing: bool = False) -> List[Swing]:
     """What combatant ATTACKER (a party member) needs to hit combatant TARGET with each weapon it
     would swing, as things stand, with the rules always on (game.RULES_ALWAYS: Thieves as in AD&D,
     the held target). HIDDEN the attacker hidden in shadows (its next attack from behind), AC_GAP what the game's AC for the target was above
-    GameData.attack_ac's the last time it was attacked (0 for one not attacked yet). [] when
-    either isn't a creature."""
+    GameData.attack_ac's the last time it was attacked (0 for one not attacked yet), WOUNDS the
+    target's from the gythka's piercing hits this fight, PIERCING the Weapon traits rule on (the
+    round's first gythka swing 4 worse). [] when either isn't a creature."""
     me, it = gd.combatant_creature(attacker), gd.combatant_creature(target)
     if me is None or it is None:
         return []
     front, back = gd.attack_ac(it, me, False), gd.attack_ac(it, me, True)
     if front is None or back is None:
         return []
+    front, back = pierced_ac(front + ac_gap, wounds) - ac_gap, pierced_ac(back + ac_gap, wounds) - ac_gap
     effects = gd.effects()
     far = squares(gd, attacker, target)
     near = far <= 1
@@ -125,6 +141,8 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
         if not missile and h.type >= 0 and specialize.kind_of(h.type) in worldgear.SWORD_KINDS \
                 and gd.wears_type(it, game.URNST_GIRDLE_TYPE, WAIST_SLOT):
             thac0 += worldgear.URNST_AC
+        if piercing and not missile and not n and h.type >= 0 and specialize.kind_of(h.type) == GYTHKA_KIND:
+            thac0 += PIERCE_TO_HIT  # (the round's first swing: DSCLOG's PIERCE_SWING)
         # a backstab by the game's conditions (58314h: a thief, in melee, the weapon's weight) and
         # DSCLOG's (THIEF_REAR: not in heavy armour; KIT_REAR: not a Military Scout; STAB_FIRST:
         # Thieves as in AD&D, always on, only the round's first attack)

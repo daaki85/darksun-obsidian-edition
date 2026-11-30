@@ -570,6 +570,7 @@ def _new_fight(log) -> None:
     worked out for one in an earlier fight isn't this one's (the party's stay theirs)."""
     log._round = 0
     log._recent_damage.clear()  # (an earlier fight's rolls named this one's damage: "from Shocking Grasp")
+    getattr(log, "pierced", {}).clear()  # (the gythka's wounds last the fight: DSCLOG's PC_WHO, cleared)
     for remembered in (log.last_ac, log.ac_detail, getattr(log, "ac_gap", {})):
         for index in [i for i in remembered if i >= game.PARTY_SIZE]:
             del remembered[index]
@@ -650,6 +651,7 @@ class DiceLog:
         self._large = sizes.Large()
         self.hit_chance = True  # what the d20 must show to hit the chosen enemy (hitchance.py)
         self.ac_gap: Dict[int, int] = {}  # creature index -> the game's AC for it less attack_ac's, when last attacked
+        self.pierced: Dict[int, int] = {}  # combatant -> its wounds from the gythka's piercing hits this fight (MANUAL_PIERCE)
         self._chance_seen: Tuple[Optional[tuple], float, str] = (None, 0.0, "")  # (the header's, kept a moment)
         self.show_usable = True  # Alt held on the map marks what can be used (usable.py)
         self._usable = usable.Usable()
@@ -1202,7 +1204,8 @@ class DiceLog:
                 if attacker < game.PARTY_SIZE else 0
             index = self.game.combatant_creature(target)
             gap = self.ac_gap.get(index, 0) if index is not None and self.monster_ac(index) is not None else 0
-            return hitchance.predict(self.game, attacker, target, bool(hidden), gap)
+            return hitchance.predict(self.game, attacker, target, bool(hidden), gap, self.pierced.get(target, 0),
+                                     bool(self.game.rules & game.RULE_WEAPON_TRAITS))
         except (struct.error, IndexError, ValueError):
             return []
 
@@ -3410,6 +3413,8 @@ class DiceLog:
             did = {1: "shoots in", 2: "fights bare-handed in"}.get(c, "walks out of")
             return [f"{name} {did} {self._name(a)}'s reach: an attack of opportunity ({more} this round)"]
         if e.raw == MANUAL_PIERCE:
+            if who is not None and b is not None:
+                self.pierced[who] = b  # (for the chance to hit: hitchance.predict's WOUNDS)
             wounds = f"{b} wound{'s' if b != 1 else ''}"
             return [f"    {self._name(a)}'s gythka pierces {name}: AC {c} till the fight ends ({wounds})"]
         if e.raw == MANUAL_SECOND:
