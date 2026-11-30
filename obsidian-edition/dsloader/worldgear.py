@@ -240,7 +240,7 @@ WARDENS_PLATE = (
 # each limb. Worn by the champions' Tohr-kreen (champions.py; the user's, 2026-11-30)
 CHITINWARD_CHEST, CHITINWARD_ARMS, CHITINWARD_LEGS = 0x17A, 0x17B, 0x17C
 NAMES.update({CHITINWARD_CHEST: b"Chitinward", CHITINWARD_ARMS: b"Chitinward Arms", CHITINWARD_LEGS: b"Chitinward Legs"})
-CHITINWARD_PICTURES = (2740, 2742, 2744)  # (icons.ICONS' objects: the bone scale pieces' in chitin green)
+CHITINWARD_PICTURES = (2740, 2742, 2744)  # (icons.ICONS' objects: the drawn shell pieces)
 CHITINWARD_VALUES = (10000, 6000, 6000)
 CHITINWARD = tuple(armour(kind, name, 0x10000 - picture, value)
                    for kind, name, picture, value in zip(game.KREEN_TYPES, (CHITINWARD_CHEST, CHITINWARD_ARMS, CHITINWARD_LEGS),
