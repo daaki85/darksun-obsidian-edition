@@ -2085,6 +2085,7 @@ class ManualGroup3Tests(unittest.TestCase):
         self.assertEqual(rest(dicelog.REST_CAST, 0, 1, 71, 1, 2, 0),
                          [f"At rest: Dag casts {log.game.spell_name(71)} on Daaki (1st-level slots: 2 left)"])
         self.assertTrue(rest(dicelog.REST_CAST, 2, 1, 151, 0, 7, 0)[0].endswith(" on Daaki (7 PSP left)"))
+        self.assertEqual(log._spell_name, log.game.spell_name(151))  # (its healing named Cell Adjustment, not the cure before it)
         self.assertEqual(rest(dicelog.REST_HEAL, 0, 30, 2, 35, 40, 16),
                          ["Dag rests 8 hours: +3, +2 (CON 16) = +5, now 35/40 HP"])
         self.assertEqual(rest(dicelog.REST_HEAL, 0, 38, 2, 40, 40, 16),

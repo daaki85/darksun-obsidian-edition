@@ -10188,10 +10188,11 @@ rs_frame dw 0, 0, 0, 0, 0, 0
 ; (8CA82h; 5 bytes), before its fight test and its slots' refill. With the rule, mode 0 and no fight
 ; (PP_FIGHTING, the fight's state; not DS:13FAh, PARTY_APART, set on the map too once the party is spread):
 ; RP_PASS in a frame the overlay manager can fix up (the casts load the spells' overlay over the rest's). Each member's priest level: the best level of its cleric, druid or class-19 classes
-; (the sheet's +1Bh..+1Dh, levels +1Eh..), 0 if it can't cast (RP_ABLE: status, creature +14h, Okay or
+; (the sheet's +1Bh..+1Dh, levels +1Eh..), or its casting level as a ranger where that is more (RP_PRIEST's
+; AH: a ranger's cures are cast at a rest too), 0 if it can't cast (RP_ABLE: status, creature +14h, Okay or
 ; New; not Feebleminded 37, Can't Cast 68 or Paralyzed 69). Then Neutralize Poison (178) on the
 ; Poisoned (71), Cure Blindness (146) on the Blind (10), Cure Disease (148) on the Diseased (27) only
-; with no priest of FREE_CURES (5) or more (the rest's own pass casts it free then), then the wounds:
+; with no cleric or druid of FREE_CURES (5) or more (the rest's own pass casts it free then), then the wounds:
 ; the member (status Okay to Out Cold) with the most hit points missing after the night's natural
 ; healing (REST_HP's), the biggest cure (Cure Light 117, Serious 170, Critical 194, Heal 210: for 4,
 ; 10, 16 and 30 or more missing) of no more than that someone can cast, else the smallest, at most
@@ -10245,10 +10246,13 @@ rp_pass:
         call rp_able
         jnz .next
         call rp_priest
-        mov [cs:rp_level + si], al
-        cmp al, [cs:rp_best]
-        jbe .next
+        cmp al, [cs:rp_best]            ; (the rest's own free cures go by a cleric's or druid's level)
+        jbe .mine
         mov [cs:rp_best], al
+.mine:  cmp al, ah                      ; (a ranger's casting level where that is more)
+        jae .set
+        mov al, ah
+.set:   mov [cs:rp_level + si], al
 .next:  inc si
         cmp si, RP_MEMBERS
         jb .level
@@ -10324,10 +10328,14 @@ rp_able:
         pop bx
         pop ax
         ret
-; RP_PRIEST: AL member SI's priest level (its best cleric's, druid's or class 19's level). Others kept.
+; RP_PRIEST: AL member SI's priest level (its best cleric's, druid's or class 19's level), AH its casting
+; level as a ranger, 0 for none, so that a ranger casts its cures at a rest too (SL's RP_RANGER): its
+; ranger class's level (13-16; not a human's earlier class while it sleeps, KIT_AWAKE) less 7, a Seeker's
+; 5, a Justifier's 9 (RANGER_DROP), no more than RANGER_MOST's. Others kept.
 rp_priest:
         push bx
         push cx
+        push dx
         push di
         push es
         call rp_creature
@@ -10337,24 +10345,47 @@ rp_priest:
         les bx, [SHEETS_PTR]
         pop di
         add bx, di
-        xor al, al
+        xor dx, dx                      ; (DL the priest's, DH the ranger's)
         xor di, di
-.class: mov cl, [es:bx + di + 0x1B]
-        cmp cl, 0
-        je .next
-        cmp cl, 8
-        jbe .priest
+.class: mov cl, [es:bx + di + SH_CLASSES]
+        mov al, [es:bx + di + SH_LEVELS]
         cmp cl, 19
-        jne .next
+        je .priest
+        cmp cl, 8
+        ja .ranger
+        or cl, cl
+        jz .next
 .priest:
-        cmp al, [es:bx + di + 0x1E]
+        cmp dl, al
         jae .next
-        mov al, [es:bx + di + 0x1E]
+        mov dl, al
+        jmp .next
+.ranger:
+        sub cl, RANGER_FIRST
+        cmp cl, 3
+        ja .next                        ; (not a ranger)
+        cmp byte [es:bx + SH_RACE], CU_HUMAN
+        jne .drop
+        call kit_awake
+        jc .next
+.drop:  push bx
+        add bx, di
+        call ranger_drop                ; (CL: ES:BX the sheet + the class's place)
+        pop bx
+        mov ah, 0
+        sub al, cl
+        jc .next
+        call ranger_most
+        cmp dh, al
+        jae .next
+        mov dh, al
 .next:  inc di
         cmp di, 3
         jb .class
+        mov ax, dx
         pop es
         pop di
+        pop dx
         pop cx
         pop bx
         ret
