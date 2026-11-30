@@ -102,6 +102,11 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(launch.found_recompiled_program(mod), beside)
             self.assertEqual(launch.recompiled_command(program, game),
                              [program, "--game", game, "--cd", launch.DOS_DIR])
+            # the GUS patches go to the program as DS_GUS_PATCHES, only when they are there
+            self.assertNotIn("DS_GUS_PATCHES", launch.recompiled_env({launch.GUS_SETTING: os.path.join(d, "gone")}))
+            self.assertEqual(launch.recompiled_env({launch.GUS_SETTING: d})["DS_GUS_PATCHES"], d)
+            self.assertIn("GUS patches aren't there", launch.gus_line({launch.GUS_SETTING: os.path.join(d, "gone")}))
+            self.assertIn("No GUS patches", launch.gus_line({}))
             saved = launch.SETTINGS
             try:
                 launch.SETTINGS = os.path.join(d, "settings.json")

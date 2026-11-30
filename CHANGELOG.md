@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: Gravis UltraSound patches for Dark Sun Recompiled** (branch `claude/gus-patches-option`; the user's go,
+2026-11-30, for darksun-recompiled issue #1). The Options tab's Picture and music section has **GUS patches (Dark Sun
+Recompiled only)**: a folder of GUS patches (Gravis's `ULTRASND\MIDI`) or a TiMidity `.cfg` (freepats, eawpats),
+remembered as `gus_patches` and given to the recompiled program as `DS_GUS_PATCHES` (`launch.recompiled_env`), which
+then plays Shattered Lands' GUS music from them (darksun-recompiled #42). DOSBox and DOSBox-X are not given it.
+**Docs**: FEATURES (Picture and music), DEVELOPMENT-SCREENS.
+
 **Fixed: five of the sequel's weapons usable by Shattered Lands' classes** (branch `claude/magic-weapons-by-class`;
 the user's ask, 2026-11-30, "fix them first"). Bloodletter, the Promere Hammer, Jasmine, the Crystal Sword and the
 wooden long sword (Agafari Sage) kept SSI's class lists: now Shattered Lands' metal long sword's, metal mace's and

@@ -168,6 +168,44 @@ def recompiled_command(program: str, game_dir: str) -> List[str]:
     return [program, "--game", game_dir, "--cd", DOS_DIR]
 
 
+# Dark Sun Recompiled's Gravis UltraSound music: the player's GUS patches, a folder (Gravis's
+# ULTRASND\MIDI, read by the game's own UltraMID map) or a TiMidity .cfg (eawpats, freepats). The
+# program takes it as DS_GUS_PATCHES (its dsun.ini's guspatches= otherwise) and plays Shattered
+# Lands' GUS music from them; nothing of Gravis's comes with either program.
+GUS_SETTING = "gus_patches"
+
+
+def gus_patches(settings: dict) -> Optional[str]:
+    """The GUS patches the settings name (a folder or a .cfg file), if they are there; None
+    otherwise."""
+    path = settings.get(GUS_SETTING)
+    return path if isinstance(path, str) and path and os.path.exists(path) else None
+
+
+def recompiled_env(settings: dict) -> Dict[str, str]:
+    """The recompiled program's environment: the Loader's, with the GUS patches the settings name
+    (DS_GUS_PATCHES); with none, the program's own dsun.ini decides."""
+    env = dict(os.environ)
+    path = gus_patches(settings)
+    if path:
+        env["DS_GUS_PATCHES"] = path
+    return env
+
+
+def gus_line(settings: dict) -> str:
+    """What Dark Sun Recompiled plays Shattered Lands' music with, for the Options tab."""
+    path = gus_patches(settings)
+    if path:
+        return (f"With Dark Sun Recompiled the music plays as on a Gravis UltraSound, from the patches in "
+                f"{path}. In DOSBox this changes nothing.")
+    named = settings.get(GUS_SETTING)
+    if isinstance(named, str) and named:
+        return f"The GUS patches aren't there any more ({named})."
+    return ("No GUS patches chosen: Dark Sun Recompiled plays the FM music (or the MT-32's, with its ROMs in its "
+            "dsun.ini). Gravis's own MIDI folder, or a patch set with a TiMidity .cfg such as freepats or "
+            "eawpats, gives the UltraSound's music.")
+
+
 def drives() -> Iterator[str]:
     """Windows' drives from C: on, each looked at only when the one before has been searched: an
     empty floppy drive or a sleeping network drive can take seconds to answer (A: and B:, the
@@ -1535,7 +1573,8 @@ def _launch(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optional[s
         if problem:
             raise LaunchError(f"The recompiled program runs the game with the helper, which needs the patched game ({problem}).")
         _clear_end_files()
-        proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)))
+        proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)),
+                                env=recompiled_env(settings))
         STARTED = program
         return proc, None
     STARTED = None

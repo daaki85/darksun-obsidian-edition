@@ -2074,6 +2074,12 @@ instead, which found no PulseAudio here and left the game silent (the experiment
 playtest/logs/2026-11-21-dosbox-x-unchecked.md). The Loader writes `synth`. MT-32 (`mididevice=mt32`, which needs the Roland ROMs) is not
 written for any setting.
 
+*The GUS patches* (`gus_patches`, `launch.GUS_SETTING`): a folder or a TiMidity `.cfg` file, for
+Dark Sun Recompiled only. When it is there, `launch.recompiled_env` starts the program with it as
+`DS_GUS_PATCHES` (darksun-recompiled's `runtime/gus.c`: a stand-in for Gravis's UltraMID behind
+the game's own GUS music driver, playing from those patches); with none the program's own
+`dsun.ini` (`guspatches=`) decides. DOSBox and DOSBox-X are not given it.
+
 **Windows and macOS.** On Windows the game started under DOSBox-X with its music (2026-11-27), and the
 owner has since played both games there: Shattered Lands under the one that comes with the mod
 (2026-11-29: "Dosbox-x works fine with Shattered Lands"), and Wake of the Ravager, where the wheel that
