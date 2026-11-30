@@ -1184,6 +1184,23 @@ class GameFileTests(unittest.TestCase):
         self.assertTrue(any(c == 0x16 and repr(net) in repr(a) for c, a in ops))  # (the net made)
         self.assertEqual(fixed[0x4EA], 0x64)  # (the jump to it, where the cloak's hand-over was)
 
+    def test_portal_view(self):
+        """The Templar building's cabinet portal (GPL 300) sets the region's sector and whole-map view limits
+        before it moves the party to the meeting room, then goes back to unfreeze the view."""
+        own = gff.read_gff(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        from dsloader import gpl as gplmod, scriptfixes
+        _, types = gplmod.load_scripts(open(os.path.join(WOTR, ravager.SCRIPT_FILE), "rb").read())
+        code = own[("GPL ", 300)]
+        fixed = scriptfixes.repaired(300, code, [r for r in ravscripts.SCRIPT_DETOURS if r.script == 300],
+                                     ravscripts.SEQUEL_LONGEST)
+        ops = [(o.code, o.args) for o in gplmod.decode(fixed, types) if o.at > len(code)]
+        region = ("var", 137, 40)
+        self.assertEqual([c for c, _ in ops if c != 0x31], [0x22, 0x22, 0x5E, 0x64])
+        self.assertIn((0x22, [("n", 34), region, ("n", 0), ("n", 0)]), ops)
+        self.assertIn((0x22, [("n", 33), region, ("n", 0), ("n", 128098)]), ops)
+        self.assertEqual(ops[-1], (0x64, [("n", 0x41C)]))  # (back to the view's unfreeze)
+        self.assertEqual(fixed[0x411], 0x64)
+
     def test_walkthrough_program_fixes(self):
         """The damage routine's halving branches as Shattered Lands' does (jnz: a spell all of the kinds
         guarded against), and the pop-up's discipline of a power takes power 0 as the program's other copy

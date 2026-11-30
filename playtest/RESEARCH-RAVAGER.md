@@ -335,6 +335,10 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   **Loading**: the title menu's LOAD SAVED GAME (159,110), the slot, LOAD (252,47): `ravload.sh NAME`
   (`saves/ravager-after-ambush`, the opening won). Escape with nothing up brings EXIT GAME? (QUIT /
   CANCEL at 145,116): a second Escape after closing a screen does it.
+  **Each save slot keeps its own view limits** (CHARSAVE.GFF's `GREQ` N, 9 bytes: x0, y0, x1, y1 in pixels;
+  DS:14D7h in play, set by the scripts' request 33), so a save copied into another slot can load with another
+  view (`ravload.sh` copies into SAVE01 with the save's own CHARSAVE). A slot whose LOAD button stays grey loads
+  with Return (2026-11-30, logs/2026-11-30-ravager-kalaobuta-reload.md).
 - **Walking**: the **arrow keys** (not the keypad's) walk the leader a step (16 px) a press and the view
   follows; clicks with the arrow walk too but only on screen, and are barred near its edges or on
   walls. Out of a fight only the leader is on the map (its object, 2 for Thy'rokh as leader); world
