@@ -129,6 +129,18 @@ class NightPassTests(unittest.TestCase):
                 self.assertEqual(now, tab[was] if inside else was, (x, y))
         self.assertTrue(fl & 0x200)  # (interrupts on again, as the caller had them)
 
+    def test_clip_preserves_pixels_sharing_a_vga_byte_with_the_map(self):
+        s = self.scene()
+        # One row between two UI edges. Both edges share a planar byte with the map.
+        for field, value in ((0x404, 17), (0x604, 20), (0x804, 78), (0xA04, 20)):
+            s.mu.mem_write(drawing.PAGES + 8 + field, struct.pack("<H", value))
+        before = s.screen()
+        expected = bytearray(before)
+        start, end = 20 * 320 + 17, 20 * 320 + 79
+        expected[start:end] = before[start:end].translate(table())
+        self.run_site(s, 4)
+        self.assertEqual(s.screen()[20 * 320:21 * 320], bytes(expected[20 * 320:21 * 320]))
+
     def test_whole_screen(self):
         s = self.scene()
         before = s.screen()
@@ -228,6 +240,25 @@ class LoaderTests(unittest.TestCase):
             gd = game(args[0], args[1])
             nighttint.NightTint().update(gd, HDR, args[2], args[3], 10.0)
             self.assertEqual(self.at(gd), b"\x00", args)
+
+    def test_reconnecting_to_the_previous_helper_leaves_guest_memory_alone(self):
+        from dsloader import dicelog
+        from test_dicelog import make_game, HDR as log_header
+
+        old = make_game()
+        # Before #497 the first instruction after SMALL_PICS occupied +1901.
+        old.guest.write(log_header, b"DSCLOGvf")
+        old.guest.write(log_header + nighttint.TSR_NIGHT_OFF, bytes.fromhex("83 c4"))
+        old.guest.write(log_header + nighttint.TSR_TAIL_SEG, struct.pack("<H", TAIL))
+        fresh = dicelog.DiceLog(old.guest)
+        try:
+            fresh.attach()
+        except dicelog.DiceLogError:
+            return  # rejecting the older ABI at attach is also safe
+        old.guest.write(TAIL * 16 + 0xC483, b"Q")
+        before = bytes(old.guest.mem)
+        fresh._night.update(fresh.game, log_header, False, 0, 1.0)
+        self.assertTrue(old.guest.mem == before, "disabling tint changed memory on an older helper")
 
     def test_written_once_per_light(self):
         gd = game(0)
