@@ -466,10 +466,8 @@ copy up as long as before (the top is drawn first): draw again only where the co
   as BUTN 2090 at (8, 6) and the face drawn at (16, 13); the sequel draws its frame inside the face.
 - **The sequel's PORT** faces are 72 by 72 in the PLNR form (one 73 by 72, PORT 24), the frame drawn in
   (8 left and right, 7 top and bottom: the face 56 by 58 at (8, 7)); BMP 12000 is 73 by 73, two frames.
-  The Loader's copy makes them 48 by 46 (`ravportraits`); it reads painted 32 by 32 faces from
-  `dsloader/ravager-talk-faces.zip` by PORT ID, cuts the frame from that speaker’s stock PORT, and uses
-  the area-averaged face for an unpainted ID. For a fresh comparison, Kael speaks at the start of a new
-  game, Uhubito’s second reply identifies him, and loading `legcrusher-fountain-user` opens the SL box.
+  The Loader's copy makes them 48 by 46 (`ravportraits`); new art for the faces goes in as the game's own
+  PORT chunks (72 by 72, frame drawn in), and the Loader cuts it down the same way.
 - **Shattered Lands' no-speaker picture and shop panel** (2026-11-27, logs/2026-11-27-ravager-no-speaker-shop.md):
   its 7DEDFh draws BMP 12000's frame 1 for no speaker too, and there that is a 32 by 32 stone dark-sun
   emblem at the face's place (16, 13), inside the window's own frame (BUTN 2090); 12000's frame 0 is the
