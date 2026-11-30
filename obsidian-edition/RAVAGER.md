@@ -6,7 +6,7 @@
 Dark Sun: Wake of the Ravager, the sequel (GOG sells it with Shattered Lands), starts from the Loader
 with most of the mod, and a Shattered Lands party can go on into it. This page is what the mod does
 there: how to start it, how the party comes across, and the mod's rules, screens and keys in the
-sequel, and [how it looks](#shattered-lands-look-in-the-sequel). Which kits work there: [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager). Which of
+sequel, and [how it looks](#shattered-lands-look-in-the-sequel), with [its figures redrawn](#the-sequels-figures-redrawn). Which kits work there: [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager). Which of
 the game's bugs are mended there: [the game's bugs](GAME-BUGS.md#in-wake-of-the-ravager). The levels
 past Shattered Lands': [the player's guide](PLAYER-GUIDE.md#in-wake-of-the-ravager). Its creatures, their sizes and redrawn
 figures: [Creatures](CREATURES.md#wake-of-the-ravager). Its dice log: [the dice log](DICE-LOG.md#in-wake-of-the-ravager).
@@ -280,10 +280,7 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   the Cloud, El's Temple and the Yuan-ti tunnels), with what stands on them kept at its size and pieces drawn
   in two still meeting. Freeing Kovar leaves his shackles on the wall. Each region's pictures and what was
   checked in play: [the furniture review](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-furniture/README.md).
-
-  ![The sequel's air drakes in their fight at the Cloud, the same moment of the fight in each game: on the left the sequel's own figures, long cyan and white serpents; on the right the Loader's redraw, winged grey drakes with teal wings at Shattered Lands' scale around the party](docs/ravager-air-drakes.gif)
-
-  ![The Aurumvorax prowling the room behind the Templars' offices in Limbo: on the left the sequel's own figure, a spiky golden blob; on the right the Loader's redraw, a golden badger-like beast with legs, head and tail at Shattered Lands' scale](docs/ravager-aurumvorax.gif)
+  The sequel's figures beside the redraws, many of them moving: [the sequel's figures redrawn](#the-sequels-figures-redrawn).
 
 - **Shattered Lands' screens and icons in the sequel**: the USE screen, the inventory, the status box, the
   END menu and the other screens the two games share draw Shattered Lands' own pictures (smoother, a little
@@ -346,6 +343,43 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   Tanelyv's arm and leg pieces, the Silk Armor, Soulcrusher).
 - **[See-through figures](FEATURES.md#see-through-figures)** in the sequel too: a party member hidden in shadows in
   a fight, and anyone invisible (unless the party detects invisibility), is drawn half see-through.
+
+## The sequel's figures redrawn
+
+The sequel's figures were drawn bigger and in a different hand from Shattered Lands': tall, pale and
+smooth beside Shattered Lands' small, dark, outlined people and monsters. The Loader's copies of the
+sequel's files carry redraws of them at Shattered Lands' size and in its style: the people, the creatures,
+the Tarrasque (in its fight and in the cinematic where it appears) and its three drakes, each drawn
+again from the sequel's own figure on every side it shows, walking and attacking, and checked in play. They are put in at each start, as [the rest of the look](#shattered-lands-look-in-the-sequel),
+and every redrawn creature is marked in [the creatures' table](CREATURES.md#monsters-in-wake-of-the-ravager).
+
+**Before and after.** Sixteen of the sequel's monsters standing, the sequel's own figure above the
+redraw, at the game's size doubled:
+
+![Eight of the sequel's monsters, the sequel's figure above and the redraw below: the Umber Hulk, the Mind Flayer, the Yuan-ti, the Giant Snake, the Shambling Mound, the Revenant, the SkeletonWarrior and the Magma Golem, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
+
+![Eight more: the Intellect Devourer, the Fire Elemental, the Jann, the Ptar, the Snappersaw, the Sundew, the Shadow and the Obsidian Golem, the sequel's figure above and the redraw below](docs/ravager-redraws-2.png)
+
+**Moving.** The sequel's figure above and the redraw below, in each facing, standing, walking and
+attacking:
+
+![The Crypt's Giant Skeleton walking and attacking toward, from the side and away: above, the sequel's tall white skeleton with a glowing yellow ribcage; below, the redraw, smaller and greyer at Shattered Lands' scale, with a sword, a round shield and its ribcage still glowing](docs/ravager-skeleton.gif)
+
+![The SkeletonWarrior, a skeleton in a red cloak with a curved sword: above, the sequel's figure; below, the redraw at Shattered Lands' size, walking and striking in each facing](docs/ravager-skeleton-warrior.gif)
+
+![The Umber Hulk, a horned grey beast with green eyes: above, the sequel's big smooth figure; below, the redraw, smaller and outlined, walking and striking in each facing](docs/ravager-umber-hulk.gif)
+
+**In their fights.** The same moment in each game, the sequel's figure on the left and the redraw on
+the right:
+
+![The sequel's air drakes in their fight at the Cloud, the same moment of the fight in each game: on the left the sequel's own figures, long cyan and white serpents; on the right the Loader's redraw, winged grey drakes with teal wings at Shattered Lands' scale around the party](docs/ravager-air-drakes.gif)
+
+![The Aurumvorax prowling the room behind the Templars' offices in Limbo: on the left the sequel's own figure, a spiky golden blob; on the right the Loader's redraw, a golden badger-like beast with legs, head and tail at Shattered Lands' scale](docs/ravager-aurumvorax.gif)
+
+**The Tarrasque.** The cinematic of the Tarrasque rising before its fight, the sequel's on the left
+and the redraw on the right, frame by frame:
+
+![The Tarrasque's cinematic: on the left the sequel's pale, rounded beast with a curled tail; on the right the redraw, a darker, more muscled Tarrasque with tusks, its tail sweeping and its head lunging toward the viewer](docs/ravager-tarrasque-cinematic.gif)
 
 ## The mod's gear in the sequel
 
