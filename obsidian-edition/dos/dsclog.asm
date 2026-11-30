@@ -28588,11 +28588,15 @@ lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
+night_mark db 'NIGHT'                   ; (the Loader writes NIGHT_ON and NIGHT_TAB only behind this mark: a
+                                        ;   helper of before this pass has no +1901 of its own)
 night_on   db 0                         ; (the Loader's, +1901: 1 while the map is drawn in the hour's
                                         ;   colours, set once NIGHT_TAB is theirs; NIGHT_FAR)
 night_tab  times 256 db 0               ; (... each colour's in the hour's light)
-n_b0       dw 0                         ; (NIGHT_FAR's: the part's first byte in a row of a plane,
-n_bytes    dw 0                         ;   the bytes, its first row, the rows, and the VGA's registers
+n_x0       dw 0                         ; (NIGHT_FAR's: the part's first and last pixel on the screen,
+n_x1       dw 0                         ;   its first byte in a row of the plane in hand and the bytes,
+n_b0       dw 0                         ;   its first row, the rows, and the VGA's registers
+n_bytes    dw 0
 n_y0       dw 0                         ;   kept: the sequencer's index and map mask, the graphics
 n_rows     dw 0                         ;   controller's index, then NIGHT_GC's)
 n_vga      times 8 db 0
@@ -28917,17 +28921,14 @@ night_far:
         or ax, ax
         jge .x0
         xor ax, ax
-.x0:    shr ax, 2
-        mov [cs:n_b0], ax
+.x0:    mov [cs:n_x0], ax
         mov ax, [gs:clip_x1]
         cmp ax, 0x13F
         jle .x1
         mov ax, 0x13F
-.x1:    shr ax, 2
-        sub ax, [cs:n_b0]
+.x1:    mov [cs:n_x1], ax
+        cmp ax, [cs:n_x0]
         jl .done
-        inc ax
-        mov [cs:n_bytes], ax
         mov ax, [gs:clip_y0]
         or ax, ax
         jge .y0
@@ -28983,6 +28984,23 @@ night_far:
         mov al, 4
         mov ah, cl
         out dx, ax
+        mov ax, cx                      ; the plane's pixels in the part: from N_X0's first of this
+        sub ax, [cs:n_x0]               ;   plane (X0 + (plane - X0) mod 4) to N_X1's last (X1 -
+        and ax, 3                       ;   (X1 - plane) mod 4), so a part's edges that aren't a
+        add ax, [cs:n_x0]               ;   whole byte keep the other planes' pixels as they are
+        mov si, [cs:n_x1]
+        mov di, si
+        sub di, cx
+        and di, 3
+        sub si, di
+        cmp ax, si
+        jg .next
+        shr ax, 2
+        shr si, 2
+        sub si, ax
+        inc si
+        mov [cs:n_b0], ax
+        mov [cs:n_bytes], si
         mov dx, [cs:n_y0]               ; DX the row
         mov bp, [cs:n_rows]
 .row:   mov ax, dx
@@ -29003,7 +29021,7 @@ night_far:
         inc dx
         dec bp
         jnz .row
-        inc cl
+.next:  inc cl
         cmp cl, 4
         jb .plane
         mov dx, 0x3CE                   ; the VGA's registers put back

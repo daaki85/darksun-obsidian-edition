@@ -23,6 +23,8 @@ from . import rings, shadows
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
+MARK = b"NIGHT"  # right before NIGHT_ON in the tail: a helper without it (one of before this pass, its +1901
+# some other field's bytes) is never written to
 CYCLED = frozenset(range(16)) | frozenset(range(240, 249))  # Shattered Lands' cycled colours (icons.FIRE): kept
 # as they are, and never given to another colour
 DAY = 24 * 3600
@@ -80,6 +82,7 @@ class NightTint:
         self.keep = keep
         self._written: Optional[tuple] = None  # (the light, the palettes) of the table DSCLOG has
         self._redraw_at: Optional[float] = None
+        self._at: Optional[int] = None  # NIGHT_ON's address once MARK is found before it; -1: not this helper's
 
     def wanted(self, gd, on: bool) -> Optional[Tuple[float, float, float]]:
         """The light the map is to be drawn in, None for its colours as they are."""
@@ -98,8 +101,10 @@ class NightTint:
         rgb = self.wanted(gd, on) if palettes else None
         want = (rgb, palettes if rgb is not None else None)
         if want != self._written:
-            base = struct.unpack("<H", guest.read(tsr_hdr + TSR_TAIL_SEG, 2))[0] * 16
-            at = base + struct.unpack("<H", guest.read(tsr_hdr + TSR_NIGHT_OFF, 2))[0]
+            at = self._night_on(guest, tsr_hdr)
+            if at < 0:
+                self._written = want
+                return
             if rgb is None:
                 guest.write(at, b"\x00")
             else:
@@ -117,3 +122,14 @@ class NightTint:
         if self._redraw_at is not None and now >= self._redraw_at:
             self._redraw_at = None
             shadows.redraw(gd, tsr_hdr)
+
+    def _night_on(self, guest, tsr_hdr: int) -> int:
+        """NIGHT_ON's address in the tail, -1 when MARK isn't right before it (a helper without the pass)."""
+        if self._at is None:
+            base = struct.unpack("<H", guest.read(tsr_hdr + TSR_TAIL_SEG, 2))[0] * 16
+            at = base + struct.unpack("<H", guest.read(tsr_hdr + TSR_NIGHT_OFF, 2))[0]
+            try:
+                self._at = at if guest.read(at - len(MARK), len(MARK)) == MARK else -1
+            except Exception:  # (an address past the guest's memory: not this helper's)
+                self._at = -1
+        return self._at
