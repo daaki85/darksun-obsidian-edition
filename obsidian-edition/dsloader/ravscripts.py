@@ -394,6 +394,18 @@ SCRIPT_DETOURS += (
                        "volcano_time_bonus"),
 )
 
+#   portal_view: the curtained cabinet in Tyr's Templar building (GPL 300 from 3C5h) moves the party through the
+#   wall to the meeting room (its 5Eh at 411h) but leaves the view's limits (DS:14D7h: the east wing's, x 1632 on,
+#   as the doors' GPL 21 set them, and kept per save slot in CHARSAVE.GFF's GREQ) as they were. In one play they
+#   are the region's whole map by chance; after a load of a save made in the east wing (any slot but the one the
+#   region was entered in) the view stays east of the room and Kalaobuta's fight never starts (the stock game's
+#   bug too). Every other move of the party within a region sets them (GPL 21 at 789h); here the region's own
+#   (MAS 50's sector 0 and whole map, as entering the region sets them) are set before the move.
+PORTAL_VIEW_NOW = bytes.fromhex("220022892800000000" "220021892800008b0001f462" "5e7ffe892482018f068f00")
+SCRIPT_DETOURS += (
+    scriptfixes.Repair(300, 0x411, bytes.fromhex("5e7ffe892482018f068f00"), PORTAL_VIEW_NOW, "portal_view"),
+)
+
 
 def _number(value: int, size: int) -> str:
     """VALUE as a script's number in SIZE bytes' form: 2 (a word under 8000h) or 5 (8Bh and a dword)."""
