@@ -446,3 +446,4 @@ schedules and diffs a log made or used.
 | [2026-11-30](2026-11-30-read-languages-writing.md) | Thieves read old writing (#483), played in both games with no walk there: each spot's script part called from a talk (`ravprobe.py`, the new `kalprobe.py` for SL); story readers as before, a thief's roll with INT's adjustment, the shelf paying once |
 | [2026-11-30](2026-11-30-gythka-piercing.md) | The gythka's piercing attack in both games, played on a GitHub runner (no DOSBox in the container): the round's first swing at -4, a hit's wound counted by everyone after; found the Tab chance blind to both, fixed |
 | [2026-11-30](2026-11-30-human-roster-inventory.md) | All 16 repainted humans on the inventory parchment in both games, with full DOSBox screenshots for every class |
+| [2026-11-30](2026-11-30-talk-faces.md) | Talk faces at Shattered Lands' size: ten painted, sent back, Kael repainted from her own face and the only one enabled, in DOSBox |
