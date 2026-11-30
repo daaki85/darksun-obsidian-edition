@@ -34,13 +34,40 @@ jobs:
           timeout 20 python3 state.py || true
           timeout 30 python3 setitem.py 43 44 || true
           KEEP_HP=1 HEAL=1 timeout 600 sh fightout.sh 40 || true
-          echo "==== dice log: Lex's attacks and the gythka's lines"
-          grep -n -A3 "Lex attacks\|pierces\|piercing" "$PLAYTEST_WORK/dice.txt" | head -150 || true
+          echo "==== the helper's wound table"
+          timeout 30 python3 helpervars.py --sl pc_used pc_who pc_wounds pc_added || true
+          echo "==== the whole dice log"
+          cat -n "$PLAYTEST_WORK/dice.txt"
           echo "==== counts"
           echo "piercing swings: $(grep -c 'piercing attack' "$PLAYTEST_WORK/dice.txt")"
           echo "wounds: $(grep -c 'gythka pierces' "$PLAYTEST_WORK/dice.txt")"
           echo "lines: $(wc -l < "$PLAYTEST_WORK/dice.txt")"
           grep -q "gythka pierces" "$PLAYTEST_WORK/dice.txt"
+      - name: The fight in Wake of the Ravager
+        if: always()
+        env: { PLAYTEST_WORK: "${{ runner.temp }}/pt", DS_GAME: "${{ runner.temp }}/games/sl", DISPLAY: ":55", RAV: "${{ runner.temp }}/games/rav" }
+        working-directory: playtest
+        run: |
+          for p in $(pgrep -x dosbox); do kill -9 $p; done
+          for p in $(pgrep -f "^python3 -u -m dsloade[r]"); do kill $p; done
+          pgrep -x Xvfb >/dev/null || (Xvfb :55 -screen 0 1024x768x24 >/dev/null 2>&1 &); sleep 2
+          timeout 300 sh ravload.sh ravager-after-ambush "$RAV" || true
+          (timeout 1000 python3 -u ravdice.py --numbers 950 "$PLAYTEST_WORK/ravdice.txt" > "$PLAYTEST_WORK/ravdice.out" 2>&1 &); sleep 5
+          W=$(xdotool search --pid "$(cat "$PLAYTEST_WORK/rav.pid")" | tail -1); xdotool windowfocus "$W" || true
+          for i in $(seq 8); do xdotool key Up; sleep 0.4; done
+          for i in $(seq 40); do xdotool key Right; sleep 0.4; done
+          timeout 180 python3 ravgo.py x 1839 y 1224 || true
+          timeout 30 python3 ravsetitem.py 13 630 || true
+          xdotool windowfocus "$W" || true; xdotool key 2; sleep 3; xdotool key space; sleep 6
+          timeout 30 python3 ravfight.py state || true
+          timeout 700 python3 ravfight.py tabfight 600 || true
+          echo "==== the helper's wound table"
+          timeout 30 python3 helpervars.py pc_used pc_who pc_wounds pc_swings pc_hits || true
+          echo "==== the whole dice log"
+          cat -n "$PLAYTEST_WORK/ravdice.txt" || cat -n "$PLAYTEST_WORK/ravdice.out"
+          echo "piercing swings: $(grep -c 'piercing attack' "$PLAYTEST_WORK/ravdice.txt")"
+          echo "wounds: $(grep -c 'gythka pierces' "$PLAYTEST_WORK/ravdice.txt")"
+          grep -q "gythka pierces" "$PLAYTEST_WORK/ravdice.txt"
       - name: Nothing of the games left behind
         if: always()
         run: rm -rf "$RUNNER_TEMP/games" "$RUNNER_TEMP/pt" install
