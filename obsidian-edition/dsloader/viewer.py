@@ -622,8 +622,21 @@ class Viewer:
         about_font = ttk.Label(look, textvariable=self.soundfont_status, style="Status.TLabel", wraplength=460,
                                justify="left")
         about_font.pack(anchor="w", pady=(2, 0))
+        # Dark Sun Recompiled's Gravis UltraSound music, from the player's patches (launch.GUS_SETTING)
+        self.gus_patches = settings.get(launch.GUS_SETTING) if isinstance(
+            settings.get(launch.GUS_SETTING), str) else ""
+        gus = ttk.Frame(look)
+        gus.pack(anchor="w", fill="x", pady=(8, 0))
+        ttk.Label(gus, text="GUS patches (Dark Sun Recompiled only)").pack(side="left")
+        ttk.Button(gus, text="Choose a folder...", command=self.choose_gus_folder).pack(side="left", padx=(6, 0))
+        ttk.Button(gus, text="Choose a .cfg file...", command=self.choose_gus_cfg).pack(side="left", padx=(6, 0))
+        ttk.Button(gus, text="No patches", command=self.no_gus).pack(side="left", padx=(6, 0))
+        self.gus_status = tk.StringVar(value=launch.gus_line({launch.GUS_SETTING: self.gus_patches}))
+        about_gus = ttk.Label(look, textvariable=self.gus_status, style="Status.TLabel", wraplength=460,
+                              justify="left")
+        about_gus.pack(anchor="w", pady=(2, 0))
         look.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
-                                            for label in (about_midi, about_font)], add="+")
+                                            for label in (about_midi, about_font, about_gus)], add="+")
         # Wake of the Ravager, for the 6th-level priest spells' icons and pictures (wotrart.py)
         ravager = section("ravager", "Wake of the Ravager (optional)")
         self.wotr_status = tk.StringVar(value=self._wotr_status())
@@ -743,6 +756,26 @@ class Viewer:
             self.soundfont = ""
             self.soundfont_status.set(self._soundfont_line())
             self.status.set("Soundfont file: none, from the next start.")
+
+    def _gus_chosen(self, path: str, what: str) -> None:
+        if self._save_settings({launch.GUS_SETTING: path}):
+            self.gus_patches = path
+            self.gus_status.set(launch.gus_line({launch.GUS_SETTING: path}))
+            self.status.set(f"GUS patches: {what}, from the next start of Dark Sun Recompiled.")
+
+    def choose_gus_folder(self) -> None:
+        folder = filedialog.askdirectory(parent=self.root, title="Which folder holds the GUS patches (.pat)?")
+        if folder:
+            self._gus_chosen(folder, "this folder")
+
+    def choose_gus_cfg(self) -> None:
+        path = filedialog.askopenfilename(parent=self.root, title="Which TiMidity configuration for the GUS patches?",
+                                          filetypes=[("TiMidity configurations", "*.cfg *.CFG"), ("All files", "*")])
+        if path:
+            self._gus_chosen(path, "this configuration")
+
+    def no_gus(self) -> None:
+        self._gus_chosen("", "none")
 
     def choose_wotr(self) -> None:
         from . import wotrart
