@@ -302,9 +302,8 @@ standing and facing you (the pose its animation script stands in, in Tyr's colou
 says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel) (the
 Loader puts them in each start), *the game's (kept)* for the few the redrawing looked at and kept as they
 are, and *the game's* for the rest. The sequel's own party (Terrannus, Thy'rokh, Gerakis, Ar'Anda) is left
-out. Six creatures the sequel defines are never seen in it (Danya, Jhathar, Jumper, the halfling Prisoner and the
-two Fleeing ones): it gives them no figure (no object record to draw one from) and puts them on no map, so
-there is nothing to show or redraw, and their rows say *no figure*. A name in two rows is two kinds of creature, each with its own figure, and a
+out, and so are the leftovers it defines but never places (no object record, on no map: Danya, Jhathar, Jumper, a
+halfling Prisoner and the two Fleeing ones). A name in two rows is two kinds of creature, each with its own figure, and a
 name met in both games is a different creature in each (its own figure and numbers), so it is in each
 game's tables. Names are the sequel's own, cut short as it has them ("Grt Air Elem").
 
@@ -317,11 +316,11 @@ kept from being tangled by name.
 
 
 def rav_drawn(c: RavCreature, chunks, mod, data: Optional[dict] = None) -> str:
-    """The Drawn column: "redrawn", "the game's (kept)" (RAV_KEPT), "the game's", or "no figure: never seen in the sequel" (no object record)."""
+    """The Drawn column: "redrawn", "the game's (kept)" (RAV_KEPT), "the game's", or "no figure" (no picture to draw)."""
     if c.name in RAV_FIGHT_DRAWN:
         return "redrawn (its fight's figure, the front half of the two the game draws it in; none on the map)"
     if c.picture is None:
-        return "no figure: never seen in the sequel"
+        return "no figure"
     if rav_redrawn(c, chunks, mod, data):
         return "redrawn"
     return "the game's (kept)" if c.picture in RAV_KEPT else "the game's"
@@ -363,7 +362,7 @@ def write_ravager(rav_dir: str, root: str) -> Tuple[str, int]:
     name, key = RAV_PALETTE
     with open(os.path.join(rav_dir, name), "rb") as f:
         palette = art.palette_colours(gff.read_gff(f.read())[key])
-    rows = rav_creatures(chunks, mod)
+    rows = [c for c in rav_creatures(chunks, mod) if ("OJFF", c.obj) in mod]  # (not the leftovers never placed)
     out_dir = os.path.join(root, "docs", "creatures", RAV_FOLDER)
     os.makedirs(out_dir, exist_ok=True)
     for old in os.listdir(out_dir):

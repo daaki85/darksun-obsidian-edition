@@ -31,7 +31,7 @@ def page(sequel: bool = False):
 
 # the sequel's rows: its figure (or "no figure"), name, race (people), size, the tangle column, how it's drawn
 RAV_ROW = re.compile(r"^\| (?:!\[\]\(docs/creatures/ravager/([a-z0-9-]+)\.png\)|no figure) \| ([^|]+?) \| (?:([a-z -]+) \| )?"
-                     r"([TSMLHG])( \?)? \| (yes|no: [^|]+?) \| (redrawn[^|]*|the game's(?: \(kept\))?|no figure: never seen in the sequel) \|$")
+                     r"([TSMLHG])( \?)? \| (yes|no: [^|]+?) \| (redrawn[^|]*|the game's(?: \(kept\))?|no figure) \|$")
 
 
 def rav_rows():
@@ -142,6 +142,8 @@ class RavagerCreaturesTests(unittest.TestCase):
         self.assertGreater(sum(d.startswith("redrawn") for d in drawn), len(drawn) * 3 // 4)
         self.assertTrue(all((f is None) == d.startswith("no figure") for f, *_, d in found))
         self.assertTrue(any(f and name == "Tarrasque" for f, name, *_ in found))
+        names = {name for _, name, *_ in found}
+        self.assertFalse(names & {"Danya", "Jhathar", "Jumper", "Fleeing Human", "Fleeing Dwarf"})  # (never placed)
 
     def test_standing_frame(self):
         """rav_standing draws the frame the picture's script stands in (slot 16's first step), from the combat

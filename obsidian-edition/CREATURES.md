@@ -231,9 +231,8 @@ standing and facing you (the pose its animation script stands in, in Tyr's colou
 says *redrawn* for the ones [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel) (the
 Loader puts them in each start), *the game's (kept)* for the few the redrawing looked at and kept as they
 are, and *the game's* for the rest. The sequel's own party (Terrannus, Thy'rokh, Gerakis, Ar'Anda) is left
-out. Six creatures the sequel defines are never seen in it (Danya, Jhathar, Jumper, the halfling Prisoner and the
-two Fleeing ones): it gives them no figure (no object record to draw one from) and puts them on no map, so
-there is nothing to show or redraw, and their rows say *no figure*. A name in two rows is two kinds of creature, each with its own figure, and a
+out, and so are the leftovers it defines but never places (no object record, on no map: Danya, Jhathar, Jumper, a
+halfling Prisoner and the two Fleeing ones). A name in two rows is two kinds of creature, each with its own figure, and a
 name met in both games is a different creature in each (its own figure and numbers), so it is in each
 game's tables. Names are the sequel's own, cut short as it has them ("Grt Air Elem").
 
@@ -281,8 +280,6 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/fhalfelf-half-elf.png) | FHalfelf | half-elf | M | yes | redrawn |
 | ![](docs/creatures/ravager/fighter-human.png) | Fighter | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/firegazer-halfling.png) | Firegazer | halfling | S | yes | redrawn |
-| no figure | Fleeing Dwarf | dwarf | M | yes | no figure: never seen in the sequel |
-| no figure | Fleeing Human | human | M | yes | no figure: never seen in the sequel |
 | ![](docs/creatures/ravager/glade-halfling.png) | Glade | halfling | S | yes | redrawn |
 | ![](docs/creatures/ravager/gladiator-mul.png) | Gladiator | mul | M | yes | redrawn |
 | ![](docs/creatures/ravager/granger-human.png) | Granger | human | M | yes | redrawn |
@@ -294,9 +291,7 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/halik-mul.png) | Halik | mul | M | yes | redrawn |
 | ![](docs/creatures/ravager/halla-halfling.png) | Halla | halfling | S | yes | redrawn |
 | ![](docs/creatures/ravager/irma-halfling.png) | Irma | halfling | S | yes | redrawn |
-| no figure | Jhathar | human | M | yes | no figure: never seen in the sequel |
 | ![](docs/creatures/ravager/jumah-human.png) | Jumah | human | M | yes | redrawn |
-| no figure | Jumper | halfling | S | yes | no figure: never seen in the sequel |
 | ![](docs/creatures/ravager/kalaobuta-human.png) | Kalaobuta | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/kitchen-slave-human.png) | Kitchen slave | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/kovar-human.png) | Kovar | human | M | yes | redrawn |
@@ -318,7 +313,6 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/pedestrian-human.png) | Pedestrian | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/preserver-elf.png) | Preserver | elf | M | yes | redrawn |
 | ![](docs/creatures/ravager/prisoner-human.png) | Prisoner | human | M | yes | redrawn |
-| no figure | Prisoner | halfling | S | yes | no figure: never seen in the sequel |
 | ![](docs/creatures/ravager/raenika-human.png) | Raenika | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/receptionist-human.png) | Receptionist | human | M | yes | redrawn |
 | ![](docs/creatures/ravager/romila-human.png) | Romila | human | M | yes | redrawn |
@@ -371,7 +365,6 @@ kept from being tangled by name.
 | ![](docs/creatures/ravager/aurumvorax-monster.png) | Aurumvorax | S | yes | redrawn |
 | ![](docs/creatures/ravager/beasthead-giant-monster.png) | Beasthead Giant | H ? | no: too big | redrawn |
 | ![](docs/creatures/ravager/brotel-monster.png) | Brotel | M ? | yes | redrawn |
-| no figure | Danya | M ? | yes | no figure: never seen in the sequel |
 | ![](docs/creatures/ravager/davin-monster.png) | Davin | M ? | yes | redrawn |
 | ![](docs/creatures/ravager/dust-devil-monster.png) | Dust devil | M ? | no: nothing to tangle | the game's (kept) |
 | ![](docs/creatures/ravager/earth-drake-monster.png) | Earth Drake | G ? | no: too big | redrawn |
