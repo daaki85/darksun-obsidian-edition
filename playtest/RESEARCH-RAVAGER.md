@@ -522,6 +522,14 @@ scrolls' and spellbooks'). DSCLOG2's rules are 0 until the Loader or the dice lo
 
 **Checking market canopies.** A floor-anchored squash opens a gap when a lower picture starts directly below a fixed canopy. In Tyr, compare the last canopy row with the first row of the paired counter at the stock map anchors. At the blue stall also compare the feet of all three posts. At the cloth stall the ivory canopy meets the red front across ten pixels. A separate thin slice of a barrel can end above the main picture’s floor. Pad that slice to the same floor before comparing the two outlines. [Coordinates and room captures](logs/2026-11-28-ravager-market-join-repairs.md)
 
+**A scene to order: the Crypt's bone piles rising** (2026-11-30, logs/2026-11-30-ravager-skeleton-rise.md):
+a script's step can be played without its story by patching the script in memory: walk onto a trigger once
+so its GPL is in the buffer, find its bytes in DOSBox memory and write the wanted request over them (then
+`15 31`), and walk onto it again. The GPL file on disk is cached and changing it does nothing. Request 22h 5
+on an object (negated) plays its state's turn (the pile's rise, SCMD slot 34); 22h 9 transforms it at once.
+The Crypt: `ravjump.py 0x43 95 46`, its portal trigger (95,40) runs GPL 20 at 1377, the piles in view with
+the camera at 1400,504. Tools in logs/files/2026-11-30-skeleton-rise/.
+
 **Sunstroke in the sequel's code** (2026-11-29, logs/2026-11-29-ravager-sequel-gaps.md): the spell switch (656D0h, 81
 cases at CS:28C1h of segment base 642E0h) sends spell 213 alone to 65B69h: a save (`[BP+10h]` set) added Heat
 Exhaustion (44) for -9999, a failure nothing there. The effects' start (82269h: creature `[BP+6]`, `[BP+8]`, the

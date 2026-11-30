@@ -1483,6 +1483,20 @@ with the stab that gives her away.*
 
 **In Wake of the Ravager:** yes.
 
+### The sequel redrawn
+
+Wake of the Ravager's figures were drawn bigger and smoother than Shattered Lands'. In the Loader's
+copy of the sequel its people and monsters, the Tarrasque and its drakes are redrawn at Shattered
+Lands' size and in its style, on every side, walking, attacking and (the Crypt's skeletons) rising
+from their bones, and its furniture is lowered to match. Before and after pictures and the redraws
+moving: [The sequel's figures redrawn](RAVAGER.md#the-sequels-figures-redrawn).
+
+![The sequel's Umber Hulk, Mind Flayer, Yuan-ti and more, the sequel's figure above and the redraw below, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
+
+**Always on** in the sequel (no switch).
+
+**In Wake of the Ravager:** this is the sequel's own.
+
 ## Controls
 
 The mouse and keys in the game, **always on** (the red ring's choice is in the Options tab's **In
