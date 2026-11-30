@@ -263,6 +263,19 @@ CHAIN_TO_PLATE = {208: 210, 209: 211, 210: 213, 211: 214, 212: 215, 213: 216, 21
 LEATHER_TO_PLATE = {128: 210, 129: 211, 134: 212, 135: 213, 136: 214, 137: 215, 138: 216, 139: 217, 140: 217}
 
 
+# the Chitinward (worldgear.py): the bone scale armour's pieces (its mauves and browns, by brightness) in a
+# mantis's greens, none a region changes (53-57, as the Silk Armor's; its darkest the deep teal 69), the
+# bone's pale yellows the lightest; every other pixel of its two lightest greens in the green the game cycles
+# (Kreenfang's glow)
+BONE_TO_CHITIN = {207: 69, 204: 53, 205: 53, 58: 53, 194: 54, 206: 54, 59: 55, 60: 55, 61: 56, 62: 57, 63: 57,
+                  168: 55, 169: 56, 170: 57}
+CHITIN_LIGHT = (56, 57)
+
+
+def chitin_icon(rows: Rows) -> Rows:
+    return glow(recolour(rows, BONE_TO_CHITIN), lambda p, x, y: p in CHITIN_LIGHT and (x + y) % 2 == 0, GREEN)
+
+
 def plate_icon(colours: Dict[int, int], bright: Tuple[int, ...], stride: int = 3) -> Callable[[Rows], Rows]:
     return lambda r: recolour(glow(r, lambda p, x, y: p in bright and (x + y) % stride == 0, FIRE), colours)
 
@@ -637,6 +650,10 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Warden's Arms", 0xFBF3, 2540, 2541, plate_icon(CHAIN_TO_PLATE, (213, 214, 215))),
     ("Warden's Legs", 0xFBF2, 2542, 2543, plate_icon(CHAIN_TO_PLATE, (213, 215, 216))),
     ("Warden's Helm", 0xFC03, 2544, 2545, plate_icon(LEATHER_TO_PLATE, (138, 139, 140), stride=2)),
+    # the Chitinward (worldgear.py): the bone scale armour's pieces in chitin (chitin_icon)
+    ("Chitinward", 0xFBF7, 2740, 2741, chitin_icon),
+    ("Chitinward Arms", 0xFBF6, 2742, 2743, chitin_icon),
+    ("Chitinward Legs", 0xFBF5, 2744, 2745, chitin_icon),
     # the Cloak and Boots of Elvenkind (worldgear.py): the Cloak's and the Boots'
     ("Cloak of Elvenkind", 0xFBE3, 2546, 2547, elven_cloak_icon),
     ("Boots of Elvenkind", 0xFBE5, 2548, 2549,
@@ -1435,6 +1452,14 @@ def _plate_types() -> Dict[int, str]:
 PLATE_TYPES = _plate_types()
 
 
+def _kreen_types() -> Dict[int, str]:
+    from . import game
+    return dict(zip(game.KREEN_TYPES, ("Chitinward", "Chitinward Arms", "Chitinward Legs")))
+
+
+KREEN_TYPES = _kreen_types()
+
+
 def _ravager_kinds() -> Dict[int, str]:
     from . import game
     return {game.TWOHAND_SWORD_TYPE: "Great Sword", game.LOTULIS_TYPE: "Lotulis",
@@ -1544,6 +1569,8 @@ def which(rec: bytes) -> Optional[str]:
         return "Boots of Speed"
     if kind in PLATE_TYPES:
         return PLATE_TYPES[kind]
+    if kind in KREEN_TYPES:
+        return KREEN_TYPES[kind]
     if kind == METAL_HELM_TYPE and struct.unpack_from("<H", rec, game.ITEM_NAME)[0] == WARDENS_HELM:
         return "Warden's Helm"
     if kind == game.METAL_GREAT_AXE_TYPE and plus == 2:

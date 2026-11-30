@@ -232,6 +232,21 @@ WARDENS_PLATE = (
 )
 
 
+# the Chitinward (the user's, 2026-11-30): a thri-kreen's own armour, resin-hardened chitin plates bound onto its
+# shell, of no material, worn by a thri-kreen alone (DSCLOG's KREEN_RACE) and not armour to the class rules (a
+# druid kreen wears it: KREEN_DX). Its types' AC 1, 0 and 0 (npcitems.TYPES), the plus on top: this lesser one, +1,
+# takes a thri-kreen's own AC 5 to 1 (chest 2 better, arms 1, legs 1); the sequel's greater one +2 (ravgear's
+# CHITINWARD_2, the chest with Free Action). Priced as Inixhide and the Warden's pieces go: 10,000 the chest, 6,000
+# each limb. Worn by the champions' Tohr-kreen (champions.py; the user's, 2026-11-30)
+CHITINWARD_CHEST, CHITINWARD_ARMS, CHITINWARD_LEGS = 0x17A, 0x17B, 0x17C
+NAMES.update({CHITINWARD_CHEST: b"Chitinward", CHITINWARD_ARMS: b"Chitinward Arms", CHITINWARD_LEGS: b"Chitinward Legs"})
+CHITINWARD_PICTURES = (2740, 2742, 2744)  # (icons.ICONS' objects: the bone scale pieces' in chitin green)
+CHITINWARD_VALUES = (10000, 6000, 6000)
+CHITINWARD = tuple(armour(kind, name, 0x10000 - picture, value)
+                   for kind, name, picture, value in zip(game.KREEN_TYPES, (CHITINWARD_CHEST, CHITINWARD_ARMS, CHITINWARD_LEGS),
+                                                         CHITINWARD_PICTURES, CHITINWARD_VALUES))
+
+
 DARK_FLAME_CHEST, WAGON_TRAIN_CHEST = 1360, 1065  # (SEGOBJEX objects: their item records' picture, negated)
 CARAVAN_CHEST = 2293  # the elven caravan's buried chest (with the Cahulaks +1)
 CLOAK_OF_ELVENKIND, BOOTS_OF_ELVENKIND = 0x154, 0x155
@@ -604,7 +619,9 @@ BASE_TYPES = {game.SHORT_SWORD_TYPE: 63, game.CLOAK_TYPE: 65, game.BONE_HELM_TYP
               # the girdles: the Belt (42); the Amulet of Magic Resistance: the Necklace (36); the Boots of
               # Speed: the Boots (68), as npcitems.TYPES makes their types
               game.BACK_GIRDLE_TYPE: 42, game.URNST_GIRDLE_TYPE: 42, game.MR_AMULET_TYPE: 36,
-              game.SPEED_BOOTS_TYPE: 68}
+              game.SPEED_BOOTS_TYPE: 68,
+              # the Chitinward: the leather chest, arm and leg armour (6, 7, 8)
+              game.KREEN_CHEST_TYPE: 6, game.KREEN_ARMS_TYPE: 7, game.KREEN_LEGS_TYPE: 8}
 
 
 # The cahulaks (with the new magic weapons): Legcrusher's two clubs a Cahulaks +1 (a copy of the

@@ -320,6 +320,8 @@ def gear_types(sl_objects: gff.Chunks, objects: gff.Chunks, sl_table: bytes, pai
             sl = ravager.SL_EXTRA_TYPES[w - ravager.EXTRA_FIRST]
         elif w == ravager.GLOVES_OWN:
             sl = ravager.SL_GLOVES_TYPE
+        elif ravager.KREEN_OWN <= w < ravager.KREEN_OWN + len(game.KREEN_TYPES):
+            sl = game.KREEN_TYPES[w - ravager.KREEN_OWN]
         elif w in kinds:
             sl = next((t for t in range(sl_count) if t in ravitems.sl_kinds()
                        and ravitems.same_weapon(t, sl_table, w, wotr_table)), None)

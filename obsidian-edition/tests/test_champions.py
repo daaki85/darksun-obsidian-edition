@@ -77,8 +77,12 @@ class ObjectTests(unittest.TestCase):
             recs = dataitems.records(out[("RDFF", obj)])[0]
             self.assertEqual(recs[0].data[game.CREATURE_ABILITIES + 1], dex)
             self.assertEqual(recs[1].data[game.SHEET_ABILITIES + 1], dex)
-        gythka, = dataitems.items_of(out[("RDFF", champions.TOHR_KREEN)])
+        gythka, *chitin = dataitems.items_of(out[("RDFF", champions.TOHR_KREEN)])
         self.assertEqual((gythka[game.ITEM_PLUS], struct.unpack_from("<H", gythka, game.ITEM_NAME)[0]), (1, 0x148))
+        # (and the Chitinward it wears, the lesser set: +1, 10,000 / 6,000 / 6,000, the user's)
+        self.assertEqual([(struct.unpack_from("<H", r, game.ITEM_TYPE)[0], r[game.ITEM_PLUS],
+                           struct.unpack_from("<H", r, 6)[0]) for r in chitin],
+                         [(game.KREEN_CHEST_TYPE, 1, 10000), (game.KREEN_ARMS_TYPE, 1, 6000), (game.KREEN_LEGS_TYPE, 1, 6000)])
         self.assertEqual(struct.unpack_from("<H", out[("OJFF", champions.BODY)], kalzith.OJFF_PICTURE)[0], champions.BODY)
         self.assertIn(("BMP ", champions.BODY), out)
         body = out[("RDFF", champions.BODY)]
