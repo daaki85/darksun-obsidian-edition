@@ -1473,8 +1473,6 @@ party detects invisibility (the spell, or [Shadowseeker](ITEMS.md#every-magic-it
 game draws the invisible like anyone else; being unseen only makes them harder to hit (4 worse) and
 better at saving against a spell aimed at them, for whoever can't detect invisibility.
 
-![Gerakis in the slave pens drawn as ever (left) and see-through (right): the floor and his shadow show through him, the others solid beside him](docs/see-through.png)
-
 ![Cenna, a fighter-thief, in the Skull Temple fight in the sewers: she hides in shadows and goes see-through, the floor showing through her; the label over a worshipper reads Backstab 2+ (95%), she backstabs him for 23 and turns solid again](docs/backstab-see-through.gif)
 
 *A backstab from hiding, the clip from the trailer: Cenna goes see-through as she hides, and solid

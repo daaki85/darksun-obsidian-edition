@@ -1974,7 +1974,7 @@ For an outfit review with the loader detached, stage the walking and fighting ch
   `default-party-armor.png`, `floating-charges.png` (Armor dropped on Gerakis's portrait: Cilla
   hides and isn't struck), `whirlwind.gif` (Cilla made an air druid with `sheetbyte.py 3 0x22 5`
   and `spellsetup.py 3=12`, LEVEL to 6), `dust.png`, `magic-glint.gif` (`itemplus.py`) from the
-  arena's waves after `topartyfight.sh`; `see-through.png`, `picture-modes.png`, `steady-pace.gif`,
+  arena's waves after `topartyfight.sh`; `picture-modes.png`, `steady-pace.gif`,
   `gear.png` from `pens-after-arena`; `creation-store-recall.png` from a new character. To catch a
   label or a spell's bolt, start a grab loop before the click. A Ctrl+F5 loop was too slow for
   Fogbolt's bolt (gone by the first capture); a loop of `import -window $W` grabs (60, `sleep 0.03`
