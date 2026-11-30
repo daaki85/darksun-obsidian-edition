@@ -3,12 +3,11 @@
 Each build's picture is a layer in inventory-garments.zip (`entry`: `{figure}/body{classes}`) over the stock
 figure: a painted pixel replaces the stock one, CLEAR cuts back to the parchment, and an absent
 pixel keeps the stock. A whole repainted figure is a layer too: the import command turns a picture
-painted over the whole figure into one, keeping the stock head (HEAD) pixel for pixel unless told
-not to, and drawing only in colours no area's palette changes (spritegear.STEADY). The inventory
+painted over the whole figure into one, head and all, drawing only in colours no area's palette changes (spritegear.STEADY). The inventory
 is drawn in the area's palette, so a colour from the changing ranges (80-127 and the like) shows
 as the painter meant only in some areas: the Druid's tan kilt was grey-green in the slave pens.
 
-    python -m dsloader.inventoryart import GAME_DIR FIGURE CLASS PICTURE [--repaint-head]
+    python -m dsloader.inventoryart import GAME_DIR FIGURE CLASS PICTURE
     python -m dsloader.inventoryart import-roster GAME_DIR FOLDER
     python -m dsloader.inventoryart steady GAME_DIR
 
@@ -42,10 +41,6 @@ KREEN = 13
 THRI_KREEN = ((1,), (2,), (3,), (4,), (6,), (7,), (1, 3), (1, 6), (1, 7), (2, 3), (2, 6), (3, 6), (6, 7),
               (1, 3, 6), (1, 6, 7), (2, 3, 6))
 ARCHIVE = Path(__file__).with_name("inventory-garments.zip")
-# The stock head each human figure keeps through every class, as (top, bottom, left, right),
-# bottom and right excluded: the man's face below the stock helmet (his hair is the painter's, one
-# for all classes), the woman's face, hair and tiara. The other races' figures keep no box.
-HEAD = {0: (8, 15, 19, 32), 1: (0, 15, 14, 31)}
 
 Rows = List[List[Optional[int]]]
 RGB = Tuple[int, int, int]
@@ -136,10 +131,9 @@ def nearest(rgb: RGB, colours: Sequence[RGB], allowed: Sequence[int]) -> int:
                + 2 * (colours[c][2] - b) ** 2)
 
 
-def layer_from_picture(picture: List[List[Optional[RGB]]], stock: Rows, colours: Sequence[RGB],
-                       head: Optional[Tuple[int, int, int, int]] = None) -> Rows:
+def layer_from_picture(picture: List[List[Optional[RGB]]], stock: Rows, colours: Sequence[RGB]) -> Rows:
     """The layer that turns STOCK into PICTURE (rows of RGB, None where nothing is painted):
-    None where the stock pixel stays (inside HEAD, or the same colour), CLEAR where the picture
+    None where the stock pixel stays (the same colour), CLEAR where the picture
     leaves a stock pixel bare, and elsewhere the nearest fixed colour."""
     if (len(picture), len(picture[0])) != (len(stock), len(stock[0])):
         raise ValueError(f"picture is {len(picture[0])}x{len(picture)}, the figure "
@@ -150,9 +144,7 @@ def layer_from_picture(picture: List[List[Optional[RGB]]], stock: Rows, colours:
     for y, (row, base) in enumerate(zip(picture, stock)):
         out: List[Optional[int]] = []
         for x, (rgb, old) in enumerate(zip(row, base)):
-            if head and head[0] <= y < head[1] and head[2] <= x < head[3]:
-                out.append(None)
-            elif rgb is None:
+            if rgb is None:
                 out.append(None if old is None else CLEAR)
             elif old is not None and tuple(colours[old]) == rgb:
                 out.append(None)
@@ -196,8 +188,7 @@ def main(argv: List[str]) -> int:
         game_dir, figure, cls, path = argv[1], int(argv[2]), int(argv[3]), argv[4]
         gameart = art.GameArt(game_dir)
         _, _, stock = art.decode_frame(gameart.figures[art.FIGURE_FIRST + figure])
-        head = None if "--repaint-head" in argv else HEAD.get(figure)
-        layer = layer_from_picture(read_picture(path), stock, gameart.colours, head)
+        layer = layer_from_picture(read_picture(path), stock, gameart.colours)
         _rewrite({entry(figure, (cls,)): icons.encode(layer)})
         painted = sum(p is not None for row in layer for p in row)
         print(f"{figure}/body{cls}: {painted} pixels over the stock figure")
@@ -213,8 +204,7 @@ def main(argv: List[str]) -> int:
                 else:
                     wanted = (tuple(sorted(CLASSES.index(c) + 1 for c in path.stem.split("-"))),)
                 for classes in wanted:
-                    head = HEAD.get(figure) if 8 not in classes else None  # (a Thief's hood)
-                    layer = layer_from_picture(read_picture(path), stock, gameart.colours, head)
+                    layer = layer_from_picture(read_picture(path), stock, gameart.colours)
                     entries[entry(figure, classes)] = icons.encode(layer)
         _rewrite(entries)
         print(f"{len(entries)} layers from {argv[2]}")

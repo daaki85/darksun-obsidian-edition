@@ -172,16 +172,23 @@ MAGIC[ROBE] = Gear(_mod(game.ROBE_TYPE), b"Dusk Robe", ROBE_VALUE, 3, Picture(SL
 # in the sequel, both a thri-kreen's alone, worldgear.CHITINWARD): the greater +2, its chest of Free Action (the
 # power of the Urik team's Armor +3, 834's, whose record the three are made from), at three times the lesser's
 # price for the chest, a little over three for each limb (30,000, 20,000, 20,000; Shattered Lands' 10,000 and 6,000);
-# the mod's types (ravager.KREEN_OWN on) and names, Shattered Lands' green pictures (icons.ICONS: its cycled green,
-# the sequel's shine of that colour)
+# the mod's types (ravager.KREEN_OWN on) and names. The greater shell is amber-bronze. The joint and
+# the cycling green pixels keep their original colours.
 KREEN_LIKE = 834
 FREE_ACTION_POWER = 175 + 1  # (ravobjects.FREE_ACTION_POWER: Free Action, DATA 175, the spell + 1)
+CHITIN_AMBER = {69: 204, 70: 207, 53: 179, 54: 180, 55: 181, 56: 182, 57: 184}
+
+
+def amber_shell(rows):
+    return icons.recolour(rows, CHITIN_AMBER)
+
+
 GREATER_CHITINWARD = ("chitinward chest +2", "chitinward arms +2", "chitinward legs +2")
 for _key, _type, _name, _pic, _value, _power in zip(
         GREATER_CHITINWARD, game.KREEN_TYPES, (worldgear.CHITINWARD_CHEST, worldgear.CHITINWARD_ARMS,
                                                worldgear.CHITINWARD_LEGS),
         worldgear.CHITINWARD_PICTURES, (30000, 20000, 20000), (FREE_ACTION_POWER, 0, 0)):
-    MAGIC[_key] = Gear(_mod(_type), _name, _value, 2, Picture(_pic), KREEN_LIKE, _power)
+    MAGIC[_key] = Gear(_mod(_type), _name, _value, 2, Picture(_pic, amber_shell), KREEN_LIKE, _power)
 GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC}
 
 # The sequel's own items that no person, body, chest or script of it gives (the user's, 2026-11-29: findable, with
@@ -381,6 +388,19 @@ def picture_object(key: str) -> int:
     return own
 
 
+# Earlier saves gave +2 pieces the transferred +1 object's number. Match the type and
+# enchantment as well as that number before updating a loaded item.
+OLD_CHITINWARD = {(-ravitems.own_object(GEAR[k].picture.sl), GEAR[k].type): picture_object(k)
+                  for k in GREATER_CHITINWARD}
+
+
+def legacy_shell(item: bytes) -> Optional[int]:
+    if item[ITEM_PLUS] == 2:
+        return OLD_CHITINWARD.get((struct.unpack_from("<h", item)[0],
+                                   struct.unpack_from("<H", item, ravitems.ITEM_TYPE)[0]))
+    return None
+
+
 def name_number(name, sequel_text: bytes) -> int:
     """The sequel's name number for NAME (Gear.name)."""
     from . import ravager
@@ -477,6 +497,13 @@ def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequ
         if key in used:
             out.update(picture_chunks(key, sl_objects, sl_palette, stable, item_record(key, objects, sequel_text),
                                       table))
+    # Older saves can open directly on a +2 item with the old object or cached BMP number.
+    # A real transfer takes precedence at these numbers when ravager.objects_fixed combines the files.
+    for key in GREATER_CHITINWARD:
+        if key in used:
+            old = ravitems.own_object(GEAR[key].picture.sl)
+            for kind in ravitems.OBJECT_KINDS:
+                out[kind, old] = out[kind, picture_object(key)]
     for key in BOOKS:
         if key in used:
             out.update(book_chunks(key, objects))
