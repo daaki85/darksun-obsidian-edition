@@ -1562,8 +1562,10 @@ and the same race and DEX adjustments.
 - **Read languages** is rolled when a Shinobi reads a scroll, and when a thief
   reads [old writing](FEATURES.md#reading-old-writing) the story puts in the
   way: Dagolar's slime-covered book in Shattered Lands, the Pay Schedule and
-  Zydeko's scroll shelf in Wake of the Ravager. The Effects screen shows every
-  thief's chance, `READ LANG. 35%`.
+  Zydeko's scroll shelf in Wake of the Ravager. At the Pay Schedule anyone it
+  fails, or who isn't a thief, rolls INT: a d20 no higher than INT less 16 (5%
+  at INT 17, 30% at 22). The Effects screen shows every thief's chance,
+  `READ LANG. 35%`.
 
 *Without the mod:* the game's own chances, which run much higher (a base of its
 own plus 4 a level), and a penalty when a thief holds anything in either hand,

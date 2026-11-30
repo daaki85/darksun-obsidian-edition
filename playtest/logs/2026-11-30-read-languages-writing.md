@@ -53,3 +53,11 @@ Pictures: [the Pay Schedule](img/2026-11-30-pay-schedule-thief.png), [Zydeko's s
 [the slime book](img/2026-11-30-slime-book-thief.png).
 
 No new area reached (water: nothing to note).
+
+## The Pay Schedule's INT roll (later the same day)
+
+The user's change: a thief's read languages first, then for anyone it fails an INT roll in place of INT 17 reading
+at once (a d20 no higher than INT less 16, GPL 69's `random(19) + 1` form). Played the same way (`ravprobe.py
+1405a30026` from `ravager-roost`): Thy'rokh (druid, INT 16) can't read it; at INT 25 (`ravmem.py int=2:25`, a d20 of 9
+or less) she read it on the sixth look, the clean schedule, each look a read languages roll needing 0 in the dice log
+first. The INT roll itself isn't in the sequel's dice log.

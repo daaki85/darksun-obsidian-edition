@@ -991,6 +991,13 @@ class GameFileTests(unittest.TestCase):
                     if o.code == scriptfixes.IF:
                         self.assertIn(by[o.args[0][1]].code, (scriptfixes.ELSE, scriptfixes.ENDIF))
                 self.assertEqual((ops[-1].code, ops[-1].args), (scriptfixes.JUMP, [("n", back)]))
+        pay = [(o.code, o.args) for o in gpl.decode(scripts[("GPL ", 38)], types)]  # (the INT roll after: a d20)
+        self.assertIn((scriptfixes.TEST, [("expr", ["(", "(", ("op", gpl.Op(0, 0x52, [("n", 19)])), ")", "+", ("n", 1), ")",
+                       "<=", "(", ("field", 0x8026, [29]), "-", ("n", ravscripts.PAY_INT_LESS), ")"])]),
+                      [(c, [("expr", [x if not isinstance(x, tuple) or x[0] != "op" else ("op", gpl.Op(0, x[1].code, x[1].args))
+                                      for x in a[0][1]])] if a and isinstance(a[0], tuple) and a[0][0] == "expr" else a)
+                       for c, a in pay])
+        self.assertEqual(ravscripts.PAY_INT_LESS, 16)
         shelf = gpl.decode(scripts[("GPL ", 220)], types)
         cmds = [(o.code, o.args) for o in shelf]
         self.assertIn((0x16, [("n", 1), ("var", 7, ravscripts.SHELF_READ)]), cmds)
