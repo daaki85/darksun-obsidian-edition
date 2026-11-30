@@ -499,7 +499,7 @@ and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark 
 The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,
 Darts +1 and Javelin +1 shine green. The Lotulis +2, Trikals and Great Swords shine water
 blue, and the Double Spear +2 shines fire. The Cahulaks +2 shimmer blue; the Cahulaks +1,
-Emberlash and Ironwhirl carry fire. Spell arrows' heads, not the quiver, take their spell's colours, with icy white and blue for
+Emberlash and Ironwhirl carry fire. Spell arrows' heads, not the quiver, take their spell's colours, with icy blues for
 Chill Touch, gold and white for Shocking Grasp, and violet for Vampiric Touch.
 
 Dropped items show their icons on the map. A magic weapon glints on its wielder's figure

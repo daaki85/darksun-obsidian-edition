@@ -197,7 +197,7 @@ def fit_box(rows: Rows, size: int = BOX_PICTURE) -> Rows:
     return out
 
 
-CHILL = (46, 220, 161, 220)  # (Magic Missile's white, cyan and blue)
+CHILL = (162, 161, 220, 161)  # (ice blues and Magic Missile's cyan: bluer, the user's ask, 2026-11-30)
 SHOCK = (45, 64, 46, 65)  # (the purse's coin golds, and white)
 
 
@@ -750,7 +750,8 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Burning Arrows", 0xFBD2, 2614, 2615, lambda r: glow(r, arrow_head, FIRE)),
     ("Chill Arrows", 0xFBD2, 2616, 2617, lambda r: shining(r, arrow_head, CHILL)),
     ("Shocking Arrows", 0xFBD2, 2618, 2619, lambda r: shining(r, arrow_head, SHOCK)),
-    ("Vampiric Arrows", 0xFBD2, 2620, 2621, lambda r: shining(r, arrow_head, VIOLET)),
+    # (Vampiric Touch's shine the mind's violet the game cycles, in both games the violet run: the user's, 2026-11-30)
+    ("Vampiric Arrows", 0xFBD2, 2620, 2621, lambda r: shining(r, arrow_head, VIOLET, MIND)),
     # the game's own Sling +1 (in a chest, object 1068) names a picture, object 2644, that its data
     # hasn't: blank in a shop or a pack. The Sling's, every other pixel of its strap in the green (the sequel's Sling's)
     ("Sling +1", 0xFC09, 2644, 2645, lambda r: glow(r, lambda p, x, y: 137 <= p <= 140 and (x + y) % 2 == 0, GREEN)),
