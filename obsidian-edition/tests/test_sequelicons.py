@@ -205,10 +205,11 @@ class DrawnTests(unittest.TestCase):
         self.assertEqual((rows[0][0], rows[-1][-1]), (214, 214))
 
     def test_magic_darts_shine_their_points(self):
-        """In the green, as the sequel's magic darts."""
+        """In the green, as the sequel's magic darts: a spot of their points (icons.glint), the rest as drawn."""
         plus = next(make for n, _, _, _, make in icons.ICONS if n == "Darts +1")([])
         points = [p for row in plus for p in row if p is not None and p in icons.GREEN]
-        self.assertEqual(len(points), 2 * sum(line.count("G") + line.count("g") for line in icons.DART))
+        self.assertEqual(len(points), icons.glint_budget(plus))
+        self.assertLess(len(points), 2 * sum(line.count("G") + line.count("g") for line in icons.DART))
 
 
 if __name__ == "__main__":

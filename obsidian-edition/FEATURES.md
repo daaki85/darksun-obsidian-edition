@@ -1870,7 +1870,8 @@ Loader's own magic items shine too, never in fire by default: as their story has
 burning ones, such as the Searing Blade), else in the colour Wake of the Ravager gives its own of that
 kind: water's blue, the air's white and blue, violet or green. The named weapons and shields and each tier of
 Bracers of Defense have icons of their own, drawn pixel by pixel, their edges and fittings shimmering in
-that colour. Which item shines in which: [icons and names](ITEMS.md#icons-and-names). How it works:
+that colour. Every glow is a small spot of 4 to 6 pixels, as the games' own (2 to 6 on theirs): a
+sword's guard, the two ends of a double spear, never a whole blade. Which item shines in which: [icons and names](ITEMS.md#icons-and-names). How it works:
 [the icons](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items)
 and [the shine and its colours](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures).
 

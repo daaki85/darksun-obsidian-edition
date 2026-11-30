@@ -10,12 +10,32 @@ INK = {
 
 
 def sprite(pattern, shine):
-    """Walk the marked edge in the same diagonal phases as icons.glow."""
+    """Walk the marked edge in the same diagonal phases as icons.glow: a spot of it (icons.glint), the
+    rest of the edge in the ink most of its unmarked neighbours have."""
     def draw(_):
-        return [[shine[(x + y) % len(shine)] if pixel == "*" else INK[pixel]
-                 for x, pixel in enumerate(row)] for y, row in enumerate(pattern)]
+        from .icons import glint
+        rows = [[None if pixel == "*" else INK[pixel] for pixel in row] for row in pattern]
+        marked = {(x, y) for y, row in enumerate(pattern) for x, pixel in enumerate(row) if pixel == "*"}
+        whole = [[0 if (x, y) in marked else p for x, p in enumerate(r)] for y, r in enumerate(rows)]
+        keep = glint(whole, marked)
+        for x, y in marked:
+            if (x, y) in keep:
+                rows[y][x] = shine[(x + y) % len(shine)]
+            else:
+                rows[y][x] = edge_ink(pattern, x, y)
+        return rows
     return draw
 
+
+def edge_ink(pattern, x, y):
+    """The ink most of the unmarked pixels beside (X, Y) have (the brightest of a tie): a marked edge
+    pixel that doesn't shine."""
+    near = [INK[pattern[y + dy][x + dx]] for dy in (-1, 0, 1) for dx in (-1, 0, 1)
+            if (dx or dy) and 0 <= y + dy < len(pattern) and 0 <= x + dx < len(pattern[y + dy])
+            and pattern[y + dy][x + dx] not in ".*"]
+    if not near:
+        return INK["L"]
+    return max(set(near), key=lambda p: (near.count(p), p))
 
 
 GUTTERKNOT = (

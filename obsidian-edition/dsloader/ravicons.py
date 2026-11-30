@@ -196,11 +196,15 @@ def own(rows: icons.Rows, run: Tuple[int, ...], palette) -> icons.Rows:
     """The sequel's own ROWS shining in RUN alone: their head, the colours sequelicons calls gold or steel in
     PALETTE (the sequel's: a dart's points), and what they have cycling (the darts' flights, which flicker in
     the fire's on the sequel's picture), every pixel stepping along RUN. It is what sequelicons.look makes of the
-    same drawing for Shattered Lands (SEQUEL's Darts +1), so the item is one drawing and one glow in both games."""
+    same drawing for Shattered Lands (SEQUEL's Darts +1), so the item is one drawing and one glow in both games. The
+    head shines in a spot of it (icons.glint), as the games' own magic items do."""
     from . import sequelicons
     head = {p for r in rows for p in r if p is not None and p not in ravshine.CYCLED
             and sequelicons.kind_of(palette[p]) in ("gold", "steel")}
-    return icons.glow(rows, lambda p, x, y: p in head or p in ravshine.CYCLED, run)
+    cycling = {(x, y) for y, r in enumerate(rows) for x, p in enumerate(r) if p in ravshine.CYCLED}
+    keep = cycling | icons.glint(rows, {(x, y) for y, r in enumerate(rows) for x, p in enumerate(r)
+                                        if p in head})  # (a spot of the head)
+    return [[run[(x + y) % len(run)] if (x, y) in keep else p for x, p in enumerate(r)] for y, r in enumerate(rows)]
 
 
 def lit(rows: icons.Rows, colours) -> int:

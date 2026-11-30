@@ -27,7 +27,8 @@ its story (alagorn.py; fire for a burning, drake or sun's thing, the water (WATE
 water's blues and white), the mind or the night (MIND), a beast, thorn, earth or the Green Age (GREEN)),
 else the colour the sequel's own of that item or kind shines in (RAVAGER_SHINE; Blackmace the sequel's
 Mace's green, Light of Dawn its Rod's blue), else one of the four spread among the kind's. The game's own
-magic weapons shine in all four (only Bloodwrath in the fire).
+magic weapons shine in all four (only Bloodwrath in the fire). However much of an icon a glow asks for
+(every other pixel of a blade, all of it), it lights a spot of it, as the games' own (glint: 4 to 6 pixels).
 
 The game reads object pictures from SEGOBJEX.GFF. The game folder is never changed: the Loader
 writes a copy of that file next to the patched game (the dos folder, D: in DOSBox) with an
@@ -205,19 +206,82 @@ def arrow_head(p: int, x: int, y: int) -> bool:
     return (p == 129 or 134 <= p <= 141) and x + y >= 15
 
 
+# How much of an icon glows: the stock games' magic items (both games' every one, measured 2026-11-30)
+# shine in a small spot of 2 to 6 pixels (a sword's guard, a mace's head, the gythka's two blade ends),
+# 3 to 12 in a hundred of their pixels, never a whole blade. The Loader's glows had grown to a third or
+# more (whole blades and heads); the user's ask (2026-11-30): bring them down to the games' own look. A
+# glow keeps GLINT_LEAST pixels (the shimmer still seen, the user's 2026-11-29 floor) to GLINT_MOST, by
+# the icon's size (GLINT_STEPS: below each count of drawn pixels, that many), in at most two spots.
+GLINT_LEAST, GLINT_MOST = 4, 6
+GLINT_STEPS = ((50, 4), (100, 5))
+
+
+def glint_budget(rows: Rows) -> int:
+    """How many pixels of ROWS may glow: GLINT_LEAST to GLINT_MOST by its size (GLINT_STEPS)."""
+    drawn = sum(1 for r in rows for p in r if p is not None)
+    return next((n for below, n in GLINT_STEPS if drawn < below), GLINT_MOST)
+
+
+def glint(rows: Rows, lit: Set[Tuple[int, int]], already: int = 0) -> Set[Tuple[int, int]]:
+    """Which of LIT (the (x, y) a glow would light in ROWS, ALREADY more shining in its run) to keep:
+    all if they are few enough (glint_budget), else a spot of them as the stock games draw one. LIT's
+    groups (pixels two or fewer apart) the two biggest at most, the budget shared between them; in
+    each, the pixels nearest its one nearest the middle of the whole icon (a sword's guard, the inner
+    ends of a double spear's heads)."""
+    keep = glint_budget(rows) - already
+    if len(lit) <= keep:
+        return set(lit)
+    if keep <= 0:
+        return set()
+    groups: List[List[Tuple[int, int]]] = []
+    left = set(lit)
+    while left:
+        seed = min(left, key=lambda q: (q[1], q[0]))
+        left.discard(seed)
+        group, todo = [seed], [seed]
+        while todo:
+            cx, cy = todo.pop()
+            near = [q for q in left if abs(q[0] - cx) <= 2 and abs(q[1] - cy) <= 2]
+            for q in near:
+                left.discard(q)
+            group += near
+            todo += near
+        groups.append(group)
+    groups.sort(key=lambda g: (-len(g), min(g)))
+    groups = groups[:2] if len(groups) > 1 and len(groups[1]) >= 2 and keep >= 4 else groups[:1]
+    drawn = [(x, y) for y, r in enumerate(rows) for x, p in enumerate(r) if p is not None]
+    mx, my = sum(x for x, _ in drawn) / len(drawn), sum(y for _, y in drawn) / len(drawn)
+    out: Set[Tuple[int, int]] = set()
+    for i, group in enumerate(groups):
+        share = keep // len(groups) + (1 if i < keep % len(groups) else 0)
+        cx, cy = min(group, key=lambda q: ((q[0] - mx) ** 2 + (q[1] - my) ** 2, q[1], q[0]))
+        out.update(sorted(group, key=lambda q: ((q[0] - cx) ** 2 + (q[1] - cy) ** 2, q[1], q[0]))[:share])
+    return out
+
+
 def glow(rows: Rows, which: Callable[[int, int, int], bool], colours: Tuple[int, ...]) -> Rows:
-    """Pixels chosen by WHICH(colour, x, y) in colours the game cycles, stepping along them."""
-    return [[colours[(x + y) % len(colours)] if p is not None and which(p, x, y) else p
+    """Pixels chosen by WHICH(colour, x, y) in colours the game cycles, stepping along them: a spot of
+    them (glint), the rest as they were."""
+    run = set(colours)
+    lit = {(x, y) for y, r in enumerate(rows) for x, p in enumerate(r) if p is not None and which(p, x, y)}
+    already = sum(1 for y, r in enumerate(rows) for x, p in enumerate(r) if p in run and (x, y) not in lit)
+    keep = glint(rows, lit, already)
+    return [[colours[(x + y) % len(colours)] if (x, y) in keep else p
              for x, p in enumerate(r)] for y, r in enumerate(rows)]
 
 
 def shining(rows: Rows, which: Callable[[int, int, int], bool], colours: Tuple[int, ...],
             shine: Tuple[int, ...] = WATER) -> Rows:
-    """As `glow`, every other column of its pixels in the WATER colours the game cycles (or SHINE's:
-    GREEN for a green tint): COLOURS (which the game doesn't cycle: violet, night steel, ice, gold)
-    tint it, the cycled ones make it shine as a magic item's does."""
-    return [[(shine[(x + y) % len(shine)] if x % 2 == 0 else colours[(x + y) % len(colours)])
-             if p is not None and which(p, x, y) else p for x, p in enumerate(r)] for y, r in enumerate(rows)]
+    """Pixels chosen by WHICH in COLOURS (which the game doesn't cycle: violet, night steel, ice, gold),
+    stepping along them, a spot of every other column of them (glint) in the SHINE colours the game
+    cycles (the WATER's unless said: GREEN for a green tint), to shine as a magic item's does."""
+    tinted = [[colours[(x + y) % len(colours)] if p is not None and which(p, x, y) else p
+               for x, p in enumerate(r)] for y, r in enumerate(rows)]
+    lit = {(x, y) for y, r in enumerate(rows) for x, p in enumerate(r)
+           if p is not None and x % 2 == 0 and which(p, x, y)}
+    keep = glint(rows, lit)
+    return [[shine[(x + y) % len(shine)] if (x, y) in keep else p
+             for x, p in enumerate(r)] for y, r in enumerate(tinted)]
 
 
 # the leather Helm's shades -> the bone scale armour's (its icons' mauves) of the same brightness
