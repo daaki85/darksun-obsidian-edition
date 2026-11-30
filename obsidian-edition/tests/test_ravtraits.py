@@ -294,6 +294,29 @@ class RangeTests(unittest.TestCase):
         self.assertNotIn("melee_range", done)
         self.assertEqual(ravager.ranged(bytes(15), 39), bytes(15))
 
+    def test_darts_rate(self):
+        """RAV_RATES: the darts' (38) +7 1 made 4, two a round as SL's darts, in ALL 4 and the objects' copies;
+        RAV_SKIP=dart_rate, or a byte not SSI's, leaves it."""
+        from dsloader import dataitems
+        from test_ravtransfer import _gff
+        table = bytearray(ravager.GAME_TYPES * ravager.TYPE_SIZE)
+        for k, (ssi, _) in ravager.RAV_WEIGHTS.items():
+            table[k * 15 + ravager.TYPE_WEIGHT] = ssi
+        table[38 * 15 + ravager.TYPE_RATE] = 1
+        table[71 * 15 + ravager.TYPE_RATE] = 1   # (the net's 1 kept: DSCLOG2's floor throws it every round)
+        recs = [dataitems.Record(3, 0, 4, 38, 5, bytes(table[38 * 15:39 * 15]))]
+        chunk = dataitems.chunk(recs, dataitems.HEADER.pack(dataitems.END, 0, 0, 0, 0, 0))
+        data = _gff({("ALL ", 4): bytes(table), ("RDFF", 5): chunk})
+        out, done = ravager.objects_fixed(data, {"mod_types"})
+        got = gff.read_gff(out)
+        self.assertIn(ravager.RATES_SKIP, done)
+        self.assertEqual((got[("ALL ", 4)][38 * 15 + 7], got[("ALL ", 4)][71 * 15 + 7]), (4, 1))
+        self.assertEqual(dataitems.records(got[("RDFF", 5)])[0][0].data[7], 4)
+        out, done = ravager.objects_fixed(data, {"mod_types", ravager.RATES_SKIP})
+        self.assertEqual(gff.read_gff(out)[("ALL ", 4)][38 * 15 + 7], 1)
+        self.assertNotIn(ravager.RATES_SKIP, done)
+        self.assertEqual(ravager.rated(bytes(15), 38), bytes(15))
+
     @unittest.skipUnless(WOTR and os.path.isfile(os.path.join(WOTR or "", "DSUN.EXE")), "DSUN_WOTR not set")
     def test_in_the_game(self):
         """The site's bytes at 5D308h in the game's program, the double spear's range 2 and the trikal's 1 in its

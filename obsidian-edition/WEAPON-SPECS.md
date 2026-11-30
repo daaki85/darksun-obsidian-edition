@@ -82,7 +82,9 @@ weapon's own rate). Mastery's and grand mastery's bonuses to hit and damage coun
 
 Every missile weapon throws or shoots **at least once a turn**, in both games. Wake of the Ravager
 rates its own darts (and its nets and throwing daggers) at half a throw a round, and the game threw
-them only every other round: a click in the round between spent the turn and threw nothing.
+them only every other round: a click in the round between spent the turn and threw nothing. Its
+darts (Darts and Darts +1) now throw 2 a round, as Shattered Lands' darts do (AD&D's darts are faster
+still; Combat & Tactics puts no missile either game has under one a round).
 
 By skill and level: a warrior's level is the highest of its fighter, gladiator and ranger levels;
 the Battle Mage, Crusader and Mind Warrior go by their own class's level. The rates step up at 7th

@@ -2082,6 +2082,31 @@ def ranged_table(types: bytes) -> bytes:
     return b"".join(ranged(types[k * TYPE_SIZE:(k + 1) * TYPE_SIZE], k) for k in range(len(types) // TYPE_SIZE))
 
 
+# The sequel's darts' rate of fire (a type's +7, in halves a round; SL's +0Bh): SSI rated its darts (38: Darts and
+# Darts +1) 1, half a throw a round, where AD&D throws darts 3 a round (Combat & Tactics: no missile Dark Sun has
+# under 1) and Shattered Lands' darts (the mod's type, 140) 2. Made 4, 2 a round, as SL's (the user's choice,
+# 2026-11-30, with DSCLOG's and DSCLOG2's floor of one a round for every missile: MISSILE_LEAST). A specialist's
+# rate stays the darts' MISSILE_RATE (specialize.MISSILE_RATES). RAV_SKIP=dart_rate is the control.
+TYPE_RATE = 7
+RAV_RATES = {38: (1, 4)}
+RATES_SKIP = "dart_rate"
+
+
+def rated(record: bytes, kind: int) -> bytes:
+    """The sequel's type record RECORD of type KIND with the Loader's rate of fire (RAV_RATES); as it is if
+    KIND has none or RECORD's byte isn't SSI's."""
+    if kind not in RAV_RATES or len(record) != TYPE_SIZE or record[TYPE_RATE] != RAV_RATES[kind][0]:
+        return record
+    out = bytearray(record)
+    out[TYPE_RATE] = RAV_RATES[kind][1]
+    return bytes(out)
+
+
+def rated_table(types: bytes) -> bytes:
+    """The sequel's type table TYPES (ALL 4) with RAV_RATES."""
+    return b"".join(rated(types[k * TYPE_SIZE:(k + 1) * TYPE_SIZE], k) for k in range(len(types) // TYPE_SIZE))
+
+
 def _weighted_copy(record: bytes, kind: int) -> bytes:
     try:
         return weighted(record, kind)
@@ -2090,9 +2115,9 @@ def _weighted_copy(record: bytes, kind: int) -> bytes:
 
 
 def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True, ranges: bool = False,
-                     materials: bool = False) -> gff.Chunks:
+                     materials: bool = False, rates: bool = False) -> gff.Chunks:
     """CHUNKS' RDFF chunks whose copies of a type (TYPE_KIND_RECORD, the type's number its own) RAV_WEIGHTS
-    (with WEIGHTS), RAV_RANGES (with RANGES) or RAV_MATERIALS (with MATERIALS) changes, with the Loader's
+    (with WEIGHTS), RAV_RANGES (with RANGES), RAV_MATERIALS (with MATERIALS) or RAV_RATES (with RATES) changes, with the Loader's
     weight, range and material: they are kept in
     step with ALL 4, which the game's checks read. AIR (the mod's types on: mod_types_table) gives the
     copies of the plain weapons Shattered Lands' class lists too (SL_CLASSES), as ALL 4."""
@@ -2109,6 +2134,7 @@ def weighted_objects(chunks: gff.Chunks, air: bool = True, weights: bool = True,
             data = _weighted_copy(r.data, r.number) if weights else r.data
             data = ranged(data, r.number) if ranges else data
             data = materialled(data, r.number) if materials else data
+            data = rated(data, r.number) if rates else data
             return r._replace(data=_sl_classes(data, r.number) if air else data)
         new = [fixed(r) if r.kind == TYPE_KIND_RECORD and r.number < GAME_TYPES else r for r in recs]
         if new != recs:
@@ -2273,7 +2299,8 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
                   glows: Optional[Callable[[gff.Chunks], gff.Chunks]] = None) -> Tuple[bytes, List[str]]:
     """OBJEX.GFF's bytes with the sequel's item types weighed (RAV_WEIGHTS, unless "weights" is in SKIP), the
     double spear's range 1 (RAV_RANGES, unless "melee_range" is), the club's, bow's and sling's material
-    SL's (RAV_MATERIALS, unless "materials" is), Dragonsbane SL's metal (RAV_OBJECT_TYPES, unless
+    SL's (RAV_MATERIALS, unless "materials" is), the darts' rate of fire SL's (RAV_RATES, unless "dart_rate" is),
+    Dragonsbane SL's metal (RAV_OBJECT_TYPES, unless
     "object_types" is), and the
     mod's item types after them (unless "mod_types" is),
     ADDED's objects (the party transfer's: ravitems; but its names chunk) unless "transfer_items" is, and
@@ -2303,10 +2330,13 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
     materials = "materials" not in skip and materialled_table(types) != types
     if materials:
         types = materialled_table(types)
+    rates = RATES_SKIP not in skip and rated_table(types) != types
+    if rates:
+        types = rated_table(types)
     if "mod_types" not in skip:
         new[TYPES_CHUNK] = mod_types_table(types)
         done.append("mod_types")
-    elif weights or ranges or materials:
+    elif weights or ranges or materials or rates:
         new[TYPES_CHUNK] = types
     retyped = {} if "object_types" in skip else retyped_objects({**chunks, TYPES_CHUNK: types})
     if retyped:  # (Dragonsbane of SL's metal: RAV_OBJECT_TYPES; its copy of the type weighed below)
@@ -2341,10 +2371,10 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         if made:
             new.update(made)
             done.append(ravarrows.SKIP)
-    if weights or ranges or materials:  # (the types' copies in the objects, the game's and those added above, in step with ALL 4)
+    if weights or ranges or materials or rates:  # (the types' copies in the objects, the game's and those added above, in step with ALL 4)
         new.update(weighted_objects({**chunks, **new}, air="mod_types" not in skip, weights=weights, ranges=ranges,
-                                    materials=materials))
-        done += ["weights"] * weights + ["melee_range"] * ranges + ["materials"] * materials
+                                    materials=materials, rates=rates))
+        done += ["weights"] * weights + ["melee_range"] * ranges + ["materials"] * materials + [RATES_SKIP] * rates
     if "item_shine" not in skip:  # (the sequel's still magic items' icons made to shine: ravshine)
         from . import ravshine
         shine = ravshine.chunks(chunks)

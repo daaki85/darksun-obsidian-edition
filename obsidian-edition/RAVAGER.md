@@ -518,6 +518,9 @@ metal, its Crystal Sword obsidian and Promere Hammer metal, each as Shattered La
 which. The Chameleon Gloves a Shattered Lands party brings are Shattered Lands' own again: leather, worn in a hand
 and blinding whoever they touch (the sequel had given them a gem's type, of no material and no weapon).
 
+**Darts' rate.** The sequel's Darts and Darts +1 throw 2 a round with the Loader, as Shattered Lands' darts
+(the sequel threw them half a dart a round); every missile weapon throws at least once a round ([the rule](WEAPON-SPECS.md#attacks-a-round)).
+
 ## The sequel's colours
 
 Wake of the Ravager keeps its own colours. Matching them to Shattered Lands' is a

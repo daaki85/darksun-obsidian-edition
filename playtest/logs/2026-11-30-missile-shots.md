@@ -40,6 +40,16 @@ DSCLOG2's `MISSILE_FLOOR` (from `OFF_HAND`) and DSCLOG's `MISSILE_LEAST` (in `PR
 halves at least 2, one shot a turn, in both games; `game.MISSILE_LEAST` for the dice log's figures. Seen:
 round 2 (clock 371, even), Thy'rokh's darts thrown at a thug 4 squares off (`needs 6+ (75%)`, a hit).
 
+## The sequel's darts at two a round (the user's choice)
+
+The user chose the floor and the sequel's own darts at the darts' rate: `ravager.RAV_RATES` makes type 38's +7
+(Darts, Darts +1) 4, two a round, as Shattered Lands' darts. Seen in the same fight on a fresh load
+(`ravtypes.py 38` in the running copy: `+7 04`): round 1 (clock 312, odd) Thy'rokh threw twice at a thief; round 2
+(clock 372, even), after walking two squares off (two blows of opportunity, both missed), twice again, `needs 12+
+(45%)` each, the pointer's label over the thief the same ([picture](img/2026-11-30-darts-even-round.png)).
+Ending a party member's turn: `Q`, then a click on END TURN in the menu it opens beside the member (the menu's
+place moves with the member, so look first); Space and Q alone don't end it.
+
 ## The hover label
 
 With the attack pointer on a far enemy the label gave the hand weapon's number for a thrown weapon (the

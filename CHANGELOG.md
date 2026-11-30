@@ -59,6 +59,17 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: every missile weapon throws or shoots at least once a turn, in both games** (#472, branch
+`claude/missile-shots-label`; the user's rule, 2026-11-30). The sequel rates darts, the net, the throwing dagger and
+arrows at one shot every two rounds, so in every other round the shot was lost, with or without an attack of
+opportunity before it. The helpers (DSCLOG `probe_attacks`, DSCLOG2 `missile_floor`) now raise a missile's rate to
+one a round, and the Loader's hit chances follow (`game.MISSILE_LEAST`); the sequel's own darts (type 38, Darts
+and Darts +1) are rated 2 a round, as SL's darts (`ravager.RAV_RATES`, `RAV_SKIP=dart_rate`). No SL weapon is rated below that, so SL
+plays as before. The helpers change, so Dark Sun Recompiled needs its usual converge.
+
+**Fixed: the attack pointer's chance over a far enemy is the missile weapon's** (#472): a thrown weapon needs no
+quiver (`quiver.loaded`), so darts no longer showed the hand weapon's chance.
+
 **Changed: a halfling's +1 to hit is the sling's and the staff sling's alone, in both games** (#470, branch
 `claude/halfling-sling-only`; the user's rule, 2026-11-30). #395's fix gave it for any thrown weapon and any
 that shoots without ammunition (the chatkcha, javelins and darts; in the sequel the net, the Spirit Hammer and the
