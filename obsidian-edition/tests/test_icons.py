@@ -38,6 +38,9 @@ def ranged_gff(types):
     return bytes(out + toc + b"trailing bytes the game's file has")
 
 
+CYCLED = set(range(1, 16)) | set(range(240, 249))
+
+
 class PictureTests(unittest.TestCase):
     ROWS = [[None, 1, 2, None], [None] * 4, [3] * 4, [None, None, None, 4]]
 
@@ -136,6 +139,41 @@ class PictureTests(unittest.TestCase):
         rows = [[1, 2, None]]
         self.assertEqual(icons.glow(rows, lambda p, x, y: p == 2, icons.FIRE), [[1, icons.FIRE[1], None]])
 
+    def test_glow_a_spot(self):
+        """A glow lights a spot as the stock games' magic items do (2026-11-30): a whole blade asked, its
+        glint_budget pixels nearest the icon's middle, in one piece; the rest as drawn."""
+        blade = [[209 if x == y else None for x in range(30)] for y in range(30)]  # (30 pixels)
+        out = icons.glow(blade, lambda p, x, y: True, icons.WATER)
+        lit = [(x, y) for y, r in enumerate(out) for x, p in enumerate(r) if p in icons.WATER]
+        self.assertEqual(len(lit), icons.GLINT_LEAST)
+        self.assertEqual(sorted(x for x, _ in lit), [12, 13, 14, 15])  # (the middle)
+        self.assertTrue(all(out[y][x] == 209 for y in range(30) for x in range(30) if x == y and (x, y) not in lit))
+
+    def test_glow_two_ends(self):
+        """Two heads apart (a double spear's): the spot shared between them, at their inner ends."""
+        rows = [[None] * 40 for _ in range(1)]
+        for x in list(range(0, 6)) + list(range(34, 40)):
+            rows[0][x] = 210
+        for x in range(6, 34):
+            rows[0][x] = 139
+        out = icons.glow(rows, lambda p, x, y: p == 210, icons.GREEN)
+        lit = [x for x, p in enumerate(out[0]) if p in icons.GREEN]
+        self.assertEqual(lit, [4, 5, 34, 35])
+
+    def test_every_magic_icon_glows_like_the_games(self):
+        """No Loader icon has more than GLINT_MOST pixels of its glow (but those drawn so: the crown's and
+        Urnst's gold, which is their metal)."""
+        drawn = {"Sunking Crown", "Golden Girdle of Urnst"}
+        blank = [[None]]
+        for name, _, _, _, make in icons.ICONS:
+            if name in drawn or "Bracers" not in name and name not in ("Gutterknot", "Drakejaw", "Glasshewer",
+                                                                         "Thornwall", "Gutterward", "Ironbulwark",
+                                                                         "Hayneedle", "Nightsliver", "Darts +1"):
+                continue
+            with self.subTest(name=name):
+                rows = make(blank)
+                self.assertLessEqual(sum(p in CYCLED for r in rows for p in r), icons.GLINT_MOST)
+
 
 class CopyTests(unittest.TestCase):
     def setUp(self):
@@ -219,13 +257,14 @@ class CopyTests(unittest.TestCase):
                  for name, _, _, icon, _ in icons.ICONS if "Ring" in name]
         self.assertLessEqual(rings[0], set(icons.VIOLET) | set(icons.WATER))  # Pehtucl's: violet, shining
         self.assertTrue(rings[0] & set(icons.WATER))
-        self.assertLessEqual(rings[1], set(icons.WATER))  # the arena's: the water's, not the fire by default
+        self.assertLessEqual(rings[1], set(icons.WATER) | {0x3A})  # the arena's: a spot in the water's, not the fire
+        self.assertTrue(rings[1] & set(icons.WATER))
         ids = [k for k in new if k[0] == "BMP "]
         self.assertEqual(len(ids), len(set(ids)))  # no icon numbered as another's map picture
 
     def test_game_items_made_to_shine(self):
-        """The Parting Staff (object 30044): its icon, in place, with its blue gem (158-161) in the
-        water's colours the game cycles; the rest of it as it was."""
+        """The Parting Staff (object 30044): its icon, in place, with a spot of its blue gem (158-161) in
+        the water's colours the game cycles; the rest of it as it was."""
         staff = [[158 if y < 3 else 64 if x == y else None for x in range(5)] for y in range(8)]
         chunks = {("OJFF", 30044): bytes(12) + struct.pack("<H", 2157) + b"rest",
                   ("BMP ", 2157): icons.encode(staff)}
@@ -235,7 +274,9 @@ class CopyTests(unittest.TestCase):
         new = icons.new_chunks(chunks)
         self.assertNotIn(("OJFF", 30044), new)  # (the object as it was: its icon's number the same)
         rows = icons.decode(new[("BMP ", 2157)])
-        self.assertTrue(all(p in icons.WATER for r in rows[:3] for p in r))
+        gem = [p for r in rows[:3] for p in r]
+        self.assertEqual(sum(p in icons.WATER for p in gem), icons.glint_budget(staff))  # (a spot: icons.glint)
+        self.assertTrue(all(p in icons.WATER or p == 158 for p in gem))
         self.assertEqual(rows[3:], staff[3:])
 
     def test_no_map_picture(self):
@@ -463,7 +504,10 @@ class BoxTallInDataTests(unittest.TestCase):
             if name not in plain:
                 with self.subTest(name=name):
                     rows = icons.decode(pictures["BMP ", picture])
-                    self.assertGreaterEqual(sum(p in cycled for row in rows for p in row), 4)
+                    lit = sum(p in cycled for row in rows for p in row)
+                    self.assertGreaterEqual(lit, 4)
+                    if name not in ("Sunking Crown", "Golden Girdle of Urnst"):  # (gold drawn so: their metal)
+                        self.assertLessEqual(lit, icons.GLINT_MOST)  # (a spot, as the games': icons.glint)
 
     def test_every_tall_weapon_icon_in_box_tall(self):
         """In the copy as built: every carried item's icon (an item of a type not scenery in any

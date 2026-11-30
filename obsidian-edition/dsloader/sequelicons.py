@@ -166,7 +166,7 @@ SHAPES = {"great sword": lambda rows: icons.longer_blade(rows, cut=7)}
 
 def look(rows: Rows, palette, material: str, glow, stable, kind: str = "") -> Rows:
     """The sequel's ROWS (of KIND) as an icon of Shattered Lands: its shape (SHAPES), in its
-    colours, and burning as GLOW says: its head, and every pixel the sequel's own picture has cycling
+    colours, and burning as GLOW says: a spot of its head (icons.glint), and every pixel the sequel's own picture has cycling
     (the darts' flights, which flicker there: a plain one's lie still), as ravicons.own has the sequel's."""
     shaped = SHAPES.get(kind, lambda r: r)(rows)
     out, head = in_shattered_lands(shaped, palette, material, stable)
@@ -174,7 +174,9 @@ def look(rows: Rows, palette, material: str, glow, stable, kind: str = "") -> Ro
         return out
     colours, half = glow
     lit = {(x, y) for y, row in enumerate(shaped) for x, p in enumerate(row) if p in ravshine.CYCLED}
-    return icons.glow(out, lambda p, x, y: (x, y) in lit or p in head and (not half or (x + y) % 2 == 0), colours)
+    keep = lit | icons.glint(out, {(x, y) for y, r in enumerate(out) for x, p in enumerate(r)
+                                   if p in head and (x, y) not in lit and (not half or (x + y) % 2 == 0)})
+    return [[colours[(x + y) % len(colours)] if (x, y) in keep else p for x, p in enumerate(r)] for y, r in enumerate(out)]
 
 
 def read(wotr_resources: Optional[str]) -> Tuple[Dict[str, Rows], Sequence[Tuple[int, int, int]]]:
