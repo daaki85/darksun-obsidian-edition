@@ -63,10 +63,10 @@ Releases, newest first (2.17.1 and older in the archive):
 the owner's ask, 2026-11-30). [The items page](obsidian-edition/ITEMS.md#body-armour-in-the-sequel) had one table,
 "Armour and worn items in the sequel", whose Material column was a dash for twelve of its 23 rows (the bracers, the
 belt, the boots, the cloak, the amulets, the Ioun Stone, the Circlet and the ring). It is five now, each with the columns of Shattered
-Lands' table of the same name: body armour, arm and leg armour (a Slot column), head, shields and gloves, and other
-worn items (a Slot column in the material's place: head, arms, waist, feet, cloak, neck, finger, each read from the
-item type's place on the body in the Loader's copy of `OBJEX.GFF`; the Ioun Stone and the Circlet of Clarity are worn
-on the head). Promere's Armor and the Scale Armor +1 were a row for the three pieces; each piece has its row and its
+Lands' table of the same name: body armour, arm and leg armour (a Slot column), head (the Circlet of Clarity with the
+helms, its material "none (not armour)" as Shattered Lands' circlets'), shields and gloves, and other worn items (a
+Slot column in the material's place: head for the Ioun Stone, then arms, waist, feet, cloak, neck, finger, each read
+from the item type's place on the body in the Loader's copy of `OBJEX.GFF`). Promere's Armor and the Scale Armor +1 were a row for the three pieces; each piece has its row and its
 own icon (four new pictures, `docicons.RAV_ICONS`: objects 804, 803, 850, 851). The mod's Bone Helm and AC 8 bracers
 have their icons and an Item cell, where the name stood in the Icon column. The Net +1's material reads "none", as
 the Silk Armor's. No row's facts change.

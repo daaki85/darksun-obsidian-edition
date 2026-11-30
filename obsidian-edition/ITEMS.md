@@ -679,6 +679,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 | ![](docs/items/wotr-helm-of-domination.png) | Metal | Helm of Domination | Dominate, cast from the USE screen (12 charges) | carried by **Fermin** in the volcano |
 | ![](docs/items/wotr-helm-gaze-reflection.png) | Metal | Helm | Gaze Reflection on its wearer while worn | only with a party from Shattered Lands: its Helm of Contemplation |
 | ![](docs/items/bone-helm.png) | Bone | ***Bone Helm*** | AC 1 | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): sold by the armourers |
+| ![](docs/items/wotr-circlet-of-clarity.png) | none (not armour) | Circlet of Clarity | Synaptic Static; worn on the head, not armour | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |
 
 ### Shields and gloves in the sequel
 
@@ -694,7 +695,6 @@ Worn in a hand, as in Shattered Lands.
 
 | Icon | Slot | Item | Bonus / power | Where |
 |---|---|---|---|---|
-| ![](docs/items/wotr-circlet-of-clarity.png) | Head | Circlet of Clarity | Synaptic Static | carried by **Raenika** in Kalak's pyramid (the mod: no one had it) |
 | ![](docs/items/wotr-ioun-stone.png) | Head | Ioun Stone | two: one CON +1 while worn; the other's power is movement +0, which changes nothing | the CON +1 one on the dead team from Urik in the Crypt (the mod: no one had either; the other, which does nothing, is left out) |
 | ![](docs/items/wotr-bracers.png) | Arms | ***Bracers of Defense*** AC 9 (the sequel's plain Bracer) | AC 9 with no armour worn: [Bracers of Defense](#bracers-of-defense) | carried by the **Runner** in the yuan-ti tunnels, **VA Members** and a **Guard**; the Armorer and a Salesperson sell the AC 8 pair in its place |
 | ![](docs/items/bracers-of-defense-ac-8.png) | Arms | ***Bracers of Defense*** AC 8 | AC 8 with no armour worn: [Bracers of Defense](#bracers-of-defense) | the mod's ([the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel)): sold by the Armorer and a Salesperson, in place of their plain pair |
