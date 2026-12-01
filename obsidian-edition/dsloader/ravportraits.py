@@ -15,7 +15,8 @@ frame 0, drawn at (0FCh, 0Bh) by 836F1h), SELL (BUTN 13304) under it at (255, 59
 
 The Loader's copies make them Shattered Lands':
   * GPLDAT2.GFF: each PORT 48 by 46, the frame cut down from the face's own (its corners kept, the middle
-    of each side left out: `frame`) round the face made 32 by 32 (`smaller`) at (8, 7);
+    of each side left out: `frame`) round a 32 by 32 face at (8, 7): the touched-up painting bundled in
+    ravager-talk-faces.zip (`painted_faces`) where there is one, else the face made smaller (`smaller`);
   * RESOURC2.GFF: BMP 12000 the same frame, empty (frame 0, under the shop's face) and round Shattered
     Lands' dark-sun emblem (frame 1; with no Shattered Lands folder, or its interface left out, the sequel's
     grey wash made 32 by 32: `empty_frame`), WIND 12500 58 high with its text box at x 58 (Shattered Lands'
@@ -31,7 +32,7 @@ The frame is the sequel's own art (Shattered Lands' drawing enlarged), so Shatte
 
 from pathlib import Path
 import struct
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 import zlib
 from typing import List, Optional, Sequence, Tuple
 
@@ -206,7 +207,10 @@ def script_chunks(scripts: gff.Chunks, palette=None) -> gff.Chunks:
     faces = sorted(k for k in scripts if k[0] == "PORT")
     if not faces:
         return {}
-    paintings = painted_faces()
+    try:
+        paintings = painted_faces()
+    except (OSError, ValueError, struct.error, zlib.error, BadZipFile):
+        paintings = {}  # (the bundle missing or unreadable: every face made smaller, as before #502)
     try:
         out = {}
         for key in faces:
