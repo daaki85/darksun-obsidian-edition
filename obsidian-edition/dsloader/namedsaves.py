@@ -48,9 +48,14 @@ def saves_dir(game_dir: str, wotr: bool = False) -> str:
 
 
 def existing_slot(folder: str, name: str) -> Optional[str]:
-    exact = os.path.join(folder, name)
-    if os.path.isfile(exact):
-        return exact
+    """FOLDER's file NAME as spelt on disk (the exact spelling first where two differ only in case), or None.
+    (Not os.path.isfile on NAME: on Windows that is true for any case, and a write to it renames the file.)"""
+    try:
+        exact = name in os.listdir(folder)
+    except OSError:
+        return None
+    if exact and os.path.isfile(os.path.join(folder, name)):
+        return os.path.join(folder, name)
     found = find_file(folder, name)
     return found if found and os.path.isfile(found) else None
 
