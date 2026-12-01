@@ -75,7 +75,7 @@ tools, but a shell you type in doesn't have it, so type `$PLAYTEST_WORK` there.
     DOSBox, the dice log: [an Xvfb left from a finished session held it for an
     hour](HISTORY.md#the-shell); `lslocks` and `ls -l /proc/PID/fd` show who): start Xvfb before
     taking the lock, and end a session by killing its DOSBox and dice log by pid. Stop only what
-    you started: never kill a process you can't prove is yours. The shared startup scripts record their emulator and logger in the work folder and check their process identity before stopping either. Use a different work folder and display for [a second game](#loading-and-saving). **After a pause every flock holder is gone
+    you started: never kill a process you can't prove is yours. The Shattered Lands DOSBox and Recompiled startup scripts record their emulator and logger in the work folder and check their process identity before stopping either. Use a different work folder and display for [a second game](#loading-and-saving). **After a pause every flock holder is gone
     with DOSBox**, and their marker files stay (`*.held`, `*.locked` in the work folder): check
     `pgrep -a flock`, not the files. Wait for a busy lock with one `flock -w 1500`, never a polling
     loop. **With that holder running, don't take the lock again in a step** (`flock
@@ -105,7 +105,7 @@ Run these in order, from `playtest/`, at the start of every test and again after
    (`$WORK/dice.txt`). **It does not assemble the helpers**: after a change to `dsclog.asm` or
    `dsclog2.asm`, run nasm first (DEVELOPMENT.md's two lines) or the game runs the old `DSCLOG.EXE`
    (2026-11-29, an hour lost: a fix that "did nothing", a probe that never counted; `buildcheck.py`
-   passed, comparing memory with the old EXE). It kills any old ones. `loadsave.sh` (next) runs it itself, so start.sh on
+   passed, comparing memory with the old EXE). It restarts the emulator and logger recorded for this work folder. `loadsave.sh` (next) runs it itself, so start.sh on
    its own is for a new game (`topartyfight.sh`) or the creation screen.
 3. **Load a save: `sh loadsave.sh NAME`** ([loading and saving](#loading-and-saving); the saves:
    [saves/README.md](saves/README.md)). It clicks past the title, loads the save as slot 1 and
@@ -118,7 +118,7 @@ Run these in order, from `playtest/`, at the start of every test and again after
    figwatch.py, ghostturn.py), which at 960x720 read the wrong pixels (before pixmatch.py sampled down,
    message boxes and CHOOSE A SPELL went unseen that way and the loops stalled: [the
    story](HISTORY.md#the-window-size-and-pixel-checks)).
-   In a detached DOSBox run, confirm the visible pointer is over LOAD SAVED GAME before clicking. The 320 × 240 window stretches the vertical coordinates of the 320 × 200 game. For the PENS save, wait until the slot list has appeared and then check the pointer over the first slot and LOAD. [Named-save restore in DOSBox](logs/2026-12-01-named-save-restore.md) · [Staged elf outfit test](logs/2026-11-22-elf-outfits.md)
+   In a detached DOSBox run, confirm the visible pointer is over LOAD SAVED GAME before clicking. The 320 × 240 window stretches the vertical coordinates of the 320 × 200 game. For the PENS save, wait until the slot list has appeared and then check the pointer over the first slot and LOAD. In the sequel, L opens the load list directly from the title menu. [Named-save restore in DOSBox](logs/2026-12-01-named-save-restore.md) · [Staged elf outfit test](logs/2026-11-22-elf-outfits.md)
 5. **Check the build under test is in place** (after every restart: memory edits are lost on any
    restart). The game runs `obsidian-edition/dos/` (GPLDATA.GFF, DSUN.EXE's patched copy...).
    - For a DSCLOG change, **`python3 buildcheck.py`**: it compares 40 bytes of a set of routines in

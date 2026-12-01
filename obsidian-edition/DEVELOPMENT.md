@@ -213,7 +213,7 @@ python -m dsloader.docoutfits GAME_FOLDER [WOTR_FOLDER]         # docs/outfits/,
 ```
 
 `docicons` reads the Loader's copy of `SEGOBJEX.GFF` in `dos/` (start the game from the Loader once
-first, so it is there with the mod's icons) and the game's palette; it says which icons it
+first with Wake of the Ravager discoverable, so this copy includes the sequel’s weapon pictures) and the game's palette; it says which icons it
 couldn't draw (a new item needs its line in `docicons.ICONS`: [New
 items](DEVELOPMENT-CONTENT.md#new-items)). For the sequel's, WOTR_FOLDER is a folder holding the Loader's copy
 of its objects as `OBJEX.GFF` (`dos/OBJEX2.GFF`) beside the sequel's `RESOURCE.GFF`, not the game's own folder
