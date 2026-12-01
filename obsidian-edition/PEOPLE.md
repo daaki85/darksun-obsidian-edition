@@ -34,7 +34,7 @@ Defiler's figure and a face of his own, painted in the game's portrait style: an
 brow and beard, in the green-teal hood his figure wears. No one else has it, so the Loader's
 Dialogue tab never mistakes him for anyone else.
 
-![Kalzith: his talk, and his shop: his scrolls at 6,000 to 9,000 ceramic, and the cloak, Ashen Robe, quarterstaff and Bracers of Defense AC 8 (6,000) he wears](docs/kalzith.png)
+![Kalzith: his talk, and his shop: two scrolls at 9,000 ceramic each, and the cloak, Ashen Robe, quarterstaff and Bracers of Defense AC 8 (6,000) he wears](docs/kalzith.png)
 
 Talk to him as to anyone (Look at him, then the Look box's Talk button). Spoken to with respect
 ("We mean no harm. We're slaves too."), he owns up to scribing spells on scraps of hide at night,
@@ -137,6 +137,8 @@ a distant arena come champions who have never known defeat, to see if the new ki
 crown, led by a Tohr-kreen whose gythka "has drunk the blood of a hundred gladiators". It comes
 with **New items, magical and mundane**.
 
+The bout comes once. A party that breaks out with Scar or leaves the pens another way misses it.
+
 The first wave is seven **champions** in place of the game's:
 
 | Champion | Weapons | Armour |
@@ -154,12 +156,9 @@ initiative, as AD&D's table has it). They fight with their weapons, the two arch
 halfling's staff sling, two-handed, sits in the missile slot as the game's slings do, so its sword
 and shield stay, and needs no ammunition; the Tohr-kreen's chatkcha sits there too, beside Kreenfang, thrown twice a round as every thri-kreen's; and the defiler's Darts +1, beside its dagger), and their armour counts on top of their kinds' AC, as the
 party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
-from the start too). What they carry is on their bodies afterwards; the Tohr-kreen falls as a dead
-Tohr-kreen of its own (as every thri-kreen now does), Kreenfang, the chatkcha and the Chitinward in it (and the elf's Fine Bow and
-the Chill Arrows it didn't shoot in the elf's, the defiler's Bracers of Defense in its, the dwarf's great axe and bone scale in his: a party can
-have them early, the arrows for a Spellarcher alone, the Chitinward, Shattered Lands' only set, for a
-thri-kreen alone). The bout comes once. A party that breaks out
-with Scar instead, or leaves the pens another way, doesn't meet them.
+from the start too).
+
+Their bodies hold the gear listed above, including the elf’s unspent Chill Arrows. Only a Spellarcher can use those arrows. The Tohr-kreen leaves a body of its own with Shattered Lands’ only Chitinward set, which only a thri-kreen can wear.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
 

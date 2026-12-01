@@ -21,6 +21,7 @@ import re
 import shutil
 from typing import Dict, List, Optional, Tuple
 
+from .files import find_file
 from .gff import GffError, read_gff, write_atomic
 from .savefile import party_chunks
 
@@ -40,20 +41,30 @@ def slot_file(page: int, slot: int) -> str:
     return f"{PAGES[page - 1]}{slot:02d}.SAV"
 
 
-def saves_dir(game_dir: str) -> str:
-    """Where the game writes its saves: GOG's cloud_saves if the game has one (mounted over its
-    folder), else its folder."""
+def saves_dir(game_dir: str, wotr: bool = False) -> str:
+    """Directory the game writes to. Only Shattered Lands mounts the cloud overlay."""
     cloud = os.path.join(game_dir, "cloud_saves")
-    return cloud if os.path.isdir(cloud) else game_dir
+    return cloud if not wotr and os.path.isdir(cloud) else game_dir
 
 
-def slot_path(game_dir: str, page: int, slot: int) -> Optional[str]:
-    """The save the game sees in a slot: cloud_saves' over the game folder's. None if empty."""
-    for folder in dict.fromkeys((saves_dir(game_dir), game_dir)):
-        path = os.path.join(folder, slot_file(page, slot))
-        if os.path.isfile(path):
+def existing_slot(folder: str, name: str) -> Optional[str]:
+    exact = os.path.join(folder, name)
+    if os.path.isfile(exact):
+        return exact
+    found = find_file(folder, name)
+    return found if found and os.path.isfile(found) else None
+
+
+def visible_save(game_dir: str, name: str, wotr: bool) -> Optional[str]:
+    for folder in dict.fromkeys((saves_dir(game_dir, wotr), game_dir)):
+        path = existing_slot(folder, name)
+        if path:
             return path
     return None
+
+
+def slot_path(game_dir: str, page: int, slot: int, wotr: bool = False) -> Optional[str]:
+    return visible_save(game_dir, slot_file(page, slot), wotr)
 
 
 def _wotr_save(chunks) -> None:
@@ -111,7 +122,7 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False) -> List[str]:
     made = []
     for page in range(1, (WOTR_PAGES if wotr else len(PAGES)) + 1):
         for slot in range(1, SLOTS + 1):
-            path = slot_path(game_dir, page, slot)
+            path = slot_path(game_dir, page, slot, wotr)
             if path is None:
                 continue
             existing = copies.get((page, slot), [])
@@ -146,7 +157,7 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False) -> List[str]:
 
 def slot_name(game_dir: str, page: int, slot: int, wotr: bool = False) -> Optional[str]:
     """The name of the save in a slot now, or None for an empty one."""
-    path = slot_path(game_dir, page, slot)
+    path = slot_path(game_dir, page, slot, wotr)
     try:
         with open(path, "rb") as f:
             return save_name(f.read(), wotr) or ""
@@ -187,7 +198,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
         wide = ravager.resized_chunks(read_gff(data), ravager.SHEET_SIZE)
         if wide:
             data = icons.with_chunks(data, wide)
-    old = slot_path(game_dir, page, slot)
+    old = slot_path(game_dir, page, slot, wotr)
     if old is not None:
         with open(old, "rb") as f:
             before = f.read()
@@ -198,6 +209,8 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
             while os.path.exists(os.path.join(folder, kept)):
                 kept, n = f"{base} ({n}).SAV", n + 1
             shutil.copy2(old, os.path.join(folder, kept))
-    path = os.path.join(saves_dir(game_dir), slot_file(page, slot))
+    folder = saves_dir(game_dir, wotr)
+    filename = slot_file(page, slot)
+    path = existing_slot(folder, filename) or os.path.join(folder, filename)
     write_atomic(path, data)
     return name

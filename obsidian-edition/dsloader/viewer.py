@@ -903,6 +903,8 @@ class Viewer:
                                        initialvalue=f"{m.group(1)}-{int(m.group(2))}" if m else "1-1")
         if not where:
             return
+        if wotr and where.strip().isdigit():  # earlier Loaders took a slot number on page one
+            where = "1-" + where.strip()
         try:
             page, slot = (int(n) for n in where.replace(" ", "").split("-"))
             if not (1 <= page <= pages and 1 <= slot <= 10):

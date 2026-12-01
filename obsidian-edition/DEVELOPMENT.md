@@ -12,8 +12,7 @@ game and copies of its data files, starts DOSBox, and then reads and writes the 
 outside, through DOSBox's process. **DSCLOG** (`dos/dsclog.asm`, NASM, built to `DSCLOG.EXE`) is
 a small DOS program that stays in upper memory beside the game and answers the interrupts the
 patched game calls: it records the dice, draws the in-game additions and makes the rule changes
-count. The two talk through DSCLOG's header in the game's memory. Nothing of the game's own files
-is changed.
+count. The two talk through DSCLOG's header in the game's memory. The program and data patches go into copies. The Loader also updates roster sound preferences and converts the sequel’s roster and saves in place after backing them up.
 
 DOSBox-X is the default engine whenever the Loader finds one (it comes with the Windows release;
 on Linux and macOS it is the player's own; `dosboxx.py`), and GOG's DOSBox 0.74 is used when none is
@@ -623,6 +622,8 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `manual.py` | the manual's web pages | [Build](#build) |
 | `patchnotes.py` | the patch notes' web page | [Build](#build) |
 | `pagefonts.py` | the web pages' fonts, inside the pages | [Build](#build) |
+| `aoo.py` | threatened squares and the move’s attack count | [Attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity) |
+| `docoutfits.py` | generates the outfit and portrait galleries | [Generated pages](#generated-pages) |
 | `docicons.py` | the items' icons for ITEMS.md | [Generated pages](#generated-pages) |
 | `doccreatures.py` | the creatures' table, CREATURES.md | [Generated pages](#generated-pages) |
 

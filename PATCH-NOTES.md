@@ -2,7 +2,7 @@
 
 *A Dark Sun: Shattered Lands mod · Current version 2.20.1 · What the mod adds and changes, and its main bug fixes*
 
-Obsidian Edition is a free mod for the GOG release of Dark Sun: Shattered Lands. It shows the rolls the game keeps hidden, brings its rules closer to AD&D 2nd Edition, adds kits, weapons, magic items and people to Athas, dresses the party in what they wear, and fixes bugs left over since 1993. You start the game with the Loader, which loads the mod with your options and logs every roll as it happens. The new content and a few rules are switchable, the game's own files are never touched, and your saves stay where they are.
+Obsidian Edition is a free mod for the GOG release of Dark Sun: Shattered Lands. It shows the rolls the game keeps hidden, brings its rules closer to AD&D 2nd Edition, adds kits, weapons, magic items and people to Athas, dresses the party in what they wear, and fixes bugs left over since 1993. You start the game with the Loader, which loads the mod with your options and logs every roll as it happens. The new content and a few rules are switchable, the Loader patches program copies, and your saves stay where they are. The sequel’s roster and saves are converted in place with backups.
 
 **Download:** https://github.com/daaki85/darksun-obsidian-edition/releases/latest
 
@@ -19,7 +19,7 @@ Each release also has these notes as a web page, [`patch-notes.html`](https://gi
 - **Quicker play.** Keys to choose a target, loot a body and sell plain gear, quick saves and autosaves, 40 save slots, a faster default speed, and no copy protection.
 - **Bugs fixed.** The main fixes are under [Bug Fixes](#bug-fixes); every one, with what the game did, is in [the game's bugs, fixed](https://daaki85.github.io/darksun-obsidian-edition/game-bugs.html).
 - **Wake of the Ravager too.** The sequel starts from the Loader with most of the mod, and your party can go on into it ([Wake of the Ravager](#wake-of-the-ravager)).
-- **Your choice.** The new content, and a few rules, have a switch in the Loader's Options; the rest is always on. Shattered Lands' own files are never touched, and saves made with the original game load; Wake of the Ravager's saves are converted for the mod, a copy of each kept (see [Your Saved Games](#your-saved-games)).
+- **Your choice.** The new content, and a few rules, have a switch in the Loader's Options; the rest is always on. Shattered Lands runs from patched copies, and saves made with the original game load; Wake of the Ravager's saves are converted for the mod, a copy of each kept (see [Your Saved Games](#your-saved-games)).
 
 Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wrong against its own manual or AD&D: these are always on, with no switch. **[Changed]** and **[New]** are the mod's own choices. Every change is told in full in [Features and rules](https://daaki85.github.io/darksun-obsidian-edition/features.html), which the links below go to.
 
@@ -134,7 +134,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 - **[New]** **Kalzith**, a defiler slave who scribes spell scrolls by night, with a face of his own ([Kalzith](https://daaki85.github.io/darksun-obsidian-edition/features.html#kalzith)).
 - **[New]** More of **Semyon**'s story, and Thornwall on the slave pens' weapon rack once he has told it ([Semyon](https://daaki85.github.io/darksun-obsidian-edition/features.html#semyon)).
 - **[New]** **Pehtucl's chest**, locked and trapped, holds a Cloak of Protection +1.
-- **[New]** A last arena bout: once Scar dies, seven champions from a distant arena come to test the new king ([the champions' bout](https://daaki85.github.io/darksun-obsidian-edition/features.html#the-champions-bout)).
+- **[New]** A last arena bout: with new items enabled, kill Scar in the arena and return on a later visit. Then seven champions from a distant arena come to test the new king ([the champions' bout](https://daaki85.github.io/darksun-obsidian-edition/features.html#the-champions-bout)).
 - **[New]** Legcrusher, sent for a party out by the fountain, finds the cells empty and attacks alone *(was his warning, as if they were in the cells)* ([Legcrusher](https://daaki85.github.io/darksun-obsidian-edition/people.html#legcrusher-at-the-fountain)).
 - **[New]** A use for the cooked vulture: share it with the pens' cook for a full rest and 100 XP each ([the vulture](https://daaki85.github.io/darksun-obsidian-edition/features.html#the-cooked-vulture)).
 - **[Fixed]** Every thri-kreen leaves a thri-kreen's body *(was a human's Dead Body)*.

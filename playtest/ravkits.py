@@ -30,13 +30,13 @@
                                                owed), its counts (blast_seen, blast_kos) and the creation's RL_SEQ and
                                                RL_TRIES (+280, +282), and the party's HP and status (+14h)
 MEMBER is the sheet's number (0-3: the party's order)."""
-import argparse, os, struct, subprocess, sys, tempfile
+import argparse, os, struct, sys
+from buildcheck_syms import rav_helper
 PT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(PT, '..', 'obsidian-edition'))
 from dsloader.__main__ import connect
 from dsloader import ravager
 WORK = os.environ.get('PLAYTEST_WORK', '/tmp/playtest')
-DOS = os.path.join(PT, '..', 'obsidian-edition', 'dos')
 g = connect(argparse.Namespace(pid=int(open(os.path.join(WORK, 'rav.pid')).read()), host_base=None))
 COUNTERS = ('kit_acs', 'kit_hits', 'kit_damages', 'kit_rates', 'kit_saves', 'kit_skills_n', 'kit_rears',
             'kit_moves', 'kit_twos', 'kit_inits', 'kit_stabs', 'stabs', 'enlarges', 'el_spheres', 'spec_hits',
@@ -44,26 +44,6 @@ COUNTERS = ('kit_acs', 'kit_hits', 'kit_damages', 'kit_rates', 'kit_saves', 'kit
             'kit_refused', 'kit_allowed', 'restrict_count', 'poison_used', 'poison_doses', 'poison_casts',
             'arrow_pluses', 'fine_hits', 'scholar_thac0s', 'dam_kits', 'dam_count', 'cr_kits',
             'cr_count')
-
-
-def helper():
-    """(the helper's base address, its symbols): the INT F5h vector's segment (DSCLOG2's SITE)."""
-    seg = struct.unpack('<H', g.read(0xF5 * 4 + 2, 2))[0]
-    with tempfile.TemporaryDirectory() as t:
-        src, mp = os.path.join(t, 'm.asm'), os.path.join(t, 'm.map')
-        with open(src, 'w') as f:
-            f.write(f"[map symbols {mp}]\n" + open(os.path.join(DOS, 'dsclog2.asm')).read())
-        subprocess.run(['nasm', '-f', 'bin', '-I', DOS + '/', '-o', os.path.join(t, 'm.exe'), src], check=True)
-        listing = open(mp).read()
-    sym = {}
-    for line in listing.split('Section image')[1].split('---- Section')[0].splitlines():
-        p = line.split()
-        if len(p) == 3:
-            try:
-                sym[p[2]] = int(p[1], 16)
-            except ValueError:
-                pass
-    return seg * 16, sym
 
 
 def sheets_at():
@@ -137,7 +117,7 @@ elif cmd == 'page':
     print('hit points %d (least %d, most %d) PSP %d; the creature %d, %d' % (
         struct.unpack_from('<H', s, 8) + struct.unpack('<HH', g.read(ds * 16 + 0x42D8, 2) + g.read(ds * 16 + 0x42D6, 2))
         + struct.unpack_from('<H', s, 0x0C) + struct.unpack('<hh', g.read(cs * 16 + co, 4))))
-    base, sym = helper()
+    base, sym = rav_helper(g)
     print(' '.join('%s=%d' % (n, struct.unpack('<H', g.read(base + sym[n], 2))[0])
                    for n in ('kit_rerolls', 'cr_stales', 'cr_psps', 'kit_hds') if n in sym))
     print('rules_hi %#06x' % struct.unpack('<H', g.read(base + sym['hdr'] + 270, 2)),
@@ -158,7 +138,7 @@ elif cmd == 'power':
 elif cmd == 'blast':
     from dsloader import game
     ds = game.find_data_segment(g)
-    base, sym = helper()
+    base, sym = rav_helper(g)
     hdr = base + sym['hdr']
     print('BLAST_HP', struct.unpack('<4h', g.read(hdr + 1814, 8)),
           ' '.join('%s=%d' % (n, struct.unpack('<H', g.read(base + sym[n], 2))[0]) for n in ('blast_seen', 'blast_kos')),
@@ -168,7 +148,7 @@ elif cmd == 'blast':
         r = g.read(seg * 16 + off + m * ravager.CREATURE_SIZE, ravager.CREATURE_SIZE)
         print('member', m, 'HP', struct.unpack_from('<h', r, 0)[0], 'PSP', struct.unpack_from('<h', r, 2)[0], 'status', r[0x14])
 elif cmd == 'count':
-    base, sym = helper()
+    base, sym = rav_helper(g)
     hdr = base + sym['hdr']
     print('rules %#06x rules_hi %#06x' % struct.unpack('<HH', g.read(hdr + 170, 2) + g.read(hdr + 270, 2)),
           'outdoors %#04x dance %s wild %#04x' % (g.read(hdr + 350, 1)[0], g.read(hdr + 351, 4).hex(), g.read(hdr + 355, 1)[0]))

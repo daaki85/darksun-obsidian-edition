@@ -28,7 +28,8 @@ RENAMED = {"Short Sword": "metal-short-sword"}
 ICONS: Dict[str, int] = {
     # the Loader's (icons.py)
     **{RENAMED.get(name, name.lower().replace("'", "").replace(" ", "-").replace("+", "plus")): number
-       for name, number in LEDGER.items()},
+       for name, number in LEDGER.items()
+       if name not in {"Bracers of Defense AC 9", "Burning Arrows", "Great Axe"}},
     "bone-scale-arm-armor": 1034, "bone-scale-leg-armor": 1035,
     "tome-of-understanding": 1446, "kalzith-scroll": 1440, "gythka-plus2": 2534,
     # the game's magic items

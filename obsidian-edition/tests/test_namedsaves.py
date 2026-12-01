@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import game, namedsaves
+from dsloader import game, namedsaves, quicksave, ravager
 from dsloader.savefile import CREATURE_CHUNK, SHEET_CHUNK
 from test_core import build_gff
 
@@ -157,6 +157,40 @@ class NamedSavesTests(unittest.TestCase):
         self.put(self.game, "SAVE02.SAV", save("Only here"), 1000)
         self.assertEqual(sorted(namedsaves.sync(self.game, self.named)),
                          ["Page 1 slot 01 - New.SAV", "Page 1 slot 02 - Only here.SAV"])
+
+    def test_sequel_uses_root_for_restore_backups_and_quick_slots(self):
+        def sequel(name):
+            return build_gff({ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * ravager.SHEET_SIZE),
+                              ("STXT", 1): name.encode() + b"\0"})
+
+        cloud = os.path.join(self.game, "cloud_saves")
+        os.mkdir(cloud)
+        self.put(self.game, "savb02.sav", sequel("Root"), 1000)
+        self.put(cloud, "SAVB02.SAV", sequel("Cloud"), 2000)
+        self.put(self.tmp.name, "copy.sav", sequel("Restored"), 3000)
+        copy = os.path.join(self.tmp.name, "copy.sav")
+        namedsaves.restore(copy, self.game, 2, 2, self.named, wotr=True)
+        self.assertEqual(namedsaves.slot_name(self.game, 2, 2, wotr=True), "Restored")
+        self.assertEqual(os.listdir(cloud), ["SAVB02.SAV"])
+        self.assertEqual(namedsaves.slot_name(cloud, 2, 2, wotr=True), "Cloud")
+        self.assertEqual(os.listdir(self.named), ["Replaced - Page 2 slot 02 - Root.SAV"])
+        self.assertEqual(sorted(os.listdir(self.game)), ["cloud_saves", "savb02.sav"])
+        namedsaves.restore(copy, self.game, 4, 9, self.named, wotr=True)
+        self.assertTrue(os.path.isfile(os.path.join(self.game, "SAVD09.SAV")))
+        self.put(self.game, "savq01.sav", sequel("Quick"), 1000)
+        self.put(cloud, "SAVQ02.SAV", sequel("Shadow"), 2000)
+        self.assertEqual(quicksave.newest_slot(self.game, wotr=True), 1)
+        self.assertEqual(quicksave.newest_slot(self.game), 2)
+
+    def test_restore_shattered_lands_overlay_backs_up_root_fallback(self):
+        cloud = os.path.join(self.game, "cloud_saves")
+        os.mkdir(cloud)
+        self.put(self.game, "sAvB02.SaV", save("Root"), 1000)
+        self.put(self.tmp.name, "copy.sav", save("New"), 2000)
+        namedsaves.restore(os.path.join(self.tmp.name, "copy.sav"), self.game, 2, 2, self.named)
+        self.assertEqual(os.listdir(cloud), ["SAVB02.SAV"])
+        self.assertEqual(os.listdir(self.named), ["Replaced - Page 2 slot 02 - Root.SAV"])
+        self.assertEqual(namedsaves.slot_name(self.game, 2, 2), "New")
 
     def test_restore(self):
         copy = os.path.join(self.tmp.name, "Page 2 slot 05 - Trustee.SAV")

@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed.** The Loader restores sequel saves to the mounted game folder and recognizes mixed-case save
+names in both games. Linux process-memory writes finish after a short write, quest snapshots survive
+failed updates, and missing cached files rebuild.
+
+**Docs and playtests.** The upgrade guide lists both backup folders. The playtest scripts track their own
+emulator and logger. See the [repository audit](reports/repository-audit-2026-12-01.md) for the evidence.
+
 ## Pull request #522
 
 **Fixed: a damaged settings.json kept for mending** (closes #521; Codex's regression tests), both games: when the

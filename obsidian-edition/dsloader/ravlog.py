@@ -1494,7 +1494,7 @@ class RavDiceLog(dicelog.DiceLog):
         self._rav_stats_written: Optional[Tuple[int, bytes]] = None  # (STATS as last written: _write_stats_now)
         self._stock: Optional[Dict[int, List[bytes]]] = None  # (shopstock's: the sellers' new items, read once)
         keys, auto = self.quicksave.keys, self.quicksave.auto
-        self.quicksave = quicksave.QuickSave(QUICK_LAYOUT)  # (the sequel's: DSCLOG2's QUICK SAVES)
+        self.quicksave = quicksave.QuickSave(QUICK_LAYOUT, wotr=True)  # (the sequel's: DSCLOG2's QUICK SAVES)
         self.quicksave.keys, self.quicksave.auto = keys, auto
 
     def attach(self) -> str:
