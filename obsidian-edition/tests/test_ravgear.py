@@ -417,3 +417,55 @@ class BoneHelmTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class MendTests(unittest.TestCase):
+    def test_every_record_mended_bags_too(self):
+        # A save from before #496: one +2 chest worn, one +2 legs in a bag (no thing's list reaches it
+        # directly), and a +1 chest left alone. The mend reads the whole table under the item gate.
+        import contextlib
+        from unittest import mock
+        from dsloader import icons, itemgate, ring, ravlog
+        size, base = ravager.ITEM_SIZE, 0x9000  # (the sequel's layout, as the running log has game's)
+        memory = bytearray(itemgate.ITEM_RECORDS * size)
+        chest, legs = "chitinward chest +2", "chitinward legs +2"
+
+        def put(index, key, plus):
+            rec = bytearray(item(ravitems.own_object(ravgear.GEAR[key].picture.sl)))
+            struct.pack_into("<H", rec, ravitems.ITEM_TYPE, ravgear.GEAR[key].type)
+            rec[ravgear.ITEM_PLUS] = plus
+            struct.pack_into("<H", rec, icons.PICTURE_CACHE, 1234)
+            memory[index * size:index * size + len(rec)] = rec
+        put(3, chest, 2)
+        put(250, legs, 2)
+        put(7, chest, 1)
+
+        class Guest:
+            def read(self, at, n):
+                return bytes(memory[at - base:at - base + n])
+
+            def write(self, at, data):
+                memory[at - base:at - base + len(data)] = data
+
+        class Items:
+            items = base
+
+            def item(self, index):
+                return bytes(memory[index * size:(index + 1) * size])
+
+        log = object.__new__(ravlog.RavDiceLog)
+        log.__dict__.update(guest=Guest(), tsr_hdr=0, _party_changed_at=0.0,
+                            game=mock.Mock(region=lambda: 1, ds=0))
+        log._writable = lambda ranges: contextlib.nullcontext()
+        objects = {("BMP ", ravgear.picture_object(k)): b"" for k in ravgear.GREATER_CHITINWARD}
+        with mock.patch.object(game, "ITEM_SIZE", size), mock.patch.object(game, "far_pointer", return_value=base), \
+                mock.patch.object(ring, "held", return_value=Items()), \
+                mock.patch.object(itemgate, "release"), \
+                mock.patch("builtins.open", mock.mock_open(read_data=b"")), \
+                mock.patch.object(gff, "read_gff", return_value=objects):
+            log._mend_chitinward()
+        number = lambda i: struct.unpack_from("<h", memory, i * size)[0]
+        cache = lambda i: struct.unpack_from("<H", memory, i * size + icons.PICTURE_CACHE)[0]
+        self.assertEqual((number(3), cache(3)), (-ravgear.picture_object(chest), 0))
+        self.assertEqual((number(250), cache(250)), (-ravgear.picture_object(legs), 0))
+        self.assertEqual((number(7), cache(7)), (-ravitems.own_object(ravgear.GEAR[chest].picture.sl), 1234))

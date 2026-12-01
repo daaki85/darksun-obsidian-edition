@@ -8,6 +8,8 @@ import struct
 import sys
 import tempfile
 import unittest
+from pathlib import Path
+from zipfile import ZipFile
 from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -71,6 +73,23 @@ class ShapeTests(unittest.TestCase):
             with self.subTest(archive=broken), patch.object(rp, "ARCHIVE", broken):
                 out = rp.script_chunks(chunks)
                 self.assertEqual(set(out), set(chunks))
+
+    def test_import_puts_an_indexed_png_in_the_bundle(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("PIL not installed")
+        face = [[(x * 7 + y) % 256 for x in range(32)] for y in range(32)]
+        with tempfile.TemporaryDirectory() as tmp:
+            image = Image.new("P", (32, 32))
+            image.putpalette([c for i in range(256) for c in (i, 255 - i, i // 2)])
+            image.putdata([p for row in face for p in row])
+            image.save(os.path.join(tmp, "12.png"))
+            bundle = os.path.join(tmp, "faces.zip")
+            ZipFile(bundle, "w").close()
+            with patch.object(rp, "ARCHIVE", Path(bundle)):
+                self.assertEqual(rp.import_faces(tmp), 1)
+                self.assertEqual(rp.painted_faces(), {12: face})
 
     def test_painted_faces_and_shrink_share_their_own_stock_frames(self):
         paintings = rp.painted_faces()
