@@ -65,6 +65,10 @@ Obsidian Edition 2.20.1 ([release notes](release-notes/v2.20.1.md)).
 `dsloader`, the patch notes and the front page; the release notes; the lines below for the pull requests that came
 without one.
 
+**Fixed: the sequel's window options from the command line** (#511, closes #505; Codex's regression test from #508):
+`play --ravager` and `launch --ravager` skipped `_game_dir`, the one place `--windowed`, `--fullscreen` and
+`--window-scale` were saved before the start; both games now save them through `_remember()`.
+
 **Fixed: attacks of opportunity** (#492, closes #488; tests from Codex's independent review of #437). **DSCLOG,
 DSCLOG2:** with all 16 places of `AOO_PAIRS` taken, `AOO_MAY` strikes the blow and keeps no pair, where it refused the
 seventeenth before; the blows a round still cap it. **Loader:** `aoo.Count` reads the threats again whenever the
