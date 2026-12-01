@@ -56,6 +56,20 @@ About one to two frames a second fewer while walking, and steady pace skips abou
 four bytes at a time changed little, so the screen's reads and writes aren't the whole cost: a full view is
 about 160,000 instructions of the pass, near 5 ms of 35,000 cycles.
 
-Still to check: fire and lightning spells.
+## Fireball and Lightning Bolt at night (2026-12-01)
+
+From `fountain-user` clicked into the ambush, autosave and quick save off in settings.json (memory edits
+followed), `spellsetup.py 0=9 2=9 hp=200 27 32`, `hp.py 150`, the others' turns passed with Tab + Return
+until Lex's, `nightprobe.py 0` before each cast; a burst of Ctrl+F5 captures 0.06 s apart.
+Lightning Bolt's casting glow, the bolt and its violet burst, the Fireball and the damage stars all in their
+own bright colours over the night map: they are drawn after the map's walls and things, outside the pass
+([six frames](../reviews/night-tint/spells-at-night.png), [the Fireball's burst](../reviews/night-tint/fireball-burst.png)).
+The aiming ring's beads and a target's black flash (the game's own, by day too) as by day.
+
+To look at again: the first capture after the USE screen closed showed a strip of day-coloured tiles along
+the top of an otherwise night view (Fireball's burst, its first frame), and once a 640x400 capture of a
+garbled screen; the next capture was whole. Both came as the USE screen gave way to the map; not seen in
+play otherwise. Whether they show with the pass off too isn't known yet.
+
 
 Water: nothing new (the pens' water is in ROUTE.md already).
