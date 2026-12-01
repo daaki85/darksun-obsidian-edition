@@ -728,6 +728,10 @@ PATCHES: Tuple[Patch, ...] = (
     # only what is held or worn in a hand or at the neck), DSCLOG2's KREEN_RACE: the Chitinward (KREEN_OWN on)
     # past it, a thri-kreen's own armour, which CU_SITE refuses to anyone else
     Patch("kreen_race", 0x77569, bytes.fromhex("26807f1208756d"), _site(126, 7)),
+    # "add sp,8" after each call of the map's walls and things (21BA:000E, Shattered Lands' 1DBD:0002): the
+    # part just drawn put through the hour's colours (DSCLOG2's NIGHT_SITE, DSCLOG's NIGHT_PASS; nighttint.py)
+    *(Patch(f"night_pass_{n}", at, bytes.fromhex("83c408"), _site(127, 3))
+      for n, at in enumerate((0x2194F, 0x28346, 0x286D6, 0x2BC97, 0x2BD25, 0x2BDD8))),
     Patch("thief_skill_armour", 0x8C7C5, bytes.fromhex("8bc65f"), _site(20, 3)),
     # ... whose "jmp 875C7h" (874C3h in the image) to that "pop di" landed on the site number 14h, so
     # the skill came back about 5Eh where the game's answer was 0: sent to the same "pop di / pop si /

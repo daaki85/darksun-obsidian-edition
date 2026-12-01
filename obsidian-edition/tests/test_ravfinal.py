@@ -179,7 +179,8 @@ class EffectChargesTests(unittest.TestCase):
         self.assertEqual(self.sym["ef_charge_lines"] - self.sym["hdr"], 2128)
         self.assertEqual(self.sym["ef_stats_off"] - self.sym["hdr"], 2134)
         self.assertEqual(self.sym["ef_mod_lines"] - self.sym["hdr"], 2136)
-        self.assertEqual(self.sym["hdr_end"] - self.sym["hdr"], 2138)
+        self.assertEqual(self.sym["night_off"] - self.sym["hdr"], 2138)  # (the map at night: nighttint)
+        self.assertEqual(self.sym["hdr_end"] - self.sym["hdr"], 2140)
         self.assertEqual(ravlog.EF_STATS_OFF, 2134)
         self.assertEqual(ravlog.EF_MOD_LINES, 2136)
 

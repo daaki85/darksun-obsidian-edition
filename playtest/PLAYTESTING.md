@@ -1823,7 +1823,9 @@ For an outfit review with the loader detached, stage the walking and fighting ch
 - **A magic item for a look at its box**: [items in memory](RESEARCH-MEMORY.md#items-in-memory).
 - **The map at night** (logs/2026-11-30-night-tint.md): `nightprobe.py HOUR` writes the night pass's table for that hour
   and redraws the view, whatever the area (the Loader puts its own back when the hour, the palette or the area
-  changes); `nightprobe.py off` turns it off. Compare a `shot.sh` capture with it off and on. If the tools say
+  changes); `nightprobe.py off` turns it off. Compare a `shot.sh` capture with it off and on. It finds either
+  game's helper: in Wake of the Ravager (`ravload.sh NAME`, its pid in `rav.pid`) it keeps the sequel's
+  cycled 0-31 and redraws by DSCLOG2's +1922. If the tools say
   "no BIOS signature found", the BIOS date at FFFF5h has been written over: `live.py` falls back on `hostbase.py`.
 - **An icon's shimmer** (logs/2026-11-18-item-glows.md): the game cycles four runs of the palette
   in the inventory too (1-5 green, 6-10 violet, 11-15 the water's, 240-248 fire). Move the pointer

@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, nighttint, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravspells, ring, rings, \
     gff, shadows, sizes, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
@@ -653,6 +653,9 @@ RAV_OUTDOORS = frozenset((0x01, 0x32, 0x3B, 0x41, 0x42, 0xFF))
 # header past the quick saves' (+1922 VIEW_REDRAW, +1924 SQUARES_ON, +1926 LIGHT's offset: DSCLOG's +242,
 # +1890, +236), LIGHT made in the sequel's colours (RED_FIRST to RED_LAST: its 1-31 cycle).
 FK_VIEW_REDRAW, FK_SQUARES_ON, FK_LIGHT = 1922, 1924, 1926
+RAV_NIGHT_OFF, NIGHT_HDR_END = 2138, 2140  # DSCLOG2's NIGHT_OFF (NIGHT_ON's offset in the tail), its header's end then
+RAV_CYCLED = frozenset(range(32))  # the colours the sequel cycles (1-5 blue, 6-10 violet, 11-15 green, 16-23 fire,
+# 24-31 water: ravshine) and black: the night pass keeps them
 FK_SQUARE_DRAWS, FK_F10_MOVES, FK_F10_KEPT, FK_MARK_DRAWS = 1928, 1930, 1932, 1934
 # The walkers' dust (DSCLOG2's DUST, dust.py's): its header's DUST_ON (+1972, the Loader's: 1 once LIGHT is made), the
 # puffs raised (+1974) and its signature (+1976, DUST_SIG_WORD: a helper before DUST has its code there)
@@ -1668,6 +1671,20 @@ class RavDiceLog(dicelog.DiceLog):
                 (self.tsr_hdr + combatlog.TSR_PANEL_ON, combatlog.TSR_KEYS + 2 - combatlog.TSR_PANEL_ON)]
         self.guest.allow(want)
         return True
+
+    def _night_pass(self, now: float) -> None:
+        """The map's colours for the hour under the open sky (nighttint.py, DSCLOG2's NIGHT_SITE): the
+        sequel's own cycled colours kept (RAV_CYCLED), NIGHT_ON's offset at the header's +2138."""
+        if self.game is None or self.tsr_hdr is None or not self.header_holds(NIGHT_HDR_END):
+            return
+        if self._rav_night is None:
+            self._rav_night = nighttint.NightTint(RAV_CYCLED, RAV_NIGHT_OFF, frozenset(), FK_VIEW_REDRAW)
+        at = self._rav_night.address(self.guest, self.tsr_hdr)
+        if at < 0:
+            return
+        with self._writable([(at, 1 + 256), (self.tsr_hdr + FK_VIEW_REDRAW, 2)]):
+            self._rav_night.update(self.game, self.tsr_hdr, self.night_tint, self._dac_changes(), now)
+    _rav_night: Optional[nighttint.NightTint] = None
 
     def _panel_pass(self, now: float) -> None:
         """The Loader's stamp (DSCLOG2 takes the panel off when it is old), the palette's changes
@@ -2772,6 +2789,7 @@ RavDiceLog.PASS = (
     _take("write_stats"),  # (THAC0, saves and thief skills as they stand: DSCLOG2's STATS, RS_ENTRY)
     _own("ef_stats", lambda log, now, loading: log._ef_stats_pass(), dicelog.EFFECTS, says=False),  # (EC_MOD's EF_STATS)
     _own("panel", lambda log, now, loading: log._panel_pass(now), dicelog.EFFECTS),  # (the combat log's panel)
+    _own("night", lambda log, now, loading: log._night_pass(now), says=False),  # (the map by the hour: nighttint)
     _take("effect_changes"),  # (effects starting, ending, put in again)
     _own("aging", lambda log, now, loading: log._aging_pass()
          if log.game is not None and log.game.rules & game.RULE_AGING else None, dicelog.EFFECTS),

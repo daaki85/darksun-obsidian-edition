@@ -39,6 +39,8 @@ LIGHT = ((0, 0.36, 0.44, 0.74), (4, 0.36, 0.44, 0.74), (5, 0.55, 0.55, 0.78), (6
          (21, 0.36, 0.44, 0.74), (24, 0.36, 0.44, 0.74))
 PLAIN = 0.03  # a light this near the colours as drawn draws them as they are (the pass off)
 WEIGHTS = (2, 4, 3)  # how much a difference in red, green and blue counts in finding the nearest colour
+HUE = 2  # ... and a difference in green against red and blue together (G - (R+B)/2): without it a grey street
+# at night went to the sequel's dark violets, nearest by RGB alone (Ravager's after-ambush street, 2026-12-01)
 OPEN_SKY = frozenset((0x29,))  # maps under the open sky that stealth.OUTDOORS leaves out: the slave pens (no
 # roofs on their cells: RGN29's map as drawn, 2026-11-30; Daaki's choice that they darken)
 REDRAW_AFTER = 0.3  # seconds after a new table to have the view drawn again
@@ -61,20 +63,22 @@ def plain(rgb) -> bool:
 @functools.lru_cache(maxsize=16)
 def night_table(dac: bytes, rgb: Tuple[float, float, float], keep: FrozenSet[int] = CYCLED) -> bytes:
     """Each colour's nearest among those not in KEEP to itself in the light RGB (DAC: 0-63 values, as
-    DSCLOG read the palette); KEEP's as they are."""
+    DSCLOG read the palette; nearest by WEIGHTS and HUE); KEEP's as they are."""
     pal = [tuple(min(63, dac[i * 3 + k]) * 4 for k in range(3)) for i in range(256)]
     out = bytearray(range(256))
     seen = {}
     free = [i for i in range(256) if i not in keep]
+    tilt = [p[1] - (p[0] + p[2]) / 2 for p in pal]
     for i in free:
         want = tuple(min(255.0, v * k) for v, k in zip(pal[i], rgb))
         if want in seen:
             out[i] = seen[want]
             continue
         best, score = i, None
+        want_tilt = want[1] - (want[0] + want[2]) / 2
         for j in free:
             p = pal[j]
-            d = sum(w * (a - b) ** 2 for w, a, b in zip(WEIGHTS, p, want))
+            d = sum(w * (a - b) ** 2 for w, a, b in zip(WEIGHTS, p, want)) + HUE * (tilt[j] - want_tilt) ** 2
             if score is None or d < score:
                 best, score = j, d
         out[i] = seen[want] = best
@@ -82,8 +86,13 @@ def night_table(dac: bytes, rgb: Tuple[float, float, float], keep: FrozenSet[int
 
 
 class NightTint:
-    def __init__(self, keep: FrozenSet[int] = CYCLED):
-        self.keep = keep
+    def __init__(self, keep: FrozenSet[int] = CYCLED, night_off: int = TSR_NIGHT_OFF,
+                 open_sky: FrozenSet[int] = OPEN_SKY, view_redraw: int = shadows.TSR_VIEW_REDRAW):
+        """KEEP: the colours the game cycles; NIGHT_OFF: the header's word with NIGHT_ON's offset in the tail
+        (DSCLOG's +1901, DSCLOG2's +2138); OPEN_SKY: the maps under the sky the outdoor test leaves out;
+        VIEW_REDRAW: the header's word that has the view drawn again (DSCLOG's +242, DSCLOG2's +1922)."""
+        self.keep, self.night_off, self.open_sky = keep, night_off, open_sky
+        self.view_redraw = view_redraw
         self._written: Optional[tuple] = None  # (the light, the palettes) of the table DSCLOG has
         self._redraw_at: Optional[float] = None
         self._at: Optional[int] = None  # NIGHT_ON's address once MARK is found before it; -1: not this helper's
@@ -93,7 +102,7 @@ class NightTint:
         if not on:
             return None
         seconds = gd.game_time()
-        if seconds is None or not (gd.region() in OPEN_SKY or gd.outdoors(0)):
+        if seconds is None or not (gd.region() in self.open_sky or gd.outdoors(0)):
             return None
         rgb = light(seconds + START)
         return None if plain(rgb) else rgb
@@ -125,13 +134,17 @@ class NightTint:
             self._redraw_at = now + REDRAW_AFTER
         if self._redraw_at is not None and now >= self._redraw_at:
             self._redraw_at = None
-            shadows.redraw(gd, tsr_hdr)
+            gd.guest.write(tsr_hdr + self.view_redraw, struct.pack("<H", 1))  # (shadows.redraw's, at this helper's word)
+
+    def address(self, guest, tsr_hdr: int) -> int:
+        """NIGHT_ON's address (MARK before it, NIGHT_TAB after), -1 for a helper without the pass."""
+        return self._night_on(guest, tsr_hdr)
 
     def _night_on(self, guest, tsr_hdr: int) -> int:
         """NIGHT_ON's address in the tail, -1 when MARK isn't right before it (a helper without the pass)."""
         if self._at is None:
             base = struct.unpack("<H", guest.read(tsr_hdr + TSR_TAIL_SEG, 2))[0] * 16
-            at = base + struct.unpack("<H", guest.read(tsr_hdr + TSR_NIGHT_OFF, 2))[0]
+            at = base + struct.unpack("<H", guest.read(tsr_hdr + self.night_off, 2))[0]
             try:
                 self._at = at if guest.read(at - len(MARK), len(MARK)) == MARK else -1
             except Exception:  # (an address past the guest's memory: not this helper's)

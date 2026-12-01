@@ -119,6 +119,10 @@ section image follows=mz vstart=0
 section tail follows=image vstart=0 align=16           ; (the tail's tables, with their values)
 tail_start:
 tail_sig db 'DSCLOG2 TAIL', 0, 0, 0, 0  ; (so that nothing of the Loader's is at the tail's offset 0)
+night_mark db 'NIGHT'                   ; (the Loader writes NIGHT_ON and NIGHT_TAB only behind this mark)
+night_on   db 0                         ; (the Loader's, +2138: 1 while the map is drawn in the hour's colours,
+                                        ;   set once NIGHT_TAB is theirs; NIGHT_SITE)
+night_tab  times 256 db 0               ; (... each colour's in the hour's light)
 NAMES_ROOM  equ 160                 ; (ITEM_NAMES: SITE_NAME's)
 NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as DSCLOG's EXTRA_NAMES)
 item_names times NAMES_ROOM * NAME_KEPT db 0    ; (first in the tail, zeros in the file though buffers, with
@@ -987,7 +991,8 @@ ef_stats_off dw ef_stats        ; +2134 offset of EF_STATS in the tail: the Load
 ef_mod_lines dw 0               ; +2136 Effects screen lines named by Enlarge's damage, an armour spell's AC or
                                 ;      Reflected Image's name (EF_CHARGES' EC_MOD and EC_REFLECT, counted; its
                                 ;      charges count in EF_CHARGE_LINES too)
-hdr_end:                        ; +2138 (HDR_LEN: the header's end; new words go above this line)
+night_off  dw night_on          ; +2138 offset of NIGHT_ON in the tail (+1834's), NIGHT_TAB after it: the Loader's
+hdr_end:                        ; +2140 (HDR_LEN: the header's end; new words go above this line)
 align 16
 kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call)
 extra    dw 0                   ; RECORD's +186 (none yet)
@@ -6200,7 +6205,7 @@ site_table:
         dw pk_click                        ; 124 SITE_PK_CLICK (93FABh: a button clicked: a weapon slot taken)
         dw pk_hover                        ; 125 SITE_PK_HOVER (93BBAh: its event loop: the weapon slot under the pointer named)
         dw kreen_race                       ; 126 SITE_KREEN_RACE (77569h: the equip test's thri-kreen rule: the Chitinward a kreen's alone)
-        dw site_none                        ; 127 (none here)
+        dw night_site                       ; 127 SITE_NIGHT (the six 'add sp,8' after the map's walls and things: the hour's colours)
         dw site_none                        ; 128 (none here)
         dw site_none                        ; 129 (none here)
         dw site_none                        ; 130 (another's)
@@ -10773,6 +10778,189 @@ kreen_only_dx:
         ret
 .no:    clc
 .out:   ret
+
+; NIGHT_SITE (127; 2194Fh, 28346h, 286D6h, 2BC97h, 2BD25h, 2BDD8h: the 'add sp,8' after each call of the map's
+; walls and things, 21BA:000E, as Shattered Lands' 1DBD:0002, its arguments the same: the view's x and y, the
+; page, 3): DSCLOG's NIGHT_PASS for the sequel. Each pixel of the part the game just drew, the floor, walls and
+; things before its boxes and the pointer, put through NIGHT_TAB (the Loader's: nighttint.py, each colour's
+; nearest in the hour's light among those the sequel doesn't cycle, 0-31 kept as they are), while NIGHT_ON is
+; set. The caller's 8 bytes of arguments dropped (the 'add sp,8'), interrupts as the caller had them.
+NIGHT_PAGE equ 12               ; (BP's: the INT's way back, its flags at +6, then the arguments)
+night_site:
+        push bp
+        mov bp, sp
+        pushad
+        push ds
+        push es
+        push fs
+        call tail_fs
+        cmp byte [fs:night_on], 0
+        je .done
+        cmp byte [FLOOR_ON], 0
+        je .done
+        cld
+        mov bx, [bp + NIGHT_PAGE]
+        call page_setup                 ; (CLIP_X0 to CLIP_Y1: the part, V_SEG and V_ROW: its screen)
+        mov ax, [cs:clip_x0]            ; (kept on the screen, in whole bytes of the planes)
+        or ax, ax
+        jge .x0
+        xor ax, ax
+.x0:    mov [cs:n_x0], ax
+        mov ax, [cs:clip_x1]
+        cmp ax, 0x13F
+        jle .x1
+        mov ax, 0x13F
+.x1:    mov [cs:n_x1], ax
+        cmp ax, [cs:n_x0]
+        jl .done
+        mov ax, [cs:clip_y0]
+        or ax, ax
+        jge .y0
+        xor ax, ax
+.y0:    mov [cs:n_y0], ax
+        mov ax, [cs:clip_y1]
+        cmp ax, 0xC7
+        jle .y1
+        mov ax, 0xC7
+.y1:    sub ax, [cs:n_y0]
+        jl .done
+        inc ax
+        mov [cs:n_rows], ax
+        mov dx, 0x3C4                   ; the VGA's registers kept: the map mask, the read map, the
+        in al, dx                       ;   mode, set/reset's enable, the function, the bit mask, and
+        mov [cs:n_vga], al              ;   both index registers
+        mov al, 2
+        out dx, al
+        inc dx
+        in al, dx
+        mov [cs:n_vga + 1], al
+        mov dx, 0x3CE
+        in al, dx
+        mov [cs:n_vga + 2], al
+        xor si, si
+.gsave: mov al, [cs:si + night_gc]
+        out dx, al
+        inc dx
+        in al, dx
+        dec dx
+        mov [cs:si + n_vga + 3], al
+        inc si
+        cmp si, NIGHT_GC
+        jb .gsave
+        mov ax, 0x0001                  ; set/reset off, the function a plain write, the bit mask all,
+        out dx, ax                      ;   read mode 0 and write mode 0 (a byte read, put through
+        mov ax, 0x0003                  ;   the table and written, one plane at a time)
+        out dx, ax
+        mov ax, 0xFF08
+        out dx, ax
+        mov ax, 0x0005
+        out dx, ax
+        mov es, [cs:v_seg]
+        push fs                         ; (DS the tail: NIGHT_TAB for XLATB)
+        pop ds
+        mov bx, night_tab
+        xor cx, cx                      ; CL the plane
+.plane: mov dx, 0x3C4
+        mov ax, 0x0102
+        shl ah, cl
+        out dx, ax
+        mov dx, 0x3CE
+        mov al, 4
+        mov ah, cl
+        out dx, ax
+        mov ax, cx                      ; the plane's pixels in the part: from N_X0's first of this
+        sub ax, [cs:n_x0]               ;   plane (X0 + (plane - X0) mod 4) to N_X1's last (X1 -
+        and ax, 3                       ;   (X1 - plane) mod 4), so a part's edges that aren't a
+        add ax, [cs:n_x0]               ;   whole byte keep the other planes' pixels as they are
+        mov si, [cs:n_x1]
+        mov di, si
+        sub di, cx
+        and di, 3
+        sub si, di
+        cmp ax, si
+        jg .next
+        shr ax, 2
+        shr si, 2
+        sub si, ax
+        inc si
+        mov [cs:n_b0], ax
+        mov [cs:n_bytes], si
+        mov dx, [cs:n_y0]               ; DX the row
+        mov bp, [cs:n_rows]
+.row:   mov ax, dx
+        sub ax, [cs:v_y0]
+        push dx
+        mul word [cs:v_row]
+        pop dx
+        add ax, [cs:n_b0]
+        sub ax, [cs:v_x0]
+        mov di, ax
+        mov si, [cs:n_bytes]            ; (four bytes at a time, the odd ones first: a quarter of
+        test si, 3                      ;   the reads and writes of the screen, each slow in DOSBox)
+        jz .quads
+.one:   mov al, [es:di]
+        xlatb
+        mov [es:di], al
+        inc di
+        dec si
+        test si, 3
+        jnz .one
+.quads: shr si, 2
+        jz .rowend
+.quad:  mov eax, [es:di]
+        xlatb
+        ror eax, 8
+        xlatb
+        ror eax, 8
+        xlatb
+        ror eax, 8
+        xlatb
+        ror eax, 8
+        mov [es:di], eax
+        add di, 4
+        dec si
+        jnz .quad
+.rowend:
+        inc dx
+        dec bp
+        jnz .row
+.next:  inc cl
+        cmp cl, 4
+        jb .plane
+        mov dx, 0x3CE                   ; the VGA's registers put back
+        xor si, si
+.grest: mov al, [cs:si + night_gc]
+        mov ah, [cs:si + n_vga + 3]
+        out dx, ax
+        inc si
+        cmp si, NIGHT_GC
+        jb .grest
+        mov al, [cs:n_vga + 2]
+        out dx, al
+        mov dx, 0x3C4
+        mov al, 2
+        mov ah, [cs:n_vga + 1]
+        out dx, ax
+        mov al, [cs:n_vga]
+        out dx, al
+.done:  pop fs
+        pop es
+        pop ds
+        popad
+        test byte [bp + 7], 2           ; (the caller's flags' IF)
+        jz .off
+        sti
+.off:   pop bp
+        retf 2 + 8
+night_gc   db 1, 3, 4, 5, 8             ; (the graphics controller's registers NIGHT_SITE changes)
+NIGHT_GC   equ $ - night_gc
+n_x0       dw 0                         ; (NIGHT_SITE's: the part's first and last pixel on the screen, its
+n_x1       dw 0                         ;   first byte in a row of the plane in hand and the bytes, its first
+n_b0       dw 0                         ;   row, the rows, and the VGA's registers kept: the sequencer's index
+n_bytes    dw 0                         ;   and map mask, the graphics controller's index, then NIGHT_GC's)
+n_y0       dw 0
+n_rows     dw 0
+n_vga      times 8 db 0
 
 ; KREEN_RACE (site 126) replaces "cmp byte [es:bx+12h],8 / jnz 775DDh" (77569h; 7 bytes) in the equip test
 ; (77514h), its thri-kreen's rule: a thri-kreen (the sheet at ES:BX) may only use what is held or worn in a hand

@@ -79,4 +79,18 @@ the map under that bar from a copy taken before the pass ran, for one frame, bef
 saw one black frame there on DOSBox-X instead (review of #497). Not seen in play at the game's own speed.
 
 
-Water: nothing new (the pens' water is in ROUTE.md already).
+## Wake of the Ravager at night (2026-12-01)
+
+The sequel's pass (DSCLOG2's `NIGHT_SITE`, site 127, after the same walls-and-things routine's six calls)
+from `ravload.sh ravager-after-ambush`, `nightprobe.py 0` (the Loader not running: the table by hand).
+The street, the shop and the party at midnight; the map button, the USE screen and the message box in
+their own colours ([day, midnight, walked south with a message, the USE screen](../reviews/night-tint/2026-12-01-ravager-night.png)).
+The view scrolled with the party and stayed tinted.
+
+Found there: by RGB alone the grey street's light grey went to one of the sequel's dark violets (10,5,16),
+so the whole street looked violet at night. The nearest colour now also weighs green against red and
+blue (`nighttint.HUE`): the street goes to dark blue-greys and keeps its texture (a stronger weight
+flattened it). The pens in Shattered Lands, checked again with it, as before
+([day and midnight](../reviews/night-tint/2026-12-01-pens-night-hue.png)).
+
+Water: nothing new (the pens' water is in ROUTE.md already; the sequel's street after the ambush has none seen).

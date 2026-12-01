@@ -24,30 +24,32 @@ UNTIL = 0x1234
 _tail = {}
 
 
-def tail_labels():
-    """{label: offset in the tail} of DSCLOG's tail section (a build with a symbol map)."""
-    if not _tail:
+def tail_labels(asm=None):
+    """{label: offset in the tail} of DSCLOG's (or ASM's) tail section (a build with a symbol map)."""
+    asm = asm or drawing.ASM
+    if asm not in _tail:
         import subprocess
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:
             src, out, mp = (os.path.join(tmp, n) for n in ("m.asm", "m.exe", "m.map"))
-            with open(drawing.ASM, encoding="latin-1") as f:
+            with open(asm, encoding="latin-1") as f:
                 text = f.read()
             with open(src, "w", encoding="latin-1") as f:
                 f.write(f"[map symbols {mp}]\n" + text)
             subprocess.run(["nasm", "-f", "bin", "-I", drawing.DOS + "/", "-o", out, src], check=True)
             with open(mp) as f:
                 block = f.read().split("Section tail ")[1].split("---- Section")[0]
+        labels = _tail[asm] = {}
         for line in block.splitlines():
             parts = line.split()
             if len(parts) == 3 and all(c in "0123456789ABCDEF" for c in parts[1]):
-                _tail[parts[2]] = int(parts[1], 16)
-    return _tail
+                labels[parts[2]] = int(parts[1], 16)
+    return _tail[asm]
 
 
-def put_tail(s, name, data):
+def put_tail(s, name, data, asm=None):
     paras = struct.unpack_from("<H", s.image, 1836)[0]
-    s.mu.mem_write((drawing.TSR + paras) * 16 + tail_labels()[name], data)
+    s.mu.mem_write((drawing.TSR + paras) * 16 + tail_labels(asm)[name], data)
 
 
 def table():
@@ -57,6 +59,8 @@ def table():
 
 @unittest.skipUnless(drawing.Uc and shutil.which("nasm"), "needs unicorn and nasm")
 class NightPassTests(unittest.TestCase):
+    ASM, FLOOR_ON, PAGES = None, FLOOR_ON, drawing.PAGES  # (DSCLOG's; RavNightPassTests: DSCLOG2's)
+
     def scene(self, on=1, floor=1):
         real = drawing.Uc
 
@@ -72,13 +76,13 @@ class NightPassTests(unittest.TestCase):
             return mu
         drawing.Uc = no_in
         try:
-            s = drawing.Scene()
+            s = drawing.Scene(self.ASM or drawing.ASM)
         finally:
             drawing.Uc = real
         s.fill()
-        s.ds(FLOOR_ON, struct.pack("<H", floor))
-        put_tail(s, "night_on", bytes((on,)))
-        put_tail(s, "night_tab", table())
+        s.ds(self.FLOOR_ON, struct.pack("<H", floor))
+        put_tail(s, "night_on", bytes((on,)), self.ASM)
+        put_tail(s, "night_tab", table(), self.ASM)
         regs = {}  # (the VGA's registers, read back as written: the save and put back)
 
         def out(uc, port, size, value, _):
@@ -103,8 +107,11 @@ class NightPassTests(unittest.TestCase):
         s.mu.hook_add(drawing.UC_HOOK_INSN, out, None, 1, 0, drawing.r.UC_X86_INS_OUT)
         s.mu.plain_hook_add(drawing.UC_HOOK_INSN, inp, None, 1, 0, drawing.r.UC_X86_INS_IN)
         # page 4: a part of page 3 (the screen), as 980:282D makes one (its parent's place in the table)
+        if self.PAGES != drawing.PAGES:  # (page 3, the screen, where this helper's page routines keep it)
+            for field, value in ((4, 0xA000), (0x404, 0), (0x604, 0), (0x804, 319), (0xA04, 199), (0xC04, 0)):
+                s.mu.mem_write(self.PAGES + 6 + field, struct.pack("<H", value))
         for field, value in ((4, 6), (0x404, 16), (0x604, 20), (0x804, 79), (0xA04, 59), (0xC04, 0x40)):
-            s.mu.mem_write(drawing.PAGES + 8 + field, struct.pack("<H", value))
+            s.mu.mem_write(self.PAGES + 8 + field, struct.pack("<H", value))
         return s
 
     def run_site(self, s, page, flags=0x0202):
@@ -133,7 +140,7 @@ class NightPassTests(unittest.TestCase):
         s = self.scene()
         # One row between two UI edges. Both edges share a planar byte with the map.
         for field, value in ((0x404, 17), (0x604, 20), (0x804, 78), (0xA04, 20)):
-            s.mu.mem_write(drawing.PAGES + 8 + field, struct.pack("<H", value))
+            s.mu.mem_write(self.PAGES + 8 + field, struct.pack("<H", value))
         before = s.screen()
         expected = bytearray(before)
         start, end = 20 * 320 + 17, 20 * 320 + 79
@@ -164,6 +171,14 @@ class NightPassTests(unittest.TestCase):
         s.mask, s.readmap = 0b0101, 2
         self.run_site(s, 4)
         self.assertEqual((s.mask, s.readmap), (0b0101, 2))
+
+
+class RavNightPassTests(NightPassTests):
+    """Wake of the Ravager's NIGHT_SITE (DSCLOG2, site 127), the same cases: its FLOOR_ON (29EAh), its page
+    routines' tables (PAGES_SEG 0BF3h past its load segment)."""
+    ASM = os.path.join(os.path.dirname(TESTS), "dos", "dsclog2.asm")
+    FLOOR_ON = 0x29EA
+    PAGES = ((drawing.GAME_DS - 0x47E0 + 0x0BF3) & 0xFFFF) * 16
 
 
 class Memory:
@@ -299,6 +314,24 @@ class LoaderTests(unittest.TestCase):
         gd.seconds = 6 * 3600  # (dawn: a new table)
         nt.update(gd, HDR, True, 1, 10.2)
         self.assertGreater(len(gd.guest.writes), n)
+
+    def test_the_sequel_s_offsets_colours_and_redraw_word(self):
+        """Wake of the Ravager (ravlog._night_pass): NIGHT_ON's offset at the header's +2138, its own 0-31
+        kept, the pens' region not special, the view drawn again by +1922 (DSCLOG2's VIEW_REDRAW)."""
+        from dsloader import ravlog
+        gd = game(MIDNIGHT)
+        gd.guest.write(HDR + ravlog.RAV_NIGHT_OFF, struct.pack("<H", NIGHT))
+        nt = nighttint.NightTint(ravlog.RAV_CYCLED, ravlog.RAV_NIGHT_OFF, frozenset(), ravlog.FK_VIEW_REDRAW)
+        nt.update(gd, HDR, True, 1, 10.0)
+        tab = self.at(gd, 257)
+        self.assertEqual(tab[0], 1)
+        self.assertTrue(all(tab[1 + c] == c for c in range(32)))
+        nt.update(gd, HDR, True, 1, 10.5)
+        self.assertEqual(gd.guest.read(HDR + 1922, 2), b"\x01\x00")
+        self.assertNotEqual(gd.guest.read(HDR + 242, 2), b"\x01\x00")
+        gd2 = game(MIDNIGHT, outdoors=False)
+        gd2.where = 0x29
+        self.assertIsNone(nt.wanted(gd2, True))
 
 
 if __name__ == "__main__":
