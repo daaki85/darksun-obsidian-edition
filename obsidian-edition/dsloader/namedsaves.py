@@ -18,7 +18,6 @@ every save of the sequel's folder as it starts the game (ravager.widen_files).
 
 import os
 import re
-import shutil
 from typing import Dict, List, Optional, Tuple
 
 from .files import find_file
@@ -191,7 +190,8 @@ def is_wotr_save(path: str) -> bool:
 def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED, wotr: bool = False,
             overlay: bool = True) -> str:
     """A named copy (or any save file) put in the game's PAGE and SLOT, to be loaded from its list.
-    The slot's save, if any, is kept first in FOLDER (replaced_name; "(2)" and on if that is taken):
+    The slot's save, if any, is kept first in FOLDER (replaced_name; "(2)" and on if that is taken),
+    written whole before the slot is touched (a failure leaves no part-written backup):
     the slot's own named copy is replaced at the next sync, as for any slot saved over. Written
     through a temporary file, so a failure leaves the slot as it was and no temporary file. Its
     name in the game. ValueError if it isn't a save."""
@@ -217,7 +217,13 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
             base, n = kept[:-len(".SAV")], 2
             while os.path.exists(os.path.join(folder, kept)):
                 kept, n = f"{base} ({n}).SAV", n + 1
-            shutil.copy2(old, os.path.join(folder, kept))
+            kept = os.path.join(folder, kept)  # (whole or not at all: a part-written copy under a backup's
+            write_atomic(kept, before)  # name would be taken for one)
+            try:
+                stamp = os.stat(old).st_mtime
+                os.utime(kept, (stamp, stamp))  # (the date the slot was saved, as a copy keeps)
+            except OSError:
+                pass
     folder = saves_dir(game_dir, wotr, overlay)
     filename = slot_file(page, slot)
     path = existing_slot(folder, filename) or os.path.join(folder, filename)

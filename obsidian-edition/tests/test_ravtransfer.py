@@ -392,6 +392,138 @@ class FileTests(unittest.TestCase):
             self.assertIn("Lex (roster place 4): 3 items, 2 of them a money bag", rt.report(moved))
 
 
+class SafetyTests(unittest.TestCase):
+    """What a transfer must never lose (Codex's follow-up audit, 6, 7, 8, 10)."""
+
+    def folder(self, d, backup=None):
+        roster = _gff({("CHAR", 40): b"other", ("CACT", 40): b"a"})
+        sequel = made_sequel()
+        with open(os.path.join(d, "CHARSAVE.GFF"), "wb") as f:
+            f.write(roster)
+        if backup is not None:
+            with open(os.path.join(d, "CHARSAVE.GFF.BAK"), "wb") as f:
+                f.write(backup)
+        with open(os.path.join(d, "ITEMS.BIN"), "wb") as f:
+            f.write(struct.pack("<HH", 1010, 704))
+        with open(os.path.join(d, "OBJEX.GFF"), "wb") as f:
+            f.write(_gff(sequel.objects))
+        save = os.path.join(d, "SAVE01.SAV")
+        with open(save, "wb") as f:
+            f.write(_gff(made_save()))
+        return save, roster
+
+    def test_an_interrupted_first_backup_then_a_retry(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            save, roster = self.folder(d)
+            with mock.patch("os.fsync", side_effect=OSError(28, "No space left on device")):
+                with self.assertRaises(OSError):
+                    rt.take_party(save, d)
+            self.assertFalse(os.path.exists(os.path.join(d, "CHARSAVE.GFF.BAK")))
+            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read(), roster)
+            rt.take_party(save, d)
+            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), roster)
+            self.assertIn(("CHAR", 35), gff.read_gff(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read()))
+
+    def test_a_good_backup_is_kept_and_a_broken_one_stops_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            first = _gff({("CHAR", 39): b"from before", ("CACT", 39): b"a"})
+            save, _ = self.folder(d, first)
+            rt.take_party(save, d)
+            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), first)
+        with tempfile.TemporaryDirectory() as d:
+            save, roster = self.folder(d, first[:16])  # (part of one: an older Loader's, a full disk)
+            with self.assertRaisesRegex(gff.GffError, "copy of the roster from before the first transfer"):
+                rt.take_party(save, d)
+            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read(), roster)
+            self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), first[:16])
+
+    def test_a_broken_backup_leaves_the_items_file_alone(self):
+        """The backup is checked before the items of earlier transfers are written (with_added): a
+        transfer it stops leaves RAVITEMS.GFF as it was, or not there (Codex's review of #531)."""
+        from unittest import mock
+        from dsloader import ravitems
+        for kept in (None, _gff({("OJFF", 21010): b"x"})):
+            with tempfile.TemporaryDirectory() as d:
+                save, roster = self.folder(d, b"broken")
+                dos = os.path.join(d, "dos")
+                os.makedirs(dos)
+                items = os.path.join(dos, ravitems.ADDED_FILE)
+                if kept is not None:
+                    with open(items, "wb") as f:
+                        f.write(kept)
+                with mock.patch.object(rt, "with_added", side_effect=AssertionError("written")), \
+                        mock.patch.object(rt, "load_sequel", return_value=made_sequel()):
+                    with self.assertRaisesRegex(gff.GffError, "copy of the roster"):
+                        rt.take_party(save, d, d, dos)
+                self.assertEqual(open(items, "rb").read() if os.path.exists(items) else None, kept)
+                self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read(), roster)
+
+    def test_earlier_transfers_items_unreadable(self):
+        """No file: nothing kept yet. One that can't be read or isn't whole: {} for a start, but a
+        transfer (strict) stops, naming it, so the items of the earlier transfers aren't written over."""
+        from dsloader import ravager, ravitems
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(ravager.read_added(d, strict=True), {})
+            path = os.path.join(d, ravitems.ADDED_FILE)
+            with open(path, "wb") as f:
+                f.write(b"GFFI part of one")
+            self.assertEqual(ravager.read_added(d), {})
+            with self.assertRaisesRegex(gff.GffError, ravitems.ADDED_FILE):
+                ravager.read_added(d, strict=True)
+            good = _gff({("OJFF", 21010): b"x"})
+            with open(path, "wb") as f:
+                f.write(good)
+            real = open
+
+            def denied(name, *args, **kwargs):
+                if os.path.basename(str(name)) == ravitems.ADDED_FILE:
+                    raise PermissionError(13, "held by a scan")
+                return real(name, *args, **kwargs)
+            with mock.patch("builtins.open", side_effect=denied):
+                with self.assertRaises(gff.GffError):
+                    ravager.read_added(d, strict=True)
+            self.assertEqual(open(path, "rb").read(), good)
+            self.assertIn(("OJFF", 21010), ravager.read_added(d, strict=True))
+
+    def test_the_report_is_read_before_the_roster_is_written(self):
+        """GPLDATA.GFF (the report's names) unreadable: the transfer fails before anything is taken
+        across, never after (a retry would roll the months and the ages again)."""
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            with mock.patch.object(rt, "take_party") as take:
+                with self.assertRaises(OSError):
+                    rt.transfer("SAVE01.SAV", d, d, d)
+            take.assert_not_called()
+
+    def test_a_character_of_the_same_name(self):
+        """An unrelated character of a member's name: asked about (same_named_in), kept when the
+        player says no (free places), replaced only when the player says yes."""
+        chunks = {}
+        for p, n in zip(range(32, 40), (b"A", b"B", b"C", b"D", b"E", b"F", b"Jenna", b"G")):
+            chunks.update(listed(p, n))
+        for p in (32, 33, 34):
+            del chunks[("CACT", p)]  # (free places)
+        self.assertEqual(rt.same_named(made_save(), chunks), {1: 38})
+        self.assertEqual(rt.places(made_save(), chunks), {1: 38, 0: 32})
+        self.assertEqual(rt.places(made_save(), chunks, replace=False), {0: 33, 1: 32})
+        with tempfile.TemporaryDirectory() as d:
+            save = os.path.join(d, "SAVE01.SAV")
+            with open(save, "wb") as f:
+                f.write(_gff(made_save()))
+            with open(os.path.join(d, "CHARSAVE.GFF"), "wb") as f:
+                f.write(_gff(chunks))
+            self.assertEqual(rt.same_named_in(save, d), [("Jenna", 7)])
+        full = {}
+        for p in range(32, 40):
+            full.update(listed(p, b"Jenna" if p == 36 else b"X%d" % p))
+        with self.assertRaisesRegex(gff.GffError, "needs 1 more places"):  # (a full roster, before anything is written)
+            rt.places(made_save(), full)
+        with self.assertRaisesRegex(gff.GffError, "needs 2 more places"):
+            rt.places(made_save(), full, replace=False)
+
+
 def listed(place, name, act=b"\x18\x80"):
     """A roster's chunks for a character NAME listed at PLACE (ACT its CACT: 0 not listed)."""
     cre = bytearray(rt.CREATURE)

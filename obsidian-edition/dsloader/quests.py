@@ -278,6 +278,20 @@ SCRIPT_REGIONS: Dict[int, Tuple[int, ...]] = {
 }
 
 BY_KEY: Dict[str, Quest] = {quest.key: quest for quest in QUESTS}
+SL_QUESTS = QUESTS  # (Shattered Lands' table, under a name the sequel's layout leaves alone)
+
+# The game whose table QUESTS is: SL, or WOTR while the Loader has the sequel's layout (ravlog.apply_layout).
+# A reading kept for later says which (save_snapshot), so it is read with its own game's table (table).
+SL, WOTR = "sl", "wotr"
+GAME = SL
+
+
+def table(game: Optional[str] = None) -> Tuple[Quest, ...]:
+    """GAME's quests (SL or WOTR); None: the table of the game the Loader has the layout of (QUESTS)."""
+    if game == WOTR:
+        from . import ravquests
+        return ravquests.QUESTS
+    return SL_QUESTS if game == SL else QUESTS
 
 
 class State:
@@ -375,9 +389,10 @@ def progress(quest: Quest, state: Optional[State]) -> str:
     return f"{sum(state.holds(c) for c in quest.steps)} of {len(quest.steps)}"
 
 
-def listing(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, bool]] = ()) -> Tuple[List[Quest], List[Quest]]:
-    """(the open quests, the finished ones), each in the table's order."""
-    found = [(quest, status(quest, state, rewards)) for quest in QUESTS]
+def listing(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, bool]] = (),
+            game: Optional[str] = None) -> Tuple[List[Quest], List[Quest]]:
+    """(the open quests, the finished ones) of GAME's table (table), each in the table's order."""
+    found = [(quest, status(quest, state, rewards)) for quest in table(game)]
     return [q for q, s in found if s == OPEN], [q for q, s in found if s == FINISHED]
 
 
@@ -388,11 +403,12 @@ def matches(quest: Quest, wanted: str, finished: bool) -> bool:
 
 
 def rows(state: Optional[State], rewards: Sequence[Tuple[Optional[int], int, bool]] = (), wanted: str = "",
-         note: str = "") -> Tuple[List[Tuple[str, str]], int, int]:
+         note: str = "", game: Optional[str] = None) -> Tuple[List[Tuple[str, str]], int, int]:
     """The quests as rows to show, each (what it is, its text): "note", "day" (a heading), "speaker"
     (a quest's name and area), "text" (an open quest's words), "reply" (its progress), "reward" (a
-    finished one's words), "gap"; and how many are open and finished (of those holding WANTED)."""
-    open_, finished = listing(state, rewards)
+    finished one's words), "gap"; and how many are open and finished (of those holding WANTED). GAME:
+    whose table (table)."""
+    open_, finished = listing(state, rewards, game)
     open_ = [q for q in open_ if not wanted or matches(q, wanted, False)]
     finished = [q for q in finished if not wanted or matches(q, wanted, True)]
     out: List[Tuple[str, str]] = []
@@ -426,12 +442,12 @@ def snapshot_path(journal_path: str) -> str:
     return os.path.join(os.path.dirname(journal_path), "quests.json")
 
 
-def save_snapshot(path: str, head: int, state: State) -> bool:
-    """The reading STATE, made while the journal's chain ended at entry HEAD (0: an empty
-    journal), written to PATH; False if it couldn't be."""
+def save_snapshot(path: str, head: int, state: State, game: Optional[str] = None) -> bool:
+    """The reading STATE of GAME (None: GAME, the game the Loader has the layout of), made while the
+    journal's chain ended at entry HEAD (0: an empty journal), written to PATH; False if it couldn't be."""
     try:
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        record = {"head": head, "flags": state.flags.hex(),
+        record = {"head": head, "game": game or GAME, "flags": state.flags.hex(),
                   "numbers": None if state.numbers is None else state.numbers.hex()}
         gff.write_atomic(path, json.dumps(record).encode("utf-8"))
         return True
@@ -439,14 +455,16 @@ def save_snapshot(path: str, head: int, state: State) -> bool:
         return False
 
 
-def load_snapshot(path: str) -> Optional[Tuple[int, State]]:
-    """(the head it was made at, the reading) from PATH, or None."""
+def load_snapshot(path: str) -> Optional[Tuple[int, State, Optional[str]]]:
+    """(the head it was made at, the reading, its game: SL, WOTR, or None for one an older Loader
+    wrote, which didn't say) from PATH, or None."""
     try:
         with open(path, encoding="utf-8") as f:
             d = json.load(f)
-        head, numbers = d["head"], d.get("numbers")
+        head, numbers, game = d["head"], d.get("numbers"), d.get("game")
         if not isinstance(head, int) or isinstance(head, bool) or head < 0:
             return None
-        return head, State(bytes.fromhex(d["flags"]), None if numbers is None else bytes.fromhex(numbers))
+        return (head, State(bytes.fromhex(d["flags"]), None if numbers is None else bytes.fromhex(numbers)),
+                game if game in (SL, WOTR) else None)
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return None

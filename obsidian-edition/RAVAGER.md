@@ -83,12 +83,15 @@ on its CREATE CHARACTERS screen. A window lists what came across.
   A weapon's item box shows its damage against a large foe too, as Shattered Lands' does
   (`1D8+4/1D12+4`; [creature size](FEATURES.md#creature-size)). Its club and bow are wood and its sling leather, as in
   Shattered Lands (SSI made them of no material), so an earth or water cleric, druid or ranger may use
-  them there too.
+  them there too. The items the Loader makes are kept in its `dos` folder as `RAVITEMS.GFF`: copy it
+  across when you [update the mod](README.md#updating), or a party taken across loses them.
 - **Time passes between the games**: 3 to 12 months, rolled once. Each member ages a year with a
   chance of the months in twelve, with the [age rule](FEATURES.md#ages-and-magical-aging)'s usual effects.
-- **The roster**: the sequel's own is kept first as CHARSAVE.GFF.BAK (the first time). A character
-  taken across before takes its old place again; the others take free places. With too few free, the
-  Loader says so: delete characters in the sequel first.
+- **The roster**: the sequel's own is kept first as CHARSAVE.GFF.BAK (the first time). If the roster
+  already has a character of a member's name, the Loader names it and its place and asks: **Yes**
+  replaces it (the same character, taken across before), **No** keeps it and puts the whole party in
+  free places. With too few free, the Loader says so and changes nothing: delete characters in the
+  sequel first. A transfer that fails changes nothing in the roster, so it can be tried again.
 
 ## The sequel's own party
 
@@ -253,8 +256,8 @@ which bugs of its own are mended. Below is only what is different in the sequel.
   save, so a game loaded shows its own journal. The Journal tab's **Quests** list the sequel's own: 43 deeds read from its
   scripts (the Elder Brain, Helmine in the drakes' nest, Fayina's debt, the halflings of the tunnels and the
   rest), each listed once the game has marked it or its reward's message
-  is in the journal. As in Shattered Lands, most show only once finished: six show while open (the errands
-  someone asks for), and the rest are finds and fights no one asks for. The Spells
+  is in the journal. As in Shattered Lands, most show only once finished: six can appear while still in
+  progress, and the rest are finds and fights no one asks for. The Spells
   and Memory tools tabs read the sequel's spells and records. The **Freeze report** reads the sequel too:
   the mod's helper in the game notes where the game was as its timer strikes.
 
