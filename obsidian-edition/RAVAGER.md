@@ -316,12 +316,13 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   Shattered Lands does: a 32 by 32 face in a 48-pixel stone frame at the box's top left, the box 58 high
   and the text from the same place as Shattered Lands' (five lines, as there). The empty frame at the end
   of a fight ("Each party member receives ... experience points!") and the merchant's face in a shop are
-  the smaller size too. The faces are the sequel's own, made smaller each start, with the sequel's own
-  frame cut down round them: each small pixel the average colour of the big pixels it covers, put back
+  the smaller size too. The faces are the sequel's own made smaller, with the sequel's own
+  frame cut down round them at each start: each small pixel the average colour of the big pixels it covers, put back
   to the nearest colour the face itself uses, so it is smooth shading as in Shattered Lands' faces, not
   the big picture's dithering left as speckle ([the faces side by side](docs/ravager-portrait-resample.png)).
-  Then each of the 176 character faces has a few pixels touched up by hand around the eyes, nose and mouth
-  (3 to 11 a face, bundled with the Loader), so the features read at that size.
+  The 176 character faces come finished with the Loader: shrunk so, then 3 to 11 pixels a face around the
+  eyes, nose and mouth touched up by a colour-sampling pass Daaki approved, so the features read at that
+  size; the two symbols (PORTs 165 and 178) are shrunk at each start.
   ![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/ravager-small-portraits.png)
   With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (taken from the
   player's Shattered Lands with its interface; the sequel's grey wash without it), and the shop's

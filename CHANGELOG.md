@@ -78,7 +78,12 @@ amber-bronze shell shades, objects 19907-19909; a transferred +1 keeps 22740, 22
 saved +2 records are repointed when loaded. [Played in both games](playtest/logs/2026-11-30-chitinward-icons.md).
 
 **Changed, then undone: Kael's talk face** (#490, reverted by #500): a painted 32x32 face for Kael in the sequel;
-Daaki preferred the Loader's shrink, so every sequel talk face is the shrink again.
+Daaki preferred the Loader's shrink, so every sequel talk face is the shrink again (until #502, below).
+
+**Changed: Cilla redrawn** (#503, Codex's `codex/cilla-character-art`): a three-class painting (inventory-garments.zip),
+replacing the one kept in #296, and a matching map and fight outfit instead of the bare figure (elf_outfit_layers.zip,
+`classoutfits.CILLA_CLASSES`/`CILLA_ROLE`), both games; docs pictures, OUTFITS.md and a test of her 15 walk and 14 fight
+frames.
 
 **Changed: the sequel's talk faces touched up** (#502, Codex's `codex/sequel-talk-faces`): the Loader bundles
 Daaki's accepted touch-ups (option B) of all 176 character PORTs, the shrink with 3 to 11 feature pixels changed
