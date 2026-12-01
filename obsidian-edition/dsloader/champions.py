@@ -4,7 +4,8 @@ Kreenfang (the arena's gythka +1, no longer on the dead body by the stone arch).
 
 - The team: seven people, each an object of its own (a copy of the kind's, OBJECTS, so the others
   of the kind stay as they are), named "Champion", with gear of its own in its record: a dwarf
-  (Krikor, 16, the game's dwarf: his figure, his 4th-level fighter's sheet with STR 18 and DEX 15)
+  (Krikor, 16, the game's dwarf: his figure, his fighter's sheet made the elf's 7th level, LIKE, with STR 19
+  and DEX 18)
   with the metal great axe and full bone scale and a bone helm (the user's, 2026-12-01); the Tohr-kreen (the arena's, 292) with Kreenfang and a chatkcha (the game's plain
   obsidian one, CHATKCHA_TYPE, in the missile slot, which asks nothing of the hands, so the gythka
   stays held: thrown at range, 2 a round as every thri-kreen's, DSCLOG's OWN_THROWS; the user's,
@@ -158,8 +159,16 @@ def _without_items(rdff: bytes) -> bytes:
 
 # (the mul keeps its kind's 18; the Tohr-kreen, the halfling and the elf 22, the user's: the game's
 # DEX tables run to 25, DS 7DCh missiles and initiative +4, 7F6h AC -5 at 22)
-DEX = {TOHR_KREEN: 22, HALF_GIANT: 15, HALFLING: 22, ELF: 22, DEFILER: 18, DWARF: 15}
-STR = {DWARF: 18}  # (Krikor's 12 raised: a champion's, and the great axe's)
+DEX = {TOHR_KREEN: 22, HALF_GIANT: 15, HALFLING: 22, ELF: 22, DEFILER: 18, DWARF: 18}
+STR = {DWARF: 19}  # (Krikor's 12 raised, the user's, 2026-12-01: a dwarf's 19 is in Dark Sun's range, and the
+# half-giant's 20 shows the game takes past 18 for its people)
+# The dwarf (Krikor, a 4th-level fighter, 20 HP) made a 7th-level fighter as the elf champion is (the user's,
+# 2026-12-01): these places in his creature record and sheet taken from the elf's kind's (103, a 7th-level
+# fighter, 35 HP): the HP (+0, sheet +8 the most, +0Ah those rolled), the THAC0 (+1Fh), the hit dice (+1Bh,
+# sheet +28h), the XP he is worth (sheet +4), the level (+24h, and +3Fh the levels before any were lost), the
+# attacks a round (+2Ah, 3 halves) and the saves (+37h, five: the game adds a dwarf's CON bonus as it rolls)
+LIKE = {DWARF: (ELF, {0x00: 2, 0x1B: 1, 0x1F: 1},
+                {0x04: 4, 0x08: 2, 0x0A: 2, 0x24: 1, 0x28: 1, 0x2A: 1, 0x37: 5, 0x3F: 1})}
 
 
 def _with_dex(rdff: bytes, dex: int, score: int = 1) -> bytes:
@@ -173,6 +182,23 @@ def _with_dex(rdff: bytes, dex: int, score: int = 1) -> bytes:
             data = bytearray(r.data)
             data[at + score] = dex
             recs[i] = r._replace(data=bytes(data))
+    return dataitems.chunk(recs, end)
+
+
+def _like(rdff: bytes, model: bytes, creature: Dict[int, int], sheet: Dict[int, int]) -> bytes:
+    """An object's record with the places CREATURE and SHEET ({offset: length}) of its creature record and
+    sheet taken from MODEL's (another object's record)."""
+    theirs = {r.kind: r.data for r in dataitems.records(model)[0] if r.level in (1, 3)}
+    recs, end = dataitems.records(rdff)
+    recs = list(recs)
+    for i, r in enumerate(recs):
+        places = {2: creature, SHEET_RECORD: sheet}.get(r.kind)
+        if places is None or r.level not in (1, 3) or r.kind not in theirs:
+            continue
+        data, src = bytearray(r.data), theirs[r.kind]
+        for at, length in places.items():
+            data[at:at + length] = src[at:at + length]
+        recs[i] = r._replace(data=bytes(data))
     return dataitems.chunk(recs, end)
 
 
@@ -204,6 +230,9 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
     for obj in OBJECTS:
         base = BASES[obj]
         rdff = _named(dataitems.renumbered(_without_items(chunks[("RDFF", base)]), obj), NAME)
+        if obj in LIKE:
+            model, creature, sheet = LIKE[obj]
+            rdff = _like(rdff, chunks[("RDFF", BASES[model])], creature, sheet)
         if obj in DEX:
             rdff = _with_dex(rdff, DEX[obj])
         if obj in STR:

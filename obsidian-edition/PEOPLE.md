@@ -146,7 +146,7 @@ The first wave is seven **champions** in place of the game's:
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
 | Elf | a **Fine Bow** and 24 **Chill Arrows**, the Spellarcher's ([items](ITEMS.md#missile-weapons-and-ammunition): the arrows cast Chill Touch, here at the elf's level 7), an obsidian long sword | full leather, a leather helm, a leather shield |
-| Dwarf (Krikor's likeness, a fighter with STR 18) | a metal great axe | full bone scale, a bone helm |
+| Dwarf (Krikor's likeness: a 7th-level fighter, STR 19, DEX 18) | a metal great axe | full bone scale, a bone helm |
 | Defiler | a bone dagger, **Darts +1** (Wake of the Ravager's), and a scroll of Fogbolt, Spook or Reflected Image (chosen as the bout starts; of the game's own spells with the new spells off) | **Bracers of Defense** AC 6 (no armour to cancel them) |
 
 The Tohr-kreen, the halfling and the elf have DEX 22 (AC 5 better and +4 with missiles and to

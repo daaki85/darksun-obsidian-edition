@@ -1413,7 +1413,7 @@ Defiler 296) and of Krikor (16, the game's dwarf, his figure his own: the dwarf,
 added 2026-12-01 at the user's ask), their records renumbered, named "Champion", their own items left
 out and their gear in (as the new items, after the person), their sheets their
 kinds' (the armour counting on top of their AC) but for DEX (`champions.DEX`:
-the Tohr-kreen, the halfling and the elf 22, the half-giant and the dwarf 15, the defiler 18; the mul has 18 already; and the dwarf's STR 18, `champions.STR`, Krikor's being 12). The game's DEX
+the Tohr-kreen, the halfling and the elf 22, the half-giant 15, the defiler and the dwarf 18; the mul has 18 already; and the dwarf's STR 19, `champions.STR`, Krikor's being 12). The dwarf, Krikor a 4th-level fighter of 20 HP, is made a 7th-level one as the elf is (`champions.LIKE`: the elf's kind's HP, THAC0, hit dice, XP value, level, attacks and saves copied into his records; the game adds a dwarf's CON bonus to his saves as it rolls them). The game's DEX
 tables (DS 7DCh missiles and initiative, 7F6h AC, a byte for each score 0-25; the Loader's and
 DSCLOG's reads go to 25 too) give 22 +4 and -5, AD&D's. Their pictures
 are their kinds'. The elf's bow is the Spellarcher's Fine Bow (`champions.fine_bow`: a plain bow

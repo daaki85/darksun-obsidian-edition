@@ -75,8 +75,11 @@ class ObjectTests(unittest.TestCase):
                 sheet = next(r.data for r in dataitems.records(rdff)[0] if r.kind == champions.SHEET_RECORD)
                 self.assertEqual(sheet[game.SHEET_BASE_AC], 5)  # (the kind's: armour counts on top)
         recs = dataitems.records(out[("RDFF", champions.DWARF)])[0]  # (Krikor's STR raised: the user's dwarf)
-        self.assertEqual((recs[0].data[game.CREATURE_ABILITIES], recs[1].data[game.SHEET_ABILITIES]), (18, 18))
+        self.assertEqual((recs[0].data[game.CREATURE_ABILITIES], recs[1].data[game.SHEET_ABILITIES]), (19, 19))
         self.assertIn((game.METAL_GREAT_AXE_TYPE, champions.RIGHT), champions.SLOTS[champions.DWARF])
+        elf = dataitems.records(self.chunks[("RDFF", champions.BASES[champions.ELF])])[0]  # (his level the elf's)
+        self.assertEqual(recs[1].data[0x24:0x2B], elf[1].data[0x24:0x2B])
+        self.assertEqual(recs[0].data[0x1F], elf[0].data[0x1F])
         self.assertIn((game.METAL_TWOHAND_SWORD_TYPE, champions.RIGHT), champions.SLOTS[champions.HALF_GIANT])
         for obj, dex in champions.DEX.items():  # (DEX in the creature record and the sheet)
             recs = dataitems.records(out[("RDFF", obj)])[0]
