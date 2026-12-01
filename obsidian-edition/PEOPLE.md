@@ -137,25 +137,29 @@ a distant arena come champions who have never known defeat, to see if the new ki
 crown, led by a Tohr-kreen whose gythka "has drunk the blood of a hundred gladiators". It comes
 with **New items, magical and mundane**.
 
-The first wave is six **champions** in place of the game's:
+The first wave is seven **champions** in place of the game's:
 
 | Champion | Weapons | Armour |
 |---|---|---|
-| Tohr-kreen | **Kreenfang** (a gythka +1) | the **Chitinward** +1, chest, arms and legs ([the thri-kreen's own armour](ITEMS.md#the-chitinward): AC 5 to 1) |
-| Half-giant | a metal great axe | full scale, a bone helm, a leather shield |
+| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward** +1, chest, arms and legs ([the thri-kreen's own armour](ITEMS.md#the-chitinward): AC 5 to 1) |
+| Half-giant | a metal great sword (Wake of the Ravager's two-handed sword) | full scale, a bone helm, a leather shield |
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
 | Elf | a **Fine Bow** and 24 **Chill Arrows**, the Spellarcher's ([items](ITEMS.md#missile-weapons-and-ammunition): the arrows cast Chill Touch, here at the elf's level 7), an obsidian long sword | full leather, a leather helm, a leather shield |
+| Dwarf (Krikor's likeness: a 7th-level fighter, STR 19, DEX 18) | a metal great axe | full bone scale, a bone helm |
 | Defiler | a bone dagger, **Darts +1** (Wake of the Ravager's), and a scroll of Fogbolt, Spook or Reflected Image (chosen as the bout starts; of the game's own spells with the new spells off) | **Bracers of Defense** AC 6 (no armour to cancel them) |
 
 The Tohr-kreen, the halfling and the elf have DEX 22 (AC 5 better and +4 with missiles and to
-initiative, as AD&D's table has it). They fight with their weapons, the two archers shooting (the
+initiative, as AD&D's table has it). The dwarf, the seventh, wears the likeness of **Krikor**, the
+game's own dwarf: a 7th-level fighter with 35 hit points, STR 19 (+3 to hit, +7 damage) and DEX 18,
+in the bone scale and helm the half-giant and the mul wear, with the metal great axe the half-giant
+carried before it took up the metal great sword. They fight with their weapons, the two archers shooting (the
 halfling's staff sling, two-handed, sits in the missile slot as the game's slings do, so its sword
-and shield stay, and needs no ammunition; the defiler's Darts +1 sit there too, beside its dagger), and their armour counts on top of their kinds' AC, as the
+and shield stay, and needs no ammunition; the Tohr-kreen's chatkcha sits there too, beside Kreenfang, thrown twice a round as every thri-kreen's; and the defiler's Darts +1, beside its dagger), and their armour counts on top of their kinds' AC, as the
 party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
 from the start too). What they carry is on their bodies afterwards; the Tohr-kreen falls as a dead
-Tohr-kreen of its own (as every thri-kreen now does), Kreenfang and the Chitinward in it (and the elf's Fine Bow and
-the Chill Arrows it didn't shoot in the elf's, the defiler's Bracers of Defense in its: a party can
+Tohr-kreen of its own (as every thri-kreen now does), Kreenfang, the chatkcha and the Chitinward in it (and the elf's Fine Bow and
+the Chill Arrows it didn't shoot in the elf's, the defiler's Bracers of Defense in its, the dwarf's great axe and bone scale in his: a party can
 have them early, the arrows for a Spellarcher alone, the Chitinward, Shattered Lands' only set, for a
 thri-kreen alone). The bout comes once. A party that breaks out
 with Scar instead, or leaves the pens another way, doesn't meet them.
