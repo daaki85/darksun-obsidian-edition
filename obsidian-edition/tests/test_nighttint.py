@@ -315,6 +315,23 @@ class LoaderTests(unittest.TestCase):
         nt.update(gd, HDR, True, 1, 10.2)
         self.assertGreater(len(gd.guest.writes), n)
 
+    def test_cycling_reserved_colours_does_not_redraw_the_map(self):
+        from dsloader import ravlog
+
+        for keep in (nighttint.CYCLED, ravlog.RAV_CYCLED):
+            with self.subTest(keep=keep):
+                gd = game(MIDNIGHT)
+                nt = nighttint.NightTint(keep=keep)
+                nt.update(gd, HDR, True, 1, 10.0)
+                nt.update(gd, HDR, True, 1, 10.5)
+                # Animate only reserved DAC entry 1. Its table entry and
+                # every candidate for the other colours stay the same.
+                gd.guest.write(FAR * 16 + DAC + 3, bytes([9, 10, 11]))
+                gd.guest.writes.clear()
+                nt.update(gd, HDR, True, 2, 11.0)
+                nt.update(gd, HDR, True, 2, 11.5)
+                self.assertEqual(gd.guest.writes, [])
+
     def test_ravager_humbleton_cave_and_forest_at_midnight(self):
         # The cave entrance in Humbleton moves the party within region 1.
         # Both squares are documented in playtest/RESEARCH-RAVAGER.md.
