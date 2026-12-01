@@ -241,6 +241,25 @@ class NamedSavesTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             namedsaves.restore(bad, self.game, 1, 1)
 
+    def test_an_interrupted_replaced_backup(self):
+        """The slot's save kept whole or not at all: a disk that fills while it is written leaves the
+        slot as it was and no backup to choose by mistake; the retry keeps a whole one under the
+        usual name, its bytes the replaced save's (Codex's follow-up audit, 9)."""
+        from unittest import mock
+        copy = os.path.join(self.tmp.name, "Second.SAV")
+        self.put(self.tmp.name, "Second.SAV", save("Second"), 1000)
+        self.put(self.game, "SAVE01.SAV", save("First"), 900)
+        first = open(os.path.join(self.game, "SAVE01.SAV"), "rb").read()
+        with mock.patch("os.fsync", side_effect=OSError(28, "No space left on device")):
+            with self.assertRaises(OSError):
+                namedsaves.restore(copy, self.game, 1, 1, self.named)
+        self.assertEqual(namedsaves.slot_name(self.game, 1, 1), "First")
+        self.assertEqual(os.listdir(self.named) if os.path.isdir(self.named) else [], [])
+        self.assertEqual(namedsaves.restore(copy, self.game, 1, 1, self.named), "Second")
+        kept = os.path.join(self.named, "Replaced - Page 1 slot 01 - First.SAV")
+        self.assertEqual(open(kept, "rb").read(), first)
+        self.assertEqual(int(os.path.getmtime(kept)), 900)
+
     def test_failed_replace_leaves_no_tmp(self):
         """A replace Windows refuses (an antivirus holding the slot) is tried again; one that never
         goes leaves no .tmp, in the game's save folder or the named saves' folder."""

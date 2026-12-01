@@ -59,6 +59,28 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+## Pull request #531
+
+Codex's follow-up audit of upgrades, save recovery and the manual (ten findings, all taken).
+
+**Fixed: backups written whole before anything is changed.** The sequel's conversion writes each `.42H`/`.48H`
+copy whole or not at all before the file is converted, so a full disk no longer leaves an older copy cut short; the
+first party transfer's `CHARSAVE.GFF.BAK` likewise, and a transfer stops, changing nothing, if an existing one
+can't be read; a restore's `Replaced -` copy is never left part-written under a backup's name.
+
+**Fixed: the party transfer.** An unreadable `RAVITEMS.GFF` (the items of earlier transfers) stops the transfer
+instead of being written over with this party's items alone; the report's names are read before the roster is
+written, so an error always means nothing was taken across; a roster character of a member's name is named, with
+its place, and replaced only if the player says so (else the party takes free places).
+
+**Fixed: the Journal's quests without the game** are read with the quests of the game they were read from (the
+reading now says which), so the sequel's open quests show after the Loader is opened again.
+
+**Docs:** 128 patch-note links went to manual pages at the site's top, where nothing is: they go to
+`obsidian-edition/manual/`, a test holds every link to the online manual to the published layout, and the site
+gets pages at its top that send the older releases' links on. Updating names `dos/RAVITEMS.GFF` and the numbered
+`settings.json.bad` copies; the sequel guide says six quests can appear while still in progress.
+
 ## Pull request #529
 
 Codex's repository audit of 2.20.1 ([its report](reports/repository-audit-2026-12-01.md)) and five of its issues.

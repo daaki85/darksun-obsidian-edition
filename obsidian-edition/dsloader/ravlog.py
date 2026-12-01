@@ -577,6 +577,8 @@ def apply_layout() -> int:
     for name in ("QUESTS", "BY_KEY", "SAVE_FLAGS", "SAVE_NUMBERS"):
         _SAVED.append((quests, name, getattr(quests, name)))
         setattr(quests, name, getattr(ravquests, name))
+    _SAVED.append((quests, "GAME", quests.GAME))  # (the readings kept for later say they are the sequel's)
+    quests.GAME = quests.WOTR
     for name, value in (("TSR_LEARN_READ", SH_LEARN_READ), ("TSR_LEARN_SPELL_HI", SH_LEARN_SPELL_HI)):
         _SAVED.append((dicelog, name, getattr(dicelog, name)))  # (a Shinobi's scroll: DSCLOG2's own header)
         setattr(dicelog, name, value)

@@ -48,6 +48,9 @@ JOURNAL_SHOWS = (("Everything", None), ("Talk", (journal.TALK,)),
 JOURNAL_QUESTS = "Quests"  # the Show box's last choice: the game's quests in place of the entries (quests.py)
 QUESTS_KEPT_EVERY = 5.0  # seconds between writings of the quests' last reading (quests.save_snapshot)
 QUESTS_AS_READ = "The game can't be read just now: these are the quests as the Loader last read them from it."
+QUESTS_AS_READ_OLD = (QUESTS_AS_READ + " An older Loader kept them without saying which game they are from, "
+                      "so they are shown with the quests of the game the Loader is set up for now; if they look wrong, "
+                      "start that game from the Loader once and they are kept right.")
 QUESTS_UNREAD = ("The game's flags have not been read for this journal: only the quests whose rewards "
                  "the journal holds are shown.")
 HIGHLIGHT_SECONDS = 3.0
@@ -808,15 +811,31 @@ class Viewer:
                                           initialdir=start, filetypes=[("Saves", "*.SAV *.sav"), ("All files", "*")])
         if not save:
             return
-        if not messagebox.askyesno(title, f"Put the party of {os.path.basename(save)} into Wake of the Ravager's "
-                                   f"roster ({wotr_dir})? The save itself isn't changed. The roster is kept "
-                                   "first as CHARSAVE.GFF.BAK (the first time); the party takes free places, or "
-                                   "its own from an earlier transfer.", parent=self.root):
+        try:
+            same = ravtransfer.same_named_in(save, wotr_dir)
+        except (OSError, ravtransfer.GffError, struct.error) as e:
+            messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
+                                 parent=self.root)
+            return
+        ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster ({wotr_dir})? The save "
+               "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (the first time).")
+        replace = False
+        if same:
+            listed = "\n".join(f"  {name}, place {place} of the roster" for name, place in same)
+            answer = messagebox.askyesnocancel(title, ask + "\n\nThe roster already has characters of these "
+                                               f"names:\n{listed}\n\nYes: replace them (they are this party, from "
+                                               "an earlier transfer). No: keep them, and put the whole party in "
+                                               "free places.", parent=self.root)
+            if answer is None:
+                return
+            replace = answer
+        elif not messagebox.askyesno(title, ask + " The party takes free places in it.", parent=self.root):
             return
         try:
-            text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR)
-        except (OSError, ravtransfer.GffError, StopIteration, KeyError) as e:
-            messagebox.showerror(title, f"The party couldn't be taken across: {e}", parent=self.root)
+            text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace)
+        except (OSError, ravtransfer.GffError, StopIteration, KeyError, struct.error) as e:
+            messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
+                                 parent=self.root)
             return
         window = tk.Toplevel(self.root)
         window.title(title)
@@ -1819,8 +1838,8 @@ class Viewer:
         self._quests_keep()
         if self.journal_kind.get() == JOURNAL_QUESTS:
             self.journal.take_added()
-            reading, note = self._quests_reading()
-            made, open_, finished = quests.rows(reading, quests.rewards_of(self.journal.shown()), wanted, note)
+            reading, note, game = self._quests_reading()
+            made, open_, finished = quests.rows(reading, quests.rewards_of(self.journal.shown()), wanted, note, game)
             state = ("quests", made)
             if state != self._journal_drawn:
                 self._journal_drawn = state
@@ -1865,19 +1884,21 @@ class Viewer:
         return dice.quest_state if dice is not None and dice.attached else None
 
     def _quests_reading(self):
-        """(the reading the quests are shown from, a note for the top of the list): the game's
-        own while it runs; without it the last one written (quests.save_snapshot), if the
-        journal shown is the one it was made in (its head is an entry of the chain shown, or
-        both are empty); else none, and only the journal's own rewards tell of quests."""
+        """(the reading the quests are shown from, a note for the top of the list, whose quests:
+        quests.table's game): the game's own while it runs; without it the last one written
+        (quests.save_snapshot), if the journal shown is the one it was made in (its head is an
+        entry of the chain shown, or both are empty), with its own game's quests whatever layout
+        the Loader has now; else none, and only the journal's own rewards tell of quests."""
         live = self._quests_live()
         if live is not None:
-            return live, ""
+            return live, "", None
         kept = quests.load_snapshot(quests.snapshot_path(self.journal.path))
         if kept is not None:
+            head, reading, game = kept
             shown = self.journal.shown()
-            if kept[0] in {entry.id for entry in shown} or (kept[0] == 0 and not shown):
-                return kept[1], QUESTS_AS_READ
-        return None, QUESTS_UNREAD
+            if head in {entry.id for entry in shown} or (head == 0 and not shown):
+                return reading, QUESTS_AS_READ if game else QUESTS_AS_READ_OLD, game
+        return None, QUESTS_UNREAD, None
 
     def _quests_keep(self, now: bool = False) -> None:
         """The game's reading written for the next time the Loader runs without the game (with

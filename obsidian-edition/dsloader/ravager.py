@@ -2499,8 +2499,8 @@ def sheet_files(game_dir: str) -> List[str]:
 def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
     """GAME_DIR's files with sheets of the other size made SIZE (the Loader's 48h; GAME_SHEET_SIZE: the
     game's), each copied first as it was (its name + BACKUP's suffix, an older copy replaced). The
-    names of the files changed."""
-    import shutil
+    copy is written whole or not at all (gff.write_atomic) before the file is touched: a full disk
+    leaves both the file and an older copy as they were. The names of the files changed."""
     from . import icons
     done = []
     for path in sheet_files(game_dir):
@@ -2512,19 +2512,29 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
             continue  # (not a GFF file the game wrote: left alone)
         if not new:
             continue
-        shutil.copyfile(path, path + BACKUP[size])
+        gff.write_atomic(path + BACKUP[size], data)
         gff.write_atomic(path, icons.with_chunks(data, new))
         done.append(os.path.basename(path))
     return done
 
 
-def read_added(dos_dir: str) -> gff.Chunks:
-    """The party transfer's objects kept in DOS_DIR (ravitems.ADDED_FILE), {} if none."""
+def read_added(dos_dir: str, strict: bool = False) -> gff.Chunks:
+    """The party transfer's objects kept in DOS_DIR (ravitems.ADDED_FILE), {} if there is no such
+    file. One that can't be read or isn't whole is {} too for a start (the items arrive as money bags,
+    and the next transfer is stopped) but STRICT (a transfer, which writes the file again: what it
+    holds from earlier transfers must not be lost) raises GffError, with the file's path."""
     from . import ravitems
+    path = os.path.join(dos_dir, ravitems.ADDED_FILE)
     try:
-        with open(os.path.join(dos_dir, ravitems.ADDED_FILE), "rb") as f:
+        with open(path, "rb") as f:
             return gff.read_gff(f.read())
-    except (OSError, gff.GffError, struct.error):
+    except FileNotFoundError:
+        return {}
+    except (OSError, gff.GffError, struct.error) as e:
+        if strict:
+            raise gff.GffError(f"{path} holds the items of earlier party transfers and couldn't be read ({e}): "
+                               "nothing was changed. Close anything that has it open, or put back a good copy "
+                               "of it (from the old Loader folder after an update), and try again") from e
         return {}
 
 
