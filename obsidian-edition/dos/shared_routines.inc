@@ -713,12 +713,15 @@ pointer_panel:
 
 %macro SHARED_pp_disarm 0
 pp_disarm:
-        cmp byte [cs:pp_armed], 0
-        je .ret
         cmp word [POINTER_MODE], TALK_MODE
-        je .ret
+        je .talk
         mov byte [cs:pp_armed], 0
-.ret:   ret
+        ret
+.talk:  cmp byte [cs:pp_armed], PP_FRESH ; the pointer's first drawing since PP_ARM: the view drawn
+        jne .ret                        ;   again whole on the map's next pass (VIEW_REDRAW). The
+        dec byte [cs:pp_armed]          ;   pointer for talking stops the map, so the pointer's picture
+        inc byte [cs:view_redraw]       ;   where the purse let go of the screen stayed on it (a byte
+.ret:   ret                             ;   shorter than a MOV: the pass tests it for not 0, then zeroes it)
 %endmacro
 
 %macro SHARED_pp_extras 0

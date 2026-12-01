@@ -456,4 +456,6 @@ schedules and diffs a log made or used.
 | [2026-12-01](2026-12-01-named-save-restore.md) | Restored PENS in Shattered Lands and AFTER AMBUSH in Wake of the Ravager, and loaded both parties in DOSBox |
 | [2026-12-01](2026-12-01-sequel-aoo-chitinward.md) | Wake of the Ravager's attacks of opportunity (#507) in the street fight: a step out of a thief's reach drew its blow; the bare-handed path not reached (Gerakis holds two weapons); the Chitinward arm piece as armour (#528) checked under the emulator |
 | [2026-12-01](2026-12-01-opening-outfits.md) | The new game's opening: Gerakis stock at the gate till "Step forward" (DOSBox and the recompiled program); dressed from the first message once the Loader dresses as a game begins |
+| [2026-12-01](2026-12-01-pick-pointer-trace.md) | The pointer's picture left on the map by the Pick Pockets button, both games: found, fixed (the view drawn again at the pick pointer's first drawing), the old builds as controls |
+| [2026-12-01](2026-12-01-helper-memory-pass-3.md) | The third helper memory pass in play: both games' moved routines (a fight each, a shop) |
 | [2026-12-01](2026-12-01-o-key-no-map.md) | O no longer opens the overhead map, both games (M the one map key) |

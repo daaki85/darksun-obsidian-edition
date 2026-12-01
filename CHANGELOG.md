@@ -61,7 +61,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 **Changed: DSCLOG, DSCLOG2.** O no longer opens the overhead map, in both games (the user's ask): the game's O
 opened it and couldn't close it, and the mod's M does both, so M is now the one map key. O over a screen, a
-menu or a typed name is still the game's. Room for it in DSCLOG's segment came from moving `CHA_PRICE` to the tail.
+menu or a typed name is still the game's.
+
+**Dev: both helpers (a memory pass).** 33 short routines of DSCLOG and 31 of DSCLOG2 now run from the helpers'
+tails, unchanged but for `cs:` read as `gs:`, behind stubs of the same names (DSCLOG's `TAIL_GO`, DSCLOG2's
+`TAIL_CALL`): Shattered Lands' segment has 1,504 bytes free (1,248 past the margin; it had 0), the sequel's
+4,208 (2,160 past; it had 672), for 20 and 35 paragraphs more upper memory. Nothing a player sees changes.
+DSCLOG2's USE screen buffers moved to the tail's start so the emulator tests' return spot stays in a buffer.
+The routines and the rules for choosing them: DEVELOPMENT-INTERNALS' "The limits".
 
 **Fixed: the party's outfits in the new game's opening.** Gerakis stood at the arena gate in the stock
 half-giant figure through the opening (the announcer's messages and the show fight) and changed only at "Step
@@ -77,6 +84,10 @@ too: the open doorway was marked taken while the party walked, so only the leade
 kind in the game's things table isn't an object's (1) count now: creatures (2), scenery figures (0, the pens'
 gladiators) and the sequel's Reyhan (5) are still kept clear. The list of marked squares is 16 long now (24: the doors'
 pieces took most of it), which keeps DSCLOG's segment within its margin.
+
+**Fixed: DSCLOG, DSCLOG2.** The Pick Pockets button no longer leaves a picture of the pointer on the map where
+the purse was pressed (a walk arrow, or the boxed eye when the look pointer was up), in both games: the pick's
+pointer stops the map, so the view is now drawn again once as that pointer is first drawn.
 
 **Dev.** A **Branch cleanup** workflow deletes stale branches every day and after every merge: a merged
 pull request's branch, a closed one's after two days, one already in `obsidian-edition` or `main` after
