@@ -643,7 +643,7 @@ class DiceLog:
         self._rings = rings.Rings()
         self.show_squares = True  # the squares a party member can still walk to, marked in a fight (squares.py)
         self.night_tint = True  # the map's colours following the hour under the open sky (nighttint.py)
-        self._night = nighttint.NightTint()
+        self._night = nighttint.NightTint(floor_map=self._region_map)
         self.squares_shown = SQUARES_SHOWN  # ... shown with R in a fight, or hidden (the settings' squares_shown)
         self._squares = squares.Squares()
         self._keys = keywatch.KeyWatch()  # the keys pressed, for R (keywatch.py)
@@ -821,7 +821,7 @@ class DiceLog:
         self._dust = dust.Dust()
         self._rings = rings.Rings()
         self._squares = squares.Squares()
-        self._night = nighttint.NightTint()
+        self._night = nighttint.NightTint(floor_map=self._region_map)
         self._keys.forget()
         self._move_back = moveback.MoveBack()
         self._usable = usable.Usable()
@@ -2039,6 +2039,13 @@ class DiceLog:
     def _icons(self) -> None:
         icons.COPY_OPEN = icons.ready(self.game, self.tsr_hdr)
         icons.repaint(self.game, icons.COPY_OPEN)  # the items' own icons
+
+    def _region_map(self, region: int) -> Optional[bytes]:
+        """A region's map from its RGNxx.GFF (its RMAP) in the game's folder, for the night tint's roofed
+        floors (nighttint.region_map); None without the folder."""
+        from . import launch
+        folder = launch.find_game_dir(self.game_dir)
+        return nighttint.region_map(os.path.join(folder, "RGN%02X.GFF" % region), "RMAP", region) if folder else None
 
     def _drawn(self, now: float) -> List[str]:
         """What DSCLOG draws and does for the Loader, kept up four times a second (not with the

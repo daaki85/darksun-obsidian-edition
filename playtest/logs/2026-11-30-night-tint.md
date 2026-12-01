@@ -93,4 +93,19 @@ blue (`nighttint.HUE`): the street goes to dark blue-greys and keeps its texture
 flattened it). The pens in Shattered Lands, checked again with it, as before
 ([day and midnight](../reviews/night-tint/2026-12-01-pens-night-hue.png)).
 
+## Ptar's cave keeps its colours (2026-12-01, Codex's review of #497)
+
+Codex found Humbleton's map (the sequel's region 1) taken whole as under the sky, Ptar's cave with it: the cave
+is that map's west corner (x 0-23, y 0-56), reached by its mouth at (73, 83) with no change of region. Drawn
+from RGN001's `MAP ` chunk, the cave's floors are tiles 132-177 and no other part of the map uses them; the
+Loader now reads the region's map from its file (the game's own map pointer is set only in a fight) and keeps
+the pass off on those floors. Shattered Lands' maps with buildings (stealth's `INDOOR_TILES`) go the same way,
+from each RGNxx.GFF's `RMAP`. Tyr's map in the sequel stays all under the sky: its shops' floors are the
+same dirt tiles as its yards.
+
+Played: `ravload.sh ravager-roost`, `ravjump.py 1 73 86`, the steps of `files/2026-11-28-ravager-to-ptar.sh`,
+the Loader's test (a scratch probe: `NightTint.under_sky` on the live game) at each place: the forest at
+(74, 87) and the mouth at (74, 83) under the sky, Ptar's cave at (20, 20) not
+([the forest, the cave](../reviews/night-tint/2026-12-01-ptar-cave.png)).
+
 Water: nothing new (the pens' water is in ROUTE.md already; the sequel's street after the ambush has none seen).

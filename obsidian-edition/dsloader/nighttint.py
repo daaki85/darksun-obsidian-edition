@@ -11,15 +11,16 @@ it (the shadows' DAC), for the hour in steps of a quarter of an hour, writes it 
 again. The colours the game cycles (0-15: its water and glints; 240-248: its fire) are left as they are,
 so fires and magic still glow.
 
-Under a roof (stealth.daylight: the areas underground or roofed, and the buildings of a town's map,
-where the party's leader stands) and by day the pass is off.
+Under a roof (the areas underground or roofed, stealth.OUTDOORS' and OPEN_SKY's not, and on a map with both,
+a roofed floor under the party's leader: stealth.INDOOR_TILES, read from the region's map in its RGN file,
+since the game's own map pointer is only set in a fight) and by day the pass is off.
 """
 
 import functools
 import struct
-from typing import FrozenSet, Optional, Tuple
+from typing import Callable, Dict, FrozenSet, Optional, Tuple
 
-from . import rings, shadows
+from . import rings, shadows, stealth
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
@@ -85,14 +86,32 @@ def night_table(dac: bytes, rgb: Tuple[float, float, float], keep: FrozenSet[int
     return bytes(out)
 
 
+def region_map(path: Optional[str], chunk: str, region: int) -> Optional[bytes]:
+    """The region's map (a tile number a square, stealth.MAP_WIDTH to a row) from its RGN file at PATH, the
+    chunk CHUNK (Shattered Lands' 'RMAP', the sequel's 'MAP '); None when it can't be read."""
+    from . import gff
+    try:
+        with open(path, "rb") as f:
+            data = gff.read_gff(f.read()).get((chunk, region))
+    except (OSError, TypeError, ValueError, gff.GffError):
+        return None
+    return data if data and len(data) >= stealth.MAP_WIDTH * stealth.MAP_HEIGHT else None
+
+
 class NightTint:
     def __init__(self, keep: FrozenSet[int] = CYCLED, night_off: int = TSR_NIGHT_OFF,
-                 open_sky: FrozenSet[int] = OPEN_SKY, view_redraw: int = shadows.TSR_VIEW_REDRAW):
+                 open_sky: FrozenSet[int] = OPEN_SKY, view_redraw: int = shadows.TSR_VIEW_REDRAW,
+                 floor_map: Optional[Callable[[int], Optional[bytes]]] = None,
+                 outdoors: Optional[FrozenSet[int]] = None, indoor_tiles: Optional[Dict[int, FrozenSet[int]]] = None):
         """KEEP: the colours the game cycles; NIGHT_OFF: the header's word with NIGHT_ON's offset in the tail
         (DSCLOG's +1901, DSCLOG2's +2138); OPEN_SKY: the maps under the sky the outdoor test leaves out;
         VIEW_REDRAW: the header's word that has the view drawn again (DSCLOG's +242, DSCLOG2's +1922)."""
         self.keep, self.night_off, self.open_sky = keep, night_off, open_sky
         self.view_redraw = view_redraw
+        # FLOOR_MAP: a region's map (region_map) for the maps with roofed floors and open ground; OUTDOORS and
+        # INDOOR_TILES: the regions all under the sky and those maps' roofed floors (stealth's by default)
+        self.floor_map, self.outdoors, self.indoor_tiles = floor_map, outdoors, indoor_tiles
+        self._maps: Dict[int, Optional[bytes]] = {}
         self._written: Optional[tuple] = None  # (the light, the palettes) of the table DSCLOG has
         self._redraw_at: Optional[float] = None
         self._at: Optional[int] = None  # NIGHT_ON's address once MARK is found before it; -1: not this helper's
@@ -102,10 +121,30 @@ class NightTint:
         if not on:
             return None
         seconds = gd.game_time()
-        if seconds is None or not (gd.region() in self.open_sky or gd.outdoors(0)):
+        if seconds is None or not self.under_sky(gd):
             return None
         rgb = light(seconds + START)
         return None if plain(rgb) else rgb
+
+    def under_sky(self, gd) -> bool:
+        """The party's leader stands under the open sky: an open map, or open ground on a map with roofed floors
+        (the floor under the leader not one of INDOOR_TILES', read from the region's map: FLOOR_MAP)."""
+        region = gd.region()
+        outdoors = stealth.OUTDOORS if self.outdoors is None else self.outdoors
+        if region in self.open_sky or region in outdoors:
+            return True
+        floors = (stealth.INDOOR_TILES if self.indoor_tiles is None else self.indoor_tiles).get(region)
+        if floors is None:
+            return False
+        if region not in self._maps:
+            self._maps[region] = self.floor_map(region) if self.floor_map else None
+        tiles = self._maps[region]
+        if tiles is None:  # (no map to go by: the region's open ground)
+            return True
+        x, y = (v >> 4 for v in gd.party_position())
+        if not (0 <= x < stealth.MAP_WIDTH and 0 <= y < stealth.MAP_HEIGHT):
+            return True
+        return tiles[y * stealth.MAP_WIDTH + x] not in floors
 
     def update(self, gd, tsr_hdr: int, on: bool, palettes: int, now: float, dac=None) -> None:
         """ON: the Options tab's switch. PALETTES: the shadows' count of palettes read (a new one, a new

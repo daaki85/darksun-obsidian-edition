@@ -654,6 +654,12 @@ RAV_OUTDOORS = frozenset((0x01, 0x32, 0x3B, 0x41, 0x42, 0xFF))
 # +1890, +236), LIGHT made in the sequel's colours (RED_FIRST to RED_LAST: its 1-31 cycle).
 FK_VIEW_REDRAW, FK_SQUARES_ON, FK_LIGHT = 1922, 1924, 1926
 RAV_NIGHT_OFF, NIGHT_HDR_END = 2138, 2140  # DSCLOG2's NIGHT_OFF (NIGHT_ON's offset in the tail), its header's end then
+# The night tint's open maps and roofed floors (nighttint.NightTint's OUTDOORS and INDOOR_TILES): Humbleton's map
+# (region 1) holds the forest and, in its west corner (x 0-23, y 0-56), Ptar's cave, whose floors (tiles 132-177)
+# are the cave's alone (RGN001's MAP, 2026-12-01; Codex's review of #497). Tyr's shops' floors are its yards' dirt
+# tiles, so Tyr's map stays all under the sky.
+RAV_NIGHT_OUTDOORS = RAV_OUTDOORS - {0x01}
+RAV_NIGHT_INDOOR = {0x01: frozenset(range(132, 178))}
 RAV_CYCLED = frozenset(range(32))  # the colours the sequel cycles (1-5 blue, 6-10 violet, 11-15 green, 16-23 fire,
 # 24-31 water: ravshine) and black: the night pass keeps them
 FK_SQUARE_DRAWS, FK_F10_MOVES, FK_F10_KEPT, FK_MARK_DRAWS = 1928, 1930, 1932, 1934
@@ -1678,13 +1684,19 @@ class RavDiceLog(dicelog.DiceLog):
         if self.game is None or self.tsr_hdr is None or not self.header_holds(NIGHT_HDR_END):
             return
         if self._rav_night is None:
-            self._rav_night = nighttint.NightTint(RAV_CYCLED, RAV_NIGHT_OFF, frozenset(), FK_VIEW_REDRAW)
+            self._rav_night = nighttint.NightTint(RAV_CYCLED, RAV_NIGHT_OFF, frozenset(), FK_VIEW_REDRAW,
+                                                  self._rav_region_map, RAV_NIGHT_OUTDOORS, RAV_NIGHT_INDOOR)
         at = self._rav_night.address(self.guest, self.tsr_hdr)
         if at < 0:
             return
         with self._writable([(at, 1 + 256), (self.tsr_hdr + FK_VIEW_REDRAW, 2)]):
             self._rav_night.update(self.game, self.tsr_hdr, self.night_tint, self._dac_changes(), now)
     _rav_night: Optional[nighttint.NightTint] = None
+
+    def _rav_region_map(self, region: int) -> Optional[bytes]:
+        """A region's map from the sequel's RGNxxx.GFF (its 'MAP ' chunk), for the night tint's roofed floors."""
+        folder = ravager.find_dir(self.game_dir)
+        return nighttint.region_map(os.path.join(folder, "RGN%03X.GFF" % region), "MAP ", region) if folder else None
 
     def _panel_pass(self, now: float) -> None:
         """The Loader's stamp (DSCLOG2 takes the panel off when it is old), the palette's changes
