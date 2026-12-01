@@ -71,5 +71,12 @@ the top of an otherwise night view (Fireball's burst, its first frame), and once
 garbled screen; the next capture was whole. Both came as the USE screen gave way to the map; not seen in
 play otherwise. Whether they show with the pass off too isn't known yet.
 
+Tried again (2026-12-01): four USE-screen closings in the same fight, pass off, on, off, on alternately, 12
+Ctrl+F5 captures 0.05 s apart after each (a scratch script; Jenna's turn came up, not Lex's, so no Fireball
+was cast): every capture whole, no strip and no 640x400 frame either way. The strip lay where the USE
+screen's top bar (its flames and title, y 0-12) had been, so the likeliest cause is the game putting back
+the map under that bar from a copy taken before the pass ran, for one frame, before its full redraw; Codex
+saw one black frame there on DOSBox-X instead (review of #497). Not seen in play at the game's own speed.
+
 
 Water: nothing new (the pens' water is in ROUTE.md already).
