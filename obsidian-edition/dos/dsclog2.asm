@@ -20509,6 +20509,7 @@ FR_TILES     equ 0x538
 ; FORMATION_UNMARK).
 FR_GOALS_GAP equ DGROUP_GAP - 0x3F49    ; (DS less the walking goals' segment)
 FR_GOALS     equ 0x8A3
+FR_KINDS     equ 0xC33                  ; (the things' table there: kind, index; 1 an object)
 FR_LEAD_GAP  equ DGROUP_GAP - 0x3C13    ; (DS less the leader's number's segment)
 FR_LEAD      equ 0x369
 FR_OUT_SKIP  equ 2 + 3                  ; (from the way back, just past the site's number: its two NOPs and the "jmp" back)

@@ -777,7 +777,11 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   the sequel) and run it after each leg. A member walking back and forth between two squares (its feet
   changing every second while the leader stands) is a goal that keeps changing: watch the goals (SL
   3972h:08A6h, Ravager 4759h:08A3h in a load-relative image; DS less 4356h-3972h, or DGROUP_GAP-3F49h in
-  Ravager), 13h bytes a creature, x, y and the mode (0Fh: walking to it). In `ravager-roost` the leader is
+  Ravager), 13h bytes a creature, x, y and the mode (0Fh: walking to it). **A door's pieces are drawn like figures**
+  and stand where squares meet: since 2026-12-01 the marks skip things of kind 1 (objects) in the game's things
+  table, else the members stop at an open door while the leader walks on (`thingkinds.py [--rav]` lists the kinds;
+  logs/2026-12-01-party-through-doors.md). To watch a door: sample the live grid at its squares while the party
+  stands beside it; a 64 flickering on an open doorway is a mark. In `ravager-roost` the leader is
   party object 2 and object 1 is an empty slot that is never drawn: tools taking the first object on screen
   as the leader (ravgo.py) read the wrong one.
 - **Timing a walk**: `walktime.py N X Y [DIR]` (about 0.07 s a step, see-through or not; for frames,

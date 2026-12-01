@@ -66,6 +66,14 @@ began or loaded before dressing the party, and the opening is drawn once and hol
 so the outfit came after the only drawing of the gate. The party is now dressed the moment a game begins or
 loads, as the sequel's Loader already did.
 
+**Fixed: DSCLOG, DSCLOG2.** The party follows its leader through doors again, in both games (the user saw it on
+Dark Sun Recompiled at the slave pens' fire-room door and the arena's bone gates; DOSBox the same). Keeping members
+off a creature's feet (#414) counted a door's leaves and posts as creatures, since they stand where squares meet
+too: the open doorway was marked taken while the party walked, so only the leader went through. Only things whose
+kind in the game's things table isn't an object's (1) count now: creatures (2), scenery figures (0, the pens'
+gladiators) and the sequel's Reyhan (5) are still kept clear. The list of marked squares is 16 long now (24: the doors'
+pieces took most of it), which keeps DSCLOG's segment within its margin.
+
 **Dev.** A **Branch cleanup** workflow deletes stale branches every day and after every merge: a merged
 pull request's branch, a closed one's after two days, one already in `obsidian-edition` or `main` after
 three; never a branch with an open pull request, `main`, `obsidian-edition`, release branches or the held
