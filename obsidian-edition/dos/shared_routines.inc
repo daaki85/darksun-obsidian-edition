@@ -1806,7 +1806,7 @@ box_fit:
 ; creature); with none, the game's. CF set when the goal is then the one the member has already (the routine's
 ; "nothing new": the caller goes on past the goal's setting), so a member doesn't walk to and fro.
 FR_NEAR equ 8 * 16
-FR_MOST equ 24
+FR_MOST equ 16                          ; (24 until the doors were left out: their pieces took most of them)
 %macro SHARED_formation_marks 0
 ; FORMATION_IN, FORMATION_OUT's code: the game's "mov di,[bp+6]" made and the squares marked; at the loop's
 ; last "cmp si,4 / jge", once SI is 4 or more (the last thing done) the marks taken off and the way back moved

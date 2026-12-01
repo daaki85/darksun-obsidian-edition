@@ -36,4 +36,15 @@ sequel Reyhan is kind 5. `formation_mark` now skips kind 1 only (`thingkinds.py`
 - The arena's bone gates weren't reached in this play (a trip there needs Kurzak's call); they are door objects
   as in the pens (the user's shot shows the same: the leader through, the others at the gap).
 
+## The final build (the marks' list 16 long, for DSCLOG's segment margin)
+
+- `pens-fire-count4` again, `buildcheck.py` OK, the arrow west and east through the fire-room door six times:
+  the members followed every time, but going in (east) one member (party object 2) twice stayed at (1832, 840),
+  just west of the doorway, with its formation goal set (118, 53) and not walking, until the leader was moved
+  again (then all four came). `flick.py`-style sampling of the live grid for the 12 s after each walk saw **no
+  mark at all** (no 64 appearing on a square that was 0), so the marks (and FORMATION_PICK, which does nothing
+  with none) aren't the cause: it is the game's own walk for a member whose way runs round the door's frame
+  (from the square diagonal to the doorway). In the stock game only the leader is drawn out of a fight, so there
+  is nothing to compare there (`start_stock.sh` with this save: things 1-3 undrawn). Left for a follow-up.
+
 Water: nothing new.
