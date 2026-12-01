@@ -24,3 +24,5 @@ ravager-after-ambush; `ravsetitem.py 10 19907:2 3 19908:2 1 19909:2` (the greate
 `ravgear.picture_object`). The chest in Thy'rokh's missile slot, the arms and legs in Ar'Anda's missile slot and left
 hand: amber-bronze shell plates at game size, a little redder than in Shattered Lands' palette, with the green
 shine; clearly not the lesser set's green. Full suite and start-up tests passed; merged (#496). DOSBox stopped by pid.
+
+Sheets of both sets made for the review: [the armour](../../reports/chitinward-armour.png), [the two sets side by side](../../reports/chitinward-sets.png).

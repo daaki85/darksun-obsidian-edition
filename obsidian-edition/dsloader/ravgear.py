@@ -497,8 +497,9 @@ def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequ
         if key in used:
             out.update(picture_chunks(key, sl_objects, sl_palette, stable, item_record(key, objects, sequel_text),
                                       table))
-    # Older saves can open directly on a +2 item with the old object or cached BMP number.
-    # A real transfer takes precedence at these numbers when ravager.objects_fixed combines the files.
+    # Saves before #496 gave the +2 pieces the +1's object number: copied there, so such a piece always has an
+    # object to draw (no transfer, no +1's) until RavDiceLog._mend_chitinward repoints it on load. A real
+    # transfer's +1 objects take these numbers over when ravager.objects_fixed combines the files.
     for key in GREATER_CHITINWARD:
         if key in used:
             old = ravitems.own_object(GEAR[key].picture.sl)

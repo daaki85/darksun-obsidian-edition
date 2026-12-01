@@ -1,13 +1,18 @@
 """Exercise the same opportunity-attack eligibility rule in the two assembled helpers."""
+import shutil
 import struct
 import unittest
 from pathlib import Path
 
-from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, x86_const as reg
+try:
+    from unicorn import Uc, UC_ARCH_X86, UC_MODE_16, x86_const as reg
+except ImportError:  # (the emulator is optional: these cases skip without it)
+    Uc = None
 
 from test_dsclog_drawing import DOS, build
 
 
+@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
 class OpportunityTests(unittest.TestCase):
     def check_independent_strikers(self, asm, ds, actors, records_ptr, size, status, reactions):
         # Seventeen foes take their first opportunity against the same party member before
