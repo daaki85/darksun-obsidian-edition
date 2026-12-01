@@ -224,7 +224,7 @@ def script_chunks(scripts: gff.Chunks, palette=None) -> gff.Chunks:
         return {}
     try:
         paintings = painted_faces()
-    except (OSError, ValueError, struct.error, zlib.error, BadZipFile):
+    except (OSError, ValueError, IndexError, struct.error, zlib.error, BadZipFile):
         paintings = {}  # (the bundle missing or unreadable: every face made smaller, as before #502)
     try:
         out = {}
