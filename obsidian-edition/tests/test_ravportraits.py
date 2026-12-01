@@ -14,7 +14,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, gff, ravager, ravportraits as rp, wotrart  # noqa: E402
+from dsloader import art, gff, icons, ravager, ravportraits as rp, wotrart  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 SL = os.environ.get("DSUN_SL")
@@ -81,6 +81,12 @@ class ShapeTests(unittest.TestCase):
             with self.subTest(archive=broken), patch.object(rp, "ARCHIVE", broken):
                 out = rp.script_chunks(chunks)
                 self.assertEqual(set(out), set(chunks))
+        with tempfile.TemporaryDirectory() as tmp:  # (a readable zip, a face's picture cut short)
+            torn = os.path.join(tmp, "faces.zip")
+            with ZipFile(torn, "w") as archive:
+                archive.writestr("1", icons.encode([[5] * 32] * 32)[:19])  # (IndexError in the decoder)
+            with patch.object(rp, "ARCHIVE", Path(torn)):
+                self.assertEqual(rp.script_chunks(chunks), {k: rp.portrait(v) for k, v in chunks.items()})
 
     def test_import_puts_an_indexed_png_in_the_bundle(self):
         try:
