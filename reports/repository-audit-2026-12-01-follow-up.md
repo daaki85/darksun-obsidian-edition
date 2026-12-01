@@ -2,7 +2,7 @@
 
 1 December 2026. Reviewed the 2.20.1 Windows release ZIP and the audit branch at `b443ed5d`. The [first report](repository-audit-2026-12-01.md) records the repository-wide inventory and earlier fixes. This pass follows a player’s files through an upgrade and tests what the Loader can recover afterward.
 
-The updated migration checklist preserved all seven ordinary player files in the rehearsal. Three issues merit fixes before the next release. An interrupted sequel conversion can destroy an earlier recovery copy, a reopened Loader can hide a sequel quest whose progress was saved correctly, and 128 links in the rendered patch notes lead to paths missing from the Pages deployment layout.
+**The migration checklist still misses transferred equipment.** It preserved all seven files in the first rehearsal. A second rehearsal with a party transferred from Shattered Lands found that seven sequel item definitions disappeared from a fresh build until the player’s `dos/RAVITEMS.GFF` was copied across. Other high-priority findings concern interrupted conversion backups, the first roster backup and an unreadable transfer file. The report also covers offline quests, patch-note links, settings recovery and named-save retries.
 
 ## Findings and suggested fixes
 
@@ -32,6 +32,42 @@ The Loader can preserve an unreadable configuration as `settings.json.bad`, `set
 
 **Fix.** Add one conditional instruction to Updating. If the old folder contains `settings.json.bad` or numbered copies, keep them until the player has recovered or deliberately discarded the old options. Include a numbered backup in the Windows migration acceptance test.
 
+## Additional findings from party transfers and restore retries
+
+This pass examined the same code at commit `f3fb0402`. I used the repository’s `trap-user` and `pens-after-arena` saves, both installed games’ data, and disposable copies of the sequel roster and Loader output directories. All 70 existing tests in `test_ravtransfer`, `test_ravitems` and `test_namedsaves` passed with both game directories supplied. The cases below exercised the public transfer and restore functions separately.
+
+### 5. High — Upgrading can leave transferred equipment without its definitions
+
+The party transfer accumulates custom sequel item definitions in `dos/RAVITEMS.GFF`. The published ZIP contains no copy of this player-specific file. The upgrade checklist names the save folders, journal and settings. The file inventory describes the Loader’s `dos` folder as helpers and patched copies, which gives the player no reason to preserve this one file.
+
+Transferring the `trap-user` party produced ten object definitions. With a fresh destination `dos` directory, rebuilding the sequel’s object database from both installed games left seven of those object IDs absent. After copying **only** `RAVITEMS.GFF` across and rebuilding, all ten IDs were present. This check establishes the missing definitions in the built database. The investigation did not establish how every affected item appears during play. See `obsidian-edition/README.md:677` and `:725`, `dsloader/ravtransfer.py:689` and `:714`, and `dsloader/ravager.py:2536`.
+
+**Fix and acceptance test.** Add `dos/RAVITEMS.GFF`, if present, to Updating and the file inventory. Link to the instruction from the party-transfer section in `RAVAGER.md`. Copy this specific file before the first sequel start in the new installation. Rehearse an upgrade with a transferred party and verify that the roster’s item references resolve to the same definitions and keepsake names. Keep generated game-data copies out of the migration list.
+
+### 6. High — Retrying a failed first transfer can leave the only roster backup unusable
+
+The transfer creates `CHARSAVE.GFF.BAK` directly and treats its existence as sufficient on every later transfer. With a clean 11,735-byte roster, I simulated a full disk after the backup’s first 16 bytes. The transfer raised an error and the active roster stayed intact. Retrying with normal I/O successfully changed the roster and left the 16-byte backup in place. This differs from finding 1 in an important respect: retrying a transfer never repairs this file. The transfer dialog and sequel guide both promise that the original roster is kept. See `dsloader/ravtransfer.py:769`, `dsloader/viewer.py:811` and `RAVAGER.md:89`, under `obsidian-edition/`.
+
+**Fix and acceptance test.** Publish a complete first backup before replacing the roster, while preserving any previously valid first backup. If a backup from an older installation is unreadable, stop before modifying the roster and explain how to preserve and recover the files. Interrupt the first backup, retry, and compare the final backup byte for byte with the original roster. Repeat with a valid pre-existing backup and ensure its bytes are preserved.
+
+### 7. High — A transient read error can erase definitions from earlier transfers
+
+A missing transfer file and an unreadable transfer file both return an empty definition set. A later transfer can then replace a valid accumulated file using only the definitions needed for the current party. I tested a second party with free roster positions and a Loader directory holding ten definitions from the first party. With ordinary reads, the second transfer retained all ten. With a simulated read denial confined to the existing `RAVITEMS.GFF`, the second transfer completed and **nine of the ten previous IDs were gone**. The file replacement itself succeeded. See `obsidian-edition/dsloader/ravager.py:2521` and `obsidian-edition/dsloader/ravtransfer.py:689` and `:714`.
+
+**Fix and acceptance test.** Begin with an empty set only when the file is absent. If an existing file cannot be read or parsed, stop the transfer before writing either it or the roster. Surface the path and the recovery action. Test a transient read error and a damaged file, check both files’ original bytes, then retry after restoring access and verify the union of both parties’ definitions.
+
+### 8. Medium — The Loader can report a failed transfer after changing the roster
+
+The transfer rereads Shattered Lands’ `GPLDATA.GFF` to label the final report after writing the sequel roster. I allowed the preparation and roster write to finish, then denied just this report read. The transfer raised `PermissionError` with the roster already changed. The Viewer maps this exception to “The party couldn’t be taken across.” A player following that message may retry a completed transfer, which rolls the time between games and the characters’ aging again. See `obsidian-edition/dsloader/ravtransfer.py:832` and `obsidian-edition/dsloader/viewer.py:816`.
+
+**Fix and acceptance test.** Read the report’s name data during transfer preparation and reuse it. If a reporting problem can still occur after the write, tell the player that the party transferred and only the report failed. Inject an error at that boundary and check that the message agrees with the on-disk roster.
+
+### 9. Medium — A failed named-save restore leaves a partial file with a normal backup name
+
+I restored a save called Second over a slot called First and interrupted the replaced-slot backup after 16 bytes. The active slot still contained First. The named-save folder contained an unreadable file called `Replaced - Page 1 slot 01 - First.SAV`. Retrying successfully installed Second and preserved First in a valid `First (2).SAV`. The original, unnumbered filename continued to point to the partial file. This failure can mislead a player choosing a backup even though a valid copy exists after retry. See `obsidian-edition/dsloader/namedsaves.py:201` and `:211`, and `obsidian-edition/FEATURES.md:1286`.
+
+**Fix and acceptance test.** Publish the replaced-slot backup only after writing all the original bytes. Preserve the existing numbered-copy behaviour for completed backups. After an interrupted copy, verify that the slot is intact and the named-save folder contains no new selectable backup. On retry, verify the resulting backup loads and matches the bytes it replaced.
+
 ## Upgrade rehearsal with the published ZIP
 
 I downloaded the 28,898,768-byte tagged Windows asset. Its SHA-256 was `ed832df545ab293ae4bdeb12835eca1f8c383c7a426319064a6d21da0dd2e691`. All 1,044 ZIP entries passed CRC verification. The archive contained the Windows launcher and bundled DOSBox-X executable, licence and source notice. The README **inside the published ZIP** still omits the sequel named-save folder. Players downloading that release will see the old instructions. [Release asset](https://github.com/daaki85/darksun-obsidian-edition/releases/download/v2.20.1/Dark-Sun-Shattered-Lands-Obsidian-Edition-2.20.1.zip)
@@ -57,7 +93,7 @@ This exercised the released archive and the Loader’s data paths on Linux. Nati
 | Tables | The sequel quest table has 43 distinct entries, six with conditions for appearing open. The quest tests checked reward sites and conditions against the installed sequel scripts. Kalzith’s six scroll prices also match the two-each progression of 3,000, 6,000 and 9,000 in `obsidian-edition/PEOPLE.md:42` and `dsloader/kalzith.py:63`. |
 | Features | The guide’s count of six openable sequel quests is correct. Its description of all six as errands “someone asks for” is too narrow. The Kalak statue entry opens when a medallion turns up in a bookcase. Change the description to “six can appear while still in progress.” See `obsidian-edition/RAVAGER.md:256` and `dsloader/ravquests.py:41`. |
 
-**What is missing, and where does it belong?** Add the recovery-file exception to Updating, a correction for current downloaders to the release page, and the game identity to saved quest readings. The save-page caption and the verified quest and price counts can stay where players already find them.
+**What is missing, and where does it belong?** Add the transferred-item file and damaged-settings exception to Updating, a correction for current downloaders to the release page, and the game identity to saved quest readings. The save-page caption and the verified quest and price counts can stay where players already find them.
 
 ## Remaining verification
 
