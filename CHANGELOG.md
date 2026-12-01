@@ -59,6 +59,15 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+Obsidian Edition 2.20.2 ([release notes](release-notes/v2.20.2.md)).
+
+**Docs: the release made level** (branch `claude/release-2-20-2`): the version is 2.20.2 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt for the new tag.
+
+**Fixed: the dice log on Dark Sun Recompiled** (#533) no longer notes a lack of room for the overlay buffer:
+Recompiled's game answers the overlay manager itself and takes no buffer. The README says the picker's
+Obsidian Edition buttons open the Loader's window (Dark Sun Recompiled #51).
+
 **Fixed: DSCLOG, DSCLOG2.** With the combat log's panel up, scrolling the map at the screen's edge no longer
 leaves a row of pointers (or white ticks, the pointer's edge at the right side) on the map: the panel's quick
 redraw of its copy, in the middle of the game's scroll, put the pointer on again, so the next step copied it. The
