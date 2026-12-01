@@ -59,13 +59,6 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-## Pull request #514
-
-**Fixed: a write to DOSBox-X's memory file cut short** (closes #513; Codex's regression test): on Linux and macOS the
-Loader writes the game's memory through DOSBox-X's memory file with `pwrite`, and took one call for the whole write; a
-call that wrote only part of it left the rest unwritten with no error. `process._pwrite` now writes again for what is
-left, and a call that writes nothing is an error the caller sees (a `ProcessError`). Both games.
-
 ## Pull request #515 ([merged 2026-12-01](https://github.com/daaki85/darksun-obsidian-edition/pull/515))
 
 Obsidian Edition 2.20.1 ([release notes](release-notes/v2.20.1.md)).
@@ -79,6 +72,11 @@ broken `ravager-talk-faces.zip` makes every face smaller as before #502 instead 
 bundle now holds picture chunks (`icons.encode`, the same 176 faces, 161 KB); the Chitinward mend reads every item
 record, so a pre-#496 +2 piece in a bag is repointed too; test guards (unicorn/nasm skips, the drawn pictures'
 objects 19900-19909 pinned); contributor docs in step.
+
+**Fixed: a write to DOSBox-X's memory file cut short** (#514, closes #513; Codex's regression test): on Linux and macOS the
+Loader writes the game's memory through DOSBox-X's memory file with `pwrite`, and took one call for the whole write; a
+call that wrote only part of it left the rest unwritten with no error. `process._pwrite` now writes again for what is
+left, and a call that writes nothing is an error the caller sees (a `ProcessError`). Both games.
 
 **Fixed: the sequel's window options from the command line** (#511, closes #505; Codex's regression test from #508):
 `play --ravager` and `launch --ravager` skipped `_game_dir`, the one place `--windowed`, `--fullscreen` and
