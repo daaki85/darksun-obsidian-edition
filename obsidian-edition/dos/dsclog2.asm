@@ -22443,7 +22443,7 @@ int16:
         iret
 
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
-        cmp ax, KEY_NONE                ; (O on the map: MAP_KEY's, dropped)
+        cmp ax, KEY_NONE                ; (MAP_KEY's O)
         je .took
         call loot_key                   ; (T and S made Escape: LOOT AND SELL KEYS)
         call sell_key

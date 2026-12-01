@@ -26974,7 +26974,7 @@ mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when pe
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
 
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
-        cmp ax, KEY_NONE                ; (O on the map: MAP_KEY's, dropped)
+        cmp ax, KEY_NONE                ; (MAP_KEY's O)
         je .took
         call loot_key
         call sell_key
