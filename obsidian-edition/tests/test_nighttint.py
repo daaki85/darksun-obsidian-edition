@@ -197,6 +197,7 @@ class Memory:
 class Game:
     def __init__(self, seconds, outdoors=True, region=0x02):
         self.guest, self.seconds, self.out, self.where = Memory(), seconds, outdoors, region
+        self.pos = (73 * 16, 86 * 16)
 
     def region(self):
         return self.where
@@ -207,13 +208,16 @@ class Game:
     def outdoors(self, member):
         return self.out
 
+    def party_position(self):
+        return self.pos
+
 
 MIDNIGHT = 16 * 3600  # (the clock's 0 is 08:00 to the light: nighttint.START)
 HDR, TAIL, NIGHT, FAR, DAC = 0x10000, 0x2000, 0x40, 0x3000, 0x100
 
 
 def game(seconds, outdoors=True):
-    gd = Game(seconds, outdoors)
+    gd = Game(seconds, outdoors, 0x02 if outdoors else 0x06)  # (open desert; a roofed map)
     m = gd.guest
     m.write(HDR + nighttint.TSR_TAIL_SEG, struct.pack("<H", TAIL))
     m.write(HDR + nighttint.TSR_NIGHT_OFF, struct.pack("<H", NIGHT))
@@ -369,6 +373,82 @@ class LoaderTests(unittest.TestCase):
         gd2 = game(MIDNIGHT, outdoors=False)
         gd2.where = 0x29
         self.assertIsNone(nt.wanted(gd2, True))
+
+    def test_cycling_reserved_colours_does_not_redraw_the_map(self):
+        """A palette changed only in the colours the game cycles (both games' KEEP) leaves the table and the
+        view alone (Codex's review of #497 and its #524)."""
+        from dsloader import ravlog
+
+        for keep in (nighttint.CYCLED, ravlog.RAV_CYCLED):
+            with self.subTest(keep=keep):
+                gd = game(MIDNIGHT)
+                nt = nighttint.NightTint(keep=keep)
+                nt.update(gd, HDR, True, 1, 10.0)
+                nt.update(gd, HDR, True, 1, 10.5)
+                gd.guest.write(FAR * 16 + DAC + 3, bytes([9, 10, 11]))  # (only colour 1, cycled in both)
+                gd.guest.writes.clear()
+                nt.update(gd, HDR, True, 2, 11.0)
+                nt.update(gd, HDR, True, 2, 11.5)
+                self.assertEqual(gd.guest.writes, [])
+                gd.guest.write(FAR * 16 + DAC + 100 * 3, bytes([60, 60, 60]))  # (a matched colour: a new table)
+                gd.guest.writes.clear()
+                nt.update(gd, HDR, True, 3, 12.0)
+                nt.update(gd, HDR, True, 3, 12.5)
+                self.assertTrue(any(at == HDR + 242 for at, _ in gd.guest.writes))
+
+    def test_ptars_cave_keeps_its_colours(self):
+        """Humbleton's map (the sequel's region 1): the forest at night, Ptar's cave in its west corner not
+        (its floors, 132-177, from the region's map; Codex's review of #497)."""
+        from dsloader import ravlog
+        tiles = bytearray([40] * (128 * 98))
+        for y in range(57):
+            tiles[y * 128:y * 128 + 24] = bytes([140] * 24)
+        maps = []
+        nt = nighttint.NightTint(ravlog.RAV_CYCLED, ravlog.RAV_NIGHT_OFF, frozenset(), ravlog.FK_VIEW_REDRAW,
+                                 lambda region: maps.append(region) or bytes(tiles), ravlog.RAV_NIGHT_OUTDOORS,
+                                 ravlog.RAV_NIGHT_INDOOR)
+        gd = game(MIDNIGHT, outdoors=False)
+        gd.where = 0x01
+        self.assertEqual(nt.wanted(gd, True), (0.36, 0.44, 0.74))  # (the forest, 73, 86)
+        gd.pos = (20 * 16 + 8, 20 * 16 + 8)
+        self.assertIsNone(nt.wanted(gd, True))  # (the cave, 20, 20)
+        self.assertEqual(maps, [0x01])  # (read once)
+        gd.where = 0x32  # (Tyr: all of it)
+        self.assertIsNotNone(nt.wanted(gd, True))
+
+    def test_a_town_s_roofed_floors_from_its_map(self):
+        """Shattered Lands' maps with buildings (stealth.INDOOR_TILES) go by the region's map from its file, the
+        game's own pointer being unset outside a fight; no map: the open ground's."""
+        from dsloader import stealth
+        floor = min(stealth.INDOOR_TILES[0x03])
+        tiles = bytearray([1] * (128 * 98))
+        tiles[10 * 128 + 10] = floor
+        gd = game(MIDNIGHT, outdoors=False)
+        gd.where, gd.pos = 0x03, (10 * 16, 10 * 16)
+        self.assertIsNone(nighttint.NightTint(floor_map=lambda r: bytes(tiles)).wanted(gd, True))
+        gd.pos = (11 * 16, 10 * 16)
+        self.assertIsNotNone(nighttint.NightTint(floor_map=lambda r: bytes(tiles)).wanted(gd, True))
+        gd.pos = (10 * 16, 10 * 16)
+        self.assertIsNotNone(nighttint.NightTint(floor_map=lambda r: None).wanted(gd, True))
+        gd.where = 0x06  # (not a map with open ground)
+        self.assertIsNone(nighttint.NightTint(floor_map=lambda r: bytes(tiles)).wanted(gd, True))
+
+    def test_the_real_maps(self):
+        """With the games' files: Humbleton's cave square 20, 20 and its forest 73, 86; SL's region maps read."""
+        from dsloader import ravlog, stealth
+        wotr, sl = os.environ.get("DSUN_WOTR"), os.environ.get("DSUN_SL")
+        if not (wotr or sl):
+            self.skipTest("needs DSUN_WOTR or DSUN_SL")
+        if wotr:
+            m = nighttint.region_map(os.path.join(wotr, "RGN001.GFF"), "MAP ", 1)
+            floors = ravlog.RAV_NIGHT_INDOOR[1]
+            self.assertIn(m[20 * 128 + 20], floors)
+            self.assertNotIn(m[86 * 128 + 73], floors)
+            self.assertNotIn(m[83 * 128 + 73], floors)  # (the cave's mouth, from the forest)
+        if sl:
+            for region, floors in stealth.INDOOR_TILES.items():
+                m = nighttint.region_map(os.path.join(sl, "RGN%02X.GFF" % region), "RMAP", region)
+                self.assertTrue(m and any(t in floors for t in m), hex(region))
 
 
 if __name__ == "__main__":
