@@ -320,7 +320,7 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   frame cut down round them at each start: each small pixel the average colour of the big pixels it covers, put back
   to the nearest colour the face itself uses, so it is smooth shading as in Shattered Lands' faces, not
   the big picture's dithering left as speckle ([the faces side by side](docs/ravager-portrait-resample.png)).
-  The 176 character faces come finished with the Loader: shrunk so, then 3 to 11 pixels a face around the
+  The 176 character faces come finished with the Loader: shrunk so, then a few pixels a face around the
   eyes, nose and mouth touched up by a colour-sampling pass Daaki approved, so the features read at that
   size; the two symbols (PORTs 165 and 178) are shrunk at each start.
   ![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/ravager-small-portraits.png)

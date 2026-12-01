@@ -96,7 +96,7 @@ replacing the one kept in #296, and a matching map and fight outfit instead of t
 frames.
 
 **Changed: the sequel's talk faces touched up** (#502, Codex's `codex/sequel-talk-faces`): the Loader bundles
-Daaki's accepted touch-ups (option B) of all 176 character PORTs, the shrink with 3 to 11 feature pixels changed
+Daaki's accepted touch-ups (option B) of all 176 character PORTs, the shrink with a few feature pixels (3 to 27 a face against the shrink, Codex's count) changed
 (eyes, nose shadow, mouth); PORTs 165 and 178 (a triangle, an emblem) keep the shrink, 68 and 116 lose their cycled
 colour 1. [The review](playtest/logs/2026-11-30-portrait-touchups.md).
 
