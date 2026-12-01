@@ -65,6 +65,12 @@ Obsidian Edition 2.20.1 ([release notes](release-notes/v2.20.1.md)).
 `dsloader`, the patch notes and the front page; the release notes; the lines below for the pull requests that came
 without one.
 
+**Dev: the audit before 2.20.1** (#504, #506, Codex's #510; `reports/audit-2026-12-01-before-2-20-1.md`): a missing or
+broken `ravager-talk-faces.zip` makes every face smaller as before #502 instead of failing the sequel's copy; the
+bundle now holds picture chunks (`icons.encode`, the same 176 faces, 161 KB); the Chitinward mend reads every item
+record, so a pre-#496 +2 piece in a bag is repointed too; test guards (unicorn/nasm skips, the drawn pictures'
+objects 19900-19909 pinned); contributor docs in step.
+
 **Fixed: the sequel's window options from the command line** (#511, closes #505; Codex's regression test from #508):
 `play --ravager` and `launch --ravager` skipped `_game_dir`, the one place `--windowed`, `--fullscreen` and
 `--window-scale` were saved before the start; both games now save them through `_remember()`.
