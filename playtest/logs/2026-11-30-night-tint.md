@@ -41,6 +41,21 @@ With `nighttint.START` (the clock's 0 is 08:00 to the light, the user's choice),
 clock 30,279 s, 16:24, a touch warmer; a second rest: 59,079 s, 00:24, the room blue. Each time the
 Loader redrew the view on its own as the rest ended ([picture](../reviews/night-tint/two-rests.png)).
 
-Still to check: fire and lightning spells, and the pass's speed.
+## Speed (2026-12-01)
+
+`framerate.py 20` in the pens (walking back and forth, DOSBox 0.74 at the test's fixed 35,000 cycles), the
+Loader's own switch off in settings.json so it left NIGHT_ON alone, the pass set by `nightprobe.py 0` / `off`:
+
+| Pass | Frames shown a second | Left undrawn by steady pace |
+|---|---|---|
+| off | 19.0, 20.9, 19.1, 20.9 | 0.0-0.3 |
+| on, a byte at a time | 18.2, 18.8, 18.5 | 2.2-2.7 |
+| on, four bytes at a time (as built) | 18.9, 18.7 | 2.0-2.1 |
+
+About one to two frames a second fewer while walking, and steady pace skips about two. Reading and writing
+four bytes at a time changed little, so the screen's reads and writes aren't the whole cost: a full view is
+about 160,000 instructions of the pass, near 5 ms of 35,000 cycles.
+
+Still to check: fire and lightning spells.
 
 Water: nothing new (the pens' water is in ROUTE.md already).

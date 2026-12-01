@@ -29011,13 +29011,32 @@ night_far:
         add ax, [cs:n_b0]
         sub ax, [gs:v_x0]
         mov di, ax
-        mov si, [cs:n_bytes]
-.byte:  mov al, [es:di]
+        mov si, [cs:n_bytes]            ; (four bytes at a time, the odd ones first: a quarter of
+        test si, 3                      ;   the reads and writes of the screen, each slow in DOSBox)
+        jz .quads
+.one:   mov al, [es:di]
         xlatb
         mov [es:di], al
         inc di
         dec si
-        jnz .byte
+        test si, 3
+        jnz .one
+.quads: shr si, 2
+        jz .rowend
+.quad:  mov eax, [es:di]
+        xlatb
+        ror eax, 8
+        xlatb
+        ror eax, 8
+        xlatb
+        ror eax, 8
+        xlatb
+        ror eax, 8
+        mov [es:di], eax
+        add di, 4
+        dec si
+        jnz .quad
+.rowend:
         inc dx
         dec bp
         jnz .row
