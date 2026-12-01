@@ -22,7 +22,7 @@ In Shattered Lands and Wake of the Ravager, every race's inventory figure wears 
 
 ### Human inventory fittings
 
-The male and female portraits are whole figures for all eight classes, painted head to foot (new faces and hair, no stock pixels kept) in the same style as the other races' roster, and imported on 30 November 2026 (Codex's roster in [reports/human-inventory-repaint](../../../reports/human-inventory-repaint/README.md), with DOSBox captures in both games). They keep the two stock poses: the man's fists at his sides and the woman's hands at her waist. The first fittings, drawn over the stock figure in November 2026, are kept for the record below.
+The male and female portraits are whole figures for all eight classes, painted head to foot (new faces and hair, no stock head kept) in the same style as the other races' roster, and imported on 30 November 2026 (Codex's roster in [reports/human-inventory-repaint](../../../reports/human-inventory-repaint/README.md), with DOSBox captures in both games). They keep the two stock poses: the man's fists at his sides and the woman's hands at her waist. The first fittings, drawn over the stock figure in November 2026, are kept for the record below.
 
 The sheet shows the first fittings, Loader-rendered at 2× on sand and at native size on a dark ground, with map insets of each human in front idle. [Compare the original poses and the previous and revised fittings](human-inventory-fittings.png). The game no longer shows these paintings.
 

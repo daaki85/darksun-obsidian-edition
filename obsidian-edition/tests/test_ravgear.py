@@ -104,6 +104,14 @@ class TableTests(unittest.TestCase):
             self.assertGreaterEqual(lit, 4)
             self.assertLessEqual(lit * 100, 15 * sum(p is not None for row in amber for p in row))
 
+    def test_drawn_pictures_keep_their_object_numbers(self):
+        # These numbers are saved in players' games: a drawn item added later goes at the end of GEAR's
+        # drawn ones, never between them, or every saved piece after it shows the wrong picture.
+        self.assertEqual({k: ravgear.picture_object(k) for k in ravgear.drawn()}, {
+            "short sword +1": 19900, "short sword +2": 19901, "short sword +3": 19902, "pick +1": 19903,
+            "pick +3": 19904, "great axe +2": 19905, "cahulaks +1": 19906, "chitinward chest +2": 19907,
+            "chitinward arms +2": 19908, "chitinward legs +2": 19909})
+
     def test_old_chitinward_picture_is_upgraded_only_for_plus_two(self):
         for key in ravgear.GREATER_CHITINWARD:
             gear = ravgear.GEAR[key]

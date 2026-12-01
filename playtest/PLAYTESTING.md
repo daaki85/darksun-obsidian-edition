@@ -1090,7 +1090,7 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
 - **The Chitinward, thri-kreen only armour, for a test** (logs/2026-11-30-chitinward.md): in Shattered Lands
   `setitem.py ITEM rec=HEX` with `worldgear.CHITINWARD`'s records (`python3 -c "from dsloader import worldgear;
   print([i.hex() for i in worldgear.CHITINWARD])"`) on held items of K'ratchek's and another member's; in the sequel
-  `ravsetitem.py ITEM 22740:2 ITEM 22742:2 ITEM 22744:2` (the greater set's objects; Thy'rokh is combatant 2 of
+  `ravsetitem.py ITEM 19907:2 ITEM 19908:2 ITEM 19909:2` (the greater set's objects, `ravgear.picture_object`; 22740, 22742 and 22744 are the numbers saves before #496 gave them, which the Loader repoints on load; Thy'rokh is combatant 2 of
   `ravager-after-ambush`, Ar'Anda 0). An item made armour in memory but held in a hand or the missile slot is moved
   to the worn list when the inventory opens, so its AC counts at once: read the AC line before and after a piece
   is put on, not against the AC before the edit. In the sequel the portraits are at game (30, 25), (30, 71), (30,
