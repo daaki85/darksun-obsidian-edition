@@ -29,8 +29,14 @@ def native(path: str) -> None:
 
 class LaunchTests(unittest.TestCase):
     def test_ravager_cli_remembers_window_options_before_start(self):
+        """#505: launch and play --ravager save --windowed and --window-scale before the start, as
+        Shattered Lands' do (a stand-in for the window: no tkinter needed)."""
+        import sys
+        import types
         from unittest import mock
-        from dsloader import __main__ as cli, ravager, viewer
+        from dsloader import __main__ as cli, ravager
+        stand_in = types.ModuleType("dsloader.viewer")
+        stand_in.run = mock.Mock()
 
         for command in ("launch", "play"):
             with self.subTest(command=command), tempfile.TemporaryDirectory() as folder:
@@ -45,7 +51,7 @@ class LaunchTests(unittest.TestCase):
                         mock.patch.object(launch, "HERE", folder), \
                         mock.patch.object(ravager, "find_dir", return_value=folder), \
                         mock.patch.object(launch, "launch", side_effect=start), \
-                        mock.patch.object(viewer, "run"):
+                        mock.patch.dict(sys.modules, {"dsloader.viewer": stand_in}):
                     launch.save_settings({"fullscreen": True, "window_scale": 2})
                     result = cli.main([command, "--ravager", folder, "--windowed", "--window-scale", "4"])
                     self.assertEqual(result, 0)
