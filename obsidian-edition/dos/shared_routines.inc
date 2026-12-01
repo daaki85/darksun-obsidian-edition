@@ -506,6 +506,11 @@ learn_back:
 %macro SHARED_map_key 0
 map_key:
         push bx
+        mov bl, 'o'                     ; (O, the game's overhead map key: dropped on the map, M is it)
+        cmp ax, KEY_O
+        je .key
+        cmp ax, KEY_SHIFT_O
+        je .key
         mov bl, 'm'
         cmp ax, KEY_M
         je .key
@@ -539,6 +544,8 @@ map_key:
         ja .up
         call on_map
         jne .ret
+        cmp bl, 'o'
+        je .drop
         cmp byte [cs:mk_read], 0
         je .fresh
         mov [cs:overhead], bl
@@ -546,7 +553,11 @@ map_key:
         jne .ret
         mov ax, KEY_O
         jmp .ret
-.up:    cmp [cs:overhead], bl
+.drop:  mov ax, KEY_NONE                ; (OUR_KEY takes it)
+        jmp .ret
+.up:    cmp bl, 'o'                     ; (O over a screen: the game's)
+        je .ret
+        cmp [cs:overhead], bl
         jne .other
         mov ax, KEY_ESCAPE
         jmp .ret

@@ -1858,12 +1858,13 @@ it works:
 
 ### M, U and I: open a screen, close it again
 
-**M** on the map opens the overhead map, as the game's **O** does, and **M** again closes it. **U**
+**M** on the map opens the overhead map, and **M** again closes it. The game's own **O**, which opened it and
+couldn't close it, does nothing on the map now: **M** is the one map key. **U**
 and **I** open the USE and inventory screens and close them when pressed a second time; **U** on the
 inventory, or **I** on USE, switches to the other, as in the game. How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#m-u-and-i-open-a-screen-close-it-again).
 
-**In Wake of the Ravager:** yes (M is the sequel's own overhead map).
+**In Wake of the Ravager:** yes (M is the sequel's own overhead map; O does nothing on the map there too).
 
 ### Magic items' icons
 

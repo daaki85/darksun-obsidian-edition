@@ -22784,6 +22784,8 @@ int16:
         iret
 
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
+        cmp ax, KEY_NONE                ; (MAP_KEY's O)
+        je .took
         call loot_key                   ; (T and S made Escape: LOOT AND SELL KEYS)
         call sell_key
         call qs_key                     ; (the Loader's quick save and quick load keys: QUICK SAVES)
@@ -22799,7 +22801,7 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         call l_on_map
         jne .no
 .count: inc word [cs:panel_keys]
-        stc
+.took:  stc
         ret
 .tabs:  cmp word [cs:target_on], 0      ; (DSCLOG's TARGETING: the Loader's, on a party member's turn)
         je .no
@@ -26264,7 +26266,8 @@ shine_turn:
 sell_wait db 0                  ; (1 from S's count (SELL_KEY) till the shop's loop has held its way out)
 
 ; MAP_KEY: (DSCLOG's) M on the map (its main loop run within the last tick or two, the map the screen on
-; show) made O, the game's key for its overhead map; U and I there left as they are, the game's keys for
+; show) made O, the game's key for its overhead map, and O there dropped (KEY_NONE, taken by OUR_KEY: M
+; alone opens it); U and I there left as they are, the game's keys for
 ; the USE and inventory screens (each switches to the other on its own too); OVERHEAD then the key's
 ; letter. The same key again with the map's loop not run since (that screen up; PANEL_TICK clears
 ; OVERHEAD) made Escape, the key that closes it; U or I on the other screen of the two, left as it is,
@@ -26278,6 +26281,8 @@ KEY_SHIFT_U equ 0x1655
 KEY_I       equ 0x1769
 KEY_SHIFT_I equ 0x1749
 KEY_O       equ 0x186F
+KEY_SHIFT_O equ 0x184F
+KEY_NONE    equ 0xFFFF            ; (MAP_KEY's O on the map: taken by OUR_KEY, the game never sees it)
         SHARED_map_key
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)

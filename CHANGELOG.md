@@ -59,6 +59,10 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: DSCLOG, DSCLOG2.** O no longer opens the overhead map, in both games (the user's ask): the game's O
+opened it and couldn't close it, and the mod's M does both, so M is now the one map key. O over a screen, a
+menu or a typed name is still the game's.
+
 **Fixed: DSCLOG, DSCLOG2.** With the combat log's panel up, scrolling the map at the screen's edge no longer
 leaves a row of pointers (or white ticks, the pointer's edge at the right side) on the map: the panel's quick
 redraw of its copy, in the middle of the game's scroll, put the pointer on again, so the next step copied it. The
