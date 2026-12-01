@@ -39,6 +39,29 @@ class NamedSavesTests(unittest.TestCase):
             f.write(data)
         os.utime(path, (stamp, stamp))
 
+    def test_restore_dialog_defaults_to_the_named_copys_page_in_both_games(self):
+        from unittest.mock import Mock, patch
+        from dsloader import ravager, viewer
+
+        rav_save = build_gff({ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * ravager.SHEET_SIZE),
+                              namedsaves.NAME_CHUNK: b"Tyr\0"})
+        for label, data in (("Tyr", rav_save), ("Pens", save("Pens"))):
+            with self.subTest(label=label):
+                folder = os.path.join(self.tmp.name, label)
+                os.mkdir(folder)
+                source = os.path.join(self.tmp.name, namedsaves.copy_name(3, 4, label))
+                with open(source, "wb") as f:
+                    f.write(data)
+                window = Mock()
+                window._wotr_saves_dir.return_value = window._saves_game_dir.return_value = folder
+                with patch.object(namedsaves, "NAMED", self.named), \
+                        patch.object(viewer.filedialog, "askopenfilename", return_value=source), \
+                        patch.object(viewer.simpledialog, "askstring",
+                                     side_effect=lambda *a, initialvalue, **kw: initialvalue):
+                    viewer.Viewer.restore_save(window)
+                self.assertTrue(os.path.isfile(os.path.join(folder, "SAVC04.SAV")), os.listdir(folder))
+                self.assertFalse(os.path.exists(os.path.join(folder, "SAVE04.SAV")))
+
     def test_name(self):
         self.assertEqual(namedsaves.save_name(save("Before Scar's battle")), "Before Scar's battle")
         self.assertIsNone(namedsaves.save_name(b"not a save"))
