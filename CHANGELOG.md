@@ -65,6 +65,12 @@ redraw of its copy, in the middle of the game's scroll, put the pointer on again
 whole view is now drawn again on the map's next pass after such a move. The pointer is drawn again over the
 panel only when the panel covered it (the mouse wheel scrolling the log with the pointer on the map).
 
+**New: DSCLOG, DSCLOG2, the Loader.** While a thief's pick is ready (the Pick Pockets button pressed), the pointer
+over someone shows a purse in its box instead of the face, in both games (the user's ask). The game's boxed face
+with a purse in its window (`icons.pick_pointer`: SL's ICON 6011, the sequel's 19123, made from the face the copy
+shows), chosen at the game's pick of the talking pointer (SL 1D757h, DSCLOG's site NS_IMAGE+144; the sequel's
+20586h, DSCLOG2's site 127). Over no one the game's red ring stays.
+
 **Dev: both helpers (a memory pass).** 33 short routines of DSCLOG and 31 of DSCLOG2 now run from the helpers'
 tails, unchanged but for `cs:` read as `gs:`, behind stubs of the same names (DSCLOG's `TAIL_GO`, DSCLOG2's
 `TAIL_CALL`): Shattered Lands' segment has 1,504 bytes free (1,248 past the margin; it had 0), the sequel's

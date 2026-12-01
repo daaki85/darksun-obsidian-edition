@@ -6271,7 +6271,7 @@ site_table:
         dw pk_click                        ; 124 SITE_PK_CLICK (93FABh: a button clicked: a weapon slot taken)
         dw pk_hover                        ; 125 SITE_PK_HOVER (93BBAh: its event loop: the weapon slot under the pointer named)
         dw kreen_race                       ; 126 SITE_KREEN_RACE (77569h: the equip test's thri-kreen rule: the Chitinward a kreen's alone)
-        dw site_none                        ; 127 (none here)
+        dw pp_pointer                       ; 127 SITE_PP_POINTER (20586h: the map's pointer over someone: the purse while a pick is armed)
         dw site_none                        ; 128 (none here)
         dw site_none                        ; 129 (none here)
         dw site_none                        ; 130 (another's)
@@ -28650,6 +28650,17 @@ pp_click:
         pop ax
         pop bx
         iret
+
+; PP_POINTER: (20586h, the map's pointer for talking over someone: "mov si,4AA3h", the boxed face,
+; ICON 19107) while a pick is armed (PP_ARMED), the face with a purse in its window instead, ICON
+; 19123 (the Loader's: icons.pick_pointer).
+PP_POINTER_ICON equ 19123
+pp_pointer:
+        mov si, 0x4AA3             ; (the replaced instruction)
+        cmp byte [cs:pp_armed], 0
+        je .ret
+        mov si, PP_POINTER_ICON
+.ret:   iret
 
 pp_lit:
         mov ax, [TU_ICON]               ; (the replaced instruction)
