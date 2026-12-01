@@ -453,3 +453,4 @@ schedules and diffs a log made or used.
 | [2026-12-01](2026-12-01-recompiled-2-20-1.md) | Dark Sun Recompiled with 2.20.1's helpers (#492): lists converged clean, a fight and a rest in each game on the program, no missed code |
 | [2026-12-01](2026-12-01-champions-dwarf.md) | The champions' bout with seven: the dwarf (Krikor's figure, level 7, STR 19, DEX 18, metal great axe, bone scale), the half-giant's metal great sword, the Tohr-kreen's chatkcha, in DOSBox |
 | [2026-12-01](2026-12-01-named-save-restore.md) | Restored PENS in Shattered Lands and AFTER AMBUSH in Wake of the Ravager, and loaded both parties in DOSBox |
+| [2026-12-01](2026-12-01-sequel-aoo-chitinward.md) | Wake of the Ravager's attacks of opportunity (#507) in the street fight: a step out of a thief's reach drew its blow; the bare-handed path not reached (Gerakis holds two weapons); the Chitinward arm piece as armour (#528) checked under the emulator |

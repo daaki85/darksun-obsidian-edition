@@ -975,12 +975,6 @@ class RavGameData(game.GameData):
         values = list(self.guest.read(at, 6))
         return values if len(values) == 6 and all(3 <= v <= 25 for v in values) else None
 
-    def armour_piece(self, typ: bytes) -> bool:
-        """SL's, as DSCLOG2's ARMOUR_TYPE has it: the Chitinward's arm piece (worn on the arms, of no
-        material) taken for bracers, its chest and legs armour (#528; DSCLOG's counts all three)."""
-        from . import restrict
-        return super().armour_piece(typ) and not (restrict.is_chitin(typ) and typ[9] == restrict.BRACERS_SLOT)
-
     def counted_ac(self, creature: int) -> Optional[int]:
         """SL's, and with RULE_HELMS a worn Helm of the sequel's type 55 counting AC 1 (DSCLOG2's
         PROBE_HELM_AC: ravager.HELM_TYPE, HELM_NAME; its type reads AC 0, as a hat's), and the mod's Bone

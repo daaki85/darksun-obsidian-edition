@@ -81,6 +81,16 @@ reading now says which), so the sequel's open quests show after the Loader is op
 gets pages at its top that send the older releases' links on. Updating names `dos/RAVITEMS.GFF` and the numbered
 `settings.json.bad` copies; the sequel guide says six quests can appear while still in progress.
 
+## Pull request #507
+
+**Fixed: Wake of the Ravager's Chitinward arm piece counts as armour** for a thri-kreen gladiator's armour bonus,
+as all three pieces do in Shattered Lands; DSCLOG2's armour check took it for bracers (#528). The Loader's
+sequel figures now match (its override dropped).
+
+**Dev: DSCLOG2's attacks of opportunity share one pair test** (`AOO_PAIR`): the step-away and the shot or
+bare-hands paths each had their own copy, so #492's fix was made three times. Behaviour unchanged; a new
+emulator test drives it. Played in the sequel: a step out of a thief's reach drew its blow.
+
 ## Pull request #529
 
 Codex's repository audit of 2.20.1 ([its report](reports/repository-audit-2026-12-01.md)) and five of its issues.

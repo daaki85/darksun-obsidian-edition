@@ -655,22 +655,19 @@ class PassTests(unittest.TestCase):
             data.kit_ids = lambda creature, kit=kit: [kit] if kit else []
             self.assertEqual(data.effect_caster_level(0, 126), want, (level, kit, rules))
 
-    def test_chitinward_arms_not_armour_in_the_sequel(self):
-        """DSCLOG2's ARMOUR_TYPE takes the Chitinward's arm piece for bracers, so the gladiator's armour
-        optimisation needs its chest or legs there; Shattered Lands' DSCLOG counts all three (#528)."""
+    def test_chitinward_is_armour_in_both_games(self):
+        """The Chitinward's three pieces count as armour for a gladiator's armour optimisation in both games,
+        its arm piece too (DSCLOG's ARMOUR_WORN, and DSCLOG2's since #528: KREEN_DX before ARMOUR_TYPE)."""
         from dsloader import restrict
         def typ(worn):
             t = bytearray(game.ITEM_TYPE_SIZE)
             t[8], t[9], t[0x0F] = 0x40, worn, 0x80
             t[restrict.TYPE_CLASSES:restrict.TYPE_CLASSES + 2] = restrict.KREEN_CLASSES
             return bytes(t)
-        arms, chest = typ(restrict.BRACERS_SLOT), typ(1)  # (worn on the arms, the chest)
-        self.assertTrue(restrict.is_chitin(arms) and restrict.is_chitin(chest))
-        sl = game.GameData(FakeGuest(), 0x4982)
-        rav = ravlog.RavGameData(FakeGuest(), 0x4982)
-        self.assertTrue(sl.armour_piece(arms) and sl.armour_piece(chest))
-        self.assertFalse(rav.armour_piece(arms))
-        self.assertTrue(rav.armour_piece(chest))
+        pieces = [typ(w) for w in (1, restrict.BRACERS_SLOT, 10)]  # (the chest, the arms, the legs)
+        self.assertTrue(all(restrict.is_chitin(p) for p in pieces))
+        for data in (game.GameData(FakeGuest(), 0x4982), ravlog.RavGameData(FakeGuest(), 0x4982)):
+            self.assertTrue(all(data.armour_piece(p) for p in pieces), type(data).__name__)
 
     def test_helm_counts_with_the_rule(self):
         """A worn Helm of type 55 counts AC 1 with RULE_HELMS (its type reads 0); a hat of the same
