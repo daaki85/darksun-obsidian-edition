@@ -137,15 +137,16 @@ a distant arena come champions who have never known defeat, to see if the new ki
 crown, led by a Tohr-kreen whose gythka "has drunk the blood of a hundred gladiators". It comes
 with **New items, magical and mundane**.
 
-The first wave is six **champions** in place of the game's:
+The first wave is seven **champions** in place of the game's:
 
 | Champion | Weapons | Armour |
 |---|---|---|
 | Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward** +1, chest, arms and legs ([the thri-kreen's own armour](ITEMS.md#the-chitinward): AC 5 to 1) |
-| Half-giant | a metal great axe | full scale, a bone helm, a leather shield |
+| Half-giant | a metal great sword (Wake of the Ravager's two-handed sword) | full scale, a bone helm, a leather shield |
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
 | Elf | a **Fine Bow** and 24 **Chill Arrows**, the Spellarcher's ([items](ITEMS.md#missile-weapons-and-ammunition): the arrows cast Chill Touch, here at the elf's level 7), an obsidian long sword | full leather, a leather helm, a leather shield |
+| Dwarf (Krikor's likeness, a fighter with STR 18) | a metal great axe | full bone scale, a bone helm |
 | Defiler | a bone dagger, **Darts +1** (Wake of the Ravager's), and a scroll of Fogbolt, Spook or Reflected Image (chosen as the bout starts; of the game's own spells with the new spells off) | **Bracers of Defense** AC 6 (no armour to cancel them) |
 
 The Tohr-kreen, the halfling and the elf have DEX 22 (AC 5 better and +4 with missiles and to

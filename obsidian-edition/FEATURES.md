@@ -1019,7 +1019,7 @@ chest](ITEMS.md#pehtucls-chest). How it works:
 
 ### The champions' bout
 
-With the new items: kill Scar in the arena, and on the party's next visit six champions from a
+With the new items: kill Scar in the arena, and on the party's next visit seven champions from a
 distant arena, led by a Tohr-kreen with Kreenfang, a chatkcha and the Chitinward, come to try the pens' new king, armed and
 armoured as the party is. It comes once. The bout: [People: the champions'
 bout](PEOPLE.md#the-champions-bout) (spoilers). How it works:

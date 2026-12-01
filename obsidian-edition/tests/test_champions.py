@@ -61,7 +61,7 @@ class ObjectTests(unittest.TestCase):
         recs = [dataitems.Record(1, 0, 1, 417, 71, item(0x6C, 0x69))]
         self.chunks[("RDFF", champions.DEAD_BODY)] = dataitems.chunk(recs, b"\xff" + bytes(9))
 
-    def test_six_and_a_body(self):
+    def test_seven_and_a_body(self):
         out = champions.object_chunks(self.chunks)
         for obj in champions.OBJECTS:
             with self.subTest(obj=obj):
@@ -74,6 +74,10 @@ class ObjectTests(unittest.TestCase):
                 self.assertEqual(out[("OJFF", obj)], self.chunks[("OJFF", champions.BASES[obj])])
                 sheet = next(r.data for r in dataitems.records(rdff)[0] if r.kind == champions.SHEET_RECORD)
                 self.assertEqual(sheet[game.SHEET_BASE_AC], 5)  # (the kind's: armour counts on top)
+        recs = dataitems.records(out[("RDFF", champions.DWARF)])[0]  # (Krikor's STR raised: the user's dwarf)
+        self.assertEqual((recs[0].data[game.CREATURE_ABILITIES], recs[1].data[game.SHEET_ABILITIES]), (18, 18))
+        self.assertIn((game.METAL_GREAT_AXE_TYPE, champions.RIGHT), champions.SLOTS[champions.DWARF])
+        self.assertIn((game.METAL_TWOHAND_SWORD_TYPE, champions.RIGHT), champions.SLOTS[champions.HALF_GIANT])
         for obj, dex in champions.DEX.items():  # (DEX in the creature record and the sheet)
             recs = dataitems.records(out[("RDFF", obj)])[0]
             self.assertEqual(recs[0].data[game.CREATURE_ABILITIES + 1], dex)

@@ -1406,13 +1406,14 @@ for a click. Flags 795 and 796; script 223 has its entry in GPLI (saves keep com
 
 ([In the features page](FEATURES.md#the-champions-bout).)
 
-How (`champions.py`, `bodyart.py`): six objects of the Loader's own, 2660-2665,
-copies of the arena's kinds (the Tohr-kreen 292, the Guard 293, a half-giant;
+How (`champions.py`, `bodyart.py`): seven objects of the Loader's own, 2660-2665 and
+2659, copies of the arena's kinds (the Tohr-kreen 292, the Guard 293, a half-giant;
 the Wild Mul 290; the Renegade 289, a halfling; an elven caravan guard 103; the
-Defiler 296), their records renumbered, named "Champion", their own items left
+Defiler 296) and of Krikor (16, the game's dwarf, his figure his own: the dwarf, 2659,
+added 2026-12-01 at the user's ask), their records renumbered, named "Champion", their own items left
 out and their gear in (as the new items, after the person), their sheets their
 kinds' (the armour counting on top of their AC) but for DEX (`champions.DEX`:
-the Tohr-kreen, the halfling and the elf 22, the half-giant 15, the defiler 18; the mul has 18 already). The game's DEX
+the Tohr-kreen, the halfling and the elf 22, the half-giant and the dwarf 15, the defiler 18; the mul has 18 already; and the dwarf's STR 18, `champions.STR`, Krikor's being 12). The game's DEX
 tables (DS 7DCh missiles and initiative, 7F6h AC, a byte for each score 0-25; the Loader's and
 DSCLOG's reads go to 25 too) give 22 +4 and -5, AD&D's. Their pictures
 are their kinds'. The elf's bow is the Spellarcher's Fine Bow (`champions.fine_bow`: a plain bow

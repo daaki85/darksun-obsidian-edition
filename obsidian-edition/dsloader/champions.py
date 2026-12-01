@@ -2,15 +2,17 @@
 champions from a distant arena come to test the new king of the pens, led by a Tohr-kreen with
 Kreenfang (the arena's gythka +1, no longer on the dead body by the stone arch).
 
-- The team: six people of the arena's own kinds, each an object of its own (a copy of the kind's,
-  OBJECTS, so the others of the kind stay as they are), named "Champion", with gear of its own in
-  its record: the Tohr-kreen (the arena's, 292) with Kreenfang and a chatkcha (the game's plain
+- The team: seven people, each an object of its own (a copy of the kind's, OBJECTS, so the others
+  of the kind stay as they are), named "Champion", with gear of its own in its record: a dwarf
+  (Krikor, 16, the game's dwarf: his figure, his 4th-level fighter's sheet with STR 18 and DEX 15)
+  with the metal great axe and full bone scale and a bone helm (the user's, 2026-12-01); the Tohr-kreen (the arena's, 292) with Kreenfang and a chatkcha (the game's plain
   obsidian one, CHATKCHA_TYPE, in the missile slot, which asks nothing of the hands, so the gythka
   stays held: thrown at range, 2 a round as every thri-kreen's, DSCLOG's OWN_THROWS; the user's,
   2026-12-01), wearing the Chitinward (worldgear.CHITINWARD,
   a thri-kreen's own armour, the user's, 2026-11-30: 4 better AC, as the game would put it on at its first
   action in any case); a half-giant (the arena's Guard,
-  293) with a metal great axe, a leather shield and full scale armour and a bone helm; a mul
+  293) with a metal great sword (Wake of the Ravager's two-handed sword: the great axe the dwarf's,
+  the user's, 2026-12-01), a leather shield and full scale armour and a bone helm; a mul
   gladiator (the Wild Mul, 290) with metal cahulaks (worldgear.METAL_CAHULAKS) and the same armour; a halfling renegade (the
   Renegade, 289) with a staff sling (the game's, type 0: in the missile slot, which asks nothing of
   the hands, so the shield and sword stay; it shoots with no ammunition, as the game's slings do), a bone short sword, full leather armour, a leather helm and a
@@ -40,7 +42,7 @@ Kreenfang (the arena's gythka +1, no longer on the dead body by the stone arch).
   "This makes ... king of the pens!", KING is set too (Scar killed in the pens, script 144, sets
   the game's flag 19 alone: no bout); the arena's sixth visit (the visit count, the
   game's number 12, at 5: the one after Scar's), with KING set and FOUGHT not, has the
-  Announcer's speech (SPEECH) and the six in place of the game's wave, and sets FOUGHT: once.
+  Announcer's speech (SPEECH) and the seven in place of the game's wave, and sets FOUGHT: once.
 """
 
 import random
@@ -51,14 +53,15 @@ from . import dataitems, game, gpl, itemgate, kalzith, npcitems, people, pickpoc
 
 # Objects of the Loader's own (2563 is never one: worldgear.NOT_AN_OBJECT)
 TOHR_KREEN, HALF_GIANT, MUL, HALFLING, ELF, DEFILER = range(2660, 2666)
+DWARF = 2659  # (added after the six: the number below theirs, free)
 BODY = 2666  # the Tohr-kreen champion's body (its object, and its picture's number)
-OBJECTS = (TOHR_KREEN, HALF_GIANT, MUL, HALFLING, ELF, DEFILER)
+OBJECTS = (TOHR_KREEN, HALF_GIANT, MUL, HALFLING, ELF, DEFILER, DWARF)
 DEAD_BODY = 1101  # the game's Dead Body (an item, a container: what the game makes for the dead)
 NAME = "Champion"
 KING, FOUGHT = 759, 807  # flags: a party member killed Scar; the champions have been fought
 
 # (the kind each is a copy of)
-BASES = {TOHR_KREEN: 292, HALF_GIANT: 293, MUL: 290, HALFLING: 289, ELF: 103, DEFILER: 296}
+BASES = {TOHR_KREEN: 292, HALF_GIANT: 293, MUL: 290, HALFLING: 289, ELF: 103, DEFILER: 296, DWARF: 16}  # (16: Krikor)
 
 # slots (game.EQUIP_SLOTS)
 ARM, AMMO, MISSILE, RIGHT, LEGS, HEAD, CHEST, LEFT = 0, 1, 2, 3, 6, 7, 9, 10
@@ -122,7 +125,7 @@ def gear(chunks) -> Dict[int, List[Tuple[bytes, int]]]:
         TOHR_KREEN: [(arms.magic(gythka, arms.GYTHKA_VALUE, arms.GYTHKA_NAME) if gythka else None, RIGHT),
                      (item(CHATKCHA_TYPE), MISSILE)]
         + list(zip(worldgear.CHITINWARD, (CHEST, ARM, LEGS))),
-        HALF_GIANT: [(worldgear.weapon(worldgear.METAL_GREAT_AXE), RIGHT), (item(SHIELD_TYPE), LEFT),
+        HALF_GIANT: [(worldgear.weapon(worldgear.METAL_TWOHAND_SWORD), RIGHT), (item(SHIELD_TYPE), LEFT),
                      (item(SCALE_CHEST), CHEST), (item(SCALE_ARM), ARM), (item(SCALE_LEGS), LEGS),
                      (bonescale.HELM, HEAD)],
         MUL: [(worldgear.weapon(worldgear.METAL_CAHULAKS), RIGHT),
@@ -134,6 +137,9 @@ def gear(chunks) -> Dict[int, List[Tuple[bytes, int]]]:
         ELF: [(fine_bow(item(BOW_TYPE)), MISSILE), (chill_arrows(), AMMO), (item(LONG_SWORD_TYPE), RIGHT),
               (item(LEATHER_CHEST), CHEST), (item(LEATHER_ARM), ARM), (item(LEATHER_LEGS), LEGS),
               (HELM, HEAD), (item(SHIELD_TYPE), LEFT)],
+        DWARF: [(worldgear.weapon(worldgear.METAL_GREAT_AXE), RIGHT),
+                (item(SCALE_CHEST), CHEST), (item(SCALE_ARM), ARM), (item(SCALE_LEGS), LEGS),
+                (bonescale.HELM, HEAD)],
         DEFILER: [(worldgear.weapon(worldgear.BONE_DAGGER), RIGHT), (worldgear.weapon(*worldgear.DARTS_1), MISSILE),
                   (worldgear.bracers(6), ARM)],
     }
@@ -152,19 +158,20 @@ def _without_items(rdff: bytes) -> bytes:
 
 # (the mul keeps its kind's 18; the Tohr-kreen, the halfling and the elf 22, the user's: the game's
 # DEX tables run to 25, DS 7DCh missiles and initiative +4, 7F6h AC -5 at 22)
-DEX = {TOHR_KREEN: 22, HALF_GIANT: 15, HALFLING: 22, ELF: 22, DEFILER: 18}
+DEX = {TOHR_KREEN: 22, HALF_GIANT: 15, HALFLING: 22, ELF: 22, DEFILER: 18, DWARF: 15}
+STR = {DWARF: 18}  # (Krikor's 12 raised: a champion's, and the great axe's)
 
 
-def _with_dex(rdff: bytes, dex: int) -> bytes:
+def _with_dex(rdff: bytes, dex: int, score: int = 1) -> bytes:
     """An object's record with its person's DEX made DEX: in its creature record (+22h on, the
-    AC adjustment's) and its sheet (+1Bh on)."""
+    AC adjustment's) and its sheet (+1Bh on). SCORE: another of the six (0 STR) made DEX instead."""
     recs, end = dataitems.records(rdff)
     recs = list(recs)
     for i, r in enumerate(recs):
         at = {2: game.CREATURE_ABILITIES, SHEET_RECORD: game.SHEET_ABILITIES}.get(r.kind)
         if at is not None and len(r.data) > at + 1 and r.level in (1, 3):
             data = bytearray(r.data)
-            data[at + 1] = dex
+            data[at + score] = dex
             recs[i] = r._replace(data=bytes(data))
     return dataitems.chunk(recs, end)
 
@@ -185,7 +192,7 @@ def body_picture(chunks) -> bytes:
 
 
 def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
-    """For the Loader's copy of SEGOBJEX: the six champions' objects and the Tohr-kreen's body
+    """For the Loader's copy of SEGOBJEX: the seven champions' objects and the Tohr-kreen's body
     (raises KeyError if a number is taken or an item of the game's is missing)."""
     for obj in OBJECTS + (BODY,):
         if any((kind, obj) in chunks for kind in ("OJFF", "RDFF", "BMP ")):
@@ -199,6 +206,8 @@ def object_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
         rdff = _named(dataitems.renumbered(_without_items(chunks[("RDFF", base)]), obj), NAME)
         if obj in DEX:
             rdff = _with_dex(rdff, DEX[obj])
+        if obj in STR:
+            rdff = _with_dex(rdff, STR[obj], 0)
         out[("RDFF", obj)] = dataitems.with_items(rdff, [rec for rec, _ in things[obj]], numbers)
         out[("OJFF", obj)] = chunks[("OJFF", base)]
     out.update(body_chunks(chunks))
@@ -226,7 +235,7 @@ def body_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
 SLOTS: Dict[int, Sequence[Tuple[int, int]]] = {
     TOHR_KREEN: ((game.GYTHKA_TYPE, RIGHT), (CHATKCHA_TYPE, MISSILE), (game.KREEN_CHEST_TYPE, CHEST), (game.KREEN_ARMS_TYPE, ARM),
                  (game.KREEN_LEGS_TYPE, LEGS)),
-    HALF_GIANT: ((game.METAL_GREAT_AXE_TYPE, RIGHT), (SHIELD_TYPE, LEFT), (SCALE_CHEST, CHEST),
+    HALF_GIANT: ((game.METAL_TWOHAND_SWORD_TYPE, RIGHT), (SHIELD_TYPE, LEFT), (SCALE_CHEST, CHEST),
                  (SCALE_ARM, ARM), (SCALE_LEGS, LEGS), (BONE_HELM, HEAD)),
     MUL: ((game.METAL_CAHULAKS_TYPE, RIGHT), (SCALE_CHEST, CHEST), (SCALE_ARM, ARM),
           (SCALE_LEGS, LEGS), (BONE_HELM, HEAD)),
@@ -234,6 +243,8 @@ SLOTS: Dict[int, Sequence[Tuple[int, int]]] = {
                (LEATHER_ARM, ARM), (LEATHER_LEGS, LEGS), (LEATHER_HELM, HEAD), (SHIELD_TYPE, LEFT)),
     ELF: ((BOW_TYPE, MISSILE), (ARROWS_TYPE, AMMO), (LONG_SWORD_TYPE, RIGHT), (LEATHER_CHEST, CHEST),
           (LEATHER_ARM, ARM), (LEATHER_LEGS, LEGS), (LEATHER_HELM, HEAD), (SHIELD_TYPE, LEFT)),
+    DWARF: ((game.METAL_GREAT_AXE_TYPE, RIGHT), (SCALE_CHEST, CHEST), (SCALE_ARM, ARM), (SCALE_LEGS, LEGS),
+            (BONE_HELM, HEAD)),
     DEFILER: ((BONE_DAGGER_TYPE, RIGHT), (game.DARTS_TYPE, MISSILE), (game.BRACERS_TYPE, ARM)),
 }
 
@@ -378,7 +389,7 @@ def _op_at(ops, at: int, code: int):
 def with_bout(script: bytes, field_types: bytes = b"") -> bytes:
     """The arena's script 2 with the champions' bout: the opening of a visit past the fifth says
     SPEECH while the bout is due (_due), else the game's; the call to that visit's wave maker
-    goes to a part of ours that puts the six in (each a group of one, as the game's waves do) and
+    goes to a part of ours that puts the seven in (each a group of one, as the game's waves do) and
     sets FOUGHT while it is due, else calls the game's. Unchanged if either place isn't what it
     should be."""
     from .kalzith import _Script
