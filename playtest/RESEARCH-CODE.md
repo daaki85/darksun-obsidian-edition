@@ -246,8 +246,12 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   logs/2026-12-01-recompiled-load-segment.md) the program loads both games at 00A0h (PSP 0090h), 102h
   paragraphs lower than DOSBox (01A2h; before, 0810h, 66Eh higher), so a fixed address such as the
   sequel's known-spells bitset (3F3DCh in DOSBox) is 1020h lower. Work it out from the data segment.
-  Free memory with the map open there (2026-12-01): Shattered Lands 60,928 bytes at the slave pens
-  (DOSBox 96,960; it was 30,464), the sequel 76,304 after the ambush (DOSBox 69,312; it was 45,840).
+  Free memory with the map open there (2026-12-01, with the overlay modules below the video memory
+  fitted to the room missing, recompiled #54): Shattered Lands 65,040 bytes at the slave pens, in one
+  piece, the same after 24 inventory and USE screens, a fight and a rest (DOSBox 96,960; it was 30,464;
+  under DOS the overlays share one 33 KB buffer, there every module is in place), the sequel 82,992
+  after the ambush (DOSBox 69,312; it was 45,840). In a fight Shattered Lands dips about 3 KB, so the
+  dice log's "Memory is in pieces" (largest piece under 64,000) can still show there, with one piece.
   The Loader's "no room for the game's overlay buffer" was a false alarm there: the program skips the
   overlay manager's start, so the game makes no buffer (the heap the same as DOSBox's, block for block); the
   Loader no longer says it there (6aef1ac2).
