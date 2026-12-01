@@ -5166,7 +5166,11 @@ DiceLog.PASS = (
     PassStep("kalzith_sold_out", lambda log, now, loading: log._kalzith_sold_out(), LOADED, says=False),
     PassStep("quest_look", lambda log, now, loading: log._quest_look(), LOADED, says=False),
     PassStep("learn_lines", lambda log, now, loading: log._learn_lines(), LOADED),
-    PassStep("dress", lambda log, now, loading: log._dress_now(now), LOADED, says=False),
+    # (not LOADED: dressed the pass a game is loaded or begun, not 3 s on (LOAD_SETTLE). The new game's
+    #  opening is drawn once and holds still behind its messages and the show fight, which redraw
+    #  nothing at the gate: dressed late, Gerakis stood there stock till "Step forward". The sequel's
+    #  dressing never waited: ravlog's "dress")
+    PassStep("dress", lambda log, now, loading: log._dress_now(now), says=False),
     PassStep("itemwatch", lambda log, now, loading: log.itemwatch.check(log.game, now, log._settings), LOADED),
     PassStep("scroll", lambda log, now, loading: log._scroll(), says=False),
     PassStep("usable_key", lambda log, now, loading: log._usable_key(now), says=False, quiet=True),

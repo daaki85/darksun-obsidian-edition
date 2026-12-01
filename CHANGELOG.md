@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the party's outfits in the new game's opening.** Gerakis stood at the arena gate in the stock
+half-giant figure through the opening (the announcer's messages and the show fight) and changed only at "Step
+forward", in DOSBox and on Dark Sun Recompiled alike. Shattered Lands' Loader waited three seconds after a game
+began or loaded before dressing the party, and the opening is drawn once and holds still behind its messages,
+so the outfit came after the only drawing of the gate. The party is now dressed the moment a game begins or
+loads, as the sequel's Loader already did.
+
 **Dev.** A **Branch cleanup** workflow deletes stale branches every day and after every merge: a merged
 pull request's branch, a closed one's after two days, one already in `obsidian-edition` or `main` after
 three; never a branch with an open pull request, `main`, `obsidian-edition`, release branches or the held
