@@ -29696,28 +29696,8 @@ aoo_test:
         jbe .back                       ; (still beside it)
         mov al, [bp - 0x0C]             ; AL the striker, AH the mover (creatures)
         mov ah, [bp - 0x0E]
-        mov bx, aoo_pairs
-        mov cx, AOO_PAIRS
-        xor dx, dx                      ; (DX a free pair's place)
-.pair:  cmp [cs:bx], ax
-        je .back                        ; (struck it already)
-        test dx, dx
-        jnz .next
-        cmp word [cs:bx], -1
-        jne .next
-        mov dx, bx
-.next:  add bx, 2
-        loop .pair
-        test dx, dx
-        jz .unkept                      ; (the pairs all taken: the blow struck, the pair not kept)
-        mov bx, dx
-        mov [cs:bx], ax
-.unkept: movzx bx, al
-        mov ax, ds
-        sub ax, AOO_REACT_GAP
-        mov es, ax
-        dec byte [es:bx + 0x0B1A]
-        movzx cx, byte [es:bx + 0x0B1A]
+        call aoo_pair
+        jc .back                        ; (struck it already)
         mov dx, di
         mov di, si
         mov ax, MN_AOO
@@ -30051,29 +30031,9 @@ aoo_may:
         mov bp, sp                      ; ([BP] ES, +2 DI, +4 SI, +10 BX, +12 DX, +14 CX: PUSHA's)
         mov al, [bp + 10]               ; AL the striker, AH the target (creatures)
         mov ah, [bp + 12]
-        mov si, aoo_pairs
-        mov cx, AOO_PAIRS
-        xor dx, dx                      ; (DX a free pair's place)
-.pair:  cmp [cs:si], ax
-        je .no                          ; (struck it already)
-        test dx, dx
-        jnz .nx
-        cmp word [cs:si], -1
-        jne .nx
-        mov dx, si
-.nx:    add si, 2
-        loop .pair
-        test dx, dx
-        jz .unkept                      ; (the pairs all taken: the blow struck, the pair not kept)
-        mov si, dx
-        mov [cs:si], ax
-.unkept: movzx bx, al
-        mov ax, ds
-        sub ax, AOO_REACT_GAP
-        mov es, ax
-        dec byte [es:bx + 0x0B1A]
-        movzx ax, byte [es:bx + 0x0B1A]
-        mov [gs:mn_frame + 4], ax       ; (+6 the target, +8 the striker, +0Ah its blows left, +0Ch the kind)
+        call aoo_pair
+        jc .no                          ; (struck it already)
+        mov [gs:mn_frame + 4], cx       ; (+6 the target, +8 the striker, +0Ah its blows left, +0Ch the kind)
         mov ax, [bp + 4]
         mov [gs:mn_frame], ax
         mov ax, [bp + 2]
@@ -30090,6 +30050,45 @@ aoo_may:
 .no:    pop es
         popa
         stc
+        ret
+; AOO_PAIR: AOO_TEST's and AOO_MAY's one test of the round's blows: AL the striker, AH the mover (creatures).
+; CF set: the striker struck that mover since its own turn (AOO_PAIRS). Else the pair kept in a free place
+; (with all 16 taken the blow is still struck, the pair not kept), the striker's blow spent, CX its blows
+; left, CF clear. DS the game's; all but CX kept.
+aoo_pair:
+        push bx
+        push dx
+        push si
+        push es
+        mov si, aoo_pairs
+        mov cx, AOO_PAIRS
+        xor dx, dx                      ; (DX a free pair's place)
+.pair:  cmp [cs:si], ax
+        je .struck
+        test dx, dx
+        jnz .next
+        cmp word [cs:si], -1
+        jne .next
+        mov dx, si
+.next:  add si, 2
+        loop .pair
+        test dx, dx
+        jz .unkept                      ; (the pairs all taken: the blow struck, the pair not kept)
+        mov si, dx
+        mov [cs:si], ax
+.unkept: movzx bx, al
+        mov si, ds
+        sub si, AOO_REACT_GAP
+        mov es, si
+        dec byte [es:bx + 0x0B1A]
+        movzx cx, byte [es:bx + 0x0B1A]
+        clc
+        jmp .out
+.struck: stc
+.out:   pop es
+        pop si
+        pop dx
+        pop bx
         ret
 ; AOO_BLOW: the walk's free attack's calls (1E7A9h on): DI's attack list, its turn's flags all set, the view on
 ; SI, the attack command (DI at SI, one square), the acts test (creature BX). DS the game's; all kept.
