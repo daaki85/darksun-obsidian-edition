@@ -242,9 +242,15 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   when a passer-by blocks the gap at x 1248) reaches the talk at (1825, 1269) in both. A level up for a
   test there: `ravlevel.py set 0 45707 3 11,12,17 5,6,7` once the fight starts. Ar'Anda gains her 6th
   preserver level at the first kill's XP and gets CHOOSE A SPELL on her next turn, in the fight.
-- **Where the sequel's memory is**: the program loads the game 66Eh paragraphs higher than DOSBox (DS
-  4FF0h, DOSBox 4982h), so a fixed address such as the known-spells bitset (3F3DCh in DOSBox) is that
-  much higher. Work it out from the data segment.
+- **Where the game's memory is**: since darksun-recompiled's load-segment move (2026-12-01,
+  logs/2026-12-01-recompiled-load-segment.md) the program loads both games at 00A0h (PSP 0090h), 102h
+  paragraphs lower than DOSBox (01A2h; before, 0810h, 66Eh higher), so a fixed address such as the
+  sequel's known-spells bitset (3F3DCh in DOSBox) is 1020h lower. Work it out from the data segment.
+  Free memory with the map open there (2026-12-01): Shattered Lands 60,928 bytes at the slave pens
+  (DOSBox 96,960; it was 30,464), the sequel 76,304 after the ambush (DOSBox 69,312; it was 45,840).
+  The Loader's "no room for the game's overlay buffer" was a false alarm there: the program skips the
+  overlay manager's start, so the game makes no buffer (the heap the same as DOSBox's, block for block); the
+  Loader no longer says it there (6aef1ac2).
 - **The helpers' far-call tricks and the program** (2026-11-28, logs/2026-11-28-ravager-recompiled-parity.md): the
   program lifts a `RET` or `RETF` as the routine's return to its caller. DSCLOG2's FAR_NEAR reached its near routine
   by pushing the routine's offset and a RET, so the program returned instead and the sequel stopped at its first map

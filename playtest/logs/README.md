@@ -461,3 +461,4 @@ schedules and diffs a log made or used.
 | [2026-12-01](2026-12-01-log-panel-edge-scroll.md) | Pointers and panel copies left on the map with the combat log up (edge scroll, the wheel), both games: found (the panel's quick redraw put the pointer on mid-scroll), fixed, the old build as control |
 | [2026-12-01](2026-12-01-purse-pointer.md) | A purse on the talking pointer while a pick is ready, both games (the user's ask): new ICONs from the boxed face, two helper sites |
 | [2026-12-01](2026-12-01-o-key-no-map.md) | O no longer opens the overhead map, both games (M the one map key) |
+| [2026-12-01](2026-12-01-recompiled-load-segment.md) | Dark Sun Recompiled loads the game at 00A0h: free memory with the map open 30,464 -> 61,952 bytes (SL) and 45,840 -> 76,304 (the sequel); the overlay-buffer line a false alarm there (silenced by 6aef1ac2); a fight and a rest played |
