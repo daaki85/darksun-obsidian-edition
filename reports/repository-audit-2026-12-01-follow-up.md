@@ -68,6 +68,12 @@ I restored a save called Second over a slot called First and interrupted the rep
 
 **Fix and acceptance test.** Publish the replaced-slot backup only after writing all the original bytes. Preserve the existing numbered-copy behaviour for completed backups. After an interrupted copy, verify that the slot is intact and the named-save folder contains no new selectable backup. On retry, verify the resulting backup loads and matches the bytes it replaced.
 
+### 10. High — A different character with the same name can lose its roster slot
+
+The transfer confirmation says the incoming party takes free places or its own places from an earlier transfer. The placement code identifies a previous transfer by character name alone. In a fixture with seven free places and one independently created character named Jenna in record 38, I transferred a party containing Lex and another Jenna. The transfer’s placement and roster-building functions assigned Lex to free record 32 and produced a different character record for Jenna at occupied record 38. The confirmation gives the player no indication which occupied character will be replaced. The four existing placement tests passed. One explicitly expects a same-name match, but its fixture establishes no transfer history. See `obsidian-edition/dsloader/ravtransfer.py:474`, `obsidian-edition/dsloader/viewer.py:811`, `obsidian-edition/RAVAGER.md:89` and `obsidian-edition/tests/test_ravtransfer.py:415`.
+
+**Fix and acceptance test.** Compute the destination slots before confirmation and show the names and roster positions of any occupied matches. When a match is ambiguous, offer a free place or let the player explicitly choose replacement. Cover an unrelated same-name character, a genuine repeat transfer, and a full roster. Verify the unrelated character’s bytes survive choosing a free place or cancelling.
+
 ## Upgrade rehearsal with the published ZIP
 
 I downloaded the 28,898,768-byte tagged Windows asset. Its SHA-256 was `ed832df545ab293ae4bdeb12835eca1f8c383c7a426319064a6d21da0dd2e691`. All 1,044 ZIP entries passed CRC verification. The archive contained the Windows launcher and bundled DOSBox-X executable, licence and source notice. The README **inside the published ZIP** still omits the sequel named-save folder. Players downloading that release will see the old instructions. [Release asset](https://github.com/daaki85/darksun-obsidian-edition/releases/download/v2.20.1/Dark-Sun-Shattered-Lands-Obsidian-Edition-2.20.1.zip)
