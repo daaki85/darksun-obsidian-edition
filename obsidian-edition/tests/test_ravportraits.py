@@ -67,6 +67,20 @@ class ShapeTests(unittest.TestCase):
         self.assertTrue(all(size(c) == (48, 46) for c in out.values()))
         self.assertEqual(rp.script_chunks(out), {})  # (already small: left)
 
+    def test_late_decode_error_falls_back_for_already_decoded_faces(self):
+        chunks = {("PORT", n): art.plnr_frames([sequel_face(40 + n)]) for n in (1, 2)}
+        painting = [[99] * 32 for _ in range(32)]
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp) / "faces.zip"
+            with ZipFile(bundle, "w") as archive:
+                for n in (1, 2):
+                    archive.writestr(str(n), icons.encode(painting))
+            with patch.object(rp, "ARCHIVE", bundle):
+                stock = {key: rp.portrait(chunk) for key, chunk in chunks.items()}
+                self.assertNotEqual(rp.script_chunks(chunks)["PORT", 1], stock["PORT", 1])
+                with patch.object(icons, "decode", side_effect=[painting, IndexError("incomplete row")]):
+                    self.assertEqual(rp.script_chunks(chunks), stock)
+
     def test_without_the_bundle_every_face_made_smaller(self):
         chunks = {("PORT", n): art.plnr_frames([sequel_face(40 + n)]) for n in (1, 2)}
         for broken in (os.devnull + ".missing.zip", __file__):  # (no zip; not a zip)

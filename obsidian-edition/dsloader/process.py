@@ -244,11 +244,11 @@ else:
 
         def write(self, addr: int, data: bytes) -> None:
             try:
-                done = os.pwrite(self._mem.fileno(), data, addr)
+                _pwrite(self._mem.fileno(), data, addr)
             except (OSError, ValueError, OverflowError) as e:
+                if not self.is_alive():
+                    raise ProcessError(f"process {self.pid} has ended") from e
                 raise ProcessError(f"Write at {addr:#x} failed: {e}") from e
-            if done < len(data) and not self.is_alive():
-                raise ProcessError(f"process {self.pid} has ended")
 
         def suspend(self) -> bool:
             """The process held still (itemgate.py), True once all its threads have stopped."""
@@ -372,12 +372,18 @@ def _pread(fd: int, size: int, addr: int) -> bytes:
 
 
 def _pwrite(fd: int, data: bytes, addr: int) -> None:
-    """os.pwrite where there is one; else a seek and a write."""
-    if hasattr(os, "pwrite"):
-        os.pwrite(fd, data, addr)
-        return
-    os.lseek(fd, addr, os.SEEK_SET)
-    os.write(fd, data)
+    """os.pwrite where there is one, else a seek and a write; again for what is left until all of DATA is
+    written (a call may write only part of it, #513), an OSError if one writes nothing."""
+    view = memoryview(data)
+    while view:
+        if hasattr(os, "pwrite"):
+            done = os.pwrite(fd, view, addr)
+        else:
+            os.lseek(fd, addr, os.SEEK_SET)
+            done = os.write(fd, view)
+        if done <= 0:
+            raise OSError(f"the write at {addr:#x} wrote nothing")
+        view, addr = view[done:], addr + done
 
 
 class FileMemory:

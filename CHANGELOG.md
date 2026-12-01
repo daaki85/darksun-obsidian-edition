@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.17.1 and older in the archive):
-[2.20.0](#pull-request-487-merged-2026-11-30) (#487), [2.19.2](#pull-request-127-merged-2026-11-20) (#127), [2.19.1](#pull-request-124-merged-2026-11-20) (#124), [2.19.0](#pull-request-119-merged-2026-11-19) (#119), [2.18.0](#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](#pull-request-487-merged-2026-11-30) (#487), [2.19.2](#pull-request-127-merged-2026-11-20) (#127), [2.19.1](#pull-request-124-merged-2026-11-20) (#124), [2.19.0](#pull-request-119-merged-2026-11-19) (#119), [2.18.0](#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -59,7 +59,108 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Changed: the human portraits repainted.** The human man's and woman's inventory and creation paintings, all
+## Pull request #529
+
+Codex's repository audit of 2.20.1 ([its report](reports/repository-audit-2026-12-01.md)) and five of its issues.
+
+**Fixed: a Wake of the Ravager save put back in a slot went where the game doesn't look**, when the game folder had
+a `cloud_saves` folder: the sequel's DOSBox mounts the game folder alone, so the restore, the named copies and the
+quick saves' slot now use it too; and so does Shattered Lands on Dark Sun Recompiled, whose C: is the game folder
+(DOSBox and DOSBox-X keep `cloud_saves` over it). Save files named in lower case are found in both games (Linux).
+
+**Fixed: the Loader's figures for the sequel as its helper makes them**: the party tab's unarmed THAC0 counts Erdlu
+Claw (#527); "Saves now" counts Life Drained, Heat Exhaustion and effect 88 (#523); a ranger's caster level takes
+the Seeker's and Justifier's kit and the XP cap's most (#525); the acid log tells Free Action armour safe, as the
+game keeps it, not CORRODED (#526). In Shattered Lands the gladiator's armour bonus shown counts the Chitinward
+as the game does (#528).
+
+**Fixed (the Loader's own):** a Linux memory write that went only partly through is finished; a quest snapshot
+that fails to write keeps the last one; a start-copy cache entry with no stamp is rebuilt.
+
+**Docs:** the upgrade checklist names `Named saves (Wake of the Ravager)`; the notes no longer say the games' files
+are never changed (the roster's sound level, and the sequel's saves converted in place with backups); the
+champions' bout needs Scar killed in the arena; the sequel's forty manual slots. **Playtest kit:** the start
+scripts stop only the DOSBox and dice log they started.
+
+## Pull request #522
+
+**Fixed: a damaged settings.json kept for mending** (closes #521; Codex's regression tests), both games: when the
+Loader couldn't rename an unreadable `settings.json` aside, the next option change wrote just that change over it;
+now that change stops with the file left as it was (`SettingsUnreadable`, as for a file held a moment). And with
+backups up to `settings.json.bad-100` already there, the next was renamed over the hundredth; now it takes the first
+free number.
+
+## Pull request #520
+
+**Fixed: Put a save in a slot... for a Wake of the Ravager save** (closes #519; Codex's regression test): the Loader's
+window asked only for a slot (1 to 10) and always put the save on page 1, from before the sequel's save window had
+four pages; a named copy from page 3 slot 4 went to SAVE04.SAV, over page 1's. Both games now ask for a page and slot
+(as 2-5), the named copy's own the default, so it goes back to SAVC04.SAV.
+
+## Pull request #515 ([merged 2026-12-01](https://github.com/daaki85/darksun-obsidian-edition/pull/515))
+
+Obsidian Edition 2.20.1 ([release notes](release-notes/v2.20.1.md)).
+
+**Docs: the release made level** (this pull request, branch `claude/release-2-20-1`): the version is 2.20.1 in
+`dsloader`, the patch notes and the front page; the release notes; the lines below for the pull requests that came
+without one.
+
+**Dev: the audit before 2.20.1** (#504, #506, Codex's #510; `reports/audit-2026-12-01-before-2-20-1.md`): a missing or
+broken `ravager-talk-faces.zip` makes every face smaller as before #502 instead of failing the sequel's copy; the
+bundle now holds picture chunks (`icons.encode`, the same 176 faces, 161 KB); the Chitinward mend reads every item
+record, so a pre-#496 +2 piece in a bag is repointed too; test guards (unicorn/nasm skips, the drawn pictures'
+objects 19900-19909 pinned); contributor docs in step.
+
+**Fixed: a write to DOSBox-X's memory file cut short** (#514, closes #513; Codex's regression test): on Linux and macOS the
+Loader writes the game's memory through DOSBox-X's memory file with `pwrite`, and took one call for the whole write; a
+call that wrote only part of it left the rest unwritten with no error. `process._pwrite` now writes again for what is
+left, and a call that writes nothing is an error the caller sees (a `ProcessError`). Both games.
+
+**Fixed: the sequel's window options from the command line** (#511, closes #505; Codex's regression test from #508):
+`play --ravager` and `launch --ravager` skipped `_game_dir`, the one place `--windowed`, `--fullscreen` and
+`--window-scale` were saved before the start; both games now save them through `_remember()`.
+
+**Fixed: attacks of opportunity** (#492, closes #488; tests from Codex's independent review of #437). **DSCLOG,
+DSCLOG2:** with all 16 places of `AOO_PAIRS` taken, `AOO_MAY` strikes the blow and keeps no pair, where it refused the
+seventeenth before; the blows a round still cap it. **Loader:** `aoo.Count` reads the threats again whenever the
+mover changes, so a new mover no longer shows the last one's count. **Dev:** Unicorn tests of both helpers' eligibility
+routines and a hover test.
+
+**Changed: the Chitinward's icons** (#491, Codex's `codex/chitinward-icons`): jointed chitin shell armour, a thoracic
+shield over two lower plates and paired arm and leg guards, green shine along the rims, both games; the items page's
+six pictures rebuilt. **The greater set amber-bronze** (#496): the sequel's +2 set (Gamemaster Yiss) uses seven
+amber-bronze shell shades, objects 19907-19909; a transferred +1 keeps 22740, 22742 and 22744 and stays green; older
+saved +2 records are repointed when loaded. [Played in both games](playtest/logs/2026-11-30-chitinward-icons.md).
+
+**Changed, then undone: Kael's talk face** (#490, reverted by #500): a painted 32x32 face for Kael in the sequel;
+Daaki preferred the Loader's shrink, so every sequel talk face is the shrink again (until #502, below).
+
+**Changed: Cilla redrawn** (#503, Codex's `codex/cilla-character-art`): a three-class painting (inventory-garments.zip),
+replacing the one kept in #296, and a matching map and fight outfit instead of the bare figure (elf_outfit_layers.zip,
+`classoutfits.CILLA_CLASSES`/`CILLA_ROLE`), both games; docs pictures, OUTFITS.md and a test of her 15 walk and 14 fight
+frames.
+
+**Changed: the sequel's talk faces touched up** (#502, Codex's `codex/sequel-talk-faces`): the Loader bundles
+Daaki's accepted touch-ups (option B) of all 176 character PORTs, the shrink with a few feature pixels (3 to 27 a face against the shrink, Codex's count) changed
+(eyes, nose shadow, mouth); PORTs 165 and 178 (a triangle, an emblem) keep the shrink, 68 and 116 lose their cycled
+colour 1. [The review](playtest/logs/2026-11-30-portrait-touchups.md).
+
+**Docs: the champions' dwarf trimmed** (#516; the user's ask). The people page's table names him plain "Dwarf", like the
+other champions, and the paragraph about who he is goes; his stats stay in DEVELOPMENT-CONTENT.md.
+
+**Docs: the champions' dwarf throughout** (#512; the user's ask). The people page says who the dwarf is (Krikor's
+likeness, a 7th-level fighter, 35 HP, STR 19, DEX 18) and what is on his body afterwards; the items page lists him
+among the bone scale set's and the Bone Helm's carriers.
+
+**Changed: a dwarf among the champions, and the Tohr-kreen throws a chatkcha** (#509; the user's asks). A seventh
+champion, a dwarf in Krikor's likeness (his figure; made a 7th-level fighter as the elf is, 35 HP, STR 19 and DEX 18), takes the
+metal great axe in full bone scale and a bone helm; the half-giant wields a metal great sword in its place. The
+Tohr-kreen carries the game's plain obsidian chatkcha in its missile slot beside Kreenfang (held), thrown twice
+a round as every thri-kreen's; each champion's gear is on its body afterwards. Shattered Lands' alone (the bout
+is its story). **Docs:** the people page's champions table, the items, features and content pages, the patch
+notes.
+
+**Changed: the human portraits repainted** (#495). The human man's and woman's inventory and creation paintings, all
 eight classes, are whole new figures in the style of the other races' (Codex's roster, branch
 `codex/human-whole-figure-roster`), faces and hair too: the first fittings were outfits drawn over the stock
 figure, keeping its face. Both games. **Dev:** `inventoryart` keeps no stock head any more (its `HEAD` box and

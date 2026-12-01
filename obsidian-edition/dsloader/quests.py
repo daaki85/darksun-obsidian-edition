@@ -29,7 +29,7 @@ import re
 import struct
 from typing import Dict, Iterable, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import game
+from . import game, gff
 
 HIGH, MEDIUM = "high", "medium"
 OPEN, FINISHED = "open", "finished"
@@ -431,9 +431,9 @@ def save_snapshot(path: str, head: int, state: State) -> bool:
     journal), written to PATH; False if it couldn't be."""
     try:
         os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump({"head": head, "flags": state.flags.hex(),
-                       "numbers": None if state.numbers is None else state.numbers.hex()}, f)
+        record = {"head": head, "flags": state.flags.hex(),
+                  "numbers": None if state.numbers is None else state.numbers.hex()}
+        gff.write_atomic(path, json.dumps(record).encode("utf-8"))
         return True
     except OSError:
         return False

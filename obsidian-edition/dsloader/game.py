@@ -2631,11 +2631,16 @@ class GameData:
         return (f"{hand} at DEX {dex}" if head else f"two weapons, {hand} at DEX {dex}",
                 min(0, base + self.dex_initiative(dex)))
 
-    def armour_worn(self, creature: int) -> bool:
-        """Armour worn (DSCLOG's ARMOUR_WORN), a helm too: an armour piece (not a shield, nor
-        bracers or a robe) on the arms, legs, head or chest."""
+    def armour_piece(self, typ: bytes) -> bool:
+        """An item type ARMOUR_WORN counts: restrict.is_armour's, and the Chitinward's three pieces
+        (DSCLOG's BRACERS_AX tells the bracers and robes by their types alone, #528)."""
         from . import restrict
-        return any(item[ITEM_SLOT] in ARMOUR_SLOTS and len(typ) > 0x0F and restrict.is_armour(typ)
+        return len(typ) > 0x0F and (restrict.is_armour(typ) or restrict.is_chitin(typ))
+
+    def armour_worn(self, creature: int) -> bool:
+        """Armour worn (DSCLOG's ARMOUR_WORN), a helm too: an armour piece (armour_piece: not a
+        shield, nor bracers or a robe) on the arms, legs, head or chest."""
+        return any(item[ITEM_SLOT] in ARMOUR_SLOTS and self.armour_piece(typ)
                    for _, item, typ in self._worn(creature))
 
     def armour_ready(self, creature: int) -> bool:
@@ -2648,10 +2653,9 @@ class GameData:
         easy, 2026-11-25)."""
         if self.armour_worn(creature):
             return True
-        from . import restrict
         gear = list(self._worn(creature)) if creature >= PARTY_SIZE else []
         return bool(gear) and all(item[ITEM_SLOT] >= len(EQUIP_SLOTS) for _, item, _ in gear) \
-            and any(len(typ) > 0x0F and restrict.is_armour(typ) for _, _, typ in gear)
+            and any(self.armour_piece(typ) for _, _, typ in gear)
 
     def heavy_armour_worn(self, creature: int) -> bool:
         """Armour worn that isn't light (not leather, and of a material: DSCLOG's HEAVY_WORN),
@@ -2714,7 +2718,8 @@ class GameData:
         if len(typ) < ITEM_TYPE_SIZE:
             return None
         plus = struct.unpack("b", rec[ITEM_PLUS:ITEM_PLUS + 1])[0]
-        power = struct.unpack("b", rec[ITEM_POWER:ITEM_POWER + 1])[0]
+        # (SL's byte read signed, as the game's acid check does, 7AC41h; the sequel's word, 7D0A3h, #526)
+        power = struct.unpack("b", rec[ITEM_POWER:ITEM_POWER + 1])[0] if POWER_BYTES == 1 else item_power(rec)
         material = typ[0x08] & 0x0F
         if typ[0x08] & NO_MATERIAL_BIT and not material:
             material = 6

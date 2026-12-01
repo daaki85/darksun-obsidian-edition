@@ -75,11 +75,7 @@ tools, but a shell you type in doesn't have it, so type `$PLAYTEST_WORK` there.
     DOSBox, the dice log: [an Xvfb left from a finished session held it for an
     hour](HISTORY.md#the-shell); `lslocks` and `ls -l /proc/PID/fd` show who): start Xvfb before
     taking the lock, and end a session by killing its DOSBox and dice log by pid. Stop only what
-    you started: never kill a process you can't prove is yours. With another agent's game running,
-    `PT_KEEP_OTHERS=1` keeps `start.sh` from killing every dice log and DOSBox (its own first line
-    does), and a game of your own beside it is [a second game](#loading-and-saving). A DOSBox found
-    running that this session didn't start isn't
-    restarted: play in it (`loadsave.sh` would kill it). **After a pause every flock holder is gone
+    you started: never kill a process you can't prove is yours. The Shattered Lands DOSBox and Recompiled startup scripts record their emulator and logger in the work folder and check their process identity before stopping either. Use a different work folder and display for [a second game](#loading-and-saving). **After a pause every flock holder is gone
     with DOSBox**, and their marker files stay (`*.held`, `*.locked` in the work folder): check
     `pgrep -a flock`, not the files. Wait for a busy lock with one `flock -w 1500`, never a polling
     loop. **With that holder running, don't take the lock again in a step** (`flock
@@ -109,7 +105,7 @@ Run these in order, from `playtest/`, at the start of every test and again after
    (`$WORK/dice.txt`). **It does not assemble the helpers**: after a change to `dsclog.asm` or
    `dsclog2.asm`, run nasm first (DEVELOPMENT.md's two lines) or the game runs the old `DSCLOG.EXE`
    (2026-11-29, an hour lost: a fix that "did nothing", a probe that never counted; `buildcheck.py`
-   passed, comparing memory with the old EXE). It kills any old ones. `loadsave.sh` (next) runs it itself, so start.sh on
+   passed, comparing memory with the old EXE). It restarts the emulator and logger recorded for this work folder. `loadsave.sh` (next) runs it itself, so start.sh on
    its own is for a new game (`topartyfight.sh`) or the creation screen.
 3. **Load a save: `sh loadsave.sh NAME`** ([loading and saving](#loading-and-saving); the saves:
    [saves/README.md](saves/README.md)). It clicks past the title, loads the save as slot 1 and
@@ -122,7 +118,7 @@ Run these in order, from `playtest/`, at the start of every test and again after
    figwatch.py, ghostturn.py), which at 960x720 read the wrong pixels (before pixmatch.py sampled down,
    message boxes and CHOOSE A SPELL went unseen that way and the loops stalled: [the
    story](HISTORY.md#the-window-size-and-pixel-checks)).
-   In a detached DOSBox run, confirm the visible pointer is over LOAD SAVED GAME before clicking. The 320 × 240 window stretches the vertical coordinates of the 320 × 200 game. For the PENS save, wait until the slot list has appeared and then check the pointer over the first slot and LOAD. [Staged elf outfit test](logs/2026-11-22-elf-outfits.md)
+   In a detached DOSBox run, confirm the visible pointer is over LOAD SAVED GAME before clicking. The 320 × 240 window stretches the vertical coordinates of the 320 × 200 game. For the PENS save, wait until the slot list has appeared and then check the pointer over the first slot and LOAD. In the sequel, L opens the load list directly from the title menu. [Named-save restore in DOSBox](logs/2026-12-01-named-save-restore.md) · [Staged elf outfit test](logs/2026-11-22-elf-outfits.md)
 5. **Check the build under test is in place** (after every restart: memory edits are lost on any
    restart). The game runs `obsidian-edition/dos/` (GPLDATA.GFF, DSUN.EXE's patched copy...).
    - For a DSCLOG change, **`python3 buildcheck.py`**: it compares 40 bytes of a set of routines in
@@ -282,8 +278,8 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
     and of `inst` in a scratch folder with the tree's `obsidian-edition` linked beside it, `env.sh`
     and `paths.py` on display `:56`, and a `start.sh` that starts its own Xvfb, DOSBox copied
     under another name (`dbq`, with `SDL_VIDEO_X11_WMCLASS=dosbox` so xdotool finds its window),
-    writes its pid to `$WORK/dsun.pid` (live.py reads it) and starts the dice log as `python3 -um
-    dsloader dicelog --pid PID` (not the command line the shared `start.sh` kills), stopping only
+    writes its pid to `$WORK/dsun.pid` (live.py reads it) and starts the dice log as `python3 -u -m
+    dsloader dicelog --pid PID`, stopping only
     its own by their pid files. Run a tool there through a wrapper that sets `PLAYTEST_WORK` and
     `DISPLAY` and changes to the copy's `playtest/` (logs/2026-11-18-integration.md: `:60`,
     `dbint`). `pgrep -a dosbox` also lists another agent's `dosbox-x`; `pgrep -x` tells them apart. For the sequel (logs/2026-11-25-ravager-level-cap.md): the copied
@@ -301,7 +297,9 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
     arenatrip.sh` from `pens-after-scar` (toalarm.sh then leaves Cilla's thief level alone; the
     rests, the call and the walk went the same, 2026-11-18): "Autosave: "Auto - Day 2, 17:01 - The
     arena" (the QUICK page, slot 6)" 4 s after arriving; `loadquick.sh 6` loads it from a fresh
-    start, and the walk onto the platform starts the champions' bout.
+    start, and the walk onto the platform starts the champions' bout. The walk must come from the north: from (504, 360) (`walkto.py 504 360`, `viewto.py 504
+    360`) a click at screen (144, 145), map (488, 425), starts it; a party already on the platform at
+    (488, 472), walked up to (488, 424) and back, starts nothing (logs/2026-12-01-champions-dwarf.md).
   - **Scar's trip from a save**: the arena's gate (488, 200); `viewto.py 500 380`, then clicks at
     screen (144, 140) (the gap, to 488, 424) and (150, 185) (the platform, 488, 472) with the walk
     arrow: the Announcer, then `fight_on 1`. After the bout: the "Go back to the pens" box, the
@@ -532,7 +530,7 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   -window root -crop 320x240+0+0 +repage OUT.png` on the game's display, the window at 0,0.
   A grab taken as the pointer moves can show its arrow twice.
 - **`start.sh`, `loadsave.sh` and everything that calls them (toalarm.sh, arenatrip.sh,
-  loadquick.sh, picstart.sh) are the shared game's**: they kill every process named dosbox. For a
+  loadquick.sh, picstart.sh) are the shared game's**: they restart the emulator and logger recorded in the shared work folder. For a
   trip, load the save yourself and run the steps after the loadsave line.
 - **DOSBox 0.74 beside it, for a comparison**: a copy of `/usr/bin/dosbox` under another name
   (`db74`), started with GOG's configuration and the Loader's (`launch.write_conf` with `engine`

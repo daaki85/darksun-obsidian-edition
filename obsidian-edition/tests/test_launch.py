@@ -28,6 +28,74 @@ def native(path: str) -> None:
 
 
 class LaunchTests(unittest.TestCase):
+    def test_settings_recovery_preserves_existing_numbered_backups(self):
+        from pathlib import Path
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as folder:
+            settings = Path(folder) / "settings.json"
+            settings.write_text("incomplete settings", encoding="utf-8")
+            for n in range(1, 101):
+                suffix = ".bad" if n == 1 else f".bad-{n}"
+                settings.with_suffix(".json" + suffix).write_text(str(n), encoding="utf-8")
+            with mock.patch.object(launch, "SETTINGS", str(settings)):
+                launch.load_settings()
+            self.assertEqual(settings.with_suffix(".json.bad-100").read_text(encoding="utf-8"), "100")
+
+    def test_failed_backup_keeps_the_original_settings_recoverable(self):
+        from pathlib import Path
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as folder:
+            settings = Path(folder) / "settings.json"
+            original = b'{"game_dir": "Dark Sun", "speakers": {"54": "Kael"},}'
+            settings.write_bytes(original)
+            replace = os.replace
+
+            def deny_backup(src, dst):
+                if Path(src) == settings and Path(dst).name.startswith("settings.json.bad"):
+                    raise PermissionError("backup rename unavailable")
+                return replace(src, dst)
+
+            with mock.patch.object(launch, "SETTINGS", str(settings)), \
+                    mock.patch.object(os, "replace", side_effect=deny_backup):
+                try:
+                    launch.update_settings({"window_scale": 2})
+                except OSError:
+                    pass  # The update may stop to preserve the recoverable settings.
+            self.assertTrue(any(p.read_bytes() == original for p in Path(folder).iterdir() if p.is_file()),
+                            "The original settings must survive in settings.json or its backup.")
+
+    def test_ravager_cli_remembers_window_options_before_start(self):
+        """#505: launch and play --ravager save --windowed and --window-scale before the start, as
+        Shattered Lands' do (a stand-in for the window: no tkinter needed)."""
+        import sys
+        import types
+        from unittest import mock
+        from dsloader import __main__ as cli, ravager
+        stand_in = types.ModuleType("dsloader.viewer")
+        stand_in.run = mock.Mock()
+
+        for command in ("launch", "play"):
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as folder:
+                settings = os.path.join(folder, "settings.json")
+                started_with = []
+
+                def start(game_dir, what):
+                    started_with.append(launch.load_settings())
+                    return mock.Mock(poll=mock.Mock(return_value=0)), None
+
+                with mock.patch.object(launch, "SETTINGS", settings), \
+                        mock.patch.object(launch, "HERE", folder), \
+                        mock.patch.object(ravager, "find_dir", return_value=folder), \
+                        mock.patch.object(launch, "launch", side_effect=start), \
+                        mock.patch.dict(sys.modules, {"dsloader.viewer": stand_in}):
+                    launch.save_settings({"fullscreen": True, "window_scale": 2})
+                    result = cli.main([command, "--ravager", folder, "--windowed", "--window-scale", "4"])
+                    self.assertEqual(result, 0)
+                    self.assertEqual([(s["fullscreen"], s["window_scale"]) for s in started_with],
+                                     [(False, 4)])
+
     def test_the_games_dos_program_is_not_it(self):
         """The game's own DSUN.EXE (DOS: an MZ header, no PE) beside the mod's folder, as when the
         mod is unzipped in the game's folder (Windows finds it as dsun.exe), is not the recompiled

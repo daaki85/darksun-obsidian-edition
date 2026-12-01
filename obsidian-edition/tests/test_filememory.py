@@ -3,6 +3,7 @@ memory from its start, read and written in place, never made longer, a cut file 
 DOSBox-X told as a ProcessError; the mapped way (Windows') the same; and connect's choice of it."""
 
 import argparse
+import contextlib
 import os
 import subprocess
 import sys
@@ -26,6 +27,44 @@ def guest_ram() -> bytearray:
     for vector in range(32):  # (the interrupt table: most vectors in the BIOS's segment)
         ram[vector * 4 + 2:vector * 4 + 4] = (0xF000).to_bytes(2, "little")
     return ram
+
+
+class UnmappedWriteTests(unittest.TestCase):
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux positional writer")
+    def test_process_writer_handles_partial_progress(self):
+        from unittest.mock import patch
+
+        memory = process.ProcessMemory.__new__(process.ProcessMemory)
+        memory.pid = os.getpid()
+        with tempfile.TemporaryFile() as memory._mem:
+            write = os.pwrite
+            with patch.object(os, "pwrite", side_effect=lambda fd, data, at: write(fd, data[:1], at)):
+                memory.write(1, b"ABCD")
+            self.assertEqual(os.pread(memory._mem.fileno(), 5, 0), b"\0ABCD")
+            for failure in (0, OSError("device error")):
+                with patch.object(os, "pwrite", side_effect=[1, failure]), self.assertRaises(ProcessError):
+                    memory.write(1, b"ABCD")
+
+    def test_short_write_is_completed(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as folder, contextlib.ExitStack() as handles:
+            path = os.path.join(folder, "guest.mem")
+            with open(path, "wb") as f:
+                f.write(b"000000")
+            memory = FileMemory(path, mapped=False)
+            handles.callback(memory.close)
+            method = "pwrite" if hasattr(os, "pwrite") else "write"
+            write = getattr(os, method)
+
+            def one_byte(fd, data, *offset):
+                return write(fd, data[:1], *offset)
+
+            with patch.object(os, method, side_effect=one_byte):
+                memory.write(1, b"ABCD")
+            self.assertEqual(memory.read(0, 6), b"0ABCD0")
+            with patch.object(os, method, return_value=0), self.assertRaises(ProcessError):
+                memory.write(1, b"X")
 
 
 class FileMemoryTests(unittest.TestCase):
