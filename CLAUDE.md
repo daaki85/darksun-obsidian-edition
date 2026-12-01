@@ -92,6 +92,13 @@ for the user to delete by hand), where `<task>` is two to five lowercase words j
 saying what the work is (`claude/class-outfits`, `claude/opends-report`, `claude/gear-mark-roster`);
 check `git ls-remote origin` that it is free, else add `-2`. Commit and push there, and say the name in the first reply. If the user names a
 branch, or the work continues an existing branch, use that one.
+The **Branch cleanup** workflow (`.github/workflows/branch-cleanup.yml`, daily and after every push to
+`obsidian-edition`/`main`) deletes a branch once its pull request is merged, two days after one is
+closed unmerged, or three days after its tip is already in a base; it never touches a branch with an
+open pull request or one in its `KEEP_BRANCHES`. A branch with no pull request and commits of its
+own stays: open a pull request for work worth keeping, and keep review pictures and logs on the
+branch of the pull request they belong to, not on a branch of their own. Don't push to a branch
+after its pull request is merged: start a new one.
 
 **Shell.** Never `pkill -f` or `pgrep -f | kill` a pattern your own command line contains: it
 kills your shell. Kill by pid, in a command of its own. Long runs go in the background with a

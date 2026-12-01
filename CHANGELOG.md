@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev.** A **Branch cleanup** workflow deletes stale branches every day and after every merge: a merged
+pull request's branch, a closed one's after two days, one already in `obsidian-edition` or `main` after
+three; never a branch with an open pull request, `main`, `obsidian-edition`, release branches or the held
+`claude/map-day-night` and `codex/light-items`. Run by hand it is a dry run unless told otherwise.
+GitHub's own auto-delete covers merged pull requests only; cloud sessions can't delete branches.
+
 ## Pull request #531
 
 Codex's follow-up audit of upgrades, save recovery and the manual (ten findings, all taken).
