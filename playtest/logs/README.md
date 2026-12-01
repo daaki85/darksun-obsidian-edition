@@ -449,3 +449,4 @@ schedules and diffs a log made or used.
 | [2026-11-30](2026-11-30-human-roster-inventory.md) | All 16 repainted humans on the inventory parchment in both games, with full DOSBox screenshots for every class |
 | [2026-11-30](2026-11-30-talk-faces.md) | Talk faces at Shattered Lands' size: ten painted, sent back, Kael repainted from her own face and the only one enabled, in DOSBox |
 | [2026-11-30](2026-11-30-portrait-touchups.md) | Wake of the Ravager portrait review, all 178 stock PORTs beside their shrink and feature touch-up |
+| [2026-12-01](2026-12-01-champions-dwarf.md) | The champions' bout with seven: the dwarf (Krikor's figure, level 7, STR 19, DEX 18, metal great axe, bone scale), the half-giant's metal great sword, the Tohr-kreen's chatkcha, in DOSBox |
