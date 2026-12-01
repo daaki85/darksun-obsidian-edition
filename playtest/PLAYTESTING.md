@@ -834,7 +834,7 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   person's body, not the legs (a red ring: nothing there), and not at y about 157: the release then
   lands on the result window's Continue and answers it unseen. The pick pointer stops the map, so a
   check for anything drawn over it wants the pointer moved off and a grab (`pp_armed` reads 2 until
-  the pointer's first drawing, then 1: logs/2026-12-01-pick-pointer-trace.md).
+  the pointer's first drawing, then 1: logs/2026-12-01-pick-pointer-trace.md). While a pick is ready the pointer over someone is a purse in a box (ICON 6011, the sequel's 19123); the red ring over nobody ([log](logs/2026-12-01-purse-pointer.md)).
 - **A talk menu's paging** (logs/2026-11-29-enhanced-bug-fixes.md): DS:1F0Bh is how far the menu is paged
   down (the sequel's 044Ch; its menu's first line 6321h). Kurzak's talk paged down once reads 1; with the
   Loader's `menu_page` a new talk opens at 0 (the game alone kept the old page).

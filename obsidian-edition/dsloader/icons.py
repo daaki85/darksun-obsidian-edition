@@ -1246,6 +1246,39 @@ def rav_pick_icon(earth: Rows) -> Rows:
     return out
 
 
+# The pick pointer (DSCLOG's PP_POINTER, DSCLOG2's): while a pick is armed, the pointer over a person is the
+# game's boxed face (ICON 6007; the sequel's 19107, Shattered Lands' own there unless its interface is off)
+# with a purse in the face's window, ICON 6011 (the sequel's 19123), the number after each game's last pointer.
+# The colours are ones every region's palette has as the interface's does: Shattered Lands' as they are, the
+# sequel's the nearest of its stable ones (ravitems.stable_colours: 2026-12-01).
+LOOK_POINTER, PICK_POINTER, RAV_LOOK_POINTER, RAV_PICK_POINTER = 6007, 6011, 19107, 19123
+POINTER_WINDOW = (2, 3)  # (the face's window's top left in the frame: 10 by 10)
+PURSE_POINTER = (  # (on the window's grey: the tie, the bag, a gold coin)
+    "..........",
+    "...D..D...",
+    "....DD....",
+    "...DBBD...",
+    "..DBHBBD..",
+    ".DBHBCCBD.",
+    ".DBBBccBD.",
+    ".DBBBBBBD.",
+    "..DBBBBD..",
+    "...DDDD...",
+)
+PURSE_POINTER_COLOURS = {".": 0xD6, "D": 0x81, "B": 0x8A, "H": 0x8C, "C": 0x2D, "c": 0x41}
+RAV_PURSE_POINTER_COLOURS = {".": 0xF5, "D": 0xDF, "B": 0xC6, "H": 0xC4, "C": 0x64, "c": 0xCD}
+
+
+def pick_pointer(look: Rows, colours: Dict[str, int]) -> Rows:
+    """The pick pointer from the boxed face's rows (LOOK_POINTER's): its window the purse's (COLOURS)."""
+    out = [list(row) for row in look]
+    left, top = POINTER_WINDOW
+    for y, line in enumerate(PURSE_POINTER):
+        for x, key in enumerate(line):
+            out[top + y][left + x] = colours[key]
+    return out
+
+
 def arrow_spell_icon(touch: Rows, dark: int, light: int, fills: Tuple[int, int]) -> Rows:
     """An arrows button's icon from its touch spell's: the hand (DARK, LIGHT) off, the arrow on."""
     return glyph_icon(untiled(touch, {dark, light}, fills), set(), 0, ARROW_GLYPH, 2, dark, light)
@@ -1323,7 +1356,7 @@ def sequel_chunks(folder: str, chunks: gff.Chunks, added: gff.Chunks) -> gff.Chu
 def write_resources(source: str, dest: str) -> None:
     """The game's RESOURCE.GFF (SOURCE, only read) with the new spells' icons, the Pick Pockets
     button's, the descriptions of both and of the spell arrows (spelltexts.py), the save/load
-    window's PAGE 1 to PAGE 4 and QUICK buttons (savepages.py), the mod's sounds (sounds.py) and the creation
+    window's PAGE 1 to PAGE 4 and QUICK buttons, the pick pointer (pick_pointer) (savepages.py), the mod's sounds (sounds.py) and the creation
     screen's STORE and RECALL (rollstore.py), to DEST; the descriptions of the spells the manual's way
     (spelltexts.MANUAL_TEXTS), and Hold and Charm Person's saying they don't take on a large target
     (spelltexts.SIZE_TEXTS): their switches went after 2.18, always on."""
@@ -1337,6 +1370,7 @@ def write_resources(source: str, dest: str) -> None:
              ("ICON", SPOOK_ICON): encode(spook_icon(decode(chunks[("ICON", SCARE_ICON)]))),
              ("ICON", FRIENDS_ICON): encode(friends_icon(decode(chunks[("ICON", HOLD_ICON)]))),
              ("ICON", PICK_ICON): encode(pick_icon(decode(chunks[("ICON", TURN_EARTH_ICON)]))),
+             ("ICON", PICK_POINTER): encode(pick_pointer(decode(chunks[("ICON", LOOK_POINTER)]), PURSE_POINTER_COLOURS)),
              **{("ICON", icon): encode(arrow_spell_icon(decode(chunks[("ICON", 21000 + touch)]), *how))
                 for icon, (touch, *how) in ARROW_BUTTONS.items()}}
     from . import inventoryart

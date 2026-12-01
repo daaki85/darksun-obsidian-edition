@@ -20381,6 +20381,7 @@ CINE_STEP equ NS_IMAGE + 43     ; 92A28h: a scene's step, an event taken (CINE_S
 CINE_END  equ NS_IMAGE + 44     ; 56BBEh: the scenes' routine at its end (CINE_END)
 CINE_WAIT equ NS_IMAGE + 142    ; 927DFh: a scene's wait, a tick of it gone (CINE_WAIT)
 KREEN_RACE_SITE equ NS_IMAGE + 143 ; 6EEAEh: the equip test's thri-kreen rule, the Chitinward a kreen's alone (KREEN_RACE)
+PP_POINTER_SITE equ NS_IMAGE + 144 ; 1D757h: the map's pointer over someone, the purse while a pick is armed (PP_POINTER)
 MOUSE_SET equ NS_IMAGE + 45     ; 2A912h: the mouse given its ranges (MOUSE_SET)
 MOUSE_INIT equ NS_IMAGE + 46    ; 356F5h: the mouse driver reset, at the game's start (MOUSE_INIT)
 SPREAD_SITE equ NS_IMAGE + 48   ; 692CEh: a game loaded, the party in one figure (SPREAD_LOAD)
@@ -20601,6 +20602,7 @@ site_tab:
         site PSP_HOVER_SITE, psp_hover
         site CINE_WAIT, cine_wait
         site KREEN_RACE_SITE, kreen_race
+        site PP_POINTER_SITE, pp_pointer
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
@@ -22038,6 +22040,17 @@ pp_info:
         je .ret
         movzx ax, byte [cs:tu_info]
         add ax, PP_ICON - TU_INFO_PICK
+.ret:   iret
+
+; PP_POINTER: (1D757h, the map's pointer for talking over someone: "mov si,1777h", the boxed face,
+; ICON 6007) while a pick is armed (PP_ARMED), the face with a purse in its window instead, ICON
+; 6011 (the Loader's: icons.pick_pointer).
+PP_POINTER_ICON equ 6011
+pp_pointer:
+        mov si, 0x1777             ; (the replaced instruction)
+        cmp byte [cs:pp_armed], 0
+        je .ret
+        mov si, PP_POINTER_ICON
 .ret:   iret
 
 pp_lit:

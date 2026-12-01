@@ -1388,7 +1388,7 @@ silently and its Gloves +3, held in a hand, 10 to climbing walls.
 #### Picking pockets
 
 A thief's **Pick Pockets** button (a purse, where a priest's Turn Undead is on the USE screen), then
-a click on anyone in sight, not in a fight: made, one small thing goes into its backpack (or coins,
+a click on anyone in sight, not in a fight (over someone the pointer shows a purse while the pick is ready): made, one small thing goes into its backpack (or coins,
 the last try); failed, a move silently roll to slip away, else caught. The game has one pocket to
 pick, in the Trustee's talk. Three weapons some people carry are worth 200 XP each to lift.
 

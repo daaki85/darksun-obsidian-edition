@@ -276,6 +276,7 @@ AOO_TEST_SITE, AOO_POST_SITE, AOO_ROUND_SITE, AOO_SWING_SITE, AOO_SHOT_SITE = ra
 FORMATION_SITE, FORMATION_IN_SITE, FORMATION_OUT_SITE = NS_IMAGE + 138, NS_IMAGE + 139, NS_IMAGE + 140
 PSP_HOVER_SITE = NS_IMAGE + 141  # (the USE screen's line under the pointer, a power's PSP: DSCLOG's PSP_HOVER)
 KREEN_RACE_SITE = NS_IMAGE + 143  # (the equip test's thri-kreen rule: the Chitinward a kreen's alone, DSCLOG's KREEN_RACE)
+PP_POINTER_SITE = NS_IMAGE + 144  # (the map's pointer over someone, the purse while a pick is armed: DSCLOG's PP_POINTER)
 
 
 def _site(number: int, length: int) -> bytes:
@@ -1514,6 +1515,7 @@ PATCHES = (
     # spender's "cmp byte [54FBh],0FFh") makes it 1 when shots were taken (DS:942Ch). The sequel has the
     # same code, and a recast there too (ravager.py's "ms_setup")
     Patch("ms_spend", 0x720F7, bytes.fromhex("803efb54ff"), _site(MS_SPEND_SITE, 5)),
+    Patch("pp_pointer", 0x1D757, bytes.fromhex("be7717"), _site(PP_POINTER_SITE, 3)),
 )
 
 
