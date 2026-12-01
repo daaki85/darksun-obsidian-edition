@@ -1818,6 +1818,7 @@ class DiceLog:
         from . import launch
         if self._quick_dir is None:
             self._quick_dir = launch.find_game_dir(self.game_dir) or ""
+            self.quicksave.overlay = launch.overlay_mounted(launch.load_settings())
         out = self.quicksave.tick(self.game, self.tsr_hdr, self._quick_dir, loading, now)
         word, self.quicksave.label = self.quicksave.label, None
         if word:
@@ -4310,6 +4311,13 @@ class DiceLog:
         head = f"  {by} on {who}'s {name}"
         if not roll:
             return [f"{head}: no magical power, destroyed without a roll (the game's rule) -> CORRODED"]
+        if armour and save and save.own is not None:
+            # (the helper records the low byte of the number needed: the sequel's power is a word, and
+            # Free Action's 176 needs 10 - 176 = -166, recorded as 90 (#526); the full number is the one
+            # of the item's own whose low byte that is)
+            full = save.own if not g.rules & game.RULE_ITEM_SAVES else min(save.own, save.adnd)
+            if full & 0xFF == needed & 0xFF:
+                needed = full
         corroded = roll < needed
         why = ""
         if save:

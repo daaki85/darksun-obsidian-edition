@@ -13,6 +13,7 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from unittest.mock import patch
 from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -245,6 +246,9 @@ class ReadingTests(unittest.TestCase):
             self.assertIsNone(quests.load_snapshot(path))
             reading = state(26, 528, numbers={96: 2})
             self.assertTrue(quests.save_snapshot(path, 17, reading))
+            self.assertEqual(quests.load_snapshot(path), (17, reading))
+            with patch.object(gff, "replace_retried", side_effect=OSError("disk failure")):
+                self.assertFalse(quests.save_snapshot(path, 0, state(26)))
             self.assertEqual(quests.load_snapshot(path), (17, reading))
             self.assertTrue(quests.save_snapshot(path, 0, state(26)))
             head, read = quests.load_snapshot(path)

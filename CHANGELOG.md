@@ -59,6 +59,29 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+## Pull request #529
+
+Codex's repository audit of 2.20.1 ([its report](reports/repository-audit-2026-12-01.md)) and five of its issues.
+
+**Fixed: a Wake of the Ravager save put back in a slot went where the game doesn't look**, when the game folder had
+a `cloud_saves` folder: the sequel's DOSBox mounts the game folder alone, so the restore, the named copies and the
+quick saves' slot now use it too; and so does Shattered Lands on Dark Sun Recompiled, whose C: is the game folder
+(DOSBox and DOSBox-X keep `cloud_saves` over it). Save files named in lower case are found in both games (Linux).
+
+**Fixed: the Loader's figures for the sequel as its helper makes them**: the party tab's unarmed THAC0 counts Erdlu
+Claw (#527); "Saves now" counts Life Drained, Heat Exhaustion and effect 88 (#523); a ranger's caster level takes
+the Seeker's and Justifier's kit and the XP cap's most (#525); the acid log tells Free Action armour safe, as the
+game keeps it, not CORRODED (#526). In Shattered Lands the gladiator's armour bonus shown counts the Chitinward
+as the game does (#528).
+
+**Fixed (the Loader's own):** a Linux memory write that went only partly through is finished; a quest snapshot
+that fails to write keeps the last one; a start-copy cache entry with no stamp is rebuilt.
+
+**Docs:** the upgrade checklist names `Named saves (Wake of the Ravager)`; the notes no longer say the games' files
+are never changed (the roster's sound level, and the sequel's saves converted in place with backups); the
+champions' bout needs Scar killed in the arena; the sequel's forty manual slots. **Playtest kit:** the start
+scripts stop only the DOSBox and dice log they started.
+
 ## Pull request #522
 
 **Fixed: a damaged settings.json kept for mending** (closes #521; Codex's regression tests), both games: when the

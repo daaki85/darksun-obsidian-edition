@@ -682,6 +682,7 @@ Copy these files and folders from the old Loader folder if present.
 - `settings.json` keeps your options.
 - **Named saves** keeps the named copies of manual saves and the `Replaced -` copies from
   restores. A restore copy can be the only remaining copy of a save.
+- **Named saves (Wake of the Ravager)** keeps the sequel's named and replaced saves.
 - **Journal** keeps your journal history and the last quest reading. Each game save
   contains a reference to its journal history here.
 
@@ -689,7 +690,7 @@ Your game saves and characters stay in the game folder or its `cloud_saves` fold
 If you installed [Dark Sun Recompiled](#dark-sun-recompiled) inside the old Loader folder,
 move it into the new folder or into a `darksun-recompiled...` folder beside it.
 Before deleting the old Loader folder, open a known save from the new Loader and
-check that its journal history appears.
+check that its journal history appears. Open each game's named-save folder and confirm that your backups are there.
 
 ## Compatibility with older saves
 
@@ -710,15 +711,13 @@ turn them back.
 Delete the Loader's folder. If you played Wake of the Ravager from the Loader, **first convert its
 saves back** (it needs the Loader: [your sequel saves are
 converted](RAVAGER.md#your-sequel-saves-are-converted)), or they won't load in the sequel by itself.
-**What the mod changes on your computer:** Shattered Lands' own files never;
-the Loader runs a patched copy of the game from its own folder, and writes only there, but for your
-saves and characters:
+**What the mod changes on your computer:** the Loader patches copies of program and data files. Its changes in the game folders include roster sound preferences and the sequel save conversion described above.
 
 | File or folder | What it holds |
 |---|---|
 | `settings.json` | your options, and what the Loader remembers (who has had their pockets picked, speakers' names); if it is ever damaged, it is kept as `settings.json.bad` and the defaults used |
 | `crash-logs` | crash, freeze and item reports |
-| `Named saves` | a copy of each save under the name you gave it, made while the Loader's window is open: one a slot, replaced when the game saves over that slot (not a backup history), and the `Replaced -` copies a restore keeps |
+| `Named saves` and `Named saves (Wake of the Ravager)` | a copy of each save under the name you gave it, made while the Loader's window is open: one a slot, replaced when the game saves over that slot (not a backup history), and the `Replaced -` copies a restore keeps |
 | `Journal` | the journal: everything said and every reward, for every game played, and the quests as last read from the game ([the Journal tab](#the-journal-tab)) |
 | `dosbox_dicelog.conf` | DOSBox's settings for the game the Loader starts, written at each start |
 | `dosbox-x` | [DOSBox-X](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x): on Windows the program itself (`dosbox-x.exe`, with its licence `COPYING.txt` and `SOURCE.txt`, where its source is); with it as the engine, its settings for the game (`obsidian.conf`), what it printed (`dosbox-x.log`) and anything it writes itself; and, while the game runs, a 32 MB file `obsidian-edition-....mem` in `/dev/shm` or the temp folder, removed when the game ends |

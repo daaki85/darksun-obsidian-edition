@@ -134,7 +134,7 @@ switch is on and the Loader is there, F5 is the quick save, not the sequel's own
 and off: F4 and the game's menu still have the music, and the menu the sound effects); with the switch off
 or without the Loader, F5 is the game's again.
 
-[Saves under their names](FEATURES.md#saves-under-their-names) work for the sequel too: its ten manual slots
+[Saves under their names](FEATURES.md#saves-under-their-names) work for the sequel too: its forty manual slots on four pages of ten
 are copied into **Named saves (Wake of the Ravager)** (`Page 1 slot 02 - In Tyr.SAV`), the **Wake of the
 Ravager's** button opens that folder, and a sequel's save put back into a slot is made the Loader's (the
 bigger character sheets) as it goes in (a game already running lists it from its next start).

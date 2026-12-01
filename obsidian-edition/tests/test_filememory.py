@@ -30,7 +30,22 @@ def guest_ram() -> bytearray:
 
 
 class UnmappedWriteTests(unittest.TestCase):
-    def test_short_write_is_completed_or_reported(self):
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux positional writer")
+    def test_process_writer_handles_partial_progress(self):
+        from unittest.mock import patch
+
+        memory = process.ProcessMemory.__new__(process.ProcessMemory)
+        memory.pid = os.getpid()
+        with tempfile.TemporaryFile() as memory._mem:
+            write = os.pwrite
+            with patch.object(os, "pwrite", side_effect=lambda fd, data, at: write(fd, data[:1], at)):
+                memory.write(1, b"ABCD")
+            self.assertEqual(os.pread(memory._mem.fileno(), 5, 0), b"\0ABCD")
+            for failure in (0, OSError("device error")):
+                with patch.object(os, "pwrite", side_effect=[1, failure]), self.assertRaises(ProcessError):
+                    memory.write(1, b"ABCD")
+
+    def test_short_write_is_completed(self):
         from unittest.mock import patch
 
         with tempfile.TemporaryDirectory() as folder, contextlib.ExitStack() as handles:
@@ -46,11 +61,10 @@ class UnmappedWriteTests(unittest.TestCase):
                 return write(fd, data[:1], *offset)
 
             with patch.object(os, method, side_effect=one_byte):
-                try:
-                    memory.write(1, b"ABCD")
-                except ProcessError:
-                    return  # The caller can recover from an explicitly reported failure.
+                memory.write(1, b"ABCD")
             self.assertEqual(memory.read(0, 6), b"0ABCD0")
+            with patch.object(os, method, return_value=0), self.assertRaises(ProcessError):
+                memory.write(1, b"X")
 
 
 class FileMemoryTests(unittest.TestCase):
