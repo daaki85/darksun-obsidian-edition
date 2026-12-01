@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev: both helpers (a memory pass).** 33 short routines of DSCLOG and 31 of DSCLOG2 now run from the helpers'
+tails, unchanged but for `cs:` read as `gs:`, behind stubs of the same names (DSCLOG's `TAIL_GO`, DSCLOG2's
+`TAIL_CALL`): Shattered Lands' segment has 1,504 bytes free (1,248 past the margin; it had 0), the sequel's
+4,208 (2,160 past; it had 672), for 20 and 35 paragraphs more upper memory. Nothing a player sees changes.
+DSCLOG2's USE screen buffers moved to the tail's start so the emulator tests' return spot stays in a buffer.
+The routines and the rules for choosing them: DEVELOPMENT-INTERNALS' "The limits".
+
 **Fixed: the party's outfits in the new game's opening.** Gerakis stood at the arena gate in the stock
 half-giant figure through the opening (the announcer's messages and the show fight) and changed only at "Step
 forward", in DOSBox and on Dark Sun Recompiled alike. Shattered Lands' Loader waited three seconds after a game

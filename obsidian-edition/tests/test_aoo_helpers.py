@@ -21,7 +21,10 @@ class OpportunityTests(unittest.TestCase):
         cpu = Uc(UC_ARCH_X86, UC_MODE_16)
         cpu.mem_map(0, 0x100000)
         image = 0x10000
-        cpu.mem_write(image, exe[16 * struct.unpack_from("<H", exe, 8)[0]:])
+        body = bytearray(exe[16 * struct.unpack_from("<H", exe, 8)[0]:])
+        if asm == "dsclog.asm":  # (TAIL_SEG, as DSCLOG's install sets it: AOO_SQUARE runs from the tail, TAIL_GO)
+            body[1834:1836] = struct.pack("<H", image // 16 + struct.unpack_from("<H", body, 1836)[0])
+        cpu.mem_write(image, bytes(body))
         cpu.mem_write(image + symbols["mn_rec"], b"\xc3")  # omit only publication to the dice log
         segment = image // 16 + symbols.get("TAIL_PARAS", 0) if asm == "dsclog2.asm" else image // 16
         cpu.mem_write(ds * 16 + records_ptr, struct.pack("<HH", 0, 0x8000))
