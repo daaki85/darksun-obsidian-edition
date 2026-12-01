@@ -11960,7 +11960,8 @@ thief_heavy:
         ret
 ; ARMOUR_WORN: carry set if creature DX (DS the game's) wears armour, a helm too: an item of a type
 ; marked armour (+0Bh 80h), not a shield, on its arms, legs, head or chest, in any of its item lists
-; (as MELEE_IN reads them); with AW_HEAVY only armour that isn't light (not leather, and of a material).
+; (as MELEE_IN reads them), or a piece of the Chitinward (KREEN_DX: its arm piece is no bracers here, as in
+; SL's DSCLOG, #528); with AW_HEAVY only armour that isn't light (not leather, and of a material).
 ; All registers kept.
 armour_worn:
         pusha
@@ -11999,7 +12000,15 @@ armour_worn:
         je .slot
         cmp al, CHEST_SLOT
         jne .item
-.slot:  imul bx, [es:bx + ITEM_TYPE], CU_TYPE_SIZE
+.slot:  push dx
+        mov dx, [es:bx + ITEM_TYPE]
+        call kreen_dx                   ; (the Chitinward: armour, its arm piece too, as SL's DSCLOG has it, #528)
+        pop dx
+        jnc .type
+        cmp byte [cs:aw_heavy], 0       ; (light: of no material)
+        je .yes
+        jmp .item
+.type:  imul bx, [es:bx + ITEM_TYPE], CU_TYPE_SIZE
         les di, [ITEM_TYPES_PTR]
         add bx, di
         call armour_type
