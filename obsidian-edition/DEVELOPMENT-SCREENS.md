@@ -1350,7 +1350,8 @@ leader's square instead, to walk up and stop where its way ends. A creature stan
 (Reyhan in the Roost at (1728, 1394)) gives 40h only to the square its feet are in, so a member could rest on
 the squares beside it, drawn into it. `FORMATION_IN` (site `NS_IMAGE+139`, over the `mov di,[bp+6]`) gives
 40h to every square whose middle is under 16 pixels from the feet of a creature within 8 squares of the leader
-(a thing 4 and on, drawn, not hidden or mid-step, its draw entry's flag 4; never the leader's own square),
+(a thing 4 and on, drawn, not hidden or mid-step, its draw entry's flag 4, its kind in the things' table not 1,
+an object's; never the leader's own square),
 noting each; `FORMATION_OUT` (`NS_IMAGE+140`, over the loop's end, run once its last thing is done) takes them
 off again, so nothing else (a creature's own walk, a fight, a save) sees them. `FORMATION_SITE`
 (`NS_IMAGE+138`, over `mov word [1F8h],1` once a member's goal is chosen, 20C8Ch) gives a member the game
@@ -1359,7 +1360,12 @@ sends to the leader's square the square round the leader nearest it that is free
 to and fro. The routines are `shared_routines.inc`'s SHARED_formation_marks. In Wake of the Ravager the same
 routine: `formation_in` 23F82h, `formation_out` 245A9h, `formation_room` over `mov byte [442h],1` at 24557h,
 DSCLOG2 sites 105 to 107 (the tail's); its things at `DS:67BBh`, 25h bytes each, the tiles' pointer `DS:538h`.
-A leader the player walks onto someone's feet still stands there: only the members' squares are chosen.
+A leader the player walks onto someone's feet still stands there: only the members' squares are chosen. The
+kind (`FR_KINDS`: the things' table, kind and index, 3 bytes a thing, SL `3972h:0C36h`, the sequel's
+`3F49h:0C33h`, both in the goals' segment) keeps doors out: a door's leaves and posts are objects (kind 1) drawn
+like figures and standing where squares meet, and marked they shut the open doorway to the members, so only the
+leader went through (the pens' fire-room door, the arena's bone gates, the Roost's north door; 2026-12-01).
+Creatures are kind 2, the pens' gladiators (scenery figures) 0, the sequel's Reyhan 5: all still counted.
 
 ## The view in fights
 
