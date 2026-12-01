@@ -315,6 +315,26 @@ class LoaderTests(unittest.TestCase):
         nt.update(gd, HDR, True, 1, 10.2)
         self.assertGreater(len(gd.guest.writes), n)
 
+    def test_ravager_humbleton_cave_and_forest_at_midnight(self):
+        # The cave entrance in Humbleton moves the party within region 1.
+        # Both squares are documented in playtest/RESEARCH-RAVAGER.md.
+        from dsloader import ravlog
+
+        if ravlog.apply_layout():
+            self.addCleanup(ravlog.restore_layout)
+        guest = Memory()
+        gd = ravlog.RavGameData(guest, 0x2000)
+        base = gd.ds * 16
+        guest.write(base + ravlog.ADDRESSES["REGION"], struct.pack("<H", 1))
+        guest.write(base + ravlog.ADDRESSES["GAME_TIME_SCALE"], bytes([1]))
+        guest.write(base + ravlog.ADDRESSES["GAME_TIME_PTR"], struct.pack("<HH", 0, 0x4000))
+        guest.write(0x40000, struct.pack("<i", MIDNIGHT))
+        tint = nighttint.NightTint(open_sky=frozenset())
+        for x, y, outdoors in ((73, 86, True), (20, 20, False)):
+            with self.subTest(square=(x, y)):
+                guest.write(base + ravlog.RAV_POSITIONS, struct.pack("<HH", x * 16, y * 16))
+                self.assertEqual(tint.wanted(gd, True) is not None, outdoors)
+
     def test_the_sequel_s_offsets_colours_and_redraw_word(self):
         """Wake of the Ravager (ravlog._night_pass): NIGHT_ON's offset at the header's +2138, its own 0-31
         kept, the pens' region not special, the view drawn again by +1922 (DSCLOG2's VIEW_REDRAW)."""
