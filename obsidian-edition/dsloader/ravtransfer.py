@@ -801,6 +801,8 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
     with open(path, "rb") as f:
         data = f.read()
     current = read_gff(data)  # (a roster the game can read, before anything is written)
+    kept_backup(path, data)  # (first: a backup that can't be read stops the transfer before the items' file is
+    #   written, with_added)
     place_of = years = None
     failed: List[Tuple[int, str]] = []
     if sl_dir and dos_dir:
@@ -810,7 +812,6 @@ def take_party(save_path: str, folder: str, sl_dir: Optional[str] = None,
         if months:
             years = gap_years(party_names(save), months, rng or random.Random())
     new, moved = roster(save, sequel, place_of, years)
-    kept_backup(path, data)
     write_atomic(path, icons.with_chunks(data, new))
     return moved, failed
 

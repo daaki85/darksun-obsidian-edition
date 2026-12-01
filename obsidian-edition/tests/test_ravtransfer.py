@@ -438,6 +438,27 @@ class SafetyTests(unittest.TestCase):
             self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read(), roster)
             self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF.BAK"), "rb").read(), first[:16])
 
+    def test_a_broken_backup_leaves_the_items_file_alone(self):
+        """The backup is checked before the items of earlier transfers are written (with_added): a
+        transfer it stops leaves RAVITEMS.GFF as it was, or not there (Codex's review of #531)."""
+        from unittest import mock
+        from dsloader import ravitems
+        for kept in (None, _gff({("OJFF", 21010): b"x"})):
+            with tempfile.TemporaryDirectory() as d:
+                save, roster = self.folder(d, b"broken")
+                dos = os.path.join(d, "dos")
+                os.makedirs(dos)
+                items = os.path.join(dos, ravitems.ADDED_FILE)
+                if kept is not None:
+                    with open(items, "wb") as f:
+                        f.write(kept)
+                with mock.patch.object(rt, "with_added", side_effect=AssertionError("written")), \
+                        mock.patch.object(rt, "load_sequel", return_value=made_sequel()):
+                    with self.assertRaisesRegex(gff.GffError, "copy of the roster"):
+                        rt.take_party(save, d, d, dos)
+                self.assertEqual(open(items, "rb").read() if os.path.exists(items) else None, kept)
+                self.assertEqual(open(os.path.join(d, "CHARSAVE.GFF"), "rb").read(), roster)
+
     def test_earlier_transfers_items_unreadable(self):
         """No file: nothing kept yet. One that can't be read or isn't whole: {} for a start, but a
         transfer (strict) stops, naming it, so the items of the earlier transfers aren't written over."""
