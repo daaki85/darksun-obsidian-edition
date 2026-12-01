@@ -320,6 +320,8 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   frame cut down round them: each small pixel the average colour of the big pixels it covers, put back
   to the nearest colour the face itself uses, so it is smooth shading as in Shattered Lands' faces, not
   the big picture's dithering left as speckle ([the faces side by side](docs/ravager-portrait-resample.png)).
+  Then each of the 176 character faces has a few pixels touched up by hand around the eyes, nose and mouth
+  (3 to 11 a face, bundled with the Loader), so the features read at that size.
   ![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/ravager-small-portraits.png)
   With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (taken from the
   player's Shattered Lands with its interface; the sequel's grey wash without it), and the shop's

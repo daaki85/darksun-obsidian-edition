@@ -80,6 +80,11 @@ saved +2 records are repointed when loaded. [Played in both games](playtest/logs
 **Changed, then undone: Kael's talk face** (#490, reverted by #500): a painted 32x32 face for Kael in the sequel;
 Daaki preferred the Loader's shrink, so every sequel talk face is the shrink again.
 
+**Changed: the sequel's talk faces touched up** (#502, Codex's `codex/sequel-talk-faces`): the Loader bundles
+Daaki's accepted touch-ups (option B) of all 176 character PORTs, the shrink with 3 to 11 feature pixels changed
+(eyes, nose shadow, mouth); PORTs 165 and 178 (a triangle, an emblem) keep the shrink, 68 and 116 lose their cycled
+colour 1. [The review](playtest/logs/2026-11-30-portrait-touchups.md).
+
 **Changed: the human portraits repainted** (#495). The human man's and woman's inventory and creation paintings, all
 eight classes, are whole new figures in the style of the other races' (Codex's roster, branch
 `codex/human-whole-figure-roster`), faces and hair too: the first fittings were outfits drawn over the stock
