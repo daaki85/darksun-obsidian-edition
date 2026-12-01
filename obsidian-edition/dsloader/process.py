@@ -372,12 +372,18 @@ def _pread(fd: int, size: int, addr: int) -> bytes:
 
 
 def _pwrite(fd: int, data: bytes, addr: int) -> None:
-    """os.pwrite where there is one; else a seek and a write."""
-    if hasattr(os, "pwrite"):
-        os.pwrite(fd, data, addr)
-        return
-    os.lseek(fd, addr, os.SEEK_SET)
-    os.write(fd, data)
+    """os.pwrite where there is one, else a seek and a write; again for what is left until all of DATA is
+    written (a call may write only part of it, #513), an OSError if one writes nothing."""
+    view = memoryview(data)
+    while view:
+        if hasattr(os, "pwrite"):
+            done = os.pwrite(fd, view, addr)
+        else:
+            os.lseek(fd, addr, os.SEEK_SET)
+            done = os.write(fd, view)
+        if done <= 0:
+            raise OSError(f"the write at {addr:#x} wrote nothing")
+        view, addr = view[done:], addr + done
 
 
 class FileMemory:
