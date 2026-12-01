@@ -5,7 +5,7 @@ own code, as the game shows them: `python -m dsloader.docoutfits SL_FOLDER [WOTR
   facing the viewer (frame 0 of the walking picture, sprites.Pictures.build with no gear), on a sand floor.
 - `portraits-RACE.png` (the elves' and half-elves' in three, `-1`, `-2` and `-3`, by the number of classes):
   every inventory painting of the race (inventoryart.chunks), on the inventory's parchment.
-- `cilla.png`: Cilla's painting (the elf woman's Druid/Preserver/Thief) and her figure on the map, bare.
+- `cilla.png`: Cilla's painting (the elf woman's Druid/Preserver/Thief) and her matching figure on the map.
 - `thri-kreen.png`: its picture in the game, its one painting for every build, and its map figure.
 - `human-walk.gif`: both humans walking towards the viewer in the eight outfits (frames 3-6).
 - With WOTR_FOLDER, `ravager-portraits-human.png` and `ravager-map-human.png`: the humans' paintings and
@@ -42,7 +42,7 @@ RACES = (("human", 300, 301, None), ("dwarf", 302, 303, classoutfits.DWARF_ROLES
          ("mul", 312, None, classoutfits.MUL_ROLES))
 SPLIT = ("elf", "half-elf")  # (their paintings in three pictures, by the number of classes)
 THRI_KREEN = 313
-CILLA = (305, (2, 5, 8))  # (the ready-made party's elf: the elf woman, Druid/Preserver/Thief, a painting of her own)
+CILLA = (305, classoutfits.CILLA_CLASSES)  # the ready-made party's elf woman
 WALK = (3, 4, 5, 6)  # (the walking picture's frames: walking towards the viewer)
 
 Colour = Tuple[int, int, int]
@@ -185,7 +185,7 @@ def write(sl_dir: str, wotr_dir: Optional[str] = None, out_dir: str = OUT) -> Li
             save(draw.grid([c[:2] for c in group], PARCHMENT, DARK_LABEL), name)
 
     her, classes = CILLA
-    save(draw.grid([(painting(her - 300, classes), ["Inventory"]), (figure(her, None), ["On the map"])],
+    save(draw.grid([(painting(her - 300, classes), ["Inventory"]), (figure(her, classoutfits.CILLA_ROLE), ["On the map"])],
                    PARCHMENT, DARK_LABEL), "cilla.png")
 
     stock = draw.image(art.decode_frame(resources[("BMP ", art.FIGURE_FIRST + THRI_KREEN - 300)])[2])

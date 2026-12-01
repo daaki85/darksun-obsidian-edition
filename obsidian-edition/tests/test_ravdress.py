@@ -240,7 +240,9 @@ class FilesTests(unittest.TestCase):
                 self.assertIn((kind, n), chunks)
             self.assertGreater(room[("BMP ", n)], 0)
         small = [k for k in chunks if k[0] == "BMP " and ravdress.SMALL_BASE <= k[1] < ravdress.SPARE_BASE]
-        self.assertEqual(len(small), 290)  # (every outfit: 13 figures' class combinations)
+        self.assertEqual(len(small), 291)
+        cilla = ravdress.SMALL_BASE + (5 << 8) + 0x92  # elf woman, Druid/Preserver/Thief
+        self.assertIn(("BMP ", cilla), chunks)
         for spare in ravdress.SPARES:  # (each place's spare: room for any figure's dressed pictures and script)
             for kind in ("BMP ", "CBMP", "SCMD"):
                 self.assertIn((kind, spare), chunks)
