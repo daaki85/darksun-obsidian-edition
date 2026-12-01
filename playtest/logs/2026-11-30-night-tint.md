@@ -34,7 +34,13 @@ palette has no dark blue-reds, so a red's nearest stays a dark red.
 Also found: the wall tops' colours 249-255 stayed in day colours; only 0-15 and 240-248 cycle, so every
 other colour is now tinted.
 
-Still to check: a fight's boxes, a rest at night (the clock moves 8 hours, the view redraws), fire and
-lightning spells, the Loader driving the light in an area under the open sky, and the pass's speed.
+## Two rests at the fire ring (save `pens-fire-count4`, 2026-12-01)
+
+With `nighttint.START` (the clock's 0 is 08:00 to the light, the user's choice), the fire room at clock 1,460 s
+(08:24 to the light) in day colours; a rest at the ring with the look pointer (restalarm.sh's click):
+clock 30,279 s, 16:24, a touch warmer; a second rest: 59,079 s, 00:24, the room blue. Each time the
+Loader redrew the view on its own as the rest ended ([picture](../reviews/night-tint/two-rests.png)).
+
+Still to check: fire and lightning spells, and the pass's speed.
 
 Water: nothing new (the pens' water is in ROUTE.md already).
