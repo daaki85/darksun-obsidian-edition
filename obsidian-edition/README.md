@@ -299,11 +299,12 @@ commands are typed the same way.)
 It reads the game's data from the GOG folder and the mod's `dos` folder, and keeps what it builds
 (`build\ds1o` and the like: the memory images and the translated code) next to itself; DOSBox's own settings (the window's size, full screen, the speed)
 don't apply to it. Double-clicked on its own, in or beside this folder, its picker's buttons marked
-OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader play`, with no window
-of its own, naming the program with `--recompiled`: that start is the program's whatever engine is
-chosen on the Options tab; a Loader window opened that way has the tab's engine choices greyed, with a line
-saying its games, both of them, start on Dark Sun Recompiled), so kits, the rules, the outfits and shadows on the map, the dust and
-the middle button's scrolling are all on, as through **Play**. Started without the Loader the
+OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader launch`, naming the
+program with `--recompiled`: that start is the program's whatever engine is chosen on the Options tab):
+the game starts and the Loader's window opens beside it, with the dice log, and the Options tab's engine
+choices greyed, with a line saying its games, both of them, start on Dark Sun Recompiled. So kits, the rules, the outfits and shadows on the map, the dust and
+the middle button's scrolling are all on, as through **Play** (Dark Sun Recompiled after its 0.1.1 alpha; the
+0.1 alphas started the Loader with no window, as `dsloader play`). Started without the Loader the
 program would have only the mod's files.
 
 **Wake of the Ravager** runs on it too, with the mod, when the program has the sequel's mod built in
