@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the party's outfits in the new game's opening.** Gerakis stood at the arena gate in the stock
+half-giant figure through the opening (the announcer's messages and the show fight) and changed only at "Step
+forward", in DOSBox and on Dark Sun Recompiled alike. Shattered Lands' Loader waited three seconds after a game
+began or loaded before dressing the party, and the opening is drawn once and holds still behind its messages,
+so the outfit came after the only drawing of the gate. The party is now dressed the moment a game begins or
+loads, as the sequel's Loader already did.
+
 **Fixed: DSCLOG, DSCLOG2.** The party follows its leader through doors again, in both games (the user saw it on
 Dark Sun Recompiled at the slave pens' fire-room door and the arena's bone gates; DOSBox the same). Keeping members
 off a creature's feet (#414) counted a door's leaves and posts as creatures, since they stand where squares meet

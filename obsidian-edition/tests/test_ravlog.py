@@ -974,6 +974,14 @@ class PassStepTests(unittest.TestCase):
             self.assertFalse({dicelog.LOADED, dicelog.AFTER_CHECK} & set(phases[:check]))
             self.assertEqual(steps[-1].name, "flush")
 
+    def test_dressed_as_a_game_begins(self):
+        # (both games dress the party on every pass, a game just loaded or begun too: SL's waited
+        #  LOAD_SETTLE (LOADED), and the new game's opening, drawn once behind its messages, showed
+        #  Gerakis stock at the gate till "Step forward", in DOSBox and on Dark Sun Recompiled alike)
+        for steps in (dicelog.DiceLog.PASS, ravlog.RavDiceLog.PASS):
+            dress = next(s for s in steps if s.name == "dress")
+            self.assertEqual(dress.phase, dicelog.EACH)
+
 if __name__ == "__main__":
     unittest.main()
 
