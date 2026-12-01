@@ -150,13 +150,16 @@ The first wave is seven **champions** in place of the game's:
 | Defiler | a bone dagger, **Darts +1** (Wake of the Ravager's), and a scroll of Fogbolt, Spook or Reflected Image (chosen as the bout starts; of the game's own spells with the new spells off) | **Bracers of Defense** AC 6 (no armour to cancel them) |
 
 The Tohr-kreen, the halfling and the elf have DEX 22 (AC 5 better and +4 with missiles and to
-initiative, as AD&D's table has it). They fight with their weapons, the two archers shooting (the
+initiative, as AD&D's table has it). The dwarf, the seventh, wears the likeness of **Krikor**, the
+game's own dwarf: a 7th-level fighter with 35 hit points, STR 19 (+3 to hit, +7 damage) and DEX 18,
+in the bone scale and helm the half-giant and the mul wear, with the metal great axe the half-giant
+carried before it took up the metal great sword. They fight with their weapons, the two archers shooting (the
 halfling's staff sling, two-handed, sits in the missile slot as the game's slings do, so its sword
 and shield stay, and needs no ammunition; the Tohr-kreen's chatkcha sits there too, beside Kreenfang, thrown twice a round as every thri-kreen's; and the defiler's Darts +1, beside its dagger), and their armour counts on top of their kinds' AC, as the
 party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
 from the start too). What they carry is on their bodies afterwards; the Tohr-kreen falls as a dead
 Tohr-kreen of its own (as every thri-kreen now does), Kreenfang, the chatkcha and the Chitinward in it (and the elf's Fine Bow and
-the Chill Arrows it didn't shoot in the elf's, the defiler's Bracers of Defense in its: a party can
+the Chill Arrows it didn't shoot in the elf's, the defiler's Bracers of Defense in its, the dwarf's great axe and bone scale in his: a party can
 have them early, the arrows for a Spellarcher alone, the Chitinward, Shattered Lands' only set, for a
 thri-kreen alone). The bout comes once. A party that breaks out
 with Scar instead, or leaves the pens another way, doesn't meet them.
