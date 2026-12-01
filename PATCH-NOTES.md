@@ -134,7 +134,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 - **[New]** **Kalzith**, a defiler slave who scribes spell scrolls by night, with a face of his own ([Kalzith](https://daaki85.github.io/darksun-obsidian-edition/features.html#kalzith)).
 - **[New]** More of **Semyon**'s story, and Thornwall on the slave pens' weapon rack once he has told it ([Semyon](https://daaki85.github.io/darksun-obsidian-edition/features.html#semyon)).
 - **[New]** **Pehtucl's chest**, locked and trapped, holds a Cloak of Protection +1.
-- **[New]** A last arena bout: once Scar dies, six champions from a distant arena come to test the new king ([the champions' bout](https://daaki85.github.io/darksun-obsidian-edition/features.html#the-champions-bout)).
+- **[New]** A last arena bout: once Scar dies, seven champions from a distant arena come to test the new king ([the champions' bout](https://daaki85.github.io/darksun-obsidian-edition/features.html#the-champions-bout)).
 - **[New]** Legcrusher, sent for a party out by the fountain, finds the cells empty and attacks alone *(was his warning, as if they were in the cells)* ([Legcrusher](https://daaki85.github.io/darksun-obsidian-edition/people.html#legcrusher-at-the-fountain)).
 - **[New]** A use for the cooked vulture: share it with the pens' cook for a full rest and 100 XP each ([the vulture](https://daaki85.github.io/darksun-obsidian-edition/features.html#the-cooked-vulture)).
 - **[Fixed]** Every thri-kreen leaves a thri-kreen's body *(was a human's Dead Body)*.

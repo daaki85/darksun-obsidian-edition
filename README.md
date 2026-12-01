@@ -47,7 +47,7 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 **Obsidian Edition 2.20.1** is out: two fixes to attacks of opportunity, the human inventory
 paintings repainted as whole figures, and new pictures for the thri-kreen's Chitinward, amber for
-the sequel's greater set, Cilla redrawn, and the sequel's talk faces touched up ([release notes](release-notes/v2.20.1.md)). **2.20.0** brought Wake of the
+the sequel's greater set, a dwarf champion in the arena, Cilla redrawn, and the sequel's talk faces touched up ([release notes](release-notes/v2.20.1.md)). **2.20.0** brought Wake of the
 Ravager played from the Loader with Shattered Lands' rules, spells, screens and controls, and your
 party carried across; class outfits, worn gear and a painted inventory picture for every class in
 both games; the sequel's six weapons in Shattered Lands; attacks of opportunity; DOSBox-X as the
