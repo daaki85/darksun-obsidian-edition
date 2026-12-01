@@ -74,6 +74,10 @@ kind in the game's things table isn't an object's (1) count now: creatures (2), 
 gladiators) and the sequel's Reyhan (5) are still kept clear. The list of marked squares is 16 long now (24: the doors'
 pieces took most of it), which keeps DSCLOG's segment within its margin.
 
+**Fixed: DSCLOG, DSCLOG2.** The Pick Pockets button no longer leaves a picture of the pointer on the map where
+the purse was pressed (a walk arrow, or the boxed eye when the look pointer was up), in both games: the pick's
+pointer stops the map, so the view is now drawn again once as that pointer is first drawn.
+
 **Dev.** A **Branch cleanup** workflow deletes stale branches every day and after every merge: a merged
 pull request's branch, a closed one's after two days, one already in `obsidian-edition` or `main` after
 three; never a branch with an open pull request, `main`, `obsidian-edition`, release branches or the held

@@ -28306,7 +28306,7 @@ pp_arm:
         mov es, ax
         mov al, [es:USE_WHO_OFF]        ; the thief: the character on show
         mov [cs:pp_who], al
-        mov byte [cs:pp_armed], 1
+        mov byte [cs:pp_armed], PP_FRESH ; (the view drawn again: PP_DISARM)
         mov word [POINTER_MODE], TALK_MODE
         inc word [cs:pick_armed]
         pop es
@@ -28749,7 +28749,8 @@ pp_icons  dw 1, 0x0BE4, 2, 0x0BE5, 4, 0x0BE6, 8, 0x0BE7 ; (the elements' Turn Un
 pp_icons_end:
 pp_shown  db 0                          ; the kind of the button in Turn Undead's place (PP_PUT: 0 the game's)
 pp_arming db 0                          ; its kind, from its letting go to PP_ARM
-pp_armed  db 0                          ; 1 while the next talk is a pick
+pp_armed  db 0                          ; 1 while the next talk is a pick (PP_FRESH till the pointer is drawn)
+PP_FRESH  equ 2
 pp_who    db 0                          ; (the thief)
 pp_loaded dw 0                          ; the icon the game has loaded (TU_CACHE)
 pp_call   dd 0
