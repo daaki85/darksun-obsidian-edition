@@ -59,6 +59,10 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the champions' dwarf throughout** (the user's ask). The people page says who the dwarf is (Krikor's
+likeness, a 7th-level fighter, 35 HP, STR 19, DEX 18) and what is on his body afterwards; the items page lists him
+among the bone scale set's and the Bone Helm's carriers.
+
 **Changed: a dwarf among the champions, and the Tohr-kreen throws a chatkcha** (the user's asks). A seventh
 champion, a dwarf in Krikor's likeness (his figure; made a 7th-level fighter as the elf is, 35 HP, STR 19 and DEX 18), takes the
 metal great axe in full bone scale and a bone helm; the half-giant wields a metal great sword in its place. The
