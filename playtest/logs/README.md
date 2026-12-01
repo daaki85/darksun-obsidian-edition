@@ -458,3 +458,4 @@ schedules and diffs a log made or used.
 | [2026-12-01](2026-12-01-opening-outfits.md) | The new game's opening: Gerakis stock at the gate till "Step forward" (DOSBox and the recompiled program); dressed from the first message once the Loader dresses as a game begins |
 | [2026-12-01](2026-12-01-pick-pointer-trace.md) | The pointer's picture left on the map by the Pick Pockets button, both games: found, fixed (the view drawn again at the pick pointer's first drawing), the old builds as controls |
 | [2026-12-01](2026-12-01-helper-memory-pass-3.md) | The third helper memory pass in play: both games' moved routines (a fight each, a shop) |
+| [2026-12-01](2026-12-01-log-panel-edge-scroll.md) | Pointers and panel copies left on the map with the combat log up (edge scroll, the wheel), both games: found (the panel's quick redraw put the pointer on mid-scroll), fixed, the old build as control |
