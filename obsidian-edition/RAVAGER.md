@@ -221,7 +221,7 @@ which bugs of its own are mended. Below is only what is different in the sequel.
 - **[Looting with T and Shift+T](FEATURES.md#looting-a-body-t-and-shiftt), [selling with
   S](FEATURES.md#selling-plain-gear-s) and [M, U and I](FEATURES.md#m-u-and-i-open-a-screen-close-it-again)**:
   a body's window opens with the eye (right-click twice). S sells the plain gear of the member on show and
-  shuts the shop back to the talk. M is the sequel's own overhead map (its O). No purse sound plays in the
+  shuts the shop back to the talk. M is the sequel's own overhead map, and its O does nothing on the map, as in Shattered Lands. No purse sound plays in the
   sequel. Without the Loader, T and S are the game's keys and leave the window or the shop open.
 - **[Squares in reach](FEATURES.md#squares-in-reach), [F10](FEATURES.md#f10-takes-a-whole-move-back) and
   [Alt](FEATURES.md#showing-what-can-be-used-alt)**: after the last step the sequel opens its own **END MOVE**

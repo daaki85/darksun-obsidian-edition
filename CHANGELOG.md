@@ -59,6 +59,10 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: DSCLOG, DSCLOG2.** O no longer opens the overhead map, in both games (the user's ask): the game's O
+opened it and couldn't close it, and the mod's M does both, so M is now the one map key. O over a screen, a
+menu or a typed name is still the game's. Room for it in DSCLOG's segment came from moving `CHA_PRICE` to the tail.
+
 **Fixed: the party's outfits in the new game's opening.** Gerakis stood at the arena gate in the stock
 half-giant figure through the opening (the announcer's messages and the show fight) and changed only at "Step
 forward", in DOSBox and on Dark Sun Recompiled alike. Shattered Lands' Loader waited three seconds after a game

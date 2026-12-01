@@ -602,6 +602,9 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   plain. Only walkable ground takes a walking click (the user): a click on a wall does nothing, and
   a walk tool clicking in eye mode looks at the floor and nothing moves. The look pointer pauses
   the game ([rule 9](#1-the-rules)).
+- **The overhead map**: `xdotool key --window $W m` opens it and `m` again shuts it, in both games; the
+  game's own **O** does nothing on the map under the Loader since 2026-12-01 (it opened the map and couldn't
+  shut it), so a tool or a note pressing O for the map is out of date.
 - **Alt, for "show what can be used"** (dsloader/usable.py): `xdotool keydown --window $W Alt_L`
   holds it (the BIOS flag 0:0417h reads 08h at once) and `keyup` lets go; `altflag.py` prints the
   flag and whether the marks are up, `altflag.py latency N` times them, `altflag.py watch SECONDS`

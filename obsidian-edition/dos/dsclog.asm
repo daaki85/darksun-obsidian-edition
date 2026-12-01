@@ -12137,42 +12137,9 @@ SLOT_LEVELS equ 12
 CHA_PRICE_FIRST equ 18          ; (prices.CHA_FIRST)
 CHA_PRICE_STEPS equ 8           ; (to CHA 25)
 cha_price:
-        cmp cx, 9999
-        je .out
-        jcxz .out
-        push ax
-        push bx
-        push dx
-        push es
-        mov bx, [WHOSE_TURN]
-        cmp bx, 3
-        ja .done
-        les ax, [CREATURES]
-        imul bx, bx, 0x3A
-        add bx, ax
-        mov al, [es:bx + 0x27]          ; (the abilities from +22h: STR, DEX, CON, INT, WIS, CHA)
-        sub al, CHA_PRICE_FIRST - 1
-        jle .done
-        cmp al, CHA_PRICE_STEPS
-        jbe .pct
-        mov al, CHA_PRICE_STEPS
-.pct:   mov ah, 5
-        mul ah                          ; AX the discount in %
-        mov bx, 100
-        sub bx, ax
-        mov ax, cx
-        mul bx                          ; DX:AX the price x (100 - discount)
-        mov bx, 100
-        div bx
-        or ax, ax
-        jnz .set
-        inc ax
-.set:   mov cx, ax
-.done:  pop es
-        pop dx
-        pop bx
-        pop ax
-.out:   ret
+        call tail_go            ; (the tail's: CHA_PRICE_FAR)
+        dw cha_price_far
+        ret
 
 ; PROBE_PRICE: INT VEC_PRICE replaces "mov cx,es:[bx+6]" (4 bytes: INT + 2 NOPs) where a shop
 ; reads an item's price to charge it (DSUN.EXE 8384Bh) and to show it under the item (83BB1h).
@@ -26984,7 +26951,8 @@ l_on_map:
 map_tick   dw 0
 
 ; MAP_KEY: M on the map (its main loop run within the last tick or two, the map the screen on
-; show) made O, the game's key for its overhead map; U and I there left as they are, the game's keys
+; show) made O, the game's key for its overhead map, and O there dropped (KEY_NONE, taken by OUR_KEY: M
+; alone opens it); U and I there left as they are, the game's keys
 ; for the USE and inventory screens (each switches to the other on its own too); OVERHEAD then the
 ; key's letter. The same key again with the map's loop not run since (that screen up; PANEL_TICK
 ; clears OVERHEAD) made Escape, the key that closes it; U or I on the other screen of the two, left
@@ -26998,12 +26966,16 @@ KEY_SHIFT_U equ 0x1655
 KEY_I       equ 0x1769
 KEY_SHIFT_I equ 0x1749
 KEY_O       equ 0x186F
+KEY_SHIFT_O equ 0x184F
+KEY_NONE    equ 0xFFFF            ; (MAP_KEY's O on the map: taken by OUR_KEY, the game never sees it)
 KEY_ESCAPE  equ 0x011B
         SHARED_map_key
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
 
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
+        cmp ax, KEY_NONE                ; (O on the map: MAP_KEY's, dropped)
+        je .took
         call loot_key
         call sell_key
         call qs_key
@@ -27017,7 +26989,7 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         call l_on_map                   ; ... or the panel off, to open it
         jne .no
 .count: inc word [cs:panel_keys]
-        stc
+.took:  stc
         ret
 .tabs:  cmp word [cs:target_on], 0
         je .no
@@ -29263,6 +29235,43 @@ loot_key_far:                     ; (LOOT_KEY, through TAIL_GO)
 .out:   pop bx
         pop ds
 .ret:   retf
+cha_price_far:                    ; (CHA_PRICE, through TAIL_GO)
+        cmp cx, 9999
+        je .out
+        jcxz .out
+        push ax
+        push bx
+        push dx
+        push es
+        mov bx, [WHOSE_TURN]
+        cmp bx, 3
+        ja .done
+        les ax, [CREATURES]
+        imul bx, bx, 0x3A
+        add bx, ax
+        mov al, [es:bx + 0x27]          ; (the abilities from +22h: STR, DEX, CON, INT, WIS, CHA)
+        sub al, CHA_PRICE_FIRST - 1
+        jle .done
+        cmp al, CHA_PRICE_STEPS
+        jbe .pct
+        mov al, CHA_PRICE_STEPS
+.pct:   mov ah, 5
+        mul ah                          ; AX the discount in %
+        mov bx, 100
+        sub bx, ax
+        mov ax, cx
+        mul bx                          ; DX:AX the price x (100 - discount)
+        mov bx, 100
+        div bx
+        or ax, ax
+        jnz .set
+        inc ax
+.set:   mov cx, ax
+.done:  pop es
+        pop dx
+        pop bx
+        pop ax
+.out:   retf
 gr_shadowed_far:                     ; (GR_SHADOWED, through TAIL_GO)
         pusha
         mov ah, GRACE_EFFECT
