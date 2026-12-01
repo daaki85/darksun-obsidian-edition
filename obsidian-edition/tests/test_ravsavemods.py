@@ -78,6 +78,19 @@ class SaveModifierTests(unittest.TestCase):
     def mods(self, spell_no=5, save=4):
         return self.data.save_modifiers(1, 30, spell_no, save)
 
+    def test_saves_now_takes_the_sequels_penalties(self):
+        """The party sheet's "Saves now" (#523): Life Drained's -2 a level, Heat Exhaustion's -2 and effect
+        88's -1 count as they do on the roll (save_modifiers); without them the sheet's own."""
+        self.sheets[1][game.SHEET_SAVES:game.SHEET_SAVES + 5] = bytes([10] * 5)
+        self.data.combatants = lambda: {1: 1}
+        self.data.protection = lambda c: []
+        self.assertEqual([s.needs for s in self.data.saves_now(1)], [10] * 5)
+        for effect, needs in (((1, 1, ravlog.LIFE_DRAINED, 2), 14), ((1, 1, 44, 0), 12), ((1, 1, 88, 0), 11)):
+            self.effects = [effect]
+            self.assertEqual([s.needs for s in self.data.saves_now(1)], [needs] * 5, effect)
+        self.effects = [(1, 1, ravlog.LIFE_DRAINED, 9)]  # (a 2 is the least: a 1 always fails)
+        self.assertEqual([s.needs for s in self.data.saves_now(1)], [20] * 5)
+
     def test_psionic_blast_like(self):
         """A mind spell (category 10h: WIS) on a member with a ring of protection +2 and one +3 (the better
         counts), a cloak +2 in no armour, Blessed, Barkskin and her own side's Prayer: each named."""

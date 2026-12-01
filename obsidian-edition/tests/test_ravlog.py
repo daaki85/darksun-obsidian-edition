@@ -642,6 +642,36 @@ class PassTests(unittest.TestCase):
         self.assertEqual(data.effect_caster_level(0, 0xEB), 5)    # a psionic power
         self.assertIsNone(data.effect_caster_level(0, 0x10D))
 
+    def test_ranger_caster_level_kits_and_cap(self):
+        """A ranger's caster level as DSCLOG2's KIT_RANGER_CAST has it (#525): with the kits a Seeker 5 less, a
+        Justifier 9 less, else 7; with the XP cap (RULE_LEVEL_10) no more than 9 (a Seeker 11, a Justifier 7)."""
+        from dsloader import kits
+        both = game.RULE_KITS | game.RULE_LEVEL_10
+        for level, kit, rules, want in ((12, 0, both, 5), (12, kits.SEEKER, both, 7), (12, kits.JUSTIFIER, both, 3),
+                                        (18, 0, both, 9), (18, 0, 0, 11), (12, kits.SEEKER, 0, 5),
+                                        (22, kits.SEEKER, both, 11), (20, kits.JUSTIFIER, both, 7)):
+            data = ravlog.RavGameData(FakeGuest(), 0x4982, rules=rules)
+            data.class_level = lambda creature, cls, level=level: level if cls == 15 else 0
+            data.kit_ids = lambda creature, kit=kit: [kit] if kit else []
+            self.assertEqual(data.effect_caster_level(0, 126), want, (level, kit, rules))
+
+    def test_chitinward_arms_not_armour_in_the_sequel(self):
+        """DSCLOG2's ARMOUR_TYPE takes the Chitinward's arm piece for bracers, so the gladiator's armour
+        optimisation needs its chest or legs there; Shattered Lands' DSCLOG counts all three (#528)."""
+        from dsloader import restrict
+        def typ(worn):
+            t = bytearray(game.ITEM_TYPE_SIZE)
+            t[8], t[9], t[0x0F] = 0x40, worn, 0x80
+            t[restrict.TYPE_CLASSES:restrict.TYPE_CLASSES + 2] = restrict.KREEN_CLASSES
+            return bytes(t)
+        arms, chest = typ(restrict.BRACERS_SLOT), typ(1)  # (worn on the arms, the chest)
+        self.assertTrue(restrict.is_chitin(arms) and restrict.is_chitin(chest))
+        sl = game.GameData(FakeGuest(), 0x4982)
+        rav = ravlog.RavGameData(FakeGuest(), 0x4982)
+        self.assertTrue(sl.armour_piece(arms) and sl.armour_piece(chest))
+        self.assertFalse(rav.armour_piece(arms))
+        self.assertTrue(rav.armour_piece(chest))
+
     def test_helm_counts_with_the_rule(self):
         """A worn Helm of type 55 counts AC 1 with RULE_HELMS (its type reads 0); a hat of the same
         type, and anything without the rule, doesn't."""

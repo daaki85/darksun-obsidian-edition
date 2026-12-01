@@ -973,6 +973,12 @@ class RavGameData(game.GameData):
         values = list(self.guest.read(at, 6))
         return values if len(values) == 6 and all(3 <= v <= 25 for v in values) else None
 
+    def armour_piece(self, typ: bytes) -> bool:
+        """SL's, as DSCLOG2's ARMOUR_TYPE has it: the Chitinward's arm piece (worn on the arms, of no
+        material) taken for bracers, its chest and legs armour (#528; DSCLOG's counts all three)."""
+        from . import restrict
+        return super().armour_piece(typ) and not (restrict.is_chitin(typ) and typ[9] == restrict.BRACERS_SLOT)
+
     def counted_ac(self, creature: int) -> Optional[int]:
         """SL's, and with RULE_HELMS a worn Helm of the sequel's type 55 counting AC 1 (DSCLOG2's
         PROBE_HELM_AC: ravager.HELM_TYPE, HELM_NAME; its type reads AC 0, as a hat's), and the mod's Bone
@@ -1056,8 +1062,10 @@ class RavGameData(game.GameData):
         97DC5h; SL's 81B16h, which game.effect_caster_level models with SL's sphere tables, not in the
         sequel). Below psionic powers (RAV_PSIONIC_FIRST) the best level of the classes that cast the
         spell (wizard spells below RAV_PRIEST_FIRST: WIZARD_CLASSES; the rest PRIEST_CLASSES, spheres
-        aside), a ranger's 7 less; a psionic power the psionicist's level; Enlarge's levels for the
-        attack (DSCLOG2's ENL_SITE, 608h:52h) come from here. None for monsters' own powers."""
+        aside), a ranger's 7 less (DSCLOG2's KIT_RANGER_CAST: with the kits a Seeker's 5, a Justifier's 9;
+        with the XP cap no more than RANGER_MOST's 9, 11 or 7, #525); a psionic power the psionicist's level;
+        Enlarge's levels for the attack (DSCLOG2's ENL_SITE, 608h:52h) come from here. None for monsters' own
+        powers."""
         if spell in (ravspells.WHIRLWIND, ravspells.RESTORE_YOUTH):
             spell = RAV_PRIEST_FIRST
         if not 0 <= spell < RAV_MONSTER_FIRST:
@@ -1065,7 +1073,18 @@ class RavGameData(game.GameData):
         if spell >= RAV_PSIONIC_FIRST:
             return self.class_level(creature, game.PSIONICIST)
         casters = WIZARD_CLASSES if spell < RAV_PRIEST_FIRST else PRIEST_CLASSES
-        return max([self.class_level(creature, c) - (7 if c in game.RANGER_CLASSES else 0) for c in casters] + [0])
+        from . import kits
+        kit = 0
+        if self.rules & game.RULE_KITS:
+            kit = next((k for k in self.kit_ids(creature) if k in (kits.SEEKER, kits.JUSTIFIER)), 0)
+
+        def level(c: int) -> int:
+            n = self.class_level(creature, c)
+            if c not in game.RANGER_CLASSES:
+                return n
+            n -= kits.ranger_cast_drop(kit)
+            return min(kits.ranger_cast_most(kit), n) if self.rules & game.RULE_LEVEL_10 else n
+        return max([level(c) for c in casters] + [0])
 
     def max_spell_slots(self, member: int, bit: int, spell_level: int, wis: bool = True, kit: bool = True) -> int:
         """The game's slot routine (626B7h; SL's 5E0ACh, the same but for its test switch, a byte at
@@ -1183,6 +1202,28 @@ class RavGameData(game.GameData):
         if robe >= 2 or robe == 1 and spell <= RAV_SPELL_LAST:
             out.append((1, "Veiled Robe" if robe >= 2 else "Ashen Robe"))
         return out
+
+    def saves_now(self, creature: int) -> List[game.SaveNow]:
+        """SL's, with the sequel's penalties that count whatever the spell (save_modifiers' Life Drained,
+        -2 a level drained, and SAVE_EFFECTS): the party sheet's "Saves now" as the roll has them (#523)."""
+        out = super().saves_now(creature)
+        if not out:
+            return out
+        combatants = {c for c, i in self.combatants().items() if i == creature}
+        if creature < game.PARTY_SIZE:
+            combatants.add(creature)
+        extra: List[Tuple[int, str]] = []
+        for combatant in sorted(combatants):
+            drained = self._first_effect(combatant, LIFE_DRAINED)
+            if drained is not None and drained[8]:
+                extra.append((-2 * drained[8], f"Life Drained ({drained[8]})"))
+                break
+        mine = {e.id for e in self._mine(creature, self.effects())}
+        extra += [(amount, why) for eid, amount, why in SAVE_EFFECTS if eid in mine]
+        if not extra:
+            return out
+        return [game.SaveNow(s.base, min(20, max(2, s.base - sum(n for n, _ in s.parts + extra))), s.parts + extra)
+                for s in out]
 
     def save_modifiers(self, target: int, caster: int, spell: int, save: int) -> List[Tuple[int, str]]:
         """What the sequel adds to a saving throw's d20 (its routine 628h:A7h, 83606h, with DSCLOG2's sites

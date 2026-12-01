@@ -959,12 +959,12 @@ class Viewer:
         return box
 
     def _game_data(self) -> game.GameData:
-        """The game's records for the window's tabs: Wake of the Ravager's (ravlog.RavGameData, its memory
-        read only, none of the mod's rules: the sequel's game doesn't apply them yet) while its dice log
-        is attached, else Shattered Lands'."""
+        """The game's records for the window's tabs: Wake of the Ravager's (ravlog.RavGameData, with the
+        rules ported to it: ravager.RULES_PORTED, as DSCLOG2 applies them, #527) while its dice log is
+        attached, else Shattered Lands'."""
         from . import ravlog
         if isinstance(self.dice, ravlog.RavDiceLog):
-            return ravlog.RavGameData(self.dice.guest, self.ds, 0)
+            return ravlog.RavGameData(self.dice.guest, self.ds, self._rules())
         return game.GameData(self.guest, self.ds, self._rules())
 
     def _layout_for_game(self) -> None:
