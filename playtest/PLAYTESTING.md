@@ -689,6 +689,12 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   open no figure shows at all: not a bug (2026-11-29, logs/2026-11-28-ravager-recompiled-parity.md). Out of a
   fight the panel shows only after `L`. More on the panel's buttons: [the combat log's doc
   pictures](#pictures-for-the-docs).
+- **The panel and the screen's edge** (2026-12-01): to see the map scrolled with the panel up, `panel.sh show`,
+  then `click.py 1 60 none` (or 318, or y 1) for 3 seconds and back to the middle. Before the fix a row of
+  pointers (64 apart, a scroll step) stayed on the map; with the panel hidden there never were any. Load
+  `pens-after-arena` each time: its view starts where a left and a right scroll both have room. In the sequel,
+  `L` shows the panel out of a fight. The Loader's wheel (Windows only) can be stood in for by writing 1 to
+  DSCLOG's `panel_new` with the pointer on the map ([log](logs/2026-12-01-log-panel-edge-scroll.md)).
 - **The panel's buttons** (measured 2026-11-17, logs/2026-11-17-ingame-doc-checks.md): the
   header's buttons are on the same x docked and expanded, at y 122-131 docked (centre 127) and
   70-79 expanded (centre 74): **L** 245-254 (hides the panel, as the key does), the level chip

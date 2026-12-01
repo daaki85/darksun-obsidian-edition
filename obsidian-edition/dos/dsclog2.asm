@@ -22508,10 +22508,16 @@ panel_draw_pointer:
         mov [cs:pointer_far + 2], ax
         mov word [cs:pointer_far], POINTER_ON
         call panel_draw
-        mov byte [cs:pointer_busy], 1   ; (the panel just drawn: PROBE_POINTER leaves it)
+        mov si, POINTER_WAS             ; only a pointer the panel was put over: one away from it
+        call pointer_over               ;   is on screen as it was (the log scrolled by the wheel,
+        je .over                        ;   with the pointer on the map)
+        mov si, POINTER_XY
+        call pointer_over
+        jne .away
+.over:  mov byte [cs:pointer_busy], 1   ; (the panel just drawn: PROBE_POINTER leaves it)
         call far [cs:pointer_far]
         mov byte [cs:pointer_busy], 0
-        pop es
+.away:  pop es
         popa
         ret
 pointer_far dw 0, 0
