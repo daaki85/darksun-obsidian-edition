@@ -192,6 +192,31 @@ class NamedSavesTests(unittest.TestCase):
         self.assertEqual(os.listdir(self.named), ["Replaced - Page 2 slot 02 - Root.SAV"])
         self.assertEqual(namedsaves.slot_name(self.game, 2, 2), "New")
 
+    def test_shattered_lands_on_recompiled_uses_root(self):
+        """Dark Sun Recompiled's C: is the game folder alone (no cloud_saves overlay): with OVERLAY off a
+        restore, a slot's name and the quick slots are the game folder's (Codex's review of #529)."""
+        cloud = os.path.join(self.game, "cloud_saves")
+        os.mkdir(cloud)
+        self.put(self.game, "SAVE01.SAV", save("Root"), 1000)
+        self.put(cloud, "SAVE01.SAV", save("Cloud"), 2000)
+        self.put(self.tmp.name, "copy.sav", save("New"), 3000)
+        namedsaves.restore(os.path.join(self.tmp.name, "copy.sav"), self.game, 1, 1, self.named, overlay=False)
+        self.assertEqual(namedsaves.slot_name(self.game, 1, 1, overlay=False), "New")
+        self.assertEqual(namedsaves.slot_name(self.game, 1, 1), "Cloud")  # (DOSBox's view: the overlay's)
+        self.assertEqual(os.listdir(self.named), ["Replaced - Page 1 slot 01 - Root.SAV"])
+        self.put(cloud, "SAVQ01.SAV", save("Overlay only"), 4000)
+        self.put(self.game, "SAVQ02.SAV", save("Root quick"), 1000)
+        self.assertEqual(quicksave.newest_slot(self.game, overlay=False), 2)
+        self.assertEqual(quicksave.newest_slot(self.game), 1)
+
+    def test_overlay_by_engine(self):
+        from unittest.mock import patch
+        from dsloader import launch
+        with patch.object(launch, "recompiled_now", return_value="/x/dsun"):
+            self.assertFalse(launch.overlay_mounted({}))
+        with patch.object(launch, "recompiled_now", return_value=None):
+            self.assertTrue(launch.overlay_mounted({}))
+
     def test_restore(self):
         copy = os.path.join(self.tmp.name, "Page 2 slot 05 - Trustee.SAV")
         self.put(self.tmp.name, os.path.basename(copy), save("Trustee"), 1000)

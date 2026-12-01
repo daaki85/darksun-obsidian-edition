@@ -65,7 +65,8 @@ Codex's repository audit of 2.20.1 ([its report](reports/repository-audit-2026-1
 
 **Fixed: a Wake of the Ravager save put back in a slot went where the game doesn't look**, when the game folder had
 a `cloud_saves` folder: the sequel's DOSBox mounts the game folder alone, so the restore, the named copies and the
-quick saves' slot now use it too. Save files named in lower case are found in both games (Linux).
+quick saves' slot now use it too; and so does Shattered Lands on Dark Sun Recompiled, whose C: is the game folder
+(DOSBox and DOSBox-X keep `cloud_saves` over it). Save files named in lower case are found in both games (Linux).
 
 **Fixed: the Loader's figures for the sequel as its helper makes them**: the party tab's unarmed THAC0 counts Erdlu
 Claw (#527); "Saves now" counts Life Drained, Heat Exhaustion and effect 88 (#523); a ranger's caster level takes

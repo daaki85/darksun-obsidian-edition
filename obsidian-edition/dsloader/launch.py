@@ -152,6 +152,13 @@ def recompiled_now(settings: dict) -> Optional[str]:
     return None if dosboxx.chosen(settings) is not None else recompiled_program(settings)
 
 
+def overlay_mounted(settings: dict) -> bool:
+    """Whether Shattered Lands' engine mounts GOG's cloud_saves over the game folder (write_conf, dosboxx's
+    conf_lines: DOSBox and DOSBox-X do; Dark Sun Recompiled's C: is the game folder alone): where its saves
+    are put back and looked for (namedsaves.saves_dir)."""
+    return recompiled_now(settings) is None
+
+
 def recompiled_has_sequel(program: str) -> bool:
     """Whether the recompiled PROGRAM has Wake of the Ravager with the mod built in (its memory
     image build/ds2o beside it, as its zip has it; darksun-recompiled's tools/build_mod.sh ... ravager),

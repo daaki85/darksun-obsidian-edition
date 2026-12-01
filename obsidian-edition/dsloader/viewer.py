@@ -865,7 +865,7 @@ class Viewer:
         folder = namedsaves.NAMED_WOTR if wotr else namedsaves.NAMED
         try:
             if game_dir is not None:
-                namedsaves.sync(game_dir, folder, wotr)
+                namedsaves.sync(game_dir, folder, wotr, launch.overlay_mounted(launch.load_settings()))
             os.makedirs(folder, exist_ok=True)
         except OSError as err:
             self.status.set(f"Couldn't open the named saves: {err}")
@@ -912,7 +912,8 @@ class Viewer:
         except ValueError:
             messagebox.showerror("Put a save in a slot", "That isn't a page and slot (such as 2-5).", parent=self.root)
             return
-        there = namedsaves.slot_name(game_dir, page, slot, wotr)
+        overlay = launch.overlay_mounted(launch.load_settings())
+        there = namedsaves.slot_name(game_dir, page, slot, wotr, overlay)
         place = f"Page {page} slot {slot}"
         folder = namedsaves.NAMED_WOTR if wotr else namedsaves.NAMED
         if there is not None and not messagebox.askyesno(
@@ -920,7 +921,7 @@ class Viewer:
                 f"(It is kept in the {os.path.basename(folder)} folder as \"Replaced - ...\".)", parent=self.root):
             return
         try:
-            name = namedsaves.restore(copy, game_dir, page, slot, folder, wotr)
+            name = namedsaves.restore(copy, game_dir, page, slot, folder, wotr, overlay)
         except (OSError, ValueError) as e:
             messagebox.showerror("Put a save in a slot", str(e), parent=self.root)
             return
@@ -1390,7 +1391,7 @@ class Viewer:
         game_dir = self._game_dir or launch.load_settings().get("game_dir")
         if game_dir and os.path.isdir(game_dir) and not ravager.is_wotr_dir(game_dir):
             try:
-                made += namedsaves.sync(game_dir)
+                made += namedsaves.sync(game_dir, overlay=launch.overlay_mounted(launch.load_settings()))
             except OSError:
                 pass
         wotr_dir = self._wotr_saves_dir()  # (Wake of the Ravager's, into its own folder)

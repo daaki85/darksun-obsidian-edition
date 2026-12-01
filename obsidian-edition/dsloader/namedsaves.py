@@ -41,10 +41,12 @@ def slot_file(page: int, slot: int) -> str:
     return f"{PAGES[page - 1]}{slot:02d}.SAV"
 
 
-def saves_dir(game_dir: str, wotr: bool = False) -> str:
-    """Directory the game writes to. Only Shattered Lands mounts the cloud overlay."""
+def saves_dir(game_dir: str, wotr: bool = False, overlay: bool = True) -> str:
+    """The folder the game writes its saves to: GOG's cloud_saves where the engine mounts it over the game
+    folder (OVERLAY: Shattered Lands in DOSBox or DOSBox-X, launch.overlay_mounted), else the game folder
+    (Wake of the Ravager's configuration mounts no overlay; Dark Sun Recompiled's C: is the game folder)."""
     cloud = os.path.join(game_dir, "cloud_saves")
-    return cloud if not wotr and os.path.isdir(cloud) else game_dir
+    return cloud if overlay and not wotr and os.path.isdir(cloud) else game_dir
 
 
 def existing_slot(folder: str, name: str) -> Optional[str]:
@@ -60,16 +62,17 @@ def existing_slot(folder: str, name: str) -> Optional[str]:
     return found if found and os.path.isfile(found) else None
 
 
-def visible_save(game_dir: str, name: str, wotr: bool) -> Optional[str]:
-    for folder in dict.fromkeys((saves_dir(game_dir, wotr), game_dir)):
+def visible_save(game_dir: str, name: str, wotr: bool, overlay: bool = True) -> Optional[str]:
+    """The save file NAME as the game sees it (saves_dir's over the game folder's), or None."""
+    for folder in dict.fromkeys((saves_dir(game_dir, wotr, overlay), game_dir)):
         path = existing_slot(folder, name)
         if path:
             return path
     return None
 
 
-def slot_path(game_dir: str, page: int, slot: int, wotr: bool = False) -> Optional[str]:
-    return visible_save(game_dir, slot_file(page, slot), wotr)
+def slot_path(game_dir: str, page: int, slot: int, wotr: bool = False, overlay: bool = True) -> Optional[str]:
+    return visible_save(game_dir, slot_file(page, slot), wotr, overlay)
 
 
 def _wotr_save(chunks) -> None:
@@ -119,7 +122,7 @@ def _same_bytes(copy: str, data: bytes) -> bool:
         return False
 
 
-def sync(game_dir: str, folder: str = NAMED, wotr: bool = False) -> List[str]:
+def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool = True) -> List[str]:
     """Each of the game's saves copied into FOLDER under its name, where its copy is missing or not
     the same save (even if its timestamp and size match); a slot's copy under another name (the
     slot saved over) is replaced. The copies made. WOTR: Wake of the Ravager's."""
@@ -127,7 +130,7 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False) -> List[str]:
     made = []
     for page in range(1, (WOTR_PAGES if wotr else len(PAGES)) + 1):
         for slot in range(1, SLOTS + 1):
-            path = slot_path(game_dir, page, slot, wotr)
+            path = slot_path(game_dir, page, slot, wotr, overlay)
             if path is None:
                 continue
             existing = copies.get((page, slot), [])
@@ -160,9 +163,9 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False) -> List[str]:
     return made
 
 
-def slot_name(game_dir: str, page: int, slot: int, wotr: bool = False) -> Optional[str]:
+def slot_name(game_dir: str, page: int, slot: int, wotr: bool = False, overlay: bool = True) -> Optional[str]:
     """The name of the save in a slot now, or None for an empty one."""
-    path = slot_path(game_dir, page, slot, wotr)
+    path = slot_path(game_dir, page, slot, wotr, overlay)
     try:
         with open(path, "rb") as f:
             return save_name(f.read(), wotr) or ""
@@ -185,7 +188,8 @@ def is_wotr_save(path: str) -> bool:
         return False
 
 
-def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED, wotr: bool = False) -> str:
+def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED, wotr: bool = False,
+            overlay: bool = True) -> str:
     """A named copy (or any save file) put in the game's PAGE and SLOT, to be loaded from its list.
     The slot's save, if any, is kept first in FOLDER (replaced_name; "(2)" and on if that is taken):
     the slot's own named copy is replaced at the next sync, as for any slot saved over. Written
@@ -203,7 +207,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
         wide = ravager.resized_chunks(read_gff(data), ravager.SHEET_SIZE)
         if wide:
             data = icons.with_chunks(data, wide)
-    old = slot_path(game_dir, page, slot, wotr)
+    old = slot_path(game_dir, page, slot, wotr, overlay)
     if old is not None:
         with open(old, "rb") as f:
             before = f.read()
@@ -214,7 +218,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
             while os.path.exists(os.path.join(folder, kept)):
                 kept, n = f"{base} ({n}).SAV", n + 1
             shutil.copy2(old, os.path.join(folder, kept))
-    folder = saves_dir(game_dir, wotr)
+    folder = saves_dir(game_dir, wotr, overlay)
     filename = slot_file(page, slot)
     path = existing_slot(folder, filename) or os.path.join(folder, filename)
     write_atomic(path, data)

@@ -100,8 +100,8 @@ def slot_file(slot: int) -> str:
     return f"{PREFIX}{slot:02d}.SAV"
 
 
-def slot_path(game_dir: str, slot: int, wotr: bool = False) -> Optional[str]:
-    return namedsaves.visible_save(game_dir, slot_file(slot), wotr)
+def slot_path(game_dir: str, slot: int, wotr: bool = False, overlay: bool = True) -> Optional[str]:
+    return namedsaves.visible_save(game_dir, slot_file(slot), wotr, overlay)
 
 
 def _time(path: Optional[str]) -> Optional[float]:
@@ -111,19 +111,19 @@ def _time(path: Optional[str]) -> Optional[float]:
         return None
 
 
-def next_slot(game_dir: str, slots: Tuple[int, ...], wotr: bool = False) -> int:
+def next_slot(game_dir: str, slots: Tuple[int, ...], wotr: bool = False, overlay: bool = True) -> int:
     """The slot of SLOTS to write: the first with no save, else the one saved longest ago."""
-    times = [(slot, _time(slot_path(game_dir, slot, wotr))) for slot in slots]
+    times = [(slot, _time(slot_path(game_dir, slot, wotr, overlay))) for slot in slots]
     empty = [slot for slot, t in times if t is None]
     if empty:
         return empty[0]
     return min(times, key=lambda st: st[1])[0]
 
 
-def newest_slot(game_dir: str, wotr: bool = False) -> Optional[int]:
+def newest_slot(game_dir: str, wotr: bool = False, overlay: bool = True) -> Optional[int]:
     """The slot of the page saved last (quick or auto), or None with none."""
     times = [(t, slot) for slot in QUICK_SLOTS + AUTO_SLOTS
-             for t in (_time(slot_path(game_dir, slot, wotr)),) if t is not None]
+             for t in (_time(slot_path(game_dir, slot, wotr, overlay)),) if t is not None]
     return max(times)[1] if times else None
 
 
@@ -142,10 +142,10 @@ def auto_name(what: str, clock: Optional[int], most: int = NAME_MOST, join: str 
     return join.join(part for part in (AUTO, when, what[:max(0, room)].rstrip()) if part)
 
 
-def disk_free(game_dir: str, wotr: bool = False) -> Optional[int]:
+def disk_free(game_dir: str, wotr: bool = False, overlay: bool = True) -> Optional[int]:
     """Bytes free where the game writes its saves (None: unknown)."""
     try:
-        return shutil.disk_usage(namedsaves.saves_dir(game_dir, wotr)).free
+        return shutil.disk_usage(namedsaves.saves_dir(game_dir, wotr, overlay)).free
     except OSError:
         return None
 
@@ -156,6 +156,7 @@ class QuickSave:
     def __init__(self, layout: Layout = SL_LAYOUT, wotr: bool = False):
         self.layout = layout
         self.wotr = wotr
+        self.overlay = True  # (cloud_saves mounted: namedsaves.saves_dir; the dice log sets it at its first pass)
         self.keys = True
         self.auto = True
         self.label: Optional[str] = None  # a word to float over the leader (taken by the dice log)
@@ -226,7 +227,7 @@ class QuickSave:
         return None
 
     def _ask_load(self, gd, game_dir: str, now: float) -> Optional[str]:
-        slot = newest_slot(game_dir, self.wotr)
+        slot = newest_slot(game_dir, self.wotr, self.overlay)
         if slot is None:
             return "Quick load: no quick save or autosave yet"
         for at in (self.layout.name_find, self.layout.name_save):
@@ -278,7 +279,7 @@ class QuickSave:
     # ---- the policy --------------------------------------------------------------------------
 
     def _disk_ok(self, game_dir: str, out: List[str], say: bool) -> bool:
-        free = disk_free(game_dir, self.wotr)
+        free = disk_free(game_dir, self.wotr, self.overlay)
         if free is None or free >= DISK_LEAST:
             self._said_disk = False
             return True
@@ -353,12 +354,12 @@ class QuickSave:
             if gd.fight_on():
                 line = "Quick save: not in a fight (the game saves none there)"
             elif self._disk_ok(game_dir, out, True):
-                line = self._ask_save(gd, QUICK, next_slot(game_dir, QUICK_SLOTS, self.wotr), quick_name(gd.game_time()), now)
+                line = self._ask_save(gd, QUICK, next_slot(game_dir, QUICK_SLOTS, self.wotr, self.overlay), quick_name(gd.game_time()), now)
         elif self.keys and pressed[1]:
             line = self._ask_load(gd, game_dir, now)
         elif due is not None and self._disk_ok(game_dir, out, False):
             name = auto_name(due, gd.game_time(), self.layout.name_most, self.layout.name_join)
-            line = self._ask_save(gd, AUTO, next_slot(game_dir, AUTO_SLOTS, self.wotr), name, now)
+            line = self._ask_save(gd, AUTO, next_slot(game_dir, AUTO_SLOTS, self.wotr, self.overlay), name, now)
         if line:
             out.append(line)
         return out
