@@ -1785,6 +1785,8 @@ tools, and where each is described:
 
 For an outfit review with the loader detached, stage the walking and fighting chunks in the disposable pictures file before DOSBox starts. Record the object, figure, class combination, and worn items for each party member. A fixed-state capture can verify how the sprite and its palette cycle look in the map view. Exercise inventory changes separately with the loader attached. [Dwarf and human play log](logs/2026-11-23-dwarf-human-outfits.md)
 
+For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourth party member in inventory. Its saved elf figure is 5 and its class bytes are 11, 6, 17 (Preserver, earth Druid, Thief). The female elf with all three is a ready-made character outside the creation roster. [Cilla’s portrait and sprite check](logs/2026-11-30-cilla-outfit.md)
+
 - **Which pictures the class outfits change** (logs/2026-11-27-docs-pictures-retake.md,
   logs/2026-11-28-docs-audit-pictures.md): the map figures, the creation screen's small figure and its
   full-length picture (#294), the inventory's full-length painting (#285), and the small party figures in
