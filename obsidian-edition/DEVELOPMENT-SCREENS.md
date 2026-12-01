@@ -1306,7 +1306,10 @@ picture is being drawn.
 `MAP_KEY`, in DSCLOG's `INT 16h` handler for both reads and
 peeks, turns M into O (the game's key for its overhead map) while the map's
 main loop has run within the last tick or two (`MAP_TICK`, set in
-`PANEL_TICK`), and lets U and I (USE, inventory) through; `OVERHEAD` then holds
+`PANEL_TICK`), drops O and Shift+O there (made `KEY_NONE`, FFFFh, which
+`OUR_KEY` takes first: the game opened its overhead map on O and never closed
+it, so M is the one map key; O over a screen or a typed name is the game's),
+and lets U and I (USE, inventory) through; `OVERHEAD` then holds
 the key's letter. The same key again, the loop not run since (the screen pauses
 it), turns into Escape, which closes the screen. U on the inventory or I on USE
 goes through (the game switches screens) and moves `OVERHEAD` to it; any other
