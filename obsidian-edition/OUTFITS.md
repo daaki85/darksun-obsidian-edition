@@ -37,9 +37,8 @@ How it works:
   a Cleric's or a Fighter's, but one of its own, with something of each (a Cleric/Fighter dwarf wears
   pale bone caps over cream linen).
 - **The thri-kreen** has no outfit on the map. It has one painting for every build.
-- **A combination outside the roster** keeps the game's own figure on the map: an elf with Druid among
-  her classes, such as Cilla of the ready-made party, is drawn bare (an elf made new can't be a druid).
-  Cilla has a painting of her own on the inventory ([Cilla](#cilla)).
+- **A combination outside the roster** keeps the game's own figure on the map. The ready-made
+  party's elf [Cilla](#cilla) has a dedicated outfit for her three classes.
 - **The creation screen** changes the painting and the small figure as a class, the race or the sex is
   picked. With no class picked, the painting is Shattered Lands' own picture of the figure (the
   thri-kreen keeps its one painting throughout).
@@ -54,7 +53,7 @@ How many each race has:
 |---|---|---|
 | Human | 8 (the active class), man and woman | 8, man and woman |
 | Dwarf | 12, man and woman | 12, man and woman |
-| Elf | 37, man and woman | 37 for the man, 38 for the woman (with Cilla's) |
+| Elf | 37 for the man, 38 for the woman (with Cilla's) | 37 for the man, 38 for the woman (with Cilla's) |
 | Half-elf | 48, man and woman | 48, man and woman |
 | Half-giant | 10, man and woman | 10, man and woman |
 | Halfling | 21, man and woman | 21, man and woman |
@@ -109,11 +108,12 @@ are below in three pictures: single classes, two classes and three.
 
 ### Cilla
 
-Cilla, the ready-made party's elf, is a Druid/Preserver/Thief. An elf made new can't be a druid, so no
-elf outfit has Druid, and on the map she is the game's elf woman, bare. On the inventory she has a
-painting of her own, in a ragged plum mantle with a staff (in the picture of three classes above, too).
+Cilla is the ready-made party’s elf Preserver, earth Druid and Thief. A plum mantle covers one
+shoulder of her moss-green wrap. A gold sash crosses her chest, and she carries her tools on a
+leather belt. The inventory painting shows her with a staff. On the map she wears the same outfit
+and carries her equipped weapon through her walking and combat animations.
 
-![Cilla's inventory painting, the elf woman in a plum mantle and kilt with a staff, beside her figure on the map, the game's elf woman with no outfit](docs/outfits/cilla.png)
+![Cilla holding her staff beside her matching map sprite](docs/outfits/cilla.png)
 
 ## Half-elves
 

@@ -908,6 +908,21 @@ class ElfOutfitTests(unittest.TestCase):
             sheet[slots] = bytes(illegal)
             self.assertIsNone(classoutfits.for_sheet(sheet, 2059))
 
+    def test_cilla_has_a_complete_outfit_for_the_female_elf_model(self):
+        from itertools import permutations
+
+        sheet = bytearray(game.SHEET_SIZE)
+        sheet[game.SHEET_RACE] = game.ELF
+        woman, man = classoutfits.MODELS[305], classoutfits.MODELS[304]
+        for classes in permutations((11, 6, 17)):
+            sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] = bytes(classes)
+            self.assertEqual(classoutfits.for_sheet(sheet, woman), classoutfits.CILLA_ROLE)
+            self.assertIsNone(classoutfits.for_sheet(sheet, man))
+        for combat, count in ((False, 15), (True, 14)):
+            frames = classoutfits.frames(classoutfits.CILLA_ROLE, combat, woman)
+            self.assertEqual(len(frames), count)
+            self.assertTrue(all(f.head and f.regions and f.cloak for f in frames))
+
     def test_cleaned_faces_and_necklines_keep_the_original_mouth(self):
         # Native coordinates inspected against the retail sprites. In the second
         # forward strike the woman's head drops much farther than the man's.

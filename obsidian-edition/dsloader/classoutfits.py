@@ -176,6 +176,12 @@ ELF_ROLES = {combo: "/".join(_ELF_CLASSES[c] for c in combo)
              if size == 1 or (4 not in combo and not {3, 7}.issubset(combo))}
 
 
+# Cilla's preset is the only elf woman with this combination. Character creation
+# continues to use the normal elf class restrictions.
+CILLA_CLASSES = (2, 5, 8)
+CILLA_ROLE = "Druid/Preserver/Thief"
+ELF_WOMAN_ROLES = {**ELF_ROLES, CILLA_CLASSES: CILLA_ROLE}
+
 _CLASS_IDS = {"Cleric": 1, "Druid": 2, "Fighter": 3, "Gladiator": 4,
               "Preserver": 5, "Psionicist": 6, "Ranger": 7, "Thief": 8}
 
@@ -221,7 +227,7 @@ def for_sheet(sheet, model=None):
             return None
         roles = HALF_ELF_ROLES
     elif race == game.ELF and (model is None or model in ELVES):
-        roles = ELF_ROLES
+        roles = ELF_WOMAN_ROLES if model == MODELS[305] else ELF_ROLES
     elif race == game.DWARF and (model is None or model in DWARVES):
         roles = DWARF_ROLES
     if roles is not None:
