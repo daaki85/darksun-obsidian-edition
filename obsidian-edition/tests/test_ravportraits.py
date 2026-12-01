@@ -8,6 +8,8 @@ import struct
 import sys
 import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -63,6 +65,23 @@ class ShapeTests(unittest.TestCase):
         self.assertEqual(set(out), set(chunks))
         self.assertTrue(all(size(c) == (48, 46) for c in out.values()))
         self.assertEqual(rp.script_chunks(out), {})  # (already small: left)
+
+    def test_painted_faces_and_shrink_share_their_own_stock_frames(self):
+        paintings = rp.painted_faces()
+        self.assertTrue(paintings)
+        for number, face in paintings.items():
+            with self.subTest(port=number):
+                self.assertEqual(len(face), 32)
+                self.assertTrue(all(len(row) == 32 for row in face))
+                self.assertFalse(any(1 <= pixel <= 95 for row in face for pixel in row))
+        painted = next(iter(paintings))
+        plain = max(paintings) + 1
+        rows = {painted: sequel_face(border=202), plain: sequel_face(border=203)}
+        out = rp.script_chunks({("PORT", i): art.plnr_frames([r]) for i, r in rows.items()})
+        for number, expected in [(painted, paintings[painted]), (plain, rp.smaller(rows[plain], 8, 8, 56, None))]:
+            result = rp._rows(out["PORT", number])
+            self.assertEqual(result[1], rp.frame(rows[number])[1])
+            self.assertEqual([r[8:40] for r in result[7:39]], expected)
 
 
 class WindowTests(unittest.TestCase):
@@ -137,6 +156,26 @@ class PatchTests(unittest.TestCase):
 
 @unittest.skipUnless(WOTR, "DSUN_WOTR not set (the sequel's own files)")
 class GameFileTests(unittest.TestCase):
+    def test_painted_pixels_use_only_the_matching_stock_faces_fixed_entries(self):
+        with open(os.path.join(WOTR, "GPLDATA.GFF"), "rb") as f:
+            scripts = gff.read_gff(f.read())
+        reviews = Path(__file__).resolve().parents[2] / "playtest/logs/files/2026-11-30-portrait-candidates.zip"
+        for archive in (rp.ARCHIVE, reviews):
+            with patch.object(rp, "ARCHIVE", archive):
+                paintings = rp.painted_faces()
+            expected = {n for kind, n in scripts if kind == "PORT"}
+            if archive == rp.ARCHIVE:
+                expected -= {165, 178}  # These two symbols use the shrink.
+            self.assertEqual(set(paintings), expected)
+            for number, face in paintings.items():
+                with self.subTest(archive=archive, port=number):
+                    stock = rp._rows(scripts["PORT", number])
+                    allowed = {pixel for row in stock[rp.TOP:-rp.BOTTOM] for pixel in row[rp.LEFT:-rp.RIGHT]
+                               if pixel == 0 or pixel >= 96}
+                    self.assertEqual(len(face), 32)
+                    self.assertTrue(all(len(row) == 32 for row in face))
+                    self.assertLessEqual({pixel for row in face for pixel in row}, allowed)
+
     def test_the_game_files(self):
         with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:
             exe = f.read()
