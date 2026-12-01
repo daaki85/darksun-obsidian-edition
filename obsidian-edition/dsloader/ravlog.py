@@ -1696,7 +1696,9 @@ class RavDiceLog(dicelog.DiceLog):
     def _rav_region_map(self, region: int) -> Optional[bytes]:
         """A region's map from the sequel's RGNxxx.GFF (its 'MAP ' chunk), for the night tint's roofed floors."""
         folder = ravager.find_dir(self.game_dir)
-        return nighttint.region_map(os.path.join(folder, "RGN%03X.GFF" % region), "MAP ", region) if folder else None
+        from .files import find_file
+        path = find_file(folder, "RGN%03X.GFF" % region) if folder else None  # (either case, as the game's files)
+        return nighttint.region_map(path, "MAP ", region) if path else None
 
     def _panel_pass(self, now: float) -> None:
         """The Loader's stamp (DSCLOG2 takes the panel off when it is old), the palette's changes
