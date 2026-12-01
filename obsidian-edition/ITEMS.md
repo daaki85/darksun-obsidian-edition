@@ -287,7 +287,7 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/metal-axe.png) | axe | metal | — | Slaver Guard, Uzoma, a weapon rack in the Lower Castle, a weapon rack in the Subterranean Temple, a weapon rack in the slave pens | — |
 | ![](docs/items/obsidian-axe.png) | axe | obsidian | Weapon Merchant | Merzol | **new**: 1d8; 3 lb, as the bone axe |
 | ![](docs/items/bone-great-axe.png) | great axe | bone | Jark, Weapon Merchant | Wild Mul, Scar's henchmen (two of the three) | **new**: 1d10, two-handed; lighter than metal (and breaks as bone does); a warrior's starting great axe |
-| ![](docs/items/metal-great-axe.png) | great axe | metal | Weapon Merchant | the arena's champions (the half-giant) | **new**: the game's great axe, in metal |
+| ![](docs/items/metal-great-axe.png) | great axe | metal | Weapon Merchant | the arena's champions (the dwarf) | **new**: the game's great axe, in metal |
 | ![](docs/items/obsidian-great-axe.png) | great axe | obsidian | Jark, Weapon Merchant | — | **new**: 1d10, two-handed; a fire or earth cleric's starting great axe |
 | ![](docs/items/metal-pick.png) | pick | metal | Weapon Merchant | — | **new**: the game's pick, in metal; 1d6+1, the footman's pick (2d4 against a large target with [Creature size](FEATURES.md#creature-size)) |
 | ![](docs/items/stone-pick.png) | pick | stone | — | on the ground in the Hot Springs (two); a starting weapon | 1d6+1, the footman's pick (the game's 1d4+1); 2d4 against a large target with [Creature size](FEATURES.md#creature-size) |
@@ -298,7 +298,7 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/cahulaks.png) | cahulaks | bone | Weapon Merchant | the dead body by the arena's stone arch, in place of the game's plain gythka (the mod's, with the champions' bout) | — |
 | ![](docs/items/metal-cahulaks.png) | cahulaks | metal | Weapon Merchant | the arena's champions (the mul) | **new**: the game's cahulaks, in metal; earth and air clerics may use them |
 | ![](docs/items/obsidian-cahulaks.png) | cahulaks | obsidian | Jark | Scar | **new**: the game's cahulaks, in obsidian: earth, fire and air clerics may use them; an earth or fire cleric-warrior's starting cahulaks |
-| ![](docs/items/chatkcha.png) | chatkcha | obsidian | Jark, Bowyer | — | — |
+| ![](docs/items/chatkcha.png) | chatkcha | obsidian | Jark, Bowyer | the arena's champions (the Tohr-kreen) | — |
 | ![](docs/items/bow.png) | bow | wood | Jark, Kel, Bowyer | Wyvern Master, Ranger, Arant, Castle Guard, Guard, Arant's Guard, Arena Guard, Caravan Guard, Slaver Guard, Elven Leader, Uzoma, Drajian Guard, Army Commander, a chest in the Upper Castle, a chest in the Wyrm Belly, a chest in Dagolar's tunnels, Arant's lazy guard (the mod's) | — |
 | ![](docs/items/bow.png) | bow (***Fine Bow***) | wood | — | a [Spellarcher](KITS.md#spellarcher), as it is made, and the elf champion in the arena's bout ([the champions' bout](PEOPLE.md#the-champions-bout)) | **new**: a bow of fine make, +1 to hit, not magic (The Complete Fighter's Handbook's fine quality; its item box's "Hit +1") |
 | ![](docs/items/sling.png) | sling | leather | Bowyer | Mehtar, Renegade, a chest in the slave pens, a bag in the slave pens | — |
@@ -308,7 +308,7 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/double-spear.png) | double spear | wood | Jark | the arena's Gladiators (two of the three) | **new**, from Wake of the Ravager: 1d8; two-handed; gladiators only, as in the sequel; a specialist strikes a second foe at 1 less damage ([two-headed weapons](FEATURES.md#lotulis-and-double-spear)) |
 | ![](docs/items/trikal.png) | trikal | wood | Jark | one of the arena's three Gladiators | **new**, from Wake of the Ravager: 1d10; two-handed; gladiators only, as in the sequel; a specialist's hit trips ([trikal](FEATURES.md#trikal)); reaches two squares as a polearm ([polearm reach](FEATURES.md#polearm-reach)) |
 | ![](docs/items/javelin.png) | javelin | obsidian | Weapon Merchant, Bowyer | Village Hero, Elite Guard (in place of the bow) | **new**, from Wake of the Ravager: 1d6, thrown from the missile slot as the chatkcha |
-| ![](docs/items/metal-great-sword.png) | two-handed sword | metal | Melkor (Gedron) | — | **new**: the two-handed sword, in metal |
+| ![](docs/items/metal-great-sword.png) | two-handed sword | metal | Melkor (Gedron) | the arena's champions (the half-giant) | **new**: the two-handed sword, in metal |
 | ![](docs/items/metal-lotulis.png) | lotulis | metal | Melkor (Gedron) | — | **new**: the lotulis, in metal |
 | ![](docs/items/obsidian-lotulis.png) | lotulis | obsidian | Melkor (Gedron) | — | **new**: the lotulis, in obsidian: a fire cleric's too |
 | ![](docs/items/bone-great-sword.png) | two-handed sword | bone | Melkor (Gedron) | — | **new**: the two-handed sword, in bone: a water cleric's too; 11 lb, lighter than the obsidian and metal ones' 15, as the game's other bone weapons are (in Wake of the Ravager too) |
@@ -327,20 +327,20 @@ off AC 10 (the game's own numbers; a character's AC adds up its pieces).
 | Chest | leather | Leather Chest Armor | 1 | Jark, Armor Merchant | Warren Chief, Churrr, Krikor, Ranger, Kurzak, Chaero, Castle Guard, Guard, Tari, Skull Guardian, Worshipper, Low Warren Thug, Arant's Guard, Scar, Scar's henchmen (the mod's), Arena Guard, Warrior, Dagolar Guard, Tobrian, Caravan Guard, Lt. Kwerin, Mayor of Gedron, Slaver Guard, Merzol, Messenger, Visitor, Drajian Guard, Council Member, Notaku, Renegade, Wild Mul, Village Hero, Kalinin, the arena's champions (the halfling, the elf), the White Sand Outlaws, Arant's lazy guard (the mod's) | — |
 | Chest | bone | Ring Chest Armor | 1 | Armor Merchant | Mikquetzl, Uzoma | — |
 | Chest | bone | Brigandine Chest Armor | 2 | Jark, Armor Merchant | Arant, Keldar, Templar, Chaya, Caravan Master, Chahl, Father Garyn, Elven Leader | — |
-| Chest | bone | Scale Chest Armor | 2 | Jark | Templar, Uskuye, Elite Guard, a chest in the slave pens, the arena's champions (the half-giant, the mul) | — |
+| Chest | bone | Scale Chest Armor | 2 | Jark | Templar, Uskuye, Elite Guard, a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | — |
 | Chest | metal | Chain Chest Armor | 2 | — | Shadow King, Army Commander, a skeleton in the Undermountain | — |
 | Arms | leather | Leather Arm Armor | 1 | Armor Merchant | Churrr, Krikor, Ranger, Kurzak, Chaero, Castle Guard, Guard, Arant's Guard, Scar, Scar's henchmen (the mod's), Arena Guard, Warrior, Dagolar Guard, Tobrian, Caravan Guard, Lt. Kwerin, Mayor of Gedron, Slaver Guard, Merzol, Messenger, Visitor, Notaku, Village Hero, Kalinin, the arena's champions (the halfling, the elf), Hototo, Dagger, Arant's lazy guard (the mod's) | — |
 | Arms | bone | Ring Arm Armor | 1 | Armor Merchant | Wyvern Master, Mikquetzl | — |
 | Arms | bone | Brigandine Arm Armor | 1 | Armor Merchant | Keldar, Templar, Chaya, Caravan Master, Chahl, Elven Leader, Gladiator, Uzoma | — |
-| Arms | bone | Scale Arm Armor | 1 | Jark | Uskuye, Elite Guard, a chest in the slave pens, the arena's champions (the half-giant, the mul) | **new** placement |
+| Arms | bone | Scale Arm Armor | 1 | Jark | Uskuye, Elite Guard, a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | **new** placement |
 | Arms | metal | Chain Arm Armor | 2 | — | Templar, Army Commander, a chest in the Undermountain | — |
 | Legs | leather | Leather Leg Armor | 1 | Armor Merchant | Warren Chief, Churrr, Ranger, Skull Guardian, Worshipper, Mayor of Gedron, Council Member, Notaku, Village Hero, a chest in the Upper Castle, the arena's champions (the halfling, the elf), Scar (the mod's) | — |
 | Legs | bone | Ring Leg Armor | 1 | Jark, Armor Merchant | Mikquetzl | — |
 | Legs | bone | Brigandine Leg Armor | 1 | Jark, Armor Merchant | Keldar, Templar, Chaya, Caravan Master, Chahl, Elven Leader | — |
-| Legs | bone | Scale Leg Armor | 1 | Jark | Uskuye, Elite Guard, a chest in the slave pens, the arena's champions (the half-giant, the mul) | **new** placement |
+| Legs | bone | Scale Leg Armor | 1 | Jark | Uskuye, Elite Guard, a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | **new** placement |
 | Legs | metal | Chain Leg Armor | 1 | Armor Merchant | Army Commander, a skeleton in the Upper Castle | — |
 | Head | leather | Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | Armor Merchant, Kel (who sells it as Dapartea's Helm) | Kurzak, a chest in the Upper Castle, a chest in the slave pens, a bag in the slave pens, the arena's champions (the halfling, the elf), Scar (the mod's) | **new** placement |
-| Head | bone | Bone Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | — | a chest in the slave pens, the arena's champions (the half-giant, the mul) | **new**: the bone scale set's helm, worn by those who can wear the armour (not thieves) |
+| Head | bone | Bone Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | — | a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | **new**: the bone scale set's helm, worn by those who can wear the armour (not thieves) |
 | Hand | wood | Shield | 1 | — | Wyvern Master, Arant, Chaya, Elven Leader, Templar, a chest in the slave pens | — |
 | Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, Gladiator, the arena's champions (the half-giant, the halfling, the elf) | — |
 
@@ -431,7 +431,8 @@ a kit that wears no armour may too. Its pieces have no material.
 The lesser set is worn by the champions' Tohr-kreen, so it is there only in a
 game where the [champions' bout](PEOPLE.md#the-champions-bout) happens. A party
 [taken to the sequel](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) keeps
-its lesser pieces as they are; the greater set is a second, better one.
+its lesser pieces as they are, with their green shell; the sequel's greater set is a second, better
+one with amber-bronze plates. Both sets shimmer green.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-chitinward).
 

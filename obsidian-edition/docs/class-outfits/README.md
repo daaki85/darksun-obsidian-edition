@@ -22,19 +22,17 @@ In Shattered Lands and Wake of the Ravager, every race's inventory figure wears 
 
 ### Human inventory fittings
 
-The male and female portraits use separately fitted artwork for all eight classes. The Gladiator’s strap crosses the chest from a single shoulder guard, while the Fighter wears a closed jerkin with paired bone caps. The Cleric’s cream panel falls to the ankles. The Preserver’s plum mantle opens over the waist and falls behind the arms. The foreground fists on the man and the woman’s hands at her waist come from their original inventory poses.
+The male and female portraits are whole figures for all eight classes, painted head to foot (new faces and hair, no stock head kept) in the same style as the other races' roster, and imported on 30 November 2026 (Codex's roster in [reports/human-inventory-repaint](../../../reports/human-inventory-repaint/README.md), with DOSBox captures in both games). They keep the two stock poses: the man's fists at his sides and the woman's hands at her waist. The first fittings, drawn over the stock figure in November 2026, are kept for the record below.
 
-The man shows his hair above the collar and wears an open hood as a Thief. The Druid wears a green folded wrap above the ochre kilt. Dark leather distinguishes the Fighter’s overlapping hip flaps and the Gladiator’s harness against exposed skin.
+The sheet shows the first fittings, Loader-rendered at 2× on sand and at native size on a dark ground, with map insets of each human in front idle. [Compare the original poses and the previous and revised fittings](human-inventory-fittings.png). The game no longer shows these paintings.
 
-The sheet shows Loader-rendered portraits at 2× on sand and at native size on a dark ground. Each map inset shows the corresponding human in front idle. [Compare the original poses and the previous and revised fittings](human-inventory-fittings.png). The sheet was rendered on 27 November 2026, and all sixteen paintings have been touched since (among the changes the Cleric’s linen, the Rangers’ chins and shins, the man Preserver’s mantle, both Preservers’ chins and the woman Preserver’s skirt): where they differ, the game shows the later painting.
-
-![All eight human outfits, with male and female inventory portraits and their map references](human-inventory.png)
+![The first human outfits, with male and female inventory portraits and their map references](human-inventory.png)
 
 ### Importing a repainted figure
 
 A class can also be painted as one whole figure at native size (48×95 for the man, 44×88 for the woman). `python -m dsloader.inventoryart import GAME_DIR FIGURE CLASS PICTURE` turns it into the class's layer in `dsloader/inventory-garments.zip`. FIGURE is 0 for the man or 1 for the woman. CLASS is 1–8, in this order: Cleric, Druid, Fighter, Gladiator, Preserver, Psionicist, Ranger, Thief. `python -m dsloader.inventoryart import-roster GAME_DIR FOLDER` imports a whole roster at once: one subfolder per figure (`human-male` … `halfling-female`, `mul`, `thri-kreen`), each picture named by its classes (`cleric-fighter-thief.png`), and the thri-kreen's one `general.png`. Multiclass layers are named `{figure}/body{classes}`, the class numbers joined by hyphens (`4/body1-3-6`). The import command does four things:
 
-- It keeps the stock face. On the woman that includes her hair and tiara. Add `--repaint-head` for a class whose hood covers the head.
+- It takes the whole figure, head and all: no stock face is kept.
 - It keeps every pixel that matches the stock.
 - It cuts back to the parchment wherever the picture leaves stock bare.
 - It moves every colour into the palette entries that no area changes (16–79 and 128–222, without 19 and 21).

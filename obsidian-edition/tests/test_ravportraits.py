@@ -8,10 +8,13 @@ import struct
 import sys
 import tempfile
 import unittest
+from pathlib import Path
+from zipfile import ZipFile
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, gff, ravager, ravportraits as rp, wotrart  # noqa: E402
+from dsloader import art, gff, icons, ravager, ravportraits as rp, wotrart  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 SL = os.environ.get("DSUN_SL")
@@ -63,6 +66,67 @@ class ShapeTests(unittest.TestCase):
         self.assertEqual(set(out), set(chunks))
         self.assertTrue(all(size(c) == (48, 46) for c in out.values()))
         self.assertEqual(rp.script_chunks(out), {})  # (already small: left)
+
+    def test_late_decode_error_falls_back_for_already_decoded_faces(self):
+        chunks = {("PORT", n): art.plnr_frames([sequel_face(40 + n)]) for n in (1, 2)}
+        painting = [[99] * 32 for _ in range(32)]
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle = Path(tmp) / "faces.zip"
+            with ZipFile(bundle, "w") as archive:
+                for n in (1, 2):
+                    archive.writestr(str(n), icons.encode(painting))
+            with patch.object(rp, "ARCHIVE", bundle):
+                stock = {key: rp.portrait(chunk) for key, chunk in chunks.items()}
+                self.assertNotEqual(rp.script_chunks(chunks)["PORT", 1], stock["PORT", 1])
+                with patch.object(icons, "decode", side_effect=[painting, IndexError("incomplete row")]):
+                    self.assertEqual(rp.script_chunks(chunks), stock)
+
+    def test_without_the_bundle_every_face_made_smaller(self):
+        chunks = {("PORT", n): art.plnr_frames([sequel_face(40 + n)]) for n in (1, 2)}
+        for broken in (os.devnull + ".missing.zip", __file__):  # (no zip; not a zip)
+            with self.subTest(archive=broken), patch.object(rp, "ARCHIVE", broken):
+                out = rp.script_chunks(chunks)
+                self.assertEqual(set(out), set(chunks))
+        with tempfile.TemporaryDirectory() as tmp:  # (a readable zip, a face's picture cut short)
+            torn = os.path.join(tmp, "faces.zip")
+            with ZipFile(torn, "w") as archive:
+                archive.writestr("1", icons.encode([[5] * 32] * 32)[:19])  # (IndexError in the decoder)
+            with patch.object(rp, "ARCHIVE", Path(torn)):
+                self.assertEqual(rp.script_chunks(chunks), {k: rp.portrait(v) for k, v in chunks.items()})
+
+    def test_import_puts_an_indexed_png_in_the_bundle(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("PIL not installed")
+        face = [[(x * 7 + y) % 256 for x in range(32)] for y in range(32)]
+        with tempfile.TemporaryDirectory() as tmp:
+            image = Image.new("P", (32, 32))
+            image.putpalette([c for i in range(256) for c in (i, 255 - i, i // 2)])
+            image.putdata([p for row in face for p in row])
+            image.save(os.path.join(tmp, "12.png"))
+            bundle = os.path.join(tmp, "faces.zip")
+            ZipFile(bundle, "w").close()
+            with patch.object(rp, "ARCHIVE", Path(bundle)):
+                self.assertEqual(rp.import_faces(tmp), 1)
+                self.assertEqual(rp.painted_faces(), {12: face})
+
+    def test_painted_faces_and_shrink_share_their_own_stock_frames(self):
+        paintings = rp.painted_faces()
+        self.assertTrue(paintings)
+        for number, face in paintings.items():
+            with self.subTest(port=number):
+                self.assertEqual(len(face), 32)
+                self.assertTrue(all(len(row) == 32 for row in face))
+                self.assertFalse(any(1 <= pixel <= 95 for row in face for pixel in row))
+        painted = next(iter(paintings))
+        plain = max(paintings) + 1
+        rows = {painted: sequel_face(border=202), plain: sequel_face(border=203)}
+        out = rp.script_chunks({("PORT", i): art.plnr_frames([r]) for i, r in rows.items()})
+        for number, expected in [(painted, paintings[painted]), (plain, rp.smaller(rows[plain], 8, 8, 56, None))]:
+            result = rp._rows(out["PORT", number])
+            self.assertEqual(result[1], rp.frame(rows[number])[1])
+            self.assertEqual([r[8:40] for r in result[7:39]], expected)
 
 
 class WindowTests(unittest.TestCase):
@@ -137,6 +201,21 @@ class PatchTests(unittest.TestCase):
 
 @unittest.skipUnless(WOTR, "DSUN_WOTR not set (the sequel's own files)")
 class GameFileTests(unittest.TestCase):
+    def test_painted_pixels_use_only_the_matching_stock_faces_fixed_entries(self):
+        with open(os.path.join(WOTR, "GPLDATA.GFF"), "rb") as f:
+            scripts = gff.read_gff(f.read())
+        paintings = rp.painted_faces()
+        expected = {n for kind, n in scripts if kind == "PORT"} - {165, 178}  # (these two symbols: the shrink)
+        self.assertEqual(set(paintings), expected)
+        for number, face in paintings.items():
+            with self.subTest(port=number):
+                stock = rp._rows(scripts["PORT", number])
+                allowed = {pixel for row in stock[rp.TOP:-rp.BOTTOM] for pixel in row[rp.LEFT:-rp.RIGHT]
+                           if pixel == 0 or pixel >= 96}
+                self.assertEqual(len(face), 32)
+                self.assertTrue(all(len(row) == 32 for row in face))
+                self.assertLessEqual({pixel for row in face for pixel in row}, allowed)
+
     def test_the_game_files(self):
         with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:
             exe = f.read()

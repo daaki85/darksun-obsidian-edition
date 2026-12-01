@@ -37,9 +37,8 @@ How it works:
   a Cleric's or a Fighter's, but one of its own, with something of each (a Cleric/Fighter dwarf wears
   pale bone caps over cream linen).
 - **The thri-kreen** has no outfit on the map. It has one painting for every build.
-- **A combination outside the roster** keeps the game's own figure on the map: an elf with Druid among
-  her classes, such as Cilla of the ready-made party, is drawn bare (an elf made new can't be a druid).
-  Cilla has a painting of her own on the inventory ([Cilla](#cilla)).
+- **A combination outside the roster** keeps the game's own figure on the map. The ready-made
+  party's elf [Cilla](#cilla) has a dedicated outfit for her three classes.
 - **The creation screen** changes the painting and the small figure as a class, the race or the sex is
   picked. With no class picked, the painting is Shattered Lands' own picture of the figure (the
   thri-kreen keeps its one painting throughout).
@@ -54,7 +53,7 @@ How many each race has:
 |---|---|---|
 | Human | 8 (the active class), man and woman | 8, man and woman |
 | Dwarf | 12, man and woman | 12, man and woman |
-| Elf | 37, man and woman | 37 for the man, 38 for the woman (with Cilla's) |
+| Elf | 37 for the man, 38 for the woman (with Cilla's) | 37 for the man, 38 for the woman (with Cilla's) |
 | Half-elf | 48, man and woman | 48, man and woman |
 | Half-giant | 10, man and woman | 10, man and woman |
 | Halfling | 21, man and woman | 21, man and woman |
@@ -72,11 +71,16 @@ over an ochre kilt, the Fighter in a leather jerkin with bone shoulder caps, the
 with a strap across from a single bronze shoulder guard and a leather kilt, the Preserver in a plum
 mantle, the Psionicist in teal, the Ranger in a long green cloak, and the Thief in a slate hood.
 
+The inventory paintings are whole figures, face and hair too, painted in the same style as every other
+race's, so a class looks alike in every race: the Cleric in a draped cream toga, the Druid in a green
+and gold sash over a pleated kilt, the Psionicist in a teal tunic over one shoulder, and the Thief in
+dark leather under a slate hood.
+
 ![The human man and woman on sand-coloured ground in each of their eight outfits: Cleric, Druid, Fighter, Gladiator, Preserver, Psionicist, Ranger and Thief](docs/outfits/map-human.png)
 
 ![The human man and woman in their eight outfits walking towards the viewer, step by step](docs/outfits/human-walk.gif)
 
-![The human man's and woman's inventory paintings in each of the eight classes: the Cleric in cream, the Druid in a green wrap and ochre kilt, the Fighter in a leather jerkin, the Gladiator with a shoulder guard and strap, the Preserver in a plum mantle, the Psionicist in teal, the Ranger in a green cloak and the Thief hooded](docs/outfits/portraits-human.png)
+![The human man's and woman's inventory paintings in each of the eight classes: the Cleric in a cream toga, the Druid in a green and gold sash over a pleated kilt, the Fighter in a leather jerkin, the Gladiator with a shoulder guard and strap, the Preserver in a plum mantle, the Psionicist in a teal tunic, the Ranger in a green cloak and the Thief hooded in dark leather](docs/outfits/portraits-human.png)
 
 ## Dwarves
 
@@ -104,11 +108,12 @@ are below in three pictures: single classes, two classes and three.
 
 ### Cilla
 
-Cilla, the ready-made party's elf, is a Druid/Preserver/Thief. An elf made new can't be a druid, so no
-elf outfit has Druid, and on the map she is the game's elf woman, bare. On the inventory she has a
-painting of her own, in a ragged plum mantle with a staff (in the picture of three classes above, too).
+Cilla is the ready-made party’s elf Preserver, earth Druid and Thief. A plum mantle covers one
+shoulder of her moss-green wrap. A gold sash crosses her chest, and she carries her tools on a
+leather belt. The inventory painting shows her with a staff. On the map she wears the same outfit
+and carries her equipped weapon through her walking and combat animations.
 
-![Cilla's inventory painting, the elf woman in a plum mantle and kilt with a staff, beside her figure on the map, the game's elf woman with no outfit](docs/outfits/cilla.png)
+![Cilla holding her staff beside her matching map sprite](docs/outfits/cilla.png)
 
 ## Half-elves
 

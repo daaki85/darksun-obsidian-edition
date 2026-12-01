@@ -318,16 +318,23 @@ def _game_dir(args) -> str:
             raise CliError("No game folder chosen.")
         if not launch.is_game_dir(game_dir):
             raise CliError(f"{game_dir} has no {launch.game_dir_wanted()}.")
+    _remember(args, game_dir=os.path.abspath(game_dir))
+    return os.path.abspath(game_dir)
+
+
+def _remember(args, **more) -> None:
+    """Save --window-scale and --fullscreen/--windowed (and `more`) to settings.json before the
+    start, for either game: launch() reads the window from there."""
+    from . import launch
     with launch.SETTINGS_LOCK, launch._settings_file_lock():  # (another process's change kept)
         settings = launch.load_settings(strict=True)
-        changed = dict(settings, game_dir=os.path.abspath(game_dir))
+        changed = dict(settings, **more)
         if getattr(args, "window_scale", None):
             changed["window_scale"] = args.window_scale
         if getattr(args, "fullscreen", None) is not None:
             changed["fullscreen"] = args.fullscreen
         if changed != settings:
             launch.save_settings(changed)
-    return os.path.abspath(game_dir)
 
 
 def _engine_args(args) -> None:
@@ -357,6 +364,7 @@ def _ravager_dir(args) -> Optional[str]:
     if folder is None:
         raise CliError(f"Wake of the Ravager (GOG 1.1, DSUN.EXE {ravager.WOTR_SIZE:,} bytes) isn't "
                        f"{'in ' + given if given else 'found'}: give its folder, --ravager FOLDER.")
+    _remember(args)  # (the window options, as Shattered Lands' _game_dir saves them; its game_dir left alone)
     return folder
 
 

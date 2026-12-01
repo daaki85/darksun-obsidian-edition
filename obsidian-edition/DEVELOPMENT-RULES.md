@@ -895,7 +895,7 @@ The mod's rule:
   pairs it struck (`AOO_PAIRS`: striker's creature, mover's) forgotten.
 - **A step** (`AOO_TEST`, at the free attack's distance test): the blow when the mover's last square (its
   square less the step just made, the walk's +11h) was beside the slot and its square now isn't, and the slot
-  may strike (`AOO_MAY`: a blow left, other sides, not helpless or Afraid, the pair not struck yet). The
+  may strike (`AOO_MAY`: a blow left, other sides, not helpless or Afraid, the pair not struck yet; with all 16 of `AOO_PAIRS`' places taken the blow is still struck, the pair not kept). The
   striker's turn flags, attacks made and used and facing are kept (`AOO_KEEP`) and put back after
   (`AOO_POST`), so the blow is free; `AOO_ONE` makes a character's blow one swing (SL `AOO_SWING` at the swing
   loop's test, the sequel the loop's `SF_SITE`).
@@ -910,7 +910,7 @@ The mod's rule:
 - **The threatened squares** (`aoo.py`): the Loader works out the same rule for each square in reach (the
   game's route, diagonal steps first) and writes `SQ_AOO`, a bit a square in `SQ_MAP`'s layout, which the
   squares' drawing (SL `TINT_FAR`, the sequel `SQUARES_T`) marks red; `aoo.Count` puts the count over the
-  member in the hover label's slot. The dice log's line is `MN_AOO` (+0Ch: 0 a walk, 1 a shot, 2 bare hands).
+  member in the hover label's slot, reading the threats again for each new mover. The dice log's line is `MN_AOO` (+0Ch: 0 a walk, 1 a shot, 2 bare hands).
 - **The computer's creatures** were measured, not taught (Daaki's choice): in two fights none walked out of a
   party member's reach; the game's own targeting already goes for a foe in reach when its target is out of it.
 

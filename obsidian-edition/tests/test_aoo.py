@@ -155,6 +155,19 @@ class CountTests(unittest.TestCase):
         struct.pack_into("<hh", mem, DS * 16 + targeting.CAMERA, 0, 0)
         struct.pack_into("<hh", mem, DS * 16 + usable.POINTER, col * 16 + 8, row * 16 + 8)
 
+    def test_new_mover_uses_its_own_strike_history(self):
+        gd, count, names = Game(points=30), aoo.Count(), Names()
+        struct.pack_into("<H", gd.guest.mem, gd.pairs_at, FOE | 2 << 8)
+        self.pointer(gd, 50, 52)
+        count.update(gd, HDR, True, 1.0, names, [FOE], False)
+        self.assertEqual(names.shown, (MOVER, "1 attack of opportunity"))
+        gd.turn = 2
+        gd.place(2, 51, 50)
+        gd.points(30)
+        self.pointer(gd, 51, 52)  # leaves reach of the foe who already struck this member
+        count.update(gd, HDR, True, 1.1, names, [FOE], False)
+        self.assertIsNone(names.shown)
+
     def test_over_the_member(self):
         gd, c, names = Game(points=30), aoo.Count(), Names()
         self.pointer(gd, 50, 52)
