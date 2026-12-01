@@ -3,6 +3,7 @@ memory from its start, read and written in place, never made longer, a cut file 
 DOSBox-X told as a ProcessError; the mapped way (Windows') the same; and connect's choice of it."""
 
 import argparse
+import contextlib
 import os
 import subprocess
 import sys
@@ -26,6 +27,30 @@ def guest_ram() -> bytearray:
     for vector in range(32):  # (the interrupt table: most vectors in the BIOS's segment)
         ram[vector * 4 + 2:vector * 4 + 4] = (0xF000).to_bytes(2, "little")
     return ram
+
+
+class UnmappedWriteTests(unittest.TestCase):
+    def test_short_write_is_completed_or_reported(self):
+        from unittest.mock import patch
+
+        with tempfile.TemporaryDirectory() as folder, contextlib.ExitStack() as handles:
+            path = os.path.join(folder, "guest.mem")
+            with open(path, "wb") as f:
+                f.write(b"000000")
+            memory = FileMemory(path, mapped=False)
+            handles.callback(memory.close)
+            method = "pwrite" if hasattr(os, "pwrite") else "write"
+            write = getattr(os, method)
+
+            def one_byte(fd, data, *offset):
+                return write(fd, data[:1], *offset)
+
+            with patch.object(os, method, side_effect=one_byte):
+                try:
+                    memory.write(1, b"ABCD")
+                except ProcessError:
+                    return  # The caller can recover from an explicitly reported failure.
+            self.assertEqual(memory.read(0, 6), b"0ABCD0")
 
 
 class FileMemoryTests(unittest.TestCase):
