@@ -1,5 +1,6 @@
 """The saves kept under their names in the game (namedsaves.py)."""
 
+import importlib.util
 import os
 import sys
 import tempfile
@@ -39,6 +40,7 @@ class NamedSavesTests(unittest.TestCase):
             f.write(data)
         os.utime(path, (stamp, stamp))
 
+    @unittest.skipUnless(importlib.util.find_spec("tkinter"), "needs tkinter (the Loader's window)")
     def test_restore_dialog_defaults_to_the_named_copys_page_in_both_games(self):
         from unittest.mock import Mock, patch
         from dsloader import ravager, viewer

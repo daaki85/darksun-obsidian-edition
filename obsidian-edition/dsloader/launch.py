@@ -286,10 +286,10 @@ def load_settings(strict: bool = False, tries: int = SETTINGS_TRIES) -> dict:
                 time.sleep(SETTINGS_WAIT)
             except ValueError:
                 # (unreadable: kept aside as settings.json.bad, so the next save can't lose what it held)
-                _keep_aside()
+                _keep_aside(strict)
                 return {}
         if not isinstance(settings, dict):  # (JSON, but not the Loader's: kept aside too)
-            _keep_aside()
+            _keep_aside(strict)
             return {}
         _drop_misshapen(settings)
         from . import game
@@ -315,16 +315,20 @@ def _drop_misshapen(settings: dict) -> None:
         settings["pickpocketed"] = [e for e in settings["pickpocketed"] if isinstance(e, str)]
 
 
-def _keep_aside() -> None:
-    """settings.json, unreadable, renamed settings.json.bad (an earlier .bad kept as .bad-2...)."""
+def _keep_aside(strict: bool) -> None:
+    """settings.json, unreadable, renamed settings.json.bad (earlier ones kept: the first free of .bad-2, .bad-3
+    ..., never one written over, #521). If it can't be renamed, a STRICT read raises SettingsUnreadable, so the
+    save after it can't put the change alone over the file the player may still mend by hand."""
     bad, n = SETTINGS + ".bad", 1
-    while os.path.exists(bad) and n < 100:
+    while os.path.exists(bad):
         n += 1
         bad = f"{SETTINGS}.bad-{n}"
     try:
         os.replace(SETTINGS, bad)
-    except OSError:
-        pass
+    except OSError as e:
+        if strict:
+            raise SettingsUnreadable(e.errno, f"settings.json can't be read, nor kept aside as {os.path.basename(bad)} "
+                                     f"({e.strerror or e})", SETTINGS) from e
 
 
 def save_settings(settings: dict) -> None:

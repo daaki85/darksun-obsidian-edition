@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+## Pull request #522
+
+**Fixed: a damaged settings.json kept for mending** (closes #521; Codex's regression tests), both games: when the
+Loader couldn't rename an unreadable `settings.json` aside, the next option change wrote just that change over it;
+now that change stops with the file left as it was (`SettingsUnreadable`, as for a file held a moment). And with
+backups up to `settings.json.bad-100` already there, the next was renamed over the hundredth; now it takes the first
+free number.
+
 ## Pull request #520
 
 **Fixed: Put a save in a slot... for a Wake of the Ravager save** (closes #519; Codex's regression test): the Loader's
