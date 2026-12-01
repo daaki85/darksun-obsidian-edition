@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the champions' Tohr-kreen throws a chatkcha.** Beside Kreenfang (held) and the Chitinward, the
+champions' Tohr-kreen carries the game's plain obsidian chatkcha in its missile slot (the user's ask), thrown
+twice a round as every thri-kreen's; it is in its body afterwards. Shattered Lands' alone (the bout is its
+story). **Docs:** the people page's champions table, the items, features and content pages.
+
 **Changed: the human portraits repainted.** The human man's and woman's inventory and creation paintings, all
 eight classes, are whole new figures in the style of the other races' (Codex's roster, branch
 `codex/human-whole-figure-roster`), faces and hair too: the first fittings were outfits drawn over the stock

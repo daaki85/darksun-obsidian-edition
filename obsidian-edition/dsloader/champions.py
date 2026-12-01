@@ -4,7 +4,10 @@ Kreenfang (the arena's gythka +1, no longer on the dead body by the stone arch).
 
 - The team: six people of the arena's own kinds, each an object of its own (a copy of the kind's,
   OBJECTS, so the others of the kind stay as they are), named "Champion", with gear of its own in
-  its record: the Tohr-kreen (the arena's, 292) with Kreenfang, wearing the Chitinward (worldgear.CHITINWARD,
+  its record: the Tohr-kreen (the arena's, 292) with Kreenfang and a chatkcha (the game's plain
+  obsidian one, CHATKCHA_TYPE, in the missile slot, which asks nothing of the hands, so the gythka
+  stays held: thrown at range, 2 a round as every thri-kreen's, DSCLOG's OWN_THROWS; the user's,
+  2026-12-01), wearing the Chitinward (worldgear.CHITINWARD,
   a thri-kreen's own armour, the user's, 2026-11-30: 4 better AC, as the game would put it on at its first
   action in any case); a half-giant (the arena's Guard,
   293) with a metal great axe, a leather shield and full scale armour and a bone helm; a mul
@@ -66,6 +69,7 @@ LEATHER_ARM, LEATHER_LEGS, LEATHER_HELM, BONE_HELM = 0x07, 0x08, 0x05, game.BONE
 # the game's plain leather Helm (its first of the type is Dapartea's Helm, named: not that)
 HELM = npcitems._item("03fc000000000500000005000000000004ff060000")
 BOW_TYPE, ARROWS_TYPE, SLING_TYPE, LONG_SWORD_TYPE = 0x01, 0x3E, 0x40, 0x2D
+CHATKCHA_TYPE = 0x30  # (the game's chatkcha, obsidian: worldgear.CHATKCHA)
 BONE_SHORT_SWORD_TYPE, BONE_DAGGER_TYPE = game.BONE_SHORT_SWORD_TYPE, game.BONE_DAGGER_TYPE
 
 SCROLL_SPELLS = (game.FOG_SPELL, game.SPOOK_SPELL, game.REFLECT_SPELL)
@@ -115,7 +119,8 @@ def gear(chunks) -> Dict[int, List[Tuple[bytes, int]]]:
     item = lambda kind: game_item(chunks, kind)
     gythka = item(game.GYTHKA_TYPE)
     out = {
-        TOHR_KREEN: [(arms.magic(gythka, arms.GYTHKA_VALUE, arms.GYTHKA_NAME) if gythka else None, RIGHT)]
+        TOHR_KREEN: [(arms.magic(gythka, arms.GYTHKA_VALUE, arms.GYTHKA_NAME) if gythka else None, RIGHT),
+                     (item(CHATKCHA_TYPE), MISSILE)]
         + list(zip(worldgear.CHITINWARD, (CHEST, ARM, LEGS))),
         HALF_GIANT: [(worldgear.weapon(worldgear.METAL_GREAT_AXE), RIGHT), (item(SHIELD_TYPE), LEFT),
                      (item(SCALE_CHEST), CHEST), (item(SCALE_ARM), ARM), (item(SCALE_LEGS), LEGS),
@@ -219,7 +224,7 @@ def body_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
 
 # the slot each champion's item goes to, by item type
 SLOTS: Dict[int, Sequence[Tuple[int, int]]] = {
-    TOHR_KREEN: ((game.GYTHKA_TYPE, RIGHT), (game.KREEN_CHEST_TYPE, CHEST), (game.KREEN_ARMS_TYPE, ARM),
+    TOHR_KREEN: ((game.GYTHKA_TYPE, RIGHT), (CHATKCHA_TYPE, MISSILE), (game.KREEN_CHEST_TYPE, CHEST), (game.KREEN_ARMS_TYPE, ARM),
                  (game.KREEN_LEGS_TYPE, LEGS)),
     HALF_GIANT: ((game.METAL_GREAT_AXE_TYPE, RIGHT), (SHIELD_TYPE, LEFT), (SCALE_CHEST, CHEST),
                  (SCALE_ARM, ARM), (SCALE_LEGS, LEGS), (BONE_HELM, HEAD)),

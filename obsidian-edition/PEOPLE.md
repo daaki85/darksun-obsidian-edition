@@ -141,7 +141,7 @@ The first wave is six **champions** in place of the game's:
 
 | Champion | Weapons | Armour |
 |---|---|---|
-| Tohr-kreen | **Kreenfang** (a gythka +1) | the **Chitinward** +1, chest, arms and legs ([the thri-kreen's own armour](ITEMS.md#the-chitinward): AC 5 to 1) |
+| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward** +1, chest, arms and legs ([the thri-kreen's own armour](ITEMS.md#the-chitinward): AC 5 to 1) |
 | Half-giant | a metal great axe | full scale, a bone helm, a leather shield |
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
@@ -151,10 +151,10 @@ The first wave is six **champions** in place of the game's:
 The Tohr-kreen, the halfling and the elf have DEX 22 (AC 5 better and +4 with missiles and to
 initiative, as AD&D's table has it). They fight with their weapons, the two archers shooting (the
 halfling's staff sling, two-handed, sits in the missile slot as the game's slings do, so its sword
-and shield stay, and needs no ammunition; the defiler's Darts +1 sit there too, beside its dagger), and their armour counts on top of their kinds' AC, as the
+and shield stay, and needs no ammunition; the Tohr-kreen's chatkcha sits there too, beside Kreenfang, thrown twice a round as every thri-kreen's; and the defiler's Darts +1, beside its dagger), and their armour counts on top of their kinds' AC, as the
 party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
 from the start too). What they carry is on their bodies afterwards; the Tohr-kreen falls as a dead
-Tohr-kreen of its own (as every thri-kreen now does), Kreenfang and the Chitinward in it (and the elf's Fine Bow and
+Tohr-kreen of its own (as every thri-kreen now does), Kreenfang, the chatkcha and the Chitinward in it (and the elf's Fine Bow and
 the Chill Arrows it didn't shoot in the elf's, the defiler's Bracers of Defense in its: a party can
 have them early, the arrows for a Spellarcher alone, the Chitinward, Shattered Lands' only set, for a
 thri-kreen alone). The bout comes once. A party that breaks out

@@ -1426,7 +1426,9 @@ Spellarcher, and `ARROW_HIT` casts the arrows' spell then, so the elf's cast Chi
 arrows their plus (`ARCHER_LEVEL`, `spellarrows.archer_level`: +1 from 5th, +2 from 9th). The halfling's missile
 weapon is the game's staff sling (type 0, `game.STAFF_SLING_TYPE`): in the missile slot, which the
 game never weighs against the hands, so its bone short sword and shield stay; the game's slings
-shoot with nothing in the ammunition slot. The defiler wears
+shoot with nothing in the ammunition slot. The Tohr-kreen's chatkcha (`champions.CHATKCHA_TYPE`, the game's
+first plain one) sits in the missile slot the same way, Kreenfang held: thrown, two a round by
+DSCLOG's `OWN_THROWS` (any thri-kreen's, foes too). The defiler wears
 Bracers of Defense AC 6 on its arms (`worldgear.bracers(6)`; a save that has been to Mikquetzl's
 region keeps his pair, as the game made him there with it); it wears no
 armour or helm, so they count (`PROBE_RING_AC`, `INT F8h`, asks of any creature's worn items).

@@ -48,7 +48,8 @@ class ObjectTests(unittest.TestCase):
                                    champions.SCALE_ARM, champions.SCALE_LEGS, champions.SLING_TYPE,
                                    champions.LEATHER_ARM, champions.LEATHER_LEGS, champions.LEATHER_HELM,
                                    champions.LEATHER_CHEST, champions.BOW_TYPE, champions.ARROWS_TYPE,
-                                   champions.LONG_SWORD_TYPE, game.STAFF_SLING_TYPE)]
+                                   champions.LONG_SWORD_TYPE, game.STAFF_SLING_TYPE,
+                                   champions.CHATKCHA_TYPE)]
         self.chunks = {("RDFF", 900): person(900, b"Merchant", items=stock)}
         for obj, base in champions.BASES.items():
             self.chunks[("RDFF", base)] = person(base, b"Kind %d" % base, items=[item(18)])
@@ -77,8 +78,11 @@ class ObjectTests(unittest.TestCase):
             recs = dataitems.records(out[("RDFF", obj)])[0]
             self.assertEqual(recs[0].data[game.CREATURE_ABILITIES + 1], dex)
             self.assertEqual(recs[1].data[game.SHEET_ABILITIES + 1], dex)
-        gythka, *chitin = dataitems.items_of(out[("RDFF", champions.TOHR_KREEN)])
+        gythka, chatkcha, *chitin = dataitems.items_of(out[("RDFF", champions.TOHR_KREEN)])
         self.assertEqual((gythka[game.ITEM_PLUS], struct.unpack_from("<H", gythka, game.ITEM_NAME)[0]), (1, 0x148))
+        # (and a plain chatkcha, the game's, for the missile slot: the user's, 2026-12-01)
+        self.assertEqual(chatkcha, item(champions.CHATKCHA_TYPE))
+        self.assertIn((champions.CHATKCHA_TYPE, champions.MISSILE), champions.SLOTS[champions.TOHR_KREEN])
         # (and the Chitinward it wears, the lesser set: +1, 10,000 / 6,000 / 6,000, the user's)
         self.assertEqual([(struct.unpack_from("<H", r, game.ITEM_TYPE)[0], r[game.ITEM_PLUS],
                            struct.unpack_from("<H", r, 6)[0]) for r in chitin],
