@@ -1,8 +1,12 @@
 # Wake of the Ravager portrait review
 
-A is the current Loader shrink. B uses the same crop, lighting and colours. Compare the 32×32 pairs at 100% zoom first. The larger sheets show where a pixel changed.
+On December 1, B was accepted for all 176 character portraits. The Loader bundle restores the shrink’s eye colours at the flagged pixels on PORTs 37, 42, 78, 102, 113, 123, 135, 155 and 159. The two symbols (165 and 178) use the Loader fallback. The review ZIP and November 30 sheets below preserve the versions Claude compared.
 
-Only Kael (54) is enabled on this branch. For the other 175 character portraits, I marked the visible features on the stock art and used a local colour-sampling pass to pick small changes around the eyes, nose shadow and mouth. Between 3 and 11 feature pixels changed per portrait. PORT 165 (a triangular object) and 178 (an emblem) retain the exact shrink.
+[Compare the nine corrected faces with the shrink and the reviewed B at 1× and 4×](img/2026-12-01-portrait-specks.png)
+
+A is the Loader shrink. B uses the same crop, lighting and colours. Compare the 32×32 pairs at 100% zoom first. The larger sheets show where a pixel changed.
+
+The November 30 review build enabled only Kael (54). For the other 175 character portraits, I marked the visible features on the stock art and used a local colour-sampling pass to pick small changes around the eyes, nose shadow and mouth. Between 3 and 11 feature pixels changed per portrait. PORT 165 (a triangular object) and 178 (an emblem) retain the exact shrink.
 
 Two shrinks also carry cycled palette index 1. B replaces four such pixels on PORT 68 and eighteen on PORT 116 with the nearest fixed colour already in that portrait. All sheets use the RGN032 area palette.
 

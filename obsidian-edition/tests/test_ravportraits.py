@@ -163,8 +163,10 @@ class GameFileTests(unittest.TestCase):
         for archive in (rp.ARCHIVE, reviews):
             with patch.object(rp, "ARCHIVE", archive):
                 paintings = rp.painted_faces()
-            if archive == reviews:
-                self.assertEqual(set(paintings), {n for kind, n in scripts if kind == "PORT"})
+            expected = {n for kind, n in scripts if kind == "PORT"}
+            if archive == rp.ARCHIVE:
+                expected -= {165, 178}  # These two symbols use the shrink.
+            self.assertEqual(set(paintings), expected)
             for number, face in paintings.items():
                 with self.subTest(archive=archive, port=number):
                     stock = rp._rows(scripts["PORT", number])
