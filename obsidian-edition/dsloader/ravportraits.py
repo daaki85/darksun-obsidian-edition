@@ -15,7 +15,8 @@ frame 0, drawn at (0FCh, 0Bh) by 836F1h), SELL (BUTN 13304) under it at (255, 59
 
 The Loader's copies make them Shattered Lands':
   * GPLDAT2.GFF: each PORT 48 by 46, the frame cut down from the face's own (its corners kept, the middle
-    of each side left out: `frame`) round the face made 32 by 32 (`smaller`) at (8, 7);
+    of each side left out: `frame`) round a 32 by 32 face at (8, 7): the touched-up painting bundled in
+    ravager-talk-faces.zip (`painted_faces`; `python -m dsloader.ravportraits import PICTURES` adds PNGs) where there is one, else the face made smaller (`smaller`);
   * RESOURC2.GFF: BMP 12000 the same frame, empty (frame 0, under the shop's face) and round Shattered
     Lands' dark-sun emblem (frame 1; with no Shattered Lands folder, or its interface left out, the sequel's
     grey wash made 32 by 32: `empty_frame`), WIND 12500 58 high with its text box at x 58 (Shattered Lands'
@@ -29,8 +30,11 @@ the face in its frame at (252, 11), SELL under it, MORE alone at the bottom.
 The frame is the sequel's own art (Shattered Lands' drawing enlarged), so Shattered Lands' interface
 (ravui) on or off it looks the same. SKIP ("small_portraits", RAV_SKIP's control) leaves all of it out."""
 
+from pathlib import Path
 import struct
-from typing import List, Optional, Sequence, Tuple
+from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
+import zlib
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from . import art, gff
 from .gamepatch import Patch
@@ -152,11 +156,56 @@ def smaller(rows: Rows, x0: int, y0: int, side: int, palette: Optional[Sequence[
     return out
 
 
-def portrait(chunk: bytes, border: Rows, palette=None) -> bytes:
-    """A sequel PORT chunk made Shattered Lands' size: BORDER (`frame`) round its face made FACE square."""
+ARCHIVE = Path(__file__).with_name("ravager-talk-faces.zip")
+
+
+def painted_faces() -> Dict[int, Rows]:
+    """The bundled 32 by 32 faces by PORT number: picture chunks (icons.encode), as inventory-garments.zip's
+    layers, so the Loader reads them with the game's own picture code (`import` puts PNGs in)."""
+    from . import icons
+    faces = {}
+    with ZipFile(ARCHIVE) as archive:
+        for name in archive.namelist():
+            rows = icons.decode(archive.read(name))
+            if len(rows) != FACE or any(len(row) != FACE or None in row for row in rows):
+                raise ValueError(f"the face {name} is not {FACE} by {FACE}")
+            faces[int(name)] = rows
+    return faces
+
+
+def import_faces(pictures: str) -> int:
+    """Put each 32 by 32 indexed PNG in PICTURES (a folder or a zip, each named by its PORT number, its pixels
+    the sequel's colour numbers) into the bundle, over any face of that number; how many."""
+    import io
+    from PIL import Image
+    from . import icons
+    if Path(pictures).is_dir():
+        found = {p.stem: p.read_bytes() for p in Path(pictures).glob("*.png")}
+    else:
+        with ZipFile(pictures) as source:
+            found = {Path(n).stem: source.read(n) for n in source.namelist() if n.lower().endswith(".png")}
+    with ZipFile(ARCHIVE) as archive:
+        kept = {n: archive.read(n) for n in archive.namelist()}
+    for stem, data in found.items():
+        image = Image.open(io.BytesIO(data))
+        if image.mode != "P" or image.size != (FACE, FACE):
+            raise ValueError(f"{stem}.png is not a {FACE} by {FACE} indexed picture")
+        pixels = list(image.tobytes())  # (P mode: a byte a pixel, its colour number)
+        kept[str(int(stem))] = icons.encode([pixels[y * FACE:(y + 1) * FACE] for y in range(FACE)])
+    with ZipFile(ARCHIVE, "w", ZIP_DEFLATED) as archive:
+        for name in sorted(kept, key=int):
+            archive.writestr(name, kept[name])
+    return len(found)
+
+
+def portrait(chunk: bytes, border: Optional[Rows] = None, palette=None, face=None) -> bytes:
+    """Compose a painted or reduced face inside this speaker's own frame."""
     rows = _rows(chunk)
-    x0, y0, side, _ = _hole(rows)
-    face = smaller(rows, x0, y0, side, palette)
+    if border is None:
+        border = frame(rows)
+    if face is None:
+        x0, y0, side, _ = _hole(rows)
+        face = smaller(rows, x0, y0, side, palette)
     out = [list(r) for r in border]
     for y in range(FACE):
         out[TOP + y][LEFT:LEFT + FACE] = face[y]
@@ -169,20 +218,21 @@ def _sized(chunk: bytes) -> Tuple[int, int]:
 
 
 def script_chunks(scripts: gff.Chunks, palette=None) -> gff.Chunks:
-    """GPLDATA.GFF's PORT chunks made smaller (`portrait`), the frame the first face's (PORT 1, else the
-    first); none if the faces aren't the sequel's (72 or so square) or one isn't in the PLNR form."""
+    """Make each sequel PORT with its own frame, using the shrink for any unpainted ID."""
     faces = sorted(k for k in scripts if k[0] == "PORT")
     if not faces:
         return {}
-    first = ("PORT", 1) if ("PORT", 1) in faces else faces[0]
     try:
-        border = frame(_rows(scripts[first]))
+        paintings = painted_faces()
+    except (OSError, ValueError, IndexError, struct.error, zlib.error, BadZipFile):
+        paintings = {}  # (the bundle missing or unreadable: every face made smaller, as before #502)
+    try:
         out = {}
         for key in faces:
             w, h = _sized(scripts[key])
             if w <= WIDTH or h <= HEIGHT:
                 return {}  # (already small: Shattered Lands' or a copy made before)
-            out[key] = portrait(scripts[key], border, palette)
+            out[key] = portrait(scripts[key], palette=palette, face=paintings.get(key[1]))
         return out
     except (ValueError, IndexError, struct.error):
         return {}
@@ -294,3 +344,13 @@ def resource_chunks(resource: gff.Chunks, scripts: Optional[gff.Chunks], inside:
     if shop:
         out[("WIND", SHOP_WINDOW)] = shop
     return out
+
+
+if __name__ == "__main__":
+    import sys
+    if len(sys.argv) == 3 and sys.argv[1] == "import":
+        print(f"{import_faces(sys.argv[2])} faces put in {ARCHIVE.name}")
+        sys.exit(0)
+    print("python -m dsloader.ravportraits import PICTURES (a folder or zip of 32x32 indexed PNGs named by PORT "
+          "number)", file=sys.stderr)
+    sys.exit(2)

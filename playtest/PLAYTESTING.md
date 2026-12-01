@@ -301,7 +301,9 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
     arenatrip.sh` from `pens-after-scar` (toalarm.sh then leaves Cilla's thief level alone; the
     rests, the call and the walk went the same, 2026-11-18): "Autosave: "Auto - Day 2, 17:01 - The
     arena" (the QUICK page, slot 6)" 4 s after arriving; `loadquick.sh 6` loads it from a fresh
-    start, and the walk onto the platform starts the champions' bout.
+    start, and the walk onto the platform starts the champions' bout. The walk must come from the north: from (504, 360) (`walkto.py 504 360`, `viewto.py 504
+    360`) a click at screen (144, 145), map (488, 425), starts it; a party already on the platform at
+    (488, 472), walked up to (488, 424) and back, starts nothing (logs/2026-12-01-champions-dwarf.md).
   - **Scar's trip from a save**: the arena's gate (488, 200); `viewto.py 500 380`, then clicks at
     screen (144, 140) (the gap, to 488, 424) and (150, 185) (the platform, 488, 472) with the walk
     arrow: the Announcer, then `fight_on 1`. After the bout: the "Go back to the pens" box, the
@@ -1090,7 +1092,7 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
 - **The Chitinward, thri-kreen only armour, for a test** (logs/2026-11-30-chitinward.md): in Shattered Lands
   `setitem.py ITEM rec=HEX` with `worldgear.CHITINWARD`'s records (`python3 -c "from dsloader import worldgear;
   print([i.hex() for i in worldgear.CHITINWARD])"`) on held items of K'ratchek's and another member's; in the sequel
-  `ravsetitem.py ITEM 22740:2 ITEM 22742:2 ITEM 22744:2` (the greater set's objects; Thy'rokh is combatant 2 of
+  `ravsetitem.py ITEM 19907:2 ITEM 19908:2 ITEM 19909:2` (the greater set's objects, `ravgear.picture_object`; 22740, 22742 and 22744 are the numbers saves before #496 gave them, which the Loader repoints on load; Thy'rokh is combatant 2 of
   `ravager-after-ambush`, Ar'Anda 0). An item made armour in memory but held in a hand or the missile slot is moved
   to the worn list when the inventory opens, so its AC counts at once: read the AC line before and after a piece
   is put on, not against the AC before the edit. In the sequel the portraits are at game (30, 25), (30, 71), (30,
@@ -1784,6 +1786,8 @@ tools, and where each is described:
 ## Pictures for the docs
 
 For an outfit review with the loader detached, stage the walking and fighting chunks in the disposable pictures file before DOSBox starts. Record the object, figure, class combination, and worn items for each party member. A fixed-state capture can verify how the sprite and its palette cycle look in the map view. Exercise inventory changes separately with the loader attached. [Dwarf and human play log](logs/2026-11-23-dwarf-human-outfits.md)
+
+For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourth party member in inventory. Its saved elf figure is 5 and its class bytes are 11, 6, 17 (Preserver, earth Druid, Thief). The female elf with all three is a ready-made character outside the creation roster. [Cilla’s portrait and sprite check](logs/2026-11-30-cilla-outfit.md)
 
 - **Which pictures the class outfits change** (logs/2026-11-27-docs-pictures-retake.md,
   logs/2026-11-28-docs-audit-pictures.md): the map figures, the creation screen's small figure and its

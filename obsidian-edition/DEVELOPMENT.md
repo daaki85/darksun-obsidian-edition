@@ -404,7 +404,7 @@ python -m dsloader processes                     # is DOSBox found?
 ```
 
 After `launch` or `play`, `--window-scale 1` to `4`, `--fullscreen` or `--windowed` choose the
-game's window as **Game window** does, and `--recompiled PROGRAM` runs Dark Sun Recompiled in place
+game's window as **Game window** does, for either game (with `--ravager` too), and `--recompiled PROGRAM` runs Dark Sun Recompiled in place
 of DOSBox from then on (`--dosbox` goes back: [the README](README.md#dark-sun-recompiled)).
 `--game-dir` names the game's folder (for `launch`, `play` and `checks`; remembered after the first
 time). `dicelog --all` also shows the rolls the log can't label (as **Show unlabelled rolls**), and
@@ -611,7 +611,7 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `ravui.py` | Shattered Lands' interface in the sequel: its screens' pictures and icons, from the player's SL copy | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravfigures.py` | the sequel's figures redrawn in Shattered Lands' style (`ravager-figures.zip`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravdress.py` | the class outfits on the sequel's party | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
-| `ravportraits.py` | the sequel's talk portraits at Shattered Lands' size | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
+| `ravportraits.py` | the sequel's talk portraits at Shattered Lands' size: the touched-up 32×32 faces bundled in `ravager-talk-faces.zip` (a picture chunk a PORT, named by its number, as `inventory-garments.zip`'s layers; `python -m dsloader.ravportraits import PICTURES` puts 32×32 indexed PNGs in; a face not in it made smaller at the start) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravshine.py` | the sequel's magic items' shine | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
 | `ravicons.py` | the sequel's item pictures made to match Shattered Lands' (`ravager-item-icons.txt`, its redraws) | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
 | `ravglow.py` | magic items glowing alike in both games | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |

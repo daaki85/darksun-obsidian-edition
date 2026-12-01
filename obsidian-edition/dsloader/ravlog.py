@@ -2363,7 +2363,8 @@ class RavDiceLog(dicelog.DiceLog):
     _chitinward_at = None
 
     def _mend_chitinward(self) -> None:
-        """Repoint a saved +2 piece still using the shared green picture. Check live lists under the item gate."""
+        """Repoint a saved +2 Chitinward piece still on the +1's object number (saves before #496) to its own
+        picture, in every item record, under the item gate."""
         from . import icons, ravgear
         gd = self.game
         if gd is None or self.tsr_hdr is None:
@@ -2387,15 +2388,16 @@ class RavDiceLog(dicelog.DiceLog):
             return
         try:
             items = ring.held(gd)
-            for thing in range(ring.THING_COUNT):
-                for index, rec in items.chain(thing, inside=False):
-                    picture = ravgear.legacy_shell(rec)
-                    if picture is not None and ("BMP ", picture) in objects:
-                        at = items.items + index * game.ITEM_SIZE
-                        cache = at + icons.PICTURE_CACHE
-                        with self._writable([(at, 2), (cache, 2)]):
-                            self.guest.write(cache, bytes(2))
-                            self.guest.write(at, struct.pack("<h", -picture))
+            # Every record in the table, read again under the gate: worn, packed, in a bag, on the ground or
+            # a seller's (ravgear.chunks keeps the old numbers drawable meanwhile, so nothing shows a hole).
+            for index in range(itemgate.ITEM_RECORDS):
+                picture = ravgear.legacy_shell(items.item(index))
+                if picture is not None and ("BMP ", picture) in objects:
+                    at = items.items + index * game.ITEM_SIZE
+                    cache = at + icons.PICTURE_CACHE
+                    with self._writable([(at, 2), (cache, 2)]):
+                        self.guest.write(cache, bytes(2))
+                        self.guest.write(at, struct.pack("<h", -picture))
             self._chitinward_at = area
         finally:
             itemgate.release(gd)

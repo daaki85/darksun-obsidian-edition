@@ -884,8 +884,8 @@ class Viewer:
             self.status.set(f"The named saves are in {folder}")
 
     def restore_save(self) -> None:
-        """A save file (a named copy) put in a slot of the game's list, to be loaded from there: Shattered
-        Lands' or, for one of its saves, Wake of the Ravager's (one page of ten)."""
+        """A save file (a named copy) put in a page and slot of the game's list, to be loaded from there:
+        Shattered Lands' or, for one of its saves, Wake of the Ravager's (four pages of ten in both)."""
         try:
             os.makedirs(namedsaves.NAMED, exist_ok=True)
         except OSError:
@@ -902,27 +902,21 @@ class Viewer:
                                     "hasn't found Wake of the Ravager: choose its folder above first.", parent=self.root)
             return
         m = namedsaves.COPY.match(os.path.basename(copy))
-        if wotr:
-            where = simpledialog.askstring("Put a save in a slot", "Which slot of Wake of the Ravager's list? "
-                                           "(1 to 10)", parent=self.root,
-                                           initialvalue=str(int(m.group(2))) if m else "1")
-            where = where and "1-" + where.strip()
-        else:
-            where = simpledialog.askstring("Put a save in a slot", "Which page and slot of the game's list? "
-                                           "(page 1 to 4, slot 1 to 10, as 2-5)", parent=self.root,
-                                           initialvalue=f"{m.group(1)}-{int(m.group(2))}" if m else "1-1")
+        pages = namedsaves.WOTR_PAGES if wotr else len(namedsaves.PAGES)
+        where = simpledialog.askstring("Put a save in a slot", "Which page and slot of the game's list? "
+                                       f"(page 1 to {pages}, slot 1 to 10, as 2-5)", parent=self.root,
+                                       initialvalue=f"{m.group(1)}-{int(m.group(2))}" if m else "1-1")
         if not where:
             return
         try:
             page, slot = (int(n) for n in where.replace(" ", "").split("-"))
-            if not (1 <= page <= (namedsaves.WOTR_PAGES if wotr else 4) and 1 <= slot <= 10):
+            if not (1 <= page <= pages and 1 <= slot <= 10):
                 raise ValueError
         except ValueError:
-            messagebox.showerror("Put a save in a slot", "That isn't a slot (such as 5)." if wotr else
-                                 "That isn't a page and slot (such as 2-5).", parent=self.root)
+            messagebox.showerror("Put a save in a slot", "That isn't a page and slot (such as 2-5).", parent=self.root)
             return
         there = namedsaves.slot_name(game_dir, page, slot, wotr)
-        place = f"Slot {slot}" if wotr else f"Page {page} slot {slot}"
+        place = f"Page {page} slot {slot}"
         folder = namedsaves.NAMED_WOTR if wotr else namedsaves.NAMED
         if there is not None and not messagebox.askyesno(
                 "Put a save in a slot", f"{place} has \"{there}\". Put this save there instead? "
