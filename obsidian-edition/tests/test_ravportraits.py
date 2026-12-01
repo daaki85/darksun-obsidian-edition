@@ -8,6 +8,8 @@ import struct
 import sys
 import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -157,12 +159,20 @@ class GameFileTests(unittest.TestCase):
     def test_painted_pixels_use_only_the_matching_stock_faces_fixed_entries(self):
         with open(os.path.join(WOTR, "GPLDATA.GFF"), "rb") as f:
             scripts = gff.read_gff(f.read())
-        for number, face in rp.painted_faces().items():
-            with self.subTest(port=number):
-                stock = rp._rows(scripts["PORT", number])
-                allowed = {pixel for row in stock[rp.TOP:-rp.BOTTOM] for pixel in row[rp.LEFT:-rp.RIGHT]
-                           if pixel == 0 or pixel >= 96}
-                self.assertLessEqual({pixel for row in face for pixel in row}, allowed)
+        reviews = Path(__file__).resolve().parents[2] / "playtest/logs/files/2026-11-30-portrait-candidates.zip"
+        for archive in (rp.ARCHIVE, reviews):
+            with patch.object(rp, "ARCHIVE", archive):
+                paintings = rp.painted_faces()
+            if archive == reviews:
+                self.assertEqual(set(paintings), {n for kind, n in scripts if kind == "PORT"})
+            for number, face in paintings.items():
+                with self.subTest(archive=archive, port=number):
+                    stock = rp._rows(scripts["PORT", number])
+                    allowed = {pixel for row in stock[rp.TOP:-rp.BOTTOM] for pixel in row[rp.LEFT:-rp.RIGHT]
+                               if pixel == 0 or pixel >= 96}
+                    self.assertEqual(len(face), 32)
+                    self.assertTrue(all(len(row) == 32 for row in face))
+                    self.assertLessEqual({pixel for row in face for pixel in row}, allowed)
 
     def test_the_game_files(self):
         with open(os.path.join(WOTR, "DSUN.EXE"), "rb") as f:

@@ -1,6 +1,8 @@
+Current review: [shrink-based touch-ups for all PORTs](2026-11-30-portrait-touchups.md).
+
 # Fresh redraws · first ten
 
-Ten new drawings are enabled in the archive. For each, a fresh color sketch defines the pose, silhouette and lighting from the retail PORT. Single-pixel marks on the 32×32 grid define the lids, irises, mouth and character-specific details. Colors come from the fixed entries used by that speaker’s stock interior. The other 168 IDs use the loader shrink.
+This earlier round tried ten new drawings. For each, a fresh color sketch defines the pose, silhouette and lighting from the retail PORT. Single-pixel marks on the 32×32 grid define the lids, irises, mouth and character-specific details. Colors come from the fixed entries used by that speaker’s stock interior. The other 168 IDs used the loader shrink.
 
 ![Ten redraws, with each native-size face alongside its enlargement](img/2026-11-30-talk-faces/fresh-round-faces.png)
 
