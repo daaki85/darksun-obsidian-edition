@@ -2,7 +2,7 @@
 # start_recomp.sh: the game on Dark Sun Recompiled ($DSUN, its build of the mod) instead of DOSBox,
 # with the Loader's patched game prepared as start.sh does and the dice log attached. The window
 # is made 320x240 at 0,0, the size of DOSBox's, so the kit's window grabs and pixel checks read
-# the same places. Use with PT_TARGET=recomp exported for every tool afterwards. Restarts this run’s processes.
+# the same places. Use with PT_TARGET=recomp exported for every tool afterwards. Restarts this run's processes.
 set -e
 . "$(dirname "$0")/env.sh"
 [ -x "$DSUN" ] || { echo "no program at $DSUN (DSUN=... names it)"; exit 1; }

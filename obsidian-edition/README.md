@@ -682,7 +682,7 @@ Copy these files and folders from the old Loader folder if present.
 - `settings.json` keeps your options.
 - **Named saves** keeps the named copies of manual saves and the `Replaced -` copies from
   restores. A restore copy can be the only remaining copy of a save.
-- **Named saves (Wake of the Ravager)** keeps the sequel’s named and replaced saves.
+- **Named saves (Wake of the Ravager)** keeps the sequel's named and replaced saves.
 - **Journal** keeps your journal history and the last quest reading. Each game save
   contains a reference to its journal history here.
 
@@ -690,7 +690,7 @@ Your game saves and characters stay in the game folder or its `cloud_saves` fold
 If you installed [Dark Sun Recompiled](#dark-sun-recompiled) inside the old Loader folder,
 move it into the new folder or into a `darksun-recompiled...` folder beside it.
 Before deleting the old Loader folder, open a known save from the new Loader and
-check that its journal history appears. Open each game’s named-save folder and confirm that your backups are there.
+check that its journal history appears. Open each game's named-save folder and confirm that your backups are there.
 
 ## Compatibility with older saves
 

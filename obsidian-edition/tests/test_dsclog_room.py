@@ -8,15 +8,14 @@ constants that name a DSCLOG2 symbol agree with it (C-1)."""
 
 import os
 import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 DOS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "dos")
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(DOS)), "playtest"))
-from buildcheck_syms import build_map
-
 PAGE = os.path.join(os.path.dirname(DOS), "DEVELOPMENT-INTERNALS.md")
 SEGMENT = 0x10000
 SEGMENT_MARGIN = 256    # bytes of the segment kept free (2026-11-27: 336 on the test branch, 640 here)
@@ -24,6 +23,33 @@ UMB_MARGIN = 32         # paragraphs of upper memory kept free, of UMB_ROOM: the
 # Names a Python module and DSCLOG2 both have for different things (kept, but not compared)
 NOT_THE_SAME = {("ravlog", "SH_LEVELS"),     # (a header offset there; DSCLOG2's is the sheet's levels)
                 ("ravarrows", "KNOWN_SEG")}  # (the load segment's + there; DSCLOG2's is DS less it)
+
+
+def build_map(asm: str):
+    """{section: {label: offset}} and {equ: value} of dos/ASM, from nasm's symbol map."""
+    with tempfile.TemporaryDirectory() as tmp:
+        src, out, mp = (os.path.join(tmp, n) for n in ("m.asm", "m.exe", "m.map"))
+        with open(os.path.join(DOS, asm)) as f:
+            source = f.read()
+        with open(src, "w") as f:
+            f.write(f"[map symbols {mp}]\n" + source)
+        run = subprocess.run(["nasm", "-f", "bin", "-I", DOS + "/", "-o", out, src], capture_output=True, text=True)
+        if run.returncode:
+            raise AssertionError(run.stderr)
+        with open(mp) as f:
+            listing = f.read()
+    sections, equs = {}, {}
+    for block in listing.split("---- Section ")[1:]:
+        name = block.split()[0]
+        for line in block.splitlines()[1:]:
+            parts = line.split()
+            if len(parts) == 3 and all(c in "0123456789ABCDEF" for c in parts[1]):
+                sections.setdefault(name, {})[parts[2]] = int(parts[1], 16)
+    for line in listing.split("No Section")[1].split("---- Section")[0].splitlines():
+        parts = line.split()
+        if len(parts) == 2 and all(c in "0123456789ABCDEF" for c in parts[0]):
+            equs[parts[1]] = int(parts[0], 16)
+    return sections, equs
 
 
 def page_text():

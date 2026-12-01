@@ -25,11 +25,12 @@ LEDGER = {name: number for name, _, number, _, _ in icons.ICONS}
 # a Loader item's picture under another name: the metal Short Sword, as the other metal weapons are
 RENAMED = {"Short Sword": "metal-short-sword"}
 
+# Icons the Loader has that no page shows (test_docicons: the generator writes the published set alone)
+UNPUBLISHED = {"Bracers of Defense AC 9", "Burning Arrows", "Great Axe"}
 ICONS: Dict[str, int] = {
     # the Loader's (icons.py)
     **{RENAMED.get(name, name.lower().replace("'", "").replace(" ", "-").replace("+", "plus")): number
-       for name, number in LEDGER.items()
-       if name not in {"Bracers of Defense AC 9", "Burning Arrows", "Great Axe"}},
+       for name, number in LEDGER.items() if name not in UNPUBLISHED},
     "bone-scale-arm-armor": 1034, "bone-scale-leg-armor": 1035,
     "tome-of-understanding": 1446, "kalzith-scroll": 1440, "gythka-plus2": 2534,
     # the game's magic items

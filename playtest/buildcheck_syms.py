@@ -1,36 +1,10 @@
-"""buildcheck_syms.py: read NASM symbol maps for the two DOS helpers."""
+"""buildcheck_syms.py: read NASM symbol maps for the two DOS helpers (the tests' build_map, one reader
+for the tests and the playtest tools; the tests never import from playtest/, which doesn't ship)."""
 import os
-import subprocess
-import tempfile
+import sys
 
-DOS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "obsidian-edition", "dos")
-
-
-def build_map(asm: str):
-    """{section: {label: offset}} and {equ: value} of dos/ASM, from nasm's symbol map."""
-    with tempfile.TemporaryDirectory() as tmp:
-        src, out, mp = (os.path.join(tmp, n) for n in ("m.asm", "m.exe", "m.map"))
-        with open(os.path.join(DOS, asm)) as f:
-            source = f.read()
-        with open(src, "w") as f:
-            f.write(f"[map symbols {mp}]\n" + source)
-        run = subprocess.run(["nasm", "-f", "bin", "-I", DOS + "/", "-o", out, src], capture_output=True, text=True)
-        if run.returncode:
-            raise AssertionError(run.stderr)
-        with open(mp) as f:
-            listing = f.read()
-    sections, equs = {}, {}
-    for block in listing.split("---- Section ")[1:]:
-        name = block.split()[0]
-        for line in block.splitlines()[1:]:
-            parts = line.split()
-            if len(parts) == 3 and all(c in "0123456789ABCDEF" for c in parts[1]):
-                sections.setdefault(name, {})[parts[2]] = int(parts[1], 16)
-    for line in listing.split("No Section")[1].split("---- Section")[0].splitlines():
-        parts = line.split()
-        if len(parts) == 2 and all(c in "0123456789ABCDEF" for c in parts[0]):
-            equs[parts[1]] = int(parts[0], 16)
-    return sections, equs
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "obsidian-edition", "tests"))
+from test_dsclog_room import build_map  # noqa: E402
 
 
 def symbols():

@@ -1,6 +1,6 @@
 #!/bin/sh
 # start.sh: Xvfb :55, the Loader's patched game in DOSBox as the Loader starts it (the repository's
-# current code: rebuild = restart), and the Loader's dice log ($WORK/dice.txt). Restarts this run’s processes.
+# current code: rebuild = restart), and the Loader's dice log ($WORK/dice.txt). Restarts this run's processes.
 # Then: topartyfight.sh for a new game. Check the build is in place before trusting what you see.
 set -e
 . "$(dirname "$0")/env.sh"
