@@ -470,6 +470,22 @@ class LoaderTests(unittest.TestCase):
         gd.where = 0x06  # (not a map with open ground)
         self.assertIsNone(nighttint.NightTint(floor_map=lambda r: bytes(tiles)).wanted(gd, True))
 
+    def test_region_files_found_in_either_case(self):
+        """The two Loaders' map readers find RGNxx.GFF and rgnxx.gff alike (files.find_file, as the game's
+        other files; Codex's review of #497): a lower-case name read as no map made a cave open ground."""
+        import tempfile
+        from unittest import mock
+        from dsloader import dicelog, launch, ravager, ravlog
+        for name, reader, finder in (
+                ("rgn03.gff", lambda: dicelog.DiceLog._region_map(log, 3), (launch, "find_game_dir")),
+                ("rgn001.gff", lambda: ravlog.RavDiceLog._rav_region_map(log, 1), (ravager, "find_dir"))):
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                open(os.path.join(tmp, name), "wb").close()
+                log = mock.Mock(game_dir=tmp)
+                with mock.patch.object(finder[0], finder[1], lambda *a, **k: tmp), \
+                        mock.patch.object(nighttint, "region_map", lambda path, chunk, region: path):
+                    self.assertEqual(reader(), os.path.join(tmp, name))
+
     def test_the_real_maps(self):
         """With the games' files: Humbleton's cave square 20, 20 and its forest 73, 86; SL's region maps read."""
         from dsloader import ravlog, stealth

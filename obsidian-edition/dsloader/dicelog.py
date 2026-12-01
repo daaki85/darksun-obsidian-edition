@@ -2045,7 +2045,9 @@ class DiceLog:
         floors (nighttint.region_map); None without the folder."""
         from . import launch
         folder = launch.find_game_dir(self.game_dir)
-        return nighttint.region_map(os.path.join(folder, "RGN%02X.GFF" % region), "RMAP", region) if folder else None
+        from .files import find_file
+        path = find_file(folder, "RGN%02X.GFF" % region) if folder else None  # (either case, as the game's files)
+        return nighttint.region_map(path, "RMAP", region) if path else None
 
     def _drawn(self, now: float) -> List[str]:
         """What DSCLOG draws and does for the Loader, kept up four times a second (not with the
