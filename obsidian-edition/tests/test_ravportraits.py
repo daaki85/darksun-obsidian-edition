@@ -67,6 +67,14 @@ class ShapeTests(unittest.TestCase):
         self.assertTrue(all(size(c) == (48, 46) for c in out.values()))
         self.assertEqual(rp.script_chunks(out), {})  # (already small: left)
 
+    def test_unreadable_picture_row_falls_back_to_the_stock_face(self):
+        from dsloader import icons
+
+        stock = art.plnr_frames([sequel_face()])
+        key = ("PORT", 1)
+        with patch.object(icons, "decode", side_effect=IndexError("incomplete row")):
+            self.assertEqual(rp.script_chunks({key: stock}), {key: rp.portrait(stock)})
+
     def test_without_the_bundle_every_face_made_smaller(self):
         chunks = {("PORT", n): art.plnr_frames([sequel_face(40 + n)]) for n in (1, 2)}
         for broken in (os.devnull + ".missing.zip", __file__):  # (no zip; not a zip)
