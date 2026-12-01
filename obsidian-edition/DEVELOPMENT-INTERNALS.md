@@ -560,7 +560,10 @@ header's `ovr_given` (+368) is the buffer's segment once the game has it.
 Without the room the probe calls the game's farmalloc, as the call was. If the
 buffer still ends up in the heap (another DOSBox, less upper memory), the
 Loader says so in the dice log once, and crash reports say where it is
-(`heapcheck.py`).
+(`heapcheck.py`). Dark Sun Recompiled has every overlay in place from the start
+and answers the overlay manager's init in its own code, so its game asks for no
+buffer at all: `ovr_given` stays 0 there, and the Loader, finding the program's
+name at F000:FFC0, says nothing (`heapcheck.NO_BUFFER`).
 
 ### The game's blocks kept for good
 

@@ -84,6 +84,17 @@ class NoteTests(unittest.TestCase):
         self.assertEqual(w.take(self.read, LOAD, self.DS, self.HDR), [])  # (once)
         self.assertIn("in the 640 KB", w.lines()[3])
 
+    def test_no_overlay_buffer_on_recompiled(self):
+        """Dark Sun Recompiled (its name at F000:FFC0): the game takes no overlay buffer, so no line."""
+        m = bytearray(0x100000)
+        m[:len(self.m)] = self.m
+        m[heapcheck.RECOMPILED_ADDR:heapcheck.RECOMPILED_ADDR + len(heapcheck.RECOMPILED_MARK)] = heapcheck.RECOMPILED_MARK
+        self.m, self.read = m, reader(m)
+        w = heapcheck.Watch()
+        self.spare(80)
+        self.assertEqual(w.take(self.read, LOAD, self.DS, self.HDR), [])
+        self.assertIn("none (Dark Sun Recompiled", w.lines()[3])
+
     def test_see_through_tables_not_there(self):
         """Upper memory without the room for the see-through tables (a DOSBox whose chain UMBPLUS.COM
         can't move): one line, once."""
