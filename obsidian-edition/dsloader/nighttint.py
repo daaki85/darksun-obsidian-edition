@@ -113,6 +113,8 @@ class NightTint:
         self.floor_map, self.outdoors, self.indoor_tiles = floor_map, outdoors, indoor_tiles
         self._maps: Dict[int, Optional[bytes]] = {}
         self._written: Optional[tuple] = None  # (the light, the palettes) of the table DSCLOG has
+        self._table: Optional[bytes] = None  # that table (None: the pass off), so that a palette changed only in
+        # the cycled colours (KEEP: never matched to) leaves it and the view as they are
         self._redraw_at: Optional[float] = None
         self._at: Optional[int] = None  # NIGHT_ON's address once MARK is found before it; -1: not this helper's
 
@@ -159,6 +161,7 @@ class NightTint:
                 return
             if rgb is None:
                 guest.write(at, b"\x00")
+                self._table = None
             else:
                 if dac is None:
                     far = struct.unpack("<H", guest.read(tsr_hdr + rings.TSR_FAR_SEG, 2))[0] * 16
@@ -166,9 +169,14 @@ class NightTint:
                     palette = guest.read(far + dac_off, 768)
                 else:
                     palette = dac()
+                table = night_table(bytes(palette), rgb, self.keep)
+                if table == self._table:  # (only the cycled colours moved: the same table, nothing to draw again)
+                    self._written = want
+                    return
                 guest.write(at, b"\x00")  # (off while the table is written: no part drawn half and half)
-                guest.write(at + 1, night_table(bytes(palette), rgb, self.keep))
+                guest.write(at + 1, table)
                 guest.write(at, b"\x01")
+                self._table = table
             self._written = want
             self._redraw_at = now + REDRAW_AFTER
         if self._redraw_at is not None and now >= self._redraw_at:

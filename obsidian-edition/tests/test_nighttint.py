@@ -337,6 +337,28 @@ class LoaderTests(unittest.TestCase):
         gd2.where = 0x29
         self.assertIsNone(nt.wanted(gd2, True))
 
+    def test_cycling_reserved_colours_does_not_redraw_the_map(self):
+        """A palette changed only in the colours the game cycles (both games' KEEP) leaves the table and the
+        view alone (Codex's review of #497 and its #524)."""
+        from dsloader import ravlog
+
+        for keep in (nighttint.CYCLED, ravlog.RAV_CYCLED):
+            with self.subTest(keep=keep):
+                gd = game(MIDNIGHT)
+                nt = nighttint.NightTint(keep=keep)
+                nt.update(gd, HDR, True, 1, 10.0)
+                nt.update(gd, HDR, True, 1, 10.5)
+                gd.guest.write(FAR * 16 + DAC + 3, bytes([9, 10, 11]))  # (only colour 1, cycled in both)
+                gd.guest.writes.clear()
+                nt.update(gd, HDR, True, 2, 11.0)
+                nt.update(gd, HDR, True, 2, 11.5)
+                self.assertEqual(gd.guest.writes, [])
+                gd.guest.write(FAR * 16 + DAC + 100 * 3, bytes([60, 60, 60]))  # (a matched colour: a new table)
+                gd.guest.writes.clear()
+                nt.update(gd, HDR, True, 3, 12.0)
+                nt.update(gd, HDR, True, 3, 12.5)
+                self.assertTrue(any(at == HDR + 242 for at, _ in gd.guest.writes))
+
     def test_ptars_cave_keeps_its_colours(self):
         """Humbleton's map (the sequel's region 1): the forest at night, Ptar's cave in its west corner not
         (its floors, 132-177, from the region's map; Codex's review of #497)."""
