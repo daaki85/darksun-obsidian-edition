@@ -25935,7 +25935,8 @@ panel_follow:
 ; what moved, the strips a scroll brings in. The game's boxes come after (the status box, the menu's
 ; button), the pointer after them, so the pass has the map's pixels alone: each one is put through
 ; NIGHT_TAB, the Loader's (nighttint.py: each colour's nearest to it in the hour's light, among the
-; colours the game doesn't animate; its fires and water, 224-255, as they are). The palette isn't
+; colours the game doesn't cycle; those it cycles, 0-15 and 240-248 (nighttint.CYCLED: its water, glints
+; and fire), as they are). The palette isn't
 ; touched, so the interface, the portraits and the screens keep theirs. The work is the tail's
 ; (NIGHT_FAR), which also puts interrupts back as the caller had them; the caller's 8 bytes of arguments
 ; are taken off with the INT's flags (RETF). Keeps all.
