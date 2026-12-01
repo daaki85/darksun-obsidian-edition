@@ -59,6 +59,16 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+## Pull request #507
+
+**Fixed: Wake of the Ravager's Chitinward arm piece counts as armour** for a thri-kreen gladiator's armour bonus,
+as all three pieces do in Shattered Lands; DSCLOG2's armour check took it for bracers (#528). The Loader's
+sequel figures now match (its override dropped).
+
+**Dev: DSCLOG2's attacks of opportunity share one pair test** (`AOO_PAIR`): the step-away and the shot or
+bare-hands paths each had their own copy, so #492's fix was made three times. Behaviour unchanged; a new
+emulator test drives it. Played in the sequel: a step out of a thief's reach drew its blow.
+
 ## Pull request #529
 
 Codex's repository audit of 2.20.1 ([its report](reports/repository-audit-2026-12-01.md)) and five of its issues.
