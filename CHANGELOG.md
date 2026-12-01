@@ -107,7 +107,7 @@ Daaki's accepted touch-ups (option B) of all 176 character PORTs, the shrink wit
 (eyes, nose shadow, mouth); PORTs 165 and 178 (a triangle, an emblem) keep the shrink, 68 and 116 lose their cycled
 colour 1. [The review](playtest/logs/2026-11-30-portrait-touchups.md).
 
-**Docs: the champions' dwarf trimmed** (the user's ask). The people page's table names him plain "Dwarf", like the
+**Docs: the champions' dwarf trimmed** (#516; the user's ask). The people page's table names him plain "Dwarf", like the
 other champions, and the paragraph about who he is goes; his stats stay in DEVELOPMENT-CONTENT.md.
 
 **Docs: the champions' dwarf throughout** (#512; the user's ask). The people page says who the dwarf is (Krikor's
