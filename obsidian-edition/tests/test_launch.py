@@ -28,6 +28,30 @@ def native(path: str) -> None:
 
 
 class LaunchTests(unittest.TestCase):
+    def test_ravager_cli_remembers_window_options_before_start(self):
+        from unittest import mock
+        from dsloader import __main__ as cli, ravager, viewer
+
+        for command in ("launch", "play"):
+            with self.subTest(command=command), tempfile.TemporaryDirectory() as folder:
+                settings = os.path.join(folder, "settings.json")
+                started_with = []
+
+                def start(game_dir, what):
+                    started_with.append(launch.load_settings())
+                    return mock.Mock(poll=mock.Mock(return_value=0)), None
+
+                with mock.patch.object(launch, "SETTINGS", settings), \
+                        mock.patch.object(launch, "HERE", folder), \
+                        mock.patch.object(ravager, "find_dir", return_value=folder), \
+                        mock.patch.object(launch, "launch", side_effect=start), \
+                        mock.patch.object(viewer, "run"):
+                    launch.save_settings({"fullscreen": True, "window_scale": 2})
+                    result = cli.main([command, "--ravager", folder, "--windowed", "--window-scale", "4"])
+                    self.assertEqual(result, 0)
+                    self.assertEqual([(s["fullscreen"], s["window_scale"]) for s in started_with],
+                                     [(False, 4)])
+
     def test_the_games_dos_program_is_not_it(self):
         """The game's own DSUN.EXE (DOS: an MZ header, no PE) beside the mod's folder, as when the
         mod is unzipped in the game's folder (Windows finds it as dsun.exe), is not the recompiled
