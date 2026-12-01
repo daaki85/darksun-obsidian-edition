@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+## Pull request #520
+
+**Fixed: Put a save in a slot... for a Wake of the Ravager save** (closes #519; Codex's regression test): the Loader's
+window asked only for a slot (1 to 10) and always put the save on page 1, from before the sequel's save window had
+four pages; a named copy from page 3 slot 4 went to SAVE04.SAV, over page 1's. Both games now ask for a page and slot
+(as 2-5), the named copy's own the default, so it goes back to SAVC04.SAV.
+
 ## Pull request #515 ([merged 2026-12-01](https://github.com/daaki85/darksun-obsidian-edition/pull/515))
 
 Obsidian Edition 2.20.1 ([release notes](release-notes/v2.20.1.md)).
