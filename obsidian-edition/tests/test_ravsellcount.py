@@ -66,5 +66,26 @@ class SellCountTests(unittest.TestCase):
         self.assertEqual(self.read(5, 7, False), (5, 7))  # (no stack: the count is not paid for)
 
 
+    def test_price_line(self):
+        """The price under an item (PRICE_LINE, site 151, DX:AX the markup's result): "<number>$" at
+        SS:[BP-56h], a stack's 32-bit total whole; the patches multiply in 32 bits and jump past the sprintf."""
+        p = {q.name: q for q in ravager.PATCHES}
+        self.assertEqual((p["stack_price_mul"].offset, p["stack_price_mul"].replacement.hex()), (0x90E84, "f7e15250eb089090"))
+        self.assertEqual(p["stack_price_line"].replacement, bytes((0xCD, ravager.VEC_SITE, 151)) + bytes.fromhex("eb0f"))
+        s = self.scene
+        for total, text in ((216000, b"216000$"), (250, b"250$")):
+            s.mu.mem_write(SS * 16 + BP - 0x56, b"\xaa" * 16)
+            sp = 0x700
+            s.mu.mem_write(SS * 16 + sp, struct.pack("<HHH", 0xFFF0, TSR, 0x2))
+            s.mu.mem_write(TSR * 16 + 0xFFF0, b"\xf4")
+            for reg, value in dict(cs=TSR, ds=GAME_DS, ss=SS, esp=sp, ebp=BP, eax=total & 0xFFFF, edx=total >> 16,
+                                   ebx=0x1234, eflags=0x2).items():
+                s.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+            s.mu.emu_start(TSR * 16 + s.sym["price_line"], TSR * 16 + 0xFFF0, count=2000)
+            self.assertEqual(bytes(s.mu.mem_read(SS * 16 + BP - 0x56, len(text) + 1)), text + b"\0")
+            self.assertEqual([s.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_DX, r.UC_X86_REG_BX,
+                                                         r.UC_X86_REG_SP)], [total & 0xFFFF, total >> 16, 0x1234, sp + 6])
+
+
 if __name__ == "__main__":
     unittest.main()

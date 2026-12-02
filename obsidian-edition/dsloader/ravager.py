@@ -619,6 +619,13 @@ PATCHES: Tuple[Patch, ...] = (
     # ... and SELL_COUNT where it reads the count of the item sold (90F83h: "mov ax,[es:bx+2]", SL's 83CE8h):
     # a stack's offer its total (it showed the price of one, and paid for all)
     Patch("sell_count", 0x90F83, bytes.fromhex("268b4702"), _site(249, 4)),
+    # ... and the price under an item in the list: a stack's price times its count was worked out in a word
+    # ("push ax / mov ax,cx / pop dx / imul dx / mov cx,ax", 90E84h) before the markup (914A5h, a dword), and
+    # its result's AX alone formatted ("%u$", 90E9Ah on): a stack worth more than 65,535 showed what was left
+    # of it while the charge (90AA7h on) had the room. Now "mul cx" pushed as the markup's dword, and
+    # DSCLOG2's PRICE_LINE (site 151) writes its DX:AX as "<number>$", then a jump past the sprintf
+    Patch("stack_price_mul", 0x90E84, bytes.fromhex("508bc15af7ea8bc8"), bytes.fromhex("f7e15250eb089090")),
+    Patch("stack_price_line", 0x90E9A, bytes.fromhex("8bc8501e68"), _site(151, 3) + bytes.fromhex("eb0f")),
     Patch("sell_keep", 0x91043, bytes.fromhex("ff36321a"), _site(57, 4)),
     # The game's message box (560h:2Ah: a scroll's YOU LEARN THE SPELL, a shop's I COULDN'T SELL THAT and
     # the rest) seen (a fix of the sequel's, whatever the rules: it was never drawn, and its wait was over at

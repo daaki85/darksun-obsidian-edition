@@ -20383,6 +20383,7 @@ CINE_WAIT equ NS_IMAGE + 142    ; 927DFh: a scene's wait, a tick of it gone (CIN
 KREEN_RACE_SITE equ NS_IMAGE + 143 ; 6EEAEh: the equip test's thri-kreen rule, the Chitinward a kreen's alone (KREEN_RACE)
 PP_POINTER_SITE equ NS_IMAGE + 144 ; 1D757h: the map's pointer over someone, the purse while a pick is armed (PP_POINTER)
 SELL_COUNT equ NS_IMAGE + 145     ; 83CE8h: a shop reading the count of an item sold, for its offer (SELL_COUNT)
+PRICE_LINE equ NS_IMAGE + 146     ; 83C13h: a shop's price under an item, a stack's total in 32 bits (PRICE_LINE)
 MOUSE_SET equ NS_IMAGE + 45     ; 2A912h: the mouse given its ranges (MOUSE_SET)
 MOUSE_INIT equ NS_IMAGE + 46    ; 356F5h: the mouse driver reset, at the game's start (MOUSE_INIT)
 SPREAD_SITE equ NS_IMAGE + 48   ; 692CEh: a game loaded, the party in one figure (SPREAD_LOAD)
@@ -20605,6 +20606,7 @@ site_tab:
         site KREEN_RACE_SITE, kreen_race
         site PP_POINTER_SITE, pp_pointer
         site SELL_COUNT, sell_count
+        site PRICE_LINE, price_line
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
@@ -22438,6 +22440,13 @@ sell_count:
         pop cx
         pop bx
         iret
+
+; PRICE_LINE (83C13h, after the game's "mul cx" for a stack or "mov ax,cx / xor dx,dx" for one item,
+; gamepatch's stack_price_line): the price under an item in a shop's list, DX:AX, written at SS:[BP-56h]
+; as "<number>$" (the game's sprintf of "%d$", DS:2EF8h, which the site jumps past: it took a word, so a
+; stack worth more than 65,535 showed what was left of it, and one past 32,767 a number below 0).
+; Registers kept.
+        SHARED_price_line
 
 ; SELL_KEEP: "push word [179Eh]" (83D9Eh; 4 bytes: the site's number and a NOP after the INT) where
 ; a shop has paid for the item the party sold and empties the item list of the thing holding it,

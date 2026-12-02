@@ -3454,6 +3454,12 @@ sell_count:
         pop es
         pop bx
         iret
+; PRICE_LINE (site 151, "price_line"): the price under an item in a shop's list (90E9Ah, after the
+; shopkeeper's markup at 914A5h, which returns DX:AX), written at SS:[BP-56h] as "<number>$" (the game's
+; sprintf of "%u$", DS:295Ah, jumped past: it took AX alone, and a stack's price times its count was
+; worked out in a word before the markup, ravager.stack_price_mul, so a stack worth more than 65,535
+; showed what was left of it, while the charge, 90AA7h on, has the room). Registers kept.
+        SHARED_price_line
 sell_keep:
         push ax
         push bx
@@ -6324,7 +6330,7 @@ site_table:
         dw ns_scroll                        ; 148 SITE_NS_SCROLL (999FBh: a wizard scroll read: a new spell taught from it)
         dw ns_learn                         ; 149 SITE_NS_LEARN (936B4h: CHOOSE A SPELL's pick: a new one's sheet bit)
         dw lv_weapons                       ; 150 SITE_LV_WEAPONS (957BEh: the level up: weapon specs due picked on the weapon window)
-        dw site_none                        ; 151 (none here)
+        dw price_line                       ; 151 SITE_PRICE_LINE (90E9Ah: a shop's price under an item: a stack's total in 32 bits)
         dw site_none                        ; 152 (none here)
         dw site_none                        ; 153 (none here)
         dw site_none                        ; 154 (none here)

@@ -5081,6 +5081,23 @@ class NewSpellTests(RuleTests):
         self.assertEqual(read(2, 40000, True), (2, 40000))  # (past a word: paid in full, shown as one's)
         self.assertEqual(read(5, 7, False), (5, 7))  # (no stack: the count is not paid for)
 
+    def test_price_line(self):
+        """A shop's price under an item (PRICE_LINE at 83C13h, DX:AX the total): "<number>$" at SS:[BP-56h],
+        a stack's 32-bit total whole (216,000 was shown 19,392), the registers kept; the patches send one
+        item there with DX 0 and jump past the game's sprintf."""
+        from dsloader import gamepatch
+        p = {q.name: q for q in gamepatch.PATCHES}
+        self.assertEqual(p["stack_price_line"].replacement,
+                         bytes.fromhex("f7e1eb048bc131d2cd98") + bytes((gamepatch.PRICE_LINE,)) + bytes.fromhex("eb0d"))
+        self.assertEqual(p["stack_price_one"].replacement, bytes.fromhex("7428"))
+        for total, text in ((216000, b"216000$"), (9000, b"9000$"), (0, b"0$"), (0xFFFFFFFF, b"4294967295$")):
+            self.mu.mem_write(SS * 16 + BP - 0x56, b"\xaa" * 16)
+            self.site(gamepatch.PRICE_LINE, eax=total & 0xFFFF, edx=total >> 16, ebx=0x1234, ecx=0x5678, edi=0x9A)
+            self.assertEqual(bytes(self.mu.mem_read(SS * 16 + BP - 0x56, len(text) + 1)), text + b"\0")
+            self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_EAX, r.UC_X86_REG_EDX, r.UC_X86_REG_EBX,
+                                                            r.UC_X86_REG_ECX, r.UC_X86_REG_EDI)],
+                             [total & 0xFFFF, total >> 16, 0x1234, 0x5678, 0x9A])
+
     def test_sell_keep(self):
         """A shop freeing the thing holding an item sold ("push word [179Eh]", SELL_KEEP): with the
         buyback (Shops as in AD&D, RULE_HI_CHA_PRICES) and a magical item (a plus or a power), 270Fh pushed in its place

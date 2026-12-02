@@ -274,7 +274,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 
 - **[Fixed]** In a busy area things stopped being drawn: the game's 300 picture slots are now reused.
 - **[Fixed]** **CHOOSE A SPELL** set its icons off-centre above 15 spells; the Effects screen showed stray charges; magic items stood still in a **shop**.
-- **[Fixed]** A **stack sold in a shop** was offered at the price of one and paid for in full: the offer is now the total. In Shattered Lands a stack bought for more than 65,535 was charged only what was left past it.
+- **[Fixed]** A **stack sold in a shop** was offered at the price of one and paid for in full: the offer is now the total. A stack priced over 65,535 was shown (and in Shattered Lands charged) at only what was left past it.
 - **[Fixed]** A **talk menu** of more than one page paged on from where the last one stopped; the six recent spells' panel greyed a psionic power by the wrong number; View Character's **EXP** line lost the space after its colon.
 - **[Fixed]** A **party member** following the leader could stop inside a person standing where squares meet, or inside the leader, and be drawn half into them; members now stop on a free square beside them.
 

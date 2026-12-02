@@ -2226,8 +2226,14 @@ as it was: paid in full). The sequel's `SELL_COUNT` (DSCLOG2's site 249, 90F83h)
 dword price at `[BP-6]` (its offer is `%lu`). Buying a stack, Shattered Lands worked out the price times
 the count in a word (`mov ax,cx / imul bx / movzx eax,ax`, 838ACh for the test against the money and
 838C1h for the charge): those are now `mul bx / push dx / push ax / pop eax` (`stack_cost_test`,
-`stack_cost_charge`), and the price under the item (`%d$`, DS:2EF8h) is `%u$` (`stack_cost_shown`), so
-never below 0 (it still shows a total past 65,535 less 65,536). The sequel's sums are 32-bit already.
+`stack_cost_charge`). The price under the item was the same word (`imul dx` at 83C0Fh, then sprintf's
+`%d$`, DS:2EF8h): now `mul cx` (one item `mov ax,cx / xor dx,dx`, the list's jz at 83BE5h sent there:
+`stack_price_one`) and `PRICE_LINE` (83C13h, `stack_price_line`), which writes DX:AX as "<number>$" in
+the game's buffer at `[BP-56h]` and jumps past the sprintf (its far call left in place, for the
+overlay's fix-ups). The sequel charged in 32 bits but showed the price the same way (`imul dx` at
+90E84h, before the shopkeeper's markup, whose dword result's AX alone went to `%u$`): its
+`stack_price_mul` multiplies into the markup's dword, and its `PRICE_LINE` (site 151, 90E9Ah) writes
+the result as SL's does. Both found by Codex's review of the pull request.
 Played: [the log](../playtest/logs/2026-12-02-shop-stack-price.md).
 
 ## Buying back magical items

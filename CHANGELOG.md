@@ -61,8 +61,8 @@ Releases, newest first (2.17.1 and older in the archive):
 
 **Fixed: DSCLOG, DSCLOG2** (branch `claude/shop-stack-price`): a stack sold in a shop is offered at its total, in
 both games: the offer showed the price of one while TAKE IT paid for all (the Preserver Engine's find, OpenDS
-issue #33). In Shattered Lands a stack bought for more than 65,535 is charged in full (the game's sum lost what
-went past it), and the price under it is never shown below 0.
+issue #33). A stack bought for more than 65,535 is shown at its full price in both games (the sum under it lost
+what went past 65,535) and, in Shattered Lands, charged in full too (the sequel's charge had the room).
 
 ## Pull request #543 ([merged 2026-12-02](https://github.com/daaki85/darksun-obsidian-edition/pull/543))
 
