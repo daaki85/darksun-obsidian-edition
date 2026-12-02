@@ -123,7 +123,7 @@ night_mark db 'NIGHT'                   ; (the Loader writes NIGHT_ON and NIGHT_
 night_on   db 0                         ; (the Loader's, +2138: 1 while the map is drawn in the hour's colours,
                                         ;   set once NIGHT_TAB is theirs; NIGHT_SITE)
 night_tab  times 256 db 0               ; (... each colour's in the hour's light)
-NAMES_ROOM  equ 161                 ; (ITEM_NAMES: SITE_NAME's)
+NAMES_ROOM  equ 162                 ; (ITEM_NAMES: SITE_NAME's)
 NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as DSCLOG's EXTRA_NAMES)
 item_names times NAMES_ROOM * NAME_KEPT db 0    ; (first in the tail, zeros in the file though buffers, with
 ; LBL_SLOTS after: the emulator tests' way back, a HLT at CS:FFF0, lands in them, not in a table, as in DSCLOG)
@@ -14861,9 +14861,9 @@ ef_kit_text  db 'KIT: '
 ef_more      db 'MORE: CLICK HERE', 0
 ef_skills    dw .s0, .s1, .s2, .s3
 .s0     db 'SPECIALIZED IN', 0
+.s2     db 'GRAND '
 .s1     db 'MASTER OF', 0
-.s2     db 'GRAND MASTER OF', 0
-.s3     db 'EXPERT IN', 0
+.s3     equ lv_expert
 ef_kinds     dw .k0, .k1, .k2, .k3, .k4, .k5, .k6, .k7, .k8, .k9, .k10, .k11, .k12, .k13, .k14, .k15
              dw .k16, .k17, .k18, .k19, .k20, .k21
 .k0     db '  LONG SWORD', 0

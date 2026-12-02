@@ -180,7 +180,7 @@ NAME_READS = (0x5E496, 0x768A3, 0x7B036, 0x7B081, 0x98CAA, 0x9A227, 0x9A252)
 # DSCLOG2's ITEM_NAMES (its header's +196, NAMES_ROOM of NAME_KEPT bytes, written by the Loader as it
 # attaches) are names 256 on. The mod's own come first, each at 256 + its Shattered Lands entry less
 # names.OWN (so the mod's Short Sword, SL's 144h, is 258).
-NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 161, 16
+NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 162, 16
 TSR_NAMES_OFF, TSR_NAMES_COUNT = 196, 198
 # The party transfer's keepsakes' names (ravitems) after the mod's, names.EXTRA (59 since the Chitinward's three,
 # 2026-11-30) of them: at 50 they took the places of the last six, the Ravager weapons' (Great Sword, Lotulis,
@@ -194,7 +194,7 @@ KEEPSAKE_NAMES_FIRST = NAMES_GAME + 59
 # 2026-11-30: "can we give these names?"): the last RAV_NAMES_ROOM places of ITEM_NAMES, so the keepsakes' end
 # before them. Each object of RAV_NAMED is given its name (ravobjects.named): its OBJEX.GFF record (an object
 # mend), ravgear's placed copies and the transfer's items. 15 letters at most (NAME_KEPT), as the game's own.
-RAV_NAMES_ROOM = 17
+RAV_NAMES_ROOM = 18
 RAV_NAMES_FIRST = NAMES_GAME + NAMES_ROOM - RAV_NAMES_ROOM  # (400)
 RAV_NAMES = (b"Agafari Sage", b"Sandstrider", b"Drakeclaw Glove", b"Ranger Boots", b"Scarab/Protectn",
              b"Ring/Strength", b"Cloud Helm", b"Dusk Robe", b"Steadfast Ring", b"Ring of Insight", b"El's Ring",
@@ -220,8 +220,12 @@ def mod_name(sl_entry: int) -> int:
     """The sequel's name number for the mod's Shattered Lands name entry SL_ENTRY (names.OWN on)."""
     from . import names
     from . import worldgear
-    if sl_entry in (worldgear.LANTERN_NAME, worldgear.LIGHT_COIN_NAME):
-        return 415 + sl_entry - worldgear.LANTERN_NAME
+    # 315–399 are saved transfer names. Old full tables returned 416 for unnamed
+    # keepsakes, so that slot must still display an empty name.
+    if sl_entry == worldgear.LANTERN_NAME:
+        return 415
+    if sl_entry == worldgear.LIGHT_COIN_NAME:
+        return 417
     return NAMES_GAME + sl_entry - names.OWN
 
 

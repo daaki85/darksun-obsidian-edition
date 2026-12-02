@@ -17,3 +17,9 @@ Loaded `ravager-after-ambush` in DOSBox 0.74. The tail signature and five checke
 [Day](../reviews/carried-light-items/rav-day.png) · [Midnight](../reviews/carried-light-items/rav-midnight.png)
 
 Both pairs show the existing map tint. Local pools of light are a separate play check. No game was saved after the equipment or tint edits.
+
+In the Shattered Lands inventory, clicked K’ratchek’s torch, placed it in an empty backpack cell, picked it up again and clicked the left-hand slot. The game reported the torch in the backpack after the first move and in the left hand after the second. The two inventory views show the necklace and lantern on Gerakis and the torch on K’ratchek.
+
+[Lantern and necklace](../reviews/carried-light-items/sl-inventory.png) · [Torch](../reviews/carried-light-items/sl-torch.png)
+
+A preliminary walking baseline in the slave pens with the midnight table and steady pace enabled measured 14.4 shown frames per second over 15.2 seconds, 1.7 frames per second skipped, and 94 game-clock ticks per second. DOSBox was running alongside the test suite. The largest free upper-memory block was 21,936 bytes. This measures the existing tint before adding light rings.

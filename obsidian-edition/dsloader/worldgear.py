@@ -304,7 +304,7 @@ MR_AMULET_ITEM = armour(game.MR_AMULET_TYPE, MR_AMULET, 0x10000 - 2612, 35000, p
 TROOP_LEADER, WYRMIAS = 18, 32
 
 
-# The torch uses the game's Torch name, the belt and necklace use ordinary accessory types.
+# The torch uses the game's Torch name. The lantern has a material-free girdle type.
 LANTERN_NAME, LIGHT_COIN_NAME = 0x17D, 0x17E
 NAMES.update({LANTERN_NAME: b"Hooded Lantern", LIGHT_COIN_NAME: b"Eternal Coin"})
 TORCH_ITEM = torchfuel.fresh(armour(game.TORCH_TYPE, 44, 0x10000 - lightart.TORCH, 1, plus=0))

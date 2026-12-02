@@ -1590,9 +1590,8 @@ class RavDiceLog(dicelog.DiceLog):
         names = ravager.item_names([n for n in kept.split(b"\n") if n])
         if self.game is not None:
             self.game.mod_names = names  # (the dice log's names for them too: RavGameData.item_name)
-        if count * ravager.NAME_KEPT < len(names):  # (a helper before the names)
-            return
-        self.guest.guest.write(at, names)
+        if count >= 160:  # previous helper has the same first 160 rows
+            self.guest.guest.write(at, names[:count * ravager.NAME_KEPT])
 
     def set_rules(self, rules: int) -> None:
         """SL's, the rules ported to the sequel alone (ravager.RULES_PORTED), into DSCLOG2's header
