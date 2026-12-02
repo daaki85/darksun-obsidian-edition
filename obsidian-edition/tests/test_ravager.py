@@ -69,7 +69,7 @@ class TableTests(unittest.TestCase):
                             "psp_can_keep", "hit_die", "hit_gain", "max_psp", "hit_round", "kit_cast_level", "kit_cure", "avenger_cause_area",
                             "avenger_cause_one",
                             "cr_die", "cr_psp_wis", "cr_psp", "shinobi_cast_level", "shinobi_level_up", "poison_hit", "arrow_plus",
-                            "lock_site", "shots_left", "roster_delete", "gladiator_armour", "ai_wall", "kreen_claws",
+                            "lock_site", "shots_left", "roster_delete", "ac_limit_unset", "gladiator_armour", "ai_wall", "kreen_claws",
                             "berserk_add", "berserk_end", "ef_charges", "ef_icon", "size_pre", "box_picture_item", "box_picture_object",
                             "inventory_figure", "inventory_figure_load",
                             "creation_portrait", "creation_portrait_open", "small_figure"}

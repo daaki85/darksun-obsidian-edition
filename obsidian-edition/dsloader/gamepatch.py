@@ -281,6 +281,24 @@ SELL_COUNT = NS_IMAGE + 145  # (a shop reading the count of an item sold: the of
 PRICE_LINE = NS_IMAGE + 146  # (a shop's price under an item: a stack's total in 32 bits, DSCLOG's PRICE_LINE)
 
 
+# AC_LIMIT_SL: the effects' AC limit as the game sets it (7C593h, 52 bytes: "test byte [bp-7],10h / je" past
+# it, the effect's levels from a far call, the limit 5 - (levels - 5) / 3 at [BP-4] and the bonus so far,
+# DI, at [BP-2]); AC_LIMIT_FIXED's the same with "mov ax,7000h" for no effect (see ac_limit_unset)
+AC_LIMIT_SL = ("f646f910742e6a3cff76069a5200980583c4048bd03d05007e0d05fbffbb030099f7fb8bd0eb0233d2b805002b"
+               "c28946fc897efe")
+
+
+def ac_limit_fixed(original: bytes) -> bytes:
+    """The effects' AC limit (AC_LIMIT_SL, or the sequel's, its effect bit, number, far call and register
+    its own) set in both cases: the effect's limit as the game works it out, else 7000h, no limit. The
+    test, the push, the far call and the "add sp,4" stay where they were (the call's segment is fixed up)."""
+    assert len(original) == 52 and original[49] == 0x89 and original[50] in (0x7E, 0x76)
+    head = original[:4] + bytes((0x74, 39 - 6)) + original[6:19]  # (test / je to the "no effect" / push, push, call, add sp)
+    work = bytes.fromhex("2d0500" "7f02" "33c0" "99" "bb0300" "f7fb" "f7d8" "050500" "eb03")  # 5 - max(levels - 5, 0) / 3
+    out = head + work + bytes.fromhex("b80070") + bytes.fromhex("8946fc") + original[49:]
+    return out + b"\x90" * (52 - len(out))
+
+
 def _site(number: int, length: int) -> bytes:
     """INT VEC_CR_SPELLS and a site's number, NOPs to LENGTH."""
     return bytes((0xCD, VEC_CR_SPELLS, number)) + b"\x90" * (length - 3)
@@ -1158,6 +1176,14 @@ PATCHES = (
     # pages were made there, and the game crashed (the opening fight, "Null pointer assignment").
     # Now the first failing goes past both frees (the first is -1: nothing to free)
     Patch("page_free", 0x248B3, bytes.fromhex("743b"), bytes.fromhex("7459")),
+    # a bug of the game's own (DSUN.EXE 7C593h, in the routine adding the effects' part to an AC, 434B:00F2
+    # in a fight): its AC limit of an effect (5, a point better for every 3 of its levels past 5) is set
+    # in [BP-4] and [BP-2] only while the creature has that effect, but read on every call. Without it,
+    # whatever the stack held there decided: in DOSBox a leftover that never limited anything, under Dark
+    # Sun Recompiled one that made Merzol's AC -21724 for the fight (2026-12-02). Now the limit is 7000h,
+    # none, without the effect (the far call where it was, for its fix-up)
+    Patch("ac_limit_unset", 0x7C593, bytes.fromhex(AC_LIMIT_SL),
+          ac_limit_fixed(bytes.fromhex(AC_LIMIT_SL))),
     # the scripts' buffer (one: a script called from another is read in over it): "push dword
     # 10000", its size, as it is allocated. A script of 9800 bytes ran, one of 10000 ended with
     # "BAD GPL EXIT" (the game's largest is 9792); the Trustee's, with the questions about
