@@ -3454,11 +3454,46 @@ sell_count:
         pop es
         pop bx
         iret
-; PRICE_LINE (site 151, "price_line"): the price under an item in a shop's list (90E9Ah, after the
+; PRICE_LINE (site 151, "shelf_price"): the price under an item in a shop's list (90E9Ah, after the
 ; shopkeeper's markup at 914A5h, which returns DX:AX), written at SS:[BP-56h] as "<number>$" (the game's
-; sprintf of "%u$", DS:295Ah, jumped past: it took AX alone, and a stack's price times its count was
-; worked out in a word before the markup, ravager.stack_price_mul, so a stack worth more than 65,535
-; showed what was left of it, while the charge, 90AA7h on, has the room). Registers kept.
+; sprintf of "%u$", DS:295Ah, jumped past: it took AX alone). The list worked a stack's price times its
+; count out in a word before the markup, so a stack worth more than 65,535 showed what was left of it,
+; and the markup was added once to the whole stack, where the purchase (90AA7h on) marks up one item and
+; pays it times the count (90B20h on, the count byte at +2 for a type that stacks, the type's +0Bh bit
+; 2). Now the list marks up one item too (ravager.stack_price_unit) and this multiplies the result by the
+; count as the purchase does, the item found as the list finds it (SI the row: the row's entry the word
+; at DS:[SI*2-64C2h], 0Ah-byte entries at DS:619Dh, the item index at +4). Registers kept but DX:AX.
+SHELF_ROWS    equ 0x619D            ; DS: far pointer to the shop's rows, 0Ah bytes each
+shelf_price:
+        push bx
+        push cx
+        push es
+        mov bx, si
+        shl bx, 1
+        imul cx, [bx - 0x64C2], 0x0A
+        les bx, [SHELF_ROWS]
+        add bx, cx
+        imul cx, [es:bx + 4], 0x17
+        les bx, [ITEMS_PTR]
+        add bx, cx
+        push word [es:bx + 2]           ; (its count, the low byte)
+        imul cx, [es:bx + 0x0A], 0x0F
+        les bx, [TYPES_PTR]
+        add bx, cx
+        pop cx
+        test byte [es:bx + 0x0B], 2
+        jz .one
+        movzx ecx, cl
+        push dx
+        push ax
+        pop eax
+        mul ecx                         ; (EDX's high part lost: the purchase is 32-bit as well)
+        push eax
+        pop ax
+        pop dx
+.one:   pop es
+        pop cx
+        pop bx
         SHARED_price_line
 sell_keep:
         push ax
@@ -6330,7 +6365,7 @@ site_table:
         dw ns_scroll                        ; 148 SITE_NS_SCROLL (999FBh: a wizard scroll read: a new spell taught from it)
         dw ns_learn                         ; 149 SITE_NS_LEARN (936B4h: CHOOSE A SPELL's pick: a new one's sheet bit)
         dw lv_weapons                       ; 150 SITE_LV_WEAPONS (957BEh: the level up: weapon specs due picked on the weapon window)
-        dw price_line                       ; 151 SITE_PRICE_LINE (90E9Ah: a shop's price under an item: a stack's total in 32 bits)
+        dw shelf_price                      ; 151 SITE_PRICE_LINE (90E9Ah: a shop's price under an item: one marked up, times a stack's count, in 32 bits)
         dw site_none                        ; 152 (none here)
         dw site_none                        ; 153 (none here)
         dw site_none                        ; 154 (none here)

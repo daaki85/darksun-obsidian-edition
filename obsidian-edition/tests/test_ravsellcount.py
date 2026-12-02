@@ -67,24 +67,37 @@ class SellCountTests(unittest.TestCase):
 
 
     def test_price_line(self):
-        """The price under an item (PRICE_LINE, site 151, DX:AX the markup's result): "<number>$" at
-        SS:[BP-56h], a stack's 32-bit total whole; the patches multiply in 32 bits and jump past the sprintf."""
+        """The price under an item (PRICE_LINE, site 151, DX:AX the markup's result for one item): "<number>$"
+        at SS:[BP-56h], times the count for a type that stacks as the purchase pays it (one item marked up,
+        then times the count byte), in 32 bits; the list always marks up a single item now."""
         p = {q.name: q for q in ravager.PATCHES}
-        self.assertEqual((p["stack_price_mul"].offset, p["stack_price_mul"].replacement.hex()), (0x90E84, "f7e15250eb089090"))
+        self.assertEqual((p["stack_price_unit"].offset, p["stack_price_unit"].replacement.hex()), (0x90E5E, "eb2c"))
         self.assertEqual(p["stack_price_line"].replacement, bytes((0xCD, ravager.VEC_SITE, 151)) + bytes.fromhex("eb0f"))
         s = self.scene
-        for total, text in ((216000, b"216000$"), (250, b"250$")):
+        rows_seg, si = 0x6A00, 3
+        s.ds(0x619D, struct.pack("<HH", 0x10, rows_seg))
+        s.ds(0x19C1, struct.pack("<HH", 0, ITEM_SEG))
+        s.ds(0x19CD, struct.pack("<HH", 0, TYPES_SEG))
+        s.ds((si * 2 - 0x64C2) & 0xFFFF, struct.pack("<H", 2))           # (the row's entry: 2)
+        s.mu.mem_write(rows_seg * 16 + 0x10 + 2 * 0x0A + 4, struct.pack("<H", 4))  # (entry 2's item: 4)
+        item = ITEM_SEG * 16 + 4 * 0x17
+        s.mu.mem_write(item + 0x0A, struct.pack("<H", 5))
+        for one, count, stacks, text in ((9010, 24, True, b"216240$"), (250, 24, False, b"250$"),
+                                         (250, 1, True, b"250$"), (70000, 0x1FF, True, b"17850000$")):
+            s.mu.mem_write(item + 2, struct.pack("<H", count))              # (the count byte: 0FFh of 1FFh)
+            s.mu.mem_write(TYPES_SEG * 16 + 5 * 0x0F + 0x0B, bytes((0x02 if stacks else 0x40,)))
             s.mu.mem_write(SS * 16 + BP - 0x56, b"\xaa" * 16)
             sp = 0x700
             s.mu.mem_write(SS * 16 + sp, struct.pack("<HHH", 0xFFF0, TSR, 0x2))
             s.mu.mem_write(TSR * 16 + 0xFFF0, b"\xf4")
-            for reg, value in dict(cs=TSR, ds=GAME_DS, ss=SS, esp=sp, ebp=BP, eax=total & 0xFFFF, edx=total >> 16,
-                                   ebx=0x1234, eflags=0x2).items():
+            for reg, value in dict(cs=TSR, ds=GAME_DS, es=0x1234, ss=SS, esp=sp, ebp=BP, esi=si, eax=one & 0xFFFF,
+                                   edx=one >> 16, ebx=0x1234, ecx=0x5678, eflags=0x2).items():
                 s.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
-            s.mu.emu_start(TSR * 16 + s.sym["price_line"], TSR * 16 + 0xFFF0, count=2000)
+            s.mu.emu_start(TSR * 16 + s.sym["shelf_price"], TSR * 16 + 0xFFF0, count=2000)
             self.assertEqual(bytes(s.mu.mem_read(SS * 16 + BP - 0x56, len(text) + 1)), text + b"\0")
-            self.assertEqual([s.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_DX, r.UC_X86_REG_BX,
-                                                         r.UC_X86_REG_SP)], [total & 0xFFFF, total >> 16, 0x1234, sp + 6])
+            self.assertEqual([s.mu.reg_read(x) for x in (r.UC_X86_REG_BX, r.UC_X86_REG_CX, r.UC_X86_REG_ES,
+                                                         r.UC_X86_REG_SI, r.UC_X86_REG_SP)],
+                             [0x1234, 0x5678, 0x1234, si, sp + 6])
 
 
 if __name__ == "__main__":

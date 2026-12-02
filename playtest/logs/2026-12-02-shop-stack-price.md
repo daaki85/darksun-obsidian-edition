@@ -35,6 +35,15 @@ paid for 1); SL's charge `mul bx` into EAX (838ACh, 838C1h) and its price under 
   No dice log attached (`ravdice.py` not run), so the helper's rules words were 0 and the price was the game's
   50, not the mod's 60%: the fix doesn't depend on the rules.
 
+## After Codex's second review (not replayed)
+
+The sequel's list added the shopkeeper's flat markup (370h:36h, 914A5h) once to a stack's total, where
+the purchase marks up one item and pays it times the count: 24 at 9,000 with +10 listed 216,010 and
+charged 216,240. The list now marks up one item and `shelf_price` multiplies it by the count, so it shows
+216,240. Checked by the emulated test (`test_ravsellcount.py`, `test_price_line`) on the helper's code
+with the game's row and item tables laid out as the list reads them; Notaku's markup is 0, so the play
+above (216000$) reads the same either way.
+
 ## Learned
 
 - The sequel's rules words stay 0 until the dice log (`ravdice.py`) attaches: `ravshop.py helper` shows them. A

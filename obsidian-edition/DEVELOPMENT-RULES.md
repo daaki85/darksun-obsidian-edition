@@ -2232,8 +2232,11 @@ the count in a word (`mov ax,cx / imul bx / movzx eax,ax`, 838ACh for the test a
 the game's buffer at `[BP-56h]` and jumps past the sprintf (its far call left in place, for the
 overlay's fix-ups). The sequel charged in 32 bits but showed the price the same way (`imul dx` at
 90E84h, before the shopkeeper's markup, whose dword result's AX alone went to `%u$`): its
-`stack_price_mul` multiplies into the markup's dword, and its `PRICE_LINE` (site 151, 90E9Ah) writes
-the result as SL's does. Both found by Codex's review of the pull request.
+the markup was added once to the whole stack, where the purchase marks up one item and pays it times
+the count (90AB5h, 90B20h on). Its list now always marks up one item (`stack_price_unit`, the jz at
+90E5Eh a jmp), and its `PRICE_LINE` (site 151, 90E9Ah, `shelf_price`) multiplies the markup's DX:AX by
+a stack's count as the purchase does and writes it as SL's does: the list shows what is charged. All
+found by Codex's reviews of the pull request.
 Played: [the log](../playtest/logs/2026-12-02-shop-stack-price.md).
 
 ## Buying back magical items
