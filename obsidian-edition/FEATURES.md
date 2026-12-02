@@ -1136,8 +1136,11 @@ requirements](README.md#suggested-system-requirements). How it works, with the m
 
 With **Day and night** on, streets and open ground follow the game clock. Dawn and dusk
 bring warmer colours, and the night sky turns the ground blue. Under a roof or in a cave,
-the daytime colours last until 18:00. From then until 06:00 the room has a steady, dim,
-warm light. Fires and other animated colours keep their glow.
+the light switches immediately to a steady, dim warmth at 18:00 and back to daytime
+colours at 06:00. The leader’s square sets the tint for the whole map view. From inside
+Uhubito’s office in Tyr, for example, the street visible through the doorway shares the
+room’s tint. Step outside and the whole view takes the street’s tint. Fires and other
+animated colours keep their glow.
 
 In both games, a torch in hand casts the widest pool of warm light. A hooded lantern at
 the waist lights a smaller area. The Eternal Coin at the neck gives off a small blue-white

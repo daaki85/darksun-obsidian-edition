@@ -466,7 +466,7 @@ of their own.
 **Upper memory** (the audit's R3, measured 2026-11-27): with UMBPLUS.COM, as the Loader starts the sequel,
 upper memory is one block, CA00h-EFFFh (9,728 paragraphs), and the game puts nothing there; the helper's
 block sits at CA0Ah, the see-through figures' at the top (352 paragraphs), and the rest between them is
-free (9,728 less `UMB_KEPT`, which **Now**, below, gives: about 61 KB). The
+free (9,728 less `UMB_KEPT`, which **Now**, below, gives: about 56 KB). The
 build fails (`UMB_NEED`, `UMB_KEPT` at the file's end) if the helper as loaded, or as kept with the
 see-through block, outgrows the block without UMBPLUS.COM (D00Ah on, 8,182 paragraphs: its `UMB_ROOM`, which is
 DSCLOG's `UMB_PLAIN`).
@@ -502,8 +502,8 @@ left as zeros). A field the sequel gains there takes their place: move one of th
 `LOOK_FULL` went to the tail's start with them (after `LBL_SLOTS`), so that the emulator tests' HLT at
 CS:FFF0 still lands in a buffer with the segment shorter.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 62,752, so 2,784 bytes of the segment free, 736 past `MARGIN`; `UMB_NEED` 5,525 and
-`UMB_KEPT` 5,809 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
+`IMAGE_END` 62,752, so 2,784 bytes of the segment free, 736 past `MARGIN`; `UMB_NEED` 5,828 and
+`UMB_KEPT` 6,112 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
 routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a

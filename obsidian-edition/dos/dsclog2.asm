@@ -10861,7 +10861,8 @@ night_draw:
         out dx, ax
         mov ax, 0x0005
         out dx, ax
-        call light_collect
+        call rav_light_collect
+        call prepare_stamp
         mov es, [gs:v_seg]
         push cs                         ; (DS the tail: NIGHT_TAB for XLATB)
         pop ds
@@ -10905,6 +10906,12 @@ night_draw:
         mov si, [cs:n_bytes]            ; (four bytes at a time, the odd ones first: a quarter of
         cmp byte [light_count], 0
         je .ordinary
+        cmp byte [light_count], 1
+        jne .overlap
+        call light_single_row
+        jc .rowend
+        jmp .ordinary
+.overlap:
         call light_row
         jnc .ordinary
         LIGHT_PIXELS
@@ -10976,10 +10983,106 @@ n_y0       dw 0
 n_rows     dw 0
 n_vga      times 8 db 0
 
+%define RAV_INDEXED_LIGHTS
 %include "carrier_light.inc"
+%include "rav_light_row.inc"
 light_dirty:
-        LIGHT_DIRTY_RECT -12,-16,-14,-18
-        ret
+        cmp byte [cs:night_on], 0
+        je .done
+        cmp dword [cs:light_equipment], 0
+        je .done
+        ; The native loop at 284D7h advanced ES:SI by ten bytes per moved
+        ; sprite. Its saved record is the old world rectangle and thing ID.
+        ; Extend that carrier's damage, leaving unrelated actors' bounds alone.
+        push es
+        les si, [bp-4]
+        mov cx, [bp+0x0C]
+.scan:  jcxz .out
+        sub si, 10
+        mov bx, [es:si+8]
+        cmp bx, 3
+        ja .next
+        movzx ax, byte [cs:light_equipment+bx]
+        test ax, ax
+        jz .next
+        push cx
+        push si
+        push bx
+        mov bx, ax
+        movzx di, byte [cs:light_outer_radius+bx-1]
+        ; The old record has no feet field. Its sprite contains the feet,
+        ; so include the old rectangle plus the reach of that item's light.
+        mov ax, [es:si]
+        mov dx, ax
+        add dx, [es:si+4]
+        mov bx, [es:si+2]
+        sub bx, 8
+        mov cx, bx
+        add cx, [es:si+6]
+        call .include
+        pop si
+        imul si, 0x25
+        cmp word [MAP_THINGS+si+0x10], -1
+        je .restore
+        mov ax, [MAP_THINGS+si+0x0A]
+        mov dx, ax
+        mov bx, [MAP_THINGS+si+0x0C]
+        sub bx, 8
+        mov cx, bx
+        call .include
+.restore:
+        pop si
+        pop cx
+.next:  loop .scan
+.out:   pop es
+.done:  ret
+
+        ; World bounds AX..DX, BX..CX with radius DI. BP+6 and BP+8
+        ; are this redraw's camera, including while the map scrolls.
+.include:
+        sub ax, [bp+6]
+        sub dx, [bp+6]
+        sub bx, [bp+8]
+        sub cx, [bp+8]
+        sub ax, di
+        add dx, di
+        sub bx, di
+        add cx, di
+        cmp ax, 319
+        jg .ret
+        cmp dx, 0
+        jl .ret
+        cmp bx, 199
+        jg .ret
+        cmp cx, 0
+        jl .ret
+        cmp ax, 0
+        jge .left
+        xor ax, ax
+.left:  and ax, -4
+        cmp ax, [bp-12]
+        jge .right
+        mov [bp-12], ax
+.right: or dx, 3
+        cmp dx, 319
+        jle .x1
+        mov dx, 319
+.x1:    cmp dx, [bp-14]
+        jle .top
+        mov [bp-14], dx
+.top:   cmp bx, 0
+        jge .y0
+        xor bx, bx
+.y0:    cmp bx, [bp-16]
+        jge .bottom
+        mov [bp-16], bx
+.bottom:cmp cx, 199
+        jle .y1
+        mov cx, 199
+.y1:    cmp cx, [bp-18]
+        jle .ret
+        mov [bp-18], cx
+.ret:   ret
 section image
 
 ; KREEN_RACE (site 126) replaces "cmp byte [es:bx+12h],8 / jnz 775DDh" (77569h; 7 bytes) in the equip test

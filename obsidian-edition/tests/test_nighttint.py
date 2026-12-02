@@ -169,6 +169,8 @@ class NightPassTests(unittest.TestCase):
         obj_list, count = (0x67b7, 0x264e) if self.ASM else (0x6690, 0x1f72)
         s.ds(obj_list, struct.pack("<HH", 0, 0x5000))
         s.ds(count, struct.pack("<H", 2))
+        if self.ASM:
+            s.ds(0x67bb + 0x25 + 1, struct.pack("<H", 1))
         # Coin at x=40, torch at x=69. Each centre falls in the other's outer area or beyond.
         s.mu.mem_write(0x50000, struct.pack("<HHHHHHHH", 1040, 538, 0, 0, 1069, 538, 0, 1))
         put_tail(s, "light_equipment", bytes((3, 1, 0, 0)), self.ASM)
@@ -208,6 +210,70 @@ class RavNightPassTests(NightPassTests):
     ASM = os.path.join(os.path.dirname(TESTS), "dos", "dsclog2.asm")
     FLOOR_ON = 0x29EA
     PAGES = ((drawing.GAME_DS - 0x47E0 + 0x0BF3) & 0xFFFF) * 16
+
+    def test_only_a_moving_carrier_extends_the_native_damage(self):
+        # The native loop leaves its pointer at the end of the moved-sprite array.
+        # One ordinary actor is far to the right. Its bounds must not grow.
+        s = self.scene()
+        frame = drawing.SS * 16 + 0x1000
+        s.mu.mem_write(frame - 4, struct.pack("<HH", 20, 0x6000))
+        s.mu.mem_write(frame + 6, struct.pack("<HHHH", 1000, 500, 3, 2))
+        s.mu.mem_write(0x60000, struct.pack("<5H5H", 1100, 550, 24, 32, 2, 1280, 620, 24, 34, 7))
+        s.ds(0x67bb + 2 * 0x25 + 10, struct.pack("<HH", 1144, 584))
+        s.mu.mem_write(drawing.TSR * 16 + s.sym["fig_shadows"], bytes(2))
+        for equipped, expected in ((0, (154, 50, 303, 100)), (1, (154, 2, 303, 60))):
+            with self.subTest(equipped=equipped):
+                s.mu.mem_write(frame - 18, struct.pack("<4H", 154, 50, 303, 100))
+                put_tail(s, "light_equipment", bytes((0, 0, equipped, 0)), self.ASM)
+                sp = 0x700
+                s.mu.mem_write(drawing.SS * 16 + sp, struct.pack("<HHH", UNTIL, drawing.CALLER, 0x202))
+                s.run(s.sym["fig_wide_all"], UNTIL, sp)
+                self.assertEqual(struct.unpack("<4H", s.mu.mem_read(frame - 18, 8)), expected)
+
+    def test_stale_party_index_cannot_light_another_figure(self):
+        s = self.scene()
+        s.ds(0x67b7, struct.pack("<HH", 0, 0x5000))
+        s.ds(0x264e, struct.pack("<H", 1))
+        s.mu.mem_write(0x50000, struct.pack("<HHHH", 1045, 547, 0, 7))
+        self.run_site(s, 4)
+        ambient = s.screen()
+        put_tail(s, "light_equipment", bytes((1, 0, 0, 0)), self.ASM)
+        for index in (0, 0xffff):
+            with self.subTest(index=index):
+                s.fill()
+                s.ds(0x67bb + 1, struct.pack("<H", index))
+                self.run_site(s, 4)
+                self.assertEqual(s.screen(), ambient)
+
+    def test_single_carrier_matches_falloff_on_every_vga_plane(self):
+        s = self.scene()  # Reuse the cached stamp through moves and equipment changes.
+        clip = (17, 20, 78, 59)
+        for kind, radii, levels in ((1, (40, 28, 15), (1, 2, 3)),
+                                    (2, (29, 19, 9), (1, 2, 2)),
+                                    (3, (20, 13, 6), (1, 4, 5))):
+            for cx, cy in ((45, 39), (-2, 22), (85, 66)):
+                with self.subTest(kind=kind, centre=(cx, cy)):
+                    s.fill()
+                    for field, value in zip((0x404, 0x604, 0x804, 0xA04), clip):
+                        s.mu.mem_write(self.PAGES + 8 + field, struct.pack("<H", value))
+                    s.ds(0x67b7, struct.pack("<HH", 0, 0x5000))
+                    s.ds(0x264e, struct.pack("<H", 1))
+                    s.mu.mem_write(0x50000, struct.pack("<HHHH", 1000 + cx, 508 + cy, 0, 0))
+                    put_tail(s, "light_equipment", bytes((kind, 0, 0, 0)), self.ASM)
+                    put_tail(s, "light_tables", b"".join(bytes([i]) * 256 for i in range(1, 6)), self.ASM)
+                    expected = bytearray(s.screen())
+                    ambient = table()
+                    for y in range(clip[1], clip[3] + 1):
+                        dy = abs(y - cy)
+                        for x in range(clip[0], clip[2] + 1):
+                            pixel = y * 320 + x
+                            colour = ambient[expected[pixel]]
+                            for radius, level in zip(radii, levels):
+                                if dy < radius and abs(x - cx) <= min(radius - dy // 2, 2 * (radius - dy)):
+                                    colour = level
+                            expected[pixel] = colour
+                    self.run_site(s, 4)
+                    self.assertEqual(s.screen(), bytes(expected))
 
 
 class Memory:

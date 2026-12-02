@@ -2,6 +2,7 @@
 ; collection time, the tail's while drawing. ES is the selected VGA plane.
 ; The four equipment bytes correspond to map things 0..3. Only draw-list
 ; entries actually present on this map supply a centre.
+%ifndef RAV_INDEXED_LIGHTS
 light_collect:
         mov byte [cs:light_count], 0
         cmp dword [cs:light_equipment], 0
@@ -39,6 +40,7 @@ light_collect:
 .done:  pop es
         popa
 .ret:   ret
+%endif
 
 ; Prepare one row of palette selectors. Outer bands for every light first,
 ; then middle bands and cores, so a weaker edge cannot cover a bright core.
