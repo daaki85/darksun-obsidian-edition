@@ -202,6 +202,16 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   door square) opens the mod's Look box "Door" (INFO only); the arrow, the look click and the sword
   on the door square do nothing and log nothing; the sword on Kurzak (object 29, then at square
   99,31) does nothing either: no fight starts from a click on a friendly figure.
+- **A number wrong only on the program may be the game reading its stack unset** (Merzol's AC
+  -21876 in the pens, 2026-12-02: the effects' part of AC compared against a limit set only with one
+  effect; DOSBox's leftover was harmless, the program's was not; fixed by `ac_limit_unset`). To see
+  inside a lifted routine: find it in `build/ds1o/gen/recomp_*.c` (search its INT site, `int_handler(cpu,
+  0x81)`, or a distinctive constant), copy the file aside, add `fprintf(stderr, "[DBG] ...")` lines after
+  its `L_ds1o_fn_..._XXXX:;` labels, `ninja dsun` in `build/cmake` (about 15 seconds), start the game
+  again and read `$WORK/dsun.log`. Put the file back after; `tools/build_mod.sh` writes it anew anyway.
+- **After a patch change, `tools/build_mod.sh <this repo>/obsidian-edition`** (4.5 minutes) lifts the new
+  DSUNLOG.EXE (`ravager` after it for the sequel, which needs the sequel's files as `game/ds2`: a link to
+  `$PLAYTEST_WORK/rav` does).
 
 ### Wake of the Ravager on the recompiled program, beside DOSBox
 
