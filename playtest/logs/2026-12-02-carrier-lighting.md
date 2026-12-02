@@ -12,6 +12,10 @@ In the sewers, loaded `sewers-entry` and walked with Balthbeorn’s torch. In th
 
 [Lantern in the fountain fight, coin in the cave, torch at the caravan office](../reviews/carrier-lighting/carriers.png)
 
+In Ravager’s opening ambush, Thy’rokh’s torch lit the street around him while the other three characters were off screen. Ending his turn moved the camera back to the party. On her turn Ar’Anda walked with her lantern from world (1184, 1459) to (1186, 1410). The light moved with her, leaving her companions behind. Ar’Anda also wore the coin during this check. The lantern was the stronger of her two sources.
+
+[Two turns and the moving lantern in Ravager](../reviews/carrier-lighting/ravager-combat.png)
+
 ## Walking cost
 
 DOSBox 0.74, dynamic core, 35,000 cycles, steady pace enabled. Each row compares the night tint alone with the same tint and one equipped torch. The Shattered Lands test clicked between two targets in the sewer corridor for 15 seconds per pass. The Ravager test walked Thy’rokh north and south along the street at Uhubito’s for 20 seconds per pass, measuring his own map record. Compilation and tests were also running on the host. These are individual runs.
