@@ -80,7 +80,7 @@ LIGHT_SLOT = 55  # APFM 11271 less 11216. The pack and the other inventory contr
 
 def worn_slot_name(slot: int) -> Optional[str]:
     if slot == LIGHT_SLOT:
-        return "light"
+        return "lantern"
     return EQUIP_SLOTS[slot] if 0 <= slot < len(EQUIP_SLOTS) else None
 
 

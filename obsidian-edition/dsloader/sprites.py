@@ -478,7 +478,6 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
         torch, lantern = ravitems.own_object(torch), ravitems.own_object(lantern)
     gear: Dict[str, Tuple[int, ...]] = {}
     armour: List[int] = []
-    dedicated_torch = False
     for _, item, typ in items:
         slot = item[game.ITEM_SLOT]
         name = game.worn_slot_name(slot)
@@ -486,7 +485,6 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
             continue
         picture = -struct.unpack_from("<h", item)[0]
         if picture == torch and slot in lightslot.SLOTS[lightart.TORCH]:
-            dedicated_torch |= slot == game.LIGHT_SLOT
             gear["torch"] = (picture, 0)
             continue
         if picture == lantern and slot in lightslot.SLOTS[lightart.LANTERN]:
@@ -512,7 +510,7 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
                 gear[HANDS[name]] = (kind, material, sg.MAGIC, shine)  # (its edge glints: spritegear.GLOWS)
             else:
                 gear[HANDS[name]] = (kind, material)
-    if "torch" in gear and not dedicated_torch:
+    if "torch" in gear:
         if any(sg.WEAPON_SHAPES.get(gear[hand][0]) == sg.SHIELD for hand in ("left", "right") if hand in gear):
             del gear["torch"]
         elif "left" in gear:

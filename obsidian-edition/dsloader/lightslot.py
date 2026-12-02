@@ -12,7 +12,7 @@ POSITION = (57, 141)
 
 # Destination first, then the positions supported for items worn in older saves.
 SLOTS = {
-    lightart.TORCH: (game.LIGHT_SLOT, *game.WEAPON_HANDS),
+    lightart.TORCH: tuple(game.WEAPON_HANDS),
     lightart.LANTERN: (game.LIGHT_SLOT, game.EQUIP_SLOTS.index("waist")),
     lightart.COIN: (game.EQUIP_SLOTS.index("neck"),),
 }
@@ -46,10 +46,10 @@ def chunks(resource):
     # Borrow the silhouette colour from an empty worn square in this palette.
     ink = next(colour for a, b in zip(hand[3:15], square[3:15])
                for colour, plain in zip(a[3:15], b[3:15]) if colour is not None and colour != plain)
-    for dy, line in enumerate(lightart.drawing(lightart.TORCH)):
+    for dy, line in enumerate(lightart.drawing(lightart.LANTERN)):
         for dx, colour in enumerate(line):
             if colour is not None:
-                square[1 + dy][5 + dx] = ink
+                square[3 + dy][4 + dx] = ink
     x, y = POSITION
     offset, = struct.unpack_from("<I", background, 6)
     if background[offset + 4:offset + 9] == b"\xffPLNR":

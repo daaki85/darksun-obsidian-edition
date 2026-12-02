@@ -1,6 +1,6 @@
 # Inventory light square, 2 December 2026
 
-Shattered Lands and Wake of the Ravager both use WIND 13500. The new 18×18 form sits at (57, 141), below the waist. Both installed RESOURCE.GFF files already use APFM 11242 at (245, 80), and both contain APFMs through 11270. The first free form above that range is **11271**. With the stock arithmetic it corresponds to square 59 and item slot byte 55. The pack still occupies item slots 14–25. The recess and the muted torch silhouette use colours from each game’s empty-square pictures.
+Shattered Lands and Wake of the Ravager both use WIND 13500. The new 18×18 form sits at (57, 141), below the waist. Both installed RESOURCE.GFF files already use APFM 11242 at (245, 80), and both contain APFMs through 11270. The first free form above that range is **11271**. With the stock arithmetic it corresponds to square 59 and item slot byte 55. The pack still occupies item slots 14–25. The recess and the muted lantern silhouette use colours from each game’s empty-square pictures.
 
 | Native inventory capture | 1× | 3× |
 |---|---|---|
@@ -9,9 +9,7 @@ Shattered Lands and Wake of the Ravager both use WIND 13500. The new 18×18 form
 
 Captured the open inventories from DOSBox, removed the display’s vertical aspect stretch, and enlarged the 3× versions by nearest neighbour. Both show the empty square.
 
-The figure renderer draws the torch above the supporting fist, just outside the shield rim. The lantern hangs at the hip. The following comparison is rendered from the game’s figure frames with a shield and a torch in the dedicated slot. It exercises the dressing code separately from equipping in the inventory.
-
-[Shield alone, with the torch while walking, and with the torch in combat](../reviews/light-slot/shield-and-torch.png)
+The dedicated slot is for the hooded lantern, which hangs at the hip. A torch still needs a hand. The Eternal Coin stays at the neck.
 
 Legacy torches in either hand and lanterns at the waist continue to illuminate the carrier. The torch still consumes fuel. The coin works at the neck. These checks use the item’s picture and slot byte, leaving the save layout intact.
 
