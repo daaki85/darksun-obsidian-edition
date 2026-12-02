@@ -459,7 +459,8 @@ def worn(gd: GameData, member: int, chunks=None) -> Tuple[Dict[str, Tuple[int, .
     return worn_gear(gd._worn(member), read, glow, which)
 
 
-def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda item: None) \
+def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda item: None,
+              sequel: bool = False) \
         -> Tuple[Dict[str, Tuple[int, ...]], Tuple[int, ...]]:
     """ITEMS (GameData._worn's: index, item, type record) as spritegear takes them, the rule both games'
     figures share (ravdress.worn the sequel's): ({place: (Shattered Lands type, material[, name], glow)},
@@ -468,8 +469,13 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
     weapons spritegear colours as its icon (spritegear.BLADE_COLOURS), else None. A magic thing (a plus, a
     power, one of MAGIC_TYPES or a spell's weapon) is MAGIC in a hand (its edge glints) and its armour type
     has MAGIC_ARMOUR and GLOW_SHIFT's bits; the quiver without arrows is left out."""
+    from . import lightart, ravitems
     from .quiver import count
     from .robes import VEILED_PLUS
+
+    torch, lantern = lightart.TORCH, lightart.LANTERN
+    if sequel:
+        torch, lantern = ravitems.own_object(torch), ravitems.own_object(lantern)
     gear: Dict[str, Tuple[int, ...]] = {}
     armour: List[int] = []
     for _, item, typ in items:
@@ -477,6 +483,13 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
         if slot >= len(game.EQUIP_SLOTS):
             continue
         name = game.EQUIP_SLOTS[slot]
+        picture = -struct.unpack_from("<h", item)[0]
+        if picture == torch and name in ("left hand", "right hand"):
+            gear["torch"] = (picture, 0)
+            continue
+        if picture == lantern and name == "waist":
+            gear["lantern"] = (picture, 0)
+            continue
         mapped = read(item, typ)
         if mapped is None:
             continue
@@ -497,6 +510,12 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
                 gear[HANDS[name]] = (kind, material, sg.MAGIC, shine)  # (its edge glints: spritegear.GLOWS)
             else:
                 gear[HANDS[name]] = (kind, material)
+    if "torch" in gear:
+        if any(sg.WEAPON_SHAPES.get(gear[hand][0]) == sg.SHIELD for hand in ("left", "right") if hand in gear):
+            del gear["torch"]
+        elif "left" in gear:
+            # Either hand slot accepts the torch. Its drawing always uses the supporting fist.
+            gear["right"] = gear.pop("left")
     return gear, tuple(sorted(armour))
 
 

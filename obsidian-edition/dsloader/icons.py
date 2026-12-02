@@ -43,7 +43,7 @@ import os
 import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import gff, namedicons
+from . import gff, lightart, namedicons
 from .files import find_file
 
 OBJECTS_FILE = "SEGOBJEX.GFF"
@@ -630,6 +630,9 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Bone Axe", 0xFB61, 2421, 2422, lambda r: recolour(r, AXE_BONE)),
     ("Obsidian Short Sword", 0xFC0B, 2488, 2489, shorter_blade),
     ("Obsidian Axe", 0xFB61, 2490, 2491, lambda r: recolour(r, AXE_OBSIDIAN)),
+    ("Torch", 0xFC05, lightart.TORCH, lightart.TORCH + 1, lambda _: lightart.drawing(lightart.TORCH)),
+    ("Lantern", 0xFC01, lightart.LANTERN, lightart.LANTERN + 1, lambda _: lightart.drawing(lightart.LANTERN)),
+    ("Eternal light coin necklace", 0x86DD, lightart.COIN, lightart.COIN + 1, lambda _: lightart.drawing(lightart.COIN)),
     # the game's only great axe is its Great Axe +3, its green gem (1, 2) the magic: a plain one's
     # has the handle's mauves there
     ("Great Axe", 0xFC06, 2492, 2493, lambda r: recolour(r, {1: 58, 2: 59})),
