@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+Obsidian Edition 2.20.4 ([release notes](release-notes/v2.20.4.md)).
+
+**Docs: the release made level** (branch `claude/release-2-20-4`): the version is 2.20.4 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt.
+
 **Fixed: the game** (branch `claude/dice-log-arena-order`): a creature's AC in a fight no longer depends on what an
 earlier routine left on the stack. The effects' part of AC read an effect's AC limit even when the creature hadn't
 that effect; under Dark Sun Recompiled that made Merzol's AC -21724. Both games (`ac_limit_unset`).
