@@ -365,7 +365,7 @@ tables above.
 | Hooded Lantern | Girdle | Melkor, 10 base coins | Notaku, 10 base coins |
 | Eternal Coin | Neck | Pehtucl’s trapped chest in the slave pens | The crate in the deepest mine |
 
-A torch burns for one hour of game time while held. Stowing it saves the remaining fuel.
+With **Day and night** on, a held torch burns for one hour of game time. Stowing the torch or turning **Day and night** off pauses fuel use. A held torch resumes burning from its remaining fuel when the switch is turned back on.
 The lantern comes with oil for the journey and needs no separate refill purchase.
 The Eternal Coin is a magical necklace that never burns out. Shop prices can vary with the buyer.
 
