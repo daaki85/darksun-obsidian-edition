@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+Obsidian Edition 2.20.3 ([release notes](release-notes/v2.20.3.md)).
+
+**Docs: the release made level** (branch `claude/release-2-20-3`): the version is 2.20.3 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt for the new tag.
+
 **Fixed: the Loader** (branch `claude/four-open-issues`, issues #547, #545, #530): with New spells turned off, the
 dice log takes a Reflected Image's images at the helpers' 75% against a foe's spell, not 50%, in both games (#547).
 Wake of the Ravager's party sheet counts its own Ring and Cloak of Protection and the Veiled Robe in "Saves now",
