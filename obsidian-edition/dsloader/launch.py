@@ -159,6 +159,17 @@ def overlay_mounted(settings: dict) -> bool:
     return recompiled_now(settings) is None
 
 
+def saves_overlay(settings: Optional[dict] = None) -> bool:
+    """Where Shattered Lands' saves are now (namedsaves.saves_dir's OVERLAY): while a game a Loader started
+    from this folder runs, by the engine it runs in (DOSBox or DOSBox-X mount cloud_saves, Dark Sun
+    Recompiled doesn't), whatever the Options tab has chosen for the next start since (#530); else by
+    that choice (overlay_mounted)."""
+    pid, name = lock_game()
+    if pid and game_alive(pid, name) and name:
+        return "dosbox" in name.lower()
+    return overlay_mounted(load_settings() if settings is None else settings)
+
+
 def recompiled_has_sequel(program: str) -> bool:
     """Whether the recompiled PROGRAM has Wake of the Ravager with the mod built in (its memory
     image build/ds2o beside it, as its zip has it; darksun-recompiled's tools/build_mod.sh ... ravager),

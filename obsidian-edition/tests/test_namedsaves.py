@@ -217,6 +217,21 @@ class NamedSavesTests(unittest.TestCase):
         with patch.object(launch, "recompiled_now", return_value=None):
             self.assertTrue(launch.overlay_mounted({}))
 
+    def test_saves_overlay_follows_the_running_game(self):
+        """While a game a Loader started runs, its saves are where its engine keeps them, whatever engine
+        the Options tab has chosen for the next start since (#530): Dark Sun Recompiled the game folder,
+        DOSBox and DOSBox-X cloud_saves; with none running, the choice's."""
+        from unittest.mock import patch
+        from dsloader import launch
+        for program, running, chosen_recompiled, overlay in (
+                ("dsun.exe", True, False, False), ("dosbox.exe", True, True, True), ("dosbox-x", True, True, True),
+                ("dsun.exe", False, False, True), ("dosbox.exe", False, True, False), ("", True, True, False)):
+            with self.subTest(program=program, running=running, chosen_recompiled=chosen_recompiled), \
+                    patch.object(launch, "lock_game", return_value=(1234 if program else 0, program)), \
+                    patch.object(launch, "game_alive", return_value=running), \
+                    patch.object(launch, "recompiled_now", return_value="/x/dsun" if chosen_recompiled else None):
+                self.assertEqual(launch.saves_overlay({}), overlay)
+
     def test_restore(self):
         copy = os.path.join(self.tmp.name, "Page 2 slot 05 - Trustee.SAV")
         self.put(self.tmp.name, os.path.basename(copy), save("Trustee"), 1000)
