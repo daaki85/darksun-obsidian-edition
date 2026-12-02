@@ -426,7 +426,8 @@ greater set, +2: the chest 3 better and the arms and legs 2 each, AC 5 to AC −
 and its chest gives Free Action while worn. Neither is armour to the class
 rules, as Bracers of Defense aren't, so a thri-kreen druid (Thy'rokh, K'ratchek)
 or psionicist may wear it with [class restrictions](FEATURES.md#class-restrictions) on;
-a kit that wears no armour may too. Its pieces have no material.
+a kit that wears no armour may too. Its pieces have no material. Worn, every piece counts as armour, the arm
+piece too, for a thri-kreen gladiator's armour bonus (a fifth of its level), in both games.
 
 The lesser set is worn by the champions' Tohr-kreen, so it is there only in a
 game where the [champions' bout](PEOPLE.md#the-champions-bout) happens. A party

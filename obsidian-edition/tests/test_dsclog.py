@@ -6994,8 +6994,12 @@ class KitTests(unittest.TestCase):
         kept."""
         import re
         from unicorn import UC_HOOK_MEM_READ
-        at = re.search(rb"\x2e\x80\x3e..\x00\x74.\x50\x53\x06\x31\xc0\x8e\xc0\x26\x8b\x1e\x6c\x04", self.image, re.S).start()
-        due = TSR * 16 + struct.unpack_from("<H", self.image, at + 3)[0]
+        body = re.search(rb"\x65\x80\x3e..\x00\x74.\x50\x53\x06\x31\xc0\x8e\xc0\x26\x8b\x1e\x6c\x04", self.image, re.S).start()
+        due = TSR * 16 + struct.unpack_from("<H", self.image, body + 3)[0]
+        # (GEAR_HOLD runs from the tail since 2026-12-01's memory pass, its "cs:" made "gs:": GEAR_HOLD_FAR,
+        # "call GEAR_HOLD_T / retf", just before it; run from its stub, "call tail_go / dw GEAR_HOLD_FAR / ret")
+        far = body - struct.unpack_from("<H", self.image, 1836)[0] * 16 - 4
+        at = re.search(rb"\xe8..%s\xc3" % re.escape(struct.pack("<H", far)), self.image[:0x10000], re.S).start()
         self.assertEqual(due, TSR * 16 + self.image.find(HDR_SIG) + 1830)  # (the header's GEAR_DUE)
         self.mu.mem_write(TSR * 16 + 0xFFF0, bytes((0xF4,)))
         state = {"reads": 0, "clear_at": None}

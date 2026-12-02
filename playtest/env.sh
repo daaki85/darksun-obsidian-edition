@@ -13,3 +13,30 @@ if [ "$TARGET" = recomp ]; then WINQ="--name Recompiled"; else WINQ="--class dos
 INSTALL=${PT_INSTALL_FILES:-$REPO/../darksun-installation-files}
 # PT_DISPLAY: another display than :55, for a game of its own beside the shared one (start_dosboxx.sh)
 export PT REPO WORK GAME TARGET DSUN WINQ INSTALL DISPLAY=${PT_DISPLAY:-:55}; mkdir -p "$WORK"
+
+# Startup scripts run this before replacing the current run's emulator and logger. (The display is
+# up when its X socket is there: nothing to install, where xdpyinfo is x11-utils, not in the kit's list.)
+display_up() {
+    n=${DISPLAY#*:}; test -S "/tmp/.X11-unix/X${n%%.*}"
+}
+
+start_display() {
+    display_up && return 0
+    setsid Xvfb "$DISPLAY" -screen 0 1024x768x24 >/dev/null 2>&1 </dev/null &
+    for try in 1 2 3 4 5; do
+        sleep 1
+        display_up && return 0
+    done
+    echo "Cannot open display $DISPLAY" >&2
+    return 1
+}
+
+stop_game() {
+    python3 "$PT/session.py" stop "$WORK/dice.pid" &&
+    python3 "$PT/session.py" stop "$WORK/dsun.pid"
+}
+
+start_dice() {
+    python3 "$PT/session.py" start "$WORK/dice.pid" python3 -u -m dsloader dicelog \
+        --pid "$(cat "$WORK/dsun.pid")" >"$WORK/dice.txt" 2>&1
+}

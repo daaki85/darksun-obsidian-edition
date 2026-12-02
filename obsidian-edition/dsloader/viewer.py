@@ -48,6 +48,9 @@ JOURNAL_SHOWS = (("Everything", None), ("Talk", (journal.TALK,)),
 JOURNAL_QUESTS = "Quests"  # the Show box's last choice: the game's quests in place of the entries (quests.py)
 QUESTS_KEPT_EVERY = 5.0  # seconds between writings of the quests' last reading (quests.save_snapshot)
 QUESTS_AS_READ = "The game can't be read just now: these are the quests as the Loader last read them from it."
+QUESTS_AS_READ_OLD = (QUESTS_AS_READ + " An older Loader kept them without saying which game they are from, "
+                      "so they are shown with the quests of the game the Loader is set up for now; if they look wrong, "
+                      "start that game from the Loader once and they are kept right.")
 QUESTS_UNREAD = ("The game's flags have not been read for this journal: only the quests whose rewards "
                  "the journal holds are shown.")
 HIGHLIGHT_SECONDS = 3.0
@@ -808,15 +811,31 @@ class Viewer:
                                           initialdir=start, filetypes=[("Saves", "*.SAV *.sav"), ("All files", "*")])
         if not save:
             return
-        if not messagebox.askyesno(title, f"Put the party of {os.path.basename(save)} into Wake of the Ravager's "
-                                   f"roster ({wotr_dir})? The save itself isn't changed. The roster is kept "
-                                   "first as CHARSAVE.GFF.BAK (the first time); the party takes free places, or "
-                                   "its own from an earlier transfer.", parent=self.root):
+        try:
+            same = ravtransfer.same_named_in(save, wotr_dir)
+        except (OSError, ravtransfer.GffError, struct.error) as e:
+            messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
+                                 parent=self.root)
+            return
+        ask = (f"Put the party of {os.path.basename(save)} into Wake of the Ravager's roster ({wotr_dir})? The save "
+               "itself isn't changed. The roster is kept first as CHARSAVE.GFF.BAK (the first time).")
+        replace = False
+        if same:
+            listed = "\n".join(f"  {name}, place {place} of the roster" for name, place in same)
+            answer = messagebox.askyesnocancel(title, ask + "\n\nThe roster already has characters of these "
+                                               f"names:\n{listed}\n\nYes: replace them (they are this party, from "
+                                               "an earlier transfer). No: keep them, and put the whole party in "
+                                               "free places.", parent=self.root)
+            if answer is None:
+                return
+            replace = answer
+        elif not messagebox.askyesno(title, ask + " The party takes free places in it.", parent=self.root):
             return
         try:
-            text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR)
-        except (OSError, ravtransfer.GffError, StopIteration, KeyError) as e:
-            messagebox.showerror(title, f"The party couldn't be taken across: {e}", parent=self.root)
+            text = ravtransfer.transfer(save, wotr_dir, sl_dir, launch.DOS_DIR, replace=replace)
+        except (OSError, ravtransfer.GffError, StopIteration, KeyError, struct.error) as e:
+            messagebox.showerror(title, f"The party couldn't be taken across (the roster wasn't changed): {e}",
+                                 parent=self.root)
             return
         window = tk.Toplevel(self.root)
         window.title(title)
@@ -865,7 +884,7 @@ class Viewer:
         folder = namedsaves.NAMED_WOTR if wotr else namedsaves.NAMED
         try:
             if game_dir is not None:
-                namedsaves.sync(game_dir, folder, wotr)
+                namedsaves.sync(game_dir, folder, wotr, launch.overlay_mounted(launch.load_settings()))
             os.makedirs(folder, exist_ok=True)
         except OSError as err:
             self.status.set(f"Couldn't open the named saves: {err}")
@@ -879,8 +898,8 @@ class Viewer:
             self.status.set(f"The named saves are in {folder}")
 
     def restore_save(self) -> None:
-        """A save file (a named copy) put in a slot of the game's list, to be loaded from there: Shattered
-        Lands' or, for one of its saves, Wake of the Ravager's (one page of ten)."""
+        """A save file (a named copy) put in a page and slot of the game's list, to be loaded from there:
+        Shattered Lands' or, for one of its saves, Wake of the Ravager's (four pages of ten in both)."""
         try:
             os.makedirs(namedsaves.NAMED, exist_ok=True)
         except OSError:
@@ -897,34 +916,31 @@ class Viewer:
                                     "hasn't found Wake of the Ravager: choose its folder above first.", parent=self.root)
             return
         m = namedsaves.COPY.match(os.path.basename(copy))
-        if wotr:
-            where = simpledialog.askstring("Put a save in a slot", "Which slot of Wake of the Ravager's list? "
-                                           "(1 to 10)", parent=self.root,
-                                           initialvalue=str(int(m.group(2))) if m else "1")
-            where = where and "1-" + where.strip()
-        else:
-            where = simpledialog.askstring("Put a save in a slot", "Which page and slot of the game's list? "
-                                           "(page 1 to 4, slot 1 to 10, as 2-5)", parent=self.root,
-                                           initialvalue=f"{m.group(1)}-{int(m.group(2))}" if m else "1-1")
+        pages = namedsaves.WOTR_PAGES if wotr else len(namedsaves.PAGES)
+        where = simpledialog.askstring("Put a save in a slot", "Which page and slot of the game's list? "
+                                       f"(page 1 to {pages}, slot 1 to 10, as 2-5)", parent=self.root,
+                                       initialvalue=f"{m.group(1)}-{int(m.group(2))}" if m else "1-1")
         if not where:
             return
+        if wotr and where.strip().isdigit():  # earlier Loaders took a slot number on page one
+            where = "1-" + where.strip()
         try:
             page, slot = (int(n) for n in where.replace(" ", "").split("-"))
-            if not (1 <= page <= (namedsaves.WOTR_PAGES if wotr else 4) and 1 <= slot <= 10):
+            if not (1 <= page <= pages and 1 <= slot <= 10):
                 raise ValueError
         except ValueError:
-            messagebox.showerror("Put a save in a slot", "That isn't a slot (such as 5)." if wotr else
-                                 "That isn't a page and slot (such as 2-5).", parent=self.root)
+            messagebox.showerror("Put a save in a slot", "That isn't a page and slot (such as 2-5).", parent=self.root)
             return
-        there = namedsaves.slot_name(game_dir, page, slot, wotr)
-        place = f"Slot {slot}" if wotr else f"Page {page} slot {slot}"
+        overlay = launch.overlay_mounted(launch.load_settings())
+        there = namedsaves.slot_name(game_dir, page, slot, wotr, overlay)
+        place = f"Page {page} slot {slot}"
         folder = namedsaves.NAMED_WOTR if wotr else namedsaves.NAMED
         if there is not None and not messagebox.askyesno(
                 "Put a save in a slot", f"{place} has \"{there}\". Put this save there instead? "
                 f"(It is kept in the {os.path.basename(folder)} folder as \"Replaced - ...\".)", parent=self.root):
             return
         try:
-            name = namedsaves.restore(copy, game_dir, page, slot, folder, wotr)
+            name = namedsaves.restore(copy, game_dir, page, slot, folder, wotr, overlay)
         except (OSError, ValueError) as e:
             messagebox.showerror("Put a save in a slot", str(e), parent=self.root)
             return
@@ -963,12 +979,12 @@ class Viewer:
         return box
 
     def _game_data(self) -> game.GameData:
-        """The game's records for the window's tabs: Wake of the Ravager's (ravlog.RavGameData, its memory
-        read only, none of the mod's rules: the sequel's game doesn't apply them yet) while its dice log
-        is attached, else Shattered Lands'."""
+        """The game's records for the window's tabs: Wake of the Ravager's (ravlog.RavGameData, with the
+        rules ported to it: ravager.RULES_PORTED, as DSCLOG2 applies them, #527) while its dice log is
+        attached, else Shattered Lands'."""
         from . import ravlog
         if isinstance(self.dice, ravlog.RavDiceLog):
-            return ravlog.RavGameData(self.dice.guest, self.ds, 0)
+            return ravlog.RavGameData(self.dice.guest, self.ds, self._rules())
         return game.GameData(self.guest, self.ds, self._rules())
 
     def _layout_for_game(self) -> None:
@@ -1394,7 +1410,7 @@ class Viewer:
         game_dir = self._game_dir or launch.load_settings().get("game_dir")
         if game_dir and os.path.isdir(game_dir) and not ravager.is_wotr_dir(game_dir):
             try:
-                made += namedsaves.sync(game_dir)
+                made += namedsaves.sync(game_dir, overlay=launch.overlay_mounted(launch.load_settings()))
             except OSError:
                 pass
         wotr_dir = self._wotr_saves_dir()  # (Wake of the Ravager's, into its own folder)
@@ -1822,8 +1838,8 @@ class Viewer:
         self._quests_keep()
         if self.journal_kind.get() == JOURNAL_QUESTS:
             self.journal.take_added()
-            reading, note = self._quests_reading()
-            made, open_, finished = quests.rows(reading, quests.rewards_of(self.journal.shown()), wanted, note)
+            reading, note, game = self._quests_reading()
+            made, open_, finished = quests.rows(reading, quests.rewards_of(self.journal.shown()), wanted, note, game)
             state = ("quests", made)
             if state != self._journal_drawn:
                 self._journal_drawn = state
@@ -1868,19 +1884,21 @@ class Viewer:
         return dice.quest_state if dice is not None and dice.attached else None
 
     def _quests_reading(self):
-        """(the reading the quests are shown from, a note for the top of the list): the game's
-        own while it runs; without it the last one written (quests.save_snapshot), if the
-        journal shown is the one it was made in (its head is an entry of the chain shown, or
-        both are empty); else none, and only the journal's own rewards tell of quests."""
+        """(the reading the quests are shown from, a note for the top of the list, whose quests:
+        quests.table's game): the game's own while it runs; without it the last one written
+        (quests.save_snapshot), if the journal shown is the one it was made in (its head is an
+        entry of the chain shown, or both are empty), with its own game's quests whatever layout
+        the Loader has now; else none, and only the journal's own rewards tell of quests."""
         live = self._quests_live()
         if live is not None:
-            return live, ""
+            return live, "", None
         kept = quests.load_snapshot(quests.snapshot_path(self.journal.path))
         if kept is not None:
+            head, reading, game = kept
             shown = self.journal.shown()
-            if kept[0] in {entry.id for entry in shown} or (kept[0] == 0 and not shown):
-                return kept[1], QUESTS_AS_READ
-        return None, QUESTS_UNREAD
+            if head in {entry.id for entry in shown} or (head == 0 and not shown):
+                return reading, QUESTS_AS_READ if game else QUESTS_AS_READ_OLD, game
+        return None, QUESTS_UNREAD, None
 
     def _quests_keep(self, now: bool = False) -> None:
         """The game's reading written for the next time the Loader runs without the game (with

@@ -1525,7 +1525,8 @@ and the same race and DEX adjustments.
   turn in a fight ([hiding in shadows](#hiding-in-shadows)).
 - **Picking pockets** (the mod's): on the **USE** screen, press the thief's
   **Pick Pockets** button (a purse, where a priest's Turn Undead is), then
-  click someone in sight with the talking pointer (not in a fight; a right click
+  click someone in sight with the talking pointer, which shows a purse over
+  someone while the pick is ready (not in a fight; a right click
   on the map that changes the pointer puts the try away). Any thief can, party
   leader or not, so long as their backpack has room: with a full one nothing is
   rolled, and it doesn't count ("Daaki's backpack is full."). The thief rolls

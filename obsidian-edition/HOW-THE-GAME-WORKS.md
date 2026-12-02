@@ -166,7 +166,7 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 | **E** | the Effects screen |
 | **I** | the inventory |
 | **V** | the View Character screen |
-| **O** | the overhead map |
+| **O** | the overhead map (with the Loader, **M** is its key and **O** does nothing on the map) |
 | **G** | in a fight: the member on Guard |
 | **W** | in a fight: the member Waits |
 | **Q** | in a fight: ends the member's turn |
@@ -187,7 +187,7 @@ says otherwise. Letters count the same with Shift or Caps Lock.
 
 The other letters (**B**, **D**, **F**, **J**, **K**, **L**, **R**, **X**, **Z**) do nothing in the
 game. The mod uses **L** (the combat log) and **R** (the squares in reach) on the map; **T** and
-**S** only with a body's window or a shop's screen open and **M**, **U** and **I** as [the
+**S** only with a body's window or a shop's screen open and **M**, **U** and **I** (**M** in place of **O**) as [the
 features page](FEATURES.md#always-on) tells; **Tab**, **Shift+Tab** and **Enter** in a fight in
 place of the game's menu key; and **F5** and **F9** for quick saves where the game's own do
 nothing to see.

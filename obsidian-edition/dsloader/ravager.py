@@ -929,6 +929,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pp_text_info", 0x97702, bytes.fromhex("1e68082d"), _site(184, 4)),
     Patch("pp_info", 0x97716, bytes.fromhex("a1779d"), _site(185, 3)),
     Patch("pp_hand", 0x630F8, bytes.fromhex("8b7606"), _site(186, 3)),
+    Patch("pp_pointer", 0x20586, bytes.fromhex("bea34a"), _site(127, 3)),
     # ... and a Spellarcher's arrows buttons beside it (SL's PP_EXTRAS: spellarrows.py), in those same sites,
     # with DSCLOG2's site 240 where the USE screen, closing (9654Dh, SL's 884B3h), lets go of Turn Undead's
     # icon, "cmp dword [2B9Ah],0": the arrows buttons' icons let go of too
@@ -1703,6 +1704,7 @@ KIT_PAGES = "kit_pages"  # (resources_fixed's name for the kit pages, a SKIP's t
 ROLL_BUTTONS = "roll_buttons"  # (... for STORE and RECALL on the creation screen: rollstore.rav_chunks)
 WEAPON_WINDOW = "weapon_window"  # (... for the weapon window: weaponpages.rav_chunks)
 PICK_BUTTON_ICON = "pick_icon"  # (... for the Pick Pockets button's purse: icons.rav_pick_icon)
+PICK_POINTER = "pick_pointer"  # (... for the pointer while a pick is armed: icons.pick_pointer)
 INVENTORY_ART = "inventory_art"  # (... for the class pictures on the inventory: inventoryart.rav_chunks)
 
 
@@ -1731,6 +1733,10 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     def pick_icon(chunks):  # (a thief's purse, made from the earth Turn Undead's icon)
         earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
         return {("ICON", icons.PICK_ICON): art.plnr_frames([icons.rav_pick_icon(earth)])}
+
+    def pick_pointer(chunks):  # (the boxed face with a purse in its window, from the face the copy shows)
+        look = icons.decode(chunks[("ICON", icons.RAV_LOOK_POINTER)])
+        return {("ICON", icons.RAV_PICK_POINTER): icons.encode(icons.pick_pointer(look, icons.RAV_PURSE_POINTER_COLOURS))}
 
     def portraits(chunks):
         source = game_dir and find_file(game_dir, SCRIPT_FILE)
@@ -1770,6 +1776,9 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # (the save and load window's PAGE 1 to PAGE 4 and QUICK, after ravui: made from the EXIT the copy shows;
         # DSCLOG2's PAGE_KEY, site 238, takes their clicks; none: PgUp and PgDn alone turn the pages)
         (savepages.SKIP, savepages.rav_chunks, plain),
+        # (the pointer while a pick is armed, after ravui: from the boxed face the copy shows; DSCLOG2's PP_POINTER,
+        # site 127, shows it; none: the face, as before)
+        (PICK_POINTER, pick_pointer, plain),
     )
     for name, make, errors in makers:
         if name in skip:
@@ -2499,8 +2508,8 @@ def sheet_files(game_dir: str) -> List[str]:
 def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
     """GAME_DIR's files with sheets of the other size made SIZE (the Loader's 48h; GAME_SHEET_SIZE: the
     game's), each copied first as it was (its name + BACKUP's suffix, an older copy replaced). The
-    names of the files changed."""
-    import shutil
+    copy is written whole or not at all (gff.write_atomic) before the file is touched: a full disk
+    leaves both the file and an older copy as they were. The names of the files changed."""
     from . import icons
     done = []
     for path in sheet_files(game_dir):
@@ -2512,19 +2521,29 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
             continue  # (not a GFF file the game wrote: left alone)
         if not new:
             continue
-        shutil.copyfile(path, path + BACKUP[size])
+        gff.write_atomic(path + BACKUP[size], data)
         gff.write_atomic(path, icons.with_chunks(data, new))
         done.append(os.path.basename(path))
     return done
 
 
-def read_added(dos_dir: str) -> gff.Chunks:
-    """The party transfer's objects kept in DOS_DIR (ravitems.ADDED_FILE), {} if none."""
+def read_added(dos_dir: str, strict: bool = False) -> gff.Chunks:
+    """The party transfer's objects kept in DOS_DIR (ravitems.ADDED_FILE), {} if there is no such
+    file. One that can't be read or isn't whole is {} too for a start (the items arrive as money bags,
+    and the next transfer is stopped) but STRICT (a transfer, which writes the file again: what it
+    holds from earlier transfers must not be lost) raises GffError, with the file's path."""
     from . import ravitems
+    path = os.path.join(dos_dir, ravitems.ADDED_FILE)
     try:
-        with open(os.path.join(dos_dir, ravitems.ADDED_FILE), "rb") as f:
+        with open(path, "rb") as f:
             return gff.read_gff(f.read())
-    except (OSError, gff.GffError, struct.error):
+    except FileNotFoundError:
+        return {}
+    except (OSError, gff.GffError, struct.error) as e:
+        if strict:
+            raise gff.GffError(f"{path} holds the items of earlier party transfers and couldn't be read ({e}): "
+                               "nothing was changed. Close anything that has it open, or put back a good copy "
+                               "of it (from the old Loader folder after an update), and try again") from e
         return {}
 
 

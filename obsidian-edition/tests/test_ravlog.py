@@ -642,6 +642,33 @@ class PassTests(unittest.TestCase):
         self.assertEqual(data.effect_caster_level(0, 0xEB), 5)    # a psionic power
         self.assertIsNone(data.effect_caster_level(0, 0x10D))
 
+    def test_ranger_caster_level_kits_and_cap(self):
+        """A ranger's caster level as DSCLOG2's KIT_RANGER_CAST has it (#525): with the kits a Seeker 5 less, a
+        Justifier 9 less, else 7; with the XP cap (RULE_LEVEL_10) no more than 9 (a Seeker 11, a Justifier 7)."""
+        from dsloader import kits
+        both = game.RULE_KITS | game.RULE_LEVEL_10
+        for level, kit, rules, want in ((12, 0, both, 5), (12, kits.SEEKER, both, 7), (12, kits.JUSTIFIER, both, 3),
+                                        (18, 0, both, 9), (18, 0, 0, 11), (12, kits.SEEKER, 0, 5),
+                                        (22, kits.SEEKER, both, 11), (20, kits.JUSTIFIER, both, 7)):
+            data = ravlog.RavGameData(FakeGuest(), 0x4982, rules=rules)
+            data.class_level = lambda creature, cls, level=level: level if cls == 15 else 0
+            data.kit_ids = lambda creature, kit=kit: [kit] if kit else []
+            self.assertEqual(data.effect_caster_level(0, 126), want, (level, kit, rules))
+
+    def test_chitinward_is_armour_in_both_games(self):
+        """The Chitinward's three pieces count as armour for a gladiator's armour optimisation in both games,
+        its arm piece too (DSCLOG's ARMOUR_WORN, and DSCLOG2's since #528: KREEN_DX before ARMOUR_TYPE)."""
+        from dsloader import restrict
+        def typ(worn):
+            t = bytearray(game.ITEM_TYPE_SIZE)
+            t[8], t[9], t[0x0F] = 0x40, worn, 0x80
+            t[restrict.TYPE_CLASSES:restrict.TYPE_CLASSES + 2] = restrict.KREEN_CLASSES
+            return bytes(t)
+        pieces = [typ(w) for w in (1, restrict.BRACERS_SLOT, 10)]  # (the chest, the arms, the legs)
+        self.assertTrue(all(restrict.is_chitin(p) for p in pieces))
+        for data in (game.GameData(FakeGuest(), 0x4982), ravlog.RavGameData(FakeGuest(), 0x4982)):
+            self.assertTrue(all(data.armour_piece(p) for p in pieces), type(data).__name__)
+
     def test_helm_counts_with_the_rule(self):
         """A worn Helm of type 55 counts AC 1 with RULE_HELMS (its type reads 0); a hat of the same
         type, and anything without the rule, doesn't."""
@@ -946,6 +973,14 @@ class PassStepTests(unittest.TestCase):
             self.assertNotIn(dicelog.EFFECTS, phases[check:])  # (effects before the loading check)
             self.assertFalse({dicelog.LOADED, dicelog.AFTER_CHECK} & set(phases[:check]))
             self.assertEqual(steps[-1].name, "flush")
+
+    def test_dressed_as_a_game_begins(self):
+        # (both games dress the party on every pass, a game just loaded or begun too: SL's waited
+        #  LOAD_SETTLE (LOADED), and the new game's opening, drawn once behind its messages, showed
+        #  Gerakis stock at the gate till "Step forward", in DOSBox and on Dark Sun Recompiled alike)
+        for steps in (dicelog.DiceLog.PASS, ravlog.RavDiceLog.PASS):
+            dress = next(s for s in steps if s.name == "dress")
+            self.assertEqual(dress.phase, dicelog.EACH)
 
 if __name__ == "__main__":
     unittest.main()

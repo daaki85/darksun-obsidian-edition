@@ -12,8 +12,7 @@ game and copies of its data files, starts DOSBox, and then reads and writes the 
 outside, through DOSBox's process. **DSCLOG** (`dos/dsclog.asm`, NASM, built to `DSCLOG.EXE`) is
 a small DOS program that stays in upper memory beside the game and answers the interrupts the
 patched game calls: it records the dice, draws the in-game additions and makes the rule changes
-count. The two talk through DSCLOG's header in the game's memory. Nothing of the game's own files
-is changed.
+count. The two talk through DSCLOG's header in the game's memory. The program and data patches go into copies. The Loader also updates roster sound preferences and converts the sequel's roster and saves in place after backing them up.
 
 DOSBox-X is the default engine whenever the Loader finds one (it comes with the Windows release;
 on Linux and macOS it is the player's own; `dosboxx.py`), and GOG's DOSBox 0.74 is used when none is
@@ -214,7 +213,7 @@ python -m dsloader.docoutfits GAME_FOLDER [WOTR_FOLDER]         # docs/outfits/,
 ```
 
 `docicons` reads the Loader's copy of `SEGOBJEX.GFF` in `dos/` (start the game from the Loader once
-first, so it is there with the mod's icons) and the game's palette; it says which icons it
+first with Wake of the Ravager discoverable, so this copy includes the sequel's weapon pictures) and the game's palette; it says which icons it
 couldn't draw (a new item needs its line in `docicons.ICONS`: [New
 items](DEVELOPMENT-CONTENT.md#new-items)). For the sequel's, WOTR_FOLDER is a folder holding the Loader's copy
 of its objects as `OBJEX.GFF` (`dos/OBJEX2.GFF`) beside the sequel's `RESOURCE.GFF`, not the game's own folder
@@ -623,6 +622,8 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `manual.py` | the manual's web pages | [Build](#build) |
 | `patchnotes.py` | the patch notes' web page | [Build](#build) |
 | `pagefonts.py` | the web pages' fonts, inside the pages | [Build](#build) |
+| `aoo.py` | threatened squares and the move's attack count | [Attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity) |
+| `docoutfits.py` | generates the outfit and portrait galleries | [Generated pages](#generated-pages) |
 | `docicons.py` | the items' icons for ITEMS.md | [Generated pages](#generated-pages) |
 | `doccreatures.py` | the creatures' table, CREATURES.md | [Generated pages](#generated-pages) |
 
