@@ -9,6 +9,7 @@ game-files job, once its secret is set)."""
 
 import os
 import sys
+from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
@@ -35,6 +36,20 @@ class ShatteredLandsStartTests(unittest.TestCase):
             self.assertIsNone(problem)
             self.assertIsNone(launch.left_out_line())
             self.assertTrue(os.path.isfile(os.path.join(dos, launch.PATCHED_EXE)))
+
+    def test_occupied_lantern_form_preserves_the_window_and_other_additions(self):
+        from dsloader import gff, icons, lightslot
+        stock = Path(SL, "RESOURCE.GFF").read_bytes()
+        resource = gff.read_gff(stock)
+        with tempfile.TemporaryDirectory() as folder:
+            source, dest = Path(folder, "RESOURCE.GFF"), Path(folder, "patched.gff")
+            occupied = {("APFM", lightslot.FORM): resource["APFM", lightslot.WAIST_FORM]}
+            source.write_bytes(icons.with_chunks(stock, occupied))
+            icons.write_resources(str(source), str(dest))
+            patched = gff.read_gff(dest.read_bytes())
+        self.assertEqual(patched["WIND", lightslot.WINDOW], resource["WIND", lightslot.WINDOW])
+        self.assertEqual(patched["APFM", lightslot.FORM], occupied["APFM", lightslot.FORM])
+        self.assertIn(("ICON", icons.GRACE_ICON), patched)
 
     def test_every_copy_made_after_the_sequel(self):
         """The same with the sequel's layout left on, as a sequel's game played from the Loader's window

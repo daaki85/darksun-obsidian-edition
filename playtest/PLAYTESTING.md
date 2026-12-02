@@ -58,6 +58,7 @@ tools, but a shell you type in doesn't have it, so type `$PLAYTEST_WORK` there.
    saves by itself** (an autosave 4 seconds after an area change or a fight's end, F5 a quick
    save): before a test that edits memory switch both off, or fight with `PT_NO_EDIT=1` ([quick
    saves and autosaves](#loading-and-saving)).
+   When staging an RDFF item in a disposable live slot, keep the original next and contents links. An empty contents link is 9999; zero points to list zero. In Ravager verify the name on the inventory screen before selecting the member’s live item.
 9. **The look pointer pauses the game** (the user's): while the eye is the pointer, the game's time
    doesn't run (no Kurzak's call, no alarm, nobody moving). Put the walk arrow back (`pointer.py
    walk`) as soon as a look or a rest is done; a wait with the eye up waits for nothing.

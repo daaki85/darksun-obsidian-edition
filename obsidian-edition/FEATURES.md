@@ -1147,6 +1147,8 @@ the waist lights a smaller area. The Eternal Coin at the neck gives off a small 
 light. Lights follow the character who wears them. A torch burns for an hour of game time
 while held with **Day and night** on. The lantern and coin last indefinitely.
 
+The lantern square below the waist stays visible with **Day and night** off. Changing the switch leaves equipped items in place. In older saves a lantern worn on the girdle still gives light when lighting is on.
+
 ## Picture and music
 
 Two choices for DOSBox, in the Options tab's **Picture and music** section, both from the next start.

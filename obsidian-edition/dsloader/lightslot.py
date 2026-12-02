@@ -44,8 +44,10 @@ def chunks(resource):
     square = sequelicons.decode(squares, 2)  # The stock empty pack recess.
     hand = sequelicons.decode(squares, 12)
     # Borrow the silhouette colour from an empty worn square in this palette.
-    ink = next(colour for a, b in zip(hand[3:15], square[3:15])
-               for colour, plain in zip(a[3:15], b[3:15]) if colour is not None and colour != plain)
+    ink = next((colour for a, b in zip(hand[3:15], square[3:15])
+               for colour, plain in zip(a[3:15], b[3:15]) if colour is not None and colour != plain), None)
+    if ink is None:
+        raise ValueError("empty worn square has no silhouette colour")
     for dy, line in enumerate(lightart.drawing(lightart.LANTERN)):
         for dx, colour in enumerate(line):
             if colour is not None:

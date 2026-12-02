@@ -366,6 +366,8 @@ tables above.
 | Eternal Coin | Neck | Pehtucl’s trapped chest in the slave pens | The crate in the deepest mine |
 
 With **Day and night** on, a held torch burns for one hour of game time. Stowing the torch or turning **Day and night** off pauses fuel use. A held torch resumes burning from its remaining fuel when the switch is turned back on.
+The lantern square below the waist stays visible with **Day and night** off. Changing the switch leaves equipped items in place. In older saves a lantern worn on the girdle still gives light when lighting is on.
+
 The lantern comes with oil for the journey and needs no separate refill purchase.
 The Eternal Coin is a magical necklace that never burns out. Shop prices can vary with the buyer.
 

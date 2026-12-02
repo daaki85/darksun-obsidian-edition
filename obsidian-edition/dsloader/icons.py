@@ -1355,7 +1355,10 @@ def write_resources(source: str, dest: str) -> None:
         numbers = {name: 21000 + spell for spell, name in game.PRIEST6_SPELLS.items()}
         added.update(wotrart.chunks(wotrart.find_resources(folder), gpldata, numbers, chunks))
     from . import lightslot, savepages
-    added.update(lightslot.chunks(chunks))
+    try:
+        added.update(lightslot.chunks(chunks))
+    except (KeyError, ValueError, IndexError, struct.error):
+        pass  # Keep the original inventory window on incompatible resource files.
     try:
         added.update(savepages.chunks(chunks))
     except (KeyError, ValueError, IndexError, struct.error):
