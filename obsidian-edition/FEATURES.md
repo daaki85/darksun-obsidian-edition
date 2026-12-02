@@ -1132,6 +1132,18 @@ requirements](README.md#suggested-system-requirements). How it works, with the m
 
 **In Wake of the Ravager:** yes, the speeds and steady pace.
 
+## Day and night
+
+With **Day and night** on, streets and open ground follow the game clock. Dawn and dusk
+bring warmer colours, and the night sky turns the ground blue. Under a roof or in a cave,
+the daytime colours last until 18:00. From then until 06:00 the room has a steady, dim,
+warm light. Fires and other animated colours keep their glow.
+
+In both games, a torch in hand casts the widest pool of warm light. A hooded lantern at
+the waist lights a smaller area. The Eternal Coin at the neck gives off a small blue-white
+light. Lights follow the character who wears them. A torch burns for an hour of game time
+while held with **Day and night** on. The lantern and coin last indefinitely.
+
 ## Picture and music
 
 Two choices for DOSBox, in the Options tab's **Picture and music** section, both from the next start.

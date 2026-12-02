@@ -119,10 +119,13 @@ section image follows=mz vstart=0
 section tail follows=image vstart=0 align=16           ; (the tail's tables, with their values)
 tail_start:
 tail_sig db 'DSCLOG2 TAIL', 0, 0, 0, 0  ; (so that nothing of the Loader's is at the tail's offset 0)
+           db 'LIGHT'
 night_mark db 'NIGHT'                   ; (the Loader writes NIGHT_ON and NIGHT_TAB only behind this mark)
 night_on   db 0                         ; (the Loader's, +2138: 1 while the map is drawn in the hour's colours,
                                         ;   set once NIGHT_TAB is theirs; NIGHT_SITE)
 night_tab  times 256 db 0               ; (... each colour's in the hour's light)
+light_tables times 5*256 db 0
+light_equipment dd 0
 NAMES_ROOM  equ 162                 ; (ITEM_NAMES: SITE_NAME's)
 NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as DSCLOG's EXTRA_NAMES)
 item_names times NAMES_ROOM * NAME_KEPT db 0    ; (first in the tail, zeros in the file though buffers, with
@@ -10785,38 +10788,43 @@ kreen_only_dx:
 ; set. The caller's 8 bytes of arguments dropped (the 'add sp,8'), interrupts as the caller had them.
 NIGHT_PAGE equ 12               ; (BP's: the INT's way back, its flags at +6, then the arguments)
 night_site:
+        push word night_draw
+        jmp tail_site
+section tail
+night_draw:
         push bp
         mov bp, sp
         pushad
         push ds
         push es
-        push fs
-        call tail_fs
-        cmp byte [fs:night_on], 0
+        push gs
+        call seg_gs
+        cmp byte [cs:night_on], 0
         je .done
         cmp byte [FLOOR_ON], 0
         je .done
         cld
         mov bx, [bp + NIGHT_PAGE]
-        call page_setup                 ; (CLIP_X0 to CLIP_Y1: the part, V_SEG and V_ROW: its screen)
-        mov ax, [cs:clip_x0]            ; (kept on the screen, in whole bytes of the planes)
+        push word page_setup
+        call seg_call                 ; (CLIP_X0 to CLIP_Y1: the part, V_SEG and V_ROW: its screen)
+        mov ax, [gs:clip_x0]            ; (kept on the screen, in whole bytes of the planes)
         or ax, ax
         jge .x0
         xor ax, ax
 .x0:    mov [cs:n_x0], ax
-        mov ax, [cs:clip_x1]
+        mov ax, [gs:clip_x1]
         cmp ax, 0x13F
         jle .x1
         mov ax, 0x13F
 .x1:    mov [cs:n_x1], ax
         cmp ax, [cs:n_x0]
         jl .done
-        mov ax, [cs:clip_y0]
+        mov ax, [gs:clip_y0]
         or ax, ax
         jge .y0
         xor ax, ax
 .y0:    mov [cs:n_y0], ax
-        mov ax, [cs:clip_y1]
+        mov ax, [gs:clip_y1]
         cmp ax, 0xC7
         jle .y1
         mov ax, 0xC7
@@ -10853,8 +10861,9 @@ night_site:
         out dx, ax
         mov ax, 0x0005
         out dx, ax
-        mov es, [cs:v_seg]
-        push fs                         ; (DS the tail: NIGHT_TAB for XLATB)
+        call light_collect
+        mov es, [gs:v_seg]
+        push cs                         ; (DS the tail: NIGHT_TAB for XLATB)
         pop ds
         mov bx, night_tab
         xor cx, cx                      ; CL the plane
@@ -10886,14 +10895,21 @@ night_site:
         mov dx, [cs:n_y0]               ; DX the row
         mov bp, [cs:n_rows]
 .row:   mov ax, dx
-        sub ax, [cs:v_y0]
+        sub ax, [gs:v_y0]
         push dx
-        mul word [cs:v_row]
+        mul word [gs:v_row]
         pop dx
         add ax, [cs:n_b0]
-        sub ax, [cs:v_x0]
+        sub ax, [gs:v_x0]
         mov di, ax
         mov si, [cs:n_bytes]            ; (four bytes at a time, the odd ones first: a quarter of
+        cmp byte [light_count], 0
+        je .ordinary
+        call light_row
+        jnc .ordinary
+        LIGHT_PIXELS
+        jmp .rowend
+.ordinary:
         test si, 3                      ;   the reads and writes of the screen, each slow in DOSBox)
         jz .quads
 .one:   mov al, [es:di]
@@ -10941,7 +10957,7 @@ night_site:
         out dx, ax
         mov al, [cs:n_vga]
         out dx, al
-.done:  pop fs
+.done:  pop gs
         pop es
         pop ds
         popad
@@ -10959,6 +10975,12 @@ n_bytes    dw 0                         ;   and map mask, the graphics controlle
 n_y0       dw 0
 n_rows     dw 0
 n_vga      times 8 db 0
+
+%include "carrier_light.inc"
+light_dirty:
+        LIGHT_DIRTY_RECT -12,-16,-14,-18
+        ret
+section image
 
 ; KREEN_RACE (site 126) replaces "cmp byte [es:bx+12h],8 / jnz 775DDh" (77569h; 7 bytes) in the equip test
 ; (77514h), its thri-kreen's rule: a thri-kreen (the sheet at ES:BX) may only use what is held or worn in a hand
@@ -23157,6 +23179,8 @@ fig_wide_all:
         pop word [cs:fw_fl]
         mov byte [cs:fig_seen], 1
         pusha
+        push word light_dirty
+        call tail_call
         call dust_union                 ; (the puffs' ground taken in: DUST)
         call ghost_union                ; (a figure turned solid or see-through: the whole view)
         popa

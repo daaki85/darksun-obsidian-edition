@@ -657,7 +657,18 @@ RAV_NIGHT_OFF, NIGHT_HDR_END = 2138, 2140  # DSCLOG2's NIGHT_OFF (NIGHT_ON's off
 # The night tint's open maps and roofed floors (nighttint.NightTint's OUTDOORS and INDOOR_TILES): Humbleton's map
 # (region 1) holds the forest and, in its west corner (x 0-23, y 0-56), Ptar's cave, whose floors (tiles 132-177)
 # are the cave's alone (RGN001's MAP, 2026-12-01; Codex's review of #497). Tyr's shops' floors are its yards' dirt
-# tiles, so Tyr's map stays all under the sky.
+# tiles, so their bounds determine whether the party is under a roof.
+# Inclusive tile rectangles traced from RGN032's town plan. Split the stepped
+# outlines at their changes of width so alleys and the open market keep the sky.
+TYR_BUILDINGS = {0x32: (
+    (1, 0, 21, 23), (23, 0, 44, 25), (24, 26, 43, 29),
+    (46, 0, 55, 19), (57, 0, 78, 18),
+    (83, 0, 91, 26), (92, 0, 107, 17), (108, 0, 117, 15), (118, 0, 125, 10),
+    (1, 31, 12, 44), (51, 27, 62, 73), (63, 27, 71, 36),
+    (63, 38, 68, 73), (70, 24, 78, 31),
+    (86, 46, 95, 74), (96, 38, 107, 75), (108, 43, 116, 73), (117, 51, 121, 69),
+    (61, 81, 69, 95), (81, 81, 126, 95),
+)}
 RAV_NIGHT_OUTDOORS = RAV_OUTDOORS - {0x01}
 RAV_NIGHT_INDOOR = {0x01: frozenset(range(132, 178))}
 RAV_CYCLED = frozenset(range(32))  # the colours the sequel cycles (1-5 blue, 6-10 violet, 11-15 green, 16-23 fire,
@@ -960,6 +971,9 @@ class RavGameData(game.GameData):
     """game.GameData for the sequel: its item names from its own list (NAMES_START), and only the mod's
     rule changes ported to it (ravager.RULES_PORTED: the spell slots, for one, are the game's own)."""
 
+    formation_leader_segment = 0x3C13
+    formation_feet = RAV_POSITIONS
+    formation_stride = RAV_POSITION_SIZE
     _rules = 0
     psionic_first = RAV_PSIONIC_FIRST
 
@@ -1689,17 +1703,18 @@ class RavDiceLog(dicelog.DiceLog):
             return
         if self._rav_night is None:
             self._rav_night = nighttint.NightTint(RAV_CYCLED, RAV_NIGHT_OFF, frozenset(), FK_VIEW_REDRAW,
-                                                  self._rav_region_map, RAV_NIGHT_OUTDOORS, RAV_NIGHT_INDOOR)
+                                                  self._rav_region_map, RAV_NIGHT_OUTDOORS, RAV_NIGHT_INDOOR,
+                                                  buildings=TYR_BUILDINGS, picture_offset=20000)
         at = self._rav_night.address(self.guest, self.tsr_hdr)
         if at < 0:
             return
-        with self._writable([(at, 1 + 256), (self.tsr_hdr + FK_VIEW_REDRAW, 2)]):
+        with self._writable([(at, nighttint.LIGHT_BYTES), (self.tsr_hdr + FK_VIEW_REDRAW, 2)]):
             self._rav_night.update(self.game, self.tsr_hdr, self.night_tint, self._dac_changes(), now)
     _rav_night: Optional[nighttint.NightTint] = None
 
     def _rav_region_map(self, region: int) -> Optional[bytes]:
         """A region's map from the sequel's RGNxxx.GFF (its 'MAP ' chunk), for the night tint's roofed floors."""
-        folder = ravager.find_dir(self.game_dir)
+        folder = self.game_dir if ravager.is_wotr_dir(self.game_dir) else ravager.find_dir(self.game_dir)
         from .files import find_file
         path = find_file(folder, "RGN%03X.GFF" % region) if folder else None  # (either case, as the game's files)
         return nighttint.region_map(path, "MAP ", region) if path else None

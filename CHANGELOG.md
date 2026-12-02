@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New**
+
+Both games can follow the clock outdoors and dim rooms and caves at night. An equipped
+torch, lantern or Eternal Coin lights the ground around its carrier.
+
 ## Pull request #522
 
 **Fixed: a damaged settings.json kept for mending** (closes #521; Codex's regression tests), both games: when the

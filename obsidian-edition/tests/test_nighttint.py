@@ -148,6 +148,35 @@ class NightPassTests(unittest.TestCase):
         self.run_site(s, 4)
         self.assertEqual(s.screen()[20 * 320:21 * 320], bytes(expected[20 * 320:21 * 320]))
 
+    def test_carrier_light_in_a_clipped_page(self):
+        s = self.scene()
+        rav = self.ASM is not None
+        obj_list, count = (0x67b7, 0x264e) if rav else (0x6690, 0x1f72)
+        s.ds(obj_list, struct.pack("<HH", 0, 0x5000))
+        s.ds(count, struct.pack("<H", 1))
+        s.mu.mem_write(0x50000, struct.pack("<HHBBH", 1040, 538, 0, 0, 2))
+        put_tail(s, "light_equipment", bytes((0, 0, 1, 0)), self.ASM)
+        put_tail(s, "light_tables", b"".join(bytes([v])*256 for v in range(1, 6)), self.ASM)
+        before = s.screen()
+        self.run_site(s, 4)
+        after = s.screen()
+        for x, y, level in [(40, 30, 3), (62, 30, 2), (74, 30, 1)]:
+            self.assertEqual(after[320*y+x], level)
+        self.assertEqual(after[30*320+80], before[30*320+80])
+
+    def test_overlapping_coin_and_torch_keep_the_brighter_band(self):
+        s = self.scene()
+        obj_list, count = (0x67b7, 0x264e) if self.ASM else (0x6690, 0x1f72)
+        s.ds(obj_list, struct.pack("<HH", 0, 0x5000))
+        s.ds(count, struct.pack("<H", 2))
+        # Coin at x=40, torch at x=69. Each centre falls in the other's outer area or beyond.
+        s.mu.mem_write(0x50000, struct.pack("<HHHHHHHH", 1040, 538, 0, 0, 1069, 538, 0, 1))
+        put_tail(s, "light_equipment", bytes((3, 1, 0, 0)), self.ASM)
+        put_tail(s, "light_tables", b"".join(bytes([v]) * 256 for v in range(1, 6)), self.ASM)
+        self.run_site(s, 4)
+        row = s.screen()[30 * 320:31 * 320]
+        self.assertEqual((row[40], row[69]), (5, 3))
+
     def test_whole_screen(self):
         s = self.scene()
         before = s.screen()
@@ -208,8 +237,8 @@ class Game:
     def outdoors(self, member):
         return self.out
 
-    def party_position(self):
-        return self.pos
+    def leader_square(self):
+        return tuple(v >> 4 for v in self.pos)
 
 
 MIDNIGHT = 16 * 3600  # (the clock's 0 is 08:00 to the light: nighttint.START)
@@ -264,7 +293,7 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(gd.guest.read(HDR + 242, 2), b"\x01\x00")
 
     def test_off_by_day_indoors_switched_off_or_no_palette(self):
-        for args in ((1 * 3600, True, True, 1), (MIDNIGHT, False, True, 1), (MIDNIGHT, True, False, 1),
+        for args in ((1 * 3600, True, True, 1), (1 * 3600, False, True, 1), (MIDNIGHT, True, False, 1),
                      (MIDNIGHT, True, True, 0)):
             gd = game(args[0], args[1])
             nighttint.NightTint().update(gd, HDR, args[2], args[3], 10.0)
@@ -295,7 +324,7 @@ class LoaderTests(unittest.TestCase):
 
     def test_the_pens_follow_the_clock(self):
         gd = game(MIDNIGHT, outdoors=False)
-        self.assertIsNone(nighttint.NightTint().wanted(gd, True))
+        self.assertEqual(nighttint.NightTint().wanted(gd, True), nighttint.INDOOR_NIGHT)
         gd.where = 0x29  # (the slave pens: no roofs, though stealth's OUTDOORS leaves them out)
         self.assertEqual(nighttint.NightTint().wanted(gd, True), (0.36, 0.44, 0.74))
 
@@ -335,7 +364,7 @@ class LoaderTests(unittest.TestCase):
         self.assertNotEqual(gd.guest.read(HDR + 242, 2), b"\x01\x00")
         gd2 = game(MIDNIGHT, outdoors=False)
         gd2.where = 0x29
-        self.assertIsNone(nt.wanted(gd2, True))
+        self.assertEqual(nt.wanted(gd2, True), nighttint.INDOOR_NIGHT)
 
     def test_cycling_reserved_colours_does_not_redraw_the_map(self):
         """A palette changed only in the colours the game cycles (both games' KEEP) leaves the table and the
@@ -359,7 +388,7 @@ class LoaderTests(unittest.TestCase):
                 nt.update(gd, HDR, True, 3, 12.5)
                 self.assertTrue(any(at == HDR + 242 for at, _ in gd.guest.writes))
 
-    def test_ptars_cave_keeps_its_colours(self):
+    def test_ptars_cave_gets_the_warm_indoor_light(self):
         """Humbleton's map (the sequel's region 1): the forest at night, Ptar's cave in its west corner not
         (its floors, 132-177, from the region's map; Codex's review of #497)."""
         from dsloader import ravlog
@@ -374,10 +403,22 @@ class LoaderTests(unittest.TestCase):
         gd.where = 0x01
         self.assertEqual(nt.wanted(gd, True), (0.36, 0.44, 0.74))  # (the forest, 73, 86)
         gd.pos = (20 * 16 + 8, 20 * 16 + 8)
-        self.assertIsNone(nt.wanted(gd, True))  # (the cave, 20, 20)
+        self.assertEqual(nt.wanted(gd, True), nighttint.INDOOR_NIGHT)  # (the cave, 20, 20)
         self.assertEqual(maps, [0x01])  # (read once)
         gd.where = 0x32  # (Tyr: all of it)
         self.assertIsNotNone(nt.wanted(gd, True))
+
+    def test_tyr_office_door_and_open_market(self):
+        from dsloader import ravlog
+        gd = game(MIDNIGHT)
+        gd.where = 0x32
+        nt = nighttint.NightTint(outdoors=ravlog.RAV_NIGHT_OUTDOORS, buildings=ravlog.TYR_BUILDINGS)
+        for x, y, indoor in ((73, 86, False), (80, 85, False), (81, 85, True),
+                             (85, 85, True), (19, 56, False)):
+            with self.subTest(x=x, y=y):
+                gd.pos = (x * 16 + 8, y * 16 + 8)
+                self.assertEqual(nt.under_sky(gd), not indoor)
+                self.assertEqual(nt.wanted(gd, True), nighttint.INDOOR_NIGHT if indoor else nighttint.light(0))
 
     def test_a_town_s_roofed_floors_from_its_map(self):
         """Shattered Lands' maps with buildings (stealth.INDOOR_TILES) go by the region's map from its file, the
@@ -388,13 +429,13 @@ class LoaderTests(unittest.TestCase):
         tiles[10 * 128 + 10] = floor
         gd = game(MIDNIGHT, outdoors=False)
         gd.where, gd.pos = 0x03, (10 * 16, 10 * 16)
-        self.assertIsNone(nighttint.NightTint(floor_map=lambda r: bytes(tiles)).wanted(gd, True))
+        self.assertEqual(nighttint.NightTint(floor_map=lambda r: bytes(tiles)).wanted(gd, True), nighttint.INDOOR_NIGHT)
         gd.pos = (11 * 16, 10 * 16)
         self.assertIsNotNone(nighttint.NightTint(floor_map=lambda r: bytes(tiles)).wanted(gd, True))
         gd.pos = (10 * 16, 10 * 16)
         self.assertIsNotNone(nighttint.NightTint(floor_map=lambda r: None).wanted(gd, True))
         gd.where = 0x06  # (not a map with open ground)
-        self.assertIsNone(nighttint.NightTint(floor_map=lambda r: bytes(tiles)).wanted(gd, True))
+        self.assertEqual(nighttint.NightTint(floor_map=lambda r: bytes(tiles)).wanted(gd, True), nighttint.INDOOR_NIGHT)
 
     def test_region_files_found_in_either_case(self):
         """The two Loaders' map readers find RGNxx.GFF and rgnxx.gff alike (files.find_file, as the game's

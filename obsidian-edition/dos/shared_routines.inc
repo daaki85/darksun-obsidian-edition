@@ -2089,3 +2089,41 @@ aoo_old:
 .new:   stc
         ret
 %endmacro
+
+; Process a lit row in groups of four bytes on the same VGA plane.
+%macro LIGHT_PIXELS 0
+        push bp
+        mov bp, [n_b0]
+        shl bp, 2
+        add bp, cx
+        test si, 3
+        jz %%quads
+%%one:  mov bl, [es:di]
+        mov bh, [ds:light_mask + bp]
+        mov al, [night_tab + bx]
+        mov [es:di], al
+        inc di
+        add bp, 4
+        dec si
+        test si, 3
+        jnz %%one
+%%quads:
+        shr si, 2
+        jz %%done
+%%quad: mov eax, [es:di]
+%assign lit_dx 0
+%rep 4
+        mov bl, al
+        mov bh, [ds:light_mask + bp + lit_dx]
+        mov al, [night_tab + bx]
+        ror eax, 8
+%assign lit_dx lit_dx+4
+%endrep
+        mov [es:di], eax
+        add bp, 16
+        add di, 4
+        dec si
+        jnz %%quad
+%%done: pop bp
+        mov bx, night_tab
+%endmacro

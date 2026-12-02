@@ -1,0 +1,145 @@
+; Both games use this code in the upper-memory tail. DS is the game's at
+; collection time, the tail's while drawing. ES is the selected VGA plane.
+; The four equipment bytes correspond to map things 0..3. Only draw-list
+; entries actually present on this map supply a centre.
+light_collect:
+        mov byte [cs:light_count], 0
+        cmp dword [cs:light_equipment], 0
+        je .ret
+        pusha
+        push es
+        les di, [OBJ_LIST]
+        mov cx, [OBJ_COUNT]
+        xor si, si
+        xor dx, dx                  ; one centre per equipped map thing
+.loop:  jcxz .done
+        mov bx, [es:di + 6]
+        cmp bx, 3
+        ja .next
+        mov al, [cs:light_equipment + bx]
+        test al, al
+        jz .next
+        bts dx, bx
+        jc .next
+        mov ah, 0
+        mov [cs:light_centres + si + 4], ax
+        mov ax, [es:di]
+        sub ax, [ss:bp + NIGHT_PAGE - 4]
+        mov [cs:light_centres + si], ax
+        mov ax, [es:di + 2]
+        sub ax, [ss:bp + NIGHT_PAGE - 2]
+        sub ax, 8
+        mov [cs:light_centres + si + 2], ax
+        add si, 6
+        inc byte [cs:light_count]
+        cmp si, 24
+        je .done
+.next:  add di, 8
+        loop .loop
+.done:  pop es
+        popa
+.ret:   ret
+
+; Prepare one row of palette selectors. Outer bands for every light first,
+; then middle bands and cores, so a weaker edge cannot cover a bright core.
+; DX = screen row. Carry clear if no span intersects the clipped row.
+light_row:
+        pusha
+        push es
+        push ds
+        pop es
+        mov byte [light_touched], 0
+        xor bp, bp
+.band:  xor si, si
+        movzx cx, byte [light_count]
+.carrier:
+        mov bx, [light_centres + si + 4]
+        dec bx
+        imul bx, 3
+        add bx, bp
+        movzx ax, byte [light_radius + bx]
+        push dx
+        sub dx, [light_centres + si + 2]
+        jns .abs
+        neg dx
+.abs:   cmp dx, ax
+        jae .skip
+        ; An octagonal falloff. Width tapers twice as fast near the top.
+        mov di, ax
+        sub di, dx
+        shl di, 1
+        shr dx, 1
+        sub ax, dx
+        cmp ax, di
+        jbe .width
+        mov ax, di
+.width: mov di, [light_centres + si]
+        mov dx, di
+        sub di, ax
+        add dx, ax
+        cmp di, [n_x0]
+        jge .left
+        mov di, [n_x0]
+.left:  cmp dx, [n_x1]
+        jle .right
+        mov dx, [n_x1]
+.right: cmp dx, di
+        jl .skip
+        push cx
+        cmp byte [light_touched], 0
+        jne .fill
+        push di
+        mov di, light_mask
+        mov cx, 160
+        xor ax, ax
+        rep stosw
+        pop di
+        mov byte [light_touched], 1
+.fill:  mov cx, dx
+        sub cx, di
+        inc cx
+        add di, light_mask
+        mov al, [light_level + bx]
+        rep stosb
+        pop cx
+.skip:  pop dx
+        add si, 6
+        dec cx
+        jnz .carrier
+        inc bp
+        cmp bp, 3
+        jb .band
+        shr byte [light_touched], 1
+        pop es
+        popa
+        ret
+light_radius db 40,28,15, 29,19,9, 20,13,6
+light_level  db 1,2,3, 1,2,2, 1,4,5
+light_count db 0
+light_touched db 0
+light_centres times 4*6 db 0
+light_mask times 320 db 0
+
+; The native moved-figure dirty rectangle includes the old and new figure.
+; Extend it around the light as well, including its left and upper edges.
+%macro LIGHT_DIRTY_RECT 4
+        cmp byte [cs:night_on], 0
+        je %%done
+        cmp dword [cs:light_equipment], 0
+        je %%done
+        sub word [bp + %1], 40
+        jns %%left
+        mov word [bp + %1], 0
+%%left: sub word [bp + %2], 48
+        jns %%top
+        mov word [bp + %2], 0
+%%top:  add word [bp + %3], 40
+        cmp word [bp + %3], 319
+        jle %%right
+        mov word [bp + %3], 319
+%%right:add word [bp + %4], 32
+        cmp word [bp + %4], 199
+        jle %%done
+        mov word [bp + %4], 199
+%%done:
+%endmacro

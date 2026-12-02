@@ -28589,11 +28589,14 @@ lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
+           db 'LIGHT'
 night_mark db 'NIGHT'                   ; (the Loader writes NIGHT_ON and NIGHT_TAB only behind this mark: a
                                         ;   helper of before this pass has no +1901 of its own)
 night_on   db 0                         ; (the Loader's, +1901: 1 while the map is drawn in the hour's
                                         ;   colours, set once NIGHT_TAB is theirs; NIGHT_FAR)
 night_tab  times 256 db 0               ; (... each colour's in the hour's light)
+light_tables times 5*256 db 0
+light_equipment dd 0
 n_x0       dw 0                         ; (NIGHT_FAR's: the part's first and last pixel on the screen,
 n_x1       dw 0                         ;   its first byte in a row of the plane in hand and the bytes,
 n_b0       dw 0                         ;   its first row, the rows, and the VGA's registers
@@ -28972,6 +28975,7 @@ night_far:
         out dx, ax
         mov ax, 0x0005
         out dx, ax
+        call light_collect
         mov es, [gs:v_seg]
         push cs
         pop ds
@@ -29013,6 +29017,13 @@ night_far:
         sub ax, [gs:v_x0]
         mov di, ax
         mov si, [cs:n_bytes]            ; (four bytes at a time, the odd ones first: a quarter of
+        cmp byte [light_count], 0
+        je .ordinary
+        call light_row
+        jnc .ordinary
+        LIGHT_PIXELS
+        jmp .rowend
+.ordinary:
         test si, 3                      ;   the reads and writes of the screen, each slow in DOSBox)
         jz .quads
 .one:   mov al, [es:di]
@@ -29070,6 +29081,8 @@ night_far:
         retf
 night_gc   db 1, 3, 4, 5, 8             ; (the graphics controller's registers NIGHT_FAR changes)
 NIGHT_GC   equ $ - night_gc
+
+%include "carrier_light.inc"
 
 ; TINT_FAR: TINT_PASS's work (from TAIL_CALL: GS DSCLOG's segment, FS the far block).
 tint_far:
@@ -29317,6 +29330,7 @@ missile_rate_far:                     ; (MISSILE_RATE, through TAIL_GO)
         pop cx
 .ret:   retf
 dust_union_far:                     ; (DUST_UNION, through TAIL_GO)
+        LIGHT_DIRTY_RECT -8,-12,-10,-14
         cmp byte [gs:d_dirty], 0
         je .ret
         mov byte [gs:d_dirty], 0

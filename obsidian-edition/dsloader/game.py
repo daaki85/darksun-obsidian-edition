@@ -1477,6 +1477,20 @@ class GameData:
         """The region the party is in (its RGNxx.GFF)."""
         return self._word(REGION)
 
+    # Formation's FR_LEAD and the native map things' feet.
+    formation_leader_segment = 0x3781
+    formation_feet = POSITIONS
+    formation_stride = 32
+
+    def leader_square(self) -> Tuple[int, int]:
+        address = (self.load_seg + self.formation_leader_segment) * 16 + 0x369
+        leader, = struct.unpack("<H", self.guest.read(address, 2))
+        if leader >= PARTY_SIZE:
+            leader = 0
+        feet = self.ds * 16 + self.formation_feet + leader * self.formation_stride
+        x, y = struct.unpack("<HH", self.guest.read(feet, 4))
+        return x >> 4, y >> 4
+
     def party_position(self) -> Tuple[int, int]:
         """Where the party's leader (object 0) stands on the map: x, y in 16ths of a square."""
         return struct.unpack("<HH", self.guest.read(self.ds * 16 + POSITIONS, 4))
