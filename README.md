@@ -45,10 +45,12 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
-**Obsidian Edition 2.20.2** is out: the party follows its leader through doors again, no
-pointer pictures left on the map, a purse on the pointer while a thief's pick is ready, O no longer
-opens the map, and safer save restores, party transfers and backups ([release notes](release-notes/v2.20.2.md)).
-**2.20.1** brought two fixes to attacks of opportunity, the human inventory paintings repainted, new
+**Obsidian Edition 2.20.3** is out: a stack sold in a shop is offered at its whole price, Reflected
+Image's chance and the sequel's saves shown as the game rolls them, the dice log's damage for the
+sequel's powers numbered past 255, and saves kept by the engine that runs the game ([release notes](release-notes/v2.20.3.md)).
+**2.20.2** brought the party through doors behind its leader again, no pointer pictures left on the map,
+a purse on the pointer while a pick is ready, O no longer opening the map and safer save restores,
+party transfers and backups ([its notes](release-notes/v2.20.2.md)). **2.20.1** brought two fixes to attacks of opportunity, the human inventory paintings repainted, new
 pictures for the Chitinward, a dwarf champion in the arena, Cilla redrawn and the sequel's talk faces
 touched up ([its notes](release-notes/v2.20.1.md)). **2.20.0** brought Wake of the
 Ravager played from the Loader with Shattered Lands' rules, spells, screens and controls, and your
