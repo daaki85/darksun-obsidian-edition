@@ -135,6 +135,7 @@ OBSIDIAN_LOTULIS_TYPE, BONE_GREAT_SWORD_TYPE = GAME_TYPES + 42, GAME_TYPES + 43
 # bound to a kreen's shell on its chest, arms and legs, worn by a thri-kreen alone and not armour to the class
 # rules (a druid kreen wears it); AC 1, 0 and 0 with the plus on top
 KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE = GAME_TYPES + 44, GAME_TYPES + 45, GAME_TYPES + 46
+TORCH_TYPE, LANTERN_TYPE = GAME_TYPES + 47, GAME_TYPES + 48
 KREEN_TYPES = (KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE)
 # ... and the sequel's type each is for a party carried across: five plain ones the sequel's own (its OBJEX's),
 # the darts (wood; the sequel's are of stone or of none) and the metal, obsidian and bone ones the mod's own

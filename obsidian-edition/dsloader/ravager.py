@@ -180,7 +180,7 @@ NAME_READS = (0x5E496, 0x768A3, 0x7B036, 0x7B081, 0x98CAA, 0x9A227, 0x9A252)
 # DSCLOG2's ITEM_NAMES (its header's +196, NAMES_ROOM of NAME_KEPT bytes, written by the Loader as it
 # attaches) are names 256 on. The mod's own come first, each at 256 + its Shattered Lands entry less
 # names.OWN (so the mod's Short Sword, SL's 144h, is 258).
-NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 160, 16
+NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 161, 16
 TSR_NAMES_OFF, TSR_NAMES_COUNT = 196, 198
 # The party transfer's keepsakes' names (ravitems) after the mod's, names.EXTRA (59 since the Chitinward's three,
 # 2026-11-30) of them: at 50 they took the places of the last six, the Ravager weapons' (Great Sword, Lotulis,
@@ -194,7 +194,7 @@ KEEPSAKE_NAMES_FIRST = NAMES_GAME + 59
 # 2026-11-30: "can we give these names?"): the last RAV_NAMES_ROOM places of ITEM_NAMES, so the keepsakes' end
 # before them. Each object of RAV_NAMED is given its name (ravobjects.named): its OBJEX.GFF record (an object
 # mend), ravgear's placed copies and the transfer's items. 15 letters at most (NAME_KEPT), as the game's own.
-RAV_NAMES_ROOM = 16
+RAV_NAMES_ROOM = 17
 RAV_NAMES_FIRST = NAMES_GAME + NAMES_ROOM - RAV_NAMES_ROOM  # (400)
 RAV_NAMES = (b"Agafari Sage", b"Sandstrider", b"Drakeclaw Glove", b"Ranger Boots", b"Scarab/Protectn",
              b"Ring/Strength", b"Cloud Helm", b"Dusk Robe", b"Steadfast Ring", b"Ring of Insight", b"El's Ring",
@@ -219,6 +219,9 @@ def rav_name(text: bytes) -> int:
 def mod_name(sl_entry: int) -> int:
     """The sequel's name number for the mod's Shattered Lands name entry SL_ENTRY (names.OWN on)."""
     from . import names
+    from . import worldgear
+    if sl_entry in (worldgear.LANTERN_NAME, worldgear.LIGHT_COIN_NAME):
+        return 415 + sl_entry - worldgear.LANTERN_NAME
     return NAMES_GAME + sl_entry - names.OWN
 
 
@@ -1851,7 +1854,8 @@ GLOVES_OWN = EXTRA_FIRST + len(SL_EXTRA_TYPES)  # (147)
 # only; the user's, 2026-11-30), so the sequel's numbers before them stay as they were (a save already in the sequel
 # keeps its items' types): mod_type gives them.
 KREEN_OWN = GLOVES_OWN + 1  # (148-150)
-RAV_TYPE_COUNT = KREEN_OWN + 3  # (ALL 4's rows in the Loader's copy)
+TORCH_TYPE = KREEN_OWN + 3
+RAV_TYPE_COUNT = TORCH_TYPE + 1  # (ALL 4's rows in the Loader's copy)
 
 
 def wotr_type(sl: bytes) -> bytes:
@@ -1931,6 +1935,8 @@ def sequel_weapon_type(sl_type: int) -> Optional[int]:
 
 def mod_type(sl_type: int) -> int:
     """The sequel's number for the mod's Shattered Lands item type SL_TYPE (115 on; the Chitinward's KREEN_OWN on)."""
+    if sl_type == game.TORCH_TYPE:
+        return TORCH_TYPE
     if sl_type in game.KREEN_TYPES:
         return KREEN_OWN + game.KREEN_TYPES.index(sl_type)
     return GAME_TYPES + sl_type - game.GAME_TYPES
@@ -2263,7 +2269,7 @@ def mod_types_table(types: bytes) -> bytes:
         if (t + 1) * TYPE_SIZE <= len(out):
             out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _sl_classes(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
     return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS + (SL_GLOVES_RECORD,)
-                                             + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in game.KREEN_TYPES))
+                                             + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in (*game.KREEN_TYPES, game.TORCH_TYPE)))
 
 
 # The item box (right-click an item) draws a picture 16 pixels or less in a frame, its text from 28 down; a

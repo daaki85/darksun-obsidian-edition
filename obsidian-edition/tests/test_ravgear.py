@@ -61,7 +61,7 @@ class TableTests(unittest.TestCase):
         magic = [k for k, g in ravgear.GEAR.items() if g.plus]
         self.assertEqual(len(magic), 21)  # (14 weapons, the shops' Bracers of Defense AC 8, the Ring and Cloak of
         # Protection, the Robe +3, the greater Chitinward)
-        self.assertEqual(len(ravgear.GEAR) - len(magic), 15)
+        self.assertEqual(len(ravgear.GEAR) - len(magic), 18)
 
     def test_greater_chitinward(self):
         """The greater Chitinward (the user's, 2026-11-30): the thri-kreen's types (ravager.KREEN_OWN on, made from
@@ -204,7 +204,7 @@ class TableTests(unittest.TestCase):
         self.assertEqual(recs[1].data, bytes(other))
 
     def test_short_sword_plus_one_at_notaku(self):
-        self.assertEqual(ravgear.WHERE[58], ("short sword +1", "metal dagger +1"))
+        self.assertEqual(ravgear.WHERE[58], ("short sword +1", "metal dagger +1", "torch", "hooded lantern"))
 
     def test_drawn_pictures_clear_of_the_transfer(self):
         # the transfer's numbers: 20000 + SL's below 10000, 14000 + SL's 30000 on (SL's highest is 32003);

@@ -23279,7 +23279,7 @@ ns_fist:
 ; ones the game read have the Loader's: with the game's own file they haven't.
 NAMES_OWN    equ 0x142
 NAME_SIZE    equ 25
-NAMES_EXTRA  equ 59             ; (the Loader's names.EXTRA: test_header_offsets checks)
+NAMES_EXTRA  equ 61             ; (the Loader's names.EXTRA: test_header_offsets checks)
 NAMES_PTR    equ 0x166D         ; DS: far pointer to the name table
 
 ; PROBE_NAMES_FILL: INT VEC_NAMES_FILL replaces "add sp,0Ch" (3 bytes: INT + NOP) after the call
@@ -23306,7 +23306,7 @@ probe_names_fill:
 .out:   iret
 
 TYPE_SIZE   equ 20
-TYPES_EXTRA equ 47
+TYPES_EXTRA equ 49
 TYPES_PTR   equ 0x1669          ; DS: far pointer to the item types
 BRACERS     equ 8               ; (the bracers of defense: the ninth of them)
 ROBE        equ 25              ; (the robes: dsloader/robes.py)

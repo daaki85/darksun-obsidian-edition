@@ -1223,7 +1223,7 @@ class GameFileTests(unittest.TestCase):
             self.assertLessEqual(len(text), ravager.NAME_KEPT - 1, text)
             at = (ravager.rav_name(text) - ravager.NAMES_GAME) * ravager.NAME_KEPT
             self.assertEqual(table[at:at + ravager.NAME_KEPT].rstrip(b"\0"), text)
-        self.assertEqual(ravager.RAV_NAMES_FIRST + len(ravager.RAV_NAMES), ravager.NAMES_GAME + ravager.NAMES_ROOM - 1)
+        self.assertEqual(ravager.RAV_NAMES_FIRST + len(ravager.RAV_NAMES), ravager.NAMES_GAME + ravager.NAMES_ROOM - 2)
 
     def test_helmine_net(self):
         """Helmine's talk (GPL 3) gives one of her Nets +1 after the Stalker Cloak: taken from her, made and handed

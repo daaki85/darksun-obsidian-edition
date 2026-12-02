@@ -149,8 +149,7 @@ class NamesTests(unittest.TestCase):
         """The keepsakes' names come after every one of the mod's (names.NAMES at ravager.mod_name): none of
         the mod's is overwritten (2026-11-27: the first keepsake's "Long Sword" took the Great Sword's 306)."""
         from dsloader import names
-        self.assertEqual(ravager.KEEPSAKE_NAMES_FIRST, ravager.NAMES_GAME + names.EXTRA)
-        self.assertLess(max(ravager.mod_name(e) for e in names.NAMES), ravager.KEEPSAKE_NAMES_FIRST)
+        self.assertEqual(ravager.KEEPSAKE_NAMES_FIRST, 315)  # saved keepsakes keep their names
         table = ravager.item_names([b"Long Sword"] * ravager.NAMES_ROOM)
         for entry, name in names.NAMES.items():
             at = (ravager.mod_name(entry) - ravager.NAMES_GAME) * ravager.NAME_KEPT

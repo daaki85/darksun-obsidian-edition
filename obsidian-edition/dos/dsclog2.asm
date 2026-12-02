@@ -123,7 +123,7 @@ night_mark db 'NIGHT'                   ; (the Loader writes NIGHT_ON and NIGHT_
 night_on   db 0                         ; (the Loader's, +2138: 1 while the map is drawn in the hour's colours,
                                         ;   set once NIGHT_TAB is theirs; NIGHT_SITE)
 night_tab  times 256 db 0               ; (... each colour's in the hour's light)
-NAMES_ROOM  equ 160                 ; (ITEM_NAMES: SITE_NAME's)
+NAMES_ROOM  equ 161                 ; (ITEM_NAMES: SITE_NAME's)
 NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as DSCLOG's EXTRA_NAMES)
 item_names times NAMES_ROOM * NAME_KEPT db 0    ; (first in the tail, zeros in the file though buffers, with
 ; LBL_SLOTS after: the emulator tests' way back, a HLT at CS:FFF0, lands in them, not in a table, as in DSCLOG)
@@ -3806,16 +3806,14 @@ name_push:
         jb .game
         cmp bx, (NAMES_GAME + NAMES_ROOM) * 4
         jae .none
-        push cs
+        push word [cs:tail_seg]
         push ax
         mov ax, bx
-        sub ax, NAMES_GAME * 4
         shl ax, 2                   ; (x4 to x16: NAME_KEPT)
-        add ax, item_names
+        add ax, item_names - NAMES_GAME * NAME_KEPT
         push bp
         mov bp, sp
         xchg ax, [bp + 2]           ; (the offset in place of the AX pushed, AX back)
-        add word [bp + 4], TAIL_PARAS   ; (and the tail's segment in place of CS: ITEM_NAMES is there)
         pop bp
         jmp .back
 .none:  push cs
@@ -20308,24 +20306,29 @@ dual_spheres:
         mov byte [cs:sph_healer], 1
 .next:  dec di
         jns .place
-.set:   mov si, sph_game
+.set:   pushf
+        push ds
+        pop es
+        mov di, SPH_TEXTS
+        mov cx, SPH_SIZE
+        cld
+        mov si, sph_game
         cmp byte [cs:sph_healer], 0
         je .copy
+        xor al, al
+        rep stosb
+        mov di, SPH_TEXTS
         mov si, sph_water
-.copy:  mov di, SPH_TEXTS
-        mov cx, SPH_SIZE
-.byte:  mov al, [cs:si]
-        mov [di], al
-        inc si
-        inc di
-        loop .byte
+        mov cx, sph_water_end - sph_water
+.copy:  cs rep movsb
+        popf
         pop es
         popad
         ret
 sph_healer  db 0
 sph_game    db 'SPHERE: AIR', 0, 'EARTH', 0, 'FIRE', 0, 'WATER', 0
 sph_water   db 'WATER ONLY', 0
-            times SPH_SIZE - 11 db 0
+sph_water_end:
 dual_bars   dw 0                ; (for a look in play: classes greyed by a kit, sphere menus' answers barred)
 sphere_bars dw 0
 

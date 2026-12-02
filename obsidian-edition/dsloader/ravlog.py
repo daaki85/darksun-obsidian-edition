@@ -1678,6 +1678,11 @@ class RavDiceLog(dicelog.DiceLog):
         self.guest.allow(want)
         return True
 
+    def _burn_torches(self, minutes: int) -> List[str]:
+        from . import lightart, ravitems, torchfuel
+        with self._items_writable():
+            return torchfuel.burn(self.game, ravitems.own_object(lightart.TORCH), minutes)
+
     def _night_pass(self, now: float) -> None:
         """The map's colours for the hour under the open sky (nighttint.py, DSCLOG2's NIGHT_SITE): the
         sequel's own cycled colours kept (RAV_CYCLED), NIGHT_ON's offset at the header's +2138."""
@@ -2811,6 +2816,7 @@ RavDiceLog.PASS = (
          if log.game is not None and log.game.rules & game.RULE_AGING else None, dicelog.EFFECTS),
     _own("own_party", lambda log, now, loading: log._party_pass(), dicelog.EFFECTS),  # (its weapon specs and features)
     _take("loading"),
+    _take("torch_fuel"),
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
     _own("chitinward", lambda log, now, loading: log._mend_chitinward(), dicelog.LOADED, says=False),

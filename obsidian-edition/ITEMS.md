@@ -357,6 +357,18 @@ What the mod's [new items](FEATURES.md#new-items) cost, the armour that needs sa
 their icons and names, what Alagorn tells of them, and Pehtucl's chest. Where each is, and what it does, is in the
 tables above.
 
+### Carried lights
+
+| Item | Worn | Shattered Lands | Wake of the Ravager |
+|---|---|---|---|
+| Torch | Off hand | Melkor in Gedron, 1 base coin | Notaku in Tyr, 1 base coin |
+| Hooded Lantern | Girdle | Melkor, 10 base coins | Notaku, 10 base coins |
+| Eternal Coin | Neck | Pehtucl’s trapped chest in the slave pens | The crate in the deepest mine |
+
+A torch burns for one hour of game time while held. Stowing it saves the remaining fuel.
+The lantern comes with oil for the journey and needs no separate refill purchase.
+The Eternal Coin is a magical necklace that never burns out. Shop prices can vary with the buyer.
+
 ### Prices
 
 Prices follow the game's own (a price can't go past 65,535; the game's

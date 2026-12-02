@@ -76,3 +76,28 @@ class LightArtTests(unittest.TestCase):
                         pixels = art.decode_frame(chunk, frame)[2]
                         self.assertEqual(sum(p in icons.FIRE for r in pixels for p in r), count,
                                          (obj, combat, frame, key))
+
+
+@unittest.skipUnless(os.environ.get("DSUN_SL") and os.environ.get("DSUN_WOTR"), "both installed games")
+class PlacedLightTests(unittest.TestCase):
+    def test_shops_and_treasure_contain_the_equippable_picture_objects(self):
+        from dsloader import dataitems, ravgear, worldgear
+        sl, rav = Path(os.environ["DSUN_SL"]), Path(os.environ["DSUN_WOTR"])
+        original = gff.read_gff((sl / "SEGOBJEX.GFF").read_bytes())
+        sl_copy = worldgear.data_chunks(original, {})
+        original = gff.read_gff((rav / "OBJEX.GFF").read_bytes())
+        rav_copy = ravgear.from_files(original, str(sl), str(rav))
+        for objects, shop, chest, offset in ((sl_copy, 233, 1568, 0), (rav_copy, 58, 5164, 20000)):
+            for source, pic, price in ((shop, lightart.TORCH, 1), (shop, lightart.LANTERN, 10),
+                                       (chest, lightart.COIN, 0)):
+                obj = pic + offset
+                records, _ = dataitems.records(objects["RDFF", source])
+                matches = [r.data for r in records if r.kind == dataitems.ITEM
+                           and struct.unpack_from("<h", r.data)[0] == -obj]
+                self.assertEqual(len(matches), 1, (source, obj))
+                item = matches[0]
+                self.assertEqual(struct.unpack_from("<H", item, 6)[0], price)
+                if pic == lightart.TORCH:
+                    self.assertEqual(item[0x0E], 60)
+                own, _ = dataitems.records(objects["RDFF", obj])
+                self.assertEqual(own[0].data, item)

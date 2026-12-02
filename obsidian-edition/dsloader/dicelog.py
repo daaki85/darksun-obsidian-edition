@@ -1757,6 +1757,27 @@ class DiceLog:
         except Exception as e:
             return True, self._error_once(e)
 
+    _torch_minute: Optional[int] = None
+
+    def _torch_pass(self, loading: bool) -> List[str]:
+        clock = self.game.game_time() if self.game is not None else None
+        if loading or clock is None or not self.night_tint:
+            self._torch_minute = None
+            return []
+        minute = clock // 60
+        last = self._torch_minute
+        if last is None or minute <= last or minute - last > 10:
+            # A load or a camp skips clock time. Torches are put out while resting.
+            self._torch_minute = minute
+            return []
+        result = self._burn_torches(minute - last)
+        self._torch_minute = minute
+        return result
+
+    def _burn_torches(self, minutes: int) -> List[str]:
+        from . import lightart, torchfuel
+        return torchfuel.burn(self.game, lightart.TORCH, minutes)
+
     def _initiative_due(self, now: float) -> List[str]:
         if self._initiative and now - self._initiative_at >= INITIATIVE_WAIT:
             return self.initiative_lines()
@@ -5162,6 +5183,7 @@ DiceLog.PASS = (
     PassStep("write_stats", lambda log, now, loading: log._write_stats(), EFFECTS, says=False),
     PassStep("loading", lambda log, now, loading: None, CHECK),
     # (the committed journal head made available before a save is asked for)
+    PassStep("torch_fuel", lambda log, now, loading: log._torch_pass(loading), AFTER_CHECK),
     PassStep("journal_sync", lambda log, now, loading: log._journal_sync(), LOADED, says=False),
     PassStep("quick_saves", lambda log, now, loading: log._quick_pass(loading, now), AFTER_CHECK),
     PassStep("tracker", lambda log, now, loading: log.tracker.check(now), LOADED),

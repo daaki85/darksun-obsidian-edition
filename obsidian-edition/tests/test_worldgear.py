@@ -834,7 +834,8 @@ class RavagerMagicTests(unittest.TestCase):
         melkor = next(g for g in worldgear.GIFTS if g.name == "Melkor")
         self.assertEqual((melkor.objects, melkor.items),
                          ((233,), tuple(worldgear.weapon(w) for w in (worldgear.METAL_TWOHAND_SWORD, worldgear.METAL_LOTULIS,
-                                                                      worldgear.OBSIDIAN_LOTULIS, worldgear.BONE_GREAT_SWORD))))
+                                                                      worldgear.OBSIDIAN_LOTULIS, worldgear.BONE_GREAT_SWORD))
+                          + (worldgear.TORCH_ITEM, worldgear.LANTERN_ITEM)))
         for spec, name in ((worldgear.METAL_TWOHAND_SWORD, "Metal Great Sword"),
                            (worldgear.METAL_LOTULIS, "Metal Lotulis"), (worldgear.METAL_JAVELIN, "Metal Javelin"),
                            (worldgear.OBSIDIAN_LOTULIS, "Obsidian Lotulis"),

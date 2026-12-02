@@ -2023,3 +2023,5 @@ For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourt
   start.sh's dice log is stopped and Reconnect pressed. **Shattered Lands' music** is General MIDI, silent here:
   its GSEQ chunks (RESOURCE.GFF 1-23, CINE.GFF 26-29) through `trailer/xmi2mid.py` and fluidsynth. The sequel's is
   Ogg files in its `MUSIC` folder.
+
+For day-and-night captures with `nightprobe.py`, attach the dice log to the current DOSBox PID before using the midnight table. A missing palette gave a nearly solid red map in the slave pens. [Carried lights play log](logs/2026-12-02-carried-lights.md)

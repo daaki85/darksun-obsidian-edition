@@ -64,7 +64,7 @@ pointing to it, in the Loader's copy of that region's file).
 import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import dataitems, game, gff, npcitems, specialize, weaponchoice
+from . import dataitems, game, gff, lightart, npcitems, specialize, torchfuel, weaponchoice
 
 # the bone long sword the game's merchants sell (SEGOBJEX's), which the weapons are made from
 TEMPLATE = npcitems._item("0cfc000000002d000000510000000000" "04ff1c0000")
@@ -304,6 +304,14 @@ MR_AMULET_ITEM = armour(game.MR_AMULET_TYPE, MR_AMULET, 0x10000 - 2612, 35000, p
 TROOP_LEADER, WYRMIAS = 18, 32
 
 
+# The torch uses the game's Torch name, the belt and necklace use ordinary accessory types.
+LANTERN_NAME, LIGHT_COIN_NAME = 0x17D, 0x17E
+NAMES.update({LANTERN_NAME: b"Hooded Lantern", LIGHT_COIN_NAME: b"Eternal Coin"})
+TORCH_ITEM = torchfuel.fresh(armour(game.TORCH_TYPE, 44, 0x10000 - lightart.TORCH, 1, plus=0))
+LANTERN_ITEM = armour(game.LANTERN_TYPE, LANTERN_NAME, 0x10000 - lightart.LANTERN, 10, plus=0)
+LIGHT_COIN_ITEM = armour(36, LIGHT_COIN_NAME, 0x10000 - lightart.COIN, 0, plus=0)
+
+
 def magic_weapon(spec: Tuple[int, int, int, int], plus: int, spell: int) -> bytes:
     """A magic weapon that casts SPELL (the game's number) on what it hits (a helpful one: on its
     wielder while readied)."""
@@ -422,7 +430,8 @@ GIFTS: Tuple[Gift, ...] = (
     Gift("Bowyer", (weapon(JAVELIN), weapon(DARTS)), (283,), 0x0B),
     # the metal two-handed sword and lotulis at Melkor's, Gedron's merchant (who sold nothing of use):
     # the Weapon Merchant's and Jark's lists are full (DataTests: the shop's 34, the object's records)
-    Gift("Melkor", tuple(weapon(w) for w in (METAL_TWOHAND_SWORD, METAL_LOTULIS, OBSIDIAN_LOTULIS, BONE_GREAT_SWORD)),
+    Gift("Melkor", tuple(weapon(w) for w in (METAL_TWOHAND_SWORD, METAL_LOTULIS, OBSIDIAN_LOTULIS, BONE_GREAT_SWORD))
+         + (TORCH_ITEM, LANTERN_ITEM),
          (233,), 0x03),
     Gift("Merzol", (weapon(OBSIDIAN_AXE),), (180,), 0x29),  # the slave pens' gladiator
     Gift("Chaero", (weapon(OBSIDIAN_SHORT_SWORD),), (41,), 0x1D),
@@ -601,7 +610,7 @@ def gythka_chunks(chunks, out: Dict[Tuple[str, int], bytes]) -> Dict[Tuple[str, 
 ELVEN_CLOAK_OBJECT = 2546  # (its picture's object: the item the Elven Leader's script makes)
 # the header numbers of the Loader's own item types: the game's item type each is made from (npcitems.TYPES),
 # whose items' header number (dataitems.numbers: the first seen) a new item of the type takes
-BASE_TYPES = {game.SHORT_SWORD_TYPE: 63, game.CLOAK_TYPE: 65, game.BONE_HELM_TYPE: 5, game.BONE_SHORT_SWORD_TYPE: 81,
+BASE_TYPES = {game.TORCH_TYPE: 42, game.LANTERN_TYPE: 42, game.SHORT_SWORD_TYPE: 63, game.CLOAK_TYPE: 65, game.BONE_HELM_TYPE: 5, game.BONE_SHORT_SWORD_TYPE: 81,
               game.BONE_AXE_TYPE: 22, game.OBSIDIAN_SHORT_SWORD_TYPE: 45, game.OBSIDIAN_AXE_TYPE: 22,
               game.METAL_SHORT_SWORD_TYPE: 63, game.BRACERS_TYPE: 7, game.METAL_DAGGER_TYPE: 33,
               game.METAL_MACE_TYPE: 20, game.METAL_GREAT_AXE_TYPE: 2, game.METAL_PICK_TYPE: 112,
@@ -788,6 +797,7 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
         extra += fighters(chunks, GIFTS)  # (those the party fights with nothing to fight with)
     if on.get("world_magic", True) is not False:
         gifts += MAGIC
+        extra.append((1568, (LIGHT_COIN_ITEM,)))
         gythka = game_object_item(chunks, GYTHKA_3_OBJECT)
         if gythka is not None:
             extra.append((HOTOTO, [gythka]))
@@ -802,6 +812,14 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
     if on.get("pens_gear", True) is not False:  # (the poison needle of Pehtucl's chest: pehtuclchest.py)
         from . import pehtuclchest
         out.update(pehtuclchest.object_chunks(chunks, out))
+    numbers = header_numbers(chunks)
+    lights = [TORCH_ITEM, LANTERN_ITEM] if on.get("world_gear", True) is not False else []
+    if on.get("world_magic", True) is not False:
+        lights.append(LIGHT_COIN_ITEM)
+    for item in lights:
+        kind, = struct.unpack_from("<H", item, game.ITEM_TYPE)
+        obj = -struct.unpack_from("<h", item)[0]
+        out["RDFF", obj] = dataitems.item_object(item, numbers.get(kind, 0))
     from . import champions
     try:  # (a dead thri-kreen's body, for any that dies carrying something: DSCLOG's PROBE_WORN)
         out.update(champions.body_chunks(chunks))
