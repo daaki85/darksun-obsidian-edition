@@ -616,6 +616,18 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("price_afford", 0x9036C, bytes.fromhex("66260fb74706"), _site(55, 6)),
     Patch("price_buy", 0x90AA7, bytes.fromhex("66260fb74706"), _site(55, 6)),
     Patch("sell_price", 0x90F4D, bytes.fromhex("66260fb74706"), _site(56, 6)),
+    # ... and SELL_COUNT where it reads the count of the item sold (90F83h: "mov ax,[es:bx+2]", SL's 83CE8h):
+    # a stack's offer its total (it showed the price of one, and paid for all)
+    Patch("sell_count", 0x90F83, bytes.fromhex("268b4702"), _site(249, 4)),
+    # ... and the price under an item in the list: a stack's price times its count was worked out in a word
+    # ("push ax / mov ax,cx / pop dx / imul dx / mov cx,ax", 90E84h) before the markup (914A5h, a dword), so
+    # a stack worth more than 65,535 showed what was left of it, and the markup was added once to the whole
+    # stack where the purchase (90AA7h on) marks up one item and pays it times the count. Now the list
+    # always takes the single item's way (the jz at 90E5Eh a jmp: one item marked up), and DSCLOG2's
+    # PRICE_LINE (site 151) multiplies the markup's DX:AX by a stack's count as the purchase does and writes
+    # it as "<number>$", then a jump past the sprintf ("%u$", AX alone)
+    Patch("stack_price_unit", 0x90E5E, bytes.fromhex("742c"), bytes.fromhex("eb2c")),
+    Patch("stack_price_line", 0x90E9A, bytes.fromhex("8bc8501e68"), _site(151, 3) + bytes.fromhex("eb0f")),
     Patch("sell_keep", 0x91043, bytes.fromhex("ff36321a"), _site(57, 4)),
     # The game's message box (560h:2Ah: a scroll's YOU LEARN THE SPELL, a shop's I COULDN'T SELL THAT and
     # the rest) seen (a fix of the sequel's, whatever the rules: it was never drawn, and its wait was over at

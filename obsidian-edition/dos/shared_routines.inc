@@ -3,6 +3,32 @@
 ; (SHARED name). A fix here reaches both helpers; the rebuild checks prove the bytes unchanged.
 ; What each routine does is said where it is expanded.
 
+%macro SHARED_price_line 0
+price_line:
+        pushad
+        push dx
+        push ax
+        pop eax
+        lea di, [bp - 0x56]
+        mov ecx, 10
+        xor bx, bx
+.digit: xor edx, edx
+        div ecx
+        push dx
+        inc bx
+        or eax, eax
+        jnz .digit
+.put:   pop ax
+        add al, '0'
+        mov [ss:di], al
+        inc di
+        dec bx
+        jnz .put
+        mov word [ss:di], '$'
+        popad
+        iret
+%endmacro
+
 %macro SHARED_whirl_clear 0
 whirl_clear:
         pushf

@@ -20382,6 +20382,8 @@ CINE_END  equ NS_IMAGE + 44     ; 56BBEh: the scenes' routine at its end (CINE_E
 CINE_WAIT equ NS_IMAGE + 142    ; 927DFh: a scene's wait, a tick of it gone (CINE_WAIT)
 KREEN_RACE_SITE equ NS_IMAGE + 143 ; 6EEAEh: the equip test's thri-kreen rule, the Chitinward a kreen's alone (KREEN_RACE)
 PP_POINTER_SITE equ NS_IMAGE + 144 ; 1D757h: the map's pointer over someone, the purse while a pick is armed (PP_POINTER)
+SELL_COUNT equ NS_IMAGE + 145     ; 83CE8h: a shop reading the count of an item sold, for its offer (SELL_COUNT)
+PRICE_LINE equ NS_IMAGE + 146     ; 83C13h: a shop's price under an item, a stack's total in 32 bits (PRICE_LINE)
 MOUSE_SET equ NS_IMAGE + 45     ; 2A912h: the mouse given its ranges (MOUSE_SET)
 MOUSE_INIT equ NS_IMAGE + 46    ; 356F5h: the mouse driver reset, at the game's start (MOUSE_INIT)
 SPREAD_SITE equ NS_IMAGE + 48   ; 692CEh: a game loaded, the party in one figure (SPREAD_LOAD)
@@ -20603,6 +20605,8 @@ site_tab:
         site CINE_WAIT, cine_wait
         site KREEN_RACE_SITE, kreen_race
         site PP_POINTER_SITE, pp_pointer
+        site SELL_COUNT, sell_count
+        site PRICE_LINE, price_line
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
@@ -22399,6 +22403,50 @@ sell_price:
         pop es
         popad
         iret
+
+; SELL_COUNT: "mov ax,es:[bx+2]" (83CE8h; 4 bytes: the site's number and a NOP after the INT) where a
+; shop reads the count of the item sold (ES:BX), after SELL_PRICE has given SI its price. The offer
+; ("I'll give you %u$", DS:2F1Ah) shows SI, and TAKE IT pays SI times AX (kept at [BP-2]) for a type
+; that stacks (the type's +0Fh bit 2), SI alone for any other: a stack of 240 arrows was offered for 1
+; and paid 240 (found by the Preserver Engine, OpenDS issue #33). For a stack of more than one whose
+; total fits the offer's word, SI is the total and AX 1, so the offer shows what is paid; a bigger
+; total (none in the game comes near) is left as the game has it, paid in full.
+sell_count:
+        mov ax, [es:bx + 2]
+        push bx
+        push cx
+        push dx
+        push es
+        mov cx, ax
+        mov ax, [es:bx + 0x0A]          ; (its type)
+        imul ax, ax, 0x14
+        les bx, [ITEM_TYPES]
+        add bx, ax
+        mov ax, cx
+        test byte [es:bx + 0x0F], 2
+        jz .out
+        cmp cx, 1
+        jbe .out
+        mov ax, si
+        mul cx                          ; (DX:AX the total)
+        or dx, dx
+        jnz .big
+        mov si, ax
+        mov ax, 1
+        jmp .out
+.big:   mov ax, cx
+.out:   pop es
+        pop dx
+        pop cx
+        pop bx
+        iret
+
+; PRICE_LINE (83C13h, after the game's "mul cx" for a stack or "mov ax,cx / xor dx,dx" for one item,
+; gamepatch's stack_price_line): the price under an item in a shop's list, DX:AX, written at SS:[BP-56h]
+; as "<number>$" (the game's sprintf of "%d$", DS:2EF8h, which the site jumps past: it took a word, so a
+; stack worth more than 65,535 showed what was left of it, and one past 32,767 a number below 0).
+; Registers kept.
+        SHARED_price_line
 
 ; SELL_KEEP: "push word [179Eh]" (83D9Eh; 4 bytes: the site's number and a NOP after the INT) where
 ; a shop has paid for the item the party sold and empties the item list of the thing holding it,
