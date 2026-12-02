@@ -277,6 +277,7 @@ FORMATION_SITE, FORMATION_IN_SITE, FORMATION_OUT_SITE = NS_IMAGE + 138, NS_IMAGE
 PSP_HOVER_SITE = NS_IMAGE + 141  # (the USE screen's line under the pointer, a power's PSP: DSCLOG's PSP_HOVER)
 KREEN_RACE_SITE = NS_IMAGE + 143  # (the equip test's thri-kreen rule: the Chitinward a kreen's alone, DSCLOG's KREEN_RACE)
 PP_POINTER_SITE = NS_IMAGE + 144  # (the map's pointer over someone, the purse while a pick is armed: DSCLOG's PP_POINTER)
+SELL_COUNT = NS_IMAGE + 145  # (a shop reading the count of an item sold: the offer shows a stack's total, DSCLOG's SELL_COUNT)
 
 
 def _site(number: int, length: int) -> bytes:
@@ -456,6 +457,8 @@ PATCHES = (
     Patch("sell_keep", 0x83D9E, bytes.fromhex("ff369e17"), _site(SELL_KEEP, 4)),
     # ... and the price the shop pays (mov si,es:[bx+6]: half, with the CHA prices rule) ...
     Patch("sell_price", 0x83CCA, bytes.fromhex("268b7706"), _site(SELL_PRICE, 4)),
+    # ... and the count it reads for the offer and the payment (mov ax,es:[bx+2]: a stack's offer its total) ...
+    Patch("sell_count", 0x83CE8, bytes.fromhex("268b4702"), _site(SELL_COUNT, 4)),
     # ... the compares that tell a wizard's or priest's spell from the rest ...
     *(Patch(f"ns_cmp_{offset:x}", offset, bytes.fromhex(code), _site(NS_CMP + k, len(code) // 2))
       for k, (offset, code) in enumerate(NS_CMP_SITES)),
@@ -1323,6 +1326,13 @@ PATCHES = (
     Patch("price_buy", 0x8384B, bytes.fromhex("268b4f06"), _interrupt(VEC_PRICE, 4)),
     Patch("price_shown", 0x83BB1, bytes.fromhex("268b4f06"), _interrupt(VEC_PRICE, 4)),
     Patch("price_afford", 0x8310C, bytes.fromhex("66260fbf4706"), _interrupt(VEC_PRICE_EAX, 6)),
+    # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
+    # 838ACh for the test against the party's money, 838C1h for the charge) and shown under it as "%d$"
+    # (DS:2EF8h): a total past 65,535 was charged what was left of it, and one past 32,767 shown below 0.
+    # Now the 32 bits (mul bx: DX:AX, made EAX), and the total shown unsigned, up to 65,535.
+    Patch("stack_cost_test", 0x838AC, bytes.fromhex("8bc1f7eb660fb7c0"), bytes.fromhex("8bc1f7e352506658")),
+    Patch("stack_cost_charge", 0x838C1, bytes.fromhex("8bc1f7eb660fb7c0"), bytes.fromhex("8bc1f7e352506658")),
+    Patch("stack_cost_shown", DS_FILE + 0x2EF9, b"d", b"u"),
     # STORE and RECALL on the creation screen (rollstore.py): the screen's click routine looking up
     # its buttons
     Patch("roll_store", 0x6625D, bytes.fromhex("b91600"), _interrupt(VEC_RS_CLICK, 3)),

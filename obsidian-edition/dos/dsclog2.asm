@@ -3425,6 +3425,35 @@ sell_price:
         jnz .out
         inc eax
 .out:   iret
+; SELL_COUNT (site 249, "sell_count"): "mov ax,[es:bx+2]" (90F83h; 4 bytes) where the shop reads the
+; count of the item sold (ES:BX), its price (after SELL_PRICE and the shopkeeper's markup) the dword
+; at [BP-6]. The offer ("I'll give you %lu$", DS:297Ch) shows [BP-6], and TAKE IT pays it times AX
+; (kept at [BP-2]) for a type that stacks (the type's +0Bh bit 2), [BP-6] alone for any other: a
+; stack was offered for the price of one and paid in full (as SL's: the Preserver Engine's find, OpenDS
+; issue #33). For a stack of more than one, [BP-6] is the total and AX 1, so the offer shows what is paid.
+sell_count:
+        mov ax, [es:bx + 2]
+        push bx
+        push es
+        push edx
+        push ax
+        mov ax, [es:bx + 0x0A]          ; (its type)
+        imul ax, ax, 0x0F
+        les bx, [ITEM_TYPES_PTR]
+        add bx, ax
+        pop ax
+        test byte [es:bx + 0x0B], 2
+        jz .out
+        cmp ax, 1
+        jbe .out
+        movzx edx, ax
+        imul edx, [ss:bp - 6]
+        mov [ss:bp - 6], edx
+        mov ax, 1
+.out:   pop edx
+        pop es
+        pop bx
+        iret
 sell_keep:
         push ax
         push bx
@@ -6394,7 +6423,7 @@ site_table:
         dw berserk_end                      ; 246 SITE_BERSERK_END (827D6h: an effect's end, no case of its own: Berserk gives the side back)
         dw ef_charges                       ; 247 SITE_EF_CHARGES (8ABBDh: the Effects screen's line under the pointer: an effect's charges)
         dw scholar_thac0                    ; 248 SITE_SCHOLAR_THAC0 (953A1h: the THAC0 routine's end: a Scholar's 1 worse)
-        dw site_none                        ; 249 (free: SIZE_LINE's, the box's line drawn again after)
+        dw sell_count                       ; 249 SITE_SELL_COUNT (90F83h: a shop reading the count of an item sold: the offer a stack's total)
         dw size_pre                         ; 250 SITE_SIZE_PRE (7B1B2h: a weapon's damage line about to be drawn: Shillelagh's 1D6+1, an item box's large dice)
         dw inv_figure                       ; 251 SITE_INV_FIGURE (75DD0h: the inventory's full-length picture: the class's)
         dw inv_load                         ; 252 SITE_INV_LOAD (7B831h: a preloaded picture's loader: the class's from the GFF)

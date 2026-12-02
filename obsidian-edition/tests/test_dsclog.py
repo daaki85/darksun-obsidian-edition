@@ -5056,6 +5056,31 @@ class NewSpellTests(RuleTests):
         self.assertEqual([pays(p, 16) for p in (3000, 7, 1, 0, 9999, 65000)], [1800, 4, 1, 0, 9999, 39000])
         self.assertEqual(pays(3000, 0), 1800)
 
+    def test_sell_count(self):
+        """A shop reading the count of the item sold (SELL_COUNT, "mov ax,es:[bx+2]", ES:BX the item, SI
+        its price): for a type that stacks (+0Fh bit 2) and more than one, SI the total and AX 1, so
+        the offer shows what TAKE IT pays (SI times AX); a total past a word, or any other item, as the
+        game had it (AX the count, SI the price). ES, BX and the rest kept."""
+        from dsloader import gamepatch
+        self.assertEqual(next(p for p in gamepatch.PATCHES if p.name == "sell_count").offset, 0x83CE8)
+        item, types = 0x9800 * 16 + 0x40, 0x9900 * 16
+        self.mu.mem_write(GAME_DS * 16 + 0x1669, struct.pack("<HH", 0, 0x9900))
+        def read(count, price, stacks):
+            self.mu.mem_write(item + 2, struct.pack("<H", count))
+            self.mu.mem_write(item + 0x0A, struct.pack("<H", 7))
+            self.mu.mem_write(types + 7 * 0x14 + 0x0F, bytes((0x02 if stacks else 0x40,)))
+            self.site(gamepatch.SELL_COUNT, es=0x9800, ebx=0x40, esi=price, ecx=0x1111, edx=0x2222)
+            regs = [self.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_SI, r.UC_X86_REG_ES,
+                                                  r.UC_X86_REG_BX, r.UC_X86_REG_CX, r.UC_X86_REG_DX)]
+            self.assertEqual(regs[2:], [0x9800, 0x40, 0x1111, 0x2222])
+            return regs[0], regs[1]
+        self.assertEqual(read(240, 1, True), (1, 240))
+        self.assertEqual(read(20, 3, True), (1, 60))
+        self.assertEqual(read(1, 9, True), (1, 9))
+        self.assertEqual(read(0, 9, True), (0, 9))
+        self.assertEqual(read(2, 40000, True), (2, 40000))  # (past a word: paid in full, shown as one's)
+        self.assertEqual(read(5, 7, False), (5, 7))  # (no stack: the count is not paid for)
+
     def test_sell_keep(self):
         """A shop freeing the thing holding an item sold ("push word [179Eh]", SELL_KEEP): with the
         buyback (Shops as in AD&D, RULE_HI_CHA_PRICES) and a magical item (a plus or a power), 270Fh pushed in its place

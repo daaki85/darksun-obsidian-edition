@@ -2218,6 +2218,18 @@ for a stack) gives 60% of it (`SELL_PERCENT`; times 60 into DX:AX, divided by
 the best discount (40% off) rounds down the same way, so nothing bought sells
 for more than it cost, and at CHA 25 the two are equal.
 
+A stack (a type whose `+0Fh` has 2: arrows and the like, the count at the item's `+2`): the shop's offer
+("I'll give you %u$", DS:2F1Ah) showed SI, the price of one, while TAKE IT paid SI times the count
+(`[BP-2]`, 83D72h). `SELL_COUNT` (an `INT 98h` site, 83CE8h's `mov ax,es:[bx+2]`) makes SI the total and
+the count 1 for a stack of more than one whose total fits a word (a bigger one, none in the game, is left
+as it was: paid in full). The sequel's `SELL_COUNT` (DSCLOG2's site 249, 90F83h) does the same with its
+dword price at `[BP-6]` (its offer is `%lu`). Buying a stack, Shattered Lands worked out the price times
+the count in a word (`mov ax,cx / imul bx / movzx eax,ax`, 838ACh for the test against the money and
+838C1h for the charge): those are now `mul bx / push dx / push ax / pop eax` (`stack_cost_test`,
+`stack_cost_charge`), and the price under the item (`%d$`, DS:2EF8h) is `%u$` (`stack_cost_shown`), so
+never below 0 (it still shows a total past 65,535 less 65,536). The sequel's sums are 32-bit already.
+Played: [the log](../playtest/logs/2026-12-02-shop-stack-price.md).
+
 ## Buying back magical items
 
 ([In the features page](FEATURES.md#buying-back-magical-items).)

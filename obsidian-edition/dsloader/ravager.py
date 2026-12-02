@@ -616,6 +616,9 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("price_afford", 0x9036C, bytes.fromhex("66260fb74706"), _site(55, 6)),
     Patch("price_buy", 0x90AA7, bytes.fromhex("66260fb74706"), _site(55, 6)),
     Patch("sell_price", 0x90F4D, bytes.fromhex("66260fb74706"), _site(56, 6)),
+    # ... and SELL_COUNT where it reads the count of the item sold (90F83h: "mov ax,[es:bx+2]", SL's 83CE8h):
+    # a stack's offer its total (it showed the price of one, and paid for all)
+    Patch("sell_count", 0x90F83, bytes.fromhex("268b4702"), _site(249, 4)),
     Patch("sell_keep", 0x91043, bytes.fromhex("ff36321a"), _site(57, 4)),
     # The game's message box (560h:2Ah: a scroll's YOU LEARN THE SPELL, a shop's I COULDN'T SELL THAT and
     # the rest) seen (a fix of the sequel's, whatever the rules: it was never drawn, and its wait was over at

@@ -1,0 +1,35 @@
+# A stack sold offered at its total, both games; a big stack bought charged in full (2026-12-02)
+
+Under test: branch `claude/shop-stack-price`. The Preserver Engine's find (OpenDS issue #33): selling a stack,
+the shop's offer showed one item's price, and TAKE IT paid the price times the count; buying in Shattered Lands,
+the price times the count was worked out in a word, so a total past 65,535 was charged what was left of it.
+Fix: DSCLOG's SELL_COUNT (83CE8h) and DSCLOG2's site 249 (90F83h) make the offer the stack's total (and the count
+paid for 1); SL's charge `mul bx` into EAX (838ACh, 838C1h) and its price under an item `%u$` (DS:2EF8h).
+
+## Shattered Lands (`selling-junk-user`, `openshop.sh`)
+
+- Gerakis's Wooden Arrows (item 198, 24 of them, slot 19: the pack's bottom left cell at 193,116) made price 10
+  in memory (never saved): the mod's 60% is 6 each.
+- Picked up, SELL: **"I'll give you 144$"** (6 x 24; [picture](img/2026-12-02-sl-stack-offer.png)); TAKE IT:
+  SOLD!, the money **85$ -> 229$** (+144). Before the fix the offer read 6$ and paid 144.
+- Buying (the save loaded again): Kalzith's Leather Cloak (item 203) made arrows in memory (`setitem.py 203 62`,
+  count byte 24, price 9000) and the money 300,085 (`gd.add_money`): the list shows **19392$** under it (216,000
+  in 16 bits: the price shown stays a word, `%u$` now so never below 0), and a click on it (254,136) charged
+  **216,000** (300,085 -> 84,085; [picture](img/2026-12-02-sl-stack-bought.png)). The game's own sum charged 19,392.
+
+## Wake of the Ravager (`ravager-after-ambush`, Notaku's stall)
+
+- The walk: [the walk helper](files/2026-11-25-ravager-shops-tab-join-walk.py) Up y 1224, Left x 296, Up y 936;
+  the eye (two right clicks), Notaku at game 160,14, the Look box's first button (180,66), keys 3, 1, 3, 2.
+- Gerakis's item 12 made a stack in memory: type 6 (one of the sequel's stacking types, its +0Bh bit 2: 6, 14, 23,
+  36, 38, 43, 70, 88, 96, 99, 151, 153, 154, 157-159, 162, 170, 173, 175, 176, 183, 184, 186, 189-192, 195, 198),
+  count 20, price 50, slot 14. His portrait (27,165), the pack's first cell (196,27), SELL (292,64): **"I'll give
+  you 1000$"** ([picture](img/2026-12-02-ravager-stack-offer.png)); TAKE IT (145,92): SOLD!, **5,000 -> 6,000**.
+  No dice log attached (`ravdice.py` not run), so the helper's rules words were 0 and the price was the game's
+  50, not the mod's 60%: the fix doesn't depend on the rules.
+
+## Learned
+
+- The sequel's rules words stay 0 until the dice log (`ravdice.py`) attaches: `ravshop.py helper` shows them. A
+  shop test without it runs the game's prices.
+- SL's shop list: the third row's left item is clicked at 254,136 (its price under it at y 151).
