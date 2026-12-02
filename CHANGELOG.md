@@ -59,6 +59,10 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader** (branch `claude/rav-power-dice`, issue #550): Wake of the Ravager's dice log names a monster's
+power past 255 by its damage, "Fire attack (6d6 fire)" where it said "special attack 278": the damage lookup took
+Shattered Lands' 256 spells as the limit, not the sequel's own table. Its effects list reads those powers' records too.
+
 **Fixed: the Loader** (branch `claude/four-open-issues`, issues #547, #545, #530): with New spells turned off, the
 dice log takes a Reflected Image's images at the helpers' 75% against a foe's spell, not 50%, in both games (#547).
 Wake of the Ravager's party sheet counts its own Ring and Cloak of Protection and the Veiled Robe in "Saves now",

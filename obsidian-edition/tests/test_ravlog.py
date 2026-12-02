@@ -922,6 +922,21 @@ class PowerNameTests(unittest.TestCase):
             self.assertEqual(gd.spell_name(305), "Paralysing attack")
             self.assertEqual(gd.spell_name(306), "special attack 306")
 
+    def test_power_past_255_keeps_its_dice(self):
+        """Issue #550: the damage dice come from the sequel's own record (its powers go past 255), so power 278,
+        6d6 fire, is "Fire attack (6d6 fire)" as SL's record 181 is, not "special attack 278"."""
+        from unittest import mock
+        gd = ravlog.RavGameData.__new__(ravlog.RavGameData)
+        rec = bytearray(game.SPELL_SIZE)
+        rec[0x1D], rec[0x1E] = 6 << 3, 6  # six dice, of six sides, none more by level
+        struct.pack_into("<H", rec, 0x1A, 0x0002)  # fire
+        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 278 + ["Mons278"]), \
+                mock.patch.object(ravlog.RavGameData, "spell_record", lambda self, s: bytes(rec) if s == 278 else b""), \
+                mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: 0):
+            rule = gd.spell_damage(278)
+            self.assertEqual((rule.base_dice, rule.sides), (6, 6))
+            self.assertEqual(gd.spell_name(278), "Fire attack (6d6 fire)")
+
 
 class LayoutHolderTests(unittest.TestCase):
     """apply_layout rebinds the sequel's values in its declared holders only (ravlog._layout_holders: the
