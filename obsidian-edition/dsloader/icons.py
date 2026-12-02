@@ -1354,7 +1354,8 @@ def write_resources(source: str, dest: str) -> None:
     if gpldata:
         numbers = {name: 21000 + spell for spell, name in game.PRIEST6_SPELLS.items()}
         added.update(wotrart.chunks(wotrart.find_resources(folder), gpldata, numbers, chunks))
-    from . import savepages
+    from . import lightslot, savepages
+    added.update(lightslot.chunks(chunks))
     try:
         added.update(savepages.chunks(chunks))
     except (KeyError, ValueError, IndexError, struct.error):

@@ -2,7 +2,7 @@
 
 import struct
 
-from . import game, ring
+from . import game, lightart, lightslot, ring
 
 CHARGES = 0x0E
 MINUTES = 60
@@ -19,7 +19,7 @@ def burn(gd, picture: int, minutes: int):
     def torches():
         for member in range(game.PARTY_SIZE):
             for index, item, _ in gd._worn(member):
-                if (0 <= index < ring.ITEM_RECORDS and item[game.ITEM_SLOT] in game.WEAPON_HANDS and item[CHARGES]
+                if (0 <= index < ring.ITEM_RECORDS and item[game.ITEM_SLOT] in lightslot.SLOTS[lightart.TORCH] and item[CHARGES]
                         and struct.unpack_from("<h", item)[0] == -picture):
                     yield member, index, item[CHARGES]
 

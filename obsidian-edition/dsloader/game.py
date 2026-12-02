@@ -75,6 +75,15 @@ NO_ITEM = 9999
 # (as the inventory screen shows them: a ring on each hand, 4 and 11; the cloak 12, the feet 13)
 EQUIP_SLOTS = ("arm", "ammo", "missile", "right hand", "finger", "waist", "legs", "head", "neck", "chest",
                "left hand", "finger", "cloak", "foot")
+LIGHT_SLOT = 55  # APFM 11271 less 11216. The pack and the other inventory controls retain their codes.
+
+
+def worn_slot_name(slot: int) -> Optional[str]:
+    if slot == LIGHT_SLOT:
+        return "light"
+    return EQUIP_SLOTS[slot] if 0 <= slot < len(EQUIP_SLOTS) else None
+
+
 FINGERS = tuple(n for n, s in enumerate(EQUIP_SLOTS) if s == "finger")
 FINGER = FINGERS[0]
 FOOT = EQUIP_SLOTS.index("foot")
@@ -2337,7 +2346,7 @@ class GameData:
             for index, item, typ in self._worn(member):
                 slot = item[ITEM_SLOT]
                 out.append(ItemSeen(index, member, self.creature_name(member),
-                                    EQUIP_SLOTS[slot] if slot < len(EQUIP_SLOTS) else None,
+                                    worn_slot_name(slot),
                                     self.item_label(item, typ), struct.unpack_from("<H", item, ITEM_TYPE)[0],
                                     bytes(item), bytes(typ)))
         return out
@@ -2351,8 +2360,8 @@ class GameData:
         """A creature's items: [(slot it's worn in or None if only carried, "Leather Chest Armor"), ...],
         worn items first, in the game's slot order."""
         out = [(item[ITEM_SLOT], self.item_label(item, typ)) for _, item, typ in self._worn(creature)]
-        out.sort(key=lambda x: x[0])
-        return [(EQUIP_SLOTS[slot] if slot < len(EQUIP_SLOTS) else None, name) for slot, name in out]
+        out.sort(key=lambda x: (worn_slot_name(x[0]) is None, x[0]))
+        return [(worn_slot_name(slot), name) for slot, name in out]
 
     def worn_in(self, creature: Optional[int], slot: int) -> List[bytes]:
         """The item records a creature wears in SLOT (an index of EQUIP_SLOTS)."""
@@ -2665,7 +2674,7 @@ class GameData:
             return True
         from . import restrict
         gear = list(self._worn(creature)) if creature >= PARTY_SIZE else []
-        return bool(gear) and all(item[ITEM_SLOT] >= len(EQUIP_SLOTS) for _, item, _ in gear) \
+        return bool(gear) and all(worn_slot_name(item[ITEM_SLOT]) is None for _, item, _ in gear) \
             and any(len(typ) > 0x0F and restrict.is_armour(typ) for _, _, typ in gear)
 
     def heavy_armour_worn(self, creature: int) -> bool:

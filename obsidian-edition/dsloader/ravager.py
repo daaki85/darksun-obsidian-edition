@@ -1728,7 +1728,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import art, icons, inventoryart, kitpages, rollstore, savepages, spellgrid, weaponpages, wotrart
+    from . import art, icons, inventoryart, kitpages, lightslot, rollstore, savepages, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -1781,6 +1781,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # (the save and load window's PAGE 1 to PAGE 4 and QUICK, after ravui: made from the EXIT the copy shows;
         # DSCLOG2's PAGE_KEY, site 238, takes their clicks; none: PgUp and PgDn alone turn the pages)
         (savepages.SKIP, savepages.rav_chunks, plain),
+        ("light_slot", lightslot.chunks, plain),
     )
     for name, make, errors in makers:
         if name in skip:

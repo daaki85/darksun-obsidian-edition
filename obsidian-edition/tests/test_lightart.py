@@ -51,6 +51,18 @@ class LightArtTests(unittest.TestCase):
                 self.assertEqual(set(gear), {expected} if expected else set())
                 self.assertEqual(armour, ())
 
+    def test_dedicated_torch_and_off_hand_shield_are_drawn_together(self):
+        for sequel in (False, True):
+            torch, shield = bytearray(game.ITEM_SIZE), bytearray(game.ITEM_SIZE)
+            pic = ravitems.own_object(lightart.TORCH) if sequel else lightart.TORCH
+            struct.pack_into("<h", torch, 0, -pic)
+            torch[game.ITEM_SLOT] = game.LIGHT_SLOT
+            shield[game.ITEM_SLOT] = game.EQUIP_SLOTS.index("left hand")
+            items = [(0, torch, b""), (1, shield, b"")]
+            for order in (items, items[::-1]):
+                gear, _ = sprites.worn_gear(order, lambda *_: (4, 0), lambda _: 0, sequel=sequel)
+                self.assertEqual(gear, {"torch": (pic, 0), "left": (4, 0)})
+
     def test_off_hand_is_reserved_for_the_torch(self):
         torch, other = bytearray(game.ITEM_SIZE), bytearray(game.ITEM_SIZE)
         struct.pack_into("<h", torch, 0, -lightart.TORCH)

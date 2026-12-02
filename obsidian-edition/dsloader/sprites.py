@@ -469,7 +469,7 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
     weapons spritegear colours as its icon (spritegear.BLADE_COLOURS), else None. A magic thing (a plus, a
     power, one of MAGIC_TYPES or a spell's weapon) is MAGIC in a hand (its edge glints) and its armour type
     has MAGIC_ARMOUR and GLOW_SHIFT's bits; the quiver without arrows is left out."""
-    from . import lightart, ravitems
+    from . import lightart, lightslot, ravitems
     from .quiver import count
     from .robes import VEILED_PLUS
 
@@ -478,16 +478,18 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
         torch, lantern = ravitems.own_object(torch), ravitems.own_object(lantern)
     gear: Dict[str, Tuple[int, ...]] = {}
     armour: List[int] = []
+    dedicated_torch = False
     for _, item, typ in items:
         slot = item[game.ITEM_SLOT]
-        if slot >= len(game.EQUIP_SLOTS):
+        name = game.worn_slot_name(slot)
+        if name is None:
             continue
-        name = game.EQUIP_SLOTS[slot]
         picture = -struct.unpack_from("<h", item)[0]
-        if picture == torch and name in ("left hand", "right hand"):
+        if picture == torch and slot in lightslot.SLOTS[lightart.TORCH]:
+            dedicated_torch |= slot == game.LIGHT_SLOT
             gear["torch"] = (picture, 0)
             continue
-        if picture == lantern and name == "waist":
+        if picture == lantern and slot in lightslot.SLOTS[lightart.LANTERN]:
             gear["lantern"] = (picture, 0)
             continue
         mapped = read(item, typ)
@@ -510,7 +512,7 @@ def worn_gear(items, read: Callable, glow: Callable, special: Callable = lambda 
                 gear[HANDS[name]] = (kind, material, sg.MAGIC, shine)  # (its edge glints: spritegear.GLOWS)
             else:
                 gear[HANDS[name]] = (kind, material)
-    if "torch" in gear:
+    if "torch" in gear and not dedicated_torch:
         if any(sg.WEAPON_SHAPES.get(gear[hand][0]) == sg.SHIELD for hand in ("left", "right") if hand in gear):
             del gear["torch"]
         elif "left" in gear:

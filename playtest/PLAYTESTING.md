@@ -2025,3 +2025,5 @@ For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourt
   Ogg files in its `MUSIC` folder.
 
 For day-and-night captures with `nightprobe.py`, attach the dice log to the current DOSBox PID before using the midnight table. A missing palette gave a nearly solid red map in the slave pens. [Carried lights play log](logs/2026-12-02-carried-lights.md)
+
+For the inventory light square, load the after-arena or after-ambush save and open Inventory with I. Compare the 18×18 area at game (57, 141) against the waist above it. The [inventory light-slot log](logs/2026-12-02-light-slot.md) has the native captures and identifies the occupied and free form IDs in both games.

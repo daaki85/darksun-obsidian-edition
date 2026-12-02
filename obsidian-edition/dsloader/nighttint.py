@@ -20,7 +20,7 @@ import functools
 import struct
 from typing import Callable, Dict, FrozenSet, Optional, Tuple
 
-from . import game, lightart, rings, shadows, stealth, torchfuel
+from . import game, lightart, lightslot, rings, shadows, stealth, torchfuel
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
@@ -63,12 +63,12 @@ def carriers(gd, offset):
         for _, item, _ in gd._worn(member):
             obj = -struct.unpack_from("<h", item)[0] - offset
             slot = item[game.ITEM_SLOT]
-            if obj == lightart.TORCH and slot in game.WEAPON_HANDS and item[torchfuel.CHARGES]:
+            if obj == lightart.TORCH and slot in lightslot.SLOTS[lightart.TORCH] and item[torchfuel.CHARGES]:
                 result[thing] = 1
                 break
-            if obj == lightart.LANTERN and slot == game.EQUIP_SLOTS.index("waist"):
+            if obj == lightart.LANTERN and slot in lightslot.SLOTS[lightart.LANTERN]:
                 result[thing] = 2
-            if obj == lightart.COIN and slot == game.EQUIP_SLOTS.index("neck") and not result[thing]:
+            if obj == lightart.COIN and slot in lightslot.SLOTS[lightart.COIN] and not result[thing]:
                 result[thing] = 3
     return bytes(result)
 

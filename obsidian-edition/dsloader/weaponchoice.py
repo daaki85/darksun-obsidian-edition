@@ -239,7 +239,7 @@ def _shield_off(gd, member: int, owned, items: int) -> List[str]:
 def _packed_start(item: bytes, owned) -> bool:
     """The game's starting long sword in a backpack cell, the right hand empty: the game puts it
     there for a character whose kit forbids it (a Brute's), to be made the weapon it may use."""
-    return item[game.ITEM_SLOT] >= len(game.EQUIP_SLOTS) and item[game.ITEM_PLUS] == 0 \
+    return game.worn_slot_name(item[game.ITEM_SLOT]) is None and item[game.ITEM_PLUS] == 0 \
         and struct.unpack_from("<H", item, game.ITEM_TYPE)[0] == START_TYPE \
         and struct.unpack_from("<H", item, game.ITEM_NAME)[0] == START_NAME \
         and not any(other[game.ITEM_SLOT] == RIGHT_HAND for _, other, _ in owned)

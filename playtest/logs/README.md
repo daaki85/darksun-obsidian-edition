@@ -454,3 +454,4 @@ schedules and diffs a log made or used.
 | [2026-12-01](2026-12-01-champions-dwarf.md) | The champions' bout with seven: the dwarf (Krikor's figure, level 7, STR 19, DEX 18, metal great axe, bone scale), the half-giant's metal great sword, the Tohr-kreen's chatkcha, in DOSBox |
 | [2026-11-30](2026-11-30-night-tint.md) | Day and night on the map (#497), SL, then Wake of the Ravager: midnight in the pens blue with flames, glints, the menu button, the pointer and the menu box untouched, walking and scrolling clean; `nightprobe.py`, and `hostbase.py` for a game whose BIOS date is gone |
 | [2026-12-02](2026-12-02-carried-lights.md) | Both light purchases, both Eternal Coin treasures and torch burnout in both games, plus Ravager’s Effects and cleric sphere text |
+| [2026-12-02](2026-12-02-light-slot.md) | Inventory light square in both games, original and enlarged captures, and the shield-and-torch map figure. |
