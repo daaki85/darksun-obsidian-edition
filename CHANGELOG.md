@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader** (branch `claude/four-open-issues`, issues #547, #545, #530): with New spells turned off, the
+dice log takes a Reflected Image's images at the helpers' 75% against a foe's spell, not 50%, in both games (#547).
+Wake of the Ravager's party sheet counts its own Ring and Cloak of Protection and the Veiled Robe in "Saves now",
+as the roll does (#545). While a Shattered Lands game runs, "Put a save in a slot", the named copies and the quick
+saves use the folder its engine keeps saves in, not the one the Options tab chose for the next start (#530).
+
 **Fixed: DSCLOG, DSCLOG2** (branch `claude/shop-stack-price`): a stack sold in a shop is offered at its total, in
 both games: the offer showed the price of one while TAKE IT paid for all (the Preserver Engine's find, OpenDS
 issue #33). A stack bought for more than 65,535 is shown at its full price in both games (the sum under it lost

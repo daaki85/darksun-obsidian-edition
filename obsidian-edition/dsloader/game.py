@@ -1631,7 +1631,10 @@ class GameData:
 
     def image_chance(self, combatant: int) -> int:
         """The chance (percent) of an image of COMBATANT's Mirror Images taking a blow or a foe's
-        spell: 75, or 50 for one of Reflected Image (DSCLOG's IMAGE_CHANCE)."""
+        spell: 75, or 50 for one of Reflected Image with the new spells on (DSCLOG's IMAGE_CHANCE: the
+        rule turned off, the helpers' 75 for every image, #547)."""
+        if not self.rules & RULE_NEW_SPELLS:
+            return IMAGE_CHANCE
         count = self._word(EFFECT_COUNT)
         if 0 < count <= 400:
             data = self.guest.read((self.load_seg + EFFECTS_SEG) * 16 + EFFECTS_OFF, count * 10)
@@ -2436,6 +2439,15 @@ class GameData:
                 out[effect_id] = ac(level)
         return out
 
+    def save_gear(self, creature: int) -> List[Tuple[int, str]]:
+        """What worn gear adds to every save whatever the spell (saves_now): rings and a cloak of
+        protection (protection), and the Veiled Robe's +1 (not the Ashen Robe's: against spells only)."""
+        protection = self.protection(creature)
+        from . import robes
+        if robes.worn_plus(self._worn(creature)) >= robes.VEILED_PLUS:
+            protection = protection + [(1, "Veiled Robe")]
+        return protection
+
     def saves_now(self, creature: int) -> List[SaveNow]:
         """The five saves as the d20 roll needed now: the sheet's number less the modifiers the
         game's saving throw adds whatever the spell (rings, Blessed, Prayer, Barkskin, Spirit
@@ -2447,10 +2459,7 @@ class GameData:
         mine = self._mine(creature, self.effects())
         ids = {e.id for e in mine}
         prayer = self._prayer(creature, mine)
-        protection = self.protection(creature)
-        from . import robes
-        if robes.worn_plus(self._worn(creature)) >= robes.VEILED_PLUS:  # (the Ashen Robe's: against spells)
-            protection = protection + [(1, "Veiled Robe")]
+        protection = self.save_gear(creature)
         con = rec[CREATURE_ABILITIES + 2]
         out = []
         for save in range(1, 6):
