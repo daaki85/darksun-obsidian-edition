@@ -106,8 +106,12 @@ BREAK_ROLL_2 = bytes.fromhex("660fbfc0666bc01466bb00800000669966f7fb3bc77d")
 # Code right after the attack function's call to the dice function
 WEAPON_DAMAGE_RETURN = bytes.fromhex("83c4068946fc0bc07f05")
 # ... and after the 1d10 for a creature's 1-in-10 special effect on a hit (a Blue Slaad's disease: kind bit 25; not the
-# thri-kreen's bite, which rolls none); the caller's arguments are (target, attacker)
+# thri-kreen's bite, which rolls none); the caller's arguments are (target, attacker). The patched game
+# has DSCLOG's TARI_BITE (INT 98h, 8Fh) in place of the "cmp ax,1" (up to 2.20.3 that copy's roll
+# went unrecognised, "Dice: 1d10", and was put down to the next spell's save: "Acid: 1d10")
 SPECIAL_EFFECT_RETURN = bytes.fromhex("83c4043d01007510")
+SPECIAL_EFFECT_RETURNS = (SPECIAL_EFFECT_RETURN,
+                          bytes.fromhex("83c404") + gamepatch._site(gamepatch.TARI_SITE, 3) + bytes.fromhex("7510"))
 # The code after rand() in the game's random(low, high) (1A0A:2FA9h): low + rand() * (high - low + 1) / 8000h
 RANGE_SITE = bytes.fromhex("660fbfc08bd72bd642660fbfd2660fafc2")
 # ... and after its calls in a psionic power's check (5D59Dh; its arguments: combatant, power 0-33, bonus): the
@@ -833,7 +837,7 @@ class DiceLog:
         # written anew, and its T and S counts taken afresh as the start, audit 2026-11-11)
         self._locks_written = self._loot_seen = self._sell_seen = None
         self._arena_count = None
-        self.tracker = PartyTracker(self.game)
+        self.tracker = PartyTracker(self.game, lambda index: self._hp.get(index))
         self.defilers = defilerscrolls.DefilerScrolls()
         self.champions = champions.Gear()
         self.people = people.People()
@@ -3813,7 +3817,7 @@ class DiceLog:
                 return self._turn_undead(e, faces[0], now)
             if count == 1 and sides == 20 and self._is_save_roll(e):
                 return self._save_roll(e, now)
-            if count == 1 and sides == 10 and e.parent_code.startswith(SPECIAL_EFFECT_RETURN):
+            if count == 1 and sides == 10 and e.parent_code.startswith(SPECIAL_EFFECT_RETURNS):
                 target, attacker = e.parent_arg(6), e.parent_arg(8)
                 return [f"    {self._name(attacker)}'s special effect on {self._name(target)}: d10 = {faces[0]}, "
                         f"works on a 1 -> {'it works' if faces[0] == 1 else 'no effect'}"]

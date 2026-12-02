@@ -17,9 +17,10 @@ with the map's view open (its flag, DS:1F82h, set) the spare memory, DOS's after
 heap's free blocks, below LOW_SPARE is a line in the dice log to save and restart soon (a new
 start has it all back); once more only after it has been above RECOVERED_SPARE again. Enough in
 all but none of it in one piece the map's size (the largest free piece, the heap's or DOS's,
-under MAP_BLOCK + MAP_MARGIN: the view can open again only in the place it gives back as it
-closes, if nothing takes that meanwhile) is a line of its own, as often (again once it has been
-MAP_MARGIN more). And if the
+under MAP_BLOCK: the view can open again only in the place it gives back as it closes, if nothing
+takes that meanwhile) is a line of its own, as often (again once a piece has been MAP_MARGIN more).
+Up to 2.20.3 it was said under MAP_BLOCK + MAP_MARGIN, so a new game on Dark Sun Recompiled, its
+spare memory one piece of 60,432 bytes (room for a second view), was told to restart at once. And if the
 overlay buffer isn't in upper memory (DSCLOG's header +368, OVR_GIVEN, 0), a line says so: no
 room there for it, the game about 33 KB the poorer (not on Dark Sun Recompiled, whose game takes
 no buffer: NO_BUFFER); and likewise if the see-through tables
@@ -43,7 +44,7 @@ TSR_A20_LOST = 1876  # ... times A20 was found off (A20_CHECK), 8000h added if i
 A20_STUCK = 0x8000
 UMB_PLAIN = 0xF000 - 0xD00A  # paragraphs DOSBox's upper memory has from DSCLOG's MCB on, unmoved
 LOW_SPARE, RECOVERED_SPARE = 24 * 1024, 32 * 1024  # bytes spare with the map open
-MAP_MARGIN = 4 * 1024  # (the largest free piece under MAP_BLOCK + this: SPLIT_LINE's)
+MAP_MARGIN = 4 * 1024  # (SPLIT_LINE's again once the largest free piece has been MAP_BLOCK + this)
 
 
 class Memory(NamedTuple):
@@ -152,10 +153,10 @@ class Watch:
         elif spare >= RECOVERED_SPARE and open_now:
             self._warned = False
         largest = max(m.largest, m.dos_largest)
-        if open_now and spare >= LOW_SPARE and largest < MAP_BLOCK + MAP_MARGIN and not self._split_warned:
+        if open_now and spare >= LOW_SPARE and largest < MAP_BLOCK and not self._split_warned:
             self._split_warned = True
             out.append(split_line(largest, spare))
-        elif open_now and largest >= MAP_BLOCK + 2 * MAP_MARGIN:
+        elif open_now and largest >= MAP_BLOCK + MAP_MARGIN:
             self._split_warned = False
         return out
 

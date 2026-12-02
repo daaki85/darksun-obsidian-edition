@@ -47,6 +47,8 @@ CD_DRIVE = "f"  # (the game finds its CD through MSCDEX, whatever the letter: D:
 # folder, as for Shattered Lands, where GAMEEND.COM and the helper look)
 
 _SL = {p.name: p for p in gamepatch.PATCHES}
+AC_LIMIT_WOTR = ("f646f901742e6a68ff76069a5200080683c4048bd03d05007e0d05fbffbb030099f7fb8bd0eb0233d2b805002b"
+                 "c28946fc8976fe")  # (gamepatch.AC_LIMIT_SL's twin)
 
 
 def _sl(name: str, at: int) -> Patch:
@@ -444,6 +446,9 @@ PATCHES: Tuple[Patch, ...] = (
     _sl("thief_slots", 0x49C90),    # thief skills' equipment penalty for anything in the hands
     _sl("dam_half", 0x7B1E8),       # a slowed character's DAM line on the inventory
     _sl("page_free", 0x28412),      # the view's second page freed unset: "Null pointer assignment"
+    # the effects' AC limit read unset without its effect (SL's ac_limit_unset): the sequel's at 85BE6h, its
+    # effect bit 1, its effect 68h, its own far call and SI for DI, so its own bytes, made as SL's
+    Patch("ac_limit_unset", 0x85BE6, bytes.fromhex(AC_LIMIT_WOTR), gamepatch.ac_limit_fixed(bytes.fromhex(AC_LIMIT_WOTR))),
     # The saving throw's last compare unsigned, so "can't save" (-100) saved (SL's save_signed): the
     # sequel's at 66EA6h is "cmp al,[bp-1] / jb fail / jmp saved", its branch the other way from
     # SL's, so its own bytes: jb made jl. (Seen at work: logs/2026-11-19-ravager-cant-save.md.)
