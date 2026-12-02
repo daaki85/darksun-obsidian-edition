@@ -1128,7 +1128,7 @@ class LevelHp(NamedTuple):
 
 
 class SpellDamage(NamedTuple):
-    """A spell's damage, from its record (+0Ch..+0Eh): base dice, then per step some dice and a
+    """A spell's damage, from its whole record (+1Ch..+1Eh): base dice, then per step some dice and a
     flat bonus; steps = (caster level, at most 10, + adjust) // per_levels, at least 1."""
     base_dice: int
     step_dice: int
@@ -1536,7 +1536,7 @@ class GameData:
             at = due.get((effect.owner, rec[7]))
             charges = rec[8] or None
             spell, = struct.unpack_from("<h", rec, 4)
-            spell_rec = self.spell_record(spell) if 0 < spell < 256 else b""
+            spell_rec = self.spell_record(spell) if spell > 0 else b""  # (its range: the sequel's goes past 255)
             if (len(spell_rec) >= SPELL_SIZE and not PERMANENT < struct.unpack_from("<h", spell_rec, 7)[0] < 0
                     and at is None):
                 # neither a spell lasting a number of uses nor timed: a permanent effect, or an
@@ -1843,12 +1843,12 @@ class GameData:
         return len(rec) >= SPELL_SIZE and bool(struct.unpack_from("<H", rec, 0x11)[0] & 0x8000)
 
     def spell_damage(self, spell: int) -> Optional[SpellDamage]:
-        if not 0 <= spell < 256:
-            return None
-        rec = self.guest.read((self.load_seg + SPELLS_SEG) * 16 + SPELLS_OFF + spell * SPELL_SIZE, SPELL_SIZE)
+        """The damage dice of SPELL's whole record (+1Ch to +1Eh), from spell_record: so the sequel's
+        powers past 255 (its own spell_record's range) have theirs too (issue #550)."""
+        rec = self.spell_record(spell)
         if len(rec) < SPELL_SIZE:
             return None
-        b0, b1, b2 = rec[0x0C], rec[0x0D], rec[0x0E]
+        b0, b1, b2 = rec[0x1C], rec[0x1D], rec[0x1E]
         adjust = (b2 >> 4) - 16 if b2 & 0x80 else b2 >> 4
         return SpellDamage(b1 >> 3, b0 >> 5, b0 & 0x1F, (b1 & 7) or 1, adjust, b2 & 0x0F)
 
