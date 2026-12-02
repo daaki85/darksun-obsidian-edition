@@ -1237,6 +1237,12 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   `openshop.sh`. In `selling-junk-user` Gerakis (CHA 14) leads, prices as the game's; Cermak (CHA
   18, 7,108) 5% off. **Escape on Kalzith's shop goes back into his talk and says Farewell**; his
   talk after that differs and `openshop.sh` then fails (the eye left up): load the save again.
+- **A stack in a shop, both games** (logs/2026-12-02-shop-stack-price.md): a stack is an item whose type
+  stacks (SL's type +0Fh bit 2, arrows type 62; the sequel's +0Bh bit 2, type 6 one of them), its count at
+  +2. To sell one, a party item made one in memory (count and price written; `setitem.py ITEM 62` in SL);
+  to buy one, one of Kalzith's items made one before `openshop.sh` (the list is drawn as the shop opens).
+  SL's list: the third row's left item at 254,136; the sequel's MORE at 272,164. The sequel's rules words stay 0 until `ravdice.py`
+  attaches (`ravshop.py helper`): a shop test without it runs the game's own prices.
 - **Shop and pocket tools**: `openshop.sh` (Kalzith's shop from `selling-junk-user`, finding him
   from memory), `pocket.sh X Y NAME` ([picking a pocket](#talking)), `carried.py NAME` (what someone
   carries, with name numbers).

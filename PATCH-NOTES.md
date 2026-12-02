@@ -1,12 +1,12 @@
 # Obsidian Edition: Changes from the Original Game
 
-*A Dark Sun: Shattered Lands mod · Current version 2.20.2 · What the mod adds and changes, and its main bug fixes*
+*A Dark Sun: Shattered Lands mod · Current version 2.20.3 · What the mod adds and changes, and its main bug fixes*
 
 Obsidian Edition is a free mod for the GOG release of Dark Sun: Shattered Lands. It shows the rolls the game keeps hidden, brings its rules closer to AD&D 2nd Edition, adds kits, weapons, magic items and people to Athas, dresses the party in what they wear, and fixes bugs left over since 1993. You start the game with the Loader, which loads the mod with your options and logs every roll as it happens. The new content and a few rules are switchable, the Loader patches program copies, and your saves stay where they are. The sequel's roster and saves are converted in place with backups.
 
 **Download:** https://github.com/daaki85/darksun-obsidian-edition/releases/latest
 
-*These notes describe version 2.20.2, and on GitHub any later change not yet in a release; the [changelog](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/CHANGELOG.md) says which pull request brought each one, and each version's [release notes](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/release-notes) what it changed from the one before.*
+*These notes describe version 2.20.3, and on GitHub any later change not yet in a release; the [changelog](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/CHANGELOG.md) says which pull request brought each one, and each version's [release notes](https://github.com/daaki85/darksun-obsidian-edition/tree/obsidian-edition/release-notes) what it changed from the one before.*
 
 Each release also has these notes as a web page, [`patch-notes.html`](https://github.com/daaki85/darksun-obsidian-edition/releases/latest/download/patch-notes.html), with a button that copies them as Markdown for forums.
 
@@ -274,6 +274,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 
 - **[Fixed]** In a busy area things stopped being drawn: the game's 300 picture slots are now reused.
 - **[Fixed]** **CHOOSE A SPELL** set its icons off-centre above 15 spells; the Effects screen showed stray charges; magic items stood still in a **shop**.
+- **[Fixed]** A **stack sold in a shop** was offered at the price of one and paid for in full: the offer is now the total. A stack priced over 65,535 was shown (and in Shattered Lands charged) at only what was left past it.
 - **[Fixed]** A **talk menu** of more than one page paged on from where the last one stopped; the six recent spells' panel greyed a psionic power by the wrong number; View Character's **EXP** line lost the space after its colon.
 - **[Fixed]** A **party member** following the leader could stop inside a person standing where squares meet, or inside the leader, and be drawn half into them; members now stop on a free square beside them.
 

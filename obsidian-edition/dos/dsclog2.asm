@@ -3425,6 +3425,76 @@ sell_price:
         jnz .out
         inc eax
 .out:   iret
+; SELL_COUNT (site 249, "sell_count"): "mov ax,[es:bx+2]" (90F83h; 4 bytes) where the shop reads the
+; count of the item sold (ES:BX), its price (after SELL_PRICE and the shopkeeper's markup) the dword
+; at [BP-6]. The offer ("I'll give you %lu$", DS:297Ch) shows [BP-6], and TAKE IT pays it times AX
+; (kept at [BP-2]) for a type that stacks (the type's +0Bh bit 2), [BP-6] alone for any other: a
+; stack was offered for the price of one and paid in full (as SL's: the Preserver Engine's find, OpenDS
+; issue #33). For a stack of more than one, [BP-6] is the total and AX 1, so the offer shows what is paid.
+sell_count:
+        mov ax, [es:bx + 2]
+        push bx
+        push es
+        push edx
+        push ax
+        mov ax, [es:bx + 0x0A]          ; (its type)
+        imul ax, ax, 0x0F
+        les bx, [ITEM_TYPES_PTR]
+        add bx, ax
+        pop ax
+        test byte [es:bx + 0x0B], 2
+        jz .out
+        cmp ax, 1
+        jbe .out
+        movzx edx, ax
+        imul edx, [ss:bp - 6]
+        mov [ss:bp - 6], edx
+        mov ax, 1
+.out:   pop edx
+        pop es
+        pop bx
+        iret
+; PRICE_LINE (site 151, "shelf_price"): the price under an item in a shop's list (90E9Ah, after the
+; shopkeeper's markup at 914A5h, which returns DX:AX), written at SS:[BP-56h] as "<number>$" (the game's
+; sprintf of "%u$", DS:295Ah, jumped past: it took AX alone). The list worked a stack's price times its
+; count out in a word before the markup, so a stack worth more than 65,535 showed what was left of it,
+; and the markup was added once to the whole stack, where the purchase (90AA7h on) marks up one item and
+; pays it times the count (90B20h on, the count byte at +2 for a type that stacks, the type's +0Bh bit
+; 2). Now the list marks up one item too (ravager.stack_price_unit) and this multiplies the result by the
+; count as the purchase does, the item found as the list finds it (SI the row: the row's entry the word
+; at DS:[SI*2-64C2h], 0Ah-byte entries at DS:619Dh, the item index at +4). Registers kept but DX:AX.
+SHELF_ROWS    equ 0x619D            ; DS: far pointer to the shop's rows, 0Ah bytes each
+shelf_price:
+        push bx
+        push cx
+        push es
+        mov bx, si
+        shl bx, 1
+        imul cx, [bx - 0x64C2], 0x0A
+        les bx, [SHELF_ROWS]
+        add bx, cx
+        imul cx, [es:bx + 4], 0x17
+        les bx, [ITEMS_PTR]
+        add bx, cx
+        push word [es:bx + 2]           ; (its count, the low byte)
+        imul cx, [es:bx + 0x0A], 0x0F
+        les bx, [TYPES_PTR]
+        add bx, cx
+        pop cx
+        test byte [es:bx + 0x0B], 2
+        jz .one
+        movzx ecx, cl
+        push dx
+        push ax
+        pop eax
+        mul ecx                         ; (EDX's high part lost: the purchase is 32-bit as well)
+        push eax
+        pop ax
+        pop dx
+.one:   pop es
+        pop cx
+        pop bx
+        SHARED_price_line
 sell_keep:
         push ax
         push bx
@@ -6295,7 +6365,7 @@ site_table:
         dw ns_scroll                        ; 148 SITE_NS_SCROLL (999FBh: a wizard scroll read: a new spell taught from it)
         dw ns_learn                         ; 149 SITE_NS_LEARN (936B4h: CHOOSE A SPELL's pick: a new one's sheet bit)
         dw lv_weapons                       ; 150 SITE_LV_WEAPONS (957BEh: the level up: weapon specs due picked on the weapon window)
-        dw site_none                        ; 151 (none here)
+        dw shelf_price                      ; 151 SITE_PRICE_LINE (90E9Ah: a shop's price under an item: one marked up, times a stack's count, in 32 bits)
         dw site_none                        ; 152 (none here)
         dw site_none                        ; 153 (none here)
         dw site_none                        ; 154 (none here)
@@ -6394,7 +6464,7 @@ site_table:
         dw berserk_end                      ; 246 SITE_BERSERK_END (827D6h: an effect's end, no case of its own: Berserk gives the side back)
         dw ef_charges                       ; 247 SITE_EF_CHARGES (8ABBDh: the Effects screen's line under the pointer: an effect's charges)
         dw scholar_thac0                    ; 248 SITE_SCHOLAR_THAC0 (953A1h: the THAC0 routine's end: a Scholar's 1 worse)
-        dw site_none                        ; 249 (free: SIZE_LINE's, the box's line drawn again after)
+        dw sell_count                       ; 249 SITE_SELL_COUNT (90F83h: a shop reading the count of an item sold: the offer a stack's total)
         dw size_pre                         ; 250 SITE_SIZE_PRE (7B1B2h: a weapon's damage line about to be drawn: Shillelagh's 1D6+1, an item box's large dice)
         dw inv_figure                       ; 251 SITE_INV_FIGURE (75DD0h: the inventory's full-length picture: the class's)
         dw inv_load                         ; 252 SITE_INV_LOAD (7B831h: a preloaded picture's loader: the class's from the GFF)

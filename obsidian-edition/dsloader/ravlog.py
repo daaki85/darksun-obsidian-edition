@@ -1199,6 +1199,11 @@ class RavGameData(game.GameData):
             out.append((1, "Veiled Robe" if robe >= 2 else "Ashen Robe"))
         return out
 
+    def save_gear(self, creature: int) -> List[Tuple[int, str]]:
+        """The sequel's own (save_protection, by its item numbers; SL's would find none, #545) for no
+        wizard's or priest's spell: the rings, the cloak, the Veiled Robe, not the Ashen Robe."""
+        return self.save_protection(creature, RAV_SPELL_LAST + 1)
+
     def saves_now(self, creature: int) -> List[game.SaveNow]:
         """SL's, with the sequel's penalties that count whatever the spell (save_modifiers' Life Drained,
         -2 a level drained, and SAVE_EFFECTS): the party sheet's "Saves now" as the roll has them (#523)."""

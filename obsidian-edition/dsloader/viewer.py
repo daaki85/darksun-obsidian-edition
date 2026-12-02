@@ -884,7 +884,7 @@ class Viewer:
         folder = namedsaves.NAMED_WOTR if wotr else namedsaves.NAMED
         try:
             if game_dir is not None:
-                namedsaves.sync(game_dir, folder, wotr, launch.overlay_mounted(launch.load_settings()))
+                namedsaves.sync(game_dir, folder, wotr, launch.saves_overlay())
             os.makedirs(folder, exist_ok=True)
         except OSError as err:
             self.status.set(f"Couldn't open the named saves: {err}")
@@ -931,7 +931,7 @@ class Viewer:
         except ValueError:
             messagebox.showerror("Put a save in a slot", "That isn't a page and slot (such as 2-5).", parent=self.root)
             return
-        overlay = launch.overlay_mounted(launch.load_settings())
+        overlay = launch.saves_overlay()
         there = namedsaves.slot_name(game_dir, page, slot, wotr, overlay)
         place = f"Page {page} slot {slot}"
         folder = namedsaves.NAMED_WOTR if wotr else namedsaves.NAMED
@@ -1410,7 +1410,7 @@ class Viewer:
         game_dir = self._game_dir or launch.load_settings().get("game_dir")
         if game_dir and os.path.isdir(game_dir) and not ravager.is_wotr_dir(game_dir):
             try:
-                made += namedsaves.sync(game_dir, overlay=launch.overlay_mounted(launch.load_settings()))
+                made += namedsaves.sync(game_dir, overlay=launch.saves_overlay())
             except OSError:
                 pass
         wotr_dir = self._wotr_saves_dir()  # (Wake of the Ravager's, into its own folder)

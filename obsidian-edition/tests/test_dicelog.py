@@ -1476,6 +1476,15 @@ class SaveTests(unittest.TestCase):
         set_effects(log, [(0x29, 0, game.MIRROR_EFFECT)])
         self.assertEqual(log.describe(trapped), [head + "40, 75 or less strikes an image -> an image is "
                                                  "struck instead, the spell lost"])
+        # Reflected Image's images take a foe's spell on 50 or less, with the new spells on; turned off,
+        # the helpers' 75 like any other (#547)
+        set_effects(log, [(0x29, 0, game.MIRROR_EFFECT, game.REFLECT_SPELL)])
+        set_rules(self, log, game.RULE_NEW_SPELLS)
+        self.assertEqual(log.describe(spell(60, 0)), [head + "60, 50 or less strikes an image -> the spell gets through"])
+        set_rules(self, log, 0)
+        self.assertEqual(log.describe(spell(60, 0)), [head + "60, 75 or less strikes an image -> an image is "
+                                                      "struck instead, the spell lost"])
+        set_effects(log, [(0x29, 0, game.MIRROR_EFFECT)])
         # (and none for the game's sight of an image vanishing, cast by the creature on itself)
         vanish = entry(raw_for(40, 100), dicelog.DICE_SITE, words(0, 0, 1, 100),
                        words(0, 0, 0x29, 0x29, 0, 0, 0, 0, 0xBF), parent_code=dicelog.IMAGE_SPELL_RETURN)

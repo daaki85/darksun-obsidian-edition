@@ -42,7 +42,7 @@ def slot_file(page: int, slot: int) -> str:
 
 def saves_dir(game_dir: str, wotr: bool = False, overlay: bool = True) -> str:
     """The folder the game writes its saves to: GOG's cloud_saves where the engine mounts it over the game
-    folder (OVERLAY: Shattered Lands in DOSBox or DOSBox-X, launch.overlay_mounted), else the game folder
+    folder (OVERLAY: Shattered Lands in DOSBox or DOSBox-X, launch.saves_overlay), else the game folder
     (Wake of the Ravager's configuration mounts no overlay; Dark Sun Recompiled's C: is the game folder)."""
     cloud = os.path.join(game_dir, "cloud_saves")
     return cloud if overlay and not wotr and os.path.isdir(cloud) else game_dir

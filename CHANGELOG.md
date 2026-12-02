@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.17.1 and older in the archive):
-[2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](#pull-request-487-merged-2026-11-30) (#487), [2.19.2](#pull-request-127-merged-2026-11-20) (#127), [2.19.1](#pull-request-124-merged-2026-11-20) (#124), [2.19.0](#pull-request-119-merged-2026-11-19) (#119), [2.18.0](#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](#pull-request-487-merged-2026-11-30) (#487), [2.19.2](#pull-request-127-merged-2026-11-20) (#127), [2.19.1](#pull-request-124-merged-2026-11-20) (#124), [2.19.0](#pull-request-119-merged-2026-11-19) (#119), [2.18.0](#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -58,6 +58,28 @@ Releases, newest first (2.17.1 and older in the archive):
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
 ## Unreleased (branch `obsidian-edition`)
+
+## Pull request #554 ([merged 2026-12-02](https://github.com/daaki85/darksun-obsidian-edition/pull/554))
+
+Obsidian Edition 2.20.3 ([release notes](release-notes/v2.20.3.md)).
+
+**Docs: the release made level** (branch `claude/release-2-20-3`): the version is 2.20.3 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt for the new tag.
+
+**Fixed: the Loader** (branch `claude/rav-power-dice`, issue #550): Wake of the Ravager's dice log names a monster's
+power past 255 by its damage, "Fire attack (6d6 fire)" where it said "special attack 278": the damage lookup took
+Shattered Lands' 256 spells as the limit, not the sequel's own table. Its effects list reads those powers' records too.
+
+**Fixed: the Loader** (branch `claude/four-open-issues`, issues #547, #545, #530): with New spells turned off, the
+dice log takes a Reflected Image's images at the helpers' 75% against a foe's spell, not 50%, in both games (#547).
+Wake of the Ravager's party sheet counts its own Ring and Cloak of Protection and the Veiled Robe in "Saves now",
+as the roll does (#545). While a Shattered Lands game runs, "Put a save in a slot", the named copies and the quick
+saves use the folder its engine keeps saves in, not the one the Options tab chose for the next start (#530).
+
+**Fixed: DSCLOG, DSCLOG2** (branch `claude/shop-stack-price`): a stack sold in a shop is offered at its total, in
+both games: the offer showed the price of one while TAKE IT paid for all (the Preserver Engine's find, OpenDS
+issue #33). A stack bought for more than 65,535 is shown at its full price in both games (the sum under it lost
+what went past 65,535) and, in Shattered Lands, charged in full too (the sequel's charge had the room).
 
 ## Pull request #543 ([merged 2026-12-02](https://github.com/daaki85/darksun-obsidian-edition/pull/543))
 

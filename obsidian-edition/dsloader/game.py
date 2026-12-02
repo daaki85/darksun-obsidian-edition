@@ -1128,7 +1128,7 @@ class LevelHp(NamedTuple):
 
 
 class SpellDamage(NamedTuple):
-    """A spell's damage, from its record (+0Ch..+0Eh): base dice, then per step some dice and a
+    """A spell's damage, from its whole record (+1Ch..+1Eh): base dice, then per step some dice and a
     flat bonus; steps = (caster level, at most 10, + adjust) // per_levels, at least 1."""
     base_dice: int
     step_dice: int
@@ -1536,7 +1536,7 @@ class GameData:
             at = due.get((effect.owner, rec[7]))
             charges = rec[8] or None
             spell, = struct.unpack_from("<h", rec, 4)
-            spell_rec = self.spell_record(spell) if 0 < spell < 256 else b""
+            spell_rec = self.spell_record(spell) if spell > 0 else b""  # (its range: the sequel's goes past 255)
             if (len(spell_rec) >= SPELL_SIZE and not PERMANENT < struct.unpack_from("<h", spell_rec, 7)[0] < 0
                     and at is None):
                 # neither a spell lasting a number of uses nor timed: a permanent effect, or an
@@ -1631,7 +1631,10 @@ class GameData:
 
     def image_chance(self, combatant: int) -> int:
         """The chance (percent) of an image of COMBATANT's Mirror Images taking a blow or a foe's
-        spell: 75, or 50 for one of Reflected Image (DSCLOG's IMAGE_CHANCE)."""
+        spell: 75, or 50 for one of Reflected Image with the new spells on (DSCLOG's IMAGE_CHANCE: the
+        rule turned off, the helpers' 75 for every image, #547)."""
+        if not self.rules & RULE_NEW_SPELLS:
+            return IMAGE_CHANCE
         count = self._word(EFFECT_COUNT)
         if 0 < count <= 400:
             data = self.guest.read((self.load_seg + EFFECTS_SEG) * 16 + EFFECTS_OFF, count * 10)
@@ -1840,12 +1843,12 @@ class GameData:
         return len(rec) >= SPELL_SIZE and bool(struct.unpack_from("<H", rec, 0x11)[0] & 0x8000)
 
     def spell_damage(self, spell: int) -> Optional[SpellDamage]:
-        if not 0 <= spell < 256:
-            return None
-        rec = self.guest.read((self.load_seg + SPELLS_SEG) * 16 + SPELLS_OFF + spell * SPELL_SIZE, SPELL_SIZE)
+        """The damage dice of SPELL's whole record (+1Ch to +1Eh), from spell_record: so the sequel's
+        powers past 255 (its own spell_record's range) have theirs too (issue #550)."""
+        rec = self.spell_record(spell)
         if len(rec) < SPELL_SIZE:
             return None
-        b0, b1, b2 = rec[0x0C], rec[0x0D], rec[0x0E]
+        b0, b1, b2 = rec[0x1C], rec[0x1D], rec[0x1E]
         adjust = (b2 >> 4) - 16 if b2 & 0x80 else b2 >> 4
         return SpellDamage(b1 >> 3, b0 >> 5, b0 & 0x1F, (b1 & 7) or 1, adjust, b2 & 0x0F)
 
@@ -2436,6 +2439,15 @@ class GameData:
                 out[effect_id] = ac(level)
         return out
 
+    def save_gear(self, creature: int) -> List[Tuple[int, str]]:
+        """What worn gear adds to every save whatever the spell (saves_now): rings and a cloak of
+        protection (protection), and the Veiled Robe's +1 (not the Ashen Robe's: against spells only)."""
+        protection = self.protection(creature)
+        from . import robes
+        if robes.worn_plus(self._worn(creature)) >= robes.VEILED_PLUS:
+            protection = protection + [(1, "Veiled Robe")]
+        return protection
+
     def saves_now(self, creature: int) -> List[SaveNow]:
         """The five saves as the d20 roll needed now: the sheet's number less the modifiers the
         game's saving throw adds whatever the spell (rings, Blessed, Prayer, Barkskin, Spirit
@@ -2447,10 +2459,7 @@ class GameData:
         mine = self._mine(creature, self.effects())
         ids = {e.id for e in mine}
         prayer = self._prayer(creature, mine)
-        protection = self.protection(creature)
-        from . import robes
-        if robes.worn_plus(self._worn(creature)) >= robes.VEILED_PLUS:  # (the Ashen Robe's: against spells)
-            protection = protection + [(1, "Veiled Robe")]
+        protection = self.save_gear(creature)
         con = rec[CREATURE_ABILITIES + 2]
         out = []
         for save in range(1, 6):
