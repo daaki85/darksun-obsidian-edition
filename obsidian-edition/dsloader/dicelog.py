@@ -110,6 +110,7 @@ WEAPON_DAMAGE_RETURN = bytes.fromhex("83c4068946fc0bc07f05")
 # has DSCLOG's TARI_BITE (INT 98h, 8Fh) in place of the "cmp ax,1" (up to 2.20.3 that copy's roll
 # went unrecognised, "Dice: 1d10", and was put down to the next spell's save: "Acid: 1d10")
 SPECIAL_EFFECT_RETURN = bytes.fromhex("83c4043d01007510")
+TARI_KIND, CREATURE_KIND = 40, 0x16  # (a Tari's creature kind, at its record's +16h: DSCLOG's TARI_BITE)
 SPECIAL_EFFECT_RETURNS = (SPECIAL_EFFECT_RETURN,
                           bytes.fromhex("83c404") + gamepatch._site(gamepatch.TARI_SITE, 3) + bytes.fromhex("7510"))
 # The code after rand() in the game's random(low, high) (1A0A:2FA9h): low + rand() * (high - low + 1) / 8000h
@@ -3801,6 +3802,13 @@ class DiceLog:
             parts.append((EFFECT_NAMES[game.STINK_EFFECT], game.STINK_TO_HIT_MOD))
         return parts
 
+    def _is_tari(self, combatant: Optional[int]) -> bool:
+        """A Tari (creature kind TARI_KIND, its record's +16h), whose 1 on the special effect's d10 DSCLOG's
+        TARI_BITE follows with a d2 (the disease only on a 1 of that too)."""
+        creature = self.game.combatant_creature(combatant) if combatant is not None else None
+        rec = self.game.creature(creature) if creature is not None else b""
+        return len(rec) >= CREATURE_KIND + 2 and struct.unpack_from("<H", rec, CREATURE_KIND)[0] == TARI_KIND
+
     def _dice_roll(self, e: Entry, show_all: bool, now: float) -> List[str]:
         weapon = e.parent_code.startswith(WEAPON_DAMAGE_RETURN)
         # Two routines roll NdS with this code; only the weapon one takes a bonus argument
@@ -3819,8 +3827,11 @@ class DiceLog:
                 return self._save_roll(e, now)
             if count == 1 and sides == 10 and e.parent_code.startswith(SPECIAL_EFFECT_RETURNS):
                 target, attacker = e.parent_arg(6), e.parent_arg(8)
+                outcome = "it works" if faces[0] == 1 else "no effect"
+                if faces[0] == 1 and self._is_tari(attacker) and e.parent_code.startswith(SPECIAL_EFFECT_RETURNS[1]):
+                    outcome = "a d2 next decides (TARI_BITE: the manual's 1 in 20)"  # (its line follows)
                 return [f"    {self._name(attacker)}'s special effect on {self._name(target)}: d10 = {faces[0]}, "
-                        f"works on a 1 -> {'it works' if faces[0] == 1 else 'no effect'}"]
+                        f"works on a 1 -> {outcome}"]
             if e.parent_code.startswith(CREATION_ABILITY_RETURN):
                 return self._creation_ability(e, sum(faces), now)
             if count == 1 and e.parent_code.startswith(LEVEL_HP_RETURNS) and e.parent_arg(2) == CREATION_HP_CALLER:

@@ -2240,6 +2240,18 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 9, works on a 1 "
                                            "-> no effect"])
 
+    def test_special_effect_tari_waits_for_its_d2(self):
+        # (a Tari's 1 on the d10 in the patched game: TARI_BITE's d2 decides, its own line after; issue #558)
+        log = make_game()
+        struct.pack_into("<H", log.guest.mem, CREATURES + 0 * game.CREATURE_SIZE + dicelog.CREATURE_KIND, dicelog.TARI_KIND)
+        tail = dicelog.SPECIAL_EFFECT_RETURNS[1] + bytes(4)
+        e = entry(raw_for(1, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0), parent_code=tail)
+        self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 1, works on a 1 "
+                                           "-> a d2 next decides (TARI_BITE: the manual's 1 in 20)"])
+        e = entry(raw_for(1, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0),
+                  parent_code=dicelog.SPECIAL_EFFECT_RETURN)  # (the game's own: no d2)
+        self.assertEqual(log.describe(e)[0][-8:], "it works")
+
     def test_special_effect_return_is_the_patch(self):
         # (the patched form follows gamepatch's own tari_bite patch)
         patch = next(p for p in gamepatch.PATCHES if p.name == "tari_bite")
@@ -2261,6 +2273,23 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<I", m, SHEETS, 125)  # Dag's XP
         self.assertEqual(tracker.check(2.2), [])  # waits for the others' XP
         self.assertEqual(tracker.check(3.0), ["XP: Dag +125 (for Mountain Stalker 500)"])
+
+    def test_kill_waits_for_the_hp_line_and_survives_an_area_change(self):
+        """A fall the dice log hasn't yet said in an HP line waits for it (up to tracker.KILL_WAIT), and a
+        new area meanwhile still says the kill, once (issue #558)."""
+        from unittest import mock
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, 20)
+        self.assertEqual(tracker.check(1.0), [])
+        tracker.said_hp = lambda index: log._hp.get(index)  # (as DiceLog makes it; make_game's has none)
+        log._hp[STALKER] = 20  # (the log's last word on its HP: alive)
+        struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, -3)
+        self.assertEqual(tracker.check(2.0), [])  # (waits)
+        region = log.game.region()
+        with mock.patch.object(log.game, "region", return_value=(region or 0) + 1):
+            self.assertEqual(tracker.check(2.1), ["Mountain Stalker is killed"])
+            self.assertEqual(tracker.check(4.0), [])
 
     def test_gear_due(self):
         """DSCLOG's GEAR_DUE (a new member's DONE): the gear pass at once, the members whose items it
