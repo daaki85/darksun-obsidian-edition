@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dicelog, game, itemgate, names
+from dsloader import combatlog, dicelog, game, gamepatch, itemgate, names
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -2230,6 +2230,20 @@ class NewLinesTests(unittest.TestCase):
                   parent_code=dicelog.SPECIAL_EFFECT_RETURN)
         self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 1, works on a 1 "
                                            "-> it works"])
+
+    def test_special_effect_roll_patched_game(self):
+        # (the Loader's copy has DSCLOG's TARI_BITE in place of the "cmp ax,1": the roll is still the
+        # special effect's, not "Dice: 1d10" put down to the next spell's save, "Acid: 1d10", 2.20.3)
+        log = make_game()
+        e = entry(raw_for(9, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0),
+                  parent_code=dicelog.SPECIAL_EFFECT_RETURNS[1] + bytes(4))
+        self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 9, works on a 1 "
+                                           "-> no effect"])
+
+    def test_special_effect_return_is_the_patch(self):
+        # (the patched form follows gamepatch's own tari_bite patch)
+        patch = next(p for p in gamepatch.PATCHES if p.name == "tari_bite")
+        self.assertTrue(dicelog.SPECIAL_EFFECT_RETURNS[1].startswith(bytes.fromhex("83c404") + patch.replacement))
 
     def test_ac_breakdown(self):
         log = make_game()

@@ -123,9 +123,8 @@ class NoteTests(unittest.TestCase):
         self.assertEqual(len(w.take(self.read, LOAD, self.DS, self.HDR)), 1)  # (said again)
 
     def test_in_pieces_once_then_again_after_one_big_piece(self):
-        """Enough spare in all (40 KB) but no piece the map's 60,000 bytes and its margin: said once,
-        again only after a piece has been MAP_MARGIN bigger than that; not while memory is low, which
-        says it all."""
+        """Enough spare in all (40 KB) but no piece the map's 60,000 bytes: said once, again only after
+        a piece has been MAP_MARGIN bigger than that; not while memory is low, which says it all."""
         struct.pack_into("<H", self.m, self.HDR + heapcheck.TSR_OVR_GIVEN, 0xDE1F)
         w = heapcheck.Watch()
         self.spare(80)  # (a piece of 75 KB)
@@ -145,6 +144,15 @@ class NoteTests(unittest.TestCase):
         self.assertEqual(len(w.take(self.read, LOAD, self.DS, self.HDR)), 1)  # (said again)
         self.spare(20)  # (low: that line only)
         self.assertTrue(w.take(self.read, LOAD, self.DS, self.HDR)[0].startswith("Memory is running low"))
+
+    def test_one_piece_room_for_the_view_says_nothing(self):
+        """A piece the map's block or more (Dark Sun Recompiled's new game: 60,432 bytes, all of the
+        spare) is room for the view: no line (up to 2.20.3 it said to restart, under the block and
+        MAP_MARGIN)."""
+        struct.pack_into("<H", self.m, self.HDR + heapcheck.TSR_OVR_GIVEN, 0xDE1F)
+        w = heapcheck.Watch()
+        self.spare(64)  # (the largest 60,928 bytes)
+        self.assertEqual(w.take(self.read, LOAD, self.DS, self.HDR), [])
 
     def test_a20_said_once_and_again_if_it_stays_off(self):
         """DSCLOG's A20_LOST: found off and turned on again, said once (whatever the count after);

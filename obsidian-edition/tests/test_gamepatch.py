@@ -7,7 +7,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import game, gamepatch
+from dsloader import game, gamepatch, ravager
 
 SL_EXE = os.environ.get("DSUN_EXE") or "/tmp/playtest/inst/DSUN.EXE"  # (the game's, from setup_game.sh)
 
@@ -302,6 +302,19 @@ class GamePatchTests(unittest.TestCase):
         self.assertEqual(jz_end + p.original[1] - 0x1DF30, 0x15C0)  # the frees
         self.assertEqual(jz_end + p.replacement[1] - 0x1DF30, 0x15DE)  # past them
         self.assertEqual(p.offset - 0x5400, 0x1F4B3)
+
+    def test_ac_limit_set_in_both_cases(self):
+        """The effects' AC limit (7C593h; the sequel's 85BE6h): the effect's own limit as the game works it
+        out, else 7000h, so the "cmp" at 3A87h never takes the stack's leftovers (Merzol's AC -21724 under
+        Recompiled); the far call and its fixed-up segment where they were."""
+        sl = next(p for p in gamepatch.PATCHES if p.name == "ac_limit_unset")
+        wotr = next(p for p in ravager.PATCHES if p.name == "ac_limit_unset")
+        for p, reg in ((sl, 0x7E), (wotr, 0x76)):
+            new, old = p.replacement, p.original
+            self.assertEqual(len(new), len(old))
+            self.assertEqual(new[:4] + new[6:19], old[:4] + old[6:19])  # (the test, the pushes, the call, add sp)
+            self.assertEqual(new[4:6], bytes((0x74, 0x21)))  # (no effect: to the 7000h)
+            self.assertEqual(new[39:51], bytes.fromhex("b800708946fc89") + bytes((reg, 0xFE)) + b"\x90\x90\x90")
 
     def test_characters(self):
         """Every one of the game's 19/20s for the saved characters made CHARACTERS/+1, a byte each

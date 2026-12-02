@@ -24,6 +24,7 @@ from . import aging, game
 from .game import CLASS_NAMES, GameData, ordinal
 
 XP_SETTLE = 0.5  # seconds to wait for every party member's XP to change
+KILL_WAIT = 1.0  # seconds a kill waits for its fall's HP line (PartyTracker.said_hp)
 KILL_WINDOW = 5.0  # seconds before an XP award in which kills count towards it
 # Going from one area to another, the game takes the party's XP away and gives it back a moment
 # later (the log showed "XP: Azil Wildthorn -557, ..." then "+557"): a loss is held this long, and
@@ -108,8 +109,13 @@ class Kill(NamedTuple):
 
 
 class PartyTracker:
-    def __init__(self, game_data: GameData):
+    def __init__(self, game_data: GameData, said_hp: Optional[Callable[[int], Optional[int]]] = None):
         self.game = game_data
+        # the HP the log last gave creature N (DiceLog.hp_changes), or None: a kill waits for the fall's
+        # own line (KILL_WAIT at most), as its HP is read live here and from a snapshot taken earlier in
+        # the pass there (up to 2.20.3 "Defiler is killed" came before "Defiler takes 15 from Acid")
+        self.said_hp = said_hp
+        self.held: Dict[int, float] = {}  # combatant -> when its kill was first held
         self.members: Optional[List[Optional[Member]]] = None
         self.monsters: Dict[int, Tuple[int, str, int]] = {}  # combatant -> (creature, name, HP)
         self.region: Optional[int] = None
@@ -124,6 +130,7 @@ class PartyTracker:
         """Forget everything (a game was loaded)."""
         self.members = None
         self.monsters = {}
+        self.held = {}
         self.region = None
         self.kills = []
         self.xp_before = None
@@ -268,6 +275,11 @@ class PartyTracker:
             else:
                 now_hp = seen[combatant][2]
             if now_hp is not None and old_hp > 0 >= now_hp:
+                said = self.said_hp(index) if self.said_hp is not None else None
+                if said is not None and said > 0 and now - self.held.setdefault(combatant, now) < KILL_WAIT:
+                    seen[combatant] = (index, name, old_hp)  # (looked at again next pass)
+                    continue
+                self.held.pop(combatant, None)
                 out.append(self._killed(index, name, now))
         self.monsters = seen
         return out

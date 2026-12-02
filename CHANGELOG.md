@@ -59,6 +59,15 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the game** (branch `claude/dice-log-arena-order`): a creature's AC in a fight no longer depends on what an
+earlier routine left on the stack. The effects' part of AC read an effect's AC limit even when the creature hadn't
+that effect; under Dark Sun Recompiled that made Merzol's AC -21724. Both games (`ac_limit_unset`).
+
+**Fixed: the Loader** (same branch): Shattered Lands' dice log names the special-effect d10 (a Tari's 1 in 20) as
+its own roll again, not "Acid: 1d10" on the next spell; "is killed" comes after the blow's HP line; the hover
+and Tab hit chance put the gythka's -4 on its first swing even after a sword in the other hand; the "memory in
+pieces" warning no longer shows when one piece is big enough for the map (Recompiled's new game).
+
 ## Pull request #554 ([merged 2026-12-02](https://github.com/daaki85/darksun-obsidian-edition/pull/554))
 
 Obsidian Edition 2.20.3 ([release notes](release-notes/v2.20.3.md)).
