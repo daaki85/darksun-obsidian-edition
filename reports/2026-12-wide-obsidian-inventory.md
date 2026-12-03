@@ -37,3 +37,11 @@ The captures linked here are from earlier mod playtests. The boards illustrate e
 In the Fire Fields test party I temporarily set current and maximum PSP to zero and opened K’ratchek’s inventory in DOSBox. The native panel printed PSI 0/0 and AC 9. The proposed host row omits the empty PSI field and its separator. The scratch run restored all eight PSP words after the capture. [DOSBox inventory](../playtest/reviews/wide-screens/dosbox-sl-zero-psi.png)
 
 ![Proposed compact row with AC alone](../playtest/reviews/wide-screens/sl-ac-row.png)
+
+### Two other states of the docked parchment
+
+| Shattered Lands, Cermak inspects wooden Chill Arrows | Ravager, Thy’rokh inspects bracers |
+|---|---|
+| ![The INFO parchment lists Cermak under SPELLARCHERS](../playtest/reviews/wide-screens/sl-conditional-item.png) | ![The open item prints the bracers’ name, small image, price and AC bonus](../playtest/reviews/wide-screens/rav-conditional-item.png) |
+
+These details come from the [Chill Arrows INFO capture](../playtest/logs/img/2026-11-18-spellarchers-heading-cermak.png) and [bracers capture](../playtest/logs/img/2026-11-29-ravager-bracers-box.png). The same INFO action can instead produce NO ONE. An enchanted weapon, armor and ammunition each use different rows.
