@@ -1757,10 +1757,18 @@ class DiceLog:
         except Exception as e:
             return True, self._error_once(e)
 
+    _torch_rest_pending = False
     _torch_minute: Optional[int] = None
 
     def _torch_pass(self, loading: bool) -> List[str]:
         clock = self.game.game_time() if self.game is not None else None
+        if loading:
+            self._torch_rest_pending = False
+        if self._torch_rest_pending and clock is not None:
+            lines = self._relight_torches()
+            self._torch_rest_pending = False
+            self._torch_minute = clock // 60 if self.night_tint else None
+            return lines
         if loading or clock is None or not self.night_tint:
             self._torch_minute = None
             return []
@@ -1773,6 +1781,10 @@ class DiceLog:
         result = self._burn_torches(minute - last)
         self._torch_minute = minute
         return result
+
+    def _relight_torches(self) -> List[str]:
+        from . import lightart, torchfuel
+        return torchfuel.relight(self.game, lightart.TORCH)
 
     def _burn_torches(self, minutes: int) -> List[str]:
         from . import lightart, torchfuel
@@ -3499,6 +3511,8 @@ class DiceLog:
                 what = f"{left} PSP left"
             return [f"At rest: {self._name(caster)} casts {name} on {self._name(target)} ({what})"]
         if e.raw == REST_HEAL:
+            # Both helpers emit this in the normal rest recovery pass, even at full HP.
+            self._torch_rest_pending = True
             member, before, con_part, after, most, con = args
             natural = max(1, game.REST_NATURAL + con_part)
             creature = self.game.combatant_creature(member)

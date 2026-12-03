@@ -35,3 +35,22 @@ def burn(gd, picture: int, minutes: int):
         else:
             gd.guest.write(it.items + index * game.ITEM_SIZE + CHARGES, bytes([left]))
     return lines
+
+
+def relight(gd, picture: int):
+    """Refill surviving party torches across the worn, weapon and backpack lists."""
+    def spent():
+        for member in range(game.PARTY_SIZE):
+            for index, item, _ in gd._worn(member):
+                if (0 <= index < ring.ITEM_RECORDS and 0 < item[CHARGES] < MINUTES
+                        and struct.unpack_from("<h", item)[0] == -picture):
+                    yield index
+
+    if next(spent(), None) is None:
+        return []
+    items = ring.held(gd)
+    changed = False
+    for index in spent():
+        gd.guest.write(items.items + index * game.ITEM_SIZE + CHARGES, bytes([MINUTES]))
+        changed = True
+    return ["The party's torches are relit at the fire."] if changed else []

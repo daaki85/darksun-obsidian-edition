@@ -366,6 +366,7 @@ tables above.
 | Eternal Coin | Neck | Pehtucl’s trapped chest in the slave pens | The crate in the deepest mine |
 
 With **Day and night** on, a held torch burns for one hour of game time. Stowing the torch or turning **Day and night** off pauses fuel use. A held torch resumes burning from its remaining fuel when the switch is turned back on.
+After a completed rest, the party relights every surviving torch in its hands and packs. Each gets 60 minutes of fuel. An interrupted rest gives no fuel, and a torch that has burned out is gone. NPC torches do not burn down.
 The lantern square below the waist stays visible with **Day and night** off. Changing the switch leaves equipped items in place. In older saves a lantern worn on the girdle still gives light when lighting is on. If another resource modification occupies the square or prevents the Loader from adding its empty frame, the lantern uses the girdle.
 
 Equipping the hooded lantern leaves the girdle free for a belt. A torch uses a hand and the Eternal Coin uses the neck.

@@ -1691,6 +1691,11 @@ class RavDiceLog(dicelog.DiceLog):
         self.guest.allow(want)
         return True
 
+    def _relight_torches(self) -> List[str]:
+        from . import lightart, ravitems, torchfuel
+        with self._items_writable():
+            return torchfuel.relight(self.game, ravitems.own_object(lightart.TORCH))
+
     def _burn_torches(self, minutes: int) -> List[str]:
         from . import lightart, ravitems, torchfuel
         with self._items_writable():
