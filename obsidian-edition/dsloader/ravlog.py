@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, nighttint, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravspells, ring, rings, \
     gff, shadows, sizes, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
@@ -1713,7 +1713,10 @@ class RavDiceLog(dicelog.DiceLog):
         at = self._rav_night.address(self.guest, self.tsr_hdr)
         if at < 0:
             return
-        with self._writable([(at, nighttint.LIGHT_BYTES), (self.tsr_hdr + FK_VIEW_REDRAW, 2)]):
+        span = nighttint.LIGHT_BYTES
+        if self._rav_night.world_capable:
+            span += 5 + len(nighttint.worldlights.EMPTY)
+        with self._writable([(at, span), (self.tsr_hdr + FK_VIEW_REDRAW, 2)]):
             self._rav_night.update(self.game, self.tsr_hdr, self.night_tint, self._dac_changes(), now)
     _rav_night: Optional[nighttint.NightTint] = None
 
@@ -2645,7 +2648,7 @@ class RavDiceLog(dicelog.DiceLog):
         fight may carry a scroll (defilerscrolls.py, the sequel's names: rav_items). The item moves writable while
         it runs (_items_writable, and every creature's item lists' heads: a defiler's list may be new)."""
         gd = self.game
-        if gd is None or not self.defiler_scrolls:
+        if gd is None or not (self.defiler_scrolls or self.night_tint):
             return []
         creatures = game.table_pointer(self.guest, gd.ds, game.CREATURES_PTR)
         heads = [(creatures + c * game.CREATURE_SIZE + game.CREATURE_ITEM_LISTS[0], 6)
@@ -2653,7 +2656,12 @@ class RavDiceLog(dicelog.DiceLog):
         new_spells = bool(gd.rules & game.RULE_NEW_SPELLS)
         try:
             with self._items_writable(), self._writable(heads):
-                return self._step(lambda: self.defilers.watch(gd, new_spells))
+                out = self._step(lambda: self.defilers.watch(gd, new_spells)) if self.defiler_scrolls else []
+                if self.night_tint:
+                    def head(index):
+                        return self._writable([(creatures + index * game.CREATURE_SIZE + game.CREATURE_ITEM_LISTS[0], 6)])
+                    out += self._step(lambda: npclights.give_loot(gd, True, head))
+                return out
         finally:
             itemgate.release(gd)
 

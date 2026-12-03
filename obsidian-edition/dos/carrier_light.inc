@@ -42,6 +42,68 @@ light_collect:
 .ret:   ret
 %endif
 
+; Only things on the current draw list can shine. Read their picture coordinates
+; each redraw so a moving elemental stays centred between Loader updates.
+world_collect:
+        cmp byte [cs:world_on], 0
+        je .return
+        pusha
+        push es
+        les di, [OBJ_LIST]
+        mov cx, [OBJ_COUNT]
+        movzx si, byte [cs:light_count]
+        imul si, 6
+.loop:  test cx, cx
+        jz .done
+        mov bx, [es:di+6]
+        cmp bx, 320
+        jae .next
+        shl bx, 1
+        mov ax, [cs:world_profiles+bx]
+        test al, al
+        jz .next
+        movzx dx, al
+        mov [cs:light_centres+si+4], dx
+        movzx dx, ah
+        shr bx, 1
+        push bp
+%ifdef RAV_INDEXED_LIGHTS
+        imul bx, 0x25
+        movzx ax, byte [MAP_THINGS+bx+0x13]
+        movsx bp, byte [MAP_THINGS+bx+0x0e]
+%else
+        shl bx, 5
+        movzx ax, byte [MAP_THINGS+bx+0x12]
+        movsx bp, byte [MAP_THINGS+bx+0x0d]
+%endif
+        shr ax, 1
+        add ax, [MAP_THINGS+bx+3]
+        add dx, [MAP_THINGS+bx+5]
+        sub dx, bp
+        pop bp
+        sub ax, [ss:bp+NIGHT_PAGE-4]
+        sub dx, [ss:bp+NIGHT_PAGE-2]
+        cmp ax, -40
+        jl .next
+        cmp ax, 359
+        jg .next
+        cmp dx, -40
+        jl .next
+        cmp dx, 239
+        jg .next
+        mov [cs:light_centres+si], ax
+        mov [cs:light_centres+si+2], dx
+        inc byte [cs:light_count]
+        add si, 6
+        cmp si, 64*6
+        jae .done
+.next:  add di, 8
+        dec cx
+        jmp .loop
+.done:  pop es
+        popa
+.return: ret
+
 ; Prepare one row of palette selectors. Outer bands for every light first,
 ; then middle bands and cores, so a weaker edge cannot cover a bright core.
 ; DX = screen row. Carry clear if no span intersects the clipped row.
@@ -115,11 +177,11 @@ light_row:
         pop es
         popa
         ret
-light_radius db 20,13,6, 29,19,9, 40,28,15
-light_level  db 1,2,3, 1,2,2, 1,4,5
+light_radius db 20,13,6, 29,19,9, 40,28,15, 10,6,2, 14,9,4
+light_level  db 1,2,3, 1,2,2, 1,4,5, 1,1,2, 1,1,2
 light_count db 0
 light_touched db 0
-light_centres times 4*6 db 0
+light_centres times 64*6 db 0
 light_mask times 320 db 0
 
 ; The native moved-figure dirty rectangle includes the old and new figure.
@@ -127,8 +189,11 @@ light_mask times 320 db 0
 %macro LIGHT_DIRTY_RECT 4
         cmp byte [cs:night_on], 0
         je %%done
+        cmp byte [cs:world_on], 0
+        jne %%expand
         cmp dword [cs:light_equipment], 0
         je %%done
+%%expand:
         sub word [bp + %1], 40
         jns %%left
         mov word [bp + %1], 0

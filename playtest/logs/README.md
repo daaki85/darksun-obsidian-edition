@@ -455,5 +455,7 @@ schedules and diffs a log made or used.
 | [2026-11-30](2026-11-30-night-tint.md) | Day and night on the map (#497), SL, then Wake of the Ravager: midnight in the pens blue with flames, glints, the menu button, the pointer and the menu box untouched, walking and scrolling clean; `nightprobe.py`, and `hostbase.py` for a game whose BIOS date is gone |
 | [2026-12-02](2026-12-02-carried-lights.md) | Both light purchases, both Eternal Coin treasures and torch burnout in both games, plus Ravager’s Effects and cleric sphere text |
 | [2026-12-02](2026-12-02-light-slot.md) | Inventory lantern square in both games, original and enlarged captures. |
-| [2026-12-03](2026-12-03-helper-memory.md) | Helper memory in the slave pens, fountain fight, Kalzith’s shop and Tyr |
 | [2026-12-03](2026-12-03-light-radii.md) | Reversed light radii and map fixtures at midnight in both games |
+| [2026-12-03](2026-12-03-helper-memory.md) | Helper memory in the slave pens, fountain fight, Kalzith’s shop and Tyr |
+| [2026-12-03](2026-12-03-npc-lights.md) | Individual guard and templar torch pools in the slave pens and Tyr |
+| [2026-12-03](2026-12-03-forty-npc-lights.md) | Forty additional NPC lights and the busiest real areas |

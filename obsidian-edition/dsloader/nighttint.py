@@ -20,7 +20,7 @@ import functools
 import struct
 from typing import Callable, Dict, FrozenSet, Optional, Tuple
 
-from . import game, lightart, lightslot, rings, shadows, stealth, torchfuel
+from . import game, lightart, lightslot, rings, shadows, stealth, torchfuel, worldlights, npclights
 
 TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
 TSR_TAIL_SEG = 1834  # (the tail's segment)
@@ -155,6 +155,9 @@ class NightTint:
         self.floor_map, self.outdoors, self.indoor_tiles = floor_map, outdoors, indoor_tiles
         self.buildings = buildings or {}
         self.picture_offset = picture_offset
+        self.world_capable = False
+        self._world = None
+        self._world_region = None
         self._extended = False
         self._carriers = None
         self._poll_equipment_at = 0.0
@@ -178,12 +181,12 @@ class NightTint:
         rgb = light(seconds + START)
         return None if plain(rgb) else rgb
 
-    def under_sky(self, gd) -> bool:
+    def under_sky(self, gd, square=None) -> bool:
         """The party's leader stands under the open sky: an open map, or open ground on a map with roofed floors
         (the floor under the leader not one of INDOOR_TILES', read from the region's map: FLOOR_MAP)."""
         region = gd.region()
         if region in self.buildings:
-            x, y = gd.leader_square()
+            x, y = gd.leader_square() if square is None else square
             if any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in self.buildings[region]):
                 return False
         outdoors = stealth.OUTDOORS if self.outdoors is None else self.outdoors
@@ -197,7 +200,7 @@ class NightTint:
         tiles = self._maps[region]
         if tiles is None:  # (no map to go by: the region's open ground)
             return True
-        x, y = gd.leader_square()
+        x, y = gd.leader_square() if square is None else square
         if not (0 <= x < stealth.MAP_WIDTH and 0 <= y < stealth.MAP_HEIGHT):
             return True
         return tiles[y * stealth.MAP_WIDTH + x] not in floors
@@ -211,16 +214,30 @@ class NightTint:
         at = self._night_on(guest, tsr_hdr)
         if at < 0:
             return
+        world = worldlights.EMPTY
         equipped = bytes(4)
-        if rgb and self._extended:
+        if seconds is not None and self._extended:
             hour = ((seconds + START) % DAY) // 3600
-            if hour >= 18 or hour < 6:
-                if self._carriers is None or now >= self._poll_equipment_at:
-                    equipped = carriers(gd, self.picture_offset)
+            night = hour >= 18 or hour < 6
+            rv = bool(self.picture_offset)
+            npc_areas = npclights.RAV if rv else npclights.SL
+            indoor_npcs = not night and self.world_capable and gd.region() in npc_areas
+            if (night and rgb) or indoor_npcs:
+                scene = (gd.region(), night) if self.world_capable else None
+                if self._carriers is None or now >= self._poll_equipment_at or scene != self._world_region:
+                    if night:
+                        equipped = carriers(gd, self.picture_offset)
+                    if self.world_capable:
+                        sky = (lambda square: self.under_sky(gd, square)) if indoor_npcs else None
+                        world = worldlights.profiles(gd, rv, daytime_sky=sky)
+                        self._world_region = scene
                     self._poll_equipment_at = now + 0.25
                 else:
                     equipped = self._carriers
-        lit = any(equipped)
+                    world = self._world or worldlights.EMPTY
+                if indoor_npcs and world != worldlights.EMPTY and rgb is None:
+                    rgb = (1., 1., 1.)
+        lit = any(equipped) or world != worldlights.EMPTY
         want = (rgb, palettes if rgb is not None else None, lit)
         changed = False
         if want != self._written:
@@ -235,7 +252,7 @@ class NightTint:
                 for i in self.keep:
                     palette[3*i:3*i+3] = bytes(3)
                 palette = bytes(palette)
-                table = night_table(palette, rgb, self.keep)
+                table = bytes(range(256)) if rgb == (1., 1., 1.) else night_table(palette, rgb, self.keep)
                 if lit:
                     table += light_tables(palette, rgb, self.keep)
             if table != self._table or self._written is None:
@@ -248,6 +265,14 @@ class NightTint:
         if self._extended and equipped != self._carriers:
             guest.write(at + LIGHT_BYTES - 4, equipped)
             self._carriers = equipped
+            changed = True
+        if self.world_capable and world != self._world:
+            dest = at + LIGHT_BYTES + 4
+            guest.write(dest, bytes(1))
+            if world != worldlights.EMPTY:
+                guest.write(dest + 1, world)
+                guest.write(dest, bytes([1]))
+            self._world = world
             changed = True
         if changed:
             if rgb is not None:
@@ -268,6 +293,7 @@ class NightTint:
             at = base + struct.unpack("<H", guest.read(tsr_hdr + self.night_off, 2))[0]
             try:
                 self._extended = guest.read(at - 10, 10) == b"LIGHTNIGHT"
+                self.world_capable = self._extended and guest.read(at + LIGHT_BYTES, 4) == b"WLD1"
                 self._at = at if guest.read(at - len(MARK), len(MARK)) == MARK else -1
             except Exception:  # (an address past the guest's memory: not this helper's)
                 self._at = -1

@@ -11,10 +11,10 @@ import shutil
 import struct
 import sys
 import unittest
+from itertools import permutations
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
-from itertools import permutations
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TESTS)
@@ -151,6 +151,29 @@ class NightPassTests(unittest.TestCase):
         expected[start:end] = before[start:end].translate(table())
         self.run_site(s, 4)
         self.assertEqual(s.screen()[20 * 320:21 * 320], bytes(expected[20 * 320:21 * 320]))
+
+    def test_fixture_uses_its_flame_and_requires_a_draw_entry(self):
+        s = self.scene()
+        thing = 48
+        base, size, width, objects, count = ((0x67bb, 37, 0x13, 0x67b7, 0x264e) if self.ASM
+                                             else (0x6694, 32, 0x12, 0x6690, 0x1f72))
+        s.ds(base + thing * size + 3, struct.pack("<HH", 1035, 527))
+        s.ds(base + thing * size + width, bytes([10]))
+        s.ds(objects, struct.pack("<HH", 0, 0x5000))
+        s.ds(count, struct.pack("<H", 1))
+        s.mu.mem_write(0x50000, struct.pack("<HHBBH", 1037, 554, 0, 0, thing))
+        profiles = bytearray(nighttint.worldlights.EMPTY)
+        profiles[2*thing:2*thing+2] = bytes([4, 3])
+        put_tail(s, "world_profiles", bytes(profiles), self.ASM)
+        put_tail(s, "world_on", bytes([1]), self.ASM)
+        put_tail(s, "light_tables", b"".join(bytes([v])*256 for v in range(1, 6)), self.ASM)
+        self.run_site(s, 4)
+        self.assertEqual(s.screen()[30*320+40], 2)
+        s.fill()
+        before = s.screen()
+        s.ds(count, bytes(2))
+        self.run_site(s, 4)
+        self.assertEqual(s.screen()[30*320+40], table()[before[30*320+40]])
 
     def test_carrier_light_in_a_clipped_page(self):
         s = self.scene()

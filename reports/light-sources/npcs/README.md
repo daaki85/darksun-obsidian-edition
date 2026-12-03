@@ -19,11 +19,11 @@ Every approved lit placement uses a drawn source, whether the NPC is hostile, fr
 
 When an approved NPC fights against the party, the Loader stages one matching light in its pack for the native death drop, following the defiler-scroll rule. The game decides hostility during the fight. A party member can loot and use the recovered item. A dropped torch starts with 60 game minutes. NPC ownership consumes no fuel.
 
-## Additional placements for Daaki’s approval
+## Forty additional approved placements
 
-Only the eight above are enabled. The tables below give the original figure, region entity number and starting square. A torch marks a lookout or patrol assignment. A lantern suits a stationary post, tools or reading. These are proposed duties. In particular, Gedron’s two villagers and Humbleton’s two traders would take a village-watch shift. Their existing names and movement scripts stay the same.
+All forty below are enabled alongside the first eight. The tables below give the original figure, region entity number and starting square. A torch marks a lookout or patrol assignment. A lantern suits a stationary post, tools or reading. These are the approved light assignments. In particular, Gedron’s two villagers and Humbleton’s two traders would take a village-watch shift. Their existing names and movement scripts stay the same.
 
-Pehtucl is the templar in the Draj slave pens. His quarters and the other pens guards share the same four-person allowance. Urik has no playable city or gate in the two region inventories. The Urik expedition in Ravager’s Crypt is already dead. The two living Draxans proposed for the Crypt are separate placements.
+Pehtucl is the templar by the trapped chest in the Draj slave pens (placement 369, object 37). He carries the lantern. The other templar at placement 115 carries a torch. Both count toward the four lit NPCs in the pens. Urik has no playable city or gate in the two region inventories. The Urik expedition in Ravager’s Crypt is already dead. The two living Draxans in the trial for the Crypt are separate placements.
 
 ### Shattered Lands
 
@@ -34,8 +34,8 @@ Pehtucl is the templar in the Draj slave pens. His quarters and the other pens g
 | Teaquetzl (0B) | ![Lt. Kwerin](ds1-113.png) | Lt. Kwerin (113 / 559) | 105 at (59, 23) | lantern | Drawn only while friendly or neutral |
 | Teaquetzl (0B) | ![Guard](ds1-197.png) | Guard (197 / 424) | 384 at (51, 90) | torch | Drawn only while friendly or neutral |
 | Teaquetzl (0B) | ![Guard](ds1-115.png) | Guard (115 / 424) | 390 at (56, 92) | torch | Drawn only while friendly or neutral |
-| Draj slave pens and Pehtucl’s quarters (29) | ![Guard](ds1-293.png) | Guard (293 / 1781) | 110 at (90, 28) | torch | Torch on hostile defeat |
-| Draj slave pens and Pehtucl’s quarters (29) | ![Templar](ds1-37.png) | Templar (37 / 980) | 369 at (8, 88) | lantern | Lantern on hostile defeat |
+| Draj slave pens (29) | ![Guard](ds1-293.png) | Guard (293 / 1781) | 110 at (90, 28) | torch | Torch on hostile defeat |
+| Draj slave pens (29) | ![Templar](ds1-37.png) | Pehtucl, Templar (37 / 980) | 369 at (8, 88) | lantern | Lantern on hostile defeat |
 | Cedrilte (1F) | ![Villager](ds1-73.png) | Villager (73 / 424) | 198 at (111, 53) | lantern | Drawn only while friendly or neutral |
 | Cedrilte (1F) | ![Castle Guard](ds1-55.png) | Castle Guard (55 / 246) | 267 at (102, 73) | torch | Torch on hostile defeat |
 | Arant’s camp (04) | ![Arant's Guard](ds1-82.png) | Arant's Guard (82 / 246) | 140 at (90, 29) | torch | Drawn only while friendly or neutral |
@@ -81,11 +81,11 @@ The loot column reflects each creature’s initial side. Scripted hostility can 
 
 These are upper bounds for the named areas. Each row includes all four party lights and every placed fixture or fire elemental with a trial profile, even when the fixtures are on opposite sides of the map or currently cold. Movement can change which sources share a view. The renderer keeps only visible centres, up to 64. The local peak counts starting coordinates inside the busiest 400×280 map-pixel rectangle (the 320×200 view plus the renderer’s 40-pixel border), with four party lights added. Actors can move and the sprite anchor can shift the edge of a pool. The last column shows how much of its 384-byte buffer those records would occupy simultaneously.
 
-| Game and area | Fixtures | Elementals | NPCs approved + proposed | Local peak | Area ceiling including party | Bytes at ceiling |
+| Game and area | Fixtures | Elementals | NPCs, first eight + additional forty | Local peak | Area ceiling including party | Bytes at ceiling |
 |---|---:|---:|---:|---:|---:|---:|
 | SL, Gedron (03) | 15 | 0 | 0 + 2 | 8 | 21 | 126 |
 | SL, Teaquetzl (0B) | 11 | 0 | 0 + 3 | 7 | 18 | 108 |
-| SL, Draj slave pens and Pehtucl’s quarters (29) | 19 | 0 | 2 + 2 | 10 | 27 | 162 |
+| SL, Draj slave pens (29) | 19 | 0 | 2 + 2 | 10 | 27 | 162 |
 | SL, Cedrilte (1F) | 5 | 0 | 0 + 2 | 6 | 11 | 66 |
 | SL, Arant’s camp (04) | 5 | 0 | 0 + 2 | 9 | 11 | 66 |
 | SL, Wagon train (08) | 0 | 0 | 0 + 2 | 6 | 6 | 36 |
@@ -104,9 +104,11 @@ These are upper bounds for the named areas. Each row includes all four party lig
 | Ravager, Yuan-ti tunnels (37) | 0 | 0 | 0 + 2 | 6 | 6 | 36 |
 | Ravager, Crypt expedition (43) | 14 | 0 | 0 + 2 | 9 | 20 | 120 |
 
-The Loader supplies two bytes per map thing in the world trial’s 640-byte table. Each visible NPC takes one six-byte centre in the existing buffer. The additional conventional, upper and helper-segment memory attributable to these eight and the proposed placements is **0 bytes in DOSBox and Recompiled**. A hostile drop consumes one existing game item record. The trial retains the memory pass’s segment margins of 1,072 bytes in SL and 1,568 in Ravager. [Memory budget](../../memory-pass-2026-12-03.md)
+The Loader supplies two bytes per map thing in the world trial’s 640-byte table. Each visible NPC takes one six-byte centre in the existing buffer. The additional conventional, upper and helper-segment memory attributable to all 48 approved placements is **0 bytes in DOSBox and Recompiled**. A hostile drop consumes one existing game item record. The trial retains the memory pass’s segment margins of 1,072 bytes in SL and 1,568 in Ravager. [Memory budget](../../memory-pass-2026-12-03.md)
 
-The crowd benchmark timed 15 requested redraws per block in off/on/on/off order with four party lanterns visible. The values below are averages of the two block medians. The added sources included native fixtures and torch or lantern profiles on visible actors used as a crowd fixture. They measure the renderer used by this proposal. Individual proposed towns have not been timed.
+[Midnight photographs and redraw timings from the busiest approved areas](../../../playtest/logs/2026-12-03-forty-npc-lights.md)
+
+The earlier crowd benchmark timed 15 requested redraws per block in off/on/on/off order with four party lanterns visible. The values below are averages of the two block medians. The added sources included native fixtures and torch or lantern profiles on visible actors used as a crowd fixture. They measure the renderer used by this proposal. The results below are the earlier crowd-fixture measurements.
 
 | Runtime and crowd | Centres before → after | Redraw before → after |
 |---|---:|---:|

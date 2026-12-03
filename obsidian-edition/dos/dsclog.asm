@@ -28397,6 +28397,9 @@ night_on   db 0                         ; (the Loader's, +1901: 1 while the map 
 night_tab  times 256 db 0               ; (... each colour's in the hour's light)
 light_tables times 5*256 db 0
 light_equipment dd 0
+world_mark db 'WLD1'
+world_on db 0
+world_profiles times 320*2 db 0
 n_x0       dw 0                         ; (NIGHT_FAR's: the part's first and last pixel on the screen,
 n_x1       dw 0                         ;   its first byte in a row of the plane in hand and the bytes,
 n_b0       dw 0                         ;   its first row, the rows, and the VGA's registers
@@ -28776,6 +28779,7 @@ night_far:
         mov ax, 0x0005
         out dx, ax
         call light_collect
+        call world_collect
         mov es, [gs:v_seg]
         push cs
         pop ds

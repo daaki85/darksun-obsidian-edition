@@ -73,11 +73,3 @@ For Shattered Lands, the maximum estimates for Loader-built world lights and dra
 In Recompiled the helper and tail are loaded from B000h above conventional memory. Growing them can move overlays into conventional memory. The Recompiled column runs the builder’s low_modules selection against the combined helper layouts, rounding segment and tail growth separately to paragraphs. It counts the extra space reserved below video memory and assumes the same Loader settings and no separate guest allocations. Loader-built world lights plus drawn NPC lights together cost **816–1,072 bytes** in Shattered Lands and **592–896 bytes** in Ravager. The radius swap leaves both helper lengths and both overlay placements unchanged. The estimates use the fire-elemental area counts as the drawn-only capacity. Recount the chosen NPC placements alongside the elementals before fixing the buffer capacity.
 
 Use the Loader-built active-area list. The [NPC trial list](light-sources/npcs/README.md) proposes drawn sources for all approved lit placements and a Loader-created drop when the party defeats an eligible hostile NPC.
-
-The combined Recompiled Shattered Lands build passed the fountain ambush,
-the overhead map and the Curse picture at a guest ceiling of 567,920 B.
-It had 5,456 B free during combat and 4,432 B at the cast. At 567,904 B the
-game refused to start.
-Use the regular pens map’s 62,848 B free as the regression baseline. The
-cap experiment and the Ravager replay checks are in the
-[playtest log](../playtest/logs/2026-12-03-helper-memory.md#recompiled-conventional-memory-cutoff).

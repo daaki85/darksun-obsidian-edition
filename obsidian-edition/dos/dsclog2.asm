@@ -126,6 +126,9 @@ night_on   db 0                         ; (the Loader's, +2138: 1 while the map 
 night_tab  times 256 db 0               ; (... each colour's in the hour's light)
 light_tables times 5*256 db 0
 light_equipment dd 0
+world_mark db 'WLD1'
+world_on db 0
+world_profiles times 320*2 db 0
 NAMES_ROOM  equ 162                 ; (ITEM_NAMES: SITE_NAME's)
 NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as DSCLOG's EXTRA_NAMES)
 item_names times NAMES_ROOM * NAME_KEPT db 0    ; (first in the tail, zeros in the file though buffers, with
@@ -11090,6 +11093,7 @@ night_draw:
         mov ax, 0x0005
         out dx, ax
         call rav_light_collect
+        call world_collect
         call prepare_stamp
         mov es, [gs:v_seg]
         push cs                         ; (DS the tail: NIGHT_TAB for XLATB)
@@ -11136,6 +11140,8 @@ night_draw:
         je .ordinary
         cmp byte [light_count], 1
         jne .overlap
+        cmp word [light_centres+4], 3
+        ja .overlap
         call light_single_row
         jc .rowend
         jmp .ordinary
@@ -11217,21 +11223,30 @@ n_vga      times 8 db 0
 light_dirty:
         cmp byte [cs:night_on], 0
         je .done
+        cmp byte [cs:world_on], 0
+        jne .active
         cmp dword [cs:light_equipment], 0
         je .done
         ; The native loop at 284D7h advanced ES:SI by ten bytes per moved
         ; sprite. Its saved record is the old world rectangle and thing ID.
         ; Extend that carrier's damage, leaving unrelated actors' bounds alone.
-        push es
+.active: push es
         les si, [bp-4]
         mov cx, [bp+0x0C]
 .scan:  jcxz .out
         sub si, 10
         mov bx, [es:si+8]
         cmp bx, 3
-        ja .next
+        jbe .party
+        cmp bx, 320
+        jae .next
+        shl bx, 1
+        movzx ax, byte [cs:world_profiles+bx]
+        shr bx, 1
+        jmp .source
+.party:
         movzx ax, byte [cs:light_equipment+bx]
-        test ax, ax
+.source: test ax, ax
         jz .next
         push cx
         push si

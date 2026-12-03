@@ -45,7 +45,7 @@ rav_light_collect:
 STAMP_STRIDE equ 93
 PALETTE_HI equ (night_tab-tail_start) >> 8
 stamp_kind db 0
-light_outer_radius db 20,29,40
+light_outer_radius db 20,29,40,10,14
 stamp_patterns dw torch_edges,lantern_edges,coin_edges
 stamp_levels db 0,1,2,3,2,1,0, 0,1,2,2,2,1,0, 0,1,4,5,4,1,0
 section tailz
@@ -58,6 +58,8 @@ prepare_stamp:
         cmp byte [cs:light_count], 1
         jne .ret
         mov bx, [cs:light_centres+4]
+        cmp bx, 3
+        ja .ret
         cmp bl, [cs:stamp_kind]
         je .ret
         mov [cs:stamp_kind], bl
