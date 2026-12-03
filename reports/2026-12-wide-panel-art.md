@@ -27,3 +27,5 @@ The previous smooth and plain-pixel comparisons are historical layout studies. T
 ## Conversation playtest
 
 At 1920×1080 and 2560×1440 the lower slab repeats its face at native texel size. The ten Tyr runs each began before opening the conversation. For each of the five choices the physical mouse click and matching number key produced the same next speech. [Actual 2560×1440 frame](../playtest/reviews/wide-screens/conversation-2560.png) · [All ten responses](../playtest/reviews/wide-screens/uhubito-five-choices.png)
+
+The Shattered Lands merchant conversation also opened on the modded build. Selecting a reply advanced the dialogue and the merchant opened the guest shop. [SL conversation during the sale route](../playtest/reviews/wide-screens/sl-conversation-live.png)
