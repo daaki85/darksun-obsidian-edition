@@ -59,18 +59,16 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-**Dev (#570, draft)**
+**New in both games**
 
-- Move the dust puff renderer and row buffer into both helpers’ tails.
-- Move Shattered Lands’ dust table builder and its private tables into the tail.
-- Move Ravager’s item charge formatter and its text into the tail.
+- The Day and night option follows the clock outdoors. Roofed rooms and caves take a warm tint from 18:00 to 06:00. The leader’s square sets the lighting for the view.
+- Each party member can light the map while walking or fighting. A torch in hand reaches 20 pixels, a hooded lantern 29, and the Eternal Coin at the neck casts cold blue-white light across 40. The new lantern square leaves the girdle free.
+- Torches burn for 60 game minutes while held with lighting on. A completed rest refills surviving party torches in hands and packs.
+- Flames, hot coals, candles, fire elementals and 48 individual NPCs cast local pools. NPC torches keep their fuel. A defeated hostile light bearer can drop a usable torch or lantern.
 
-**Lantern inventory square (#556, draft).** In both games a hooded lantern fits in its own square below the waist, leaving the girdle free. Torches use a hand and the Eternal Coin stays at the neck.
+**Dev**
 
-**New**
-
-Both games can follow the clock outdoors and dim rooms and caves at night. An equipped
-torch, lantern or Eternal Coin lights the ground around its carrier. At native resolution the Eternal Coin reaches 40 pixels, the hooded lantern 29 and a fueled torch 20. A member wearing more than one uses the widest pool.
+- Moved the dust renderer and its row buffer into both helpers’ tails, along with the Shattered Lands dust tables and Ravager’s item-charge formatter. The final helpers retain 1,072 and 1,568 bytes beyond their reserved segment margins respectively.
 
 ## Pull request #522
 

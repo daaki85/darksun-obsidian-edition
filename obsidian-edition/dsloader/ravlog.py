@@ -2648,7 +2648,7 @@ class RavDiceLog(dicelog.DiceLog):
         fight may carry a scroll (defilerscrolls.py, the sequel's names: rav_items). The item moves writable while
         it runs (_items_writable, and every creature's item lists' heads: a defiler's list may be new)."""
         gd = self.game
-        if gd is None or not (self.defiler_scrolls or self.night_tint):
+        if gd is None or not (self.defiler_scrolls or self.night_tint or gd.staged_npc_lights):
             return []
         creatures = game.table_pointer(self.guest, gd.ds, game.CREATURES_PTR)
         heads = [(creatures + c * game.CREATURE_SIZE + game.CREATURE_ITEM_LISTS[0], 6)
@@ -2657,10 +2657,10 @@ class RavDiceLog(dicelog.DiceLog):
         try:
             with self._items_writable(), self._writable(heads):
                 out = self._step(lambda: self.defilers.watch(gd, new_spells)) if self.defiler_scrolls else []
-                if self.night_tint:
+                if self.night_tint or gd.staged_npc_lights:
                     def head(index):
                         return self._writable([(creatures + index * game.CREATURE_SIZE + game.CREATURE_ITEM_LISTS[0], 6)])
-                    out += self._step(lambda: npclights.give_loot(gd, True, head))
+                    out += self._step(lambda: npclights.give_loot(gd, True, head, enabled=self.night_tint))
                 return out
         finally:
             itemgate.release(gd)

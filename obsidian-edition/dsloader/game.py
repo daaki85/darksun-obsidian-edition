@@ -1333,6 +1333,7 @@ class GameData:
     psionic_first = PSIONIC_FIRST  # (the first psionic power's spell number: the sequel's view has its own)
 
     def __init__(self, guest: GuestMemory, ds: int, rules: Optional[int] = None):
+        self.staged_npc_lights = {}
         self.guest = guest
         self.ds = ds
         self.load_seg = ds - DGROUP

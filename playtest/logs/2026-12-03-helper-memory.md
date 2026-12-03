@@ -92,3 +92,44 @@ a sample.
 The DOSBox-X slave-pens run showed why the build check should read
 `PUFF_DRAW_FAR` itself. Its fixed-length read from the resident stub
 reached live dust state that had already changed after loading the save.
+
+## Recompiled conventional-memory cutoff
+
+Tested the combined memory and radius helpers (`12ebb987` and `c6fabe05`).
+For Shattered Lands, copied a built `ds1o/image.bin` and lowered the
+conventional-memory ceiling by changing the little-endian word at offset
+`16 * psp_seg + 2`, where `psp_seg` comes from `layout.json`. The helper,
+overlays and game files stayed the same. Loaded `fountain-user`, dismissed
+the ambush dialogue, and took the measurements with `memaudit.py`. “Free”
+is the free DOS MCB, which was also the largest free conventional block.
+
+| Guest conventional ceiling | Result | Free during ambush | Free with overhead map up |
+|---:|---|---:|---:|
+| 592,544 B | Fountain ambush, overhead map and return | 30,080 B | 113,024 B |
+| 567,968 B | Fountain ambush, overhead map and return | 5,504 B | 88,448 B |
+| 567,920 B | Fountain ambush, overhead map and return, Curse animation | 5,456 B | 88,400 B |
+| 567,904 B | Startup refused, reporting another 16 B needed | — | — |
+
+The lowest verified ceiling was **567,920 B**, one 16-byte paragraph
+above the failed run. The game stayed in active combat with 29 living
+opponents listed by `foepos.py`. After opening and closing the overhead
+map, advanced to Ester, opened USE, and cast Curse at the Templar.
+The frame sequence shows the purple spell picture. The free DOS block
+sampled at the cast was **4,432 B**. The visible opponents were held
+using the playtest kit during turn setup. The fixture was disposable.
+
+The 567,920 B ceiling is specific to this image and fixture. The
+**62,848 B** free with the regular pens map open remains the baseline
+for evaluating future Recompiled regressions. The overhead map releases
+most of the ordinary map’s allocations while it is displayed.
+
+## Ravager startup replay
+
+The same widened roster, input timings, test clock and combined helper
+reached the Tyr reference at 71 seconds with a freshly unpacked CD and
+67 seconds with the CD reused. Each matched within 0.03% of pixels. The
+host does CD extraction before it starts timing the replay. The observed
+difference does not isolate the cause of the first run’s slowdown.
+The CI case now checks the Tyr reference at the end of 105 seconds and
+keeps its menu and cinematic checks. The local combined Recompiled
+`mod-recall` and `wotr-mod-start` cases both passed.

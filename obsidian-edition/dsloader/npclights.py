@@ -92,11 +92,41 @@ def _template(path, modified, obj):
     return None
 
 
-def give_loot(gd, ravager, writable_head=None):
+def _recover_lights(gd, area, foes):
+    for identity, (item, picture) in list(gd.staged_npc_lights.items()):
+        region, thing, owner = identity
+        if region != area:
+            continue
+        if thing in foes and gd.combatant_creature(thing) == owner:
+            continue
+        items = ring.held(gd)
+        if gd.region() != area:
+            return
+        current = gd.combatant_creature(thing)
+        if current == owner and gd.in_combat() and thing in rings.enemies(gd):
+            continue
+        # Only unlink the exact staged record while it still belongs to the
+        # original, living creature. Native death moves it to a loot pile.
+        record = gd.creature(owner)
+        alive = (len(record) >= game.CREATURE_SIZE and struct.unpack_from("<h", record)[0] > 0
+                 and record[game.CREATURE_STATUS] != rings.STATUS_DEAD)
+        if alive and current == owner and any(
+                i == item and struct.unpack_from("<h", data)[0] == -picture
+                for i, data, _ in gd._worn(owner)):
+            if not ring.unlink(gd, items, item, "unstage surviving NPC's light", empty=True):
+                continue
+        del gd.staged_npc_lights[identity]
+
+
+def give_loot(gd, ravager, writable_head=None, *, enabled=True):
     """Stage a hostile combatant's drop while alive, as the native death pass empties its pack."""
     area = gd.region()
     rules = (RAV if ravager else SL).get(area)
-    if not rules or not gd.in_combat():
+    if not rules and not gd.staged_npc_lights:
+        return []
+    foes = rings.enemies(gd) if gd.in_combat() else []
+    _recover_lights(gd, area, foes)
+    if not enabled or not rules or not foes:
         return []
     from . import launch, shopstock
     base = gd.ds * 16 + targeting.MAP_THINGS
@@ -107,7 +137,6 @@ def give_loot(gd, ravager, writable_head=None):
                   if (kind := source(table, thing * size, rules, ravager))]
     if not candidates:
         return []
-    foes = rings.enemies(gd)
     for thing, kind in candidates:
         if thing not in foes:
             continue
@@ -116,7 +145,7 @@ def give_loot(gd, ravager, writable_head=None):
         obj = lightart.TORCH if kind == 1 else lightart.LANTERN
         if ravager:
             obj = ravitems.own_object(obj)
-        if index is None or obj in shopstock.held_pictures(gd, index):
+        if index is None or (area, thing, index) in gd.staged_npc_lights or obj in shopstock.held_pictures(gd, index):
             continue
         path = Path(launch.DOS_DIR, "OBJEX2.GFF" if ravager else "SEGOBJEX.GFF")
         if not path.is_file():
@@ -134,5 +163,7 @@ def give_loot(gd, ravager, writable_head=None):
                 and source(gd.guest.read(addr, size), 0, rules, ravager) == kind
                 and obj not in shopstock.held_pictures(gd, index)):
             with writable_head(index) if writable_head else nullcontext():
-                npcitems.add_to(gd, index, bytes(item))
+                entry = ring.Items(gd).word(ring.FREE_ITEMS)
+                if npcitems.add_to(gd, index, bytes(item)):
+                    gd.staged_npc_lights[area, thing, index] = entry, obj
     return []

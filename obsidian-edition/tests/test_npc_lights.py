@@ -38,6 +38,7 @@ class PlacementTests(unittest.TestCase):
 
     def check_placement(self, rv, area, entity, obj, kind):
         gd = Mock()
+        gd.staged_npc_lights = {}
         gd.ds = 0
         gd.region.return_value = area
         size = targeting.MAP_THING_SIZE
@@ -64,7 +65,8 @@ class PlacementTests(unittest.TestCase):
                 patch.object(npclights.rings, 'enemies', return_value=[]) as enemies, \
                 patch.object(npclights, '_template', return_value=bytes(game.ITEM_SIZE)), \
                 patch('dsloader.shopstock.held_pictures', return_value=set()) as inventory, \
-                patch.object(npclights.itemgate, 'hold'), patch.object(npclights.npcitems, 'add_to') as add:
+                patch.object(npclights.ring, 'Items') as items, patch.object(npclights.itemgate, 'hold'), patch.object(npclights.npcitems, 'add_to') as add:
+            items.return_value.word.return_value = 80
             Path(folder, 'OBJEX2.GFF' if rv else 'SEGOBJEX.GFF').touch()
             gd.in_combat.return_value = True
             npclights.give_loot(gd, rv)
@@ -77,3 +79,24 @@ class PlacementTests(unittest.TestCase):
             inventory.return_value = {npclights.ravitems.own_object(o) if rv else o for o in (2750, 2752)}
             npclights.give_loot(gd, rv)
             add.assert_called_once()
+            # Keep a pre-existing matching light. Only the record allocated by this
+            # pass may be withdrawn when the native side or fight flag changes.
+            picture = add.call_args.args[2]
+            staged = bytearray(picture)
+            obj = npclights.lightart.TORCH if kind == 1 else npclights.lightart.LANTERN
+            struct.pack_into('<h', staged, 0, -(npclights.ravitems.own_object(obj) if rv else obj))
+            gd._worn.return_value = [(42, staged, b''), (80, staged, b'')]
+            with patch.object(npclights.ring, 'held'), patch.object(npclights.ring, 'unlink') as unlink:
+                enemies.return_value = []
+                npclights.give_loot(gd, rv)
+                self.assertEqual(unlink.call_args.args[2], 80)
+                self.assertFalse(gd.staged_npc_lights)
+                enemies.return_value = [17]
+                npclights.give_loot(gd, rv)
+                add.assert_called_once()
+                inventory.return_value = set()
+                npclights.give_loot(gd, rv)
+                gd.in_combat.return_value = False
+                npclights.give_loot(gd, rv, enabled=False)
+                self.assertEqual(unlink.call_count, 2)
+                self.assertFalse(gd.staged_npc_lights)

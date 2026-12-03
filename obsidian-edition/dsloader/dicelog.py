@@ -1884,8 +1884,8 @@ class DiceLog:
         new_spells = bool(self.rules & game.RULE_NEW_SPELLS)
         try:
             out += self._step(lambda: self.buyback.watch(self.game, self.tsr_hdr))  # (a magical item sold: into its merchant's pack)
-            if self.night_tint:
-                out += self._step(lambda: npclights.give_loot(self.game, False))
+            if self.night_tint or self.game.staged_npc_lights:
+                out += self._step(lambda: npclights.give_loot(self.game, False, enabled=self.night_tint))
             if self.defiler_scrolls:  # (a defiler in a fight may carry a scroll: defilerscrolls.py)
                 out += self._step(lambda: self.defilers.watch(self.game, new_spells))
             # (the champions' gear to where it is worn and held: champions.py)

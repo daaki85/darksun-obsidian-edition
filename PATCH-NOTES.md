@@ -131,6 +131,14 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 
 ## World
 
+**Day and night in both games**
+
+- Watch an open street warm at dusk and turn blue at midnight. Inside a building, the view takes the room’s warm night colours.
+- Wear a hooded lantern below the waist and keep your belt. Each party member can carry a light. The Eternal Coin shines farthest, followed by the lantern and then the torch.
+- Watch flames, fire elementals and local light bearers illuminate the map. A defeated enemy can leave a light to take.
+- Rest at the fire to refill the torches still in your hands and packs.
+
+
 - **[New]** **Kalzith**, a defiler slave who scribes spell scrolls by night, with a face of his own ([Kalzith](https://daaki85.github.io/darksun-obsidian-edition/features.html#kalzith)).
 - **[New]** More of **Semyon**'s story, and Thornwall on the slave pens' weapon rack once he has told it ([Semyon](https://daaki85.github.io/darksun-obsidian-edition/features.html#semyon)).
 - **[New]** **Pehtucl's chest**, locked and trapped, holds a Cloak of Protection +1.

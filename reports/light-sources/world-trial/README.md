@@ -4,6 +4,10 @@
 
 DOSBox, with the Loader clock set to midnight. Each pair shows the same spot with world lights switched off (left) and on (right). The camp has a single exposure. The camera was positioned for the captures. The games ran at 320×200. On the staged slave-pens screens the source being compared is close to the horizontal centre, above the dice panel. For pictures 255, 260, 206, 208, 790 and 882 the test script gave a spawnable prop the original scenery graphic. This allowed each picture and its native light profile to be viewed in the same area. The wall torch 140, raised bowls and Ravager scenery were captured at their map placements.
 
+![Original fire elemental in Shattered Lands region 1B at midnight, with its pool suppressed and restored](sl-elemental-1b.png)
+
+Shattered Lands, region 1B at fixture midnight. A scripted region entrance loaded the original actors. The fire elemental in the middle is picture 1077, live thing 38 at camera (136, 56). Suppressing just its pool took the native draw list from four centres to three. Restoring it added the warm centre at (160, 103). The three neighbouring pools stay on in both pictures.
+
 ![Shattered Lands, slave pens. The 20-pixel pool is centred on the burning wall torch, picture 140. The four party lanterns stay lit in both views.](slwall-original.png)
 
 Shattered Lands, slave pens. The 20-pixel pool is centred on the burning wall torch, picture 140. The four party lanterns stay lit in both views.

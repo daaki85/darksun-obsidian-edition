@@ -45,6 +45,8 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
+In testing for both games, guards and other travellers carry lights that follow them indoors and after dark. A hostile carrier can leave a torch or lantern behind. [Trial placements and pictures](reports/light-sources/npcs/README.md)
+
 **Obsidian Edition 2.20.1** is out: two fixes to attacks of opportunity, the human inventory
 paintings repainted as whole figures, and new pictures for the thri-kreen's Chitinward, amber for
 the sequel's greater set, a dwarf champion in the arena, Cilla redrawn, and the sequel's talk faces touched up ([release notes](release-notes/v2.20.1.md)). **2.20.0** brought Wake of the

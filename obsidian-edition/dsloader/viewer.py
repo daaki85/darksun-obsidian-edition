@@ -461,8 +461,8 @@ class Viewer:
                         variable=self.show_squares, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # the map's colours following the hour under the open sky (nighttint.py)
         self.night_tint = tk.BooleanVar(value=settings.get("night_tint", True) is not False)
-        ttk.Checkbutton(in_game, text="Day and night: under the open sky the map's colours follow the game's clock "
-                        "(blue at night, warm at dawn and dusk); the boxes and screens keep theirs",
+        ttk.Checkbutton(in_game, text="Day and night: outdoor colours follow the clock, rooms dim at night, "
+                        "and carried lights and fires light the map",
                         variable=self.night_tint, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # F10 after the last step: the move taken back can be walked again (moveback.py)
         self.move_back = tk.BooleanVar(value=settings.get("move_back", True) is not False)

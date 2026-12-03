@@ -1147,6 +1147,10 @@ while held with **Day and night** on. The lantern and coin last indefinitely.
 
 The lantern square below the waist stays visible with **Day and night** off. Changing the switch leaves equipped items in place. In older saves a lantern worn on the girdle still gives light when lighting is on.
 
+A completed rest at the fire refills every surviving torch the party carries, including pack torches. An encounter that interrupts rest leaves their fuel where it was.
+
+Burning wall torches, candles, braziers, glowing coals and fire elementals light their surroundings. An empty bracket or a cold fire ring stays dark. Individual guards, miners and other local people carry drawn torches or lanterns indoors and at night. A hostile bearer the party defeats can leave a usable light in the loot. A guard’s torch follows the guard and has an hour of fuel when recovered. [NPC locations and loot](../reports/light-sources/npcs/README.md)
+
 ## Picture and music
 
 Two choices for DOSBox, in the Options tab's **Picture and music** section, both from the next start.
