@@ -61,6 +61,10 @@ In Ravager, the Tyr party saved to slot 2 as MEMORY PASS (51,771 bytes).
 Walking changed the observed party position from (1250, 1380) to (1248, 1364).
 Loading slot 2 returned it to (1250, 1380). On the loaded map, Thy’rokh’s
 Cure Light Wounds raised Terrannus from 1 to 8 HP and used one first-level slot.
+In a separate run, the party followed the west street to Notaku’s stall at
+(304, 932). The Look box identified Notaku. His dialogue route 1, 1, 3, 2
+opened the shop with Thy’rokh selected, and the live item list identified
+Notaku as merchant thing 33.
 
 ## Recompiled
 
@@ -70,6 +74,13 @@ all in one block. Ravager loaded the Tyr save in region 32h, leader square
 (77, 86), with screen state 1. Its MCB chain had **74,832 bytes** free after
 the game in one block. Neither game had free space in its own heap in these
 samples. The saved entry lists are in [Recompiled draft #75](https://github.com/daaki85/darksun-recompiled/pull/75).
+
+Shattered Lands’ RECALL regression passed. The first Ravager startup test
+captured the cinematic at 72 seconds, which failed the fixed-time Tyr
+comparison. A rerun with the same inputs in an isolated game folder captured
+Tyr’s opening dialogue at 72 seconds. It differed from the reference by 0.03%
+of pixels, within the test’s 12% tolerance. Both helper entry lists include
+the interior entries from the startup runs.
 
 ## Running the checks in Cloud
 
