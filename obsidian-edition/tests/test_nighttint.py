@@ -482,11 +482,16 @@ class LoaderTests(unittest.TestCase):
         guest.write(base + ravlog.ADDRESSES["GAME_TIME_SCALE"], bytes([1]))
         guest.write(base + ravlog.ADDRESSES["GAME_TIME_PTR"], struct.pack("<HH", 0, 0x4000))
         guest.write(0x40000, struct.pack("<i", MIDNIGHT))
-        for x, y, outdoors in ((73, 86, True), (20, 20, False)):
+        palette = bytearray(guest.read(FAR * 16 + DAC, 768))
+        for i in ravlog.RAV_CYCLED:
+            palette[3*i:3*i+3] = bytes(3)
+        for x, y, rgb in ((73, 86, nighttint.light(0)), (20, 20, nighttint.INDOOR_NIGHT)):
             with self.subTest(square=(x, y)):
                 guest.write(base + ravlog.RAV_POSITIONS, struct.pack("<HH", x * 16, y * 16))
                 log._night_pass(10.0)
-                self.assertEqual(guest.read(TAIL * 16 + NIGHT, 1), bytes([outdoors]))
+                self.assertEqual(guest.read(TAIL * 16 + NIGHT, 1), b"\x01")
+                self.assertEqual(guest.read(TAIL * 16 + NIGHT + 1, 256),
+                                 nighttint.night_table(bytes(palette), rgb, ravlog.RAV_CYCLED))
 
     def test_game_region_files_allow_lowercase_names(self):
         from dsloader import dicelog, launch, ravlog

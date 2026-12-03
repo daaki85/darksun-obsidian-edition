@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Dev (#570, draft)**
+
+- Move the dust puff renderer and row buffer into both helpers’ tails.
+- Move Shattered Lands’ dust table builder and its private tables into the tail.
+- Move Ravager’s item charge formatter and its text into the tail.
+
 **Lantern inventory square (#556, draft).** In both games a hooded lantern fits in its own square below the waist, leaving the girdle free. Torches use a hand and the Eternal Coin stays at the neck.
 
 **New**

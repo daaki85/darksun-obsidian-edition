@@ -2365,6 +2365,284 @@ formation_out_s:
         push word formation_out
         jmp tail_site
 section tail
+; Draw one dust puff using resident view state and a row buffer in the tail.
+puff_draw_far:                          ; FS:SI is the puff, GS is the resident segment
+        push gs
+        call seg_gs
+        mov ax, [gs:d_now]
+        sub ax, [fs:si + 4]
+        cmp ax, DUST_LIFE
+        jb .young
+        jmp .return
+.young: mov bx, ax                      ; BX: its age
+        shl bx, 1
+        push word [gs:d_blocks + bx]    ; (its rows' thickness, DUST_BUILD's)
+        pop word [gs:d_block]
+        shr bx, 1
+        shl ax, 3                       ; across: 3, growing to 11
+        xor dx, dx
+        mov cx, DUST_LIFE
+        div cx
+        add ax, 3
+        mov [gs:d_rx], ax
+        imul ax, ax, 9                  ; up and down: a little over half that
+        add ax, 8
+        shr ax, 4
+        mov [gs:d_ry], ax
+        imul ax, bx, 5                  ; rising, 5 pixels in all
+        xor dx, dx
+        div cx
+        mov dx, [fs:si + 2]
+        sub dx, ax
+        mov [gs:d_wy], dx
+        mov ax, [fs:si]
+        mov [gs:d_wx], ax
+        mov ax, [fs:si + 8]
+        mov [gs:d_seed], ax
+        ; (none of it where the floor was drawn: nothing to do)
+        mov ax, [gs:d_wx]
+        sub ax, [gs:cam_x]
+        mov [gs:d_sx], ax               ; its middle on screen
+        mov dx, ax
+        sub dx, [gs:d_rx]
+        cmp dx, [gs:clip_x1]
+        jle .inx
+        jmp .return
+.inx:   add ax, [gs:d_rx]
+        cmp ax, [gs:clip_x0]
+        jge .iny
+        jmp .return
+.iny:   mov ax, [gs:d_wy]
+        sub ax, [gs:cam_y]
+        mov dx, ax
+        sub dx, [gs:d_ry]
+        cmp dx, [gs:clip_y1]
+        jle .iny1
+        jmp .return
+.iny1:  add ax, [gs:d_ry]
+        cmp ax, [gs:clip_y0]
+        jge .cols
+        jmp .return
+.cols:  mov ax, [gs:clip_x0]            ; the columns within the clip
+        sub ax, [gs:d_sx]
+        mov dx, [gs:d_rx]
+        neg dx
+        cmp ax, dx
+        jge .from
+        mov ax, dx
+.from:  mov [gs:d_xfrom], ax
+        mov ax, [gs:clip_x1]
+        sub ax, [gs:d_sx]
+        cmp ax, [gs:d_rx]
+        jle .to
+        mov ax, [gs:d_rx]
+.to:    mov [gs:d_xto], ax
+        mov ax, [gs:d_rx]
+        inc ax
+        shl ax, 2
+        mov [gs:d_stride], ax           ; (DUST_BUILD's rows: 2 RX + 2 words)
+        mov ax, 11                      ; (and D_THRSYM's x 0 at its +22 whatever RX)
+        sub ax, [gs:d_rx]
+        shl ax, 1
+        add ax, d_thrsym
+        mov [gs:d_symat], ax
+        mov ax, [gs:d_ry]
+        neg ax
+        mov [gs:d_yy], ax
+        push bp
+.row:   mov ax, [gs:d_yy]
+        cmp ax, [gs:d_ry]
+        jle .inrow
+        pop bp
+        jmp .return
+.inrow: mov bx, [gs:d_wy]
+        add bx, ax
+        mov [gs:d_wrow], bx
+        sub bx, [gs:cam_y]
+        cmp bx, [gs:clip_y0]
+        jl .nrow
+        cmp bx, [gs:clip_y1]
+        jg .nrow
+        mov ax, bx                      ; the row's place in the page
+        sub ax, [gs:v_y0]
+        mul word [gs:v_row]
+        sub ax, [gs:v_x0]
+        mov [gs:d_row_at], ax
+        mov ax, [gs:d_yy]               ; for each |x| on this row: how thick (0: outside), and
+        or ax, ax                       ;   whether in the core, and the widest |x| inside: the
+        jns .absy                       ;   row of DUST_BUILD's table for its age and |y|
+        neg ax
+.absy:  imul ax, [gs:d_stride]
+        add ax, [gs:d_block]
+        push ds
+        push es
+        mov si, ax
+        mov ds, [gs:far_seg]
+        push cs
+        pop es
+        lodsw
+        mov [gs:d_xmax], ax
+        mov di, [gs:d_symat]
+        mov cx, [gs:d_rx]
+        shl cx, 1
+        inc cx
+        rep movsw
+        pop es
+        pop ds
+        mov ax, [gs:d_xmax]             ; the row's columns: within the clip and the ellipse
+        or ax, ax
+        js .nrow
+        mov dx, [gs:d_xto]
+        cmp dx, ax
+        jle .rto
+        mov dx, ax
+.rto:   mov [gs:d_rto], dx
+        neg ax
+        mov dx, [gs:d_xfrom]
+        cmp dx, ax
+        jge .rfrom
+        mov dx, ax
+.rfrom: mov [gs:d_rfrom], dx
+        cmp dx, [gs:d_rto]
+        jg .nrow
+        mov ax, [gs:d_wrow]             ; the pattern, fixed to the map: the row's part
+        imul ax, ax, 0x3B1
+        mov [gs:d_rowhash], ax
+        mov es, [gs:v_seg]
+        mov word [gs:d_plane], 0        ; a plane at a time (the VGA's registers set once for each)
+.plane: mov ax, [gs:d_sx]
+        add ax, [gs:d_rfrom]
+        mov si, [gs:d_plane]
+        sub si, ax
+        and si, 3
+        add si, [gs:d_rfrom]            ; SI: the first column on this plane
+        cmp si, [gs:d_rto]
+        jg .nplane
+        mov cx, [gs:d_plane]
+        mov dx, 0x3C4                   ; write to this plane, read from it
+        mov al, 2
+        mov ah, 1
+        shl ah, cl
+        out dx, ax
+        mov dx, 0x3CE
+        mov al, 4
+        mov ah, cl
+        out dx, ax
+        mov di, [gs:d_wx]               ; DI: the column's part of the pattern
+        add di, si
+        imul di, di, 0x9E5
+        mov bp, [gs:d_sx]               ; BP: where it is in the page
+        add bp, si
+        shr bp, 2
+        add bp, [gs:d_row_at]
+.px:    mov bx, si
+        shl bx, 1
+        mov cx, [cs:d_thrsym + 22 + bx] ; CL: how thick, CH: whether in the core
+        mov ax, di
+        xor ax, [gs:d_rowhash]
+        add ax, [gs:d_seed]
+        mov dx, ax
+        shr dx, 7
+        xor ax, dx
+        imul ax, ax, 0x2C5
+        shr ax, 4
+        cmp al, cl
+        jae .npx
+        xor bh, bh                      ; lightened (twice in the core)
+        mov bl, [es:bp]
+        mov al, [fs:FAR_LIGHT + bx]     ; (FS: the far block, SHADOW_PASS's)
+        or al, al
+        jz .npx
+        or ch, ch
+        jz .put
+        mov bl, al
+        mov ah, [fs:FAR_LIGHT + bx]
+        or ah, ah
+        jz .put
+        mov al, ah
+.put:   mov [es:bp], al
+.npx:   add si, 4
+        add di, 4 * 0x9E5
+        inc bp
+        cmp si, [gs:d_rto]
+        jle .px
+.nplane:
+        inc word [gs:d_plane]
+        cmp word [gs:d_plane], 4
+        jb .plane
+.nrow:  inc word [gs:d_yy]
+        jmp .row
+
+.return:
+        pop gs
+        ret
+
+d_thrsym   times 23 dw 0        ; the row being drawn, by x from -11 to 11 (D_THRCORE's, both ways)
+
+ib_charges_far:
+        xor dx, dx
+        cmp si, TYPE_FRUIT
+        je .ret
+        cmp byte [es:bx + TYPE_DICE], 0
+        jne .ret
+        push ax
+        push bx
+        push cx
+        push es
+        mov al, [es:bx + TYPE_KIND]
+        and al, TYPE_SCENERY
+        cmp al, TYPE_SCENERY
+        je .none
+        les bx, [ITEMS_PTR]
+        imul ax, [bp + 6], ITEM_SIZE
+        add bx, ax
+        mov ax, [es:bx + ITEM_SPELL]
+        or ax, ax
+        jz .none
+        cmp ax, SPELLS_ALL
+        ja .none
+        mov ax, [es:bx + ITEM_CHARGES]
+        or ax, ax
+        jz .none
+        push di                         ; (up to 65535: five digits at most)
+        mov di, ib_charges_num + 6
+        mov byte [cs:di], 0
+        mov cx, 10
+        mov byte [cs:ib_charges_num], 0
+        cmp ax, 100                     ; (a space after the colon below 100: three digits and more
+        jae .digit                      ;   reach the box's INFO button with it)
+        mov byte [cs:ib_charges_num], ' '
+.digit: xor dx, dx
+        div cx
+        add dl, '0'
+        dec di
+        mov [cs:di], dl
+        or ax, ax
+        jnz .digit
+        mov si, di                      ; (the digits moved to the front, after the space if any)
+        mov di, ib_charges_num
+        cmp byte [cs:di], ' '
+        jne .move
+        inc di
+.move:  mov al, [cs:si]
+        mov [cs:di], al
+        inc si
+        inc di
+        or al, al
+        jnz .move
+        pop di
+        mov dx, ib_charges_text
+        jmp .out
+.none:  xor dx, dx
+.out:   pop es
+        pop cx
+        pop bx
+        pop ax
+.ret:   ret
+
+ib_charges_text db 'Charges:'
+ib_charges_num  db '000000', 0          ; (a space, then the number, or the number alone)
+
 far_near_t:
         FAR_NEAR
 seg_call:
@@ -2628,7 +2906,12 @@ probe_item_box:
         mov [cs:ib_seg], cs             ; (the line's segment: the tail's for IB_SKILLS')
         call ib_charges                 ; (DX the line, or 0)
         or dx, dx
-        jnz .draw
+        jz .material
+        mov ax, cs
+        add ax, TAIL_PARAS
+        mov [cs:ib_seg], ax             ; (the charges text is in the tail)
+        jmp .draw
+.material:
         call ib_material                ; (a weaker material's to-hit: DX the line, or 0)
         or dx, dx
         jnz .draw
@@ -2675,65 +2958,9 @@ probe_item_box:
 ; scenery (doors: their +0Eh and +10h hold something else), nor a weapon (TYPE_DICE: its hit's spell spends
 ; none, ravager's "hit_spends_none", as in Shattered Lands). DS the game's; others kept.
 ib_charges:
-        xor dx, dx
-        cmp si, TYPE_FRUIT
-        je .ret
-        cmp byte [es:bx + TYPE_DICE], 0
-        jne .ret
-        push ax
-        push bx
-        push cx
-        push es
-        mov al, [es:bx + TYPE_KIND]
-        and al, TYPE_SCENERY
-        cmp al, TYPE_SCENERY
-        je .none
-        les bx, [ITEMS_PTR]
-        imul ax, [bp + 6], ITEM_SIZE
-        add bx, ax
-        mov ax, [es:bx + ITEM_SPELL]
-        or ax, ax
-        jz .none
-        cmp ax, SPELLS_ALL
-        ja .none
-        mov ax, [es:bx + ITEM_CHARGES]
-        or ax, ax
-        jz .none
-        push di                         ; (up to 65535: five digits at most)
-        mov di, ib_charges_num + 6
-        mov byte [cs:di], 0
-        mov cx, 10
-        mov byte [cs:ib_charges_num], 0
-        cmp ax, 100                     ; (a space after the colon below 100: three digits and more
-        jae .digit                      ;   reach the box's INFO button with it)
-        mov byte [cs:ib_charges_num], ' '
-.digit: xor dx, dx
-        div cx
-        add dl, '0'
-        dec di
-        mov [cs:di], dl
-        or ax, ax
-        jnz .digit
-        mov si, di                      ; (the digits moved to the front, after the space if any)
-        mov di, ib_charges_num
-        cmp byte [cs:di], ' '
-        jne .move
-        inc di
-.move:  mov al, [cs:si]
-        mov [cs:di], al
-        inc si
-        inc di
-        or al, al
-        jnz .move
-        pop di
-        mov dx, ib_charges_text
-        jmp .out
-.none:  xor dx, dx
-.out:   pop es
-        pop cx
-        pop bx
-        pop ax
-.ret:   ret
+        push word ib_charges_far
+        call tail_call
+        ret
 
 ; IB_MATERIAL: DX IB_HIT_TEXT with the to-hit penalty of PROBE_ITEM_BOX's item ([BP+6]; ES:BX its
 ; type's record) if it is a weapon (its type's dice not 0) of a weaker material with no plus: the
@@ -2773,8 +3000,6 @@ ib_hit_text db 'Hit -'
 ib_hit_num  db '0', 0
 ib_draw    dd 0
 ib_count   dw 0                     ; lines drawn (for the tests)
-ib_charges_text db 'Charges:'
-ib_charges_num  db '000000', 0          ; (a space, then the number, or the number alone)
 
 ; ---- THAC0, SAVES AND THIEF SKILLS ON THE INVENTORY: DSCLOG's PROBE_CHAR (its sheet's numbers) ----
 ; PROBE_CHAR: INT VEC_CHAR replaces "add sp,0Eh" (91286h; SL's 6F6BFh) in the inventory screen's
@@ -24200,216 +24425,16 @@ dust_union:
 ; DUST_PASS: in SHADOW_PASS (the VGA's registers kept; the clip, camera and page known), each puff
         SHARED_dust_pass
 
-puff_draw:                              ; the puff at FS:SI (the far block)
-        mov ax, [cs:d_now]
-        sub ax, [fs:si + 4]
-        cmp ax, DUST_LIFE
-        jb .young
+puff_draw:
+        push word puff_draw_far
+        call tail_call
         ret
-.young: mov bx, ax                      ; BX: its age
-        shl bx, 1
-        push word [cs:d_blocks + bx]    ; (its rows' thickness, DUST_BUILD's)
-        pop word [cs:d_block]
-        shr bx, 1
-        shl ax, 3                       ; across: 3, growing to 11
-        xor dx, dx
-        mov cx, DUST_LIFE
-        div cx
-        add ax, 3
-        mov [cs:d_rx], ax
-        imul ax, ax, 9                  ; up and down: a little over half that
-        add ax, 8
-        shr ax, 4
-        mov [cs:d_ry], ax
-        imul ax, bx, 5                  ; rising, 5 pixels in all
-        xor dx, dx
-        div cx
-        mov dx, [fs:si + 2]
-        sub dx, ax
-        mov [cs:d_wy], dx
-        mov ax, [fs:si]
-        mov [cs:d_wx], ax
-        mov ax, [fs:si + 8]
-        mov [cs:d_seed], ax
-        ; (none of it where the floor was drawn: nothing to do)
-        mov ax, [cs:d_wx]
-        sub ax, [cs:cam_x]
-        mov [cs:d_sx], ax               ; its middle on screen
-        mov dx, ax
-        sub dx, [cs:d_rx]
-        cmp dx, [cs:clip_x1]
-        jle .inx
-        ret
-.inx:   add ax, [cs:d_rx]
-        cmp ax, [cs:clip_x0]
-        jge .iny
-        ret
-.iny:   mov ax, [cs:d_wy]
-        sub ax, [cs:cam_y]
-        mov dx, ax
-        sub dx, [cs:d_ry]
-        cmp dx, [cs:clip_y1]
-        jle .iny1
-        ret
-.iny1:  add ax, [cs:d_ry]
-        cmp ax, [cs:clip_y0]
-        jge .cols
-        ret
-.cols:  mov ax, [cs:clip_x0]            ; the columns within the clip
-        sub ax, [cs:d_sx]
-        mov dx, [cs:d_rx]
-        neg dx
-        cmp ax, dx
-        jge .from
-        mov ax, dx
-.from:  mov [cs:d_xfrom], ax
-        mov ax, [cs:clip_x1]
-        sub ax, [cs:d_sx]
-        cmp ax, [cs:d_rx]
-        jle .to
-        mov ax, [cs:d_rx]
-.to:    mov [cs:d_xto], ax
-        mov ax, [cs:d_rx]
-        inc ax
-        shl ax, 2
-        mov [cs:d_stride], ax           ; (DUST_BUILD's rows: 2 RX + 2 words)
-        mov ax, 11                      ; (and D_THRSYM's x 0 at its +22 whatever RX)
-        sub ax, [cs:d_rx]
-        shl ax, 1
-        add ax, d_thrsym
-        mov [cs:d_symat], ax
-        mov ax, [cs:d_ry]
-        neg ax
-        mov [cs:d_yy], ax
-        push bp
-.row:   mov ax, [cs:d_yy]
-        cmp ax, [cs:d_ry]
-        jle .inrow
-        pop bp
-        ret
-.inrow: mov bx, [cs:d_wy]
-        add bx, ax
-        mov [cs:d_wrow], bx
-        sub bx, [cs:cam_y]
-        cmp bx, [cs:clip_y0]
-        jl .nrow
-        cmp bx, [cs:clip_y1]
-        jg .nrow
-        mov ax, bx                      ; the row's place in the page
-        sub ax, [cs:v_y0]
-        mul word [cs:v_row]
-        sub ax, [cs:v_x0]
-        mov [cs:d_row_at], ax
-        mov ax, [cs:d_yy]               ; for each |x| on this row: how thick (0: outside), and
-        or ax, ax                       ;   whether in the core, and the widest |x| inside: the
-        jns .absy                       ;   row of DUST_BUILD's table for its age and |y|
-        neg ax
-.absy:  imul ax, [cs:d_stride]
-        add ax, [cs:d_block]
-        push ds
-        push es
-        mov si, ax
-        mov ds, [cs:far_seg]
-        push cs
-        pop es
-        lodsw
-        mov [cs:d_xmax], ax
-        mov di, [cs:d_symat]
-        mov cx, [cs:d_rx]
-        shl cx, 1
-        inc cx
-        rep movsw
-        pop es
-        pop ds
-        mov ax, [cs:d_xmax]             ; the row's columns: within the clip and the ellipse
-        or ax, ax
-        js .nrow
-        mov dx, [cs:d_xto]
-        cmp dx, ax
-        jle .rto
-        mov dx, ax
-.rto:   mov [cs:d_rto], dx
-        neg ax
-        mov dx, [cs:d_xfrom]
-        cmp dx, ax
-        jge .rfrom
-        mov dx, ax
-.rfrom: mov [cs:d_rfrom], dx
-        cmp dx, [cs:d_rto]
-        jg .nrow
-        mov ax, [cs:d_wrow]             ; the pattern, fixed to the map: the row's part
-        imul ax, ax, 0x3B1
-        mov [cs:d_rowhash], ax
-        mov es, [cs:v_seg]
-        mov word [cs:d_plane], 0        ; a plane at a time (the VGA's registers set once for each)
-.plane: mov ax, [cs:d_sx]
-        add ax, [cs:d_rfrom]
-        mov si, [cs:d_plane]
-        sub si, ax
-        and si, 3
-        add si, [cs:d_rfrom]            ; SI: the first column on this plane
-        cmp si, [cs:d_rto]
-        jg .nplane
-        mov cx, [cs:d_plane]
-        mov dx, 0x3C4                   ; write to this plane, read from it
-        mov al, 2
-        mov ah, 1
-        shl ah, cl
-        out dx, ax
-        mov dx, 0x3CE
-        mov al, 4
-        mov ah, cl
-        out dx, ax
-        mov di, [cs:d_wx]               ; DI: the column's part of the pattern
-        add di, si
-        imul di, di, 0x9E5
-        mov bp, [cs:d_sx]               ; BP: where it is in the page
-        add bp, si
-        shr bp, 2
-        add bp, [cs:d_row_at]
-.px:    mov bx, si
-        shl bx, 1
-        mov cx, [cs:d_thrsym + 22 + bx] ; CL: how thick, CH: whether in the core
-        mov ax, di
-        xor ax, [cs:d_rowhash]
-        add ax, [cs:d_seed]
-        mov dx, ax
-        shr dx, 7
-        xor ax, dx
-        imul ax, ax, 0x2C5
-        shr ax, 4
-        cmp al, cl
-        jae .npx
-        xor bh, bh                      ; lightened (twice in the core)
-        mov bl, [es:bp]
-        mov al, [fs:FAR_LIGHT + bx]     ; (FS: the far block, SHADOW_PASS's)
-        or al, al
-        jz .npx
-        or ch, ch
-        jz .put
-        mov bl, al
-        mov ah, [fs:FAR_LIGHT + bx]
-        or ah, ah
-        jz .put
-        mov al, ah
-.put:   mov [es:bp], al
-.npx:   add si, 4
-        add di, 4 * 0x9E5
-        inc bp
-        cmp si, [cs:d_rto]
-        jle .px
-.nplane:
-        inc word [cs:d_plane]
-        cmp word [cs:d_plane], 4
-        jb .plane
-.nrow:  inc word [cs:d_yy]
-        jmp .row
 
 ; DUST_BUILD: the far block's FAR_DUST, once: for each age of a puff, and each row of it from its
 ; middle out (|y| from 0 to RY), the widest |x| inside and, for each |x| from 0 to RX, how thick the
 ; dust is there (0: outside the ellipse) and (high byte) whether in its core, as PUFF_DRAW had them
 ; worked out for each row it drew; D_BLOCKS: where each age's rows start
-        SHARED_dust_build
+        SHARED_dust_build dust_build, cs, cs
 ; (the table's size: as DUST_BUILD fills it)
 %assign dbytes 0
 %assign age 0
@@ -24425,7 +24450,6 @@ d_blocks   times DUST_LIFE dw 0
 d_block    dw 0
 d_stride   dw 0
 d_symat    dw 0
-d_thrsym   times 23 dw 0        ; the row being drawn, by x from -11 to 11 (D_THRCORE's, both ways)
 
 dust_dens  db 255, 255, 255, 255, 247, 238, 229, 219, 209, 198, 187, 174, 161, 147, 132, 114, 93, 66   ; how thick, by age (of 256)
 dust_core  db 140, 132, 125, 117, 109, 101, 93, 86, 78, 70, 62, 54, 46, 39, 31, 23, 15, 7   ; the core (twice as light), by age
