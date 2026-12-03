@@ -1323,13 +1323,14 @@ def sequel_chunks(folder: str, chunks: gff.Chunks, added: gff.Chunks) -> gff.Chu
     return sequelicons.chunks(wotrart.find_resources(os.path.abspath(folder)), chunks, added, gpldata)
 
 
-def write_resources(source: str, dest: str) -> None:
+def write_resources(source: str, dest: str) -> bool:
     """The game's RESOURCE.GFF (SOURCE, only read) with the new spells' icons, the Pick Pockets
     button's, the descriptions of both and of the spell arrows (spelltexts.py), the save/load
     window's PAGE 1 to PAGE 4 and QUICK buttons (savepages.py), the mod's sounds (sounds.py) and the creation
     screen's STORE and RECALL (rollstore.py), to DEST; the descriptions of the spells the manual's way
     (spelltexts.MANUAL_TEXTS), and Hold and Charm Person's saying they don't take on a large target
-    (spelltexts.SIZE_TEXTS): their switches went after 2.18, always on."""
+    (spelltexts.SIZE_TEXTS): their switches went after 2.18, always on. Return whether the written
+    inventory contains the lantern square and its empty frame."""
     with open(source, "rb") as f:
         data = f.read()
     chunks = gff.read_gff(data)
@@ -1355,8 +1356,10 @@ def write_resources(source: str, dest: str) -> None:
         numbers = {name: 21000 + spell for spell, name in game.PRIEST6_SPELLS.items()}
         added.update(wotrart.chunks(wotrart.find_resources(folder), gpldata, numbers, chunks))
     from . import lightslot, savepages
+    slot_chunks = {}
     try:
-        added.update(lightslot.chunks(chunks))
+        slot_chunks = lightslot.chunks(chunks)
+        added.update(slot_chunks)
     except (KeyError, ValueError, IndexError, struct.error):
         pass  # Keep the original inventory window on incompatible resource files.
     try:
@@ -1385,6 +1388,7 @@ def write_resources(source: str, dest: str) -> None:
         pass  # (no STORE and RECALL: the creation screen as the game has it)
     out = with_chunks(data, added)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
+    return bool(slot_chunks)
 
 
 def _palette(source: str) -> None:

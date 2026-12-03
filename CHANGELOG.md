@@ -13,9 +13,7 @@ and the DEVELOPMENT pages, and research in `reports/`. The longer entries below
 were written before this rule and are kept as they are.
 
 **Headings.** Work on the branch `obsidian-edition` not yet merged to `main` is
-under "## Unreleased (branch `obsidian-edition`)
-
-**Lantern inventory square (#556, draft).** In both games a hooded lantern fits in its own square below the waist, leaving the girdle free. Torches use a hand and the Eternal Coin stays at the neck."; when its pull request is
+under "## Unreleased (branch `obsidian-edition`)"; when its pull request is
 merged, that heading becomes "## Pull request #N (merged DATE)", with "merged
 DATE" a link to the pull request. A release's entry starts with the line
 "Obsidian Edition X", its release notes linked after it in brackets.

@@ -2408,6 +2408,18 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         made = gear(chunks)  # (a transfer's picture object of the same number is the same picture: kept)
         new.update({k: v for k, v in made.items() if k not in new})
         done.append("new_items")
+    if "light_slot" in skip and TYPES_CHUNK in new and "mod_types" not in skip:
+        table = bytearray(new[TYPES_CHUNK])
+        table[LANTERN_TYPE * TYPE_SIZE + 5] = 2  # stock waist class
+        new[TYPES_CHUNK] = bytes(table)
+        # The picture object's embedded type may have come from a transferred party.
+        from . import dataitems, lightart
+        key = ("RDFF", ravitems.own_object(lightart.LANTERN))
+        if key in new:
+            records, end = dataitems.records(new[key])
+            waist = bytes(table[LANTERN_TYPE * TYPE_SIZE:(LANTERN_TYPE + 1) * TYPE_SIZE])
+            new[key] = dataitems.chunk([r._replace(data=waist) if r.kind == TYPE_KIND_RECORD
+                                       and r.number == LANTERN_TYPE else r for r in records], end)
     if arrows and ravarrows.SKIP not in skip:  # (the spell arrows a Spellarcher makes: DSCLOG2's SPELL ARROWS)
         try:
             made = arrows(chunks)
@@ -2710,12 +2722,14 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     from . import prepcache, ravitems
     skip = skipped(settings)
 
-    def cached(copy: str, write, *extra) -> None:  # (built again only when what it is made from changed)
+    def cached(copy: str, write, *extra):  # (built again only when what it is made from changed)
         dest = os.path.join(dos_dir, copy)
-        prepcache.built(dest, prepcache.key((game_dir, sl_dir), copy, skip, *extra), lambda: write(dest))
+        return prepcache.built(dest, prepcache.key((game_dir, sl_dir), copy, skip, *extra), lambda: write(dest))
     try:
+        resources = cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
+        if "light_slot" not in resources:
+            skip |= gamepatch.LANTERN_PATCHES | {"light_slot"}
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
-        cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
         cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
         cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),

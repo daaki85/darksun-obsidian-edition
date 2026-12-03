@@ -50,7 +50,7 @@ class ItemTablesError(ValueError):
     """The game's chunks aren't the size the Loader's numbers assume."""
 
 
-def types_chunk(own: bytes) -> bytes:
+def types_chunk(own: bytes, lantern_slot: bool = True) -> bytes:
     """The game's IT1R chunk OWN, mended (TYPE_FIXES), with npcitems.TYPES after it."""
     if len(own) != game.GAME_TYPES * TYPE_SIZE:
         raise ItemTablesError(f"IT1R is {len(own)} bytes, not the {game.GAME_TYPES * TYPE_SIZE} of "
@@ -62,6 +62,8 @@ def types_chunk(own: bytes) -> bytes:
     for rec in npcitems.TYPES:
         assert len(rec) == TYPE_SIZE
         out += rec
+    if not lantern_slot:
+        out[game.LANTERN_TYPE * TYPE_SIZE + 9] = 2  # stock waist class
     return bytes(out)
 
 
@@ -78,16 +80,16 @@ def names_chunk(own: bytes) -> bytes:
     return bytes(out)
 
 
-def chunks(gpldata: gff.Chunks) -> Dict[Tuple[str, int], bytes]:
+def chunks(gpldata: gff.Chunks, lantern_slot: bool = True) -> Dict[Tuple[str, int], bytes]:
     """For the Loader's copy of GPLDATA: the two chunks grown (GPLDATA the game's chunks)."""
-    return {TYPES_CHUNK: types_chunk(gpldata[TYPES_CHUNK]), NAMES_CHUNK: names_chunk(gpldata[NAMES_CHUNK])}
+    return {TYPES_CHUNK: types_chunk(gpldata[TYPES_CHUNK], lantern_slot), NAMES_CHUNK: names_chunk(gpldata[NAMES_CHUNK])}
 
 
-def write(source: str, dest: str) -> None:
+def write(source: str, dest: str, lantern_slot: bool = True) -> None:
     """The game's GPLDATA.GFF (SOURCE, only read) with only the item chunks grown, to DEST: when
     the copy with the new scripts couldn't be written, so that the Loader's items still have
     their types and names."""
     from .icons import with_chunks
     with open(source, "rb") as f:
         data = f.read()
-    gff.write_atomic(dest, with_chunks(data, chunks(gff.read_gff(data))))
+    gff.write_atomic(dest, with_chunks(data, chunks(gff.read_gff(data), lantern_slot)))

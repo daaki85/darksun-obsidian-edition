@@ -53,3 +53,17 @@ The first Shattered Lands trial staged an RDFF template as a live item without s
 On both running games, the Loader’s character equipment reader and its party item watcher returned the slot name `lantern` and the item name `Hooded Lantern`.
 
 **Gedron at midnight.** Used the private travel fixture to load Gedron with Gerakis wearing the lantern. Walked from (1256, 1224) to (1272, 1224) between the stalls. The lighting pass identified an outdoor square and Gerakis’s lantern before and after the move. [Gedron street](../reviews/light-slot/sl-gedron-midnight.png)
+
+## Death during combat, 3 December
+
+Played the fountain and Draxan ambushes in DOSBox using disposable game folders. The carrier started alive at 1 HP with the party’s only lantern in slot 55. The other members started with extra HP. The test set the lighting clock to midnight and increased the opponents’ weapon bonuses to +15. The games resolved the attacks and set the death status. Quick-save and autosave were off.
+
+| Encounter and carrier | Native status before and after the hit | Worn lantern before and after | Native light bytes before and after |
+| --- | --- | --- | --- |
+| Shattered Lands, Lex at the fountain | 1 → 5 (Dead) | item 40, slot 55 | `2 0 0 0` → `0 0 0 0` |
+| Shattered Lands, Ester at the fountain | 1 → 5 (Dead) | item 18, slot 55 | `0 0 2 0` → `0 0 0 0` |
+| Wake of the Ravager, Thy’rokh in Tyr | 1 → 7 (Dead) | item 210, slot 55 | `0 0 2 0` → `0 0 0 0` |
+
+After each death, read the worn, weapon and backpack lists separately for every party member while the combat flag was still set. Each lantern appeared once, on its original owner’s worn list (+08h). Lex’s death brought up the party-defeat panel. In the repeat with Ester, Lex had 87 HP and Seneca had 10 HP after her death and the fight continued. [Fountain before the hit](../reviews/light-slot/sl-carrier-alive.png) · [Fountain after the hit](../reviews/light-slot/sl-carrier-dead.png)
+
+All three of Thy’rokh’s companions were still standing. [Tyr before the hit](../reviews/light-slot/rav-carrier-alive.png) · [Tyr after the hit](../reviews/light-slot/rav-carrier-dead.png)

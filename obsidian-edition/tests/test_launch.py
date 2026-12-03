@@ -332,7 +332,7 @@ class LaunchTests(unittest.TestCase):
 
             def skip(settings):
                 self.assertEqual(launch.prepare_patched_game(self.dsun_only(), dict(x, **settings)), "not in a test")
-                return skips[-1]
+                return skips[-1] - gamepatch.LANTERN_PATCHES  # no resource file in this fixture
             self.assertEqual(skip({}), frozenset())
             off = {key: skip({key: False}) for key in launch.CONTENT}
             # (GOG's DOSBox: the effects' starting volume left as the game's, every switch's patches in)
@@ -496,7 +496,7 @@ class LaunchTests(unittest.TestCase):
         finally:
             gamepatch.write_patched = saved
         # (only the kept switch's, and the engine's: GOG's DOSBox here, the effects' volume the game's)
-        self.assertEqual(skips[-1], frozenset(gamepatch.STEADY_PACE) | frozenset(gamepatch.SFX_VOLUME_DBX))
+        self.assertEqual(skips[-1] - gamepatch.LANTERN_PATCHES, frozenset(gamepatch.STEADY_PACE) | frozenset(gamepatch.SFX_VOLUME_DBX))
         self.assertIn("sensitivity=33", launch.display_lines(old))  # (the pointer's speed: mouse_start)
 
     def test_settings_saved_whole_and_never_over_an_unreadable_file(self):

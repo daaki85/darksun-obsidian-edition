@@ -60,6 +60,9 @@ def carriers(gd, offset):
         member = gd.combatant_creature(thing)
         if member is None or not 0 <= member < game.PARTY_SIZE:
             continue
+        rec = gd.creature(member)
+        if len(rec) <= game.CREATURE_STATUS or rec[game.CREATURE_STATUS] in (rings.STATUS_DEAD, 8):
+            continue
         for _, item, _ in gd._worn(member):
             obj = -struct.unpack_from("<h", item)[0] - offset
             slot = item[game.ITEM_SLOT]

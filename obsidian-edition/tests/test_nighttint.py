@@ -325,6 +325,24 @@ def game(seconds, outdoors=True):
 
 
 class LoaderTests(unittest.TestCase):
+    def test_dead_carrier_extinguishes_the_native_pool_with_lantern_still_worn(self):
+        from dsloader import game as layout, lightart, rings
+
+        gd = game(MIDNIGHT)
+        creature = bytearray(layout.CREATURE_SIZE)
+        item = bytearray(layout.ITEM_SIZE)
+        struct.pack_into("<h", item, 0, -lightart.LANTERN)
+        item[layout.ITEM_SLOT] = layout.LIGHT_SLOT
+        gd.combatant_creature = lambda thing: 0 if thing == 0 else None
+        gd.creature = lambda member: creature
+        gd._worn = lambda member: [(40, item, None)]
+        gd.guest.write(TAIL * 16 + NIGHT - 10, b"LIGHTNIGHT")
+        nt = nighttint.NightTint()
+        for tick, (status, expected) in enumerate(((1, 2), (rings.STATUS_DEAD, 0), (1, 2))):
+            creature[layout.CREATURE_STATUS] = status
+            nt.update(gd, HDR, True, 1, tick)
+            self.assertEqual(self.at(gd, nighttint.LIGHT_BYTES)[-4:], bytes((expected, 0, 0, 0)))
+
     def test_light_through_the_day(self):
         self.assertEqual(nighttint.light(0), (0.36, 0.44, 0.74))
         self.assertEqual(nighttint.light(18 * 3600), (1.0, 0.7, 0.48))

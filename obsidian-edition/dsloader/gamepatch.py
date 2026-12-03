@@ -1543,6 +1543,9 @@ PATCHES = (
 )
 
 
+LANTERN_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith("light_"))
+
+
 class PatchError(Exception):
     pass
 
