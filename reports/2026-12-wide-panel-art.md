@@ -34,11 +34,12 @@ The final dialogue paint anchors the stone to the guest's scroll-control strip. 
 
 ## Conversation headings for Daaki
 
-Both images use the same five replies and the same positions for the portrait, reply rows and guest controls. The left image is the current runtime. The right image is a design option using the carved GAME button letters for the speaker and reply heading. The guest's dialogue feed supplies the reply title. The guest shows a portrait without a name in this scene, so a runtime speaker heading would also need a resolved current actor or the Loader’s learned speaker name. The design shows Caravan Master for Uhubito. An unresolved speaker should leave that space available for the speech.
+Both boards show the same speech, portrait and replies. The current runtime uses small game lettering for the reply prompt. The alternative carves that prompt into the lower slab. The speech begins at the top in both. Neither board prints a speaker heading. Every portrait, computed selection and unnamed scene takes that path until a save-specific disclosure condition has been verified. The census and placeholder tests cover both games. [Portrait and script census](2026-12-wide-speakers.md)
+
 
 | Current game lettering | Carved headings |
 |---|---|
-| ![Current Uhubito dialogue](../playtest/reviews/wide-screens/game-style-conversation.png) | ![Caravan Master and What Do You Say in carved lettering](../playtest/reviews/wide-screens/game-style-conversation-carved.png) |
+| ![Current Uhubito dialogue](../playtest/reviews/wide-screens/game-style-conversation.png) | ![Carved reply prompt, speech at the top](../playtest/reviews/wide-screens/game-style-conversation-carved.png) |
 
 ### Scrolling and the right corners
 
@@ -50,7 +51,7 @@ The extended stone now ends at the slab’s native right corner. Transparent tex
 
 ### Creation in both games
 
-Each board uses its own game’s WARDEN selection, parchment and lettering. The description wraps inside a 117-texel column, with at least 16 texels between text and the panel bounds on each side. Both panels take the class eligibility and description from the same manual entries.
+Each board uses its own game’s WARDEN selection, parchment, lettering and tiled stone surround. The description wraps inside a 117-texel column, with at least 16 texels between text and the panel bounds on each side. Both panels take the class eligibility and description from the same manual entries.
 
 | Shattered Lands | Wake of the Ravager |
 |---|---|
