@@ -1,6 +1,6 @@
 # Class and kit information beside character creation
 
-**Proposal for Daaki. Estimate 4–6 developer days after the inventory package.** Move the intact creation board to the left and use the right third of a 1920×1080 canvas for the highlighted choice. Reserve the same rectangle for either panel font. The guest keeps keyboard focus and receives every click on the creation board. The information panel is read-only. With DS_WIDE=0 the original board fills the usual 4:3 area.
+**Proposal for Daaki. Estimate 4–6 developer days after the inventory package.** Move the intact creation board to the left and use the right third of a 1920×1080 canvas for the highlighted choice. Use the game’s own lettering inside the information panel. The guest keeps keyboard focus and receives every click on the creation board. The information panel is read-only. With DS_WIDE=0 the original board fills the usual 4:3 area.
 
 | Choice | Shattered Lands | Wake of the Ravager |
 |---|---|---|
@@ -28,9 +28,9 @@ Preview a hovered or keyboard-focused row on the next presentation. On pointer e
 | Observe focus, hover, selection and no-kit transitions in both games | 1–2 | A click can replace the window or clear multiple choices |
 | Draw and test both fonts, resolutions, long descriptions and keyboard paths | 2 | Long multiclass entries need paging without taking creation focus |
 
-Allow another 1–2 days for the optional desktop Loader tab. The creation feature awaits Daaki’s choice.
+Allow another 1–2 days for the optional desktop Loader tab. The creation feature awaits Daaki’s approval of the [game-style board](2026-12-wide-panel-art.md).
 
-### Font decision for the first package
+### Earlier font layout studies
 
 | Screen | Smooth | Pixel |
 |---|---|---|
@@ -38,4 +38,4 @@ Allow another 1–2 days for the optional desktop Loader tab. The creation featu
 | Ravager inventory | [Smooth](../playtest/reviews/wide-screens/inventory-rav-smooth.png) | [Pixel](../playtest/reviews/wide-screens/inventory-rav-pixel.png) |
 | Five-reply conversation | [Smooth](../playtest/reviews/wide-screens/dialogue-smooth.png) | [Pixel](../playtest/reviews/wide-screens/dialogue-pixel.png) |
 
-The plates share bounds. The pixel sample uses the BSD-licensed Spleen glyphs already in Recompiled. The smooth sample is the census serif. Both are review mock-ups.
+These earlier plates establish the layout. The selected art direction is documented in the [four game-style boards](2026-12-wide-panel-art.md). The plates share bounds. The pixel sample uses the BSD-licensed Spleen glyphs already in Recompiled. The smooth sample is the census serif. Both are review mock-ups.
