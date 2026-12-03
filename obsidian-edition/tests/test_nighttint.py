@@ -11,6 +11,9 @@ import shutil
 import struct
 import sys
 import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock, patch
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TESTS)
@@ -413,6 +416,66 @@ class LoaderTests(unittest.TestCase):
         gd.seconds = 6 * 3600  # (dawn: a new table)
         nt.update(gd, HDR, True, 1, 10.2)
         self.assertGreater(len(gd.guest.writes), n)
+
+
+    def test_ravager_humbleton_cave_and_forest_at_midnight(self):
+        # The cave entrance in Humbleton moves the party within region 1.
+        # Both squares are documented in playtest/RESEARCH-RAVAGER.md.
+        from dsloader import ravlog
+
+        from test_core import build_gff
+
+        guest = game(MIDNIGHT).guest
+        log = ravlog.RavDiceLog(guest)
+        self.addCleanup(ravlog.restore_layout)
+        gd = log.game = ravlog.RavGameData(log.guest, 0x5000)
+        log.tsr_hdr = HDR
+        for offset, value in ((ravlog.HDR_LEN, ravlog.NIGHT_HDR_END), (ravlog.RAV_NIGHT_OFF, NIGHT),
+                              (ravlog.DSCLOG2_DAC_CHANGES, 1)):
+            guest.write(HDR + offset, struct.pack("<H", value))
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        floors = bytearray(128 * 98)
+        floors[20 * 128 + 20] = 132
+        Path(directory.name, "RGN001.GFF").write_bytes(build_gff({("MAP ", 1): floors}))
+        folder = patch.object(ravlog.ravager, "find_dir", return_value=directory.name)
+        folder.start()
+        self.addCleanup(folder.stop)
+        base = gd.ds * 16
+        guest.write(base + ravlog.ADDRESSES["REGION"], struct.pack("<H", 1))
+        guest.write(base + ravlog.ADDRESSES["GAME_TIME_SCALE"], bytes([1]))
+        guest.write(base + ravlog.ADDRESSES["GAME_TIME_PTR"], struct.pack("<HH", 0, 0x4000))
+        guest.write(0x40000, struct.pack("<i", MIDNIGHT))
+        palette = bytearray(guest.read(FAR * 16 + DAC, 768))
+        for i in ravlog.RAV_CYCLED:
+            palette[3*i:3*i+3] = bytes(3)
+        for x, y, rgb in ((73, 86, nighttint.light(0)), (20, 20, nighttint.INDOOR_NIGHT)):
+            with self.subTest(square=(x, y)):
+                guest.write(base + ravlog.RAV_POSITIONS, struct.pack("<HH", x * 16, y * 16))
+                log._night_pass(10.0)
+                self.assertEqual(guest.read(TAIL * 16 + NIGHT, 1), b"\x01")
+                self.assertEqual(guest.read(TAIL * 16 + NIGHT + 1, 256),
+                                 nighttint.night_table(bytes(palette), rgb, ravlog.RAV_CYCLED))
+
+    def test_game_region_files_allow_lowercase_names(self):
+        from dsloader import dicelog, launch, ravlog
+        from test_core import build_gff
+
+        tile_map = bytes([132]) * (128 * 98)
+        with TemporaryDirectory() as directory:
+            for reader, owner, lookup, filename, chunk, region in (
+                (dicelog.DiceLog._region_map, launch, "find_game_dir", "rgn03.gff", "RMAP", 3),
+                (ravlog.RavDiceLog._rav_region_map, ravlog.ravager, "find_dir", "rgn001.gff", "MAP ", 1),
+            ):
+                with self.subTest(filename=filename), patch.object(owner, lookup, return_value=directory):
+                    original = Path(directory, filename.upper())
+                    original.write_bytes(build_gff({(chunk, region): tile_map}))
+                    log = Mock(game_dir=directory)
+                    self.assertEqual(reader(log, region), tile_map)
+                    original.rename(Path(directory, filename))
+                    tiles = reader(log, region)
+                    self.assertIsNotNone(tiles)
+                    self.assertEqual(tiles, tile_map)
 
     def test_the_sequel_s_offsets_colours_and_redraw_word(self):
         """Wake of the Ravager (ravlog._night_pass): NIGHT_ON's offset at the header's +2138, its own 0-31
