@@ -148,8 +148,9 @@ class NpcItemTests(unittest.TestCase):
                 template = bytearray(game.ITEM_SIZE)
                 struct.pack_into('<h', template, 0, -picture)
                 with patch.object(npclights, '_template', return_value=template):
-                    for outcome in ('friendly', 'fight ended', 'switch off after retreat'):
+                    for outcome in ('friendly', 'fight ended', 'switch off after retreat', 'map actor removed'):
                         with self.subTest(picture=picture, outcome=outcome):
+                            struct.pack_into('<Bh', self.m, THINGS + thing * 3, 2, owner)
                             combat.return_value = True
                             foes.return_value = [thing]
                             npclights.give_loot(gd, False)
@@ -160,6 +161,8 @@ class NpcItemTests(unittest.TestCase):
                                 foes.return_value = []
                             else:
                                 combat.return_value = False
+                            if outcome == 'map actor removed':
+                                struct.pack_into('<Bh', self.m, THINGS + thing * 3, 0, game.NO_ITEM)
                             npclights.give_loot(gd, False, enabled=outcome != 'switch off after retreat')
                             self.assertEqual([i for i, _, _ in gd._worn(owner)], [82])
                             self.assertEqual(item_at(self.m, 82), stock)

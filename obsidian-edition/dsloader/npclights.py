@@ -93,7 +93,7 @@ def _template(path, modified, obj):
 
 
 def _recover_lights(gd, area, foes):
-    for identity, (item, picture) in list(gd.staged_npc_lights.items()):
+    for identity, (item, picture, name) in list(gd.staged_npc_lights.items()):
         region, thing, owner = identity
         if region != area:
             continue
@@ -102,15 +102,15 @@ def _recover_lights(gd, area, foes):
         items = ring.held(gd)
         if gd.region() != area:
             return
-        current = gd.combatant_creature(thing)
-        if current == owner and gd.in_combat() and thing in rings.enemies(gd):
+        if gd.in_combat() and any(gd.combatant_creature(foe) == owner for foe in rings.enemies(gd)):
             continue
         # Only unlink the exact staged record while it still belongs to the
         # original, living creature. Native death moves it to a loot pile.
         record = gd.creature(owner)
         alive = (len(record) >= game.CREATURE_SIZE and struct.unpack_from("<h", record)[0] > 0
                  and record[game.CREATURE_STATUS] != rings.STATUS_DEAD)
-        if alive and current == owner and any(
+        same_owner = record[game.CREATURE_NAME:game.CREATURE_NAME + 16] == name
+        if alive and same_owner and any(
                 i == item and struct.unpack_from("<h", data)[0] == -picture
                 for i, data, _ in gd._worn(owner)):
             if not ring.unlink(gd, items, item, "unstage surviving NPC's light", empty=True):
@@ -165,5 +165,6 @@ def give_loot(gd, ravager, writable_head=None, *, enabled=True):
             with writable_head(index) if writable_head else nullcontext():
                 entry = ring.Items(gd).word(ring.FREE_ITEMS)
                 if npcitems.add_to(gd, index, bytes(item)):
-                    gd.staged_npc_lights[area, thing, index] = entry, obj
+                    name = gd.creature(index)[game.CREATURE_NAME:game.CREATURE_NAME + 16]
+                    gd.staged_npc_lights[area, thing, index] = entry, obj, bytes(name)
     return []
