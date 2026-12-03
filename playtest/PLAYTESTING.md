@@ -133,6 +133,8 @@ Run these in order, from `playtest/`, at the start of every test and again after
      and data (from `kit_names` to `scr_to`: the two XMS move blocks after it change once a pick window has
      been kept, so they aren't compared), and checks the game's item types and names in memory are the chunks of the Loader's copy
      of GPLDATA (`itemtables.py`, memory pass 7) with DSCLOG's notes of them (`types_first` 115). Compare code, not the whole image: the variables in it differ once the game runs.
+     Compare the dust renderer at `puff_draw_far` in the tail. The short `puff_draw` stub is followed
+     by live dust state.
      To do it by hand, take the offsets from [the helper's
      segment](../obsidian-edition/DEVELOPMENT-INTERNALS.md#dsclogs-segment) and [the far
      block](../obsidian-edition/DEVELOPMENT-INTERNALS.md#the-far-block): a tool reading the far block's data

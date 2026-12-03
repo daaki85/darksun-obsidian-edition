@@ -1,0 +1,83 @@
+# Helper memory before world and NPC lighting
+
+The control is the held lantern-slot tip, `d0d25786`. The moved helpers are
+`DSCLOG.EXE` MD5 `0eb5e358` and `DSCLOG2.EXE` MD5 `175b65bc`. See the
+[memory report](../../reports/memory-pass-2026-12-03.md) for the assembled limits
+and estimated lighting costs.
+
+## DOSBox 0.74-3
+
+On Shattered Lands, the slave-pens save `pens-after-arena` loaded into region
+29h at (1672, 344) with the map open in a 320×240 window. `buildcheck.py` matched
+all 127 vectors and the loaded code and tables. `fountain-user` loaded at
+(888, 1512) and the ambush reached combat on turn 3 after dismissing messages.
+`selling-junk-user` reached Kalzith’s SELL window with Gerakis selected, checked
+against the screen capture and the closed map flag.
+
+On Ravager, `ravager-after-ambush` loaded the party on the Tyr street.
+`ravtail.py` matched the helper’s F1Eh tail offset, signature and tables. The
+sequel uses the playtest kit’s `dosmem.py` for the same MCB measurement because
+`memaudit.py` assumes Shattered Lands’ header and map locations.
+
+| Build and state | Largest free UMB (bytes) | Total conventional DOS free (bytes) | Largest conventional free block (bytes) |
+| --- | ---: | ---: | ---: |
+| Shattered Lands, #556, pens map | 19,456 | 97,008 | 95,936 |
+| Shattered Lands, after, pens map | 19,440 | 97,008 | 95,936 |
+| Shattered Lands, after, fountain ambush | 19,440 | 93,952 | 93,888 |
+| Shattered Lands, after, Kalzith’s shop | 19,440 | 126,704 | 121,536 |
+| Shattered Lands, after, Ester’s spell picture | 19,440 | 97,008 | 95,936 |
+| Ravager, after, Tyr map | 57,264 | 69,376 | 69,312 |
+| Ravager, after, opening ambush | 57,264 | 66,304 | 66,240 |
+
+The Ravager combat sample came from a new game’s Tyr ambush. After the
+opening talk, the sequel’s combat flag was set and creature 27 had the turn.
+The resident helper’s tail tables matched the assembled build.
+
+Shattered Lands’ quick-save request wrote slot 1 (85,680 bytes). Quick load
+returned to the slave pens at (1672, 344).
+
+## DOSBox-X 2026.12.01
+
+Built the Linux SDL2 emulator from tag `dosbox-x-v2026.12.01` and used the
+Loader’s memory-file configuration. The pens map and fountain ambush were
+sampled at 20,000 cycles. The SELL window showed Kalzith and the original party’s
+inventory. The read used that run’s guest memory file. Ravager loaded the Tyr
+save and reached the opening ambush in a separate fresh game.
+
+| Game and state | Largest free UMB (bytes) | Total conventional DOS free (bytes) | Largest conventional free block (bytes) |
+| --- | ---: | ---: | ---: |
+| Shattered Lands, pens map | 59,376 | 94,880 | 94,880 |
+| Shattered Lands, fountain ambush | 59,376 | 94,880 | 94,880 |
+| Shattered Lands, Kalzith’s shop | 59,376 | 124,576 | 124,576 |
+| Shattered Lands, Ester’s spell picture | 59,376 | 94,880 | 94,880 |
+| Ravager, Tyr map | 97,200 | 67,232 | 67,232 |
+| Ravager, opening ambush | 97,200 | 66,208 | 66,208 |
+
+For the spell, the disposable fountain fixture held the visible foes to keep
+Ester’s casting from being interrupted. The capture shows the picture on the
+map at the point of the audit. The fixture was discarded without saving.
+
+In Ravager, the Tyr party saved to slot 2 as MEMORY PASS (51,771 bytes).
+Walking changed the observed party position from (1250, 1380) to (1248, 1364).
+Loading slot 2 returned it to (1250, 1380). On the loaded map, Thy’rokh’s
+Cure Light Wounds raised Terrannus from 1 to 8 HP and used one first-level slot.
+
+## Recompiled
+
+Shattered Lands loaded the same slave-pens save, at (1672, 344) in region 29h.
+The map flag was 1. `memaudit.py` found **62,848 bytes** conventional memory free,
+all in one block. Ravager loaded the Tyr save in region 32h, leader square
+(77, 86), with screen state 1. Its MCB chain had **74,832 bytes** free after
+the game in one block. Neither game had free space in its own heap in these
+samples. The saved entry lists are in [Recompiled draft #75](https://github.com/daaki85/darksun-recompiled/pull/75).
+
+## Running the checks in Cloud
+
+The initial `/proc/PID/mem` open failed in the command sandbox. The approved
+live runs used the test emulator’s PID from its own work folder. Separate
+displays and PID files prevented a stale or unrelated emulator from supplying
+a sample.
+
+The DOSBox-X slave-pens run showed why the build check should read
+`PUFF_DRAW_FAR` itself. Its fixed-length read from the resident stub
+reached live dust state that had already changed after loading the save.

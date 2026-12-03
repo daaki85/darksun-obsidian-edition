@@ -175,6 +175,21 @@ class ThiefGearTests(unittest.TestCase):
                 mu.mem_write(SS * 16 + 0x606, struct.pack("<H", item))
                 self.assertEqual(self.box_line(mu, typ), want)
 
+    def test_charge_line_uses_tail_segment(self):
+        """The item-box handler passes the segment containing the formatted charges to the drawer."""
+        for charges, expected in ((7, b"Charges: 7"), (255, b"Charges:255")):
+            with self.subTest(charges=charges):
+                mu = self.machine([(RING, rp.FINGER, 0)])
+                mu.mem_write(ITEMS * 16 + 0x0E, struct.pack("<HH", charges, 1))
+                # The original call to the drawer supplies a far pointer nine bytes before the return.
+                mu.mem_write(TSR * 16 + 0xFFE7, struct.pack("<HH", 0x7000, GAME_DS))
+                mu.mem_write(GAME_DS * 16 + 0x7000, b"\xcb")  # RETF
+                rp.ProtectionTests.call(self, mu, "probe_item_box", esi=RING)
+                segment, = struct.unpack("<H", mu.mem_read(TSR * 16 + self.sym["ib_seg"], 2))
+                self.assertEqual(segment, TSR + self.sym["TAIL_PARAS"])
+                text = mu.mem_read(TSR * 16 + self.sym["ib_charges_text"], len(expected) + 1)
+                self.assertEqual(bytes(text), expected + b"\0")
+
     @unittest.skipUnless(ravager.is_wotr_dir(os.environ.get("DSUN_WOTR")), "needs the sequel (DSUN_WOTR)")
     def test_sequel_types(self):
         """The sequel's Cloak (28, the kits' starting cloak) is worn as a cloak by its type's +05h, as IB_SKILLS

@@ -34,6 +34,15 @@ Shattered Lands’ segment includes 992 bytes reused after the installer. Ravage
 
 The stage deltas compare successive assembled snapshots. The #497 interval starts at the common ancestor and includes its upstream merges. The development branch advanced independently, so the first and last rows give the comparison against its current tip. HMA and PSP sizes agree across the maps. #524’s final review tests are included in this stack.
 
+## Live measurements
+
+[The playtest log](../playtest/logs/2026-12-03-helper-memory.md) records the conventional DOS memory
+and the largest free upper-memory block in each verified emulator scene. With the map open in
+Recompiled, Shattered Lands had **62,848 bytes** conventional memory free and Ravager had **74,832**.
+The Shattered Lands sample uses the pens save from the DOSBox audit. The earlier Recompiled #54
+reading was 65,040 bytes, 2,192 above the new reading. The current reading includes the lighting
+stack and this pass.
+
 ## Moves
 
 - Both games now draw dust puffs from tail code. The renderer keeps the row buffer in its own tail segment and reads view and drawing state from the original resident segment.
