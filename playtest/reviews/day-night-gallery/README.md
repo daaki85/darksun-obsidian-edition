@@ -117,7 +117,7 @@ The fixture equipped all four living members and set the lighting clock to midni
 The Serf at 26h now follows the outdoor quarter-hour table. The image above
 records the earlier build. The other all-outdoor exception found in this check
 was the Gemfields (06h), whose surface has lava flows and geysers. The slave
-pens (29h) already had an exception. The Sand Oasis (12h), wagon train (08h),
+pens (29h) already had an exception. The Sand Oasis (12h), Salt Oasis (21h), wagon train (08h),
 slavers’ camp (14h), elven caravan (1Ah), desert lines (22h) and hot springs
 (23h) already take the outdoor path. Gedron (03h), Teaquetzl (0Bh) and 0Dh
 select the light from the leader’s floor tile.
@@ -133,7 +133,11 @@ dialogue alone therefore cannot establish a roofed-light capture. Jark’s
 caravan and the Serf’s field are open-sky trading sites.
 
 
-Shattered Lands — the captures verify a roofed room and two trading sites. Melkor trades outdoors, and the Serf trades in a field. A roofed retail shop is still missing.
+A follow-up midnight capture at Teaquetzl (11,82) shows the armorer and
+forge inside a walled shop with a south doorway. The current tile rule gives
+this shop the blue outdoor table. This explains why a roofed shop can look
+different from the warm Gedron room in the gallery. The follow-up capture
+used Recompiled with this helper and the same midnight colour tables.
 
 <img src="ravhome-house-day.png" width="48%" alt="The room in daylight."> <img src="ravhome-house-night.png" width="48%" alt="The same room takes the warm night tint.">
 
