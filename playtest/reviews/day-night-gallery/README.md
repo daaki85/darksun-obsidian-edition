@@ -114,6 +114,25 @@ The fixture equipped all four living members and set the lighting clock to midni
 
 *Shattered Lands · the Serf’s trading field (area 26h) · 00:00 (clock fixture). The night pass applies the warm indoor tint to this area even though the trader stands among crops.*
 
+The Serf at 26h now follows the outdoor quarter-hour table. The image above
+records the earlier build. The other all-outdoor exception found in this check
+was the Gemfields (06h), whose surface has lava flows and geysers. The slave
+pens (29h) already had an exception. The Sand Oasis (12h), wagon train (08h),
+slavers’ camp (14h), elven caravan (1Ah), desert lines (22h) and hot springs
+(23h) already take the outdoor path. Gedron (03h), Teaquetzl (0Bh) and 0Dh
+select the light from the leader’s floor tile.
+
+**Shops.** The clue book describes the Teaquetzl armorer’s shop and its forge
+at village location 19. His placed figure (284) stands at tile (11,82).
+That square and its eight neighbours all have RMAP floor 45, which the current
+Teaquetzl lighting rule classifies as outdoors. The Weapon Merchant (285)
+stands on floor 6 at (42,53), the Bowyer (283) on floor 1 at (48,66), and
+Gedron’s Melkor (233) on floor 9 at (78,75). None of those counters, or
+their eight immediate neighbours, selects an indoor floor either. The shop
+dialogue alone therefore cannot establish a roofed-light capture. Jark’s
+caravan and the Serf’s field are open-sky trading sites.
+
+
 Shattered Lands — the captures verify a roofed room and two trading sites. Melkor trades outdoors, and the Serf trades in a field. A roofed retail shop is still missing.
 
 <img src="ravhome-house-day.png" width="48%" alt="The room in daylight."> <img src="ravhome-house-night.png" width="48%" alt="The same room takes the warm night tint.">

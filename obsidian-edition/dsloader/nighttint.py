@@ -42,8 +42,9 @@ PLAIN = 0.03  # a light this near the colours as drawn draws them as they are (t
 WEIGHTS = (2, 4, 3)  # how much a difference in red, green and blue counts in finding the nearest colour
 HUE = 2  # ... and a difference in green against red and blue together (G - (R+B)/2): without it a grey street
 # at night went to the sequel's dark violets, nearest by RGB alone (Ravager's after-ambush street, 2026-12-01)
-OPEN_SKY = frozenset((0x29,))  # maps under the open sky that stealth.OUTDOORS leaves out: the slave pens (no
-# roofs on their cells: RGN29's map as drawn, 2026-11-30; Daaki's choice that they darken)
+# Open regions omitted from stealth's skill-specific list: the Gemfields,
+# the Serf's trading field and the roofless slave pens.
+OPEN_SKY = frozenset((0x06, 0x26, 0x29))
 REDRAW_AFTER = 0.3  # seconds after a new table to have the view drawn again
 
 

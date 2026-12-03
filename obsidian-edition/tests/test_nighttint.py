@@ -312,7 +312,7 @@ HDR, TAIL, NIGHT, FAR, DAC = 0x10000, 0x2000, 0x40, 0x3000, 0x100
 
 
 def game(seconds, outdoors=True):
-    gd = Game(seconds, outdoors, 0x02 if outdoors else 0x06)  # (open desert; a roofed map)
+    gd = Game(seconds, outdoors, 0x02 if outdoors else 0x28)  # (open desert; a roofed map)
     m = gd.guest
     m.write(HDR + nighttint.TSR_TAIL_SEG, struct.pack("<H", TAIL))
     m.write(HDR + nighttint.TSR_NIGHT_OFF, struct.pack("<H", NIGHT))
@@ -406,11 +406,13 @@ class LoaderTests(unittest.TestCase):
         self.assertEqual(nighttint.NightTint().wanted(game(0), True), nighttint.light(8 * 3600))
         self.assertEqual(nighttint.NightTint().wanted(game(MIDNIGHT), True), (0.36, 0.44, 0.74))
 
-    def test_the_pens_follow_the_clock(self):
+    def test_open_fields_and_pens_follow_the_clock(self):
         gd = game(MIDNIGHT, outdoors=False)
         self.assertEqual(nighttint.NightTint().wanted(gd, True), nighttint.INDOOR_NIGHT)
-        gd.where = 0x29  # (the slave pens: no roofs, though stealth's OUTDOORS leaves them out)
-        self.assertEqual(nighttint.NightTint().wanted(gd, True), (0.36, 0.44, 0.74))
+        for region in (0x06, 0x26, 0x29):
+            with self.subTest(region=region):
+                gd.where = region
+                self.assertEqual(nighttint.NightTint().wanted(gd, True), nighttint.light(0))
 
     def test_no_mark_no_write(self):
         gd = game(MIDNIGHT)
@@ -518,7 +520,7 @@ class LoaderTests(unittest.TestCase):
         self.assertIsNotNone(nighttint.NightTint(floor_map=lambda r: bytes(tiles)).wanted(gd, True))
         gd.pos = (10 * 16, 10 * 16)
         self.assertIsNotNone(nighttint.NightTint(floor_map=lambda r: None).wanted(gd, True))
-        gd.where = 0x06  # (not a map with open ground)
+        gd.where = 0x28  # (the sewers)
         self.assertEqual(nighttint.NightTint(floor_map=lambda r: bytes(tiles)).wanted(gd, True), nighttint.INDOOR_NIGHT)
 
     def test_region_files_found_in_either_case(self):
