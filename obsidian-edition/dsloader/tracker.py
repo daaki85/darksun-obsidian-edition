@@ -262,7 +262,9 @@ class PartyTracker:
         seen = {c: (i, self.game.creature_name(i) if c not in self.monsters else self.monsters[c][1], hp(i))
                 for c, i in combatants.items() if hp(i) is not None}
         region, self.region = self.region, self.game.region()
-        if region != self.region:  # a new area: its people, not deaths
+        if region != self.region:  # a new area: its people, not deaths (but a death seen, waiting on its HP line)
+            out = [self._killed(self.monsters[c][0], self.monsters[c][1], now) for c in self.held if c in self.monsters]
+            self.held.clear()
             self.monsters = seen
             return out
         gone = [c for c, (i, _, _) in self.monsters.items() if seen.get(c, (None,))[0] != i]
@@ -270,6 +272,8 @@ class PartyTracker:
         for combatant, (index, name, old_hp) in self.monsters.items():
             if combatant in gone:  # its record may remain, if it is still its own
                 if area_change or self.game.creature_name(index) != name:
+                    if self.held.pop(combatant, None) is not None:  # (a death seen before the area went: issue #558)
+                        out.append(self._killed(index, name, now))
                     continue
                 now_hp = hp(index)
             else:
