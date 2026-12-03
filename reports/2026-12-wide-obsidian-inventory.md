@@ -30,4 +30,10 @@ These four 1920×1080 boards use the modded equipment screen. The left board is 
 
 The inventory producer is DSCLOG's PROBE_DAM_LINE and PROBE_MISSILE_LINE, with the matching DAM_LINE and missile handler in DSCLOG2. The item-box producer is SIZE_PRE at SL 72A8Ah and Ravager 7B1B2h. The material or charges line comes from the item-box hook at SL 8C1A1h and Ravager 9A4FEh. Capture final helper output while drawing the active guest window. A resource name lookup can disclose an unidentified item and a stock damage formatter can lose the mod's multiplier. [SL helper](../obsidian-edition/dos/dsclog.asm) · [Ravager helper](../obsidian-edition/dos/dsclog2.asm)
 
-The captures linked here are from earlier mod playtests. The boards illustrate equipped weapons and an identified weapon box. A paired unidentified-item capture, a zero-PSI capture and a per-game capture for every conditional INFO line are still outstanding.
+The captures linked here are from earlier mod playtests. The boards illustrate equipped weapons and an identified weapon box. A paired unidentified-item capture and a per-game capture for every conditional INFO line are still outstanding.
+
+## A character with no PSI
+
+In the Fire Fields test party I temporarily set current and maximum PSP to zero and opened K’ratchek’s inventory in DOSBox. The native panel printed PSI 0/0 and AC 9. The proposed host row omits the empty PSI field and its separator. The scratch run restored all eight PSP words after the capture. [DOSBox inventory](../playtest/reviews/wide-screens/dosbox-sl-zero-psi.png)
+
+![Proposed compact row with AC alone](../playtest/reviews/wide-screens/sl-ac-row.png)

@@ -23,3 +23,7 @@ Use creation parchment BMP 20086 for the side panel. Keep the outlines of its ir
 The layout owns panel bounds, draw order, guest rectangles, the active choice and input focus. The paint routine receives those rectangles and text runs and reads the current game’s window images, bitmap font and palette. Changing a frame, border or text colour must leave hit testing untouched. The player’s runtime cache holds the decoded surfaces. The PNGs in this review directory are the only new visual artifacts for these four boards.
 
 The previous smooth and plain-pixel comparisons are historical layout studies. The lettering selected for this proposal is the player’s game font with carved headings from its buttons. Daaki approved conversation and creation. The new inventory and item-box boards await review.
+
+## Conversation playtest
+
+At 1920×1080 and 2560×1440 the lower slab repeats its face at native texel size. The ten Tyr runs each began before opening the conversation. For each of the five choices the physical mouse click and matching number key produced the same next speech. [Actual 2560×1440 frame](../playtest/reviews/wide-screens/conversation-2560.png) · [All ten responses](../playtest/reviews/wide-screens/uhubito-five-choices.png)
