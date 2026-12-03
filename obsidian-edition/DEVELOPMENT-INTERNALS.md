@@ -287,6 +287,14 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and th
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 56 names, 44 types | the same | 0: a new one raises both sides' count; it costs no resident memory (the game's tables are as long as the chunks) |
 
+Recompiled Shattered Lands had **4,432 bytes of conventional memory free**
+at Ester’s Curse cast in the fountain ambush, with the guest ceiling reduced
+by 57,392 bytes to 567,920 bytes. The overhead map and the fight both worked
+at that ceiling. The Recompiled replay measures the cast at the normal
+ceiling and deducts the same 57,392 bytes. It fails below **2,048 bytes**
+after that deduction. See the
+[playtest log](../playtest/logs/2026-12-03-helper-memory.md#recompiled-conventional-memory-cutoff).
+
 To check them after a change, build a scratch copy with `[map all FILE]` as its
 first line (`nasm -f bin -I dos/ -o /tmp/x.exe COPY`, from `obsidian-edition/`)
 and read the symbols in the map. What each change took is in the
