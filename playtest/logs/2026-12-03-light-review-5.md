@@ -20,7 +20,11 @@ The original picture was 1077. Map thing 29 resolved to creature 10, **Lsr Fire 
 
 Autosave and quick save were disabled in the disposable fights. The regression covers each of the 48 original placements in the two games, including hostile eligibility, a same-picture neighbour, a pre-existing matching item and the different fuel defaults for torch and lantern. These checks simulate the item insertion. The two native traces above follow actual item numbers to loot.
 
+On the combined branch I repeated Tyr with the soldier’s original 61 HP. Before the attack his equipment occupied list 488 without a torch. The game changed his side from 1 to 7 and the Loader added torch 221. The next observations showed 61, 36, 10 and finally zero HP. After the native kill, the same torch was in loot list 465 with all 60 minutes. The other newly hostile carrier, creature 6, received a separate torch (234, list 509). The miner and Caravan Master remained neutral and received neither. This repeat used the ordinary attack and native HP throughout.
+
 ## PR order and helper identity
+
+The foundation before the lantern slot is mod #524 followed by #555, and Recompiled #68 before #69.
 
 | Step | Mod | Recompiled |
 |---|---|---|
