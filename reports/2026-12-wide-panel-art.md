@@ -31,3 +31,27 @@ At 1920×1080 and 2560×1440 the lower slab repeats its face at native texel siz
 The Shattered Lands merchant conversation also opened on the modded build. Selecting a reply advanced the dialogue and the merchant opened the guest shop. [SL conversation during the sale route](../playtest/reviews/wide-screens/sl-conversation-live.png)
 
 The final dialogue paint anchors the stone to the guest's scroll-control strip. The upper and lower windows now reach the controls without drawing a second bevel. The two dialogue images below came from independent SDL runs. The other panels in the comparison are proposal boards displayed at both target sizes. [Edge comparisons at 1920×1080 and 2560×1440](../playtest/reviews/wide-screens/panel-edge-comparisons.png).
+
+## Conversation headings for Daaki
+
+Both images use the same five replies and the same positions for the portrait, reply rows and guest controls. The left image is the current runtime. The right image is a design option using the carved GAME button letters for the speaker and reply heading. The guest's dialogue feed supplies the reply title. The guest shows a portrait without a name in this scene, so a runtime speaker heading would also need a resolved current actor or the Loader’s learned speaker name. The design shows Caravan Master for Uhubito. An unresolved speaker should leave that space available for the speech.
+
+| Current game lettering | Carved headings |
+|---|---|
+| ![Current Uhubito dialogue](../playtest/reviews/wide-screens/game-style-conversation.png) | ![Caravan Master and What Do You Say in carved lettering](../playtest/reviews/wide-screens/game-style-conversation-carved.png) |
+
+### Scrolling and the right corners
+
+The native menu has up to ten 51-byte reply slots and displays five at a time. In SL the first-visible index, count and reply table are at DS:5502h, 5503h and 5537h. In Ravager they are at DS:6321h, 6322h and 6356h. The title occupies the 51 bytes immediately preceding the replies. Recompiled reads this window, trims the left padding and aligns each answer after its key label.
+
+For a repeatable seven-row test I extended Uhubito’s five-choice menu with two existing reply strings in a disposable test build. The normal game handled scrolling, drawing, input and returning the selection. One Down moved the first-visible index from 0 to 2. Stock showed the five visible texts without a number prefix. In wide mode the approved number column shows the active keys 1–5. Key 4 in stock and a click on wide row 4 each returned script reply **6**. In another wide run key 5 returned script reply **7**. The fixture adds no dialogue or code to the shipped game. [Stock and wide after scrolling](../playtest/reviews/wide-screens/conversation-scrolled.png)
+
+The extended stone now ends at the slab’s native right corner. Transparent texels leave the lit scene visible and the live arrow buttons stay inside the bevel. The new SL capture is from the Gedron merchant route after the corner change. [SL at 1920×1080](../playtest/reviews/wide-screens/sl-conversation-live.png) · [Ravager at 2560×1440](../playtest/reviews/wide-screens/conversation-2560.png)
+
+### Creation in both games
+
+Each board uses its own game’s WARDEN selection, parchment and lettering. The description wraps inside a 117-texel column, with at least 16 texels between text and the panel bounds on each side. Both panels take the class eligibility and description from the same manual entries.
+
+| Shattered Lands | Wake of the Ravager |
+|---|---|
+| ![Shattered Lands Grove Warden board](../playtest/reviews/wide-screens/game-style-creation.png) | ![Ravager Grove Warden board](../playtest/reviews/wide-screens/game-style-rav-creation.png) |
