@@ -146,12 +146,10 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
     from . import game, ravager, ravtransfer
     if sl_type in (ravtransfer.SL_WIZARD_SCROLL, ravtransfer.SL_PRIEST_SCROLL):
         return KEEPSAKE_TYPE  # (the scrolls made here are of spells the sequel lacks: ravtransfer.item)
-    if sl_type == game.LANTERN_TYPE:
-        return 12  # the sequel’s plain girdle type
     weapon = ravager.sequel_weapon_type(sl_type)  # (five plain Ravager weapons: the sequel's own)
     if weapon is not None:
         return weapon
-    if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in (*game.KREEN_TYPES, game.TORCH_TYPE):
+    if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in (*game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE):
         return ravager.mod_type(sl_type)
     if sl_table and wotr_table:
         weapon = weapon_type(sl_type, types, sl_table, wotr_table)

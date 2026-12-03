@@ -20813,6 +20813,8 @@ rl_sites:
 .cmp:   pop bx
         jmp ns_cmp
 .none:  pop bx
+        call tail_go
+        dw inventory_light_far
 ..@site_iret:                           ; (a site with nothing to do: NOP_SITE's)
         iret
 %macro site 2                           ; site %1's code %2, in order (the build fails if not)
@@ -30066,6 +30068,10 @@ pierce_find_t:                      ; (PIERCE_FIND, the tail's)
         ret                         ; (CF clear: equal)
 .no:    stc
         ret
+%define SLOT_FIRST 196
+%define SLOT_FRAME 12
+%define SLOT_RETURN retf
+%include "inventory_light.inc"
         align 16, db 0          ; (KEPT_PARAS counts whole paragraphs)
 tail_end:
 TAIL_BYTES equ tail_end - tail_start

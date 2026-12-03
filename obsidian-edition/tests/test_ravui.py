@@ -141,6 +141,11 @@ class GameFileTests(unittest.TestCase):
                         if before[row][col] != after[row][col]}
                 self.assertTrue(diff)
                 self.assertTrue(all(x <= col < x+18 and y <= row < y+18 for col, row in diff))
+            elif key == ("BMP ", 13007):
+                self.assertEqual(struct.unpack_from("<H", copy[key], 4)[0], 24)
+                for index in range(23):
+                    self.assertEqual(sequelicons.decode(chunk, index), sequelicons.decode(copy[key], index))
+                self.assertNotEqual(sequelicons.decode(copy[key], 23), sequelicons.decode(chunk, 2))
             else:
                 self.assertEqual(copy[key], chunk, key)
         # (the save window's page buttons, after ravui: from Shattered Lands' EXIT as ravui put it in, run-length)

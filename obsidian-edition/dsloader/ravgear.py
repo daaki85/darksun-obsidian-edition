@@ -191,7 +191,7 @@ for _key, _type, _name, _pic, _value, _power in zip(
     MAGIC[_key] = Gear(_mod(_type), _name, _value, 2, Picture(_pic, amber_shell), KREEN_LIKE, _power)
 LIGHTS = {
     "torch": Gear(_mod(game.TORCH_TYPE), b"TORCH", 1, 0, Picture(lightart.TORCH), 1610, 0),
-    "hooded lantern": Gear(12, worldgear.LANTERN_NAME, 10, 0, Picture(lightart.LANTERN), 1610, 0),
+    "hooded lantern": Gear(_mod(game.LANTERN_TYPE), worldgear.LANTERN_NAME, 10, 0, Picture(lightart.LANTERN), 1610, 0),
     "eternal coin": Gear(70, worldgear.LIGHT_COIN_NAME, 0, 0, Picture(lightart.COIN), 967, 0),
 }
 GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC, **LIGHTS}

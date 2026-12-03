@@ -42,7 +42,11 @@ class TableTests(unittest.TestCase):
         for p in ravager.PATCHES:
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
-        self.assertEqual(own, {"path", "save_signed", "rand", "ac", "save_natural", "save_sum", "save_nat",
+        self.assertEqual(own, {"light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+                               "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
+                               "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
+                               "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
+                               "path", "save_signed", "rand", "ac", "save_natural", "save_sum", "save_nat",
                                "ammo_cap", "least_scores", "ammo_turn", "aoo_test", "aoo_post", "aoo_kept", "aoo_round", "aoo_no_mark", "aoo_shot", "ammo_okay_1", "ammo_okay_2", "ammo_okay_3",
                                *(f"new_okay_{at:x}" for at, _ in ravager.NEW_AS_OKAY), "power_end_live", "power_end_handle",
                                "power_end_owner", "power_end_count",  # (Share Strength's: the sequel's fields)

@@ -1142,8 +1142,7 @@ Uhubito’s office in Tyr, for example, the street visible through the doorway s
 room’s tint. Step outside and the whole view takes the street’s tint. Fires and other
 animated colours keep their glow.
 
-In both games, a torch in hand casts the widest pool of warm light. A hooded lantern at
-the waist lights a smaller area. The Eternal Coin at the neck gives off a small blue-white
+In both games, a torch in hand casts the widest pool of warm light. A hooded lantern in the square below the waist lights a smaller area and hangs at the hip. A belt fits on the girdle alongside it. The Eternal Coin at the neck gives off a small blue-white
 light. Lights follow the character who wears them. A torch burns for an hour of game time
 while held with **Day and night** on. The lantern and coin last indefinitely.
 

@@ -75,6 +75,7 @@ NO_ITEM = 9999
 # (as the inventory screen shows them: a ring on each hand, 4 and 11; the cloak 12, the feet 13)
 EQUIP_SLOTS = ("arm", "ammo", "missile", "right hand", "finger", "waist", "legs", "head", "neck", "chest",
                "left hand", "finger", "cloak", "foot")
+LIGHT_CLASS = 13  # Stock equipment classes occupy 0 through 12.
 LIGHT_SLOT = 55  # APFM 11271 less 11216. The pack and the other inventory controls retain their codes.
 
 

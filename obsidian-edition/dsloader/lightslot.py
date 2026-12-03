@@ -1,5 +1,6 @@
 """The inventory light square and the worn positions that illuminate a carrier."""
 
+from collections import Counter
 import struct
 
 from . import art, game, icons, lightart, sequelicons
@@ -44,10 +45,11 @@ def chunks(resource):
     square = sequelicons.decode(squares, 2)  # The stock empty pack recess.
     hand = sequelicons.decode(squares, 12)
     # Borrow the silhouette colour from an empty worn square in this palette.
-    ink = next((colour for a, b in zip(hand[3:15], square[3:15])
-               for colour, plain in zip(a[3:15], b[3:15]) if colour is not None and colour != plain), None)
-    if ink is None:
+    inks = Counter(colour for a, b in zip(hand[3:15], square[3:15])
+                   for colour, plain in zip(a[3:15], b[3:15]) if colour is not None and colour != plain)
+    if not inks:
         raise ValueError("empty worn square has no silhouette colour")
+    ink = inks.most_common(1)[0][0]
     for dy, line in enumerate(lightart.drawing(lightart.LANTERN)):
         for dx, colour in enumerate(line):
             if colour is not None:
@@ -78,4 +80,16 @@ def chunks(resource):
         picture = bytearray(background[:-1] + spans + b"\xff")
         struct.pack_into("<I", picture, 0, len(picture))
         picture = bytes(picture)
-    return {("WIND", WINDOW): bytes(out), ("APFM", FORM): bytes(form), ("BMP ", 13001): picture}
+    # Frame 23 is selected by the native repaint when an item leaves square 59.
+    frames, = struct.unpack_from("<H", squares, 4)
+    if frames != 23:
+        raise ValueError("unexpected inventory square frame count")
+    offsets = struct.unpack_from("<23I", squares, 6)
+    start = offsets[0]
+    if start != 98 or any(not start <= off < len(squares) for off in offsets):
+        raise ValueError("invalid inventory square frame directory")
+    frame = (art.plnr_frame(square) if squares[start + 4:start + 9] == b"\xffPLNR"
+             else icons.encode(square)[10:])
+    table = struct.pack("<IH24I", len(squares) + 4 + len(frame), 24,
+                        *(off + 4 for off in offsets), len(squares) + 4)
+    return {("BMP ", 13007): table + squares[start:] + frame, ("WIND", WINDOW): bytes(out), ("APFM", FORM): bytes(form), ("BMP ", 13001): picture}

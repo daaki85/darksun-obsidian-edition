@@ -6075,6 +6075,9 @@ site_int:
         pop bp
         jmp [cs:site_jump]
 site_jump dw 0
+inventory_light_site:
+        push word inventory_light_far
+        jmp tail_site
 site_none:
         iret
 section tail                                ; (SITE_TABLE: the tail's, to RULE_NEW_SPELLS)
@@ -6230,22 +6233,22 @@ site_table:
         dw ns_scroll                        ; 148 SITE_NS_SCROLL (999FBh: a wizard scroll read: a new spell taught from it)
         dw ns_learn                         ; 149 SITE_NS_LEARN (936B4h: CHOOSE A SPELL's pick: a new one's sheet bit)
         dw lv_weapons                       ; 150 SITE_LV_WEAPONS (957BEh: the level up: weapon specs due picked on the weapon window)
-        dw site_none                        ; 151 (none here)
-        dw site_none                        ; 152 (none here)
-        dw site_none                        ; 153 (none here)
-        dw site_none                        ; 154 (none here)
-        dw site_none                        ; 155 (none here)
-        dw site_none                        ; 156 (none here)
-        dw site_none                        ; 157 (none here)
-        dw site_none                        ; 158 (none here)
-        dw site_none                        ; 159 (none here)
+        dw inventory_light_site                        ; 151 (inventory light square)
+        dw inventory_light_site                        ; 152 (inventory light square)
+        dw inventory_light_site                        ; 153 (inventory light square)
+        dw inventory_light_site                        ; 154 (inventory light square)
+        dw inventory_light_site                        ; 155 (inventory light square)
+        dw inventory_light_site                        ; 156 (inventory light square)
+        dw inventory_light_site                        ; 157 (inventory light square)
+        dw inventory_light_site                        ; 158 (inventory light square)
+        dw inventory_light_site                        ; 159 (inventory light square)
         dw fig_wide_all                     ; 160 SITE_FIG_WIDE_ALL (2868Ch: the redraw of what moved: wider, for the figures' shadows)
         dw fig_wide                         ; 161 SITE_FIG_WIDE (2828Ch: the redraw of a rectangle of the view: the same)
         dw fig_keep                         ; 162 SITE_FIG_KEEP (2A347h: a thing drawn: its frame's shadow kept, for when its picture is out)
         dw shop_shine                       ; 163 SITE_SHOP_SHINE (2F7BEh: the wait for an event, its test: a shop's magic items shine)
-        dw site_none                        ; 164 (none here)
-        dw site_none                        ; 165 (none here)
-        dw site_none                        ; 166 (none here)
+        dw inventory_light_site                        ; 164 (inventory light square)
+        dw inventory_light_site             ; 165 (empty lantern square name)
+        dw inventory_light_site             ; 166 (lantern recess on redraw)
         dw site_none                        ; 167 (none here)
         dw site_none                        ; 168 (none here)
         dw site_none                        ; 169 (none here)
@@ -30964,6 +30967,11 @@ VECTORS equ ($ - all_vectors) / 3
 align 16
 install_end:
 section tail
+%define SLOT_RAVAGER 1
+%define SLOT_FIRST 151
+%define SLOT_FRAME 2
+%define SLOT_RETURN iret
+%include "inventory_light.inc"
 align 16
 tail_mid:
 section tailz

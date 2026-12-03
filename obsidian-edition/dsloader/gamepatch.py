@@ -341,6 +341,25 @@ PATCHES = (
     Patch("rand", 0x5C22, bytes.fromhex("8b0e24418b"), _interrupt(VEC_RAND, 5)),
     # saving throw: mov al,[bp-2] / cmp al,[bp-1]
     Patch("save", 0x79BB7, bytes.fromhex("8a46fe3a46ff"), _interrupt(VEC_SAVE, 6)),
+    # Native inventory working squares and worn positions.
+    Patch("light_empty_frame", 0x6DC54, bytes.fromhex("83fe11"), _site(207, 3)),
+    Patch("light_hover_name", 0x6CF6E, bytes.fromhex("1e68451890"), _site(206, 3) + b"\x06\x50"),
+    Patch("light_bind", 0x6C36D, bytes.fromhex("81fee92b"), _site(199, 4)),
+    Patch("light_hover_next", 0x6DDA4, bytes.fromhex("83fe1e"), _site(198, 3)),
+    Patch("light_hover_clear_next", 0x6DE38, bytes.fromhex("83fe1e"), _site(198, 3)),
+    Patch("light_drag_own", 0x6E4D7, bytes.fromhex("83ff1e"), _site(197, 3)),
+    Patch("light_accept", 0x6F14A, bytes.fromhex("837e0812"), _site(200, 4)),
+    Patch("light_class", 0x6F15B, bytes.fromhex("268a87fcff"), _site(201, 5)),
+    Patch("light_owner_list", 0x6EBBA, bytes.fromhex("83fe12"), _site(202, 3)),
+    Patch("light_owner_check", 0x6EC13, bytes.fromhex("83fe24"), _site(203, 3)),
+    Patch("light_wear_effect", 0x6EB70, bytes.fromhex("83fe12"), _site(204, 3)),
+    Patch("light_remove_effect", 0x6ECA3, bytes.fromhex("83fe12"), _site(204, 3)),
+    Patch("light_swap_effect", 0x6ED27, bytes.fromhex("83ff12"), _site(205, 3)),
+    Patch("light_map_size", 0x6C30A, bytes.fromhex("666a60"), bytes.fromhex("666a78")),
+    Patch("light_clear", 0x6D824, bytes.fromhex("f3abb90600"), _site(196, 5)),
+    Patch("light_load", 0x6D8C9, bytes.fromhex("83ff1e"), _site(197, 3)),
+    Patch("light_draw", 0x6DE9C, bytes.fromhex("83ff1e"), _site(197, 3)),
+    Patch("light_draw_next", 0x6D5E6, bytes.fromhex("83fe1e"), _site(198, 3)),
     # AC: mov ax,[bp-6] / add ax,si
     Patch("ac", 0x58FB6, bytes.fromhex("8b46fa03c6"), _interrupt(VEC_AC, 5)),
     # the dialogue window's input routine (kind, far pointer, word): push bp / mov bp,sp

@@ -387,6 +387,25 @@ PATCHES: Tuple[Patch, ...] = (
     # the saving throw's end: "mov al,[bp-2] / cmp al,[bp-1]" (SL's 79BB7h, its six bytes the same),
     # INT VEC_SAVE: DSCLOG2's PROBE_SAVE records the total and the number needed, then compares
     Patch("save", 0x66EA6, bytes.fromhex("8a46fe3a46ff"), gamepatch._interrupt(gamepatch.VEC_SAVE, 6)),
+    # Native inventory working squares and worn positions.
+    Patch("light_empty_frame", 0x7626C, bytes.fromhex("83fe11"), _site(166, 3)),
+    Patch("light_hover_name", 0x75786, bytes.fromhex("1e68d31a90"), _site(165, 3) + b"\x06\x50"),
+    Patch("light_bind", 0x7BBC8, bytes.fromhex("81fee92b"), _site(154, 4)),
+    Patch("light_hover_next", 0x763BC, bytes.fromhex("83fe1e"), _site(153, 3)),
+    Patch("light_hover_clear_next", 0x76450, bytes.fromhex("83fe1e"), _site(153, 3)),
+    Patch("light_drag_own", 0x76AE9, bytes.fromhex("83ff1e"), _site(152, 3)),
+    Patch("light_accept", 0x77794, bytes.fromhex("83ff12"), _site(155, 3)),
+    Patch("light_class", 0x777A1, bytes.fromhex("268a85fcff"), _site(156, 5)),
+    Patch("light_owner_list", 0x77266, bytes.fromhex("83fe12"), _site(157, 3)),
+    Patch("light_owner_check", 0x772BE, bytes.fromhex("83fe24"), _site(158, 3)),
+    Patch("light_wear_effect", 0x7720F, bytes.fromhex("83fe12"), _site(159, 3)),
+    Patch("light_remove_effect", 0x7734E, bytes.fromhex("83fe12"), _site(159, 3)),
+    Patch("light_swap_effect", 0x773DF, bytes.fromhex("83ff12"), _site(164, 3)),
+    Patch("light_map_size", 0x7BB65, bytes.fromhex("666a60"), bytes.fromhex("666a78")),
+    Patch("light_clear", 0x76051, bytes.fromhex("f3abb90600"), _site(151, 5)),
+    Patch("light_load", 0x760F6, bytes.fromhex("83ff1e"), _site(152, 3)),
+    Patch("light_draw", 0x764B4, bytes.fromhex("83ff1e"), _site(152, 3)),
+    Patch("light_draw_next", 0x75E13, bytes.fromhex("83fe1e"), _site(153, 3)),
     # INT VEC_AC: DSCLOG2's PROBE_AC records the AC the attack uses, at the AC function's end. The
     # sequel's function (5D520h) was rewritten: the AC after armour in [bp-4], its adjustments in a
     # local ([bp-6]) where SL's had SI, so "mov ax,[bp-4] / add ax,[bp-6]", 6 bytes (SL's 5).
@@ -1860,7 +1879,8 @@ GLOVES_OWN = EXTRA_FIRST + len(SL_EXTRA_TYPES)  # (147)
 # keeps its items' types): mod_type gives them.
 KREEN_OWN = GLOVES_OWN + 1  # (148-150)
 TORCH_TYPE = KREEN_OWN + 3
-RAV_TYPE_COUNT = TORCH_TYPE + 1  # (ALL 4's rows in the Loader's copy)
+LANTERN_TYPE = TORCH_TYPE + 1
+RAV_TYPE_COUNT = LANTERN_TYPE + 1  # (ALL 4's rows in the Loader's copy)
 
 
 def wotr_type(sl: bytes) -> bytes:
@@ -1940,6 +1960,8 @@ def sequel_weapon_type(sl_type: int) -> Optional[int]:
 
 def mod_type(sl_type: int) -> int:
     """The sequel's number for the mod's Shattered Lands item type SL_TYPE (115 on; the Chitinward's KREEN_OWN on)."""
+    if sl_type == game.LANTERN_TYPE:
+        return LANTERN_TYPE
     if sl_type == game.TORCH_TYPE:
         return TORCH_TYPE
     if sl_type in game.KREEN_TYPES:
@@ -2274,7 +2296,7 @@ def mod_types_table(types: bytes) -> bytes:
         if (t + 1) * TYPE_SIZE <= len(out):
             out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _sl_classes(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
     return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS + (SL_GLOVES_RECORD,)
-                                             + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in (*game.KREEN_TYPES, game.TORCH_TYPE)))
+                                             + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in (*game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE)))
 
 
 # The item box (right-click an item) draws a picture 16 pixels or less in a frame, its text from 28 down; a
