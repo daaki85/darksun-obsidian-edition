@@ -63,6 +63,10 @@ Releases, newest first (2.17.1 and older in the archive):
 effect's d10 says its d2 decides, not "it works" before the d2's "no disease"; a kill waiting for its HP line is
 still said when the area changes before it comes. Both games for the kill.
 
+**Fixed: the Loader** (branch `claude/delayed-kill-xp`, issue #562, found by Codex): that kill's XP in the dice
+log's XP line is the monster's own, read as it falls, not the XP of the next area's monster given its sheet. Both
+games.
+
 ## Pull request #560 ([merged 2026-12-02](https://github.com/daaki85/darksun-obsidian-edition/pull/560))
 
 Obsidian Edition 2.20.4 ([release notes](release-notes/v2.20.4.md)).

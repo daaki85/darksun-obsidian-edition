@@ -115,7 +115,9 @@ class PartyTracker:
         # own line (KILL_WAIT at most), as its HP is read live here and from a snapshot taken earlier in
         # the pass there (up to 2.20.3 "Defiler is killed" came before "Defiler takes 15 from Acid")
         self.said_hp = said_hp
-        self.held: Dict[int, float] = {}  # combatant -> when its kill was first held
+        # combatant -> (when its kill was first held, its XP value then: read as it falls, as an area
+        # change before the kill is logged may give its sheet to the next area's monster, issue #562)
+        self.held: Dict[int, Tuple[float, int]] = {}
         self.members: Optional[List[Optional[Member]]] = None
         self.monsters: Dict[int, Tuple[int, str, int]] = {}  # combatant -> (creature, name, HP)
         self.region: Optional[int] = None
@@ -263,7 +265,7 @@ class PartyTracker:
                 for c, i in combatants.items() if hp(i) is not None}
         region, self.region = self.region, self.game.region()
         if region != self.region:  # a new area: its people, not deaths (but a death seen, waiting on its HP line)
-            out = [self._killed(self.monsters[c][0], self.monsters[c][1], now) for c in self.held if c in self.monsters]
+            out = [self._killed(self.monsters[c][1], xp, now) for c, (_, xp) in self.held.items() if c in self.monsters]
             self.held.clear()
             self.monsters = seen
             return out
@@ -272,25 +274,30 @@ class PartyTracker:
         for combatant, (index, name, old_hp) in self.monsters.items():
             if combatant in gone:  # its record may remain, if it is still its own
                 if area_change or self.game.creature_name(index) != name:
-                    if self.held.pop(combatant, None) is not None:  # (a death seen before the area went: issue #558)
-                        out.append(self._killed(index, name, now))
+                    death = self.held.pop(combatant, None)
+                    if death is not None:  # (a death seen before the area went: issue #558)
+                        out.append(self._killed(name, death[1], now))
                     continue
                 now_hp = hp(index)
             else:
                 now_hp = seen[combatant][2]
             if now_hp is not None and old_hp > 0 >= now_hp:
                 said = self.said_hp(index) if self.said_hp is not None else None
-                if said is not None and said > 0 and now - self.held.setdefault(combatant, now) < KILL_WAIT:
+                if said is not None and said > 0 and \
+                        now - self.held.setdefault(combatant, (now, self._xp_value(index)))[0] < KILL_WAIT:
                     seen[combatant] = (index, name, old_hp)  # (looked at again next pass)
                     continue
-                self.held.pop(combatant, None)
-                out.append(self._killed(index, name, now))
+                death = self.held.pop(combatant, None)
+                out.append(self._killed(name, death[1] if death else self._xp_value(index), now))
         self.monsters = seen
         return out
 
-    def _killed(self, index: int, name: str, now: float) -> str:
+    def _xp_value(self, index: int) -> int:
+        """Creature INDEX's XP value, from its sheet as it is now."""
         sheet = self.game.sheet(index)
-        xp = struct.unpack_from("<I", sheet, game.SHEET_XP_VALUE)[0] if len(sheet) >= 8 else 0
+        return struct.unpack_from("<I", sheet, game.SHEET_XP_VALUE)[0] if len(sheet) >= 8 else 0
+
+    def _killed(self, name: str, xp: int, now: float) -> str:
         self.kills.append(Kill(name, xp, now))
         return f"{name} is killed"  # (its XP only with the party's gain: not every kill gives any)
 
