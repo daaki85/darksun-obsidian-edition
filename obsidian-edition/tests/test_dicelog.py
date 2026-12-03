@@ -2276,7 +2276,8 @@ class NewLinesTests(unittest.TestCase):
 
     def test_kill_waits_for_the_hp_line_and_survives_an_area_change(self):
         """A fall the dice log hasn't yet said in an HP line waits for it (up to tracker.KILL_WAIT), and a
-        new area meanwhile still says the kill, once (issue #558)."""
+        new area meanwhile still says the kill, once (issue #558), with its XP value as it fell, not that
+        of the next area's monster on its sheet (issue #562)."""
         from unittest import mock
         log = make_game()
         tracker, m = log.tracker, log.guest.mem
@@ -2287,9 +2288,11 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, -3)
         self.assertEqual(tracker.check(2.0), [])  # (waits)
         region = log.game.region()
+        struct.pack_into("<I", m, SHEETS + STALKER * game.SHEET_SIZE + game.SHEET_XP_VALUE, 9000)  # (reused)
         with mock.patch.object(log.game, "region", return_value=(region or 0) + 1):
             self.assertEqual(tracker.check(2.1), ["Mountain Stalker is killed"])
             self.assertEqual(tracker.check(4.0), [])
+        self.assertEqual([(k.name, k.xp) for k in tracker.kills], [("Mountain Stalker", 500)])
 
     def test_gear_due(self):
         """DSCLOG's GEAR_DUE (a new member's DONE): the gear pass at once, the members whose items it
