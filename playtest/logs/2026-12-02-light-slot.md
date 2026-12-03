@@ -31,7 +31,7 @@ The first Shattered Lands trial staged an RDFF template as a live item without s
 
 **Melkor.** In a disposable Shattered Lands session, the test setup supplied 100 coins and transported the pens party to Gedron. Gerakis bought both items from Melkor. His purse fell to 89, the lantern occupied slot 55, and the torch occupied backpack slot 14. Selling from square 59 removed the lantern and left his girdle equipped.
 
-**Wearing both items.** After equipping an ordinary girdle through the inventory, Gerakis and Ar’Anda each had a girdle in slot 5 and a hooded lantern in slot 55. Right-clicking the lantern opened its named item box in both games. In Tyr, dropping the lantern removed it from Ar’Anda’s inventory. Ground recovery was not checked.
+**Wearing both items.** After equipping an ordinary girdle through the inventory, Gerakis and Ar’Anda each had a girdle in slot 5 and a hooded lantern in slot 55. Right-clicking the lantern opened its named item box in both games.
 
 | Game | Equipped girdle and lantern | Item box |
 |---|---|---|
@@ -41,3 +41,15 @@ The first Shattered Lands trial staged an RDFF template as a live item without s
 **Shattered Lands save, reload and transfer.** Started with a disposable copy of the selling-junk save with a lantern and girdle staged in Gerakis’s backpack. Equipped both through the native inventory, saved to an empty slot with F1 and loaded it with F2. The saved 21-byte records and the reloaded worn list agreed on item 197 (lantern 2752, slot 55) and item 2 (girdle 1050, slot 5). Ran the Loader’s party transfer on that F1 save. Gerakis’s Ravager roster entry 35 contained object 22752 in slot 55 and a 72-byte character sheet.
 
 **Midnight.** For reproducibility the test fixed the hour passed to the Loader’s lighting calculation at midnight. In Tyr, Ar’Anda’s purchased lantern remained active as the party walked from Notaku’s street to the area east of it. In Shattered Lands the fountain encounter used a separate fixture with Lex’s lantern in worn slot 55. His pool appeared when combat began. With Computer Control enabled the party took turns, Lex moved and the lantern stayed on his worn list. [Tyr street](../reviews/light-slot/rav-midnight-slot.png) · [Fountain fight](../reviews/light-slot/sl-midnight-slot-fight.png)
+
+**The transferred party in Tyr.** Selected Gerakis, Cilla, Cermak and K’ratchek from the new Ravager roster and started the game. Gerakis’s live worn list contained item 15, object 22752, in slot 55. His character sheet and inventory opened. His lantern lit the opening Draxan ambush at controlled midnight while Computer Control played the party. The party eventually lost the fight. [The transferred lantern in combat](../reviews/light-slot/rav-transferred-ambush.png)
+
+**Native swaps and ground pickup.** Staged a second lantern in each test party’s pack, then played the swaps and drops through the inventory. In Shattered Lands, IDs 197 and 244 exchanged slots 55 and 14. After Gerakis dropped 244, he moved clear, picked it up using Look, and equipped it in square 59 again. In Ravager, Ar’Anda’s IDs 157 and 188 exchanged the same two positions. She dropped 188. Thy’rokh picked it up on the street and equipped it in slot 55. ID 157 remained in Ar’Anda’s pack.
+
+**Dead owner in Ravager.** In a copy of the Roost save Terrannus already had native status 7 (Dead). Replaced one of his worn items with lantern 4 in slot 55. His native inventory showed DEAD and the lantern. Took 4 from his square, selected Ar’Anda, then put it in her lantern square. The party lists showed it once, worn by Ar’Anda. [Terrannus’s inventory](../reviews/light-slot/rav-dead-lantern.png)
+
+**Dead owner in Shattered Lands.** A copy of the native F1 save started with Gerakis at stock status 5 (Dead) and −10 HP. The game loaded item 197 on his worn list in slot 55. Took it from his inventory, selected K’ratchek and put it in his lantern square. Gerakis’s list no longer contained 197 and K’ratchek’s contained it once, in slot 55. These two dead-owner checks exercise loading and recovery. They start with the wearer already dead. [Gerakis’s inventory](../reviews/light-slot/sl-dead-lantern.png)
+
+On both running games, the Loader’s character equipment reader and its party item watcher returned the slot name `lantern` and the item name `Hooded Lantern`.
+
+**Gedron at midnight.** Used the private travel fixture to load Gedron with Gerakis wearing the lantern. Walked from (1256, 1224) to (1272, 1224) between the stalls. The lighting pass identified an outdoor square and Gerakis’s lantern before and after the move. [Gedron street](../reviews/light-slot/sl-gedron-midnight.png)
