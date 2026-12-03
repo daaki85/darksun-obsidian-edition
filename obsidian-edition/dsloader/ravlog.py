@@ -1021,8 +1021,11 @@ class RavGameData(game.GameData):
 
     def spell_level(self, spell: int) -> int:
         """The spell's level: the sequel's table at DS:0656h (SPELL_STARTS), the first spell of each
-        level, a row for wizard spells then one for priest (SL's 7-byte table isn't in the sequel). 0 for a
-        psionic power or a monster's."""
+        level, a row for wizard spells then one for priest (SL's 7-byte table isn't in the sequel); the mod's
+        new wizard spells, past the table (320-325), their own (ravspells.LEVELS: a defiler's scroll of one,
+        issue #566). 0 for a psionic power or a monster's."""
+        if spell in ravspells.LEVELS:
+            return ravspells.LEVELS[spell]
         if not 0 <= spell < RAV_PSIONIC_FIRST:
             return 0
         at = self.ds * 16 + SPELL_STARTS + (0 if spell < RAV_PRIEST_FIRST else SPELL_STARTS_ROW)

@@ -255,6 +255,22 @@ class StealthTests(unittest.TestCase):
         self.assertIn("halved in daylight", lines[0])
         self.assertIn("backstab", lines[1])
 
+    def test_dual_class_asleep(self):
+        """A human who was a 4th level thief, or ranger, and is now a preserver: no hiding (nor a move from
+        behind) until the preserver level passes 4th, as the old class's other abilities (issue #568)."""
+        self.m[game_sheet() + game.SHEET_RACE] = game.HUMAN
+        self.m[game_sheet() + game.SHEET_CLASSES] = game.PRESERVER
+        for old in (game.THIEF, 13):
+            self.m[game_sheet() + game.SHEET_CLASSES + 1] = old
+            for level, awake in ((1, False), (4, False), (5, True)):
+                self.m[game_sheet() + game.SHEET_LEVELS] = level
+                lines, hidden = stealth.turn(self.gd, 0, rolls(1, 1))
+                self.assertEqual(hidden, awake, (old, level))
+                self.assertEqual(bool(lines), awake, (old, level))
+        self.m[game_sheet() + game.SHEET_RACE] = 0  # (not human: a multiclass, both classes at once)
+        self.m[game_sheet() + game.SHEET_LEVELS] = 1
+        self.assertTrue(stealth.turn(self.gd, 0, rolls(1, 1))[1])
+
     def test_not_a_thief(self):
         self.assertEqual(stealth.turn(self.gd, 1, rolls()), ([], False))
         self.assertEqual(stealth.turn(self.gd, 0x29, rolls()), ([], False))
