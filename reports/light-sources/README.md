@@ -29,6 +29,10 @@ Both DOSBox runs used the rebuilt helper, the Loader and a disposable clock and 
 
 *Shattered Lands, slave pens. The camera fixture centres the left view on torch object 1233 at (1060, 291) and the right view on brazier object 9716 at (1612, 295). These captures show the existing fixtures before environmental pools are added.*
 
+![Zorani and the fixed fire bed at noon and midnight](rav-camp.png)
+
+*Wake of the Ravager, region 3B, noon and midnight by clock fixture. The Roost travel fixture brought the party to the camp. The group walked west (left) before both captures. Zorani sits at (1481, 1204), and the coal bed remains at (1469, 1210) in front of him. The red embers stay visible at midnight. This is the current appearance before adding a pool.*
+
 Existing play captures show the castle and temple brazier placements and the Crypt stands at game scale. [Temple and castle views](../ravager-furniture/README.md#els-temple) · [Crypt play notes](../../playtest/logs/2026-11-28-ravager-crypt-shackles.md)
 
 Large luminous surfaces need a separate treatment. Ravager pictures 2805–2807 are adjoining parts of a glowing channel. A pool on every piece would produce a row of bright spots and increase drawing cost. Its ore panels change colour when used (GPL 79). Shattered Lands’ Door of Eyes flashes during an encounter (GPL 47). A persistent circular source would give the wrong result for both scripts.

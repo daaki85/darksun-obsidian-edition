@@ -62,6 +62,8 @@ Some GIFs contain a brief full-screen flash. It also appears in lossless capture
 
 ## 5. Three lights at the same hour
 
+These captures show the original radii in #556. The [follow-up comparison](../../../reports/light-sources/README.md#the-three-carried-lights) shows the wider Eternal Coin and smaller torch.
+
 <img src="sl-torch.png" width="32%" alt="Torch in hand, with a warm pool around the carrier."> <img src="sl-lantern.png" width="32%" alt="Hooded lantern in the new square. Compare its reach with the torch."> <img src="sl-coin.png" width="32%" alt="Eternal Coin at the neck. Look close to the wearer for its small, cool blue-white light.">
 
 *Shattered Lands · slave pens · 00:00 (clock fixture). Torch in hand, with a warm pool around the carrier.*
