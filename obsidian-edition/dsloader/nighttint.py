@@ -49,6 +49,7 @@ REDRAW_AFTER = 0.3  # seconds after a new table to have the view drawn again
 
 # A roof keeps the sky colour out. Its night light is the same from dusk to dawn.
 INDOOR_NIGHT = (0.72, 0.61, 0.52)
+STATUS_GONE = 8  # Both games use 8 for Gone. Ravager sets rings.STATUS_DEAD to 7 at run time.
 LIGHT_TABLES = 5
 LIGHT_BYTES = 1 + 256 * (1 + LIGHT_TABLES) + 4
 
@@ -61,7 +62,7 @@ def carriers(gd, offset):
         if member is None or not 0 <= member < game.PARTY_SIZE:
             continue
         rec = gd.creature(member)
-        if len(rec) <= game.CREATURE_STATUS or rec[game.CREATURE_STATUS] in (rings.STATUS_DEAD, 8):
+        if len(rec) <= game.CREATURE_STATUS or rec[game.CREATURE_STATUS] in (rings.STATUS_DEAD, STATUS_GONE):
             continue
         for _, item, _ in gd._worn(member):
             obj = -struct.unpack_from("<h", item)[0] - offset
