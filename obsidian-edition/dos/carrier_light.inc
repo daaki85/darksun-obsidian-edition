@@ -115,7 +115,7 @@ light_row:
         pop es
         popa
         ret
-light_radius db 40,28,15, 29,19,9, 20,13,6
+light_radius db 20,13,6, 29,19,9, 40,28,15
 light_level  db 1,2,3, 1,2,2, 1,4,5
 light_count db 0
 light_touched db 0

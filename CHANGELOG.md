@@ -70,7 +70,7 @@ Releases, newest first (2.17.1 and older in the archive):
 **New**
 
 Both games can follow the clock outdoors and dim rooms and caves at night. An equipped
-torch, lantern or Eternal Coin lights the ground around its carrier.
+torch, lantern or Eternal Coin lights the ground around its carrier. At native resolution the Eternal Coin reaches 40 pixels, the hooded lantern 29 and a fueled torch 20. A member wearing more than one uses the widest pool.
 
 ## Pull request #522
 

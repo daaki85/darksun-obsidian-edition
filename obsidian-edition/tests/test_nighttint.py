@@ -14,6 +14,7 @@ import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
+from itertools import permutations
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, TESTS)
@@ -163,7 +164,7 @@ class NightPassTests(unittest.TestCase):
         before = s.screen()
         self.run_site(s, 4)
         after = s.screen()
-        for x, y, level in [(40, 30, 3), (62, 30, 2), (74, 30, 1)]:
+        for x, y, level in [(40, 30, 3), (50, 30, 2), (58, 30, 1)]:
             self.assertEqual(after[320*y+x], level)
         self.assertEqual(after[30*320+80], before[30*320+80])
 
@@ -224,7 +225,7 @@ class RavNightPassTests(NightPassTests):
         s.mu.mem_write(0x60000, struct.pack("<5H5H", 1100, 550, 24, 32, 2, 1280, 620, 24, 34, 7))
         s.ds(0x67bb + 2 * 0x25 + 10, struct.pack("<HH", 1144, 584))
         s.mu.mem_write(drawing.TSR * 16 + s.sym["fig_shadows"], bytes(2))
-        for equipped, expected in ((0, (154, 50, 303, 100)), (1, (154, 2, 303, 60))):
+        for equipped, expected in ((0, (154, 50, 303, 100)), (3, (154, 2, 303, 60))):
             with self.subTest(equipped=equipped):
                 s.mu.mem_write(frame - 18, struct.pack("<4H", 154, 50, 303, 100))
                 put_tail(s, "light_equipment", bytes((0, 0, equipped, 0)), self.ASM)
@@ -251,9 +252,9 @@ class RavNightPassTests(NightPassTests):
     def test_single_carrier_matches_falloff_on_every_vga_plane(self):
         s = self.scene()  # Reuse the cached stamp through moves and equipment changes.
         clip = (17, 20, 78, 59)
-        for kind, radii, levels in ((1, (40, 28, 15), (1, 2, 3)),
+        for kind, radii, levels in ((1, (20, 13, 6), (1, 2, 3)),
                                     (2, (29, 19, 9), (1, 2, 2)),
-                                    (3, (20, 13, 6), (1, 4, 5))):
+                                    (3, (40, 28, 15), (1, 4, 5))):
             for cx, cy in ((45, 39), (-2, 22), (85, 66)):
                 with self.subTest(kind=kind, centre=(cx, cy)):
                     s.fill()
@@ -277,6 +278,25 @@ class RavNightPassTests(NightPassTests):
                             expected[pixel] = colour
                     self.run_site(s, 4)
                     self.assertEqual(s.screen(), bytes(expected))
+
+
+class CarrierPriorityTests(unittest.TestCase):
+    def test_widest_equipped_light_wins_in_any_inventory_order(self):
+        from dsloader import game, lightart, torchfuel
+        gd = Mock()
+        gd.combatant_creature.side_effect = (lambda thing: 0 if thing == 0 else None)
+        gd.creature.return_value = bytes(game.CREATURE_STATUS + 1)
+        equipment = []
+        for obj, slot in ((lightart.TORCH, 10), (lightart.LANTERN, 55), (lightart.COIN, 8)):
+            rec = bytearray(game.ITEM_SIZE)
+            struct.pack_into("<h", rec, 0, -obj)
+            rec[game.ITEM_SLOT] = slot
+            rec[torchfuel.CHARGES] = 1
+            equipment.append((0, rec, None))
+        for count in range(1, 4):
+            for order in permutations(equipment[:count]):
+                gd._worn.return_value = order
+                self.assertEqual(nighttint.carriers(gd, 0), bytes((count, 0, 0, 0)))
 
 
 class Memory:

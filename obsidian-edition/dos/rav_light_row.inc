@@ -45,7 +45,7 @@ rav_light_collect:
 STAMP_STRIDE equ 93
 PALETTE_HI equ (night_tab-tail_start) >> 8
 stamp_kind db 0
-light_outer_radius db 40,29,20
+light_outer_radius db 20,29,40
 stamp_patterns dw torch_edges,lantern_edges,coin_edges
 stamp_levels db 0,1,2,3,2,1,0, 0,1,2,2,2,1,0, 0,1,4,5,4,1,0
 section tailz
@@ -190,6 +190,6 @@ light_single_row:
 %assign dy dy+1
 %endrep
 %endmacro
-torch_edges:    light_edges 40,28,15
+coin_edges:     light_edges 40,28,15
 lantern_edges:  light_edges 29,19,9
-coin_edges:     light_edges 20,13,6
+torch_edges:    light_edges 20,13,6

@@ -370,7 +370,7 @@ The lantern square below the waist stays visible with **Day and night** off. Cha
 
 Equipping the hooded lantern leaves the girdle free for a belt. A torch uses a hand and the Eternal Coin uses the neck.
 The lantern comes with oil for the journey and needs no separate refill purchase.
-The Eternal Coin is a magical necklace that never burns out. Shop prices can vary with the buyer.
+At the original 320×200 resolution a torch lights 20 pixels around its carrier, a lantern 29 and the Eternal Coin 40. The widest equipped light takes precedence. The Eternal Coin is a magical necklace that never burns out. Shop prices can vary with the buyer.
 
 ### Prices
 

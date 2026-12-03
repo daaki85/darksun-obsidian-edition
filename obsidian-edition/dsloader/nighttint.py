@@ -69,12 +69,12 @@ def carriers(gd, offset):
             obj = -struct.unpack_from("<h", item)[0] - offset
             slot = item[game.ITEM_SLOT]
             if obj == lightart.TORCH and slot in lightslot.SLOTS[lightart.TORCH] and item[torchfuel.CHARGES]:
-                result[thing] = 1
-                break
+                result[thing] = max(result[thing], 1)
             if obj == lightart.LANTERN and slot in lightslot.SLOTS[lightart.LANTERN]:
                 result[thing] = 2
-            if obj == lightart.COIN and slot in lightslot.SLOTS[lightart.COIN] and not result[thing]:
+            if obj == lightart.COIN and slot in lightslot.SLOTS[lightart.COIN]:
                 result[thing] = 3
+                break
     return bytes(result)
 
 
