@@ -86,6 +86,29 @@ The sampler polled a live 520-entry type/identity table about every 40 ms on the
 | Draxan pass, southern approach, region 62 | 600.02 s | 24 | 0 | 0 | Started at tile (17,73), alternated east/west destinations, 14,197 on-map polls. The last camera movement was at 592.374 s. |
 | Opening Draxan ambush, Tyr (supplemental) | 600.05 s | 33 | 4 | 0 | Four startup entries, followed by the ambush and waiting for orders. Only 2,366 on-map samples. |
 
+### Pens slot-initialization trace
+
+A second pair of private stock-SL runs watched the three identity bytes of
+slots 34, 35, 39, 40, 41 and 45 at every lifted function entry during the
+same click route. The probe excluded speculative draws. At wall time
+231.977–231.978 s, the six destinations became type 2 with creature IDs
+9, 8, 12, 13, 10 and 5 respectively. The preceding type in each was 0.
+The destination transitions repeated in the second run.
+
+The stack for slot 34 went through 062E5h → 1AF7Ch → **1D1DEh**.
+1D1DEh accepts an existing slot numbered at least 48, allocates a lower
+slot through 1B27Eh, then calls 040D1h twice. The first copy transfers all
+32 bytes at DS:6694h + 32 × source, including the position. The second
+copies the three identity bytes from 3A12:C36h + 3 × source. The routine
+repoints the draw-list entry at +6 to the destination and fills the old
+32-byte record with FFh through 04119h. All six type changes were first
+visible on entry to 04119h immediately after that identity copy.
+
+**Confirmed births in the pens burst: zero.** The six raw arrivals in the
+table count changes of slot identity. Slot relocation preserves the
+existing figures and their positions and explains the simultaneous observations
+inside the exclusion rectangle. The proposed spawn-margin patch stays on hold.
+
 For the Draxan road we tested the **Volcano Level 1 pass** as an interpretation of the location. Region 3Eh’s trigger at tile (19,20), object 3129 (rock), calls GPL 234+0262h. Its ambush-warning check is at +02BAh. GPL 187 handles the separate side tunnel on Volcano Level 3. A private instance used the game’s own party-travel routine DA670h to enter the pass at (22,22). Real flips mirrored the live creature table for observation, before any speculative page rendering. The 600.03 s observation recorded 31 distinct cameras, 1,041 on-map polls and zero new type-2 slots. Combat followed almost immediately, then a modal screen persisted. It is an encounter sample and cannot support a ten-minute walking rate. A second ten-minute walk on the southern approach stayed on the region-62 map, with 43 distinct active-leader positions across the recorded run. Its count is in the table. The supplemental Tyr ambush is a different location. [Ambush script notes](../obsidian-edition/dsloader/ravscripts.py)
 
 In the pens the six rim arrivals lay at (1416,472), (1448,456), (1432,488), (1288,504), (1496,472) and (1080,232). Five positions lie **inside the stock 64-pixel exclusion rectangle**. Moving that boundary cannot explain those five arrivals if the camera at placement was the sampled camera. Replays registered the same six positions at 199.175 and 200.810 seconds. This calls for a slot-initialization trace before treating the burst as six procedural spawns.
