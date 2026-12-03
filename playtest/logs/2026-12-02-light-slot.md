@@ -28,3 +28,16 @@ The first Shattered Lands trial staged an RDFF template as a live item without s
 **Notaku, save/load and selling.** Walked the unedited after-ambush party to Notaku, bought the hooded lantern and moved it from backpack slot 14 to slot 55 in his shop. Saved in Tyr, loaded that save through F2 and checked both the live item and its serialized record. Each held item 157, object 22752, in slot 55. Notaku offered 5 coins when Ar’Anda sold it directly from the lantern square. Accepting the offer removed the lantern from the party. Ar’Anda also bought Notaku’s torch and placed it in backpack slot 14. [Sale from the equipped square](../reviews/light-slot/notaku-sellsquare.png)
 
 **Transfer fixture.** Ran the Loader’s normal party-transfer command on a disposable copy of the Shattered Lands pens save with a worn item replaced by a lantern. The new Ravager roster contained the sequel lantern object (22752) in slot 55 alongside its owner’s 72-byte sheet. This checked the transfer file, independently of the Ravager purchase above.
+
+**Melkor.** In a disposable Shattered Lands session, the test setup supplied 100 coins and transported the pens party to Gedron. Gerakis bought both items from Melkor. His purse fell to 89, the lantern occupied slot 55, and the torch occupied backpack slot 14. Selling from square 59 removed the lantern and left his girdle equipped.
+
+**Wearing both items.** After equipping an ordinary girdle through the inventory, Gerakis and Ar’Anda each had a girdle in slot 5 and a hooded lantern in slot 55. Right-clicking the lantern opened its named item box in both games. In Tyr, dropping the lantern removed it from Ar’Anda’s inventory. Ground recovery was not checked.
+
+| Game | Equipped girdle and lantern | Item box |
+|---|---|---|
+| Shattered Lands | [Gerakis](../reviews/light-slot/sl-lantern-girdle.png) | [Hooded Lantern](../reviews/light-slot/sl-lantern-itembox.png) |
+| Wake of the Ravager | [Ar’Anda](../reviews/light-slot/rav-lantern-girdle.png) | [Hooded Lantern](../reviews/light-slot/rav-lantern-itembox.png) |
+
+**Shattered Lands save, reload and transfer.** Started with a disposable copy of the selling-junk save with a lantern and girdle staged in Gerakis’s backpack. Equipped both through the native inventory, saved to an empty slot with F1 and loaded it with F2. The saved 21-byte records and the reloaded worn list agreed on item 197 (lantern 2752, slot 55) and item 2 (girdle 1050, slot 5). Ran the Loader’s party transfer on that F1 save. Gerakis’s Ravager roster entry 35 contained object 22752 in slot 55 and a 72-byte character sheet.
+
+**Midnight.** For reproducibility the test fixed the hour passed to the Loader’s lighting calculation at midnight. In Tyr, Ar’Anda’s purchased lantern remained active as the party walked from Notaku’s street to the area east of it. In Shattered Lands the fountain encounter used a separate fixture with Lex’s lantern in worn slot 55. His pool appeared when combat began. With Computer Control enabled the party took turns, Lex moved and the lantern stayed on his worn list. [Tyr street](../reviews/light-slot/rav-midnight-slot.png) · [Fountain fight](../reviews/light-slot/sl-midnight-slot-fight.png)
