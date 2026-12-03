@@ -2094,6 +2094,17 @@ class GameData:
             return 0
         return next((sheet[SHEET_LEVELS + n] for n in range(3) if sheet[SHEET_CLASSES + n] == cls), 0)
 
+    def class_awake(self, creature: int, classes) -> bool:
+        """Whether the creature has one of CLASSES (game class numbers) whose abilities it has now: a human's
+        earlier class sleeps until the new class's level passes its own (specialize.active_classes, the
+        weapon specs' rule; the player guide's dual-classing). The Loader's own uses of a thief's or a
+        ranger's skills (stealth in a fight, picking pockets) wait for it: issue #568."""
+        from . import specialize
+        sheet = self.sheet(creature)
+        if len(sheet) < SHEET_SIZE:
+            return False
+        return any(c in classes for c, _ in specialize.active_classes(sheet))
+
     def effect_caster_level(self, creature: int, spell: int) -> Optional[int]:
         """The level a spell effect counts as having been cast at, as Dispel Magic weighs it (the
         game's routine at 81B16h): the caster's best level in a class sharing a sphere with the
@@ -2816,7 +2827,7 @@ class GameData:
         "specialized", "mastery", "grand mastery", "expertise", or "not yet" for a dual-classed
         warrior whose warrior class isn't back yet; then a ranger's bow, chosen or not (DSCLOG's
         EF_LINES_OF)."""
-        from . import specialize, weaponchoice
+        from . import specialize
         sheet = self.sheet(creature)
         if len(sheet) < SHEET_SIZE:
             return []
@@ -2824,11 +2835,11 @@ class GameData:
         out = []
         for k in spec_kinds(sheet):
             if 0 < k <= len(specialize.KINDS):
-                skill = specialize.skill(sheet, weaponchoice.PLAIN[k - 1][0])
+                skill = specialize.kind_skill(sheet, k - 1)  # (by kind: each game's item types differ, #567)
                 out.append((specialize.KINDS[k - 1], names.get(skill, "")))
         bow = specialize.KINDS.index("bow")
         if bow + 1 not in spec_kinds(sheet):
-            skill = specialize.skill(sheet, weaponchoice.PLAIN[bow][0])
+            skill = specialize.kind_skill(sheet, bow)
             if skill not in (specialize.NONE, specialize.PLAIN):  # (a ranger's expertise)
                 out.append(("bow", names.get(skill, "")))
         return out

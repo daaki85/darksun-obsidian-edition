@@ -267,7 +267,9 @@ class PartyTracker:
         if region != self.region:  # a new area: its people, not deaths (but a death seen, waiting on its HP line)
             out = [self._killed(self.monsters[c][1], xp, now) for c, (_, xp) in self.held.items() if c in self.monsters]
             self.held.clear()
-            self.monsters = seen
+            # (its people by their own names: a combatant slot the old area had may now be someone else's,
+            # issue #565; the old names were for the held deaths above)
+            self.monsters = {c: (i, self.game.creature_name(i), h) for c, (i, _, h) in seen.items()}
             return out
         gone = [c for c, (i, _, _) in self.monsters.items() if seen.get(c, (None,))[0] != i]
         area_change = len(gone) >= MASS_VANISH and len(gone) == len(self.monsters)

@@ -2274,6 +2274,22 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(tracker.check(2.2), [])  # waits for the others' XP
         self.assertEqual(tracker.check(3.0), ["XP: Dag +125 (for Mountain Stalker 500)"])
 
+    def test_a_reused_slot_in_a_new_area_has_its_own_name(self):
+        """A combatant slot the last area's monster had, taken in the next area by someone else (the same
+        creature record): its kill there is said by its own name, not the old monster's (issue #565)."""
+        from unittest import mock
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, 20)
+        self.assertEqual(tracker.check(1.0), [])
+        region = log.game.region()
+        with mock.patch.object(log.game, "region", return_value=(region or 0) + 1), \
+                mock.patch.object(log.game, "creature_name",
+                                  side_effect=lambda i: "Defiler" if i == STALKER else "?"):
+            self.assertEqual(tracker.check(2.0), [])  # (a new area: its people, no deaths)
+            struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, -3)
+            self.assertEqual(tracker.check(3.0), ["Defiler is killed"])
+
     def test_kill_waits_for_the_hp_line_and_survives_an_area_change(self):
         """A fall the dice log hasn't yet said in an HP line waits for it (up to tracker.KILL_WAIT), and a
         new area meanwhile still says the kill, once (issue #558), with its XP value as it fell, not that
