@@ -6,6 +6,8 @@ These are DOSBox captures of the two games started with the Loader at `ecaf09d5`
 
 Travel fixtures brought the party to Gedron and to the Serf. The games loaded their own maps and traders. The fixture gave Gerakis 100 coins before he visited Melkor. Other fixtures supplied equipment for the comparisons and spell slots for the Fireball casts. The two shop GIFs join excerpts from each uninterrupted visit.
 
+Some GIFs contain a brief full-screen flash. It also appears in lossless captures of the DOSBox window before GIF encoding. In ten-second comparisons of the same scenes, the flash appeared with Day and night on during movement in the slave pens and while standing still in Tyr. Neither scene flashed with the switch off. These checks establish what this DOSBox build displays. The cause in the rendering code is still open.
+
 ## 1. A day on the street
 
 ![Watch the same street move through noon, dusk, midnight and dawn.](sl-day-passing.gif)
@@ -75,6 +77,18 @@ Travel fixtures brought the party to Gedron and to the Serf. The games loaded th
 *Wake of the Ravager · Tyr · 00:00 (clock fixture). Hooded lantern in the new square. Compare its reach with the torch.*
 
 *Wake of the Ravager · Tyr · 00:00 (clock fixture). Eternal Coin at the neck. Look close to the wearer for its small, cool blue-white light.*
+
+### All four carrying lights
+
+The fixture equipped all four living members and set the lighting clock to midnight. The game placed and drew the figures. At the original 320×200 resolution, the outer radii are 40 pixels for a torch, 29 for a hooded lantern and 20 for the Eternal Coin. Where pools meet, the brighter band wins.
+
+![Four equipped carriers at the fountain](sl-four-lights.png)
+
+*Shattered Lands · slave pens, fountain ambush · 00:00 (clock fixture). Ester’s torch shines at the north end of the wall. Lex’s torch, Jenna’s lantern and Seneca’s coin overlap near the south end.*
+
+![Four equipped carriers during the Draxan ambush](rav-four-lights.png)
+
+*Wake of the Ravager · Tyr, Draxan ambush · 00:00 (clock fixture). Thy’rokh has walked northwest with a torch. Ar’Anda’s torch, Terrannus’s lantern and Gerakis’s coin light the group to the southeast.*
 
 ## 6. The last minutes of a torch
 
