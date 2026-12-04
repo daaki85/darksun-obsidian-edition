@@ -463,5 +463,15 @@ schedules and diffs a log made or used.
 | [2026-12-01](2026-12-01-o-key-no-map.md) | O no longer opens the overhead map, both games (M the one map key) |
 | [2026-12-01](2026-12-01-recompiled-load-segment.md) | Dark Sun Recompiled loads the game at 00A0h: free memory with the map open 30,464 -> 65,040 bytes (SL, in one piece after 24 screens, a fight and a rest) and 45,840 -> 82,992 (the sequel), the low overlays fitted to the room missing; the overlay-buffer line a false alarm there (silenced by 6aef1ac2); a fight and a rest played |
 | [2026-12-02](2026-12-02-shop-stack-price.md) | A stack sold offered at its total, both games (OpenDS #33's find), and a stack bought past 65,535 charged in full in Shattered Lands |
+| [2026-11-30](2026-11-30-night-tint.md) | Day and night on the map (#497), SL, then Wake of the Ravager: midnight in the pens blue with flames, glints, the menu button, the pointer and the menu box untouched, walking and scrolling clean; `nightprobe.py`, and `hostbase.py` for a game whose BIOS date is gone |
+| [2026-12-02](2026-12-02-carried-lights.md) | Both light purchases, both Eternal Coin treasures and torch burnout in both games, plus Ravager’s Effects and cleric sphere text |
+| [2026-12-02](2026-12-02-light-slot.md) | Inventory lantern square in both games, original and enlarged captures. |
+| [2026-12-03](2026-12-03-light-radii.md) | Reversed light radii and map fixtures at midnight in both games |
+| [2026-12-03](2026-12-03-helper-memory.md) | Helper memory in the slave pens, fountain fight, Kalzith’s shop and Tyr |
+| [2026-12-03](2026-12-03-npc-lights.md) | Individual guard and templar torch pools in the slave pens and Tyr |
+| [2026-12-03](2026-12-03-forty-npc-lights.md) | Forty additional NPC lights and the busiest real areas |
+| [2026-12-03](2026-12-03-day-night-base-sync.md) | Midnight, map keys, purse pointer and combat log after the base merge |
+| [2026-12-04](2026-12-04-day-night-stack-midnight.md) | Midnight on #572 in DOSBox, with carried lights, lit guards and fires, map keys, Pick Pockets and the combat log after scrolling |
 | [2026-12-04](2026-12-04-ravager-aranda-shadowseeker.md) | Ar'Anda's Longsword +1 (refused to a psionicist) made Shadowseeker in the sequel on load, its Detect Invisible put on as the game puts a readied power on; a load doesn't put a readied item's power on |
 | [2026-12-04](2026-12-04-kreen-bodies-cleared.md) | The game drops every Dead Body (1101) as the party leaves an area (69DA2h), not between bouts; the thri-kreen's body (2666) was kept, the arena's from one visit at the next; fixed (`bodies_cleared`) and seen: none kept |
+| [2026-12-04](2026-12-04-npc-light-loads.md) | Lit NPCs after two same-area loads and the native guard and soldier death drops |

@@ -1,0 +1,253 @@
+"""Approved NPC lights, keyed by the region's placement number and stock object."""
+import struct
+from contextlib import nullcontext
+from functools import lru_cache
+from pathlib import Path
+
+from . import dataitems, game, gff, itemgate, lightart, npcitems, ravitems, ring, rings, targeting, torchfuel
+
+# (Original ETAB entry, object) -> (light profile, starting column, starting row).
+SL = {
+    0x03: {(196, 116): (2, 29, 32), (394, 116): (1, 94, 64)},
+    0x04: {(140, 82): (1, 90, 29), (362, 267): (2, 86, 69)},
+    0x08: {(470, 94): (1, 16, 84), (509, 94): (2, 18, 92)},
+    0x0B: {(105, 113): (2, 59, 23), (384, 197): (1, 51, 90), (390, 115): (1, 56, 92)},
+    0x0E: {(52, 251): (2, 63, 5), (165, 251): (2, 124, 25)},
+    0x14: {(84, 123): (1, 57, 12), (257, 131): (2, 22, 40), (290, 123): (1, 50, 45)},
+    0x1A: {(371, 103): (2, 61, 58), (506, 105): (1, 80, 81), (526, 204): (1, 73, 87)},
+    0x1C: {(121, 55): (1, 72, 66), (197, 55): (2, 65, 88)},
+    0x1F: {(198, 73): (2, 111, 53), (267, 55): (1, 102, 73)},
+    0x23: {(159, 98): (1, 74, 65), (170, 34): (2, 62, 68)},
+    0x27: {(297, 100): (1, 46, 64), (399, 100): (2, 121, 82)},
+    0x29: {(22, 90): (1, 67, 14),
+           (110, 293): (1, 90, 28),
+           (115, 321): (1, 84, 29),
+           (369, 37): (2, 8, 88)},
+}
+RAV = {
+    0x01: {(187, 105): (2, 66, 9), (214, 103): (2, 80, 10)},
+    0x32: {(61, 122): (1, 102, 5),
+           (296, 136): (1, 94, 27),
+           (566, 133): (2, 101, 60),
+           (827, 52): (2, 85, 93)},
+    0x33: {(235, 166): (1, 11, 34), (288, 165): (2, 13, 36)},
+    0x34: {(55, 519): (1, 118, 6), (544, 505): (2, 50, 59)},
+    0x37: {(230, 458): (1, 43, 86), (238, 460): (2, 38, 91)},
+    0x39: {(26, 275): (2, 9, 5), (61, 274): (2, 9, 9), (588, 277): (2, 65, 79)},
+    0x3B: {(142, 476): (1, 88, 31), (390, 472): (2, 10, 74)},
+    0x43: {(206, 206): (1, 45, 27), (796, 200): (2, 35, 87)},
+}
+
+# ETAB entries and creature slots observed together in native saves and reloads.
+# Validate the prepared placements and the creature slots, including unlit twins.
+# A scripted reinforcement can have the same object as a slain original.
+_CREATURE_ROSTERS = {
+    (False, 0x29, 293): {110: 8, 112: 9},
+    (False, 0x0e, 251): {21: 5, 52: 6, 54: 7, 72: 8, 165: 11},
+    (True, 0x32, 136): {296: 14, 307: 15},
+}
+
+
+def region_homes(ravager, area, game_dir):
+    """Use the ETAB the game opens, including any actors added to the prepared copy."""
+    from . import launch, ravager as sequel
+    from .files import find_file
+    name = f"RGN{area:03X}.GFF" if ravager else f"RGN{area:02X}.GFF"
+    copy = sequel.region_copies().get(name) if ravager else name
+    path = find_file(launch.DOS_DIR, copy) if copy else None
+    if not path:
+        if ravager:
+            folder = game_dir if sequel.is_wotr_dir(game_dir) else sequel.find_dir(game_dir)
+        else:
+            folder = launch.find_game_dir(game_dir)
+        path = find_file(folder, name) if folder else None
+    if not path:
+        return {}
+    try:
+        table = gff.read_gff(Path(path).read_bytes())["ETAB", area]
+        return {i: (abs(obj), x >> 4, y >> 4)
+                for i, (x, y, _, _, obj) in enumerate(dataitems.ENTITY.iter_unpack(table))}
+    except (OSError, gff.GffError, KeyError, struct.error):
+        return {}
+
+
+def _nearest(homes, actors):
+    """Pair mutually closest homes and actors. Equal distances supply no identity."""
+    while homes and actors:
+        distances = {(home, actor): (hx - x)**2 + (hy - y)**2
+                     for home, (hx, hy) in homes.items() for actor, (x, y) in actors.items()}
+        pairs = []
+        for home in homes:
+            distance = min(distances[home, actor] for actor in actors)
+            nearest = [actor for actor in actors if distances[home, actor] == distance]
+            if len(nearest) == 1:
+                actor = nearest[0]
+                if all(other == home or distances[other, actor] > distance for other in homes):
+                    pairs.append((home, actor))
+        if not pairs:
+            break
+        for home, actor in pairs:
+            yield home, actor
+            del homes[home], actors[actor]
+
+
+def live_rules(gd, ravager, area, table):
+    """Identify all twins together, including unlit ones. Follow the bound creature as it walks."""
+    placements = (RAV if ravager else SL).get(area, {})
+    region = (ravager, area)
+    if getattr(gd, '_light_region', None) != region:
+        gd._light_region = region
+        gd._light_entities = {}
+        gd._light_homes = {}
+        gd._light_aliases = {}
+        gd._light_profiles = dict(placements)
+        if placements:
+            rows = region_homes(ravager, area, gd.game_dir)
+            approved_objects = {obj for _, obj in placements}
+            for (entry, original), (_, col, row) in placements.items():
+                current = rows.get(entry)
+                if current and current[0] != original and current[1:] == (col, row):
+                    # The Loader may already have given this actor private equipment
+                    # (e.g. the Castle Guard). An older save still uses the stock object.
+                    gd._light_profiles[entry, current[0]] = placements[entry, original]
+                    gd._light_aliases[entry, original] = current[0]
+                    approved_objects.add(current[0])
+                    gd._light_homes.setdefault(original, {})[entry] = (col, row)
+            for entry, (obj, col, row) in rows.items():
+                if obj in approved_objects:
+                    gd._light_homes.setdefault(obj, {})[entry] = (col, row)
+    if not gd._light_homes:
+        return {}
+    owners = gd.combatants()
+    groups = {}
+    for thing, owner in owners.items():
+        at = thing * targeting.MAP_THING_SIZE
+        if owner < game.PARTY_SIZE or at + targeting.MAP_THING_SIZE > len(table):
+            continue
+        obj, = struct.unpack_from('<h', table, at + (27 if ravager else 26))
+        if obj in gd._light_homes:
+            entity, = struct.unpack_from('<H', table, at + 1)
+            x, y = struct.unpack_from('<HH', table, at + (10 if ravager else 9))
+            groups.setdefault(obj, {})[owner] = (entity, x >> 4, y >> 4)
+    rules = {}
+    for obj, actors in groups.items():
+        homes = gd._light_homes[obj]
+        known = gd._light_entities.setdefault(obj, {})
+        roster = _CREATURE_ROSTERS.get((ravager, area, obj))
+        if (roster and homes.keys() == roster.keys()
+                and (known == roster or set(roster.values()).issubset(actors))):
+            known.update(roster)
+        elif len(homes) == 1:
+            if len(actors) != 1:
+                continue
+            known = {next(iter(homes)): next(iter(actors))}
+        elif len(actors) <= len(homes):
+            # A lone twin may be standing at another twin's home while the
+            # native table is filling. Reconsider provisional pairs next poll.
+            if len(actors) != len(homes):
+                known = known.copy()
+            bound = set(known.values())
+            known.update(_nearest({key: xy for key, xy in homes.items() if key not in known},
+                                  {who: xy[1:] for who, xy in actors.items() if who not in bound}))
+        for entry, owner in known.items():
+            if gd._light_aliases.get((entry, obj)) in groups:
+                continue
+            profile = gd._light_profiles.get((entry, obj))
+            if profile and owner in actors:
+                rules[actors[owner][0], obj] = profile[0]
+    return rules
+
+
+def source(record, at, rules, ravager):
+    obj, = struct.unpack_from("<h", record, at + (0x1b if ravager else 0x1a))
+    entity, = struct.unpack_from("<H", record, at + 1)
+    return rules.get((entity, obj))
+
+
+@lru_cache(maxsize=4)
+def _template(path, modified, obj):
+    objects = gff.read_gff(path.read_bytes())
+    rdff = objects.get(("RDFF", obj))
+    if rdff:
+        for record in dataitems.records(rdff)[0]:
+            if record.kind == dataitems.ITEM and struct.unpack_from("<h", record.data)[0] == -obj:
+                return record.data
+    return None
+
+
+def _recover_lights(gd, area, foes):
+    for identity, (item, picture, name) in list(gd.staged_npc_lights.items()):
+        region, thing, owner = identity
+        if region != area:
+            continue
+        if thing in foes and gd.combatant_creature(thing) == owner:
+            continue
+        items = ring.held(gd)
+        if gd.region() != area:
+            return
+        if gd.in_combat() and any(gd.combatant_creature(foe) == owner for foe in rings.enemies(gd)):
+            continue
+        # Only unlink the exact staged record while it still belongs to the
+        # original, living creature. Native death moves it to a loot pile.
+        record = gd.creature(owner)
+        alive = (len(record) >= game.CREATURE_SIZE and struct.unpack_from("<h", record)[0] > 0
+                 and record[game.CREATURE_STATUS] != rings.STATUS_DEAD)
+        same_owner = record[game.CREATURE_NAME:game.CREATURE_NAME + 16] == name
+        if alive and same_owner and any(
+                i == item and struct.unpack_from("<h", data)[0] == -picture
+                for i, data, _ in gd._worn(owner)):
+            if not ring.unlink(gd, items, item, "unstage surviving NPC's light", empty=True):
+                continue
+        del gd.staged_npc_lights[identity]
+
+
+def give_loot(gd, ravager, writable_head=None, *, enabled=True):
+    """Stage a hostile combatant's drop while alive, as the native death pass empties its pack."""
+    area = gd.region()
+    rules = (RAV if ravager else SL).get(area)
+    if not rules and not gd.staged_npc_lights:
+        return []
+    foes = rings.enemies(gd) if gd.in_combat() else []
+    _recover_lights(gd, area, foes)
+    if not enabled or not rules or not foes:
+        return []
+    from . import launch, shopstock
+    base = gd.ds * 16 + targeting.MAP_THINGS
+    size = targeting.MAP_THING_SIZE
+    table = gd.guest.read(base, size * game.MAP_THING_COUNT)
+    rules = live_rules(gd, ravager, area, table)
+    candidates = [(thing, kind) for thing in range(game.PARTY_SIZE, game.MAP_THING_COUNT)
+                  if (kind := source(table, thing * size, rules, ravager))]
+    if not candidates:
+        return []
+    for thing, kind in candidates:
+        if thing not in foes:
+            continue
+        addr = base + thing * size
+        index = gd.combatant_creature(thing)
+        obj = lightart.TORCH if kind == 1 else lightart.LANTERN
+        if ravager:
+            obj = ravitems.own_object(obj)
+        if index is None or (area, thing, index) in gd.staged_npc_lights or obj in shopstock.held_pictures(gd, index):
+            continue
+        path = Path(launch.DOS_DIR, "OBJEX2.GFF" if ravager else "SEGOBJEX.GFF")
+        if not path.is_file():
+            continue
+        template = _template(path, path.stat().st_mtime_ns, obj)
+        if template is None:
+            continue
+        item = bytearray(template)
+        struct.pack_into("<H", item, ring.ITEM_CONTENTS, game.NO_ITEM)
+        if kind == 1:
+            item[torchfuel.CHARGES] = torchfuel.MINUTES
+        itemgate.hold(gd)
+        if (gd.region() == area
+                and gd.combatant_creature(thing) == index and thing in rings.enemies(gd)
+                and source(gd.guest.read(addr, size), 0, rules, ravager) == kind
+                and obj not in shopstock.held_pictures(gd, index)):
+            with writable_head(index) if writable_head else nullcontext():
+                entry = ring.Items(gd).word(ring.FREE_ITEMS)
+                if npcitems.add_to(gd, index, bytes(item)):
+                    name = gd.creature(index)[game.CREATURE_NAME:game.CREATURE_NAME + 16]
+                    gd.staged_npc_lights[area, thing, index] = entry, obj, bytes(name)
+    return []

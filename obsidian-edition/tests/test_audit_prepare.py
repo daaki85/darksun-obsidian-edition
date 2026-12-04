@@ -59,7 +59,7 @@ class PrepareTests(unittest.TestCase):
             self.calls["regions"][region] = [g.clone[1] for g in gifts]
             _mark(dest)
 
-        def write_scripts(source, dest, *args):
+        def write_scripts(source, dest, *args, lantern_slot=True):
             self.calls["scripts"] = args
             if "scripts" in self.fail:
                 raise OSError("disk full")
@@ -75,6 +75,7 @@ class PrepareTests(unittest.TestCase):
             if "resources" in self.fail:
                 raise OSError("disk full")
             _mark(dest)
+            return True
 
         def write_patched(source, dest, skip=frozenset()):
             if "patch" in self.fail:

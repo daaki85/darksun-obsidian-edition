@@ -1417,6 +1417,60 @@ def fixed_grip(g: Optional[Grip], model: int, frame: int, combat: bool, hand: st
     return g
 
 
+# Off palm in the three archery cels and the fallen cel (native coordinates).
+# These poses carry no melee weapon, so they have no melee grip registration.
+_SHORT_LIGHT = ((10, 13), (8, 10), (19, 8), (12, 9))
+_ELF_LIGHT = ((9, 15), (9, 12), (19, 9), (14, 9))
+_GIANT_LIGHT = ((16, 22), (17, 15), (32, 15), (19, 18))
+LIGHT_GRIPS = {
+    2053: _SHORT_LIGHT, 2055: _SHORT_LIGHT, 2068: _SHORT_LIGHT,
+    2059: _ELF_LIGHT, 2061: _ELF_LIGHT, 2072: _GIANT_LIGHT, 2074: _GIANT_LIGHT,
+    2070: ((13, 12), (11, 10), (21, 8), (12, 9)),
+    2093: ((11, 15), (12, 10), (22, 9), (16, 12)),
+    2095: ((11, 15), (12, 10), (21, 8), (15, 12)),
+    2097: ((6, 20), (6, 14), (30, 14), (23, 14)),
+    2099: ((9, 14), (9, 11), (19, 9), (15, 10)),
+}
+
+
+def draw_lights(out, rows, model, frame, combat, weapons, parts, own, hands, pad):
+    if "lantern" in weapons:
+        if combat and model == sp.KREEN:
+            # The girdle meets the forward segment of the abdomen.
+            hip = ((9, 19), (15, 11), (10, 13), (8, 18), (13, 18), (9, 18), (14, 21),
+                   (14, 16), (16, 13), (14, 19), (8, 18), (15, 20), (10, 16), (13, 15))[frame]
+        elif combat:
+            waist = spritebelts.waist(outfit_layer(model, own), True, frame)
+            hip = (max if parts.facing == sp.BACK else min)(waist, default=None)
+        else:
+            hip = spritehips.anchor(model, frame, "right", own)
+        if hip:
+            x, y = hip
+            for dy, line in enumerate(((None, 212, None), (205, 65, 129),
+                                       (205, 244, 129), (205, 243, 129), (129, 205, 129))):
+                for dx, p in enumerate(line, -1):
+                    if p is not None:
+                        _put(out, x+pad+dx, y+pad+dy, p, False, rows)
+    if "torch" not in weapons:
+        return
+    if combat and (frame in sp.BOW_FRAMES or frame == sp.DEAD_FRAME):
+        x, y = LIGHT_GRIPS[model][3 if frame == sp.DEAD_FRAME else frame - 9]
+        palm = (own.at(x, y) if own else x, y)
+    else:
+        palm = spritegrips.positioned(rows, model, frame, combat, own, hands).get("left")
+        if palm is None:
+            palm = side_shield(rows, parts)
+    if palm is None:
+        return
+    x, y = palm
+    side = 1 if parts.facing == sp.SIDE or x >= len(rows[0]) // 2 else -1
+    # Tilt away from the body. Leave the palm pixel showing between the butt and shaft.
+    for dx, dy, colour in ((0, 1, 129), (0, -1, 205), (1, -2, 196), (1, -3, 205),
+                           (2, -4, 65), (1, -4, 129), (2, -5, 244), (1, -5, 242),
+                           (2, -6, 243), (3, -7, 241)):
+        _put(out, x + pad + side*dx, y + pad + dy, colour, False, rows)
+
+
 class _EquipmentFrame(NamedTuple):
     rows: Rows
     model: int
@@ -1824,12 +1878,13 @@ def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow):
                 if cells and _magic(item):
                     x, y = min(cells, key=lambda p: (p[1], p[0]))
                     out[y + pad][x + pad] = _glow(item)[(x + y) % len(_glow(item))]
-    if combat and frame in sp.BOW_FRAMES:
-        if costume:
-            for x, y in costume.regions[classoutfits.BOW]:
-                out[y + pad][x + pad] = outfit_bow[x, y] if outfit_bow else rows[y][x]
-        return  # (the game draws the bow in the hands)
-    if "left" not in weapons and "right" not in weapons:
+    firing = combat and frame in sp.BOW_FRAMES
+    if firing and costume:
+        for x, y in costume.regions[classoutfits.BOW]:
+            out[y + pad][x + pad] = outfit_bow[x, y] if outfit_bow else rows[y][x]
+    if "torch" in weapons or "lantern" in weapons:
+        draw_lights(out, rows, model, frame, combat, weapons, parts, own, hands, pad)
+    if firing or ("left" not in weapons and "right" not in weapons):
         return
     if fitted_hands:
         hands = spritegrips.positioned(rows, model, frame, combat, own, hands)

@@ -187,7 +187,7 @@ class ModTypeRestrictionTests(unittest.TestCase):
                 for name, value in dict(cs=TSR, es=SS, ebx=0x500, edx=t, ss=SS, esp=0x7FC, eflags=0x2).items():
                     mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
                 mu.emu_start(TSR * 16 + self.sym["kreen_only_dx"], TSR * 16 + 0xFFF0)
-                want = ravager.KREEN_OWN <= t < ravager.RAV_TYPE_COUNT and race != game.THRI_KREEN
+                want = ravager.KREEN_OWN <= t < ravager.KREEN_OWN + len(game.KREEN_TYPES) and race != game.THRI_KREEN
                 with self.subTest(race=race, type=t):
                     self.assertEqual(bool(mu.reg_read(r.UC_X86_REG_EFLAGS) & 1), want)
 

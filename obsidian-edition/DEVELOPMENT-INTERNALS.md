@@ -242,7 +242,7 @@ the one place for the sizes; the sections after them name the symbols only.
 | Conventional (0-9FFFh) | 640 KB | DOS and the shell 8 KB; the game the rest: 97 KB free with the map open (the unmodded game's 57 KB) |
 | C000h-C7FFh | 32 KB | the video BIOS (ROM) |
 | C800h-C9FFh | 8 KB | DOSBox's own tables (`DOS_PRIVATE_SEGMENT`, handed out from C800h up: to C8C0h with the game running) |
-| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 72.5 KB (74,224 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 120Fh) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); before quick save and the squares, 26,256 throughout a fight, a shop and a spell's picture ([log](../playtest/logs/2026-11-19-final-audit-memory.md)) |
+| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 76.8 KB (78,656 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 1324h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); before quick save and the squares, 26,256 throughout a fight, a shop and a spell's picture ([log](../playtest/logs/2026-11-19-final-audit-memory.md)) |
 | F000h-FFFFh | 64 KB | the BIOS (ROM) |
 | 1 MB-1 MB+64 KB | 64 KB | the HMA (A20 on): DSCLOG's [far block](#the-far-block), 65,484 bytes, 36 free |
 | above | 31 MB (`memsize=32`) | XMS: the game's memory layer (VMEM) |
@@ -272,7 +272,7 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-74,000 bytes: the 32-byte header, the segment's image of 64,336 and the tail's 9,632 (`TAIL_BYTES`).
+78,432 bytes: the 32-byte header, the segment's image of 63,280 and the tail's 15,120 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the memory passes' logs
@@ -280,12 +280,20 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and th
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,344 + `AFTER_INSTALL` 992) | 64,336 bytes | 65,536 | 1,200 bytes: 944 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 62,288 + `AFTER_INSTALL` 992) | 63,280 bytes | 65,536 | 2,256 bytes: 2,000 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 6,719 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,463 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,341 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 1,377 (about 22 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so since 2026-11-29 (Daaki's choice; until then against `UMB_PLAIN`, with 34 left). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 6,996 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,186 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,618 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 1,100 (about 18 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so since 2026-11-29 (Daaki's choice; until then against `UMB_PLAIN`, with 34 left). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 56 names, 44 types | the same | 0: a new one raises both sides' count; it costs no resident memory (the game's tables are as long as the chunks) |
+
+On the original #570 build, Recompiled Shattered Lands had **4,432 bytes of conventional memory free**
+at Ester’s Curse cast in the fountain ambush, with the guest ceiling reduced
+by 57,392 bytes to 567,920 bytes. The overhead map and the fight both worked
+at that ceiling. The Recompiled replay measures the cast at the normal
+ceiling and deducts the same 57,392 bytes. It fails below **2,048 bytes**
+after that deduction. See the
+[playtest log](../playtest/logs/2026-12-03-helper-memory.md#recompiled-conventional-memory-cutoff).
 
 To check them after a change, build a scratch copy with `[map all FILE]` as its
 first line (`nasm -f bin -I dos/ -o /tmp/x.exe COPY`, from `obsidian-edition/`)
@@ -299,6 +307,8 @@ passes' steps, each verified in the game, are in the logs of [2026-11-08](../pla
 [the fifth, also 2026-11-16](../playtest/logs/2026-11-16-memory-pass-5.md)
 [the sixth, 2026-11-23](../playtest/logs/2026-11-23-memory-pass-6.md)
 and [the seventh, 2026-11-25](../playtest/logs/2026-11-25-memory-pass-7.md).
+
+The inventory allocates 60 square entries of two bytes each on the game heap. Compared with the stock 48 entries, this uses 24 additional heap bytes while the inventory is open. The allocation calls are at file offsets 6C30Dh in Shattered Lands and 7BB68h in Wake of the Ravager. The helper routines are included in the figures above for SL and below for Ravager.
 
 ### DSCLOG's segment
 
@@ -475,7 +485,7 @@ of their own.
 **Upper memory** (the audit's R3, measured 2026-11-27): with UMBPLUS.COM, as the Loader starts the sequel,
 upper memory is one block, CA00h-EFFFh (9,728 paragraphs), and the game puts nothing there; the helper's
 block sits at CA0Ah, the see-through figures' at the top (352 paragraphs), and the rest between them is
-free (9,728 less `UMB_KEPT`, which **Now**, below, gives: about 68 KB). The
+free (9,728 less `UMB_KEPT`, which **Now**, below, gives: about 56 KB). The
 build fails (`UMB_NEED`, `UMB_KEPT` at the file's end) if the helper as loaded, or as kept with the
 see-through block, outgrows the block without UMBPLUS.COM (D00Ah on, 8,182 paragraphs: its `UMB_ROOM`, which is
 DSCLOG's `UMB_PLAIN`).
@@ -511,7 +521,7 @@ sets GS (`SEG_GS`) and runs the routine unchanged but its `cs:` made `gs:` (`IB_
 `SPEC_GET_MORE`, `TU_BIT`, `LOADER_FRESH`, `RL_TOTAL`, `NS_NEW`, `SPEC_SHEET`, `KIT_OPEN_AT`): 1,488 bytes
 of the segment, 35 paragraphs more upper memory. With the segment that much shorter, the USE screen's
 buffers (`U_LINE`, `SLOTS_TEXT`) moved to the tail's start as well, before its tables, so the emulator
-tests' HLT at CS:FFF0 still lands in a buffer.
+tests' HLT at CS:FFF0 still lands in a buffer. The combined build uses one item-charge formatter in the tail, `IB_CHARGES_FAR`, for the native and day/night paths.
 **The header's room** (the memory pass of 2026-11-29): the header keeps DSCLOG's offsets, so DSCLOG's fields
 the sequel doesn't have are room, +360 to +1813 the most of it (1,454 bytes). The Loader can't write
 there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops all but the ranges a
@@ -520,8 +530,8 @@ left as zeros). A field the sequel gains there takes their place: move one of th
 `LOOK_FULL` went to the tail's start with them (after `LBL_SLOTS`), so that the emulator tests' HLT at
 CS:FFF0 still lands in a buffer with the segment shorter.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 61,696, so 3,840 bytes of the segment free, 1,792 past `MARGIN`; `UMB_NEED` 5,402 and
-`UMB_KEPT` 5,686 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
+`IMAGE_END` 60,992, so 4,544 bytes of the segment free, 2,496 past `MARGIN`; `UMB_NEED` 5,989 and
+`UMB_KEPT` 6,273 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
 routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
@@ -578,10 +588,7 @@ header's `ovr_given` (+368) is the buffer's segment once the game has it.
 Without the room the probe calls the game's farmalloc, as the call was. If the
 buffer still ends up in the heap (another DOSBox, less upper memory), the
 Loader says so in the dice log once, and crash reports say where it is
-(`heapcheck.py`). Dark Sun Recompiled has every overlay in place from the start
-and answers the overlay manager's init in its own code, so its game asks for no
-buffer at all: `ovr_given` stays 0 there, and the Loader, finding the program's
-name at F000:FFC0, says nothing (`heapcheck.NO_BUFFER`).
+(`heapcheck.py`).
 
 ### The game's blocks kept for good
 

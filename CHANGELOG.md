@@ -64,6 +64,17 @@ bow, a long sword or a short sword (the sequel's Bloodletter too, a long sword; 
 halfling is with a sling; always on, for anyone of the race. DSCLOG's and DSCLOG2's `ELF_HIT` after the Fine Bow's;
 `+1 elf` in the dice log and in the THAC0 the Loader shows. Dark Sun Recompiled needs its helpers' rebuild.
 
+**New in both games**
+
+- The Day and night option follows the clock outdoors. Roofed rooms and caves take a warm tint from 18:00 to 06:00. The leader’s square sets the lighting for the view.
+- Each party member can light the map while walking or fighting. A torch in hand reaches 20 pixels, a hooded lantern 29, and the Eternal Light Coin at the neck casts cold blue-white light across 40. The new lantern square leaves the girdle free.
+- Torches burn for 60 game minutes while held with lighting on. A completed rest refills surviving party torches in hands and packs.
+- Flames, hot coals, candles, fire elementals and 48 individual NPCs cast local pools. NPC torches keep their fuel. A defeated hostile light bearer can drop a usable torch or lantern.
+
+**Dev**
+
+- Moved the dust renderer and its row buffer into both helpers’ tails, along with the Shattered Lands dust tables and Ravager’s item-charge formatter. The final helpers retain 2,000 and 2,496 bytes beyond their reserved segment margins respectively.
+
 **Fixed: the game** (branch `claude/kreen-bodies-arena`, the user's find): a dead thri-kreen's body (the mod's own
 picture, since 2.20.1) is cleared when the party leaves an area, as the game clears every other body; the arena's
 lay there from one visit to the next. The game's routine that clears the bodies now takes both (`bodies_cleared`).

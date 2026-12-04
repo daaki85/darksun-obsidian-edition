@@ -777,6 +777,8 @@ small_pics times 4 dw 0         ; +1893 the Loader's: each party member's (by cr
                                 ;      picture in their outfit (sprites.Dresser.small_pictures), its
                                 ;      frame 0 drawn as their small figure (SMALL_FIGURE); 0 the
                                 ;      game's own (its preload table's)
+night_off  dw night_on          ; +1901 offset of NIGHT in the tail: the Loader's: the map's colours
+                                ;      for the hour (NIGHT_PASS: NIGHT_ON, then NIGHT_TAB)
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
 ;   byte 0FEh, byte kind (the dialogue window's: 0 = a reply to choose, the
@@ -20387,6 +20389,7 @@ DRAW_SITE equ NS_IMAGE + 42     ; 232D4h: a thing on the map about to be drawn (
 CINE_STEP equ NS_IMAGE + 43     ; 92A28h: a scene's step, an event taken (CINE_STEP)
 CINE_END  equ NS_IMAGE + 44     ; 56BBEh: the scenes' routine at its end (CINE_END)
 CINE_WAIT equ NS_IMAGE + 142    ; 927DFh: a scene's wait, a tick of it gone (CINE_WAIT)
+NIGHT_SITE equ NS_IMAGE + 147  ; 1E707h, 24814h, 24B66h, 27465h, 274F1h, 275A2h: the map's walls and things drawn (NIGHT_PASS)
 KREEN_RACE_SITE equ NS_IMAGE + 143 ; 6EEAEh: the equip test's thri-kreen rule, the Chitinward a kreen's alone (KREEN_RACE)
 PP_POINTER_SITE equ NS_IMAGE + 144 ; 1D757h: the map's pointer over someone, the purse while a pick is armed (PP_POINTER)
 SELL_COUNT equ NS_IMAGE + 145     ; 83CE8h: a shop reading the count of an item sold, for its offer (SELL_COUNT)
@@ -20445,6 +20448,8 @@ rl_sites:
 .cmp:   pop bx
         jmp ns_cmp
 .none:  pop bx
+        call tail_go
+        dw inventory_light_far
 ..@site_iret:                           ; (a site with nothing to do: NOP_SITE's)
         iret
 %macro site 2                           ; site %1's code %2, in order (the build fails if not)
@@ -20614,6 +20619,7 @@ site_tab:
         site PP_POINTER_SITE, pp_pointer
         site SELL_COUNT, sell_count
         site PRICE_LINE, price_line
+        site NIGHT_SITE, night_site
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
@@ -22851,7 +22857,7 @@ ns_fist:
 ; ones the game read have the Loader's: with the game's own file they haven't.
 NAMES_OWN    equ 0x142
 NAME_SIZE    equ 25
-NAMES_EXTRA  equ 59             ; (the Loader's names.EXTRA: test_header_offsets checks)
+NAMES_EXTRA  equ 61             ; (the Loader's names.EXTRA: test_header_offsets checks)
 NAMES_PTR    equ 0x166D         ; DS: far pointer to the name table
 
 ; PROBE_NAMES_FILL: INT VEC_NAMES_FILL replaces "add sp,0Ch" (3 bytes: INT + NOP) after the call
@@ -22878,7 +22884,7 @@ probe_names_fill:
 .out:   iret
 
 TYPE_SIZE   equ 20
-TYPES_EXTRA equ 47
+TYPES_EXTRA equ 49
 TYPES_PTR   equ 0x1669          ; DS: far pointer to the item types
 BRACERS     equ 8               ; (the bracers of defense: the ninth of them)
 ROBE        equ 25              ; (the robes: dsloader/robes.py)
@@ -25478,6 +25484,22 @@ panel_follow:
         call if_frame
         retf 2 + 8
 
+; NIGHT_PASS (site NIGHT_SITE): "add sp,8" (3 bytes: the INT and the site's number) after each of the
+; game's six calls drawing the walls and things of the map's view (1DBD:0002: the camera's x and y, the
+; page drawn, a flag) over the floor just drawn (2191:02FE or 2191:0452): the view, a rectangle of it,
+; what moved, the strips a scroll brings in. The game's boxes come after (the status box, the menu's
+; button), the pointer after them, so the pass has the map's pixels alone: each one is put through
+; NIGHT_TAB, the Loader's (nighttint.py: each colour's nearest to it in the hour's light, among the
+; colours the game doesn't cycle; those it cycles, 0-15 and 240-248 (nighttint.CYCLED: its water, glints
+; and fire), as they are). The palette isn't
+; touched, so the interface, the portraits and the screens keep theirs. The work is the tail's
+; (NIGHT_FAR), which also puts interrupts back as the caller had them; the caller's 8 bytes of arguments
+; are taken off with the INT's flags (RETF). Keeps all.
+night_site:
+        call tail_go
+        dw night_far
+        retf 2 + 8
+
 ; CENTRE_THING, CENTRE_XY: CENTRE_THING_SITE, CENTRE_XY_SITE, "mov word [11B6h],0" (6 bytes: the INT,
 ; the site's number, NOPs) at the end of the game's routines centring the view on a thing (191F:01FF,
 ; 1E7EFh; [BP+8] 1 to draw it) and on (x, y) (191F:0281, 1E871h; [BP+0Ah]): the replaced, and the
@@ -26020,216 +26042,19 @@ ghost_union:
 ; DUST_PASS: in SHADOW_PASS (the VGA's registers kept; the clip, camera and page known), each puff
         SHARED_dust_pass
 
-puff_draw:                              ; the puff at FS:SI (the far block)
-        mov ax, [cs:d_now]
-        sub ax, [fs:si + 4]
-        cmp ax, DUST_LIFE
-        jb .young
+puff_draw:
+        call tail_go
+        dw puff_draw_far
         ret
-.young: mov bx, ax                      ; BX: its age
-        shl bx, 1
-        push word [cs:d_blocks + bx]    ; (its rows' thickness, DUST_BUILD's)
-        pop word [cs:d_block]
-        shr bx, 1
-        shl ax, 3                       ; across: 3, growing to 11
-        xor dx, dx
-        mov cx, DUST_LIFE
-        div cx
-        add ax, 3
-        mov [cs:d_rx], ax
-        imul ax, ax, 9                  ; up and down: a little over half that
-        add ax, 8
-        shr ax, 4
-        mov [cs:d_ry], ax
-        imul ax, bx, 5                  ; rising, 5 pixels in all
-        xor dx, dx
-        div cx
-        mov dx, [fs:si + 2]
-        sub dx, ax
-        mov [cs:d_wy], dx
-        mov ax, [fs:si]
-        mov [cs:d_wx], ax
-        mov ax, [fs:si + 8]
-        mov [cs:d_seed], ax
-        ; (none of it where the floor was drawn: nothing to do)
-        mov ax, [cs:d_wx]
-        sub ax, [cs:cam_x]
-        mov [cs:d_sx], ax               ; its middle on screen
-        mov dx, ax
-        sub dx, [cs:d_rx]
-        cmp dx, [cs:clip_x1]
-        jle .inx
-        ret
-.inx:   add ax, [cs:d_rx]
-        cmp ax, [cs:clip_x0]
-        jge .iny
-        ret
-.iny:   mov ax, [cs:d_wy]
-        sub ax, [cs:cam_y]
-        mov dx, ax
-        sub dx, [cs:d_ry]
-        cmp dx, [cs:clip_y1]
-        jle .iny1
-        ret
-.iny1:  add ax, [cs:d_ry]
-        cmp ax, [cs:clip_y0]
-        jge .cols
-        ret
-.cols:  mov ax, [cs:clip_x0]            ; the columns within the clip
-        sub ax, [cs:d_sx]
-        mov dx, [cs:d_rx]
-        neg dx
-        cmp ax, dx
-        jge .from
-        mov ax, dx
-.from:  mov [cs:d_xfrom], ax
-        mov ax, [cs:clip_x1]
-        sub ax, [cs:d_sx]
-        cmp ax, [cs:d_rx]
-        jle .to
-        mov ax, [cs:d_rx]
-.to:    mov [cs:d_xto], ax
-        mov ax, [cs:d_rx]
-        inc ax
-        shl ax, 2
-        mov [cs:d_stride], ax           ; (DUST_BUILD's rows: 2 RX + 2 words)
-        mov ax, 11                      ; (and D_THRSYM's x 0 at its +22 whatever RX)
-        sub ax, [cs:d_rx]
-        shl ax, 1
-        add ax, d_thrsym
-        mov [cs:d_symat], ax
-        mov ax, [cs:d_ry]
-        neg ax
-        mov [cs:d_yy], ax
-        push bp
-.row:   mov ax, [cs:d_yy]
-        cmp ax, [cs:d_ry]
-        jle .inrow
-        pop bp
-        ret
-.inrow: mov bx, [cs:d_wy]
-        add bx, ax
-        mov [cs:d_wrow], bx
-        sub bx, [cs:cam_y]
-        cmp bx, [cs:clip_y0]
-        jl .nrow
-        cmp bx, [cs:clip_y1]
-        jg .nrow
-        mov ax, bx                      ; the row's place in the page
-        sub ax, [cs:v_y0]
-        mul word [cs:v_row]
-        sub ax, [cs:v_x0]
-        mov [cs:row_at], ax
-        mov ax, [cs:d_yy]               ; for each |x| on this row: how thick (0: outside), and
-        or ax, ax                       ;   whether in the core, and the widest |x| inside: the
-        jns .absy                       ;   row of DUST_BUILD's table for its age and |y|
-        neg ax
-.absy:  imul ax, [cs:d_stride]
-        add ax, [cs:d_block]
-        push ds
-        push es
-        mov si, ax
-        mov ds, [cs:far_seg]
-        push cs
-        pop es
-        lodsw
-        mov [cs:d_xmax], ax
-        mov di, [cs:d_symat]
-        mov cx, [cs:d_rx]
-        shl cx, 1
-        inc cx
-        rep movsw
-        pop es
-        pop ds
-        mov ax, [cs:d_xmax]             ; the row's columns: within the clip and the ellipse
-        or ax, ax
-        js .nrow
-        mov dx, [cs:d_xto]
-        cmp dx, ax
-        jle .rto
-        mov dx, ax
-.rto:   mov [cs:d_rto], dx
-        neg ax
-        mov dx, [cs:d_xfrom]
-        cmp dx, ax
-        jge .rfrom
-        mov dx, ax
-.rfrom: mov [cs:d_rfrom], dx
-        cmp dx, [cs:d_rto]
-        jg .nrow
-        mov ax, [cs:d_wrow]             ; the pattern, fixed to the map: the row's part
-        imul ax, ax, 0x3B1
-        mov [cs:d_rowhash], ax
-        mov es, [cs:v_seg]
-        mov word [cs:d_plane], 0        ; a plane at a time (the VGA's registers set once for each)
-.plane: mov ax, [cs:d_sx]
-        add ax, [cs:d_rfrom]
-        mov si, [cs:d_plane]
-        sub si, ax
-        and si, 3
-        add si, [cs:d_rfrom]            ; SI: the first column on this plane
-        cmp si, [cs:d_rto]
-        jg .nplane
-        mov cx, [cs:d_plane]
-        mov dx, 0x3C4                   ; write to this plane, read from it
-        mov al, 2
-        mov ah, 1
-        shl ah, cl
-        out dx, ax
-        mov dx, 0x3CE
-        mov al, 4
-        mov ah, cl
-        out dx, ax
-        mov di, [cs:d_wx]               ; DI: the column's part of the pattern
-        add di, si
-        imul di, di, 0x9E5
-        mov bp, [cs:d_sx]               ; BP: where it is in the page
-        add bp, si
-        shr bp, 2
-        add bp, [cs:row_at]
-.px:    mov bx, si
-        shl bx, 1
-        mov cx, [cs:d_thrsym + 22 + bx] ; CL: how thick, CH: whether in the core
-        mov ax, di
-        xor ax, [cs:d_rowhash]
-        add ax, [cs:d_seed]
-        mov dx, ax
-        shr dx, 7
-        xor ax, dx
-        imul ax, ax, 0x2C5
-        shr ax, 4
-        cmp al, cl
-        jae .npx
-        xor bh, bh                      ; lightened (twice in the core)
-        mov bl, [es:bp]
-        mov al, [fs:FAR_LIGHT + bx]     ; (FS: the far block, SHADOW_PASS's)
-        or al, al
-        jz .npx
-        or ch, ch
-        jz .put
-        mov bl, al
-        mov ah, [fs:FAR_LIGHT + bx]
-        or ah, ah
-        jz .put
-        mov al, ah
-.put:   mov [es:bp], al
-.npx:   add si, 4
-        add di, 4 * 0x9E5
-        inc bp
-        cmp si, [cs:d_rto]
-        jle .px
-.nplane:
-        inc word [cs:d_plane]
-        cmp word [cs:d_plane], 4
-        jb .plane
-.nrow:  inc word [cs:d_yy]
-        jmp .row
 
 ; DUST_BUILD: the far block's FAR_DUST, once: for each age of a puff, and each row of it from its
 ; middle out (|y| from 0 to RY), the widest |x| inside and, for each |x| from 0 to RX, how thick the
 ; dust is there (0: outside the ellipse) and (high byte) whether in its core, as PUFF_DRAW had them
 ; worked out for each row it drew; D_BLOCKS: where each age's rows start
-        SHARED_dust_build
+dust_build:
+        call tail_go
+        dw dust_build_far
+        ret
 ; (the table's size: as DUST_BUILD fills it)
 %assign dbytes 0
 %assign age 0
@@ -26245,10 +26070,7 @@ d_blocks   times DUST_LIFE dw 0
 d_block    dw 0
 d_stride   dw 0
 d_symat    dw 0
-d_thrsym   times 23 dw 0        ; the row being drawn, by x from -11 to 11 (D_THRCORE's, both ways)
 
-dust_dens  db 255, 255, 255, 255, 247, 238, 229, 219, 209, 198, 187, 174, 161, 147, 132, 114, 93, 66   ; how thick, by age (of 256)
-dust_core  db 140, 132, 125, 117, 109, 101, 93, 86, 78, 70, 62, 54, 46, 39, 31, 23, 15, 7   ; the core (twice as light), by age
 d_now      dw 0
 d_nudged   dw 0
 d_cam_x    dw 0
@@ -26277,8 +26099,6 @@ d_sx       dw 0
 d_xfrom    dw 0
 d_xto      dw 0
 d_plane    dw 0
-d_extab    times 12 dw 0         ; (x / rx)^2 of 256, by |x| (rx at most 11)
-d_thrcore  times 12 dw 0         ; on the row being drawn, by |x|: how thick (0: outside), and
                                 ;   (high byte) whether in the core
 d_xmax     dw 0
 d_rfrom    dw 0
@@ -28169,6 +27989,24 @@ lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
+           db 'LIGHT'
+night_mark db 'NIGHT'                   ; (the Loader writes NIGHT_ON and NIGHT_TAB only behind this mark: a
+                                        ;   helper of before this pass has no +1901 of its own)
+night_on   db 0                         ; (the Loader's, +1901: 1 while the map is drawn in the hour's
+                                        ;   colours, set once NIGHT_TAB is theirs; NIGHT_FAR)
+night_tab  times 256 db 0               ; (... each colour's in the hour's light)
+light_tables times 5*256 db 0
+light_equipment dd 0
+world_mark db 'WLD1'
+world_on db 0
+world_profiles times 320*2 db 0
+n_x0       dw 0                         ; (NIGHT_FAR's: the part's first and last pixel on the screen,
+n_x1       dw 0                         ;   its first byte in a row of the plane in hand and the bytes,
+n_b0       dw 0                         ;   its first row, the rows, and the VGA's registers
+n_bytes    dw 0
+n_y0       dw 0                         ;   kept: the sequencer's index and map mask, the graphics
+n_rows     dw 0                         ;   controller's index, then NIGHT_GC's)
+n_vga      times 8 db 0
 ticks      times TICK_SLOTS * TICK_SIZE db 0 ; (PROBE_TICK's, the Loader's to read: the header's +356)
 look_full  times LOOK_FULL_SIZE db 0 ; (LOOK_FULL_OFF's: the whole description, PROBE_UNLOOK's; SHOW_TAIL)
 ; SEG_MOVE's two tables of the game's: the stack's 60h bytes then the monster kinds', and the pictures'
@@ -28463,6 +28301,193 @@ feet_far:
 ; (FFFFh: none). Keeps the rest.
         SHARED_feet_row
 
+; NIGHT_FAR: NIGHT_SITE's work (through TAIL_GO, DS the game's): with NIGHT_ON, the page the game has
+; just drawn the map's walls and things into (the handle of a part of a screen, 980:282D's) put through
+; NIGHT_TAB, plane by plane (the VGA's registers it changes kept and put back); nothing when the floor
+; routines draw nothing (FLOOR_ON 0: no map on the screen). Interrupts off while it draws (the game's
+; pointer is drawn from the mouse's interrupt, with the VGA's registers), then as the site's caller had
+; them. The stack: the way back to TAIL_GO (4), its BP and GS, the stub's word, the INT's IP, CS and
+; flags, then the game's arguments (the camera's x and y, the page).
+NIGHT_FL   equ 16                       ; (from BP, once pushed: the INT's flags)
+NIGHT_PAGE equ 22                       ; (... the page drawn)
+night_far:
+        push bp
+        mov bp, sp
+        cmp byte [cs:night_on], 0
+        je .back
+        cmp word [FLOOR_ON], 0
+        je .back
+        pushad
+        push ds
+        push es
+        cld
+        mov bx, [ss:bp + NIGHT_PAGE]
+        push cs
+        call page_setup_far             ; (CLIP_X0 to CLIP_Y1: the part, V_SEG and V_ROW: its screen)
+        mov ax, [gs:clip_x0]            ; (kept on the screen, in whole bytes of the planes)
+        or ax, ax
+        jge .x0
+        xor ax, ax
+.x0:    mov [cs:n_x0], ax
+        mov ax, [gs:clip_x1]
+        cmp ax, 0x13F
+        jle .x1
+        mov ax, 0x13F
+.x1:    mov [cs:n_x1], ax
+        cmp ax, [cs:n_x0]
+        jl .done
+        mov ax, [gs:clip_y0]
+        or ax, ax
+        jge .y0
+        xor ax, ax
+.y0:    mov [cs:n_y0], ax
+        mov ax, [gs:clip_y1]
+        cmp ax, 0xC7
+        jle .y1
+        mov ax, 0xC7
+.y1:    sub ax, [cs:n_y0]
+        jl .done
+        inc ax
+        mov [cs:n_rows], ax
+        mov dx, 0x3C4                   ; the VGA's registers kept: the map mask, the read map, the
+        in al, dx                       ;   mode, set/reset's enable, the function, the bit mask, and
+        mov [cs:n_vga], al              ;   both index registers
+        mov al, 2
+        out dx, al
+        inc dx
+        in al, dx
+        mov [cs:n_vga + 1], al
+        mov dx, 0x3CE
+        in al, dx
+        mov [cs:n_vga + 2], al
+        xor si, si
+.gsave: mov al, [cs:si + night_gc]
+        out dx, al
+        inc dx
+        in al, dx
+        dec dx
+        mov [cs:si + n_vga + 3], al
+        inc si
+        cmp si, NIGHT_GC
+        jb .gsave
+        mov ax, 0x0001                  ; set/reset off, the function a plain write, the bit mask all,
+        out dx, ax                      ;   read mode 0 and write mode 0 (a byte read, put through
+        mov ax, 0x0003                  ;   the table and written, one plane at a time)
+        out dx, ax
+        mov ax, 0xFF08
+        out dx, ax
+        mov ax, 0x0005
+        out dx, ax
+        call light_collect
+        call world_collect
+        mov es, [gs:v_seg]
+        push cs
+        pop ds
+        mov bx, night_tab
+        xor cx, cx                      ; CL the plane
+.plane: mov dx, 0x3C4
+        mov ax, 0x0102
+        shl ah, cl
+        out dx, ax
+        mov dx, 0x3CE
+        mov al, 4
+        mov ah, cl
+        out dx, ax
+        mov ax, cx                      ; the plane's pixels in the part: from N_X0's first of this
+        sub ax, [cs:n_x0]               ;   plane (X0 + (plane - X0) mod 4) to N_X1's last (X1 -
+        and ax, 3                       ;   (X1 - plane) mod 4), so a part's edges that aren't a
+        add ax, [cs:n_x0]               ;   whole byte keep the other planes' pixels as they are
+        mov si, [cs:n_x1]
+        mov di, si
+        sub di, cx
+        and di, 3
+        sub si, di
+        cmp ax, si
+        jg .next
+        shr ax, 2
+        shr si, 2
+        sub si, ax
+        inc si
+        mov [cs:n_b0], ax
+        mov [cs:n_bytes], si
+        mov dx, [cs:n_y0]               ; DX the row
+        mov bp, [cs:n_rows]
+.row:   mov ax, dx
+        sub ax, [gs:v_y0]
+        push dx
+        mul word [gs:v_row]
+        pop dx
+        add ax, [cs:n_b0]
+        sub ax, [gs:v_x0]
+        mov di, ax
+        mov si, [cs:n_bytes]            ; (four bytes at a time, the odd ones first: a quarter of
+        cmp byte [light_count], 0
+        je .ordinary
+        call light_row
+        jnc .ordinary
+        LIGHT_PIXELS
+        jmp .rowend
+.ordinary:
+        test si, 3                      ;   the reads and writes of the screen, each slow in DOSBox)
+        jz .quads
+.one:   mov al, [es:di]
+        xlatb
+        mov [es:di], al
+        inc di
+        dec si
+        test si, 3
+        jnz .one
+.quads: shr si, 2
+        jz .rowend
+.quad:  mov eax, [es:di]
+        xlatb
+        ror eax, 8
+        xlatb
+        ror eax, 8
+        xlatb
+        ror eax, 8
+        xlatb
+        ror eax, 8
+        mov [es:di], eax
+        add di, 4
+        dec si
+        jnz .quad
+.rowend:
+        inc dx
+        dec bp
+        jnz .row
+.next:  inc cl
+        cmp cl, 4
+        jb .plane
+        mov dx, 0x3CE                   ; the VGA's registers put back
+        xor si, si
+.grest: mov al, [cs:si + night_gc]
+        mov ah, [cs:si + n_vga + 3]
+        out dx, ax
+        inc si
+        cmp si, NIGHT_GC
+        jb .grest
+        mov al, [cs:n_vga + 2]
+        out dx, al
+        mov dx, 0x3C4
+        mov al, 2
+        mov ah, [cs:n_vga + 1]
+        out dx, ax
+        mov al, [cs:n_vga]
+        out dx, al
+.done:  pop es
+        pop ds
+        popad                           ; (BP the frame again)
+.back:  test byte [ss:bp + NIGHT_FL + 1], 2 ; (the caller's flags' IF)
+        jz .off
+        sti
+.off:   pop bp
+        retf
+night_gc   db 1, 3, 4, 5, 8             ; (the graphics controller's registers NIGHT_FAR changes)
+NIGHT_GC   equ $ - night_gc
+
+%include "carrier_light.inc"
+
 ; TINT_FAR: TINT_PASS's work (from TAIL_CALL: GS DSCLOG's segment, FS the far block).
 tint_far:
         xor di, di                      ; the row
@@ -28709,6 +28734,7 @@ missile_rate_far:                     ; (MISSILE_RATE, through TAIL_GO)
         pop cx
 .ret:   retf
 dust_union_far:                     ; (DUST_UNION, through TAIL_GO)
+        LIGHT_DIRTY_RECT -8,-12,-10,-14
         cmp byte [gs:d_dirty], 0
         je .ret
         mov byte [gs:d_dirty], 0
@@ -29444,6 +29470,228 @@ pierce_find_t:                      ; (PIERCE_FIND, the tail's)
         ret                         ; (CF clear: equal)
 .no:    stc
         ret
+%define SLOT_FIRST 199
+%define SLOT_FRAME 12
+%define SLOT_RETURN retf
+; Draw one dust puff using resident view state and a row buffer in the tail.
+puff_draw_far:                              ; the puff at FS:SI (the far block)
+        mov ax, [gs:d_now]
+        sub ax, [fs:si + 4]
+        cmp ax, DUST_LIFE
+        jb .young
+        retf
+.young: mov bx, ax                      ; BX: its age
+        shl bx, 1
+        push word [gs:d_blocks + bx]    ; (its rows' thickness, DUST_BUILD's)
+        pop word [gs:d_block]
+        shr bx, 1
+        shl ax, 3                       ; across: 3, growing to 11
+        xor dx, dx
+        mov cx, DUST_LIFE
+        div cx
+        add ax, 3
+        mov [gs:d_rx], ax
+        imul ax, ax, 9                  ; up and down: a little over half that
+        add ax, 8
+        shr ax, 4
+        mov [gs:d_ry], ax
+        imul ax, bx, 5                  ; rising, 5 pixels in all
+        xor dx, dx
+        div cx
+        mov dx, [fs:si + 2]
+        sub dx, ax
+        mov [gs:d_wy], dx
+        mov ax, [fs:si]
+        mov [gs:d_wx], ax
+        mov ax, [fs:si + 8]
+        mov [gs:d_seed], ax
+        ; (none of it where the floor was drawn: nothing to do)
+        mov ax, [gs:d_wx]
+        sub ax, [gs:cam_x]
+        mov [gs:d_sx], ax               ; its middle on screen
+        mov dx, ax
+        sub dx, [gs:d_rx]
+        cmp dx, [gs:clip_x1]
+        jle .inx
+        retf
+.inx:   add ax, [gs:d_rx]
+        cmp ax, [gs:clip_x0]
+        jge .iny
+        retf
+.iny:   mov ax, [gs:d_wy]
+        sub ax, [gs:cam_y]
+        mov dx, ax
+        sub dx, [gs:d_ry]
+        cmp dx, [gs:clip_y1]
+        jle .iny1
+        retf
+.iny1:  add ax, [gs:d_ry]
+        cmp ax, [gs:clip_y0]
+        jge .cols
+        retf
+.cols:  mov ax, [gs:clip_x0]            ; the columns within the clip
+        sub ax, [gs:d_sx]
+        mov dx, [gs:d_rx]
+        neg dx
+        cmp ax, dx
+        jge .from
+        mov ax, dx
+.from:  mov [gs:d_xfrom], ax
+        mov ax, [gs:clip_x1]
+        sub ax, [gs:d_sx]
+        cmp ax, [gs:d_rx]
+        jle .to
+        mov ax, [gs:d_rx]
+.to:    mov [gs:d_xto], ax
+        mov ax, [gs:d_rx]
+        inc ax
+        shl ax, 2
+        mov [gs:d_stride], ax           ; (DUST_BUILD's rows: 2 RX + 2 words)
+        mov ax, 11                      ; (and D_THRSYM's x 0 at its +22 whatever RX)
+        sub ax, [gs:d_rx]
+        shl ax, 1
+        add ax, d_thrsym
+        mov [gs:d_symat], ax
+        mov ax, [gs:d_ry]
+        neg ax
+        mov [gs:d_yy], ax
+        push bp
+.row:   mov ax, [gs:d_yy]
+        cmp ax, [gs:d_ry]
+        jle .inrow
+        pop bp
+        retf
+.inrow: mov bx, [gs:d_wy]
+        add bx, ax
+        mov [gs:d_wrow], bx
+        sub bx, [gs:cam_y]
+        cmp bx, [gs:clip_y0]
+        jl .nrow
+        cmp bx, [gs:clip_y1]
+        jg .nrow
+        mov ax, bx                      ; the row's place in the page
+        sub ax, [gs:v_y0]
+        mul word [gs:v_row]
+        sub ax, [gs:v_x0]
+        mov [gs:row_at], ax
+        mov ax, [gs:d_yy]               ; for each |x| on this row: how thick (0: outside), and
+        or ax, ax                       ;   whether in the core, and the widest |x| inside: the
+        jns .absy                       ;   row of DUST_BUILD's table for its age and |y|
+        neg ax
+.absy:  imul ax, [gs:d_stride]
+        add ax, [gs:d_block]
+        push ds
+        push es
+        mov si, ax
+        mov ds, [gs:far_seg]
+        push cs
+        pop es
+        lodsw
+        mov [gs:d_xmax], ax
+        mov di, [gs:d_symat]
+        mov cx, [gs:d_rx]
+        shl cx, 1
+        inc cx
+        rep movsw
+        pop es
+        pop ds
+        mov ax, [gs:d_xmax]             ; the row's columns: within the clip and the ellipse
+        or ax, ax
+        js .nrow
+        mov dx, [gs:d_xto]
+        cmp dx, ax
+        jle .rto
+        mov dx, ax
+.rto:   mov [gs:d_rto], dx
+        neg ax
+        mov dx, [gs:d_xfrom]
+        cmp dx, ax
+        jge .rfrom
+        mov dx, ax
+.rfrom: mov [gs:d_rfrom], dx
+        cmp dx, [gs:d_rto]
+        jg .nrow
+        mov ax, [gs:d_wrow]             ; the pattern, fixed to the map: the row's part
+        imul ax, ax, 0x3B1
+        mov [gs:d_rowhash], ax
+        mov es, [gs:v_seg]
+        mov word [gs:d_plane], 0        ; a plane at a time (the VGA's registers set once for each)
+.plane: mov ax, [gs:d_sx]
+        add ax, [gs:d_rfrom]
+        mov si, [gs:d_plane]
+        sub si, ax
+        and si, 3
+        add si, [gs:d_rfrom]            ; SI: the first column on this plane
+        cmp si, [gs:d_rto]
+        jg .nplane
+        mov cx, [gs:d_plane]
+        mov dx, 0x3C4                   ; write to this plane, read from it
+        mov al, 2
+        mov ah, 1
+        shl ah, cl
+        out dx, ax
+        mov dx, 0x3CE
+        mov al, 4
+        mov ah, cl
+        out dx, ax
+        mov di, [gs:d_wx]               ; DI: the column's part of the pattern
+        add di, si
+        imul di, di, 0x9E5
+        mov bp, [gs:d_sx]               ; BP: where it is in the page
+        add bp, si
+        shr bp, 2
+        add bp, [gs:row_at]
+.px:    mov bx, si
+        shl bx, 1
+        mov cx, [cs:d_thrsym + 22 + bx] ; CL: how thick, CH: whether in the core
+        mov ax, di
+        xor ax, [gs:d_rowhash]
+        add ax, [gs:d_seed]
+        mov dx, ax
+        shr dx, 7
+        xor ax, dx
+        imul ax, ax, 0x2C5
+        shr ax, 4
+        cmp al, cl
+        jae .npx
+        xor bh, bh                      ; lightened (twice in the core)
+        mov bl, [es:bp]
+        mov al, [fs:FAR_LIGHT + bx]     ; (FS: the far block, SHADOW_PASS's)
+        or al, al
+        jz .npx
+        or ch, ch
+        jz .put
+        mov bl, al
+        mov ah, [fs:FAR_LIGHT + bx]
+        or ah, ah
+        jz .put
+        mov al, ah
+.put:   mov [es:bp], al
+.npx:   add si, 4
+        add di, 4 * 0x9E5
+        inc bp
+        cmp si, [gs:d_rto]
+        jle .px
+.nplane:
+        inc word [gs:d_plane]
+        cmp word [gs:d_plane], 4
+        jb .plane
+.nrow:  inc word [gs:d_yy]
+        jmp .row
+
+d_thrsym   times 23 dw 0        ; the row being drawn, by x from -11 to 11 (D_THRCORE's, both ways)
+dust_dens  db 255, 255, 255, 255, 247, 238, 229, 219, 209, 198, 187, 174, 161, 147, 132, 114, 93, 66   ; how thick, by age (of 256)
+dust_core  db 140, 132, 125, 117, 109, 101, 93, 86, 78, 70, 62, 54, 46, 39, 31, 23, 15, 7   ; the core (twice as light), by age
+d_extab    times 12 dw 0         ; (x / rx)^2 of 256, by |x| (rx at most 11)
+d_thrcore  times 12 dw 0         ; on the row being drawn, by |x|: how thick (0: outside), and
+
+dust_build_far:
+        call dust_build_t
+        retf
+        SHARED_dust_build dust_build_t, gs, cs
+
+%include "inventory_light.inc"
+
 reach_caller_far:                 ; (REACH_CALLER, through TAIL_GO)
         call reach_caller_t
         retf

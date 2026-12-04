@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, aoo, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, aoo, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -647,6 +647,8 @@ class DiceLog:
         self.ring_mode = rings.ONLY_CHOSEN  # a ring in a fight: off, or the chosen enemy's (rings.py)
         self._rings = rings.Rings()
         self.show_squares = True  # the squares a party member can still walk to, marked in a fight (squares.py)
+        self.night_tint = True  # the map's colours following the hour under the open sky (nighttint.py)
+        self._night = nighttint.NightTint(floor_map=self._region_map)
         self.squares_shown = SQUARES_SHOWN  # ... shown with R in a fight, or hidden (the settings' squares_shown)
         self._squares = squares.Squares()
         self._keys = keywatch.KeyWatch()  # the keys pressed, for R (keywatch.py)
@@ -809,6 +811,7 @@ class DiceLog:
             # (the seed and three captures: the fourth word, +30, is DSCLOG2's HDR_LEN, never written)
             self.guest.write(hdr + TSR_SEED_OFF, struct.pack("<4H", SEED, TARGET_GLOBAL, 0, 0))
             self.game = GameData(self.guest, ds)
+            self.game.game_dir = self.game_dir
             if hasattr(self.guest, "item_gate"):  # (the gate is this game's: GameData makes one only
                 old = self.guest.item_gate          # for a guest that has none, so a game started
                 if old is not None:                 # again needs its own, with its own data segment)
@@ -824,6 +827,7 @@ class DiceLog:
         self._dust = dust.Dust()
         self._rings = rings.Rings()
         self._squares = squares.Squares()
+        self._night = nighttint.NightTint(floor_map=self._region_map)
         self._keys.forget()
         self._move_back = moveback.MoveBack()
         self._usable = usable.Usable()
@@ -1128,11 +1132,14 @@ class DiceLog:
             self._panel.resize(settings["combat_log_size"])
         self._panel.open = settings.get("combat_log_open") is True  # (hidden till L)
         self.game_dir = settings.get("game_dir") or self.game_dir
+        if self.game is not None:
+            self.game.game_dir = self.game_dir
         self.vulture_on = bool(settings.get("vulture", True))
         self.defiler_scrolls = settings.get("defiler_scrolls", True) is not False
         self.ring_mode = rings.mode(settings)
         self.hit_chance = settings.get("hit_chance", True) is not False
         self.show_squares = settings.get("squares", True) is not False
+        self.night_tint = settings.get("night_tint", True) is not False
         self.squares_shown = settings.get("squares_shown", SQUARES_SHOWN) is True
         self.move_back = settings.get("move_back", True) is not False
         self.quicksave.keys = settings.get("quick_save", True) is not False
@@ -1760,6 +1767,39 @@ class DiceLog:
         except Exception as e:
             return True, self._error_once(e)
 
+    _torch_rest_pending = False
+    _torch_minute: Optional[int] = None
+
+    def _torch_pass(self, loading: bool) -> List[str]:
+        clock = self.game.game_time() if self.game is not None else None
+        if loading:
+            self._torch_rest_pending = False
+        if self._torch_rest_pending and clock is not None:
+            lines = self._relight_torches()
+            self._torch_rest_pending = False
+            self._torch_minute = clock // 60 if self.night_tint else None
+            return lines
+        if loading or clock is None or not self.night_tint:
+            self._torch_minute = None
+            return []
+        minute = clock // 60
+        last = self._torch_minute
+        if last is None or minute <= last or minute - last > 10:
+            # A load or a camp skips clock time. Torches are put out while resting.
+            self._torch_minute = minute
+            return []
+        result = self._burn_torches(minute - last)
+        self._torch_minute = minute
+        return result
+
+    def _relight_torches(self) -> List[str]:
+        from . import lightart, torchfuel
+        return torchfuel.relight(self.game, lightart.TORCH)
+
+    def _burn_torches(self, minutes: int) -> List[str]:
+        from . import lightart, torchfuel
+        return torchfuel.burn(self.game, lightart.TORCH, minutes)
+
     def _initiative_due(self, now: float) -> List[str]:
         if self._initiative and now - self._initiative_at >= INITIATIVE_WAIT:
             return self.initiative_lines()
@@ -1855,6 +1895,8 @@ class DiceLog:
         new_spells = bool(self.rules & game.RULE_NEW_SPELLS)
         try:
             out += self._step(lambda: self.buyback.watch(self.game, self.tsr_hdr))  # (a magical item sold: into its merchant's pack)
+            if self.night_tint or self.game.staged_npc_lights:
+                out += self._step(lambda: npclights.give_loot(self.game, False, enabled=self.night_tint))
             if self.defiler_scrolls:  # (a defiler in a fight may carry a scroll: defilerscrolls.py)
                 out += self._step(lambda: self.defilers.watch(self.game, new_spells))
             # (the champions' gear to where it is worn and held: champions.py)
@@ -2044,6 +2086,15 @@ class DiceLog:
         icons.COPY_OPEN = icons.ready(self.game, self.tsr_hdr)
         icons.repaint(self.game, icons.COPY_OPEN)  # the items' own icons
 
+    def _region_map(self, region: int) -> Optional[bytes]:
+        """A region's map from its RGNxx.GFF (its RMAP) in the game's folder, for the night tint's roofed
+        floors (nighttint.region_map); None without the folder."""
+        from . import launch
+        folder = launch.find_game_dir(self.game_dir)
+        from .files import find_file
+        path = find_file(folder, "RGN%02X.GFF" % region) if folder else None  # (either case, as the game's files)
+        return nighttint.region_map(path, "RMAP", region) if path else None
+
     def _drawn(self, now: float) -> List[str]:
         """What DSCLOG draws and does for the Loader, kept up four times a second (not with the
         ring's search, every 3 s: a Tab's ring and the Enter's target were that late): shadows,
@@ -2071,6 +2122,7 @@ class DiceLog:
             self._dust.update(self.game, self.tsr_hdr, True, self._shadows.palettes)
             self._squares.update(self.game, self.tsr_hdr, self.show_squares and self.squares_shown,
                                  self._shadows.palettes)
+            self._night.update(self.game, self.tsr_hdr, self.night_tint, self._shadows.palettes, now)
             hdr = self.tsr_hdr
             self._ghosts.update(self.game, hdr, True, self._shadows.palettes,
                                 lambda: shadows.redraw(self.game, hdr))
@@ -2851,6 +2903,7 @@ class DiceLog:
             self._party_clock = clock
         if party != self._party or back:  # (the same party loaded again: its clock goes back)
             self._party, self._party_changed_at = party, now
+            self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
         if now - self._party_changed_at < LOAD_SETTLE:
             if self.tracker:
@@ -3472,6 +3525,8 @@ class DiceLog:
                 what = f"{left} PSP left"
             return [f"At rest: {self._name(caster)} casts {name} on {self._name(target)} ({what})"]
         if e.raw == REST_HEAL:
+            # Both helpers emit this in the normal rest recovery pass, even at full HP.
+            self._torch_rest_pending = True
             member, before, con_part, after, most, con = args
             natural = max(1, game.REST_NATURAL + con_part)
             creature = self.game.combatant_creature(member)
@@ -5182,6 +5237,7 @@ DiceLog.PASS = (
     PassStep("write_stats", lambda log, now, loading: log._write_stats(), EFFECTS, says=False),
     PassStep("loading", lambda log, now, loading: None, CHECK),
     # (the committed journal head made available before a save is asked for)
+    PassStep("torch_fuel", lambda log, now, loading: log._torch_pass(loading), AFTER_CHECK),
     PassStep("journal_sync", lambda log, now, loading: log._journal_sync(), LOADED, says=False),
     PassStep("quick_saves", lambda log, now, loading: log._quick_pass(loading, now), AFTER_CHECK),
     PassStep("tracker", lambda log, now, loading: log.tracker.check(now), LOADED),

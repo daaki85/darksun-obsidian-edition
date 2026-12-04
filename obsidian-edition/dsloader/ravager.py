@@ -182,7 +182,9 @@ NAME_READS = (0x5E496, 0x768A3, 0x7B036, 0x7B081, 0x98CAA, 0x9A227, 0x9A252)
 # DSCLOG2's ITEM_NAMES (its header's +196, NAMES_ROOM of NAME_KEPT bytes, written by the Loader as it
 # attaches) are names 256 on. The mod's own come first, each at 256 + its Shattered Lands entry less
 # names.OWN (so the mod's Short Sword, SL's 144h, is 258).
-NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 160, 16
+NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 162, 16
+# The last name (417) spans two storage rows. 418 remains an unnamed item.
+NAME_STORAGE_ROWS = NAMES_ROOM + 1
 TSR_NAMES_OFF, TSR_NAMES_COUNT = 196, 198
 # The party transfer's keepsakes' names (ravitems) after the mod's, names.EXTRA (59 since the Chitinward's three,
 # 2026-11-30) of them: at 50 they took the places of the last six, the Ravager weapons' (Great Sword, Lotulis,
@@ -196,7 +198,7 @@ KEEPSAKE_NAMES_FIRST = NAMES_GAME + 59
 # 2026-11-30: "can we give these names?"): the last RAV_NAMES_ROOM places of ITEM_NAMES, so the keepsakes' end
 # before them. Each object of RAV_NAMED is given its name (ravobjects.named): its OBJEX.GFF record (an object
 # mend), ravgear's placed copies and the transfer's items. 15 letters at most (NAME_KEPT), as the game's own.
-RAV_NAMES_ROOM = 16
+RAV_NAMES_ROOM = 18
 RAV_NAMES_FIRST = NAMES_GAME + NAMES_ROOM - RAV_NAMES_ROOM  # (400)
 RAV_NAMES = (b"Agafari Sage", b"Sandstrider", b"Drakeclaw Glove", b"Ranger Boots", b"Scarab/Protectn",
              b"Ring/Strength", b"Cloud Helm", b"Dusk Robe", b"Steadfast Ring", b"Ring of Insight", b"El's Ring",
@@ -221,6 +223,13 @@ def rav_name(text: bytes) -> int:
 def mod_name(sl_entry: int) -> int:
     """The sequel's name number for the mod's Shattered Lands name entry SL_ENTRY (names.OWN on)."""
     from . import names
+    from . import worldgear
+    # 315–399 are saved transfer names. Old full tables returned 416 for unnamed
+    # keepsakes, so that slot must still display an empty name.
+    if sl_entry == worldgear.LANTERN_NAME:
+        return 415
+    if sl_entry == worldgear.LIGHT_COIN_NAME:
+        return 417
     return NAMES_GAME + sl_entry - names.OWN
 
 
@@ -235,10 +244,13 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
     party transfer's keepsakes' KEPT from KEEPSAKE_NAMES_FIRST (as many as there is room for before
     RAV_NAMES_FIRST), and RAV_NAMES last."""
     from . import names
-    out = bytearray(NAMES_ROOM * NAME_KEPT)
+    out = bytearray(NAME_STORAGE_ROWS * NAME_KEPT)
     for entry, name in names.NAMES.items():
         at = (mod_name(entry) - NAMES_GAME) * NAME_KEPT
-        out[at:at + NAME_KEPT] = name[:NAME_KEPT - 1].ljust(NAME_KEPT, b"\0")
+        width = 2 * NAME_KEPT if mod_name(entry) == NAMES_GAME + NAMES_ROOM - 1 else NAME_KEPT
+        if len(name) >= width:
+            raise ValueError(f"item name exceeds its storage: {name!r}")
+        out[at:at + width] = name.ljust(width, b"\0")
     for i, name in enumerate(kept[:RAV_NAMES_FIRST - KEEPSAKE_NAMES_FIRST]):
         at = (KEEPSAKE_NAMES_FIRST - NAMES_GAME + i) * NAME_KEPT
         out[at:at + NAME_KEPT] = name[:NAME_KEPT - 1].ljust(NAME_KEPT, b"\0")
@@ -382,6 +394,26 @@ PATCHES: Tuple[Patch, ...] = (
     # the saving throw's end: "mov al,[bp-2] / cmp al,[bp-1]" (SL's 79BB7h, its six bytes the same),
     # INT VEC_SAVE: DSCLOG2's PROBE_SAVE records the total and the number needed, then compares
     Patch("save", 0x66EA6, bytes.fromhex("8a46fe3a46ff"), gamepatch._interrupt(gamepatch.VEC_SAVE, 6)),
+    # Native inventory working squares and worn positions.
+    Patch("light_empty_frame", 0x7626C, bytes.fromhex("83fe11"), _site(166, 3)),
+    Patch("light_hover_name", 0x75786, bytes.fromhex("1e68d31a90"), _site(165, 3) + b"\x06\x50"),
+    *gamepatch.light_hover_jumps(0x75786),
+    Patch("light_bind", 0x7BBC8, bytes.fromhex("81fee92b"), _site(154, 4)),
+    Patch("light_hover_next", 0x763BC, bytes.fromhex("83fe1e"), _site(153, 3)),
+    Patch("light_hover_clear_next", 0x76450, bytes.fromhex("83fe1e"), _site(153, 3)),
+    Patch("light_drag_own", 0x76AE9, bytes.fromhex("83ff1e"), _site(152, 3)),
+    Patch("light_accept", 0x77794, bytes.fromhex("83ff12"), _site(155, 3)),
+    Patch("light_class", 0x777A1, bytes.fromhex("268a85fcff"), _site(156, 5)),
+    Patch("light_owner_list", 0x77266, bytes.fromhex("83fe12"), _site(157, 3)),
+    Patch("light_owner_check", 0x772BE, bytes.fromhex("83fe24"), _site(158, 3)),
+    Patch("light_wear_effect", 0x7720F, bytes.fromhex("83fe12"), _site(159, 3)),
+    Patch("light_remove_effect", 0x7734E, bytes.fromhex("83fe12"), _site(159, 3)),
+    Patch("light_swap_effect", 0x773DF, bytes.fromhex("83ff12"), _site(164, 3)),
+    Patch("light_map_size", 0x7BB65, bytes.fromhex("666a60"), bytes.fromhex("666a78")),
+    Patch("light_clear", 0x76051, bytes.fromhex("f3abb90600"), _site(167, 5)),
+    Patch("light_load", 0x760F6, bytes.fromhex("83ff1e"), _site(152, 3)),
+    Patch("light_draw", 0x764B4, bytes.fromhex("83ff1e"), _site(152, 3)),
+    Patch("light_draw_next", 0x75E13, bytes.fromhex("83fe1e"), _site(153, 3)),
     # INT VEC_AC: DSCLOG2's PROBE_AC records the AC the attack uses, at the AC function's end. The
     # sequel's function (5D520h) was rewritten: the AC after armour in [bp-4], its adjustments in a
     # local ([bp-6]) where SL's had SI, so "mov ax,[bp-4] / add ax,[bp-6]", 6 bytes (SL's 5).
@@ -745,6 +777,10 @@ PATCHES: Tuple[Patch, ...] = (
     # only what is held or worn in a hand or at the neck), DSCLOG2's KREEN_RACE: the Chitinward (KREEN_OWN on)
     # past it, a thri-kreen's own armour, which CU_SITE refuses to anyone else
     Patch("kreen_race", 0x77569, bytes.fromhex("26807f1208756d"), _site(126, 7)),
+    # "add sp,8" after each call of the map's walls and things (21BA:000E, Shattered Lands' 1DBD:0002): the
+    # part just drawn put through the hour's colours (DSCLOG2's NIGHT_SITE, DSCLOG's NIGHT_PASS; nighttint.py)
+    *(Patch(f"night_pass_{n}", at, bytes.fromhex("83c408"), _site(128, 3))
+      for n, at in enumerate((0x2194F, 0x28346, 0x286D6, 0x2BC97, 0x2BD25, 0x2BDD8))),
     Patch("thief_skill_armour", 0x8C7C5, bytes.fromhex("8bc65f"), _site(20, 3)),
     # ... whose "jmp 875C7h" (874C3h in the image) to that "pop di" landed on the site number 14h, so
     # the skill came back about 5Eh where the game's answer was 0: sent to the same "pop di / pop si /
@@ -1736,7 +1772,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import art, icons, inventoryart, kitpages, rollstore, savepages, spellgrid, weaponpages, wotrart
+    from . import art, icons, inventoryart, kitpages, lightslot, rollstore, savepages, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -1793,6 +1829,8 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # (the save and load window's PAGE 1 to PAGE 4 and QUICK, after ravui: made from the EXIT the copy shows;
         # DSCLOG2's PAGE_KEY, site 238, takes their clicks; none: PgUp and PgDn alone turn the pages)
         (savepages.SKIP, savepages.rav_chunks, plain),
+        ("light_slot", lightslot.chunks, plain),
+
         # (the pointer while a pick is armed, after ravui: from the boxed face the copy shows; DSCLOG2's PP_POINTER,
         # site 127, shows it; none: the face, as before)
         (PICK_POINTER, pick_pointer, plain),
@@ -1873,7 +1911,9 @@ GLOVES_OWN = EXTRA_FIRST + len(SL_EXTRA_TYPES)  # (147)
 # only; the user's, 2026-11-30), so the sequel's numbers before them stay as they were (a save already in the sequel
 # keeps its items' types): mod_type gives them.
 KREEN_OWN = GLOVES_OWN + 1  # (148-150)
-RAV_TYPE_COUNT = KREEN_OWN + 3  # (ALL 4's rows in the Loader's copy)
+TORCH_TYPE = KREEN_OWN + 3
+LANTERN_TYPE = TORCH_TYPE + 1
+RAV_TYPE_COUNT = LANTERN_TYPE + 1  # (ALL 4's rows in the Loader's copy)
 
 
 def wotr_type(sl: bytes) -> bytes:
@@ -1958,6 +1998,10 @@ def sequel_weapon_type(sl_type: int) -> Optional[int]:
 
 def mod_type(sl_type: int) -> int:
     """The sequel's number for the mod's Shattered Lands item type SL_TYPE (115 on; the Chitinward's KREEN_OWN on)."""
+    if sl_type == game.LANTERN_TYPE:
+        return LANTERN_TYPE
+    if sl_type == game.TORCH_TYPE:
+        return TORCH_TYPE
     if sl_type in game.KREEN_TYPES:
         return KREEN_OWN + game.KREEN_TYPES.index(sl_type)
     return GAME_TYPES + sl_type - game.GAME_TYPES
@@ -2290,7 +2334,7 @@ def mod_types_table(types: bytes) -> bytes:
         if (t + 1) * TYPE_SIZE <= len(out):
             out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _sl_classes(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
     return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS + (SL_GLOVES_RECORD,)
-                                             + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in game.KREEN_TYPES))
+                                             + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in (*game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE)))
 
 
 # The item box (right-click an item) draws a picture 16 pixels or less in a frame, its text from 28 down; a
@@ -2402,6 +2446,18 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         made = gear(chunks)  # (a transfer's picture object of the same number is the same picture: kept)
         new.update({k: v for k, v in made.items() if k not in new})
         done.append("new_items")
+    if "light_slot" in skip and TYPES_CHUNK in new and "mod_types" not in skip:
+        table = bytearray(new[TYPES_CHUNK])
+        table[LANTERN_TYPE * TYPE_SIZE + 5] = 2  # stock waist class
+        new[TYPES_CHUNK] = bytes(table)
+        # The picture object's embedded type may have come from a transferred party.
+        from . import dataitems, lightart
+        key = ("RDFF", ravitems.own_object(lightart.LANTERN))
+        if key in new:
+            records, end = dataitems.records(new[key])
+            waist = bytes(table[LANTERN_TYPE * TYPE_SIZE:(LANTERN_TYPE + 1) * TYPE_SIZE])
+            new[key] = dataitems.chunk([r._replace(data=waist) if r.kind == TYPE_KIND_RECORD
+                                       and r.number == LANTERN_TYPE else r for r in records], end)
     if arrows and ravarrows.SKIP not in skip:  # (the spell arrows a Spellarcher makes: DSCLOG2's SPELL ARROWS)
         try:
             made = arrows(chunks)
@@ -2714,12 +2770,14 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     from . import prepcache, ravitems
     skip = skipped(settings)
 
-    def cached(copy: str, write, *extra) -> None:  # (built again only when what it is made from changed)
+    def cached(copy: str, write, *extra):  # (built again only when what it is made from changed)
         dest = os.path.join(dos_dir, copy)
-        prepcache.built(dest, prepcache.key((game_dir, sl_dir), copy, skip, *extra), lambda: write(dest))
+        return prepcache.built(dest, prepcache.key((game_dir, sl_dir), copy, skip, *extra), lambda: write(dest))
     try:
+        resources = cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
+        if "light_slot" not in resources:
+            skip |= gamepatch.LANTERN_PATCHES | {"light_slot"}
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
-        cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
         cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
         cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),

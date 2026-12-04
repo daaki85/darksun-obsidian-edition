@@ -3422,9 +3422,11 @@ class LoadSeenTests(unittest.TestCase):
             log._forget_undone_picks()
             log._party_check(now=100.0)
             self.assertFalse(log._party_check(now=200.0))  # (settled)
+            log.game._light_region = (False, 41)
             clock[0] = 3000  # (an earlier save of the same party)
             log._forget_undone_picks()  # (as in a pass: it reads the clock first)
             self.assertTrue(log._party_check(now=300.0))
+            self.assertIsNone(log.game._light_region)
 
     def test_default_party_again_in_a_new_game(self):
         """The game's own party's changes, once a session, are made again once the clock goes back

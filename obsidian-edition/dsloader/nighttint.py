@@ -1,0 +1,300 @@
+"""Day and night on the map (DSCLOG's NIGHT_PASS), kept up by the Loader.
+
+The game has a clock (seconds from day 1, 00:00; a rest at a fire moves it on 8 hours) but no time of
+day. Under the open sky the map's colours now follow the hour: blue at night, warm at dawn and dusk,
+as they are by day. The palette isn't touched (the interface, the portraits and the screens share its
+colours): DSCLOG puts each pixel of the map the game has just drawn (its floor, walls and things, before
+its boxes and the pointer go on) through a table of 256 colours, each colour's nearest among the
+palette's to itself in the hour's light. The Loader makes the table from the palette as DSCLOG last read
+it (the shadows' DAC), for the hour in steps of a quarter of an hour, writes it into DSCLOG's tail
+(NIGHT_TAB, the header's +1901 giving NIGHT_ON's offset there, the table after it) and has the view drawn
+again. The colours the game cycles (0-15: its water and glints; 240-248: its fire) are left as they are,
+so fires and magic still glow.
+
+Indoors, the normal palette lasts through the day and a fixed warm table runs at night.
+Mixed maps use the leader's floor tile or a configured building rectangle. Equipped
+lights select brighter tables around their carriers in either setting.
+"""
+
+import functools
+import struct
+from typing import Callable, Dict, FrozenSet, Optional, Tuple
+
+from . import game, lightart, lightslot, rings, shadows, stealth, torchfuel, worldlights, npclights
+
+TSR_NIGHT_OFF = 1901  # DSCLOG's header: NIGHT_ON's offset in the tail (NIGHT_TAB right after it)
+TSR_TAIL_SEG = 1834  # (the tail's segment)
+MARK = b"NIGHT"  # right before NIGHT_ON in the tail: a helper without it (one of before this pass, its +1901
+# some other field's bytes) is never written to
+CYCLED = frozenset(range(16)) | frozenset(range(240, 249))  # Shattered Lands' cycled colours (icons.FIRE): kept
+# as they are, and never given to another colour
+DAY = 24 * 3600
+START = 8 * 3600  # the clock's 0 is 08:00 of the first day to the light (Daaki's choice, 2026-11-30: the game's
+# clock starts at midnight, and the opening in the arena is a day's)
+STEP = 15 * 60  # the light changes every quarter of an hour of the game's clock
+# The light through the day: (hour, red, green, blue), each a part of the colour kept; between two, a
+# straight line. Night blue and dim, dawn and dusk warm, noon a little warmer than the colours as drawn.
+LIGHT = ((0, 0.36, 0.44, 0.74), (4, 0.36, 0.44, 0.74), (5, 0.55, 0.55, 0.78), (6, 1.0, 0.78, 0.72),
+         (7, 1.0, 0.9, 0.85), (9, 1.0, 1.0, 1.0), (12, 1.04, 1.02, 0.95), (15, 1.0, 1.0, 1.0),
+         (17, 1.0, 0.9, 0.75), (18, 1.0, 0.70, 0.48), (19, 0.72, 0.55, 0.55), (20, 0.48, 0.48, 0.70),
+         (21, 0.36, 0.44, 0.74), (24, 0.36, 0.44, 0.74))
+PLAIN = 0.03  # a light this near the colours as drawn draws them as they are (the pass off)
+WEIGHTS = (2, 4, 3)  # how much a difference in red, green and blue counts in finding the nearest colour
+HUE = 2  # ... and a difference in green against red and blue together (G - (R+B)/2): without it a grey street
+# at night went to the sequel's dark violets, nearest by RGB alone (Ravager's after-ambush street, 2026-12-01)
+# Open regions omitted from stealth's skill-specific list: the Gemfields,
+# the Serf's trading field and the roofless slave pens.
+OPEN_SKY = frozenset((0x06, 0x26, 0x29))
+REDRAW_AFTER = 0.3  # seconds after a new table to have the view drawn again
+
+
+# A roof keeps the sky colour out. Its night light is the same from dusk to dawn.
+INDOOR_NIGHT = (0.72, 0.61, 0.52)
+STATUS_GONE = 8  # Both games use 8 for Gone. Ravager sets rings.STATUS_DEAD to 7 at run time.
+LIGHT_TABLES = 5
+LIGHT_BYTES = 1 + 256 * (1 + LIGHT_TABLES) + 4
+
+
+def carriers(gd, offset):
+    """The strongest worn source for each map thing, in native radius order."""
+    result = bytearray(4)
+    for thing in range(4):
+        member = gd.combatant_creature(thing)
+        if member is None or not 0 <= member < game.PARTY_SIZE:
+            continue
+        rec = gd.creature(member)
+        if len(rec) <= game.CREATURE_STATUS or rec[game.CREATURE_STATUS] in (rings.STATUS_DEAD, STATUS_GONE):
+            continue
+        for _, item, _ in gd._worn(member):
+            obj = -struct.unpack_from("<h", item)[0] - offset
+            slot = item[game.ITEM_SLOT]
+            if obj == lightart.TORCH and slot in lightslot.SLOTS[lightart.TORCH] and item[torchfuel.CHARGES]:
+                result[thing] = max(result[thing], 1)
+            if obj == lightart.LANTERN and slot in lightslot.SLOTS[lightart.LANTERN]:
+                result[thing] = 2
+            if obj == lightart.COIN and slot in lightslot.SLOTS[lightart.COIN]:
+                result[thing] = 3
+                break
+    return bytes(result)
+
+
+@functools.lru_cache(maxsize=16)
+def light_tables(palette, rgb, keep):
+    # The outer edge shares the ambient hue. Two stronger bands for firelight
+    # and two for the blue-white coin are all mapped from the original pixels.
+    warm, cool = (1.16, 0.98, 0.72), (1.0, 1.09, 1.24)
+    bands = ((0.20, (1, 1, 1)), (0.56, warm), (0.94, warm), (0.54, cool), (0.90, cool))
+    return b"".join(night_table(palette, tuple(a + f * (b - a) for a, b in zip(rgb, target)), keep)
+                    for f, target in bands)
+
+
+def light(seconds: int) -> Tuple[float, float, float]:
+    """The light at that time of the game's clock, in steps of STEP."""
+    hour = (seconds % DAY) // STEP * STEP / 3600
+    for (h0, *a), (h1, *b) in zip(LIGHT, LIGHT[1:]):
+        if h0 <= hour < h1:
+            f = (hour - h0) / (h1 - h0)
+            return tuple(round(x + (y - x) * f, 3) for x, y in zip(a, b))
+    return tuple(LIGHT[0][1:])
+
+
+def plain(rgb) -> bool:
+    return all(abs(v - 1.0) <= PLAIN for v in rgb)
+
+
+@functools.lru_cache(maxsize=16)
+def night_table(dac: bytes, rgb: Tuple[float, float, float], keep: FrozenSet[int] = CYCLED) -> bytes:
+    """Each colour's nearest among those not in KEEP to itself in the light RGB (DAC: 0-63 values, as
+    DSCLOG read the palette; nearest by WEIGHTS and HUE); KEEP's as they are."""
+    pal = [tuple(min(63, dac[i * 3 + k]) * 4 for k in range(3)) for i in range(256)]
+    out = bytearray(range(256))
+    seen = {}
+    free = [i for i in range(256) if i not in keep]
+    tilt = [p[1] - (p[0] + p[2]) / 2 for p in pal]
+    for i in free:
+        want = tuple(min(255.0, v * k) for v, k in zip(pal[i], rgb))
+        if want in seen:
+            out[i] = seen[want]
+            continue
+        best, score = i, None
+        want_tilt = want[1] - (want[0] + want[2]) / 2
+        for j in free:
+            p = pal[j]
+            d = sum(w * (a - b) ** 2 for w, a, b in zip(WEIGHTS, p, want)) + HUE * (tilt[j] - want_tilt) ** 2
+            if score is None or d < score:
+                best, score = j, d
+        out[i] = seen[want] = best
+    return bytes(out)
+
+
+def region_map(path: Optional[str], chunk: str, region: int) -> Optional[bytes]:
+    """The region's map (a tile number a square, stealth.MAP_WIDTH to a row) from its RGN file at PATH, the
+    chunk CHUNK (Shattered Lands' 'RMAP', the sequel's 'MAP '); None when it can't be read."""
+    from . import gff
+    try:
+        with open(path, "rb") as f:
+            data = gff.read_gff(f.read()).get((chunk, region))
+    except (OSError, TypeError, ValueError, gff.GffError):
+        return None
+    return data if data and len(data) >= stealth.MAP_WIDTH * stealth.MAP_HEIGHT else None
+
+
+class NightTint:
+    def __init__(self, keep: FrozenSet[int] = CYCLED, night_off: int = TSR_NIGHT_OFF,
+                 open_sky: FrozenSet[int] = OPEN_SKY, view_redraw: int = shadows.TSR_VIEW_REDRAW,
+                 floor_map: Optional[Callable[[int], Optional[bytes]]] = None,
+                 outdoors: Optional[FrozenSet[int]] = None, indoor_tiles: Optional[Dict[int, FrozenSet[int]]] = None,
+                 buildings=None, picture_offset: int = 0):
+        """KEEP: the colours the game cycles; NIGHT_OFF: the header's word with NIGHT_ON's offset in the tail
+        (DSCLOG's +1901, DSCLOG2's +2138); OPEN_SKY: the maps under the sky the outdoor test leaves out;
+        VIEW_REDRAW: the header's word that has the view drawn again (DSCLOG's +242, DSCLOG2's +1922)."""
+        self.keep, self.night_off, self.open_sky = keep, night_off, open_sky
+        self.view_redraw = view_redraw
+        # FLOOR_MAP: a region's map (region_map) for the maps with roofed floors and open ground; OUTDOORS and
+        # INDOOR_TILES: the regions all under the sky and those maps' roofed floors (stealth's by default)
+        self.floor_map, self.outdoors, self.indoor_tiles = floor_map, outdoors, indoor_tiles
+        self.buildings = buildings or {}
+        self.picture_offset = picture_offset
+        self.world_capable = False
+        self._world = None
+        self._world_region = None
+        self._extended = False
+        self._carriers = None
+        self._poll_equipment_at = 0.0
+        self._maps: Dict[int, Optional[bytes]] = {}
+        self._written: Optional[tuple] = None  # (the light, the palettes) of the table DSCLOG has
+        self._table: Optional[bytes] = None  # that table (None: the pass off), so that a palette changed only in
+        # the cycled colours (KEEP: never matched to) leaves it and the view as they are
+        self._redraw_at: Optional[float] = None
+        self._at: Optional[int] = None  # NIGHT_ON's address once MARK is found before it; -1: not this helper's
+
+    def wanted(self, gd, on: bool) -> Optional[Tuple[float, float, float]]:
+        """The light the map is to be drawn in, None for its colours as they are."""
+        return self._light_at(gd, gd.game_time()) if on else None
+
+    def _light_at(self, gd, seconds):
+        if seconds is None:
+            return None
+        hour = ((seconds + START) % DAY) // 3600
+        if not self.under_sky(gd):
+            return INDOOR_NIGHT if hour >= 18 or hour < 6 else None
+        rgb = light(seconds + START)
+        return None if plain(rgb) else rgb
+
+    def under_sky(self, gd, square=None) -> bool:
+        """The party's leader stands under the open sky: an open map, or open ground on a map with roofed floors
+        (the floor under the leader not one of INDOOR_TILES', read from the region's map: FLOOR_MAP)."""
+        region = gd.region()
+        if region in self.buildings:
+            x, y = gd.leader_square() if square is None else square
+            if any(x0 <= x <= x1 and y0 <= y <= y1 for x0, y0, x1, y1 in self.buildings[region]):
+                return False
+        outdoors = stealth.OUTDOORS if self.outdoors is None else self.outdoors
+        if region in self.open_sky or region in outdoors:
+            return True
+        floors = (stealth.INDOOR_TILES if self.indoor_tiles is None else self.indoor_tiles).get(region)
+        if floors is None:
+            return False
+        if region not in self._maps:
+            self._maps[region] = self.floor_map(region) if self.floor_map else None
+        tiles = self._maps[region]
+        if tiles is None:  # (no map to go by: the region's open ground)
+            return True
+        x, y = gd.leader_square() if square is None else square
+        if not (0 <= x < stealth.MAP_WIDTH and 0 <= y < stealth.MAP_HEIGHT):
+            return True
+        return tiles[y * stealth.MAP_WIDTH + x] not in floors
+
+    def update(self, gd, tsr_hdr: int, on: bool, palettes: int, now: float, dac=None) -> None:
+        """ON: the Options tab's switch. PALETTES: the shadows' count of palettes read (a new one, a new
+        table). DAC: a reader of the palette DSCLOG last read (768 bytes), the far block's by default."""
+        guest = gd.guest
+        seconds = gd.game_time() if on and palettes else None
+        rgb = self._light_at(gd, seconds)
+        at = self._night_on(guest, tsr_hdr)
+        if at < 0:
+            return
+        world = worldlights.EMPTY
+        equipped = bytes(4)
+        if seconds is not None and self._extended:
+            hour = ((seconds + START) % DAY) // 3600
+            night = hour >= 18 or hour < 6
+            rv = bool(self.picture_offset)
+            npc_areas = npclights.RAV if rv else npclights.SL
+            indoor_npcs = not night and self.world_capable and gd.region() in npc_areas
+            if (night and rgb) or indoor_npcs:
+                scene = (gd.region(), night) if self.world_capable else None
+                if self._carriers is None or now >= self._poll_equipment_at or scene != self._world_region:
+                    if night:
+                        equipped = carriers(gd, self.picture_offset)
+                    if self.world_capable:
+                        sky = (lambda square: self.under_sky(gd, square)) if indoor_npcs else None
+                        world = worldlights.profiles(gd, rv, daytime_sky=sky)
+                        self._world_region = scene
+                    self._poll_equipment_at = now + 0.25
+                else:
+                    equipped = self._carriers
+                    world = self._world or worldlights.EMPTY
+                if indoor_npcs and world != worldlights.EMPTY and rgb is None:
+                    rgb = (1., 1., 1.)
+        lit = any(equipped) or world != worldlights.EMPTY
+        want = (rgb, palettes if rgb is not None else None, lit)
+        changed = False
+        if want != self._written:
+            table = None
+            if rgb is not None:
+                if dac is None:
+                    far = struct.unpack("<H", guest.read(tsr_hdr + rings.TSR_FAR_SEG, 2))[0] * 16
+                    dac_off = struct.unpack("<H", guest.read(tsr_hdr + rings.TSR_DAC, 2))[0]
+                    palette = bytearray(guest.read(far + dac_off, 768))
+                else:
+                    palette = bytearray(dac())
+                for i in self.keep:
+                    palette[3*i:3*i+3] = bytes(3)
+                palette = bytes(palette)
+                table = bytes(range(256)) if rgb == (1., 1., 1.) else night_table(palette, rgb, self.keep)
+                if lit:
+                    table += light_tables(palette, rgb, self.keep)
+            if table != self._table or self._written is None:
+                guest.write(at, bytes(1))
+                if table:
+                    guest.write(at + 1, table)
+                self._table = table
+                changed = True
+            self._written = want
+        if self._extended and equipped != self._carriers:
+            guest.write(at + LIGHT_BYTES - 4, equipped)
+            self._carriers = equipped
+            changed = True
+        if self.world_capable and world != self._world:
+            dest = at + LIGHT_BYTES + 4
+            guest.write(dest, bytes(1))
+            if world != worldlights.EMPTY:
+                guest.write(dest + 1, world)
+                guest.write(dest, bytes([1]))
+            self._world = world
+            changed = True
+        if changed:
+            if rgb is not None:
+                guest.write(at, b"\x01")
+            self._redraw_at = now + REDRAW_AFTER
+        if self._redraw_at is not None and now >= self._redraw_at:
+            self._redraw_at = None
+            gd.guest.write(tsr_hdr + self.view_redraw, struct.pack("<H", 1))  # (shadows.redraw's, at this helper's word)
+
+    def address(self, guest, tsr_hdr: int) -> int:
+        """NIGHT_ON's address (MARK before it, NIGHT_TAB after), -1 for a helper without the pass."""
+        return self._night_on(guest, tsr_hdr)
+
+    def _night_on(self, guest, tsr_hdr: int) -> int:
+        """NIGHT_ON's address in the tail, -1 when MARK isn't right before it (a helper without the pass)."""
+        if self._at is None:
+            base = struct.unpack("<H", guest.read(tsr_hdr + TSR_TAIL_SEG, 2))[0] * 16
+            at = base + struct.unpack("<H", guest.read(tsr_hdr + self.night_off, 2))[0]
+            try:
+                self._extended = guest.read(at - 10, 10) == b"LIGHTNIGHT"
+                self.world_capable = self._extended and guest.read(at + LIGHT_BYTES, 4) == b"WLD1"
+                self._at = at if guest.read(at - len(MARK), len(MARK)) == MARK else -1
+            except Exception:  # (an address past the guest's memory: not this helper's)
+                self._at = -1
+        return self._at

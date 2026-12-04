@@ -75,6 +75,16 @@ NO_ITEM = 9999
 # (as the inventory screen shows them: a ring on each hand, 4 and 11; the cloak 12, the feet 13)
 EQUIP_SLOTS = ("arm", "ammo", "missile", "right hand", "finger", "waist", "legs", "head", "neck", "chest",
                "left hand", "finger", "cloak", "foot")
+LIGHT_CLASS = 13  # Stock equipment classes occupy 0 through 12.
+LIGHT_SLOT = 55  # APFM 11271 less 11216. The pack and the other inventory controls retain their codes.
+
+
+def worn_slot_name(slot: int) -> Optional[str]:
+    if slot == LIGHT_SLOT:
+        return "lantern"
+    return EQUIP_SLOTS[slot] if 0 <= slot < len(EQUIP_SLOTS) else None
+
+
 FINGERS = tuple(n for n, s in enumerate(EQUIP_SLOTS) if s == "finger")
 FINGER = FINGERS[0]
 FOOT = EQUIP_SLOTS.index("foot")
@@ -135,6 +145,7 @@ OBSIDIAN_LOTULIS_TYPE, BONE_GREAT_SWORD_TYPE = GAME_TYPES + 42, GAME_TYPES + 43
 # bound to a kreen's shell on its chest, arms and legs, worn by a thri-kreen alone and not armour to the class
 # rules (a druid kreen wears it); AC 1, 0 and 0 with the plus on top
 KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE = GAME_TYPES + 44, GAME_TYPES + 45, GAME_TYPES + 46
+TORCH_TYPE, LANTERN_TYPE = GAME_TYPES + 47, GAME_TYPES + 48
 KREEN_TYPES = (KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE)
 # ... and the sequel's type each is for a party carried across: five plain ones the sequel's own (its OBJEX's),
 # the darts (wood; the sequel's are of stone or of none) and the metal, obsidian and bone ones the mod's own
@@ -1346,6 +1357,9 @@ class GameData:
     psionic_first = PSIONIC_FIRST  # (the first psionic power's spell number: the sequel's view has its own)
 
     def __init__(self, guest: GuestMemory, ds: int, rules: Optional[int] = None):
+        self.game_dir = None
+        self._light_region = None
+        self.staged_npc_lights = {}
         self.guest = guest
         self.ds = ds
         self.load_seg = ds - DGROUP
@@ -1499,6 +1513,20 @@ class GameData:
     def region(self) -> int:
         """The region the party is in (its RGNxx.GFF)."""
         return self._word(REGION)
+
+    # Formation's FR_LEAD and the native map things' feet.
+    formation_leader_segment = 0x3781
+    formation_feet = POSITIONS
+    formation_stride = 32
+
+    def leader_square(self) -> Tuple[int, int]:
+        address = (self.load_seg + self.formation_leader_segment) * 16 + 0x369
+        leader, = struct.unpack("<H", self.guest.read(address, 2))
+        if leader >= PARTY_SIZE:
+            leader = 0
+        feet = self.ds * 16 + self.formation_feet + leader * self.formation_stride
+        x, y = struct.unpack("<HH", self.guest.read(feet, 4))
+        return x >> 4, y >> 4
 
     def party_position(self) -> Tuple[int, int]:
         """Where the party's leader (object 0) stands on the map: x, y in 16ths of a square."""
@@ -2360,7 +2388,7 @@ class GameData:
             for index, item, typ in self._worn(member):
                 slot = item[ITEM_SLOT]
                 out.append(ItemSeen(index, member, self.creature_name(member),
-                                    EQUIP_SLOTS[slot] if slot < len(EQUIP_SLOTS) else None,
+                                    worn_slot_name(slot),
                                     self.item_label(item, typ), struct.unpack_from("<H", item, ITEM_TYPE)[0],
                                     bytes(item), bytes(typ)))
         return out
@@ -2374,8 +2402,8 @@ class GameData:
         """A creature's items: [(slot it's worn in or None if only carried, "Leather Chest Armor"), ...],
         worn items first, in the game's slot order."""
         out = [(item[ITEM_SLOT], self.item_label(item, typ)) for _, item, typ in self._worn(creature)]
-        out.sort(key=lambda x: x[0])
-        return [(EQUIP_SLOTS[slot] if slot < len(EQUIP_SLOTS) else None, name) for slot, name in out]
+        out.sort(key=lambda x: (worn_slot_name(x[0]) is None, x[0]))
+        return [(worn_slot_name(slot), name) for slot, name in out]
 
     def worn_in(self, creature: Optional[int], slot: int) -> List[bytes]:
         """The item records a creature wears in SLOT (an index of EQUIP_SLOTS)."""
@@ -2700,7 +2728,7 @@ class GameData:
         if self.armour_worn(creature):
             return True
         gear = list(self._worn(creature)) if creature >= PARTY_SIZE else []
-        return bool(gear) and all(item[ITEM_SLOT] >= len(EQUIP_SLOTS) for _, item, _ in gear) \
+        return bool(gear) and all(worn_slot_name(item[ITEM_SLOT]) is None for _, item, _ in gear) \
             and any(self.armour_piece(typ) for _, _, typ in gear)
 
     def heavy_armour_worn(self, creature: int) -> bool:

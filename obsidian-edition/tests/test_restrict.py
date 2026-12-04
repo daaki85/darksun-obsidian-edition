@@ -138,7 +138,8 @@ class RestrictTests(unittest.TestCase):
             for classes in ((5,), (9, 5, 12), (1, 9), (13,), (12, 13)):
                 self.assertTrue(restrict.usable(sheet(*classes, race=game.THRI_KREEN), t, typ), (t, classes))
                 self.assertFalse(restrict.usable(sheet(*classes, race=1), t, typ), (t, classes))
-        self.assertFalse(any(restrict.is_chitin(t) for t in npcitems.TYPES[:-3]))
+        self.assertFalse(any(restrict.is_chitin(t) for kind, t in enumerate(npcitems.TYPES, game.GAME_TYPES)
+                             if kind not in game.KREEN_TYPES))
 
     def test_cleric_spheres(self):
         allowed = lambda cls: [t for t in TYPES if TYPES[t][0] & 3 and ok(sheet(cls), t)]

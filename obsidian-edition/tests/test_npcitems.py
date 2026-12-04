@@ -129,6 +129,47 @@ class NpcItemTests(unittest.TestCase):
         self.assertIn(npcitems.RING, names(PEHTUCL))
         self.assertNotIn(npcitems.CLOAK, names(PEHTUCL))
 
+    def test_staged_light_in_occupied_pack(self):
+        from unittest.mock import patch
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from dsloader import lightart, npclights, targeting
+
+        gd, owner, thing = self.gd, PEHTUCL, 0x30 + PEHTUCL
+        addr = gd.ds * 16 + targeting.MAP_THINGS + thing * targeting.MAP_THING_SIZE
+        stock = item_at(self.m, 82)
+        with TemporaryDirectory() as folder, patch('dsloader.launch.DOS_DIR', folder), \
+                patch.object(npclights, 'region_homes', return_value={369: (37, 8, 88), 110: (293, 90, 28)}), \
+                patch.object(gd, 'in_combat', return_value=True) as combat, \
+                patch.object(npclights.rings, 'enemies', return_value=[thing]) as foes:
+            Path(folder, 'SEGOBJEX.GFF').touch()
+            for entry, actor, picture in ((369, 37, lightart.LANTERN), (110, 293, lightart.TORCH)):
+                struct.pack_into('<H', self.m, addr+1, entry)
+                struct.pack_into('<h', self.m, addr+26, actor)
+                template = bytearray(game.ITEM_SIZE)
+                struct.pack_into('<h', template, 0, -picture)
+                with patch.object(npclights, '_template', return_value=template):
+                    for outcome in ('friendly', 'fight ended', 'switch off after retreat', 'map actor removed'):
+                        with self.subTest(picture=picture, outcome=outcome):
+                            struct.pack_into('<Bh', self.m, THINGS + thing * 3, 2, owner)
+                            combat.return_value = True
+                            foes.return_value = [thing]
+                            npclights.give_loot(gd, False)
+                            npclights.give_loot(gd, False)
+                            held = [(i, r[game.ITEM_SLOT]) for i, r, _ in gd._worn(owner)]
+                            self.assertEqual(held, [(60, 15), (82, 14)])
+                            if outcome == 'friendly':
+                                foes.return_value = []
+                            else:
+                                combat.return_value = False
+                            if outcome == 'map actor removed':
+                                struct.pack_into('<Bh', self.m, THINGS + thing * 3, 0, game.NO_ITEM)
+                            npclights.give_loot(gd, False, enabled=outcome != 'switch off after retreat')
+                            self.assertEqual([i for i, _, _ in gd._worn(owner)], [82])
+                            self.assertEqual(item_at(self.m, 82), stock)
+                            self.assertEqual(ring.Items(gd).word(ring.FREE_ITEMS), 60)
+                            self.assertFalse(gd.staged_npc_lights)
+
     def test_cloak_on_saves(self):
         """Worn by Dag: +1 on saves, as a ring of protection."""
         struct.pack_into("<hhh", self.m, CREATURES + 8, game.NO_ITEM, game.NO_ITEM, 404)

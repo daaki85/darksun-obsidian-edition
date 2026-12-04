@@ -8,17 +8,57 @@ copy with no problem. Without the folders they are skipped (CI has the games onl
 game-files job, once its secret is set)."""
 
 import os
+import shutil
+import struct
 import sys
+from pathlib import Path
 import tempfile
 import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import launch, ravager  # noqa: E402
+from dsloader import dataitems, game, gamepatch, gff, icons, itemtables, launch, lightart, lightslot, ravager, ravitems  # noqa: E402
 
 SL = os.environ.get("DSUN_SL")
 WOTR = os.environ.get("DSUN_WOTR")
+
+
+def check_lantern_fallback(test, source, sequel):
+    with tempfile.TemporaryDirectory() as tmp:
+        folder, dos = Path(tmp, "game"), Path(tmp, "dos")
+        folder.mkdir()
+        dos.mkdir()
+        for f in Path(source).iterdir():
+            if f.is_file() and f.suffix.upper() in (".GFF", ".EXE") and f.name.upper() != "RESOURCE.GFF":
+                shutil.copyfile(f, folder / f.name)
+        stock = Path(source, "RESOURCE.GFF").read_bytes()
+        resource = gff.read_gff(stock)
+        occupied = {("APFM", lightslot.FORM): resource["APFM", lightslot.WAIST_FORM]}
+        (folder / "RESOURCE.GFF").write_bytes(icons.with_chunks(stock, occupied))
+        with mock.patch.object(launch, "DOS_DIR", str(dos)):
+            problem = ravager.prepare(str(folder), str(dos), {}, SL) if sequel else launch.prepare_patched_game(str(folder), {})
+        test.assertIsNone(problem)
+        patched = gff.read_gff((dos / (ravager.RESOURCE_COPY if sequel else "RESOURCE.GFF")).read_bytes())
+        test.assertEqual(patched["APFM", lightslot.FORM], occupied["APFM", lightslot.FORM])
+        test.assertEqual(struct.unpack_from("<H", patched["BMP ", 13007], 4)[0], 23)
+        exe = (dos / (ravager.PATCHED_EXE if sequel else launch.PATCHED_EXE)).read_bytes()
+        patches = ravager.PATCHES if sequel else gamepatch.PATCHES
+        for patch in patches:
+            if patch.name in gamepatch.LANTERN_PATCHES:
+                test.assertEqual(exe[patch.offset:patch.offset + len(patch.original)], patch.original, patch.name)
+        if sequel:
+            chunks = gff.read_gff((dos / ravager.OBJECTS_COPY).read_bytes())
+            test.assertEqual(chunks[ravager.TYPES_CHUNK][ravager.LANTERN_TYPE * ravager.TYPE_SIZE + 5], 2)
+            if SL:
+                records, _ = dataitems.records(chunks["RDFF", ravitems.own_object(lightart.LANTERN)])
+                record = next(r for r in records if r.kind == ravager.TYPE_KIND_RECORD)
+                test.assertEqual(record.data[5], 2)
+        else:
+            test.assertEqual(patched["WIND", lightslot.WINDOW], resource["WIND", lightslot.WINDOW])
+            test.assertIn(("ICON", icons.GRACE_ICON), patched)
+            chunks = gff.read_gff((dos / "GPLDATA.GFF").read_bytes())
+            test.assertEqual(chunks[itemtables.TYPES_CHUNK][game.LANTERN_TYPE * itemtables.TYPE_SIZE + 9], 2)
 
 
 @unittest.skipUnless(SL, "needs DSUN_SL (Shattered Lands' folder)")
@@ -36,6 +76,9 @@ class ShatteredLandsStartTests(unittest.TestCase):
             self.assertIsNone(launch.left_out_line())
             self.assertTrue(os.path.isfile(os.path.join(dos, launch.PATCHED_EXE)))
 
+    def test_occupied_lantern_form(self):
+        check_lantern_fallback(self, SL, False)
+
     def test_every_copy_made_after_the_sequel(self):
         """The same with the sequel's layout left on, as a sequel's game played from the Loader's window
         leaves it (2026-11-27: the new items, people and icons were left out)."""
@@ -47,6 +90,9 @@ class ShatteredLandsStartTests(unittest.TestCase):
 
 @unittest.skipUnless(WOTR, "needs DSUN_WOTR (Wake of the Ravager's folder)")
 class RavagerStartTests(unittest.TestCase):
+    def test_occupied_lantern_form(self):
+        check_lantern_fallback(self, WOTR, True)
+
     def test_every_copy_made(self):
         with tempfile.TemporaryDirectory() as dos:
             problem = ravager.prepare(WOTR, dos, dict(launch.SWITCH_DEFAULTS), SL)

@@ -11,7 +11,7 @@ exec(open(__file__).read())
 DOS = os.path.join(os.path.dirname(PT), 'obsidian-edition', 'dos')
 CHECK = ('rl_sites', 'site_tab', 'ring_points', 'ring_dot', 'ring_outer', 'label_tick', 'label_stamp',
          'label_put', 'probe_names_fill', 'probe_types_fill', 'probe_tick', 'dust_tick', 'puff_raise',
-         'puff_draw', 'dust_pass', 'spans_flush', 'build_dark', 'dos_quit')  # (not the install's code: AFTER_INSTALL's buffers are over it)
+         'puff_draw_far', 'dust_pass', 'spans_flush', 'build_dark', 'dos_quit')  # (not the install's code: AFTER_INSTALL's buffers are over it)
 
 
 def symbols():

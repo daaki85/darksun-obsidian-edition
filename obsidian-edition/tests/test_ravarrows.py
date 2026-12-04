@@ -359,7 +359,10 @@ class LeftoverTests(unittest.TestCase):
         self.assertEqual(gd.item_name(1), "Club")
         gd.mod_names = ravager.item_names([b"Lucky Stone"])
         self.assertEqual(gd.item_name(ravager.KEEPSAKE_NAMES_FIRST), "Lucky Stone")
-        self.assertEqual(gd.item_name(ravager.NAMES_GAME + ravager.NAMES_ROOM - 1), f"item {ravager.NAMES_GAME + ravager.NAMES_ROOM - 1}")
+        self.assertEqual(gd.item_name(415), "Hooded Lantern")
+        self.assertEqual(gd.item_name(416), "item 416")
+        self.assertEqual(gd.item_name(417), "Eternal Light Coin")
+        self.assertEqual(gd.item_name(418), "item 418")
 
 
 class CopyTests(unittest.TestCase):
@@ -575,6 +578,8 @@ class HelperTests(unittest.TestCase):
                 self.put("arrows_reply", struct.pack("<H", seq))
         hook = self.mu.hook_add(UC_HOOK_CODE, answer)
         self.mu.reg_write(r.UC_X86_REG_DS, DS)
+        # A successful creation plays the native cast sound through SOUND_SEG:0A22h.
+        self.mu.mem_write((LOAD + 0x1C5F) * 16 + 0x0A22, b"\xcb")
         self.call("arrows_ask")
         self.assertEqual((self.get("arrows_seq"), self.get("arrows_reply"), self.get("arrows_who"),
                           self.get("arrows_row"), self.get("arrows_late")), (1, 1, 2, 2, 0))

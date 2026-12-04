@@ -117,6 +117,10 @@ TYPES = (  # as DSCLOG's EXTRA_TYPES has them
     bytes.fromhex("000000006000fa004001000000000080" "7f130101"),
     bytes.fromhex("000000002400fa004003000000000080" "7f130000"),
     bytes.fromhex("000000001200fa00400a000000000080" "7f130000"),
+    # Torch: one pound, hand slot, all classes, no weapon flags, damage dice or AC.
+    bytes.fromhex("000000000a00fa004005000000000000ff1f0000"),
+    # Hooded lantern: two pounds, light slot, no armour or material prefix.
+    bytes.fromhex("000000001400fa00400d000000000000ff1f0000"),
 )
 TSR_TYPES_COUNT, TSR_TYPES_FIRST, TSR_TYPES_PTR = 210, 212, 214
 

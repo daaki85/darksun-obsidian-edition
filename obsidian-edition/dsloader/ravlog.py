@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravspells, ring, rings, \
     gff, shadows, sizes, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
@@ -656,6 +656,26 @@ RAV_OUTDOORS = frozenset((0x01, 0x32, 0x3B, 0x41, 0x42, 0xFF))
 # header past the quick saves' (+1922 VIEW_REDRAW, +1924 SQUARES_ON, +1926 LIGHT's offset: DSCLOG's +242,
 # +1890, +236), LIGHT made in the sequel's colours (RED_FIRST to RED_LAST: its 1-31 cycle).
 FK_VIEW_REDRAW, FK_SQUARES_ON, FK_LIGHT = 1922, 1924, 1926
+RAV_NIGHT_OFF, NIGHT_HDR_END = 2138, 2140  # DSCLOG2's NIGHT_OFF (NIGHT_ON's offset in the tail), its header's end then
+# The night tint's open maps and roofed floors (nighttint.NightTint's OUTDOORS and INDOOR_TILES): Humbleton's map
+# (region 1) holds the forest and, in its west corner (x 0-23, y 0-56), Ptar's cave, whose floors (tiles 132-177)
+# are the cave's alone (RGN001's MAP, 2026-12-01; Codex's review of #497). Tyr's shops' floors are its yards' dirt
+# tiles, so their bounds determine whether the party is under a roof.
+# Inclusive tile rectangles traced from RGN032's town plan. Split the stepped
+# outlines at their changes of width so alleys and the open market keep the sky.
+TYR_BUILDINGS = {0x32: (
+    (1, 0, 21, 23), (23, 0, 44, 25), (24, 26, 43, 29),
+    (46, 0, 55, 19), (57, 0, 78, 18),
+    (83, 0, 91, 26), (92, 0, 107, 17), (108, 0, 117, 15), (118, 0, 125, 10),
+    (1, 31, 12, 44), (51, 27, 62, 73), (63, 27, 71, 36),
+    (63, 38, 68, 73), (70, 24, 78, 31),
+    (86, 46, 95, 74), (96, 38, 107, 75), (108, 43, 116, 73), (117, 51, 121, 69),
+    (61, 81, 69, 95), (81, 81, 126, 95),
+)}
+RAV_NIGHT_OUTDOORS = RAV_OUTDOORS - {0x01}
+RAV_NIGHT_INDOOR = {0x01: frozenset(range(132, 178))}
+RAV_CYCLED = frozenset(range(32))  # the colours the sequel cycles (1-5 blue, 6-10 violet, 11-15 green, 16-23 fire,
+# 24-31 water: ravshine) and black: the night pass keeps them
 FK_SQUARE_DRAWS, FK_F10_MOVES, FK_F10_KEPT, FK_MARK_DRAWS = 1928, 1930, 1932, 1934
 # The walkers' dust (DSCLOG2's DUST, dust.py's): its header's DUST_ON (+1972, the Loader's: 1 once LIGHT is made), the
 # puffs raised (+1974) and its signature (+1976, DUST_SIG_WORD: a helper before DUST has its code there)
@@ -954,6 +974,9 @@ class RavGameData(game.GameData):
     """game.GameData for the sequel: its item names from its own list (NAMES_START), and only the mod's
     rule changes ported to it (ravager.RULES_PORTED: the spell slots, for one, are the game's own)."""
 
+    formation_leader_segment = 0x3C13
+    formation_feet = RAV_POSITIONS
+    formation_stride = RAV_POSITION_SIZE
     _rules = 0
     psionic_first = RAV_PSIONIC_FIRST
 
@@ -1392,7 +1415,8 @@ class RavGameData(game.GameData):
         if ravager.NAMES_GAME <= name_index < ravager.NAMES_GAME + ravager.NAMES_ROOM:
             table = self.mod_names if self.mod_names is not None else ravager.item_names()
             at = (name_index - ravager.NAMES_GAME) * ravager.NAME_KEPT
-            raw = table[at:at + ravager.NAME_KEPT].split(b"\0", 1)[0]
+            end = len(table) if name_index == ravager.NAMES_GAME + ravager.NAMES_ROOM - 1 else at + ravager.NAME_KEPT
+            raw = table[at:end].split(b"\0", 1)[0]
             if raw and game.plain_name(raw):
                 return raw.decode("ascii")
         return f"item {name_index}"
@@ -1627,9 +1651,12 @@ class RavDiceLog(dicelog.DiceLog):
         names = ravager.item_names([n for n in kept.split(b"\n") if n])
         if self.game is not None:
             self.game.mod_names = names  # (the dice log's names for them too: RavGameData.item_name)
-        if count * ravager.NAME_KEPT < len(names):  # (a helper before the names)
-            return
-        self.guest.guest.write(at, names)
+        if count >= 160:  # previous helper has the same first 160 rows
+            # Older helpers have no continuation row. Never write a partial string.
+            size = min(count, ravager.NAME_STORAGE_ROWS) * ravager.NAME_KEPT
+            if count == ravager.NAMES_ROOM:
+                size -= ravager.NAME_KEPT
+            self.guest.guest.write(at, names[:size])
 
     def set_rules(self, rules: int) -> None:
         """SL's, the rules ported to the sequel alone (ravager.RULES_PORTED), into DSCLOG2's header
@@ -1714,6 +1741,42 @@ class RavDiceLog(dicelog.DiceLog):
                 (self.tsr_hdr + combatlog.TSR_PANEL_ON, combatlog.TSR_KEYS + 2 - combatlog.TSR_PANEL_ON)]
         self.guest.allow(want)
         return True
+
+    def _relight_torches(self) -> List[str]:
+        from . import lightart, ravitems, torchfuel
+        with self._items_writable():
+            return torchfuel.relight(self.game, ravitems.own_object(lightart.TORCH))
+
+    def _burn_torches(self, minutes: int) -> List[str]:
+        from . import lightart, ravitems, torchfuel
+        with self._items_writable():
+            return torchfuel.burn(self.game, ravitems.own_object(lightart.TORCH), minutes)
+
+    def _night_pass(self, now: float) -> None:
+        """The map's colours for the hour under the open sky (nighttint.py, DSCLOG2's NIGHT_SITE): the
+        sequel's own cycled colours kept (RAV_CYCLED), NIGHT_ON's offset at the header's +2138."""
+        if self.game is None or self.tsr_hdr is None or not self.header_holds(NIGHT_HDR_END):
+            return
+        if self._rav_night is None:
+            self._rav_night = nighttint.NightTint(RAV_CYCLED, RAV_NIGHT_OFF, frozenset(), FK_VIEW_REDRAW,
+                                                  self._rav_region_map, RAV_NIGHT_OUTDOORS, RAV_NIGHT_INDOOR,
+                                                  buildings=TYR_BUILDINGS, picture_offset=20000)
+        at = self._rav_night.address(self.guest, self.tsr_hdr)
+        if at < 0:
+            return
+        span = nighttint.LIGHT_BYTES
+        if self._rav_night.world_capable:
+            span += 5 + len(nighttint.worldlights.EMPTY)
+        with self._writable([(at, span), (self.tsr_hdr + FK_VIEW_REDRAW, 2)]):
+            self._rav_night.update(self.game, self.tsr_hdr, self.night_tint, self._dac_changes(), now)
+    _rav_night: Optional[nighttint.NightTint] = None
+
+    def _rav_region_map(self, region: int) -> Optional[bytes]:
+        """A region's map from the sequel's RGNxxx.GFF (its 'MAP ' chunk), for the night tint's roofed floors."""
+        folder = self.game_dir if ravager.is_wotr_dir(self.game_dir) else ravager.find_dir(self.game_dir)
+        from .files import find_file
+        path = find_file(folder, "RGN%03X.GFF" % region) if folder else None  # (either case, as the game's files)
+        return nighttint.region_map(path, "MAP ", region) if path else None
 
     def _panel_pass(self, now: float) -> None:
         """The Loader's stamp (DSCLOG2 takes the panel off when it is old), the palette's changes
@@ -2661,7 +2724,7 @@ class RavDiceLog(dicelog.DiceLog):
         fight may carry a scroll (defilerscrolls.py, the sequel's names: rav_items). The item moves writable while
         it runs (_items_writable, and every creature's item lists' heads: a defiler's list may be new)."""
         gd = self.game
-        if gd is None or not self.defiler_scrolls:
+        if gd is None or not (self.defiler_scrolls or self.night_tint or gd.staged_npc_lights):
             return []
         creatures = game.table_pointer(self.guest, gd.ds, game.CREATURES_PTR)
         heads = [(creatures + c * game.CREATURE_SIZE + game.CREATURE_ITEM_LISTS[0], 6)
@@ -2669,7 +2732,12 @@ class RavDiceLog(dicelog.DiceLog):
         new_spells = bool(gd.rules & game.RULE_NEW_SPELLS)
         try:
             with self._items_writable(), self._writable(heads):
-                return self._step(lambda: self.defilers.watch(gd, new_spells))
+                out = self._step(lambda: self.defilers.watch(gd, new_spells)) if self.defiler_scrolls else []
+                if self.night_tint or gd.staged_npc_lights:
+                    def head(index):
+                        return self._writable([(creatures + index * game.CREATURE_SIZE + game.CREATURE_ITEM_LISTS[0], 6)])
+                    out += self._step(lambda: npclights.give_loot(gd, True, head, enabled=self.night_tint))
+                return out
         finally:
             itemgate.release(gd)
 
@@ -2845,11 +2913,13 @@ RavDiceLog.PASS = (
     _take("write_stats"),  # (THAC0, saves and thief skills as they stand: DSCLOG2's STATS, RS_ENTRY)
     _own("ef_stats", lambda log, now, loading: log._ef_stats_pass(), dicelog.EFFECTS, says=False),  # (EC_MOD's EF_STATS)
     _own("panel", lambda log, now, loading: log._panel_pass(now), dicelog.EFFECTS),  # (the combat log's panel)
+    _own("night", lambda log, now, loading: log._night_pass(now), says=False),  # (the map by the hour: nighttint)
     _take("effect_changes"),  # (effects starting, ending, put in again)
     _own("aging", lambda log, now, loading: log._aging_pass()
          if log.game is not None and log.game.rules & game.RULE_AGING else None, dicelog.EFFECTS),
     _own("own_party", lambda log, now, loading: log._party_pass(), dicelog.EFFECTS),  # (its weapon specs and features)
     _take("loading"),
+    _take("torch_fuel"),
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
     _own("chitinward", lambda log, now, loading: log._mend_chitinward(), dicelog.LOADED, says=False),

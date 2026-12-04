@@ -45,6 +45,8 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
+In testing for both games, guards and other travellers carry lights that follow them indoors and after dark. A hostile carrier can leave a torch or lantern behind. [Trial placements and pictures](reports/light-sources/npcs/README.md)
+
 **Obsidian Edition 2.20.4** is out: a creature's AC in a fight no longer comes out wildly wrong (Merzol's
 AC -21724 on Dark Sun Recompiled), and four dice-log fixes ([release notes](release-notes/v2.20.4.md)).
 **2.20.3** brought a stack sold in a shop offered at its whole price, Reflected Image's chance and the

@@ -756,17 +756,38 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     source = find_file(game_dir, "DSUN.EXE")
     if source is None:  # (gone since the folder was picked: said, not a TypeError)
         return f"{game_dir} has no DSUN.EXE"
-    try:
-        gamepatch.write_patched(source, os.path.join(DOS_DIR, PATCHED_EXE), skip)
-    except (gamepatch.PatchError, OSError) as e:
-        return str(e)
-    objects_ok, new_objects, kalzith_object = False, (), False
     # the objects' and resources' copies, the slow ones, kept from the last start when nothing they are made
     # from has changed (prepcache): the game's files, the mod's, the switches and Wake of the Ravager's
     # files, which give the walls and the 6th-level priest spells' icons (wotrart)
     from . import prepcache, wotrart
     sequel = wotrart.find_resources(game_dir)
     made_from = (game_dir, os.path.dirname(sequel) if sequel else None)
+    resources = find_file(game_dir, icons.RESOURCE_FILE)
+    dest = os.path.join(DOS_DIR, icons.RESOURCE_FILE)
+    resource_key = prepcache.key(made_from, icons.RESOURCE_FILE) if resources else None
+    kept, saved_slot = prepcache.kept(dest, resource_key) if resources else (False, False)
+    # Validate the EXE before building any copies. Enable the native sites only for a known-good window.
+    native_slot = bool(kept and saved_slot)
+    exe = os.path.join(DOS_DIR, PATCHED_EXE)
+    try:
+        gamepatch.write_patched(source, exe, skip if native_slot else skip | gamepatch.LANTERN_PATCHES)
+    except (gamepatch.PatchError, OSError) as e:
+        return str(e)
+    lantern_slot = resources_ok = False
+    try:
+        if resources:
+            lantern_slot = prepcache.built(dest, resource_key, lambda: icons.write_resources(resources, dest))
+            resources_ok = True
+    except (gff.GffError, OSError, KeyError, struct.error, ValueError, IndexError) as e:
+        LEFT_OUT.append(f"the new spells' icons and texts ({icons.RESOURCE_FILE}: {e})")
+    if not resources_ok:  # (as the objects' copy: no earlier start's in its place)
+        _remove_override(os.path.join(DOS_DIR, icons.RESOURCE_FILE))
+    if bool(lantern_slot) != native_slot:
+        try:
+            gamepatch.write_patched(source, exe, skip if lantern_slot else skip | gamepatch.LANTERN_PATCHES)
+        except (gamepatch.PatchError, OSError) as e:
+            return str(e)
+    objects_ok, new_objects, kalzith_object = False, (), False
     try:
         objects = find_file(game_dir, icons.OBJECTS_FILE)
         if objects:
@@ -818,7 +839,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         on["magic_arms"] and objects_ok, on["world_magic"] and objects_ok,
         worldgear.ELVEN_CLOAK_OBJECT in new_objects, tome.TOME_OBJECT in new_objects,
         on["pens_gear"] and objects_ok, worldgear.HAYNEEDLE_OBJECT in new_objects,
-        champions.TOHR_KREEN in new_objects))]  # (Alagorn knows
+        champions.TOHR_KREEN in new_objects, lantern_slot=lantern_slot))]  # (Alagorn knows
     # the weapons by their own pictures; the Elven Leader gives the cloak, Father Garyn the tome and
     # Merzol's hay stash Hayneedle, of its own object)
     if with_kalzith:
@@ -843,7 +864,7 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
         try:
             if not source:
                 raise OSError(f"no {kalzith.SCRIPTS_FILE}")
-            itemtables.write(source, os.path.join(DOS_DIR, kalzith.SCRIPTS_FILE))
+            itemtables.write(source, os.path.join(DOS_DIR, kalzith.SCRIPTS_FILE), lantern_slot)
         except (gff.GffError, OSError, KeyError, struct.error, ValueError, IndexError):
             items_too = "; with it the new items' types and names"
             _remove_override(os.path.join(DOS_DIR, kalzith.SCRIPTS_FILE))
@@ -854,18 +875,6 @@ def prepare_patched_game(game_dir: str, settings: Optional[dict] = None) -> Opti
     if not scenepointer.write_pointer(find_file(game_dir, icons.RESOURCE_FILE),
                                       find_file(game_dir, kalzith.SCRIPTS_FILE), pointer):
         _remove_override(pointer)
-    resources_ok = False
-    try:
-        resources = find_file(game_dir, icons.RESOURCE_FILE)
-        if resources:
-            dest = os.path.join(DOS_DIR, icons.RESOURCE_FILE)
-            prepcache.built(dest, prepcache.key(made_from, icons.RESOURCE_FILE),
-                            lambda: icons.write_resources(resources, dest))
-            resources_ok = True
-    except (gff.GffError, OSError, KeyError, struct.error, ValueError, IndexError) as e:
-        LEFT_OUT.append(f"the new spells' icons and texts ({icons.RESOURCE_FILE}: {e})")
-    if not resources_ok:  # (as the objects' copy: no earlier start's in its place)
-        _remove_override(os.path.join(DOS_DIR, icons.RESOURCE_FILE))
     return None
 
 

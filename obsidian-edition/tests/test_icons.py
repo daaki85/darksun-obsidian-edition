@@ -496,7 +496,7 @@ class BoxTallInDataTests(unittest.TestCase):
             "Metal Great Axe", "Metal Pick", "Metal Polearm", "Metal Cahulaks", "Obsidian Cahulaks",
             "Bone Great Axe", "Obsidian Great Axe", "Bone Dagger", "Great Sword", "Lotulis",
             "Double Spear", "Trikal", "Javelin", "Darts", "Metal Great Sword", "Metal Lotulis",
-            "Metal Javelin", "Obsidian Lotulis", "Bone Great Sword",
+            "Metal Javelin", "Obsidian Lotulis", "Bone Great Sword", "Torch", "Lantern",
         }
         with open(OBJECTS, "rb") as f:
             pictures = icons.new_chunks(gff.read_gff(f.read()))

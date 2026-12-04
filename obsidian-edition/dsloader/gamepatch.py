@@ -27,7 +27,7 @@ original DSUN.EXE is only read.
 """
 
 import struct
-from typing import NamedTuple
+from typing import NamedTuple, Tuple
 
 from . import gff
 
@@ -297,6 +297,8 @@ def ac_limit_fixed(original: bytes) -> bytes:
     work = bytes.fromhex("2d0500" "7f02" "33c0" "99" "bb0300" "f7fb" "f7d8" "050500" "eb03")  # 5 - max(levels - 5, 0) / 3
     out = head + work + bytes.fromhex("b80070") + bytes.fromhex("8946fc") + original[49:]
     return out + b"\x90" * (52 - len(out))
+NIGHT_SITE = NS_IMAGE + 147  # (the map's walls and things drawn: DSCLOG's NIGHT_PASS, the hour's colours)
+NIGHT_SITES = (0x1E707, 0x24814, 0x24B66, 0x27465, 0x274F1, 0x275A2)  # ("add sp,8" after each 1DBD:0002 call)
 
 
 def _site(number: int, length: int) -> bytes:
@@ -313,6 +315,15 @@ class Patch(NamedTuple):
     offset: int  # in DSUN.EXE
     original: bytes
     replacement: bytes
+
+
+def light_hover_jumps(name_site: int) -> Tuple[Patch, ...]:
+    # Four stock labels already pushed both words of their text pointer and jumped to
+    # the NOP before the status writer. The lantern patch turns that NOP into PUSH AX.
+    # Enter one byte later or the extra stack word corrupts the inventory event handler.
+    jumps = ((0x18, 0xEA), (0x23, 0xDF), (0x2E, 0xD4), (0x40, 0xC2))
+    return tuple(Patch(f"light_hover_jump_{offset:x}", name_site + offset,
+                       bytes((0xEB, disp)), bytes((0xEB, disp + 1))) for offset, disp in jumps)
 
 
 def _interrupt(vector: int, length: int) -> bytes:
@@ -360,6 +371,26 @@ PATCHES = (
     Patch("rand", 0x5C22, bytes.fromhex("8b0e24418b"), _interrupt(VEC_RAND, 5)),
     # saving throw: mov al,[bp-2] / cmp al,[bp-1]
     Patch("save", 0x79BB7, bytes.fromhex("8a46fe3a46ff"), _interrupt(VEC_SAVE, 6)),
+    # Native inventory working squares and worn positions.
+    Patch("light_empty_frame", 0x6DC54, bytes.fromhex("83fe11"), _site(210, 3)),
+    Patch("light_hover_name", 0x6CF6E, bytes.fromhex("1e68451890"), _site(209, 3) + b"\x06\x50"),
+    *light_hover_jumps(0x6CF6E),
+    Patch("light_bind", 0x6C36D, bytes.fromhex("81fee92b"), _site(202, 4)),
+    Patch("light_hover_next", 0x6DDA4, bytes.fromhex("83fe1e"), _site(201, 3)),
+    Patch("light_hover_clear_next", 0x6DE38, bytes.fromhex("83fe1e"), _site(201, 3)),
+    Patch("light_drag_own", 0x6E4D7, bytes.fromhex("83ff1e"), _site(200, 3)),
+    Patch("light_accept", 0x6F14A, bytes.fromhex("837e0812"), _site(203, 4)),
+    Patch("light_class", 0x6F15B, bytes.fromhex("268a87fcff"), _site(204, 5)),
+    Patch("light_owner_list", 0x6EBBA, bytes.fromhex("83fe12"), _site(205, 3)),
+    Patch("light_owner_check", 0x6EC13, bytes.fromhex("83fe24"), _site(206, 3)),
+    Patch("light_wear_effect", 0x6EB70, bytes.fromhex("83fe12"), _site(207, 3)),
+    Patch("light_remove_effect", 0x6ECA3, bytes.fromhex("83fe12"), _site(207, 3)),
+    Patch("light_swap_effect", 0x6ED27, bytes.fromhex("83ff12"), _site(208, 3)),
+    Patch("light_map_size", 0x6C30A, bytes.fromhex("666a60"), bytes.fromhex("666a78")),
+    Patch("light_clear", 0x6D824, bytes.fromhex("f3abb90600"), _site(199, 5)),
+    Patch("light_load", 0x6D8C9, bytes.fromhex("83ff1e"), _site(200, 3)),
+    Patch("light_draw", 0x6DE9C, bytes.fromhex("83ff1e"), _site(200, 3)),
+    Patch("light_draw_next", 0x6D5E6, bytes.fromhex("83fe1e"), _site(201, 3)),
     # AC: mov ax,[bp-6] / add ax,si
     Patch("ac", 0x58FB6, bytes.fromhex("8b46fa03c6"), _interrupt(VEC_AC, 5)),
     # the dialogue window's input routine (kind, far pointer, word): push bp / mov bp,sp
@@ -1049,6 +1080,11 @@ PATCHES = (
     # the panel copied along: drawn again round it at once (DSCLOG's PANEL_FOLLOW)
     *(Patch(f"panel_follow_{n}", at, bytes.fromhex("83c408"), _site(FOLLOW_SITE, 3))
       for n, at in enumerate(FOLLOW_SITES, 1)),
+    # the map's walls and things drawn over its floor (1DBD:0002, after 2191:02FE or 2191:0452): the view,
+    # a rectangle of it, what moved, a scroll's strips; the part drawn put through the hour's colours
+    # before the game's boxes and pointer go on (DSCLOG's NIGHT_PASS, nighttint.py)
+    *(Patch(f"night_pass_{n}", at, bytes.fromhex("83c408"), _site(NIGHT_SITE, 3))
+      for n, at in enumerate(NIGHT_SITES, 1)),
     # ... and centred, on a thing (191F:01FF) or on (x, y) (191F:0281), at each routine's end: "mov
     # word [11B6h],0" (DSCLOG's CENTRE_THING, CENTRE_XY)
     Patch("panel_centre_thing", 0x1E869, bytes.fromhex("c706b6110000"), _site(CENTRE_THING_SITE, 6)),
@@ -1572,6 +1608,9 @@ PATCHES = (
     Patch("ms_spend", 0x720F7, bytes.fromhex("803efb54ff"), _site(MS_SPEND_SITE, 5)),
     Patch("pp_pointer", 0x1D757, bytes.fromhex("be7717"), _site(PP_POINTER_SITE, 3)),
 )
+
+
+LANTERN_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith("light_"))
 
 
 class PatchError(Exception):

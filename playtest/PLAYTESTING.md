@@ -58,6 +58,7 @@ tools, but a shell you type in doesn't have it, so type `$PLAYTEST_WORK` there.
    saves by itself** (an autosave 4 seconds after an area change or a fight's end, F5 a quick
    save): before a test that edits memory switch both off, or fight with `PT_NO_EDIT=1` ([quick
    saves and autosaves](#loading-and-saving)).
+   When staging an RDFF item in a disposable live slot, keep the original next and contents links. An empty contents link is 9999; zero points to list zero. In Ravager verify the name on the inventory screen before selecting the member’s live item.
 9. **The look pointer pauses the game** (the user's): while the eye is the pointer, the game's time
    doesn't run (no Kurzak's call, no alarm, nobody moving). Put the walk arrow back (`pointer.py
    walk`) as soon as a look or a rest is done; a wait with the eye up waits for nothing.
@@ -128,6 +129,8 @@ Run these in order, from `playtest/`, at the start of every test and again after
      and data (from `kit_names` to `scr_to`: the two XMS move blocks after it change once a pick window has
      been kept, so they aren't compared), and checks the game's item types and names in memory are the chunks of the Loader's copy
      of GPLDATA (`itemtables.py`, memory pass 7) with DSCLOG's notes of them (`types_first` 115). Compare code, not the whole image: the variables in it differ once the game runs.
+     Compare the dust renderer at `puff_draw_far` in the tail. The short `puff_draw` stub is followed
+     by live dust state.
      To do it by hand, take the offsets from [the helper's
      segment](../obsidian-edition/DEVELOPMENT-INTERNALS.md#dsclogs-segment) and [the far
      block](../obsidian-edition/DEVELOPMENT-INTERNALS.md#the-far-block): a tool reading the far block's data
@@ -1856,6 +1859,15 @@ For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourt
   (SEGOBJEX `BMP` frames 0 front, 1 back, 2 side) on it, feet on one line: the scripts are in project files
   `class-figures/stock-comparison/tools/`.
 - **A magic item for a look at its box**: [items in memory](RESEARCH-MEMORY.md#items-in-memory).
+- **The map at night** (logs/2026-11-30-night-tint.md): `nightprobe.py HOUR` writes the night pass's table for that hour
+  and redraws the view, whatever the area (the Loader puts its own back when the hour, the palette or the area
+  changes); `nightprobe.py off` turns it off. Compare a `shot.sh` capture with it off and on. It finds either
+  game's helper: in Wake of the Ravager (`ravload.sh NAME`, its pid in `rav.pid`) it keeps the sequel's
+  cycled 0-31 and redraws by DSCLOG2's +1922. With the Loader's dice log running (`loadsave.sh`), it writes the clock's hour back at its next pass: capture
+  within half a second of `nightprobe.py`, or stop the dice log first. With no palette read by the helper yet (its DAC copy all zero, the dice log never run)
+  it asks SL's DSCLOG for one (+224) and waits up to 5 s, else leaves the pass off and says so: a table made
+  from an empty palette turns the map one colour (Codex, 2026-12-04). If the tools say
+  "no BIOS signature found", the BIOS date at FFFF5h has been written over: `live.py` falls back on `hostbase.py`.
 - **An icon's shimmer** (logs/2026-11-18-item-glows.md): the game cycles four runs of the palette
   in the inventory too (1-5 green, 6-10 violet, 11-15 the water's, 240-248 fire). Move the pointer
   off (`click.py 280 190 none`), take four `shot.sh` captures 0.4 s apart, crop the cell
@@ -2048,3 +2060,11 @@ For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourt
   start.sh's dice log is stopped and Reconnect pressed. **Shattered Lands' music** is General MIDI, silent here:
   its GSEQ chunks (RESOURCE.GFF 1-23, CINE.GFF 26-29) through `trailer/xmi2mid.py` and fluidsynth. The sequel's is
   Ogg files in its `MUSIC` folder.
+
+For day-and-night captures with `nightprobe.py`, attach the dice log to the current DOSBox PID before using the midnight table. A missing palette gave a nearly solid red map in the slave pens. [Carried lights play log](logs/2026-12-02-carried-lights.md)
+
+For the inventory light square, load the after-arena or after-ambush save and open Inventory with I. Compare the 18×18 area at game (57, 141) against the waist above it. The [inventory light-slot log](logs/2026-12-02-light-slot.md) has the native captures and identifies the occupied and free form IDs in both games.
+
+For a placed NPC light, read the live entity number from map-thing word +01h and the object from +1Ah in SL or +1Bh in Ravager. Compare the actor’s starting square as well. Shattered Lands can reorder the original region entries when it snaps actors to their squares. [Wyrm Belly worker check](logs/2026-12-03-forty-npc-lights.md) A camera move or loaded save can give the same actor a different map-thing number. After setting a fixture clock, wait for the native palette and profile bytes before comparing screenshots. [Guard and templar play check](logs/2026-12-03-npc-lights.md)
+
+For the original SL Lesser Fire Elementals, launch a disposable game with `-k911 -r27 -x14 -y9 -s`, select Start and dismiss the region splash. The Fire Fields place the party by four visible native light centres. Compare one source after the VGA redraw has finished and the DOSBox window has returned to its normal size. [Fire Fields trace](logs/2026-12-03-light-review-5.md)

@@ -1132,6 +1132,25 @@ requirements](README.md#suggested-system-requirements). How it works, with the m
 
 **In Wake of the Ravager:** yes, the speeds and steady pace.
 
+## Day and night
+
+With **Day and night** on, streets and open ground follow the game clock. Dawn and dusk
+bring warmer colours, and the night sky turns the ground blue. Under a roof or in a cave,
+the light switches immediately to a steady, dim warmth at 18:00 and back to daytime
+colours at 06:00. The leader’s square sets the tint for the whole map view. From inside
+Uhubito’s office in Tyr, for example, the street visible through the doorway shares the
+room’s tint. Step outside and the whole view takes the street’s tint. Fires and other
+animated colours keep their glow.
+
+In both games a torch in hand lights 20 pixels around its carrier. A hooded lantern lights 29 pixels and hangs at the hip, leaving the girdle free for a belt. The Eternal Light Coin at the neck casts blue-white light out to 40 pixels. If a character wears several lights, the one with the widest reach lights the map. Lights follow the character who wears them. A torch burns for an hour of game time
+while held with **Day and night** on. The lantern and coin last indefinitely.
+
+The lantern square below the waist stays visible with **Day and night** off. Changing the switch leaves equipped items in place. In older saves a lantern worn on the girdle still gives light when lighting is on.
+
+A completed rest at the fire refills every surviving torch the party carries, including pack torches. An encounter that interrupts rest leaves their fuel where it was.
+
+Burning wall torches, candles, braziers, glowing coals and fire elementals light their surroundings. An empty bracket or a cold fire ring stays dark. Individual guards, miners and other local people carry drawn torches or lanterns indoors and at night. A hostile bearer the party defeats can leave a usable light in the loot. A guard’s torch follows the guard and has an hour of fuel when recovered. [NPC locations and loot](https://github.com/daaki85/darksun-obsidian-edition/blob/codex/world-light-trial/reports/light-sources/npcs/README.md)
+
 ## Picture and music
 
 Two choices for DOSBox, in the Options tab's **Picture and music** section, both from the next start.
