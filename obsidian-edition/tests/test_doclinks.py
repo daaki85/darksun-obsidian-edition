@@ -174,6 +174,41 @@ class DocLinkTests(unittest.TestCase):
                             bad.append(f"{rel}:{n} {target} (no anchor)")
         self.assertEqual(bad, [])
 
+    def test_links_to_the_online_manual_land(self):
+        """Every link to the online manual (daaki85.github.io/darksun-obsidian-edition/...), in the
+        Markdown pages and in the made pages (the root's patch-notes.html, which a player opens from the
+        release page or the zip, and the manual's), names a file the Pages workflow publishes, in its
+        layout (the repository's: index.html and patch-notes.html at the top, the manual in
+        obsidian-edition/manual/, its pictures in obsidian-edition/docs/), and an id that page has
+        (Codex's follow-up audit, 3: 128 links went to features.html#... at the top, where nothing is).
+        The release notes of releases made are left as published: the workflow's pages at the top
+        catch those."""
+        site = "https://daaki85.github.io/darksun-obsidian-edition/"
+        published = ("index.html", "patch-notes.html", "obsidian-edition/manual/", "obsidian-edition/docs/")
+        ids: dict = {}
+        bad = []
+        sources = [os.path.join(REPO, "patch-notes.html"), os.path.join(REPO, "PATCH-NOTES.md"),
+                   os.path.join(REPO, "README.md")]
+        sources += glob.glob(os.path.join(HERE, "manual", "*.html")) + glob.glob(os.path.join(HERE, "*.md"))
+        for path in sources:
+            with open(path, encoding="utf-8") as f:
+                text = f.read()
+            for target in set(re.findall(re.escape(site) + r"[^\s\"'<>)]*", text)):
+                name, _, frag = target[len(site):].partition("#")
+                if name == "" or name.endswith("/"):
+                    name += "index.html"
+                rel = os.path.relpath(path, REPO)
+                if not name.startswith(published) or not os.path.isfile(os.path.join(REPO, name)):
+                    bad.append(f"{rel}: {target} (not a page the site publishes)")
+                    continue
+                if frag and name.endswith(".html"):
+                    if name not in ids:
+                        with open(os.path.join(REPO, name), encoding="utf-8") as f:
+                            ids[name] = set(re.findall(r'\bid="([^"]+)"', f.read()))
+                    if frag not in ids[name]:
+                        bad.append(f"{rel}: {target} (no such part of the page)")
+        self.assertEqual(sorted(bad), [])
+
     def test_readme_links_how_it_works(self):
         """The development pages on how each part works (DEVELOPMENT-INTERNALS, -SCREENS, -RULES, -KITS
         and -CONTENT)

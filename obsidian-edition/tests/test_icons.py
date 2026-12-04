@@ -348,6 +348,19 @@ class CopyTests(unittest.TestCase):
         self.assertIn(64, {p for row in out for p in row})
         self.assertEqual(icons.decode(icons.encode(out)), out)
 
+    def test_pick_pointer(self):
+        """The pointer while a pick is ready (ICON 6011, the sequel's 19123: after each game's last
+        pointer) from the boxed face: its frame kept, the 10 by 10 window the purse's, in COLOURS."""
+        face = [[(0x1F if x in (0, 13) or y in (0, 14) else 0x3C) for x in range(14)] for y in range(15)]
+        for colours in (icons.PURSE_POINTER_COLOURS, icons.RAV_PURSE_POINTER_COLOURS):
+            out = icons.pick_pointer(face, colours)
+            self.assertEqual([out[0], out[14], out[13]], [face[0], face[14], face[13]])
+            self.assertEqual([row[:2] + row[12:] for row in out], [row[:2] + row[12:] for row in face])
+            self.assertEqual(out[3][2:12], [colours["."]] * 10)  # (the window's top row: the grey)
+            self.assertEqual(out[3 + 5][2 + 5:2 + 7], [colours["C"]] * 2)  # (the coin)
+            self.assertEqual(icons.decode(icons.encode(out)), out)
+        self.assertEqual((icons.PICK_POINTER, icons.RAV_PICK_POINTER), (6011, 19123))
+
     def test_numbers_apart_from_the_rest(self):
         """No object or icon of these numbered as Kalzith's moved scroll icons or the party's
         sprites (the arms' first numbers were his: their boxes showed his pictures)."""

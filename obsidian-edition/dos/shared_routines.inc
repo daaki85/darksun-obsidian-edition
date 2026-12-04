@@ -3,6 +3,32 @@
 ; (SHARED name). A fix here reaches both helpers; the rebuild checks prove the bytes unchanged.
 ; What each routine does is said where it is expanded.
 
+%macro SHARED_price_line 0
+price_line:
+        pushad
+        push dx
+        push ax
+        pop eax
+        lea di, [bp - 0x56]
+        mov ecx, 10
+        xor bx, bx
+.digit: xor edx, edx
+        div ecx
+        push dx
+        inc bx
+        or eax, eax
+        jnz .digit
+.put:   pop ax
+        add al, '0'
+        mov [ss:di], al
+        inc di
+        dec bx
+        jnz .put
+        mov word [ss:di], '$'
+        popad
+        iret
+%endmacro
+
 %macro SHARED_whirl_clear 0
 whirl_clear:
         pushf
@@ -506,6 +532,11 @@ learn_back:
 %macro SHARED_map_key 0
 map_key:
         push bx
+        mov bl, 'o'                     ; (O, the game's overhead map key: dropped on the map, M is it)
+        cmp ax, KEY_O
+        je .key
+        cmp ax, KEY_SHIFT_O
+        je .key
         mov bl, 'm'
         cmp ax, KEY_M
         je .key
@@ -539,6 +570,8 @@ map_key:
         ja .up
         call on_map
         jne .ret
+        cmp bl, 'o'
+        je .drop
         cmp byte [cs:mk_read], 0
         je .fresh
         mov [cs:overhead], bl
@@ -546,7 +579,11 @@ map_key:
         jne .ret
         mov ax, KEY_O
         jmp .ret
-.up:    cmp [cs:overhead], bl
+.drop:  mov ax, KEY_NONE                ; (OUR_KEY takes it)
+        jmp .ret
+.up:    cmp bl, 'o'                     ; (O over a screen: the game's)
+        je .ret
+        cmp [cs:overhead], bl
         jne .other
         mov ax, KEY_ESCAPE
         jmp .ret
@@ -702,12 +739,15 @@ pointer_panel:
 
 %macro SHARED_pp_disarm 0
 pp_disarm:
-        cmp byte [cs:pp_armed], 0
-        je .ret
         cmp word [POINTER_MODE], TALK_MODE
-        je .ret
+        je .talk
         mov byte [cs:pp_armed], 0
-.ret:   ret
+        ret
+.talk:  cmp byte [cs:pp_armed], PP_FRESH ; the pointer's first drawing since PP_ARM: the view drawn
+        jne .ret                        ;   again whole on the map's next pass (VIEW_REDRAW). The
+        dec byte [cs:pp_armed]          ;   pointer for talking stops the map, so the pointer's picture
+        inc byte [cs:view_redraw]       ;   where the purse let go of the screen stayed on it (a byte
+.ret:   ret                             ;   shorter than a MOV: the pass tests it for not 0, then zeroes it)
 %endmacro
 
 %macro SHARED_pp_extras 0
@@ -1789,7 +1829,10 @@ box_fit:
 ; formation (FORMATION_ROOM's), the squares under the feet of a creature standing between squares given 40h,
 ; so the members' ways (and the formation's own test of a member's square) go round them as round any
 ; figure's square, and taken off again at its end. Each creature (a thing 4 and on, drawn, not hidden, not in
-; a step (+0's 20h), its draw entry's flag 4) within FR_NEAR of the leader: the squares whose middle is under
+; a step (+0's 20h), its draw entry's flag 4, its kind in the things' table (FR_KINDS, 3 bytes a thing, in the
+; goals' segment) not 1, an object's: a door's leaves and posts stand where squares meet with flag 4 too, and
+; marked they shut the open doorway to the members; 2 a creature, 0 a figure of the scenery, as the pens'
+; gladiators) within FR_NEAR of the leader: the squares whose middle is under
 ; 16 pixels across and down from its feet (one, two or four; a creature on a square's middle only that one,
 ; which it marks itself), not the leader's, not one with 40h already, noted (FR_MOST at most). FORMATION_ROOM's
 ; equs, and FR_LEAD_GAP (DS less the segment of the leader's number, a word at FR_LEAD). All registers kept;
@@ -1803,7 +1846,7 @@ box_fit:
 ; creature); with none, the game's. CF set when the goal is then the one the member has already (the routine's
 ; "nothing new": the caller goes on past the goal's setting), so a member doesn't walk to and fro.
 FR_NEAR equ 8 * 16
-FR_MOST equ 24
+FR_MOST equ 16                          ; (24 until the doors were left out: their pieces took most of them)
 %macro SHARED_formation_marks 0
 ; FORMATION_IN, FORMATION_OUT's code: the game's "mov di,[bp+6]" made and the squares marked; at the loop's
 ; last "cmp si,4 / jge", once SI is 4 or more (the last thing done) the marks taken off and the way back moved
@@ -1825,6 +1868,7 @@ formation_mark:
         pushad
         push es
         push fs
+        push gs
         mov word [cs:fm_count], 0
         mov ax, ds
         sub ax, FR_LEAD_GAP
@@ -1840,6 +1884,9 @@ formation_mark:
         jz .out                         ; (no map)
         lfs bx, [FR_DRAW]
         mov [cs:fm_draw], bx
+        mov ax, ds
+        sub ax, FR_GOALS_GAP
+        mov gs, ax                      ; (the things' kinds, in the goals' segment)
         mov si, FR_THINGS + 4 * FR_STRIDE
         mov cx, FR_COUNT - 4
 .thing: mov bx, [si + 1]
@@ -1851,6 +1898,11 @@ formation_mark:
         add bx, [cs:fm_draw]
         test byte [fs:bx + 5], 4
         jz .next                        ; (a wall's or furniture's)
+        mov ax, FR_COUNT
+        sub ax, cx
+        imul bx, ax, 3
+        cmp byte [gs:bx + FR_KINDS], 1
+        je .next                        ; (an object: a door's leaf or post, a chest, a fire)
         mov ax, [si + FR_X]
         sub ax, [cs:fm_lx]
         jns .x
@@ -1878,7 +1930,8 @@ formation_mark:
         call .square
 .next:  add si, FR_STRIDE
         loop .thing
-.out:   pop fs
+.out:   pop gs
+        pop fs
         pop es
         popad
         ret

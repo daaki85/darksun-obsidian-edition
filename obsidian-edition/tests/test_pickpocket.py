@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import game, pickpocket, restrict, ring, tools
-from test_dicelog import CREATURES, DS, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES
+from test_dicelog import CREATURES, DS, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES, SHEETS
 from test_now import ThiefTests
 
 THINGS = (LOAD_SEG + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
@@ -85,6 +85,18 @@ class PickTests(unittest.TestCase):
         self.assertEqual(self.log.game.money(), money + 12)
         self.assertIsNotNone(again.key)
         self.assertTrue(again.lifted)
+
+    def test_thief_class_asleep(self):
+        """A human 4th level thief turned preserver can't pick a pocket until the preserver level passes 4th
+        (issue #568)."""
+        sheet = SHEETS
+        self.m[sheet + game.SHEET_RACE], self.m[sheet + game.SHEET_CLASSES] = game.HUMAN, game.PRESERVER
+        self.m[sheet + game.SHEET_LEVELS] = 4
+        result = self.attempt(1)
+        self.assertEqual(result.text, "Dag's thief skills sleep until the new class's level passes the thief's.")
+        self.assertEqual(self.guard_items(), [CLUB, SWORD, KEY, BOOTS])
+        self.m[sheet + game.SHEET_LEVELS] = 5
+        self.assertEqual(self.attempt(1).text, "Dag lifts Bag from Guard unnoticed.")
 
     def test_kurzaks_sword(self):
         """Kurzak's short sword lifted (whatever its weight): SWORD_XP to the thief, in the text

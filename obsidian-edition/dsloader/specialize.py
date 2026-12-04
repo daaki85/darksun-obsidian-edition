@@ -103,8 +103,13 @@ def skill(sheet: bytes, item_type: Optional[int]) -> int:
     """The character's skill with a weapon type, as DSCLOG's SPEC_OF_SHEET: a Justifier's (kits.py)
     expertise with its chosen weapon spec is specialization (every ranger's bow, not chosen,
     stays expertise)."""
-    level = _skill(sheet, item_type)
-    kind = spec_kind_of(item_type) if item_type is not None else None
+    return kind_skill(sheet, spec_kind_of(item_type) if item_type is not None else None)
+
+
+def kind_skill(sheet: bytes, kind: Optional[int]) -> int:
+    """skill's, by the weapon kind (its number in KINDS) rather than an item type: the same in both
+    games, where an item type is each game's own (the party card's lines: issue #567)."""
+    level = _skill(sheet, kind)
     chosen = kind is not None and kind + 1 in game.spec_kinds(sheet)
     return SPECIAL if level == EXPERT and chosen and justifier(sheet) else level
 
@@ -115,12 +120,11 @@ def justifier(sheet: bytes) -> bool:
     return bool(game.RULES_IN_FORCE & game.RULE_KITS) and kits.JUSTIFIER in kitpages.kit_ids(sheet)
 
 
-def _skill(sheet: bytes, item_type: Optional[int]) -> int:
+def _skill(sheet: bytes, kind: Optional[int]) -> int:
     from . import kitpages, kits
     chosen = game.spec_kinds(sheet)
     if not any(chosen):
         return NONE
-    kind = spec_kind_of(item_type) if item_type is not None else None
     bm = kitpages.kit_place_of(sheet, kits.BATTLE_MAGE)
     if game.RULES_IN_FORCE & game.RULE_KITS and bm is not None and sheet[game.SHEET_CLASSES + 1]:
         # (a Battle Mage who has changed class: its weapon spec the kit's alone, nothing while asleep)
