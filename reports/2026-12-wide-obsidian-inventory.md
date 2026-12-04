@@ -154,3 +154,18 @@ The earlier Ravager review capture used a stock-format save with the modded exec
 |---|---|---|---|
 | Shattered Lands | [Gerakis](../playtest/reviews/wide-screens/sl-inventory-divider-live.png) | [Details](../playtest/reviews/wide-screens/sl-inventory-stone-1080.png) | [Details](../playtest/reviews/wide-screens/sl-inventory-stone-1440.png) |
 | Wake of the Ravager | [Thy’rokh](../playtest/reviews/wide-screens/rav-inventory-divider-live.png) | [Details](../playtest/reviews/wide-screens/rav-inventory-stone-1080.png) | [Details](../playtest/reviews/wide-screens/rav-inventory-stone-1440.png) |
+
+### Sheet audit with the Loader attached
+
+The older headless screenshots started the modded executable by itself. The Loader supplies live weapon THAC0, adjusted saves and skills, and manages aging. The missing age and weapon scores in those pictures were a review setup error. For each sheet below, the reference is the actual native 320×200 page supplied to the wide compositor on the same run. The comparison checks age, the six conditional skill slots and the printed weapon hit scores. It also checks both sizes of the separate bite against the native roll. Ages below belong to these saves and runs.
+
+| Character | Age | Per-weapon THAC0 | Skills | Evidence |
+|---|---:|---|---|---|
+| Gerakis, SL | 30 | Sling 16, Long Sword 14, Gythka 12 | Gladiator | [Native](../playtest/reviews/wide-screens/sl-main-sheet-source.png) · [Wide](../playtest/reviews/wide-screens/sl-inventory-divider-live.png) |
+| Cilla, SL | 21 | Sling 14, Club 15, Long Sword 16 | PICK 70, LOCK 55, TRAP 45, SLNT 67, HIDE 50, CLMB 87 | [Native](../playtest/reviews/wide-screens/sl-thief-sheet-source.png) · [Wide](../playtest/reviews/wide-screens/sl-thief-sheet-live.png) |
+| Thy’rokh, Ravager | 6 | Chatchka 10, Gythka 8. The bite has no separate guest hit score. | Fighter / Druid | [Native](../playtest/reviews/wide-screens/rav-main-sheet-source.png) · [Wide](../playtest/reviews/wide-screens/rav-inventory-divider-live.png) |
+| Ar’Anda, Ravager | 21 | Sling 13, Dagger 17, +1 Longsword 14 | PICK 90, LOCK 74, TRAP 65, SLNT 85, HIDE 73, CLMB 94 | [Native](../playtest/reviews/wide-screens/rav-thief-sheet-source.png) · [Wide](../playtest/reviews/wide-screens/rav-thief-sheet-live.png) |
+
+Gerakis has STR 24 in both the stored sheet and the active creature record. All six attributes, AC, PSP, base THAC0, reaction, defense, the five saving throws, and the equipped weapon rows are present on these captures. The skill heading now checks all six native rows, so a ranger’s two lower rows can open the group. Thy’rokh’s bite displays its native 1D4+8 in both size columns, one APR, and a note explaining its THAC0. The renderer now reserves room for a fourth attack when three equipped weapons precede the bite.
+
+The live sheet still lacks the selected character’s class and kit text. The Loader knows the classes and kit features, including multiclass and dormant kits. Those strings need to reach the sheet. The live combat modifiers also retain the short REAC and DEF labels. A ranger-only sheet, a four-attack loadout, bare claws, an unarmed non-kreen and a character without PSP still need gameplay checks. The four captures above cover armed characters.
