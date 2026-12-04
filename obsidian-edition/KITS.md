@@ -96,7 +96,7 @@ armour.
 |---|---|---|
 | [Arena Champion](#arena-champion) | with a shield in a hand, +1 to hit and damage in melee and AC 1 better | −1 to hit in melee with no shield |
 | [Twin-blade](#twin-blade) | no penalty for two weapons in light armour | no shield; no two-handed weapon except the cahulaks |
-| [Brute](#brute) | +2 to hit and damage with a two-handed melee weapon | two-handed melee weapons only, but not the cahulaks |
+| [Brute](#brute) | +2 to hit and damage with a two-handed melee weapon | in melee two-handed weapons only, not the cahulaks; missile weapons, but no spec in them |
 
 #### Arena Champion
 
