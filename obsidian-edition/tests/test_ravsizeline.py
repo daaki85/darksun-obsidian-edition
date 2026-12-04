@@ -110,7 +110,7 @@ class SizeLineTests(unittest.TestCase):
         self.assertEqual(box("2D4", SHILLELAGH), "1D6+1/2D4")
 
     def test_patches(self):
-        """SIZE_PRE (site 250) and BOX_PICS (site 255, both its places) patched; site 249, SIZE_LINE's, free."""
+        """SIZE_PRE (site 250) and BOX_PICS (site 255, both its places) patched; site 249, once SIZE_LINE's, SELL_COUNT's now (test_ravsellcount)."""
         for name, offset, original, site in (("size_pre", 0x7B1B2, "ff7614", 250),
                                              ("box_picture_item", 0x9A6A4, "66260fbf470c", 255),
                                              ("box_picture_object", 0x9A6E6, "660fb746f0", 255)):
@@ -121,7 +121,7 @@ class SizeLineTests(unittest.TestCase):
             self.assertEqual(struct.unpack_from("<H", self.image, at)[0],
                              self.sym["box_pic_s" if site == 255 else name])  # (BOX_PICS: the tail's, its stub)
         self.assertNotIn("size_line", [p.name for p in ravager.PATCHES])
-        self.assertEqual(struct.unpack_from("<H", self.image, self.sym["site_table"] + 2 * 249)[0], self.sym["site_none"])
+        self.assertEqual(struct.unpack_from("<H", self.image, self.sym["site_table"] + 2 * 249)[0], self.sym["sell_count"])
 
     def box_pic(self, item_site, own, icon):
         """BOX_PICS at its item site (ITEM_SITE) or its object's: the item's own picture OWN (+0Ch), the

@@ -630,6 +630,25 @@ class PassTests(unittest.TestCase):
         self.assertEqual([data.spell_level(s) for s in (0, 11, 12, 27, 105, 111, 115, 126, 127, 0xEB)],
                          [1, 1, 2, 3, 9, 10, 1, 1, 2, 0])
 
+    def test_new_spells_level_and_defiler_scrolls(self):
+        """The mod's six new wizard spells (320-325, past the sequel's table) have their own levels, so the
+        production reader puts them in a defiler's scroll pool with New spells on, and only then (issue #566:
+        it read 0 for every spell past 234, and none of the six could drop)."""
+        g = FakeGuest()
+        ds = 0x4982
+        g.mem[ds * 16 + ravlog.SPELL_STARTS:ds * 16 + ravlog.SPELL_STARTS + 22] = bytes(
+            [0, 12, 25, 39, 56, 68, 81, 92, 102, 111, 115, 115, 127, 143, 165, 189, 208, 216, 231, 232, 233, 235])
+        data = ravlog.RavGameData(g, ds)
+        self.assertEqual({s: data.spell_level(s) for s in ravspells.SPELLS}, ravspells.LEVELS)
+        self.assertEqual(data.spell_level(326), 0)  # (Whirlwind's number past them: no wizard spell)
+        ravlog.apply_layout()
+        try:
+            on, off = defilerscrolls.spells(data.spell_level, True), defilerscrolls.spells(data.spell_level, False)
+        finally:
+            ravlog.restore_layout()
+        self.assertEqual(set(on) - set(off), set(ravspells.SPELLS))
+        self.assertTrue(set(ravspells.SPELLS).isdisjoint(off))
+
     def test_effect_caster_level(self):
         """The sequel's caster level routine (97DC5h): a wizard spell the preserver's level, a priest
         spell the best priest class's (a ranger's 7 less), a psionic power the psionicist's, a
@@ -641,6 +660,33 @@ class PassTests(unittest.TestCase):
         self.assertEqual(data.effect_caster_level(0, 126), 5)     # Shillelagh: the ranger's 12 less 7
         self.assertEqual(data.effect_caster_level(0, 0xEB), 5)    # a psionic power
         self.assertIsNone(data.effect_caster_level(0, 0x10D))
+
+    def test_ranger_caster_level_kits_and_cap(self):
+        """A ranger's caster level as DSCLOG2's KIT_RANGER_CAST has it (#525): with the kits a Seeker 5 less, a
+        Justifier 9 less, else 7; with the XP cap (RULE_LEVEL_10) no more than 9 (a Seeker 11, a Justifier 7)."""
+        from dsloader import kits
+        both = game.RULE_KITS | game.RULE_LEVEL_10
+        for level, kit, rules, want in ((12, 0, both, 5), (12, kits.SEEKER, both, 7), (12, kits.JUSTIFIER, both, 3),
+                                        (18, 0, both, 9), (18, 0, 0, 11), (12, kits.SEEKER, 0, 5),
+                                        (22, kits.SEEKER, both, 11), (20, kits.JUSTIFIER, both, 7)):
+            data = ravlog.RavGameData(FakeGuest(), 0x4982, rules=rules)
+            data.class_level = lambda creature, cls, level=level: level if cls == 15 else 0
+            data.kit_ids = lambda creature, kit=kit: [kit] if kit else []
+            self.assertEqual(data.effect_caster_level(0, 126), want, (level, kit, rules))
+
+    def test_chitinward_is_armour_in_both_games(self):
+        """The Chitinward's three pieces count as armour for a gladiator's armour optimisation in both games,
+        its arm piece too (DSCLOG's ARMOUR_WORN, and DSCLOG2's since #528: KREEN_DX before ARMOUR_TYPE)."""
+        from dsloader import restrict
+        def typ(worn):
+            t = bytearray(game.ITEM_TYPE_SIZE)
+            t[8], t[9], t[0x0F] = 0x40, worn, 0x80
+            t[restrict.TYPE_CLASSES:restrict.TYPE_CLASSES + 2] = restrict.KREEN_CLASSES
+            return bytes(t)
+        pieces = [typ(w) for w in (1, restrict.BRACERS_SLOT, 10)]  # (the chest, the arms, the legs)
+        self.assertTrue(all(restrict.is_chitin(p) for p in pieces))
+        for data in (game.GameData(FakeGuest(), 0x4982), ravlog.RavGameData(FakeGuest(), 0x4982)):
+            self.assertTrue(all(data.armour_piece(p) for p in pieces), type(data).__name__)
 
     def test_helm_counts_with_the_rule(self):
         """A worn Helm of type 55 counts AC 1 with RULE_HELMS (its type reads 0); a hat of the same
@@ -895,6 +941,21 @@ class PowerNameTests(unittest.TestCase):
             self.assertEqual(gd.spell_name(305), "Paralysing attack")
             self.assertEqual(gd.spell_name(306), "special attack 306")
 
+    def test_power_past_255_keeps_its_dice(self):
+        """Issue #550: the damage dice come from the sequel's own record (its powers go past 255), so power 278,
+        6d6 fire, is "Fire attack (6d6 fire)" as SL's record 181 is, not "special attack 278"."""
+        from unittest import mock
+        gd = ravlog.RavGameData.__new__(ravlog.RavGameData)
+        rec = bytearray(game.SPELL_SIZE)
+        rec[0x1D], rec[0x1E] = 6 << 3, 6  # six dice, of six sides, none more by level
+        struct.pack_into("<H", rec, 0x1A, 0x0002)  # fire
+        with mock.patch.object(ravlog.RavGameData, "spell_names", [""] * 278 + ["Mons278"]), \
+                mock.patch.object(ravlog.RavGameData, "spell_record", lambda self, s: bytes(rec) if s == 278 else b""), \
+                mock.patch.object(ravlog.RavGameData, "power_effect", lambda self, s: 0):
+            rule = gd.spell_damage(278)
+            self.assertEqual((rule.base_dice, rule.sides), (6, 6))
+            self.assertEqual(gd.spell_name(278), "Fire attack (6d6 fire)")
+
 
 class LayoutHolderTests(unittest.TestCase):
     """apply_layout rebinds the sequel's values in its declared holders only (ravlog._layout_holders: the
@@ -946,6 +1007,14 @@ class PassStepTests(unittest.TestCase):
             self.assertNotIn(dicelog.EFFECTS, phases[check:])  # (effects before the loading check)
             self.assertFalse({dicelog.LOADED, dicelog.AFTER_CHECK} & set(phases[:check]))
             self.assertEqual(steps[-1].name, "flush")
+
+    def test_dressed_as_a_game_begins(self):
+        # (both games dress the party on every pass, a game just loaded or begun too: SL's waited
+        #  LOAD_SETTLE (LOADED), and the new game's opening, drawn once behind its messages, showed
+        #  Gerakis stock at the gate till "Step forward", in DOSBox and on Dark Sun Recompiled alike)
+        for steps in (dicelog.DiceLog.PASS, ravlog.RavDiceLog.PASS):
+            dress = next(s for s in steps if s.name == "dress")
+            self.assertEqual(dress.phase, dicelog.EACH)
 
 if __name__ == "__main__":
     unittest.main()

@@ -47,6 +47,8 @@ CD_DRIVE = "f"  # (the game finds its CD through MSCDEX, whatever the letter: D:
 # folder, as for Shattered Lands, where GAMEEND.COM and the helper look)
 
 _SL = {p.name: p for p in gamepatch.PATCHES}
+AC_LIMIT_WOTR = ("f646f901742e6a68ff76069a5200080683c4048bd03d05007e0d05fbffbb030099f7fb8bd0eb0233d2b805002b"
+                 "c28946fc8976fe")  # (gamepatch.AC_LIMIT_SL's twin)
 
 
 def _sl(name: str, at: int) -> Patch:
@@ -444,6 +446,9 @@ PATCHES: Tuple[Patch, ...] = (
     _sl("thief_slots", 0x49C90),    # thief skills' equipment penalty for anything in the hands
     _sl("dam_half", 0x7B1E8),       # a slowed character's DAM line on the inventory
     _sl("page_free", 0x28412),      # the view's second page freed unset: "Null pointer assignment"
+    # the effects' AC limit read unset without its effect (SL's ac_limit_unset): the sequel's at 85BE6h, its
+    # effect bit 1, its effect 68h, its own far call and SI for DI, so its own bytes, made as SL's
+    Patch("ac_limit_unset", 0x85BE6, bytes.fromhex(AC_LIMIT_WOTR), gamepatch.ac_limit_fixed(bytes.fromhex(AC_LIMIT_WOTR))),
     # The saving throw's last compare unsigned, so "can't save" (-100) saved (SL's save_signed): the
     # sequel's at 66EA6h is "cmp al,[bp-1] / jb fail / jmp saved", its branch the other way from
     # SL's, so its own bytes: jb made jl. (Seen at work: logs/2026-11-19-ravager-cant-save.md.)
@@ -616,6 +621,18 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("price_afford", 0x9036C, bytes.fromhex("66260fb74706"), _site(55, 6)),
     Patch("price_buy", 0x90AA7, bytes.fromhex("66260fb74706"), _site(55, 6)),
     Patch("sell_price", 0x90F4D, bytes.fromhex("66260fb74706"), _site(56, 6)),
+    # ... and SELL_COUNT where it reads the count of the item sold (90F83h: "mov ax,[es:bx+2]", SL's 83CE8h):
+    # a stack's offer its total (it showed the price of one, and paid for all)
+    Patch("sell_count", 0x90F83, bytes.fromhex("268b4702"), _site(249, 4)),
+    # ... and the price under an item in the list: a stack's price times its count was worked out in a word
+    # ("push ax / mov ax,cx / pop dx / imul dx / mov cx,ax", 90E84h) before the markup (914A5h, a dword), so
+    # a stack worth more than 65,535 showed what was left of it, and the markup was added once to the whole
+    # stack where the purchase (90AA7h on) marks up one item and pays it times the count. Now the list
+    # always takes the single item's way (the jz at 90E5Eh a jmp: one item marked up), and DSCLOG2's
+    # PRICE_LINE (site 151) multiplies the markup's DX:AX by a stack's count as the purchase does and writes
+    # it as "<number>$", then a jump past the sprintf ("%u$", AX alone)
+    Patch("stack_price_unit", 0x90E5E, bytes.fromhex("742c"), bytes.fromhex("eb2c")),
+    Patch("stack_price_line", 0x90E9A, bytes.fromhex("8bc8501e68"), _site(151, 3) + bytes.fromhex("eb0f")),
     Patch("sell_keep", 0x91043, bytes.fromhex("ff36321a"), _site(57, 4)),
     # The game's message box (560h:2Ah: a scroll's YOU LEARN THE SPELL, a shop's I COULDN'T SELL THAT and
     # the rest) seen (a fix of the sequel's, whatever the rules: it was never drawn, and its wait was over at
@@ -730,7 +747,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("kreen_race", 0x77569, bytes.fromhex("26807f1208756d"), _site(126, 7)),
     # "add sp,8" after each call of the map's walls and things (21BA:000E, Shattered Lands' 1DBD:0002): the
     # part just drawn put through the hour's colours (DSCLOG2's NIGHT_SITE, DSCLOG's NIGHT_PASS; nighttint.py)
-    *(Patch(f"night_pass_{n}", at, bytes.fromhex("83c408"), _site(127, 3))
+    *(Patch(f"night_pass_{n}", at, bytes.fromhex("83c408"), _site(128, 3))
       for n, at in enumerate((0x2194F, 0x28346, 0x286D6, 0x2BC97, 0x2BD25, 0x2BDD8))),
     Patch("thief_skill_armour", 0x8C7C5, bytes.fromhex("8bc65f"), _site(20, 3)),
     # ... whose "jmp 875C7h" (874C3h in the image) to that "pop di" landed on the site number 14h, so
@@ -933,6 +950,7 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("pp_text_info", 0x97702, bytes.fromhex("1e68082d"), _site(184, 4)),
     Patch("pp_info", 0x97716, bytes.fromhex("a1779d"), _site(185, 3)),
     Patch("pp_hand", 0x630F8, bytes.fromhex("8b7606"), _site(186, 3)),
+    Patch("pp_pointer", 0x20586, bytes.fromhex("bea34a"), _site(127, 3)),
     # ... and a Spellarcher's arrows buttons beside it (SL's PP_EXTRAS: spellarrows.py), in those same sites,
     # with DSCLOG2's site 240 where the USE screen, closing (9654Dh, SL's 884B3h), lets go of Turn Undead's
     # icon, "cmp dword [2B9Ah],0": the arrows buttons' icons let go of too
@@ -1707,6 +1725,7 @@ KIT_PAGES = "kit_pages"  # (resources_fixed's name for the kit pages, a SKIP's t
 ROLL_BUTTONS = "roll_buttons"  # (... for STORE and RECALL on the creation screen: rollstore.rav_chunks)
 WEAPON_WINDOW = "weapon_window"  # (... for the weapon window: weaponpages.rav_chunks)
 PICK_BUTTON_ICON = "pick_icon"  # (... for the Pick Pockets button's purse: icons.rav_pick_icon)
+PICK_POINTER = "pick_pointer"  # (... for the pointer while a pick is armed: icons.pick_pointer)
 INVENTORY_ART = "inventory_art"  # (... for the class pictures on the inventory: inventoryart.rav_chunks)
 
 
@@ -1735,6 +1754,10 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     def pick_icon(chunks):  # (a thief's purse, made from the earth Turn Undead's icon)
         earth = wotrart.decode_plnr(chunks[("ICON", icons.TURN_EARTH_ICON)])
         return {("ICON", icons.PICK_ICON): art.plnr_frames([icons.rav_pick_icon(earth)])}
+
+    def pick_pointer(chunks):  # (the boxed face with a purse in its window, from the face the copy shows)
+        look = icons.decode(chunks[("ICON", icons.RAV_LOOK_POINTER)])
+        return {("ICON", icons.RAV_PICK_POINTER): icons.encode(icons.pick_pointer(look, icons.RAV_PURSE_POINTER_COLOURS))}
 
     def portraits(chunks):
         source = game_dir and find_file(game_dir, SCRIPT_FILE)
@@ -1774,6 +1797,9 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # (the save and load window's PAGE 1 to PAGE 4 and QUICK, after ravui: made from the EXIT the copy shows;
         # DSCLOG2's PAGE_KEY, site 238, takes their clicks; none: PgUp and PgDn alone turn the pages)
         (savepages.SKIP, savepages.rav_chunks, plain),
+        # (the pointer while a pick is armed, after ravui: from the boxed face the copy shows; DSCLOG2's PP_POINTER,
+        # site 127, shows it; none: the face, as before)
+        (PICK_POINTER, pick_pointer, plain),
     )
     for name, make, errors in makers:
         if name in skip:
@@ -2503,8 +2529,8 @@ def sheet_files(game_dir: str) -> List[str]:
 def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
     """GAME_DIR's files with sheets of the other size made SIZE (the Loader's 48h; GAME_SHEET_SIZE: the
     game's), each copied first as it was (its name + BACKUP's suffix, an older copy replaced). The
-    names of the files changed."""
-    import shutil
+    copy is written whole or not at all (gff.write_atomic) before the file is touched: a full disk
+    leaves both the file and an older copy as they were. The names of the files changed."""
     from . import icons
     done = []
     for path in sheet_files(game_dir):
@@ -2516,19 +2542,29 @@ def widen_files(game_dir: str, size: int = SHEET_SIZE) -> List[str]:
             continue  # (not a GFF file the game wrote: left alone)
         if not new:
             continue
-        shutil.copyfile(path, path + BACKUP[size])
+        gff.write_atomic(path + BACKUP[size], data)
         gff.write_atomic(path, icons.with_chunks(data, new))
         done.append(os.path.basename(path))
     return done
 
 
-def read_added(dos_dir: str) -> gff.Chunks:
-    """The party transfer's objects kept in DOS_DIR (ravitems.ADDED_FILE), {} if none."""
+def read_added(dos_dir: str, strict: bool = False) -> gff.Chunks:
+    """The party transfer's objects kept in DOS_DIR (ravitems.ADDED_FILE), {} if there is no such
+    file. One that can't be read or isn't whole is {} too for a start (the items arrive as money bags,
+    and the next transfer is stopped) but STRICT (a transfer, which writes the file again: what it
+    holds from earlier transfers must not be lost) raises GffError, with the file's path."""
     from . import ravitems
+    path = os.path.join(dos_dir, ravitems.ADDED_FILE)
     try:
-        with open(os.path.join(dos_dir, ravitems.ADDED_FILE), "rb") as f:
+        with open(path, "rb") as f:
             return gff.read_gff(f.read())
-    except (OSError, gff.GffError, struct.error):
+    except FileNotFoundError:
+        return {}
+    except (OSError, gff.GffError, struct.error) as e:
+        if strict:
+            raise gff.GffError(f"{path} holds the items of earlier party transfers and couldn't be read ({e}): "
+                               "nothing was changed. Close anything that has it open, or put back a good copy "
+                               "of it (from the old Loader folder after an update), and try again") from e
         return {}
 
 

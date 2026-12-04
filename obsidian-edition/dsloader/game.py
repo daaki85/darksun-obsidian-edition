@@ -1128,7 +1128,7 @@ class LevelHp(NamedTuple):
 
 
 class SpellDamage(NamedTuple):
-    """A spell's damage, from its record (+0Ch..+0Eh): base dice, then per step some dice and a
+    """A spell's damage, from its whole record (+1Ch..+1Eh): base dice, then per step some dice and a
     flat bonus; steps = (caster level, at most 10, + adjust) // per_levels, at least 1."""
     base_dice: int
     step_dice: int
@@ -1536,7 +1536,7 @@ class GameData:
             at = due.get((effect.owner, rec[7]))
             charges = rec[8] or None
             spell, = struct.unpack_from("<h", rec, 4)
-            spell_rec = self.spell_record(spell) if 0 < spell < 256 else b""
+            spell_rec = self.spell_record(spell) if spell > 0 else b""  # (its range: the sequel's goes past 255)
             if (len(spell_rec) >= SPELL_SIZE and not PERMANENT < struct.unpack_from("<h", spell_rec, 7)[0] < 0
                     and at is None):
                 # neither a spell lasting a number of uses nor timed: a permanent effect, or an
@@ -1631,7 +1631,10 @@ class GameData:
 
     def image_chance(self, combatant: int) -> int:
         """The chance (percent) of an image of COMBATANT's Mirror Images taking a blow or a foe's
-        spell: 75, or 50 for one of Reflected Image (DSCLOG's IMAGE_CHANCE)."""
+        spell: 75, or 50 for one of Reflected Image with the new spells on (DSCLOG's IMAGE_CHANCE: the
+        rule turned off, the helpers' 75 for every image, #547)."""
+        if not self.rules & RULE_NEW_SPELLS:
+            return IMAGE_CHANCE
         count = self._word(EFFECT_COUNT)
         if 0 < count <= 400:
             data = self.guest.read((self.load_seg + EFFECTS_SEG) * 16 + EFFECTS_OFF, count * 10)
@@ -1840,12 +1843,12 @@ class GameData:
         return len(rec) >= SPELL_SIZE and bool(struct.unpack_from("<H", rec, 0x11)[0] & 0x8000)
 
     def spell_damage(self, spell: int) -> Optional[SpellDamage]:
-        if not 0 <= spell < 256:
-            return None
-        rec = self.guest.read((self.load_seg + SPELLS_SEG) * 16 + SPELLS_OFF + spell * SPELL_SIZE, SPELL_SIZE)
+        """The damage dice of SPELL's whole record (+1Ch to +1Eh), from spell_record: so the sequel's
+        powers past 255 (its own spell_record's range) have theirs too (issue #550)."""
+        rec = self.spell_record(spell)
         if len(rec) < SPELL_SIZE:
             return None
-        b0, b1, b2 = rec[0x0C], rec[0x0D], rec[0x0E]
+        b0, b1, b2 = rec[0x1C], rec[0x1D], rec[0x1E]
         adjust = (b2 >> 4) - 16 if b2 & 0x80 else b2 >> 4
         return SpellDamage(b1 >> 3, b0 >> 5, b0 & 0x1F, (b1 & 7) or 1, adjust, b2 & 0x0F)
 
@@ -2090,6 +2093,17 @@ class GameData:
         if len(sheet) < SHEET_SIZE:
             return 0
         return next((sheet[SHEET_LEVELS + n] for n in range(3) if sheet[SHEET_CLASSES + n] == cls), 0)
+
+    def class_awake(self, creature: int, classes) -> bool:
+        """Whether the creature has one of CLASSES (game class numbers) whose abilities it has now: a human's
+        earlier class sleeps until the new class's level passes its own (specialize.active_classes, the
+        weapon specs' rule; the player guide's dual-classing). The Loader's own uses of a thief's or a
+        ranger's skills (stealth in a fight, picking pockets) wait for it: issue #568."""
+        from . import specialize
+        sheet = self.sheet(creature)
+        if len(sheet) < SHEET_SIZE:
+            return False
+        return any(c in classes for c, _ in specialize.active_classes(sheet))
 
     def effect_caster_level(self, creature: int, spell: int) -> Optional[int]:
         """The level a spell effect counts as having been cast at, as Dispel Magic weighs it (the
@@ -2436,6 +2450,15 @@ class GameData:
                 out[effect_id] = ac(level)
         return out
 
+    def save_gear(self, creature: int) -> List[Tuple[int, str]]:
+        """What worn gear adds to every save whatever the spell (saves_now): rings and a cloak of
+        protection (protection), and the Veiled Robe's +1 (not the Ashen Robe's: against spells only)."""
+        protection = self.protection(creature)
+        from . import robes
+        if robes.worn_plus(self._worn(creature)) >= robes.VEILED_PLUS:
+            protection = protection + [(1, "Veiled Robe")]
+        return protection
+
     def saves_now(self, creature: int) -> List[SaveNow]:
         """The five saves as the d20 roll needed now: the sheet's number less the modifiers the
         game's saving throw adds whatever the spell (rings, Blessed, Prayer, Barkskin, Spirit
@@ -2447,10 +2470,7 @@ class GameData:
         mine = self._mine(creature, self.effects())
         ids = {e.id for e in mine}
         prayer = self._prayer(creature, mine)
-        protection = self.protection(creature)
-        from . import robes
-        if robes.worn_plus(self._worn(creature)) >= robes.VEILED_PLUS:  # (the Ashen Robe's: against spells)
-            protection = protection + [(1, "Veiled Robe")]
+        protection = self.save_gear(creature)
         con = rec[CREATURE_ABILITIES + 2]
         out = []
         for save in range(1, 6):
@@ -2631,11 +2651,16 @@ class GameData:
         return (f"{hand} at DEX {dex}" if head else f"two weapons, {hand} at DEX {dex}",
                 min(0, base + self.dex_initiative(dex)))
 
-    def armour_worn(self, creature: int) -> bool:
-        """Armour worn (DSCLOG's ARMOUR_WORN), a helm too: an armour piece (not a shield, nor
-        bracers or a robe) on the arms, legs, head or chest."""
+    def armour_piece(self, typ: bytes) -> bool:
+        """An item type ARMOUR_WORN counts: restrict.is_armour's, and the Chitinward's three pieces
+        (DSCLOG's BRACERS_AX tells the bracers and robes by their types alone, #528)."""
         from . import restrict
-        return any(item[ITEM_SLOT] in ARMOUR_SLOTS and len(typ) > 0x0F and restrict.is_armour(typ)
+        return len(typ) > 0x0F and (restrict.is_armour(typ) or restrict.is_chitin(typ))
+
+    def armour_worn(self, creature: int) -> bool:
+        """Armour worn (DSCLOG's ARMOUR_WORN), a helm too: an armour piece (armour_piece: not a
+        shield, nor bracers or a robe) on the arms, legs, head or chest."""
+        return any(item[ITEM_SLOT] in ARMOUR_SLOTS and self.armour_piece(typ)
                    for _, item, typ in self._worn(creature))
 
     def armour_ready(self, creature: int) -> bool:
@@ -2648,10 +2673,9 @@ class GameData:
         easy, 2026-11-25)."""
         if self.armour_worn(creature):
             return True
-        from . import restrict
         gear = list(self._worn(creature)) if creature >= PARTY_SIZE else []
         return bool(gear) and all(item[ITEM_SLOT] >= len(EQUIP_SLOTS) for _, item, _ in gear) \
-            and any(len(typ) > 0x0F and restrict.is_armour(typ) for _, _, typ in gear)
+            and any(self.armour_piece(typ) for _, _, typ in gear)
 
     def heavy_armour_worn(self, creature: int) -> bool:
         """Armour worn that isn't light (not leather, and of a material: DSCLOG's HEAVY_WORN),
@@ -2714,7 +2738,8 @@ class GameData:
         if len(typ) < ITEM_TYPE_SIZE:
             return None
         plus = struct.unpack("b", rec[ITEM_PLUS:ITEM_PLUS + 1])[0]
-        power = struct.unpack("b", rec[ITEM_POWER:ITEM_POWER + 1])[0]
+        # (SL's byte read signed, as the game's acid check does, 7AC41h; the sequel's word, 7D0A3h, #526)
+        power = struct.unpack("b", rec[ITEM_POWER:ITEM_POWER + 1])[0] if POWER_BYTES == 1 else item_power(rec)
         material = typ[0x08] & 0x0F
         if typ[0x08] & NO_MATERIAL_BIT and not material:
             material = 6
@@ -2802,7 +2827,7 @@ class GameData:
         "specialized", "mastery", "grand mastery", "expertise", or "not yet" for a dual-classed
         warrior whose warrior class isn't back yet; then a ranger's bow, chosen or not (DSCLOG's
         EF_LINES_OF)."""
-        from . import specialize, weaponchoice
+        from . import specialize
         sheet = self.sheet(creature)
         if len(sheet) < SHEET_SIZE:
             return []
@@ -2810,11 +2835,11 @@ class GameData:
         out = []
         for k in spec_kinds(sheet):
             if 0 < k <= len(specialize.KINDS):
-                skill = specialize.skill(sheet, weaponchoice.PLAIN[k - 1][0])
+                skill = specialize.kind_skill(sheet, k - 1)  # (by kind: each game's item types differ, #567)
                 out.append((specialize.KINDS[k - 1], names.get(skill, "")))
         bow = specialize.KINDS.index("bow")
         if bow + 1 not in spec_kinds(sheet):
-            skill = specialize.skill(sheet, weaponchoice.PLAIN[bow][0])
+            skill = specialize.kind_skill(sheet, bow)
             if skill not in (specialize.NONE, specialize.PLAIN):  # (a ranger's expertise)
                 out.append(("bow", names.get(skill, "")))
         return out

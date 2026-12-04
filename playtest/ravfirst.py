@@ -8,35 +8,15 @@ first spells' and powers' counts (the running sequel, $WORK/rav.pid; read only).
                                     cr_picked, cr_filled, psi_asks, psi_filled, psi_kept), its psi_due and cr_cap,
                                     the game's spells and powers it took back (cr_defs, cr_due, psi_defs)
 Run from playtest/."""
-import argparse, os, struct, subprocess, sys, tempfile
+import argparse, os, struct, sys
+from buildcheck_syms import rav_helper
 PT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(PT, '..', 'obsidian-edition'))
 from dsloader.__main__ import connect
 from dsloader import game, ravager, ravlog
 WORK = os.environ.get('PLAYTEST_WORK', '/tmp/playtest')
-DOS = os.path.join(PT, '..', 'obsidian-edition', 'dos')
 g = connect(argparse.Namespace(pid=int(open(os.path.join(WORK, 'rav.pid')).read()), host_base=None))
 args = sys.argv[1:]
-
-
-def helper():
-    """(the helper's base address, its symbols): the INT F5h vector's segment (DSCLOG2's SITE), as ravkits.py."""
-    seg = struct.unpack('<H', g.read(0xF5 * 4 + 2, 2))[0]
-    with tempfile.TemporaryDirectory() as t:
-        src, mp = os.path.join(t, 'm.asm'), os.path.join(t, 'm.map')
-        with open(src, 'w') as f:
-            f.write(f"[map symbols {mp}]\n" + open(os.path.join(DOS, 'dsclog2.asm')).read())
-        subprocess.run(['nasm', '-f', 'bin', '-I', DOS + '/', '-o', os.path.join(t, 'm.exe'), src], check=True)
-        listing = open(mp).read()
-    sym = {}
-    for line in listing.split('Section image')[1].split('---- Section')[0].splitlines():
-        p = line.split()
-        if len(p) == 3:
-            try:
-                sym[p[2]] = int(p[1], 16)
-            except ValueError:
-                pass
-    return seg * 16, sym
 
 
 ds = game.find_data_segment(g)
@@ -58,7 +38,7 @@ for m in [int(a) for a in args] or range(4):
     print(f"  wizard spells ({len(known)}):", '; '.join(f"L{lv} " + ', '.join(v) for lv, v in sorted(by.items())))
     print(f"  powers ({sum(1 for b in pw if b >> 1)}), disciplines {disc & 7:03b}:",
           ', '.join(f"{names[0xEB + p]}" + (f" ({pw[p] >> 1})" if pw[p] >> 1 != 1 else '') for p in range(34) if pw[p] >> 1))
-at, sym = helper()
+at, sym = rav_helper(g)
 words = ('cr_members', 'cr_windows', 'cr_picked', 'cr_filled', 'psi_asks', 'psi_filled', 'psi_kept')
 print('DSCLOG2:', ' '.join(f"{w}={struct.unpack('<H', g.read(at + sym[w], 2))[0]}" for w in words),
       f"psi_due={g.read(at + sym['psi_due'], 1)[0]} cr_cap={g.read(at + sym['cr_cap'], 1)[0]}")

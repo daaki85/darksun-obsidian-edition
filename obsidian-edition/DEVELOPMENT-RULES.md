@@ -2218,6 +2218,27 @@ for a stack) gives 60% of it (`SELL_PERCENT`; times 60 into DX:AX, divided by
 the best discount (40% off) rounds down the same way, so nothing bought sells
 for more than it cost, and at CHA 25 the two are equal.
 
+A stack (a type whose `+0Fh` has 2: arrows and the like, the count at the item's `+2`): the shop's offer
+("I'll give you %u$", DS:2F1Ah) showed SI, the price of one, while TAKE IT paid SI times the count
+(`[BP-2]`, 83D72h). `SELL_COUNT` (an `INT 98h` site, 83CE8h's `mov ax,es:[bx+2]`) makes SI the total and
+the count 1 for a stack of more than one whose total fits a word (a bigger one, none in the game, is left
+as it was: paid in full). The sequel's `SELL_COUNT` (DSCLOG2's site 249, 90F83h) does the same with its
+dword price at `[BP-6]` (its offer is `%lu`). Buying a stack, Shattered Lands worked out the price times
+the count in a word (`mov ax,cx / imul bx / movzx eax,ax`, 838ACh for the test against the money and
+838C1h for the charge): those are now `mul bx / push dx / push ax / pop eax` (`stack_cost_test`,
+`stack_cost_charge`). The price under the item was the same word (`imul dx` at 83C0Fh, then sprintf's
+`%d$`, DS:2EF8h): now `mul cx` (one item `mov ax,cx / xor dx,dx`, the list's jz at 83BE5h sent there:
+`stack_price_one`) and `PRICE_LINE` (83C13h, `stack_price_line`), which writes DX:AX as "<number>$" in
+the game's buffer at `[BP-56h]` and jumps past the sprintf (its far call left in place, for the
+overlay's fix-ups). The sequel charged in 32 bits but showed the price the same way (`imul dx` at
+90E84h, before the shopkeeper's markup, whose dword result's AX alone went to `%u$`): its
+the markup was added once to the whole stack, where the purchase marks up one item and pays it times
+the count (90AB5h, 90B20h on). Its list now always marks up one item (`stack_price_unit`, the jz at
+90E5Eh a jmp), and its `PRICE_LINE` (site 151, 90E9Ah, `shelf_price`) multiplies the markup's DX:AX by
+a stack's count as the purchase does and writes it as SL's does: the list shows what is charged. All
+found by Codex's reviews of the pull request.
+Played: [the log](../playtest/logs/2026-12-02-shop-stack-price.md).
+
 ## Buying back magical items
 
 ([In the features page](FEATURES.md#buying-back-magical-items).)
