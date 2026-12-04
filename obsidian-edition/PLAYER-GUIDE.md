@@ -161,6 +161,30 @@ What the scores do:
 
 ### Races
 
+*Human.* The most common people of Athas, in every city, village and tribe. The only race that
+changes class: one calling at a time, and a new one when its scores allow.
+
+*Dwarf.* Short, broad and tireless, each devoted to a task of its own, its focus, until it is
+done. Hardy, and hard to poison or to bend with magic.
+
+*Elf.* Tall, lean runners of the deserts and steppes, traders and raiders who trust few outside
+their tribe. Quick, but frailer than most.
+
+*Half-elf.* Children of two peoples, at home with neither, and self-reliant for it: the only
+race but humans that may follow every calling.
+
+*Half-giant.* Huge and enormously strong, bred by the sorcerer-kings as soldiers and labourers;
+slow of wit and of hand, and quick to take on the ways of those around them.
+
+*Halfling.* Small, quick and fierce folk of the jungles beyond the Ringing Mountains, wise in
+their own way and wary of outsiders.
+
+*Mul.* The offspring of a human and a dwarf, bred in the slave pits for the arena and for heavy
+labour: strong, hardy and tireless.
+
+*Thri-kreen.* Insect hunters of the wastes, who fight with four claws and a bite in place of
+weapons and wear no armour, their own hard shell their guard.
+
 | Race | STR | DEX | CON | INT | WIS | CHA | Notes |
 |---|---|---|---|---|---|---|---|
 | Human | | | | | | | one class at a time, but can change class |
@@ -703,6 +727,21 @@ psionicist, ranger or thief. A human who becomes a preserver chooses its first t
 armour, knowing every spell of its spheres from the start, with bonus slots
 for WIS. Its element decides its weapons, so choose with them in mind: earth
 has the most, air and fire the fewest.
+
+**Spheres.** Every priest (a cleric, a druid, a ranger) serves one element, its sphere, chosen
+on the creation screen.
+
+*Air.* The wind and the open sky: storms of dust and of insects, missiles turned aside, blades
+of wind, and the air's elementals.
+
+*Earth.* The ground and the stone beneath it: magical stones, quicksand and walls of thorns,
+skin as hard as iron, and the earth's elementals.
+
+*Fire.* The sun and the flame: blades, walls and seeds of fire, strikes of flame from the sky,
+the sun's stroke, and fire's elementals.
+
+*Water.* The rarest thing on Athas: water drawn out of a foe's body or given back as life, and
+water's elementals.
 
 **What the mod changes.**
 
@@ -2001,6 +2040,15 @@ paid for at an inn, which is the same 8-hour rest; there is no camping anywhere 
 A power costs PSP to use, and one kept up costs more at the start of each
 round; when the PSP run short, it drops. Against a psionic attack, a character
 raises the best defence mode it knows and can pay for, by itself.
+
+*Psychokinesis.* Mind over matter: force thrown at a foe, things hurled or torn apart, a body
+held still, a barrier against blows.
+
+*Psychometabolism.* Mind over body: the psionicist's own flesh made armour or a weapon, its
+strength and speed raised, wounds and disease healed, life drawn from others or lent to them.
+
+*Telepathy.* Mind against mind: foes dominated or struck by psychic attacks, the mind's own
+defences against them, and the psionicist hidden from sight.
 
 | Power | Discipline | PSP to use | Each round kept up |
 |---|---|---|---|

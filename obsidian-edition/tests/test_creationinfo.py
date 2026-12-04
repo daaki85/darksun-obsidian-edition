@@ -49,23 +49,42 @@ class CreationInfo(unittest.TestCase):
         extra = dict(creationinfo.spheres_and_disciplines())
         with open(os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
             guide = creationinfo.plain(f.read())
-        for g in (1, 2):
-            for n, sphere in enumerate(game.SPHERE_NAMES, 1):
-                e = extra["sphere %d %d" % (g, n)]
-                self.assertEqual(e["title"], "Sphere of " + sphere)
-                self.assertIn(e["wield"], guide)
-        # each game's own spells: the sequel's 7th level is its alone
-        self.assertNotIn("7th", extra["sphere 1 3"]["spells"])
-        self.assertIn("7th: Conjure Greater Fire Elemental", extra["sphere 2 3"]["spells"])
-        self.assertIn("2nd: Flame Blade", extra["sphere 1 3"]["spells"])
+        for n, sphere in enumerate(game.SPHERE_NAMES, 1):
+            e = extra["sphere %d" % n]
+            self.assertEqual(e["title"], "Sphere of " + sphere)
+            self.assertIn(e["text"], guide)
+            self.assertIn(e["wield"], guide)
+        self.assertEqual(extra["sphere 3"]["wield"], "obsidian")
         for n, name in enumerate(creationinfo.DISCIPLINES, 1):
             e = extra["discipline %d" % n]
             self.assertEqual(e["title"], name.capitalize())
-            self.assertIn(e["text"], guide.replace(" (features)", ""))  # (the link to FEATURES.md left out)
-        self.assertIn("Detonate (18)", extra["discipline 1"]["powers"])
-        self.assertIn("Thought Shield (1)", extra["discipline 3"]["powers"])
-        self.assertNotIn("Detonate", extra["discipline 2"]["powers"])
-        self.assertIn("sphere 2 4\n", creationinfo.index())
+            self.assertIn(e["text"], guide)
+            self.assertTrue(e["about"].startswith("Every character but a psionicist has one discipline"))
+            self.assertNotIn("PSP", e["text"] + e["about"])  # (a description, not the powers)
+
+    def test_races(self):
+        races = dict(creationinfo.races())
+        self.assertEqual(sorted(races), ["race %d" % n for n in sorted(game.RACE_NAMES)])
+        self.assertEqual(races["race 5"]["title"], "Half-giant")
+        self.assertEqual(races["race 5"]["scores"], "STR +4, DEX -5, CON +2, INT -5, WIS -3, CHA -3")
+        self.assertEqual(races["race 2"]["classes"], "Cleric, Fighter, Gladiator, Psionicist, Thief")
+        self.assertTrue(races["race 1"]["classes"].endswith("(every one)"))
+        self.assertNotIn("](", races["race 6"]["notes"])
+
+    def test_sphere_limits_whom_it_binds(self):
+        text = creationinfo.index()
+        records = {r.split("\n")[0]: r for r in text[len("DSC1\n"):].split("end\n")}
+        def limits(key):
+            line = [l for l in records[key].split("\n") if l.startswith("limits ")]
+            return line[0][7:] if line else None
+        self.assertEqual(limits("class 1"), "wield")           # cleric
+        self.assertIsNone(limits("class 2"))                   # druid: its sphere doesn't bind it
+        self.assertIsNone(limits("class 7"))                   # ranger
+        self.assertEqual(limits("kit 0 2 1"), "wield")         # Grove Warden
+        self.assertEqual(limits("kit 0 7 3"), "wield")         # Seeker
+        self.assertEqual(limits("kit 0 1 2"), "wield")         # Healer
+        self.assertIsNone(limits("kit 0 2 2"))                 # Lifebinder: its own list, not by sphere
+        self.assertTrue(limits("kit 3 1,3 1").startswith("Long swords and bows only"))  # Battle Dancer
 
     def test_plain_ascii(self):
         text = creationinfo.index()
@@ -85,13 +104,12 @@ class CreationInfo(unittest.TestCase):
             widesheet.environment({"DS_WIDE": "0"})
 
     def test_missing_table_leaves_it_out(self):
-        """A manual without one of the tables (here the sequel's spell list) gives no index, and the
+        """A manual without one of the tables (here the weapons by sphere) gives no index, and the
         launch still goes ahead with the stock board."""
         with open(os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
             lines = f.read().splitlines()
-        heading = "| Level | Air | Earth | Fire | Water |"
-        last = max(i for i, line in enumerate(lines) if line.startswith(heading))
-        lines[last] = "| Cut |"
+        heading = "| Sphere | May wield |"
+        lines[lines.index(next(l for l in lines if l.startswith(heading)))] = "| Cut |"
         with tempfile.TemporaryDirectory() as d:
             guide = os.path.join(d, "PLAYER-GUIDE.md")
             with open(guide, "w", encoding="utf-8") as f:

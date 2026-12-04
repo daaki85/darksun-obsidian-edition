@@ -15,12 +15,15 @@ subject:
     text ...              the description
     need ...              who may take it
     gives ... / costs ... the kit's gains and costs
+    limits wield          what a sphere means for its weapons: "wield" (the sphere's list binds
+                          it: a cleric, a Seeker, a Grove Warden), or a rule of its own
     end
-    sphere 1 3            a priest's sphere: the game (1 Shattered Lands, 2 Wake of the Ravager,
-                          whose spells differ), then the creation screen's order (1 air, 2 earth,
-                          3 fire, 4 water): title, wield (what it may wield), spells (its own)
+    race 5                a race (game.RACE_NAMES), shown before a class is chosen: title, text,
+                          scores (its changes), notes, classes (those it may take)
+    sphere 3              a priest's sphere, in the creation screen's order (1 air, 2 earth,
+                          3 fire, 4 water): title, text, wield (what it may wield)
     discipline 1          a psionic discipline (1 psychokinesis, 2 psychometabolism, 3 telepathy):
-                          title, text, powers (each with its PSP to use)
+                          title, text, about (every character's psionics)
 """
 
 import os
@@ -143,40 +146,100 @@ def _table(lines: List[str], header: str, which: int = 0) -> List[List[str]]:
     return out
 
 
+def _named(lines: List[str], names) -> Dict[str, str]:
+    """The paragraphs "*Name.* text" under LINES for each of NAMES (any case), by NAME."""
+    out = {}
+    for p in _paragraphs(lines):
+        m = re.match(r"\*([^*]+)\.\* (.*)", p)
+        if m and m.group(1).lower() in names:
+            out[m.group(1).lower()] = plain(m.group(2))
+    missing = [n for n in names if n not in out]
+    if missing:
+        raise ValueError("no paragraph for %s in the manual" % ", ".join(missing))
+    return out
+
+
+def races(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
+    """Each race (shown before a class is chosen): its paragraph, score changes, notes and the
+    classes it may take, from PLAYER-GUIDE.md's Races section."""
+    with open(guide or os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+        g = f.read().splitlines()
+    body = _section(g, "### Races")
+    names = [n for _, n in sorted(game.RACE_NAMES.items())]
+    text = _named(body, names)
+    header = "| Race | STR | DEX | CON | INT | WIS | CHA | Notes |"
+    abilities = header.strip("|").split("|")[1:7]
+    scores = {row[0].lower(): row for row in _table(body, header)}
+    classes = _table(body, "| Race | Cleric |")
+    class_names = [c.strip() for c in "| Race | Cleric | Druid | Fighter | Gladiator | Preserver | Psionicist | Ranger | Thief |".strip("|").split("|")[1:]]
+    allowed = {row[0].lower(): [n for n, mark in zip(class_names, row[1:]) if mark] for row in classes}
+    out: List[Tuple[str, Dict[str, str]]] = []
+    for n, name in sorted(game.RACE_NAMES.items()):
+        row = scores[name]
+        changes = ", ".join("%s %s" % (a.strip(), plain(v)) for a, v in zip(abilities, row[1:7]) if v)
+        out.append(("race %d" % n, {
+            "title": name.capitalize() if name != "thri-kreen" else "Thri-kreen",
+            "text": text[name], "scores": changes or "none",
+            "notes": plain(re.sub(r" \([^()]*\]\([^)]*\)\)", "", row[7])),
+            "classes": ", ".join(allowed[name]) + ("" if len(allowed[name]) < 8 else " (every one)")}))
+    return out
+
+
 def spheres_and_disciplines(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
-    """The priests' spheres (what each may wield, its own spells) and the psionic disciplines (their
-    powers), from PLAYER-GUIDE.md's cleric weapons table, spell lists and psionics table."""
+    """The priests' spheres (a short description, what each may wield) and the psionic disciplines
+    (a short description, and what every character's psionics are), from PLAYER-GUIDE.md's
+    Cleric section, its weapons by sphere and its Psionics section."""
     with open(guide or os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
         g = f.read().splitlines()
     out: List[Tuple[str, Dict[str, str]]] = []
-    wield = {row[0].lower(): row[1] for row in _table(g, "| Sphere | May wield |")}
-    for g_n in (1, 2):  # Shattered Lands' own spells, then Wake of the Ravager's
-        own = _table(g, "| Level | Air | Earth | Fire | Water |", g_n - 1)
-        for n, sphere in enumerate(game.SPHERE_NAMES, 1):
-            spells = ["%s: %s" % (ORDINAL.get(int(row[0]), row[0] + "th"), row[n])
-                      for row in own if row[n]]
-            out.append(("sphere %d %d" % (g_n, n), {
-                "title": "Sphere of " + sphere, "wield": plain(wield[sphere]),
-                "spells": plain("; ".join(spells))}))
+    cleric = _section(g, "### Cleric")
+    wield = {row[0].lower(): row[1] for row in _table(cleric, "| Sphere | May wield |")}
+    about = _named(cleric, game.SPHERE_NAMES)
+    for n, sphere in enumerate(game.SPHERE_NAMES, 1):
+        out.append(("sphere %d" % n, {"title": "Sphere of " + sphere, "text": about[sphere],
+                                      "wield": plain(wield[sphere])}))
     plays = next(p for p in _paragraphs(_section(g, "### Psionicist"))
                  if p.startswith("**How it plays.**"))
     sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", plain(plays[len("**How it plays.**"):]))
-    text = next(t for t in sentences if t.startswith("Every new character"))
-    text = re.sub(r" \(features\)", "", text)
-    rows = _table(g, "| Power | Discipline |")
+    every = " ".join(t for t in sentences if t.startswith("Every "))
+    every = re.sub(r" \(features\)", "", every).replace(
+        "Every other character", "Every character but a psionicist")
+    fields = _named(_section(g, "## Psionics"), DISCIPLINES)
     for n, discipline in enumerate(DISCIPLINES, 1):
-        powers = ["%s (%s)" % (re.sub(r" \((attack|defence)\)", "", row[0]), row[2])
-                  for row in rows if row[1] == discipline]
-        out.append(("discipline %d" % n, {"title": discipline.capitalize(), "text": text,
-                                          "powers": plain(", ".join(powers))}))
+        out.append(("discipline %d" % n, {"title": discipline.capitalize(), "text": fields[discipline],
+                                          "about": every}))
     return out
+
+
+# Whom a sphere's weapons bind (the manual's "what each class may use"): a cleric, whatever its
+# other classes, and a Seeker or a Grove Warden; the Battle Dancer has its own short list.
+SPHERE_BOUND_KITS = ("Seeker", "Grove Warden")
+OWN_LIST = {"Battle Dancer": "Long swords and bows only, whatever its sphere"}
+
+
+def _limits(key: str, title: str) -> Optional[str]:
+    """What a sphere means for this class or kit's weapons: "wield" (the sphere's list), a rule of
+    its own, or None (its sphere doesn't limit them)."""
+    if title in OWN_LIST:
+        return OWN_LIST[title]
+    if title in SPHERE_BOUND_KITS:
+        return "wield"
+    parts = key.split()
+    classes = parts[1] if parts[0] == "class" else parts[2]  # ("kit RACE CLASSES N")
+    return "wield" if "1" in classes.split(",") else None
+
+
+FIELDS = ("title", "text", "need", "gives", "costs", "scores", "notes", "classes", "wield", "limits",
+          "about")
 
 
 def index() -> str:
     lines = ["DSC1"]
-    for key, fields in entries() + spheres_and_disciplines():
+    for key, fields in entries() + races() + spheres_and_disciplines():
         lines.append(key)
-        for field in ("title", "text", "need", "gives", "costs", "wield", "spells", "powers"):
+        if key.startswith(("class ", "kit ")) and _limits(key, fields["title"]):
+            fields = dict(fields, limits=_limits(key, fields["title"]))
+        for field in FIELDS:
             if fields.get(field):
                 lines.append("%s %s" % (field, fields[field]))
         lines.append("end")
