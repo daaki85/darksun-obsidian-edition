@@ -81,7 +81,7 @@ saw one black frame there on DOSBox-X instead (review of #497). Not seen in play
 
 ## Wake of the Ravager at night (2026-12-01)
 
-The sequel's pass (DSCLOG2's `NIGHT_SITE`, site 127, after the same walls-and-things routine's six calls)
+The sequel's pass (DSCLOG2's `NIGHT_SITE`, site 127 then, 128 since the purse pointer took 127 (2026-12-04 merge), after the same walls-and-things routine's six calls)
 from `ravload.sh ravager-after-ambush`, `nightprobe.py 0` (the Loader not running: the table by hand).
 The street, the shop and the party at midnight; the map button, the USE screen and the message box in
 their own colours ([day, midnight, walked south with a message, the USE screen](../reviews/night-tint/2026-12-01-ravager-night.png)).
@@ -107,5 +107,17 @@ Played: `ravload.sh ravager-roost`, `ravjump.py 1 73 86`, the steps of `files/20
 the Loader's test (a scratch probe: `NightTint.under_sky` on the live game) at each place: the forest at
 (74, 87) and the mouth at (74, 83) under the sky, Ptar's cave at (20, 20) not
 ([the forest, the cave](../reviews/night-tint/2026-12-01-ptar-cave.png)).
+
+## After the merge of 2026-12-04 (the purse pointer took site 127)
+
+The user's merge of obsidian-edition moved the sequel's pass to site 128 and Shattered Lands' to NS_IMAGE+147
+(after the purse pointer and the shops' sites). Played on that build, DOSBox 0.74: the pens at midnight in
+Shattered Lands and the after-ambush street at midnight in the sequel, both tinted, fires and the
+interface as before ([both](../reviews/night-tint/2026-12-04-after-merge.png)).
+
+Found on the way: with the Loader's dice log running (`loadsave.sh` starts it), `nightprobe.py HOUR`'s table
+lasts only until the Loader's next pass, which writes the game clock's hour back (in the morning pens, a table
+of near day colours): capture within half a second, or stop the dice log first. The sequel's `ravload.sh`
+starts no Loader, so there the table stays.
 
 Water: nothing new (the pens' water is in ROUTE.md already; the sequel's street after the ambush has none seen).
