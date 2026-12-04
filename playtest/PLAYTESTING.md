@@ -1855,7 +1855,8 @@ For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourt
   and redraws the view, whatever the area (the Loader puts its own back when the hour, the palette or the area
   changes); `nightprobe.py off` turns it off. Compare a `shot.sh` capture with it off and on. It finds either
   game's helper: in Wake of the Ravager (`ravload.sh NAME`, its pid in `rav.pid`) it keeps the sequel's
-  cycled 0-31 and redraws by DSCLOG2's +1922. If the tools say
+  cycled 0-31 and redraws by DSCLOG2's +1922. With the Loader's dice log running (`loadsave.sh`), it writes the clock's hour back at its next pass: capture
+  within half a second of `nightprobe.py`, or stop the dice log first. If the tools say
   "no BIOS signature found", the BIOS date at FFFF5h has been written over: `live.py` falls back on `hostbase.py`.
 - **An icon's shimmer** (logs/2026-11-18-item-glows.md): the game cycles four runs of the palette
   in the inventory too (1-5 green, 6-10 violet, 11-15 the water's, 240-248 fire). Move the pointer
