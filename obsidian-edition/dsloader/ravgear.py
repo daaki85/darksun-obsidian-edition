@@ -39,7 +39,7 @@ teaches (DSCLOG2's NS_SCROLL).
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import dataitems, game, gff, icons, npcitems, ravitems, ravspells, ring, worldgear
+from . import arms, dataitems, game, gff, icons, npcitems, ravitems, ravspells, ring, worldgear
 
 PACK, NEXT_FLAGS = 4, 2  # (the item lists' first record's header flags: the pack's; each next item's)
 ITEM_SPELL, ITEM_VALUE, ITEM_POWER, ITEM_PLUS = 0x02, 0x06, 0x10, 0x16  # (the sequel's item record: words, a byte)
@@ -189,6 +189,17 @@ for _key, _type, _name, _pic, _value, _power in zip(
                                                worldgear.CHITINWARD_LEGS),
         worldgear.CHITINWARD_PICTURES, (30000, 20000, 20000), (FREE_ACTION_POWER, 0, 0)):
     MAGIC[_key] = Gear(_mod(_type), _name, _value, 2, Picture(_pic, amber_shell), KREEN_LIKE, _power)
+# Shadowseeker, Shattered Lands' short sword +1 of Detect Invisibility (arms.py: Kurzak's), the sequel's own party's
+# Ar'Anda's in place of the Longsword +1 the game starts her with, which her psionicist class may not use (the
+# user's, 2026-12-04; defaultparty.rav_blades): the mod's short sword type (Kurzak's, 102 in the sequel), its name,
+# price and power (Detect Invisible, the sequel's 13 as Shattered Lands' 13), and its picture the Loader's (night
+# steel), the object the party transfer makes for a Shadowseeker brought across (ravitems.own_object). Placed nowhere:
+# GIVEN's pictures are made all the same.
+SHADOWSEEKER = "shadowseeker"
+SL_SHADOWSEEKER = 2448  # (icons.ICONS' Shadowseeker)
+MAGIC[SHADOWSEEKER] = Gear(_mod(game.SHORT_SWORD_TYPE), arms.SWORD_NAME, arms.SWORD_VALUE, 1, Picture(SL_SHADOWSEEKER),
+                           614, arms.SWORD_SPELL)
+GIVEN = (SHADOWSEEKER,)  # (the items the Loader gives in the game itself, not placed: their pictures always made)
 GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC}
 
 # The sequel's own items that no person, body, chest or script of it gives (the user's, 2026-11-29: findable, with
@@ -491,7 +502,7 @@ def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequ
     from . import ravager
     where = placed(books) if where is None else where
     out: gff.Chunks = {}
-    used = {k for keys in where.values() for k in keys} | {k for rules in REPLACED.values() for _, _, k in rules}
+    used = {k for keys in where.values() for k in keys} | {k for rules in REPLACED.values() for _, _, k in rules} | set(GIVEN)
     table = ravager.mod_types_table(objects[ravager.TYPES_CHUNK][:ravager.GAME_TYPES * ravager.TYPE_SIZE])
     for key in GEAR:
         if key in used:

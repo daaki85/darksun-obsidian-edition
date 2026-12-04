@@ -121,6 +121,37 @@ class SpecializationsTests(unittest.TestCase):
         self.assertEqual(self.gd(sheet((), classes=(9, 0, 0))).specializations(0), [])
 
 
+class SequelSpecializationsTests(unittest.TestCase):
+    """The party card's Weapons line in Wake of the Ravager: each kind's rank by the kind, not by a Shattered
+    Lands item type the sequel's table doesn't know (issue #567: every kind read "not yet" there)."""
+
+    def gd(self, s):
+        return SpecializationsTests.gd(self, s)
+
+    @staticmethod
+    def packed(chosen, classes=(9, 0, 0), levels=(9, 0, 0)):
+        """sheet's, its specs packed as the game in force keeps them (the sequel's only there)."""
+        return game.with_specs(sheet((), classes, levels), [k + 1 for k in chosen] + [0] * (4 - len(chosen)))
+
+    def test_every_kind_in_both_games(self):
+        from dsloader import ravlog
+        expected = {}
+        for k in range(len(specialize.KINDS)):
+            expected[k] = self.gd(self.packed((k,))).specializations(0)
+            self.assertEqual(expected[k], [(specialize.KINDS[k], "grand mastery")])
+        ravlog.apply_layout()
+        try:
+            for k in range(len(specialize.KINDS)):
+                self.assertEqual(self.gd(self.packed((k,))).specializations(0), expected[k], k)
+            # (the same as the sequel's own weapon of the kind gives: its obsidian long sword, type 73)
+            self.assertEqual(specialize.skill(self.packed((0,)), 73), specialize.GRAND)
+            # a ranger's bow, unchosen: expertise in both games
+            self.assertEqual(self.gd(self.packed((0,), classes=(13, 0, 0))).specializations(0),
+                             [("long sword", "expertise"), ("bow", "expertise")])
+        finally:
+            ravlog.restore_layout()
+
+
 class PickerTests(unittest.TestCase):
     def test_picker_clear_of_the_game(self):
         """The weapon window's slots come after the game's own buttons and pictures (to 833h; the

@@ -13644,6 +13644,7 @@ off_hand:
         mov ah, 0
         call kit_attacks                ; (the kits' to hit: KITS)
         call fine_hit                   ; (the Fine Bow's +1: POISON AND ARROWS)
+        call elf_hit                    ; (an elf's +1 with a bow, a long sword or a short sword)
         call spec_attacks               ; (weapon specialization: the skill's rate and THAC0)
         call own_throws                 ; (a thri-kreen's chatkcha: one more a round, whatever the rules)
         call missile_floor              ; (every missile at least one a round)
@@ -29395,6 +29396,46 @@ fine_hit:
         dec word [bp + 0x0A]            ; (+1 to hit)
         inc word [cs:fine_hits]
 .out:   pop es
+        pop bx
+        pop ax
+        ret
+
+; ELF_HIT: THAC0 ([BP+0Ah]) 1 better if OFF_HAND's attacker (its sheet [BP+10h]) is an elf and its weapon (the
+; item [BP+12h], its type [BP+14h]) a bow, a long sword or a short sword by KIND_OF_TYPE, or Bloodletter (the
+; sequel's 1d8 blade: SPEC_KINDS_OWN's long sword) (the user's, 2026-12-04, as a halfling's +1 with a sling:
+; game.elf_weapon, DSCLOG's ELF_HIT). Always on, as the halfling's. All registers kept.
+ELF_RACE        equ 3
+LONG_SWORD_KIND equ 0
+SHORT_SWORD_KIND equ 3
+BLOODLETTER_TYPE equ 13
+elf_hit:
+        push ax
+        push bx
+        push si
+        push es
+        cmp word [bp + 0x12], NO_ITEM
+        jae .out                        ; (no weapon)
+        mov si, [bp + 0x14]
+        cmp si, BLOODLETTER_TYPE
+        je .kind
+        cmp si, KIND_TYPES
+        jae .out
+        mov al, [cs:si + kind_of_type]
+        cmp al, LONG_SWORD_KIND + 1
+        je .kind
+        cmp al, SHORT_SWORD_KIND + 1
+        je .kind
+        cmp al, BOW_KIND
+        jne .out
+.kind:  mov ax, [bp + 0x10]
+        cmp ax, SHEETS_COUNT
+        jae .out
+        call kit_sheet_ax
+        cmp byte [es:bx + SHEET_RACE], ELF_RACE
+        jne .out
+        dec word [bp + 0x0A]            ; (+1 to hit)
+.out:   pop es
+        pop si
         pop bx
         pop ax
         ret

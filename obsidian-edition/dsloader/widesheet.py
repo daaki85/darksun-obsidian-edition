@@ -3,7 +3,7 @@ import os
 import struct
 import tempfile
 
-from . import game
+from . import creationinfo, game
 
 _session = None
 _pid = None
@@ -21,7 +21,11 @@ def environment(env):
         _session = None
         return env
     _pid = _last = None
-    return dict(env, DS_WIDE_SHEETS=os.path.join(_session.name, "party"))
+    env = dict(env, DS_WIDE_SHEETS=os.path.join(_session.name, "party"))
+    creation = os.path.join(_session.name, "creation")
+    if creationinfo.write(creation):  # (the creation board's class and kit panel)
+        env["DS_WIDE_CREATION"] = creation
+    return env
 
 
 def started(pid):

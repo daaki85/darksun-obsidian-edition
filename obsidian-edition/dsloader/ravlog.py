@@ -122,6 +122,7 @@ ADDRESSES: Dict[str, object] = {
     "CREATURE_SIZE": ravager.CREATURE_SIZE, "SHEET_SIZE": ravager.SHEET_SIZE, "ITEM_SIZE": ravager.ITEM_SIZE,
     "WHOSE_TURN": ravager.WHOSE_TURN, "REGION": 0x140C, "EFFECT_COUNT": 0x2100,
     "FINE_BOW_NAME": ravager.FINE_BOW_NAME,  # (the Spellarcher's Fine Bow: DSCLOG2's FINE_HIT)
+    "ELF_OWN_TYPES": ravager.ELF_OWN_TYPES,  # (Bloodletter, a long sword for an elf's +1: DSCLOG2's ELF_HIT)
     # the game's flags and numbers: far pointers to SAVE chunks 30 (101 bytes) and 31 (200 words), SL's 1352h
     # and 1356h (the flags' bytes in memory the same as a loaded save's chunk, 2026-11-28; RAV_NUMBERS_PTR)
     "FLAGS_PTR": 0x15F2, "NUMBERS_PTR": 0x15F6,
@@ -1021,8 +1022,11 @@ class RavGameData(game.GameData):
 
     def spell_level(self, spell: int) -> int:
         """The spell's level: the sequel's table at DS:0656h (SPELL_STARTS), the first spell of each
-        level, a row for wizard spells then one for priest (SL's 7-byte table isn't in the sequel). 0 for a
-        psionic power or a monster's."""
+        level, a row for wizard spells then one for priest (SL's 7-byte table isn't in the sequel); the mod's
+        new wizard spells, past the table (320-325), their own (ravspells.LEVELS: a defiler's scroll of one,
+        issue #566). 0 for a psionic power or a monster's."""
+        if spell in ravspells.LEVELS:
+            return ravspells.LEVELS[spell]
         if not 0 <= spell < RAV_PSIONIC_FIRST:
             return 0
         at = self.ds * 16 + SPELL_STARTS + (0 if spell < RAV_PRIEST_FIRST else SPELL_STARTS_ROW)
@@ -2530,14 +2534,19 @@ class RavDiceLog(dicelog.DiceLog):
         loaded = self._party_changed_at  # (dicelog's _party_check: when the party last changed, a game loaded)
         settled = time.monotonic() - loaded >= dicelog.LOAD_SETTLE
         if self.tsr_hdr is not None and self._hands_at != loaded and settled and not gd.in_combat():
-            # (Terrannus's shield out of his weapon hand, whatever the rules: once a load, a saved game too)
+            # (Terrannus's shield out of his weapon hand, whatever the rules; Ar'Anda's Longsword +1 Shadowseeker,
+            # with the new items, whose picture it is: once a load, a saved game too)
             due = defaultparty.rav_hands_due(gd)
-            if not due:
+            new_items = (getattr(self, "_settings", None) or {}).get("new_items", True) is not False
+            blades = defaultparty.rav_blades_due(gd) if new_items else []
+            if not due and not blades:
                 self._hands_at = loaded
             elif self._items_still():
                 try:
                     with self._items_writable():
-                        out += defaultparty.rav_hands(gd, due)
+                        if blades:  # (and Shadowseeker's power on her, as the game puts it on when it is readied)
+                            self.guest.allow(defaultparty.rav_blade_ranges(gd))
+                        out += defaultparty.rav_blades(gd, blades) + defaultparty.rav_hands(gd, due)
                 finally:
                     itemgate.release(gd)
                 self._hands_at = loaded
