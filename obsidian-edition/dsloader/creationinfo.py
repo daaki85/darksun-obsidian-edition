@@ -185,6 +185,19 @@ def races(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
     return out
 
 
+def _weapons(wield: str) -> str:
+    """The weapons table's "may wield" cell as words on their own: a list of materials ("stone,
+    obsidian, metal, wood") becomes "Weapons made of stone, obsidian, metal or wood"."""
+    if "weapon" in wield:  # ("missile and thrown weapons, daggers, cahulaks")
+        head, _, last = wield.rpartition(", ")
+        words = head + " and " + last if head else wield
+        return words[0].upper() + words[1:]
+    parts = [p.strip() for p in wield.split(",")]
+    if len(parts) > 1:
+        return "Weapons made of %s or %s" % (", ".join(parts[:-1]), parts[-1])
+    return "Weapons made of %s alone" % parts[0]
+
+
 def spheres_and_disciplines(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
     """The priests' spheres (a short description, what each may wield) and the psionic disciplines
     (a short description, and what every character's psionics are), from PLAYER-GUIDE.md's
@@ -197,14 +210,10 @@ def spheres_and_disciplines(guide: Optional[str] = None) -> List[Tuple[str, Dict
     about = _named(cleric, game.SPHERE_NAMES)
     for n, sphere in enumerate(game.SPHERE_NAMES, 1):
         out.append(("sphere %d" % n, {"title": "Sphere of " + sphere, "text": about[sphere],
-                                      "wield": plain(wield[sphere])}))
-    plays = next(p for p in _paragraphs(_section(g, "### Psionicist"))
-                 if p.startswith("**How it plays.**"))
-    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", plain(plays[len("**How it plays.**"):]))
-    every = " ".join(t for t in sentences if t.startswith("Every "))
-    every = re.sub(r" \(features\)", "", every).replace(
-        "Every other character", "Every character but a psionicist")
-    fields = _named(_section(g, "## Psionics"), DISCIPLINES)
+                                      "wield": _weapons(plain(wield[sphere]))}))
+    psionics = _section(g, "## Psionics")
+    every = plain(next(p for p in _paragraphs(psionics) if p.startswith("Every character has psionic powers")))
+    fields = _named(psionics, DISCIPLINES)
     for n, discipline in enumerate(DISCIPLINES, 1):
         out.append(("discipline %d" % n, {"title": discipline.capitalize(), "text": fields[discipline],
                                           "about": every}))

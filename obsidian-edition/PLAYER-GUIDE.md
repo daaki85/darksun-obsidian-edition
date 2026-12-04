@@ -161,29 +161,29 @@ What the scores do:
 
 ### Races
 
-*Human.* The most common people of Athas, in every city, village and tribe. The only race that
-changes class: one calling at a time, and a new one when its scores allow.
+*Human.* The most common people of Athas, of every build and colour, many subtly marked by
+centuries of magic. Tolerant of other races, they often stand between them.
 
-*Dwarf.* Short, broad and tireless, each devoted to a task of its own, its focus, until it is
-done. Hardy, and hard to poison or to bend with magic.
+*Dwarf.* Short, broad toilers who give themselves wholly to one great task, their focus, and set
+it aside only grudgingly. Hardy and stubborn, and no wizards.
 
-*Elf.* Tall, lean runners of the deserts and steppes, traders and raiders who trust few outside
-their tribe. Quick, but frailer than most.
+*Elf.* Tall, long-limbed desert nomads who cross the wastes running and scorn to ride. Anyone
+outside the tribe is a stranger, and trust comes slowly.
 
-*Half-elf.* Children of two peoples, at home with neither, and self-reliant for it: the only
-race but humans that may follow every calling.
+*Half-elf.* Children of elves and humans, accepted by neither and fiercely self-reliant for it.
+They may follow any calling.
 
-*Half-giant.* Huge and enormously strong, bred by the sorcerer-kings as soldiers and labourers;
-slow of wit and of hand, and quick to take on the ways of those around them.
+*Half-giant.* Ten to twelve feet tall, made long ago by magic from giants and humans. Slow of wit
+but eager to please, they take on the ways of those around them.
 
-*Halfling.* Small, quick and fierce folk of the jungles beyond the Ringing Mountains, wise in
-their own way and wary of outsiders.
+*Halfling.* Small, quick folk of the jungles beyond the Ringing Mountains, with the faces of wise
+children. Close to their own kind and their land, and puzzled by outsiders' ways.
 
-*Mul.* The offspring of a human and a dwarf, bred in the slave pits for the arena and for heavy
-labour: strong, hardy and tireless.
+*Mul.* The tough, sterile children of a human and a dwarf, bred in the slave pits as gladiators
+and labourers. A mul can work for days without rest.
 
-*Thri-kreen.* Insect hunters of the wastes, who fight with four claws and a bite in place of
-weapons and wear no armour, their own hard shell their guard.
+*Thri-kreen.* Mantis warriors of the wastes who hunt in packs and never sleep. Their hard shell
+guards them in place of armour, and they fight with four claws and a bite.
 
 | Race | STR | DEX | CON | INT | WIS | CHA | Notes |
 |---|---|---|---|---|---|---|---|
@@ -456,10 +456,8 @@ theirs ([what each class may use](#what-each-class-may-use)).
 **Kits.**
 
 *Myrmidon.* Drilled in a sorcerer-king's legions, where a soldier who falls out
-of step is left for the kanks. They master the polearm of the battle line as well
-as a weapon of their own choosing,
-but years of obeying orders leave their minds open to anyone who barks them,
-and they wait for the order to strike.
+of step is left for the kanks. They master the polearm and a weapon of their own,
+but years of orders leave their minds open to any voice that commands, and slow to strike.
 
 *Sentinel.* Caravan guards and city-gate wardens who live behind their shields
 and are lost without one, last to give ground. They trust bone and
@@ -778,11 +776,9 @@ refused them).
 once and wield both powers. Divided worship comes slowly, and their spells lag
 a level behind.
 
-*Healer.* Water priests who answer to the needs of the dying more than to the
-temples. They pray to the cosmos as well as to water, so they have the cures
-and other spells only druids are given, Cure Serious and Critical Wounds and
-Raise Dead among them (never the harming ones), but no other element answers them, not even if they
-take up another calling: a Healer who becomes a ranger serves water.
+*Healer.* Water priests who serve the dying before the temples. They pray to the
+cosmos as well as to water, so they have the druids' cures and Raise Dead (never the
+harming spells), but no other element answers them, in any calling.
 They keep a free hand for the work and won't fill it with a weapon.
 
 *Crusader.* Warrior priests who carry their element's anger into battle, as
@@ -928,9 +924,9 @@ below, say who takes each kit on Athas.
 Only the race named may take these, with all its classes taken at once. "Under the
 open sky" is an outdoor map, or open ground outside a city's buildings.
 
-*Battle Dancer* (elf cleric/fighter). Elven warrior-priests whose battle is a
-dance, sword and bow moving to a rhythm only they hear. A good start lifts the
-whole fight; a stumble costs them dearly.
+*Battle Dancer* (elf cleric/fighter). Elven warrior-priests who fight as they
+dance, to a rhythm only they hear. A good start lifts the whole fight; a stumble
+costs them dearly.
 
 *Shadowblade* (half-elf fighter/thief). Shadowblades are half-elves who learnt
 that no one notices someone who belongs nowhere.
@@ -956,8 +952,8 @@ purses, and a party they guide acts that little bit quicker, the guide quickest
 of all.
 
 *Spellarcher* (half-elf fighter/preserver). Half-elf freedom fighters who
-weave a little magic into every arrow. The technique is a secret, and the bow
-is all they train with, and they wear no armour. A Spellarcher starts with a
+weave a little magic into every arrow. The bow is all they train with, and they
+wear no armour. A Spellarcher starts with a
 Fine Bow (+1 to hit, not magic) and 24 arrows of each touch spell it picked (24 plain arrows if
 neither). Outside a fight,
 it can spend a spell slot to weave one of its touch spells (Chill Touch,
@@ -2040,6 +2036,9 @@ paid for at an inn, which is the same 8-hour rest; there is no camping anywhere 
 A power costs PSP to use, and one kept up costs more at the start of each
 round; when the PSP run short, it drops. Against a psionic attack, a character
 raises the best defence mode it knows and can pay for, by itself.
+
+Every character has psionic powers: a psionicist from all three disciplines, anyone else four
+from its one discipline, used as a 1st-level psionicist. All know Mind Blank.
 
 *Psychokinesis.* Mind over matter: force thrown at a foe, things hurled or torn apart, a body
 held still, a barrier against blows.

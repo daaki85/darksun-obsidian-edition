@@ -53,13 +53,14 @@ class CreationInfo(unittest.TestCase):
             e = extra["sphere %d" % n]
             self.assertEqual(e["title"], "Sphere of " + sphere)
             self.assertIn(e["text"], guide)
-            self.assertIn(e["wield"], guide)
-        self.assertEqual(extra["sphere 3"]["wield"], "obsidian")
+            self.assertTrue(e["wield"])
+        self.assertEqual(extra["sphere 3"]["wield"], "Weapons made of obsidian alone")
+        self.assertEqual(extra["sphere 1"]["wield"], "Missile and thrown weapons, daggers and cahulaks")
         for n, name in enumerate(creationinfo.DISCIPLINES, 1):
             e = extra["discipline %d" % n]
             self.assertEqual(e["title"], name.capitalize())
             self.assertIn(e["text"], guide)
-            self.assertTrue(e["about"].startswith("Every character but a psionicist has one discipline"))
+            self.assertTrue(e["about"].startswith("Every character has psionic powers"))
             self.assertNotIn("PSP", e["text"] + e["about"])  # (a description, not the powers)
 
     def test_races(self):
