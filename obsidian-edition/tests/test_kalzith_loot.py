@@ -168,6 +168,21 @@ class LookTests(unittest.TestCase):
         self.assertEqual(gd.combatant_creature(285), 33)
         self.assertIsNone(gd.combatant_creature(game.THINGS))
 
+    def test_bad_creature_index(self):
+        """A creature thing whose record number is out of the 512 is no creature, as combatants() has it:
+        the magic resistance lookup gets its missing-target answer, not struct.error (#584)."""
+        thief = ThiefTests()
+        thief.setUp()
+        gd, m = thief.log.game, thief.log.guest.mem
+        for index in (-1, 512):
+            struct.pack_into("<Bh", m, THINGS + 285 * 3, 2, index)
+            with self.subTest(index=index):
+                self.assertIsNone(gd.combatant_creature(285))
+                self.assertNotIn(285, gd.combatants())
+                self.assertIsNone(gd.magic_resistance(285))
+        struct.pack_into("<Bh", m, THINGS + 285 * 3, 2, 511)
+        self.assertEqual(gd.combatant_creature(285), 511)
+
 
 if __name__ == "__main__":
     unittest.main()

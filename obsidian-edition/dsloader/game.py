@@ -1396,7 +1396,7 @@ class GameData:
             return None
         kind, index = struct.unpack("<Bh", self.guest.read(
             (self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF + combatant * 3, 3))
-        return index if kind == 2 else None
+        return index if kind == 2 and 0 <= index < 512 else None  # (as combatants(): a bad index is none)
 
     def combatants(self) -> Dict[int, int]:
         """{combatant: creature index} for every creature in the fight (or the area): all THINGS
@@ -2064,7 +2064,7 @@ class GameData:
         starts below, bit 0 how odd values round. A human's later (dual) classes count only while
         their level is below the first class's. Without `wis`, the class levels' alone. Then the
         kit's (kits.slot_level, kits.slots), as DSCLOG's PROBE_SLOT_LEVEL and PROBE_SLOTS (without `kit`, not)."""
-        if member < 4 and self._word(SLOTS_ALL_19) == 1:  # the game's own test switch
+        if member < 4 and self.slots_test_switch():
             return 19
         sheet = self.sheet(member)
         if len(sheet) < SHEET_SIZE:
@@ -2099,6 +2099,11 @@ class GameData:
         for kid in kids:
             total = kits.slots(kid, bit, kitpages.kit_level(sheet, kid), spell_level, total, True)
         return self.robe_slots(member, bit, spell_level, total)
+
+    def slots_test_switch(self) -> bool:
+        """The game's own test switch in its slot routine, on: 19 slots of everything for the party
+        (SL's a DS word at 1164h; the sequel's its own, RavGameData's)."""
+        return self._word(SLOTS_ALL_19) == 1
 
     def adnd_slots(self, cls: int, level: int, spell_level: int) -> Optional[int]:
         """AD&D's slots for a class's level (tables.slots; always on), None for a class with the game's."""
