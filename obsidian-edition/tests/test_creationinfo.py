@@ -63,6 +63,22 @@ class CreationInfo(unittest.TestCase):
             self.assertNotIn("about", e)  # (no general psionics line: the user's edit, 2026-12-04)
             self.assertNotIn("PSP", e["text"])  # (a description, not the powers)
 
+    def test_multiclasses(self):
+        """Every combination of classes the races allow has its entry (what it gives, what it may use,
+        its scores and races), its classes sorted as the panel keys them; a cleric's bound by its sphere."""
+        multi = dict(creationinfo.multiclasses())
+        self.assertEqual(len(multi), 40)
+        self.assertEqual(multi["multi 3,8"]["title"], "Fighter/Thief")
+        self.assertIn("no thief skills", multi["multi 3,8"]["uses"].lower())
+        self.assertTrue(multi["multi 3,8"]["need"].startswith("STR, DEX; "))
+        self.assertIn("No armour or shield", multi["multi 2,3"]["uses"])
+        self.assertNotIn("multi 3,7", multi)  # (no fighter/ranger)
+        self.assertNotIn("multi 1,2", multi)  # (no cleric/druid)
+        index = creationinfo.index()
+        self.assertIn("multi 1,8\ntitle Cleric/Thief\n", index)
+        self.assertIn("limits wield", index.split("multi 1,8\n")[1].split("end")[0])
+        self.assertNotIn("limits", index.split("multi 3,8\n")[1].split("end")[0])
+
     def test_races(self):
         races = dict(creationinfo.races())
         self.assertEqual(sorted(races), ["race %d" % n for n in sorted(game.RACE_NAMES)])

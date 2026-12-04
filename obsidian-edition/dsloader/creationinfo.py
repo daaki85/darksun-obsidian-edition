@@ -22,6 +22,8 @@ subject:
                           scores (its changes), notes, classes (those it may take)
     sphere 3              a priest's sphere, in the creation screen's order (1 air, 2 earth,
                           3 fire, 4 water): title, text, wield (what it may wield)
+    multi 3,8             a combination of classes, shown when several and no kit are chosen:
+                          title, text (what it gives), uses (what it may use), need, limits
     discipline 1          a psionic discipline (1 psychokinesis, 2 psychometabolism, 3 telepathy):
                           title, text
 """
@@ -232,19 +234,42 @@ def _limits(key: str, title: str) -> Optional[str]:
     if title in SPHERE_BOUND_KITS:
         return "wield"
     parts = key.split()
-    classes = parts[1] if parts[0] == "class" else parts[2]  # ("kit RACE CLASSES N")
+    classes = parts[2] if parts[0] == "kit" else parts[1]  # ("kit RACE CLASSES N", "multi CLASSES")
     return "wield" if "1" in classes.split(",") else None
 
 
+SCORES = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
+
+
+def multiclasses(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
+    """[("multi 3,8", {title, text, uses, need}), ...]: each combination of classes, from PLAYER-GUIDE.md's
+    "What each combination gives and allows" table (the panel's subject when several classes and
+    no kit are chosen); its needs every class's prime scores and the races it is open to."""
+    with open(guide or os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+        g = f.read().splitlines()
+    number = {name.lower(): cls for cls, name in game.CREATION_CLASS_NAMES.items()}
+    primes = {cls: plain(next(p for p in _paragraphs(_section(g, "### " + name))
+                              if p.startswith("*") and "\u00b7" in p).strip("*").split("\u00b7")[1])
+              for cls, name in game.CREATION_CLASS_NAMES.items()}
+    out = []
+    for title, gives, uses, races in _table(g, "| Classes | What it gives |"):
+        classes = sorted(number[c] for c in title.split("/"))
+        scores = [sc for sc in SCORES if any(sc in primes[c] for c in classes)]
+        out.append(("multi " + ",".join(str(c) for c in classes), {
+            "title": "/".join(n.capitalize() for n in title.split("/")),
+            "text": plain(gives), "uses": plain(uses), "need": plain(", ".join(scores) + "; " + races)}))
+    return out
+
+
 FIELDS = ("title", "text", "need", "gives", "costs", "scores", "notes", "classes", "wield", "limits",
-          "about")
+          "about", "uses")
 
 
 def index() -> str:
     lines = ["DSC1"]
-    for key, fields in entries() + races() + spheres_and_disciplines():
+    for key, fields in entries() + races() + multiclasses() + spheres_and_disciplines():
         lines.append(key)
-        if key.startswith(("class ", "kit ")) and _limits(key, fields["title"]):
+        if key.startswith(("class ", "kit ", "multi ")) and _limits(key, fields["title"]):
             fields = dict(fields, limits=_limits(key, fields["title"]))
         for field in FIELDS:
             if fields.get(field):
