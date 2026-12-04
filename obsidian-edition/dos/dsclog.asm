@@ -7591,6 +7591,192 @@ probe_psp_defence:
         sub [es:bx + 2], ax
         iret
 
+; PSI_DEFEND (site PSI_DEF_SITE): "cmp word [bp+6],4 / jl" (5D761h; 6 bytes: the INT, the site's number,
+; NOPs) in the psionic defence (5D718h: [BP+6] the target, a combatant; [BP-6] its creature; DI its WIS - 7,
+; worked out just before) where the game, for a party member, took the best defence mode already raised (its
+; power byte's bit 1) at its rank + half its cost. A monster goes on to the game's own (its level), the
+; INT's way back moved to PD_MONSTER. For a party member (the manual: "the game automatically activates
+; whichever defense it deems appropriate"), each defence mode it knows (PD_MODES; its power byte's rank,
+; bits 3-7, not 0) defends at the manual's power score: WIS (the creature's +26h, as the game's WIS - 7) +
+; the power's adjustment (the powers' table, 3FB9h:0000h + 8 a power, bits 3-7) + its rank - 1, at its
+; cost (the table's +1, the kit's: PSI_KIT, KIT_PSP_OF) if it has the PSP; and a member Okay within one
+; square of it (the game's distance routine, 1A0A:2BA5h: 1) who knows Intellect Fortress (27; "all minds
+; within the area of effect are also protected") lends that, paying for it. The best score over WIS - 7
+; is taken (an equal one: the cheaper), its cost taken off its payer's PSP, DI that score, [BP-2] its mode
+; and payer (PD_NONE none) and [BP-4] its cost for the dice log; then on at PD_DONE, the rolls (the cost
+; paid already: the game's own payment, 5D811h, skipped). Mind Blank (30, free) scores WIS - 7 at rank 1:
+; the WIS - 7 everyone has, always on. Registers kept but DI.
+PD_MONSTER  equ 0x5D826 - 0x5D764       ; (the monsters' defence, less the INT's way back)
+PD_DONE     equ 0x5D864 - 0x5D764       ; (the rolls)
+PD_POWERS   equ 0x3FB9 - DGROUP_SEG     ; (the powers' table, 8 bytes a power, less DS)
+PD_WIS      equ 0x26
+PD_FORTRESS equ 27
+PD_NONE     equ 0xFFFF
+pd_modes    db 24, 27, 28, 30, 33       ; (Tower of Iron Will, Intellect Fortress, Mental Barrier, Mind Blank, Thought Shield)
+PD_COUNT    equ $ - pd_modes
+pd_best     dw 0                        ; (the score to beat, its cost, its mode and payer)
+pd_cost     dw 0
+pd_who      dw 0
+pd_only     db 0                        ; (PD_TRY: the one mode an ally lends, 0 any)
+pd_tried    dw 0                        ; (counts for a look in play: defences worked out, modes taken)
+pd_taken    dw 0
+psi_defend:
+        call if_frame           ; (it calls the game: interrupts as the caller had them)
+        pusha
+        push es
+        mov si, sp              ; [SI+2] DI as pushed, [SI+18] the INT's IP
+        cmp word [bp + 6], 4
+        jl .party
+        add word [ss:si + 18], PD_MONSTER
+        jmp .out
+.party: inc word [cs:pd_tried]
+        mov [cs:pd_best], di
+        mov word [cs:pd_cost], 0
+        mov word [cs:pd_who], PD_NONE
+        mov byte [cs:pd_only], 0
+        mov ax, [bp + 6]
+        call pd_try             ; (its own)
+        mov byte [cs:pd_only], PD_FORTRESS
+        xor cx, cx
+.ally:  cmp cx, [bp + 6]
+        je .next
+        mov ax, cx
+        call combatant_creature
+        jc .next
+        imul ax, ax, 0x3A
+        les bx, [CREATURES]
+        add bx, ax
+        cmp byte [es:bx + 0x1C], 1
+        ja .next                ; (not Okay or New: no help, nor its distance asked)
+        mov ax, ds
+        sub ax, DGROUP_SEG - DISTANCE_SEG
+        mov [cs:sf_distance + 2], ax
+        push cx
+        push word [bp + 6]
+        push cx
+        call far [cs:sf_distance]
+        add sp, 4
+        pop cx
+        cmp ax, 1
+        jne .next
+        mov ax, cx
+        call pd_try
+.next:  inc cx
+        cmp cx, 4
+        jb .ally
+        mov word [bp - 2], PD_NONE
+        mov ax, [cs:pd_who]
+        cmp ax, PD_NONE
+        je .done
+        mov [bp - 2], ax
+        inc word [cs:pd_taken]
+        movzx ax, ah
+        call combatant_creature
+        imul ax, ax, 0x3A
+        les bx, [CREATURES]
+        add bx, ax
+        mov ax, [cs:pd_cost]
+        mov [bp - 4], ax
+        sub [es:bx + 2], ax
+        mov ax, [cs:pd_best]
+        mov [ss:si + 2], ax     ; (DI)
+.done:  add word [ss:si + 18], PD_DONE
+.out:   pop es
+        popa
+        iret
+; PD_TRY: party member AX's defence modes (PD_ONLY's alone if set) against
+; PD_BEST: a better score taken (PD_BEST, PD_COST, PD_WHO: the mode, the member in the high byte). DS the
+; game's; BP the defence's; AX, BX, DX, DI, ES changed.
+pd_try:
+        push cx
+        push si
+        mov si, ax              ; SI the member
+        call combatant_creature
+        jc .ret
+        mov cx, ax              ; CX its creature
+        imul di, ax, 0x3A
+        les bx, [CREATURES]
+        add di, bx              ; (ES:DI the creature)
+        movsx dx, byte [es:di + PD_WIS]
+        push word [es:di + 2]   ; (its PSP)
+        xor bx, bx
+.mode:  movzx ax, byte [cs:pd_modes + bx]
+        cmp byte [cs:pd_only], 0
+        je .any
+        cmp al, [cs:pd_only]
+        jne .skip
+.any:   push bx
+        push dx
+        call pd_score           ; AX the score, DX the cost; CF not known
+        jc .no
+        mov bx, sp
+        cmp dx, [ss:bx + 4]
+        ja .no                  ; (not the PSP for it)
+        cmp ax, [cs:pd_best]
+        jg .take
+        jl .no
+        cmp word [cs:pd_who], PD_NONE
+        je .no                  ; (WIS - 7's own, free)
+        cmp dx, [cs:pd_cost]
+        jae .no
+.take:  mov [cs:pd_best], ax
+        mov [cs:pd_cost], dx
+        mov bx, [ss:bx + 2]
+        mov al, [cs:pd_modes + bx]
+        mov ah, [cs:pd_member]
+        mov [cs:pd_who], ax
+.no:    pop dx
+        pop bx
+.skip:  inc bx
+        cmp bx, PD_COUNT
+        jb .mode
+        pop ax
+.ret:   pop si
+        pop cx
+        ret
+pd_member dw 0
+; PD_SCORE: for member SI (creature CX, DX its WIS) and mode AX: AX its score (DX + the adjustment + its
+; rank - 1) and DX its cost, the kit's; CF if it doesn't know it. BX, ES changed.
+pd_score:
+        push si
+        mov [cs:pd_member], si
+        push ax
+        call psi_seg
+        imul bx, si, POWER_STRIDE
+        add bx, ax
+        movzx si, byte [es:bx + POWER_OWN]
+        shr si, 3               ; (its rank)
+        jz .not
+        add dx, si
+        dec dx
+        mov ax, ds
+        add ax, PD_POWERS
+        mov es, ax
+        pop bx
+        shl bx, 3
+        movsx ax, byte [es:bx]
+        sar ax, 3
+        add dx, ax              ; DX the score
+        movzx si, byte [es:bx + 1]
+        push dx
+        push cx
+        mov ax, cx
+        call psi_kit
+        xchg ax, si             ; (AX the cost, SI the kit)
+        mov cx, si
+        mov bx, PSP_TP_FIRST
+        call kit_psp_of
+        pop cx
+        pop dx
+        xchg ax, dx             ; AX the score, DX the cost
+        clc
+        pop si
+        ret
+.not:   pop ax
+        stc
+        pop si
+        ret
+
 ; GAME_DIE: AX a roll of 1 to AX from the game's own rand() seed (as its "rand()*N/32768 + 1"),
 ; not recorded in the ring. DS the game's; others kept (EAX's upper half too).
 game_die:
@@ -20389,6 +20575,7 @@ DRAW_SITE equ NS_IMAGE + 42     ; 232D4h: a thing on the map about to be drawn (
 CINE_STEP equ NS_IMAGE + 43     ; 92A28h: a scene's step, an event taken (CINE_STEP)
 CINE_END  equ NS_IMAGE + 44     ; 56BBEh: the scenes' routine at its end (CINE_END)
 CINE_WAIT equ NS_IMAGE + 142    ; 927DFh: a scene's wait, a tick of it gone (CINE_WAIT)
+PSI_DEF_SITE equ NS_IMAGE + 148 ; 5D761h: a psionic defence, a party member's defence modes (PSI_DEFEND)
 NIGHT_SITE equ NS_IMAGE + 147  ; 1E707h, 24814h, 24B66h, 27465h, 274F1h, 275A2h: the map's walls and things drawn (NIGHT_PASS)
 KREEN_RACE_SITE equ NS_IMAGE + 143 ; 6EEAEh: the equip test's thri-kreen rule, the Chitinward a kreen's alone (KREEN_RACE)
 PP_POINTER_SITE equ NS_IMAGE + 144 ; 1D757h: the map's pointer over someone, the purse while a pick is armed (PP_POINTER)
@@ -20620,6 +20807,7 @@ site_tab:
         site SELL_COUNT, sell_count
         site PRICE_LINE, price_line
         site NIGHT_SITE, night_site
+        site PSI_DEF_SITE, psi_defend
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.

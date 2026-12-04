@@ -174,8 +174,10 @@ filt:                           ; +34  DSCLOG's filters: the calling code a roll
         db 7, 0x66,0x0F,0xBF,0xC0,0x66,0x69,0xC0, 0     ; imul eax,eax,imm32
         db 7, 0x66,0x0F,0xBF,0xC0,0x66,0xC1,0xE0, 0     ; shl eax,n
         db 8, 0x66,0x0F,0xBF,0xC0,0x66,0x0F,0xBF,0x56   ; N = word [bp+x] (the dice routines)
+        db 8, 0x66,0x0F,0xBF,0xC0,0x8B,0xD7,0x2B,0xD6   ; random(low, high): a psionic power's check (RANGE_FILTER)
         db 8, 0xBB,0x64,0x00,0x99,0xF7,0xFB,0x3B,0x56   ; percentile check
 NFILT   equ ($ - filt) / 9
+RANGE_FILTER equ 4             ; (the fifth: only its psionic callers recorded, as DSCLOG's INT_RAND)
         times (8 - NFILT) * 9 db 0
 skipped  dw 0                   ; +106 calls not recorded because no filter matched
 probe_save_off dw probe_save    ; +108 offset of PROBE_SAVE in this segment
@@ -1008,10 +1010,11 @@ kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call
 extra    dw 0                   ; RECORD's +186 (none yet)
 old21    dd 0                   ; DOS, as it was
 
-; ---- rand(): DSCLOG's INT_RAND and STUB, but its seed's address and the psionic range filter ----
+; ---- rand(): DSCLOG's INT_RAND and STUB, but its seed's address ----
 ; The patched rand() starts with INT VEC_RAND. Drop the interrupt frame (restoring the caller's
 ; flags) and be rand(): the same numbers (seed = seed * 015A4E35h + 1, (seed >> 16) & 7FFFh),
-; and each call whose calling code matches a filter recorded.
+; and each call whose calling code matches a filter recorded (random(low, high) only for its psionic
+; callers, as DSCLOG's: the power check and the defence rolls, 2026-12-04).
         SHARED_int_rand
 stub:
         push eax                ; rand() leaves the upper half of EAX alone; so do we
@@ -1061,6 +1064,23 @@ stub:
         pop di
         pop si
         pop ds
+        cmp bx, filt + RANGE_FILTER * 9
+        jne .record
+        push es                 ; random(low, high): only the psionic power check's and defence's
+        push bx                 ;   calls (the sequel's 61E6Ah and 61FFDh/62012h: "add sp,4" then 88h
+        les bx, [ss:bp + 2]     ;   or 5Ah, as SL's), not the points of spells' pictures, whose bursts
+        mov bl, [es:bx + 3]     ;   would fill the ring
+        cmp bl, 0x88
+        je .range_ok
+        cmp bl, 0x8A
+        je .range_ok
+        cmp bl, 0x5A
+.range_ok:
+        pop bx
+        pop es
+        je .record
+        inc word [cs:skipped]
+        jmp .done
 .record:
         mov word [cs:kind], 0
         call record
@@ -6569,7 +6589,7 @@ site_table:
         dw kreen_race                       ; 126 SITE_KREEN_RACE (77569h: the equip test's thri-kreen rule: the Chitinward a kreen's alone)
         dw pp_pointer                       ; 127 SITE_PP_POINTER (20586h: the map's pointer over someone: the purse while a pick is armed)
         dw night_site                       ; 128 SITE_NIGHT (the six calls after the map's walls and things)
-        dw site_none                        ; 129 (none here)
+        dw psi_defend                       ; 129 SITE_PSI_DEFEND (61EE0h: a psionic defence: a party member's defence modes)
         dw site_none                        ; 130 (another's)
         dw site_none                        ; 131 (another's)
         dw site_none                        ; 132 (another's)
@@ -16860,6 +16880,188 @@ psp_defence:
         pop bx
         sub [es:bx + 2], ax
         iret
+; PSI_DEFEND (site 129, "psionic_defence"): "cmp word [bp+6],4 / jl" (61EE0h; 6 bytes) in the psionic
+; defence (61E94h: [BP+6] the target, a combatant; [BP-6] its creature; DI its WIS - 7): SL's PSI_DEFEND. A
+; monster goes on to the game's own (PD_MONSTER); a party member defends with the best defence mode it knows
+; (PD_MODES; its power byte at 370h:9CDh, bits 1-7 its rank, not 0) at the manual's power score: WIS (the
+; creature's +1Dh) + the power's adjustment (the powers' table 3D0h:7E0h, 3 bytes a power, +0 bits 3-7) +
+; its rank - 1, at its cost (+1, the kit's) if it has the PSP, or Intellect Fortress (27) lent by a member
+; Okay within one square (the distance routine, 1D40:35EFh: 1), who pays. The best over WIS - 7 (an equal
+; one: the cheaper) is paid for, DI its score, [BP-2] its mode and payer (PD_NONE none), [BP-4] its cost;
+; then on at PD_DONE (the game's own payment, 61F92h, skipped). Registers kept but DI.
+PD_MONSTER  equ 0x61FA7 - 0x61EE3
+PD_DONE     equ 0x61FE8 - 0x61EE3
+PD_WIS      equ 0x1D
+PD_FORTRESS equ 27
+PD_NONE     equ 0xFFFF
+pd_modes    db 24, 27, 28, 30, 33       ; (Tower of Iron Will, Intellect Fortress, Mental Barrier, Mind Blank, Thought Shield)
+PD_COUNT    equ $ - pd_modes
+pd_best     dw 0
+pd_cost     dw 0
+pd_who      dw 0
+pd_member   dw 0
+pd_only     db 0
+pd_tried    dw 0                        ; (counts for a look in play: defences worked out, modes taken)
+pd_taken    dw 0
+psi_defend:
+        call kp_if_frame        ; (it calls the game: interrupts as the caller had them)
+        pusha
+        push es
+        mov si, sp              ; [SI+2] DI as pushed, [SI+18] the INT's IP
+        cmp word [bp + 6], 4
+        jl .party
+        add word [ss:si + 18], PD_MONSTER
+        jmp .out
+.party: inc word [cs:pd_tried]
+        mov [cs:pd_best], di
+        mov word [cs:pd_cost], 0
+        mov word [cs:pd_who], PD_NONE
+        mov byte [cs:pd_only], 0
+        mov ax, [bp + 6]
+        call pd_try
+        mov byte [cs:pd_only], PD_FORTRESS
+        xor cx, cx
+.ally:  cmp cx, [bp + 6]
+        je .next
+        mov ax, cx
+        call fighter_creature
+        jc .next
+        imul bx, ax, CREATURE_SIZE
+        les ax, [CREATURES_PTR]
+        add bx, ax
+        cmp word [es:bx], 0
+        jle .next
+        cmp byte [es:bx + CREATURE_STATUS], 1
+        jne .next               ; (not Okay: no help, nor its distance asked)
+        mov ax, ds
+        add ax, DISTANCE_SEG
+        mov [cs:sf_distance + 2], ax
+        push cx
+        push word [bp + 6]
+        push cx
+        call far [cs:sf_distance]
+        add sp, 4
+        pop cx
+        cmp ax, 1
+        jne .next
+        mov ax, cx
+        call pd_try
+.next:  inc cx
+        cmp cx, 4
+        jb .ally
+        mov word [bp - 2], PD_NONE
+        mov ax, [cs:pd_who]
+        cmp ax, PD_NONE
+        je .done
+        mov [bp - 2], ax
+        inc word [cs:pd_taken]
+        movzx ax, ah
+        call fighter_creature
+        imul bx, ax, CREATURE_SIZE
+        les ax, [CREATURES_PTR]
+        add bx, ax
+        mov ax, [cs:pd_cost]
+        mov [bp - 4], ax
+        sub [es:bx + 2], ax
+        mov ax, [cs:pd_best]
+        mov [ss:si + 2], ax     ; (DI)
+.done:  add word [ss:si + 18], PD_DONE
+.out:   pop es
+        popa
+        iret
+; PD_TRY: party member AX's defence modes (PD_ONLY's alone if set) against PD_BEST: a better score taken
+; (PD_BEST, PD_COST, PD_WHO: the mode, the member in the high byte). DS the game's; AX, BX, DX, DI, ES
+; changed.
+pd_try:
+        push cx
+        push si
+        mov si, ax              ; SI the member
+        call fighter_creature
+        jc .ret
+        mov cx, ax              ; CX its creature
+        imul di, ax, CREATURE_SIZE
+        les bx, [CREATURES_PTR]
+        add di, bx              ; (ES:DI the creature)
+        movzx dx, byte [es:di + PD_WIS]
+        push word [es:di + 2]   ; (its PSP)
+        xor bx, bx
+.mode:  movzx ax, byte [cs:pd_modes + bx]
+        cmp byte [cs:pd_only], 0
+        je .any
+        cmp al, [cs:pd_only]
+        jne .skip
+.any:   push bx
+        push dx
+        call pd_score           ; AX the score, DX the cost; CF not known
+        jc .no
+        mov bx, sp
+        cmp dx, [ss:bx + 4]
+        ja .no                  ; (not the PSP for it)
+        cmp ax, [cs:pd_best]
+        jg .take
+        jl .no
+        cmp word [cs:pd_who], PD_NONE
+        je .no                  ; (WIS - 7's own, free)
+        cmp dx, [cs:pd_cost]
+        jae .no
+.take:  mov [cs:pd_best], ax
+        mov [cs:pd_cost], dx
+        mov bx, [ss:bx + 2]
+        mov al, [cs:pd_modes + bx]
+        mov ah, [cs:pd_member]
+        mov [cs:pd_who], ax
+.no:    pop dx
+        pop bx
+.skip:  inc bx
+        cmp bx, PD_COUNT
+        jb .mode
+        pop ax
+.ret:   pop si
+        pop cx
+        ret
+; PD_SCORE: for member SI (creature CX, DX its WIS) and mode AX: AX its score (DX + the adjustment + its
+; rank - 1) and DX its cost, the kit's; CF if it doesn't know it. BX, ES changed.
+pd_score:
+        push si
+        mov [cs:pd_member], si
+        push ax
+        mov bx, ds
+        sub bx, PSI_KNOWN_SEG
+        mov es, bx
+        imul bx, si, 0x22
+        add bx, ax
+        movzx si, byte [es:bx + PSI_KNOWN]
+        shr si, 1               ; (its rank)
+        jz .not
+        add dx, si
+        dec dx
+        mov ax, ds
+        sub ax, PSI_COSTS_SEG
+        mov es, ax
+        pop bx
+        imul bx, bx, 3
+        movsx ax, byte [es:bx + PSI_COSTS]
+        sar ax, 3
+        add dx, ax              ; DX the score
+        movzx si, byte [es:bx + PSI_COSTS + 1]
+        push dx
+        push cx
+        mov ax, cx
+        call psi_kit
+        xchg ax, si             ; (AX the cost, SI the kit)
+        mov cx, si
+        mov bx, PSP_TP_FIRST
+        call kit_psp_of
+        pop cx
+        pop dx
+        xchg ax, dx             ; AX the score, DX the cost
+        clc
+        pop si
+        ret
+.not:   pop ax
+        stc
+        pop si
+        ret
 psp_keep_dx:
         push si
         mov si, dx

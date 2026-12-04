@@ -1019,6 +1019,10 @@ PATCHES: Tuple[Patch, ...] = (
     # ... and shown under the pointer on the USE screen (SL's psp_hover: DSCLOG2's PSP_HOVER, site 109)
     Patch("psp_hover", 0x97135, bytes.fromhex("268a87e107"), _site(109, 5)),
     Patch("psp_defence", 0x61FA1, bytes.fromhex("26294702"), _site(193, 4)),
+    # a psionic defence: a party member's best defence mode it knows (or Intellect Fortress lent by a member
+    # a square away), at the manual's power score, picked by the game and paid for (DSCLOG2's PSI_DEFEND,
+    # site 129; a monster's as the game has it): SL's psionic_defence
+    Patch("psionic_defence", 0x61EE0, bytes.fromhex("837e06047c03"), _site(129, 6)),
     Patch("psp_keep", 0x619DC, bytes.fromhex("268a87e207"), _site(194, 5)),
     Patch("psp_can_keep", 0x616A8, bytes.fromhex("268a87e207"), _site(195, 5)),
     # ... the kits' hit dice (SL's hit_die; kits.hit_die, kits.hit_gain) where the level up takes a level's

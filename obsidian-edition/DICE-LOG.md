@@ -194,7 +194,7 @@ creatures save again as they stay in them; those lines have no "from".
 | `Cilla tries to climb walls: d100 = 40 -> failure (an effect stops it)` | A thief skill an effect rules out, with no chance shown. |
 | `Zulak uses Graft Weapon: power check d20 = 14, needs 11 or less -> it fails` | A psionic power's check: a d20 at or under the power's score. |
 | `    K'ratchek spends 16 PSP (52 -> 36)` | PSP used for a power, or to keep one up. |
-| `Gerakis's psionic defence: d6 = 5 and 6, both need over 4 (the attacker's power check d20) -> resisted` | A psionic attack mode (Ego Whip, Id Insinuation, Psychic Crush, Psionic Blast) resisted or not: its target rolls 1 to its defence twice, each needing more than the attacker's power check (see [Psionics](HOW-THE-GAME-WORKS.md#psionics)). |
+| `Terrannus's psionic defence (Intellect Fortress from Gerakis, 4 PSP): d19 = 13, needs over 17 (the attacker's power check d20) -> not resisted` | A psionic attack mode (Ego Whip, Id Insinuation, Psychic Crush, Psionic Blast) resisted or not: its target rolls 1 to its defence twice, each needing more than the attacker's power check (see [Psionics](HOW-THE-GAME-WORKS.md#psionics)). A party member's line names the defence mode used and its PSP (`from` a member lending Intellect Fortress, who pays), or `(WIS - 7)` when none did better ([psionic defence modes](FEATURES.md#psionic-defence-modes)); a monster's names none. |
 | `Cilla picks Tobrian's pocket: d100 = 23, needs 45 or less -> success` | A thief's Pick Pockets button on the USE screen. |
 | `  Daaki moves silently to get away: d100 = 12, needs 55 or less -> success` | A failed pick: a move silently roll to get away. |
 | `Cilla tries to open locks: d100 = 40 -> failure (Cilla failed this lock at this thief level: another try once a level is gained)` | A lock this thief has failed, tried again before a level is gained (see [Thief skills from AD&D's table](FEATURES.md#thief-skills-from-adds-table)): no chance, whatever the roll. Another thief may still try. |
@@ -341,7 +341,7 @@ are named as it names them ([its creatures](CREATURES.md#wake-of-the-ravager)).
 **The same as in Shattered Lands**: the rounds and turns, attacks with their THAC0 broken down (the
 cahulaks' heads named: `-2 cahulaks, main head at DEX 12`), damage and the HP left, saving throws with the
 d20 and each modifier by name, spells and their dice, a held or tangled target, hiding and backstabs, the
-enemy chosen with Tab and the chance to hit, F10, the squares in reach shown and hidden with R, effects starting and ending (`Thy'rokh gives Paralyzed to
+enemy chosen with Tab and the chance to hit, psionic power checks and defences, F10, the squares in reach shown and hidden with R, effects starting and ending (`Thy'rokh gives Paralyzed to
 Draxan`), PSP spent and regained, ability scores changing, the kills (`Draxan is killed`) and the fight's
 summary, the XP each kill gave with the bonus for high prime requisites (`XP: Terrannus +1100 (+100 for Cleric,
 WIS 19) ... (for Draxan 4000)`), the level-ups and their hit points, the XP held at the sequel's own cap

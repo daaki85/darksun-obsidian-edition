@@ -125,8 +125,12 @@ STATIC_SECOND_RETURN = bytes.fromhex("83c4048ad08a46ff983b46f8")
 # A psionic attack mode's target defends (5D718h, the target, the attack's elements 400h): two
 # random(1, its defence) rolls, each over the attacker's power check d20 (pushed after them, the
 # call's [BP+0Ah]); both over it resist the attack (the second rolled only after a first over it)
-DEFENCE_FIRST_RETURN = bytes.fromhex("83c4045a3bd07d20")
-DEFENCE_SECOND_RETURN = bytes.fromhex("83c4045a3bd07d05")
+# (the sequel's, 62000h: the same code, its jumps shorter)
+DEFENCE_FIRST_RETURN = (bytes.fromhex("83c4045a3bd07d20"), bytes.fromhex("83c4045a3bd07d19"))
+DEFENCE_SECOND_RETURN = (bytes.fromhex("83c4045a3bd07d05"), bytes.fromhex("83c4045a3bd07d04"))
+# ... a party member's defence mode, as the helpers' PSI_DEFEND left it in the routine's [BP-2] (the mode, the
+# member paying in the high byte; FFFFh none: WIS - 7) and [BP-4] (its PSP)
+DEFENCE_MODE_LOCAL, DEFENCE_COST_LOCAL, DEFENCE_NONE = -2, -4, 0xFFFF
 # ... and in the routine that adds up a spell's damage dice
 SPELL_DAMAGE_RETURN = bytes.fromhex("83c4045a03d0")
 # ... and in the routine that works out a spell's duration (its arguments: spell, caster level);
@@ -4774,7 +4778,7 @@ class DiceLog:
         if low is None or high is None or high < low:
             return None
         roll = low + scaled(e.raw, high - low + 1)
-        if e.parent_code.startswith(DEFENCE_FIRST_RETURN) or e.parent_code.startswith(DEFENCE_SECOND_RETURN):
+        if e.parent_code.startswith(DEFENCE_FIRST_RETURN + DEFENCE_SECOND_RETURN):
             return self._psionic_defence(e, roll, high, e.parent_code.startswith(DEFENCE_SECOND_RETURN))
         if (low, high) != (1, 20):
             return None
@@ -4816,13 +4820,25 @@ class DiceLog:
 
     def _psionic_defence(self, e: Entry, roll: int, defence: int, second: bool) -> List[str]:
         """A psionic attack mode's target resists with two rolls of 1 to its defence (the better of
-        WIS - 7, a raised defence mode's, a monster's level; at least 1), each over the attacker's
-        power check d20: the first, then the second only if the first is over it."""
+        WIS - 7 and, for a party member, the defence mode the helpers picked (PSI_DEFEND: its own, or
+        Intellect Fortress lent by a member beside it, named with its PSP), a monster's level; at least
+        1), each over the attacker's power check d20: the first, then the second only if the first is
+        over it."""
         attack, who = e.arg(0x0A), e.parent_arg(6)
         if attack is None:
             return []
         name = self._name(who) if who is not None else "the target"
-        head = f"  {name}'s psionic defence: d{defence} = "
+        mode = ""
+        if who is not None and who < 4:
+            picked, cost = e.parent_local(DEFENCE_MODE_LOCAL), e.parent_local(DEFENCE_COST_LOCAL)
+            picked = None if picked is None else picked & 0xFFFF
+            if picked == DEFENCE_NONE:
+                mode = " (WIS - 7)"
+            elif picked is not None and cost is not None:
+                power, payer = picked & 0xFF, picked >> 8
+                lent = f" from {self._name(payer)}" if payer != who else ""
+                mode = f" ({self.game.spell_name(self.game.psionic_first + power)}{lent}, {cost} PSP)"
+        head = f"  {name}'s psionic defence{mode}: d{defence} = "
         need = f"over {attack} (the attacker's power check d20)"
         key = (e.ss, e.parent_bp)
         if not second:

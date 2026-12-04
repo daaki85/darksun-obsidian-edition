@@ -437,7 +437,7 @@ their results stand. `spell_arrows` also left `RESOURC2.GFF` as it was then.
   power known: `ravkits.py power MEMBER POWER` gives one (0Ah) and 200 PSP. The USE screen (C) opens on the
   member's magic for a caster: its class button (game 150,171) turns it to PSIONIC, the discipline button
   (195,171) goes round Metabolic and Telepath (Telepath's second icon, 192,59, Psionic Blast). A use costs 10 PSP;
-  a failed power check 5, with no line (the power check isn't in the sequel's dice log). A member hit this round
+  a failed power check 5 (the power check in the sequel's dice log since 2026-12-04, DSCLOG2's range filter). A member hit this round
   has its powers crossed out too (the casting rule above).
 - **The sequel's spell rules played** (logs/2026-11-28-ravager-spell-rules.md): a picked icon on USE names its spell or
   power in the bottom bar (hovering doesn't); Ar'anda's Metabolic page (`ravkits.py power 0 7` added) has Energy

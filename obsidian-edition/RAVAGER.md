@@ -176,6 +176,8 @@ which bugs of its own are mended. Below is only what is different in the sequel.
   With the Loader, **DONE** opens **CHOOSE A SPELL** for as many as the game would have given, level by
   level, then **PICK A PSIONIC POWER**, then any weapon specs, one window at a time. **EXIT** leaves the rest to the game, and **EDIT** keeps the powers
   of a member whose classes and disciplines stay.
+- **[Psionic defence modes](FEATURES.md#psionic-defence-modes)** are picked by the game in the sequel too, at
+  the manual's power scores, Intellect Fortress guarding the members beside its owner, as in Shattered Lands.
 - **[A level cap by XP](FEATURES.md#level-cap-by-xp)** of its own in the sequel: **5,625,000 XP**, shared between a
   character's classes as Shattered Lands' 749,999 is, in place of the game's stop at 15th. Levels go past
   the sequel's table (20th) to 30th by AD&D's tables, as far as the share allows: most characters of three

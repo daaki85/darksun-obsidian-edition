@@ -1852,6 +1852,31 @@ How it works:
 
 **In Wake of the Ravager:** yes ([how](RAVAGER.md#the-mod-in-the-sequel)).
 
+### Psionic defence modes
+
+Both games' manuals say that when a character is attacked psionically, "the game automatically
+activates whichever defense it deems appropriate". Now it does: against Psychic Crush, Ego Whip, Id
+Insinuation or Psionic Blast, a party member defends with the best defence mode it knows and has the
+PSP for, at the manual's power score, paying the mode's PSP for that attack.
+
+| Defence | Score | PSP | Guards |
+|---|---|---|---|
+| Tower of Iron Will | WIS − 2 | 6 | its owner |
+| Mental Barrier | WIS − 2 | 3 | its owner |
+| Intellect Fortress | WIS − 3 | 4 | its owner, and the party members a square from it (its owner pays) |
+| Thought Shield | WIS − 3 | 1 | its owner |
+| Mind Blank | WIS − 7 | none | everyone, always on (a monster its level if that's better) |
+
+A power picked again at a level up scores 1 more each time. On a tie the cheaper mode is used; one
+that does no better than WIS − 7 isn't used at all. Monsters defend as the game has them. The dice
+log names the defence and who paid (`Dag's psionic defence (Intellect Fortress from Kael, 4 PSP):
+d15 = ...`). *(The game used a defence mode only once it had been used from the USE screen, and
+then at 1 plus half its PSP, whatever the character's WIS: Mind Blank and Thought Shield never helped,
+and the others only at WIS 10 or less.)* Rules: [psionics](PLAYER-GUIDE.md#psionics). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#psionic-defence-modes).
+
+**In Wake of the Ravager:** yes, the same ([how](RAVAGER.md#the-mod-in-the-sequel)).
+
 ### Looting a body: T and Shift+T
 
 With a body's (or a chest's) window open, **T** takes everything in it and **Shift+T** everything

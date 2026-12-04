@@ -1787,7 +1787,12 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
 **A power aimed at a party member, in Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md):
 the game refuses a member as a power's target; make the target's side byte (creature +15h) 7, a
 Draxan's, for the click, and both members' if two stand on the spot; put it back after. A failed
-power check costs 5 PSP and leaves no dice log line. `ravkits.py power MEMBER POWER` gives a member
+power check costs 5 PSP (its dice log line since 2026-12-04). A member hit this round, or one whose class
+can't (Terrannus, Gerakis), has its powers crossed out: Ar'Anda is the one to cast with. A member's WIS
+and PSP written in memory go back to the sheet's at the next round's start: write them on the turn.
+The PSIONIC page's icons are 18 apart from (176,59), the second row at y 79 (the window is 640x480: a
+game y is the screen's / 2.4). In Shattered Lands the same: "can't cast X there", and the member's
+creature +1Dh/+1Eh made 2/2 (a foe's) takes the click ([the defence modes' play](logs/2026-12-04-psionic-defence-modes.md)). `ravkits.py power MEMBER POWER` gives a member
 a power for a test (PSP 200), `ravkits.py blast` reads the blast's counters.
 
 **Aiming a spell in Wake of the Ravager's fight** (logs/2026-11-27-ravager-shinobi-spells.md): with the
