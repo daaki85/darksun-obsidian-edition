@@ -122,6 +122,7 @@ ADDRESSES: Dict[str, object] = {
     "CREATURE_SIZE": ravager.CREATURE_SIZE, "SHEET_SIZE": ravager.SHEET_SIZE, "ITEM_SIZE": ravager.ITEM_SIZE,
     "WHOSE_TURN": ravager.WHOSE_TURN, "REGION": 0x140C, "EFFECT_COUNT": 0x2100,
     "FINE_BOW_NAME": ravager.FINE_BOW_NAME,  # (the Spellarcher's Fine Bow: DSCLOG2's FINE_HIT)
+    "ELF_OWN_TYPES": ravager.ELF_OWN_TYPES,  # (Bloodletter, a long sword for an elf's +1: DSCLOG2's ELF_HIT)
     # the game's flags and numbers: far pointers to SAVE chunks 30 (101 bytes) and 31 (200 words), SL's 1352h
     # and 1356h (the flags' bytes in memory the same as a loaded save's chunk, 2026-11-28; RAV_NUMBERS_PTR)
     "FLAGS_PTR": 0x15F2, "NUMBERS_PTR": 0x15F6,
@@ -2637,6 +2638,26 @@ class RavDiceLog(dicelog.DiceLog):
             finally:
                 self.guest.writable = before
             self._locks_written = data
+
+    def read_languages(self, member: int) -> int:
+        """The percentage on DSCLOG2's Effects page (SH_READ_LANG)."""
+        gd = self.game
+        level = gd.class_level(member, game.THIEF)
+        if not level:
+            return 0
+        skill = game.READ_LANGUAGES
+        race = gd.sheet(member)[game.SHEET_RACE]
+        table = (gd.load_seg + game.THIEF_TABLE_SEG) * 16
+        adjust = struct.unpack("b", self.guest.read(table + game.THIEF_RACE + 8 * race + skill, 1))[0]
+        if gd.rules & game.RULE_THIEF_TABLE:
+            scores = game.AD_D_THIEF[skill]
+            intelligence = gd.creature(member)[game.CREATURE_ABILITIES + 3]
+            chance = min(game.THIEF_MOST, scores[min(level, len(scores))-1] + adjust +
+                         game.int_read_adjustment(intelligence))
+        else:
+            base = struct.unpack("b", self.guest.read(table + skill, 1))[0]
+            chance = base + 4 * level + adjust
+        return max(0, min(100, chance))
 
     def _stats_table(self) -> Optional[int]:
         """DSCLOG2's STATS (its tail, the header's +162: RS_ENTRY), with it and the header's stamp and reply

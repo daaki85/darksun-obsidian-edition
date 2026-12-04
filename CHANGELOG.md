@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: the rules, both games** (branch `claude/elf-weapon-bonus`, the user's ask): an elf is 1 better to hit with a
+bow, a long sword or a short sword (the sequel's Bloodletter too, a long sword; not a spell's weapon), as a
+halfling is with a sling; always on, for anyone of the race. DSCLOG's and DSCLOG2's `ELF_HIT` after the Fine Bow's;
+`+1 elf` in the dice log and in the THAC0 the Loader shows. Dark Sun Recompiled needs its helpers' rebuild.
+
 **New in both games**
 
 - The Day and night option follows the clock outdoors. Roofed rooms and caves take a warm tint from 18:00 to 06:00. The leader’s square sets the lighting for the view.
@@ -68,7 +73,7 @@ Releases, newest first (2.17.1 and older in the archive):
 
 **Dev**
 
-- Moved the dust renderer and its row buffer into both helpers’ tails, along with the Shattered Lands dust tables and Ravager’s item-charge formatter. The final helpers retain 2,128 and 2,624 bytes beyond their reserved segment margins respectively.
+- Moved the dust renderer and its row buffer into both helpers’ tails, along with the Shattered Lands dust tables and Ravager’s item-charge formatter. The final helpers retain 2,000 and 2,496 bytes beyond their reserved segment margins respectively.
 
 **Fixed: the game** (branch `claude/kreen-bodies-arena`, the user's find): a dead thri-kreen's body (the mod's own
 picture, since 2.20.1) is cleared when the party leaves an area, as the game clears every other body; the arena's

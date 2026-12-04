@@ -3733,6 +3733,8 @@ probe_attacks:
         sub [bp + 0x0A], ax
         call fine_hit           ; (the Fine Bow's +1)
         sub [bp + 0x0A], ax
+        call elf_hit            ; (an elf's +1 with a bow, a long sword or a short sword)
+        sub [bp + 0x0A], ax
         call kit_extra          ; (a Battle Dancer's dance, a Wilderness Avenger's against undead)
         sub [bp + 0x0A], ax
         pop ax
@@ -16938,7 +16940,10 @@ size_pre:
         jc .box
         call sl_write               ; (over the count on: "1.5x1D6+1")
 .box:   cmp dword [bp - 6], 0
-        jne .push                   ; (an item box's only)
+        je .item_box
+        call wide_damage
+        jmp .push
+.item_box:
         mov ax, 0x0402              ; (Shillelagh: 2D4, its line 1D6+1)
         mov dl, -1
         cmp si, SHILLELAGH_TYPE
@@ -16977,6 +16982,8 @@ size_pre:
         pop ax
         pop bp
         iret
+
+        SHARED_wide_damage sl_change, sl_parse, sl_write
 
 ; BOX_FIT: an item box's damage line at SS:[BP-2Eh] ("2D4+1/1D10+1"), drawn at x AX and y DX of the box's
 ; window: on the box's last row, the one its INFO button shares (y BOX_INFO_ROW on: the box's text starts at
@@ -26685,6 +26692,40 @@ fine_hit:
         jne .out
         inc ax
 .out:   ret
+
+; ELF_HIT: AX 1 if PROBE_ATTACKS' attacker (its sheet [BP+10h]) is an elf and its weapon (the item [BP+12h],
+; its type [BP+14h]) a bow, a long sword or a short sword by KIND_OF_TYPE (the user's, 2026-12-04, as a
+; halfling's +1 with a sling: game.elf_weapon), else 0. Always on, as the halfling's. Others kept.
+ELF_RACE equ 3
+LONG_SWORD_KIND equ 0
+SHORT_SWORD_KIND equ 3
+elf_hit:
+        push bx
+        push si
+        push es
+        cmp word [bp + 0x12], 0x270F
+        jae .none               ; (no weapon)
+        mov si, [bp + 0x14]
+        cmp si, KIND_TYPES
+        jae .none
+        mov al, [cs:si + kind_of_type]
+        cmp al, LONG_SWORD_KIND + 1
+        je .kind
+        cmp al, SHORT_SWORD_KIND + 1
+        je .kind
+        cmp al, BOW_KIND
+        jne .none
+.kind:  mov ax, [bp + 0x10]
+        call sheet_of_ax
+        cmp byte [es:bx + 0x18], ELF_RACE
+        jne .none
+        mov ax, 1
+        jmp .out
+.none:  xor ax, ax
+.out:   pop es
+        pop si
+        pop bx
+        ret
 
 ; FINE_ITEM: ZF set if the item whose number is on the stack (taken off it) is named FINE_BOW_NAME.
 ; All registers kept.

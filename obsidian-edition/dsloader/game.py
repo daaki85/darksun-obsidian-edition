@@ -1063,6 +1063,11 @@ class WeaponHit(NamedTuple):
     order: int = 0  # its place among the creature's items: the game's attack swings in this order
 
 
+    def bite_thac0(self) -> int:
+        """The second natural set shares unarmed modifiers except NS_FIST's talon bonus."""
+        return self.thac0 + sum(n for why, n in self.parts if why == EFFECT_NAMES[CLAW_EFFECT])
+
+
 class ItemSave(NamedTuple):
     """An item's numbers against the game's acid and corroding touch (game.item_save)."""
     name: str  # "Leather Chest Armor +1"
@@ -1328,6 +1333,22 @@ def halfling_shot(sheet: bytes, item_type: int) -> bool:
     kind = specialize.kind_of(item_type)
     return len(sheet) > SHEET_RACE and sheet[SHEET_RACE] == HALFLING_RACE \
         and kind is not None and specialize.KINDS[kind] in HALFLING_KINDS
+
+
+ELF_RACE = 3
+ELF_KINDS = ("bow", "long sword", "short sword")  # (specialize.KINDS': the kinds DSCLOG's ELF_HIT tests)
+ELF_OWN_TYPES: Tuple[int, ...] = ()  # (item types of no kind that count as a long sword: the sequel's Bloodletter, ravlog's)
+
+
+def elf_weapon(sheet: bytes, item_type: Optional[int]) -> bool:
+    """An elf's +1 with a bow, a long sword or a short sword (the user's, 2026-12-04, as a halfling's with a
+    sling; DSCLOG's and DSCLOG2's ELF_HIT, always on): the attacker an elf, the item type of its weapon of one
+    of ELF_KINDS (specialize.kind_of: not a spell's weapon) or one of ELF_OWN_TYPES."""
+    from . import specialize
+    if item_type is None or len(sheet) <= SHEET_RACE or sheet[SHEET_RACE] != ELF_RACE:
+        return False
+    kind = specialize.kind_of(item_type)
+    return item_type in ELF_OWN_TYPES or (kind is not None and specialize.KINDS[kind] in ELF_KINDS)
 
 
 class GameData:
@@ -2530,7 +2551,7 @@ class GameData:
             out.append(SaveNow(base, min(20, max(2, base - sum(n for n, _ in parts))), parts))
         return out
 
-    def weapon_hits(self, creature: int, unarmed: bool = False) -> List[WeaponHit]:
+    def weapon_hits(self, creature: int, unarmed: bool = False, *, include_natural: bool = False) -> List[WeaponHit]:
         """THAC0 with each weapon the creature has ready (right hand, left hand, missile), as the
         game's attack works it out before the target is known (not from behind or backstabbing,
         nor the target's Blur); unarmed (item -1) when it has none, and with UNARMED when it has
@@ -2595,6 +2616,8 @@ class GameData:
                 parts.append(("halfling", 1))
             if struct.unpack_from("<H", item, ITEM_NAME)[0] == FINE_BOW_NAME:  # (DSCLOG's FINE_HIT)
                 parts.append(("fine", FINE_TO_HIT))
+            if elf_weapon(self.sheet(creature), struct.unpack_from("<H", item, ITEM_TYPE)[0]):  # (ELF_HIT)
+                parts.append(("elf", 1))
             from . import specialize  # (weapon specialization: DSCLOG's PROBE_ATTACKS)
             item_type = struct.unpack_from("<H", item, ITEM_TYPE)[0]  # (KIND stays the weapon kind)
             skill = specialize.skill(self.sheet(creature), item_type)
@@ -2634,7 +2657,7 @@ class GameData:
             out.append(WeaponHit(index, slot, self.item_label(item, typ), base - sum(n for _, n in parts), parts,
                                  skill, halves, struct.unpack_from("<H", item, ITEM_TYPE)[0],
                                  struct.unpack_from("<H", typ, 4)[0], typ[0x0A], places[index]))
-        if not out or unarmed and all(h.slot == MISSILE_SLOT for h in out):
+        if include_natural or not out or unarmed and all(h.slot == MISSILE_SLOT for h in out):
             parts = [("STR", table(STR_TO_HIT, strength))] + common
             if self.rules & RULE_NEW_SPELLS and CLAW_EFFECT in ids:
                 parts.append((EFFECT_NAMES[CLAW_EFFECT], 1))  # (DSCLOG's NS_FIST)
