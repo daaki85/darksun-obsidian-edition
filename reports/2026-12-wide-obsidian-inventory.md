@@ -143,3 +143,14 @@ In the disposable pens save, Gerakis received the Loader's Wand of Missiles, obj
 | Power undisclosed | Power shown |
 |---|---|
 | ![Wand with the public glyph and usable party members](../playtest/reviews/wide-screens/game-style-sl-wand-undisclosed.png) | ![Wand with Magic Missile, its charges and party members](../playtest/reviews/wide-screens/game-style-sl-wand.png) |
+
+### Live sheet corrections
+
+The carved ATTRIBUTES title sits below the upper relief. The ability and combat labels use gold and their values use ivory, following the Cermak reference. The lower face samples the current game's inventory grain below its message bar. The fourth party member’s HP and condition sit on that same face. The native portrait column is 48 pixels wide, but its final HP caption can reach farther towards the purse.
+
+The earlier Ravager review capture used a stock-format save with the modded executable. The stock character sheet occupies 66 bytes and the mod expects 72. Repeating the after-ambush route with the Loader’s converted copy gives 48/48, 1/64, 75/75 and 143/165. At 1080p the portrait check compares each foreground caption texel on the native screen to all sixteen output pixels of its wide counterpart. All four captions matched in both games. The 1440p details below show nearest-neighbour presentation of the captured 1080p frames.
+
+| Game | Live sheet | Marked areas at 1080p | Marked areas at 1440p |
+|---|---|---|---|
+| Shattered Lands | [Gerakis](../playtest/reviews/wide-screens/sl-inventory-divider-live.png) | [Details](../playtest/reviews/wide-screens/sl-inventory-stone-1080.png) | [Details](../playtest/reviews/wide-screens/sl-inventory-stone-1440.png) |
+| Wake of the Ravager | [Thy’rokh](../playtest/reviews/wide-screens/rav-inventory-divider-live.png) | [Details](../playtest/reviews/wide-screens/rav-inventory-stone-1080.png) | [Details](../playtest/reviews/wide-screens/rav-inventory-stone-1440.png) |
