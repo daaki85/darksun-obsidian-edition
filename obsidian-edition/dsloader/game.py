@@ -1330,6 +1330,22 @@ def halfling_shot(sheet: bytes, item_type: int) -> bool:
         and kind is not None and specialize.KINDS[kind] in HALFLING_KINDS
 
 
+ELF_RACE = 3
+ELF_KINDS = ("bow", "long sword", "short sword")  # (specialize.KINDS': the kinds DSCLOG's ELF_HIT tests)
+ELF_OWN_TYPES: Tuple[int, ...] = ()  # (item types of no kind that count as a long sword: the sequel's Bloodletter, ravlog's)
+
+
+def elf_weapon(sheet: bytes, item_type: Optional[int]) -> bool:
+    """An elf's +1 with a bow, a long sword or a short sword (the user's, 2026-12-04, as a halfling's with a
+    sling; DSCLOG's and DSCLOG2's ELF_HIT, always on): the attacker an elf, the item type of its weapon of one
+    of ELF_KINDS (specialize.kind_of: not a spell's weapon) or one of ELF_OWN_TYPES."""
+    from . import specialize
+    if item_type is None or len(sheet) <= SHEET_RACE or sheet[SHEET_RACE] != ELF_RACE:
+        return False
+    kind = specialize.kind_of(item_type)
+    return item_type in ELF_OWN_TYPES or (kind is not None and specialize.KINDS[kind] in ELF_KINDS)
+
+
 class GameData:
     """Lookups into the running game's memory for one session."""
 
@@ -2592,6 +2608,8 @@ class GameData:
                 parts.append(("halfling", 1))
             if struct.unpack_from("<H", item, ITEM_NAME)[0] == FINE_BOW_NAME:  # (DSCLOG's FINE_HIT)
                 parts.append(("fine", FINE_TO_HIT))
+            if elf_weapon(self.sheet(creature), struct.unpack_from("<H", item, ITEM_TYPE)[0]):  # (ELF_HIT)
+                parts.append(("elf", 1))
             from . import specialize  # (weapon specialization: DSCLOG's PROBE_ATTACKS)
             item_type = struct.unpack_from("<H", item, ITEM_TYPE)[0]  # (KIND stays the weapon kind)
             skill = specialize.skill(self.sheet(creature), item_type)
