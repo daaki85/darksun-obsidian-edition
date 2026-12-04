@@ -297,6 +297,7 @@ def ac_limit_fixed(original: bytes) -> bytes:
     work = bytes.fromhex("2d0500" "7f02" "33c0" "99" "bb0300" "f7fb" "f7d8" "050500" "eb03")  # 5 - max(levels - 5, 0) / 3
     out = head + work + bytes.fromhex("b80070") + bytes.fromhex("8946fc") + original[49:]
     return out + b"\x90" * (52 - len(out))
+PSI_DEF_SITE = NS_IMAGE + 148  # (a psionic defence: a party member's defence modes, DSCLOG's PSI_DEFEND)
 NIGHT_SITE = NS_IMAGE + 147  # (the map's walls and things drawn: DSCLOG's NIGHT_PASS, the hour's colours)
 NIGHT_SITES = (0x1E707, 0x24814, 0x24B66, 0x27465, 0x274F1, 0x275A2)  # ("add sp,8" after each 1DBD:0002 call)
 
@@ -1338,6 +1339,10 @@ PATCHES = (
     # ... and shown under the pointer on the USE screen (its line's PSP: the kit's for the character on show)
     Patch("psp_hover", 0x890A1, bytes.fromhex("268a870100"), _site(PSP_HOVER_SITE, 5)),
     Patch("psp_defence", 0x5D820, bytes.fromhex("26294702"), _interrupt(VEC_PSP_DEFENCE, 4)),
+    # a psionic defence: a party member's best defence mode it knows (or Intellect Fortress lent by a
+    # member a square away), at the manual's power score, picked by the game and paid for (DSCLOG's
+    # PSI_DEFEND; a monster's as the game has it)
+    Patch("psionic_defence", 0x5D761, bytes.fromhex("837e06047c03"), _site(PSI_DEF_SITE, 6)),
     # a cure's healing (the spells' own handler, as it goes to be healed): a Healer's and a
     # Lifebinder's (kits.cure_bonus, kits.cure_die)
     Patch("cure", 0x79619, bytes.fromhex("900e"), _interrupt(VEC_CURE, 2)),

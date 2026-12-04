@@ -1266,20 +1266,29 @@ class SaveTests(unittest.TestCase):
         self.assertTrue(any(dicelog.RANGE_SITE.startswith(f) for f in dicelog.FILTERS))
 
     def test_psionic_defence(self):
-        """Two rolls of 1 to the defence (here 6), both over the attacker's d20 (4) to resist."""
+        """Two rolls of 1 to the defence (here 6), both over the attacker's d20 (4) to resist; a party member's
+        defence mode, as PSI_DEFEND left it at [BP-2] (the mode, the payer above) and [BP-4] (its PSP), named,
+        in either game's code."""
         log = self.power_check_game()
-        frame = locals_at(0x10)
-        first = entry(raw_for(5, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
-                      parent_code=dicelog.DEFENCE_FIRST_RETURN, parent_locals=frame)
-        self.assertEqual(log.describe(first), [])
-        second = entry(raw_for(6, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
-                       parent_code=dicelog.DEFENCE_SECOND_RETURN, parent_locals=frame)
-        self.assertEqual(log.describe(second), ["  Dag's psionic defence: d6 = 5 and 6, both need over 4 "
-                                                "(the attacker's power check d20) -> resisted"])
-        fail = entry(raw_for(2, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
-                     parent_code=dicelog.DEFENCE_FIRST_RETURN, parent_locals=frame)
-        self.assertEqual(log.describe(fail), ["  Dag's psionic defence: d6 = 2, needs over 4 "
-                                              "(the attacker's power check d20) -> not resisted"])
+        log.game.spell_name = lambda spell: {game.PSIONIC_FIRST + 28: "Mental Barrier",
+                                             game.PSIONIC_FIRST + 27: "Intellect Fortress"}.get(spell, "?")
+        log.game.combatant_name = lambda c: ["Dag", "Kael"][c] if c < 2 else "?"
+        for first_code, second_code in zip(dicelog.DEFENCE_FIRST_RETURN, dicelog.DEFENCE_SECOND_RETURN):
+            for frame, mode in ((locals_at(0x28, m2=-1), " (WIS - 7)"),
+                                (locals_at(0x28, m2=28, m4=3), " (Mental Barrier, 3 PSP)"),
+                                (locals_at(0x28, m2=27 | 1 << 8, m4=4), " (Intellect Fortress from Kael, 4 PSP)")):
+                with self.subTest(code=first_code.hex(), mode=mode):
+                    first = entry(raw_for(5, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
+                                  parent_code=first_code, parent_locals=frame)
+                    self.assertEqual(log.describe(first), [])
+                    second = entry(raw_for(6, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
+                                   parent_code=second_code, parent_locals=frame)
+                    self.assertEqual(log.describe(second), [f"  Dag's psionic defence{mode}: d6 = 5 and 6, both need "
+                                                            "over 4 (the attacker's power check d20) -> resisted"])
+                    fail = entry(raw_for(2, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
+                                 parent_code=first_code, parent_locals=frame)
+                    self.assertEqual(log.describe(fail), [f"  Dag's psionic defence{mode}: d6 = 2, needs over 4 "
+                                                          "(the attacker's power check d20) -> not resisted"])
 
     def test_static_contest(self):
         """With the Stalker's Synaptic Static about: Dag's d20 over [BP-8] disrupts the power; else the

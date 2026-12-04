@@ -47,7 +47,7 @@ class PlanarTests(unittest.TestCase):
 class SiteTests(unittest.TestCase):
     SITES = {"kp_disc_win": 62, "kp_sphere_win": 63, "kp_disc_click": 64, "kp_sphere_click": 65,
              "kp_shown": 66, "kp_class": 67, "kp_race": 68, "kp_open": 69, "dual_kit": 76,
-             "dual_ban": 89, "dual_sphere": 103}
+             "dual_ban": 89, "dual_sphere": 103}  # (and "psionic_defence", 129, psi_defend: below)
 
     def test_sites(self):
         """Each kp_ patch is DSCLOG2's SITE with its number, that site's routine of the same name."""
@@ -58,8 +58,9 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(p.replacement[:3], bytes((0xCD, ravager.VEC_SITE, number)), name)
             self.assertEqual(p.replacement[3:], b"\x90" * (len(p.original) - 3), name)
             self.assertRegex(src, r"\n        dw %s +; %d SITE_" % (name, number))
-        # (89 DUAL_BAN, 103 DUAL_SPHERE; 104 a weapon's THAC0 on its lines, RS_WEAPON; 101 the devourers' DV_KILL; 102 the Wanderer's WANDER_DMG; 86 the item box's NS_INFO; 83 STORE and RECALL's RS_CLICK, 85 GEAR_DONE, 82 the shop loop's SHOP_LOOP, 79-80 Psionic Blast's, 81 RL_TRY, 84 the quick saves' GREQ_LOAD, 78 RG_TWO, 52-53 the thief table's, 54-59 the shops' and the message box's, 77 Tab's PROBE_HIT, 90-92 the second sphere's, 87-88 and 95-99 the first spells' and powers', 100 F10's F10_PIN; 105-107 the party's formation walk's FORMATION_SITE, FORMATION_IN, FORMATION_OUT; 108 Reflected Image's icon, EF_ICON; 109 the USE hover's PSP, PSP_HOVER; 119 a shot's attacks of opportunity, AOO_SHOT; 126 the equip test's thri-kreen rule, KREEN_RACE; 127 the pick's purse pointer, PP_POINTER; 128 the map at night, 129 none, 110-118 the level cap's, 120-125 the weapon picks)
-        self.assertEqual(len([n for n in re.findall(r"\n        dw site_none +; (\d+) ", src) if int(n) < 130]), 1)
+        # (89 DUAL_BAN, 103 DUAL_SPHERE; 104 a weapon's THAC0 on its lines, RS_WEAPON; 101 the devourers' DV_KILL; 102 the Wanderer's WANDER_DMG; 86 the item box's NS_INFO; 83 STORE and RECALL's RS_CLICK, 85 GEAR_DONE, 82 the shop loop's SHOP_LOOP, 79-80 Psionic Blast's, 81 RL_TRY, 84 the quick saves' GREQ_LOAD, 78 RG_TWO, 52-53 the thief table's, 54-59 the shops' and the message box's, 77 Tab's PROBE_HIT, 90-92 the second sphere's, 87-88 and 95-99 the first spells' and powers', 100 F10's F10_PIN; 105-107 the party's formation walk's FORMATION_SITE, FORMATION_IN, FORMATION_OUT; 108 Reflected Image's icon, EF_ICON; 109 the USE hover's PSP, PSP_HOVER; 119 a shot's attacks of opportunity, AOO_SHOT; 126 the equip test's thri-kreen rule, KREEN_RACE; 127 the pick's purse pointer, PP_POINTER; 128 the map at night, 129 a psionic defence, PSI_DEFEND, 110-118 the level cap's, 120-125 the weapon picks)
+        self.assertEqual(len([n for n in re.findall(r"\n        dw site_none +; (\d+) ", src) if int(n) < 130]), 0)
+        self.assertRegex(src, r"\n        dw psi_defend +; 129 SITE_PSI_DEFEND")
 
     FIRST = {"cr_picks": (87, "cr_picks"), "psi_grant": (88, "psi_grant"), "psi_grant_psionicist": (88, "psi_grant"),
              "psi_count": (95, "psi_count"), "psi_list": (96, "psi_list"), "psi_cycle": (97, "psi_cycle"),

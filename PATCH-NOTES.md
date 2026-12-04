@@ -100,6 +100,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 ## Magic and Psionics
 
 - **[Fixed]** **Spells, psionics and monsters as the manual describes them**: their saves, durations, damage and effects, from Bestow Curse to Biofeedback, and monsters' poisons and drains ([as the manual describes them](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#spells-and-psionics-as-the-manual-describes-them)).
+- **[Fixed]** **Psionic defence modes** as the manual has them: the game picks a party member's best defence it knows at its power score (Mental Barrier and Tower of Iron Will WIS − 2), and Intellect Fortress guards the members beside its owner *(was only a mode raised beforehand, at 1 plus half its PSP: Mind Blank and Thought Shield never helped)* ([psionic defence](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#psionic-defence-modes)).
 - **[Fixed]** **Turn Undead** follows AD&D's table: turned undead flee, the strongest results destroy, and a failure can't be retried that fight *(was destroyed or nothing, as often as the priest liked)*.
 - **[Fixed]** Monsters' hit dice count as their level for saving throws *(was level 0 for a monster with no class)*.
 - **[Fixed]** **Spells roll to hit**: the missile spells and the touch spells cast at an enemy roll against AC, and a miss does nothing *(was every one landing)* ([spells roll to hit](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#spells-roll-to-hit)).

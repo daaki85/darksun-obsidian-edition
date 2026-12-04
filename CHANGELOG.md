@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the rules, both games** (branch `claude/psionic-defence-modes`, the user's ask): the psionic defence modes
+work as both manuals say. Against a psionic attack the game picks a party member's best defence mode it knows and has
+the PSP for, at the manual's power score (Tower of Iron Will and Mental Barrier WIS − 2, Intellect Fortress and
+Thought Shield WIS − 3, plus the rank above 1), paying its PSP; Intellect Fortress also guards the members a square
+away, its owner paying; Mind Blank is the WIS − 7 everyone has. The game used a mode only once raised from the USE
+screen, at 1 plus half its PSP, so Mind Blank and Thought Shield never helped. DSCLOG's and DSCLOG2's `PSI_DEFEND`;
+the dice log names the mode (the sequel's defence rolls logged too). Dark Sun Recompiled needs its helpers' rebuild.
+
 **New: the rules, both games** (branch `claude/elf-weapon-bonus`, the user's ask): an elf is 1 better to hit with a
 bow, a long sword or a short sword (the sequel's Bloodletter too, a long sword; not a spell's weapon), as a
 halfling is with a sling; always on, for anyone of the race. DSCLOG's and DSCLOG2's `ELF_HIT` after the Fine Bow's;

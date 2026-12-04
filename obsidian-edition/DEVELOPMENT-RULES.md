@@ -46,6 +46,7 @@
 - [Kits](#kits)
 - [Preservers' first spells](#preservers-first-spells)
 - [Psionic powers at creation](#psionic-powers-at-creation)
+- [Psionic defence modes](#psionic-defence-modes)
 - [Level cap by XP](#level-cap-by-xp)
 - [STORE and RECALL on the creation screen](#store-and-recall-on-the-creation-screen)
 - [New characters and the roster write](#new-characters-and-the-roster-write)
@@ -1923,6 +1924,38 @@ keeps the screen before CHOOSE A SPELL and `CR_WEAPONS` only when it hasn't (`SC
 `SCR_LAST` at its end): a second keep there, after DONE has closed the screen's windows, kept CHOOSE A
 SPELL's rollers at its sides (seen in play, 2026-11-29; why not looked into). Dark Sun Recompiled's XMS move reads and writes video memory through its VGA
 (recompiled `runtime/bios.c`, `xms_vga`).
+
+## Psionic defence modes
+
+([In the features page](FEATURES.md#psionic-defence-modes).) Always on. The game's psionic defence
+(DSUN.EXE 5D718h: [BP+6] the target, a combatant; [BP-6] its creature; the attack's elements 400h) works
+out DI, WIS (the creature's +26h) − 7; a monster takes its level where that's better. For a party member
+it took a defence mode (the powers' record +5 FEh: 24 Tower of Iron Will, 27 Intellect Fortress, 28
+Mental Barrier, 30 Mind Blank, 33 Thought Shield) only if raised (its power byte's bit 1, at selector
+2F0h `+77h + member * 22h + power`, set by a use that works, 5CC6Bh; a defence's keep-up cost 0, so the
+round's upkeep never drops it and 221EEh, clearing the kept-up powers, skips it), scored at its rank
+(bits 3-7) + half its PSP, paid at 5D811h. With rank 1 that is 4, 3, 2, 1 and 1.
+
+`PSI_DEFEND` (site `PSI_DEF_SITE`, new: `cmp word [bp+6],4 / jl`, 6 bytes at 5D761h, after DI is worked
+out) sends a monster on to the game's own (5D826h). For a party member (`PD_TRY`, `PD_SCORE`) each mode it
+knows (rank not 0) scores WIS + the power's adjustment (the powers' table, 3FB9h:0000h + 8 a power, bits
+3-7 signed: −2, −3, −2, −7, −3) + its rank − 1, at the table's PSP (+1) as the kit has it (`PSI_KIT`,
+`KIT_PSP_OF`, telepathy), if the creature's PSP (+2) holds it; then each other member whose creature is
+Okay or New (+1Ch at most 1) and a square away (the game's distance routine, 1A0A:2BA5h, 1) lends its
+Intellect Fortress the same way, at its own WIS and PSP. A score over the best so far is taken, an equal
+one only if it is cheaper and the best isn't WIS − 7's own. The one taken is paid from its payer's PSP,
+DI its score, [BP-2] the mode with the payer in the high byte (FFFFh none) and [BP-4] its PSP for the dice
+log (`DEFENCE_MODE_LOCAL`), and the routine goes on at its rolls (5D864h), past the game's payment. Mind
+Blank scores WIS − 7 at rank 1: never taken there, the WIS − 7 everyone has. Counts for a look in play:
+`pd_tried`, `pd_taken`.
+
+In Wake of the Ravager DSCLOG2's `PSI_DEFEND` (site 129, 6 bytes at 61EE0h; monsters at 61FA7h, the rolls
+at 61FE8h) does the same with the sequel's places: the creature records 31h bytes (DS:19C9h), WIS +1Dh,
+Okay +14h 1 and its hit points above 0; the power byte at selector 370h `+9CDh` (bits 1-7 the rank, bit 0
+raised); the powers' table at 3D0h:7E0h, 3 bytes a power (+0 the ability and adjustment, +1 the PSP); the
+distance routine 1D40:35EFh. The dice log reads the sequel's defence rolls too (`DEFENCE_FIRST_RETURN`,
+`DEFENCE_SECOND_RETURN`: its jumps are shorter). `tests/test_psionic_defence.py` runs both routines in the
+emulator against the rule.
 
 ## Level cap by XP
 
