@@ -241,6 +241,26 @@ class PredictTests(unittest.TestCase):
         swing = hitchance.predict(log.game, 0, FOE)[0]
         self.assertEqual(needs(log, piercing=True)[0][1], swing.need + hitchance.PIERCE_TO_HIT)
 
+    def test_the_gythka_after_another_weapon(self):
+        """The gythka's first swing is the piercing one even with a sword swung before it in the round
+        (DSCLOG's PIERCE_SWING counts the gythka's own call: Gerakis's left hand sword, then the right
+        hand gythka at -4, 2026-12-02; up to 2.20.3 the -4 went only on a gythka swung first)."""
+        log = fight()
+        m = log.guest.mem
+        struct.pack_into("<H", m, ITEMS + 6 * game.ITEM_SIZE + game.ITEM_TYPE, SWORD)  # (the bow's item a second sword)
+        m[ITEMS + 6 * game.ITEM_SIZE + game.ITEM_SLOT] = game.WEAPON_HANDS[1]
+        log.game.two_weapons = lambda creature, slot, head=None: ("two weapons", 0)
+        struct.pack_into("<Bh", m, THINGS + 40 * 3, game.THING_ITEM, 6)  # (the left hand's the first of his items)
+        struct.pack_into("<h", m, ITEMS + 6 * game.ITEM_SIZE + game.ITEM_NEXT, 5)
+        struct.pack_into("<h", m, ITEMS + 5 * game.ITEM_SIZE + game.ITEM_NEXT, game.NO_ITEM)
+        plain = [s.need for s in hitchance.predict(log.game, 0, FOE)]
+        struct.pack_into("<H", m, ITEMS + 5 * game.ITEM_SIZE + game.ITEM_TYPE, game.GYTHKA_TYPE)
+        sword = ITEM_TYPES + SWORD * game.ITEM_TYPE_SIZE  # (the gythka's type record the sword's)
+        gythka = ITEM_TYPES + game.GYTHKA_TYPE * game.ITEM_TYPE_SIZE
+        m[gythka:gythka + game.ITEM_TYPE_SIZE] = m[sword:sword + game.ITEM_TYPE_SIZE]
+        got = [s.need for s in hitchance.predict(log.game, 0, FOE, piercing=True)]
+        self.assertEqual(got, [plain[0], plain[1] + hitchance.PIERCE_TO_HIT])
+
     def test_the_ends_of_the_d20(self):
         """A 20 always hits, a 1 always misses: 95% at best, 5% at worst."""
         self.assertEqual([hitchance.chance(n) for n in (-3, 2, 3, 11, 20, 21, 30)], [95, 95, 90, 50, 5, 5, 5])

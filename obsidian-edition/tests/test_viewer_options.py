@@ -423,37 +423,52 @@ class OptionsTests(unittest.TestCase):
     def test_take_the_party_across(self):
         """Take the party to Wake of the Ravager (Options, Wake of the Ravager): the save picked, asked,
         ravtransfer.transfer run with the folders, its report shown in a window of its own; nothing run
-        without the sequel's folder or when the player says no."""
+        without the sequel's folder or when the player says no. A roster character of a member's name
+        is named and asked about: Yes replaces it, No puts the party in free places, Cancel stops."""
+        from unittest import mock
         from dsloader import ravager, ravtransfer, wotrart
         mod = viewer
-        real = (launch.find_game_dir, wotrart.find_resources, ravager.is_wotr_dir, mod.filedialog.askopenfilename,
-                mod.messagebox.askyesno, mod.messagebox.showinfo, ravtransfer.transfer)
-
-        def put_back():
-            (launch.find_game_dir, wotrart.find_resources, ravager.is_wotr_dir, mod.filedialog.askopenfilename,
-             mod.messagebox.askyesno, mod.messagebox.showinfo, ravtransfer.transfer) = real
-        self.addCleanup(put_back)
-        calls, told = [], []
-        launch.find_game_dir = lambda: "/sl"
-        wotrart.find_resources = lambda sl, given=None: "/wotr/RESOURCE.GFF"
-        ravager.is_wotr_dir = lambda folder: folder == "/wotr"
-        mod.filedialog.askopenfilename = lambda **kw: "/sl/SAVE03.SAV"
-        mod.messagebox.showinfo = lambda *a, **kw: told.append(a)
-        mod.messagebox.askyesno = lambda *a, **kw: False
-        ravtransfer.transfer = lambda *a: calls.append(a) or "Lex: place 4 of the roster\n"
-        self.viewer.take_party_to_wotr()
+        calls, told, asked, same = [], [], [], []
+        patches = [mock.patch.object(launch, "find_game_dir", lambda: "/sl"),
+                   mock.patch.object(wotrart, "find_resources", lambda sl, given=None: "/wotr/RESOURCE.GFF"),
+                   mock.patch.object(ravager, "is_wotr_dir", lambda folder: folder == "/wotr"),
+                   mock.patch.object(mod.filedialog, "askopenfilename", lambda **kw: "/sl/SAVE03.SAV"),
+                   mock.patch.object(mod.messagebox, "showinfo", lambda *a, **kw: told.append(a)),
+                   mock.patch.object(mod.messagebox, "showerror", lambda *a, **kw: told.append(a)),
+                   mock.patch.object(ravtransfer, "same_named_in", lambda save, folder: list(same)),
+                   mock.patch.object(ravtransfer, "transfer",
+                                     lambda *a, **kw: calls.append((a, kw)) or "Lex: place 4 of the roster\n")]
+        for p in patches:
+            p.start()
+            self.addCleanup(p.stop)
+        args = ("/sl/SAVE03.SAV", "/wotr", "/sl", launch.DOS_DIR)
+        with mock.patch.object(mod.messagebox, "askyesno", lambda *a, **kw: False):
+            self.viewer.take_party_to_wotr()
         self.assertEqual(calls, [])  # (said no)
-        mod.messagebox.askyesno = lambda *a, **kw: True
-        self.viewer.take_party_to_wotr()
-        self.assertEqual(calls, [("/sl/SAVE03.SAV", "/wotr", "/sl", launch.DOS_DIR)])
+        with mock.patch.object(mod.messagebox, "askyesno", lambda *a, **kw: True):
+            self.viewer.take_party_to_wotr()
+        self.assertEqual(calls, [(args, {"replace": False})])
         texts = [w for w in self.root.winfo_children() if isinstance(w, tk.Toplevel)]
         self.assertTrue(any("Lex: place 4" in c.get("1.0", "end") for t in texts for c in t.winfo_children()
                             if isinstance(c, tk.Text)))
-        ravager.is_wotr_dir = lambda folder: False
-        self.viewer.take_party_to_wotr()
-        self.assertEqual(len(calls), 1)
+        same.append(("Jenna", 7))  # (a character of a member's name in the roster)
+        for answer, want in ((True, {"replace": True}), (False, {"replace": False}), (None, None)):
+            calls.clear()
+            with mock.patch.object(mod.messagebox, "askyesnocancel",
+                                   lambda *a, **kw: asked.append(a[1]) or answer):
+                self.viewer.take_party_to_wotr()
+            self.assertEqual(calls, [] if want is None else [(args, want)])
+            self.assertIn("Jenna, place 7 of the roster", asked[-1])
+        same.clear()
+        with mock.patch.object(ravtransfer, "same_named_in", side_effect=OSError(2, "No such file")):
+            calls.clear()
+            self.viewer.take_party_to_wotr()
+        self.assertEqual(calls, [])
+        self.assertIn("the roster wasn't changed", told[-1][1])
+        with mock.patch.object(ravager, "is_wotr_dir", lambda folder: False):
+            self.viewer.take_party_to_wotr()
+        self.assertEqual(calls, [])
         self.assertIn("hasn't found Wake of the Ravager", told[-1][1])
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -276,7 +276,28 @@ AOO_TEST_SITE, AOO_POST_SITE, AOO_ROUND_SITE, AOO_SWING_SITE, AOO_SHOT_SITE = ra
 FORMATION_SITE, FORMATION_IN_SITE, FORMATION_OUT_SITE = NS_IMAGE + 138, NS_IMAGE + 139, NS_IMAGE + 140
 PSP_HOVER_SITE = NS_IMAGE + 141  # (the USE screen's line under the pointer, a power's PSP: DSCLOG's PSP_HOVER)
 KREEN_RACE_SITE = NS_IMAGE + 143  # (the equip test's thri-kreen rule: the Chitinward a kreen's alone, DSCLOG's KREEN_RACE)
-NIGHT_SITE = NS_IMAGE + 144  # (the map's walls and things drawn: DSCLOG's NIGHT_PASS, the hour's colours)
+PP_POINTER_SITE = NS_IMAGE + 144  # (the map's pointer over someone, the purse while a pick is armed: DSCLOG's PP_POINTER)
+SELL_COUNT = NS_IMAGE + 145  # (a shop reading the count of an item sold: the offer shows a stack's total, DSCLOG's SELL_COUNT)
+PRICE_LINE = NS_IMAGE + 146  # (a shop's price under an item: a stack's total in 32 bits, DSCLOG's PRICE_LINE)
+
+
+# AC_LIMIT_SL: the effects' AC limit as the game sets it (7C593h, 52 bytes: "test byte [bp-7],10h / je" past
+# it, the effect's levels from a far call, the limit 5 - (levels - 5) / 3 at [BP-4] and the bonus so far,
+# DI, at [BP-2]); AC_LIMIT_FIXED's the same with "mov ax,7000h" for no effect (see ac_limit_unset)
+AC_LIMIT_SL = ("f646f910742e6a3cff76069a5200980583c4048bd03d05007e0d05fbffbb030099f7fb8bd0eb0233d2b805002b"
+               "c28946fc897efe")
+
+
+def ac_limit_fixed(original: bytes) -> bytes:
+    """The effects' AC limit (AC_LIMIT_SL, or the sequel's, its effect bit, number, far call and register
+    its own) set in both cases: the effect's limit as the game works it out, else 7000h, no limit. The
+    test, the push, the far call and the "add sp,4" stay where they were (the call's segment is fixed up)."""
+    assert len(original) == 52 and original[49] == 0x89 and original[50] in (0x7E, 0x76)
+    head = original[:4] + bytes((0x74, 39 - 6)) + original[6:19]  # (test / je to the "no effect" / push, push, call, add sp)
+    work = bytes.fromhex("2d0500" "7f02" "33c0" "99" "bb0300" "f7fb" "f7d8" "050500" "eb03")  # 5 - max(levels - 5, 0) / 3
+    out = head + work + bytes.fromhex("b80070") + bytes.fromhex("8946fc") + original[49:]
+    return out + b"\x90" * (52 - len(out))
+NIGHT_SITE = NS_IMAGE + 147  # (the map's walls and things drawn: DSCLOG's NIGHT_PASS, the hour's colours)
 NIGHT_SITES = (0x1E707, 0x24814, 0x24B66, 0x27465, 0x274F1, 0x275A2)  # ("add sp,8" after each 1DBD:0002 call)
 
 
@@ -342,24 +363,24 @@ PATCHES = (
     # saving throw: mov al,[bp-2] / cmp al,[bp-1]
     Patch("save", 0x79BB7, bytes.fromhex("8a46fe3a46ff"), _interrupt(VEC_SAVE, 6)),
     # Native inventory working squares and worn positions.
-    Patch("light_empty_frame", 0x6DC54, bytes.fromhex("83fe11"), _site(207, 3)),
-    Patch("light_hover_name", 0x6CF6E, bytes.fromhex("1e68451890"), _site(206, 3) + b"\x06\x50"),
-    Patch("light_bind", 0x6C36D, bytes.fromhex("81fee92b"), _site(199, 4)),
-    Patch("light_hover_next", 0x6DDA4, bytes.fromhex("83fe1e"), _site(198, 3)),
-    Patch("light_hover_clear_next", 0x6DE38, bytes.fromhex("83fe1e"), _site(198, 3)),
-    Patch("light_drag_own", 0x6E4D7, bytes.fromhex("83ff1e"), _site(197, 3)),
-    Patch("light_accept", 0x6F14A, bytes.fromhex("837e0812"), _site(200, 4)),
-    Patch("light_class", 0x6F15B, bytes.fromhex("268a87fcff"), _site(201, 5)),
-    Patch("light_owner_list", 0x6EBBA, bytes.fromhex("83fe12"), _site(202, 3)),
-    Patch("light_owner_check", 0x6EC13, bytes.fromhex("83fe24"), _site(203, 3)),
-    Patch("light_wear_effect", 0x6EB70, bytes.fromhex("83fe12"), _site(204, 3)),
-    Patch("light_remove_effect", 0x6ECA3, bytes.fromhex("83fe12"), _site(204, 3)),
-    Patch("light_swap_effect", 0x6ED27, bytes.fromhex("83ff12"), _site(205, 3)),
+    Patch("light_empty_frame", 0x6DC54, bytes.fromhex("83fe11"), _site(210, 3)),
+    Patch("light_hover_name", 0x6CF6E, bytes.fromhex("1e68451890"), _site(209, 3) + b"\x06\x50"),
+    Patch("light_bind", 0x6C36D, bytes.fromhex("81fee92b"), _site(202, 4)),
+    Patch("light_hover_next", 0x6DDA4, bytes.fromhex("83fe1e"), _site(201, 3)),
+    Patch("light_hover_clear_next", 0x6DE38, bytes.fromhex("83fe1e"), _site(201, 3)),
+    Patch("light_drag_own", 0x6E4D7, bytes.fromhex("83ff1e"), _site(200, 3)),
+    Patch("light_accept", 0x6F14A, bytes.fromhex("837e0812"), _site(203, 4)),
+    Patch("light_class", 0x6F15B, bytes.fromhex("268a87fcff"), _site(204, 5)),
+    Patch("light_owner_list", 0x6EBBA, bytes.fromhex("83fe12"), _site(205, 3)),
+    Patch("light_owner_check", 0x6EC13, bytes.fromhex("83fe24"), _site(206, 3)),
+    Patch("light_wear_effect", 0x6EB70, bytes.fromhex("83fe12"), _site(207, 3)),
+    Patch("light_remove_effect", 0x6ECA3, bytes.fromhex("83fe12"), _site(207, 3)),
+    Patch("light_swap_effect", 0x6ED27, bytes.fromhex("83ff12"), _site(208, 3)),
     Patch("light_map_size", 0x6C30A, bytes.fromhex("666a60"), bytes.fromhex("666a78")),
-    Patch("light_clear", 0x6D824, bytes.fromhex("f3abb90600"), _site(196, 5)),
-    Patch("light_load", 0x6D8C9, bytes.fromhex("83ff1e"), _site(197, 3)),
-    Patch("light_draw", 0x6DE9C, bytes.fromhex("83ff1e"), _site(197, 3)),
-    Patch("light_draw_next", 0x6D5E6, bytes.fromhex("83fe1e"), _site(198, 3)),
+    Patch("light_clear", 0x6D824, bytes.fromhex("f3abb90600"), _site(199, 5)),
+    Patch("light_load", 0x6D8C9, bytes.fromhex("83ff1e"), _site(200, 3)),
+    Patch("light_draw", 0x6DE9C, bytes.fromhex("83ff1e"), _site(200, 3)),
+    Patch("light_draw_next", 0x6D5E6, bytes.fromhex("83fe1e"), _site(201, 3)),
     # AC: mov ax,[bp-6] / add ax,si
     Patch("ac", 0x58FB6, bytes.fromhex("8b46fa03c6"), _interrupt(VEC_AC, 5)),
     # the dialogue window's input routine (kind, far pointer, word): push bp / mov bp,sp
@@ -476,6 +497,8 @@ PATCHES = (
     Patch("sell_keep", 0x83D9E, bytes.fromhex("ff369e17"), _site(SELL_KEEP, 4)),
     # ... and the price the shop pays (mov si,es:[bx+6]: half, with the CHA prices rule) ...
     Patch("sell_price", 0x83CCA, bytes.fromhex("268b7706"), _site(SELL_PRICE, 4)),
+    # ... and the count it reads for the offer and the payment (mov ax,es:[bx+2]: a stack's offer its total) ...
+    Patch("sell_count", 0x83CE8, bytes.fromhex("268b4702"), _site(SELL_COUNT, 4)),
     # ... the compares that tell a wizard's or priest's spell from the rest ...
     *(Patch(f"ns_cmp_{offset:x}", offset, bytes.fromhex(code), _site(NS_CMP + k, len(code) // 2))
       for k, (offset, code) in enumerate(NS_CMP_SITES)),
@@ -1179,6 +1202,14 @@ PATCHES = (
     # pages were made there, and the game crashed (the opening fight, "Null pointer assignment").
     # Now the first failing goes past both frees (the first is -1: nothing to free)
     Patch("page_free", 0x248B3, bytes.fromhex("743b"), bytes.fromhex("7459")),
+    # a bug of the game's own (DSUN.EXE 7C593h, in the routine adding the effects' part to an AC, 434B:00F2
+    # in a fight): its AC limit of an effect (5, a point better for every 3 of its levels past 5) is set
+    # in [BP-4] and [BP-2] only while the creature has that effect, but read on every call. Without it,
+    # whatever the stack held there decided: in DOSBox a leftover that never limited anything, under Dark
+    # Sun Recompiled one that made Merzol's AC -21724 for the fight (2026-12-02). Now the limit is 7000h,
+    # none, without the effect (the far call where it was, for its fix-up)
+    Patch("ac_limit_unset", 0x7C593, bytes.fromhex(AC_LIMIT_SL),
+          ac_limit_fixed(bytes.fromhex(AC_LIMIT_SL))),
     # the scripts' buffer (one: a script called from another is read in over it): "push dword
     # 10000", its size, as it is allocated. A script of 9800 bytes ran, one of 10000 ended with
     # "BAD GPL EXIT" (the game's largest is 9792); the Trustee's, with the questions about
@@ -1348,6 +1379,17 @@ PATCHES = (
     Patch("price_buy", 0x8384B, bytes.fromhex("268b4f06"), _interrupt(VEC_PRICE, 4)),
     Patch("price_shown", 0x83BB1, bytes.fromhex("268b4f06"), _interrupt(VEC_PRICE, 4)),
     Patch("price_afford", 0x8310C, bytes.fromhex("66260fbf4706"), _interrupt(VEC_PRICE_EAX, 6)),
+    # A stack bought: its price times its count, worked out in a word ("mov ax,cx / imul bx / movzx eax,ax",
+    # 838ACh for the test against the party's money, 838C1h for the charge, and "imul dx" at 83C0Fh for the
+    # price under it, sprintf's "%d$"): a total past 65,535 was charged what was left of it, and one past
+    # 32,767 shown below 0. Now the 32 bits (mul bx: DX:AX, made EAX) for the charge, and for the price
+    # shown "mul cx" (one item: "mov ax,cx / xor dx,dx", the list's jz at 83BE5h sent there) and DSCLOG's
+    # PRICE_LINE writing DX:AX as "<number>$", then a jump past the sprintf (its far call left in place)
+    Patch("stack_cost_test", 0x838AC, bytes.fromhex("8bc1f7eb660fb7c0"), bytes.fromhex("8bc1f7e352506658")),
+    Patch("stack_cost_charge", 0x838C1, bytes.fromhex("8bc1f7eb660fb7c0"), bytes.fromhex("8bc1f7e352506658")),
+    Patch("stack_price_one", 0x83BE5, bytes.fromhex("742c"), bytes.fromhex("7428")),
+    Patch("stack_price_line", 0x83C0B, bytes.fromhex("508bc15af7ea8bc8511e68f82e"),
+          bytes.fromhex("f7e1eb048bc131d2") + _site(PRICE_LINE, 3) + bytes.fromhex("eb0d")),
     # STORE and RECALL on the creation screen (rollstore.py): the screen's click routine looking up
     # its buttons
     Patch("roll_store", 0x6625D, bytes.fromhex("b91600"), _interrupt(VEC_RS_CLICK, 3)),
@@ -1540,6 +1582,7 @@ PATCHES = (
     # spender's "cmp byte [54FBh],0FFh") makes it 1 when shots were taken (DS:942Ch). The sequel has the
     # same code, and a recast there too (ravager.py's "ms_setup")
     Patch("ms_spend", 0x720F7, bytes.fromhex("803efb54ff"), _site(MS_SPEND_SITE, 5)),
+    Patch("pp_pointer", 0x1D757, bytes.fromhex("be7717"), _site(PP_POINTER_SITE, 3)),
 )
 
 

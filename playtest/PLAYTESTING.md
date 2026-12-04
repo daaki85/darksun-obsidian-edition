@@ -76,11 +76,7 @@ tools, but a shell you type in doesn't have it, so type `$PLAYTEST_WORK` there.
     DOSBox, the dice log: [an Xvfb left from a finished session held it for an
     hour](HISTORY.md#the-shell); `lslocks` and `ls -l /proc/PID/fd` show who): start Xvfb before
     taking the lock, and end a session by killing its DOSBox and dice log by pid. Stop only what
-    you started: never kill a process you can't prove is yours. With another agent's game running,
-    `PT_KEEP_OTHERS=1` keeps `start.sh` from killing every dice log and DOSBox (its own first line
-    does), and a game of your own beside it is [a second game](#loading-and-saving). A DOSBox found
-    running that this session didn't start isn't
-    restarted: play in it (`loadsave.sh` would kill it). **After a pause every flock holder is gone
+    you started: never kill a process you can't prove is yours. The Shattered Lands DOSBox and Recompiled startup scripts record their emulator and logger in the work folder and check their process identity before stopping either. Use a different work folder and display for [a second game](#loading-and-saving). **After a pause every flock holder is gone
     with DOSBox**, and their marker files stay (`*.held`, `*.locked` in the work folder): check
     `pgrep -a flock`, not the files. Wait for a busy lock with one `flock -w 1500`, never a polling
     loop. **With that holder running, don't take the lock again in a step** (`flock
@@ -110,7 +106,7 @@ Run these in order, from `playtest/`, at the start of every test and again after
    (`$WORK/dice.txt`). **It does not assemble the helpers**: after a change to `dsclog.asm` or
    `dsclog2.asm`, run nasm first (DEVELOPMENT.md's two lines) or the game runs the old `DSCLOG.EXE`
    (2026-11-29, an hour lost: a fix that "did nothing", a probe that never counted; `buildcheck.py`
-   passed, comparing memory with the old EXE). It kills any old ones. `loadsave.sh` (next) runs it itself, so start.sh on
+   passed, comparing memory with the old EXE). It restarts the emulator and logger recorded for this work folder. `loadsave.sh` (next) runs it itself, so start.sh on
    its own is for a new game (`topartyfight.sh`) or the creation screen.
 3. **Load a save: `sh loadsave.sh NAME`** ([loading and saving](#loading-and-saving); the saves:
    [saves/README.md](saves/README.md)). It clicks past the title, loads the save as slot 1 and
@@ -123,7 +119,7 @@ Run these in order, from `playtest/`, at the start of every test and again after
    figwatch.py, ghostturn.py), which at 960x720 read the wrong pixels (before pixmatch.py sampled down,
    message boxes and CHOOSE A SPELL went unseen that way and the loops stalled: [the
    story](HISTORY.md#the-window-size-and-pixel-checks)).
-   In a detached DOSBox run, confirm the visible pointer is over LOAD SAVED GAME before clicking. The 320 × 240 window stretches the vertical coordinates of the 320 × 200 game. For the PENS save, wait until the slot list has appeared and then check the pointer over the first slot and LOAD. [Staged elf outfit test](logs/2026-11-22-elf-outfits.md)
+   In a detached DOSBox run, confirm the visible pointer is over LOAD SAVED GAME before clicking. The 320 × 240 window stretches the vertical coordinates of the 320 × 200 game. For the PENS save, wait until the slot list has appeared and then check the pointer over the first slot and LOAD. In the sequel, L opens the load list directly from the title menu. [Named-save restore in DOSBox](logs/2026-12-01-named-save-restore.md) · [Staged elf outfit test](logs/2026-11-22-elf-outfits.md)
 5. **Check the build under test is in place** (after every restart: memory edits are lost on any
    restart). The game runs `obsidian-edition/dos/` (GPLDATA.GFF, DSUN.EXE's patched copy...).
    - For a DSCLOG change, **`python3 buildcheck.py`**: it compares 40 bytes of a set of routines in
@@ -285,8 +281,8 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
     and of `inst` in a scratch folder with the tree's `obsidian-edition` linked beside it, `env.sh`
     and `paths.py` on display `:56`, and a `start.sh` that starts its own Xvfb, DOSBox copied
     under another name (`dbq`, with `SDL_VIDEO_X11_WMCLASS=dosbox` so xdotool finds its window),
-    writes its pid to `$WORK/dsun.pid` (live.py reads it) and starts the dice log as `python3 -um
-    dsloader dicelog --pid PID` (not the command line the shared `start.sh` kills), stopping only
+    writes its pid to `$WORK/dsun.pid` (live.py reads it) and starts the dice log as `python3 -u -m
+    dsloader dicelog --pid PID`, stopping only
     its own by their pid files. Run a tool there through a wrapper that sets `PLAYTEST_WORK` and
     `DISPLAY` and changes to the copy's `playtest/` (logs/2026-11-18-integration.md: `:60`,
     `dbint`). `pgrep -a dosbox` also lists another agent's `dosbox-x`; `pgrep -x` tells them apart. For the sequel (logs/2026-11-25-ravager-level-cap.md): the copied
@@ -537,7 +533,7 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   -window root -crop 320x240+0+0 +repage OUT.png` on the game's display, the window at 0,0.
   A grab taken as the pointer moves can show its arrow twice.
 - **`start.sh`, `loadsave.sh` and everything that calls them (toalarm.sh, arenatrip.sh,
-  loadquick.sh, picstart.sh) are the shared game's**: they kill every process named dosbox. For a
+  loadquick.sh, picstart.sh) are the shared game's**: they restart the emulator and logger recorded in the shared work folder. For a
   trip, load the save yourself and run the steps after the loadsave line.
 - **DOSBox 0.74 beside it, for a comparison**: a copy of `/usr/bin/dosbox` under another name
   (`db74`), started with GOG's configuration and the Loader's (`launch.write_conf` with `engine`
@@ -609,6 +605,9 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   plain. Only walkable ground takes a walking click (the user): a click on a wall does nothing, and
   a walk tool clicking in eye mode looks at the floor and nothing moves. The look pointer pauses
   the game ([rule 9](#1-the-rules)).
+- **The overhead map**: `xdotool key --window $W m` opens it and `m` again shuts it, in both games; the
+  game's own **O** does nothing on the map under the Loader since 2026-12-01 (it opened the map and couldn't
+  shut it), so a tool or a note pressing O for the map is out of date.
 - **Alt, for "show what can be used"** (dsloader/usable.py): `xdotool keydown --window $W Alt_L`
   holds it (the BIOS flag 0:0417h reads 08h at once) and `keyup` lets go; `altflag.py` prints the
   flag and whether the marks are up, `altflag.py latency N` times them, `altflag.py watch SECONDS`
@@ -693,6 +692,12 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   open no figure shows at all: not a bug (2026-11-29, logs/2026-11-28-ravager-recompiled-parity.md). Out of a
   fight the panel shows only after `L`. More on the panel's buttons: [the combat log's doc
   pictures](#pictures-for-the-docs).
+- **The panel and the screen's edge** (2026-12-01): to see the map scrolled with the panel up, `panel.sh show`,
+  then `click.py 1 60 none` (or 318, or y 1) for 3 seconds and back to the middle. Before the fix a row of
+  pointers (64 apart, a scroll step) stayed on the map; with the panel hidden there never were any. Load
+  `pens-after-arena` each time: its view starts where a left and a right scroll both have room. In the sequel,
+  `L` shows the panel out of a fight. The Loader's wheel (Windows only) can be stood in for by writing 1 to
+  DSCLOG's `panel_new` with the pointer on the map ([log](logs/2026-12-01-log-panel-edge-scroll.md)).
 - **The panel's buttons** (measured 2026-11-17, logs/2026-11-17-ingame-doc-checks.md): the
   header's buttons are on the same x docked and expanded, at y 122-131 docked (centre 127) and
   70-79 expanded (centre 74): **L** 245-254 (hides the panel, as the key does), the level chip
@@ -784,7 +789,11 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   the sequel) and run it after each leg. A member walking back and forth between two squares (its feet
   changing every second while the leader stands) is a goal that keeps changing: watch the goals (SL
   3972h:08A6h, Ravager 4759h:08A3h in a load-relative image; DS less 4356h-3972h, or DGROUP_GAP-3F49h in
-  Ravager), 13h bytes a creature, x, y and the mode (0Fh: walking to it). In `ravager-roost` the leader is
+  Ravager), 13h bytes a creature, x, y and the mode (0Fh: walking to it). **A door's pieces are drawn like figures**
+  and stand where squares meet: since 2026-12-01 the marks skip things of kind 1 (objects) in the game's things
+  table, else the members stop at an open door while the leader walks on (`thingkinds.py [--rav]` lists the kinds;
+  logs/2026-12-01-party-through-doors.md). To watch a door: sample the live grid at its squares while the party
+  stands beside it; a 64 flickering on an open doorway is a mark. In `ravager-roost` the leader is
   party object 2 and object 1 is an empty slot that is never drawn: tools taking the first object on screen
   as the leader (ravgo.py) read the wrong one.
 - **Timing a walk**: `walktime.py N X Y [DIR]` (about 0.07 s a step, see-through or not; for frames,
@@ -824,7 +833,11 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   (logs/2026-11-07-release-check.md): walkto (1816,408), (1704,408), (1592,440), `viewto.py 1592
   470`, and Kurzak stands just south of the party (thing 47 at 1592,504; his figure at 190,118).
   A failure the thief slips away from can be tried again at once. `pocket.sh X Y NAME`: one pocket
-  try by the thief at USE-screen portrait X,Y on NAME; its result window wants the key 1.
+  try by the thief at USE-screen portrait X,Y on NAME; its result window wants the key 1. Press the
+  person's body, not the legs (a red ring: nothing there), and not at y about 157: the release then
+  lands on the result window's Continue and answers it unseen. The pick pointer stops the map, so a
+  check for anything drawn over it wants the pointer moved off and a grab (`pp_armed` reads 2 until
+  the pointer's first drawing, then 1: logs/2026-12-01-pick-pointer-trace.md). While a pick is ready the pointer over someone is a purse in a box (ICON 6011, the sequel's 19123); the red ring over nobody ([log](logs/2026-12-01-purse-pointer.md)).
 - **A talk menu's paging** (logs/2026-11-29-enhanced-bug-fixes.md): DS:1F0Bh is how far the menu is paged
   down (the sequel's 044Ch; its menu's first line 6321h). Kurzak's talk paged down once reads 1; with the
   Loader's `menu_page` a new talk opens at 0 (the game alone kept the old page).
@@ -1078,6 +1091,13 @@ of its own beside the shared one**: its own display and work folder, never `:55`
 For a portrait with newly opened hems, compare the transparent pixels and the margins with an empty parchment panel captured in the same area. Checking only the painted pixels misses a stock garment showing through the opening. [Inventory portrait hem checks](logs/2026-11-29-portrait-hems.md)
 
 - **The sequel's class outfits** (logs/2026-11-27-ravager-class-outfits.md): `ravdress` dresses only with the dice log attached (`ravdice.py`; its `dress` pass), the copy's pictures plain until then, and only with `game_dir` (Shattered Lands' folder) in `obsidian-edition/settings.json`: a fresh container has none and the dresser never starts, quietly (2026-11-29). Only the leader is drawn outside a fight: keys 1-4 make each member the leader, to see each outfit. Thy'rokh (the thri-kreen) has none. `RAV_SKIP=class_outfits` is the control. The inventory's party column and the creation screen's small figure (DSCLOG2's SMALL_FIG) need no dice log: their pictures are keyed by figure and classes, made at the copy. On the creation screen it follows every class, race and portrait click; with no class it is the stock figure (a class-less key quit the game with "Math Err").
+- **The party's outfits in the new game's opening** (logs/2026-12-01-opening-outfits.md): the opening is drawn once as the arena
+  loads (party thing 0, Gerakis, made with the stock model 2072, slot loaded) and then holds still: the announcer's boxes and the
+  show fight (all computer turns, no main-loop pass, so no `VIEW_REDRAW` and no CHANGED thing taken up) never draw the gate again
+  till "Step forward". Whatever the Loader repoints after that first drawing stays unseen (thing 0's flags stay 11h, slot FFFFh).
+  To time it, poll DS:6694h (thing 0: +0 flags, +0Fh slot, +18h picture) every 0.1 s from START GAME, with the copy's mtime and
+  DSCLOG's +242: in DOSBox the things appear about 23 s after the first click, the one main-loop pass comes 1.7 s later. The
+  same on the recompiled program, about 43 s in.
 - **The party column's small figures** (logs/2026-11-27-small-party-figures.md): each is frame 0 of the member's walking picture in the Loader's SEGOBJEX (DSCLOG's `SMALL_FIGURE`; the member's picture in the header's `SMALL_PICS`, +1893), so with the Loader attached it is their map figure, outfit and gear; with it detached (0 there) the game's stock figure from start-up. To see a class change, close the inventory and open it again (Escape, I) after the Loader's pass (about 2 s).
 - **Class portraits.** From the PENS save, press I and select each party face. Cermak wears his active Preserver outfit. Compare Gerakis, K’ratchek and Cilla with their retail half-giant, thri-kreen and elf inventory pictures. The DOS helper reads the portrait from the prepared RESOURCE.GFF, so this check also works with the host dice log detached. To compare human fittings, capture the central parchment after each party selection and again after returning to the first member. In a 320 × 240 DOSBox window, horizontal pixels are native and the 200 game rows stretch to 240. Use that vertical scale when aligning a capture with the Loader’s decoded picture. For both games, the human portraits in the inventory start at (96, 49) for the man and (98, 52) for the woman in 320 × 200 game coordinates. In a 320 × 240 SL capture, compare game row y at screen row floor(6y/5). [Both games’ human inventory captures](logs/2026-11-30-human-roster-inventory.md)
 
@@ -1220,6 +1240,12 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   `openshop.sh`. In `selling-junk-user` Gerakis (CHA 14) leads, prices as the game's; Cermak (CHA
   18, 7,108) 5% off. **Escape on Kalzith's shop goes back into his talk and says Farewell**; his
   talk after that differs and `openshop.sh` then fails (the eye left up): load the save again.
+- **A stack in a shop, both games** (logs/2026-12-02-shop-stack-price.md): a stack is an item whose type
+  stacks (SL's type +0Fh bit 2, arrows type 62; the sequel's +0Bh bit 2, type 6 one of them), its count at
+  +2. To sell one, a party item made one in memory (count and price written; `setitem.py ITEM 62` in SL);
+  to buy one, one of Kalzith's items made one before `openshop.sh` (the list is drawn as the shop opens).
+  SL's list: the third row's left item at 254,136; the sequel's MORE at 272,164. The sequel's rules words stay 0 until `ravdice.py`
+  attaches (`ravshop.py helper`): a shop test without it runs the game's own prices.
 - **Shop and pocket tools**: `openshop.sh` (Kalzith's shop from `selling-junk-user`, finding him
   from memory), `pocket.sh X Y NAME` ([picking a pocket](#talking)), `carried.py NAME` (what someone
   carries, with name numbers).

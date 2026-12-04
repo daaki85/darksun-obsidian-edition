@@ -1522,10 +1522,13 @@ and the same race and DEX adjustments.
   that goes off may still be avoided by the party's best at find/remove
   traps.
 - **Hide in shadows and move silently:** at the start of a thief's or ranger's
-  turn in a fight ([hiding in shadows](#hiding-in-shadows)).
+  turn in a fight ([hiding in shadows](#hiding-in-shadows)). A human who has
+  changed class hides, and picks pockets, with the old class only once the new
+  class's level passes it.
 - **Picking pockets** (the mod's): on the **USE** screen, press the thief's
   **Pick Pockets** button (a purse, where a priest's Turn Undead is), then
-  click someone in sight with the talking pointer (not in a fight; a right click
+  click someone in sight with the talking pointer, which shows a purse over
+  someone while the pick is ready (not in a fight; a right click
   on the map that changes the pointer puts the try away). Any thief can, party
   leader or not, so long as their backpack has room: with a full one nothing is
   rolled, and it doesn't count ("Daaki's backpack is full."). The thief rolls

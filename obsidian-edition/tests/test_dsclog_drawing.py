@@ -574,6 +574,27 @@ class DrawingTests(unittest.TestCase):
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
+class ChaPriceTests(unittest.TestCase):
+    """CHA_PRICE, in the tail since 2026-12-01 (TAIL_GO): a shop's price lowered 5% for the leader's CHA 18
+    and 5% more a point to 40% at 25, never below 1; 9999 (not for sale) and 0 kept; DS given back."""
+
+    def price(self, cx, cha, whose=0):
+        scene = Scene()
+        scene.ds(0x4979, struct.pack("<H", whose))  # (WHOSE_TURN)
+        scene.ds(0x1665, struct.pack("<HH", 0x100, GAME_DS))  # (CREATURES: far, at GAME_DS:100h)
+        scene.ds(0x100 + whose * 0x3A + 0x27, bytes((cha,)))
+        scene.call("cha_price", ecx=cx, eax=0x1234)
+        self.assertEqual((scene.mu.reg_read(r.UC_X86_REG_DS), scene.mu.reg_read(r.UC_X86_REG_AX) & 0xFFFF),
+                         (GAME_DS, 0x1234))
+        return scene.mu.reg_read(r.UC_X86_REG_CX) & 0xFFFF
+
+    def test_prices(self):
+        self.assertEqual([self.price(100, cha) for cha in (17, 18, 20, 25, 30)], [100, 95, 85, 60, 60])
+        self.assertEqual((self.price(9999, 25), self.price(0, 25), self.price(1, 25)), (9999, 0, 1))
+        self.assertEqual(self.price(100, 25, whose=4), 100)  # (no leader known: as the game has it)
+
+
+@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
 class LootKeyTests(unittest.TestCase):
     """LOOT_KEY: T or Shift+T with a container's window open is made Escape and counted; Shift+T's
     mode comes from the Shift keys held (BIOS 0:0417h bits 0-1), not the letter's case, so Caps Lock

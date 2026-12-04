@@ -242,7 +242,7 @@ the one place for the sizes; the sections after them name the symbols only.
 | Conventional (0-9FFFh) | 640 KB | DOS and the shell 8 KB; the game the rest: 97 KB free with the map open (the unmodded game's 57 KB) |
 | C000h-C7FFh | 32 KB | the video BIOS (ROM) |
 | C800h-C9FFh | 8 KB | DOSBox's own tables (`DOS_PRIVATE_SEGMENT`, handed out from C800h up: to C8C0h with the game running) |
-| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 75.0 KB (76,800 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 12B0h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); before quick save and the squares, 26,256 throughout a fight, a shop and a spell's picture ([log](../playtest/logs/2026-11-19-final-audit-memory.md)) |
+| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 75.5 KB (77,344 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 12D2h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); before quick save and the squares, 26,256 throughout a fight, a shop and a spell's picture ([log](../playtest/logs/2026-11-19-final-audit-memory.md)) |
 | F000h-FFFFh | 64 KB | the BIOS (ROM) |
 | 1 MB-1 MB+64 KB | 64 KB | the HMA (A20 on): DSCLOG's [far block](#the-far-block), 65,484 bytes, 36 free |
 | above | 31 MB (`memsize=32`) | XMS: the game's memory layer (VMEM) |
@@ -272,7 +272,7 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-76,576 bytes: the 32-byte header, the segment's image of 64,208 and the tail's 12,336 (`TAIL_BYTES`).
+77,120 bytes: the 32-byte header, the segment's image of 63,152 and the tail's 13,936 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the memory passes' logs
@@ -280,10 +280,10 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and th
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 63,216 + `AFTER_INSTALL` 992) | 64,208 bytes | 65,536 | 1,328 bytes: 1,072 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 62,160 + `AFTER_INSTALL` 992) | 63,152 bytes | 65,536 | 2,384 bytes: 2,128 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 6,880 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,302 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,502 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 1,216 (about 19 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so since 2026-11-29 (Daaki's choice; until then against `UMB_PLAIN`, with 34 left). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 6,914 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,268 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,536 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 1,182 (about 19 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so since 2026-11-29 (Daaki's choice; until then against `UMB_PLAIN`, with 34 left). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 56 names, 44 types | the same | 0: a new one raises both sides' count; it costs no resident memory (the game's tables are as long as the chunks) |
 
@@ -361,7 +361,16 @@ leaves. The ways to free the segment:
   routine that reads the stack by depth (`PSP_SCORES`) or is run per pixel (`RING_PX`). Ten moved
   (`BUILD_DARK`, `SPANS_FLUSH`, `DUST_UNION`, `MISSILE_RATE`, `PAGE_SETUP`, `KIT_PSP_OF`, `LOOT_KEY`,
   `GR_SHADOWED`, `ADND_NEEDED`, `TH_CAHULAKS`): 1,200 bytes of the segment, 6 paragraphs more upper memory
-  (the stubs and `TAIL_GO`);
+  (the stubs and `TAIL_GO`). The memory pass of 2026-12-01 moved 33 more, each `X_FAR: call X_T / retf`
+  with the routine unchanged but its `cs:` made `gs:` as `X_T` (`REACH_CALLER`, `NOTE_SHOT`, `DROP_EFFECT`,
+  `CHA_PRICE`, `GEAR_HOLD`, `GAME_DIE`, `RS_SAME`, `NS_CHARGES`, `ED_ROLLED`, `NS_EFFECT_SPELL`,
+  `SL_CHANGE`, `REAR_FRESH`, `EF_NAMED`, `CAH_ADJUST`, `ITEM_IS_CAHULAKS`, `STATS_FOR`, `NS_FIND`,
+  `PF_SLOT_END`, `NS_NEW`, `INT_ROW`, `KIT_LINE_ASLEEP`, `OWN_RACE_B`, `MISSILE_REAR`, `SF_BACK`,
+  `RL_TOTAL`, `AV_HEAL`, `AOO_SQUARE`, `CLASS_SHARE`, `BRACERS_AX`, `SPELL_LEVEL_OF`, `CR_TEXT_ROUTINE`,
+  `SP_NOW`, `IS_PRESERVER`): 1,264 bytes of the segment, 20 paragraphs more upper memory. They were
+  chosen from the source: no call, `INT`, far jump or jump out of the routine, no stack read by depth, no
+  data of its own and no other use of CS or GS, not reached by falling into it, not reading the flags it is
+  handed, and not run per pixel or per figure drawn (`SC_FIND`, `CP_ADDR` and `POINTER_OVER` stay);
 - **DSCLOG's PSP** (the 100h bytes before the header, kept with it): from 5Ch to FFh it holds
   what DOS gave the program as it started (two FCBs and the command line), which nothing reads
   after DSCLOG stays resident, and `KEEP`'s stack while it installs. A buffer of the Loader's
@@ -495,7 +504,16 @@ pushes its offset and jumps to `TAIL_SITE`, a routine of the segment calls one o
 `TAIL_CALL` and one of the tail's calls back through `SEG_CALL`, and the tail's code reads the segment's
 data through GS (`SEG_GS`). Whirlwind's routines, the creation screen's figure (`CR_DRAW`), the labels'
 `LABEL_PUT` and, since the item box's fit (2026-11-29), `BOX_FIT` and `BOX_PICS` with its list of pictures
-are there.
+are there. The memory pass of 2026-12-01 moved 31 short routines there by the rules of DSCLOG's `TAIL_GO`
+ones (above): each keeps its name in the segment as a stub, "push word X_T / call tail_call / ret", and `X_T`
+sets GS (`SEG_GS`) and runs the routine unchanged but its `cs:` made `gs:` (`IB_CHARGES`, `PSI_SNAP`,
+`KIT_PSP_OF`, `PSI_START`, `REACH_CALLER`, `CHA_PRICE`, `NS_IMAGE_CHANCE`, `SH_NOT_ITS`, `ARMOUR_TYPE`,
+`RS_SAME`, `EFFECT_AMOUNT`, `SPEC_KIND`, `GAME_DIE`, `HAS_EFFECT`, `PF_SLOT_END`, `CAH_ADJUST`, `TH_MORE`,
+`RP_KNOWS`, `ITEM_IS_CAHULAKS`, `FIGHTER_CREATURE`, `RANGER_MOST`, `SF_BACK`, `KG_LIGHT`, `WILD_PASSED`,
+`SPEC_GET_MORE`, `TU_BIT`, `LOADER_FRESH`, `RL_TOTAL`, `NS_NEW`, `SPEC_SHEET`, `KIT_OPEN_AT`): 1,488 bytes
+of the segment, 35 paragraphs more upper memory. With the segment that much shorter, the USE screen's
+buffers (`U_LINE`, `SLOTS_TEXT`) moved to the tail's start as well, before its tables, so the emulator
+tests' HLT at CS:FFF0 still lands in a buffer. The combined build uses one item-charge formatter in the tail, `IB_CHARGES_FAR`, for the native and day/night paths.
 **The header's room** (the memory pass of 2026-11-29): the header keeps DSCLOG's offsets, so DSCLOG's fields
 the sequel doesn't have are room, +360 to +1813 the most of it (1,454 bytes). The Loader can't write
 there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops all but the ranges a
@@ -504,8 +522,8 @@ left as zeros). A field the sequel gains there takes their place: move one of th
 `LOOK_FULL` went to the tail's start with them (after `LBL_SLOTS`), so that the emulator tests' HLT at
 CS:FFF0 still lands in a buffer with the segment shorter.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 61,920, so 3,616 bytes of the segment free, 1,568 past `MARGIN`; `UMB_NEED` 5,854 and
-`UMB_KEPT` 6,138 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
+`IMAGE_END` 60,864, so 4,672 bytes of the segment free, 2,624 past `MARGIN`; `UMB_NEED` 5,904 and
+`UMB_KEPT` 6,188 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
 routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a

@@ -122,11 +122,17 @@ def touching(a: Tuple[int, int, int, int], b: Tuple[int, int, int, int]) -> bool
 def chance(gd: GameData, creature: int, skill: int) -> Optional[int]:
     """A thief's chance before what it wears (turn adds that, and says so), at most MOST (even
     without RULE_THIEF_TABLE: these rolls are the rule's own)."""
+    if not gd.class_awake(creature, (game.THIEF,)):  # (a human's thief class asleep: issue #568)
+        return None
     skills = gd.thief_skills_now(creature, (skill,), gear=False)
     return min(MOST, skills[0][1]) if skills else None
 
 
 def ranger_chance(gd: GameData, creature: int, skill: int) -> Optional[int]:
+    """A ranger's chance (or a Wilderness Avenger's) before what it wears; None if neither, or with the
+    ranger class asleep (a human who has changed class, until the new class's level passes it: issue #568)."""
+    if gd.ranger_level(creature) and not gd.class_awake(creature, game.RANGER_CLASSES):
+        return None
     return gd.ranger_skill_now(creature, skill, gear=False)
 
 
