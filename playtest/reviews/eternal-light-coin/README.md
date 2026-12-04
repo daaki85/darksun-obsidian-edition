@@ -1,6 +1,6 @@
 # Eternal Light Coin
 
-These DOSBox captures use a fixture to equip the coin at the neck. Each image shows the game's item box and inventory hover text. The Loader also reported the full name when reading the equipped item in each game.
+These DOSBox captures use a fixture to equip the coin at the neck. Each image shows the game's item box and inventory hover text. The Loader’s dice-log lookup returned the full name in both games. Displaying the equipment read from each run on the Characters card produced “Neck: Eternal Light Coin”.
 
 ![Shattered Lands inventory with the Eternal Light Coin at the neck](shattered-lands.png)
 

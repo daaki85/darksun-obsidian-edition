@@ -37,4 +37,6 @@ On held Recompiled #76 with mod #578, loading Daaki’s slot 2 left the “Cilla
 
 On Linux with the Recompiled input changes, physical keypad 1 selected the first numbered reply in Kalzith’s and Notaku’s conversations with Num Lock on. In both games the keypad digit appeared in a save name, and keypad Enter wrote a new slot 2 save. Kalzith’s conversation also advanced on keypad Enter.
 
+At the slave pens’ “Enter the arena?” and Notaku’s “Are you willing to trade?”, keypad Enter and main Enter both left the Yes/No prompt on screen. In the pens, N dismissed it. The disposable SL run set arena-call flag 509. The Ravager fixture started Notaku’s stock trade question from his greeting. The game’s dialogue, Yes/No choices and input handler were used in both runs.
+
 The shop replay records the crash on both Linux baselines and the trade screen opened from the same save after correcting the price formatter’s instruction decoding. [Kalzith’s shop replay](https://github.com/daaki85/darksun-recompiled/blob/codex/day-night-runtime-review/docs/playtest/kalzith-shop.md)
