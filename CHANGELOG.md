@@ -63,6 +63,11 @@ Releases, newest first (2.17.1 and older in the archive):
 starts with Shadowseeker (Shattered Lands' short sword +1 of Detect Invisibility) in place of the Longsword +1 that no
 psionicist may use, readied with its power, as a game is begun or loaded; with the new items, whose picture it has.
 
+**Fixed: the Loader, Wake of the Ravager** (branch `claude/shadowseeker-effect-cap`, issue #577, found by Codex):
+Shadowseeker's power is never written past the game's 192 active effects (both games' own limit, now
+`game.EFFECTS_MAX`, checked against each executable); with the table full, Ar'Anda keeps the Longsword +1 until a
+later load has room.
+
 **Fixed: the Loader** (branch `claude/dice-log-tari-kill`, issue #558, found by Codex): a Tari's 1 on the special
 effect's d10 says its d2 decides, not "it works" before the d2's "no disease"; a kill waiting for its HP line is
 still said when the area changes before it comes. Both games for the kill.
