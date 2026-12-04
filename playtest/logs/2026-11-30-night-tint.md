@@ -110,8 +110,8 @@ the Loader's test (a scratch probe: `NightTint.under_sky` on the live game) at e
 
 ## After the merge of 2026-12-04 (the purse pointer took site 127)
 
-The user's merge of obsidian-edition moved the sequel's pass to site 128 and Shattered Lands' to NS_IMAGE+147
-(after the purse pointer and the shops' sites). Played on that build, DOSBox 0.74: the pens at midnight in
+The 2026-12-04 merge of obsidian-edition moved the sequel's pass to site 128 and Shattered Lands' to NS_IMAGE+147
+(after the purse pointer and the shops' sites). Played on #497 in DOSBox 0.74: the pens at midnight in
 Shattered Lands and the after-ambush street at midnight in the sequel, both tinted, fires and the
 interface as before ([both](../reviews/night-tint/2026-12-04-after-merge.png)).
 
@@ -121,3 +121,5 @@ of near day colours): capture within half a second, or stop the dice log first. 
 starts no Loader, so there the table stays.
 
 Water: nothing new (the pens' water is in ROUTE.md already; the sequel's street after the ambush has none seen).
+
+The [midnight check on the full #572 stack](2026-12-04-day-night-stack-midnight.md) includes the carried, fixture and NPC light pools.
