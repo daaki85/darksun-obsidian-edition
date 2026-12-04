@@ -34,12 +34,14 @@ The final dialogue paint anchors the stone to the guest's scroll-control strip. 
 
 ## Conversation headings for Daaki
 
-Both boards show the same speech, portrait and replies. The current runtime uses small game lettering for the reply prompt. The alternative carves that prompt into the lower slab. The speech begins at the top in both. Neither board prints a speaker heading. Every portrait, computed selection and unnamed scene takes that path until a save-specific disclosure condition has been verified. The census and placeholder tests cover both games. [Portrait and script census](2026-12-wide-speakers.md)
+Daaki chose the carved reply prompt. Both games read its text from the active guest reply feed and use capitals cut from the player’s own class-selection icons. Speech begins at the top of the slab for every speaker, including disguised characters and conversations without portraits. The census and placeholder tests cover both games. [Portrait and script census](2026-12-wide-speakers.md)
 
 
-| Current game lettering | Carved headings |
+| Earlier lettering | Approved carved heading |
 |---|---|
 | ![Current Uhubito dialogue](../playtest/reviews/wide-screens/game-style-conversation.png) | ![Carved reply prompt, speech at the top](../playtest/reviews/wide-screens/game-style-conversation-carved.png) |
+
+The current builds draw the prompt from each game’s reply feed. [Shattered Lands in Gedron](../playtest/reviews/wide-screens/sl-conversation-live.png) · [Ravager in Tyr](../playtest/reviews/wide-screens/rav-conversation-carved-live.png)
 
 ### Scrolling and the right corners
 
