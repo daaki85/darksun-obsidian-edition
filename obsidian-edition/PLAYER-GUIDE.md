@@ -165,7 +165,7 @@ What the scores do:
 |---|---|---|---|---|---|---|---|
 | Human | | | | | | | one class at a time, but can change class |
 | Dwarf | +1 | −1 | +2 | | | −2 | better CON saves |
-| Elf | | +2 | −2 | +1 | −1 | | |
+| Elf | | +2 | −2 | +1 | −1 | | +1 to hit with a bow, long sword or short sword |
 | Half-elf | | +1 | −1 | | | | |
 | Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; holds a two-handed weapon in one hand; large: weapons roll their larger dice against it, Hold and Charm Person fail on it, cahulaks can't tangle it ([size](#size)) |
 | Halfling | −2 | +2 | −1 | | +2 | −1 | better CON saves; +1 to hit with a sling or a staff sling (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
