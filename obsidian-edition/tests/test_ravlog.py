@@ -719,6 +719,31 @@ class PassTests(unittest.TestCase):
         self.assertEqual(data.max_spell_slots(0, 1, 1), 19)
         self.assertEqual(data.robe_slots(0, 1, 1, 3), 3)
 
+    def test_slots_test_switch_not_sls(self):
+        """Only the sequel's own switch counts: SL's word at DS:1164h set to 1 gives a non-caster no
+        slots (#583); every pair of the two values gives what the sequel's byte says."""
+        ds = 0x4982
+        for byte, word in ((0, 0), (0, 1), (1, 0), (1, 1)):
+            g = FakeGuest()
+            data = ravlog.RavGameData(g, ds)
+            data._worn = lambda c, lists=None: []
+            g.mem[ds * 16 + ravlog.SLOTS_ALL_19] = byte
+            struct.pack_into("<H", g.mem, ds * 16 + game.SLOTS_ALL_19, word)
+            with self.subTest(byte=byte, word=word):
+                self.assertEqual(data.max_spell_slots(0, 1, 1), 19 if byte else 0)
+
+    def test_bad_creature_index(self):
+        """The sequel's map things too: a creature record number out of the 512 is no creature (#584)."""
+        g = FakeGuest()
+        data = ravlog.RavGameData(g, 0x4982)
+        at = (data.load_seg + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF + 285 * 3
+        for index, want in ((-1, None), (512, None), (0, 0), (511, 511)):
+            struct.pack_into("<Bh", g.mem, at, 2, index)
+            with self.subTest(index=index):
+                self.assertEqual(data.combatant_creature(285), want)
+                if want is None:
+                    self.assertIsNone(data.magic_resistance(285))
+
     def test_veiled_robe_slots(self):
         """The Veiled Robe (the mod's robe type in the sequel, plus 2, on the chest) gives a wizard a slot more
         at spell levels 1-3 where there are any (DSCLOG2's VEILED_SLOT); the Ashen Robe, a robe in the pack,
