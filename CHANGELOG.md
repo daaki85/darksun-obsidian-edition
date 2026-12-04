@@ -72,6 +72,10 @@ Releases, newest first (2.17.1 and older in the archive):
 Both games can follow the clock outdoors and dim rooms and caves at night. An equipped
 torch, lantern or Eternal Coin lights the ground around its carrier. At native resolution the Eternal Coin reaches 40 pixels, the hooded lantern 29 and a fueled torch 20. A member wearing more than one uses the widest pool.
 
+**Fixed: the Loader, Wake of the Ravager** (branch `claude/ravager-aranda-short-sword`, the user's choice): Ar'Anda
+starts with Shadowseeker (Shattered Lands' short sword +1 of Detect Invisibility) in place of the Longsword +1 that no
+psionicist may use, readied with its power, as a game is begun or loaded; with the new items, whose picture it has.
+
 **Fixed: the Loader** (branch `claude/dice-log-tari-kill`, issue #558, found by Codex): a Tari's 1 on the special
 effect's d10 says its d2 decides, not "it works" before the d2's "no disease"; a kill waiting for its HP line is
 still said when the area changes before it comes. Both games for the kill.

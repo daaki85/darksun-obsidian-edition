@@ -2588,14 +2588,19 @@ class RavDiceLog(dicelog.DiceLog):
         loaded = self._party_changed_at  # (dicelog's _party_check: when the party last changed, a game loaded)
         settled = time.monotonic() - loaded >= dicelog.LOAD_SETTLE
         if self.tsr_hdr is not None and self._hands_at != loaded and settled and not gd.in_combat():
-            # (Terrannus's shield out of his weapon hand, whatever the rules: once a load, a saved game too)
+            # (Terrannus's shield out of his weapon hand, whatever the rules; Ar'Anda's Longsword +1 Shadowseeker,
+            # with the new items, whose picture it is: once a load, a saved game too)
             due = defaultparty.rav_hands_due(gd)
-            if not due:
+            new_items = (getattr(self, "_settings", None) or {}).get("new_items", True) is not False
+            blades = defaultparty.rav_blades_due(gd) if new_items else []
+            if not due and not blades:
                 self._hands_at = loaded
             elif self._items_still():
                 try:
                     with self._items_writable():
-                        out += defaultparty.rav_hands(gd, due)
+                        if blades:  # (and Shadowseeker's power on her, as the game puts it on when it is readied)
+                            self.guest.allow(defaultparty.rav_blade_ranges(gd))
+                        out += defaultparty.rav_blades(gd, blades) + defaultparty.rav_hands(gd, due)
                 finally:
                     itemgate.release(gd)
                 self._hands_at = loaded
