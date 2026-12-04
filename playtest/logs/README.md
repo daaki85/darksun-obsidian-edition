@@ -467,3 +467,4 @@ schedules and diffs a log made or used.
 | [2026-12-02](2026-12-02-carried-lights.md) | Both light purchases, both Eternal Coin treasures and torch burnout in both games, plus Ravager’s Effects and cleric sphere text |
 | [2026-12-02](2026-12-02-light-slot.md) | Inventory lantern square in both games, original and enlarged captures. |
 | [2026-12-03](2026-12-03-helper-memory.md) | Helper memory in the slave pens, fountain fight, Kalzith’s shop and Tyr |
+| [2026-12-04](2026-12-04-ravager-aranda-shadowseeker.md) | Ar'Anda's Longsword +1 (refused to a psionicist) made Shadowseeker in the sequel on load, its Detect Invisible put on as the game puts a readied power on; a load doesn't put a readied item's power on |
