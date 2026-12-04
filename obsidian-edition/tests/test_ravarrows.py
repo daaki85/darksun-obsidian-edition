@@ -575,6 +575,8 @@ class HelperTests(unittest.TestCase):
                 self.put("arrows_reply", struct.pack("<H", seq))
         hook = self.mu.hook_add(UC_HOOK_CODE, answer)
         self.mu.reg_write(r.UC_X86_REG_DS, DS)
+        # A successful creation plays the native cast sound through SOUND_SEG:0A22h.
+        self.mu.mem_write((LOAD + 0x1C5F) * 16 + 0x0A22, b"\xcb")
         self.call("arrows_ask")
         self.assertEqual((self.get("arrows_seq"), self.get("arrows_reply"), self.get("arrows_who"),
                           self.get("arrows_row"), self.get("arrows_late")), (1, 1, 2, 2, 0))
