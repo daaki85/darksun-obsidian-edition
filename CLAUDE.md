@@ -59,9 +59,9 @@ And always:
 - **A game in DOSBox-X** (the Options tab's default engine) is always a game of its own: `PT_DISPLAY`
   and `PLAYTEST_WORK` set, `start_dosboxx.sh /path/to/dosbox-x` (or `dbxadopt.sh` for one the
   Loader started); the tools find it by `$PLAYTEST_WORK/dsun.pid` and read its memory file.
-  `start.sh` and `loadsave.sh` are the shared game's (they kill every process named dosbox).
+  Give each game its own work folder and display. Startup records its emulator and logger there.
 - **A second DOSBox must run under another name** (a copy of the program, as `picpattern.sh`'s
-  `dbpat`): the tools attach to the newest process named dosbox and `start.sh` kills them all.
+  `dbpat`): some older tools still pick the newest process named dosbox.
 - **Press Escape only with a screen or menu up** (with nothing open it brings EXIT: SAVE GAME?), and
   **never save after a memory edit** made for a test: the game autosaves after a fight and an area
   change, so set `"autosave": false` and `"quick_save": false` first, or fight with `PT_NO_EDIT=1`.
@@ -92,6 +92,13 @@ for the user to delete by hand), where `<task>` is two to five lowercase words j
 saying what the work is (`claude/class-outfits`, `claude/opends-report`, `claude/gear-mark-roster`);
 check `git ls-remote origin` that it is free, else add `-2`. Commit and push there, and say the name in the first reply. If the user names a
 branch, or the work continues an existing branch, use that one.
+The **Branch cleanup** workflow (`.github/workflows/branch-cleanup.yml`, daily and after every push to
+`obsidian-edition`/`main`) deletes a branch once its pull request is merged, two days after one is
+closed unmerged, or three days after its tip is already in a base; it never touches a branch with an
+open pull request or one in its `KEEP_BRANCHES`. A branch with no pull request and commits of its
+own stays: open a pull request for work worth keeping, and keep review pictures and logs on the
+branch of the pull request they belong to, not on a branch of their own. Don't push to a branch
+after its pull request is merged: start a new one.
 
 **Shell.** Never `pkill -f` or `pgrep -f | kill` a pattern your own command line contains: it
 kills your shell. Kill by pid, in a command of its own. Long runs go in the background with a

@@ -22,8 +22,8 @@ attack set (58019h) reads, in the order it does.
   (DSCLOG's MISSILE_REAR), a hidden thief's first attack always is (its backstab by the game's
   conditions, DSCLOG's PROBE_STEALTH), and a Girdle of Back Defense takes both back. A hidden
   one's later swings in the round are judged as anyone's (DSCLOG's REAR_FRESH, #116).
-- The gythka's piercing attack (DSCLOG's PIERCE_SWING, with Weapon traits): the round's first melee
-  swing with a gythka 4 worse (PIERCING), and the target's wounds from earlier piercing hits (WOUNDS)
+- The gythka's piercing attack (DSCLOG's PIERCE_SWING, with Weapon traits): the gythka's first melee
+  swing in the round 4 worse (PIERCING), whichever weapon swings before it, and the target's wounds from earlier piercing hits (WOUNDS)
   making its AC worse, never past 10.
 - A 20 always hits and a 1 always misses (dicelog.hit_chance); a held target is hit whatever the
   roll (AD&D's held target, RULE_HELD, always on).
@@ -141,8 +141,11 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
         if not missile and h.type >= 0 and specialize.kind_of(h.type) in worldgear.SWORD_KINDS \
                 and gd.wears_type(it, game.URNST_GIRDLE_TYPE, WAIST_SLOT):
             thac0 += worldgear.URNST_AC
-        if piercing and not missile and not n and h.type >= 0 and specialize.kind_of(h.type) == GYTHKA_KIND:
-            thac0 += PIERCE_TO_HIT  # (the round's first swing: DSCLOG's PIERCE_SWING)
+        if piercing and not missile and h.type >= 0 and specialize.kind_of(h.type) == GYTHKA_KIND:
+            # (the gythka's own first swing in the round, whatever swung before it: DSCLOG's PIERCE_SWING
+            # counts the attacks made in the game's attack call for that weapon, [BP-14h]; up to 2.20.3
+            # only a gythka swung first, so one in the right hand after the left's sword read 4 better)
+            thac0 += PIERCE_TO_HIT
         # a backstab by the game's conditions (58314h: a thief, in melee, the weapon's weight) and
         # DSCLOG's (THIEF_REAR: not in heavy armour; KIT_REAR: not a Military Scout; STAB_FIRST:
         # Thieves as in AD&D, always on, only the round's first attack)
