@@ -208,7 +208,7 @@ class NightPassTests(unittest.TestCase):
 
 
 class RavNightPassTests(NightPassTests):
-    """Wake of the Ravager's NIGHT_SITE (DSCLOG2, site 127), the same cases: its FLOOR_ON (29EAh), its page
+    """Wake of the Ravager's NIGHT_SITE (DSCLOG2, site 128), the same cases: its FLOOR_ON (29EAh), its page
     routines' tables (PAGES_SEG 0BF3h past its load segment)."""
     ASM = os.path.join(os.path.dirname(TESTS), "dos", "dsclog2.asm")
     FLOOR_ON = 0x29EA

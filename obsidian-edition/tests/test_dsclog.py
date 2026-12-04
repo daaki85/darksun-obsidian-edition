@@ -5056,6 +5056,48 @@ class NewSpellTests(RuleTests):
         self.assertEqual([pays(p, 16) for p in (3000, 7, 1, 0, 9999, 65000)], [1800, 4, 1, 0, 9999, 39000])
         self.assertEqual(pays(3000, 0), 1800)
 
+    def test_sell_count(self):
+        """A shop reading the count of the item sold (SELL_COUNT, "mov ax,es:[bx+2]", ES:BX the item, SI
+        its price): for a type that stacks (+0Fh bit 2) and more than one, SI the total and AX 1, so
+        the offer shows what TAKE IT pays (SI times AX); a total past a word, or any other item, as the
+        game had it (AX the count, SI the price). ES, BX and the rest kept."""
+        from dsloader import gamepatch
+        self.assertEqual(next(p for p in gamepatch.PATCHES if p.name == "sell_count").offset, 0x83CE8)
+        item, types = 0x9800 * 16 + 0x40, 0x9900 * 16
+        self.mu.mem_write(GAME_DS * 16 + 0x1669, struct.pack("<HH", 0, 0x9900))
+        def read(count, price, stacks):
+            self.mu.mem_write(item + 2, struct.pack("<H", count))
+            self.mu.mem_write(item + 0x0A, struct.pack("<H", 7))
+            self.mu.mem_write(types + 7 * 0x14 + 0x0F, bytes((0x02 if stacks else 0x40,)))
+            self.site(gamepatch.SELL_COUNT, es=0x9800, ebx=0x40, esi=price, ecx=0x1111, edx=0x2222)
+            regs = [self.mu.reg_read(x) for x in (r.UC_X86_REG_AX, r.UC_X86_REG_SI, r.UC_X86_REG_ES,
+                                                  r.UC_X86_REG_BX, r.UC_X86_REG_CX, r.UC_X86_REG_DX)]
+            self.assertEqual(regs[2:], [0x9800, 0x40, 0x1111, 0x2222])
+            return regs[0], regs[1]
+        self.assertEqual(read(240, 1, True), (1, 240))
+        self.assertEqual(read(20, 3, True), (1, 60))
+        self.assertEqual(read(1, 9, True), (1, 9))
+        self.assertEqual(read(0, 9, True), (0, 9))
+        self.assertEqual(read(2, 40000, True), (2, 40000))  # (past a word: paid in full, shown as one's)
+        self.assertEqual(read(5, 7, False), (5, 7))  # (no stack: the count is not paid for)
+
+    def test_price_line(self):
+        """A shop's price under an item (PRICE_LINE at 83C13h, DX:AX the total): "<number>$" at SS:[BP-56h],
+        a stack's 32-bit total whole (216,000 was shown 19,392), the registers kept; the patches send one
+        item there with DX 0 and jump past the game's sprintf."""
+        from dsloader import gamepatch
+        p = {q.name: q for q in gamepatch.PATCHES}
+        self.assertEqual(p["stack_price_line"].replacement,
+                         bytes.fromhex("f7e1eb048bc131d2cd98") + bytes((gamepatch.PRICE_LINE,)) + bytes.fromhex("eb0d"))
+        self.assertEqual(p["stack_price_one"].replacement, bytes.fromhex("7428"))
+        for total, text in ((216000, b"216000$"), (9000, b"9000$"), (0, b"0$"), (0xFFFFFFFF, b"4294967295$")):
+            self.mu.mem_write(SS * 16 + BP - 0x56, b"\xaa" * 16)
+            self.site(gamepatch.PRICE_LINE, eax=total & 0xFFFF, edx=total >> 16, ebx=0x1234, ecx=0x5678, edi=0x9A)
+            self.assertEqual(bytes(self.mu.mem_read(SS * 16 + BP - 0x56, len(text) + 1)), text + b"\0")
+            self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_EAX, r.UC_X86_REG_EDX, r.UC_X86_REG_EBX,
+                                                            r.UC_X86_REG_ECX, r.UC_X86_REG_EDI)],
+                             [total & 0xFFFF, total >> 16, 0x1234, 0x5678, 0x9A])
+
     def test_sell_keep(self):
         """A shop freeing the thing holding an item sold ("push word [179Eh]", SELL_KEEP): with the
         buyback (Shops as in AD&D, RULE_HI_CHA_PRICES) and a magical item (a plus or a power), 270Fh pushed in its place
@@ -6994,8 +7036,12 @@ class KitTests(unittest.TestCase):
         kept."""
         import re
         from unicorn import UC_HOOK_MEM_READ
-        at = re.search(rb"\x2e\x80\x3e..\x00\x74.\x50\x53\x06\x31\xc0\x8e\xc0\x26\x8b\x1e\x6c\x04", self.image, re.S).start()
-        due = TSR * 16 + struct.unpack_from("<H", self.image, at + 3)[0]
+        body = re.search(rb"\x65\x80\x3e..\x00\x74.\x50\x53\x06\x31\xc0\x8e\xc0\x26\x8b\x1e\x6c\x04", self.image, re.S).start()
+        due = TSR * 16 + struct.unpack_from("<H", self.image, body + 3)[0]
+        # (GEAR_HOLD runs from the tail since 2026-12-01's memory pass, its "cs:" made "gs:": GEAR_HOLD_FAR,
+        # "call GEAR_HOLD_T / retf", just before it; run from its stub, "call tail_go / dw GEAR_HOLD_FAR / ret")
+        far = body - struct.unpack_from("<H", self.image, 1836)[0] * 16 - 4
+        at = re.search(rb"\xe8..%s\xc3" % re.escape(struct.pack("<H", far)), self.image[:0x10000], re.S).start()
         self.assertEqual(due, TSR * 16 + self.image.find(HDR_SIG) + 1830)  # (the header's GEAR_DUE)
         self.mu.mem_write(TSR * 16 + 0xFFF0, bytes((0xF4,)))
         state = {"reads": 0, "clear_at": None}

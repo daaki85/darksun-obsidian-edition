@@ -11,7 +11,11 @@ inventory_light_far:
         mov bl, [es:bx-1]
         pop es
         sub bl, SLOT_FIRST
+%ifdef SLOT_RAVAGER
+        cmp bl, 167-SLOT_FIRST
+%else
         cmp bl, 0
+%endif
         je .clear
         cmp bl, 1
         je .regular_di

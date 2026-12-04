@@ -101,7 +101,7 @@ def pick_word(sheet: bytes, kind: int) -> str:
     for i in range(game.SPEC_COUNT):
         if not kinds[i]:
             kinds[i] = kind + 1
-            skill = specialize.skill(game.with_specs(sheet, kinds), PLAIN[kind][0])
+            skill = specialize.kind_skill(game.with_specs(sheet, kinds), kind)
             if skill == specialize.EXPERT:
                 return "EXPERT IN"
             if skill == specialize.PLAIN:

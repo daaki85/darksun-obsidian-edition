@@ -12,37 +12,17 @@ RINGS, from a symbol map of obsidian-edition/dos/dsclog2.asm, as ravkits.py coun
                                foes (rings.HOSTILE_SIDES, the sides 7-11) and Shattered Lands' rule (not the leader's
                                side, not 4). (`feet` read the combatants' kinds wrong in one run, 2026-11-25: this
                                reads them as the Loader does.)"""
-import argparse, os, struct, subprocess, sys, tempfile
+import argparse, os, struct, sys
+from buildcheck_syms import rav_helper
 PT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(PT, '..', 'obsidian-edition'))
 from dsloader.__main__ import connect
 from dsloader import game, ravager
 WORK = os.environ.get('PLAYTEST_WORK', '/tmp/playtest')
-DOS = os.path.join(PT, '..', 'obsidian-edition', 'dos')
 g = connect(argparse.Namespace(pid=int(open(os.path.join(WORK, 'rav.pid')).read()), host_base=None))
 HEADER = (('rings_on', 244), ('target_on', 250), ('tab_seq', 252), ('back_seq', 254), ('hit_target', 256),
           ('attack_seq', 258), ('attack_clicks', 1878), ('hit_answers', 1880), ('ring_draws', 1882),
           ('pan_x', 230), ('pan_y', 232))
-
-
-def helper():
-    """(the helper's base address, its symbols): the INT F5h vector's segment (DSCLOG2's SITE)."""
-    seg = struct.unpack('<H', g.read(0xF5 * 4 + 2, 2))[0]
-    with tempfile.TemporaryDirectory() as t:
-        src, mp = os.path.join(t, 'm.asm'), os.path.join(t, 'm.map')
-        with open(src, 'w') as f:
-            f.write(f"[map symbols {mp}]\n" + open(os.path.join(DOS, 'dsclog2.asm')).read())
-        subprocess.run(['nasm', '-f', 'bin', '-I', DOS + '/', '-o', os.path.join(t, 'm.exe'), src], check=True)
-        listing = open(mp).read()
-    sym = {}
-    for line in listing.split('Section image')[1].split('---- Section')[0].splitlines():
-        p = line.split()
-        if len(p) == 3:
-            try:
-                sym[p[2]] = int(p[1], 16)
-            except ValueError:
-                pass
-    return seg * 16, sym
 
 
 def word(at):
@@ -78,7 +58,7 @@ elif cmd == 'feet':
         if x or y:
             print('thing %2d kind %d creature %3d feet %4d,%4d screen %4d,%4d' % (n, kind, index, x, y, x - cx, y - cy))
 else:
-    base, sym = helper()
+    base, sym = rav_helper(g)
     hdr = base + sym['hdr']
     print(' '.join('%s=%#x' % (n, word(hdr + o)) if n == 'hit_target' else '%s=%d' % (n, word(hdr + o))
                    for n, o in HEADER),

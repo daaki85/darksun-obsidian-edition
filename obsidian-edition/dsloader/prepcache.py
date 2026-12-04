@@ -135,7 +135,8 @@ def kept(dest: str, made_from: str) -> Tuple[bool, Any]:
     record = _read(os.path.dirname(dest)).get(os.path.basename(dest))
     if not isinstance(record, dict) or record.get("key") != made_from:
         return False, None
-    if file_stamp(dest) != record.get("stamp"):
+    stamp = file_stamp(dest)
+    if stamp is None or stamp != record.get("stamp"):
         return False, None
     return True, record.get("result")
 

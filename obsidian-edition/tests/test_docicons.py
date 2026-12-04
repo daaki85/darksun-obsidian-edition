@@ -39,6 +39,7 @@ class DocIconsTests(unittest.TestCase):
         for doc in ("README.md", "FEATURES.md", "ITEMS.md", "PLAYER-GUIDE.md"):
             with open(os.path.join(ROOT, doc), encoding="utf-8") as f:
                 shown |= set(re.findall(r"docs/items/([a-z0-9-]+)\.png", f.read()))
+        self.assertEqual(set(docicons.ICONS) | set(docicons.RAV_ICONS), shown)
         for png in os.listdir(os.path.join(ROOT, "docs", "items")):
             self.assertIn(png[:-4], shown, png)
 

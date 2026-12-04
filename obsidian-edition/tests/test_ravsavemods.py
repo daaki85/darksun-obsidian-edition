@@ -78,6 +78,30 @@ class SaveModifierTests(unittest.TestCase):
     def mods(self, spell_no=5, save=4):
         return self.data.save_modifiers(1, 30, spell_no, save)
 
+    def test_saves_now_takes_the_sequels_penalties(self):
+        """The party sheet's "Saves now" (#523): Life Drained's -2 a level, Heat Exhaustion's -2 and effect
+        88's -1 count as they do on the roll (save_modifiers); without them the sheet's own."""
+        self.sheets[1][game.SHEET_SAVES:game.SHEET_SAVES + 5] = bytes([10] * 5)
+        self.data.combatants = lambda: {1: 1}
+        self.data.protection = lambda c: []
+        self.assertEqual([s.needs for s in self.data.saves_now(1)], [10] * 5)
+        for effect, needs in (((1, 1, ravlog.LIFE_DRAINED, 2), 14), ((1, 1, 44, 0), 12), ((1, 1, 88, 0), 11)):
+            self.effects = [effect]
+            self.assertEqual([s.needs for s in self.data.saves_now(1)], [needs] * 5, effect)
+        self.effects = [(1, 1, ravlog.LIFE_DRAINED, 9)]  # (a 2 is the least: a 1 always fails)
+        self.assertEqual([s.needs for s in self.data.saves_now(1)], [20] * 5)
+
+    def test_saves_now_takes_the_sequels_protection(self):
+        """The party sheet's "Saves now" counts the sequel's own Ring and Cloak of Protection (45, 103) and
+        the Veiled Robe (127) as the roll does (save_protection), not SL's numbers; the Ashen Robe, against
+        spells only, not (#545)."""
+        self.sheets[1][game.SHEET_SAVES:game.SHEET_SAVES + 5] = bytes([10] * 5)
+        self.data.combatants = lambda: {1: 1}
+        for worn, needs in (((item(45, 4, 2),), 8), ((item(103, 12, 2),), 8), ((item(ravlog.PROT_ROBE, 9, 2),), 9),
+                            ((item(ravlog.PROT_ROBE, 9, 1),), 10), ((item(45, 4, 2), item(103, 12, 2)), 6)):
+            self.worn = [(n, rec, bytes(20)) for n, rec in enumerate(worn)]
+            self.assertEqual([s.needs for s in self.data.saves_now(1)], [needs] * 5, worn)
+
     def test_psionic_blast_like(self):
         """A mind spell (category 10h: WIS) on a member with a ring of protection +2 and one +3 (the better
         counts), a cloak +2 in no armour, Blessed, Barkskin and her own side's Prayer: each named."""
