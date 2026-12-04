@@ -31,6 +31,20 @@ def helper_vectors(exe):
 
 
 class TableTests(unittest.TestCase):
+    def test_stock_hover_jumps_skip_both_lantern_pointer_pushes(self):
+        for patches in (gamepatch.PATCHES, ravager.PATCHES):
+            hover = next(p for p in patches if p.name == "light_hover_name")
+            self.assertEqual(hover.original[-1:], b"\x90")
+            self.assertEqual(hover.replacement[-2:], b"\x06\x50")
+            jumps = [p for p in patches if p.name.startswith("light_hover_jump_")]
+            self.assertEqual(len(jumps), 4)
+            for jump in jumps:
+                for code, target in [(jump.original, hover.offset + 4),
+                                     (jump.replacement, hover.offset + 5)]:
+                    self.assertEqual(code[0], 0xEB)
+                    self.assertEqual(jump.offset + 2 + int.from_bytes(code[1:], "little", signed=True), target)
+                self.assertIn(jump.name, gamepatch.LANTERN_PATCHES)
+
     def test_patches_reuse_sl_bytes_but_their_own(self):
         """A patch named after one of Shattered Lands' has its bytes, at the sequel's offset; only the
         path (the sequel's DS address), rand() (its seed's address), the saving throw's compare (its

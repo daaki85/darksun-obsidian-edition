@@ -12,14 +12,22 @@ Daaki’s Windows recording shows the letters “FHZ” beside the fourth portra
 
 A second replay at 960×720 reproduced the reported snap. Starting with item 21 in cell 17, click it, move across empty cell 14 with the button up, continue to 25, then click. The table records the item’s slot byte after each event (255 means on the pointer).
 
-| Event | Released host and mod | Held #76 and #578 |
-| --- | ---: | ---: |
-| Click cell 17 | 255 | 255 |
-| Move over cell 14 without clicking | 255 | 14 |
-| Move over cell 25 without clicking | 255 | 14 |
-| Click cell 25 | 25 | 14 |
+| Event | Released host and mod | Held #76 and #578 | With hover fix |
+| --- | ---: | ---: | ---: |
+| Click cell 17 | 255 | 255 | 255 |
+| Move over cell 14 without clicking | 255 | 14 | 255 |
+| Move over cell 25 without clicking | 255 | 14 | 255 |
+| Click cell 25 | 25 | 14 | 25 |
 
 Moving directly to empty cell 25 on the held build could place the item there before the click. The next click then picked it up again. This accounts for why clicks seemed to do nothing in the initial replay. The Linux inventory captures did not show “FHZ”.
+
+The guest write trace puts the premature drop in the stock inventory event handler at 983E:2532. Four hover branches push a complete text pointer and jump to a shared NOP. The lantern label patch replaced that NOP with PUSH AX, leaving an extra word on the stack after a stock label. The fixed branches enter the status writer one byte later in both games. On the rebuilt Shattered Lands game the gythka stayed in slot 255 across both empty cells until the click placed it in 25.
+
+![Gerakis’s gythka in the chosen last backpack cell after passing over the first one](../reviews/eternal-light-coin/gerakis-pack.png)
+
+In Wake of the Ravager, Thy’Rakh’s right-hand gythka (item 9) likewise kept slot byte 255 when carried across the first empty cell in Tyr. Clicking the last cell set it to 25. A single press-drag-release from that last cell to 17 left the weapon in 25 in both corrected games, as on the released Shattered Lands baseline. Click to pick up and click again to place.
+
+![Thy’Rakh’s gythka in the last backpack cell in Tyr](../reviews/eternal-light-coin/ravager-pack.png)
 
 ## The Trustee in the slave pens
 

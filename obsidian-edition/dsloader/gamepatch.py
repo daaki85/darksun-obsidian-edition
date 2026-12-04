@@ -27,7 +27,7 @@ original DSUN.EXE is only read.
 """
 
 import struct
-from typing import NamedTuple
+from typing import NamedTuple, Tuple
 
 from . import gff
 
@@ -317,6 +317,15 @@ class Patch(NamedTuple):
     replacement: bytes
 
 
+def light_hover_jumps(name_site: int) -> Tuple[Patch, ...]:
+    # Four stock labels already pushed both words of their text pointer and jumped to
+    # the NOP before the status writer. The lantern patch turns that NOP into PUSH AX.
+    # Enter one byte later or the extra stack word corrupts the inventory event handler.
+    jumps = ((0x18, 0xEA), (0x23, 0xDF), (0x2E, 0xD4), (0x40, 0xC2))
+    return tuple(Patch(f"light_hover_jump_{offset:x}", name_site + offset,
+                       bytes((0xEB, disp)), bytes((0xEB, disp + 1))) for offset, disp in jumps)
+
+
 def _interrupt(vector: int, length: int) -> bytes:
     return bytes((0xCD, vector)) + b"\x90" * (length - 2)
 
@@ -365,6 +374,7 @@ PATCHES = (
     # Native inventory working squares and worn positions.
     Patch("light_empty_frame", 0x6DC54, bytes.fromhex("83fe11"), _site(210, 3)),
     Patch("light_hover_name", 0x6CF6E, bytes.fromhex("1e68451890"), _site(209, 3) + b"\x06\x50"),
+    *light_hover_jumps(0x6CF6E),
     Patch("light_bind", 0x6C36D, bytes.fromhex("81fee92b"), _site(202, 4)),
     Patch("light_hover_next", 0x6DDA4, bytes.fromhex("83fe1e"), _site(201, 3)),
     Patch("light_hover_clear_next", 0x6DE38, bytes.fromhex("83fe1e"), _site(201, 3)),

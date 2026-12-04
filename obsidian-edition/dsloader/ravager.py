@@ -397,6 +397,7 @@ PATCHES: Tuple[Patch, ...] = (
     # Native inventory working squares and worn positions.
     Patch("light_empty_frame", 0x7626C, bytes.fromhex("83fe11"), _site(166, 3)),
     Patch("light_hover_name", 0x75786, bytes.fromhex("1e68d31a90"), _site(165, 3) + b"\x06\x50"),
+    *gamepatch.light_hover_jumps(0x75786),
     Patch("light_bind", 0x7BBC8, bytes.fromhex("81fee92b"), _site(154, 4)),
     Patch("light_hover_next", 0x763BC, bytes.fromhex("83fe1e"), _site(153, 3)),
     Patch("light_hover_clear_next", 0x76450, bytes.fromhex("83fe1e"), _site(153, 3)),
