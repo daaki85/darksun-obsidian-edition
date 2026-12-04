@@ -1,0 +1,57 @@
+"""Selected-party sheet text for Recompiled. A private directory belongs to one launch."""
+import os
+import struct
+import tempfile
+
+from . import game
+
+_session = None
+_pid = None
+_last = None
+
+
+def environment(env):
+    global _session, _pid, _last
+    if env.get("DS_WIDE") == "0":
+        _session = _pid = _last = None
+        return env
+    try:
+        _session = tempfile.TemporaryDirectory(prefix="darksun-sheet-")
+    except OSError:
+        _session = None
+        return env
+    _pid = _last = None
+    return dict(env, DS_WIDE_SHEETS=os.path.join(_session.name, "party"))
+
+
+def started(pid):
+    global _pid
+    _pid = pid
+
+
+def publish(log):
+    global _last
+    if _session is None or log.game is None:
+        return
+    guest = getattr(log.guest, "guest", log.guest)
+    if guest.proc.pid != _pid:
+        return
+    path = os.path.join(_session.name, "party")
+    records = []
+    for member in range(game.PARTY_SIZE):
+        sheet = log.game.sheet(member)
+        classes = sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]
+        names = " / ".join(game.CLASS_NAMES[c] for c in classes if c in game.CLASS_NAMES)
+        kit = log.game.kit(member) if names else ""
+        score = log.read_languages(member) if game.THIEF in classes else 255
+        records.append(struct.pack("<72sB64s384s", sheet, score, names.encode("cp437"),
+                                   (kit or "").encode("cp437", "replace")))
+    data = b"DSS1" + b"".join(records)
+    if data != _last:
+        try:
+            with open(path + ".new", "wb") as stream:
+                stream.write(data)
+            os.replace(path + ".new", path)
+            _last = data
+        except OSError:
+            pass  # The guest's stats keep updating if its optional display is closed.

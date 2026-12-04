@@ -2567,6 +2567,26 @@ class RavDiceLog(dicelog.DiceLog):
                 self.guest.writable = before
             self._locks_written = data
 
+    def read_languages(self, member: int) -> int:
+        """The percentage on DSCLOG2's Effects page (SH_READ_LANG)."""
+        gd = self.game
+        level = gd.class_level(member, game.THIEF)
+        if not level:
+            return 0
+        skill = game.READ_LANGUAGES
+        race = gd.sheet(member)[game.SHEET_RACE]
+        table = (gd.load_seg + game.THIEF_TABLE_SEG) * 16
+        adjust = struct.unpack("b", self.guest.read(table + game.THIEF_RACE + 8 * race + skill, 1))[0]
+        if gd.rules & game.RULE_THIEF_TABLE:
+            scores = game.AD_D_THIEF[skill]
+            intelligence = gd.creature(member)[game.CREATURE_ABILITIES + 3]
+            chance = min(game.THIEF_MOST, scores[min(level, len(scores))-1] + adjust +
+                         game.int_read_adjustment(intelligence))
+        else:
+            base = struct.unpack("b", self.guest.read(table + skill, 1))[0]
+            chance = base + 4 * level + adjust
+        return max(0, min(100, chance))
+
     def _stats_table(self) -> Optional[int]:
         """DSCLOG2's STATS (its tail, the header's +162: RS_ENTRY), with it and the header's stamp and reply
         (+164, +168) made writable; its address, None without it (a helper before STATS)."""

@@ -1414,6 +1414,8 @@ class DiceLog:
         """Keep DSCLOG's copy of the party's THAC0 and saves current, and say it is."""
         with self._stats_lock:
             self._write_stats_now()
+            from . import widesheet
+            widesheet.publish(self)
 
     def _write_stats_now(self) -> None:
         if self.tsr_hdr is None:

@@ -18,6 +18,8 @@ import os
 import string
 import struct
 import subprocess
+from . import widesheet
+
 import tempfile
 import threading
 import time
@@ -1501,7 +1503,9 @@ def _launch_wotr_recompiled(game_dir: str, settings: dict, program: str) -> Tupl
         raise LaunchError(f"{game_dir} does not look like the GOG install of Wake of the Ravager")
     _prepare_wotr(game_dir, settings)
     _clear_end_files()
-    proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)))
+    proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)),
+                            env=widesheet.environment(os.environ))
+    widesheet.started(proc.pid)
     STARTED = program
     return proc, None
 
@@ -1596,7 +1600,8 @@ def _launch(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optional[s
             raise LaunchError(f"The recompiled program runs the game with the helper, which needs the patched game ({problem}).")
         _clear_end_files()
         proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)),
-                                env=recompiled_env(settings))
+                                env=widesheet.environment(recompiled_env(settings)))
+        widesheet.started(proc.pid)
         STARTED = program
         return proc, None
     STARTED = None
