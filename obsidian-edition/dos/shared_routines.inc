@@ -2142,3 +2142,37 @@ aoo_old:
 .new:   stc
         ret
 %endmacro
+
+; Optional Recompiled inventory observation. Both leaf calls are ordinary
+; returns in DOS. A matching lift sets AX at the first call and consumes
+; ES:DI (large dice) and SS:[BP-2Eh] (original formatted attack) at the second.
+; No bytes of the rendered inventory string are changed.
+%macro SHARED_wide_damage 3
+wide_damage:
+        xor ax, ax
+        call wide_damage_begin
+        test ax, ax
+        jz .done
+        sub sp, 32
+        cmp si, SHILLELAGH_TYPE
+        je .shillelagh
+        call %1
+        jc .same
+        jmp .parse
+.shillelagh:
+        mov ax, 0x0402
+        mov dl, -1
+.parse: call %2
+        jc .same
+        mov di, sp
+        call %3
+        jmp .send
+.same:  lea di, [bp-0x2e]
+.send:  call wide_damage_emit
+        add sp, 32
+.done:  ret
+wide_damage_begin:
+        ret
+wide_damage_emit:
+        ret
+%endmacro

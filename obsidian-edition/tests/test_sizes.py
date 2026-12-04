@@ -216,6 +216,23 @@ class SizeTests(tc.CahulaksTests):
         pushed, = struct.unpack("<H", mu.mem_read(SS * 16 + mu.reg_read(tc.r.UC_X86_REG_SP), 2))
         return got, ink, pushed, mu.reg_read(tc.r.UC_X86_REG_SP)
 
+    def test_wide_inventory_large_damage(self):
+        from unicorn import UC_HOOK_CODE
+        from test_cahulaks import TSR, r
+        lines = []
+        def observe(mu, address, size, data):
+            if address == TSR * 16 + self.sym["wide_damage_begin"]:
+                mu.reg_write(r.UC_X86_REG_AX, 1)
+            else:
+                p = mu.reg_read(r.UC_X86_REG_ES) * 16 + mu.reg_read(r.UC_X86_REG_DI)
+                lines.append(bytes(mu.mem_read(p, 32)).split(b"\0")[0].decode())
+        for label in ("wide_damage_begin", "wide_damage_emit"):
+            at = TSR * 16 + self.sym[label]
+            self.mu.hook_add(UC_HOOK_CODE, observe, begin=at, end=at)
+        self.assertEqual(self.pre("1.5x1D8+13", LONG_SWORD),
+                         ("1.5x1D8+13", 0x2F, 0x1234, 0x7FE))
+        self.assertEqual(lines, ["1D12+13"])
+
     def test_line_before(self):
         """SIZE_PRE: the push made ([BP+12h]); Shillelagh's 2D4 made 1D6+1 (the rate kept) in the
         box, the inventory and the Look box; another weapon's line as it was; the rule's bit clear as

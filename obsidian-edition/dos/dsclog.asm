@@ -16938,7 +16938,10 @@ size_pre:
         jc .box
         call sl_write               ; (over the count on: "1.5x1D6+1")
 .box:   cmp dword [bp - 6], 0
-        jne .push                   ; (an item box's only)
+        je .item_box
+        call wide_damage
+        jmp .push
+.item_box:
         mov ax, 0x0402              ; (Shillelagh: 2D4, its line 1D6+1)
         mov dl, -1
         cmp si, SHILLELAGH_TYPE
@@ -16977,6 +16980,8 @@ size_pre:
         pop ax
         pop bp
         iret
+
+        SHARED_wide_damage sl_change, sl_parse, sl_write
 
 ; BOX_FIT: an item box's damage line at SS:[BP-2Eh] ("2D4+1/1D10+1"), drawn at x AX and y DX of the box's
 ; window: on the box's last row, the one its INFO button shares (y BOX_INFO_ROW on: the box's text starts at

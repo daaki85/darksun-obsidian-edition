@@ -74,6 +74,26 @@ class SizeLineTests(unittest.TestCase):
         new_sp = mu.reg_read(r.UC_X86_REG_SP) & 0xFFFF
         return got, struct.unpack("<H", mu.mem_read(SS * 16 + new_sp, 2))[0], new_sp
 
+    def test_wide_inventory_large_damage(self):
+        from unicorn import UC_HOOK_CODE
+        for kind, small, large in [(LONG_SWORD, "1.5x1D8+13", "1D12+13"),
+                                   (0xFFFF, "1D4+8", "1D4+8")]:
+            mu = self.machine(small, 0x10000030)
+            lines = []
+            def observe(cpu, address, size, data):
+                if address == TSR * 16 + self.sym["wide_damage_begin"]:
+                    cpu.reg_write(r.UC_X86_REG_AX, 1)
+                else:
+                    p = cpu.reg_read(r.UC_X86_REG_ES) * 16 + cpu.reg_read(r.UC_X86_REG_DI)
+                    lines.append(bytes(cpu.mem_read(p, 32)).split(b"\0")[0].decode())
+            for label in ("wide_damage_begin", "wide_damage_emit"):
+                at = TSR * 16 + self.sym[label]
+                mu.hook_add(UC_HOOK_CODE, observe, begin=at, end=at)
+            self.run_site(mu, "size_pre", kind)
+            self.assertEqual(lines, [large])
+            self.assertEqual(bytes(mu.mem_read(SS * 16 + BP - 0x2E, len(small)+1)),
+                             small.encode() + b"\0")
+
     def test_shillelagh_before(self):
         """Shillelagh's 2D4 made 1D6+1 (the rate kept); another weapon's line as it was; the push made (the
         game's [BP+14h])."""
