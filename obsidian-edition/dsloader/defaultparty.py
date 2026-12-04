@@ -419,6 +419,84 @@ def rav_hands(gd: GameData, members: List[int]) -> List[str]:
     return out
 
 
+# Ar'Anda (a preserver, psionicist and thief) starts the sequel with a Longsword +1 (object 633) in hand, which her
+# psionicist class may not use (restrict.allowed: no long sword is a psionicist's), so once she put it down she
+# could never take it up again. The user's choice (2026-12-04): she has Shattered Lands' Shadowseeker instead, a
+# short sword +1 of Detect Invisibility (ravgear.SHADOWSEEKER, with the mod's new items: its picture is theirs).
+# RAV_BLADE's record is ravgear.item_record's (test_ravgear checks it against the player's files).
+# The game puts a readied item's power on its wielder as it is readied (an effect record, 10 bytes: the owner, the
+# caster, the spell, the effect at +6, the handle +7 0, +8 9999's low byte, 15) and takes it off as it is put away;
+# a load doesn't put it on (2026-12-04: seen in the sequel, Ar'Anda's Detect Invisible, effect 25, only once she
+# took Shadowseeker up and put it back). So the swap writes the record the game writes then: RAV_BLADE_EFFECT.
+RAV_LONGSWORD = 633  # (the sequel's Longsword +1: OBJEX.GFF's object, its item records' picture word negated)
+RAV_BLADE = bytes.fromhex("50a80e000f27f0550f276600000000000e0004ff050101")  # (Shadowseeker, 22448)
+RAV_BLADE_SPELL, RAV_BLADE_EFFECT, RAV_POWER_CHARGES = 13, 25, 15  # (Detect Invisible; the sequel's effect)
+EFFECT_SIZE = 10
+
+
+def rav_blades_due(gd: GameData) -> List[Tuple[int, int, bytes]]:
+    """(member, item index, item) for each of the sequel's own party (rav_who) holding in a hand the Longsword
+    +1 (RAV_LONGSWORD) that its classes may not use (restrict.usable): Ar'Anda's, the game's start. Looked at
+    once each time a game is loaded or begun (RavDiceLog's _party_pass), so a game saved before is mended too."""
+    types = game.far_pointer(gd.guest, gd.ds, game.ITEM_TYPES_PTR)
+    out = []
+    for member in range(game.PARTY_SIZE):
+        if not rav_who(gd, member):
+            continue
+        sheet = gd.sheet(member)
+        for index, item, _ in gd._worn(member):
+            if item[game.ITEM_SLOT] not in game.WEAPON_HANDS or struct.unpack_from("<h", item, 0)[0] != -RAV_LONGSWORD:
+                continue
+            kind = struct.unpack_from("<H", item, game.ITEM_TYPE)[0]
+            if not restrict.usable(sheet, kind, gd.guest.read(types + kind * game.ITEM_TYPE_SIZE, game.ITEM_TYPE_SIZE)):
+                out.append((member, index, item))
+    return out
+
+
+def rav_blades(gd: GameData, due: List[Tuple[int, int, bytes]]) -> List[str]:
+    """DUE's (rav_blades_due's) Longswords made Shadowseeker (RAV_BLADE), in the same hand. Lines for the log."""
+    from . import ravfirstweapon
+    items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
+    out = []
+    for member, index, item in due:
+        blade = ravfirstweapon.Weapon(struct.unpack_from("<H", RAV_BLADE, game.ITEM_TYPE)[0], RAV_BLADE)
+        gd.guest.write(items + index * game.ITEM_SIZE, ravfirstweapon.made_over(item, blade))
+        rav_blade_power(gd, member)
+        out.append(f"{gd.creature_name(member)} has Shadowseeker in place of the Longsword +1: "
+                   "a psionicist may not use a long sword")
+    return out
+
+
+def rav_effects_at(gd: GameData) -> Tuple[int, int]:
+    """The address of the game's effect records and of their count (a DS word)."""
+    return (gd.load_seg + game.EFFECTS_SEG) * 16 + game.EFFECTS_OFF, gd.ds * 16 + game.EFFECT_COUNT
+
+
+def rav_blade_ranges(gd: GameData) -> List[Tuple[int, int]]:
+    """The bytes rav_blade_power writes: the effects' count and the record after the last."""
+    table, count_at = rav_effects_at(gd)
+    count = struct.unpack("<h", gd.guest.read(count_at, 2))[0]
+    return [(count_at, 2), (table + max(count, 0) * EFFECT_SIZE, EFFECT_SIZE)]
+
+
+def rav_blade_power(gd: GameData, member: int) -> bool:
+    """Shadowseeker's Detect Invisible put on MEMBER as the game puts it on as it is readied (RAV_BLADE_EFFECT's
+    record after the last), unless the member has it from the sword already. Whether it was put on."""
+    table, count_at = rav_effects_at(gd)
+    count = struct.unpack("<h", gd.guest.read(count_at, 2))[0]
+    if not 0 <= count < 400:
+        return False
+    data = gd.guest.read(table, count * EFFECT_SIZE)
+    for i in range(count):
+        owner, _, spell = struct.unpack_from("<hhh", data, i * EFFECT_SIZE)
+        if owner == member and spell == RAV_BLADE_SPELL and data[i * EFFECT_SIZE + 6] == RAV_BLADE_EFFECT:
+            return False
+    gd.guest.write(table + count * EFFECT_SIZE, struct.pack("<hhhBBBB", member, member, RAV_BLADE_SPELL,
+                                                            RAV_BLADE_EFFECT, 0, RAV_POWER_CHARGES, 0))
+    gd.guest.write(count_at, struct.pack("<h", count + 1))
+    return True
+
+
 def rav_ranges(gd: GameData) -> List[Tuple[int, int]]:
     """The bytes rav_ready writes: each party member's sheet's packed specs and kit byte, and its spell
     slots left (rav_fill_slots)."""
