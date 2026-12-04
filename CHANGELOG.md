@@ -65,7 +65,9 @@ the PSP for, at the manual's power score (Tower of Iron Will and Mental Barrier 
 Thought Shield WIS − 3, plus the rank above 1), paying its PSP; Intellect Fortress also guards the members a square
 away, its owner paying; Mind Blank is the WIS − 7 everyone has. The game used a mode only once raised from the USE
 screen, at 1 plus half its PSP, so Mind Blank and Thought Shield never helped. DSCLOG's and DSCLOG2's `PSI_DEFEND`;
-the dice log names the mode (the sequel's defence rolls logged too). Dark Sun Recompiled needs its helpers' rebuild.
+the dice log names the mode. The sequel's dice log never had a power check's or a defence's rolls (DSCLOG2 lacked
+DSCLOG's random(low, high) filter): it has both now, the power check's score read from the sequel's own tables
+(`RavGameData.power_score_parts`). Played in DOSBox in both games. Dark Sun Recompiled needs its helpers' rebuild.
 
 **New: the rules, both games** (branch `claude/elf-weapon-bonus`, the user's ask): an elf is 1 better to hit with a
 bow, a long sword or a short sword (the sequel's Bloodletter too, a long sword; not a spell's weapon), as a

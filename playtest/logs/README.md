@@ -475,3 +475,4 @@ schedules and diffs a log made or used.
 | [2026-12-04](2026-12-04-ravager-aranda-shadowseeker.md) | Ar'Anda's Longsword +1 (refused to a psionicist) made Shadowseeker in the sequel on load, its Detect Invisible put on as the game puts a readied power on; a load doesn't put a readied item's power on |
 | [2026-12-04](2026-12-04-kreen-bodies-cleared.md) | The game drops every Dead Body (1101) as the party leaves an area (69DA2h), not between bouts; the thri-kreen's body (2666) was kept, the arena's from one visit at the next; fixed (`bodies_cleared`) and seen: none kept |
 | [2026-12-04](2026-12-04-npc-light-loads.md) | Lit NPCs after two same-area loads and the native guard and soldier death drops |
+| [2026-12-04](2026-12-04-psionic-defence-modes.md) | The psionic defence modes, both games; the sequel's dice log gains the power check |

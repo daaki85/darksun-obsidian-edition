@@ -967,6 +967,8 @@ BERSERK, BERSERK_CLASS, EXTRA_HP, SOOTHE, ANTI_MAGIC = 102, 11, 34, 187, 4
 STINK_TO_HIT = 2  # (DSCLOG2's, on a nauseated attacker's swing)
 
 
+RAV_POWERS_SEG, RAV_POWERS = ravager.DGROUP - 0x41F1, 0x7E0  # (DS less these: selector 3D0h, the powers' table)
+RAV_POWER_OWN_SEG, RAV_POWER_OWN = ravager.DGROUP - 0x3E71, 0x9CD  # (selector 370h: each member's byte a power)
 RAV_CREATION_WINDOWS = (0x1134, 0x1138)  # (DS: the creation panel's windows, far pointers: RavGameData.creation_up)
 
 
@@ -991,6 +993,26 @@ class RavGameData(game.GameData):
     @rules.setter
     def rules(self, value: int) -> None:  # (the Loader's settings name SL's rules: the sequel's ported ones)
         self._rules = value & ravager.RULES_PORTED
+
+    def power_score_parts(self, combatant: int, power: int) -> Optional[Tuple[str, int, int]]:
+        """SL's, from the sequel's places (DSCLOG2's PSI_COSTS and PSI_KNOWN): the powers' table at
+        selector 3D0h:7E0h, three bytes a power (the ability in bits 0-2 and the adjustment in bits 3-7
+        of the first), and the member's own byte at selector 370h:9CDh + member x 22h, its own number
+        in bits 1-7 (SL's in bits 3-7)."""
+        if not 0 <= power < game.PSIONIC_COUNT:
+            return None
+        try:
+            first = self.guest.read((self.ds - RAV_POWERS_SEG) * 16 + RAV_POWERS + power * 3, 1)[0]
+            own = 0
+            if 0 <= combatant < game.PARTY_SIZE:
+                byte = self.guest.read((self.ds - RAV_POWER_OWN_SEG) * 16 + RAV_POWER_OWN
+                                       + combatant * game.POWER_OWN_STRIDE + power, 1)[0]
+                own = max((byte >> 1) - 1, 0)
+        except (OSError, ValueError):
+            return None
+        index = first & 7
+        adjustment = (first >> 3) - 32 if first >> 3 > 15 else first >> 3
+        return (game.ABILITY_NAMES[index] if index < len(game.ABILITY_NAMES) else f"ability {index}"), adjustment, own
 
     def creation_abilities(self) -> Optional[List[int]]:
         """SL's, from the creature being made's own pointer (DS:142Dh, CREATION_CREATURE_PTR): the

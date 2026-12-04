@@ -581,6 +581,28 @@ class PassTests(unittest.TestCase):
         self.assertFalse(data.in_combat())
         ravlog.restore_layout()
 
+    def test_power_score_parts_from_the_sequels_places(self):
+        """A power check's parts in the sequel (2026-12-04: SL's places gave garbage, the check not logged
+        before then): the powers' table at selector 3D0h:7E0h, three bytes a power, and the member's own
+        byte at selector 370h:9CDh + 22h a member, its own number in bits 1-7. Ego Whip (25): WIS, -3;
+        a member's own number 3 counts 2."""
+        g = FakeGuest()
+        ds = 0x4982
+        data = ravlog.RavGameData(g, ds)
+        g.mem[(ds - 0x47E0 + 0x41F1) * 16 + 0x7E0 + 25 * 3] = ((-3 & 0x1F) << 3) | 4
+        g.mem[(ds - 0x47E0 + 0x3E71) * 16 + 0x9CD + 2 * 0x22 + 25] = 3 << 1
+        self.assertEqual(data.power_score_parts(2, 25), ("WIS", -3, 2))
+        self.assertEqual(data.power_score_parts(5, 25), ("WIS", -3, 0))  # (a monster's: none)
+        self.assertIsNone(data.power_score_parts(0, 34))
+
+    def test_helper_records_the_psionic_rolls(self):
+        """DSCLOG2's filters hold DSCLOG's random(low, high) one (RANGE_SITE), so the power check's d20 and
+        the defence's rolls reach the sequel's dice log (they never did before 2026-12-04)."""
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(here, "dos", "DSCLOG2.EXE"), "rb") as f:
+            exe = f.read()
+        self.assertIn(bytes([8]) + dicelog.RANGE_SITE[:8], exe)
+
     def test_panel_colours_from_the_interface(self):
         """The sequel's panel picks its colours from 16-253 (its interface's blue-greys are 232-239);
         Shattered Lands' range comes back with its layout."""

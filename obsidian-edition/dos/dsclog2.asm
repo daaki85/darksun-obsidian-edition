@@ -174,8 +174,10 @@ filt:                           ; +34  DSCLOG's filters: the calling code a roll
         db 7, 0x66,0x0F,0xBF,0xC0,0x66,0x69,0xC0, 0     ; imul eax,eax,imm32
         db 7, 0x66,0x0F,0xBF,0xC0,0x66,0xC1,0xE0, 0     ; shl eax,n
         db 8, 0x66,0x0F,0xBF,0xC0,0x66,0x0F,0xBF,0x56   ; N = word [bp+x] (the dice routines)
+        db 8, 0x66,0x0F,0xBF,0xC0,0x8B,0xD7,0x2B,0xD6   ; random(low, high): a psionic power's check (RANGE_FILTER)
         db 8, 0xBB,0x64,0x00,0x99,0xF7,0xFB,0x3B,0x56   ; percentile check
 NFILT   equ ($ - filt) / 9
+RANGE_FILTER equ 4             ; (the fifth: only its psionic callers recorded, as DSCLOG's INT_RAND)
         times (8 - NFILT) * 9 db 0
 skipped  dw 0                   ; +106 calls not recorded because no filter matched
 probe_save_off dw probe_save    ; +108 offset of PROBE_SAVE in this segment
@@ -1008,10 +1010,11 @@ kind     dw 0                   ; the entry kind RECORD writes (0: a rand() call
 extra    dw 0                   ; RECORD's +186 (none yet)
 old21    dd 0                   ; DOS, as it was
 
-; ---- rand(): DSCLOG's INT_RAND and STUB, but its seed's address and the psionic range filter ----
+; ---- rand(): DSCLOG's INT_RAND and STUB, but its seed's address ----
 ; The patched rand() starts with INT VEC_RAND. Drop the interrupt frame (restoring the caller's
 ; flags) and be rand(): the same numbers (seed = seed * 015A4E35h + 1, (seed >> 16) & 7FFFh),
-; and each call whose calling code matches a filter recorded.
+; and each call whose calling code matches a filter recorded (random(low, high) only for its psionic
+; callers, as DSCLOG's: the power check and the defence rolls, 2026-12-04).
         SHARED_int_rand
 stub:
         push eax                ; rand() leaves the upper half of EAX alone; so do we
@@ -1061,6 +1064,23 @@ stub:
         pop di
         pop si
         pop ds
+        cmp bx, filt + RANGE_FILTER * 9
+        jne .record
+        push es                 ; random(low, high): only the psionic power check's and defence's
+        push bx                 ;   calls (the sequel's 61E6Ah and 61FFDh/62012h: "add sp,4" then 88h
+        les bx, [ss:bp + 2]     ;   or 5Ah, as SL's), not the points of spells' pictures, whose bursts
+        mov bl, [es:bx + 3]     ;   would fill the ring
+        cmp bl, 0x88
+        je .range_ok
+        cmp bl, 0x8A
+        je .range_ok
+        cmp bl, 0x5A
+.range_ok:
+        pop bx
+        pop es
+        je .record
+        inc word [cs:skipped]
+        jmp .done
 .record:
         mov word [cs:kind], 0
         call record
