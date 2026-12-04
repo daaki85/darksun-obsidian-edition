@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the game** (branch `claude/kreen-bodies-arena`, the user's find): a dead thri-kreen's body (the mod's own
+picture, since 2.20.1) is cleared when the party leaves an area, as the game clears every other body; the arena's
+lay there from one visit to the next. The game's routine that clears the bodies now takes both (`bodies_cleared`).
+Shattered Lands only: Wake of the Ravager has no thri-kreen body of its own.
+
 **Fixed: the Loader, Wake of the Ravager** (branch `claude/ravager-aranda-short-sword`, the user's choice): Ar'Anda
 starts with Shadowseeker (Shattered Lands' short sword +1 of Detect Invisibility) in place of the Longsword +1 that no
 psionicist may use, readied with its power, as a game is begun or loaded; with the new items, whose picture it has.
