@@ -809,7 +809,7 @@ also logs the power check and the PSP spent; a power with a save logs the save.
 | Psionic Blast | believes it has lost 80% of its HP | loses real HP down to a fifth of its maximum on a failed save vs paralysis/poison/death; psionic defence first; with the Loader, a party member gets the HP back at the fight's end (one knocked out wakes), and until then a blow that would kill it knocks it out | the defence, save, HP lost and given back |
 | Mind Bar | 75% resistance to mind spells | the same | the resistance roll |
 | Synaptic Static | no one nearby can use psionics | its keeper can't; anyone else must beat the static (above) | the contest |
-| Tower of Iron Will, Intellect Fortress, Mental Barrier, Mind Blank, Thought Shield | defences against psionic attacks | defence modes (above) | the defence rolls |
+| Tower of Iron Will, Intellect Fortress, Mental Barrier, Mind Blank, Thought Shield | defences against psionic attacks; Mind Blank always on, at no cost | defence modes (above), each used first to put it up; at rank 1 they score 4, 3, 2, 1 and 1, so Mind Blank and Thought Shield never beat the WIS − 7 everyone has | the defence rolls |
 
 What each power costs to use and to keep up is in the game's own table, given
 in full in the [Player's Guide](PLAYER-GUIDE.md#psionics). Three are worked out
