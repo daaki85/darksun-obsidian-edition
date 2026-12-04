@@ -16,7 +16,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `bodyitems.py` | each Dead Body on the map (object 1101 or the thri-kreen's 2666), its things: item, name, type, plus, power, value, name number and +02h, and the type's worn place, weight and flags. |
 | `boxclick.sh` | click a waiting message away by clicking ON it (160, 20, the speech box at the top): a click wherever the pointer happens to be (after a drag, say) didn't always count (2026-11-01) |
 | `buildcheck.py [NAME...]` | checks the DSCLOG running in DOSBox is the build in obsidian-edition/dos. |
-| `buildcheck_syms.py` | symbols() of obsidian-edition/dos/dsclog.asm as built: {label: image or tail offset} and {equ: value}, from nasm's symbol map (for scwatch.py and the like). |
+| `buildcheck_syms.py` | read NASM symbol maps for the two DOS helpers (the tests' build_map, one reader for the tests and the playtest tools; |
 | `cachelist.py [all]` | the game's picture cache: the slots taken, the STALE ones, and with "all" every slot. |
 | `camera.py [X Y]` | read the camera (the view's top-left, DS:1178h), or set it to X, Y (map units) to look somewhere the view won't scroll to by itself (it does not follow the leader everywhere) |
 | `canuse.py MEMBER TYPE...` | whether the kit rules (restrict.kit_forbids) let party member MEMBER use each item type, and pick it as a weapon spec |
@@ -191,6 +191,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `scroll.py DX DY` | drag the map view with the middle mouse button by DX, DY game pixels (the user's advice, 2026-11-01): the way to see past walls, where the view won't scroll by itself. |
 | `scrolltest.py [shinobi] [give]` | member 0 made an 8th-level Shinobi (memory only: never save after) and the defilers' scrolls (defilerscrolls.scroll) given to members 0 and 2. |
 | `scwatch.py [SECONDS]` | DSCLOG's shadow cache (SHADOW CACHE, the far block's FAR_SC: SC_SLOTS slots) watched while the game runs, every second: the slots filled (a slot's first word not 0), the next to fill (SC_NEXT), and how many times the... |
+| `session.py start\|stop PIDFILE [COMMAND ...]` | manage processes started by the playtest kit. |
 | `setarrows.py MEMBER N` | the member's quiver stack's count made N, in memory (never save after; |
 | `setcount.py [N]` | read (and with N, write) the arena's visit count, the game's number 12 (4: the next trip is Scar's). |
 | `setitem.py ITEM TYPE\|obj=N\|rec=HEX` | makes item ITEM (its number in the item table) a plain item of type TYPE in memory. |
@@ -226,6 +227,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `tabhit.sh [TABS [nohit]]` | the chance to hit before the swing against the swing itself. |
 | `teleport.py X Y CX CY` | the party (map objects 0-3) put at map X, Y and the camera at CX, CY, in memory (DS:669Dh + 32n, DS:1178h); |
 | `thief.py MEMBER LEVEL \| MEMBER off` | a party member made a thief of LEVEL in memory (class 17 in a free class place of the sheet, its level, the thief flag 400h), or no thief (off). |
+| `thingkinds.py [--rav] [X Y RADIUS]` | the map's things drawn like figures (their draw entry's flag 4) with their kind in the game's things table (3 bytes a thing: kind, index; |
 | `thingsfree.py [LABEL]` | the game's dynamic things (objects 320-519, handed out from a free list). |
 | `toalarm.sh` | from pens-after-scar to the fire room (1896, 856), through Kurzak's entryway and the east passage. |
 | `toarena.sh` | after Kurzak's call, from the fire room: up to the arena (route.py through his entryway, his stop, the corridor at y 408), then a click into the gap south of (1816, 408): "Enter the arena?" (answer Y yourself) |

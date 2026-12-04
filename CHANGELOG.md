@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.17.1 and older in the archive):
-[2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](#pull-request-487-merged-2026-11-30) (#487), [2.19.2](#pull-request-127-merged-2026-11-20) (#127), [2.19.1](#pull-request-124-merged-2026-11-20) (#124), [2.19.0](#pull-request-119-merged-2026-11-19) (#119), [2.18.0](#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](#pull-request-487-merged-2026-11-30) (#487), [2.19.2](#pull-request-127-merged-2026-11-20) (#127), [2.19.1](#pull-request-124-merged-2026-11-20) (#124), [2.19.0](#pull-request-119-merged-2026-11-19) (#119), [2.18.0](#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -71,6 +71,166 @@ Releases, newest first (2.17.1 and older in the archive):
 
 Both games can follow the clock outdoors and dim rooms and caves at night. An equipped
 torch, lantern or Eternal Coin lights the ground around its carrier. At native resolution the Eternal Coin reaches 40 pixels, the hooded lantern 29 and a fueled torch 20. A member wearing more than one uses the widest pool.
+
+**Fixed: the Loader** (branch `claude/dice-log-tari-kill`, issue #558, found by Codex): a Tari's 1 on the special
+effect's d10 says its d2 decides, not "it works" before the d2's "no disease"; a kill waiting for its HP line is
+still said when the area changes before it comes. Both games for the kill.
+
+**Fixed: the Loader** (branch `claude/delayed-kill-xp`, issue #562, found by Codex): that kill's XP in the dice
+log's XP line is the monster's own, read as it falls, not the XP of the next area's monster given its sheet. Both
+games.
+
+## Pull request #560 ([merged 2026-12-02](https://github.com/daaki85/darksun-obsidian-edition/pull/560))
+
+Obsidian Edition 2.20.4 ([release notes](release-notes/v2.20.4.md)).
+
+**Docs: the release made level** (branch `claude/release-2-20-4`): the version is 2.20.4 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt.
+
+**Fixed: the game** (branch `claude/dice-log-arena-order`): a creature's AC in a fight no longer depends on what an
+earlier routine left on the stack. The effects' part of AC read an effect's AC limit even when the creature hadn't
+that effect; under Dark Sun Recompiled that made Merzol's AC -21724. Both games (`ac_limit_unset`).
+
+**Fixed: the Loader** (same branch): Shattered Lands' dice log names the special-effect d10 (a Tari's 1 in 20) as
+its own roll again, not "Acid: 1d10" on the next spell; "is killed" comes after the blow's HP line; the hover
+and Tab hit chance put the gythka's -4 on its first swing even after a sword in the other hand; the "memory in
+pieces" warning no longer shows when one piece is big enough for the map (Recompiled's new game).
+
+## Pull request #554 ([merged 2026-12-02](https://github.com/daaki85/darksun-obsidian-edition/pull/554))
+
+Obsidian Edition 2.20.3 ([release notes](release-notes/v2.20.3.md)).
+
+**Docs: the release made level** (branch `claude/release-2-20-3`): the version is 2.20.3 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt for the new tag.
+
+**Fixed: the Loader** (branch `claude/rav-power-dice`, issue #550): Wake of the Ravager's dice log names a monster's
+power past 255 by its damage, "Fire attack (6d6 fire)" where it said "special attack 278": the damage lookup took
+Shattered Lands' 256 spells as the limit, not the sequel's own table. Its effects list reads those powers' records too.
+
+**Fixed: the Loader** (branch `claude/four-open-issues`, issues #547, #545, #530): with New spells turned off, the
+dice log takes a Reflected Image's images at the helpers' 75% against a foe's spell, not 50%, in both games (#547).
+Wake of the Ravager's party sheet counts its own Ring and Cloak of Protection and the Veiled Robe in "Saves now",
+as the roll does (#545). While a Shattered Lands game runs, "Put a save in a slot", the named copies and the quick
+saves use the folder its engine keeps saves in, not the one the Options tab chose for the next start (#530).
+
+**Fixed: DSCLOG, DSCLOG2** (branch `claude/shop-stack-price`): a stack sold in a shop is offered at its total, in
+both games: the offer showed the price of one while TAKE IT paid for all (the Preserver Engine's find, OpenDS
+issue #33). A stack bought for more than 65,535 is shown at its full price in both games (the sum under it lost
+what went past 65,535) and, in Shattered Lands, charged in full too (the sequel's charge had the room).
+
+## Pull request #543 ([merged 2026-12-02](https://github.com/daaki85/darksun-obsidian-edition/pull/543))
+
+Obsidian Edition 2.20.2 ([release notes](release-notes/v2.20.2.md)).
+
+**Docs: the release made level** (branch `claude/release-2-20-2`): the version is 2.20.2 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt for the new tag.
+
+**Fixed: the dice log on Dark Sun Recompiled** (#533) no longer notes a lack of room for the overlay buffer:
+Recompiled's game answers the overlay manager itself and takes no buffer. The README says the picker's
+Obsidian Edition buttons open the Loader's window (Dark Sun Recompiled #51).
+
+**Changed: DSCLOG, DSCLOG2.** O no longer opens the overhead map, in both games (the user's ask): the game's O
+opened it and couldn't close it, and the mod's M does both, so M is now the one map key. O over a screen, a
+menu or a typed name is still the game's.
+
+**Fixed: DSCLOG, DSCLOG2.** With the combat log's panel up, scrolling the map at the screen's edge no longer
+leaves a row of pointers (or white ticks, the pointer's edge at the right side) on the map: the panel's quick
+redraw of its copy, in the middle of the game's scroll, put the pointer on again, so the next step copied it. The
+whole view is now drawn again on the map's next pass after such a move. The pointer is drawn again over the
+panel only when the panel covered it (the mouse wheel scrolling the log with the pointer on the map).
+
+**New: DSCLOG, DSCLOG2, the Loader.** While a thief's pick is ready (the Pick Pockets button pressed), the pointer
+over someone shows a purse in its box instead of the face, in both games (the user's ask). The game's boxed face
+with a purse in its window (`icons.pick_pointer`: SL's ICON 6011, the sequel's 19123, made from the face the copy
+shows), chosen at the game's pick of the talking pointer (SL 1D757h, DSCLOG's site NS_IMAGE+144; the sequel's
+20586h, DSCLOG2's site 127). Over no one the game's red ring stays.
+
+**Dev: both helpers (a memory pass).** 33 short routines of DSCLOG and 31 of DSCLOG2 now run from the helpers'
+tails, unchanged but for `cs:` read as `gs:`, behind stubs of the same names (DSCLOG's `TAIL_GO`, DSCLOG2's
+`TAIL_CALL`): Shattered Lands' segment has 1,504 bytes free (1,248 past the margin; it had 0), the sequel's
+4,208 (2,160 past; it had 672), for 20 and 35 paragraphs more upper memory. Nothing a player sees changes.
+DSCLOG2's USE screen buffers moved to the tail's start so the emulator tests' return spot stays in a buffer.
+The routines and the rules for choosing them: DEVELOPMENT-INTERNALS' "The limits".
+
+**Fixed: the party's outfits in the new game's opening.** Gerakis stood at the arena gate in the stock
+half-giant figure through the opening (the announcer's messages and the show fight) and changed only at "Step
+forward", in DOSBox and on Dark Sun Recompiled alike. Shattered Lands' Loader waited three seconds after a game
+began or loaded before dressing the party, and the opening is drawn once and holds still behind its messages,
+so the outfit came after the only drawing of the gate. The party is now dressed the moment a game begins or
+loads, as the sequel's Loader already did.
+
+**Fixed: DSCLOG, DSCLOG2.** The party follows its leader through doors again, in both games (the user saw it on
+Dark Sun Recompiled at the slave pens' fire-room door and the arena's bone gates; DOSBox the same). Keeping members
+off a creature's feet (#414) counted a door's leaves and posts as creatures, since they stand where squares meet
+too: the open doorway was marked taken while the party walked, so only the leader went through. Only things whose
+kind in the game's things table isn't an object's (1) count now: creatures (2), scenery figures (0, the pens'
+gladiators) and the sequel's Reyhan (5) are still kept clear. The list of marked squares is 16 long now (24: the doors'
+pieces took most of it), which keeps DSCLOG's segment within its margin.
+
+**Fixed: DSCLOG, DSCLOG2.** The Pick Pockets button no longer leaves a picture of the pointer on the map where
+the purse was pressed (a walk arrow, or the boxed eye when the look pointer was up), in both games: the pick's
+pointer stops the map, so the view is now drawn again once as that pointer is first drawn.
+
+**Dev.** A **Branch cleanup** workflow deletes stale branches every day and after every merge: a merged
+pull request's branch, a closed one's after two days, one already in `obsidian-edition` or `main` after
+three; never a branch with an open pull request, `main`, `obsidian-edition`, release branches or the held
+`claude/map-day-night` and `codex/light-items`. Run by hand it is a dry run unless told otherwise.
+GitHub's own auto-delete covers merged pull requests only; cloud sessions can't delete branches.
+
+## Pull request #531
+
+Codex's follow-up audit of upgrades, save recovery and the manual (ten findings, all taken).
+
+**Fixed: backups written whole before anything is changed.** The sequel's conversion writes each `.42H`/`.48H`
+copy whole or not at all before the file is converted, so a full disk no longer leaves an older copy cut short; the
+first party transfer's `CHARSAVE.GFF.BAK` likewise, and a transfer stops, changing nothing, if an existing one
+can't be read; a restore's `Replaced -` copy is never left part-written under a backup's name.
+
+**Fixed: the party transfer.** An unreadable `RAVITEMS.GFF` (the items of earlier transfers) stops the transfer
+instead of being written over with this party's items alone; the report's names are read before the roster is
+written, so an error always means nothing was taken across; a roster character of a member's name is named, with
+its place, and replaced only if the player says so (else the party takes free places).
+
+**Fixed: the Journal's quests without the game** are read with the quests of the game they were read from (the
+reading now says which), so the sequel's open quests show after the Loader is opened again.
+
+**Docs:** 128 patch-note links went to manual pages at the site's top, where nothing is: they go to
+`obsidian-edition/manual/`, a test holds every link to the online manual to the published layout, and the site
+gets pages at its top that send the older releases' links on. Updating names `dos/RAVITEMS.GFF` and the numbered
+`settings.json.bad` copies; the sequel guide says six quests can appear while still in progress.
+
+## Pull request #507
+
+**Fixed: Wake of the Ravager's Chitinward arm piece counts as armour** for a thri-kreen gladiator's armour bonus,
+as all three pieces do in Shattered Lands; DSCLOG2's armour check took it for bracers (#528). The Loader's
+sequel figures now match (its override dropped).
+
+**Dev: DSCLOG2's attacks of opportunity share one pair test** (`AOO_PAIR`): the step-away and the shot or
+bare-hands paths each had their own copy, so #492's fix was made three times. Behaviour unchanged; a new
+emulator test drives it. Played in the sequel: a step out of a thief's reach drew its blow.
+
+## Pull request #529
+
+Codex's repository audit of 2.20.1 ([its report](reports/repository-audit-2026-12-01.md)) and five of its issues.
+
+**Fixed: a Wake of the Ravager save put back in a slot went where the game doesn't look**, when the game folder had
+a `cloud_saves` folder: the sequel's DOSBox mounts the game folder alone, so the restore, the named copies and the
+quick saves' slot now use it too; and so does Shattered Lands on Dark Sun Recompiled, whose C: is the game folder
+(DOSBox and DOSBox-X keep `cloud_saves` over it). Save files named in lower case are found in both games (Linux).
+
+**Fixed: the Loader's figures for the sequel as its helper makes them**: the party tab's unarmed THAC0 counts Erdlu
+Claw (#527); "Saves now" counts Life Drained, Heat Exhaustion and effect 88 (#523); a ranger's caster level takes
+the Seeker's and Justifier's kit and the XP cap's most (#525); the acid log tells Free Action armour safe, as the
+game keeps it, not CORRODED (#526). In Shattered Lands the gladiator's armour bonus shown counts the Chitinward
+as the game does (#528).
+
+**Fixed (the Loader's own):** a Linux memory write that went only partly through is finished; a quest snapshot
+that fails to write keeps the last one; a start-copy cache entry with no stamp is rebuilt.
+
+**Docs:** the upgrade checklist names `Named saves (Wake of the Ravager)`; the notes no longer say the games' files
+are never changed (the roster's sound level, and the sequel's saves converted in place with backups); the
+champions' bout needs Scar killed in the arena; the sequel's forty manual slots. **Playtest kit:** the start
+scripts stop only the DOSBox and dice log they started.
 
 ## Pull request #522
 

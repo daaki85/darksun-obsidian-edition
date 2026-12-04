@@ -139,6 +139,9 @@ lbl_slots times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's 
 LOOK_FULL_SIZE equ 700
 look_full times LOOK_FULL_SIZE db 0 ; (LOOK_FULL_OFF's, a buffer here too: with the segment shorter since
                                     ;   the header's room took code, the HLT at CS:FFF0 needs it)
+SLOTS_SIZE equ 128                  ; (a USE screen line: its buffers come first here, PROBE_USE's)
+u_line   times SLOTS_SIZE db 0      ; (the USE screen's lines, PROBE_USE's; buffers here as well: with the
+slots_text times 4 * SLOTS_SIZE db 0 ;   segment shorter again since 2026-12-01's memory pass, the HLT needs them)
 tail_tables:
 section tailz follows=tail vfollows=tail align=16     ; (then its buffers, zeros in the file: the same segment)
 tailz_start:
@@ -1446,6 +1449,17 @@ image_spell:
 
 ; effect_amount: AL the amount (+9) of thing AX's effect CL, 0 if it has none. DS the game's; others kept.
 effect_amount:
+        push word effect_amount_t
+        call tail_call
+        ret
+section tail
+effect_amount_t:                        ; (EFFECT_AMOUNT, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push bx
         push dx
         push es
@@ -1472,9 +1486,21 @@ effect_amount:
         pop dx
         pop bx
         ret
+section image
 
 ; has_effect: ZF set if thing AX has effect CL (the active effects). DS the game's; all kept.
 has_effect:
+        push word has_effect_t
+        call tail_call
+        ret
+section tail
+has_effect_t:                           ; (HAS_EFFECT, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push bx
         push dx
         push es
@@ -1499,6 +1525,7 @@ has_effect:
         pop dx
         pop bx
         ret
+section image
 
 image_blow:
         sti
@@ -1956,7 +1983,18 @@ pic_place:
         pop bp
         iret
 pf_slot_end:                            ; slot SI at ES:BX: EDI its place, EBP its end; CF if it
-        cmp si, [cs:pf_slot]            ;   holds no place (the one reused, a STALE one, none)
+        push word pf_slot_end_t
+        call tail_call
+        ret
+section tail
+pf_slot_end_t:                          ; (PF_SLOT_END, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
+        cmp si, [gs:pf_slot]            ;   holds no place (the one reused, a STALE one, none)
         je .none
         cmp si, [CACHE_LAST]            ; (past the count: never used in this region)
         jae .none
@@ -1973,6 +2011,7 @@ pf_slot_end:                            ; slot SI at ES:BX: EDI its place, EBP i
         ret
 .none:  stc
         ret
+section image
 
 ; PIC_COUNT (2A75Ch, "mov si,[265Dh] / inc word [265Dh]", 8 bytes): the slot's number in SI; the
 ; count raised for a new slot, not a reused one.
@@ -2187,7 +2226,6 @@ USE_TEXT_OFF equ 0x0172
 TEXT_COLOUR  equ 0x2D16            ; DS: the colours the game sets for its AC line (SL's 3270h, 326Eh)
 TEXT_INK     equ 0x2D14
 TEXT_FORMAT  equ 0x0F6A            ; DS: "%C%C%C%s"
-SLOTS_SIZE   equ 128
 SLOT_KEY     equ 0x80
 USE_X        equ 0x96              ; the panel under the spells (window coordinates), as SL's
 USE_FIRST_Y  equ 0x6C
@@ -2863,10 +2901,7 @@ c_draw   dd 0                   ; the text routine
 c_winptr dd 0                   ; the window it prints in
 use_count dw 0                  ; PROBE_USE's and PROBE_WIN's draws (for the tests)
 win_count dw 0
-section tailz                   ; (U_LINE and SLOTS_TEXT: the tail's)
-u_line   times SLOTS_SIZE db 0
-slots_text times 4 * SLOTS_SIZE db 0
-section image
+; (U_LINE and SLOTS_TEXT: the tail's, buffers at its start: THE TAIL)
 
 
 ; ---- CHARGES IN ITEM BOXES: DSCLOG's PROBE_ITEM_BOX, IB_CHARGES and IB_MATERIAL ----
@@ -3529,7 +3564,18 @@ PACK_FIRST    equ 14            ; (the backpack's cells, 14-25: 0-13 worn)
 PACK_CELLS    equ 12
 SELL_ITEMS_MOST equ 200         ; (a list walked no further: a torn one)
 cha_price:
-        test word [cs:rules_hi], RULE_HI_CHA_PRICES
+        push word cha_price_t
+        call tail_call
+        ret
+section tail
+cha_price_t:                            ; (CHA_PRICE, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
+        test word [gs:rules_hi], RULE_HI_CHA_PRICES
         jz .out
         cmp cx, NO_ITEM
         je .out
@@ -3562,12 +3608,13 @@ cha_price:
         jnz .set
         inc ax
 .set:   mov cx, ax
-        inc word [cs:cha_prices]
+        inc word [gs:cha_prices]
 .done:  pop es
         pop dx
         pop bx
         pop ax
 .out:   ret
+section image
 price_cx:
         mov cx, [es:bx + 6]
         call cha_price
@@ -3599,6 +3646,76 @@ sell_price:
         jnz .out
         inc eax
 .out:   iret
+; SELL_COUNT (site 249, "sell_count"): "mov ax,[es:bx+2]" (90F83h; 4 bytes) where the shop reads the
+; count of the item sold (ES:BX), its price (after SELL_PRICE and the shopkeeper's markup) the dword
+; at [BP-6]. The offer ("I'll give you %lu$", DS:297Ch) shows [BP-6], and TAKE IT pays it times AX
+; (kept at [BP-2]) for a type that stacks (the type's +0Bh bit 2), [BP-6] alone for any other: a
+; stack was offered for the price of one and paid in full (as SL's: the Preserver Engine's find, OpenDS
+; issue #33). For a stack of more than one, [BP-6] is the total and AX 1, so the offer shows what is paid.
+sell_count:
+        mov ax, [es:bx + 2]
+        push bx
+        push es
+        push edx
+        push ax
+        mov ax, [es:bx + 0x0A]          ; (its type)
+        imul ax, ax, 0x0F
+        les bx, [ITEM_TYPES_PTR]
+        add bx, ax
+        pop ax
+        test byte [es:bx + 0x0B], 2
+        jz .out
+        cmp ax, 1
+        jbe .out
+        movzx edx, ax
+        imul edx, [ss:bp - 6]
+        mov [ss:bp - 6], edx
+        mov ax, 1
+.out:   pop edx
+        pop es
+        pop bx
+        iret
+; PRICE_LINE (site 151, "shelf_price"): the price under an item in a shop's list (90E9Ah, after the
+; shopkeeper's markup at 914A5h, which returns DX:AX), written at SS:[BP-56h] as "<number>$" (the game's
+; sprintf of "%u$", DS:295Ah, jumped past: it took AX alone). The list worked a stack's price times its
+; count out in a word before the markup, so a stack worth more than 65,535 showed what was left of it,
+; and the markup was added once to the whole stack, where the purchase (90AA7h on) marks up one item and
+; pays it times the count (90B20h on, the count byte at +2 for a type that stacks, the type's +0Bh bit
+; 2). Now the list marks up one item too (ravager.stack_price_unit) and this multiplies the result by the
+; count as the purchase does, the item found as the list finds it (SI the row: the row's entry the word
+; at DS:[SI*2-64C2h], 0Ah-byte entries at DS:619Dh, the item index at +4). Registers kept but DX:AX.
+SHELF_ROWS    equ 0x619D            ; DS: far pointer to the shop's rows, 0Ah bytes each
+shelf_price:
+        push bx
+        push cx
+        push es
+        mov bx, si
+        shl bx, 1
+        imul cx, [bx - 0x64C2], 0x0A
+        les bx, [SHELF_ROWS]
+        add bx, cx
+        imul cx, [es:bx + 4], 0x17
+        les bx, [ITEMS_PTR]
+        add bx, cx
+        push word [es:bx + 2]           ; (its count, the low byte)
+        imul cx, [es:bx + 0x0A], 0x0F
+        les bx, [TYPES_PTR]
+        add bx, cx
+        pop cx
+        test byte [es:bx + 0x0B], 2
+        jz .one
+        movzx ecx, cl
+        push dx
+        push ax
+        pop eax
+        mul ecx                         ; (EDX's high part lost: the purchase is 32-bit as well)
+        push eax
+        pop ax
+        pop dx
+.one:   pop es
+        pop cx
+        pop bx
+        SHARED_price_line
 sell_keep:
         push ax
         push bx
@@ -4737,7 +4854,18 @@ ranger_level:
 ; tables' last rows (16th+: kits.ranger_cast_most). Others kept.
 RANGER_CAST_MOST equ 9
 ranger_most:
-        test word [cs:rules], RULE_LEVEL_10
+        push word ranger_most_t
+        call tail_call
+        ret
+section tail
+ranger_most_t:                          ; (RANGER_MOST, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
+        test word [gs:rules], RULE_LEVEL_10
         jz .ret
         push dx
         mov dx, RANGER_CAST_MOST
@@ -4752,6 +4880,7 @@ ranger_most:
         mov ax, dx
 .out:   pop dx
 .ret:   ret
+section image
 ; RANGER_DROP: CL what a ranger's level loses for its spells (ES:BX its sheet + the class's place): 7 with
 ; the rule, else 0; with the kits a Seeker's 5, a Justifier's 9 (kits.ranger_cast_drop), whatever the
 ; rule. DS the game's; others kept.
@@ -6434,8 +6563,8 @@ site_table:
         dw pk_click                        ; 124 SITE_PK_CLICK (93FABh: a button clicked: a weapon slot taken)
         dw pk_hover                        ; 125 SITE_PK_HOVER (93BBAh: its event loop: the weapon slot under the pointer named)
         dw kreen_race                       ; 126 SITE_KREEN_RACE (77569h: the equip test's thri-kreen rule: the Chitinward a kreen's alone)
-        dw night_site                       ; 127 SITE_NIGHT (the six 'add sp,8' after the map's walls and things: the hour's colours)
-        dw site_none                        ; 128 (none here)
+        dw pp_pointer                       ; 127 SITE_PP_POINTER (20586h: the map's pointer over someone: the purse while a pick is armed)
+        dw night_site                       ; 128 SITE_NIGHT (the six calls after the map's walls and things)
         dw site_none                        ; 129 (none here)
         dw site_none                        ; 130 (another's)
         dw site_none                        ; 131 (another's)
@@ -6458,7 +6587,7 @@ site_table:
         dw ns_scroll                        ; 148 SITE_NS_SCROLL (999FBh: a wizard scroll read: a new spell taught from it)
         dw ns_learn                         ; 149 SITE_NS_LEARN (936B4h: CHOOSE A SPELL's pick: a new one's sheet bit)
         dw lv_weapons                       ; 150 SITE_LV_WEAPONS (957BEh: the level up: weapon specs due picked on the weapon window)
-        dw inventory_light_site                        ; 151 (inventory light square)
+        dw shelf_price                      ; 151 SITE_PRICE_LINE (90E9Ah: a shop's price under an item: one marked up, times a stack's count, in 32 bits)
         dw inventory_light_site                        ; 152 (inventory light square)
         dw inventory_light_site                        ; 153 (inventory light square)
         dw inventory_light_site                        ; 154 (inventory light square)
@@ -6474,7 +6603,7 @@ site_table:
         dw inventory_light_site                        ; 164 (inventory light square)
         dw inventory_light_site             ; 165 (empty lantern square name)
         dw inventory_light_site             ; 166 (lantern recess on redraw)
-        dw site_none                        ; 167 (none here)
+        dw inventory_light_site             ; 167 (clear inventory square map)
         dw site_none                        ; 168 (none here)
         dw site_none                        ; 169 (none here)
         dw mouse_init                       ; 170 SITE_MOUSE_INIT (39F0Bh: the mouse driver reset at the start: as fast up and down as across)
@@ -6557,7 +6686,7 @@ site_table:
         dw berserk_end                      ; 246 SITE_BERSERK_END (827D6h: an effect's end, no case of its own: Berserk gives the side back)
         dw ef_charges                       ; 247 SITE_EF_CHARGES (8ABBDh: the Effects screen's line under the pointer: an effect's charges)
         dw scholar_thac0                    ; 248 SITE_SCHOLAR_THAC0 (953A1h: the THAC0 routine's end: a Scholar's 1 worse)
-        dw site_none                        ; 249 (free: SIZE_LINE's, the box's line drawn again after)
+        dw sell_count                       ; 249 SITE_SELL_COUNT (90F83h: a shop reading the count of an item sold: the offer a stack's total)
         dw size_pre                         ; 250 SITE_SIZE_PRE (7B1B2h: a weapon's damage line about to be drawn: Shillelagh's 1D6+1, an item box's large dice)
         dw inv_figure                       ; 251 SITE_INV_FIGURE (75DD0h: the inventory's full-length picture: the class's)
         dw inv_load                         ; 252 SITE_INV_LOAD (7B831h: a preloaded picture's loader: the class's from the GFF)
@@ -6602,7 +6731,18 @@ ns_knows_n   dw 0                   ;   ... new spells answered known, ...
 ns_listed    dw 0                   ;   ... and put on the USE screen's lists)
 ; NS_NEW: CF set if AX is a new spell and the rule is on, BX then its place (0 to NS_COUNT - 1). Others kept.
 ns_new:
-        test byte [cs:rules], RULE_NEW_SPELLS
+        push word ns_new_t
+        call tail_call
+        ret
+section tail
+ns_new_t:                               ; (NS_NEW, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
+        test byte [gs:rules], RULE_NEW_SPELLS
         jz .no
         cmp ax, NS_FIRST
         jb .no
@@ -6614,6 +6754,7 @@ ns_new:
         ret
 .no:    clc
         ret
+section image
 ; NS_KNOWS: ZF clear if party member SI knows new spell BX (0 to NS_COUNT - 1): its sheet's bit. DS the
 ; game's; all registers kept.
 ns_knows:
@@ -7860,8 +8001,19 @@ ns_swing:
 ; effect is Reflected Image's (the effect's spell, +4). DS the game's; others kept.
 NS_REFLECT_CHANCE equ 50
 ns_image_chance:
+        push word ns_image_chance_t
+        call tail_call
+        ret
+section tail
+ns_image_chance_t:                      ; (NS_IMAGE_CHANCE, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         mov dx, IMAGE_CHANCE
-        test byte [cs:rules], RULE_NEW_SPELLS
+        test byte [gs:rules], RULE_NEW_SPELLS
         jz .ret
         push bx
         push cx
@@ -7881,7 +8033,7 @@ ns_image_chance:
         cmp word [es:bx + 4], NS_REFLECT
         jne .out
         mov dx, NS_REFLECT_CHANCE
-        inc word [cs:ns_reflects]
+        inc word [gs:ns_reflects]
         jmp .out
 .on:    add bx, 10
         dec cx
@@ -7890,6 +8042,7 @@ ns_image_chance:
         pop cx
         pop bx
 .ret:   ret
+section image
 ; NS_SPOOK_SAVE (from PROT_SAVE: [BP+8] the caster, [BP+14h] the spell, DI the modifiers): against Spook
 ; 1 worse for each 2 levels of the caster's preserver or wizard class, or a Shinobi's casting level (SH_CAST:
 ; kits.spook_penalty), the more, at most NS_SPOOK_MOST. All kept.
@@ -8853,21 +9006,33 @@ sh_rolls:
 ; SH_NOT_ITS: the try at scroll spell DX by party member SI, a Shinobi, refused: not one of its spells
 ; (LEARN_NOT_ITS: the scroll kept, LEARN_REFUSED's text), told to the Loader. Others kept.
 sh_not_its:
+        push word sh_not_its_t
+        call tail_call
+        ret
+section tail
+sh_not_its_t:                           ; (SH_NOT_ITS, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push ax
         mov ax, si
-        mov [cs:learn_who], al
-        mov [cs:learn_spell], dl
-        mov [cs:learn_spell_hi], dh
-        mov byte [cs:learn_roll], 0
-        mov byte [cs:learn_chance], 0
-        mov byte [cs:learn_read], 0
-        mov byte [cs:learn_read_chance], 0
-        mov byte [cs:learn_result], LEARN_NOT_ITS
-        mov byte [cs:learn_msg], LEARN_NOT_ITS
-        inc word [cs:learn_seq]
-        inc word [cs:sh_scrolls]
+        mov [gs:learn_who], al
+        mov [gs:learn_spell], dl
+        mov [gs:learn_spell_hi], dh
+        mov byte [gs:learn_roll], 0
+        mov byte [gs:learn_chance], 0
+        mov byte [gs:learn_read], 0
+        mov byte [gs:learn_read_chance], 0
+        mov byte [gs:learn_result], LEARN_NOT_ITS
+        mov byte [gs:learn_msg], LEARN_NOT_ITS
+        inc word [gs:learn_seq]
+        inc word [gs:sh_scrolls]
         pop ax
         ret
+section image
 ; SH_SCROLL: (SCROLL_LEARN's: the game's ES:BX the reader's byte of the known bits, [BP-4] the spell, a wizard
 ; spell it doesn't know) CF set for a Shinobi reader (SH_READER): AX 1 (the game's "known" path, the scroll
 ; kept, LEARN_REFUSED's text) for a spell not its own (SH_NOT_ITS); else its rolls (SH_ROLLS), AX 0 (the game
@@ -9620,8 +9785,19 @@ tu_site:
 ; TU_BIT: for TU_SITE, AL the priest's bit (TU_CASTER, 0-7) and SI the target (TU_TARGET) in
 ; TU_FAILED; ZF set when there is none (a combatant past them). CL changed.
 tu_bit:
-        mov si, [cs:tu_target]
-        mov cx, [cs:tu_caster]
+        push word tu_bit_t
+        call tail_call
+        ret
+section tail
+tu_bit_t:                               ; (TU_BIT, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
+        mov si, [gs:tu_target]
+        mov cx, [gs:tu_caster]
         xor al, al
         cmp si, TU_MOST
         jae .out
@@ -9631,6 +9807,7 @@ tu_bit:
         shl al, cl
 .out:   test al, al
         ret
+section image
 tu_clear:                       ; (no failed turnings). All kept.
         push ax
         push cx
@@ -10712,10 +10889,21 @@ rp_find:
 ; sphere, a Healer's cosmos, KIT_BARS; PRIEST_SPHERE's Whirlwind and Restore Youth). All registers kept.
 RP_KNOWS_STUB equ 0x4699 - 0x47E0   ; (62C00h's overlay stub, selector 588h's, less DS's)
 rp_knows:
+        push word rp_knows_t
+        call tail_call
+        ret
+section tail
+rp_knows_t:                             ; (RP_KNOWS, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         pushad
         push es
         push di
-        push word [cs:rp_spell]
+        push word [gs:rp_spell]
         th_far RP_KNOWS_STUB, 0x25
         add sp, 4
         cmp al, 1                       ; (CF set for AL 0: the answer the other way)
@@ -10723,6 +10911,7 @@ rp_knows:
         pop es
         popad
         ret
+section image
 ; RP_SPELL_LEVEL: AL priest spell AX's level (the sequel's table at DS:0656h + 11, the first spell of
 ; each level). Others kept.
 rp_spell_level:
@@ -11008,7 +11197,7 @@ kreen_only_dx:
 .no:    clc
 .out:   ret
 
-; NIGHT_SITE (127; 2194Fh, 28346h, 286D6h, 2BC97h, 2BD25h, 2BDD8h: the 'add sp,8' after each call of the map's
+; NIGHT_SITE (128; 2194Fh, 28346h, 286D6h, 2BC97h, 2BD25h, 2BDD8h: the 'add sp,8' after each call of the map's
 ; walls and things, 21BA:000E, as Shattered Lands' 1DBD:0002, its arguments the same: the view's x and y, the
 ; page, 3): DSCLOG's NIGHT_PASS for the sequel. Each pixel of the part the game just drew, the floor, walls and
 ; things before its boxes and the pointer, put through NIGHT_TAB (the Loader's: nighttint.py, each colour's
@@ -11946,6 +12135,17 @@ CU_ROBE_WORN equ 1
 CU_CLOAK_WORN equ 8
 CU_ROBE_CLASSES equ 0x0190
 armour_type:
+        push word armour_type_t
+        call tail_call
+        ret
+section tail
+armour_type_t:                          ; (ARMOUR_TYPE, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push ax
         test byte [es:bx + CU_KIND_FLAGS], 0x80
         jz .no
@@ -11974,6 +12174,7 @@ armour_type:
 .no:    pop ax
         clc
         ret
+section image
 ; CU_HEAVY: carry set for armour not light (not leather, and of a material)
 cu_heavy:
         cmp byte [cs:cu_armour], 0
@@ -12070,6 +12271,17 @@ kg_type:
 ; KG_LIGHT: carry clear if the item type at ES:BX is light (KIT_FORBIDS' "light"): not armour, a
 ; shield, or of leather or no material. All kept.
 kg_light:
+        push word kg_light_t
+        call tail_call
+        ret
+section tail
+kg_light_t:                             ; (KG_LIGHT, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push ax
         test byte [es:bx + KG_KINDS], KG_ARMOUR
         jz .yes
@@ -12087,6 +12299,7 @@ kg_light:
 .yes:   pop ax
         clc
         ret
+section image
 
 ; KG_KIND: AL the kind + 1 of item type DX (KIND_OF_TYPE's; 0 none or past it). Others kept.
 kg_kind:
@@ -12499,7 +12712,8 @@ thief_heavy:
         ret
 ; ARMOUR_WORN: carry set if creature DX (DS the game's) wears armour, a helm too: an item of a type
 ; marked armour (+0Bh 80h), not a shield, on its arms, legs, head or chest, in any of its item lists
-; (as MELEE_IN reads them); with AW_HEAVY only armour that isn't light (not leather, and of a material).
+; (as MELEE_IN reads them), or a piece of the Chitinward (KREEN_DX: its arm piece is no bracers here, as in
+; SL's DSCLOG, #528); with AW_HEAVY only armour that isn't light (not leather, and of a material).
 ; All registers kept.
 armour_worn:
         pusha
@@ -12538,7 +12752,15 @@ armour_worn:
         je .slot
         cmp al, CHEST_SLOT
         jne .item
-.slot:  imul bx, [es:bx + ITEM_TYPE], CU_TYPE_SIZE
+.slot:  push dx
+        mov dx, [es:bx + ITEM_TYPE]
+        call kreen_dx                   ; (the Chitinward: armour, its arm piece too, as SL's DSCLOG has it, #528)
+        pop dx
+        jnc .type
+        cmp byte [cs:aw_heavy], 0       ; (light: of no material)
+        je .yes
+        jmp .item
+.type:  imul bx, [es:bx + ITEM_TYPE], CU_TYPE_SIZE
         les di, [ITEM_TYPES_PTR]
         add bx, di
         call armour_type
@@ -12877,6 +13099,17 @@ RL_SHEET    equ 0x1429              ; DS: the sheet being made (SL's 119Ch)
 RL_SCORES   equ 0x19                ; the creature's STR, then DEX ... CHA
 ; RL_TOTAL: DX the six scores of the creature being made added up. DS the game's; others kept.
 rl_total:
+        push word rl_total_t
+        call tail_call
+        ret
+section tail
+rl_total_t:                             ; (RL_TOTAL, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push es
         push ax
         push bx
@@ -12894,6 +13127,7 @@ rl_total:
         pop ax
         pop es
         ret
+section image
 ; RL_SCORE (site 27, "rl_score"): "mov al,[bp-2]" (6D1DDh, SL's 655C6h), where a click sets a score
 ; (ES:BX the creature plus the score's number, [BP-2] the value the click gives). A raise is kept to
 ; the points to spare.
@@ -14198,6 +14432,17 @@ spec_rates   dw 0               ; (... and their attacks a round changed)
 ; SPEC_SHEET: ES:BX the sheet of the attack routine's attacker ([BP+10h]); CF set for none (past the
 ; table's 17). Others kept.
 spec_sheet:
+        push word spec_sheet_t
+        call tail_call
+        ret
+section tail
+spec_sheet_t:                           ; (SPEC_SHEET, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push ax
         mov ax, [bp + 0x10]
         cmp ax, SHEETS_COUNT
@@ -14211,6 +14456,7 @@ spec_sheet:
 .none:  pop ax
         stc
         ret
+section image
 
 ; SPEC_OF: DL the attacker's skill with the attack's weapon (SPEC_OF_SHEET, for the attack routine's
 ; [BP+10h] sheet and [BP+14h] item type). Others kept.
@@ -14232,28 +14478,40 @@ spec_of:
 ; KIND_OF_TYPE's, else SPEC_KINDS_OWN's (specialize.spec_kind_of with ravlog's layout:
 ; ravager.RAV_SPEC_KINDS). Others kept.
 spec_kind:
-        mov cl, [cs:spec_forced]        ; (EF_LINES_OF's: a kind itself, not an item type's)
+        push word spec_kind_t
+        call tail_call
+        ret
+section tail
+spec_kind_t:                            ; (SPEC_KIND, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
+        mov cl, [gs:spec_forced]        ; (EF_LINES_OF's: a kind itself, not an item type's)
         or cl, cl
         jnz .ret
         cmp si, KIND_TYPES
         jae .ret
-        mov cl, [cs:si + kind_of_type]
+        mov cl, [gs:si + kind_of_type]
         or cl, cl
         jnz .ret
         push ax
         push bx
         mov ax, si
         mov bx, spec_kinds_own
-.own:   cmp byte [cs:bx], 0
+.own:   cmp byte [gs:bx], 0
         je .done
-        cmp al, [cs:bx]
+        cmp al, [gs:bx]
         je .got
         add bx, 2
         jmp .own
-.got:   mov cl, [cs:bx + 1]
+.got:   mov cl, [gs:bx + 1]
 .done:  pop bx
         pop ax
 .ret:   ret
+section image
 ; SPEC_KINDS_OWN: the sequel's weapons with no kind of SL's 22 (KIND_OF_TYPE's 0), and the kind + 1 each
 ; counts as for specialization alone, as SL's spell-made weapons do (CONJURED_KINDS): its type, the kind
 ; (the reasoning: DEVELOPMENT-RULES.md, Weapon specialization in Wake of the Ravager). Ends with type 0.
@@ -14298,6 +14556,17 @@ spec_get:
 ; a slot (kind + 1, 0 none): a gladiator's 5th to 8th (13th, 17th, 21st, 25th level) and a fighter's second
 ; (13th), past SL's levels (the owner's 2026-11-26; game.spec_more). Others kept.
 spec_get_more:
+        push word spec_get_more_t
+        call tail_call
+        ret
+section tail
+spec_get_more_t:                        ; (SPEC_GET_MORE, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push ecx
         push edx
         mov edx, [es:bx + SPEC_MORE - 1]        ; (+44h..+47h: SPEC_MORE's three the top 24 bits)
@@ -14310,6 +14579,7 @@ spec_get_more:
         pop edx
         pop ecx
         ret
+section image
 ; SPEC_SET_MORE: AL (kind + 1) into slot SI (4-7) of sheet ES:BX (SPEC_SET's). All registers kept.
 spec_set_more:
         push eax
@@ -15342,6 +15612,17 @@ OWN_BIT      equ 0x40
 ; Friends known, which the kits can make (Terrannus could: game.kit_open, 2026-11-27's code audit). A sheet
 ; being made has one class, so its 0FFh is always KIT_OPEN. All registers kept.
 kit_open_at:
+        push word kit_open_at_t
+        call tail_call
+        ret
+section tail
+kit_open_at_t:                          ; (KIT_OPEN_AT, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         cmp byte [es:bx + KIT_BYTE], KIT_OPEN
         jne .out
         cmp byte [es:bx + SH_RACE], CU_HUMAN
@@ -15350,6 +15631,7 @@ kit_open_at:
         jne .out                ; (ZF clear: a third class)
 .yes:   cmp al, al
 .out:   ret
+section image
 own_race_b:
         xor al, al
         test word [cs:rules_hi], RULE_HI_KITS
@@ -15898,19 +16180,31 @@ kit_to_hit:
 ; WILD_PASSED: CF set if the attacker ([BP+0Eh]) is a party member whose Wild Fighting passed this fight
 ; (KIT_WILD's bit N + 4). All registers kept.
 wild_passed:
-        test word [cs:rules_hi], RULE_HI_KITS
+        push word wild_passed_t
+        call tail_call
+        ret
+section tail
+wild_passed_t:                          ; (WILD_PASSED, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
+        test word [gs:rules_hi], RULE_HI_KITS
         jz .no
         push si
         mov si, [bp + 0x0E]
         cmp si, 3
         ja .not
         add si, 4
-        bt word [cs:kit_wild], si
+        bt word [gs:kit_wild], si
         pop si
         ret
 .not:   pop si
 .no:    clc
         ret
+section image
 
 ; WAR_HIT: AX what a Swashbuckler's, Crusader's, Battle Mage's or Mind Warrior's warrior THAC0 adds to
 ; hit with a weapon of the kit's chosen weapon spec (one of its SPEC_SLOTS): its creature's THAC0 less
@@ -16659,6 +16953,17 @@ psi_kit:
 .titan: mov al, KIT_TITAN_MIND
         ret
 kit_psp_of:
+        push word kit_psp_of_t
+        call tail_call
+        ret
+section tail
+kit_psp_of_t:                           ; (KIT_PSP_OF, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         or ax, ax
         jle .ret
         push dx
@@ -16696,13 +17001,14 @@ kit_psp_of:
         xor dx, dx              ; (psychometabolism: as it was)
 .add:   or dx, dx
         jz .out
-        inc word [cs:kit_psps]
+        inc word [gs:kit_psps]
         add ax, dx
         cmp ax, 1
         jge .out
         mov ax, 1
 .out:   pop dx
 .ret:   ret
+section image
 kit_hit_die:
         mov al, [es:bx]
         push cx
@@ -17680,7 +17986,18 @@ th_gear:
 ; TH_MORE: C_VALS + SI with what BL (P_GEAR) has of CL (the plain kind: DL more, no more than THIEF_MOST, never
 ; less) or CH (Elvenkind: ELVEN_CHANCE at least). AX changed.
 th_more:
-        movzx ax, byte [cs:c_vals + si]
+        push word th_more_t
+        call tail_call
+        ret
+section tail
+th_more_t:                              ; (TH_MORE, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
+        movzx ax, byte [gs:c_vals + si]
         test bl, ch
         jz .plain
         cmp al, ELVEN_CHANCE
@@ -17695,8 +18012,9 @@ th_more:
         cmp al, THIEF_MOST
         jbe .put
         mov al, THIEF_MOST
-.put:   mov [cs:c_vals + si], al
+.put:   mov [gs:c_vals + si], al
 .ret:   ret
+section image
 ; IB_SKILLS (from PROBE_ITEM_BOX): DX the line for item [BP+6] of type SI (ES:BX its record) that adds to thief
 ; skills (DSCLOG's: the Cloak and Boots of Elvenkind's own, a cloak's, boots', a belt's; the sequel's Boots' and
 ; Gloves +3's), else 0; IB_SEG the tail's (the lines are there). AX changed.
@@ -17869,7 +18187,18 @@ RULE_HI_CAHULAKS equ 0x2000
 CAHULAKS_TYPE equ 24
 CT_SKIP       equ 0x5DE86 - 0x5DE71   ; (the routine's "none" way, from after the INT)
 item_is_cahulaks:               ; ZF if item AX (its number) is the cahulaks and the rule on. DS the
-        test word [cs:rules_hi], RULE_HI_CAHULAKS   ;   game's; all kept
+        push word item_is_cahulaks_t
+        call tail_call
+        ret
+section tail
+item_is_cahulaks_t:                     ; (ITEM_IS_CAHULAKS, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
+        test word [gs:rules_hi], RULE_HI_CAHULAKS   ;   game's; all kept
         jz .no
         cmp ax, NO_ITEM
         jae .no
@@ -17886,6 +18215,7 @@ item_is_cahulaks:               ; ZF if item AX (its number) is the cahulaks and
         ret
 .no:    or sp, sp               ; (ZF clear)
         ret
+section image
 cah_more:                       ; AX the attacks a round (halves) with item [BP+12h]: 2 more for the
         cmp word [bp + 0x16], 1 ;   cahulaks in melee. Others kept.
         jg .ret
@@ -17898,22 +18228,34 @@ cah_more:                       ; AX the attacks a round (halves) with item [BP+
         inc word [cs:cah_count]
 .ret:   ret
 cah_adjust:                     ; DX the main head's adjustment (TWO_BASE + TWO_ADJUST, no better than 0);
+        push word cah_adjust_t
+        call tail_call
+        ret
+section tail
+cah_adjust_t:                           ; (CAH_ADJUST, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push ax                 ;   CAH_EXTRA how much worse the off head's is (2 more), for attacker CX
-        mov dx, [cs:two_base]
-        add dx, [cs:two_adjust]
+        mov dx, [gs:two_base]
+        add dx, [gs:two_adjust]
         jle .main
         xor dx, dx
-.main:  mov ax, [cs:two_base]
+.main:  mov ax, [gs:two_base]
         sub ax, 2
-        add ax, [cs:two_adjust]
+        add ax, [gs:two_adjust]
         jle .off
         xor ax, ax
 .off:   neg ax
         add ax, dx
-        mov [cs:cah_extra], ax
-        mov [cs:cah_who], cx
+        mov [gs:cah_extra], ax
+        mov [gs:cah_who], cx
         pop ax
         ret
+section image
 cah_two:
         cmp word [bp + 6], 1
         jg .two
@@ -18140,6 +18482,17 @@ swept_now:
 ; FIGHTER_CREATURE: AX a combatant: AX its creature, CF clear; CF set if it is none. DS the game's;
 ; others kept.
 fighter_creature:
+        push word fighter_creature_t
+        call tail_call
+        ret
+section tail
+fighter_creature_t:                     ; (FIGHTER_CREATURE, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         cmp ax, 400
         jae .none
         push bx
@@ -18159,8 +18512,20 @@ fighter_creature:
         pop bx
 .none:  stc
         ret
+section image
 ; GAME_DIE: AX a roll of 1 to AX from the game's own seed (SEED), as its rand() steps it. Others kept.
 game_die:
+        push word game_die_t
+        call tail_call
+        ret
+section tail
+game_die_t:                             ; (GAME_DIE, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push ebx
         push ecx
         push edx
@@ -18178,6 +18543,7 @@ game_die:
         pop ecx
         pop ebx
         ret
+section image
 ; MN_REC: a KIND_MANUAL entry, AX what (MN_*), the frame MN_FRAME's four words. CX, DX, SI, DI changed.
 mn_rec:
         mov si, mn_frame
@@ -18375,17 +18741,29 @@ sf_side:
         ret
 ; SF_BACK: the first target and its AC put back after a swing at a second foe. All kept.
 sf_back:
-        cmp word [cs:sf_target], -1
+        push word sf_back_t
+        call tail_call
+        ret
+section tail
+sf_back_t:                              ; (SF_BACK, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
+        cmp word [gs:sf_target], -1
         je .ret
         push ax
         mov ax, -1
-        xchg ax, [cs:sf_target]
+        xchg ax, [gs:sf_target]
         mov [TARGET], ax
-        mov ax, [cs:sf_ac]
+        mov ax, [gs:sf_ac]
         mov [bp + 0x0C], ax
-        inc word [cs:sf_backs]
+        inc word [gs:sf_backs]
         pop ax
 .ret:   ret
+section image
 ; SF_SITE (site 202, "cmp ax,[bp-0Ah]" at 5D308h, the swing loop's test after each swing): SF_BACK, then
 ; the compare, its flags in the INT's frame; for an attack of opportunity's character (AOO_ONE) against 1, one
 ; swing (the loop's count starts at the round's attacks made, which AOO_TEST made 0).
@@ -18795,6 +19173,17 @@ reach_site:
 ; REACH_CALLER: ZF if the distance routine's way back ([BP+2], [BP+4]) is one of REACH's melee tests.
 ; DS the game's; EAX, CX, EDX, SI, DI, ES changed.
 reach_caller:
+        push word reach_caller_t
+        call tail_call
+        ret
+section tail
+reach_caller_t:                         ; (REACH_CALLER, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         movzx edx, word [bp + 4]
         mov ax, ds
         sub ax, DGROUP_GAP
@@ -18805,7 +19194,7 @@ reach_caller:
         add edx, eax
         mov si, reach_rets
         mov cx, REACH_RETS
-.res:   cmp edx, [cs:si]
+.res:   cmp edx, [gs:si]
         je .ret
         add si, 4
         loop .res
@@ -18824,6 +19213,7 @@ reach_caller:
         jne .ret
         cmp word [es:di + 4], 0xF646
 .ret:   ret
+section image
 
 ; REACH_HANDS: ZF if combatant AX holds a polearm in a hand (the right, RIGHT_HAND, or the left,
 ; LEFT_HAND) and no other weapon (a type with a melee or missile flag) in either. Its three item lists
@@ -21044,6 +21434,7 @@ FR_TILES     equ 0x538
 ; FORMATION_UNMARK).
 FR_GOALS_GAP equ DGROUP_GAP - 0x3F49    ; (DS less the walking goals' segment)
 FR_GOALS     equ 0x8A3
+FR_KINDS     equ 0xC33                  ; (the things' table there: kind, index; 1 an object)
 FR_LEAD_GAP  equ DGROUP_GAP - 0x3C13    ; (DS less the leader's number's segment)
 FR_LEAD      equ 0x369
 FR_OUT_SKIP  equ 2 + 3                  ; (from the way back, just past the site's number: its two NOPs and the "jmp" back)
@@ -22311,12 +22702,23 @@ panel_puts dw 0                 ; (counted: a look in play)
 
 ; LOADER_FRESH: ZF set if the Loader has passed within STATS_FRESH ticks; registers kept
 loader_fresh:
+        push word loader_fresh_t
+        call tail_call
+        ret
+section tail
+loader_fresh_t:                         ; (LOADER_FRESH, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push es
         push ax
         xor ax, ax
         mov es, ax
         mov ax, [es:0x46C]
-        sub ax, [cs:stats_stamp]
+        sub ax, [gs:stats_stamp]
         cmp ax, STATS_FRESH
         jae .no
         xor ax, ax
@@ -22325,6 +22727,7 @@ loader_fresh:
 .out:   pop ax
         pop es
         ret
+section image
 
 ; PANEL_TICK: from the main loop (DS the game's; AX to DI not kept)
 panel_tick:
@@ -22707,10 +23110,16 @@ panel_draw_pointer:
         mov [cs:pointer_far + 2], ax
         mov word [cs:pointer_far], POINTER_ON
         call panel_draw
-        mov byte [cs:pointer_busy], 1   ; (the panel just drawn: PROBE_POINTER leaves it)
+        mov si, POINTER_WAS             ; only a pointer the panel was put over: one away from it
+        call pointer_over               ;   is on screen as it was (the log scrolled by the wheel,
+        je .over                        ;   with the pointer on the map)
+        mov si, POINTER_XY
+        call pointer_over
+        jne .away
+.over:  mov byte [cs:pointer_busy], 1   ; (the panel just drawn: PROBE_POINTER leaves it)
         call far [cs:pointer_far]
         mov byte [cs:pointer_busy], 0
-        pop es
+.away:  pop es
         popa
         ret
 pointer_far dw 0, 0
@@ -22977,6 +23386,8 @@ int16:
         iret
 
 our_key:                                ; AX a key: CF set (and counted) if it is one of ours
+        cmp ax, KEY_NONE                ; (MAP_KEY's O)
+        je .took
         call loot_key                   ; (T and S made Escape: LOOT AND SELL KEYS)
         call sell_key
         call qs_key                     ; (the Loader's quick save and quick load keys: QUICK SAVES)
@@ -22992,7 +23403,7 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         call l_on_map
         jne .no
 .count: inc word [cs:panel_keys]
-        stc
+.took:  stc
         ret
 .tabs:  cmp word [cs:target_on], 0      ; (DSCLOG's TARGETING: the Loader's, on a party member's turn)
         je .no
@@ -26258,7 +26669,8 @@ shine_turn:
 sell_wait db 0                  ; (1 from S's count (SELL_KEY) till the shop's loop has held its way out)
 
 ; MAP_KEY: (DSCLOG's) M on the map (its main loop run within the last tick or two, the map the screen on
-; show) made O, the game's key for its overhead map; U and I there left as they are, the game's keys for
+; show) made O, the game's key for its overhead map, and O there dropped (KEY_NONE, taken by OUR_KEY: M
+; alone opens it); U and I there left as they are, the game's keys for
 ; the USE and inventory screens (each switches to the other on its own too); OVERHEAD then the key's
 ; letter. The same key again with the map's loop not run since (that screen up; PANEL_TICK clears
 ; OVERHEAD) made Escape, the key that closes it; U or I on the other screen of the two, left as it is,
@@ -26272,6 +26684,8 @@ KEY_SHIFT_U equ 0x1655
 KEY_I       equ 0x1769
 KEY_SHIFT_I equ 0x1749
 KEY_O       equ 0x186F
+KEY_SHIFT_O equ 0x184F
+KEY_NONE    equ 0xFFFF            ; (MAP_KEY's O on the map: taken by OUR_KEY, the game never sees it)
         SHARED_map_key
 mk_read db 0                    ; (1 when MAP_KEY's key is being read, 0 when peeked at)
 overhead db 0                   ; ('m', 'u' or 'i': the screen its key opened, 0 none)
@@ -26369,28 +26783,40 @@ rs_click:
 ; (RS_BUF's first 6 bytes, in RS_FIELDS' order: the sheet's +12h, +13h, +1Bh..+1Dh, +3Dh). DS the game's;
 ; keeps all but flags.
 rs_same:
+        push word rs_same_t
+        call tail_call
+        ret
+section tail
+rs_same_t:                              ; (RS_SAME, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         push es
         push bx
         push ax
         les bx, [WP_CREATION]
         mov al, [es:bx + 0x12]
-        cmp al, [cs:rs_buf]
+        cmp al, [gs:rs_buf]
         jne .out
         mov al, [es:bx + 0x13]
-        cmp al, [cs:rs_buf + 1]
+        cmp al, [gs:rs_buf + 1]
         jne .out
         mov ax, [es:bx + 0x1B]
-        cmp ax, [cs:rs_buf + 2]
+        cmp ax, [gs:rs_buf + 2]
         jne .out
         mov al, [es:bx + 0x1D]
-        cmp al, [cs:rs_buf + 4]
+        cmp al, [gs:rs_buf + 4]
         jne .out
         mov al, [es:bx + 0x3D]
-        cmp al, [cs:rs_buf + 5]
+        cmp al, [gs:rs_buf + 5]
 .out:   pop ax
         pop bx
         pop es
         ret
+section image
 
 ; RS_XFER: the roll's fields (RS_FIELDS, then the hit points' most and least and RL_POOL) into RS_BUF (DL 0)
 ; or back (DL 1). DS the game's; keeps DL.
@@ -26885,22 +27311,33 @@ psi_grant:
 ; PSI_START: the routine's first entry: the picks none, PSI_ISP and PSI_DISC its, PSI_KEEP for an EDIT of
 ; PSI_SNAP's member with the same psionicist class and disciplines (selector 370h's A55h, set by now).
 psi_start:
-        mov byte [cs:psi_due], 0
-        mov word [cs:psi_n], 0
-        mov byte [cs:psi_keep], 0
+        push word psi_start_t
+        call tail_call
+        ret
+section tail
+psi_start_t:                            ; (PSI_START, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
+        mov byte [gs:psi_due], 0
+        mov word [gs:psi_n], 0
+        mov byte [gs:psi_keep], 0
         mov al, [bp - 5]
-        mov [cs:psi_isp], al
+        mov [gs:psi_isp], al
         mov al, [bp - 4]
-        mov [cs:psi_disc], al
+        mov [gs:psi_disc], al
         cmp word [CR_EDITING], -1
         je .ret
-        cmp byte [cs:psi_snap_ok], 0
+        cmp byte [gs:psi_snap_ok], 0
         je .ret
         mov ax, di
-        cmp al, [cs:psi_snap_who]
+        cmp al, [gs:psi_snap_who]
         jne .ret
         mov al, [bp - 5]
-        cmp al, [cs:psi_snap_isp]
+        cmp al, [gs:psi_snap_isp]
         jne .ret
         push es
         push bx
@@ -26911,22 +27348,34 @@ psi_start:
         and al, 7
         pop bx
         pop es
-        cmp al, [cs:psi_snap_disc]
+        cmp al, [gs:psi_snap_disc]
         jne .ret
-        mov byte [cs:psi_keep], 1
+        mov byte [gs:psi_keep], 1
 .ret:   ret
+section image
 
 ; PSI_SNAP: from KP_OPEN, an EDIT's member ([CR_EDITING], 0-3): its powers, disciplines and whether a
 ; psionicist (its sheet's classes), for PSI_KEEP. DS the game's; all registers kept.
 psi_snap:
+        push word psi_snap_t
+        call tail_call
+        ret
+section tail
+psi_snap_t:                             ; (PSI_SNAP, the tail's: TAIL_CALL, GS the segment)
+        push gs
+        call seg_gs
+        call .run
+        pop gs
+        ret
+.run:
         pusha
         push es
-        mov byte [cs:psi_snap_ok], 0
+        mov byte [gs:psi_snap_ok], 0
         mov si, [CR_EDITING]
         cmp si, 4
         jae .out
         mov ax, si
-        mov [cs:psi_snap_who], al
+        mov [gs:psi_snap_who], al
         les bx, [SHEETS_PTR]
         imul ax, si, SHEET_SIZE
         add bx, ax
@@ -26937,25 +27386,26 @@ psi_snap:
         mov al, 1
 .other: inc bx
         loop .class
-        mov [cs:psi_snap_isp], al
+        mov [gs:psi_snap_isp], al
         mov ax, ds
         add ax, POW_SEG
         mov es, ax
         mov al, [es:DISC_OFF + si]
         and al, 7
-        mov [cs:psi_snap_disc], al
+        mov [gs:psi_snap_disc], al
         imul bx, si, POW_SIZE
         add bx, POW_OFF
         xor di, di
 .copy:  mov al, [es:bx + di]
-        mov [cs:psi_saved + di], al
+        mov [gs:psi_saved + di], al
         inc di
         cmp di, POWER_COUNT
         jb .copy
-        mov byte [cs:psi_snap_ok], 1
+        mov byte [gs:psi_snap_ok], 1
 .out:   pop es
         popa
         ret
+section image
 
 ; (SITE's way back is the byte after the site's number: the NOP of a 4-byte site, so a jump's target is counted
 ; from there.)
@@ -28609,6 +29059,17 @@ pp_click:
         pop bx
         iret
 
+; PP_POINTER: (20586h, the map's pointer for talking over someone: "mov si,4AA3h", the boxed face,
+; ICON 19107) while a pick is armed (PP_ARMED), the face with a purse in its window instead, ICON
+; 19123 (the Loader's: icons.pick_pointer).
+PP_POINTER_ICON equ 19123
+pp_pointer:
+        mov si, 0x4AA3             ; (the replaced instruction)
+        cmp byte [cs:pp_armed], 0
+        je .ret
+        mov si, PP_POINTER_ICON
+.ret:   iret
+
 pp_lit:
         mov ax, [TU_ICON]               ; (the replaced instruction)
         cmp byte [cs:pp_arming], 0
@@ -28641,7 +29102,7 @@ pp_arm:
         mov es, ax
         mov al, [es:USE_WHO_OFF]        ; the thief: the character on show
         mov [cs:pp_who], al
-        mov byte [cs:pp_armed], 1
+        mov byte [cs:pp_armed], PP_FRESH ; (the view drawn again: PP_DISARM)
         mov word [POINTER_MODE], TALK_MODE
         inc word [cs:pick_armed]
         pop es
@@ -29084,7 +29545,8 @@ pp_icons  dw 1, 0x0BE4, 2, 0x0BE5, 4, 0x0BE6, 8, 0x0BE7 ; (the elements' Turn Un
 pp_icons_end:
 pp_shown  db 0                          ; the kind of the button in Turn Undead's place (PP_PUT: 0 the game's)
 pp_arming db 0                          ; its kind, from its letting go to PP_ARM
-pp_armed  db 0                          ; 1 while the next talk is a pick
+pp_armed  db 0                          ; 1 while the next talk is a pick (PP_FRESH till the pointer is drawn)
+PP_FRESH  equ 2
 pp_who    db 0                          ; (the thief)
 pp_loaded dw 0                          ; the icon the game has loaded (TU_CACHE)
 pp_call   dd 0
@@ -30041,28 +30503,8 @@ aoo_test:
         jbe .back                       ; (still beside it)
         mov al, [bp - 0x0C]             ; AL the striker, AH the mover (creatures)
         mov ah, [bp - 0x0E]
-        mov bx, aoo_pairs
-        mov cx, AOO_PAIRS
-        xor dx, dx                      ; (DX a free pair's place)
-.pair:  cmp [cs:bx], ax
-        je .back                        ; (struck it already)
-        test dx, dx
-        jnz .next
-        cmp word [cs:bx], -1
-        jne .next
-        mov dx, bx
-.next:  add bx, 2
-        loop .pair
-        test dx, dx
-        jz .unkept                      ; (the pairs all taken: the blow struck, the pair not kept)
-        mov bx, dx
-        mov [cs:bx], ax
-.unkept: movzx bx, al
-        mov ax, ds
-        sub ax, AOO_REACT_GAP
-        mov es, ax
-        dec byte [es:bx + 0x0B1A]
-        movzx cx, byte [es:bx + 0x0B1A]
+        call aoo_pair
+        jc .back                        ; (struck it already)
         mov dx, di
         mov di, si
         mov ax, MN_AOO
@@ -30396,29 +30838,9 @@ aoo_may:
         mov bp, sp                      ; ([BP] ES, +2 DI, +4 SI, +10 BX, +12 DX, +14 CX: PUSHA's)
         mov al, [bp + 10]               ; AL the striker, AH the target (creatures)
         mov ah, [bp + 12]
-        mov si, aoo_pairs
-        mov cx, AOO_PAIRS
-        xor dx, dx                      ; (DX a free pair's place)
-.pair:  cmp [cs:si], ax
-        je .no                          ; (struck it already)
-        test dx, dx
-        jnz .nx
-        cmp word [cs:si], -1
-        jne .nx
-        mov dx, si
-.nx:    add si, 2
-        loop .pair
-        test dx, dx
-        jz .unkept                      ; (the pairs all taken: the blow struck, the pair not kept)
-        mov si, dx
-        mov [cs:si], ax
-.unkept: movzx bx, al
-        mov ax, ds
-        sub ax, AOO_REACT_GAP
-        mov es, ax
-        dec byte [es:bx + 0x0B1A]
-        movzx ax, byte [es:bx + 0x0B1A]
-        mov [gs:mn_frame + 4], ax       ; (+6 the target, +8 the striker, +0Ah its blows left, +0Ch the kind)
+        call aoo_pair
+        jc .no                          ; (struck it already)
+        mov [gs:mn_frame + 4], cx       ; (+6 the target, +8 the striker, +0Ah its blows left, +0Ch the kind)
         mov ax, [bp + 4]
         mov [gs:mn_frame], ax
         mov ax, [bp + 2]
@@ -30435,6 +30857,45 @@ aoo_may:
 .no:    pop es
         popa
         stc
+        ret
+; AOO_PAIR: AOO_TEST's and AOO_MAY's one test of the round's blows: AL the striker, AH the mover (creatures).
+; CF set: the striker struck that mover since its own turn (AOO_PAIRS). Else the pair kept in a free place
+; (with all 16 taken the blow is still struck, the pair not kept), the striker's blow spent, CX its blows
+; left, CF clear. DS the game's; all but CX kept.
+aoo_pair:
+        push bx
+        push dx
+        push si
+        push es
+        mov si, aoo_pairs
+        mov cx, AOO_PAIRS
+        xor dx, dx                      ; (DX a free pair's place)
+.pair:  cmp [cs:si], ax
+        je .struck
+        test dx, dx
+        jnz .next
+        cmp word [cs:si], -1
+        jne .next
+        mov dx, si
+.next:  add si, 2
+        loop .pair
+        test dx, dx
+        jz .unkept                      ; (the pairs all taken: the blow struck, the pair not kept)
+        mov si, dx
+        mov [cs:si], ax
+.unkept: movzx bx, al
+        mov si, ds
+        sub si, AOO_REACT_GAP
+        mov es, si
+        dec byte [es:bx + 0x0B1A]
+        movzx cx, byte [es:bx + 0x0B1A]
+        clc
+        jmp .out
+.struck: stc
+.out:   pop es
+        pop si
+        pop dx
+        pop bx
         ret
 ; AOO_BLOW: the walk's free attack's calls (1E7A9h on): DI's attack list, its turn's flags all set, the view on
 ; SI, the attack command (DI at SI, one square), the acts test (creature BX). DS the game's; all kept.

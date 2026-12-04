@@ -99,6 +99,17 @@ class GladiatorArmourTests(unittest.TestCase):
         self.mu.mem_write(TYPES * 16 + 5 * 15 + 4, bytes((0x40,)))
         self.assertFalse(self.ac_test(True))
 
+    def test_the_chitinwards_arm_piece_is_armour(self):
+        """The Chitinward's arm piece (a type KREEN_DX names, worn on the arms, of no material) is armour, as
+        in SL's DSCLOG (#528); the same type data under another type number stays bracers."""
+        from dsloader import ravager
+        for kind, armour in ((ravager.KREEN_OWN, True), (ravager.KREEN_OWN + 1, True), (5, False)):
+            self.wear(2, 0, worn=3)  # (the arms)
+            self.mu.mem_write(TYPES * 16 + 5 * 15 + 4, bytes((0x40,)))
+            self.mu.mem_write(ITEMS * 16 + 0x0A, struct.pack("<H", kind))
+            self.mu.mem_write(TYPES * 16 + kind * 15, bytes(self.mu.mem_read(TYPES * 16 + 5 * 15, 15)))
+            self.assertEqual(self.ac_test(True), armour, kind)
+
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
 class PspScoresTests(unittest.TestCase):

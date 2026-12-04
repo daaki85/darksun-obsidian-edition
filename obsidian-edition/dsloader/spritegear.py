@@ -1471,20 +1471,19 @@ def draw_lights(out, rows, model, frame, combat, weapons, parts, own, hands, pad
         _put(out, x + pad + side*dx, y + pad + dy, colour, False, rows)
 
 
-def armed(rows: Rows, model: int, frame: int, combat: bool, weapons: Dict[str, Tuple],
-          pad: int = 10, armour: Tuple[int, ...] = (),
-          cloak: Optional[Tuple[sp.Parts, Dict[sp.Point, int]]] = None,
-          own: Optional[Own] = None, costume: Optional[classoutfits.Frame] = None, registered: bool = False) -> Rows:
-    """One frame of MODEL with WEAPONS ({"right"/"left": (item type, material[, name in
-    BLADE_COLOURS])}: in the hands in a
-    fight, walking worn at the belt (two-handed ones carried upright);
-    "missile": the bow, sling or chatkcha carried, "ammo": arrows, on the back or at the hip),
-    padded by PAD, in ARMOUR (item types, MAGIC_ARMOUR added for a magic one: under all the rest). Nothing in the hands in the bow
-    frames (the game draws the bow). OWN: a figure of its own made from MODEL's frame (Own)."""
-    out = costume.canvas(rows, pad) if costume else padded(rows, pad)
-    outfit_bow = {}
-    if costume and (own is not None or model in classoutfits.FITTED_RACES) and combat and frame in sp.BOW_FRAMES:
-        outfit_bow = {(x, y): out[y + pad][x + pad] for x, y in costume.regions[classoutfits.BOW]}
+class _EquipmentFrame(NamedTuple):
+    rows: Rows
+    model: int
+    frame: int
+    combat: bool
+    pad: int
+    own: Optional[Own]
+    costume: Optional[classoutfits.Frame]
+    registered: bool
+
+
+def _frame_parts(rows, model, frame, combat, own, costume):
+    """Locate equipment on the original or registered costume frame."""
     parts = own.parts if own is not None else sp.parts(rows, model, frame, combat)
     if costume and costume.head:
         parts = parts._replace(hair=costume.head)
@@ -1507,6 +1506,33 @@ def armed(rows: Rows, model: int, frame: int, combat: bool, weapons: Dict[str, T
                 if 0 <= x < len(rows[y]) and rows[y][x] in sp.MODELS[model][2]}
         parts = parts._replace(facing=facing, head=sp.Head(crown, left, right, brow),
                                shoulders=(shoulder, sa, sb), waist=waist, hair=hair)
+    return parts
+
+
+def armed(rows: Rows, model: int, frame: int, combat: bool, weapons: Dict[str, Tuple],
+          pad: int = 10, armour: Tuple[int, ...] = (),
+          cloak: Optional[Tuple[sp.Parts, Dict[sp.Point, int]]] = None,
+          own: Optional[Own] = None, costume: Optional[classoutfits.Frame] = None, registered: bool = False) -> Rows:
+    """One frame of MODEL with WEAPONS ({"right"/"left": (item type, material[, name in
+    BLADE_COLOURS])}: in the hands in a
+    fight, walking worn at the belt (two-handed ones carried upright);
+    "missile": the bow, sling or chatkcha carried, "ammo": arrows, on the back or at the hip),
+    padded by PAD, in ARMOUR (item types, MAGIC_ARMOUR added for a magic one: under all the rest). Nothing in the hands in the bow
+    frames (the game draws the bow). OWN: a figure of its own made from MODEL's frame (Own)."""
+    out = costume.canvas(rows, pad) if costume else padded(rows, pad)
+    outfit_bow = {}
+    if costume and (own is not None or model in classoutfits.FITTED_RACES) and combat and frame in sp.BOW_FRAMES:
+        outfit_bow = {(x, y): out[y + pad][x + pad] for x, y in costume.regions[classoutfits.BOW]}
+    parts = _frame_parts(rows, model, frame, combat, own, costume)
+    pose = _EquipmentFrame(rows, model, frame, combat, pad, own, costume, registered)
+    robe, fabric = _draw_worn(pose, out, parts, weapons, armour, cloak)
+    _draw_carried(pose, out, parts, weapons, fabric, outfit_bow)
+    return finish_robe(out, robe)
+
+
+def _draw_worn(pose, out, parts, weapons, armour, cloak):
+    """Paint the clothing and return the robe and cloak pixels needed by later layers."""
+    rows, model, frame, combat, pad, own, costume, registered = pose
     robe = None
     if costume:
         base_outfit = [r[:] for r in out] if armour or "cloak" in weapons else None
@@ -1725,6 +1751,12 @@ def armed(rows: Rows, model: int, frame: int, combat: bool, weapons: Dict[str, T
                 out[y + pad][x + pad] = before[y + pad][x + pad]
         if _magic(weapons["helm"]):
             sparkle(out, before, _glow(weapons["helm"]))
+    return robe, fabric
+
+
+def _draw_carried(pose, out, parts, weapons, fabric, outfit_bow):
+    """Draw weapons and shields over or behind the dressed figure according to its pose."""
+    rows, model, frame, combat, pad, own, costume, registered = pose
     if costume and own is not None:
         k = frame + (sp.WALK_FRAMES if combat else 0)
         if k < len(classoutfits.HALF_ELF_SHOULDERS[model]):
@@ -1853,7 +1885,7 @@ def armed(rows: Rows, model: int, frame: int, combat: bool, weapons: Dict[str, T
     if "torch" in weapons or "lantern" in weapons:
         draw_lights(out, rows, model, frame, combat, weapons, parts, own, hands, pad)
     if firing or ("left" not in weapons and "right" not in weapons):
-        return finish_robe(out, robe)
+        return
     if fitted_hands:
         hands = spritegrips.positioned(rows, model, frame, combat, own, hands)
     if "left" not in weapons and WEAPON_SHAPES.get(weapons.get("right", (None,))[0]) == CAHULAKS:
@@ -1984,7 +2016,6 @@ def armed(rows: Rows, model: int, frame: int, combat: bool, weapons: Dict[str, T
                 # The fingers wrap around the handle. Retain the painted grip
                 # between the parts of the shaft visible beyond the fist.
                 out[Y][X] = body[Y][X]
-    return finish_robe(out, robe)
 
 
 # Body armour: not drawn on, but the character's own clothing recoloured toward the armour's

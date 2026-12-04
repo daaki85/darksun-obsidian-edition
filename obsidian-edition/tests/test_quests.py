@@ -7,12 +7,14 @@ list of those left out, and each reward told by its message alone unlike any oth
 
 import glob
 import io
+import json
 import os
 import struct
 import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from unittest.mock import patch
 from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -245,9 +247,12 @@ class ReadingTests(unittest.TestCase):
             self.assertIsNone(quests.load_snapshot(path))
             reading = state(26, 528, numbers={96: 2})
             self.assertTrue(quests.save_snapshot(path, 17, reading))
-            self.assertEqual(quests.load_snapshot(path), (17, reading))
+            self.assertEqual(quests.load_snapshot(path), (17, reading, quests.SL))
+            with patch.object(gff, "replace_retried", side_effect=OSError("disk failure")):
+                self.assertFalse(quests.save_snapshot(path, 0, state(26)))
+            self.assertEqual(quests.load_snapshot(path), (17, reading, quests.SL))
             self.assertTrue(quests.save_snapshot(path, 0, state(26)))
-            head, read = quests.load_snapshot(path)
+            head, read, _ = quests.load_snapshot(path)
             self.assertEqual((head, read.flag(26), read.number(96)), (0, True, None))
             for broken in ("", "[]", '{"head": -1, "flags": ""}', '{"head": 1, "flags": "zz"}', '{"head": true, "flags": ""}'):
                 with open(path, "w") as f:
@@ -589,7 +594,7 @@ class TabTests(unittest.TestCase):
         j.add(journal.TALK, "It hurts to think.", 100, 0x29, 7, "Gilal")
         v.journal_kind.set(viewer.JOURNAL_QUESTS)
         self.assertIn("Open (1)", self.shown())
-        self.assertEqual(quests.load_snapshot(quests.snapshot_path(j.path)), (1, state(527)))
+        self.assertEqual(quests.load_snapshot(quests.snapshot_path(j.path)), (1, state(527), quests.SL))
         v.dice.quest_state = state(527, 26)  # (not written again at once)
         self.shown()
         self.assertEqual(quests.load_snapshot(quests.snapshot_path(j.path))[1], state(527))
@@ -601,6 +606,37 @@ class TabTests(unittest.TestCase):
         self.assertEqual(v.journal_count.get(), "1 open, 1 finished")
         quests.save_snapshot(quests.snapshot_path(j.path), 99, state(527))  # (a reading from another game's journal)
         self.assertEqual(self.shown(), viewer.QUESTS_UNREAD + "\n\n")
+
+    def test_a_sequel_reading_after_the_loader_is_opened_again(self):
+        """A reading kept while the sequel ran is shown with the sequel's quests by a Loader opened
+        afresh (Shattered Lands' layout), and leaves that layout alone (Codex's follow-up audit, 2)."""
+        from dsloader import ravquests
+        v, j = self.viewer, self.viewer.journal
+        with patch.multiple(quests, QUESTS=ravquests.QUESTS, BY_KEY=ravquests.BY_KEY, GAME=quests.WOTR):
+            self.game(state(337))  # (Arslan's errand given)
+            self.look()
+            j.add(journal.TALK, "Bring me proof.", 100, 0x32, 7, "Arslan")
+            v.journal_kind.set(viewer.JOURNAL_QUESTS)
+            self.assertIn("Arslan's errand - Tyr", self.shown())
+            v._quests_keep(now=True)
+        self.assertEqual(quests.load_snapshot(quests.snapshot_path(j.path))[2], quests.WOTR)
+        v.dice = None  # (the game gone, the Loader's layout Shattered Lands' again)
+        text = self.shown()
+        self.assertTrue(text.startswith(viewer.QUESTS_AS_READ + "\n\nOpen (1)\n\nArslan's errand - Tyr"), text)
+        self.assertIs(quests.QUESTS, quests.SL_QUESTS)
+        path = quests.snapshot_path(j.path)  # (an older Loader's reading: no game said)
+        with open(path, encoding="utf-8") as f:
+            old = json.load(f)
+        del old["game"]
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(old, f)
+        self.assertTrue(self.shown().startswith(viewer.QUESTS_AS_READ_OLD), self.shown())
+
+    def test_the_tables_by_game(self):
+        from dsloader import ravquests
+        self.assertIs(quests.table(quests.SL), quests.SL_QUESTS)
+        self.assertIs(quests.table(quests.WOTR), ravquests.QUESTS)
+        self.assertIs(quests.table(), quests.QUESTS)
 
     def test_a_game_attached_but_not_read_yet(self):
         self.game(None)

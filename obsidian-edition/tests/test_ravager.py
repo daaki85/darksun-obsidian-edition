@@ -59,7 +59,7 @@ class TableTests(unittest.TestCase):
                             "kp_sphere_click", "kp_shown", "kp_class", "kp_race", "kp_open", "dual_kit", "dual_ban", "dual_sphere",
                             "el_sphere_know", "el_sphere_level", "el_sphere_cast",
                             "psionic_blast", "blast_knockout", "rl_try", "roll_store", "gear_done",
-                            "price_shown", "price_afford", "price_buy", "sell_price", "sell_keep",
+                            "price_shown", "price_afford", "price_buy", "sell_price", "sell_count", "stack_price_unit", "stack_price_line", "sell_keep",
                             "message_window", "message_shown", "message_delay", "text", "message", "mouse_init", "mouse_set", "speech_wait", "fli_key", "fli_end",
                             "dual_level_window", "dual_old_prime", "dual_new_prime", "floor_all", "floor_rect", "protection_ac", "protection_save", "amulet_resistance", "weapon_cast", "worn_spell_off", "protection_halves", "detonate_listed", "hit_spends_none", "held_scores", "ms_setup", "ms_spend", "wander_dmg", "devourer_class", "devourer_dice", "devourer_hit", "devourer_death", "water_of_life_lends", "energy_kinds", "join_ready", "tome", "plain_arrow", "spec_damage", "dam_line", "missile_line", "view_dam", "ef_rows", "ef_click", "unlook", "hit", "ranger_two", "greq_load", "shop_loop",
                             "sound_3c", "sound_3e", "sfx_volume_full", "sunstroke_saved", "sunstroke_held", "sheet_party_loop", "sheet_table", "sheet_record_size",
@@ -70,11 +70,11 @@ class TableTests(unittest.TestCase):
                             "cr_weapons", "pk_win", "pk_title", "pk_fill", "pk_click", "pk_hover", "gear_hands", "lv_weapons",
                             "fig_wide_all", "fig_wide", "fig_keep", "shop_shine",
                             "pp_show", "pp_click", "pp_lit", "pp_arm", "pp_text_hover", "pp_text_info", "pp_info",
-                            "pp_hand", "shinobi_mage", "psp_use", "psp_can_use", "psp_failed", "psp_hover", "psp_defence", "psp_keep",
+                            "pp_hand", "pp_pointer", "shinobi_mage", "psp_use", "psp_can_use", "psp_failed", "psp_hover", "psp_defence", "psp_keep",
                             "psp_can_keep", "hit_die", "hit_gain", "max_psp", "hit_round", "kit_cast_level", "kit_cure", "avenger_cause_area",
                             "avenger_cause_one",
                             "cr_die", "cr_psp_wis", "cr_psp", "shinobi_cast_level", "shinobi_level_up", "poison_hit", "arrow_plus",
-                            "lock_site", "shots_left", "roster_delete", "gladiator_armour", "ai_wall", "kreen_claws",
+                            "lock_site", "shots_left", "roster_delete", "ac_limit_unset", "gladiator_armour", "ai_wall", "kreen_claws",
                             "berserk_add", "berserk_end", "ef_charges", "ef_icon", "size_pre", "box_picture_item", "box_picture_object",
                             "inventory_figure", "inventory_figure_load",
                             "creation_portrait", "creation_portrait_open", "small_figure"}
@@ -694,6 +694,7 @@ class GameFileTests(unittest.TestCase):
                              | set(savepages.rav_chunks(game))  # the save window's page buttons,
                              | set(lightslot.chunks(game))
                              | {("ICON", icons.PICK_ICON)}  # the Pick Pockets button's purse,
+                             | {("ICON", icons.RAV_PICK_POINTER)}  # the pointer while a pick is ready,
                              | {("ICON", 3050), ("ICON", 3051), ("ICON", 3052)})  # the spell arrows' buttons)
             from dsloader import wotrart
             purse = wotrart.decode_plnr(res[("ICON", icons.PICK_ICON)])

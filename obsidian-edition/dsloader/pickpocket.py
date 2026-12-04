@@ -107,6 +107,8 @@ def _luck(gd: GameData, member: int, chance: int) -> Tuple[int, str]:
 
 
 def _skill(gd: GameData, member: int, name: str) -> Optional[int]:
+    if not gd.class_awake(member, (game.THIEF,)):  # (a human's thief class asleep: issue #568)
+        return None
     return next((n for skill, n in gd.thief_skills_now(member) if skill == name), None)
 
 
@@ -327,6 +329,8 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
     thief = gd.creature_name(leader)
     chance = _skill(gd, leader, "pick pockets")
     if chance is None:
+        if gd.class_level(leader, game.THIEF):  # (a human's old thief class, asleep: issue #568)
+            return Attempt(f"{thief}'s thief skills sleep until the new class's level passes the thief's.", [])
         return Attempt(f"{thief} is no thief.", [])
     if npc in OWN_POCKETS:
         return Attempt(f"(Try the {npc}'s pocket with what you say to him.)", [])

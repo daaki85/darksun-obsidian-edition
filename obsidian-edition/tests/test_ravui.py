@@ -131,7 +131,11 @@ class GameFileTests(unittest.TestCase):
 
     def test_the_loaders_copy_holds_them_after_the_mods_own(self):
         out, done = ravager.resources_fixed(self.data, frozenset(), None, SL, WOTR)
-        self.assertEqual(done[-3:], [ravui.SKIP, savepages.SKIP, "light_slot"])
+        self.assertEqual(done[-4:], [ravui.SKIP, savepages.SKIP, "light_slot", ravager.PICK_POINTER])  # (the pick pointer
+        # from the face ravui put in: Shattered Lands' 6007, the purse in its window)
+        look = icons.decode(gff.read_gff(out)[("ICON", icons.RAV_LOOK_POINTER)])
+        self.assertEqual(icons.decode(gff.read_gff(out)[("ICON", icons.RAV_PICK_POINTER)]),
+                         icons.pick_pointer(look, icons.RAV_PURSE_POINTER_COLOURS))
         copy = gff.read_gff(out)
         for key, chunk in self.made.items():
             if key == ("BMP ", 13001):

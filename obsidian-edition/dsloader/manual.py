@@ -45,7 +45,7 @@ DEV = REPO + "/blob/obsidian-edition/"  # (the Markdown's own GitHub links, and 
 # branch the work is on, never behind as main is between releases)
 BLOB = REPO + f"/blob/v{__version__}/"  # (the manual's: its release's tag, so a zip's links match its version)
 DOCS = BLOB + "obsidian-edition/"
-ONLINE = "https://daaki85.github.io/darksun-obsidian-edition/"  # (the online manual, built from obsidian-edition:
+ONLINE = "https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/"  # (the online manual, built from obsidian-edition:
 # the patch notes link its pages, which are never behind the work as main's copies are between releases)
 
 # (page, its Markdown from the repository's root, its name in the manual's bar, its spoiler mark)
