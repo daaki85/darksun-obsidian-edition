@@ -473,3 +473,4 @@ schedules and diffs a log made or used.
 | [2026-12-03](2026-12-03-day-night-base-sync.md) | Midnight, map keys, purse pointer and combat log after the base merge |
 | [2026-12-04](2026-12-04-day-night-stack-midnight.md) | Midnight on #572 in DOSBox, with carried lights, lit guards and fires, map keys, Pick Pockets and the combat log after scrolling |
 | [2026-12-04](2026-12-04-ravager-aranda-shadowseeker.md) | Ar'Anda's Longsword +1 (refused to a psionicist) made Shadowseeker in the sequel on load, its Detect Invisible put on as the game puts a readied power on; a load doesn't put a readied item's power on |
+| [2026-12-04](2026-12-04-kreen-bodies-cleared.md) | The game drops every Dead Body (1101) as the party leaves an area (69DA2h), not between bouts; the thri-kreen's body (2666) was kept, the arena's from one visit at the next; fixed (`bodies_cleared`) and seen: none kept |

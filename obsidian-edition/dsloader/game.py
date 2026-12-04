@@ -645,6 +645,9 @@ RULES_IN_FORCE = RULES_ALWAYS
 BELT_IN_FORCE = False
 BELT_BONUS, BELT_SKILLS, WAIST = 5, (0, 1), 5  # (the skills' numbers in THIEF_SKILLS; the slot)
 EFFECTS_SEG, EFFECTS_OFF = 0x3BF6, 0x106  # 10 bytes per active effect
+# ... and room for 192 of them, both games: the game adds one only below it (SL: CMP [1E24h],0C0h at 76409h and
+# 76465h; the sequel: CMP [2100h],0C0h at 7F987h, exiting at equality), and what is past them is other data
+EFFECTS_MAX = 192
 # The game's clock and event queue: a far pointer to the time (a dword, divided by the byte at
 # GAME_TIME_SCALE); the first queue's entries (17 bytes: due time, kind, then the event's data),
 # sorted by time, with their count. An effect ending is kind 7, its data the owner and handle.
