@@ -44,6 +44,28 @@ class CreationInfo(unittest.TestCase):
                 self.assertIn(e["gives"], kits, key)
                 self.assertIn(e["costs"], kits, key)
 
+    def test_spheres_and_disciplines(self):
+        extra = dict(creationinfo.spheres_and_disciplines())
+        with open(os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+            guide = creationinfo.plain(f.read())
+        for g in (1, 2):
+            for n, sphere in enumerate(game.SPHERE_NAMES, 1):
+                e = extra["sphere %d %d" % (g, n)]
+                self.assertEqual(e["title"], "Sphere of " + sphere)
+                self.assertIn(e["wield"], guide)
+        # each game's own spells: the sequel's 7th level is its alone
+        self.assertNotIn("7th", extra["sphere 1 3"]["spells"])
+        self.assertIn("7th: Conjure Greater Fire Elemental", extra["sphere 2 3"]["spells"])
+        self.assertIn("2nd: Flame Blade", extra["sphere 1 3"]["spells"])
+        for n, name in enumerate(creationinfo.DISCIPLINES, 1):
+            e = extra["discipline %d" % n]
+            self.assertEqual(e["title"], name.capitalize())
+            self.assertIn(e["text"], guide.replace(" (features)", ""))  # (the link to FEATURES.md left out)
+        self.assertIn("Detonate (18)", extra["discipline 1"]["powers"])
+        self.assertIn("Thought Shield (1)", extra["discipline 3"]["powers"])
+        self.assertNotIn("Detonate", extra["discipline 2"]["powers"])
+        self.assertIn("sphere 2 4\n", creationinfo.index())
+
     def test_plain_ascii(self):
         text = creationinfo.index()
         self.assertTrue(text.startswith("DSC1\n"))

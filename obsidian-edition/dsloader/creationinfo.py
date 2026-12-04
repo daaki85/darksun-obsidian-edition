@@ -16,6 +16,11 @@ subject:
     need ...              who may take it
     gives ... / costs ... the kit's gains and costs
     end
+    sphere 1 3            a priest's sphere: the game (1 Shattered Lands, 2 Wake of the Ravager,
+                          whose spells differ), then the creation screen's order (1 air, 2 earth,
+                          3 fire, 4 water): title, wield (what it may wield), spells (its own)
+    discipline 1          a psionic discipline (1 psychokinesis, 2 psychometabolism, 3 telepathy):
+                          title, text, powers (each with its PSP to use)
 """
 
 import os
@@ -119,11 +124,55 @@ def entries(guide: Optional[str] = None, kits_md: Optional[str] = None) -> List[
     return out
 
 
+ORDINAL = {1: "1st", 2: "2nd", 3: "3rd"}
+DISCIPLINES = ("psychokinesis", "psychometabolism", "telepathy")  # the creation screen's order
+
+
+def _table(lines: List[str], header: str, which: int = 0) -> List[List[str]]:
+    """The rows (their cells) of the WHICHth table whose header row starts HEADER."""
+    start = [i for i, line in enumerate(lines) if line.startswith(header)][which]
+    out = []
+    for line in lines[start + 2:]:
+        if not line.startswith("|"):
+            break
+        out.append([cell.strip() for cell in line.strip().strip("|").split("|")])
+    return out
+
+
+def spheres_and_disciplines(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
+    """The priests' spheres (what each may wield, its own spells) and the psionic disciplines (their
+    powers), from PLAYER-GUIDE.md's cleric weapons table, spell lists and psionics table."""
+    with open(guide or os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+        g = f.read().splitlines()
+    out: List[Tuple[str, Dict[str, str]]] = []
+    wield = {row[0].lower(): row[1] for row in _table(g, "| Sphere | May wield |")}
+    for g_n in (1, 2):  # Shattered Lands' own spells, then Wake of the Ravager's
+        own = _table(g, "| Level | Air | Earth | Fire | Water |", g_n - 1)
+        for n, sphere in enumerate(game.SPHERE_NAMES, 1):
+            spells = ["%s: %s" % (ORDINAL.get(int(row[0]), row[0] + "th"), row[n])
+                      for row in own if row[n]]
+            out.append(("sphere %d %d" % (g_n, n), {
+                "title": "Sphere of " + sphere, "wield": plain(wield[sphere]),
+                "spells": plain("; ".join(spells))}))
+    plays = next(p for p in _paragraphs(_section(g, "### Psionicist"))
+                 if p.startswith("**How it plays.**"))
+    sentences = re.split(r"(?<=[.!?])\s+(?=[A-Z])", plain(plays[len("**How it plays.**"):]))
+    text = next(t for t in sentences if t.startswith("Every new character"))
+    text = re.sub(r" \(features\)", "", text)
+    rows = _table(g, "| Power | Discipline |")
+    for n, discipline in enumerate(DISCIPLINES, 1):
+        powers = ["%s (%s)" % (re.sub(r" \((attack|defence)\)", "", row[0]), row[2])
+                  for row in rows if row[1] == discipline]
+        out.append(("discipline %d" % n, {"title": discipline.capitalize(), "text": text,
+                                          "powers": plain(", ".join(powers))}))
+    return out
+
+
 def index() -> str:
     lines = ["DSC1"]
-    for key, fields in entries():
+    for key, fields in entries() + spheres_and_disciplines():
         lines.append(key)
-        for field in ("title", "text", "need", "gives", "costs"):
+        for field in ("title", "text", "need", "gives", "costs", "wield", "spells", "powers"):
             if fields.get(field):
                 lines.append("%s %s" % (field, fields[field]))
         lines.append("end")
