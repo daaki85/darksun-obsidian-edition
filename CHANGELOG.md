@@ -72,9 +72,19 @@ Releases, newest first (2.17.1 and older in the archive):
 Both games can follow the clock outdoors and dim rooms and caves at night. An equipped
 torch, lantern or Eternal Coin lights the ground around its carrier.
 
+**Fixed: the game** (branch `claude/kreen-bodies-arena`, the user's find): a dead thri-kreen's body (the mod's own
+picture, since 2.20.1) is cleared when the party leaves an area, as the game clears every other body; the arena's
+lay there from one visit to the next. The game's routine that clears the bodies now takes both (`bodies_cleared`).
+Shattered Lands only: Wake of the Ravager has no thri-kreen body of its own.
+
 **Fixed: the Loader, Wake of the Ravager** (branch `claude/ravager-aranda-short-sword`, the user's choice): Ar'Anda
 starts with Shadowseeker (Shattered Lands' short sword +1 of Detect Invisibility) in place of the Longsword +1 that no
 psionicist may use, readied with its power, as a game is begun or loaded; with the new items, whose picture it has.
+
+**Fixed: the Loader, Wake of the Ravager** (branch `claude/shadowseeker-effect-cap`, issue #577, found by Codex):
+Shadowseeker's power is never written past the game's 192 active effects (both games' own limit, now
+`game.EFFECTS_MAX`, checked against each executable); with the table full, Ar'Anda keeps the Longsword +1 until a
+later load has room.
 
 **Fixed: the Loader** (branch `claude/dice-log-tari-kill`, issue #558, found by Codex): a Tari's 1 on the special
 effect's d10 says its d2 decides, not "it works" before the d2's "no disease"; a kill waiting for its HP line is
