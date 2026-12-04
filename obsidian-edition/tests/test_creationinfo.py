@@ -60,8 +60,8 @@ class CreationInfo(unittest.TestCase):
             e = extra["discipline %d" % n]
             self.assertEqual(e["title"], name.capitalize())
             self.assertIn(e["text"], guide)
-            self.assertTrue(e["about"].startswith("Every character has psionic powers"))
-            self.assertNotIn("PSP", e["text"] + e["about"])  # (a description, not the powers)
+            self.assertNotIn("about", e)  # (no general psionics line: the user's edit, 2026-12-04)
+            self.assertNotIn("PSP", e["text"])  # (a description, not the powers)
 
     def test_races(self):
         races = dict(creationinfo.races())

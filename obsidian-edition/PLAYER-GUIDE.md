@@ -542,7 +542,7 @@ alignment · XP for 2nd level 2,250, for 10th 600,000*
 
 **How it plays.** A warrior of the wastes: expert with the bow and their selected weapon. Rangers
 can wield two weapons with no penalty in light armour. They are able to hide and move silently under
-the open sky to strike from behind, and learn clerical magic later on. Any weapon and any armour.
+the open sky to strike from behind, and learn clerical magic later on. Any non-gladiator weapon and any armour.
 
 **What the mod changes.**
 
@@ -601,7 +601,7 @@ and a good alignment can become a ranger.
 160,000*
 
 **How it plays.** Thieves are able to pick locks, disarm traps and pick pockets; in combat, thieves
-will attempt to remain unnoticed to backstab their enemies. Any weapon; light armour only (leather,
+will attempt to remain unnoticed to backstab their enemies. Any non-gladiator weapon; light armour only (leather,
 hide or silk) and leather shields.
 
 **What the mod changes.**
@@ -627,7 +627,7 @@ go on to 17th (open locks and find/remove traps 99 at 17th, hide in shadows from
 same past it; a backstab
 multiplies the weapon's dice ×5 from 13th (an Assassin's ×6).
 
-**Weapons and armour.** Any weapon, but only one no heavier than a long sword
+**Weapons and armour.** Any non-gladiator weapon, but only one no heavier than a long sword
 backstabs (see [Equipment](#equipment)); light armour only (leather, hide,
 silk), and of shields only leather ones (the game's own rule), with another
 class only if that class allows shields. A thief with a warrior or cleric
@@ -805,7 +805,7 @@ ranger (if good) or thief; never a druid.
 *d8 · WIS, CHA · half-elf, halfling, human, mul, thri-kreen · true neutral · XP
 for 2nd level 2,000, for 10th 125,000*
 
-**How it plays.** A priest of the land and its element: no armour, but any weapon, the cheapest
+**How it plays.** A priest of the land and its element: no armour, but any non-gladiator weapon, the cheapest
 levels in the game, and greater access to the Sphere of the Cosmos. Druids have +2 to saves against
 fire and electricity.
 

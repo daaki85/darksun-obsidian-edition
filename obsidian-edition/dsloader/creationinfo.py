@@ -23,7 +23,7 @@ subject:
     sphere 3              a priest's sphere, in the creation screen's order (1 air, 2 earth,
                           3 fire, 4 water): title, text, wield (what it may wield)
     discipline 1          a psionic discipline (1 psychokinesis, 2 psychometabolism, 3 telepathy):
-                          title, text, about (every character's psionics)
+                          title, text
 """
 
 import os
@@ -200,7 +200,7 @@ def _weapons(wield: str) -> str:
 
 def spheres_and_disciplines(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
     """The priests' spheres (a short description, what each may wield) and the psionic disciplines
-    (a short description, and what every character's psionics are), from PLAYER-GUIDE.md's
+    (a short description), from PLAYER-GUIDE.md's
     Cleric section, its weapons by sphere and its Psionics section."""
     with open(guide or os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
         g = f.read().splitlines()
@@ -212,11 +212,9 @@ def spheres_and_disciplines(guide: Optional[str] = None) -> List[Tuple[str, Dict
         out.append(("sphere %d" % n, {"title": "Sphere of " + sphere, "text": about[sphere],
                                       "wield": _weapons(plain(wield[sphere]))}))
     psionics = _section(g, "## Psionics")
-    every = plain(next(p for p in _paragraphs(psionics) if p.startswith("Every character has psionic powers")))
     fields = _named(psionics, DISCIPLINES)
     for n, discipline in enumerate(DISCIPLINES, 1):
-        out.append(("discipline %d" % n, {"title": discipline.capitalize(), "text": fields[discipline],
-                                          "about": every}))
+        out.append(("discipline %d" % n, {"title": discipline.capitalize(), "text": fields[discipline]}))
     return out
 
 
