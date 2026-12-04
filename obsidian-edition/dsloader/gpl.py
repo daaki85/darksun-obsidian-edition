@@ -10,7 +10,7 @@ as brackets. A term is:
   8Fh b      a small number (signed byte);  90h w  a word;  91h w  minus a word;  8Bh dd  a dword
   81h-8Eh b  a variable (C1h-CEh with a word), 80h the last result
   8Ch op     the result of running a command;  92h  a string;  B1h  an object's field
-A string is 1 (a name the game fills in), 2 (bytes stored shifted) or 5 (7-bit packed),
+A string is 1 (a name the game fills in), 2 (8-bit, a byte a character: _string) or 5 (7-bit packed),
 ending with code 3.
 
 The decoder was checked against every script: all of them read to the end, and every
@@ -91,10 +91,14 @@ def _string(r: _Reader) -> tuple:
         r.byte()
         return ("str", "<name>")
     if kind == 2:
+        # A byte a character. The game turns each through a routine that shifts it two bits left
+        # (six bits: no script of either game uses the kind); Dark Sun Recompiled takes the shift
+        # out, which makes it a translation's 8-bit text (its tools/build_image.py, GPL_KIND2).
+        # Read as that: the bytes as they are, to the 03h that ends it.
         r.byte()
         out = []
         while len(out) < 0x12B:
-            c = (r.byte() << 2) & 0xFF
+            c = r.byte()
             if c == 3:
                 break
             out.append(c)

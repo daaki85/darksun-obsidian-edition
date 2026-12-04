@@ -46,6 +46,17 @@ jobs:
           cp index.html patch-notes.html _site/
           cp -r obsidian-edition/manual obsidian-edition/docs _site/obsidian-edition/
           touch _site/.nojekyll
+      - name: The manual's pages at the site's top too, for links made before they had their own folder
+        # (2.20.1's and earlier patch notes, on their release pages and in their zips, link
+        # daaki85.github.io/darksun-obsidian-edition/features.html#...: each such address now opens the
+        # page in obsidian-edition/manual/, its #part kept; the links written since go there directly,
+        # held to the site's layout by tests/test_doclinks.py)
+        run: |
+          for page in obsidian-edition/manual/*.html; do
+            name=$(basename "$page")
+            [ -e "_site/$name" ] && continue
+            printf '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Obsidian Edition manual</title>\n<script>location.replace("obsidian-edition/manual/%s" + location.hash)</script>\n<meta http-equiv="refresh" content="0; url=obsidian-edition/manual/%s"></head>\n<body><a href="obsidian-edition/manual/%s">Open this page of the manual</a></body></html>\n' "$name" "$name" "$name" > "_site/$name"
+          done
       - name: Links to GitHub follow the branch published
         # (the committed pages link the release's tag, blob/vX, so a zip's links match its version, and the
         # patch notes' page blob/main: online, a page or anchor added since the release would miss)

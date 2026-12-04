@@ -2,6 +2,8 @@
 
 The pass recovers **1,072 bytes** in Shattered Lands and **848 bytes** in Wake of the Ravager. Both helpers meet the requested segment targets. The lighting work and this pass are held for Daaki’s approval.
 
+After the world-light trial incorporated the December 3 release branch, the final builds had 2,128 bytes (SL) and 2,624 bytes (Ravager) beyond their segment reserves. The measurements below describe the earlier memory pass. [Final helper layout](../obsidian-edition/DEVELOPMENT-INTERNALS.md#dsclogs-segment)
+
 ## NASM maps
 
 Built both helpers with `[map all FILE]` at each revision. Segment, HMA and PSP figures are bytes. Upper-memory figures are 16-byte paragraphs and use each helper’s DOSBox 0.74 allocation limits.

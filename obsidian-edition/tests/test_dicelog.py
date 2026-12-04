@@ -10,7 +10,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import tracker as tracker_module
-from dsloader import combatlog, dicelog, game, itemgate, names
+from dsloader import combatlog, dicelog, game, gamepatch, itemgate, names
 from dsloader.dicelog import AcDetail, DiceLog, Entry, KIND_AC, KIND_ROLL, KIND_SAVE
 from dsloader.textlog import KIND_MESSAGE, KIND_PORTRAIT, KIND_TEXT, TextBuffer
 from dsloader.tracker import PartyTracker
@@ -1476,6 +1476,15 @@ class SaveTests(unittest.TestCase):
         set_effects(log, [(0x29, 0, game.MIRROR_EFFECT)])
         self.assertEqual(log.describe(trapped), [head + "40, 75 or less strikes an image -> an image is "
                                                  "struck instead, the spell lost"])
+        # Reflected Image's images take a foe's spell on 50 or less, with the new spells on; turned off,
+        # the helpers' 75 like any other (#547)
+        set_effects(log, [(0x29, 0, game.MIRROR_EFFECT, game.REFLECT_SPELL)])
+        set_rules(self, log, game.RULE_NEW_SPELLS)
+        self.assertEqual(log.describe(spell(60, 0)), [head + "60, 50 or less strikes an image -> the spell gets through"])
+        set_rules(self, log, 0)
+        self.assertEqual(log.describe(spell(60, 0)), [head + "60, 75 or less strikes an image -> an image is "
+                                                      "struck instead, the spell lost"])
+        set_effects(log, [(0x29, 0, game.MIRROR_EFFECT)])
         # (and none for the game's sight of an image vanishing, cast by the creature on itself)
         vanish = entry(raw_for(40, 100), dicelog.DICE_SITE, words(0, 0, 1, 100),
                        words(0, 0, 0x29, 0x29, 0, 0, 0, 0, 0xBF), parent_code=dicelog.IMAGE_SPELL_RETURN)
@@ -2222,6 +2231,32 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 1, works on a 1 "
                                            "-> it works"])
 
+    def test_special_effect_roll_patched_game(self):
+        # (the Loader's copy has DSCLOG's TARI_BITE in place of the "cmp ax,1": the roll is still the
+        # special effect's, not "Dice: 1d10" put down to the next spell's save, "Acid: 1d10", 2.20.3)
+        log = make_game()
+        e = entry(raw_for(9, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0),
+                  parent_code=dicelog.SPECIAL_EFFECT_RETURNS[1] + bytes(4))
+        self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 9, works on a 1 "
+                                           "-> no effect"])
+
+    def test_special_effect_tari_waits_for_its_d2(self):
+        # (a Tari's 1 on the d10 in the patched game: TARI_BITE's d2 decides, its own line after; issue #558)
+        log = make_game()
+        struct.pack_into("<H", log.guest.mem, CREATURES + 0 * game.CREATURE_SIZE + dicelog.CREATURE_KIND, dicelog.TARI_KIND)
+        tail = dicelog.SPECIAL_EFFECT_RETURNS[1] + bytes(4)
+        e = entry(raw_for(1, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0), parent_code=tail)
+        self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 1, works on a 1 "
+                                           "-> a d2 next decides (TARI_BITE: the manual's 1 in 20)"])
+        e = entry(raw_for(1, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0),
+                  parent_code=dicelog.SPECIAL_EFFECT_RETURN)  # (the game's own: no d2)
+        self.assertEqual(log.describe(e)[0][-8:], "it works")
+
+    def test_special_effect_return_is_the_patch(self):
+        # (the patched form follows gamepatch's own tari_bite patch)
+        patch = next(p for p in gamepatch.PATCHES if p.name == "tari_bite")
+        self.assertTrue(dicelog.SPECIAL_EFFECT_RETURNS[1].startswith(bytes.fromhex("83c404") + patch.replacement))
+
     def test_ac_breakdown(self):
         log = make_game()
         # AC 4 = armour AC 7 (base 10, armour -3) + DEX -2 + spells -1
@@ -2238,6 +2273,42 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<I", m, SHEETS, 125)  # Dag's XP
         self.assertEqual(tracker.check(2.2), [])  # waits for the others' XP
         self.assertEqual(tracker.check(3.0), ["XP: Dag +125 (for Mountain Stalker 500)"])
+
+    def test_a_reused_slot_in_a_new_area_has_its_own_name(self):
+        """A combatant slot the last area's monster had, taken in the next area by someone else (the same
+        creature record): its kill there is said by its own name, not the old monster's (issue #565)."""
+        from unittest import mock
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, 20)
+        self.assertEqual(tracker.check(1.0), [])
+        region = log.game.region()
+        with mock.patch.object(log.game, "region", return_value=(region or 0) + 1), \
+                mock.patch.object(log.game, "creature_name",
+                                  side_effect=lambda i: "Defiler" if i == STALKER else "?"):
+            self.assertEqual(tracker.check(2.0), [])  # (a new area: its people, no deaths)
+            struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, -3)
+            self.assertEqual(tracker.check(3.0), ["Defiler is killed"])
+
+    def test_kill_waits_for_the_hp_line_and_survives_an_area_change(self):
+        """A fall the dice log hasn't yet said in an HP line waits for it (up to tracker.KILL_WAIT), and a
+        new area meanwhile still says the kill, once (issue #558), with its XP value as it fell, not that
+        of the next area's monster on its sheet (issue #562)."""
+        from unittest import mock
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, 20)
+        self.assertEqual(tracker.check(1.0), [])
+        tracker.said_hp = lambda index: log._hp.get(index)  # (as DiceLog makes it; make_game's has none)
+        log._hp[STALKER] = 20  # (the log's last word on its HP: alive)
+        struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, -3)
+        self.assertEqual(tracker.check(2.0), [])  # (waits)
+        region = log.game.region()
+        struct.pack_into("<I", m, SHEETS + STALKER * game.SHEET_SIZE + game.SHEET_XP_VALUE, 9000)  # (reused)
+        with mock.patch.object(log.game, "region", return_value=(region or 0) + 1):
+            self.assertEqual(tracker.check(2.1), ["Mountain Stalker is killed"])
+            self.assertEqual(tracker.check(4.0), [])
+        self.assertEqual([(k.name, k.xp) for k in tracker.kills], [("Mountain Stalker", 500)])
 
     def test_gear_due(self):
         """DSCLOG's GEAR_DUE (a new member's DONE): the gear pass at once, the members whose items it

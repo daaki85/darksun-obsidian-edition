@@ -348,6 +348,33 @@ class WidenTests(unittest.TestCase):
                              save[ravager.SHEETS_CHUNK])
             self.assertTrue(os.path.exists(os.path.join(d, "CHARSAVE.GFF.48H")))
 
+    def test_an_interrupted_backup_loses_nothing(self):
+        """A disk that fills while a file's backup (.42H, .48H) is written leaves the file AND the
+        older backup as they were; the next try backs the file up whole and converts it (Codex's
+        follow-up audit, 1), widening and narrowing."""
+        from unittest import mock
+        roster = {("CHAR", 32): record_list(0x42), ("CACT", 32): b"\x01\x00"}
+        for size, suffix in ((ravager.SHEET_SIZE, ".42H"), (ravager.GAME_SHEET_SIZE, ".48H")):
+            with tempfile.TemporaryDirectory() as d:
+                path = os.path.join(d, "SAVE01.SAV")
+                if size == ravager.GAME_SHEET_SIZE:
+                    roster = {("CHAR", 32): record_list(0x48), ("CACT", 32): b"\x01\x00"}
+                with open(path, "wb") as f:
+                    f.write(gff_file(roster))
+                with open(path + suffix, "wb") as f:
+                    f.write(b"an older backup, from another point in the game")
+                active, older = open(path, "rb").read(), open(path + suffix, "rb").read()
+                with mock.patch("os.fsync", side_effect=OSError(28, "No space left on device")):
+                    with self.assertRaises(OSError):
+                        ravager.widen_files(d, size)
+                self.assertEqual(open(path, "rb").read(), active)
+                self.assertEqual(open(path + suffix, "rb").read(), older)
+                self.assertFalse([n for n in os.listdir(d) if n.endswith(".tmp")])
+                self.assertEqual(ravager.widen_files(d, size), ["SAVE01.SAV"])
+                self.assertEqual(open(path + suffix, "rb").read(), active)
+                wide = gff.read_gff(open(path, "rb").read())
+                self.assertEqual({len(x.data) for x in dataitems.records(wide[("CHAR", 32)])[0] if x.kind == 3}, {size})
+
     @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
     def test_the_games_files(self):
         """The install's roster (19 sheets) and its saves, widened in a copy and narrowed back: the same

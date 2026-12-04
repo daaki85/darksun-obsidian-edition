@@ -17,11 +17,13 @@ with the map's view open (its flag, DS:1F82h, set) the spare memory, DOS's after
 heap's free blocks, below LOW_SPARE is a line in the dice log to save and restart soon (a new
 start has it all back); once more only after it has been above RECOVERED_SPARE again. Enough in
 all but none of it in one piece the map's size (the largest free piece, the heap's or DOS's,
-under MAP_BLOCK + MAP_MARGIN: the view can open again only in the place it gives back as it
-closes, if nothing takes that meanwhile) is a line of its own, as often (again once it has been
-MAP_MARGIN more). And if the
+under MAP_BLOCK: the view can open again only in the place it gives back as it closes, if nothing
+takes that meanwhile) is a line of its own, as often (again once a piece has been MAP_MARGIN more).
+Up to 2.20.3 it was said under MAP_BLOCK + MAP_MARGIN, so a new game on Dark Sun Recompiled, its
+spare memory one piece of 60,432 bytes (room for a second view), was told to restart at once. And if the
 overlay buffer isn't in upper memory (DSCLOG's header +368, OVR_GIVEN, 0), a line says so: no
-room there for it, the game about 33 KB the poorer; and likewise if the see-through tables
+room there for it, the game about 33 KB the poorer (not on Dark Sun Recompiled, whose game takes
+no buffer: NO_BUFFER); and likewise if the see-through tables
 aren't (+1826, GHOST_SEG, 0: a DOSBox whose upper memory UMBPLUS.COM couldn't move). And once if DSCLOG found A20 off (its header's
 A20_LOST: its buffers above 1 MB out of reach till it turned it on again), again if it then
 couldn't."""
@@ -29,6 +31,7 @@ couldn't."""
 import struct
 from typing import List, NamedTuple, Optional
 
+from .guestmem import RECOMPILED_ADDR, RECOMPILED_MARK
 from .ghost import TSR_GHOST_SEG  # (DSCLOG's header: the see-through tables' block, 0 if no room)
 
 HEAP_VARS = 0x0FE7  # first, last, rover (words, in the load segment)
@@ -41,7 +44,7 @@ TSR_A20_LOST = 1876  # ... times A20 was found off (A20_CHECK), 8000h added if i
 A20_STUCK = 0x8000
 UMB_PLAIN = 0xF000 - 0xD00A  # paragraphs DOSBox's upper memory has from DSCLOG's MCB on, unmoved
 LOW_SPARE, RECOVERED_SPARE = 24 * 1024, 32 * 1024  # bytes spare with the map open
-MAP_MARGIN = 4 * 1024  # (the largest free piece under MAP_BLOCK + this: SPLIT_LINE's)
+MAP_MARGIN = 4 * 1024  # (SPLIT_LINE's again once the largest free piece has been MAP_BLOCK + this)
 
 
 class Memory(NamedTuple):
@@ -121,6 +124,8 @@ class Watch:
                 self.overlay, = struct.unpack("<H", read(hdr + TSR_OVR_GIVEN, 2))
             except (OSError, struct.error):
                 self.overlay = None
+            if self.overlay == 0 and _recompiled(read):
+                self.overlay = NO_BUFFER
             if self.overlay == 0:
                 out.append(OVERLAY_LOW_LINE)
             try:
@@ -148,21 +153,36 @@ class Watch:
         elif spare >= RECOVERED_SPARE and open_now:
             self._warned = False
         largest = max(m.largest, m.dos_largest)
-        if open_now and spare >= LOW_SPARE and largest < MAP_BLOCK + MAP_MARGIN and not self._split_warned:
+        if open_now and spare >= LOW_SPARE and largest < MAP_BLOCK and not self._split_warned:
             self._split_warned = True
             out.append(split_line(largest, spare))
-        elif open_now and largest >= MAP_BLOCK + 2 * MAP_MARGIN:
+        elif open_now and largest >= MAP_BLOCK + MAP_MARGIN:
             self._split_warned = False
         return out
 
     def lines(self) -> list:
         if self.last is None:
             return []
-        where = {None: "not known", 0: "in the 640 KB (no room in upper memory)"}.get(
+        where = {None: "not known", 0: "in the 640 KB (no room in upper memory)",
+                 NO_BUFFER: "none (Dark Sun Recompiled: every overlay already in place)"}.get(
             self.overlay, f"in upper memory ({self.overlay:04X}h)" if self.overlay else "")
         return ["The game's memory (the map's view needs a block of 60,000 bytes each time it opens):",
                 "  last read: " + describe(self.last), "  lowest this session: " + describe(self.lowest),
                 "  the overlay buffer (32,992 bytes): " + where]
+
+
+# Dark Sun Recompiled has every overlay module in place from the start, and answers the overlay
+# manager's init (which asks for the buffer, through PROBE_OVR_BUF) in a few lines of its own: the
+# game takes no buffer there, so OVR_GIVEN stays 0 and that is no lack of room (2026-12-01, the
+# user's first start with the Loader's window on it).
+NO_BUFFER = -1
+
+
+def _recompiled(read) -> bool:
+    try:
+        return read(RECOMPILED_ADDR, len(RECOMPILED_MARK)) == RECOMPILED_MARK
+    except OSError:
+        return False
 
 
 OVERLAY_LOW_LINE = ("Memory: upper memory had no room for the game's overlay buffer, so it is in the game's own "
