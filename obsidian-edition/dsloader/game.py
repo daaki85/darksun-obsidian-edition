@@ -2488,7 +2488,7 @@ class GameData:
             out.append(SaveNow(base, min(20, max(2, base - sum(n for n, _ in parts))), parts))
         return out
 
-    def weapon_hits(self, creature: int, unarmed: bool = False) -> List[WeaponHit]:
+    def weapon_hits(self, creature: int, unarmed: bool = False, *, include_natural: bool = False) -> List[WeaponHit]:
         """THAC0 with each weapon the creature has ready (right hand, left hand, missile), as the
         game's attack works it out before the target is known (not from behind or backstabbing,
         nor the target's Blur); unarmed (item -1) when it has none, and with UNARMED when it has
@@ -2592,7 +2592,7 @@ class GameData:
             out.append(WeaponHit(index, slot, self.item_label(item, typ), base - sum(n for _, n in parts), parts,
                                  skill, halves, struct.unpack_from("<H", item, ITEM_TYPE)[0],
                                  struct.unpack_from("<H", typ, 4)[0], typ[0x0A], places[index]))
-        if not out or unarmed and all(h.slot == MISSILE_SLOT for h in out):
+        if include_natural or not out or unarmed and all(h.slot == MISSILE_SLOT for h in out):
             parts = [("STR", table(STR_TO_HIT, strength))] + common
             if self.rules & RULE_NEW_SPELLS and CLAW_EFFECT in ids:
                 parts.append((EFFECT_NAMES[CLAW_EFFECT], 1))  # (DSCLOG's NS_FIST)

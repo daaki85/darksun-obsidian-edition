@@ -38,15 +38,23 @@ def publish(log):
         return
     path = os.path.join(_session.name, "party")
     records = []
+    natural = []
     for member in range(game.PARTY_SIZE):
         sheet = log.game.sheet(member)
         classes = sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]
         names = " / ".join(game.CLASS_NAMES[c] for c in classes if c in game.CLASS_NAMES)
         kit = log.game.kit(member) if names else ""
         score = log.read_languages(member) if game.THIEF in classes else 255
+        score_unarmed = -128
+        if names:
+            attacks = log.game.weapon_hits(member, include_natural=True)
+            if attacks and attacks[-1].item == -1:
+                if -128 < attacks[-1].thac0 <= 127:
+                    score_unarmed = attacks[-1].thac0
+        natural.append(score_unarmed)
         records.append(struct.pack("<72sB64s384s", sheet, score, names.encode("cp437"),
                                    (kit or "").encode("cp437", "replace")))
-    data = b"DSS1" + b"".join(records)
+    data = b"DSS1" + b"".join(records) + struct.pack("<4b", *natural)
     if data != _last:
         try:
             with open(path + ".new", "wb") as stream:
