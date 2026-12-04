@@ -13,7 +13,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import dataitems, game, gff, ravager, ravgear, ravitems, ravscripts, ravspells  # noqa: E402
+from dsloader import dataitems, defaultparty, game, gff, ravager, ravgear, ravitems, ravscripts, ravspells  # noqa: E402
 
 try:
     from unicorn import Uc, UC_ARCH_X86, UC_MODE_16
@@ -59,8 +59,8 @@ def pack_chain(rdff):
 class TableTests(unittest.TestCase):
     def test_counts(self):
         magic = [k for k, g in ravgear.GEAR.items() if g.plus]
-        self.assertEqual(len(magic), 21)  # (14 weapons, the shops' Bracers of Defense AC 8, the Ring and Cloak of
-        # Protection, the Robe +3, the greater Chitinward)
+        self.assertEqual(len(magic), 22)  # (14 weapons, the shops' Bracers of Defense AC 8, the Ring and Cloak of
+        # Protection, the Robe +3, the greater Chitinward, and Ar'Anda's Shadowseeker)
         self.assertEqual(len(ravgear.GEAR) - len(magic), 18)
 
     def test_greater_chitinward(self):
@@ -135,7 +135,8 @@ class TableTests(unittest.TestCase):
     def test_every_item_placed(self):
         used = {k for keys in ravgear.WHERE.values() for k in keys}
         used |= {k for rules in ravgear.REPLACED.values() for _, _, k in rules}
-        self.assertEqual(used, set(ravgear.GEAR) | set(ravgear.OWN))
+        self.assertEqual(used | set(ravgear.GIVEN), set(ravgear.GEAR) | set(ravgear.OWN))
+        self.assertFalse(used & set(ravgear.GIVEN))  # (Shadowseeker: Ar'Anda's alone, placed nowhere)
 
     def test_own_items_placed_once(self):
         """The sequel's own items no one gave (the user's, 2026-11-29) each in one place; the transfer-only
@@ -226,6 +227,8 @@ class TableTests(unittest.TestCase):
                 self.assertEqual(g.value, 40000 + 20000, key)  # (the Veiled Robe's and 20,000 for the plus more)
             elif key in (ravgear.RING_OF_PROTECTION, ravgear.CLOAK_OF_PROTECTION):
                 self.assertEqual(g.value, ravgear.PROTECTION_PLUS * g.plus, key)
+            elif key == ravgear.SHADOWSEEKER:
+                self.assertEqual(g.value, 22000, key)  # (Shattered Lands' price: arms.SWORD_VALUE)
             elif g.plus and "sling" not in key and "cahulaks +1" != key and key != ravgear.BRACERS_AC8 \
                     and key not in ravgear.GREATER_CHITINWARD:  # (weapons: the armour's its own, test_greater_chitinward)
                 self.assertEqual(g.value, ravgear.MELEE_PLUS * g.plus, key)
@@ -374,6 +377,12 @@ class FilesTests(unittest.TestCase):
         for obj, keys in ravgear.placed().items():
             chain = pack_chain(out[("RDFF", obj)])
             self.assertEqual(chain[-len(keys):], [ravgear.picture_object(k) for k in keys], obj)
+        # (Ar'Anda's Shadowseeker: the record defaultparty gives her, and its picture the transfer's object for SL's)
+        with open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb") as f:
+            text = gff.read_gff(f.read())[("TEXT", 1000)]
+        self.assertEqual(ravgear.item_record(ravgear.SHADOWSEEKER, objects, text), defaultparty.RAV_BLADE)
+        self.assertEqual(ravgear.picture_object(ravgear.SHADOWSEEKER), ravitems.own_object(ravgear.SL_SHADOWSEEKER))
+        self.assertEqual(-struct.unpack_from("<h", defaultparty.RAV_BLADE)[0], ravgear.picture_object(ravgear.SHADOWSEEKER))
         bare = ravgear.from_files(objects, SL, WOTR, books=False)
         self.assertFalse([k for k in bare if k[1] in ravgear.SPELLBOOKS])
 

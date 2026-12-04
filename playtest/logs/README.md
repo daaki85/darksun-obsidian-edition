@@ -466,3 +466,4 @@ schedules and diffs a log made or used.
 | [2026-11-30](2026-11-30-night-tint.md) | Day and night on the map (#497), SL, then Wake of the Ravager: midnight in the pens blue with flames, glints, the menu button, the pointer and the menu box untouched, walking and scrolling clean; `nightprobe.py`, and `hostbase.py` for a game whose BIOS date is gone |
 | [2026-12-02](2026-12-02-carried-lights.md) | Both light purchases, both Eternal Coin treasures and torch burnout in both games, plus Ravager’s Effects and cleric sphere text |
 | [2026-12-02](2026-12-02-light-slot.md) | Inventory lantern square in both games, original and enlarged captures. |
+| [2026-12-04](2026-12-04-ravager-aranda-shadowseeker.md) | Ar'Anda's Longsword +1 (refused to a psionicist) made Shadowseeker in the sequel on load, its Detect Invisible put on as the game puts a readied power on; a load doesn't put a readied item's power on |

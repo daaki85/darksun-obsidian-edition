@@ -75,7 +75,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/dags-dagger.png) | Metal | Dag's Dagger | +3, CHA +1 | Dagolar |
 | ![](docs/items/galefang.png) | Metal | ***Galefang*** | a metal dagger +2 an **air cleric** can wield | carried by the **Rogue Shaman**, with his Shaman Followers |
 | ![](docs/items/greenbright.png) | Metal | ***Greenbright*** | a metal short sword +2 | carried by **Arant**, who holds the captured gladiators |
-| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | a short sword +1 (1d6+1): whoever wields it, in either hand, sees the invisible | wielded by **Kurzak**, the pens' guard leader; a thief can lift it (200 XP, once a game) |
+| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | a short sword +1 (1d6+1): whoever wields it, in either hand, sees the invisible | wielded by **Kurzak**, the pens' guard leader; a thief can lift it (200 XP, once a game); in Wake of the Ravager, **Ar'Anda**'s from the start, in place of the Longsword +1 no psionicist may use ([the sequel's own party](RAVAGER.md#the-sequels-own-party)) |
 | ![](docs/items/soulcrusher.png) | Metal | Soulcrusher | +1 | Kel |
 | ![](docs/items/axe-plus1.png) | Metal | Axe +1 | +1 | hidden in a sewer hole in the Tari's warrens; or made at Teaquetzl's forge from the Meteor Metal and the Metal Rod |
 | ![](docs/items/great-axe-plus3.png) | Metal | Great Axe +3 | +3 (the game gave its type no material: metal with the Loader) | the Army Commander |
@@ -642,6 +642,7 @@ the data says who but not where; their places here are where the sequel's story 
 | ![](docs/items/wotr-beast-club.png) | Wooden | Beast Club | +2, Charm Mammal on what it hits (12 charges in its data, which the sequel spent a hit) | carried by **Ptar** in Humbleton forest |
 | ![](docs/items/wotr-crystal-sword.png) | Obsidian | Crystal Sword | +3, Cause Blindness | the volcano's temple *(story)* |
 | ![](docs/items/wotr-promere-hammer.png) | Metal | Promere Hammer | +3, Strength of One | the Underdark *(story)* |
+| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | +1, Detect Invisibility on its wielder while it is readied | **Ar'Anda**'s from the start, in a game begun without a party from Shattered Lands, in place of her Longsword +1 (the mod: [the sequel's own party](RAVAGER.md#the-sequels-own-party)) |
 | ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter | +4; cursed: its wielder's AC 4 worse while it is in a hand (no worse than 10), as the clue book has it (the mod) | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
 | ***[Short Sword +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** to ***+3***, ***Pick +1*** to ***+3***, ***Great Axe +1*** and ***+2***, ***Cahulaks +1*** and ***+2***, ***Polearm +1*** and ***+2*** | | | +1 to +3 | the mod's: [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) has each one's place |
 
@@ -678,7 +679,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 | Long sword | Bloodletter +4 (counts as one), Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2, Metal Longsword +1, ***Agafari Sage*** +1 |
 | Club | Toothed Club +2, Beast Club +2 |
 | Dagger | ***Sandstrider*** +3, Stone Dagger +2, Metal Dagger +2, Stone Dagger +1, Metal Dagger +1 |
-| Short sword | ***Short Sword +3***, ***Short Sword +2***, ***Short Sword +1*** |
+| Short sword | ***Short Sword +3***, ***Short Sword +2***, ***Shadowseeker*** +1, ***Short Sword +1*** |
 | Mace | Promere Hammer +3 and Jasmine +3 (count as maces), Bone Mace +2, Bone Mace +1 |
 | Axe | Metal Axe +2, Metal Axe +1 |
 | Great axe | Obsidian Great Axe +3, ***Great Axe +2***, ***Great Axe +1*** |
