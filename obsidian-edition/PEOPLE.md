@@ -158,7 +158,7 @@ and shield stay, and needs no ammunition; the Tohr-kreen's chatkcha sits there t
 party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
 from the start too).
 
-Their bodies hold the gear listed above, including the elf's unspent Chill Arrows. Only a Spellarcher can use those arrows. The Tohr-kreen leaves a body of its own with Shattered Lands' only Chitinward set, which only a thri-kreen can wear.
+Their bodies hold the gear listed above, including the elf's unspent Chill Arrows. Only a Spellarcher can use those arrows. The Tohr-kreen leaves a body of its own with Shattered Lands' only Chitinward set, which only a thri-kreen can wear. Loot the bodies before leaving the arena: like every body in the game, they are gone once the party leaves the area.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
 

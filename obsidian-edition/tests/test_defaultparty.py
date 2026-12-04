@@ -424,6 +424,58 @@ class SequelBladeTests(unittest.TestCase):
         self.assertFalse(dp.rav_blade_power(gd, 0))  # (not twice)
         self.assertEqual(gd.guest.read(count_at, 2), b"\x01\x00")
 
+    def test_full_effect_table(self):
+        """Issue #577: with the game's 192 effects in play, no record is written past the table (the game's limit,
+        game.EFFECTS_MAX); she keeps the Longsword +1 and the next load tries again."""
+        gd = self.game("Ar'Anda", 3, (11, 12, 17), 0x580)
+        table, count_at = dp.rav_effects_at(gd)
+        gd.guest.write(count_at, struct.pack("<h", game.EFFECTS_MAX))
+        sentinel = bytes(range(0xA0, 0xAA))
+        past = table + game.EFFECTS_MAX * dp.EFFECT_SIZE
+        gd.guest.write(past, sentinel)
+        before = gd.item()
+        self.assertEqual(dp.rav_blade_ranges(gd), [])
+        self.assertIsNone(dp.rav_blade_power(gd, 0))
+        self.assertEqual(dp.rav_blades(gd, dp.rav_blades_due(gd)),
+                         ["Ar'Anda keeps the Longsword +1 for now: no room for Shadowseeker's Detect Invisible "
+                          "among the game's effects"])
+        self.assertEqual(gd.guest.read(count_at, 2), struct.pack("<h", game.EFFECTS_MAX))
+        self.assertEqual(gd.guest.read(past, dp.EFFECT_SIZE), sentinel)
+        self.assertEqual(gd.item(), before)
+        self.assertEqual(len(dp.rav_blades_due(gd)), 1)  # (still due: retried at the next load)
+        # (a slot free at the next load: the table's last record hers, the sword made over, the sentinel kept)
+        gd.guest.write(count_at, struct.pack("<h", game.EFFECTS_MAX - 1))
+        self.assertEqual(dp.rav_blade_ranges(gd)[1], (past - dp.EFFECT_SIZE, dp.EFFECT_SIZE))
+        self.assertEqual(len(dp.rav_blades(gd, dp.rav_blades_due(gd))), 1)
+        self.assertEqual(dp.rav_blades_due(gd), [])
+        self.assertEqual(gd.guest.read(count_at, 2), struct.pack("<h", game.EFFECTS_MAX))
+        self.assertEqual(gd.guest.read(past, dp.EFFECT_SIZE), sentinel)
+        self.assertFalse(dp.rav_blade_power(gd, 0))  # (a full table already holding her power: nothing to add)
+        for bad in (-1, game.EFFECTS_MAX + 1):
+            gd.guest.write(count_at, struct.pack("<h", bad))
+            self.assertIsNone(dp.rav_blade_power(gd, 0))
+            self.assertEqual(dp.rav_blade_ranges(gd), [])
+
+    def test_effects_max_both_games(self):
+        """game.EFFECTS_MAX is the effect table's room in both games (the sequel's layout keeps it); with the
+        player's files (DSUN_SL, DSUN_WOTR), each game's own CMP [count],0C0h is where game.py says."""
+        from dsloader import ravlog
+        self.assertEqual(game.EFFECTS_MAX, 192)
+        ravlog.restore_layout()
+        self.assertEqual(game.EFFECTS_MAX, 192)
+        sl_count = game.EFFECT_COUNT
+        ravlog.apply_layout()
+        checks = ((os.environ.get("DSUN_SL"), sl_count, (0x76409, 0x76465)),
+                  (os.environ.get("DSUN_WOTR"), game.EFFECT_COUNT, (0x7F987,)))
+        for folder, count_at, sites in checks:
+            if not folder:
+                continue
+            with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+                exe = f.read()
+            for at in sites:
+                with self.subTest(folder=folder, at=hex(at)):  # (CMP WORD [count],imm16)
+                    self.assertEqual(exe[at:at + 6], b"\x81\x3e" + struct.pack("<HH", count_at, game.EFFECTS_MAX))
+
     def test_left_alone(self):
         """A sword its holder may use (a fighter's), one in the backpack, another long sword, or someone who isn't
         the sequel's own Ar'Anda: kept."""

@@ -34,7 +34,7 @@ it: the map shows her new figure from the next area or load on).
 """
 
 import struct
-from typing import Dict, List, NamedTuple, Set, Tuple
+from typing import Dict, List, NamedTuple, Optional, Set, Tuple
 
 from . import game, kitpages, restrict, ring, specialize, weaponchoice
 from .game import GameData
@@ -454,14 +454,18 @@ def rav_blades_due(gd: GameData) -> List[Tuple[int, int, bytes]]:
 
 
 def rav_blades(gd: GameData, due: List[Tuple[int, int, bytes]]) -> List[str]:
-    """DUE's (rav_blades_due's) Longswords made Shadowseeker (RAV_BLADE), in the same hand. Lines for the log."""
+    """DUE's (rav_blades_due's) Longswords made Shadowseeker (RAV_BLADE), in the same hand, each with its power
+    (rav_blade_power); one whose power has no room is left for the next load. Lines for the log."""
     from . import ravfirstweapon
     items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
     out = []
     for member, index, item in due:
+        if rav_blade_power(gd, member) is None:  # (the sword kept until its power fits: the next load tries again)
+            out.append(f"{gd.creature_name(member)} keeps the Longsword +1 for now: no room for Shadowseeker's "
+                       "Detect Invisible among the game's effects")
+            continue
         blade = ravfirstweapon.Weapon(struct.unpack_from("<H", RAV_BLADE, game.ITEM_TYPE)[0], RAV_BLADE)
         gd.guest.write(items + index * game.ITEM_SIZE, ravfirstweapon.made_over(item, blade))
-        rav_blade_power(gd, member)
         out.append(f"{gd.creature_name(member)} has Shadowseeker in place of the Longsword +1: "
                    "a psionicist may not use a long sword")
     return out
@@ -473,24 +477,31 @@ def rav_effects_at(gd: GameData) -> Tuple[int, int]:
 
 
 def rav_blade_ranges(gd: GameData) -> List[Tuple[int, int]]:
-    """The bytes rav_blade_power writes: the effects' count and the record after the last."""
+    """The bytes rav_blade_power writes: the effects' count and the record after the last (none when the table
+    is full: game.EFFECTS_MAX)."""
     table, count_at = rav_effects_at(gd)
     count = struct.unpack("<h", gd.guest.read(count_at, 2))[0]
-    return [(count_at, 2), (table + max(count, 0) * EFFECT_SIZE, EFFECT_SIZE)]
+    if not 0 <= count < game.EFFECTS_MAX:
+        return []
+    return [(count_at, 2), (table + count * EFFECT_SIZE, EFFECT_SIZE)]
 
 
-def rav_blade_power(gd: GameData, member: int) -> bool:
+def rav_blade_power(gd: GameData, member: int) -> Optional[bool]:
     """Shadowseeker's Detect Invisible put on MEMBER as the game puts it on as it is readied (RAV_BLADE_EFFECT's
-    record after the last), unless the member has it from the sword already. Whether it was put on."""
+    record after the last), unless the member has it from the sword already. True if it was put on, False if
+    the member had it, None if it can't be: the count is out of the game's range or the table is full (the game
+    adds an effect only below game.EFFECTS_MAX; past the table is other data: issue #577)."""
     table, count_at = rav_effects_at(gd)
     count = struct.unpack("<h", gd.guest.read(count_at, 2))[0]
-    if not 0 <= count < 400:
-        return False
+    if not 0 <= count <= game.EFFECTS_MAX:
+        return None
     data = gd.guest.read(table, count * EFFECT_SIZE)
     for i in range(count):
         owner, _, spell = struct.unpack_from("<hhh", data, i * EFFECT_SIZE)
         if owner == member and spell == RAV_BLADE_SPELL and data[i * EFFECT_SIZE + 6] == RAV_BLADE_EFFECT:
             return False
+    if count == game.EFFECTS_MAX:
+        return None
     gd.guest.write(table + count * EFFECT_SIZE, struct.pack("<hhhBBBB", member, member, RAV_BLADE_SPELL,
                                                             RAV_BLADE_EFFECT, 0, RAV_POWER_CHARGES, 0))
     gd.guest.write(count_at, struct.pack("<h", count + 1))
