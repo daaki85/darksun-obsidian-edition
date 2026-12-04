@@ -209,6 +209,41 @@ class PoisonArrowTests(unittest.TestCase):
             self.assertEqual(struct.unpack("<h", self.mu.mem_read(SS * 16 + FRAME + 0x0A, 2))[0], want)
         self.assertEqual(self.word("fine_hits"), 1)
 
+    def test_elf_hit(self):
+        """ELF_HIT (OFF_HAND, after FINE_HIT): an elf's THAC0 1 better with a bow, a long sword, a short sword
+        or Bloodletter, every one of the sequel's item types as game.elf_weapon has it (ravlog's layout), whatever
+        the rules; no other race, no weapon (item 9999) or a sheet past the 17 nothing; all registers kept."""
+        self.rules(0)
+        elf = self.member(2, ((9, 17), game.ELF_RACE, 0))
+        self.member(3, ((9, 17), 1, 0))
+        self.item(1)
+
+        def thac0(sheet: int, item: int, typ: int) -> int:
+            self.mu.mem_write(SS * 16 + FRAME + 0x0A, struct.pack("<hhhH", 14, 0, 0, sheet))
+            self.mu.mem_write(SS * 16 + FRAME + 0x12, struct.pack("<HH", item, typ))
+            self.mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+            regs = dict(cs=TSR, ds=GDS, ss=SS, esp=0x7FC, ebp=FRAME, eflags=0x2, eax=0x1111, ebx=0x2222,
+                        esi=0x5555, es=0x6666)
+            for reg, value in regs.items():
+                self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+            self.mu.emu_start(TSR * 16 + self.sym["elf_hit"], TSR * 16 + 0xFFF0)
+            self.assertEqual([self.mu.reg_read(getattr(r, "UC_X86_REG_" + x.upper())) for x in ("ax", "bx", "si", "es")],
+                             [0x1111, 0x2222, 0x5555, 0x6666])
+            return struct.unpack("<h", self.mu.mem_read(SS * 16 + FRAME + 0x0A, 2))[0]
+        given = []
+        for typ in range(160):
+            with self.subTest(item_type=typ):
+                self.assertEqual(thac0(2, 1, typ), 14 - game.elf_weapon(elf, typ))
+                self.assertEqual(thac0(3, 1, typ), 14)
+                if game.elf_weapon(elf, typ):
+                    given.append(typ)
+                    self.assertEqual(thac0(2, 9999, typ), 14)
+                    self.assertEqual(thac0(17, 1, typ), 14)
+        self.assertIn(13, given)  # (Bloodletter)
+        self.assertIn(18, given)  # (the sequel's bow)
+        self.assertNotIn(87, given)  # (the Rainbow, a spell's bow)
+        self.assertNotIn(6, given)  # (arrows)
+
     def test_site_table(self):
         """Sites 214 and 215 are POISON_HIT and ARROW_PLUS in SITE_TABLE and in ravager.PATCHES."""
         table = self.sym["site_table"]

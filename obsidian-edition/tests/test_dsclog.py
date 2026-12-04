@@ -1772,6 +1772,30 @@ class SpecializeTests(unittest.TestCase):
                 self.assertEqual(self.attack(2, self.BOW, missile=True, rules=rules)[1:3], want)
         self.mu.mem_write(SS * 16 + BP + 0x12, struct.pack("<H", 0x270F))
 
+    def test_elf_weapons(self):
+        """ELF_HIT (PROBE_ATTACKS): an elf 1 better to hit with a bow, a long sword or a short sword, every item
+        type as game.elf_weapon has it, whatever the rules; another race nothing, and an elf with no weapon (the
+        item [BP+12h] 270Fh) nothing."""
+        from dsloader import specialize
+        self.mu.mem_write(SS * 16 + BP + 0x12, struct.pack("<H", 3))
+        elf = bytes(0x18) + bytes((game.ELF_RACE,))
+        try:
+            for typ in range(max(specialize.KIND_OF_TYPE) + 2):
+                missile = specialize.kind_of(typ) == specialize.KINDS.index("bow")
+                with self.subTest(item_type=typ):
+                    want = 15 - game.elf_weapon(elf, typ)
+                    self.assertEqual(self.attack(2, typ, rules=0, race=game.ELF_RACE, missile=missile)[1], want)
+            self.assertEqual(sum(game.elf_weapon(elf, t) for t in specialize.KIND_OF_TYPE), 15)
+            for race in range(1, 9):
+                with self.subTest(race=race):
+                    want = 14 if race == game.ELF_RACE else 15
+                    self.assertEqual(self.attack(3, self.LONG_SWORD, rules=game.RULE_KITS, race=race)[1], want)
+                    self.assertEqual(self.attack(2, 1, missile=True, race=race)[1], want)  # (the bow)
+            self.mu.mem_write(SS * 16 + BP + 0x12, struct.pack("<H", 0x270F))
+            self.assertEqual(self.attack(3, self.LONG_SWORD, race=game.ELF_RACE)[1], 15)
+        finally:
+            self.mu.mem_write(SS * 16 + BP + 0x12, struct.pack("<H", 0x270F))
+
     def test_kit_shot(self):
         """PROBE_ATTACKS marks a party member's shot or throw in the header's +360 (KIT_SHOT: bit N
         for member N, set for a missile, cleared for melee) for PROBE_POISON; a monster's nothing."""
