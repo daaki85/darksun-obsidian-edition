@@ -129,8 +129,12 @@ DISCIPLINES = ("psychokinesis", "psychometabolism", "telepathy")  # the creation
 
 
 def _table(lines: List[str], header: str, which: int = 0) -> List[List[str]]:
-    """The rows (their cells) of the WHICHth table whose header row starts HEADER."""
-    start = [i for i, line in enumerate(lines) if line.startswith(header)][which]
+    """The rows (their cells) of the WHICHth table whose header row starts HEADER; ValueError if the
+    manual has no such table (write() then leaves the panel out)."""
+    starts = [i for i, line in enumerate(lines) if line.startswith(header)]
+    if len(starts) <= which:
+        raise ValueError("no table %d headed %r in the manual" % (which + 1, header))
+    start = starts[which]
     out = []
     for line in lines[start + 2:]:
         if not line.startswith("|"):
@@ -187,5 +191,5 @@ def write(path: str) -> bool:
             f.write(index())
         os.replace(path + ".new", path)
         return True
-    except (OSError, ValueError, KeyError, StopIteration):
+    except (OSError, ValueError, KeyError, IndexError, StopIteration):
         return False

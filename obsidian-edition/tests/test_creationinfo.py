@@ -5,6 +5,7 @@ import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from dsloader import creationinfo, game, kitpages, widesheet  # noqa: E402
@@ -82,6 +83,29 @@ class CreationInfo(unittest.TestCase):
             self.assertNotIn("DS_WIDE_CREATION", widesheet.environment({"DS_WIDE": "0"}))
         finally:
             widesheet.environment({"DS_WIDE": "0"})
+
+    def test_missing_table_leaves_it_out(self):
+        """A manual without one of the tables (here the sequel's spell list) gives no index, and the
+        launch still goes ahead with the stock board."""
+        with open(os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+            lines = f.read().splitlines()
+        heading = "| Level | Air | Earth | Fire | Water |"
+        last = max(i for i, line in enumerate(lines) if line.startswith(heading))
+        lines[last] = "| Cut |"
+        with tempfile.TemporaryDirectory() as d:
+            guide = os.path.join(d, "PLAYER-GUIDE.md")
+            with open(guide, "w", encoding="utf-8") as f:
+                f.write("\n".join(lines))
+            with self.assertRaises(ValueError):
+                creationinfo.spheres_and_disciplines(guide)
+            real = creationinfo.spheres_and_disciplines
+            with mock.patch.object(creationinfo, "spheres_and_disciplines", lambda: real(guide)):
+                self.assertFalse(creationinfo.write(os.path.join(d, "creation")))
+                env = widesheet.environment({})
+                try:
+                    self.assertNotIn("DS_WIDE_CREATION", env)
+                finally:
+                    widesheet.environment({"DS_WIDE": "0"})
 
     def test_write_failure_leaves_it_out(self):
         with tempfile.TemporaryDirectory() as d:
