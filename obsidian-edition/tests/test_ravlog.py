@@ -630,6 +630,25 @@ class PassTests(unittest.TestCase):
         self.assertEqual([data.spell_level(s) for s in (0, 11, 12, 27, 105, 111, 115, 126, 127, 0xEB)],
                          [1, 1, 2, 3, 9, 10, 1, 1, 2, 0])
 
+    def test_new_spells_level_and_defiler_scrolls(self):
+        """The mod's six new wizard spells (320-325, past the sequel's table) have their own levels, so the
+        production reader puts them in a defiler's scroll pool with New spells on, and only then (issue #566:
+        it read 0 for every spell past 234, and none of the six could drop)."""
+        g = FakeGuest()
+        ds = 0x4982
+        g.mem[ds * 16 + ravlog.SPELL_STARTS:ds * 16 + ravlog.SPELL_STARTS + 22] = bytes(
+            [0, 12, 25, 39, 56, 68, 81, 92, 102, 111, 115, 115, 127, 143, 165, 189, 208, 216, 231, 232, 233, 235])
+        data = ravlog.RavGameData(g, ds)
+        self.assertEqual({s: data.spell_level(s) for s in ravspells.SPELLS}, ravspells.LEVELS)
+        self.assertEqual(data.spell_level(326), 0)  # (Whirlwind's number past them: no wizard spell)
+        ravlog.apply_layout()
+        try:
+            on, off = defilerscrolls.spells(data.spell_level, True), defilerscrolls.spells(data.spell_level, False)
+        finally:
+            ravlog.restore_layout()
+        self.assertEqual(set(on) - set(off), set(ravspells.SPELLS))
+        self.assertTrue(set(ravspells.SPELLS).isdisjoint(off))
+
     def test_effect_caster_level(self):
         """The sequel's caster level routine (97DC5h): a wizard spell the preserver's level, a priest
         spell the best priest class's (a ranger's 7 less), a psionic power the psionicist's, a

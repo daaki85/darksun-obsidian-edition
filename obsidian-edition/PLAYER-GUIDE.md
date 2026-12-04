@@ -189,7 +189,7 @@ is their armour.
 |---|---|---|---|---|---|---|---|
 | Human | | | | | | | can dual class |
 | Dwarf | +1 | −1 | +2 | | | −2 | better poison saves (+1 per 3.5 CON) |
-| Elf | | +2 | −2 | +1 | −1 | | |
+| Elf | | +2 | −2 | +1 | −1 | | +1 to hit with a bow, long sword or short sword |
 | Half-elf | | +1 | −1 | | | | |
 | Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; can wield a two-handed weapon in one hand; large (below) |
 | Halfling | −2 | +2 | −1 | | +2 | −1 | better poison saves (+1 per 3.5 CON); +1 to hit with a sling or staff sling (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
@@ -1605,7 +1605,9 @@ and the same race and DEX adjustments.
   that goes off may still be avoided by the party's best at find/remove
   traps.
 - **Hide in shadows and move silently:** at the start of a thief's or ranger's
-  turn in a fight ([hiding in shadows](#hiding-in-shadows)).
+  turn in a fight ([hiding in shadows](#hiding-in-shadows)). A human who has
+  changed class hides, and picks pockets, with the old class only once the new
+  class's level passes it.
 - **Picking pockets** (the mod's): on the **USE** screen, press the thief's
   **Pick Pockets** button (a purse, where a priest's Turn Undead is), then
   click someone in sight with the talking pointer, which shows a purse over
@@ -2285,7 +2287,7 @@ by weapon spec ([where each is](ITEMS.md#magic-weapons-in-the-sequel); the mod's
 swords Bloodletter +4, Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2,
 Metal Longsword +1, Agafari Sage +1; clubs Toothed Club +2, Beast Club +2; daggers Sandstrider +3,
 Stone Dagger +2, Metal Dagger +2, Stone Dagger +1, Metal Dagger +1; short swords Short Sword\* +3
-(metal), +2 (obsidian), +1 (metal); maces Promere Hammer +3, Jasmine +3, Bone Mace +2, Bone Mace +1;
+(metal), +2 (obsidian), Shadowseeker\* +1 (Ar'Anda's), Short Sword\* +1 (metal); maces Promere Hammer +3, Jasmine +3, Bone Mace +2, Bone Mace +1;
 axes Metal Axe +2, +1; great axes Obsidian Great Axe +3, Great Axe\* +2 (bone), +1 (metal); picks
 Pick\* +3 (metal), +2 (stone), +1 (metal); quarterstaffs Quarterstaff +3, +2, +1, Staff Paralysis
 +2; polearms Bone Polearm +3, Polearm\* +2 (bone), +1 (metal); gythkas Bone Gythka +3, +1; cahulaks

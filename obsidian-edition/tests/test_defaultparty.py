@@ -1,6 +1,7 @@
 """The game's own party made ready for the rule changes (defaultparty.py)."""
 
 import os
+import struct
 import sys
 import unittest
 from unittest import mock
@@ -344,3 +345,152 @@ class SequelPartyTests(unittest.TestCase):
             self.assertEqual(left(later), bytes((1, 2, 3, 1)))
             other = self.game([("Terrannus", 1, (11, 0, 0), 0), ("Gerakis", 1, (10, 0, 0), 0)])  # (not them)
             self.assertEqual(dp.rav_ready(other, game.RULE_KITS | game.RULE_SPECIALIZE), [])
+
+
+class SequelBladeTests(unittest.TestCase):
+    """Ar'Anda's Longsword +1, which her psionicist class may not use, made Shadowseeker (defaultparty.rav_blades,
+    the user's choice, 2026-12-04), in the hand that held it; anyone who may use the sword keeps it."""
+
+    def setUp(self):
+        from dsloader import ravlog
+        ravlog.apply_layout()
+        self.addCleanup(ravlog.restore_layout)
+
+    def game(self, name, race, classes, flags, slot=10, picture=-633):
+        mem = bytearray(0x10000)
+        types, items = 0x4000, 0x8000
+
+        def record(flags_, material, mask):
+            r = bytearray(game.ITEM_TYPE_SIZE)
+            r[0], r[8] = flags_, material
+            r[0x10:0x12] = mask.to_bytes(2, "little")
+            return bytes(r)
+        mem[types + 97 * game.ITEM_TYPE_SIZE:types + 98 * game.ITEM_TYPE_SIZE] = record(0x01, 0x04, 0x1672)
+        sword = bytearray(game.ITEM_SIZE)
+        struct.pack_into("<hH", sword, 0, picture, 1)
+        struct.pack_into("<H", sword, 6, 30000)
+        struct.pack_into("<H", sword, game.ITEM_TYPE, 97)
+        sword[game.ITEM_SLOT] = slot
+        struct.pack_into("<H", sword, game.ITEM_NAME, 26)
+        sword[game.ITEM_PLUS] = 1
+        mem[items + 5 * game.ITEM_SIZE:items + 6 * game.ITEM_SIZE] = sword
+        s = bytearray(game.SHEET_SIZE)
+        s[game.SHEET_RACE] = race
+        s[game.SHEET_CLASSES:game.SHEET_CLASSES + 3] = bytes(classes)
+        s[game.SHEET_FLAGS:game.SHEET_FLAGS + 2] = flags.to_bytes(2, "little")
+
+        class Guest:
+            def read(self, at, n):
+                return bytes(mem[at:at + n])
+
+            def write(self, at, data):
+                mem[at:at + len(data)] = data
+
+        class Gd:
+            guest, ds, load_seg = Guest(), 0, 0x100 - game.EFFECTS_SEG  # (the effects at 0x1000 + EFFECTS_OFF)
+            def creature_name(self, member):
+                return name if member == 0 else ""
+            def sheet(self, member):
+                return bytes(s) if member == 0 else b""
+            def _worn(self, member):
+                return [(5, bytes(mem[items + 5 * game.ITEM_SIZE:items + 6 * game.ITEM_SIZE]), None)] if member == 0 else []
+        pointers = {game.ITEM_TYPES_PTR: types, game.ITEMS_PTR: items}
+        patch = mock.patch.object(game, "far_pointer", side_effect=lambda guest, ds, at: pointers[at])
+        patch.start()
+        self.addCleanup(patch.stop)
+        gd = Gd()
+        gd.item = lambda: bytes(mem[items + 5 * game.ITEM_SIZE:items + 6 * game.ITEM_SIZE])
+        return gd
+
+    def test_ar_anda_gets_shadowseeker(self):
+        gd = self.game("Ar'Anda", 3, (11, 12, 17), 0x580)
+        before = gd.item()
+        due = dp.rav_blades_due(gd)
+        self.assertEqual([(m, i) for m, i, _ in due], [(0, 5)])
+        self.assertEqual(dp.rav_blades(gd, due),
+                         ["Ar'Anda has Shadowseeker in place of the Longsword +1: a psionicist may not use a long sword"])
+        after = gd.item()
+        self.assertEqual(-struct.unpack_from("<h", after)[0], 22448)
+        self.assertEqual(struct.unpack_from("<H", after, game.ITEM_TYPE)[0], 102)  # (the mod's short sword, Kurzak's)
+        self.assertEqual(struct.unpack_from("<H", after, game.ITEM_NAME)[0], 261)  # ("Shadowseeker")
+        self.assertEqual((after[game.ITEM_PLUS], struct.unpack_from("<H", after, 0x10)[0]), (1, 14))  # (+1, Detect Invisible)
+        self.assertEqual((after[game.ITEM_SLOT], after[game.ITEM_NEXT:game.ITEM_NEXT + 2]),
+                         (before[game.ITEM_SLOT], before[game.ITEM_NEXT:game.ITEM_NEXT + 2]))  # (the same hand, list)
+        self.assertEqual(dp.rav_blades_due(gd), [])  # (once)
+        # (its power on her as the game puts it on when the sword is readied: Detect Invisible, effect 25)
+        table, count_at = dp.rav_effects_at(gd)
+        self.assertEqual(gd.guest.read(count_at, 2), b"\x01\x00")
+        self.assertEqual(gd.guest.read(table, 10).hex(), "000000000d0019000f00")  # (as the game's, seen 2026-12-04)
+        self.assertFalse(dp.rav_blade_power(gd, 0))  # (not twice)
+        self.assertEqual(gd.guest.read(count_at, 2), b"\x01\x00")
+
+    def test_full_effect_table(self):
+        """Issue #577: with the game's 192 effects in play, no record is written past the table (the game's limit,
+        game.EFFECTS_MAX); she keeps the Longsword +1 and the next load tries again."""
+        gd = self.game("Ar'Anda", 3, (11, 12, 17), 0x580)
+        table, count_at = dp.rav_effects_at(gd)
+        gd.guest.write(count_at, struct.pack("<h", game.EFFECTS_MAX))
+        sentinel = bytes(range(0xA0, 0xAA))
+        past = table + game.EFFECTS_MAX * dp.EFFECT_SIZE
+        gd.guest.write(past, sentinel)
+        before = gd.item()
+        self.assertEqual(dp.rav_blade_ranges(gd), [])
+        self.assertIsNone(dp.rav_blade_power(gd, 0))
+        self.assertEqual(dp.rav_blades(gd, dp.rav_blades_due(gd)),
+                         ["Ar'Anda keeps the Longsword +1 for now: no room for Shadowseeker's Detect Invisible "
+                          "among the game's effects"])
+        self.assertEqual(gd.guest.read(count_at, 2), struct.pack("<h", game.EFFECTS_MAX))
+        self.assertEqual(gd.guest.read(past, dp.EFFECT_SIZE), sentinel)
+        self.assertEqual(gd.item(), before)
+        self.assertEqual(len(dp.rav_blades_due(gd)), 1)  # (still due: retried at the next load)
+        # (a slot free at the next load: the table's last record hers, the sword made over, the sentinel kept)
+        gd.guest.write(count_at, struct.pack("<h", game.EFFECTS_MAX - 1))
+        self.assertEqual(dp.rav_blade_ranges(gd)[1], (past - dp.EFFECT_SIZE, dp.EFFECT_SIZE))
+        self.assertEqual(len(dp.rav_blades(gd, dp.rav_blades_due(gd))), 1)
+        self.assertEqual(dp.rav_blades_due(gd), [])
+        self.assertEqual(gd.guest.read(count_at, 2), struct.pack("<h", game.EFFECTS_MAX))
+        self.assertEqual(gd.guest.read(past, dp.EFFECT_SIZE), sentinel)
+        self.assertFalse(dp.rav_blade_power(gd, 0))  # (a full table already holding her power: nothing to add)
+        for bad in (-1, game.EFFECTS_MAX + 1):
+            gd.guest.write(count_at, struct.pack("<h", bad))
+            self.assertIsNone(dp.rav_blade_power(gd, 0))
+            self.assertEqual(dp.rav_blade_ranges(gd), [])
+
+    def test_effects_max_both_games(self):
+        """game.EFFECTS_MAX is the effect table's room in both games (the sequel's layout keeps it); with the
+        player's files (DSUN_SL, DSUN_WOTR), each game's own CMP [count],0C0h is where game.py says."""
+        from dsloader import ravlog
+        self.assertEqual(game.EFFECTS_MAX, 192)
+        ravlog.restore_layout()
+        self.assertEqual(game.EFFECTS_MAX, 192)
+        sl_count = game.EFFECT_COUNT
+        ravlog.apply_layout()
+        checks = ((os.environ.get("DSUN_SL"), sl_count, (0x76409, 0x76465)),
+                  (os.environ.get("DSUN_WOTR"), game.EFFECT_COUNT, (0x7F987,)))
+        for folder, count_at, sites in checks:
+            if not folder:
+                continue
+            with open(os.path.join(folder, "DSUN.EXE"), "rb") as f:
+                exe = f.read()
+            for at in sites:
+                with self.subTest(folder=folder, at=hex(at)):  # (CMP WORD [count],imm16)
+                    self.assertEqual(exe[at:at + 6], b"\x81\x3e" + struct.pack("<HH", count_at, game.EFFECTS_MAX))
+
+    def test_left_alone(self):
+        """A sword its holder may use (a fighter's), one in the backpack, another long sword, or someone who isn't
+        the sequel's own Ar'Anda: kept."""
+        for args, kw in ((("Gerakis", 5, (10, 0, 0), 0x40), {}),
+                         (("Ar'Anda", 3, (11, 12, 17), 0x580), {"slot": 0x0E}),
+                         (("Ar'Anda", 3, (11, 12, 17), 0x580), {"picture": -603}),
+                         (("Ar'Anda", 3, (11, 17, 0), 0x480), {})):
+            with self.subTest(args=args, kw=kw):
+                self.assertEqual(dp.rav_blades_due(self.game(*args, **kw)), [])
+
+    def test_shadowseeker_hers(self):
+        """Ar'Anda may use Shadowseeker: the mod's short sword type's classes (Kurzak's) and her classes' rules."""
+        from dsloader import npcitems, restrict
+        from test_restrict import sheet
+        record = bytes.fromhex(npcitems.TYPES[0]) if isinstance(npcitems.TYPES[0], str) else npcitems.TYPES[0]
+        blade_type = struct.unpack_from("<H", dp.RAV_BLADE, game.ITEM_TYPE)[0]
+        self.assertEqual(blade_type, 102)  # (the sequel's number for it: ravager.mod_type)
+        self.assertTrue(restrict.usable(sheet(11, 12, 17), blade_type, record))

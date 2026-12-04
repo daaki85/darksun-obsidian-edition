@@ -59,9 +59,32 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: the rules, both games** (branch `claude/elf-weapon-bonus`, the user's ask): an elf is 1 better to hit with a
+bow, a long sword or a short sword (the sequel's Bloodletter too, a long sword; not a spell's weapon), as a
+halfling is with a sling; always on, for anyone of the race. DSCLOG's and DSCLOG2's `ELF_HIT` after the Fine Bow's;
+`+1 elf` in the dice log and in the THAC0 the Loader shows. Dark Sun Recompiled needs its helpers' rebuild.
+
+**Fixed: the game** (branch `claude/kreen-bodies-arena`, the user's find): a dead thri-kreen's body (the mod's own
+picture, since 2.20.1) is cleared when the party leaves an area, as the game clears every other body; the arena's
+lay there from one visit to the next. The game's routine that clears the bodies now takes both (`bodies_cleared`).
+Shattered Lands only: Wake of the Ravager has no thri-kreen body of its own.
+
+**Fixed: the Loader, Wake of the Ravager** (branch `claude/ravager-aranda-short-sword`, the user's choice): Ar'Anda
+starts with Shadowseeker (Shattered Lands' short sword +1 of Detect Invisibility) in place of the Longsword +1 that no
+psionicist may use, readied with its power, as a game is begun or loaded; with the new items, whose picture it has.
+
+**Fixed: the Loader, Wake of the Ravager** (branch `claude/shadowseeker-effect-cap`, issue #577, found by Codex):
+Shadowseeker's power is never written past the game's 192 active effects (both games' own limit, now
+`game.EFFECTS_MAX`, checked against each executable); with the table full, Ar'Anda keeps the Longsword +1 until a
+later load has room.
+
 **Fixed: the Loader** (branch `claude/dice-log-tari-kill`, issue #558, found by Codex): a Tari's 1 on the special
 effect's d10 says its d2 decides, not "it works" before the d2's "no disease"; a kill waiting for its HP line is
 still said when the area changes before it comes. Both games for the kill.
+
+**Fixed: the Loader** (branch `claude/delayed-kill-xp`, issue #562, found by Codex): that kill's XP in the dice
+log's XP line is the monster's own, read as it falls, not the XP of the next area's monster given its sheet. Both
+games.
 
 ## Pull request #560 ([merged 2026-12-02](https://github.com/daaki85/darksun-obsidian-edition/pull/560))
 

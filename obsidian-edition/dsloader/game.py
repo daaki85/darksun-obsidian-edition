@@ -634,6 +634,9 @@ RULES_IN_FORCE = RULES_ALWAYS
 BELT_IN_FORCE = False
 BELT_BONUS, BELT_SKILLS, WAIST = 5, (0, 1), 5  # (the skills' numbers in THIEF_SKILLS; the slot)
 EFFECTS_SEG, EFFECTS_OFF = 0x3BF6, 0x106  # 10 bytes per active effect
+# ... and room for 192 of them, both games: the game adds one only below it (SL: CMP [1E24h],0C0h at 76409h and
+# 76465h; the sequel: CMP [2100h],0C0h at 7F987h, exiting at equality), and what is past them is other data
+EFFECTS_MAX = 192
 # The game's clock and event queue: a far pointer to the time (a dword, divided by the byte at
 # GAME_TIME_SCALE); the first queue's entries (17 bytes: due time, kind, then the event's data),
 # sorted by time, with their count. An effect ending is kind 7, its data the owner and handle.
@@ -1319,6 +1322,22 @@ def halfling_shot(sheet: bytes, item_type: int) -> bool:
     kind = specialize.kind_of(item_type)
     return len(sheet) > SHEET_RACE and sheet[SHEET_RACE] == HALFLING_RACE \
         and kind is not None and specialize.KINDS[kind] in HALFLING_KINDS
+
+
+ELF_RACE = 3
+ELF_KINDS = ("bow", "long sword", "short sword")  # (specialize.KINDS': the kinds DSCLOG's ELF_HIT tests)
+ELF_OWN_TYPES: Tuple[int, ...] = ()  # (item types of no kind that count as a long sword: the sequel's Bloodletter, ravlog's)
+
+
+def elf_weapon(sheet: bytes, item_type: Optional[int]) -> bool:
+    """An elf's +1 with a bow, a long sword or a short sword (the user's, 2026-12-04, as a halfling's with a
+    sling; DSCLOG's and DSCLOG2's ELF_HIT, always on): the attacker an elf, the item type of its weapon of one
+    of ELF_KINDS (specialize.kind_of: not a spell's weapon) or one of ELF_OWN_TYPES."""
+    from . import specialize
+    if item_type is None or len(sheet) <= SHEET_RACE or sheet[SHEET_RACE] != ELF_RACE:
+        return False
+    kind = specialize.kind_of(item_type)
+    return item_type in ELF_OWN_TYPES or (kind is not None and specialize.KINDS[kind] in ELF_KINDS)
 
 
 class GameData:
@@ -2099,6 +2118,17 @@ class GameData:
             return 0
         return next((sheet[SHEET_LEVELS + n] for n in range(3) if sheet[SHEET_CLASSES + n] == cls), 0)
 
+    def class_awake(self, creature: int, classes) -> bool:
+        """Whether the creature has one of CLASSES (game class numbers) whose abilities it has now: a human's
+        earlier class sleeps until the new class's level passes its own (specialize.active_classes, the
+        weapon specs' rule; the player guide's dual-classing). The Loader's own uses of a thief's or a
+        ranger's skills (stealth in a fight, picking pockets) wait for it: issue #568."""
+        from . import specialize
+        sheet = self.sheet(creature)
+        if len(sheet) < SHEET_SIZE:
+            return False
+        return any(c in classes for c, _ in specialize.active_classes(sheet))
+
     def effect_caster_level(self, creature: int, spell: int) -> Optional[int]:
         """The level a spell effect counts as having been cast at, as Dispel Magic weighs it (the
         game's routine at 81B16h): the caster's best level in a class sharing a sphere with the
@@ -2558,6 +2588,8 @@ class GameData:
                 parts.append(("halfling", 1))
             if struct.unpack_from("<H", item, ITEM_NAME)[0] == FINE_BOW_NAME:  # (DSCLOG's FINE_HIT)
                 parts.append(("fine", FINE_TO_HIT))
+            if elf_weapon(self.sheet(creature), struct.unpack_from("<H", item, ITEM_TYPE)[0]):  # (ELF_HIT)
+                parts.append(("elf", 1))
             from . import specialize  # (weapon specialization: DSCLOG's PROBE_ATTACKS)
             item_type = struct.unpack_from("<H", item, ITEM_TYPE)[0]  # (KIND stays the weapon kind)
             skill = specialize.skill(self.sheet(creature), item_type)
@@ -2821,7 +2853,7 @@ class GameData:
         "specialized", "mastery", "grand mastery", "expertise", or "not yet" for a dual-classed
         warrior whose warrior class isn't back yet; then a ranger's bow, chosen or not (DSCLOG's
         EF_LINES_OF)."""
-        from . import specialize, weaponchoice
+        from . import specialize
         sheet = self.sheet(creature)
         if len(sheet) < SHEET_SIZE:
             return []
@@ -2829,11 +2861,11 @@ class GameData:
         out = []
         for k in spec_kinds(sheet):
             if 0 < k <= len(specialize.KINDS):
-                skill = specialize.skill(sheet, weaponchoice.PLAIN[k - 1][0])
+                skill = specialize.kind_skill(sheet, k - 1)  # (by kind: each game's item types differ, #567)
                 out.append((specialize.KINDS[k - 1], names.get(skill, "")))
         bow = specialize.KINDS.index("bow")
         if bow + 1 not in spec_kinds(sheet):
-            skill = specialize.skill(sheet, weaponchoice.PLAIN[bow][0])
+            skill = specialize.kind_skill(sheet, bow)
             if skill not in (specialize.NONE, specialize.PLAIN):  # (a ranger's expertise)
                 out.append(("bow", names.get(skill, "")))
         return out
