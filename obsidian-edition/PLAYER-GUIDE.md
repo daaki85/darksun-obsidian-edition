@@ -187,14 +187,14 @@ is their armour.
 
 | Race | STR | DEX | CON | INT | WIS | CHA | Notes |
 |---|---|---|---|---|---|---|---|
-| Human | | | | | | | one class at a time, but can change class |
-| Dwarf | +1 | −1 | +2 | | | −2 | better CON saves |
+| Human | | | | | | | can dual class |
+| Dwarf | +1 | −1 | +2 | | | −2 | better poison saves (+1 per 3.5 CON) |
 | Elf | | +2 | −2 | +1 | −1 | | |
 | Half-elf | | +1 | −1 | | | | |
-| Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; a two-handed weapon in one hand; large (below) |
-| Halfling | −2 | +2 | −1 | | +2 | −1 | better CON saves; +1 to hit with a sling or a staff sling (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
+| Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; can wield a two-handed weapon in one hand; large (below) |
+| Halfling | −2 | +2 | −1 | | +2 | −1 | better poison saves (+1 per 3.5 CON); +1 to hit with a sling or staff sling (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
 | Mul | +2 | | +1 | −1 | | −2 | |
-| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5; moves 15 (others 12); claws and a paralysing bite (below) |
+| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5; moves 15 (others 12); four claws and a bite a round, the bite paralysing from 5th level (below) |
 
 **A half-giant** is large: weapons roll their larger dice against it, Hold and Charm Person fail on
 it, and cahulaks can't tangle it ([size](#size)).
@@ -436,9 +436,9 @@ material's.
 
 *d10 · STR · any race · XP for 2nd level 2,000, for 10th 500,000*
 
-**How it plays.** The steadiest front-liner: any armour, any shield, any
-weapon, the best THAC0, and it masters one weapon spec. Choose it with care:
-it is the fighter's weapon for the whole game.
+**How it plays.** The steadiest front-liner: any armour, any shield, any non-gladiator weapon, the
+best THAC0, and it masters its weapon spec. Choose your weapon specialization with care: fighters
+increase in skill with their weapon as they level.
 
 **What the mod changes.**
 
@@ -464,17 +464,16 @@ theirs ([what each class may use](#what-each-class-may-use)).
 
 **Kits.**
 
-*Myrmidon.* Drilled in a sorcerer-king's legions, where a soldier who falls out
-of step is left for the kanks. They master the polearm and a weapon of their own,
-but years of orders leave their minds open to any voice that commands, and slow to strike.
+*Myrmidon.* Drilled in a sorcerer-king's legions, where a soldier who falls out of step is left for
+the kanks. They master the polearm and a weapon of their own, but years of orders leave them waiting
+for commands and their minds open to any voice that commands.
 
 *Sentinel.* Caravan guards and city-gate wardens who live behind their shields
 and are lost without one, last to give ground. They trust bone and
 obsidian over sorcery, and spells bite them harder for it.
 
-*Ravager.* Raiders of the wastes who fight half-naked under the crimson sun,
-scarred hide hardening with every season. They charge in close and stay there:
-bows, slings and shields are for those who mean to live long.
+*Ravager.* Raiders of the wastes who fight half-naked under the crimson sun, scarred hide hardening
+with every season. They prefer to stay in melee, and have adapted to such combat.
 
 Each kit's gains, costs and starting gear:
 [Fighter kits](KITS.md#fighter-kits) on the Kits page.
@@ -491,9 +490,9 @@ specialized weapon specs stay usable whatever the new class allows.
 
 *d10 · STR · any race · XP for 2nd level 2,250, for 10th 600,000*
 
-**How it plays.** The arena's finest: trained in many weapons rather than one,
-better AC as it rises, and the most varied kits. A gladiator is **always a
-single class** (a human may still change class).
+**How it plays.** The arena's finest: trained in many weapons rather than one, and they learn to
+adjust their armour for better AC. A gladiator is **always a single class** (a human may still change
+class).
 
 **What the mod changes.**
 
@@ -541,9 +540,9 @@ thief.
 *d10 · STR, DEX, WIS · elf, half-elf, half-giant, halfling, human, thri-kreen · good
 alignment · XP for 2nd level 2,250, for 10th 600,000*
 
-**How it plays.** A warrior of the wastes: the bow and one more weapon spec,
-two weapons at no penalty in light armour, hiding and moving silently under
-the open sky to strike from behind, and a little priest magic late on.
+**How it plays.** A warrior of the wastes: expert with the bow and their selected weapon. Rangers
+can wield two weapons with no penalty in light armour. They are able to hide and move silently under
+the open sky to strike from behind, and learn clerical magic later on. Any weapon and any armour.
 
 **What the mod changes.**
 
@@ -576,10 +575,9 @@ whatever its other classes allow (a Seeker: its sphere's weapons).
 where no one is watching and striking before anyone knows they are there. Heavy
 armour would only slow them down and give them away.
 
-*Justifier.* Hunters hired to deal with whatever is too dangerous for anyone
-else: a tribe's chieftain, a defiler's lair, a beast that has emptied a
-village. They train their weapons to a killer's edge and leave prayer to
-others.
+*Justifier.* Hunters hired to deal with whatever is too dangerous for anyone else: a tribe's
+chieftain, a defiler's lair, a beast that has emptied a village. They train their weapons to a
+killer's edge and leave prayers last.
 
 *Seeker.* Wanderers on a lifelong pilgrimage through the wastes, looking for
 the spirit that still lives in Athas's broken land. As they come to understand
@@ -602,9 +600,9 @@ and a good alignment can become a ranger.
 *d6 · DEX · not half-giant or thri-kreen · XP for 2nd level 1,250, for 10th
 160,000*
 
-**How it plays.** Locks, traps and pockets out of a fight; in one, it waits
-for a clear turn, slips into the shadows and backstabs. Light on hit points,
-so keep it off the front line.
+**How it plays.** Thieves are able to pick locks, disarm traps and pick pockets; in combat, thieves
+will attempt to remain unnoticed to backstab their enemies. Any weapon; light armour only (leather,
+hide or silk) and leather shields.
 
 **What the mod changes.**
 
@@ -640,21 +638,19 @@ class).
 
 **Kits.**
 
-*Swashbuckler.* Swaggering rogues of the merchant houses and the elven markets,
-as handy with a blade as any soldier. Their luck is another matter: a lock
-that opens for them one day sticks the next, and every try at a thief's craft
-may go a little or a lot worse (0 to 25 off, rolled each time).
+*Swashbuckler.* Swaggering rogues of the merchant houses and the elven markets, as handy with a
+blade as any soldier. Their luck is another matter: a lock that opens for them one day sticks the
+next, and every try at a thief's craft may go a little or a lot worse.
 
 *Assassin.* Knives for hire in the templars' cities, where a noble house pays
 well to see a rival fall. They learn to vanish in the full glare of the sun,
 strike from behind deadlier than any other thief, and leave locks and purses
 to lesser thieves.
 
-*Shinobi.* Spies trained in secret by the Veiled Alliance, who carry a few
-spells beside their knives. Their masters teach them only what they need, so
-a scroll is theirs only if they can make out its script, and they travel light.
-The Effects screen (Current Spell Effects) shows a Shinobi's chance to read a
-scroll under its kit ([the Effects screen's kit line](KITS.md#the-kits-in-play)).
+*Shinobi.* Spies trained in secret by the Veiled Alliance, who carry a few spells beside their
+knives. Their masters teach them only what they need, so a scroll is theirs only if they can make
+out its script. The Effects screen (Current Spell Effects) shows a Shinobi's chance to read a scroll
+under its kit ([the Effects screen's kit line](KITS.md#the-kits-in-play)).
 
 Each kit's gains, costs and starting gear: [Thief kits](KITS.md#thief-kits),
 and the Shinobi's slots by level in
@@ -671,9 +667,10 @@ preserver, psionicist or ranger.
 
 *d4 · INT · elf, half-elf, human · XP for 2nd level 2,500, for 10th 250,000*
 
-**How it plays.** The strongest magic and the weakest body: no armour, few
-weapons, a d4 hit die. Keep it back, act before the enemy reaches it (a
-character hit in a round [can't cast](#initiative)), and choose its spells well.
+**How it plays.** The strongest magic and the weakest body: no armour, few weapons, a d4 hit die. If
+hit in a round, the preserver is [unable to cast](#initiative) that round. Its spells are chosen at
+character creation, and at every level up. Preservers may also learn new spells from scrolls found
+around Athas. No armour or shield; daggers, quarterstaffs, slings and staff slings.
 
 **What the mod changes.**
 
@@ -704,15 +701,14 @@ allows them).
 
 **Kits.**
 
-*Scholar.* Keepers of forbidden lore who have spent more time over hidden
-libraries than learning to hold a weapon. A Scholar learns two spells at
-each level where another preserver learns one, and so has the right one to
-hand more often; its touch spells miss a little more often for it.
+*Scholar.* Keepers of forbidden lore who have spent more time over hidden libraries than learning to
+hold a weapon. A Scholar learns two spells at each level where another preserver learns only one,
+and so has the right one on hand more often; however, they are less proficient in combat so some of
+their spells miss a little more often for it.
 
-*Battle Mage.* Preservers who learned in the arena or the legions that a spell
-is no use if you are dead before you finish it. They fight in leather with a
-chosen weapon and keep casting while others bleed, at the cost of a little of
-their magic.
+*Battle Mage.* Preservers who learned in the arena or the legions that a spell is no use if you are
+dead before you finish it. They fight in leather with a chosen weapon and keep casting even while
+bleeding, at the cost of a little of their magic.
 
 *Arcanist.* Scholars of the Veiled Alliance who live for the Art, hoarding
 spells while their bodies wither from years of study in hiding. Their spells
@@ -730,10 +726,10 @@ psionicist, ranger or thief. A human who becomes a preserver chooses its first t
 
 *d8 · WIS · any race · XP for 2nd level 1,500, for 10th 450,000*
 
-**How it plays.** A priest of one element (air, earth, fire or water) in any
-armour, knowing every spell of its spheres from the start, with bonus slots
-for WIS. Its element decides its weapons, so choose with them in mind: earth
-has the most, air and fire the fewest.
+**How it plays.** A priest following an elemental sphere (air, earth, fire or water), and is able to
+wear any armour. They have greater access to their elemental sphere and minor access to the Sphere
+of the Cosmos. They receive bonus spell slots based on their WIS score. Each elemental sphere has
+its own limitation for the weapons the priest is able to use.
 
 **Spheres.** Every priest (a cleric, a druid, a ranger) serves one element, its sphere, chosen
 on the creation screen.
@@ -785,10 +781,9 @@ refused them).
 once and wield both powers. Divided worship comes slowly, and their spells lag
 a level behind.
 
-*Healer.* Water priests who serve the dying before the temples. They pray to the
-cosmos as well as to water, so they have the druids' cures and Raise Dead (never the
-harming spells), but no other element answers them, in any calling.
-They keep a free hand for the work and won't fill it with a weapon.
+*Healer.* Water priests who serve the dying before the temples. They pray to the cosmos as well as
+to water, so they have access to the Greater Sphere of the Cosmos' curative magics. They keep a free
+hand for the work and won't fill it with a weapon.
 
 *Crusader.* Warrior priests who carry their element's anger into battle, as
 deadly with a weapon as any soldier. Their prayers are fewer for it.
@@ -810,10 +805,9 @@ ranger (if good) or thief; never a druid.
 *d8 · WIS, CHA · half-elf, halfling, human, mul, thri-kreen · true neutral · XP
 for 2nd level 2,000, for 10th 125,000*
 
-**How it plays.** A priest of the land and its element: no armour, but any
-weapon, the cheapest levels in the game, and the only priest with the common
-4th and 5th-level spells (the great cures among them), but for a Healer
-cleric. +2 on saves against fire and electricity.
+**How it plays.** A priest of the land and its element: no armour, but any weapon, the cheapest
+levels in the game, and greater access to the Sphere of the Cosmos. Druids have +2 to saves against
+fire and electricity.
 
 **What the mod changes.**
 
@@ -830,18 +824,16 @@ weapon but the great axes (the game's lists).
 
 **Kits.**
 
-*Grove Warden.* Guardians of an oasis or a hidden grove, whose skin toughens
-like bark the longer they keep watch. They take up only the weapons their
-element allows, as a cleric of it does.
+*Grove Warden.* Guardians of an oasis or a hidden grove, whose skin toughens like bark the longer
+they keep watch. They take up only the weapons their element allows.
 
-*Lifebinder.* Druids devoted to the life in what defilers have left behind,
-mending wounds as they would mend a dying field. They fight only with blunt
-weapons, which wound without spilling blood, and never learn the spells that
+*Lifebinder.* Druids devoted to the life in what defilers have left behind, mending wounds as they
+would mend a dying field. They fight only with blunt weapons, and never learn any spells that can
 harm.
 
-*Wanderer.* Druids with no grove of their own, crossing salt flats and stony
-barrens under the sun and the freezing night. Heat and cold barely touch them,
-but they rarely stop long enough to armour themselves properly.
+*Wanderer.* Druids with no grove of their own, crossing salt flats and stony barrens under the sun
+and the freezing night. Heat and cold barely touch them, but they rarely stop long enough to defend
+themselves properly.
 
 Each kit's gains, costs and starting gear:
 [Druid kits](KITS.md#druid-kits) on the Kits page.
@@ -856,13 +848,13 @@ becomes a druid only if true neutral.
 
 *d6 · CON, WIS · any race · XP for 2nd level 2,200, for 10th 400,000*
 
-**How it plays.** The master of the mind's three disciplines, with a new power
-at each level (two at odd levels and at 4th) paid for in PSP. Light armour and
-small weapons; +2 on saves against mind-affecting spells and charms. Every
-other character has one discipline and uses it as a 1st-level psionicist.
-Every new character picks its powers when it is made: four of its discipline,
-or a psionicist as many as its level gives, from all three; all know Mind
-Blank ([features](FEATURES.md#psionic-powers-at-creation)).
+**How it plays.** The master of the mind's three disciplines, with a new power at each level (two at
+odd levels and at 4th) paid for in PSP. +2 on saves against mind-affecting spells and charms. Light
+armour or a robe; daggers, bone and obsidian short swords, clubs, chatkchas and bows.
+
+Every other character has one discipline and uses it as a 1st-level psionicist. Every new character
+picks its powers when it is made: four of its discipline, or a psionicist as many as its level
+gives, from all three; all know Mind Blank ([features](FEATURES.md#psionic-powers-at-creation)).
 
 **What the mod changes.**
 
@@ -943,10 +935,9 @@ that no one notices someone who belongs nowhere.
 *Military Scout* (half-elf fighter/thief). Scouts range ahead of armies and
 caravans: in the open they are at home, under a roof less so.
 
-*Wilderness Avenger* (half-elf druid/fighter). Sworn to the land's living
-things, they hunt whatever profanes it and move through the wild as quietly as
-any ranger. They have given up mending for harming: no healing spells, but their
-wounding spells cut deeper.
+*Wilderness Avenger* (half-elf druid/fighter). Sworn to the land, they hunt
+whoever profanes it, as quiet in the wild as any ranger. No healing spells, but
+their wounding spells cut deeper.
 
 *Rescuer* (half-elf cleric/ranger). They bring the lost back from the wastes
 alive: their healing runs strong, and they cover ground quickly in a fight,
@@ -960,22 +951,20 @@ hidden road: they slip past unseen, but have little use for other people's
 purses, and a party they guide acts that little bit quicker, the guide quickest
 of all.
 
-*Spellarcher* (half-elf fighter/preserver). Half-elf freedom fighters who
-weave a little magic into every arrow. The bow is all they train with, and they
-wear no armour. A Spellarcher starts with a
+*Spellarcher* (half-elf fighter/preserver). Half-elf freedom fighters who weave a little magic into
+their arrows. The bow is all they train with, and they wear no armour. A Spellarcher starts with a
 Fine Bow (+1 to hit, not magic) and 24 arrows of each touch spell it picked (24 plain arrows if
-neither). Outside a fight,
-it can spend a spell slot to weave one of its touch spells (Chill Touch,
-Shocking Grasp, Vampiric Touch) into an arrow that casts the spell on what it
-hits; the arrows last until shot, a stack of each spell of up to 24, and what one hits saves only
-as the spell allows (against Chill Touch, not the others) ([how](KITS.md#spellarcher)).
+neither). Outside a fight, it can spend a spell slot to weave one of its touch spells (Chill Touch,
+Shocking Grasp, Vampiric Touch) into an arrow that casts the spell on what it hits; the arrows last
+until shot, a stack of each spell of up to 24, and what one hits saves only as the spell allows
+(against Chill Touch, not the others) ([how](KITS.md#spellarcher)).
 
 *Titan Mind* (half-giant fighter/psionicist). Half-giants who turned the Way
 inward, to their own great bodies; other minds remain a puzzle to them.
 
-*Poisoner* (halfling fighter/thief). Halfling hunters whose blades
-carry the jungle's venoms: each blade's first wound in a fight is poisoned. They
-train with the dagger and the short sword alone, and travel light.
+*Poisoner* (halfling fighter/thief). Halfling hunters whose blades carry the jungle's venoms: their
+blade's first wound in a fight can poison. They train with the dagger and the short sword alone, and
+travel light.
 
 *Spirit Caller* (halfling cleric/psionicist). Shamans of the halfling tribes,
 who speak to the spirits of sky and land. Under the open sky the spirits answer

@@ -99,7 +99,7 @@ def entries(guide: Optional[str] = None, kits_md: Optional[str] = None) -> List[
         need = [f for f in fields[1:] if not f.startswith("XP")]
         plays = next(p for p in paras if p.startswith("**How it plays.**"))
         out.append(("class %d" % cls, {
-            "title": name, "text": _sentences(plain(plays[len("**How it plays.**"):]), 3),
+            "title": name, "text": plain(plays[len("**How it plays.**"):]),
             "need": plain("; ".join(need) + "; hit die " + fields[0])}))
         if "**Kits.**" in body:
             for p in _paragraphs(body[body.index("**Kits.**") + 1:]):
@@ -181,7 +181,7 @@ def races(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
             "title": name.capitalize() if name != "thri-kreen" else "Thri-kreen",
             "text": text[name], "scores": changes or "none",
             "notes": plain(re.sub(r" \((below|[^()]*\]\([^)]*\))\)", "", row[7])),
-            "classes": ", ".join(allowed[name]) + ("" if len(allowed[name]) < 8 else " (every one)")}))
+            "classes": ", ".join(allowed[name]) + ("" if len(allowed[name]) < 8 or name == "human" else " (every one)")}))
     return out
 
 
@@ -195,7 +195,7 @@ def _weapons(wield: str) -> str:
     parts = [p.strip() for p in wield.split(",")]
     if len(parts) > 1:
         return "Weapons made of %s or %s" % (", ".join(parts[:-1]), parts[-1])
-    return "Weapons made of %s alone" % parts[0]
+    return "Weapons made of %s" % parts[0]
 
 
 def spheres_and_disciplines(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:

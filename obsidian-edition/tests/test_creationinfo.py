@@ -54,7 +54,7 @@ class CreationInfo(unittest.TestCase):
             self.assertEqual(e["title"], "Sphere of " + sphere)
             self.assertIn(e["text"], guide)
             self.assertTrue(e["wield"])
-        self.assertEqual(extra["sphere 3"]["wield"], "Weapons made of obsidian alone")
+        self.assertEqual(extra["sphere 3"]["wield"], "Weapons made of obsidian")
         self.assertEqual(extra["sphere 1"]["wield"], "Missile and thrown weapons, daggers and cahulaks")
         for n, name in enumerate(creationinfo.DISCIPLINES, 1):
             e = extra["discipline %d" % n]
@@ -69,7 +69,8 @@ class CreationInfo(unittest.TestCase):
         self.assertEqual(races["race 5"]["title"], "Half-giant")
         self.assertEqual(races["race 5"]["scores"], "STR +4, DEX -5, CON +2, INT -5, WIS -3, CHA -3")
         self.assertEqual(races["race 2"]["classes"], "Cleric, Fighter, Gladiator, Psionicist, Thief")
-        self.assertTrue(races["race 1"]["classes"].endswith("(every one)"))
+        self.assertTrue(races["race 4"]["classes"].endswith("(every one)"))
+        self.assertFalse(races["race 1"]["classes"].endswith("(every one)"))
         self.assertNotIn("](", races["race 6"]["notes"])
 
     def test_sphere_limits_whom_it_binds(self):
