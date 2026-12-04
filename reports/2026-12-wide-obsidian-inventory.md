@@ -171,3 +171,9 @@ Gerakis has STR 24 in both the stored sheet and the active creature record. All 
 The stone below the message bar now shows the selected member’s class names in ivory and the Loader’s kit or granted features in gold. Cilla has Preserver / Druid (earth) / Thief and Elven Shadow-walker. Age shares the THAC0 and reaction row, with a gold label and an ivory number. Read Languages follows Climb for thieves. The Loader supplies Cilla’s 5% and Ar’Anda’s 40%. The latter also matched a direct run of Ravager’s helper routine on the captured guest state.
 
 The live combat modifiers also retain the short REAC and DEF labels. A ranger-only sheet, a four-attack loadout, bare claws, an unarmed non-kreen and a character without PSP still need gameplay checks. The four captures above cover armed characters.
+
+### Expanded merchant stock
+
+The live wide shelf shows up to 24 offers in four columns and six rows at the original review icon size. The first twelve positions keep their order. MORE advances by 24 and wraps at the end of the merchant’s inventory. The portrait and SELL share a centre line.
+
+Disposable in-memory stock fixtures gave the Shattered Lands merchant 33 offers and the Ravager merchant 30. Each first shelf showed 24. MORE showed the remaining nine or six, then returned to the first shelf. Clicking the fifth row routed to native page 3, slot 1 in both games and passed the item and price checks. The regular nine-offer shop displayed its nine offers. [Shattered Lands fixture](../playtest/reviews/wide-screens/sl-24-offer-shelf.png) · [Ravager fixture](../playtest/reviews/wide-screens/rav-24-offer-shelf.png) · [Regular shop](../playtest/reviews/wide-screens/sl-shelf-lettering-live.png)
