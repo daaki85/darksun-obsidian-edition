@@ -1490,6 +1490,15 @@ of its own, 2666 (`bodyart.py`: the Tohr-kreen's frame 8 turned on its side,
 squashed to 0.75 of its height, darkened to 0.7, its gythka's pale pixels left
 out, over the red of the Dead Body's blood). Verified: [log](../playtest/logs/2026-11-05-champions.md).
 
+The game clears every Dead Body (object 1101) off the map as the party leaves an area, before the
+area is kept (DSUN.EXE 69DA2h, called from the area change at 694B2h): it deletes each thing of
+object -1101 among the first 320 whose +0 & 7 is below 6. A thri-kreen's body (2666) is not a 1101, so
+it was kept for good: the arena's from one visit lay there at the next (the user's find, 2026-12-04).
+`gamepatch`'s `bodies_cleared`, `bodies_search` and `bodies_round` rewrite that routine in its own
+bytes to go round twice, -1101 and then -2666 (the object a local, [BP-4]; the far calls' bytes left
+where they are), so a kreen body goes with the others. Tested in an emulator
+(`tests/test_bodies_cleared.py`) and in play ([log](../playtest/logs/2026-12-04-kreen-bodies-cleared.md)).
+
 ## The cooked vulture
 
 ([In the features page](FEATURES.md#the-cooked-vulture); `vulture.py`.)
