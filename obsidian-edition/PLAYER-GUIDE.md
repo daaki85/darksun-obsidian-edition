@@ -893,10 +893,11 @@ open sky" is an outdoor map, or open ground outside a city's buildings.
 dance, sword and bow moving to a rhythm only they hear. A good start lifts the
 whole fight; a stumble costs them dearly.
 
-*Shadowblade* and *Military Scout* (half-elf fighter/thief). Shadowblades are
-half-elves who learnt that no one notices someone who belongs nowhere. Scouts
-range ahead of armies and caravans: in the open they are at home, under a roof
-less so.
+*Shadowblade* (half-elf fighter/thief). Shadowblades are half-elves who learnt
+that no one notices someone who belongs nowhere.
+
+*Military Scout* (half-elf fighter/thief). Scouts range ahead of armies and
+caravans: in the open they are at home, under a roof less so.
 
 *Wilderness Avenger* (half-elf druid/fighter). Sworn to the land's living
 things, they hunt whatever profanes it and move through the wild as quietly as
@@ -907,11 +908,13 @@ wounding spells cut deeper.
 alive: their healing runs strong, and they cover ground quickly in a fight,
 with no shield to slow them.
 
-*Ghetto Fighter* and *Wayfinder* (dwarf fighter/thief). Ghetto Fighters grew
-up in the cities' poorest quarters, where a dagger in each hand settles most
-arguments. Wayfinders are dwarves whose focus is the hidden road: they slip
-past unseen, but have little use for other people's purses, and a party they
-guide acts that little bit quicker, the guide quickest of all.
+*Ghetto Fighter* (dwarf fighter/thief). Ghetto Fighters grew up in the cities'
+poorest quarters, where a dagger in each hand settles most arguments.
+
+*Wayfinder* (dwarf fighter/thief). Wayfinders are dwarves whose focus is the
+hidden road: they slip past unseen, but have little use for other people's
+purses, and a party they guide acts that little bit quicker, the guide quickest
+of all.
 
 *Spellarcher* (half-elf fighter/preserver). Half-elf freedom fighters who
 weave a little magic into every arrow. The technique is a secret, and the bow

@@ -68,3 +68,9 @@ class CreationInfo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_every_kit_has_its_own_description():
+    """No two kits share a description (a manual paragraph naming two kits gave both its whole text)."""
+    texts = [fields["text"] for key, fields in creationinfo.entries() if key.startswith("kit ")]
+    assert len(texts) == len(set(texts))
