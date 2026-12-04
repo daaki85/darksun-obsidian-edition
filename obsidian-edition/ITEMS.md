@@ -363,15 +363,15 @@ tables above.
 |---|---|---|---|
 | ![](docs/items/torch.png) Torch | Off hand | Melkor in Gedron, 1 base coin | Notaku in Tyr, 1 base coin |
 | ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, 10 base coins | Notaku, 10 base coins |
-| ![](docs/items/eternal-light-coin-necklace.png) Eternal Coin | Neck | Pehtucl’s trapped chest in the slave pens | The crate in the deepest mine |
+| ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl’s trapped chest in the slave pens | The crate in the deepest mine |
 
 With **Day and night** on, a held torch burns for one hour of game time. Stowing the torch or turning **Day and night** off pauses fuel use. A held torch resumes burning from its remaining fuel when the switch is turned back on.
 After a completed rest, the party relights every surviving torch in its hands and packs. Each gets 60 minutes of fuel. An interrupted rest gives no fuel, and a torch that has burned out is gone. NPC torches do not burn down.
 The lantern square below the waist stays visible with **Day and night** off. Changing the switch leaves equipped items in place. In older saves a lantern worn on the girdle still gives light when lighting is on. If another resource modification occupies the square or prevents the Loader from adding its empty frame, the lantern uses the girdle.
 
-Equipping the hooded lantern leaves the girdle free for a belt. A torch uses a hand and the Eternal Coin uses the neck.
+Equipping the hooded lantern leaves the girdle free for a belt. A torch uses a hand and the Eternal Light Coin uses the neck.
 The lantern comes with oil for the journey and needs no separate refill purchase.
-At the original 320×200 resolution a torch lights 20 pixels around its carrier, a lantern 29 and the Eternal Coin 40. The widest equipped light takes precedence. The Eternal Coin is a magical necklace that never burns out. Shop prices can vary with the buyer.
+At the original 320×200 resolution a torch lights 20 pixels around its carrier, a lantern 29 and the Eternal Light Coin 40. The widest equipped light takes precedence. The Eternal Light Coin is a magical necklace that never burns out. Shop prices can vary with the buyer.
 
 ### Prices
 

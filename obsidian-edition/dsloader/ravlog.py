@@ -1414,7 +1414,8 @@ class RavGameData(game.GameData):
         if ravager.NAMES_GAME <= name_index < ravager.NAMES_GAME + ravager.NAMES_ROOM:
             table = self.mod_names if self.mod_names is not None else ravager.item_names()
             at = (name_index - ravager.NAMES_GAME) * ravager.NAME_KEPT
-            raw = table[at:at + ravager.NAME_KEPT].split(b"\0", 1)[0]
+            end = len(table) if name_index == ravager.NAMES_GAME + ravager.NAMES_ROOM - 1 else at + ravager.NAME_KEPT
+            raw = table[at:end].split(b"\0", 1)[0]
             if raw and game.plain_name(raw):
                 return raw.decode("ascii")
         return f"item {name_index}"
@@ -1650,7 +1651,11 @@ class RavDiceLog(dicelog.DiceLog):
         if self.game is not None:
             self.game.mod_names = names  # (the dice log's names for them too: RavGameData.item_name)
         if count >= 160:  # previous helper has the same first 160 rows
-            self.guest.guest.write(at, names[:count * ravager.NAME_KEPT])
+            # Older helpers have no continuation row. Never write a partial string.
+            size = min(count, ravager.NAME_STORAGE_ROWS) * ravager.NAME_KEPT
+            if count == ravager.NAMES_ROOM:
+                size -= ravager.NAME_KEPT
+            self.guest.guest.write(at, names[:size])
 
     def set_rules(self, rules: int) -> None:
         """SL's, the rules ported to the sequel alone (ravager.RULES_PORTED), into DSCLOG2's header

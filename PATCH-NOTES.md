@@ -134,7 +134,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 **Day and night in both games**
 
 - Watch an open street warm at dusk and turn blue at midnight. Inside a building, the view takes the room’s warm night colours.
-- Wear a hooded lantern below the waist and keep your belt. Each party member can carry a light. The Eternal Coin shines farthest, followed by the lantern and then the torch.
+- Wear a hooded lantern below the waist and keep your belt. Each party member can carry a light. The Eternal Light Coin shines farthest, followed by the lantern and then the torch.
 - Watch flames, fire elementals and local light bearers illuminate the map. A defeated enemy can leave a light to take.
 - A completed rest refills the torches still in your hands and packs.
 

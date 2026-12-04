@@ -131,7 +131,8 @@ world_on db 0
 world_profiles times 320*2 db 0
 NAMES_ROOM  equ 162                 ; (ITEM_NAMES: SITE_NAME's)
 NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as DSCLOG's EXTRA_NAMES)
-item_names times NAMES_ROOM * NAME_KEPT db 0    ; (first in the tail, zeros in the file though buffers, with
+NAME_STORAGE_ROWS equ NAMES_ROOM + 1  ; last name uses two rows; SITE_NAME still rejects index 418
+item_names times NAME_STORAGE_ROWS * NAME_KEPT db 0    ; (first in the tail, zeros in the file though buffers, with
 ; LBL_SLOTS after: the emulator tests' way back, a HLT at CS:FFF0, lands in them, not in a table, as in DSCLOG)
 LBL_SLOTS  equ 4                    ; (LABELS': a slot for each label the Loader writes)
 LBL_ROW    equ 16
@@ -215,7 +216,7 @@ rules      dw 0                 ; +170 the rule changes the Loader turns on, as 
                                 ;      the Loader writes only the ported ones: ravager.RULES_PORTED)
         times 196 - ($ - hdr) db 0  ; (DSCLOG's fields +172 to +195: none of them here yet, zero)
 names_off  dw item_names        ; +196 offset of ITEM_NAMES in the tail (+1834's): the item names past the
-names_count dw NAMES_ROOM       ; +198   game's 256 (as DSCLOG's EXTRA_NAMES), NAME_KEPT bytes each,
+names_count dw NAME_STORAGE_ROWS       ; +198   game's 256 (as DSCLOG's EXTRA_NAMES), NAME_KEPT bytes each,
                                 ;        written by the Loader (dsloader/ravager.item_names)
         times 204 - ($ - hdr) db 0  ; (DSCLOG's fields +200 to +203: none of them here yet, zero)
 stealth    dw 0                 ; +204 the Loader sets bit N when party member N is hidden and unheard

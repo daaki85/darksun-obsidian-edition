@@ -2,7 +2,7 @@
 
 ## The three carried lights
 
-Left to right in each strip are the fueled torch, hooded lantern and Eternal Coin. Their outer radii are **20, 29 and 40 native map pixels**. The torch and lantern give warm light. The coin gives blue-white light. Each character uses their widest equipped source. Across characters, a bright centre survives overlap with a faint outer band.
+Left to right in each strip are the fueled torch, hooded lantern and Eternal Light Coin. Their outer radii are **20, 29 and 40 native map pixels**. The torch and lantern give warm light. The coin gives blue-white light. Each character uses their widest equipped source. Across characters, a bright centre survives overlap with a faint outer band.
 
 ![Shattered Lands, three pools at the same spot](sl-radii.png)
 

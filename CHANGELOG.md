@@ -62,7 +62,7 @@ Releases, newest first (2.17.1 and older in the archive):
 **New in both games**
 
 - The Day and night option follows the clock outdoors. Roofed rooms and caves take a warm tint from 18:00 to 06:00. The leader’s square sets the lighting for the view.
-- Each party member can light the map while walking or fighting. A torch in hand reaches 20 pixels, a hooded lantern 29, and the Eternal Coin at the neck casts cold blue-white light across 40. The new lantern square leaves the girdle free.
+- Each party member can light the map while walking or fighting. A torch in hand reaches 20 pixels, a hooded lantern 29, and the Eternal Light Coin at the neck casts cold blue-white light across 40. The new lantern square leaves the girdle free.
 - Torches burn for 60 game minutes while held with lighting on. A completed rest refills surviving party torches in hands and packs.
 - Flames, hot coals, candles, fire elementals and 48 individual NPCs cast local pools. NPC torches keep their fuel. A defeated hostile light bearer can drop a usable torch or lantern.
 

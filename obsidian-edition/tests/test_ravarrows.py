@@ -359,7 +359,10 @@ class LeftoverTests(unittest.TestCase):
         self.assertEqual(gd.item_name(1), "Club")
         gd.mod_names = ravager.item_names([b"Lucky Stone"])
         self.assertEqual(gd.item_name(ravager.KEEPSAKE_NAMES_FIRST), "Lucky Stone")
-        self.assertEqual(gd.item_name(ravager.NAMES_GAME + ravager.NAMES_ROOM - 1), "Eternal Coin")
+        self.assertEqual(gd.item_name(415), "Hooded Lantern")
+        self.assertEqual(gd.item_name(416), "item 416")
+        self.assertEqual(gd.item_name(417), "Eternal Light Coin")
+        self.assertEqual(gd.item_name(418), "item 418")
 
 
 class CopyTests(unittest.TestCase):

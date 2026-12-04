@@ -143,7 +143,7 @@ class NamesTests(unittest.TestCase):
         table = ravager.item_names([b"Slavepen key"])
         at = (ravager.KEEPSAKE_NAMES_FIRST - ravager.NAMES_GAME) * ravager.NAME_KEPT
         self.assertEqual(table[at:at + 13], b"Slavepen key\0")
-        self.assertEqual(len(table), ravager.NAMES_ROOM * ravager.NAME_KEPT)
+        self.assertEqual(len(table), ravager.NAME_STORAGE_ROWS * ravager.NAME_KEPT)
 
     def test_keepsakes_after_the_mods_names(self):
         """The keepsakes' names come after every one of the mod's (names.NAMES at ravager.mod_name): none of
@@ -153,7 +153,7 @@ class NamesTests(unittest.TestCase):
         table = ravager.item_names([b"Long Sword"] * ravager.NAMES_ROOM)
         for entry, name in names.NAMES.items():
             at = (ravager.mod_name(entry) - ravager.NAMES_GAME) * ravager.NAME_KEPT
-            self.assertEqual(table[at:at + ravager.NAME_KEPT].split(b"\0")[0], name[:ravager.NAME_KEPT - 1], hex(entry))
+            self.assertEqual(table[at:].split(b"\0", 1)[0], name, hex(entry))
 
 
 class ObjectTests(unittest.TestCase):

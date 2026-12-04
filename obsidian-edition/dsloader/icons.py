@@ -632,7 +632,7 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Obsidian Axe", 0xFB61, 2490, 2491, lambda r: recolour(r, AXE_OBSIDIAN)),
     ("Torch", 0xFC05, lightart.TORCH, lightart.TORCH + 1, lambda _: lightart.drawing(lightart.TORCH)),
     ("Lantern", 0xFC01, lightart.LANTERN, lightart.LANTERN + 1, lambda _: lightart.drawing(lightart.LANTERN)),
-    ("Eternal light coin necklace", 0x86DD, lightart.COIN, lightart.COIN + 1, lambda _: lightart.drawing(lightart.COIN)),
+    ("Eternal Light Coin necklace", 0x86DD, lightart.COIN, lightart.COIN + 1, lambda _: lightart.drawing(lightart.COIN)),
     # the game's only great axe is its Great Axe +3, its green gem (1, 2) the magic: a plain one's
     # has the handle's mauves there
     ("Great Axe", 0xFC06, 2492, 2493, lambda r: recolour(r, {1: 58, 2: 59})),

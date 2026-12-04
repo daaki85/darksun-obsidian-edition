@@ -75,7 +75,7 @@ def names_chunk(own: bytes) -> bytes:
     out = bytearray(own)
     for entry in range(GAME_NAMES, GAME_NAMES + names.EXTRA):
         name = names.NAMES[entry]
-        assert len(name) < names.KEPT, name  # (15 letters at most, as the game's own)
+        assert len(name) < NAME_SIZE, name
         out += name.ljust(NAME_SIZE, b"\0")
     return bytes(out)
 

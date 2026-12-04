@@ -114,7 +114,7 @@ class HelperTests(unittest.TestCase):
         hdr = image.find(HDR_SIG)
         count, = struct.unpack_from("<H", image, hdr + names.TSR_NAMES_COUNT)
         self.assertEqual(count, names.EXTRA)
-        self.assertTrue(all(len(name) < names.KEPT for name in names.NAMES.values()))
+        self.assertTrue(all(len(name) < game.ITEM_NAME_SIZE for name in names.NAMES.values()))
 
 
 if __name__ == "__main__":

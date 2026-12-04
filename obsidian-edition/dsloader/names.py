@@ -1,11 +1,9 @@
 """Names for the Loader's own items, past the game's own 322 in its name table.
 
 The game reads its item names (GPLDATA's NAME chunk: 322 of 25 bytes, numbered 0-321) into
-memory as it starts and as each game is loaded; an item names its entry by number, and nothing
-in the game checks that number against 322. The patched game has DSCLOG reserve room for
-NAMES_EXTRA more each time and copy its own names into them (PROBE_NAMES_SIZE and
-PROBE_NAMES_FILL), noting where in its header (names_ptr). The Loader's items name those
-entries (from OWN on: RING, TOOLS), so they take nothing of the game's.
+memory as it starts and as each game is loaded. The Loader appends its names to its GPLDATA
+copy in full 25-byte rows (itemtables.names_chunk). DSCLOG records the loaded table's address.
+An item stores only its name number, so renaming a row also updates items in existing saves.
 
 Earlier versions borrowed two of the game's entries instead: one nothing used (the ring's) and
 the label of the rest button's icon (the tools'). Their items get today's entries (migrate),
@@ -19,7 +17,6 @@ from .game import GameData
 
 OWN = 0x142  # the game's own names: 0-321
 EXTRA = 61  # how many DSCLOG adds (its NAMES_EXTRA)
-KEPT = 16  # (DSCLOG's NAME_KEPT: a name's letters at most, and its NUL, in EXTRA_NAMES; padded to 25 in the game's table)
 RING, TOOLS = ring.NAME_ENTRY, tools.NAME_ENTRY  # 0x142, 0x143
 NAMES = {RING: ring.NAME, TOOLS: tools.NAME, **npcitems.NAMES, **arms.NAMES,
          worldgear.BRACERS_NAME: b"Bracers/Defns", **worldgear.NAMES, **tome.NAMES, **robes.NAMES,

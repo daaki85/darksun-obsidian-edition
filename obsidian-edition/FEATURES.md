@@ -1142,7 +1142,7 @@ Uhubito’s office in Tyr, for example, the street visible through the doorway s
 room’s tint. Step outside and the whole view takes the street’s tint. Fires and other
 animated colours keep their glow.
 
-In both games a torch in hand lights 20 pixels around its carrier. A hooded lantern lights 29 pixels and hangs at the hip, leaving the girdle free for a belt. The Eternal Coin at the neck casts blue-white light out to 40 pixels. If a character wears several lights, the one with the widest reach lights the map. Lights follow the character who wears them. A torch burns for an hour of game time
+In both games a torch in hand lights 20 pixels around its carrier. A hooded lantern lights 29 pixels and hangs at the hip, leaving the girdle free for a belt. The Eternal Light Coin at the neck casts blue-white light out to 40 pixels. If a character wears several lights, the one with the widest reach lights the map. Lights follow the character who wears them. A torch burns for an hour of game time
 while held with **Day and night** on. The lantern and coin last indefinitely.
 
 The lantern square below the waist stays visible with **Day and night** off. Changing the switch leaves equipped items in place. In older saves a lantern worn on the girdle still gives light when lighting is on.

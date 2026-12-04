@@ -306,7 +306,7 @@ TROOP_LEADER, WYRMIAS = 18, 32
 
 # The torch uses the game's Torch name. The lantern has a material-free girdle type.
 LANTERN_NAME, LIGHT_COIN_NAME = 0x17D, 0x17E
-NAMES.update({LANTERN_NAME: b"Hooded Lantern", LIGHT_COIN_NAME: b"Eternal Coin"})
+NAMES.update({LANTERN_NAME: b"Hooded Lantern", LIGHT_COIN_NAME: b"Eternal Light Coin"})
 TORCH_ITEM = torchfuel.fresh(armour(game.TORCH_TYPE, 44, 0x10000 - lightart.TORCH, 1, plus=0))
 LANTERN_ITEM = armour(game.LANTERN_TYPE, LANTERN_NAME, 0x10000 - lightart.LANTERN, 10, plus=0)
 LIGHT_COIN_ITEM = armour(36, LIGHT_COIN_NAME, 0x10000 - lightart.COIN, 0, plus=0)

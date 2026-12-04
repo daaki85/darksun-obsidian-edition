@@ -203,7 +203,7 @@ GIVEN = (SHADOWSEEKER,)  # (the items the Loader gives in the game itself, not p
 LIGHTS = {
     "torch": Gear(_mod(game.TORCH_TYPE), b"TORCH", 1, 0, Picture(lightart.TORCH), 1610, 0),
     "hooded lantern": Gear(_mod(game.LANTERN_TYPE), worldgear.LANTERN_NAME, 10, 0, Picture(lightart.LANTERN), 1610, 0),
-    "eternal coin": Gear(70, worldgear.LIGHT_COIN_NAME, 0, 0, Picture(lightart.COIN), 967, 0),
+    "eternal light coin": Gear(70, worldgear.LIGHT_COIN_NAME, 0, 0, Picture(lightart.COIN), 967, 0),
 }
 GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC, **LIGHTS}
 
@@ -254,7 +254,7 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     # magic weapons' carriers
     202: ("short sword +2",),
     3087: ("short sword +3",),
-    5164: ("pick +2", "eternal coin"),
+    5164: ("pick +2", "eternal light coin"),
     195: ("pick +3", "javelin lightning", "javelin +2", CLOAK_OF_PROTECTION),
     107: ("great axe +1",),
     502: ("great axe +2",),

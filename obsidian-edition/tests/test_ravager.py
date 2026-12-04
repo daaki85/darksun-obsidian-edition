@@ -110,7 +110,7 @@ class TableTests(unittest.TestCase):
                                 "DSCLOG2.EXE"), "rb").read()
         image, hdr, tail, _ = helper_parts(exe)
         off, count = struct.unpack_from("<HH", image, hdr + ravager.TSR_NAMES_OFF)
-        self.assertEqual(count, ravager.NAMES_ROOM)
+        self.assertEqual(count, ravager.NAME_STORAGE_ROWS)
         self.assertEqual(image[tail + off:tail + off + count * ravager.NAME_KEPT],  # (in the tail)
                          bytes(count * ravager.NAME_KEPT))
         table = ravager.item_names()

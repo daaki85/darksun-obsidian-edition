@@ -183,6 +183,8 @@ NAME_READS = (0x5E496, 0x768A3, 0x7B036, 0x7B081, 0x98CAA, 0x9A227, 0x9A252)
 # attaches) are names 256 on. The mod's own come first, each at 256 + its Shattered Lands entry less
 # names.OWN (so the mod's Short Sword, SL's 144h, is 258).
 NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 162, 16
+# The last name (417) spans two storage rows. 418 remains an unnamed item.
+NAME_STORAGE_ROWS = NAMES_ROOM + 1
 TSR_NAMES_OFF, TSR_NAMES_COUNT = 196, 198
 # The party transfer's keepsakes' names (ravitems) after the mod's, names.EXTRA (59 since the Chitinward's three,
 # 2026-11-30) of them: at 50 they took the places of the last six, the Ravager weapons' (Great Sword, Lotulis,
@@ -242,10 +244,13 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
     party transfer's keepsakes' KEPT from KEEPSAKE_NAMES_FIRST (as many as there is room for before
     RAV_NAMES_FIRST), and RAV_NAMES last."""
     from . import names
-    out = bytearray(NAMES_ROOM * NAME_KEPT)
+    out = bytearray(NAME_STORAGE_ROWS * NAME_KEPT)
     for entry, name in names.NAMES.items():
         at = (mod_name(entry) - NAMES_GAME) * NAME_KEPT
-        out[at:at + NAME_KEPT] = name[:NAME_KEPT - 1].ljust(NAME_KEPT, b"\0")
+        width = 2 * NAME_KEPT if mod_name(entry) == NAMES_GAME + NAMES_ROOM - 1 else NAME_KEPT
+        if len(name) >= width:
+            raise ValueError(f"item name exceeds its storage: {name!r}")
+        out[at:at + width] = name.ljust(width, b"\0")
     for i, name in enumerate(kept[:RAV_NAMES_FIRST - KEEPSAKE_NAMES_FIRST]):
         at = (KEEPSAKE_NAMES_FIRST - NAMES_GAME + i) * NAME_KEPT
         out[at:at + NAME_KEPT] = name[:NAME_KEPT - 1].ljust(NAME_KEPT, b"\0")
