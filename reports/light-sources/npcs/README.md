@@ -1,5 +1,8 @@
 # NPC lights for the held trial
 
+The [same-area reload and loot checks](../../../playtest/logs/2026-12-04-npc-light-loads.md) record how the Loader follows these placements through a save, a walk and combat.
+
+
 ## Eight approved placements
 
 Placement numbers refer to the original region entity table. The pictures show the standing figures. Each row names individual placements so approving a guard does not equip every creature that shares its picture.

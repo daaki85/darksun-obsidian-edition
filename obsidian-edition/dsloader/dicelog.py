@@ -811,6 +811,7 @@ class DiceLog:
             # (the seed and three captures: the fourth word, +30, is DSCLOG2's HDR_LEN, never written)
             self.guest.write(hdr + TSR_SEED_OFF, struct.pack("<4H", SEED, TARGET_GLOBAL, 0, 0))
             self.game = GameData(self.guest, ds)
+            self.game.game_dir = self.game_dir
             if hasattr(self.guest, "item_gate"):  # (the gate is this game's: GameData makes one only
                 old = self.guest.item_gate          # for a guest that has none, so a game started
                 if old is not None:                 # again needs its own, with its own data segment)
@@ -1131,6 +1132,8 @@ class DiceLog:
             self._panel.resize(settings["combat_log_size"])
         self._panel.open = settings.get("combat_log_open") is True  # (hidden till L)
         self.game_dir = settings.get("game_dir") or self.game_dir
+        if self.game is not None:
+            self.game.game_dir = self.game_dir
         self.vulture_on = bool(settings.get("vulture", True))
         self.defiler_scrolls = settings.get("defiler_scrolls", True) is not False
         self.ring_mode = rings.mode(settings)
@@ -2898,6 +2901,7 @@ class DiceLog:
             self._party_clock = clock
         if party != self._party or back:  # (the same party loaded again: its clock goes back)
             self._party, self._party_changed_at = party, now
+            self.game._light_region = None
             self._forget_destroyed()  # (a game loaded: its creatures aren't the ones destroyed)
         if now - self._party_changed_at < LOAD_SETTLE:
             if self.tracker:

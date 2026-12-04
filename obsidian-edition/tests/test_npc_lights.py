@@ -5,10 +5,33 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
-from dsloader import game, npclights, ravlog, targeting, worldlights
+from dsloader import dataitems, game, npclights, ravlog, targeting, worldlights
+
+
+class RegionTests(unittest.TestCase):
+    def test_prepared_region_takes_precedence(self):
+        from test_core import build_gff
+        for rv, area, original, copy in [(False, 41, 'RGN29.GFF', 'RGN29.GFF'),
+                                          (True, 1, 'RGN001.GFF', 'RGN0012.GFF')]:
+            with self.subTest(rv=rv), TemporaryDirectory() as folder:
+                install, dos = Path(folder, 'game'), Path(folder, 'dos')
+                install.mkdir()
+                dos.mkdir()
+                stock = dataitems.ENTITY.pack(32, 48, 0, 15, -293)
+                added = dataitems.ENTITY.pack(64, 80, 0, 15, -293)
+                for path, table in [(install/original, stock), (dos/copy, stock+added)]:
+                    path.write_bytes(build_gff({('ETAB', area): table}))
+                with patch('dsloader.launch.DOS_DIR', str(dos)):
+                    self.assertEqual(npclights.region_homes(rv, area, str(install)),
+                                     {0: (293, 2, 3), 1: (293, 4, 5)})
 
 
 class PlacementTests(unittest.TestCase):
+    def setUp(self):
+        patcher = patch.object(npclights, 'region_homes')
+        self.homes = patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_approved_placements(self):
         for rv in (False, True):
             if rv:
@@ -30,11 +53,114 @@ class PlacementTests(unittest.TestCase):
             struct.pack_into('<H', table, i*size+1, entity)
             struct.pack_into('<HH', table, i*size+9, x, y)
             struct.pack_into('<h', table, i*size+26, obj)
+        gd.combatants.return_value = {0: 8, 1: 9, 2: 10}
+        self.homes.return_value = {52: (obj, 63, 5), 54: (obj, 84, 5), 165: (obj, 124, 25)}
         expected = {(60, obj): 2, (168, obj): 2}
         self.assertEqual(npclights.live_rules(gd, False, area, table), expected)
         struct.pack_into('<HH', table, 9, 1032, 104)
         struct.pack_into('<HH', table, size+9, 1016, 88)
         self.assertEqual(npclights.live_rules(gd, False, area, table), expected)
+
+    def test_cold_load_twins_and_two_same_area_reloads(self):
+        for rv, area, obj, approved, other in [(False, 41, 293, 110, 112),
+                                                (False, 14, 251, 52, 54),
+                                                (True, 50, 136, 296, 307)]:
+            with self.subTest(rv=rv, obj=obj):
+                size = 37 if rv else 32
+                if rv:
+                    ravlog.apply_layout()
+                    self.addCleanup(ravlog.restore_layout)
+                table = bytearray(2 * size)
+                gd = Mock()
+                self.homes.return_value = {approved: (obj, 10, 20), other: (obj, 20, 20)}
+                kind = (npclights.RAV if rv else npclights.SL)[area][approved, obj][0]
+                for cycle, cols in enumerate(((12, 18), (18, 12), (15, 15))):
+                    gd._light_region = None
+                    gd.combatants.return_value = {0: 8 + cycle, 1: 22 - cycle}
+                    for slot, col in enumerate(cols):
+                        at = slot * size
+                        struct.pack_into('<H', table, at+1, 40+slot)
+                        struct.pack_into('<HH', table, at+9+rv, col*16, 20*16)
+                        struct.pack_into('<h', table, at+26+rv, obj)
+                    expected = {} if cycle == 2 else {(40 + cycle, obj): kind}
+                    self.assertEqual(npclights.live_rules(gd, rv, area, table), expected)
+
+    def test_verified_creature_rosters_survive_exchanged_positions_and_sorted_entities(self):
+        for (rv, area, obj), roster in npclights._CREATURE_ROSTERS.items():
+            size = 37 if rv else 32
+            with self.subTest(rv=rv, area=area), patch.object(targeting, 'MAP_THING_SIZE', size):
+                rows = {e: (obj, i, 20) for i, e in enumerate(roster)}
+                self.homes.return_value = rows
+                table = bytearray(size * len(rows))
+                gd = Mock()
+                gd.combatants.return_value = dict(enumerate(roster.values()))
+                for i in range(len(rows)):
+                    struct.pack_into('<H', table, i*size+1, 777-i)
+                    struct.pack_into('<HH', table, i*size+9+rv, 16*(len(rows)-1-i), 320)
+                    struct.pack_into('<h', table, i*size+26+rv, obj)
+                placements = (npclights.RAV if rv else npclights.SL)[area]
+                expected = {(777-i, obj): placements[e, obj][0] for i, e in enumerate(roster)
+                            if (e, obj) in placements}
+                self.assertEqual(npclights.live_rules(gd, rv, area, table), expected)
+                # The fountain script spawns another guard of the same object.
+                # It survives when the approved owner dies and occupies his square.
+                extra = len(rows)
+                table.extend(table[:size])
+                struct.pack_into('<H', table, extra*size+1, 888)
+                gd.combatants.return_value[extra] = 31
+                self.assertEqual(npclights.live_rules(gd, rv, area, table), expected)
+                del gd.combatants.return_value[0]
+                expected.pop((777, obj), None)
+                self.assertEqual(npclights.live_rules(gd, rv, area, table), expected)
+
+    def test_partial_table_does_not_permanently_bind_the_first_twin(self):
+        gd = Mock()
+        self.homes.return_value = {110: (293, 90, 28), 112: (293, 88, 29)}
+        size = targeting.MAP_THING_SIZE
+        table = bytearray(2*size)
+        def actor(slot, entity, col, row):
+            at = slot*size
+            struct.pack_into('<H', table, at+1, entity)
+            struct.pack_into('<HH', table, at+9, col*16, row*16)
+            struct.pack_into('<h', table, at+26, 293)
+        actor(0, 117, 90, 28)
+        gd.combatants.return_value = {0: 9}
+        npclights.live_rules(gd, False, 41, table)
+        actor(0, 117, 88, 29)
+        actor(1, 113, 91, 28)
+        gd.combatants.return_value[1] = 8
+        self.assertEqual(npclights.live_rules(gd, False, 41, table), {(113, 293): 1})
+
+    def test_unique_object_far_from_home_and_unlit_neighbour(self):
+        gd = Mock()
+        self.homes.return_value = {110: (293, 90, 28)}
+        gd.combatants.return_value = {0: 8}
+        table = bytearray(targeting.MAP_THING_SIZE*2)
+        for slot in range(2):
+            at = slot*targeting.MAP_THING_SIZE
+            struct.pack_into('<H', table, at+1, 400+slot)
+            struct.pack_into('<HH', table, at+9, (5+slot)*16, 80*16)
+            struct.pack_into('<h', table, at+26, 293)
+        self.assertEqual(npclights.live_rules(gd, False, 41, table), {(400, 293): 1})
+        # A prepared ETAB with an additional guard at the visible NPC's position.
+        gd._light_region = None
+        self.homes.return_value[600] = (293, 5, 80)
+        self.assertEqual(npclights.live_rules(gd, False, 41, table), {})
+
+    def test_castle_guard_uses_prepared_object_or_stock_save(self):
+        gd = Mock()
+        self.homes.return_value = {121: (2560, 72, 66), 130: (55, 80, 80)}
+        gd.combatants.return_value = {0: 8, 1: 9}
+        size = targeting.MAP_THING_SIZE
+        table = bytearray(2*size)
+        for slot, col in enumerate((72, 80)):
+            struct.pack_into('<H', table, slot*size+1, 400+slot)
+            struct.pack_into('<HH', table, slot*size+9, col*16, (66 if slot == 0 else 80)*16)
+        struct.pack_into('<h', table, size+26, 55)
+        for obj in (2560, 55):
+            gd._light_region = None
+            struct.pack_into('<h', table, 26, obj)
+            self.assertEqual(npclights.live_rules(gd, False, 0x1c, table), {(400, obj): 1})
 
     def check_placement(self, rv, area, entity, obj, kind):
         gd = Mock()
@@ -54,6 +180,11 @@ class PlacementTests(unittest.TestCase):
         actor = bytearray(game.CREATURE_SIZE)
         actor[0] = 10
         gd.creature.return_value = actor
+        col, row = (npclights.RAV if rv else npclights.SL)[area][entity, obj][1:]
+        self.homes.return_value = {entity: (obj, col, row), 999: (obj, col+8, row)}
+        gd.combatants.return_value = {17: 12, 18: 13}
+        struct.pack_into('<HH', data, at+9+rv, 16*(col+1), 16*row)
+        struct.pack_into('<HH', data, at+size+9+rv, 16*(col+8), 16*row)
         before = worldlights.profiles(gd, rv)
         self.assertEqual(before[34:38], bytes([kind, 10 if kind == 1 else 20, 0, 0]))
         self.assertEqual(worldlights.profiles(gd, rv, daytime_sky=lambda square: True), worldlights.EMPTY)

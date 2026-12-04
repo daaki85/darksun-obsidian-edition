@@ -38,40 +38,123 @@ RAV = {
     0x43: {(206, 206): (1, 45, 27), (796, 200): (2, 35, 87)},
 }
 
-@lru_cache(maxsize=None)
-def _home_squares(ravager, area):
-    placements = (RAV if ravager else SL)[area]
-    return {(key[1], col, row): key for key, (_, col, row) in placements.items()}
+# ETAB entries and creature slots observed together in native saves and reloads.
+# Validate the prepared placements and the creature slots, including unlit twins.
+# A scripted reinforcement can have the same object as a slain original.
+_CREATURE_ROSTERS = {
+    (False, 0x29, 293): {110: 8, 112: 9},
+    (False, 0x0e, 251): {21: 5, 52: 6, 54: 7, 72: 8, 165: 11},
+    (True, 0x32, 136): {296: 14, 307: 15},
+}
+
+
+def region_homes(ravager, area, game_dir):
+    """Use the ETAB the game opens, including any actors added to the prepared copy."""
+    from . import launch, ravager as sequel
+    from .files import find_file
+    name = f"RGN{area:03X}.GFF" if ravager else f"RGN{area:02X}.GFF"
+    copy = sequel.region_copies().get(name) if ravager else name
+    path = find_file(launch.DOS_DIR, copy) if copy else None
+    if not path:
+        if ravager:
+            folder = game_dir if sequel.is_wotr_dir(game_dir) else sequel.find_dir(game_dir)
+        else:
+            folder = launch.find_game_dir(game_dir)
+        path = find_file(folder, name) if folder else None
+    if not path:
+        return {}
+    try:
+        table = gff.read_gff(Path(path).read_bytes())["ETAB", area]
+        return {i: (abs(obj), x >> 4, y >> 4)
+                for i, (x, y, _, _, obj) in enumerate(dataitems.ENTITY.iter_unpack(table))}
+    except (OSError, gff.GffError, KeyError, struct.error):
+        return {}
+
+
+def _nearest(homes, actors):
+    """Pair mutually closest homes and actors. Equal distances supply no identity."""
+    while homes and actors:
+        distances = {(home, actor): (hx - x)**2 + (hy - y)**2
+                     for home, (hx, hy) in homes.items() for actor, (x, y) in actors.items()}
+        pairs = []
+        for home in homes:
+            distance = min(distances[home, actor] for actor in actors)
+            nearest = [actor for actor in actors if distances[home, actor] == distance]
+            if len(nearest) == 1:
+                actor = nearest[0]
+                if all(other == home or distances[other, actor] > distance for other in homes):
+                    pairs.append((home, actor))
+        if not pairs:
+            break
+        for home, actor in pairs:
+            yield home, actor
+            del homes[home], actors[actor]
 
 
 def live_rules(gd, ravager, area, table):
-    """Resolve the native entity numbers after the game snaps actors to the square grid.
-
-    On area entry some actors move in the Y-sorted entity table. Identify them at
-    their authored square, then follow the entity/object pair as the figure walks.
-    Match stock entity numbers for saves where the original numbering survives.
-    """
-    placements = (RAV if ravager else SL).get(area)
+    """Identify all twins together, including unlit ones. Follow the bound creature as it walks."""
+    placements = (RAV if ravager else SL).get(area, {})
     region = (ravager, area)
     if getattr(gd, '_light_region', None) != region:
         gd._light_region = region
         gd._light_entities = {}
-    if not placements:
+        gd._light_homes = {}
+        gd._light_aliases = {}
+        gd._light_profiles = dict(placements)
+        if placements:
+            rows = region_homes(ravager, area, gd.game_dir)
+            approved_objects = {obj for _, obj in placements}
+            for (entry, original), (_, col, row) in placements.items():
+                current = rows.get(entry)
+                if current and current[0] != original and current[1:] == (col, row):
+                    # The Loader may already have given this actor private equipment
+                    # (e.g. the Castle Guard). An older save still uses the stock object.
+                    gd._light_profiles[entry, current[0]] = placements[entry, original]
+                    gd._light_aliases[entry, original] = current[0]
+                    approved_objects.add(current[0])
+                    gd._light_homes.setdefault(original, {})[entry] = (col, row)
+            for entry, (obj, col, row) in rows.items():
+                if obj in approved_objects:
+                    gd._light_homes.setdefault(obj, {})[entry] = (col, row)
+    if not gd._light_homes:
         return {}
-    known = gd._light_entities
-    if len(known) == len(placements):
-        return {entity: placements[key][0] for key, entity in known.items()}
-    homes = _home_squares(ravager, area)
-    for at in range(0, len(table), targeting.MAP_THING_SIZE):
+    owners = gd.combatants()
+    groups = {}
+    for thing, owner in owners.items():
+        at = thing * targeting.MAP_THING_SIZE
+        if owner < game.PARTY_SIZE or at + targeting.MAP_THING_SIZE > len(table):
+            continue
         obj, = struct.unpack_from('<h', table, at + (27 if ravager else 26))
-        x, y = struct.unpack_from('<HH', table, at + (10 if ravager else 9))
-        placement = homes.get((obj, x >> 4, y >> 4))
-        if placement is not None and placement not in known:
+        if obj in gd._light_homes:
             entity, = struct.unpack_from('<H', table, at + 1)
-            if (entity, obj) not in known.values():
-                known[placement] = (entity, obj)
-    rules = {key: profile for key, (profile, _, _) in placements.items() if key not in known}
-    rules.update((entity, placements[key][0]) for key, entity in known.items())
+            x, y = struct.unpack_from('<HH', table, at + (10 if ravager else 9))
+            groups.setdefault(obj, {})[owner] = (entity, x >> 4, y >> 4)
+    rules = {}
+    for obj, actors in groups.items():
+        homes = gd._light_homes[obj]
+        known = gd._light_entities.setdefault(obj, {})
+        roster = _CREATURE_ROSTERS.get((ravager, area, obj))
+        if (roster and homes.keys() == roster.keys()
+                and (known == roster or set(roster.values()).issubset(actors))):
+            known.update(roster)
+        elif len(homes) == 1:
+            if len(actors) != 1:
+                continue
+            known = {next(iter(homes)): next(iter(actors))}
+        elif len(actors) <= len(homes):
+            # A lone twin may be standing at another twin's home while the
+            # native table is filling. Reconsider provisional pairs next poll.
+            if len(actors) != len(homes):
+                known = known.copy()
+            bound = set(known.values())
+            known.update(_nearest({key: xy for key, xy in homes.items() if key not in known},
+                                  {who: xy[1:] for who, xy in actors.items() if who not in bound}))
+        for entry, owner in known.items():
+            if gd._light_aliases.get((entry, obj)) in groups:
+                continue
+            profile = gd._light_profiles.get((entry, obj))
+            if profile and owner in actors:
+                rules[actors[owner][0], obj] = profile[0]
     return rules
 
 

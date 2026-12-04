@@ -139,6 +139,7 @@ class NpcItemTests(unittest.TestCase):
         addr = gd.ds * 16 + targeting.MAP_THINGS + thing * targeting.MAP_THING_SIZE
         stock = item_at(self.m, 82)
         with TemporaryDirectory() as folder, patch('dsloader.launch.DOS_DIR', folder), \
+                patch.object(npclights, 'region_homes', return_value={369: (37, 8, 88), 110: (293, 90, 28)}), \
                 patch.object(gd, 'in_combat', return_value=True) as combat, \
                 patch.object(npclights.rings, 'enemies', return_value=[thing]) as foes:
             Path(folder, 'SEGOBJEX.GFF').touch()
