@@ -179,3 +179,32 @@ The live wide shelf shows up to 24 offers in four columns and six rows at the or
 Disposable in-memory stock fixtures gave the Shattered Lands merchant 33 offers and the Ravager merchant 30. Each first shelf showed 24. MORE showed the remaining nine or six, then returned to the first shelf. Clicking the fifth row routed to native page 3, slot 1 in both games and passed the item and price checks. The regular nine-offer shop displayed its nine offers. [Shattered Lands fixture](../playtest/reviews/wide-screens/sl-24-offer-shelf.png) · [Ravager fixture](../playtest/reviews/wide-screens/rav-24-offer-shelf.png) · [Regular shop](../playtest/reviews/wide-screens/sl-shelf-lettering-live.png)
 
 The shop now takes the portrait frame and both button faces from the active game resources. The buttons have 42×12 hit boxes and 40×12 painted faces. The expanded shop retains each complete painted face, and centres it on the portrait. The selected customer’s class and kit or features occupy the stone under the equipment message. The updated Shattered Lands captures open the merchant through his dialogue. The full-stock Ravager fixture enters the shop directly and supplies Notaku’s verified native portrait selection (PORT 23). In both games the enlarged face, SELL and MORE matched the corresponding native-page pixels, including the borders.
+
+### Review 12 — weapon name widths and live shop transactions
+
+The native attack formatter passes its complete name to the window printer at SL file offset 72963h and Ravager 7B086h. The wide sheet reads that string before the printer clips it. It uses the player's FONT 100, measures the ink and shadow, and picks the largest integer scale up to 4× that fits before Small. Ordinary names retain their original scale.
+
+I enumerated the weapon records in the Loader's SEGOBJEX.GFF and OBJEX2.GFF copies, including weapons used for specialization and conjured weapons, looked up their game names, applied the signed bonus prefix used by the sheet, and measured each spelling. The two games have the same maximum advance in this catalogue. Read the names with the capitalization each game prints.
+
+| Game | Longest by characters | Widest by FONT 100 advance | Visible clearance after the shadow at 1080p |
+|---|---|---|---|
+| Shattered Lands | +1 Spiritual Hammer (19) | +1 Spiritual Hammer, 92 game pixels | 12 px |
+| Ravager | +2 Staff paralysis (18) | +3 Promere hammer, 92 game pixels | 12 px |
+
+The two width fixtures put those name IDs and bonuses on equipped records in disposable sessions. They exercise the real formatter and layout. Their damage numbers describe the fixture equipment. The separate Ar'Anda capture uses her own loadout. A pixel comparison checks the entire name cell against FONT 100. It passed for the three labels above, +4 Dragonsbane, +2 El's Drinker and Ar'Anda's +1 Longsword. The longsword fits at 4× with 28 px clear. The THAC0 column now prints the native number without the T prefix.
+
+[Shattered Lands width fixture](../playtest/reviews/wide-screens/sl-weapon-name-width.png) · [Ravager width fixture](../playtest/reviews/wide-screens/rav-weapon-name-width.png) · [Ar'Anda](../playtest/reviews/wide-screens/rav-thief-sheet-live.png)
+
+Both games passed native-to-wide comparisons on a ranger-only sheet (SLNT and HIDE), a three-weapon loadout with a fourth bite row, bare claws and bite, and a non-kreen unarmed character with zero current and maximum PSP. The wide sheet labels natural attacks from the game's attack set, moves the multiplier to APR, and omits PSI when the character has no PSP capacity. Natural attacks without a native THAC0 have an N/A entry and an explanation.
+
+The shop stays at four columns by six rows. These runs used disposable stock and recorded the purse, the item on the guest pointer, the merchant's linked stock and the quoted shelf record. Guest page 4 is the start of the second wide page. A purchase puts the item on the pointer, including when all twelve pack cells are occupied. SELL and the native TAKE IT confirmation sell that held item.
+
+| Live check | Shattered Lands | Ravager |
+|---|---|---|
+| Buy from second wide page | Through Kalzith's dialogue, bought item 49 for 35. Purse 5,000 → 4,965. Item 49 left the merchant list and appeared on the pointer. | Bought item 49 for 29. Purse 5,000 → 4,971. Item 49 left the merchant list and appeared on the pointer. |
+| Sell that same item | Received 21. Purse 4,965 → 4,986. Pointer emptied. | Received 17. Purse 4,971 → 4,988. Pointer emptied. |
+| Matching icons | Six scroll offers shared the icon. Two cost 9,000. Buying item 209 put 209 on the pointer and left 210 in stock. Selling put 209 back in the merchant's pack. | The icons for items 49 and 57 matched. The 29-piece click delivered 49 and left the 36-piece item 57 in stock. |
+| Full pack and insufficient funds | Gerakis had cells 14–25 occupied during the successful 35-piece purchase. With zero gold a one-piece offer left gold and pointer unchanged. | With cells 14–25 occupied a 29-piece purchase took 50,000 → 49,971. With zero gold the same quote left the pointer empty and the purse at zero. |
+| Partial last page and refresh | 29 offers gave five on the final page. Buying rebuilt the shelf. Switching customer and reopening read the current list and prices. | 33 offers gave nine on the final page. Buying rebuilt it with 32. Switching customer and reopening read the current list and prices. |
+
+One timing issue remains in the live shop. For Kalzith's scroll, the game repainted with eight offers before the Loader finished returning the sold scroll to stock. The ninth offer appeared when the customer changed. A redraw at sale confirmation alone cannot guarantee that a later Loader buyback is visible on an untouched shelf. Keep #77 in draft until that idle refresh is verified.
