@@ -38,6 +38,15 @@ runs the Draxans stayed in the house on the street's west side, one Draxan's tur
 dice log) and neither `ravfight.py fight` nor `tabfight` freed it: start again rather than wait. A helper's counters
 in play (`ghost_draws`, `spec_hits`, ...): `helpervars.py NAME...` (`--sl` for DSCLOG).
 
+**A readied item's power, and saving in the sequel** (2026-12-04, logs/2026-12-04-ravager-aranda-shadowseeker.md): the
+game puts a weapon's helpful power on its wielder (an effect record at the game's effects, 10 bytes: owner, caster,
+spell, the effect at +6, handle +7, 15 at +8) only as the item is readied on the inventory screen, and takes it off as
+it is taken up; **a load doesn't put it on**, so an item written into a hand in memory has no power until it is taken
+up and put back (or the Loader writes the record: `defaultparty.rav_blade_power`). Look at the effects with
+`ravmem.py` (its last column). **F5 in the sequel is SOUND EFFECTS ON/OFF, not a quick save**: save with Tab (the game
+menu), the disk icon (game 141,100), SAVE (145,105), then SAVE (252,47) on the slot list; load the same way with LOAD
+(145,92) and LOAD (252,47), about 20 s.
+
 **Keys in the sequel's window** (2026-11-29): `xdotool key --window W` delivers nothing; `xdotool
 windowfocus W` first, then a plain `xdotool key`. A DOSBox of the sequel's that ignores SIGTERM (a hung
 talk) goes with `kill -9 PID`, its own pid only.

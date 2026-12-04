@@ -116,6 +116,12 @@ Shattered Lands' Cilla's are. And whatever the rules, Terrannus, whom the sequel
 right hand (the weapon hand, the one the attacks a round count for) and his long sword in the left, has them
 swapped when a game is begun or loaded (a game under way is mended too).
 
+Ar'Anda starts the sequel with a Longsword +1 in her hand, though no psionicist may use a long sword, so once she
+put it down she could never take it up again. The Loader gives her **Shadowseeker** in its place (Shattered
+Lands' short sword +1, Kurzak's: whoever wields it sees the invisible), in the same hand and readied, its Detect
+Invisibility on her at once, when a game is begun or loaded (a game under way is mended too). It comes with the
+mod's new items, whose picture it has; without them she keeps the Longsword.
+
 ## Saves in the sequel
 
 The sequel's save and load window has [more saves](FEATURES.md#more-saves) as Shattered Lands' does: four

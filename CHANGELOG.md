@@ -70,6 +70,10 @@ Releases, newest first (2.17.1 and older in the archive):
 
 - Moved the dust renderer and its row buffer into both helpers’ tails, along with the Shattered Lands dust tables and Ravager’s item-charge formatter. The final helpers retain 2,128 and 2,624 bytes beyond their reserved segment margins respectively.
 
+**Fixed: the Loader, Wake of the Ravager** (branch `claude/ravager-aranda-short-sword`, the user's choice): Ar'Anda
+starts with Shadowseeker (Shattered Lands' short sword +1 of Detect Invisibility) in place of the Longsword +1 that no
+psionicist may use, readied with its power, as a game is begun or loaded; with the new items, whose picture it has.
+
 **Fixed: the Loader** (branch `claude/dice-log-tari-kill`, issue #558, found by Codex): a Tari's 1 on the special
 effect's d10 says its d2 decides, not "it works" before the d2's "no disease"; a kill waiting for its HP line is
 still said when the area changes before it comes. Both games for the kill.
