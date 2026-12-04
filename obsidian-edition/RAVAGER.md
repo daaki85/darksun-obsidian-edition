@@ -120,7 +120,9 @@ Ar'Anda starts the sequel with a Longsword +1 in her hand, though no psionicist 
 put it down she could never take it up again. The Loader gives her **Shadowseeker** in its place (Shattered
 Lands' short sword +1, Kurzak's: whoever wields it sees the invisible), in the same hand and readied, its Detect
 Invisibility on her at once, when a game is begun or loaded (a game under way is mended too). It comes with the
-mod's new items, whose picture it has; without them she keeps the Longsword.
+mod's new items, whose picture it has; without them she keeps the Longsword. With the game's whole 192 effects
+in play (spells and powers on anyone), there is no room for the sword's: she keeps the Longsword until a later
+load finds room.
 
 ## Saves in the sequel
 
