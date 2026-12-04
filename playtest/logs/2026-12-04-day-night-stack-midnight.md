@@ -52,7 +52,7 @@ Shattered Lands, slave pens. A thief-level fixture enabled the skill for Gerakis
 
 ![Purse over the Caravan Master and Ar’Anda’s pick result](img/2026-12-04-stack-rav8-pick.png)
 
-Wake of the Ravager, Tyr. Ar’Anda used her own skill and lifted 20 ceramic pieces from the Caravan Master.
+Wake of the Ravager, Tyr. Ar’Anda used her own skill and lifted the remaining ceramic pieces from the Caravan Master.
 
 ## Combat log after an edge scroll
 
