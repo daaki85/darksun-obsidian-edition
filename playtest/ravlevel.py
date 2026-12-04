@@ -13,7 +13,8 @@
                                                veiled_count ...), from a symbol map of dsclog2.asm
   python3 ravlevel.py foes HP                  every foe's (creature +15h 7) hit points HP, a test edit
 MEMBER is the sheet's number (0-3: the party's order)."""
-import argparse, os, struct, subprocess, sys, tempfile
+import argparse, os, struct, sys
+from buildcheck_syms import rav_helper
 PT = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(PT, '..', 'obsidian-edition'))
 from dsloader.__main__ import connect
@@ -26,27 +27,6 @@ ds = game.find_data_segment(g)
 def far(at):
     off, seg = struct.unpack('<HH', g.read(ds * 16 + at, 4))
     return seg * 16 + off
-
-
-def helper():
-    """(the helper's base address, its symbols): the INT F5h vector's segment (as ravkits.py's)."""
-    seg = struct.unpack('<H', g.read(0xF5 * 4 + 2, 2))[0]
-    dos = os.path.join(PT, '..', 'obsidian-edition', 'dos')
-    with tempfile.TemporaryDirectory() as t:
-        src, mp = os.path.join(t, 'm.asm'), os.path.join(t, 'm.map')
-        with open(src, 'w') as f:
-            f.write(f"[map symbols {mp}]\n" + open(os.path.join(dos, 'dsclog2.asm')).read())
-        subprocess.run(['nasm', '-f', 'bin', '-I', dos + '/', '-o', os.path.join(t, 'm.exe'), src], check=True)
-        listing = open(mp).read()
-    sym = {}
-    for line in listing.split('Section image')[1].split('---- Section')[0].splitlines():
-        p = line.split()
-        if len(p) == 3:
-            try:
-                sym[p[2]] = int(p[1], 16)
-            except ValueError:
-                pass
-    return seg * 16, sym
 
 
 def sheet(m):
@@ -62,7 +42,7 @@ if cmd == 'show':
               list(s[0x39:0x3C]), 'XP', struct.unpack_from('<I', s, 0)[0], 'HP most', struct.unpack_from('<h', s, 8)[0],
               'base', struct.unpack_from('<h', s, 0x0A)[0], 'saves', list(s[0x31:0x36]), 'THAC0',
               struct.unpack_from('<b', cr, 0x16)[0], 'casts left', list(g.read(ds * 16 + 0x446A + m * 0x22, 0x22)))
-    base, sym = helper()
+    base, sym = rav_helper(g)
     print('helper', ', '.join('%s %d' % (n, struct.unpack('<H', g.read(base + sym[n], 2))[0])
                               for n in ('lv_rooms', 'lv_tops', 'hd_tens', 'save_count', 'slot_count', 'xp_count', 'xp_pasts', 'xp_holds')),
           'rules %#06x rules_hi %#06x' % struct.unpack('<HH', g.read(base + sym['rules'], 2) + g.read(base + sym['rules_hi'], 2)))
@@ -80,7 +60,7 @@ elif cmd == 'set':
     print('member', m, 'XP', struct.unpack_from('<I', s, 0)[0], 'race', s[0x12], 'classes', list(s[0x1B:0x1E]),
           'levels', list(s[0x1E:0x21]))
 elif cmd == 'counts':
-    base, sym = helper()
+    base, sym = rav_helper(g)
     print(', '.join('%s %d' % (n, struct.unpack('<H', g.read(base + sym[n], 2))[0]) for n in sys.argv[2:]))
 elif cmd == 'foes':
     n = int(sys.argv[2])

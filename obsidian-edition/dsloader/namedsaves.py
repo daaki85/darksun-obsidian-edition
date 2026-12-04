@@ -18,9 +18,9 @@ every save of the sequel's folder as it starts the game (ravager.widen_files).
 
 import os
 import re
-import shutil
 from typing import Dict, List, Optional, Tuple
 
+from .files import find_file
 from .gff import GffError, read_gff, write_atomic
 from .savefile import party_chunks
 
@@ -40,20 +40,38 @@ def slot_file(page: int, slot: int) -> str:
     return f"{PAGES[page - 1]}{slot:02d}.SAV"
 
 
-def saves_dir(game_dir: str) -> str:
-    """Where the game writes its saves: GOG's cloud_saves if the game has one (mounted over its
-    folder), else its folder."""
+def saves_dir(game_dir: str, wotr: bool = False, overlay: bool = True) -> str:
+    """The folder the game writes its saves to: GOG's cloud_saves where the engine mounts it over the game
+    folder (OVERLAY: Shattered Lands in DOSBox or DOSBox-X, launch.saves_overlay), else the game folder
+    (Wake of the Ravager's configuration mounts no overlay; Dark Sun Recompiled's C: is the game folder)."""
     cloud = os.path.join(game_dir, "cloud_saves")
-    return cloud if os.path.isdir(cloud) else game_dir
+    return cloud if overlay and not wotr and os.path.isdir(cloud) else game_dir
 
 
-def slot_path(game_dir: str, page: int, slot: int) -> Optional[str]:
-    """The save the game sees in a slot: cloud_saves' over the game folder's. None if empty."""
-    for folder in dict.fromkeys((saves_dir(game_dir), game_dir)):
-        path = os.path.join(folder, slot_file(page, slot))
-        if os.path.isfile(path):
+def existing_slot(folder: str, name: str) -> Optional[str]:
+    """FOLDER's file NAME as spelt on disk (the exact spelling first where two differ only in case), or None.
+    (Not os.path.isfile on NAME: on Windows that is true for any case, and a write to it renames the file.)"""
+    try:
+        exact = name in os.listdir(folder)
+    except OSError:
+        return None
+    if exact and os.path.isfile(os.path.join(folder, name)):
+        return os.path.join(folder, name)
+    found = find_file(folder, name)
+    return found if found and os.path.isfile(found) else None
+
+
+def visible_save(game_dir: str, name: str, wotr: bool, overlay: bool = True) -> Optional[str]:
+    """The save file NAME as the game sees it (saves_dir's over the game folder's), or None."""
+    for folder in dict.fromkeys((saves_dir(game_dir, wotr, overlay), game_dir)):
+        path = existing_slot(folder, name)
+        if path:
             return path
     return None
+
+
+def slot_path(game_dir: str, page: int, slot: int, wotr: bool = False, overlay: bool = True) -> Optional[str]:
+    return visible_save(game_dir, slot_file(page, slot), wotr, overlay)
 
 
 def _wotr_save(chunks) -> None:
@@ -103,7 +121,7 @@ def _same_bytes(copy: str, data: bytes) -> bool:
         return False
 
 
-def sync(game_dir: str, folder: str = NAMED, wotr: bool = False) -> List[str]:
+def sync(game_dir: str, folder: str = NAMED, wotr: bool = False, overlay: bool = True) -> List[str]:
     """Each of the game's saves copied into FOLDER under its name, where its copy is missing or not
     the same save (even if its timestamp and size match); a slot's copy under another name (the
     slot saved over) is replaced. The copies made. WOTR: Wake of the Ravager's."""
@@ -111,7 +129,7 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False) -> List[str]:
     made = []
     for page in range(1, (WOTR_PAGES if wotr else len(PAGES)) + 1):
         for slot in range(1, SLOTS + 1):
-            path = slot_path(game_dir, page, slot)
+            path = slot_path(game_dir, page, slot, wotr, overlay)
             if path is None:
                 continue
             existing = copies.get((page, slot), [])
@@ -144,9 +162,9 @@ def sync(game_dir: str, folder: str = NAMED, wotr: bool = False) -> List[str]:
     return made
 
 
-def slot_name(game_dir: str, page: int, slot: int, wotr: bool = False) -> Optional[str]:
+def slot_name(game_dir: str, page: int, slot: int, wotr: bool = False, overlay: bool = True) -> Optional[str]:
     """The name of the save in a slot now, or None for an empty one."""
-    path = slot_path(game_dir, page, slot)
+    path = slot_path(game_dir, page, slot, wotr, overlay)
     try:
         with open(path, "rb") as f:
             return save_name(f.read(), wotr) or ""
@@ -169,9 +187,11 @@ def is_wotr_save(path: str) -> bool:
         return False
 
 
-def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED, wotr: bool = False) -> str:
+def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED, wotr: bool = False,
+            overlay: bool = True) -> str:
     """A named copy (or any save file) put in the game's PAGE and SLOT, to be loaded from its list.
-    The slot's save, if any, is kept first in FOLDER (replaced_name; "(2)" and on if that is taken):
+    The slot's save, if any, is kept first in FOLDER (replaced_name; "(2)" and on if that is taken),
+    written whole before the slot is touched (a failure leaves no part-written backup):
     the slot's own named copy is replaced at the next sync, as for any slot saved over. Written
     through a temporary file, so a failure leaves the slot as it was and no temporary file. Its
     name in the game. ValueError if it isn't a save."""
@@ -187,7 +207,7 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
         wide = ravager.resized_chunks(read_gff(data), ravager.SHEET_SIZE)
         if wide:
             data = icons.with_chunks(data, wide)
-    old = slot_path(game_dir, page, slot)
+    old = slot_path(game_dir, page, slot, wotr, overlay)
     if old is not None:
         with open(old, "rb") as f:
             before = f.read()
@@ -197,7 +217,15 @@ def restore(copy: str, game_dir: str, page: int, slot: int, folder: str = NAMED,
             base, n = kept[:-len(".SAV")], 2
             while os.path.exists(os.path.join(folder, kept)):
                 kept, n = f"{base} ({n}).SAV", n + 1
-            shutil.copy2(old, os.path.join(folder, kept))
-    path = os.path.join(saves_dir(game_dir), slot_file(page, slot))
+            kept = os.path.join(folder, kept)  # (whole or not at all: a part-written copy under a backup's
+            write_atomic(kept, before)  # name would be taken for one)
+            try:
+                stamp = os.stat(old).st_mtime
+                os.utime(kept, (stamp, stamp))  # (the date the slot was saved, as a copy keeps)
+            except OSError:
+                pass
+    folder = saves_dir(game_dir, wotr, overlay)
+    filename = slot_file(page, slot)
+    path = existing_slot(folder, filename) or os.path.join(folder, filename)
     write_atomic(path, data)
     return name

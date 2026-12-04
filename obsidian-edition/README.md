@@ -299,11 +299,12 @@ commands are typed the same way.)
 It reads the game's data from the GOG folder and the mod's `dos` folder, and keeps what it builds
 (`build\ds1o` and the like: the memory images and the translated code) next to itself; DOSBox's own settings (the window's size, full screen, the speed)
 don't apply to it. Double-clicked on its own, in or beside this folder, its picker's buttons marked
-OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader play`, with no window
-of its own, naming the program with `--recompiled`: that start is the program's whatever engine is
-chosen on the Options tab; a Loader window opened that way has the tab's engine choices greyed, with a line
-saying its games, both of them, start on Dark Sun Recompiled), so kits, the rules, the outfits and shadows on the map, the dust and
-the middle button's scrolling are all on, as through **Play**. Started without the Loader the
+OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader launch`, naming the
+program with `--recompiled`: that start is the program's whatever engine is chosen on the Options tab):
+the game starts and the Loader's window opens beside it, with the dice log, and the Options tab's engine
+choices greyed, with a line saying its games, both of them, start on Dark Sun Recompiled. So kits, the rules, the outfits and shadows on the map, the dust and
+the middle button's scrolling are all on, as through **Play** (Dark Sun Recompiled after its 0.1.1 alpha; the
+0.1 alphas started the Loader with no window, as `dsloader play`). Started without the Loader the
 program would have only the mod's files.
 
 **Wake of the Ravager** runs on it too, with the mod, when the program has the sequel's mod built in
@@ -682,14 +683,20 @@ Copy these files and folders from the old Loader folder if present.
 - `settings.json` keeps your options.
 - **Named saves** keeps the named copies of manual saves and the `Replaced -` copies from
   restores. A restore copy can be the only remaining copy of a save.
+- **Named saves (Wake of the Ravager)** keeps the sequel's named and replaced saves.
 - **Journal** keeps your journal history and the last quest reading. Each game save
   contains a reference to its journal history here.
+- `dos/RAVITEMS.GFF`, if you have taken a party to Wake of the Ravager, keeps the items the Loader
+  made for it. Copy this one file into the new `dos` folder; the rest of `dos` is made again
+  at each start.
+- `settings.json.bad` and numbered copies (`settings.json.bad-2` and on), if any, are options the
+  Loader couldn't read. Keep them until you have mended them or no longer want them.
 
 Your game saves and characters stay in the game folder or its `cloud_saves` folder.
 If you installed [Dark Sun Recompiled](#dark-sun-recompiled) inside the old Loader folder,
 move it into the new folder or into a `darksun-recompiled...` folder beside it.
 Before deleting the old Loader folder, open a known save from the new Loader and
-check that its journal history appears.
+check that its journal history appears. Open each game's named-save folder and confirm that your backups are there.
 
 ## Compatibility with older saves
 
@@ -710,20 +717,18 @@ turn them back.
 Delete the Loader's folder. If you played Wake of the Ravager from the Loader, **first convert its
 saves back** (it needs the Loader: [your sequel saves are
 converted](RAVAGER.md#your-sequel-saves-are-converted)), or they won't load in the sequel by itself.
-**What the mod changes on your computer:** Shattered Lands' own files never;
-the Loader runs a patched copy of the game from its own folder, and writes only there, but for your
-saves and characters:
+**What the mod changes on your computer:** the Loader patches copies of program and data files. Its changes in the game folders include roster sound preferences and the sequel save conversion described above.
 
 | File or folder | What it holds |
 |---|---|
-| `settings.json` | your options, and what the Loader remembers (who has had their pockets picked, speakers' names); if it is ever damaged, it is kept as `settings.json.bad` and the defaults used |
+| `settings.json` | your options, and what the Loader remembers (who has had their pockets picked, speakers' names); if it is ever damaged, it is kept as `settings.json.bad` (then `settings.json.bad-2` and on, none written over) and the defaults used |
 | `crash-logs` | crash, freeze and item reports |
-| `Named saves` | a copy of each save under the name you gave it, made while the Loader's window is open: one a slot, replaced when the game saves over that slot (not a backup history), and the `Replaced -` copies a restore keeps |
+| `Named saves` and `Named saves (Wake of the Ravager)` | a copy of each save under the name you gave it, made while the Loader's window is open: one a slot, replaced when the game saves over that slot (not a backup history), and the `Replaced -` copies a restore keeps |
 | `Journal` | the journal: everything said and every reward, for every game played, and the quests as last read from the game ([the Journal tab](#the-journal-tab)) |
 | `dosbox_dicelog.conf` | DOSBox's settings for the game the Loader starts, written at each start |
 | `dosbox-x` | [DOSBox-X](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x): on Windows the program itself (`dosbox-x.exe`, with its licence `COPYING.txt` and `SOURCE.txt`, where its source is); with it as the engine, its settings for the game (`obsidian.conf`), what it printed (`dosbox-x.log`) and anything it writes itself; and, while the game runs, a 32 MB file `obsidian-edition-....mem` in `/dev/shm` or the temp folder, removed when the game ends |
 | `play.log` | what went wrong, when the game was started with `Play Dark Sun (in-game rolls).bat` or `Play Wake of the Ravager (in-game rolls).bat` |
-| `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again |
+| `dos` | the Loader's helpers, and the patched copy of the game (`DSUNLOG.EXE`) with copies of its data; `PREPCACHE.JSON` notes what each copy was made from, so a copy whose game files, options and mod version are unchanged is kept for the next start instead of being made again. One file is yours: `RAVITEMS.GFF`, the items made for Wake of the Ravager when a party is taken across ([updating](#updating)) |
 | `layouts`, `.dsloader-search.json` | only from the Memory tools ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)) |
 | the game folder | your saves (page 1 in the game's own `SAVE` files, pages 2 to 4 as `SAVB`, `SAVC` and `SAVD`, the quick saves and autosaves as `SAVQ`) and characters in `CHARSAVE.GFF` |
 | Wake of the Ravager's folder | its roster (`CHARSAVE.GFF`), `DARKRUN.GFF`, `DARKSAVE.GFF` and saves, converted for the mod at each start from the Loader, each kept first as `NAME.42H`; `CHARSAVE.GFF.BAK` from the first party transfer ([your sequel saves are converted](RAVAGER.md#your-sequel-saves-are-converted)) |

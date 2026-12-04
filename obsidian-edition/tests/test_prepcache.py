@@ -78,6 +78,11 @@ class PrepCacheTests(unittest.TestCase):
         self.start()
         self.assertEqual(self.builds, 1)
 
+    def test_missing_output_with_incomplete_stamp(self):
+        for record in ({"key": "source"}, {"key": "source", "stamp": None}):
+            with mock.patch.object(prepcache, "_read", return_value={os.path.basename(self.dest): record}):
+                self.assertEqual(prepcache.kept(self.dest, "source"), (False, None))
+
     def test_unreadable_record_builds_again(self):
         self.start()
         self.write(os.path.join(self.dos, prepcache.CACHE_FILE), b"{not json")

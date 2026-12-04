@@ -244,11 +244,11 @@ else:
 
         def write(self, addr: int, data: bytes) -> None:
             try:
-                done = os.pwrite(self._mem.fileno(), data, addr)
+                _pwrite(self._mem.fileno(), data, addr)
             except (OSError, ValueError, OverflowError) as e:
+                if not self.is_alive():
+                    raise ProcessError(f"process {self.pid} has ended") from e
                 raise ProcessError(f"Write at {addr:#x} failed: {e}") from e
-            if done < len(data) and not self.is_alive():
-                raise ProcessError(f"process {self.pid} has ended")
 
         def suspend(self) -> bool:
             """The process held still (itemgate.py), True once all its threads have stopped."""

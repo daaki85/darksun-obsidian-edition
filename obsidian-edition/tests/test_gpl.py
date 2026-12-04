@@ -32,6 +32,11 @@ class DecodeTests(unittest.TestCase):
         (op,) = gpl.decode(bytes([0x23]) + packed("The door is locked."), FIELDS)
         self.assertEqual(list(gpl.strings(op)), ["The door is locked."])
 
+    def test_string_8bit(self):
+        # kind 2: a byte a character to 03h, as Dark Sun Recompiled reads it (a translation's letters past 7Fh)
+        (op,) = gpl.decode(bytes([0x23, 0x02]) + "Привет".encode("cp866") + bytes([0x03]), FIELDS)
+        self.assertEqual(list(gpl.strings(op)), ["Привет".encode("cp866").decode("cp437")])
+
     def test_menu(self):
         script = (bytes([0x48, 0x92]) + packed("Pick the lock?") + bytes([0x92]) + packed("Yes") +
                   bytes([0x00, 0x40, 0x8F, 0x01, 0x92]) + packed("No") + bytes([0x00, 0x60, 0x8F, 0x01, 0x4A, 0x15]))
