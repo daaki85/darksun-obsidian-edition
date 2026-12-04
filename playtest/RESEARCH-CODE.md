@@ -54,6 +54,17 @@ The game's scripts and code, the unchanged game, DOSBox-X, and the recompiled pr
   tests (some 5 KB of detour) ran nothing at all, nor did 100 reading fields 72,n. Item fields seen:
   72 = the item's +00h (its kind, minus its object), 85 = its slot (+11h); no field 0-99, nor
   72,0-99, gave its type.
+- **Bodies go as the party leaves an area** (logs/2026-12-04-kreen-bodies-cleared.md): the area change
+  (DSUN.EXE 69487h) first runs 69DA2h, which deletes every thing of object -1101 (the Dead Body) among
+  the first 320 whose +0 & 7 is below 6 (the finder A0:0922h: the next thing of an object from an index,
+  140h when none is left; the delete B8:0909h, the thing's +1 word); the mod's patch takes -2666 (the
+  thri-kreen's body) too. Nothing clears bodies between an arena visit's bouts. An area's kept things are
+  in `DARKRUN.GFF`'s SAVE chunks (the arena's own SAVE 2527, 8400 bytes: count the object words there).
+- **Calls into an overlay**: a far call's segment word is a selector, an offset into the table at
+  segment 4137h (file 46770h), whose word is the stub's segment; the stub's entries (`CD 3F off16 00`)
+  are 5 bytes each from +20h, so the entry a call names is (offset - 20h) / 5. A routine's callers from
+  inside its own overlay are near calls ("push cs / call"): search the overlay's code for the E8 whose
+  target is the routine.
 - **The game's command table** is words at DS:00C0h + 2 x command, the handlers in segment 5DFh
   (the dispatcher at linear 5FE9h, `call [bx+0C0h]`): dump memory with live.py (`gd.guest.read(0,
   0xA0000)`) and `ndisasm -b16 -o OFF`. 41h (5DF:1895h) stores its value, an object's number (or a
