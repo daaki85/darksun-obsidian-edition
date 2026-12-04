@@ -1931,6 +1931,11 @@ _RAV_SPEC_KINDS = {
 }
 
 
+# The sequel's weapons of no kind that count for an elf's +1 (game.ELF_OWN_TYPES, ravlog's layout; DSCLOG2's
+# ELF_HIT): Bloodletter, a long sword. Not the Rainbow, a spell's bow, as a halfling's +1 leaves it out
+ELF_OWN_TYPES = (13,)
+
+
 def rav_spec_kinds() -> Dict[int, int]:
     """_RAV_SPEC_KINDS by specialize.KINDS' numbers."""
     from . import specialize

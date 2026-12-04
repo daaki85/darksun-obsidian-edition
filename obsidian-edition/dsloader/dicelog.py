@@ -3649,6 +3649,8 @@ class DiceLog:
         kit_parts += self._after_setup(attacker_combatant, target_combatant, e, item)
         if weapon and g.is_fine_bow(item):  # (the Spellarcher's Fine Bow: DSCLOG's FINE_HIT, with the kits')
             kit_parts.append(("fine", game.FINE_TO_HIT))
+        if weapon and self._elf_weapon(attacker, item, item_type):  # (an elf's +1: DSCLOG's ELF_HIT, with the kits')
+            kit_parts.append(("elf", 1))
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,
                                           (specialize.SKILL_NAMES.get(skill, ""), specialize.to_hit(skill)),
                                           kit_parts)
@@ -3791,6 +3793,13 @@ class DiceLog:
     def _plus_counts(self, target_combatant: int, on) -> bool:
         """Whether the weapon's plus is in the set-up's bonus (always in Shattered Lands)."""
         return True
+
+    def _elf_weapon(self, attacker: int, item: Optional[int], item_type: Optional[int]) -> bool:
+        """Whether the attack gets an elf's +1 (game.elf_weapon: DSCLOG's and DSCLOG2's ELF_HIT, after the
+        set-up): a weapon (the attack's item, its [BP+12h]) of a bow, a long sword or a short sword's type, in
+        melee or a shot, an elf's."""
+        return item is not None and 0 <= item < game.NO_ITEM \
+            and game.elf_weapon(self.game.sheet(attacker), item_type)
 
     def _halfling_shot(self, attacker: int, mode: Optional[int], item_type: Optional[int], e) -> bool:
         """Whether the attack gets a halfling's +1 (game.halfling_shot: the Loader's halfling_range and
