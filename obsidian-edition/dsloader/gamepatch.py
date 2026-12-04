@@ -436,6 +436,20 @@ PATCHES = (
     # push 0FFFF044Dh, object 1101 (DSCLOG answers with the body's object in AX, the champions'
     # Tohr-kreen's own for that champion: champions.py), then push 0FFFFh, push ax
     Patch("champion_body", 0x59412, bytes.fromhex("66684d04ffff"), _interrupt(VEC_WORN, 2) + bytes.fromhex("6aff5090")),
+    # ... and the routine that clears the Dead Bodies (object 1101) off the map as the party leaves an
+    # area, before the area is kept (DSUN.EXE 69DA2h, from the area change at 694B2h: each thing of
+    # object -1101 among the first 320 whose +0 & 7 is below 6 deleted, so bodies never outlive a
+    # visit): rewritten in its own bytes to go round twice, for -1101 and then for a dead
+    # thri-kreen's (-2666, champions.BODY: kept for good before, the arena's from every bout of a
+    # visit lying there at the next one, the user's find, 2026-12-04). The object is a local
+    # ([BP-4]: 464 at the start, 1565 taken off before each round: -1101, -2666; the high byte F5h
+    # ends it), the finder's index ([BP-2]) set to 0 for each round; the far calls' bytes (the
+    # delete at 69DD0h, the finder at 69DDFh) stay where they are, between the three patches.
+    Patch("bodies_cleared", 0x69DA2,
+          bytes.fromhex("558bec83ec02c746fe0000eb298bdac1e3058a879466b4002507003d06007d16666a006a018bdac1e305ffb79566"),
+          bytes.fromhex("5589e55068d001807efdf5743f8146fce3f98366fe00eb1e6bd8208a87946624073c067d11666a006a01ffb79566")),
+    Patch("bodies_search", 0x69DD5, bytes.fromhex("83c40868b3fb8d46fe50"), bytes.fromhex("83c408ff76fc8d46fe50")),
+    Patch("bodies_round", 0x69DE4, bytes.fromhex("83c4048bd03d0f2775c1c9cb"), bytes.fromhex("83c4043d0f2775ceebbbc9cb")),
     # the routine that lists a creature's weapons (the inventory screen, the Look box), straight
     # after drawing one: add sp,10h (DSCLOG does it, then adds that weapon's THAC0)
     Patch("weapon", 0x7276E, bytes.fromhex("83c410"), _interrupt(VEC_WEAPON, 3)),
