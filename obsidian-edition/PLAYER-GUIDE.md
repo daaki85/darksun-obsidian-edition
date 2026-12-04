@@ -2081,8 +2081,13 @@ paid for at an inn, which is the same 8-hour rest; there is no camping anywhere 
 ## Psionics
 
 A power costs PSP to use, and one kept up costs more at the start of each
-round; when the PSP run short, it drops. Against a psionic attack, a character
-raises the best defence mode it knows and can pay for, by itself.
+round; when the PSP run short, it drops. Against a psionic attack, everyone defends with WIS − 7
+(at least 1; a monster with its level if that's better). A defence mode does better only once it
+is up: use it from the USE screen first (it must pass its power check), and it stays up at no cost
+each round. Each mode that is up scores 1 plus half its PSP cost, and the best one that beats
+WIS − 7 is used, its PSP paid again for each attack it meets. So Tower of Iron Will (4), Intellect
+Fortress (3) and Mental Barrier (2) help only at WIS 10, 9 and 8 or less, and Mind Blank and
+Thought Shield (1) never do: the WIS − 7 everyone has is the manual's "always on" Mind Blank.
 
 Every character has psionic powers: a psionicist from all three disciplines, anyone else four
 from its one discipline, used as a 1st-level psionicist. All know Mind Blank.
@@ -2133,7 +2138,7 @@ defences against them, and the psionicist hidden from sight.
 | Synaptic Static | telepathy | 15 | 10 |
 | Thought Shield (defence) | telepathy | 1 | |
 
-*In Wake of the Ravager:* the same 34 powers at the same costs.
+*In Wake of the Ravager:* the same 34 powers at the same costs, and the same defence.
 
 Psionic Blast leaves a victim that fails its save at a fifth of its hit
 points; the wounds are imagined, so a party member gets them back as the fight
