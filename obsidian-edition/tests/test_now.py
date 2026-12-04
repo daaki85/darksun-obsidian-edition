@@ -50,6 +50,13 @@ class HitTests(unittest.TestCase):
         hits = log.game.weapon_hits(0, include_natural=True)
         self.assertEqual([(h.item, h.thac0) for h in hits], [(5, 8), (6, 17), (-1, 9)])
 
+    def test_talons_only_modify_first_natural_attack(self):
+        log = dag()
+        log.game.rules |= game.RULE_NEW_SPELLS
+        set_effects(log, [(0, 0, game.CLAW_EFFECT)])
+        natural = log.game.weapon_hits(0, include_natural=True)[-1]
+        self.assertEqual((natural.thac0, natural.bite_thac0()), (9, 10))
+
     def test_blessed_and_cursed(self):
         log = dag()
         set_effects(log, [(0, 0, 7)])

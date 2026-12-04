@@ -1049,6 +1049,11 @@ class WeaponHit(NamedTuple):
     order: int = 0  # its place among the creature's items: the game's attack swings in this order
 
 
+    def bite_thac0(self) -> int:
+        """The second natural set shares unarmed modifiers except NS_FIST's talon bonus."""
+        return self.thac0 + sum(n for why, n in self.parts if why == EFFECT_NAMES[CLAW_EFFECT])
+
+
 class ItemSave(NamedTuple):
     """An item's numbers against the game's acid and corroding touch (game.item_save)."""
     name: str  # "Leather Chest Armor +1"
