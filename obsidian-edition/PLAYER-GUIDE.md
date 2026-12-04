@@ -2192,7 +2192,7 @@ by weapon spec ([where each is](ITEMS.md#magic-weapons-in-the-sequel); the mod's
 swords Bloodletter +4, Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2,
 Metal Longsword +1, Agafari Sage +1; clubs Toothed Club +2, Beast Club +2; daggers Sandstrider +3,
 Stone Dagger +2, Metal Dagger +2, Stone Dagger +1, Metal Dagger +1; short swords Short Sword\* +3
-(metal), +2 (obsidian), +1 (metal); maces Promere Hammer +3, Jasmine +3, Bone Mace +2, Bone Mace +1;
+(metal), +2 (obsidian), Shadowseeker\* +1 (Ar'Anda's), Short Sword\* +1 (metal); maces Promere Hammer +3, Jasmine +3, Bone Mace +2, Bone Mace +1;
 axes Metal Axe +2, +1; great axes Obsidian Great Axe +3, Great Axe\* +2 (bone), +1 (metal); picks
 Pick\* +3 (metal), +2 (stone), +1 (metal); quarterstaffs Quarterstaff +3, +2, +1, Staff Paralysis
 +2; polearms Bone Polearm +3, Polearm\* +2 (bone), +1 (metal); gythkas Bone Gythka +3, +1; cahulaks
