@@ -10,7 +10,16 @@ Daaki’s Windows recording shows the letters “FHZ” beside the fourth portra
 | Recompiled 0.1.3 and obsidian-edition | Slot 10 to 25, then 25 to 17 | The item stayed in 17 |
 | Held Recompiled #76 and mod #578 | Slot 25 accepted the item on a later click. At 960×720, picking it up removed it from the pack, and clicking 17 did not place it there. | The subsequent drag did not put it back in the pack |
 
-None of those traces recorded the item moving to the first free cell. The Linux inventory captures did not show “FHZ”. The cause of the letters and the Windows placement behavior remains open.
+A second replay at 960×720 reproduced the reported snap. Starting with item 21 in cell 17, click it, move across empty cell 14 with the button up, continue to 25, then click. The table records the item’s slot byte after each event (255 means on the pointer).
+
+| Event | Released host and mod | Held #76 and #578 |
+| --- | ---: | ---: |
+| Click cell 17 | 255 | 255 |
+| Move over cell 14 without clicking | 255 | 14 |
+| Move over cell 25 without clicking | 255 | 14 |
+| Click cell 25 | 25 | 14 |
+
+Moving directly to empty cell 25 on the held build could place the item there before the click. The next click then picked it up again. This accounts for why clicks seemed to do nothing in the initial replay. The Linux inventory captures did not show “FHZ”.
 
 ## The Trustee in the slave pens
 
