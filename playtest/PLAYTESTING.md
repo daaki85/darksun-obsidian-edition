@@ -303,6 +303,10 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
     start, and the walk onto the platform starts the champions' bout. The walk must come from the north: from (504, 360) (`walkto.py 504 360`, `viewto.py 504
     360`) a click at screen (144, 145), map (488, 425), starts it; a party already on the platform at
     (488, 472), walked up to (488, 424) and back, starts nothing (logs/2026-12-01-champions-dwarf.md).
+    `arenatrip.sh`'s last walk can stop short ((488, 216), (488, 392)): walk to (504, 360) again first;
+    the click at (144, 145) started the bout with the view at (328, 288) as well as at (352, 256)
+    (logs/2026-12-04-kreen-bodies-cleared.md). Bodies stay through every bout of a visit and go as the
+    party leaves the arena (the game drops them on an area change): `bodywatch.py` logs them.
   - **Scar's trip from a save**: the arena's gate (488, 200); `viewto.py 500 380`, then clicks at
     screen (144, 140) (the gap, to 488, 424) and (150, 185) (the platform, 488, 472) with the walk
     arrow: the Announcer, then `fight_on 1`. After the bout: the "Go back to the pens" box, the
@@ -675,7 +679,8 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   scroll's rollers) and clicks the first spell (113, 71: the grid of [CHOOSE A SPELL at
   creation](#the-creation-screen)); fightout.sh runs it each turn. PICK A PSIONIC POWER (a
   psionicist's level) isn't levelup.sh's: click a red power's icon (about 158, 62), then FINISHED
-  (112, 139).
+  (112, 139). Once that showed a page of all the powers instead (2026-12-04, K'ratchek's 3rd level in
+  the arena): a click on one of its icons (125, 62) took it and closed the window.
 - **A turn with nothing in reach stalls `toturn.sh`** (logs/2026-11-26-sl-saves-scout.md): its E for a
   turn that stays up opened Ester's Effects screen in the slave pens' ambush and the turns stopped there;
   close the screen (Escape, a screen being up) and end the turn by hand.
@@ -1859,7 +1864,9 @@ For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourt
   changes); `nightprobe.py off` turns it off. Compare a `shot.sh` capture with it off and on. It finds either
   game's helper: in Wake of the Ravager (`ravload.sh NAME`, its pid in `rav.pid`) it keeps the sequel's
   cycled 0-31 and redraws by DSCLOG2's +1922. With the Loader's dice log running (`loadsave.sh`), it writes the clock's hour back at its next pass: capture
-  within half a second of `nightprobe.py`, or stop the dice log first. If the tools say
+  within half a second of `nightprobe.py`, or stop the dice log first. With no palette read by the helper yet (its DAC copy all zero, the dice log never run)
+  it asks SL's DSCLOG for one (+224) and waits up to 5 s, else leaves the pass off and says so: a table made
+  from an empty palette turns the map one colour (Codex, 2026-12-04). If the tools say
   "no BIOS signature found", the BIOS date at FFFF5h has been written over: `live.py` falls back on `hostbase.py`.
 - **An icon's shimmer** (logs/2026-11-18-item-glows.md): the game cycles four runs of the palette
   in the inventory too (1-5 green, 6-10 violet, 11-15 the water's, 240-248 fire). Move the pointer
