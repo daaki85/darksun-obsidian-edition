@@ -183,7 +183,7 @@ children. Close to their own kind and their land, and puzzled by outsiders' ways
 and labourers. A mul can work for days without rest.
 
 *Thri-kreen.* Mantis warriors of the wastes who hunt in packs and never sleep. Their hard shell
-guards them in place of armour, and they fight with four claws and a bite.
+is their armour.
 
 | Race | STR | DEX | CON | INT | WIS | CHA | Notes |
 |---|---|---|---|---|---|---|---|
@@ -191,10 +191,19 @@ guards them in place of armour, and they fight with four claws and a bite.
 | Dwarf | +1 | −1 | +2 | | | −2 | better CON saves |
 | Elf | | +2 | −2 | +1 | −1 | | |
 | Half-elf | | +1 | −1 | | | | |
-| Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; holds a two-handed weapon in one hand; large: weapons roll their larger dice against it, Hold and Charm Person fail on it, cahulaks can't tangle it ([size](#size)) |
+| Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; a two-handed weapon in one hand; large (below) |
 | Halfling | −2 | +2 | −1 | | +2 | −1 | better CON saves; +1 to hit with a sling or a staff sling (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
 | Mul | +2 | | +1 | −1 | | −2 | |
-| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5, moves 15 (others 12); four claws (1d4) and a bite (1d4+1) a round, that cut (edged, not crushing); with weapons in hand, the weapons in the claws' place, and the bite still; from 5th level (its highest class's) a bite that hits paralyses for 2d8 rounds unless the target saves (paralysis, poison and death); throws a chatkcha once more a round; no armour (but the [Chitinward](ITEMS.md#the-chitinward), made for it), cloaks, belts, boots or rings |
+| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5; moves 15 (others 12); claws and a paralysing bite (below) |
+
+**A half-giant** is large: weapons roll their larger dice against it, Hold and Charm Person fail on
+it, and cahulaks can't tangle it ([size](#size)).
+
+**A thri-kreen** has four claws (1d4) and a bite (1d4+1) a round, that cut (edged, not crushing);
+with weapons in hand, the weapons take the claws' place, and the bite stays. From 5th level (its
+highest class's) a bite that hits paralyses for 2d8 rounds unless the target saves (paralysis,
+poison and death). It throws a chatkcha once more a round, and wears no armour (but the
+[Chitinward](ITEMS.md#the-chitinward), made for it), cloaks, belts, boots or rings.
 
 With each score rolled 8 to 20 before the adjustment, a race's scores run from
 8 to 20 plus its adjustment: a half-giant's STR 12 to 24, its DEX and INT 3 to

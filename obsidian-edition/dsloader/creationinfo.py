@@ -180,7 +180,7 @@ def races(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
         out.append(("race %d" % n, {
             "title": name.capitalize() if name != "thri-kreen" else "Thri-kreen",
             "text": text[name], "scores": changes or "none",
-            "notes": plain(re.sub(r" \([^()]*\]\([^)]*\)\)", "", row[7])),
+            "notes": plain(re.sub(r" \((below|[^()]*\]\([^)]*\))\)", "", row[7])),
             "classes": ", ".join(allowed[name]) + ("" if len(allowed[name]) < 8 else " (every one)")}))
     return out
 
