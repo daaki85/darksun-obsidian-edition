@@ -194,6 +194,13 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   differ from DOSBox's by one (38 of 63 is 153, DOSBox says 154) and its picture is stretched to
   240 rows a row apart, so pixel checks go through `pixmatch.py` (within 3 a channel, a row up or
   down): msgbox.sh, panel.sh and levelup.sh use it.
+- **The wide view (on by default) and the tools**: before recompiled #86 the tools and the dice log took the wide map's
+  scratch copy of the game's memory for the game's own (`wide.c`'s `memory[]`, lower in the process, marks and all):
+  writes vanished at the next pass and reads stood still (the game clock, DSCLOG's counters and the BIOS ticks looked
+  frozen; the map never darkened at night). On an older build set `DS_WIDE=0`; to tell, `hostbase.connect(pid).base`
+  equal to gdb's `info variables ^memory$` address (plus 0x40 or so) is the copy (2026-12-05).
+- **Under Xvfb, set `SDL_RENDER_DRIVER=software`**: with the default GL renderer (llvmpipe) the program's window thread
+  can hang in its present call after about 45 s (gdb: `host_run` in `SDL_RenderPresent`, under libgallium), 2026-12-05.
 - **The dice log must be attached after the game is loaded**: attached at the program's start,
   or before a save is loaded, it prints nothing afterwards; `loadsave.sh` restarts it after the
   load, and after any restart of the program check that an action shows in `$WORK/dice.txt` before
