@@ -40,7 +40,6 @@ def chunks(resource):
     out = bytearray(window[:end] + record + window[end:])
     struct.pack_into("<I", out, 4, len(out))
     struct.pack_into("<H", out, WIND_COUNT, count + 1)
-    background = resource["BMP ", 13001]
     squares = resource["BMP ", 13007]
     square = sequelicons.decode(squares, 2)  # The stock empty pack recess.
     hand = sequelicons.decode(squares, 12)
@@ -54,33 +53,8 @@ def chunks(resource):
         for dx, colour in enumerate(line):
             if colour is not None:
                 square[3 + dy][4 + dx] = ink
-    x, y = POSITION
-    offset, = struct.unpack_from("<I", background, 6)
-    if background[offset + 4:offset + 9] == b"\xffPLNR":
-        rows = sequelicons.decode(background)
-        for dy, line in enumerate(square):
-            for dx, colour in enumerate(line):
-                if colour is not None:
-                    rows[y + dy][x + dx] = colour
-        picture = art.plnr_frames([rows])
-    else:
-        # Append the square's spans to the single-frame SL picture. Preserve
-        # the stock encoding of its 320-wide rows (including their right edge).
-        spans = bytearray(icons.encode(square)[14:-1])
-        at = 0
-        while at < len(spans):
-            spans[at] += y
-            at += 1
-            while True:
-                spans[at] += x
-                flags, size = spans[at + 1], spans[at + 3]
-                at += 4 + size
-                if flags & 0x80:
-                    break
-        picture = bytearray(background[:-1] + spans + b"\xff")
-        struct.pack_into("<I", picture, 0, len(picture))
-        picture = bytes(picture)
-    # Frame 23 is selected by the native repaint when an item leaves square 59.
+    # Frame 23: the inventory draws it for an empty square 59, on opening and when an item leaves
+    # it. (Not painted into BMP 13001: the creation screen shares that stone, and showed it there.)
     frames, = struct.unpack_from("<H", squares, 4)
     if frames != 23:
         raise ValueError("unexpected inventory square frame count")
@@ -92,4 +66,4 @@ def chunks(resource):
              else icons.encode(square)[10:])
     table = struct.pack("<IH24I", len(squares) + 4 + len(frame), 24,
                         *(off + 4 for off in offsets), len(squares) + 4)
-    return {("BMP ", 13007): table + squares[start:] + frame, ("WIND", WINDOW): bytes(out), ("APFM", FORM): bytes(form), ("BMP ", 13001): picture}
+    return {("BMP ", 13007): table + squares[start:] + frame, ("WIND", WINDOW): bytes(out), ("APFM", FORM): bytes(form)}

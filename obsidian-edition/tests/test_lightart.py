@@ -113,3 +113,15 @@ class PlacedLightTests(unittest.TestCase):
                     self.assertEqual(item[0x0E], 60)
                 own, _ = dataitems.records(objects["RDFF", obj])
                 self.assertEqual(own[0].data, item)
+
+
+@unittest.skipUnless(os.environ.get("DSUN_SL") and os.environ.get("DSUN_WOTR"), "both installed games")
+class LightSquareTests(unittest.TestCase):
+    def test_the_stone_is_left_alone(self):
+        # The creation screen draws BMP 13001 too: the lantern square, painted there, showed beside the
+        # new character's scores (Daaki, 2026-12-05). The inventory draws the square itself (frame 23).
+        from dsloader import lightslot
+        for folder in (os.environ["DSUN_SL"], os.environ["DSUN_WOTR"]):
+            chunks = lightslot.chunks(gff.read_gff((Path(folder) / "RESOURCE.GFF").read_bytes()))
+            self.assertIn(("BMP ", 13007), chunks)
+            self.assertNotIn(("BMP ", 13001), chunks)
