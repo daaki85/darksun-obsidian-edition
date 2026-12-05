@@ -29658,7 +29658,10 @@ pierce_find_t:                      ; (PIERCE_FIND, the tail's)
         ret                         ; (CF clear: equal)
 .no:    stc
         ret
-%define SLOT_FIRST 199
+%define SLOT_FIRST 244               ; (gamepatch.LIGHT_SITE: twelve numbers past every site of SITE_TAB, which
+                                    ;  RL_SITES sends here; the build fails if the table reaches them)
+times -(SITE_COUNT + NS_CMP_COUNT >= SLOT_FIRST) db 0
+times -(SLOT_FIRST + 11 > 0xFF) db 0
 %define SLOT_FRAME 12
 %define SLOT_RETURN retf
 ; Draw one dust puff using resident view state and a row buffer in the tail.

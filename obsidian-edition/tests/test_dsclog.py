@@ -9575,3 +9575,60 @@ class PictureSlotTests(RuleTests):
             self.mu.mem_write(SS * 16 + BP - 4, struct.pack("<HH", 9 * 16, self.TABLE))
             self.jump(gamepatch.PIC_PLACE_SITE, (0, self.PLACED))
             self.assertEqual(self.entry(9)[2], place, length)
+
+
+@unittest.skipIf(Uc is None, "unicorn not installed")
+class LanternSquareTests(unittest.TestCase):
+    """The inventory's lantern square (INVENTORY_LIGHT, through RL_SITES past the site table): its sites
+    are numbers no site of the table has. Site 199 was the light's square clearing until PSI_DEF_SITE
+    took it (2026-12-05): the inventory's opening ran the psionic defence instead, wrote a word at
+    DS:0004 ("Null pointer assignment") and lost the stack on Recompiled."""
+    TABLE = 0x9000  # (the squares' words, [DS:540Ch]'s, from its +8: square 4)
+
+    def setUp(self):
+        from dsloader import gamepatch
+        image = load_image()
+        self.mu = mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        mu.mem_write(TSR * 16, image)
+        at = install_at(image, gamepatch.VEC_CR_SPELLS)
+        mu.mem_write(gamepatch.VEC_CR_SPELLS * 4, struct.pack("<HH", struct.unpack_from("<H", image, at + 4)[0], TSR))
+        mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
+        mu.mem_write(GAME_DS * 16, bytes(4) + game.BORLAND_SIG)
+
+    def patch(self, name):
+        from dsloader import gamepatch
+        return next(p for p in gamepatch.PATCHES if p.name == name)
+
+    def test_light_sites_past_every_site(self):
+        """Every other site the Loader writes is below the lantern square's, which fit in a byte."""
+        from dsloader import gamepatch
+        light = {p.replacement[2] for p in gamepatch.PATCHES
+                 if p.name.startswith("light_") and p.replacement[:2] == bytes((0xCD, gamepatch.VEC_CR_SPELLS))}
+        self.assertEqual(light, set(range(gamepatch.LIGHT_SITE, gamepatch.LIGHT_SITE + gamepatch.LIGHT_SITES)))
+        others = {p.replacement[at + 2] for p in gamepatch.PATCHES if not p.name.startswith("light_")
+                  for at in range(len(p.replacement) - 2)
+                  if p.replacement[at:at + 2] == bytes((0xCD, gamepatch.VEC_CR_SPELLS))}
+        self.assertLess(max(others), gamepatch.LIGHT_SITE)
+        self.assertIn(gamepatch.PSI_DEF_SITE, others)
+
+    def test_clear(self):
+        """The squares' clearing (6D824h, "rep stosw / mov cx,6"): the game's 26 squares from 4, the
+        lantern's (59) too, CX 6 for the game's next fill; nothing else written, DS:0000 untouched."""
+        mu = self.mu
+        mu.mem_write(self.TABLE * 16, bytes(range(128)))
+        code = self.patch("light_clear").replacement + bytes((0xF4,))  # (then HLT)
+        mu.mem_write(CALLER * 16, code)
+        for name, value in dict(cs=CALLER, ds=GAME_DS, ss=SS, esp=0x800, ebp=BP, eflags=IF | 2, es=self.TABLE,
+                                edi=8, ecx=26, eax=0xFFFF).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        mu.emu_start(CALLER * 16, CALLER * 16 + len(code) - 1, count=100_000)
+        self.assertEqual(mu.reg_read(r.UC_X86_REG_IP), len(code) - 1)
+        self.assertEqual((mu.reg_read(r.UC_X86_REG_SP), mu.reg_read(r.UC_X86_REG_CX),
+                          mu.reg_read(r.UC_X86_REG_DI)), (0x800, 6, 60))
+        table = bytes(mu.mem_read(self.TABLE * 16, 128))
+        expect = bytearray(range(128))
+        expect[8:60] = b"\xff" * 52
+        expect[118:120] = b"\xff\xff"
+        self.assertEqual(table, bytes(expect))
+        self.assertEqual(bytes(mu.mem_read(GAME_DS * 16, 4 + len(game.BORLAND_SIG))), bytes(4) + game.BORLAND_SIG)

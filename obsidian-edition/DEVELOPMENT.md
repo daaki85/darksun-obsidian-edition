@@ -637,7 +637,11 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
    `INT`, the site's number, NOPs). Keep the game's far calls and their relocations where they are.
 2. In `dos/dsclog.asm`: a new vector's handler in `ALL_VECTORS` (`vector VEC_X, probe_x`), or a
    site's routine in `site_tab` (`site X_SITE, x_site`, in number order: the build fails
-   otherwise), with the number as an `equ` beside the Python constant of the same name. Say in the
+   otherwise), with the number as an `equ` beside the Python constant of the same name. A new
+   site takes the next number (`NS_IMAGE + 149` and on); the numbers from `gamepatch.LIGHT_SITE`
+   (244) up are the lantern square's, which `RL_SITES` sends past the table, and the build fails if
+   the table reaches them (in 2026-12-05 a new site took the square's old 199: the inventory's
+   opening ran it). Say in the
    routine's comment what it replaces, at which address, and what it keeps. Code in overlays that
    can move needs its way back in a frame the overlay manager fixes up (`OVR_BACK`). The INT turns
    interrupts off: a handler that ends with `RETF 2` (keeping its flags for the caller) or calls
