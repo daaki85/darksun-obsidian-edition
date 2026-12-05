@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, gff, icons, lightslot, ravager, ravui, savepages, sequelicons  # noqa: E402
+from dsloader import art, gff, icons, ravager, ravui, savepages, sequelicons  # noqa: E402
 from dsloader.files import find_file
 
 SL = os.environ.get("DSUN_SL")
@@ -138,20 +138,13 @@ class GameFileTests(unittest.TestCase):
                          icons.pick_pointer(look, icons.RAV_PURSE_POINTER_COLOURS))
         copy = gff.read_gff(out)
         for key, chunk in self.made.items():
-            if key == ("BMP ", 13001):
-                before, after = sequelicons.decode(chunk), sequelicons.decode(copy[key])
-                x, y = lightslot.POSITION
-                diff = {(col, row) for row in range(200) for col in range(320)
-                        if before[row][col] != after[row][col]}
-                self.assertTrue(diff)
-                self.assertTrue(all(x <= col < x+18 and y <= row < y+18 for col, row in diff))
-            elif key == ("BMP ", 13007):
+            if key == ("BMP ", 13007):
                 self.assertEqual(struct.unpack_from("<H", copy[key], 4)[0], 24)
                 for index in range(23):
                     self.assertEqual(sequelicons.decode(chunk, index), sequelicons.decode(copy[key], index))
                 self.assertNotEqual(sequelicons.decode(copy[key], 23), sequelicons.decode(chunk, 2))
             else:
-                self.assertEqual(copy[key], chunk, key)
+                self.assertEqual(copy[key], chunk, key)  # (the stone, BMP 13001, too: creation shows it)
         # (the save window's page buttons, after ravui: from Shattered Lands' EXIT as ravui put it in, run-length)
         exit_rows = art.decode_frame(copy[("ICON", savepages.RAVAGER.exit_icon)], 0)[2]
         page_rows = art.decode_frame(copy[("ICON", savepages.RAVAGER.pages[0])], 0)[2]

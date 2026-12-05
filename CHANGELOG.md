@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader, both games** (branch `claude/lantern-off-creation`, Daaki's playtest): the lantern square no
+longer shows beside a new character's scores on the creation screen. The Loader painted it into the stone picture
+(BMP 13001) that the inventory and the creation screen share; the inventory draws the square itself (`lightslot`'s
+frame 23), so the painting is gone. Checked on Dark Sun Recompiled: both games' inventories still show the empty square.
+
 **Fixed: DSCLOG** (branch `claude/lantern-site-clash`, Daaki's crash report): opening the inventory ran the
 psionic defence in place of clearing the inventory's squares, since the psionic defence took the site number the
 lantern square's clearing had (199). It wrote a word over the game's null-pointer guard (DS:0004), so the game ended
