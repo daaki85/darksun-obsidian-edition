@@ -59,6 +59,8 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the game, both games** (branch `claude/floor-last-row`, from the user's recording of Dark Sun Recompiled's wide view): the routine drawing the floor of a rectangle of the view (SL 27162h, the sequel's 2B97Fh) stopped one row short when the rectangle's bottom was a tile's first row, so that row kept its old picture and the night colours and shadows went on it twice: thin dark lines along the tiles' edges as the party walked. Its two row tests take the bottom row in (`floor_rect_last_row`, `_loop`).
+
 **Fixed: the Loader, both games** (branch `claude/lantern-off-creation`, Daaki's playtest): the lantern square no
 longer shows beside a new character's scores on the creation screen. The Loader painted it into the stone picture
 (BMP 13001) that the inventory and the creation screen share; the inventory draws the square itself (`lightslot`'s

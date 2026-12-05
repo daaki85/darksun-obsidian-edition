@@ -177,6 +177,7 @@ game is loaded. What a bug already did stays in the save ([your saved games](REA
 | A **stack sold in a shop** (arrows and the like) | The offer showed the price of one, and TAKE IT paid for the whole stack: 24 arrows were offered for 6 and paid 144 (found by the Preserver Engine, a remake of the game, in [OpenDS issue #33](https://github.com/VirInvictus/opends/issues/33)) | The offer is the stack's total, what TAKE IT pays | Fixed: the same bug, the same fix |
 | A **stack bought in a shop** for more than 65,535 | Its price times its count was worked out in a number that ends at 65,535: what went past it was lost (216,000 charged and shown as 19,392), and a total past 32,767 was shown below 0 | Charged and shown in full | Fixed: it charged in full, but showed the price the same way (216,000 as 19,392) |
 | **Cilla's figure** (the elf of the game's own party) | The half-elf woman's | The elf woman's ([elves and half-elves](FEATURES.md#elves-and-half-elves)) | Shattered Lands' alone: Cilla is its party's |
+| The **floor redrawn round what moved** (a figure walking, a door) | The routine that draws the floor of a rectangle of the view stopped one row short when the rectangle's bottom row was a tile's first (every 16th row): that row kept its old picture under the figures and walls drawn again over it, and the hour's colours and the shadows went on it a second time, a thin dark line along the tiles' edges as the party walked | The row is drawn with the rest | Fixed: the same routine |
 
 ## People and quests
 

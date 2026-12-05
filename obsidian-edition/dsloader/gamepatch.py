@@ -1186,6 +1186,13 @@ PATCHES = (
     # and of the one drawing a rectangle of the view again (made to reach as far as shadows do)
     Patch("floor_all", 0x2700E, bytes.fromhex("558bec83ec1c"), _interrupt(VEC_FLOOR_ALL, 6)),
     Patch("floor_rect", 0x27162, bytes.fromhex("558bec83ec1e"), _interrupt(VEC_FLOOR_RECT, 6)),
+    # the game's bug: the rectangle routine draws its last row (its bottom, inclusive: each tile's
+    # height reaches it) only when that row is not a tile's first (a multiple of 16), as its two
+    # row tests, "cmp y,bottom / jl" and "jge", stop one row early; that row kept its old picture
+    # under figures and walls drawn again, and the night colours (NIGHT_PASS) and shadows went
+    # on it a second time: thin dark lines along the tiles' edges as the party walked. "jle", "jg".
+    Patch("floor_rect_last_row", 0x271DD, bytes.fromhex("7c03e9"), bytes.fromhex("7e03e9")),
+    Patch("floor_rect_last_row_loop", 0x272B0, bytes.fromhex("7d03e9"), bytes.fromhex("7f03e9")),
     Patch("redraw", 0x2475F, bytes.fromhex("558bec83ec08"), _interrupt(VEC_REDRAW, 6)),
     # ... and where the routine drawing again what moved starts to, its rectangle made:
     # "push word [bp+8] / push word [bp+6]"
