@@ -153,6 +153,30 @@ class OptionsTests(unittest.TestCase):
         v.window_choice.set("Double (640x480)")
         v._window_chosen()
         self.assertIn("F12 and F", v.status.get())
+        # Dark Sun Recompiled as the next start's engine: its wide view's 16:9 sizes, both games
+        found = launch.recompiled_program
+        self.addCleanup(lambda: setattr(launch, "recompiled_program", found))
+        launch.recompiled_program = lambda settings=None: "/somewhere/dsun"
+        v._save_settings({"engine": "gog"})  # (an engine chosen outright: still DOSBox's 4:3 list)
+        v._refresh_window_choices()
+        self.assertIn("Quadruple (1280x960)", v.window_box.cget("values"))
+        v._save_settings({"engine": None})
+        v._refresh_window_choices()
+        values = v.window_box.cget("values")
+        self.assertIn("Wide (960x540)", values)
+        self.assertNotIn("Triple (960x720)", values)
+        self.assertEqual(values[-1], "Full screen")
+        v.window_choice.set("Wide (960x540)")
+        v._window_chosen()
+        self.assertEqual(self.saved()["wide_window"], "960x540")
+        self.assertEqual(launch.recompiled_env(self.saved())["DS_WINDOW"], "960x540")
+        self.assertIn("F11", v.status.get())
+        v._refresh_window_choices()
+        self.assertEqual(v.window_choice.get(), "Wide (960x540)")
+        launch.recompiled_program = found
+        v._save_settings({"engine": "dosbox-x"})  # (as the Options tab shows it)
+        v._refresh_window_choices()
+        self.assertEqual(v.window_choice.get(), "Double (640x480)")  # (DOSBox's own choice kept)
         # the soundfont file
         font = os.path.join(d, "gm.sf2")
         open(font, "wb").close()

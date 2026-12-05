@@ -222,7 +222,10 @@ DOSBox opens in a window three times the game's size (960x720). **Game
 window** at the top of the Loader picks **Single**, **Double**, **Triple**,
 **Quadruple** or **Full screen** from the next start, and Alt+Enter switches between window
 and full screen while playing. Quadruple has DOSBox stretch its window with
-OpenGL; if your graphics driver doesn't take to that, pick Triple.
+OpenGL; if your graphics driver doesn't take to that, pick Triple. When Dark Sun Recompiled is
+the engine, its wide view fills a 16:9 window, so the list offers **Wide** sizes instead
+(960x540 to 2560x1440, those that fit on your screen; 1280x720 at first) and **Full screen**,
+for both games; F11 or Alt+Enter switches to full screen while playing.
 
 On the Options tab, **Picture and music** has two more choices for DOSBox, also from the next
 start: the **Picture** (Plain, Scanlines, TV or Sharp) and the **Music device** (Windows' default,
@@ -627,7 +630,7 @@ The Loader's other settings are outside the Options tab, and **Restore defaults*
 
 | Setting | Where | Default | Kept |
 |---|---|---|---|
-| **Game window**: Single (320x240), Double (640x480), Triple (960x720), Quadruple (1280x960) or Full screen | the top of the window | Triple (960x720) | remembered (`settings.json`); counts from the next start |
+| **Game window**: Single (320x240), Double (640x480), Triple (960x720), Quadruple (1280x960) or Full screen; with Dark Sun Recompiled as the engine, Wide (960x540, 1280x720, 1600x900, 1920x1080, 2560x1440: those that fit the screen) or Full screen | the top of the window | Triple (960x720); Wide (1280x720) | remembered (`settings.json`); counts from the next start |
 | **Text size**: **A+** and **A-** (or Ctrl +, Ctrl - and Ctrl 0), up to 2.5 times | the top of the window | normal | for this session: the Loader opens at the normal size |
 | **Readable layout** | above the dice log | on | remembered (`settings.json`) |
 | **Show details (the sums behind each roll)** | above the dice log | on | for this session |

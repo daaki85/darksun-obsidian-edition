@@ -161,9 +161,12 @@ class Viewer:
         ttk.Button(top, text="A-", width=3, command=lambda: self.zoom(1 / 1.15)).pack(side="right")
         ttk.Label(top, text="Text size").pack(side="right", padx=4)
         # the size of DOSBox's window, for the next time the game is started from here
+        # (with Dark Sun Recompiled as the engine, its wide view's 16:9 sizes: _window_choices, made
+        #  again each time the list opens, as the engine may have changed)
         self.window_choice = tk.StringVar(value=self._window_label(launch.load_settings()))
-        box = ttk.Combobox(top, textvariable=self.window_choice, values=list(WINDOW_CHOICES), state="readonly",
-                           width=24)
+        self.window_box = box = ttk.Combobox(top, textvariable=self.window_choice,
+                                             values=list(self._window_choices()), state="readonly", width=24,
+                                             postcommand=self._refresh_window_choices)
         box.pack(side="right", padx=(4, 12))
         box.bind("<<ComboboxSelected>>", self._window_chosen)
         ttk.Label(top, text="Game window").pack(side="right", padx=4)
@@ -719,6 +722,7 @@ class Viewer:
                             "Engine: DOSBox-X, but it can't start yet: " + line)
         else:
             self.status.set("Engine: GOG's DOSBox, from the next start.")
+        self._refresh_window_choices()  # (the Game window list: 4:3 for DOSBox, 16:9 for Recompiled's wide view)
 
     def _dosbox_x_line(self) -> str:
         """The DOSBox-X that would run the game: the one chosen, else the one that comes with the mod."""
@@ -972,6 +976,7 @@ class Viewer:
         self._show_midi(midiout.DEFAULT)
         self._options_changed(every=True)
         self._speed_chosen()
+        self._refresh_window_choices()  # (no engine chosen: Recompiled's 16:9 list when it is found)
         self.status.set("Options set back to their defaults (a switch marked \"from the next start\" applies from the next start).")
 
     def _sections_changed(self) -> None:
@@ -1577,22 +1582,56 @@ class Viewer:
             parts.append(f"Down: {names(status['down'])}.")
         return " ".join(parts)
 
-    @staticmethod
-    def _window_label(settings: dict) -> str:
+    def _wide_engine(self) -> bool:
+        """Whether the next start is on Dark Sun Recompiled with its wide view (16:9 windows)."""
+        return launch.recompiled_now(launch.load_settings()) is not None and launch.recompiled_wide()
+
+    def _window_choices(self) -> Dict[str, object]:
+        """The Game window list: DOSBox's 4:3 sizes (a `window_scale`), or, on Dark Sun Recompiled
+        with its wide view, the 16:9 ones (WxH) that fit on this screen; and Full screen (None)."""
+        if not self._wide_engine():
+            return dict(WINDOW_CHOICES)
+        width, height = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        sizes = [s for s in launch.WIDE_SIZES if s[0] <= width and s[1] <= height] or list(launch.WIDE_SIZES[:1])
+        choices: Dict[str, object] = {f"Wide ({w}x{h})": (w, h) for w, h in sizes}
+        choices["Full screen"] = None
+        return choices
+
+    def _window_label(self, settings: dict) -> str:
+        """The list's line for the window the settings ask of the next start's engine."""
+        choices = self._window_choices()
         if settings.get("fullscreen"):
             return "Full screen"
-        scale = settings.get("window_scale", launch.DEFAULT_SCALE)
-        return next((label for label, v in WINDOW_CHOICES.items() if v == scale), "Triple (960x720)")
+        if self._wide_engine():  # (a size larger than this screen: the default, else the largest that fits)
+            wanted = launch.wide_size(settings)
+            fallback = next((label for label, v in choices.items() if v == launch.DEFAULT_WIDE), list(choices)[-2])
+        else:
+            wanted, fallback = settings.get("window_scale", launch.DEFAULT_SCALE), "Triple (960x720)"
+        return next((label for label, v in choices.items() if v == wanted), fallback)
+
+    def _refresh_window_choices(self) -> None:
+        """The list made again for the next start's engine (DOSBox's 4:3 sizes or Recompiled's 16:9)."""
+        self.window_box.configure(values=list(self._window_choices()))
+        self.window_choice.set(self._window_label(launch.load_settings()))
 
     def _window_chosen(self, _event=None) -> None:
         """Remember the game window's size; it applies the next time the game is started."""
-        scale = WINDOW_CHOICES[self.window_choice.get()]
-        if self._save_settings({"fullscreen": True} if scale is None else
-                               {"fullscreen": False, "window_scale": scale}):
+        size = self._window_choices().get(self.window_choice.get())
+        if size is None:
+            changes = {"fullscreen": True}
+        elif isinstance(size, tuple):
+            changes = {"fullscreen": False, launch.WIDE_SETTING: f"{size[0]}x{size[1]}"}
+        else:
+            changes = {"fullscreen": False, "window_scale": size}
+        if self._save_settings(changes):
             plain = (" The picture is plain in a Single window."
-                     if scale == 1 and self.picture.get() != launch.PLAIN else "")
-            keys = ("in DOSBox-X, F12 and F together, F11 and F on Windows, switch"
-                    if self.engine.get() == dosboxx.DOSBOX_X else "Alt+Enter switches")
+                     if size == 1 and self.picture.get() != launch.PLAIN else "")
+            if isinstance(size, tuple) or (size is None and self._wide_engine()):
+                keys = "on Dark Sun Recompiled, F11 or Alt+Enter switches"
+            elif self.engine.get() == dosboxx.DOSBOX_X:
+                keys = "in DOSBox-X, F12 and F together, F11 and F on Windows, switch"
+            else:
+                keys = "Alt+Enter switches"
             self.status.set(f"Game window: {self.window_choice.get()}, from the next start "
                             f"({keys} full screen while playing).{plain}")
 
@@ -1608,7 +1647,7 @@ class Viewer:
         self._options_changed()
         if self._options_shown.get("picture") != self.picture.get():
             return  # (not saved: the status line says why)
-        if self.picture.get() != launch.PLAIN and WINDOW_CHOICES[self.window_choice.get()] == 1:
+        if self.picture.get() != launch.PLAIN and WINDOW_CHOICES.get(self.window_choice.get()) == 1:
             self.status.set("Picture: remembered, but a Single game window is always plain; pick a larger "
                             "Game window (or Full screen) to see it.")
         else:
