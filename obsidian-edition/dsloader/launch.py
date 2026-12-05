@@ -203,9 +203,10 @@ def gus_patches(settings: dict) -> Optional[str]:
 
 
 def recompiled_env(settings: dict) -> Dict[str, str]:
-    """The recompiled program's environment: the Loader's, with the GUS patches the settings name
-    (DS_GUS_PATCHES); with none, the program's own dsun.ini decides."""
-    env = dict(os.environ)
+    """The recompiled program's environment: the Loader's, with the Game window's size
+    (recompiled_window_env) and the GUS patches the settings name (DS_GUS_PATCHES; with none, the
+    program's own dsun.ini decides)."""
+    env = recompiled_window_env(settings, os.environ)
     path = gus_patches(settings)
     if path:
         env["DS_GUS_PATCHES"] = path
@@ -527,6 +528,55 @@ _SEARCHED: Dict[str, Optional[str]] = {}  # (find_game_dir's search of the drive
 SCALERS = {2: "normal2x", 3: "normal3x"}
 DEFAULT_SCALE = 3
 WINDOW_SCALES = (1, 2, 3, 4)
+
+# Dark Sun Recompiled's window. Its wide view (on unless DS_WIDE=0) fills a 16:9 window, so with it
+# as the engine the Game window list offers 16:9 sizes (WIDE_SETTING, "WxH"); with the wide view off,
+# the 4:3 ones DOSBox has (320x240 times `window_scale`). The program takes the size as DS_WINDOW=WxH
+# and full screen as DS_FULLSCREEN=0|1, over its own dsun.ini's window= and fullscreen= (an older
+# program, without them, keeps its dsun.ini's). Both games alike.
+WIDE_SETTING = "wide_window"
+WIDE_SIZES = ((960, 540), (1280, 720), (1600, 900), (1920, 1080), (2560, 1440))
+DEFAULT_WIDE = (1280, 720)
+
+
+def recompiled_wide(env: Optional[Dict[str, str]] = None) -> bool:
+    """Whether Dark Sun Recompiled, started with ENV (the Loader's own by default), has its wide view:
+    on unless DS_WIDE=0."""
+    return (os.environ if env is None else env).get("DS_WIDE") != "0"
+
+
+def wide_size(settings: dict) -> Tuple[int, int]:
+    """The 16:9 window the settings ask of Dark Sun Recompiled (WIDE_SETTING), else DEFAULT_WIDE."""
+    value = settings.get(WIDE_SETTING)
+    try:
+        size = tuple(int(n) for n in value.split("x")) if isinstance(value, str) else None
+    except ValueError:
+        size = None
+    return size if size in WIDE_SIZES else DEFAULT_WIDE
+
+
+def recompiled_window(settings: dict, env: Optional[Dict[str, str]] = None) -> Optional[Tuple[int, int]]:
+    """Dark Sun Recompiled's window for the settings: None for full screen, a 16:9 size with the wide
+    view, else 320x240 times the Game window's `window_scale` (as in DOSBox)."""
+    if settings.get("fullscreen"):
+        return None
+    if recompiled_wide(env):
+        return wide_size(settings)
+    scale = settings.get("window_scale", DEFAULT_SCALE)
+    scale = scale if scale in WINDOW_SCALES else DEFAULT_SCALE
+    return 320 * scale, 240 * scale
+
+
+def recompiled_window_env(settings: dict, env: Dict[str, str]) -> Dict[str, str]:
+    """ENV with the Game window's choice for Dark Sun Recompiled: DS_WINDOW and DS_FULLSCREEN."""
+    env = dict(env)
+    size = recompiled_window(settings, env)
+    env["DS_FULLSCREEN"] = "1" if size is None else "0"
+    if size is not None:
+        env["DS_WINDOW"] = f"{size[0]}x{size[1]}"
+    else:
+        env.pop("DS_WINDOW", None)
+    return env
 
 # The picture: how DOSBox 0.74 draws the game's 320x200 larger (its render.cpp and sdlmain.cpp).
 # PLAIN is each pixel as a block (`normal2x`, `normal3x`). SCANLINES and TV are 0.74's `scan` and
@@ -1513,7 +1563,7 @@ def _launch_wotr_recompiled(game_dir: str, settings: dict, program: str) -> Tupl
     _prepare_wotr(game_dir, settings)
     _clear_end_files()
     proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)),
-                            env=widesheet.environment(os.environ))
+                            env=widesheet.environment(recompiled_window_env(settings, os.environ)))
     widesheet.started(proc.pid)
     STARTED = program
     return proc, None

@@ -205,6 +205,31 @@ class LaunchTests(unittest.TestCase):
             finally:
                 launch.RECOMPILED_NOW = saved
 
+    def test_recompiled_window_from_the_game_window_list(self):
+        """Dark Sun Recompiled gets the Game window's choice as DS_WINDOW and DS_FULLSCREEN, both
+        games: a 16:9 size with its wide view (on unless DS_WIDE=0), DOSBox's 4:3 one without it."""
+        wide, narrow = {}, {"DS_WIDE": "0"}
+        self.assertEqual(launch.recompiled_window({}, wide), launch.DEFAULT_WIDE)
+        self.assertEqual(launch.recompiled_window({launch.WIDE_SETTING: "1920x1080"}, wide), (1920, 1080))
+        for odd in ("1920x1081", "big", 7, None):  # (a size not in the list: the default)
+            self.assertEqual(launch.recompiled_window({launch.WIDE_SETTING: odd}, wide), launch.DEFAULT_WIDE)
+        self.assertEqual(launch.recompiled_window({"window_scale": 2}, narrow), (640, 480))
+        self.assertEqual(launch.recompiled_window({}, narrow), (960, 720))
+        self.assertIsNone(launch.recompiled_window({"fullscreen": True}, wide))
+        env = launch.recompiled_window_env({launch.WIDE_SETTING: "1600x900"}, {"DS_WINDOW": "1x1"})
+        self.assertEqual((env["DS_WINDOW"], env["DS_FULLSCREEN"]), ("1600x900", "0"))
+        env = launch.recompiled_window_env({"fullscreen": True}, {"DS_WINDOW": "1x1"})
+        self.assertEqual(env["DS_FULLSCREEN"], "1")
+        self.assertNotIn("DS_WINDOW", env)
+        self.assertEqual(launch.recompiled_window_env({"window_scale": 4}, narrow)["DS_WINDOW"], "1280x960")
+        saved = dict(os.environ)
+        try:
+            os.environ.pop("DS_WIDE", None)
+            self.assertEqual(launch.recompiled_env({launch.WIDE_SETTING: "960x540"})["DS_WINDOW"], "960x540")
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
+
     def test_recognises_the_game_folder(self):
         with tempfile.TemporaryDirectory() as d:
             game = make_game(d, cloud_saves=False)
