@@ -40,3 +40,11 @@ Loader-patched game with the dice log.
   sites are its own table's: its lantern sites 151-167 were never shared).
 
 **Water:** no new area.
+
+## On Dark Sun Recompiled
+
+- The program built from recompiled `main` (6474425) with the fixed helper (`tools/build_all.sh` with the mod's folder;
+  the lists of the helper before it, `entries/ds1o-dbd6171c`, saved as `ds1o-4f8775b1`: the helpers differ in one
+  immediate byte). `PT_TARGET=recomp DS_WIDE=0 SDL_RENDER_DRIVER=software sh loadsave.sh arena-celgor-user`: I,
+  Escape three times, `nullguard.py` whole each time, no "restarted" line, the program still running; the girdle and
+  lantern squares drawn.
