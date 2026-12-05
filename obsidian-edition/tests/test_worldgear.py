@@ -658,10 +658,10 @@ class FightersTests(unittest.TestCase):
         types = lambda obj: [struct.unpack_from("<H", r, game.ITEM_TYPE)[0]  # noqa: E731
                              for r in dataitems.items_of(out.get(("RDFF", obj)) or chunks[("RDFF", obj)])]
         L, J, D = game.LOTULIS_TYPE, game.JAVELIN_TYPE, game.DARTS_TYPE
-        self.assertEqual(types(181), [game.DOUBLE_SPEAR_TYPE, 4, 13])  # (the arena's gladiators: the club's place)
-        self.assertEqual(types(2610), [game.TRIKAL_TYPE, 4, 13])  # (one of them, its own object)
+        self.assertEqual(types(181), [game.DOUBLE_SPEAR_TYPE, 13])  # (the arena's gladiators: the club's place, no shield)
+        self.assertEqual(types(2610), [game.TRIKAL_TYPE, 13])  # (one of them, its own object)
         self.assertEqual(types(229), [game.BONE_GREAT_AXE_TYPE, 6, 7])  # (Scar's henchmen: the user's great axe)
-        self.assertEqual(types(2611), [game.TWOHAND_SWORD_TYPE, 6, 7])  # (one of them, its own object)
+        self.assertEqual(types(2611), [game.BONE_GREAT_AXE_TYPE, 6, 7])  # (one of them, its own object: the axe too, 2026-12-05)
         self.assertEqual(types(294), [J, 62, 62, 63, 6, 7, 8])  # (the Village Heroes: the bow's place)
         self.assertEqual(types(272), [J, 62, 62, 63, 15, 55, 56])  # (the Elite Guards)
         self.assertEqual(types(291), [D, 81])  # (the Silt Runners: the sling's)
@@ -669,7 +669,7 @@ class FightersTests(unittest.TestCase):
             self.assertEqual(types(obj), [D, 81, 6])
         for obj in (214, 213, 195):  # (the Drajian Guards)
             self.assertEqual(types(obj), [6, 1, L, 62])
-        self.assertEqual(types(321), [4, 12, 13, 14, L])  # (the pens' Templar)
+        self.assertEqual(types(321), [12, 13, 14, L])  # (the pens' Templar: no shield beside the lotulis)
         rack = dataitems.items_of(out[("RDFF", worldgear.PENS_RACK_OBJECT)])[-1]  # (the pens' weapon rack: a metal javelin)
         self.assertEqual((struct.unpack_from("<H", rack, game.ITEM_TYPE)[0], rack[game.ITEM_PLUS]),
                          (game.METAL_JAVELIN_TYPE, 0))
@@ -677,6 +677,28 @@ class FightersTests(unittest.TestCase):
         self.assertEqual(icons.which(rack), "Metal Javelin")
         self.assertEqual(sorted(g.clone[0] for g in worldgear.GIFTS if g.clone and g.region == worldgear.PENS),
                          [worldgear.ARENA_GLADIATOR_TRIKAL, worldgear.HENCHMAN_SWORD])
+
+    @unittest.skipUnless(os.environ.get("DSUN_OBJECTS"), "needs the game's SEGOBJEX.GFF (DSUN_OBJECTS)")
+    def test_no_shield_with_a_two_handed_gift(self):
+        """No one given a two-handed weapon of the Loader's (npcitems.TYPES' +0Fh, 40h) still carries a
+        shield (Daaki's report, 2026-12-05: Merzol's gladiators held a double spear and a shield). The
+        Guardian's Ironbulwark beside the game's own gythka is the game's two-handed weapon, not a gift."""
+        from dsloader import dataitems, gff, npcitems
+        with open(os.environ["DSUN_OBJECTS"], "rb") as f:
+            chunks = gff.read_gff(f.read())
+        out = worldgear.data_chunks(chunks, {})
+        two_handed = {game.GAME_TYPES + n for n, t in enumerate(npcitems.TYPES) if t[0x0F] & 0x40}
+        shields = {worldgear.SHIELD_TYPE, game.METAL_SHIELD_TYPE}
+        for gift in worldgear.GIFTS + worldgear.MAGIC:
+            if not any(struct.unpack_from("<H", i, game.ITEM_TYPE)[0] in two_handed for i in gift.items):
+                continue
+            for obj in ((gift.clone[1],) if gift.clone else gift.objects):
+                key = ("RDFF", obj)
+                if key not in out and key not in chunks:
+                    continue
+                kinds = {struct.unpack_from("<H", r, game.ITEM_TYPE)[0]
+                         for r in dataitems.items_of(out.get(key) or chunks[key])}
+                self.assertFalse(kinds & shields, f"{gift.name} ({obj}): a shield with a two-handed weapon")
 
 
 class MagicCahulaksTests(unittest.TestCase):

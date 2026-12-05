@@ -399,20 +399,23 @@ class Gift(NamedTuple):
     objects' people share theirs with others of their kind (one object each kind), and the items
     are for one of them: the person of entity ENTITY of the region's table (ETAB), who gets an
     object of their own, NEW, a copy of their kind's. INSTEAD: (item type, plus) of an item of
-    theirs the (one) item takes the place of, the first of the kind; None, the items are added."""
+    theirs the (one) item takes the place of, the first of the kind; None, the items are added.
+    DROP: the item types of theirs taken away (a shield, where the weapon given takes both hands)."""
     name: str
     items: Tuple[bytes, ...]
     objects: Tuple[int, ...]
     region: Optional[int] = None  # (where: the region's file, for a clone; None, RGNFF's people)
     clone: Optional[Tuple[int, int]] = None  # (entity, new object)
     instead: Optional[Tuple[int, int]] = None  # (item type, plus)
+    drop: Tuple[int, ...] = ()
 
 
 PLAIN = (BONE_SHORT_SWORD, OBSIDIAN_SHORT_SWORD, BONE_AXE, OBSIDIAN_AXE, OBSIDIAN_MACE)
 PENS = 0x29  # (the slave pens' region, the arena's too)
-HENCHMAN, HENCHMAN_SWORD = 229, 306  # (Scar's henchmen's object; the pens' entity of one of the three)
+HENCHMAN, HENCHMAN_SWORD = 229, 306  # (Scar's henchmen's object; the pens' entity of one of the three, once the sword's)
 ARENA_GLADIATOR, ARENA_GLADIATOR_TRIKAL = 181, 175  # (the arena's gladiators; one of the three, its entity)
 CLUB_TYPE, SLING_TYPE, OBSIDIAN_LONG_SWORD = 18, 64, 45  # (the game's wooden club, sling, obsidian long sword)
+SHIELD_TYPE = 4  # (the game's shield, wooden or leather)
 # (the objects: the people of each name in the region, as SEGOBJEX and the region's ETAB have them)
 GIFTS: Tuple[Gift, ...] = (
     # (the great axes in every material, a warrior's starting one being bone, and bone breaks:
@@ -457,24 +460,27 @@ GIFTS: Tuple[Gift, ...] = (
     Gift("Castle Guard", (weapon(METAL_POLEARM),), (55,), 0x1C, clone=(121, 2560)),  # (one of six)
     # Wake of the Ravager's weapons on people of the like (the backport's report, its section 3):
     # the arena's gladiators (181, three in the pens' region) a double spear in place of the club,
-    # one of them (its own object) a trikal; one of Scar's three henchmen in the champions' bout
-    # (its own object) a two-handed sword, the other two the bone great axe the user chose
-    # (2026-11-10); the Village Heroes and Elite Guards of Teaquetzl a javelin in place of the bow
+    # one of them (its own object) a trikal; Scar's three henchmen in the champions' bout the bone
+    # great axe the user chose (2026-11-10; one of them, its own object, had a two-handed sword until
+    # the user chose the axe for all three, 2026-12-05: the object is kept, so that a save whose pens
+    # name it still finds it); the Village Heroes and Elite Guards of Teaquetzl a javelin in place of the bow
     # (their arrows left in the pack); the Silt Runners darts in place of the sling, and the White
     # Sand Outlaws (the Slave Hunters, KITS: they had nothing) darts beside their swords; the armed
     # Drajian Guard (214, and those armed like him: ARMED_LIKE) and the pens' Templar with an
-    # obsidian long sword (321) a lotulis in place of it
-    Gift("Gladiator", (weapon(DOUBLE_SPEAR),), (ARENA_GLADIATOR,), instead=(CLUB_TYPE, 0)),
+    # obsidian long sword (321) a lotulis in place of it. Each of those weapons takes both hands, so
+    # the gladiators and the Templar lose the shield they carried with the one-handed one (Daaki's
+    # report, 2026-12-05: Merzol's gladiators held a double spear and a shield)
+    Gift("Gladiator", (weapon(DOUBLE_SPEAR),), (ARENA_GLADIATOR,), instead=(CLUB_TYPE, 0), drop=(SHIELD_TYPE,)),
     Gift("Gladiator", (weapon(TRIKAL),), (ARENA_GLADIATOR,), PENS, clone=(ARENA_GLADIATOR_TRIKAL, 2610),
-         instead=(CLUB_TYPE, 0)),
-    Gift("Scar's henchman", (weapon(TWOHAND_SWORD), LEATHER_CHEST_ITEM, LEATHER_ARM_ITEM), (HENCHMAN,), PENS,
+         instead=(CLUB_TYPE, 0), drop=(SHIELD_TYPE,)),
+    Gift("Scar's henchman", (weapon(BONE_GREAT_AXE), LEATHER_CHEST_ITEM, LEATHER_ARM_ITEM), (HENCHMAN,), PENS,
          clone=(HENCHMAN_SWORD, 2611)),
     Gift("Village Hero", (weapon(JAVELIN),), (294,), instead=(BOW, 0)),
     Gift("Elite Guard", (weapon(JAVELIN),), (272,), instead=(BOW, 0)),
     Gift("Silt Runner", (weapon(DARTS),), (291,), instead=(SLING_TYPE, 0)),
     Gift("Slave Hunter", (weapon(DARTS),), (199, 201)),
     Gift("Drajian Guard", (weapon(LOTULIS),), (214,), instead=(OBSIDIAN_LONG_SWORD, 0)),
-    Gift("Templar", (weapon(LOTULIS),), (321,), instead=(OBSIDIAN_LONG_SWORD, 0)),
+    Gift("Templar", (weapon(LOTULIS),), (321,), instead=(OBSIDIAN_LONG_SWORD, 0), drop=(SHIELD_TYPE,)),
 )
 CHAYAS_CHEST = 2249  # (her script's)
 WEAPON_RACK, PENS_RACK = 1647, 131  # (the slave pens' rack, its entity in PENS)
@@ -700,8 +706,11 @@ def object_chunks(chunks, gifts: Sequence[Gift], extra: Sequence[Tuple[int, Sequ
         if not gift.instead:
             return dataitems.with_items(base, gift.items, numbers)
         kind, plus = gift.instead
-        return dataitems.with_item_replaced(base, lambda r: struct.unpack_from("<H", r, game.ITEM_TYPE)[0] == kind
-                                            and r[game.ITEM_PLUS] == plus, gift.items[0], numbers)
+        swapped = dataitems.with_item_replaced(base, lambda r: struct.unpack_from("<H", r, game.ITEM_TYPE)[0] == kind
+                                               and r[game.ITEM_PLUS] == plus, gift.items[0], numbers)
+        if not gift.drop:
+            return swapped
+        return dataitems.with_items_removed(swapped, lambda r: struct.unpack_from("<H", r, game.ITEM_TYPE)[0] in gift.drop)
     for gift in gifts:
         for obj in gift.objects:
             if gift.clone:
