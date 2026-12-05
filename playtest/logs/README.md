@@ -476,3 +476,4 @@ schedules and diffs a log made or used.
 | [2026-12-04](2026-12-04-kreen-bodies-cleared.md) | The game drops every Dead Body (1101) as the party leaves an area (69DA2h), not between bouts; the thri-kreen's body (2666) was kept, the arena's from one visit at the next; fixed (`bodies_cleared`) and seen: none kept |
 | [2026-12-04](2026-12-04-npc-light-loads.md) | Lit NPCs after two same-area loads and the native guard and soldier death drops |
 | [2026-12-04](2026-12-04-psionic-defence-modes.md) | The psionic defence modes, both games; the sequel's dice log gains the power check |
+| [2026-12-05](2026-12-05-lantern-site-clash.md) | The inventory's opening ran the psionic defence (site 199, the lantern square's clearing's number): the null-pointer guard written, Daaki's Recompiled crash; the lantern sites moved to 244-255 |

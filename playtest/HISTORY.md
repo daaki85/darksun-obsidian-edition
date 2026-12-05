@@ -175,6 +175,15 @@ the dice log's "target AC 255" on every attack on the party. The install's bytes
 the image: two probes on one vector, not chance. VEC_GHOST is 80h now, test_gamepatch checks the
 vectors are distinct, and `buildcheck.py` checks every hooked vector points at its handler.
 
+## Two sites on one number: the inventory's null-pointer write
+
+2026-12-05: the psionic defence (#588) took site 199 (`NS_IMAGE + 148`), the next free number in DSCLOG's
+table, which the lantern square's clearing (#580) used as one past it. Every inventory opening then ran the
+psionic defence: DS:0004 written, the squares never cleared, and on Recompiled the stack lost after a loot
+(Daaki's crash, exit code 65). The dice log's "The game restarted" at the press of I was the first sign in
+DOSBox. The lantern sites are 244-255 now, DSCLOG's build fails if the table reaches them, and `nullguard.py`
+reads the guard ([the log](logs/2026-12-05-lantern-site-clash.md)).
+
 ## See-through figures at a turn's end
 
 - 2026-11-05/06 (logs/2026-11-05-fight-test.md): the see-through figures seen from a real hide

@@ -298,6 +298,13 @@ def ac_limit_fixed(original: bytes) -> bytes:
     out = head + work + bytes.fromhex("b80070") + bytes.fromhex("8946fc") + original[49:]
     return out + b"\x90" * (52 - len(out))
 PSI_DEF_SITE = NS_IMAGE + 148  # (a psionic defence: a party member's defence modes, DSCLOG's PSI_DEFEND)
+# The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
+# table has, which RL_SITES sends there. Kept at the top of the byte so that new sites (NS_IMAGE + 149
+# and on) never take one: they were 199-210 until PSI_DEF_SITE took 199, and the inventory's opening
+# then ran the psionic defence in place of clearing the squares (a word written at DS:0004, the
+# stack lost on Recompiled; 2026-12-05). DSCLOG's build fails if its sites reach LIGHT_SITE.
+LIGHT_SITE = 244
+LIGHT_SITES = 12
 NIGHT_SITE = NS_IMAGE + 147  # (the map's walls and things drawn: DSCLOG's NIGHT_PASS, the hour's colours)
 NIGHT_SITES = (0x1E707, 0x24814, 0x24B66, 0x27465, 0x274F1, 0x275A2)  # ("add sp,8" after each 1DBD:0002 call)
 
@@ -373,25 +380,25 @@ PATCHES = (
     # saving throw: mov al,[bp-2] / cmp al,[bp-1]
     Patch("save", 0x79BB7, bytes.fromhex("8a46fe3a46ff"), _interrupt(VEC_SAVE, 6)),
     # Native inventory working squares and worn positions.
-    Patch("light_empty_frame", 0x6DC54, bytes.fromhex("83fe11"), _site(210, 3)),
-    Patch("light_hover_name", 0x6CF6E, bytes.fromhex("1e68451890"), _site(209, 3) + b"\x06\x50"),
+    Patch("light_empty_frame", 0x6DC54, bytes.fromhex("83fe11"), _site(LIGHT_SITE + 11, 3)),
+    Patch("light_hover_name", 0x6CF6E, bytes.fromhex("1e68451890"), _site(LIGHT_SITE + 10, 3) + b"\x06\x50"),
     *light_hover_jumps(0x6CF6E),
-    Patch("light_bind", 0x6C36D, bytes.fromhex("81fee92b"), _site(202, 4)),
-    Patch("light_hover_next", 0x6DDA4, bytes.fromhex("83fe1e"), _site(201, 3)),
-    Patch("light_hover_clear_next", 0x6DE38, bytes.fromhex("83fe1e"), _site(201, 3)),
-    Patch("light_drag_own", 0x6E4D7, bytes.fromhex("83ff1e"), _site(200, 3)),
-    Patch("light_accept", 0x6F14A, bytes.fromhex("837e0812"), _site(203, 4)),
-    Patch("light_class", 0x6F15B, bytes.fromhex("268a87fcff"), _site(204, 5)),
-    Patch("light_owner_list", 0x6EBBA, bytes.fromhex("83fe12"), _site(205, 3)),
-    Patch("light_owner_check", 0x6EC13, bytes.fromhex("83fe24"), _site(206, 3)),
-    Patch("light_wear_effect", 0x6EB70, bytes.fromhex("83fe12"), _site(207, 3)),
-    Patch("light_remove_effect", 0x6ECA3, bytes.fromhex("83fe12"), _site(207, 3)),
-    Patch("light_swap_effect", 0x6ED27, bytes.fromhex("83ff12"), _site(208, 3)),
+    Patch("light_bind", 0x6C36D, bytes.fromhex("81fee92b"), _site(LIGHT_SITE + 3, 4)),
+    Patch("light_hover_next", 0x6DDA4, bytes.fromhex("83fe1e"), _site(LIGHT_SITE + 2, 3)),
+    Patch("light_hover_clear_next", 0x6DE38, bytes.fromhex("83fe1e"), _site(LIGHT_SITE + 2, 3)),
+    Patch("light_drag_own", 0x6E4D7, bytes.fromhex("83ff1e"), _site(LIGHT_SITE + 1, 3)),
+    Patch("light_accept", 0x6F14A, bytes.fromhex("837e0812"), _site(LIGHT_SITE + 4, 4)),
+    Patch("light_class", 0x6F15B, bytes.fromhex("268a87fcff"), _site(LIGHT_SITE + 5, 5)),
+    Patch("light_owner_list", 0x6EBBA, bytes.fromhex("83fe12"), _site(LIGHT_SITE + 6, 3)),
+    Patch("light_owner_check", 0x6EC13, bytes.fromhex("83fe24"), _site(LIGHT_SITE + 7, 3)),
+    Patch("light_wear_effect", 0x6EB70, bytes.fromhex("83fe12"), _site(LIGHT_SITE + 8, 3)),
+    Patch("light_remove_effect", 0x6ECA3, bytes.fromhex("83fe12"), _site(LIGHT_SITE + 8, 3)),
+    Patch("light_swap_effect", 0x6ED27, bytes.fromhex("83ff12"), _site(LIGHT_SITE + 9, 3)),
     Patch("light_map_size", 0x6C30A, bytes.fromhex("666a60"), bytes.fromhex("666a78")),
-    Patch("light_clear", 0x6D824, bytes.fromhex("f3abb90600"), _site(199, 5)),
-    Patch("light_load", 0x6D8C9, bytes.fromhex("83ff1e"), _site(200, 3)),
-    Patch("light_draw", 0x6DE9C, bytes.fromhex("83ff1e"), _site(200, 3)),
-    Patch("light_draw_next", 0x6D5E6, bytes.fromhex("83fe1e"), _site(201, 3)),
+    Patch("light_clear", 0x6D824, bytes.fromhex("f3abb90600"), _site(LIGHT_SITE, 5)),
+    Patch("light_load", 0x6D8C9, bytes.fromhex("83ff1e"), _site(LIGHT_SITE + 1, 3)),
+    Patch("light_draw", 0x6DE9C, bytes.fromhex("83ff1e"), _site(LIGHT_SITE + 1, 3)),
+    Patch("light_draw_next", 0x6D5E6, bytes.fromhex("83fe1e"), _site(LIGHT_SITE + 2, 3)),
     # AC: mov ax,[bp-6] / add ax,si
     Patch("ac", 0x58FB6, bytes.fromhex("8b46fa03c6"), _interrupt(VEC_AC, 5)),
     # the dialogue window's input routine (kind, far pointer, word): push bp / mov bp,sp
