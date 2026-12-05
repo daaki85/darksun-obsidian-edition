@@ -1172,6 +1172,9 @@ PATCHES: Tuple[Patch, ...] = (
     # frames), DSCLOG2's sites 40 and 41 (SITE_FLOOR_ALL, SITE_FLOOR_RECT), their way back its FLOOR_POST.
     Patch("floor_all", 0x2B81C, bytes.fromhex("558bec83ec1c"), _site(40, 6)),
     Patch("floor_rect", 0x2B97F, bytes.fromhex("558bec83ec1e"), _site(41, 6)),
+    # the floor rectangle's last row on a tile's first row, drawn (SL's floor_rect_last_row: the same routine)
+    Patch("floor_rect_last_row", 0x2B9FA, bytes.fromhex("7c03e9"), bytes.fromhex("7e03e9")),
+    Patch("floor_rect_last_row_loop", 0x2BADC, bytes.fromhex("7d03e9"), bytes.fromhex("7f03e9")),
     # The figures' shadows (DSCLOG2's FIGURE SHADOWS, SL's SHADOWS): drawn in the same floor pass; the two
     # routines drawing the view again round what moved reach further right and down, as far as a shadow
     # does: the redraw of what moved, where it starts drawing its rectangle (2868Ch, "push word [bp+8] /
