@@ -1106,6 +1106,12 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
 - **The party column's small figures** (logs/2026-11-27-small-party-figures.md): each is frame 0 of the member's walking picture in the Loader's SEGOBJEX (DSCLOG's `SMALL_FIGURE`; the member's picture in the header's `SMALL_PICS`, +1893), so with the Loader attached it is their map figure, outfit and gear; with it detached (0 there) the game's stock figure from start-up. To see a class change, close the inventory and open it again (Escape, I) after the Loader's pass (about 2 s).
 - **Class portraits.** From the PENS save, press I and select each party face. Cermak wears his active Preserver outfit. Compare Gerakis, K’ratchek and Cilla with their retail half-giant, thri-kreen and elf inventory pictures. The DOS helper reads the portrait from the prepared RESOURCE.GFF, so this check also works with the host dice log detached. To compare human fittings, capture the central parchment after each party selection and again after returning to the first member. In a 320 × 240 DOSBox window, horizontal pixels are native and the 200 game rows stretch to 240. Use that vertical scale when aligning a capture with the Loader’s decoded picture. For both games, the human portraits in the inventory start at (96, 49) for the man and (98, 52) for the woman in 320 × 200 game coordinates. In a 320 × 240 SL capture, compare game row y at screen row floor(6y/5). [Both games’ human inventory captures](logs/2026-11-30-human-roster-inventory.md)
 
+- **The inventory writes nothing it shouldn't** (logs/2026-12-05-lantern-site-clash.md): `nullguard.py` before and after
+  I (`nullguard.py rav.pid` in the sequel) shows the game's null-pointer guard, DS:0000-0005, whole (`00 00 00 00 42
+  6f`). A write there ends the game with "Null pointer assignment" as it quits (on Recompiled it can lose the stack and
+  close at once, code 65), and the dice log says "The game restarted; attaching again." the moment it happens (it
+  checks the copyright there). A Loader patch's change can be left out of a test start with a scratch filter on
+  `gamepatch.PATCHES` (by name) to find which one does it: halving the light patches took four starts.
 - **An item's box on the inventory screen**: a right-click on the item opens it (lower for a lower
   backpack cell), a left-click on the box closes it. Escape closes the whole inventory, and
   right-clicks after that cycle the map's pointer (`pointer.py walk` puts the arrow back). Click

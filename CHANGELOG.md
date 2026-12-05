@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: DSCLOG** (branch `claude/lantern-site-clash`, Daaki's crash report): opening the inventory ran the
+psionic defence in place of clearing the inventory's squares, since the psionic defence took the site number the
+lantern square's clearing had (199). It wrote a word over the game's null-pointer guard (DS:0004), so the game ended
+with "Null pointer assignment", and on Dark Sun Recompiled it lost its stack and closed (code 65) right after a fight's
+loot; the squares were left as they were (an old item drawn on the girdle square). The lantern square's sites are now
+244-255 (`gamepatch.LIGHT_SITE`), and DSCLOG's build fails if its site table ever reaches them. The sequel's sites
+were never shared. Played in DOSBox in both games; `playtest/nullguard.py` checks the guard.
+
 **Fixed: the rules, both games** (branch `claude/psionic-defence-modes`, the user's ask): the psionic defence modes
 work as both manuals say. Against a psionic attack the game picks a party member's best defence mode it knows and has
 the PSP for, at the manual's power score (Tower of Iron Will and Mental Barrier WIS − 2, Intellect Fortress and

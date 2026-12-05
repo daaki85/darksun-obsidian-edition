@@ -38,6 +38,12 @@ cannot be loaded in a fresh install (2026-11-01).
   killed there by Cilla ("This makes Cilla king of the pens!"), the waves fought and out by the
   gate; in the pens at (1816, 440). The arena count 5, flags 19 and 759 set, 807 clear: the
   champions' bout is due on the next trip.
+- `arena-celgor-user` (2026-12-05): Daaki's own autosave on Dark Sun Recompiled (`SAVQ06.SAV`, "Auto - Day 1,
+  00:12 - after a fight", saved here as `SAVE01.SAV`) of a new game with a party of his own (Gerakis, K'ratchek, Cermak,
+  Cilla), just after the arena's opening show fight (Celgor the defiler and the rampager): the party at the gate
+  (488, 168), Celgor's body in the arena with his Bone Dagger. Walking in starts the Announcer and the first bout. Its
+  `CHARSAVE.GFF` is the folder's (written earlier than the autosave), `DARKSAVE.GFF` the install's own (991 bytes).
+  No memory edit. Made for the crash on opening the inventory after the loot (logs/2026-12-05-lantern-site-clash.md).
 - `pens-new-chest` (2026-11-06): a new game with the ready-made party, made with the Loader of that
   day (Pehtucl's Cloak of Protection in the chest beside him, the chest's USE command in the pens'
   master script: pehtuclchest.py; the chest itself made before its shut type: `shut.py` after
