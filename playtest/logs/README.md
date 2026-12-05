@@ -477,3 +477,4 @@ schedules and diffs a log made or used.
 | [2026-12-04](2026-12-04-npc-light-loads.md) | Lit NPCs after two same-area loads and the native guard and soldier death drops |
 | [2026-12-04](2026-12-04-psionic-defence-modes.md) | The psionic defence modes, both games; the sequel's dice log gains the power check |
 | [2026-12-05](2026-12-05-lantern-site-clash.md) | The inventory's opening ran the psionic defence (site 199, the lantern square's clearing's number): the null-pointer guard written, Daaki's Recompiled crash; the lantern sites moved to 244-255 |
+| [2026-12-05](2026-12-05-recompiled-look-box.md) | The Look box bitten at its edge on Recompiled's wide view (recompiled #98) |

@@ -199,6 +199,15 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   writes vanished at the next pass and reads stood still (the game clock, DSCLOG's counters and the BIOS ticks looked
   frozen; the map never darkened at night). On an older build set `DS_WIDE=0`; to tell, `hostbase.connect(pid).base`
   equal to gdb's `info variables ^memory$` address (plus 0x40 or so) is the copy (2026-12-05).
+- **A window over the wide map, by hand at 960x540** (2026-12-05, logs/2026-12-05-recompiled-look-box.md): with
+  the window made 960x540 (`xdotool windowsize`), `pointer.py` and `click.py` stall (`timeout` them): drive the
+  mouse with `xdotool mousemove --window W X Y` and `click 1/3/4` (4, the wheel up, zooms the map in: four
+  steps from 3x to 5x; at 5x the map and the windows are both 5x and line up). Right-clicks cycle the map
+  pointer through the walk arrow, the red sword and the eye: check the shape in a grab before a left click
+  (a click with the sword on Legcrusher in the pens starts a fight, "Help! Somebody sound the alarm!").
+  At 5x with the camera as `pens-after-arena` loads, Legcrusher stands at about window (560,190); the eye
+  at (578,175) opens his Look box beside him. `DS_WIDE_DUMP=FILE` writes each window frame's picture,
+  the map picture before it (uint16 a pixel) and the window mask, for a look at what the mask kept.
 - **Under Xvfb, set `SDL_RENDER_DRIVER=software`**: with the default GL renderer (llvmpipe) the program's window thread
   can hang in its present call after about 45 s (gdb: `host_run` in `SDL_RenderPresent`, under libgallium), 2026-12-05.
 - **The dice log must be attached after the game is loaded**: attached at the program's start,
