@@ -695,7 +695,8 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   120), and a figure under it can't be clicked: drag the view (`scroll.py -96 0`) first. In
   `fountain-user`'s ambush the whole party and the Templar stand under the docked panel, so with it
   open no figure shows at all: not a bug (2026-11-29, logs/2026-11-28-ravager-recompiled-parity.md). Out of a
-  fight the panel shows only after `L`. More on the panel's buttons: [the combat log's doc
+  fight the panel shows as L last left it, and with no `combat_log_open` in the settings (a fresh work
+  folder) it is shown from the start (since 2026-12-06): `panel.sh hide` before a click near it. More on the panel's buttons: [the combat log's doc
   pictures](#pictures-for-the-docs).
 - **The panel and the screen's edge** (2026-12-01): to see the map scrolled with the panel up, `panel.sh show`,
   then `click.py 1 60 none` (or 318, or y 1) for 3 seconds and back to the middle. Before the fix a row of

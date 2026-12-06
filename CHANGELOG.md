@@ -66,6 +66,10 @@ window and the game's code still run, the last functions entered, the wide map's
 end of `dsun.log`. The Loader also writes one by itself when Recompiled's window stops answering for 8 s or the
 game's code for 15, before Windows closes it (`freeze.Watch`, in the Loader's window and `dsloader play`).
 
+**Changed: the Loader, both games** (branch `claude/combat-log-open-default`, Daaki's ask, 2026-12-06): the combat
+log's panel is shown on the map from the first start, where it waited for L. L still hides it, and the choice is
+remembered as before (`combat_log_open`: missing now means shown).
+
 **Fixed: the game, Shattered Lands** (branch `claude/arena-prisoner-name-loop`, Daaki's find, 2026-12-06): the
 arena's tied-up prisoner, asked "who are you?", took the party's name and only mumbled again at random (that question
 too), and the name stayed in his menu, so the talk went round in circles. A script repair (`scriptfixes`, script 5 at

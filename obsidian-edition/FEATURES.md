@@ -45,9 +45,9 @@ show, with no switch: [always on](#always-on).
 
 ### The combat log in the game
 
-**L** on the map shows the [dice log](DICE-LOG.md)'s lines in the game itself, in a panel over the
-map's lower right, and **L** again hides it: in a fight or out of one, whenever you want to read
-back. The lines are in the Loader's colours (hits green, misses grey, damage amber, saving throws
+The [dice log](DICE-LOG.md)'s lines are shown in the game itself, in a panel over the map's lower
+right, from the first start: **L** on the map hides it, and **L** again shows it, in a fight or out
+of one, whenever you want to read back. The lines are in the Loader's colours (hits green, misses grey, damage amber, saving throws
 blue), the party's names in their colours and the monsters' in red, in a small font of the Loader's
 (7 lines where the game's own fits 6). In a fight its top line says the round and who is still to
 act (`Round 2: Gerakis, then Cermak, Cilla`); out of one it says how long the game has run (`Day 47,

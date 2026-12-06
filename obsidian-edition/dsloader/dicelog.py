@@ -1140,7 +1140,7 @@ class DiceLog:
         self.combat_log_level = combat_log_level(settings)
         if settings.get("combat_log_size") in combatlog.SIZES:
             self._panel.resize(settings["combat_log_size"])
-        self._panel.open = settings.get("combat_log_open") is True  # (hidden till L)
+        self._panel.open = settings.get("combat_log_open") is not False  # (shown till L hides it)
         self.game_dir = settings.get("game_dir") or self.game_dir
         if self.game is not None:
             self.game.game_dir = self.game_dir
