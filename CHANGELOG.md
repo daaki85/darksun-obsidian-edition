@@ -63,6 +63,13 @@ Releases, newest first (2.17.1 and older in the archive):
 row's name has a line of its own; beside the three buttons it pushed **No patches** off the pane's edge at the
 window's own width. `docs/options.png` retaken (Day and night, GUS patches).
 
+**Fixed: Bestow Curse's description, and the docs** (branch `claude/bestow-curse-check`, played in DOSBox, 2026-12-06):
+Bestow Curse's spell box said -4 to attacks and saves, reversed by Dispel Magic or Remove Curse. In the game its curse is
+-1 to hit, its record's time is 0 rounds so it wears off by the target's next turn, and Remove Curse leaves a curse in
+place while Dispel Magic ends it: the box now says so. HOW-THE-GAME-WORKS had the curse lasting until dispelled, and
+RAVAGER.md (with `bestow_curse_lasting`'s comment and the two spell reports) had the sequel's curse made to last
+"as in Shattered Lands": both put right. No rule changed.
+
 **Fixed: the Loader** (branch `claude/audit-2026-12-06`, the code audit of 2026-12-06): Wake of the Ravager's night
 tint, ghosts and Dresser are made again when the game restarts in the same Loader window, as Shattered Lands' are (the
 tint had kept the old helper's address). A fire priest's sun line no longer stops the rest of the cast's lines. The
@@ -105,7 +112,7 @@ sequel's spell records slipped from its own manual, they follow it: Lower Resist
 Spray 1d10 and blind 1d6 rounds (a save stops both), the priests' Confusion in rounds with a save at -2, Sandstorm
 with no protection from lightning or +5 on the save, Heat Exhaustion with no save, Thorns of Binding 1 turn + 1 turn a
 level, Sunray 1d3 rounds, Symbol of Persuasion 2d10 turns. Ironskin stops a blow a caster level and Bestow Curse
-no longer wears off after a turn a level, as Shattered Lands' (`ravager.RAV_SPELL_FIXES`). What is left, and why:
+has Shattered Lands' time (none: the curse wears off by the target's next turn) (`ravager.RAV_SPELL_FIXES`). What is left, and why:
 [the report](reports/ravager-spells-against-the-manual.md).
 
 **Fixed: the game, both games** (branch `claude/main-hand-first`, Daaki's ask): with a weapon in each hand the

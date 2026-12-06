@@ -201,7 +201,7 @@ DSCLOG handler; **large** new game mechanics.
 
 | Spell | Manual | Game | Resolution (size) |
 |---|---|---|---|
-| Bestow Curse (3rd) | −4 to attacks and saves; save Neg.; removed by Remove Curse or Dispel | Cursed: −1 to hit only; **no save** (A0h); Remove Curse doesn't end it | save bit A0h → A1h (small); −4 to hit and saves (medium); Remove Curse to end it (small). *Done: the save (`bestow_curse_save`); the −4 and Remove Curse left* |
+| Bestow Curse (3rd) | −4 to attacks and saves; save Neg.; removed by Remove Curse or Dispel | Cursed: −1 to hit only; **no save** (A0h); its time 0 rounds (0d1, none a level): it wears off by the target's next turn; Remove Curse doesn't end it, Dispel Magic does (all seen in DOSBox 2026-12-06) | save bit A0h → A1h (small); −4 to hit and saves (medium); Remove Curse to end it (small). *Done: the save (`bestow_curse_save`); the −4 and Remove Curse left* |
 | Blood Flow (4th) | stuns up to 4 rounds, save Neg. | Paralyzed 1d4 rounds, **no save** (A0h) | save bit A0h → A1h (small). *Done: `blood_flow_save`* |
 | Quicksand (5th) | held 1 turn + 1 round a level, no save | Stuck 1 round, a save allowed | 1 round a level, no save, in the record (small). *Done: no save only (`quicksand_no_save`). Its time is left: its Stuck lasts a round and is put on again each round while the quicksand's own 5d3 rounds last, so the record's time changes nothing (seen in DOSBox)* |
 | Free Action (4th) | breaks slow, hold and web | ends Paralyzed and Slowed only, not Stuck | DSCLOG: also end Stuck (small). *Done: `free_action_stuck` (a Poisoned creature stays Paralyzed, as the game has it)* |
@@ -209,7 +209,7 @@ DSCLOG handler; **large** new game mechanics.
 | Cause Fear (1st) | 1d4 rounds | 1 round a level | 1d4 rounds in the record (small). *Done: `cause_fear_time`* |
 | Entangle (1st) | moves very slowly, 1 turn a level, save halves | Stuck 1 round, a save negates | leave, or 1 round a level (small) |
 | Cause Disease (3rd) | saps STR and HP | Diseased: lowers nothing by itself | DSCLOG: Weakened 1d4 on a failed save (medium) |
-| Remove Curse (4th) | ends Bestow Curse | puts a lowered STR back, ends no curse | with Bestow Curse (small) |
+| Remove Curse (4th) | ends Bestow Curse | puts a lowered STR back, ends no curse (a Cursed creature stayed Cursed, seen in DOSBox 2026-12-06) | with Bestow Curse (small) |
 | Ironskin (5th) | immune to weapons, "special" | 1d6 blows stopped | more charges, 1 a level (small). *Done: a blow stopped a caster level (`ironskin_charges`, its level divisor 1)* |
 | Dispel Evil (5th) | AC −7 against summoned evil; it saves or is dispelled | AC −7 only | leave, or DSCLOG (medium) |
 | Insect Plague (5th) | blocks vision and spells, 1 HP a round | Afraid 2 rounds a level and no spells a round; its record has 1d1 damage (unverified in play; the docs say none) | leave; check the 1 HP and correct the docs (small) |
