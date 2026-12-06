@@ -65,6 +65,8 @@ the items were got: Ar'Anda's Obsidian Dagger, in her left hand, before Shadowse
 weapon picker (SL 5900Ah, the sequel's 5D73Bh) is written again in its own bytes (`gamepatch.main_hand_first`), and
 the chance to hit shown before the swing follows the new order. Played in the sequel's street thieves' fight.
 
+**Changed: the Loader, both games** (branch `claude/wide-item-full-names`, Daaki's ask, 2026-12-06): the wide item parchment on Recompiled names items in full where the game cuts the name short (Ring of Protection +1 for Ring/Protection +1, Bracers of Defense, Boots of Elvenkind and 13 more): the item rows file is DSI3, with a 40-letter full name a row (`widesheet.FULL_NAMES`); Recompiled reads DSI2 or DSI3.
+
 **New: Wake of the Ravager, the thief's sounds** (branch `claude/ravager-thief-sounds`): the sequel now has Shattered
 Lands' two sounds of the mod's own, the breath as a thief or ranger hides in shadows in a fight and the purse's jingle
 for a picked pocket, a body looted with T and gear sold with S. They are BVOC 239 and 240 in the Loader's RESOURC2.GFF
