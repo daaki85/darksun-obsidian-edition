@@ -74,7 +74,7 @@ TSR_READ_LANG = 362  # each party member's chance to read languages, kept with S
 TSR_LEARN_READ = 366  # a Shinobi's try at a scroll: the d100 to read it and the chance (intlearn.py)
 TSR_LEARN_SPELL_HI = None  # (the spell's high byte, where the helper has one: DSCLOG2's +2078, ravlog's layout)
 TSR_KIT_OUTDOORS = 350  # bit N: party member N under the open sky (the Loader's: _kit_tick)
-TSR_FIRE_SUNS = 1903  # bit N: party member N a fire cleric with the sun on it (daynight.fire_bits: DSCLOG's FIRE_SUNS)
+TSR_FIRE_SUNS = 1903  # bit N: party member N a fire priest with the sun on it (daynight.fire_bits: DSCLOG's FIRE_SUNS)
 TSR_RULES_HI = 270  # the rules' bits past 16 (game.RULE_KITS), shifted down
 TSR_LEARN = 272  # a preserver's try at a scroll's spell: count, who, spell, INT, chance, d100, result (intlearn.py)
 # character creation: each ability's 4d4 rolled (counted), and the last four of each, STR to CHA (DSCLOG's
@@ -590,7 +590,7 @@ class DiceLog:
     # The code after the roll of a game's own per-round burn whose 1d4 is Sunstroke's heat: none in Shattered
     # Lands (DSCLOG's KIND_HEAT tells of it there), the sequel's (ravlog.RavDiceLog)
     HEAT_RETURN: Optional[bytes] = None
-    # DSCLOG's FIRE_SUNS, the header's byte for a fire cleric in the sun (daynight.fire_bits); DSCLOG2 works it
+    # DSCLOG's FIRE_SUNS, the header's byte for a fire priest in the sun (daynight.fire_bits); DSCLOG2 works it
     # out itself (ravlog.RavDiceLog: None)
     fire_suns_at: Optional[int] = TSR_FIRE_SUNS
 
@@ -1573,7 +1573,7 @@ class DiceLog:
 
     def _kit_tick(self, now: float) -> None:
         """Once a second: DSCLOG's KIT_OUTDOORS, the party members under the open sky (a Military
-        Scout's skills, a Spirit Caller's casting, a fire cleric's) and the day and the night's bits
+        Scout's skills, a Spirit Caller's casting, a fire priest's) and the day and the night's bits
         (daynight.header_bits), whatever the rules; with the kits, the dances ended with the fight."""
         if self.game is None or self.tsr_hdr is None or now < self._kit_check:
             return
@@ -5036,7 +5036,7 @@ class DiceLog:
                 f"again on it this fight"]
 
     def _fire_sun(self, caster: Optional[int], spell: Optional[int]) -> Optional[str]:
-        """A fire cleric's priest spell cast by day under the open sky (DSCLOG's FIRE_SUN): its line."""
+        """A fire priest's spell cast by day under the open sky (DSCLOG's FIRE_SUN): its line."""
         if caster is None or spell is None or not 0 <= caster < game.PARTY_SIZE \
                 or not kits.WIZARD_LAST < spell <= kits.SPELL_LAST:
             return None
@@ -5044,7 +5044,7 @@ class DiceLog:
             and bool(self.day_night & (daynight.DN_SUN_MAP | 1 << caster))
         if not daynight.fire_sun(self.game.sheet(caster), sunlit):
             return None
-        return f"    {self._name(caster)} casts in the sun: a fire cleric's spell 1 level higher"
+        return f"    {self._name(caster)} casts in the sun: a fire priest's spell 1 level higher"
 
     def _turn_name(self, combatant: int, creature: Optional[int]) -> str:
         """A combatant's name by the creature recorded with it, if any (else by its number)."""

@@ -62,33 +62,37 @@ class DayNightTests(unittest.TestCase):
         self.assertEqual(log.day_night, want)
 
     def test_fire_bits(self):
-        """daynight.fire_bits, DSCLOG's FIRE_SUNS (SL's header +1903, written with KIT_OUTDOORS): a fire cleric's
+        """daynight.fire_bits, DSCLOG's FIRE_SUNS (SL's header +1903, written with KIT_OUTDOORS): a fire priest's
         bit by day under the sky (its own bit, or the map open to the sun), none at night or under a roof; the
         sequel's Loader writes none (DSCLOG2 reads the sheet itself)."""
         from dsloader import ravlog
-        self.m[SHEETS + game.SHEET_CLASSES] = daynight.FIRE_CLERIC  # (Dag, member 0)
+        self.m[SHEETS + game.SHEET_CLASSES] = 3  # (Cleric (fire): Dag, member 0)
         for bits, want in ((1, 1), (0, 0), (daynight.DN_SUN_MAP, 1), (1 | daynight.DN_NIGHT, 0), (2, 0)):
             with self.subTest(bits=bits):
                 self.assertEqual(daynight.fire_bits(self.gd, bits, 1), want)
         self.assertEqual(dicelog.DiceLog.fire_suns_at, dicelog.TSR_FIRE_SUNS)
         self.assertIsNone(ravlog.RavDiceLog.fire_suns_at)
 
-    def test_fire_cleric_line(self):
+    def test_fire_priest_line(self):
         """A party member with a Cleric (fire) class casting a priest spell with the sun on it: the dice log says
         it is cast a level higher (DSCLOG's FIRE_SUN); at night, under a roof, a wizard spell or another class
         nothing."""
         log = self.log
         name = log._name(0)
-        self.m[SHEETS + game.SHEET_CLASSES] = daynight.FIRE_CLERIC
-        line = f"    {name} casts in the sun: a fire cleric's spell 1 level higher"
+        self.m[SHEETS + game.SHEET_CLASSES] = 3  # (Cleric (fire))
+        line = f"    {name} casts in the sun: a fire priest's spell 1 level higher"
         for bits, spell, want in ((1, 100, [line]), (daynight.DN_SUN_MAP, 100, [line]), (0, 100, []),
                                   (1 | daynight.DN_NIGHT, 100, []), (1, 30, [])):
             with self.subTest(bits=bits, spell=spell):
                 log.day_night = bits
                 self.assertEqual([x for x in self.describe_cast(spell) if "sun" in x], want)
-        self.m[SHEETS + game.SHEET_CLASSES] = 1  # (an air cleric)
         log.day_night = 1
-        self.assertEqual([x for x in self.describe_cast(100) if "sun" in x], [])
+        for cls in (7, 15):  # (a fire druid and a fire ranger draw on the sun too)
+            self.m[SHEETS + game.SHEET_CLASSES] = cls
+            self.assertEqual([x for x in self.describe_cast(100) if "sun" in x], [line])
+        for cls in (1, 5, 11):  # (an air cleric, an air druid, a preserver)
+            self.m[SHEETS + game.SHEET_CLASSES] = cls
+            self.assertEqual([x for x in self.describe_cast(100) if "sun" in x], [])
 
     def describe_cast(self, spell):
         from test_dicelog import entry, words

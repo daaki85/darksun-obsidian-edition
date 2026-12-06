@@ -2450,12 +2450,13 @@ member under the sky or on such a map. The low four bits stay each member's open
   Sun races' write-ups for 2nd edition (athas.org's "Dark Sun Races"); the games' own manuals give races none.
 - `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
   cell, the record's HD word's high byte 1 so the dice log says so.
-- A fire cleric in the sun: a party member with class 3, Cleric (fire), in any of its three places casts
+- A fire priest in the sun: a party member with class 3, 7 or 15 (Cleric, Druid or Ranger (fire): `FIRE_PRIESTS`) in
+  any of its three places casts
   priest spells 1 level higher (duration, damage) when the sun is on it (no `DN_NIGHT`, and its open-sky bit
   or `DN_SUN_MAP`, as `stealth.sunlit`). In SL the Loader works it out (`daynight.fire_bits`) into the header's
   `FIRE_SUNS` (+1903, bit N member N), which `SKY_LEVEL` adds to CX (`bt` / `adc`): DSCLOG's room is short
   (Recompiled's `tests/curse_memory.py` wants 2,048 B free at Curse, and every byte of the helper pushes the
-  overlays above it up). DSCLOG2 reads the sheet itself (`FIRE_SUN`, `DN_SUNLIT` in `KIT_CAST_LEVEL`'s priest
+  overlays above it up). DSCLOG2 reads the sheet itself (`FIRE_SUN`, a `bt` on its `FIRE_PRIESTS` mask, `DN_SUNLIT` in `KIT_CAST_LEVEL`'s priest
   branch, DI, before the kits rule's test, which moved down to the kits' own branches).
 
 The dice log names the night's part in the THAC0 breakdown (`daynight.night_to_hit`), the HD on the turning
