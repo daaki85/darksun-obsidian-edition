@@ -426,9 +426,10 @@ the cap](PLAYER-GUIDE.md#xp-stops-at-the-cap). How it works:
 
 Always on, with no switch: a character with a melee weapon in each hand attacks at −2 with the main
 hand and −4 with the off hand, plus DEX's reaction adjustment (never a bonus), and the off hand
-attacks once a round. Rangers, Twin-blades and Battle Dancers in light armour have no penalty, a
-Justifier none in any, a Ghetto Fighter 0 and −2. The game had no penalty and gave each hand the
-whole rate. Rules: [two weapons](PLAYER-GUIDE.md#two-weapons); the game's, [the game's two
+attacks once a round. The main hand swings first, so a hidden thief backstabs with it. Rangers,
+Twin-blades and Battle Dancers in light armour have no penalty, a Justifier none in any, a Ghetto
+Fighter 0 and −2. The game had no penalty, gave each hand the whole rate, and swung the weapons in the
+order they were got, a left hand's first if it was got first. Rules: [two weapons](PLAYER-GUIDE.md#two-weapons); the game's, [the game's two
 weapons](HOW-THE-GAME-WORKS.md#the-games-two-weapons). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#two-weapons).
 

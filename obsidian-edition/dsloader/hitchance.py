@@ -11,8 +11,8 @@ attack set (58019h) reads, in the order it does.
 - The target's AC against this attacker: GameData.attack_ac (the game's AC routine, 58DD3h and
   7C557h), and what the dice log saw the game add to that the last time the target was attacked
   (DSCLOG's part: a kit's, rings of protection, the Boots of Speed).
-- Which weapon swings: the game's picker (5900Ah) takes the weapons in hand of range 1 for an
-  attack at a distance of 1 or less, the missile weapon (range above 1) for one farther; Enter and
+- Which weapon swings: the game's picker (5900Ah, written again: gamepatch's main_hand_first, the
+  right hand's weapon first) takes the weapons in hand of range 1 for an attack at a distance of 1 or less, the missile weapon (range above 1) for one farther; Enter and
   a click walk a member up to fight hand to hand, the attack pointer shoots. So next to the
   target the melee weapons are given, farther off those and the shot.
 - From behind: the target's facing (GameData.facing) is the way to its round's first attacker;
@@ -123,8 +123,11 @@ def predict(gd, attacker: int, target: int, hidden: bool = False, ac_gap: int = 
     far = squares(gd, attacker, target)
     near = far <= 1
     hits = gd.weapon_hits(me, unarmed=True)
-    # (in the order the game's attack swings them: the creature's items' own, not right hand first)
-    swings = sorted((h for h in hits if h.slot != game.MISSILE_SLOT), key=lambda h: h.order)
+    # (in the order the game's attack swings them: the right hand's first, then the creature's items' own
+    # order, gamepatch's main_hand_first; before 2026-12-06 the items' order alone, so a weapon got before
+    # the right hand's swung first from the left)
+    swings = sorted((h for h in hits if h.slot != game.MISSILE_SLOT),
+                    key=lambda h: (h.slot != game.WEAPON_HANDS[0], h.order))
     if not near:
         swings += [h for h in hits if h.slot == game.MISSILE_SLOT and h.range >= far]
     sheet = gd.sheet(me)

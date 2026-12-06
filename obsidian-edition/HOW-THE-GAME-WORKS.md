@@ -235,6 +235,11 @@ single one would. It looks like a sign slip: AD&D uses the same DEX adjustment t
 fighting *harder* at low DEX. The mod always uses AD&D's rule instead ([Two
 weapons](FEATURES.md#two-weapons)).
 
+Which weapon swings first: the game takes a character's weapons in the order the items were got, not
+by hand, so a weapon in the left hand got before the right hand's swung first, and with it a hidden
+thief's backstab (Ar'Anda's dagger in Wake of the Ravager, before Shadowseeker). The mod swings the
+weapon hand's first, in both games.
+
 ## Weight and carrying
 
 From the game's code (both games: Shattered Lands and Wake of the Ravager have the same routines). An
