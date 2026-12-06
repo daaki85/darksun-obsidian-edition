@@ -862,7 +862,7 @@ shop's offer in `SELL_BOX` (the tail's, right after `SAVE_TEXT`, which the heade
 plain gear (`plain_gear`: no plus or power, not worn or held, not ammunition,
 metal, keys, nor what the shop won't buy; the cooked vulture, item type 60, is no
 gear) at the game's price (SELL_PRICE's 60% with **Shops as in AD&D**), and
-`write_offer` writes the words (`sb_text`, 40 bytes), the kind (`sb_kind`: 1 an
+`write_offer` writes the words (`sb_text`, 24 bytes), the kind (`sb_kind`: 1 an
 offer, 0 nothing) and last `sb_offer`, the count it answers. `SHOP_LOOP`'s next
 pass, the count past `sell_asked`, runs `SELL_ASK` in the tail (`tail_go`, in an
 `ovr_frame` the overlay manager can fix up), which waits up to `SELL_WAIT` (9)
