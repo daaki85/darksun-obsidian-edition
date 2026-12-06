@@ -1592,8 +1592,47 @@ PATCHES = (
     Patch("rl_score", 0x655C6, bytes.fromhex("8a46fe"), bytes((0xCD, VEC_CR_SPELLS, RL_SCORE))),
     Patch("rl_hp", 0x63A49, bytes.fromhex("0346fe"), bytes((0xCD, VEC_CR_SPELLS, RL_HP))),
     Patch("rl_roll_4", 0x65944, bytes.fromhex("26884722"), bytes((0xCD, VEC_CR_SPELLS, RL_ROLL, 0x90))),
-    Patch("rl_roll_6", 0x65979, bytes.fromhex("26884722"), bytes((0xCD, VEC_CR_SPELLS, RL_ROLL, 0x90))),
-    Patch("rl_roll_7", 0x659AE, bytes.fromhex("26884722"), bytes((0xCD, VEC_CR_SPELLS, RL_ROLL, 0x90))),
+    # The creation screen starts with nothing chosen (Daaki, 2026-12-06): no class, discipline,
+    # sphere or kit marked by itself. The game put in a fighter with P-KINESIS as the screen opened
+    # and at a new race or sex ("push 3" before its two calls to 63C95h: class 0, none; DS:4980h, the
+    # disciplines marked, 80h: none), and the first sphere at a click on a cleric, druid or ranger
+    # (DS:4982h); and P-KINESIS again at a psionicist taken back. DSCLOG puts no kit (KIT_OPEN).
+    Patch("cr_blank_open_disc", 0x65CB1, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
+    Patch("cr_blank_race_disc", 0x633B0, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
+    Patch("cr_blank_open_class", 0x660E0, bytes.fromhex("6a03"), bytes.fromhex("6a00")),
+    Patch("cr_blank_race_class", 0x633FC, bytes.fromhex("6a03"), bytes.fromhex("6a00")),
+    Patch("cr_blank_cleric_sphere", 0x634E6, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
+    Patch("cr_blank_ranger_sphere", 0x63527, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
+    Patch("cr_blank_druid_sphere", 0x63568, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
+    Patch("cr_blank_psi_disc", 0x635CC, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
+    # ... and the die rolls the six scores with no class too (the game's die rolled them in one of
+    # three loops, by how many classes, and with none only the age): the classes' count worked out
+    # (DS:63B32h's mask: its bits counted into [BP-2], free till 659C5h) and the one-class loop run
+    # with it (its "push 1" made "push word [bp-2]"; its jump back one byte earlier). LEAST_SCORES
+    # gives 3 for no class. The other two loops are no longer reached: their room is CR_READY's.
+    Patch("cr_roll_any", 0x65909, bytes.fromhex("3d0400740d3d0600743d3d0700746de99d0033f66a01"),
+          bytes.fromhex("33f633d2d1e813d60bc075f88956fe90909090ff76fe")),
+    Patch("cr_roll_any_loop", 0x6594C, bytes.fromhex("7ccf"), bytes.fromhex("7cce")),
+    # ... and DONE does nothing till a class, a discipline and, for a cleric, druid or ranger, a
+    # sphere are chosen (the game's DONE made a fighter with P-KINESIS of none): the click
+    # routine's table sends DONE (7D0h) to CR_READY, in the room of the die's two loops left
+    # (their far calls' bytes kept, where the overlay manager fixes up the segments), which goes on
+    # to DONE's code (662E5h) or to the routine's end (66377h), as for a button not its own.
+    Patch("cr_ready", 0x65950, bytes.fromhex(
+        "33f66a02c41ea01103de268a4722505756c41e9c11268a472198509ac000380583c40ac41ea01103de268847"
+        "224683fe067ccfeb3333f66a03c41ea01103de268a4722505756c41e9c11268a472198509ac000380583c40a"
+        "c41ea01103de268847224683fe067ccf"), bytes.fromhex(
+        "c41e9c1126807f2100742c833e8049007425833e824900751beb059ac0003805b90300268a4721fec83c0176"
+        "0a3c06740643e2efe95e09e9ed09ff368249833e9c0eff7406c70682490000e98f1790909ac0003805833e9c"
+        "0eff7503a38249c706ae498000e9d017")),
+    Patch("cr_ready_done", 0x663D7, bytes.fromhex("650e"), bytes.fromhex("d004")),
+    # ... and the die (its hit points copied back from the party's stand-in, 670F8h, which EDIT uses to
+    # load a member too) worked the sphere chosen out again from the class there: none chosen came back
+    # as the first (AIR). For a new character (DS:0E9Ch FFFFh) the sphere marked is kept: "mov word
+    # [4982h],0" (67127h) and "mov word [49AEh],80h" after the classes' loop (67182h) go to two pieces of
+    # CR_READY's room (the mask pushed, then put back; EDIT's still worked out as the game does).
+    Patch("cr_keep_sphere", 0x67127, bytes.fromhex("c70682490000"), bytes.fromhex("e960e8909090")),
+    Patch("cr_keep_sphere_back", 0x67182, bytes.fromhex("c706ae498000"), bytes.fromhex("58e91fe89090")),
     # the creation screen's ability labels (STR: to CHR:, 6511Fh) in its own white (34h): the
     # routine prints them in the colour the last screen left (DS:326Eh: a character screen's
     # yellow, 2Fh), and the creation screen never sets it before they're drawn. The inventory

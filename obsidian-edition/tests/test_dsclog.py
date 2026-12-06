@@ -8460,7 +8460,7 @@ class KitTests(unittest.TestCase):
     def test_cr_die(self):
         """PROBE_CR_DIE: AL the class's die at creation (ES:BX+14Ah), the kit's (kits.hit_die) for
         the sheet being made; a kit left from other classes (a class just clicked) taken away from it
-        and from the party's sheet ([348h:25Bh] its number, the segment read from the overlay's code
+        (none chosen: KIT_OPEN) and from the party's sheet (none; [348h:25Bh] its number, the segment read from the overlay's code
         past the INT), the class's die then; and the screen's text colour (DS:326Eh) its own white,
         34h, whatever the screen before left."""
         from dsloader import kits, kitpages
@@ -8486,9 +8486,10 @@ class KitTests(unittest.TestCase):
                             self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), 0x1100 | kits.hit_die(kid, die))
                             self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_BX, r.UC_X86_REG_CX,
                                                                             r.UC_X86_REG_ES)], [cls, 0x3333, table])
-                            left = kit if seen or not rules else 0
-                            self.assertEqual([self.mu.mem_read(at * 16 + off + kitpages.KIT_BYTE, 1)[0] for at, off
-                                              in ((self.CREATION, 0), (self.SHEET, 2 * 0x47))], [left, left])
+                            kept = seen or not rules  # (taken away: none chosen on the sheet being made, KIT_OPEN, as the
+                            self.assertEqual([self.mu.mem_read(at * 16 + off + kitpages.KIT_BYTE, 1)[0] for at, off  # screen starts;
+                                              in ((self.CREATION, 0), (self.SHEET, 2 * 0x47))],  # the party's none)
+                                             [kit if kept else kits.KIT_OPEN, kit if kept else 0])
 
     def test_cr_psp(self):
         """PROBE_CR_PSP: the creation PSP routine's end ("pop bp / retf"), the sheet being made's

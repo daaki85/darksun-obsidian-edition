@@ -4754,10 +4754,14 @@ class DiceLog:
         for _, cls, _, text, _ in rolls:
             by_class.setdefault(cls, []).append(text)
         parts = []
+        no_sphere = g.creation_sphere_open()
         for cls, texts in by_class.items():
             rule = g.level_hp_rule(cls)
             die = f" d{kits.hit_die(self._kit(sheet), rule.sides)}" if rule else ""
-            parts.append(f"{game.CLASS_NAMES.get(cls, f'class {cls}')}{die} per level: {' + '.join(texts)}")
+            name = game.CLASS_NAMES.get(cls, f'class {cls}')
+            if no_sphere:  # (a priest's sphere not chosen yet: the game's stand-in class is the first's)
+                name = name.split(" (")[0]
+            parts.append(f"{name}{die} per level: {' + '.join(texts)}")
         rolled = sum(r[2] for r in rolls)
         steps = "; ".join(parts)
         if len(sheet) < game.SHEET_SIZE:

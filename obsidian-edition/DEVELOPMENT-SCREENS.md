@@ -668,6 +668,21 @@ segment read from the overlay's code beside its site, as `CR_NAME` does for
 PSP's), draws the hit points again (`CR_PAIR_DRAW`, shared with PSP's) and the
 THAC0. Verified in play (no log kept). Tests: `test_thac0_line`.
 
+**Nothing chosen at the start** (`gamepatch.py`'s `cr_blank_*`, `cr_roll_any`, `cr_ready`,
+`cr_keep_sphere*`; the sequel's the same names in `ravager.py`). The game gave a new character class
+3 (fighter) and the discipline mask 80h (psychokinesis) as the screen opened (65CB1h, 660E0h) and
+again on a race change (633B0h, 633FCh), and a priest's click put AIR in the sphere mask (4982h;
+the sequel's 42C0h/42C2h): those bytes are 0 now. The die switched on the class-slot count (one,
+two or three classes) and with none rolled nothing but the age: `cr_roll_any` counts the class
+bits into the first loop's count, so every case runs the one loop (the least scores are already 3
+for no class, `least_scores`). The two loops it no longer reaches hold `cr_ready`, DONE's check (a
+class, the discipline, a sphere for a cleric, ranger or druid, else the click's "nothing" path),
+and two stubs round the copy back from the party stand-in, which zeroed the sphere and derived it
+from the class: on NEW (`[0E9Ch]` -1, the sequel's `[112Eh]`) they keep the sphere as chosen,
+0 while none is. The lcalls in that room keep their five bytes (overlay fix-ups write the segment
+words). The kit byte stays `KIT_OPEN` through the dice: DSCLOG2's `NEW_SHEET` makes it 0 only at
+DONE's copy (return address 6E162h).
+
 ## Spell slots on the USE screen
 
 ([In the features page](FEATURES.md#spell-slots-on-the-use-screen).)

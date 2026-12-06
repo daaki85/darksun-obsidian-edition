@@ -10492,14 +10492,16 @@ tr_used  db 0
 tr_reads db " reads the tome: WIS ", 0
 tr_wiser db " can grow no wiser.", 0
 tomes_read dw 0                 ; (for the tests)
-; NEW_SHEET (site 50, "sheet_new_tail"): "add sp,0Ah" (6957Dh; 3 bytes) after the creation screen's
+; NEW_SHEET (site 50, "sheet_new_tail"): "add sp,0Ah" (6E77Dh; 3 bytes) after the creation screen's
 ; memcpy (0:3F5Ah) of its template (360h:29h, the game's 42h bytes: GAME_SHEET_SIZE) into the new
-; character's sheet, the Loader's 48h (SHEET_SIZE: ravager's sheet patches): the six bytes past the
+; character's sheet (in 6E6D8h: DONE's copy, and the hit points' routine's, which rolls there and copies
+; back), the Loader's 48h (SHEET_SIZE: ravager's sheet patches): the six bytes past the
 ; template's (the weapon specs and the starting age's roll, +42h..+44h, then three spare) cleared, else
 ; they were the slot's last owner's; then the ADD SP done (the way back, its CS and flags and the
 ; game's BP moved up 10 over memcpy's arguments, the destination far at [BP+8] here). SHEETS_MADE
 ; counts them. All registers kept.
 GAME_SHEET_SIZE equ 0x42
+NS_DONE_RET equ 0x6E162 - 0x6D090   ; (the way back of DONE's call of the copy, 6E6D8h, in the creation overlay)
 new_sheet:
         push bp
         mov bp, sp
@@ -10509,7 +10511,12 @@ new_sheet:
         push ax
         les di, [bp + 8]                ; (memcpy's destination: the sheet)
         cmp byte [es:di + KIT_BYTE], KIT_OPEN
-        jne .kit                        ; (a kit taken back on the KIT page and none chosen: none)
+        jne .kit                        ; (no kit chosen on the KIT page: none, at DONE's copy; the hit
+        push bx                         ;   points' copies keep it open, the page's rows all open, as
+        mov bx, [bp]                    ;   the screen starts: 2026-12-06)
+        cmp word [ss:bx + 2], NS_DONE_RET
+        pop bx
+        jne .kit
         mov byte [es:di + KIT_BYTE], 0
 .kit:   add di, GAME_SHEET_SIZE
         xor ax, ax
@@ -17473,9 +17480,9 @@ cr_kit_stale:
         les bx, [WP_CREATION]
         call cr_classes_seen
         je .out
-        cmp byte [es:bx + KIT_BYTE], 0
+        cmp byte [es:bx + KIT_BYTE], KIT_OPEN
         je .out
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN   ; (none chosen: the rows all open, 2026-12-06)
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
         mov ax, ds
         add ax, USE_WHO_SEG
@@ -20217,7 +20224,7 @@ kp_disc_win:
         and al, SPHERE2_MASK
         mov [cs:ed_second], al
         jmp .kept
-.clear: mov byte [es:bx + KIT_BYTE], 0
+.clear: mov byte [es:bx + KIT_BYTE], KIT_OPEN
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
         cmp byte [cs:ed_on], 0
         je .kept
@@ -20437,7 +20444,7 @@ kp_class:
         cmp dword [cs:wp_classes_seen], 0xFFFFFFFF
         mov [cs:wp_classes_seen], eax
         je .same                ; (the first look: as they are)
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
 .same:  pop bx
         pop es

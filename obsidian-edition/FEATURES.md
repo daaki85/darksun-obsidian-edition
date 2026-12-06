@@ -1776,7 +1776,12 @@ rolled](#scores-and-hit-points-as-rolled)); **STORE** and **RECALL**
 ([above](#store-and-recall-on-the-creation-screen), with its picture); and **KITS** at the end of
 the disciplines' or spheres' panel ([choosing a kit](KITS.md#choosing-a-kit)). After DONE comes the
 weapon window for a warrior's weapon specs ([choosing at
-creation](WEAPON-SPECS.md#choosing-at-creation)). How it works:
+creation](WEAPON-SPECS.md#choosing-at-creation)).
+
+A new character starts with **nothing chosen**: no class, no psionic discipline, no sphere and no kit
+are marked when the screen opens or the race changes, so nothing is picked for you. The die rolls all
+six scores with no class picked (the least of each score is 3 then), and **DONE** does nothing until a
+class, a discipline and, for a priest, a sphere are chosen. How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-creation-screen).
 
 **In Wake of the Ravager:** yes.

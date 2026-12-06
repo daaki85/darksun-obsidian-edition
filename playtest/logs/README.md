@@ -486,3 +486,4 @@ schedules and diffs a log made or used.
 - [2026-12-06-day-night-rules.md](2026-12-06-day-night-rules.md): shots in the dark and the Loader's night bits in a pens fight (an elf spared, a human −2 at night, nothing by day).
 - [2026-12-06-ring-line-wide-talk.md](2026-12-06-ring-line-wide-talk.md): the arena prisoner's ring line missing on Recompiled's wide talk box (read before the helper's swap); a swap tested by hand with `swapline.py`.
 - [2026-12-06-save-name-l-key.md](2026-12-06-save-name-l-key.md): L in a save's name with the combat log panel up, both games, DOSBox and Recompiled; the old helper didn't lose L here either; the save window's places at 960x540.
+- [2026-12-06-creation-nothing-selected.md](2026-12-06-creation-nothing-selected.md): the creation screen opens with no class, discipline, sphere or kit chosen; the die rolls all six scores with no class; DONE waits for the picks (both games).

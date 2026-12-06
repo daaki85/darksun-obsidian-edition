@@ -416,9 +416,10 @@ class JumpIntoSiteTests(unittest.TestCase):
     REDIRECTS = {"window_fail": ("window", bytes.fromhex("5ec9cb"))}  # name: (the patch, the epilogue)
     # "jmp rel16" and "call rel16" bytes a byte scan finds landing in a patch that are no instruction
     # (data or the middle of one, checked against a disassembly): rand's, camera_still's, party_spread's
-    # pp_click's and main_hand_first's (5C832h, in a table of words). (Short jumps, the switch tables' targets and the overlays' entries were checked
+    # pp_click's and main_hand_first's (5C832h, in a table of words), and cr_ready's (67790h, in a table of words,
+    # its far call's kept segment). (Short jumps, the switch tables' targets and the overlays' entries were checked
     # once against a disassembly too: only "path"'s jnz at 60D82h, in code that patch steps over.)
-    NOT_CODE = {0x7BE9, 0x1BFCA, 0x5C832, 0x6BBCC, 0x89251}
+    NOT_CODE = {0x7BE9, 0x1BFCA, 0x5C832, 0x6BBCC, 0x67790, 0x89251}
 
     @staticmethod
     def target(at: int, code: bytes) -> int:
