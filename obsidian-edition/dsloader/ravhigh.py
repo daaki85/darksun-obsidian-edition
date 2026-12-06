@@ -16,12 +16,13 @@ game's own code casts it), with PATCHES' changes, then the name (32 bytes) and t
 template has its own code in the spell handler's switch (Minor Globe of Invulnerability's), DSCLOG2's NS_CAST
 sends the new spell there (Mystic Shield: the Globe's case with 4 more levels held off).
 
-**The icons**: the template's (or ICON_FROM's) tinted halfway toward the spell's colour (TINTS) in the colours
-the sequel's own spell icons use, as Whirlwind's is (wotrart.tinted), so each differs from its template's."""
+**The icons**: drawn for the mod (ART: a storm cloud's bolts, a sunbeam, a storm's eye, a ring of lava, a faint
+blade, a shield, a burst of light, an iron figure, a skull warded off), in the colours the sequel's own spell
+icons use."""
 
 from typing import Dict, List, Tuple
 
-from . import art, gff, sequelicons, wotrart
+from . import art, gff
 from .gamepatch import Patch
 
 FIRST = 328  # (past Whirlwind and Restore Youth: ravspells.RESTORE_YOUTH + 1)
@@ -143,26 +144,198 @@ RECORD, NAME, SHORT = 0x20, 32, 9
 SPELL_SIZE = RECORD + NAME + SHORT
 
 # Their icons: (the spell whose icon, the tint)
-ICONS: Dict[int, Tuple[int, Tuple[int, int, int]]] = {
-    LIGHTNING_STORM: (CHAIN_LIGHTNING, (170, 205, 255)), SUNSTRIKE: (227, (255, 175, 40)),  # (Sunray's)
-    TEMPEST: (43, (40, 110, 255)), VOLCANIC_CIRCLE: (FLAME_STRIKE, (255, 70, 0)),            # (Ice Storm's)
-    LAERALS_BLADE: (MORDENKAINENS_SWORD, (205, 215, 255)), MYSTIC_SHIELD: (73, (170, 110, 255)),  # (Globe's)
-    SUNBURST: (POWER_WORD_BLIND, (255, 240, 140)), IRON_BODY: (52, (120, 120, 130)),         # (Stoneskin's)
-    UNDEATH_WARD: (NEGATIVE_PLANE, (150, 235, 255))}
+# The icons, drawn for the mod (16 by 16): each spell's background (light, middle and dark shades mottled, the
+# light one the top and left edges, EDGE the right and bottom), then its picture, a letter a colour of its key
+# ('.' the background). Every colour is made the nearest of the sequel's spell icons' own (STABLE).
+Shades = Tuple[Tuple[int, int, int], Tuple[int, int, int], Tuple[int, int, int], Tuple[int, int, int]]
+ART: Dict[int, Tuple[Shades, Dict[str, Tuple[int, int, int]], Tuple[str, ...]]] = {
+    LIGHTNING_STORM: (  # (Lightning Storm)
+        ((80, 60, 150), (52, 30, 120), (40, 16, 96), (20, 8, 50)),
+        {'c': (89, 89, 109), 'C': (56, 56, 76), 'k': (28, 28, 40), 'y': (255, 255, 218), 'Y': (250, 222, 93), 'w': (255, 255, 255)},
+        ('................',
+         '...cccc..ccc....',
+         '..cCCCCccCCCc...',
+         '.cCCkkCCCCkCCc..',
+         '.CkkkkkkkkkkkC..',
+         '..kkYkkkkYkkk...',
+         '....Yy....yY....',
+         '...yY....Yy..Y..',
+         '...Yyy...yYY.y..',
+         '....wY....wy.Y..',
+         '....Y....yY..yy.',
+         '...Y.....Y....Y.',
+         '...y....y.....y.',
+         '..Y.....Y....Y..',
+         '................',
+         '................')),
+    SUNSTRIKE: (  # (Sunstrike)
+        ((250, 222, 93), (255, 182, 20), (230, 161, 0), (137, 101, 0)),
+        {'o': (255, 125, 32), 'r': (198, 68, 16), 'W': (255, 255, 255), 'y': (255, 255, 218), 'Y': (250, 230, 117), 'k': (113, 12, 0)},
+        ('................',
+         '.r.o.r..........',
+         '..oyyo..........',
+         '.oyWWyo.........',
+         'rYWWWWyr........',
+         '.oyWWWYo........',
+         '..oyWYYW........',
+         '.r.o.rWyW.......',
+         '.......WyW......',
+         '........WyW.....',
+         '.........WyW....',
+         '..........WyW...',
+         '...........WYo..',
+         '..........ooWro.',
+         '...........kork.',
+         '................')),
+    TEMPEST: (  # (Tempest)
+        ((121, 121, 145), (89, 89, 109), (56, 56, 76), (28, 28, 40)),
+        {'b': (109, 170, 238), 'B': (32, 117, 190), 'd': (4, 101, 165), 'w': (234, 234, 234), 'Y': (250, 222, 93), 'k': (28, 28, 40)},
+        ('................',
+         '...wwbbbbbww....',
+         '..wbbBBBBBBbw...',
+         '.wbBddddddBBbw..',
+         '.bBdkkkkkkddBb..',
+         '.bBdkbbbbkkdBb..',
+         '.bBdkbYbBkkdBb..',
+         '.bBddkbYBkddBb..',
+         '..bBddkYkddBb...',
+         '...bBBdYYBBb....',
+         '.b...bbbYbb...b.',
+         '..b.b...Y...b...',
+         '.b...b..Y..b..b.',
+         '...b...b.Y..b...',
+         '..b..b...Y.b..b.',
+         '................')),
+    VOLCANIC_CIRCLE: (  # (Volcanic Circle)
+        ((89, 56, 32), (56, 44, 28), (28, 20, 12), (4, 4, 8)),
+        {'Y': (250, 222, 93), 'o': (255, 125, 32), 'r': (222, 0, 0), 'R': (137, 0, 0), 'y': (255, 255, 218)},
+        ('................',
+         '.....o..o..o....',
+         '....oYooYooYo...',
+         '...oYrrrrrrrYo..',
+         '..oYrR.....RrYo.',
+         '..YrR.......RrY.',
+         '.oYr.........rYo',
+         '..Yr.........rY.',
+         '.oYr.........rYo',
+         '..YrR.......RrY.',
+         '..oYrR.....RrYo.',
+         '...oYrrrrrrrYo..',
+         '....oYooYooYo...',
+         '.....o..o..o....',
+         '................',
+         '................')),
+    LAERALS_BLADE: (  # (Laeral's Invisible Blade)
+        ((198, 198, 214), (157, 157, 178), (121, 121, 145), (56, 56, 76)),
+        {'w': (255, 255, 255), 'b': (109, 170, 238), 'B': (68, 141, 214), 'd': (56, 56, 76), 'y': (242, 242, 250)},
+        ('................',
+         '............w.b.',
+         '...........w.b..',
+         '..........w.b...',
+         '.........w.b....',
+         '........w.b.....',
+         '.......w.b......',
+         '......w.b.......',
+         '.....w.b........',
+         '..BB.wb.........',
+         '...BBb..........',
+         '....dB..........',
+         '...dBdB.........',
+         '..dB..dB........',
+         '.BB.............',
+         '................')),
+    MYSTIC_SHIELD: (  # (Mystic Shield)
+        ((161, 105, 190), (105, 64, 137), (76, 32, 165), (40, 0, 64)),
+        {'w': (255, 255, 255), 'y': (242, 242, 250), 'p': (210, 113, 210), 'P': (145, 60, 145), 'k': (40, 20, 64), 's': (109, 89, 242)},
+        ('................',
+         '...yyyyyyyyyy...',
+         '..yspppppppppy..',
+         '..ysppppppPPPy..',
+         '..yspppwpPPPPy..',
+         '..ysppwwwPPPPy..',
+         '..yspwwwwwPPPy..',
+         '..yssppwPPPPPy..',
+         '..yssppwPPPPPy..',
+         '...yssppPPPPy...',
+         '...ysspppPPPy...',
+         '....yssppPPy....',
+         '.....yssPPy.....',
+         '......ysPy......',
+         '.......yy.......',
+         '................')),
+    SUNBURST: (  # (Sunburst)
+        ((255, 206, 0), (230, 161, 0), (206, 121, 0), (137, 101, 0)),
+        {'W': (255, 255, 255), 'y': (255, 255, 218), 'Y': (250, 230, 117), 'o': (255, 125, 32)},
+        ('................',
+         '.......Y........',
+         '..Y....Y....Y...',
+         '...Y...y...Y....',
+         '....Y..y..Y.....',
+         '.....YyyyY......',
+         '......yWWy......',
+         '.YYyyyWWWWyyyYY.',
+         '......yWWy......',
+         '.....YyyyY......',
+         '....Y..y..Y.....',
+         '...Y...y...Y....',
+         '..Y....Y....Y...',
+         '.......Y........',
+         '................',
+         '................')),
+    IRON_BODY: (  # (Iron Body)
+        ((141, 141, 141), (105, 105, 105), (89, 89, 89), (32, 32, 32)),
+        {'k': (12, 12, 12), 's': (198, 198, 198), 'S': (161, 161, 161), 'd': (68, 68, 68), 'w': (255, 255, 255)},
+        ('................',
+         '......kkk.......',
+         '.....kSSsk......',
+         '.....kSwSk......',
+         '......kSk.......',
+         '...kkksSSkkk....',
+         '..kSSsSSSSSdk...',
+         '..kSwSSSSSdSk...',
+         '..kSk.kSSkkdk...',
+         '..kSk.kSdk.kSk..',
+         '...k..kSdk..k...',
+         '......kSkdk.....',
+         '.....kSk.kdk....',
+         '.....kSk.kdk....',
+         '....kkk...kkk...',
+         '................')),
+    UNDEATH_WARD: (  # (Immunity to Undeath)
+        ((157, 198, 255), (109, 170, 238), (68, 141, 214), (20, 109, 178)),
+        {'w': (255, 255, 255), 'W': (242, 242, 250), 'g': (178, 178, 178), 'k': (12, 12, 12), 'r': (222, 0, 0), 'R': (137, 0, 0)},
+        ('................',
+         '.....RRRRRR.....',
+         '...RR......RR...',
+         '..R...WWWW..rR..',
+         '..R..WWWWWWr.R..',
+         '.R..WkkWWkkr..R.',
+         '.R..WkkWWkr.W.R.',
+         '.R..WWWWWrWW..R.',
+         '.R...WWkrWW...R.',
+         '.R...gWrgWg...R.',
+         '..R...grgg...R..',
+         '..R..r.......R..',
+         '...RR......RR...',
+         '.....RRRRRR.....',
+         '................',
+         '................')),
+}
 ICON_BASE, TEXT_BASE = 21000, 1
 
 # Their descriptions (SPIN the spell + 1), as the game's own: the name in capitals, two spaces, a terse line
+# (the USE screen's box holds 7 lines of about 26 letters: Iron Body's, 184 letters, just fits)
 TEXTS: Dict[int, str] = {
     LIGHTNING_STORM: "LIGHTNING STORM:  Bolts of lightning leap through a wide area before the caster. Inflicts 6 to "
                      "72 pts of damage, half on a saving throw.",
     SUNSTRIKE: "SUNSTRIKE:  A line of searing sunfire strikes one creature. Protection from fire does not help. "
                "Inflicts 8 to 64 pts of damage, half on a saving throw.",
-    TEMPEST: "TEMPEST:  Calls down the fury of the Cerulean storm. Every creature in the area that fails a saving "
-             "throw takes 20 to 200 pts of damage; one that saves escapes unharmed.",
+    TEMPEST: "TEMPEST:  The fury of the Cerulean Storm. Each creature in the area takes 20 to 200 pts of damage; "
+             "one that makes its saving throw is unharmed.",
     VOLCANIC_CIRCLE: "VOLCANIC CIRCLE:  Red-hot lava wells up from the ground over a wide area. Inflicts 8 to 80 pts "
                      "of fire damage. No saving throw.",
-    LAERALS_BLADE: "LAERAL'S INVISIBLE BLADE:  Creates a blade of force that fights for the caster with the "
-                   "caster's full level, where Mordenkainen's Sword has half. Lasts 1 round per level.",
+    LAERALS_BLADE: "LAERAL'S INVISIBLE BLADE:  Creates Laeral's Blade, a sword of force that fights for the caster "
+                   "at the caster's full level. Lasts 1 round per level.",
     MYSTIC_SHIELD: "MYSTIC SHIELD:  Spells of 7th level and lower have no effect on the creature touched. Lasts 1 "
                    "round per level.",
     SUNBURST: "SUNBURST:  A globe of blinding light bursts around the target. Creatures in it that fail a saving "
@@ -212,16 +385,44 @@ def texts() -> Dict[Tuple[str, int], bytes]:
             for spell, text in (*TEXTS.items(), *BIGBY_TEXTS.items())}
 
 
-def icons(chunks: gff.Chunks, stable: List[Tuple[int, Tuple[int, int, int]]], palette) -> Dict[Tuple[str, int], bytes]:
-    """ICON 21000 + each spell: its ICONS' spell's tinted (STABLE the sequel's icon colours, PALETTE its palette)."""
-    out = {}
-    for spell, (source, tint) in ICONS.items():
-        data = chunks.get(("ICON", ICON_BASE + source))
-        if data is None:
-            continue
-        rows = [[p or None for p in row] for row in sequelicons.decode(data)]
-        out[("ICON", ICON_BASE + spell)] = art.plnr_frames([wotrart.tinted(rows, palette, stable, tint)])
+def _mottle(seed: int):
+    """A fixed run of numbers for a background's mottling (the same on every machine)."""
+    while True:
+        seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
+        yield seed >> 16
+
+
+def drawn(spell: int, stable: List[Tuple[int, Tuple[int, int, int]]]) -> List[List[int]]:
+    """ART's SPELL as palette numbers, each colour the nearest of STABLE's."""
+    (light, middle, dark, edge), key, rows = ART[spell]
+    near: Dict[Tuple[int, int, int], int] = {}
+
+    def colour(rgb: Tuple[int, int, int]) -> int:
+        if rgb not in near:
+            near[rgb] = min(stable, key=lambda e: sum((a - b) ** 2 for a, b in zip(e[1], rgb)))[0]
+        return near[rgb]
+    rolls = _mottle(sum(NAMES[spell]))
+    out = []
+    for y, row in enumerate(rows):
+        line = []
+        for x, ch in enumerate(row):
+            if x == 15 or y == 15:
+                rgb = edge
+            elif x == 0 or y == 0:
+                rgb = light
+            elif ch != ".":
+                rgb = key[ch]
+            else:
+                roll = next(rolls) % 10
+                rgb = light if roll < 2 else dark if roll > 6 else middle
+            line.append(colour(rgb))
+        out.append(line)
     return out
+
+
+def icons(chunks: gff.Chunks, stable: List[Tuple[int, Tuple[int, int, int]]], palette) -> Dict[Tuple[str, int], bytes]:
+    """ICON 21000 + each spell: its ART in the sequel's icon colours (STABLE)."""
+    return {("ICON", ICON_BASE + spell): art.plnr_frames([drawn(spell, stable)]) for spell in ART}
 
 
 def chunks(resource: gff.Chunks, stable, palette) -> Dict[Tuple[str, int], bytes]:

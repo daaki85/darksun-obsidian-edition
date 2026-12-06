@@ -31,6 +31,12 @@ preserver of 18th level knowing all nine, HP 250 for the four, base AC -10 for h
 - **Immunity to Undeath** went on foes in its area; their saves no longer gain.
 - **Undead Ward**: the effect's shorter name for the portrait line.
 - **Laeral's Blade**: the summons now has its own name (the coordinator's review).
+- **Icons drawn** (Daaki's ask): nine of the mod's own in place of recoloured templates (ravhigh.ART), seen on
+  USE's levels 8 and 9 (d1: ![8th level](img/2026-12-06-high-spells-icons-8th.png)).
+- **The descriptions read UNKNOWN on USE's right click** (d1): NS_INFO took every new spell's number there as an
+  item's power with no text (the item box's rule for the lemon and its kind), the USE screen calling the same
+  INFO. NS_HELD now asks whether the item at the caller's [BP-0Eh] has that power; d2 and d3 show each text.
+  Laeral's and Tempest's were cut to fit the box's 7 lines (d3: ![Tempest](img/2026-12-06-high-spells-tempest-description.png)).
 
 ## Water
 

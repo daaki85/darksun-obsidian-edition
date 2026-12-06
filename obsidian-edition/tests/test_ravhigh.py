@@ -88,7 +88,7 @@ class TableTests(unittest.TestCase):
         got = ravhigh.texts()
         self.assertEqual(sorted(n for _, n in got), sorted([s + 1 for s in ravhigh.SPELLS] + [93, 103]))
         for (_, n), text in got.items():
-            self.assertTrue(text.endswith(b"\r\n") and len(text) < 195, n)
+            self.assertTrue(text.endswith(b"\r\n") and len(text) <= 184 + 2, n)  # (the USE box: Iron Body's 184 just fits)
         self.assertNotIn(b"foo.bat", b"".join(got.values()))
 
     def test_patches(self):
@@ -162,6 +162,22 @@ class GameFileTests(unittest.TestCase):
             self.assertEqual(len(chunks[("DATA", spell)]), ravager.SPELL_SIZE)
             rows = sequelicons.decode(chunks[("ICON", 21000 + spell)])
             self.assertEqual((len(rows), len(rows[0])), (16, 16))
+
+    def test_icons_drawn(self):
+        """Each icon its own drawing (ART), in the sequel's icon colours: none the same as another's or as a
+        game spell's, and every colour one the sequel's icons use."""
+        from dsloader import art, wotrart
+        palette = art.palette_colours(self.game[wotrart.PALETTE])
+        stable = [(p, palette[p]) for p in ravspells._icon_colours(self.game)]
+        drawn = {spell: ravhigh.drawn(spell, stable) for spell in ravhigh.SPELLS}
+        self.assertEqual(len({str(rows) for rows in drawn.values()}), len(ravhigh.SPELLS))
+        allowed = {p for p, _ in stable}
+        game = {str(sequelicons.decode(self.game[("ICON", 21000 + n)])) for n in range(320)
+                if ("ICON", 21000 + n) in self.game}
+        for spell, rows in drawn.items():
+            self.assertEqual((len(rows), {len(r) for r in rows}), (16, {16}))
+            self.assertLessEqual({p for r in rows for p in r}, allowed, ravhigh.SPELLS[spell])
+            self.assertNotIn(str(rows), game, ravhigh.SPELLS[spell])
 
 
 if __name__ == "__main__":

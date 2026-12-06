@@ -930,7 +930,9 @@ cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (
   is Mordenkainen's Sword's summons (site 168 `HS_SUMMON`) at the whole level, not half (169 `HS_BLADE`,
   which also names the summons' creature, slot 4, Laeral's Blade).
   Effects 117 and 118 are named Iron Body and Undead Ward ("ns_effects"; a portrait's line holds about 12
-  letters). Tests: `tests/test_ravhigh.py`.
+  letters). Their icons are drawn (`ravhigh.ART`, in the sequel's icon colours). `NS_INFO`'s "no text" for a
+  new spell's number on an item now asks `NS_HELD` first whether the item has that power: the USE screen's right
+  click reaches the same INFO, and read UNKNOWN for every new spell. Tests: `tests/test_ravhigh.py`.
 
 ## New items
 

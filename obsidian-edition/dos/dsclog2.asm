@@ -7728,6 +7728,27 @@ ns_book:
         pop bx
         pop ax
         ret
+; NS_HELD (NS_INFO's; BX the item's number's place off the game's BP, DI the frame as NS_BOOK's): CF set if
+; that item's +2 word is the number INFO was asked for (the game's DI): an item's power, not a spell's own
+; description (the USE screen's right click comes here too, the caller's SI another thing; 2026-12-06: the
+; 8th- and 9th-level spells read UNKNOWN there). All kept.
+ns_held:
+        push ax
+        push bx
+        push es
+        add bx, [ss:di + 10]
+        imul ax, [ss:bx], ITEM_SIZE
+        les bx, [ITEMS_PTR]
+        add bx, ax
+        mov ax, [ss:di + 2]             ; (the game's DI: the spell + 1)
+        cmp [es:bx + 2], ax
+        clc
+        jne .out
+        stc
+.out:   pop es
+        pop bx
+        pop ax
+        ret
 ; - NS_INFO (site 86): the item box's INFO (9A94Eh, [BP+6] the item's +2 word, the spell + 1, its caller's SI
 ;   the item at [BP-0Eh]), its "movzx eax,di" (9AA95h) before the SPIN text is looked up: a number a new
 ;   spell's text has (141h to 146h, ravspells' SPIN 321-326) on an item that isn't a wizard's scroll or book
@@ -7744,6 +7765,8 @@ ns_info:
         inc ax
         jnc .put
         mov bx, -0x0E                   ; (the item's number at the game's [BP-0Eh])
+        call ns_held
+        jnc .put                        ; (not that item's power: a spell's own description, USE's right click)
         call ns_book
         jc .put
         mov eax, NS_NO_TEXT

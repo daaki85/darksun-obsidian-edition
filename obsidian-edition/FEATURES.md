@@ -913,7 +913,8 @@ lists](PLAYER-GUIDE.md#spell-lists). How it works:
 ### Nine high-level wizard spells (Wake of the Ravager)
 
 Nine wizard spells for the sequel's 8th and 9th levels, from AD&D's *Tome of Magic*, the Forgotten Realms
-books and *Defilers and Preservers*, learnt at a level up's CHOOSE A SPELL (no scroll or book teaches them).
+books and *Defilers and Preservers*, learnt at a level up's CHOOSE A SPELL (no scroll or book teaches them),
+each with an icon drawn for it and its own description (right-click it on the USE screen).
 Shattered Lands has none: its wizards stop below 8th level.
 
 | Spell | Level | Does |
