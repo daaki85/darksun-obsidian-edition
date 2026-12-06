@@ -508,7 +508,7 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 
 | Module | What it does | Section |
 |---|---|---|
-| `daynight.py` | the day and the night's rules: undead at night, shots in the dark, fire clerics in the sun | [RULES: day and night rules](DEVELOPMENT-RULES.md#day-and-night-rules) |
+| `daynight.py` | the day and the night's rules: undead at night, shots in the dark, fire priests in the sun | [RULES: day and night rules](DEVELOPMENT-RULES.md#day-and-night-rules) |
 | `nighttint.py` | day and night on the map: the map's colours for the hour (DSCLOG's `NIGHT_PASS`) | [CONTENT: day and night, and lights](DEVELOPMENT-CONTENT.md#day-and-night-and-lights) |
 | `lightslot.py` | the inventory's light square and the worn places that light a carrier | [CONTENT: day and night, and lights](DEVELOPMENT-CONTENT.md#day-and-night-and-lights) |
 | `torchfuel.py` | a torch's minutes left, kept in the item's charges byte | [CONTENT: day and night, and lights](DEVELOPMENT-CONTENT.md#day-and-night-and-lights) |

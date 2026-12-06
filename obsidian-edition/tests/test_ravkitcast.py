@@ -110,7 +110,7 @@ class KitCastTests(unittest.TestCase):
         party member whose classes cast the spell; the own party's thri-kreen psionicist a Wasteland Seer."""
         if level <= 0 or combatant > 3:
             return level
-        if outdoors and 0x73 <= spell < 0xEB and daynight.FIRE_CLERIC in sheet[0x1B:0x1E]:
+        if outdoors and 0x73 <= spell < 0xEB and not daynight.FIRE_PRIESTS.isdisjoint(sheet[0x1B:0x1E]):
             level += 1  # (a fire cleric in the sun: FIRE_SUN, first)
         kids = kitpages.kit_ids(sheet)
         if kits.own_features(sheet) == kits.OWN_FEATURES[kits.THRI_KREEN]:
@@ -155,14 +155,14 @@ class KitCastTests(unittest.TestCase):
         self.assertEqual(changed, {kits.ARCANIST, kits.SPIRIT_CALLER, kits.WASTE_SEER, "own"})
 
     def test_fire_sun(self):
-        """FIRE_SUN (KIT_CAST_LEVEL, DAY AND NIGHT, whatever the kits rule): a party member with a Cleric (fire)
-        class casts its priest spells 1 level higher by day (no DN_NIGHT) under the open sky (its KIT_OUTDOORS
+        """FIRE_SUN (KIT_CAST_LEVEL, DAY AND NIGHT, whatever the kits rule): a party member with a fire priest's
+        class (Cleric, Druid or Ranger (fire)) casts its priest spells 1 level higher by day (no DN_NIGHT) under the open sky (its KIT_OUTDOORS
         bit, or DN_SUN_MAP); at night, under a roof, a wizard spell, another class or no party member as it was
         (daynight.fire_sun)."""
         hdr = TSR * 16 + self.sym["hdr"] + KIT_OUTDOORS
         self.rules(0)
         try:
-            for classes in ((3,), (9, 3), (1,), (11,)):
+            for classes in ((3,), (9, 3), (7,), (9, 17, 15), (1,), (11,), (13,)):
                 sheet = wotr_sheet(classes, (5,) * len(classes), 1, 0)
                 self.put(1, sheet)
                 self.put(4, sheet)

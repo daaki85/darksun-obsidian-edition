@@ -93,6 +93,8 @@ multiclass combinations and the creation text written for the panel.
 
 **Changed: the helper, Shattered Lands** (branch `claude/day-night-room`, Recompiled's Curse memory check): DSCLOG gave back 64 of the 160 bytes the night rules took, so Dark Sun Recompiled keeps its 2 KB at Curse: the Loader works out a fire cleric in the sun (`daynight.fire_bits`, the header's new `FIRE_SUNS` at +1903), `NIGHT_HIT` is shorter and Turn Undead's night test is inline. The rules are unchanged.
 
+**Changed: the Loader and the sequel's helper, both games** (branch `claude/fire-priests-sun`, Daaki's choice): the sun's extra casting level goes to every fire priest, Druid (fire) and Ranger (fire) as well as Cleric (fire) (`daynight.FIRE_PRIESTS`; DSCLOG2's `FIRE_SUN` tests a class mask). The creation screen's race notes now say which races see in the dark (dwarf, elf, half-elf: no −2 to shoot at night), and the Sphere of Fire's paragraph says its priests draw on the sun.
+
 **Fixed: the Loader, Shattered Lands** (branch `claude/two-handed-no-shield`, Daaki's playtest): the arena's gladiators (Merzol's) carried their shield beside the double spear or trikal the Loader gives them in place of the club, and the pens' Templar his beside the lotulis: each weapon takes both hands, so the shield is gone (`worldgear.Gift.drop`). Scar's three henchmen all carry the bone great axe now (the user's choice; one had the Great Sword). A test checks no one given a two-handed weapon keeps a shield. People already met in a save keep what they had. The sequel's people have no such pair.
 
 **New: the Loader, both games** (branch `claude/loader-wide-window-sizes`): with Dark Sun Recompiled as the engine

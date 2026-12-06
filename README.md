@@ -47,7 +47,7 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 **On the branch `obsidian-edition`, for the next release** (both games): day and night, with torches, a hooded
 lantern and the Eternal Light Coin to carry and fires and people that light the map; undead stronger at night,
-shots worse in the dark and a fire cleric stronger in the sun; psionic defence modes as the manuals have them; elves
+shots worse in the dark and fire priests stronger in the sun; psionic defence modes as the manuals have them; elves
 1 better to hit with bows and long and short swords ([the changelog](CHANGELOG.md#unreleased-branch-obsidian-edition)).
 
 **Obsidian Edition 2.20.4** is out: a creature's AC in a fight no longer comes out wildly wrong (Merzol's

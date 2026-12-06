@@ -188,9 +188,9 @@ is their armour.
 | Race | STR | DEX | CON | INT | WIS | CHA | Notes |
 |---|---|---|---|---|---|---|---|
 | Human | | | | | | | can dual class |
-| Dwarf | +1 | −1 | +2 | | | −2 | better poison saves (+1 per 3.5 CON) |
-| Elf | | +2 | −2 | +1 | −1 | | +1 to hit with a bow, long sword or short sword |
-| Half-elf | | +1 | −1 | | | | |
+| Dwarf | +1 | −1 | +2 | | | −2 | better poison saves (+1 per 3.5 CON); sees in the dark (no −2 to shoot at night) |
+| Elf | | +2 | −2 | +1 | −1 | | +1 to hit with a bow, long sword or short sword; sees in the dark (no −2 to shoot at night) |
+| Half-elf | | +1 | −1 | | | | sees in the dark (no −2 to shoot at night) |
 | Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; can wield a two-handed weapon in one hand; large (below) |
 | Halfling | −2 | +2 | −1 | | +2 | −1 | better poison saves (+1 per 3.5 CON); +1 to hit with a sling or staff sling (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
 | Mul | +2 | | +1 | −1 | | −2 | |
@@ -793,7 +793,8 @@ of wind, and the air's elementals.
 skin as hard as iron, and the earth's elementals.
 
 *Fire.* The sun and the flame: blades, walls and seeds of fire, strikes of flame from the sky,
-the sun's stroke, and fire's elementals.
+the sun's stroke, and fire's elementals. A cleric, druid or ranger of fire draws on the sun: by day
+under the open sky, its spells are cast a level higher.
 
 *Water.* The rarest thing on Athas: water drawn out of a foe's body or given back as life, and
 water's elementals.
@@ -1861,8 +1862,8 @@ limits:
   more, so they are harder to turn, and hit 1 better.
   *Without the mod:* each success destroyed, and a failure
   could be tried again and again.
-- **By day and at night**: a Cleric (fire) under the open sky by day casts
-  priest spells a level higher (with Day and night off, every hour is day); at
+- **By day and at night**: a cleric, druid or ranger of fire under the open
+  sky by day casts priest spells a level higher (with Day and night off, every hour is day); at
   night (Day and night on) under the open sky a shot is 2 worse to hit unless
   the shooter is a dwarf, elf or half-elf (the races that see in the dark).
   [Day and night](FEATURES.md#day-and-night).

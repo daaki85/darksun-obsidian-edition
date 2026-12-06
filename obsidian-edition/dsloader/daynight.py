@@ -9,7 +9,7 @@ the Loader writes once a second (dicelog._kit_tick, header_bits), whatever the r
 
 With them, at night undead hit 1 better (NIGHT_HIT) and count 1 hit die more against Turn Undead (NIGHT_HD);
 in the dark a shot by a race without infravision (NO_INFRAVISION: all but dwarves, elves and half-elves)
-is DARK_SHOT worse; and by day a Cleric (fire) under the open sky casts its priest
+is DARK_SHOT worse; and by day a fire priest (Cleric, Druid or Ranger (fire)) under the open sky casts its priest
 spells a level higher (FIRE_SUN: the duration and damage). A lit light halving a thief's hiding at night
 and the drowsy guards are stealth.py's and pickpocket.py's.
 """
@@ -25,7 +25,7 @@ DARK_SHOT = 2  # a shot's to hit in the dark without infravision (NIGHT_HIT)
 # see heat in the dark (60 feet); humans, half-giants, halflings, muls and thri-kreen don't. (The games' own manuals
 # give no race infravision.) DSCLOG's and DSCLOG2's NO_INFRAVISION, a bit a race.
 NO_INFRAVISION = frozenset((1, 5, 6, 7, 8))
-FIRE_CLERIC = 3  # the class Cleric (fire), the same number in both games
+FIRE_PRIESTS = frozenset({3, 7, 15})  # Cleric (fire), Druid (fire), Ranger (fire): the same numbers in both games
 NIGHT_HD = 1  # the hit dice an undead counts more against Turn Undead at night
 
 
@@ -43,8 +43,8 @@ def header_bits(gd, outdoor_bits: int) -> int:
 
 
 def fire_bits(gd, bits: int, members: int) -> int:
-    """DSCLOG's FIRE_SUNS (Shattered Lands' header +1903): bit N while party member N (of MEMBERS) is a Cleric
-    (fire) with the sun on it (BITS, header_bits' with the members' open-sky bits: no DN_NIGHT, and its own bit
+    """DSCLOG's FIRE_SUNS (Shattered Lands' header +1903): bit N while party member N (of MEMBERS) is a fire
+    priest with the sun on it (BITS, header_bits' with the members' open-sky bits: no DN_NIGHT, and its own bit
     or DN_SUN_MAP). DSCLOG2 works the same out itself (FIRE_SUN)."""
     if bits & DN_NIGHT:
         return 0
@@ -66,6 +66,7 @@ def night_to_hit(sheet: bytes, missile: bool, bits: int) -> Optional[Tuple[str, 
 
 
 def fire_sun(sheet: bytes, sunlit: bool) -> bool:
-    """A Cleric (fire) (any of the sheet's three classes) with the sun on it: its priest spells a level higher."""
+    """A fire priest (a Cleric, Druid or Ranger (fire) in any of the sheet's three classes) with the sun on it:
+    its priest spells a level higher."""
     return sunlit and len(sheet) > game.SHEET_CLASSES + 2 \
-        and FIRE_CLERIC in sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]
+        and not FIRE_PRIESTS.isdisjoint(sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3])

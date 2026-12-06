@@ -30020,7 +30020,8 @@ UNDEAD_RACE equ 9
 NO_INFRAVISION equ 0x01E2       ; (bit N: race N has no infravision, the Dark Sun rules' races: human 1,
                                 ; half-giant 5, halfling 6, mul 7, thri-kreen 8; daynight.NO_INFRAVISION)
 DARK_SHOT  equ 2                ; (a shot's to hit in the dark without infravision: daynight.DARK_SHOT)
-FIRE_CLERIC equ 3               ; (the class Cleric (fire), the same number as SL's)
+FIRE_PRIESTS equ 0x8088         ; (bit N: class N a fire priest, Cleric (fire) 3, Druid (fire) 7, Ranger (fire)
+                                ; 15, the same numbers as SL's: daynight.FIRE_PRIESTS)
 
 ; DN_SUNLIT: CF set when party member AX (0-3) has the sun on it: day, and under the open sky (its
 ; KIT_OUTDOORS bit) or on a map open to the sun (DN_SUN_MAP): stealth.sunlit. All registers kept.
@@ -30076,19 +30077,27 @@ night_hd:
         mov ah, 1
 .ret:   ret
 
-; FIRE_SUN: DI (the level a priest spell is cast at) 1 more for party member AX (0-3) with a Cleric (fire)
-; class while the sun is on it (DN_SUNLIT): daynight.fire_sun, DSCLOG's FIRE_SUN. ES:BX changed; others kept.
+; FIRE_SUN: DI (the level a priest spell is cast at) 1 more for party member AX (0-3) with a fire priest's
+; class (FIRE_PRIESTS) while the sun is on it (DN_SUNLIT): daynight.fire_sun, DSCLOG's FIRE_SUNS. ES:BX changed;
+; others kept.
 fire_sun:
         call dn_sunlit
         jnc .ret
         call kit_sheet
-        cmp byte [es:bx + SHEET_CLASSES], FIRE_CLERIC
-        je .more
-        cmp byte [es:bx + SHEET_CLASSES + 1], FIRE_CLERIC
-        je .more
-        cmp byte [es:bx + SHEET_CLASSES + 2], FIRE_CLERIC
-        jne .ret
-.more:  inc di
+        pusha
+        mov cx, 3
+        mov dx, FIRE_PRIESTS
+.next:  movzx ax, byte [es:bx + SHEET_CLASSES]
+        inc bx
+        cmp al, 16
+        jae .skip
+        bt dx, ax
+        jc .more
+.skip:  loop .next
+        popa
+        ret
+.more:  popa
+        inc di
 .ret:   ret
 
 ; LOCK_SITE (site 241, RULE_THIEF_TABLE: Thieves as in AD&D, always on; DSCLOG's LOCK_SITE on the sequel's

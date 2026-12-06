@@ -781,7 +781,7 @@ small_pics times 4 dw 0         ; +1893 the Loader's: each party member's (by cr
 night_off  dw night_on          ; +1901 offset of NIGHT in the tail: the Loader's: the map's colours
                                 ;      for the hour (NIGHT_PASS: NIGHT_ON, then NIGHT_TAB)
 fire_suns  db 0                 ; +1903 the Loader's (daynight.fire_bits): bit N while party member N is
-                                ;      a Cleric (fire) with the sun on it, its priest spells a level
+                                ;      a fire priest with the sun on it, its priest spells a level
                                 ;      higher (SKY_LEVEL; DAY AND NIGHT)
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
