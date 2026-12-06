@@ -1580,6 +1580,9 @@ class RavDiceLog(dicelog.DiceLog):
     def __init__(self, guest, *args, **kwargs):
         apply_layout()
         super().__init__(ReadOnlyGuest(guest), *args, **kwargs)
+        # (the panel's and the labels' inks never the colours the sequel cycles, 1-31: its fire's
+        # run turned the panel's orange letters through yellow and back, Daaki 2026-12-06)
+        self._panel.ink_first = self._labels.ink_first = combatlog.SEQUEL_FIRST
         self._next_stock = 0.0
         self.first_pick_weapon = True  # (a new warrior's weapon a +1 of its first pick: ravfirstweapon; off for a control)
         self.kit_start_gear = True  # (a new character's gear fitted to its classes and kit: ravkitstart; off for a control)

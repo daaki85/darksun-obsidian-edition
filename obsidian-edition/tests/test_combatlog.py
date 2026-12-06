@@ -584,3 +584,14 @@ class ArenaHeaderTests(unittest.TestCase):
         region[0], number[0] = 0x2A, None  # (the arena: the count as last read)
         log._update_panel(0.0)
         self.assertEqual(seen[-1][1:], (3, True))
+
+
+def test_sequel_inks_skip_its_cycled_colours():
+    """The sequel cycles 1-31 (fire's run): an ink there shimmered orange to yellow and back on
+    Daaki's panel, 2026-12-06. From SEQUEL_FIRST, an exact match at 20 is passed over."""
+    dac = bytearray(768)
+    dac[20 * 3:20 * 3 + 3] = bytes((63, 41, 0))  # #FFA600 at 20
+    dac[40 * 3:40 * 3 + 3] = bytes((58, 40, 0))  # near it at 40
+    assert c.nearest(bytes(dac), (255, 166, 0)) == 20
+    assert c.nearest(bytes(dac), (255, 166, 0), c.SEQUEL_FIRST) == 40
+    assert min(c.inks(bytes(dac), c.SEQUEL_FIRST).values()) >= c.SEQUEL_FIRST
