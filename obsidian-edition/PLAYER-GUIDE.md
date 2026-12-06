@@ -1452,10 +1452,14 @@ means no hiding: get clear first (a Shadowblade tries anyway).
   buildings stand on open ground,
   it goes by the floor under the hider: in a building it is out of the sun, in
   a roofless ruin it isn't.
+- **A lit light gives a hider away at night**: a held torch with fuel left, a
+  lantern or the Eternal Light coin halves its bearer's hiding, under a roof
+  too (by day it makes no difference).
 - **Out of a fight**, the slave pens' guard warns the party off Merzol's
   haystack. The party's best thief (or ranger) tries to hide and then move
-  silently past him first, with the same chances; with both, the hay is
-  searched unseen and nobody warns or fights.
+  silently past him first, with the same chances (at night the guard is drowsy:
+  +10 to moving silently); with both, the hay is searched unseen and nobody
+  warns or fights.
 - A worn cloak adds 10 to hiding in shadows and worn boots 10 to moving
   silently, up to 95. A worn belt adds 5 to a thief's picking pockets and
   opening locks. The inventory screen's thief skills count them.
@@ -1634,6 +1638,8 @@ and the same race and DEX adjustments.
     their pockets until that thief has gained a level (another thief may try at
     once): the dice log says why the thief can't try yet (the person "remembers
     Daaki, and keeps a close hand on their purse").
+  - **at night** (with Day and night on) people are drowsy: +10 to both rolls,
+    up to 95.
 
   When nothing worth taking is left, the thief takes 2 to 5 ceramic pieces
   from the purse for each thief level (a 4th-level thief 8 to 20), and that is
