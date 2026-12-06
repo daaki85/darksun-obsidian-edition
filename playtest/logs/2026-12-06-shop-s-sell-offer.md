@@ -48,3 +48,16 @@ upper memory is a bump allocator, no headers): at 66Ch the top of DOS is 9819h, 
 
 Played again with the shorter DSCLOG (md5 704aeb3a) in Kalzith's shop: LEAVE IT, the offer, TAKE IT (85 -> 180, SOLD!,
 the backpack redrawn), NOTHING TO SELL, Escape to the talk ([shots](img/2026-12-06-sell-sl-compact.png)).
+
+## On Dark Sun Recompiled (Shattered Lands)
+
+Built from these helpers (DSCLOG 704aeb3a, DSCLOG2 70038e4f), UMB_WANT_SL 66Ch; both lists converged clean in round
+one (`entries/ds1o-704aeb3a`, `entries/ds2o-70038e4f`). `tests/curse_memory.py`: 2,112 B after the reserve (2,064
+before this change; it needs 2,048).
+- Classic view (`DS_WIDE=0`, `openshop.sh` works): the offer, LEAVE IT, TAKE IT (SOLD!, 180), NOTHING TO SELL
+  ([shots](img/2026-12-06-sell-recomp-classic.png)). No "no function" in dsun.log.
+- Wide view: `openshop.sh`'s map click misses (the wide map's places differ), so Kalzith by hand: the window made
+  960x540, look pointer, his figure at 458,195, Talk at 493,237, 1, the boxes clicked at 500,90. The box over the wide
+  inventory, TAKE IT at 330,240: SOLD!, the money and the backpack redrawn, then NOTHING TO SELL
+  ([shots](img/2026-12-06-sell-recomp-wide.png)).
+- Wake of the Ravager not played on the program: its SELL_ASK (C46B2h) is in the lifted functions.
