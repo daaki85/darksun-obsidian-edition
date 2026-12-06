@@ -25,7 +25,7 @@ class Data:
     """A GameData's few calls item_rows makes."""
     NAMES = {1: "Kreenfang", 2: "Long Sword", 3: "Ring", 4: "Chain Chest Armor", 5: "Silk Armor",
              6: "Shillelagh", 7: "Pear"}
-    TWO_HANDED = {game.GYTHKA_TYPE}
+    TWO_HANDED = {game.GYTHKA_TYPE, game.CAHULAKS_TYPE}
 
     def __init__(self, records, races):
         memory = bytearray(TYPES + 0x200 * game.ITEM_TYPE_SIZE)
@@ -109,6 +109,23 @@ class ItemRows(unittest.TestCase):
         self.assertIn("normal", info)
         self.assertIn("thri-kreen", blurb_of(self.data, "Kreenfang"))
         self.assertEqual(out["Long Sword"][:3], ("Long sword", [1, 1, 1, 1], ""))
+
+    def test_cahulaks_both_hands_for_a_half_giant(self):
+        """A blade in each hand: the cahulaks take both hands, a half-giant's too (restrict's rule)."""
+        data = Data([(game.CAHULAKS_TYPE, 1)], [game.RACE_HALF_GIANT, 1, 1, 8])
+        with mock.patch.object(game, "RULES_IN_FORCE", game.RULE_HALF_GIANT | game.RULE_WEAPON_TRAITS):
+            names, out = rows(widesheet.item_rows(data))
+        (row,) = out.values()
+        self.assertEqual(row[1], [2, 2, 2, 2])
+        self.assertIn("One more attack a round with the off head", row[3])
+
+    def test_pack_names(self):
+        """The vulture's blurb says what it is for while the cooked vulture switch is on."""
+        self.assertEqual(widesheet._worn_key(bytes(20), "Shovel"), "shovel")
+        self.assertEqual(widesheet._worn_key(bytes(20), "Vulture"), "vulture meal")
+        with mock.patch.object(widesheet, "VULTURE_MEAL", False):
+            self.assertEqual(widesheet._worn_key(bytes(20), "Vulture"), "vulture")
+        self.assertIn("Dinos", widesheet.BLURBS["vulture meal"])
 
     def test_rules_off(self):
         """Without the half-giants' rule every member needs both hands; without Weapon traits the gythka

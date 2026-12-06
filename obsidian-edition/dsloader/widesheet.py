@@ -65,6 +65,10 @@ def publish(log):
     data = b"DSS1" + b"".join(records) + struct.pack("<8b", *natural)
     if data != _last and _write(path, data):
         _last = data
+    global VULTURE_MEAL
+    if VULTURE_MEAL != getattr(log, "vulture_on", True):
+        VULTURE_MEAL = getattr(log, "vulture_on", True)
+        _kinds.clear()
     items = item_rows(log.game)
     if items is not None and items != _last_items and _write(os.path.join(_session.name, "items"), items):
         _last_items = items
@@ -206,6 +210,15 @@ BLURBS = {
     "lantern": "An oil flame in thick glass under a metal cap, carried by a handle on top; it lights all around.",
     "light coin": "A coin under a Continual Light spell: it shines like day and never burns out, dark only when "
                   "covered.",
+    # pack things by their names (PACK_NAMES); the vulture's by the cooked vulture switch
+    "vulture meal": "The arena's vulture. Cooked at the slave pens' campfire, it makes a meal: carry it to Dinos, "
+                    "the pens' cook.",
+    "vulture": "The arena's vulture, a scrawny carrion bird.",
+    "shovel": "A spade for digging: with it, the party can dig where something lies buried.",
+    "rope": "A coil of strong rope, for climbing down or tying up.",
+    "junk": "Odds and ends of no use to anyone.",
+    "journal": "A book written by hand: its owner's own notes and records.",
+    "key": "A key to the locks of the slave pens.",
     "bag": "A small sack or pouch of cloth, leather or burlap; a magic one looks just like any other.",
     "crown": "A crown of precious metal and fine stones, made for a ruler's head; few dare wear one openly.",
     "gem": "A cut stone, faceted or polished smooth; its worth lies in its size, colour, clearness and cutting.",
@@ -229,6 +242,8 @@ SL_SCROLL, SL_PSIONIC, SL_WANDS = 96, 99, range(70, 74)  # (Shattered Lands' spe
 # by their spell or power; its wands: itemwatch)
 PACK_WORDS = (("Wand", "wand"), ("Llod's Rod", "rod"), ("Rod", "rod"), ("One-use Scroll", "scroll"),
               ("Bracelet", "psionic"), ("Powerstone", "psionic"), ("Lyre", "lyre"), ("Deck of", "deck"), ("Orb of", "orb"))
+PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": "junk", "Slavepen key": "key"}
+VULTURE_MEAL = True  # (the cooked vulture switch, from the dice log: the vulture's blurb says what it is for)
 CLOTHES = ("Pants", "Shirt", "Tunic", "Coat")  # (worn clothing, the sequel's Pants)
 HEAD_WORDS = (("Ioun", "ioun stone"), ("Crown", "crown"), ("Circlet", "circlet"), ("Arrowbane", "circlet"))
 FRUIT = ("Apple", "Banana", "Corn", "Grapes", "Guava", "Lemon", "Lime", "Orange", "Passion Fruit", "Pear",
@@ -290,7 +305,8 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
         return "plate"
     if typ[9] == HEAD:
         return "helm"
-    plain = name.split(" +")[0] in ("Arm Armor", "Chest Armor", "Leg Armor")  # (SL's leather pieces)
+    # (SL's leather pieces, and leather armour named for its magic: Shimmer Armor)
+    plain = name.split(" +")[0] in ("Arm Armor", "Chest Armor", "Leg Armor") or "Shimmer" in name
     return "leather" if plain and restrict.material(typ) == restrict.LEATHER else ""
 
 
@@ -300,6 +316,8 @@ def _worn_key(typ: bytes, name: str) -> str:
     in the pack, by name; "" for none."""
     from . import restrict
     slot = typ[9]
+    if name.endswith((" Journal", " Book")):  # (Nagi's Journal is marked for the hands)
+        return "journal"
     if slot and name in CLOTHES:
         return "clothing"
     if slot == ARM and not restrict.is_bracers(typ) or slot == CHEST and not restrict.is_robe(typ):
@@ -313,6 +331,9 @@ def _worn_key(typ: bytes, name: str) -> str:
         return next((key for word, key in words if word in name), "")
     if slot == 0 and name in FRUIT:
         return "fruit"
+    if slot == 0 and name in PACK_NAMES:
+        key = PACK_NAMES[name]
+        return "vulture meal" if key == "vulture" and VULTURE_MEAL else key
     if slot == 0 and name.startswith(("Tome", "Spellbook")):
         return "tome" if name.startswith("Tome") else "spellbook"
     if slot == 0 and name not in ("Metal Rod", "Crystal Rod"):
@@ -371,7 +392,9 @@ def item_rows(gd) -> Optional[bytes]:
         trait = TRAITS.get(family)
         if trait and trait[3] and not game.RULES_IN_FORCE & trait[3]:
             trait = None
-        hands = bytes((1 if not both or one_hand[m] else 2) if wielded else 0 for m in range(game.PARTY_SIZE))
+        pair = item_type in game.CAHULAKS_TYPES  # (a blade in each hand: both hands, a half-giant's too)
+        hands = bytes((1 if not both or (one_hand[m] and not pair) else 2) if wielded else 0
+                      for m in range(game.PARTY_SIZE))
         heading, sentence, info = trait[:3] if trait else ("", "", "")
         rows[name] = struct.pack(ITEM_ROW, _text(name, 32), _text(shown[:1].upper() + shown[1:], 24), hands,
                                  _text(heading, 24), _text(sentence, 224), _text(info, 224),
