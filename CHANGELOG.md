@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader, both games** (branch `claude/docs-review-leftovers`, from the docs review of 2026-12-06): turning
+**Day and night** on or off on the Options tab reaches the thief's hiding rule at once (halved only by day); before,
+the rule kept the old setting until the next start. The dice log's `night_tint` sets `stealth.CLOCK` with it.
+
+**Docs** (same branch): DEVELOPMENT-CONTENT's new section on day and night and the lights (the hour's colours, carried,
+world and people's lights, the lantern square, torch fuel); the player's guide's race table says what holds in the sequel.
+
 **Docs** (branch `claude/docs-review-2026-12-06`, the weekly docs review, [report](reports/docs-review-2026-12-06.md)):
 the changelog, patch notes, README's Options table and FEATURES caught up with day and night, the lights, the
 elf's bonus and Recompiled's window sizes; the sun bonus's maps, Recompiled's window and the hiding rule's wording

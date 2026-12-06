@@ -26,7 +26,7 @@ class TorchRestTests(unittest.TestCase):
         log._items_writable = nullcontext
         log._name = lambda member: "Carrier"
         log._hp = {}
-        log.night_tint = False
+        log._night_tint = False  # (not the setter: it would turn stealth.CLOCK off for the tests after)
         torch = ravitems.own_object(lightart.TORCH) if ravager else lightart.TORCH
         lantern = ravitems.own_object(lightart.LANTERN) if ravager else lightart.LANTERN
         mem = bytearray(game.ITEM_SIZE * 8)

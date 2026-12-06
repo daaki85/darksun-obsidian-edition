@@ -80,13 +80,13 @@ doc, no link to the game, Ravager or the walkthrough.
 
 ## Left for the owner
 
-1. **Loader bug**: turning Day and night on or off changes the light at once but not the day-only hiding rule,
+1. **Loader bug** (fixed in the follow-up, branch `claude/docs-review-leftovers`): turning Day and night on or off changes the light at once but not the day-only hiding rule,
    which keeps the old setting until the next start: `viewer._options_changed` sets `dice.night_tint` but not
    `stealth.CLOCK` (`dicelog.py:1153` sets it only in `use_settings`). A one-line fix; a Loader change, so it wants
    the start-up tests. The docs say "next start" for that rule until then.
-2. **A contributor section on the lights** (carried and world lights, the lantern square's frame, torch fuel in
+2. **A contributor section on the lights** (written in the follow-up: DEVELOPMENT-CONTENT#day-and-night-and-lights) (carried and world lights, the lantern square's frame, torch fuel in
    the charges byte, the sites 244 to 255): none exists; the module map points to FEATURES for now.
-3. **PLAYER-GUIDE race table** has no "In Wake of the Ravager" line; each row wants checking in the sequel first.
+3. **PLAYER-GUIDE race table**: its sequel line added in the follow-up (the score adjustments checked byte for byte in both executables).
 4. **PLAYER-GUIDE magic-weapon table**, psionicist row (Shattered Lands): Searing Blade but not Shadowseeker,
    while the thief's row has both. Unchecked whether the game's item list leaves it out on purpose.
 5. **GAME-BUGS.md:265, :277** link `blob/obsidian-edition/reports/...`; that branch is deleted at each release,

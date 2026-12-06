@@ -32,6 +32,7 @@
   - [Shadows](#shadows)
   - [Dust](#dust)
   - [See-through figures](#see-through-figures)
+  - [Day and night, and lights](#day-and-night-and-lights)
 
 ## Mirror Image
 
@@ -2029,3 +2030,66 @@ Memory: DSCLOG2.EXE 55,840 bytes, 94,512 bytes of upper memory left (the shine's
 an HMA the far block, 8.5 KB bigger, goes to upper memory too. Played:
 [log](../playtest/logs/2026-11-26-ravager-see-through.md).
 Tests: `tests/test_ravghost.py`.
+
+## Day and night, and lights
+
+([In the features page](FEATURES.md#day-and-night); the lights to carry: [ITEMS](ITEMS.md#carried-lights); the
+hour's rules: [DEVELOPMENT-RULES](DEVELOPMENT-RULES.md#day-and-night-rules).) Both games, with the Options tab's
+**Day and night** (`night_tint` in the settings, on by default; the dice log's `night_tint` property sets
+`stealth.CLOCK` with it).
+
+**The hour's colours** (`nighttint.py`). The game's clock has no time of day; the Loader reads it
+(`game_time`, 0 is 08:00 of day 1, `nighttint.START`) and, every quarter of an hour of it (`STEP`), makes a table
+of 256 colours: each palette colour's nearest among the palette's own to itself in the hour's light (`night_table`,
+`WEIGHTS` and `HUE`, which keeps grey streets from going violet). The palette itself is never changed, so the
+interface, portraits and screens keep their colours. DSCLOG's `NIGHT_PASS` (SL: `NIGHT_SITE`, `NS_IMAGE` + 147, at
+six `add sp,8` after the game's map drawing calls, `gamepatch.NIGHT_SITES`; the sequel's site 128) puts each pixel
+of the map the game has just drawn through the table, before its boxes and the pointer go on. The cycled colours
+(0-15 water and glints, 240-248 fire, `CYCLED`) are kept, so fires and magic still glow. The table lives in the
+helper's tail after the mark `NIGHT` (the header's `NIGHT_OFF`, +1901, gives its offset); the Loader rewrites it
+as the hour or the palette changes, and has the view drawn again 0.3 s after a new one (`REDRAW_AFTER`). Open sky follows the
+clock (`OPEN_SKY`: the region maps read from the RGN files, any case, by `files.find_file`; the slave pens, the
+Gemfields and the serfs' field count as open); roofed rooms and caves take the fixed warm `INDOOR_NIGHT` from 18:00
+to 06:00 and the plain palette by day. The leader's square decides for the whole view.
+
+**Carried lights.** Three new items, drawn once for both games (`lightart.py`: objects 2750 torch, 2752 lantern,
+2754 Eternal Light Coin, 8-bit indexed PNGs beside the module; the sequel's own numbers through
+`ravitems.own_object`). Where each counts (`lightslot.SLOTS`): a torch in either hand, the lantern in its own
+square or, in an older save, the girdle, the coin at the neck. `nighttint.carriers` gives each of the four party
+figures its strongest (1 torch, 2 lantern, 3 coin); the helpers draw a pool round each (`dos/carrier_light.inc`, SL;
+`dos/rav_light_row.inc`, the sequel, which finds a party figure's draw-list entry by its map thing's +1),
+radii 20, 29 and 40 pixels, through five brighter tables the Loader writes after the hour's (`light_tables`: two
+warm bands for a flame, two cool ones for the coin, the outer edge the hour's own hue).
+
+**The lantern square** (`lightslot.py`, `dos/inventory_light.inc`). The inventory (`WIND` 13500) gets a 15th
+worn square: form `APFM` 11271 at (57,141) below the waist, a copy of the girdle's form (11221), item slot 55
+(`game.LIGHT_SLOT`), the inventory's square 59; it takes lanterns only. Its empty picture is frame 23 added to
+`BMP` 13007 (the lantern's outline in the colour of an empty worn square), not painted into the stone picture
+13001, which the creation screen shares (#591). The game's code knows 14 worn squares: twelve patch sites send it
+to the new square (`gamepatch.LIGHT_SITE`, 244-255, and `light_empty_frame`, `light_bind`, `light_hover_next`,
+`light_hover_name` and the rest; `gamepatch.light_hover_jumps` mends the stock labels' jumps the hover patch moved).
+The site numbers are kept at the top of the byte so a new `NS_IMAGE` site can never take one; DSCLOG's build fails
+if its table reaches them (they were 199-210 until the psionic defence took 199, and the inventory then ran the
+psionic defence: #590). The sequel's sites were never shared with another rule's. No change to the save
+format.
+
+**Torch fuel** (`torchfuel.py`). A torch's minutes left are its record's charges byte (+0Eh), 60 when new
+(`fresh`). As the game's minutes pass, with Day and night on, `burn` takes them off each torch held in a hand (the
+item gate held), and a spent torch is unlinked ("Dag's torch burns out."). A completed rest refills every party
+torch, worn or packed (`relight`); a rest broken by a fight does not.
+
+**World lights** (`worldlights.py`). Each pass the Loader reads the area's map things in one go and gives each a
+light profile by the picture the game is drawing (`SL`, `RAV`: 1 torch, 2 lantern, 4 a wick, 5 banked coals, and
+the flame's height below the picture's top); an empty wall bracket (picture 140, frame 2) or a cold tripod (532,
+frame 1) stays dark, and a fire elemental (`ELEMENTALS`) only while alive. The helpers draw them as the carried
+ones, from the block after the mark `WLD1` in the tail (a helper without it gets no world lights).
+
+**People's lights** (`npclights.py`). 48 placements (29 in SL, 19 in the sequel), keyed by the region, the
+placement's number in the region's `ETAB` and its stock object, with the light's profile and its square; read from
+the region copy the game opens (`region_homes`), and matched to the living creature by its slot
+(`_CREATURE_ROSTERS` for the scripted reinforcements). A friendly bearer's light is drawn only; a foe's is a real
+item: while it fights, `give_loot` stages a torch or lantern (from `SEGOBJEX.GFF`, the sequel's `OBJEX2.GFF`) so
+the game's own death pass leaves it in the body's pack, with an hour of fuel. A guard's light follows the guard.
+
+Tests: `tests/test_nighttint.py`, `test_daynight.py`, `test_lightart.py`, `test_npc_lights.py`,
+`test_torch_rest.py`, `test_stealth.py` (the switch reaching the clock).

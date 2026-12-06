@@ -1180,7 +1180,7 @@ Seneca turns Zombie: d20 = 9, needs 13+ (priest level 3 vs 3 HD, 1 more at night
 Burning wall torches, candles, braziers, glowing coals and fire elementals light their surroundings. An empty bracket or a cold fire ring stays dark. Individual guards, miners and other local people carry drawn torches or lanterns indoors and at night. A hostile bearer the party defeats can leave a usable light in the loot. A guard’s torch follows the guard and has an hour of fuel when recovered.
 
 **Switch:** *Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires
-light the map* (in the **In the game** section, on by default; it takes effect at once, but a thief's hiding by day goes by it from the next start).
+light the map* (in the **In the game** section, on by default; it takes effect at once).
 
 **In Wake of the Ravager:** yes: the tint, the carried and world lights and the night's rules (the sequel has no
 roofless map open to the sun, as the slave pens are).
