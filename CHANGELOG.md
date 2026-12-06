@@ -59,6 +59,8 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the Loader, both games** (branch `claude/wide-item-full-names`, Daaki's ask, 2026-12-06): the wide item parchment on Recompiled names items in full where the game cuts the name short (Ring of Protection +1 for Ring/Protection +1, Bracers of Defense, Boots of Elvenkind and 13 more): the item rows file is DSI3, with a 40-letter full name a row (`widesheet.FULL_NAMES`); Recompiled reads DSI2 or DSI3.
+
 **Fixed: the Loader, both games** (branch `claude/docs-review-leftovers`, from the docs review of 2026-12-06): turning
 **Day and night** on or off on the Options tab reaches the thief's hiding rule at once (halved only by day); before,
 the rule kept the old setting until the next start. The dice log's `night_tint` sets `stealth.CLOCK` with it.

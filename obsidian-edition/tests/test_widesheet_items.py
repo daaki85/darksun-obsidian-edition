@@ -57,13 +57,13 @@ class Data:
 
 
 def rows(data: bytes):
-    assert data[:4] == b"DSI2"
+    assert data[:4] == b"DSI3"
     names = [data[4 + 16 * m:20 + 16 * m].rstrip(b"\0").decode() for m in range(4)]
     count, = struct.unpack_from("<H", data, 68)
     size = struct.calcsize(widesheet.ITEM_ROW)
     out = {}
     for i in range(count):
-        name, kind, hands, heading, sentence, info, blurb = struct.unpack_from(widesheet.ITEM_ROW, data, 70 + i * size)
+        name, kind, hands, heading, sentence, info, blurb, full = struct.unpack_from(widesheet.ITEM_ROW, data, 70 + i * size)
         out[name.rstrip(b"\0").decode()] = (kind.rstrip(b"\0").decode(), list(hands), heading.rstrip(b"\0").decode(),
                                             sentence.rstrip(b"\0").decode(), info.rstrip(b"\0").decode())
     return names, out
@@ -150,3 +150,12 @@ class PackAndWorn(unittest.TestCase):
             typ[9] = slot
             self.assertEqual(widesheet._blurb_key(object(), item_type, name, bytes(typ), None), key, name)
             self.assertTrue(not key or key in widesheet.BLURBS)
+
+
+class FullNames(unittest.TestCase):
+    def test_fit(self):
+        """Every full name fits its field and the game's font."""
+        for short, full in widesheet.FULL_NAMES.items():
+            self.assertLess(len(full), 40, full)
+            full.encode("ascii")
+            self.assertNotEqual(short, full)
