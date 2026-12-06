@@ -612,6 +612,15 @@ beside the weapon specs, which the transfer leaves behind).
 puts `RULE_TWO_WEAPONS` in the rules word whatever the settings (its switch is gone); DSCLOG
 doesn't test the bit (its two weapons are always AD&D's).
 
+The main hand first: the attack set-up (58019h) asks the weapon picker (5900Ah; the sequel's
+5D73Bh) for one weapon a call, the next after the last one taken. The game's picker took the
+creature's item list in its order, the order the items were got, so a left hand's weapon got first
+swung first (Ar'Anda's Obsidian Dagger before Shadowseeker, her backstab the dagger's: 2026-12-06).
+`gamepatch.main_hand_first` writes the picker again in its own bytes (both games, always on, the
+party and its foes): the same weapons and count, in two passes, the right hand's (slot 3) first, then
+the rest in the list's order. `hitchance.predict` gives the swings in that order. Tests:
+`test_main_hand_first` (each game's picker, the game's and the new, in the emulator).
+
 How: the game reads the attacker's DEX adjustment when it works out the
 two-weapon adjustment; DSCLOG takes over from there (`INT FEh`) and gives
 AD&D's for the hand the attack's weapon is in.

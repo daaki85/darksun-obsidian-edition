@@ -385,6 +385,11 @@ def _stride(at: int) -> Patch:
     return Patch("sheet_stride_%x" % at, at, bytes((0x6B, modrm, GAME_SHEET_SIZE)), bytes((0x6B, modrm, 0x48)))
 
 
+PICKER_WOTR = bytes.fromhex(  # (the sequel's weapon picker, 5D73Bh: gamepatch.PICKER_SL's twin)
+    "558bec83ec0256578b7e0ec746feffffc7050000837e06ff7503e9880033f6eb758bc66bc00ac45e0803d826837f0201"
+    "75635666ff76080ee87aff83c4063d110075528bc66bc00ac45e0803d8268b47046bc017c41ec11903d8268b470a6bc0"
+    "0fc41ecd1903d8268a4706b4008bd083fa017e06837e0c017f0b83fa017516837e0c017f10ff053b76067e09837efeff"
+    "75038976fe46c45e08268a4701983bc67e03e97cff8b46fe5f5ec9cb")
 SFX_VOLUME_AT = 0x4F6B4  # (DS:26B4h in the file: the game menu's sound effect volume, slider then volume)
 
 PATCHES: Tuple[Patch, ...] = (
@@ -440,6 +445,12 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("aoo_shot", 0x20F3E, bytes.fromhex("26f787d8010200"), _site(119, 7)),
     # A creature ordered to go to another measured to the square (Y, Y): the sequel's positions are
     # 25h-byte rows (+67C5h X, +67C7h Y), its second read at 2410Ch, so its own byte
+    # The main hand first (gamepatch's main_hand_first): the sequel's weapon picker (5D73Bh, SL's 5900Ah,
+    # 172 bytes), its items 17h bytes at DS:19C1h with the hand at +13h, its types 0Fh at DS:19CDh with the
+    # range at +6 (a byte read unsigned), 5D6F0h answering 11h for an item in hand
+    Patch("main_hand_first", 0x5D73B, PICKER_WOTR,
+          gamepatch.main_hand_first(0x5D73B, 0x17, 0x19C1, 0x13, 0x0F, 0x19CD, 6, 0x5D6F0, 0x11,
+                                    len(PICKER_WOTR), unsigned_range=True)),
     # A halfling's +1 with a sling or a staff sling and nothing else (gamepatch's halfling_range and
     # halfling_sling): the to-hit modifiers at 85B28h, the attack set-up (5C5E1h) its one caller with a
     # weapons list, the weapon's index and item type at the same places in its frame; the sling (type 5Dh)

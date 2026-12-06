@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the game, both games** (branch `claude/main-hand-first`, Daaki's ask): with a weapon in each hand the
+main hand (the right) swings first, so a hidden thief's backstab is the main hand's. The game swung them in the order
+the items were got: Ar'Anda's Obsidian Dagger, in her left hand, before Shadowseeker, her backstab the dagger's. The
+weapon picker (SL 5900Ah, the sequel's 5D73Bh) is written again in its own bytes (`gamepatch.main_hand_first`), and
+the chance to hit shown before the swing follows the new order. Played in the sequel's street thieves' fight.
+
 **Changed: the Loader, both games** (branch `claude/wide-item-full-names`, Daaki's ask, 2026-12-06): the wide item parchment on Recompiled names items in full where the game cuts the name short (Ring of Protection +1 for Ring/Protection +1, Bracers of Defense, Boots of Elvenkind and 13 more): the item rows file is DSI3, with a 40-letter full name a row (`widesheet.FULL_NAMES`); Recompiled reads DSI2 or DSI3.
 
 **New: Wake of the Ravager, the thief's sounds** (branch `claude/ravager-thief-sounds`): the sequel now has Shattered

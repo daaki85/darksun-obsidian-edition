@@ -917,7 +917,8 @@ What the game's code does, and the Loader after it:
   record) the dice log keeps the game's figure less `attack_ac`'s for the same attacker and side
   (`DiceLog.ac_gap`, forgotten with the fight as `last_ac` is), and `predict` adds it. So an enemy
   with one of those is counted right from the first attack on it.
-- **Which weapon**: the picker (5900Ah: [BP+6] the last weapon taken, -2 at first, [BP+8] the
+- **Which weapon**: the picker (5900Ah, written again by `gamepatch.main_hand_first`: the right hand's
+  weapon first, then the list's order; [BP+6] the last weapon taken, -2 at first, [BP+8] the
   creature's item list, [BP+0Ch] the distance, [BP+0Eh] the count it returns) takes the items in
   hand (their record's +2 1, and 58FBFh answering 4Eh) whose type's range (+0Ah) is 1 when the
   distance is 1 or less, and above 1 when it is more; with none, the attack set swings the natural

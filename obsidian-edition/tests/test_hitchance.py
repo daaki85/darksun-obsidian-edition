@@ -170,8 +170,9 @@ class PredictTests(unittest.TestCase):
         self.assertEqual(needs(log, hidden=True)[0][1:3], (7, ""))
 
     def test_hidden_ones_second_weapon(self):
-        """The game swings the weapons in its item list's order, and a hidden thief's second one
-        is a plain swing (DSCLOG's REAR_FRESH, #116: before it, the first's flags stayed up, the AC
+        """The game swings the right hand's weapon first, then the rest in its item list's order (gamepatch's
+        main_hand_first: before it a left hand's weapon got first swung first, Ar'Anda's backstab with her
+        Obsidian Dagger in place of Shadowseeker, 2026-12-06), and a hidden thief's second one is a plain swing (DSCLOG's REAR_FRESH, #116: before it, the first's flags stayed up, the AC
         from behind and THAC0 2 worse: Seneca's Shadowseeker at the fountain, 2026-11-17), or from
         behind by the target's facing, with no backstab (STAB_FIRST)."""
         log = fight()
@@ -185,11 +186,11 @@ class PredictTests(unittest.TestCase):
         struct.pack_into("<h", m, ITEMS + 5 * game.ITEM_SIZE + game.ITEM_NEXT, game.NO_ITEM)
         got = hitchance.predict(log.game, 0, FOE, hidden=True)
         self.assertEqual([(s.weapon, s.need, s.how, s.thac0, s.ac) for s in got],
-                         [("Metal Long Sword", 2, "a backstab", 6, 4), ("Metal Long Sword +1", 7, "", 9, 2)])
+                         [("Metal Long Sword +1", 1, "a backstab", 5, 4), ("Metal Long Sword", 8, "", 10, 2)])
         m[FACING] = (hitchance.way(log.game, FOE, 0) + 4) % 8  # (the target's back to him)
         got = hitchance.predict(log.game, 0, FOE, hidden=True)
         self.assertEqual([(s.weapon, s.need, s.how, s.thac0, s.ac) for s in got],
-                         [("Metal Long Sword", 2, "a backstab", 6, 4), ("Metal Long Sword +1", 3, "from behind", 7, 4)])
+                         [("Metal Long Sword +1", 1, "a backstab", 5, 4), ("Metal Long Sword", 4, "from behind", 8, 4)])
 
     def test_hidden_archer_unseen(self):
         log = fight(near=False)
@@ -244,7 +245,8 @@ class PredictTests(unittest.TestCase):
     def test_the_gythka_after_another_weapon(self):
         """The gythka's first swing is the piercing one even with a sword swung before it in the round
         (DSCLOG's PIERCE_SWING counts the gythka's own call: Gerakis's left hand sword, then the right
-        hand gythka at -4, 2026-12-02; up to 2.20.3 the -4 went only on a gythka swung first)."""
+        hand gythka at -4, 2026-12-02; up to 2.20.3 the -4 went only on a gythka swung first). The right
+        hand swings first since main_hand_first, so here the gythka is the left hand's."""
         log = fight()
         m = log.guest.mem
         struct.pack_into("<H", m, ITEMS + 6 * game.ITEM_SIZE + game.ITEM_TYPE, SWORD)  # (the bow's item a second sword)
@@ -254,7 +256,7 @@ class PredictTests(unittest.TestCase):
         struct.pack_into("<h", m, ITEMS + 6 * game.ITEM_SIZE + game.ITEM_NEXT, 5)
         struct.pack_into("<h", m, ITEMS + 5 * game.ITEM_SIZE + game.ITEM_NEXT, game.NO_ITEM)
         plain = [s.need for s in hitchance.predict(log.game, 0, FOE)]
-        struct.pack_into("<H", m, ITEMS + 5 * game.ITEM_SIZE + game.ITEM_TYPE, game.GYTHKA_TYPE)
+        struct.pack_into("<H", m, ITEMS + 6 * game.ITEM_SIZE + game.ITEM_TYPE, game.GYTHKA_TYPE)
         sword = ITEM_TYPES + SWORD * game.ITEM_TYPE_SIZE  # (the gythka's type record the sword's)
         gythka = ITEM_TYPES + game.GYTHKA_TYPE * game.ITEM_TYPE_SIZE
         m[gythka:gythka + game.ITEM_TYPE_SIZE] = m[sword:sword + game.ITEM_TYPE_SIZE]

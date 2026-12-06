@@ -1377,6 +1377,8 @@ With a melee weapon in each hand:
   Ghetto Fighter's is 0 and −2.
 - **The off hand attacks once a round.** Extra attacks are the main hand's: a
   warrior at 3/2 attacks 3/2 + 1 (one round 1 + 1, the next 2 + 1).
+- **The main hand swings first**, so a hidden thief's backstab is made with the
+  main hand's weapon (if it can backstab: a light one, as a short sword or a dagger).
 
 A weapon and a shield, or a weapon and a bow or sling, aren't two weapons.
 [Cahulaks](#cahulaks), a head in each hand, fight under the same penalties.

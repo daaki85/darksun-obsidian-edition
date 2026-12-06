@@ -479,6 +479,7 @@ schedules and diffs a log made or used.
 | [2026-12-05](2026-12-05-lantern-site-clash.md) | The inventory's opening ran the psionic defence (site 199, the lantern square's clearing's number): the null-pointer guard written, Daaki's Recompiled crash; the lantern sites moved to 244-255 |
 | [2026-12-05](2026-12-05-recompiled-look-box.md) | The Look box bitten at its edge on Recompiled's wide view (recompiled #98) |
 | [2026-12-06](2026-12-06-haystack-sneak.md) | Sneaking past Merzol to search his hay unseen (haysneak.py): a seen try (Merzol's warning) and an unseen one |
+| [2026-12-06](2026-12-06-main-hand-first.md) | The main hand swings first: Ar'Anda's backstabs in the street thieves' fight with Shadowseeker, then the dagger (the game took the weapons in the order they were got) |
 | [2026-12-06](2026-12-06-ravager-thief-sounds.md) | Wake of the Ravager's thief sounds (the hide's breath, the purse's jingle): the sequel's 241-entry sound table found (a fatal error at 241), the sounds at 239 and 240, heard from a real pick and a real hide |
 - [2026-12-06-day-night-rules.md](2026-12-06-day-night-rules.md): shots in the dark and the Loader's night bits in a pens fight (an elf spared, a human −2 at night, nothing by day).
 - [2026-12-06-ring-line-wide-talk.md](2026-12-06-ring-line-wide-talk.md): the arena prisoner's ring line missing on Recompiled's wide talk box (read before the helper's swap); a swap tested by hand with `swapline.py`.

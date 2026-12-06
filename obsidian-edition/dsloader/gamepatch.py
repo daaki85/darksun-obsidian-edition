@@ -372,6 +372,70 @@ def ammo_okay(n: int, offset: int, jump: int, site: bytes, test: bytes = OKAY_TE
     return Patch(f"ammo_okay_{n}", offset, test + bytes((jump,)), site + bytes((OKAY_JUMPS[jump],)))
 
 
+# The main hand swings first (both games; Daaki's ask, 2026-12-06). The attack set-up (58019h) asks the
+# weapon picker (5900Ah) for one weapon a call: [BP+6] the last weapon taken (-2 at first, -1 none left),
+# [BP+8] the creature's item list (10-byte entries: +1 the count in the first, +2 1 for an item, +4 its
+# index), [BP+0Ch] the distance, [BP+0Eh] where the count of usable weapons goes. The game took them in
+# the list's order, which is the order the items were got, not the hands': Ar'Anda's Obsidian Dagger, in
+# her left hand, swung before Shadowseeker in her right, so her backstab (a hidden thief's first swing)
+# was the dagger's. MAIN_HAND_FIRST is the picker written again in its own bytes: the same usable weapons
+# (an item, in hand by 58FBFh's answer 4Eh, of range 1 at a distance of 1 or less, above 1 farther off)
+# and the same count, taken in two passes, the right hand's (slot 3, the weapon hand) first and then the
+# rest in the list's order; the weapon after [BP+6] in that order is the answer. The sequel's picker
+# (5D73Bh) is the same routine with its own records (main_hand_first's arguments).
+MAIN_HAND_FIRST_SL = 0x5900A
+ITEM_RECORD = 0x15  # (an item's record: game.ITEM_SIZE)
+PICKER_SL = bytes.fromhex(  # (the game's picker, 168 bytes)
+    "558bec83ec0256578b7e0ec746feffffc7050000837e06ff7503e9840033f6eb748bc66bc00ac45e0803d826837f0201"
+    "75625666ff76080ee87aff83c4063d4e0075518bc66bc00ac45e0803d8268b47046bc015c41e5d1603d8268b470a6bc0"
+    "14c41e691603d8268a470a988bd083fa017e06837e0c017f0b83fa017516837e0c017f10ff053b76067e09837efeff75"
+    "038976fe46c45e08268a4701983bc67f808b46fe5f5ec9cb")
+
+
+def main_hand_first(at: int, item_size: int, items: int, slot: int, type_size: int, types: int,
+                    range_at: int, in_hand: int, hand_test: int, length: int, unsigned_range: bool = False) -> bytes:
+    """The weapon picker at AT (MAIN_HAND_FIRST_SL's notes) written again: the items' records ITEM_SIZE
+    bytes from the far pointer at DS:ITEMS, their hand at SLOT; the types' TYPE_SIZE bytes from DS:TYPES,
+    their range at RANGE_AT (unsigned in the sequel); IN_HAND the routine answering HAND_TEST for an item
+    in hand. NOPs to LENGTH, the routine's own."""
+    w = lambda v: struct.pack("<H", v)
+    call = struct.pack("<h", in_hand - (at + 0x7F + 3))
+    code = (bytes.fromhex("5589e55657")         # push bp / mov bp,sp / push si / push di
+            + bytes.fromhex("8b5e0e832700")    # mov bx,[bp+0Eh] / and word [bx],0: the count
+            + bytes.fromhex("bfffff")          # mov di,-1: the answer, none yet
+            + bytes.fromhex("8a6e07")          # mov ch,[bp+7]: taking at once from -2 (FFh), not after an index
+            + bytes.fromhex("b100")            # mov cl,0: the pass (0 the right hand's, 1 the rest)
+            + bytes.fromhex("837e06ff7415")    # cmp word [bp+6],-1 / je .done: none left
+            + bytes.fromhex("31f6")            # .pass: xor si,si
+            + bytes.fromhex("c45e08268a4701")  # .test: les bx,[bp+8] / mov al,es:[bx+1]: the count of entries
+            + bytes.fromhex("9839f07f0d")      # cbw / cmp ax,si / jg .next
+            + bytes.fromhex("fec180f90272eb")  # inc cl / cmp cl,2 / jb .pass
+            + bytes.fromhex("89f85f5e5dcb")    # .done: mov ax,di / pop di / pop si / pop bp / retf
+            + bytes.fromhex("6bc60a01c3")      # .next: imul ax,si,0Ah / add bx,ax: the entry
+            + bytes.fromhex("26837f02017561")  # cmp word es:[bx+2],1 / jne .skip: an item
+            + bytes.fromhex("266b4704") + bytes((item_size,))   # imul ax,es:[bx+4],ITEM_SIZE
+            + bytes.fromhex("c41e") + w(items) + bytes.fromhex("01c3")  # les bx,[ITEMS] / add bx,ax
+            + bytes.fromhex("26807f") + bytes((slot,)) + bytes.fromhex("03")  # cmp byte es:[bx+SLOT],3
+            + bytes.fromhex("b000740140")      # mov al,0 / je .r / inc ax: 0 the right hand, 1 another
+            + bytes.fromhex("38c87548")        # .r: cmp al,cl / jne .skip: not this pass's
+            + bytes.fromhex("266b470a") + bytes((type_size,))   # imul ax,es:[bx+0Ah],TYPE_SIZE
+            + bytes.fromhex("c41e") + w(types) + bytes.fromhex("01c3")  # les bx,[TYPES] / add bx,ax
+            + bytes.fromhex("268a47") + bytes((range_at,))      # mov al,es:[bx+RANGE_AT]: the range
+            + bytes.fromhex("837e0c017f06")    # cmp word [bp+0Ch],1 / jg .far
+            + bytes.fromhex("3c01752feb04")    # cmp al,1 / jne .skip / jmp .ok: range 1 hand to hand
+            + bytes.fromhex("3c01") + bytes((0x76 if unsigned_range else 0x7E, 0x29))  # .far: cmp al,1 / jbe|jle .skip
+            + bytes.fromhex("515666ff76080ee8") + call  # .ok: push cx / push si / push dword [bp+8] / push cs / call IN_HAND
+            + bytes.fromhex("83c40659")        # add sp,6 / pop cx
+            + bytes.fromhex("83f8") + bytes((hand_test,)) + bytes.fromhex("7516")  # cmp ax,HAND_TEST / jne .skip
+            + bytes.fromhex("8b5e0eff07")      # mov bx,[bp+0Eh] / inc word [bx]: counted
+            + bytes.fromhex("08ed7406")        # or ch,ch / jz .notyet
+            + bytes.fromhex("89f730edeb07")    # mov di,si / xor ch,ch / jmp .skip: the answer
+            + bytes.fromhex("3b76067502fecd")  # .notyet: cmp si,[bp+6] / jne .skip / dec ch: take the next
+            + bytes.fromhex("46e976ff"))       # .skip: inc si / jmp .test
+    assert len(code) == 0xA5 <= length
+    return code + b"\x90" * (length - len(code))
+
+
 EXTRA_HP_READS = (0x7878E, 0x787A4, 0x787BF, 0x787CF)  # (extra_hp_record's: Extra Hit Points' renewal)
 
 PATCHES = (
@@ -653,6 +717,10 @@ PATCHES = (
                         "0bc0"          # or ax,ax: the staff sling
                         "7434"          # je 7C539h
                         "eb33")),       # jmp 7C53Ah
+    # ... the weapons swung in the order of the hands, the main hand's first (MAIN_HAND_FIRST_SL's notes)
+    Patch("main_hand_first", MAIN_HAND_FIRST_SL, PICKER_SL,
+          main_hand_first(MAIN_HAND_FIRST_SL, ITEM_RECORD, 0x165D, 0x11, 0x14, 0x1669, 0x0A, 0x58FBF, 0x4E,
+                          len(PICKER_SL))),
     # ... Extra Hit Points (effect 45h) ending (7872Fh, the routine an effect's removal calls first) renews
     # itself from its record's count (+9) for another 600 ticks: but it read the record at index 45h, the
     # effect's own number, not the one going (the routine isn't given it; another creature's record, or the
