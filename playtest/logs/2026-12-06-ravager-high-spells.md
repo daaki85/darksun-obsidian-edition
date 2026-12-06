@@ -41,3 +41,18 @@ preserver of 18th level knowing all nine, HP 250 for the four, base AC -10 for h
 ## Water
 
 No new area (Tyr's street, as before).
+
+## A level up offers them (Daaki's question, runs L1-L3)
+
+`logs/files/2026-12-06-ravager-high-spells-levelup.sh TAG`: nothing taught, Ar'anda a single-class preserver one kill
+short of the next level (the mod's table: 16th at 2,250,000, 18th at 3,000,000), the Draxans at 1 HP, Computer
+Control for all.
+
+- **L2, 15th to 16th**: "Ar'Anda is now a 16th level Preserver", then CHOOSE A SPELL at LEVEL 8: the game's six
+  8th-level spells, then Lightning Storm, Sunstrike, Laeral's, Mystic Shield, Sunburst, Iron Body
+  (![8th](img/2026-12-06-high-spells-levelup-8th.png)). LEVEL cycles 1-8 only: no 9th-level page at 16th.
+- **L3 (HS_XP=2999000 HS_LEVEL=17), 17th to 18th**: LEVEL 9 shows the game's nine and Tempest, Volcanic Circle,
+  Immunity to Undeath (![9th](img/2026-12-06-high-spells-levelup-9th.png)).
+- L1 was lost: the script's first Escape, with no screen up, brought EXIT GAME, and a click after it quit the game.
+  The script now presses only `c` there.
+- HP read 250/129 on the portrait box: the test's HP 250 edit over her own most (a test edit, not the game's).
