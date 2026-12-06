@@ -1856,10 +1856,11 @@ limits:
   more, so they are harder to turn, and hit 1 better.
   *Without the mod:* each success destroyed, and a failure
   could be tried again and again.
-- **By day and at night** (with Day and night on): a Cleric (fire) under the
-  open sky by day casts priest spells a level higher; at night under the open
-  sky a shot is 2 worse to hit unless the shooter is a dwarf, elf or half-elf
-  (the races that see in the dark). [Day and night](FEATURES.md#day-and-night).
+- **By day and at night**: a Cleric (fire) under the open sky by day casts
+  priest spells a level higher (with Day and night off, every hour is day); at
+  night (Day and night on) under the open sky a shot is 2 worse to hit unless
+  the shooter is a dwarf, elf or half-elf (the races that see in the dark).
+  [Day and night](FEATURES.md#day-and-night).
 - **Resting** heals by the priests' spells left and a night's rest, not to
   full: [Resting](#resting).
 - **Mirror Image**'s images take each hit, and each foe's spell aimed at one
@@ -2103,17 +2104,27 @@ paid for at an inn, which is the same 8-hour rest; there is no camping anywhere 
 A power costs PSP to use, and one kept up costs more at the start of each
 round; when the PSP run short, it drops.
 
-Against a psionic attack, everyone defends with WIS − 7, Mind Blank's score, free and always on
-(at least 1; a monster with its level if that's better). As the manual says, the game also picks
-the best defence mode a party member knows and has the PSP for, at the manual's power score: Tower
-of Iron Will and Mental Barrier WIS − 2, Intellect Fortress and Thought Shield WIS − 3, each 1 more
-for each time it was picked again at a level up. It pays the mode's PSP for each attack it meets; on
-a tie the cheaper is used, so Mental Barrier (3 PSP) before Tower of Iron Will (6). **Intellect
-Fortress** also guards the members a square from the one who knows it, who pays its 4 PSP. The dice
-log names the defence (`Kael's psionic defence (Mental Barrier, 3 PSP): d14 = ...`). *Without the
-mod:* a mode counted only once used from the USE screen, and then at 1 plus half its PSP, so Mind
-Blank and Thought Shield never helped, and the others only at WIS 10 or less
-([features](FEATURES.md#psionic-defence-modes)).
+Against a psionic attack (Psychic Crush, Ego Whip, Id Insinuation, Psionic Blast), everyone defends
+with WIS − 7, Mind Blank's score, free and always on (at least 1; a monster with its level if that's
+better). As the manual says, the game also picks the best defence mode a party member knows and has
+the PSP for, at the manual's power score, and pays the mode's PSP for each attack it meets:
+
+| Defence | Score | PSP | Guards |
+|---|---|---|---|
+| Tower of Iron Will | WIS − 2 | 6 | its owner |
+| Mental Barrier | WIS − 2 | 3 | its owner |
+| Intellect Fortress | WIS − 3 | 4 | its owner, and the party members a square from it (its owner pays) |
+| Thought Shield | WIS − 3 | 1 | its owner |
+| Mind Blank | WIS − 7 | none | everyone, always on |
+
+A mode picked again at a level up scores 1 more each time. On a tie the cheaper is used, so Mental
+Barrier before Tower of Iron Will; one that does no better than WIS − 7 isn't used. A kit's PSP
+costs count ([psionicist kits](KITS.md#psionicist-kits)). The dice log names the defence and who paid (`Dag's
+psionic defence (Intellect Fortress from Kael, 4 PSP): d15 = ...`). *Without the mod:* a mode
+counted only once used from the USE screen, and then at 1 plus half its PSP, so Mind Blank and
+Thought Shield never helped, and the others only at WIS 10 or less.
+
+*In Wake of the Ravager:* the same.
 
 Every character has psionic powers: a psionicist from all three disciplines, anyone else four
 from its one discipline, used as a 1st-level psionicist. All know Mind Blank.

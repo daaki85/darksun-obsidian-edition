@@ -59,9 +59,22 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs** (branch `claude/docs-review-2026-12-06`, the weekly docs review, [report](reports/docs-review-2026-12-06.md)):
+the changelog, patch notes, README's Options table and FEATURES caught up with day and night, the lights, the
+elf's bonus and Recompiled's window sizes; the sun bonus's maps, Recompiled's window and the hiding rule's wording
+corrected; the psionic defence table and the lights' notes each in one place; an orphan picture moved out of the zip.
+
 **Changed: the Loader, both games** (branch `claude/crash-report-freeze`, Daaki's freeze on Dark Sun Recompiled): a game closed by Windows after it stopped responding (exit code 3489660927, CFFFFFFFh) is named a freeze in the log and the crash report, not a bare code; and a crash report for Dark Sun Recompiled carries the last 150 lines of its `dsun.log` (without the lines it writes by the thousand), which the next two starts would otherwise rename and lose. Recompiled's side of the freeze: darksun-recompiled #108.
 
 **Fixed: the helper, Wake of the Ravager** (branch `claude/poisoner-spell-weapons`, the user's choice): a Poisoner's first melee hit with a weapon that has a spell of its own (the Terror Blade's Poison) now gives the dose too, as in Shattered Lands: two saves, the dose's 10 damage and the weapon's spell. Before, the weapon's spell was cast alone and that hand's dose went unused. DSCLOG2's `POISON_HIT` starts the game's own second spell pass (the one a quiver's spell uses).
+
+**New: the Loader and the helpers, Dark Sun Recompiled's wide view** (branches `codex/wide-size-export`,
+`claude/wide-creation-info` and `claude/wide-item-weapon-rows`): the Loader hands the program what its wide screens
+show beside the game's. For the creation board's panel, each race's, class's, kit's, sphere's and discipline's text,
+read from the player's guide and the Kits page (`creationinfo`); for the inventory, the party's classes, kit, a
+thief's read languages and bare-handed THAC0; for the item box, each weapon's kind, the hands it takes and its trait, and a line on what each item is (`widesheet`).
+DSCLOG and DSCLOG2 give the inventory's damage against a large target. The guide and the Kits page gained the
+multiclass combinations and the creation text written for the panel.
 
 **Changed: the Loader, both games** (branch `claude/haystack-stealth-night`, the user's ask): a thief's hiding in shadows is halved only by day (06:00 to 18:00) under the open sky; at night it is whole, and under a roof at any hour as before. It follows the game's clock with Day and night on (off, every hour is day). The roofless slave pens, Gemfields and serfs' field count as open to the sun (the night tint's open sky). Rangers, the Cloak of Elvenkind and the outdoor kits still go by the sky alone (`stealth.sunlit`).
 
@@ -74,6 +87,11 @@ Releases, newest first (2.17.1 and older in the archive):
 **Changed: the helper, Shattered Lands** (branch `claude/day-night-room`, Recompiled's Curse memory check): DSCLOG gave back 64 of the 160 bytes the night rules took, so Dark Sun Recompiled keeps its 2 KB at Curse: the Loader works out a fire cleric in the sun (`daynight.fire_bits`, the header's new `FIRE_SUNS` at +1903), `NIGHT_HIT` is shorter and Turn Undead's night test is inline. The rules are unchanged.
 
 **Fixed: the Loader, Shattered Lands** (branch `claude/two-handed-no-shield`, Daaki's playtest): the arena's gladiators (Merzol's) carried their shield beside the double spear or trikal the Loader gives them in place of the club, and the pens' Templar his beside the lotulis: each weapon takes both hands, so the shield is gone (`worldgear.Gift.drop`). Scar's three henchmen all carry the bone great axe now (the user's choice; one had the Great Sword). A test checks no one given a two-handed weapon keeps a shield. People already met in a save keep what they had. The sequel's people have no such pair.
+
+**New: the Loader, both games** (branch `claude/loader-wide-window-sizes`): with Dark Sun Recompiled as the engine
+(and its wide view on), **Game window** offers 16:9 sizes, 960x540 to 2560x1440 (those that fit the screen; 1280x720
+at first), and Full screen, remembered apart from DOSBox's choice. The Loader passes it as `DS_WINDOW` and
+`DS_FULLSCREEN`; the sequel's start on Recompiled had no window choice before.
 
 **Fixed: the game, both games** (branch `claude/floor-last-row`, from the user's recording of Dark Sun Recompiled's wide view): the routine drawing the floor of a rectangle of the view (SL 27162h, the sequel's 2B97Fh) stopped one row short when the rectangle's bottom was a tile's first row, so that row kept its old picture and the night colours and shadows went on it twice: thin dark lines along the tiles' edges as the party walked. Its two row tests take the bottom row in (`floor_rect_last_row`, `_loop`).
 
@@ -100,21 +118,30 @@ the dice log names the mode. The sequel's dice log never had a power check's or 
 DSCLOG's random(low, high) filter): it has both now, the power check's score read from the sequel's own tables
 (`RavGameData.power_score_parts`). Played in DOSBox in both games. Dark Sun Recompiled needs its helpers' rebuild.
 
+**Docs** (#587): the player's guide and How the game works told the psionic defence as the game then had it
+(WIS − 7 for everyone, a mode only once raised from the USE screen), before `claude/psionic-defence-modes` changed it.
+
+**Fixed: the Loader, Wake of the Ravager** (branch `claude/spell-slots-creature-index`, issues #583 and #584, found
+by Codex): the sequel's spell slots checked Shattered Lands' test switch as well as its own, so a stray 1 there gave
+a non-caster 19 slots; a creature number outside 0 to 511 is now no creature, as elsewhere. Both games share the
+second fix.
+
 **New: the rules, both games** (branch `claude/elf-weapon-bonus`, the user's ask): an elf is 1 better to hit with a
 bow, a long sword or a short sword (the sequel's Bloodletter too, a long sword; not a spell's weapon), as a
 halfling is with a sling; always on, for anyone of the race. DSCLOG's and DSCLOG2's `ELF_HIT` after the Fine Bow's;
 `+1 elf` in the dice log and in the THAC0 the Loader shows. Dark Sun Recompiled needs its helpers' rebuild.
 
-**New in both games**
+**New: the Loader and the helpers, both games** (the stack of pull requests #497 to #580, ending in branch
+`codex/eternal-light-coin`): **Day and night**, a switch on the Options tab, on by default. Open ground follows the
+game's clock; roofed rooms and caves take a dim warm light from 18:00 to 06:00; the leader's square sets the light for
+the whole view (`nighttint`). A torch in hand lights 20 pixels around its bearer, a Hooded Lantern 29 and the Eternal
+Light Coin at the neck 40, the lantern in a new square below the waist so the girdle stays free (`lightslot`); new
+items, sold or found. A held torch burns 60 game minutes and a finished rest relights the party's torches
+(`torchfuel`). Flames, hot coals, candles, fire elementals and 48 of the games' people light the map; a fallen foe's
+torch or lantern can be taken (`worldlights`, `npclights`).
 
-- The Day and night option follows the clock outdoors. Roofed rooms and caves take a warm tint from 18:00 to 06:00. The leader’s square sets the lighting for the view.
-- Each party member can light the map while walking or fighting. A torch in hand reaches 20 pixels, a hooded lantern 29, and the Eternal Light Coin at the neck casts cold blue-white light across 40. The new lantern square leaves the girdle free.
-- Torches burn for 60 game minutes while held with lighting on. A completed rest refills surviving party torches in hands and packs.
-- Flames, hot coals, candles, fire elementals and 48 individual NPCs cast local pools. NPC torches keep their fuel. A defeated hostile light bearer can drop a usable torch or lantern.
-
-**Dev**
-
-- Moved the dust renderer and its row buffer into both helpers’ tails, along with the Shattered Lands dust tables and Ravager’s item-charge formatter. The final helpers retain 2,000 and 2,496 bytes beyond their reserved segment margins respectively.
+**Dev: DSCLOG, DSCLOG2** (same stack): the dust drawing and its row buffer, Shattered Lands' dust tables and the
+sequel's item-charge text moved into the helpers' tails, leaving 2,000 and 2,496 bytes past their reserved margins.
 
 **Fixed: the game** (branch `claude/kreen-bodies-arena`, the user's find): a dead thri-kreen's body (the mod's own
 picture, since 2.20.1) is cleared when the party leaves an area, as the game clears every other body; the arena's
@@ -130,6 +157,11 @@ Shadowseeker's power is never written past the game's 192 active effects (both g
 `game.EFFECTS_MAX`, checked against each executable); with the table full, Ar'Anda keeps the Longsword +1 until a
 later load has room.
 
+**Fixed: the Loader, both games** (branch `claude/codex-loader-bugs`, issues #565 to #568, found by Codex): a new
+area's monsters are named afresh, so a kill no longer takes the last area's name for its slot (#565); a sequel
+defiler can drop the six new wizard spells' scrolls (#566); the sequel's party card ranks weapon specs by kind (#567);
+a human's thief or ranger class, asleep after a change of class, no longer hides or picks pockets until it wakes (#568).
+
 **Fixed: the Loader** (branch `claude/dice-log-tari-kill`, issue #558, found by Codex): a Tari's 1 on the special
 effect's d10 says its d2 decides, not "it works" before the d2's "no disease"; a kill waiting for its HP line is
 still said when the area changes before it comes. Both games for the kill.
@@ -137,6 +169,9 @@ still said when the area changes before it comes. Both games for the kill.
 **Fixed: the Loader** (branch `claude/delayed-kill-xp`, issue #562, found by Codex): that kill's XP in the dice
 log's XP line is the monster's own, read as it falls, not the XP of the next area's monster given its sheet. Both
 games.
+
+**Dev** (#563, #589, #595): a report on where figures appear at the edge of Recompiled's wide view
+(`reports/2026-12-widescreen-pop-in.md`); the playtest notes on the tools in Recompiled's wide view and its Look box.
 
 ## Pull request #560 ([merged 2026-12-02](https://github.com/daaki85/darksun-obsidian-edition/pull/560))
 

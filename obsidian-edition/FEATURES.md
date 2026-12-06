@@ -254,7 +254,7 @@ with them.
 
 Most put right a rule the game gets wrong ([below](#rules-the-game-got-wrong)). The rest are the
 mod's own choices: helms' AC, attacks of opportunity, resting, the XP level cap, hit dice, creation scores, half-giants'
-weapons, creature size, weapon traits (cahulaks, the gythka, stinkpots, polearm reach), rings and cloaks of
+weapons, elves' weapons, creature size, weapon traits (cahulaks, the gythka, stinkpots, polearm reach), rings and cloaks of
 protection, and ages.
 
 ### Rules the game got wrong
@@ -445,6 +445,16 @@ light weapon in the other*. Rules: [races](PLAYER-GUIDE.md#races). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#half-giants-two-handed-weapons).
 
 **In Wake of the Ravager:** yes, with the same switch.
+
+#### Elves' weapons
+
+An elf is 1 better to hit with a bow, a long sword or a short sword, as AD&D gives the race. The dice log
+shows it as `+1 elf`. A halfling's +1 with a sling or a staff sling is the game's own rule, mended: [the
+game's bugs](GAME-BUGS.md#sides-and-blows).
+
+**Always on** (no switch). Rules: [races](PLAYER-GUIDE.md#races).
+
+**In Wake of the Ravager:** yes (Bloodletter counts as a long sword).
 
 #### Weapon traits
 
@@ -1142,10 +1152,11 @@ Uhubito’s office in Tyr, for example, the street visible through the doorway s
 room’s tint. Step outside and the whole view takes the street’s tint. Fires and other
 animated colours keep their glow.
 
-In both games a torch in hand lights 20 pixels around its carrier. A hooded lantern lights 29 pixels and hangs at the hip, leaving the girdle free for a belt. The Eternal Light Coin at the neck casts blue-white light out to 40 pixels. If a character wears several lights, the one with the widest reach lights the map. Lights follow the character who wears them. A torch burns for an hour of game time
-while held with **Day and night** on. The lantern and coin last indefinitely.
-
-The lantern square below the waist stays visible with **Day and night** off. Changing the switch leaves equipped items in place. In older saves a lantern worn on the girdle still gives light when lighting is on.
+In both games each party member can carry a light: a torch in hand lights 20 pixels around its carrier, a
+hooded lantern in its own square below the waist 29, and the Eternal Light Coin at the neck 40, in blue-white. The
+widest a character wears lights the map, and it moves with them. A held torch burns for an hour of game time with
+**Day and night** on, and a completed rest refills it; the lantern and the coin never run out. Where to find them,
+their fuel and the lantern square: [carried lights](ITEMS.md#carried-lights).
 
 The hour changes some rules too (with **Day and night** on, both games, whatever the other rules):
 
@@ -1153,8 +1164,8 @@ The hour changes some rules too (with **Day and night** on, both games, whatever
 - **Shots in the dark**: at night under the open sky, a missile is 2 worse to hit unless its shooter sees in the
   dark. By the Dark Sun rules only dwarves, elves and half-elves have infravision; humans, half-giants, halflings,
   muls and thri-kreen don't.
-- **Fire clerics draw on the sun**: by day under the open sky (or in the roofless slave pens), a Cleric (fire)
-  casts priest spells a level higher, for their duration and damage.
+- **Fire clerics draw on the sun**: by day under the open sky (in Shattered Lands also in the roofless slave pens,
+  the Gemfields and the serfs' field), a Cleric (fire) casts priest spells a level higher, for their duration and damage.
 - **Hiding**: a thief's hiding is halved only by day under the sky; a lit light halves it at night, and drowsy
   people at night are easier to rob and to slip past ([hiding in shadows](#hiding-in-shadows-to-backstab)).
 
@@ -1166,9 +1177,13 @@ Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 13+ (40%), hits AC 1, targ
 Seneca turns Zombie: d20 = 9, needs 13+ (priest level 3 vs 3 HD, 1 more at night, AD&D's table) -> not turned: can't try again on it this fight
 ```
 
-A completed rest at the fire refills every surviving torch the party carries, including pack torches. An encounter that interrupts rest leaves their fuel where it was.
+Burning wall torches, candles, braziers, glowing coals and fire elementals light their surroundings. An empty bracket or a cold fire ring stays dark. Individual guards, miners and other local people carry drawn torches or lanterns indoors and at night. A hostile bearer the party defeats can leave a usable light in the loot. A guard’s torch follows the guard and has an hour of fuel when recovered.
 
-Burning wall torches, candles, braziers, glowing coals and fire elementals light their surroundings. An empty bracket or a cold fire ring stays dark. Individual guards, miners and other local people carry drawn torches or lanterns indoors and at night. A hostile bearer the party defeats can leave a usable light in the loot. A guard’s torch follows the guard and has an hour of fuel when recovered. [NPC locations and loot](https://github.com/daaki85/darksun-obsidian-edition/blob/codex/world-light-trial/reports/light-sources/npcs/README.md)
+**Switch:** *Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires
+light the map* (in the **In the game** section, on by default; it takes effect at once, but a thief's hiding by day goes by it from the next start).
+
+**In Wake of the Ravager:** yes: the tint, the carried and world lights and the night's rules (the sequel has no
+roofless map open to the sun, as the slave pens are).
 
 ## Picture and music
 
@@ -1879,22 +1894,14 @@ How it works:
 Both games' manuals say that when a character is attacked psionically, "the game automatically
 activates whichever defense it deems appropriate". Now it does: against Psychic Crush, Ego Whip, Id
 Insinuation or Psionic Blast, a party member defends with the best defence mode it knows and has the
-PSP for, at the manual's power score, paying the mode's PSP for that attack.
+PSP for, at the manual's power score, paying the mode's PSP for that attack. Intellect Fortress
+guards the members a square from its owner too, and everyone keeps Mind Blank's WIS − 7, free. *(The
+game used a defence mode only once it had been used from the USE screen, and then at 1 plus half its
+PSP, whatever the character's WIS: Mind Blank and Thought Shield never helped, and the others only at
+WIS 10 or less.)*
 
-| Defence | Score | PSP | Guards |
-|---|---|---|---|
-| Tower of Iron Will | WIS − 2 | 6 | its owner |
-| Mental Barrier | WIS − 2 | 3 | its owner |
-| Intellect Fortress | WIS − 3 | 4 | its owner, and the party members a square from it (its owner pays) |
-| Thought Shield | WIS − 3 | 1 | its owner |
-| Mind Blank | WIS − 7 | none | everyone, always on (a monster its level if that's better) |
-
-A power picked again at a level up scores 1 more each time. On a tie the cheaper mode is used; one
-that does no better than WIS − 7 isn't used at all. Monsters defend as the game has them. The dice
-log names the defence and who paid (`Dag's psionic defence (Intellect Fortress from Kael, 4 PSP):
-d15 = ...`). *(The game used a defence mode only once it had been used from the USE screen, and
-then at 1 plus half its PSP, whatever the character's WIS: Mind Blank and Thought Shield never helped,
-and the others only at WIS 10 or less.)* Rules: [psionics](PLAYER-GUIDE.md#psionics). How it works:
+**Always on** (no switch). Rules, with each mode's score and cost: [psionics](PLAYER-GUIDE.md#psionics).
+How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#psionic-defence-modes).
 
 **In Wake of the Ravager:** yes, the same ([how](RAVAGER.md#the-mod-in-the-sequel)).
