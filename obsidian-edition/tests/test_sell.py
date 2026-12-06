@@ -126,14 +126,14 @@ class SellTests(unittest.TestCase):
         self.assertEqual(sell.offer(self.gd, 7), (sell.NOTHING, sell.NOTHING_TEXT))  # (no such member)
 
     def test_write_offer(self):
-        """The words NUL-ended and cut to the box's 40 bytes, then the kind, then SB_OFFER, the word the
+        """The words NUL-ended and cut to the box's 24 bytes, then the kind, then SB_OFFER, the word the
         helper waits on, last."""
         box, order = 0x9100, []
         real = self.gd.guest.write
         self.gd.guest.write = lambda at, data: (order.append(at - box), real(at, data))
         sell.write_offer(self.gd, box, 5, sell.OFFER, "x" * 60)
         self.assertEqual(order, [sell.SB_TEXT, sell.SB_KIND, sell.SB_OFFER])
-        self.assertEqual(bytes(self.m[box + sell.SB_TEXT:box + sell.SB_TEXT + sell.SB_TEXT_LEN]), b"x" * 39 + b"\0")
+        self.assertEqual(bytes(self.m[box + sell.SB_TEXT:box + sell.SB_TEXT + sell.SB_TEXT_LEN]), b"x" * (sell.SB_TEXT_LEN - 1) + b"\0")
         self.assertEqual(struct.unpack_from("<HH", self.m, box), (5, sell.OFFER))
 
     def test_the_dice_logs_passes(self):

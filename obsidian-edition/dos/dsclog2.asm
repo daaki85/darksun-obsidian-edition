@@ -26933,7 +26933,7 @@ sb_offer    dw 0                        ; +0 the Loader's: the SELL_SEQ its offe
 sb_kind     dw 0                        ; +2 ... 1 an offer (SB_TEXT the box's question), 0 nothing to sell
 sb_take     dw 0                        ; +4 DSCLOG2's: the SELL_SEQ whose offer was taken (TAKE IT)
 sb_done     dw 0                        ; +6 the Loader's: the SELL_SEQ it has sold for
-sb_text     times 40 db 0               ; +8 the Loader's: the offer's words, NUL-ended (40 bytes)
+sb_text     times 24 db 0               ; +8 the Loader's: the offer's words, NUL-ended (24 bytes)
 sb_far      dd 0
 sb_load     dw 0
 section tail

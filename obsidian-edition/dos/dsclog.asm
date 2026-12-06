@@ -28250,7 +28250,7 @@ sb_offer   dw 0                         ; +0 the Loader's: the SELL_SEQ its offe
 sb_kind    dw 0                         ; +2 ... 1 an offer (SB_TEXT the box's question), 0 nothing to sell
 sb_take    dw 0                         ; +4 DSCLOG's: the SELL_SEQ whose offer was taken (TAKE IT)
 sb_done    dw 0                         ; +6 the Loader's: the SELL_SEQ it has sold for
-sb_text    times 40 db 0                ; +8 the Loader's: the offer's words, NUL-ended (40 bytes)
+sb_text    times 24 db 0                ; +8 the Loader's: the offer's words, NUL-ended (24 bytes)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
            db 'LIGHT'
 night_mark db 'NIGHT'                   ; (the Loader writes NIGHT_ON and NIGHT_TAB only behind this mark: a
@@ -29588,7 +29588,7 @@ sell_key_far:                   ; (SELL_KEY, through TAIL_GO)
 ; (the game's message box, as I COULDN'T SELL THAT, is gone at once in Shattered Lands). TAKE IT: SB_TAKE the S, the Loader sells (sell.py) and says so
 ; (SB_DONE, at most SELL_DONE_WAIT ticks), and the shop's screen drawn again as the game's after a sale
 ; (83DAEh on: the backpack's cells, the money, SOLD!, then put on screen), the gear gone from the backpack.
-; Registers but AX, CX, DX, ES, and the flags kept.
+; Registers but AX, BX, CX, DX, ES, and the flags kept.
 SELL_WAIT      equ 9            ; (ticks for the Loader's offer: PICK_WAIT's)
 SELL_DONE_WAIT equ 36           ; (... and for its sale, the game held while it writes: two seconds)
 SB_TAKE_IT     equ 0x2F2C       ; (the game's DS: "TAKE IT", "LEAVE IT")
@@ -29602,32 +29602,19 @@ SB_REDRAW_SEG  equ 0x1587       ; (DSUN.EXE, selector 88h: what was drawn put on
 SB_REDRAW      equ 0x2C8D
 sell_ask_far:
         push gs
+        push si
         sti
         mov dx, [gs:sell_seq]
         mov [gs:sell_asked], dx
-        xor ax, ax
-        mov es, ax
-        mov cx, [es:0x46C]
-.offer: cmp [cs:sb_offer], dx
-        je .got
-        mov ax, [es:0x46C]
-        sub ax, cx
-        cmp ax, SELL_WAIT
-        jb .offer
-        jmp .out                        ; (no Loader: nothing)
-.got:   mov ax, ds
-        add ax, DK_STUB
-        mov [cs:sb_far + 2], ax
+        mov bx, sb_offer
+        mov si, SELL_WAIT
+        call .wait
+        jne .out                        ; (no Loader: nothing)
         cmp word [cs:sb_kind], 0
-        jne .ask
-        mov ax, ds                      ; (nothing: the Loader's words where SOLD! goes)
-        add ax, SB_INV_STUB - DGROUP_SEG
-        mov [cs:sb_far + 2], ax
-        mov word [cs:sb_far], SB_SAY
-        push cs
-        push word sb_text
-        jmp .say
-.ask:   mov word [cs:sb_far], DK_MENU
+        je .none
+        mov ax, DK_STUB
+        mov bx, DK_MENU
+        call .far
         push dword 0
         push ds
         push word SB_LEAVE_IT
@@ -29636,46 +29623,60 @@ sell_ask_far:
         push word 1
         push cs
         push word sb_text
-        push word DK_Y
-        push word DK_X
+        push dword (DK_Y << 16) | DK_X
         call far [cs:sb_far]
         add sp, 22
-        cmp ax, 1
-        jne .out
-        mov dx, [cs:sb_offer]
+        dec ax
+        jnz .out                        ; (LEAVE IT)
+        mov dx, [gs:sell_asked]
         mov [cs:sb_take], dx
+        mov bx, sb_done
+        mov si, SELL_DONE_WAIT
+        call .wait
+        mov ax, SB_INV_STUB - DGROUP_SEG ; (as the game's shop after a sale: the cells, the money, SOLD!)
+        mov bx, SB_CELLS
+        call .far
+        push word [gs:sell_member]
+        call far [cs:sb_far]
+        pop ax
+        mov word [cs:sb_far], SB_MONEY
+        call far [cs:sb_far]
+        push ds
+        push word SB_SOLD
+        jmp .say
+.none:  push cs                         ; (nothing: the Loader's words where SOLD! goes)
+        push word sb_text
+.say:   mov ax, SB_INV_STUB - DGROUP_SEG
+        mov bx, SB_SAY
+        call .far
+        call far [cs:sb_far]
+        add sp, 4
+        mov ax, SB_REDRAW_SEG - DGROUP_SEG
+        mov bx, SB_REDRAW
+        call .far
+        push word 1
+        call far [cs:sb_far]
+        pop ax
+.out:   pop si
+        pop gs
+        retf
+.wait:                                  ; ([CS:BX] DX, waited for at most SI ticks: ZF set if it came)
         xor ax, ax
         mov es, ax
         mov cx, [es:0x46C]
-.sold:  cmp [cs:sb_done], dx
-        je .drawn
+.tick:  cmp [cs:bx], dx
+        je .came
         mov ax, [es:0x46C]
         sub ax, cx
-        cmp ax, SELL_DONE_WAIT
-        jb .sold
-.drawn: mov ax, ds                      ; (as the game's shop after a sale: the cells, the money, SOLD!)
-        add ax, SB_INV_STUB - DGROUP_SEG
+        cmp ax, si
+        jbe .tick
+.came:  ret
+.far:                                   ; (SB_FAR the game's AX (a segment less DS's) : BX)
+        mov [cs:sb_far], bx
+        mov bx, ds
+        add ax, bx
         mov [cs:sb_far + 2], ax
-        mov word [cs:sb_far], SB_CELLS
-        push word [gs:sell_member]
-        call far [cs:sb_far]
-        add sp, 2
-        mov word [cs:sb_far], SB_MONEY
-        call far [cs:sb_far]
-        mov word [cs:sb_far], SB_SAY
-        push ds
-        push word SB_SOLD
-.say:   call far [cs:sb_far]
-        add sp, 4
-        mov ax, ds
-        add ax, SB_REDRAW_SEG - DGROUP_SEG
-        mov [cs:sb_far + 2], ax
-        mov word [cs:sb_far], SB_REDRAW
-        push word 1
-        call far [cs:sb_far]
-        add sp, 2
-.out:   pop gs
-        retf
+        ret
 sb_far dd 0
 label_put_far:                    ; (LABEL_PUT, through TAIL_GO)
         push bp

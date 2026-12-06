@@ -36,3 +36,15 @@ Redraw found by trial: 1587h:2C8Dh (1) alone left the old backpack and money; 42
 
 The cooked vulture (object 0A4Ch, item type 60) has no weapon, armour or shield flag and no worn place, so
 `sell.plain_gear` never counts it: S won't sell it.
+
+## The memory on Dark Sun Recompiled, and the shorter SELL_ASK
+
+Recompiled's Curse check (`tests/curse_memory.py`) had 16 B to spare with the SL helper before this change. The
+first SELL_ASK grew DSCLOG by 320 B, and Recompiled's `build_image.py` then puts 20 more paragraphs of overlays below
+the video memory (top of DOS 9816h -> 9802h): the Curse would fail. So SELL_ASK was made shorter (its waits and far
+pointers in two small routines, the box's words 24 bytes: DSCLOG 48 B smaller than the first version), and Recompiled's
+`UMB_WANT_SL` (680h) was found 1Ch paragraphs above what DSCLOG asks there (pool 2EFh + see-through 375h; the runtime's
+upper memory is a bump allocator, no headers): at 66Ch the top of DOS is 9819h, 3 paragraphs ABOVE before this change.
+
+Played again with the shorter DSCLOG (md5 704aeb3a) in Kalzith's shop: LEAVE IT, the offer, TAKE IT (85 -> 180, SOLD!,
+the backpack redrawn), NOTHING TO SELL, Escape to the talk ([shots](img/2026-12-06-sell-sl-compact.png)).
