@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader** (branch `claude/audit-2026-12-06`, the code audit of 2026-12-06): Wake of the Ravager's night
+tint, ghosts and Dresser are made again when the game restarts in the same Loader window, as Shattered Lands' are (the
+tint had kept the old helper's address). A fire priest's sun line no longer stops the rest of the cast's lines. The
+sequel's read languages on the Effects page can't raise an error under the stats lock. The freeze report is written by
+one routine (`freeze.loader_report`) from the window and the headless Loader alike. The sequel's own spell slips
+(#613) are in GAME-BUGS' sequel table.
+
 **Changed: both games** (branch `claude/shop-s-sell-offer`, Daaki's ask, 2026-12-06): **S** on a shop's screen no
 longer shuts the shop. It shows the game's own sell box with the total for the member's plain gear (`I'll give you
 95$`, TAKE IT, LEAVE IT); TAKE IT sells and the screen shows SOLD!, the money and the backpack anew; with nothing to
