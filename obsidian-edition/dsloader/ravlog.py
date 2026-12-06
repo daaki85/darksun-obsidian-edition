@@ -1694,16 +1694,22 @@ class RavDiceLog(dicelog.DiceLog):
 
     def _set_stealth(self, hidden: bool, member: int = 0) -> None:
         """SL's: DSCLOG2's STEALTH (its header's +204) made writable and set, this party member's next
-        attack one from behind (MISSILE_REAR); hidden, with the hiding's sound (SOUND_REQ, +1822: DSCLOG2's
-        SOUND_TICK plays it from the map's main loop, as DSCLOG); not the figure drawn see-through (SL's
-        shadows: not in DSCLOG2 yet)."""
+        attack one from behind (MISSILE_REAR), the member drawn see-through while it is set (DSCLOG2's
+        GHOST_WANTED); hidden, with the hiding's sound (SOUND_REQ, +1822: DSCLOG2's SOUND_TICK plays it from
+        the map's main loop, as DSCLOG). A change has the view drawn again (VIEW_REDRAW), as SL's
+        shadows.redraw: else a thief out of hiding stayed see-through until someone took a step."""
         if self.tsr_hdr is None:
             return
         word, sound = (self.tsr_hdr + stealth.TSR_STEALTH, 2), (self.tsr_hdr + dicelog.TSR_SOUND_REQ, 2)
-        self.guest.allow([word, sound])
-        self.guest.write(word[0], struct.pack("<H", 1 << member if hidden else 0))
+        redraw = (self.tsr_hdr + FK_VIEW_REDRAW, 2)
+        self.guest.allow([word, sound, redraw])
+        was = self.guest.read(word[0], 2)
+        now = struct.pack("<H", 1 << member if hidden else 0)
+        self.guest.write(word[0], now)
         if hidden:
             self.guest.write(sound[0], struct.pack("<H", sounds.HIDE_SOUND))
+        if now != was:
+            self.guest.write(redraw[0], struct.pack("<H", 1))
 
     def _slots_table(self) -> Optional[int]:
         """Where DSCLOG2's SLOTS_TEXT is (its header's +148, in the tail), made writable; None without the

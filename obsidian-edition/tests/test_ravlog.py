@@ -1122,20 +1122,27 @@ class StealthPortTests(unittest.TestCase):
 
     def test_hidden_word_written(self):
         """_set_stealth writes DSCLOG2's STEALTH and, hidden, the hiding's sound (SOUND_REQ, by SL's number:
-        DSCLOG2's PLAY_SOUND turns it into the sequel's); no see-through figure (not in DSCLOG2)."""
+        DSCLOG2's PLAY_SOUND turns it into the sequel's); on a change it asks for the view drawn again
+        (VIEW_REDRAW), so the see-through figure turns solid at once; no change, no redraw."""
         from dsloader import sounds, stealth
         g = FakeGuest()
         log = ravlog.RavDiceLog(g)
         log.tsr_hdr = 0xC91D0
+        redraw = log.tsr_hdr + ravlog.FK_VIEW_REDRAW
         struct.pack_into("<H", g.mem, log.tsr_hdr + dicelog.TSR_SOUND_REQ, 0xFFFF)
         log._set_stealth(True, 2)
         self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + stealth.TSR_STEALTH)[0], 4)
         self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + dicelog.TSR_SOUND_REQ)[0], sounds.HIDE_SOUND)
-        self.assertEqual(g.writes, 2)
+        self.assertEqual(struct.unpack_from("<H", g.mem, redraw)[0], 1)
+        self.assertEqual(g.writes, 3)
+        struct.pack_into("<H", g.mem, redraw, 0)  # (the helper drew it)
+        log._set_stealth(True, 2)
+        self.assertEqual(struct.unpack_from("<H", g.mem, redraw)[0], 0)
         struct.pack_into("<H", g.mem, log.tsr_hdr + dicelog.TSR_SOUND_REQ, 0xFFFF)  # (played)
         log._set_stealth(False)
         self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + stealth.TSR_STEALTH)[0], 0)
         self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + dicelog.TSR_SOUND_REQ)[0], 0xFFFF)
+        self.assertEqual(struct.unpack_from("<H", g.mem, redraw)[0], 1)
 
     def test_turn_lines_with_the_rule(self):
         log = ravlog.RavDiceLog(FakeGuest())
