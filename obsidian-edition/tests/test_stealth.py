@@ -172,6 +172,19 @@ class StealthTests(unittest.TestCase):
         finally:
             stealth.CLOCK = True
 
+    def test_switch_reaches_the_clock_at_once(self):
+        """Day and night switched on the Options tab (the viewer sets the log's night_tint) reaches the
+        hiding rule's clock at once, not from the next start."""
+        from dsloader import dicelog
+        log = object.__new__(dicelog.DiceLog)
+        try:
+            log.night_tint = False
+            self.assertFalse(stealth.CLOCK)
+            log.night_tint = True
+            self.assertTrue(stealth.CLOCK)
+        finally:
+            stealth.CLOCK = True
+
     def test_pens_open_to_the_sun(self):
         """The roofless slave pens (SUN_ONLY): halved by day, whole at night; still under a roof to the
         outdoor kits and rangers (daylight)."""

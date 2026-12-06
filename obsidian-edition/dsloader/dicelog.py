@@ -1149,8 +1149,7 @@ class DiceLog:
         self.ring_mode = rings.mode(settings)
         self.hit_chance = settings.get("hit_chance", True) is not False
         self.show_squares = settings.get("squares", True) is not False
-        self.night_tint = settings.get("night_tint", True) is not False
-        stealth.CLOCK = self.night_tint  # (hiding halved by day only, with Day and night on: stealth.sunlit)
+        self.night_tint = settings.get("night_tint", True) is not False  # (stealth.CLOCK with it)
         self.squares_shown = settings.get("squares_shown", SQUARES_SHOWN) is True
         self.move_back = settings.get("move_back", True) is not False
         self.quicksave.keys = settings.get("quick_save", True) is not False
@@ -1469,6 +1468,17 @@ class DiceLog:
             else:
                 out.append(entry)
         return out
+
+    @property
+    def night_tint(self) -> bool:
+        """The Options tab's Day and night: the map's colours following the hour, and the hour's rules."""
+        return self._night_tint
+
+    @night_tint.setter
+    def night_tint(self, on: bool) -> None:
+        # (the hiding rule's clock goes with it at once, not from the next start: stealth.sunlit)
+        self._night_tint = on
+        stealth.CLOCK = on
 
     @property
     def attached(self) -> bool:

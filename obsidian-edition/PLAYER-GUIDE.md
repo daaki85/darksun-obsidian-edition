@@ -196,6 +196,11 @@ is their armour.
 | Mul | +2 | | +1 | −1 | | −2 | |
 | Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5; moves 15 (others 12); four claws and a bite a round, the bite paralysing from 5th level (below) |
 
+*In Wake of the Ravager:* the same. The sequel's table of score adjustments is Shattered Lands' byte for
+byte, and the rules in the notes hold there too: an elf's +1 (the sequel's Bloodletter counts as a long sword), a
+half-giant's two-handed weapon in one hand and its size, a halfling's sling, a human's dual class, a thri-kreen's
+edged claws and bite and its chatkcha; poison saves, hit dice, AC and moves are the game's own in both.
+
 **A half-giant** is large: weapons roll their larger dice against it, Hold and Charm Person fail on
 it, and cahulaks can't tangle it ([size](#size)).
 

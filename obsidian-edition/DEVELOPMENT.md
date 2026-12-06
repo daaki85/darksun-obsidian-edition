@@ -509,12 +509,12 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | Module | What it does | Section |
 |---|---|---|
 | `daynight.py` | the day and the night's rules: undead at night, shots in the dark, fire clerics in the sun | [RULES: day and night rules](DEVELOPMENT-RULES.md#day-and-night-rules) |
-| `nighttint.py` | day and night on the map: the map's colours for the hour (DSCLOG's `NIGHT_PASS`) | [RULES: day and night rules](DEVELOPMENT-RULES.md#day-and-night-rules) |
-| `lightslot.py` | the inventory's light square and the worn places that light a carrier | [FEATURES: day and night](FEATURES.md#day-and-night) (no contributor section yet) |
-| `torchfuel.py` | a torch's minutes left, kept in the item's charges byte | [FEATURES: day and night](FEATURES.md#day-and-night) |
-| `lightart.py` | the carried lights' pictures (both games use Shattered Lands' drawings) | [FEATURES: day and night](FEATURES.md#day-and-night) |
-| `worldlights.py` | the light of things on the map, by the picture the game is drawing | [FEATURES: day and night](FEATURES.md#day-and-night) |
-| `npclights.py` | the people who carry a light, by the region's placement number and stock object | [FEATURES: day and night](FEATURES.md#day-and-night) |
+| `nighttint.py` | day and night on the map: the map's colours for the hour (DSCLOG's `NIGHT_PASS`) | [CONTENT: day and night, and lights](DEVELOPMENT-CONTENT.md#day-and-night-and-lights) |
+| `lightslot.py` | the inventory's light square and the worn places that light a carrier | [CONTENT: day and night, and lights](DEVELOPMENT-CONTENT.md#day-and-night-and-lights) |
+| `torchfuel.py` | a torch's minutes left, kept in the item's charges byte | [CONTENT: day and night, and lights](DEVELOPMENT-CONTENT.md#day-and-night-and-lights) |
+| `lightart.py` | the carried lights' pictures (both games use Shattered Lands' drawings) | [CONTENT: day and night, and lights](DEVELOPMENT-CONTENT.md#day-and-night-and-lights) |
+| `worldlights.py` | the light of things on the map, by the picture the game is drawing | [CONTENT: day and night, and lights](DEVELOPMENT-CONTENT.md#day-and-night-and-lights) |
+| `npclights.py` | the people who carry a light, by the region's placement number and stock object | [CONTENT: day and night, and lights](DEVELOPMENT-CONTENT.md#day-and-night-and-lights) |
 | `dataitems.py` | the new items written into the game's objects (SEGOBJEX) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `npcitems.py` | the Loader's items on people in the slave pens | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
