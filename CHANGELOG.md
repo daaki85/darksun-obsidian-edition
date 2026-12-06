@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the game, Shattered Lands** (branch `claude/arena-prisoner-name-loop`, Daaki's find, 2026-12-06): the
+arena's tied-up prisoner, asked "who are you?", took the party's name and only mumbled again at random (that question
+too), and the name stayed in his menu, so the talk went round in circles. A script repair (`scriptfixes`, script 5 at
+701h) takes the name's flag off and gives his own plea for water. The game's bug: the GOG release's script has it.
+
 **Fixed: the game, both games** (branch `claude/main-hand-first`, Daaki's ask): with a weapon in each hand the
 main hand (the right) swings first, so a hidden thief's backstab is the main hand's. The game swung them in the order
 the items were got: Ar'Anda's Obsidian Dagger, in her left hand, before Shadowseeker, her backstab the dagger's. The

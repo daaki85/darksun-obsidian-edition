@@ -826,6 +826,11 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   The window comes only when the description is more than the box's one sentence (a plain Guard has none; magic
   resistance goes in the first sentence): for a test, `foeset.py N race=9` makes a foe's sheet undead (two more
   sentences; memory only, never save after) (logs/2026-11-29-helper-memory-pass.md).
+- **A red eye on someone** can be NO LINE OF SIGHT (the dice log says which), not bare floor: the arena's
+  tied-up prisoner seen across the bone fence from the gate side. Walk round first; from `arena-celgor-user` a
+  walk click there starts the first bout. His Look box's talk button: the box's left + 12, his figure's y + 24
+  (logs/2026-12-06-arena-prisoner-name.md). Script tests that loop on menu lines: pass `xdotool key` a digit
+  only, never text parsed from the dice log (letters are the game's keys: U opens USE).
 - **The Trustee's pocket** (his talk's "(PICK THE TRUSTEE'S POCKETS)"): offered only if the one
   talking is a thief, within 4 squares of him as the talk opens, and the key isn't stolen (flag 55;
   script 146 at 884h-8ABh): a talk opened from the Look box across a room has no such line. "You
