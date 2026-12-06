@@ -1691,13 +1691,20 @@ class RavDiceLog(dicelog.DiceLog):
 
     def _set_stealth(self, hidden: bool, member: int = 0) -> None:
         """SL's: DSCLOG2's STEALTH (its header's +204) made writable and set, this party member's next
-        attack one from behind (MISSILE_REAR); not the hiding's sound nor the figure drawn see-through
-        (SL's SOUND_REQ and shadows: not in DSCLOG2 yet)."""
+        attack one from behind (MISSILE_REAR), the member drawn see-through while it is set (DSCLOG2's
+        GHOST_WANTED); not the hiding's sound (SL's SOUND_REQ). A change has the view drawn again
+        (VIEW_REDRAW), as SL's shadows.redraw: else a thief out of hiding stayed see-through until
+        someone took a step."""
         if self.tsr_hdr is None:
             return
         word = (self.tsr_hdr + stealth.TSR_STEALTH, 2)
-        self.guest.allow([word])
-        self.guest.write(word[0], struct.pack("<H", 1 << member if hidden else 0))
+        redraw = (self.tsr_hdr + FK_VIEW_REDRAW, 2)
+        self.guest.allow([word, redraw])
+        was = self.guest.read(word[0], 2)
+        now = struct.pack("<H", 1 << member if hidden else 0)
+        self.guest.write(word[0], now)
+        if now != was:
+            self.guest.write(redraw[0], struct.pack("<H", 1))
 
     def _slots_table(self) -> Optional[int]:
         """Where DSCLOG2's SLOTS_TEXT is (its header's +148, in the tail), made writable; None without the

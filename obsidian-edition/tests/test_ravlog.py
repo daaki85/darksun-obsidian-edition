@@ -1121,16 +1121,23 @@ class StealthPortTests(unittest.TestCase):
         self.assertEqual(stealth.square(ravlog.RavGameData(g, self.DS), 2), (0x12, 0x45))
 
     def test_hidden_word_written(self):
-        """_set_stealth writes DSCLOG2's STEALTH alone (no sound, no see-through figure: not in DSCLOG2)."""
+        """_set_stealth writes DSCLOG2's STEALTH (no sound), and on a change asks for the view drawn
+        again (VIEW_REDRAW), so the see-through figure turns solid at once; no change, no redraw."""
         from dsloader import stealth
         g = FakeGuest()
         log = ravlog.RavDiceLog(g)
         log.tsr_hdr = 0xC91D0
+        redraw = log.tsr_hdr + ravlog.FK_VIEW_REDRAW
         log._set_stealth(True, 2)
         self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + stealth.TSR_STEALTH)[0], 4)
-        self.assertEqual(g.writes, 1)
+        self.assertEqual(struct.unpack_from("<H", g.mem, redraw)[0], 1)
+        self.assertEqual(g.writes, 2)
+        struct.pack_into("<H", g.mem, redraw, 0)  # (the helper drew it)
+        log._set_stealth(True, 2)
+        self.assertEqual(struct.unpack_from("<H", g.mem, redraw)[0], 0)
         log._set_stealth(False)
         self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + stealth.TSR_STEALTH)[0], 0)
+        self.assertEqual(struct.unpack_from("<H", g.mem, redraw)[0], 1)
 
     def test_turn_lines_with_the_rule(self):
         log = ravlog.RavDiceLog(FakeGuest())

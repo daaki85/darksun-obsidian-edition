@@ -3091,6 +3091,7 @@ class DiceLog:
 
     def turn_lines(self) -> List[str]:
         """'Gerakis's turn' whenever the turn passes during a fight."""
+        self._end_hiding_after_fight()
         if self._initiative or self._initiative_roll is not None:
             return []  # a round is starting: its order comes first
         turn = self.game.whose_turn()
@@ -3117,6 +3118,20 @@ class DiceLog:
             out += lines
             self._set_stealth(hidden, turn)
         return out
+
+    def _end_hiding_after_fight(self) -> None:
+        """A member still hidden when the fight ends comes out of hiding: the turn that would end it
+        never comes (the game's word for whose turn keeps the fight's last), so the thief stayed
+        see-through on the map, and its next attack, in any later fight, was from behind (Daaki,
+        2026-12-06). The STEALTH word is read first: the fight's test only while someone hides."""
+        if self.tsr_hdr is None:
+            return
+        try:
+            hiding = self.guest.read(self.tsr_hdr + stealth.TSR_STEALTH, 2)
+        except (struct.error, IndexError, ValueError):
+            return
+        if hiding not in (b"", b"\0\0") and not self._fighting():
+            self._set_stealth(False)
 
     def _first_able(self) -> Optional[int]:
         """The first in the round's order who can act (alive and up: one down is passed over)."""
