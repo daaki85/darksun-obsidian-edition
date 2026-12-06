@@ -12,7 +12,9 @@ music device, and the figure prototypes in the game.
   44100 Hz, about 176 KB a second, real time. Note the file's size before and after an action, then
   `python3.13 soundmatch.py $PT_AUDIO A B clip.wav...` gives the loudest sample and how well each
   clip matches (r about 1.0 for the one played; 0.04 for another). `playsound.py N` has DSCLOG play
-  sound N (its SOUND_REQ). The game plays nothing much on its own while the party stands about: a
+  sound N (its SOUND_REQ). In the sequel, `PT_AUDIO=FILE` before `ravstart.sh` or `ravload.sh` records it the same way and `ravsound.py N` has
+  DSCLOG2 play it (2026-12-06). The sequel's fight sounds mask the breath of a hide in the middle of a fight
+  (r 0.11 over the whole fight); a hide heard alone matched r 0.996. The game plays nothing much on its own while the party stands about: a
   recording of minutes was silence but for a second at the start. The game's own 53 and 96 recorded
   at peaks near 2,800.
 - **Comparing loudness** (logs/2026-11-09-sounds-louder.md): `playsound.py N` for each sound with 3 s

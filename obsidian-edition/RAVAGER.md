@@ -191,10 +191,11 @@ which bugs of its own are mended. Below is only what is different in the sequel.
 - **[Hiding in shadows](FEATURES.md#hiding-in-shadows-to-backstab)**: Tyr's streets, the forest, the Jann's
   desert, the Silt Sea islands and the clouds count as daylight. A cloak, boots and a belt help as in
   Shattered Lands, and two of the sequel's own items do more: its Boots (movement +6) add 20 to moving
-  silently, where other boots add 10, and its Gloves +3, held in a hand, add 10 to climbing walls.
+  silently, where other boots add 10, and its Gloves +3, held in a hand, add 10 to climbing walls. The soft
+  breath sounds as one hides, as in Shattered Lands.
 - **[Picking pockets](FEATURES.md#picking-pockets)**: a cleric/thief keeps Turn Undead alone on the USE
   screen (no purse beside it), a right click on the purse shows no description, and there are no weapons
-  worth XP to lift.
+  worth XP to lift. A pocket picked jingles as in Shattered Lands.
 - **[Two weapons](FEATURES.md#two-weapons)**: a ranger is let off the penalties only in light armour
   (leather, or armour of no material), as in Shattered Lands; the sequel by itself let a ranger off in any
   armour.
@@ -231,8 +232,8 @@ which bugs of its own are mended. Below is only what is different in the sequel.
 - **[Looting with T and Shift+T](FEATURES.md#looting-a-body-t-and-shiftt), [selling with
   S](FEATURES.md#selling-plain-gear-s) and [M, U and I](FEATURES.md#m-u-and-i-open-a-screen-close-it-again)**:
   a body's window opens with the eye (right-click twice). S sells the plain gear of the member on show and
-  shuts the shop back to the talk. M is the sequel's own overhead map, and its O does nothing on the map, as in Shattered Lands. No purse sound plays in the
-  sequel. Without the Loader, T and S are the game's keys and leave the window or the shop open.
+  shuts the shop back to the talk. M is the sequel's own overhead map, and its O does nothing on the map, as in Shattered Lands. The purse jingles as
+  in Shattered Lands. Without the Loader, T and S are the game's keys and leave the window or the shop open.
 - **[Squares in reach](FEATURES.md#squares-in-reach), [F10](FEATURES.md#f10-takes-a-whole-move-back) and
   [Alt](FEATURES.md#showing-what-can-be-used-alt)**: after the last step the sequel opens its own **END MOVE**
   menu (GUARD, WAIT, END TURN), and F10 does nothing while it is up: Escape closes it, and F10 then puts the
