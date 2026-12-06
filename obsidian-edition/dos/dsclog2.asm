@@ -841,7 +841,12 @@ ghost_draw:
 blast_hp   times 4 dw 0         ; +1814 the hit points Psionic Blast took from each party member this fight
                                 ;      (BLAST_LOSS), for the Loader to give back and clear as the fight
                                 ;      ends (psiblast.py); while one is owed, BLAST_KO knocks out
-        times 1830 - ($ - hdr) db 0 ; (DSCLOG's fields +1822 to +1829: none of them here yet, zero)
+sound_req  dw 0xFFFF            ; +1822 the Loader sets a sound to play from the map's main loop (SOUND_TICK: a
+                                ;      thief hidden, sounds.py's HIDE_SOUND; T's or S's coins, PICK_SOUND), by
+                                ;      Shattered Lands' numbers (PLAY_SOUND); FFFFh (none) again once played
+pick_sound dw 0xFFFF            ; +1824 ... and one to play as a picked pocket's PICK_TEXT is shown (PP_HAND: the
+                                ;      purse's, PICK_SOUND), set back as well (DSCLOG's +1822, +1824)
+        times 1830 - ($ - hdr) db 0 ; (DSCLOG's fields +1826 to +1829, its GHOST's: none here, zero)
 gear_due   db 0                 ; +1830 a new character just made (GEAR_DONE, at DONE): the Loader gives its
                                 ;      starting gear (startgear.py), then clears it (DSCLOG's GEAR_DUE)
 gear_given db 0                 ; +1831 ... bit N: party member N's items changed by it (DSCLOG's GEAR_GIVEN)
@@ -880,7 +885,9 @@ hit_answers  dw 0               ; +1880 the finder's answers made the chosen ene
 ring_draws   dw 0               ; +1882 rings drawn into the floor (RINGS, counted)
 sell_done    dw 0               ; +1884 the Loader's: SELL_SEQ as it last saw to it (sold, or nothing to
                                 ;      sell): SHOP_LOOP holds the shut shop's way back to its talk till then
-        times 1904 - ($ - hdr) db 0 ; (+1886 to +1903: none yet, zero. DSCLOG's quick save fields are at
+mod_sounds dw 0                 ; +1886 sounds the Loader asked for played (PLAY_SOUND: SOUND_REQ's, PICK_SOUND's;
+                                ;      counted, for a look in play)
+        times 1904 - ($ - hdr) db 0 ; (+1888 to +1903: none yet, zero. DSCLOG's quick save fields are at
                                 ;   +1878 to +1889 there, where this header has others: here they follow)
 qs_keys    dw 0xFFFF, 0xFFFF    ; +1904 the Loader's: the quick save key and the quick load key, as INT 16h
                                 ;      gives them (FFFFh: none), taken on the map (QS_KEY) ...
@@ -21898,6 +21905,8 @@ probe_scroll:
         call dust_tick                  ; (the walkers' dust: DUST)
         popf
         call pan_tick                   ; (the view to the enemy chosen with Tab: the Loader's PAN)
+        push word sound_tick            ; (the sound the Loader asked for: SOUND_TICK, the tail's)
+        call tail_call
         call save_tick                  ; (the Loader's quick save or quick load: QUICK SAVES)
         pop es
         popa
@@ -29423,6 +29432,10 @@ pp_hand:
 .ready: cmp word [cs:pick_taken], 0
         je .out
         add word [ss:bx + 34], HAND_DONE
+        mov ax, 0xFFFF                  ; (the purse's sound with the words, if the Loader gave one: PLAY_SOUND)
+        xchg ax, [cs:pick_sound]
+        push word play_sound
+        call tail_call
         cmp byte [cs:pick_text], 0
         je .out
         cmp byte [cs:showing], 0
@@ -29729,6 +29742,62 @@ arrows_ask:
 SOUND_SEG    equ 0x1C5F
 ARROWS_SOUND equ 0x6E
 sound_far dw 0x0A22, 0
+
+; ---- THE MOD'S SOUNDS: DSCLOG's SOUND_TICK and PLAY_SOUND (sounds.py), the tail's ----
+; The sequel's table of sounds (40C3:0D2Eh, 6 bytes each) has 241 (SOUNDS), all digital, sound N's descriptor
+; naming BVOC N of RESOURCE.GFF (the Loader's RESOURC2.GFF); 232-240 name BVOC chunks the game hasn't, and its
+; routine (3654:04FEh) reads past the table for 241 on ("Mel Fatal Error #31", 2026-12-06). So the mod's two, the
+; hiding's and the purse's, are BVOC chunks of their own there, the table's last two (RAV_MOD_SOUND on:
+; sounds.rav_chunks; 140 and 141 are the sequel's own sounds), and nothing is lent as DSCLOG must. The Loader
+; asks for them by Shattered Lands' numbers (MOD_SOUND on), as it does of DSCLOG, and PLAY_SOUND turns those
+; into the sequel's.
+section tail
+MOD_SOUND     equ 140           ; (sounds.HIDE_SOUND; PICK_SOUND the next)
+MOD_SOUNDS    equ 2
+RAV_MOD_SOUND equ 239           ; (sounds.RAV_HIDE_SOUND; RAV_PICK_SOUND the next, the table's last)
+SOUNDS        equ 241           ; (the sequel's table's entries: sounds.RAV_SOUNDS)
+; SOUND_TICK: from the map's main loop (PROBE_SCROLL, DS the game's), the sound the Loader asked for
+; (SOUND_REQ), once. All registers kept.
+sound_tick:
+        push gs
+        call seg_gs
+        cmp word [gs:sound_req], 0xFFFF
+        je .none
+        push ax
+        mov ax, 0xFFFF
+        xchg ax, [gs:sound_req]
+        call play_sound
+        pop ax
+.none:  pop gs
+        ret
+; PLAY_SOUND: sound AX by the game's routine (which does nothing with the sounds off): one of the game's
+; (0-240: SOUNDS), or one of the mod's by Shattered Lands' number (MOD_SOUND on: the sequel's RAV_MOD_SOUND on);
+; FFFFh, or any other, none. DS the game's; all registers kept.
+play_sound:
+        cmp ax, MOD_SOUND
+        jb .game
+        cmp ax, MOD_SOUND + MOD_SOUNDS
+        jae .ret
+        add ax, RAV_MOD_SOUND - MOD_SOUND
+.game:  cmp ax, SOUNDS
+        jae .ret
+        pushad
+        push es
+        push gs
+        call seg_gs
+        inc word [gs:mod_sounds]
+        mov bx, ds
+        sub bx, DGROUP_GAP - SOUND_SEG
+        mov [cs:ps_far + 2], bx
+        push ax
+        call far [cs:ps_far]
+        add sp, 2
+        pop gs
+        pop es
+        popad
+.ret:   ret
+ps_far dw 0x0A22, 0             ; (SOUND_FAR's, its segment set at each call)
+section image
 
 ; ARROW_KNOWS: CF set if the party member on show (USE_WHO, its sheet [TU_SHEET]) is a Spellarcher who
 ; knows ARROW_SPELLS' CXth touch spell (1-3: WC_ARROWS' CX - 1). DS the game's; all registers kept.

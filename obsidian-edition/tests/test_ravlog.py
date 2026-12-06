@@ -1121,16 +1121,21 @@ class StealthPortTests(unittest.TestCase):
         self.assertEqual(stealth.square(ravlog.RavGameData(g, self.DS), 2), (0x12, 0x45))
 
     def test_hidden_word_written(self):
-        """_set_stealth writes DSCLOG2's STEALTH alone (no sound, no see-through figure: not in DSCLOG2)."""
-        from dsloader import stealth
+        """_set_stealth writes DSCLOG2's STEALTH and, hidden, the hiding's sound (SOUND_REQ, by SL's number:
+        DSCLOG2's PLAY_SOUND turns it into the sequel's); no see-through figure (not in DSCLOG2)."""
+        from dsloader import sounds, stealth
         g = FakeGuest()
         log = ravlog.RavDiceLog(g)
         log.tsr_hdr = 0xC91D0
+        struct.pack_into("<H", g.mem, log.tsr_hdr + dicelog.TSR_SOUND_REQ, 0xFFFF)
         log._set_stealth(True, 2)
         self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + stealth.TSR_STEALTH)[0], 4)
-        self.assertEqual(g.writes, 1)
+        self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + dicelog.TSR_SOUND_REQ)[0], sounds.HIDE_SOUND)
+        self.assertEqual(g.writes, 2)
+        struct.pack_into("<H", g.mem, log.tsr_hdr + dicelog.TSR_SOUND_REQ, 0xFFFF)  # (played)
         log._set_stealth(False)
         self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + stealth.TSR_STEALTH)[0], 0)
+        self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + dicelog.TSR_SOUND_REQ)[0], 0xFFFF)
 
     def test_turn_lines_with_the_rule(self):
         log = ravlog.RavDiceLog(FakeGuest())
