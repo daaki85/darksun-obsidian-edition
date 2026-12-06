@@ -96,6 +96,8 @@ def slot_bytes(number: int, thing: int, m: Masks, ink: int, edge: int, up: int =
 
 
 class Labels:
+    ink_first = combatlog.FIRST  # (the first colour a label's inks may take: the sequel's combatlog.SEQUEL_FIRST)
+
     def __init__(self):
         self.on = True
         self.font = None
@@ -154,8 +156,8 @@ class Labels:
         at = slots_at(guest, tsr_hdr) + n * SIZE
         self._stale = self._stale or self._slots[n] is not None
         guest.write(at, b"\0")
-        data = slot_bytes(self._number, thing, masks(self.font, text), combatlog.nearest(dac, colour),
-                          combatlog.nearest(dac, EDGE), up)
+        data = slot_bytes(self._number, thing, masks(self.font, text), combatlog.nearest(dac, colour, self.ink_first),
+                          combatlog.nearest(dac, EDGE, self.ink_first), up)
         guest.write(at + 1, data[1:])
         guest.write(at, data[:1])
         self._slots[n] = (until, thing, text, priority)

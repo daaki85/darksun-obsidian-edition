@@ -225,6 +225,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   (the dice log counts: it switches the helper's `scroll_on` on at attach); a program started with
   no Loader, as its own headless tests run, keeps the view still. **A kit tool that stalls on the
   program and not in DOSBox is a program fault to report**, not a tool to work around.
+- **The wide talk box reads the dialogue line after the mod's helper** (recompiled #112): DSCLOG's text swap
+  (the arena ring's line) happens in the INT that takes the dialogue routine's prologue, so a wide-view hook on
+  a probed routine must come after that INT. `swapline.py MATCH TEXT` swaps any next line for a test, both
+  targets (logs/2026-12-06-ring-line-wide-talk.md).
 - **Doors at Kurzak's stop**: the look pointer on the doorway's drawing (square 95,27, above the
   door square) opens the mod's Look box "Door" (INFO only); the arrow, the look click and the sword
   on the door square do nothing and log nothing; the sword on Kurzak (object 29, then at square
