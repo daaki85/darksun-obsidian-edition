@@ -127,6 +127,19 @@ class ItemRows(unittest.TestCase):
             self.assertEqual(widesheet._worn_key(bytes(20), "Vulture"), "vulture")
         self.assertIn("Dinos", widesheet.BLURBS["vulture meal"])
 
+    def test_sequel_things(self):
+        """The sequel's story things by name; a thing marked for the hands is gloves only by its name; a
+        gem anywhere is a gem; every name's key has a blurb."""
+        hand = bytes(9) + bytes((widesheet.HAND,)) + bytes(10)
+        self.assertEqual(widesheet._worn_key(bytes(20), "Cup of life"), "cup of life")
+        self.assertEqual(widesheet._worn_key(bytes(20), "Randar"), "ingredient")
+        self.assertEqual(widesheet._worn_key(hand, "Cosmic scepter"), "")
+        self.assertEqual(widesheet._worn_key(hand, "Gloves"), "gloves")
+        self.assertEqual(widesheet._worn_key(hand, "Gem"), "gem")
+        self.assertEqual(widesheet._worn_key(bytes(20), "Psionic powerstone"), "psionic")
+        for key in list(widesheet.PACK_NAMES.values()) + list(widesheet.RAV_PACK_NAMES.values()):
+            self.assertIn(key, widesheet.BLURBS)
+
     def test_rules_off(self):
         """Without the half-giants' rule every member needs both hands; without Weapon traits the gythka
         has none."""

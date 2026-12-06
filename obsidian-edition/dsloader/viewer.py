@@ -1105,18 +1105,12 @@ class Viewer:
     def _write_freeze_report(self, why: str = "") -> Optional[str]:
         """The freeze report written (WHY: what the Loader saw, when it writes one by itself); its
         path, or None (said on the status line)."""
-        attached = self.dice is not None and self.dice.attached
-        hdr = self.dice.tsr_hdr if attached else None
-        ds = self.dice.game.ds if attached and self.dice.game is not None else None
         self.status.set("Writing a freeze report...")
         self.root.update_idletasks()
-        started = self._started or time.time() - 86400
         try:
-            path = freeze.freeze_report(self.guest.read, hdr, ds, __version__,
-                                        launch.effective_switches(launch.load_settings()),
-                                        "\n".join(self._raw_dice), self.talk_text.get("1.0", "end-1c"),
-                                        launch.CRASH_DIR, lambda: launch.recompiled_log_tail(launch.STARTED, started)
-                                        if launch.STARTED else None, why)
+            path = freeze.loader_report(self.guest.read, self.dice, "\n".join(self._raw_dice),
+                                        self.talk_text.get("1.0", "end-1c"),
+                                        self._started or time.time() - 86400, why)
         except Exception as e:  # (DOSBox gone, say): said, not raised
             self.status.set(f"No freeze report: {e}")
             return None

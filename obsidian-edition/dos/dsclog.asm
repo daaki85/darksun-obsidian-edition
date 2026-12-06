@@ -735,7 +735,7 @@ loot_thing dw 0xFFFF            ; +1848 ... the container's map thing (the game'
                                 ;      FFFFh again once the Loader has taken it (none pending)
 loot_mode  dw 0                 ; +1850 ... 0 T: everything; 1 Shift+T: all but plain weapons
 sell_seq   dw 0                 ; +1852 S read on a shop's screen, counted (SELL_KEY): the Loader
-                                ;      sells the plain gear in the backpack of ...
+                                ;      offers for the plain gear in the backpack of ... (SELL_BOX)
 sell_member dw 0                ; +1854 ... the party member on show then
 sell_merchant dw 0              ; +1856 ... to the shop's merchant (DS:179Ch)
 shop_at    dw 0                 ; +1858 the BIOS tick of the shop's loop's last pass (SHOP_LOOP)
@@ -21438,10 +21438,23 @@ shop_loop:
         mov es, ax
         mov ax, [es:0x46C]
         mov [cs:shop_at], ax
-        mov di, sp
         call shine_turn
+        mov ax, [cs:sell_seq]
+        cmp ax, [cs:sell_asked]
+        je .test
+        call ovr_frame                  ; (the offer's box may load overlays over the shop's: SELL_ASK)
+        call tail_go
+        dw sell_ask_far
+        pop bp
+        pop ax                          ; (OVR_BACK's: the way back as the overlay manager left it)
+        pop dx
+        mov bx, sp
+        mov [ss:bx + 34], ax
+        mov [ss:bx + 36], dx
+.test:  mov di, sp
         cmp word [SHINE_SCREEN], 1
         jmp ns_flags_iret
+sell_asked dw 0                         ; (the SELL_SEQ whose offer SELL_ASK has shown)
 
 ; SHINE_TURN: the colour cycles turned if the timer asked and a character's screen is open. DS the
 ; game's; AX, BP and the flags not kept.
@@ -26674,10 +26687,11 @@ loot_key:
         ret
 
 ; SELL_KEY: (OUR_KEY's) S or Shift+S on a shop's screen (its loop, SHOP_LOOP, run within the last
-; SHOP_FRESH BIOS ticks) is made Escape, which shuts the shop, and, when the key is read (MK_READ),
-; counted in SELL_SEQ with the party member on show (the game's 3931h:25Bh) and the shop's merchant
-; (DS:179Ch): the Loader sells that member's plain gear to it (dsloader/sell.py) once the shop is
-; shut. AX the key (Escape now, for one of these); others kept.
+; SHOP_FRESH BIOS ticks), when the key is read (MK_READ), is counted in SELL_SEQ with the party member
+; on show (the game's 3931h:25Bh) and the shop's merchant (DS:179Ch); the key goes on to the shop,
+; which does nothing with it but end its wait for an event, so its loop's next pass (SHOP_LOOP) shows
+; the Loader's offer for that member's plain gear (SELL_ASK; dsloader/sell.py). The shop stays open
+; (it was made Escape, which shut it, till 2026-12-06: the user's ask). Registers kept.
 KEY_S        equ 0x1F73
 KEY_SHIFT_S  equ 0x1F53
 SHOP_FRESH   equ 2
@@ -28232,6 +28246,13 @@ tail_start:
 lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's +1838)
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
+; SELL_BOX (S on a shop's screen: SELL_ASK), right after SAVE_TEXT (the Loader finds it from +1888):
+sell_box:
+sb_offer   dw 0                         ; +0 the Loader's: the SELL_SEQ its offer answers (written last)
+sb_kind    dw 0                         ; +2 ... 1 an offer (SB_TEXT the box's question), 0 nothing to sell
+sb_take    dw 0                         ; +4 DSCLOG's: the SELL_SEQ whose offer was taken (TAKE IT)
+sb_done    dw 0                         ; +6 the Loader's: the SELL_SEQ it has sold for
+sb_text    times 24 db 0                ; +8 the Loader's: the offer's words, NUL-ended (24 bytes)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
            db 'LIGHT'
 night_mark db 'NIGHT'                   ; (the Loader writes NIGHT_ON and NIGHT_TAB only behind this mark: a
@@ -29546,7 +29567,7 @@ sell_key_far:                   ; (SELL_KEY, through TAIL_GO)
         cmp ax, SHOP_FRESH
         ja .out
         cmp byte [gs:mk_read], 0
-        je .esc                         ; (peeked: told it is Escape, counted when read)
+        je .out                         ; (peeked: counted when read)
         mov ds, bx
         mov ax, [SHOP_MERCHANT]
         mov [gs:sell_merchant], ax
@@ -29555,14 +29576,110 @@ sell_key_far:                   ; (SELL_KEY, through TAIL_GO)
         mov ax, [0x25B]
         mov [gs:sell_member], ax
         inc word [gs:sell_seq]
-        mov word [gs:shop_at], 0        ; (shut: the next S is a key of the game's)
-.esc:   pop ax
-        mov ax, KEY_ESCAPE
-        push ax
+        mov word [gs:shop_at], 0        ; (once: the next S waits for the loop's next pass)
 .out:   pop ax
         pop bx
         pop ds
 .ret:   retf
+
+; SELL_ASK: (SHOP_LOOP's, in the frame the overlay manager can fix up; DS the game's) S read on a shop's
+; screen (SELL_SEQ new): the Loader's answer waited for (SELL_BOX: SB_OFFER the S it answered, at most
+; SELL_WAIT ticks), then its offer for the member's plain gear on the box a shop asks with when an item is
+; sold (the game's three-choice menu, DK_STUB's 25h: "I'll give you N$", TAKE IT, LEAVE IT; the text
+; the Loader's, the total's), or, with nothing to sell (SB_KIND 0), its words where the game says SOLD!
+; (the game's message box, as I COULDN'T SELL THAT, is gone at once in Shattered Lands). TAKE IT: SB_TAKE the S, the Loader sells (sell.py) and says so
+; (SB_DONE, at most SELL_DONE_WAIT ticks), and the shop's screen drawn again as the game's after a sale
+; (83DAEh on: the backpack's cells, the money, SOLD!, then put on screen), the gear gone from the backpack.
+; Registers but AX, BX, CX, DX, ES, and the flags kept.
+SELL_WAIT      equ 9            ; (ticks for the Loader's offer: PICK_WAIT's)
+SELL_DONE_WAIT equ 36           ; (... and for its sale, the game held while it writes: two seconds)
+SB_TAKE_IT     equ 0x2F2C       ; (the game's DS: "TAKE IT", "LEAVE IT")
+SB_LEAVE_IT    equ 0x2F34
+SB_INV_STUB    equ 0x4265       ; (DSUN.EXE, selector 578h: the inventory's overlay stub; its entries:
+SB_CELLS       equ 0x25         ;   (member) its lists read again and its cells drawn, the items in them,
+SB_MONEY       equ 0x6B         ;   the party's money drawn,
+SB_SAY         equ 0x70         ;   words under the figure, (far text))
+SB_SOLD        equ 0x2EE1       ; (the game's DS: "SOLD!")
+SB_REDRAW_SEG  equ 0x1587       ; (DSUN.EXE, selector 88h: what was drawn put on screen, (1))
+SB_REDRAW      equ 0x2C8D
+sell_ask_far:
+        push gs
+        push si
+        sti
+        mov dx, [gs:sell_seq]
+        mov [gs:sell_asked], dx
+        mov bx, sb_offer
+        mov si, SELL_WAIT
+        call .wait
+        jne .out                        ; (no Loader: nothing)
+        cmp word [cs:sb_kind], 0
+        je .none
+        mov ax, DK_STUB
+        mov bx, DK_MENU
+        call .far
+        push dword 0
+        push ds
+        push word SB_LEAVE_IT
+        push ds
+        push word SB_TAKE_IT
+        push word 1
+        push cs
+        push word sb_text
+        push dword (DK_Y << 16) | DK_X
+        call far [cs:sb_far]
+        add sp, 22
+        dec ax
+        jnz .out                        ; (LEAVE IT)
+        mov dx, [gs:sell_asked]
+        mov [cs:sb_take], dx
+        mov bx, sb_done
+        mov si, SELL_DONE_WAIT
+        call .wait
+        mov ax, SB_INV_STUB - DGROUP_SEG ; (as the game's shop after a sale: the cells, the money, SOLD!)
+        mov bx, SB_CELLS
+        call .far
+        push word [gs:sell_member]
+        call far [cs:sb_far]
+        pop ax
+        mov word [cs:sb_far], SB_MONEY
+        call far [cs:sb_far]
+        push ds
+        push word SB_SOLD
+        jmp .say
+.none:  push cs                         ; (nothing: the Loader's words where SOLD! goes)
+        push word sb_text
+.say:   mov ax, SB_INV_STUB - DGROUP_SEG
+        mov bx, SB_SAY
+        call .far
+        call far [cs:sb_far]
+        add sp, 4
+        mov ax, SB_REDRAW_SEG - DGROUP_SEG
+        mov bx, SB_REDRAW
+        call .far
+        push word 1
+        call far [cs:sb_far]
+        pop ax
+.out:   pop si
+        pop gs
+        retf
+.wait:                                  ; ([CS:BX] DX, waited for at most SI ticks: ZF set if it came)
+        xor ax, ax
+        mov es, ax
+        mov cx, [es:0x46C]
+.tick:  cmp [cs:bx], dx
+        je .came
+        mov ax, [es:0x46C]
+        sub ax, cx
+        cmp ax, si
+        jbe .tick
+.came:  ret
+.far:                                   ; (SB_FAR the game's AX (a segment less DS's) : BX)
+        mov [cs:sb_far], bx
+        mov bx, ds
+        add ax, bx
+        mov [cs:sb_far + 2], ax
+        ret
+sb_far dd 0
 label_put_far:                    ; (LABEL_PUT, through TAIL_GO)
         push bp
         push di

@@ -1,5 +1,5 @@
-"""Selected-party sheet text and the item board's weapon rows for Recompiled. A private
-directory belongs to one launch."""
+"""Selected-party sheet text and the wide item parchment's rows (item_rows: DSI4, each item with a
+blurb; a weapon's kind, hands and trait) for Recompiled. A private directory belongs to one launch."""
 import os
 import struct
 import tempfile
@@ -208,8 +208,8 @@ BLURBS = {
     "torch": "A stick wrapped in pitch-soaked rag, carried in the off hand; it burns about an hour, lighting all "
              "around.",
     "lantern": "An oil flame in thick glass under a metal cap, carried by a handle on top; it lights all around.",
-    "light coin": "A coin under a Continual Light spell: it shines like day and never burns out, dark only when "
-                  "covered.",
+    "light coin": "A coin on a cord, worn at the neck like a necklace. A Continual Light spell on it shines like "
+                  "day and never burns out.",
     # pack things by their names (PACK_NAMES); the vulture's by the cooked vulture switch
     "vulture meal": "The arena's vulture. Cooked at the slave pens' campfire, it makes a meal: carry it to Dinos, "
                     "the pens' cook.",
@@ -233,9 +233,58 @@ BLURBS = {
     "spellbook": "A book of spells in a wizard's hand; another wizard can learn a spell from it.",
     "fruit": "On Athas a potion lives in a fruit's juice, ripe for a century; the whole fruit must be eaten to "
              "work.",
+    "potion": "A small flask of magic brewed by a wizard or priest: drunk, it works its one power and is gone.",
+    "thieves' tools": "A satchel of picks and probes an older version of the mod gave; it does nothing now: a "
+                      "thief's Pick Pockets does its work.",
+    "air lens": "A lens of air made by the Air Lens spell: it bends the sun onto a foe, burning it while the spell "
+                "lasts.",
+    "bramble staff": "A staff of thorny brambles made by the Bramblestaff spell, grown to the hands: it can't be put "
+                     "down till the spell ends.",
+    # the sequel's story things by their names (RAV_PACK_NAMES), from its walkthroughs, giving nothing away
+    "air drake hide": "The hide of an air drake. A merchant in Tyr pays well for these, and a smith could work one "
+                      "into armour.",
+    "fire drake hide": "The hide of a fire drake, tough and proof against heat; a merchant in Tyr wants these.",
+    "feyr teeth": "Teeth taken from slain feyrs, the beasts born of fear; a merchant in Tyr pays for them.",
+    "voucher": "A mine's voucher for ore brought in; the right buyer in Tyr pays coin for it.",
+    "ore": "A chunk of ore dug from the mines; the mine pays for it in vouchers.",
+    "giant skull": "The skull of a giant skeleton; a merchant in Tyr collects them.",
+    "rav key": "A key to some lock not far from where it was found.",
+    "egg": "The egg of a giant snake; a merchant in Tyr wants them.",
+    "berries": "Berries from the forest's bushes, good to eat; the forest folk gather them.",
+    "groza root": "A groza root, a vegetable grown on the farm; someone asked for vegetables.",
+    "conch": "A great sea shell, given as a pledge: blow it, and the one who gave it will come.",
+    "cork": "A cork big enough to stop up a hole in the ground, so nothing more crawls out of it.",
+    "crowbar": "An iron bar for prying things open or loose.",
+    "plank": "A loose plank, long enough to lay across a gap.",
+    "half flute": "One half of a broken flute; someone is looking for both halves.",
+    "flute": "A flute; played in the right place, its tune does more than please the ear.",
+    "rudder": "A boat's rudder: one of the parts a broken silt skimmer needs.",
+    "canvas": "A roll of sail canvas: one of the parts a broken silt skimmer needs.",
+    "mast": "A mast: one of the parts a broken silt skimmer needs.",
+    "feather fan": "A fan of feathers; a breath of its wind can wake a sleeping magic.",
+    "dye": "A pot of cloth dye; a weaver will want it.",
+    "tapestry": "A woven hanging, torn and spoiled; mended, it could be hung again.",
+    "coal ember": "A glowing coal from a brazier; it can set something alight.",
+    "thread": "Thread unpicked from a shirt, the kind a weaver needs.",
+    "rune": "An elemental rune, drawn from an element itself; a portal awaits the runes of all four.",
+    "test tube": "A glass tube for taking a sample of some chemical.",
+    "beaker": "A glass beaker of an alchemist's liquid; it belongs in an alchemy device.",
+    "flask": "An empty flask, for carrying a liquid away from its source.",
+    "wheel": "A small iron wheel, the size a mine cart takes.",
+    "whistle": "A whistle: blown, it calls the one who gave it.",
+    "crystal rod": "A rod of clear crystal, its power unknown.",
+    "cup of life": "The Cup of Life, relic of Water: one of the four elemental relics.",
+    "fire ruby": "The Fire Ruby, relic of Fire, worn at the neck: one of the four elemental relics.",
+    "drake claws": "Old drake claws; a craftsman could make something of them.",
+    "mirror shard": "A shard of a broken mirror; there are others to find.",
+    "grappling hook": "A hooked iron grapple on a rope, for climbing where no path goes.",
+    "mushroom": "A cave mushroom that heals the one who eats it.",
+    "broken weapon": "A weapon broken beyond use; only its pieces are left.",
+    "ingredient": "One of seven ingredients of an alchemist's mixture; they must go in in the right order.",
 }
 NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritual Hammer", "spiritual hammer"),
-         ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"))
+         ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"),
+         ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"))
 ARMOUR_WORDS = (("Chitin", "chitin"), ("Drake", "drake"), ("Brgnd", "brigandine"), ("Brigandine", "brigandine"),
                 ("Chain", "chain"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
                 ("hide", "hide"), ("Leather", "leather"), ("Helm", "helm"), ("Shield", "shield"))
@@ -251,9 +300,24 @@ PACK_WORDS = (("Wand", "wand"), ("Llod's Rod", "rod"), ("Rod", "rod"), ("One-use
 PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": "junk", "Slavepen key": "key",
               "Genie Bottle": "genie bottle", "Bone Crank": "bone crank", "Statue Piece": "statue piece",
               "Wind Potion": "wind potion", "skull": "skull", "Tristram-heart": "crystal heart",
-              "Degula's Tear": "gem", "Dreaming Eye": "gem"}  # (story things by name, from the walkthrough)
+              "Degula's Tear": "gem", "Dreaming Eye": "gem", "Thieves' Tools": "thieves' tools",
+              "Potion": "potion", "Amulet": "amulet"}  # (story things by name, from the walkthrough)
+RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire drake hide", "Feyr Teeth": "feyr teeth",
+                  "Voucher": "voucher", "Ore": "ore", "Skull": "giant skull", "Key": "rav key", "Egg": "egg",
+                  "Berries": "berries", "Groza root": "groza root", "Conch": "conch", "Cork": "cork",
+                  "Crowbar": "crowbar", "Plank": "plank", "Half of Flute": "half flute", "Flute": "flute",
+                  "Rudder": "rudder", "Canvas": "canvas", "Mast": "mast", "Feather fan": "feather fan", "Dye": "dye",
+                  "Tapestry": "tapestry", "Coal ember": "coal ember", "Thread": "thread", "Rune": "rune",
+                  "Test tube": "test tube", "Beaker": "beaker", "Flask": "flask", "Wheel": "wheel",
+                  "Whistle": "whistle", "Crystal rod": "crystal rod", "Cup of life": "cup of life",
+                  "Fire ruby": "fire ruby", "Drake claws": "drake claws", "Shard": "mirror shard",
+                  "Grappling hook": "grappling hook", "Mushroom": "mushroom", "Broken Weapon": "broken weapon",
+                  **{name: "ingredient" for name in ("Baya leaf", "Erdlu blood", "Randar", "Hervelian", "Bartini",
+                                                     "Garvinalia", "Sethuli oil")}}
+# (the sequel's, from its walkthroughs; its names, which Shattered Lands' never are: "Crystal rod", not "Crystal Rod")
 VULTURE_MEAL = True  # (the cooked vulture switch, from the dice log: the vulture's blurb says what it is for)
-CLOTHES = ("Pants", "Shirt", "Tunic", "Coat")  # (worn clothing, the sequel's Pants)
+CLOTHES = ("Pants", "Shirt", "Tunic", "Coat", "Robes", "Vest", "Hat")  # (worn clothing, the sequel's Pants,
+# Robes, Vest and Hat; its Hat is marked as a helm)
 HEAD_WORDS = (("Ioun", "ioun stone"), ("Crown", "crown"), ("Circlet", "circlet"), ("Arrowbane", "circlet"))
 FRUIT = ("Apple", "Banana", "Corn", "Grapes", "Guava", "Lemon", "Lime", "Orange", "Passion Fruit", "Pear",
          "Starfruit", "Fruit")
@@ -290,12 +354,16 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
         return "lantern"
     if low.startswith("eternal light"):
         return "light coin"
+    if name in PACK_NAMES or name in RAV_PACK_NAMES or name in CLOTHES:
+        return _worn_key(typ, name)
     if kind is not None:
         return specialize.KINDS[kind]
     if len(typ) < game.ITEM_TYPE_SIZE:
         return ""
     if restrict.is_chitin(typ):
         return "chitin"
+    if typ[9] == NECK:  # (the sequel's Scarab of Protection and Fire Ruby are marked as armour)
+        return _worn_key(typ, name)
     if restrict.is_shield(typ):
         return "metal shield" if restrict.material(typ) == restrict.METAL else "shield"
     if not restrict.is_armour(typ):
@@ -315,7 +383,7 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
     if typ[9] == HEAD:
         return "helm"
     # (SL's leather pieces, and leather armour named for its magic: Shimmer Armor)
-    plain = name.split(" +")[0] in ("Arm Armor", "Chest Armor", "Leg Armor") or "Shimmer" in name
+    plain = name.split(" +")[0] in ("Armor", "Arm Armor", "Chest Armor", "Leg Armor") or "Shimmer" in name
     return "leather" if plain and restrict.material(typ) == restrict.LEATHER else ""
 
 
@@ -328,10 +396,16 @@ def _worn_key(typ: bytes, name: str) -> str:
     if name in PACK_NAMES:
         key = PACK_NAMES[name]
         return "vulture meal" if key == "vulture" and VULTURE_MEAL else key
+    if name in RAV_PACK_NAMES:
+        return RAV_PACK_NAMES[name]
     if name.endswith((" Journal", " Book")):  # (Nagi's Journal is marked for the hands)
         return "journal"
     if slot and name in CLOTHES:
         return "clothing"
+    if name == "Gem" or name.endswith(" Gem"):  # (one of the sequel's is marked for the hands)
+        return "gem"
+    if slot == HAND and not ("Glove" in name or "Gauntlet" in name):  # (the sequel's Cosmic Scepter, Rock)
+        return ""
     if slot == ARM and not restrict.is_bracers(typ) or slot == CHEST and not restrict.is_robe(typ):
         return ""
     if slot == WAIST and not ("Belt" in name or "Girdle" in name):
@@ -340,15 +414,16 @@ def _worn_key(typ: bytes, name: str) -> str:
         return WORN[slot]
     words = {HEAD: HEAD_WORDS, NECK: NECK_WORDS + (("", "necklace"),)}.get(slot)
     if words is not None:
-        return next((key for word, key in words if word in name), "")
+        return next((key for word, key in words if word.lower() in name.lower()), "")
     if slot == 0 and name in FRUIT:
         return "fruit"
 
     if slot == 0 and name.startswith(("Tome", "Spellbook")):
         return "tome" if name.startswith("Tome") else "spellbook"
     if slot == 0 and name not in ("Metal Rod", "Crystal Rod"):
-        key = next((key for word, key in PACK_WORDS if name == word or name.startswith(word) or
-                    name.endswith(" " + word)), "")
+        low = name.lower()  # (the sequel's "Psionic powerstone")
+        key = next((key for word, key in PACK_WORDS if low == word.lower() or low.startswith(word.lower()) or
+                    low.endswith(" " + word.lower())), "")
         if key:
             return key
     if slot == 0 and name.lower().startswith("bag"):

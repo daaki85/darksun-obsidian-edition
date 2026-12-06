@@ -1242,8 +1242,11 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   full: nothing taken.` `carried.py NAME` shows each pack. A guard's purse-like thing (type 60,
   name number 9999) is named `item 9999` in the loot lines.
 - **Selling with S** (logs/2026-11-11-selling.md): Kalzith's shop (his look box's first button Talk
-  at 163,86; 1, then 1 "Show us what you have"); S on the shop sells the plain gear of the member on
-  show (the game's 3931h:25Bh; a portrait click changes it). Kalzith moves: zoom a shot to find him.
+  at 163,86; 1, then 1 "Show us what you have"); S on the shop shows the sell box with the total for the
+  plain gear of the member on show (the game's 3931h:25Bh; a portrait click changes it): TAKE IT
+  at 120,92 (game pixels), LEAVE IT at 145,104, in both games (logs/2026-12-06-shop-s-sell-offer.md).
+  Giving a sequel member backpack gear for a test: `pickpocket.place` inside the dice log's
+  `_items_writable()` (a slot number alone leaves the item in the worn list, which S never reads). Kalzith moves: zoom a shot to find him.
   The game's SELL: an item on the pointer, SELL 265,63, TAKE IT 140,91. Backpack cells on the shop
   screen run down two columns (193,26 and 211,26, 18 apart).
 - **The buyback with and without the Loader** (logs/2026-11-18-audit-fixes-1.md): an item on the
