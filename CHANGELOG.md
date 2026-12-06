@@ -59,6 +59,20 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader** (branch `claude/audit-2026-12-06`, the code audit of 2026-12-06): Wake of the Ravager's night
+tint, ghosts and Dresser are made again when the game restarts in the same Loader window, as Shattered Lands' are (the
+tint had kept the old helper's address). A fire priest's sun line no longer stops the rest of the cast's lines. The
+sequel's read languages on the Effects page can't raise an error under the stats lock. The freeze report is written by
+one routine (`freeze.loader_report`) from the window and the headless Loader alike. The sequel's own spell slips
+(#613) are in GAME-BUGS' sequel table.
+
+**Changed: both games** (branch `claude/shop-s-sell-offer`, Daaki's ask, 2026-12-06): **S** on a shop's screen no
+longer shuts the shop. It shows the game's own sell box with the total for the member's plain gear (`I'll give you
+95$`, TAKE IT, LEAVE IT); TAKE IT sells and the screen shows SOLD!, the money and the backpack anew; with nothing to
+sell, NOTHING TO SELL. DSCLOG's and DSCLOG2's `SELL_ASK` (the tail's) show it from the shop's loop, the Loader writing
+the offer in `SELL_BOX` after `SAVE_TEXT` (`sell.offer`, `write_offer`); DSCLOG2's hold of the shut shop is gone.
+Quest items such as the cooked vulture are no gear, so S never sells them. Played in Kalzith's and Notaku's shops.
+
 **Fixed: DSCLOG and DSCLOG2, both games** (branch `claude/save-name-l-key`, Daaki's find on Recompiled, 2026-12-06):
 L could not be typed in a save's name. The only L the helpers take is the combat log panel's, and with the panel up it
 was taken whenever the map was the screen on show, with no check that the map's own loop was reading the keys. L is
@@ -95,6 +109,8 @@ main hand (the right) swings first, so a hidden thief's backstab is the main han
 the items were got: Ar'Anda's Obsidian Dagger, in her left hand, before Shadowseeker, her backstab the dagger's. The
 weapon picker (SL 5900Ah, the sequel's 5D73Bh) is written again in its own bytes (`gamepatch.main_hand_first`), and
 the chance to hit shown before the swing follows the new order. Played in the sequel's street thieves' fight.
+
+**Changed: the Loader, both games** (branch `claude/wide-ravager-sweep`, Daaki's play, 2026-12-06): every item of Wake of the Ravager's object file opened on the wide parchment on Recompiled, and the blurbs fixed: a thing marked for the hands says "gloves" only when it is gloves (the Cosmic Scepter and the Broken Weapon said so), a gem is a gem in any slot, the sequel's Hat, Robes and Vest are clothing (the Hat said helm), its Scarab of Protection and Fire Ruby (marked as armour) are read as neck things, "Psionic powerstone" and plain "Armor" (leather) found in any letter case, Heartseeker is arrows; new blurbs for the potion, the Eternal Light Coin as a coin on a cord worn at the neck, the Air Lens and Bramblestaff spells' items, the old Thieves' Tools, and 45 of the sequel's story things (drake hides, feyr teeth, vouchers, ore, the giant skulls, the skimmer's parts, the tapestry's fan, dye and ember, the alchemist's seven ingredients, the four relics' Cup of Life and Fire Ruby and more), each a short hint from its walkthroughs that gives nothing away (`widesheet.RAV_PACK_NAMES`).
 
 **Changed: the Loader, both games** (branch `claude/wide-trait-texts`, Daaki's ask, 2026-12-06): on Recompiled's wide
 item parchment a weapon's trait says its whole effect (when it happens, the numbers, any save and what it does; INFO

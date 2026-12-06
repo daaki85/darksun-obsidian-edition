@@ -237,8 +237,9 @@ which bugs of its own are mended. Below is only what is different in the sequel.
   the Loader, Tab opens the sequel's own menu.
 - **[Looting with T and Shift+T](FEATURES.md#looting-a-body-t-and-shiftt), [selling with
   S](FEATURES.md#selling-plain-gear-s) and [M, U and I](FEATURES.md#m-u-and-i-open-a-screen-close-it-again)**:
-  a body's window opens with the eye (right-click twice). S sells the plain gear of the member on show and
-  shuts the shop back to the talk. M is the sequel's own overhead map, and its O does nothing on the map, as in Shattered Lands. Without the Loader, T and S are the game's keys and leave the window or the shop open.
+  a body's window opens with the eye (right-click twice). S offers for the plain gear of the member on show
+  with the sequel's own sell box (TAKE IT, LEAVE IT), the shop kept open. M is the sequel's own overhead map, and its O does nothing on the map, as in Shattered Lands.
+  Without the Loader, T and S are the game's keys and leave the window or the shop open.
 - **[Squares in reach](FEATURES.md#squares-in-reach), [F10](FEATURES.md#f10-takes-a-whole-move-back) and
   [Alt](FEATURES.md#showing-what-can-be-used-alt)**: after the last step the sequel opens its own **END MOVE**
   menu (GUARD, WAIT, END TURN), and F10 does nothing while it is up: Escape closes it, and F10 then puts the

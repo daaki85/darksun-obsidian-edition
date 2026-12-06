@@ -1925,13 +1925,15 @@ time. How it works:
 
 ### Selling plain gear: S
 
-On a shop's screen, **S** sells everything plain in the backpack of the party member on show:
-weapons, armour, shields and clothing with no plus and no magic. What the member wears or holds
-stays, and so do ammunition, anything of metal, magic, keys, scrolls, food, water, gems and what the
-shop won't buy. Each thing fetches what the shop would pay for it alone (60% with [shops as in
-AD&D](#the-leaders-cha-at-shops)); the purse jingles, the shop closes back to the merchant's talk and the dice log
-lists the sale (`Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...`). How
-it works:
+On a shop's screen, **S** offers to sell everything plain in the backpack of the party member on
+show: weapons, armour, shields and clothing with no plus and no magic. What the member wears or holds
+stays, and so do ammunition, anything of metal, magic, keys, scrolls, food, water, gems, quest items
+such as the cooked vulture, and what the shop won't buy. The shop asks with its own sell box, the
+total on it (`I'll give you 95$`): **TAKE IT** sells the lot, each thing at what the shop would pay
+for it alone (60% with [shops as in AD&D](#the-leaders-cha-at-shops)), and the screen shows SOLD!
+with the money and the backpack as they are now; **LEAVE IT** keeps everything. The shop stays open
+either way. With nothing to sell, NOTHING TO SELL shows under the figure. The dice log lists the sale
+(`Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...`). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#selling-plain-gear-s).
 
 **In Wake of the Ravager:** yes.

@@ -29,7 +29,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravspells, ring, rings, \
-    gff, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
+    gff, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
 
@@ -1536,7 +1536,7 @@ AR_SHOWN, AR_LATE, AR_DRAWN = 2108, 2110, 2112
 # version and its signature is still DSCLOGR1, so a word past +2012 is written only where HDR_LEN reaches past it
 # (header_holds): an older helper may have code there.
 HDR_LEN = 30
-DSCLOG2_SELL_DONE = 1884  # DSCLOG2's header (its own): SELL_SEQ as the Loader last saw to it (SHOP_LOOP waits on it)
+DSCLOG2_SAVE_OFF = 1914  # DSCLOG2's header (its own): SAVE_TEXT's offset in the tail, SELL_BOX right after it
 DSCLOG2_DAC_CHANGES = 240  # DSCLOG2's header: the palette's changes counted (its own: DSCLOG's dust count there)
 PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
@@ -1618,6 +1618,10 @@ class RavDiceLog(dicelog.DiceLog):
         self._ef_stats_written = None  # (a new helper at the same header: EF_STATS written anew)
         self._rav_stats_written = None  # (and STATS)
         self._untangled = None  # (and UNTANGLED)
+        # A new game (a restart reattaches this log): the tint, the ghosts and the Dresser are made
+        # again from it at their next pass, as SL's attach makes its own, never kept from the last
+        # game (the tint's tables at the old helper's address, the Dresser's old GameData).
+        self._rav_night = self._rav_ghosts = self._rav_dresser = None
         if self.text is not None:  # (the sequel's portraits apart from SL's: RAV_PORTRAITS)
             self.text = SequelText(self.text)
         return result
@@ -2578,23 +2582,25 @@ class RavDiceLog(dicelog.DiceLog):
         with self._items_writable((loot.TSR_LOOT_THING, dicelog.TSR_SOUND_REQ)):
             return super()._loot_pass()
 
+    def _sell_box(self) -> int:
+        """SELL_BOX in DSCLOG2's tail, right after SAVE_TEXT (its offset at the header's +1914, DSCLOG's +1888)."""
+        return sell.box_at(self.game, self.tsr_hdr, DSCLOG2_SAVE_OFF)
+
     def _sell_pass(self) -> List[str]:
-        """Shattered Lands' (S on a shop's screen: the member's plain gear sold once the shop is shut,
-        sell.py), on DSCLOG2's SELL_KEY and SHOP_LOOP (its header's +1852 to +1859, DSCLOG's). Then
-        SELL_DONE (+1884, DSCLOG2's own) given the S seen to (sold, or nothing to sell): SHOP_LOOP holds
-        the shop's way back to its merchant's talk till then, as the script there reads the money to
-        tell a sale from none (Notaku's "Thank you, your business is appreciated.")."""
+        """Shattered Lands' (S on a shop's screen: the shop's offer for the member's plain gear, and the sale on
+        TAKE IT, the shop still open: sell.py), on DSCLOG2's SELL_KEY, SHOP_LOOP and SELL_ASK (its header's
+        +1852 to +1859, DSCLOG's, and SELL_BOX), SELL_BOX's words and the item moves writable while it runs
+        (_items_writable), and the purse's sound (SOUND_REQ), as SL's."""
         if self.tsr_hdr is None or self.game is None:
             return []
-        with self._items_writable((DSCLOG2_SELL_DONE, dicelog.TSR_SOUND_REQ)):  # (and the purse's sound, as SL's)
+        box = self._sell_box()
+        with self._items_writable((dicelog.TSR_SOUND_REQ,)):
+            before = self.guest.writable
+            self.guest.writable = before + [(box, sell.SB_TEXT + sell.SB_TEXT_LEN)]
             try:
                 return super()._sell_pass()
             finally:
-                seen = self._sell_seen
-                if seen is not None and seen[0] == self.tsr_hdr:
-                    done = struct.pack("<H", seen[1])
-                    if self.guest.read(self.tsr_hdr + DSCLOG2_SELL_DONE, 2) != done:
-                        self.guest.write(self.tsr_hdr + DSCLOG2_SELL_DONE, done)
+                self.guest.writable = before
 
     _aging_at: Optional[Tuple[bytes, Optional[int]]] = None  # (the party and the clock the last look found)
     _hastes: Optional[set] = None  # (the Hasted effects' records the last steady look found)
@@ -2679,7 +2685,14 @@ class RavDiceLog(dicelog.DiceLog):
             self._locks_written = data
 
     def read_languages(self, member: int) -> int:
-        """The percentage on DSCLOG2's Effects page (SH_READ_LANG)."""
+        """The percentage on DSCLOG2's Effects page (SH_READ_LANG); 0 when the memory can't say (it
+        runs under the stats lock: never an exception there, as SL's)."""
+        try:
+            return self._read_languages(member)
+        except (struct.error, IndexError, ValueError):
+            return 0
+
+    def _read_languages(self, member: int) -> int:
         gd = self.game
         level = gd.class_level(member, game.THIEF)
         if not level:
