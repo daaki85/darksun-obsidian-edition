@@ -203,6 +203,13 @@ which bugs of its own are mended. Below is only what is different in the sequel.
   specialist's [second foe](FEATURES.md#lotulis-and-double-spear) and [trip](FEATURES.md#trikal), the trikal
   reaching two squares; the gythka has Shattered Lands' [piercing attack](FEATURES.md#gythka). The Double Spear's range is 1, as Shattered Lands' double spear's, so it swings
   beside its foe at the warrior's rate ([its bug](GAME-BUGS.md#the-sequels-own-bugs)).
+- **Spells as the sequel's own manual describes them**, where its records slipped: Lower Resistance lasts 1 turn
+  + 1 round a level (not 1 round + 1 a level); Sand Spray blinds 1d6 rounds and deals 1d10, a save stopping both;
+  the priests' Confusion lasts rounds, not turns, and allows a save at -2 as the wizards'; Sandstorm no longer
+  gives its targets protection from lightning, nor +5 on their save; Heat Exhaustion allows no save; Thorns of
+  Binding lasts 1 turn + 1 a level; Sunray blinds 1d3 rounds, and Symbol of Persuasion lasts 2d10 turns (the
+  manual's 1 to 20). Ironskin stops a blow a caster level and Bestow Curse stays until removed, as in Shattered
+  Lands. What is left, and why: [the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-spells-against-the-manual.md).
 - **Items weigh what they do in Shattered Lands** (most weighed nothing: [the sequel's own
   bugs](GAME-BUGS.md#the-sequels-own-bugs)), so the sequel's own rules of [weight and
   carrying](HOW-THE-GAME-WORKS.md#weight-and-carrying) work again: two heavy weapons (over 3 lb each: metal

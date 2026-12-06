@@ -1336,6 +1336,25 @@ class GameFileTests(unittest.TestCase):
         self.assertIn("produce_fire_d6", done)
         self.assertEqual(fixed[places[180][1] + 0x1E], 6)
 
+    def test_manual_record_fixes(self):
+        """The sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md): each
+        fix lands on the GOG release's bytes, and the decoded record says what the manual does."""
+        data = open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb").read()
+        places = gff.index_places(data, "DATA")
+        fixed, done = ravager.spell_fixed(data)
+        self.assertTrue(set(ravager.RAV_SPELL_FIXES) <= set(done))
+        rec = lambda s: fixed[places[s][1]:places[s][1] + 32]
+        self.assertEqual(rec(64)[4], 0x1A)  # Lower Resistance: 10 + 1 a level rounds
+        self.assertEqual((rec(160)[0x1D], rec(160)[0x1E], rec(160)[4]), (0x09, 0x0A, 0x61))  # Sand Spray 1d10, 1d6 rounds
+        self.assertTrue(struct.unpack_from("<H", rec(160), 0x11)[0] & 0x8000)  # (a save stops it)
+        self.assertEqual((struct.unpack_from("<h", rec(216), 7)[0], rec(216)[0x1F] & 1), (60, 1))  # priest Confusion
+        self.assertEqual((rec(205)[0x19], rec(205)[0x1F]), (0, 0xA1))  # Sandstorm
+        self.assertEqual(rec(151)[0x1F] & 1, 0)  # Heat Exhaustion: no save
+        self.assertEqual(struct.unpack_from("<Hh", rec(188), 5), (1, 600))  # Thorns of Binding: turns
+        self.assertEqual((rec(227)[4], rec(230)[4]), (0x31, 0xA2))  # Sunray 1d3, Symbol of Persuasion 2d10
+        self.assertEqual((rec(200)[4], struct.unpack_from("<H", rec(200), 5)[0]), (0x10, 1))  # Ironskin a level
+        self.assertEqual(struct.unpack_from("<Hh", rec(158), 5), (0, 60))  # Bestow Curse as Shattered Lands'
+
     def test_dodge(self):
         """Fire, cold and electricity: the spells the saving throw doubled the d20 for (flags 86h) carry
         the dodge bit (SL's CATEGORY_DODGE), Fireball and Cone of Cold among them, Hold Person not; the

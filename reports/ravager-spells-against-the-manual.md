@@ -1,6 +1,6 @@
 # Wake of the Ravager's spells against its manual
 
-*Status: findings, nothing changed yet (2026-12-06). Kept as the reference for each spell the sequel's
+*Status: the record slips and the two parity points fixed (2026-12-06, Daaki's choice: `ravager.RAV_SPELL_FIXES`); the new-code points and the plays wait. Kept as the reference for each spell the sequel's
 manual describes and what the game does with it, as [spells-against-the-manual.md](spells-against-the-manual.md)
 is for Shattered Lands.*
 
