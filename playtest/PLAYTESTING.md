@@ -1975,6 +1975,7 @@ For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourt
     (1116,132) by then (the Journal tab came before it); the picture 706x2619, y 116 to 2735.
   Retaken 2026-11-29 the same way (squares in reach's new label, the sequel's Shattered Lands' screens
   box): Xvfb `:57` 1400x3400 (`:55` left to the game), HOME pointed at a scratch folder; 706x2685.
+  Retaken 2026-12-06 the same way (Day and night, GUS patches): 706x2852, y 116 to 2968 (logs/2026-12-06-options-picture.md).
 - **The Loader window under Xvfb** (logs/2026-11-27-loader-pictures.md): a click on a tab or button
   reaches Tk only after `xdotool windowfocus --sync $W`, and `xdotool type --window` types nothing
   (focus, then a plain `type`); a Tk message box grabs black with `import -window`, so crop from

@@ -59,6 +59,10 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader's Options tab** (branch `claude/options-picture`, the docs review of 2026-12-06): the GUS patches
+row's name has a line of its own; beside the three buttons it pushed **No patches** off the pane's edge at the
+window's own width. `docs/options.png` retaken (Day and night, GUS patches).
+
 **Fixed: the Loader** (branch `claude/audit-2026-12-06`, the code audit of 2026-12-06): Wake of the Ravager's night
 tint, ghosts and Dresser are made again when the game restarts in the same Loader window, as Shattered Lands' are (the
 tint had kept the old helper's address). A fire priest's sun line no longer stops the rest of the cast's lines. The
