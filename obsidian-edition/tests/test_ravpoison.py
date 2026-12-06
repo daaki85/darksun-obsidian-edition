@@ -126,14 +126,55 @@ class PoisonArrowTests(unittest.TestCase):
         self.mu.mem_write(TSR * 16 + self.sym["poison_used"], b"\0\0")
         self.mu.mem_write(TSR * 16 + self.sym["pz_armed"], b"\0")
         self.assertFalse(self.hit(0, 1, missile=2))  # (a throw)
-        self.assertTrue(self.hit(0, 3))  # (its own spell: cast, no dose)
-        self.assertEqual(self.byte("pz_armed"), 0)
+        self.assertTrue(self.hit(0, 3))  # (its own spell: the dose, then a second pass for the spell)
+        self.assertEqual(self.byte("pz_armed"), 1)
+        self.assertEqual(self.word("poison_used"), 0x01)
+        self.mu.mem_write(TSR * 16 + self.sym["pz_armed"], b"\0")
+        self.mu.mem_write(TSR * 16 + self.sym["poison_used"], b"\0\0")
         self.assertFalse(self.hit(1, 1))  # (a plain fighter/thief)
         self.assertFalse(self.hit(5, 1))  # (not in the party)
         self.rules(0)
         self.assertFalse(self.hit(0, 1))
         self.assertEqual(self.word("poison_used"), 0)
-        self.assertEqual(self.word("poison_doses"), 2)
+        self.assertEqual(self.word("poison_doses"), 3)
+
+    def quiver(self, value=None) -> int:
+        """308h:[7] as DSCLOG2 reaches it (the game's DS less AOO_TURN_GAP), set to VALUE first if given."""
+        at = (GDS - (0x47E0 - 0x3C4F)) * 16 + 7
+        if value is not None:
+            self.mu.mem_write(at, struct.pack("<H", value))
+        return struct.unpack("<H", self.mu.mem_read(at, 2))[0]
+
+    def test_poison_then_own_spell(self):
+        """A weapon with a spell of its own (the Terror Blade's Poison) poisons too on its first melee hit, as
+        Shattered Lands' does: the dose armed, and an empty 308h:[7] made 1 so the game's second pass (a
+        quiver's spell's, 5D2DCh) casts the weapon's own; a quiver's spell there already left as it is (its
+        pass makes the second); a plain weapon, a used dose, another kit: 308h:[7] untouched."""
+        self.member(0, POISONER)
+        self.member(1, PLAIN)
+        self.item(1, RIGHT, power=120)
+        self.item(2, LEFT)
+        self.quiver(0)
+        self.assertTrue(self.hit(0, 1))
+        self.assertEqual(self.byte("pz_armed"), 1)
+        self.assertEqual(self.quiver(), 1)
+        self.mu.mem_write(TSR * 16 + self.sym["pz_armed"], b"\0")
+        self.quiver(0)
+        self.assertTrue(self.hit(0, 1))  # (the second pass: its dose used, its own spell)
+        self.assertEqual(self.byte("pz_armed"), 0)
+        self.assertEqual(self.quiver(), 0)
+        self.assertTrue(self.hit(0, 2))  # (the off hand's plain dagger: its dose alone)
+        self.assertEqual(self.quiver(), 0)
+        self.mu.mem_write(TSR * 16 + self.sym["pz_armed"], b"\0")
+        self.mu.mem_write(TSR * 16 + self.sym["poison_used"], b"\0\0")
+        self.quiver(4)
+        self.assertTrue(self.hit(0, 1))
+        self.assertEqual(self.quiver(), 4)
+        self.mu.mem_write(TSR * 16 + self.sym["pz_armed"], b"\0")
+        self.quiver(0)
+        self.assertTrue(self.hit(1, 1))  # (another kit: its own spell only)
+        self.assertEqual(self.byte("pz_armed"), 0)
+        self.assertEqual(self.quiver(), 0)
 
     def test_plain_arrow_casts_the_poison(self):
         """PLAIN_ARROW with a dose armed makes the hit's spell the sequel's poison (273, Shattered Lands' 176 by

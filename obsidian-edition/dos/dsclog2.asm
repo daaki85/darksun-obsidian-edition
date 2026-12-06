@@ -29794,11 +29794,15 @@ pick_text times PICK_SIZE db 0          ; (PICK_OFF's)
 ;   Poisoner's (KIT_POISONER awake, RULE_HI_KITS) first melee hit in a fight ([BP+16h] 1: not a shot or a
 ;   throw) with each hand's weapon (POISON_USED: bit N party member N's main hand, N + 4 its off hand, the
 ;   item's slot +13h POISON_OFF_SLOT; cleared at a fight's first round, ACID_ROUND, as a dose is used up)
-;   with a weapon of no spell of its own (one with a spell casts that, as it does: no dose used) is
-;   answered "a spell" (ZF clear) and PZ_ARMED set: PLAIN_ARROW (5D248h) then makes the hit's spell the
+;   is answered "a spell" (ZF clear) and PZ_ARMED set: PLAIN_ARROW (5D248h) then makes the hit's spell the
 ;   monsters' poison, RAV_POISON_POWER (273, the sequel's "poison (10 damage)", SL's power 176 by its
 ;   record), and the game casts it on the target as a weapon's spell (608h:89h, WEAPON_CAST's level 6 and
 ;   no roll to hit): its save (paralysis/poison/death) and its 10 damage the game's. POISON_DOSES counts.
+;   A weapon with a spell of its own (the Terror Blade's Poison) casts that too, after the dose, as SL's
+;   does (its hit's special effects queue the dose, the weapon attack its spell: the user's choice,
+;   2026-12-06): the game's own second pass for a quiver's spell (5D2DCh: 308h:[7] not 0, made 0, back
+;   to 5D202h) runs when PZ_QUIVER is put in an empty 308h:[7] (the dose's pass takes it, PLAIN_ARROW
+;   making it the poison), and the second pass, its dose used, casts the weapon's own.
 ; - ARROW_PLUS (site 215): "mov es:[0009h],al" (5D456h; 4 bytes) in the routine finding a missile
 ;   weapon's ammunition (5D3BAh; [BP+0Ch] the weapon's type, DI the ammunition's item, ES 308h), where it
 ;   keeps the ammunition's plus (AL) for the shot's damage (5D021h) and its magic (the better of the
@@ -29819,11 +29823,11 @@ RAV_FINE_NAME     equ 256 + 49      ; (ravager.mod_name(0x173): the Fine Bow)
 SPELL_ARROW_PLUS1 equ 5             ; (the preserver levels: kits.SPELL_ARROW_LEVELS)
 SPELL_ARROW_PLUS2 equ 9
 SPELL_ARROW_PLUS3 equ 13
+QUIVER_SPELL      equ 7             ; (308h:[7], the attack's ammunition's spell + 1)
+PZ_QUIVER         equ 1             ; (put there for the second pass: any spell, PLAIN_ARROW's poison)
 poison_hit:
         pushad
         push es
-        cmp word [es:bx + 0x10], 0
-        jne .flags                      ; (the weapon's own spell: cast as it is)
         test word [cs:rules_hi], RULE_HI_KITS
         jz .none
         cmp word [bp + 0x16], 1
@@ -29843,7 +29847,15 @@ poison_hit:
         bts word [cs:poison_used], cx
         mov byte [cs:pz_armed], 1
         inc word [cs:poison_doses]
-        or ax, 1                        ; (ZF clear: "a spell")
+        cmp word [es:bx + 0x10], 0
+        je .dose
+        mov ax, ds                      ; (its own spell: a second pass casts it)
+        sub ax, AOO_TURN_GAP            ; (308h's segment)
+        mov es, ax
+        cmp word [es:QUIVER_SPELL], 0
+        jne .dose                       ; (a quiver's spell makes the second pass already)
+        mov word [es:QUIVER_SPELL], PZ_QUIVER
+.dose:  or ax, 1                        ; (ZF clear: "a spell")
         jmp .flags
 .none:  cmp word [es:bx + 0x10], 0
 .flags: pushf
