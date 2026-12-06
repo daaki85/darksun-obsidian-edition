@@ -29,7 +29,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravspells, ring, rings, \
-    gff, shadows, sizes, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
+    gff, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
 
@@ -1694,13 +1694,16 @@ class RavDiceLog(dicelog.DiceLog):
 
     def _set_stealth(self, hidden: bool, member: int = 0) -> None:
         """SL's: DSCLOG2's STEALTH (its header's +204) made writable and set, this party member's next
-        attack one from behind (MISSILE_REAR); not the hiding's sound nor the figure drawn see-through
-        (SL's SOUND_REQ and shadows: not in DSCLOG2 yet)."""
+        attack one from behind (MISSILE_REAR); hidden, with the hiding's sound (SOUND_REQ, +1822: DSCLOG2's
+        SOUND_TICK plays it from the map's main loop, as DSCLOG); not the figure drawn see-through (SL's
+        shadows: not in DSCLOG2 yet)."""
         if self.tsr_hdr is None:
             return
-        word = (self.tsr_hdr + stealth.TSR_STEALTH, 2)
-        self.guest.allow([word])
+        word, sound = (self.tsr_hdr + stealth.TSR_STEALTH, 2), (self.tsr_hdr + dicelog.TSR_SOUND_REQ, 2)
+        self.guest.allow([word, sound])
         self.guest.write(word[0], struct.pack("<H", 1 << member if hidden else 0))
+        if hidden:
+            self.guest.write(sound[0], struct.pack("<H", sounds.HIDE_SOUND))
 
     def _slots_table(self) -> Optional[int]:
         """Where DSCLOG2's SLOTS_TEXT is (its header's +148, in the tail), made writable; None without the
@@ -2344,7 +2347,8 @@ class RavDiceLog(dicelog.DiceLog):
         with the thief's pointer (PICK_SEQ, +2002, ahead of PICK_REPLY), their pocket tried by that thief
         (PICK_THIEF), the item gate held and the request looked at again before anything is moved (one
         DSCLOG2 gave up waiting for is dropped); what came of it into PICK_TEXT (+2012's), PICK_TAKEN set
-        and PICK_REPLY given PICK_SEQ. No XP and no purse's sound (the sequel's helper has neither)."""
+        and PICK_REPLY given PICK_SEQ; a thing or the coins lifted, the purse's sound with the words (PICK_SOUND,
+        +1824, as DSCLOG's: PP_HAND plays it). No XP (SL's three weapons worth a quest's are not the sequel's)."""
         if self.tsr_hdr is None or self.game is None:
             return []
         hdr = self.tsr_hdr
@@ -2352,7 +2356,8 @@ class RavDiceLog(dicelog.DiceLog):
         if not text_off:
             return []  # (a helper before PICK POCKETS)
         base = hdr - struct.unpack("<H", self.guest.read(hdr + dicelog.TSR_HDR_OFF, 2))[0]
-        want = [(hdr + PP_ON, PP_TEXT_OFF - PP_ON), (base + text_off, dicelog.PICK_SIZE)]
+        want = [(hdr + PP_ON, PP_TEXT_OFF - PP_ON), (base + text_off, dicelog.PICK_SIZE),
+                (hdr + dicelog.TSR_PICK_SOUND, 2)]
         self.guest.allow(want)
         if self.guest.read(hdr + PP_ON, 2) != struct.pack("<H", dicelog.PICK_BUTTON):
             self.guest.write(hdr + PP_ON, struct.pack("<H", dicelog.PICK_BUTTON))
@@ -2387,6 +2392,8 @@ class RavDiceLog(dicelog.DiceLog):
         text = (result.text if result else "").encode("cp437", "replace")[:dicelog.PICK_SIZE - 1]
         self.guest.write(base + text_off, text + b"\0")
         self.guest.write(hdr + PP_TAKEN, struct.pack("<H", int(result is not None)))
+        lifted = result is not None and result.lifted
+        self.guest.write(hdr + dicelog.TSR_PICK_SOUND, struct.pack("<H", sounds.PICK_SOUND if lifted else 0xFFFF))
         self.guest.write(hdr + PP_REPLY, seq)
         if not result:
             return []
@@ -2558,11 +2565,11 @@ class RavDiceLog(dicelog.DiceLog):
     def _loot_pass(self) -> List[str]:
         """Shattered Lands' (T or Shift+T with a container's window open: what is in it into the party's
         backpacks once the window is shut, loot.py), on DSCLOG2's LOOT_KEY (its header's +1846 to +1851,
-        DSCLOG's), the item moves writable while it runs (_items_writable). No purse's sound: DSCLOG2 has
-        no SOUND_REQ (its +1822 written to nothing)."""
+        DSCLOG's), the item moves writable while it runs (_items_writable), and SOUND_REQ (+1822) for the
+        purse's sound when something was taken, as DSCLOG's."""
         if self.tsr_hdr is None or self.game is None:
             return []
-        with self._items_writable((loot.TSR_LOOT_THING,)):
+        with self._items_writable((loot.TSR_LOOT_THING, dicelog.TSR_SOUND_REQ)):
             return super()._loot_pass()
 
     def _sell_pass(self) -> List[str]:
@@ -2573,7 +2580,7 @@ class RavDiceLog(dicelog.DiceLog):
         tell a sale from none (Notaku's "Thank you, your business is appreciated.")."""
         if self.tsr_hdr is None or self.game is None:
             return []
-        with self._items_writable((DSCLOG2_SELL_DONE,)):
+        with self._items_writable((DSCLOG2_SELL_DONE, dicelog.TSR_SOUND_REQ)):  # (and the purse's sound, as SL's)
             try:
                 return super()._sell_pass()
             finally:
