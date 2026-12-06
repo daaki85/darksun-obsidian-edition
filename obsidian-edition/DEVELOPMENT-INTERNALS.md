@@ -682,6 +682,20 @@ same header fields; there the timer strikes about 1,000 times a second, so the n
 second). The report knows DSCLOG2 by its header's signature (`DSCLOGR1`) and reads the sequel's DS
 (`ravager.DGROUP`), its program's header (5200h) and its memory block (`DSUNLOG2`).
 
+On Dark Sun Recompiled those notes are no use: the lifted code keeps CS:IP only as each call's return
+address, so a note holds the place of the game's last call (a freeze report of 2026-12-06 had every note
+at IP 1E5Eh). There the report reads the program's own status record instead (`freeze.recompiled_status`;
+the recompiled repository's `runtime/bios.c`, `bios_status`): 128 bytes at F000:FF40h, below its name,
+signed `DSRSTAT1`, written by its window's thread after every frame. It holds the window's clock (ms), the
+functions the game's code has entered, the timer strikes delivered, the wide map's passes and runaways, how
+long a pass has run, how long the window has gone without the map and who held it, and the last 16
+functions entered (the numbers dsun.log names them by, `fn_0FA14`). Read before and after the second's
+watch, it says whether the window and the game's code still run. The report also takes the end of
+`dsun.log` (`launch.recompiled_log_tail`; Windows only writes one). `freeze.Watch` reads the record once
+a second from the Loader's window and from `dsloader play`, and writes a report by itself when the
+window's clock stands still for 8 s or the functions entered for 15 s, once for each stop: Windows
+closes a window that doesn't answer (exit code CFFFFFFFh), and the report must be taken before.
+
 ### The item watch
 
 The item watch (`itemwatch.py`) reads the party's item lists once a second, and has to see past
