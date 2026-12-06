@@ -1776,6 +1776,7 @@ ROLL_BUTTONS = "roll_buttons"  # (... for STORE and RECALL on the creation scree
 WEAPON_WINDOW = "weapon_window"  # (... for the weapon window: weaponpages.rav_chunks)
 PICK_BUTTON_ICON = "pick_icon"  # (... for the Pick Pockets button's purse: icons.rav_pick_icon)
 PICK_POINTER = "pick_pointer"  # (... for the pointer while a pick is armed: icons.pick_pointer)
+MOD_SOUNDS = "mod_sounds"  # (... for the hiding's and the purse's sounds: sounds.rav_chunks)
 INVENTORY_ART = "inventory_art"  # (... for the class pictures on the inventory: inventoryart.rav_chunks)
 
 
@@ -1790,7 +1791,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import art, icons, inventoryart, kitpages, lightslot, rollstore, savepages, spellgrid, weaponpages, wotrart
+    from . import art, icons, inventoryart, kitpages, lightslot, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -1838,6 +1839,8 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         (ravfigures.SKIP, ravfigures.resource_chunks, (ravfigures.FigureError, gff.GffError, struct.error)),
         # (a thief's purse on the USE screen: DSCLOG2's PICK POCKETS, sites 180-186; no earth Turn Undead: no icon)
         (PICK_BUTTON_ICON, pick_icon, (KeyError, ValueError, IndexError, struct.error)),
+        # (the hiding's and the purse's sounds: DSCLOG2's PLAY_SOUND plays them, BVOC 239 and 240)
+        (MOD_SOUNDS, sounds.rav_chunks, plain),
         # (DSCLOG2's INV_FIGURE and INV_LOAD read them: sites 251, 252; no SL folder: the sequel's own figures)
         (INVENTORY_ART, lambda c: inventoryart.rav_chunks(c, sl_dir, game_dir), (OSError,) + plain),
         # (the talk window and empty frame at Shattered Lands' size: ravportraits)

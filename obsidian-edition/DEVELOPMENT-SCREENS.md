@@ -336,7 +336,9 @@ dice log running:
   a member's END menu opens.
 - **Where it lives.** The Loader draws the panel's picture (`combatlog.py`:
   180 × 78 palette indices in the area's own colours, matched to the palette
-  DSCLOG last read) into DSCLOG's far block, beside the dice log's ring
+  DSCLOG last read, among the colours the game doesn't cycle: 16-223 in Shattered Lands,
+  32-223 in the sequel, which cycles 1-31 for fire, so letters there ran orange to yellow
+  and back (`Panel.ink_first`; the floating labels the same, `Labels.ink_first`)) into DSCLOG's far block, beside the dice log's ring
   (`FAR_PANEL`; its segment `panel_seg`, header `+328`: [the far
   block](DEVELOPMENT-INTERNALS.md#the-far-block)).
 - **Putting it on screen.** DSCLOG copies the picture into the screen on show,

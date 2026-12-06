@@ -65,6 +65,15 @@ the items were got: Ar'Anda's Obsidian Dagger, in her left hand, before Shadowse
 weapon picker (SL 5900Ah, the sequel's 5D73Bh) is written again in its own bytes (`gamepatch.main_hand_first`), and
 the chance to hit shown before the swing follows the new order. Played in the sequel's street thieves' fight.
 
+**New: Wake of the Ravager, the thief's sounds** (branch `claude/ravager-thief-sounds`): the sequel now has Shattered
+Lands' two sounds of the mod's own, the breath as a thief or ranger hides in shadows in a fight and the purse's jingle
+for a picked pocket, a body looted with T and gear sold with S. They are BVOC 239 and 240 in the Loader's RESOURC2.GFF
+(the last two of the sequel's 241-entry sound table; 140 and 141 are its own sounds), and DSCLOG2 plays them as DSCLOG
+does (`SOUND_REQ` +1822, `PICK_SOUND` +1824, `SOUND_TICK`, `PLAY_SOUND`). Played in DOSBox, recorded and matched to
+the clips (r 0.994 to 0.996): on request, from a real pick and from a real hide in the Tyr ambush.
+
+**Dev** (same branch): `ravsound.py` asks DSCLOG2 for a sound; `ravstart.sh` records the sound to `PT_AUDIO`.
+
 **Fixed: the Loader, both games** (branch `claude/docs-review-leftovers`, from the docs review of 2026-12-06): turning
 **Day and night** on or off on the Options tab reaches the thief's hiding rule at once (halved only by day); before,
 the rule kept the old setting until the next start. The dice log's `night_tint` sets `stealth.CLOCK` with it.

@@ -1,7 +1,8 @@
 """DSCLOG2's last ports from Shattered Lands' DSCLOG, run in an emulated CPU: EF_CHARGES (site 247: the Effects
 screen's line under the pointer named with the effect's charges, SL's fix with it), ARROWS_FORBID (in CU_SITE,
-site 19: only a Spellarcher readies spell arrows) and the spell arrows' cast sound (ARROWS_ASK: the game's sound
-routine, B8h:0A22h, with Vampiric Touch's 6Eh). Needs nasm and unicorn, else skipped."""
+site 19: only a Spellarcher readies spell arrows), the spell arrows' cast sound (ARROWS_ASK: the game's sound
+routine, B8h:0A22h, with Vampiric Touch's 6Eh) and the mod's sounds the Loader asks for (SOUND_TICK, PLAY_SOUND: the
+hiding's and the purse's, by Shattered Lands' numbers, played as the sequel's). Needs nasm and unicorn, else skipped."""
 
 import os
 import shutil
@@ -303,6 +304,70 @@ class ArrowsSoundTests(unittest.TestCase):
         with open(os.path.join(WOTR, "RESOURCE.GFF"), "rb") as f:
             table, _ = ravlog.spell_table(f.read())
         self.assertEqual([table[s * 32 + 0x0F] for s in (3, 10, 38)], [0xFF, 0xFF, 0x6E])
+
+
+@unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
+class ModSoundTests(unittest.TestCase):
+    """SOUND_TICK (the tail's, from the map's main loop: PROBE_SCROLL's "push word sound_tick / call tail_call")
+    plays SOUND_REQ (+1822, the Loader's, by Shattered Lands' numbers) once, through the game's routine."""
+
+    @classmethod
+    def setUpClass(cls):
+        from test_dsclog_drawing import build
+        exe, cls.sym = build(ASM)
+        cls.image = exe[struct.unpack_from("<H", exe, 8)[0] * 16:]
+
+    def tick(self, request: int, sounds_on: bool = True):
+        """SOUND_TICK run with SOUND_REQ REQUEST: the bytes the game's routine was given, SOUND_REQ after and
+        MOD_SOUNDS (+1886, counted)."""
+        mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        mu.mem_write(TSR * 16, self.image)
+        hdr = TSR * 16 + self.sym["hdr"]
+        mu.mem_write(hdr + 1822, struct.pack("<H", request))
+        stub = 0xFFE0  # ("push word sound_tick / call tail_call / hlt", as PROBE_SCROLL's)
+        tick = self.sym["sound_tick"] - self.sym["TAIL_PARAS"] * 16
+        call = self.sym["tail_call"] - (stub + 6)
+        mu.mem_write(TSR * 16 + stub, b"\x68" + struct.pack("<H", tick) + b"\xE8" + struct.pack("<H", call & 0xFFFF) + b"\xF4")
+        sound = (GDS - 0x47E0 + 0x1C5F) * 16 + 0x0A22
+        mu.mem_write(sound, b"\xCB")  # (retf)
+        played = []
+        mu.hook_add(UC_HOOK_CODE, lambda uc, at, size, data: played.append(
+            uc.mem_read(SS * 16 + (uc.reg_read(r.UC_X86_REG_SP) & 0xFFFF) + 4, 1)[0]), begin=sound, end=sound)
+        for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x600, eax=0xAAAA, ebx=0xBBBB, eflags=0x2).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+        mu.emu_start(TSR * 16 + stub, TSR * 16 + stub + 6, count=100000)
+        self.assertEqual(mu.reg_read(r.UC_X86_REG_SP) & 0xFFFF, 0x600)
+        self.assertEqual((mu.reg_read(r.UC_X86_REG_AX), mu.reg_read(r.UC_X86_REG_BX)), (0xAAAA, 0xBBBB))  # (kept)
+        return played, _word(mu, hdr + 1822), _word(mu, hdr + 1886)
+
+    def test_the_hiding_s_is_the_sequel_s_239(self):
+        from dsloader import sounds
+        self.assertEqual(self.tick(sounds.HIDE_SOUND), ([sounds.RAV_HIDE_SOUND], 0xFFFF, 1))
+
+    def test_the_purse_s_is_the_sequel_s_240(self):
+        from dsloader import sounds
+        self.assertEqual(self.tick(sounds.PICK_SOUND), ([sounds.RAV_PICK_SOUND], 0xFFFF, 1))
+
+    def test_a_game_sound_as_it_is(self):
+        self.assertEqual(self.tick(0x35), ([0x35], 0xFFFF, 1))
+
+    def test_none_asked_plays_none(self):
+        self.assertEqual(self.tick(0xFFFF), ([], 0xFFFF, 0))
+
+    def test_past_the_mod_s_plays_none(self):
+        self.assertEqual(self.tick(142), ([], 0xFFFF, 0))
+
+    def test_the_numbers_match_the_loader_s(self):
+        """DSCLOG2's MOD_SOUND, RAV_MOD_SOUND (the asm) are sounds.py's numbers."""
+        from dsloader import sounds
+        with open(ASM) as f:
+            text = f.read()
+        self.assertIn("MOD_SOUND     equ %d" % sounds.HIDE_SOUND, text)
+        self.assertIn("RAV_MOD_SOUND equ %d" % sounds.RAV_HIDE_SOUND, text)
+        self.assertIn("SOUNDS        equ %d" % sounds.RAV_SOUNDS, text)
+        self.assertEqual(sounds.RAV_PICK_SOUND, sounds.RAV_HIDE_SOUND + 1)
+        self.assertEqual(sounds.PICK_SOUND, sounds.HIDE_SOUND + 1)
 
 
 if __name__ == "__main__":

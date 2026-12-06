@@ -37,6 +37,7 @@ TSR_PANEL_OFF = 140  # the picture's offset in TSR_PANEL_SEG's segment (DSCLOG's
 PANEL_W, PANEL_H = 180, 78  # (DSCLOG's PANEL_W, PANEL_H)
 PANEL_X0, PANEL_Y0 = 136, 120  # (DSCLOG's: where on the screen)
 FIRST, LAST = 16, 223  # the palette's colours the game doesn't animate (DSCLOG's DARK_FIRST, DARK_LAST)
+SEQUEL_FIRST = 32  # (the sequel cycles 1-31: ravlog.RED_FIRST; inks there shimmered fire's colours)
 FONT_INK, FONT_SHADOW = 254, 20  # (art.FONT_INK, FONT_SHADOW: the font's pixels)
 
 # the detail levels (the Options tab's combat_log_level)
@@ -310,12 +311,12 @@ def rgb(colour: str) -> RGB:
     return tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5))
 
 
-def nearest(dac: bytes, colour: RGB) -> int:
+def nearest(dac: bytes, colour: RGB, first: int = FIRST) -> int:
     """The palette index (FIRST to LAST) nearest to COLOUR (0-255 a channel) in DAC (0-63 a
-    channel, as the VGA's)."""
+    channel, as the VGA's); in the sequel FIRST is SEQUEL_FIRST (it cycles 16-31 too)."""
     def distance(index: int) -> int:
         return sum((dac[index * 3 + c] * 4 + dac[index * 3 + c] // 16 - colour[c]) ** 2 for c in range(3))
-    return min(range(FIRST, LAST + 1), key=distance)
+    return min(range(first, LAST + 1), key=distance)
 
 
 def _speckle(x: int, y: int) -> int:
@@ -347,9 +348,9 @@ def mottle(x: int, y: int) -> int:
     return 0 if v < 92 else 1 if v < 118 else 2 if v < 160 else 3
 
 
-def inks(dac: bytes) -> Dict[str, int]:
-    """Each of COLOURS as its nearest index in DAC."""
-    return {name: nearest(dac, rgb(c)) for name, c in COLOURS.items()}
+def inks(dac: bytes, first: int = FIRST) -> Dict[str, int]:
+    """Each of COLOURS as its nearest index in DAC, from FIRST (nearest)."""
+    return {name: nearest(dac, rgb(c), first) for name, c in COLOURS.items()}
 
 
 class Geometry(NamedTuple):
@@ -740,6 +741,8 @@ def draw(background: bytes, font, ink: Dict[str, int], top: str, lines: List[Lin
 
 
 class Panel:
+    ink_first = FIRST  # (the first colour its inks may take: the sequel's SEQUEL_FIRST)
+
     def __init__(self):
         self._on: Optional[bool] = None
         self._palettes = 0
@@ -879,7 +882,7 @@ class Panel:
         names = names or {}
         if on and palettes and palettes != self._palettes:
             self._dac = tsr_dac(guest, tsr_hdr)
-            self._ink = inks(self._dac)
+            self._ink = inks(self._dac, self.ink_first)
             self._backgrounds = {}
             self._palettes = palettes
             self._shown = None

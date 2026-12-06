@@ -2650,3 +2650,15 @@ DOSBox (2026-11-05, its output recorded with `PT_AUDIO` and matched with the cli
 0.997): both on request, in either order and after one of the game's, entries 131 and 132 as the
 game had them afterwards, and from a real pick and a real hide. Tests: `test_sounds.py`,
 `UseItemTests.test_sound_tick`, `test_pick_sound`.
+
+**In Wake of the Ravager** (2026-12-06) the same two sounds play. The sequel's table of sounds (40C3:0D2Eh, 6 bytes
+each) has 241 entries, every one digital, sound N's descriptor naming BVOC N; 140 and 141 are its own sounds, and its
+routine (3654:04FEh, called from B8h:0A22h) reads past the table for 241 on, a "Mel Fatal Error #31" (seen with the first
+try at 241). So the mod's are the table's last two, BVOC 239 and 240 (`sounds.RAV_HIDE_SOUND`, `RAV_PICK_SOUND`;
+`sounds.rav_chunks` into the Loader's RESOURC2.GFF, `ravager.MOD_SOUNDS`), which the game has no chunks of, and
+nothing is lent. The Loader asks DSCLOG2 by Shattered Lands' numbers in the same header words (+1822, +1824);
+DSCLOG2's `PLAY_SOUND` (the tail's) turns 140 and 141 into 239 and 240, `SOUND_TICK` runs from `PROBE_SCROLL`, and
+`PP_HAND` plays `PICK_SOUND` as the pick's text is shown; `MOD_SOUNDS` (+1886) counts them. A hide on a fight's last
+turn is heard once the fight's closing message is gone (the map's main loop doesn't run under it), as in Shattered
+Lands. Seen in DOSBox, recorded and matched (r 0.994 to 0.996, logs/2026-12-06-ravager-thief-sounds.md). Tests:
+`test_sounds.py`'s Ravager classes, `test_ravfinal.ModSoundTests`, `test_ravlog.StealthPortTests`.
