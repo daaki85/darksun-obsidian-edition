@@ -217,6 +217,12 @@ BLURBS = {
     "shovel": "A spade for digging: with it, the party can dig where something lies buried.",
     "rope": "A coil of strong rope, for climbing down or tying up.",
     "junk": "Odds and ends of no use to anyone.",
+    "genie bottle": "A stoppered bottle with a genie bound inside; whoever holds it may ask the genie for a wish.",
+    "bone crank": "A crank of carved bone that fits the broken wheels of some doors: use it on one to open the door.",
+    "statue piece": "A piece broken off a statue; someone wants the pieces back and will come looking for them.",
+    "wind potion": "A flask holding a captive wind. Used at the right moment, it frees what dark magic has bound.",
+    "skull": "A bleached skull, old and dry.",
+    "crystal heart": "A crystal heart, given by a lost spirit as a token; it belongs on an altar.",
     "journal": "A book written by hand: its owner's own notes and records.",
     "key": "A key to the locks of the slave pens.",
     "bag": "A small sack or pouch of cloth, leather or burlap; a magic one looks just like any other.",
@@ -242,7 +248,10 @@ SL_SCROLL, SL_PSIONIC, SL_WANDS = 96, 99, range(70, 74)  # (Shattered Lands' spe
 # by their spell or power; its wands: itemwatch)
 PACK_WORDS = (("Wand", "wand"), ("Llod's Rod", "rod"), ("Rod", "rod"), ("One-use Scroll", "scroll"),
               ("Bracelet", "psionic"), ("Powerstone", "psionic"), ("Lyre", "lyre"), ("Deck of", "deck"), ("Orb of", "orb"))
-PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": "junk", "Slavepen key": "key"}
+PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": "junk", "Slavepen key": "key",
+              "Genie Bottle": "genie bottle", "Bone Crank": "bone crank", "Statue Piece": "statue piece",
+              "Wind Potion": "wind potion", "skull": "skull", "Tristram-heart": "crystal heart",
+              "Degula's Tear": "gem", "Dreaming Eye": "gem"}  # (story things by name, from the walkthrough)
 VULTURE_MEAL = True  # (the cooked vulture switch, from the dice log: the vulture's blurb says what it is for)
 CLOTHES = ("Pants", "Shirt", "Tunic", "Coat")  # (worn clothing, the sequel's Pants)
 HEAD_WORDS = (("Ioun", "ioun stone"), ("Crown", "crown"), ("Circlet", "circlet"), ("Arrowbane", "circlet"))
@@ -316,6 +325,9 @@ def _worn_key(typ: bytes, name: str) -> str:
     in the pack, by name; "" for none."""
     from . import restrict
     slot = typ[9]
+    if name in PACK_NAMES:
+        key = PACK_NAMES[name]
+        return "vulture meal" if key == "vulture" and VULTURE_MEAL else key
     if name.endswith((" Journal", " Book")):  # (Nagi's Journal is marked for the hands)
         return "journal"
     if slot and name in CLOTHES:
@@ -331,9 +343,7 @@ def _worn_key(typ: bytes, name: str) -> str:
         return next((key for word, key in words if word in name), "")
     if slot == 0 and name in FRUIT:
         return "fruit"
-    if slot == 0 and name in PACK_NAMES:
-        key = PACK_NAMES[name]
-        return "vulture meal" if key == "vulture" and VULTURE_MEAL else key
+
     if slot == 0 and name.startswith(("Tome", "Spellbook")):
         return "tome" if name.startswith("Tome") else "spellbook"
     if slot == 0 and name not in ("Metal Rod", "Crystal Rod"):
