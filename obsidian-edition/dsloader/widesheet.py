@@ -181,6 +181,9 @@ BLURBS = {
     "amulet": "A charm hung on a chain at the neck, or pinned to a shirt or cloak; the magic is in the charm, not "
               "the chain.",
     "circlet": "A band worn about the brow: no armour, so it leaves no room for a helm.",
+    "ioun stone": "A small enchanted stone that circles its owner's head; caught or carried off, its magic stops.",
+    "clothing": "Woven cloth or felt sewn into clothes: light on the skin, and some shade from the sun.",
+    "bag": "A small sack or pouch of cloth, leather or burlap; a magic one looks just like any other.",
     "crown": "A crown of precious metal and fine stones, made for a ruler's head; few dare wear one openly.",
     "gem": "A cut stone, faceted or polished smooth; its worth lies in its size, colour, clearness and cutting.",
     "tome": "A magic book that looks like any other work of lore; once studied it is gone, and its reader is "
@@ -199,7 +202,8 @@ WORN = {CHEST: "robe", WAIST: "girdle", ARM: "bracers", FOOT: "boots", HAND: "gl
         FINGER: "finger ring"}
 NECK_WORDS = (("Amulet", "amulet"), ("Scarab", "amulet"), ("Talisman", "amulet"), ("Pendant", "amulet"),
               ("Ruby", "gem"))
-HEAD_WORDS = (("Crown", "crown"), ("Circlet", "circlet"), ("Arrowbane", "circlet"))
+CLOTHES = ("Pants", "Shirt", "Tunic", "Coat")  # (worn clothing, the sequel's Pants)
+HEAD_WORDS = (("Ioun", "ioun stone"), ("Crown", "crown"), ("Circlet", "circlet"), ("Arrowbane", "circlet"))
 FRUIT = ("Apple", "Banana", "Corn", "Grapes", "Guava", "Lemon", "Lime", "Orange", "Passion Fruit", "Pear",
          "Starfruit", "Fruit")
 ITEM_ROW = "<32s24s4s24s96s224s128s"  # name, kind, the hands for each member (1, 2; 0: not a weapon), heading, sentence, INFO, blurb
@@ -242,9 +246,11 @@ def _worn_key(typ: bytes, name: str) -> str:
     restrict's tests), a head's or neck's by its name; fruit and gems in the pack by name; "" for none."""
     from . import restrict
     slot = typ[9]
+    if slot and name in CLOTHES:
+        return "clothing"
     if slot == ARM and not restrict.is_bracers(typ) or slot == CHEST and not restrict.is_robe(typ):
         return ""
-    if slot == WAIST and not ("Belt" in name or "Girdle" in name):  # (the sequel's Pants)
+    if slot == WAIST and not ("Belt" in name or "Girdle" in name):
         return ""
     if slot in WORN:
         return WORN[slot]
@@ -255,6 +261,8 @@ def _worn_key(typ: bytes, name: str) -> str:
         return "fruit"
     if slot == 0 and name.startswith(("Tome", "Spellbook")):
         return "tome" if name.startswith("Tome") else "spellbook"
+    if slot == 0 and name.lower().startswith("bag"):
+        return "bag"
     return "gem" if slot == 0 and (name == "Gem" or name.endswith(" Gem")) else ""
 
 
