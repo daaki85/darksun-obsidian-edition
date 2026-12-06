@@ -188,7 +188,8 @@ BLURBS = {
     "rod": "A rod about three feet long, of metal, wood or bone, plain or carved; most hold charges that each use "
            "spends.",
     "scroll": "A spell written in its own magic cipher; read aloud, its magic is cast and the writing is gone.",
-    "bracelet": "A band for the wrist holding a power that its wearer can call on.",
+    "psionic": "A psionic item: a psionicist poured a mental power into it, and something of a mind lives on "
+               "inside.",
     "lyre": "A small harp, plucked by hand; a magic one works its power when it is played.",
     "deck": "A pack of stiff parchment cards, each with a picture; drawing a card lets its magic loose.",
     "orb": "A sphere like a crystal ball, kept in a stand so it won't roll; many great relics are orbs.",
@@ -216,10 +217,10 @@ WORN = {CHEST: "robe", WAIST: "girdle", ARM: "bracers", FOOT: "boots", HAND: "gl
         FINGER: "finger ring"}
 NECK_WORDS = (("Amulet", "amulet"), ("Scarab", "amulet"), ("Talisman", "amulet"), ("Pendant", "amulet"),
               ("Ruby", "gem"))
-SL_SCROLLS, SL_WANDS = (96, 99), range(70, 74)  # (Shattered Lands' spell and psionic scrolls, named by their
-# spell; its wands: itemwatch)
+SL_SCROLL, SL_PSIONIC, SL_WANDS = 96, 99, range(70, 74)  # (Shattered Lands' spell and psionic scrolls, named
+# by their spell or power; its wands: itemwatch)
 PACK_WORDS = (("Wand", "wand"), ("Llod's Rod", "rod"), ("Rod", "rod"), ("One-use Scroll", "scroll"),
-              ("Bracelet", "bracelet"), ("Lyre", "lyre"), ("Deck of", "deck"), ("Orb of", "orb"))
+              ("Bracelet", "psionic"), ("Powerstone", "psionic"), ("Lyre", "lyre"), ("Deck of", "deck"), ("Orb of", "orb"))
 CLOTHES = ("Pants", "Shirt", "Tunic", "Coat")  # (worn clothing, the sequel's Pants)
 HEAD_WORDS = (("Ioun", "ioun stone"), ("Crown", "crown"), ("Circlet", "circlet"), ("Arrowbane", "circlet"))
 FRUIT = ("Apple", "Banana", "Corn", "Grapes", "Guava", "Lemon", "Lime", "Orange", "Passion Fruit", "Pear",
@@ -255,8 +256,10 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
         return "metal shield" if restrict.material(typ) == restrict.METAL else "shield"
     if not restrict.is_armour(typ):
         sequel = type(gd).__name__ == "RavGameData"
-        if not sequel and item_type in SL_SCROLLS and name != "Messenger's Scroll":
+        if not sequel and item_type == SL_SCROLL and name != "Messenger's Scroll":
             return "scroll"
+        if not sequel and item_type == SL_PSIONIC:
+            return "psionic"
         if not sequel and item_type in SL_WANDS:
             return "wand"
         return _worn_key(typ, name)
