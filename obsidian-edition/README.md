@@ -98,8 +98,9 @@ Loader's **Options** tab ([each switch, its default and when it counts](#the-opt
   [spell lists](PLAYER-GUIDE.md#spell-lists) and [new
   items](PLAYER-GUIDE.md#new-items); every item in [Items](ITEMS.md)).
 - **Graphics.** The party's gear on its figures, shadows, dust, see-through
-  figures, elves and half-elves of their own look, and magic items' icons
-  that shine ([Graphics](FEATURES.md#graphics)).
+  figures, elves and half-elves of their own look, magic items' icons
+  that shine ([Graphics](FEATURES.md#graphics)), and [day and night](FEATURES.md#day-and-night) with
+  lights to carry.
 - **Quality of life.** Better [controls](FEATURES.md#controls), [quick saves and
   autosaves](FEATURES.md#quick-save-quick-load-and-autosave), [more saves and
   characters](FEATURES.md#saves), a [game
@@ -300,8 +301,11 @@ installed beside it and first on the path, which can't follow the game. These pa
 commands are typed the same way.)
 
 It reads the game's data from the GOG folder and the mod's `dos` folder, and keeps what it builds
-(`build\ds1o` and the like: the memory images and the translated code) next to itself; DOSBox's own settings (the window's size, full screen, the speed)
-don't apply to it. Double-clicked on its own, in or beside this folder, its picker's buttons marked
+(`build\ds1o` and the like: the memory images and the translated code) next to itself; DOSBox's own settings (the speed, the
+picture, the music device) don't apply to it, but the **Game window** choice does ([16:9 sizes](#every-time-you-play) in its wide view).
+In the wide view the Loader also gives it the text its screens show beside the game's: the creation screen's
+panel on each race, class and kit, from these pages, and each weapon's kind, hands and trait in the item box.
+Double-clicked on its own, in or beside this folder, its picker's buttons marked
 OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader launch`, naming the
 program with `--recompiled`: that start is the program's whatever engine is chosen on the Options tab):
 the game starts and the Loader's window opens beside it, with the dice log, and the Options tab's engine
@@ -527,7 +531,7 @@ Every switch on the Loader's **Options** tab, in the tab's order and under its
 sections, with the words the Loader gives it. They count in games started from
 the Loader or its `.bat` files. **Restore defaults**, at the bottom of the tab,
 sets every switch back to the default below; it leaves the Wake of the Ravager folder, the DOSBox-X
-program, the soundfont file and the settings [elsewhere in the Loader](#elsewhere-in-the-loader) as they are. Where a row lists
+program, the soundfont file, the GUS patches and the settings [elsewhere in the Loader](#elsewhere-in-the-loader) as they are. Where a row lists
 choices (separated by /), one of them is picked.
 
 **Takes effect** says when a change counts:
@@ -557,6 +561,7 @@ A settings file from an older Loader with one of these unticked has it on all th
 | The chance to hit: with an enemy chosen with Tab, what the d20 must show to hit it and the chance, in the dice log and the combat log's header | on | at once | [The chance to hit before the swing](FEATURES.md#the-chance-to-hit-before-the-swing) |
 | The chance to hit under the pointer: in a fight, with the pointer over an enemy, what the d20 must show and the chance float over it | on | at once | [The chance to hit before the swing](FEATURES.md#the-chance-to-hit-before-the-swing) |
 | Squares in reach: in a fight, a small cross on each square the party member whose turn it is can still walk to (hidden until R shows them in a fight) | on | at once | [Squares in reach](FEATURES.md#squares-in-reach) |
+| Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map | on | at once (hiding halved only by day: next start) | [Day and night](FEATURES.md#day-and-night) |
 | F10 takes a whole move back: after the last step too, the party member can walk again (the game's F10 puts it back but lets it walk no more) | on | at once | [F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back) |
 | Showing what can be used: hold Alt on the map, out of a fight | on | at once | [Showing what can be used](FEATURES.md#showing-what-can-be-used-alt) |
 
@@ -610,6 +615,7 @@ once.")
 | Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture and music](FEATURES.md#picture-and-music) |
 | Music device | Windows' default | next start | a MIDI device of Windows' to play the game's music, by name: [Picture and music](FEATURES.md#picture-and-music) |
 | Choose a soundfont file... | (a button) | | with DOSBox-X as the engine, the soundfont (a `.sf2` file of your own) its built-in synthesizer plays the music through; **No soundfont** forgets it: [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) |
+| GUS patches (Dark Sun Recompiled only) | none (the program's own `dsun.ini` decides: the FM music) | next start | its buttons **Choose a folder...**, **Choose a .cfg file...** and **No patches**: Gravis UltraSound patches (`.pat`) of yours, a folder or a TiMidity `.cfg`, for Shattered Lands' GUS music on Dark Sun Recompiled: [Picture and music](FEATURES.md#picture-and-music) |
 
 **Wake of the Ravager (optional)** and **Saves**
 

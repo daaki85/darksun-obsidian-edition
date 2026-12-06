@@ -45,7 +45,10 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
-In testing for both games, guards and other travellers carry lights that follow them indoors and after dark. A hostile carrier can leave a torch or lantern behind. [Trial placements and pictures](reports/light-sources/npcs/README.md)
+**On the branch `obsidian-edition`, for the next release** (both games): day and night, with torches, a hooded
+lantern and the Eternal Light Coin to carry and fires and people that light the map; undead stronger at night,
+shots worse in the dark and a fire cleric stronger in the sun; psionic defence modes as the manuals have them; elves
+1 better to hit with bows and long and short swords ([the changelog](CHANGELOG.md#unreleased-branch-obsidian-edition)).
 
 **Obsidian Edition 2.20.4** is out: a creature's AC in a fight no longer comes out wildly wrong (Merzol's
 AC -21724 on Dark Sun Recompiled), and four dice-log fixes ([release notes](release-notes/v2.20.4.md)).

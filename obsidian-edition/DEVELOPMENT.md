@@ -363,6 +363,9 @@ Before it:
    every picture the outfits' colour rounds, the new small figures, the four rows of weapon specs and the
    squares hidden until R (#369) had dated was retaken, the squares hidden in each fight picture but
    `squares-in-reach.png`; `show-usable.png` was kept (none of the party is in it).
+   For the next release (the docs review of 2026-12-06): `docs/options.png` (its In the game section has
+   no Day and night switch, its Picture and music section no GUS patches row) and `docs/bonescale.png`
+   (the inventory without the lantern square below the waist, `lightslot.POSITION`).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`. Done for 2.20.0 (2026-11-29): 109 KB to 73 KB, the longest entries cut to a few lines.
@@ -425,6 +428,8 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `__init__.py` | the package, its `__version__` | [Making a release](#making-a-release) |
 | `__main__.py` | the command line, `python -m dsloader <command>` | [From a command prompt](#from-a-command-prompt) |
 | `launch.py` | starts the GOG release in DOSBox with the dice log: the config, the copies, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
+| `widesheet.py` | Dark Sun Recompiled's selected-party sheet text and the item board's weapon rows, a private folder for each start | [README: Dark Sun Recompiled](README.md#dark-sun-recompiled) |
+| `creationinfo.py` | Dark Sun Recompiled's wide creation screen's information panel, read from PLAYER-GUIDE.md and KITS.md | [README: Dark Sun Recompiled](README.md#dark-sun-recompiled) |
 | `prepcache.py` | the start's slow copies kept from one start to the next while nothing they are made from changes (both games) | [Glossary: the Loader's copy](#glossary) |
 | `midiout.py` | the music device: where DOSBox sends the game's General MIDI music (the picture's lines are `launch.display_lines`) | [SCREENS: picture and music](DEVELOPMENT-SCREENS.md#picture-and-music) |
 | `gamepatch.py` | the patched game, DSUNLOG.EXE: `PATCHES` | [INTERNALS: the dice log](DEVELOPMENT-INTERNALS.md#how-the-dice-log-works) |
@@ -504,6 +509,12 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | Module | What it does | Section |
 |---|---|---|
 | `daynight.py` | the day and the night's rules: undead at night, shots in the dark, fire clerics in the sun | [RULES: day and night rules](DEVELOPMENT-RULES.md#day-and-night-rules) |
+| `nighttint.py` | day and night on the map: the map's colours for the hour (DSCLOG's `NIGHT_PASS`) | [RULES: day and night rules](DEVELOPMENT-RULES.md#day-and-night-rules) |
+| `lightslot.py` | the inventory's light square and the worn places that light a carrier | [FEATURES: day and night](FEATURES.md#day-and-night) (no contributor section yet) |
+| `torchfuel.py` | a torch's minutes left, kept in the item's charges byte | [FEATURES: day and night](FEATURES.md#day-and-night) |
+| `lightart.py` | the carried lights' pictures (both games use Shattered Lands' drawings) | [FEATURES: day and night](FEATURES.md#day-and-night) |
+| `worldlights.py` | the light of things on the map, by the picture the game is drawing | [FEATURES: day and night](FEATURES.md#day-and-night) |
+| `npclights.py` | the people who carry a light, by the region's placement number and stock object | [FEATURES: day and night](FEATURES.md#day-and-night) |
 | `dataitems.py` | the new items written into the game's objects (SEGOBJEX) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `npcitems.py` | the Loader's items on people in the slave pens | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
