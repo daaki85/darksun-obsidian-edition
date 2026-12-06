@@ -1057,9 +1057,7 @@ in the same section. **Wake of the Ravager**, started from the Loader, runs in t
 DOSBox-X with its CD and its music tracks mounted as in GOG's DOSBox (GOG's `DOSBOX` folder isn't
 needed then), or in its own GOG DOSBox when that is the engine. A third way needs no emulator:
 [Dark Sun Recompiled](README.md#dark-sun-recompiled), the game translated into a program of its own,
-started in place of DOSBox when it is found and no engine is chosen here. Its wide view shows the Loader's
-text beside the game's: the creation screen's panel on each race, class and kit, and in the item box each item's
-full name, a weapon's kind, hands and trait, and a line on what the weapon or armour is.
+started in place of DOSBox when it is found and no engine is chosen here.
 
 Why DOSBox-X:
 
