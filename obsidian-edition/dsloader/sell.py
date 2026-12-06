@@ -1,19 +1,21 @@
 """Selling a party member's plain gear in one go (the user's ask, 2026-11-11, after looting: S).
 
-On a shop's screen, S sells everything plain in the backpack of the party member on show: a
+On a shop's screen, S offers for everything plain in the backpack of the party member on show: a
 weapon (melee, missile or thrown), armour, a shield, or anything worn (a cloak, boots, a belt, a
 helm), with no plus and no magical power. What is worn or held is never sold, nor ammunition or
-anything of metal (the user's choices), anything magic, keys, scrolls, food, water, gems, or what the shop won't buy (a
-price of 9999).
+anything of metal (the user's choices), anything magic, keys, scrolls, food, water, gems, or what the
+shop won't buy (a price of 9999).
 
-DSCLOG's SELL_KEY makes the key Escape, which shuts the shop (back to its merchant's talk), and
-counts it (SELL_SEQ, header +1852) with the member on show (SELL_MEMBER, +1854: the game's
-3931h:25Bh) and the merchant (+1856, DS:179Ch); SHOP_AT (+1858) is the BIOS tick of the shop's
-loop's last pass. Once the shop is shut, the dice log calls sell(): each thing is paid for as the
-game's shop pays (83CCAh on): its price (+06h), times its count (+02h) when its type stacks (the
-type's +0Fh bit 2), 60% of the price with Shops as in AD&D (prices.sell_price, DSCLOG's
-SELL_PRICE), added to the party's money; and freed, as the game frees what it buys (ring.unlink).
-The dice log says what went and for how much, with the purse's sound."""
+DSCLOG's SELL_KEY counts the key (SELL_SEQ, header +1852) with the member on show (SELL_MEMBER, +1854:
+the game's 3931h:25Bh) and the merchant (+1856, DS:179Ch), and lets it on to the shop, which stays open
+(the user's ask, 2026-12-06: S shut it before). The dice log answers in SELL_BOX (the tail's, right
+after SAVE_TEXT: box_at) with the total the shop would pay (offer: "I'll give you 95$"), or words for
+nothing to sell; DSCLOG's SELL_ASK puts it on the box a shop asks with when an item is sold (TAKE IT,
+LEAVE IT). TAKE IT: sell() sells it all, each thing paid for as the game's shop pays (83CCAh on): its
+price (+06h), times its count (+02h) when its type stacks (the type's +0Fh bit 2), 60% of the price
+with Shops as in AD&D (prices.sell_price, DSCLOG's SELL_PRICE), added to the party's money; and freed,
+as the game frees what it buys (ring.unlink). SB_DONE then says so, and the shop's screen is drawn
+again. The dice log says what went and for how much, with the purse's sound."""
 
 import struct
 from typing import Dict, List, Tuple
@@ -22,6 +24,13 @@ from . import game, pickpocket, prices, restrict, ring
 from .game import GameData
 
 TSR_SELL_SEQ, TSR_SELL_MEMBER, TSR_SELL_MERCHANT, TSR_SHOP_AT = 1852, 1854, 1856, 1858  # (DSCLOG's header)
+TSR_TAIL_SEG, TSR_SAVE_OFF = 1834, 1888  # (... the tail's segment and SAVE_TEXT's offset in it)
+SAVE_TEXT_BYTES = 64 + 48  # (SAVE_TEXT: SAVE_FILE and SAVE_NAME; SELL_BOX right after it)
+SB_OFFER, SB_KIND, SB_TAKE, SB_DONE, SB_TEXT = 0, 2, 4, 6, 8  # (SELL_BOX's words, then its text)
+SB_TEXT_LEN = 40  # (with its NUL)
+OFFER, NOTHING = 1, 0  # (SB_KIND)
+OFFER_TEXT = "I'll give you {}$"  # (the game's own offer for an item sold, DS:2F1Ah)
+NOTHING_TEXT = "NOTHING TO SELL"  # (where the game says SOLD!)
 BIOS_TICK = 0x46C
 SHOP_FRESH = 2  # (DSCLOG's: the shop's screen up while its loop ran this recently)
 NOT_FOR_SALE = 9999
@@ -41,6 +50,13 @@ def shop_up(gd: GameData, tsr_hdr: int) -> bool:
     at, = struct.unpack("<H", gd.guest.read(tsr_hdr + TSR_SHOP_AT, 2))
     now = bios_tick(gd)
     return at != 0 and (now - at) & 0xFFFF <= SHOP_FRESH
+
+
+def box_at(gd: GameData, tsr_hdr: int) -> int:
+    """SELL_BOX's address: DSCLOG's tail, right after SAVE_TEXT."""
+    seg, off = struct.unpack("<H", gd.guest.read(tsr_hdr + TSR_TAIL_SEG, 2))[0], \
+        struct.unpack("<H", gd.guest.read(tsr_hdr + TSR_SAVE_OFF, 2))[0]
+    return seg * 16 + off + SAVE_TEXT_BYTES
 
 
 def plain_gear(gd: GameData, rec: bytes) -> bool:
@@ -70,19 +86,42 @@ def price(gd: GameData, rec: bytes) -> int:
     return value
 
 
+def goods(gd: GameData, member: int) -> List[Tuple[int, bytes]]:
+    """Party member MEMBER's plain gear in its backpack: (item number, record) each."""
+    if not 0 <= member < game.PARTY_SIZE:
+        return []
+    it = ring.held(gd)  # (the game busy with its lists: ItemsBusy, in a later pass; read once held)
+    thing, = struct.unpack_from("<h", gd.creature(member), pickpocket.PACK_LIST)
+    return [(i, rec) for i, rec in it.chain(thing, inside=False)
+            if rec[game.ITEM_SLOT] in pickpocket.BACKPACK and plain_gear(gd, rec)]
+
+
+def offer(gd: GameData, member: int) -> Tuple[int, str]:
+    """What the shop offers for MEMBER's plain gear: (SB_KIND, the box's words)."""
+    total = sum(price(gd, rec) for _, rec in goods(gd, member))
+    if not total:
+        return NOTHING, NOTHING_TEXT
+    return OFFER, OFFER_TEXT.format(total)
+
+
+def write_offer(gd: GameData, box: int, seq: int, kind: int, text: str) -> None:
+    """The offer for S number SEQ in SELL_BOX at BOX: its kind and words, then SB_OFFER (DSCLOG waits on it)."""
+    words = text.encode("ascii", "replace")[:SB_TEXT_LEN - 1] + b"\0"
+    gd.guest.write(box + SB_TEXT, words)
+    gd.guest.write(box + SB_KIND, struct.pack("<H", kind))
+    gd.guest.write(box + SB_OFFER, struct.pack("<H", seq))
+
+
 def sell(gd: GameData, member: int) -> Tuple[List[str], int]:
     """Party member MEMBER's plain gear in its backpack sold: the dice log's lines and the money."""
     if not 0 <= member < game.PARTY_SIZE:
         return [], 0
-    it = ring.held(gd)  # (the game busy with its lists: ItemsBusy, in a later pass; read once held)
-    thing, = struct.unpack_from("<h", gd.creature(member), pickpocket.PACK_LIST)
-    goods = [(i, rec) for i, rec in it.chain(thing, inside=False)
-             if rec[game.ITEM_SLOT] in pickpocket.BACKPACK and plain_gear(gd, rec)]
-    if not goods:
+    goods_now = goods(gd, member)
+    if not goods_now:
         return [f"{gd.creature_name(member)} has no plain gear in the backpack to sell."], 0
     sold: Dict[str, List[int]] = {}  # name: [how many, paid]
     total = 0
-    for item, rec in goods:
+    for item, rec in goods_now:
         paid = price(gd, rec)
         name = gd.item_label(rec, gd.item_type_record(rec))
         # each item paid for before it leaves, and the pay taken back if it can't: a failed write
