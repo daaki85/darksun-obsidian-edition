@@ -3031,6 +3031,22 @@ class RoundAndTurnTests(unittest.TestCase):
         struct.pack_into("<h", m, DS * 16 + game.WHOSE_TURN, 0)
         self.assertEqual(self.log.turn_lines(), [])
 
+    def test_hiding_ends_with_the_fight(self):
+        """A thief still hidden when the fight ends (no turn after hers) comes out of hiding: no
+        longer drawn see-through after the fight (Daaki, 2026-12-06); while the fight is on, kept."""
+        from dsloader import stealth
+        m = self.log.guest.mem
+        word = HDR + stealth.TSR_STEALTH
+        self.round(600)
+        struct.pack_into("<h", m, DS * 16 + game.WHOSE_TURN, 1)
+        self.log.turn_lines()
+        struct.pack_into("<H", m, word, 1 << 1)  # (she hid on her turn)
+        self.assertEqual(self.log.turn_lines(), [])
+        self.assertEqual(struct.unpack_from("<H", m, word)[0], 2)  # (the fight on: still hidden)
+        fight_on(self.log, False)  # (the last foe down in her turn: the turn word stays hers)
+        self.assertEqual(self.log.turn_lines(), [])
+        self.assertEqual(struct.unpack_from("<H", m, word)[0], 0)
+
     def test_last_turn_then_first_turn(self):
         """Last in one round and first in the next: a new turn (a thief hides again); someone
         else first: the last round's last turn isn't taken for a new one meanwhile; one first
