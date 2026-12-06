@@ -291,6 +291,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 **People and quests** (Shattered Lands; the sequel's own are in the next group)
 
 - **[Fixed]** **Pehtucl's ambush** sent every guard in the pens; **Kurzak's door** could stand open and bar the way; Kurzak still called for a dead **Legcrusher**, and took a party that asked to fight off to **Pehtucl** once Mirlon had his gem.
+- **[Fixed]** The arena's **tied-up prisoner** asked "I... I... who are you?", but telling him your name only made him mumble again and kept it in his menu, so the talk went round in circles; now he pleads for water.
 - **[Fixed]** The **Trustee** could stop on his rounds for good; walkers in a save stood still once it was loaded.
 - **[Fixed]** **Alagorn** told two items wrong, and showed an empty clothes menu.
 - **[Fixed]** The **sewer grate**'s hack, a ranger's **tracking** at the Wagon Train, the **Rebel Mindhome**'s repeated award, the **messenger** and the **Draj serf** (found by yuan-ti and OpenDS).
