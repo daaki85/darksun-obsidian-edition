@@ -101,7 +101,7 @@ class PlacedLightTests(unittest.TestCase):
         rav_copy = ravgear.from_files(original, str(sl), str(rav))
         for objects, shop, chest, offset in ((sl_copy, 233, 1568, 0), (rav_copy, 58, 5164, 20000)):
             for source, pic, price in ((shop, lightart.TORCH, 1), (shop, lightart.LANTERN, 10),
-                                       (chest, lightart.COIN, 0)):
+                                       (chest, lightart.COIN, 500)):
                 obj = pic + offset
                 records, _ = dataitems.records(objects["RDFF", source])
                 matches = [r.data for r in records if r.kind == dataitems.ITEM
