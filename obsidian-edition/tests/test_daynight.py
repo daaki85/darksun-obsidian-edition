@@ -61,6 +61,18 @@ class DayNightTests(unittest.TestCase):
         self.assertEqual(self.m[0x8000 + dicelog.TSR_KIT_OUTDOORS], want)
         self.assertEqual(log.day_night, want)
 
+    def test_fire_bits(self):
+        """daynight.fire_bits, DSCLOG's FIRE_SUNS (SL's header +1903, written with KIT_OUTDOORS): a fire cleric's
+        bit by day under the sky (its own bit, or the map open to the sun), none at night or under a roof; the
+        sequel's Loader writes none (DSCLOG2 reads the sheet itself)."""
+        from dsloader import ravlog
+        self.m[SHEETS + game.SHEET_CLASSES] = daynight.FIRE_CLERIC  # (Dag, member 0)
+        for bits, want in ((1, 1), (0, 0), (daynight.DN_SUN_MAP, 1), (1 | daynight.DN_NIGHT, 0), (2, 0)):
+            with self.subTest(bits=bits):
+                self.assertEqual(daynight.fire_bits(self.gd, bits, 1), want)
+        self.assertEqual(dicelog.DiceLog.fire_suns_at, dicelog.TSR_FIRE_SUNS)
+        self.assertIsNone(ravlog.RavDiceLog.fire_suns_at)
+
     def test_fire_cleric_line(self):
         """A party member with a Cleric (fire) class casting a priest spell with the sun on it: the dice log says
         it is cast a level higher (DSCLOG's FIRE_SUN); at night, under a roof, a wizard spell or another class

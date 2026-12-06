@@ -74,6 +74,7 @@ TSR_READ_LANG = 362  # each party member's chance to read languages, kept with S
 TSR_LEARN_READ = 366  # a Shinobi's try at a scroll: the d100 to read it and the chance (intlearn.py)
 TSR_LEARN_SPELL_HI = None  # (the spell's high byte, where the helper has one: DSCLOG2's +2078, ravlog's layout)
 TSR_KIT_OUTDOORS = 350  # bit N: party member N under the open sky (the Loader's: _kit_tick)
+TSR_FIRE_SUNS = 1903  # bit N: party member N a fire cleric with the sun on it (daynight.fire_bits: DSCLOG's FIRE_SUNS)
 TSR_RULES_HI = 270  # the rules' bits past 16 (game.RULE_KITS), shifted down
 TSR_LEARN = 272  # a preserver's try at a scroll's spell: count, who, spell, INT, chance, d100, result (intlearn.py)
 # character creation: each ability's 4d4 rolled (counted), and the last four of each, STR to CHA (DSCLOG's
@@ -589,6 +590,9 @@ class DiceLog:
     # The code after the roll of a game's own per-round burn whose 1d4 is Sunstroke's heat: none in Shattered
     # Lands (DSCLOG's KIND_HEAT tells of it there), the sequel's (ravlog.RavDiceLog)
     HEAT_RETURN: Optional[bytes] = None
+    # DSCLOG's FIRE_SUNS, the header's byte for a fire cleric in the sun (daynight.fire_bits); DSCLOG2 works it
+    # out itself (ravlog.RavDiceLog: None)
+    fire_suns_at: Optional[int] = TSR_FIRE_SUNS
 
     def __init__(self, guest: GuestMemory, record_everything: bool = False):
         self.guest = guest
@@ -1569,6 +1573,9 @@ class DiceLog:
             bits |= daynight.header_bits(self.game, bits)
             self.day_night = bits
             self.guest.write(self.tsr_hdr + TSR_KIT_OUTDOORS, bytes((bits,)))
+            if self.fire_suns_at is not None:  # (DSCLOG's: DSCLOG2 works it out itself)
+                fire = daynight.fire_bits(self.game, bits, game.PARTY_SIZE)
+                self.guest.write(self.tsr_hdr + self.fire_suns_at, bytes((fire,)))
             if not self.game.rules & game.RULE_KITS:
                 return
             if self.game.in_combat():

@@ -2448,12 +2448,15 @@ member under the sky or on such a map. The low four bits stay each member's open
   missile (`[BP+16h]` above 1) 2 worse by a race in `NO_INFRAVISION` (a bit a race: human 1, half-giant 5,
   halfling 6, mul 7, thri-kreen 8). Only dwarves, elves and half-elves have infravision (60 feet) in the Dark
   Sun races' write-ups for 2nd edition (athas.org's "Dark Sun Races"); the games' own manuals give races none.
-- `NIGHT_HD` (`TU_SITE`): the undead's hit dice 1 more at night for the turning table's cell, the record's
-  HD word's high byte 1 so the dice log says so.
-- `FIRE_SUN` (SL: `SKY_LEVEL` in `PROBE_SPELL_LEVEL`, CX; sequel: `KIT_CAST_LEVEL`'s priest branch, DI, before
-  the kits rule's test, which moved down to the kits' own branches): a party member with class 3, Cleric
-  (fire), in any of its three places casts priest spells 1 level higher (duration, damage) when
-  `DN_SUNLIT`: no `DN_NIGHT`, and its open-sky bit or `DN_SUN_MAP`, as `stealth.sunlit`.
+- `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
+  cell, the record's HD word's high byte 1 so the dice log says so.
+- A fire cleric in the sun: a party member with class 3, Cleric (fire), in any of its three places casts
+  priest spells 1 level higher (duration, damage) when the sun is on it (no `DN_NIGHT`, and its open-sky bit
+  or `DN_SUN_MAP`, as `stealth.sunlit`). In SL the Loader works it out (`daynight.fire_bits`) into the header's
+  `FIRE_SUNS` (+1903, bit N member N), which `SKY_LEVEL` adds to CX (`bt` / `adc`): DSCLOG's room is short
+  (Recompiled's `tests/curse_memory.py` wants 2,048 B free at Curse, and every byte of the helper pushes the
+  overlays above it up). DSCLOG2 reads the sheet itself (`FIRE_SUN`, `DN_SUNLIT` in `KIT_CAST_LEVEL`'s priest
+  branch, DI, before the kits rule's test, which moved down to the kits' own branches).
 
 The dice log names the night's part in the THAC0 breakdown (`daynight.night_to_hit`), the HD on the turning
 line, and a fire cleric's cast. Tests: `tests/test_daynight.py`, and the helpers' in `test_dsclog.py`

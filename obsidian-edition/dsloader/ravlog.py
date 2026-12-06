@@ -1575,6 +1575,7 @@ class RavDiceLog(dicelog.DiceLog):
     # routine, 81CE1h: the effect Sunstroke's, 101; the roll's way back 81CFAh): dicelog's HEAT_RETURN, so the
     # dice log tells of it as Shattered Lands' heat
     HEAT_RETURN = bytes.fromhex("83c4048946fc6a006a01")
+    fire_suns_at = None  # (DSCLOG2's FIRE_SUN reads the sheet itself: no header byte for it)
 
     def __init__(self, guest, *args, **kwargs):
         apply_layout()
