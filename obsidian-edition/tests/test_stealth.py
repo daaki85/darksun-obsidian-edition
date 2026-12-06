@@ -193,6 +193,43 @@ class StealthTests(unittest.TestCase):
         self.m[game_sheet() + game.SHEET_CLASSES + 1] = 0  # (a fighter only)
         self.assertIsNone(haysneak.best_sneak(self.gd))
 
+    def light(self, obj, slot, fuel=1):
+        from dsloader import torchfuel
+        rec = bytearray(game.ITEM_SIZE)
+        struct.pack_into("<h", rec, 0, -obj)
+        rec[game.ITEM_SLOT] = slot
+        rec[torchfuel.CHARGES] = fuel
+        self.gd._worn = lambda member: iter([(1, bytes(rec), b"")])
+
+    def test_light_at_night(self):
+        """At night a lit torch, lantern or the coin halves the bearer's hiding, under a roof too; a spent
+        torch doesn't, nor anything by day (the user's pick, 2026-12-06)."""
+        from dsloader import lightart, lightslot
+        self.at_hour(23)
+        self.light(lightart.TORCH, lightslot.SLOTS[lightart.TORCH][0])
+        self.assertIn("needs 12 or less (25, in the dark of night; halved, a lit torch in the dark)",
+                      stealth.turn(self.gd, 0, rolls(99))[0][0])
+        self.region(0x27)
+        self.assertIn("needs 12 or less (25, out of the sun; halved, a lit torch in the dark)",
+                      stealth.turn(self.gd, 0, rolls(99))[0][0])
+        self.light(lightart.TORCH, lightslot.SLOTS[lightart.TORCH][0], fuel=0)
+        self.assertIn("needs 25 or less (25, out of the sun)", stealth.turn(self.gd, 0, rolls(99))[0][0])
+        self.light(lightart.LANTERN, lightslot.SLOTS[lightart.LANTERN][0])
+        self.assertIn("a lit lantern", stealth.turn(self.gd, 0, rolls(99))[0][0])
+        self.light(lightart.COIN, lightslot.SLOTS[lightart.COIN][0])
+        self.assertIn("a lit Eternal Light coin", stealth.turn(self.gd, 0, rolls(99))[0][0])
+        self.at_hour(12)
+        self.assertIn("needs 25 or less (25, out of the sun)", stealth.turn(self.gd, 0, rolls(99))[0][0])
+
+    def test_drowsy_guard_at_night(self):
+        """Out of a fight at night, the hay's guard is drowsy: +10 to moving silently (haysneak)."""
+        from dsloader import haysneak
+        struct.pack_into("<h", self.m, CREATURES, 20)
+        self.at_hour(2)
+        self.assertEqual(haysneak.best_sneak(self.gd)[3:], (43, " (+10, the guard drowsy at night)"))
+        self.at_hour(10)
+        self.assertEqual(haysneak.best_sneak(self.gd)[3:], (33, ""))
+
     def test_ranger_by_the_sky_at_night(self):
         """A ranger hides by the terrain, not the light: under the open sky at night, the whole chance."""
         self.ranger()

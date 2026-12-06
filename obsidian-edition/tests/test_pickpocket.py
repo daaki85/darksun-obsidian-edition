@@ -181,6 +181,13 @@ class PickTests(unittest.TestCase):
                                       f"Dag receives {pickpocket.SWORD_XP} experience points!")
         self.assertEqual((result.xp_to, result.xp), (0, pickpocket.SWORD_XP))
 
+    def test_drowsy_at_night(self):
+        """At night (Day and night on) the owner is drowsy: +10 to the pick and to slipping away."""
+        from test_dicelog import set_clock
+        set_clock(self.log, 16 * 3600)  # (00:00: the clock's 0 is 08:00)
+        result = self.attempt(41, 34)  # pick pockets 40 + 10, move silently 33 + 10
+        self.assertIn("d100 = 41, needs 50 or less (+10, drowsy at night) -> success", result.log[0])
+
     def test_caught(self):
         """Caught: the game's rules (the rules' bits clear) gate another try by the thief's level all
         the same (Thieves as in AD&D, always on)."""

@@ -89,6 +89,28 @@ def night(gd: GameData) -> bool:
     return hour >= NIGHT_FROM or hour < NIGHT_UNTIL
 
 
+LIGHT_OFFSET = 0  # (the light items' object numbers past this: the sequel's 20000, ravlog's; nighttint.carriers)
+DROWSY = 10  # at night, out of a fight: moving silently past drowsy guards, picking their pockets (pickpocket.py)
+
+
+def carried_light(gd: GameData, creature: int) -> Optional[str]:
+    """The lit light a party member carries, its name ("torch", "lantern", "Eternal Light coin"), or None: a
+    torch held with fuel left, a lantern in its square or at the waist, the coin at the neck (nighttint.carriers)."""
+    from . import lightart, lightslot, torchfuel
+    found = None
+    for _, item, _ in gd._worn(creature):
+        obj = -struct.unpack_from("<h", item)[0] - LIGHT_OFFSET
+        slot = item[game.ITEM_SLOT]
+        if obj == lightart.COIN and slot in lightslot.SLOTS[lightart.COIN]:
+            return "Eternal Light coin"
+        if obj == lightart.LANTERN and slot in lightslot.SLOTS[lightart.LANTERN]:
+            found = "lantern"
+        elif obj == lightart.TORCH and slot in lightslot.SLOTS[lightart.TORCH] and item[torchfuel.CHARGES] \
+                and found is None:
+            found = "torch"
+    return found
+
+
 def sunlit(gd: GameData, combatant: int) -> bool:
     """The sun is on the combatant: day, and under the open sky (daylight, or SUN_ONLY's maps)."""
     return not night(gd) and (gd.region() in SUN_ONLY or daylight(gd, combatant))
@@ -247,6 +269,10 @@ def hide_chance(gd: GameData, creature: int, combatant: int, gear: bool = True,
     elven = ELVEN_HIDE_OUT if sky else ELVEN_HIDE_IN
     if elven_cloak and elven > need:  # all but invisible, whatever the light
         need, why = elven, f"Cloak of Elvenkind, {'under the open sky' if sky else 'under a roof'}"
+    if night(gd):  # a lit light at night gives the hider away, wherever they stand (the user's pick, 2026-12-06)
+        light = carried_light(gd, creature)
+        if light:
+            need, why = need // 2, f"{why}; halved, a lit {light} in the dark"
     if beside:
         why += f"; a Shadowblade, with {beside} beside them"
     if kits.SWASHBUCKLER in gd.kit_ids(creature):  # (its bad luck, rolled each time: kits.bad_luck)

@@ -123,6 +123,8 @@ def best_sneak(gd) -> Optional[Tuple[int, int, str, int, str]]:
             if hide is None:
                 continue
             quiet, note = stealth.quiet_chance(gd, member, hide[2])
+            if stealth.night(gd) and quiet < stealth.MOST:  # (the guard drowsy at night: the user's pick, 2026-12-06)
+                quiet, note = min(stealth.MOST, quiet + stealth.DROWSY), f"{note} (+{stealth.DROWSY}, the guard drowsy at night)"
         except (struct.error, IndexError, ValueError):
             continue
         if best is None or hide[0] * quiet > best[1] * best[3]:
