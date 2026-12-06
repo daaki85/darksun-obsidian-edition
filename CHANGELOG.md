@@ -82,13 +82,27 @@ arena's tied-up prisoner, asked "who are you?", took the party's name and only m
 too), and the name stayed in his menu, so the talk went round in circles. A script repair (`scriptfixes`, script 5 at
 701h) takes the name's flag off and gives his own plea for water. The game's bug: the GOG release's script has it.
 
+**Fixed: Wake of the Ravager's spells** (branch `claude/ravager-spells-manual`, Daaki's choice, 2026-12-06): where the
+sequel's spell records slipped from its own manual, they follow it: Lower Resistance 1 turn + 1 round a level, Sand
+Spray 1d10 and blind 1d6 rounds (a save stops both), the priests' Confusion in rounds with a save at -2, Sandstorm
+with no protection from lightning or +5 on the save, Heat Exhaustion with no save, Thorns of Binding 1 turn + 1 turn a
+level, Sunray 1d3 rounds, Symbol of Persuasion 2d10 turns. Ironskin stops a blow a caster level and Bestow Curse
+no longer wears off after a turn a level, as Shattered Lands' (`ravager.RAV_SPELL_FIXES`). What is left, and why:
+[the report](reports/ravager-spells-against-the-manual.md).
+
 **Fixed: the game, both games** (branch `claude/main-hand-first`, Daaki's ask): with a weapon in each hand the
 main hand (the right) swings first, so a hidden thief's backstab is the main hand's. The game swung them in the order
 the items were got: Ar'Anda's Obsidian Dagger, in her left hand, before Shadowseeker, her backstab the dagger's. The
 weapon picker (SL 5900Ah, the sequel's 5D73Bh) is written again in its own bytes (`gamepatch.main_hand_first`), and
 the chance to hit shown before the swing follows the new order. Played in the sequel's street thieves' fight.
 
-**Changed: the Loader, both games** (branch `claude/wide-trait-texts`, Daaki's ask, 2026-12-06): the wide item parchment's weapon traits say their whole effect on the board: when it happens, the numbers, any save and what it does (the cahulaks: "One more attack each round with the off head, at -4 to hit (the main head at -2), for the same damage. A hit that wounds a man-sized or smaller foe tangles it unless it saves against petrification: it loses its next turn."); INFO gives the exceptions. The armour blurbs fit any piece (leather was "shaped to the body" on a leg piece); new blurbs for the vulture (with the cooked vulture switch on, what it is for: Dinos), the shovel, rope, junk, the slave pens' key, books and journals (Nagi's Journal showed the gloves' text), Shimmer Armor and the story things (Genie Bottle, Bone Crank, Statue Piece, Wind Potion, skull, Tristram-heart; Degula's Tear and the Dreaming Eye as gems), each a short hint; the cahulaks need both hands on the board for a half-giant too, as the game's rule has it. The item rows file is DSI4, the board sentence 224 letters (was 96); Recompiled reads DSI2, DSI3 or DSI4.
+**Changed: the Loader, both games** (branch `claude/wide-trait-texts`, Daaki's ask, 2026-12-06): on Recompiled's wide
+item parchment a weapon's trait says its whole effect (when it happens, the numbers, any save and what it does; INFO
+gives the exceptions), the armour blurbs fit any piece (leather was "shaped to the body" on a leg piece), and more
+items have a short blurb: the vulture (with the cooked vulture switch on, what it is for), the shovel, rope, junk, the
+slave pens' key, books and journals (Nagi's Journal showed the gloves' text), Shimmer Armor and the story things. The
+cahulaks need both hands on the board for a half-giant too, as the game's rule has it. The item rows file is DSI4,
+the trait 224 letters (was 96); Recompiled reads DSI2 to DSI4.
 
 **Changed: the Loader, both games** (branch `claude/wide-item-full-names`, Daaki's ask, 2026-12-06): the wide item parchment on Recompiled names items in full where the game cuts the name short (Ring of Protection +1 for Ring/Protection +1, Bracers of Defense, Boots of Elvenkind and 13 more): the item rows file is DSI3, with a 40-letter full name a row (`widesheet.FULL_NAMES`); Recompiled reads DSI2 or DSI3.
 
@@ -100,6 +114,18 @@ does (`SOUND_REQ` +1822, `PICK_SOUND` +1824, `SOUND_TICK`, `PLAY_SOUND`). Played
 the clips (r 0.994 to 0.996): on request, from a real pick and from a real hide in the Tyr ambush.
 
 **Dev** (same branch): `ravsound.py` asks DSCLOG2 for a sound; `ravstart.sh` records the sound to `PT_AUDIO`.
+
+**Fixed: the Loader, both games** (#607, Daaki's find, 2026-12-06): a thief or ranger who hid and saw the fight end
+in the same turn stayed hidden: drawn see-through after the fight, and its next attack, in any later fight, was from
+behind. Hiding now ends once no fight is on (`dicelog._end_hiding_after_fight`). In the sequel a thief coming out of
+hiding turns solid at once, not at the next step (DSCLOG2's `VIEW_REDRAW`).
+
+**Fixed: the combat log, Wake of the Ravager** (#608, Daaki's find): the panel's and the floating labels' letters
+shimmered orange to yellow several times a second: their colours came from the palette's 16 on, and the sequel
+cycles 1-31 for fire. There they start at 32 (`combatlog.SEQUEL_FIRST`).
+
+**Dev** (#610, #617): playtest notes on the ring line on Recompiled's wide talk box (`swapline.py`), and on
+Inixhide's +1 hidden by the ring of protection rule.
 
 **Fixed: the Loader, both games** (branch `claude/docs-review-leftovers`, from the docs review of 2026-12-06): turning
 **Day and night** on or off on the Options tab reaches the thief's hiding rule at once (halved only by day); before,
@@ -135,7 +161,7 @@ multiclass combinations and the creation text written for the panel.
 
 **Changed: the helper, Shattered Lands** (branch `claude/day-night-room`, Recompiled's Curse memory check): DSCLOG gave back 64 of the 160 bytes the night rules took, so Dark Sun Recompiled keeps its 2 KB at Curse: the Loader works out a fire cleric in the sun (`daynight.fire_bits`, the header's new `FIRE_SUNS` at +1903), `NIGHT_HIT` is shorter and Turn Undead's night test is inline. The rules are unchanged.
 
-**Changed: the Loader and the sequel's helper, both games** (branch `claude/fire-priests-sun`, Daaki's choice): the sun's extra casting level goes to every fire priest, Druid (fire) and Ranger (fire) as well as Cleric (fire) (`daynight.FIRE_PRIESTS`; DSCLOG2's `FIRE_SUN` tests a class mask). The creation screen's race notes now say which races see in the dark (dwarf, elf, half-elf: no −2 to shoot at night), and the Sphere of Fire's paragraph says its priests draw on the sun.
+**Changed: the Loader and the sequel's helper, both games** (branch `claude/fire-priests-sun`, Daaki's choice): the sun's extra casting level goes to every fire priest, Druid (fire) and Ranger (fire) as well as Cleric (fire) (`daynight.FIRE_PRIESTS`; DSCLOG2's `FIRE_SUN` tests a class mask). The creation screen's race notes (Recompiled's wide view) now say which races see in the dark (dwarf, elf, half-elf: no −2 to shoot at night), and the Sphere of Fire's paragraph says its priests draw on the sun.
 
 **Fixed: the Loader, Shattered Lands** (branch `claude/two-handed-no-shield`, Daaki's playtest): the arena's gladiators (Merzol's) carried their shield beside the double spear or trikal the Loader gives them in place of the club, and the pens' Templar his beside the lotulis: each weapon takes both hands, so the shield is gone (`worldgear.Gift.drop`). Scar's three henchmen all carry the bone great axe now (the user's choice; one had the Great Sword). A test checks no one given a two-handed weapon keeps a shield. People already met in a save keep what they had. The sequel's people have no such pair.
 

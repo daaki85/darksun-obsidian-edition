@@ -1057,7 +1057,10 @@ in the same section. **Wake of the Ravager**, started from the Loader, runs in t
 DOSBox-X with its CD and its music tracks mounted as in GOG's DOSBox (GOG's `DOSBOX` folder isn't
 needed then), or in its own GOG DOSBox when that is the engine. A third way needs no emulator:
 [Dark Sun Recompiled](README.md#dark-sun-recompiled), the game translated into a program of its own,
-started in place of DOSBox when it is found and no engine is chosen here.
+started in place of DOSBox when it is found and no engine is chosen here. In its wide view the Loader
+gives its screens the mod's words: the creation panel on each race, class and kit, and on the item
+parchment each item's full name (where the game cuts it short), a weapon's kind, hands and what its
+trait does, and a short word on armour and other things.
 
 Why DOSBox-X:
 
@@ -1171,7 +1174,7 @@ The hour changes some rules too (with **Day and night** on, both games, whatever
 - **Hiding**: a thief's hiding is halved only by day under the sky; a lit light halves it at night, and drowsy
   people at night are easier to rob and to slip past ([hiding in shadows](#hiding-in-shadows-to-backstab)).
 
-With **Day and night** off every hour is day: no night rules, and a fire cleric under the sky always casts a level higher.
+With **Day and night** off every hour is day: no night rules, and a fire priest under the sky always casts a level higher.
 
 ```
 Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 13+ (40%), hits AC 1, target AC 3 -> miss
@@ -1442,7 +1445,7 @@ How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab).
 
 **In Wake of the Ravager:** yes, the gear too; there the sequel's Boots (movement +6) add 20 to moving
-silently and its Gloves +3, held in a hand, 10 to climbing walls.
+silently and its Gloves +3, held in a hand, 10 to climbing walls. Merzol's haystack is Shattered Lands' alone.
 
 #### Picking pockets
 
@@ -1578,7 +1581,7 @@ little and fade in about a second, behind the walls and figures.
 A thief or ranger [hidden in shadows](#hiding-in-shadows-to-backstab) and unheard in a fight, and
 anyone invisible (the Invisibility spells; among the game's foes only the psurlons), is drawn half
 see-through, the floor, a wall or a shadow showing through. The hidden thief turns solid with the
-attack that gives it away, or as the turn ends. An invisible enemy is drawn solid while one of the
+attack that gives it away, or as the turn or the fight ends. An invisible enemy is drawn solid while one of the
 party detects invisibility (the spell, or [Shadowseeker](ITEMS.md#every-magic-item) readied). The
 game draws the invisible like anyone else; being unseen only makes them harder to hit (4 worse) and
 better at saving against a spell aimed at them, for whoever can't detect invisibility.
@@ -1926,7 +1929,7 @@ On a shop's screen, **S** sells everything plain in the backpack of the party me
 weapons, armour, shields and clothing with no plus and no magic. What the member wears or holds
 stays, and so do ammunition, anything of metal, magic, keys, scrolls, food, water, gems and what the
 shop won't buy. Each thing fetches what the shop would pay for it alone (60% with [shops as in
-AD&D](#the-leaders-cha-at-shops)); the shop closes back to the merchant's talk and the dice log
+AD&D](#the-leaders-cha-at-shops)); the purse jingles, the shop closes back to the merchant's talk and the dice log
 lists the sale (`Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...`). How
 it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#selling-plain-gear-s).
