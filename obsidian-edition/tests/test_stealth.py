@@ -144,10 +144,60 @@ class StealthTests(unittest.TestCase):
         self.assertEqual(lines[1], "  Dag moves silently: d100 = 34, needs 33 or less -> heard")
 
     def test_indoors(self):
-        self.region(0x29)  # the slave pens
+        self.region(0x27)  # (a roofed map: Dagolar's)
         lines, hidden = stealth.turn(self.gd, 0, rolls(25, 1))
         self.assertTrue(hidden)
         self.assertIn("needs 25 or less (25, out of the sun)", lines[0])
+
+    def at_hour(self, hour):
+        """The game's clock at HOUR on the first day (its 0 is 08:00: nighttint.START)."""
+        set_clock(self.log, ((hour - 8) % 24) * 3600)
+
+    def test_night_not_halved(self):
+        """Under the open sky at night (18:00 to 06:00) a thief hides with the whole chance; by day,
+        halved (the user's ask, 2026-12-06: hiding by night and day, not outdoors and indoors)."""
+        for hour, need in ((17, 12), (18, 25), (23, 25), (5, 25), (6, 12), (12, 12)):
+            self.at_hour(hour)
+            line = stealth.turn(self.gd, 0, rolls(99))[0][0]
+            self.assertIn(f"needs {need} or less", line, hour)
+        self.at_hour(22)
+        self.assertIn("(25, in the dark of night)", stealth.turn(self.gd, 0, rolls(99))[0][0])
+
+    def test_night_switch_off(self):
+        """With Day and night off (stealth.CLOCK), every hour is day, as before."""
+        self.at_hour(22)
+        stealth.CLOCK = False
+        try:
+            self.assertIn("halved in daylight", stealth.turn(self.gd, 0, rolls(99))[0][0])
+        finally:
+            stealth.CLOCK = True
+
+    def test_pens_open_to_the_sun(self):
+        """The roofless slave pens (SUN_ONLY): halved by day, whole at night; still under a roof to the
+        outdoor kits and rangers (daylight)."""
+        self.region(0x29)
+        self.assertFalse(stealth.daylight(self.gd, 0))
+        self.at_hour(12)
+        self.assertIn("needs 12 or less (25, halved in daylight)", stealth.turn(self.gd, 0, rolls(99))[0][0])
+        self.at_hour(2)
+        self.assertIn("needs 25 or less (25, in the dark of night)", stealth.turn(self.gd, 0, rolls(99))[0][0])
+
+    def test_best_sneak(self):
+        """Out of a fight (haysneak.py): the party's best at hiding times moving silently, by the same chances."""
+        from dsloader import haysneak
+        self.assertIsNone(haysneak.best_sneak(self.gd))  # (Dag at 0 hit points: no one up and about)
+        struct.pack_into("<h", self.m, CREATURES, 20)
+        self.assertEqual(haysneak.best_sneak(self.gd), (0, 12, "25, halved in daylight", 33, ""))
+        self.at_hour(21)
+        self.assertEqual(haysneak.best_sneak(self.gd)[1:3], (25, "25, in the dark of night"))
+        self.m[game_sheet() + game.SHEET_CLASSES + 1] = 0  # (a fighter only)
+        self.assertIsNone(haysneak.best_sneak(self.gd))
+
+    def test_ranger_by_the_sky_at_night(self):
+        """A ranger hides by the terrain, not the light: under the open sky at night, the whole chance."""
+        self.ranger()
+        self.at_hour(23)
+        self.assertIn("(63, a ranger under the open sky)", stealth.turn(self.gd, 0, rolls(99))[0][0])
 
     def test_by_the_floor(self):
         """On a map with buildings (0Bh), the tile under the thief: an indoor floor, or not."""

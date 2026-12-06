@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, aoo, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, aoo, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -696,6 +696,7 @@ class DiceLog:
         self._swap_seq = 0  # DSCLOG's text swaps seen (the arena ring's search, ring.py)
         self.rules = game.RULES_ALWAYS  # RULE_HELMS ...: rule changes DSCLOG makes (set_rules; the always-on ones from the start)
         self.stealth_roll: Callable[[], int] = lambda: random.randint(1, 100)  # hiding, moving silently
+        self.hay_sneak = haysneak.HaySneak()  # (sneaking past the pens' guard to Merzol's hay: haysneak.py)
         self._ring_check = 0.0
         self._main_ticks: Optional[int] = None  # DSCLOG's count of the map's main loop, last read
         self._learn_seq: Optional[int] = None  # DSCLOG's count of tries at a scroll's spell, last read
@@ -1144,6 +1145,7 @@ class DiceLog:
         self.hit_chance = settings.get("hit_chance", True) is not False
         self.show_squares = settings.get("squares", True) is not False
         self.night_tint = settings.get("night_tint", True) is not False
+        stealth.CLOCK = self.night_tint  # (hiding halved by day only, with Day and night on: stealth.sunlit)
         self.squares_shown = settings.get("squares_shown", SQUARES_SHOWN) is True
         self.move_back = settings.get("move_back", True) is not False
         self.quicksave.keys = settings.get("quick_save", True) is not False
@@ -5263,6 +5265,7 @@ DiceLog.PASS = (
     PassStep("drawn", lambda log, now, loading: log._drawn(now), LOADED),
     PassStep("kalzith_sold_out", lambda log, now, loading: log._kalzith_sold_out(), LOADED, says=False),
     PassStep("quest_look", lambda log, now, loading: log._quest_look(), LOADED, says=False),
+    PassStep("hay_sneak", lambda log, now, loading: log.hay_sneak.watch(log.game) if log.game else [], LOADED),  # (haysneak.py)
     PassStep("learn_lines", lambda log, now, loading: log._learn_lines(), LOADED),
     # (not LOADED: dressed the pass a game is loaded or begun, not 3 s on (LOAD_SETTLE). The new game's
     #  opening is drawn once and holds still behind its messages and the show fight, which redraw

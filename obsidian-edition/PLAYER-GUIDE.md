@@ -597,7 +597,7 @@ the open sky to strike from behind, and learn clerical magic later on. Any non-g
   weapon spec: a specialist's attacks a round. *Without the mod:* 3/2 in melee
   with any weapon.
 - [Hiding in shadows](#hiding-in-shadows) in a fight with a thief's numbers for
-  its level, halved indoors; a successful hide and move silently makes its next
+  its level, halved indoors (day or night); a successful hide and move silently makes its next
   attack from behind.
 - Priest spells of its sphere from 8th level, cast as a priest of its level
   less 7 for damage and duration too (1 slot at 8th, 2 at 9th, 2 and 1 at
@@ -1441,13 +1441,21 @@ a backstab with a light enough weapon (not a Military Scout's). Attacking, or
 ending the turn, gives them away. A soft breath sounds as one hides. An enemy beside them when the turn comes
 means no hiding: get clear first (a Shadowblade tries anyway).
 
-- Thieves' hiding is **halved in daylight** (under the open sky; not an
-  Assassin's, a Military Scout's or Cilla's); rangers' is halved indoors
-  instead. Open desert and rock, the villages' open ground and the arena are
-  under the open sky; the slave pens and other underground or roofed places
-  aren't. Where buildings stand on open ground,
+- Thieves' hiding is **halved in daylight**: by day (06:00 to 18:00) under the
+  open sky; not an Assassin's, a Military Scout's or Cilla's. **At night**, and
+  under a roof at any hour, a thief hides with the whole chance. With **Day and
+  night** off on the Options tab every hour counts as day. Rangers' hiding goes
+  by the ground instead: whole under the open sky, day or night, and halved
+  indoors. Open desert and rock, the villages' open ground and the arena are
+  under the open sky; the roofless slave pens, the Gemfields and the serfs'
+  field are open to the sun too; underground and roofed places aren't. Where
+  buildings stand on open ground,
   it goes by the floor under the hider: in a building it is out of the sun, in
   a roofless ruin it isn't.
+- **Out of a fight**, the slave pens' guard warns the party off Merzol's
+  haystack. The party's best thief (or ranger) tries to hide and then move
+  silently past him first, with the same chances; with both, the hay is
+  searched unseen and nobody warns or fights.
 - A worn cloak adds 10 to hiding in shadows and worn boots 10 to moving
   silently, up to 95. A worn belt adds 5 to a thief's picking pockets and
   opening locks. The inventory screen's thief skills count them.
