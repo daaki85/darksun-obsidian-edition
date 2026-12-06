@@ -102,6 +102,7 @@ schedules and diffs a log made or used.
 | [2026-11-16](2026-11-16-roster-gear.md) | The Loader's creation gear in the roster, weapon specialization off and on |
 | [2026-11-16](2026-11-16-spell-grid.md) | CHOOSE A SPELL's grid, and no gear on the creation screen's stand-in |
 | [2026-11-16](2026-11-16-spellarcher-fine-bow.md) | The Spellarcher's Fine Bow and starting arrows, Burning Arrows retired |
+| [2026-11-16](2026-11-16-outfit-look.md) | In-game look at the outfit prototype |
 | [2026-11-17](2026-11-17-ingame-doc-checks.md) | The look box's picture retaken (the pens' Zombie), the combat log's buttons measured, `chestuse.sh` and `setitem.py` run |
 | [2026-11-17](2026-11-17-hit-chance.md) | The chance to hit shown before the swing, held against the fountain's swings: three corrections (a ring's plus, the swing order, a hidden thief's second weapon), then every number agreed |
 | [2026-11-17](2026-11-17-picture-music.md) | The picture (Plain, Scanlines, TV, Sharp) at every window size on a test pattern and at Triple in the game; what Linux's DOSBox can't show; no MIDI in the container |
@@ -127,12 +128,26 @@ schedules and diffs a log made or used.
 | [2026-11-19](2026-11-19-merge-2.19-update.md) | The 2.19.0 branch (#114) with #116-#118 merged in: `memaudit.py` (upper memory's free piece 25,712 bytes), Alt, F5 and F9, squares in reach and R, F10 after the last step, the chance to hit against real swings and under the pointer, an autosave after a fight with no memory edit loaded from a fresh start, the Loader's window (Characters with a thief and a ranger, Journal, Quests, a killed DOSBox seen), Seneca's backstab and the plain later swings with the merged prediction, a barred item, Kalzith's shop, a rest, the creation screen's AGE with no age line |
 | [2026-11-18](2026-11-18-dosbox-x.md) | The experiment: the mod under DOSBox-X 2026.10.01 with the game's memory in a shared file (the configuration that works and why each line, the memory layout beside 0.74's, the dice log through the file, writes to data and to code, speeds, FluidSynth and the pictures, briefly) |
 | [2026-11-19](2026-11-19-dosbox-x-engine.md) | DOSBox-X as the Loader's other engine, started by the Loader itself (`play`, `launch()` with `dicelog`, the window): the build and memory, quick save and load, Alt, two rests, the pens to the arena and its autosave loaded, the fountain ambush fought unedited (lost in round 8), Tab's and the pointer's chance to hit, squares and R, F10, the panel, the Loader's window, 21 minutes without a stop, the game's own QUIT and a kill; the pointer's two sensitivities, the pictures that draw, the speeds on both engines |
+| [2026-11-19](2026-11-19-ravager-cant-save.md) | Wake of the Ravager's "can't save" below 6th level, with and without the signed compare |
+| [2026-11-19](2026-11-19-ravager-fight.md) | Wake of the Ravager's first fight, looking for a fixed spell to cast |
+| [2026-11-19](2026-11-19-ravager-fixes-2.md) | The saving throw found by hand, and the thief skills' fix seen at work |
+| [2026-11-19](2026-11-19-ravager-fixes.md) | The mod's bug fixes carried over to Wake of the Ravager, first tests |
+| [2026-11-19](2026-11-19-ravager-memory.md) | Memory in Wake of the Ravager and Shattered Lands, unmodded, with the map open |
+| [2026-11-19](2026-11-19-ravager-scare.md) | Scare in Wake of the Ravager, unfixed against fixed: the saving throw's fixes at work |
+| [2026-11-19](2026-11-19-ravager-transfer.md) | Wake of the Ravager's transfer program on modded saves |
 | [2026-11-20](2026-11-20-f10-after-spell.md) | F10 after a spell and after a pin (2.19.0's "not seen"): a cast zeroes the turn flags, so the mend stays out (Curse, Reflected Image, Magical Stone with the turn kept); the control walk given back; **a pin put on after the last step (a memory edit) got the walk back** (one step, then the game ended the turn), then fixed (the member's Paralyzed or Stuck read at F10) and played again: no walk, the control still walks; a Paralyzed member's turn skipped whole |
 | [2026-11-20](2026-11-20-f10-held-stays.md) | DSCLOG's F10_PIN: F10 leaves a Paralyzed or Stuck member where it is, after the last step (0 points, no walk) and with movement left; with the pin taken off F10 is the game's again and the mend gives the walk after the last step |
 | [2026-11-20](2026-11-20-f10-real-pin.md) | F10 after a real pin (no memory edit to it): a Web pins a member mid-walk on its own turn (Stuck, movement left or after the last step) and its own Hold Person turned back by Spell Turning leaves it Paralyzed with the turn kept; F10 did nothing in each (2.19.2 right), the pin taken off F10 the game's again; Stuck turns come with 0 points, a Paralyzed member's turn (Hold Person, Rainbow Pattern's turn-start save) is skipped at once |
 | [2026-11-20](2026-11-20-paralyzed-ends-oddity.md) | The real-pin play's "Paralyzed ends on Templar": Rainbow Pattern caught the held Templar and the game put its timed hold in place of the untimed one (an effect already on a creature is replaced); the dice log said nothing then, or an end beside another caster's hold: fixed (`..., in place of the one it had`) and shown with Hold Person and Rainbow Pattern; a whole party held makes the game jump to the next event (not so: [the next play](2026-11-20-round-one-oddity.md)) |
 | [2026-11-20](2026-11-20-round-one-oddity.md) | The `Round 1` of about 50 combatants, most `?`, at the whole party's hold: the game plays round after round in a blink with no one able to act (no jump, nothing reset), and the dice log put several rounds' initiative under one heading and took it for a new fight; fixed (`Rounds 4-5 go by at once: no one in the fight can act`, then the last round's order and number) and shown in two plays |
 | [2026-11-20](2026-11-20-open-prs-checks.md) | Pull requests #136, #140 and #141 played together (all seven open ones merged locally): bulk loot fine to full packs; rounds counted right, but a long burst of skipped rounds that overran the ring was undercounted (`Rounds 232-383` for 4-383); a Haste recast reported `in place of`, with no ageing |
+| [2026-11-20](2026-11-20-ravager-dicelog.md) | The Loader's dice log on Wake of the Ravager's fights |
+| [2026-11-20](2026-11-20-ravager-inventory.md) | THAC0, saves and thief skills on the inventory, Wake of the Ravager |
+| [2026-11-20](2026-11-20-ravager-item-box.md) | Charges in item boxes, Wake of the Ravager |
+| [2026-11-20](2026-11-20-ravager-shadows.md) | Shattered Lands-style wall shadows in Wake of the Ravager, drawn at run time |
+| [2026-11-20](2026-11-20-ravager-sl-figures.md) | Shattered Lands' party figures in Wake of the Ravager (phase 0) |
+| [2026-11-20](2026-11-20-ravager-use-slots.md) | Spell slots on the USE screen, Wake of the Ravager |
+| [2026-11-20](2026-11-20-ravager-walks.md) | Wake of the Ravager figures: before and after (six-beat walks) |
 | [2026-11-22](2026-11-22-ravager-transfer-format.md) | The party transfer to Wake of the Ravager: SSI's CHARTRAN read and redone in Python, byte for byte on every SL save in the kit |
 | [2026-11-22](2026-11-22-ravager-item-types.md) | The mod's 33 item types in the sequel's type table (OBJEX.GFF's ALL 4, read at its length): an obsidian short sword's type seen in the item box, with a control |
 | [2026-11-22](2026-11-22-ravager-item-names.md) | The mod's item names in the sequel: DSCLOG2's names past the game's 256, seen in the item box, with a control |
@@ -179,6 +194,52 @@ schedules and diffs a log made or used.
 | [2026-11-25](2026-11-25-ravager-loot-keys.md) | T, Shift+T, S, M, U and I in the sequel: three Draxan bodies looted (packs made, lists freed, "Plain weapons left: Bone Mace"), 11 things sold to Notaku for 204 (5000 to 5204), M/U/I as in SL; control: T with no Loader left the window open; the quick page found taken off under F9's open window (the sequel's LOAD routine returns with it up) and fixed (SAVE_TICK only on the map, the Loader's page-back off), a load from it read SAVQ02 |
 | [2026-11-25](2026-11-25-ravager-loot-tabs-join.md) | The Loader's Dialogue/Journal tabs and the loot keys joined in one build of DSCLOG2 (43216 bytes; 42688 resident, 112768 free after it): T on a body, F5, F9 and Return, Uhubito in the Dialogue tab, S at Notaku's; Notaku's "Show me your goods" dropped after any shop visit in that talk (the plain sequel too: the game's), and a save with an empty name from SAVE or Return with the box empty (the game's) |
 | [2026-11-21](2026-11-21-dosbox-x-unchecked.md) | DOSBox-X, what the last play left unseen: Bless cast in `fountain-user`'s ambush, the fight won with no edit and its autosave made and loaded, F10 after the last step (the Loader's walk back), Kalzith's shop (S, a purchase), the inventory (an item given), the creation screen to VIEW CHARACTER (a Myrmidon, the weapon and psionic windows); nothing differed from 0.74 |
+| [2026-11-21](2026-11-21-ravager-blur-fire-shield.md) | Blur's and Fire Shield's saves, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-cahulaks.md) | The cahulaks' two heads, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-cell-adjustment.md) | Cellular Adjustment's 1d4, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-combat-log.md) | The combat log's panel, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-creation-hp.md) | A new character's hit points, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-creation.md) | The creation screen's additions, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-dodge.md) | Fire, cold and electricity, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-dressed-people.md) | Wake of the Ravager's dressed people, in game |
+| [2026-11-21](2026-11-21-ravager-effects.md) | Spells kept on the Effects screen, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-enlarge.md) | Enlarge, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-feeblemind.md) | No psionics while feebleminded, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-flame-biofeedback.md) | Flaming Arrow's bolts and Biofeedback's least, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-half-giant.md) | Half-giants' two-handed weapons, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-held.md) | Rings and cloaks of protection, and held targets, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-helms.md) | Helms count AC 1, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-hit-dice.md) | The better of two hit dice, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-hold-undead.md) | Hold Undead's level, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-int-levelup.md) | Preservers' INT at a level up, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-int.md) | Preservers' INT and scrolls, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-labels.md) | Names over figures, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-look.md) | The monster's lines in the Look box, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-lower-resistance.md) | Lower Resistance as the manual has it, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-manual-saves.md) | Stinking Cloud, Color Spray, Chaos, Cloudkill and classless levels, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-rainbow.md) | Rainbow Pattern's hold ended by damage, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-ranger.md) | Rangers' casting level, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-reach.md) | The polearm's reach, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-size.md) | Creature size, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-stinkpots.md) | The staff sling's stinkpots, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-strength.md) | Strength's dice by class, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-turn-undead.md) | Turn Undead AD&D's way, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-two-weapons.md) | Two weapons, Wake of the Ravager |
+| [2026-11-21](2026-11-21-ravager-view-character.md) | Saves, MOVE and THAC0 on View Character, Wake of the Ravager |
+| [2026-11-21](2026-11-21-worn-looks-in-game.md) | The worn looks in the game |
+| [2026-11-22](2026-11-22-ravager-ages.md) | Ages and magical aging, Wake of the Ravager |
+| [2026-11-22](2026-11-22-ravager-class-restrictions.md) | Class restrictions, Wake of the Ravager |
+| [2026-11-22](2026-11-22-ravager-class-tables.md) | AD&D's class tables, Wake of the Ravager |
+| [2026-11-22](2026-11-22-ravager-con.md) | CON as in AD&D, Wake of the Ravager |
+| [2026-11-22](2026-11-22-ravager-dual-class.md) | Dual-classing as the manual has it, Wake of the Ravager |
+| [2026-11-22](2026-11-22-ravager-figure-project.md) | Wake of the Ravager figures in the Shattered Lands style |
+| [2026-11-22](2026-11-22-ravager-item-saves.md) | Items saving against acid, Wake of the Ravager |
+| [2026-11-22](2026-11-22-ravager-multiclass-hp.md) | Multiclass hit points, Wake of the Ravager |
+| [2026-11-22](2026-11-22-ravager-rest.md) | Resting as in AD&D, natural healing, Wake of the Ravager |
+| [2026-11-22](2026-11-22-ravager-rolled.md) | Scores and hit points as rolled, Wake of the Ravager |
+| [2026-11-22](2026-11-22-ravager-spell-to-hit.md) | Spells that roll to hit, Wake of the Ravager |
+| [2026-11-22](2026-11-22-restyled-creatures.md) | Restyled Ravager creatures in the game |
+| [2026-11-23](2026-11-23-elf-outfits-live.md) | Elf class outfits changed live in the game |
 | [2026-11-25](2026-11-25-ravager-dosbox-x.md) | Wake of the Ravager started by the Loader in DOSBox-X: GOG's CD sheet unreadable on Linux (fixed: ravager.cd_sheet), the transferred party into Tyr's ambush, the dice log through the memory file; the fight to its end (lost without edits) and F5/F9 quick save and load |
 | [2026-11-25](2026-11-25-dosbox-x-upper-memory.md) | DOSBox-X's upper memory: which options move it, and `umb end=FBFF` with a 16 KB ROM BIOS giving DSCLOG 48 KB more free upper memory in `fountain-user` (a fight won with it) |
 | [2026-11-25](2026-11-25-ravager-store-gear.md) | STORE and RECALL and fuller starting gear in the sequel: DSCLOG2's RS_CLICK (site 83) and GEAR_DONE (site 85); a fighter's roll stored, the die three times, RECALL put back every number (scores, 71/71 HP, 33 PSP, SUM 105/105), forgotten on a class change; DONE held for the Loader: a sling for a fighter, leather arms and legs for a thief, an obsidian dagger in hand and a chatkcha for a fire cleric; the control (RAV_SKIP) neither |
@@ -198,6 +259,8 @@ schedules and diffs a log made or used.
 | [2026-11-26](2026-11-26-ravager-spec-pick.md) | Picking weapon specs at creation in Wake of the Ravager: a fighter's lotulis, a gladiator's three, a thief offered none, EDIT keeping and adding picks, EXIT's defaults, the specs from the roster in the Tyr ambush (+1/+2 specialized, +3 mastery), the RAV_SKIP control |
 | [2026-11-26](2026-11-26-ravager-starting-gear.md) | A new character's weapon in the weapon hand in Wake of the Ravager: the starting gear's table (43680h) patched (`gear_hands`), a fighter's +1 long sword in the right hand and the shield in the left, a psionicist's club in the right; a long sword specialist 2 a round in the Tyr ambush with nothing moved by hand, against the control's 1 (RAV_SKIP); the first pick's starting weapon left open |
 | [2026-11-25](2026-11-25-combined-playtest.md) | Every open pull request together on `claude/combined-playtest`: the V3 specs read by DSCLOG2, SL's new weapon types in the sequel, 2,596 tests (1 known failure), `fountain-user`'s ambush won with DSCLOG's item tables checked, the transferred party's Tyr ambush won with V3 specs |
+| [2026-11-25](2026-11-25-ravager-weapon-gaps.md) | Ravager weapon gaps: the new items in a game |
+| [2026-11-25](2026-11-25-sl-sell-thanks.md) | S and a merchant's thank-you in Shattered Lands |
 | [2026-11-26](2026-11-26-ravager-figure-shadows.md) | The figures' shadows in Wake of the Ravager: the sequel's pictures out of memory at most floor drawings, so each frame's shadow kept as the game draws the figure (site 162); the kreen's shadow on Tyr's street against the RAV_SKIP control; DSCLOG2's size and the memory left |
 | [2026-11-26](2026-11-26-ravager-dust.md) | Dust in Wake of the Ravager: Tyr's dirt too dark for SL's table of lighter colours, so the sequel's own (least 0.2, a step of 0.2); puffs on Shadow Square's dirt against RAV_NO_DUST=1; the figures' shadows in the Draxans' fight (64 kept frames enough); the squares' LIGHT read from the right place; DSCLOG2's size and the memory left |
 | [2026-11-26](2026-11-26-ravager-shine.md) | The magic items' shine in Wake of the Ravager: twelve still magic items found by a survey and made to shine (the Loader's OBJEX copy), against RAV_SKIP=item_shine; the shop's screen, where the sequel's colour cycles stood still, turned by DSCLOG2's SHOP_SHINE (site 163); the memory left |
@@ -220,6 +283,8 @@ schedules and diffs a log made or used.
 | [2026-11-27](2026-11-27-ravager-shinobi-spells.md) | The Shinobi's wizard spells in Wake of the Ravager (the Draxans' ambush, test edits): a thief 13th Shinobi's USE had a MAGE list, levels 1-4 (1-3 at thief 10th); her Hold Person held a Draxan 16 rounds (casting level 8); the control, the kit off, PSIONIC only |
 | [2026-11-26](2026-11-26-ravager-poison-arrows.md) | Wake of the Ravager: the Poisoner's poison (DSCLOG2's POISON_HIT, site 214: the sequel's record 273, a save or 10 damage, once a hand a fight; a weapon of its own spell no dose), the Spellarcher's spell arrows +1 to +3 (ARROW_PLUS, site 215) and its Fine Bow's +1 to hit (FINE_HIT), against kits-off controls; Computer Control shoots only with a bow +15 |
 | [2026-11-26](2026-11-26-ravager-weapon-traits.md) | Wake of the Ravager: the lotulis' and double spear's second foe (4 in six rounds, the double spear's 1 less), the trikal's trip (2 of 7 saves failed) in the Tyr ambush; double spear gladiators 2 a round beside their foe with the Loader's range 1 (the first-pick play: once a round from 2 squares). controls (`RAV_SKIP=melee_range`, the traits off: once a round from 2 squares, no second foe or trip) and the trikal's reach by a click from two squares |
+| [2026-11-26](2026-11-26-ravager-high-levels.md) | Weapon specs past 13th level in Wake of the Ravager |
+| [2026-11-26](2026-11-26-ravager-own-party.md) | Wake of the Ravager's own party fitted to the rules |
 | [2026-11-27](2026-11-27-dsclog2-segment-room.md) | DSCLOG2 in three parts (segment, tail, install): with #218-#223 joined, to Tyr, the tail as built, the USE screen's slots from the tail, upper memory 84,160 free |
 | [2026-11-27](2026-11-27-ravager-shadow-feet.md) | The figures' shadows in Wake of the Ravager fell below the redrawn figures (their frames' clear margins under the feet): the feet now the frame's lowest drawn row, in both helpers (FEET_ROW); Ar'Anda's shadow at her feet as she walks |
 | [2026-11-28](2026-11-28-ravager-shadows-review.md) | The sequel's shadows reviewed (Tyr, the Roost, the air drakes' fight; Shattered Lands for comparison): scenery as Shattered Lands'; the drakes and the Tarrasque (planar pictures) now cast shadows, big figures' kept shadows keep their foot, frames past 128 wide cast; the Tarrasque replayed (its front half, a thing of its own, now casts too) and Legcrusher checked in Shattered Lands |
@@ -285,6 +350,8 @@ schedules and diffs a log made or used.
 | [2026-11-29](2026-11-29-helper-memory-pass.md) | Helper memory pass: both helpers' moved code in play (Ravager ambush x3 against the old build, SL Look box description from the tail) |
 | [2026-11-29](2026-11-29-ravager-log-hide.md) | Wake of the Ravager's combat log panel hidden with L: the whole view drawn again, as Shattered Lands does |
 | [2026-11-27](2026-11-27-ravager-view-and-pace.md) | Wake of the Ravager: the view in fights still while a walker is on screen, the whole party spread after a load and fight (6 still gathers), steady pace counting (DSCLOG2 sites 230-234); the other QoL controls checked |
+| [2026-11-27](2026-11-27-creation-inventory-pictures.md) | The creation screen's full-length picture: the inventory's painting |
+| [2026-11-27](2026-11-27-ravager-inventory-portraits.md) | The class pictures on Wake of the Ravager's inventory |
 | [2026-11-28](2026-11-28-ravager-creation-age.md) | Wake of the Ravager: the creation screen's age (rolled, kept by CON and RECALL, carried by DONE), no retrace wait with a screen up, no "Out of arrows" after a chatkcha throw |
 | [2026-11-28](2026-11-28-outfits-vs-stock.md) | The class outfits beside the stock people in both games (slave pens, the fountain, Tyr's street and the Roost); grabbing the sequel's screen in its own pixels and colours |
 | [2026-11-28](2026-11-28-ravager-walkthrough-bugs.md) | Wake of the Ravager's reported bugs: Detonate at a level up, Protection from Fire halving a Fireball, an Ioun stone's box with the new spells on (each with a control) |
@@ -390,6 +457,12 @@ schedules and diffs a log made or used.
 | [2026-11-29](2026-11-29-weapon-of-choice.md) | The weapon window's PICK A WEAPON OF CHOICE / WEAPON OF CHOICE for a Swashbuckler in both games; the Spellarcher held to the bow past 13th |
 | [2026-11-29](2026-11-29-named-icons-review.md) | Codex's redrawn named item icons and bracer tiers in the inventory: shapes good; round one cut the shimmer to 19 pixels, round two 128 (139 before), both games |
 | [2026-11-28](2026-11-28-kits-both-games.md) | Every kit and multiclass kit made in both games and compared (37 pairs of pictures); 8 sequel differences fixed; both games' first battle with a kit party |
+| [2026-11-28](2026-11-28-multishot-spend.md) | A multi-shot spell's slot spent on a cancel or a recast (both games) |
+| [2026-11-28](2026-11-28-ravager-engine-fixes-2.md) | Shattered Lands' engine fixes in Wake of the Ravager, part 2 |
+| [2026-11-28](2026-11-28-ravager-engine-fixes.md) | Shattered Lands' engine fixes in Wake of the Ravager |
+| [2026-11-28](2026-11-28-ravager-recompiled.md) | Wake of the Ravager with the mod, recompiled (build/ds2o) against DOSBox |
+| [2026-11-28](2026-11-28-ravager-spell-rules.md) | Wake of the Ravager's spells as Shattered Lands' |
+| [2026-11-28](2026-11-28-recompiled-dice-log.md) | The dice log on the recompiled program, both games, against DOSBox |
 | [2026-11-29](2026-11-29-ravager-steady-pace.md) | Steady pace timed in both games at 20,000 cycles: the party walks about a tenth quicker with it on in each (SL 101 to 110, the sequel 40 to 45 map units a second, 6 and 8 runs each); ravframerate.py |
 | [2026-11-29](2026-11-29-ravager-multiclass.md) | Classes by race and every multiclass combination on the sequel's creation screen, race by race: all the same as Shattered Lands' (its table decoded); ravmulticlass.py |
 | [2026-11-29](2026-11-29-docs-pictures-leftovers.md) | bonescale.png retaken with the class painting (givebonescale.py), and the Loader's banner, naming both games, put into its three pictures |
@@ -432,6 +505,9 @@ schedules and diffs a log made or used.
 | [2026-11-30](2026-11-30-cilla-outfit.md) | Cilla's three-class outfit, inventory captures in both games and walking and combat sprite checks |
 | [2026-11-30](2026-11-30-ravager-chameleon-gloves.md) | The sequel's Chameleon Gloves Shattered Lands' own type: Leather Gloves 1D2 in a hand, no material penalty (a test edit, not saved) |
 | [2026-11-29](2026-11-29-attacks-of-opportunity.md) | Attacks of opportunity, first build: the stock free attack spends the striker's turn and fires on arriving beside it; the walk's +11h is the step just made; the rule seen working (Seneca walking away took the Templar's and a Guard's blows); shots, the threatened squares, the first-round limit on shots and bare-handed attacks, in both games |
+| [2026-11-29](2026-11-29-docs-pictures-bracers.md) | The docs pictures round seven left, and the sequel's bracers played |
+| [2026-11-29](2026-11-29-recompiled-ravager-offices.md) | Wake of the Ravager at the Templars' offices on Dark Sun Recompiled |
+| [2026-11-29](2026-11-29-recompiled-sewers.md) | Shattered Lands into the sewers on Dark Sun Recompiled |
 | [2026-11-30](2026-11-30-ravager-darts-plus1.md) | The sequel's Darts +1 with its new picture, the sequel's own darts: seen in the inventory, its item box and View Character, its points and flights shimmering green (a burst of grabs); the plain Darts, with no picture, an empty cell |
 | [2026-11-30](2026-11-30-chitinward.md) | The Chitinward, thri-kreen only armour: in both games a human is refused each piece (CANNOT USE THIS ITEM), a thri-kreen wears all three (SL's +1 set AC 0 to -4, the sequel's +2 set 0 to -7) and still can't wear plain armour (THRIKREEN CAN'T USE); memory edits, not saved |
 | [2026-11-30](2026-11-30-chitinward-icons.md) | Codex's Chitinward icons (#491) in both games' inventories at game size: green shell plates with the green shine, the sequel's in its darker teal; passed and merged; then the greater set's amber-bronze recolour (#496) in the sequel; memory edits, not saved |
@@ -464,18 +540,24 @@ schedules and diffs a log made or used.
 | [2026-12-01](2026-12-01-recompiled-load-segment.md) | Dark Sun Recompiled loads the game at 00A0h: free memory with the map open 30,464 -> 65,040 bytes (SL, in one piece after 24 screens, a fight and a rest) and 45,840 -> 82,992 (the sequel), the low overlays fitted to the room missing; the overlay-buffer line a false alarm there (silenced by 6aef1ac2); a fight and a rest played |
 | [2026-12-02](2026-12-02-shop-stack-price.md) | A stack sold offered at its total, both games (OpenDS #33's find), and a stack bought past 65,535 charged in full in Shattered Lands |
 | [2026-11-30](2026-11-30-night-tint.md) | Day and night on the map (#497), SL, then Wake of the Ravager: midnight in the pens blue with flames, glints, the menu button, the pointer and the menu box untouched, walking and scrolling clean; `nightprobe.py`, and `hostbase.py` for a game whose BIOS date is gone |
+| [2026-11-30](2026-11-30-ravager-templar-quarter.md) | The sequel's Templar Quarter, from the Aurumvorax to Kalaobuta's note |
 | [2026-12-02](2026-12-02-carried-lights.md) | Both light purchases, both Eternal Coin treasures and torch burnout in both games, plus Ravager’s Effects and cleric sphere text |
 | [2026-12-02](2026-12-02-light-slot.md) | Inventory lantern square in both games, original and enlarged captures. |
+| [2026-12-02](2026-12-02-carrier-lighting.md) | Carrier lighting and interiors in both games |
+| [2026-12-02](2026-12-02-merzol-ac-recompiled.md) | Merzol's AC on Dark Sun Recompiled |
 | [2026-12-03](2026-12-03-light-radii.md) | Reversed light radii and map fixtures at midnight in both games |
 | [2026-12-03](2026-12-03-helper-memory.md) | Helper memory in the slave pens, fountain fight, Kalzith’s shop and Tyr |
 | [2026-12-03](2026-12-03-npc-lights.md) | Individual guard and templar torch pools in the slave pens and Tyr |
 | [2026-12-03](2026-12-03-forty-npc-lights.md) | Forty additional NPC lights and the busiest real areas |
 | [2026-12-03](2026-12-03-day-night-base-sync.md) | Midnight, map keys, purse pointer and combat log after the base merge |
+| [2026-12-03](2026-12-03-light-review-5.md) | Day and night, review 5 |
+| [2026-12-03](2026-12-03-rest-torch-fuel.md) | Relighting party torches after rest |
 | [2026-12-04](2026-12-04-day-night-stack-midnight.md) | Midnight on #572 in DOSBox, with carried lights, lit guards and fires, map keys, Pick Pockets and the combat log after scrolling |
 | [2026-12-04](2026-12-04-ravager-aranda-shadowseeker.md) | Ar'Anda's Longsword +1 (refused to a psionicist) made Shadowseeker in the sequel on load, its Detect Invisible put on as the game puts a readied power on; a load doesn't put a readied item's power on |
 | [2026-12-04](2026-12-04-kreen-bodies-cleared.md) | The game drops every Dead Body (1101) as the party leaves an area (69DA2h), not between bouts; the thri-kreen's body (2666) was kept, the arena's from one visit at the next; fixed (`bodies_cleared`) and seen: none kept |
 | [2026-12-04](2026-12-04-npc-light-loads.md) | Lit NPCs after two same-area loads and the native guard and soldier death drops |
 | [2026-12-04](2026-12-04-psionic-defence-modes.md) | The psionic defence modes, both games; the sequel's dice log gains the power check |
+| [2026-12-04](2026-12-04-recompiled-inventory.md) | Inventory and input in Recompiled |
 | [2026-12-05](2026-12-05-lantern-site-clash.md) | The inventory's opening ran the psionic defence (site 199, the lantern square's clearing's number): the null-pointer guard written, Daaki's Recompiled crash; the lantern sites moved to 244-255 |
 | [2026-12-05](2026-12-05-recompiled-look-box.md) | The Look box bitten at its edge on Recompiled's wide view (recompiled #98) |
 | [2026-12-06](2026-12-06-inixhide-ring-ac.md) | Inixhide looking like only 1 AC: a worn Ring of Protection stops counting under magic armour, so the armour's +1 and the ring's −1 cancel |
@@ -483,7 +565,7 @@ schedules and diffs a log made or used.
 | [2026-12-06](2026-12-06-haystack-sneak.md) | Sneaking past Merzol to search his hay unseen (haysneak.py): a seen try (Merzol's warning) and an unseen one |
 | [2026-12-06](2026-12-06-main-hand-first.md) | The main hand swings first: Ar'Anda's backstabs in the street thieves' fight with Shadowseeker, then the dagger (the game took the weapons in the order they were got) |
 | [2026-12-06](2026-12-06-ravager-thief-sounds.md) | Wake of the Ravager's thief sounds (the hide's breath, the purse's jingle): the sequel's 241-entry sound table found (a fatal error at 241), the sounds at 239 and 240, heard from a real pick and a real hide |
+| [2026-12-06](2026-12-06-day-night-rules.md) | Shots in the dark and the Loader's night bits in a pens fight (an elf spared, a human −2 at night, nothing by day) |
+| [2026-12-06](2026-12-06-ring-line-wide-talk.md) | The arena prisoner's ring line missing on Recompiled's wide talk box (read before the helper's swap); a swap tested by hand with `swapline.py` |
+| [2026-12-06](2026-12-06-save-name-l-key.md) | L in a save's name with the combat log panel up, both games, DOSBox and Recompiled; the old helper didn't lose L here either; the save window's places at 960x540 |
 | [2026-12-06](2026-12-06-shop-s-sell-offer.md) | S on a shop's screen shows the game's sell box with the total (TAKE IT, LEAVE IT), both games; a sequel test edit to the backpack needs `pickpocket.place` inside `_items_writable` |
-- [2026-12-06-day-night-rules.md](2026-12-06-day-night-rules.md): shots in the dark and the Loader's night bits in a pens fight (an elf spared, a human −2 at night, nothing by day).
-- [2026-12-06-ring-line-wide-talk.md](2026-12-06-ring-line-wide-talk.md): the arena prisoner's ring line missing on Recompiled's wide talk box (read before the helper's swap); a swap tested by hand with `swapline.py`.
-- [2026-12-06-save-name-l-key.md](2026-12-06-save-name-l-key.md): L in a save's name with the combat log panel up, both games, DOSBox and Recompiled; the old helper didn't lose L here either; the save window's places at 960x540.
