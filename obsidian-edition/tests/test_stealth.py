@@ -222,11 +222,11 @@ class StealthTests(unittest.TestCase):
         self.assertIn("needs 25 or less (25, out of the sun)", stealth.turn(self.gd, 0, rolls(99))[0][0])
 
     def test_drowsy_guard_at_night(self):
-        """Out of a fight at night, the hay's guard is drowsy: +10 to moving silently (haysneak)."""
+        """Out of a fight at night, Merzol at the hay is drowsy: +10 to moving silently (haysneak)."""
         from dsloader import haysneak
         struct.pack_into("<h", self.m, CREATURES, 20)
         self.at_hour(2)
-        self.assertEqual(haysneak.best_sneak(self.gd)[3:], (43, " (+10, the guard drowsy at night)"))
+        self.assertEqual(haysneak.best_sneak(self.gd)[3:], (43, " (+10, Merzol drowsy at night)"))
         self.at_hour(10)
         self.assertEqual(haysneak.best_sneak(self.gd)[3:], (33, ""))
 

@@ -1455,9 +1455,9 @@ means no hiding: get clear first (a Shadowblade tries anyway).
 - **A lit light gives a hider away at night**: a held torch with fuel left, a
   lantern or the Eternal Light coin halves its bearer's hiding, under a roof
   too (by day it makes no difference).
-- **Out of a fight**, the slave pens' guard warns the party off Merzol's
-  haystack. The party's best thief (or ranger) tries to hide and then move
-  silently past him first, with the same chances (at night the guard is drowsy:
+- **Out of a fight**, Merzol, the named gladiator in the slave pens, warns
+  the party off his haystack. The party's best thief (or ranger) tries to hide and then move
+  silently past him first, with the same chances (at night Merzol is drowsy:
   +10 to moving silently); with both, the hay is searched unseen and nobody
   warns or fights.
 - A worn cloak adds 10 to hiding in shadows and worn boots 10 to moving

@@ -2409,12 +2409,12 @@ sky alone (`daylight`, `GameData.outdoors`). The chances are `hide_chance` and
 `quiet_chance`, shared by the fight's turn and the haystack below.
 
 **Merzol's hay, unseen** (`haysneak.py`, Shattered Lands; the user's ask,
-2026-12-06). Script 137's hay asks to search, then, the guard (object 180)
+2026-12-06). Script 137's hay asks to search, then, Merzol (object 180)
 within 6, warns the party off and offers a fight. The Loader's copy jumps from
 that distance test to code after the script's end: out of a fight, with
 the game's number 190 above 0, it rolls `random(99)` into 192 and, under 190,
 again into 193; under 191, it says the party crept up unseen and sets a local
-(9), and the game's test then counts the guard only with that local 0 (its IF
+(9), and the game's test then counts Merzol only with that local 0 (its IF
 reused, back after it: the IFs balanced). Each pass in the pens the Loader
 writes 190 and 191, the hiding and moving silently needs of the party's best
 sneak (`best_sneak`: hiding times moving silently, up and about), and tells
