@@ -455,7 +455,31 @@ def cmd_play(args) -> None:
         talk = collections.deque(maxlen=80)
         attached = False
         errors = set()  # (each kind of error written to play.log once)
+        from . import __version__, freeze
+        watch = freeze.Watch()  # (Dark Sun Recompiled stopping: a freeze report written by itself)
         while dosbox.poll() is None:
+            try:  # (its own try: a problem here never holds up the dice log)
+                why = watch.look(guest.read, time.monotonic())
+                if why:
+                    try:
+                        path = freeze.freeze_report(
+                            guest.read, log.tsr_hdr if attached else None,
+                            log.game.ds if attached and log.game is not None else None, __version__,
+                            launch.effective_switches(settings), "\n".join(said), "\n".join(talk), launch.CRASH_DIR,
+                            lambda: launch.recompiled_log_tail(launch.STARTED, started) if launch.STARTED else None,
+                            f"Written by the Loader itself: {why}.")
+                        line = f"{why}. A freeze report is saved in {path}."
+                    except OSError as e:
+                        line = f"{why}. The freeze report could not be saved: {e}"
+                    note(line)
+                    said.append(line)
+            except ProcessError:  # (the game closing: the loop's test says so)
+                pass
+            except Exception as e:
+                key = error_key(e)
+                if key not in errors:
+                    errors.add(key)
+                    note("The freeze watch carries on after: " + traceback.format_exc())
             try:
                 if not attached:
                     loaded = ravlog.running(guest)  # (True the sequel's helper, False Shattered Lands', None neither yet)

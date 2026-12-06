@@ -66,6 +66,13 @@ sell, NOTHING TO SELL. DSCLOG's and DSCLOG2's `SELL_ASK` (the tail's) show it fr
 the offer in `SELL_BOX` after `SAVE_TEXT` (`sell.offer`, `write_offer`); DSCLOG2's hold of the shut shop is gone.
 Quest items such as the cooked vulture are no gear, so S never sells them. Played in Kalzith's and Notaku's shops.
 
+**Changed: the Loader, both games** (branch `claude/freeze-report-recompiled`, Daaki's ask, 2026-12-06): the freeze
+report works with Dark Sun Recompiled. There the helper's notes of where the timer struck hold the game's last call,
+not the code running, so the report reads the program's own status record instead (recompiled #119): whether its
+window and the game's code still run, the last functions entered, the wide map's passes and who held the map, and the
+end of `dsun.log`. The Loader also writes one by itself when Recompiled's window stops answering for 8 s or the
+game's code for 15, before Windows closes it (`freeze.Watch`, in the Loader's window and `dsloader play`).
+
 **Changed: the Loader, both games** (branch `claude/combat-log-open-default`, Daaki's ask, 2026-12-06): the combat
 log's panel is shown on the map from the first start, where it waited for L. L still hides it, and the choice is
 remembered as before (`combat_log_open`: missing now means shown).
