@@ -82,7 +82,8 @@ class DayNightTests(unittest.TestCase):
         self.m[SHEETS + game.SHEET_CLASSES] = 3  # (Cleric (fire))
         line = f"    {name} casts in the sun: a fire priest's spell 1 level higher"
         for bits, spell, want in ((1, 100, [line]), (daynight.DN_SUN_MAP, 100, [line]), (0, 100, []),
-                                  (1 | daynight.DN_NIGHT, 100, []), (1, 30, [])):
+                                  (1 | daynight.DN_NIGHT, 100, []), (1, 30, []), (1, 207, [line]), (1, 211, [line]),
+                                  (1, 201, []), (1, 212, [])):
             with self.subTest(bits=bits, spell=spell):
                 log.day_night = bits
                 self.assertEqual([x for x in self.describe_cast(spell) if "sun" in x], want)

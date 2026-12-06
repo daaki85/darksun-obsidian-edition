@@ -8007,15 +8007,20 @@ arc_level:
         pop bx
 .ret:   ret
 
-; SKY_LEVEL: AX (the level priest spell [BP+8] is cast at by combatant [BP+6]) with a Spirit
-; Caller's or Wasteland Seer's: 2 more under the open sky, 1 less under a roof (no less than 1).
-; DS the game's; others kept.
+; SKY_LEVEL: AX (the level priest spell [BP+8] is cast at by combatant [BP+6]: the game's, or the new
+; 6th-level priest spells, NS_FIRST + PRIEST6 on) with a Spirit Caller's or Wasteland Seer's: 2 more under
+; the open sky, 1 less under a roof (no less than 1). DS the game's; others kept.
 SKY_MORE equ 2
 sky_level:
         cmp word [bp + 8], WIZARD_LAST
         jbe .ret
         cmp word [bp + 8], KIT_SPELL_LAST
-        ja .ret                 ; (not a priest spell)
+        jbe .priest
+        cmp word [bp + 8], NS_FIRST + PRIEST6
+        jb .ret                 ; (a psionic power, a monster's, a new wizard spell)
+        cmp word [bp + 8], NS_FIRST + NS_COUNT
+        jae .ret                ; (not a priest spell)
+.priest:
         push bx
         push cx
         push es
@@ -30088,9 +30093,6 @@ reach_caller_t:
         cmp word [es:di + 4], 0xF646
 .ret:   ret
 note_shot_far:                    ; (NOTE_SHOT, through TAIL_GO)
-        call note_shot_t
-        retf
-note_shot_t:
         push ax
         push bx
         push es
@@ -30119,11 +30121,8 @@ note_shot_t:
 .out:   pop es
         pop bx
         pop ax
-        ret
-drop_effect_far:                  ; (DROP_EFFECT, through TAIL_GO)
-        call drop_effect_t
         retf
-drop_effect_t:
+drop_effect_far:                  ; (DROP_EFFECT, through TAIL_GO)
         push bx
         push cx
         push si
@@ -30164,11 +30163,8 @@ drop_effect_t:
         pop si
         pop cx
         pop bx
-        ret
-cha_price_far:                    ; (CHA_PRICE, through TAIL_GO)
-        call cha_price_t
         retf
-cha_price_t:
+cha_price_far:                    ; (CHA_PRICE, through TAIL_GO)
         cmp cx, 9999
         je .out
         jcxz .out
@@ -30204,7 +30200,7 @@ cha_price_t:
         pop dx
         pop bx
         pop ax
-.out:   ret
+.out:   retf
 gear_hold_far:                    ; (GEAR_HOLD, through TAIL_GO)
         call gear_hold_t
         retf
@@ -30235,9 +30231,6 @@ gear_hold_t:
         pop ax
 .ret:   ret
 game_die_far:                     ; (GAME_DIE, through TAIL_GO)
-        call game_die_t
-        retf
-game_die_t:
         push ebx
         push ecx
         push edx
@@ -30259,7 +30252,7 @@ game_die_t:
         pop edx
         pop ecx
         pop ebx
-        ret
+        retf
 rs_same_far:                      ; (RS_SAME, through TAIL_GO)
         call rs_same_t
         retf
