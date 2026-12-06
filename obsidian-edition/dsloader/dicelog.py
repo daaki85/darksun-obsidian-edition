@@ -3391,14 +3391,13 @@ class DiceLog:
             self._float(e.arg(6), name, labels.SPELL_INK, now)
             self._tally.cast(self._name(e.arg(6)), name)  # (its damage the caster's: Magic Missile's)
             sun = self._fire_sun(e.arg(6), e.raw)
-            if sun:
-                return [sun]
+            out = [sun] if sun else []  # (the sun's line first, then whatever the spell itself says)
             if e.raw == game.RESTORE_YOUTH_SPELL:  # (its years: aging.restore)
                 caster, target = self.game.combatant_creature(e.arg(6)), self.game.combatant_creature(e.arg(8))
                 if caster is not None and target is not None:
                     level = self.game.effect_caster_level(caster, e.raw) or 1
-                    return aging.restore(self.game, target, level)
-            return []
+                    out += aging.restore(self.game, target, level)
+            return out
         code = e.code
         if code.startswith(ATTACK_SITE):
             self._spell_until = 0.0
