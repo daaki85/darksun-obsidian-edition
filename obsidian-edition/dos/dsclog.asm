@@ -26547,24 +26547,28 @@ int16:
         add sp, 2
         iret
 
-; L_ON_MAP: ZF set if L should open the panel over the map: the panel there, not
-; on screen, the map's main loop run within the last BIOS tick or two (no game window, save name
-; or menu waiting on keys) and the Loader there; registers kept
+; L_ON_MAP: ZF set if L is the Loader's, to hide or open the panel: the panel there and the map's
+; main loop run within the last BIOS tick or two (no game window, save name or menu waiting on keys:
+; the game menu's save name box keeps the map the screen on show, and its L was taken while the panel
+; was up, 2026-12-06); then the panel on screen (PANEL_LIVE), or off and the Loader there; registers
+; kept
 L_FRESH    equ 2
 l_on_map:
         push ax
         push es
         cmp word [cs:panel_seg], 0
         je .no
-        cmp byte [cs:panel_shown], 0
-        jne .no
         xor ax, ax
         mov es, ax
         mov ax, [es:0x46C]
         sub ax, [cs:map_tick]
         cmp ax, L_FRESH
         ja .no
-        mov ax, [es:0x46C]
+        cmp byte [cs:panel_shown], 0
+        je .off
+        call panel_live
+        jmp .out
+.off:   mov ax, [es:0x46C]
         sub ax, [cs:stats_stamp]
         cmp ax, STATS_FRESH
         jae .no
@@ -26610,9 +26614,7 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         je .l
         cmp ax, KEY_SHIFT_L
         jne .tabs
-.l:     call panel_live                 ; L on the map, the panel on it: the Loader's
-        je .count
-        call l_on_map                   ; ... or the panel off, to open it
+.l:     call l_on_map                   ; L on the map: the Loader's, to hide or open the panel
         jne .no
 .count: inc word [cs:panel_keys]
 .took:  stc

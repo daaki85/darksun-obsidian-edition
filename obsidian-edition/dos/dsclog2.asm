@@ -23637,9 +23637,7 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         je .l
         cmp ax, KEY_SHIFT_L
         jne .tabs
-.l:     call panel_here
-        je .count
-        call l_on_map
+.l:     call l_on_map                   ; (to hide the panel or open it)
         jne .no
 .count: inc word [cs:panel_keys]
 .took:  stc
@@ -23673,15 +23671,15 @@ our_key:                                ; AX a key: CF set (and counted) if it i
 .no:    clc
         ret
 
-; L_ON_MAP: ZF set if L should open the panel: the panel there, not on screen, the map's main loop run
-; within the last BIOS tick or two, on the map, and the Loader there; registers kept
+; L_ON_MAP: ZF set if L is the Loader's, to hide or open the panel: the panel there, the map's main loop
+; run within the last BIOS tick or two (no window, save name or menu waiting on keys: the game menu's
+; save name box keeps the map the screen on show, and its L was taken while the panel was up,
+; 2026-12-06) and on the map; then the panel on screen, or off and the Loader there; registers kept
 l_on_map:
         push ax
         push es
         cmp word [cs:panel_seg], 0
         je .no
-        cmp byte [cs:panel_shown], 0
-        jne .no
         xor ax, ax
         mov es, ax
         mov ax, [es:0x46C]
@@ -23690,6 +23688,8 @@ l_on_map:
         ja .no
         call on_map
         jne .no
+        cmp byte [cs:panel_shown], 1    ; (0 or 1)
+        je .out                         ; (on screen: ZF set)
         call loader_fresh
         jmp .out
 .no:    or ax, 1
