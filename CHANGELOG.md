@@ -59,6 +59,10 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader's Options tab** (branch `claude/options-picture`, the docs review of 2026-12-06): the GUS patches
+row's name has a line of its own; beside the three buttons it pushed **No patches** off the pane's edge at the
+window's own width. `docs/options.png` retaken (Day and night, GUS patches).
+
 **Fixed: Bestow Curse's description, and the docs** (branch `claude/bestow-curse-check`, played in DOSBox, 2026-12-06):
 Bestow Curse's spell box said -4 to attacks and saves, reversed by Dispel Magic or Remove Curse. In the game its curse is
 -1 to hit, its record's time is 0 rounds so it wears off by the target's next turn, and Remove Curse leaves a curse in

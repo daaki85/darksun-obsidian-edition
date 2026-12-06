@@ -569,4 +569,5 @@ schedules and diffs a log made or used.
 | [2026-12-06](2026-12-06-ring-line-wide-talk.md) | The arena prisoner's ring line missing on Recompiled's wide talk box (read before the helper's swap); a swap tested by hand with `swapline.py` |
 | [2026-12-06](2026-12-06-save-name-l-key.md) | L in a save's name with the combat log panel up, both games, DOSBox and Recompiled; the old helper didn't lose L here either; the save window's places at 960x540 |
 | [2026-12-06](2026-12-06-shop-s-sell-offer.md) | S on a shop's screen shows the game's sell box with the total (TAKE IT, LEAVE IT), both games; a sequel test edit to the backpack needs `pickpocket.place` inside `_items_writable` |
+| [2026-12-06](2026-12-06-options-picture.md) | `docs/options.png` retaken (Day and night, GUS patches); the GUS patches row's name on a line of its own (No patches was cut off) |
 | [2026-12-06](2026-12-06-bestow-curse-remove.md) | Bestow Curse's curse lasts 0 rounds (gone by the target's next turn), -1 to hit in the log; Remove Curse leaves a curse in place, Dispel Magic ends it; the spell box's new text |
