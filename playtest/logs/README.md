@@ -483,5 +483,6 @@ schedules and diffs a log made or used.
 | [2026-12-06](2026-12-06-haystack-sneak.md) | Sneaking past Merzol to search his hay unseen (haysneak.py): a seen try (Merzol's warning) and an unseen one |
 | [2026-12-06](2026-12-06-main-hand-first.md) | The main hand swings first: Ar'Anda's backstabs in the street thieves' fight with Shadowseeker, then the dagger (the game took the weapons in the order they were got) |
 | [2026-12-06](2026-12-06-ravager-thief-sounds.md) | Wake of the Ravager's thief sounds (the hide's breath, the purse's jingle): the sequel's 241-entry sound table found (a fatal error at 241), the sounds at 239 and 240, heard from a real pick and a real hide |
+| [2026-12-06](2026-12-06-shop-s-sell-offer.md) | S on a shop's screen shows the game's sell box with the total (TAKE IT, LEAVE IT), both games; a sequel test edit to the backpack needs `pickpocket.place` inside `_items_writable` |
 - [2026-12-06-day-night-rules.md](2026-12-06-day-night-rules.md): shots in the dark and the Loader's night bits in a pens fight (an elf spared, a human −2 at night, nothing by day).
 - [2026-12-06-ring-line-wide-talk.md](2026-12-06-ring-line-wide-talk.md): the arena prisoner's ring line missing on Recompiled's wide talk box (read before the helper's swap); a swap tested by hand with `swapline.py`.

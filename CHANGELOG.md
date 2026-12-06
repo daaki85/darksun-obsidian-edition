@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: both games** (branch `claude/shop-s-sell-offer`, Daaki's ask, 2026-12-06): **S** on a shop's screen no
+longer shuts the shop. It shows the game's own sell box with the total for the member's plain gear (`I'll give you
+95$`, TAKE IT, LEAVE IT); TAKE IT sells and the screen shows SOLD!, the money and the backpack anew; with nothing to
+sell, NOTHING TO SELL. DSCLOG's and DSCLOG2's `SELL_ASK` (the tail's) show it from the shop's loop, the Loader writing
+the offer in `SELL_BOX` after `SAVE_TEXT` (`sell.offer`, `write_offer`); DSCLOG2's hold of the shut shop is gone.
+Quest items such as the cooked vulture are no gear, so S never sells them. Played in Kalzith's and Notaku's shops.
+
 **Changed: the Loader, both games** (branch `claude/combat-log-open-default`, Daaki's ask, 2026-12-06): the combat
 log's panel is shown on the map from the first start, where it waited for L. L still hides it, and the choice is
 remembered as before (`combat_log_open`: missing now means shown).
