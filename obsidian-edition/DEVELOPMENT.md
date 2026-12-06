@@ -363,9 +363,8 @@ Before it:
    every picture the outfits' colour rounds, the new small figures, the four rows of weapon specs and the
    squares hidden until R (#369) had dated was retaken, the squares hidden in each fight picture but
    `squares-in-reach.png`; `show-usable.png` was kept (none of the party is in it).
-   For the next release (the docs review of 2026-12-06): `docs/options.png` (its In the game section has
-   no Day and night switch, its Picture and music section no GUS patches row) and `docs/bonescale.png`
-   (the inventory without the lantern square below the waist, `lightslot.POSITION`).
+   For the next release (the docs review of 2026-12-06): `docs/bonescale.png` (the inventory without the
+   lantern square below the waist, `lightslot.POSITION`); `docs/options.png` was retaken the same evening.
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`. Done for 2.20.0 (2026-11-29): 109 KB to 73 KB, the longest entries cut to a few lines.
@@ -428,7 +427,7 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `__init__.py` | the package, its `__version__` | [Making a release](#making-a-release) |
 | `__main__.py` | the command line, `python -m dsloader <command>` | [From a command prompt](#from-a-command-prompt) |
 | `launch.py` | starts the GOG release in DOSBox with the dice log: the config, the copies, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
-| `widesheet.py` | Dark Sun Recompiled's selected-party sheet text and the item board's weapon rows, a private folder for each start | [README: Dark Sun Recompiled](README.md#dark-sun-recompiled) |
+| `widesheet.py` | Dark Sun Recompiled's selected-party sheet text and the wide item parchment's rows (`DSI4`: each item with a blurb, a weapon's kind, hands and trait), a private folder for each start | [README: Dark Sun Recompiled](README.md#dark-sun-recompiled) |
 | `creationinfo.py` | Dark Sun Recompiled's wide creation screen's information panel, read from PLAYER-GUIDE.md and KITS.md | [README: Dark Sun Recompiled](README.md#dark-sun-recompiled) |
 | `prepcache.py` | the start's slow copies kept from one start to the next while nothing they are made from changes (both games) | [Glossary: the Loader's copy](#glossary) |
 | `midiout.py` | the music device: where DOSBox sends the game's General MIDI music (the picture's lines are `launch.display_lines`) | [SCREENS: picture and music](DEVELOPMENT-SCREENS.md#picture-and-music) |
@@ -444,7 +443,7 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `itemgate.py` | the Loader's item-list writes, only while the game leaves the lists be | [INTERNALS: the item gate](DEVELOPMENT-INTERNALS.md#the-item-gate) |
 | `itemwatch.py` | the party's items watched, a report when one goes missing | [INTERNALS: the item watch](DEVELOPMENT-INTERNALS.md#the-item-watch) |
 | `heapcheck.py` | the game's far heap and DOS memory, for crash reports and the low-memory warning | [INTERNALS: low memory in play](DEVELOPMENT-INTERNALS.md#low-memory-in-play) |
-| `freeze.py` | the freeze report, from DSCLOG's notes of the timer | [INTERNALS: the freeze report](DEVELOPMENT-INTERNALS.md#the-freeze-report) |
+| `freeze.py` | the freeze report, from DSCLOG's notes of the timer (Dark Sun Recompiled: its status record, and `Watch`'s report by itself when it stops) | [INTERNALS: the freeze report](DEVELOPMENT-INTERNALS.md#the-freeze-report) |
 | `unblock.py` | takes Windows' "downloaded from the internet" mark off the Loader's files | [README](README.md#one-time-setup) |
 | `namedsaves.py` | the game's saves kept a second time under their names in the game | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
 

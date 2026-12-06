@@ -602,7 +602,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
 | Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh; 3 + 1 a level rounds |
-| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, no save; its record gives no duration (it stays until dispelled); Remove Curse doesn't end it |
+| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, on a failed save (the game's own allowed none); its record's time is 0 rounds (0d1, none a level), so the curse ends by the target's next turn (seen in DOSBox); Dispel Magic ends it, Remove Curse doesn't; the log: the save, the effect and its end |
 | Cause Blindness or Deafness | blind or deaf; save | Blind (AC 4 worse, −2 initiative, no spells needing sight) on a failed save, until cured |
 | Cause Disease | saps STR and HP; save | Diseased on a failed save: nothing is lowered; a STR something else lowered stays down until it is cured |
 | Conjure Lesser Elemental (four) | 1 turn + 1 round a level | summons one, 10 + 1 a level rounds |
@@ -612,7 +612,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Negative Plane Protection | stops one draining attack by undead | the game's own never worked; the patched game: a save against paralysis/poison/death stops one, and the undead takes 2d6 |
 | Prayer | +1 to hit and saves for friends, −1 for foes; 1 round a level | the same; the log: the effect, and each save's ±1 |
 | Protection from Fire | +3 on saves, half damage | as Resist Fire, lasting 1 turn a level; the log: as Resist Fire |
-| Remove Curse | ends Bestow Curse; unreadies cursed items | puts a lowered STR back to the score; ends no curse; the log: the STR change |
+| Remove Curse | ends Bestow Curse; unreadies cursed items | puts a lowered STR back to the score; ends no curse (a Cursed creature stays Cursed: seen in DOSBox); the log: the STR change |
 | Remove Paralysis | ends paralysis and slow | ends Paralyzed and Slowed |
 | Summon Insects | a cloud: 4 a round, AC 2 worse, −2 to hit | summons a creature for 1 round a level |
 | Abjure | sends extraplanar creatures home | d20 of 11 − caster level + the target's level or more, then a summoned creature is sent away (1000 damage); the log: the d20 and the result |

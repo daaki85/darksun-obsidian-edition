@@ -310,6 +310,21 @@ def freeze_report(read: Callable[[int, int], bytes], hdr: Optional[int], ds: Opt
     return write_report(folder, now, text, memory)
 
 
+def loader_report(read: Callable[[int, int], bytes], log, dice: str, dialogue: str, started: float,
+                  heading: str = "") -> str:
+    """freeze_report as the Loader writes it, from its window or headless: LOG the dice log (its
+    header and data segment while attached, else found again), the switches as they are, the
+    Loader's crash folder and Dark Sun Recompiled's dsun.log since STARTED."""
+    from . import __version__, launch  # (launch imports much: only when a report is written)
+    attached = log is not None and log.attached
+    hdr = log.tsr_hdr if attached else None
+    ds = log.game.ds if attached and log.game is not None else None
+    return freeze_report(read, hdr, ds, __version__, launch.effective_switches(launch.load_settings()),
+                         dice, dialogue, launch.CRASH_DIR,
+                         lambda: launch.recompiled_log_tail(launch.STARTED, started) if launch.STARTED else None,
+                         heading)
+
+
 class Watch:
     """Notices Dark Sun Recompiled stopping: its window's clock still for WINDOW_STILL seconds (Windows
     calls a window that doesn't answer for 5 s not responding, and may close it), or the game's code

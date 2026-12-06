@@ -1,5 +1,5 @@
-"""Selected-party sheet text and the item board's weapon rows for Recompiled. A private
-directory belongs to one launch."""
+"""Selected-party sheet text and the wide item parchment's rows (item_rows: DSI4, each item with a
+blurb; a weapon's kind, hands and trait) for Recompiled. A private directory belongs to one launch."""
 import os
 import struct
 import tempfile

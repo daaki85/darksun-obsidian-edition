@@ -637,10 +637,11 @@ class Viewer:
         # Dark Sun Recompiled's Gravis UltraSound music, from the player's patches (launch.GUS_SETTING)
         self.gus_patches = settings.get(launch.GUS_SETTING) if isinstance(
             settings.get(launch.GUS_SETTING), str) else ""
+        # (its name on a line of its own: beside three buttons it pushed No patches off the pane's edge)
+        ttk.Label(look, text="GUS patches (Dark Sun Recompiled only)").pack(anchor="w", pady=(8, 0))
         gus = ttk.Frame(look)
-        gus.pack(anchor="w", fill="x", pady=(8, 0))
-        ttk.Label(gus, text="GUS patches (Dark Sun Recompiled only)").pack(side="left")
-        ttk.Button(gus, text="Choose a folder...", command=self.choose_gus_folder).pack(side="left", padx=(6, 0))
+        gus.pack(anchor="w", fill="x", pady=(2, 0))
+        ttk.Button(gus, text="Choose a folder...", command=self.choose_gus_folder).pack(side="left")
         ttk.Button(gus, text="Choose a .cfg file...", command=self.choose_gus_cfg).pack(side="left", padx=(6, 0))
         ttk.Button(gus, text="No patches", command=self.no_gus).pack(side="left", padx=(6, 0))
         self.gus_status = tk.StringVar(value=launch.gus_line({launch.GUS_SETTING: self.gus_patches}))
@@ -1105,18 +1106,12 @@ class Viewer:
     def _write_freeze_report(self, why: str = "") -> Optional[str]:
         """The freeze report written (WHY: what the Loader saw, when it writes one by itself); its
         path, or None (said on the status line)."""
-        attached = self.dice is not None and self.dice.attached
-        hdr = self.dice.tsr_hdr if attached else None
-        ds = self.dice.game.ds if attached and self.dice.game is not None else None
         self.status.set("Writing a freeze report...")
         self.root.update_idletasks()
-        started = self._started or time.time() - 86400
         try:
-            path = freeze.freeze_report(self.guest.read, hdr, ds, __version__,
-                                        launch.effective_switches(launch.load_settings()),
-                                        "\n".join(self._raw_dice), self.talk_text.get("1.0", "end-1c"),
-                                        launch.CRASH_DIR, lambda: launch.recompiled_log_tail(launch.STARTED, started)
-                                        if launch.STARTED else None, why)
+            path = freeze.loader_report(self.guest.read, self.dice, "\n".join(self._raw_dice),
+                                        self.talk_text.get("1.0", "end-1c"),
+                                        self._started or time.time() - 86400, why)
         except Exception as e:  # (DOSBox gone, say): said, not raised
             self.status.set(f"No freeze report: {e}")
             return None

@@ -39,13 +39,14 @@ class SharedRoutines(unittest.TestCase):
         self.assertEqual(twice, [], "the same in both helpers: move them into shared_routines.inc")
 
     def test_each_expanded_in_both(self):
-        shared = re.findall(r"^%macro (SHARED_\w+) 0", open(os.path.join(DOS, "shared_routines.inc")).read(), re.M)
+        # (every shared macro, those taking arguments too: SHARED_dust_build's segment registers)
+        shared = re.findall(r"^%macro (SHARED_\w+) \d+", open(os.path.join(DOS, "shared_routines.inc")).read(), re.M)
         self.assertTrue(shared)
         for helper in ("dsclog.asm", "dsclog2.asm"):
             src = open(os.path.join(DOS, helper), encoding="latin-1").read()
             for name in shared:
                 with self.subTest(helper=helper, routine=name):
-                    self.assertEqual(len(re.findall(rf"^\s+{name}\s*$", src, re.M)), 1)
+                    self.assertEqual(len(re.findall(rf"^\s+{name}(\s+[^;\n]*)?\s*(;.*)?$", src, re.M)), 1)
 
 
 if __name__ == "__main__":
