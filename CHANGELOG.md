@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: DSCLOG and DSCLOG2, both games** (branch `claude/fire-sun-new-priest-spells`, Daaki's answer, 2026-12-06):
+a fire priest in the sun casts the mod's new priest spells a level higher too (Shattered Lands' Heal to Restore
+Youth, 202-211; Ravager's Whirlwind and Restore Youth), as the game's own; in Shattered Lands the sky kits count
+them as priest spells as well. Four of DSCLOG's tail stubs folded into their routines to pay for it.
+
 **Fixed: DSCLOG, Shattered Lands** (branch `claude/scroll-nudge-walk`, Daaki's find on Recompiled, 2026-12-06): after
 a scroll's spell was learnt, the party would no longer walk on Dark Sun Recompiled (clicks reached the game and did
 nothing). The helper's nudge, which has the inventory show the scroll's message without the pointer moving, called

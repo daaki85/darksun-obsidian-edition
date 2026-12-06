@@ -1170,7 +1170,7 @@ The hour changes some rules too (with **Day and night** on, both games, whatever
   muls and thri-kreen don't.
 - **Fire priests draw on the sun**: by day under the open sky (in Shattered Lands also in the roofless slave pens,
   the Gemfields and the serfs' field), a cleric, druid or ranger of fire casts priest spells a level higher, for
-  their duration and damage.
+  their duration and damage, the mod's new priest spells too.
 - **Hiding**: a thief's hiding is halved only by day under the sky; a lit light halves it at night, and drowsy
   people at night are easier to rob and to slip past ([hiding in shadows](#hiding-in-shadows-to-backstab)).
 

@@ -470,11 +470,20 @@ def cast_level(kid: int, spell: int, level: int, thief_level: int) -> int:
 SKY_KITS, SKY_MORE = frozenset((SPIRIT_CALLER, WASTE_SEER)), 2
 
 
+NEW_PRIEST_SPELLS = range(202, 212)  # (the new spells that are a priest's: the 6th-level ones, Heal to Restore Youth)
+
+
+def priest_spell(spell: int) -> bool:
+    """Whether SPELL is a priest's: the game's own or the new 6th-level ones (DSCLOG's SKY_LEVEL, DSCLOG2's
+    KIT_CAST_LEVEL): the kits' sky and a fire priest's sun count them."""
+    return WIZARD_LAST < spell <= SPELL_LAST or spell in NEW_PRIEST_SPELLS
+
+
 def sky_level(kid: int, spell: int, level: int, outdoors: bool) -> int:
     """The level priest spell SPELL takes for its duration and damage, LEVEL the game's, with a
     Spirit Caller's or Wasteland Seer's (PROBE_SPELL_LEVEL's SKY_LEVEL): 2 more under the open sky
     (OUTDOORS), 1 less under a roof, no less than 1."""
-    if kid not in SKY_KITS or not WIZARD_LAST < spell <= SPELL_LAST:
+    if kid not in SKY_KITS or not priest_spell(spell):
         return level
     return level + SKY_MORE if outdoors else level - 1 if level > 1 else level
 

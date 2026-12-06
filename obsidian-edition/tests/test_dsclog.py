@@ -7866,7 +7866,7 @@ class KitTests(unittest.TestCase):
                 self.assertEqual(self.kit_of(cls, 1, game.RULE_KITS, second, race, third), kid)
                 for outdoors in (False, True):
                     self.mu.mem_write(hdr + 350, bytes((4 if outdoors else 0,)))
-                    for spell in (30, 69, 100, 137, 138):
+                    for spell in (30, 69, 100, 137, 138, 196, 201, 202, 211, 212):
                         for given in (1, 2, 5):
                             with self.subTest(kid=kid, outdoors=outdoors, spell=spell, given=given):
                                 self.mu.mem_write(SS * 16 + BP + 6, struct.pack("<HH", 7, spell))
@@ -7908,11 +7908,11 @@ class KitTests(unittest.TestCase):
             self.creature(3, 0, index=2, race=1, level=5)
             for bits in (0, 4, 0x0B, 0x0F):
                 self.mu.mem_write(hdr + dicelog.TSR_FIRE_SUNS, bytes((bits,)))
-                for spell in (30, 100):
+                for spell in (30, 100, 138, 201, 202, 207, 211, 212):  # (the new 6th-level priest spells, 202-211, too)
                     with self.subTest(bits=bits, spell=spell):
                         self.mu.mem_write(SS * 16 + BP + 6, struct.pack("<HH", 7, spell))
                         self.run_vector(VEC_SPELL_LEVEL, 2, eax=0x1111, ebx=0x2222, ecx=0x3333, edi=5)
-                        want = 5 + (spell > 68 and bool(bits & 4))
+                        want = 5 + ((68 < spell <= 137 or 202 <= spell <= 211) and bool(bits & 4))
                         self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), want)
                         self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_BX, r.UC_X86_REG_CX)],
                                          [0x2222, 0x3333])

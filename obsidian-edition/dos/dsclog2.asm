@@ -5276,10 +5276,13 @@ kit_cast_level:
         jb .priest
         cmp bx, NS_FIRST + NS_COUNT
         jb .wizard                  ; (the six new spells: wizard spells, SL's ARC_LEVEL's too)
+        cmp bx, NS_FIRST + NS_COUNT + NS_PRIEST_COUNT
+        jb .new_priest              ; (Whirlwind and Restore Youth: priest spells, SL's SKY_LEVEL's too)
         jmp .out
 .priest:
         cmp bx, PRIEST_END
         jae .out
+.new_priest:
         call fire_sun               ; (a fire cleric's 1 more in the sun, whatever the kits rule: DAY AND NIGHT)
         test word [cs:rules_hi], RULE_HI_KITS
         jz .out
@@ -6752,6 +6755,7 @@ section image
 RULE_NEW_SPELLS equ 32
 NS_FIRST     equ 320
 NS_COUNT     equ 6
+NS_PRIEST_COUNT equ 2           ; (after them the mod's two priest spells: Whirlwind 326, Restore Youth 327)
 NS_AS        equ 0x72               ; (a wizard spell's number for the compares: any below 73h)
 NS_PRIEST_AS equ 130              ; (a priest spell's, for Whirlwind and Restore Youth: one of 73h-EAh)
 NS_PRIESTS   equ 0x73
