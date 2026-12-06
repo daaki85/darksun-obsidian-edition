@@ -208,8 +208,8 @@ which bugs of its own are mended. Below is only what is different in the sequel.
   the priests' Confusion lasts rounds, not turns, and allows a save at -2 as the wizards'; Sandstorm no longer
   gives its targets protection from lightning, nor +5 on their save; Heat Exhaustion allows no save; Thorns of
   Binding lasts 1 turn + 1 a level; Sunray blinds 1d3 rounds, and Symbol of Persuasion lasts 2d10 turns (the
-  manual's 1 to 20). Ironskin stops a blow a caster level and Bestow Curse stays until removed, as in Shattered
-  Lands. What is left, and why: [the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-spells-against-the-manual.md).
+  manual's 1 to 20). Ironskin stops a blow a caster level, as in Shattered Lands, and Bestow Curse has Shattered
+  Lands' time, which is none: its curse wears off by the target's next turn (seen there in DOSBox). What is left, and why: [the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-spells-against-the-manual.md).
 - **Items weigh what they do in Shattered Lands** (most weighed nothing: [the sequel's own
   bugs](GAME-BUGS.md#the-sequels-own-bugs)), so the sequel's own rules of [weight and
   carrying](HOW-THE-GAME-WORKS.md#weight-and-carrying) work again: two heavy weapons (over 3 lb each: metal
