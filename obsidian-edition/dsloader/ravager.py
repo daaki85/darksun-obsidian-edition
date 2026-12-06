@@ -1528,6 +1528,31 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
 # 2026-11-28 that a spell in both games works as in Shattered Lands
 RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "produce_fire_d6": (180, 0x1E, b"\x04", b"\x06"),
+    # ... the sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md, Daaki's
+    # choice of 2026-12-06: the record slips, and Ironskin and Bestow Curse as Shattered Lands'):
+    # Lower Resistance 1 turn + 1 round a level (+4 1d1 -> 10, Shattered Lands' 1Ah)
+    "lower_resistance_turn": (64, 0x04, b"\x11", b"\x1a"),
+    # Sand Spray: 1d10 damage (+1Dh one die of the record's d10) that a save stops (+12h 80h), Blind 1d6 rounds
+    "sand_spray_damage": (160, 0x1D, b"\x01", b"\x09"),
+    "sand_spray_negates": (160, 0x12, b"\x42", b"\xc2"),
+    "sand_spray_time": (160, 0x04, b"\x10\x00\x00\x00\x00", b"\x61\x00\x00\x3c\x00"),
+    # the priests' Confusion: rounds, not turns, and a save at -2 as the wizards' (save byte BDh, not 1Ch's none)
+    "confusion_216_rounds": (216, 0x07, b"\x58\x02", b"\x3c\x00"),
+    "confusion_216_save": (216, 0x1F, b"\x1c", b"\xbd"),
+    # Sandstorm: no Protected vs Lightning on its targets (+19h 4Eh), and no +5 on the save (ABh -> A1h)
+    "sandstorm_effect": (205, 0x19, b"\x4e", b"\x00"),
+    "sandstorm_save": (205, 0x1F, b"\xab", b"\xa1"),
+    # Heat Exhaustion: no save (A1h -> A0h)
+    "heat_exhaustion_no_save": (151, 0x1F, b"\xa1", b"\xa0"),
+    # Thorns of Binding: 1 turn + 1 a level (not 1 round + 2 a level)
+    "thorns_binding_time": (188, 0x05, b"\x02\x00\x3c\x00", b"\x01\x00\x58\x02"),
+    # Sunray blinds 1d3 rounds (not 2d6); Symbol of Persuasion 2d10 turns (the manual's 1-20: a nibble holds no d20)
+    "sunray_blind_time": (227, 0x04, b"\x62", b"\x31"),
+    "persuasion_time": (230, 0x04, b"\x41", b"\xa2"),
+    # Ironskin one blow stopped a caster level, as Shattered Lands' (ironskin_charges), not 6d6
+    "ironskin_level_charges": (200, 0x04, b"\x66\x00", b"\x10\x01"),
+    # Bestow Curse until removed, as Shattered Lands' record (no time a level, the unit a round), not 1 turn a level
+    "bestow_curse_lasting": (158, 0x05, b"\x01\x00\x58\x02", b"\x00\x00\x3c\x00"),
 }
 SPELL_COUNT = 320  # (DATA 0-319)
 SPELL_SIZE = 73
