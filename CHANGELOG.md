@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: DSCLOG, Shattered Lands** (branch `claude/scroll-nudge-walk`, Daaki's find on Recompiled, 2026-12-06): after
+a scroll's spell was learnt, the party would no longer walk on Dark Sun Recompiled (clicks reached the game and did
+nothing). The helper's nudge, which has the inventory show the scroll's message without the pointer moving, called
+its mouse routine as `push cs / call`; Recompiled's lift of that routine's RETF lost the way back, so the timer's code
+ran on with the nudge's registers and stack and left the game unable to move the party. The nudge now calls the
+routine's near part, which calls the game's handler, as before. DOSBox was not affected. Played on both: the message
+shows, and the party walks after learning (playtest/logs/2026-12-06-scroll-nudge-walk.md).
+
 **Changed: both games** (branch `claude/shop-s-sell-offer`, Daaki's ask, 2026-12-06): **S** on a shop's screen no
 longer shuts the shop. It shows the game's own sell box with the total for the member's plain gear (`I'll give you
 95$`, TAKE IT, LEAVE IT); TAKE IT sells and the screen shows SOLD!, the money and the backpack anew; with nothing to

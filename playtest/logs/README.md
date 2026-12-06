@@ -487,3 +487,4 @@ schedules and diffs a log made or used.
 - [2026-12-06-day-night-rules.md](2026-12-06-day-night-rules.md): shots in the dark and the Loader's night bits in a pens fight (an elf spared, a human −2 at night, nothing by day).
 - [2026-12-06-ring-line-wide-talk.md](2026-12-06-ring-line-wide-talk.md): the arena prisoner's ring line missing on Recompiled's wide talk box (read before the helper's swap); a swap tested by hand with `swapline.py`.
 - [2026-12-06-save-name-l-key.md](2026-12-06-save-name-l-key.md): L in a save's name with the combat log panel up, both games, DOSBox and Recompiled; the old helper didn't lose L here either; the save window's places at 960x540.
+- [2026-12-06-scroll-nudge-walk.md](2026-12-06-scroll-nudge-walk.md): the party stuck after learning a scroll's spell on Recompiled (the box nudge's lost way back), the fix played on both, Kalzith's talk five rounds with no freeze

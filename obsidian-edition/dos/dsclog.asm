@@ -21192,7 +21192,8 @@ line_cleared:
         jmp box_pop6
 
 ; BOX_NUDGE (from PROBE_TICK, interrupts off): BOX_NUDGE_TICKS after BOX_SAID, the game's mouse
-; handler is told the pointer moved, where it is (MOUSE_EVENT, as the driver would): the
+; handler is told the pointer moved, where it is (MOUSE_EVENT's GIVE, as the driver would call
+; it; nothing of MOUSE_EVENT's own is needed for a move with no button changed): the
 ; inventory's pointer code writes or clears its line, and LINE_SAID / LINE_CLEARED put the message
 ; there, the pointer never moved. (What is written while the box's handler runs never reaches the
 ; screen.) As the game's own messages there, it stays till the pointer is on something else (its
@@ -21216,8 +21217,9 @@ box_nudge_now:
         pushf
         call far [cs:old33]
         mov ax, 1                       ; (moved)
-        push cs
-        call mouse_event
+        call mouse_event.give           ; (near: the handler's call alone, MOUSE_EVENT's GIVE; a
+                                        ;   "push cs / call" of MOUSE_EVENT itself, ending in its
+                                        ;   RETF, lost its way back on Recompiled, 2026-12-06)
 .wait:  pop es
         pop ds
         popa
