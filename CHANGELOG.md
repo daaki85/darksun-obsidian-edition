@@ -64,6 +64,13 @@ Obsidian Edition 2.21.0 ([release notes](release-notes/v2.21.0.md)).
 **Docs: the release made level** (branch `claude/release-2-21-0`): the version is 2.21.0 in `dsloader`, the
 patch notes and the front page; the release notes; the manual pages rebuilt.
 
+**Fixed: DSCLOG and DSCLOG2, both games** (branch `claude/save-name-l-key`, Daaki's find on Recompiled, 2026-12-06):
+L could not be typed in a save's name. The only L the helpers take is the combat log panel's, and with the panel up it
+was taken whenever the map was the screen on show, with no check that the map's own loop was reading the keys. L is
+now the panel's only while the map's main loop runs (as it already was for opening the panel): `l_on_map` checks that
+first, then hides or opens the panel. Played in DOSBox and on Recompiled (wide view), both games: L types in the name,
+and L on the map still hides and shows the panel. (The report wasn't seen here with the old helper either.)
+
 **Changed: the Loader, both games** (branch `claude/freeze-report-recompiled`, Daaki's ask, 2026-12-06): the freeze
 report works with Dark Sun Recompiled. There the helper's notes of where the timer struck hold the game's last call,
 not the code running, so the report reads the program's own status record instead (recompiled #119): whether its
