@@ -22679,7 +22679,7 @@ sell_count:
 ; the pointer's (0A0h:1C94h, which does nothing for 270Fh). Shops as in AD&D (always on), the
 ; Loader there (its LOADER_BEAT under LOADER_FRESH old, as for GEAR_HOLD: without it
 ; nothing would take the item from the pointer, and it was lost till 2026-11-18) and a magical item
-; (a plus, +14h, or a power, +0Fh: rings, wands, scrolls...), 270Fh is pushed in its place and the
+; (a plus, +14h, or a power, +0Fh: rings, wands, scrolls...; or the Eternal Light Coin, by its name), 270Fh is pushed in its place and the
 ; thing, the merchant (DS:179Ch) and the list's first item queued (SOLD_Q, SOLD_ITEMS, SOLD_SEQ)
 ; for the Loader, which puts the item in the merchant's pack, where the shop lists it; any other
 ; item is pushed and freed as the game does. The push: the registers kept and the interrupt's
@@ -22690,6 +22690,7 @@ SOLD_THING   equ 0x179E         ; DS: the thing holding the item sold ...
 SHOP_MERCHANT equ 0x179C        ; ... and the shop's merchant
 ITEM_PLUS_AT equ 0x14
 ITEM_POWER_AT equ 0x0F
+LIGHT_COIN_NAME equ 0x17E      ; (worldgear.LIGHT_COIN_NAME: its name entry, kept though it has no plus)
 sell_keep:
         push ax
         push bx
@@ -22714,6 +22715,8 @@ sell_keep:
         pop ax
         cmp byte [es:bx + ITEM_PLUS_AT], 0
         jg .beat
+        cmp word [es:bx + 0x12], LIGHT_COIN_NAME  ; (the Eternal Light Coin: Daaki's, 2026-12-06)
+        je .beat
         cmp byte [es:bx + ITEM_POWER_AT], 0
         je .push
 .beat:  push ax

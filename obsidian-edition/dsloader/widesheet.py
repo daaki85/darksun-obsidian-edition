@@ -257,7 +257,8 @@ BLURBS = {
     "crowbar": "An iron bar for prying things open or loose.",
     "plank": "A loose plank, long enough to lay across a gap.",
     "half flute": "One half of a broken flute; someone is looking for both halves.",
-    "flute": "A flute; played in the right place, its tune does more than please the ear.",
+    "flute": "A wind instrument, a pipe of reed, wood or bone played by blowing across it; in the right place its "
+             "tune does more.",
     "rudder": "A boat's rudder: one of the parts a broken silt skimmer needs.",
     "canvas": "A roll of sail canvas: one of the parts a broken silt skimmer needs.",
     "mast": "A mast: one of the parts a broken silt skimmer needs.",
