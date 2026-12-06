@@ -125,7 +125,7 @@ class ItemRows(unittest.TestCase):
                 self.assertLess(len(text), size, text)
                 text.encode("ascii")
         self.assertLessEqual(set(widesheet.TRAITS), set(specialize.KINDS))
-        self.assertIn("One more attack each round with the off head", widesheet.TRAITS["cahulaks"][1])
+        self.assertIn("One more attack a round with the off head", widesheet.TRAITS["cahulaks"][1])
         for blurb in widesheet.BLURBS.values():
             self.assertLess(len(blurb), 128, blurb)
             blurb.encode("ascii")

@@ -89,9 +89,9 @@ TRAITS = {
                "1 worse until the fight ends; each such wound adds 1, down to AC 10.",
                "The round's other swings are normal. It works on any foe, and foes with a gythka use it too.",
                game.RULE_WEAPON_TRAITS),
-    "cahulaks": ("TANGLE", "One more attack each round with the off head, at -4 to hit (the main head at -2), for "
-                 "the same damage. A hit that wounds a man-sized or smaller foe tangles it unless it saves "
-                 "against petrification: it loses its next turn.",
+    "cahulaks": ("TANGLE", "One more attack a round with the off head, at -4 to hit (the main head -2), same "
+                 "damage. A wounding hit tangles a man-sized or smaller foe unless it saves vs petrification: "
+                 "it loses its next turn.",
                  "Low DEX makes both penalties worse. A ranger or Twin-blade in light armour, or a Justifier in "
                  "any, takes none. Half-giants, large monsters, anyone Enlarged and bodiless creatures can't be "
                  "tangled.", game.RULE_WEAPON_TRAITS),
@@ -159,18 +159,18 @@ BLURBS = {
                         "ends.",
     "rainbow": "A bow of shimmering colour made by the Rainbow spell, gone when the spell ends.",
     # armour and shields
-    "leather": "Hide of carru, erdlu or mekillot, boiled in oil and shaped to the body: the commonest armour of "
-               "the Tyr region.",
+    "leather": "Hide of carru, erdlu or mekillot, boiled in oil and shaped to fit: the commonest armour of the "
+               "Tyr region.",
     "hide": "The thick hide of a mekillot or an inix: stiff to move in, but its protection makes up for it.",
     "ring": "Leather with rings of bone, chitin or horn stitched onto it; rings of metal are rare and dear.",
     "brigandine": "Small plates of bone or chitin riveted between canvas and cloth: stiff, with gaps between the "
                   "plates.",
     "scale": "Leather covered in overlapping scales of erdlu or crodlu hide, or rarely metal, like a scaled "
              "beast's skin.",
-    "chain": "Interlocking metal rings over quilted padding: the commonest metal armour in the markets, heavy "
-             "on the shoulders.",
-    "plate": "Shaped metal plates over chain, held by buckles and straps: whole suits are rare relics, cruel to "
-             "wear in the sun.",
+    "chain": "Interlocking metal rings over quilted padding: the commonest metal armour in the markets, and a "
+             "heavy one.",
+    "plate": "Shaped metal plates over chain, held by buckles and straps: rare relics, cruel to wear in the "
+             "sun.",
     "drake": "The hide of a drake, rare and splendid; the templars of every city-state put its wearer to death.",
     "chitin": "Cured chitin plates bound over a thri-kreen's own shell.",
     "shield": "A frame of bone with hide stretched over it, strapped to the forearm.",
