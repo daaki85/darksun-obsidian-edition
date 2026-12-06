@@ -45,13 +45,12 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
-**On the branch `obsidian-edition`, for the next release** (both games): day and night, with torches, a hooded
-lantern and the Eternal Light Coin to carry and fires and people that light the map; undead stronger at night,
-shots worse in the dark and fire priests stronger in the sun; psionic defence modes as the manuals have them; elves
-1 better to hit with bows and long and short swords ([the changelog](CHANGELOG.md#unreleased-branch-obsidian-edition)).
-
-**Obsidian Edition 2.20.4** is out: a creature's AC in a fight no longer comes out wildly wrong (Merzol's
-AC -21724 on Dark Sun Recompiled), and four dice-log fixes ([release notes](release-notes/v2.20.4.md)).
+**Obsidian Edition 2.21.0** is out: day and night on the map, with torches, a hooded lantern and the
+Eternal Light Coin to carry and fires and people that light the dark; hiding and fights that change with the
+hour; psionic defence modes as the manuals have them; elves 1 better to hit with bows and long and short swords;
+S in a shop asks first; the combat log shown from the first start; and the Loader's 16:9 window sizes for Dark
+Sun Recompiled's wide view ([release notes](release-notes/v2.21.0.md)). **2.20.4** brought a creature's AC in a
+fight right again and four dice-log fixes ([its notes](release-notes/v2.20.4.md)).
 **2.20.3** brought a stack sold in a shop offered at its whole price, Reflected Image's chance and the
 sequel's saves shown as the game rolls them, the sequel's powers past 255 named by their damage, and saves
 kept by the engine that runs the game ([its notes](release-notes/v2.20.3.md)). **2.20.2** brought the party through doors behind its leader again, no pointer pictures left on the map,
