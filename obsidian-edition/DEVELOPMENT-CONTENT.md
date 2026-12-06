@@ -908,6 +908,29 @@ compares as priest spells (`NS_PRIEST_AS`) and its sphere test at `PRIEST_SPHERE
 Whirlwind the air's, Restore Youth the druids' and, by `COSMOS_MORE`, a Healer's). Tests:
 `tests/test_ravspells.py`.
 
+**The nine 8th and 9th-level wizard spells** (`dsloader/ravhigh.py`, DSCLOG2's HIGH SPELLS: the sequel
+alone, Shattered Lands' wizards stopping below 8th) are 328-336, NEW SPELLS' tables grown to 17
+(`NS_COUNT`): known bits the sheet's +47h top four, then the known list's free 115-119 (`NS_IN_LIST`,
+cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (`ravhigh.TEMPLATES`,
+`PATCHES`). Three things the game's own code needs:
+
+- **The spell limit.** The program takes a spell of 148h (328) or more for none: the cast routine (80593h),
+  the caster-level call (96E93h) and the cast's name (754D6h) compare with it. The last two are made
+  151h (`ravhigh.LIMIT_SITES`); the cast's is site 175 `HS_LIMIT`, which also makes a wizard spell cast
+  with Iron Body on do nothing. An item's power of 148h up is another kind of power (9A9D4h, 5D24Eh,
+  77D01h), so none of the nine goes on a scroll or book (the defiler scrolls take the six only).
+- **The area's key.** An area entry (selector 3D0h, 18 bytes, +0 the key spell) acts as its key spell,
+  not the caster's: an area spell copying another's area casts the template. `WW_SETUP` copies each
+  template entry (`HS_AREAS`) into an unused slot (4Ch-4Fh, 57h) with its key the new spell (and Volcanic
+  Circle's size 2 by 2), as for Whirlwind; the record's +17h names the slot (`ravhigh.AREAS`).
+- **Own rules.** Iron Body (effect 117, `HS_IRON_*`): `DV_HIT` (in the tail, so by `SEG_CALL`) takes a
+  blow below +3 or lightning to 0 and fire to half; `NS_ABILITY` STR 20. Immunity to Undeath (effect 118,
+  Prayer's area, so a foe in it gets the effect too): `PROT_SAVE`'s `HS_WARD_SAVE` +20 for one not a foe
+  (creature +15h not 7). Mystic Shield is Minor Globe's case from 8th (`NS_SHIELD_FROM`). Laeral's blade
+  is Mordenkainen's Sword's summons (site 168 `HS_SUMMON`) at the whole level, not half (169 `HS_BLADE`).
+  Effects 117 and 118 are named Iron Body and Undead Ward ("ns_effects"; a portrait's line holds about 12
+  letters). Tests: `tests/test_ravhigh.py`.
+
 ## New items
 
 ([In the features page](FEATURES.md#new-items).)

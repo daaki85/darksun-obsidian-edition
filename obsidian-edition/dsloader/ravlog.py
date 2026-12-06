@@ -28,7 +28,7 @@ from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
-    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravspells, ring, rings, \
+    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
     gff, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
@@ -80,7 +80,7 @@ EFFECTS: Dict[str, object] = {
 }
 # Its effects' names: 31-byte records in the program's data at load + 3C870h (its file's 41A70h), the
 # name in the first 29 bytes, EFFECT_COUNT_ALL of them (some numbers unused: an empty name)
-EFFECT_RECORDS, EFFECT_RECORD, EFFECT_COUNT_ALL = 0x3C870, 31, ravspells.FRIENDS_EFFECT + 1  # (113 the game's, then the new spells')
+EFFECT_RECORDS, EFFECT_RECORD, EFFECT_COUNT_ALL = 0x3C870, 31, ravspells.WARD_EFFECT + 1  # (113 the game's, then the new spells')
 
 
 def effect_names(guest, load: int) -> Dict[int, str]:
@@ -504,7 +504,7 @@ def rav_items() -> Dict[object, Dict[str, object]]:
             itemwatch: {"USED_UP": RAV_USED_UP, "SPELL_MADE": RAV_SPELL_MADE, "BROKEN": RAV_BROKEN},
             defilerscrolls: {"DEFILER_OBJECTS": RAV_DEFILER_OBJECTS, "SCROLL_OBJECT": RAV_BOOK_OBJECT,
                              "WIZARD_SPELLS": range(0, ravager.RAV_WIZARD_LAST + 1), "MOST_LEVEL": 9,
-                             "NEW": ravager.RAV_NEW_WIZARD_SPELLS, "MAKE": rav_book, "DEAD_STATUS": RAV_DEAD_STATUS}}
+                             "NEW": tuple(ravspells.SPELLS), "MAKE": rav_book, "DEAD_STATUS": RAV_DEAD_STATUS}}
 
 
 def _layout_holders() -> Tuple[object, ...]:
@@ -812,7 +812,7 @@ SPELL_STARTS, SPELL_STARTS_ROW, SPELL_LEVELS_MOST = 0x0656, 11, 10  # (DS bytes,
 # priest: each level's first spell, 1 to 10, then the end: 0, 12, 25 ... 111, 115; 115, 127 ... 233, 235)
 SLOTS_ALL_19 = 0x13F8  # a DS byte the slot routine checks: 1 gives the party 19 of everything (SL's word 1164h)
 SPELL_COUNT, SPELL_RECORD = ravager.SPELL_COUNT, ravager.SPELL_SIZE
-SPELLS_END = ravspells.RESTORE_YOUTH + 1
+SPELLS_END = ravhigh.FIRST + len(ravhigh.SPELLS)  # (past the 8th- and 9th-level ones, 328-336)
 
 
 def spell_table(resources: bytes) -> Tuple[bytes, List[str]]:
@@ -1069,10 +1069,12 @@ class RavGameData(game.GameData):
     def spell_level(self, spell: int) -> int:
         """The spell's level: the sequel's table at DS:0656h (SPELL_STARTS), the first spell of each
         level, a row for wizard spells then one for priest (SL's 7-byte table isn't in the sequel); the mod's
-        new wizard spells, past the table (320-325), their own (ravspells.LEVELS: a defiler's scroll of one,
-        issue #566). 0 for a psionic power or a monster's."""
+        new wizard spells, past the table (320-325, 328-336), their own (ravspells.LEVELS, ravhigh.LEVELS: a
+        defiler's scroll of one, issue #566). 0 for a psionic power or a monster's."""
         if spell in ravspells.LEVELS:
             return ravspells.LEVELS[spell]
+        if spell in ravhigh.LEVELS:
+            return ravhigh.LEVELS[spell]
         if not 0 <= spell < RAV_PSIONIC_FIRST:
             return 0
         at = self.ds * 16 + SPELL_STARTS + (0 if spell < RAV_PRIEST_FIRST else SPELL_STARTS_ROW)

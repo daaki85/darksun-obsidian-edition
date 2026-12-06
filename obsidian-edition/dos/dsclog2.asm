@@ -5271,8 +5271,12 @@ kit_cast_level:
         jb .wizard
         cmp bx, NS_FIRST
         jb .priest
+        cmp bx, NS_WHIRL
+        je .out
+        cmp bx, NS_YOUTH
+        je .out                     ; (the 6th-level priest spells': not a wizard's)
         cmp bx, NS_FIRST + NS_COUNT
-        jb .wizard                  ; (the six new spells: wizard spells, SL's ARC_LEVEL's too)
+        jb .wizard                  ; (the new wizard spells: SL's ARC_LEVEL's too)
         jmp .out
 .priest:
         cmp bx, PRIEST_END
@@ -6639,14 +6643,14 @@ site_table:
         dw inventory_light_site             ; 165 (empty lantern square name)
         dw inventory_light_site             ; 166 (lantern recess on redraw)
         dw inventory_light_site             ; 167 (clear inventory square map)
-        dw site_none                        ; 168 (none here)
-        dw site_none                        ; 169 (none here)
+        dw hs_summon                        ; 168 SITE_HS_SUMMON (8671Dh: the summoning routine's spell: Laeral's Invisible Blade as Mordenkainen's Sword)
+        dw hs_blade                         ; 169 SITE_HS_BLADE (866F5h: the sword's level, half the caster's: Laeral's blade the whole)
         dw mouse_init                       ; 170 SITE_MOUSE_INIT (39F0Bh: the mouse driver reset at the start: as fast up and down as across)
         dw mouse_set                        ; 171 SITE_MOUSE_SET (2F110h: the mouse given its ranges: the pointer where it was)
         dw speech_wait                      ; 172 SITE_SPEECH_WAIT (69BE2h: the wait while a narration plays: the pointer, a click ends it)
         dw fli_key                          ; 173 SITE_FLI_KEY (8335Ch: a FLI's frame shown, Shift tested: the pointer, a click as Shift)
         dw fli_end                          ; 174 SITE_FLI_END (8324Dh: the FLI played or ended: the pointer wiped)
-        dw site_none                        ; 175 (none here)
+        dw hs_limit                         ; 175 SITE_HS_LIMIT (80593h: the cast's "cmp dx,148h", the game's last spell: the nine's 151h, an iron body's wizard spell none)
         dw site_none                        ; 176 (none here)
         dw site_none                        ; 177 (none here)
         dw site_none                        ; 178 (none here)
@@ -6748,7 +6752,8 @@ site_table:
 section image
 RULE_NEW_SPELLS equ 32
 NS_FIRST     equ 320
-NS_COUNT     equ 6
+NS_COUNT     equ 17                 ; (320-336: the six, Whirlwind's and Restore Youth's places, the nine of 8th-9th)
+NS_IN_LIST   equ 0xFF               ; (NS_KNOWN_AT: the bit is the game's own list's, KNOWN_BITS, NS_KNOWN_BIT its number)
 NS_AS        equ 0x72               ; (a wizard spell's number for the compares: any below 73h)
 NS_PRIEST_AS equ 130              ; (a priest spell's, for Whirlwind and Restore Youth: one of 73h-EAh)
 NS_PRIESTS   equ 0x73
@@ -6757,9 +6762,21 @@ NS_KNOW_OUT  equ 0x626B0 - 0x62628  ; (the known test's way out, AL the answer, 
 NS_LEVEL_OUT equ 0x62B19 - 0x62AD3  ; (the level's way out, CL the level, the same)
 NS_LIST_MOST equ -4                 ; ([BP-4] the list's room)
 NS_LIST_END  equ -2                 ; ([BP-2] the level's end)
-ns_known_at  db SPHERE2, SPHERE2, SPHERE2, SPHERE2, SPHERE2, KIT_BYTE
-ns_known_bit db 0x10, 0x20, 0x40, 0x08, 0x80, 0x80
-ns_levels    db 2, 1, 1, 1, 1, 1
+; (each new spell's known bit: the sheet's byte and bit, or NS_IN_LIST and a bit of the game's own list. The 8th- and
+; 9th-level spells, 328-336 (HIGH SPELLS below): +47h's top four, which SPEC_MORE's 20 bits leave free and NEW_SHEET
+; clears for a new character, then the list's 115-119, which the game's loops never reach (they stop at 114) and
+; CR_PICKS clears for a new character. 326 and 327 are the priest spells': no bit, level 0, never NS_NEW's.)
+NS_HIGH_AT   equ SPEC_MORE + 2
+ns_known_at  db SPHERE2, SPHERE2, SPHERE2, SPHERE2, SPHERE2, KIT_BYTE, 0, 0
+             db NS_HIGH_AT, NS_HIGH_AT, NS_HIGH_AT, NS_HIGH_AT
+             db NS_IN_LIST, NS_IN_LIST, NS_IN_LIST, NS_IN_LIST, NS_IN_LIST
+ns_known_bit db 0x10, 0x20, 0x40, 0x08, 0x80, 0x80, 0, 0
+             db 0x10, 0x20, 0x40, 0x80
+             db 115, 116, 117, 118, 119
+ns_levels    db 2, 1, 1, 1, 1, 1, 0, 0
+             db 8, 8, 9, 9
+             db 8, 8, 8, 8, 9
+NS_LIST_BITS equ 115                ; (the first of the list's bits the new spells take: CR_PICKS clears 115-119)
 ns_cmps      dw 0                   ; (counts for a look in play: compares made a wizard's, ...
 ns_lost      dw 0                   ;   ... an NS_CMP site not in the table, ...
 ns_knows_n   dw 0                   ;   ... new spells answered known, ...
@@ -6783,6 +6800,10 @@ ns_new_t:                               ; (NS_NEW, the tail's: TAIL_CALL, GS the
         jb .no
         cmp ax, NS_FIRST + NS_COUNT
         jae .no
+        cmp ax, NS_WHIRL
+        je .no
+        cmp ax, NS_YOUTH
+        je .no                          ; (the priest spells': PRIEST_NEW's)
         mov bx, ax
         sub bx, NS_FIRST
         stc
@@ -6798,7 +6819,13 @@ ns_knows:
         push di
         push es
         mov di, bx
-        mov ax, si
+        cmp byte [cs:di + ns_known_at], NS_IN_LIST
+        jne .sheet
+        call known_bits
+        mov al, [cs:di + ns_known_bit]
+        call bit_known
+        jmp .out
+.sheet: mov ax, si
         call kit_sheet
         movzx ax, byte [cs:di + ns_known_at]
         add bx, ax
@@ -6811,7 +6838,7 @@ ns_knows:
         jne .bit
         xor al, al                  ; (no kit chosen: no bit)
 .bit:   test al, [cs:di + ns_known_bit]
-        pop es
+.out:   pop es
         pop di
         pop bx
         pop ax
@@ -7102,6 +7129,8 @@ dv_hit:
 .out:   pop cx
         pop bx
         mov word [cs:dv_count], 0
+        push word hs_iron_hit           ; (IRON BODY's: what reaches a body of iron; the segment's: SEG_CALL)
+        call seg_call
         mov [es:bx], ax
         iret
 ms_setup:
@@ -7195,6 +7224,27 @@ ww_setup:
         mov word [es:WW_AREA * 18 + 3], WW_OBJECT
         push cs
         pop ds
+        mov bx, hs_areas
+.hs:    mov si, [cs:bx]                 ; (the template's area, then the new spell's, its key, its size)
+        mov di, [cs:bx + 2]
+        mov cx, 9
+        push ds
+        push es
+        pop ds
+        rep movsw
+        pop ds
+        mov di, [cs:bx + 2]
+        mov ax, [cs:bx + 4]
+        mov [es:di], ax
+        mov ax, [cs:bx + 6]
+        or ax, ax
+        jz .same
+        mov [es:di + 6], ax
+.same:  add bx, 8
+        cmp bx, hs_areas_end
+        jb .hs
+        push cs
+        pop ds
         mov si, ww_refs
         mov cx, (ww_refs_end - ww_refs) / 4
 .ref:   lodsw
@@ -7212,6 +7262,18 @@ ww_setup:
         popad
         pop bp
         iret
+; HS_AREAS: the 8th- and 9th-level wizard spells' areas (ravhigh.AREAS): the game's area table gives each area the
+; spell it acts for (+0: a lasting area's damage, an instant one's targets are that spell's), so a new spell needs
+; an area of its own. Each its template's (the offset in the copy), the place it takes (one the game's records
+; never use: Return to Earth's, Soothe's, Thorns of Binding's, Summon Insects' and Creeping Doom's, none of whose
+; records name it), the new spell, and its width and height (0: the template's).
+hs_areas:
+        dw 0x2D * 18, 0x4C * 18, NS_FIRST + 8, 0          ; Lightning Storm: Chain Lightning's
+        dw 0x3A * 18, 0x4D * 18, NS_FIRST + 10, 0         ; Tempest: Meteor Swarm's (3 squares every way)
+        dw 0x3A * 18, 0x4E * 18, NS_FIRST + 11, 0x0202    ; Volcanic Circle: Meteor Swarm's, 2 squares every way
+        dw 0x36 * 18, 0x4F * 18, NS_FIRST + 14, 0         ; Sunburst: Power Word, Blind's
+        dw 0x20 * 18, 0x57 * 18, NS_FIRST + 16, 0         ; Immunity to Undeath: Prayer's
+hs_areas_end:
 ; DOS relocation words for 41F1h. The last word is the overlay selector.
 ww_refs dw 0x1D40,0x37CC, 0x21E0,0x6EC, 0x21E0,0x6B8, 0x21E0,0x8DF
         dw 0x21E0,0x8AB, 0x271D,0x671, 0x271D,0x65A, 0x271D,0x615
@@ -7824,7 +7886,9 @@ ns_list:
 priest_known dw 0x7F, 0
 
 ; - NS_CAST (site 144): the spell handler's "mov ax,[bp+0Eh] / mov [bp-1Eh],ax" (656D0h), the number its
-;   switch looks up: Cat's Grace and Friends go to Strength's case (23), as in Shattered Lands.
+;   switch looks up: Cat's Grace and Friends go to Strength's case (23), as in Shattered Lands; Mystic
+;   Shield to Minor Globe's (45, 65E30h) with the globe's amount ([BP-0Fh], 0 from 65666h) made 4 first, so
+;   the case's "add al,4" gives 8: the globe (effect 55) holds off spells of 1st to 7th level (843F2h).
 ; - NS_EFFECT (site 145): Strength's case's choice of effect (6623Bh to 6624Eh: Adrenalin Control's 2, else
 ;   Strength's 98) with Cat's Grace's (NS_GRACE_EFFECT, DEX) and Friends' (NS_FRIENDS_EFFECT, CHA), the
 ;   sequel's empty effect records 113 and 116 (the Loader's "ns_effects" names them). Friends rolls 2d4:
@@ -7848,6 +7912,9 @@ NS_REFLECT    equ NS_FIRST + 3
 NS_SPOOK      equ NS_FIRST + 4
 NS_FRIENDS    equ 5
 NS_FRIENDS_MOST equ 25
+NS_SHIELD     equ 13                ; (Mystic Shield, 333: Minor Globe's case, a globe of amount 8, ...
+NS_SHIELD_FROM equ 4                ;   ... its [BP-0Fh] set to 4 before the case's "add al,4")
+MINOR_GLOBE   equ 45
 NS_EFFECT_ON  equ 0x6624E - 0x6623E ; (on to the dice's push, less the INT's way back)
 NS_EFFECT_ROLL equ 0x66254 - 0x6623E ; (past it: Friends' own dice)
 NS_ABILITY_OUT equ 0x8543B - 0x85354
@@ -7869,9 +7936,14 @@ ns_cast:
         cmp bx, NS_GRACE
         je .str
         cmp bx, NS_FRIENDS
+        je .str
+        cmp bx, NS_SHIELD
         jne .set
+        mov byte [bp - 0x0F], NS_SHIELD_FROM ; (Minor Globe's case adds its 4: spells below 8th held off)
+        mov ax, MINOR_GLOBE
+        jmp .count
 .str:   mov ax, STRENGTH_SPELL
-        inc word [cs:ns_casts]
+.count: inc word [cs:ns_casts]
 .set:   pop bx
         mov [bp - 0x1E], ax
         iret
@@ -7926,13 +7998,21 @@ ns_ability:
         je .new
         cmp ax, NS_FRIENDS_EFFECT
         je .new
+        cmp ax, HS_IRON_EFFECT
+        je .new
         iret
 .new:   test byte [cs:rules], RULE_NEW_SPELLS
         jz .game
         push ax
         cmp byte [bp - 9], 0
         je .out                         ; (as the game's for a wizard's spell)
-        movsx ax, byte [es:bx + 0x256]
+        cmp word [bp - 0x0C], HS_IRON_EFFECT
+        jne .amount
+        cmp word [bp - 0x348], HS_IRON_STR
+        jge .done
+        mov word [bp - 0x348], HS_IRON_STR
+        jmp .done
+.amount:movsx ax, byte [es:bx + 0x256]
         cmp word [bp - 0x0C], NS_GRACE_EFFECT
         jne .cha
         add ax, [bp - 0x346]
@@ -8078,6 +8158,158 @@ ns_image_chance_t:                      ; (NS_IMAGE_CHANCE, the tail's: TAIL_CAL
         pop bx
 .ret:   ret
 section image
+; ---- THE 8TH- AND 9TH-LEVEL WIZARD SPELLS' OWN RULES (RULE_NEW_SPELLS; dsloader/ravhigh.py, the owner's picks of
+; 2026-12-06): Iron Body's effect (HS_IRON_EFFECT, the sequel's empty record 117, which the Loader's "ns_effects"
+; names) and Immunity to Undeath's (HS_WARD_EFFECT, 118).
+; - HS_IRON_HIT (from DV_HIT: AX the damage the target [BP+6] takes, [BP+0Ah] the spell, FFFFh a blow,
+;   [BP+0Ch] the damage's kinds, [BP-20h] the target's effects as bits): a body of iron takes nothing from
+;   lightning (HS_LIGHTNING) or from a blow of a weapon below +3 (no DV_PLUS3), half from fire (HS_FIRE).
+; - HS_IRON_CAST (from HS_LIMIT: AX the spell, SI the caster): ZF set if the caster has Iron Body on and the
+;   spell is a wizard's (below NS_PRIESTS, or a new wizard spell): the cast does nothing. (The USE screen still
+;   offers them: its list doesn't ask NS_KNOW.)
+; - NS_ABILITY: Iron Body's Strength at least HS_IRON_STR.
+; - HS_WARD_SAVE (from PROT_SAVE: SI the one saving, DI the modifier, [BP+14h] the spell): under Immunity to
+;   Undeath (one not a foe: the spell's area gives it to all in it) HS_WARD_BONUS better against a monster's power (HS_MONSTERS on: the undead's touches and gazes
+;   among them) and against the spells that charm, frighten, hold or drain levels (HS_WARDED).
+; All kept but AX (HS_IRON_HIT's), DI (HS_WARD_SAVE's) and the flags (HS_IRON_CAST's).
+HS_IRON_EFFECT equ 117
+HS_WARD_EFFECT equ 118
+HS_IRON_STR    equ 20
+HS_LIGHTNING   equ 0x0080
+HS_FIRE        equ 0x0002
+HS_WARD_BONUS  equ 20
+HS_MONSTERS    equ 0x10D
+HS_SIDE        equ 0x15                 ; (a creature's side: 0 the party, 4 its summons, 1 neutral, 7 a foe)
+HS_FOES        equ 7
+hs_irons  dw 0                      ; (counts for a look in play: blows and bolts an iron body shrugged off, ...
+hs_wards  dw 0                      ;   ... saves Immunity to Undeath made better)
+; HS_WARDED: Charm Person, Scare, Hold Person, Hold Undead, Charm Monster, Fear, Dominate, Hold Monster, Mass
+; Charm, Level Drain, Cause Fear, Charm Mammal, the priests' Hold Person, Cloak of Fear, Energy Drain, Control
+; Body, Domination, Mass Domination (RESOURCE.GFF's names)
+hs_warded:
+        dw 2, 21, 30, 31, 39, 41, 61, 63, 94, 104, 124, 131, 136, 168, 225, 239, 255, 256
+hs_warded_end:
+hs_iron_hit:
+        test byte [cs:rules], RULE_NEW_SPELLS
+        jz .ret
+        test byte [bp - 0x20 + HS_IRON_EFFECT / 8], 1 << (HS_IRON_EFFECT % 8)
+        jz .ret
+        test word [bp + 0x0C], HS_LIGHTNING
+        jnz .none
+        cmp word [bp + 0x0A], 0xFFFF
+        jne .fire
+        test word [bp + 0x0C], DV_PLUS3
+        jz .none
+.fire:  test word [bp + 0x0C], HS_FIRE
+        jz .ret
+        shr ax, 1
+        ret
+.none:  xor ax, ax
+        inc word [cs:hs_irons]
+.ret:   ret
+hs_iron_cast:
+        test byte [cs:rules], RULE_NEW_SPELLS
+        jz .no
+        push ax
+        push bx
+        push cx
+        cmp ax, NS_PRIESTS
+        jb .wizard
+        call priest_new                 ; (Whirlwind and Restore Youth: priests')
+        jc .not
+        call ns_new
+        jnc .not
+.wizard:mov ax, si
+        mov cl, HS_IRON_EFFECT
+        call has_effect                 ; (ZF: it has)
+        jmp .out
+.not:   or sp, sp                       ; (ZF clear)
+.out:   pop cx
+        pop bx
+        pop ax
+        ret
+.no:    or sp, sp
+        ret
+hs_ward_save:
+        test byte [cs:rules], RULE_NEW_SPELLS
+        jz .ret
+        pusha
+        mov ax, [bp + 0x14]
+        cmp ax, HS_MONSTERS
+        jae .warded
+        mov bx, hs_warded
+.each:  cmp ax, [cs:bx]
+        je .warded
+        add bx, 2
+        cmp bx, hs_warded_end
+        jb .each
+        popa
+        ret
+.warded:mov ax, si
+        mov cl, HS_WARD_EFFECT
+        call has_effect
+        jne .none
+        call fighter_creature           ; (a foe in the spell's area has it too: no help to one)
+        jc .none
+        push es
+        imul ax, ax, CREATURE_SIZE
+        les bx, [CREATURES_PTR]
+        add bx, ax
+        cmp byte [es:bx + HS_SIDE], HS_FOES
+        pop es
+        je .none
+        popa
+        add di, HS_WARD_BONUS
+        inc word [cs:hs_wards]
+.ret:   ret
+.none:  popa
+        ret
+; - HS_SUMMON (site 168): the summoning routine's "mov di,[bp+6]" (8671Dh), the spell: Laeral's Invisible Blade
+;   (HS_LAERAL) summons Mordenkainen's Sword's (HS_SWORD: its object, its level set at 866A1h), HS_BLADE_NOW set.
+; - HS_BLADE (site 169): the sword's level, "sub ax,dx / sar ax,1" (866F5h; AX the caster's wizard level, DX its
+;   sign): half for Mordenkainen's Sword, the whole for Laeral's (HS_BLADE_NOW): its THAC0 and hit points by it.
+HS_LAERAL      equ NS_FIRST + 12
+HS_SWORD       equ 88
+hs_blade_now db 0
+hs_blades dw 0                      ; (a count for a look in play: Laeral's blades summoned)
+; HS_LIMIT (site 175, the cast's "cmp dx,148h" at 80593h; CX the caster, DX the spell): the compare made with
+; HS_END, past the nine; and a wizard's spell cast by one with Iron Body on (HS_IRON_CAST) answered as past it,
+; so the cast does nothing (the game's way out for a number it has no spell for, AL 0). All kept.
+HS_END         equ NS_FIRST + 17
+hs_limits dw 0                          ; (a count for a look in play: casts an iron body stopped)
+hs_limit:
+        pushad
+        push es
+        cmp dx, HS_END
+        jge .flags
+        mov ax, dx
+        mov si, cx
+        call hs_iron_cast
+        jne .game
+        inc word [cs:hs_limits]
+        cmp dx, 0                       ; (a spell's number, 0 or more: GE, as past the last)
+        jmp .flags
+.game:  cmp dx, HS_END
+.flags: pushf
+        pop ax
+        jmp acid_flags
+hs_summon:
+        mov di, [bp + 6]
+        mov byte [cs:hs_blade_now], 0
+        test byte [cs:rules], RULE_NEW_SPELLS
+        jz .out
+        cmp di, HS_LAERAL
+        jne .out
+        mov di, HS_SWORD
+        mov byte [cs:hs_blade_now], 1
+        inc word [cs:hs_blades]
+.out:   iret
+hs_blade:
+        sub ax, dx
+        cmp byte [cs:hs_blade_now], 0
+        jne .whole
+        sar ax, 1
+.whole: iret
 ; NS_SPOOK_SAVE (from PROT_SAVE: [BP+8] the caster, [BP+14h] the spell, DI the modifiers): against Spook
 ; 1 worse for each 2 levels of the caster's preserver or wizard class, or a Shinobi's casting level (SH_CAST:
 ; kits.spook_penalty), the more, at most NS_SPOOK_MOST. All kept.
@@ -8148,7 +8380,13 @@ ns_teach:
         pusha
         push es
         mov di, bx
-        mov ax, si
+        cmp byte [cs:di + ns_known_at], NS_IN_LIST
+        jne .sheet
+        call known_bits
+        mov al, [cs:di + ns_known_bit]
+        call bit_set
+        jmp .taught
+.sheet: mov ax, si
         call kit_sheet
         movzx ax, byte [cs:di + ns_known_at]
         add bx, ax
@@ -8161,7 +8399,7 @@ ns_teach:
         mov byte [es:bx], 0
 .set:   mov al, [cs:di + ns_known_bit]
         or [es:bx], al
-        inc word [cs:ns_taught]
+.taught:inc word [cs:ns_taught]
         pop es
         popa
         ret
@@ -17915,6 +18153,7 @@ prot_save:
         inc word [cs:prot_saves]
 .out:   call kit_save                   ; (the kits': KITS)
         call ns_spook_save              ; (the new spells' Spook)
+        call hs_ward_save               ; (the 8th- and 9th-level spells' Immunity to Undeath)
         iret
 ; PROT_HERE: PROT_SCAN for combatant SI (DS the game's); CF if it isn't a creature. All kept.
 prot_here:
@@ -27197,7 +27436,15 @@ cr_picks:
         mov si, [ss:di + 6]
         cmp si, 4
         jae .back
-        cmp byte [ss:di - 5], 0
+        cmp word [CR_EDITING], -1
+        jne .given
+        call known_bits         ; (a new member: the list's bits the 8th- and 9th-level new spells take cleared,
+        mov al, NS_LIST_BITS    ;  else they were the slot's last owner's: the game clears 0-114 alone)
+.clear: call bit_clear
+        inc al
+        cmp al, NS_LIST_BITS + 5
+        jb .clear
+.given: cmp byte [ss:di - 5], 0
         je .shinobi
         cmp word [CR_EDITING], -1
         jne .psi
@@ -27392,8 +27639,8 @@ wiz_count:
         call ns_level_new
         add dx, ax
         inc cl
-        cmp cl, 2
-        jbe .levels
+        cmp cl, WIZ_LEVELS
+        jbe .levels                 ; (every level: the 8th- and 9th-level ones too)
         pop cx
         mov ax, dx
         pop es

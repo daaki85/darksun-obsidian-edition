@@ -1,0 +1,231 @@
+"""The mod's 8th- and 9th-level wizard spells, new to Wake of the Ravager (the owner's picks, 2026-12-06, from
+AD&D's spell compendiums): their records, icons and descriptions in the Loader's copy of RESOURCE.GFF
+(RESOURC2.GFF), with the new spells' switch (ravspells.SKIP). Shattered Lands has none: its wizards stop at
+7th level, so they are the sequel's alone (the both-games rule has nothing to bring across).
+
+**Their numbers** follow the mod's other new spells: 328-336 (FIRST), past Whirlwind's and Restore Youth's 326
+and 327, each its record DATA n, its icon ICON 21000 + n and its description SPIN n + 1, as the game's own.
+DSCLOG2's NEW SPELLS takes them as it takes the six (its tables 17 long, 326 and 327 places it skips): learnt at
+a level up's CHOOSE A SPELL (8th or 9th level: a preserver from 16th, NS_LEVELS) and cast from the USE screen.
+**Who knows them**: the first four by the sheet's +47h top four bits (SPEC_MORE's four weapon specs, five bits
+each, leave them free; NEW_SHEET clears them for a new character), the last five by the game's own known list's
+bits 115-119 (its loops stop at 114: KNOWN_FREE), cleared for a new character by CR_PICKS.
+
+**The records** are each a template's, the sequel's own (TEMPLATES: a spell that works the same way, so the
+game's own code casts it), with PATCHES' changes, then the name (32 bytes) and the short name (9). Where a
+template has its own code in the spell handler's switch (Minor Globe of Invulnerability's), DSCLOG2's NS_CAST
+sends the new spell there (Mystic Shield: the Globe's case with 4 more levels held off).
+
+**The icons**: the template's (or ICON_FROM's) tinted halfway toward the spell's colour (TINTS) in the colours
+the sequel's own spell icons use, as Whirlwind's is (wotrart.tinted), so each differs from its template's."""
+
+from typing import Dict, List, Tuple
+
+from . import art, gff, sequelicons, wotrart
+from .gamepatch import Patch
+
+FIRST = 328  # (past Whirlwind and Restore Youth: ravspells.RESTORE_YOUTH + 1)
+(LIGHTNING_STORM, SUNSTRIKE, TEMPEST, VOLCANIC_CIRCLE, LAERALS_BLADE, MYSTIC_SHIELD, SUNBURST, IRON_BODY,
+ UNDEATH_WARD) = range(FIRST, FIRST + 9)
+SPELLS: Dict[int, str] = {
+    LIGHTNING_STORM: "Lightning Storm", SUNSTRIKE: "Sunstrike", TEMPEST: "Tempest", VOLCANIC_CIRCLE: "Volcanic Circle",
+    LAERALS_BLADE: "Laeral's Invisible Blade", MYSTIC_SHIELD: "Mystic Shield", SUNBURST: "Sunburst",
+    IRON_BODY: "Iron Body", UNDEATH_WARD: "Immunity to Undeath"}
+LEVELS: Dict[int, int] = {LIGHTNING_STORM: 8, SUNSTRIKE: 8, TEMPEST: 9, VOLCANIC_CIRCLE: 9, LAERALS_BLADE: 8,
+                          MYSTIC_SHIELD: 8, SUNBURST: 8, IRON_BODY: 8, UNDEATH_WARD: 9}
+NAMES: Dict[int, bytes] = {spell: name.upper().encode("ascii") for spell, name in SPELLS.items()}
+SHORT_NAMES: Dict[int, bytes] = {
+    LIGHTNING_STORM: b"LTNSTORM", SUNSTRIKE: b"SUNSTRIK", TEMPEST: b"TEMPEST", VOLCANIC_CIRCLE: b"VOLCANIC",
+    LAERALS_BLADE: b"LAERALBL", MYSTIC_SHIELD: b"MYSTSHLD", SUNBURST: b"SUNBURST", IRON_BODY: b"IRONBODY",
+    UNDEATH_WARD: b"UNDEATHW"}
+# The sheet's byte or the known list's bit that says a member knows each (DSCLOG2's ns_known_at, ns_known_bit)
+SHEET_KNOWN_AT, KNOWN_FREE = 0x47, (115, 116, 117, 118, 119)
+KNOWN: Dict[int, Tuple[str, int]] = {
+    LIGHTNING_STORM: ("sheet", 0x10), SUNSTRIKE: ("sheet", 0x20), TEMPEST: ("sheet", 0x40),
+    VOLCANIC_CIRCLE: ("sheet", 0x80), LAERALS_BLADE: ("list", 115), MYSTIC_SHIELD: ("list", 116),
+    SUNBURST: ("list", 117), IRON_BODY: ("list", 118), UNDEATH_WARD: ("list", 119)}
+
+# Their templates, the sequel's spell numbers (the same records whatever the rules)
+CHAIN_LIGHTNING, FINGER_OF_DEATH, METEOR_SWARM, FLAME_STRIKE = 69, 84, 105, 198
+MORDENKAINENS_SWORD, MINOR_GLOBE, POWER_WORD_BLIND = 88, 45, 99
+NEGATIVE_PLANE = 153  # (its icon: Immunity to Undeath's, tinted)
+PROTECTION_FROM_EVIL, PRAYER = 122, 155
+FIREBALL, LIGHTNING_BOLT = 27, 32
+IRON_EFFECT, WARD_EFFECT = 117, 118  # (the sequel's empty effect records: ravspells.EFFECTS names them)
+CASTER = 7  # (a target kind: the caster alone)
+ROUND_A_LEVEL = (0x10, (1).to_bytes(2, "little"), (60).to_bytes(2, "little"))  # (Prayer's time: 1 round a level)
+TEMPLATES: Dict[int, int] = {
+    LIGHTNING_STORM: CHAIN_LIGHTNING, SUNSTRIKE: FINGER_OF_DEATH, TEMPEST: METEOR_SWARM,
+    VOLCANIC_CIRCLE: FLAME_STRIKE, LAERALS_BLADE: MORDENKAINENS_SWORD, MYSTIC_SHIELD: MINOR_GLOBE,
+    SUNBURST: POWER_WORD_BLIND, IRON_BODY: PROTECTION_FROM_EVIL, UNDEATH_WARD: PRAYER}
+# The record's fields (ravspells' and game's): the time's dice, per level and unit; the target kind; the
+# category word (4000h a save halves the damage, 8000h one negates it); the sound as it lands; the area; the
+# damage's kinds (2 fire, 4 cold, 40h acid, 80h electricity, 200h magic); the damage (game.SpellDamage's three
+# bytes: step dice and bonus, base dice and levels a step, sides); the save byte (bit 0 a save allowed)
+TIME_DICE, PER_LEVEL, TIME_UNIT, TARGET, CATEGORY, LANDING, AREA, EFFECT, KINDS, DAMAGE, SAVE = (
+    4, 5, 7, 0x0C, 0x11, 0x16, 0x17, 0x19, 0x1A, 0x1C, 0x1F)
+TOUCH = 3        # (a target kind: one creature touched, as Spell Immunity's)
+SAVE_SPELL, NO_SAVE = 0xA1, 0xA0  # (a save byte: the spells' save allowed, as Fireball's; none)
+SAVE_HALVES, SAVE_NEGATES = 0x4000, 0xC000  # (the category word: Fireball's, Disintegrate's)
+# Their areas: the game's area table (selector 3D0h) gives each area the spell it acts for, so an area spell needs
+# its own. DSCLOG2's HS_AREAS (in WW_SETUP's copy of the table) puts one for each in a place no record of the game's
+# names (Return to Earth's, Soothe's, Thorns of Binding's, Summon Insects' and Creeping Doom's: their spells name
+# none): (the template's area, the place). Tempest's reaches 3 squares every way from where it lands, as
+# Meteor Swarm's; Volcanic Circle's 2 (its width and height, +6 and +7, made 2).
+AREAS: Dict[int, Tuple[int, int]] = {
+    LIGHTNING_STORM: (0x2D, 0x4C), TEMPEST: (0x3A, 0x4D), VOLCANIC_CIRCLE: (0x3A, 0x4E), SUNBURST: (0x36, 0x4F),
+    UNDEATH_WARD: (0x20, 0x57)}
+
+
+def damage(dice: int, sides: int) -> bytes:
+    """+1Ch..+1Eh for DICE dice of SIDES, the same at every level (no step: game.SpellDamage's base dice)."""
+    return bytes((0, dice << 3 | 1, sides))
+
+
+# PATCHES: (spell, place, bytes); a byte taken from another spell's record is FROM's (spell, place, from)
+PATCHES: Tuple[Tuple[int, int, bytes], ...] = tuple(
+    (spell, AREA, bytes((place,))) for spell, (_, place) in AREAS.items()) + (  # (Volcanic Circle: Meteor Swarm's burst)
+    (LIGHTNING_STORM, DAMAGE, damage(6, 12)),                      # 6d12 (Chain Lightning's 1d6 a level)
+    (SUNSTRIKE, KINDS, (0x0200).to_bytes(2, "little")),            # pure magic: fire protection doesn't halve it
+    (SUNSTRIKE, DAMAGE, damage(8, 8)),                              # 8d8, a save halves it (Finger of Death's 4000h)
+    (TEMPEST, CATEGORY, SAVE_NEGATES.to_bytes(2, "little")),        # a save escapes it whole
+    (TEMPEST, KINDS, (0x02C4).to_bytes(2, "little")),               # lightning, hail and acid
+    (TEMPEST, DAMAGE, damage(20, 10)),                              # 20d10 (the book: obliterated)
+    (VOLCANIC_CIRCLE, DAMAGE, damage(8, 10)),                       # 8d10 fire
+    (VOLCANIC_CIRCLE, SAVE, bytes((NO_SAVE,))),                     # no save
+    (MYSTIC_SHIELD, TARGET, bytes((TOUCH,))),                       # one creature, not the caster alone
+    (SUNBURST, TIME_DICE, bytes((0x42,))),                          # 2d4 rounds (the book's for infravision)
+    (SUNBURST, PER_LEVEL, bytes(2)),
+    (SUNBURST, TIME_UNIT, (60).to_bytes(2, "little")),
+    (SUNBURST, SAVE, bytes((SAVE_SPELL,))),                         # a save negates it
+    (IRON_BODY, TARGET, bytes((CASTER,))),                          # the caster's own body
+    (IRON_BODY, EFFECT, bytes((IRON_EFFECT,))),                     # DSCLOG2's HS_IRON_*: its rules
+    (IRON_BODY, TIME_DICE, bytes((ROUND_A_LEVEL[0],))),
+    (IRON_BODY, PER_LEVEL, ROUND_A_LEVEL[1]),
+    (IRON_BODY, TIME_UNIT, ROUND_A_LEVEL[2]),
+    (UNDEATH_WARD, EFFECT, bytes((WARD_EFFECT,))),                  # DSCLOG2's HS_WARD_SAVE (Prayer's time)
+)
+FROM: Tuple[Tuple[int, int, int], ...] = (
+    (SUNSTRIKE, LANDING, FIREBALL),       # (Finger of Death's own sound is a death knell)
+    (TEMPEST, LANDING, LIGHTNING_BOLT),
+)
+# The program takes a spell of 328 (148h) or more for none: the cast routine (80580h) casts nothing, the caster
+# level routine isn't asked (96E93h: no levels for the time or the dice), the cast's name isn't shown (754D6h).
+# The last two compares made 337 (SPELLS_END); the cast routine's is DSCLOG2's site HS_LIMIT, which makes it 337
+# too and has a wizard's spell cast with Iron Body on do nothing. An item's power of 148h or more is another kind of power (its own
+# text, 9A9D4h; a weapon's 5D24Eh, a used item's 77D01h), so none of these spells is put on an item: no scroll
+# or book teaches them (the defiler scrolls take the six, ravspells.SPELLS), only a level up's CHOOSE A SPELL.
+SPELLS_END = FIRST + len(SPELLS)
+GAME_SPELLS_END = 0x148
+LIMIT_SITES = ((0x96E93, "813ef543"), (0x754D6, "813ef543"))
+CAST_LIMIT = (0x80593, "81fa4801")  # (HS_LIMIT's: "cmp dx,148h")
+
+
+# Laeral's Invisible Blade is Mordenkainen's Sword's summons with the sword at the caster's whole wizard level, not
+# half (DSCLOG2's sites HS_SUMMON, at the summoning routine's spell, and HS_BLADE, at the sword's level).
+HS_SUMMON, HS_BLADE, HS_LIMIT = 168, 169, 175
+SUMMON_SPELL, SWORD_LEVEL = (0x8671D, "8b7e06"), (0x866F5, "2bc2d1f8")
+
+
+def program_patches() -> List[Patch]:
+    """ravager.PATCHES': the spell limit at LIMIT_SITES made SPELLS_END; the cast's (HS_LIMIT) and Laeral's
+    blade's two sites."""
+    from .ravspells import site_bytes
+    return [Patch(f"high_limit_{at:x}", at, bytes.fromhex(code) + GAME_SPELLS_END.to_bytes(2, "little"),
+                  bytes.fromhex(code) + SPELLS_END.to_bytes(2, "little")) for at, code in LIMIT_SITES] + [
+        Patch(name, at, bytes.fromhex(code), site_bytes(number, len(code) // 2))
+        for name, number, (at, code) in (("hs_summon", HS_SUMMON, SUMMON_SPELL), ("hs_blade", HS_BLADE, SWORD_LEVEL),
+                                         ("hs_limit", HS_LIMIT, CAST_LIMIT))]
+
+
+RECORD, NAME, SHORT = 0x20, 32, 9
+SPELL_SIZE = RECORD + NAME + SHORT
+
+# Their icons: (the spell whose icon, the tint)
+ICONS: Dict[int, Tuple[int, Tuple[int, int, int]]] = {
+    LIGHTNING_STORM: (CHAIN_LIGHTNING, (170, 205, 255)), SUNSTRIKE: (227, (255, 175, 40)),  # (Sunray's)
+    TEMPEST: (43, (40, 110, 255)), VOLCANIC_CIRCLE: (FLAME_STRIKE, (255, 70, 0)),            # (Ice Storm's)
+    LAERALS_BLADE: (MORDENKAINENS_SWORD, (205, 215, 255)), MYSTIC_SHIELD: (73, (170, 110, 255)),  # (Globe's)
+    SUNBURST: (POWER_WORD_BLIND, (255, 240, 140)), IRON_BODY: (52, (120, 120, 130)),         # (Stoneskin's)
+    UNDEATH_WARD: (NEGATIVE_PLANE, (150, 235, 255))}
+ICON_BASE, TEXT_BASE = 21000, 1
+
+# Their descriptions (SPIN the spell + 1), as the game's own: the name in capitals, two spaces, a terse line
+TEXTS: Dict[int, str] = {
+    LIGHTNING_STORM: "LIGHTNING STORM:  Bolts of lightning leap through a wide area before the caster. Inflicts 6 to "
+                     "72 pts of damage, half on a saving throw.",
+    SUNSTRIKE: "SUNSTRIKE:  A line of searing sunfire strikes one creature. Protection from fire does not help. "
+               "Inflicts 8 to 64 pts of damage, half on a saving throw.",
+    TEMPEST: "TEMPEST:  Calls down the fury of the Cerulean storm. Every creature in the area that fails a saving "
+             "throw takes 20 to 200 pts of damage; one that saves escapes unharmed.",
+    VOLCANIC_CIRCLE: "VOLCANIC CIRCLE:  Red-hot lava wells up from the ground over a wide area. Inflicts 8 to 80 pts "
+                     "of fire damage. No saving throw.",
+    LAERALS_BLADE: "LAERAL'S INVISIBLE BLADE:  Creates a blade of force that fights for the caster with the "
+                   "caster's full level, where Mordenkainen's Sword has half. Lasts 1 round per level.",
+    MYSTIC_SHIELD: "MYSTIC SHIELD:  Spells of 7th level and lower have no effect on the creature touched. Lasts 1 "
+                   "round per level.",
+    SUNBURST: "SUNBURST:  A globe of blinding light bursts around the target. Creatures in it that fail a saving "
+              "throw are blinded for 2 to 8 rounds.",
+    IRON_BODY: "IRON BODY:  The caster's body turns to living iron: Strength 20, no harm from lightning or from "
+               "weapons below +3, half from fire. No wizard spells can be cast. Lasts 1 round per level.",
+    UNDEATH_WARD: "IMMUNITY TO UNDEATH:  The caster and those near are safe from level drain, paralysis, fear "
+                  "and charm. Lasts 1 round per level.",
+}
+
+
+# Two of the game's own 8th- and 9th-level spells whose description is a leftover DOS line ("copy c:foo.bat
+# ..\RES\text\BIGBYFST.spn ..."): theirs, read from their records (the Clenched Fist a summoned fist, as
+# Mordenkainen's Sword is a summoned sword; the Crushing Hand 1d10 crushing damage and Paralyzed, effect 69, for a
+# round a level, no save)
+BIGBYS_FIST, BIGBYS_HAND = 92, 102
+BIGBY_TEXTS: Dict[int, str] = {
+    BIGBYS_FIST: "BIGBY'S CLENCHED FIST:  A huge fist of force appears and fights for the caster. Lasts 1 round per "
+                 "level.",
+    BIGBYS_HAND: "BIGBY'S CRUSHING HAND:  A huge hand of force crushes one creature for 1 to 10 pts of damage and "
+                 "holds it for 1 round per level. No saving throw.",
+}
+
+
+def _record(chunks: gff.Chunks, spell: int) -> bytes:
+    data = chunks[("DATA", spell)]
+    if len(data) != SPELL_SIZE:
+        raise ValueError(f"spell record {spell} is {len(data)} bytes")
+    return data
+
+
+def record(chunks: gff.Chunks, spell: int) -> bytes:
+    """Spell SPELL's 73-byte record, from the sequel's own records (CHUNKS, its RESOURCE.GFF's)."""
+    out = bytearray(_record(chunks, TEMPLATES[spell])[:RECORD])
+    for which, at, other in FROM:
+        if which == spell:
+            out[at] = _record(chunks, other)[at]
+    for which, at, value in PATCHES:
+        if which == spell:
+            out[at:at + len(value)] = value
+    return bytes(out) + NAMES[spell].ljust(NAME, b"\0") + SHORT_NAMES[spell].ljust(SHORT, b"\0")
+
+
+def texts() -> Dict[Tuple[str, int], bytes]:
+    """Their descriptions and Bigby's two (SPIN the spell + 1)."""
+    return {("SPIN", spell + TEXT_BASE): text.encode("ascii") + b"\r\n"
+            for spell, text in (*TEXTS.items(), *BIGBY_TEXTS.items())}
+
+
+def icons(chunks: gff.Chunks, stable: List[Tuple[int, Tuple[int, int, int]]], palette) -> Dict[Tuple[str, int], bytes]:
+    """ICON 21000 + each spell: its ICONS' spell's tinted (STABLE the sequel's icon colours, PALETTE its palette)."""
+    out = {}
+    for spell, (source, tint) in ICONS.items():
+        data = chunks.get(("ICON", ICON_BASE + source))
+        if data is None:
+            continue
+        rows = [[p or None for p in row] for row in sequelicons.decode(data)]
+        out[("ICON", ICON_BASE + spell)] = art.plnr_frames([wotrart.tinted(rows, palette, stable, tint)])
+    return out
+
+
+def chunks(resource: gff.Chunks, stable, palette) -> Dict[Tuple[str, int], bytes]:
+    """The chunks the copy gains for them: DATA 328-336, their icons and their descriptions."""
+    out: Dict[Tuple[str, int], bytes] = {("DATA", spell): record(resource, spell) for spell in SPELLS}
+    out.update(icons(resource, stable, palette))
+    out.update(texts())
+    return out

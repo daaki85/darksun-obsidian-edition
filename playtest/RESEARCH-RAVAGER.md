@@ -153,6 +153,22 @@ free for data. The swing's `[BP+0Ah]` THAC0 holds for the call's swings (5D052h 
 when `[BP-16h]` = `[BP-0Ch]`). In play: a spell dropped on a member's portrait on USE is cast on that member, a
 drop on the list's panel brings the aim pointer up; the USE screen keeps its LEVEL between openings.
 
+**The 8th and 9th-level spells, 328-336** (2026-12-06, logs/2026-12-06-ravager-high-spells.md): the program takes
+a spell of 148h (328) or more for none (the cast at 80593h casts nothing, 96E93h gives no caster level, 754D6h
+no name): an area copy of Fireball numbered 331 did nothing until those compares were raised. An area entry
+(selector 3D0h, 18 bytes) acts as its +0 key spell: a new area spell needs an entry of its own (WW_SETUP's
+copies), else it casts the template. The fight test: `logs/files/2026-12-06-ravager-high-spells-run.sh TAG`
+(Ar'anda at preserver 18 with all nine, HP 250 for all, base AC -10, the Draxans 400 HP). **A cast is spoiled**
+(USE's icons crossed out) when the caster was hit earlier that round ("YOU WERE HIT") or moved: AC -10 and no
+step before a cast. USE's LEVEL goes round only the levels she has spells of (1, 2, 3, 8, 9 here) and keeps its
+level between openings; give it 2.5 s between clicks. An offensive single-target spell won't take an ally
+("INVALID TARGET"), and Hold Person found NO TARGET on a Draxan. `ravknow.py N` writes her slots again when a
+level shows 0. **DOSBox died, the game quitting to DOS (an empty STDOUT.TXT), at the fight's first blow** when
+DV_HIT (in the tail) made a near call to a routine in the segment: test_dsclog2_room's cross-part test caught it
+too; use `push word ROUTINE / call seg_call`. The creature record's +15h is its side: 0 the party, 4 its
+summons, 1 neutral, 7 a foe. A screenshot loop that runs `xdotool search` every 2 s while ravstart.sh looks for
+the window can make ravstart.sh miss it ("No DOSBox window"): don't.
+
 **Learning the new spells in the sequel** (2026-11-26, the same log, part 3): CHOOSE A SPELL's pick sets the bitset bit
 at 936B4h (`mov es,ax / or es:[bx+39Ch],dl`, ES 370h before, the spell `[370h:7 + SI]`, the member `[370h:0B44h]`);
 the page's list is words at 370h:7 (room for 20: 370h:2Fh is a dword of the game's). A spellbook's read (from the
