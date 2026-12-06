@@ -260,6 +260,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 **Fights** (both games, but the people's weapons and armour, a confused member, the fire elementals, a monster's paralysing bite and the music: the sequel hasn't those bugs)
 
 - **[Fixed]** An archer that killed with its **last arrow** lost the rest of its turn, though a shot was still due.
+- **[Fixed]** With a weapon in each hand the game swung them in the order the items were picked up, not by hand, so a hidden thief could **backstab with the off hand**; the **main hand swings first** now.
 - **[Fixed]** The game's people put on their **weapons and armour only at their first action**: until then they were AC 10. Now from the start, and their worn items count.
 - **[Fixed]** A **berserk** or **confused** party member could be left fighting for the monsters.
 - **[Fixed]** A **thri-kreen**'s claws and bite crushed, so some creatures were safe from it; the **fire elementals**' resistances were the wrong way round.
