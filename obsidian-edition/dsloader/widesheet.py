@@ -274,7 +274,8 @@ BLURBS = {
     "wheel": "A small iron wheel, the size a mine cart takes.",
     "whistle": "A whistle: blown, it calls the one who gave it.",
     "crystal rod": "A rod of clear crystal, its power unknown.",
-    "cup of life": "The Cup of Life, relic of Water: one of the four elemental relics.",
+    "cup of life": "A drinking cup with a handle; this one, the Cup of Life, is the relic of Water, one of the four "
+                   "elemental relics.",
     "fire ruby": "The Fire Ruby, relic of Fire, worn at the neck: one of the four elemental relics.",
     "drake claws": "Old drake claws; a craftsman could make something of them.",
     "mirror shard": "A shard of a broken mirror; there are others to find.",
@@ -346,7 +347,7 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
     for word, key in NAMED:
         if name.startswith(word):
             return key
-    if "Arrows" in name:
+    if "Arrows" in name or name == "Arrow":
         return "arrows"
     low = name.lower()  # (the lights, whatever their type says: the sequel's names are capitals)
     if low == "torch":
@@ -401,7 +402,7 @@ def _worn_key(typ: bytes, name: str) -> str:
         return RAV_PACK_NAMES[name]
     if name.endswith((" Journal", " Book")):  # (Nagi's Journal is marked for the hands)
         return "journal"
-    if slot and name in CLOTHES:
+    if name in CLOTHES:  # (the sequel's Shirt in the pack, worn nowhere, too)
         return "clothing"
     if name == "Gem" or name.endswith(" Gem"):  # (one of the sequel's is marked for the hands)
         return "gem"
