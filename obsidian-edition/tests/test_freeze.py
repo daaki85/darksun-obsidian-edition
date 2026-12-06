@@ -143,5 +143,104 @@ class FreezeTests(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(folder, "crash-2026-01-01-120000.txt")))
             self.assertTrue(os.path.exists(os.path.join(folder, "notes.zip")))
 
+def recompiled(mem, clock=1000, entered=5000, ticks=70, passes=3, waited=0, holder=b"", last=(0x0FA14,)):
+    """MEM as Dark Sun Recompiled's: its name at F000:FFC0 and its status record below it."""
+    mem[freeze.RECOMPILED_MARK_AT:freeze.RECOMPILED_MARK_AT + len(freeze.RECOMPILED_MARK)] = freeze.RECOMPILED_MARK
+    at = freeze.RECOMPILED_STATUS
+    mem[at:at + 8] = freeze.STATUS_SIG
+    struct.pack_into("<7I", mem, at + 8, clock, entered, ticks, passes, 1, 0, waited)
+    mem[at + 36:at + 40] = bytes((0, 0, 1, 0))
+    mem[at + 40:at + 64] = holder.ljust(24, b"\0")
+    struct.pack_into(f"<{freeze.STATUS_LAST}I", mem, at + 64, *([0] * (freeze.STATUS_LAST - len(last)) + list(last)))
+    return mem
+
+
+class RecompiledTests(unittest.TestCase):
+    """The report on Dark Sun Recompiled: its status record, not the helper's notes; and the watch
+    that writes one by itself."""
+
+    def test_status_read(self):
+        mem = recompiled(bytearray(game.CONVENTIONAL_AND_UPPER), waited=2500, holder=b"wide_flip")
+        status = freeze.recompiled_status(lambda a, n: bytes(mem[a:a + n]))
+        self.assertEqual((status.clock_ms, status.entered, status.window_waited_ms, status.holder, status.int_depth),
+                         (1000, 5000, 2500, "wide_flip", 1))
+        self.assertEqual(status.last[-1], 0x0FA14)
+        self.assertIsNone(freeze.recompiled_status(lambda a, n: bytes(n)))  # (DOSBox: none)
+
+    def test_report(self):
+        mem, hdr = memory([(0x2000, 0x10)] * 8)
+        recompiled(mem, waited=2500, holder=b"wide_flip", last=(0x2644A, 0x0FA14))
+        read = lambda a, n: bytes(mem[a:a + n])
+        before = freeze.recompiled_status(read)
+        recompiled(mem, clock=1000, entered=5000, waited=3500, holder=b"wide_flip", last=(0x2644A, 0x0FA14))
+        text = freeze.report_text(read, hdr, DS, "now", "9.9", {}, "", "", {"tick": 0, "main": 0},
+                                  (before, freeze.recompiled_status(read)), "[wide] a map pass ran away")
+        self.assertIn("Dark Sun Recompiled", text)
+        self.assertIn("Its window has stopped: its clock didn't move", text)
+        self.assertIn("The game's code has stopped: no function entered", text)
+        self.assertIn("The window has gone 3.5 s without the map (held by wide_flip)", text)
+        self.assertIn("fn_0FA14 fn_2644A", text)
+        self.assertNotIn("Where the game was as its timer struck", text)  # (the last call's place there)
+        self.assertIn("DSCLOG's header", text)
+        self.assertIn("its last lines:\n[wide] a map pass ran away", text)
+
+    def test_report_running(self):
+        mem, hdr = memory([(0x2000, 0x10)])
+        read = lambda a, n: bytes(mem[a:a + n])
+        recompiled(mem)
+        before = freeze.recompiled_status(read)
+        recompiled(mem, clock=2000, entered=900000, ticks=190, passes=40)
+        text = freeze.report_text(read, hdr, DS, "now", "9.9", {}, "", "", None, (before, freeze.recompiled_status(read)))
+        self.assertIn("Its window still runs (its clock moved 1000 ms)", text)
+        self.assertIn("ran: 895,000 functions entered, the timer struck 120 times, 37 wide map passes", text)
+        self.assertIn("dsun.log), its last lines:\n(not found)", text)
+
+    def test_the_sequel(self):
+        """Wake of the Ravager on Dark Sun Recompiled: both said, DSCLOG2's header kept."""
+        mem, hdr = memory([(0x2000, 0x10)] * 8)
+        mem[hdr:hdr + 8] = freeze.SEQUEL_SIG
+        recompiled(mem)
+        read = lambda a, n: bytes(mem[a:a + n])
+        text = freeze.report_text(read, hdr, None, "now", "9.9", {}, "", "", None, (None, freeze.recompiled_status(read)))
+        self.assertIn("Wake of the Ravager\nDark Sun Recompiled\n", text)
+        self.assertIn("DSCLOG2's header", text)
+        self.assertNotIn("Its window", text)  # (read once: nothing to compare)
+
+    def test_dosbox_unchanged(self):
+        mem, hdr = memory([(0x2000, 0x10)] * 8)
+        text = freeze.report_text(lambda a, n: bytes(mem[a:a + n]), hdr, DS, "now", "9.9", {}, "", "", None)
+        self.assertNotIn("Recompiled", text)
+        self.assertIn("Where the game was as its timer struck", text)
+
+    def test_watch(self):
+        mem = recompiled(bytearray(game.CONVENTIONAL_AND_UPPER))
+        read = lambda a, n: bytes(mem[a:a + n])
+        watch = freeze.Watch()
+        self.assertIsNone(watch.look(read, 0.0))
+        for t in range(1, 8):  # (both moving)
+            recompiled(mem, clock=1000 + t, entered=5000 + t)
+            self.assertIsNone(watch.look(read, float(t)))
+        told = [watch.look(read, float(t)) for t in range(8, 20)]  # (the window still from 7 s)
+        self.assertEqual(sum(1 for w in told if w), 1)  # (once)
+        self.assertIn("window has stopped answering", next(w for w in told if w))
+        recompiled(mem, clock=5000, entered=6000)
+        self.assertIsNone(watch.look(read, 20.0))  # (moving again: looks afresh)
+        self.assertFalse(watch.told)
+
+    def test_watch_code_still(self):
+        mem = recompiled(bytearray(game.CONVENTIONAL_AND_UPPER))
+        read = lambda a, n: bytes(mem[a:a + n])
+        watch = freeze.Watch()
+        said = []
+        for t in range(0, 20):
+            recompiled(mem, clock=1000 + t)  # (the window answers; the game's code is still)
+            said.append(watch.look(read, float(t)))
+        self.assertEqual([w for w in said if w], ["The game's code has stopped running in Dark Sun Recompiled (15 s)"])
+
+    def test_watch_nothing_on_dosbox(self):
+        watch = freeze.Watch()
+        self.assertTrue(all(watch.look(lambda a, n: bytes(n), float(t)) is None for t in range(30)))
+
+
 if __name__ == "__main__":
     unittest.main()

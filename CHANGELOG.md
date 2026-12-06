@@ -59,6 +59,24 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: DSCLOG and DSCLOG2, both games** (branch `claude/save-name-l-key`, Daaki's find on Recompiled, 2026-12-06):
+L could not be typed in a save's name. The only L the helpers take is the combat log panel's, and with the panel up it
+was taken whenever the map was the screen on show, with no check that the map's own loop was reading the keys. L is
+now the panel's only while the map's main loop runs (as it already was for opening the panel): `l_on_map` checks that
+first, then hides or opens the panel. Played in DOSBox and on Recompiled (wide view), both games: L types in the name,
+and L on the map still hides and shows the panel. (The report wasn't seen here with the old helper either.)
+
+**Changed: the Loader, both games** (branch `claude/freeze-report-recompiled`, Daaki's ask, 2026-12-06): the freeze
+report works with Dark Sun Recompiled. There the helper's notes of where the timer struck hold the game's last call,
+not the code running, so the report reads the program's own status record instead (recompiled #119): whether its
+window and the game's code still run, the last functions entered, the wide map's passes and who held the map, and the
+end of `dsun.log`. The Loader also writes one by itself when Recompiled's window stops answering for 8 s or the
+game's code for 15, before Windows closes it (`freeze.Watch`, in the Loader's window and `dsloader play`).
+
+**Changed: the Loader, both games** (branch `claude/combat-log-open-default`, Daaki's ask, 2026-12-06): the combat
+log's panel is shown on the map from the first start, where it waited for L. L still hides it, and the choice is
+remembered as before (`combat_log_open`: missing now means shown).
+
 **Fixed: the game, Shattered Lands** (branch `claude/arena-prisoner-name-loop`, Daaki's find, 2026-12-06): the
 arena's tied-up prisoner, asked "who are you?", took the party's name and only mumbled again at random (that question
 too), and the name stayed in his menu, so the talk went round in circles. A script repair (`scriptfixes`, script 5 at

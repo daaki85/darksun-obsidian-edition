@@ -761,7 +761,7 @@ class Panel:
         self._keys: Optional[int] = None  # ... and of L
         self._grab: Optional[int] = None  # dragging the handle: the press's distance below its top
         self.pointer = (-1, -1)  # where the game's pointer is (DSCLOG's), on the screen
-        self.open = False  # the panel over the map shown (L shows and hides it, in fights and out)
+        self.open = True  # the panel over the map shown, at first (L hides and shows it, in fights and out)
 
     @property
     def g(self) -> Geometry:

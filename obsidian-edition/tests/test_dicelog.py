@@ -3682,6 +3682,16 @@ class Audit2Tests(unittest.TestCase):
         log.save_learned(lambda names: None, saved.append, lambda: self.fail("read again"))
         self.assertEqual(saved[-1], ["Dag|41|7|Trader@500", "Dag|41|8|Guard@1000", "Dag|41|9|Slave@1000"])
 
+    def test_combat_log_shown_at_first(self):
+        """The combat log's panel is shown with no choice saved (Daaki, 2026-12-06); L's choice stays."""
+        log = make_game()
+        log.use_settings({})
+        self.assertTrue(log._panel.open)
+        log.use_settings({"combat_log_open": False})
+        self.assertFalse(log._panel.open)
+        log.use_settings({"combat_log_open": True})
+        self.assertTrue(log._panel.open)
+
     def test_use_settings_from_an_unread_file(self):
         log = make_game()
         log.use_settings({}, picked_known=False)

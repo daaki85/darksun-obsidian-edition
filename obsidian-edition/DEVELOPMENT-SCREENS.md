@@ -480,7 +480,7 @@ dice log running:
   hidden, L is counted too (`L_ON_MAP`) while the map's main loop has run in
   the last BIOS tick or two (`MAP_TICK`: no game window, menu or save name
   waiting on keys, where L is the game's) and the Loader is there. The Loader
-  shows the panel while `Panel.open` (saved as `combat_log_open`, off at
+  shows the panel while `Panel.open` (saved as `combat_log_open`, on at
   first): L with it hidden shows it, L or the header's **L** button
   (`combatlog.key_rect`) with it shown hides it, in a fight or out of one (in
   the sequel too: DSCLOG2 has the whole view drawn again, `VIEW_AGAIN`, when the

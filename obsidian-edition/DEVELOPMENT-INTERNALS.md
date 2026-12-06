@@ -530,8 +530,8 @@ left as zeros). A field the sequel gains there takes their place: move one of th
 `LOOK_FULL` went to the tail's start with them (after `LBL_SLOTS`), so that the emulator tests' HLT at
 CS:FFF0 still lands in a buffer with the segment shorter.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 61,680, so 3,856 bytes of the segment free, 1,808 past `MARGIN`; `UMB_NEED` 6,037 and
-`UMB_KEPT` 6,321 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
+`IMAGE_END` 61,664, so 3,872 bytes of the segment free, 1,824 past `MARGIN`; `UMB_NEED` 6,036 and
+`UMB_KEPT` 6,320 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
 routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
@@ -681,6 +681,20 @@ In Wake of the Ravager DSCLOG2 does the same at the sequel's timer handler (3DA2
 same header fields; there the timer strikes about 1,000 times a second, so the notes are the last half
 second). The report knows DSCLOG2 by its header's signature (`DSCLOGR1`) and reads the sequel's DS
 (`ravager.DGROUP`), its program's header (5200h) and its memory block (`DSUNLOG2`).
+
+On Dark Sun Recompiled those notes are no use: the lifted code keeps CS:IP only as each call's return
+address, so a note holds the place of the game's last call (a freeze report of 2026-12-06 had every note
+at IP 1E5Eh). There the report reads the program's own status record instead (`freeze.recompiled_status`;
+the recompiled repository's `runtime/bios.c`, `bios_status`): 128 bytes at F000:FF40h, below its name,
+signed `DSRSTAT1`, written by its window's thread after every frame. It holds the window's clock (ms), the
+functions the game's code has entered, the timer strikes delivered, the wide map's passes and runaways, how
+long a pass has run, how long the window has gone without the map and who held it, and the last 16
+functions entered (the numbers dsun.log names them by, `fn_0FA14`). Read before and after the second's
+watch, it says whether the window and the game's code still run. The report also takes the end of
+`dsun.log` (`launch.recompiled_log_tail`; Windows only writes one). `freeze.Watch` reads the record once
+a second from the Loader's window and from `dsloader play`, and writes a report by itself when the
+window's clock stands still for 8 s or the functions entered for 15 s, once for each stop: Windows
+closes a window that doesn't answer (exit code CFFFFFFFh), and the report must be taken before.
 
 ### The item watch
 

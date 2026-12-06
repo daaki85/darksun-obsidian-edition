@@ -103,6 +103,7 @@ class Viewer:
         self.next_try = 0.0  # when to retry connecting / attaching
         self.dosbox = dosbox  # the game, when started from here (Play Shattered Lands, or `launch`)
         self._game_dir, self._started, self._refused = None, 0.0, []  # (for a crash report)
+        self._freeze_watch = freeze.Watch()  # (Dark Sun Recompiled stopping: a freeze report by itself)
         self._learned_unsaved = False  # (names or pockets the settings file refused, last pass)
         # the game's portraits and font, from the player's own install (if it can be found)
         self.art = art.GameArt.of(launch.find_game_dir())
@@ -1091,27 +1092,51 @@ class Viewer:
 
     def freeze_report(self) -> None:
         """Save a freeze report (freeze.py) in crash-logs/ and say where; for when the game has
-        stopped but DOSBox hasn't."""
+        stopped but DOSBox (or Dark Sun Recompiled's window) hasn't closed."""
         if not self.guest:
-            messagebox.showinfo("Freeze report", "The Loader isn't connected to DOSBox, so there is nothing "
+            messagebox.showinfo("Freeze report", "The Loader isn't connected to the game, so there is nothing "
                                 "to report. Start the game from the Loader, or press Reconnect.", parent=self.root)
             return
+        path = self._write_freeze_report()
+        if path:
+            messagebox.showinfo("Freeze report", f"Saved in\n{path}\n\nSend it along with what you were doing "
+                                "when the game stopped.", parent=self.root)
+
+    def _write_freeze_report(self, why: str = "") -> Optional[str]:
+        """The freeze report written (WHY: what the Loader saw, when it writes one by itself); its
+        path, or None (said on the status line)."""
         attached = self.dice is not None and self.dice.attached
         hdr = self.dice.tsr_hdr if attached else None
         ds = self.dice.game.ds if attached and self.dice.game is not None else None
         self.status.set("Writing a freeze report...")
         self.root.update_idletasks()
+        started = self._started or time.time() - 86400
         try:
             path = freeze.freeze_report(self.guest.read, hdr, ds, __version__,
                                         launch.effective_switches(launch.load_settings()),
                                         "\n".join(self._raw_dice), self.talk_text.get("1.0", "end-1c"),
-                                        launch.CRASH_DIR)
+                                        launch.CRASH_DIR, lambda: launch.recompiled_log_tail(launch.STARTED, started)
+                                        if launch.STARTED else None, why)
         except Exception as e:  # (DOSBox gone, say): said, not raised
             self.status.set(f"No freeze report: {e}")
-            return
+            return None
         self.status.set(f"Freeze report saved: {path}")
-        messagebox.showinfo("Freeze report", f"Saved in\n{path}\n\nSend it along with what you were doing "
-                            "when the game stopped.", parent=self.root)
+        return path
+
+    def _watch_freeze(self) -> None:
+        """Dark Sun Recompiled stopped (freeze.Watch): a freeze report written at once, before
+        Windows closes the game, and the dice log says where."""
+        if not self.guest:
+            return
+        try:
+            why = self._freeze_watch.look(self.guest.read, time.monotonic())
+        except ProcessError:  # (the game closing: _dosbox_closed tells it)
+            return
+        if why:
+            path = self._write_freeze_report(f"Written by the Loader itself: {why}.")
+            self._append_dice([f"{why}. " + (f"A freeze report is saved in {path}. Please send it with a "
+                                             "description of what you were doing." if path else
+                                             "The freeze report could not be saved.")])
 
     def _drop_dice(self) -> None:
         if self.dice is not None:
@@ -1456,6 +1481,7 @@ class Viewer:
     def _dice_tick(self) -> None:
         try:
             self._dosbox_closed()
+            self._watch_freeze()
             try:
                 self._dice_step()
             except ProcessError as e:
