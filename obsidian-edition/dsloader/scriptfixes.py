@@ -42,6 +42,9 @@ as it is).
 - The slave pens' main door: with Mirlon's gem given, Kurzak took the party the way to Pehtucl
   whatever they said at the door, even "Take me to the Arena! I want a fight!"; now only after
   "Let me in! Mirlon sent me." (the reply picked kept in the game's number MIRLON_SENT).
+- The arena's tied-up prisoner: telling him your name when he asks "who are you?" only made him
+  mumble again, and the reply stayed, so the talk could go round in circles; now the reply goes
+  and he pleads for water.
 
 (The OpenDS fix that starts the final battle's stages without their pause is left out: with the
 game's clock running, the stage gate waits its window out as it should.)
@@ -234,6 +237,10 @@ _MELEE_NOW = gpl.encode_op((TEST, [("expr", [
 # keeping which reply the party gave at the pens' main door: 1 "Mirlon sent me", 0 a fight
 MIRLON_SENT = 137
 
+# The arena's prisoner told the party's name: the talk's flag 6 off (16h: 0 to 8Eh 06), then his
+# "Uuunh.... I'm so thirsty... help me!" in his portrait's window (the game's PRINT at script 5's 6D8h)
+PRISONER_NAME_NOW = ("168f008e06" "4f00739205abd7aeed0b972e5c824a7da839ef41d3469e5cfa795cb9720d19767041b72a1400c0")
+
 REPAIRS = (
     Repair(41, 0x1D, bytes.fromhex("66090900c8"), bytes.fromhex("6600010029"),
            "Darkhold: the wyvern scene's creature keeps its look text"),
@@ -381,6 +388,14 @@ REPAIRS = (
     # accusation. Now to 583h, the menu routine's own return, as the others come back
     Repair(46, 0x57E, bytes.fromhex("0898"), bytes.fromhex("0583"),
            "the elven slavers' leader: Goodbye returns as the other replies do, it doesn't arrest the party"),
+    # The arena's Tied-up Prisoner (Semyon, script 5), before he has had water: his mumble (the routine
+    # at 65Eh, one of four at random) can be "I... I... who are you?", which offers the party's name
+    # as a reply (flag 6 of the talk's own). That reply (701h) only mumbled again, at random, and
+    # never took the flag off as his other one-off replies do theirs, so it stayed in the menu and could
+    # bring "who are you?" back, round and round (the user's find, 2026-12-06). Now it takes the flag
+    # off and he answers with his plea for water, the game's own line (6D8h)
+    Repair(5, 0x701, bytes.fromhex("13065e"), bytes.fromhex(PRISONER_NAME_NOW),
+           "the arena's tied-up prisoner: telling him your name doesn't go round in circles"),
 )
 
 
