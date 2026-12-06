@@ -1,0 +1,101 @@
+"""The item board's weapon rows for Recompiled (dsloader.widesheet.item_rows): each weapon in the game's
+item table by its name, its kind, the hands each party member needs and its trait."""
+import os
+import struct
+import sys
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from dsloader import game, itemgate, specialize, widesheet  # noqa: E402
+
+DS, ITEMS = 0x1000, 0x20000
+
+
+class Guest:
+    def __init__(self, memory: bytearray):
+        self.memory = memory
+
+    def read(self, at: int, n: int) -> bytes:
+        return bytes(self.memory[at:at + n])
+
+
+class Data:
+    """A GameData's few calls item_rows makes."""
+    NAMES = {1: "Kreenfang", 2: "Long Sword", 3: "Ring"}
+    TWO_HANDED = {game.GYTHKA_TYPE}
+
+    def __init__(self, records, races):
+        memory = bytearray(ITEMS + itemgate.ITEM_RECORDS * game.ITEM_SIZE)
+        struct.pack_into("<HH", memory, DS * 16 + game.ITEMS_PTR, ITEMS & 0xF, ITEMS >> 4)
+        for n, (item_type, name) in enumerate(records):
+            at = ITEMS + n * game.ITEM_SIZE
+            struct.pack_into("<H", memory, at + game.ITEM_TYPE, item_type)
+            struct.pack_into("<H", memory, at + game.ITEM_NAME, name)
+        self.guest, self.ds, self.races = Guest(memory), DS, races
+
+    def sheet(self, member):
+        sheet = bytearray(game.SHEET_SIZE)
+        sheet[game.SHEET_RACE] = self.races[member]
+        return bytes(sheet)
+
+    def item_name(self, index):
+        return self.NAMES.get(index, f"item {index}")
+
+    def two_handed_type(self, item_type):
+        return item_type in self.TWO_HANDED
+
+    def creature_name(self, member):
+        return ("Gerakis", "Cilla", "Cermak", "Kratchek")[member]
+
+
+def rows(data: bytes):
+    assert data[:4] == b"DSI1"
+    names = [data[4 + 16 * m:20 + 16 * m].rstrip(b"\0").decode() for m in range(4)]
+    count, = struct.unpack_from("<H", data, 68)
+    size = struct.calcsize(widesheet.ITEM_ROW)
+    out = {}
+    for i in range(count):
+        name, kind, hands, heading, sentence, info = struct.unpack_from(widesheet.ITEM_ROW, data, 70 + i * size)
+        out[name.rstrip(b"\0").decode()] = (kind.rstrip(b"\0").decode(), list(hands), heading.rstrip(b"\0").decode(),
+                                            sentence.rstrip(b"\0").decode(), info.rstrip(b"\0").decode())
+    return names, out
+
+
+class ItemRows(unittest.TestCase):
+    def setUp(self):
+        widesheet._kinds.clear()
+        self.sword = specialize._TYPES["long sword"][1]
+        self.data = Data([(game.GYTHKA_TYPE, 1), (self.sword, 2), (game.RING_TYPE, 3)],
+                         [game.RACE_HALF_GIANT, 1, 1, 8])
+
+    def test_kinds_hands_and_traits(self):
+        with mock.patch.object(game, "RULES_IN_FORCE", game.RULE_HALF_GIANT | game.RULE_WEAPON_TRAITS):
+            names, out = rows(widesheet.item_rows(self.data))
+        self.assertEqual(names, ["Gerakis", "", "", ""])  # (a half-giant holds a gythka in one hand)
+        self.assertEqual(set(out), {"Kreenfang", "Long Sword"})  # (a ring is no weapon)
+        kind, hands, heading, sentence, info = out["Kreenfang"]
+        self.assertEqual((kind, hands, heading), ("Gythka", [1, 2, 2, 2], "PIERCING STRIKE"))
+        self.assertIn("weaken", sentence)
+        self.assertIn("-4 to hit", info)
+        self.assertEqual(out["Long Sword"][:3], ("Long sword", [1, 1, 1, 1], ""))
+
+    def test_rules_off(self):
+        """Without the half-giants' rule every member needs both hands; without Weapon traits the gythka
+        has none."""
+        with mock.patch.object(game, "RULES_IN_FORCE", 0):
+            names, out = rows(widesheet.item_rows(self.data))
+        self.assertEqual(names, ["", "", "", ""])
+        self.assertEqual(out["Kreenfang"][1:3], ([2, 2, 2, 2], ""))
+
+    def test_traits_fit(self):
+        """Every trait's text fits its field, in letters the game's font has."""
+        for heading, sentence, info, _ in widesheet.TRAITS.values():
+            for text, size in ((heading, 24), (sentence, 96), (info, 224)):
+                self.assertLess(len(text), size, text)
+                text.encode("ascii")
+        self.assertLessEqual(set(widesheet.TRAITS), set(specialize.KINDS))
+
+
+if __name__ == "__main__":
+    unittest.main()
