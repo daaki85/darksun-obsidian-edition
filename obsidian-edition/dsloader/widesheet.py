@@ -183,6 +183,20 @@ BLURBS = {
     "circlet": "A band worn about the brow: no armour, so it leaves no room for a helm.",
     "ioun stone": "A small enchanted stone that circles its owner's head; caught or carried off, its magic stops.",
     "clothing": "Woven cloth or felt sewn into clothes: light on the skin, and some shade from the sun.",
+    "wand": "A slender wand of bone, ivory or wood about a foot long, tipped with metal or stone; each use spends "
+            "a charge.",
+    "rod": "A rod about three feet long, of metal, wood or bone, plain or carved; most hold charges that each use "
+           "spends.",
+    "scroll": "A spell written in its own magic cipher; read aloud, its magic is cast and the writing is gone.",
+    "bracelet": "A band for the wrist holding a power that its wearer can call on.",
+    "lyre": "A small harp, plucked by hand; a magic one works its power when it is played.",
+    "deck": "A pack of stiff parchment cards, each with a picture; drawing a card lets its magic loose.",
+    "orb": "A sphere like a crystal ball, kept in a stand so it won't roll; many great relics are orbs.",
+    "torch": "A stick wrapped in pitch-soaked rag, carried in the off hand; it burns about an hour, lighting all "
+             "around.",
+    "lantern": "An oil flame in thick glass under a metal cap, carried by a handle on top; it lights all around.",
+    "light coin": "A coin under a Continual Light spell: it shines like day and never burns out, dark only when "
+                  "covered.",
     "bag": "A small sack or pouch of cloth, leather or burlap; a magic one looks just like any other.",
     "crown": "A crown of precious metal and fine stones, made for a ruler's head; few dare wear one openly.",
     "gem": "A cut stone, faceted or polished smooth; its worth lies in its size, colour, clearness and cutting.",
@@ -202,6 +216,10 @@ WORN = {CHEST: "robe", WAIST: "girdle", ARM: "bracers", FOOT: "boots", HAND: "gl
         FINGER: "finger ring"}
 NECK_WORDS = (("Amulet", "amulet"), ("Scarab", "amulet"), ("Talisman", "amulet"), ("Pendant", "amulet"),
               ("Ruby", "gem"))
+SL_SCROLLS, SL_WANDS = (96, 99), range(70, 74)  # (Shattered Lands' spell and psionic scrolls, named by their
+# spell; its wands: itemwatch)
+PACK_WORDS = (("Wand", "wand"), ("Llod's Rod", "rod"), ("Rod", "rod"), ("One-use Scroll", "scroll"),
+              ("Bracelet", "bracelet"), ("Lyre", "lyre"), ("Deck of", "deck"), ("Orb of", "orb"))
 CLOTHES = ("Pants", "Shirt", "Tunic", "Coat")  # (worn clothing, the sequel's Pants)
 HEAD_WORDS = (("Ioun", "ioun stone"), ("Crown", "crown"), ("Circlet", "circlet"), ("Arrowbane", "circlet"))
 FRUIT = ("Apple", "Banana", "Corn", "Grapes", "Guava", "Lemon", "Lime", "Orange", "Passion Fruit", "Pear",
@@ -220,6 +238,13 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
             return key
     if "Arrows" in name:
         return "arrows"
+    low = name.lower()  # (the lights, whatever their type says: the sequel's names are capitals)
+    if low == "torch":
+        return "torch"
+    if "lantern" in low:
+        return "lantern"
+    if low.startswith("eternal light"):
+        return "light coin"
     if kind is not None:
         return specialize.KINDS[kind]
     if len(typ) < game.ITEM_TYPE_SIZE:
@@ -229,6 +254,11 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
     if restrict.is_shield(typ):
         return "metal shield" if restrict.material(typ) == restrict.METAL else "shield"
     if not restrict.is_armour(typ):
+        sequel = type(gd).__name__ == "RavGameData"
+        if not sequel and item_type in SL_SCROLLS and name != "Messenger's Scroll":
+            return "scroll"
+        if not sequel and item_type in SL_WANDS:
+            return "wand"
         return _worn_key(typ, name)
     for word, key in ARMOUR_WORDS:
         if word in name:
@@ -243,7 +273,8 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
 
 def _worn_key(typ: bytes, name: str) -> str:
     """BLURBS' key for a thing that is neither weapon nor armour: by where it is worn (bracers and robes by
-    restrict's tests), a head's or neck's by its name; fruit and gems in the pack by name; "" for none."""
+    restrict's tests), a head's or neck's by its name; lights, and fruit, gems, books, wands, rods and the like
+    in the pack, by name; "" for none."""
     from . import restrict
     slot = typ[9]
     if slot and name in CLOTHES:
@@ -261,6 +292,11 @@ def _worn_key(typ: bytes, name: str) -> str:
         return "fruit"
     if slot == 0 and name.startswith(("Tome", "Spellbook")):
         return "tome" if name.startswith("Tome") else "spellbook"
+    if slot == 0 and name not in ("Metal Rod", "Crystal Rod"):
+        key = next((key for word, key in PACK_WORDS if name == word or name.startswith(word) or
+                    name.endswith(" " + word)), "")
+        if key:
+            return key
     if slot == 0 and name.lower().startswith("bag"):
         return "bag"
     return "gem" if slot == 0 and (name == "Gem" or name.endswith(" Gem")) else ""

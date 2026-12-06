@@ -132,3 +132,21 @@ class ItemRows(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PackAndWorn(unittest.TestCase):
+    def test_keys(self):
+        """The things that are neither weapon nor armour, by type (SL's scrolls and wands), slot and name."""
+        for item_type, name, slot, key in ((96, "Wall of Fog", 0, "scroll"), (99, "Ego Whip", 0, "scroll"),
+                                           (70, "Metal Detection", 0, "wand"), (60, "Llod's Rod", 0, "rod"),
+                                           (60, "Metal Rod", 0, ""), (60, "Messenger's Scroll", 0, ""),
+                                           (60, "Torch", widesheet.HAND, "torch"),
+                                           (60, "Eternal Light Coin", widesheet.NECK, "light coin"),
+                                           (60, "Ioun Stone", widesheet.HEAD, "ioun stone"),
+                                           (60, "Pants", widesheet.WAIST, "clothing"),
+                                           (60, "Golden Torque", widesheet.NECK, "necklace"),
+                                           (60, "Arrowbane", widesheet.HEAD, "circlet")):
+            typ = bytearray(game.ITEM_TYPE_SIZE)
+            typ[9] = slot
+            self.assertEqual(widesheet._blurb_key(object(), item_type, name, bytes(typ), None), key, name)
+            self.assertTrue(not key or key in widesheet.BLURBS)
