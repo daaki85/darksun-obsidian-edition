@@ -780,6 +780,9 @@ small_pics times 4 dw 0         ; +1893 the Loader's: each party member's (by cr
                                 ;      game's own (its preload table's)
 night_off  dw night_on          ; +1901 offset of NIGHT in the tail: the Loader's: the map's colours
                                 ;      for the hour (NIGHT_PASS: NIGHT_ON, then NIGHT_TAB)
+fire_suns  db 0                 ; +1903 the Loader's (daynight.fire_bits): bit N while party member N is
+                                ;      a Cleric (fire) with the sun on it, its priest spells a level
+                                ;      higher (SKY_LEVEL; DAY AND NIGHT)
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
 ;   byte 0FEh, byte kind (the dialogue window's: 0 = a reply to choose, the
@@ -8022,7 +8025,8 @@ sky_level:
         mov ax, [es:bx + COMBATANT_CREATURE]
         cmp ax, 3
         ja .out                 ; (not a party member)
-        call fire_sun           ; (a fire cleric's 1 more in the sun: DAY AND NIGHT)
+        bt word [cs:fire_suns], ax  ; (a fire cleric's 1 more in the sun, the Loader's bit: DAY AND NIGHT)
+        adc cx, 0
         call cr_is
         db KIT_SPIRIT_CALLER
         je .sky
@@ -14598,8 +14602,11 @@ tu_site:
         pushad
         push es
         movzx ax, byte [es:bx + 0x24]
-        call night_hd           ; (undead 1 HD more to turn at night: DAY AND NIGHT)
-        mov [cs:tu_hd], ax
+        test byte [cs:kit_outdoors], DN_NIGHT
+        jz .day
+        inc al                  ; (undead 1 HD more to turn at night, AH 1 to tell the dice log: DAY AND NIGHT)
+        mov ah, 1
+.day:   mov [cs:tu_hd], ax
         mov [cs:tu_target], si
         mov cx, [bp + 8]
         mov [cs:tu_caster], cx
@@ -26931,63 +26938,36 @@ UNDEAD_RACE equ 9
 NO_INFRAVISION equ 0x01E2       ; (bit N: race N has no infravision, the Dark Sun rules' races: human 1,
                                 ; half-giant 5, halfling 6, mul 7, thri-kreen 8; daynight.NO_INFRAVISION)
 DARK_SHOT  equ 2                ; (a shot's to hit in the dark without infravision: daynight.DARK_SHOT)
-FIRE_CLERIC equ 3               ; (the class Cleric (fire))
-
-; DN_SUNLIT: CF set when party member AX (0-3) has the sun on it: day, and under the open sky (its
-; KIT_OUTDOORS bit) or on a map open to the sun (DN_SUN_MAP): stealth.sunlit. All registers kept.
-        SHARED_dn_sunlit
 
 ; NIGHT_HIT: AX what the night adds to PROBE_ATTACKS' attacker's to hit (its sheet [BP+10h], a missile
-; with [BP+16h] above 1): an undead's 1 at night; a shot DARK_SHOT less in the dark by a race without infravision
-; (a race with no infravision: NO_INFRAVISION); else 0 (daynight.night_to_hit). Others kept.
+; with [BP+16h] above 1): an undead's 1 at night; a shot DARK_SHOT less in the dark by a race without
+; infravision (NO_INFRAVISION, races 0-15); else 0 (daynight.night_to_hit). Others kept. (A fire cleric's
+; level in the sun and Turn Undead's hit dice at night: FIRE_SUNS in SKY_LEVEL, TU_SITE.)
 night_hit:
-        xor ax, ax
-        test byte [cs:kit_outdoors], DN_NIGHT
-        jz .ret
         push bx
         push es
         mov ax, [bp + 0x10]
         call sheet_of_ax
-        mov bl, [es:bx + 0x18]
-        xor ax, ax
+        movzx bx, byte [es:bx + 0x18]   ; (the race)
+        mov al, [cs:kit_outdoors]
+        test al, DN_NIGHT
+        jz .zero
         cmp bl, UNDEAD_RACE
-        jne .dark
-        inc ax
-        jmp .out
-.dark:  test byte [cs:kit_outdoors], DN_DARK
-        jz .out
+        je .one
+        test al, DN_DARK
+        jz .zero
         cmp word [bp + 0x16], 1
-        jle .out                ; (melee)
-        movzx bx, bl
-        cmp bx, 15
-        ja .out
+        jle .zero               ; (melee)
         mov ax, NO_INFRAVISION
         bt ax, bx
-        mov ax, 0
-        jnc .out                ; (a race that sees in the dark)
         mov ax, -DARK_SHOT
+        jc .out                 ; (no infravision)
+.zero:  xor ax, ax
+        jmp .out
+.one:   mov ax, 1
 .out:   pop es
         pop bx
-.ret:   ret
-
-; NIGHT_HD: AX (an undead's hit dice, for Turn Undead) 1 more at night, AH 1 to say so (TU_HD's: the dice
-; log's "1 HD more at night"). Others kept.
-        SHARED_night_hd
-
-; FIRE_SUN: CX (the level a priest spell is cast at) 1 more for party member AX (0-3) with a Cleric (fire)
-; class while the sun is on it (DN_SUNLIT): daynight.fire_sun. ES:BX changed; others kept.
-fire_sun:
-        call dn_sunlit
-        jnc .ret
-        call creature_sheet
-        cmp byte [es:bx + 0x21], FIRE_CLERIC
-        je .more
-        cmp byte [es:bx + 0x22], FIRE_CLERIC
-        je .more
-        cmp byte [es:bx + 0x23], FIRE_CLERIC
-        jne .ret
-.more:  inc cx
-.ret:   ret
+        ret
 
 ; FINE_ITEM: ZF set if the item whose number is on the stack (taken off it) is named FINE_BOW_NAME.
 ; All registers kept.

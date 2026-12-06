@@ -7893,33 +7893,28 @@ class KitTests(unittest.TestCase):
             self.mu.mem_write(hdr + 350, bytes(1))
 
     def test_fire_sun(self):
-        """PROBE_SPELL_LEVEL's FIRE_SUN (DAY AND NIGHT): a party member with a Cleric (fire) class (any of the
-        three) casts its priest spells 1 level higher with the sun on it: day (no DN_NIGHT), and its KIT_OUTDOORS
-        bit or DN_SUN_MAP; at night, under a roof, a wizard spell, another class or no party member as it was,
-        whatever the rules (daynight.fire_sun)."""
-        from dsloader import daynight
+        """PROBE_SPELL_LEVEL's SKY_LEVEL (DAY AND NIGHT): a party member whose FIRE_SUNS bit (the header's +1903,
+        the Loader's daynight.fire_bits: a Cleric (fire) with the sun on it) is set casts its priest spells 1
+        level higher, whatever its class here and the rules; a wizard spell, another member's bit or no party
+        member as it was."""
+        from dsloader import dicelog
         from dsloader.gamepatch import VEC_SPELL_LEVEL
         hdr = TSR * 16 + self.image.find(HDR_SIG)
         self.rules(0)
         try:
-            for cls, second in ((3, 0), (9, 3), (1, 0), (4, 0)):
-                self.creature(cls, 0, index=2, second=second, race=1, level=5)
-                sheet = bytes(0x21) + bytes((cls, second, 0))
-                for bits in (0, 4, 1, daynight.DN_SUN_MAP, 4 | daynight.DN_NIGHT,
-                             daynight.DN_SUN_MAP | daynight.DN_NIGHT | daynight.DN_DARK):
-                    self.mu.mem_write(hdr + 350, bytes((bits,)))
-                    sunlit = not bits & daynight.DN_NIGHT and bool(bits & (4 | daynight.DN_SUN_MAP))
-                    for spell in (30, 100):
-                        with self.subTest(cls=cls, second=second, bits=bits, spell=spell):
-                            self.mu.mem_write(SS * 16 + BP + 6, struct.pack("<HH", 7, spell))
-                            self.run_vector(VEC_SPELL_LEVEL, 2, eax=0x1111, ebx=0x2222, ecx=0x3333, edi=5)
-                            want = 5 + (spell > 68 and daynight.fire_sun(sheet, sunlit))
-                            self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), want)
-                            self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_BX, r.UC_X86_REG_CX)],
-                                             [0x2222, 0x3333])
-            self.assertTrue(daynight.fire_sun(bytes(0x21) + bytes((3, 0, 0)), True))
+            self.creature(3, 0, index=2, race=1, level=5)
+            for bits in (0, 4, 0x0B, 0x0F):
+                self.mu.mem_write(hdr + dicelog.TSR_FIRE_SUNS, bytes((bits,)))
+                for spell in (30, 100):
+                    with self.subTest(bits=bits, spell=spell):
+                        self.mu.mem_write(SS * 16 + BP + 6, struct.pack("<HH", 7, spell))
+                        self.run_vector(VEC_SPELL_LEVEL, 2, eax=0x1111, ebx=0x2222, ecx=0x3333, edi=5)
+                        want = 5 + (spell > 68 and bool(bits & 4))
+                        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), want)
+                        self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_BX, r.UC_X86_REG_CX)],
+                                         [0x2222, 0x3333])
         finally:
-            self.mu.mem_write(hdr + 350, bytes(1))
+            self.mu.mem_write(hdr + dicelog.TSR_FIRE_SUNS, bytes(1))
 
     def test_elementalist_spells(self):
         """PROBE_EL_CAST and PROBE_EL_LEVEL: the spell's mask read (EDX, EBX), an Elementalist's

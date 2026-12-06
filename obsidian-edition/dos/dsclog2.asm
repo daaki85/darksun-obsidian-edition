@@ -30012,7 +30012,14 @@ FIRE_CLERIC equ 3               ; (the class Cleric (fire), the same number as S
 
 ; DN_SUNLIT: CF set when party member AX (0-3) has the sun on it: day, and under the open sky (its
 ; KIT_OUTDOORS bit) or on a map open to the sun (DN_SUN_MAP): stealth.sunlit. All registers kept.
-        SHARED_dn_sunlit
+dn_sunlit:
+        test byte [cs:kit_outdoors], DN_NIGHT   ; (CF clear)
+        jnz .ret
+        test byte [cs:kit_outdoors], DN_SUN_MAP
+        stc
+        jnz .ret
+        bt word [cs:kit_outdoors], ax
+.ret:   ret
 
 ; NIGHT_HIT: in OFF_HAND, the attacker's (its sheet [BP+10h], a missile with [BP+16h] above 1) to hit
 ; ([BP+0Ah], less is better) with the night's: an undead's 1 at night; a shot DARK_SHOT worse in the dark
@@ -30050,7 +30057,12 @@ night_hit:
 
 ; NIGHT_HD: AX (an undead's hit dice, for Turn Undead) 1 more at night, AH 1 to say so (TU_HD's: the dice
 ; log's "1 HD more at night"). Others kept.
-        SHARED_night_hd
+night_hd:
+        test byte [cs:kit_outdoors], DN_NIGHT
+        jz .ret
+        inc al
+        mov ah, 1
+.ret:   ret
 
 ; FIRE_SUN: DI (the level a priest spell is cast at) 1 more for party member AX (0-3) with a Cleric (fire)
 ; class while the sun is on it (DN_SUNLIT): daynight.fire_sun, DSCLOG's FIRE_SUN. ES:BX changed; others kept.

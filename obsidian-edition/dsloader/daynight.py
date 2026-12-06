@@ -42,6 +42,16 @@ def header_bits(gd, outdoor_bits: int) -> int:
     return bits
 
 
+def fire_bits(gd, bits: int, members: int) -> int:
+    """DSCLOG's FIRE_SUNS (Shattered Lands' header +1903): bit N while party member N (of MEMBERS) is a Cleric
+    (fire) with the sun on it (BITS, header_bits' with the members' open-sky bits: no DN_NIGHT, and its own bit
+    or DN_SUN_MAP). DSCLOG2 works the same out itself (FIRE_SUN)."""
+    if bits & DN_NIGHT:
+        return 0
+    return sum(1 << m for m in range(members)
+               if (bits & DN_SUN_MAP or bits >> m & 1) and fire_sun(gd.sheet(m), True))
+
+
 def night_to_hit(sheet: bytes, missile: bool, bits: int) -> Optional[Tuple[str, int]]:
     """What the night adds to an attacker's to hit (its sheet SHEET; a shot MISSILE), BITS header_bits':
     ("undead at night", 1), ("in the dark", -2) for a shot by a race without infravision, else None."""
