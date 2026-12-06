@@ -60,7 +60,7 @@ class TableTests(unittest.TestCase):
                                "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
                                "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
                                "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
-                               "path", "save_signed", "rand", "ac", "save_natural", "save_sum", "save_nat",
+                               "path", "save_signed", "rand", "remove_curse_ends_curse_rav", "dispel_skips_curse_count_rav", "dispel_skips_curse_jump_rav", "dispel_skips_curse_key_rav", "bless_keeps_curse_rav", "ac", "save_natural", "save_sum", "save_nat",
                                "ammo_cap", "least_scores", "ammo_turn", "aoo_test", "aoo_post", "aoo_kept", "aoo_round", "aoo_no_mark", "aoo_shot", "ammo_okay_1", "ammo_okay_2", "ammo_okay_3",
                                *(f"new_okay_{at:x}" for at, _ in ravager.NEW_AS_OKAY), "power_end_live", "power_end_handle",
                                "power_end_owner", "power_end_count",  # (Share Strength's: the sequel's fields)
@@ -1353,7 +1353,7 @@ class GameFileTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<Hh", rec(188), 5), (1, 600))  # Thorns of Binding: turns
         self.assertEqual((rec(227)[4], rec(230)[4]), (0x31, 0xA2))  # Sunray 1d3, Symbol of Persuasion 2d10
         self.assertEqual((rec(200)[4], struct.unpack_from("<H", rec(200), 5)[0]), (0x10, 1))  # Ironskin a level
-        self.assertEqual(struct.unpack_from("<Hh", rec(158), 5), (0, 60))  # Bestow Curse as Shattered Lands'
+        self.assertEqual(struct.unpack_from("<Hh", rec(158), 5), (0, -9999))  # Bestow Curse until removed, as Shattered Lands'
 
     def test_dodge(self):
         """Fire, cold and electricity: the spells the saving throw doubled the d20 for (flags 86h) carry

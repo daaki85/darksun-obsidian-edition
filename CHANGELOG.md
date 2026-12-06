@@ -59,6 +59,19 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Bestow Curse lasts until Remove Curse ends it** (branch `claude/bestow-curse-until-removed`, Daaki's choice of
+2026-12-06, both games, with the spells as the manual describes them; played in Shattered Lands): a bug of the original
+games. Bestow Curse's record gave it 0 rounds (`bestow_curse_until_removed`: the unit -9999, no timer; the sequel's
+`bestow_curse_lasting`, which had copied the 0 rounds), and Remove Curse ended no curse: its handler now ends Cursed
+as well as putting a lowered STR back (`remove_curse_ends_curse`, `remove_curse_ends_curse_rav`: the same test made
+shorter, then a jump into the end of Dispel Magic's loop over the effects). Dispel Magic and Bless no longer end a curse,
+as AD&D's can't be dispelled: Dispel Magic's table of effects it leaves alone gets Cursed as an eleventh key
+(`dispel_skips_curse_*`: its dispatch, ten words all to the same skip, made a plain jump), and Bless's clash with Cursed
+is the switch's "no clash" (`bless_keeps_curse`): a Bless beside a curse cancels its -1 out while both last. The 1st-level
+Curse and the sequel's Heat Exhaustion put on the same Cursed, so they go the same way (Daaki: fine). No helper code and
+no memory. Bestow Curse's spell box says so; HOW-THE-GAME-WORKS, GAME-BUGS, RAVAGER, the patch notes and the two spell
+reports too.
+
 **Fixed: DSCLOG, Shattered Lands** (branch `claude/scroll-nudge-walk`, Daaki's find on Recompiled, 2026-12-06): after
 a scroll's spell was learnt, the party would no longer walk on Dark Sun Recompiled (clicks reached the game and did
 nothing). The helper's nudge, which has the inventory show the scroll's message without the pointer moving, called

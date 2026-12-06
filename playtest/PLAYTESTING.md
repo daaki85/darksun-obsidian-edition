@@ -1763,10 +1763,17 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   Paralysis (212,97); Dispel Magic is (176,79) there, and Lex's (26) the first icon of his level 3.
   Bestow Curse is refused on the party: the target's creature +1Dh/+1Eh made 2/2 (a foe's) takes the
   click, as for a power (put back at once), and it reaches only a square beside the caster (diagonally
-  too). **Its curse lasts 0 rounds** (gone by the target's next turn), so for a lasting one give
-  Cursed in memory: `addeffect.py M 12 104` (untimed; the Effects screen's portrait says Cursed, the
-  member's attacks log `-1 Cursed`). Remove Curse (a touch: the portrait) leaves it; Dispel Magic
-  ends it. A failed save on demand: Paralyzed in memory (`addeffect.py M 34`) before the cast.
+  too). With `bestow_curse_until_removed` (2026-12-06, logs/2026-12-06-bestow-curse-until-removed.md)
+  the curse has no timer (effects.py: `secs None`); in the game's own it lasted 0 rounds, so to test
+  that build give Cursed in memory: `addeffect.py M 12 104` (untimed; the Effects screen's portrait says
+  Cursed, the member's attacks log `-1 Cursed`). Remove Curse (a touch: the portrait) ends it (`Cursed
+  ends on X`); Dispel Magic rolls for the other effects and none for Cursed; a Bless puts Blessed on
+  beside it. The game's own: Remove Curse left it, Dispel Magic and Bless ended it. A failed save on
+  demand: Paralyzed in memory (`addeffect.py M 34`) before the cast; the side byte for the click:
+  creature +1Dh/+1Eh (a member's 1/0) made 2/2, put back after. **Hide the combat log panel first**
+  (`panel.sh hide`): Seneca and Ester stand under it in `fountain-user`, and the aiming click lands on
+  the panel. **Pass turns with `passto.sh N`, not a Q/E loop**: in Shattered Lands Q is a thief's hide
+  in shadows and E the Effects screen, so the loop stalled on Seneca's turn (Q, E is the sequel's).
 - **Spells rolling to hit** (logs/2026-11-08-spell-to-hit.md): each missile
   or hostile touch spell has a line `X's SPELL at Y: [touch ]attack d20 = ...` after its damage
   roll; each of Magical Stone's three throws rolls. Hits on demand and a weapon's spell on a hit:
