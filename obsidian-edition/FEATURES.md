@@ -1417,9 +1417,9 @@ skills](HOW-THE-GAME-WORKS.md#how-the-game-works-out-thief-skills). How it works
 A thief whose turn comes in a fight with no enemy beside it tries to hide in shadows, then to move
 silently; with both, its next attack that turn is from behind, a backstab with a weapon that can.
 Thieves' hiding is halved in daylight (by day under the open sky; whole at night with Day and night on);
-rangers hide too, for an attack from behind, halved indoors. Out of a fight, a thief may sneak past the slave
-pens' guard to search Merzol's haystack unseen, with the same rolls. At night a lit torch, lantern or
-Eternal Light coin halves its bearer's hiding, and a drowsy guard is easier to slip past (+10).
+rangers hide too, for an attack from behind, halved indoors. Out of a fight, a thief may sneak past Merzol, the
+named gladiator in the slave pens, to search his haystack unseen, with the same rolls. At night a lit torch, lantern or
+Eternal Light coin halves its bearer's hiding, and a drowsy Merzol is easier to slip past (+10).
 The game never rolled hide in shadows. A worn cloak, boots and belt help. A human's old thief or ranger
 class hides only once the new class's level passes it, as its other abilities.
 

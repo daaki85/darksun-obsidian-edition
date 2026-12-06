@@ -1,5 +1,5 @@
-"""Sneaking past the slave pens' guard to Merzol's hay (haysneak.py): the script's change, on a script shaped
-as the hay's (the guard's distance tested, the warning, the sack), and the Loader's side (the needs written,
+"""Sneaking past Merzol to his hay (haysneak.py): the script's change, on a script shaped
+as the hay's (Merzol's distance tested, the warning, the sack), and the Loader's side (the needs written,
 the rolls told)."""
 
 import os
@@ -18,7 +18,7 @@ NEAR = ("expr", ["(", ("op", gpl.Op(0, h.DISTANCE, [("var", 137, 39), ("n", -h.G
 
 
 def hay():
-    """The hay's part of script 137: the guard near, the warning; else the sack."""
+    """The hay's part of script 137: Merzol near, the warning; else the sack."""
     s = _Script()
     s.op(0x4F, ("n", 98), ("str", "Search the haystack? "))
     s.when(NEAR, lambda: s.op(0x4F, ("n", 115), ("str", "Hey -- stay away from that! ")),
@@ -57,7 +57,7 @@ class ScriptTests(unittest.TestCase):
         self.assertIn(("var", 0x87, h.HIDE_NEED), first)  # (a sneak in the party)
 
     def test_unseen_then_the_games_test_and_its_if(self):
-        """Unseen sets the local and says so; then the guard counts only when the local is 0, the game's IF
+        """Unseen sets the local and says so; then Merzol counts only when the local is 0, the game's IF
         (to the sack's part) and back to the command after it."""
         self.assertIn("unseen and", " ".join(gpl.strings(self.added)))
         branch = next(o for o in self.ops if o.code == h.IF)
@@ -138,7 +138,7 @@ class LoaderTests(unittest.TestCase):
         self.gd.put(h.HIDE_ROLL, 11)  # (d100 12: under 25)
         self.gd.put(h.QUIET_ROLL, 40)  # (d100 41: over 33)
         lines = self.sneak.watch(self.gd)
-        self.assertEqual(lines, ["Dag sneaks to Merzol's hay, past the guard: hides in shadows: d100 = 12, needs 25 or "
+        self.assertEqual(lines, ["Dag sneaks to Merzol's hay, past him: hides in shadows: d100 = 12, needs 25 or "
                                  "less (25, in the dark of night) -> hidden",
                                  "  Dag moves silently: d100 = 41, needs 33 or less -> heard"])
         self.assertEqual((self.gd.number(h.HIDE_ROLL), self.gd.number(h.QUIET_ROLL)), (h.NONE, h.NONE))

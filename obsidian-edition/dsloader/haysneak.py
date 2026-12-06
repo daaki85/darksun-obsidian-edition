@@ -1,20 +1,20 @@
-"""Searching Merzol's hay unseen: a thief (or a ranger) may sneak past the slave pens' guard to it.
+"""Searching Merzol's hay unseen: a thief (or a ranger) may sneak past Merzol, the named gladiator in the slave pens, to it.
 
-The hay's script (137, the game's) asks "Search the haystack?" and, with the guard (object GUARD) within
+The hay's script (137, the game's) asks "Search the haystack?" and, with Merzol (object GUARD) within
 NEAR squares of the searcher, has him warn the party off ("Hey -- stay away from that or I'll have to kill
 you!") and asks whether to look anyway, which starts a fight; with him further away, the sack of ceramic
-pieces is found. In the Loader's copy, the test of the guard's distance becomes a jump to code after the
+pieces is found. In the Loader's copy, the test of Merzol's distance becomes a jump to code after the
 script's end (as haystash.py's change): out of a fight, with a sneak in the party (HIDE_NEED above 0), it
 rolls hiding in shadows and then moving silently against the game's numbers HIDE_NEED and QUIET_NEED,
 keeping each roll in HIDE_ROLL and QUIET_ROLL (0-99: under the need succeeds), and, both succeeding, says
-so (WORDS) and sets a local (UNSEEN). Then the game's test again, the guard near counting only when the
+so (WORDS) and sets a local (UNSEEN). Then the game's test again, Merzol near counting only when the
 party wasn't unseen, its IF (to the sack's part when not) and back.
 
 The Loader (watch, each pass in the slave pens) writes the needs: the party's best at sneaking (hiding
 times moving silently) among those up and about, by the fight rule's chances (stealth.hide_chance,
 quiet_chance: a worn cloak and boots, the Elvenkind pair, the kits, a ranger's, the sun on them by the
 hour: stealth.sunlit). Seeing a roll in HIDE_ROLL or QUIET_ROLL, it tells it in the dice log and puts
-NONE back. Without the Loader running the needs stay 0 (a new game's) and the guard warns as he did.
+NONE back. Without the Loader running the needs stay 0 (a new game's) and Merzol warns as he did.
 """
 
 import struct
@@ -26,7 +26,7 @@ from .pensasks import LONGEST
 
 SCRIPT = 137
 REGION = 0x29  # the slave pens
-GUARD, NEAR = 180, 6  # (the guard's object; the script's own distance test: within 6)
+GUARD, NEAR = 180, 6  # (Merzol's object; the script's own distance test: within 6)
 DISTANCE, TEST, IF, GOTO, SET = 0x80, 0x18, 0x3E, 0x64, 0x16
 # The game's global numbers the Loader and the script share (none of the game's scripts uses one
 # past 136, and the journal keeps 198 and 199: journal.NUMBERS)
@@ -35,7 +35,7 @@ NONE = -1  # (no roll waiting to be told)
 UNSEEN = 9  # the script's local: the party got to the hay unseen (the hay's script uses 0-3)
 FIGHTING = ("var", 137, 32)  # 1 in a fight (the script's own test before its "in the middle of a fight")
 NARRATION = 98
-WORDS = "Keeping to the shadows, you creep to the hay unseen and unheard while the guard looks away."
+WORDS = "Keeping to the shadows, you creep to the hay unseen and unheard while Merzol looks away."
 
 
 def _number(n: int) -> tuple:
@@ -43,7 +43,7 @@ def _number(n: int) -> tuple:
 
 
 def _guard_test(ops) -> int:
-    """The index of the test of the guard's distance (followed by its IF), or -1."""
+    """The index of the test of Merzol's distance (followed by its IF), or -1."""
     for i in range(len(ops) - 1):
         op = ops[i]
         if op.code == TEST and ops[i + 1].code == IF and op.args and op.args[0][0] == "expr":
@@ -56,7 +56,7 @@ def _guard_test(ops) -> int:
 
 
 def with_sneak(script: bytes, field_types: bytes) -> bytes:
-    """The hay's script (the game's, or with haystash's change) with the sneak before the guard's warning
+    """The hay's script (the game's, or with haystash's change) with the sneak before Merzol's warning
     (unchanged if it isn't as expected, or done already)."""
     if gpl.encode_expr(("str", _lines(WORDS)[0])) in script:
         return script
@@ -123,8 +123,8 @@ def best_sneak(gd) -> Optional[Tuple[int, int, str, int, str]]:
             if hide is None:
                 continue
             quiet, note = stealth.quiet_chance(gd, member, hide[2])
-            if stealth.night(gd) and quiet < stealth.MOST:  # (the guard drowsy at night: the user's pick, 2026-12-06)
-                quiet, note = min(stealth.MOST, quiet + stealth.DROWSY), f"{note} (+{stealth.DROWSY}, the guard drowsy at night)"
+            if stealth.night(gd) and quiet < stealth.MOST:  # (Merzol drowsy at night: the user's pick, 2026-12-06)
+                quiet, note = min(stealth.MOST, quiet + stealth.DROWSY), f"{note} (+{stealth.DROWSY}, Merzol drowsy at night)"
         except (struct.error, IndexError, ValueError):
             continue
         if best is None or hide[0] * quiet > best[1] * best[3]:
@@ -156,7 +156,7 @@ class HaySneak:
             member, hide, why, quiet, note = self.told
             who = gd.creature_name(member)
             if 0 <= hide_roll <= 99:
-                out.append(f"{who} sneaks to Merzol's hay, past the guard: hides in shadows: d100 = {hide_roll + 1}, "
+                out.append(f"{who} sneaks to Merzol's hay, past him: hides in shadows: d100 = {hide_roll + 1}, "
                            f"needs {hide} or less ({why}) -> " + ("hidden" if hide_roll < hide else "seen"))
             if 0 <= quiet_roll <= 99:
                 out.append(f"  {who} moves silently: d100 = {quiet_roll + 1}, needs {quiet}{note} or less -> "

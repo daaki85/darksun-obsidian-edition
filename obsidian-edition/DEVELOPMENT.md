@@ -487,7 +487,7 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `prices.py` | the leader's CHA and shop prices | [RULES: CHA at shops](DEVELOPMENT-RULES.md#the-leaders-cha-at-shops) |
 | `buyback.py` | magical items sold kept, to buy back | [RULES: buying back](DEVELOPMENT-RULES.md#buying-back-magical-items) |
 | `stealth.py` | hiding in shadows and moving silently in a fight, by night and day | [RULES: hiding to backstab](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab) |
-| `haysneak.py` | sneaking past the pens' guard to Merzol's hay | [RULES: hiding to backstab](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab) |
+| `haysneak.py` | sneaking past Merzol to his hay | [RULES: hiding to backstab](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab) |
 | `locks.py` | a failed lock out of reach until the thief's next level | [RULES: another try a level later](DEVELOPMENT-RULES.md#a-lock-or-a-pocket-failed-another-try-a-level-later) |
 | `pickpocket.py` | picking pockets, and giving and moving the party's items | [RULES: picking pockets](DEVELOPMENT-RULES.md#picking-pockets) |
 | `tools.py` | the thieving tools older Loaders gave, taken back | [RULES: picking pockets](DEVELOPMENT-RULES.md#picking-pockets) |

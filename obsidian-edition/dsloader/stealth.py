@@ -35,7 +35,7 @@ below. Rangers and the Cloak of Elvenkind go by the sky alone, at any hour (the 
 light).
 
 Out of a fight, sneaking (sneak_chances) gives the same chances to the slave pens' haystack
-(haysneak.py), where a thief may search Merzol's hay unseen by the guard.
+(haysneak.py), where a thief may search Merzol's hay unseen by him.
 """
 
 import struct
