@@ -1551,7 +1551,9 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "persuasion_time": (230, 0x04, b"\x41", b"\xa2"),
     # Ironskin one blow stopped a caster level, as Shattered Lands' (ironskin_charges), not 6d6
     "ironskin_level_charges": (200, 0x04, b"\x66\x00", b"\x10\x01"),
-    # Bestow Curse until removed, as Shattered Lands' record (no time a level, the unit a round), not 1 turn a level
+    # Bestow Curse as Shattered Lands' record (no time a level, the unit a round), not 1 turn a level: with the
+    # record's 0d1 that is 0 rounds, and Shattered Lands' curse wears off by the target's next turn (seen in DOSBox,
+    # 2026-12-06; it was taken for "until removed")
     "bestow_curse_lasting": (158, 0x05, b"\x01\x00\x58\x02", b"\x00\x00\x3c\x00"),
 }
 SPELL_COUNT = 320  # (DATA 0-319)
