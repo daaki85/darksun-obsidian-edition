@@ -169,8 +169,8 @@ TEXTS: Dict[int, str] = {
               "throw are blinded for 2 to 8 rounds.",
     IRON_BODY: "IRON BODY:  The caster's body turns to living iron: Strength 20, no harm from lightning or from "
                "weapons below +3, half from fire. No wizard spells can be cast. Lasts 1 round per level.",
-    UNDEATH_WARD: "IMMUNITY TO UNDEATH:  The caster and those near are safe from level drain, paralysis, fear "
-                  "and charm. Lasts 1 round per level.",
+    UNDEATH_WARD: "IMMUNITY TO UNDEATH:  The caster's party near it gains +20 to saving throws against level "
+                  "drain, paralysis, fear, charm and the powers of monsters. Lasts 1 round per level.",
 }
 
 
