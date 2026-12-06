@@ -2434,6 +2434,32 @@ and the round's count of attacks so far (`[BP-14h]`) is 1 or less (58A71h), so
 the first two swings of the round, an off-hand one too. With the next rule only
 the first is a backstab.
 
+### Day and night rules
+
+Daaki's picks (2026-12-06), both games, with the Options tab's Day and night (`daynight.py`). The Loader
+writes the high bits of the header's KIT_OUTDOORS byte (+350) once a second, whatever the rules
+(`dicelog._kit_tick`; the sequel's `ravlog` makes the byte writable always): `DN_NIGHT` 10h from 18:00 to
+06:00 (`stealth.night`), `DN_SUN_MAP` 20h on a map open to the sun though roofed to the kits
+(`stealth.SUN_ONLY`, SL's pens, Gemfields, serfs' field; none in the sequel), `DN_DARK` 40h at night with a
+member under the sky or on such a map. The low four bits stay each member's open sky. The helpers read them:
+
+- `NIGHT_HIT` (SL: `PROBE_ATTACKS` after `ELF_HIT`, AX taken off the THAC0; sequel: `OFF_HAND` after
+  `ELF_HIT`, `[BP+0Ah]` changed in place): an undead attacker (race 9) 1 better at night; with `DN_DARK` a
+  missile (`[BP+16h]` above 1) 2 worse by a race in `NO_INFRAVISION` (a bit a race: human 1, half-giant 5,
+  halfling 6, mul 7, thri-kreen 8). Only dwarves, elves and half-elves have infravision (60 feet) in the Dark
+  Sun races' write-ups for 2nd edition (athas.org's "Dark Sun Races"); the games' own manuals give races none.
+- `NIGHT_HD` (`TU_SITE`): the undead's hit dice 1 more at night for the turning table's cell, the record's
+  HD word's high byte 1 so the dice log says so.
+- `FIRE_SUN` (SL: `SKY_LEVEL` in `PROBE_SPELL_LEVEL`, CX; sequel: `KIT_CAST_LEVEL`'s priest branch, DI, before
+  the kits rule's test, which moved down to the kits' own branches): a party member with class 3, Cleric
+  (fire), in any of its three places casts priest spells 1 level higher (duration, damage) when
+  `DN_SUNLIT`: no `DN_NIGHT`, and its open-sky bit or `DN_SUN_MAP`, as `stealth.sunlit`.
+
+The dice log names the night's part in the THAC0 breakdown (`daynight.night_to_hit`), the HD on the turning
+line, and a fire cleric's cast. Tests: `tests/test_daynight.py`, and the helpers' in `test_dsclog.py`
+(`test_night_hit`, `test_fire_sun`, `test_turn_undead_manual`), `test_ravpoison.py` (`test_night_hit`,
+`test_night_hd`), `test_ravkitcast.py` (`test_fire_sun`).
+
 ### A backstab multiplies the weapon's dice only
 
 Part of Thieves as in AD&D (`thief_table`; `game.RULE_BACKSTAB` names it, `RULE_THIEF_TABLE`;

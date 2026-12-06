@@ -390,7 +390,8 @@ panel_keys dw 0                 ; +348 L pressed on the map with the panel shown
                                 ;      panel off (it opens it); the key kept from the game
 kit_outdoors db 0               ; +350 the Loader sets bit N while party member N stands under the
                                 ;      open sky (stealth.daylight: the Military Scout's skills, the
-                                ;      Spirit Caller's and Wasteland Seer's casting)
+                                ;      Spirit Caller's and Wasteland Seer's casting), and its high bits
+                                ;      the day and the night's (daynight.py): DN_NIGHT, DN_SUN_MAP, DN_DARK
 kit_dance  times 4 db 0         ; +351 each party member's Battle Dancer's dance, the Loader's (it
                                 ;      rolls it as a fight starts and counts its rounds): +1 danced
                                 ;      well, -1 stumbled, 0 none; to hit, to damage and on AC (KIT_EXTRA)
@@ -3734,6 +3735,8 @@ probe_attacks:
         call fine_hit           ; (the Fine Bow's +1)
         sub [bp + 0x0A], ax
         call elf_hit            ; (an elf's +1 with a bow, a long sword or a short sword)
+        sub [bp + 0x0A], ax
+        call night_hit          ; (undead's +1 at night, a shot's -2 in the dark: DAY AND NIGHT)
         sub [bp + 0x0A], ax
         call kit_extra          ; (a Battle Dancer's dance, a Wilderness Avenger's against undead)
         sub [bp + 0x0A], ax
@@ -8019,6 +8022,7 @@ sky_level:
         mov ax, [es:bx + COMBATANT_CREATURE]
         cmp ax, 3
         ja .out                 ; (not a party member)
+        call fire_sun           ; (a fire cleric's 1 more in the sun: DAY AND NIGHT)
         call cr_is
         db KIT_SPIRIT_CALLER
         je .sky
@@ -14594,6 +14598,7 @@ tu_site:
         pushad
         push es
         movzx ax, byte [es:bx + 0x24]
+        call night_hd           ; (undead 1 HD more to turn at night: DAY AND NIGHT)
         mov [cs:tu_hd], ax
         mov [cs:tu_target], si
         mov cx, [bp + 8]
@@ -14736,7 +14741,7 @@ tu_caster dw 0                  ;   the priest
 tu_target dw 0                  ;   +8 the undead
 tu_need   dw 0                  ;   +0Ah the cell (TU_CELL's)
 tu_level  dw 0                  ;   +0Ch the priest level
-tu_hd     dw 0                  ;   +0Eh its hit dice
+tu_hd     dw 0                  ;   +0Eh its hit dice (high byte 1: one more at night, NIGHT_HD's)
 tu_outcome dw 0                 ;   +10h TU_NOT ... TU_NONE
 tu_rounds dw 0                  ;   +12h turned: the rounds it flees
 tu_more   dw 0                  ;   +14h D*: how many more of its kind this cast (counted down)
@@ -26914,6 +26919,75 @@ elf_hit:
         pop si
         pop bx
         ret
+
+; DAY AND NIGHT (Daaki's, 2026-12-06; daynight.py): KIT_OUTDOORS' high bits, the Loader's once a second
+; whatever the rules: DN_NIGHT the game's clock in the night's hours (18:00 to 06:00, the Options tab's Day
+; and night on), DN_SUN_MAP a map open to the sun though roofed to the kits (stealth.SUN_ONLY: the slave
+; pens), DN_DARK night with the party under the open sky.
+DN_NIGHT   equ 0x10
+DN_SUN_MAP equ 0x20
+DN_DARK    equ 0x40
+UNDEAD_RACE equ 9
+NO_INFRAVISION equ 0x01E2       ; (bit N: race N has no infravision, the Dark Sun rules' races: human 1,
+                                ; half-giant 5, halfling 6, mul 7, thri-kreen 8; daynight.NO_INFRAVISION)
+DARK_SHOT  equ 2                ; (a shot's to hit in the dark without infravision: daynight.DARK_SHOT)
+FIRE_CLERIC equ 3               ; (the class Cleric (fire))
+
+; DN_SUNLIT: CF set when party member AX (0-3) has the sun on it: day, and under the open sky (its
+; KIT_OUTDOORS bit) or on a map open to the sun (DN_SUN_MAP): stealth.sunlit. All registers kept.
+        SHARED_dn_sunlit
+
+; NIGHT_HIT: AX what the night adds to PROBE_ATTACKS' attacker's to hit (its sheet [BP+10h], a missile
+; with [BP+16h] above 1): an undead's 1 at night; a shot DARK_SHOT less in the dark by a race without infravision
+; (a race with no infravision: NO_INFRAVISION); else 0 (daynight.night_to_hit). Others kept.
+night_hit:
+        xor ax, ax
+        test byte [cs:kit_outdoors], DN_NIGHT
+        jz .ret
+        push bx
+        push es
+        mov ax, [bp + 0x10]
+        call sheet_of_ax
+        mov bl, [es:bx + 0x18]
+        xor ax, ax
+        cmp bl, UNDEAD_RACE
+        jne .dark
+        inc ax
+        jmp .out
+.dark:  test byte [cs:kit_outdoors], DN_DARK
+        jz .out
+        cmp word [bp + 0x16], 1
+        jle .out                ; (melee)
+        movzx bx, bl
+        cmp bx, 15
+        ja .out
+        mov ax, NO_INFRAVISION
+        bt ax, bx
+        mov ax, 0
+        jnc .out                ; (a race that sees in the dark)
+        mov ax, -DARK_SHOT
+.out:   pop es
+        pop bx
+.ret:   ret
+
+; NIGHT_HD: AX (an undead's hit dice, for Turn Undead) 1 more at night, AH 1 to say so (TU_HD's: the dice
+; log's "1 HD more at night"). Others kept.
+        SHARED_night_hd
+
+; FIRE_SUN: CX (the level a priest spell is cast at) 1 more for party member AX (0-3) with a Cleric (fire)
+; class while the sun is on it (DN_SUNLIT): daynight.fire_sun. ES:BX changed; others kept.
+fire_sun:
+        call dn_sunlit
+        jnc .ret
+        call creature_sheet
+        cmp byte [es:bx + 0x21], FIRE_CLERIC
+        je .more
+        cmp byte [es:bx + 0x22], FIRE_CLERIC
+        je .more
+        cmp byte [es:bx + 0x23], FIRE_CLERIC
+        jne .ret
+.more:  inc cx
+.ret:   ret
 
 ; FINE_ITEM: ZF set if the item whose number is on the stack (taken off it) is named FINE_BOW_NAME.
 ; All registers kept.

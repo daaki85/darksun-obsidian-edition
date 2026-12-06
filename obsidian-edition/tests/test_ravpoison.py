@@ -209,6 +209,57 @@ class PoisonArrowTests(unittest.TestCase):
             self.assertEqual(struct.unpack("<h", self.mu.mem_read(SS * 16 + FRAME + 0x0A, 2))[0], want)
         self.assertEqual(self.word("fine_hits"), 1)
 
+    def test_night_hit(self):
+        """NIGHT_HIT (OFF_HAND, after ELF_HIT; DAY AND NIGHT, as DSCLOG's): with KIT_OUTDOORS' DN_NIGHT an undead's
+        THAC0 1 better, in melee or a shot; with DN_DARK too a shot by a race without infravision 2 worse; by day, other
+        races, a sheet past the 17 nothing (daynight.night_to_hit); all registers kept."""
+        from dsloader import daynight
+        hdr = TSR * 16 + self.sym["hdr"]
+
+        def thac0(sheet: int, missile: bool) -> int:
+            self.mu.mem_write(SS * 16 + FRAME + 0x0A, struct.pack("<hhhH", 14, 0, 0, sheet))
+            self.mu.mem_write(SS * 16 + FRAME + 0x12, struct.pack("<HHH", 1, 18, 2 if missile else 1))
+            self.mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+            regs = dict(cs=TSR, ds=GDS, ss=SS, esp=0x7FC, ebp=FRAME, eflags=0x2, eax=0x1111, ebx=0x2222,
+                        esi=0x5555, es=0x6666)
+            for reg, value in regs.items():
+                self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+            self.mu.emu_start(TSR * 16 + self.sym["night_hit"], TSR * 16 + 0xFFF0)
+            self.assertEqual([self.mu.reg_read(getattr(r, "UC_X86_REG_" + x.upper())) for x in ("ax", "bx", "si", "es")],
+                             [0x1111, 0x2222, 0x5555, 0x6666])
+            return struct.unpack("<h", self.mu.mem_read(SS * 16 + FRAME + 0x0A, 2))[0]
+        try:
+            for bits in (0, daynight.DN_NIGHT, daynight.DN_NIGHT | daynight.DN_DARK, 0x0F | daynight.DN_SUN_MAP):
+                self.mu.mem_write(hdr + 350, bytes((bits,)))
+                for race in range(1, 10):
+                    self.member(2, ((9, 17), race, 0))
+                    for missile in (False, True):
+                        with self.subTest(bits=bits, race=race, missile=missile):
+                            night = daynight.night_to_hit(bytes(game.SHEET_RACE) + bytes((race,)), missile, bits)
+                            self.assertEqual(thac0(2, missile), 14 - (night[1] if night else 0))
+                            self.assertEqual(thac0(17, missile), 14)
+        finally:
+            self.mu.mem_write(hdr + 350, bytes(1))
+
+    def test_night_hd(self):
+        """NIGHT_HD (TU_SITE, DAY AND NIGHT, as DSCLOG's): at night (DN_NIGHT) an undead's hit dice 1 more
+        against Turn Undead, AH 1 to tell the dice log; by day as they are."""
+        from dsloader import daynight
+        hdr = TSR * 16 + self.sym["hdr"]
+        try:
+            for bits, want in ((0, 4), (0x0F | daynight.DN_SUN_MAP, 4), (daynight.DN_NIGHT, 0x105),
+                               (daynight.DN_NIGHT | daynight.DN_DARK, 0x105)):
+                with self.subTest(bits=bits):
+                    self.mu.mem_write(hdr + 350, bytes((bits,)))
+                    self.mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+                    for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x7FC, eflags=0x2, eax=4, ebx=0x2222).items():
+                        self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+                    self.mu.emu_start(TSR * 16 + self.sym["night_hd"], TSR * 16 + 0xFFF0)
+                    self.assertEqual((self.mu.reg_read(r.UC_X86_REG_AX), self.mu.reg_read(r.UC_X86_REG_BX)),
+                                     (want, 0x2222))
+        finally:
+            self.mu.mem_write(hdr + 350, bytes(1))
+
     def test_elf_hit(self):
         """ELF_HIT (OFF_HAND, after FINE_HIT): an elf's THAC0 1 better with a bow, a long sword, a short sword
         or Bloodletter, every one of the sequel's item types as game.elf_weapon has it (ravlog's layout), whatever

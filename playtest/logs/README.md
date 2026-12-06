@@ -479,3 +479,4 @@ schedules and diffs a log made or used.
 | [2026-12-05](2026-12-05-lantern-site-clash.md) | The inventory's opening ran the psionic defence (site 199, the lantern square's clearing's number): the null-pointer guard written, Daaki's Recompiled crash; the lantern sites moved to 244-255 |
 | [2026-12-05](2026-12-05-recompiled-look-box.md) | The Look box bitten at its edge on Recompiled's wide view (recompiled #98) |
 | [2026-12-06](2026-12-06-haystack-sneak.md) | Sneaking past the slave pens' guard to search Merzol's hay unseen (haysneak.py): a seen try (the guard's warning) and an unseen one |
+- [2026-12-06-day-night-rules.md](2026-12-06-day-night-rules.md): shots in the dark and the Loader's night bits in a pens fight (an elf spared, a human −2 at night, nothing by day).

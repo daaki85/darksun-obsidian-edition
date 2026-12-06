@@ -278,7 +278,8 @@ panel_rows dw PANEL_H           ; +346   (at most PANEL_H_MOST), set before PANE
 panel_keys dw 0                 ; +348 L pressed on the map with the panel shown (or to open it), counted
 kit_outdoors db 0               ; +350 the Loader sets bit N while party member N stands under the open
                                 ;      sky (stealth.daylight: the Military Scout's to hit, skills and
-                                ;      initiative; KITS)
+                                ;      initiative; KITS), and its high bits the day and the night's
+                                ;      (daynight.py: DN_NIGHT, DN_SUN_MAP, DN_DARK; DAY AND NIGHT)
 kit_dance  times 4 db 0         ; +351 each party member's Battle Dancer's dance, the Loader's (dance.py):
                                 ;      +1 danced well, -1 stumbled, 0 none; to hit, damage and AC
 kit_wild   db 0                 ; +355 Wild Fighting, the Loader's (wild.py): bit N party member N fights
@@ -5248,8 +5249,6 @@ kit_cast_level:
         inc byte [bp - 1]
         cmp byte [bp - 1], 3
         jl .ret                     ; (not the loop's end)
-        test word [cs:rules_hi], RULE_HI_KITS
-        jz .ret
         or di, di
         jle .ret                    ; (no class of its casts it)
         push ax
@@ -5271,6 +5270,9 @@ kit_cast_level:
 .priest:
         cmp bx, PRIEST_END
         jae .out
+        call fire_sun               ; (a fire cleric's 1 more in the sun, whatever the kits rule: DAY AND NIGHT)
+        test word [cs:rules_hi], RULE_HI_KITS
+        jz .out
         call cr_is
         db KIT_SPIRIT_CALLER
         je .sky
@@ -5296,6 +5298,8 @@ kit_cast_level:
         dec di
         jmp .made
 .wizard:
+        test word [cs:rules_hi], RULE_HI_KITS
+        jz .out
         call cr_is
         db KIT_ARCANIST
         jne .out
@@ -9681,6 +9685,7 @@ tu_site:
         pushad
         push es
         movzx ax, byte [es:bx + 0x1E]
+        call night_hd                   ; (undead 1 HD more to turn at night: DAY AND NIGHT)
         mov [cs:tu_hd], ax
         mov si, [bp + 6]
         mov [cs:tu_target], si
@@ -9879,7 +9884,7 @@ tu_caster dw 0                  ;   the priest
 tu_target dw 0                  ;   +8 the undead
 tu_need   dw 0                  ;   +0Ah the cell (TU_CELL's)
 tu_level  dw 0                  ;   +0Ch the priest level
-tu_hd     dw 0                  ;   +0Eh its hit dice
+tu_hd     dw 0                  ;   +0Eh its hit dice (high byte 1: one more at night, NIGHT_HD's)
 tu_outcome dw 0                 ;   +10h TU_NOT ... TU_NONE
 tu_rounds dw 0                  ;   +12h turned: the rounds it flees
 tu_more   dw 0                  ;   +14h D*: how many more of its kind this cast (counted down)
@@ -14208,6 +14213,7 @@ off_hand:
         call kit_attacks                ; (the kits' to hit: KITS)
         call fine_hit                   ; (the Fine Bow's +1: POISON AND ARROWS)
         call elf_hit                    ; (an elf's +1 with a bow, a long sword or a short sword)
+        call night_hit                  ; (undead's +1 at night, a shot's -2 in the dark: DAY AND NIGHT)
         call spec_attacks               ; (weapon specialization: the skill's rate and THAC0)
         call own_throws                 ; (a thri-kreen's chatkcha: one more a round, whatever the rules)
         call missile_floor              ; (every missile at least one a round)
@@ -29990,6 +29996,76 @@ elf_hit:
         pop bx
         pop ax
         ret
+
+; DAY AND NIGHT (Daaki's, 2026-12-06; daynight.py; DSCLOG's): KIT_OUTDOORS' high bits, the Loader's once a
+; second whatever the rules: DN_NIGHT the game's clock in the night's hours (the Options tab's Day and night
+; on), DN_SUN_MAP a map open to the sun though roofed to the kits (none in the sequel), DN_DARK night with the
+; party under the open sky.
+DN_NIGHT   equ 0x10
+DN_SUN_MAP equ 0x20
+DN_DARK    equ 0x40
+UNDEAD_RACE equ 9
+NO_INFRAVISION equ 0x01E2       ; (bit N: race N has no infravision, the Dark Sun rules' races: human 1,
+                                ; half-giant 5, halfling 6, mul 7, thri-kreen 8; daynight.NO_INFRAVISION)
+DARK_SHOT  equ 2                ; (a shot's to hit in the dark without infravision: daynight.DARK_SHOT)
+FIRE_CLERIC equ 3               ; (the class Cleric (fire), the same number as SL's)
+
+; DN_SUNLIT: CF set when party member AX (0-3) has the sun on it: day, and under the open sky (its
+; KIT_OUTDOORS bit) or on a map open to the sun (DN_SUN_MAP): stealth.sunlit. All registers kept.
+        SHARED_dn_sunlit
+
+; NIGHT_HIT: in OFF_HAND, the attacker's (its sheet [BP+10h], a missile with [BP+16h] above 1) to hit
+; ([BP+0Ah], less is better) with the night's: an undead's 1 at night; a shot DARK_SHOT worse in the dark
+; by a race without infravision (NO_INFRAVISION): daynight.night_to_hit, DSCLOG's NIGHT_HIT. All registers kept.
+night_hit:
+        test byte [cs:kit_outdoors], DN_NIGHT
+        jz .ret
+        push ax
+        push bx
+        push es
+        mov ax, [bp + 0x10]
+        cmp ax, SHEETS_COUNT
+        jae .out
+        call kit_sheet_ax
+        mov al, [es:bx + SHEET_RACE]
+        cmp al, UNDEAD_RACE
+        jne .dark
+        dec word [bp + 0x0A]            ; (+1 to hit)
+        jmp .out
+.dark:  test byte [cs:kit_outdoors], DN_DARK
+        jz .out
+        cmp word [bp + 0x16], 1
+        jle .out                        ; (melee)
+        movzx bx, al
+        cmp bx, 15
+        ja .out
+        mov ax, NO_INFRAVISION
+        bt ax, bx
+        jnc .out                        ; (a race that sees in the dark)
+        add word [bp + 0x0A], DARK_SHOT
+.out:   pop es
+        pop bx
+        pop ax
+.ret:   ret
+
+; NIGHT_HD: AX (an undead's hit dice, for Turn Undead) 1 more at night, AH 1 to say so (TU_HD's: the dice
+; log's "1 HD more at night"). Others kept.
+        SHARED_night_hd
+
+; FIRE_SUN: DI (the level a priest spell is cast at) 1 more for party member AX (0-3) with a Cleric (fire)
+; class while the sun is on it (DN_SUNLIT): daynight.fire_sun, DSCLOG's FIRE_SUN. ES:BX changed; others kept.
+fire_sun:
+        call dn_sunlit
+        jnc .ret
+        call kit_sheet
+        cmp byte [es:bx + SHEET_CLASSES], FIRE_CLERIC
+        je .more
+        cmp byte [es:bx + SHEET_CLASSES + 1], FIRE_CLERIC
+        je .more
+        cmp byte [es:bx + SHEET_CLASSES + 2], FIRE_CLERIC
+        jne .ret
+.more:  inc di
+.ret:   ret
 
 ; LOCK_SITE (site 241, RULE_THIEF_TABLE: Thieves as in AD&D, always on; DSCLOG's LOCK_SITE on the sequel's
 ; addresses): "mov [bp-2],ax" (8C7E6h; SL's 803D3h, the same routine at 8C7CBh: character [BP+6], skill [BP+8],

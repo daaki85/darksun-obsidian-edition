@@ -1559,6 +1559,12 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   [items in memory](RESEARCH-MEMORY.md#items-in-memory) and [fights and foes in
   memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
 
+- **A rule of the hour in a test fight** (logs/2026-12-06-day-night-rules.md): `gameclock.py HOUR` moves the
+  game's clock (a memory edit, never saved) and prints the KIT_OUTDOORS byte the Loader writes a second later
+  (10h night, 20h a map open to the sun, 40h dark): the slave pens at 23:00 give 70h. The night's `-2 in the
+  dark` needs a race without infravision: `fountain-user`'s Ester is an elf, so make her race 1 in memory
+  (sheet +18h) for the shot.
+
 ### The chance to hit against the swing
 
 - **The chance to hit against the swing** (logs/2026-11-17-hit-chance.md): from `fountain-user`

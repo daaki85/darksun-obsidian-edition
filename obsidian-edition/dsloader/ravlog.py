@@ -1868,9 +1868,9 @@ class RavDiceLog(dicelog.DiceLog):
             super()._float(thing, text, colour, now, priority)
 
     def _kit_tick(self, now: float) -> None:
-        """SL's (KIT_OUTDOORS, the dances and Wild Fighting ended with a fight), DSCLOG2's header bytes
-        for them (+350 to +355, as DSCLOG's: its KITS) made writable while the kits are on."""
-        if self.tsr_hdr is not None and self.game is not None and self.game.rules & game.RULE_KITS:
+        """SL's (KIT_OUTDOORS with the day and the night's bits, the dances and Wild Fighting ended with a
+        fight), DSCLOG2's header bytes for them (+350 to +355, as DSCLOG's: its KITS) made writable."""
+        if self.tsr_hdr is not None and self.game is not None:
             kit_bytes = (self.tsr_hdr + dicelog.TSR_KIT_OUTDOORS, KIT_HEADER_BYTES)
             self.guest.allow([kit_bytes])
         super()._kit_tick(now)

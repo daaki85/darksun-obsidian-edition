@@ -2215,3 +2215,23 @@ wide_damage_begin:
 wide_damage_emit:
         ret
 %endmacro
+
+%macro SHARED_dn_sunlit 0
+dn_sunlit:
+        test byte [cs:kit_outdoors], DN_NIGHT   ; (CF clear)
+        jnz .ret
+        test byte [cs:kit_outdoors], DN_SUN_MAP
+        stc
+        jnz .ret
+        bt word [cs:kit_outdoors], ax
+.ret:   ret
+%endmacro
+
+%macro SHARED_night_hd 0
+night_hd:
+        test byte [cs:kit_outdoors], DN_NIGHT
+        jz .ret
+        inc al
+        mov ah, 1
+.ret:   ret
+%endmacro

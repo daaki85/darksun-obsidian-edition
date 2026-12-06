@@ -1852,8 +1852,14 @@ limits:
   one at a time; by the undead's hit dice and the cleric's level, a d20 turns it
   (it flees for 3d4 rounds), or it is turned or destroyed with no roll, or
   can't be turned at all. A cleric who fails against an undead can't try it
-  again that fight. *Without the mod:* each success destroyed, and a failure
+  again that fight. At night (with Day and night on) undead count a hit die
+  more, so they are harder to turn, and hit 1 better.
+  *Without the mod:* each success destroyed, and a failure
   could be tried again and again.
+- **By day and at night** (with Day and night on): a Cleric (fire) under the
+  open sky by day casts priest spells a level higher; at night under the open
+  sky a shot is 2 worse to hit unless the shooter is a dwarf, elf or half-elf
+  (the races that see in the dark). [Day and night](FEATURES.md#day-and-night).
 - **Resting** heals by the priests' spells left and a night's rest, not to
   full: [Resting](#resting).
 - **Mirror Image**'s images take each hit, and each foe's spell aimed at one

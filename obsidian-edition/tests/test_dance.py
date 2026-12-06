@@ -25,6 +25,9 @@ class FakeGd:
 
         self.guest = Guest()
 
+    def region(self):
+        return 0x2A  # (a roofed map: daynight.header_bits')
+
     def creature(self, member):
         rec = bytearray(game.CREATURE_SIZE)
         if member in (0, 1):
