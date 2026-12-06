@@ -283,6 +283,29 @@ BLURBS = {
     "mushroom": "A cave mushroom that heals the one who eats it.",
     "broken weapon": "A weapon broken beyond use; only its pieces are left.",
     "ingredient": "One of seven ingredients of an alchemist's mixture; they must go in in the right order.",
+    # (from the Encyclopedia Magica pages Daaki gave, 2026-12-06, and plain words for plain things)
+    "rolled scroll": "A rolled sheet kept in a tube of bone, leather or wood; its writing may be a message, a map "
+                     "or a spell.",
+    "book": "A book of lore like any other to the eye; a magic one shows nothing of its power until it is read.",
+    "poison": "A dose of poison: some must be swallowed, some go on a blade, the worst need only touch the skin.",
+    "rock": "A chunk of common stone, bigger than a sling stone.",
+    "mirror": "A mirror of polished metal or glass; a magic one costs a fortune to make and may fail if it is moved.",
+    "glass sphere": "A sphere of clear glass, a lens: looked through, it can make fine or hidden things plain.",
+    "glass powder": "Glass ground to a glittering powder.",
+    "plant": "A cutting of a plant; some plants' pollen or sap puts creatures to sleep, poisons or heals them.",
+    "herb": "A dried herb; one who knows plants knows its use, for healing, cooking or worse.",
+    "goop": "A slimy mass like mould or fungus; an alchemist can make useful things from such stuff.",
+    "flayer ichor": "The thick ichor of a mind flayer.",
+    "cosmic scepter": "A rod about three feet long, carved and tipped, held as a sign of power; its magic answers a "
+                      "command word.",
+    "map": "A map drawn on parchment or hide.",
+    "note": "A note written on a scrap of parchment.",
+    "cloth": "A length of woven cloth.",
+    "bottle": "A stoppered bottle.",
+    "sword shard": "A shard of a broken sword blade.",
+    "cracker": "A dry, hard biscuit that keeps on the road.",
+    "bird": "A small bird.",
+    "bust": "A carved stone bust, a head and shoulders.",
 }
 NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritual Hammer", "spiritual hammer"),
          ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"),
@@ -302,7 +325,7 @@ PACK_WORDS = (("Wand", "wand"), ("Llod's Rod", "rod"), ("Rod", "rod"), ("One-use
 PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": "junk", "Slavepen key": "key",
               "Genie Bottle": "genie bottle", "Bone Crank": "bone crank", "Statue Piece": "statue piece",
               "Wind Potion": "wind potion", "skull": "skull", "Tristram-heart": "crystal heart",
-              "Degula's Tear": "gem", "Dreaming Eye": "gem", "Thieves' Tools": "thieves' tools",
+              "Degula's Tear": "gem", "Dreaming Eye": "gem", "Thieves' Tools": "thieves' tools", "Scroll": "rolled scroll", "Messenger's Scroll": "rolled scroll",
               "Potion": "potion", "Amulet": "amulet"}  # (story things by name, from the walkthrough)
 RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire drake hide", "Feyr Teeth": "feyr teeth",
                   "Voucher": "voucher", "Ore": "ore", "Skull": "giant skull", "Key": "rav key", "Egg": "egg",
@@ -314,6 +337,12 @@ RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire d
                   "Whistle": "whistle", "Crystal rod": "crystal rod", "Cup of life": "cup of life",
                   "Fire ruby": "fire ruby", "Drake claws": "drake claws", "Shard": "mirror shard",
                   "Grappling hook": "grappling hook", "Mushroom": "mushroom", "Broken Weapon": "broken weapon",
+                  "Orb": "orb", "Book": "book", "Poison": "poison", "Rock": "rock", "Mirror": "mirror",
+                  "Glass sphere": "glass sphere", "Glass powder": "glass powder", "Plant": "plant",
+                  "Plant spray": "plant", "Herb": "herb", "Weed": "plant", "Goop": "goop", "Flayer ichor": "flayer ichor",
+                  "Cosmic scepter": "cosmic scepter", "Map": "map", "Note": "note", "Cloth": "cloth",
+                  "Bottle": "bottle", "Sword shard": "sword shard", "Cracker": "cracker", "Bird": "bird",
+                  "Bust": "bust", "Scroll": "rolled scroll",
                   **{name: "ingredient" for name in ("Baya leaf", "Erdlu blood", "Randar", "Hervelian", "Bartini",
                                                      "Garvinalia", "Sethuli oil")}}
 # (the sequel's, from its walkthroughs; its names, which Shattered Lands' never are: "Crystal rod", not "Crystal Rod")
