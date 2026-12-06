@@ -52,10 +52,11 @@ def shop_up(gd: GameData, tsr_hdr: int) -> bool:
     return at != 0 and (now - at) & 0xFFFF <= SHOP_FRESH
 
 
-def box_at(gd: GameData, tsr_hdr: int) -> int:
-    """SELL_BOX's address: DSCLOG's tail, right after SAVE_TEXT."""
-    seg, off = struct.unpack("<H", gd.guest.read(tsr_hdr + TSR_TAIL_SEG, 2))[0], \
-        struct.unpack("<H", gd.guest.read(tsr_hdr + TSR_SAVE_OFF, 2))[0]
+def box_at(gd: GameData, tsr_hdr: int, save_off: int = TSR_SAVE_OFF) -> int:
+    """SELL_BOX's address: the helper's tail, right after SAVE_TEXT (its offset at the header's SAVE_OFF:
+    DSCLOG's +1888, DSCLOG2's +1914)."""
+    seg, = struct.unpack("<H", gd.guest.read(tsr_hdr + TSR_TAIL_SEG, 2))
+    off, = struct.unpack("<H", gd.guest.read(tsr_hdr + save_off, 2))
     return seg * 16 + off + SAVE_TEXT_BYTES
 
 
