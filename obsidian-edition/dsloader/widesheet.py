@@ -65,6 +65,10 @@ def publish(log):
     data = b"DSS1" + b"".join(records) + struct.pack("<8b", *natural)
     if data != _last and _write(path, data):
         _last = data
+    global VULTURE_MEAL
+    if VULTURE_MEAL != getattr(log, "vulture_on", True):
+        VULTURE_MEAL = getattr(log, "vulture_on", True)
+        _kinds.clear()
     items = item_rows(log.game)
     if items is not None and items != _last_items and _write(os.path.join(_session.name, "items"), items):
         _last_items = items
@@ -82,30 +86,38 @@ def _write(path: str, data: bytes) -> bool:
 
 # The item board's extra rows (the board Daaki approved, 2026-12-04): the weapon's kind when its
 # name doesn't say it, the hands each party member needs for it, and the kind's trait as the
-# player guide's Equipment section tells it: a heading, one sentence on the board and the rule's
-# numbers once INFO is pressed. A trait the Options tab has turned off isn't shown.
+# player guide's Equipment section tells it: a heading, the trait's whole effect on the board (when,
+# the numbers, any save; Daaki's ask, 2026-12-06) and its exceptions once INFO is pressed. A trait the Options tab has turned off isn't shown.
 TRAITS = {
-    "gythka": ("PIERCING STRIKE", "The first swing each round can weaken the foe's armour.",
-               "The first swing each round takes -4 to hit. A damaging hit worsens the foe's AC by 1 until "
-               "the fight ends. Wounds stack up to AC 10. Other swings are normal.", game.RULE_WEAPON_TRAITS),
-    "cahulaks": ("TANGLE", "An extra off-hand attack can tangle a foe.",
-                 "A damaging hit can cost a man-sized or smaller foe its next turn. It saves against "
-                 "petrification. The two heads use two-weapon penalties.", game.RULE_WEAPON_TRAITS),
-    "staff sling": ("STINKPOTS", "Throws stinkpots that can nauseate a foe.",
-                    "A stinkpot deals 1D3 damage. A failed poison save gives -2 to hit for 1D3+1 rounds. "
-                    "Undead and poison-immune foes resist nausea.", game.RULE_WEAPON_TRAITS),
-    "polearm": ("REACH", "Reach a foe up to two squares away.",
-                "Keep the other hand free of weapons. Reach extends over creatures, up to two across and "
-                "one along. Walls block it.", 0),
-    "lotulis": ("SECOND FOE", "A specialist can strike a second adjacent foe.",
-                "With two or more swings, the last can hit another foe beside you on the first target's "
-                "side.", 0),
-    "double spear": ("SECOND FOE", "A specialist can strike a second adjacent foe.",
-                     "With two or more swings, the last can hit another adjacent foe on the first target's "
-                     "side. The second head deals 1 less damage.", 0),
-    "trikal": ("TRIP", "Two-square reach. A specialist can trip a foe.",
-               "A damaging specialist hit trips a man-sized or smaller foe for its next turn unless it saves "
-               "against paralysis. Anyone wielding it has polearm reach.", 0),
+    "gythka": ("PIERCING STRIKE", "The first swing each round is at -4 to hit. A hit that wounds makes the foe's AC "
+               "1 worse until the fight ends; each such wound adds 1, down to AC 10.",
+               "The round's other swings are normal. It works on any foe, and foes with a gythka use it too.",
+               game.RULE_WEAPON_TRAITS),
+    "cahulaks": ("TANGLE", "One more attack a round with the off head, at -4 to hit (the main head -2), same "
+                 "damage. A wounding hit tangles a man-sized or smaller foe unless it saves vs petrification: "
+                 "it loses its next turn.",
+                 "Low DEX makes both penalties worse. A ranger or Twin-blade in light armour, or a Justifier in "
+                 "any, takes none. Half-giants, large monsters, anyone Enlarged and bodiless creatures can't be "
+                 "tangled.", game.RULE_WEAPON_TRAITS),
+    "staff sling": ("STINKPOTS", "Throws stinkpots for 1D3 damage to a foe of any size. A foe hit saves against "
+                    "poison or is nauseated: -2 to hit for 1D3+1 rounds.",
+                    "Undead, and anything immune to poison, are never nauseated.", game.RULE_WEAPON_TRAITS),
+    "polearm": ("REACH", "Strikes a foe two squares away as well as one beside you: two straight, or two across "
+                "and one along, not two diagonally.",
+                "Only with no other weapon in hand (a shield, or a bow in the missile slot, is fine). It reaches "
+                "over a creature in between, not through a wall. Foes with polearms have it too.", 0),
+    "lotulis": ("SECOND FOE", "For a lotulis specialist: in a round of two or more swings, the last one strikes "
+                "a second foe beside you, if there is one.",
+                "The second foe must be an ally of the first, standing and next to you; the swing is against its "
+                "own AC.", 0),
+    "double spear": ("SECOND FOE", "For a double spear specialist: in a round of two or more swings, the last "
+                     "one strikes a second foe beside you, if there is one, for 1 less damage.",
+                     "The second foe must be an ally of the first, standing and next to you; the swing is against "
+                     "its own AC. Gladiators only.", 0),
+    "trikal": ("TRIP", "Strikes two squares away like a polearm. For a trikal specialist, a hit that wounds a "
+               "man-sized or smaller foe trips it unless it saves against paralysis: it loses its next turn.",
+               "The reach works for anyone who holds it. Half-giants, large monsters, anyone Enlarged and bodiless "
+               "creatures can't be tripped. Gladiators only.", 0),
 }
 # What each item is, a line under its rows (Daaki's ask, 2026-12-06), in our own words: the Athasian
 # weapons from the Dark Sun weapons guide he gave (https://www.geocities.ws/danach.geo/guide_1.html), the
@@ -151,18 +163,18 @@ BLURBS = {
                         "ends.",
     "rainbow": "A bow of shimmering colour made by the Rainbow spell, gone when the spell ends.",
     # armour and shields
-    "leather": "Hide of carru, erdlu or mekillot, boiled in oil and shaped to the body: the commonest armour of "
-               "the Tyr region.",
+    "leather": "Hide of carru, erdlu or mekillot, boiled in oil and shaped to fit: the commonest armour of the "
+               "Tyr region.",
     "hide": "The thick hide of a mekillot or an inix: stiff to move in, but its protection makes up for it.",
     "ring": "Leather with rings of bone, chitin or horn stitched onto it; rings of metal are rare and dear.",
     "brigandine": "Small plates of bone or chitin riveted between canvas and cloth: stiff, with gaps between the "
                   "plates.",
     "scale": "Leather covered in overlapping scales of erdlu or crodlu hide, or rarely metal, like a scaled "
              "beast's skin.",
-    "chain": "Interlocking metal rings over quilted padding: the commonest metal armour in the markets, heavy "
-             "on the shoulders.",
-    "plate": "Shaped metal plates over chain, held by buckles and straps: whole suits are rare relics, cruel to "
-             "wear in the sun.",
+    "chain": "Interlocking metal rings over quilted padding: the commonest metal armour in the markets, and a "
+             "heavy one.",
+    "plate": "Shaped metal plates over chain, held by buckles and straps: rare relics, cruel to wear in the "
+             "sun.",
     "drake": "The hide of a drake, rare and splendid; the templars of every city-state put its wearer to death.",
     "chitin": "Cured chitin plates bound over a thri-kreen's own shell.",
     "shield": "A frame of bone with hide stretched over it, strapped to the forearm.",
@@ -198,6 +210,21 @@ BLURBS = {
     "lantern": "An oil flame in thick glass under a metal cap, carried by a handle on top; it lights all around.",
     "light coin": "A coin under a Continual Light spell: it shines like day and never burns out, dark only when "
                   "covered.",
+    # pack things by their names (PACK_NAMES); the vulture's by the cooked vulture switch
+    "vulture meal": "The arena's vulture. Cooked at the slave pens' campfire, it makes a meal: carry it to Dinos, "
+                    "the pens' cook.",
+    "vulture": "The arena's vulture, a scrawny carrion bird.",
+    "shovel": "A spade for digging: with it, the party can dig where something lies buried.",
+    "rope": "A coil of strong rope, for climbing down or tying up.",
+    "junk": "Odds and ends of no use to anyone.",
+    "genie bottle": "A stoppered bottle with a genie bound inside; whoever holds it may ask the genie for a wish.",
+    "bone crank": "A crank of carved bone that fits the broken wheels of some doors: use it on one to open the door.",
+    "statue piece": "A piece broken off a statue; someone wants the pieces back and will come looking for them.",
+    "wind potion": "A flask holding a captive wind. Used at the right moment, it frees what dark magic has bound.",
+    "skull": "A bleached skull, old and dry.",
+    "crystal heart": "A crystal heart, given by a lost spirit as a token; it belongs on an altar.",
+    "journal": "A book written by hand: its owner's own notes and records.",
+    "key": "A key to the locks of the slave pens.",
     "bag": "A small sack or pouch of cloth, leather or burlap; a magic one looks just like any other.",
     "crown": "A crown of precious metal and fine stones, made for a ruler's head; few dare wear one openly.",
     "gem": "A cut stone, faceted or polished smooth; its worth lies in its size, colour, clearness and cutting.",
@@ -221,11 +248,16 @@ SL_SCROLL, SL_PSIONIC, SL_WANDS = 96, 99, range(70, 74)  # (Shattered Lands' spe
 # by their spell or power; its wands: itemwatch)
 PACK_WORDS = (("Wand", "wand"), ("Llod's Rod", "rod"), ("Rod", "rod"), ("One-use Scroll", "scroll"),
               ("Bracelet", "psionic"), ("Powerstone", "psionic"), ("Lyre", "lyre"), ("Deck of", "deck"), ("Orb of", "orb"))
+PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": "junk", "Slavepen key": "key",
+              "Genie Bottle": "genie bottle", "Bone Crank": "bone crank", "Statue Piece": "statue piece",
+              "Wind Potion": "wind potion", "skull": "skull", "Tristram-heart": "crystal heart",
+              "Degula's Tear": "gem", "Dreaming Eye": "gem"}  # (story things by name, from the walkthrough)
+VULTURE_MEAL = True  # (the cooked vulture switch, from the dice log: the vulture's blurb says what it is for)
 CLOTHES = ("Pants", "Shirt", "Tunic", "Coat")  # (worn clothing, the sequel's Pants)
 HEAD_WORDS = (("Ioun", "ioun stone"), ("Crown", "crown"), ("Circlet", "circlet"), ("Arrowbane", "circlet"))
 FRUIT = ("Apple", "Banana", "Corn", "Grapes", "Guava", "Lemon", "Lime", "Orange", "Passion Fruit", "Pear",
          "Starfruit", "Fruit")
-ITEM_ROW = "<32s24s4s24s96s224s128s40s"  # name, kind, the hands for each member (1, 2; 0: not a weapon), heading,
+ITEM_ROW = "<32s24s4s24s224s224s128s40s"  # name, kind, the hands for each member (1, 2; 0: not a weapon), heading,
 # sentence, INFO, blurb, the full name (FULL_NAMES; empty when the game's is whole)
 FULL_NAMES = {  # (the names the games cut short to fit their small item box, whole on the wide parchment)
     "Ring/Protection": "Ring of Protection", "Cloak/Protectn": "Cloak of Protection",
@@ -282,7 +314,8 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
         return "plate"
     if typ[9] == HEAD:
         return "helm"
-    plain = name.split(" +")[0] in ("Arm Armor", "Chest Armor", "Leg Armor")  # (SL's leather pieces)
+    # (SL's leather pieces, and leather armour named for its magic: Shimmer Armor)
+    plain = name.split(" +")[0] in ("Arm Armor", "Chest Armor", "Leg Armor") or "Shimmer" in name
     return "leather" if plain and restrict.material(typ) == restrict.LEATHER else ""
 
 
@@ -292,6 +325,11 @@ def _worn_key(typ: bytes, name: str) -> str:
     in the pack, by name; "" for none."""
     from . import restrict
     slot = typ[9]
+    if name in PACK_NAMES:
+        key = PACK_NAMES[name]
+        return "vulture meal" if key == "vulture" and VULTURE_MEAL else key
+    if name.endswith((" Journal", " Book")):  # (Nagi's Journal is marked for the hands)
+        return "journal"
     if slot and name in CLOTHES:
         return "clothing"
     if slot == ARM and not restrict.is_bracers(typ) or slot == CHEST and not restrict.is_robe(typ):
@@ -305,6 +343,7 @@ def _worn_key(typ: bytes, name: str) -> str:
         return next((key for word, key in words if word in name), "")
     if slot == 0 and name in FRUIT:
         return "fruit"
+
     if slot == 0 and name.startswith(("Tome", "Spellbook")):
         return "tome" if name.startswith("Tome") else "spellbook"
     if slot == 0 and name not in ("Metal Rod", "Crystal Rod"):
@@ -322,7 +361,7 @@ def _text(value: str, size: int) -> bytes:
 
 
 def item_rows(gd) -> Optional[bytes]:
-    """DSI3, the names of the party's half-giants who hold a two-handed weapon in one hand (16 bytes
+    """DSI4, the names of the party's half-giants who hold a two-handed weapon in one hand (16 bytes
     for each member, empty for the rest), the number of rows, then a row for each item of the game's item
     table that has a blurb, by its name as the item box shows it (without its plus): a weapon's kind, the
     hands each party member needs (1, 2, or 1 for a half-giant with the Options' rule; 0 for no weapon),
@@ -363,11 +402,13 @@ def item_rows(gd) -> Optional[bytes]:
         trait = TRAITS.get(family)
         if trait and trait[3] and not game.RULES_IN_FORCE & trait[3]:
             trait = None
-        hands = bytes((1 if not both or one_hand[m] else 2) if wielded else 0 for m in range(game.PARTY_SIZE))
+        pair = item_type in game.CAHULAKS_TYPES  # (a blade in each hand: both hands, a half-giant's too)
+        hands = bytes((1 if not both or (one_hand[m] and not pair) else 2) if wielded else 0
+                      for m in range(game.PARTY_SIZE))
         heading, sentence, info = trait[:3] if trait else ("", "", "")
         rows[name] = struct.pack(ITEM_ROW, _text(name, 32), _text(shown[:1].upper() + shown[1:], 24), hands,
-                                 _text(heading, 24), _text(sentence, 96), _text(info, 224),
+                                 _text(heading, 24), _text(sentence, 224), _text(info, 224),
                                  _text(BLURBS.get(blurb, ""), 128), _text(FULL_NAMES.get(name, ""), 40))
     names = b"".join(struct.pack("16s", _text(gd.creature_name(m) if one_hand[m] else "", 16))
                      for m in range(game.PARTY_SIZE))
-    return b"DSI3" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows))
+    return b"DSI4" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows))
