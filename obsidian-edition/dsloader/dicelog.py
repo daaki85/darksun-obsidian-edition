@@ -5068,7 +5068,7 @@ class DiceLog:
     def _fire_sun(self, caster: Optional[int], spell: Optional[int]) -> Optional[str]:
         """A fire priest's spell cast by day under the open sky (DSCLOG's FIRE_SUN): its line."""
         if caster is None or spell is None or not 0 <= caster < game.PARTY_SIZE \
-                or not kits.WIZARD_LAST < spell <= kits.SPELL_LAST:
+                or not kits.priest_spell(spell):
             return None
         sunlit = not self.day_night & daynight.DN_NIGHT \
             and bool(self.day_night & (daynight.DN_SUN_MAP | 1 << caster))

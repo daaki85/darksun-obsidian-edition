@@ -2469,7 +2469,8 @@ member under the sky or on such a map. The low four bits stay each member's open
   cell, the record's HD word's high byte 1 so the dice log says so.
 - A fire priest in the sun: a party member with class 3, 7 or 15 (Cleric, Druid or Ranger (fire): `FIRE_PRIESTS`) in
   any of its three places casts
-  priest spells 1 level higher (duration, damage) when the sun is on it (no `DN_NIGHT`, and its open-sky bit
+  priest spells 1 level higher (duration, damage), the mod's new priest spells too (SL's 202-211, Heal to
+  Restore Youth; Ravager's Whirlwind and Restore Youth, 326-327: `kits.priest_spell`), when the sun is on it (no `DN_NIGHT`, and its open-sky bit
   or `DN_SUN_MAP`, as `stealth.sunlit`). In SL the Loader works it out (`daynight.fire_bits`) into the header's
   `FIRE_SUNS` (+1903, bit N member N), which `SKY_LEVEL` adds to CX (`bt` / `adc`): DSCLOG's room is short
   (Recompiled's `tests/curse_memory.py` wants 2,048 B free at Curse, and every byte of the helper pushes the
