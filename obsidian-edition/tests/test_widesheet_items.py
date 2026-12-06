@@ -24,7 +24,7 @@ class Guest:
 class Data:
     """A GameData's few calls item_rows makes."""
     NAMES = {1: "Kreenfang", 2: "Long Sword", 3: "Ring", 4: "Chain Chest Armor", 5: "Silk Armor",
-             6: "Shillelagh"}
+             6: "Shillelagh", 7: "Pear"}
     TWO_HANDED = {game.GYTHKA_TYPE}
 
     def __init__(self, records, races):
@@ -33,7 +33,8 @@ class Data:
         struct.pack_into("<HH", memory, DS * 16 + game.ITEM_TYPES_PTR, TYPES & 0xF, TYPES >> 4)
         for item_type, material in ((CHAIN_TYPE, 4), (SILK_TYPE, 5)):
             at = TYPES + item_type * game.ITEM_TYPE_SIZE
-            memory[at + 0x0F], memory[at + 8], memory[at + 9] = 0x80, material, game.EQUIP_SLOTS.index("chest")
+            memory[at + 0x0F], memory[at + 8], memory[at + 9] = 0x80, material, widesheet.CHEST
+        memory[TYPES + game.RING_TYPE * game.ITEM_TYPE_SIZE + 9] = widesheet.FINGER
         for n, (item_type, name) in enumerate(records):
             at = ITEMS + n * game.ITEM_SIZE
             struct.pack_into("<H", memory, at + game.ITEM_TYPE, item_type)
@@ -85,15 +86,18 @@ class ItemRows(unittest.TestCase):
         widesheet._kinds.clear()
         self.sword = specialize._TYPES["long sword"][1]
         self.data = Data([(game.GYTHKA_TYPE, 1), (self.sword, 2), (game.RING_TYPE, 3), (CHAIN_TYPE, 4),
-                          (SILK_TYPE, 5), (28, 6)],
+                          (SILK_TYPE, 5), (28, 6), (60, 7)],
                          [game.RACE_HALF_GIANT, 1, 1, 8])
 
     def test_kinds_hands_and_traits(self):
         with mock.patch.object(game, "RULES_IN_FORCE", game.RULE_HALF_GIANT | game.RULE_WEAPON_TRAITS):
             names, out = rows(widesheet.item_rows(self.data))
         self.assertEqual(names, ["Gerakis", "", "", ""])  # (a half-giant holds a gythka in one hand)
-        # (a ring has no blurb, nor a named armour whose name says nothing of its kind)
-        self.assertEqual(set(out), {"Kreenfang", "Long Sword", "Chain Chest Armor", "Shillelagh"})
+        # (no blurb for a named armour whose name says nothing of its kind)
+        self.assertEqual(set(out), {"Kreenfang", "Long Sword", "Ring", "Chain Chest Armor", "Shillelagh", "Pear"})
+        self.assertEqual(out["Ring"][:2], ("", [0, 0, 0, 0]))
+        self.assertIn("finger", blurb_of(self.data, "Ring"))  # (by where it is worn)
+        self.assertIn("fruit", blurb_of(self.data, "Pear"))  # (a potion, by its name)
         self.assertEqual(out["Chain Chest Armor"][:3], ("", [0, 0, 0, 0], ""))  # (no weapon rows)
         self.assertIn("rings", blurb_of(self.data, "Chain Chest Armor"))
         self.assertEqual(out["Shillelagh"][:2], ("", [1, 1, 1, 1]))  # (a spell's club: no kind row, held)

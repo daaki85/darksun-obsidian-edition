@@ -168,13 +168,40 @@ BLURBS = {
     "shield": "A frame of bone with hide stretched over it, strapped to the forearm.",
     "metal shield": "A shield of metal, a rare thing on Athas, strapped to the forearm and gripped in the hand.",
     "helm": "A helm of hardened hide, bone or chitin; some warriors wear a hollowed-out thri-kreen skull.",
+    # other worn things, by where they are worn (and the head's and neck's by name); fruit and gems by name
+    "bracers": "Wrist guards whose magic shields a wearer with no armour as well as armour and a shield would.",
+    "robe": "A loose robe to the ankles, wide-sleeved and belted; its magic guards one who goes without armour.",
+    "girdle": "A broad belt of leather or metal links, buckled at the waist over clothes or armour.",
+    "boots": "Footwear of hide or soft leather; magic boots shrink or stretch to fit any foot, a halfling's or a half-giant's.",
+    "gloves": "Gloves of thick leather, sewn tight to the hand for a firm grip on a weapon.",
+    "cloak": "A loose, sleeveless cloak, often hooded and pinned at the throat against wind and sand; armour fits "
+             "beneath it.",
+    "finger ring": "A ring for the finger. Most magic rings look alike: only wearing one shows what it does.",
+    "necklace": "A chain of metal worn at the neck, often set with stones; on Athas any metal makes it precious.",
+    "amulet": "A charm hung on a chain at the neck, or pinned to a shirt or cloak; the magic is in the charm, not "
+              "the chain.",
+    "circlet": "A band worn about the brow: no armour, so it leaves no room for a helm.",
+    "crown": "A crown of precious metal and fine stones, made for a ruler's head; few dare wear one openly.",
+    "gem": "A cut stone, faceted or polished smooth; its worth lies in its size, colour, clearness and cutting.",
+    "tome": "A magic book that looks like any other work of lore; once studied it is gone, and its reader is "
+            "changed.",
+    "spellbook": "A book of spells in a wizard's hand; another wizard can learn a spell from it.",
+    "fruit": "On Athas a potion lives in a fruit's juice, ripe for a century; the whole fruit must be eaten to "
+             "work.",
 }
 NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritual Hammer", "spiritual hammer"),
          ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"))
 ARMOUR_WORDS = (("Chitin", "chitin"), ("Drake", "drake"), ("Brgnd", "brigandine"), ("Brigandine", "brigandine"),
                 ("Chain", "chain"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
                 ("hide", "hide"), ("Leather", "leather"), ("Helm", "helm"), ("Shield", "shield"))
-HEAD = game.EQUIP_SLOTS.index("head")
+CHEST, WAIST, ARM, FOOT, HAND, HEAD, NECK, CLOAK, FINGER = range(1, 10)  # (the type's +9: where it is worn)
+WORN = {CHEST: "robe", WAIST: "girdle", ARM: "bracers", FOOT: "boots", HAND: "gloves", CLOAK: "cloak",
+        FINGER: "finger ring"}
+NECK_WORDS = (("Amulet", "amulet"), ("Scarab", "amulet"), ("Talisman", "amulet"), ("Pendant", "amulet"),
+              ("Ruby", "gem"))
+HEAD_WORDS = (("Crown", "crown"), ("Circlet", "circlet"), ("Arrowbane", "circlet"))
+FRUIT = ("Apple", "Banana", "Corn", "Grapes", "Guava", "Lemon", "Lime", "Orange", "Passion Fruit", "Pear",
+         "Starfruit", "Fruit")
 ITEM_ROW = "<32s24s4s24s96s224s128s"  # name, kind, the hands for each member (1, 2; 0: not a weapon), heading, sentence, INFO, blurb
 _last_items: Optional[bytes] = None
 _kinds: Dict[Tuple[int, int], Tuple[str, str, bool, str]] = {}
@@ -198,7 +225,7 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
     if restrict.is_shield(typ):
         return "metal shield" if restrict.material(typ) == restrict.METAL else "shield"
     if not restrict.is_armour(typ):
-        return ""
+        return _worn_key(typ, name)
     for word, key in ARMOUR_WORDS:
         if word in name:
             return key
@@ -208,6 +235,27 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
         return "helm"
     plain = name.split(" +")[0] in ("Arm Armor", "Chest Armor", "Leg Armor")  # (SL's leather pieces)
     return "leather" if plain and restrict.material(typ) == restrict.LEATHER else ""
+
+
+def _worn_key(typ: bytes, name: str) -> str:
+    """BLURBS' key for a thing that is neither weapon nor armour: by where it is worn (bracers and robes by
+    restrict's tests), a head's or neck's by its name; fruit and gems in the pack by name; "" for none."""
+    from . import restrict
+    slot = typ[9]
+    if slot == ARM and not restrict.is_bracers(typ) or slot == CHEST and not restrict.is_robe(typ):
+        return ""
+    if slot == WAIST and not ("Belt" in name or "Girdle" in name):  # (the sequel's Pants)
+        return ""
+    if slot in WORN:
+        return WORN[slot]
+    words = {HEAD: HEAD_WORDS, NECK: NECK_WORDS + (("", "necklace"),)}.get(slot)
+    if words is not None:
+        return next((key for word, key in words if word in name), "")
+    if slot == 0 and name in FRUIT:
+        return "fruit"
+    if slot == 0 and name.startswith(("Tome", "Spellbook")):
+        return "tome" if name.startswith("Tome") else "spellbook"
+    return "gem" if slot == 0 and (name == "Gem" or name.endswith(" Gem")) else ""
 
 
 def _text(value: str, size: int) -> bytes:
