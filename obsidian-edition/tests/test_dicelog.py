@@ -209,6 +209,21 @@ class AttackTests(unittest.TestCase):
             "    THAC0 16, +1 Blessed, +6 STR, +1 weapon = 8"])
         self.assertEqual(log.last_ac, {STALKER: 4})  # the target's AC, for the viewer
 
+    def test_night_to_hit(self):
+        """At night (the Loader's KIT_OUTDOORS bits, DSCLOG's NIGHT_HIT) a human's shot in the dark is 2 worse and
+        an undead 1 better, named in the breakdown; by day nothing."""
+        from dsloader import daynight
+        log = make_game()
+        m = log.guest.mem
+        m[SHEETS + game.SHEET_RACE] = 1  # (Dag a human)
+        shot = lambda thac0: log.describe(self.attack(18, thac0, 4, 5, 9, after_f1=10, hit_bonus=0, mode=4))[1]
+        self.assertNotIn("dark", shot(10))
+        log.day_night = daynight.DN_NIGHT | daynight.DN_DARK
+        self.assertIn(", -2 in the dark", shot(12))
+        self.assertNotIn("dark", log.describe(self.attack(18, 10, 4, 5, 9, after_f1=10, hit_bonus=0))[1])
+        m[SHEETS + game.SHEET_RACE] = game.UNDEAD
+        self.assertIn(", +1 undead at night", shot(9))
+
     def test_material_penalty_rear_attack_and_miss(self):
         log = make_game()
         # base 16 - 2 (rear) - 6 (STR) = 8; wooden -3 -> 11
@@ -1004,6 +1019,9 @@ class SaveTests(unittest.TestCase):
                          ["Jellybelly turns Mountain Stalker: destroyed, one of the D*'s more of its kind (4 left)"])
         self.assertEqual(turn(0, dicelog.TURN_D, 3, 2, dicelog.TURN_DESTROYED, 0, 0),
                          [f"Jellybelly turns Mountain Stalker: destroyed automatically (D) {about}"])
+        self.assertEqual(turn(5, 13, 3, 0x103, dicelog.TURN_NOT, 0, 0),  # (at night: DSCLOG's NIGHT_HD)
+                         ["Jellybelly turns Mountain Stalker: d20 = 5, needs 13+ (priest level 3 vs 3 HD, 1 more at "
+                          "night, AD&D's table) -> not turned: can't try again on it this fight"])
         struct.pack_into("<h", m, stalker, 13 - 1000)
         self.assertEqual(log.hp_changes(2.5), ["  Mountain Stalker is destroyed by Turn Undead"])
 

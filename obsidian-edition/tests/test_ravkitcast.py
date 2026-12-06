@@ -16,7 +16,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import game, kitpages, kits, ravager, ravlog, ravspells  # noqa: E402
+from dsloader import daynight, game, kitpages, kits, ravager, ravlog, ravspells  # noqa: E402
 from test_ravkits import ASM, characters, wotr_sheet  # noqa: E402
 from test_ravsphere import sphere_bytes  # noqa: E402
 
@@ -110,6 +110,8 @@ class KitCastTests(unittest.TestCase):
         party member whose classes cast the spell; the own party's thri-kreen psionicist a Wasteland Seer."""
         if level <= 0 or combatant > 3:
             return level
+        if outdoors and 0x73 <= spell < 0xEB and daynight.FIRE_CLERIC in sheet[0x1B:0x1E]:
+            level += 1  # (a fire cleric in the sun: FIRE_SUN, first)
         kids = kitpages.kit_ids(sheet)
         if kits.own_features(sheet) == kits.OWN_FEATURES[kits.THRI_KREEN]:
             kids = kids + [kits.WASTE_SEER]
@@ -135,7 +137,7 @@ class KitCastTests(unittest.TestCase):
             combatant = n % 4  # (not a party member: test_cast_level_loop_and_rule)
             self.put(combatant, sheet)
             for outdoors in (False, True):
-                self.mu.mem_write(TSR * 16 + self.sym["hdr"] + KIT_OUTDOORS, bytes((0x3F if outdoors else 0,)))
+                self.mu.mem_write(TSR * 16 + self.sym["hdr"] + KIT_OUTDOORS, bytes((0x0F if outdoors else 0,)))
                 for spell in SPELLS:
                     for level in (0, 1, 2, 7):
                         want = self.want_level(sheet, combatant, spell, level, outdoors)
@@ -151,6 +153,32 @@ class KitCastTests(unittest.TestCase):
                             if byte == 0x40:
                                 changed.add("own")
         self.assertEqual(changed, {kits.ARCANIST, kits.SPIRIT_CALLER, kits.WASTE_SEER, "own"})
+
+    def test_fire_sun(self):
+        """FIRE_SUN (KIT_CAST_LEVEL, DAY AND NIGHT, whatever the kits rule): a party member with a Cleric (fire)
+        class casts its priest spells 1 level higher by day (no DN_NIGHT) under the open sky (its KIT_OUTDOORS
+        bit, or DN_SUN_MAP); at night, under a roof, a wizard spell, another class or no party member as it was
+        (daynight.fire_sun)."""
+        hdr = TSR * 16 + self.sym["hdr"] + KIT_OUTDOORS
+        self.rules(0)
+        try:
+            for classes in ((3,), (9, 3), (1,), (11,)):
+                sheet = wotr_sheet(classes, (5,) * len(classes), 1, 0)
+                self.put(1, sheet)
+                self.put(4, sheet)
+                for bits in (0, 2, 1, daynight.DN_SUN_MAP, 2 | daynight.DN_NIGHT,
+                             daynight.DN_SUN_MAP | daynight.DN_NIGHT | daynight.DN_DARK):
+                    self.mu.mem_write(hdr, bytes((bits,)))
+                    sunlit = not bits & daynight.DN_NIGHT and bool(bits & (2 | daynight.DN_SUN_MAP))
+                    fire = daynight.fire_sun(bytes(game.SHEET_CLASSES) + bytes(classes) + bytes(3), sunlit)
+                    for spell in (27, 0x73, 0xD2):
+                        with self.subTest(classes=classes, bits=bits, spell=spell):
+                            got = self.cast_level(1, spell, 5)
+                            self.assertEqual(got["edi"], 5 + (fire and spell >= 0x73))
+                            self.assertEqual((got["eax"], got["ebx"], got["es"]), (0x1111, 0x2222, 0x1234))
+                            self.assertEqual(self.cast_level(4, spell, 5)["edi"], 5)  # (not a party member)
+        finally:
+            self.mu.mem_write(hdr, bytes(1))
 
     def test_cast_level_loop_and_rule(self):
         """Before the loop's third place DI stays (only [BP-1] stepped); with the kits' rule off nothing."""

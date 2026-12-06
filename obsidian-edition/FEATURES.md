@@ -1147,6 +1147,24 @@ while held with **Day and night** on. The lantern and coin last indefinitely.
 
 The lantern square below the waist stays visible with **Day and night** off. Changing the switch leaves equipped items in place. In older saves a lantern worn on the girdle still gives light when lighting is on.
 
+The hour changes some rules too (with **Day and night** on, both games, whatever the other rules):
+
+- **Undead are stronger at night**: 1 better to hit, and 1 hit die more against Turn Undead.
+- **Shots in the dark**: at night under the open sky, a human's or thri-kreen's missile is 2 worse to hit.
+  Dwarves, elves, half-elves, halflings, muls and half-giants see in the dark (infravision) and shoot as by day.
+- **Fire clerics draw on the sun**: by day under the open sky (or in the roofless slave pens), a Cleric (fire)
+  casts priest spells a level higher, for their duration and damage.
+- **Hiding**: a thief's hiding is halved only by day under the sky; a lit light halves it at night, and drowsy
+  people at night are easier to rob and to slip past ([hiding in shadows](#hiding-in-shadows-to-backstab)).
+
+With **Day and night** off every hour is day: no night rules, and a fire cleric under the sky always casts a level higher.
+
+```
+Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 13+ (40%), hits AC 1, target AC 3 -> miss
+    THAC0 14, +1 DEX, -2 in the dark = 15
+Seneca turns Zombie: d20 = 9, needs 13+ (priest level 3 vs 3 HD, 1 more at night, AD&D's table) -> not turned: can't try again on it this fight
+```
+
 A completed rest at the fire refills every surviving torch the party carries, including pack torches. An encounter that interrupts rest leaves their fuel where it was.
 
 Burning wall torches, candles, braziers, glowing coals and fire elementals light their surroundings. An empty bracket or a cold fire ring stays dark. Individual guards, miners and other local people carry drawn torches or lanterns indoors and at night. A hostile bearer the party defeats can leave a usable light in the loot. A guard’s torch follows the guard and has an hour of fuel when recovered. [NPC locations and loot](https://github.com/daaki85/darksun-obsidian-edition/blob/codex/world-light-trial/reports/light-sources/npcs/README.md)

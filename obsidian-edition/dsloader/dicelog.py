@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, aoo, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -720,6 +720,7 @@ class DiceLog:
         self._blast = psiblast.BlastWatch()  # (Psionic Blast's imagined wounds, given back as a fight ends)
         self._arrows = spellarrows.SpellArrows()  # (the Spellarchers' spell arrows, made)
         self._kit_check = 0.0  # (when KIT_OUTDOORS was last brought up to date)
+        self.day_night = 0  # (its bits as last written: daynight.header_bits', for the dice log's lines)
         self._out_of_fight: Optional[float] = None  # (since when the game's fight flag is down)
         self._fight_seen = False  # (the flag seen up since the dances and Wild Fighting were rolled)
         self._kits_due = False  # (a fight is over: the next round rolls the dances and Wild Fighting)
@@ -1558,15 +1559,18 @@ class DiceLog:
 
     def _kit_tick(self, now: float) -> None:
         """Once a second: DSCLOG's KIT_OUTDOORS, the party members under the open sky (a Military
-        Scout's skills, a Spirit Caller's casting), and the dances ended with the fight."""
+        Scout's skills, a Spirit Caller's casting, a fire cleric's) and the day and the night's bits
+        (daynight.header_bits), whatever the rules; with the kits, the dances ended with the fight."""
         if self.game is None or self.tsr_hdr is None or now < self._kit_check:
             return
         self._kit_check = now + 1.0
         try:
+            bits = sum(1 << m for m in range(game.PARTY_SIZE) if self.game.outdoors(m))
+            bits |= daynight.header_bits(self.game, bits)
+            self.day_night = bits
+            self.guest.write(self.tsr_hdr + TSR_KIT_OUTDOORS, bytes((bits,)))
             if not self.game.rules & game.RULE_KITS:
                 return
-            bits = sum(1 << m for m in range(game.PARTY_SIZE) if self.game.outdoors(m))
-            self.guest.write(self.tsr_hdr + TSR_KIT_OUTDOORS, bytes((bits,)))
             if self.game.in_combat():
                 self._out_of_fight, self._fight_seen = None, True
             else:
@@ -3338,6 +3342,9 @@ class DiceLog:
             name = "Turn Undead" if e.raw == TURN_UNDEAD_SPELL else self.game.spell_name(e.raw)
             self._float(e.arg(6), name, labels.SPELL_INK, now)
             self._tally.cast(self._name(e.arg(6)), name)  # (its damage the caster's: Magic Missile's)
+            sun = self._fire_sun(e.arg(6), e.raw)
+            if sun:
+                return [sun]
             if e.raw == game.RESTORE_YOUTH_SPELL:  # (its years: aging.restore)
                 caster, target = self.game.combatant_creature(e.arg(6)), self.game.combatant_creature(e.arg(8))
                 if caster is not None and target is not None:
@@ -3700,6 +3707,10 @@ class DiceLog:
             kit_parts.append(("fine", game.FINE_TO_HIT))
         if weapon and self._elf_weapon(attacker, item, item_type):  # (an elf's +1: DSCLOG's ELF_HIT, with the kits')
             kit_parts.append(("elf", 1))
+        night = daynight.night_to_hit(g.sheet(attacker), mode is not None and mode > 1, self.day_night) \
+            if attacker is not None else None
+        if night:  # (DSCLOG's NIGHT_HIT, after the elf's)
+            kit_parts.append(night)
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,
                                           (specialize.SKILL_NAMES.get(skill, ""), specialize.to_hit(skill)),
                                           kit_parts)
@@ -4980,7 +4991,8 @@ class DiceLog:
         caster_c, creature = e.arg(0x16), e.arg(0x18)
         who = self._turn_name(caster, caster_c)
         what = self._turn_name(target, creature)
-        about = f"(priest level {level} vs {hd} HD, AD&D's table)"
+        night = f", {daynight.NIGHT_HD} more at night" if hd >> 8 else ""  # (DSCLOG's NIGHT_HD)
+        about = f"(priest level {level} vs {hd & 0xFF} HD{night}, AD&D's table)"
         if outcome in (TURN_DESTROYED, TURN_DSTARRED, TURN_MORE_ONE):
             if creature is None or not 0 <= creature < 512:
                 creature = self.game.combatant_creature(target)
@@ -5005,6 +5017,17 @@ class DiceLog:
             return [f"{who} turns {what}: d20 = {e.raw}, needs {cell}+ {about} -> {flees}"]
         return [f"{who} turns {what}: d20 = {e.raw}, needs {cell}+ {about} -> not turned: can't try "
                 f"again on it this fight"]
+
+    def _fire_sun(self, caster: Optional[int], spell: Optional[int]) -> Optional[str]:
+        """A fire cleric's priest spell cast by day under the open sky (DSCLOG's FIRE_SUN): its line."""
+        if caster is None or spell is None or not 0 <= caster < game.PARTY_SIZE \
+                or not kits.WIZARD_LAST < spell <= kits.SPELL_LAST:
+            return None
+        sunlit = not self.day_night & daynight.DN_NIGHT \
+            and bool(self.day_night & (daynight.DN_SUN_MAP | 1 << caster))
+        if not daynight.fire_sun(self.game.sheet(caster), sunlit):
+            return None
+        return f"    {self._name(caster)} casts in the sun: a fire cleric's spell 1 level higher"
 
     def _turn_name(self, combatant: int, creature: Optional[int]) -> str:
         """A combatant's name by the creature recorded with it, if any (else by its number)."""

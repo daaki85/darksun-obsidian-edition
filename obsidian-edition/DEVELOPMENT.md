@@ -503,6 +503,7 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 
 | Module | What it does | Section |
 |---|---|---|
+| `daynight.py` | the day and the night's rules: undead at night, shots in the dark, fire clerics in the sun | [RULES: day and night rules](DEVELOPMENT-RULES.md#day-and-night-rules) |
 | `dataitems.py` | the new items written into the game's objects (SEGOBJEX) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `npcitems.py` | the Loader's items on people in the slave pens | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |

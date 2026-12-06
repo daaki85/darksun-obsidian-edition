@@ -1,0 +1,98 @@
+"""The day and the night's rules (daynight.py, Daaki's picks 2, 4 and 5 of 2026-12-06), the Loader's side: the
+bits it writes in KIT_OUTDOORS for the helpers, whatever the rules, and the dice log's fire cleric line. The
+helpers' own NIGHT_HIT, FIRE_SUN and NIGHT_HD run in an emulated CPU in test_dsclog (Shattered Lands),
+test_ravpoison and test_ravkitcast (the sequel)."""
+
+import os
+import struct
+import sys
+import unittest
+from unittest import mock
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from dsloader import daynight, dicelog, game, stealth  # noqa: E402
+from test_dicelog import DS, SHEETS, make_game, set_clock  # noqa: E402
+
+KIND_CAST = dicelog.KIND_CAST
+
+
+class DayNightTests(unittest.TestCase):
+    def setUp(self):
+        self.log = make_game()
+        self.gd = self.log.game
+        self.m = self.log.guest.mem
+        self.region(0x2A)
+
+    def region(self, number):
+        struct.pack_into("<H", self.m, DS * 16 + 0x117C, number)
+
+    def at_hour(self, hour):
+        set_clock(self.log, ((hour - 8) % 24) * 3600)
+
+    def test_header_bits(self):
+        """DN_NIGHT from 18:00 to 06:00 with the Day and night switch on; DN_DARK with it while a member is
+        under the open sky or the map is open to the sun (DN_SUN_MAP: stealth.SUN_ONLY, the slave pens)."""
+        for hour, outdoor, region, want in (
+                (12, 0, 0x2A, 0), (12, 1, 0x2A, 0), (12, 0, 0x29, daynight.DN_SUN_MAP),
+                (22, 0, 0x2A, daynight.DN_NIGHT), (22, 4, 0x2A, daynight.DN_NIGHT | daynight.DN_DARK),
+                (5, 0, 0x29, daynight.DN_SUN_MAP | daynight.DN_NIGHT | daynight.DN_DARK),
+                (6, 1, 0x2A, 0), (18, 1, 0x2A, daynight.DN_NIGHT | daynight.DN_DARK)):
+            with self.subTest(hour=hour, outdoor=outdoor, region=region):
+                self.at_hour(hour)
+                self.region(region)
+                self.assertEqual(daynight.header_bits(self.gd, outdoor), want)
+        with mock.patch.object(stealth, "CLOCK", False):  # (the switch off: every hour is day)
+            self.at_hour(22)
+            self.assertEqual(daynight.header_bits(self.gd, 1), 0)
+
+    def test_written_whatever_the_rules(self):
+        """The Loader writes KIT_OUTDOORS once a second with the kits off too (a fire cleric's level, the
+        night's to hit and turning need it), keeping what it wrote for the dice log."""
+        log = self.log
+        log.tsr_hdr = 0x8000
+        log._kit_check = 0.0
+        self.gd.rules = 0
+        self.at_hour(23)
+        with mock.patch.object(type(self.gd), "outdoors", lambda gd, m: m == 1):
+            dicelog.DiceLog._kit_tick(log, 5.0)
+        want = 2 | daynight.DN_NIGHT | daynight.DN_DARK
+        self.assertEqual(self.m[0x8000 + dicelog.TSR_KIT_OUTDOORS], want)
+        self.assertEqual(log.day_night, want)
+
+    def test_fire_cleric_line(self):
+        """A party member with a Cleric (fire) class casting a priest spell with the sun on it: the dice log says
+        it is cast a level higher (DSCLOG's FIRE_SUN); at night, under a roof, a wizard spell or another class
+        nothing."""
+        log = self.log
+        name = log._name(0)
+        self.m[SHEETS + game.SHEET_CLASSES] = daynight.FIRE_CLERIC
+        line = f"    {name} casts in the sun: a fire cleric's spell 1 level higher"
+        for bits, spell, want in ((1, 100, [line]), (daynight.DN_SUN_MAP, 100, [line]), (0, 100, []),
+                                  (1 | daynight.DN_NIGHT, 100, []), (1, 30, [])):
+            with self.subTest(bits=bits, spell=spell):
+                log.day_night = bits
+                self.assertEqual([x for x in self.describe_cast(spell) if "sun" in x], want)
+        self.m[SHEETS + game.SHEET_CLASSES] = 1  # (an air cleric)
+        log.day_night = 1
+        self.assertEqual([x for x in self.describe_cast(100) if "sun" in x], [])
+
+    def describe_cast(self, spell):
+        from test_dicelog import entry, words
+        return self.log.describe(entry(spell, frame=words(0, 0, 0, 0), kind=KIND_CAST))
+
+    def test_night_to_hit(self):
+        """daynight.night_to_hit: an undead 1 better at night, a human's or thri-kreen's shot 2 worse in the dark;
+        a demihuman's, a mul's, a half-giant's shot as it was (infravision), and melee in the dark too."""
+        night, dark = daynight.DN_NIGHT, daynight.DN_NIGHT | daynight.DN_DARK
+        sheet = lambda race: bytes(game.SHEET_RACE) + bytes((race,))
+        self.assertEqual(daynight.night_to_hit(sheet(game.UNDEAD), False, night), ("undead at night", 1))
+        self.assertIsNone(daynight.night_to_hit(sheet(game.UNDEAD), False, daynight.DN_DARK))  # (no DN_NIGHT)
+        self.assertEqual([r for r in range(1, 9) if daynight.night_to_hit(sheet(r), True, dark)], [1, 8])
+        self.assertEqual([r for r in range(1, 9) if daynight.night_to_hit(sheet(r), True, night)], [])
+        self.assertEqual([r for r in range(1, 9) if daynight.night_to_hit(sheet(r), False, dark)], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

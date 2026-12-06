@@ -1796,6 +1796,27 @@ class SpecializeTests(unittest.TestCase):
         finally:
             self.mu.mem_write(SS * 16 + BP + 0x12, struct.pack("<H", 0x270F))
 
+    def test_night_hit(self):
+        """NIGHT_HIT (PROBE_ATTACKS, DAY AND NIGHT): with KIT_OUTDOORS' DN_NIGHT an undead 1 better to hit, in
+        melee or a shot; with DN_DARK too a human's or thri-kreen's shot 2 worse, its melee and every other race's
+        shot as it was; by day nothing (daynight.night_to_hit)."""
+        from dsloader import daynight
+        hdr = TSR * 16 + load_image().find(HDR_SIG)
+        try:
+            for bits in (0, daynight.DN_NIGHT, daynight.DN_NIGHT | daynight.DN_DARK, daynight.DN_SUN_MAP | 0x0F):
+                self.mu.mem_write(hdr + 350, bytes((bits,)))
+                for race in (0, 1, 2, 4, 5, 6, 7, 8, 9):  # (not an elf: ELF_HIT's +1 with a long sword)
+                    sheet = bytes(game.SHEET_RACE) + bytes((race,))
+                    for missile, typ in ((False, self.LONG_SWORD), (True, self.BOW)):
+                        with self.subTest(bits=bits, race=race, missile=missile):
+                            night = daynight.night_to_hit(sheet, missile, bits)
+                            want = 15 - (night[1] if night else 0)
+                            self.assertEqual(self.attack(2 if missile else 3, typ, missile=missile, race=race)[1], want)
+            self.assertEqual(daynight.night_to_hit(bytes(game.SHEET_RACE) + bytes((1,)), True,
+                                                   daynight.DN_NIGHT | daynight.DN_DARK), ("in the dark", -2))
+        finally:
+            self.mu.mem_write(hdr + 350, bytes(1))
+
     def test_kit_shot(self):
         """PROBE_ATTACKS marks a party member's shot or throw in the header's +360 (KIT_SHOT: bit N
         for member N, set for a missile, cleared for melee) for PROBE_POISON; a monster's nothing."""
@@ -4417,6 +4438,16 @@ class NewSpellTests(RuleTests):
         self.assertEqual(turn(2, 3, (die(9, 20),), target=300)[0], fail)
         self.assertEqual(turn(2, 3, (), target=300)[1][6], 5)
         self.assertEqual(turn(2, 3, (die(10, 20), 0, 0, 0), target=44)[1][6], 1)  # (not 300's)
+        # at night (KIT_OUTDOORS' DN_NIGHT: NIGHT_HD) the undead counts 1 HD more, 13 needed, the HD's high byte
+        # saying so
+        from dsloader import daynight
+        hdr = TSR * 16 + hdr_off
+        try:
+            mu.mem_write(hdr + 350, bytes((daynight.DN_NIGHT,)))
+            way, rec, _ = turn(2, 3, (die(12, 20),), target=45)
+            self.assertEqual((way, rec[3], rec[5]), (fail, cell(3, 3), 0x103))
+        finally:
+            mu.mem_write(hdr + 350, bytes(1))
         self.assertEqual(turn(2, 3, (die(9, 20),), target=519)[0], fail)
         self.assertEqual(turn(2, 3, (die(10, 20), 0, 0, 0), target=519, caster=3)[1][6], 1)  # (another priest)
         self.assertEqual(turn(2, 3, (), target=519)[1][6], 5)
@@ -7858,6 +7889,35 @@ class KitTests(unittest.TestCase):
             self.assertEqual([kits.sky_level(kits.SPIRIT_CALLER, 69, n, o) for n, o in ((5, True), (5, False), (1, False))],
                              [7, 4, 1])
             self.assertEqual(kits.sky_level(kits.WASTE_SEER, 30, 5, True), 5)  # (a wizard spell)
+        finally:
+            self.mu.mem_write(hdr + 350, bytes(1))
+
+    def test_fire_sun(self):
+        """PROBE_SPELL_LEVEL's FIRE_SUN (DAY AND NIGHT): a party member with a Cleric (fire) class (any of the
+        three) casts its priest spells 1 level higher with the sun on it: day (no DN_NIGHT), and its KIT_OUTDOORS
+        bit or DN_SUN_MAP; at night, under a roof, a wizard spell, another class or no party member as it was,
+        whatever the rules (daynight.fire_sun)."""
+        from dsloader import daynight
+        from dsloader.gamepatch import VEC_SPELL_LEVEL
+        hdr = TSR * 16 + self.image.find(HDR_SIG)
+        self.rules(0)
+        try:
+            for cls, second in ((3, 0), (9, 3), (1, 0), (4, 0)):
+                self.creature(cls, 0, index=2, second=second, race=1, level=5)
+                sheet = bytes(0x21) + bytes((cls, second, 0))
+                for bits in (0, 4, 1, daynight.DN_SUN_MAP, 4 | daynight.DN_NIGHT,
+                             daynight.DN_SUN_MAP | daynight.DN_NIGHT | daynight.DN_DARK):
+                    self.mu.mem_write(hdr + 350, bytes((bits,)))
+                    sunlit = not bits & daynight.DN_NIGHT and bool(bits & (4 | daynight.DN_SUN_MAP))
+                    for spell in (30, 100):
+                        with self.subTest(cls=cls, second=second, bits=bits, spell=spell):
+                            self.mu.mem_write(SS * 16 + BP + 6, struct.pack("<HH", 7, spell))
+                            self.run_vector(VEC_SPELL_LEVEL, 2, eax=0x1111, ebx=0x2222, ecx=0x3333, edi=5)
+                            want = 5 + (spell > 68 and daynight.fire_sun(sheet, sunlit))
+                            self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), want)
+                            self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_BX, r.UC_X86_REG_CX)],
+                                             [0x2222, 0x3333])
+            self.assertTrue(daynight.fire_sun(bytes(0x21) + bytes((3, 0, 0)), True))
         finally:
             self.mu.mem_write(hdr + 350, bytes(1))
 

@@ -139,6 +139,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 - Wear a hooded lantern below the waist and keep your belt. Each party member can carry a light. The Eternal Light Coin shines farthest, followed by the lantern and then the torch.
 - Watch flames, fire elementals and local light bearers illuminate the map. A defeated enemy can leave a light to take.
 - A completed rest refills the torches still in your hands and packs.
+- Undead are stronger at night: 1 better to hit and harder to turn. A human's or thri-kreen's shot is 2 worse in the dark. A fire cleric under the sun casts a level higher ([day and night](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#day-and-night)).
 
 - **[New]** **Kalzith**, a defiler slave who scribes spell scrolls by night, with a face of his own ([Kalzith](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#kalzith)).
 - **[New]** More of **Semyon**'s story, and Thornwall on the slave pens' weapon rack once he has told it ([Semyon](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#semyon)).
