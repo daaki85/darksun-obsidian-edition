@@ -1248,6 +1248,9 @@ def holds_game() -> bool:
 
 # Windows' codes for a program that crashes (DOSBox itself, not the game in it)
 CRASH_CODES = {0xC0000005: "an access violation", 0xC00000FD: "a stack overflow", 0xC0000409: "a stack buffer overrun"}
+# ... and the code Windows gives a program it closes after it stopped responding (the player chose
+# to close it, or Windows did): a freeze, not a crash (Daaki's game on Dark Sun Recompiled, 2026-12-05)
+HUNG_CODE = 0xCFFFFFFF
 
 
 # what launch() last started: the recompiled program's path, or None for DOSBox (closed_line,
@@ -1284,10 +1287,13 @@ def closed_line(code: int) -> str:
     name = engine_name()
     if code == 0:
         return f"{name} closed."
-    if code < 0 and code & 0xFFFFFFFF not in CRASH_CODES:  # (not Windows: ended by a signal)
+    if code < 0 and code & 0xFFFFFFFF not in CRASH_CODES and code & 0xFFFFFFFF != HUNG_CODE:  # (not Windows: ended by a signal)
         return f"{name} closed: it was ended by signal {-code}" + (
             " (killed)." if code in (-9, -15) else f". That is {name} itself failing, not the game stopping "
             "with an error.")
+    if code & 0xFFFFFFFF == HUNG_CODE:
+        return (f"{name} closed: it stopped responding and Windows closed it (code {HUNG_CODE:08X}h). "
+                f"That is {name} itself freezing, not the game stopping with an error.")
     known = CRASH_CODES.get(code & 0xFFFFFFFF)
     if known:
         return (f"{name} closed: it crashed ({known}, code {code & 0xFFFFFFFF:08X}h). That is {name} "
@@ -1364,10 +1370,41 @@ def game_end_note() -> Optional[str]:
     return "\n\n".join(notes) or None
 
 
+# Dark Sun Recompiled's log beside the program, and its lines that come by the thousand (each guest
+# return, port and sound block): left out of a crash report, which keeps the rest's last lines
+RECOMPILED_LOG = "dsun.log"
+RECOMPILED_LOG_NOISE = ("[resume]", "[port]", "[sb]", "(more lines like the last")
+RECOMPILED_LOG_LINES = 150
+
+
+def recompiled_log_tail(program: str, since: float) -> Optional[str]:
+    """The last lines of PROGRAM's dsun.log, if it was written since SINCE (the run that just
+    ended: the next start renames it dsun-previous.log, and two more starts lose it), without its
+    noise; None if there is none."""
+    path = os.path.join(os.path.dirname(os.path.abspath(program)), RECOMPILED_LOG)
+    try:
+        if os.path.getmtime(path) < since - 1:
+            return None
+        with open(path, "rb") as f:
+            f.seek(0, os.SEEK_END)
+            f.seek(max(0, f.tell() - 4_000_000))  # (its end is enough: it can grow to tens of MB)
+            text = f.read().decode("utf-8", errors="replace")
+    except OSError:
+        return None
+    kept = [line for line in text.splitlines() if not any(word in line for word in RECOMPILED_LOG_NOISE)]
+    return "\n".join(kept[-RECOMPILED_LOG_LINES:]).rstrip() or None
+
+
 def dosbox_output(game_dir: str, since: float) -> Dict[str, str]:
     """DOSBox's stdout.txt and stderr.txt (in its folder; only read) written since SINCE; for a
-    game in DOSBox-X, what it printed (DBX_LOG, which the Loader keeps)."""
+    game in DOSBox-X, what it printed (DBX_LOG, which the Loader keeps); for Dark Sun Recompiled,
+    the end of its dsun.log."""
     out: Dict[str, str] = {}
+    if STARTED:
+        tail = recompiled_log_tail(STARTED, since)
+        if tail:
+            out[f"log ({RECOMPILED_LOG}), its last lines"] = tail
+        return out
     if STARTED_ENGINE == dosboxx.DOSBOX_X and not STARTED:
         try:
             if os.path.getmtime(DBX_LOG) >= since - 1:
@@ -1435,7 +1472,7 @@ def crash_report(code: int, note: Optional[str], settings: dict, dice: str, dial
         lines += ["", "Writes the Loader refused (a pointer read while the game had it empty):"]
         lines += ["  " + r for r in refused[-50:]]
     for name, text in output.items():
-        lines += ["", f"DOSBox's {name}:", text]
+        lines += ["", f"{engine_name()}'s {name}:", text]
     lines += ["", "The dice log's last lines:", _last_lines(dice, 300),
               "", "The dialogue's last lines:", _last_lines(dialogue, 80), ""]
     return "\n".join(lines)

@@ -140,6 +140,9 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(launch.closed_line(0), "Dark Sun Recompiled closed.")
             self.assertEqual(launch.closed_line(3), "Dark Sun Recompiled closed with exit code 3.")
             self.assertIn("Dark Sun Recompiled closed: it crashed (an access violation", launch.closed_line(0xC0000005))
+            # (Windows' code for a program closed after it stopped responding: Daaki's freeze, 2026-12-05)
+            self.assertIn("it stopped responding and Windows closed it (code CFFFFFFFh)", launch.closed_line(3489660927))
+            self.assertIn("stopped responding", launch.closed_line(0xCFFFFFFF - (1 << 32)))
         finally:
             launch.STARTED = saved
 
@@ -730,6 +733,34 @@ class LaunchTests(unittest.TestCase):
                 f.write("Exit to error: CPU:GRP5:Illegal Call 7\n")
             self.assertEqual(launch.dosbox_output(game, 0), {"stdout.txt": "Exit to error: CPU:GRP5:Illegal Call 7"})
             self.assertEqual(launch.dosbox_output(game, os.path.getmtime(os.path.join(game, "DOSBOX", "stdout.txt")) + 1), {})
+
+    def test_recompiled_log_in_the_report(self):
+        """Dark Sun Recompiled: the end of its dsun.log, without the lines that come by the thousand,
+        and only when this run wrote it (the next start renames it)."""
+        saved = launch.STARTED
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                program = os.path.join(d, "dsun.exe")
+                launch.STARTED = program
+                self.assertEqual(launch.dosbox_output("", 0), {})  # (no log)
+                with open(os.path.join(d, "dsun.log"), "w") as f:
+                    for i in range(400):
+                        f.write(f"  {i}.000 [resume] ds1o_fn_F6DB1 -> F632:0AAB\n  {i}.001 [port] in 071: nothing there\n")
+                        f.write(f"line {i}\n")
+                    f.write("[wide] a map pass ran away (500 ms, the copy's code at B010:D111): the plain picture for 3 s\n")
+                out = launch.dosbox_output("", 0)
+                tail = out["log (dsun.log), its last lines"]
+                self.assertTrue(tail.endswith("the plain picture for 3 s"))
+                self.assertIn("line 399", tail)
+                self.assertNotIn("line 250\n", tail)  # (the last 150)
+                self.assertNotIn("[resume]", tail)
+                self.assertNotIn("[port]", tail)
+                self.assertEqual(launch.dosbox_output("", os.path.getmtime(os.path.join(d, "dsun.log")) + 5), {})
+                text = launch.crash_report(3489660927, None, {}, "", "", [], out, 0, 0)
+                self.assertIn("Dark Sun Recompiled's log (dsun.log), its last lines:\n", text)
+                self.assertIn("stopped responding", text)
+        finally:
+            launch.STARTED = saved
 
     def test_game_speed(self):
         """35000 cycles on the dynamic core unless asked otherwise (the whole party walking at full
