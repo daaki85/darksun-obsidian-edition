@@ -530,8 +530,8 @@ left as zeros). A field the sequel gains there takes their place: move one of th
 `LOOK_FULL` went to the tail's start with them (after `LBL_SLOTS`), so that the emulator tests' HLT at
 CS:FFF0 still lands in a buffer with the segment shorter.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 62,128, so 3,408 bytes of the segment free, 1,360 past `MARGIN`; `UMB_NEED` 6,072 and
-`UMB_KEPT` 6,356 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
+`IMAGE_END` 62,176, so 3,360 bytes of the segment free, 1,312 past `MARGIN`; `UMB_NEED` 6,075 and
+`UMB_KEPT` 6,359 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
 routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a

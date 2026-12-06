@@ -920,7 +920,7 @@ Shattered Lands has none: its wizards stop below 8th level.
 |---|---|---|
 | **Lightning Storm** | 8 | 6d12 electricity in a wide area, half on a save |
 | **Sunstrike** | 8 | 8d8 to one creature, half on a save; fire protection doesn't help |
-| **Laeral's Invisible Blade** | 8 | Mordenkainen's Sword at the caster's full level, not half |
+| **Laeral's Invisible Blade** | 8 | a sword of force, Laeral's Blade: Mordenkainen's Sword at the caster's full level, not half |
 | **Mystic Shield** | 8 | one creature touched: spells of 7th level and lower don't reach it |
 | **Sunburst** | 8 | creatures in the burst are blinded for 2d4 rounds unless they save |
 | **Iron Body** | 8 | the caster: STR 20, nothing from lightning or weapons below +3, half from fire; no wizard spells |

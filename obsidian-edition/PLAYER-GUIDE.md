@@ -1983,8 +1983,9 @@ learnt only at a level up's CHOOSE A SPELL, never from a scroll or book):
 - **Lightning Storm** (8th): bolts through a wide area, 6d12 electricity, half on a save.
 - **Sunstrike** (8th): one creature, 8d8, half on a save. It is sunfire, not fire: protection from fire
   doesn't help.
-- **Laeral's Invisible Blade** (8th): Mordenkainen's Sword (it shows as Mordenkainen's) at the caster's
-  whole wizard level, not half: a better swordsman with more hit points.
+- **Laeral's Invisible Blade** (8th): a sword of force, Laeral's Blade, that fights for the caster as
+  Mordenkainen's Sword does but at the caster's whole wizard level, not half: a better swordsman with more
+  hit points.
 - **Mystic Shield** (8th, touch): spells of 7th level and lower don't reach the creature, as a Minor Globe
   holds off the low ones. A round a level.
 - **Sunburst** (8th): a burst of light; each creature in it that fails a save is blinded for 2d4 rounds.

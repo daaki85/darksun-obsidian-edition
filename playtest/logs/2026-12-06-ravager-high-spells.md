@@ -12,13 +12,13 @@ preserver of 18th level knowing all nine, HP 250 for the four, base AC -10 for h
 | Fireball (control) | a5 | works; a Fireball copy numbered 331 did nothing: the program's 148h limit |
 | Tempest | a6 | 20d10 to each in the area; "saved: no damage" on a save; three Draxans killed |
 | Lightning Storm | a9 | 6d12 = 40 to a Draxan (failed), 17 of 34 to Thy'rokh (saved: half). It reaches the party too |
-| Iron Body | a9, b1 | "effect 117 on Ar'Anda"; her portrait and the top box read Iron Body. a9 (the first try): her Lightning Storm still cast. b1 (HS_LIMIT): her next wizard spell did nothing, the slot spent (WIZ 1/2 after two casts). No foe struck her, so the damage rule wasn't seen |
-| Laeral's Invisible Blade | b2 | the sword appears where aimed, named Mordenk's Sword (the summons' own), 300 HP, AC -10, fights at its turn |
+| Iron Body | a9, b1, c1 | "effect 117 on Ar'Anda"; her portrait and the top box read Iron Body. a9 (the first try): her Lightning Storm still cast. b1 (HS_LIMIT): her next wizard spell did nothing, the slot spent (WIZ 1/2 after two casts). c1: her own blow "+8 STR 20"; walked among the Draxans (her thief class taken off, so she didn't hide), two Bone Mace hits for 3 and 1 left her at 250 HP |
+| Laeral's Invisible Blade | b2, c2 | the sword appears where aimed, 300 HP, AC -10, fights at its turn. b2: named Mordenk's Sword (the summons' own); c2: Laeral's Blade (HS_BLADE writes creature 4's name), in the dice log and the turn order |
 | Sunstrike | b2 | 8d8 = 32, the Draxan saved: 16 |
 | Volcanic Circle | b2 | 8d10 to each in the circle, no save (45 to a Draxan, 44 to the blade beside it) |
 | Sunburst | b2 | "lasts 6 rounds unless saved against (2d4)"; the Draxan failed: Blind |
 | Mystic Shield | b2 | dropped on Terrannus's portrait: "gives Spell Invulnerability to Terrannus" (Minor Globe's effect) |
-| Immunity to Undeath | b2, b3 | effect 118 on everyone in the area, the Draxans too: HS_WARD_SAVE changed to help no foe (b3). The portrait's line overran with the full name: the effect is now Undead Ward. The +20 itself wasn't seen (no Draxan casts a warded spell; Hold Person found NO TARGET on one) |
+| Immunity to Undeath | b2, b3 | effect 118 on everyone in the area, the Draxans too: HS_WARD_SAVE changed to help no foe (b3). The portrait's line overran with the full name: the effect is now Undead Ward. c1: Undead Ward on all, then her own Fear over party and Draxans: Gerakis "+20 other = 38 ... saved", the Draxans' saves plain (Terrannus rolled a 1) |
 
 ## Found and fixed
 
@@ -30,6 +30,7 @@ preserver of 18th level knowing all nine, HP 250 for the four, base AC -10 for h
   now at the cast (HS_LIMIT, site 175).
 - **Immunity to Undeath** went on foes in its area; their saves no longer gain.
 - **Undead Ward**: the effect's shorter name for the portrait line.
+- **Laeral's Blade**: the summons now has its own name (the coordinator's review).
 
 ## Water
 

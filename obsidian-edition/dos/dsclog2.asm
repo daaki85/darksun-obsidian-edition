@@ -8267,7 +8267,8 @@ hs_ward_save:
 ; - HS_SUMMON (site 168): the summoning routine's "mov di,[bp+6]" (8671Dh), the spell: Laeral's Invisible Blade
 ;   (HS_LAERAL) summons Mordenkainen's Sword's (HS_SWORD: its object, its level set at 866A1h), HS_BLADE_NOW set.
 ; - HS_BLADE (site 169): the sword's level, "sub ax,dx / sar ax,1" (866F5h; AX the caster's wizard level, DX its
-;   sign): half for Mordenkainen's Sword, the whole for Laeral's (HS_BLADE_NOW): its THAC0 and hit points by it.
+;   sign): half for Mordenkainen's Sword, the whole for Laeral's (HS_BLADE_NOW): its THAC0 and hit points by it;
+;   Laeral's named Laeral's Blade (the creature's own name, the summons' slot 4).
 HS_LAERAL      equ NS_FIRST + 12
 HS_SWORD       equ 88
 hs_blade_now db 0
@@ -8309,7 +8310,30 @@ hs_blade:
         cmp byte [cs:hs_blade_now], 0
         jne .whole
         sar ax, 1
-.whole: iret
+        iret
+.whole: push ax                         ; (the blade's own name on its creature: the summons' slot, HS_SUMMONED)
+        push cx
+        push si
+        push di
+        push es
+        les di, [CREATURES_PTR]
+        add di, HS_SUMMONED * CREATURE_SIZE + HS_NAME
+        mov si, hs_blade_name
+        mov cx, HS_NAME_SIZE
+.name:  mov al, [cs:si]
+        stosb
+        inc si
+        loop .name
+        pop es
+        pop di
+        pop si
+        pop cx
+        pop ax
+        iret
+HS_SUMMONED    equ 4                    ; (a wizard's summons' creature: 866A1h's, as the game's sword's level)
+HS_NAME        equ 0x21                 ; (a creature's name, 16 bytes: ravager.creature_field)
+HS_NAME_SIZE   equ 16
+hs_blade_name  db "Laeral's Blade", 0, 0
 ; NS_SPOOK_SAVE (from PROT_SAVE: [BP+8] the caster, [BP+14h] the spell, DI the modifiers): against Spook
 ; 1 worse for each 2 levels of the caster's preserver or wizard class, or a Shinobi's casting level (SH_CAST:
 ; kits.spook_penalty), the more, at most NS_SPOOK_MOST. All kept.

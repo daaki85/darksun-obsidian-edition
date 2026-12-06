@@ -166,7 +166,9 @@ level between openings; give it 2.5 s between clicks. An offensive single-target
 level shows 0. **DOSBox died, the game quitting to DOS (an empty STDOUT.TXT), at the fight's first blow** when
 DV_HIT (in the tail) made a near call to a routine in the segment: test_dsclog2_room's cross-part test caught it
 too; use `push word ROUTINE / call seg_call`. The creature record's +15h is its side: 0 the party, 4 its
-summons, 1 neutral, 7 a foe. A screenshot loop that runs `xdotool search` every 2 s while ravstart.sh looks for
+summons, 1 neutral, 7 a foe; its name is +21h (16 bytes), and a wizard's summons (Mordenkainen's Sword) is creature
+4. Ar'anda's thief class makes her hide each turn, and no foe swings at a hidden one: to have her struck, set
+her classes without the thief (`ravlevel.py set 0 40000 3 11,12 18,6`) and walk her among them. A screenshot loop that runs `xdotool search` every 2 s while ravstart.sh looks for
 the window can make ravstart.sh miss it ("No DOSBox window"): don't.
 
 **Learning the new spells in the sequel** (2026-11-26, the same log, part 3): CHOOSE A SPELL's pick sets the bitset bit

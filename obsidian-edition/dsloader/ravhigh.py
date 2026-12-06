@@ -122,7 +122,8 @@ CAST_LIMIT = (0x80593, "81fa4801")  # (HS_LIMIT's: "cmp dx,148h")
 
 
 # Laeral's Invisible Blade is Mordenkainen's Sword's summons with the sword at the caster's whole wizard level, not
-# half (DSCLOG2's sites HS_SUMMON, at the summoning routine's spell, and HS_BLADE, at the sword's level).
+# half, and named Laeral's Blade (DSCLOG2's sites HS_SUMMON, at the summoning routine's spell, and HS_BLADE, at the
+# sword's level).
 HS_SUMMON, HS_BLADE, HS_LIMIT = 168, 169, 175
 SUMMON_SPELL, SWORD_LEVEL = (0x8671D, "8b7e06"), (0x866F5, "2bc2d1f8")
 
