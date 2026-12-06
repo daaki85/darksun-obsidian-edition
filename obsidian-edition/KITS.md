@@ -554,7 +554,9 @@ As the Mind Bender's: the 2 counts to use a power and to keep it up, never below
 **Each melee weapon's first hit in a fight poisons**, as a dose is used up (a
 dagger in each hand, two doses a fight; not a shot or a throw): the monsters' own
 poison (as a giant spider's bite), a save against paralysis/poison/death or 10
-damage; the dice log shows the save as "vs Poison (10 damage)". Its weapon spec is
+damage; the dice log shows the save as "vs Poison (10 damage)". A weapon with a
+spell of its own casts it as well: the Terror Blade's first hit gives two saves, the
+dose's and its own Poison's. Its weapon spec is
 the dagger or the short sword only (the weapon window offers no other), the dagger
 if none is picked. **Starts with** its classes' gear, with one of its weapon spec
 (a dagger, or a short sword if that is picked) in each hand (its long sword made
@@ -842,7 +844,7 @@ thief skills, movement and initiative.
 | Wilderness Avenger | whole: to hit, damage, hiding, its Cause Wounds stronger, no healing spells |
 | Rescuer | whole: movement, from behind, no shield, cures 1 more a die |
 | Spellarcher | whole, with Shattered Lands found too, whose pictures the spell arrows use ([the kit's entry](#spellarcher-in-wake-of-the-ravager)): its spell arrows made on the USE screen out of a fight and cast on a hit at its preserver level, its Fine Bow, no armour |
-| Poisoner | whole: each hand's first melee hit a fight poisons (a weapon with a spell of its own casts that instead), its weapon spec and gear limits |
+| Poisoner | whole: each hand's first melee hit a fight poisons (a weapon with a spell of its own, the Terror Blade's Poison, casts that too, as in Shattered Lands), its weapon spec and gear limits |
 | Spirit Caller | whole: its cleric spells 2 levels higher under the open sky, 1 lower under a roof |
 | Wasteland Seer | whole: its druid spells' level and its powers' PSP costs by the sky |
 | Wild Fury | whole |

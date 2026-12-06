@@ -59,6 +59,8 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the helper, Wake of the Ravager** (branch `claude/poisoner-spell-weapons`, the user's choice): a Poisoner's first melee hit with a weapon that has a spell of its own (the Terror Blade's Poison) now gives the dose too, as in Shattered Lands: two saves, the dose's 10 damage and the weapon's spell. Before, the weapon's spell was cast alone and that hand's dose went unused. DSCLOG2's `POISON_HIT` starts the game's own second spell pass (the one a quiver's spell uses).
+
 **Changed: the Loader, both games** (branch `claude/haystack-stealth-night`, the user's ask): a thief's hiding in shadows is halved only by day (06:00 to 18:00) under the open sky; at night it is whole, and under a roof at any hour as before. It follows the game's clock with Day and night on (off, every hour is day). The roofless slave pens, Gemfields and serfs' field count as open to the sun (the night tint's open sky). Rangers, the Cloak of Elvenkind and the outdoor kits still go by the sky alone (`stealth.sunlit`).
 
 **New: Shattered Lands** (same branch, the user's ask): the slave pens' guard who warns the party off Merzol's haystack can be slipped past. The party's best thief or ranger rolls hide in shadows and move silently with the fight rule's chances; with both, the hay is searched unseen, with no warning and no fight. The dice log tells both rolls (`haysneak.py`: the hay script's distance test jumps to the rolls, against needs the Loader writes in the game's numbers 190 and 191).
