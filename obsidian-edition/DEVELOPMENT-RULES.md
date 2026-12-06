@@ -2393,11 +2393,35 @@ in the game's rolls too. The Loader's rolls and numbers take both from `RavGameD
 Verified: [log](../playtest/logs/2026-11-29-ravager-thief-gear.md) (the panel and the boxes; the game's
 own lock and climb rolls with a belt or the gloves were not played); tests: tests/test_ravthiefgear.py.
 
-Daylight (`stealth.daylight`): an outdoor map (`stealth.OUTDOORS`) is all
-daylight; on a map with buildings (`INDOOR_TILES`, the indoor floors' tile
+The open sky (`stealth.daylight`): an outdoor map (`stealth.OUTDOORS`) is all
+open; on a map with buildings (`INDOOR_TILES`, the indoor floors' tile
 numbers by region) it goes by the floor under the thief, read from the game's
 map of the region in memory (the far pointer at `DS:2F4Ah`, `MAP_PTR`: a tile
-number a square, 128 to a row); any other map is roofed.
+number a square, 128 to a row); any other map is roofed. The sun on a thief
+(`stealth.sunlit`, the user's ask of 2026-12-06: hiding by night and day, not
+outdoors and indoors): the open sky or the roofless maps the night tint lights
+(`SUN_ONLY`: the slave pens, the Gemfields, the serfs' field; the sequel none),
+by day only: `NIGHT_FROM` (18:00) to `NIGHT_UNTIL` (06:00) on the game's clock
+(`nighttint.START`'s 08:00 for its 0) is night, with the Options tab's Day and
+night on (`stealth.CLOCK`, the dice log's `night_tint`); off, every hour is day.
+The kits' outdoor bonuses, rangers and the Cloak of Elvenkind still go by the
+sky alone (`daylight`, `GameData.outdoors`). The chances are `hide_chance` and
+`quiet_chance`, shared by the fight's turn and the haystack below.
+
+**Merzol's hay, unseen** (`haysneak.py`, Shattered Lands; the user's ask,
+2026-12-06). Script 137's hay asks to search, then, the guard (object 180)
+within 6, warns the party off and offers a fight. The Loader's copy jumps from
+that distance test to code after the script's end: out of a fight, with
+the game's number 190 above 0, it rolls `random(99)` into 192 and, under 190,
+again into 193; under 191, it says the party crept up unseen and sets a local
+(9), and the game's test then counts the guard only with that local 0 (its IF
+reused, back after it: the IFs balanced). Each pass in the pens the Loader
+writes 190 and 191, the hiding and moving silently needs of the party's best
+sneak (`best_sneak`: hiding times moving silently, up and about), and tells
+and clears (-1) any roll in 192 and 193. No game script uses a number past
+136 (the journal keeps 198-199). Without the Loader the needs stay 0 and the
+guard warns as before. Tests: `tests/test_haysneak.py`, `test_stealth.py`.
+Seen in DOSBox: [log](../playtest/logs/2026-12-06-haystack-sneak.md).
 
 How (the rolls): the Loader rolls both when the turn passes to the thief and
 tells DSCLOG, which, where the game has just worked out whether an attack

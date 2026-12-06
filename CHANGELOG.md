@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the Loader, both games** (branch `claude/haystack-stealth-night`, the user's ask): a thief's hiding in shadows is halved only by day (06:00 to 18:00) under the open sky; at night it is whole, and under a roof at any hour as before. It follows the game's clock with Day and night on (off, every hour is day). The roofless slave pens, Gemfields and serfs' field count as open to the sun (the night tint's open sky). Rangers, the Cloak of Elvenkind and the outdoor kits still go by the sky alone (`stealth.sunlit`).
+
+**New: Shattered Lands** (same branch, the user's ask): the slave pens' guard who warns the party off Merzol's haystack can be slipped past. The party's best thief or ranger rolls hide in shadows and move silently with the fight rule's chances; with both, the hay is searched unseen, with no warning and no fight. The dice log tells both rolls (`haysneak.py`: the hay script's distance test jumps to the rolls, against needs the Loader writes in the game's numbers 190 and 191).
+
+**Changed: the Loader, both games** (same branch, the user's picks): at night a lit torch, lantern or Eternal Light coin halves its bearer's hiding (`stealth.carried_light`), and people are drowsy: +10 to picking a pocket and to slipping away (`pickpocket._drowsy`), and to moving silently past the pens' guard to the hay.
+
 **Fixed: the Loader, Shattered Lands** (branch `claude/two-handed-no-shield`, Daaki's playtest): the arena's gladiators (Merzol's) carried their shield beside the double spear or trikal the Loader gives them in place of the club, and the pens' Templar his beside the lotulis: each weapon takes both hands, so the shield is gone (`worldgear.Gift.drop`). Scar's three henchmen all carry the bone great axe now (the user's choice; one had the Great Sword). A test checks no one given a two-handed weapon keeps a shield. People already met in a save keep what they had. The sequel's people have no such pair.
 
 **Fixed: the game, both games** (branch `claude/floor-last-row`, from the user's recording of Dark Sun Recompiled's wide view): the routine drawing the floor of a rectangle of the view (SL 27162h, the sequel's 2B97Fh) stopped one row short when the rectangle's bottom was a tile's first row, so that row kept its old picture and the night colours and shadows went on it twice: thin dark lines along the tiles' edges as the party walked. Its two row tests take the bottom row in (`floor_rect_last_row`, `_loop`).

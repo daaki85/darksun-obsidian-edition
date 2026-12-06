@@ -151,7 +151,12 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   (1848, 856), opened with the look pointer; in it a small fire ring among haystacks (map about
   1931, 856): the **look pointer on the ring** rests ("THE PARTY RESTS", hit points full; the
   game's rest, 8066Dh; the east hall's object 2264 at 1908, 675 is a haystack, 137:F5h, not the
-  ring). `ringrest.sh` rests there. After two or three rests and a step, Kurzak calls ("Gerakis!
+  ring). **Merzol's hay** is that haystack: from `pens-fire-count4`, `route.py 1880 700` puts the
+  party beside it (camera 1664, 640: the hay on screen about 244, 30), and the pens' guard (object 180)
+  stands among the party there, within the script's 6, so searching it brings his warning, or, with
+  the sneak (`haysneak.py`), the party's thief's two rolls first. Use it: the eye, a slow press on the
+  hay, its look box's third (green) button at 172, 69, then `y` to "Search the haystack?"; a warning's
+  "Look in the hay anyway?" takes `n` to leave it ([log](logs/2026-12-06-haystack-sneak.md)). `ringrest.sh` rests there. After two or three rests and a step, Kurzak calls ("Gerakis!
   Get up here! It's your turn in the arena!"). **Answer the call quickly**: if the party dawdles
   (walking to Kurzak's stop and on toward the gate, 1816, 408) he runs out of patience ("That's it!
   Time's run out!"), then the alarm and a fight with every guard ([as it went

@@ -596,7 +596,8 @@ def apply_layout() -> int:
     kalzith.DEAD_STATUS = RAV_DEAD_STATUS
     from . import stealth  # (hiding in shadows: the sequel's positions, regions, footprint, dying and dead)
     for name, value in (("POSITIONS", RAV_POSITIONS), ("POSITION_SIZE", RAV_POSITION_SIZE),
-                        ("OUTDOORS", RAV_OUTDOORS), ("INDOOR_TILES", {}), ("STATUS_GONE", RAV_DEAD_STATUS),
+                        ("OUTDOORS", RAV_OUTDOORS), ("INDOOR_TILES", {}), ("SUN_ONLY", frozenset()), ("LIGHT_OFFSET", 20000),
+                        ("STATUS_GONE", RAV_DEAD_STATUS),
                         ("SHEET_FOOTPRINT", ravager.sheet_field(stealth.SHEET_FOOTPRINT))):
         _SAVED.append((stealth, name, getattr(stealth, name)))
         setattr(stealth, name, value)
@@ -2960,6 +2961,7 @@ PASS_LEFT_OUT = {
     "arena_ring": "Shattered Lands' arena only",
     "drawn": "Shattered Lands' story only",
     "kalzith_sold_out": "Shattered Lands' story only",
+    "hay_sneak": "Shattered Lands' story only (Merzol's hay in the slave pens: haysneak.py)",
     "scroll": "not ported",
     "creation_tries_moved": "the sequel's creation screen is its own step (creation)",
     "creation_lines": "the sequel's creation screen is its own step (creation)",

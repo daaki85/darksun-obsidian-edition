@@ -1382,7 +1382,10 @@ skills](HOW-THE-GAME-WORKS.md#how-the-game-works-out-thief-skills). How it works
 
 A thief whose turn comes in a fight with no enemy beside it tries to hide in shadows, then to move
 silently; with both, its next attack that turn is from behind, a backstab with a weapon that can.
-Thieves' hiding is halved in daylight; rangers hide too, for an attack from behind, halved indoors.
+Thieves' hiding is halved in daylight (by day under the open sky; whole at night with Day and night on);
+rangers hide too, for an attack from behind, halved indoors. Out of a fight, a thief may sneak past the slave
+pens' guard to search Merzol's haystack unseen, with the same rolls. At night a lit torch, lantern or
+Eternal Light coin halves its bearer's hiding, and a drowsy guard is easier to slip past (+10).
 The game never rolled hide in shadows. A worn cloak, boots and belt help. A human's old thief or ranger
 class hides only once the new class's level passes it, as its other abilities.
 
@@ -1410,7 +1413,7 @@ silently and its Gloves +3, held in a hand, 10 to climbing walls.
 A thief's **Pick Pockets** button (a purse, where a priest's Turn Undead is on the USE screen), then
 a click on anyone in sight, not in a fight (over someone the pointer shows a purse while the pick is ready): made, one small thing goes into its backpack (or coins,
 the last try); failed, a move silently roll to slip away, else caught. The game has one pocket to
-pick, in the Trustee's talk. Three weapons some people carry are worth 200 XP each to lift. A human's
+pick, in the Trustee's talk. At night (Day and night on) people are drowsy: +10 to both rolls. Three weapons some people carry are worth 200 XP each to lift. A human's
 old thief class picks only once the new class's level passes it.
 
 **Always on** (no switch). Rules: [thieves' skills and picking

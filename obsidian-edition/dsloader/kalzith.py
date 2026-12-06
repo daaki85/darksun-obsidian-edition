@@ -623,6 +623,8 @@ def script_chunks(gpldata: bytes, kalzith: bool = True, semyon: bool = True,
     if hay:  # Hayneedle in Merzol's hay stash (haystash.py; its object in the objects' copy)
         from . import haystash
         out.update(haystash.script_chunks(chunks, field_types))
+    from . import haysneak  # a thief may sneak past the pens' guard to Merzol's hay (haysneak.py): always
+    out.update(haysneak.script_chunks(chunks, field_types, out))
     from . import bowyer  # the Bowyer's archery target counts Dunesong among the bows (bowyer.py): always
     out.update(bowyer.script_chunks(chunks, out))
     from . import manualcheck  # no manual check (the dragon's question): always
