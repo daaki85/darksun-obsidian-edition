@@ -1160,6 +1160,11 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   drawn one change behind: switch to another member's portrait and back (20,62 then 20,20) before
   reading it. It follows a gladiator level raised in memory (`sheetedit.py`); the THAC0 line
   doesn't. Gerakis's armour: chest (173,70), arm (66,70), legs (173,128).
+  **A ring of protection hides a magic armour's plus**: with a Ring of Protection worn, magic armour
+  turns the ring's AC off (the mod's AD&D rule), so a +1 piece shows only its own AC better than the
+  plain one (Inixhide looked like 1 AC, 2026-12-06): take rings off before measuring armour. A quick
+  check without the story: `itemplus.py ITEM 1` on a worn piece, the ring from `ring.give_ring(gd)`
+  worn on the left hand (backpack 195,27 then 65,110) (logs/2026-12-06-inixhide-ring-ac.md).
 - **View Character**: the inventory's first bottom icon (168,187); on it the icons are at y 171
   (view, inventory, cast, effects at x 52, 76, 100, 122), in play as on the creation screen, and
   the Effects page's MORE: CLICK HERE is a click on the panel (220,135) (the inventory's own Effects
