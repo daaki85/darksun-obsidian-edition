@@ -1060,7 +1060,7 @@ class WeaponHit(NamedTuple):
     type: int = -1  # its item type's number (-1 unarmed)
     weight: int = 0  # its type's weight (the type's word +4: a backstab's weapon weighs 40 or less)
     range: int = 1  # its type's range in squares (+0Ah: above 1 a missile weapon's)
-    order: int = 0  # its place among the creature's items: the game's attack swings in this order
+    order: int = 0  # its place among the creature's items: the game's attack swings the right hand's first, then in this order
 
 
     def bite_thac0(self) -> int:

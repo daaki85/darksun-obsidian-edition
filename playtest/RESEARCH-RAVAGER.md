@@ -94,7 +94,8 @@ its upper memory block, its segment the INT F5h vector's; offsets from `nasm -l`
 MISSILE_REAR's first 25 bytes (914h, the class restrictions' version) became `or si,si / jnz .out / mov
 byte [bp-19h],1 / mov byte [bp-21h],1 / sub word [bp-1Eh],4` and NOPs, so every attack of the first
 member is from behind and a backstab, as the game makes one. **Tyr's thieves for a fight**: from
-`ravager-after-ambush`, the arrow keys Up 8 and Right 40 (world 1839, 1224), answer 2 ("Run along now,
+`ravager-after-ambush`, the arrow keys Up 8 and Right 40 (world 1839, 1224), or `ravgo.py y 1224 x 1835 y 1253 x
+1841` (a straight `ravgo.py x 1841 y 1253` can stop against a wall at 1265, 1259; 2026-12-06), answer 2 ("Run along now,
 pip"), Space: two thieves and two thugs; Computer Control for all four on the USE screen in the fight
 (the lower small icon by each box, game 47,52 / 100,52 / 47,112 / 100,112), Escape to close it.
 

@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the game, both games** (branch `claude/main-hand-first`, Daaki's ask): with a weapon in each hand the
+main hand (the right) swings first, so a hidden thief's backstab is the main hand's. The game swung them in the order
+the items were got: Ar'Anda's Obsidian Dagger, in her left hand, before Shadowseeker, her backstab the dagger's. The
+weapon picker (SL 5900Ah, the sequel's 5D73Bh) is written again in its own bytes (`gamepatch.main_hand_first`), and
+the chance to hit shown before the swing follows the new order. Played in the sequel's street thieves' fight.
+
 **Fixed: the Loader, both games** (branch `claude/docs-review-leftovers`, from the docs review of 2026-12-06): turning
 **Day and night** on or off on the Options tab reaches the thief's hiding rule at once (halved only by day); before,
 the rule kept the old setting until the next start. The dice log's `night_tint` sets `stealth.CLOCK` with it.
