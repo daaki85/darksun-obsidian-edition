@@ -211,7 +211,7 @@ class PoisonArrowTests(unittest.TestCase):
 
     def test_night_hit(self):
         """NIGHT_HIT (OFF_HAND, after ELF_HIT; DAY AND NIGHT, as DSCLOG's): with KIT_OUTDOORS' DN_NIGHT an undead's
-        THAC0 1 better, in melee or a shot; with DN_DARK too a human's or thri-kreen's shot 2 worse; by day, other
+        THAC0 1 better, in melee or a shot; with DN_DARK too a shot by a race without infravision 2 worse; by day, other
         races, a sheet past the 17 nothing (daynight.night_to_hit); all registers kept."""
         from dsloader import daynight
         hdr = TSR * 16 + self.sym["hdr"]

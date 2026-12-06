@@ -30005,7 +30005,8 @@ DN_NIGHT   equ 0x10
 DN_SUN_MAP equ 0x20
 DN_DARK    equ 0x40
 UNDEAD_RACE equ 9
-HUMAN_RACE equ 1
+NO_INFRAVISION equ 0x01E2       ; (bit N: race N has no infravision, the Dark Sun rules' races: human 1,
+                                ; half-giant 5, halfling 6, mul 7, thri-kreen 8; daynight.NO_INFRAVISION)
 DARK_SHOT  equ 2                ; (a shot's to hit in the dark without infravision: daynight.DARK_SHOT)
 FIRE_CLERIC equ 3               ; (the class Cleric (fire), the same number as SL's)
 
@@ -30014,8 +30015,8 @@ FIRE_CLERIC equ 3               ; (the class Cleric (fire), the same number as S
         SHARED_dn_sunlit
 
 ; NIGHT_HIT: in OFF_HAND, the attacker's (its sheet [BP+10h], a missile with [BP+16h] above 1) to hit
-; ([BP+0Ah], less is better) with the night's: an undead's 1 at night; a human's or thri-kreen's shot
-; DARK_SHOT worse in the dark (no infravision): daynight.night_to_hit, DSCLOG's NIGHT_HIT. All registers kept.
+; ([BP+0Ah], less is better) with the night's: an undead's 1 at night; a shot DARK_SHOT worse in the dark
+; by a race without infravision (NO_INFRAVISION): daynight.night_to_hit, DSCLOG's NIGHT_HIT. All registers kept.
 night_hit:
         test byte [cs:kit_outdoors], DN_NIGHT
         jz .ret
@@ -30035,11 +30036,13 @@ night_hit:
         jz .out
         cmp word [bp + 0x16], 1
         jle .out                        ; (melee)
-        cmp al, HUMAN_RACE
-        je .blind
-        cmp al, OWN_KREEN
-        jne .out
-.blind: add word [bp + 0x0A], DARK_SHOT
+        movzx bx, al
+        cmp bx, 15
+        ja .out
+        mov ax, NO_INFRAVISION
+        bt ax, bx
+        jnc .out                        ; (a race that sees in the dark)
+        add word [bp + 0x0A], DARK_SHOT
 .out:   pop es
         pop bx
         pop ax

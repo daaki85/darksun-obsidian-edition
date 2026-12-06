@@ -1858,8 +1858,8 @@ limits:
   could be tried again and again.
 - **By day and at night** (with Day and night on): a Cleric (fire) under the
   open sky by day casts priest spells a level higher; at night under the open
-  sky a human's or thri-kreen's shot is 2 worse to hit (the other races see in
-  the dark). [Day and night](FEATURES.md#day-and-night).
+  sky a shot is 2 worse to hit unless the shooter is a dwarf, elf or half-elf
+  (the races that see in the dark). [Day and night](FEATURES.md#day-and-night).
 - **Resting** heals by the priests' spells left and a night's rest, not to
   full: [Resting](#resting).
 - **Mirror Image**'s images take each hit, and each foe's spell aimed at one

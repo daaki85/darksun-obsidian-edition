@@ -83,13 +83,13 @@ class DayNightTests(unittest.TestCase):
         return self.log.describe(entry(spell, frame=words(0, 0, 0, 0), kind=KIND_CAST))
 
     def test_night_to_hit(self):
-        """daynight.night_to_hit: an undead 1 better at night, a human's or thri-kreen's shot 2 worse in the dark;
-        a demihuman's, a mul's, a half-giant's shot as it was (infravision), and melee in the dark too."""
+        """daynight.night_to_hit: an undead 1 better at night, a shot by a race without infravision 2 worse in the dark;
+        a dwarf's, elf's or half-elf's shot as it was (infravision), and melee in the dark too."""
         night, dark = daynight.DN_NIGHT, daynight.DN_NIGHT | daynight.DN_DARK
         sheet = lambda race: bytes(game.SHEET_RACE) + bytes((race,))
         self.assertEqual(daynight.night_to_hit(sheet(game.UNDEAD), False, night), ("undead at night", 1))
         self.assertIsNone(daynight.night_to_hit(sheet(game.UNDEAD), False, daynight.DN_DARK))  # (no DN_NIGHT)
-        self.assertEqual([r for r in range(1, 9) if daynight.night_to_hit(sheet(r), True, dark)], [1, 8])
+        self.assertEqual([r for r in range(1, 9) if daynight.night_to_hit(sheet(r), True, dark)], [1, 5, 6, 7, 8])
         self.assertEqual([r for r in range(1, 9) if daynight.night_to_hit(sheet(r), True, night)], [])
         self.assertEqual([r for r in range(1, 9) if daynight.night_to_hit(sheet(r), False, dark)], [])
 

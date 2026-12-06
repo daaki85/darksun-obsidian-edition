@@ -1798,7 +1798,7 @@ class SpecializeTests(unittest.TestCase):
 
     def test_night_hit(self):
         """NIGHT_HIT (PROBE_ATTACKS, DAY AND NIGHT): with KIT_OUTDOORS' DN_NIGHT an undead 1 better to hit, in
-        melee or a shot; with DN_DARK too a human's or thri-kreen's shot 2 worse, its melee and every other race's
+        melee or a shot; with DN_DARK too a shot by a race without infravision 2 worse, its melee and every other race's
         shot as it was; by day nothing (daynight.night_to_hit)."""
         from dsloader import daynight
         hdr = TSR * 16 + load_image().find(HDR_SIG)

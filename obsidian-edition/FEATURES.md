@@ -1150,8 +1150,9 @@ The lantern square below the waist stays visible with **Day and night** off. Cha
 The hour changes some rules too (with **Day and night** on, both games, whatever the other rules):
 
 - **Undead are stronger at night**: 1 better to hit, and 1 hit die more against Turn Undead.
-- **Shots in the dark**: at night under the open sky, a human's or thri-kreen's missile is 2 worse to hit.
-  Dwarves, elves, half-elves, halflings, muls and half-giants see in the dark (infravision) and shoot as by day.
+- **Shots in the dark**: at night under the open sky, a missile is 2 worse to hit unless its shooter sees in the
+  dark. By the Dark Sun rules only dwarves, elves and half-elves have infravision; humans, half-giants, halflings,
+  muls and thri-kreen don't.
 - **Fire clerics draw on the sun**: by day under the open sky (or in the roofless slave pens), a Cleric (fire)
   casts priest spells a level higher, for their duration and damage.
 - **Hiding**: a thief's hiding is halved only by day under the sky; a lit light halves it at night, and drowsy
