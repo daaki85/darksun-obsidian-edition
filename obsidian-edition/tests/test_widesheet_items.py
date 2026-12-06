@@ -50,16 +50,28 @@ class Data:
 
 
 def rows(data: bytes):
-    assert data[:4] == b"DSI1"
+    assert data[:4] == b"DSI2"
     names = [data[4 + 16 * m:20 + 16 * m].rstrip(b"\0").decode() for m in range(4)]
     count, = struct.unpack_from("<H", data, 68)
     size = struct.calcsize(widesheet.ITEM_ROW)
     out = {}
     for i in range(count):
-        name, kind, hands, heading, sentence, info = struct.unpack_from(widesheet.ITEM_ROW, data, 70 + i * size)
+        name, kind, hands, heading, sentence, info, blurb = struct.unpack_from(widesheet.ITEM_ROW, data, 70 + i * size)
         out[name.rstrip(b"\0").decode()] = (kind.rstrip(b"\0").decode(), list(hands), heading.rstrip(b"\0").decode(),
                                             sentence.rstrip(b"\0").decode(), info.rstrip(b"\0").decode())
     return names, out
+
+
+def blurb_of(data, name):
+    with mock.patch.object(game, "RULES_IN_FORCE", game.RULE_WEAPON_TRAITS):
+        raw = widesheet.item_rows(data)
+    size = struct.calcsize(widesheet.ITEM_ROW)
+    count, = struct.unpack_from("<H", raw, 68)
+    for i in range(count):
+        row = struct.unpack_from(widesheet.ITEM_ROW, raw, 70 + i * size)
+        if row[0].rstrip(b"\0").decode() == name:
+            return row[6].rstrip(b"\0").decode()
+    return ""
 
 
 class ItemRows(unittest.TestCase):
@@ -78,6 +90,7 @@ class ItemRows(unittest.TestCase):
         self.assertEqual((kind, hands, heading), ("Gythka", [1, 2, 2, 2], "PIERCING STRIKE"))
         self.assertIn("weaken", sentence)
         self.assertIn("-4 to hit", info)
+        self.assertIn("thri-kreen", blurb_of(self.data, "Kreenfang"))
         self.assertEqual(out["Long Sword"][:3], ("Long sword", [1, 1, 1, 1], ""))
 
     def test_rules_off(self):
@@ -95,6 +108,10 @@ class ItemRows(unittest.TestCase):
                 self.assertLess(len(text), size, text)
                 text.encode("ascii")
         self.assertLessEqual(set(widesheet.TRAITS), set(specialize.KINDS))
+        for blurb in widesheet.BLURBS.values():
+            self.assertLess(len(blurb), 128, blurb)
+            blurb.encode("ascii")
+        self.assertLessEqual(set(widesheet.BLURBS), set(specialize.KINDS))
 
 
 if __name__ == "__main__":

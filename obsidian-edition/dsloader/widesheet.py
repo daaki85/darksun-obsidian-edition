@@ -107,7 +107,18 @@ TRAITS = {
                "A damaging specialist hit trips a man-sized or smaller foe for its next turn unless it saves "
                "against paralysis. Anyone wielding it has polearm reach.", 0),
 }
-ITEM_ROW = "<32s24s4s24s96s224s"  # name, kind, the hands for each member (1 or 2), heading, sentence, INFO
+# What each kind is, a line over its trait: the Athasian weapons' from the Dark Sun weapons guide Daaki
+# gave (2026-12-06, https://www.geocities.ws/danach.geo/guide_1.html), said shorter; the numbers stay
+# the mod's (TRAITS). The other kinds have none until Daaki approves theirs.
+BLURBS = {
+    "gythka": "A thri-kreen polearm with wicked blades at either end; its thick shaft serves as a staff too.",
+    "cahulaks": "Two four-bladed heads of carved mekillot bone tied to the ends of a long rope, one in each hand.",
+    "lotulis": "Barbed crescent blades on both ends of a long shaft: a weapon even a half-giant is wary of.",
+    "double spear": "A spear with a second spearhead on its butt end.",
+    "trikal": "A six-foot shaft topped by three blades over sharp serrations, its other end weighted.",
+    "chatkcha": "A thri-kreen's crystal throwing wedge; its spin brings it back to the thrower when it misses.",
+}
+ITEM_ROW = "<32s24s4s24s96s224s128s"  # name, kind, the hands for each member (1 or 2), heading, sentence, INFO, blurb
 _last_items: Optional[bytes] = None
 _kinds: Dict[Tuple[int, int], Tuple[str, str, bool]] = {}
 
@@ -117,7 +128,7 @@ def _text(value: str, size: int) -> bytes:
 
 
 def item_rows(gd) -> Optional[bytes]:
-    """DSI1, the names of the party's half-giants who hold a two-handed weapon in one hand (16 bytes
+    """DSI2, the names of the party's half-giants who hold a two-handed weapon in one hand (16 bytes
     for each member, empty for the rest), the number of rows, then a row for each weapon in the game's item table, by its name as
     the item box shows it (without its plus): its kind, the hands each party member needs (1, 2, or
     1 for a half-giant with the Options' rule) and its trait."""
@@ -144,8 +155,7 @@ def item_rows(gd) -> Optional[bytes]:
         if key not in _kinds:
             _kinds[key] = (gd.item_name(name_index), specialize.KINDS[kind], gd.two_handed_type(item_type))
         name, family, both = _kinds[key]
-        if sorted(name.lower()) == sorted(family):
-            family = name.lower()  # (the sequel's own spelling of its plain weapon: Chatchka)
+        shown = name.lower() if sorted(name.lower()) == sorted(family) else family  # (the sequel's Chatchka)
         if name.startswith("item ") or name in rows:
             continue
         trait = TRAITS.get(family)
@@ -153,8 +163,9 @@ def item_rows(gd) -> Optional[bytes]:
             trait = None
         hands = bytes(1 if not both or one_hand[m] else 2 for m in range(game.PARTY_SIZE))
         heading, sentence, info = trait[:3] if trait else ("", "", "")
-        rows[name] = struct.pack(ITEM_ROW, _text(name, 32), _text(family[0].upper() + family[1:], 24), hands,
-                                 _text(heading, 24), _text(sentence, 96), _text(info, 224))
+        rows[name] = struct.pack(ITEM_ROW, _text(name, 32), _text(shown[0].upper() + shown[1:], 24), hands,
+                                 _text(heading, 24), _text(sentence, 96), _text(info, 224),
+                                 _text(BLURBS.get(family, ""), 128))
     names = b"".join(struct.pack("16s", _text(gd.creature_name(m) if one_hand[m] else "", 16))
                      for m in range(game.PARTY_SIZE))
-    return b"DSI1" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows))
+    return b"DSI2" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows))
