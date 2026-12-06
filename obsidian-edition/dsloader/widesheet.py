@@ -80,7 +80,7 @@ def _write(path: str, data: bytes) -> bool:
         return False  # The guest's stats keep updating if its optional display is closed.
 
 
-# The item board's weapon rows (the board Daaki approved, 2026-12-04): the weapon's kind when its
+# The item board's extra rows (the board Daaki approved, 2026-12-04): the weapon's kind when its
 # name doesn't say it, the hands each party member needs for it, and the kind's trait as the
 # player guide's Equipment section tells it: a heading, one sentence on the board and the rule's
 # numbers once INFO is pressed. A trait the Options tab has turned off isn't shown.
@@ -107,9 +107,10 @@ TRAITS = {
                "A damaging specialist hit trips a man-sized or smaller foe for its next turn unless it saves "
                "against paralysis. Anyone wielding it has polearm reach.", 0),
 }
-# What each kind is, a line over its trait: the Athasian weapons' from the Dark Sun weapons guide Daaki
-# gave (2026-12-06, https://www.geocities.ws/danach.geo/guide_1.html), said shorter; the numbers stay
-# the mod's (TRAITS). The other kinds have none until Daaki approves theirs.
+# What each item is, a line under its rows (Daaki's ask, 2026-12-06), in our own words: the Athasian
+# weapons from the Dark Sun weapons guide he gave (https://www.geocities.ws/danach.geo/guide_1.html), the
+# armour from its Bloodletter's Armoury (guide_2.html), the other weapons from the Arms and Equipment
+# Guide; the spells' weapons from their spells. Blurbs only: the numbers stay the mod's (TRAITS).
 BLURBS = {
     "gythka": "A thri-kreen polearm with wicked blades at either end; its thick shaft serves as a staff too.",
     "cahulaks": "Two four-bladed heads of carved mekillot bone tied to the ends of a long rope, one in each hand.",
@@ -117,10 +118,96 @@ BLURBS = {
     "double spear": "A spear with a second spearhead on its butt end.",
     "trikal": "A six-foot shaft topped by three blades over sharp serrations, its other end weighted.",
     "chatkcha": "A thri-kreen's crystal throwing wedge; its spin brings it back to the thrower when it misses.",
+    "long sword": "A one-handed blade three to four feet long, made for slashing: a warrior's mainstay, light "
+                  "and quick for its size.",
+    "short sword": "A blade about two feet long for one hand, nearly as quick as a dagger but deadlier; a good "
+                   "second weapon for archers.",
+    "two-handed sword": "A long sword lengthened to five or six feet and swung with both hands for great damage.",
+    "dagger": "A short, pointed, double-edged blade, one of the oldest weapons and the last one a fighter lets "
+              "go of.",
+    "club": "A stout length of wood, narrow at the grip and heavy at the end: anyone can find one and swing it.",
+    "mace": "The club's descendant: a short haft with a heavy head, flanged, spiked or knobbed, for crushing "
+            "through armour.",
+    "axe": "A single-edged blade on a stout four-foot haft, held in one hand and swung with the whole body's "
+           "weight.",
+    "great axe": "A battle axe made big enough for both hands; its long haft puts great force behind every blow.",
+    "pick": "A heavy piercing fluke on a haft: a miner's tool turned weapon, made to punch through armour.",
+    "quarterstaff": "A plain length of hardwood, six to nine feet long, held in both hands: the humblest weapon, "
+                    "and anyone can use it.",
+    "polearm": "A blade or hook on a long shaft held in both hands, striking from beyond a sword's reach.",
+    "bow": "A bent stave and a string, striking from far beyond the reach of claws and blades.",
+    "sling": "A strap with a pouch, whirled overhead to hurl a stone: cheap, quiet and easy to make.",
+    "staff sling": "A sling on a three- to four-foot rod, swung to hurl heavy loads such as clay stinkpots.",
+    "javelin": "A light spear with a small leaf-shaped head, as good in the hand as thrown.",
+    "darts": "Small, easily hidden throwing shafts with leaf-shaped heads, quick to throw.",
+    # (by the item's name: the sequel's net, the arrows, the spells' weapons)
+    "net": "A weighted mesh of cord, thrown from a distance to entangle a foe.",
+    "arrows": "Feathered shafts tipped with stone, bone or obsidian, loosed from a bow.",
+    "flame blade": "A blade of fire the Flame Blade spell puts in the caster's empty hand, gone when the spell "
+                   "ends.",
+    "shillelagh": "A club the Shillelagh spell makes magic, striking harder than any wood should while the spell "
+                  "lasts.",
+    "spiritual hammer": "A hammer of pure force called up by the Spiritual Hammer prayer, gone when the spell "
+                        "ends.",
+    "rainbow": "A bow of shimmering colour made by the Rainbow spell, gone when the spell ends.",
+    # armour and shields
+    "leather": "Hide of carru, erdlu or mekillot, boiled in oil and shaped to the body: the commonest armour of "
+               "the Tyr region.",
+    "hide": "The thick hide of a mekillot or an inix: stiff to move in, but its protection makes up for it.",
+    "ring": "Leather with rings of bone, chitin or horn stitched onto it; rings of metal are rare and dear.",
+    "brigandine": "Small plates of bone or chitin riveted between canvas and cloth: stiff, with gaps between the "
+                  "plates.",
+    "scale": "Leather covered in overlapping scales of erdlu or crodlu hide, or rarely metal, like a scaled "
+             "beast's skin.",
+    "chain": "Interlocking metal rings over quilted padding: the commonest metal armour in the markets, heavy "
+             "on the shoulders.",
+    "plate": "Shaped metal plates over chain, held by buckles and straps: whole suits are rare relics, cruel to "
+             "wear in the sun.",
+    "drake": "The hide of a drake, rare and splendid; the templars of every city-state put its wearer to death.",
+    "chitin": "Cured chitin plates bound over a thri-kreen's own shell.",
+    "shield": "A frame of bone with hide stretched over it, strapped to the forearm.",
+    "metal shield": "A shield of metal, a rare thing on Athas, strapped to the forearm and gripped in the hand.",
+    "helm": "A helm of hardened hide, bone or chitin; some warriors wear a hollowed-out thri-kreen skull.",
 }
-ITEM_ROW = "<32s24s4s24s96s224s128s"  # name, kind, the hands for each member (1 or 2), heading, sentence, INFO, blurb
+NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritual Hammer", "spiritual hammer"),
+         ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"))
+ARMOUR_WORDS = (("Chitin", "chitin"), ("Drake", "drake"), ("Brgnd", "brigandine"), ("Brigandine", "brigandine"),
+                ("Chain", "chain"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
+                ("hide", "hide"), ("Leather", "leather"), ("Helm", "helm"), ("Shield", "shield"))
+HEAD = game.EQUIP_SLOTS.index("head")
+ITEM_ROW = "<32s24s4s24s96s224s128s"  # name, kind, the hands for each member (1, 2; 0: not a weapon), heading, sentence, INFO, blurb
 _last_items: Optional[bytes] = None
-_kinds: Dict[Tuple[int, int], Tuple[str, str, bool]] = {}
+_kinds: Dict[Tuple[int, int], Tuple[str, str, bool, str]] = {}
+
+
+def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -> str:
+    """BLURBS' key for an item: its name's (a spell's weapon, the net, arrows), its weapon kind's, or its
+    armour's by its name, its type's other names, its slot and material; "" for none."""
+    from . import restrict
+    for word, key in NAMED:
+        if name.startswith(word):
+            return key
+    if "Arrows" in name:
+        return "arrows"
+    if kind is not None:
+        return specialize.KINDS[kind]
+    if len(typ) < game.ITEM_TYPE_SIZE:
+        return ""
+    if restrict.is_chitin(typ):
+        return "chitin"
+    if restrict.is_shield(typ):
+        return "metal shield" if restrict.material(typ) == restrict.METAL else "shield"
+    if not restrict.is_armour(typ):
+        return ""
+    for word, key in ARMOUR_WORDS:
+        if word in name:
+            return key
+    if item_type in (game.PLATE_CHEST_TYPE, game.PLATE_ARMS_TYPE, game.PLATE_LEGS_TYPE):
+        return "plate"
+    if typ[9] == HEAD:
+        return "helm"
+    plain = name.split(" +")[0] in ("Arm Armor", "Chest Armor", "Leg Armor")  # (SL's leather pieces)
+    return "leather" if plain and restrict.material(typ) == restrict.LEATHER else ""
 
 
 def _text(value: str, size: int) -> bytes:
@@ -129,12 +216,14 @@ def _text(value: str, size: int) -> bytes:
 
 def item_rows(gd) -> Optional[bytes]:
     """DSI2, the names of the party's half-giants who hold a two-handed weapon in one hand (16 bytes
-    for each member, empty for the rest), the number of rows, then a row for each weapon in the game's item table, by its name as
-    the item box shows it (without its plus): its kind, the hands each party member needs (1, 2, or
-    1 for a half-giant with the Options' rule) and its trait."""
+    for each member, empty for the rest), the number of rows, then a row for each item of the game's item
+    table that has a blurb, by its name as the item box shows it (without its plus): a weapon's kind, the
+    hands each party member needs (1, 2, or 1 for a half-giant with the Options' rule; 0 for no weapon),
+    its trait and its blurb."""
     try:
         items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
         table = gd.guest.read(items, itemgate.ITEM_RECORDS * game.ITEM_SIZE)
+        types = game.far_pointer(gd.guest, gd.ds, game.ITEM_TYPES_PTR)
     except Exception:
         return None
     if len(table) < itemgate.ITEM_RECORDS * game.ITEM_SIZE:
@@ -149,23 +238,29 @@ def item_rows(gd) -> Optional[bytes]:
         rec = table[at:at + game.ITEM_SIZE]
         item_type, name_index = struct.unpack_from("<H", rec, game.ITEM_TYPE)[0], struct.unpack_from("<H", rec, game.ITEM_NAME)[0]
         kind = specialize.kind_of(item_type)
-        if kind is None:
-            continue
+        if kind is None:  # (the sequel's Bloodletter, Promere Hammer and Jasmine by their nearest kind)
+            kind = specialize.spec_kind_of(item_type)
         key = (item_type, name_index)
         if key not in _kinds:
-            _kinds[key] = (gd.item_name(name_index), specialize.KINDS[kind], gd.two_handed_type(item_type))
-        name, family, both = _kinds[key]
-        shown = name.lower() if sorted(name.lower()) == sorted(family) else family  # (the sequel's Chatchka)
-        if name.startswith("item ") or name in rows:
+            name = gd.item_name(name_index)
+            typ = gd.guest.read(types + item_type * game.ITEM_TYPE_SIZE, game.ITEM_TYPE_SIZE) if types else b""
+            blurb = _blurb_key(gd, item_type, name, typ, kind)
+            weapon = kind is not None and blurb == specialize.KINDS[kind]
+            _kinds[key] = (name, specialize.KINDS[kind] if weapon else "", weapon and gd.two_handed_type(item_type),
+                           blurb, weapon or blurb in ("net", "flame blade", "shillelagh", "spiritual hammer",
+                                                      "rainbow"))
+        name, family, both, blurb, wielded = _kinds[key]
+        if not blurb or name.startswith("item ") or name in rows:
             continue
+        shown = name.lower() if family and sorted(name.lower()) == sorted(family) else family  # (the sequel's Chatchka)
         trait = TRAITS.get(family)
         if trait and trait[3] and not game.RULES_IN_FORCE & trait[3]:
             trait = None
-        hands = bytes(1 if not both or one_hand[m] else 2 for m in range(game.PARTY_SIZE))
+        hands = bytes((1 if not both or one_hand[m] else 2) if wielded else 0 for m in range(game.PARTY_SIZE))
         heading, sentence, info = trait[:3] if trait else ("", "", "")
-        rows[name] = struct.pack(ITEM_ROW, _text(name, 32), _text(shown[0].upper() + shown[1:], 24), hands,
+        rows[name] = struct.pack(ITEM_ROW, _text(name, 32), _text(shown[:1].upper() + shown[1:], 24), hands,
                                  _text(heading, 24), _text(sentence, 96), _text(info, 224),
-                                 _text(BLURBS.get(family, ""), 128))
+                                 _text(BLURBS.get(blurb, ""), 128))
     names = b"".join(struct.pack("16s", _text(gd.creature_name(m) if one_hand[m] else "", 16))
                      for m in range(game.PARTY_SIZE))
     return b"DSI2" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows))
