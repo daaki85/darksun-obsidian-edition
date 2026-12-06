@@ -82,30 +82,38 @@ def _write(path: str, data: bytes) -> bool:
 
 # The item board's extra rows (the board Daaki approved, 2026-12-04): the weapon's kind when its
 # name doesn't say it, the hands each party member needs for it, and the kind's trait as the
-# player guide's Equipment section tells it: a heading, one sentence on the board and the rule's
-# numbers once INFO is pressed. A trait the Options tab has turned off isn't shown.
+# player guide's Equipment section tells it: a heading, the trait's whole effect on the board (when,
+# the numbers, any save; Daaki's ask, 2026-12-06) and its exceptions once INFO is pressed. A trait the Options tab has turned off isn't shown.
 TRAITS = {
-    "gythka": ("PIERCING STRIKE", "The first swing each round can weaken the foe's armour.",
-               "The first swing each round takes -4 to hit. A damaging hit worsens the foe's AC by 1 until "
-               "the fight ends. Wounds stack up to AC 10. Other swings are normal.", game.RULE_WEAPON_TRAITS),
-    "cahulaks": ("TANGLE", "An extra off-hand attack can tangle a foe.",
-                 "A damaging hit can cost a man-sized or smaller foe its next turn. It saves against "
-                 "petrification. The two heads use two-weapon penalties.", game.RULE_WEAPON_TRAITS),
-    "staff sling": ("STINKPOTS", "Throws stinkpots that can nauseate a foe.",
-                    "A stinkpot deals 1D3 damage. A failed poison save gives -2 to hit for 1D3+1 rounds. "
-                    "Undead and poison-immune foes resist nausea.", game.RULE_WEAPON_TRAITS),
-    "polearm": ("REACH", "Reach a foe up to two squares away.",
-                "Keep the other hand free of weapons. Reach extends over creatures, up to two across and "
-                "one along. Walls block it.", 0),
-    "lotulis": ("SECOND FOE", "A specialist can strike a second adjacent foe.",
-                "With two or more swings, the last can hit another foe beside you on the first target's "
-                "side.", 0),
-    "double spear": ("SECOND FOE", "A specialist can strike a second adjacent foe.",
-                     "With two or more swings, the last can hit another adjacent foe on the first target's "
-                     "side. The second head deals 1 less damage.", 0),
-    "trikal": ("TRIP", "Two-square reach. A specialist can trip a foe.",
-               "A damaging specialist hit trips a man-sized or smaller foe for its next turn unless it saves "
-               "against paralysis. Anyone wielding it has polearm reach.", 0),
+    "gythka": ("PIERCING STRIKE", "The first swing each round is at -4 to hit. A hit that wounds makes the foe's AC "
+               "1 worse until the fight ends; each such wound adds 1, down to AC 10.",
+               "The round's other swings are normal. It works on any foe, and foes with a gythka use it too.",
+               game.RULE_WEAPON_TRAITS),
+    "cahulaks": ("TANGLE", "One more attack each round with the off head, at -4 to hit (the main head at -2), for "
+                 "the same damage. A hit that wounds a man-sized or smaller foe tangles it unless it saves "
+                 "against petrification: it loses its next turn.",
+                 "Low DEX makes both penalties worse. A ranger or Twin-blade in light armour, or a Justifier in "
+                 "any, takes none. Half-giants, large monsters, anyone Enlarged and bodiless creatures can't be "
+                 "tangled.", game.RULE_WEAPON_TRAITS),
+    "staff sling": ("STINKPOTS", "Throws stinkpots for 1D3 damage to a foe of any size. A foe hit saves against "
+                    "poison or is nauseated: -2 to hit for 1D3+1 rounds.",
+                    "Undead, and anything immune to poison, are never nauseated.", game.RULE_WEAPON_TRAITS),
+    "polearm": ("REACH", "Strikes a foe two squares away as well as one beside you: two straight, or two across "
+                "and one along, not two diagonally.",
+                "Only with no other weapon in hand (a shield, or a bow in the missile slot, is fine). It reaches "
+                "over a creature in between, not through a wall. Foes with polearms have it too.", 0),
+    "lotulis": ("SECOND FOE", "For a lotulis specialist: in a round of two or more swings, the last one strikes "
+                "a second foe beside you, if there is one.",
+                "The second foe must be an ally of the first, standing and next to you; the swing is against its "
+                "own AC.", 0),
+    "double spear": ("SECOND FOE", "For a double spear specialist: in a round of two or more swings, the last "
+                     "one strikes a second foe beside you, if there is one, for 1 less damage.",
+                     "The second foe must be an ally of the first, standing and next to you; the swing is against "
+                     "its own AC. Gladiators only.", 0),
+    "trikal": ("TRIP", "Strikes two squares away like a polearm. For a trikal specialist, a hit that wounds a "
+               "man-sized or smaller foe trips it unless it saves against paralysis: it loses its next turn.",
+               "The reach works for anyone who holds it. Half-giants, large monsters, anyone Enlarged and bodiless "
+               "creatures can't be tripped. Gladiators only.", 0),
 }
 # What each item is, a line under its rows (Daaki's ask, 2026-12-06), in our own words: the Athasian
 # weapons from the Dark Sun weapons guide he gave (https://www.geocities.ws/danach.geo/guide_1.html), the
@@ -225,7 +233,7 @@ CLOTHES = ("Pants", "Shirt", "Tunic", "Coat")  # (worn clothing, the sequel's Pa
 HEAD_WORDS = (("Ioun", "ioun stone"), ("Crown", "crown"), ("Circlet", "circlet"), ("Arrowbane", "circlet"))
 FRUIT = ("Apple", "Banana", "Corn", "Grapes", "Guava", "Lemon", "Lime", "Orange", "Passion Fruit", "Pear",
          "Starfruit", "Fruit")
-ITEM_ROW = "<32s24s4s24s96s224s128s40s"  # name, kind, the hands for each member (1, 2; 0: not a weapon), heading,
+ITEM_ROW = "<32s24s4s24s224s224s128s40s"  # name, kind, the hands for each member (1, 2; 0: not a weapon), heading,
 # sentence, INFO, blurb, the full name (FULL_NAMES; empty when the game's is whole)
 FULL_NAMES = {  # (the names the games cut short to fit their small item box, whole on the wide parchment)
     "Ring/Protection": "Ring of Protection", "Cloak/Protectn": "Cloak of Protection",
@@ -322,7 +330,7 @@ def _text(value: str, size: int) -> bytes:
 
 
 def item_rows(gd) -> Optional[bytes]:
-    """DSI3, the names of the party's half-giants who hold a two-handed weapon in one hand (16 bytes
+    """DSI4, the names of the party's half-giants who hold a two-handed weapon in one hand (16 bytes
     for each member, empty for the rest), the number of rows, then a row for each item of the game's item
     table that has a blurb, by its name as the item box shows it (without its plus): a weapon's kind, the
     hands each party member needs (1, 2, or 1 for a half-giant with the Options' rule; 0 for no weapon),
@@ -366,8 +374,8 @@ def item_rows(gd) -> Optional[bytes]:
         hands = bytes((1 if not both or one_hand[m] else 2) if wielded else 0 for m in range(game.PARTY_SIZE))
         heading, sentence, info = trait[:3] if trait else ("", "", "")
         rows[name] = struct.pack(ITEM_ROW, _text(name, 32), _text(shown[:1].upper() + shown[1:], 24), hands,
-                                 _text(heading, 24), _text(sentence, 96), _text(info, 224),
+                                 _text(heading, 24), _text(sentence, 224), _text(info, 224),
                                  _text(BLURBS.get(blurb, ""), 128), _text(FULL_NAMES.get(name, ""), 40))
     names = b"".join(struct.pack("16s", _text(gd.creature_name(m) if one_hand[m] else "", 16))
                      for m in range(game.PARTY_SIZE))
-    return b"DSI3" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows))
+    return b"DSI4" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows))
