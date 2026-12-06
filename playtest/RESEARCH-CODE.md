@@ -233,6 +233,14 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   door square) opens the mod's Look box "Door" (INFO only); the arrow, the look click and the sword
   on the door square do nothing and log nothing; the sword on Kurzak (object 29, then at square
   99,31) does nothing either: no fight starts from a click on a friendly figure.
+- **A fault only on the program after a helper's code ran may be a way back the lift lost** (the party stuck after
+  a scroll's spell was learnt, 2026-12-06, logs/2026-12-06-scroll-nudge-walk.md): a helper's `push cs / call` to a
+  routine ending in RETF comes back with IP 0FFFFh, the caller skips the rest of its code, and what called it runs on
+  with its registers and stack. Call a near routine (RET) instead; `test_interrupt_hygiene` holds BOX_NUDGE to it. To
+  find the part at fault, build the helper with it switched off (a copy of `obsidian-edition` and of `playtest/` side
+  by side, `tools/build_mod.sh` on the copy, 9 minutes) and play the step again. The wide inventory at 960x540 by
+  window pixels: Cermak's portrait 70,280, the pack's first cell 402,102, a scroll's spell icon 897,90, the exit
+  icon 773,467 (a shop's too).
 - **A number wrong only on the program may be the game reading its stack unset** (Merzol's AC
   -21876 in the pens, 2026-12-02: the effects' part of AC compared against a limit set only with one
   effect; DOSBox's leftover was harmless, the program's was not; fixed by `ac_limit_unset`). To see

@@ -208,6 +208,18 @@ class TickTests(Base):
         self.assertTrue(flags & DF)  # (the interrupted code's back)
         self.assertEqual(mu.mem_read(TSR * 16 + self.sym["box_nudge"], 1), b"\x00")
 
+    def test_nudge_calls_the_handler_part_near(self):
+        # Recompiled's lift of a "push cs / call" to MOUSE_EVENT, whose RETF ends it, lost the
+        # nudge's way back: the timer's code ran on with the nudge's registers and stack, and the
+        # party could no longer walk after a scroll's message (2026-12-06). The nudge calls
+        # MOUSE_EVENT's GIVE (a near routine, RET) instead.
+        code = self.image[self.sym["box_nudge_now"]:self.sym["box_put"]]
+        give = self.sym["mouse_event.give"]
+        calls = [at for at in range(len(code) - 2) if code[at] == 0xE8
+                 and (self.sym["box_nudge_now"] + at + 3 + struct.unpack_from("<h", code, at + 1)[0]) & 0xFFFF == give]
+        self.assertEqual(len(calls), 1)
+        self.assertNotEqual(code[calls[0] - 1], 0x0E)  # (no "push cs" before it)
+
 
 class VgaLatchTests(Base):
     """The scenes' arrow, moved from the timer, leaves the screen alone while the game writes

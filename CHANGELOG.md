@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: DSCLOG, Shattered Lands** (branch `claude/scroll-nudge-walk`, Daaki's find on Recompiled, 2026-12-06): after
+a scroll's spell was learnt, the party would no longer walk on Dark Sun Recompiled (clicks reached the game and did
+nothing). The helper's nudge, which has the inventory show the scroll's message without the pointer moving, called
+its mouse routine as `push cs / call`; Recompiled's lift of that routine's RETF lost the way back, so the timer's code
+ran on with the nudge's registers and stack and left the game unable to move the party. The nudge now calls the
+routine's near part, which calls the game's handler, as before. DOSBox was not affected. Played on both: the message
+shows, and the party walks after learning (playtest/logs/2026-12-06-scroll-nudge-walk.md).
+
 **Fixed: the Loader's Options tab** (branch `claude/options-picture`, the docs review of 2026-12-06): the GUS patches
 row's name has a line of its own; beside the three buttons it pushed **No patches** off the pane's edge at the
 window's own width. `docs/options.png` retaken (Day and night, GUS patches).
@@ -681,7 +689,6 @@ before them. Agafari Sage (685), Sandstrider (688), Drakeclaw Glove (680), Range
 (30010), Ring/Strength (31200), Cloud Helm (805), the Robe +3 the Dusk Robe, and the transfer's Rings, Belt and Helms
 their Shattered Lands names (31205-31208, 836, 844, 837): the object mend `item_names`, ravgear's copies and the
 transfer's items (`ravobjects.named`). New games and new transfers; Shattered Lands unchanged. Not played.
-
 
 **Docs: the attacks a round table to 13th level, and a ranger's spell slots in the guide's tables** (branch
 `claude/attacks-table-level-13`; the owner's asks, 2026-11-30). [The attacks a round
