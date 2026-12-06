@@ -59,6 +59,28 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader** (branch `claude/audit-2026-12-06`, the code audit of 2026-12-06): Wake of the Ravager's night
+tint, ghosts and Dresser are made again when the game restarts in the same Loader window, as Shattered Lands' are (the
+tint had kept the old helper's address). A fire priest's sun line no longer stops the rest of the cast's lines. The
+sequel's read languages on the Effects page can't raise an error under the stats lock. The freeze report is written by
+one routine (`freeze.loader_report`) from the window and the headless Loader alike.
+
+**Fixed: Wake of the Ravager's spells, against its own manual** (#613, Daaki's choice "slips and parity now",
+2026-12-06): ten spell records corrected (`ravager.RAV_SPELL_FIXES`): Lower Resistance lasts 1 turn + 1 round a level;
+Sand Spray does 1d10 and blinds 1d6 rounds, a save stopping both; the priests' Confusion lasts rounds, not turns, with a
+save at -2 as the wizards'; Sandstorm no longer gives its targets protection from lightning and +5 on the save; Heat
+Exhaustion has no save; Thorns of Binding lasts 1 turn + 1 a level; Sunray blinds 1d3 rounds; Symbol of Persuasion
+lasts 2d10 turns; and for parity with Shattered Lands, Ironskin takes a blow a caster level and Bestow Curse lasts until
+removed. The report: reports/ravager-spells-against-the-manual.md.
+
+**Fixed: both games** (#607, Daaki's find, 2026-12-06): a thief who hid stayed hidden after the fight when it ended in
+the thief's own turn: drawn see-through on the map, and the next attack, in any later fight, counted as from behind. The
+dice log ends the hiding once no fight is on (`dicelog.turn_lines`), and in Wake of the Ravager the thief turns solid
+at once (DSCLOG2's VIEW_REDRAW), not at the next step.
+
+**Fixed: Wake of the Ravager** (#608, Daaki's ask, 2026-12-06): the combat log's letters and the names over figures no
+longer flicker: their inks are taken from index 32 up (`SEQUEL_FIRST`), past the colours the sequel cycles for fire.
+
 **Changed: both games** (branch `claude/shop-s-sell-offer`, Daaki's ask, 2026-12-06): **S** on a shop's screen no
 longer shuts the shop. It shows the game's own sell box with the total for the member's plain gear (`I'll give you
 95$`, TAKE IT, LEAVE IT); TAKE IT sells and the screen shows SOLD!, the money and the backpack anew; with nothing to

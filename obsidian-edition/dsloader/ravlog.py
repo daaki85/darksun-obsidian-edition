@@ -1618,6 +1618,10 @@ class RavDiceLog(dicelog.DiceLog):
         self._ef_stats_written = None  # (a new helper at the same header: EF_STATS written anew)
         self._rav_stats_written = None  # (and STATS)
         self._untangled = None  # (and UNTANGLED)
+        # A new game (a restart reattaches this log): the tint, the ghosts and the Dresser are made
+        # again from it at their next pass, as SL's attach makes its own, never kept from the last
+        # game (the tint's tables at the old helper's address, the Dresser's old GameData).
+        self._rav_night = self._rav_ghosts = self._rav_dresser = None
         if self.text is not None:  # (the sequel's portraits apart from SL's: RAV_PORTRAITS)
             self.text = SequelText(self.text)
         return result
@@ -2681,7 +2685,14 @@ class RavDiceLog(dicelog.DiceLog):
             self._locks_written = data
 
     def read_languages(self, member: int) -> int:
-        """The percentage on DSCLOG2's Effects page (SH_READ_LANG)."""
+        """The percentage on DSCLOG2's Effects page (SH_READ_LANG); 0 when the memory can't say (it
+        runs under the stats lock: never an exception there, as SL's)."""
+        try:
+            return self._read_languages(member)
+        except (struct.error, IndexError, ValueError):
+            return 0
+
+    def _read_languages(self, member: int) -> int:
         gd = self.game
         level = gd.class_level(member, game.THIEF)
         if not level:

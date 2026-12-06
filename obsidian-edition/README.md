@@ -304,7 +304,8 @@ It reads the game's data from the GOG folder and the mod's `dos` folder, and kee
 (`build\ds1o` and the like: the memory images and the translated code) next to itself; DOSBox's own settings (the speed, the
 picture, the music device) don't apply to it, but the **Game window** choice does ([16:9 sizes](#every-time-you-play) in its wide view).
 In the wide view the Loader also gives it the text its screens show beside the game's: the creation screen's
-panel on each race, class and kit, from these pages, and each weapon's kind, hands and trait in the item box.
+panel on each race, class and kit, from these pages, and in the item box each item's full name, a weapon's kind,
+hands and trait, and a line on what the weapon or armour is.
 Double-clicked on its own, in or beside this folder, its picker's buttons marked
 OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader launch`, naming the
 program with `--recompiled`: that start is the program's whatever engine is chosen on the Options tab):

@@ -4,7 +4,7 @@ The helpers (DSCLOG's and DSCLOG2's DAY AND NIGHT) read the high bits of the hea
 the Loader writes once a second (dicelog._kit_tick, header_bits), whatever the rules:
 
 - DN_NIGHT: the game's clock is in the night's hours (stealth.night: 18:00 to 06:00, the switch on).
-- DN_SUN_MAP: the map is open to the sun though roofed to the kits (stealth.SUN_ONLY: SL's slave pens).
+- DN_SUN_MAP: the map is open to the sun though roofed to the kits (stealth.SUN_ONLY: SL's three maps open to the sun, regions 06h, 26h and 29h).
 - DN_DARK: night, and the party under the open sky (a member's KIT_OUTDOORS bit, or DN_SUN_MAP's map).
 
 With them, at night undead hit 1 better (NIGHT_HIT) and count 1 hit die more against Turn Undead (NIGHT_HD);
