@@ -225,7 +225,19 @@ CLOTHES = ("Pants", "Shirt", "Tunic", "Coat")  # (worn clothing, the sequel's Pa
 HEAD_WORDS = (("Ioun", "ioun stone"), ("Crown", "crown"), ("Circlet", "circlet"), ("Arrowbane", "circlet"))
 FRUIT = ("Apple", "Banana", "Corn", "Grapes", "Guava", "Lemon", "Lime", "Orange", "Passion Fruit", "Pear",
          "Starfruit", "Fruit")
-ITEM_ROW = "<32s24s4s24s96s224s128s"  # name, kind, the hands for each member (1, 2; 0: not a weapon), heading, sentence, INFO, blurb
+ITEM_ROW = "<32s24s4s24s96s224s128s40s"  # name, kind, the hands for each member (1, 2; 0: not a weapon), heading,
+# sentence, INFO, blurb, the full name (FULL_NAMES; empty when the game's is whole)
+FULL_NAMES = {  # (the names the games cut short to fit their small item box, whole on the wide parchment)
+    "Ring/Protection": "Ring of Protection", "Cloak/Protectn": "Cloak of Protection",
+    "Boots/Elvenkind": "Boots of Elvenkind", "Cloak/Elvenkind": "Cloak of Elvenkind",
+    "Bracers/Defns": "Bracers of Defense", "Helm/Contempltn": "Helm of Contemplation",
+    "Amulet/MagicRes": "Amulet of Magic Resistance", "Girdle/Back Def": "Girdle of Back Defense",
+    "Girdle of Urnst": "Golden Girdle of Urnst", "Tome/Understand": "Tome of Understanding",
+    "Metal Detection": "Wand of Metal Detection", "Brgnd. Arm Armor": "Brigandine Arm Armor",
+    "Brgnd.Chst Armor": "Brigandine Chest Armor", "Brgnd.Leg Armor": "Brigandine Leg Armor",
+    "Scarab/Protectn": "Scarab of Protection", "Ring/Strength": "Ring of Strength",
+    "Bow/Accuracy": "Bow of Accuracy",
+}
 _last_items: Optional[bytes] = None
 _kinds: Dict[Tuple[int, int], Tuple[str, str, bool, str]] = {}
 
@@ -310,11 +322,11 @@ def _text(value: str, size: int) -> bytes:
 
 
 def item_rows(gd) -> Optional[bytes]:
-    """DSI2, the names of the party's half-giants who hold a two-handed weapon in one hand (16 bytes
+    """DSI3, the names of the party's half-giants who hold a two-handed weapon in one hand (16 bytes
     for each member, empty for the rest), the number of rows, then a row for each item of the game's item
     table that has a blurb, by its name as the item box shows it (without its plus): a weapon's kind, the
     hands each party member needs (1, 2, or 1 for a half-giant with the Options' rule; 0 for no weapon),
-    its trait and its blurb."""
+    its trait, its blurb and its full name where the game cuts it short."""
     try:
         items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
         table = gd.guest.read(items, itemgate.ITEM_RECORDS * game.ITEM_SIZE)
@@ -355,7 +367,7 @@ def item_rows(gd) -> Optional[bytes]:
         heading, sentence, info = trait[:3] if trait else ("", "", "")
         rows[name] = struct.pack(ITEM_ROW, _text(name, 32), _text(shown[:1].upper() + shown[1:], 24), hands,
                                  _text(heading, 24), _text(sentence, 96), _text(info, 224),
-                                 _text(BLURBS.get(blurb, ""), 128))
+                                 _text(BLURBS.get(blurb, ""), 128), _text(FULL_NAMES.get(name, ""), 40))
     names = b"".join(struct.pack("16s", _text(gd.creature_name(m) if one_hand[m] else "", 16))
                      for m in range(game.PARTY_SIZE))
-    return b"DSI2" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows))
+    return b"DSI3" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows))
