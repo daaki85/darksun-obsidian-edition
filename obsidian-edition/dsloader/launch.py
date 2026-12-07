@@ -223,8 +223,9 @@ def built_line(game_dir: str) -> str:
     """The log's line when a Build both's second build, of the game in GAME_DIR, is done."""
     from . import ravager
     second = "Wake of the Ravager" if ravager.is_wotr_dir(game_dir) else "Shattered Lands"
-    return (f"Both games are built ({second} just now). Neither was started: press Play Shattered Lands "
-            "or Play Wake of the Ravager when you want to play.")
+    return (f"Both games are built ({second} just now). Press Play Shattered Lands or Play Wake of the "
+            "Ravager to start one.")
+
 
 
 # Dark Sun Recompiled's Gravis UltraSound music: the player's GUS patches, a folder (Gravis's

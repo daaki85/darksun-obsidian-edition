@@ -1345,6 +1345,9 @@ class Viewer:
         if building and code == 0:
             self._append_dice([launch.built_line(self._game_dir)])
             self._start_state()
+            self.root.deiconify()  # (Daaki: the Loader's window up, its Play buttons ready; no question)
+            self.root.lift()
+            self.root.focus_force()
             return
         self._append_dice([launch.closed_line(code)])
         note = launch.game_end_note()
@@ -1374,7 +1377,7 @@ class Viewer:
             return
         self._building_other = True
         self._append_dice(["The game is built. Now building the other one (its window shows how far it "
-                           "has got); neither game starts."])
+                           "has got)."])
 
     def _crash_report(self, code: int, note) -> None:
         """DOSBox crashed, or the game stopped with an error: save what is known of it in

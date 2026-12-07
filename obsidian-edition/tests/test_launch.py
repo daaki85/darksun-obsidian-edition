@@ -206,7 +206,7 @@ class LaunchTests(unittest.TestCase):
                 self.assertEqual(launch.build_both_env({}, program, wotr), {launch.BUILD_BOTH_ENV: "1"})
                 launch.other_game_dir = lambda game: None           # (the other game not found)
                 self.assertEqual(launch.build_both_env({}, program, wotr), {})
-                self.assertIn("Wake of the Ravager just now", launch.built_line(wotr))
+                self.assertEqual(launch.built_line(wotr).split(". ")[0], "Both games are built (Wake of the Ravager just now)")
                 self.assertIn("Shattered Lands just now", launch.built_line(sl))
                 launch._BUILD_ONLY = True                           # (the second build: no offer, no question)
                 launch.other_game_dir = lambda game: sl

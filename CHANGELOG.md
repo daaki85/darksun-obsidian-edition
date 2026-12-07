@@ -63,7 +63,8 @@ Releases, newest first (2.17.1 and older in the archive):
 games): Recompiled's build question gets a **Build both** button (darksun-recompiled's branch
 `claude/builder-hover-build-both`, which also lights the button under the mouse). The program builds the game it was
 started with and ends with code 75; the Loader then makes the other game's files and starts the program on it with
-`--build-only --build-yes`, and says when both are built. Neither game starts. Offered only when the Loader finds
+`--build-only --build-yes`. Once both are built, the Loader's window comes up with its Play buttons; no game starts
+by itself. Offered only when the Loader finds
 the other game (`DS_LOADER_BUILD_BOTH`) and, for Wake of the Ravager, the program has its mod.
 
 **Fixed: the purse's sound after S's TAKE IT** (branch `claude/sell-sound-now`, Daaki's find of 2026-12-07, both

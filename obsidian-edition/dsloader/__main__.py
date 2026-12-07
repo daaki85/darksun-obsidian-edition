@@ -521,7 +521,14 @@ def cmd_play(args) -> None:
                 return
             second, _ = launch.launch(other, "Play " + title, build_only=True)
             second.wait()
-            tell(launch.built_line(other) if second.returncode == 0 else launch.closed_line(second.returncode))
+            if second.returncode != 0:
+                tell(launch.closed_line(second.returncode))
+                return
+            note(launch.built_line(other))
+            launch.release_game()
+            from .viewer import run  # (Daaki: then the Loader's window, its Play buttons ready)
+            run(Layout.load(DEFAULT_LAYOUT), lambda: connect(argparse.Namespace(pid=None, host_base=None)),
+                connect_pid=lambda pid: connect(argparse.Namespace(pid=pid, host_base=None)))
             return
         crash = launch.game_end_note()
         if dosbox.returncode != 0 or crash:
