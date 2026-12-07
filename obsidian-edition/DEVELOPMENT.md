@@ -772,6 +772,9 @@ What these pages owe to others:
   with it.
 - **SSI's note 2712** for Wake of the Ravager (the same engine): [graphics disappearing in a busy
   area](DEVELOPMENT-CONTENT.md#graphics-disappearing-in-a-busy-area).
+- **[dsun_music](https://github.com/JohnGlassmyer/dsun_music)**, John Glassmyer's tools for the games' files
+  (MIT licence): the play kit's `regionmap.py` is a port of its region-tool (how a region's ground, walls
+  and objects are read and drawn, and the sequel's PLAN/PLNR picture forms), its notice in the tool's header.
 - **The X11 misc-fixed 5x7 font** (public domain): the combat log panel's lines (`smallfont.py`).
 - **DOSBox 0.74's source**, which comes with the game: [where DOSBox's memory
   is](DEVELOPMENT-INTERNALS.md#where-dosboxs-memory-is).

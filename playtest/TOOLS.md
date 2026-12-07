@@ -185,6 +185,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravweights.py [N...] [--str N=S]` | Wake of the Ravager's item weights as the running game has them: the type table's +2 byte (DS:19CDh, 15 bytes a type) for each item combatant N carries (default 0-3), their total, the creature's STR (+19h, the index... |
 | `ravxfer_check.py SAVE.SAV [SAVE.SAV...]` | the Loader's party transfer (dsloader/ravtransfer.py) set against SSI's own (CHARTRAN.EXE, through chartran.sh) on each Shattered Lands save: every roster chunk the two write (CHAR, CACT, SPST, PSST, PSIN) compared,... |
 | `rec.py [FIRST LAST]` | the combat records (58 bytes) of creatures FIRST to LAST (default the party, 0-3), hex from +10h, to find a field by comparing what the screen shows |
+| `regionmap.py [--rav] [--grid] [--walls] REGION\|all OUT` | a picture of a whole region straight from the game's files, with no game running (mapshot.py needs the party there): the ground, the walls and every object the region file places, one map unit a pixel (2048 x 1568,... |
 | `restalarm.sh` | in the fire room (toalarm.sh), rest at the ring (map 1931, 856) with the look pointer until Kurzak calls, then wait there till his patience runs out: the alarm, and a fight with the guards. |
 | `restfixmem.py [check\|fix\|undo]` | the rest routine's pass 2 (DSUN.EXE 8066Dh, overlay 5E8h) in the overlay buffer, if loaded: `check` says which version is there (the game's: the effects read before the free cures; |
 | `resthere.sh X Y` | rest at the fire ring at screen X Y in Shattered Lands (ringrest.sh's steps for any ring: the eye, a slow press, the walk arrow back, about 8 s). |
@@ -197,8 +198,8 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `scroll.py DX DY` | drag the map view with the middle mouse button by DX, DY game pixels (the user's advice, 2026-11-01): the way to see past walls, where the view won't scroll by itself. |
 | `scrolltest.py [shinobi] [give]` | member 0 made an 8th-level Shinobi (memory only: never save after) and the defilers' scrolls (defilerscrolls.scroll) given to members 0 and 2. |
 | `scwatch.py [SECONDS]` | DSCLOG's shadow cache (SHADOW CACHE, the far block's FAR_SC: SC_SLOTS slots) watched while the game runs, every second: the slots filled (a slot's first word not 0), the next to fill (SC_NEXT), and how many times the... |
+| `sellsound.py` | on a shop's screen (openshop.sh), S and TAKE IT as selltime.py, then the purse's sound followed: SOUND_REQ (+1822) asked and played (FFFFh again) while the shop's screen is still up (DS:11B2h 1), or not... |
 | `selltime.py` | on a shop's screen (openshop.sh), S pressed and TAKE IT clicked, timing the Loader's answers to each (SB_OFFER, then SB_TAKE to SB_DONE), on DOSBox or the recompiled program (logs/2026-12-07-loot-sell-pause.md). |
-| `sellsound.py` | on a shop's screen, S and TAKE IT as selltime.py, then whether the purse's sound (SOUND_REQ) was asked and played while the shop is still up (`PT_RAV=1 BOX_OFF=1914 SCREEN=0x143D` for Wake of the Ravager, its dice log running) (logs/2026-12-07-sell-sound.md). |
 | `session.py start\|stop PIDFILE [COMMAND ...]` | manage processes started by the playtest kit. |
 | `setarrows.py MEMBER N` | the member's quiver stack's count made N, in memory (never save after; |
 | `setcount.py [N]` | read (and with N, write) the arena's visit count, the game's number 12 (4: the next trip is Scar's). |
