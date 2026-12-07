@@ -10,6 +10,21 @@ game's state from afterwards. Everything goes in one zip in crash-logs/.
 Wake of the Ravager's helper, DSCLOG2, keeps TICKS the same way at the same header fields; its header's
 signature (SEQUEL_SIG) tells the report the sequel's DS (ravager.DGROUP) and its program's header
 (SEQUEL_EXE_HEADER), and its memory block is DSUNLOG2.
+
+On Dark Sun Recompiled (the game translated to a native program) the helper's notes hold the place of
+the game's last call, not the code running, so the report leaves them out and reads the program's own
+status record instead (RECOMPILED_STATUS, written after every frame of its window): whether its window
+and the game's code still move, the last functions the game entered, the wide map's passes and who
+held the map while the window waited. With the end of its dsun.log. A Watch notices when the window or
+the game's code stops for a while, so the Loader can write the report before Windows closes the game.
+
+The zip is also what a tester sends to have the freeze played again (bundle_files, Daaki's ask of
+2026-12-07): the Loader can't make a save while the game is stopped (only the game's own code writes
+one), so it takes the newest ones there are: the game's running file DARKRUN.GFF (its working copy
+of the game, which a save copies), DARKSAVE.GFF and the roster CHARSAVE.GFF, the newest save
+files of every page (the quick saves and autosaves too), the Loader's settings, and the logs (Dark Sun
+Recompiled's dsun.log and dsun-previous.log, DOSBox-X's, the headless Loader's play.log). Every text in
+it has the player's name taken out of the paths it names (private).
 """
 
 import os
@@ -18,7 +33,7 @@ import struct
 import time
 import zipfile
 from collections import Counter
-from typing import Callable, Dict, List, NamedTuple, Optional
+from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Tuple
 
 from . import game
 from .dicelog import HDR_SIG
@@ -36,6 +51,69 @@ SEQUEL_DGROUP = 0x47E0  # the sequel's DS less its load segment (ravager.DGROUP)
 CODE_BYTES = 24  # what is at each place now
 WATCH_SECONDS = 1.0  # how long the report watches the counters for moving
 BIOS_SEG = 0xF000
+
+# Dark Sun Recompiled's status record (its runtime/bios.c, bios_status): F000:FF40, below its name
+RECOMPILED_MARK_AT, RECOMPILED_MARK = 0xFFFC0, b"DARKSUN-RECOMPILED"
+RECOMPILED_STATUS, STATUS_SIG, STATUS_SIZE, STATUS_LAST = 0xFFF40, b"DSRSTAT1", 0x80, 16
+
+
+class Status(NamedTuple):
+    clock_ms: int  # the window's clock, after its last frame
+    entered: int  # functions of the game's code entered
+    ticks: int  # timer strikes delivered to the game
+    passes: int  # wide map passes run
+    runaways: int  # ... and given up as runaways
+    pass_ms: int  # how long the pass running now has taken (0: none)
+    window_waited_ms: int  # how long the window has gone without the map (0: it has it)
+    in_pass: bool
+    in_irq: bool
+    int_depth: int
+    holder: str  # who held the map while the window waited
+    last: List[int]  # the last functions entered (their addresses), oldest first
+
+
+def is_recompiled(read: Callable[[int, int], bytes]) -> bool:
+    return read(RECOMPILED_MARK_AT, len(RECOMPILED_MARK)) == RECOMPILED_MARK
+
+
+def recompiled_status(read: Callable[[int, int], bytes]) -> Optional[Status]:
+    """Dark Sun Recompiled's status record, None if there is none (DOSBox, or a program before it)."""
+    raw = read(RECOMPILED_STATUS, STATUS_SIZE)
+    if len(raw) < STATUS_SIZE or raw[:8] != STATUS_SIG:
+        return None
+    nums = struct.unpack_from("<7I", raw, 8)
+    return Status(*nums, bool(raw[36]), bool(raw[37]), raw[38],
+                  raw[40:64].split(b"\0")[0].decode("ascii", "replace"),
+                  [a for a in struct.unpack_from(f"<{STATUS_LAST}I", raw, 64)])
+
+
+def recompiled_lines(first: Optional[Status], second: Optional[Status], seconds: float) -> List[str]:
+    """What Dark Sun Recompiled's status record says, read twice SECONDS apart."""
+    if second is None:
+        return ["This is Dark Sun Recompiled, but its status record wasn't found (a program from before "
+                "the freeze report read it)."]
+    lines = []
+    if first is not None:
+        moved = {k: (getattr(second, k) - getattr(first, k)) & 0xFFFFFFFF
+                 for k in ("clock_ms", "entered", "ticks", "passes")}
+        lines.append("Its window " + ("has stopped: its clock didn't move" if not moved["clock_ms"] else
+                                      f"still runs (its clock moved {moved['clock_ms']} ms)")
+                     + f" in {seconds:g} s.")
+        lines.append("The game's code " + (f"ran: {moved['entered']:,} functions entered" if moved["entered"] else
+                                           "has stopped: no function entered")
+                     + f", the timer struck {moved['ticks']} times, {moved['passes']} wide map passes.")
+    if second.in_pass:
+        lines.append(f"A wide map pass is running, for {second.pass_ms} ms so far.")
+    if second.window_waited_ms:
+        lines.append(f"The window has gone {second.window_waited_ms / 1000:.1f} s without the map "
+                     f"(held by {second.holder or 'the game, where unknown'}).")
+    if second.runaways:
+        lines.append(f"Wide map passes given up as runaways: {second.runaways} of {second.passes}.")
+    lines.append(f"In an interrupt: {'yes' if second.in_irq else 'no'}; interrupts nested: {second.int_depth}.")
+    last = [f"fn_{a:05X}" if a else "?" for a in second.last]
+    lines += ["", "The last functions the game entered, newest first (dsun.log names them the same):"]
+    lines += ["  " + " ".join(reversed(last[k:k + 8])) for k in range(len(last) - 8, -1, -8)]
+    return lines
 
 
 class Tick(NamedTuple):
@@ -117,13 +195,18 @@ def _watch(read: Callable[[int, int], bytes], hdr: int, seconds: float) -> Dict[
 
 def report_text(read: Callable[[int, int], bytes], hdr: Optional[int], ds: Optional[int], stamp: str,
                 version: str, switches: Dict[str, object], dice: str, dialogue: str,
-                moved: Optional[Dict[str, int]]) -> str:
+                moved: Optional[Dict[str, int]], status: Optional[tuple] = None,
+                program_log: Optional[str] = None) -> str:
     """The report's text (READ the guest's memory; HDR DSCLOG's header's address, DS the game's
-    data segment, either None when not found)."""
+    data segment, either None when not found). On Dark Sun Recompiled STATUS is its status record
+    read before and after the watch, and PROGRAM_LOG the end of its dsun.log."""
     lines = [f"Obsidian Edition freeze report, {stamp}", f"Loader {version}", ""]
     sequel = hdr is not None and is_sequel(read, hdr)
     if sequel:
         lines[-1:] = ["Wake of the Ravager", ""]
+    recompiled = is_recompiled(read)
+    if recompiled:
+        lines[-1:] = ["Dark Sun Recompiled"] + recompiled_lines(*(status or (None, None)), WATCH_SECONDS) + [""]
     load_seg = (ds - (SEQUEL_DGROUP if sequel else game.DGROUP) if ds is not None
                 else load_from_block(read(0, 0xA0000)))
     if hdr is None:
@@ -137,22 +220,26 @@ def report_text(read: Callable[[int, int], bytes], hdr: Optional[int], ds: Optio
         if moved is not None:
             lines.append(f"In {WATCH_SECONDS:g} s the timer was noted {moved['tick']} times "
                          f"(0: the game's timer isn't striking) and the map's main loop ran {moved['main']} times.")
-        found = ticks(read, hdr)
-        lines += [""] + summary(found, tsr_seg, load_seg, sequel)
-        lines += ["", "Where the game was as its timer struck, newest first (every 32nd strike):",
-                  "  CS:IP      flags SS:SP      BP   DS   ES    whose"]
-        for t in reversed(found):
-            lines.append(f"  {t.cs:04X}:{t.ip:04X}  {t.flags:04X}  {t.ss:04X}:{t.sp:04X}  {t.bp:04X} {t.ds:04X} "
-                         f"{t.es:04X}  {place(t.cs, t.ip, tsr_seg, load_seg, sequel)}")
-        lines += ["", "The code at each place now:"]
-        for cs, ip in dict.fromkeys((t.cs, t.ip) for t in reversed(found)):
-            lines.append(f"  {cs:04X}:{ip:04X}  {read(cs * 16 + ip, CODE_BYTES).hex(' ')}")
-        if found:
-            t = found[-1]
-            lines += ["", f"The newest stack (SS:SP {t.ss:04X}:{t.sp:04X}), 64 words:"]
-            words = struct.unpack("<64H", read(t.ss * 16 + t.sp, 128))
-            for k in range(0, 64, 16):
-                lines.append("  " + " ".join(f"{w:04X}" for w in words[k:k + 16]))
+        found = [] if recompiled else ticks(read, hdr)  # (Recompiled's: the last call's place, not the code running)
+        if recompiled:
+            lines += ["", f"(Where {name} noted the timer struck is left out: on Dark Sun Recompiled it is the "
+                      "last call's place. The functions entered above stand for it.)"]
+        else:
+            lines += [""] + summary(found, tsr_seg, load_seg, sequel)
+            lines += ["", "Where the game was as its timer struck, newest first (every 32nd strike):",
+                      "  CS:IP      flags SS:SP      BP   DS   ES    whose"]
+            for t in reversed(found):
+                lines.append(f"  {t.cs:04X}:{t.ip:04X}  {t.flags:04X}  {t.ss:04X}:{t.sp:04X}  {t.bp:04X} {t.ds:04X} "
+                             f"{t.es:04X}  {place(t.cs, t.ip, tsr_seg, load_seg, sequel)}")
+            lines += ["", "The code at each place now:"]
+            for cs, ip in dict.fromkeys((t.cs, t.ip) for t in reversed(found)):
+                lines.append(f"  {cs:04X}:{ip:04X}  {read(cs * 16 + ip, CODE_BYTES).hex(' ')}")
+            if found:
+                t = found[-1]
+                lines += ["", f"The newest stack (SS:SP {t.ss:04X}:{t.sp:04X}), 64 words:"]
+                words = struct.unpack("<64H", read(t.ss * 16 + t.sp, 128))
+                for k in range(0, 64, 16):
+                    lines.append("  " + " ".join(f"{w:04X}" for w in words[k:k + 16]))
         lines += ["", f"{name}'s header ({HEADER_BYTES} bytes):"]
         head = read(hdr, HEADER_BYTES)
         for k in range(0, HEADER_BYTES, 24):
@@ -161,6 +248,8 @@ def report_text(read: Callable[[int, int], bytes], hdr: Optional[int], ds: Optio
     lines += [f"  {key}: {value!r}" for key, value in sorted(switches.items())]
     lines += ["", "The dice log's last lines:", _last_lines(dice, 300),
               "", "The dialogue's last lines:", _last_lines(dialogue, 80), ""]
+    if recompiled:
+        lines += ["Dark Sun Recompiled's log (dsun.log), its last lines:", program_log or "(not found)", ""]
     return "\n".join(lines)
 
 
@@ -171,9 +260,96 @@ def _last_lines(text: str, count: int) -> str:
 KEEP_REPORTS = 20  # the freeze reports kept in crash-logs (about 1 MB each): the newest, the rest removed
 
 
-def write_report(folder: str, now: float, text: str, memory: bytes) -> str:
-    """Save the report and the memory as crash-logs/freeze-YYYY-MM-DD-HHMMSS.zip (a number after
-    it if there is one already), the older ones past KEEP_REPORTS removed (prune); returns its path."""
+SAVES_KEPT = 5  # the newest save files in the zip (of every page: the quick saves and autosaves too)
+GAME_FILES = ("DARKRUN.GFF", "DARKSAVE.GFF", "CHARSAVE.GFF")  # the running save, its start, the roster
+SAVE_FILE = re.compile(r"^SAV[A-Z]\d\d\.SAV$", re.IGNORECASE)  # (SAVE01.SAV, SAVB01, ... SAVQ10)
+LOG_BYTES = 2_000_000  # a log's end kept (dsun.log can grow to tens of MB; the end is the freeze)
+_HOME = re.compile(r"(?i)\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n\"']+"
+                   r"|(/(?:home|Users)/)[^/\r\n\"']+")
+
+
+def private(text: str) -> str:
+    """TEXT with the player's name taken out of the paths it names (C:\\Users\\NAME\\..., /home/NAME/...:
+    NAME made <you>; a JSON file's doubled backslashes too)."""
+    return _HOME.sub(lambda m: (m.group(1) or m.group(2)) + "<you>", text)
+
+
+def _stamp(when: float) -> str:
+    return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(when))
+
+
+def _read(path: str, limit: Optional[int] = None) -> Optional[bytes]:
+    try:
+        with open(path, "rb") as f:
+            if limit is not None:
+                f.seek(0, os.SEEK_END)
+                f.seek(max(0, f.tell() - limit))
+            return f.read()
+    except OSError:
+        return None
+
+
+def bundle_files(game_dir: Optional[str], wotr: bool, overlay: bool, logs: Iterable[str] = ()
+                 ) -> Tuple[List[Tuple[str, bytes]], List[str]]:
+    """What a freeze report carries besides itself, to play the freeze again: the game's DARKRUN.GFF,
+    DARKSAVE.GFF and CHARSAVE.GFF and its SAVES_KEPT newest save files (GAME_DIR's, where the game
+    sees them: namedsaves.visible_save; WOTR Wake of the Ravager's, OVERLAY GOG's cloud_saves over
+    the folder), as saves/NAME; and LOGS (paths: those there, their last LOG_BYTES, private), as
+    logs/NAME. Returns them and a line on each for the report."""
+    from . import namedsaves
+    files: List[Tuple[str, bytes]] = []
+    lines: List[str] = []
+    if game_dir and os.path.isdir(game_dir):
+        found: Dict[str, str] = {}
+        for folder in dict.fromkeys((namedsaves.saves_dir(game_dir, wotr, overlay), game_dir)):
+            try:
+                names = os.listdir(folder)
+            except OSError:
+                continue
+            for name in names:
+                if SAVE_FILE.match(name) and name.upper() not in found and os.path.isfile(os.path.join(folder, name)):
+                    found[name.upper()] = os.path.join(folder, name)
+        def when(path: str) -> float:
+            try:
+                return os.path.getmtime(path)
+            except OSError:
+                return 0.0
+        newest = sorted(found.values(), key=when, reverse=True)[:SAVES_KEPT]
+        wanted = [namedsaves.visible_save(game_dir, name, wotr, overlay) for name in GAME_FILES]
+        for path in [p for p in wanted if p] + newest:
+            data = _read(path)
+            if data is None:
+                continue
+            name = os.path.basename(path).upper()
+            files.append((f"saves/{name}", data))
+            typed = namedsaves.save_name(data, wotr) if SAVE_FILE.match(name) else None
+            lines.append(f"  saves/{name}, written {_stamp(when(path))}" + (f": \"{typed}\"" if typed else ""))
+        if not wanted[0]:
+            lines.append(f"  ({GAME_FILES[0]} wasn't found: no game started from this folder yet, or the "
+                         "game runs from another folder.)")
+    else:
+        lines.append("  (The game's folder isn't known, so no saves are in it.)")
+    for path in logs:
+        data = _read(path, LOG_BYTES)
+        if data is None:
+            continue
+        name = os.path.basename(path)
+        try:
+            cut = os.path.getsize(path) > len(data)
+        except OSError:
+            cut = False
+        if cut:  # (from its first whole line)
+            data = data[data.find(b"\n") + 1:]
+        files.append((f"logs/{name}", private(data.decode("utf-8", errors="replace")).encode("utf-8")))
+        lines.append(f"  logs/{name}" + (" (its end)" if cut else ""))
+    return files, lines
+
+
+def write_report(folder: str, now: float, text: str, memory: bytes,
+                 files: Iterable[Tuple[str, bytes]] = ()) -> str:
+    """Save the report, the memory and FILES (name in the zip, bytes: bundle_files') as
+    crash-logs/freeze-YYYY-MM-DD-HHMMSS.zip (a number after it if there is one already), the older
+    ones past KEEP_REPORTS removed (prune); returns its path."""
     os.makedirs(folder, exist_ok=True)
     stem = os.path.join(folder, time.strftime("freeze-%Y-%m-%d-%H%M%S", time.localtime(now)))
     path, n = stem + ".zip", 1
@@ -183,6 +359,8 @@ def write_report(folder: str, now: float, text: str, memory: bytes) -> str:
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("freeze-report.txt", text)
         z.writestr("memory.bin", memory)
+        for name, data in files:
+            z.writestr(name, data)
     prune(folder, path)
     return path
 
@@ -206,16 +384,113 @@ def prune(folder: str, kept: str, keep: int = KEEP_REPORTS) -> None:
 
 
 def freeze_report(read: Callable[[int, int], bytes], hdr: Optional[int], ds: Optional[int], version: str,
-                  switches: Dict[str, object], dice: str, dialogue: str, folder: str) -> str:
-    """Watch the counters a moment, write the report and the memory; returns the zip's path."""
+                  switches: Dict[str, object], dice: str, dialogue: str, folder: str,
+                  program_log: Callable[[], Optional[str]] = lambda: None, heading: str = "",
+                  bundle: Callable[[Optional[bool]], Tuple[List[Tuple[str, bytes]], List[str]]] =
+                  lambda sequel: ([], [])) -> str:
+    """Watch the counters a moment, write the report and the memory; returns the zip's path.
+    PROGRAM_LOG gives the end of Dark Sun Recompiled's dsun.log (read after the watch); HEADING, a
+    line put first (why the report was written, when the Loader wrote it by itself); BUNDLE, the
+    saves and logs to put in the zip as well (bundle_files'), told whether the game is the sequel
+    (None: not known, its helper not found)."""
     now = time.time()
     memory = read(0, game.CONVENTIONAL_AND_UPPER)
     if hdr is None:  # (the dice log no longer attached: the game's memory overwritten, say, its DS lost)
         hdr = find_header(memory)
-    moved = _watch(read, hdr, WATCH_SECONDS) if hdr is not None else None
+    first = recompiled_status(read)
+    if hdr is not None:
+        moved = _watch(read, hdr, WATCH_SECONDS)
+    else:
+        moved = None
+        time.sleep(WATCH_SECONDS if first is not None else 0)
+    status = (first, recompiled_status(read))
     text = report_text(read, hdr, ds, time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), version,
-                       switches, dice, dialogue, moved)
-    return write_report(folder, now, text, memory)
+                       switches, dice, dialogue, moved, status, program_log())
+    files, listed = bundle(None if hdr is None else is_sequel(read, hdr))
+    text += "\n".join(["", "Also in this zip, to play the freeze again (the Loader can't save a stopped game, so these "
+                        "are the newest it had; memory.bin is the game's memory as it stopped):"] + listed) + "\n"
+    if heading:
+        text = heading + "\n\n" + text
+    return write_report(folder, now, private(text), memory, files)
+
+
+def loader_report(read: Callable[[int, int], bytes], log, dice: str, dialogue: str, started: float,
+                  heading: str = "") -> str:
+    """freeze_report as the Loader writes it, from its window or headless: LOG the dice log (its
+    header and data segment while attached, else found again), the switches as they are, the
+    Loader's crash folder and Dark Sun Recompiled's dsun.log since STARTED; with the saves and logs
+    of loader_bundle."""
+    from . import __version__, launch  # (launch imports much: only when a report is written)
+    attached = log is not None and log.attached
+    hdr = log.tsr_hdr if attached else None
+    ds = log.game.ds if attached and log.game is not None else None
+    settings = launch.load_settings()
+    return freeze_report(read, hdr, ds, __version__, launch.effective_switches(settings),
+                         dice, dialogue, launch.CRASH_DIR,
+                         lambda: launch.recompiled_log_tail(launch.STARTED, started) if launch.STARTED else None,
+                         heading, lambda sequel: loader_bundle(settings, sequel, is_recompiled(read)))
+
+
+def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
+                  ) -> Tuple[List[Tuple[str, bytes]], List[str]]:
+    """bundle_files for the game this Loader runs: the folder launch() started (else the one the
+    Options tab names; the sequel's found from it, SEQUEL telling which game when the helper was
+    found), the Loader's settings.json, Dark Sun Recompiled's logs (the program started, else the one
+    the Loader would start), DOSBox-X's log and the headless Loader's play.log."""
+    from . import launch, ravager
+    game_dir = launch.STARTED_DIR
+    if game_dir is None or (sequel is not None and sequel != ravager.is_wotr_dir(game_dir)):
+        chosen = settings.get("game_dir")
+        game_dir = ravager.find_dir(chosen) if sequel else chosen
+    wotr = bool(game_dir) and ravager.is_wotr_dir(game_dir)
+    logs = [launch.SETTINGS]
+    program = launch.STARTED or (launch.recompiled_program(settings) if recompiled else None)
+    if program:
+        here = os.path.dirname(os.path.abspath(program))
+        logs += [os.path.join(here, launch.RECOMPILED_LOG), os.path.join(here, "dsun-previous.log")]
+    logs += [launch.DBX_LOG, os.path.join(launch.HERE, "play.log")]
+    return bundle_files(game_dir, wotr, launch.saves_overlay(settings), logs)
+
+
+class Watch:
+    """Notices Dark Sun Recompiled stopping: its window's clock still for WINDOW_STILL seconds (Windows
+    calls a window that doesn't answer for 5 s not responding, and may close it), or the game's code
+    entering no function for CODE_STILL. look() says why, once for each stop; it looks again once
+    things move. Nothing on DOSBox (no status record)."""
+    WINDOW_STILL, CODE_STILL, EVERY = 8.0, 15.0, 1.0
+
+    def __init__(self) -> None:
+        self.last: Optional[Status] = None
+        self.since = {"window": 0.0, "code": 0.0}  # when each was last seen moving
+        self.told = False
+        self.next = 0.0
+
+    def look(self, read: Callable[[int, int], bytes], now: float) -> Optional[str]:
+        if now < self.next:
+            return None
+        self.next = now + self.EVERY
+        status = recompiled_status(read)
+        if status is None:
+            self.last = None
+            return None
+        last, self.last = self.last, status
+        if last is None:
+            self.since = {"window": now, "code": now}
+            return None
+        if status.clock_ms != last.clock_ms:
+            self.since["window"] = now
+        if status.entered != last.entered:
+            self.since["code"] = now
+        window, code = now - self.since["window"], now - self.since["code"]
+        if window < self.WINDOW_STILL and code < self.CODE_STILL:
+            self.told = False
+            return None
+        if self.told:
+            return None
+        self.told = True
+        if window >= self.WINDOW_STILL:
+            return f"Dark Sun Recompiled's window has stopped answering ({window:.0f} s)"
+        return f"The game's code has stopped running in Dark Sun Recompiled ({code:.0f} s)"
 
 
 def load_from_block(memory: bytes) -> Optional[int]:

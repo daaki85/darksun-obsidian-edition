@@ -1,0 +1,1029 @@
+# Development: characters, gear and thieving
+
+*Part of the [development notes](DEVELOPMENT.md). For developers working on making and growing a character, its gear and
+the shops, and the thief's work: how weapon specialization, preservers' first spells, psionic powers and defence modes at
+creation, the level cap, STORE and RECALL, the roster write, the fuller starting gear and the game's own party are done
+(the kits on [their own page](DEVELOPMENT-KITS.md)); the leader's CHA at shops and buying back; and the improved thieving
+(thief skills, hiding in shadows and backstabs, picking pockets, their sounds): where the patched game calls DSCLOG, and
+what the Loader reads and writes. The other rule changes are on [the rules page](DEVELOPMENT-RULES.md). Most headings name the section of a player's page they explain (the [features page](FEATURES.md), the [README](README.md), [items](ITEMS.md), [kits](KITS.md), [bugs fixed](GAME-BUGS.md), [how the game works](HOW-THE-GAME-WORKS.md), [the dice log](DICE-LOG.md)); the rest, a part of one or a note of their own, say which at their start.*
+
+## Contents
+
+- [Weapon specialization](#weapon-specialization)
+- [Kits](#kits)
+- [Preservers' first spells](#preservers-first-spells)
+- [Psionic powers at creation](#psionic-powers-at-creation)
+- [Psionic defence modes](#psionic-defence-modes)
+- [Level cap by XP](#level-cap-by-xp)
+- [STORE and RECALL on the creation screen](#store-and-recall-on-the-creation-screen)
+- [New characters and the roster write](#new-characters-and-the-roster-write)
+- [Fuller starting gear](#fuller-starting-gear)
+- [The game's own party](#the-games-own-party)
+- [The leader's CHA at shops](#the-leaders-cha-at-shops)
+- [Buying back magical items](#buying-back-magical-items)
+- [Thief skills from AD&D's table](#thief-skills-from-adds-table)
+  - [A lock or a pocket failed: another try a level later](#a-lock-or-a-pocket-failed-another-try-a-level-later)
+- [Hiding in shadows to backstab](#hiding-in-shadows-to-backstab)
+  - [A backstab multiplies the weapon's dice only](#a-backstab-multiplies-the-weapons-dice-only)
+- [Picking pockets](#picking-pockets)
+- [Item weights in Wake of the Ravager](#item-weights-in-wake-of-the-ravager)
+- [Sounds for hiding and picking pockets](#sounds-for-hiding-and-picking-pockets)
+
+## Weapon specialization
+
+([In the features page](FEATURES.md#weapon-specialization); in full on [the weapon specs
+page](WEAPON-SPECS.md).)
+
+How: the chosen weapon types are kept in four bytes of each character's own
+record that the game never uses (+14h to +17h), so saves and the
+saved-characters roster keep them. Up to 2.12 they were a byte each (the kind +
+1, 0 none); 2.13.0 and 2.13.1 packed them 5 bits each in +14h to +16h,
++16h's top bit (`SPEC_PACKED`) marking it; now (v2, +16h's bit 6 too,
+`SPEC_V2`) the dword's bits 0-16 are the four as a base-17 number (each digit
+the kind + 1, 0 none: `SPEC_KINDS_MASK`, room for 16 kinds); with Wake of the Ravager's six
+kinds (22, `KIND_COUNT`) a value of `V3_BASE` (17⁴, past every base-17 number) or more is v3:
+`V3_BASE` + the first kind × `REST_SETS` (1,794, the sets of up to three of 22) + the rank of the
+set of the others (`REST_OFFSETS` for its size plus the combinatorial number system's sum:
+`game.spec_rank`, DSCLOG's `SPEC_REPACK`), the first kept first (the starting weapon's, a Battle
+Mage's), the others read back in order (`SPEC_UNPACK`), at most 124,572 in 17 bits; bits 17-21 the
+starting roll (Table 7's dice less their count, 0 to 20; 31, `ROLL_UNKNOWN`,
+none kept: `game.sheet_roll`), and +17h is the character's age (`SHEET_AGE`,
+years past its race's base starting age, plus 1: see Ages above). A sheet keeps
+its layout until something writes to it, and everything reads all three: DSCLOG
+through `SPEC_GET` (v2 through `SPEC_UNPACK` into `spec_digits`), `SPEC_FIND`,
+`SPEC_ANY` (and writes through `SPEC_SET`, which makes an older sheet v2 first,
+`SPEC_PACK`: a 2.12 sheet's +17h, an old 4th spec, becomes 0, no age yet, a
+2.13 sheet's age kept; the roll `ROLL_UNKNOWN`; then `SPEC_REPACK`), the Loader
+through `game.spec_kinds`, `packed_specs` and `with_specs` (`respecced`, the age
+and roll kept). Tests: `test_packing`, `test_rolls`, `test_older_layouts_read`,
+`test_with_specs_keeps_the_age`, `test_spec_layouts`. The weapon
+window's trial of a kind pointed at (`PK_WORD`) puts the four bytes back as
+they were. Verified in play (no log kept). DSCLOG adds the bonuses and attacks
+where the game makes a weapon attack (`INT D1h`, `INT D0h`), on the DAM lines
+(`INT CFh`, `INT CEh`), calls the game's psionic pop-up in weapon mode after
+the creation screen's DONE (`CR_WEAPONS`, below) and at a level gained
+(`INT C2h`, then `INT C1h` to `INT BCh` in the pop-up, window 3021), and prints
+the Effects screen's lines (`INT BBh`).
+
+At creation, `CR_WEAPONS` (a site of `INT 98h`, new: `pop cx / push si / nop`, 3
+bytes at 666DFh in DONE, 65480h) asks the new member SI for the weapon specs it
+is due (`LV_CHECK`, the pop-up's far address from the stub DUAL's kit menu uses,
+`DK_PSI`), after clearing whatever the kit page put in. It runs after DONE has
+closed the screen's windows (6659Eh to 66611h) and let go of their pictures:
+before that, the weapon window, bigger than the psionicists', fails to open
+("Failed to open window", the game's fatal error, exit code 1, from its window
+opening at 62182h), while the psionicists' own still fits. The game's memory for
+it is the window's pictures: packed with repeats (`icons._pack`, as the game
+packs its own: a byte n, odd for one pixel n >> 1 + 1 times), its marble and
+sixteen slots come to 41 KB rather than 93 KB, and it opens for a fourth
+character made after CHOOSE A SPELL too. (A Myrmidon's second is the polearm, the Loader's: `weaponchoice.kinds_for`.) The way back is a frame the overlay manager can patch, as
+for `PROBE_CR_SPELLS`, whose CHOOSE A SPELL comes first. While the window is up,
+`LV_CREATING` (the header's +361) is 1, and the Loader leaves the New character
+alone (`DiceLog._weapons_asked`): otherwise it would put in the defaults before
+the picks. Picks left unmade (EXIT) are then the Loader's
+(`weaponchoice.kinds_for`: the kit's weapon, `kits.default_kind`; a thri-kreen's
+chatkcha; the long sword, a gladiator's club).
+
+The pop-up in weapon mode is the psionicists' window (17501) made bigger:
+window 3021 is 214 by 156 (its marble, BMP 3022, the psionicists' 17001
+carried on to that size), with a slot for each weapon type, six to a row: a
+button 0x860 + type whose picture (ICON, same number) is the game's inventory
+picture of a weapon of that type (`weaponpages.PICTURES`, objects in
+`SEGOBJEX.GFF`; the polearm's made smaller) on a slot, in three frames as the
+game uses them: as it is, lit (the pointer on a button in use), and out of use
+(the weapon a grey shape). The game puts the window where it would centre the
+psionicists' (`push 2B0050h` before `PROBE_PK_WIN`), so `PROBE_PK_WIN` gives
+it the place that centres 214 by 156; `PROBE_PK_TITLE` puts the two lines
+under the slots, centred in the wider window (the routine's width and y,
+pushed as bytes after it). Naming the slot under the pointer: a button in use
+takes the pointer itself (its lit frame), so no cell handler of the window
+(530:43h, as the powers' cells have) ever hears of it; instead `PK_HOVER` (a
+site of `INT 98h`, new: `or ax,ax / jnz 85F5Dh`, 4 bytes at 85F44h, in the
+pop-up's event loop 85F2Ch, the jump done by the probe) reads the pointer each
+time round (`INT 33h` function 3), finds the slot from the window's place and
+the slots' (`PK_SLOTS_X`, `PK_PITCH`; `test_picker_matches_dsclog` keeps them
+weaponpages'), and when it changes draws **SPECIALIZE IN** (or **EXPERT IN**:
+`PK_WORD` puts the type in the sheet's first empty slot for a moment and asks
+`SPEC_OF_SHEET`, as `weaponchoice.pick_word`) and the type's name with the
+routine the powers' handler names a power with (85CC9h, which rubs out the
+lines it drew before), or the title again off the slots. A missile weapon's
+attacks a round are its item type's (+0Bh, in halves: a bow and darts 4, the rest 2),
+not the character's (sheet +2Ah) as in melee; `INT D1h` raises them to a
+specialist's (`MISSILE_RATE`, by the fighter, gladiator or ranger level, by kind:
+the chatkcha, bow, sling and staff sling, kinds 13-16, and the javelin and darts, 21-22, `MISSILE_RAV`, by
+Combat & Tactics' specialist table and Thri-Kreen of Athas' for the chatkcha, a thri-kreen's own row
+`KREEN_AT` (with `OWN_THROWS`' one more); a grand master one more; a weapon type not chosen keeps its
+own rate, as AD&D: the user's rule of 2026-11-30, "they shouldn't be off" the books), and the Loader's
+Characters tab does the same (`specialize.missile_attacks`, `KREEN_RATES`). Every ranger's expertise with the bow is in
+`SPEC_OF_SHEET` (`specialize.skill`), not in its chosen weapon types, so
+`KINDS_ALLOWED` (`restrict.allowed_kinds`) leaves the bow out of a ranger's
+choices, and `EF_LINES_OF` (`GameData.specializations`) lists it after the
+chosen types, by `SPEC_OF_SHEET`'s skill (none for a non-ranger).
+
+The inventory screen's line for a missile weapon (`1D4`) comes from a branch of
+the same routine as the DAM line, with the weapon's own rate of fire (its type's
+`+0Bh`): PROBE_MISSILE_LINE (INT FCh at 729FFh) gives it the rate PROBE_ATTACKS
+does (`MISSILE_RATE`) and the bonus and sides PROBE_SPEC_DAMAGE does, for the
+creature the routine has.
+
+### Weapon specialization in Wake of the Ravager
+
+The party transfer keeps each character's specs (SL's +14h..+16h) at the
+Loader's sheet +42h..+44h (`SPEC_SLOTS` in ravlog's layout), and DSCLOG2 reads
+them with DSCLOG's `SPEC_GET` and `SPEC_ANY` (all three layouts). The four more
+the sequel's higher levels bring ([past 13th level](WEAPON-SPECS.md#past-13th-level))
+go in the sheet's last three bytes, +45h..+47h, five bits each (the kind + 1:
+`SPEC_MORE`, DSCLOG2's `SPEC_GET_MORE`, `game.spec_more`). The sequel's
+weapon attack routine (5CE80h) is SL's 58780h with its locals two bytes lower
+(the attacks a round `[BP-0Ah]`, the dice `[BP-10h]`, the sides `[BP-12h]`, the
+bonus `[BP-14h]`; `[BP+0Ah]` the THAC0, `[BP+10h]` the sheet, `[BP+14h]` the
+type, `[BP+16h]` above 1 a missile, as SL's). `SPEC_ATTACKS`, called from
+OFF_HAND at the attacks' store (5CEE8h, SL's PROBE_ATTACKS' site), and
+`SPEC_DAMAGE` (site 51 at the strength bonus's `add [bp-14h],ax`, 5CF6Dh) do
+what PROBE_ATTACKS and PROBE_SPEC_DAMAGE do; `SIZE_DICE` calls
+`SPEC_GRAND_DIE` after AD&D's large dice. `SPEC_OF_SHEET` and `MISSILE_RATE`
+are DSCLOG's on the sequel's sheet (race +12h, classes +1Bh, levels +1Eh),
+the kits' parts with the kits' rules ([Kits in Wake of the
+Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager))
+(`tests/test_ravspecialize.py` runs them against `specialize.skill` and
+`missile_attacks`). The rule's bit is tested (`RULE_SPECIALIZE` in
+`ravager.RULES_PORTED`), so `RAV_RULES_OFF=0x1000` makes a control run.
+
+The kinds are SL's 22, DSCLOG2's `KIND_OF_TYPE` (`ravager.rav_kinds`, which
+ravlog's layout makes `specialize.KIND_OF_TYPE` while the sequel is attached),
+and `SPEC_GET` reads a V3 sheet's kinds 17-22 as themselves (2026-11-25: they
+were folded onto the nearest of the first 16 before). The sequel's own weapons
+of the six kinds SL took from it are of those kinds, by name, dice and the
+two-handed bit (its item types' +0Bh 40h): the Twohand Sword (101) and the
+Crystal sword (35, a long sword before), both two-handed 1d10, are two-handed
+swords; the Lotulis (61), Double Spear (39), Trikal (100), Javelin (59) and the
+two Darts (38, 43) their own kinds. The mod's types in the sequel are
+102-145 (SL's 115-158, `ravager.MOD_TYPES` 44): SL's plain ones of five of those
+kinds (148-152) go across as the sequel's own (`ravager.sequel_weapon_type`;
+their places 135-139 kept unused), SL's darts (153, wood: the sequel's are
+stone or of no material) as the mod's own (140), their metal, obsidian and bone ones (154-158)
+as the mod's own (141-145), their material kept; after them SL's bone long sword
+(146, `ravager.SL_EXTRA_TYPES`), and `KIND_TYPES` is 147. With them: `MISSILE_RATE` has
+DSCLOG's `MISSILE_RAV` (the javelin's and darts' rates of fire), `LARGE_DICE`
+SL's 22 rows (the sequel's own weapons go by `RAV_LARGE` first, the Darts 38's
+1d2 kept there), the Effects screen's `EF_KINDS` the six names, `PSI_KINDS`
+DSCLOG's darts bit (a psionicist may use the Darts, as before, when they had
+no kind; tested 32 bits wide), and a Military Scout's missile bonus outdoors
+(`KIT_TO_HIT`) takes the bow, sling and staff sling alone, not the kinds past
+them. The sequel's weapons with no kind of SL's count as the nearest for
+specialization alone (DSCLOG2's `SPEC_KINDS_OWN`, `ravager.rav_spec_kinds`,
+made `specialize.CONJURED_KINDS`), as SL's spell-made weapons do, so no
+transferred warrior is left with the plain rate for want of a kind; their
+restrictions and large dice stay as they were:
+
+| The sequel's weapon (type) | Counts as | Why |
+|---|---|---|
+| Bloodletter (13) | long sword | A 1d8 blade |
+| Promere hammer (81), Jasmine (68), Spirit hammer (95) | mace | A hammer, as SL's Spiritual Hammer; a mace's 1d6+1 |
+| Shillelagh (90) | club | The spell's, as SL's |
+| Rainbow (87) | bow | The Rainbow spell's bow |
+
+The Net (71) and the Rock (94) have none.
+
+**The picks.** DSCLOG2's WEAPON PICKS is DSCLOG's `CR_WEAPONS`, `LV_CHECK` and `PROBE_PK_*` on the
+sequel's routines. After DONE (`CR_WEAPONS`, site 120 at 6E2ECh, before the game's starting gear) and
+at a level up (`LV_WEAPONS`, site 150 at 957BEh) a character with fewer weapon specs than it is due
+(`LV_DUE`) picks them on the level up's psionicists' pop-up (93B62h) in weapon mode (`LV_MODE`):
+`PK_WIN`, `PK_TITLE`, `PK_FILL`, `PK_CLICK` and `PK_HOVER` (sites 121-125) show the Loader's weapon
+window in place of the powers' (RESOURC2.GFF's 3021, `weaponpages.rav_chunks`) and take its clicks.
+The kinds offered are `WP_KINDS`' (DSCLOG's `KINDS_ALLOWED`: the classes' limits, and the kits'
+`KIT_ALLOWS` and `KIT_FORBIDS` with `KF_SPEC`); a pick goes in `SPEC_SLOTS` (`SPEC_SET`), EXIT on the
+creation screen leaves the rest to `WP_FILL` (`weaponchoice.kinds_for`'s order: the kit's weapon, a
+thri-kreen's chatkcha, the long sword, a gladiator's second the club; only while `WP_FILLS` is set,
+so a level up and DUAL leave picks unmade, as SL's), and EDIT asks only for picks still due. After
+DUAL, `DUAL_KIT` (site 76) calls `WP_ASK`, DSCLOG's `LV_CHECK` there. The Loader then makes a new
+warrior's weapon the +1 of its first pick (`ravfirstweapon.py`). Tests:
+`tests/test_ravweaponpicks.py`, `tests/test_ravfirstweapon.py`, `tests/test_ravkits.py`
+(`test_wp_fill_as_kinds_for`).
+
+## Kits
+
+([On the Kits page](KITS.md).) The kits, and their switch, are on a page of their own: [DEVELOPMENT-KITS.md](DEVELOPMENT-KITS.md). In Wake of the Ravager: [Kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager).
+
+## Preservers' first spells
+
+([In the features page](FEATURES.md#preservers-first-spells).) Always on, with
+or without kits.
+
+**On changing class** (every human, not a kit's): the routine
+that changes a human's class, for a preserver (86DB5h), takes away its wizard spells and marks
+Grease (8) and Magic Missile (7) known: `PROBE_DUAL_SPELLS` (`INT 9Ch`, new: those two `push /
+push si / call 500:43h / add sp,4`, 22 bytes from 86DE4h) calls CHOOSE A SPELL (620:5Ch, 85560h:
+the level up's) twice in their place, through its stub (`PICK_STUB`: DS less 4Ch, as `WP_STUB`),
+with the spell levels on offer up to 1st (`PICK_CAP`, which `PROBE_PICK_LEVEL` heeds). The dual
+routine is in CHOOSE A SPELL's own overlay (85560h to 87250h), so the call can't unload the code
+it returns to. The same call from another overlay needs its way back where the overlay manager can
+patch it: see the next one (at creation).
+
+**At creation** (every preserver): the creation screen's DONE
+(overlay 65480h) marks spells known by preserver level (`[BP-2]`, 66F2Dh on: 7 and 8 at 1st; 9 and
+0Bh too at 2nd; 0Fh and 16h too at 3rd). `PROBE_CR_SPELLS` (`INT 98h`, new: `mov ax,[bp-2]`, 3
+bytes) has a character made on the creation screen (the grants called from DONE, 66556h: their way
+back at `[BP+2]`, `[BP+4]` is the INT's less `CR_FROM_DONE`, in the same overlay; START GAME with
+no party made calls them for the game's own party from 65480h+6FBh, which keeps the game's spells,
+and the creature's status can't tell the two, Okay in both) pick as many on CHOOSE A SPELL
+(`PICK_SPELLS`: 2, 4, or 4 and two of 2nd level) and
+goes on past them (66F83h, `CR_SPELLS_PAST`). CHOOSE A SPELL returns nothing; EXIT leaves it with
+no spell learnt, which `PICK_SPELLS` tells by counting the member's known preserver spells before
+and after (`PICK_KNOWN`, the low four bits of each byte from `KNOWN_OFF`, as 500:43h sets them;
+the party's four only, creation's and DUAL's among them). Then the picks end and `PICK_FILL` marks
+the game's own spells known for those left, in its order, less any known (`fill_first`,
+`fill_second`). DONE's routine (6649Ch) has saved the character to its slot and opened its files
+(550:57h) before the grants, so going back to the creation screen from here isn't done. CHOOSE A
+SPELL is another overlay, whose loading may put the creation code out: without care the game is
+lost on the way back. The INT's way back is pushed as a stack frame (`push cs / push ip / push bp
+/ mov bp,sp`) that the overlay manager walks and patches to reload the code first, as
+`PROBE_LV_PICK` and `PROBE_DUAL_KIT` do, and read back after.
+
+## Psionic powers at creation
+
+([In the features page](FEATURES.md#psionic-powers-at-creation).) Always on.
+
+The routine that gives a new member its disciplines and powers (66CF1h, overlay 65480h, called
+by the creation screen's DONE at 6654Ch, DI the member) sets the disciplines' words from the
+panel's choice (DS:4980h; selector 2F0h, a word each, 7 bytes a member), clears all 34 powers
+(4F8:43h) and gives a row of the game's table (selector 338h) through 4F8:3Eh(member, power):
+a psionicist (`[BP-6]` 1) its level's (`+1Ch` + 11 x `[BP-2]`: 5 powers at 1st, 6 at 2nd, 11 at
+3rd), anyone else its discipline's (`+6` + 11 x `[BP-4]`, 0-2: four of it and Mind Blank), in a
+loop on SI (0-10) with DX the power or -1. A power's record (selector 408h, 8 bytes) has its
+discipline at `+3` (bits 0-5; 40h a science, 80h a defence mode).
+
+`PSI_GRANT` (a site of `INT 98h`, new: `cmp dx,-1`, 3 bytes at 66DDEh, its `jz` kept): for
+DONE's call (the routine's way back, `[BP+2]` and `[BP+4]`, is the INT's less `PSI_FROM_DONE`;
+START GAME's for the game's own party isn't) only Mind Blank (30) is given; each other power is
+a pick due (`PSI_DUE`) and a default (`PSI_DEFAULTS`). It keeps the grant's far address
+(`PSI_GRANT_CALL`, as the loader fixed it up). EDIT on the member with its own classes, race and
+kit (`ED_SAME`) and disciplines (`PSI_SNAP` keeps them with its powers at `CR_OPEN`) gives none
+and asks for none (`PSI_KEEP`).
+
+`PSI_ASK`, called by `CR_WEAPONS` (before a warrior's weapon specs, as a preserver's spells come
+before them: the bigger weapon window opens in the same place) in its frame the overlay manager can fix up, puts the member's powers back for
+`PSI_KEEP`, or opens the psionicists' pop-up (620:57h, the level up's) for `PSI_DUE` picks: the
+discipline shown (DS:9CE2h + the member) the member's own for one not a psionicist, the first for
+a psionicist; `PROBE_PK_COUNT` lets it open (`PSI_MODE`) and `PROBE_PK_LEFT` puts the picks in
+the window's count (DS:4AECh) as it is first drawn. The game's own picking does the rest: a
+power clicked is given, the count one less, the window closed at none. `PSI_LIST` (`INT 98h`,
+new: `or ax,ax / jz`, 4 bytes at 86143h, in the list of the discipline shown, 86107h) leaves out
+a power known (the game lists it again, to raise its own number); `PSI_CYCLE` (`inc byte
+[bx-631Eh]`, 4 bytes at 8631Ah, the discipline button) does nothing for one not a psionicist.
+EXIT ("YOU HAVE MORE", EXIT) leaves the count above none: `PSI_ASK` gives that many of
+`PSI_DEFAULTS`, in the game's order, less any known. A character dropped and added back from the
+roster keeps the powers it picked.
+
+**One window at a time** (the owner's, 2026-11-29). The game's windows leave their picture on the
+screen when they close, so the powers' pop-up was drawn over what was left of the weapon window.
+`SCR_KEEP` (from `PROBE_CR_SPELLS` before CHOOSE A SPELL, and from `CR_WEAPONS` before the powers)
+copies the screen shown (mode X: the page the CRTC starts at, A000h or A400h, each of its four planes'
+16,000 bytes, read map then map mask set a plane at a time, between `VGA_SAVE` and `VGA_RESTORE`)
+into a block of XMS (63 KB, XMS 09h at the first keep, kept for good) with XMS's move (0Bh), and
+`SCR_BACK` copies it back once each window has closed. The work is the tail's (`SCR_FAR`, through
+`TAIL_CALL`), the segment holding only the two stubs. No XMS, or none to give: nothing kept, the
+windows as the game leaves them. In Wake of the Ravager (DSCLOG2's `SCR_MOVE`, the tail's) `CR_PICKS`
+keeps the screen before CHOOSE A SPELL and `CR_WEAPONS` only when it hasn't (`SCR_ONCE`, cleared by
+`SCR_LAST` at its end): a second keep there, after DONE has closed the screen's windows, kept CHOOSE A
+SPELL's rollers at its sides (seen in play, 2026-11-29; why not looked into). Dark Sun Recompiled's XMS move reads and writes video memory through its VGA
+(recompiled `runtime/bios.c`, `xms_vga`).
+
+## Psionic defence modes
+
+([In the features page](FEATURES.md#psionic-defence-modes).) Always on. The game's psionic defence
+(DSUN.EXE 5D718h: [BP+6] the target, a combatant; [BP-6] its creature; the attack's elements 400h) works
+out DI, WIS (the creature's +26h) − 7; a monster takes its level where that's better. For a party member
+it took a defence mode (the powers' record +5 FEh: 24 Tower of Iron Will, 27 Intellect Fortress, 28
+Mental Barrier, 30 Mind Blank, 33 Thought Shield) only if raised (its power byte's bit 1, at selector
+2F0h `+77h + member * 22h + power`, set by a use that works, 5CC6Bh; a defence's keep-up cost 0, so the
+round's upkeep never drops it and 221EEh, clearing the kept-up powers, skips it), scored at its rank
+(bits 3-7) + half its PSP, paid at 5D811h. With rank 1 that is 4, 3, 2, 1 and 1.
+
+`PSI_DEFEND` (site `PSI_DEF_SITE`, new: `cmp word [bp+6],4 / jl`, 6 bytes at 5D761h, after DI is worked
+out) sends a monster on to the game's own (5D826h). For a party member (`PD_TRY`, `PD_SCORE`) each mode it
+knows (rank not 0) scores WIS + the power's adjustment (the powers' table, 3FB9h:0000h + 8 a power, bits
+3-7 signed: −2, −3, −2, −7, −3) + its rank − 1, at the table's PSP (+1) as the kit has it (`PSI_KIT`,
+`KIT_PSP_OF`, telepathy), if the creature's PSP (+2) holds it; then each other member whose creature is
+Okay or New (+1Ch at most 1) and a square away (the game's distance routine, 1A0A:2BA5h, 1) lends its
+Intellect Fortress the same way, at its own WIS and PSP. A score over the best so far is taken, an equal
+one only if it is cheaper and the best isn't WIS − 7's own. The one taken is paid from its payer's PSP,
+DI its score, [BP-2] the mode with the payer in the high byte (FFFFh none) and [BP-4] its PSP for the dice
+log (`DEFENCE_MODE_LOCAL`), and the routine goes on at its rolls (5D864h), past the game's payment. Mind
+Blank scores WIS − 7 at rank 1: never taken there, the WIS − 7 everyone has. Counts for a look in play:
+`pd_tried`, `pd_taken`.
+
+In Wake of the Ravager DSCLOG2's `PSI_DEFEND` (site 129, 6 bytes at 61EE0h; monsters at 61FA7h, the rolls
+at 61FE8h) does the same with the sequel's places: the creature records 31h bytes (DS:19C9h), WIS +1Dh,
+Okay +14h 1 and its hit points above 0; the power byte at selector 370h `+9CDh` (bits 1-7 the rank, bit 0
+raised); the powers' table at 3D0h:7E0h, 3 bytes a power (+0 the ability and adjustment, +1 the PSP); the
+distance routine 1D40:35EFh. The dice log reads the sequel's defence rolls too (`DEFENCE_FIRST_RETURN`,
+`DEFENCE_SECOND_RETURN`: its jumps are shorter). `tests/test_psionic_defence.py` runs both routines in the
+emulator against the rule.
+
+## Level cap by XP
+
+([In the features page](FEATURES.md#level-cap-by-xp).)
+
+How: the game holds a class level against 9 in two places, where a character
+goes up a level (87BE6h: the class's slot in DI, then `JL`) and where View
+Character shows the XP for the next one (67D08h: its copy of the sheet, the
+slot in DX, then `JZ`). While the rule is on DSCLOG's `PROBE_LEVEL`
+(`INT E7h`) answers instead from `LEVEL_ROOM`: the next level's XP, from the
+game's table (`XP_NEED`, AD&D's with the class tables rule), against the
+class's share of `XP_CAP` (749,999), flags as "cmp 0,1" below it and "cmp 9,9"
+at it. It tells the two places apart by the byte 3 past its return (7Ch, the
+level up's `JL`), and finds the game's XP table, and at the level up its map
+from the sheet's classes (1-17) to the table's rows (1-8, at +0CAh), from the
+code's own `mov ax,seg` immediates (View Character's copy numbers its classes
+by row already). The share: the whole cap for one class; for a character of
+several (not human) the cap divided between them, as the game divides its XP;
+for a human, the cap less what its old classes' levels needed (the slots after
+the first: the game's change of class, 86C80h, moves the old classes down,
+puts the new one first at 1st level and sets the sheet's XP to 0).
+`PROBE_XP_NEXT` names a class in View Character's brackets by the same test.
+The XP table has AD&D's levels to 14th (`ADND_XP`), the slots to 12th
+(`ADND_SLOTS`), the thief skills to 13th (`THIEF_TABLE`); `PROBE_PICK_LEVEL`
+keeps CHOOSE A SPELL at 5th and below (`WIZ_LEVEL_MOST`). Checked in the
+game: a gladiator at 700,000 XP went to 10th and no further; a thri-kreen
+fighter/druid/psionicist at 300,000 to 8/11/9; a human preserver who had been
+a 3rd-level gladiator, at 760,000, to 11th; an elf preserver/druid/thief at
+300,000 to 9/11/11.
+
+In Wake of the Ravager (DSCLOG2, `ravager.py`'s `level_cap_*` patches) the game stops a class at
+15th in the same two places (the level up's `cmp byte es:[bx+1Eh],0Fh` at 959A5h, then `JB`; View
+Character's at 6FB51h, then `JE`), each a SITE of its own (110, 111), so nothing tells them apart by
+the code after them. `LEVEL_ROOM` is SL's with `RAV_XP_CAP` (5,625,000, `ravager.RAV_XP_CAP`), the
+sheet's classes mapped to rows by its own `class_rows` (the game's 360h:9Dh) and the XP from
+`RAV_XP_AT`: `tables.RAV_XP` as dwords, levels 1-30 (`RAV_LEVELS`; the owner's AD&D tables past
+the game's 20, 2026-11-25: no stop at 20th; the game reads its table through a resource load each
+time, 5C8:20, so there is nothing in memory to read). Past the game's 20 entries its reads run on
+into the next row, so `XP_NEED` (site 32, at all eight reads) answers `RAV_XP_AT`'s for an index of
+20-29 with RULE_LEVEL_10 on, and the most from 30 (`xp_pasts` counts them). The level up holds the
+sheet's XP to its table's entry 3 levels on (958C0h-95940h), so one award raises a class four levels
+at most; from 27th that entry is past RAV_XP's 30, so `LV_CLAMP` (site 112, its `add ax,3`) makes the
+index 29 and has `XP_NEED`'s next answer the most, which passes the hold by. At the same site `XP_HOLD` (the owner's, 2026-11-25: XP
+stops growing at the cap) holds the sheet's XP at `LR_SHARE` first, so the game's hold, where it reads
+the table, can only take it lower. `XP_SUFFIX` (117) is `PROBE_XP_NEXT` at View Character's
+`push 1386h`. `LV_ORDINAL` (118) is the level up's "th" (`mov ax,2B7Eh`, 959D3h, the message's
+ending for every level past 3rd): DS:2B7Eh, used nowhere else, made English's ending ("21st"). Past
+20th the rest of the game copes: THAC0 is a byte read signed (`cbw`, 5C6E9h), but stops at High Level
+Campaigns' Table 39 (the owner's, 2026-11-26): `PRIEST_THAC0` (site 33, run for every class group at the
+THAC0 routine's "mov [bp-2],ax") holds what a group takes off 20 at `THAC0_MOST` (12, 19, 6, 9: a
+priest's 8, a warrior's 1, a wizard's 14, a rogue's 11), and the routine keeps the best group's; a
+preserver's CHOOSE A SPELL stops at 9th (`PICK_MOST`: `PICK_ANY`, `PICK_PAGE` and `PICK_TOP` heed it as
+creation's `CR_CAP`) so the sequel's 10th-level spells (111-114) stay the monsters'; hit points the fixed gain past the rolled levels (94FF2h), the saves `SAVE_BASE`'s last row,
+the slots `RAV_SLOTS` (30 rows a table), and the psionicists' pop-up (688:61h) lists known powers
+too, a pick raising a power's number (selector 370h's 9CDh + 22h a member, bits 1-7), so 34 powers
+never run out. A thief's d6 to 10th is `PROBE_HD_ROLL` and `PROBE_HD_CON` (113, 114) and a third site
+(115) for the sequel's `mov` that keeps the levels after the compare. The saves (`SAVE_BASE`, 116,
+RULE_HI_TABLES, SL's own `SAVE_BASE` the same since 2026-11-26, `dos/save_bands.inc`, a psionicist by Dark Sun's
+table): the save routine (954D2h) is SL's (877EBh), save = the 1st level's less
+min((level - 1) x rate / 100, the table's third byte), that byte AD&D's last save, not the most a save
+improves; at its `mov al,es:[bx+6Ch]` the site gives the Handbook's save plus the game's improvement,
+so the game's `sub` leaves the Handbook's less a dwarf's or halfling's CON bonus.
+
+XP stops at the share too (the user's, 2026-11-25: XP banked past the top
+level would carry over to Wake of the Ravager). That is the Loader's, so it
+costs DSCLOG no memory: the dice log's party tracker (`tracker.py`,
+`PartyTracker.hold_at_cap`) reads each party member's sheet at every look
+(four times a second, out of a load and off the creation screen) and writes
+the sheet's XP (+0, a dword) back to the share when it is above it, with a
+line in the dice log (`Hal's XP held at the cap: 749,999 (12,345 not
+counted)`; for a share below the cap, how it came about). The share is
+`game.xp_share` (`tables.xp_share`), `LEVEL_ROOM`'s twin: the classes counted
+as it counts them (any class byte), the cap divided with the remainder
+dropped, a human's old classes (slots 1-2, a level above 0) taken off at the
+XP table's entry before their level, never below 0; `test_dsclog`'s
+`test_level_room_is_the_xp_share` runs `PROBE_LEVEL` in the emulator against
+it for one class, several and humans who changed class, so XP held at the
+share is at the top level or just short of it. The hold runs before the XP
+line, so the line shows the gain that counted; the prime requisite bonus
+stops at the share too (`_prime_bonuses`). Timing: an award lands at a
+fight's end or from a script and the game may level up at once or at a rest,
+before the Loader's next look; no level comes of XP above the share, since
+`LEVEL_ROOM` caps the levels by the same share. A save made before this,
+over the share, is held at the first look after it loads. Checked in the
+game (playtest/logs/2026-11-25-xp-held-at-cap.md): a ranger and a
+fighter/preserver set near their shares held at 749,999 and 374,999 through
+the fountain ambush's kills; with the old Loader they went on to 750,690 and
+375,293.
+
+## STORE and RECALL on the creation screen
+
+([In the features page](FEATURES.md#store-and-recall-on-the-creation-screen).)
+
+With the `roll_store` switch off (gone now: [always on](DEVELOPMENT-RULES.md#the-switches-always-on)), the Loader left both out: the buttons from
+its copy of `RESOURCE.GFF` (`icons.write_resources`) and the click's patch from
+its copy of `DSUN.EXE` (`gamepatch.ROLL_STORE`, as `EFFECTS_KEPT`).
+
+The buttons: the creation screen is window 3011 in `RESOURCE.GFF`, its buttons
+the die (7DAh), EXIT (80Ah), DONE (7D0h) and the rest. In the Loader's copy
+(`dsloader/rollstore.py`) it has two more, STORE (8B0h) and RECALL (8B1h),
+under the hit points and PSP, after its own items (the name box, an `EBOX`,
+among them). Their pictures are the game's carved stone buttons: a blank cut
+from DELETE's bevel and face, and letters taken from SAVE, LOAD, DROP and
+DELETE (SAVE's and LOAD's letters touch, and are cut where the ink is
+thinnest). No button has a C, so it is drawn in the same three tones as the O
+(`C_SHAPE`). The game's third frame is out of use on some buttons and lit on
+others; these have their first again.
+
+The click: the screen's click routine (its overlay from 65480h) looks the
+button up in a table of its 22 (`mov cx,16h`, 6625Dh). `PROBE_RS_CLICK`
+(`INT 8Ah`) does the `mov` and, for STORE or RECALL, its work, then sends the
+routine on as for a button not its own (to 66377h: nothing more). A roll is
+what the die writes (657BBh): the sheet's hit points, hit points rolled and
+most PSP (`+8`, `+0Ah`, `+0Ch` of DS:119Ch), the creature's hit points, PSP
+and six scores (`+0`, `+2`, `+22h` of DS:11A0h), the least and most hit points
+the classes could roll (DS:4996h), and the die's total (`RL_POOL`). STORE
+keeps those with the sheet's race, sex, classes and kit (`+18h`, `+19h`,
+`+21h` to `+23h`, `+43h`); at each button pressed the probe forgets the stored
+roll if those have changed (`RS_SAME`), so RECALL finds none. RECALL then
+shows them as the game would: the scores through the screen's own redraw (the
+creation overlay's stub, entry BBh, which a score's click calls; `RL_SUM` adds
+the totals), and the rest by running the die's routine from where it has
+rolled the hit points (659D0h, with its stack frame and DI 1): the hit points
+shown, the PSP worked out again (65B39h, which rolls nothing) and shown, then
+the AC and damage. The overlay's segment is the INT's return, and both calls
+are made with it in a frame the overlay manager can fix up (`RS_FRAMED`, as
+`PROBE_USE_ITEM`'s): the scores' redraw is another overlay's, and loading it
+can move or drop the creation screen's, which the manager then puts back and
+the frame follows. Without it, a RECALL before the die was rolled on that visit to the screen
+could jump into what was no longer the die's routine, and DOSBox stopped ("DynrecCore: illegal option"). Verified in play (no log kept).
+
+## New characters and the roster write
+
+What the Loader gives a character made on the creation screen (its weapon specs' defaults and
+starting weapon, `weaponchoice.finish_new`; `class_gear`; its kit's gear, `kit_gear`; [fuller
+starting gear](#fuller-starting-gear), `startgear.fill`; its age) has to be in it before the
+game writes it to the roster (CHARSAVE.GFF), which it does at DONE's end, after the weapon window
+and the psionic powers (66E3h: 668C3h): else a character ADDed in a later session has the game's
+gear alone. The handshake, DSCLOG's header fields with the Loader's names:
+
+- `GEAR_DUE` (+1830, `TSR_GEAR_DUE`): set by `CR_WEAPONS` for a new member (after the weapon
+  window's picks, the window always shown since weapon specialization's switch went; not for an EDIT
+  that kept its race, classes and kit, `ED_SAME`); the dice log's `_gear_due` gives the gear at
+  once and clears it, but leaves it set while the weapon window is up (`TSR_CREATING`: the gear
+  waits for the specs).
+- `GEAR_WHO` (+1867, `TSR_GEAR_WHO`): the new member's sheet index. The game keeps a character
+  being made Okay, not New, until after the roster's write, so `game.being_new` counts this one New
+  for `finish_new`, `class_gear`, `kit_gear` and `fill`. While the creation screen is up
+  (`GameData.creating`) only that one counts: the other New record there is the screen's stand-in,
+  whose items the game replaces at DONE, so it gets none (`test_dicelog`'s `test_being_new`).
+- `GEAR_GIVEN` (+1831): the members whose items the pass changed, for `GEAR_WAIT` (PROBE_VIEW's,
+  VIEW CHARACTER) to draw the screen again with them; `GEAR_HOLD` clears it once the gear is in.
+- `LOADER_BEAT` (+1865, `TSR_LOADER_BEAT`): the BIOS timer at the Loader's last beat, written by
+  the dice log's stats thread every quarter second (`BEAT_STEP`): how DSCLOG tells the Loader is
+  there (STATS aren't kept on the creation screen).
+- `GEAR_HOLD`, at `CR_WEAPONS`' end, before the roster write: with `GEAR_DUE` set and the beat
+  fresh (`LOADER_FRESH`, about five seconds), waits until `GEAR_DUE` is cleared, at most about
+  ten seconds (`GEAR_HOLD_TICKS`); with no Loader, on at once (the game's gear). `GEAR_WAIT` does
+  the same on VIEW CHARACTER, a second at most, leaving `GEAR_DUE` set on a timeout.
+- The Myrmidon's polearm spec is DSCLOG's own (`MYRM_POLEARM`, at DONE), so it is in the roster's
+  copy with or without the Loader.
+
+Verified: [log](../playtest/logs/2026-11-15-kit-rebalance-checks.md) (part 7), [log](../playtest/logs/2026-11-16-roster-gear.md).
+
+## Fuller starting gear
+
+([In the features page](FEATURES.md#fuller-starting-gear).)
+
+`dsloader/startgear.py`'s `fill`, from the dice log after
+`weaponchoice.finish_new`, `class_gear` and `kit_gear` (the `starting_gear`
+switch, a Python-only one: `launch.SWITCH_DEFAULTS`,
+`DiceLog.starting_gear`), for each party member whose status is New and who
+has items (the game gives a character its gear when DONE is clicked; before
+that it has none; one being made counts too: [New characters and the roster
+write](#new-characters-and-the-roster-write)). What a character "can use" (`can_use`) is the game's class
+lists (or `restrict.kit_allows`) and, with the class restrictions on,
+`restrict.usable`; never what `restrict.kit_forbids`. In order:
+
+- with the class restrictions, a multiclass preserver's (`preserver_bare`: not
+  a human, two classes or more, one of them preserver) worn armour
+  (`restrict.is_armour`: not its shield) is left out (`ring.unlink`);
+- an empty right hand gets a usable melee weapon from the backpack (cells 14
+  and up), else a plain weapon (`weaponchoice.plain_weapon` on the game's
+  bone long sword record, `WEAPON`) of the first kind with a usable type in
+  `PLAIN` or `OTHERS`: the sheet's chosen kinds (not missile ones), then
+  `HAND_ORDER` (short sword, club, mace, dagger, quarterstaff, chatkcha) or,
+  for a cleric, `CLERIC_HAND_ORDER` (club, mace, dagger, short sword,
+  quarterstaff, chatkcha); not one taking both hands with the left hand full.
+  The game's own lists give an air cleric no melee weapon (its dagger types'
+  class masks leave the air cleric's bit out), so it gets the chatkcha (type
+  48, thrown);
+- no bow, sling or staff sling: a sling (type 64) to the missile slot, else
+  an obsidian chatkcha (48) to the backpack;
+- the chest, arm and leg slots, if free and the character has no item of the
+  type: the game's leather chest, arm and leg armour (SEGOBJEX templates: types
+  6, 7, 8; names 07h, 08h, 09h; pictures FC02h, FC01h, FBFEh), not for a
+  multiclass preserver with the class restrictions;
+- the cloak slot, with kits on, for a Stalker, an Assassin or a Shinobi
+  (`CLOAK_KITS`): the plain cloak (type 65, name 0Eh, picture FBE3h).
+
+Items are made by `npcitems.add_to` (a worn slot only when it's free; in the
+worn list, the held one for a weapon, or the backpack's, as the inventory
+screen keeps it: `pickpocket.list_for`), and moved with
+`pickpocket.place`. Each step is skipped once its item or kind is there, so
+`fill` leaves nothing to do the next time; one line for the log lists what it
+gave. `fill_member` gives a thri-kreen (race 8, `THRI_KREEN`) nothing, and
+does one character whatever its status: the game's own party (already Okay)
+gets it through `defaultparty.ready`'s last step, `gear`.
+
+## The game's own party
+
+([In the features page](FEATURES.md#the-games-own-party).)
+
+How: the four are objects in `SEGOBJEX.GFF` (32000 to 32003, and 300, 307, 308
+and 313 for their figures), a creature record and a sheet each, already Okay
+and with no items; the game gives them their gear and spells as it starts. So
+the Loader (`dsloader/defaultparty.py`) changes them in memory while the game
+is new (its first hour, in the arena: `tools.NEW_GAME`), each change once,
+knowing each by name, race and classes together: their weapon kinds in the
+sheet's spare bytes, Gerakis's club item made a bone gythka in its place,
+Cilla's plain armour given back to the free item list (her chest armour is
+alone in its list, which is left empty, as a new list is), and her byte for
+spell 0 set in the known-spells table, and with kits Cermak's kit byte
+(`+43h`) the Arcanist for his preserver class (place 0; his gladiator class,
+place 1, none), and with fuller starting gear, last, `startgear.fill_member`
+for each. Verified in play (no log kept).
+
+Their features of their own (with kits: `set_own`) go by a bit no character
+made on the creation screen has: the kit byte's bit 6 (`kits.OWN_BIT`, DSCLOG's
+`OWN_BIT`; bits 0 to 5 are the classes' kits, two each, and bit 7 Friends
+known; every reader of a kit masks its own two bits), and which feature by the
+race (`OWN_RACE_B`, `kits.own_race`; with `RULE_HI_KITS` only). Gerakis (the
+half-giant): Wild Fighting, `wild.py` rolling for him as for a Wild Fury
+(`kits.wild_fighter`), DSCLOG's effects going by the `KIT_WILD` bits alone.
+K'ratchek (the thri-kreen): `SKY_LEVEL` and `PSI_KIT` as a Wasteland Seer's (`CR_OWN_RACE`),
+no Effects line for the chatkcha (the rate is every thri-kreen's). `OWN_THROWS` in `PROBE_ATTACKS` (and the
+inventory's `PROBE_MISSILE_LINE`) gives any thri-kreen (the sheet's race 8, foes too) 2 more halves a round with a chatkcha,
+AD&D's 2/1, whatever the rules (`GameData.weapon_hits` the same). Cilla (the elf): `stealth.py`'s hiding not
+halved in daylight (`kits.not_halved_by_sun`, as an Assassin's and a Military
+Scout's). The Effects screen's lines are `OWN_LINES` (after the kits', in
+`EF_LINES_OF`); the Characters tab's `GameData.kit` adds `kits.OWN_FEATURES`.
+Verified in play (no log kept).
+
+**The sequel's own party** ([in RAVAGER](RAVAGER.md#the-sequels-own-party)). `defaultparty.RAV_PARTY` knows
+Gerakis, Thy'rokh, Terrannus and Ar'Anda by name, race and classes together (`rav_who`), and the dice log's
+`own_party` pass (`RavDiceLog._party_pass`) fits them, the bytes it writes made writable for the pass
+(`rav_ranges`). With weapon specialization or kits on, `rav_ready` does a member once, by what its sheet lacks
+(so a game saved before, too): its weapon kinds where the spec bytes are empty (`game.respecced`), and, where
+the kit byte is 0 or open, Terrannus's Crusader and `kits.OWN_BIT`, the mark of a feature of its own
+(`kits.own_features`: Gerakis's Wild Fighting as in SL; Thy'rokh, a thri-kreen with no psionicist class, a
+Grove Warden's AC by his druid level, `kits.own_warden_level`, DSCLOG2's `OWN_DRUID`; Ar'Anda, an elf with no
+druid class, the Shadow-walker's hiding and casting in light armour, `kits.own_light_cast`, DSCLOG2's
+`OWN_LIGHT`; Terrannus the bit alone, the Loader's mark that it made him ready). A member done so in a game
+just begun (`rav_new_game`: in Tyr, the clock under `tools.NEW_GAME`, as SL's `tools.new_game` in the arena)
+has its spell slots left made the most the rules give (`rav_fill_slots`): the sequel's opening data has some
+spent, where SL's game fills its party's as it begins (SL's `_add_slots` adds only what a kit just given adds).
+In a saved game further on, the rules switched on since, the slots stay as they are (no rest for nothing). The Effects
+screen's lines are DSCLOG2's `EF_OWN_LINES`. Whatever the rules, `rav_hands_due` looks once each time a game is
+begun or loaded, out of a fight, for a shield in a member's weapon hand (the game starts Terrannus with his
+Shield +1 there and his Longsword +1 in the left), and `rav_hands` swaps them (`startgear.weapon_hand`).
+`tests/test_defaultparty.py` (`SequelPartyTests`). Played: [the hands and the Effects
+lines](../playtest/logs/2026-11-28-ravager-own-party-hands.md), [the
+slots](../playtest/logs/2026-11-29-ravager-use-slots-start.md).
+
+## The leader's CHA at shops
+
+([In the features page](FEATURES.md#the-leaders-cha-at-shops); `prices.py`.)
+
+The shop (overlay at 83000h) reads an item's price, the word at its `+6`,
+straight from the item: `mov cx,es:[bx+6]` to charge it (8384Bh: times the
+count for a stack, against the party's money, the dword at 2C0:357h; NO DEAL!,
+DS:2EE7h, if short) and to show it under the item (83BB1h, as `%d$`), and
+`movsx eax,word es:[bx+6]` where the list colours an item the party can't
+afford (8310Ch). Selling (83CCAh) is left alone; 9999 there is "I COULDN'T
+SELL THAT".
+
+How (`RULE_HI_CHA_PRICES`, the second rules word's 16: `game.RULE_CHA_PRICES`):
+`PROBE_PRICE` (`INT 8Dh`) at the first two and `PROBE_PRICE_EAX` (`INT 8Ch`)
+at the third read the price and pass it through `CHA_PRICE`: the leader is
+the party member at `DS:4979h` (whose turn it is; outside a fight, the
+leader), its CHA its creature record's `+27h`; the price times (100 − 5 for
+each point of CHA past 17, at most 40 at CHA 25) / 100, never below 1, and
+9999 kept.
+
+Verified in play (no log kept). A bought item stays on the pointer until it is put down
+(the game's held item, `DS:17A0h`), and the shop takes no other click
+meanwhile.
+
+What a shop pays: `SELL_PRICE` (an `INT 98h` site, 83CCAh's `mov si,es:[bx+6]`,
+ES:BX the item sold; the price shown in its offer and paid, times the count
+for a stack) gives 60% of it (`SELL_PERCENT`; times 60 into DX:AX, divided by
+100, rounded down, never below 1), with the same rule (`prices.sell_price`):
+the best discount (40% off) rounds down the same way, so nothing bought sells
+for more than it cost, and at CHA 25 the two are equal.
+
+A stack (a type whose `+0Fh` has 2: arrows and the like, the count at the item's `+2`): the shop's offer
+("I'll give you %u$", DS:2F1Ah) showed SI, the price of one, while TAKE IT paid SI times the count
+(`[BP-2]`, 83D72h). `SELL_COUNT` (an `INT 98h` site, 83CE8h's `mov ax,es:[bx+2]`) makes SI the total and
+the count 1 for a stack of more than one whose total fits a word (a bigger one, none in the game, is left
+as it was: paid in full). The sequel's `SELL_COUNT` (DSCLOG2's site 249, 90F83h) does the same with its
+dword price at `[BP-6]` (its offer is `%lu`). Buying a stack, Shattered Lands worked out the price times
+the count in a word (`mov ax,cx / imul bx / movzx eax,ax`, 838ACh for the test against the money and
+838C1h for the charge): those are now `mul bx / push dx / push ax / pop eax` (`stack_cost_test`,
+`stack_cost_charge`). The price under the item was the same word (`imul dx` at 83C0Fh, then sprintf's
+`%d$`, DS:2EF8h): now `mul cx` (one item `mov ax,cx / xor dx,dx`, the list's jz at 83BE5h sent there:
+`stack_price_one`) and `PRICE_LINE` (83C13h, `stack_price_line`), which writes DX:AX as "<number>$" in
+the game's buffer at `[BP-56h]` and jumps past the sprintf (its far call left in place, for the
+overlay's fix-ups). The sequel charged in 32 bits but showed the price the same way (`imul dx` at
+90E84h, before the shopkeeper's markup, whose dword result's AX alone went to `%u$`): its
+the markup was added once to the whole stack, where the purchase marks up one item and pays it times
+the count (90AB5h, 90B20h on). Its list now always marks up one item (`stack_price_unit`, the jz at
+90E5Eh a jmp), and its `PRICE_LINE` (site 151, 90E9Ah, `shelf_price`) multiplies the markup's DX:AX by
+a stack's count as the purchase does and writes it as SL's does: the list shows what is charged. All
+found by Codex's reviews of the pull request.
+Played: [the log](../playtest/logs/2026-12-02-shop-stack-price.md).
+
+## Buying back magical items
+
+([In the features page](FEATURES.md#buying-back-magical-items).)
+
+The shop, once it has paid for the item sold, empties the item list of the
+thing holding it (`push word [179Eh]` / `call 0A0h:1C94h` at 83D9Eh; the routine
+does nothing for 270Fh), its items back on the free list. That thing is the
+pointer's (`DS:179Eh`, 523: one of the few past the 520 objects), never freed:
+with nothing held the game has it all zeros (kind 0). `SELL_KEEP` (an `INT 98h`
+site over the push, with Shops as in AD&D, `RULE_HI_CHA_PRICES`, the second rules word's 16:
+`game.RULE_BUYBACK` names it) looks at the thing's first item (things table, kind 1) and,
+for one with a plus (`+14h` above 0) or a power (`+0Fh`), with the Loader there
+(its heartbeat, `LOADER_BEAT` +1865, under `LOADER_FRESH` old, as for
+`GEAR_HOLD`: with the Loader's window closed nothing would take the item off the
+pointer, and up to 2.18 it was lost; now it is freed as the game does), pushes 270Fh in its
+place (the registers kept, the interrupt's frame moved down a word, the word
+under it) and queues the thing, the shop's merchant (`DS:179Ch`, the object
+whose item lists the shop's list is built from at 8347Ah: Kalzith's map object,
+229, a person, creature 33) and the item in the header (`SOLD_SEQ` +308 counted, `SOLD_Q`
++310, four entries, `SOLD_ITEMS` +1868 their items). The Loader (`buyback.py`, every quarter of a second,
+the item gate held before it reads the queue) puts
+each queued item, if the thing's list still starts with it (not one picked up
+since), first in the merchant's last item list (a new one if it has
+none; a backpack cell of its own), marks the entry seen to (its item 0FFFFh:
+one left by a Loader that went away is seen to by the next, and a queue that
+went round more than four times has what it still holds seen to) and zeroes the pointer's thing, as the game
+leaves it (left a list, even an empty one, the inventory screen picks nothing up
+after); a merchant that isn't a person (none known) has the item freed as the
+game would. Bought back, it costs its price less the CHA discount, at least 60%:
+no less than the shop paid (the same at CHA 25). Checked with the emulator (both
+sites), unit tests (the move) and in the game: a Shield scroll (price 3000) sold
+to Kalzith for 1,800 went first in his stock at 3000, and a Cloak (24) sold for
+14 was gone, the inventory screen picking things up as before.
+
+## Thief skills from AD&D's table
+
+([In the features page](FEATURES.md#thief-skills-from-adds-table).)
+
+How: where the game's thief skill routine adds 4 a level, DSCLOG
+(`INT E4h`) puts AD&D's number for the level in place of the game's base and
+level, adds the DEX table's, and jumps past the game's DEX formula to its
+armour and effects. At the routine's end (`INT D9h`, below) DSCLOG keeps
+the chance to 95 (`THIEF_MOST`). The Loader's screens and the inventory
+screen's panel work the chances out the same way.
+
+Read languages also gets the mod's INT adjustment (`game.INT_READ_ADJUST`, INT 8-22: −15 to +17, the
+owner's table of 2026-11-30, topping out at find/remove traps' +17). A Shinobi's scroll rolls the
+Loader's chance in Shattered Lands (`game.thief_skill_parts`, the header's `+362`) and DSCLOG2's
+`SH_READ_LANG` in the sequel (`RL_INT`, its table `rl_int_table` in the tail). Neither game's own scripts
+roll read languages; the Loader's script changes add three rolls, the game's own skill check
+(`do_action 3`, skill 7: `scriptfixes.read_languages_test`) where a thief reads old writing: GPL 56's slime
+book in Shattered Lands (`scriptfixes._slime_book_thief`), GPL 38's Pay Schedule and GPL 220's shelf in
+the sequel (`ravscripts`' `thief_reads_pay_schedule` and `thief_reads_shelf`, the shelf once a game by
+number 163, `SHELF_READ`, which no script uses). That check goes through the thief skill routine, so
+its end adds INT's adjustment for skill 7 (DSCLOG's `RL_INT` in `PROBE_BELT`, DSCLOG2's in `BELT_SITE`
+for a party member), never below 0 and at most 95. Each detour
+only adds a reader at the slime book and the shelf: the story's own readers (a class) take the game's
+way, and nothing the story tests later is set. The Pay Schedule's INT 17 is an INT roll since (the
+user's, 2026-11-30: the thief's skill first): read languages, then GPL 69's d20 form, `random(19) + 1 <=
+INT - PAY_INT_LESS` (16); reading it sets nothing. The Effects screen's `READ LANG.` line, every thief's in both games, reads
+the same chance. Tests: tests/test_now.py's `test_int_read_languages`, tests/test_dsclog.py's
+`BeltTests.test_read_languages`, tests/test_scriptfixes.py's `test_slime_book_thief`, tests/test_ravager.py's
+`test_thief_reads`, tests/test_ravthiefgear.py's `test_read_languages_int`, tests/test_ravshinobi.py's
+`test_scroll_int`.
+
+The game's equipment penalty on thief skills is gone whatever the switch: the
+slots where anything brings it (the legs, the quiver and both hands) are a list
+of words at the thief table's +D0h, ended by 13 (`game.THIEF_PENALTY_LIST`), and
+the patched game empties it (`thief_slots` in `gamepatch.py`, DSUN.EXE 44F70h).
+The Loader reads the list from the running game, so its numbers match whichever
+game it is.
+
+### A lock or a pocket failed: another try a level later
+
+With the same switch. **Locks:** the game rolls open locks only in its scripts' skill check
+(803B8h(character, skill, bonus): a d100 under [BP-2], the chance). One new site, `LOCK_SITE`
+(`gamepatch` "lock_retry", 803D3h, "mov [bp-2],ax"), does the MOV, then for open locks by a party
+member looks up the lock in `LOCK_BARRED` (its offset at DSCLOG's header +1844): for each member 0-3,
+four (region, thing) word pairs, the thing being the one the running script was started on
+(TALK_TARGET, 3781h:0365h from the load segment), the region the party's (DS:117Ch). A match makes the
+chance `LOCK_NEVER` (-2000), which no roll is under. The dice log, seeing a party member's open locks
+fail (PERCENT_SITE's entry), remembers it with the pockets tried (`locks.key`: the party, the region,
+the thing, the member and its thief level; undone by loading an earlier save, as a pocket tried) and
+each pass writes the table: the locks each member failed at the thief level it has now
+(`locks.barred`). A level gained, the pair is gone. The dice log names a barred try ("failed this lock
+at this thief level"). Verified: [log](../playtest/logs/2026-11-11-lock-retry.md); tests:
+tests/test_locks.py. **Pockets:** a thief caught (the pick and the move silently both
+failed) is remembered as `pickpocket.caught_key` (the person's key, the thief and its thief level),
+and that thief is refused until its thief level is higher (the game's message in the story: "Kurzak
+remembers Daaki, and keeps a close hand on their purse.", which doesn't name the level; the reason
+in the dice log alone). One who fumbled but slipped away unnoticed may try again at once. Tests: tests/test_pickpocket.py's `test_caught_with_thieves_as_in_add`,
+`test_slips_away_with_thieves_as_in_add`.
+
+## Hiding in shadows to backstab
+
+([In the features page](FEATURES.md#hiding-in-shadows-to-backstab).)
+
+How (the cloak, boots and belt): the patched game's item box (`INT DAh`, where
+it has drawn the name) asks DSCLOG, which draws the line with the game's
+own text routine when the item's type is worn as a cloak, on the feet or as a
+belt; and at the end of the game's thief skill routine (`INT D9h`, where it
+returns the chance, armour and effects counted) DSCLOG adds the belt's 5
+to picking pockets and opening locks for a thief wearing one.
+
+In Wake of the Ravager (DSCLOG2's `THIEF GEAR`): `PROT_SCAN`, which reads what a member wears for the
+protection items, notes the gear too (`P_GEAR`: anything worn as a belt, as a cloak or on the feet, the
+Cloak and Boots of Elvenkind, the sequel's own Boots and its Gloves +3). `BELT_BONUS`, first at
+`BELT_SITE` (site 20, 8C7C5h, the end of the game's thief skill routine), adds a belt's 5 to picking
+pockets and opening locks in the game's own rolls, before the kits' (`KIT_SKILL`). `TH_GEAR`, from
+`C_THIEF`, adds the same to the inventory's thief skills, with a cloak's 10 to hiding and boots' 10 to
+moving silently (no more than `THIEF_MOST`; the Elvenkind pair 95 at least); the kits' changes and the
+effects aren't on the sequel's panel. `IB_SKILLS`, from `PROBE_ITEM_BOX`, picks the box's line (the
+lines are in the tail: `IB_SEG`), by the type's worn place (its +05h; Shattered Lands' +09h). Two of
+the sequel's own items do more, the owner's choice: its Boots (movement +6; known by their power,
+`RANGER_BOOTS_POWER` 147h, on the feet) add `RANGER_QUIET`, 20, to moving silently in place of the 10,
+and its Gloves +3 (`GLOVES_TYPE` 42, a weapon held in a hand) `GLOVES_CLIMB`, 10, to climbing walls,
+in the game's rolls too. The Loader's rolls and numbers take both from `RavGameData.boots_quiet` and
+`climb_gear` (`ravager.RANGER_QUIET`, `GLOVES_CLIMB`); `GameData`'s own give Shattered Lands' 10 and 0.
+Verified: [log](../playtest/logs/2026-11-29-ravager-thief-gear.md) (the panel and the boxes; the game's
+own lock and climb rolls with a belt or the gloves were not played); tests: tests/test_ravthiefgear.py.
+
+The open sky (`stealth.daylight`): an outdoor map (`stealth.OUTDOORS`) is all
+open; on a map with buildings (`INDOOR_TILES`, the indoor floors' tile
+numbers by region) it goes by the floor under the thief, read from the game's
+map of the region in memory (the far pointer at `DS:2F4Ah`, `MAP_PTR`: a tile
+number a square, 128 to a row); any other map is roofed. The sun on a thief
+(`stealth.sunlit`, the user's ask of 2026-12-06: hiding by night and day, not
+outdoors and indoors): the open sky or the roofless maps the night tint lights
+(`SUN_ONLY`: the slave pens, the Gemfields, the serfs' field; the sequel none),
+by day only: `NIGHT_FROM` (18:00) to `NIGHT_UNTIL` (06:00) on the game's clock
+(`nighttint.START`'s 08:00 for its 0) is night, with the Options tab's Day and
+night on (`stealth.CLOCK`, the dice log's `night_tint`); off, every hour is day.
+The kits' outdoor bonuses, rangers and the Cloak of Elvenkind still go by the
+sky alone (`daylight`, `GameData.outdoors`). The chances are `hide_chance` and
+`quiet_chance`, shared by the fight's turn and the haystack below.
+
+**Merzol's hay, unseen** (`haysneak.py`, Shattered Lands; the user's ask,
+2026-12-06). Script 137's hay asks to search, then, Merzol (object 180)
+within 6, warns the party off and offers a fight. The Loader's copy jumps from
+that distance test to code after the script's end: out of a fight, with
+the game's number 190 above 0, it rolls `random(99)` into 192 and, under 190,
+again into 193; under 191, it says the party crept up unseen and sets a local
+(9), and the game's test then counts Merzol only with that local 0 (its IF
+reused, back after it: the IFs balanced). Each pass in the pens the Loader
+writes 190 and 191, the hiding and moving silently needs of the party's best
+sneak (`best_sneak`: hiding times moving silently, up and about), and tells
+and clears (-1) any roll in 192 and 193. No game script uses a number past
+136 (the journal keeps 198-199). Without the Loader the needs stay 0 and
+Merzol warns as before. Tests: `tests/test_haysneak.py`, `test_stealth.py`.
+Seen in DOSBox: [log](../playtest/logs/2026-12-06-haystack-sneak.md).
+
+How (the rolls): the Loader rolls both when the turn passes to the thief and
+tells DSCLOG, which, where the game has just worked out whether an attack
+is from behind and a backstab (`INT EAh`), makes the hidden thief's next one
+so, by the game's own conditions for a backstab (a thief, in melee, a weapon
+of weight 40 or less).
+
+Hiding ends with the fight (#607, both games): a thief who hid and saw the fight end in the same
+turn kept the `STEALTH` bit, as the turn that clears it never came (the game's whose-turn word
+keeps the fight's last), so she stayed see-through and her next attack, in any later fight, was
+from behind. The dice log clears it once the game's own test says no fight is on
+(`DiceLog._end_hiding_after_fight`). In the sequel a change of `STEALTH` also has DSCLOG2 draw
+the view again (`VIEW_REDRAW`, as SL's `shadows.redraw`), so the figure turns solid at once.
+Tests: test_dicelog's `test_hiding_ends_with_the_fight`, test_ravlog's `StealthPortTests`.
+
+How many attacks: the attack routine multiplies when both backstab flags are set
+and the round's count of attacks so far (`[BP-14h]`) is 1 or less (58A71h), so
+the first two swings of the round, an off-hand one too. With the next rule only
+the first is a backstab.
+
+### Day and night rules
+
+Daaki's picks (2026-12-06), both games, with the Options tab's Day and night (`daynight.py`). The Loader
+writes the high bits of the header's KIT_OUTDOORS byte (+350) once a second, whatever the rules
+(`dicelog._kit_tick`; the sequel's `ravlog` makes the byte writable always): `DN_NIGHT` 10h from 18:00 to
+06:00 (`stealth.night`), `DN_SUN_MAP` 20h on a map open to the sun though roofed to the kits
+(`stealth.SUN_ONLY`, SL's pens, Gemfields, serfs' field; none in the sequel), `DN_DARK` 40h at night with a
+member under the sky or on such a map. The low four bits stay each member's open sky. The helpers read them:
+
+- `NIGHT_HIT` (SL: `PROBE_ATTACKS` after `ELF_HIT`, AX taken off the THAC0; sequel: `OFF_HAND` after
+  `ELF_HIT`, `[BP+0Ah]` changed in place): an undead attacker (race 9) 1 better at night; with `DN_DARK` a
+  missile (`[BP+16h]` above 1) 2 worse by a race in `NO_INFRAVISION` (a bit a race: human 1, half-giant 5,
+  halfling 6, mul 7, thri-kreen 8). Only dwarves, elves and half-elves have infravision (60 feet) in the Dark
+  Sun races' write-ups for 2nd edition (athas.org's "Dark Sun Races"); the games' own manuals give races none.
+- `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
+  cell, the record's HD word's high byte 1 so the dice log says so.
+- A fire priest in the sun: a party member with class 3, 7 or 15 (Cleric, Druid or Ranger (fire): `FIRE_PRIESTS`) in
+  any of its three places casts
+  priest spells 1 level higher (duration, damage), the mod's new priest spells too (SL's 202-211, Heal to
+  Restore Youth; Ravager's Whirlwind and Restore Youth, 326-327: `kits.priest_spell`), when the sun is on it (no `DN_NIGHT`, and its open-sky bit
+  or `DN_SUN_MAP`, as `stealth.sunlit`). In SL the Loader works it out (`daynight.fire_bits`) into the header's
+  `FIRE_SUNS` (+1903, bit N member N), which `SKY_LEVEL` adds to CX (`bt` / `adc`): DSCLOG's room is short
+  (Recompiled's `tests/curse_memory.py` wants 2,048 B free at Curse, and every byte of the helper pushes the
+  overlays above it up). DSCLOG2 reads the sheet itself (`FIRE_SUN`, a `bt` on its `FIRE_PRIESTS` mask, `DN_SUNLIT` in `KIT_CAST_LEVEL`'s priest
+  branch, DI, before the kits rule's test, which moved down to the kits' own branches).
+
+The dice log names the night's part in the THAC0 breakdown (`daynight.night_to_hit`), the HD on the turning
+line, and a fire cleric's cast. Tests: `tests/test_daynight.py`, and the helpers' in `test_dsclog.py`
+(`test_night_hit`, `test_fire_sun`, `test_turn_undead_manual`), `test_ravpoison.py` (`test_night_hit`,
+`test_night_hd`), `test_ravkitcast.py` (`test_fire_sun`).
+
+### A backstab multiplies the weapon's dice only
+
+Part of Thieves as in AD&D (`thief_table`; `game.RULE_BACKSTAB` names it, `RULE_THIEF_TABLE`;
+always on: [above](DEVELOPMENT-RULES.md#the-switches-always-on)). The game's backstab multiplies the whole of a
+hit's damage, STR's bonus and the weapon's plus included (x2 to x5 by thief
+level, 595C4h); AD&D's multiplies the weapon's dice only, the rest added once,
+and only the round's first attack is one. Two `NS_IMAGE` sites in the attack
+routine (5883Ah):
+
+- `STAB_ROLL` (`STAB_SITE`, 58A29h, `cmp word [bp+16h],1`, 4 bytes), just after
+  the damage's roll: the dice's own sum (the damage less what the routine added
+  to them, `[BP-12h]`) kept in `STAB_DICE` (`STAB_KNOWN` set), then the compare
+  made and its flags handed back. It also tells `ENL_SITE` a melee hit's dice
+  are known ([Enlarge](DEVELOPMENT-RULES.md#enlarge-multiplies-the-weapons-dice-only), which comes
+  between and multiplies those dice first, so a backstab multiplies the
+  enlarged ones).
+- `STAB_TIMES` (`TIMES_SITE`, 58A80h, the game's `push ax / mov ax,[bp-4] / pop
+  dx / imul dx / mov [bp-4],ax`, 10 bytes, AX the multiplier): an Assassin's
+  multiplier one more first (a party member, `kits.backstab_times`); then on
+  the round's first attack (`[BP-14h]` 0) and a hit, the kept dice added again
+  once for each time past the first; on the second, no multiplying at all; the
+  dice not known, the game's multiplying of the whole.
+
+The round's count `STAB_TIMES` reads leaves the off-hand swing out, so a thief
+with three attacks (two weapons and a weapon spec's extra) had the third
+multiplied after a first that missed: `STAB_FIRST` (in `PROBE_STEALTH`,
+a party member only) keeps each member's last attack by the
+game's clock (the dword through DS:9B72h's far pointer, a round at a time in a
+fight, `STAB_CLOCK`), and a later attack at the same clock has its backstab
+taken back (`[BP-24h]` cleared, its +2 to hit off THAC0 `[BP-20h]`); from
+behind stays.
+
+The attack routine (58019h) sets from behind and backstab (`[BP-1Ah]`,
+`[BP-24h]`) once a call but runs all of a round's attacks in it, loading
+`[BP-20h]` with the creature's THAC0 again for each and taking the 2s off only
+when this attack is from behind (the target's facing, 582D0h): a flag left
+from an earlier attack (a hidden thief's backstab) stayed set with no +2 on the
+later one, and `STAB_FIRST` then gave back a 2 it hadn't had (Seneca's
+Shadowseeker after her Hayneedle's backstab: THAC0 17 for 15, the target's DEX
+and shield not counted, the dice log's `-2 STR` for her +2;
+playtest/logs/2026-11-19-backstab-str-line.md). `REAR_FRESH`, first in
+`PROBE_STEALTH`, clears a flag the game didn't pay for this time: the
+creature's THAC0 (+1Fh) less `[BP-20h]` under 2, no from behind; under 4, no
+backstab. Test: test_dsclog's `test_later_attack_flags_its_own`.
+
+The dice log's damage line says it: `+10 backstab (the dice 5 x3 = 15)`
+(`dicelog`'s backstab step, the round's count read from the attack's frame,
+`parent_local(-0x14)`). Tests: test_dsclog's `test_backstab_dice`,
+`test_backstab_first_attack_only`, `test_assassin_backstab`; test_dicelog's
+`test_dice_only`, `test_enlarge_before_the_backstab`.
+
+In Wake of the Ravager (DSCLOG2, `RULE_THIEF_TABLE` in `ravager.RULES_PORTED`): site 52 `THIEF_SKILL` at
+the thief skill routine's 8C716h (SL's 80307h, the same 9 bytes; DEX `[BP-2]`, its "jc" to 8C795h) does
+`PROBE_THIEF_SKILL` (`THIEF_ADND`, the tables in the resident part), `BELT_SITE` keeps the chance to 95,
+`C_THIEF` shows the same on the inventory; site 53 `STAB_TIMES` at 5D11Bh (SL's 58A80h, the same 10 bytes;
+the round's count `[BP-16h]`, the dice `ENL_ROLL`'s `ENL_DICE`, made the enlarged ones by `ENL_SITE`);
+`STAB_FIRST` from `MISSILE_REAR` (the clock's far pointer DS:9C0Ch). With the kits (`RULE_KITS`) an
+Assassin's multiplier one more there, rule or not (the attacker `[BP+0Eh]`, a party member: `kits.backstab_times`,
+`kit_stabs` counts them). The dice log
+reads the round's count at `game.ATTACKS_MADE_LOCAL` (ravlog's -16h). Tests: test_ravthief.py (with
+`DSUN_WOTR`, the sites in the game's own code too); test_dicelog's `test_rule_off`,
+`test_attacks_made_local`. Found statically (playtest/RESEARCH-RAVAGER.md, "Thieves as in AD&D in the sequel").
+
+## Picking pockets
+
+([In the features page](FEATURES.md#picking-pockets).)
+
+How (DSCLOG's PICK POCKETS, sites sharing `INT 98h`): the USE screen's Turn
+Undead button (APFM 2BEFh, its handler 630h:48h) shows for a character whose
+sheet's +12h holds a priest's element, its icon 3044 to 3047 by element. At
+89979h (`PP_SHOW`), for a character with thief levels outside a fight, DSCLOG gives it an element past the game's cases (9) and its own icon, ICON
+3048 (`icons.pick_icon`: Turn Undead's earth tile, a purse), letting go of
+the icon the game loaded for the screen if it was another's. The button's
+press reaches its handler only after the pointer has rested on it; let go of,
+the handler (`PP_CLICK`, 8959Bh) closes the screen (884B3h) and readies Turn
+Undead: for the thief's, the menu button keeps its icon (`PP_LIT`, 895F2h), no
+spell is readied (`PP_ARM`, 89610h, to the handler's end; the readied kind
+the closing set put back), and the pointer is made the one for talking
+(DS:11B8h = 2; 1 walk, 4 attack). Its name under the screen is "PICK POCKETS"
+(`PP_TEXT`). A right click (`PP_INFO`) asks the game's description box
+(8C5F6h) for Turn Undead's kind of entry with the purse's icon (its number
+200, Turn Undead's 196 to 199: the element's icon less 0BE4h, plus 0C4h), and
+its text is SPIN 1001 in Turn Undead's 1000's place (`PROBE_CHUNK_ID` asks for
+999 + `TU_INFO`; a spell arrow's button, 1002-1005), a chunk of the Loader's
+copy of RESOURCE.GFF (`spelltexts.py`). The
+new spells (196 to 201) share those numbers, so for these two boxes DSCLOG leaves the box's spell test (8C64Eh, `NS_CMP_INFO`) as the game has
+it; before, Turn Undead's showed a new spell's (Fogbolt's for an earth
+cleric). The
+next click on someone with that pointer (`PP_HAND`, 5ECD8h, the start of the
+routine that opens the box to talk, trade or look) asks the Loader as
+`PROBE_USE_ITEM` (`INT FDh`) does for an item used on the map: `USE_ITEM`
+FF00h and the thief, `USE_WHO` the thing. The Loader rolls and moves the item,
+and DSCLOG shows the result instead of the box. With no answer within
+`PICK_WAIT` (the Loader held up, or the game busy with its lists) DSCLOG
+goes on as the game would and marks the request answered (`USE_REPLY` =
+`USE_SEQ`), so a late Loader does nothing (the same for spell arrows); its
+wait counts the BIOS's ticks, so it runs with interrupts on. A known limit: the
+Loader looks at the request once, at the start of its answer, so a timeout
+that falls while it is already moving the item (half a second or more inside
+one pick) lets the game's own handling run alongside; a claim word the Loader
+set before acting, which DSCLOG waited on, would close it ([unverified](DEVELOPMENT.md#unverified)). The pointer turned to
+another mode puts the try away (`PROBE_POINTER`). Verified in play (no log kept).
+
+A cleric/thief (a priest's element and thief levels) keeps Turn Undead on its
+button and has the purse beside it (`PP_EXTRA_DRAW`), outside fights: the
+panel's empty slot APFM 2BE7h (index 1Ah of the spells' 2BCDh), given Turn
+Undead's handler (530h:43h, through the stub segments), its frame and the
+purse drawn as the game draws Turn Undead's (630h:4Dh, 896BCh) with an icon
+of its own loaded (100h:4A4h) and let go of as the screen closes (`PP_CLOSE`,
+88504h). These calls may load overlays, so they are made in a frame the overlay
+manager can fix up. The handler tells the two by its button ([BP+8]); another
+character on show takes the slot's handler off, and the game's redraw clears
+it. Verified in play (no log kept).
+
+Who has caught a thief, or given up their coins, the Loader keeps in `settings.json`, for this
+party, with the time on the game's clock of the try: a game loaded from before it has the clock
+behind that time, so the try is forgotten.
+
+**In Wake of the Ravager** (DSCLOG2's PICK POCKETS, sites 180-186; header words from +2000): the same purse in Turn
+Undead's place on a thief's USE screen out of a fight, at the sequel's addresses (`ravager.PATCHES` pp_show to
+pp_hand; the show routine's element test 97AF4h, the handler 9756Eh's pressed byte, icon reads, "push dword
+132FFFFh" and name, the talk routine 630F0h's start). The sequel's look pointer is mode 2, so the armed pick is
+DSCLOG2's own flag (`pp_armed`), put away by a right click (`pp_disarm` in probe_pointer). The answer comes from
+`RavDiceLog._answer_pick` through its own request words (+2002 seq, +2004 reply, +2006 who, +2008 thief, +2010
+taken, +2012 the text's offset, +2018 late), not USE_ITEM, and shows in the game's message window from the overlay
+frame. The Loader's `pickpocket.attempt` runs as in SL, with `pocket_sized` bound to `ravlog.rav_pocket_sized`: a type
+goes by its weight (the Loader's weights, below), and one still weighing 0 by its kind (no armour or shield, a
+weapon of 4 damage or less). Not ported: the cleric/thief's second button, the right click's description box, the sounds, XP for lifted
+weapons. Tests: test_ravpickpocket.py. Played: playtest/logs/2026-11-26-ravager-pick-pockets.md.
+
+## Item weights in Wake of the Ravager
+
+([The sequel's page](RAVAGER.md); the game's rules: [weight and
+carrying](HOW-THE-GAME-WORKS.md#weight-and-carrying); the study: `reports/wake-of-the-ravager-item-weights.md`.)
+
+The sequel's item types (OBJEX.GFF's `ALL 4`, 15 bytes) keep SL's weight as a byte at +2 (SL's word +4),
+and its program keeps every routine of SL's that reads it, at its own addresses: two heavy weapons (779CEh/779E0h, over
+30 each), the backstab (5C978h, 40 or less), the item box's HEAVY (9A410h) and a creature's equipping
+(1D3C9h). The load check (77893h: GPL field 59h added up over the member and what it holds, against
+20186h(member, 1), the STR table's maximum press at DS:07B0h; "Too heavy a load to carry") never refuses:
+field 59h is the weight of an item *type* (GPL class 4, offset 2), which an item (class 1, its offset -1)
+hasn't, so the total is 0. SL's (field 6) never refused either. Both seen 2026-11-26 with STR 1 in memory.
+SSI left 71 of its 102 types at 0. `ravager.RAV_WEIGHTS` gives 69 types the Loader's weight
+(SSI's byte checked first: a table that isn't the GOG release's stops the copy), from SL's type of the
+same kind and material (ITEMS.BIN's pairs), the Loader's backported sequel weapons (`npcitems.TYPES`
+148-153) for the ones SSI made oddly light (the Twohand Sword and Crystal sword 150, the Lotulis 100),
+else the nearest SL item or the PHB; furniture, doors, bodies and monsters' and spells' missiles keep 0.
+`objects_fixed` writes them into the Loader's `OBJEX2.GFF` (the game's own file is never changed), in
+`ALL 4` and in every object's copy of its type (RDFF kind 4, the transfer's added objects too). The
+type table is read from the file at each start and load and an item holds only its type's number, so
+saves need nothing. `RAV_SKIP=weights` (ravstart.sh) leaves it out for a control run. No DSCLOG2 code.
+Tests: test_ravager.py (ItemTypeTests, GameFileTests), test_ravitems.py, test_ravpickpocket.py.
+
+## Sounds for hiding and picking pockets
+
+([In the features page](FEATURES.md#picking-pockets); `sounds.py`, whose docstring has the
+detail.)
+
+Two sounds of the mod's own, chosen by the user from eight made for them: a breath sinking away
+as a thief or ranger hides and moves silently in a fight (BVOC 140, `HIDE_SOUND`), and a purse's
+jingle for a picked pocket, a thing or the coins (BVOC 141, `PICK_SOUND`; a weapon worth the
+quest's XP keeps the quest's sound). Their samples are `dsloader/sound-data/*.wav` (8000 Hz,
+8-bit mono, the game's form; `make.py` made them), put in the Loader's copy of RESOURCE.GFF as
+Creative Voice Files like the game's.
+
+The game finds a sound through its table of 181 (3A98:08A2h, 6 bytes each: its kind, then a far
+pointer to a 12-byte descriptor naming the BVOC); only 0-130 are digital, so a BVOC numbered past
+them isn't played by its number. DSCLOG's `PLAY_SOUND` lends itself entry 131 or 132 for the
+call (one for each sound: the game keeps the last clip it loaded under an entry), as a digital
+one with a descriptor of its own, and puts the entry back. Two header words ask for
+them: `SOUND_REQ` (+1822: played from the map's main loop, `SOUND_TICK`, and from a shop's screen after S's TAKE IT:
+`SHOP_LOOP` after `SELL_ASK`, the Loader asking before it gives `SB_DONE`) and `PICK_SOUND` (+1824:
+played with the pick's text, `GIVE_XP`). A Spellarcher making spell arrows hears the spell's own
+cast sound (its spell record's +0Fh, `spellarrows.cast_sound`), through `SOUND_REQ` too. Seen in
+DOSBox (2026-11-05, its output recorded with `PT_AUDIO` and matched with the clips: r 0.995 to
+0.997): both on request, in either order and after one of the game's, entries 131 and 132 as the
+game had them afterwards, and from a real pick and a real hide. Tests: `test_sounds.py`,
+`UseItemTests.test_sound_tick`, `test_pick_sound`.
+
+**In Wake of the Ravager** (2026-12-06) the same two sounds play. The sequel's table of sounds (40C3:0D2Eh, 6 bytes
+each) has 241 entries, every one digital, sound N's descriptor naming BVOC N; 140 and 141 are its own sounds, and its
+routine (3654:04FEh, called from B8h:0A22h) reads past the table for 241 on, a "Mel Fatal Error #31" (seen with the first
+try at 241). So the mod's are the table's last two, BVOC 239 and 240 (`sounds.RAV_HIDE_SOUND`, `RAV_PICK_SOUND`;
+`sounds.rav_chunks` into the Loader's RESOURC2.GFF, `ravager.MOD_SOUNDS`), which the game has no chunks of, and
+nothing is lent. The Loader asks DSCLOG2 by Shattered Lands' numbers in the same header words (+1822, +1824);
+DSCLOG2's `PLAY_SOUND` (the tail's) turns 140 and 141 into 239 and 240, `SOUND_TICK` runs from `PROBE_SCROLL` (and from `SELL_ASK` after a sale), and
+`PP_HAND` plays `PICK_SOUND` as the pick's text is shown; `MOD_SOUNDS` (+1886) counts them. A hide on a fight's last
+turn is heard once the fight's closing message is gone (the map's main loop doesn't run under it), as in Shattered
+Lands. Seen in DOSBox, recorded and matched (r 0.994 to 0.996, [log](../playtest/logs/2026-12-06-ravager-thief-sounds.md)). Tests:
+`test_sounds.py`'s Ravager classes, `test_ravfinal.ModSoundTests`, `test_ravlog.StealthPortTests`.

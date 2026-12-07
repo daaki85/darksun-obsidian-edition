@@ -12,6 +12,8 @@ timeout 5 xdotool click 1; sleep 1; timeout 5 xdotool click 1; sleep 28
 cd "$PT" && timeout 300 python3 - <<'PY'
 from kitdrive import *
 click(165, 92, wait=4); click(64, 52, 'right'); click(110, 57, wait=4)
+click(250, 29); click(232, 138); click(240, 106); click(240, 138, wait=2); click(250, 106)  # (nothing is
+# chosen at NEW: fighter, KITS, NO KIT, VIEW PSIONICS, P-KINESIS)
 click(278, 182, wait=3); click(72, 35, wait=3)
 for _ in range(5):
     click(123, 62, wait=2)

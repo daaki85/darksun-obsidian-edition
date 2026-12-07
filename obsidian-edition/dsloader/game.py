@@ -75,6 +75,16 @@ NO_ITEM = 9999
 # (as the inventory screen shows them: a ring on each hand, 4 and 11; the cloak 12, the feet 13)
 EQUIP_SLOTS = ("arm", "ammo", "missile", "right hand", "finger", "waist", "legs", "head", "neck", "chest",
                "left hand", "finger", "cloak", "foot")
+LIGHT_CLASS = 13  # Stock equipment classes occupy 0 through 12.
+LIGHT_SLOT = 55  # APFM 11271 less 11216. The pack and the other inventory controls retain their codes.
+
+
+def worn_slot_name(slot: int) -> Optional[str]:
+    if slot == LIGHT_SLOT:
+        return "lantern"
+    return EQUIP_SLOTS[slot] if 0 <= slot < len(EQUIP_SLOTS) else None
+
+
 FINGERS = tuple(n for n, s in enumerate(EQUIP_SLOTS) if s == "finger")
 FINGER = FINGERS[0]
 FOOT = EQUIP_SLOTS.index("foot")
@@ -135,6 +145,7 @@ OBSIDIAN_LOTULIS_TYPE, BONE_GREAT_SWORD_TYPE = GAME_TYPES + 42, GAME_TYPES + 43
 # bound to a kreen's shell on its chest, arms and legs, worn by a thri-kreen alone and not armour to the class
 # rules (a druid kreen wears it); AC 1, 0 and 0 with the plus on top
 KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE = GAME_TYPES + 44, GAME_TYPES + 45, GAME_TYPES + 46
+TORCH_TYPE, LANTERN_TYPE = GAME_TYPES + 47, GAME_TYPES + 48
 KREEN_TYPES = (KREEN_CHEST_TYPE, KREEN_ARMS_TYPE, KREEN_LEGS_TYPE)
 # ... and the sequel's type each is for a party carried across: five plain ones the sequel's own (its OBJEX's),
 # the darts (wood; the sequel's are of stone or of none) and the metal, obsidian and bone ones the mod's own
@@ -634,6 +645,9 @@ RULES_IN_FORCE = RULES_ALWAYS
 BELT_IN_FORCE = False
 BELT_BONUS, BELT_SKILLS, WAIST = 5, (0, 1), 5  # (the skills' numbers in THIEF_SKILLS; the slot)
 EFFECTS_SEG, EFFECTS_OFF = 0x3BF6, 0x106  # 10 bytes per active effect
+# ... and room for 192 of them, both games: the game adds one only below it (SL: CMP [1E24h],0C0h at 76409h and
+# 76465h; the sequel: CMP [2100h],0C0h at 7F987h, exiting at equality), and what is past them is other data
+EFFECTS_MAX = 192
 # The game's clock and event queue: a far pointer to the time (a dword, divided by the byte at
 # GAME_TIME_SCALE); the first queue's entries (17 bytes: due time, kind, then the event's data),
 # sorted by time, with their count. An effect ending is kind 7, its data the owner and handle.
@@ -1046,7 +1060,12 @@ class WeaponHit(NamedTuple):
     type: int = -1  # its item type's number (-1 unarmed)
     weight: int = 0  # its type's weight (the type's word +4: a backstab's weapon weighs 40 or less)
     range: int = 1  # its type's range in squares (+0Ah: above 1 a missile weapon's)
-    order: int = 0  # its place among the creature's items: the game's attack swings in this order
+    order: int = 0  # its place among the creature's items: the game's attack swings the right hand's first, then in this order
+
+
+    def bite_thac0(self) -> int:
+        """The second natural set shares unarmed modifiers except NS_FIST's talon bonus."""
+        return self.thac0 + sum(n for why, n in self.parts if why == EFFECT_NAMES[CLAW_EFFECT])
 
 
 class ItemSave(NamedTuple):
@@ -1074,6 +1093,7 @@ class Effect(NamedTuple):
 # Class numbers: a cleric, druid and ranger class for each element, in the order air, earth,
 # fire, water (from the spheres in the game's class and spell tables: Flame Blade and Flame
 # Strike belong to the third, Blood Flow and Dehydrate to the fourth, Deflection to the first)
+CR_SPHERE_MASK = 0x4982  # DS: the creation screen's spheres marked (80h air .. 10h water; 0 none)
 CLASS_NAMES = {1: "Cleric (air)", 2: "Cleric (earth)", 3: "Cleric (fire)", 4: "Cleric (water)",
                5: "Druid (air)", 6: "Druid (earth)", 7: "Druid (fire)", 8: "Druid (water)", 9: "Fighter",
                10: "Gladiator", 11: "Preserver", 12: "Psionicist", 13: "Ranger (air)", 14: "Ranger (earth)",
@@ -1316,12 +1336,31 @@ def halfling_shot(sheet: bytes, item_type: int) -> bool:
         and kind is not None and specialize.KINDS[kind] in HALFLING_KINDS
 
 
+ELF_RACE = 3
+ELF_KINDS = ("bow", "long sword", "short sword")  # (specialize.KINDS': the kinds DSCLOG's ELF_HIT tests)
+ELF_OWN_TYPES: Tuple[int, ...] = ()  # (item types of no kind that count as a long sword: the sequel's Bloodletter, ravlog's)
+
+
+def elf_weapon(sheet: bytes, item_type: Optional[int]) -> bool:
+    """An elf's +1 with a bow, a long sword or a short sword (the user's, 2026-12-04, as a halfling's with a
+    sling; DSCLOG's and DSCLOG2's ELF_HIT, always on): the attacker an elf, the item type of its weapon of one
+    of ELF_KINDS (specialize.kind_of: not a spell's weapon) or one of ELF_OWN_TYPES."""
+    from . import specialize
+    if item_type is None or len(sheet) <= SHEET_RACE or sheet[SHEET_RACE] != ELF_RACE:
+        return False
+    kind = specialize.kind_of(item_type)
+    return item_type in ELF_OWN_TYPES or (kind is not None and specialize.KINDS[kind] in ELF_KINDS)
+
+
 class GameData:
     """Lookups into the running game's memory for one session."""
 
     psionic_first = PSIONIC_FIRST  # (the first psionic power's spell number: the sequel's view has its own)
 
     def __init__(self, guest: GuestMemory, ds: int, rules: Optional[int] = None):
+        self.game_dir = None
+        self._light_region = None
+        self.staged_npc_lights = {}
         self.guest = guest
         self.ds = ds
         self.load_seg = ds - DGROUP
@@ -1340,6 +1379,17 @@ class GameData:
 
     def _word(self, offset: int) -> int:
         return struct.unpack("<h", self.guest.read(self.ds * 16 + offset, 2))[0]
+
+    creation_sphere_mask = CR_SPHERE_MASK
+
+    def creation_sphere_open(self) -> bool:
+        """Whether the creation screen has no sphere marked (its mask, DS:4982h; the sequel's 42C2h): the
+        screen starts with none chosen (gamepatch's cr_blank_*), and a priest's class on the sheet is
+        then the game's first sphere's (air) until one is."""
+        try:
+            return self._word(self.creation_sphere_mask) == 0
+        except Exception:
+            return False
 
     def str_damage(self, strength: int) -> int:
         """What STRENGTH adds to melee damage: the game's table (STR_DAMAGE_TABLE, taken as the
@@ -1372,7 +1422,7 @@ class GameData:
             return None
         kind, index = struct.unpack("<Bh", self.guest.read(
             (self.load_seg + COMBATANTS_SEG) * 16 + COMBATANTS_OFF + combatant * 3, 3))
-        return index if kind == 2 else None
+        return index if kind == 2 and 0 <= index < 512 else None  # (as combatants(): a bad index is none)
 
     def combatants(self) -> Dict[int, int]:
         """{combatant: creature index} for every creature in the fight (or the area): all THINGS
@@ -1475,6 +1525,20 @@ class GameData:
     def region(self) -> int:
         """The region the party is in (its RGNxx.GFF)."""
         return self._word(REGION)
+
+    # Formation's FR_LEAD and the native map things' feet.
+    formation_leader_segment = 0x3781
+    formation_feet = POSITIONS
+    formation_stride = 32
+
+    def leader_square(self) -> Tuple[int, int]:
+        address = (self.load_seg + self.formation_leader_segment) * 16 + 0x369
+        leader, = struct.unpack("<H", self.guest.read(address, 2))
+        if leader >= PARTY_SIZE:
+            leader = 0
+        feet = self.ds * 16 + self.formation_feet + leader * self.formation_stride
+        x, y = struct.unpack("<HH", self.guest.read(feet, 4))
+        return x >> 4, y >> 4
 
     def party_position(self) -> Tuple[int, int]:
         """Where the party's leader (object 0) stands on the map: x, y in 16ths of a square."""
@@ -2040,7 +2104,7 @@ class GameData:
         starts below, bit 0 how odd values round. A human's later (dual) classes count only while
         their level is below the first class's. Without `wis`, the class levels' alone. Then the
         kit's (kits.slot_level, kits.slots), as DSCLOG's PROBE_SLOT_LEVEL and PROBE_SLOTS (without `kit`, not)."""
-        if member < 4 and self._word(SLOTS_ALL_19) == 1:  # the game's own test switch
+        if member < 4 and self.slots_test_switch():
             return 19
         sheet = self.sheet(member)
         if len(sheet) < SHEET_SIZE:
@@ -2076,6 +2140,11 @@ class GameData:
             total = kits.slots(kid, bit, kitpages.kit_level(sheet, kid), spell_level, total, True)
         return self.robe_slots(member, bit, spell_level, total)
 
+    def slots_test_switch(self) -> bool:
+        """The game's own test switch in its slot routine, on: 19 slots of everything for the party
+        (SL's a DS word at 1164h; the sequel's its own, RavGameData's)."""
+        return self._word(SLOTS_ALL_19) == 1
+
     def adnd_slots(self, cls: int, level: int, spell_level: int) -> Optional[int]:
         """AD&D's slots for a class's level (tables.slots; always on), None for a class with the game's."""
         from . import tables
@@ -2093,6 +2162,17 @@ class GameData:
         if len(sheet) < SHEET_SIZE:
             return 0
         return next((sheet[SHEET_LEVELS + n] for n in range(3) if sheet[SHEET_CLASSES + n] == cls), 0)
+
+    def class_awake(self, creature: int, classes) -> bool:
+        """Whether the creature has one of CLASSES (game class numbers) whose abilities it has now: a human's
+        earlier class sleeps until the new class's level passes its own (specialize.active_classes, the
+        weapon specs' rule; the player guide's dual-classing). The Loader's own uses of a thief's or a
+        ranger's skills (stealth in a fight, picking pockets) wait for it: issue #568."""
+        from . import specialize
+        sheet = self.sheet(creature)
+        if len(sheet) < SHEET_SIZE:
+            return False
+        return any(c in classes for c, _ in specialize.active_classes(sheet))
 
     def effect_caster_level(self, creature: int, spell: int) -> Optional[int]:
         """The level a spell effect counts as having been cast at, as Dispel Magic weighs it (the
@@ -2325,7 +2405,7 @@ class GameData:
             for index, item, typ in self._worn(member):
                 slot = item[ITEM_SLOT]
                 out.append(ItemSeen(index, member, self.creature_name(member),
-                                    EQUIP_SLOTS[slot] if slot < len(EQUIP_SLOTS) else None,
+                                    worn_slot_name(slot),
                                     self.item_label(item, typ), struct.unpack_from("<H", item, ITEM_TYPE)[0],
                                     bytes(item), bytes(typ)))
         return out
@@ -2339,8 +2419,8 @@ class GameData:
         """A creature's items: [(slot it's worn in or None if only carried, "Leather Chest Armor"), ...],
         worn items first, in the game's slot order."""
         out = [(item[ITEM_SLOT], self.item_label(item, typ)) for _, item, typ in self._worn(creature)]
-        out.sort(key=lambda x: x[0])
-        return [(EQUIP_SLOTS[slot] if slot < len(EQUIP_SLOTS) else None, name) for slot, name in out]
+        out.sort(key=lambda x: (worn_slot_name(x[0]) is None, x[0]))
+        return [(worn_slot_name(slot), name) for slot, name in out]
 
     def worn_in(self, creature: Optional[int], slot: int) -> List[bytes]:
         """The item records a creature wears in SLOT (an index of EQUIP_SLOTS)."""
@@ -2488,7 +2568,7 @@ class GameData:
             out.append(SaveNow(base, min(20, max(2, base - sum(n for n, _ in parts))), parts))
         return out
 
-    def weapon_hits(self, creature: int, unarmed: bool = False) -> List[WeaponHit]:
+    def weapon_hits(self, creature: int, unarmed: bool = False, *, include_natural: bool = False) -> List[WeaponHit]:
         """THAC0 with each weapon the creature has ready (right hand, left hand, missile), as the
         game's attack works it out before the target is known (not from behind or backstabbing,
         nor the target's Blur); unarmed (item -1) when it has none, and with UNARMED when it has
@@ -2553,6 +2633,8 @@ class GameData:
                 parts.append(("halfling", 1))
             if struct.unpack_from("<H", item, ITEM_NAME)[0] == FINE_BOW_NAME:  # (DSCLOG's FINE_HIT)
                 parts.append(("fine", FINE_TO_HIT))
+            if elf_weapon(self.sheet(creature), struct.unpack_from("<H", item, ITEM_TYPE)[0]):  # (ELF_HIT)
+                parts.append(("elf", 1))
             from . import specialize  # (weapon specialization: DSCLOG's PROBE_ATTACKS)
             item_type = struct.unpack_from("<H", item, ITEM_TYPE)[0]  # (KIND stays the weapon kind)
             skill = specialize.skill(self.sheet(creature), item_type)
@@ -2592,7 +2674,7 @@ class GameData:
             out.append(WeaponHit(index, slot, self.item_label(item, typ), base - sum(n for _, n in parts), parts,
                                  skill, halves, struct.unpack_from("<H", item, ITEM_TYPE)[0],
                                  struct.unpack_from("<H", typ, 4)[0], typ[0x0A], places[index]))
-        if not out or unarmed and all(h.slot == MISSILE_SLOT for h in out):
+        if include_natural or not out or unarmed and all(h.slot == MISSILE_SLOT for h in out):
             parts = [("STR", table(STR_TO_HIT, strength))] + common
             if self.rules & RULE_NEW_SPELLS and CLAW_EFFECT in ids:
                 parts.append((EFFECT_NAMES[CLAW_EFFECT], 1))  # (DSCLOG's NS_FIST)
@@ -2663,7 +2745,7 @@ class GameData:
         if self.armour_worn(creature):
             return True
         gear = list(self._worn(creature)) if creature >= PARTY_SIZE else []
-        return bool(gear) and all(item[ITEM_SLOT] >= len(EQUIP_SLOTS) for _, item, _ in gear) \
+        return bool(gear) and all(worn_slot_name(item[ITEM_SLOT]) is None for _, item, _ in gear) \
             and any(self.armour_piece(typ) for _, _, typ in gear)
 
     def heavy_armour_worn(self, creature: int) -> bool:
@@ -2816,7 +2898,7 @@ class GameData:
         "specialized", "mastery", "grand mastery", "expertise", or "not yet" for a dual-classed
         warrior whose warrior class isn't back yet; then a ranger's bow, chosen or not (DSCLOG's
         EF_LINES_OF)."""
-        from . import specialize, weaponchoice
+        from . import specialize
         sheet = self.sheet(creature)
         if len(sheet) < SHEET_SIZE:
             return []
@@ -2824,11 +2906,11 @@ class GameData:
         out = []
         for k in spec_kinds(sheet):
             if 0 < k <= len(specialize.KINDS):
-                skill = specialize.skill(sheet, weaponchoice.PLAIN[k - 1][0])
+                skill = specialize.kind_skill(sheet, k - 1)  # (by kind: each game's item types differ, #567)
                 out.append((specialize.KINDS[k - 1], names.get(skill, "")))
         bow = specialize.KINDS.index("bow")
         if bow + 1 not in spec_kinds(sheet):
-            skill = specialize.skill(sheet, weaponchoice.PLAIN[bow][0])
+            skill = specialize.kind_skill(sheet, bow)
             if skill not in (specialize.NONE, specialize.PLAIN):  # (a ranger's expertise)
                 out.append(("bow", names.get(skill, "")))
         return out

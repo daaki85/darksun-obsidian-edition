@@ -64,7 +64,7 @@ pointing to it, in the Loader's copy of that region's file).
 import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import dataitems, game, gff, npcitems, specialize, weaponchoice
+from . import dataitems, game, gff, lightart, npcitems, specialize, torchfuel, weaponchoice
 
 # the bone long sword the game's merchants sell (SEGOBJEX's), which the weapons are made from
 TEMPLATE = npcitems._item("0cfc000000002d000000510000000000" "04ff1c0000")
@@ -304,6 +304,14 @@ MR_AMULET_ITEM = armour(game.MR_AMULET_TYPE, MR_AMULET, 0x10000 - 2612, 35000, p
 TROOP_LEADER, WYRMIAS = 18, 32
 
 
+# The torch uses the game's Torch name. The lantern has a material-free girdle type.
+LANTERN_NAME, LIGHT_COIN_NAME = 0x17D, 0x17E
+NAMES.update({LANTERN_NAME: b"Hooded Lantern", LIGHT_COIN_NAME: b"Eternal Light Coin"})
+TORCH_ITEM = torchfuel.fresh(armour(game.TORCH_TYPE, 44, 0x10000 - lightart.TORCH, 1, plus=0))
+LANTERN_ITEM = armour(game.LANTERN_TYPE, LANTERN_NAME, 0x10000 - lightart.LANTERN, 10, plus=0)
+LIGHT_COIN_ITEM = armour(36, LIGHT_COIN_NAME, 0x10000 - lightart.COIN, 500, plus=0)  # (sells: Daaki, 2026-12-06)
+
+
 def magic_weapon(spec: Tuple[int, int, int, int], plus: int, spell: int) -> bytes:
     """A magic weapon that casts SPELL (the game's number) on what it hits (a helpful one: on its
     wielder while readied)."""
@@ -391,20 +399,23 @@ class Gift(NamedTuple):
     objects' people share theirs with others of their kind (one object each kind), and the items
     are for one of them: the person of entity ENTITY of the region's table (ETAB), who gets an
     object of their own, NEW, a copy of their kind's. INSTEAD: (item type, plus) of an item of
-    theirs the (one) item takes the place of, the first of the kind; None, the items are added."""
+    theirs the (one) item takes the place of, the first of the kind; None, the items are added.
+    DROP: the item types of theirs taken away (a shield, where the weapon given takes both hands)."""
     name: str
     items: Tuple[bytes, ...]
     objects: Tuple[int, ...]
     region: Optional[int] = None  # (where: the region's file, for a clone; None, RGNFF's people)
     clone: Optional[Tuple[int, int]] = None  # (entity, new object)
     instead: Optional[Tuple[int, int]] = None  # (item type, plus)
+    drop: Tuple[int, ...] = ()
 
 
 PLAIN = (BONE_SHORT_SWORD, OBSIDIAN_SHORT_SWORD, BONE_AXE, OBSIDIAN_AXE, OBSIDIAN_MACE)
 PENS = 0x29  # (the slave pens' region, the arena's too)
-HENCHMAN, HENCHMAN_SWORD = 229, 306  # (Scar's henchmen's object; the pens' entity of one of the three)
+HENCHMAN, HENCHMAN_SWORD = 229, 306  # (Scar's henchmen's object; the pens' entity of one of the three, once the sword's)
 ARENA_GLADIATOR, ARENA_GLADIATOR_TRIKAL = 181, 175  # (the arena's gladiators; one of the three, its entity)
 CLUB_TYPE, SLING_TYPE, OBSIDIAN_LONG_SWORD = 18, 64, 45  # (the game's wooden club, sling, obsidian long sword)
+SHIELD_TYPE = 4  # (the game's shield, wooden or leather)
 # (the objects: the people of each name in the region, as SEGOBJEX and the region's ETAB have them)
 GIFTS: Tuple[Gift, ...] = (
     # (the great axes in every material, a warrior's starting one being bone, and bone breaks:
@@ -422,7 +433,8 @@ GIFTS: Tuple[Gift, ...] = (
     Gift("Bowyer", (weapon(JAVELIN), weapon(DARTS)), (283,), 0x0B),
     # the metal two-handed sword and lotulis at Melkor's, Gedron's merchant (who sold nothing of use):
     # the Weapon Merchant's and Jark's lists are full (DataTests: the shop's 34, the object's records)
-    Gift("Melkor", tuple(weapon(w) for w in (METAL_TWOHAND_SWORD, METAL_LOTULIS, OBSIDIAN_LOTULIS, BONE_GREAT_SWORD)),
+    Gift("Melkor", tuple(weapon(w) for w in (METAL_TWOHAND_SWORD, METAL_LOTULIS, OBSIDIAN_LOTULIS, BONE_GREAT_SWORD))
+         + (TORCH_ITEM, LANTERN_ITEM),
          (233,), 0x03),
     Gift("Merzol", (weapon(OBSIDIAN_AXE),), (180,), 0x29),  # the slave pens' gladiator
     Gift("Chaero", (weapon(OBSIDIAN_SHORT_SWORD),), (41,), 0x1D),
@@ -448,24 +460,27 @@ GIFTS: Tuple[Gift, ...] = (
     Gift("Castle Guard", (weapon(METAL_POLEARM),), (55,), 0x1C, clone=(121, 2560)),  # (one of six)
     # Wake of the Ravager's weapons on people of the like (the backport's report, its section 3):
     # the arena's gladiators (181, three in the pens' region) a double spear in place of the club,
-    # one of them (its own object) a trikal; one of Scar's three henchmen in the champions' bout
-    # (its own object) a two-handed sword, the other two the bone great axe the user chose
-    # (2026-11-10); the Village Heroes and Elite Guards of Teaquetzl a javelin in place of the bow
+    # one of them (its own object) a trikal; Scar's three henchmen in the champions' bout the bone
+    # great axe the user chose (2026-11-10; one of them, its own object, had a two-handed sword until
+    # the user chose the axe for all three, 2026-12-05: the object is kept, so that a save whose pens
+    # name it still finds it); the Village Heroes and Elite Guards of Teaquetzl a javelin in place of the bow
     # (their arrows left in the pack); the Silt Runners darts in place of the sling, and the White
     # Sand Outlaws (the Slave Hunters, KITS: they had nothing) darts beside their swords; the armed
     # Drajian Guard (214, and those armed like him: ARMED_LIKE) and the pens' Templar with an
-    # obsidian long sword (321) a lotulis in place of it
-    Gift("Gladiator", (weapon(DOUBLE_SPEAR),), (ARENA_GLADIATOR,), instead=(CLUB_TYPE, 0)),
+    # obsidian long sword (321) a lotulis in place of it. Each of those weapons takes both hands, so
+    # the gladiators and the Templar lose the shield they carried with the one-handed one (Daaki's
+    # report, 2026-12-05: Merzol's gladiators held a double spear and a shield)
+    Gift("Gladiator", (weapon(DOUBLE_SPEAR),), (ARENA_GLADIATOR,), instead=(CLUB_TYPE, 0), drop=(SHIELD_TYPE,)),
     Gift("Gladiator", (weapon(TRIKAL),), (ARENA_GLADIATOR,), PENS, clone=(ARENA_GLADIATOR_TRIKAL, 2610),
-         instead=(CLUB_TYPE, 0)),
-    Gift("Scar's henchman", (weapon(TWOHAND_SWORD), LEATHER_CHEST_ITEM, LEATHER_ARM_ITEM), (HENCHMAN,), PENS,
+         instead=(CLUB_TYPE, 0), drop=(SHIELD_TYPE,)),
+    Gift("Scar's henchman", (weapon(BONE_GREAT_AXE), LEATHER_CHEST_ITEM, LEATHER_ARM_ITEM), (HENCHMAN,), PENS,
          clone=(HENCHMAN_SWORD, 2611)),
     Gift("Village Hero", (weapon(JAVELIN),), (294,), instead=(BOW, 0)),
     Gift("Elite Guard", (weapon(JAVELIN),), (272,), instead=(BOW, 0)),
     Gift("Silt Runner", (weapon(DARTS),), (291,), instead=(SLING_TYPE, 0)),
     Gift("Slave Hunter", (weapon(DARTS),), (199, 201)),
     Gift("Drajian Guard", (weapon(LOTULIS),), (214,), instead=(OBSIDIAN_LONG_SWORD, 0)),
-    Gift("Templar", (weapon(LOTULIS),), (321,), instead=(OBSIDIAN_LONG_SWORD, 0)),
+    Gift("Templar", (weapon(LOTULIS),), (321,), instead=(OBSIDIAN_LONG_SWORD, 0), drop=(SHIELD_TYPE,)),
 )
 CHAYAS_CHEST = 2249  # (her script's)
 WEAPON_RACK, PENS_RACK = 1647, 131  # (the slave pens' rack, its entity in PENS)
@@ -601,7 +616,7 @@ def gythka_chunks(chunks, out: Dict[Tuple[str, int], bytes]) -> Dict[Tuple[str, 
 ELVEN_CLOAK_OBJECT = 2546  # (its picture's object: the item the Elven Leader's script makes)
 # the header numbers of the Loader's own item types: the game's item type each is made from (npcitems.TYPES),
 # whose items' header number (dataitems.numbers: the first seen) a new item of the type takes
-BASE_TYPES = {game.SHORT_SWORD_TYPE: 63, game.CLOAK_TYPE: 65, game.BONE_HELM_TYPE: 5, game.BONE_SHORT_SWORD_TYPE: 81,
+BASE_TYPES = {game.TORCH_TYPE: 42, game.LANTERN_TYPE: 42, game.SHORT_SWORD_TYPE: 63, game.CLOAK_TYPE: 65, game.BONE_HELM_TYPE: 5, game.BONE_SHORT_SWORD_TYPE: 81,
               game.BONE_AXE_TYPE: 22, game.OBSIDIAN_SHORT_SWORD_TYPE: 45, game.OBSIDIAN_AXE_TYPE: 22,
               game.METAL_SHORT_SWORD_TYPE: 63, game.BRACERS_TYPE: 7, game.METAL_DAGGER_TYPE: 33,
               game.METAL_MACE_TYPE: 20, game.METAL_GREAT_AXE_TYPE: 2, game.METAL_PICK_TYPE: 112,
@@ -691,8 +706,11 @@ def object_chunks(chunks, gifts: Sequence[Gift], extra: Sequence[Tuple[int, Sequ
         if not gift.instead:
             return dataitems.with_items(base, gift.items, numbers)
         kind, plus = gift.instead
-        return dataitems.with_item_replaced(base, lambda r: struct.unpack_from("<H", r, game.ITEM_TYPE)[0] == kind
-                                            and r[game.ITEM_PLUS] == plus, gift.items[0], numbers)
+        swapped = dataitems.with_item_replaced(base, lambda r: struct.unpack_from("<H", r, game.ITEM_TYPE)[0] == kind
+                                               and r[game.ITEM_PLUS] == plus, gift.items[0], numbers)
+        if not gift.drop:
+            return swapped
+        return dataitems.with_items_removed(swapped, lambda r: struct.unpack_from("<H", r, game.ITEM_TYPE)[0] in gift.drop)
     for gift in gifts:
         for obj in gift.objects:
             if gift.clone:
@@ -788,6 +806,7 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
         extra += fighters(chunks, GIFTS)  # (those the party fights with nothing to fight with)
     if on.get("world_magic", True) is not False:
         gifts += MAGIC
+        extra.append((1568, (LIGHT_COIN_ITEM,)))
         gythka = game_object_item(chunks, GYTHKA_3_OBJECT)
         if gythka is not None:
             extra.append((HOTOTO, [gythka]))
@@ -802,6 +821,14 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
     if on.get("pens_gear", True) is not False:  # (the poison needle of Pehtucl's chest: pehtuclchest.py)
         from . import pehtuclchest
         out.update(pehtuclchest.object_chunks(chunks, out))
+    numbers = header_numbers(chunks)
+    lights = [TORCH_ITEM, LANTERN_ITEM] if on.get("world_gear", True) is not False else []
+    if on.get("world_magic", True) is not False:
+        lights.append(LIGHT_COIN_ITEM)
+    for item in lights:
+        kind, = struct.unpack_from("<H", item, game.ITEM_TYPE)
+        obj = -struct.unpack_from("<h", item)[0]
+        out["RDFF", obj] = dataitems.item_object(item, numbers.get(kind, 0))
     from . import champions
     try:  # (a dead thri-kreen's body, for any that dies carrying something: DSCLOG's PROBE_WORN)
         out.update(champions.body_chunks(chunks))

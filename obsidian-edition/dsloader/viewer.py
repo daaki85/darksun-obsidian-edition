@@ -58,6 +58,10 @@ HEX_PREFIX = 17  # width of "+0040  0012a3f0  "
 MAX_HITS = 500
 # what Help opens: the manual's start page, manual/index.html beside the Loader (dsloader.manual)
 HELP_PAGE = manual.START
+# Dark Sun Recompiled's section of the Options tab: the lists' lines and the settings' values
+# (launch.ZOOM_SETTING, launch.RIM_SETTING; "": nothing passed, the program's own choice)
+ZOOM_CHOICES = {"The last one used (the default)": "", "2x": "2", "3x": "3", "4x": "4", "5x": "5"}
+RIM_CHOICES = {"Every frame (the default)": "", "20 times a second": "20", "15 times a second": "15"}
 
 
 def _printable(data: bytes) -> str:
@@ -103,6 +107,8 @@ class Viewer:
         self.next_try = 0.0  # when to retry connecting / attaching
         self.dosbox = dosbox  # the game, when started from here (Play Shattered Lands, or `launch`)
         self._game_dir, self._started, self._refused = None, 0.0, []  # (for a crash report)
+        self._building_other = False  # (a Build both's second build runs: build_other)
+        self._freeze_watch = freeze.Watch()  # (Dark Sun Recompiled stopping: a freeze report by itself)
         self._learned_unsaved = False  # (names or pockets the settings file refused, last pass)
         # the game's portraits and font, from the player's own install (if it can be found)
         self.art = art.GameArt.of(launch.find_game_dir())
@@ -161,9 +167,12 @@ class Viewer:
         ttk.Button(top, text="A-", width=3, command=lambda: self.zoom(1 / 1.15)).pack(side="right")
         ttk.Label(top, text="Text size").pack(side="right", padx=4)
         # the size of DOSBox's window, for the next time the game is started from here
+        # (with Dark Sun Recompiled as the engine, its wide view's 16:9 sizes: _window_choices, made
+        #  again each time the list opens, as the engine may have changed)
         self.window_choice = tk.StringVar(value=self._window_label(launch.load_settings()))
-        box = ttk.Combobox(top, textvariable=self.window_choice, values=list(WINDOW_CHOICES), state="readonly",
-                           width=24)
+        self.window_box = box = ttk.Combobox(top, textvariable=self.window_choice,
+                                             values=list(self._window_choices()), state="readonly", width=24,
+                                             postcommand=self._refresh_window_choices)
         box.pack(side="right", padx=(4, 12))
         box.bind("<<ComboboxSelected>>", self._window_chosen)
         ttk.Label(top, text="Game window").pack(side="right", padx=4)
@@ -462,6 +471,11 @@ class Viewer:
         ttk.Checkbutton(in_game, text="Squares in reach: in a fight, a small cross on each square the party member "
                         "whose turn it is can still walk to (hidden until R shows them in a fight)",
                         variable=self.show_squares, command=self._options_changed).pack(anchor="w", pady=(4, 0))
+        # the map's colours following the hour under the open sky (nighttint.py)
+        self.night_tint = tk.BooleanVar(value=settings.get("night_tint", True) is not False)
+        ttk.Checkbutton(in_game, text="Day and night: outdoor colours follow the clock, rooms dim at night, "
+                        "and carried lights and fires light the map",
+                        variable=self.night_tint, command=self._options_changed).pack(anchor="w", pady=(4, 0))
         # F10 after the last step: the move taken back can be walked again (moveback.py)
         self.move_back = tk.BooleanVar(value=settings.get("move_back", True) is not False)
         ttk.Checkbutton(in_game, text="F10 takes a whole move back: after the last step too, the party member can "
@@ -498,7 +512,8 @@ class Viewer:
                          "giving something and costing something (chosen on the creation panel's KIT "
                          "page, or after DUAL by a human with none)"),
                 ("new_spells", "New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, "
-                               "Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...)")):
+                               "Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); "
+                               "in Wake of the Ravager also nine 8th and 9th-level wizard spells")):
             var = self.rule_vars[key] = tk.BooleanVar(value=game.setting_on(settings, key))
             parent = where.get(key, rules)
             ttk.Checkbutton(parent, text=text, variable=var,
@@ -625,21 +640,82 @@ class Viewer:
         about_font = ttk.Label(look, textvariable=self.soundfont_status, style="Status.TLabel", wraplength=460,
                                justify="left")
         about_font.pack(anchor="w", pady=(2, 0))
-        # Dark Sun Recompiled's Gravis UltraSound music, from the player's patches (launch.GUS_SETTING)
+        look.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
+                                            for label in (about_midi, about_font)], add="+")
+        # the switches only Dark Sun Recompiled reads, either game (launch.recompiled_switches_env): its
+        # wide view, the wide map's glide and zoom, Ravager's rim rate, the MT-32's ROMs, the GUS patches
+        # and the full log
+        part = section("recompiled", "Dark Sun Recompiled (from the next start)")
+        self.recompiled_status = tk.StringVar(value=self._recompiled_line(settings))
+        on_found = ttk.Label(part, textvariable=self.recompiled_status, style="Status.TLabel", wraplength=460,
+                          justify="left")
+        on_found.pack(anchor="w")
+        self.recompiled_wide = tk.BooleanVar(value=settings.get(launch.WIDE_VIEW_SETTING) is not False)
+        ttk.Checkbutton(part, text="Wide view: the map around the game's own view, in a 16:9 window (off: the "
+                        "game's own 4:3 picture throughout)", variable=self.recompiled_wide,
+                        command=self._recompiled_wide_chosen).pack(anchor="w", pady=(6, 0))
+        self.recompiled_glide = tk.BooleanVar(value=settings.get(launch.GLIDE_SETTING) is not False)
+        ttk.Checkbutton(part, text="Smooth scrolling: the wide map glides between the game's scroll steps",
+                        variable=self.recompiled_glide, command=self._options_changed).pack(anchor="w", pady=(4, 0))
+        zoom = ttk.Frame(part)
+        zoom.pack(anchor="w", fill="x", pady=(6, 0))
+        ttk.Label(zoom, text="Map zoom at the start").pack(side="left")
+        chosen = settings.get(launch.ZOOM_SETTING)
+        self.recompiled_zoom = tk.StringVar(value=self._labelled(ZOOM_CHOICES, chosen if chosen in launch.ZOOMS
+                                                                 else ""))
+        box = ttk.Combobox(zoom, textvariable=self.recompiled_zoom, state="readonly", width=26,
+                           values=list(ZOOM_CHOICES))
+        box.pack(side="left", padx=(6, 0))
+        box.bind("<<ComboboxSelected>>", lambda _e: self._options_changed())
+        about_zoom = ttk.Label(part, text="The mouse wheel still zooms the wide map from 2x to 5x while playing.",
+                               style="Status.TLabel", wraplength=460, justify="left")
+        about_zoom.pack(anchor="w", pady=(2, 0))
+        rim = ttk.Frame(part)
+        rim.pack(anchor="w", fill="x", pady=(6, 0))
+        ttk.Label(rim, text="Wake of the Ravager's map edge").pack(side="left")
+        chosen = settings.get(launch.RIM_SETTING)
+        self.recompiled_rim = tk.StringVar(value=self._labelled(RIM_CHOICES, chosen if chosen in launch.RIM_RATES
+                                                                else ""))
+        box = ttk.Combobox(rim, textvariable=self.recompiled_rim, state="readonly", width=26,
+                           values=list(RIM_CHOICES))
+        box.pack(side="left", padx=(6, 0))
+        box.bind("<<ComboboxSelected>>", lambda _e: self._options_changed())
+        about_rim = ttk.Label(part, text="How often the wide map's outer part is drawn again in the sequel: "
+                              "lower it if Wake of the Ravager's wide map runs slowly on your PC.",
+                              style="Status.TLabel", wraplength=460, justify="left")
+        about_rim.pack(anchor="w", pady=(2, 0))
+        # the MT-32's ROMs (launch.MT32_SETTING) and the GUS patches (launch.GUS_SETTING): either
+        # music, from the player's own files
+        self.mt32_roms = settings.get(launch.MT32_SETTING) if isinstance(
+            settings.get(launch.MT32_SETTING), str) else ""
+        ttk.Label(part, text="MT-32 ROMs").pack(anchor="w", pady=(8, 0))
+        mt32 = ttk.Frame(part)
+        mt32.pack(anchor="w", fill="x", pady=(2, 0))
+        ttk.Button(mt32, text="Choose a folder...", command=self.choose_mt32).pack(side="left")
+        ttk.Button(mt32, text="No ROMs", command=self.no_mt32).pack(side="left", padx=(6, 0))
+        self.mt32_status = tk.StringVar(value=launch.mt32_line({launch.MT32_SETTING: self.mt32_roms}))
+        about_mt32 = ttk.Label(part, textvariable=self.mt32_status, style="Status.TLabel", wraplength=460,
+                               justify="left")
+        about_mt32.pack(anchor="w", pady=(2, 0))
         self.gus_patches = settings.get(launch.GUS_SETTING) if isinstance(
             settings.get(launch.GUS_SETTING), str) else ""
-        gus = ttk.Frame(look)
-        gus.pack(anchor="w", fill="x", pady=(8, 0))
-        ttk.Label(gus, text="GUS patches (Dark Sun Recompiled only)").pack(side="left")
-        ttk.Button(gus, text="Choose a folder...", command=self.choose_gus_folder).pack(side="left", padx=(6, 0))
+        # (its name on a line of its own: beside three buttons it pushed No patches off the pane's edge)
+        ttk.Label(part, text="GUS patches").pack(anchor="w", pady=(8, 0))
+        gus = ttk.Frame(part)
+        gus.pack(anchor="w", fill="x", pady=(2, 0))
+        ttk.Button(gus, text="Choose a folder...", command=self.choose_gus_folder).pack(side="left")
         ttk.Button(gus, text="Choose a .cfg file...", command=self.choose_gus_cfg).pack(side="left", padx=(6, 0))
         ttk.Button(gus, text="No patches", command=self.no_gus).pack(side="left", padx=(6, 0))
         self.gus_status = tk.StringVar(value=launch.gus_line({launch.GUS_SETTING: self.gus_patches}))
-        about_gus = ttk.Label(look, textvariable=self.gus_status, style="Status.TLabel", wraplength=460,
+        about_gus = ttk.Label(part, textvariable=self.gus_status, style="Status.TLabel", wraplength=460,
                               justify="left")
         about_gus.pack(anchor="w", pady=(2, 0))
-        look.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
-                                            for label in (about_midi, about_font, about_gus)], add="+")
+        self.recompiled_full_log = tk.BooleanVar(value=settings.get(launch.FULL_LOG_SETTING) is True)
+        ttk.Checkbutton(part, text="Full log: every line in dsun.log, none left out, for a bug report (the log "
+                        "grows large)", variable=self.recompiled_full_log,
+                        command=self._options_changed).pack(anchor="w", pady=(8, 0))
+        part.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20)) for label in
+                                            (on_found, about_zoom, about_rim, about_mt32, about_gus)], add="+")
         # Wake of the Ravager, for the 6th-level priest spells' icons and pictures (wotrart.py)
         ravager = section("ravager", "Wake of the Ravager (optional)")
         self.wotr_status = tk.StringVar(value=self._wotr_status())
@@ -714,6 +790,7 @@ class Viewer:
                             "Engine: DOSBox-X, but it can't start yet: " + line)
         else:
             self.status.set("Engine: GOG's DOSBox, from the next start.")
+        self._refresh_window_choices()  # (the Game window list: 4:3 for DOSBox, 16:9 for Recompiled's wide view)
 
     def _dosbox_x_line(self) -> str:
         """The DOSBox-X that would run the game: the one chosen, else the one that comes with the mod."""
@@ -745,6 +822,41 @@ class Viewer:
     def _soundfont_line(self) -> str:
         return dosboxx.music_line({dosboxx.SOUNDFONT_SETTING: self.soundfont,
                                    midiout.SETTING: getattr(self, "_options_shown", {}).get(midiout.SETTING)})
+
+    @staticmethod
+    def _labelled(choices: Dict[str, str], value: str) -> str:
+        """The line of CHOICES ({line: value}) for VALUE."""
+        return next(label for label, v in choices.items() if v == value)
+
+    def _recompiled_line(self, settings: dict) -> str:
+        """Whether the next start is on Dark Sun Recompiled, for the head of its section."""
+        if launch.recompiled_now(settings) is not None:
+            return ("The next start is on Dark Sun Recompiled. These switches are for it alone, in both games; "
+                    "DOSBox and DOSBox-X don't read them.")
+        if launch.recompiled_program(settings) is not None:
+            return ("Dark Sun Recompiled is found, but the Engine section starts the games in DOSBox: these "
+                    "switches wait until a game starts on Dark Sun Recompiled.")
+        return ("Dark Sun Recompiled isn't found beside the mod: these switches wait until a game starts on it "
+                "(from its own window's Obsidian Edition buttons).")
+
+    def _recompiled_wide_chosen(self) -> None:
+        """The wide view on or off: saved, and the Game window list made again (16:9 or 4:3 sizes)."""
+        self._options_changed()
+        self._refresh_window_choices()
+
+    def _mt32_chosen(self, path: str, what: str) -> None:
+        if self._save_settings({launch.MT32_SETTING: path}):
+            self.mt32_roms = path
+            self.mt32_status.set(launch.mt32_line({launch.MT32_SETTING: path}))
+            self.status.set(f"MT-32 ROMs: {what}, from the next start of Dark Sun Recompiled.")
+
+    def choose_mt32(self) -> None:
+        folder = filedialog.askdirectory(parent=self.root, title="Which folder holds the MT-32's ROMs?")
+        if folder:
+            self._mt32_chosen(folder, "this folder")
+
+    def no_mt32(self) -> None:
+        self._mt32_chosen("", "none")
 
     def choose_soundfont(self) -> None:
         path = filedialog.askopenfilename(parent=self.root, title="Which soundfont file?",
@@ -954,9 +1066,12 @@ class Viewer:
         for var in list(self.rule_vars.values()) + list(self.content_vars.values()):
             var.set(True)
         for var in (self.monster_info, self.floating_names, self.starting_gear, self.steady_pace,
-                    self.hit_chance, self.hit_hover, self.show_squares, self.move_back, self.show_usable, self.quick_save, self.autosave,
-                    self.sl_interface):
+                    self.hit_chance, self.hit_hover, self.show_squares, self.night_tint, self.move_back, self.show_usable, self.quick_save, self.autosave,
+                    self.sl_interface, self.recompiled_wide, self.recompiled_glide):
             var.set(True)
+        self.recompiled_full_log.set(False)
+        self.recompiled_zoom.set(self._labelled(ZOOM_CHOICES, ""))
+        self.recompiled_rim.set(self._labelled(RIM_CHOICES, ""))
         self.combat_log_level.set(dicelog.combat_log_level({}))
         self.ring_mode.set(rings.mode({}))
         self.game_speed.set(str(launch.DEFAULT_SPEED))
@@ -967,6 +1082,7 @@ class Viewer:
         self._show_midi(midiout.DEFAULT)
         self._options_changed(every=True)
         self._speed_chosen()
+        self._refresh_window_choices()  # (no engine chosen: Recompiled's 16:9 list when it is found)
         self.status.set("Options set back to their defaults (a switch marked \"from the next start\" applies from the next start).")
 
     def _sections_changed(self) -> None:
@@ -1081,27 +1197,46 @@ class Viewer:
 
     def freeze_report(self) -> None:
         """Save a freeze report (freeze.py) in crash-logs/ and say where; for when the game has
-        stopped but DOSBox hasn't."""
+        stopped but DOSBox (or Dark Sun Recompiled's window) hasn't closed."""
         if not self.guest:
-            messagebox.showinfo("Freeze report", "The Loader isn't connected to DOSBox, so there is nothing "
+            messagebox.showinfo("Freeze report", "The Loader isn't connected to the game, so there is nothing "
                                 "to report. Start the game from the Loader, or press Reconnect.", parent=self.root)
             return
-        attached = self.dice is not None and self.dice.attached
-        hdr = self.dice.tsr_hdr if attached else None
-        ds = self.dice.game.ds if attached and self.dice.game is not None else None
+        path = self._write_freeze_report()
+        if path:
+            messagebox.showinfo("Freeze report", f"Saved in\n{path}\n\nIt holds the report, the game's memory, "
+                                "your newest saves, your settings and the logs. Send it along with what you were "
+                                "doing when the game stopped.", parent=self.root)
+
+    def _write_freeze_report(self, why: str = "") -> Optional[str]:
+        """The freeze report written (WHY: what the Loader saw, when it writes one by itself); its
+        path, or None (said on the status line)."""
         self.status.set("Writing a freeze report...")
         self.root.update_idletasks()
         try:
-            path = freeze.freeze_report(self.guest.read, hdr, ds, __version__,
-                                        launch.effective_switches(launch.load_settings()),
-                                        "\n".join(self._raw_dice), self.talk_text.get("1.0", "end-1c"),
-                                        launch.CRASH_DIR)
+            path = freeze.loader_report(self.guest.read, self.dice, "\n".join(self._raw_dice),
+                                        self.talk_text.get("1.0", "end-1c"),
+                                        self._started or time.time() - 86400, why)
         except Exception as e:  # (DOSBox gone, say): said, not raised
             self.status.set(f"No freeze report: {e}")
-            return
+            return None
         self.status.set(f"Freeze report saved: {path}")
-        messagebox.showinfo("Freeze report", f"Saved in\n{path}\n\nSend it along with what you were doing "
-                            "when the game stopped.", parent=self.root)
+        return path
+
+    def _watch_freeze(self) -> None:
+        """Dark Sun Recompiled stopped (freeze.Watch): a freeze report written at once, before
+        Windows closes the game, and the dice log says where."""
+        if not self.guest:
+            return
+        try:
+            why = self._freeze_watch.look(self.guest.read, time.monotonic())
+        except ProcessError:  # (the game closing: _dosbox_closed tells it)
+            return
+        if why:
+            path = self._write_freeze_report(f"Written by the Loader itself: {why}.")
+            self._append_dice([f"{why}. " + (f"A freeze report is saved in {path}. Please send it with a "
+                                             "description of what you were doing." if path else
+                                             "The freeze report could not be saved.")])
 
     def _drop_dice(self) -> None:
         if self.dice is not None:
@@ -1202,7 +1337,19 @@ class Viewer:
         if self.dosbox is None or self.dosbox.poll() is None:
             return
         code, self.dosbox = self.dosbox.returncode, None
+        building, self._building_other = self._building_other, False
         self._release_game()
+        if code == launch.BUILD_OTHER_EXIT and launch.STARTED and not building:
+            self._build_other()  # (Build both: this game built, the other's turn; neither started)
+            self._start_state()
+            return
+        if building and code == 0:
+            self._append_dice([launch.built_line(self._game_dir)])
+            self._start_state()
+            self.root.deiconify()  # (Daaki: the Loader's window up, its Play buttons ready; no question)
+            self.root.lift()
+            self.root.focus_force()
+            return
         self._append_dice([launch.closed_line(code)])
         note = launch.game_end_note()
         if code != 0 or note:
@@ -1213,6 +1360,25 @@ class Viewer:
             # from what the game left behind, and the file goes at once)
             self._disconnected(ProcessError(f"{launch.engine_name()} has closed"))
         self._start_state()
+
+    def _build_other(self) -> None:
+        """Build both, chosen in Dark Sun Recompiled's build question: the game just started is built,
+        and the other game's files are made and the program started on it to build only."""
+        built = self._game_dir or launch.STARTED_DIR  # (`launch`'s game: started before this window)
+        other = launch.other_game_dir(built) if built else None
+        if other is None:
+            self._append_dice(["Dark Sun Recompiled built the game. The other game's folder wasn't found, "
+                               "so it isn't built: choose it on the Options tab, then press its Play button."])
+            return
+        try:
+            self._game_dir, self._started = other, time.time()
+            self.dosbox, _ = launch.launch(other, "the Loader's window", build_only=True)
+        except (launch.LaunchError, OSError) as e:
+            self._append_dice([f"The other game couldn't be built: {e}"])
+            return
+        self._building_other = True
+        self._append_dice(["The game is built. Now building the other one (its window shows how far it "
+                           "has got)."])
 
     def _crash_report(self, code: int, note) -> None:
         """DOSBox crashed, or the game stopped with an error: save what is known of it in
@@ -1446,6 +1612,7 @@ class Viewer:
     def _dice_tick(self) -> None:
         try:
             self._dosbox_closed()
+            self._watch_freeze()
             try:
                 self._dice_step()
             except ProcessError as e:
@@ -1503,6 +1670,7 @@ class Viewer:
                 self.dice.hit_chance = self.hit_chance.get()
                 self.dice.hit_hover = self.hit_hover.get()
                 self.dice.show_squares = self.show_squares.get()
+                self.dice.night_tint = self.night_tint.get()
                 self.dice.move_back = self.move_back.get()
                 self.dice.show_usable = self.show_usable.get()
                 self.dice.quicksave.keys = self.quick_save.get()
@@ -1571,22 +1739,57 @@ class Viewer:
             parts.append(f"Down: {names(status['down'])}.")
         return " ".join(parts)
 
-    @staticmethod
-    def _window_label(settings: dict) -> str:
+    def _wide_engine(self) -> bool:
+        """Whether the next start is on Dark Sun Recompiled with its wide view (16:9 windows)."""
+        settings = launch.load_settings()
+        return launch.recompiled_now(settings) is not None and launch.recompiled_wide(settings=settings)
+
+    def _window_choices(self) -> Dict[str, object]:
+        """The Game window list: DOSBox's 4:3 sizes (a `window_scale`), or, on Dark Sun Recompiled
+        with its wide view, the 16:9 ones (WxH) that fit on this screen; and Full screen (None)."""
+        if not self._wide_engine():
+            return dict(WINDOW_CHOICES)
+        width, height = self.root.winfo_screenwidth(), self.root.winfo_screenheight()
+        sizes = [s for s in launch.WIDE_SIZES if s[0] <= width and s[1] <= height] or list(launch.WIDE_SIZES[:1])
+        choices: Dict[str, object] = {f"Wide ({w}x{h})": (w, h) for w, h in sizes}
+        choices["Full screen"] = None
+        return choices
+
+    def _window_label(self, settings: dict) -> str:
+        """The list's line for the window the settings ask of the next start's engine."""
+        choices = self._window_choices()
         if settings.get("fullscreen"):
             return "Full screen"
-        scale = settings.get("window_scale", launch.DEFAULT_SCALE)
-        return next((label for label, v in WINDOW_CHOICES.items() if v == scale), "Triple (960x720)")
+        if self._wide_engine():  # (a size larger than this screen: the default, else the largest that fits)
+            wanted = launch.wide_size(settings)
+            fallback = next((label for label, v in choices.items() if v == launch.DEFAULT_WIDE), list(choices)[-2])
+        else:
+            wanted, fallback = settings.get("window_scale", launch.DEFAULT_SCALE), "Triple (960x720)"
+        return next((label for label, v in choices.items() if v == wanted), fallback)
+
+    def _refresh_window_choices(self) -> None:
+        """The list made again for the next start's engine (DOSBox's 4:3 sizes or Recompiled's 16:9)."""
+        self.window_box.configure(values=list(self._window_choices()))
+        self.window_choice.set(self._window_label(launch.load_settings()))
 
     def _window_chosen(self, _event=None) -> None:
         """Remember the game window's size; it applies the next time the game is started."""
-        scale = WINDOW_CHOICES[self.window_choice.get()]
-        if self._save_settings({"fullscreen": True} if scale is None else
-                               {"fullscreen": False, "window_scale": scale}):
+        size = self._window_choices().get(self.window_choice.get())
+        if size is None:
+            changes = {"fullscreen": True}
+        elif isinstance(size, tuple):
+            changes = {"fullscreen": False, launch.WIDE_SETTING: f"{size[0]}x{size[1]}"}
+        else:
+            changes = {"fullscreen": False, "window_scale": size}
+        if self._save_settings(changes):
             plain = (" The picture is plain in a Single window."
-                     if scale == 1 and self.picture.get() != launch.PLAIN else "")
-            keys = ("in DOSBox-X, F12 and F together, F11 and F on Windows, switch"
-                    if self.engine.get() == dosboxx.DOSBOX_X else "Alt+Enter switches")
+                     if size == 1 and self.picture.get() != launch.PLAIN else "")
+            if isinstance(size, tuple) or (size is None and self._wide_engine()):
+                keys = "on Dark Sun Recompiled, F11 or Alt+Enter switches"
+            elif self.engine.get() == dosboxx.DOSBOX_X:
+                keys = "in DOSBox-X, F12 and F together, F11 and F on Windows, switch"
+            else:
+                keys = "Alt+Enter switches"
             self.status.set(f"Game window: {self.window_choice.get()}, from the next start "
                             f"({keys} full screen while playing).{plain}")
 
@@ -1602,7 +1805,7 @@ class Viewer:
         self._options_changed()
         if self._options_shown.get("picture") != self.picture.get():
             return  # (not saved: the status line says why)
-        if self.picture.get() != launch.PLAIN and WINDOW_CHOICES[self.window_choice.get()] == 1:
+        if self.picture.get() != launch.PLAIN and WINDOW_CHOICES.get(self.window_choice.get()) == 1:
             self.status.set("Picture: remembered, but a Single game window is always plain; pick a larger "
                             "Game window (or Full screen) to see it.")
         else:
@@ -1639,9 +1842,13 @@ class Viewer:
         values = {"monster_info": self.monster_info.get(), "floating_names": self.floating_names.get(),
                   "combat_log_level": self.combat_log_level.get(), "starting_gear": self.starting_gear.get(),
                   "rings": self.ring_mode.get(), "steady_pace": self.steady_pace.get(),
-                  "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), "squares": self.show_squares.get(), "move_back": self.move_back.get(), "show_usable": self.show_usable.get(), "quick_save": self.quick_save.get(),
+                  "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), "squares": self.show_squares.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(), "show_usable": self.show_usable.get(), "quick_save": self.quick_save.get(),
                   "autosave": self.autosave.get(), "picture": self.picture.get(), "sl_interface": self.sl_interface.get(),
-                  dosboxx.SETTING: self.engine.get()}
+                  dosboxx.SETTING: self.engine.get(),
+                  launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
+                  launch.ZOOM_SETTING: ZOOM_CHOICES.get(self.recompiled_zoom.get(), ""),
+                  launch.RIM_SETTING: RIM_CHOICES.get(self.recompiled_rim.get(), ""),
+                  launch.FULL_LOG_SETTING: self.recompiled_full_log.get()}
         device = self._midi_value()  # (something typed that is no device: the one remembered stays)
         values[midiout.SETTING] = getattr(self, "_options_shown", {}).get(
             midiout.SETTING, midiout.DEFAULT) if device is None else device
@@ -1684,6 +1891,7 @@ class Viewer:
             self.dice.hit_chance = self.hit_chance.get()
             self.dice.hit_hover = self.hit_hover.get()
             self.dice.show_squares = self.show_squares.get()
+            self.dice.night_tint = self.night_tint.get()
             self.dice.move_back = self.move_back.get()
             self.dice.show_usable = self.show_usable.get()
             self.dice.quicksave.keys = self.quick_save.get()

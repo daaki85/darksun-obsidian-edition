@@ -30,7 +30,8 @@ FIELDS_BY_NAME = {"TSR_POISON_USED": "poison_used", "TSR_BAD_LUCK": "bad_luck", 
                   "TSR_GEAR_WHO": "gear_who", "TSR_A20_LOST": "a20_lost",
                   "TSR_QS_KEYS": "qs_keys", "TSR_QS_SEQ": "qs_seq", "TSR_SAVE_REQ": "save_req",
                   "TSR_SAVE_OFF": "save_off", "TSR_SQUARES_ON": "squares_on",
-                  "TSR_FIG_DUE": "fig_due", "TSR_SMALL_PICS": "small_pics"}
+                  "TSR_FIG_DUE": "fig_due", "TSR_SMALL_PICS": "small_pics",
+                  "TSR_NIGHT_OFF": "night_off", "TSR_FIRE_SUNS": "fire_suns"}
 
 
 def symbols():

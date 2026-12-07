@@ -182,7 +182,9 @@ NAME_READS = (0x5E496, 0x768A3, 0x7B036, 0x7B081, 0x98CAA, 0x9A227, 0x9A252)
 # DSCLOG2's ITEM_NAMES (its header's +196, NAMES_ROOM of NAME_KEPT bytes, written by the Loader as it
 # attaches) are names 256 on. The mod's own come first, each at 256 + its Shattered Lands entry less
 # names.OWN (so the mod's Short Sword, SL's 144h, is 258).
-NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 160, 16
+NAMES_GAME, NAMES_ROOM, NAME_KEPT = 256, 162, 16
+# The last name (417) spans two storage rows. 418 remains an unnamed item.
+NAME_STORAGE_ROWS = NAMES_ROOM + 1
 TSR_NAMES_OFF, TSR_NAMES_COUNT = 196, 198
 # The party transfer's keepsakes' names (ravitems) after the mod's, names.EXTRA (59 since the Chitinward's three,
 # 2026-11-30) of them: at 50 they took the places of the last six, the Ravager weapons' (Great Sword, Lotulis,
@@ -196,7 +198,7 @@ KEEPSAKE_NAMES_FIRST = NAMES_GAME + 59
 # 2026-11-30: "can we give these names?"): the last RAV_NAMES_ROOM places of ITEM_NAMES, so the keepsakes' end
 # before them. Each object of RAV_NAMED is given its name (ravobjects.named): its OBJEX.GFF record (an object
 # mend), ravgear's placed copies and the transfer's items. 15 letters at most (NAME_KEPT), as the game's own.
-RAV_NAMES_ROOM = 16
+RAV_NAMES_ROOM = 18
 RAV_NAMES_FIRST = NAMES_GAME + NAMES_ROOM - RAV_NAMES_ROOM  # (400)
 RAV_NAMES = (b"Agafari Sage", b"Sandstrider", b"Drakeclaw Glove", b"Ranger Boots", b"Scarab/Protectn",
              b"Ring/Strength", b"Cloud Helm", b"Dusk Robe", b"Steadfast Ring", b"Ring of Insight", b"El's Ring",
@@ -221,6 +223,13 @@ def rav_name(text: bytes) -> int:
 def mod_name(sl_entry: int) -> int:
     """The sequel's name number for the mod's Shattered Lands name entry SL_ENTRY (names.OWN on)."""
     from . import names
+    from . import worldgear
+    # 315–399 are saved transfer names. Old full tables returned 416 for unnamed
+    # keepsakes, so that slot must still display an empty name.
+    if sl_entry == worldgear.LANTERN_NAME:
+        return 415
+    if sl_entry == worldgear.LIGHT_COIN_NAME:
+        return 417
     return NAMES_GAME + sl_entry - names.OWN
 
 
@@ -235,10 +244,13 @@ def item_names(kept: Sequence[bytes] = ()) -> bytes:
     party transfer's keepsakes' KEPT from KEEPSAKE_NAMES_FIRST (as many as there is room for before
     RAV_NAMES_FIRST), and RAV_NAMES last."""
     from . import names
-    out = bytearray(NAMES_ROOM * NAME_KEPT)
+    out = bytearray(NAME_STORAGE_ROWS * NAME_KEPT)
     for entry, name in names.NAMES.items():
         at = (mod_name(entry) - NAMES_GAME) * NAME_KEPT
-        out[at:at + NAME_KEPT] = name[:NAME_KEPT - 1].ljust(NAME_KEPT, b"\0")
+        width = 2 * NAME_KEPT if mod_name(entry) == NAMES_GAME + NAMES_ROOM - 1 else NAME_KEPT
+        if len(name) >= width:
+            raise ValueError(f"item name exceeds its storage: {name!r}")
+        out[at:at + width] = name.ljust(width, b"\0")
     for i, name in enumerate(kept[:RAV_NAMES_FIRST - KEEPSAKE_NAMES_FIRST]):
         at = (KEEPSAKE_NAMES_FIRST - NAMES_GAME + i) * NAME_KEPT
         out[at:at + NAME_KEPT] = name[:NAME_KEPT - 1].ljust(NAME_KEPT, b"\0")
@@ -373,6 +385,11 @@ def _stride(at: int) -> Patch:
     return Patch("sheet_stride_%x" % at, at, bytes((0x6B, modrm, GAME_SHEET_SIZE)), bytes((0x6B, modrm, 0x48)))
 
 
+PICKER_WOTR = bytes.fromhex(  # (the sequel's weapon picker, 5D73Bh: gamepatch.PICKER_SL's twin)
+    "558bec83ec0256578b7e0ec746feffffc7050000837e06ff7503e9880033f6eb758bc66bc00ac45e0803d826837f0201"
+    "75635666ff76080ee87aff83c4063d110075528bc66bc00ac45e0803d8268b47046bc017c41ec11903d8268b470a6bc0"
+    "0fc41ecd1903d8268a4706b4008bd083fa017e06837e0c017f0b83fa017516837e0c017f10ff053b76067e09837efeff"
+    "75038976fe46c45e08268a4701983bc67e03e97cff8b46fe5f5ec9cb")
 SFX_VOLUME_AT = 0x4F6B4  # (DS:26B4h in the file: the game menu's sound effect volume, slider then volume)
 
 PATCHES: Tuple[Patch, ...] = (
@@ -382,6 +399,26 @@ PATCHES: Tuple[Patch, ...] = (
     # the saving throw's end: "mov al,[bp-2] / cmp al,[bp-1]" (SL's 79BB7h, its six bytes the same),
     # INT VEC_SAVE: DSCLOG2's PROBE_SAVE records the total and the number needed, then compares
     Patch("save", 0x66EA6, bytes.fromhex("8a46fe3a46ff"), gamepatch._interrupt(gamepatch.VEC_SAVE, 6)),
+    # Native inventory working squares and worn positions.
+    Patch("light_empty_frame", 0x7626C, bytes.fromhex("83fe11"), _site(166, 3)),
+    Patch("light_hover_name", 0x75786, bytes.fromhex("1e68d31a90"), _site(165, 3) + b"\x06\x50"),
+    *gamepatch.light_hover_jumps(0x75786),
+    Patch("light_bind", 0x7BBC8, bytes.fromhex("81fee92b"), _site(154, 4)),
+    Patch("light_hover_next", 0x763BC, bytes.fromhex("83fe1e"), _site(153, 3)),
+    Patch("light_hover_clear_next", 0x76450, bytes.fromhex("83fe1e"), _site(153, 3)),
+    Patch("light_drag_own", 0x76AE9, bytes.fromhex("83ff1e"), _site(152, 3)),
+    Patch("light_accept", 0x77794, bytes.fromhex("83ff12"), _site(155, 3)),
+    Patch("light_class", 0x777A1, bytes.fromhex("268a85fcff"), _site(156, 5)),
+    Patch("light_owner_list", 0x77266, bytes.fromhex("83fe12"), _site(157, 3)),
+    Patch("light_owner_check", 0x772BE, bytes.fromhex("83fe24"), _site(158, 3)),
+    Patch("light_wear_effect", 0x7720F, bytes.fromhex("83fe12"), _site(159, 3)),
+    Patch("light_remove_effect", 0x7734E, bytes.fromhex("83fe12"), _site(159, 3)),
+    Patch("light_swap_effect", 0x773DF, bytes.fromhex("83ff12"), _site(164, 3)),
+    Patch("light_map_size", 0x7BB65, bytes.fromhex("666a60"), bytes.fromhex("666a78")),
+    Patch("light_clear", 0x76051, bytes.fromhex("f3abb90600"), _site(167, 5)),
+    Patch("light_load", 0x760F6, bytes.fromhex("83ff1e"), _site(152, 3)),
+    Patch("light_draw", 0x764B4, bytes.fromhex("83ff1e"), _site(152, 3)),
+    Patch("light_draw_next", 0x75E13, bytes.fromhex("83fe1e"), _site(153, 3)),
     # INT VEC_AC: DSCLOG2's PROBE_AC records the AC the attack uses, at the AC function's end. The
     # sequel's function (5D520h) was rewritten: the AC after armour in [bp-4], its adjustments in a
     # local ([bp-6]) where SL's had SI, so "mov ax,[bp-4] / add ax,[bp-6]", 6 bytes (SL's 5).
@@ -396,6 +433,21 @@ PATCHES: Tuple[Patch, ...] = (
     _sl("party_best", 0x8C60E),     # a thief skill rolled for the whole party went to the first member
     _sl("free_attack_striker", 0x239E1),  # a free attack's actions asked by the combat record's index
     _sl("free_attack_mover", 0x239FC),
+    # A figure's held step drawn as its animation stops (the sequel's own bug): the strike loop (overlay
+    # F25Dh:0986h, file 8F2D6h) ticks the animations once more when a figure's next step is a held one (its
+    # step's byte 2, bit 2: the stand after a blow), so it is drawn, then takes the figure off the animated
+    # list. The tick does nothing until the timer has ticked since the last one (DS:265Ah), and it comes at
+    # once, so most times the figure stopped on the blow's last frame and stood in it until its next move.
+    # Shattered Lands' step routine stops a figure itself as it draws a held step, so it hasn't the bug. The
+    # tick's argument ("cmp word [1440h],1 / jne / mov ax,1 / jmp / xor ax,ax", 14 bytes) worked out the
+    # same way after "inc byte [265Ah]", so the tick runs (the others due move on a little early, as at a
+    # timer tick).
+    Patch("held_step_drawn", 0x8F360, bytes.fromhex("833e4014017505b80100eb0233c0"),
+          bytes.fromhex("fe065a26"     # inc byte [265Ah]: a tick due
+                        "31c0"         # xor ax, ax
+                        "833e401401"   # cmp word [1440h], 1
+                        "7501"         # jne +1
+                        "40")),        # inc ax
     # attacks of opportunity (SL's aoo_*, DSCLOG2's ATTACKS OF OPPORTUNITY): the walk loop's distance test
     # (1E797h: the blow when the mover walked out of reach), the blow's end (1E7EAh: the striker's turn put
     # back) and the byte no longer cleared after it (1E7F6h), a creature's turn's start filling its byte with
@@ -408,6 +460,12 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("aoo_shot", 0x20F3E, bytes.fromhex("26f787d8010200"), _site(119, 7)),
     # A creature ordered to go to another measured to the square (Y, Y): the sequel's positions are
     # 25h-byte rows (+67C5h X, +67C7h Y), its second read at 2410Ch, so its own byte
+    # The main hand first (gamepatch's main_hand_first): the sequel's weapon picker (5D73Bh, SL's 5900Ah,
+    # 172 bytes), its items 17h bytes at DS:19C1h with the hand at +13h, its types 0Fh at DS:19CDh with the
+    # range at +6 (a byte read unsigned), 5D6F0h answering 11h for an item in hand
+    Patch("main_hand_first", 0x5D73B, PICKER_WOTR,
+          gamepatch.main_hand_first(0x5D73B, 0x17, 0x19C1, 0x13, 0x0F, 0x19CD, 6, 0x5D6F0, 0x11,
+                                    len(PICKER_WOTR), unsigned_range=True)),
     # A halfling's +1 with a sling or a staff sling and nothing else (gamepatch's halfling_range and
     # halfling_sling): the to-hit modifiers at 85B28h, the attack set-up (5C5E1h) its one caller with a
     # weapons list, the weapon's index and item type at the same places in its frame; the sling (type 5Dh)
@@ -745,6 +803,10 @@ PATCHES: Tuple[Patch, ...] = (
     # only what is held or worn in a hand or at the neck), DSCLOG2's KREEN_RACE: the Chitinward (KREEN_OWN on)
     # past it, a thri-kreen's own armour, which CU_SITE refuses to anyone else
     Patch("kreen_race", 0x77569, bytes.fromhex("26807f1208756d"), _site(126, 7)),
+    # "add sp,8" after each call of the map's walls and things (21BA:000E, Shattered Lands' 1DBD:0002): the
+    # part just drawn put through the hour's colours (DSCLOG2's NIGHT_SITE, DSCLOG's NIGHT_PASS; nighttint.py)
+    *(Patch(f"night_pass_{n}", at, bytes.fromhex("83c408"), _site(128, 3))
+      for n, at in enumerate((0x2194F, 0x28346, 0x286D6, 0x2BC97, 0x2BD25, 0x2BDD8))),
     Patch("thief_skill_armour", 0x8C7C5, bytes.fromhex("8bc65f"), _site(20, 3)),
     # ... whose "jmp 875C7h" (874C3h in the image) to that "pop di" landed on the site number 14h, so
     # the skill came back about 5Eh where the game's answer was 0: sent to the same "pop di / pop si /
@@ -773,8 +835,43 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("rl_score", 0x6D1DD, bytes.fromhex("8a46fe"), _site(27, 3)),
     Patch("rl_hp", 0x6B7D2, bytes.fromhex("0346fe"), _site(28, 3)),
     Patch("rl_roll_4", 0x6D55A, bytes.fromhex("26884719"), _site(29, 4)),
-    Patch("rl_roll_6", 0x6D593, bytes.fromhex("26884719"), _site(29, 4)),
-    Patch("rl_roll_7", 0x6D5CC, bytes.fromhex("26884719"), _site(29, 4)),
+    # The creation screen starts with nothing chosen (SL's cr_blank_*, cr_roll_any, cr_ready; Daaki,
+    # 2026-12-06): no class at the screen's opening and a new race or sex ("push 3" before the call to
+    # 6BA1Eh, SL's 63C95h: 6DD06h, 6B18Ah), no discipline then (DS:42C0h, SL's 4980h: 6D8DAh, 6B140h) nor
+    # at a psionicist taken back ("mov ax,80h", 6B352h, which also starts the rows' loop's bit, 42EEh, set
+    # again at 6B390h before the loop), no sphere at a cleric, druid or ranger (DS:42C2h: 6B272h, 6B2B1h,
+    # 6B2F0h); the die rolls the six with no class (its classes' mask counted into [BP-2], free till
+    # 6D5E6h, and the one-class loop run with it); and DONE (4B68h, the click routine's table at 6DFCBh in
+    # the overlay from 6D090h) goes to CR_READY, in the room of the die's other two loops (their far
+    # calls' bytes kept), then to DONE's code (6DF05h) or the routine's end (6DF97h). DSCLOG2 puts no kit (and
+    # NEW_SHEET leaves it open on the party's sheet but at DONE's copy).
+    Patch("cr_blank_open_disc", 0x6D8DA, bytes.fromhex("c706c0428000"), bytes.fromhex("c706c0420000")),
+    Patch("cr_blank_race_disc", 0x6B140, bytes.fromhex("c706c0428000"), bytes.fromhex("c706c0420000")),
+    Patch("cr_blank_open_class", 0x6DD06, bytes.fromhex("6a03"), bytes.fromhex("6a00")),
+    Patch("cr_blank_race_class", 0x6B18A, bytes.fromhex("6a03"), bytes.fromhex("6a00")),
+    Patch("cr_blank_cleric_sphere", 0x6B272, bytes.fromhex("c706c2428000"), bytes.fromhex("c706c2420000")),
+    Patch("cr_blank_ranger_sphere", 0x6B2B1, bytes.fromhex("c706c2428000"), bytes.fromhex("c706c2420000")),
+    Patch("cr_blank_druid_sphere", 0x6B2F0, bytes.fromhex("c706c2428000"), bytes.fromhex("c706c2420000")),
+    Patch("cr_blank_psi_disc", 0x6B352, bytes.fromhex("b88000"), bytes.fromhex("b80000")),
+    Patch("cr_roll_any", 0x6D51B, bytes.fromhex("3d0400740d3d060074413d07007475e9a90033f66a01"),
+          bytes.fromhex("33f633d2d1e813d60bc075f88956fe90909090ff76fe")),
+    Patch("cr_roll_any_loop", 0x6D562, bytes.fromhex("7ccb"), bytes.fromhex("7cca")),
+    Patch("cr_ready", 0x6D566, bytes.fromhex(
+        "33f66a02c41e2d1403de268a4719508a46065056c41e2914268a471bb400509abb00b80583c40ac41e2d1403"
+        "de268847194683fe067ccbeb3733f66a03c41e2d1403de268a4719508a46065056c41e2914268a471bb40050"
+        "9abb00b80583c40ac41e2d1403de268847194683fe067ccb"), bytes.fromhex(
+        "c41e291426807f1b007430833ec042007429833ec24200751feb09909090909abb00b805b90300268a471bfe"
+        "c83c01760a3c06740643e2efe96409e9f309ff36c242833e2e11ff7406c706c2420000e9dd18909090909090"
+        "9abb00b805833e2e11ff7503a3c242c706ee428000e92519")),
+    Patch("cr_ready_done", 0x6E021, bytes.fromhex("750e"), bytes.fromhex("d604")),
+    # ... and the hit points' routine (6D1EDh: a click on a class, the die) works its rolls out on the party's
+    # sheet and copies it back (6EE5Eh, which EDIT uses to load a member too), working the sphere chosen out
+    # again from the class there: none chosen came back as the first (AIR). For a new character (DS:112Eh
+    # FFFFh) the sphere marked is kept: "mov word [42C2h],0" (6EE8Fh) and "mov word [42EEh],80h" after the
+    # classes' loop (6EEF5h) go to two pieces of CR_READY's room (the mask pushed, then put back; EDIT's
+    # still worked out as the game does).
+    Patch("cr_keep_sphere", 0x6EE8F, bytes.fromhex("c706c2420000"), bytes.fromhex("e912e7909090")),
+    Patch("cr_keep_sphere_back", 0x6EEF5, bytes.fromhex("c706ee428000"), bytes.fromhex("58e9cae69090")),
     Patch("rl_con", 0x6B6CF, bytes.fromhex("c41e2914"), _site(30, 4)),
     Patch("rl_sum", 0x6CD98, bytes.fromhex("83c404"), _site(31, 3)),
     # ... and every try's 4d4 for the dice log (SL's rl_try, whatever the rule): DSCLOG2's RL_TRY (site 81) at the
@@ -983,6 +1080,10 @@ PATCHES: Tuple[Patch, ...] = (
     # ... and shown under the pointer on the USE screen (SL's psp_hover: DSCLOG2's PSP_HOVER, site 109)
     Patch("psp_hover", 0x97135, bytes.fromhex("268a87e107"), _site(109, 5)),
     Patch("psp_defence", 0x61FA1, bytes.fromhex("26294702"), _site(193, 4)),
+    # a psionic defence: a party member's best defence mode it knows (or Intellect Fortress lent by a member
+    # a square away), at the manual's power score, picked by the game and paid for (DSCLOG2's PSI_DEFEND,
+    # site 129; a monster's as the game has it): SL's psionic_defence
+    Patch("psionic_defence", 0x61EE0, bytes.fromhex("837e06047c03"), _site(129, 6)),
     Patch("psp_keep", 0x619DC, bytes.fromhex("268a87e207"), _site(194, 5)),
     Patch("psp_can_keep", 0x616A8, bytes.fromhex("268a87e207"), _site(195, 5)),
     # ... the kits' hit dice (SL's hit_die; kits.hit_die, kits.hit_gain) where the level up takes a level's
@@ -1132,6 +1233,9 @@ PATCHES: Tuple[Patch, ...] = (
     # frames), DSCLOG2's sites 40 and 41 (SITE_FLOOR_ALL, SITE_FLOOR_RECT), their way back its FLOOR_POST.
     Patch("floor_all", 0x2B81C, bytes.fromhex("558bec83ec1c"), _site(40, 6)),
     Patch("floor_rect", 0x2B97F, bytes.fromhex("558bec83ec1e"), _site(41, 6)),
+    # the floor rectangle's last row on a tile's first row, drawn (SL's floor_rect_last_row: the same routine)
+    Patch("floor_rect_last_row", 0x2B9FA, bytes.fromhex("7c03e9"), bytes.fromhex("7e03e9")),
+    Patch("floor_rect_last_row_loop", 0x2BADC, bytes.fromhex("7d03e9"), bytes.fromhex("7f03e9")),
     # The figures' shadows (DSCLOG2's FIGURE SHADOWS, SL's SHADOWS): drawn in the same floor pass; the two
     # routines drawing the view again round what moved reach further right and down, as far as a shadow
     # does: the redraw of what moved, where it starts drawing its rectangle (2868Ch, "push word [bp+8] /
@@ -1271,6 +1375,22 @@ PATCHES: Tuple[Patch, ...] = (
     # handler (2060h); made Lend Health's (21EAh, 253's and Altruism's), as Shattered Lands' DSCLOG sends its
     # Water of Life (PROBE_GRACE_CAST). With the manual's spells (RAV_SPELLS_MANUAL).
     Patch("water_of_life_lends", 0x66CA9, bytes.fromhex("6020"), bytes.fromhex("ea21")),
+    # Remove Curse (157) ends Bestow Curse's Cursed (22), as Shattered Lands' remove_curse_ends_curse (Daaki's
+    # choice, 2026-12-06): its handler (66311h, the spells' switch at 656D6h) only put a lowered STR back. The
+    # same test, shorter, then Cursed taken off by the end of the loop over the effects at 6615Dh ("push ax / push
+    # di / call far" the routine that ends an effect), its count 70h made 71h, so it leaves for the handler's end
+    Patch("remove_curse_ends_curse_rav", 0x66311, bytes.fromhex(
+        "c45ef6268a4719c45efa263a47157203e90e07268a4715c45ef626884719e9fa06"), bytes.fromhex(
+        "c45efa268a4715c45ef626384719730426884719c746fe7000b016e92efe909090")),
+    # ... and Dispel Magic no longer ends it, as Shattered Lands' dispel_skips_curse: its loop over the effects
+    # (66080h) skips the ten its table lists (CS:2881h, file 66B61h), each sent to the same skip (66106h); the
+    # dispatch made a plain jump there, the eleventh key Cursed (22, in the first of the words after the ten)
+    Patch("dispel_skips_curse_count_rav", 0x660A5, bytes.fromhex("b90a00"), bytes.fromhex("b90b00")),
+    Patch("dispel_skips_curse_jump_rav", 0x660BA, bytes.fromhex("2eff6714"), bytes.fromhex("eb4a9090")),
+    Patch("dispel_skips_curse_key_rav", 0x66B75, bytes.fromhex("261e"), bytes.fromhex("1600")),
+    # ... nor Bless, as Shattered Lands' bless_keeps_curse: the clashes' switch (82280h, CS:0FB4h, file 82724h) sent
+    # Blessed (9) to "Cursed on it: ended" (823ACh); its word made the switch's "no clash" (8268Eh)
+    Patch("bless_keeps_curse_rav", 0x8274A, bytes.fromhex("3c0c"), bytes.fromhex("1e0f")),
     # a member added from the roster (the ADD screen, 58CB5h) wears its items with no spell on, the
     # game putting one on only as an item is readied: DSCLOG2's JOIN_READY readies each worn item with
     # a spell (77C1Ah) at "cmp byte [13FAh],0" (58D81h), right after the character's CHAR is loaded
@@ -1474,6 +1594,33 @@ SPELL_FIXES: Dict[str, Tuple[int, int]] = {
 # 2026-11-28 that a spell in both games works as in Shattered Lands
 RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "produce_fire_d6": (180, 0x1E, b"\x04", b"\x06"),
+    # ... the sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md, Daaki's
+    # choice of 2026-12-06: the record slips, and Ironskin and Bestow Curse as Shattered Lands'):
+    # Lower Resistance 1 turn + 1 round a level (+4 1d1 -> 10, Shattered Lands' 1Ah)
+    "lower_resistance_turn": (64, 0x04, b"\x11", b"\x1a"),
+    # Sand Spray: 1d10 damage (+1Dh one die of the record's d10) that a save stops (+12h 80h), Blind 1d6 rounds
+    "sand_spray_damage": (160, 0x1D, b"\x01", b"\x09"),
+    "sand_spray_negates": (160, 0x12, b"\x42", b"\xc2"),
+    "sand_spray_time": (160, 0x04, b"\x10\x00\x00\x00\x00", b"\x61\x00\x00\x3c\x00"),
+    # the priests' Confusion: rounds, not turns, and a save at -2 as the wizards' (save byte BDh, not 1Ch's none)
+    "confusion_216_rounds": (216, 0x07, b"\x58\x02", b"\x3c\x00"),
+    "confusion_216_save": (216, 0x1F, b"\x1c", b"\xbd"),
+    # Sandstorm: no Protected vs Lightning on its targets (+19h 4Eh), and no +5 on the save (ABh -> A1h)
+    "sandstorm_effect": (205, 0x19, b"\x4e", b"\x00"),
+    "sandstorm_save": (205, 0x1F, b"\xab", b"\xa1"),
+    # Heat Exhaustion: no save (A1h -> A0h)
+    "heat_exhaustion_no_save": (151, 0x1F, b"\xa1", b"\xa0"),
+    # Thorns of Binding: 1 turn + 1 a level (not 1 round + 2 a level)
+    "thorns_binding_time": (188, 0x05, b"\x02\x00\x3c\x00", b"\x01\x00\x58\x02"),
+    # Sunray blinds 1d3 rounds (not 2d6); Symbol of Persuasion 2d10 turns (the manual's 1-20: a nibble holds no d20)
+    "sunray_blind_time": (227, 0x04, b"\x62", b"\x31"),
+    "persuasion_time": (230, 0x04, b"\x41", b"\xa2"),
+    # Ironskin one blow stopped a caster level, as Shattered Lands' (ironskin_charges), not 6d6
+    "ironskin_level_charges": (200, 0x04, b"\x66\x00", b"\x10\x01"),
+    # Bestow Curse until it is removed, as Shattered Lands' (bestow_curse_until_removed; Daaki's choice, 2026-12-06):
+    # no time a level and the unit -9999, not 1 turn a level; Remove Curse ends it (remove_curse_ends_curse_rav) and
+    # Dispel Magic
+    "bestow_curse_lasting": (158, 0x05, b"\x01\x00\x58\x02", b"\x00\x00\xf1\xd8"),
 }
 SPELL_COUNT = 320  # (DATA 0-319)
 SPELL_SIZE = 73
@@ -1587,7 +1734,10 @@ RAV_NO_HARM = frozenset((RAV_CAUSE_LIGHT, RAV_CAUSE_SERIOUS, RAV_CAUSE_CRITICAL,
 RAV_CURE_DICE = {RAV_CURE_LIGHT: (1, 8), RAV_CURE_SERIOUS: (2, 8), RAV_CURE_CRITICAL: (3, 8), RAV_BLOOD_FLOW: (2, 6)}
 RAV_CAUSE_DICE = {RAV_CAUSE_LIGHT: 1, RAV_CAUSE_SERIOUS: 2, RAV_CAUSE_CRITICAL: 3}
 RAV_WIZARD_LAST = 0x72  # (the wizard spells, 0-72h; the priests' 73h-EAh, PRIEST_SPELLS)
-RAV_NEW_WIZARD_SPELLS = range(320, 326)  # (the mod's six new spells, ravspells.FIRST on: wizard spells)
+# (the mod's new wizard spells: the six, ravspells.FIRST on, and the 8th- and 9th-level nine, ravhigh.FIRST on;
+# Whirlwind's and Restore Youth's 326 and 327 between them are priest spells)
+RAV_NEW_WIZARD_SPELLS = tuple(range(320, 326)) + tuple(range(328, 337))
+RAV_NEW_PRIEST_SPELLS = range(326, 328)  # (Whirlwind and Restore Youth: DSCLOG2's NS_WHIRL and NS_YOUTH)
 # A Healer's sphere of the cosmos in the sequel: the spells every druid casts and no cleric (a sphere byte with
 # DRUIDS: Cure Serious and Critical Wounds, Free Action, Neutralize Poison, Raise Dead, Heal and the rest), and
 # Restore Youth, which Shattered Lands' Healer casts at 6th level: the mod's in the sequel (ravspells.RESTORE_YOUTH,
@@ -1722,6 +1872,7 @@ ROLL_BUTTONS = "roll_buttons"  # (... for STORE and RECALL on the creation scree
 WEAPON_WINDOW = "weapon_window"  # (... for the weapon window: weaponpages.rav_chunks)
 PICK_BUTTON_ICON = "pick_icon"  # (... for the Pick Pockets button's purse: icons.rav_pick_icon)
 PICK_POINTER = "pick_pointer"  # (... for the pointer while a pick is armed: icons.pick_pointer)
+MOD_SOUNDS = "mod_sounds"  # (... for the hiding's and the purse's sounds: sounds.rav_chunks)
 INVENTORY_ART = "inventory_art"  # (... for the class pictures on the inventory: inventoryart.rav_chunks)
 
 
@@ -1736,7 +1887,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
     interface pictures and icons (ravui: from SL_DIR, the regions' palettes from GAME_DIR, the sequel's folder)
     where the copy still has the game's own, unless ravui.SKIP is in SKIP; then the save and load window's page
     buttons (savepages.rav_chunks, made from its EXIT as ravui left it) unless savepages.SKIP is in SKIP."""
-    from . import art, icons, inventoryart, kitpages, rollstore, savepages, spellgrid, weaponpages, wotrart
+    from . import art, icons, inventoryart, kitpages, lightslot, rollstore, savepages, sounds, spellgrid, weaponpages, wotrart
     out, done = spell_fixed(data, skip)
     if SLAY_TEXT not in skip:  # (Slay Living's description: SL's spelltexts fix, GAME-BUGS.md)
         try:
@@ -1784,6 +1935,8 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         (ravfigures.SKIP, ravfigures.resource_chunks, (ravfigures.FigureError, gff.GffError, struct.error)),
         # (a thief's purse on the USE screen: DSCLOG2's PICK POCKETS, sites 180-186; no earth Turn Undead: no icon)
         (PICK_BUTTON_ICON, pick_icon, (KeyError, ValueError, IndexError, struct.error)),
+        # (the hiding's and the purse's sounds: DSCLOG2's PLAY_SOUND plays them, BVOC 239 and 240)
+        (MOD_SOUNDS, sounds.rav_chunks, plain),
         # (DSCLOG2's INV_FIGURE and INV_LOAD read them: sites 251, 252; no SL folder: the sequel's own figures)
         (INVENTORY_ART, lambda c: inventoryart.rav_chunks(c, sl_dir, game_dir), (OSError,) + plain),
         # (the talk window and empty frame at Shattered Lands' size: ravportraits)
@@ -1793,6 +1946,8 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         # (the save and load window's PAGE 1 to PAGE 4 and QUICK, after ravui: made from the EXIT the copy shows;
         # DSCLOG2's PAGE_KEY, site 238, takes their clicks; none: PgUp and PgDn alone turn the pages)
         (savepages.SKIP, savepages.rav_chunks, plain),
+        ("light_slot", lightslot.chunks, plain),
+
         # (the pointer while a pick is armed, after ravui: from the boxed face the copy shows; DSCLOG2's PP_POINTER,
         # site 127, shows it; none: the face, as before)
         (PICK_POINTER, pick_pointer, plain),
@@ -1873,7 +2028,9 @@ GLOVES_OWN = EXTRA_FIRST + len(SL_EXTRA_TYPES)  # (147)
 # only; the user's, 2026-11-30), so the sequel's numbers before them stay as they were (a save already in the sequel
 # keeps its items' types): mod_type gives them.
 KREEN_OWN = GLOVES_OWN + 1  # (148-150)
-RAV_TYPE_COUNT = KREEN_OWN + 3  # (ALL 4's rows in the Loader's copy)
+TORCH_TYPE = KREEN_OWN + 3
+LANTERN_TYPE = TORCH_TYPE + 1
+RAV_TYPE_COUNT = LANTERN_TYPE + 1  # (ALL 4's rows in the Loader's copy)
 
 
 def wotr_type(sl: bytes) -> bytes:
@@ -1927,6 +2084,11 @@ _RAV_SPEC_KINDS = {
 }
 
 
+# The sequel's weapons of no kind that count for an elf's +1 (game.ELF_OWN_TYPES, ravlog's layout; DSCLOG2's
+# ELF_HIT): Bloodletter, a long sword. Not the Rainbow, a spell's bow, as a halfling's +1 leaves it out
+ELF_OWN_TYPES = (13,)
+
+
 def rav_spec_kinds() -> Dict[int, int]:
     """_RAV_SPEC_KINDS by specialize.KINDS' numbers."""
     from . import specialize
@@ -1953,6 +2115,10 @@ def sequel_weapon_type(sl_type: int) -> Optional[int]:
 
 def mod_type(sl_type: int) -> int:
     """The sequel's number for the mod's Shattered Lands item type SL_TYPE (115 on; the Chitinward's KREEN_OWN on)."""
+    if sl_type == game.LANTERN_TYPE:
+        return LANTERN_TYPE
+    if sl_type == game.TORCH_TYPE:
+        return TORCH_TYPE
     if sl_type in game.KREEN_TYPES:
         return KREEN_OWN + game.KREEN_TYPES.index(sl_type)
     return GAME_TYPES + sl_type - game.GAME_TYPES
@@ -2285,7 +2451,7 @@ def mod_types_table(types: bytes) -> bytes:
         if (t + 1) * TYPE_SIZE <= len(out):
             out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE] = _sl_classes(bytes(out[t * TYPE_SIZE:(t + 1) * TYPE_SIZE]), t)
     return bytes(out) + b"".join(wotr_type(t) for t in npcitems.TYPES[:MOD_TYPES] + SL_EXTRA_RECORDS + (SL_GLOVES_RECORD,)
-                                             + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in game.KREEN_TYPES))
+                                             + tuple(npcitems.TYPES[t - game.GAME_TYPES] for t in (*game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE)))
 
 
 # The item box (right-click an item) draws a picture 16 pixels or less in a frame, its text from 28 down; a
@@ -2397,6 +2563,18 @@ def objects_fixed(data: bytes, skip=frozenset(), added: Optional[gff.Chunks] = N
         made = gear(chunks)  # (a transfer's picture object of the same number is the same picture: kept)
         new.update({k: v for k, v in made.items() if k not in new})
         done.append("new_items")
+    if "light_slot" in skip and TYPES_CHUNK in new and "mod_types" not in skip:
+        table = bytearray(new[TYPES_CHUNK])
+        table[LANTERN_TYPE * TYPE_SIZE + 5] = 2  # stock waist class
+        new[TYPES_CHUNK] = bytes(table)
+        # The picture object's embedded type may have come from a transferred party.
+        from . import dataitems, lightart
+        key = ("RDFF", ravitems.own_object(lightart.LANTERN))
+        if key in new:
+            records, end = dataitems.records(new[key])
+            waist = bytes(table[LANTERN_TYPE * TYPE_SIZE:(LANTERN_TYPE + 1) * TYPE_SIZE])
+            new[key] = dataitems.chunk([r._replace(data=waist) if r.kind == TYPE_KIND_RECORD
+                                       and r.number == LANTERN_TYPE else r for r in records], end)
     if arrows and ravarrows.SKIP not in skip:  # (the spell arrows a Spellarcher makes: DSCLOG2's SPELL ARROWS)
         try:
             made = arrows(chunks)
@@ -2679,7 +2857,9 @@ def write_regions(game_dir: str, dos_dir: str, skip=frozenset()) -> List[str]:
 
 # The sequel's own spells made as the manual has them (the option "spells as the manual describes them", which
 # skips Shattered Lands' gamepatch.SPELLS_MANUAL too): the names of PATCHES' that it leaves out when off.
-RAV_SPELLS_MANUAL = ("water_of_life_lends",)
+RAV_SPELLS_MANUAL = ("water_of_life_lends", "remove_curse_ends_curse_rav", "dispel_skips_curse_count_rav",
+                     "dispel_skips_curse_jump_rav", "dispel_skips_curse_key_rav",
+                     "bless_keeps_curse_rav")
 
 
 def skipped(settings: dict) -> frozenset:
@@ -2709,12 +2889,14 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
     from . import prepcache, ravitems
     skip = skipped(settings)
 
-    def cached(copy: str, write, *extra) -> None:  # (built again only when what it is made from changed)
+    def cached(copy: str, write, *extra):  # (built again only when what it is made from changed)
         dest = os.path.join(dos_dir, copy)
-        prepcache.built(dest, prepcache.key((game_dir, sl_dir), copy, skip, *extra), lambda: write(dest))
+        return prepcache.built(dest, prepcache.key((game_dir, sl_dir), copy, skip, *extra), lambda: write(dest))
     try:
+        resources = cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
+        if "light_slot" not in resources:
+            skip |= gamepatch.LANTERN_PATCHES | {"light_slot"}
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
-        cached(RESOURCE_COPY, lambda dest: write_resources(game_dir, dest, skip, sl_dir))
         cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
         cached(OBJECTS_COPY, lambda dest: write_objects(game_dir, dest, skip, sl_dir),

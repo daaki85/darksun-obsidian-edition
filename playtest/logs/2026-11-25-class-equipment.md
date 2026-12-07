@@ -20,7 +20,7 @@ This exercises the live inventory-to-picture update. The seven studies still req
 
 In two further sessions, wrote the equipped study pictures to the four party slots of temporary game-file copies. Verified both picture chunks in each slot and loaded the save in DOSBox. The screenshots below show the parties on the map. The equipment in these two sessions was fixed.
 
-![Two native DOSBox windows showing the staged parties in the slave pens](../../obsidian-edition/docs/class-outfits/equipment-staged-map.png)
+![Two native DOSBox windows showing the staged parties in the slave pens](img/equipment-staged-map.png)
 
 | Group | Pictures staged in party-slot order |
 |---|---|

@@ -284,6 +284,44 @@ class OpenDSTriageTests(unittest.TestCase):
 
 
 @unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
+class PrisonerNameTests(unittest.TestCase):
+    """The arena's tied-up prisoner (script 5): the party's name, offered after his "who are you?",
+    takes its flag off and gets his plea for water, in the Loader's whole copy of the scripts."""
+
+    @classmethod
+    def setUpClass(cls):
+        from dsloader import kalzith
+        with open(GPLDATA, "rb") as f:
+            data = f.read()
+        cls.game, cls.types = gpl.load_scripts(data)
+        cls.out = kalzith.script_chunks(data)
+
+    def op(self, code, at):
+        r = gpl._Reader(code, self.types)
+        r.i = at
+        return gpl._op(r)
+
+    def test_name_reply(self):
+        game, out = self.game[("GPL ", 5)], self.out[("GPL ", 5)]
+        menu = self.op(out, 0x5BF).args[0]["replies"]
+        self.assertEqual((menu[0]["text"], menu[0]["goto"], menu[0]["if"]),
+                         (("str", "<name>"), ("n", 0x701), ("var", 142, 6)))
+        # in the game: the mumble again (the routine that may ask "who are you?" and set the flag again)
+        self.assertEqual((self.op(game, 0x701).code, self.op(game, 0x701).args), (0x13, [("n", 0x65E)]))
+        self.assertEqual(self.op(game, 0x6CE).args, [("n", 1), ("var", 14, 6)])
+        # now: to a detour that takes the flag off and pleads for water, then back to the return
+        jump = self.op(out, 0x701)
+        self.assertEqual(jump.code, sf.JUMP)
+        clear = self.op(out, jump.args[0][1])
+        self.assertEqual((clear.code, clear.args), (0x16, [("n", 0), ("var", 14, 6)]))
+        plea = self.op(out, clear.at + 5)
+        self.assertEqual(plea.args, self.op(game, 0x6D8).args)
+        back = self.op(out, plea.at + len(bytes.fromhex(sf.PRISONER_NAME_NOW)) - 5)
+        self.assertEqual((back.code, back.args), (sf.JUMP, [("n", 0x704)]))
+        self.assertEqual(self.op(out, 0x704).code, 0x15)  # (the reply's return, as the game's)
+
+
+@unittest.skipUnless(GPLDATA and os.path.isfile(GPLDATA), "needs the game's GPLDATA.GFF (DSUN_GPLDATA)")
 class MirlonSentTests(unittest.TestCase):
     """The pens' main door: each reply keeps what was said (MIRLON_SENT), and Kurzak's arrival
     reads it, not Mirlon's gem flag (512), in the Loader's whole copy of the scripts."""

@@ -149,7 +149,7 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
     weapon = ravager.sequel_weapon_type(sl_type)  # (five plain Ravager weapons: the sequel's own)
     if weapon is not None:
         return weapon
-    if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in game.KREEN_TYPES:
+    if game.GAME_TYPES <= sl_type < game.GAME_TYPES + ravager.MOD_TYPES or sl_type in (*game.KREEN_TYPES, game.TORCH_TYPE, game.LANTERN_TYPE):
         return ravager.mod_type(sl_type)
     if sl_table and wotr_table:
         weapon = weapon_type(sl_type, types, sl_table, wotr_table)

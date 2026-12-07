@@ -1,6 +1,6 @@
 # Development: screens, controls and saves
 
-*Part of the [development notes](DEVELOPMENT.md). How the game's own screens show more (the combat log, names over figures, THAC0 and saves, the Look box, charges), what the Loader's tabs read, and the controls, saves and game speed: where the patched game calls DSCLOG, and what the Loader reads and writes. How the dice log labels the rolls outside fights (searches, the Bowyer's target, the scripts' ability checks) is in [the internals](DEVELOPMENT-INTERNALS.md#labelling-rolls). Most headings name the section of a player's page they explain (the [features page](FEATURES.md), the [README](README.md), [items](ITEMS.md), [kits](KITS.md), [bugs fixed](GAME-BUGS.md), [how the game works](HOW-THE-GAME-WORKS.md), [the dice log](DICE-LOG.md)); the rest, a part of one or a note of their own, say which at their start.*
+*Part of the [development notes](DEVELOPMENT.md). How the game's own screens show more (the combat log, names over figures, THAC0 and saves, the Look box, charges), what the Loader's tabs read, and the controls, saves, game speed, picture and music: where the patched game calls DSCLOG, and what the Loader reads and writes. The engine (GOG's DOSBox or DOSBox-X: its start, configuration and memory file) is in [the internals](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x). How the dice log labels the rolls outside fights (searches, the Bowyer's target, the scripts' ability checks) is in [the internals](DEVELOPMENT-INTERNALS.md#labelling-rolls). Most headings name the section of a player's page they explain (the [features page](FEATURES.md), the [README](README.md), [items](ITEMS.md), [kits](KITS.md), [bugs fixed](GAME-BUGS.md), [how the game works](HOW-THE-GAME-WORKS.md), [the dice log](DICE-LOG.md)); the rest, a part of one or a note of their own, say which at their start.*
 
 ## Contents
 
@@ -40,7 +40,6 @@
 - [More characters](#more-characters)
 - [Game speed](#game-speed)
 - [Picture and music](#picture-and-music)
-- [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 
 ## The Dialogue tab
 
@@ -336,7 +335,9 @@ dice log running:
   a member's END menu opens.
 - **Where it lives.** The Loader draws the panel's picture (`combatlog.py`:
   180 × 78 palette indices in the area's own colours, matched to the palette
-  DSCLOG last read) into DSCLOG's far block, beside the dice log's ring
+  DSCLOG last read, among the colours the game doesn't cycle: 16-223 in Shattered Lands,
+  32-223 in the sequel, which cycles 1-31 for fire, so letters there ran orange to yellow
+  and back (`Panel.ink_first`; the floating labels the same, `Labels.ink_first`)) into DSCLOG's far block, beside the dice log's ring
   (`FAR_PANEL`; its segment `panel_seg`, header `+328`: [the far
   block](DEVELOPMENT-INTERNALS.md#the-far-block)).
 - **Putting it on screen.** DSCLOG copies the picture into the screen on show,
@@ -478,7 +479,7 @@ dice log running:
   hidden, L is counted too (`L_ON_MAP`) while the map's main loop has run in
   the last BIOS tick or two (`MAP_TICK`: no game window, menu or save name
   waiting on keys, where L is the game's) and the Loader is there. The Loader
-  shows the panel while `Panel.open` (saved as `combat_log_open`, off at
+  shows the panel while `Panel.open` (saved as `combat_log_open`, on at
   first): L with it hidden shows it, L or the header's **L** button
   (`combatlog.key_rect`) with it shown hides it, in a fight or out of one (in
   the sequel too: DSCLOG2 has the whole view drawn again, `VIEW_AGAIN`, when the
@@ -617,7 +618,7 @@ In Wake of the Ravager DSCLOG2's `PROBE_CHAR` and `PROBE_VIEW` draw the same, fr
 from `RS_WEAPON` (site 104: the "add sp,12h" at 7AE9Bh after the weapon list's line routine, which is SL's with
 one more word). With the Loader silent the sheet's numbers come back: the creature's THAC0, the sheet's saves,
 and for a thief the skills from the tables with what is worn (`C_THIEF`, then `TH_GEAR`: [the thief
-gear](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab)). Tests: `tests/test_ravstats.py`. The flip is the same code (its call to the wait at 1698Fh, the wait at 13BA4h):
+gear](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab)). Tests: `tests/test_ravstats.py`. The flip is the same code (its call to the wait at 1698Fh, the wait at 13BA4h):
 DSCLOG2's `FLIP_WAIT` (site 237, `flip_wait`) does the same, `SCREEN_IS` at `DS:0DABh` (seen: 2 with the
 inventory up, the flips there counted in `flip_quick`, the map's waiting as before).
 
@@ -636,7 +637,7 @@ the creation screen](DEVELOPMENT-RULES.md#the-age-on-the-creation-screen)),
 SUM ([Scores and hit points as
 rolled](DEVELOPMENT-RULES.md#scores-and-hit-points-as-rolled)), STORE and
 RECALL ([STORE and
-RECALL](DEVELOPMENT-RULES.md#store-and-recall-on-the-creation-screen)), KITS
+RECALL](DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen)), KITS
 ([Choosing one](DEVELOPMENT-KITS.md#choosing-one)), and the THAC0, below. The THAC0 shares the
 age's sites (`CR_AGE`, `CR_AGE_CON`, `CR_NAME`, `CR_OPEN`), named in the age's
 section.
@@ -665,6 +666,21 @@ back itself (`CR_BOX_PUT`, the far call's operand and the saved backgrounds'
 segment read from the overlay's code beside its site, as `CR_NAME` does for
 PSP's), draws the hit points again (`CR_PAIR_DRAW`, shared with PSP's) and the
 THAC0. Verified in play (no log kept). Tests: `test_thac0_line`.
+
+**Nothing chosen at the start** (`gamepatch.py`'s `cr_blank_*`, `cr_roll_any`, `cr_ready`,
+`cr_keep_sphere*`; the sequel's the same names in `ravager.py`). The game gave a new character class
+3 (fighter) and the discipline mask 80h (psychokinesis) as the screen opened (65CB1h, 660E0h) and
+again on a race change (633B0h, 633FCh), and a priest's click put AIR in the sphere mask (4982h;
+the sequel's 42C0h/42C2h): those bytes are 0 now. The die switched on the class-slot count (one,
+two or three classes) and with none rolled nothing but the age: `cr_roll_any` counts the class
+bits into the first loop's count, so every case runs the one loop (the least scores are already 3
+for no class, `least_scores`). The two loops it no longer reaches hold `cr_ready`, DONE's check (a
+class, the discipline, a sphere for a cleric, ranger or druid, else the click's "nothing" path),
+and two stubs round the copy back from the party stand-in, which zeroed the sphere and derived it
+from the class: on NEW (`[0E9Ch]` -1, the sequel's `[112Eh]`) they keep the sphere as chosen,
+0 while none is. The lcalls in that room keep their five bytes (overlay fix-ups write the segment
+words). The kit byte stays `KIT_OPEN` through the dice: DSCLOG2's `NEW_SHEET` makes it 0 only at
+DONE's copy (return address 6E162h).
 
 ## Spell slots on the USE screen
 
@@ -850,15 +866,32 @@ order before the game resumes. Other keys, and T with no window open, pass as th
 How: `SELL_KEY`, next in `OUR_KEY`, takes S (1F73h) or Shift+S (1F53h) only on a
 shop's screen: `SHOP_LOOP` (the shop's loop, [beside its
 shine](DEVELOPMENT-CONTENT.md)) stamps the BIOS tick in `shop_at` (+1858) on
-each pass, and S counts only within `SHOP_FRESH` (2) ticks of it. The key is
-made Escape, which shuts the shop, and when read it is counted in `sell_seq`
-(+1852) with the member on show (the game's 3931h:25Bh, `sell_member` +1854)
-and the merchant (DS:179Ch, `sell_merchant` +1856). The dice log's `_sell_pass`
-then has `dsloader/sell.py` sell that member's plain gear (`plain_gear`: no plus
-or power, not worn or held, not ammunition, metal, keys, nor what the shop won't
-buy) at the game's price (SELL_PRICE's 60% with **Shops as in AD&D**), keeping
-the magic for buyback, adding the money (MONEY_SEG 3781h:357h) and writing the
-sale's line.
+each pass, and S counts only within `SHOP_FRESH` (2) ticks of it. When read it
+is counted in `sell_seq` (+1852) with the member on show (the game's 3931h:25Bh,
+`sell_member` +1854) and the merchant (DS:179Ch, `sell_merchant` +1856); the key
+goes on to the shop, which does nothing with it (S shut the shop till 2026-12-06:
+it was made Escape). The dice log's `_sell_pass` sees the new count and puts the
+shop's offer in `SELL_BOX` (the tail's, right after `SAVE_TEXT`, which the header's
+`save_off` +1888 points to; DSCLOG2's +1914): `sell.offer` totals that member's
+plain gear (`plain_gear`: no plus or power, not worn or held, not ammunition,
+metal, keys, nor what the shop won't buy; the cooked vulture, item type 60, is no
+gear) at the game's price (SELL_PRICE's 60% with **Shops as in AD&D**), and
+`write_offer` writes the words (`sb_text`, 24 bytes), the kind (`sb_kind`: 1 an
+offer, 0 nothing) and last `sb_offer`, the count it answers. `SHOP_LOOP`'s next
+pass, the count past `sell_asked`, runs `SELL_ASK` in the tail (`tail_go`, in an
+`ovr_frame` the overlay manager can fix up), which waits up to `SELL_WAIT` (9)
+ticks for `sb_offer` (no Loader: nothing), then shows the game's own sell box
+(the three-choice menu, stub 41B4h's 25h, as the game's SELL asks: the offer,
+TAKE IT, LEAVE IT), or with nothing to sell the words under the figure (stub
+4265h's 70h). TAKE IT sets `sb_take`; the Loader sells (`sell.sell`, keeping the
+magic for buyback, adding the money at MONEY_SEG 3781h:357h, the purse's sound,
+the sale's line) and gives `sb_done`, waited for up to `SELL_DONE_WAIT` (36)
+ticks; then the screen is drawn again as after the game's own sale: 4265h's 25h
+(the member's lists read again, the cells and items), 6Bh (the money), 70h
+("SOLD!"), and 1587h:2C8Dh (1) puts it on screen. DSCLOG2 does the same at the
+sequel's addresses (`sell_ask_t`, through `tail_call`: menu stub 466Ah's 25h,
+inventory stub 4713h's 20h and 61h, the shop's stub 47A0h's 2Fh for the money,
+18C9h:2A81h); `ravlog`'s `_sell_pass` makes the box writable while it runs.
 
 ## Choosing an enemy: Tab, Enter and the rings
 
@@ -915,7 +948,8 @@ What the game's code does, and the Loader after it:
   record) the dice log keeps the game's figure less `attack_ac`'s for the same attacker and side
   (`DiceLog.ac_gap`, forgotten with the fight as `last_ac` is), and `predict` adds it. So an enemy
   with one of those is counted right from the first attack on it.
-- **Which weapon**: the picker (5900Ah: [BP+6] the last weapon taken, -2 at first, [BP+8] the
+- **Which weapon**: the picker (5900Ah, written again by `gamepatch.main_hand_first`: the right hand's
+  weapon first, then the list's order; [BP+6] the last weapon taken, -2 at first, [BP+8] the
   creature's item list, [BP+0Ch] the distance, [BP+0Eh] the count it returns) takes the items in
   hand (their record's +2 1, and 58FBFh answering 4Eh) whose type's range (+0Ah) is 1 when the
   distance is 1 or less, and above 1 when it is more; with none, the attack set swings the natural
@@ -1895,231 +1929,3 @@ Tests: `tests/test_launch.py` (the picture's lines for every window), `tests/tes
 stored choice read, anything unknown the default; DOSBox's `[midi]` lines; Windows' device names
 read through a stand-in for winmm; the Loader's list) and `tests/test_viewer_options.py` (the
 window's two choices).
-
-## The engine: GOG's DOSBox or DOSBox-X
-
-([In the features page](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x).)
-
-`engine` in `settings.json` is "dosbox-x" or "gog" when the player chose one (`dosboxx.chosen`).
-With neither (the default, and anything else stored) `dosboxx.engine` gives DOSBox-X when one is
-found that isn't too old (`dosboxx.usable`, its version asked once a program and file time), else
-GOG's. The program (`dosboxx.program`) is `dosbox_x_path`, the player's, if that file is there,
-else the one in the Loader's `dosbox-x` folder (`dosboxx.bundled`: `dosbox-x.exe` on Windows,
-`dosbox-x` or `dosbox-x.app` elsewhere), which the release puts there for Windows (below).
-`soundfont` is a `.sf2` file. The order at a start (`launch._launch`, `launch.recompiled_now`): a
-recompiled program the command line names for this start (`--recompiled`, as Dark Sun Recompiled's
-picker hands its starts to the Loader: `RECOMPILED_NOW`, whatever the engine chosen); DOSBox-X chosen (GOG's
-DOSBox chosen skips the recompiled program too);
-the [recompiled program](README.md#dark-sun-recompiled) when it is found or remembered; DOSBox-X by
-default; GOG's DOSBox. For the sequel the recompiled program is taken only when it has the sequel's
-mod built (`build/ds2o`) or a release's `builder` folder to build it on first start
-(`launch.recompiled_has_sequel`), else DOSBox. Restore defaults removes `engine` (`SWITCH_DEFAULTS` has `None` for it). Wake of the
-Ravager follows the same engine (`launch._launch_wotr`): with DOSBox-X, `_launch_wotr_dosbox_x`
-makes its copies as for GOG's DOSBox and writes DOSBox-X's whole configuration with the sequel's
-autoexec (`dosboxx.conf_lines(sequel=...)`, from `ravager.conf_lines`), the CD as F: from
-`dosbox-x/ravager-cd.cue` (`ravager.cd_sheet`: GOG's `game.ins` with each file's full path as the
-folder has it; GOG names `music\Track02.ogg` where the folder is `MUSIC`, which DOSBox-X couldn't
-open on Linux, so the CD wasn't mounted and the game quit); both games start through
-`launch._start_dosbox_x`. With GOG's
-nothing below runs: `launch._launch`, `write_conf` and `is_game_dir` take their old path. With
-DOSBox-X (`launch._launch_dosbox_x`):
-
-1. `dosboxx.problem` refuses the start with no program, one that is gone, or one older than
-   2025.01.01 (`dosboxx.version`: `dosbox-x -version` asked of the program; on Windows, where
-   that opens a console and waits for a key, and where the program gives no answer, the version
-   is read from the program's own file, which holds the name of its configuration file,
-   `dosbox-x-2026.10.01.conf`). A version that can't be read at all is let through: the memory
-   file then says (below).
-2. The patched game and the copies are made as ever (`prepare_patched_game`).
-3. The memory file's name is `dosboxx.memory_path`: `obsidian-edition-<ten hex digits of the
-   Loader folder's path>.mem`, in `/dev/shm` on Linux (memory, not a disk), else the temp folder
-   (`dosbox_x_memory_dir` in `settings.json` names another folder; hand-edited). One name for
-   each Loader folder, since only one game runs from a folder at a time ([the game's
-   lock](DEVELOPMENT-INTERNALS.md#reading-and-writing-memory)). A file left by an earlier game is
-   removed before the start.
-4. `launch.write_conf` writes DOSBox-X's **whole** configuration to `dosbox-x/obsidian.conf` in
-   the Loader's folder (`dosboxx.conf_lines`; nothing of GOG's `dosbox_darksun.conf` is read,
-   because DOSBox-X's defaults differ from 0.74's), and DOSBox-X is started in that folder as
-   `dosbox-x -conf obsidian.conf -nopromptfolder -nomenu -fastlaunch`, what it prints kept in
-   `dosbox-x/dosbox-x.log` for the crash report. The game's folder is mounted by its full path
-   and never written to.
-5. `launch.note_game` writes the game's pid, program and memory file in `game.lock` (a third
-   line, `memory PATH`), so a Loader opened later finds the game and its file again
-   (`launch.memory_game`).
-
-**Following the game.** `__main__.connect` reads a game in DOSBox-X through
-`process.FileMemory` (the file) and anything else through `process.ProcessMemory` (the
-process): [reading and writing memory](DEVELOPMENT-INTERNALS.md#reading-and-writing-memory)
-has how, and the memory's layout under each engine. Which file a process has is
-`launch.game_memory_file(pid)`: the Loader's own record, the lock file's, or, for a DOSBox-X
-started outside the Loader (the playtest kit's `start_dosboxx.sh`), the `memory file=` line of
-the configuration its command line names (`dosboxx.process_memory_file`, Linux's `/proc`).
-With no pid given and several DOSBoxes running, the only one of the chosen engine's kind is
-taken (`process.is_dosbox_x`: a `dosbox-x` beside a `dosbox` is never taken for it, nor the
-other way), and two of a kind are listed for `--pid` as before. The window's status line says
-"Connected to the game (DOSBox-X, process N, through its memory file PATH)".
-
-**The end.** `launch.closed_line` names what closed ("DOSBox-X closed."; ended by a signal on
-Linux, "it was ended by signal 9 (killed)"), `GAMEEND.COM` and `GAMEOK.TXT` work as on 0.74 (a
-DOSBox-X closed mid-game is a [crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) with
-"The game didn't end on its own"), and `launch.release_game` removes the memory file once the
-game has ended (DOSBox-X leaves it). The window lets go of the file the moment its DOSBox-X
-closes (`_dosbox_closed`), so file and lock are gone a tenth of a second after the process (a
-kill: 2.5 seconds, the crash report written first). If the Loader closes first the file stays, with the lock
-file's lines, for the next Loader to attach by; if the game then ends unseen, the next
-`hold_game` or start removes the file.
-
-**The configuration**, line by line (`dosboxx.conf_lines`; each was needed, found in
-[the experiment](../playtest/logs/2026-11-18-dosbox-x.md)
-and [the engine's own log](../playtest/logs/2026-11-19-dosbox-x-engine.md)):
-
-| Setting | Without it |
-|---|---|
-| `[dosbox] memory file=PATH`, `memsize=32`, `machine=svga_s3` | (the point; GOG's machine and memory) the file is 32 MB, sparse, mode 0600, made as DOSBox-X starts |
-| `[sblaster] irq=5` (`sb16`, 220h, DMA 1, high DMA 5) | DOSBox-X's default is IRQ 7: the game stops, "Mel Fatal Error ... DSP Detect Fail" |
-| `[config] dos=umb` (not DOSBox-X's `high, umb`) | DOS takes the HMA; DSCLOG's far block goes into upper memory and leaves no room there for the game's overlay buffer |
-| `[dos] minimum mcb free=100`, `kernel allocation in umb=true` | the game loads at 0824h, not 0224h: 26.7 KB less conventional memory than on 0.74 |
-| `[dos] ems=false`, `xms=true`, `umb=true` | as on 0.74 ([EMS off](DEVELOPMENT-INTERNALS.md#ems-off)) |
-| `[dos] umb end=FBFF`, with `[dosbox] rom bios allocation max=16` and `rom bios minimum size=16` | upper memory ends at EFFFh (the BIOS takes F000h up): 48 KB less for DSCLOG (free upper memory 16,368 bytes in place of 65,520 in `fountain-user`). `umb end` past EFFFh without the two BIOS lines turns upper memory off ([the log](../playtest/logs/2026-11-25-dosbox-x-upper-memory.md)) |
-| `[sdl] autolock=true`, `middle_unlock=none`, `clip_mouse_button=none`, `autolock_feedback=none` | the middle button unlocks the mouse and the right one is DOSBox-X's clipboard: no map drag |
-| `[sdl] mouse_wheel_key=0` | each turn of the mouse wheel is an up or down arrow key to the game (DOSBox-X's default, -1): the wheel walked the party, in both games (2026-11-29) |
-| `[sdl] sensitivity=N,N` (100 over the window's scale, across and down) | one number alone is across only: in a Triple window the pointer went three times too fast down the screen (60 of the hand's pixels moved it 48 game pixels; 16 on 0.74 and with both) |
-| `[render] doublescan=false`, `aspect=true` | the 320x200 mode handed on as 640x400: a window twice the size asked for |
-| `[sdl] showmenu=false`, and `-nomenu` | DOSBox-X's menu bar makes the window taller than the picture |
-| `[dosbox] quit warning=false`, `fastbioslogo=true`, `startbanner=false`; `-fastlaunch`, `-nopromptfolder` | a question at closing, a logo and a banner at the start, a question about the working folder |
-| `[dos] log console=true` | (kept for the crash report: DOS's own text, "DSCLOG loaded.", goes to `dosbox-x.log`) |
-
-`UMBPLUS.COM` runs in the autoexec as on 0.74 and changes nothing (the upper memory chain isn't
-0.74's; DOSBox-X's block already starts lower, at CC00h, after the VGA BIOS, C000h-C3FFh, and
-DOS's own tables, C400h-CBFFh, and ends at FBFFh: 192 KB, where 0.74's D000h-EFFFh is 128 KB).
-Moving DOS's tables out of upper memory (`kernel allocation in umb=false`, `private area in
-umb=false`) would add 32 KB there but take 32 KB of conventional memory; `umb start` can't go
-below them.
-
-**DOSBox-X in the release.** `.github/workflows/release.yml` downloads DOSBox-X's own 64-bit
-Windows build of `DOSBOX_X_VERSION` (`dosbox-x-vsbuild-win64-VERSION-portable.zip` from its GitHub
-release; `DOSBOX_X_SHA256`, when set, is checked: it holds that zip's) and adds `dosbox-x.exe`, `COPYING.txt` (GPL 2),
-its `README.txt` and a `SOURCE.txt` of its own to the zip's `dosbox-x` folder. DOSBox-X's source
-archive of the same tag goes beside the zip as an asset of the release, so the source is offered
-from the same place as the program (GPL 2, section 3). Nothing of DOSBox-X is in this repository
-(`dosbox-x/` is in `.gitignore`: the Loader's work folder). Linux has no DOSBox-X build of its
-own (its project ships a Flatpak) and macOS's is unsigned, so neither comes with the mod.
-The step is `.github/scripts/add_dosbox_x.py`. The **Test package** workflow
-(`.github/workflows/test-package.yml`) runs it too, on every pull request and by hand on any branch, so a
-tester downloads what a release would give: the run's artifact `Obsidian-Edition-test-BRANCH-COMMIT` (the
-PR's Checks tab, Test package, Summary, Artifacts) is the unpacked zip with DOSBox-X in its `dosbox-x`
-folder, and `dosbox-x-source-VERSION` is the run's other artifact.
-
-**The Options tab's other settings on this engine.**
-
-*Game speed* (`dosboxx.SPEEDS`; the `cycles` setting's three values name the choice, not
-DOSBox-X's cycles). DOSBox-X does less with the same cycles than 0.74, and each core needs its
-own number. Measured with `playtest/framerate.py 20` in the slave pens (`pens-after-arena`), the
-whole party walking, everything on, a fresh start for each run, both engines in one session
-(2026-11-19; 0.74 is Ubuntu's 0.74-3 with the Loader's configuration):
-
-| Engine, core, cycles | Pictures a second | Steps run / lost a second | Walking, map units a second | Host CPU |
-|---|---|---|---|---|
-| 0.74, GOG's own (normal core, 7,000; two runs) | 6.4, 6.0 | 44 / 35, 46 / 33 | 97, 102 | 14%, 13% |
-| **DOSBox-X normal 8,000** (through the Loader's start; two runs) | 6.5, 6.8 | 50 / 33, 49 / 34 | 99, 97 | 14% |
-| DOSBox-X normal 7,000; 8,500; 10,000 | 6.1; 7.1; 7.7 | 42 / 38; 49 / 33; 58 / 31 | 91; 99; 106 | 15%; 15%; 16% |
-| 0.74 dynamic 20,000 | 15.4 | 68 / 26 | 113 | 20% |
-| **DOSBox-X dynamic 22,000** | 15.2 | 67 / 26 | 114 | 16% |
-| DOSBox-X dynamic 20,000; 24,000 | 14.2; 15.9 | 67 / 26; 68 / 26 | 114; 113 | 15%; 17% |
-| 0.74 dynamic 35,000 (two runs) | 18.8, 18.9 | 81 / 13, 81 / 14 | 139, 142 | 28%, 26% |
-| **DOSBox-X dynamic 42,000** | 18.8 | 81 / 14 | 141 | 23% |
-| DOSBox-X dynamic 40,000; 44,000 | 18.4; 18.9 | 78 / 17; 83 / 12 | 133; 141 | 22%; 22% |
-
-So: **GOG's own** is `core=normal`, `cycles=fixed 8000` (0.74's `core=auto` runs this game on its
-normal core at GOG's 7,000); **Faster** `core=dynamic`, 22,000; **Fastest** `core=dynamic`,
-42,000. `dynamic` is DOSBox-X's dynamic core for the computer it runs on: `dynamic_x86` here; on
-an ARM computer (an Apple Silicon Mac) it is `dynamic_rec`, which did more per cycle in the
-experiment (165 map units a second at 45,000 against 151), so the numbers would want measuring
-there. The BIOS clock and the game's clock kept real time in every run.
-
-*The game window and the picture* (`dosboxx.display`; `launch.picture` decides which picture the
-window has, as for 0.74):
-
-| Game window | Plain | Scanlines, TV | Sharp |
-|---|---|---|---|
-| Single | `output=surface`, `scaler=none` | plain | plain |
-| Double | `output=surface`, `scaler=normal2x` | `output=surface`, `scaler=scan2x`, `tv2x` | `output=openglnb`, `windowresolution=640x480`, `scaler=none` |
-| Triple | `output=openglnb`, `windowresolution=960x720`, `scaler=normal3x` | `output=surface`, `scaler=scan3x`, `tv3x` | `output=openglnb`, `windowresolution=960x720`, `scaler=none` |
-| Quadruple | `output=openglnb`, `windowresolution=1280x960`, `scaler=normal4x` | `output=openglnb`, `windowresolution=1280x960`, `scaler=scan2x`, `tv2x` | `output=openglnb`, `windowresolution=1280x960`, `scaler=none` |
-| Full screen | `fullscreen=true`, `fullresolution=desktop`, `output=opengl`, `scaler=normal3x` | the same with `scan3x`, `tv3x` | the same with `output=openglnb`, `scaler=none` |
-
-- Seen (Xvfb, Mesa's software OpenGL 4.5): every window opens at its size with every picture;
-  Scanlines and TV draw as on 0.74; Sharp is hard-edged.
-- **`normal3x` and `normal4x` on the surface output drew an empty grey window** with this game
-  (`normal2x`, `scan3x` and `tv3x` draw there), so Plain at Triple and Quadruple goes through
-  `openglnb`, which stretches the scaler's picture to 4:3 unsmoothed, as 0.74's surface does
-  with its line table. Where OpenGL fails DOSBox-X falls back to the surface by itself.
-- Quadruple Scanlines and TV are the 2x scaler doubled by `openglnb` (0.74: by `opengl`,
-  smoothed), so the dark lines stay whole lines.
-- Full screen was seen under a window manager (openbox on Xvfb, a 1280x720 screen): the window
-  takes the screen and the picture is 942 pixels wide, as in the 960x720 window: 4:3, black at
-  the sides. Without a window manager (bare Xvfb) SDL2 switches to full screen in name only.
-  Plain is smoothed there (`opengl`), as GOG's own full screen is.
-- Not offered yet: `output=openglpp` (pixel-perfect: whole multiples only, so 4:3 just at
-  1600x1200, 5x6; at 960x720 it draws 960x600), which fits none of the four windows, and
-  `glshader=` (CRT shaders: files that come with DOSBox-X's packages, not with every build). Both
-  want a setting of their own.
-- Full screen is switched while playing with DOSBox-X's host key and F (F12, on Windows F11);
-  the window's status line says so.
-
-*The music device* (`dosboxx.midi_lines`, from `midi_device` and `soundfont`):
-
-| Chosen | Written |
-|---|---|
-| a device number (Windows' MIDI outputs, as `midiout.devices` lists them) | `mididevice=win32`, `midiconfig=N` |
-| an ALSA port (`128:0`) | `mididevice=alsa`, `midiconfig=128:0` |
-| the default, and a soundfont file that is there | `mididevice=synth`, `midiconfig=FILE` |
-| the default, no soundfont | `mididevice=default` |
-
-DOSBox-X has FluidSynth twice. `mididevice=synth` plays into DOSBox-X's own mixer beside the
-Sound Blaster, so the music needs nothing outside DOSBox-X and is in DOSBox-X's own recordings;
-`mididevice=fluidsynth` (with `fluid.soundfont`) plays through FluidSynth's own sound driver
-instead, which found no PulseAudio here and left the game silent (the experiment;
-playtest/logs/2026-11-21-dosbox-x-unchecked.md). The Loader writes `synth`. MT-32 (`mididevice=mt32`, which needs the Roland ROMs) is not
-written for any setting.
-
-*The GUS patches* (`gus_patches`, `launch.GUS_SETTING`): a folder or a TiMidity `.cfg` file, for
-Dark Sun Recompiled only. When it is there, `launch.recompiled_env` starts the program with it as
-`DS_GUS_PATCHES` (darksun-recompiled's `runtime/gus.c`: a stand-in for Gravis's UltraMID behind
-the game's own GUS music driver, playing from those patches); with none the program's own
-`dsun.ini` (`guspatches=`) decides. DOSBox and DOSBox-X are not given it.
-
-**Windows and macOS.** On Windows the game started under DOSBox-X with its music (2026-11-27), and the
-owner has since played both games there: Shattered Lands under the one that comes with the mod
-(2026-11-29: "Dosbox-x works fine with Shattered Lands"), and Wake of the Ravager, where the wheel that
-walked the party (#366) and the combat log left on screen after L (#373) were found, and the L key's fix
-confirmed (2026-11-29). On macOS the code is written and unit-tested, not run. What the code does there, from DOSBox-X's source
-(`src/hardware/memory.cpp`, 2026.10.01):
-
-- *Windows.* DOSBox-X opens the memory file with `CreateFile` (read and write, sharing
-  `FILE_SHARE_READ | FILE_SHARE_WRITE`, not delete), cuts it to nothing, sets its size, marks it
-  sparse, and maps it with `CreateFileMapping` **with no name**: another program can't open the
-  mapping, only the file. Python's `os.open` shares read and write, so the open succeeds. There
-  is no `pread` on Windows, and Windows doesn't promise that `ReadFile`/`WriteFile` agree with a
-  mapped view; it does promise that views of one local file agree, whichever mapping object they
-  come from. So `FileMemory` maps the file itself there (`mmap`). While the Loader holds its
-  mapping the file can't be cut (`ERROR_USER_MAPPED_FILE`): a DOSBox-X started again would get
-  no memory file, so the Loader drops the mapping when the game ends and removes the file before
-  each start (a start is refused, with the reason, if it can't). The game is held still for the
-  item gate with `NtSuspendProcess` on a handle opened by pid. `-version` isn't run there. The
-  configuration is written in the ANSI code page, as for 0.74 (`conf_encoding`): untried.
-- *macOS.* The same code as Linux (`mmap` of the file, `MAP_SHARED`; the Loader reads with
-  `pread`). No `/dev/shm`: the file goes in the temp folder, on disk, where the system writes
-  changed pages back now and then. The process list comes from `ps` (no `/proc`), and a stop
-  signal is taken as done. The Loader has never run on macOS with either engine.
-- `playtest/dosboxx_memtest.py` checks the file's half of this on any system without the game
-  ([the kit's tools](../playtest/TOOLS.md)).
-
-Tests: `tests/test_dosboxx.py` (the engine setting, the version read three ways and refused when
-old, the memory file's name and folder, every line of the configuration for each window, picture,
-speed, music device and soundfont, the start with a stand-in program: the lock file's memory
-line, the file removed at the end, a killed DOSBox-X's lines), `tests/test_filememory.py` (the
-file as guest memory both ways, `pread` and mapped; a cut file and a closed DOSBox-X as
-`ProcessError`; holding the process still by pid; `connect`'s choice among a DOSBox, a DOSBox-X
-and the Loader's own game), `tests/test_viewer_options.py` (the Engine section: chosen, saved,
-an old program refused, the soundfont, Restore defaults).

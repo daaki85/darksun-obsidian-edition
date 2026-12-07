@@ -209,6 +209,21 @@ class AttackTests(unittest.TestCase):
             "    THAC0 16, +1 Blessed, +6 STR, +1 weapon = 8"])
         self.assertEqual(log.last_ac, {STALKER: 4})  # the target's AC, for the viewer
 
+    def test_night_to_hit(self):
+        """At night (the Loader's KIT_OUTDOORS bits, DSCLOG's NIGHT_HIT) a human's shot in the dark is 2 worse and
+        an undead 1 better, named in the breakdown; by day nothing."""
+        from dsloader import daynight
+        log = make_game()
+        m = log.guest.mem
+        m[SHEETS + game.SHEET_RACE] = 1  # (Dag a human)
+        shot = lambda thac0: log.describe(self.attack(18, thac0, 4, 5, 9, after_f1=10, hit_bonus=0, mode=4))[1]
+        self.assertNotIn("dark", shot(10))
+        log.day_night = daynight.DN_NIGHT | daynight.DN_DARK
+        self.assertIn(", -2 in the dark", shot(12))
+        self.assertNotIn("dark", log.describe(self.attack(18, 10, 4, 5, 9, after_f1=10, hit_bonus=0))[1])
+        m[SHEETS + game.SHEET_RACE] = game.UNDEAD
+        self.assertIn(", +1 undead at night", shot(9))
+
     def test_material_penalty_rear_attack_and_miss(self):
         log = make_game()
         # base 16 - 2 (rear) - 6 (STR) = 8; wooden -3 -> 11
@@ -1004,6 +1019,9 @@ class SaveTests(unittest.TestCase):
                          ["Jellybelly turns Mountain Stalker: destroyed, one of the D*'s more of its kind (4 left)"])
         self.assertEqual(turn(0, dicelog.TURN_D, 3, 2, dicelog.TURN_DESTROYED, 0, 0),
                          [f"Jellybelly turns Mountain Stalker: destroyed automatically (D) {about}"])
+        self.assertEqual(turn(5, 13, 3, 0x103, dicelog.TURN_NOT, 0, 0),  # (at night: DSCLOG's NIGHT_HD)
+                         ["Jellybelly turns Mountain Stalker: d20 = 5, needs 13+ (priest level 3 vs 3 HD, 1 more at "
+                          "night, AD&D's table) -> not turned: can't try again on it this fight"])
         struct.pack_into("<h", m, stalker, 13 - 1000)
         self.assertEqual(log.hp_changes(2.5), ["  Mountain Stalker is destroyed by Turn Undead"])
 
@@ -1212,6 +1230,22 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log._damage_source(17), (game.BLADE_SPELL, "Blade Barrier"))  # (34 halved)
         self.assertEqual(log._damage_source(18), (game.BLADE_SPELL, "Blade Barrier"))  # (taken off: the spell cast)
 
+    def test_damage_source_kill(self):
+        """A kill's loss is the HP that was left, less than the roll: put down to the spell being
+        cast, not an earlier round's unmatched roll of the same ("Rampager takes 21 from Ice Storm"
+        after a Fireball's 38 on its 21 HP, 2026-12-07)."""
+        log = make_game()
+        ice, fire = 11, 12  # (two spells: an earlier one's roll of 21 never matched)
+        log._recent_damage.append((ice, 21))
+        log._recent_damage.append((fire, 38))
+        log._spell_cast(fire, 0.0)
+        self.assertEqual(log._damage_source(21, killed=True)[0], fire)
+        self.assertEqual(log._source_rolled, 38)
+        self.assertEqual(list(log._recent_damage), [(ice, 21)])
+        log._recent_damage.append((fire, 30))
+        self.assertEqual(log._damage_source(15)[0], fire)  # (a save's half, as before)
+        self.assertEqual(log._damage_source(21)[0], ice)  # (not killed: only a match; the other's)
+
     def test_abilities(self):
         """An ability score's change is told once it holds at two looks (Remove Curse's STR back)."""
         log = make_game()
@@ -1266,20 +1300,29 @@ class SaveTests(unittest.TestCase):
         self.assertTrue(any(dicelog.RANGE_SITE.startswith(f) for f in dicelog.FILTERS))
 
     def test_psionic_defence(self):
-        """Two rolls of 1 to the defence (here 6), both over the attacker's d20 (4) to resist."""
+        """Two rolls of 1 to the defence (here 6), both over the attacker's d20 (4) to resist; a party member's
+        defence mode, as PSI_DEFEND left it at [BP-2] (the mode, the payer above) and [BP-4] (its PSP), named,
+        in either game's code."""
         log = self.power_check_game()
-        frame = locals_at(0x10)
-        first = entry(raw_for(5, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
-                      parent_code=dicelog.DEFENCE_FIRST_RETURN, parent_locals=frame)
-        self.assertEqual(log.describe(first), [])
-        second = entry(raw_for(6, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
-                       parent_code=dicelog.DEFENCE_SECOND_RETURN, parent_locals=frame)
-        self.assertEqual(log.describe(second), ["  Dag's psionic defence: d6 = 5 and 6, both need over 4 "
-                                                "(the attacker's power check d20) -> resisted"])
-        fail = entry(raw_for(2, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
-                     parent_code=dicelog.DEFENCE_FIRST_RETURN, parent_locals=frame)
-        self.assertEqual(log.describe(fail), ["  Dag's psionic defence: d6 = 2, needs over 4 "
-                                              "(the attacker's power check d20) -> not resisted"])
+        log.game.spell_name = lambda spell: {game.PSIONIC_FIRST + 28: "Mental Barrier",
+                                             game.PSIONIC_FIRST + 27: "Intellect Fortress"}.get(spell, "?")
+        log.game.combatant_name = lambda c: ["Dag", "Kael"][c] if c < 2 else "?"
+        for first_code, second_code in zip(dicelog.DEFENCE_FIRST_RETURN, dicelog.DEFENCE_SECOND_RETURN):
+            for frame, mode in ((locals_at(0x28, m2=-1), " (WIS - 7)"),
+                                (locals_at(0x28, m2=28, m4=3), " (Mental Barrier, 3 PSP)"),
+                                (locals_at(0x28, m2=27 | 1 << 8, m4=4), " (Intellect Fortress from Kael, 4 PSP)")):
+                with self.subTest(code=first_code.hex(), mode=mode):
+                    first = entry(raw_for(5, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
+                                  parent_code=first_code, parent_locals=frame)
+                    self.assertEqual(log.describe(first), [])
+                    second = entry(raw_for(6, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
+                                   parent_code=second_code, parent_locals=frame)
+                    self.assertEqual(log.describe(second), [f"  Dag's psionic defence{mode}: d6 = 5 and 6, both need "
+                                                            "over 4 (the attacker's power check d20) -> resisted"])
+                    fail = entry(raw_for(2, 6), dicelog.RANGE_SITE, words(0, 0, 1, 6, 4), words(0, 0, 0),
+                                 parent_code=first_code, parent_locals=frame)
+                    self.assertEqual(log.describe(fail), [f"  Dag's psionic defence{mode}: d6 = 2, needs over 4 "
+                                                          "(the attacker's power check d20) -> not resisted"])
 
     def test_static_contest(self):
         """With the Stalker's Synaptic Static about: Dag's d20 over [BP-8] disrupts the power; else the
@@ -2240,6 +2283,18 @@ class NewLinesTests(unittest.TestCase):
         self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 9, works on a 1 "
                                            "-> no effect"])
 
+    def test_special_effect_tari_waits_for_its_d2(self):
+        # (a Tari's 1 on the d10 in the patched game: TARI_BITE's d2 decides, its own line after; issue #558)
+        log = make_game()
+        struct.pack_into("<H", log.guest.mem, CREATURES + 0 * game.CREATURE_SIZE + dicelog.CREATURE_KIND, dicelog.TARI_KIND)
+        tail = dicelog.SPECIAL_EFFECT_RETURNS[1] + bytes(4)
+        e = entry(raw_for(1, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0), parent_code=tail)
+        self.assertEqual(log.describe(e), ["    Dag's special effect on Mountain Stalker: d10 = 1, works on a 1 "
+                                           "-> a d2 next decides (TARI_BITE: the manual's 1 in 20)"])
+        e = entry(raw_for(1, 10), dicelog.DICE_SITE, words(0, 0, 1, 10), words(0, 0, 0x29, 0),
+                  parent_code=dicelog.SPECIAL_EFFECT_RETURN)  # (the game's own: no d2)
+        self.assertEqual(log.describe(e)[0][-8:], "it works")
+
     def test_special_effect_return_is_the_patch(self):
         # (the patched form follows gamepatch's own tari_bite patch)
         patch = next(p for p in gamepatch.PATCHES if p.name == "tari_bite")
@@ -2261,6 +2316,42 @@ class NewLinesTests(unittest.TestCase):
         struct.pack_into("<I", m, SHEETS, 125)  # Dag's XP
         self.assertEqual(tracker.check(2.2), [])  # waits for the others' XP
         self.assertEqual(tracker.check(3.0), ["XP: Dag +125 (for Mountain Stalker 500)"])
+
+    def test_a_reused_slot_in_a_new_area_has_its_own_name(self):
+        """A combatant slot the last area's monster had, taken in the next area by someone else (the same
+        creature record): its kill there is said by its own name, not the old monster's (issue #565)."""
+        from unittest import mock
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, 20)
+        self.assertEqual(tracker.check(1.0), [])
+        region = log.game.region()
+        with mock.patch.object(log.game, "region", return_value=(region or 0) + 1), \
+                mock.patch.object(log.game, "creature_name",
+                                  side_effect=lambda i: "Defiler" if i == STALKER else "?"):
+            self.assertEqual(tracker.check(2.0), [])  # (a new area: its people, no deaths)
+            struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, -3)
+            self.assertEqual(tracker.check(3.0), ["Defiler is killed"])
+
+    def test_kill_waits_for_the_hp_line_and_survives_an_area_change(self):
+        """A fall the dice log hasn't yet said in an HP line waits for it (up to tracker.KILL_WAIT), and a
+        new area meanwhile still says the kill, once (issue #558), with its XP value as it fell, not that
+        of the next area's monster on its sheet (issue #562)."""
+        from unittest import mock
+        log = make_game()
+        tracker, m = log.tracker, log.guest.mem
+        struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, 20)
+        self.assertEqual(tracker.check(1.0), [])
+        tracker.said_hp = lambda index: log._hp.get(index)  # (as DiceLog makes it; make_game's has none)
+        log._hp[STALKER] = 20  # (the log's last word on its HP: alive)
+        struct.pack_into("<h", m, CREATURES + STALKER * game.CREATURE_SIZE, -3)
+        self.assertEqual(tracker.check(2.0), [])  # (waits)
+        region = log.game.region()
+        struct.pack_into("<I", m, SHEETS + STALKER * game.SHEET_SIZE + game.SHEET_XP_VALUE, 9000)  # (reused)
+        with mock.patch.object(log.game, "region", return_value=(region or 0) + 1):
+            self.assertEqual(tracker.check(2.1), ["Mountain Stalker is killed"])
+            self.assertEqual(tracker.check(4.0), [])
+        self.assertEqual([(k.name, k.xp) for k in tracker.kills], [("Mountain Stalker", 500)])
 
     def test_gear_due(self):
         """DSCLOG's GEAR_DUE (a new member's DONE): the gear pass at once, the members whose items it
@@ -2956,6 +3047,22 @@ class RoundAndTurnTests(unittest.TestCase):
         struct.pack_into("<h", m, DS * 16 + game.WHOSE_TURN, 0)
         self.assertEqual(self.log.turn_lines(), [])
 
+    def test_hiding_ends_with_the_fight(self):
+        """A thief still hidden when the fight ends (no turn after hers) comes out of hiding: no
+        longer drawn see-through after the fight (Daaki, 2026-12-06); while the fight is on, kept."""
+        from dsloader import stealth
+        m = self.log.guest.mem
+        word = HDR + stealth.TSR_STEALTH
+        self.round(600)
+        struct.pack_into("<h", m, DS * 16 + game.WHOSE_TURN, 1)
+        self.log.turn_lines()
+        struct.pack_into("<H", m, word, 1 << 1)  # (she hid on her turn)
+        self.assertEqual(self.log.turn_lines(), [])
+        self.assertEqual(struct.unpack_from("<H", m, word)[0], 2)  # (the fight on: still hidden)
+        fight_on(self.log, False)  # (the last foe down in her turn: the turn word stays hers)
+        self.assertEqual(self.log.turn_lines(), [])
+        self.assertEqual(struct.unpack_from("<H", m, word)[0], 0)
+
     def test_last_turn_then_first_turn(self):
         """Last in one round and first in the next: a new turn (a thief hides again); someone
         else first: the last round's last turn isn't taken for a new one meanwhile; one first
@@ -3374,9 +3481,11 @@ class LoadSeenTests(unittest.TestCase):
             log._forget_undone_picks()
             log._party_check(now=100.0)
             self.assertFalse(log._party_check(now=200.0))  # (settled)
+            log.game._light_region = (False, 41)
             clock[0] = 3000  # (an earlier save of the same party)
             log._forget_undone_picks()  # (as in a pass: it reads the clock first)
             self.assertTrue(log._party_check(now=300.0))
+            self.assertIsNone(log.game._light_region)
 
     def test_default_party_again_in_a_new_game(self):
         """The game's own party's changes, once a session, are made again once the clock goes back
@@ -3588,6 +3697,16 @@ class Audit2Tests(unittest.TestCase):
         log._remember_pick("Dag|41|8|Guard")
         log.save_learned(lambda names: None, saved.append, lambda: self.fail("read again"))
         self.assertEqual(saved[-1], ["Dag|41|7|Trader@500", "Dag|41|8|Guard@1000", "Dag|41|9|Slave@1000"])
+
+    def test_combat_log_shown_at_first(self):
+        """The combat log's panel is shown with no choice saved (Daaki, 2026-12-06); L's choice stays."""
+        log = make_game()
+        log.use_settings({})
+        self.assertTrue(log._panel.open)
+        log.use_settings({"combat_log_open": False})
+        self.assertFalse(log._panel.open)
+        log.use_settings({"combat_log_open": True})
+        self.assertTrue(log._panel.open)
 
     def test_use_settings_from_an_unread_file(self):
         log = make_game()

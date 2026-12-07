@@ -3,7 +3,9 @@
 Part of the playtest guide's [research recipes](RESEARCH.md) (read the startup procedure of
 [PLAYTESTING.md](PLAYTESTING.md#startup-procedure) before any in-game test). Tools: [TOOLS.md](TOOLS.md).
 The game's sounds, the see-through figures, the picture store, frame rate and cycles, the picture and the
-music device, and the figure prototypes in the game.
+music device, the figure prototypes in the game, and [research with pictures, not for the
+docs](#research-with-pictures-not-for-the-docs) (outfit and portrait checks, dust, the map at night and the
+lights, an icon's shimmer, the Loader's window in the container, video for a trailer).
 
 ## Sounds
 
@@ -12,7 +14,9 @@ music device, and the figure prototypes in the game.
   44100 Hz, about 176 KB a second, real time. Note the file's size before and after an action, then
   `python3.13 soundmatch.py $PT_AUDIO A B clip.wav...` gives the loudest sample and how well each
   clip matches (r about 1.0 for the one played; 0.04 for another). `playsound.py N` has DSCLOG play
-  sound N (its SOUND_REQ). The game plays nothing much on its own while the party stands about: a
+  sound N (its SOUND_REQ). In the sequel, `PT_AUDIO=FILE` before `ravstart.sh` or `ravload.sh` records it the same way and `ravsound.py N` has
+  DSCLOG2 play it (2026-12-06). The sequel's fight sounds mask the breath of a hide in the middle of a fight
+  (r 0.11 over the whole fight); a hide heard alone matched r 0.996. The game plays nothing much on its own while the party stands about: a
   recording of minutes was silence but for a second at the start. The game's own 53 and 96 recorded
   at peaks near 2,800.
 - **Comparing loudness** (logs/2026-11-09-sounds-louder.md): `playsound.py N` for each sound with 3 s
@@ -272,3 +276,116 @@ there). They ran in DOSBox 0.74-3 on Xvfb :77, with no game.
 - A click on a wall shows the no-walk pointer and moves nobody: click the floor.
 - Grabbing a walk: `import -window $W` every quarter second from half a second after the click;
   the party crosses the hall in about two seconds, so most grabs are of it standing.
+
+## Research with pictures, not for the docs
+
+Recipes that use pictures to look into the game rather than to make a docs picture (those are in
+[the guide's pictures for the docs](PLAYTESTING.md#pictures-for-the-docs)).
+
+### Outfit and portrait checks
+
+- For an outfit review with the loader detached, stage the walking and fighting chunks in the disposable
+  pictures file before DOSBox starts. Record the object, figure, class combination, and worn items for each
+  party member. A fixed-state capture can verify how the sprite and its palette cycle look in the map view.
+  Exercise inventory changes separately with the loader attached. [Dwarf and human play
+  log](logs/2026-11-23-dwarf-human-outfits.md)
+- For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourth party member in
+  inventory. Its saved elf figure is 5 and its class bytes are 11, 6, 17 (Preserver, earth Druid, Thief).
+  The female elf with all three is a ready-made character outside the creation roster. [Cilla’s portrait and
+  sprite check](logs/2026-11-30-cilla-outfit.md)
+- **Outfits beside the stock people on a real floor**: cut a clean floor patch from a `shot.sh` capture (its
+  palette is the game's), tile it, and paint the built pictures (`sprites.Pictures.build`) and the stock ones
+  (SEGOBJEX `BMP` frames 0 front, 1 back, 2 side) on it, feet on one line: the scripts are in project files
+  `class-figures/stock-comparison/tools/`.
+
+### Dust
+
+- **Dust that looks wrong** (logs/2026-12-07-dust-fast-walk.md): `dustpuffs.py` prints the live puffs' ages each quarter
+  second while the party walks; all 24 live and none past half of DUST_LIFE (18) was the ring cut short on a fast game
+  (solid pale dashes, Recompiled). On Recompiled point `rav.pid` at the program for `ravdice.py` (the Loader makes the
+  dust's table: no dice log, no dust), and walk on dirt (Tyr's yards, the house east of `ravager-after-ambush`'s start).
+
+### The map at night and the lights
+
+- **The map at night** (logs/2026-11-30-night-tint.md): `nightprobe.py HOUR` writes the night pass's table for that hour
+  and redraws the view, whatever the area (the Loader puts its own back when the hour, the palette or the area
+  changes); `nightprobe.py off` turns it off. Compare a `shot.sh` capture with it off and on. It finds either
+  game's helper: in Wake of the Ravager (`ravload.sh NAME`, its pid in `rav.pid`) it keeps the sequel's
+  cycled 0-31 and redraws by DSCLOG2's +1922. With the Loader's dice log running (`loadsave.sh`), it writes the clock's hour back at its next pass: capture
+  within half a second of `nightprobe.py`, or stop the dice log first. With no palette read by the helper yet (its DAC copy all zero, the dice log never run)
+  it asks SL's DSCLOG for one (+224) and waits up to 5 s, else leaves the pass off and says so: a table made
+  from an empty palette turns the map one colour (Codex, 2026-12-04). If the tools say
+  "no BIOS signature found", the BIOS date at FFFF5h has been written over: `live.py` falls back on `hostbase.py`.
+- For day-and-night captures with `nightprobe.py`, attach the dice log to the current DOSBox PID before
+  using the midnight table. A missing palette gave a nearly solid red map in the slave pens. [Carried lights
+  play log](logs/2026-12-02-carried-lights.md)
+- For the inventory light square, load the after-arena or after-ambush save and open Inventory with I.
+  Compare the 18×18 area at game (57, 141) against the waist above it. The [inventory light-slot
+  log](logs/2026-12-02-light-slot.md) has the native captures and identifies the occupied and free form IDs
+  in both games.
+- For a placed NPC light, read the live entity number from map-thing word +01h and the object from +1Ah in
+  SL or +1Bh in Ravager. Compare the actor’s starting square as well. Shattered Lands can reorder the
+  original region entries when it snaps actors to their squares. [Wyrm Belly worker
+  check](logs/2026-12-03-forty-npc-lights.md) A camera move or loaded save can give the same actor a
+  different map-thing number. After setting a fixture clock, wait for the native palette and profile bytes
+  before comparing screenshots. [Guard and templar play check](logs/2026-12-03-npc-lights.md)
+- For the original SL Lesser Fire Elementals, launch a disposable game with `-k911 -r27 -x14 -y9 -s`, select
+  Start and dismiss the region splash. The Fire Fields place the party by four visible native light centres.
+  Compare one source after the VGA redraw has finished and the DOSBox window has returned to its normal
+  size. [Fire Fields trace](logs/2026-12-03-light-review-5.md)
+
+### An icon's shimmer
+
+- **An icon's shimmer** (logs/2026-11-18-item-glows.md): the game cycles four runs of the palette
+  in the inventory too (1-5 green, 6-10 violet, 11-15 the water's, 240-248 fire). Move the pointer
+  off (`click.py 280 190 none`), take four `shot.sh` captures 0.4 s apart, crop the cell
+  (`convert -crop 22x22+X+Y +repage -scale 800%`) and `+append` them; count the pixels of the
+  glow's hue that change. In `fountain-user`, items written with `setitem.py` before the ambush's
+  speech is clicked are in hand for the fight: Jenna (member 1; her slot-10 weapon at the
+  inventory's 173,92, her chest at 173,70), Seneca (member 3: the 4th portrait, 22,160).
+  Twelve icons side by side (logs/2026-11-29-named-icons-review.md): Jenna's backpack items are 118, 26,
+  105, 107, 106, 121, 122, 120, 117, 116, 22, 23 (cells column by column from 195,26); write them with `setitem.py`
+  ITEM rec=HEX (records from `worldgear`), then a plain `xdotool key i` (`key --window` never reaches the game) and
+  her portrait (20,62). With twelve writes the ambush starts first (about 15 s after loading): I still opens
+  the inventory in the fight and the portraits still switch, so the look works either way.
+- **A shimmer across many items at once** (logs/2026-11-29-magic-glows.md): a burst of grabs (`ravburst.sh`, or
+  any numbered `$WORK/burst/NAME-N.png`) read with `cellshimmer.py NAME`: each 40-pixel cell that changes, with
+  the changing pixels' mean colour (blue, violet, green or fire tells the run). The inventory draws a picture once:
+  after a change to OBJEX, start the game again before judging it.
+- **SL heirlooms in the sequel for a look**: `heirsave.py IN.SAV OUT.SAV OBJ...` gives the save's party items
+  in turn (any object of the Loader's SL copy, its own items too), then the Loader's transfer
+  ([RESEARCH-RAVAGER-RECORDS.md](RESEARCH-RAVAGER-RECORDS.md)); a copy of `$WORK/rav` needs `CHARSAVE.GFF`
+  (from `saves/ravager-after-ambush`).
+  A Loader item with no record of its own (the bracers' tiers, the named weapons) goes in as `rec=HEX`
+  (`worldgear.bracers(5).hex()`). **Look at their shimmer in a started game**: the roster's inventory from the
+  title menu doesn't cycle the palette (logs/2026-11-29-named-icons-review.md); START GAME, "Lead on!", and I in
+  the Draxans' ambush does.
+
+### The Loader's window in the container
+
+- **The window's Play Shattered Lands (once Start the game) in the container** (logs/2026-11-19-final-audit-fixes.md): it runs `prepare_patched_game`
+  (the copies rewritten, a check of `write_atomic`), then stops at GOG's `DOSBox.exe`, a Windows
+  program ("[Errno 13] Permission denied", a message box: OK at 1000,470). A game it was attached
+  to that is killed is seen within a few seconds (`Disconnected (process N has ended). Waiting for
+  the game...`; logs/2026-11-19-older-loader-bugs.md).
+- **The window across a kit reload** (logs/2026-11-19-final-audit-fixes.md): `loadsave.sh` is a new DOSBox (start.sh's
+  `pkill -9 -x dosbox`; the game has no load without a restart here), so the window shows
+  `Disconnected (process N has ended)` for a few seconds, then attaches to the new one by itself,
+  through the title and the load: no Reconnect needed (still kill start.sh's text dice log by pid,
+  or two Loaders follow the game when the window's folder isn't the kit's).
+- **The party view's thief skills**: the Characters tab, the mouse wheel over the cards (25 clicks
+  of button 5) to reach the fourth; a thief's card ends `Thief skills now: pick pockets 72%, ...`.
+
+### Video for a trailer
+
+- **Video for a trailer** (logs/2026-11-29-youtube-trailer.md, tools in [trailer/](trailer/README.md)):
+  `trailer/rec.sh OUT.mkv SECONDS` records the 320x240 window losslessly in the background while the kit's
+  scripts play (`topartyfight.sh` + `KEEP_HP=1 fightout.sh` gives the menu, the decree, the show fight and the
+  arena fight in one take). Leave the camera alone in a fight (a `scroll.py` drag left most of the ambush on an
+  empty corner). **The original game for a before-and-after** runs from a copy of the game folder with GOG's
+  configuration (autoexec cut, `scaler=none`, the kit's cycles) and its own autoexec: 320x240 too, so the kit's
+  clicks and `state.py` work on it; with no click it plays its whole intro. **The Loader's window** needs
+  `python3.12` (apt `python3-tk`) on a display of its own (`:56`), and its Dice log tab fills only once
+  start.sh's dice log is stopped and Reconnect pressed. **Shattered Lands' music** is General MIDI, silent here:
+  its GSEQ chunks (RESOURCE.GFF 1-23, CINE.GFF 26-29) through `trailer/xmi2mid.py` and fluidsynth. The sequel's is
+  Ogg files in its `MUSIC` folder.

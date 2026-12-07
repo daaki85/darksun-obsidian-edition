@@ -18,7 +18,7 @@ DOSBox-X is the default engine whenever the Loader finds one (it comes with the 
 on Linux and macOS it is the player's own; `dosboxx.py`), and GOG's DOSBox 0.74 is used when none is
 found or when it is chosen. Under DOSBox-X the Loader writes it a configuration of its own and reads
 and writes the game's memory through DOSBox-X's memory file, not its process; DSCLOG and the patched
-game are the same under both ([the engine](DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x)).
+game are the same under both ([the engine](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x)).
 Where these pages say "DOSBox" alone they mean 0.74, the engine the mod was built and measured on.
 DOSBox-X has been played with both games on Linux and on Windows (the owner's plays: Shattered Lands
 under the one that comes with the mod, 2026-11-29, works; the sequel's wheel and combat log fixes of that
@@ -147,6 +147,7 @@ them (`launch --ravager`).
 | `../.github/workflows/` | `tests.yml` (the tests on Windows at every push and pull request, and again on Linux with both games' files: [Tests](#tests)), `release.yml` ([Making a release](#making-a-release)), `pages.yml` (the online manual: [Build](#build)) and `test-package.yml` (a pull request's test download: the release's zip with DOSBox-X, as a run artifact); `../.github/scripts/add_dosbox_x.py` is the step both put DOSBox-X in with |
 | `../playtest/` | the in-game test kit: tools that drive the game in DOSBox, saves, logs and [its guide](../playtest/PLAYTESTING.md); outside this folder, so never in the zip |
 | `../reports/` | research and reviews, each with a status line; `reports/archive/` for the finished ones |
+| `../prototypes/` | the scripts that designed and checked the class outfits and the races' bodies before the Loader drew them ([its README](../prototypes/README.md)); outside this folder, so never in the zip |
 
 ## Build
 
@@ -327,7 +328,7 @@ archive` (so only what is committed goes in), and publishes the zip and `../patc
 `release-notes/v<version>.md` as its notes (`tests/test_release.py` checks it does). It adds
 DOSBox-X's own 64-bit Windows program to the zip's `dosbox-x` folder, with its licence and a
 `SOURCE.txt`, and puts DOSBox-X's source archive beside the zip
-([DOSBox-X in the release](DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x)).
+([DOSBox-X in the release](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x)).
 
 The release zip is the `obsidian-edition` folder as `git archive` makes it, less what
 `obsidian-edition/.gitattributes` marks `export-ignore`: the developer pages (`DEVELOPMENT*.md`),
@@ -363,6 +364,8 @@ Before it:
    every picture the outfits' colour rounds, the new small figures, the four rows of weapon specs and the
    squares hidden until R (#369) had dated was retaken, the squares hidden in each fight picture but
    `squares-in-reach.png`; `show-usable.png` was kept (none of the party is in it).
+   For the next release (the docs review of 2026-12-06): `docs/bonescale.png` (the inventory without the
+   lantern square below the waist, `lightslot.POSITION`); `docs/options.png` was retaken the same evening.
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`. Done for 2.20.0 (2026-11-29): 109 KB to 73 KB, the longest entries cut to a few lines.
@@ -415,8 +418,8 @@ are in [Command-line mapping tools](DEVELOPMENT-INTERNALS.md#command-line-mappin
 ## Module map
 
 Every module of `dsloader/` opens with a docstring saying what it does; this is its first line,
-and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS are the
-`DEVELOPMENT-*.md` pages.
+and the section that explains it. INTERNALS, RULES, CHARACTERS, KITS, CONTENT, GRAPHICS and SCREENS are
+the `DEVELOPMENT-*.md` pages.
 
 **Core: starting the game, DSCLOG's side, memory**
 
@@ -425,6 +428,8 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `__init__.py` | the package, its `__version__` | [Making a release](#making-a-release) |
 | `__main__.py` | the command line, `python -m dsloader <command>` | [From a command prompt](#from-a-command-prompt) |
 | `launch.py` | starts the GOG release in DOSBox with the dice log: the config, the copies, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
+| `widesheet.py` | Dark Sun Recompiled's selected-party sheet text and the wide item parchment's rows (`DSI4`: each item with a blurb, a weapon's kind, hands and trait), a private folder for each start | [README: Dark Sun Recompiled](README.md#dark-sun-recompiled) |
+| `creationinfo.py` | Dark Sun Recompiled's wide creation screen's information panel, read from PLAYER-GUIDE.md and KITS.md | [README: Dark Sun Recompiled](README.md#dark-sun-recompiled) |
 | `prepcache.py` | the start's slow copies kept from one start to the next while nothing they are made from changes (both games) | [Glossary: the Loader's copy](#glossary) |
 | `midiout.py` | the music device: where DOSBox sends the game's General MIDI music (the picture's lines are `launch.display_lines`) | [SCREENS: picture and music](DEVELOPMENT-SCREENS.md#picture-and-music) |
 | `gamepatch.py` | the patched game, DSUNLOG.EXE: `PATCHES` | [INTERNALS: the dice log](DEVELOPMENT-INTERNALS.md#how-the-dice-log-works) |
@@ -435,11 +440,11 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `questdraft.py` | a draft of the quest table, read from the game's scripts: for developers (`python -m dsloader.questdraft`; not in the release zip) | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
 | `guestmem.py` | finds DOSBox's guest memory in its process | [INTERNALS: reading and writing memory](DEVELOPMENT-INTERNALS.md#reading-and-writing-memory) |
 | `process.py` | reads, writes and pauses another process's memory (Windows, Linux); `FileMemory`, the same through DOSBox-X's memory file | [INTERNALS: reading and writing memory](DEVELOPMENT-INTERNALS.md#reading-and-writing-memory) |
-| `dosboxx.py` | DOSBox-X as the game's engine: its configuration, its memory file, its version | [SCREENS: the engine](DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x) |
+| `dosboxx.py` | DOSBox-X as the game's engine: its configuration, its memory file, its version | [INTERNALS: the engine](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x) |
 | `itemgate.py` | the Loader's item-list writes, only while the game leaves the lists be | [INTERNALS: the item gate](DEVELOPMENT-INTERNALS.md#the-item-gate) |
 | `itemwatch.py` | the party's items watched, a report when one goes missing | [INTERNALS: the item watch](DEVELOPMENT-INTERNALS.md#the-item-watch) |
 | `heapcheck.py` | the game's far heap and DOS memory, for crash reports and the low-memory warning | [INTERNALS: low memory in play](DEVELOPMENT-INTERNALS.md#low-memory-in-play) |
-| `freeze.py` | the freeze report, from DSCLOG's notes of the timer | [INTERNALS: the freeze report](DEVELOPMENT-INTERNALS.md#the-freeze-report) |
+| `freeze.py` | the freeze report, from DSCLOG's notes of the timer (Dark Sun Recompiled: its status record, and `Watch`'s report by itself when it stops) | [INTERNALS: the freeze report](DEVELOPMENT-INTERNALS.md#the-freeze-report) |
 | `unblock.py` | takes Windows' "downloaded from the internet" mark off the Loader's files | [README](README.md#one-time-setup) |
 | `namedsaves.py` | the game's saves kept a second time under their names in the game | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
 
@@ -473,19 +478,20 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `greyhair.py` | grey hair on the map figures as they age | [RULES: grey hair](DEVELOPMENT-RULES.md#grey-hair-on-the-map) |
 | `cahulaks.py` | the cahulaks' tangle, and who is too big for it | [RULES: cahulaks](DEVELOPMENT-RULES.md#cahulaks) |
 | `intlearn.py` | a preserver's INT and the spells it learns | [RULES: preservers' INT](DEVELOPMENT-RULES.md#preservers-int) |
-| `specialize.py` | weapon specialization: the kinds and the item types in each | [RULES: weapon specialization](DEVELOPMENT-RULES.md#weapon-specialization) |
-| `weaponchoice.py` | new characters' weapon kinds and starting weapon | [RULES: weapon specialization](DEVELOPMENT-RULES.md#weapon-specialization) |
-| `weaponpages.py` | the weapon window and the creation panel's lettering | [RULES: weapon specialization](DEVELOPMENT-RULES.md#weapon-specialization) |
-| `startgear.py` | new characters' starting gear filled out | [RULES: fuller starting gear](DEVELOPMENT-RULES.md#fuller-starting-gear) |
-| `defaultparty.py` | the games' own parties made ready for the rules (Shattered Lands' four, and the sequel's: `RAV_PARTY`) | [RULES: the game's own party](DEVELOPMENT-RULES.md#the-games-own-party) |
-| `rollstore.py` | STORE and RECALL on the creation screen | [RULES: STORE and RECALL](DEVELOPMENT-RULES.md#store-and-recall-on-the-creation-screen) |
-| `prices.py` | the leader's CHA and shop prices | [RULES: CHA at shops](DEVELOPMENT-RULES.md#the-leaders-cha-at-shops) |
-| `buyback.py` | magical items sold kept, to buy back | [RULES: buying back](DEVELOPMENT-RULES.md#buying-back-magical-items) |
-| `stealth.py` | hiding in shadows and moving silently in a fight | [RULES: hiding to backstab](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab) |
-| `locks.py` | a failed lock out of reach until the thief's next level | [RULES: another try a level later](DEVELOPMENT-RULES.md#a-lock-or-a-pocket-failed-another-try-a-level-later) |
-| `pickpocket.py` | picking pockets, and giving and moving the party's items | [RULES: picking pockets](DEVELOPMENT-RULES.md#picking-pockets) |
-| `tools.py` | the thieving tools older Loaders gave, taken back | [RULES: picking pockets](DEVELOPMENT-RULES.md#picking-pockets) |
-| `sounds.py` | the mod's sounds for hiding and picking pockets | [RULES: sounds](DEVELOPMENT-RULES.md#sounds-for-hiding-and-picking-pockets) |
+| `specialize.py` | weapon specialization: the kinds and the item types in each | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
+| `weaponchoice.py` | new characters' weapon kinds and starting weapon | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
+| `weaponpages.py` | the weapon window and the creation panel's lettering | [CHARACTERS: weapon specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization) |
+| `startgear.py` | new characters' starting gear filled out | [CHARACTERS: fuller starting gear](DEVELOPMENT-CHARACTERS.md#fuller-starting-gear) |
+| `defaultparty.py` | the games' own parties made ready for the rules (Shattered Lands' four, and the sequel's: `RAV_PARTY`) | [CHARACTERS: the game's own party](DEVELOPMENT-CHARACTERS.md#the-games-own-party) |
+| `rollstore.py` | STORE and RECALL on the creation screen | [CHARACTERS: STORE and RECALL](DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen) |
+| `prices.py` | the leader's CHA and shop prices | [CHARACTERS: CHA at shops](DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops) |
+| `buyback.py` | magical items sold kept, to buy back | [CHARACTERS: buying back](DEVELOPMENT-CHARACTERS.md#buying-back-magical-items) |
+| `stealth.py` | hiding in shadows and moving silently in a fight, by night and day | [CHARACTERS: hiding to backstab](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab) |
+| `haysneak.py` | sneaking past Merzol to his hay | [CHARACTERS: hiding to backstab](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab) |
+| `locks.py` | a failed lock out of reach until the thief's next level | [CHARACTERS: another try a level later](DEVELOPMENT-CHARACTERS.md#a-lock-or-a-pocket-failed-another-try-a-level-later) |
+| `pickpocket.py` | picking pockets, and giving and moving the party's items | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
+| `tools.py` | the thieving tools older Loaders gave, taken back | [CHARACTERS: picking pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets) |
+| `sounds.py` | the mod's sounds for hiding and picking pockets | [CHARACTERS: sounds](DEVELOPMENT-CHARACTERS.md#sounds-for-hiding-and-picking-pockets) |
 | `savemend.py` | the party's saving throws worked out again when a game is loaded (both games) | [RULES: AD&D's class tables](DEVELOPMENT-RULES.md#adds-class-tables) |
 
 **Kits**
@@ -502,11 +508,18 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 
 | Module | What it does | Section |
 |---|---|---|
+| `daynight.py` | the day and the night's rules: undead at night, shots in the dark, fire priests in the sun | [CHARACTERS: day and night rules](DEVELOPMENT-CHARACTERS.md#day-and-night-rules) |
+| `nighttint.py` | day and night on the map: the map's colours for the hour (DSCLOG's `NIGHT_PASS`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `lightslot.py` | the inventory's light square and the worn places that light a carrier | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `torchfuel.py` | a torch's minutes left, kept in the item's charges byte | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `lightart.py` | the carried lights' pictures (both games use Shattered Lands' drawings) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `worldlights.py` | the light of things on the map, by the picture the game is drawing | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `npclights.py` | the people who carry a light, by the region's placement number and stock object | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `dataitems.py` | the new items written into the game's objects (SEGOBJEX) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `npcitems.py` | the Loader's items on people in the slave pens | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `arms.py` | two plain weapons made magic | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
-| `ring.py` | the Ring +1 on the arena's prisoner | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
+| `ring.py` | the Ring +1 on the arena's prisoner; the item-list helpers the other modules use (`Items`, `unlink`, `free`, a list emptied given back: `release_list`, `mend_empty_lists`) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items); [INTERNALS: the save and records](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) |
 | `names.py` | names for the Loader's items past the game's 322 | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `alagorn.py` | Alagorn tells of the Loader's magic items | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `elvenleader.py` | the Elven Leader's gift, the Cloak of Elvenkind | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
@@ -539,23 +552,23 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | Module | What it does | Section |
 |---|---|---|
 | `icons.py` | inventory and spell icons of the Loader's own; writes its RESOURCE.GFF copy | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
-| `namedicons.py` | inventory pictures drawn pixel by pixel in the source | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
+| `namedicons.py` | inventory pictures drawn pixel by pixel in the source | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 | `wotrart.py` | Wake of the Ravager's spell icons, from the player's copy | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `sequelicons.py` | Wake of the Ravager's weapon and great axe icons, from the player's copy | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `whirlart.py` | Whirlwind's picture on the ground | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
-| `sprites.py` | the party's map figures with what each wears | [CONTENT: what the party wears](DEVELOPMENT-CONTENT.md#what-the-party-wears) |
-| `spriteparts.py` | where each part of a figure is, frame by frame | [CONTENT: what the party wears](DEVELOPMENT-CONTENT.md#what-the-party-wears) |
-| `spritegear.py` | worn gear drawn on the figures | [CONTENT: what the party wears](DEVELOPMENT-CONTENT.md#what-the-party-wears) |
-| `spritegrips.py`, `spritegiantgrips.py`, `spritehips.py`, `spritehipcover.py`, `spritebelts.py`, `spritebracers.py`, `spritegreaves.py`, `spritemissiles.py` | where the gear sits on each figure, frame by frame: the hands (the half-giants' apart), the hips and what covers a weapon there, belts, wristbands, leg armour, missile gear | [CONTENT: what the party wears](DEVELOPMENT-CONTENT.md#what-the-party-wears) |
-| `classoutfits.py` | the class outfits' layers on the human, dwarf, elf and half-elf map poses | [CONTENT: what the party wears](DEVELOPMENT-CONTENT.md#what-the-party-wears) |
-| `humanarmordye.py`, `dwarfarmordye.py`, `elfarmordye.py`, `humanpriestplate.py`, `elfclericplate.py`, `halfelfgarments.py` | the outfits' details kept under dyed armour, two plate panels, and the garment under each half-elf multiclass drawing (the `*_outfit_layers.zip` files beside them are the layers) | [CONTENT: what the party wears](DEVELOPMENT-CONTENT.md#what-the-party-wears) |
-| `creationfigure.py` | the creation screen's figure in the outfit of the class chosen | [CONTENT: what the party wears](DEVELOPMENT-CONTENT.md#what-the-party-wears) |
-| `inventoryart.py` | every race's inventory painting dressed for the character's classes (`inventory-garments.zip`) | [CONTENT: what the party wears](DEVELOPMENT-CONTENT.md#what-the-party-wears) |
-| `figures.py` | the elves' ears and the half-elves' own figures | [CONTENT: elves and half-elves](DEVELOPMENT-CONTENT.md#elves-and-half-elves) |
-| `halfelf.py` | half-elves' own colours on the map | [CONTENT: elves and half-elves](DEVELOPMENT-CONTENT.md#elves-and-half-elves) |
-| `shadows.py` | shadows under the figures | [CONTENT: shadows](DEVELOPMENT-CONTENT.md#shadows) |
-| `dust.py` | dust raised by walking figures | [CONTENT: dust](DEVELOPMENT-CONTENT.md#dust) |
-| `ghost.py` | see-through figures | [CONTENT: see-through figures](DEVELOPMENT-CONTENT.md#see-through-figures) |
+| `sprites.py` | the party's map figures with what each wears | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `spriteparts.py` | where each part of a figure is, frame by frame | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `spritegear.py` | worn gear drawn on the figures | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `spritegrips.py`, `spritegiantgrips.py`, `spritehips.py`, `spritehipcover.py`, `spritebelts.py`, `spritebracers.py`, `spritegreaves.py`, `spritemissiles.py` | where the gear sits on each figure, frame by frame: the hands (the half-giants' apart), the hips and what covers a weapon there, belts, wristbands, leg armour, missile gear | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `classoutfits.py` | the class outfits' layers on the human, dwarf, elf and half-elf map poses | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `humanarmordye.py`, `dwarfarmordye.py`, `elfarmordye.py`, `humanpriestplate.py`, `elfclericplate.py`, `halfelfgarments.py` | the outfits' details kept under dyed armour, two plate panels, and the garment under each half-elf multiclass drawing (the `*_outfit_layers.zip` files beside them are the layers) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `creationfigure.py` | the creation screen's figure in the outfit of the class chosen | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `inventoryart.py` | every race's inventory painting dressed for the character's classes (`inventory-garments.zip`) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `figures.py` | the elves' ears and the half-elves' own figures | [GRAPHICS: elves and half-elves](DEVELOPMENT-GRAPHICS.md#elves-and-half-elves) |
+| `halfelf.py` | half-elves' own colours on the map | [GRAPHICS: elves and half-elves](DEVELOPMENT-GRAPHICS.md#elves-and-half-elves) |
+| `shadows.py` | shadows under the figures | [GRAPHICS: shadows](DEVELOPMENT-GRAPHICS.md#shadows) |
+| `dust.py` | dust raised by walking figures | [GRAPHICS: dust](DEVELOPMENT-GRAPHICS.md#dust) |
+| `ghost.py` | see-through figures | [GRAPHICS: see-through figures](DEVELOPMENT-GRAPHICS.md#see-through-figures) |
 | `labels.py` | names floating over figures | [SCREENS: names over figures](DEVELOPMENT-SCREENS.md#names-over-figures) |
 | `rings.py` | the ring under the enemy chosen with Tab, and the gold ones under what can be used | [SCREENS: choosing an enemy](DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings) |
 | `combatlog.py` | the combat log's panel in the game | [SCREENS: the combat log](DEVELOPMENT-SCREENS.md#the-panel) |
@@ -601,9 +614,10 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `ravgear.py` | the mod's new items in the sequel: plain weapons, the Bone Helm, magic weapons for the weapon specs | [RAVAGER: the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel) |
 | `shopstock.py` | the sellers' new items in a sequel game saved before the Loader had them | [RAVAGER: the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel) |
 | `ravkitstart.py` | new characters' starting gear fitted to their kits | [KITS: kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager) |
-| `ravfirstweapon.py` | a new warrior's +1 weapon of its first weapon-spec pick | [RULES: weapon specialization in Wake of the Ravager](DEVELOPMENT-RULES.md#weapon-specialization-in-wake-of-the-ravager) |
+| `ravfirstweapon.py` | a new warrior's +1 weapon of its first weapon-spec pick | [CHARACTERS: weapon specialization in Wake of the Ravager](DEVELOPMENT-CHARACTERS.md#weapon-specialization-in-wake-of-the-ravager) |
 | `ravarrows.py` | the Spellarcher's spell arrows in the sequel | [KITS: kits in Wake of the Ravager](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager) |
 | `ravspells.py` | the mod's six new wizard spells, Whirlwind and Restore Youth: records, icons and descriptions in RESOURC2.GFF | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
+| `ravhigh.py` | the mod's nine 8th- and 9th-level wizard spells, the sequel's alone: records, icons and descriptions in RESOURC2.GFF (DSCLOG2's HIGH SPELLS) | [CONTENT: new spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest) |
 | `ravquests.py` | the sequel's quests, for the Journal tab | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
 | `ravscripts.py` | the sequel's own script bugs, mended in GPLDAT2.GFF, and Helmine's gift of one Net +1 (`helmine_net`) | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
 | `ravobjects.py` | the sequel's own slips in its objects (OBJEX.GFF), mended in OBJEX2.GFF | [GAME-BUGS: the sequel's own bugs](GAME-BUGS.md#the-sequels-own-bugs) |
@@ -611,9 +625,9 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
 | `ravfigures.py` | the sequel's figures redrawn in Shattered Lands' style (`ravager-figures.zip`) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravdress.py` | the class outfits on the sequel's party | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
 | `ravportraits.py` | the sequel's talk portraits at Shattered Lands' size: the touched-up 32×32 faces bundled in `ravager-talk-faces.zip` (a picture chunk a PORT, named by its number, as `inventory-garments.zip`'s layers; `python -m dsloader.ravportraits import PICTURES` puts 32×32 indexed PNGs in; a face not in it made smaller at the start) | [RAVAGER: Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
-| `ravshine.py` | the sequel's magic items' shine | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
-| `ravicons.py` | the sequel's item pictures made to match Shattered Lands' (`ravager-item-icons.txt`, its redraws) | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
-| `ravglow.py` | magic items glowing alike in both games | [CONTENT: magic items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures) |
+| `ravshine.py` | the sequel's magic items' shine | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
+| `ravicons.py` | the sequel's item pictures made to match Shattered Lands' (`ravager-item-icons.txt`, its redraws) | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
+| `ravglow.py` | magic items glowing alike in both games | [GRAPHICS: magic items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures) |
 
 **Docs generation**
 
@@ -637,7 +651,11 @@ and the section that explains it. INTERNALS, RULES, KITS, CONTENT and SCREENS ar
    `INT`, the site's number, NOPs). Keep the game's far calls and their relocations where they are.
 2. In `dos/dsclog.asm`: a new vector's handler in `ALL_VECTORS` (`vector VEC_X, probe_x`), or a
    site's routine in `site_tab` (`site X_SITE, x_site`, in number order: the build fails
-   otherwise), with the number as an `equ` beside the Python constant of the same name. Say in the
+   otherwise), with the number as an `equ` beside the Python constant of the same name. A new
+   site takes the next number (`NS_IMAGE + 149` and on); the numbers from `gamepatch.LIGHT_SITE`
+   (244) up are the lantern square's, which `RL_SITES` sends past the table, and the build fails if
+   the table reaches them (in 2026-12-05 a new site took the square's old 199: the inventory's
+   opening ran it). Say in the
    routine's comment what it replaces, at which address, and what it keeps. Code in overlays that
    can move needs its way back in a frame the overlay manager fixes up (`OVR_BACK`). The INT turns
    interrupts off: a handler that ends with `RETF 2` (keeping its flags for the caller) or calls
@@ -685,23 +703,29 @@ How each part of the [features page](FEATURES.md) and the [README](README.md) is
 its own:
 
 - [Internals](DEVELOPMENT-INTERNALS.md): the dice log and labelling rolls, DSCLOG's header, room and
-  memory, the crash, freeze and item-watch reports, reading and writing memory, the records
+  memory, the crash, freeze and item-watch reports, the engine (GOG's DOSBox or DOSBox-X), reading
+  and writing memory, the records
 - [Screens, controls and saves](DEVELOPMENT-SCREENS.md) (its Contents lists each section)
 - [The rules](DEVELOPMENT-RULES.md) (its Contents lists each section)
+- [Characters, gear and thieving](DEVELOPMENT-CHARACTERS.md): weapon specialization, what is chosen
+  at creation, the starting gear, the game's own party, shops, thief skills, hiding and picking
+  pockets (its Contents lists each section)
 - [The kits](DEVELOPMENT-KITS.md) (the kits, the kit's byte, choosing one, multiclass kits, where
   each effect goes, spell arrows, how they're checked)
-- [Spells, items, people, graphics and the game's bugs](DEVELOPMENT-CONTENT.md) (its Contents lists
-  each section)
+- [Spells, items, people and the game's bugs](DEVELOPMENT-CONTENT.md) (its Contents lists each
+  section)
+- [Graphics](DEVELOPMENT-GRAPHICS.md): item shine and pictures, what the party wears, elves and
+  half-elves, shadows, dust, see-through figures, day and night and lights
 - **Wake of the Ravager's side** has no page of its own; start here. The Loader's modules are in the
   [module map](#module-map) under "Wake of the Ravager: the sequel's side". The helper's parts and
   room: [DSCLOG2's segment, tail and install](DEVELOPMENT-INTERNALS.md#dsclog2s-segment-tail-and-install).
   The rules that differ: [its kits](DEVELOPMENT-KITS.md#kits-in-wake-of-the-ravager), [weapon
-  specialization](DEVELOPMENT-RULES.md#weapon-specialization-in-wake-of-the-ravager), [its
+  specialization](DEVELOPMENT-CHARACTERS.md#weapon-specialization-in-wake-of-the-ravager), [its
   weapons](DEVELOPMENT-RULES.md#wake-of-the-ravagers-weapons), [ages](DEVELOPMENT-RULES.md#ages-in-wake-of-the-ravager),
-  [item weights](DEVELOPMENT-RULES.md#item-weights-in-wake-of-the-ravager), [a thief's
-  gear](DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab) and [the new
+  [item weights](DEVELOPMENT-CHARACTERS.md#item-weights-in-wake-of-the-ravager), [a thief's
+  gear](DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab) and [the new
   spells](DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest). The pictures: [magic
-  items' shine and item pictures](DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures). What
+  items' shine and item pictures](DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures). What
   the port found in the program (its addresses, records, screens, the transfer and the audit's checks) is
   in the playtest guide's [Wake of the Ravager recipes](../playtest/RESEARCH-RAVAGER.md) and the three
   pages it lists; what the sequel still lacks is on the player's [gap
@@ -723,7 +747,7 @@ playtest logs and HISTORY, 2026-11-17):
 - Kurzak's own lines once Legcrusher is dead and the party is late for a fight (`kurzak.py`; the
   fountain scene itself is verified).
 - Pick Pockets' timeout falling while the Loader is already moving the item ([picking
-  pockets](DEVELOPMENT-RULES.md#picking-pockets)): a known race, not seen.
+  pockets](DEVELOPMENT-CHARACTERS.md#picking-pockets)): a known race, not seen.
 - An item deleted at 67401h (675B4h) when a new class can't use a piece and the pack is full ([the
   item watch](DEVELOPMENT-INTERNALS.md#the-item-watch)).
 - A weapon breaking in a fight: the check's rolls are logged, but none has broken in testing.
@@ -756,6 +780,9 @@ What these pages owe to others:
   with it.
 - **SSI's note 2712** for Wake of the Ravager (the same engine): [graphics disappearing in a busy
   area](DEVELOPMENT-CONTENT.md#graphics-disappearing-in-a-busy-area).
+- **[dsun_music](https://github.com/JohnGlassmyer/dsun_music)**, John Glassmyer's tools for the games' files
+  (MIT licence): the play kit's `regionmap.py` is a port of its region-tool (how a region's ground, walls
+  and objects are read and drawn, and the sequel's PLAN/PLNR picture forms), its notice in the tool's header.
 - **The X11 misc-fixed 5x7 font** (public domain): the combat log panel's lines (`smallfont.py`).
 - **DOSBox 0.74's source**, which comes with the game: [where DOSBox's memory
   is](DEVELOPMENT-INTERNALS.md#where-dosboxs-memory-is).

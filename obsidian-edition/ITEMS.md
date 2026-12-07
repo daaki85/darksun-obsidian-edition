@@ -75,7 +75,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/dags-dagger.png) | Metal | Dag's Dagger | +3, CHA +1 | Dagolar |
 | ![](docs/items/galefang.png) | Metal | ***Galefang*** | a metal dagger +2 an **air cleric** can wield | carried by the **Rogue Shaman**, with his Shaman Followers |
 | ![](docs/items/greenbright.png) | Metal | ***Greenbright*** | a metal short sword +2 | carried by **Arant**, who holds the captured gladiators |
-| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | a short sword +1 (1d6+1): whoever wields it, in either hand, sees the invisible | wielded by **Kurzak**, the pens' guard leader; a thief can lift it (200 XP, once a game) |
+| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | a short sword +1 (1d6+1): whoever wields it, in either hand, sees the invisible | wielded by **Kurzak**, the pens' guard leader; a thief can lift it (200 XP, once a game); in Wake of the Ravager, **Ar'Anda**'s from the start, in place of the Longsword +1 no psionicist may use ([the sequel's own party](RAVAGER.md#the-sequels-own-party)) |
 | ![](docs/items/soulcrusher.png) | Metal | Soulcrusher | +1 | Kel |
 | ![](docs/items/axe-plus1.png) | Metal | Axe +1 | +1 | hidden in a sewer hole in the Tari's warrens; or made at Teaquetzl's forge from the Meteor Metal and the Metal Rod |
 | ![](docs/items/great-axe-plus3.png) | Metal | Great Axe +3 | +3 (the game gave its type no material: metal with the Loader) | the Army Commander |
@@ -235,7 +235,7 @@ Worn in a hand, in this game.
 | ![](docs/items/els-ring.png) | Finger | El's Ring | DEX +3 | on the ground in the Ssurran Ruins |
 | ![](docs/items/storm-ring.png) | Finger | Storm Ring | Ice Storm, cast from the USE screen (50 charges) | a chest in the Subterranean Temple beneath Teaquetzl, with the Sling +1 |
 | ![](docs/items/wind-ring.png) | Finger | Wind Ring | Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them) | the Wyvern Master |
-| ![](docs/items/ring-of-protection-plus1.png) ![](docs/items/pehtucls-ring-of-protection-plus1.png) | Finger | ***Ring of Protection +1*** (two) | +1 AC and +1 on every saving throw | one on the arena's Tied-up Prisoner: free him, then look at his body (the game's script says there's nothing; the Loader finds a ring sewn into his loincloth, 50 XP to whoever searched); the other worn by **Pehtucl**, the slave pens' head templar (in the south-west corner, with the Obsidian Bloodwrath); a thief can lift it from his finger |
+| ![](docs/items/ring-of-protection-plus1.png) ![](docs/items/pehtucls-ring-of-protection-plus1.png) | Finger | ***Ring of Protection +1*** (two) | +1 AC and +1 on every saving throw (AC only without magical armour; of two rings the better: [protection](PLAYER-GUIDE.md#protection)) | one on the arena's Tied-up Prisoner: free him, then look at his body (the game's script says there's nothing; the Loader finds a ring sewn into his loincloth, 50 XP to whoever searched); the other worn by **Pehtucl**, the slave pens' head templar (in the south-west corner, with the Obsidian Bloodwrath); a thief can lift it from his finger |
 
 ### Held, or used from the pack
 
@@ -286,7 +286,7 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/bone-axe.png) | axe | bone | Jark, Weapon Merchant | Wild Mul | **new**: 1d8; weighs 3 lb, so not HEAVY (over 3 lb): it goes in either hand with another weapon, and [backstabs](HOW-THE-GAME-WORKS.md#attacks-from-behind-and-backstabs) |
 | ![](docs/items/metal-axe.png) | axe | metal | — | Slaver Guard, Uzoma, a weapon rack in the Lower Castle, a weapon rack in the Subterranean Temple, a weapon rack in the slave pens | — |
 | ![](docs/items/obsidian-axe.png) | axe | obsidian | Weapon Merchant | Merzol | **new**: 1d8; 3 lb, as the bone axe |
-| ![](docs/items/bone-great-axe.png) | great axe | bone | Jark, Weapon Merchant | Wild Mul, Scar's henchmen (two of the three) | **new**: 1d10, two-handed; lighter than metal (and breaks as bone does); a warrior's starting great axe |
+| ![](docs/items/bone-great-axe.png) | great axe | bone | Jark, Weapon Merchant | Wild Mul, Scar's henchmen | **new**: 1d10, two-handed; lighter than metal (and breaks as bone does); a warrior's starting great axe |
 | ![](docs/items/metal-great-axe.png) | great axe | metal | Weapon Merchant | the arena's champions (the dwarf) | **new**: the game's great axe, in metal |
 | ![](docs/items/obsidian-great-axe.png) | great axe | obsidian | Jark, Weapon Merchant | — | **new**: 1d10, two-handed; a fire or earth cleric's starting great axe |
 | ![](docs/items/metal-pick.png) | pick | metal | Weapon Merchant | — | **new**: the game's pick, in metal; 1d6+1, the footman's pick (2d4 against a large target with [Creature size](FEATURES.md#creature-size)) |
@@ -303,7 +303,7 @@ items each carries what the armed of their kind carry, or plain gear to match (i
 | ![](docs/items/bow.png) | bow (***Fine Bow***) | wood | — | a [Spellarcher](KITS.md#spellarcher), as it is made, and the elf champion in the arena's bout ([the champions' bout](PEOPLE.md#the-champions-bout)) | **new**: a bow of fine make, +1 to hit, not magic (The Complete Fighter's Handbook's fine quality; its item box's "Hit +1") |
 | ![](docs/items/sling.png) | sling | leather | Bowyer | Mehtar, Renegade, a chest in the slave pens, a bag in the slave pens | — |
 | ![](docs/items/staff-sling.png) | staff sling | leather | Jark, Bowyer | the arena's champions (the halfling) | throws stinkpots ([stinkpots](FEATURES.md#staff-sling-stinkpots)): 1d3 (the game's 1d4), and a target hit saves against poison or is nauseated, −2 to hit for 1d3+1 rounds |
-| ![](docs/items/great-sword.png) | two-handed sword | obsidian | Weapon Merchant | one of Scar's three henchmen in the champions' bout | **new**, from Wake of the Ravager: 1d10, 3d6 against a large target; two-handed |
+| ![](docs/items/great-sword.png) | two-handed sword | obsidian | Weapon Merchant | — | **new**, from Wake of the Ravager: 1d10, 3d6 against a large target; two-handed |
 | ![](docs/items/lotulis.png) | lotulis | stone | Weapon Merchant | Drajian Guard, a Templar in the slave pens | **new**, from Wake of the Ravager: 1d10, 1d12 against a large target; two-handed; a specialist strikes a second foe ([two-headed weapons](FEATURES.md#lotulis-and-double-spear)) |
 | ![](docs/items/double-spear.png) | double spear | wood | Jark | the arena's Gladiators (two of the three) | **new**, from Wake of the Ravager: 1d8; two-handed; gladiators only, as in the sequel; a specialist strikes a second foe at 1 less damage ([two-headed weapons](FEATURES.md#lotulis-and-double-spear)) |
 | ![](docs/items/trikal.png) | trikal | wood | Jark | one of the arena's three Gladiators | **new**, from Wake of the Ravager: 1d10; two-handed; gladiators only, as in the sequel; a specialist's hit trips ([trikal](FEATURES.md#trikal)); reaches two squares as a polearm ([polearm reach](FEATURES.md#polearm-reach)) |
@@ -342,7 +342,7 @@ off AC 10 (the game's own numbers; a character's AC adds up its pieces).
 | Head | leather | Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | Armor Merchant, Kel (who sells it as Dapartea's Helm) | Kurzak, a chest in the Upper Castle, a chest in the slave pens, a bag in the slave pens, the arena's champions (the halfling, the elf), Scar (the mod's) | **new** placement |
 | Head | bone | Bone Helm | 0 (1 with [Helms give AC 1](FEATURES.md#helms-give-ac-1)) | — | a chest in the slave pens, the arena's champions (the half-giant, the mul, the dwarf) | **new**: the bone scale set's helm, worn by those who can wear the armour (not thieves) |
 | Hand | wood | Shield | 1 | — | Wyvern Master, Arant, Chaya, Elven Leader, Templar, a chest in the slave pens | — |
-| Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, Gladiator, the arena's champions (the half-giant, the halfling, the elf) | — |
+| Hand | leather | Shield | 1 | — | Keldar, Templar, Caravan Master, the arena's champions (the half-giant, the halfling, the elf) | — |
 
 The game has the bone scale set but places only its chest piece. The mod puts
 the arm and leg pieces and a Bone Helm of its own
@@ -356,6 +356,22 @@ the Arrows +3, and the game's leather Helm (![](docs/items/leather-helm.png)) on
 What the mod's [new items](FEATURES.md#new-items) cost, the armour that needs saying more of,
 their icons and names, what Alagorn tells of them, and Pehtucl's chest. Where each is, and what it does, is in the
 tables above.
+
+### Carried lights
+
+| Item | Worn | Shattered Lands | Wake of the Ravager |
+|---|---|---|---|
+| ![](docs/items/torch.png) Torch | Off hand | Melkor in Gedron, 1 base coin | Notaku in Tyr, 1 base coin |
+| ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, 10 base coins | Notaku, 10 base coins |
+| ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl’s trapped chest in the slave pens, 500 base coins | The crate in the deepest mine, 500 base coins |
+
+With **Day and night** on, a held torch burns for one hour of game time. Stowing the torch or turning **Day and night** off pauses fuel use. A held torch resumes burning from its remaining fuel when the switch is turned back on.
+After a completed rest, the party relights every surviving torch in its hands and packs. Each gets 60 minutes of fuel. An interrupted rest gives no fuel, and a torch that has burned out is gone. NPC torches do not burn down.
+The lantern square below the waist stays visible with **Day and night** off. Changing the switch leaves equipped items in place. In older saves a lantern worn on the girdle still gives light when lighting is on. If another mod takes the square, a lantern goes on the girdle.
+
+Equipping the hooded lantern leaves the girdle free for a belt. A torch uses a hand and the Eternal Light Coin uses the neck.
+The lantern comes with oil for the journey and needs no separate refill purchase.
+At the original 320×200 resolution a torch lights 20 pixels around its carrier, a lantern 29 and the Eternal Light Coin 40. The widest equipped light takes precedence. The Eternal Light Coin is a magical necklace that never burns out. Shop prices can vary with the buyer.
 
 ### Prices
 
@@ -627,6 +643,7 @@ the data says who but not where; their places here are where the sequel's story 
 | ![](docs/items/wotr-beast-club.png) | Wooden | Beast Club | +2, Charm Mammal on what it hits (12 charges in its data, which the sequel spent a hit) | carried by **Ptar** in Humbleton forest |
 | ![](docs/items/wotr-crystal-sword.png) | Obsidian | Crystal Sword | +3, Cause Blindness | the volcano's temple *(story)* |
 | ![](docs/items/wotr-promere-hammer.png) | Metal | Promere Hammer | +3, Strength of One | the Underdark *(story)* |
+| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | +1, Detect Invisibility on its wielder while it is readied | **Ar'Anda**'s from the start, in a game begun without a party from Shattered Lands, in place of her Longsword +1 (the mod: [the sequel's own party](RAVAGER.md#the-sequels-own-party)) |
 | ![](docs/items/wotr-bloodletter.png) | Metal | Bloodletter | +4; cursed: its wielder's AC 4 worse while it is in a hand (no worse than 10), as the clue book has it (the mod) | the coffer at the north of Under Tyr, opened with the yellow key *(story)* |
 | ***[Short Sword +1](RAVAGER.md#the-mods-gear-in-the-sequel)*** to ***+3***, ***Pick +1*** to ***+3***, ***Great Axe +1*** and ***+2***, ***Cahulaks +1*** and ***+2***, ***Polearm +1*** and ***+2*** | | | +1 to +3 | the mod's: [the mod's gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) has each one's place |
 
@@ -663,7 +680,7 @@ with no spec of its own counts as the nearest one ([which](WEAPON-SPECS.md)).
 | Long sword | Bloodletter +4 (counts as one), Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2, Metal Longsword +1, ***Agafari Sage*** +1 |
 | Club | Toothed Club +2, Beast Club +2 |
 | Dagger | ***Sandstrider*** +3, Stone Dagger +2, Metal Dagger +2, Stone Dagger +1, Metal Dagger +1 |
-| Short sword | ***Short Sword +3***, ***Short Sword +2***, ***Short Sword +1*** |
+| Short sword | ***Short Sword +3***, ***Short Sword +2***, ***Shadowseeker*** +1, ***Short Sword +1*** |
 | Mace | Promere Hammer +3 and Jasmine +3 (count as maces), Bone Mace +2, Bone Mace +1 |
 | Axe | Metal Axe +2, Metal Axe +1 |
 | Great axe | Obsidian Great Axe +3, ***Great Axe +2***, ***Great Axe +1*** |
@@ -874,7 +891,7 @@ chatkchas never): helms, shields, cloaks, boots, belts, rings and amulets never
 are. The game checks on every such hit, whether or not the target's save
 against the attack succeeds, and at most one piece of armour is lost to a hit:
 the first that fails, in the character's list. With [the manual's
-monsters](HOW-THE-GAME-WORKS.md#the-monsters-as-the-manual-describes-them) the
+monsters](PLAYER-GUIDE.md#the-monsters-as-the-manual-describes-them) the
 Babau has its deadly poison instead of the corroding touch. A worn piece with
 no magical power is lost at once in the game (0%); one with a power never is
 (100%).

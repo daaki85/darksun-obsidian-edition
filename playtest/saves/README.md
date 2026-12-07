@@ -38,6 +38,12 @@ cannot be loaded in a fresh install (2026-11-01).
   killed there by Cilla ("This makes Cilla king of the pens!"), the waves fought and out by the
   gate; in the pens at (1816, 440). The arena count 5, flags 19 and 759 set, 807 clear: the
   champions' bout is due on the next trip.
+- `arena-celgor-user` (2026-12-05): Daaki's own autosave on Dark Sun Recompiled (`SAVQ06.SAV`, "Auto - Day 1,
+  00:12 - after a fight", saved here as `SAVE01.SAV`) of a new game with a party of his own (Gerakis, K'ratchek, Cermak,
+  Cilla), just after the arena's opening show fight (Celgor the defiler and the rampager): the party at the gate
+  (488, 168), Celgor's body in the arena with his Bone Dagger. Walking in starts the Announcer and the first bout. Its
+  `CHARSAVE.GFF` is the folder's (written earlier than the autosave), `DARKSAVE.GFF` the install's own (991 bytes).
+  No memory edit. Made for the crash on opening the inventory after the loot (logs/2026-12-05-lantern-site-clash.md).
 - `pens-new-chest` (2026-11-06): a new game with the ready-made party, made with the Loader of that
   day (Pehtucl's Cloak of Protection in the chest beside him, the chest's USE command in the pens'
   master script: pehtuclchest.py; the chest itself made before its shut type: `shut.py` after
@@ -152,3 +158,9 @@ Only the user's `SAVE01.SAV` came with each of these: its `CHARSAVE.GFF` and `DA
   shut on the walk map, Legcrusher at 1704,328 with his fetching order. With the Loader's
   `dsloader/kurzakdoor.py` the square opens within 10 game seconds and Legcrusher comes. Its
   `CHARSAVE.GFF` and `DARKSAVE.GFF` are `selling-junk-user`'s.
+- `crash-on-door-user`: the user's save "crash on door" (2026-12-06, the 2.21.0 test build, Dark Sun
+  Recompiled; its `DARKSAVE.GFF` the install's own): the slave pens (29h), party at (1400, 1512) in the
+  room with the plant and bench. Gerakis's backpack list was left empty, most likely by the S sale (thing 517, first
+  item 9999): with a Loader before 2026-12-07, `walkto.py 1112 1512` stops the game for good there
+  (`qsave.py state`'s main_ticks still); with the fix the list is given back as it loads and the party
+  walks on (logs/2026-12-07-freeze-empty-item-list.md).

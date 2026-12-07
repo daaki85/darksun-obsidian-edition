@@ -140,6 +140,9 @@ class LaunchTests(unittest.TestCase):
             self.assertEqual(launch.closed_line(0), "Dark Sun Recompiled closed.")
             self.assertEqual(launch.closed_line(3), "Dark Sun Recompiled closed with exit code 3.")
             self.assertIn("Dark Sun Recompiled closed: it crashed (an access violation", launch.closed_line(0xC0000005))
+            # (Windows' code for a program closed after it stopped responding: Daaki's freeze, 2026-12-05)
+            self.assertIn("it stopped responding and Windows closed it (code CFFFFFFFh)", launch.closed_line(3489660927))
+            self.assertIn("stopped responding", launch.closed_line(0xCFFFFFFF - (1 << 32)))
         finally:
             launch.STARTED = saved
 
@@ -184,6 +187,37 @@ class LaunchTests(unittest.TestCase):
             finally:
                 launch.SETTINGS = saved
 
+    def test_build_both(self):
+        """Build both in Dark Sun Recompiled's build question (Daaki, 2026-12-07): offered only when
+        the Loader finds the other game (and the program has it), and the second build is only built,
+        with no question."""
+        from dsloader import ravager
+        with tempfile.TemporaryDirectory() as d:
+            program, sl, wotr = os.path.join(d, "dsun.exe"), os.path.join(d, "sl"), os.path.join(d, "wotr")
+            saved = (launch.other_game_dir, launch.recompiled_has_sequel, ravager.is_wotr_dir)
+            try:
+                ravager.is_wotr_dir = lambda path: path == wotr
+                launch.recompiled_has_sequel = lambda prog: True
+                launch.other_game_dir = lambda game: wotr if game == sl else sl
+                self.assertEqual(launch.build_both_env({}, program, sl), {launch.BUILD_BOTH_ENV: "1"})
+                self.assertEqual(launch.build_both_env({}, program, wotr), {launch.BUILD_BOTH_ENV: "1"})
+                launch.recompiled_has_sequel = lambda prog: False   # (no Ravager in the program: not offered for SL)
+                self.assertEqual(launch.build_both_env({}, program, sl), {})
+                self.assertEqual(launch.build_both_env({}, program, wotr), {launch.BUILD_BOTH_ENV: "1"})
+                launch.other_game_dir = lambda game: None           # (the other game not found)
+                self.assertEqual(launch.build_both_env({}, program, wotr), {})
+                self.assertEqual(launch.built_line(wotr).split(". ")[0], "Both games are built (Wake of the Ravager just now)")
+                self.assertIn("Shattered Lands just now", launch.built_line(sl))
+                launch._BUILD_ONLY = True                           # (the second build: no offer, no question)
+                launch.other_game_dir = lambda game: sl
+                self.assertEqual(launch.build_both_env({}, program, wotr), {})
+                self.assertEqual(launch.recompiled_command(program, wotr),
+                                 [program, "--game", wotr, "--cd", launch.DOS_DIR, "--build-only", "--build-yes"])
+            finally:
+                launch.other_game_dir, launch.recompiled_has_sequel, ravager.is_wotr_dir = saved
+                launch._BUILD_ONLY = False
+            self.assertEqual(launch.BUILD_OTHER_EXIT, 75)   # (darksun-recompiled's runtime/build.h)
+
     def test_a_program_named_for_this_start_beats_the_engine_chosen(self):
         """Dark Sun Recompiled's picker hands the mod to the Loader with --recompiled (so the Loader
         switches its rules, kits, shadows and the rest on): that start is the program's even with
@@ -204,6 +238,66 @@ class LaunchTests(unittest.TestCase):
                 self.assertEqual(launch.recompiled_now(gog), program)
             finally:
                 launch.RECOMPILED_NOW = saved
+
+    def test_recompiled_window_from_the_game_window_list(self):
+        """Dark Sun Recompiled gets the Game window's choice as DS_WINDOW and DS_FULLSCREEN, both
+        games: a 16:9 size with its wide view (on unless DS_WIDE=0), DOSBox's 4:3 one without it."""
+        wide, narrow = {}, {"DS_WIDE": "0"}
+        self.assertEqual(launch.recompiled_window({}, wide), launch.DEFAULT_WIDE)
+        self.assertEqual(launch.recompiled_window({launch.WIDE_SETTING: "1920x1080"}, wide), (1920, 1080))
+        for odd in ("1920x1081", "big", 7, None):  # (a size not in the list: the default)
+            self.assertEqual(launch.recompiled_window({launch.WIDE_SETTING: odd}, wide), launch.DEFAULT_WIDE)
+        self.assertEqual(launch.recompiled_window({"window_scale": 2}, narrow), (640, 480))
+        self.assertEqual(launch.recompiled_window({}, narrow), (960, 720))
+        self.assertIsNone(launch.recompiled_window({"fullscreen": True}, wide))
+        env = launch.recompiled_window_env({launch.WIDE_SETTING: "1600x900"}, {"DS_WINDOW": "1x1"})
+        self.assertEqual((env["DS_WINDOW"], env["DS_FULLSCREEN"]), ("1600x900", "0"))
+        env = launch.recompiled_window_env({"fullscreen": True}, {"DS_WINDOW": "1x1"})
+        self.assertEqual(env["DS_FULLSCREEN"], "1")
+        self.assertNotIn("DS_WINDOW", env)
+        self.assertEqual(launch.recompiled_window_env({"window_scale": 4}, narrow)["DS_WINDOW"], "1280x960")
+        saved = dict(os.environ)
+        try:
+            os.environ.pop("DS_WIDE", None)
+            self.assertEqual(launch.recompiled_env({launch.WIDE_SETTING: "960x540"})["DS_WINDOW"], "960x540")
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
+
+    def test_recompiled_switches(self):
+        """The Options tab's Dark Sun Recompiled section reaches the program as its environment
+        variables, both games: each only when the settings ask it, so the program's own dsun.ini
+        (or a variable set by hand) decides otherwise."""
+        base = {"PATH": "x"}
+        self.assertEqual(launch.recompiled_switches_env({}, base), base)
+        on = {launch.WIDE_VIEW_SETTING: True, launch.GLIDE_SETTING: True, launch.ZOOM_SETTING: "",
+              launch.RIM_SETTING: "", launch.FULL_LOG_SETTING: False}
+        self.assertEqual(launch.recompiled_switches_env(on, base), base)
+        env = launch.recompiled_switches_env({launch.WIDE_VIEW_SETTING: False, launch.GLIDE_SETTING: False,
+                                              launch.ZOOM_SETTING: "4", launch.RIM_SETTING: "15",
+                                              launch.FULL_LOG_SETTING: True}, base)
+        self.assertEqual({k: env[k] for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_LOG")},
+                         {"DS_WIDE": "0", "DS_WIDE_GLIDE": "0", "DS_WIDE_ZOOM": "4", "DS_RAV_RIM_HZ": "15",
+                          "DS_LOG": "full"})
+        for odd in ({launch.ZOOM_SETTING: "9"}, {launch.RIM_SETTING: "30"}):  # (not on the list: nothing)
+            self.assertEqual(launch.recompiled_switches_env(odd, base), base)
+        self.assertFalse(launch.recompiled_wide({}, {launch.WIDE_VIEW_SETTING: False}))
+        self.assertTrue(launch.recompiled_wide({}, {}))
+        with tempfile.TemporaryDirectory() as d:  # the MT-32's ROMs only when the folder is there
+            self.assertEqual(launch.recompiled_switches_env({launch.MT32_SETTING: d}, base)["DS_MT32_ROMS"], d)
+            gone = os.path.join(d, "gone")
+            self.assertNotIn("DS_MT32_ROMS", launch.recompiled_switches_env({launch.MT32_SETTING: gone}, base))
+            self.assertIn("isn't there any more", launch.mt32_line({launch.MT32_SETTING: gone}))
+            self.assertIn(d, launch.mt32_line({launch.MT32_SETTING: d}))
+            self.assertIn("No MT-32 ROMs", launch.mt32_line({}))
+        saved = dict(os.environ)
+        try:  # the wide view off: the Game window's 4:3 size, as in DOSBox
+            os.environ.pop("DS_WIDE", None)
+            env = launch.recompiled_env({launch.WIDE_VIEW_SETTING: False, "window_scale": 2})
+            self.assertEqual((env["DS_WIDE"], env["DS_WINDOW"]), ("0", "640x480"))
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
 
     def test_recognises_the_game_folder(self):
         with tempfile.TemporaryDirectory() as d:
@@ -332,7 +426,7 @@ class LaunchTests(unittest.TestCase):
 
             def skip(settings):
                 self.assertEqual(launch.prepare_patched_game(self.dsun_only(), dict(x, **settings)), "not in a test")
-                return skips[-1]
+                return skips[-1] - gamepatch.LANTERN_PATCHES  # no resource file in this fixture
             self.assertEqual(skip({}), frozenset())
             off = {key: skip({key: False}) for key in launch.CONTENT}
             # (GOG's DOSBox: the effects' starting volume left as the game's, every switch's patches in)
@@ -416,6 +510,17 @@ class LaunchTests(unittest.TestCase):
         self.assertNotIn("combat_log", launch.effective_switches({"combat_log": False}))
         self.assertIn("combat_log_level", launch.SWITCH_DEFAULTS)  # (its level kept)
 
+    def test_combat_log_panel_shown_after_the_upgrade(self):
+        """A panel hidden while hidden was the default (settings before version 3) is shown once
+        after the upgrade; hidden again with L, it stays hidden."""
+        old = {"settings_version": 2, "combat_log_open": False, "combat_log_size": "docked"}
+        self.assertTrue(launch.upgrade_settings(old))
+        self.assertNotIn("combat_log_open", old)
+        self.assertEqual(old["combat_log_size"], "docked")
+        now = {"settings_version": launch.SETTINGS_VERSION, "combat_log_open": False}
+        self.assertFalse(launch.upgrade_settings(now))
+        self.assertIs(now["combat_log_open"], False)
+
     def test_older_settings_upgraded_once(self):
         """Settings saved before version 2 are brought up to it once (the combat log then turned on:
         it has no switch now, and the key is dropped as the file is read)."""
@@ -496,7 +601,7 @@ class LaunchTests(unittest.TestCase):
         finally:
             gamepatch.write_patched = saved
         # (only the kept switch's, and the engine's: GOG's DOSBox here, the effects' volume the game's)
-        self.assertEqual(skips[-1], frozenset(gamepatch.STEADY_PACE) | frozenset(gamepatch.SFX_VOLUME_DBX))
+        self.assertEqual(skips[-1] - gamepatch.LANTERN_PATCHES, frozenset(gamepatch.STEADY_PACE) | frozenset(gamepatch.SFX_VOLUME_DBX))
         self.assertIn("sensitivity=33", launch.display_lines(old))  # (the pointer's speed: mouse_start)
 
     def test_settings_saved_whole_and_never_over_an_unreadable_file(self):
@@ -705,6 +810,34 @@ class LaunchTests(unittest.TestCase):
                 f.write("Exit to error: CPU:GRP5:Illegal Call 7\n")
             self.assertEqual(launch.dosbox_output(game, 0), {"stdout.txt": "Exit to error: CPU:GRP5:Illegal Call 7"})
             self.assertEqual(launch.dosbox_output(game, os.path.getmtime(os.path.join(game, "DOSBOX", "stdout.txt")) + 1), {})
+
+    def test_recompiled_log_in_the_report(self):
+        """Dark Sun Recompiled: the end of its dsun.log, without the lines that come by the thousand,
+        and only when this run wrote it (the next start renames it)."""
+        saved = launch.STARTED
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                program = os.path.join(d, "dsun.exe")
+                launch.STARTED = program
+                self.assertEqual(launch.dosbox_output("", 0), {})  # (no log)
+                with open(os.path.join(d, "dsun.log"), "w") as f:
+                    for i in range(400):
+                        f.write(f"  {i}.000 [resume] ds1o_fn_F6DB1 -> F632:0AAB\n  {i}.001 [port] in 071: nothing there\n")
+                        f.write(f"line {i}\n")
+                    f.write("[wide] a map pass ran away (500 ms, the copy's code at B010:D111): the plain picture for 3 s\n")
+                out = launch.dosbox_output("", 0)
+                tail = out["log (dsun.log), its last lines"]
+                self.assertTrue(tail.endswith("the plain picture for 3 s"))
+                self.assertIn("line 399", tail)
+                self.assertNotIn("line 250\n", tail)  # (the last 150)
+                self.assertNotIn("[resume]", tail)
+                self.assertNotIn("[port]", tail)
+                self.assertEqual(launch.dosbox_output("", os.path.getmtime(os.path.join(d, "dsun.log")) + 5), {})
+                text = launch.crash_report(3489660927, None, {}, "", "", [], out, 0, 0)
+                self.assertIn("Dark Sun Recompiled's log (dsun.log), its last lines:\n", text)
+                self.assertIn("stopped responding", text)
+        finally:
+            launch.STARTED = saved
 
     def test_game_speed(self):
         """35000 cycles on the dynamic core unless asked otherwise (the whole party walking at full

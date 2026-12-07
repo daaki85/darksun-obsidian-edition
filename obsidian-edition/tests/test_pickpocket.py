@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from dsloader import game, pickpocket, restrict, ring, tools
-from test_dicelog import CREATURES, DS, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES
+from test_dicelog import CREATURES, DS, ITEM_TYPES, ITEMS, LOAD_SEG, NAMES, SHEETS
 from test_now import ThiefTests
 
 THINGS = (LOAD_SEG + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
@@ -85,6 +85,18 @@ class PickTests(unittest.TestCase):
         self.assertEqual(self.log.game.money(), money + 12)
         self.assertIsNotNone(again.key)
         self.assertTrue(again.lifted)
+
+    def test_thief_class_asleep(self):
+        """A human 4th level thief turned preserver can't pick a pocket until the preserver level passes 4th
+        (issue #568)."""
+        sheet = SHEETS
+        self.m[sheet + game.SHEET_RACE], self.m[sheet + game.SHEET_CLASSES] = game.HUMAN, game.PRESERVER
+        self.m[sheet + game.SHEET_LEVELS] = 4
+        result = self.attempt(1)
+        self.assertEqual(result.text, "Dag's thief skills sleep until the new class's level passes the thief's.")
+        self.assertEqual(self.guard_items(), [CLUB, SWORD, KEY, BOOTS])
+        self.m[sheet + game.SHEET_LEVELS] = 5
+        self.assertEqual(self.attempt(1).text, "Dag lifts Bag from Guard unnoticed.")
 
     def test_kurzaks_sword(self):
         """Kurzak's short sword lifted (whatever its weight): SWORD_XP to the thief, in the text
@@ -168,6 +180,13 @@ class PickTests(unittest.TestCase):
         self.assertEqual(result.text, "Dag lifts an obsidian short sword from Guard unnoticed. "
                                       f"Dag receives {pickpocket.SWORD_XP} experience points!")
         self.assertEqual((result.xp_to, result.xp), (0, pickpocket.SWORD_XP))
+
+    def test_drowsy_at_night(self):
+        """At night (Day and night on) the owner is drowsy: +10 to the pick and to slipping away."""
+        from test_dicelog import set_clock
+        set_clock(self.log, 16 * 3600)  # (00:00: the clock's 0 is 08:00)
+        result = self.attempt(41, 34)  # pick pockets 40 + 10, move silently 33 + 10
+        self.assertIn("d100 = 41, needs 50 or less (+10, drowsy at night) -> success", result.log[0])
 
     def test_caught(self):
         """Caught: the game's rules (the rules' bits clear) gate another try by the thief's level all

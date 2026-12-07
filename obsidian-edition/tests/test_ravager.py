@@ -31,6 +31,20 @@ def helper_vectors(exe):
 
 
 class TableTests(unittest.TestCase):
+    def test_stock_hover_jumps_skip_both_lantern_pointer_pushes(self):
+        for patches in (gamepatch.PATCHES, ravager.PATCHES):
+            hover = next(p for p in patches if p.name == "light_hover_name")
+            self.assertEqual(hover.original[-1:], b"\x90")
+            self.assertEqual(hover.replacement[-2:], b"\x06\x50")
+            jumps = [p for p in patches if p.name.startswith("light_hover_jump_")]
+            self.assertEqual(len(jumps), 4)
+            for jump in jumps:
+                for code, target in [(jump.original, hover.offset + 4),
+                                     (jump.replacement, hover.offset + 5)]:
+                    self.assertEqual(code[0], 0xEB)
+                    self.assertEqual(jump.offset + 2 + int.from_bytes(code[1:], "little", signed=True), target)
+                self.assertIn(jump.name, gamepatch.LANTERN_PATCHES)
+
     def test_patches_reuse_sl_bytes_but_their_own(self):
         """A patch named after one of Shattered Lands' has its bytes, at the sequel's offset; only the
         path (the sequel's DS address), rand() (its seed's address), the saving throw's compare (its
@@ -42,14 +56,21 @@ class TableTests(unittest.TestCase):
         for p in ravager.PATCHES:
             if p.name not in sl or (p.original, p.replacement) != (sl[p.name].original, sl[p.name].replacement):
                 own.add(p.name)
-        self.assertEqual(own, {"path", "save_signed", "rand", "ac", "save_natural", "save_sum", "save_nat",
+        self.assertEqual(own, {"main_hand_first", "light_empty_frame", "light_hover_name", "light_bind", "light_hover_next",
+                               "light_hover_clear_next", "light_drag_own", "light_accept", "light_class",
+                               "light_owner_list", "light_owner_check", "light_wear_effect", "light_remove_effect",
+                               "light_swap_effect", "light_clear", "light_load", "light_draw", "light_draw_next",
+                               "path", "save_signed", "rand", "remove_curse_ends_curse_rav", "dispel_skips_curse_count_rav", "dispel_skips_curse_jump_rav", "dispel_skips_curse_key_rav", "bless_keeps_curse_rav", "ac", "save_natural", "save_sum", "save_nat",
                                "ammo_cap", "least_scores", "ammo_turn", "aoo_test", "aoo_post", "aoo_kept", "aoo_round", "aoo_no_mark", "aoo_shot", "ammo_okay_1", "ammo_okay_2", "ammo_okay_3",
                                *(f"new_okay_{at:x}" for at, _ in ravager.NEW_AS_OKAY), "power_end_live", "power_end_handle",
                                "power_end_owner", "power_end_count",  # (Share Strength's: the sequel's fields)
                                "pic_full", "pic_place", "pic_count", "pic_fail", "arrows_close", "arrows_lit_on", "arrows_lit_off", "stealth", "bless_from_cell", "order_target_x", "halfling_sling", "halfling_sling_types", "area_over_figures", "label_end", "menu_page_up", "menu_page_down", "absorb_no_strength", "absorb_end", "rest_cures_first", "npp_save", "acid_rounds", "acid_burn", "acid_once", "acid_use", "acid_round", "ns_image", "ns_blow", "use", "window", "window_fail", "item_box", "view", "look", "inventory", "weapon", "spell_cast", "scroll", "tick", "panel_flip", "pointer", "centre", "follow_1", "follow_2", "follow_3", "camera_still", "party_spread", "party_gather", "formation_room", "formation_in", "formation_out", "pace_pass", "pace_draw",
+                               *(f"night_pass_{n}" for n in range(6)),  # (DSCLOG2's own site number)
                                "cr_thac0_hp", "cr_thac0_hp2", "cr_thac0_psp", "cr_thac0_con", "flip_wait", "save_page", "save_click", "save_page_open", "greq_save", "greq_save_2", "hp_best", "helm_ac", "helm_ac_2", "box_ac", "held_hit", "held_damage", "two_weapons", "off_hand", "roll_max_hp",
-                               "two_handed_other", "two_handed_new", "cahulaks_two", "cahulaks_swing",
-                               "cahulaks_hit", "cahulaks_move", "nauseated_name", "reach", "second_foe_back", "no_double", "ranger_level", "enlarge_roll", "enlarge_dice", "scroll_learn", "learn_said", "learn_refused", "pick_any", "pick_list", "pick_page", "blur_save", "fire_shield_save", "stinking_cloud_round", "classless_save_level", "chaos_int", "color_spray_level", "cloudkill_save", "cloudkill_kills", "flame_arrow_count", "biofeedback_least", "cast_level_kept", "lower_resistance_manual", "strength_dice", "cell_adjustment_heal", "feeblemind_psionics", "rainbow_pattern_damage", "hold_undead_level", "turn_undead_manual", "spell_hit", "spell_hit_immune", "rest_hp", "rest_spells", "class_can_use", "kreen_race", "thief_skill_armour", "thief_skill_armour_out", "cast_armour", "item_weapon", "item_skip", "item_armour", "mc_con", "mc_uncon", "rl_score", "rl_hp", "rl_roll_4", "rl_roll_6", "rl_roll_7", "rl_con", "rl_sum", "priest_thac0", "scholar_thac0", "adnd_slots", "regen_rate", "con_save", "dual_level_menu", "dual_level_view",
+                               "two_handed_other", "held_step_drawn", "two_handed_new", "cahulaks_two", "cahulaks_swing",
+                               "cahulaks_hit", "cahulaks_move", "nauseated_name", "reach", "second_foe_back", "no_double", "ranger_level", "enlarge_roll", "enlarge_dice", "scroll_learn", "learn_said", "learn_refused", "pick_any", "pick_list", "pick_page", "blur_save", "fire_shield_save", "stinking_cloud_round", "classless_save_level", "chaos_int", "color_spray_level", "cloudkill_save", "cloudkill_kills", "flame_arrow_count", "biofeedback_least", "cast_level_kept", "lower_resistance_manual", "strength_dice", "cell_adjustment_heal", "feeblemind_psionics", "rainbow_pattern_damage", "hold_undead_level", "turn_undead_manual", "spell_hit", "spell_hit_immune", "rest_hp", "rest_spells", "class_can_use", "kreen_race", "thief_skill_armour", "thief_skill_armour_out", "cast_armour", "item_weapon", "item_skip", "item_armour", "mc_con", "mc_uncon", "rl_score", "rl_hp", "rl_roll_4", "cr_blank_open_disc", "cr_blank_race_disc", "cr_blank_cleric_sphere",
+                               "cr_blank_ranger_sphere", "cr_blank_druid_sphere", "cr_blank_psi_disc", "cr_roll_any", "cr_roll_any_loop",
+                               "cr_ready", "cr_ready_done", "cr_keep_sphere", "cr_keep_sphere_back", "rl_con", "rl_sum", "priest_thac0", "scholar_thac0", "adnd_slots", "regen_rate", "con_save", "dual_level_menu", "dual_level_view",
                             "kit_initiative", "kit_ranger_cast", "kp_disc_win", "kp_sphere_win", "kp_disc_click",
                             "kp_sphere_click", "kp_shown", "kp_class", "kp_race", "kp_open", "dual_kit", "dual_ban", "dual_sphere",
                             "el_sphere_know", "el_sphere_level", "el_sphere_cast",
@@ -65,7 +86,7 @@ class TableTests(unittest.TestCase):
                             "cr_weapons", "pk_win", "pk_title", "pk_fill", "pk_click", "pk_hover", "gear_hands", "lv_weapons",
                             "fig_wide_all", "fig_wide", "fig_keep", "shop_shine",
                             "pp_show", "pp_click", "pp_lit", "pp_arm", "pp_text_hover", "pp_text_info", "pp_info",
-                            "pp_hand", "pp_pointer", "shinobi_mage", "psp_use", "psp_can_use", "psp_failed", "psp_hover", "psp_defence", "psp_keep",
+                            "pp_hand", "pp_pointer", "shinobi_mage", "psp_use", "psp_can_use", "psp_failed", "psp_hover", "psp_defence", "psionic_defence", "psp_keep",
                             "psp_can_keep", "hit_die", "hit_gain", "max_psp", "hit_round", "kit_cast_level", "kit_cure", "avenger_cause_area",
                             "avenger_cause_one",
                             "cr_die", "cr_psp_wis", "cr_psp", "shinobi_cast_level", "shinobi_level_up", "poison_hit", "arrow_plus",
@@ -105,7 +126,7 @@ class TableTests(unittest.TestCase):
                                 "DSCLOG2.EXE"), "rb").read()
         image, hdr, tail, _ = helper_parts(exe)
         off, count = struct.unpack_from("<HH", image, hdr + ravager.TSR_NAMES_OFF)
-        self.assertEqual(count, ravager.NAMES_ROOM)
+        self.assertEqual(count, ravager.NAME_STORAGE_ROWS)
         self.assertEqual(image[tail + off:tail + off + count * ravager.NAME_KEPT],  # (in the tail)
                          bytes(count * ravager.NAME_KEPT))
         table = ravager.item_names()
@@ -680,16 +701,18 @@ class GameFileTests(unittest.TestCase):
             self.assertEqual(sum(a != b for a, b in zip(exe, orig)) <= changed, True)
             res = gff.read_gff(open(os.path.join(d, ravager.RESOURCE_COPY), "rb").read())
             game = gff.read_gff(open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb").read())
-            from dsloader import kitpages, ravspells, rollstore, savepages, weaponpages
+            from dsloader import kitpages, lightslot, ravspells, rollstore, savepages, sounds, weaponpages
             objects = gff.read_gff(open(os.path.join(WOTR, ravager.OBJECTS_FILE), "rb").read())
             self.assertEqual(set(res.keys()), set(game.keys()) | set(kitpages.rav_chunks(game))  # (the kit pages,
                              | set(rollstore.rav_chunks(game))  # STORE and RECALL,
                              | set(weaponpages.rav_chunks(game, objects))  # the weapon window,
                              | set(ravspells.chunks(game))  # the new spells,
                              | set(savepages.rav_chunks(game))  # the save window's page buttons,
+                             | set(lightslot.chunks(game))
                              | {("ICON", icons.PICK_ICON)}  # the Pick Pockets button's purse,
                              | {("ICON", icons.RAV_PICK_POINTER)}  # the pointer while a pick is ready,
-                             | {("ICON", 3050), ("ICON", 3051), ("ICON", 3052)})  # the spell arrows' buttons)
+                             | {("ICON", 3050), ("ICON", 3051), ("ICON", 3052)}  # the spell arrows' buttons,
+                             | set(sounds.rav_chunks()))  # the hiding's and the purse's sounds)
             from dsloader import wotrart
             purse = wotrart.decode_plnr(res[("ICON", icons.PICK_ICON)])
             self.assertEqual(purse, icons.rav_pick_icon(wotrart.decode_plnr(game[("ICON", icons.TURN_EARTH_ICON)])))
@@ -1223,7 +1246,8 @@ class GameFileTests(unittest.TestCase):
             self.assertLessEqual(len(text), ravager.NAME_KEPT - 1, text)
             at = (ravager.rav_name(text) - ravager.NAMES_GAME) * ravager.NAME_KEPT
             self.assertEqual(table[at:at + ravager.NAME_KEPT].rstrip(b"\0"), text)
-        self.assertEqual(ravager.RAV_NAMES_FIRST + len(ravager.RAV_NAMES), ravager.NAMES_GAME + ravager.NAMES_ROOM - 1)
+        self.assertEqual(ravager.RAV_NAMES_FIRST + len(ravager.RAV_NAMES), 415)
+        self.assertEqual(table[160 * 16:161 * 16], bytes(16))  # saved overflow name 416
 
     def test_helmine_net(self):
         """Helmine's talk (GPL 3) gives one of her Nets +1 after the Stalker Cloak: taken from her, made and handed
@@ -1313,6 +1337,25 @@ class GameFileTests(unittest.TestCase):
         fixed, done = ravager.spell_fixed(data)
         self.assertIn("produce_fire_d6", done)
         self.assertEqual(fixed[places[180][1] + 0x1E], 6)
+
+    def test_manual_record_fixes(self):
+        """The sequel's records set against its own manual (reports/ravager-spells-against-the-manual.md): each
+        fix lands on the GOG release's bytes, and the decoded record says what the manual does."""
+        data = open(os.path.join(WOTR, ravager.RESOURCE_FILE), "rb").read()
+        places = gff.index_places(data, "DATA")
+        fixed, done = ravager.spell_fixed(data)
+        self.assertTrue(set(ravager.RAV_SPELL_FIXES) <= set(done))
+        rec = lambda s: fixed[places[s][1]:places[s][1] + 32]
+        self.assertEqual(rec(64)[4], 0x1A)  # Lower Resistance: 10 + 1 a level rounds
+        self.assertEqual((rec(160)[0x1D], rec(160)[0x1E], rec(160)[4]), (0x09, 0x0A, 0x61))  # Sand Spray 1d10, 1d6 rounds
+        self.assertTrue(struct.unpack_from("<H", rec(160), 0x11)[0] & 0x8000)  # (a save stops it)
+        self.assertEqual((struct.unpack_from("<h", rec(216), 7)[0], rec(216)[0x1F] & 1), (60, 1))  # priest Confusion
+        self.assertEqual((rec(205)[0x19], rec(205)[0x1F]), (0, 0xA1))  # Sandstorm
+        self.assertEqual(rec(151)[0x1F] & 1, 0)  # Heat Exhaustion: no save
+        self.assertEqual(struct.unpack_from("<Hh", rec(188), 5), (1, 600))  # Thorns of Binding: turns
+        self.assertEqual((rec(227)[4], rec(230)[4]), (0x31, 0xA2))  # Sunray 1d3, Symbol of Persuasion 2d10
+        self.assertEqual((rec(200)[4], struct.unpack_from("<H", rec(200), 5)[0]), (0x10, 1))  # Ironskin a level
+        self.assertEqual(struct.unpack_from("<Hh", rec(158), 5), (0, -9999))  # Bestow Curse until removed, as Shattered Lands'
 
     def test_dodge(self):
         """Fire, cold and electricity: the spells the saving throw doubled the d20 for (flags 86h) carry

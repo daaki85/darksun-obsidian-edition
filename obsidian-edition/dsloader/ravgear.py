@@ -39,7 +39,7 @@ teaches (DSCLOG2's NS_SCROLL).
 import struct
 from typing import Callable, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
-from . import dataitems, game, gff, icons, npcitems, ravitems, ravspells, ring, worldgear
+from . import arms, dataitems, game, gff, icons, lightart, npcitems, ravitems, ravspells, ring, worldgear
 
 PACK, NEXT_FLAGS = 4, 2  # (the item lists' first record's header flags: the pack's; each next item's)
 ITEM_SPELL, ITEM_VALUE, ITEM_POWER, ITEM_PLUS = 0x02, 0x06, 0x10, 0x16  # (the sequel's item record: words, a byte)
@@ -189,7 +189,23 @@ for _key, _type, _name, _pic, _value, _power in zip(
                                                worldgear.CHITINWARD_LEGS),
         worldgear.CHITINWARD_PICTURES, (30000, 20000, 20000), (FREE_ACTION_POWER, 0, 0)):
     MAGIC[_key] = Gear(_mod(_type), _name, _value, 2, Picture(_pic, amber_shell), KREEN_LIKE, _power)
-GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC}
+# Shadowseeker, Shattered Lands' short sword +1 of Detect Invisibility (arms.py: Kurzak's), the sequel's own party's
+# Ar'Anda's in place of the Longsword +1 the game starts her with, which her psionicist class may not use (the
+# user's, 2026-12-04; defaultparty.rav_blades): the mod's short sword type (Kurzak's, 102 in the sequel), its name,
+# price and power (Detect Invisible, the sequel's 13 as Shattered Lands' 13), and its picture the Loader's (night
+# steel), the object the party transfer makes for a Shadowseeker brought across (ravitems.own_object). Placed nowhere:
+# GIVEN's pictures are made all the same.
+SHADOWSEEKER = "shadowseeker"
+SL_SHADOWSEEKER = 2448  # (icons.ICONS' Shadowseeker)
+MAGIC[SHADOWSEEKER] = Gear(_mod(game.SHORT_SWORD_TYPE), arms.SWORD_NAME, arms.SWORD_VALUE, 1, Picture(SL_SHADOWSEEKER),
+                           614, arms.SWORD_SPELL)
+GIVEN = (SHADOWSEEKER,)  # (the items the Loader gives in the game itself, not placed: their pictures always made)
+LIGHTS = {
+    "torch": Gear(_mod(game.TORCH_TYPE), b"TORCH", 1, 0, Picture(lightart.TORCH), 1610, 0),
+    "hooded lantern": Gear(_mod(game.LANTERN_TYPE), worldgear.LANTERN_NAME, 10, 0, Picture(lightart.LANTERN), 1610, 0),
+    "eternal light coin": Gear(70, worldgear.LIGHT_COIN_NAME, 500, 0, Picture(lightart.COIN), 967, 0),
+}
+GEAR: Dict[str, Gear] = {**PLAIN, **MAGIC, **LIGHTS}
 
 # The sequel's own items that no person, body, chest or script of it gives (the user's, 2026-11-29: findable, with
 # the sequel's stats): {key: its object}, each placed as it is (its record, picture, name, plus and power the
@@ -233,12 +249,12 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     320: ("bone short sword", "metal short sword", "bone axe", "metal cahulaks", "metal pick"),
     321: ("obsidian short sword", "obsidian mace", "bone great axe", "obsidian cahulaks"),
     142: ("metal pick", "pick +1"),
-    58: ("short sword +1", "metal dagger +1"),
+    58: ("short sword +1", "metal dagger +1", "torch", "hooded lantern"),
     103: ("staff sling +2", "darts +1", "arrow of binding"),
     # magic weapons' carriers
     202: ("short sword +2",),
     3087: ("short sword +3",),
-    5164: ("pick +2",),
+    5164: ("pick +2", "eternal light coin"),
     195: ("pick +3", "javelin lightning", "javelin +2", CLOAK_OF_PROTECTION),
     107: ("great axe +1",),
     502: ("great axe +2",),
@@ -433,6 +449,9 @@ def item_record(key: str, objects: gff.Chunks, sequel_text: bytes) -> bytes:
         struct.pack_into("<H", item, ITEM_SPELL, g.power)
     struct.pack_into("<H", item, ravitems.ITEM_NAME, name_number(g.name, sequel_text))
     item[ITEM_PLUS] = g.plus & 0xFF
+    if key == "torch":
+        from . import torchfuel
+        return torchfuel.fresh(item)
     return bytes(item)
 
 
@@ -479,6 +498,10 @@ def picture_chunks(key: str, sl_objects: gff.Chunks, sl_palette, stable, item: b
     kind, = struct.unpack_from("<H", item, ravitems.ITEM_TYPE)
     rdff = ravitems.item_records(obj, 0, type_table[kind * ravager.TYPE_SIZE:(kind + 1) * ravager.TYPE_SIZE], kind,
                                  struct.unpack_from("<H", item, ravitems.ITEM_NAME)[0], 0)
+    if key in LIGHTS:
+        recs, end = dataitems.records(rdff)
+        recs[0] = recs[0]._replace(data=item)
+        rdff = dataitems.chunk(recs, end)
     return {("OJFF", obj): bytes(record), ("BMP ", obj): ravitems.picture(bmp, sl_palette, stable),
             ("RDFF", obj): rdff}
 
@@ -491,7 +514,7 @@ def chunks(objects: gff.Chunks, sl_objects: gff.Chunks, sl_palette, stable, sequ
     from . import ravager
     where = placed(books) if where is None else where
     out: gff.Chunks = {}
-    used = {k for keys in where.values() for k in keys} | {k for rules in REPLACED.values() for _, _, k in rules}
+    used = {k for keys in where.values() for k in keys} | {k for rules in REPLACED.values() for _, _, k in rules} | set(GIVEN)
     table = ravager.mod_types_table(objects[ravager.TYPES_CHUNK][:ravager.GAME_TYPES * ravager.TYPE_SIZE])
     for key in GEAR:
         if key in used:

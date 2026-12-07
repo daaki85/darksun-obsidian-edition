@@ -1,0 +1,555 @@
+"""Selected-party sheet text and the wide item parchment's rows (item_rows: DSI4, each item with a
+blurb; a weapon's kind, hands and trait) for Recompiled. A private directory belongs to one launch."""
+import os
+import struct
+import tempfile
+from typing import Dict, Optional, Tuple
+
+from . import creationinfo, game, itemgate, specialize
+
+_session = None
+_pid = None
+_last = None
+
+
+def environment(env):
+    global _session, _pid, _last, _last_items
+    _last_items = None
+    _kinds.clear()
+    if env.get("DS_WIDE") == "0":
+        _session = _pid = _last = None
+        return env
+    try:
+        _session = tempfile.TemporaryDirectory(prefix="darksun-sheet-")
+    except OSError:
+        _session = None
+        return env
+    _pid = _last = None
+    env = dict(env, DS_WIDE_SHEETS=os.path.join(_session.name, "party"),
+               DS_WIDE_ITEMS=os.path.join(_session.name, "items"))
+    creation = os.path.join(_session.name, "creation")
+    if creationinfo.write(creation):  # (the creation board's class and kit panel)
+        env["DS_WIDE_CREATION"] = creation
+    return env
+
+
+def started(pid):
+    global _pid
+    _pid = pid
+
+
+def publish(log):
+    global _last, _last_items
+    if _session is None or log.game is None:
+        return
+    guest = getattr(log.guest, "guest", log.guest)
+    if guest.proc.pid != _pid:
+        return
+    path = os.path.join(_session.name, "party")
+    records = []
+    natural = []
+    for member in range(game.PARTY_SIZE):
+        sheet = log.game.sheet(member)
+        classes = sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3]
+        names = " / ".join(game.CLASS_NAMES[c] for c in classes if c in game.CLASS_NAMES)
+        kit = log.game.kit(member) if names else ""
+        score = log.read_languages(member) if game.THIEF in classes else 255
+        scores = (-128, -128)
+        if names:
+            attacks = log.game.weapon_hits(member, include_natural=True)
+            if attacks and attacks[-1].item == -1:
+                scores = attacks[-1].thac0, attacks[-1].bite_thac0()
+        natural.extend(value if -128 < value <= 127 else -128 for value in scores)
+        records.append(struct.pack("<72sB64s384s", sheet, score, names.encode("cp437"),
+                                   (kit or "").encode("cp437", "replace")))
+    data = b"DSS1" + b"".join(records) + struct.pack("<8b", *natural)
+    if data != _last and _write(path, data):
+        _last = data
+    global VULTURE_MEAL
+    if VULTURE_MEAL != getattr(log, "vulture_on", True):
+        VULTURE_MEAL = getattr(log, "vulture_on", True)
+        _kinds.clear()
+    items = item_rows(log.game)
+    if items is not None and items != _last_items and _write(os.path.join(_session.name, "items"), items):
+        _last_items = items
+
+
+def _write(path: str, data: bytes) -> bool:
+    try:
+        with open(path + ".new", "wb") as stream:
+            stream.write(data)
+        os.replace(path + ".new", path)
+        return True
+    except OSError:
+        return False  # The guest's stats keep updating if its optional display is closed.
+
+
+# The item board's extra rows (the board Daaki approved, 2026-12-04): the weapon's kind when its
+# name doesn't say it, the hands each party member needs for it, and the kind's trait as the
+# player guide's Equipment section tells it: a heading, the trait's whole effect on the board (when,
+# the numbers, any save; Daaki's ask, 2026-12-06) and its exceptions once INFO is pressed. A trait the Options tab has turned off isn't shown.
+TRAITS = {
+    "gythka": ("PIERCING STRIKE", "The first swing each round is at -4 to hit. A hit that wounds makes the foe's AC "
+               "1 worse until the fight ends; each such wound adds 1, down to AC 10.",
+               "The round's other swings are normal. It works on any foe, and foes with a gythka use it too.",
+               game.RULE_WEAPON_TRAITS),
+    "cahulaks": ("TANGLE", "One more attack a round with the off head, at -4 to hit (the main head -2), same "
+                 "damage. A wounding hit tangles a man-sized or smaller foe unless it saves vs petrification: "
+                 "it loses its next turn.",
+                 "Low DEX makes both penalties worse. A ranger or Twin-blade in light armour, or a Justifier in "
+                 "any, takes none. Half-giants, large monsters, anyone Enlarged and bodiless creatures can't be "
+                 "tangled.", game.RULE_WEAPON_TRAITS),
+    "staff sling": ("STINKPOTS", "Throws stinkpots for 1D3 damage to a foe of any size. A foe hit saves against "
+                    "poison or is nauseated: -2 to hit for 1D3+1 rounds.",
+                    "Undead, and anything immune to poison, are never nauseated.", game.RULE_WEAPON_TRAITS),
+    "polearm": ("REACH", "Strikes a foe two squares away as well as one beside you: two straight, or two across "
+                "and one along, not two diagonally.",
+                "Only with no other weapon in hand (a shield, or a bow in the missile slot, is fine). It reaches "
+                "over a creature in between, not through a wall. Foes with polearms have it too.", 0),
+    "lotulis": ("SECOND FOE", "For a lotulis specialist: in a round of two or more swings, the last one strikes "
+                "a second foe beside you, if there is one.",
+                "The second foe must be an ally of the first, standing and next to you; the swing is against its "
+                "own AC.", 0),
+    "double spear": ("SECOND FOE", "For a double spear specialist: in a round of two or more swings, the last "
+                     "one strikes a second foe beside you, if there is one, for 1 less damage.",
+                     "The second foe must be an ally of the first, standing and next to you; the swing is against "
+                     "its own AC. Gladiators only.", 0),
+    "trikal": ("TRIP", "Strikes two squares away like a polearm. For a trikal specialist, a hit that wounds a "
+               "man-sized or smaller foe trips it unless it saves against paralysis: it loses its next turn.",
+               "The reach works for anyone who holds it. Half-giants, large monsters, anyone Enlarged and bodiless "
+               "creatures can't be tripped. Gladiators only.", 0),
+}
+# What each item is, a line under its rows (Daaki's ask, 2026-12-06), in our own words: the Athasian
+# weapons from the Dark Sun weapons guide he gave (https://www.geocities.ws/danach.geo/guide_1.html), the
+# armour from its Bloodletter's Armoury (guide_2.html), the other weapons from the Arms and Equipment
+# Guide; the spells' weapons from their spells. Blurbs only: the numbers stay the mod's (TRAITS).
+BLURBS = {
+    "gythka": "A thri-kreen polearm with wicked blades at either end; its thick shaft serves as a staff too.",
+    "cahulaks": "Two four-bladed heads of carved mekillot bone tied to the ends of a long rope, one in each hand.",
+    "lotulis": "Barbed crescent blades on both ends of a long shaft: a weapon even a half-giant is wary of.",
+    "double spear": "A spear with a second spearhead on its butt end.",
+    "trikal": "A six-foot shaft topped by three blades over sharp serrations, its other end weighted.",
+    "chatkcha": "A thri-kreen's crystal throwing wedge; its spin brings it back to the thrower when it misses.",
+    "long sword": "A one-handed blade three to four feet long, made for slashing: a warrior's mainstay, light "
+                  "and quick for its size.",
+    "short sword": "A blade about two feet long for one hand, nearly as quick as a dagger but deadlier; a good "
+                   "second weapon for archers.",
+    "two-handed sword": "A long sword lengthened to five or six feet and swung with both hands for great damage.",
+    "dagger": "A short, pointed, double-edged blade, one of the oldest weapons and the last one a fighter lets "
+              "go of.",
+    "club": "A stout length of wood, narrow at the grip and heavy at the end: anyone can find one and swing it.",
+    "mace": "The club's descendant: a short haft with a heavy head, flanged, spiked or knobbed, for crushing "
+            "through armour.",
+    "axe": "A single-edged blade on a stout four-foot haft, held in one hand and swung with the whole body's "
+           "weight.",
+    "great axe": "A battle axe made big enough for both hands; its long haft puts great force behind every blow.",
+    "pick": "A heavy piercing fluke on a haft: a miner's tool turned weapon, made to punch through armour.",
+    "quarterstaff": "A plain length of hardwood, six to nine feet long, held in both hands: the humblest weapon, "
+                    "and anyone can use it.",
+    "polearm": "A blade or hook on a long shaft held in both hands, striking from beyond a sword's reach.",
+    "bow": "A bent stave and a string, striking from far beyond the reach of claws and blades.",
+    "sling": "A strap with a pouch, whirled overhead to hurl a stone: cheap, quiet and easy to make.",
+    "staff sling": "A sling on a three- to four-foot rod, swung to hurl heavy loads such as clay stinkpots.",
+    "javelin": "A light spear with a small leaf-shaped head, as good in the hand as thrown.",
+    "darts": "Small, easily hidden throwing shafts with leaf-shaped heads, quick to throw.",
+    # (by the item's name: the sequel's net, the arrows, the spells' weapons)
+    "net": "A weighted mesh of cord, thrown from a distance to entangle a foe.",
+    "arrows": "Feathered shafts tipped with stone, bone or obsidian, loosed from a bow.",
+    "flame blade": "A blade of fire the Flame Blade spell puts in the caster's empty hand, gone when the spell "
+                   "ends.",
+    "shillelagh": "A club the Shillelagh spell makes magic, striking harder than any wood should while the spell "
+                  "lasts.",
+    "spiritual hammer": "A hammer of pure force called up by the Spiritual Hammer prayer, gone when the spell "
+                        "ends.",
+    "rainbow": "A bow of shimmering colour made by the Rainbow spell, gone when the spell ends.",
+    # armour and shields
+    "leather": "Hide of carru, erdlu or mekillot, boiled in oil and shaped to fit: the commonest armour of the "
+               "Tyr region.",
+    "hide": "The thick hide of a mekillot or an inix: stiff to move in, but its protection makes up for it.",
+    "ring": "Leather with rings of bone, chitin or horn stitched onto it; rings of metal are rare and dear.",
+    "brigandine": "Small plates of bone or chitin riveted between canvas and cloth: stiff, with gaps between the "
+                  "plates.",
+    "scale": "Leather covered in overlapping scales of erdlu or crodlu hide, or rarely metal, like a scaled "
+             "beast's skin.",
+    "chain": "Interlocking metal rings over quilted padding: the commonest metal armour in the markets, and a "
+             "heavy one.",
+    "plate": "Shaped metal plates over chain, held by buckles and straps: rare relics, cruel to wear in the "
+             "sun.",
+    "drake": "The hide of a drake, rare and splendid; the templars of every city-state put its wearer to death.",
+    "chitin": "Cured chitin plates bound over a thri-kreen's own shell.",
+    "shield": "A frame of bone with hide stretched over it, strapped to the forearm.",
+    "metal shield": "A shield of metal, a rare thing on Athas, strapped to the forearm and gripped in the hand.",
+    "helm": "A helm of hardened hide, bone or chitin; some warriors wear a hollowed-out thri-kreen skull.",
+    # other worn things, by where they are worn (and the head's and neck's by name); fruit and gems by name
+    "bracers": "Wrist guards whose magic shields a wearer with no armour as well as armour and a shield would.",
+    "robe": "A loose robe to the ankles, wide-sleeved and belted; its magic guards one who goes without armour.",
+    "girdle": "A broad belt of leather or metal links, buckled at the waist over clothes or armour.",
+    "boots": "Footwear of hide or soft leather; magic boots shrink or stretch to fit any foot, a halfling's or a half-giant's.",
+    "gloves": "Gloves of thick leather, sewn tight to the hand for a firm grip on a weapon.",
+    "cloak": "A loose, sleeveless cloak, often hooded and pinned at the throat against wind and sand; armour fits "
+             "beneath it.",
+    "finger ring": "A ring for the finger. Most magic rings look alike: only wearing one shows what it does.",
+    "necklace": "A chain of metal worn at the neck, often set with stones; on Athas any metal makes it precious.",
+    "amulet": "A charm hung on a chain at the neck, or pinned to a shirt or cloak; the magic is in the charm, not "
+              "the chain.",
+    "circlet": "A band worn about the brow: no armour, so it leaves no room for a helm.",
+    "ioun stone": "A small enchanted stone that circles its owner's head; caught or carried off, its magic stops.",
+    "clothing": "Woven cloth or felt sewn into clothes: light on the skin, and some shade from the sun.",
+    "wand": "A slender wand of bone, ivory or wood about a foot long, tipped with metal or stone; each use spends "
+            "a charge.",
+    "rod": "A rod about three feet long, of metal, wood or bone, plain or carved; most hold charges that each use "
+           "spends.",
+    "scroll": "A spell written in its own magic cipher; read aloud, its magic is cast and the writing is gone.",
+    "psionic": "A psionic item: a psionicist poured a mental power into it, and something of a mind lives on "
+               "inside.",
+    "lyre": "A small harp, plucked by hand; a magic one works its power when it is played.",
+    "deck": "A pack of stiff parchment cards, each with a picture; drawing a card lets its magic loose.",
+    "orb": "A sphere like a crystal ball, kept in a stand so it won't roll; many great relics are orbs.",
+    "torch": "A stick wrapped in pitch-soaked rag, carried in the off hand; it burns about an hour, lighting all "
+             "around.",
+    "lantern": "An oil flame in thick glass under a metal cap, carried by a handle on top; it lights all around.",
+    "light coin": "A coin on a cord, worn at the neck like a necklace. A Continual Light spell on it shines like "
+                  "day and never burns out.",
+    # pack things by their names (PACK_NAMES); the vulture's by the cooked vulture switch
+    "vulture meal": "The arena's vulture. Cooked at the slave pens' campfire, it makes a meal: carry it to Dinos, "
+                    "the pens' cook.",
+    "vulture": "The arena's vulture, a scrawny carrion bird.",
+    "shovel": "A spade for digging: with it, the party can dig where something lies buried.",
+    "rope": "A coil of strong rope, for climbing down or tying up.",
+    "junk": "Odds and ends of no use to anyone.",
+    "genie bottle": "A stoppered bottle with a genie bound inside; whoever holds it may ask the genie for a wish.",
+    "bone crank": "A crank of carved bone that fits the broken wheels of some doors: use it on one to open the door.",
+    "statue piece": "A piece broken off a statue; someone wants the pieces back and will come looking for them.",
+    "wind potion": "A flask holding a captive wind. Used at the right moment, it frees what dark magic has bound.",
+    "skull": "A bleached skull, old and dry.",
+    "crystal heart": "A crystal heart, given by a lost spirit as a token; it belongs on an altar.",
+    "journal": "A book written by hand: its owner's own notes and records.",
+    "key": "A key to the locks of the slave pens.",
+    "bag": "A small sack or pouch of cloth, leather or burlap; a magic one looks just like any other.",
+    "crown": "A crown of precious metal and fine stones, made for a ruler's head; few dare wear one openly.",
+    "gem": "A cut stone, faceted or polished smooth; its worth lies in its size, colour, clearness and cutting.",
+    "tome": "A magic book that looks like any other work of lore; once studied it is gone, and its reader is "
+            "changed.",
+    "spellbook": "A book of spells in a wizard's hand; another wizard can learn a spell from it.",
+    "fruit": "On Athas a potion lives in a fruit's juice, ripe for a century; the whole fruit must be eaten to "
+             "work.",
+    "potion": "A small flask of magic brewed by a wizard or priest: drunk, it works its one power and is gone.",
+    "thieves' tools": "A satchel of picks and probes an older version of the mod gave; it does nothing now: a "
+                      "thief's Pick Pockets does its work.",
+    "air lens": "A lens of air made by the Air Lens spell: it bends the sun onto a foe, burning it while the spell "
+                "lasts.",
+    "bramble staff": "A staff of thorny brambles made by the Bramblestaff spell, grown to the hands: it can't be put "
+                     "down till the spell ends.",
+    # the sequel's story things by their names (RAV_PACK_NAMES), from its walkthroughs, giving nothing away
+    "air drake hide": "The hide of an air drake. A merchant in Tyr pays well for these, and a smith could work one "
+                      "into armour.",
+    "fire drake hide": "The hide of a fire drake, tough and proof against heat; a merchant in Tyr wants these.",
+    "feyr teeth": "Teeth taken from slain feyrs, the beasts born of fear; a merchant in Tyr pays for them.",
+    "voucher": "A mine's voucher for ore brought in; the right buyer in Tyr pays coin for it.",
+    "ore": "A chunk of ore dug from the mines; the mine pays for it in vouchers.",
+    "giant skull": "The skull of a giant skeleton; a merchant in Tyr collects them.",
+    "rav key": "A key to some lock not far from where it was found.",
+    "egg": "The egg of a giant snake; a merchant in Tyr wants them.",
+    "berries": "Berries from the forest's bushes, good to eat; the forest folk gather them.",
+    "groza root": "A groza root, a vegetable grown on the farm; someone asked for vegetables.",
+    "conch": "A great sea shell, given as a pledge: blow it, and the one who gave it will come.",
+    "cork": "A cork big enough to stop up a hole in the ground, so nothing more crawls out of it.",
+    "crowbar": "An iron bar for prying things open or loose.",
+    "plank": "A loose plank, long enough to lay across a gap.",
+    "half flute": "One half of a broken flute; someone is looking for both halves.",
+    "flute": "A wind instrument, a pipe of reed, wood or bone played by blowing across it; in the right place its "
+             "tune does more.",
+    "rudder": "A boat's rudder: one of the parts a broken silt skimmer needs.",
+    "canvas": "A roll of sail canvas: one of the parts a broken silt skimmer needs.",
+    "mast": "A mast: one of the parts a broken silt skimmer needs.",
+    "feather fan": "A fan of feathers; a breath of its wind can wake a sleeping magic.",
+    "dye": "A pot of cloth dye; a weaver will want it.",
+    "tapestry": "A woven hanging, torn and spoiled; mended, it could be hung again.",
+    "coal ember": "A glowing coal from a brazier; it can set something alight.",
+    "thread": "Thread unpicked from a shirt, the kind a weaver needs.",
+    "rune": "An elemental rune, drawn from an element itself; a portal awaits the runes of all four.",
+    "test tube": "A glass tube for taking a sample of some chemical.",
+    "beaker": "A glass beaker of an alchemist's liquid; it belongs in an alchemy device.",
+    "flask": "An empty flask, for carrying a liquid away from its source.",
+    "wheel": "A small iron wheel, the size a mine cart takes.",
+    "whistle": "A whistle: blown, it calls the one who gave it.",
+    "crystal rod": "A rod of clear crystal, its power unknown.",
+    "cup of life": "A drinking cup with a handle; this one, the Cup of Life, is the relic of Water, one of the four "
+                   "elemental relics.",
+    "fire ruby": "The Fire Ruby, relic of Fire, worn at the neck: one of the four elemental relics.",
+    "drake claws": "Old drake claws; a craftsman could make something of them.",
+    "mirror shard": "A shard of a broken mirror; there are others to find.",
+    "grappling hook": "A hooked iron grapple on a rope, for climbing where no path goes.",
+    "mushroom": "A cave mushroom that heals the one who eats it.",
+    "broken weapon": "A weapon broken beyond use; only its pieces are left.",
+    "ingredient": "One of seven ingredients of an alchemist's mixture; they must go in in the right order.",
+    # (from the Encyclopedia Magica pages Daaki gave, 2026-12-06, and plain words for plain things)
+    "rolled scroll": "A rolled sheet kept in a tube of bone, leather or wood; its writing may be a message, a map "
+                     "or a spell.",
+    "book": "A book of lore like any other to the eye; a magic one shows nothing of its power until it is read.",
+    "creature part": "Part of a creature, kept for an alchemist: such things go into potions and powders.",
+    "alchemy": "An alchemist's stuff, brewed or gathered for a mixture.",
+    "rare bloom": "A rare desert flower that only a fierce fight brings out; an alchemist would want it.",
+    "meteor metal": "Metal fallen from the sky: rare as water on metal-poor Athas, and a smith's prize.",
+    "metal rod": "A rod of metal, hot from the coals, ready for the smith's anvil.",
+    "sword blank": "A sword's rough blank, not yet forged or edged.",
+    "bellows": "A smith's bellows, to blow the coals white-hot.",
+    "diary": "Someone's own writings, kept close; they may tell more than the writer meant.",
+    "bowl": "A carved bowl, kept with care.",
+    "jar": "A clay jar with a stopper.",
+    "water pot": "A clay pot for carrying water, empty now.",
+    "pot of water": "A clay pot full of water, as precious as coin under the dark sun.",
+    "broken pot": "A broken clay pot; a merchant may still give a few coins for the pieces.",
+    "grain": "Grain, in a sack or a pot: food, and trade goods in a hungry land.",
+    "heavy bones": "Big, heavy bones of some great beast.",
+    "remains": "The remains of one who fell, carried for a proper rest.",
+    "relics": "Holy things kept by the faithful.",
+    "horn": "A horn to blow, its call carrying far over the sands.",
+    "seedpod": "A plant's seed pod.",
+    "coins": "A handful of coins.",
+    "stick": "A stick of wood, rare enough on Athas to be worth picking up.",
+    "hoe": "A farmer's hoe, for the dry fields.",
+    "silk": "Layers of silk, bound tight: light to wear, yet they turn a blow.",
+    "armour": "Armour, made to turn blows aside.",
+    "thing": "Something picked up on the way; what it is for, the road ahead may tell.",
+    "poison": "A dose of poison: some must be swallowed, some go on a blade, the worst need only touch the skin.",
+    "rock": "A chunk of common stone, bigger than a sling stone.",
+    "mirror": "A mirror of polished metal or glass; a magic one costs a fortune to make and may fail if it is moved.",
+    "glass sphere": "A sphere of clear glass, a lens: looked through, it can make fine or hidden things plain.",
+    "glass powder": "Glass ground to a glittering powder.",
+    "plant": "A cutting of a plant; some plants' pollen or sap puts creatures to sleep, poisons or heals them.",
+    "herb": "A dried herb; one who knows plants knows its use, for healing, cooking or worse.",
+    "goop": "A slimy mass like mould or fungus; an alchemist can make useful things from such stuff.",
+    "flayer ichor": "The thick ichor of a mind flayer.",
+    "cosmic scepter": "A rod about three feet long, carved and tipped, held as a sign of power; its magic answers a "
+                      "command word.",
+    "map": "A map drawn on parchment or hide.",
+    "note": "A note written on a scrap of parchment.",
+    "cloth": "A length of woven cloth.",
+    "bottle": "A stoppered bottle.",
+    "sword shard": "A shard of a broken sword blade.",
+    "cracker": "A dry, hard biscuit that keeps on the road.",
+    "bird": "A small bird.",
+    "bust": "A carved stone bust, a head and shoulders.",
+}
+NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritual Hammer", "spiritual hammer"),
+         ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"),
+         ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"))
+ARMOUR_WORDS = (("Chitin", "chitin"), ("Drake", "drake"), ("Brgnd", "brigandine"), ("Brigandine", "brigandine"),
+                ("Chain", "chain"), ("Promere", "chain"), ("Silk", "silk"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
+                ("hide", "hide"), ("Leather", "leather"), ("Helm", "helm"), ("Shield", "shield"))
+CHEST, WAIST, ARM, FOOT, HAND, HEAD, NECK, CLOAK, FINGER = range(1, 10)  # (the type's +9: where it is worn)
+WORN = {CHEST: "robe", WAIST: "girdle", ARM: "bracers", FOOT: "boots", HAND: "gloves", CLOAK: "cloak",
+        FINGER: "finger ring"}
+NECK_WORDS = (("Amulet", "amulet"), ("Scarab", "amulet"), ("Talisman", "amulet"), ("Pendant", "amulet"),
+              ("Ruby", "gem"))
+SL_SCROLL, SL_PSIONIC, SL_WANDS = 96, 99, range(70, 74)  # (Shattered Lands' spell and psionic scrolls, named
+# by their spell or power; its wands: itemwatch)
+PACK_WORDS = (("Wand", "wand"), ("Llod's Rod", "rod"), ("Rod", "rod"), ("One-use Scroll", "scroll"),
+              ("Bracelet", "psionic"), ("Powerstone", "psionic"), ("Lyre", "lyre"), ("Deck of", "deck"), ("Orb of", "orb"))
+PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": "junk", "Slavepen key": "key",
+              "Genie Bottle": "genie bottle", "Bone Crank": "bone crank", "Statue Piece": "statue piece",
+              "Wind Potion": "wind potion", "skull": "skull", "Tristram-heart": "crystal heart",
+              "Degula's Tear": "gem", "Dreaming Eye": "gem", "Thieves' Tools": "thieves' tools", "Scroll": "rolled scroll", "Messenger's Scroll": "rolled scroll",
+              "Potion": "potion", "Amulet": "amulet",
+              **{name: "creature part" for name in ("Beetle Wing", "Butterfly Wing", "Fire Eel Tongue",
+                                                    "Sand Howler Eye", "Mastyrial Sting")},
+              "Pith Extract": "alchemy", "Dagolar Powder": "alchemy", "Jar of Slime": "alchemy",
+              "Terror Bloom": "rare bloom", "Terror extract": "alchemy", "Meteor Metal": "meteor metal",
+              "Metal Rod": "metal rod", "Sword Blank": "sword blank", "Bellows": "bellows",
+              "Book of Focuses": "book", "Book of Guidance": "book", "Personal Diary": "diary", "a diary": "diary",
+              "Elder's Bowl": "bowl", "Jar": "jar", "Empty Water Pot": "water pot", "Pot of Water": "pot of water",
+              "broken pot": "broken pot", "Grain": "grain", "A pot of grain": "grain", "Heavy bones": "heavy bones",
+              "Hero's Body": "remains", "Holy Relics": "relics", "Orb of Knowledge": "orb", "Horn": "horn", "Seedpod": "seedpod"}  # (story things by name, from the walkthrough)
+RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire drake hide", "Feyr Teeth": "feyr teeth",
+                  "Voucher": "voucher", "Ore": "ore", "Skull": "giant skull", "Key": "rav key", "Egg": "egg",
+                  "Berries": "berries", "Groza root": "groza root", "Conch": "conch", "Cork": "cork",
+                  "Crowbar": "crowbar", "Plank": "plank", "Half of Flute": "half flute", "Flute": "flute",
+                  "Rudder": "rudder", "Canvas": "canvas", "Mast": "mast", "Feather fan": "feather fan", "Dye": "dye",
+                  "Tapestry": "tapestry", "Coal ember": "coal ember", "Thread": "thread", "Rune": "rune",
+                  "Test tube": "test tube", "Beaker": "beaker", "Flask": "flask", "Wheel": "wheel",
+                  "Whistle": "whistle", "Crystal rod": "crystal rod", "Cup of life": "cup of life",
+                  "Fire ruby": "fire ruby", "Drake claws": "drake claws", "Shard": "mirror shard",
+                  "Grappling hook": "grappling hook", "Mushroom": "mushroom", "Broken Weapon": "broken weapon",
+                  "Orb": "orb", "Book": "book", "Poison": "poison", "Rock": "rock", "Mirror": "mirror",
+                  "Glass sphere": "glass sphere", "Glass powder": "glass powder", "Plant": "plant",
+                  "Plant spray": "plant", "Herb": "herb", "Weed": "plant", "Goop": "goop", "Flayer ichor": "flayer ichor",
+                  "Cosmic scepter": "cosmic scepter", "Map": "map", "Note": "note", "Cloth": "cloth",
+                  "Bottle": "bottle", "Sword shard": "sword shard", "Cracker": "cracker", "Bird": "bird",
+                  "Bust": "bust", "Scroll": "rolled scroll",
+                  "Coins": "coins", "Stick": "stick", "Hoe": "hoe", "Jar": "jar",
+                  **{name: "ingredient" for name in ("Baya leaf", "Erdlu blood", "Randar", "Hervelian", "Bartini",
+                                                     "Garvinalia", "Sethuli oil")}}
+# (the sequel's, from its walkthroughs; its names, which Shattered Lands' never are: "Crystal rod", not "Crystal Rod")
+VULTURE_MEAL = True  # (the cooked vulture switch, from the dice log: the vulture's blurb says what it is for)
+CLOTHES = ("Pants", "Shirt", "Tunic", "Coat", "Robes", "Vest", "Hat")  # (worn clothing, the sequel's Pants,
+# Robes, Vest and Hat; its Hat is marked as a helm)
+HEAD_WORDS = (("Ioun", "ioun stone"), ("Crown", "crown"), ("Circlet", "circlet"), ("Arrowbane", "circlet"))
+FRUIT = ("Apple", "Banana", "Corn", "Grapes", "Guava", "Lemon", "Lime", "Orange", "Passion Fruit", "Pear",
+         "Starfruit", "Fruit")
+ITEM_ROW = "<32s24s4s24s224s224s128s40s"  # name, kind, the hands for each member (1, 2; 0: not a weapon), heading,
+# sentence, INFO, blurb, the full name (FULL_NAMES; empty when the game's is whole)
+FULL_NAMES = {  # (the names the games cut short to fit their small item box, whole on the wide parchment)
+    "Ring/Protection": "Ring of Protection", "Cloak/Protectn": "Cloak of Protection",
+    "Boots/Elvenkind": "Boots of Elvenkind", "Cloak/Elvenkind": "Cloak of Elvenkind",
+    "Bracers/Defns": "Bracers of Defense", "Helm/Contempltn": "Helm of Contemplation",
+    "Amulet/MagicRes": "Amulet of Magic Resistance", "Girdle/Back Def": "Girdle of Back Defense",
+    "Girdle of Urnst": "Golden Girdle of Urnst", "Tome/Understand": "Tome of Understanding",
+    "Metal Detection": "Wand of Metal Detection", "Brgnd. Arm Armor": "Brigandine Arm Armor",
+    "Brgnd.Chst Armor": "Brigandine Chest Armor", "Brgnd.Leg Armor": "Brigandine Leg Armor",
+    "Scarab/Protectn": "Scarab of Protection", "Ring/Strength": "Ring of Strength",
+    "Bow/Accuracy": "Bow of Accuracy",
+}
+_last_items: Optional[bytes] = None
+_kinds: Dict[Tuple[int, int], Tuple[str, str, bool, str]] = {}
+
+
+def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -> str:
+    """BLURBS' key for an item: its name's (a spell's weapon, the net, arrows), its weapon kind's, or its
+    armour's by its name, its type's other names, its slot and material; "" for none."""
+    from . import restrict
+    for word, key in NAMED:
+        if name.startswith(word):
+            return key
+    if "Arrows" in name or name == "Arrow":
+        return "arrows"
+    low = name.lower()  # (the lights, whatever their type says: the sequel's names are capitals)
+    if low == "torch":
+        return "torch"
+    if "lantern" in low:
+        return "lantern"
+    if low.startswith("eternal light"):
+        return "light coin"
+    if name in PACK_NAMES or name in RAV_PACK_NAMES or name in CLOTHES:
+        return _worn_key(typ, name)
+    if kind is not None:
+        return specialize.KINDS[kind]
+    if len(typ) < game.ITEM_TYPE_SIZE:
+        return ""
+    if restrict.is_chitin(typ):
+        return "chitin"
+    if typ[9] == NECK:  # (the sequel's Scarab of Protection and Fire Ruby are marked as armour)
+        return _worn_key(typ, name)
+    if restrict.is_shield(typ):
+        return "metal shield" if restrict.material(typ) == restrict.METAL else "shield"
+    if not restrict.is_armour(typ):
+        sequel = type(gd).__name__ == "RavGameData"
+        if not sequel and item_type == SL_SCROLL and name != "Messenger's Scroll":
+            return "scroll"
+        if not sequel and item_type == SL_PSIONIC:
+            return "psionic"
+        if not sequel and item_type in SL_WANDS:
+            return "wand"
+        return _worn_key(typ, name)
+    for word, key in ARMOUR_WORDS:
+        if word in name:
+            return key
+    if item_type in (game.PLATE_CHEST_TYPE, game.PLATE_ARMS_TYPE, game.PLATE_LEGS_TYPE):
+        return "plate"
+    if typ[9] == HEAD:
+        return "helm"
+    # (SL's leather pieces, and leather armour named for its magic: Shimmer Armor)
+    plain = name.split(" +")[0] in ("Armor", "Arm Armor", "Chest Armor", "Leg Armor") or "Shimmer" in name
+    return "leather" if plain and restrict.material(typ) == restrict.LEATHER else "armour"
+
+
+def _worn_key(typ: bytes, name: str) -> str:
+    """BLURBS' key for a thing that is neither weapon nor armour: by where it is worn (bracers and robes by
+    restrict's tests), a head's or neck's by its name; lights, and fruit, gems, books, wands, rods and the like
+    in the pack, by name; "" for none."""
+    from . import restrict
+    slot = typ[9]
+    if name in PACK_NAMES:
+        key = PACK_NAMES[name]
+        return "vulture meal" if key == "vulture" and VULTURE_MEAL else key
+    if name in RAV_PACK_NAMES:
+        return RAV_PACK_NAMES[name]
+    if name.endswith((" Journal", " Book")):  # (Nagi's Journal is marked for the hands)
+        return "journal"
+    if name in CLOTHES:  # (the sequel's Shirt in the pack, worn nowhere, too)
+        return "clothing"
+    if name == "Gem" or name.endswith(" Gem"):  # (one of the sequel's is marked for the hands)
+        return "gem"
+    if slot == HAND and not ("Glove" in name or "Gauntlet" in name):  # (the sequel's Cosmic Scepter, Rock)
+        return ""
+    if slot == ARM and not restrict.is_bracers(typ) or slot == CHEST and not restrict.is_robe(typ):
+        return ""
+    if slot == WAIST and not ("Belt" in name or "Girdle" in name):
+        return ""
+    if slot in WORN:
+        return WORN[slot]
+    words = {HEAD: HEAD_WORDS, NECK: NECK_WORDS + (("", "necklace"),)}.get(slot)
+    if words is not None:
+        return next((key for word, key in words if word.lower() in name.lower()), "")
+    if slot == 0 and name in FRUIT:
+        return "fruit"
+
+    if slot == 0 and name.startswith(("Tome", "Spellbook")):
+        return "tome" if name.startswith("Tome") else "spellbook"
+    if slot == 0 and name not in ("Metal Rod", "Crystal Rod"):
+        low = name.lower()  # (the sequel's "Psionic powerstone")
+        key = next((key for word, key in PACK_WORDS if low == word.lower() or low.startswith(word.lower()) or
+                    low.endswith(" " + word.lower())), "")
+        if key:
+            return key
+    if slot == 0 and name.lower().startswith("bag"):
+        return "bag"
+    return "gem" if slot == 0 and (name == "Gem" or name.endswith(" Gem")) else ""
+
+
+def _text(value: str, size: int) -> bytes:
+    return value.encode("cp437", "replace")[:size - 1]
+
+
+def item_rows(gd) -> Optional[bytes]:
+    """DSI4, the names of the party's half-giants who hold a two-handed weapon in one hand (16 bytes
+    for each member, empty for the rest), the number of rows, then a row for each item of the game's item
+    table that has a blurb, by its name as the item box shows it (without its plus): a weapon's kind, the
+    hands each party member needs (1, 2, or 1 for a half-giant with the Options' rule; 0 for no weapon),
+    its trait, its blurb and its full name where the game cuts it short."""
+    try:
+        items = game.far_pointer(gd.guest, gd.ds, game.ITEMS_PTR)
+        table = gd.guest.read(items, itemgate.ITEM_RECORDS * game.ITEM_SIZE)
+        types = game.far_pointer(gd.guest, gd.ds, game.ITEM_TYPES_PTR)
+    except Exception:
+        return None
+    if len(table) < itemgate.ITEM_RECORDS * game.ITEM_SIZE:
+        return None
+    one_hand = []
+    for member in range(game.PARTY_SIZE):
+        sheet = gd.sheet(member)
+        one_hand.append(len(sheet) > game.SHEET_RACE and sheet[game.SHEET_RACE] == game.RACE_HALF_GIANT
+                        and bool(game.RULES_IN_FORCE & game.RULE_HALF_GIANT))
+    rows: Dict[str, bytes] = {}
+    for at in range(0, len(table), game.ITEM_SIZE):
+        rec = table[at:at + game.ITEM_SIZE]
+        item_type, name_index = struct.unpack_from("<H", rec, game.ITEM_TYPE)[0], struct.unpack_from("<H", rec, game.ITEM_NAME)[0]
+        kind = specialize.kind_of(item_type)
+        if kind is None:  # (the sequel's Bloodletter, Promere Hammer and Jasmine by their nearest kind)
+            kind = specialize.spec_kind_of(item_type)
+        key = (item_type, name_index)
+        if key not in _kinds:
+            name = gd.item_name(name_index)
+            typ = gd.guest.read(types + item_type * game.ITEM_TYPE_SIZE, game.ITEM_TYPE_SIZE) if types else b""
+            blurb = _blurb_key(gd, item_type, name, typ, kind) or "thing"  # (Daaki: every item says something)
+            weapon = kind is not None and blurb == specialize.KINDS[kind]
+            _kinds[key] = (name, specialize.KINDS[kind] if weapon else "", weapon and gd.two_handed_type(item_type),
+                           blurb, weapon or blurb in ("net", "flame blade", "shillelagh", "spiritual hammer",
+                                                      "rainbow"))
+        name, family, both, blurb, wielded = _kinds[key]
+        if not blurb or name.startswith("item ") or name in rows:
+            continue
+        shown = name.lower() if family and sorted(name.lower()) == sorted(family) else family  # (the sequel's Chatchka)
+        trait = TRAITS.get(family)
+        if trait and trait[3] and not game.RULES_IN_FORCE & trait[3]:
+            trait = None
+        pair = item_type in game.CAHULAKS_TYPES  # (a blade in each hand: both hands, a half-giant's too)
+        hands = bytes((1 if not both or (one_hand[m] and not pair) else 2) if wielded else 0
+                      for m in range(game.PARTY_SIZE))
+        heading, sentence, info = trait[:3] if trait else ("", "", "")
+        rows[name] = struct.pack(ITEM_ROW, _text(name, 32), _text(shown[:1].upper() + shown[1:], 24), hands,
+                                 _text(heading, 24), _text(sentence, 224), _text(info, 224),
+                                 _text(BLURBS.get(blurb, ""), 128), _text(FULL_NAMES.get(name, ""), 40))
+    names = b"".join(struct.pack("16s", _text(gd.creature_name(m) if one_hand[m] else "", 16))
+                     for m in range(game.PARTY_SIZE))
+    return b"DSI4" + names + struct.pack("<H", len(rows)) + b"".join(rows[n] for n in sorted(rows))

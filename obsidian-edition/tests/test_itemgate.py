@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import game, itemgate
+from dsloader import game, itemgate, ring
 from dsloader.guestmem import GuestMemory
 
 DS = 0x5000
@@ -319,6 +319,88 @@ class PutOffTests(unittest.TestCase):
         b.watch(gd, hdr)
         self.assertEqual((b.seen, len(calls)), (1, 2))
         self.assertEqual(g.read(hdr + buyback.SOLD_ITEMS, 2), b"\xff\xff")  # (seen to)
+
+
+class HeldReadsTests(unittest.TestCase):
+    """While the game is held still, the item table is read in one go and the gate's writes look up
+    no pointers: Recompiled on Windows stood still most of a second through a sale's 2,554 reads,
+    its sound cut off (Daaki's videos of T and S, 2026-12-07)."""
+
+    def counted(self, proc):
+        calls = []
+        read = proc.read
+        proc.read = lambda addr, n: (calls.append((addr, n)), read(addr, n))[1]
+        return calls
+
+    def test_item_table_read_once_while_held(self):
+        proc, guest, gd, gate, _ = setup()
+        proc.write(ITEMS + 5 * game.ITEM_SIZE, b"\x05")
+        gate.begin()
+        guest.write(ITEMS, b"\x01")  # (the gate opened: the game held still)
+        it = ring.Items(gd)
+        calls = self.counted(proc)
+        records = [it.item(i) for i in range(itemgate.ITEM_RECORDS)]
+        self.assertEqual(calls, [(ITEMS, itemgate.ITEM_RECORDS * game.ITEM_SIZE)])
+        self.assertEqual((records[0][0], records[5][0]), (1, 5))
+        guest.write(ITEMS + 5 * game.ITEM_SIZE, b"\x06")  # (the Loader's own write: read again)
+        self.assertEqual(it.item(5)[0], 6)
+        self.assertEqual(len(calls), 2)
+        gate.end()
+
+    def test_records_read_one_by_one_when_not_held(self):
+        """Not held (no pass, or a process that can't be paused): each record as it is now."""
+        proc, guest, gd, gate, _ = setup()
+        it = ring.Items(gd)
+        calls = self.counted(proc)
+        proc.write(ITEMS + 2 * game.ITEM_SIZE, b"\x02")
+        self.assertEqual(it.item(2)[0], 2)
+        proc.write(ITEMS + 2 * game.ITEM_SIZE, b"\x03")  # (the game's own change: seen)
+        self.assertEqual(it.item(2)[0], 3)
+        self.assertEqual(calls, [(ITEMS + 2 * game.ITEM_SIZE, game.ITEM_SIZE)] * 2)
+        proc.suspend = lambda: False
+        gate.begin()
+        guest.write(ITEMS, b"\x01")
+        self.assertFalse(gate.still)
+        it.item(2)
+        self.assertEqual(calls[-1], (ITEMS + 2 * game.ITEM_SIZE, game.ITEM_SIZE))
+        gate.end()
+
+    def test_a_new_hold_reads_afresh(self):
+        """Released and held again (the game ran in between): the table read again."""
+        proc, guest, gd, gate, _ = setup()
+        gate.begin()
+        guest.write(ITEMS, b"\x01")
+        it = ring.Items(gd)
+        it.item(7)
+        gate.release()
+        proc.write(ITEMS + 7 * game.ITEM_SIZE, b"\x09")  # (the game, running again)
+        guest.write(ITEMS + 1, b"\x01")  # (held again)
+        self.assertEqual(it.item(7)[0], 9)
+        gate.end()
+
+    def test_writes_held_look_up_no_pointers(self):
+        proc, guest, gd, gate, _ = setup()
+        gate.begin()
+        guest.write(ITEMS, b"\x01")
+        calls = self.counted(proc)
+        for n in range(10):
+            guest.write(ITEMS + n * game.ITEM_SIZE + 2, b"\x02")
+        self.assertEqual(calls, [])
+        gate.end()
+        guest.write(DS * 16 + 0x2000, b"\x01")  # (not held: the pointers read, as before)
+        self.assertTrue(calls)
+
+    def test_wake_of_the_ravager_too(self):
+        """The sequel's view of memory (ravlog.ReadOnlyGuest, its own gate) counts the writes it
+        lets through, so its loot and sales read the table once too."""
+        from dsloader import ravlog
+        proc, guest, gd, _, _ = setup()
+        view = ravlog.ReadOnlyGuest(guest)
+        view.allow([(ITEMS, itemgate.ITEM_RECORDS * game.ITEM_SIZE)])
+        before = view.writes
+        view.write(ITEMS, b"\x04")
+        view.write(DS * 16 + 0x2000, b"\x04")  # (not writable there: dropped, nothing written)
+        self.assertEqual((view.writes - before, view.dropped), (1, 1))
 
 
 if __name__ == "__main__":

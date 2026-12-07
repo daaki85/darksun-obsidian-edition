@@ -106,7 +106,18 @@ def _luck(gd: GameData, member: int, chance: int) -> Tuple[int, str]:
     return max(0, chance - luck), f" ({chance} - {luck}, a Swashbuckler's bad luck)"
 
 
+def _drowsy(gd: GameData, chance: int, luck: str) -> Tuple[int, str]:
+    """At night (stealth.night: Day and night on) the pocket's owner is drowsy: DROWSY more to picking the
+    pocket and to slipping away (at most THIEF_MOST; the user's pick, 2026-12-06)."""
+    from . import stealth
+    if not stealth.night(gd) or chance >= game.THIEF_MOST:
+        return chance, luck
+    return min(game.THIEF_MOST, chance + stealth.DROWSY), f"{luck} (+{stealth.DROWSY}, drowsy at night)"
+
+
 def _skill(gd: GameData, member: int, name: str) -> Optional[int]:
+    if not gd.class_awake(member, (game.THIEF,)):  # (a human's thief class asleep: issue #568)
+        return None
     return next((n for skill, n in gd.thief_skills_now(member) if skill == name), None)
 
 
@@ -327,6 +338,8 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
     thief = gd.creature_name(leader)
     chance = _skill(gd, leader, "pick pockets")
     if chance is None:
+        if gd.class_level(leader, game.THIEF):  # (a human's old thief class, asleep: issue #568)
+            return Attempt(f"{thief}'s thief skills sleep until the new class's level passes the thief's.", [])
         return Attempt(f"{thief} is no thief.", [])
     if npc in OWN_POCKETS:
         return Attempt(f"(Try the {npc}'s pocket with what you say to him.)", [])
@@ -345,7 +358,7 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
     cell = free_cell(gd, it, leader)
     if cell is None:
         return Attempt(f"{thief}'s backpack is full.", [])
-    chance, luck = _luck(gd, leader, chance)
+    chance, luck = _drowsy(gd, *_luck(gd, leader, chance))
     d100 = roll()
     lines = [f"{thief} picks {npc}'s pocket: d100 = {d100}, needs {chance} or less{luck} -> "
              + ("success" if d100 <= chance else "failed")]
@@ -383,7 +396,7 @@ def attempt(gd: GameData, tried: set, roll: Callable[[], int] = lambda: random.r
                 return Attempt(f"{seen} {reward}", lines, xp_to=leader, xp=SWORD_XP, lifted=True, paid=paid)
         lines.append("  " + text)
         return Attempt(text, lines, lifted=True)  # free to try again
-    quiet, luck = _luck(gd, leader, _skill(gd, leader, "move silently") or 0)
+    quiet, luck = _drowsy(gd, *_luck(gd, leader, _skill(gd, leader, "move silently") or 0))
     d100 = roll()
     lines.append(f"  {thief} moves silently to get away: d100 = {d100}, needs {quiet} or less{luck} -> "
                  + ("success" if d100 <= quiet else "failed"))

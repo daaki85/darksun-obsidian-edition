@@ -126,14 +126,55 @@ class PoisonArrowTests(unittest.TestCase):
         self.mu.mem_write(TSR * 16 + self.sym["poison_used"], b"\0\0")
         self.mu.mem_write(TSR * 16 + self.sym["pz_armed"], b"\0")
         self.assertFalse(self.hit(0, 1, missile=2))  # (a throw)
-        self.assertTrue(self.hit(0, 3))  # (its own spell: cast, no dose)
-        self.assertEqual(self.byte("pz_armed"), 0)
+        self.assertTrue(self.hit(0, 3))  # (its own spell: the dose, then a second pass for the spell)
+        self.assertEqual(self.byte("pz_armed"), 1)
+        self.assertEqual(self.word("poison_used"), 0x01)
+        self.mu.mem_write(TSR * 16 + self.sym["pz_armed"], b"\0")
+        self.mu.mem_write(TSR * 16 + self.sym["poison_used"], b"\0\0")
         self.assertFalse(self.hit(1, 1))  # (a plain fighter/thief)
         self.assertFalse(self.hit(5, 1))  # (not in the party)
         self.rules(0)
         self.assertFalse(self.hit(0, 1))
         self.assertEqual(self.word("poison_used"), 0)
-        self.assertEqual(self.word("poison_doses"), 2)
+        self.assertEqual(self.word("poison_doses"), 3)
+
+    def quiver(self, value=None) -> int:
+        """308h:[7] as DSCLOG2 reaches it (the game's DS less AOO_TURN_GAP), set to VALUE first if given."""
+        at = (GDS - (0x47E0 - 0x3C4F)) * 16 + 7
+        if value is not None:
+            self.mu.mem_write(at, struct.pack("<H", value))
+        return struct.unpack("<H", self.mu.mem_read(at, 2))[0]
+
+    def test_poison_then_own_spell(self):
+        """A weapon with a spell of its own (the Terror Blade's Poison) poisons too on its first melee hit, as
+        Shattered Lands' does: the dose armed, and an empty 308h:[7] made 1 so the game's second pass (a
+        quiver's spell's, 5D2DCh) casts the weapon's own; a quiver's spell there already left as it is (its
+        pass makes the second); a plain weapon, a used dose, another kit: 308h:[7] untouched."""
+        self.member(0, POISONER)
+        self.member(1, PLAIN)
+        self.item(1, RIGHT, power=120)
+        self.item(2, LEFT)
+        self.quiver(0)
+        self.assertTrue(self.hit(0, 1))
+        self.assertEqual(self.byte("pz_armed"), 1)
+        self.assertEqual(self.quiver(), 1)
+        self.mu.mem_write(TSR * 16 + self.sym["pz_armed"], b"\0")
+        self.quiver(0)
+        self.assertTrue(self.hit(0, 1))  # (the second pass: its dose used, its own spell)
+        self.assertEqual(self.byte("pz_armed"), 0)
+        self.assertEqual(self.quiver(), 0)
+        self.assertTrue(self.hit(0, 2))  # (the off hand's plain dagger: its dose alone)
+        self.assertEqual(self.quiver(), 0)
+        self.mu.mem_write(TSR * 16 + self.sym["pz_armed"], b"\0")
+        self.mu.mem_write(TSR * 16 + self.sym["poison_used"], b"\0\0")
+        self.quiver(4)
+        self.assertTrue(self.hit(0, 1))
+        self.assertEqual(self.quiver(), 4)
+        self.mu.mem_write(TSR * 16 + self.sym["pz_armed"], b"\0")
+        self.quiver(0)
+        self.assertTrue(self.hit(1, 1))  # (another kit: its own spell only)
+        self.assertEqual(self.byte("pz_armed"), 0)
+        self.assertEqual(self.quiver(), 0)
 
     def test_plain_arrow_casts_the_poison(self):
         """PLAIN_ARROW with a dose armed makes the hit's spell the sequel's poison (273, Shattered Lands' 176 by
@@ -208,6 +249,92 @@ class PoisonArrowTests(unittest.TestCase):
             self.mu.emu_start(TSR * 16 + self.sym["fine_hit"], TSR * 16 + 0xFFF0)
             self.assertEqual(struct.unpack("<h", self.mu.mem_read(SS * 16 + FRAME + 0x0A, 2))[0], want)
         self.assertEqual(self.word("fine_hits"), 1)
+
+    def test_night_hit(self):
+        """NIGHT_HIT (OFF_HAND, after ELF_HIT; DAY AND NIGHT, as DSCLOG's): with KIT_OUTDOORS' DN_NIGHT an undead's
+        THAC0 1 better, in melee or a shot; with DN_DARK too a shot by a race without infravision 2 worse; by day, other
+        races, a sheet past the 17 nothing (daynight.night_to_hit); all registers kept."""
+        from dsloader import daynight
+        hdr = TSR * 16 + self.sym["hdr"]
+
+        def thac0(sheet: int, missile: bool) -> int:
+            self.mu.mem_write(SS * 16 + FRAME + 0x0A, struct.pack("<hhhH", 14, 0, 0, sheet))
+            self.mu.mem_write(SS * 16 + FRAME + 0x12, struct.pack("<HHH", 1, 18, 2 if missile else 1))
+            self.mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+            regs = dict(cs=TSR, ds=GDS, ss=SS, esp=0x7FC, ebp=FRAME, eflags=0x2, eax=0x1111, ebx=0x2222,
+                        esi=0x5555, es=0x6666)
+            for reg, value in regs.items():
+                self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+            self.mu.emu_start(TSR * 16 + self.sym["night_hit"], TSR * 16 + 0xFFF0)
+            self.assertEqual([self.mu.reg_read(getattr(r, "UC_X86_REG_" + x.upper())) for x in ("ax", "bx", "si", "es")],
+                             [0x1111, 0x2222, 0x5555, 0x6666])
+            return struct.unpack("<h", self.mu.mem_read(SS * 16 + FRAME + 0x0A, 2))[0]
+        try:
+            for bits in (0, daynight.DN_NIGHT, daynight.DN_NIGHT | daynight.DN_DARK, 0x0F | daynight.DN_SUN_MAP):
+                self.mu.mem_write(hdr + 350, bytes((bits,)))
+                for race in range(1, 10):
+                    self.member(2, ((9, 17), race, 0))
+                    for missile in (False, True):
+                        with self.subTest(bits=bits, race=race, missile=missile):
+                            night = daynight.night_to_hit(bytes(game.SHEET_RACE) + bytes((race,)), missile, bits)
+                            self.assertEqual(thac0(2, missile), 14 - (night[1] if night else 0))
+                            self.assertEqual(thac0(17, missile), 14)
+        finally:
+            self.mu.mem_write(hdr + 350, bytes(1))
+
+    def test_night_hd(self):
+        """NIGHT_HD (TU_SITE, DAY AND NIGHT, as DSCLOG's): at night (DN_NIGHT) an undead's hit dice 1 more
+        against Turn Undead, AH 1 to tell the dice log; by day as they are."""
+        from dsloader import daynight
+        hdr = TSR * 16 + self.sym["hdr"]
+        try:
+            for bits, want in ((0, 4), (0x0F | daynight.DN_SUN_MAP, 4), (daynight.DN_NIGHT, 0x105),
+                               (daynight.DN_NIGHT | daynight.DN_DARK, 0x105)):
+                with self.subTest(bits=bits):
+                    self.mu.mem_write(hdr + 350, bytes((bits,)))
+                    self.mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+                    for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x7FC, eflags=0x2, eax=4, ebx=0x2222).items():
+                        self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+                    self.mu.emu_start(TSR * 16 + self.sym["night_hd"], TSR * 16 + 0xFFF0)
+                    self.assertEqual((self.mu.reg_read(r.UC_X86_REG_AX), self.mu.reg_read(r.UC_X86_REG_BX)),
+                                     (want, 0x2222))
+        finally:
+            self.mu.mem_write(hdr + 350, bytes(1))
+
+    def test_elf_hit(self):
+        """ELF_HIT (OFF_HAND, after FINE_HIT): an elf's THAC0 1 better with a bow, a long sword, a short sword
+        or Bloodletter, every one of the sequel's item types as game.elf_weapon has it (ravlog's layout), whatever
+        the rules; no other race, no weapon (item 9999) or a sheet past the 17 nothing; all registers kept."""
+        self.rules(0)
+        elf = self.member(2, ((9, 17), game.ELF_RACE, 0))
+        self.member(3, ((9, 17), 1, 0))
+        self.item(1)
+
+        def thac0(sheet: int, item: int, typ: int) -> int:
+            self.mu.mem_write(SS * 16 + FRAME + 0x0A, struct.pack("<hhhH", 14, 0, 0, sheet))
+            self.mu.mem_write(SS * 16 + FRAME + 0x12, struct.pack("<HH", item, typ))
+            self.mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+            regs = dict(cs=TSR, ds=GDS, ss=SS, esp=0x7FC, ebp=FRAME, eflags=0x2, eax=0x1111, ebx=0x2222,
+                        esi=0x5555, es=0x6666)
+            for reg, value in regs.items():
+                self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+            self.mu.emu_start(TSR * 16 + self.sym["elf_hit"], TSR * 16 + 0xFFF0)
+            self.assertEqual([self.mu.reg_read(getattr(r, "UC_X86_REG_" + x.upper())) for x in ("ax", "bx", "si", "es")],
+                             [0x1111, 0x2222, 0x5555, 0x6666])
+            return struct.unpack("<h", self.mu.mem_read(SS * 16 + FRAME + 0x0A, 2))[0]
+        given = []
+        for typ in range(160):
+            with self.subTest(item_type=typ):
+                self.assertEqual(thac0(2, 1, typ), 14 - game.elf_weapon(elf, typ))
+                self.assertEqual(thac0(3, 1, typ), 14)
+                if game.elf_weapon(elf, typ):
+                    given.append(typ)
+                    self.assertEqual(thac0(2, 9999, typ), 14)
+                    self.assertEqual(thac0(17, 1, typ), 14)
+        self.assertIn(13, given)  # (Bloodletter)
+        self.assertIn(18, given)  # (the sequel's bow)
+        self.assertNotIn(87, given)  # (the Rainbow, a spell's bow)
+        self.assertNotIn(6, given)  # (arrows)
 
     def test_site_table(self):
         """Sites 214 and 215 are POISON_HIT and ARROW_PLUS in SITE_TABLE and in ravager.PATCHES."""

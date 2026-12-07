@@ -1,0 +1,73 @@
+"""The day and the night's rules (Daaki's picks, 2026-12-06), both games, with the Options tab's Day and night.
+
+The helpers (DSCLOG's and DSCLOG2's DAY AND NIGHT) read the high bits of the header's KIT_OUTDOORS byte, which
+the Loader writes once a second (dicelog._kit_tick, header_bits), whatever the rules:
+
+- DN_NIGHT: the game's clock is in the night's hours (stealth.night: 18:00 to 06:00, the switch on).
+- DN_SUN_MAP: the map is open to the sun though roofed to the kits (stealth.SUN_ONLY: SL's slave pens,
+  Gemfields and serfs' field; none in the sequel).
+- DN_DARK: night, and the party under the open sky (a member's KIT_OUTDOORS bit, or DN_SUN_MAP's map).
+
+With them, at night undead hit 1 better (NIGHT_HIT) and count 1 hit die more against Turn Undead (NIGHT_HD);
+in the dark a shot by a race without infravision (NO_INFRAVISION: all but dwarves, elves and half-elves)
+is DARK_SHOT worse; and by day a fire priest (Cleric, Druid or Ranger (fire)) under the open sky casts its priest
+spells a level higher (FIRE_SUN: the duration and damage). A lit light halving a thief's hiding at night
+and the drowsy guards are stealth.py's and pickpocket.py's.
+"""
+
+from typing import Optional, Tuple
+
+from . import game, stealth
+
+DN_NIGHT, DN_SUN_MAP, DN_DARK = 0x10, 0x20, 0x40
+UNDEAD_HIT = 1  # an undead's to hit at night (NIGHT_HIT)
+DARK_SHOT = 2  # a shot's to hit in the dark without infravision (NIGHT_HIT)
+# The races without infravision, by the Dark Sun rules' race write-ups (2nd edition): only dwarves, elves and half-elves
+# see heat in the dark (60 feet); humans, half-giants, halflings, muls and thri-kreen don't. (The games' own manuals
+# give no race infravision.) DSCLOG's and DSCLOG2's NO_INFRAVISION, a bit a race.
+NO_INFRAVISION = frozenset((1, 5, 6, 7, 8))
+FIRE_PRIESTS = frozenset({3, 7, 15})  # Cleric (fire), Druid (fire), Ranger (fire): the same numbers in both games
+NIGHT_HD = 1  # the hit dice an undead counts more against Turn Undead at night
+
+
+def header_bits(gd, outdoor_bits: int) -> int:
+    """The high bits of KIT_OUTDOORS for the hour and the map, OUTDOOR_BITS the party members' under the sky."""
+    bits = 0
+    sun_map = gd.region() in stealth.SUN_ONLY
+    if sun_map:
+        bits |= DN_SUN_MAP
+    if stealth.night(gd):
+        bits |= DN_NIGHT
+        if outdoor_bits or sun_map:
+            bits |= DN_DARK
+    return bits
+
+
+def fire_bits(gd, bits: int, members: int) -> int:
+    """DSCLOG's FIRE_SUNS (Shattered Lands' header +1903): bit N while party member N (of MEMBERS) is a fire
+    priest with the sun on it (BITS, header_bits' with the members' open-sky bits: no DN_NIGHT, and its own bit
+    or DN_SUN_MAP). DSCLOG2 works the same out itself (FIRE_SUN)."""
+    if bits & DN_NIGHT:
+        return 0
+    return sum(1 << m for m in range(members)
+               if (bits & DN_SUN_MAP or bits >> m & 1) and fire_sun(gd.sheet(m), True))
+
+
+def night_to_hit(sheet: bytes, missile: bool, bits: int) -> Optional[Tuple[str, int]]:
+    """What the night adds to an attacker's to hit (its sheet SHEET; a shot MISSILE), BITS header_bits':
+    ("undead at night", 1), ("in the dark", -2) for a shot by a race without infravision, else None."""
+    if not bits & DN_NIGHT or len(sheet) <= game.SHEET_RACE:
+        return None
+    race = sheet[game.SHEET_RACE]
+    if race == game.UNDEAD:
+        return ("undead at night", UNDEAD_HIT)
+    if missile and bits & DN_DARK and race in NO_INFRAVISION:
+        return ("in the dark", -DARK_SHOT)
+    return None
+
+
+def fire_sun(sheet: bytes, sunlit: bool) -> bool:
+    """A fire priest (a Cleric, Druid or Ranger (fire) in any of the sheet's three classes) with the sun on it:
+    its priest spells a level higher."""
+    return sunlit and len(sheet) > game.SHEET_CLASSES + 2 \
+        and not FIRE_PRIESTS.isdisjoint(sheet[game.SHEET_CLASSES:game.SHEET_CLASSES + 3])

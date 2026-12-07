@@ -27,9 +27,9 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
-    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravspells, ring, rings, \
-    gff, shadows, sizes, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
+from . import aging, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
+    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
+    gff, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
 
@@ -80,7 +80,7 @@ EFFECTS: Dict[str, object] = {
 }
 # Its effects' names: 31-byte records in the program's data at load + 3C870h (its file's 41A70h), the
 # name in the first 29 bytes, EFFECT_COUNT_ALL of them (some numbers unused: an empty name)
-EFFECT_RECORDS, EFFECT_RECORD, EFFECT_COUNT_ALL = 0x3C870, 31, ravspells.FRIENDS_EFFECT + 1  # (113 the game's, then the new spells')
+EFFECT_RECORDS, EFFECT_RECORD, EFFECT_COUNT_ALL = 0x3C870, 31, ravspells.WARD_EFFECT + 1  # (113 the game's, then the new spells')
 
 
 def effect_names(guest, load: int) -> Dict[int, str]:
@@ -122,6 +122,7 @@ ADDRESSES: Dict[str, object] = {
     "CREATURE_SIZE": ravager.CREATURE_SIZE, "SHEET_SIZE": ravager.SHEET_SIZE, "ITEM_SIZE": ravager.ITEM_SIZE,
     "WHOSE_TURN": ravager.WHOSE_TURN, "REGION": 0x140C, "EFFECT_COUNT": 0x2100,
     "FINE_BOW_NAME": ravager.FINE_BOW_NAME,  # (the Spellarcher's Fine Bow: DSCLOG2's FINE_HIT)
+    "ELF_OWN_TYPES": ravager.ELF_OWN_TYPES,  # (Bloodletter, a long sword for an elf's +1: DSCLOG2's ELF_HIT)
     # the game's flags and numbers: far pointers to SAVE chunks 30 (101 bytes) and 31 (200 words), SL's 1352h
     # and 1356h (the flags' bytes in memory the same as a loaded save's chunk, 2026-11-28; RAV_NUMBERS_PTR)
     "FLAGS_PTR": 0x15F2, "NUMBERS_PTR": 0x15F6,
@@ -277,6 +278,7 @@ RAV_SPELL_LAST = 0xEA
 # harm_bonus) and kits.arc_level's and sky_level's wizard and priest spells (the new spells 320-325)
 RAV_KIT_SPELLS = (
     ("WIZARD_LAST", ravager.RAV_WIZARD_LAST), ("NEW_WIZARD_SPELLS", ravager.RAV_NEW_WIZARD_SPELLS),
+    ("NEW_PRIEST_SPELLS", ravager.RAV_NEW_PRIEST_SPELLS),
     ("CURE_LIGHT", ravager.RAV_CURE_LIGHT), ("CURE_SERIOUS", ravager.RAV_CURE_SERIOUS),
     ("CURE_CRITICAL", ravager.RAV_CURE_CRITICAL), ("BLOOD_FLOW", ravager.RAV_BLOOD_FLOW),
     ("CURE_DICE", ravager.RAV_CURE_DICE), ("AVENGER_NO_HEAL", ravager.RAV_AVENGER_NO_HEAL),
@@ -503,7 +505,7 @@ def rav_items() -> Dict[object, Dict[str, object]]:
             itemwatch: {"USED_UP": RAV_USED_UP, "SPELL_MADE": RAV_SPELL_MADE, "BROKEN": RAV_BROKEN},
             defilerscrolls: {"DEFILER_OBJECTS": RAV_DEFILER_OBJECTS, "SCROLL_OBJECT": RAV_BOOK_OBJECT,
                              "WIZARD_SPELLS": range(0, ravager.RAV_WIZARD_LAST + 1), "MOST_LEVEL": 9,
-                             "NEW": ravager.RAV_NEW_WIZARD_SPELLS, "MAKE": rav_book, "DEAD_STATUS": RAV_DEAD_STATUS}}
+                             "NEW": tuple(ravspells.SPELLS), "MAKE": rav_book, "DEAD_STATUS": RAV_DEAD_STATUS}}
 
 
 def _layout_holders() -> Tuple[object, ...]:
@@ -595,7 +597,8 @@ def apply_layout() -> int:
     kalzith.DEAD_STATUS = RAV_DEAD_STATUS
     from . import stealth  # (hiding in shadows: the sequel's positions, regions, footprint, dying and dead)
     for name, value in (("POSITIONS", RAV_POSITIONS), ("POSITION_SIZE", RAV_POSITION_SIZE),
-                        ("OUTDOORS", RAV_OUTDOORS), ("INDOOR_TILES", {}), ("STATUS_GONE", RAV_DEAD_STATUS),
+                        ("OUTDOORS", RAV_OUTDOORS), ("INDOOR_TILES", {}), ("SUN_ONLY", frozenset()), ("LIGHT_OFFSET", 20000),
+                        ("STATUS_GONE", RAV_DEAD_STATUS),
                         ("SHEET_FOOTPRINT", ravager.sheet_field(stealth.SHEET_FOOTPRINT))):
         _SAVED.append((stealth, name, getattr(stealth, name)))
         setattr(stealth, name, value)
@@ -655,6 +658,26 @@ RAV_OUTDOORS = frozenset((0x01, 0x32, 0x3B, 0x41, 0x42, 0xFF))
 # header past the quick saves' (+1922 VIEW_REDRAW, +1924 SQUARES_ON, +1926 LIGHT's offset: DSCLOG's +242,
 # +1890, +236), LIGHT made in the sequel's colours (RED_FIRST to RED_LAST: its 1-31 cycle).
 FK_VIEW_REDRAW, FK_SQUARES_ON, FK_LIGHT = 1922, 1924, 1926
+RAV_NIGHT_OFF, NIGHT_HDR_END = 2138, 2140  # DSCLOG2's NIGHT_OFF (NIGHT_ON's offset in the tail), its header's end then
+# The night tint's open maps and roofed floors (nighttint.NightTint's OUTDOORS and INDOOR_TILES): Humbleton's map
+# (region 1) holds the forest and, in its west corner (x 0-23, y 0-56), Ptar's cave, whose floors (tiles 132-177)
+# are the cave's alone (RGN001's MAP, 2026-12-01; Codex's review of #497). Tyr's shops' floors are its yards' dirt
+# tiles, so their bounds determine whether the party is under a roof.
+# Inclusive tile rectangles traced from RGN032's town plan. Split the stepped
+# outlines at their changes of width so alleys and the open market keep the sky.
+TYR_BUILDINGS = {0x32: (
+    (1, 0, 21, 23), (23, 0, 44, 25), (24, 26, 43, 29),
+    (46, 0, 55, 19), (57, 0, 78, 18),
+    (83, 0, 91, 26), (92, 0, 107, 17), (108, 0, 117, 15), (118, 0, 125, 10),
+    (1, 31, 12, 44), (51, 27, 62, 73), (63, 27, 71, 36),
+    (63, 38, 68, 73), (70, 24, 78, 31),
+    (86, 46, 95, 74), (96, 38, 107, 75), (108, 43, 116, 73), (117, 51, 121, 69),
+    (61, 81, 69, 95), (81, 81, 126, 95),
+)}
+RAV_NIGHT_OUTDOORS = RAV_OUTDOORS - {0x01}
+RAV_NIGHT_INDOOR = {0x01: frozenset(range(132, 178))}
+RAV_CYCLED = frozenset(range(32))  # the colours the sequel cycles (1-5 blue, 6-10 violet, 11-15 green, 16-23 fire,
+# 24-31 water: ravshine) and black: the night pass keeps them
 FK_SQUARE_DRAWS, FK_F10_MOVES, FK_F10_KEPT, FK_MARK_DRAWS = 1928, 1930, 1932, 1934
 # The walkers' dust (DSCLOG2's DUST, dust.py's): its header's DUST_ON (+1972, the Loader's: 1 once LIGHT is made), the
 # puffs raised (+1974) and its signature (+1976, DUST_SIG_WORD: a helper before DUST has its code there)
@@ -790,7 +813,7 @@ SPELL_STARTS, SPELL_STARTS_ROW, SPELL_LEVELS_MOST = 0x0656, 11, 10  # (DS bytes,
 # priest: each level's first spell, 1 to 10, then the end: 0, 12, 25 ... 111, 115; 115, 127 ... 233, 235)
 SLOTS_ALL_19 = 0x13F8  # a DS byte the slot routine checks: 1 gives the party 19 of everything (SL's word 1164h)
 SPELL_COUNT, SPELL_RECORD = ravager.SPELL_COUNT, ravager.SPELL_SIZE
-SPELLS_END = ravspells.RESTORE_YOUTH + 1
+SPELLS_END = ravhigh.FIRST + len(ravhigh.SPELLS)  # (past the 8th- and 9th-level ones, 328-336)
 
 
 def spell_table(resources: bytes) -> Tuple[bytes, List[str]]:
@@ -946,6 +969,8 @@ BERSERK, BERSERK_CLASS, EXTRA_HP, SOOTHE, ANTI_MAGIC = 102, 11, 34, 187, 4
 STINK_TO_HIT = 2  # (DSCLOG2's, on a nauseated attacker's swing)
 
 
+RAV_POWERS_SEG, RAV_POWERS = ravager.DGROUP - 0x41F1, 0x7E0  # (DS less these: selector 3D0h, the powers' table)
+RAV_POWER_OWN_SEG, RAV_POWER_OWN = ravager.DGROUP - 0x3E71, 0x9CD  # (selector 370h: each member's byte a power)
 RAV_CREATION_WINDOWS = (0x1134, 0x1138)  # (DS: the creation panel's windows, far pointers: RavGameData.creation_up)
 
 
@@ -953,6 +978,10 @@ class RavGameData(game.GameData):
     """game.GameData for the sequel: its item names from its own list (NAMES_START), and only the mod's
     rule changes ported to it (ravager.RULES_PORTED: the spell slots, for one, are the game's own)."""
 
+    formation_leader_segment = 0x3C13
+    creation_sphere_mask = 0x42C2  # (SL's 4982h)
+    formation_feet = RAV_POSITIONS
+    formation_stride = RAV_POSITION_SIZE
     _rules = 0
     psionic_first = RAV_PSIONIC_FIRST
 
@@ -967,6 +996,26 @@ class RavGameData(game.GameData):
     @rules.setter
     def rules(self, value: int) -> None:  # (the Loader's settings name SL's rules: the sequel's ported ones)
         self._rules = value & ravager.RULES_PORTED
+
+    def power_score_parts(self, combatant: int, power: int) -> Optional[Tuple[str, int, int]]:
+        """SL's, from the sequel's places (DSCLOG2's PSI_COSTS and PSI_KNOWN): the powers' table at
+        selector 3D0h:7E0h, three bytes a power (the ability in bits 0-2 and the adjustment in bits 3-7
+        of the first), and the member's own byte at selector 370h:9CDh + member x 22h, its own number
+        in bits 1-7 (SL's in bits 3-7)."""
+        if not 0 <= power < game.PSIONIC_COUNT:
+            return None
+        try:
+            first = self.guest.read((self.ds - RAV_POWERS_SEG) * 16 + RAV_POWERS + power * 3, 1)[0]
+            own = 0
+            if 0 <= combatant < game.PARTY_SIZE:
+                byte = self.guest.read((self.ds - RAV_POWER_OWN_SEG) * 16 + RAV_POWER_OWN
+                                       + combatant * game.POWER_OWN_STRIDE + power, 1)[0]
+                own = max((byte >> 1) - 1, 0)
+        except (OSError, ValueError):
+            return None
+        index = first & 7
+        adjustment = (first >> 3) - 32 if first >> 3 > 15 else first >> 3
+        return (game.ABILITY_NAMES[index] if index < len(game.ABILITY_NAMES) else f"ability {index}"), adjustment, own
 
     def creation_abilities(self) -> Optional[List[int]]:
         """SL's, from the creature being made's own pointer (DS:142Dh, CREATION_CREATURE_PTR): the
@@ -1021,8 +1070,13 @@ class RavGameData(game.GameData):
 
     def spell_level(self, spell: int) -> int:
         """The spell's level: the sequel's table at DS:0656h (SPELL_STARTS), the first spell of each
-        level, a row for wizard spells then one for priest (SL's 7-byte table isn't in the sequel). 0 for a
-        psionic power or a monster's."""
+        level, a row for wizard spells then one for priest (SL's 7-byte table isn't in the sequel); the mod's
+        new wizard spells, past the table (320-325, 328-336), their own (ravspells.LEVELS, ravhigh.LEVELS: a
+        defiler's scroll of one, issue #566). 0 for a psionic power or a monster's."""
+        if spell in ravspells.LEVELS:
+            return ravspells.LEVELS[spell]
+        if spell in ravhigh.LEVELS:
+            return ravhigh.LEVELS[spell]
         if not 0 <= spell < RAV_PSIONIC_FIRST:
             return 0
         at = self.ds * 16 + SPELL_STARTS + (0 if spell < RAV_PRIEST_FIRST else SPELL_STARTS_ROW)
@@ -1082,12 +1136,11 @@ class RavGameData(game.GameData):
             return min(kits.ranger_cast_most(kit), n) if self.rules & game.RULE_LEVEL_10 else n
         return max([level(c) for c in casters] + [0])
 
-    def max_spell_slots(self, member: int, bit: int, spell_level: int, wis: bool = True, kit: bool = True) -> int:
-        """The game's slot routine (626B7h; SL's 5E0ACh, the same but for its test switch, a byte at
-        DS:13F8h, SL's word at 1164h, and which classes cast: CLASS_MAGIC)."""
-        if member < 4 and self.guest.read(self.ds * 16 + SLOTS_ALL_19, 1)[0] == 1:
-            return 19
-        return super().max_spell_slots(member, bit, spell_level, wis, kit)
+    def slots_test_switch(self) -> bool:
+        """The game's slot routine (626B7h; SL's 5E0ACh, the same but for its test switch and which
+        classes cast: CLASS_MAGIC) checks only its own switch, a byte at DS:13F8h, never SL's word
+        at 1164h (#583)."""
+        return self.guest.read(self.ds * 16 + SLOTS_ALL_19, 1)[0] == 1
 
     def adnd_slots(self, cls: int, level: int, spell_level: int) -> Optional[int]:
         """The sequel's: AD&D's to 20th level with AD&D's class tables (tables.rav_slots, DSCLOG2's
@@ -1388,7 +1441,8 @@ class RavGameData(game.GameData):
         if ravager.NAMES_GAME <= name_index < ravager.NAMES_GAME + ravager.NAMES_ROOM:
             table = self.mod_names if self.mod_names is not None else ravager.item_names()
             at = (name_index - ravager.NAMES_GAME) * ravager.NAME_KEPT
-            raw = table[at:at + ravager.NAME_KEPT].split(b"\0", 1)[0]
+            end = len(table) if name_index == ravager.NAMES_GAME + ravager.NAMES_ROOM - 1 else at + ravager.NAME_KEPT
+            raw = table[at:end].split(b"\0", 1)[0]
             if raw and game.plain_name(raw):
                 return raw.decode("ascii")
         return f"item {name_index}"
@@ -1486,7 +1540,7 @@ AR_SHOWN, AR_LATE, AR_DRAWN = 2108, 2110, 2112
 # version and its signature is still DSCLOGR1, so a word past +2012 is written only where HDR_LEN reaches past it
 # (header_holds): an older helper may have code there.
 HDR_LEN = 30
-DSCLOG2_SELL_DONE = 1884  # DSCLOG2's header (its own): SELL_SEQ as the Loader last saw to it (SHOP_LOOP waits on it)
+DSCLOG2_SAVE_OFF = 1914  # DSCLOG2's header (its own): SAVE_TEXT's offset in the tail, SELL_BOX right after it
 DSCLOG2_DAC_CHANGES = 240  # DSCLOG2's header: the palette's changes counted (its own: DSCLOG's dust count there)
 PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
@@ -1525,10 +1579,14 @@ class RavDiceLog(dicelog.DiceLog):
     # routine, 81CE1h: the effect Sunstroke's, 101; the roll's way back 81CFAh): dicelog's HEAT_RETURN, so the
     # dice log tells of it as Shattered Lands' heat
     HEAT_RETURN = bytes.fromhex("83c4048946fc6a006a01")
+    fire_suns_at = None  # (DSCLOG2's FIRE_SUN reads the sheet itself: no header byte for it)
 
     def __init__(self, guest, *args, **kwargs):
         apply_layout()
         super().__init__(ReadOnlyGuest(guest), *args, **kwargs)
+        # (the panel's and the labels' inks never the colours the sequel cycles, 1-31: its fire's
+        # run turned the panel's orange letters through yellow and back, Daaki 2026-12-06)
+        self._panel.ink_first = self._labels.ink_first = combatlog.SEQUEL_FIRST
         self._next_stock = 0.0
         self.first_pick_weapon = True  # (a new warrior's weapon a +1 of its first pick: ravfirstweapon; off for a control)
         self.kit_start_gear = True  # (a new character's gear fitted to its classes and kit: ravkitstart; off for a control)
@@ -1564,6 +1622,10 @@ class RavDiceLog(dicelog.DiceLog):
         self._ef_stats_written = None  # (a new helper at the same header: EF_STATS written anew)
         self._rav_stats_written = None  # (and STATS)
         self._untangled = None  # (and UNTANGLED)
+        # A new game (a restart reattaches this log): the tint, the ghosts and the Dresser are made
+        # again from it at their next pass, as SL's attach makes its own, never kept from the last
+        # game (the tint's tables at the old helper's address, the Dresser's old GameData).
+        self._rav_night = self._rav_ghosts = self._rav_dresser = None
         if self.text is not None:  # (the sequel's portraits apart from SL's: RAV_PORTRAITS)
             self.text = SequelText(self.text)
         return result
@@ -1623,9 +1685,12 @@ class RavDiceLog(dicelog.DiceLog):
         names = ravager.item_names([n for n in kept.split(b"\n") if n])
         if self.game is not None:
             self.game.mod_names = names  # (the dice log's names for them too: RavGameData.item_name)
-        if count * ravager.NAME_KEPT < len(names):  # (a helper before the names)
-            return
-        self.guest.guest.write(at, names)
+        if count >= 160:  # previous helper has the same first 160 rows
+            # Older helpers have no continuation row. Never write a partial string.
+            size = min(count, ravager.NAME_STORAGE_ROWS) * ravager.NAME_KEPT
+            if count == ravager.NAMES_ROOM:
+                size -= ravager.NAME_KEPT
+            self.guest.guest.write(at, names[:size])
 
     def set_rules(self, rules: int) -> None:
         """SL's, the rules ported to the sequel alone (ravager.RULES_PORTED), into DSCLOG2's header
@@ -1637,13 +1702,22 @@ class RavDiceLog(dicelog.DiceLog):
 
     def _set_stealth(self, hidden: bool, member: int = 0) -> None:
         """SL's: DSCLOG2's STEALTH (its header's +204) made writable and set, this party member's next
-        attack one from behind (MISSILE_REAR); not the hiding's sound nor the figure drawn see-through
-        (SL's SOUND_REQ and shadows: not in DSCLOG2 yet)."""
+        attack one from behind (MISSILE_REAR), the member drawn see-through while it is set (DSCLOG2's
+        GHOST_WANTED); hidden, with the hiding's sound (SOUND_REQ, +1822: DSCLOG2's SOUND_TICK plays it from
+        the map's main loop, as DSCLOG). A change has the view drawn again (VIEW_REDRAW), as SL's
+        shadows.redraw: else a thief out of hiding stayed see-through until someone took a step."""
         if self.tsr_hdr is None:
             return
-        word = (self.tsr_hdr + stealth.TSR_STEALTH, 2)
-        self.guest.allow([word])
-        self.guest.write(word[0], struct.pack("<H", 1 << member if hidden else 0))
+        word, sound = (self.tsr_hdr + stealth.TSR_STEALTH, 2), (self.tsr_hdr + dicelog.TSR_SOUND_REQ, 2)
+        redraw = (self.tsr_hdr + FK_VIEW_REDRAW, 2)
+        self.guest.allow([word, sound, redraw])
+        was = self.guest.read(word[0], 2)
+        now = struct.pack("<H", 1 << member if hidden else 0)
+        self.guest.write(word[0], now)
+        if hidden:
+            self.guest.write(sound[0], struct.pack("<H", sounds.HIDE_SOUND))
+        if now != was:
+            self.guest.write(redraw[0], struct.pack("<H", 1))
 
     def _slots_table(self) -> Optional[int]:
         """Where DSCLOG2's SLOTS_TEXT is (its header's +148, in the tail), made writable; None without the
@@ -1710,6 +1784,42 @@ class RavDiceLog(dicelog.DiceLog):
                 (self.tsr_hdr + combatlog.TSR_PANEL_ON, combatlog.TSR_KEYS + 2 - combatlog.TSR_PANEL_ON)]
         self.guest.allow(want)
         return True
+
+    def _relight_torches(self) -> List[str]:
+        from . import lightart, ravitems, torchfuel
+        with self._items_writable():
+            return torchfuel.relight(self.game, ravitems.own_object(lightart.TORCH))
+
+    def _burn_torches(self, minutes: int) -> List[str]:
+        from . import lightart, ravitems, torchfuel
+        with self._items_writable():
+            return torchfuel.burn(self.game, ravitems.own_object(lightart.TORCH), minutes)
+
+    def _night_pass(self, now: float) -> None:
+        """The map's colours for the hour under the open sky (nighttint.py, DSCLOG2's NIGHT_SITE): the
+        sequel's own cycled colours kept (RAV_CYCLED), NIGHT_ON's offset at the header's +2138."""
+        if self.game is None or self.tsr_hdr is None or not self.header_holds(NIGHT_HDR_END):
+            return
+        if self._rav_night is None:
+            self._rav_night = nighttint.NightTint(RAV_CYCLED, RAV_NIGHT_OFF, frozenset(), FK_VIEW_REDRAW,
+                                                  self._rav_region_map, RAV_NIGHT_OUTDOORS, RAV_NIGHT_INDOOR,
+                                                  buildings=TYR_BUILDINGS, picture_offset=20000)
+        at = self._rav_night.address(self.guest, self.tsr_hdr)
+        if at < 0:
+            return
+        span = nighttint.LIGHT_BYTES
+        if self._rav_night.world_capable:
+            span += 5 + len(nighttint.worldlights.EMPTY)
+        with self._writable([(at, span), (self.tsr_hdr + FK_VIEW_REDRAW, 2)]):
+            self._rav_night.update(self.game, self.tsr_hdr, self.night_tint, self._dac_changes(), now)
+    _rav_night: Optional[nighttint.NightTint] = None
+
+    def _rav_region_map(self, region: int) -> Optional[bytes]:
+        """A region's map from the sequel's RGNxxx.GFF (its 'MAP ' chunk), for the night tint's roofed floors."""
+        folder = self.game_dir if ravager.is_wotr_dir(self.game_dir) else ravager.find_dir(self.game_dir)
+        from .files import find_file
+        path = find_file(folder, "RGN%03X.GFF" % region) if folder else None  # (either case, as the game's files)
+        return nighttint.region_map(path, "MAP ", region) if path else None
 
     def _panel_pass(self, now: float) -> None:
         """The Loader's stamp (DSCLOG2 takes the panel off when it is old), the palette's changes
@@ -1779,9 +1889,9 @@ class RavDiceLog(dicelog.DiceLog):
             super()._float(thing, text, colour, now, priority)
 
     def _kit_tick(self, now: float) -> None:
-        """SL's (KIT_OUTDOORS, the dances and Wild Fighting ended with a fight), DSCLOG2's header bytes
-        for them (+350 to +355, as DSCLOG's: its KITS) made writable while the kits are on."""
-        if self.tsr_hdr is not None and self.game is not None and self.game.rules & game.RULE_KITS:
+        """SL's (KIT_OUTDOORS with the day and the night's bits, the dances and Wild Fighting ended with a
+        fight), DSCLOG2's header bytes for them (+350 to +355, as DSCLOG's: its KITS) made writable."""
+        if self.tsr_hdr is not None and self.game is not None:
             kit_bytes = (self.tsr_hdr + dicelog.TSR_KIT_OUTDOORS, KIT_HEADER_BYTES)
             self.guest.allow([kit_bytes])
         super()._kit_tick(now)
@@ -2251,7 +2361,8 @@ class RavDiceLog(dicelog.DiceLog):
         with the thief's pointer (PICK_SEQ, +2002, ahead of PICK_REPLY), their pocket tried by that thief
         (PICK_THIEF), the item gate held and the request looked at again before anything is moved (one
         DSCLOG2 gave up waiting for is dropped); what came of it into PICK_TEXT (+2012's), PICK_TAKEN set
-        and PICK_REPLY given PICK_SEQ. No XP and no purse's sound (the sequel's helper has neither)."""
+        and PICK_REPLY given PICK_SEQ; a thing or the coins lifted, the purse's sound with the words (PICK_SOUND,
+        +1824, as DSCLOG's: PP_HAND plays it). No XP (SL's three weapons worth a quest's are not the sequel's)."""
         if self.tsr_hdr is None or self.game is None:
             return []
         hdr = self.tsr_hdr
@@ -2259,7 +2370,8 @@ class RavDiceLog(dicelog.DiceLog):
         if not text_off:
             return []  # (a helper before PICK POCKETS)
         base = hdr - struct.unpack("<H", self.guest.read(hdr + dicelog.TSR_HDR_OFF, 2))[0]
-        want = [(hdr + PP_ON, PP_TEXT_OFF - PP_ON), (base + text_off, dicelog.PICK_SIZE)]
+        want = [(hdr + PP_ON, PP_TEXT_OFF - PP_ON), (base + text_off, dicelog.PICK_SIZE),
+                (hdr + dicelog.TSR_PICK_SOUND, 2)]
         self.guest.allow(want)
         if self.guest.read(hdr + PP_ON, 2) != struct.pack("<H", dicelog.PICK_BUTTON):
             self.guest.write(hdr + PP_ON, struct.pack("<H", dicelog.PICK_BUTTON))
@@ -2294,6 +2406,8 @@ class RavDiceLog(dicelog.DiceLog):
         text = (result.text if result else "").encode("cp437", "replace")[:dicelog.PICK_SIZE - 1]
         self.guest.write(base + text_off, text + b"\0")
         self.guest.write(hdr + PP_TAKEN, struct.pack("<H", int(result is not None)))
+        lifted = result is not None and result.lifted
+        self.guest.write(hdr + dicelog.TSR_PICK_SOUND, struct.pack("<H", sounds.PICK_SOUND if lifted else 0xFFFF))
         self.guest.write(hdr + PP_REPLY, seq)
         if not result:
             return []
@@ -2465,30 +2579,32 @@ class RavDiceLog(dicelog.DiceLog):
     def _loot_pass(self) -> List[str]:
         """Shattered Lands' (T or Shift+T with a container's window open: what is in it into the party's
         backpacks once the window is shut, loot.py), on DSCLOG2's LOOT_KEY (its header's +1846 to +1851,
-        DSCLOG's), the item moves writable while it runs (_items_writable). No purse's sound: DSCLOG2 has
-        no SOUND_REQ (its +1822 written to nothing)."""
+        DSCLOG's), the item moves writable while it runs (_items_writable), and SOUND_REQ (+1822) for the
+        purse's sound when something was taken, as DSCLOG's."""
         if self.tsr_hdr is None or self.game is None:
             return []
-        with self._items_writable((loot.TSR_LOOT_THING,)):
+        with self._items_writable((loot.TSR_LOOT_THING, dicelog.TSR_SOUND_REQ)):
             return super()._loot_pass()
 
+    def _sell_box(self) -> int:
+        """SELL_BOX in DSCLOG2's tail, right after SAVE_TEXT (its offset at the header's +1914, DSCLOG's +1888)."""
+        return sell.box_at(self.game, self.tsr_hdr, DSCLOG2_SAVE_OFF)
+
     def _sell_pass(self) -> List[str]:
-        """Shattered Lands' (S on a shop's screen: the member's plain gear sold once the shop is shut,
-        sell.py), on DSCLOG2's SELL_KEY and SHOP_LOOP (its header's +1852 to +1859, DSCLOG's). Then
-        SELL_DONE (+1884, DSCLOG2's own) given the S seen to (sold, or nothing to sell): SHOP_LOOP holds
-        the shop's way back to its merchant's talk till then, as the script there reads the money to
-        tell a sale from none (Notaku's "Thank you, your business is appreciated.")."""
+        """Shattered Lands' (S on a shop's screen: the shop's offer for the member's plain gear, and the sale on
+        TAKE IT, the shop still open: sell.py), on DSCLOG2's SELL_KEY, SHOP_LOOP and SELL_ASK (its header's
+        +1852 to +1859, DSCLOG's, and SELL_BOX), SELL_BOX's words and the item moves writable while it runs
+        (_items_writable), and the purse's sound (SOUND_REQ), as SL's."""
         if self.tsr_hdr is None or self.game is None:
             return []
-        with self._items_writable((DSCLOG2_SELL_DONE,)):
+        box = self._sell_box()
+        with self._items_writable((dicelog.TSR_SOUND_REQ,)):
+            before = self.guest.writable
+            self.guest.writable = before + [(box, sell.SB_TEXT + sell.SB_TEXT_LEN)]
             try:
                 return super()._sell_pass()
             finally:
-                seen = self._sell_seen
-                if seen is not None and seen[0] == self.tsr_hdr:
-                    done = struct.pack("<H", seen[1])
-                    if self.guest.read(self.tsr_hdr + DSCLOG2_SELL_DONE, 2) != done:
-                        self.guest.write(self.tsr_hdr + DSCLOG2_SELL_DONE, done)
+                self.guest.writable = before
 
     _aging_at: Optional[Tuple[bytes, Optional[int]]] = None  # (the party and the clock the last look found)
     _hastes: Optional[set] = None  # (the Hasted effects' records the last steady look found)
@@ -2500,6 +2616,14 @@ class RavDiceLog(dicelog.DiceLog):
         self.guest.writable = self.guest.writable + [r for r in savemend.save_ranges(self.game)
                                                      if r not in self.guest.writable]
         return super()._mend_saves()
+
+    def _empty_lists(self) -> List[str]:
+        """SL's, with the item lists and the party's list heads writable (_items_writable): an NPC's
+        empty list is left, its head not written (ring.release_list)."""
+        if self.game is None:
+            return []
+        with self._items_writable():
+            return super()._empty_lists()
 
     def _aging_writable(self, creatures) -> None:
         """The bytes aging.py writes made writable: for each of CREATURES (numbers) its hit points,
@@ -2530,14 +2654,19 @@ class RavDiceLog(dicelog.DiceLog):
         loaded = self._party_changed_at  # (dicelog's _party_check: when the party last changed, a game loaded)
         settled = time.monotonic() - loaded >= dicelog.LOAD_SETTLE
         if self.tsr_hdr is not None and self._hands_at != loaded and settled and not gd.in_combat():
-            # (Terrannus's shield out of his weapon hand, whatever the rules: once a load, a saved game too)
+            # (Terrannus's shield out of his weapon hand, whatever the rules; Ar'Anda's Longsword +1 Shadowseeker,
+            # with the new items, whose picture it is: once a load, a saved game too)
             due = defaultparty.rav_hands_due(gd)
-            if not due:
+            new_items = (getattr(self, "_settings", None) or {}).get("new_items", True) is not False
+            blades = defaultparty.rav_blades_due(gd) if new_items else []
+            if not due and not blades:
                 self._hands_at = loaded
             elif self._items_still():
                 try:
                     with self._items_writable():
-                        out += defaultparty.rav_hands(gd, due)
+                        if blades:  # (and Shadowseeker's power on her, as the game puts it on when it is readied)
+                            self.guest.allow(defaultparty.rav_blade_ranges(gd))
+                        out += defaultparty.rav_blades(gd, blades) + defaultparty.rav_hands(gd, due)
                 finally:
                     itemgate.release(gd)
                 self._hands_at = loaded
@@ -2566,6 +2695,33 @@ class RavDiceLog(dicelog.DiceLog):
             finally:
                 self.guest.writable = before
             self._locks_written = data
+
+    def read_languages(self, member: int) -> int:
+        """The percentage on DSCLOG2's Effects page (SH_READ_LANG); 0 when the memory can't say (it
+        runs under the stats lock: never an exception there, as SL's)."""
+        try:
+            return self._read_languages(member)
+        except (struct.error, IndexError, ValueError):
+            return 0
+
+    def _read_languages(self, member: int) -> int:
+        gd = self.game
+        level = gd.class_level(member, game.THIEF)
+        if not level:
+            return 0
+        skill = game.READ_LANGUAGES
+        race = gd.sheet(member)[game.SHEET_RACE]
+        table = (gd.load_seg + game.THIEF_TABLE_SEG) * 16
+        adjust = struct.unpack("b", self.guest.read(table + game.THIEF_RACE + 8 * race + skill, 1))[0]
+        if gd.rules & game.RULE_THIEF_TABLE:
+            scores = game.AD_D_THIEF[skill]
+            intelligence = gd.creature(member)[game.CREATURE_ABILITIES + 3]
+            chance = min(game.THIEF_MOST, scores[min(level, len(scores))-1] + adjust +
+                         game.int_read_adjustment(intelligence))
+        else:
+            base = struct.unpack("b", self.guest.read(table + skill, 1))[0]
+            chance = base + 4 * level + adjust
+        return max(0, min(100, chance))
 
     def _stats_table(self) -> Optional[int]:
         """DSCLOG2's STATS (its tail, the header's +162: RS_ENTRY), with it and the header's stamp and reply
@@ -2632,7 +2788,7 @@ class RavDiceLog(dicelog.DiceLog):
         fight may carry a scroll (defilerscrolls.py, the sequel's names: rav_items). The item moves writable while
         it runs (_items_writable, and every creature's item lists' heads: a defiler's list may be new)."""
         gd = self.game
-        if gd is None or not self.defiler_scrolls:
+        if gd is None or not (self.defiler_scrolls or self.night_tint or gd.staged_npc_lights):
             return []
         creatures = game.table_pointer(self.guest, gd.ds, game.CREATURES_PTR)
         heads = [(creatures + c * game.CREATURE_SIZE + game.CREATURE_ITEM_LISTS[0], 6)
@@ -2640,7 +2796,12 @@ class RavDiceLog(dicelog.DiceLog):
         new_spells = bool(gd.rules & game.RULE_NEW_SPELLS)
         try:
             with self._items_writable(), self._writable(heads):
-                return self._step(lambda: self.defilers.watch(gd, new_spells))
+                out = self._step(lambda: self.defilers.watch(gd, new_spells)) if self.defiler_scrolls else []
+                if self.night_tint or gd.staged_npc_lights:
+                    def head(index):
+                        return self._writable([(creatures + index * game.CREATURE_SIZE + game.CREATURE_ITEM_LISTS[0], 6)])
+                    out += self._step(lambda: npclights.give_loot(gd, True, head, enabled=self.night_tint))
+                return out
         finally:
             itemgate.release(gd)
 
@@ -2816,15 +2977,18 @@ RavDiceLog.PASS = (
     _take("write_stats"),  # (THAC0, saves and thief skills as they stand: DSCLOG2's STATS, RS_ENTRY)
     _own("ef_stats", lambda log, now, loading: log._ef_stats_pass(), dicelog.EFFECTS, says=False),  # (EC_MOD's EF_STATS)
     _own("panel", lambda log, now, loading: log._panel_pass(now), dicelog.EFFECTS),  # (the combat log's panel)
+    _own("night", lambda log, now, loading: log._night_pass(now), says=False),  # (the map by the hour: nighttint)
     _take("effect_changes"),  # (effects starting, ending, put in again)
     _own("aging", lambda log, now, loading: log._aging_pass()
          if log.game is not None and log.game.rules & game.RULE_AGING else None, dicelog.EFFECTS),
     _own("own_party", lambda log, now, loading: log._party_pass(), dicelog.EFFECTS),  # (its weapon specs and features)
     _take("loading"),
+    _take("torch_fuel"),
     _own("item_watches", lambda log, now, loading: log._item_watches_pass(), dicelog.LOADED),  # (defilers' scrolls)
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
     _own("chitinward", lambda log, now, loading: log._mend_chitinward(), dicelog.LOADED, says=False),
     _take("mend_saves"),  # (a loaded party's saves as the game's routine puts them: savemend)
+    _take("empty_lists"),  # (empty item lists an earlier Loader left: ring.mend_empty_lists)
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
     _take("journal_sync"),  # (the Journal tab: the sequel's own chain)
@@ -2840,6 +3004,7 @@ PASS_LEFT_OUT = {
     "arena_ring": "Shattered Lands' arena only",
     "drawn": "Shattered Lands' story only",
     "kalzith_sold_out": "Shattered Lands' story only",
+    "hay_sneak": "Shattered Lands' story only (Merzol's hay in the slave pens: haysneak.py)",
     "scroll": "not ported",
     "creation_tries_moved": "the sequel's creation screen is its own step (creation)",
     "creation_lines": "the sequel's creation screen is its own step (creation)",

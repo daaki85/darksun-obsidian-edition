@@ -144,10 +144,110 @@ class StealthTests(unittest.TestCase):
         self.assertEqual(lines[1], "  Dag moves silently: d100 = 34, needs 33 or less -> heard")
 
     def test_indoors(self):
-        self.region(0x29)  # the slave pens
+        self.region(0x27)  # (a roofed map: Dagolar's)
         lines, hidden = stealth.turn(self.gd, 0, rolls(25, 1))
         self.assertTrue(hidden)
         self.assertIn("needs 25 or less (25, out of the sun)", lines[0])
+
+    def at_hour(self, hour):
+        """The game's clock at HOUR on the first day (its 0 is 08:00: nighttint.START)."""
+        set_clock(self.log, ((hour - 8) % 24) * 3600)
+
+    def test_night_not_halved(self):
+        """Under the open sky at night (18:00 to 06:00) a thief hides with the whole chance; by day,
+        halved (the user's ask, 2026-12-06: hiding by night and day, not outdoors and indoors)."""
+        for hour, need in ((17, 12), (18, 25), (23, 25), (5, 25), (6, 12), (12, 12)):
+            self.at_hour(hour)
+            line = stealth.turn(self.gd, 0, rolls(99))[0][0]
+            self.assertIn(f"needs {need} or less", line, hour)
+        self.at_hour(22)
+        self.assertIn("(25, in the dark of night)", stealth.turn(self.gd, 0, rolls(99))[0][0])
+
+    def test_night_switch_off(self):
+        """With Day and night off (stealth.CLOCK), every hour is day, as before."""
+        self.at_hour(22)
+        stealth.CLOCK = False
+        try:
+            self.assertIn("halved in daylight", stealth.turn(self.gd, 0, rolls(99))[0][0])
+        finally:
+            stealth.CLOCK = True
+
+    def test_switch_reaches_the_clock_at_once(self):
+        """Day and night switched on the Options tab (the viewer sets the log's night_tint) reaches the
+        hiding rule's clock at once, not from the next start."""
+        from dsloader import dicelog
+        log = object.__new__(dicelog.DiceLog)
+        try:
+            log.night_tint = False
+            self.assertFalse(stealth.CLOCK)
+            log.night_tint = True
+            self.assertTrue(stealth.CLOCK)
+        finally:
+            stealth.CLOCK = True
+
+    def test_pens_open_to_the_sun(self):
+        """The roofless slave pens (SUN_ONLY): halved by day, whole at night; still under a roof to the
+        outdoor kits and rangers (daylight)."""
+        self.region(0x29)
+        self.assertFalse(stealth.daylight(self.gd, 0))
+        self.at_hour(12)
+        self.assertIn("needs 12 or less (25, halved in daylight)", stealth.turn(self.gd, 0, rolls(99))[0][0])
+        self.at_hour(2)
+        self.assertIn("needs 25 or less (25, in the dark of night)", stealth.turn(self.gd, 0, rolls(99))[0][0])
+
+    def test_best_sneak(self):
+        """Out of a fight (haysneak.py): the party's best at hiding times moving silently, by the same chances."""
+        from dsloader import haysneak
+        self.assertIsNone(haysneak.best_sneak(self.gd))  # (Dag at 0 hit points: no one up and about)
+        struct.pack_into("<h", self.m, CREATURES, 20)
+        self.assertEqual(haysneak.best_sneak(self.gd), (0, 12, "25, halved in daylight", 33, ""))
+        self.at_hour(21)
+        self.assertEqual(haysneak.best_sneak(self.gd)[1:3], (25, "25, in the dark of night"))
+        self.m[game_sheet() + game.SHEET_CLASSES + 1] = 0  # (a fighter only)
+        self.assertIsNone(haysneak.best_sneak(self.gd))
+
+    def light(self, obj, slot, fuel=1):
+        from dsloader import torchfuel
+        rec = bytearray(game.ITEM_SIZE)
+        struct.pack_into("<h", rec, 0, -obj)
+        rec[game.ITEM_SLOT] = slot
+        rec[torchfuel.CHARGES] = fuel
+        self.gd._worn = lambda member: iter([(1, bytes(rec), b"")])
+
+    def test_light_at_night(self):
+        """At night a lit torch, lantern or the coin halves the bearer's hiding, under a roof too; a spent
+        torch doesn't, nor anything by day (the user's pick, 2026-12-06)."""
+        from dsloader import lightart, lightslot
+        self.at_hour(23)
+        self.light(lightart.TORCH, lightslot.SLOTS[lightart.TORCH][0])
+        self.assertIn("needs 12 or less (25, in the dark of night; halved, a lit torch in the dark)",
+                      stealth.turn(self.gd, 0, rolls(99))[0][0])
+        self.region(0x27)
+        self.assertIn("needs 12 or less (25, out of the sun; halved, a lit torch in the dark)",
+                      stealth.turn(self.gd, 0, rolls(99))[0][0])
+        self.light(lightart.TORCH, lightslot.SLOTS[lightart.TORCH][0], fuel=0)
+        self.assertIn("needs 25 or less (25, out of the sun)", stealth.turn(self.gd, 0, rolls(99))[0][0])
+        self.light(lightart.LANTERN, lightslot.SLOTS[lightart.LANTERN][0])
+        self.assertIn("a lit lantern", stealth.turn(self.gd, 0, rolls(99))[0][0])
+        self.light(lightart.COIN, lightslot.SLOTS[lightart.COIN][0])
+        self.assertIn("a lit Eternal Light coin", stealth.turn(self.gd, 0, rolls(99))[0][0])
+        self.at_hour(12)
+        self.assertIn("needs 25 or less (25, out of the sun)", stealth.turn(self.gd, 0, rolls(99))[0][0])
+
+    def test_drowsy_guard_at_night(self):
+        """Out of a fight at night, Merzol at the hay is drowsy: +10 to moving silently (haysneak)."""
+        from dsloader import haysneak
+        struct.pack_into("<h", self.m, CREATURES, 20)
+        self.at_hour(2)
+        self.assertEqual(haysneak.best_sneak(self.gd)[3:], (43, " (+10, Merzol drowsy at night)"))
+        self.at_hour(10)
+        self.assertEqual(haysneak.best_sneak(self.gd)[3:], (33, ""))
+
+    def test_ranger_by_the_sky_at_night(self):
+        """A ranger hides by the terrain, not the light: under the open sky at night, the whole chance."""
+        self.ranger()
+        self.at_hour(23)
+        self.assertIn("(63, a ranger under the open sky)", stealth.turn(self.gd, 0, rolls(99))[0][0])
 
     def test_by_the_floor(self):
         """On a map with buildings (0Bh), the tile under the thief: an indoor floor, or not."""
@@ -254,6 +354,22 @@ class StealthTests(unittest.TestCase):
         lines, _ = stealth.turn(self.gd, 0, rolls(8, 16))
         self.assertIn("halved in daylight", lines[0])
         self.assertIn("backstab", lines[1])
+
+    def test_dual_class_asleep(self):
+        """A human who was a 4th level thief, or ranger, and is now a preserver: no hiding (nor a move from
+        behind) until the preserver level passes 4th, as the old class's other abilities (issue #568)."""
+        self.m[game_sheet() + game.SHEET_RACE] = game.HUMAN
+        self.m[game_sheet() + game.SHEET_CLASSES] = game.PRESERVER
+        for old in (game.THIEF, 13):
+            self.m[game_sheet() + game.SHEET_CLASSES + 1] = old
+            for level, awake in ((1, False), (4, False), (5, True)):
+                self.m[game_sheet() + game.SHEET_LEVELS] = level
+                lines, hidden = stealth.turn(self.gd, 0, rolls(1, 1))
+                self.assertEqual(hidden, awake, (old, level))
+                self.assertEqual(bool(lines), awake, (old, level))
+        self.m[game_sheet() + game.SHEET_RACE] = 0  # (not human: a multiclass, both classes at once)
+        self.m[game_sheet() + game.SHEET_LEVELS] = 1
+        self.assertTrue(stealth.turn(self.gd, 0, rolls(1, 1))[1])
 
     def test_not_a_thief(self):
         self.assertEqual(stealth.turn(self.gd, 1, rolls()), ([], False))

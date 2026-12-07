@@ -6,10 +6,11 @@ import struct
 import types
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import aging, defilerscrolls, dicelog, game, itemwatch, kits, ravager, ravlog, ravspells, tracker  # noqa: E402
+from dsloader import aging, defilerscrolls, dicelog, game, itemwatch, kits, ravager, ravhigh, ravlog, ravspells, tracker  # noqa: E402
 
 
 class FakeGuest:
@@ -377,6 +378,19 @@ class PassTests(unittest.TestCase):
     def tearDown(self):
         ravlog.restore_layout()
 
+    def test_attach_makes_the_lights_and_dresser_again(self):
+        """A restart reattaches the same log: the tint, the ghosts and the Dresser are made again from the new
+        game (the tint had kept the old helper's address), as Shattered Lands' attach makes its own."""
+        log = ravlog.RavDiceLog(FakeGuest())
+        log._rav_night, log._rav_ghosts, log._rav_dresser = object(), object(), object()
+        with mock.patch.object(dicelog.DiceLog, "attach", lambda self: "attached"), \
+                mock.patch.object(ravlog.game, "find_data_segment", lambda guest: None), \
+                mock.patch.object(ravlog.RavDiceLog, "_write_item_names", lambda self: None):
+            self.assertEqual(log.attach(), "attached")
+        self.assertIsNone(log._rav_night)
+        self.assertIsNone(log._rav_ghosts)
+        self.assertIsNone(log._rav_dresser)
+
     def test_after_rolls_runs_the_hp_watch_only(self):
         """The hit points' changes follow the rolls (each hit matched with its fall: else the round's
         end calls every hit "takes none"); nothing else of Shattered Lands' pass (the text, with no helper
@@ -581,6 +595,28 @@ class PassTests(unittest.TestCase):
         self.assertFalse(data.in_combat())
         ravlog.restore_layout()
 
+    def test_power_score_parts_from_the_sequels_places(self):
+        """A power check's parts in the sequel (2026-12-04: SL's places gave garbage, the check not logged
+        before then): the powers' table at selector 3D0h:7E0h, three bytes a power, and the member's own
+        byte at selector 370h:9CDh + 22h a member, its own number in bits 1-7. Ego Whip (25): WIS, -3;
+        a member's own number 3 counts 2."""
+        g = FakeGuest()
+        ds = 0x4982
+        data = ravlog.RavGameData(g, ds)
+        g.mem[(ds - 0x47E0 + 0x41F1) * 16 + 0x7E0 + 25 * 3] = ((-3 & 0x1F) << 3) | 4
+        g.mem[(ds - 0x47E0 + 0x3E71) * 16 + 0x9CD + 2 * 0x22 + 25] = 3 << 1
+        self.assertEqual(data.power_score_parts(2, 25), ("WIS", -3, 2))
+        self.assertEqual(data.power_score_parts(5, 25), ("WIS", -3, 0))  # (a monster's: none)
+        self.assertIsNone(data.power_score_parts(0, 34))
+
+    def test_helper_records_the_psionic_rolls(self):
+        """DSCLOG2's filters hold DSCLOG's random(low, high) one (RANGE_SITE), so the power check's d20 and
+        the defence's rolls reach the sequel's dice log (they never did before 2026-12-04)."""
+        here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        with open(os.path.join(here, "dos", "DSCLOG2.EXE"), "rb") as f:
+            exe = f.read()
+        self.assertIn(bytes([8]) + dicelog.RANGE_SITE[:8], exe)
+
     def test_panel_colours_from_the_interface(self):
         """The sequel's panel picks its colours from 16-253 (its interface's blue-greys are 232-239);
         Shattered Lands' range comes back with its layout."""
@@ -629,6 +665,26 @@ class PassTests(unittest.TestCase):
         data = ravlog.RavGameData(g, ds)
         self.assertEqual([data.spell_level(s) for s in (0, 11, 12, 27, 105, 111, 115, 126, 127, 0xEB)],
                          [1, 1, 2, 3, 9, 10, 1, 1, 2, 0])
+
+    def test_new_spells_level_and_defiler_scrolls(self):
+        """The mod's six new wizard spells (320-325, past the sequel's table) have their own levels, so the
+        production reader puts them in a defiler's scroll pool with New spells on, and only then (issue #566:
+        it read 0 for every spell past 234, and none of the six could drop)."""
+        g = FakeGuest()
+        ds = 0x4982
+        g.mem[ds * 16 + ravlog.SPELL_STARTS:ds * 16 + ravlog.SPELL_STARTS + 22] = bytes(
+            [0, 12, 25, 39, 56, 68, 81, 92, 102, 111, 115, 115, 127, 143, 165, 189, 208, 216, 231, 232, 233, 235])
+        data = ravlog.RavGameData(g, ds)
+        self.assertEqual({s: data.spell_level(s) for s in ravspells.SPELLS}, ravspells.LEVELS)
+        self.assertEqual(data.spell_level(326), 0)  # (Whirlwind's number past them: no wizard spell)
+        ravlog.apply_layout()
+        try:
+            on, off = defilerscrolls.spells(data.spell_level, True), defilerscrolls.spells(data.spell_level, False)
+        finally:
+            ravlog.restore_layout()
+        self.assertEqual({s: data.spell_level(s) for s in ravhigh.SPELLS}, ravhigh.LEVELS)
+        self.assertEqual(set(on) - set(off), set(ravspells.SPELLS))  # (not the 8th and 9th: no item has them, ravhigh)
+        self.assertTrue(set(ravspells.SPELLS).isdisjoint(off))
 
     def test_effect_caster_level(self):
         """The sequel's caster level routine (97DC5h): a wizard spell the preserver's level, a priest
@@ -699,6 +755,31 @@ class PassTests(unittest.TestCase):
         g.mem[ds * 16 + ravlog.SLOTS_ALL_19:ds * 16 + ravlog.SLOTS_ALL_19 + 2] = b"\x01\x47"
         self.assertEqual(data.max_spell_slots(0, 1, 1), 19)
         self.assertEqual(data.robe_slots(0, 1, 1, 3), 3)
+
+    def test_slots_test_switch_not_sls(self):
+        """Only the sequel's own switch counts: SL's word at DS:1164h set to 1 gives a non-caster no
+        slots (#583); every pair of the two values gives what the sequel's byte says."""
+        ds = 0x4982
+        for byte, word in ((0, 0), (0, 1), (1, 0), (1, 1)):
+            g = FakeGuest()
+            data = ravlog.RavGameData(g, ds)
+            data._worn = lambda c, lists=None: []
+            g.mem[ds * 16 + ravlog.SLOTS_ALL_19] = byte
+            struct.pack_into("<H", g.mem, ds * 16 + game.SLOTS_ALL_19, word)
+            with self.subTest(byte=byte, word=word):
+                self.assertEqual(data.max_spell_slots(0, 1, 1), 19 if byte else 0)
+
+    def test_bad_creature_index(self):
+        """The sequel's map things too: a creature record number out of the 512 is no creature (#584)."""
+        g = FakeGuest()
+        data = ravlog.RavGameData(g, 0x4982)
+        at = (data.load_seg + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF + 285 * 3
+        for index, want in ((-1, None), (512, None), (0, 0), (511, 511)):
+            struct.pack_into("<Bh", g.mem, at, 2, index)
+            with self.subTest(index=index):
+                self.assertEqual(data.combatant_creature(285), want)
+                if want is None:
+                    self.assertIsNone(data.magic_resistance(285))
 
     def test_veiled_robe_slots(self):
         """The Veiled Robe (the mod's robe type in the sequel, plus 2, on the chest) gives a wizard a slot more
@@ -1055,16 +1136,28 @@ class StealthPortTests(unittest.TestCase):
         self.assertEqual(stealth.square(ravlog.RavGameData(g, self.DS), 2), (0x12, 0x45))
 
     def test_hidden_word_written(self):
-        """_set_stealth writes DSCLOG2's STEALTH alone (no sound, no see-through figure: not in DSCLOG2)."""
-        from dsloader import stealth
+        """_set_stealth writes DSCLOG2's STEALTH and, hidden, the hiding's sound (SOUND_REQ, by SL's number:
+        DSCLOG2's PLAY_SOUND turns it into the sequel's); on a change it asks for the view drawn again
+        (VIEW_REDRAW), so the see-through figure turns solid at once; no change, no redraw."""
+        from dsloader import sounds, stealth
         g = FakeGuest()
         log = ravlog.RavDiceLog(g)
         log.tsr_hdr = 0xC91D0
+        redraw = log.tsr_hdr + ravlog.FK_VIEW_REDRAW
+        struct.pack_into("<H", g.mem, log.tsr_hdr + dicelog.TSR_SOUND_REQ, 0xFFFF)
         log._set_stealth(True, 2)
         self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + stealth.TSR_STEALTH)[0], 4)
-        self.assertEqual(g.writes, 1)
+        self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + dicelog.TSR_SOUND_REQ)[0], sounds.HIDE_SOUND)
+        self.assertEqual(struct.unpack_from("<H", g.mem, redraw)[0], 1)
+        self.assertEqual(g.writes, 3)
+        struct.pack_into("<H", g.mem, redraw, 0)  # (the helper drew it)
+        log._set_stealth(True, 2)
+        self.assertEqual(struct.unpack_from("<H", g.mem, redraw)[0], 0)
+        struct.pack_into("<H", g.mem, log.tsr_hdr + dicelog.TSR_SOUND_REQ, 0xFFFF)  # (played)
         log._set_stealth(False)
         self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + stealth.TSR_STEALTH)[0], 0)
+        self.assertEqual(struct.unpack_from("<H", g.mem, log.tsr_hdr + dicelog.TSR_SOUND_REQ)[0], 0xFFFF)
+        self.assertEqual(struct.unpack_from("<H", g.mem, redraw)[0], 1)
 
     def test_turn_lines_with_the_rule(self):
         log = ravlog.RavDiceLog(FakeGuest())

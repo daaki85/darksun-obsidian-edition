@@ -38,7 +38,8 @@ known (not offered) while the new spells are off (or, for 199-201, before
 `SEG_MOVE`). `SHINOBI_WIZARD` gives the Shinobi's casting level for the new
 spells (196-201) as for the game's wizard spells (0-68).
 
-No kit is the kit page's first row, and what a new character has.
+No kit is the kit page's first row. A new character has none chosen (`KIT_OPEN`, no row marked) until
+its kit page is used; DONE with the kit still open makes it no kit (0) in the party's sheet.
 
 ## The kit's byte
 
@@ -81,7 +82,8 @@ whenever the disciplines' window is opened other than on the way back to it
 (`KIT_KEEP`, set by VIEW PSIONICS): for a new character, or another class. The
 die's new roll clears a kit too when the classes aren't the ones the panel
 last saw (`kit_stale` against `wp_classes_seen`, which `PROBE_WP_CLASS` sets
-on a class click); a new character's default class is never clicked, so
+on a class click); a new character's first class is always clicked now (the screen opens with none),
+but
 `KIT_ROW` sets `wp_classes_seen` as well, to the classes the kit is chosen
 for.
 
@@ -208,6 +210,7 @@ bullets after the table name the kits):
 | a hit's poison | `PROBE_POISON` |
 | an arrow's plus | `PROBE_ARROW` |
 | the Fine Bow's +1 to hit | `FINE_HIT` (`PROBE_ATTACKS`), `IB_MATERIAL` |
+| an elf's +1 to hit with a bow, a long sword or a short sword (a race's, not a kit's: beside the Fine Bow's) | `ELF_HIT` (`PROBE_ATTACKS`) |
 | a priest spell's level | `PROBE_SPELL_LEVEL` |
 | saves | `PROBE_RING_SAVE` |
 | thief skills | `PROBE_BELT` |
@@ -569,7 +572,7 @@ How each of these is done:
   `kits.DUAL_BANS`). The slot kits' tables (`PROBE_SLOTS`) replace the whole count for their kind of
   magic, so they would take a new cleric's, druid's or preserver's slots' place.
 - **A new preserver's spells**, on changing class and at creation: [Preservers'
-  first spells](DEVELOPMENT-RULES.md#preservers-first-spells).
+  first spells](DEVELOPMENT-CHARACTERS.md#preservers-first-spells).
 - **Sound numbers on the sheet.** Every character. Where: the game reads a word at sheet `+42h`
   (78FDAh, `mov dx,[es:bx+42h]`: a sound to play, 4 if 0) and at `+44h` (81DE3h, `mov
   ax,[es:bx+44h]`: played if not 0), and the kit byte (`+43h`) and second sphere (`+45h`) are their
@@ -764,9 +767,10 @@ locals two bytes lower: the damage bonus `[BP-14h]`):
 | cures | Healer, Rescuer (+1 a die), Lifebinder (a die more; Blood Flow too); Cell Adjustment (+1, +1d4) | `KIT_CURE` (site 206, new); `CELL_MORE` in `CELL_HEAL` (site 11) | `push ax / jmp 65811h` at 66545h (SL's PROBE_CURE at 79619h), the healing pushed under the INT's frame; `[BP+0Eh]` the spell, `[BP+8]` the caster |
 | Cause Wounds | Wilderness Avenger (+1 a die) | `AVENGER_AREA`, `AVENGER_ONE` (sites 207, 208, new), `AV_CAUSE` | the damage stored after 80278h: `mov [bp-14h],ax` at 7E7A6h (SL's AREA_DMG at 754ECh), `mov [bp-6],ax` at 7F727h (HARM_SITE at 761A9h); DI the spell, `CAST_WHO`/`CAST_SPELL` TH_CAST's |
 | spells known | Healer (the cosmos: a spell's sphere byte 20h, or `COSMOS_MORE` at +2060), Healer and Lifebinder (no harming spells: SL's, and the sequel's own Heartseeker, Energy Drain and Symbol of Pain, `ravager.RAV_SEQUEL_HARMS`), Wilderness Avenger (no healing ones) | `HEALER_COSMOS`, `KIT_BARS` in `EL_SPHERE` (sites 90-92) | as the Elementalist's: the game's answer of 62B45h made yes or no |
-| a hit's poison | Poisoner (each hand's first melee hit a fight, `POISON_USED` at the header's +2088, cleared at the first round by `ACID_ROUND`; a weapon with a spell of its own casts that, no dose used) | `POISON_HIT` (site 214, new), then `PLAIN_ARROW` (site 49) makes the hit's spell the monsters' poison, 273 (SL's 176 by its record), cast as a weapon's (`WEAPON_CAST`: level 6, no roll) | the hit's "does the weapon cast" test, `cmp word [es:bx+10h],0` at 5D20Dh (SL's 7A6DDh in the hit's special effects, which the sequel's weapon hits don't pass through) |
+| a hit's poison | Poisoner (each hand's first melee hit a fight, `POISON_USED` at the header's +2088, cleared at the first round by `ACID_ROUND`; a weapon with a spell of its own casts that too, after the dose, as SL's does) | `POISON_HIT` (site 214, new), then `PLAIN_ARROW` (site 49) makes the hit's spell the monsters' poison, 273 (SL's 176 by its record), cast as a weapon's (`WEAPON_CAST`: level 6, no roll); for a weapon with its own spell, `POISON_HIT` puts 1 in an empty 308h:[7] (the attack's ammunition's spell), so the game's own second pass (5D2DCh, back to 5D202h) casts the weapon's spell after the dose | the hit's "does the weapon cast" test, `cmp word [es:bx+10h],0` at 5D20Dh (SL's 7A6DDh in the hit's special effects, which the sequel's weapon hits don't pass through) |
 | an arrow's plus | Spellarcher (its spell arrows from a bow, by name: +1 from 5th preserver level, +2 from 9th, +3 from 13th; anyone outside the party by its highest level) | `ARROW_PLUS` (site 215, new) | the ammunition routine's `mov es:[0009h],al`, 5D456h (SL's 58D27h): `308h:[9]` the plus the shot's damage adds (5D021h) and its magic takes where better than the bow's (5C7B5h) |
 | to hit with the Fine Bow | Spellarcher (its starting bow, `ravkitstart.fine_bow`; the party transfer keeps the name, `ravager.FINE_BOW_NAME`), whatever the rules | `FINE_HIT` from `OFF_HAND` | 5CEE8h |
+| to hit with a bow, a long sword or a short sword (Bloodletter too) | an elf, anyone of the race (a race's, not a kit's), whatever the rules | `ELF_HIT` from `OFF_HAND`, after `FINE_HIT` | 5CEE8h |
 | spell arrows made | Spellarcher (a button on the USE screen out of a fight for each touch spell it knows; a press uses a slot for one arrow, `ravarrows.make` on the Loader's side: `RavDiceLog._answer_arrows`, `ARROWS_ON` at the header's +2098 to `extras_drawn` at +2112; the arrows' objects 22616-22620 and the buttons' ICON 3050-3052 in the Loader's copies, `ravarrows.chunks` and `resource_chunks`) | `SPELL ARROWS` on PICK POCKETS' sites 180-185 (`PP_SHOW`, `PP_PUT`, `PP_CLICK`, `PP_ARM`, `PP_TEXT`, `PP_INFO`; SL's `PP_EXTRAS`, `ARROWS_ARM`, `ARROWS_ASK`, `ARROW_KNOWS`) and `PP_CLOSE` (site 240, new) | the USE window's spare places 2BE7h-2BEAh beside Turn Undead's 2BEFh; the handler 9756Eh and draw 97743h through the USE overlay's stub (47C1h, entries 66h, 6Bh); the screen's close, `cmp word [2B9Ah],0` at 9659Eh |
 | spell slots | Elementalist (a level behind), Crusader and Battle Mage (1 fewer), Seeker, Justifier, Shinobi (their own tables, WIS left out: `seeker_slots`, `justifier_slots`) | `SLOT_BEHIND`, `BEHIND_LEAST`, `KIT_TABLE` in `ADND_SLOTS` (site 34); `SHINOBI_MAGE` (site 190, new); `VEILED_SLOT` | the slot routine 626B7h, per class: its call to 62A10h at 62893h (5E240h), and the "add sp,4" after its "casts wizard spells" call to 62B45h (spell 8) at 627D6h, so a Shinobi's thief class is asked (SI the member) |
 | a thief's wizard spells | Shinobi (its own 21, `SH_SPELLS`: `kits.RAV_SHINOBI_SPELLS`; cast at its thief level less 5, `SH_CAST`) | `SH_YES` before `EL_SPHERE` (sites 90-92); `SHINOBI_CAST_LEVEL` (site 209, new); `SH_PLACE_LEVEL` in `RANGER_LEVEL`; `SHINOBI_LEVEL_UP` (site 210, new) and the Shinobi parts of `PICK_ANY`, `PICK_PAGE`, `PICK_LIST`, `PICK_TOP`, `CR_PICKS` (`SH_FIRST_SPELLS`), `SCROLL_LEARN` and `NS_SCROLL` (`SH_ROLLS`: read languages then INT), `NS_SPOOK_SAVE` | the caster level's `add sp,4` after its class level call (98h:0C1h), 97DF1h (81B16h's loop); the level up's `cmp word [bp+8],0Bh`, 957ABh (SL's PROBE_LV_PICK place); header +2076 the read roll and chance, +2078 the spell's high byte, +2080 on the counts |

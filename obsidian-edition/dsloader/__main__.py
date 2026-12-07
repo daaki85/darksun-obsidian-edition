@@ -455,7 +455,27 @@ def cmd_play(args) -> None:
         talk = collections.deque(maxlen=80)
         attached = False
         errors = set()  # (each kind of error written to play.log once)
+        from . import freeze
+        watch = freeze.Watch()  # (Dark Sun Recompiled stopping: a freeze report written by itself)
         while dosbox.poll() is None:
+            try:  # (its own try: a problem here never holds up the dice log)
+                why = watch.look(guest.read, time.monotonic())
+                if why:
+                    try:
+                        path = freeze.loader_report(guest.read, log if attached else None, "\n".join(said),
+                                                    "\n".join(talk), started, f"Written by the Loader itself: {why}.")
+                        line = f"{why}. A freeze report is saved in {path}."
+                    except OSError as e:
+                        line = f"{why}. The freeze report could not be saved: {e}"
+                    note(line)
+                    said.append(line)
+            except ProcessError:  # (the game closing: the loop's test says so)
+                pass
+            except Exception as e:
+                key = error_key(e)
+                if key not in errors:
+                    errors.add(key)
+                    note("The freeze watch carries on after: " + traceback.format_exc())
             try:
                 if not attached:
                     loaded = ravlog.running(guest)  # (True the sequel's helper, False Shattered Lands', None neither yet)
@@ -493,6 +513,23 @@ def cmd_play(args) -> None:
                     errors.add(key)
                     note("The dice log carries on after: " + traceback.format_exc())
             time.sleep(0.02)
+        if dosbox.returncode == launch.BUILD_OTHER_EXIT and launch.STARTED:
+            # (Build both in Dark Sun Recompiled's build question: the other game built too, neither started)
+            other = launch.other_game_dir(game_dir)
+            if other is None:
+                tell("The game is built. The other game's folder wasn't found, so it isn't built.")
+                return
+            second, _ = launch.launch(other, "Play " + title, build_only=True)
+            second.wait()
+            if second.returncode != 0:
+                tell(launch.closed_line(second.returncode))
+                return
+            note(launch.built_line(other))
+            launch.release_game()
+            from .viewer import run  # (Daaki: then the Loader's window, its Play buttons ready)
+            run(Layout.load(DEFAULT_LAYOUT), lambda: connect(argparse.Namespace(pid=None, host_base=None)),
+                connect_pid=lambda pid: connect(argparse.Namespace(pid=pid, host_base=None)))
+            return
         crash = launch.game_end_note()
         if dosbox.returncode != 0 or crash:
             refused = list(guest.refused) if hasattr(guest, "refused") else []

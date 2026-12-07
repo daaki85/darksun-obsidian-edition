@@ -56,7 +56,7 @@ armour.
 | Kit | Gives | Costs |
 |---|---|---|
 | [Myrmidon](#myrmidon) | a second weapon spec, the polearm; both on to mastery and grand mastery | −4 on saves against charms; initiative 2 worse |
-| [Sentinel](#sentinel) | AC 2 better with a shield in a hand | −1 on saves against wizards' and priests' spells; −1 to hit in melee without a shield |
+| [Sentinel](#sentinel) | AC 2 better with a shield in hand | −1 on saves against wizards' and priests' spells; −1 to hit in melee without a shield |
 | [Ravager](#ravager) | +1 to hit and damage in melee; a base AC by level | no missile or thrown weapons; no shield; leather armour or none |
 
 #### Myrmidon
@@ -95,8 +95,8 @@ armour.
 | Kit | Gives | Costs |
 |---|---|---|
 | [Arena Champion](#arena-champion) | with a shield in a hand, +1 to hit and damage in melee and AC 1 better | −1 to hit in melee with no shield |
-| [Twin-blade](#twin-blade) | no penalty for two weapons in light armour | no shield; no two-handed weapon but the cahulaks |
-| [Brute](#brute) | +2 to hit and damage with a two-handed melee weapon | two-handed melee weapons only, not the cahulaks |
+| [Twin-blade](#twin-blade) | no penalty for two weapons in light armour | no shield; no two-handed weapon except for the cahulaks |
+| [Brute](#brute) | +2 to hit and damage with a two-handed melee weapon | in melee two-handed weapons only, not the cahulaks; missile weapons, but no spec in them |
 
 #### Arena Champion
 
@@ -127,7 +127,7 @@ armour.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Stalker](#stalker) | +2 movement in a fight; +15 hide in shadows and move silently, hiding not halved indoors | leather armour or none |
+| [Stalker](#stalker) | +2 movement in a fight; +15 hide in shadows and move silently, hiding not halved indoors | light armour only (leather, hide or silk), where a ranger may wear any |
 | [Justifier](#justifier) | its chosen weapon spec specialized; no penalty for two weapons in any armour | one 1st-level priest spell slot from 10th level, in place of a ranger's |
 | [Seeker](#seeker) | priest spell slots from 6th level, cast at the ranger level less 5 | its sphere's weapon limits; no ranger's expertise with the bow |
 
@@ -176,8 +176,8 @@ A thief starts with a bone long sword, sling, leather chest armour.
 | Kit | Gives | Costs |
 |---|---|---|
 | [Swashbuckler](#swashbuckler) | a [warrior's THAC0](#a-warriors-thac0) with its weapon of choice | bad luck: each thief skill roll 0 to 25 worse |
-| [Assassin](#assassin) | hiding not halved in daylight; a backstab one step deadlier | −15 pick pockets and open locks; light armour only |
-| [Shinobi](#shinobi) | a few preserver spells, from a list of its own, from 6th level | no spell but its own from a scroll; few weapons; light armour only; no shield |
+| [Assassin](#assassin) | hiding not halved in daylight; a backstab one step deadlier | −15 pick pockets and open locks; light armour only, even with an earlier warrior or cleric class |
+| [Shinobi](#shinobi) | a few preserver spells, from a list of its own, from 6th level | only spells of its own list, even from a scroll; few weapons; no shield; light armour only, even with an earlier warrior or cleric class |
 
 #### Swashbuckler
 
@@ -279,7 +279,7 @@ backpack.
 | Kit | Gives | Costs |
 |---|---|---|
 | [Elementalist](#elementalist) | a second sphere's spells and weapons | spell slots a level behind |
-| [Healer](#healer) | the sphere of the cosmos; cures heal 1 more a die | the water sphere only; never the harming spells; no weapon in the off hand |
+| [Healer](#healer) | the sphere of the cosmos; cures heal 1 more a die | the water sphere only; never a harming spell (Cause Wounds, Cause Disease, Poison, Slay Living, Harm); no weapon in the off hand |
 | [Crusader](#crusader) | a [warrior's THAC0](#a-warriors-thac0) and expertise with its chosen weapon spec; a warrior's extra attacks | one fewer spell slot at each spell level |
 
 #### Elementalist
@@ -341,9 +341,9 @@ A druid starts with a club and sling.
 
 | Kit | Gives | Costs |
 |---|---|---|
-| [Grove Warden](#grove-warden) | AC 1 better for every 3 druid levels | its [sphere's weapon limits](#sphere-weapon-limits), the bow too |
-| [Lifebinder](#lifebinder) | cures heal a die more | blunt weapons only; never the harming spells |
-| [Wanderer](#wanderer) | resists fire and cold | AC 1 worse |
+| [Grove Warden](#grove-warden) | AC 1 better for every 3 druid levels | its sphere's weapon limits |
+| [Lifebinder](#lifebinder) | cures heal a die more | blunt weapons only; do not have access to any harming spells |
+| [Wanderer](#wanderer) | resists fire and cold: +3 on saves against them, half damage from fire or cold spells | AC 1 worse |
 
 #### Grove Warden
 
@@ -412,18 +412,18 @@ means an outdoor map, or open ground outside the buildings on a city map.
 
 | Kit | Race and classes | Gives | Costs |
 |---|---|---|---|
-| [Battle Dancer](#battle-dancer) | elf cleric/fighter | a dance as each fight starts: at best +1 to hit, damage and AC for some rounds; two weapons in light armour | long swords and bows only; no shield; −1 to hit, damage and AC for 1d8 rounds when it stumbles |
-| [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows, +5 move silently; hides even beside an enemy | −10 pick pockets; no shield; light armour only |
+| [Battle Dancer](#battle-dancer) | elf cleric/fighter | a dance as each fight starts: at best +1 to hit, damage and AC for some rounds; two weapons in light armour | long swords and bows only; no shield; −1 to hit, damage and AC for 1d8 rounds if it stumbles |
+| [Shadowblade](#shadowblade) | half-elf fighter/thief | +10 hide in shadows, +5 move silently; hides even beside an enemy | −10 pick pockets; no shield; light armour only, even with its fighter class |
 | [Military Scout](#military-scout) | half-elf fighter/thief | under the open sky, +10 to four thief skills, +2 initiative, +1 to hit with a bow, sling or staff sling | under a roof, −5 to the same skills; never backstabs |
-| [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage; the cause wounds spells stronger; hides and moves silently | no healing spells |
-| [Rescuer](#rescuer) | half-elf cleric/ranger | cures heal 1 more a die; +2 movement in a fight | from behind, +1 to hit, not +2; no shield |
-| [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger, two daggers more easily; +5 pick pockets and hide in shadows | −5 find/remove traps; −1 to hit with anything but a dagger; no shield |
-| [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently; Path-finder: initiative for the party | −10 pick pockets |
+| [Wilderness Avenger](#wilderness-avenger) | half-elf druid/fighter | +1 to hit and damage; Cause Wounds spells do 1 more a die; hides and moves silently as a ranger, 5 a level | no healing spells |
+| [Rescuer](#rescuer) | half-elf cleric/ranger | cures heal 1 more a die; +2 movement in a fight | their attacks from behind receive only a +1 to hit instead of +2; no shield |
+| [Ghetto Fighter](#ghetto-fighter) | dwarf fighter/thief | +1 to hit and damage with a dagger; two daggers at −0/−2 (others −2/−4); +5 pick pockets and hide in shadows | −5 find/remove traps; −1 to hit with anything but a dagger; no shield |
+| [Wayfinder](#wayfinder) | dwarf fighter/thief | +10 hide in shadows and move silently; Path-finder: the party +1 initiative, itself +3 | −10 pick pockets |
 | [Spellarcher](#spellarcher) | half-elf fighter/preserver | spell arrows: a touch spell cast onto an arrow | its weapon spec the bow alone; never a second weapon spec (in Wake of the Ravager none at 13th, as a fighter would have); no armour, helm or shield |
 | [Titan Mind](#titan-mind) | half-giant fighter/psionicist | psychometabolism powers cost 2 PSP less | telepathy powers (the defence modes too) cost 2 PSP more |
-| [Poisoner](#poisoner) | halfling fighter/thief | each melee weapon's first hit in a fight poisons | its weapon spec the dagger or short sword only; light armour only |
+| [Poisoner](#poisoner) | halfling fighter/thief | each melee weapon's first hit in a fight poisons | its weapon spec the dagger or short sword only; light armour only, even with its fighter class |
 | [Spirit Caller](#spirit-caller) | halfling cleric/psionicist | under the open sky, cleric spells cast 2 levels higher | under a roof, 1 level lower |
-| [Wasteland Seer](#wasteland-seer) | thri-kreen druid/fighter/psionicist | under the open sky, druid spells 2 levels higher and powers 2 PSP less | under a roof, spells 1 level lower and powers 1 PSP more |
+| [Wasteland Seer](#wasteland-seer) | thri-kreen druid/fighter/psionicist | under the open sky, druid spells cast 2 levels higher and powers 2 PSP less | under a roof, spells 1 level lower and powers 1 PSP more |
 | [Wild Fury](#wild-fury) | mul druid/fighter | Wild Fighting: at best one more attack a round in melee and +3 damage | fighting wild, −3 to hit and AC 3 worse |
 
 Each kit starts with its classes' gear, fitted as other kits' is ([Starting
@@ -463,10 +463,14 @@ the dice log's numbers follow where it stands.
 +1 to hit and damage against anything, melee or missile; Cause Light, Serious and
 Critical Wounds do 1 more a die (+1, +2, +3). It hides in shadows and moves
 silently as a ranger does, but at 5 a level of its best class (lower than a
-ranger's table), with its race's and DEX's adjustments; its
+ranger's table; the table below), with its race's and DEX's adjustments; its
 [hiding](FEATURES.md#hiding-in-shadows-to-backstab) gives an attack from behind (+2 to hit), never a backstab, as a ranger's
 does. **No healing spells**: it never knows Cure Light, Serious or Critical
 Wounds, Blood Flow, Heal or Water of Life.
+
+| Level (its best class's) | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Hide in shadows, move silently | 5 | 10 | 15 | 20 | 25 | 30 | 35 | 40 | 45 | 50 | 55 | 60 | 65 |
 
 #### Rescuer
 
@@ -550,7 +554,9 @@ As the Mind Bender's: the 2 counts to use a power and to keep it up, never below
 **Each melee weapon's first hit in a fight poisons**, as a dose is used up (a
 dagger in each hand, two doses a fight; not a shot or a throw): the monsters' own
 poison (as a giant spider's bite), a save against paralysis/poison/death or 10
-damage; the dice log shows the save as "vs Poison (10 damage)". Its weapon spec is
+damage; the dice log shows the save as "vs Poison (10 damage)". A weapon with a
+spell of its own casts it as well: the Terror Blade's first hit gives two saves, the
+dose's and its own Poison's. Its weapon spec is
 the dagger or the short sword only (the weapon window offers no other), the dagger
 if none is picked. **Starts with** its classes' gear, with one of its weapon spec
 (a dagger, or a short sword if that is picked) in each hand (its long sword made
@@ -838,7 +844,7 @@ thief skills, movement and initiative.
 | Wilderness Avenger | whole: to hit, damage, hiding, its Cause Wounds stronger, no healing spells |
 | Rescuer | whole: movement, from behind, no shield, cures 1 more a die |
 | Spellarcher | whole, with Shattered Lands found too, whose pictures the spell arrows use ([the kit's entry](#spellarcher-in-wake-of-the-ravager)): its spell arrows made on the USE screen out of a fight and cast on a hit at its preserver level, its Fine Bow, no armour |
-| Poisoner | whole: each hand's first melee hit a fight poisons (a weapon with a spell of its own casts that instead), its weapon spec and gear limits |
+| Poisoner | whole: each hand's first melee hit a fight poisons (a weapon with a spell of its own, the Terror Blade's Poison, casts that too, as in Shattered Lands), its weapon spec and gear limits |
 | Spirit Caller | whole: its cleric spells 2 levels higher under the open sky, 1 lower under a roof |
 | Wasteland Seer | whole: its druid spells' level and its powers' PSP costs by the sky |
 | Wild Fury | whole |

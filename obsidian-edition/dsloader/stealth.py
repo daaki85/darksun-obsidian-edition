@@ -22,11 +22,20 @@ the full chance under the open sky and half of it indoors (a Stalker, kits.py, t
 indoors too). Their attack from behind is no
 backstab (DSCLOG's own check keeps that to thieves). Someone with thief levels hides as a thief.
 
-Daylight goes by the region (the map) the party is in: open desert, rock and the arena are
-outdoors; the slave pens, the sewers, the caverns and the other underground or roofed places
-are not. A few maps have both: buildings with floors of their own on open ground. There, it
-goes by the floor under the thief: the game's map of the region (its RMAP, one tile number a
-square) says which, and the tile numbers of those maps' indoor floors are below.
+Daylight is the sun on the thief: the day's hours (NIGHT_FROM to NIGHT_UNTIL is night, on the
+game's clock as the night tint has it: nighttint.py), under the open sky. With the Options tab's
+Day and night off (CLOCK False) every hour is day, as before 2.21. The open sky goes by the region
+(the map) the party is in: open desert, rock and the arena are outdoors; the sewers, the caverns
+and the other underground or roofed places are not; the roofless slave pens, the Gemfields and the
+Serf's trading field (SUN_ONLY: the night tint's open sky) are open to the sun but count as under a
+roof for the outdoor kits (GameData.outdoors). A few maps have both: buildings with floors of their
+own on open ground. There, it goes by the floor under the thief: the game's map of the region (its
+RMAP, one tile number a square) says which, and the tile numbers of those maps' indoor floors are
+below. Rangers and the Cloak of Elvenkind go by the sky alone, at any hour (the terrain, not the
+light).
+
+Out of a fight, sneaking (sneak_chances) gives the same chances to the slave pens' haystack
+(haysneak.py), where a thief may search Merzol's hay unseen by him.
 """
 
 import struct
@@ -62,9 +71,54 @@ def square(gd: GameData, combatant: int) -> Tuple[int, int]:
     return x >> 4, y >> 4
 
 
+# The night's hours on the game's clock (nighttint's: its lights and the roofed maps' night table)
+NIGHT_FROM, NIGHT_UNTIL = 18, 6
+CLOCK = True  # the Options tab's Day and night (the Loader's night_tint): off, every hour is day
+SUN_ONLY = frozenset((0x06, 0x26, 0x29))  # (nighttint.OPEN_SKY: open to the sun, not outdoors to the kits)
+
+
+def night(gd: GameData) -> bool:
+    """The game's clock is in the night's hours (NIGHT_FROM to NIGHT_UNTIL), with CLOCK on."""
+    if not CLOCK:
+        return False
+    seconds = gd.game_time()
+    if seconds is None:
+        return False
+    from .nighttint import DAY, START
+    hour = (seconds + START) % DAY // 3600
+    return hour >= NIGHT_FROM or hour < NIGHT_UNTIL
+
+
+LIGHT_OFFSET = 0  # (the light items' object numbers past this: the sequel's 20000, ravlog's; nighttint.carriers)
+DROWSY = 10  # at night, out of a fight: moving silently past drowsy guards, picking their pockets (pickpocket.py)
+
+
+def carried_light(gd: GameData, creature: int) -> Optional[str]:
+    """The lit light a party member carries, its name ("torch", "lantern", "Eternal Light coin"), or None: a
+    torch held with fuel left, a lantern in its square or at the waist, the coin at the neck (nighttint.carriers)."""
+    from . import lightart, lightslot, torchfuel
+    found = None
+    for _, item, _ in gd._worn(creature):
+        obj = -struct.unpack_from("<h", item)[0] - LIGHT_OFFSET
+        slot = item[game.ITEM_SLOT]
+        if obj == lightart.COIN and slot in lightslot.SLOTS[lightart.COIN]:
+            return "Eternal Light coin"
+        if obj == lightart.LANTERN and slot in lightslot.SLOTS[lightart.LANTERN]:
+            found = "lantern"
+        elif obj == lightart.TORCH and slot in lightslot.SLOTS[lightart.TORCH] and item[torchfuel.CHARGES] \
+                and found is None:
+            found = "torch"
+    return found
+
+
+def sunlit(gd: GameData, combatant: int) -> bool:
+    """The sun is on the combatant: day, and under the open sky (daylight, or SUN_ONLY's maps)."""
+    return not night(gd) and (gd.region() in SUN_ONLY or daylight(gd, combatant))
+
+
 def daylight(gd: GameData, combatant: int) -> bool:
     """The thief stands under the open sky: an outdoor map, or open ground on a map with
-    buildings."""
+    buildings (whatever the hour: sunlit adds the clock)."""
     region = gd.region()
     if region in OUTDOORS:
         return True
@@ -122,11 +176,17 @@ def touching(a: Tuple[int, int, int, int], b: Tuple[int, int, int, int]) -> bool
 def chance(gd: GameData, creature: int, skill: int) -> Optional[int]:
     """A thief's chance before what it wears (turn adds that, and says so), at most MOST (even
     without RULE_THIEF_TABLE: these rolls are the rule's own)."""
+    if not gd.class_awake(creature, (game.THIEF,)):  # (a human's thief class asleep: issue #568)
+        return None
     skills = gd.thief_skills_now(creature, (skill,), gear=False)
     return min(MOST, skills[0][1]) if skills else None
 
 
 def ranger_chance(gd: GameData, creature: int, skill: int) -> Optional[int]:
+    """A ranger's chance (or a Wilderness Avenger's) before what it wears; None if neither, or with the
+    ranger class asleep (a human who has changed class, until the new class's level passes it: issue #568)."""
+    if gd.ranger_level(creature) and not gd.class_awake(creature, game.RANGER_CLASSES):
+        return None
     return gd.ranger_skill_now(creature, skill, gear=False)
 
 
@@ -172,56 +232,59 @@ def wears(gd: GameData, creature: int, type_: int, slot: int) -> bool:
                for _, item, _ in gd._worn(creature))
 
 
-def turn(gd: GameData, combatant: int, roll: Callable[[], int], gear: bool = True) -> Tuple[List[str], bool]:
-    """A party member's turn has come in a fight: if a thief or a ranger, the hiding and moving
-    silently, with a worn cloak's and boots' bonuses if GEAR.
-    (log lines, whether their next attack is from behind)."""
-    creature = gd.combatant_creature(combatant)
-    if creature is None or creature >= game.PARTY_SIZE:
-        return [], False
+def hide_chance(gd: GameData, creature: int, combatant: int, gear: bool = True,
+                beside: Optional[str] = None) -> Optional[Tuple[int, str, bool]]:
+    """A thief's or a ranger's chance to hide in shadows where the combatant stands, with a worn cloak's
+    bonus if GEAR, the light (sunlit) or the roof (a ranger's), the Cloak of Elvenkind and a Swashbuckler's
+    bad luck: (need, why, ranger); None if neither. BESIDE: the enemy next to a Shadowblade (said)."""
     hide = chance(gd, creature, HIDE)
-    of = chance
     ranger = hide is None
     if ranger:
-        hide, of = ranger_chance(gd, creature, HIDE), ranger_chance
+        hide = ranger_chance(gd, creature, HIDE)
     if hide is None:
-        return [], False
+        return None
     elven_cloak = wears(gd, creature, game.ELVEN_CLOAK_TYPE, game.CLOAK_SLOT)
     extra, note = worn_bonus(gd, creature, game.CLOAK_SLOT, CLOAK_HIDE, "cloak") \
         if gear and not elven_cloak else (0, "")
     shown = f"{hide}{note} = {max(hide, min(MOST, hide + extra))}" if extra else f"{hide}"
     hide = max(hide, min(MOST, hide + extra))  # (as gd.gear_skill)
-    who = gd.creature_name(creature)
-    enemy = enemy_beside(gd, combatant)
-    if enemy and kits.SHADOWBLADE not in gd.kit_ids(creature):  # (a Shadowblade hides even so: kits.py)
-        return [f"{who} can't hide in shadows: {enemy} is right beside them"], False
-    sun = daylight(gd, combatant)
-    if ranger and not sun and kits.STALKER in gd.kit_ids(creature):  # (kits.py: not halved indoors)
+    sky = daylight(gd, combatant)
+    if ranger and not sky and kits.STALKER in gd.kit_ids(creature):  # (kits.py: not halved indoors)
         need, why = hide, f"{shown}, a Stalker: not halved indoors"
     elif ranger:  # at home under the open sky (a Wilderness Avenger too: game.ranger_skill_parts)
-        need = hide if sun else hide // 2
+        need = hide if sky else hide // 2
         kind = "a ranger" if gd.ranger_level(creature) else "a Wilderness Avenger"
-        why = f"{shown}, {kind} under the open sky" if sun else f"{shown}, halved indoors for {kind}"
-    elif sun and kits.not_halved_by_sun(gd.kit_ids(creature), gd.own_race(creature)):  # (kits.py)
-        need, why = hide, f"{shown}, {kits.not_halved_by_sun(gd.kit_ids(creature), gd.own_race(creature))}: not halved in daylight"
+        why = f"{shown}, {kind} under the open sky" if sky else f"{shown}, halved indoors for {kind}"
     else:
-        need = hide // 2 if sun else hide
-        why = f"{shown}, halved in daylight" if sun else f"{shown}, out of the sun"
-    elven = ELVEN_HIDE_OUT if sun else ELVEN_HIDE_IN
+        sun = sunlit(gd, combatant)
+        whole = kits.not_halved_by_sun(gd.kit_ids(creature), gd.own_race(creature))  # (kits.py)
+        if sun and whole:
+            need, why = hide, f"{shown}, {whole}: not halved in daylight"
+        elif sun:
+            need, why = hide // 2, f"{shown}, halved in daylight"
+        else:
+            need = hide
+            why = f"{shown}, " + ("in the dark of night" if night(gd) and (sky or gd.region() in SUN_ONLY)
+                                  else "out of the sun")
+    elven = ELVEN_HIDE_OUT if sky else ELVEN_HIDE_IN
     if elven_cloak and elven > need:  # all but invisible, whatever the light
-        need, why = elven, f"Cloak of Elvenkind, {'under the open sky' if sun else 'under a roof'}"
-    if enemy:
-        why += f"; a Shadowblade, with {enemy} beside them"
-    luck = kits.bad_luck(gd.kit_ids(creature))
+        need, why = elven, f"Cloak of Elvenkind, {'under the open sky' if sky else 'under a roof'}"
+    if night(gd):  # a lit light at night gives the hider away, wherever they stand (the user's pick, 2026-12-06)
+        light = carried_light(gd, creature)
+        if light:
+            need, why = need // 2, f"{why}; halved, a lit {light} in the dark"
+    if beside:
+        why += f"; a Shadowblade, with {beside} beside them"
     if kits.SWASHBUCKLER in gd.kit_ids(creature):  # (its bad luck, rolled each time: kits.bad_luck)
+        luck = kits.bad_luck(gd.kit_ids(creature))
         need, why = max(0, need - luck), f"{why}; - {luck}, a Swashbuckler's bad luck"
-    d100 = roll()
-    hidden = d100 <= need
-    lines = [f"{who} hides in shadows: d100 = {d100}, needs {need} or less ({why}) -> "
-             + ("hidden" if hidden else "seen")]
-    if not hidden:
-        return lines, False
-    quiet = of(gd, creature, MOVE) or 0
+    return need, why, ranger
+
+
+def quiet_chance(gd: GameData, creature: int, ranger: bool, gear: bool = True) -> Tuple[int, str]:
+    """A thief's (a ranger's, RANGER) chance to move silently, with worn boots if GEAR, the Boots of
+    Elvenkind and a Swashbuckler's bad luck: (need, its note: " (33 +10 boots)" or "")."""
+    quiet = (ranger_chance if ranger else chance)(gd, creature, MOVE) or 0
     if wears(gd, creature, game.ELVEN_BOOTS_TYPE, game.FOOT):
         boots = " (Boots of Elvenkind)"
         quiet = max(quiet, ELVEN_QUIET)
@@ -232,6 +295,30 @@ def turn(gd: GameData, combatant: int, roll: Callable[[], int], gear: bool = Tru
     if kits.SWASHBUCKLER in gd.kit_ids(creature):
         luck = kits.bad_luck(gd.kit_ids(creature))
         boots, quiet = f"{boots} (- {luck}, a Swashbuckler's bad luck)", max(0, quiet - luck)
+    return quiet, boots
+
+
+def turn(gd: GameData, combatant: int, roll: Callable[[], int], gear: bool = True) -> Tuple[List[str], bool]:
+    """A party member's turn has come in a fight: if a thief or a ranger, the hiding and moving
+    silently, with a worn cloak's and boots' bonuses if GEAR.
+    (log lines, whether their next attack is from behind)."""
+    creature = gd.combatant_creature(combatant)
+    if creature is None or creature >= game.PARTY_SIZE:
+        return [], False
+    if chance(gd, creature, HIDE) is None and ranger_chance(gd, creature, HIDE) is None:
+        return [], False
+    who = gd.creature_name(creature)
+    enemy = enemy_beside(gd, combatant)
+    if enemy and kits.SHADOWBLADE not in gd.kit_ids(creature):  # (a Shadowblade hides even so: kits.py)
+        return [f"{who} can't hide in shadows: {enemy} is right beside them"], False
+    need, why, ranger = hide_chance(gd, creature, combatant, gear, enemy)
+    d100 = roll()
+    hidden = d100 <= need
+    lines = [f"{who} hides in shadows: d100 = {d100}, needs {need} or less ({why}) -> "
+             + ("hidden" if hidden else "seen")]
+    if not hidden:
+        return lines, False
+    quiet, boots = quiet_chance(gd, creature, ranger, gear)
     d100 = roll()
     unheard = d100 <= quiet
     stabs = all(kits.backstabs(k) for k in gd.kit_ids(creature))  # (a Military Scout never backstabs)

@@ -38,6 +38,15 @@ runs the Draxans stayed in the house on the street's west side, one Draxan's tur
 dice log) and neither `ravfight.py fight` nor `tabfight` freed it: start again rather than wait. A helper's counters
 in play (`ghost_draws`, `spec_hits`, ...): `helpervars.py NAME...` (`--sl` for DSCLOG).
 
+**A readied item's power, and saving in the sequel** (2026-12-04, logs/2026-12-04-ravager-aranda-shadowseeker.md): the
+game puts a weapon's helpful power on its wielder (an effect record at the game's effects, 10 bytes: owner, caster,
+spell, the effect at +6, handle +7, 15 at +8) only as the item is readied on the inventory screen, and takes it off as
+it is taken up; **a load doesn't put it on**, so an item written into a hand in memory has no power until it is taken
+up and put back (or the Loader writes the record: `defaultparty.rav_blade_power`). Look at the effects with
+`ravmem.py` (its last column). **F5 in the sequel is SOUND EFFECTS ON/OFF, not a quick save**: save with Tab (the game
+menu), the disk icon (game 141,100), SAVE (145,105), then SAVE (252,47) on the slot list; load the same way with LOAD
+(145,92) and LOAD (252,47), about 20 s.
+
 **Keys in the sequel's window** (2026-11-29): `xdotool key --window W` delivers nothing; `xdotool
 windowfocus W` first, then a plain `xdotool key`. A DOSBox of the sequel's that ignores SIGTERM (a hung
 talk) goes with `kill -9 PID`, its own pid only.
@@ -85,7 +94,8 @@ its upper memory block, its segment the INT F5h vector's; offsets from `nasm -l`
 MISSILE_REAR's first 25 bytes (914h, the class restrictions' version) became `or si,si / jnz .out / mov
 byte [bp-19h],1 / mov byte [bp-21h],1 / sub word [bp-1Eh],4` and NOPs, so every attack of the first
 member is from behind and a backstab, as the game makes one. **Tyr's thieves for a fight**: from
-`ravager-after-ambush`, the arrow keys Up 8 and Right 40 (world 1839, 1224), answer 2 ("Run along now,
+`ravager-after-ambush`, the arrow keys Up 8 and Right 40 (world 1839, 1224), or `ravgo.py y 1224 x 1835 y 1253 x
+1841` (a straight `ravgo.py x 1841 y 1253` can stop against a wall at 1265, 1259; 2026-12-06), answer 2 ("Run along now,
 pip"), Space: two thieves and two thugs; Computer Control for all four on the USE screen in the fight
 (the lower small icon by each box, game 47,52 / 100,52 / 47,112 / 100,112), Escape to close it.
 
@@ -142,6 +152,24 @@ with 112, zeros after for 3169 bytes, and the creature's effect bits are 15 byte
 free for data. The swing's `[BP+0Ah]` THAC0 holds for the call's swings (5D052h is each swing's start; the first
 when `[BP-16h]` = `[BP-0Ch]`). In play: a spell dropped on a member's portrait on USE is cast on that member, a
 drop on the list's panel brings the aim pointer up; the USE screen keeps its LEVEL between openings.
+
+**The 8th and 9th-level spells, 328-336** (2026-12-06, logs/2026-12-06-ravager-high-spells.md): the program takes
+a spell of 148h (328) or more for none (the cast at 80593h casts nothing, 96E93h gives no caster level, 754D6h
+no name): an area copy of Fireball numbered 331 did nothing until those compares were raised. An area entry
+(selector 3D0h, 18 bytes) acts as its +0 key spell: a new area spell needs an entry of its own (WW_SETUP's
+copies), else it casts the template. The fight test: `logs/files/2026-12-06-ravager-high-spells-run.sh TAG`
+(Ar'anda at preserver 18 with all nine, HP 250 for all, base AC -10, the Draxans 400 HP). **A cast is spoiled**
+(USE's icons crossed out) when the caster was hit earlier that round ("YOU WERE HIT") or moved: AC -10 and no
+step before a cast. USE's LEVEL goes round only the levels she has spells of (1, 2, 3, 8, 9 here) and keeps its
+level between openings; give it 2.5 s between clicks. An offensive single-target spell won't take an ally
+("INVALID TARGET"), and Hold Person found NO TARGET on a Draxan. `ravknow.py N` writes her slots again when a
+level shows 0. **DOSBox died, the game quitting to DOS (an empty STDOUT.TXT), at the fight's first blow** when
+DV_HIT (in the tail) made a near call to a routine in the segment: test_dsclog2_room's cross-part test caught it
+too; use `push word ROUTINE / call seg_call`. The creature record's +15h is its side: 0 the party, 4 its
+summons, 1 neutral, 7 a foe; its name is +21h (16 bytes), and a wizard's summons (Mordenkainen's Sword) is creature
+4. Ar'anda's thief class makes her hide each turn, and no foe swings at a hidden one: to have her struck, set
+her classes without the thief (`ravlevel.py set 0 40000 3 11,12 18,6`) and walk her among them. A screenshot loop that runs `xdotool search` every 2 s while ravstart.sh looks for
+the window can make ravstart.sh miss it ("No DOSBox window"): don't.
 
 **Learning the new spells in the sequel** (2026-11-26, the same log, part 3): CHOOSE A SPELL's pick sets the bitset bit
 at 936B4h (`mov es,ax / or es:[bx+39Ch],dl`, ES 370h before, the spell `[370h:7 + SI]`, the member `[370h:0B44h]`);
@@ -483,6 +511,12 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   screen), F2 load, Tab preferences (difficulty), A animations, H the view back to the party; in a fight
   W wait, G guard, Q end turn (with the mod Q opens a GUARD / WAIT / END TURN menu beside the member: click END TURN, its place found on a grab, 2026-11-30); in a talk the number keys, Space to go on. The save screen's name field:
   End, then Backspace, before typing (the cursor starts at its start).
+- **The sequel's rest at the Roost** (2026-11-29, [the rest cures by sphere](logs/2026-11-29-ravager-parity-followups.md)):
+  `pointer.py` and `click.py` are Shattered Lands' (its pointer words): in the sequel they only right-click and
+  move the party about; use `ravclick.py` (two right-clicks from the arrow give the look). After a load the party is
+  spread (DS:13FAh 1), and the arrow keys stop: press 6 first, then 5 to spread it again before the look on the
+  ring if the test is a spread party's rest. `helpervars.py rp_spell rp_best` after a rest says whether the
+  priests' pass ran at all (0 and 0: it didn't).
 - **Resting**: only at a fire ring (the Look icon on it), or a room at an inn (Tyr's Harbinger's Roost,
   25 cp, southeast of the start). The Mines of Tyr level 1 have a fire ring in the room past exit C
   (the owner's map, 2026-11-20: by the dying miner).

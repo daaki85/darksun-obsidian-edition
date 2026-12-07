@@ -47,7 +47,7 @@ class PlanarTests(unittest.TestCase):
 class SiteTests(unittest.TestCase):
     SITES = {"kp_disc_win": 62, "kp_sphere_win": 63, "kp_disc_click": 64, "kp_sphere_click": 65,
              "kp_shown": 66, "kp_class": 67, "kp_race": 68, "kp_open": 69, "dual_kit": 76,
-             "dual_ban": 89, "dual_sphere": 103}
+             "dual_ban": 89, "dual_sphere": 103}  # (and "psionic_defence", 129, psi_defend: below)
 
     def test_sites(self):
         """Each kp_ patch is DSCLOG2's SITE with its number, that site's routine of the same name."""
@@ -58,8 +58,9 @@ class SiteTests(unittest.TestCase):
             self.assertEqual(p.replacement[:3], bytes((0xCD, ravager.VEC_SITE, number)), name)
             self.assertEqual(p.replacement[3:], b"\x90" * (len(p.original) - 3), name)
             self.assertRegex(src, r"\n        dw %s +; %d SITE_" % (name, number))
-        # (89 DUAL_BAN, 103 DUAL_SPHERE; 104 a weapon's THAC0 on its lines, RS_WEAPON; 101 the devourers' DV_KILL; 102 the Wanderer's WANDER_DMG; 86 the item box's NS_INFO; 83 STORE and RECALL's RS_CLICK, 85 GEAR_DONE, 82 the shop loop's SHOP_LOOP, 79-80 Psionic Blast's, 81 RL_TRY, 84 the quick saves' GREQ_LOAD, 78 RG_TWO, 52-53 the thief table's, 54-59 the shops' and the message box's, 77 Tab's PROBE_HIT, 90-92 the second sphere's, 87-88 and 95-99 the first spells' and powers', 100 F10's F10_PIN; 105-107 the party's formation walk's FORMATION_SITE, FORMATION_IN, FORMATION_OUT; 108 Reflected Image's icon, EF_ICON; 109 the USE hover's PSP, PSP_HOVER; 119 a shot's attacks of opportunity, AOO_SHOT; 126 the equip test's thri-kreen rule, KREEN_RACE; 127 the pick's purse pointer, PP_POINTER; 128-129 none, 110-118 the level cap's, 120-125 the weapon picks)
-        self.assertEqual(len([n for n in re.findall(r"\n        dw site_none +; (\d+) ", src) if int(n) < 130]), 2)
+        # (89 DUAL_BAN, 103 DUAL_SPHERE; 104 a weapon's THAC0 on its lines, RS_WEAPON; 101 the devourers' DV_KILL; 102 the Wanderer's WANDER_DMG; 86 the item box's NS_INFO; 83 STORE and RECALL's RS_CLICK, 85 GEAR_DONE, 82 the shop loop's SHOP_LOOP, 79-80 Psionic Blast's, 81 RL_TRY, 84 the quick saves' GREQ_LOAD, 78 RG_TWO, 52-53 the thief table's, 54-59 the shops' and the message box's, 77 Tab's PROBE_HIT, 90-92 the second sphere's, 87-88 and 95-99 the first spells' and powers', 100 F10's F10_PIN; 105-107 the party's formation walk's FORMATION_SITE, FORMATION_IN, FORMATION_OUT; 108 Reflected Image's icon, EF_ICON; 109 the USE hover's PSP, PSP_HOVER; 119 a shot's attacks of opportunity, AOO_SHOT; 126 the equip test's thri-kreen rule, KREEN_RACE; 127 the pick's purse pointer, PP_POINTER; 128 the map at night, 129 a psionic defence, PSI_DEFEND, 110-118 the level cap's, 120-125 the weapon picks)
+        self.assertEqual(len([n for n in re.findall(r"\n        dw site_none +; (\d+) ", src) if int(n) < 130]), 0)
+        self.assertRegex(src, r"\n        dw psi_defend +; 129 SITE_PSI_DEFEND")
 
     FIRST = {"cr_picks": (87, "cr_picks"), "psi_grant": (88, "psi_grant"), "psi_grant_psionicist": (88, "psi_grant"),
              "psi_count": (95, "psi_count"), "psi_list": (96, "psi_list"), "psi_cycle": (97, "psi_cycle"),
@@ -229,12 +230,16 @@ class EmulatedTests(unittest.TestCase):
                             self.assertEqual(bool(got["eflags"] & 1), kits.dual_kit_banned(kid, [old], old_kids, new))
 
     def test_new_sheet(self):
-        """NEW_SHEET (DONE's copy of the creation sheet): a kit taken back (KIT_OPEN) is none, a kit chosen
-        kept, the six bytes past the game's 42h cleared."""
-        for byte, want in ((0xFF, 0), (0x02, 0x02), (0, 0)):
+        """NEW_SHEET (the creation sheet's copy to the party's, 6E6D8h): at DONE's (its call's way back in the
+        copy's frame, the game's BP) a kit not chosen (KIT_OPEN) is none; at the hit points' (6D214h) it stays
+        open, as the screen starts (2026-12-06); a kit chosen kept; the six bytes past the game's 42h cleared."""
+        done, hit_points = 0x6E162 - 0x6D090, 0x6D217 - 0x6D090
+        for byte, back, want in ((0xFF, done, 0), (0xFF, hit_points, 0xFF), (0x02, done, 0x02), (0x02, hit_points, 0x02),
+                                 (0, done, 0)):
             sheet = bytearray(b"\x55" * ravager.SHEET_SIZE)
             sheet[KIT_BYTE] = byte
             self.mu.mem_write(SS * 16 + 0x500, bytes(sheet))
+            self.mu.mem_write(SS * 16 + 0x1234 + 2, struct.pack("<H", back))
             frame = struct.pack("<HHHHH", 0xFFF0, TSR, 0x2, 0x500, SS) + bytes(10)
             self.mu.mem_write(SS * 16 + 0x700, frame)
             for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x700, eflags=0x2, ebp=0x1234).items():

@@ -141,34 +141,35 @@ cr_is_back:
         ret
 %endmacro
 
-%macro SHARED_dust_build 0
-dust_build:
+; Arguments: entry label, resident state segment register, table segment register.
+%macro SHARED_dust_build 3
+%1:
         pusha
         push es
-        mov es, [cs:far_seg]
+        mov es, [%2:far_seg]
         mov di, FAR_DUST
         xor bx, bx                      ; BX: the age
 .age:   mov si, bx
         shl si, 1
-        mov [cs:d_blocks + si], di
+        mov [%2:d_blocks + si], di
         mov ax, bx                      ; across, and up and down (as PUFF_DRAW)
         shl ax, 3
         xor dx, dx
         mov cx, DUST_LIFE
         div cx
         add ax, 3
-        mov [cs:d_rx], ax
+        mov [%2:d_rx], ax
         imul ax, ax, 9
         add ax, 8
         shr ax, 4
-        mov [cs:d_ry], ax
-        mov al, [cs:dust_dens + bx]
+        mov [%2:d_ry], ax
+        mov al, [%3:dust_dens + bx]
         xor ah, ah
-        mov [cs:d_dens], ax
-        mov al, [cs:dust_core + bx]
-        mov [cs:d_core], ax
+        mov [%2:d_dens], ax
+        mov al, [%3:dust_core + bx]
+        mov [%2:d_core], ax
         push bx
-        mov cx, [cs:d_rx]               ; how far out it is across, (x / rx)^2 of 256, by |x|
+        mov cx, [%2:d_rx]               ; how far out it is across, (x / rx)^2 of 256, by |x|
         imul cx, cx
         xor si, si
 .tab:   mov ax, si
@@ -178,64 +179,64 @@ dust_build:
         div cx
         mov bx, si
         shl bx, 1
-        mov [cs:d_extab + bx], ax
+        mov [%3:d_extab + bx], ax
         inc si
-        cmp si, [cs:d_rx]
+        cmp si, [%2:d_rx]
         jbe .tab
-        mov word [cs:d_yy], 0
-.row:   mov ax, [cs:d_yy]               ; how far out it is, up and down: (y / ry)^2, of 256
+        mov word [%2:d_yy], 0
+.row:   mov ax, [%2:d_yy]               ; how far out it is, up and down: (y / ry)^2, of 256
         imul ax, ax
         shl ax, 8
-        mov cx, [cs:d_ry]
+        mov cx, [%2:d_ry]
         imul cx, cx
         xor dx, dx
         div cx
-        mov [cs:d_ey], ax
-        mov word [cs:d_xmax], -1        ; (the widest |x| inside, on this row)
+        mov [%2:d_ey], ax
+        mov word [%2:d_xmax], -1        ; (the widest |x| inside, on this row)
         xor si, si
 .thr:   mov bx, si
         shl bx, 1
-        mov ax, [cs:d_extab + bx]       ; and across
-        add ax, [cs:d_ey]
-        mov word [cs:d_thrcore + bx], 0
+        mov ax, [%3:d_extab + bx]       ; and across
+        add ax, [%2:d_ey]
+        mov word [%3:d_thrcore + bx], 0
         cmp ax, 256
         ja .nthr
-        mov [cs:d_xmax], si
-        cmp ax, [cs:d_core]
-        setb byte [cs:d_thrcore + bx + 1]
+        mov [%2:d_xmax], si
+        cmp ax, [%2:d_core]
+        setb byte [%3:d_thrcore + bx + 1]
         imul ax, ax, 154                ; thinner toward the edge
         shr ax, 8
         neg ax
         add ax, 256
-        mul word [cs:d_dens]
+        mul word [%2:d_dens]
         shr ax, 8
-        mov [cs:d_thrcore + bx], al
+        mov [%3:d_thrcore + bx], al
 .nthr:  inc si
-        cmp si, [cs:d_rx]
+        cmp si, [%2:d_rx]
         jbe .thr
-        mov ax, [cs:d_xmax]             ; the row: the widest |x|, then x from -RX to RX
+        mov ax, [%2:d_xmax]             ; the row: the widest |x|, then x from -RX to RX
         stosw
-        mov si, [cs:d_rx]
+        mov si, [%2:d_rx]
         neg si
 .put:   mov bx, si
         or bx, bx
         jns .abs
         neg bx
 .abs:   shl bx, 1
-        mov ax, [cs:d_thrcore + bx]
+        mov ax, [%3:d_thrcore + bx]
         stosw
         inc si
-        cmp si, [cs:d_rx]
+        cmp si, [%2:d_rx]
         jle .put
-        inc word [cs:d_yy]
-        mov ax, [cs:d_yy]
-        cmp ax, [cs:d_ry]
+        inc word [%2:d_yy]
+        mov ax, [%2:d_yy]
+        cmp ax, [%2:d_ry]
         jbe .row
         pop bx
         inc bx
         cmp bx, DUST_LIFE
         jb .age
-        mov byte [cs:d_built], 1
+        mov byte [%2:d_built], 1
         pop es
         popa
         ret
@@ -2140,5 +2141,77 @@ aoo_old:
         pop ax
         ret
 .new:   stc
+        ret
+%endmacro
+
+; Process a lit row in groups of four bytes on the same VGA plane.
+%macro LIGHT_PIXELS 0
+        push bp
+        mov bp, [n_b0]
+        shl bp, 2
+        add bp, cx
+        test si, 3
+        jz %%quads
+%%one:  mov bl, [es:di]
+        mov bh, [ds:light_mask + bp]
+        mov al, [night_tab + bx]
+        mov [es:di], al
+        inc di
+        add bp, 4
+        dec si
+        test si, 3
+        jnz %%one
+%%quads:
+        shr si, 2
+        jz %%done
+%%quad: mov eax, [es:di]
+%assign lit_dx 0
+%rep 4
+        mov bl, al
+        mov bh, [ds:light_mask + bp + lit_dx]
+        mov al, [night_tab + bx]
+        ror eax, 8
+%assign lit_dx lit_dx+4
+%endrep
+        mov [es:di], eax
+        add bp, 16
+        add di, 4
+        dec si
+        jnz %%quad
+%%done: pop bp
+        mov bx, night_tab
+%endmacro
+
+; Optional Recompiled inventory observation. Both leaf calls are ordinary
+; returns in DOS. A matching lift sets AX at the first call and consumes
+; ES:DI (large dice) and SS:[BP-2Eh] (original formatted attack) at the second.
+; No bytes of the rendered inventory string are changed.
+%macro SHARED_wide_damage 3
+wide_damage:
+        xor ax, ax
+        call wide_damage_begin
+        test ax, ax
+        jz .done
+        sub sp, 32
+        cmp si, SHILLELAGH_TYPE
+        je .shillelagh
+        call %1
+        jc .same
+        jmp .parse
+.shillelagh:
+        mov ax, 0x0402
+        mov dl, -1
+.parse: call %2
+        jc .same
+        mov di, sp
+        call %3
+        jmp .send
+.same:  lea di, [bp-0x2e]
+.send:  call wide_damage_emit
+        add sp, 32
+.done:  ret
+wide_damage_begin:
+        ret
+wide_damage_emit:
         ret
 %endmacro

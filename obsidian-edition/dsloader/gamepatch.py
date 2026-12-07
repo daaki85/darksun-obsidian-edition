@@ -27,7 +27,7 @@ original DSUN.EXE is only read.
 """
 
 import struct
-from typing import NamedTuple
+from typing import NamedTuple, Tuple
 
 from . import gff
 
@@ -297,6 +297,16 @@ def ac_limit_fixed(original: bytes) -> bytes:
     work = bytes.fromhex("2d0500" "7f02" "33c0" "99" "bb0300" "f7fb" "f7d8" "050500" "eb03")  # 5 - max(levels - 5, 0) / 3
     out = head + work + bytes.fromhex("b80070") + bytes.fromhex("8946fc") + original[49:]
     return out + b"\x90" * (52 - len(out))
+PSI_DEF_SITE = NS_IMAGE + 148  # (a psionic defence: a party member's defence modes, DSCLOG's PSI_DEFEND)
+# The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
+# table has, which RL_SITES sends there. Kept at the top of the byte so that new sites (NS_IMAGE + 149
+# and on) never take one: they were 199-210 until PSI_DEF_SITE took 199, and the inventory's opening
+# then ran the psionic defence in place of clearing the squares (a word written at DS:0004, the
+# stack lost on Recompiled; 2026-12-05). DSCLOG's build fails if its sites reach LIGHT_SITE.
+LIGHT_SITE = 244
+LIGHT_SITES = 12
+NIGHT_SITE = NS_IMAGE + 147  # (the map's walls and things drawn: DSCLOG's NIGHT_PASS, the hour's colours)
+NIGHT_SITES = (0x1E707, 0x24814, 0x24B66, 0x27465, 0x274F1, 0x275A2)  # ("add sp,8" after each 1DBD:0002 call)
 
 
 def _site(number: int, length: int) -> bytes:
@@ -313,6 +323,15 @@ class Patch(NamedTuple):
     offset: int  # in DSUN.EXE
     original: bytes
     replacement: bytes
+
+
+def light_hover_jumps(name_site: int) -> Tuple[Patch, ...]:
+    # Four stock labels already pushed both words of their text pointer and jumped to
+    # the NOP before the status writer. The lantern patch turns that NOP into PUSH AX.
+    # Enter one byte later or the extra stack word corrupts the inventory event handler.
+    jumps = ((0x18, 0xEA), (0x23, 0xDF), (0x2E, 0xD4), (0x40, 0xC2))
+    return tuple(Patch(f"light_hover_jump_{offset:x}", name_site + offset,
+                       bytes((0xEB, disp)), bytes((0xEB, disp + 1))) for offset, disp in jumps)
 
 
 def _interrupt(vector: int, length: int) -> bytes:
@@ -353,6 +372,70 @@ def ammo_okay(n: int, offset: int, jump: int, site: bytes, test: bytes = OKAY_TE
     return Patch(f"ammo_okay_{n}", offset, test + bytes((jump,)), site + bytes((OKAY_JUMPS[jump],)))
 
 
+# The main hand swings first (both games; Daaki's ask, 2026-12-06). The attack set-up (58019h) asks the
+# weapon picker (5900Ah) for one weapon a call: [BP+6] the last weapon taken (-2 at first, -1 none left),
+# [BP+8] the creature's item list (10-byte entries: +1 the count in the first, +2 1 for an item, +4 its
+# index), [BP+0Ch] the distance, [BP+0Eh] where the count of usable weapons goes. The game took them in
+# the list's order, which is the order the items were got, not the hands': Ar'Anda's Obsidian Dagger, in
+# her left hand, swung before Shadowseeker in her right, so her backstab (a hidden thief's first swing)
+# was the dagger's. MAIN_HAND_FIRST is the picker written again in its own bytes: the same usable weapons
+# (an item, in hand by 58FBFh's answer 4Eh, of range 1 at a distance of 1 or less, above 1 farther off)
+# and the same count, taken in two passes, the right hand's (slot 3, the weapon hand) first and then the
+# rest in the list's order; the weapon after [BP+6] in that order is the answer. The sequel's picker
+# (5D73Bh) is the same routine with its own records (main_hand_first's arguments).
+MAIN_HAND_FIRST_SL = 0x5900A
+ITEM_RECORD = 0x15  # (an item's record: game.ITEM_SIZE)
+PICKER_SL = bytes.fromhex(  # (the game's picker, 168 bytes)
+    "558bec83ec0256578b7e0ec746feffffc7050000837e06ff7503e9840033f6eb748bc66bc00ac45e0803d826837f0201"
+    "75625666ff76080ee87aff83c4063d4e0075518bc66bc00ac45e0803d8268b47046bc015c41e5d1603d8268b470a6bc0"
+    "14c41e691603d8268a470a988bd083fa017e06837e0c017f0b83fa017516837e0c017f10ff053b76067e09837efeff75"
+    "038976fe46c45e08268a4701983bc67f808b46fe5f5ec9cb")
+
+
+def main_hand_first(at: int, item_size: int, items: int, slot: int, type_size: int, types: int,
+                    range_at: int, in_hand: int, hand_test: int, length: int, unsigned_range: bool = False) -> bytes:
+    """The weapon picker at AT (MAIN_HAND_FIRST_SL's notes) written again: the items' records ITEM_SIZE
+    bytes from the far pointer at DS:ITEMS, their hand at SLOT; the types' TYPE_SIZE bytes from DS:TYPES,
+    their range at RANGE_AT (unsigned in the sequel); IN_HAND the routine answering HAND_TEST for an item
+    in hand. NOPs to LENGTH, the routine's own."""
+    w = lambda v: struct.pack("<H", v)
+    call = struct.pack("<h", in_hand - (at + 0x7F + 3))
+    code = (bytes.fromhex("5589e55657")         # push bp / mov bp,sp / push si / push di
+            + bytes.fromhex("8b5e0e832700")    # mov bx,[bp+0Eh] / and word [bx],0: the count
+            + bytes.fromhex("bfffff")          # mov di,-1: the answer, none yet
+            + bytes.fromhex("8a6e07")          # mov ch,[bp+7]: taking at once from -2 (FFh), not after an index
+            + bytes.fromhex("b100")            # mov cl,0: the pass (0 the right hand's, 1 the rest)
+            + bytes.fromhex("837e06ff7415")    # cmp word [bp+6],-1 / je .done: none left
+            + bytes.fromhex("31f6")            # .pass: xor si,si
+            + bytes.fromhex("c45e08268a4701")  # .test: les bx,[bp+8] / mov al,es:[bx+1]: the count of entries
+            + bytes.fromhex("9839f07f0d")      # cbw / cmp ax,si / jg .next
+            + bytes.fromhex("fec180f90272eb")  # inc cl / cmp cl,2 / jb .pass
+            + bytes.fromhex("89f85f5e5dcb")    # .done: mov ax,di / pop di / pop si / pop bp / retf
+            + bytes.fromhex("6bc60a01c3")      # .next: imul ax,si,0Ah / add bx,ax: the entry
+            + bytes.fromhex("26837f02017561")  # cmp word es:[bx+2],1 / jne .skip: an item
+            + bytes.fromhex("266b4704") + bytes((item_size,))   # imul ax,es:[bx+4],ITEM_SIZE
+            + bytes.fromhex("c41e") + w(items) + bytes.fromhex("01c3")  # les bx,[ITEMS] / add bx,ax
+            + bytes.fromhex("26807f") + bytes((slot,)) + bytes.fromhex("03")  # cmp byte es:[bx+SLOT],3
+            + bytes.fromhex("b000740140")      # mov al,0 / je .r / inc ax: 0 the right hand, 1 another
+            + bytes.fromhex("38c87548")        # .r: cmp al,cl / jne .skip: not this pass's
+            + bytes.fromhex("266b470a") + bytes((type_size,))   # imul ax,es:[bx+0Ah],TYPE_SIZE
+            + bytes.fromhex("c41e") + w(types) + bytes.fromhex("01c3")  # les bx,[TYPES] / add bx,ax
+            + bytes.fromhex("268a47") + bytes((range_at,))      # mov al,es:[bx+RANGE_AT]: the range
+            + bytes.fromhex("837e0c017f06")    # cmp word [bp+0Ch],1 / jg .far
+            + bytes.fromhex("3c01752feb04")    # cmp al,1 / jne .skip / jmp .ok: range 1 hand to hand
+            + bytes.fromhex("3c01") + bytes((0x76 if unsigned_range else 0x7E, 0x29))  # .far: cmp al,1 / jbe|jle .skip
+            + bytes.fromhex("515666ff76080ee8") + call  # .ok: push cx / push si / push dword [bp+8] / push cs / call IN_HAND
+            + bytes.fromhex("83c40659")        # add sp,6 / pop cx
+            + bytes.fromhex("83f8") + bytes((hand_test,)) + bytes.fromhex("7516")  # cmp ax,HAND_TEST / jne .skip
+            + bytes.fromhex("8b5e0eff07")      # mov bx,[bp+0Eh] / inc word [bx]: counted
+            + bytes.fromhex("08ed7406")        # or ch,ch / jz .notyet
+            + bytes.fromhex("89f730edeb07")    # mov di,si / xor ch,ch / jmp .skip: the answer
+            + bytes.fromhex("3b76067502fecd")  # .notyet: cmp si,[bp+6] / jne .skip / dec ch: take the next
+            + bytes.fromhex("46e976ff"))       # .skip: inc si / jmp .test
+    assert len(code) == 0xA5 <= length
+    return code + b"\x90" * (length - len(code))
+
+
 EXTRA_HP_READS = (0x7878E, 0x787A4, 0x787BF, 0x787CF)  # (extra_hp_record's: Extra Hit Points' renewal)
 
 PATCHES = (
@@ -360,6 +443,26 @@ PATCHES = (
     Patch("rand", 0x5C22, bytes.fromhex("8b0e24418b"), _interrupt(VEC_RAND, 5)),
     # saving throw: mov al,[bp-2] / cmp al,[bp-1]
     Patch("save", 0x79BB7, bytes.fromhex("8a46fe3a46ff"), _interrupt(VEC_SAVE, 6)),
+    # Native inventory working squares and worn positions.
+    Patch("light_empty_frame", 0x6DC54, bytes.fromhex("83fe11"), _site(LIGHT_SITE + 11, 3)),
+    Patch("light_hover_name", 0x6CF6E, bytes.fromhex("1e68451890"), _site(LIGHT_SITE + 10, 3) + b"\x06\x50"),
+    *light_hover_jumps(0x6CF6E),
+    Patch("light_bind", 0x6C36D, bytes.fromhex("81fee92b"), _site(LIGHT_SITE + 3, 4)),
+    Patch("light_hover_next", 0x6DDA4, bytes.fromhex("83fe1e"), _site(LIGHT_SITE + 2, 3)),
+    Patch("light_hover_clear_next", 0x6DE38, bytes.fromhex("83fe1e"), _site(LIGHT_SITE + 2, 3)),
+    Patch("light_drag_own", 0x6E4D7, bytes.fromhex("83ff1e"), _site(LIGHT_SITE + 1, 3)),
+    Patch("light_accept", 0x6F14A, bytes.fromhex("837e0812"), _site(LIGHT_SITE + 4, 4)),
+    Patch("light_class", 0x6F15B, bytes.fromhex("268a87fcff"), _site(LIGHT_SITE + 5, 5)),
+    Patch("light_owner_list", 0x6EBBA, bytes.fromhex("83fe12"), _site(LIGHT_SITE + 6, 3)),
+    Patch("light_owner_check", 0x6EC13, bytes.fromhex("83fe24"), _site(LIGHT_SITE + 7, 3)),
+    Patch("light_wear_effect", 0x6EB70, bytes.fromhex("83fe12"), _site(LIGHT_SITE + 8, 3)),
+    Patch("light_remove_effect", 0x6ECA3, bytes.fromhex("83fe12"), _site(LIGHT_SITE + 8, 3)),
+    Patch("light_swap_effect", 0x6ED27, bytes.fromhex("83ff12"), _site(LIGHT_SITE + 9, 3)),
+    Patch("light_map_size", 0x6C30A, bytes.fromhex("666a60"), bytes.fromhex("666a78")),
+    Patch("light_clear", 0x6D824, bytes.fromhex("f3abb90600"), _site(LIGHT_SITE, 5)),
+    Patch("light_load", 0x6D8C9, bytes.fromhex("83ff1e"), _site(LIGHT_SITE + 1, 3)),
+    Patch("light_draw", 0x6DE9C, bytes.fromhex("83ff1e"), _site(LIGHT_SITE + 1, 3)),
+    Patch("light_draw_next", 0x6D5E6, bytes.fromhex("83fe1e"), _site(LIGHT_SITE + 2, 3)),
     # AC: mov ax,[bp-6] / add ax,si
     Patch("ac", 0x58FB6, bytes.fromhex("8b46fa03c6"), _interrupt(VEC_AC, 5)),
     # the dialogue window's input routine (kind, far pointer, word): push bp / mov bp,sp
@@ -415,6 +518,20 @@ PATCHES = (
     # push 0FFFF044Dh, object 1101 (DSCLOG answers with the body's object in AX, the champions'
     # Tohr-kreen's own for that champion: champions.py), then push 0FFFFh, push ax
     Patch("champion_body", 0x59412, bytes.fromhex("66684d04ffff"), _interrupt(VEC_WORN, 2) + bytes.fromhex("6aff5090")),
+    # ... and the routine that clears the Dead Bodies (object 1101) off the map as the party leaves an
+    # area, before the area is kept (DSUN.EXE 69DA2h, from the area change at 694B2h: each thing of
+    # object -1101 among the first 320 whose +0 & 7 is below 6 deleted, so bodies never outlive a
+    # visit): rewritten in its own bytes to go round twice, for -1101 and then for a dead
+    # thri-kreen's (-2666, champions.BODY: kept for good before, the arena's from every bout of a
+    # visit lying there at the next one, the user's find, 2026-12-04). The object is a local
+    # ([BP-4]: 464 at the start, 1565 taken off before each round: -1101, -2666; the high byte F5h
+    # ends it), the finder's index ([BP-2]) set to 0 for each round; the far calls' bytes (the
+    # delete at 69DD0h, the finder at 69DDFh) stay where they are, between the three patches.
+    Patch("bodies_cleared", 0x69DA2,
+          bytes.fromhex("558bec83ec02c746fe0000eb298bdac1e3058a879466b4002507003d06007d16666a006a018bdac1e305ffb79566"),
+          bytes.fromhex("5589e55068d001807efdf5743f8146fce3f98366fe00eb1e6bd8208a87946624073c067d11666a006a01ffb79566")),
+    Patch("bodies_search", 0x69DD5, bytes.fromhex("83c40868b3fb8d46fe50"), bytes.fromhex("83c408ff76fc8d46fe50")),
+    Patch("bodies_round", 0x69DE4, bytes.fromhex("83c4048bd03d0f2775c1c9cb"), bytes.fromhex("83c4043d0f2775ceebbbc9cb")),
     # the routine that lists a creature's weapons (the inventory screen, the Look box), straight
     # after drawing one: add sp,10h (DSCLOG does it, then adds that weapon's THAC0)
     Patch("weapon", 0x7276E, bytes.fromhex("83c410"), _interrupt(VEC_WEAPON, 3)),
@@ -600,6 +717,10 @@ PATCHES = (
                         "0bc0"          # or ax,ax: the staff sling
                         "7434"          # je 7C539h
                         "eb33")),       # jmp 7C53Ah
+    # ... the weapons swung in the order of the hands, the main hand's first (MAIN_HAND_FIRST_SL's notes)
+    Patch("main_hand_first", MAIN_HAND_FIRST_SL, PICKER_SL,
+          main_hand_first(MAIN_HAND_FIRST_SL, ITEM_RECORD, 0x165D, 0x11, 0x14, 0x1669, 0x0A, 0x58FBF, 0x4E,
+                          len(PICKER_SL))),
     # ... Extra Hit Points (effect 45h) ending (7872Fh, the routine an effect's removal calls first) renews
     # itself from its record's count (+9) for another 600 ticks: but it read the record at index 45h, the
     # effect's own number, not the one going (the routine isn't given it; another creature's record, or the
@@ -694,6 +815,29 @@ PATCHES = (
     # Bestow Curse (104) and Blood Flow (108): "save negates", but no save was allowed
     Patch("bestow_curse_save", 0x42C8F, bytes.fromhex("a0"), bytes.fromhex("a1")),
     Patch("blood_flow_save", 0x42D0F, bytes.fromhex("a0"), bytes.fromhex("a1")),
+    # Bestow Curse (104) until it is removed (Daaki's choice, 2026-12-06): the unit -9999, not a round, so
+    # no timer (the record's 0d1 + 0 a level made it 0 rounds: gone by the target's next turn, seen in DOSBox)
+    Patch("bestow_curse_until_removed", 0x42C77, bytes.fromhex("3c00"), bytes.fromhex("f1d8")),
+    # ... and Remove Curse (103) ends it: the handler (79545h, the spells' switch at 791F9h) only put a
+    # lowered STR back. The same test, shorter, then Cursed (12) taken off by the end of Dispel Magic's loop
+    # over the effects (793C0h: "push ax / push di / call far" the routine that ends an effect, then the
+    # loop's count 49h made 4Ah, so it leaves for the handler's end, 79830h)
+    Patch("remove_curse_ends_curse", 0x79545, bytes.fromhex(
+        "c45ef4268a4722c45ef8263a471b7c03e9d802268a471bc45ef426884722e9c702"), bytes.fromhex(
+        "c45ef8268a471bc45ef4263847227d0426884722c746fe4900b00ce95dfe909090")),
+    # ... and Dispel Magic no longer ends it (Daaki, 2026-12-06: only Remove Curse lifts a curse, as AD&D's
+    # Bestow Curse can't be dispelled). Its loop over the effects (792E6h) skips the ten its table lists
+    # (CS:0D6Eh, file 7990Eh: Biofeedback, Diseased, Feeblemind... each sent to the same skip, 79369h, by
+    # the words after it). The dispatch made a plain jump to that skip, so the words after the ten keys are
+    # free: an eleventh key, Cursed (12), and the count 11
+    Patch("dispel_skips_curse_count", 0x7930B, bytes.fromhex("b90a00"), bytes.fromhex("b90b00")),
+    Patch("dispel_skips_curse_jump", 0x79320, bytes.fromhex("2eff6714"), bytes.fromhex("eb479090")),
+    Patch("dispel_skips_curse_key", 0x79922, bytes.fromhex("c907"), bytes.fromhex("0c00")),
+    # ... nor Bless: a new effect's clashes with those on the creature (78480h, a switch on the new effect at
+    # CS:0647h, file 78707h) sent Blessed (7) to "Cursed on it: Cursed ended, Blessed not added" (784BBh). Its
+    # word made the switch's "no clash" (7864Ch): Blessed is added beside Cursed, their +1 and -1 to hit
+    # cancelling while both last (a Curse still takes a Blessed off)
+    Patch("bless_keeps_curse", 0x7871B, bytes.fromhex("fb03"), bytes.fromhex("8c05")),
     # Flaming Sphere (14): a save negates its 2d4, not halves it
     Patch("flaming_sphere_negates", 0x42142, bytes.fromhex("40"), bytes.fromhex("c0")),
     # Solid Fog (51): 1d3 rounds + 1 a caster level, not stuck until removed
@@ -1035,6 +1179,11 @@ PATCHES = (
     # the panel copied along: drawn again round it at once (DSCLOG's PANEL_FOLLOW)
     *(Patch(f"panel_follow_{n}", at, bytes.fromhex("83c408"), _site(FOLLOW_SITE, 3))
       for n, at in enumerate(FOLLOW_SITES, 1)),
+    # the map's walls and things drawn over its floor (1DBD:0002, after 2191:02FE or 2191:0452): the view,
+    # a rectangle of it, what moved, a scroll's strips; the part drawn put through the hour's colours
+    # before the game's boxes and pointer go on (DSCLOG's NIGHT_PASS, nighttint.py)
+    *(Patch(f"night_pass_{n}", at, bytes.fromhex("83c408"), _site(NIGHT_SITE, 3))
+      for n, at in enumerate(NIGHT_SITES, 1)),
     # ... and centred, on a thing (191F:01FF) or on (x, y) (191F:0281), at each routine's end: "mov
     # word [11B6h],0" (DSCLOG's CENTRE_THING, CENTRE_XY)
     Patch("panel_centre_thing", 0x1E869, bytes.fromhex("c706b6110000"), _site(CENTRE_THING_SITE, 6)),
@@ -1128,6 +1277,13 @@ PATCHES = (
     # and of the one drawing a rectangle of the view again (made to reach as far as shadows do)
     Patch("floor_all", 0x2700E, bytes.fromhex("558bec83ec1c"), _interrupt(VEC_FLOOR_ALL, 6)),
     Patch("floor_rect", 0x27162, bytes.fromhex("558bec83ec1e"), _interrupt(VEC_FLOOR_RECT, 6)),
+    # the game's bug: the rectangle routine draws its last row (its bottom, inclusive: each tile's
+    # height reaches it) only when that row is not a tile's first (a multiple of 16), as its two
+    # row tests, "cmp y,bottom / jl" and "jge", stop one row early; that row kept its old picture
+    # under figures and walls drawn again, and the night colours (NIGHT_PASS) and shadows went
+    # on it a second time: thin dark lines along the tiles' edges as the party walked. "jle", "jg".
+    Patch("floor_rect_last_row", 0x271DD, bytes.fromhex("7c03e9"), bytes.fromhex("7e03e9")),
+    Patch("floor_rect_last_row_loop", 0x272B0, bytes.fromhex("7d03e9"), bytes.fromhex("7f03e9")),
     Patch("redraw", 0x2475F, bytes.fromhex("558bec83ec08"), _interrupt(VEC_REDRAW, 6)),
     # ... and where the routine drawing again what moved starts to, its rectangle made:
     # "push word [bp+8] / push word [bp+6]"
@@ -1288,6 +1444,10 @@ PATCHES = (
     # ... and shown under the pointer on the USE screen (its line's PSP: the kit's for the character on show)
     Patch("psp_hover", 0x890A1, bytes.fromhex("268a870100"), _site(PSP_HOVER_SITE, 5)),
     Patch("psp_defence", 0x5D820, bytes.fromhex("26294702"), _interrupt(VEC_PSP_DEFENCE, 4)),
+    # a psionic defence: a party member's best defence mode it knows (or Intellect Fortress lent by a
+    # member a square away), at the manual's power score, picked by the game and paid for (DSCLOG's
+    # PSI_DEFEND; a monster's as the game has it)
+    Patch("psionic_defence", 0x5D761, bytes.fromhex("837e06047c03"), _site(PSI_DEF_SITE, 6)),
     # a cure's healing (the spells' own handler, as it goes to be healed): a Healer's and a
     # Lifebinder's (kits.cure_bonus, kits.cure_die)
     Patch("cure", 0x79619, bytes.fromhex("900e"), _interrupt(VEC_CURE, 2)),
@@ -1455,8 +1615,47 @@ PATCHES = (
     Patch("rl_score", 0x655C6, bytes.fromhex("8a46fe"), bytes((0xCD, VEC_CR_SPELLS, RL_SCORE))),
     Patch("rl_hp", 0x63A49, bytes.fromhex("0346fe"), bytes((0xCD, VEC_CR_SPELLS, RL_HP))),
     Patch("rl_roll_4", 0x65944, bytes.fromhex("26884722"), bytes((0xCD, VEC_CR_SPELLS, RL_ROLL, 0x90))),
-    Patch("rl_roll_6", 0x65979, bytes.fromhex("26884722"), bytes((0xCD, VEC_CR_SPELLS, RL_ROLL, 0x90))),
-    Patch("rl_roll_7", 0x659AE, bytes.fromhex("26884722"), bytes((0xCD, VEC_CR_SPELLS, RL_ROLL, 0x90))),
+    # The creation screen starts with nothing chosen (Daaki, 2026-12-06): no class, discipline,
+    # sphere or kit marked by itself. The game put in a fighter with P-KINESIS as the screen opened
+    # and at a new race or sex ("push 3" before its two calls to 63C95h: class 0, none; DS:4980h, the
+    # disciplines marked, 80h: none), and the first sphere at a click on a cleric, druid or ranger
+    # (DS:4982h); and P-KINESIS again at a psionicist taken back. DSCLOG puts no kit (KIT_OPEN).
+    Patch("cr_blank_open_disc", 0x65CB1, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
+    Patch("cr_blank_race_disc", 0x633B0, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
+    Patch("cr_blank_open_class", 0x660E0, bytes.fromhex("6a03"), bytes.fromhex("6a00")),
+    Patch("cr_blank_race_class", 0x633FC, bytes.fromhex("6a03"), bytes.fromhex("6a00")),
+    Patch("cr_blank_cleric_sphere", 0x634E6, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
+    Patch("cr_blank_ranger_sphere", 0x63527, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
+    Patch("cr_blank_druid_sphere", 0x63568, bytes.fromhex("c70682498000"), bytes.fromhex("c70682490000")),
+    Patch("cr_blank_psi_disc", 0x635CC, bytes.fromhex("c70680498000"), bytes.fromhex("c70680490000")),
+    # ... and the die rolls the six scores with no class too (the game's die rolled them in one of
+    # three loops, by how many classes, and with none only the age): the classes' count worked out
+    # (DS:63B32h's mask: its bits counted into [BP-2], free till 659C5h) and the one-class loop run
+    # with it (its "push 1" made "push word [bp-2]"; its jump back one byte earlier). LEAST_SCORES
+    # gives 3 for no class. The other two loops are no longer reached: their room is CR_READY's.
+    Patch("cr_roll_any", 0x65909, bytes.fromhex("3d0400740d3d0600743d3d0700746de99d0033f66a01"),
+          bytes.fromhex("33f633d2d1e813d60bc075f88956fe90909090ff76fe")),
+    Patch("cr_roll_any_loop", 0x6594C, bytes.fromhex("7ccf"), bytes.fromhex("7cce")),
+    # ... and DONE does nothing till a class, a discipline and, for a cleric, druid or ranger, a
+    # sphere are chosen (the game's DONE made a fighter with P-KINESIS of none): the click
+    # routine's table sends DONE (7D0h) to CR_READY, in the room of the die's two loops left
+    # (their far calls' bytes kept, where the overlay manager fixes up the segments), which goes on
+    # to DONE's code (662E5h) or to the routine's end (66377h), as for a button not its own.
+    Patch("cr_ready", 0x65950, bytes.fromhex(
+        "33f66a02c41ea01103de268a4722505756c41e9c11268a472198509ac000380583c40ac41ea01103de268847"
+        "224683fe067ccfeb3333f66a03c41ea01103de268a4722505756c41e9c11268a472198509ac000380583c40a"
+        "c41ea01103de268847224683fe067ccf"), bytes.fromhex(
+        "c41e9c1126807f2100742c833e8049007425833e824900751beb059ac0003805b90300268a4721fec83c0176"
+        "0a3c06740643e2efe95e09e9ed09ff368249833e9c0eff7406c70682490000e98f1790909ac0003805833e9c"
+        "0eff7503a38249c706ae498000e9d017")),
+    Patch("cr_ready_done", 0x663D7, bytes.fromhex("650e"), bytes.fromhex("d004")),
+    # ... and the die (its hit points copied back from the party's stand-in, 670F8h, which EDIT uses to
+    # load a member too) worked the sphere chosen out again from the class there: none chosen came back
+    # as the first (AIR). For a new character (DS:0E9Ch FFFFh) the sphere marked is kept: "mov word
+    # [4982h],0" (67127h) and "mov word [49AEh],80h" after the classes' loop (67182h) go to two pieces of
+    # CR_READY's room (the mask pushed, then put back; EDIT's still worked out as the game does).
+    Patch("cr_keep_sphere", 0x67127, bytes.fromhex("c70682490000"), bytes.fromhex("e960e8909090")),
+    Patch("cr_keep_sphere_back", 0x67182, bytes.fromhex("c706ae498000"), bytes.fromhex("58e91fe89090")),
     # the creation screen's ability labels (STR: to CHR:, 6511Fh) in its own white (34h): the
     # routine prints them in the colour the last screen left (DS:326Eh: a character screen's
     # yellow, 2Fh), and the creation screen never sets it before they're drawn. The inventory
@@ -1560,6 +1759,9 @@ PATCHES = (
 )
 
 
+LANTERN_PATCHES = frozenset(p.name for p in PATCHES if p.name.startswith("light_"))
+
+
 class PatchError(Exception):
     pass
 
@@ -1571,7 +1773,10 @@ CAMERA = ("camera_still",)  # the view in a fight following a figure only off th
 SCENE_POINTER = ("cine_step", "cine_end", "cine_wait")  # a pointer in the scenes, a click ending one
 MOUSE_START = ("mouse_set", "mouse_init")  # the pointer starting in the middle, as fast up and down as across
 STEADY_PACE = ("pace_pass", "pace_draw")  # walking at full speed on the map, a late frame's next left undrawn
-SPELLS_MANUAL = ("bestow_curse_save", "blood_flow_save", "flaming_sphere_negates", "solid_fog_time",
+SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curse_ends_curse", "blood_flow_save",
+                 "dispel_skips_curse_count", "dispel_skips_curse_jump", "dispel_skips_curse_key",
+                 "bless_keeps_curse",
+                 "flaming_sphere_negates", "solid_fog_time",
                  "solid_fog_rounds", "spell_turning_time", "spell_turning_rounds", "cause_fear_time",
                  "quicksand_no_save", "pebble_damage", "ironskin_charges", "ironskin_per_level",
                  "stinking_cloud_dice", "stinking_cloud_round", "chaos_int",

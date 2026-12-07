@@ -390,7 +390,8 @@ panel_keys dw 0                 ; +348 L pressed on the map with the panel shown
                                 ;      panel off (it opens it); the key kept from the game
 kit_outdoors db 0               ; +350 the Loader sets bit N while party member N stands under the
                                 ;      open sky (stealth.daylight: the Military Scout's skills, the
-                                ;      Spirit Caller's and Wasteland Seer's casting)
+                                ;      Spirit Caller's and Wasteland Seer's casting), and its high bits
+                                ;      the day and the night's (daynight.py): DN_NIGHT, DN_SUN_MAP, DN_DARK
 kit_dance  times 4 db 0         ; +351 each party member's Battle Dancer's dance, the Loader's (it
                                 ;      rolls it as a fight starts and counts its rounds): +1 danced
                                 ;      well, -1 stumbled, 0 none; to hit, to damage and on AC (KIT_EXTRA)
@@ -734,7 +735,7 @@ loot_thing dw 0xFFFF            ; +1848 ... the container's map thing (the game'
                                 ;      FFFFh again once the Loader has taken it (none pending)
 loot_mode  dw 0                 ; +1850 ... 0 T: everything; 1 Shift+T: all but plain weapons
 sell_seq   dw 0                 ; +1852 S read on a shop's screen, counted (SELL_KEY): the Loader
-                                ;      sells the plain gear in the backpack of ...
+                                ;      offers for the plain gear in the backpack of ... (SELL_BOX)
 sell_member dw 0                ; +1854 ... the party member on show then
 sell_merchant dw 0              ; +1856 ... to the shop's merchant (DS:179Ch)
 shop_at    dw 0                 ; +1858 the BIOS tick of the shop's loop's last pass (SHOP_LOOP)
@@ -777,6 +778,11 @@ small_pics times 4 dw 0         ; +1893 the Loader's: each party member's (by cr
                                 ;      picture in their outfit (sprites.Dresser.small_pictures), its
                                 ;      frame 0 drawn as their small figure (SMALL_FIGURE); 0 the
                                 ;      game's own (its preload table's)
+night_off  dw night_on          ; +1901 offset of NIGHT in the tail: the Loader's: the map's colours
+                                ;      for the hour (NIGHT_PASS: NIGHT_ON, then NIGHT_TAB)
+fire_suns  db 0                 ; +1903 the Loader's (daynight.fire_bits): bit N while party member N is
+                                ;      a fire priest with the sun on it, its priest spells a level
+                                ;      higher (SKY_LEVEL; DAY AND NIGHT)
 
 ; TEXT BUFFER: what the game sends to its dialogue window, as records of
 ;   byte 0FEh, byte kind (the dialogue window's: 0 = a reply to choose, the
@@ -1951,7 +1957,7 @@ tail_go:
         pop gs
         ret
 
-; SOUND_TICK: from the map's main loop (PROBE_SCROLL, DS the game's), the sound the Loader asked
+; SOUND_TICK: from the map's main loop (PROBE_SCROLL) and after a sale (SHOP_LOOP), DS the game's: the sound the Loader asked
 ; for (SOUND_REQ), once. All registers kept.
 sound_tick:
         cmp word [cs:sound_req], 0xFFFF
@@ -3730,6 +3736,10 @@ probe_attacks:
         call war_hit            ; (a warrior THAC0 kit's, with its chosen weapon)
         sub [bp + 0x0A], ax
         call fine_hit           ; (the Fine Bow's +1)
+        sub [bp + 0x0A], ax
+        call elf_hit            ; (an elf's +1 with a bow, a long sword or a short sword)
+        sub [bp + 0x0A], ax
+        call night_hit          ; (undead's +1 at night, a shot's -2 in the dark: DAY AND NIGHT)
         sub [bp + 0x0A], ax
         call kit_extra          ; (a Battle Dancer's dance, a Wilderness Avenger's against undead)
         sub [bp + 0x0A], ax
@@ -5671,7 +5681,7 @@ probe_wp_disc_win:
         push bx
         push eax
         les bx, [WP_CREATION]
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN
         cmp byte [cs:ed_on], 0
         je .cleared
         call sheet_classes
@@ -7587,6 +7597,192 @@ probe_psp_defence:
         sub [es:bx + 2], ax
         iret
 
+; PSI_DEFEND (site PSI_DEF_SITE): "cmp word [bp+6],4 / jl" (5D761h; 6 bytes: the INT, the site's number,
+; NOPs) in the psionic defence (5D718h: [BP+6] the target, a combatant; [BP-6] its creature; DI its WIS - 7,
+; worked out just before) where the game, for a party member, took the best defence mode already raised (its
+; power byte's bit 1) at its rank + half its cost. A monster goes on to the game's own (its level), the
+; INT's way back moved to PD_MONSTER. For a party member (the manual: "the game automatically activates
+; whichever defense it deems appropriate"), each defence mode it knows (PD_MODES; its power byte's rank,
+; bits 3-7, not 0) defends at the manual's power score: WIS (the creature's +26h, as the game's WIS - 7) +
+; the power's adjustment (the powers' table, 3FB9h:0000h + 8 a power, bits 3-7) + its rank - 1, at its
+; cost (the table's +1, the kit's: PSI_KIT, KIT_PSP_OF) if it has the PSP; and a member Okay within one
+; square of it (the game's distance routine, 1A0A:2BA5h: 1) who knows Intellect Fortress (27; "all minds
+; within the area of effect are also protected") lends that, paying for it. The best score over WIS - 7
+; is taken (an equal one: the cheaper), its cost taken off its payer's PSP, DI that score, [BP-2] its mode
+; and payer (PD_NONE none) and [BP-4] its cost for the dice log; then on at PD_DONE, the rolls (the cost
+; paid already: the game's own payment, 5D811h, skipped). Mind Blank (30, free) scores WIS - 7 at rank 1:
+; the WIS - 7 everyone has, always on. Registers kept but DI.
+PD_MONSTER  equ 0x5D826 - 0x5D764       ; (the monsters' defence, less the INT's way back)
+PD_DONE     equ 0x5D864 - 0x5D764       ; (the rolls)
+PD_POWERS   equ 0x3FB9 - DGROUP_SEG     ; (the powers' table, 8 bytes a power, less DS)
+PD_WIS      equ 0x26
+PD_FORTRESS equ 27
+PD_NONE     equ 0xFFFF
+pd_modes    db 24, 27, 28, 30, 33       ; (Tower of Iron Will, Intellect Fortress, Mental Barrier, Mind Blank, Thought Shield)
+PD_COUNT    equ $ - pd_modes
+pd_best     dw 0                        ; (the score to beat, its cost, its mode and payer)
+pd_cost     dw 0
+pd_who      dw 0
+pd_only     db 0                        ; (PD_TRY: the one mode an ally lends, 0 any)
+pd_tried    dw 0                        ; (counts for a look in play: defences worked out, modes taken)
+pd_taken    dw 0
+psi_defend:
+        call if_frame           ; (it calls the game: interrupts as the caller had them)
+        pusha
+        push es
+        mov si, sp              ; [SI+2] DI as pushed, [SI+18] the INT's IP
+        cmp word [bp + 6], 4
+        jl .party
+        add word [ss:si + 18], PD_MONSTER
+        jmp .out
+.party: inc word [cs:pd_tried]
+        mov [cs:pd_best], di
+        mov word [cs:pd_cost], 0
+        mov word [cs:pd_who], PD_NONE
+        mov byte [cs:pd_only], 0
+        mov ax, [bp + 6]
+        call pd_try             ; (its own)
+        mov byte [cs:pd_only], PD_FORTRESS
+        xor cx, cx
+.ally:  cmp cx, [bp + 6]
+        je .next
+        mov ax, cx
+        call combatant_creature
+        jc .next
+        imul ax, ax, 0x3A
+        les bx, [CREATURES]
+        add bx, ax
+        cmp byte [es:bx + 0x1C], 1
+        ja .next                ; (not Okay or New: no help, nor its distance asked)
+        mov ax, ds
+        sub ax, DGROUP_SEG - DISTANCE_SEG
+        mov [cs:sf_distance + 2], ax
+        push cx
+        push word [bp + 6]
+        push cx
+        call far [cs:sf_distance]
+        add sp, 4
+        pop cx
+        cmp ax, 1
+        jne .next
+        mov ax, cx
+        call pd_try
+.next:  inc cx
+        cmp cx, 4
+        jb .ally
+        mov word [bp - 2], PD_NONE
+        mov ax, [cs:pd_who]
+        cmp ax, PD_NONE
+        je .done
+        mov [bp - 2], ax
+        inc word [cs:pd_taken]
+        movzx ax, ah
+        call combatant_creature
+        imul ax, ax, 0x3A
+        les bx, [CREATURES]
+        add bx, ax
+        mov ax, [cs:pd_cost]
+        mov [bp - 4], ax
+        sub [es:bx + 2], ax
+        mov ax, [cs:pd_best]
+        mov [ss:si + 2], ax     ; (DI)
+.done:  add word [ss:si + 18], PD_DONE
+.out:   pop es
+        popa
+        iret
+; PD_TRY: party member AX's defence modes (PD_ONLY's alone if set) against
+; PD_BEST: a better score taken (PD_BEST, PD_COST, PD_WHO: the mode, the member in the high byte). DS the
+; game's; BP the defence's; AX, BX, DX, DI, ES changed.
+pd_try:
+        push cx
+        push si
+        mov si, ax              ; SI the member
+        call combatant_creature
+        jc .ret
+        mov cx, ax              ; CX its creature
+        imul di, ax, 0x3A
+        les bx, [CREATURES]
+        add di, bx              ; (ES:DI the creature)
+        movsx dx, byte [es:di + PD_WIS]
+        push word [es:di + 2]   ; (its PSP)
+        xor bx, bx
+.mode:  movzx ax, byte [cs:pd_modes + bx]
+        cmp byte [cs:pd_only], 0
+        je .any
+        cmp al, [cs:pd_only]
+        jne .skip
+.any:   push bx
+        push dx
+        call pd_score           ; AX the score, DX the cost; CF not known
+        jc .no
+        mov bx, sp
+        cmp dx, [ss:bx + 4]
+        ja .no                  ; (not the PSP for it)
+        cmp ax, [cs:pd_best]
+        jg .take
+        jl .no
+        cmp word [cs:pd_who], PD_NONE
+        je .no                  ; (WIS - 7's own, free)
+        cmp dx, [cs:pd_cost]
+        jae .no
+.take:  mov [cs:pd_best], ax
+        mov [cs:pd_cost], dx
+        mov bx, [ss:bx + 2]
+        mov al, [cs:pd_modes + bx]
+        mov ah, [cs:pd_member]
+        mov [cs:pd_who], ax
+.no:    pop dx
+        pop bx
+.skip:  inc bx
+        cmp bx, PD_COUNT
+        jb .mode
+        pop ax
+.ret:   pop si
+        pop cx
+        ret
+pd_member dw 0
+; PD_SCORE: for member SI (creature CX, DX its WIS) and mode AX: AX its score (DX + the adjustment + its
+; rank - 1) and DX its cost, the kit's; CF if it doesn't know it. BX, ES changed.
+pd_score:
+        push si
+        mov [cs:pd_member], si
+        push ax
+        call psi_seg
+        imul bx, si, POWER_STRIDE
+        add bx, ax
+        movzx si, byte [es:bx + POWER_OWN]
+        shr si, 3               ; (its rank)
+        jz .not
+        add dx, si
+        dec dx
+        mov ax, ds
+        add ax, PD_POWERS
+        mov es, ax
+        pop bx
+        shl bx, 3
+        movsx ax, byte [es:bx]
+        sar ax, 3
+        add dx, ax              ; DX the score
+        movzx si, byte [es:bx + 1]
+        push dx
+        push cx
+        mov ax, cx
+        call psi_kit
+        xchg ax, si             ; (AX the cost, SI the kit)
+        mov cx, si
+        mov bx, PSP_TP_FIRST
+        call kit_psp_of
+        pop cx
+        pop dx
+        xchg ax, dx             ; AX the score, DX the cost
+        clc
+        pop si
+        ret
+.not:   pop ax
+        stc
+        pop si
+        ret
+
 ; GAME_DIE: AX a roll of 1 to AX from the game's own rand() seed (as its "rand()*N/32768 + 1"),
 ; not recorded in the ring. DS the game's; others kept (EAX's upper half too).
 game_die:
@@ -7811,15 +8007,20 @@ arc_level:
         pop bx
 .ret:   ret
 
-; SKY_LEVEL: AX (the level priest spell [BP+8] is cast at by combatant [BP+6]) with a Spirit
-; Caller's or Wasteland Seer's: 2 more under the open sky, 1 less under a roof (no less than 1).
-; DS the game's; others kept.
+; SKY_LEVEL: AX (the level priest spell [BP+8] is cast at by combatant [BP+6]: the game's, or the new
+; 6th-level priest spells, NS_FIRST + PRIEST6 on) with a Spirit Caller's or Wasteland Seer's: 2 more under
+; the open sky, 1 less under a roof (no less than 1). DS the game's; others kept.
 SKY_MORE equ 2
 sky_level:
         cmp word [bp + 8], WIZARD_LAST
         jbe .ret
         cmp word [bp + 8], KIT_SPELL_LAST
-        ja .ret                 ; (not a priest spell)
+        jbe .priest
+        cmp word [bp + 8], NS_FIRST + PRIEST6
+        jb .ret                 ; (a psionic power, a monster's, a new wizard spell)
+        cmp word [bp + 8], NS_FIRST + NS_COUNT
+        jae .ret                ; (not a priest spell)
+.priest:
         push bx
         push cx
         push es
@@ -7829,6 +8030,8 @@ sky_level:
         mov ax, [es:bx + COMBATANT_CREATURE]
         cmp ax, 3
         ja .out                 ; (not a party member)
+        bt word [cs:fire_suns], ax  ; (a fire cleric's 1 more in the sun, the Loader's bit: DAY AND NIGHT)
+        adc cx, 0
         call cr_is
         db KIT_SPIRIT_CALLER
         je .sky
@@ -10416,7 +10619,7 @@ probe_wp_class:
         cmp eax, [cs:wp_classes_seen]
         je .same
         mov [cs:wp_classes_seen], eax
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
 .same:  pop bx
         pop es
@@ -14404,7 +14607,11 @@ tu_site:
         pushad
         push es
         movzx ax, byte [es:bx + 0x24]
-        mov [cs:tu_hd], ax
+        test byte [cs:kit_outdoors], DN_NIGHT
+        jz .day
+        inc al                  ; (undead 1 HD more to turn at night, AH 1 to tell the dice log: DAY AND NIGHT)
+        mov ah, 1
+.day:   mov [cs:tu_hd], ax
         mov [cs:tu_target], si
         mov cx, [bp + 8]
         mov [cs:tu_caster], cx
@@ -14546,7 +14753,7 @@ tu_caster dw 0                  ;   the priest
 tu_target dw 0                  ;   +8 the undead
 tu_need   dw 0                  ;   +0Ah the cell (TU_CELL's)
 tu_level  dw 0                  ;   +0Ch the priest level
-tu_hd     dw 0                  ;   +0Eh its hit dice
+tu_hd     dw 0                  ;   +0Eh its hit dice (high byte 1: one more at night, NIGHT_HD's)
 tu_outcome dw 0                 ;   +10h TU_NOT ... TU_NONE
 tu_rounds dw 0                  ;   +12h turned: the rounds it flees
 tu_more   dw 0                  ;   +14h D*: how many more of its kind this cast (counted down)
@@ -16936,7 +17143,10 @@ size_pre:
         jc .box
         call sl_write               ; (over the count on: "1.5x1D6+1")
 .box:   cmp dword [bp - 6], 0
-        jne .push                   ; (an item box's only)
+        je .item_box
+        call wide_damage
+        jmp .push
+.item_box:
         mov ax, 0x0402              ; (Shillelagh: 2D4, its line 1D6+1)
         mov dl, -1
         cmp si, SHILLELAGH_TYPE
@@ -16975,6 +17185,8 @@ size_pre:
         pop ax
         pop bp
         iret
+
+        SHARED_wide_damage sl_change, sl_parse, sl_write
 
 ; BOX_FIT: an item box's damage line at SS:[BP-2Eh] ("2D4+1/1D10+1"), drawn at x AX and y DX of the box's
 ; window: on the box's last row, the one its INFO button shares (y BOX_INFO_ROW on: the box's text starts at
@@ -18543,7 +18755,7 @@ kit_stale:
         call sheet_classes
         cmp eax, [cs:wp_classes_seen]
         je .out
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
         mov bx, sp
         les bx, [ss:bx + 12]            ; (the INT's return, in the overlay, past CX and the call)
@@ -20380,6 +20592,8 @@ DRAW_SITE equ NS_IMAGE + 42     ; 232D4h: a thing on the map about to be drawn (
 CINE_STEP equ NS_IMAGE + 43     ; 92A28h: a scene's step, an event taken (CINE_STEP)
 CINE_END  equ NS_IMAGE + 44     ; 56BBEh: the scenes' routine at its end (CINE_END)
 CINE_WAIT equ NS_IMAGE + 142    ; 927DFh: a scene's wait, a tick of it gone (CINE_WAIT)
+PSI_DEF_SITE equ NS_IMAGE + 148 ; 5D761h: a psionic defence, a party member's defence modes (PSI_DEFEND)
+NIGHT_SITE equ NS_IMAGE + 147  ; 1E707h, 24814h, 24B66h, 27465h, 274F1h, 275A2h: the map's walls and things drawn (NIGHT_PASS)
 KREEN_RACE_SITE equ NS_IMAGE + 143 ; 6EEAEh: the equip test's thri-kreen rule, the Chitinward a kreen's alone (KREEN_RACE)
 PP_POINTER_SITE equ NS_IMAGE + 144 ; 1D757h: the map's pointer over someone, the purse while a pick is armed (PP_POINTER)
 SELL_COUNT equ NS_IMAGE + 145     ; 83CE8h: a shop reading the count of an item sold, for its offer (SELL_COUNT)
@@ -20438,6 +20652,8 @@ rl_sites:
 .cmp:   pop bx
         jmp ns_cmp
 .none:  pop bx
+        call tail_go
+        dw inventory_light_far
 ..@site_iret:                           ; (a site with nothing to do: NOP_SITE's)
         iret
 %macro site 2                           ; site %1's code %2, in order (the build fails if not)
@@ -20607,6 +20823,8 @@ site_tab:
         site PP_POINTER_SITE, pp_pointer
         site SELL_COUNT, sell_count
         site PRICE_LINE, price_line
+        site NIGHT_SITE, night_site
+        site PSI_DEF_SITE, psi_defend
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
@@ -20979,7 +21197,8 @@ line_cleared:
         jmp box_pop6
 
 ; BOX_NUDGE (from PROBE_TICK, interrupts off): BOX_NUDGE_TICKS after BOX_SAID, the game's mouse
-; handler is told the pointer moved, where it is (MOUSE_EVENT, as the driver would): the
+; handler is told the pointer moved, where it is (MOUSE_EVENT's GIVE, as the driver would call
+; it; nothing of MOUSE_EVENT's own is needed for a move with no button changed): the
 ; inventory's pointer code writes or clears its line, and LINE_SAID / LINE_CLEARED put the message
 ; there, the pointer never moved. (What is written while the box's handler runs never reaches the
 ; screen.) As the game's own messages there, it stays till the pointer is on something else (its
@@ -21003,8 +21222,9 @@ box_nudge_now:
         pushf
         call far [cs:old33]
         mov ax, 1                       ; (moved)
-        push cs
-        call mouse_event
+        call mouse_event.give           ; (near: the handler's call alone, MOUSE_EVENT's GIVE; a
+                                        ;   "push cs / call" of MOUSE_EVENT itself, ending in its
+                                        ;   RETF, lost its way back on Recompiled, 2026-12-06)
 .wait:  pop es
         pop ds
         popa
@@ -21225,10 +21445,24 @@ shop_loop:
         mov es, ax
         mov ax, [es:0x46C]
         mov [cs:shop_at], ax
-        mov di, sp
         call shine_turn
+        mov ax, [cs:sell_seq]
+        cmp ax, [cs:sell_asked]
+        je .test
+        call ovr_frame                  ; (the offer's box may load overlays over the shop's: SELL_ASK)
+        call tail_go
+        dw sell_ask_far
+        pop bp
+        pop ax                          ; (OVR_BACK's: the way back as the overlay manager left it)
+        pop dx
+        mov bx, sp
+        mov [ss:bx + 34], ax
+        mov [ss:bx + 36], dx
+        call sound_tick                 ; (a sale's purse, the shop still open: SOUND_REQ, given before SB_DONE)
+.test:  mov di, sp
         cmp word [SHINE_SCREEN], 1
         jmp ns_flags_iret
+sell_asked dw 0                         ; (the SELL_SEQ whose offer SELL_ASK has shown)
 
 ; SHINE_TURN: the colour cycles turned if the timer asked and a character's screen is open. DS the
 ; game's; AX, BP and the flags not kept.
@@ -22453,7 +22687,7 @@ sell_count:
 ; the pointer's (0A0h:1C94h, which does nothing for 270Fh). Shops as in AD&D (always on), the
 ; Loader there (its LOADER_BEAT under LOADER_FRESH old, as for GEAR_HOLD: without it
 ; nothing would take the item from the pointer, and it was lost till 2026-11-18) and a magical item
-; (a plus, +14h, or a power, +0Fh: rings, wands, scrolls...), 270Fh is pushed in its place and the
+; (a plus, +14h, or a power, +0Fh: rings, wands, scrolls...; or the Eternal Light Coin, by its name), 270Fh is pushed in its place and the
 ; thing, the merchant (DS:179Ch) and the list's first item queued (SOLD_Q, SOLD_ITEMS, SOLD_SEQ)
 ; for the Loader, which puts the item in the merchant's pack, where the shop lists it; any other
 ; item is pushed and freed as the game does. The push: the registers kept and the interrupt's
@@ -22464,6 +22698,7 @@ SOLD_THING   equ 0x179E         ; DS: the thing holding the item sold ...
 SHOP_MERCHANT equ 0x179C        ; ... and the shop's merchant
 ITEM_PLUS_AT equ 0x14
 ITEM_POWER_AT equ 0x0F
+LIGHT_COIN_NAME equ 0x17E      ; (worldgear.LIGHT_COIN_NAME: its name entry, kept though it has no plus)
 sell_keep:
         push ax
         push bx
@@ -22488,6 +22723,8 @@ sell_keep:
         pop ax
         cmp byte [es:bx + ITEM_PLUS_AT], 0
         jg .beat
+        cmp word [es:bx + 0x12], LIGHT_COIN_NAME  ; (the Eternal Light Coin: Daaki's, 2026-12-06)
+        je .beat
         cmp byte [es:bx + ITEM_POWER_AT], 0
         je .push
 .beat:  push ax
@@ -22844,7 +23081,7 @@ ns_fist:
 ; ones the game read have the Loader's: with the game's own file they haven't.
 NAMES_OWN    equ 0x142
 NAME_SIZE    equ 25
-NAMES_EXTRA  equ 59             ; (the Loader's names.EXTRA: test_header_offsets checks)
+NAMES_EXTRA  equ 61             ; (the Loader's names.EXTRA: test_header_offsets checks)
 NAMES_PTR    equ 0x166D         ; DS: far pointer to the name table
 
 ; PROBE_NAMES_FILL: INT VEC_NAMES_FILL replaces "add sp,0Ch" (3 bytes: INT + NOP) after the call
@@ -22871,7 +23108,7 @@ probe_names_fill:
 .out:   iret
 
 TYPE_SIZE   equ 20
-TYPES_EXTRA equ 47
+TYPES_EXTRA equ 49
 TYPES_PTR   equ 0x1669          ; DS: far pointer to the item types
 BRACERS     equ 8               ; (the bracers of defense: the ninth of them)
 ROBE        equ 25              ; (the robes: dsloader/robes.py)
@@ -24919,20 +25156,19 @@ dust_tick:                      ; DS = the game's
         shl bx, 1
         push fs
         mov fs, [cs:far_seg]
-        sub ax, [fs:FAR_LAST_X + bx]
+        xchg ax, [fs:FAR_LAST_X + bx]   ; (its place noted, the last in AX: the move the place less it)
+        sub ax, [cs:t_x]
+        neg ax
         mov [cs:t_dx], ax
-        sub dx, [fs:FAR_LAST_Y + bx]
+        xchg dx, [fs:FAR_LAST_Y + bx]
+        sub dx, [cs:t_y]
+        neg dx
         mov [cs:t_dy], dx
-        mov ax, [cs:t_x]
-        mov [fs:FAR_LAST_X + bx], ax
-        mov ax, [cs:t_y]
-        mov [fs:FAR_LAST_Y + bx], ax
-        mov ax, [cs:t_dx]               ; walked a little (not a jump: an area loaded, someone placed)
-        call abs16
+        call abs16                      ; walked a little (not a jump: an area loaded, someone placed)
         cmp ax, JUMP_MOST
         jae .tpop
         mov cx, ax
-        mov ax, [cs:t_dy]
+        mov ax, dx
         call abs16
         cmp ax, JUMP_MOST
         jae .tpop
@@ -24954,10 +25190,11 @@ dust_tick:                      ; DS = the game's
         mov [cs:d_walked_at], ax
         mov bx, [cs:t_thing]
         add [fs:FAR_WALKED + bx], cl    ; (FS still the far block)
-        cmp byte [fs:FAR_WALKED + bx], DUST_STEP
+        mov al, [cs:d_step]             ; (DUST_STEP, longer while the puffs are all in use: PUFF_RAISE)
+        cmp [fs:FAR_WALKED + bx], al
         jb .tpop
-        sub byte [fs:FAR_WALKED + bx], DUST_STEP
-        cmp byte [fs:FAR_WALKED + bx], DUST_STEP
+        sub [fs:FAR_WALKED + bx], al
+        cmp [fs:FAR_WALKED + bx], al
         jb .one
         mov byte [fs:FAR_WALKED + bx], 0    ; (one puff a tick at most)
 .one:
@@ -24977,18 +25214,28 @@ dust_tick:                      ; DS = the game's
 
         SHARED_sgn16
 
+; The oldest puff (D_NEXT's) still in its life: none raised, and every walker's step a pixel longer,
+; so a game walking fast (Dark Sun Recompiled, a fast CPU in DOSBox) raises fewer puffs, all its walkers
+; alike, rather than cutting each short in its first half, before it spreads and fades: solid pale
+; dashes in rows behind the party (Daaki's recording, 2026-12-07). Each one raised a pixel shorter
+; again, down to DUST_STEP.
 puff_raise:                             ; behind T_THING's feet at (T_X, T_Y), walking (T_DX, T_DY)
-        mov ax, [cs:d_next]             ; the next in turn (the oldest, if all are in use)
-        inc word [cs:d_next]
-        cmp word [cs:d_next], PUFFS
-        jb .slot
-        mov word [cs:d_next], 0
-.slot:  imul si, ax, PUFF_SIZE
+        mov ax, [cs:d_next]             ; the next in turn (the oldest)
+        imul si, ax, PUFF_SIZE
         add si, FAR_PUFFS
         cmp byte [fs:si + 10], 0
         je .free
-        call puff_dirty                 ; (its ground drawn again without it)
-.free:  xor byte [cs:d_side], 1         ; (the feet in turn: a little to one side, then the other)
+        inc byte [cs:d_step]            ; (a few dozen at most: each needs a walker gone that far)
+        ret
+.free:  cmp byte [cs:d_step], DUST_STEP
+        jbe .next
+        dec byte [cs:d_step]
+.next:  inc ax
+        cmp al, PUFFS
+        jb .slot
+        xor ax, ax
+.slot:  mov [cs:d_next], ax
+        xor byte [cs:d_side], 1         ; (the feet in turn: a little to one side, then the other)
         mov ax, [cs:t_dx]
         call sgn16
         mov [cs:t_sx], ax
@@ -25469,6 +25716,22 @@ panel_follow:
         call view_moved
         pop ax
         call if_frame
+        retf 2 + 8
+
+; NIGHT_PASS (site NIGHT_SITE): "add sp,8" (3 bytes: the INT and the site's number) after each of the
+; game's six calls drawing the walls and things of the map's view (1DBD:0002: the camera's x and y, the
+; page drawn, a flag) over the floor just drawn (2191:02FE or 2191:0452): the view, a rectangle of it,
+; what moved, the strips a scroll brings in. The game's boxes come after (the status box, the menu's
+; button), the pointer after them, so the pass has the map's pixels alone: each one is put through
+; NIGHT_TAB, the Loader's (nighttint.py: each colour's nearest to it in the hour's light, among the
+; colours the game doesn't cycle; those it cycles, 0-15 and 240-248 (nighttint.CYCLED: its water, glints
+; and fire), as they are). The palette isn't
+; touched, so the interface, the portraits and the screens keep theirs. The work is the tail's
+; (NIGHT_FAR), which also puts interrupts back as the caller had them; the caller's 8 bytes of arguments
+; are taken off with the INT's flags (RETF). Keeps all.
+night_site:
+        call tail_go
+        dw night_far
         retf 2 + 8
 
 ; CENTRE_THING, CENTRE_XY: CENTRE_THING_SITE, CENTRE_XY_SITE, "mov word [11B6h],0" (6 bytes: the INT,
@@ -26013,216 +26276,19 @@ ghost_union:
 ; DUST_PASS: in SHADOW_PASS (the VGA's registers kept; the clip, camera and page known), each puff
         SHARED_dust_pass
 
-puff_draw:                              ; the puff at FS:SI (the far block)
-        mov ax, [cs:d_now]
-        sub ax, [fs:si + 4]
-        cmp ax, DUST_LIFE
-        jb .young
+puff_draw:
+        call tail_go
+        dw puff_draw_far
         ret
-.young: mov bx, ax                      ; BX: its age
-        shl bx, 1
-        push word [cs:d_blocks + bx]    ; (its rows' thickness, DUST_BUILD's)
-        pop word [cs:d_block]
-        shr bx, 1
-        shl ax, 3                       ; across: 3, growing to 11
-        xor dx, dx
-        mov cx, DUST_LIFE
-        div cx
-        add ax, 3
-        mov [cs:d_rx], ax
-        imul ax, ax, 9                  ; up and down: a little over half that
-        add ax, 8
-        shr ax, 4
-        mov [cs:d_ry], ax
-        imul ax, bx, 5                  ; rising, 5 pixels in all
-        xor dx, dx
-        div cx
-        mov dx, [fs:si + 2]
-        sub dx, ax
-        mov [cs:d_wy], dx
-        mov ax, [fs:si]
-        mov [cs:d_wx], ax
-        mov ax, [fs:si + 8]
-        mov [cs:d_seed], ax
-        ; (none of it where the floor was drawn: nothing to do)
-        mov ax, [cs:d_wx]
-        sub ax, [cs:cam_x]
-        mov [cs:d_sx], ax               ; its middle on screen
-        mov dx, ax
-        sub dx, [cs:d_rx]
-        cmp dx, [cs:clip_x1]
-        jle .inx
-        ret
-.inx:   add ax, [cs:d_rx]
-        cmp ax, [cs:clip_x0]
-        jge .iny
-        ret
-.iny:   mov ax, [cs:d_wy]
-        sub ax, [cs:cam_y]
-        mov dx, ax
-        sub dx, [cs:d_ry]
-        cmp dx, [cs:clip_y1]
-        jle .iny1
-        ret
-.iny1:  add ax, [cs:d_ry]
-        cmp ax, [cs:clip_y0]
-        jge .cols
-        ret
-.cols:  mov ax, [cs:clip_x0]            ; the columns within the clip
-        sub ax, [cs:d_sx]
-        mov dx, [cs:d_rx]
-        neg dx
-        cmp ax, dx
-        jge .from
-        mov ax, dx
-.from:  mov [cs:d_xfrom], ax
-        mov ax, [cs:clip_x1]
-        sub ax, [cs:d_sx]
-        cmp ax, [cs:d_rx]
-        jle .to
-        mov ax, [cs:d_rx]
-.to:    mov [cs:d_xto], ax
-        mov ax, [cs:d_rx]
-        inc ax
-        shl ax, 2
-        mov [cs:d_stride], ax           ; (DUST_BUILD's rows: 2 RX + 2 words)
-        mov ax, 11                      ; (and D_THRSYM's x 0 at its +22 whatever RX)
-        sub ax, [cs:d_rx]
-        shl ax, 1
-        add ax, d_thrsym
-        mov [cs:d_symat], ax
-        mov ax, [cs:d_ry]
-        neg ax
-        mov [cs:d_yy], ax
-        push bp
-.row:   mov ax, [cs:d_yy]
-        cmp ax, [cs:d_ry]
-        jle .inrow
-        pop bp
-        ret
-.inrow: mov bx, [cs:d_wy]
-        add bx, ax
-        mov [cs:d_wrow], bx
-        sub bx, [cs:cam_y]
-        cmp bx, [cs:clip_y0]
-        jl .nrow
-        cmp bx, [cs:clip_y1]
-        jg .nrow
-        mov ax, bx                      ; the row's place in the page
-        sub ax, [cs:v_y0]
-        mul word [cs:v_row]
-        sub ax, [cs:v_x0]
-        mov [cs:row_at], ax
-        mov ax, [cs:d_yy]               ; for each |x| on this row: how thick (0: outside), and
-        or ax, ax                       ;   whether in the core, and the widest |x| inside: the
-        jns .absy                       ;   row of DUST_BUILD's table for its age and |y|
-        neg ax
-.absy:  imul ax, [cs:d_stride]
-        add ax, [cs:d_block]
-        push ds
-        push es
-        mov si, ax
-        mov ds, [cs:far_seg]
-        push cs
-        pop es
-        lodsw
-        mov [cs:d_xmax], ax
-        mov di, [cs:d_symat]
-        mov cx, [cs:d_rx]
-        shl cx, 1
-        inc cx
-        rep movsw
-        pop es
-        pop ds
-        mov ax, [cs:d_xmax]             ; the row's columns: within the clip and the ellipse
-        or ax, ax
-        js .nrow
-        mov dx, [cs:d_xto]
-        cmp dx, ax
-        jle .rto
-        mov dx, ax
-.rto:   mov [cs:d_rto], dx
-        neg ax
-        mov dx, [cs:d_xfrom]
-        cmp dx, ax
-        jge .rfrom
-        mov dx, ax
-.rfrom: mov [cs:d_rfrom], dx
-        cmp dx, [cs:d_rto]
-        jg .nrow
-        mov ax, [cs:d_wrow]             ; the pattern, fixed to the map: the row's part
-        imul ax, ax, 0x3B1
-        mov [cs:d_rowhash], ax
-        mov es, [cs:v_seg]
-        mov word [cs:d_plane], 0        ; a plane at a time (the VGA's registers set once for each)
-.plane: mov ax, [cs:d_sx]
-        add ax, [cs:d_rfrom]
-        mov si, [cs:d_plane]
-        sub si, ax
-        and si, 3
-        add si, [cs:d_rfrom]            ; SI: the first column on this plane
-        cmp si, [cs:d_rto]
-        jg .nplane
-        mov cx, [cs:d_plane]
-        mov dx, 0x3C4                   ; write to this plane, read from it
-        mov al, 2
-        mov ah, 1
-        shl ah, cl
-        out dx, ax
-        mov dx, 0x3CE
-        mov al, 4
-        mov ah, cl
-        out dx, ax
-        mov di, [cs:d_wx]               ; DI: the column's part of the pattern
-        add di, si
-        imul di, di, 0x9E5
-        mov bp, [cs:d_sx]               ; BP: where it is in the page
-        add bp, si
-        shr bp, 2
-        add bp, [cs:row_at]
-.px:    mov bx, si
-        shl bx, 1
-        mov cx, [cs:d_thrsym + 22 + bx] ; CL: how thick, CH: whether in the core
-        mov ax, di
-        xor ax, [cs:d_rowhash]
-        add ax, [cs:d_seed]
-        mov dx, ax
-        shr dx, 7
-        xor ax, dx
-        imul ax, ax, 0x2C5
-        shr ax, 4
-        cmp al, cl
-        jae .npx
-        xor bh, bh                      ; lightened (twice in the core)
-        mov bl, [es:bp]
-        mov al, [fs:FAR_LIGHT + bx]     ; (FS: the far block, SHADOW_PASS's)
-        or al, al
-        jz .npx
-        or ch, ch
-        jz .put
-        mov bl, al
-        mov ah, [fs:FAR_LIGHT + bx]
-        or ah, ah
-        jz .put
-        mov al, ah
-.put:   mov [es:bp], al
-.npx:   add si, 4
-        add di, 4 * 0x9E5
-        inc bp
-        cmp si, [cs:d_rto]
-        jle .px
-.nplane:
-        inc word [cs:d_plane]
-        cmp word [cs:d_plane], 4
-        jb .plane
-.nrow:  inc word [cs:d_yy]
-        jmp .row
 
 ; DUST_BUILD: the far block's FAR_DUST, once: for each age of a puff, and each row of it from its
 ; middle out (|y| from 0 to RY), the widest |x| inside and, for each |x| from 0 to RX, how thick the
 ; dust is there (0: outside the ellipse) and (high byte) whether in its core, as PUFF_DRAW had them
 ; worked out for each row it drew; D_BLOCKS: where each age's rows start
-        SHARED_dust_build
+dust_build:
+        call tail_go
+        dw dust_build_far
+        ret
 ; (the table's size: as DUST_BUILD fills it)
 %assign dbytes 0
 %assign age 0
@@ -26238,10 +26304,7 @@ d_blocks   times DUST_LIFE dw 0
 d_block    dw 0
 d_stride   dw 0
 d_symat    dw 0
-d_thrsym   times 23 dw 0        ; the row being drawn, by x from -11 to 11 (D_THRCORE's, both ways)
 
-dust_dens  db 255, 255, 255, 255, 247, 238, 229, 219, 209, 198, 187, 174, 161, 147, 132, 114, 93, 66   ; how thick, by age (of 256)
-dust_core  db 140, 132, 125, 117, 109, 101, 93, 86, 78, 70, 62, 54, 46, 39, 31, 23, 15, 7   ; the core (twice as light), by age
 d_now      dw 0
 d_nudged   dw 0
 d_cam_x    dw 0
@@ -26251,6 +26314,7 @@ d_walked_at dw 0                ; when someone last took a step
 d_last     dw 0
 d_next     dw 0
 d_side     db 0
+d_step     db DUST_STEP              ; (PUFF_RAISE's: the pixels walked for each puff now)
 d_dirty    db 0
 d_x0       dw 0
 d_x1       dw 0
@@ -26270,8 +26334,6 @@ d_sx       dw 0
 d_xfrom    dw 0
 d_xto      dw 0
 d_plane    dw 0
-d_extab    times 12 dw 0         ; (x / rx)^2 of 256, by |x| (rx at most 11)
-d_thrcore  times 12 dw 0         ; on the row being drawn, by |x|: how thick (0: outside), and
                                 ;   (high byte) whether in the core
 d_xmax     dw 0
 d_rfrom    dw 0
@@ -26507,24 +26569,28 @@ int16:
         add sp, 2
         iret
 
-; L_ON_MAP: ZF set if L should open the panel over the map: the panel there, not
-; on screen, the map's main loop run within the last BIOS tick or two (no game window, save name
-; or menu waiting on keys) and the Loader there; registers kept
+; L_ON_MAP: ZF set if L is the Loader's, to hide or open the panel: the panel there and the map's
+; main loop run within the last BIOS tick or two (no game window, save name or menu waiting on keys:
+; the game menu's save name box keeps the map the screen on show, and its L was taken while the panel
+; was up, 2026-12-06); then the panel on screen (PANEL_LIVE), or off and the Loader there; registers
+; kept
 L_FRESH    equ 2
 l_on_map:
         push ax
         push es
         cmp word [cs:panel_seg], 0
         je .no
-        cmp byte [cs:panel_shown], 0
-        jne .no
         xor ax, ax
         mov es, ax
         mov ax, [es:0x46C]
         sub ax, [cs:map_tick]
         cmp ax, L_FRESH
         ja .no
-        mov ax, [es:0x46C]
+        cmp byte [cs:panel_shown], 0
+        je .off
+        call panel_live
+        jmp .out
+.off:   mov ax, [es:0x46C]
         sub ax, [cs:stats_stamp]
         cmp ax, STATS_FRESH
         jae .no
@@ -26570,9 +26636,7 @@ our_key:                                ; AX a key: CF set (and counted) if it i
         je .l
         cmp ax, KEY_SHIFT_L
         jne .tabs
-.l:     call panel_live                 ; L on the map, the panel on it: the Loader's
-        je .count
-        call l_on_map                   ; ... or the panel off, to open it
+.l:     call l_on_map                   ; L on the map: the Loader's, to hide or open the panel
         jne .no
 .count: inc word [cs:panel_keys]
 .took:  stc
@@ -26645,10 +26709,11 @@ loot_key:
         ret
 
 ; SELL_KEY: (OUR_KEY's) S or Shift+S on a shop's screen (its loop, SHOP_LOOP, run within the last
-; SHOP_FRESH BIOS ticks) is made Escape, which shuts the shop, and, when the key is read (MK_READ),
-; counted in SELL_SEQ with the party member on show (the game's 3931h:25Bh) and the shop's merchant
-; (DS:179Ch): the Loader sells that member's plain gear to it (dsloader/sell.py) once the shop is
-; shut. AX the key (Escape now, for one of these); others kept.
+; SHOP_FRESH BIOS ticks), when the key is read (MK_READ), is counted in SELL_SEQ with the party member
+; on show (the game's 3931h:25Bh) and the shop's merchant (DS:179Ch); the key goes on to the shop,
+; which does nothing with it but end its wait for an event, so its loop's next pass (SHOP_LOOP) shows
+; the Loader's offer for that member's plain gear (SELL_ASK; dsloader/sell.py). The shop stays open
+; (it was made Escape, which shut it, till 2026-12-06: the user's ask). Registers kept.
 KEY_S        equ 0x1F73
 KEY_SHIFT_S  equ 0x1F53
 SHOP_FRESH   equ 2
@@ -26865,6 +26930,82 @@ fine_hit:
         jne .out
         inc ax
 .out:   ret
+
+; ELF_HIT: AX 1 if PROBE_ATTACKS' attacker (its sheet [BP+10h]) is an elf and its weapon (the item [BP+12h],
+; its type [BP+14h]) a bow, a long sword or a short sword by KIND_OF_TYPE (the user's, 2026-12-04, as a
+; halfling's +1 with a sling: game.elf_weapon), else 0. Always on, as the halfling's. Others kept.
+ELF_RACE equ 3
+LONG_SWORD_KIND equ 0
+SHORT_SWORD_KIND equ 3
+elf_hit:
+        push bx
+        push si
+        push es
+        cmp word [bp + 0x12], 0x270F
+        jae .none               ; (no weapon)
+        mov si, [bp + 0x14]
+        cmp si, KIND_TYPES
+        jae .none
+        mov al, [cs:si + kind_of_type]
+        cmp al, LONG_SWORD_KIND + 1
+        je .kind
+        cmp al, SHORT_SWORD_KIND + 1
+        je .kind
+        cmp al, BOW_KIND
+        jne .none
+.kind:  mov ax, [bp + 0x10]
+        call sheet_of_ax
+        cmp byte [es:bx + 0x18], ELF_RACE
+        jne .none
+        mov ax, 1
+        jmp .out
+.none:  xor ax, ax
+.out:   pop es
+        pop si
+        pop bx
+        ret
+
+; DAY AND NIGHT (Daaki's, 2026-12-06; daynight.py): KIT_OUTDOORS' high bits, the Loader's once a second
+; whatever the rules: DN_NIGHT the game's clock in the night's hours (18:00 to 06:00, the Options tab's Day
+; and night on), DN_SUN_MAP a map open to the sun though roofed to the kits (stealth.SUN_ONLY: the slave
+; pens), DN_DARK night with the party under the open sky.
+DN_NIGHT   equ 0x10
+DN_SUN_MAP equ 0x20
+DN_DARK    equ 0x40
+UNDEAD_RACE equ 9
+NO_INFRAVISION equ 0x01E2       ; (bit N: race N has no infravision, the Dark Sun rules' races: human 1,
+                                ; half-giant 5, halfling 6, mul 7, thri-kreen 8; daynight.NO_INFRAVISION)
+DARK_SHOT  equ 2                ; (a shot's to hit in the dark without infravision: daynight.DARK_SHOT)
+
+; NIGHT_HIT: AX what the night adds to PROBE_ATTACKS' attacker's to hit (its sheet [BP+10h], a missile
+; with [BP+16h] above 1): an undead's 1 at night; a shot DARK_SHOT less in the dark by a race without
+; infravision (NO_INFRAVISION, races 0-15); else 0 (daynight.night_to_hit). Others kept. (A fire cleric's
+; level in the sun and Turn Undead's hit dice at night: FIRE_SUNS in SKY_LEVEL, TU_SITE.)
+night_hit:
+        push bx
+        push es
+        mov ax, [bp + 0x10]
+        call sheet_of_ax
+        movzx bx, byte [es:bx + 0x18]   ; (the race)
+        mov al, [cs:kit_outdoors]
+        test al, DN_NIGHT
+        jz .zero
+        cmp bl, UNDEAD_RACE
+        je .one
+        test al, DN_DARK
+        jz .zero
+        cmp word [bp + 0x16], 1
+        jle .zero               ; (melee)
+        mov ax, NO_INFRAVISION
+        bt ax, bx
+        mov ax, -DARK_SHOT
+        jc .out                 ; (no infravision)
+.zero:  xor ax, ax
+        jmp .out
+.one:   mov ax, 1
+.out:   pop es
+        pop bx
+        ret
 
 ; FINE_ITEM: ZF set if the item whose number is on the stack (taken off it) is named FINE_BOW_NAME.
 ; All registers kept.
@@ -28127,7 +28268,32 @@ tail_start:
 lbl_slots  times LBL_SLOTS * LBL_SIZE db 0 ; (the Loader's: LABELS, the header's +1838)
 large_bits times MAP_BITS + 1 db 0      ; (the Loader's: a bit a combatant large or bigger, SIZE, +1842)
 save_text  times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1888)
+; SELL_BOX (S on a shop's screen: SELL_ASK), right after SAVE_TEXT (the Loader finds it from +1888):
+sell_box:
+sb_offer   dw 0                         ; +0 the Loader's: the SELL_SEQ its offer answers (written last)
+sb_kind    dw 0                         ; +2 ... 1 an offer (SB_TEXT the box's question), 0 nothing to sell
+sb_take    dw 0                         ; +4 DSCLOG's: the SELL_SEQ whose offer was taken (TAKE IT)
+sb_done    dw 0                         ; +6 the Loader's: the SELL_SEQ it has sold for
+sb_text    times 24 db 0                ; +8 the Loader's: the offer's words, NUL-ended (24 bytes)
 sq_aoo     times SQ_SIDE * SQ_SIDE / 8 db 0  ; (the Loader's: SQ_MAP's squares that draw a blow, +208; TINT_FAR)
+           db 'LIGHT'
+night_mark db 'NIGHT'                   ; (the Loader writes NIGHT_ON and NIGHT_TAB only behind this mark: a
+                                        ;   helper of before this pass has no +1901 of its own)
+night_on   db 0                         ; (the Loader's, +1901: 1 while the map is drawn in the hour's
+                                        ;   colours, set once NIGHT_TAB is theirs; NIGHT_FAR)
+night_tab  times 256 db 0               ; (... each colour's in the hour's light)
+light_tables times 5*256 db 0
+light_equipment dd 0
+world_mark db 'WLD1'
+world_on db 0
+world_profiles times 320*2 db 0
+n_x0       dw 0                         ; (NIGHT_FAR's: the part's first and last pixel on the screen,
+n_x1       dw 0                         ;   its first byte in a row of the plane in hand and the bytes,
+n_b0       dw 0                         ;   its first row, the rows, and the VGA's registers
+n_bytes    dw 0
+n_y0       dw 0                         ;   kept: the sequencer's index and map mask, the graphics
+n_rows     dw 0                         ;   controller's index, then NIGHT_GC's)
+n_vga      times 8 db 0
 ticks      times TICK_SLOTS * TICK_SIZE db 0 ; (PROBE_TICK's, the Loader's to read: the header's +356)
 look_full  times LOOK_FULL_SIZE db 0 ; (LOOK_FULL_OFF's: the whole description, PROBE_UNLOOK's; SHOW_TAIL)
 ; SEG_MOVE's two tables of the game's: the stack's 60h bytes then the monster kinds', and the pictures'
@@ -28422,6 +28588,193 @@ feet_far:
 ; (FFFFh: none). Keeps the rest.
         SHARED_feet_row
 
+; NIGHT_FAR: NIGHT_SITE's work (through TAIL_GO, DS the game's): with NIGHT_ON, the page the game has
+; just drawn the map's walls and things into (the handle of a part of a screen, 980:282D's) put through
+; NIGHT_TAB, plane by plane (the VGA's registers it changes kept and put back); nothing when the floor
+; routines draw nothing (FLOOR_ON 0: no map on the screen). Interrupts off while it draws (the game's
+; pointer is drawn from the mouse's interrupt, with the VGA's registers), then as the site's caller had
+; them. The stack: the way back to TAIL_GO (4), its BP and GS, the stub's word, the INT's IP, CS and
+; flags, then the game's arguments (the camera's x and y, the page).
+NIGHT_FL   equ 16                       ; (from BP, once pushed: the INT's flags)
+NIGHT_PAGE equ 22                       ; (... the page drawn)
+night_far:
+        push bp
+        mov bp, sp
+        cmp byte [cs:night_on], 0
+        je .back
+        cmp word [FLOOR_ON], 0
+        je .back
+        pushad
+        push ds
+        push es
+        cld
+        mov bx, [ss:bp + NIGHT_PAGE]
+        push cs
+        call page_setup_far             ; (CLIP_X0 to CLIP_Y1: the part, V_SEG and V_ROW: its screen)
+        mov ax, [gs:clip_x0]            ; (kept on the screen, in whole bytes of the planes)
+        or ax, ax
+        jge .x0
+        xor ax, ax
+.x0:    mov [cs:n_x0], ax
+        mov ax, [gs:clip_x1]
+        cmp ax, 0x13F
+        jle .x1
+        mov ax, 0x13F
+.x1:    mov [cs:n_x1], ax
+        cmp ax, [cs:n_x0]
+        jl .done
+        mov ax, [gs:clip_y0]
+        or ax, ax
+        jge .y0
+        xor ax, ax
+.y0:    mov [cs:n_y0], ax
+        mov ax, [gs:clip_y1]
+        cmp ax, 0xC7
+        jle .y1
+        mov ax, 0xC7
+.y1:    sub ax, [cs:n_y0]
+        jl .done
+        inc ax
+        mov [cs:n_rows], ax
+        mov dx, 0x3C4                   ; the VGA's registers kept: the map mask, the read map, the
+        in al, dx                       ;   mode, set/reset's enable, the function, the bit mask, and
+        mov [cs:n_vga], al              ;   both index registers
+        mov al, 2
+        out dx, al
+        inc dx
+        in al, dx
+        mov [cs:n_vga + 1], al
+        mov dx, 0x3CE
+        in al, dx
+        mov [cs:n_vga + 2], al
+        xor si, si
+.gsave: mov al, [cs:si + night_gc]
+        out dx, al
+        inc dx
+        in al, dx
+        dec dx
+        mov [cs:si + n_vga + 3], al
+        inc si
+        cmp si, NIGHT_GC
+        jb .gsave
+        mov ax, 0x0001                  ; set/reset off, the function a plain write, the bit mask all,
+        out dx, ax                      ;   read mode 0 and write mode 0 (a byte read, put through
+        mov ax, 0x0003                  ;   the table and written, one plane at a time)
+        out dx, ax
+        mov ax, 0xFF08
+        out dx, ax
+        mov ax, 0x0005
+        out dx, ax
+        call light_collect
+        call world_collect
+        mov es, [gs:v_seg]
+        push cs
+        pop ds
+        mov bx, night_tab
+        xor cx, cx                      ; CL the plane
+.plane: mov dx, 0x3C4
+        mov ax, 0x0102
+        shl ah, cl
+        out dx, ax
+        mov dx, 0x3CE
+        mov al, 4
+        mov ah, cl
+        out dx, ax
+        mov ax, cx                      ; the plane's pixels in the part: from N_X0's first of this
+        sub ax, [cs:n_x0]               ;   plane (X0 + (plane - X0) mod 4) to N_X1's last (X1 -
+        and ax, 3                       ;   (X1 - plane) mod 4), so a part's edges that aren't a
+        add ax, [cs:n_x0]               ;   whole byte keep the other planes' pixels as they are
+        mov si, [cs:n_x1]
+        mov di, si
+        sub di, cx
+        and di, 3
+        sub si, di
+        cmp ax, si
+        jg .next
+        shr ax, 2
+        shr si, 2
+        sub si, ax
+        inc si
+        mov [cs:n_b0], ax
+        mov [cs:n_bytes], si
+        mov dx, [cs:n_y0]               ; DX the row
+        mov bp, [cs:n_rows]
+.row:   mov ax, dx
+        sub ax, [gs:v_y0]
+        push dx
+        mul word [gs:v_row]
+        pop dx
+        add ax, [cs:n_b0]
+        sub ax, [gs:v_x0]
+        mov di, ax
+        mov si, [cs:n_bytes]            ; (four bytes at a time, the odd ones first: a quarter of
+        cmp byte [light_count], 0
+        je .ordinary
+        call light_row
+        jnc .ordinary
+        LIGHT_PIXELS
+        jmp .rowend
+.ordinary:
+        test si, 3                      ;   the reads and writes of the screen, each slow in DOSBox)
+        jz .quads
+.one:   mov al, [es:di]
+        xlatb
+        mov [es:di], al
+        inc di
+        dec si
+        test si, 3
+        jnz .one
+.quads: shr si, 2
+        jz .rowend
+.quad:  mov eax, [es:di]
+        xlatb
+        ror eax, 8
+        xlatb
+        ror eax, 8
+        xlatb
+        ror eax, 8
+        xlatb
+        ror eax, 8
+        mov [es:di], eax
+        add di, 4
+        dec si
+        jnz .quad
+.rowend:
+        inc dx
+        dec bp
+        jnz .row
+.next:  inc cl
+        cmp cl, 4
+        jb .plane
+        mov dx, 0x3CE                   ; the VGA's registers put back
+        xor si, si
+.grest: mov al, [cs:si + night_gc]
+        mov ah, [cs:si + n_vga + 3]
+        out dx, ax
+        inc si
+        cmp si, NIGHT_GC
+        jb .grest
+        mov al, [cs:n_vga + 2]
+        out dx, al
+        mov dx, 0x3C4
+        mov al, 2
+        mov ah, [cs:n_vga + 1]
+        out dx, ax
+        mov al, [cs:n_vga]
+        out dx, al
+.done:  pop es
+        pop ds
+        popad                           ; (BP the frame again)
+.back:  test byte [ss:bp + NIGHT_FL + 1], 2 ; (the caller's flags' IF)
+        jz .off
+        sti
+.off:   pop bp
+        retf
+night_gc   db 1, 3, 4, 5, 8             ; (the graphics controller's registers NIGHT_FAR changes)
+NIGHT_GC   equ $ - night_gc
+
+%include "carrier_light.inc"
+
 ; TINT_FAR: TINT_PASS's work (from TAIL_CALL: GS DSCLOG's segment, FS the far block).
 tint_far:
         xor di, di                      ; the row
@@ -28668,6 +29021,7 @@ missile_rate_far:                     ; (MISSILE_RATE, through TAIL_GO)
         pop cx
 .ret:   retf
 dust_union_far:                     ; (DUST_UNION, through TAIL_GO)
+        LIGHT_DIRTY_RECT -8,-12,-10,-14
         cmp byte [gs:d_dirty], 0
         je .ret
         mov byte [gs:d_dirty], 0
@@ -29235,7 +29589,7 @@ sell_key_far:                   ; (SELL_KEY, through TAIL_GO)
         cmp ax, SHOP_FRESH
         ja .out
         cmp byte [gs:mk_read], 0
-        je .esc                         ; (peeked: told it is Escape, counted when read)
+        je .out                         ; (peeked: counted when read)
         mov ds, bx
         mov ax, [SHOP_MERCHANT]
         mov [gs:sell_merchant], ax
@@ -29244,14 +29598,110 @@ sell_key_far:                   ; (SELL_KEY, through TAIL_GO)
         mov ax, [0x25B]
         mov [gs:sell_member], ax
         inc word [gs:sell_seq]
-        mov word [gs:shop_at], 0        ; (shut: the next S is a key of the game's)
-.esc:   pop ax
-        mov ax, KEY_ESCAPE
-        push ax
+        mov word [gs:shop_at], 0        ; (once: the next S waits for the loop's next pass)
 .out:   pop ax
         pop bx
         pop ds
 .ret:   retf
+
+; SELL_ASK: (SHOP_LOOP's, in the frame the overlay manager can fix up; DS the game's) S read on a shop's
+; screen (SELL_SEQ new): the Loader's answer waited for (SELL_BOX: SB_OFFER the S it answered, at most
+; SELL_WAIT ticks), then its offer for the member's plain gear on the box a shop asks with when an item is
+; sold (the game's three-choice menu, DK_STUB's 25h: "I'll give you N$", TAKE IT, LEAVE IT; the text
+; the Loader's, the total's), or, with nothing to sell (SB_KIND 0), its words where the game says SOLD!
+; (the game's message box, as I COULDN'T SELL THAT, is gone at once in Shattered Lands). TAKE IT: SB_TAKE the S, the Loader sells (sell.py) and says so
+; (SB_DONE, at most SELL_DONE_WAIT ticks), and the shop's screen drawn again as the game's after a sale
+; (83DAEh on: the backpack's cells, the money, SOLD!, then put on screen), the gear gone from the backpack.
+; Registers but AX, BX, CX, DX, ES, and the flags kept.
+SELL_WAIT      equ 9            ; (ticks for the Loader's offer: PICK_WAIT's)
+SELL_DONE_WAIT equ 36           ; (... and for its sale, the game held while it writes: two seconds)
+SB_TAKE_IT     equ 0x2F2C       ; (the game's DS: "TAKE IT", "LEAVE IT")
+SB_LEAVE_IT    equ 0x2F34
+SB_INV_STUB    equ 0x4265       ; (DSUN.EXE, selector 578h: the inventory's overlay stub; its entries:
+SB_CELLS       equ 0x25         ;   (member) its lists read again and its cells drawn, the items in them,
+SB_MONEY       equ 0x6B         ;   the party's money drawn,
+SB_SAY         equ 0x70         ;   words under the figure, (far text))
+SB_SOLD        equ 0x2EE1       ; (the game's DS: "SOLD!")
+SB_REDRAW_SEG  equ 0x1587       ; (DSUN.EXE, selector 88h: what was drawn put on screen, (1))
+SB_REDRAW      equ 0x2C8D
+sell_ask_far:
+        push gs
+        push si
+        sti
+        mov dx, [gs:sell_seq]
+        mov [gs:sell_asked], dx
+        mov bx, sb_offer
+        mov si, SELL_WAIT
+        call .wait
+        jne .out                        ; (no Loader: nothing)
+        cmp word [cs:sb_kind], 0
+        je .none
+        mov ax, DK_STUB
+        mov bx, DK_MENU
+        call .far
+        push dword 0
+        push ds
+        push word SB_LEAVE_IT
+        push ds
+        push word SB_TAKE_IT
+        push word 1
+        push cs
+        push word sb_text
+        push dword (DK_Y << 16) | DK_X
+        call far [cs:sb_far]
+        add sp, 22
+        dec ax
+        jnz .out                        ; (LEAVE IT)
+        mov dx, [gs:sell_asked]
+        mov [cs:sb_take], dx
+        mov bx, sb_done
+        mov si, SELL_DONE_WAIT
+        call .wait
+        mov ax, SB_INV_STUB - DGROUP_SEG ; (as the game's shop after a sale: the cells, the money, SOLD!)
+        mov bx, SB_CELLS
+        call .far
+        push word [gs:sell_member]
+        call far [cs:sb_far]
+        pop ax
+        mov word [cs:sb_far], SB_MONEY
+        call far [cs:sb_far]
+        push ds
+        push word SB_SOLD
+        jmp .say
+.none:  push cs                         ; (nothing: the Loader's words where SOLD! goes)
+        push word sb_text
+.say:   mov ax, SB_INV_STUB - DGROUP_SEG
+        mov bx, SB_SAY
+        call .far
+        call far [cs:sb_far]
+        add sp, 4
+        mov ax, SB_REDRAW_SEG - DGROUP_SEG
+        mov bx, SB_REDRAW
+        call .far
+        push word 1
+        call far [cs:sb_far]
+        pop ax
+.out:   pop si
+        pop gs
+        retf
+.wait:                                  ; ([CS:BX] DX, waited for at most SI ticks: ZF set if it came)
+        xor ax, ax
+        mov es, ax
+        mov cx, [es:0x46C]
+.tick:  cmp [cs:bx], dx
+        je .came
+        mov ax, [es:0x46C]
+        sub ax, cx
+        cmp ax, si
+        jbe .tick
+.came:  ret
+.far:                                   ; (SB_FAR the game's AX (a segment less DS's) : BX)
+        mov [cs:sb_far], bx
+        mov bx, ds
+        add ax, bx
+        mov [cs:sb_far + 2], ax
+        ret
+sb_far dd 0
 label_put_far:                    ; (LABEL_PUT, through TAIL_GO)
         push bp
         push di
@@ -29403,6 +29853,231 @@ pierce_find_t:                      ; (PIERCE_FIND, the tail's)
         ret                         ; (CF clear: equal)
 .no:    stc
         ret
+%define SLOT_FIRST 244               ; (gamepatch.LIGHT_SITE: twelve numbers past every site of SITE_TAB, which
+                                    ;  RL_SITES sends here; the build fails if the table reaches them)
+times -(SITE_COUNT + NS_CMP_COUNT >= SLOT_FIRST) db 0
+times -(SLOT_FIRST + 11 > 0xFF) db 0
+%define SLOT_FRAME 12
+%define SLOT_RETURN retf
+; Draw one dust puff using resident view state and a row buffer in the tail.
+puff_draw_far:                              ; the puff at FS:SI (the far block)
+        mov ax, [gs:d_now]
+        sub ax, [fs:si + 4]
+        cmp ax, DUST_LIFE
+        jb .young
+        retf
+.young: mov bx, ax                      ; BX: its age
+        shl bx, 1
+        push word [gs:d_blocks + bx]    ; (its rows' thickness, DUST_BUILD's)
+        pop word [gs:d_block]
+        shr bx, 1
+        shl ax, 3                       ; across: 3, growing to 11
+        xor dx, dx
+        mov cx, DUST_LIFE
+        div cx
+        add ax, 3
+        mov [gs:d_rx], ax
+        imul ax, ax, 9                  ; up and down: a little over half that
+        add ax, 8
+        shr ax, 4
+        mov [gs:d_ry], ax
+        imul ax, bx, 5                  ; rising, 5 pixels in all
+        xor dx, dx
+        div cx
+        mov dx, [fs:si + 2]
+        sub dx, ax
+        mov [gs:d_wy], dx
+        mov ax, [fs:si]
+        mov [gs:d_wx], ax
+        mov ax, [fs:si + 8]
+        mov [gs:d_seed], ax
+        ; (none of it where the floor was drawn: nothing to do)
+        mov ax, [gs:d_wx]
+        sub ax, [gs:cam_x]
+        mov [gs:d_sx], ax               ; its middle on screen
+        mov dx, ax
+        sub dx, [gs:d_rx]
+        cmp dx, [gs:clip_x1]
+        jle .inx
+        retf
+.inx:   add ax, [gs:d_rx]
+        cmp ax, [gs:clip_x0]
+        jge .iny
+        retf
+.iny:   mov ax, [gs:d_wy]
+        sub ax, [gs:cam_y]
+        mov dx, ax
+        sub dx, [gs:d_ry]
+        cmp dx, [gs:clip_y1]
+        jle .iny1
+        retf
+.iny1:  add ax, [gs:d_ry]
+        cmp ax, [gs:clip_y0]
+        jge .cols
+        retf
+.cols:  mov ax, [gs:clip_x0]            ; the columns within the clip
+        sub ax, [gs:d_sx]
+        mov dx, [gs:d_rx]
+        neg dx
+        cmp ax, dx
+        jge .from
+        mov ax, dx
+.from:  mov [gs:d_xfrom], ax
+        mov ax, [gs:clip_x1]
+        sub ax, [gs:d_sx]
+        cmp ax, [gs:d_rx]
+        jle .to
+        mov ax, [gs:d_rx]
+.to:    mov [gs:d_xto], ax
+        mov ax, [gs:d_rx]
+        inc ax
+        shl ax, 2
+        mov [gs:d_stride], ax           ; (DUST_BUILD's rows: 2 RX + 2 words)
+        mov ax, 11                      ; (and D_THRSYM's x 0 at its +22 whatever RX)
+        sub ax, [gs:d_rx]
+        shl ax, 1
+        add ax, d_thrsym
+        mov [gs:d_symat], ax
+        mov ax, [gs:d_ry]
+        neg ax
+        mov [gs:d_yy], ax
+        push bp
+.row:   mov ax, [gs:d_yy]
+        cmp ax, [gs:d_ry]
+        jle .inrow
+        pop bp
+        retf
+.inrow: mov bx, [gs:d_wy]
+        add bx, ax
+        mov [gs:d_wrow], bx
+        sub bx, [gs:cam_y]
+        cmp bx, [gs:clip_y0]
+        jl .nrow
+        cmp bx, [gs:clip_y1]
+        jg .nrow
+        mov ax, bx                      ; the row's place in the page
+        sub ax, [gs:v_y0]
+        mul word [gs:v_row]
+        sub ax, [gs:v_x0]
+        mov [gs:row_at], ax
+        mov ax, [gs:d_yy]               ; for each |x| on this row: how thick (0: outside), and
+        or ax, ax                       ;   whether in the core, and the widest |x| inside: the
+        jns .absy                       ;   row of DUST_BUILD's table for its age and |y|
+        neg ax
+.absy:  imul ax, [gs:d_stride]
+        add ax, [gs:d_block]
+        push ds
+        push es
+        mov si, ax
+        mov ds, [gs:far_seg]
+        push cs
+        pop es
+        lodsw
+        mov [gs:d_xmax], ax
+        mov di, [gs:d_symat]
+        mov cx, [gs:d_rx]
+        shl cx, 1
+        inc cx
+        rep movsw
+        pop es
+        pop ds
+        mov ax, [gs:d_xmax]             ; the row's columns: within the clip and the ellipse
+        or ax, ax
+        js .nrow
+        mov dx, [gs:d_xto]
+        cmp dx, ax
+        jle .rto
+        mov dx, ax
+.rto:   mov [gs:d_rto], dx
+        neg ax
+        mov dx, [gs:d_xfrom]
+        cmp dx, ax
+        jge .rfrom
+        mov dx, ax
+.rfrom: mov [gs:d_rfrom], dx
+        cmp dx, [gs:d_rto]
+        jg .nrow
+        mov ax, [gs:d_wrow]             ; the pattern, fixed to the map: the row's part
+        imul ax, ax, 0x3B1
+        mov [gs:d_rowhash], ax
+        mov es, [gs:v_seg]
+        mov word [gs:d_plane], 0        ; a plane at a time (the VGA's registers set once for each)
+.plane: mov ax, [gs:d_sx]
+        add ax, [gs:d_rfrom]
+        mov si, [gs:d_plane]
+        sub si, ax
+        and si, 3
+        add si, [gs:d_rfrom]            ; SI: the first column on this plane
+        cmp si, [gs:d_rto]
+        jg .nplane
+        mov cx, [gs:d_plane]
+        mov dx, 0x3C4                   ; write to this plane, read from it
+        mov al, 2
+        mov ah, 1
+        shl ah, cl
+        out dx, ax
+        mov dx, 0x3CE
+        mov al, 4
+        mov ah, cl
+        out dx, ax
+        mov di, [gs:d_wx]               ; DI: the column's part of the pattern
+        add di, si
+        imul di, di, 0x9E5
+        mov bp, [gs:d_sx]               ; BP: where it is in the page
+        add bp, si
+        shr bp, 2
+        add bp, [gs:row_at]
+.px:    mov bx, si
+        shl bx, 1
+        mov cx, [cs:d_thrsym + 22 + bx] ; CL: how thick, CH: whether in the core
+        mov ax, di
+        xor ax, [gs:d_rowhash]
+        add ax, [gs:d_seed]
+        mov dx, ax
+        shr dx, 7
+        xor ax, dx
+        imul ax, ax, 0x2C5
+        shr ax, 4
+        cmp al, cl
+        jae .npx
+        xor bh, bh                      ; lightened (twice in the core)
+        mov bl, [es:bp]
+        mov al, [fs:FAR_LIGHT + bx]     ; (FS: the far block, SHADOW_PASS's)
+        or al, al
+        jz .npx
+        or ch, ch
+        jz .put
+        mov bl, al
+        mov ah, [fs:FAR_LIGHT + bx]
+        or ah, ah
+        jz .put
+        mov al, ah
+.put:   mov [es:bp], al
+.npx:   add si, 4
+        add di, 4 * 0x9E5
+        inc bp
+        cmp si, [gs:d_rto]
+        jle .px
+.nplane:
+        inc word [gs:d_plane]
+        cmp word [gs:d_plane], 4
+        jb .plane
+.nrow:  inc word [gs:d_yy]
+        jmp .row
+
+d_thrsym   times 23 dw 0        ; the row being drawn, by x from -11 to 11 (D_THRCORE's, both ways)
+dust_dens  db 255, 255, 255, 255, 247, 238, 229, 219, 209, 198, 187, 174, 161, 147, 132, 114, 93, 66   ; how thick, by age (of 256)
+dust_core  db 140, 132, 125, 117, 109, 101, 93, 86, 78, 70, 62, 54, 46, 39, 31, 23, 15, 7   ; the core (twice as light), by age
+d_extab    times 12 dw 0         ; (x / rx)^2 of 256, by |x| (rx at most 11)
+d_thrcore  times 12 dw 0         ; on the row being drawn, by |x|: how thick (0: outside), and
+
+dust_build_far:
+        call dust_build_t
+        retf
+        SHARED_dust_build dust_build_t, gs, cs
+
+%include "inventory_light.inc"
+
 reach_caller_far:                 ; (REACH_CALLER, through TAIL_GO)
         call reach_caller_t
         retf
@@ -29433,9 +30108,6 @@ reach_caller_t:
         cmp word [es:di + 4], 0xF646
 .ret:   ret
 note_shot_far:                    ; (NOTE_SHOT, through TAIL_GO)
-        call note_shot_t
-        retf
-note_shot_t:
         push ax
         push bx
         push es
@@ -29464,11 +30136,8 @@ note_shot_t:
 .out:   pop es
         pop bx
         pop ax
-        ret
-drop_effect_far:                  ; (DROP_EFFECT, through TAIL_GO)
-        call drop_effect_t
         retf
-drop_effect_t:
+drop_effect_far:                  ; (DROP_EFFECT, through TAIL_GO)
         push bx
         push cx
         push si
@@ -29509,11 +30178,8 @@ drop_effect_t:
         pop si
         pop cx
         pop bx
-        ret
-cha_price_far:                    ; (CHA_PRICE, through TAIL_GO)
-        call cha_price_t
         retf
-cha_price_t:
+cha_price_far:                    ; (CHA_PRICE, through TAIL_GO)
         cmp cx, 9999
         je .out
         jcxz .out
@@ -29549,7 +30215,7 @@ cha_price_t:
         pop dx
         pop bx
         pop ax
-.out:   ret
+.out:   retf
 gear_hold_far:                    ; (GEAR_HOLD, through TAIL_GO)
         call gear_hold_t
         retf
@@ -29580,9 +30246,6 @@ gear_hold_t:
         pop ax
 .ret:   ret
 game_die_far:                     ; (GAME_DIE, through TAIL_GO)
-        call game_die_t
-        retf
-game_die_t:
         push ebx
         push ecx
         push edx
@@ -29604,7 +30267,7 @@ game_die_t:
         pop edx
         pop ecx
         pop ebx
-        ret
+        retf
 rs_same_far:                      ; (RS_SAME, through TAIL_GO)
         call rs_same_t
         retf

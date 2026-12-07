@@ -43,7 +43,7 @@ import os
 import struct
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
-from . import gff, namedicons
+from . import gff, lightart, namedicons
 from .files import find_file
 
 OBJECTS_FILE = "SEGOBJEX.GFF"
@@ -630,6 +630,9 @@ ICONS: Tuple[Tuple[str, int, int, int, Callable[[Rows], Rows]], ...] = (
     ("Bone Axe", 0xFB61, 2421, 2422, lambda r: recolour(r, AXE_BONE)),
     ("Obsidian Short Sword", 0xFC0B, 2488, 2489, shorter_blade),
     ("Obsidian Axe", 0xFB61, 2490, 2491, lambda r: recolour(r, AXE_OBSIDIAN)),
+    ("Torch", 0xFC05, lightart.TORCH, lightart.TORCH + 1, lambda _: lightart.drawing(lightart.TORCH)),
+    ("Lantern", 0xFC01, lightart.LANTERN, lightart.LANTERN + 1, lambda _: lightart.drawing(lightart.LANTERN)),
+    ("Eternal Light Coin necklace", 0x86DD, lightart.COIN, lightart.COIN + 1, lambda _: lightart.drawing(lightart.COIN)),
     # the game's only great axe is its Great Axe +3, its green gem (1, 2) the magic: a plain one's
     # has the handle's mauves there
     ("Great Axe", 0xFC06, 2492, 2493, lambda r: recolour(r, {1: 58, 2: 59})),
@@ -1353,13 +1356,14 @@ def sequel_chunks(folder: str, chunks: gff.Chunks, added: gff.Chunks) -> gff.Chu
     return sequelicons.chunks(wotrart.find_resources(os.path.abspath(folder)), chunks, added, gpldata)
 
 
-def write_resources(source: str, dest: str) -> None:
+def write_resources(source: str, dest: str) -> bool:
     """The game's RESOURCE.GFF (SOURCE, only read) with the new spells' icons, the Pick Pockets
     button's, the descriptions of both and of the spell arrows (spelltexts.py), the save/load
     window's PAGE 1 to PAGE 4 and QUICK buttons, the pick pointer (pick_pointer) (savepages.py), the mod's sounds (sounds.py) and the creation
     screen's STORE and RECALL (rollstore.py), to DEST; the descriptions of the spells the manual's way
     (spelltexts.MANUAL_TEXTS), and Hold and Charm Person's saying they don't take on a large target
-    (spelltexts.SIZE_TEXTS): their switches went after 2.18, always on."""
+    (spelltexts.SIZE_TEXTS): their switches went after 2.18, always on. Return whether the written
+    inventory contains the lantern square and its empty frame."""
     with open(source, "rb") as f:
         data = f.read()
     chunks = gff.read_gff(data)
@@ -1385,7 +1389,13 @@ def write_resources(source: str, dest: str) -> None:
     if gpldata:
         numbers = {name: 21000 + spell for spell, name in game.PRIEST6_SPELLS.items()}
         added.update(wotrart.chunks(wotrart.find_resources(folder), gpldata, numbers, chunks))
-    from . import savepages
+    from . import lightslot, savepages
+    slot_chunks = {}
+    try:
+        slot_chunks = lightslot.chunks(chunks)
+        added.update(slot_chunks)
+    except (KeyError, ValueError, IndexError, struct.error):
+        pass  # Keep the original inventory window on incompatible resource files.
     try:
         added.update(savepages.chunks(chunks))
     except (KeyError, ValueError, IndexError, struct.error):
@@ -1412,6 +1422,7 @@ def write_resources(source: str, dest: str) -> None:
         pass  # (no STORE and RECALL: the creation screen as the game has it)
     out = with_chunks(data, added)
     gff.write_atomic(dest, out)  # (no .tmp left by a failed write)
+    return bool(slot_chunks)
 
 
 def _palette(source: str) -> None:

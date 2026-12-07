@@ -10,7 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import art, gff, icons, ravager, ravui, savepages  # noqa: E402
+from dsloader import art, gff, icons, ravager, ravui, savepages, sequelicons  # noqa: E402
 from dsloader.files import find_file
 
 SL = os.environ.get("DSUN_SL")
@@ -131,14 +131,20 @@ class GameFileTests(unittest.TestCase):
 
     def test_the_loaders_copy_holds_them_after_the_mods_own(self):
         out, done = ravager.resources_fixed(self.data, frozenset(), None, SL, WOTR)
-        self.assertEqual(done[-3:], [ravui.SKIP, savepages.SKIP, ravager.PICK_POINTER])  # (the pick pointer
+        self.assertEqual(done[-4:], [ravui.SKIP, savepages.SKIP, "light_slot", ravager.PICK_POINTER])  # (the pick pointer
         # from the face ravui put in: Shattered Lands' 6007, the purse in its window)
         look = icons.decode(gff.read_gff(out)[("ICON", icons.RAV_LOOK_POINTER)])
         self.assertEqual(icons.decode(gff.read_gff(out)[("ICON", icons.RAV_PICK_POINTER)]),
                          icons.pick_pointer(look, icons.RAV_PURSE_POINTER_COLOURS))
         copy = gff.read_gff(out)
         for key, chunk in self.made.items():
-            self.assertEqual(copy[key], chunk, key)
+            if key == ("BMP ", 13007):
+                self.assertEqual(struct.unpack_from("<H", copy[key], 4)[0], 24)
+                for index in range(23):
+                    self.assertEqual(sequelicons.decode(chunk, index), sequelicons.decode(copy[key], index))
+                self.assertNotEqual(sequelicons.decode(copy[key], 23), sequelicons.decode(chunk, 2))
+            else:
+                self.assertEqual(copy[key], chunk, key)  # (the stone, BMP 13001, too: creation shows it)
         # (the save window's page buttons, after ravui: from Shattered Lands' EXIT as ravui put it in, run-length)
         exit_rows = art.decode_frame(copy[("ICON", savepages.RAVAGER.exit_icon)], 0)[2]
         page_rows = art.decode_frame(copy[("ICON", savepages.RAVAGER.pages[0])], 0)[2]

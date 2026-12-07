@@ -1,8 +1,7 @@
 # How the game works, and the manual's rules
 
 *Part of Obsidian Edition's documentation: the original game's own rules, for
-the curious, and the detail of one rule change ([Spells and psionics as the
-manual describes them](#spells-and-psionics-as-the-manual-describes-them)).
+the curious. The mod's rules are in [the player's guide](PLAYER-GUIDE.md).
 [The README](README.md) is about the mod. Where in the game's code each of these is, and how the
 Loader patches it: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md).*
 
@@ -45,11 +44,7 @@ Ravager](RAVAGER.md).
 - [Psionics](#psionics)
   - [Each power against the manual](#each-power-against-the-manual)
 - [Spells and psionics as the manual describes them](#spells-and-psionics-as-the-manual-describes-them)
-  (the mod's rule change)
-  - [The spells and powers it changes](#the-spells-and-powers-it-changes)
-  - [Each spell in more detail](#each-spell-in-more-detail)
-  - [The monsters as the manual describes them](#the-monsters-as-the-manual-describes-them)
-  - [Known differences left as they are](#known-differences-left-as-they-are)
+  (the mod's rule change, in the player's guide)
 - [How the game works out thief skills](#how-the-game-works-out-thief-skills)
 - [Where the game rolls thief skills](#where-the-game-rolls-thief-skills)
 - [Resting](#resting)
@@ -235,6 +230,11 @@ single one would. It looks like a sign slip: AD&D uses the same DEX adjustment t
 fighting *harder* at low DEX. The mod always uses AD&D's rule instead ([Two
 weapons](FEATURES.md#two-weapons)).
 
+Which weapon swings first: the game takes a character's weapons in the order the items were got, not
+by hand, so a weapon in the left hand got before the right hand's swung first, and with it a hidden
+thief's backstab (Ar'Anda's dagger in Wake of the Ravager, before Shadowseeker). The mod swings the
+weapon hand's first, in both games.
+
 ## Weight and carrying
 
 From the game's code (both games: Shattered Lands and Wake of the Ravager have the same routines). An
@@ -282,14 +282,14 @@ From the game's code:
   game counted a missile from behind the same way, at any distance (an archer
   across the room); with the Loader a missile is never from behind by the
   target's facing, only as a hidden archer's shot, "unseen" (the stealth rule:
-  [Hiding in shadows to backstab](FEATURES.md#hiding-in-shadows-to-backstab)).
+  [hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)).
 - A **backstab** is an attack from behind by a thief, in melee, with a weapon
   that isn't too heavy (the game's weight value at most 40, a metal long
   sword's). It gets another +2 to hit (+4 in all), and on the thief's first
   two attacks of the round (an off-hand one too) the damage, STR bonus
   included, is multiplied: x2 at thief levels 1-4, x3 at 5-8, x4 at 9-12 and
   x5 from 13 (AD&D's table). (With the Loader: [the first attack's dice
-  only](FEATURES.md#hiding-in-shadows-to-backstab).)
+  only](PLAYER-GUIDE.md#from-behind-and-backstabs).)
 
 Which weapons can backstab, the game's and the [Loader's](FEATURES.md#new-items)
 (magic ones included). Weight belongs to the weapon's type and material, in the
@@ -439,7 +439,7 @@ From the game's damage and fighting code; none of this is in the manual:
   deadly Poison, disease on 1 hit in 10. The 20 acid (the Rampager's) and a
   corroding touch (the Babau's) can also destroy a worn item (see [Items saving
   against acid](FEATURES.md#items-saving-against-acid)). With the mod's monsters as the
-  manual describes them, some of these differ ([which](#the-monsters-as-the-manual-describes-them)):
+  manual describes them, some of these differ ([which](PLAYER-GUIDE.md#the-monsters-as-the-manual-describes-them)):
   the shadows drain STR in place of cold and paralysis, the Babau and the Blue Slaad
   carry the deadly Poison (which kills on a failed save, in a fight too) in place of the
   corroding touch and the disease.
@@ -508,7 +508,7 @@ Charm, Feeblemind, Web and a few others last until removed.
 
 | Effect | In the game |
 |---|---|
-| Blessed / Cursed | +1 / −1 to hit (Bless also +1 on saves); each one cancels the other instead of being added |
+| Blessed / Cursed | +1 / −1 to hit (Bless also +1 on saves); a Curse ends Bless, and a Bless beside a curse cancels it out but no longer ends it (only Remove Curse does) |
 | Hasted / Slowed | Hasted: double movement and attacks, +2 initiative (the game keeps no ages: it costs nothing; with the Loader, [a year of age and a system shock roll](FEATURES.md#ages-and-magical-aging)). Slowed: half movement and attacks, loses every other turn, −4 to hit, AC 4 worse, −2 initiative. Each cancels the other; Free Action and Protection from Paralysis stop Slow |
 | Paralyzed | Loses its turns, can't move, fails every saving throw. Free Action and Protection from Paralysis stop it |
 | Stuck (Grease, Web, Entangle, Solid Fog, Quicksand) | Can't move; Free Action stops it; some creatures are immune |
@@ -570,18 +570,18 @@ rounds (a turn is ten). The dice log shows each as it works: its dice (damage or
 and the effect it puts on or ends, every effect line saying what the effect does; where it shows
 more, the row says so ("the log: ...").
 
-(The rows below are the game's own spells. Six of them, Bestow Curse, Blood Flow, Cause Fear,
+(The rows below are the game's own spells. Seven of them, Bestow Curse, Remove Curse, Blood Flow, Cause Fear,
 Quicksand's save, Ironskin and Free Action, are set as the manual has them by the rule change [Spells
-and psionics as the manual describes them](FEATURES.md#spells-and-psionics-as-the-manual-describes-them),
+and psionics as the manual describes them](PLAYER-GUIDE.md#spells-and-psionics-as-the-manual-describes-them),
 always on, which changes wizard spells and psionic powers too: its table lists them all.)
 
 | Spell | The manual | The game |
 |---|---|---|
-| Bless | +1 to hit; not on anyone next to a monster; 6 rounds | +1 to hit and +1 on saves; not on anyone next to an enemy (the patched game measures that from where each stands); cancels Curse; 6 rounds |
+| Bless | +1 to hit; not on anyone next to a monster; 6 rounds | +1 to hit and +1 on saves; not on anyone next to an enemy (the patched game measures that from where each stands); beside Curse the two cancel out, and Bless no longer ends it (it did in the game); 6 rounds |
 | Cause Fear | flees 1d4 rounds; save | Afraid for 1 round a level on a failed save; undead immune; Cloak of Bravery +4 (with the patched game) |
 | Cause Light Wounds | 1d8 | 1d8, no save |
 | Cure Light Wounds | heals 1d8 | heals 1d8 |
-| Curse | −1 to hit; not next to the party; 6 rounds | −1 to hit, no save; cancels Bless; 6 rounds |
+| Curse | −1 to hit; not next to the party; 6 rounds | −1 to hit, no save; ends Bless; 6 rounds, or until Remove Curse ends it (Dispel Magic doesn't) |
 | Entangle | moves very slowly; save for half; 1 turn a level | Stuck (can't move at all) on a failed save, for 1 round |
 | Invisibility to Undead | undead ignore the warded creature; 6 rounds | until it attacks or casts at an enemy; +4 on saves against an undead caster's spells aimed at it |
 | Magical Stone | three stones, 1d4 each, 2d8 against undead | three stones, 1d4 crushing each (seen in DOSBox), no save; its record has nothing more against undead |
@@ -597,17 +597,17 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
 | Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh; 3 + 1 a level rounds |
-| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, no save; its record gives no duration (it stays until dispelled); Remove Curse doesn't end it |
+| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (its record gave it 0 rounds, seen in DOSBox); Dispel Magic or Bless ended it. The mod's: [as the manual](PLAYER-GUIDE.md#the-spells-and-powers-it-changes); the log: the save, the effect and its end |
 | Cause Blindness or Deafness | blind or deaf; save | Blind (AC 4 worse, −2 initiative, no spells needing sight) on a failed save, until cured |
 | Cause Disease | saps STR and HP; save | Diseased on a failed save: nothing is lowered; a STR something else lowered stays down until it is cured |
 | Conjure Lesser Elemental (four) | 1 turn + 1 round a level | summons one, 10 + 1 a level rounds |
 | Cure Blindness or Deafness, Cure Disease | cure them | end Blind, Diseased |
-| Dispel Magic | removes spells | each effect separately, d100 at or under 50 + 5 x the dispeller's level − 5 x the effect's caster level (the levels of every effect of that kind on the target, usually one); can't touch Biofeedback, Diseased, Feeblemind, Synaptic Static, Mind Bar, Poisoned, Graft Weapon, No spell use, Stuck, nor any effect past 73 (it looks at 0 to 73 only: the mod's Friends, 74, and a stinkpot's Nauseated, 75); the log: each d100 |
+| Dispel Magic | removes spells | each effect separately, d100 at or under 50 + 5 x the dispeller's level − 5 x the effect's caster level (the levels of every effect of that kind on the target, usually one); can't touch Biofeedback, Diseased, Feeblemind, Synaptic Static, Mind Bar, Poisoned, Graft Weapon, No spell use, Stuck, Cursed (with the manual's spells: only Remove Curse ends a curse), nor any effect past 73 (it looks at 0 to 73 only: the mod's Friends, 74, and a stinkpot's Nauseated, 75); the log: each d100 |
 | Magical Vestments | AC 5, 1 better per 3 levels above 5; 5 rounds a level | the same |
 | Negative Plane Protection | stops one draining attack by undead | the game's own never worked; the patched game: a save against paralysis/poison/death stops one, and the undead takes 2d6 |
 | Prayer | +1 to hit and saves for friends, −1 for foes; 1 round a level | the same; the log: the effect, and each save's ±1 |
 | Protection from Fire | +3 on saves, half damage | as Resist Fire, lasting 1 turn a level; the log: as Resist Fire |
-| Remove Curse | ends Bestow Curse; unreadies cursed items | puts a lowered STR back to the score; ends no curse; the log: the STR change |
+| Remove Curse | ends Bestow Curse; unreadies cursed items | ends Cursed (Bestow Curse's or Curse's), and puts a lowered STR back to the score (the game's own ended no curse); the log: the curse's end and the STR change |
 | Remove Paralysis | ends paralysis and slow | ends Paralyzed and Slowed |
 | Summon Insects | a cloud: 4 a round, AC 2 worse, −2 to hit | summons a creature for 1 round a level |
 | Abjure | sends extraplanar creatures home | d20 of 11 − caster level + the target's level or more, then a summoned creature is sent away (1000 damage); the log: the d20 and the result |
@@ -762,7 +762,11 @@ their own:
   each round) if that does better: the mode's rank plus half its cost, which
   the character pays again, if they can. A monster defends with its level where
   that's better. Two rolls of 1 to that number, both over the attacker's own
-  roll for the power, resist it.
+  roll for the power, resist it. **With the Loader**, a party member's defence
+  is the best defence mode it knows, picked for it as the manual says, at its
+  power score (WIS − 2 or − 3, plus its rank above 1), or Intellect Fortress
+  lent by a member a square away
+  ([features](FEATURES.md#psionic-defence-modes)).
 - **Mind Bar** adds 75% magic resistance against mind-affecting spells:
   charms, holds, Scare, Confusion, Chaos, Feeblemind, Minor Malison. The log's
   magic resistance line counts it, and Lower Resistance halving the result
@@ -809,7 +813,7 @@ also logs the power check and the PSP spent; a power with a save logs the save.
 | Psionic Blast | believes it has lost 80% of its HP | loses real HP down to a fifth of its maximum on a failed save vs paralysis/poison/death; psionic defence first; with the Loader, a party member gets the HP back at the fight's end (one knocked out wakes), and until then a blow that would kill it knocks it out | the defence, save, HP lost and given back |
 | Mind Bar | 75% resistance to mind spells | the same | the resistance roll |
 | Synaptic Static | no one nearby can use psionics | its keeper can't; anyone else must beat the static (above) | the contest |
-| Tower of Iron Will, Intellect Fortress, Mental Barrier, Mind Blank, Thought Shield | defences against psionic attacks | defence modes (above) | the defence rolls |
+| Tower of Iron Will, Intellect Fortress, Mental Barrier, Mind Blank, Thought Shield | defences against psionic attacks; Mind Blank always on, at no cost | defence modes (above), each used first to put it up; at rank 1 they score 4, 3, 2, 1 and 1, so Mind Blank and Thought Shield never beat the WIS − 7 everyone has; with the Loader, picked by the game at their power scores, Intellect Fortress guarding the members beside its owner ([features](FEATURES.md#psionic-defence-modes)) | the defence rolls, and the mode used |
 
 What each power costs to use and to keep up is in the game's own table, given
 in full in the [Player's Guide](PLAYER-GUIDE.md#psionics). Three are worked out
@@ -819,159 +823,9 @@ below 11, below 16, and up). Defence modes cost nothing to keep up.
 
 ## Spells and psionics as the manual describes them
 
-This section is the mod's, not the game's: the rule change [Spells and psionics as the manual describes
-them](FEATURES.md#spells-and-psionics-as-the-manual-describes-them), always on. Twenty-four of the manual's spells and two psionic powers whose saves, times, damage or
-effects part from the manual (pp. 30-86: the bestiary, spells and psionics) are set as the manual
-has them (the mod's Cat's Grace by the Tome of Magic's dice; the mod's Heal cures Feeblemind), a
-priest's Turn Undead goes by AD&D's turning table ([above](#adds-turning-table)), a monster's level
-for its saves is its hit dice, and seven monsters' powers are as the manual describes them
-([below](#the-monsters-as-the-manual-describes-them)). Some spells are left as the game has them
-([known differences](#known-differences-left-as-they-are)).
-How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them).
-
-### The spells and powers it changes
-
-| Spell | The game | As the manual |
-|---|---|---|
-| Bestow Curse | no saving throw | a save negates it |
-| Blood Flow | Paralyzed 1d4 rounds, no save | a save negates it |
-| Flaming Sphere | 2d4 fire, a save halves it | a save negates it |
-| Solid Fog | Stuck until removed | Stuck 1d3 rounds + 1 a caster level |
-| Minor Spell Turning | turns one spell, then never ends | turns 1st- to 3rd-level spells for 3 rounds a caster level |
-| Cause Fear | Afraid 1 round a caster level | Afraid 1d4 rounds |
-| Quicksand | Stuck while in it, a save allowed | Stuck while in it, no save |
-| Turn Pebble to Boulder | 6d6 (6-36) | 3d6+8 (11-26) |
-| Ironskin | 1d6 blows stopped | a blow stopped for each caster level |
-| Stinking Cloud | 1d6 rounds | 1d4+1 rounds |
-| Chaos | only warriors may save | warriors, and creatures of INT 21 or more or 4 or less |
-| Free Action | ends Paralyzed and Slowed only | also frees the Stuck: Web, Solid Fog, Quicksand, Entangle, Grease (a Poisoned creature stays Paralyzed, as in the game) |
-| Color Spray | every creature saves | only creatures of more levels than the caster save (the rest at -100: they can't, even on a natural 20, as against Chaos and Cloudkill) |
-| Hold Undead | any undead | only undead of no more levels (hit dice) than the caster's level; the rest are immune |
-| Minute Meteors | one blast of 1d4 a caster level (at most 10d4) | five globes of 1d4, each aimed and landing on its own (with [Spells roll to hit](FEATURES.md#spells-roll-to-hit), each rolls with +2) |
-| Flame Arrow | one blast of 5d6 for every five caster levels (10d6 at level 10) | a bolt of 1d6 + 4d6 fire (5d6) for every five caster levels, at least one, each aimed and landing on its own (AD&D's bolts; no attack roll, no save, as the manual) |
-| Fire Shield | the caster takes half damage from fire and cold spells | and saves at +2 against them (its description says so) |
-| Blur | attackers −2 to hit | and +1 on its creature's saves against spells |
-| Chill Touch | 1 STR off on a failed save, gone at once (the spell gives the effect no time); an undead takes the damage | 1 STR off (Weakened) for an hour; an undead takes no damage and is Afraid 1d4 rounds instead |
-| Cloudkill | 1d10 poison, a save at −2 halves it; creatures of 6th level or lower "can't save" (and so saved: [the game's saving throws](#the-games-saving-throws)) | under 4 levels (hit dice): dies, no save; 4 or 5: a failed save kills; 6 and up: the damage, a save halving it |
-| Feeblemind | INT and WIS 3, no spells; nothing cures it | no psionic powers either; Heal cures it, INT and WIS as they were |
-| Lower Resistance | magic resistance halved while it lasts | 30% + 1% a caster level off (at least 0); the cast's own check the same, the two not added up |
-| Strength | STR + 1d6 for anyone | 1d8 for a warrior (fighter, gladiator, ranger), 1d6 a priest, rogue or psionicist, 1d4 a wizard; a multiclass character's best; not added to Adrenalin Control's (the bigger counts) |
-| Cat's Grace (the mod's) | DEX + 1d6 for anyone | 1d8 a rogue, 1d6 a wizard, warrior or psionicist, 1d4 a priest (the Tome of Magic's); the best; two not added up |
-| Rainbow Pattern | Paralyzed 1d3 rounds, whatever happens to it | Paralyzed 1 round a caster level, ended by any damage to the creature |
-| Cell Adjustment (psionic) | heals 2 HP, cures disease | heals 1d4 HP, cures disease |
-| Biofeedback (psionic) | AC −1, and 2 off each blow (and other crushing, edged or pointed damage), leaving 0 of a blow of 2 or less | the same, but at least 1 left |
-| Turn Undead | a d20 against its own number: destroyed or nothing, as often as the priest likes | AD&D's turning table ([the table](#adds-turning-table)): turned undead flee, D destroys, D\* destroys more of the kind, and a priest who fails can't try that undead again in the fight |
-
-**A monster's level for saves.** A monster with no class (an elemental, a slaad, Mastyrial, the
-Rampager) had level 0 for its saves, so Cloudkill slew it whatever its size, Scare frightened it,
-and Dismissal's and Color Spray's level checks took it for the weakest there is: with the mod
-its level for saving throws is its hit dice (the game's level everywhere else is left as it
-was).
-
-**The saves that couldn't fail.** In the game a creature that "can't save" (Chaos for all but
-warriors, Cloudkill on the weak, Scare below 6th level, and the mod's Color Spray) always saved.
-That is [a bug fixed](GAME-BUGS.md#spells-and-psionics): "can't
-save" fails, even on a natural 20 ([what the game did](#the-games-saving-throws)).
-
-### Each spell in more detail
-
-- **Fire Shield**: +2 on its caster's saves against spells of fire or cold
-  (`+2 Fire Shield` in the log's save line); the half damage from them and the
-  damage a melee attacker takes back are the game's own.
-- **Blur**: +1 on its creature's saves against spells (`+1 Blur`), beside the
-  game's −2 to attackers.
-- **Chill Touch**: the game already takes 1 STR off a creature that fails its
-  save (Weakened), but gave the effect no time, so it ended at once; it now
-  lasts an hour (60 rounds), the STR coming back after (AD&D's lost Strength
-  comes back a point an hour). Each touch takes 1 more. On an undead (which, in
-  AD&D, takes no damage or STR loss and flees) it does nothing but make the
-  undead Afraid for 1d4 rounds, no save:
-  `Chill Touch on Zombie, undead: no damage, no STR lost; Afraid 1d4 = 3 rounds instead`.
-  With [Spells roll to hit](FEATURES.md#spells-roll-to-hit) the touch rolls first.
-- **Cloudkill** by the target's level for saves (a monster with no class: its
-  hit dice): under 4, it dies with no saving throw; 4 or 5, it saves against
-  poison (at the record's −2) or dies; 6 and up, the damage as before, a save
-  halving it. The death is the cloud's own damage a thousand times over, each
-  time the cloud strikes (as cast and at each round in it):
-  `Cloudkill: Guard dies (under 4 HD: no save; its level for saves 3)`.
-  AD&D's bands are by hit dice (4+1, 6); the game's levels are whole numbers.
-- **Feeblemind**: the game already makes INT and WIS 3 while it lasts, and
-  they come back as they were when it ends; it stops spells. With the mod it
-  stops psionic powers too (each fails its power
-  check, costing half the PSP as any failed check does:
-  `Seneca is feebleminded: Biofeedback can't be used (no psionics)`), and the
-  mod's Heal (with [the new spells](FEATURES.md#6th-level-priest-spells)) cures it: `Heal cures Seneca's Feeblemind: INT and WIS as they were`.
-  Dispel Magic still can't (the game's rule). The scores are worked out afresh
-  from the character sheet's, which Feeblemind never changes.
-- **Lower Resistance**: the creature's magic resistance 30% + 1% a level of the
-  caster lower, at least 0 (`-40 Lower Resistance on it, level 10`), where the
-  game halved it; the level is the cast's, kept with the effect. Cast at a
-  creature already under one, the bigger of the two counts.
-- **Strength** and **Cat's Grace** roll by the target's classes, the best die of
-  a multiclass character's: `Strength: 1d8 = 6 (fighter) -> Ester's STR +6`.
-  Adrenalin Control stays 1d6. Strength and Adrenalin Control on one creature
-  don't add up: the bigger counts (Strength 1 and Adrenalin Control 4 make STR +4).
-  A second Strength or Cat's Grace replaces the first (the game's own).
-- **Rainbow Pattern** holds 1 round a caster level (its record's time), and a
-  creature it holds is freed by any damage, a blow or a spell
-  (`Guard takes 20 damage: Rainbow Pattern's hold on it ends`); Hold Person's
-  and the others' Paralyzed aren't touched. The pattern itself stays on the
-  ground for a few rounds (2d3, the game's), and anyone in it (the caster too)
-  saves again each turn.
-- **Cell Adjustment** heals 1d4 hit points (the game's 2), and its record already
-  cures disease: `Cell Adjustment: 1d4 = 3 -> Seneca healed 3 HP, and Seneca is cured of disease`.
-- **Biofeedback**: the game already takes 2 off each blow (melee or missile) and
-  any other crushing, edged or pointed damage, but a blow of 2 or less did none;
-  now at least 1. The log's hit line shows it (`-2 Biofeedback`).
-
-### The monsters as the manual describes them
-
-Where the manual (pp. 30-54, the bestiary) gives a monster a power its record hasn't, or the record
-a power the manual hasn't:
-
-| Monster | The game | As the manual |
-|---|---|---|
-| Shadow | 1d4+1, and 2d6 cold, each hit; cold hurts it | its chilling grasp's light 1d4+1, and **1 STR drained** each hit, no save (Weakened for 2d4 turns; each hit its own, so they add up, STR never below 3); unaffected by cold, +1 weapons to hurt it (as before) |
-| Greater Shadow (the 6-HD Shadow, Shadow Guard, King, Prince and Worker, Cragg, Tanelyv, Tristram, Tynan) | 2 attacks of 2d6, each paralysing for 2d6 rounds (a save); any spell hurts it in full | 2 attacks of 2d6 and **1 STR drained** each hit, as the shadow's; "unaffected by cold-based attacks"; +1 weapons, AC 4, HD 6 and THAC0 15 as before |
-| Babau | its claws a corroding touch (worn armour and the weapon held may be eaten) | its horn's **deadly poison** (the priests' Poison, AD&D's: a save against poison, else death, in a fight too) |
-| Blue Slaad | disease, 1 rake in 10 | its bite's **deadly poison**, as the babau's |
-| Tari | no disease; HD 2, THAC0 18, AC 10, a 1d2 bite | a bite of **1d3** that brings **disease 1 in 20** (a save against poison), HD 3, THAC0 17, AC 6 (better with the leather some wear) |
-| Styr | no breath; any weapon hurts it; HD 10, THAC0 11 | **breathes fire for 3d6** one turn in four (a save halves), **+1 weapons** to hurt it, HD 14, THAC0 7; MR 30%, AC 0, 4 attacks of 2d10 as before |
-| Djinn | a fighter | at its first turn of a fight it **turns invisible** (Improved Invisibility, 14 rounds) and makes **1d4+3 mirror images** of itself ("their ability to use illusions and become invisible") |
-
-The Look box and its description say so (`1 STR drained (Weakened, 2d4 turns;
-no save)`, `Breathes fire for 3d6 one turn in four`), and the dice log names
-each: `Shadow drains 1 STR from Gerakis: Weakened for 2d4 = 5 turns (no save)`,
-`Tari's bite on Seneca: 1 in 10, and a d2 for the manual's 1 in 20: 2 -> no
-disease`, `Djinn turns invisible (14 rounds) and makes 6 mirror images of
-itself`. The Styr, the Djinn and the Tari are made so in the Loader's copy of
-the game's objects, and in a saved game too, as they come on the map with the
-Loader running.
-
-### Known differences left as they are
-
-The game has no way to do these as the
-manual says, or the change would make a different spell rather than fix one:
-
-| Spell | The manual | The game |
-|---|---|---|
-| Confusion, Chaos | a save each round | one save, as the spell lands |
-| Mirror Image | images last 3 rounds a level | images last until struck (an effect lasts either uses or a time) |
-| Shield | better saves against missiles | the game has no saves against missiles; Shield's AC 4 works, and it stops Magic Missile |
-| Invisibility | ends when its creature casts any spell | ends on an attack, or a spell at an enemy |
-| Protection from Normal Missiles, Deflection, Inertial Barrier | stop normal missiles (Inertial Barrier: halves breath, missiles, gas, acid) | one effect for all three: a missile weapon's hit does no damage, and breath weapons miss outright; no spell is stopped, Magic Missile included. They differ only in time (a turn a level; level + 5d3 rounds; while kept up), who can have them (anyone touched; the caster alone) and cost |
-| Control Body | the controlled creature fights at -6 | Charmed 5 rounds, no -6 |
-| Mass Domination | up to five creatures | one |
-| Detonate | 1d10 to everyone within 10' | the target only |
-| Quicksand | held 1 turn + 1 round a level | Stuck a round at a time, put on again each round while the quicksand lasts (5d3 rounds of its own); its record's time changes nothing |
-| Feeblemind | INT and WIS drop "dramatically" | to 3 (the game's own choice, an idiot's in AD&D) |
-| Chill Touch | Strength back a point an hour, repeated touches | each touch's point back after an hour |
-| Rainbow Pattern | one save, as it is cast (a time of its own: "special") | the pattern stays on the ground for 2d3 rounds of its own and makes everyone in it, the caster too, save again each turn (a round a level and damage ending a hold are the manual's: above) |
-| Biofeedback | damage −2 | −2 from blows and any crushing, edged or pointed damage, not from fire or other spells |
-
-What else the manual and the game disagree on, and why the rest is left:
-[spells against the manual](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/spells-against-the-manual.md)
-(a report in the repository).
+A rule change of the mod's, so it is in the player's guide: [spells and psionics as the manual describes
+them](PLAYER-GUIDE.md#spells-and-psionics-as-the-manual-describes-them). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them).
 
 ## How the game works out thief skills
 
@@ -1077,8 +931,8 @@ A rest (at a fire ring, or one a script gives) passes 8 hours and fills hit
 points, PSP and spell slots (the mod's [Resting as in AD&D](FEATURES.md#resting-as-in-add)
 heals by the priests' spells and a night's natural healing instead), and the
 party's priests tend everyone: if the best cleric among those
-Okay is 5th level or more, it casts Cure Disease, Remove Curse and Remove
-Paralysis on each party member, and so does the best druid; a druid of 7th
+Okay is 5th level or more, it casts Cure Disease, Remove Curse (which ends a
+curse, with the manual's spells) and Remove Paralysis on each party member, and so does the best druid; a druid of 7th
 level or more casts Neutralize Poison on each too (found by CalvinRodo's
 yuan-ti). Anyone still poisoned when the rest ends dies. The game looked at who
 was poisoned before those cures, so a 7th-level druid's cure saved no one; the

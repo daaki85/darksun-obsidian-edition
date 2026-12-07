@@ -54,6 +54,17 @@ The game's scripts and code, the unchanged game, DOSBox-X, and the recompiled pr
   tests (some 5 KB of detour) ran nothing at all, nor did 100 reading fields 72,n. Item fields seen:
   72 = the item's +00h (its kind, minus its object), 85 = its slot (+11h); no field 0-99, nor
   72,0-99, gave its type.
+- **Bodies go as the party leaves an area** (logs/2026-12-04-kreen-bodies-cleared.md): the area change
+  (DSUN.EXE 69487h) first runs 69DA2h, which deletes every thing of object -1101 (the Dead Body) among
+  the first 320 whose +0 & 7 is below 6 (the finder A0:0922h: the next thing of an object from an index,
+  140h when none is left; the delete B8:0909h, the thing's +1 word); the mod's patch takes -2666 (the
+  thri-kreen's body) too. Nothing clears bodies between an arena visit's bouts. An area's kept things are
+  in `DARKRUN.GFF`'s SAVE chunks (the arena's own SAVE 2527, 8400 bytes: count the object words there).
+- **Calls into an overlay**: a far call's segment word is a selector, an offset into the table at
+  segment 4137h (file 46770h), whose word is the stub's segment; the stub's entries (`CD 3F off16 00`)
+  are 5 bytes each from +20h, so the entry a call names is (offset - 20h) / 5. A routine's callers from
+  inside its own overlay are near calls ("push cs / call"): search the overlay's code for the E8 whose
+  target is the routine.
 - **The game's command table** is words at DS:00C0h + 2 x command, the handlers in segment 5DFh
   (the dispatcher at linear 5FE9h, `call [bx+0C0h]`): dump memory with live.py (`gd.guest.read(0,
   0xA0000)`) and `ndisasm -b16 -o OFF`. 41h (5DF:1895h) stores its value, an object's number (or a
@@ -97,7 +108,12 @@ The game's scripts and code, the unchanged game, DOSBox-X, and the recompiled pr
   wait is: the freeze report's TICKS (`dsloader.freeze.ticks` on the live memory, DSCLOG's header by
   its signature: works from the first logo, before the game's DS can be found); an overlay's
   CS:IP is the overlay buffer's (DC60h and up), so match its bytes in DSUN.EXE with the relocated
-  segment words put back (less the load segment, 1A2h here).
+  segment words put back (less the load segment, 1A2h here). **A Recompiled freeze report played again
+  in DOSBox** (logs/2026-12-07-freeze-empty-item-list.md): load the zip's newest save, do what froze,
+  and if `qsave.py state`'s main_ticks stands still, run `freeze.report_text(g.read, hdr, ds, ...)` with
+  `freeze._watch` on the live memory (live.py's `g`, `ds`; `freeze.find_header` on a read of the first
+  1 MB): DOSBox's timer notes are the code running, unlike Recompiled's. A loop's frames then read from
+  the stack (SS = DS) by their saved BPs; the things table is load + 3972h:0C36h (3 bytes each).
 
 ## The unchanged game
 
@@ -183,6 +199,22 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   differ from DOSBox's by one (38 of 63 is 153, DOSBox says 154) and its picture is stretched to
   240 rows a row apart, so pixel checks go through `pixmatch.py` (within 3 a channel, a row up or
   down): msgbox.sh, panel.sh and levelup.sh use it.
+- **The wide view (on by default) and the tools**: before recompiled #86 the tools and the dice log took the wide map's
+  scratch copy of the game's memory for the game's own (`wide.c`'s `memory[]`, lower in the process, marks and all):
+  writes vanished at the next pass and reads stood still (the game clock, DSCLOG's counters and the BIOS ticks looked
+  frozen; the map never darkened at night). On an older build set `DS_WIDE=0`; to tell, `hostbase.connect(pid).base`
+  equal to gdb's `info variables ^memory$` address (plus 0x40 or so) is the copy (2026-12-05).
+- **A window over the wide map, by hand at 960x540** (2026-12-05, logs/2026-12-05-recompiled-look-box.md): with
+  the window made 960x540 (`xdotool windowsize`), `pointer.py` and `click.py` stall (`timeout` them): drive the
+  mouse with `xdotool mousemove --window W X Y` and `click 1/3/4` (4, the wheel up, zooms the map in: four
+  steps from 3x to 5x; at 5x the map and the windows are both 5x and line up). Right-clicks cycle the map
+  pointer through the walk arrow, the red sword and the eye: check the shape in a grab before a left click
+  (a click with the sword on Legcrusher in the pens starts a fight, "Help! Somebody sound the alarm!").
+  At 5x with the camera as `pens-after-arena` loads, Legcrusher stands at about window (560,190); the eye
+  at (578,175) opens his Look box beside him. `DS_WIDE_DUMP=FILE` writes each window frame's picture,
+  the map picture before it (uint16 a pixel) and the window mask, for a look at what the mask kept.
+- **Under Xvfb, set `SDL_RENDER_DRIVER=software`**: with the default GL renderer (llvmpipe) the program's window thread
+  can hang in its present call after about 45 s (gdb: `host_run` in `SDL_RenderPresent`, under libgallium), 2026-12-05.
 - **The dice log must be attached after the game is loaded**: attached at the program's start,
   or before a save is loaded, it prints nothing afterwards; `loadsave.sh` restarts it after the
   load, and after any restart of the program check that an action shows in `$WORK/dice.txt` before
@@ -198,10 +230,22 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   (the dice log counts: it switches the helper's `scroll_on` on at attach); a program started with
   no Loader, as its own headless tests run, keeps the view still. **A kit tool that stalls on the
   program and not in DOSBox is a program fault to report**, not a tool to work around.
+- **The wide talk box reads the dialogue line after the mod's helper** (recompiled #112): DSCLOG's text swap
+  (the arena ring's line) happens in the INT that takes the dialogue routine's prologue, so a wide-view hook on
+  a probed routine must come after that INT. `swapline.py MATCH TEXT` swaps any next line for a test, both
+  targets (logs/2026-12-06-ring-line-wide-talk.md).
 - **Doors at Kurzak's stop**: the look pointer on the doorway's drawing (square 95,27, above the
   door square) opens the mod's Look box "Door" (INFO only); the arrow, the look click and the sword
   on the door square do nothing and log nothing; the sword on Kurzak (object 29, then at square
   99,31) does nothing either: no fight starts from a click on a friendly figure.
+- **A fault only on the program after a helper's code ran may be a way back the lift lost** (the party stuck after
+  a scroll's spell was learnt, 2026-12-06, logs/2026-12-06-scroll-nudge-walk.md): a helper's `push cs / call` to a
+  routine ending in RETF comes back with IP 0FFFFh, the caller skips the rest of its code, and what called it runs on
+  with its registers and stack. Call a near routine (RET) instead; `test_interrupt_hygiene` holds BOX_NUDGE to it. To
+  find the part at fault, build the helper with it switched off (a copy of `obsidian-edition` and of `playtest/` side
+  by side, `tools/build_mod.sh` on the copy, 9 minutes) and play the step again. The wide inventory at 960x540 by
+  window pixels: Cermak's portrait 70,280, the pack's first cell 402,102, a scroll's spell icon 897,90, the exit
+  icon 773,467 (a shop's too).
 - **A number wrong only on the program may be the game reading its stack unset** (Merzol's AC
   -21876 in the pens, 2026-12-02: the effects' part of AC compared against a limit set only with one
   effect; DOSBox's leftover was harmless, the program's was not; fixed by `ac_limit_unset`). To see

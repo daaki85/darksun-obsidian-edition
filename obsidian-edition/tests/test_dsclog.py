@@ -1772,6 +1772,51 @@ class SpecializeTests(unittest.TestCase):
                 self.assertEqual(self.attack(2, self.BOW, missile=True, rules=rules)[1:3], want)
         self.mu.mem_write(SS * 16 + BP + 0x12, struct.pack("<H", 0x270F))
 
+    def test_elf_weapons(self):
+        """ELF_HIT (PROBE_ATTACKS): an elf 1 better to hit with a bow, a long sword or a short sword, every item
+        type as game.elf_weapon has it, whatever the rules; another race nothing, and an elf with no weapon (the
+        item [BP+12h] 270Fh) nothing."""
+        from dsloader import specialize
+        self.mu.mem_write(SS * 16 + BP + 0x12, struct.pack("<H", 3))
+        elf = bytes(0x18) + bytes((game.ELF_RACE,))
+        try:
+            for typ in range(max(specialize.KIND_OF_TYPE) + 2):
+                missile = specialize.kind_of(typ) == specialize.KINDS.index("bow")
+                with self.subTest(item_type=typ):
+                    want = 15 - game.elf_weapon(elf, typ)
+                    self.assertEqual(self.attack(2, typ, rules=0, race=game.ELF_RACE, missile=missile)[1], want)
+            self.assertEqual(sum(game.elf_weapon(elf, t) for t in specialize.KIND_OF_TYPE), 15)
+            for race in range(1, 9):
+                with self.subTest(race=race):
+                    want = 14 if race == game.ELF_RACE else 15
+                    self.assertEqual(self.attack(3, self.LONG_SWORD, rules=game.RULE_KITS, race=race)[1], want)
+                    self.assertEqual(self.attack(2, 1, missile=True, race=race)[1], want)  # (the bow)
+            self.mu.mem_write(SS * 16 + BP + 0x12, struct.pack("<H", 0x270F))
+            self.assertEqual(self.attack(3, self.LONG_SWORD, race=game.ELF_RACE)[1], 15)
+        finally:
+            self.mu.mem_write(SS * 16 + BP + 0x12, struct.pack("<H", 0x270F))
+
+    def test_night_hit(self):
+        """NIGHT_HIT (PROBE_ATTACKS, DAY AND NIGHT): with KIT_OUTDOORS' DN_NIGHT an undead 1 better to hit, in
+        melee or a shot; with DN_DARK too a shot by a race without infravision 2 worse, its melee and every other race's
+        shot as it was; by day nothing (daynight.night_to_hit)."""
+        from dsloader import daynight
+        hdr = TSR * 16 + load_image().find(HDR_SIG)
+        try:
+            for bits in (0, daynight.DN_NIGHT, daynight.DN_NIGHT | daynight.DN_DARK, daynight.DN_SUN_MAP | 0x0F):
+                self.mu.mem_write(hdr + 350, bytes((bits,)))
+                for race in (0, 1, 2, 4, 5, 6, 7, 8, 9):  # (not an elf: ELF_HIT's +1 with a long sword)
+                    sheet = bytes(game.SHEET_RACE) + bytes((race,))
+                    for missile, typ in ((False, self.LONG_SWORD), (True, self.BOW)):
+                        with self.subTest(bits=bits, race=race, missile=missile):
+                            night = daynight.night_to_hit(sheet, missile, bits)
+                            want = 15 - (night[1] if night else 0)
+                            self.assertEqual(self.attack(2 if missile else 3, typ, missile=missile, race=race)[1], want)
+            self.assertEqual(daynight.night_to_hit(bytes(game.SHEET_RACE) + bytes((1,)), True,
+                                                   daynight.DN_NIGHT | daynight.DN_DARK), ("in the dark", -2))
+        finally:
+            self.mu.mem_write(hdr + 350, bytes(1))
+
     def test_kit_shot(self):
         """PROBE_ATTACKS marks a party member's shot or throw in the header's +360 (KIT_SHOT: bit N
         for member N, set for a missile, cleared for melee) for PROBE_POISON; a monster's nothing."""
@@ -4393,6 +4438,16 @@ class NewSpellTests(RuleTests):
         self.assertEqual(turn(2, 3, (die(9, 20),), target=300)[0], fail)
         self.assertEqual(turn(2, 3, (), target=300)[1][6], 5)
         self.assertEqual(turn(2, 3, (die(10, 20), 0, 0, 0), target=44)[1][6], 1)  # (not 300's)
+        # at night (KIT_OUTDOORS' DN_NIGHT: NIGHT_HD) the undead counts 1 HD more, 13 needed, the HD's high byte
+        # saying so
+        from dsloader import daynight
+        hdr = TSR * 16 + hdr_off
+        try:
+            mu.mem_write(hdr + 350, bytes((daynight.DN_NIGHT,)))
+            way, rec, _ = turn(2, 3, (die(12, 20),), target=45)
+            self.assertEqual((way, rec[3], rec[5]), (fail, cell(3, 3), 0x103))
+        finally:
+            mu.mem_write(hdr + 350, bytes(1))
         self.assertEqual(turn(2, 3, (die(9, 20),), target=519)[0], fail)
         self.assertEqual(turn(2, 3, (die(10, 20), 0, 0, 0), target=519, caster=3)[1][6], 1)  # (another priest)
         self.assertEqual(turn(2, 3, (), target=519)[1][6], 5)
@@ -5113,10 +5168,11 @@ class NewSpellTests(RuleTests):
         self.mu.mem_write(things + 330 * 3, struct.pack("<BH", 1, 5))
         self.mu.mem_write(GAME_DS * 16 + 0x179E, struct.pack("<HH", 330, 77)[:2])
         self.mu.mem_write(GAME_DS * 16 + 0x179C, struct.pack("<H", 77))
-        def sell(plus, power, rules_hi):
+        def sell(plus, power, rules_hi, name=0):
             self.rules_merged(rules_hi)
             rec = bytearray(0x15)
             rec[0x14], rec[0x0F] = plus & 0xFF, power
+            struct.pack_into("<H", rec, 0x12, name)
             self.mu.mem_write(0x9800 * 16 + 5 * 0x15, bytes(rec))
             mu = self.mu
             self.at += 0x20
@@ -5140,12 +5196,14 @@ class NewSpellTests(RuleTests):
         self.assertEqual(struct.unpack("<4H", self.mu.mem_read(hdr + 1868, 8)), (5, 5, 0xFFFF, 0xFFFF))
         self.assertEqual(sell(0, 0, 64), (330, 2))  # (nothing magical: freed)
         self.assertEqual(sell(-1, 0, 64), (330, 2))  # (cursed: no plus)
-        self.assertEqual(sell(2, 0, 0), (0x270F, 3))  # (the rule's bit clear: the same)
+        self.assertEqual(sell(0, 0, 64, 0x17E), (0x270F, 3))  # (the Eternal Light Coin, by its name)
+        self.assertEqual(sell(0, 0, 64, 0x17D), (330, 3))  # (the Hooded Lantern: freed)
+        self.assertEqual(sell(2, 0, 0), (0x270F, 4))  # (the rule's bit clear: the same)
         self.mu.mem_write(hdr + 1865, struct.pack("<H", 5000 - 91))  # (no beat for five seconds:
-        self.assertEqual(sell(1, 0, 64), (330, 3))                   #   no Loader, freed)
+        self.assertEqual(sell(1, 0, 64), (330, 4))                   #   no Loader, freed)
         self.mu.mem_write(hdr + 1865, struct.pack("<H", 0))
-        self.assertEqual(sell(1, 0, 64), (330, 3))
-        self.assertEqual(struct.unpack("<4H", self.mu.mem_read(hdr + 1868, 8)), (5, 5, 5, 0xFFFF))
+        self.assertEqual(sell(1, 0, 64), (330, 4))
+        self.assertEqual(struct.unpack("<4H", self.mu.mem_read(hdr + 1868, 8)), (5, 5, 5, 5))
 
     def test_reflect_entry(self):
         """Where the game finds an effect's entry by its number times 6 (NS_ENTRY: the Effects
@@ -7808,7 +7866,7 @@ class KitTests(unittest.TestCase):
                 self.assertEqual(self.kit_of(cls, 1, game.RULE_KITS, second, race, third), kid)
                 for outdoors in (False, True):
                     self.mu.mem_write(hdr + 350, bytes((4 if outdoors else 0,)))
-                    for spell in (30, 69, 100, 137, 138):
+                    for spell in (30, 69, 100, 137, 138, 196, 201, 202, 211, 212):
                         for given in (1, 2, 5):
                             with self.subTest(kid=kid, outdoors=outdoors, spell=spell, given=given):
                                 self.mu.mem_write(SS * 16 + BP + 6, struct.pack("<HH", 7, spell))
@@ -7836,6 +7894,30 @@ class KitTests(unittest.TestCase):
             self.assertEqual(kits.sky_level(kits.WASTE_SEER, 30, 5, True), 5)  # (a wizard spell)
         finally:
             self.mu.mem_write(hdr + 350, bytes(1))
+
+    def test_fire_sun(self):
+        """PROBE_SPELL_LEVEL's SKY_LEVEL (DAY AND NIGHT): a party member whose FIRE_SUNS bit (the header's +1903,
+        the Loader's daynight.fire_bits: a Cleric (fire) with the sun on it) is set casts its priest spells 1
+        level higher, whatever its class here and the rules; a wizard spell, another member's bit or no party
+        member as it was."""
+        from dsloader import dicelog
+        from dsloader.gamepatch import VEC_SPELL_LEVEL
+        hdr = TSR * 16 + self.image.find(HDR_SIG)
+        self.rules(0)
+        try:
+            self.creature(3, 0, index=2, race=1, level=5)
+            for bits in (0, 4, 0x0B, 0x0F):
+                self.mu.mem_write(hdr + dicelog.TSR_FIRE_SUNS, bytes((bits,)))
+                for spell in (30, 100, 138, 201, 202, 207, 211, 212):  # (the new 6th-level priest spells, 202-211, too)
+                    with self.subTest(bits=bits, spell=spell):
+                        self.mu.mem_write(SS * 16 + BP + 6, struct.pack("<HH", 7, spell))
+                        self.run_vector(VEC_SPELL_LEVEL, 2, eax=0x1111, ebx=0x2222, ecx=0x3333, edi=5)
+                        want = 5 + ((68 < spell <= 137 or 202 <= spell <= 211) and bool(bits & 4))
+                        self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), want)
+                        self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_BX, r.UC_X86_REG_CX)],
+                                         [0x2222, 0x3333])
+        finally:
+            self.mu.mem_write(hdr + dicelog.TSR_FIRE_SUNS, bytes(1))
 
     def test_elementalist_spells(self):
         """PROBE_EL_CAST and PROBE_EL_LEVEL: the spell's mask read (EDX, EBX), an Elementalist's
@@ -8381,7 +8463,7 @@ class KitTests(unittest.TestCase):
     def test_cr_die(self):
         """PROBE_CR_DIE: AL the class's die at creation (ES:BX+14Ah), the kit's (kits.hit_die) for
         the sheet being made; a kit left from other classes (a class just clicked) taken away from it
-        and from the party's sheet ([348h:25Bh] its number, the segment read from the overlay's code
+        (none chosen: KIT_OPEN) and from the party's sheet (none; [348h:25Bh] its number, the segment read from the overlay's code
         past the INT), the class's die then; and the screen's text colour (DS:326Eh) its own white,
         34h, whatever the screen before left."""
         from dsloader import kits, kitpages
@@ -8407,9 +8489,10 @@ class KitTests(unittest.TestCase):
                             self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), 0x1100 | kits.hit_die(kid, die))
                             self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_BX, r.UC_X86_REG_CX,
                                                                             r.UC_X86_REG_ES)], [cls, 0x3333, table])
-                            left = kit if seen or not rules else 0
-                            self.assertEqual([self.mu.mem_read(at * 16 + off + kitpages.KIT_BYTE, 1)[0] for at, off
-                                              in ((self.CREATION, 0), (self.SHEET, 2 * 0x47))], [left, left])
+                            kept = seen or not rules  # (taken away: none chosen on the sheet being made, KIT_OPEN, as the
+                            self.assertEqual([self.mu.mem_read(at * 16 + off + kitpages.KIT_BYTE, 1)[0] for at, off  # screen starts;
+                                              in ((self.CREATION, 0), (self.SHEET, 2 * 0x47))],  # the party's none)
+                                             [kit if kept else kits.KIT_OPEN, kit if kept else 0])
 
     def test_cr_psp(self):
         """PROBE_CR_PSP: the creation PSP routine's end ("pop bp / retf"), the sheet being made's
@@ -9551,3 +9634,60 @@ class PictureSlotTests(RuleTests):
             self.mu.mem_write(SS * 16 + BP - 4, struct.pack("<HH", 9 * 16, self.TABLE))
             self.jump(gamepatch.PIC_PLACE_SITE, (0, self.PLACED))
             self.assertEqual(self.entry(9)[2], place, length)
+
+
+@unittest.skipIf(Uc is None, "unicorn not installed")
+class LanternSquareTests(unittest.TestCase):
+    """The inventory's lantern square (INVENTORY_LIGHT, through RL_SITES past the site table): its sites
+    are numbers no site of the table has. Site 199 was the light's square clearing until PSI_DEF_SITE
+    took it (2026-12-05): the inventory's opening ran the psionic defence instead, wrote a word at
+    DS:0004 ("Null pointer assignment") and lost the stack on Recompiled."""
+    TABLE = 0x9000  # (the squares' words, [DS:540Ch]'s, from its +8: square 4)
+
+    def setUp(self):
+        from dsloader import gamepatch
+        image = load_image()
+        self.mu = mu = Uc(UC_ARCH_X86, UC_MODE_16)
+        mu.mem_map(0, 0x100000)
+        mu.mem_write(TSR * 16, image)
+        at = install_at(image, gamepatch.VEC_CR_SPELLS)
+        mu.mem_write(gamepatch.VEC_CR_SPELLS * 4, struct.pack("<HH", struct.unpack_from("<H", image, at + 4)[0], TSR))
+        mu.hook_add(UC_HOOK_INTR, real_mode_interrupt)
+        mu.mem_write(GAME_DS * 16, bytes(4) + game.BORLAND_SIG)
+
+    def patch(self, name):
+        from dsloader import gamepatch
+        return next(p for p in gamepatch.PATCHES if p.name == name)
+
+    def test_light_sites_past_every_site(self):
+        """Every other site the Loader writes is below the lantern square's, which fit in a byte."""
+        from dsloader import gamepatch
+        light = {p.replacement[2] for p in gamepatch.PATCHES
+                 if p.name.startswith("light_") and p.replacement[:2] == bytes((0xCD, gamepatch.VEC_CR_SPELLS))}
+        self.assertEqual(light, set(range(gamepatch.LIGHT_SITE, gamepatch.LIGHT_SITE + gamepatch.LIGHT_SITES)))
+        others = {p.replacement[at + 2] for p in gamepatch.PATCHES if not p.name.startswith("light_")
+                  for at in range(len(p.replacement) - 2)
+                  if p.replacement[at:at + 2] == bytes((0xCD, gamepatch.VEC_CR_SPELLS))}
+        self.assertLess(max(others), gamepatch.LIGHT_SITE)
+        self.assertIn(gamepatch.PSI_DEF_SITE, others)
+
+    def test_clear(self):
+        """The squares' clearing (6D824h, "rep stosw / mov cx,6"): the game's 26 squares from 4, the
+        lantern's (59) too, CX 6 for the game's next fill; nothing else written, DS:0000 untouched."""
+        mu = self.mu
+        mu.mem_write(self.TABLE * 16, bytes(range(128)))
+        code = self.patch("light_clear").replacement + bytes((0xF4,))  # (then HLT)
+        mu.mem_write(CALLER * 16, code)
+        for name, value in dict(cs=CALLER, ds=GAME_DS, ss=SS, esp=0x800, ebp=BP, eflags=IF | 2, es=self.TABLE,
+                                edi=8, ecx=26, eax=0xFFFF).items():
+            mu.reg_write(getattr(r, "UC_X86_REG_" + name.upper()), value)
+        mu.emu_start(CALLER * 16, CALLER * 16 + len(code) - 1, count=100_000)
+        self.assertEqual(mu.reg_read(r.UC_X86_REG_IP), len(code) - 1)
+        self.assertEqual((mu.reg_read(r.UC_X86_REG_SP), mu.reg_read(r.UC_X86_REG_CX),
+                          mu.reg_read(r.UC_X86_REG_DI)), (0x800, 6, 60))
+        table = bytes(mu.mem_read(self.TABLE * 16, 128))
+        expect = bytearray(range(128))
+        expect[8:60] = b"\xff" * 52
+        expect[118:120] = b"\xff\xff"
+        self.assertEqual(table, bytes(expect))
+        self.assertEqual(bytes(mu.mem_read(GAME_DS * 16, 4 + len(game.BORLAND_SIG))), bytes(4) + game.BORLAND_SIG)
