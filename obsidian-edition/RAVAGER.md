@@ -495,6 +495,10 @@ its spell (not in the shop's screen). Three of the sequel's wizards who carry a 
 Fogbolt, Spook or Reflected Image, as a defiler in Shattered Lands may. In Shattered Lands Kalzith sells Cat's
 Grace. A game saved before gets them at Notaku's as the weapons (four of the six fit his pack).
 
+The sequel also has the mod's [nine 8th and 9th-level wizard spells](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager)
+(Lightning Storm, Sunstrike, Laeral's Invisible Blade, Mystic Shield, Sunburst, Iron Body, Tempest, Volcanic
+Circle, Immunity to Undeath), learnt at a level up only. Shattered Lands has no wizard spells of those levels.
+
 **Bracers of Defense.** The sequel's own bracers are the mod's [Bracers of
 Defense](ITEMS.md#bracers-of-defense): the plain pairs its people carry are the AC 9 pair, its Bracers +1 the
 AC 4 pair and its Bracers +3 the AC 2 pair, worn by any class and giving their AC only with no armour worn,

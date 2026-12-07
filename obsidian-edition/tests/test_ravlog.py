@@ -10,7 +10,7 @@ from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import aging, defilerscrolls, dicelog, game, itemwatch, kits, ravager, ravlog, ravspells, tracker  # noqa: E402
+from dsloader import aging, defilerscrolls, dicelog, game, itemwatch, kits, ravager, ravhigh, ravlog, ravspells, tracker  # noqa: E402
 
 
 class FakeGuest:
@@ -682,7 +682,8 @@ class PassTests(unittest.TestCase):
             on, off = defilerscrolls.spells(data.spell_level, True), defilerscrolls.spells(data.spell_level, False)
         finally:
             ravlog.restore_layout()
-        self.assertEqual(set(on) - set(off), set(ravspells.SPELLS))
+        self.assertEqual({s: data.spell_level(s) for s in ravhigh.SPELLS}, ravhigh.LEVELS)
+        self.assertEqual(set(on) - set(off), set(ravspells.SPELLS))  # (not the 8th and 9th: no item has them, ravhigh)
         self.assertTrue(set(ravspells.SPELLS).isdisjoint(off))
 
     def test_effect_caster_level(self):
