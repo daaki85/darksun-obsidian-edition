@@ -59,6 +59,15 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader, both games, every engine** (branch `claude/freeze-empty-item-lists`, Daaki's freeze report of
+2026-12-06): the game stopped for good a few steps out of a slave pens room (its map loop still, its timer and sounds
+going on). When the Loader took the last item out of a character's list (S at a shop, a druid's armour, kit gear,
+a burnt-out torch...), it left the empty list in the character's record, which the game never does; a script's look
+through the party's items then read the empty list's "item 9999" from the middle of the item table and went round
+for good. An emptied list is now given back as the game gives one back (`ring.release_list`), and once a game is
+loaded the empty lists earlier Loaders left in saves are given back too (`ring.mend_empty_lists`), so a save that
+froze plays on. Played from Daaki's save in DOSBox: froze before, walks on with the fix.
+
 **Fixed: Bestow Curse lasts until Remove Curse ends it** (branch `claude/bestow-curse-until-removed`, Daaki's choice of
 2026-12-06, both games, with the spells as the manual describes them; played in Shattered Lands): a bug of the original
 games. Bestow Curse's record gave it 0 rounds (`bestow_curse_until_removed`: the unit -9999, no timer; the sequel's

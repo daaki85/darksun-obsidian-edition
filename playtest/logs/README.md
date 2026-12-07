@@ -581,3 +581,4 @@ schedules and diffs a log made or used.
 - [2026-12-06-scroll-nudge-walk.md](2026-12-06-scroll-nudge-walk.md): the party stuck after learning a scroll's spell on Recompiled (the box nudge's lost way back), the fix played on both, Kalzith's talk five rounds with no freeze
 | [2026-12-06](2026-12-06-options-picture.md) | `docs/options.png` retaken (Day and night, GUS patches); the GUS patches row's name on a line of its own (No patches was cut off) |
 | [2026-12-06](2026-12-06-bestow-curse-remove.md) | Bestow Curse's curse lasts 0 rounds (gone by the target's next turn), -1 to hit in the log; Remove Curse leaves a curse in place, Dispel Magic ends it; the spell box's new text |
+| [2026-12-07](2026-12-07-freeze-empty-item-list.md) | Daaki's freeze out of a slave pens room: an empty item list the Loader left in Gerakis's record (most likely S's sale), the game's look through his items going round for good; the fix played from his save in DOSBox |

@@ -108,7 +108,12 @@ The game's scripts and code, the unchanged game, DOSBox-X, and the recompiled pr
   wait is: the freeze report's TICKS (`dsloader.freeze.ticks` on the live memory, DSCLOG's header by
   its signature: works from the first logo, before the game's DS can be found); an overlay's
   CS:IP is the overlay buffer's (DC60h and up), so match its bytes in DSUN.EXE with the relocated
-  segment words put back (less the load segment, 1A2h here).
+  segment words put back (less the load segment, 1A2h here). **A Recompiled freeze report played again
+  in DOSBox** (logs/2026-12-07-freeze-empty-item-list.md): load the zip's newest save, do what froze,
+  and if `qsave.py state`'s main_ticks stands still, run `freeze.report_text(g.read, hdr, ds, ...)` with
+  `freeze._watch` on the live memory (live.py's `g`, `ds`; `freeze.find_header` on a read of the first
+  1 MB): DOSBox's timer notes are the code running, unlike Recompiled's. A loop's frames then read from
+  the stack (SS = DS) by their saved BPs; the things table is load + 3972h:0C36h (3 bytes each).
 
 ## The unchanged game
 
