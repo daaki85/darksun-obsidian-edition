@@ -59,7 +59,7 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
-## Pull request #654 (merged [2026-12-07](https://github.com/daaki85/darksun-obsidian-edition/pull/654))
+## Pull request #654 ([merged 2026-12-07](https://github.com/daaki85/darksun-obsidian-edition/pull/654))
 
 Obsidian Edition 2.21.0 ([release notes](release-notes/v2.21.0.md)).
 
