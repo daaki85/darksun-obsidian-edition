@@ -5168,10 +5168,11 @@ class NewSpellTests(RuleTests):
         self.mu.mem_write(things + 330 * 3, struct.pack("<BH", 1, 5))
         self.mu.mem_write(GAME_DS * 16 + 0x179E, struct.pack("<HH", 330, 77)[:2])
         self.mu.mem_write(GAME_DS * 16 + 0x179C, struct.pack("<H", 77))
-        def sell(plus, power, rules_hi):
+        def sell(plus, power, rules_hi, name=0):
             self.rules_merged(rules_hi)
             rec = bytearray(0x15)
             rec[0x14], rec[0x0F] = plus & 0xFF, power
+            struct.pack_into("<H", rec, 0x12, name)
             self.mu.mem_write(0x9800 * 16 + 5 * 0x15, bytes(rec))
             mu = self.mu
             self.at += 0x20
@@ -5195,12 +5196,14 @@ class NewSpellTests(RuleTests):
         self.assertEqual(struct.unpack("<4H", self.mu.mem_read(hdr + 1868, 8)), (5, 5, 0xFFFF, 0xFFFF))
         self.assertEqual(sell(0, 0, 64), (330, 2))  # (nothing magical: freed)
         self.assertEqual(sell(-1, 0, 64), (330, 2))  # (cursed: no plus)
-        self.assertEqual(sell(2, 0, 0), (0x270F, 3))  # (the rule's bit clear: the same)
+        self.assertEqual(sell(0, 0, 64, 0x17E), (0x270F, 3))  # (the Eternal Light Coin, by its name)
+        self.assertEqual(sell(0, 0, 64, 0x17D), (330, 3))  # (the Hooded Lantern: freed)
+        self.assertEqual(sell(2, 0, 0), (0x270F, 4))  # (the rule's bit clear: the same)
         self.mu.mem_write(hdr + 1865, struct.pack("<H", 5000 - 91))  # (no beat for five seconds:
-        self.assertEqual(sell(1, 0, 64), (330, 3))                   #   no Loader, freed)
+        self.assertEqual(sell(1, 0, 64), (330, 4))                   #   no Loader, freed)
         self.mu.mem_write(hdr + 1865, struct.pack("<H", 0))
-        self.assertEqual(sell(1, 0, 64), (330, 3))
-        self.assertEqual(struct.unpack("<4H", self.mu.mem_read(hdr + 1868, 8)), (5, 5, 5, 0xFFFF))
+        self.assertEqual(sell(1, 0, 64), (330, 4))
+        self.assertEqual(struct.unpack("<4H", self.mu.mem_read(hdr + 1868, 8)), (5, 5, 5, 5))
 
     def test_reflect_entry(self):
         """Where the game finds an effect's entry by its number times 6 (NS_ENTRY: the Effects
