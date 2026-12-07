@@ -30,6 +30,7 @@ Installing, running the game and the Loader's window are in the [README](README.
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
 - [Picture and music](#picture-and-music)
+- [Dark Sun Recompiled](#dark-sun-recompiled)
 - [Wake of the Ravager](#wake-of-the-ravager)
 - [Saves](#saves)
 - Always on: [Expanded features](#expanded-features), [Graphics](#graphics),
@@ -1259,21 +1260,53 @@ Shattered Lands only: [Wake of the Ravager](RAVAGER.md)'s music is its CD's audi
 which DOSBox plays itself, so the Loader starts it with the picture and speed chosen here but leaves
 its music as it is.
 
-**GUS patches (Dark Sun Recompiled only)**: with
-[Dark Sun Recompiled](README.md#dark-sun-recompiled) as the engine, Shattered Lands can play the
-music it came with for the Gravis UltraSound card, from patch files (`.pat`) of yours: **Choose a
-folder...** for Gravis's own `ULTRASND\MIDI` folder (the game's own instrument map finds them by
-name), or **Choose a .cfg file...** for a patch set that comes with a TiMidity configuration, such
-as freepats or eawpats. The Loader comes with no patches; **No patches** goes back to the FM music.
-The line under the buttons says what is chosen. DOSBox doesn't use it.
-
 **Switches** (Picture and music, from the next start): *Plain: every pixel of the game as a block
 (the default)*, *Scanlines: a black line under each row of the picture, as on an old monitor*, *TV: a
 dimmed line under each row of the picture, softer than scanlines* or *Sharp: hard-edged pixels at
-any size, the stretching left unsmoothed (DOSBox's OpenGL)*; *Music device*; and *GUS patches*. How it works:
+any size, the stretching left unsmoothed (DOSBox's OpenGL)*; and *Music device*. The GUS patches are
+in [Dark Sun Recompiled's own section](#dark-sun-recompiled). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#picture-and-music).
 
 **In Wake of the Ravager:** the picture, yes; the music device isn't needed (the sequel's music is its CD's audio).
+
+## Dark Sun Recompiled
+
+The Options tab's **Dark Sun Recompiled (from the next start)** section holds the switches that
+only [Dark Sun Recompiled](README.md#dark-sun-recompiled) reads, in both games; DOSBox and DOSBox-X
+don't read them. The line at its head says whether the next start is on Dark Sun Recompiled. Each
+switch left at its default leaves the choice to the program's own `dsun.ini`.
+
+**Wide view**: the map shown around the game's own view, in a 16:9 window (the default). Off, the
+game shows its own 4:3 picture throughout, and the [Game window](README.md#every-time-you-play)
+list offers the 4:3 sizes.
+
+**Smooth scrolling**: the wide map glides between the game's own scroll steps instead of jumping
+(on by default).
+
+**Map zoom at the start**: the wide map's zoom, 2x to 5x, as a game starts; the default is the last
+one used. The mouse wheel still zooms it while playing.
+
+**Wake of the Ravager's map edge**: how often the outer part of the sequel's wide map is drawn
+again: every frame (the default), or 20 or 15 times a second, for a PC on which the sequel's wide map
+runs slowly.
+
+**MT-32 ROMs**: **Choose a folder...** for the folder holding a Roland MT-32's ROMs of yours; the
+program then plays the music as on an MT-32. Neither program comes with them. **No ROMs** forgets
+the folder.
+
+**GUS patches**: Shattered Lands can play the music it came with for the Gravis UltraSound card,
+from patch files (`.pat`) of yours: **Choose a folder...** for Gravis's own `ULTRASND\MIDI` folder
+(the game's own instrument map finds them by name), or **Choose a .cfg file...** for a patch set
+that comes with a TiMidity configuration, such as freepats or eawpats. The Loader comes with no
+patches; **No patches** goes back to the FM music. The line under the buttons says what is chosen.
+
+**Full log**: every line in the program's `dsun.log`, none left out, for a bug report (off by
+default: the log grows large).
+
+**Switches** (Dark Sun Recompiled, from the next start): *Wide view*, *Smooth scrolling*, *Map zoom
+at the start*, *Wake of the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*.
+
+**In Wake of the Ravager:** yes, all of them; the map edge's rate is the sequel's alone.
 
 ## Wake of the Ravager
 

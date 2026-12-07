@@ -264,6 +264,41 @@ class LaunchTests(unittest.TestCase):
             os.environ.clear()
             os.environ.update(saved)
 
+    def test_recompiled_switches(self):
+        """The Options tab's Dark Sun Recompiled section reaches the program as its environment
+        variables, both games: each only when the settings ask it, so the program's own dsun.ini
+        (or a variable set by hand) decides otherwise."""
+        base = {"PATH": "x"}
+        self.assertEqual(launch.recompiled_switches_env({}, base), base)
+        on = {launch.WIDE_VIEW_SETTING: True, launch.GLIDE_SETTING: True, launch.ZOOM_SETTING: "",
+              launch.RIM_SETTING: "", launch.FULL_LOG_SETTING: False}
+        self.assertEqual(launch.recompiled_switches_env(on, base), base)
+        env = launch.recompiled_switches_env({launch.WIDE_VIEW_SETTING: False, launch.GLIDE_SETTING: False,
+                                              launch.ZOOM_SETTING: "4", launch.RIM_SETTING: "15",
+                                              launch.FULL_LOG_SETTING: True}, base)
+        self.assertEqual({k: env[k] for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_LOG")},
+                         {"DS_WIDE": "0", "DS_WIDE_GLIDE": "0", "DS_WIDE_ZOOM": "4", "DS_RAV_RIM_HZ": "15",
+                          "DS_LOG": "full"})
+        for odd in ({launch.ZOOM_SETTING: "9"}, {launch.RIM_SETTING: "30"}):  # (not on the list: nothing)
+            self.assertEqual(launch.recompiled_switches_env(odd, base), base)
+        self.assertFalse(launch.recompiled_wide({}, {launch.WIDE_VIEW_SETTING: False}))
+        self.assertTrue(launch.recompiled_wide({}, {}))
+        with tempfile.TemporaryDirectory() as d:  # the MT-32's ROMs only when the folder is there
+            self.assertEqual(launch.recompiled_switches_env({launch.MT32_SETTING: d}, base)["DS_MT32_ROMS"], d)
+            gone = os.path.join(d, "gone")
+            self.assertNotIn("DS_MT32_ROMS", launch.recompiled_switches_env({launch.MT32_SETTING: gone}, base))
+            self.assertIn("isn't there any more", launch.mt32_line({launch.MT32_SETTING: gone}))
+            self.assertIn(d, launch.mt32_line({launch.MT32_SETTING: d}))
+            self.assertIn("No MT-32 ROMs", launch.mt32_line({}))
+        saved = dict(os.environ)
+        try:  # the wide view off: the Game window's 4:3 size, as in DOSBox
+            os.environ.pop("DS_WIDE", None)
+            env = launch.recompiled_env({launch.WIDE_VIEW_SETTING: False, "window_scale": 2})
+            self.assertEqual((env["DS_WIDE"], env["DS_WINDOW"]), ("0", "640x480"))
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
+
     def test_recognises_the_game_folder(self):
         with tempfile.TemporaryDirectory() as d:
             game = make_game(d, cloud_saves=False)

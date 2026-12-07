@@ -58,6 +58,10 @@ HEX_PREFIX = 17  # width of "+0040  0012a3f0  "
 MAX_HITS = 500
 # what Help opens: the manual's start page, manual/index.html beside the Loader (dsloader.manual)
 HELP_PAGE = manual.START
+# Dark Sun Recompiled's section of the Options tab: the lists' lines and the settings' values
+# (launch.ZOOM_SETTING, launch.RIM_SETTING; "": nothing passed, the program's own choice)
+ZOOM_CHOICES = {"The last one used (the default)": "", "2x": "2", "3x": "3", "4x": "4", "5x": "5"}
+RIM_CHOICES = {"Every frame (the default)": "", "20 times a second": "20", "15 times a second": "15"}
 
 
 def _printable(data: bytes) -> str:
@@ -635,22 +639,82 @@ class Viewer:
         about_font = ttk.Label(look, textvariable=self.soundfont_status, style="Status.TLabel", wraplength=460,
                                justify="left")
         about_font.pack(anchor="w", pady=(2, 0))
-        # Dark Sun Recompiled's Gravis UltraSound music, from the player's patches (launch.GUS_SETTING)
+        look.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
+                                            for label in (about_midi, about_font)], add="+")
+        # the switches only Dark Sun Recompiled reads, either game (launch.recompiled_switches_env): its
+        # wide view, the wide map's glide and zoom, Ravager's rim rate, the MT-32's ROMs, the GUS patches
+        # and the full log
+        part = section("recompiled", "Dark Sun Recompiled (from the next start)")
+        self.recompiled_status = tk.StringVar(value=self._recompiled_line(settings))
+        on_found = ttk.Label(part, textvariable=self.recompiled_status, style="Status.TLabel", wraplength=460,
+                          justify="left")
+        on_found.pack(anchor="w")
+        self.recompiled_wide = tk.BooleanVar(value=settings.get(launch.WIDE_VIEW_SETTING) is not False)
+        ttk.Checkbutton(part, text="Wide view: the map around the game's own view, in a 16:9 window (off: the "
+                        "game's own 4:3 picture throughout)", variable=self.recompiled_wide,
+                        command=self._recompiled_wide_chosen).pack(anchor="w", pady=(6, 0))
+        self.recompiled_glide = tk.BooleanVar(value=settings.get(launch.GLIDE_SETTING) is not False)
+        ttk.Checkbutton(part, text="Smooth scrolling: the wide map glides between the game's scroll steps",
+                        variable=self.recompiled_glide, command=self._options_changed).pack(anchor="w", pady=(4, 0))
+        zoom = ttk.Frame(part)
+        zoom.pack(anchor="w", fill="x", pady=(6, 0))
+        ttk.Label(zoom, text="Map zoom at the start").pack(side="left")
+        chosen = settings.get(launch.ZOOM_SETTING)
+        self.recompiled_zoom = tk.StringVar(value=self._labelled(ZOOM_CHOICES, chosen if chosen in launch.ZOOMS
+                                                                 else ""))
+        box = ttk.Combobox(zoom, textvariable=self.recompiled_zoom, state="readonly", width=26,
+                           values=list(ZOOM_CHOICES))
+        box.pack(side="left", padx=(6, 0))
+        box.bind("<<ComboboxSelected>>", lambda _e: self._options_changed())
+        about_zoom = ttk.Label(part, text="The mouse wheel still zooms the wide map from 2x to 5x while playing.",
+                               style="Status.TLabel", wraplength=460, justify="left")
+        about_zoom.pack(anchor="w", pady=(2, 0))
+        rim = ttk.Frame(part)
+        rim.pack(anchor="w", fill="x", pady=(6, 0))
+        ttk.Label(rim, text="Wake of the Ravager's map edge").pack(side="left")
+        chosen = settings.get(launch.RIM_SETTING)
+        self.recompiled_rim = tk.StringVar(value=self._labelled(RIM_CHOICES, chosen if chosen in launch.RIM_RATES
+                                                                else ""))
+        box = ttk.Combobox(rim, textvariable=self.recompiled_rim, state="readonly", width=26,
+                           values=list(RIM_CHOICES))
+        box.pack(side="left", padx=(6, 0))
+        box.bind("<<ComboboxSelected>>", lambda _e: self._options_changed())
+        about_rim = ttk.Label(part, text="How often the wide map's outer part is drawn again in the sequel: "
+                              "lower it if Wake of the Ravager's wide map runs slowly on your PC.",
+                              style="Status.TLabel", wraplength=460, justify="left")
+        about_rim.pack(anchor="w", pady=(2, 0))
+        # the MT-32's ROMs (launch.MT32_SETTING) and the GUS patches (launch.GUS_SETTING): either
+        # music, from the player's own files
+        self.mt32_roms = settings.get(launch.MT32_SETTING) if isinstance(
+            settings.get(launch.MT32_SETTING), str) else ""
+        ttk.Label(part, text="MT-32 ROMs").pack(anchor="w", pady=(8, 0))
+        mt32 = ttk.Frame(part)
+        mt32.pack(anchor="w", fill="x", pady=(2, 0))
+        ttk.Button(mt32, text="Choose a folder...", command=self.choose_mt32).pack(side="left")
+        ttk.Button(mt32, text="No ROMs", command=self.no_mt32).pack(side="left", padx=(6, 0))
+        self.mt32_status = tk.StringVar(value=launch.mt32_line({launch.MT32_SETTING: self.mt32_roms}))
+        about_mt32 = ttk.Label(part, textvariable=self.mt32_status, style="Status.TLabel", wraplength=460,
+                               justify="left")
+        about_mt32.pack(anchor="w", pady=(2, 0))
         self.gus_patches = settings.get(launch.GUS_SETTING) if isinstance(
             settings.get(launch.GUS_SETTING), str) else ""
         # (its name on a line of its own: beside three buttons it pushed No patches off the pane's edge)
-        ttk.Label(look, text="GUS patches (Dark Sun Recompiled only)").pack(anchor="w", pady=(8, 0))
-        gus = ttk.Frame(look)
+        ttk.Label(part, text="GUS patches").pack(anchor="w", pady=(8, 0))
+        gus = ttk.Frame(part)
         gus.pack(anchor="w", fill="x", pady=(2, 0))
         ttk.Button(gus, text="Choose a folder...", command=self.choose_gus_folder).pack(side="left")
         ttk.Button(gus, text="Choose a .cfg file...", command=self.choose_gus_cfg).pack(side="left", padx=(6, 0))
         ttk.Button(gus, text="No patches", command=self.no_gus).pack(side="left", padx=(6, 0))
         self.gus_status = tk.StringVar(value=launch.gus_line({launch.GUS_SETTING: self.gus_patches}))
-        about_gus = ttk.Label(look, textvariable=self.gus_status, style="Status.TLabel", wraplength=460,
+        about_gus = ttk.Label(part, textvariable=self.gus_status, style="Status.TLabel", wraplength=460,
                               justify="left")
         about_gus.pack(anchor="w", pady=(2, 0))
-        look.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20))
-                                            for label in (about_midi, about_font, about_gus)], add="+")
+        self.recompiled_full_log = tk.BooleanVar(value=settings.get(launch.FULL_LOG_SETTING) is True)
+        ttk.Checkbutton(part, text="Full log: every line in dsun.log, none left out, for a bug report (the log "
+                        "grows large)", variable=self.recompiled_full_log,
+                        command=self._options_changed).pack(anchor="w", pady=(8, 0))
+        part.bind("<Configure>", lambda e: [label.configure(wraplength=max(200, e.width - 20)) for label in
+                                            (on_found, about_zoom, about_rim, about_mt32, about_gus)], add="+")
         # Wake of the Ravager, for the 6th-level priest spells' icons and pictures (wotrart.py)
         ravager = section("ravager", "Wake of the Ravager (optional)")
         self.wotr_status = tk.StringVar(value=self._wotr_status())
@@ -757,6 +821,41 @@ class Viewer:
     def _soundfont_line(self) -> str:
         return dosboxx.music_line({dosboxx.SOUNDFONT_SETTING: self.soundfont,
                                    midiout.SETTING: getattr(self, "_options_shown", {}).get(midiout.SETTING)})
+
+    @staticmethod
+    def _labelled(choices: Dict[str, str], value: str) -> str:
+        """The line of CHOICES ({line: value}) for VALUE."""
+        return next(label for label, v in choices.items() if v == value)
+
+    def _recompiled_line(self, settings: dict) -> str:
+        """Whether the next start is on Dark Sun Recompiled, for the head of its section."""
+        if launch.recompiled_now(settings) is not None:
+            return ("The next start is on Dark Sun Recompiled. These switches are for it alone, in both games; "
+                    "DOSBox and DOSBox-X don't read them.")
+        if launch.recompiled_program(settings) is not None:
+            return ("Dark Sun Recompiled is found, but the Engine section starts the games in DOSBox: these "
+                    "switches wait until a game starts on Dark Sun Recompiled.")
+        return ("Dark Sun Recompiled isn't found beside the mod: these switches wait until a game starts on it "
+                "(from its own window's Obsidian Edition buttons).")
+
+    def _recompiled_wide_chosen(self) -> None:
+        """The wide view on or off: saved, and the Game window list made again (16:9 or 4:3 sizes)."""
+        self._options_changed()
+        self._refresh_window_choices()
+
+    def _mt32_chosen(self, path: str, what: str) -> None:
+        if self._save_settings({launch.MT32_SETTING: path}):
+            self.mt32_roms = path
+            self.mt32_status.set(launch.mt32_line({launch.MT32_SETTING: path}))
+            self.status.set(f"MT-32 ROMs: {what}, from the next start of Dark Sun Recompiled.")
+
+    def choose_mt32(self) -> None:
+        folder = filedialog.askdirectory(parent=self.root, title="Which folder holds the MT-32's ROMs?")
+        if folder:
+            self._mt32_chosen(folder, "this folder")
+
+    def no_mt32(self) -> None:
+        self._mt32_chosen("", "none")
 
     def choose_soundfont(self) -> None:
         path = filedialog.askopenfilename(parent=self.root, title="Which soundfont file?",
@@ -967,8 +1066,11 @@ class Viewer:
             var.set(True)
         for var in (self.monster_info, self.floating_names, self.starting_gear, self.steady_pace,
                     self.hit_chance, self.hit_hover, self.show_squares, self.night_tint, self.move_back, self.show_usable, self.quick_save, self.autosave,
-                    self.sl_interface):
+                    self.sl_interface, self.recompiled_wide, self.recompiled_glide):
             var.set(True)
+        self.recompiled_full_log.set(False)
+        self.recompiled_zoom.set(self._labelled(ZOOM_CHOICES, ""))
+        self.recompiled_rim.set(self._labelled(RIM_CHOICES, ""))
         self.combat_log_level.set(dicelog.combat_log_level({}))
         self.ring_mode.set(rings.mode({}))
         self.game_speed.set(str(launch.DEFAULT_SPEED))
@@ -1635,7 +1737,8 @@ class Viewer:
 
     def _wide_engine(self) -> bool:
         """Whether the next start is on Dark Sun Recompiled with its wide view (16:9 windows)."""
-        return launch.recompiled_now(launch.load_settings()) is not None and launch.recompiled_wide()
+        settings = launch.load_settings()
+        return launch.recompiled_now(settings) is not None and launch.recompiled_wide(settings=settings)
 
     def _window_choices(self) -> Dict[str, object]:
         """The Game window list: DOSBox's 4:3 sizes (a `window_scale`), or, on Dark Sun Recompiled
@@ -1737,7 +1840,11 @@ class Viewer:
                   "rings": self.ring_mode.get(), "steady_pace": self.steady_pace.get(),
                   "hit_chance": self.hit_chance.get(), "hit_hover": self.hit_hover.get(), "squares": self.show_squares.get(), "night_tint": self.night_tint.get(), "move_back": self.move_back.get(), "show_usable": self.show_usable.get(), "quick_save": self.quick_save.get(),
                   "autosave": self.autosave.get(), "picture": self.picture.get(), "sl_interface": self.sl_interface.get(),
-                  dosboxx.SETTING: self.engine.get()}
+                  dosboxx.SETTING: self.engine.get(),
+                  launch.WIDE_VIEW_SETTING: self.recompiled_wide.get(), launch.GLIDE_SETTING: self.recompiled_glide.get(),
+                  launch.ZOOM_SETTING: ZOOM_CHOICES.get(self.recompiled_zoom.get(), ""),
+                  launch.RIM_SETTING: RIM_CHOICES.get(self.recompiled_rim.get(), ""),
+                  launch.FULL_LOG_SETTING: self.recompiled_full_log.get()}
         device = self._midi_value()  # (something typed that is no device: the one remembered stays)
         values[midiout.SETTING] = getattr(self, "_options_shown", {}).get(
             midiout.SETTING, midiout.DEFAULT) if device is None else device
