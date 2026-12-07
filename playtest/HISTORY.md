@@ -590,6 +590,34 @@ scores are the creature record's (raising INT on the sheet did nothing); the tur
   nothing, so a window attached to a DOSBox it hadn't started never saw it go, and its party table
   failed on the empty reads at each kit reload; the Loader's reads now raise then.
 
+- The Options tab's tall picture, its earlier set-ups and sizes (moved from the guide's recipe, which keeps the 2026-12-07 one):
+
+    - A tall picture of the Options tab needs a screen taller than the window: Xvfb `-screen 0
+      1400x3400x24`, then `xdotool windowsize W 1320 3300` (`xdotool search --onlyvisible --name .`
+      finds the window: its title, "Dark Sun Obsidian Edition Loader ..."). The Options tab at
+      (1061,132); a section's header toggles it (Rule changes at 720,260 with all closed), or
+      settings.json's `options_open` (a list of the sections' keys: `in_game`, `rules`, `custom`,
+      `new_content`, `engine`, `speed`, `picture`, `ravager`, `saves`) opens them as the window starts; the picture is x
+      608-1314 from y 116 to under Restore defaults (706x1964 on 2026-11-16; with every section open
+      and the fewer switches, 706x1536 on a 1400x2400 screen, 2026-11-18), saved as a 256-colour PNG.
+    - Retaken 2026-11-27 (the docs audit), no game needed: the Loader alone, `python3.12 -m dsloader
+      view` (the container's python3 has no tkinter) from an export of the folder at a neutral path
+      (`git archive HEAD:obsidian-edition | tar -x -C /opt/obsidian-edition`: the Engine section prints
+      the program's path), with a stub `dosbox-x/dosbox-x` there that answers `-version` with
+      `DOSBox-X version 2025.12.01`, so the Engine section shows the default as a player has it, and
+      `options_open` with `engine` and `picture` too (nine sections). The Options tab was at
+      (1116,132) by then (the Journal tab came before it); the picture 706x2619, y 116 to 2735.
+    Retaken 2026-11-29 the same way (squares in reach's new label, the sequel's Shattered Lands' screens
+    box): Xvfb `:57` 1400x3400 (`:55` left to the game), HOME pointed at a scratch folder; 706x2685.
+    Retaken 2026-12-06 the same way (Day and night, GUS patches): 706x2852, y 116 to 2968 (logs/2026-12-06-options-picture.md).
+    Retaken 2026-12-07 (the Dark Sun Recompiled section; `options_open` naming all ten sections, `recompiled` too):
+    706x3282, y 116 to under Restore defaults. **Xvfb 1400x4200 and the window resized to 1320x4100**: at 3400 high
+    the window stopped short of Restore defaults (logs/2026-12-07-recompiled-options-section.md).
+- `docs/dicelog-readable.png`'s first set-up (2026-11-19, logs/2026-11-19-final-audit-fixes.md), before the two-display one of 2026-11-29: Xvfb `:55` at 1700x900 (started by hand before `loadsave.sh`: start.sh only starts one when none runs), DOSBox at 0,0 and the window moved to 340,0 (`xdotool windowmove`; no overlap, so `click.py` still reached the game); attached with **Reconnect** (1462,70 on the screen): first Ctrl+F10 to DOSBox (it lets the mouse go), after it `xdotool windowfocus` DOSBox and a click in it (it takes the mouse back).
+- The class outfits and picstart.sh (2026-11-27, logs/2026-11-27-outfit-screenshots.md): picstart.sh started the game without the dice log before that day, so its pictures showed the copy's older looks, not the outfits the Loader puts on live.
+- A killed game under the Loader's window (logs/2026-11-19-older-loader-bugs.md): before 2026-11-19 a window attached by Reconnect said "Connected to the game" on after its DOSBox was killed, and Start did nothing; since then it says `Disconnected (process N has ended). Waiting for the game...` within a few seconds.
+- An old Loader's window (origin before 2026-11-19) across a kit reload: it needed `kill -9` of DOSBox to show its stale "Connected" and the party table's `unpack requires a buffer of 4 bytes (game.py:798)`; a plain `kill` let DOSBox's own exit give a read error, which it did notice.
+
 ## DOSBox-X and the memory file
 
 2026-11-18, an experiment for the modernisation plan ([the log](logs/2026-11-18-dosbox-x.md)): the
@@ -856,3 +884,87 @@ flock waited until it was killed (logs/2026-11-21-ravager-creation-hp.md). Start
   asked with the creation screen open kept 24 KB of the far heap each time), and a new Wanderer handler in DSCLOG2's
   segment jumped to a tail label, so DOSBox died at the opening talk; found by RAV_SKIP runs, a day's bisecting
   (logs/2026-11-28-kits-both-games.md).
+
+# Moved from the guide's recipes
+
+History taken out of [PLAYTESTING.md](PLAYTESTING.md)'s recipes on 2026-12-07, under the guide's section
+it came from; the
+recipe there states how things work today.
+
+## From the guide: Setting up a container
+
+- 2026-11-30: a cloud environment's network policy blocked the Ubuntu archive (`apt-get` failed), so the
+  gythka's play check ran on a GitHub runner ([its
+  workflow](logs/files/2026-11-30-playcheck-gythka.yml)); a later session that day had `apt-get install
+  dosbox xvfb xdotool imagemagick` work again, hence "try it first".
+
+## From the guide: A game in DOSBox-X
+
+- The menu's clicks after the title in DOSBox-X: a wait of 12 seconds was too short once, and the clicks
+  landed on the menu as it came up; the recipe waits 15.
+- Watching a DOSBox-X game end: the first watch of the process, `/dev/shm`, the lock file and
+  `quests.json` showed the Loader reading on for 16 s after DOSBox-X had gone.
+
+## From the guide: Controls
+
+- The overhead map's O (2026-12-01): the game's own O opened the overhead map and couldn't shut it; since
+  that day O does nothing on the map under the Loader, and M opens and shuts it in both games.
+- The squares in reach: since 2026-11-29 a settings.json without `squares_shown` means hidden (they stay
+  hidden until R first shows them).
+- The combat log panel out of a fight: since 2026-12-06, with no `combat_log_open` in the settings (a
+  fresh work folder), it is shown from the start.
+- The panel and the screen's edge (2026-12-01, [log](logs/2026-12-01-log-panel-edge-scroll.md)): before
+  the fix, with the combat log panel up, scrolling the map at the screen's edge left a row of pointers on
+  the map, 64 apart (a scroll step); with the panel hidden there never were any.
+
+## From the guide: Walking, the view and doors
+
+- A member drawn into someone (2026-11-29, logs/2026-11-29-party-formation-npc-feet.md): out of a fight a
+  member could rest on a square under a creature's feet, drawn into it; the fix that day made every such
+  square count as taken (`onfeet.py` checks it).
+- A door's pieces (2026-12-01, logs/2026-12-01-party-through-doors.md): a door's pieces are drawn like
+  figures, and the feet marks counted them, so the members stopped at an open door while the leader
+  walked on; since that day the marks skip things of kind 1 (objects).
+
+## From the guide: The creation screen
+
+- NEW with nothing chosen: since 2026-12-06 (logs/2026-12-06-creation-nothing-selected.md) the creation
+  screen opens with no class, discipline, sphere or kit marked, in both games.
+- AGE and the dice log (logs/2026-11-19-older-loader-bugs.md): before the fix (origin up to 2026-11-19)
+  the dice log gave the creation screen's stand-in an age of its own each roll (`NAME is N (... = [k])`),
+  which disagreed with the age the character kept.
+- A portrait click on the creation screen: before 2026-12-06 it gave the sequel's new race fighter; since
+  then it leaves the class empty in both games.
+- EDIT then a portrait click quit the game before 2026-11-29 (logs/2026-11-29-ravager-edit-crash.md), in
+  the sequel with the Loader's rules; **Shattered Lands' EDIT** had the same fault (kitbegin.sh, the
+  member right-clicked (64,52), EDIT (110,57), the portrait 8 times to a half-giant, then (250,26) takes
+  fighter off: the game quit, return code 01h). These are the steps to check it stays fixed.
+- The order of the windows at DONE: since 2026-11-29 (logs/2026-11-29-one-pick-window.md), in both games,
+  a preserver's CHOOSE A SPELL, then PICK A PSIONIC POWER, then the weapon window. In Shattered Lands the
+  psionic powers' window came after the weapon window until 2026-11-29, and a click past CHOOSE A SPELL's
+  last pick landed in the weapon window; in Wake of the Ravager the weapon window came after the powers,
+  but from 2026-11-28 to 29 the powers came after it (logs/2026-11-26-ravager-spec-pick.md).
+- The weapon window before 2026-11-23 (logs/2026-11-23-ravager-weapons.md), when Wake of the Ravager's
+  kinds came in: three rows from (72,46), the cahulaks (245,78), the bow (105,112).
+- The rules always on: since 2026-11-18 (`game.ALWAYS_ON`, logs/2026-11-18-fewer-switches.md) the Loader
+  drops their keys as it reads settings.json, and since 2026-11-19 (logs/2026-11-19-free-dsclog-room.md)
+  DSCLOG no longer reads their bits (`held_hit` among them), so clearing one in memory changes nothing;
+  origin's build from before 2026-11-19 is the one that still has the game's own way.
+
+## From the guide: Fights
+
+- A pin put on after the last step (logs/2026-11-20-f10-after-spell.md): `addeffect.py N 34` there, then
+  F10, got the walk back from 2.19.0's mend, one step before the game ended the turn; the fix made the
+  mend read the member's effects at F10, and DSCLOG's `F10_PIN` (logs/2026-11-20-f10-held-stays.md) then
+  kept the game's F10 from moving such a member at all.
+- The helper has kept the fight and round it is in (`initiative_fight`, `initiative_round`) since #140.
+- `held_hit`: always on since 2026-11-18; DSCLOG has had no off path for it since 2026-11-19.
+- From behind on a second weapon (the fountain's fight): until #116's `REAR_FRESH`, a hidden thief's
+  second weapon was "from behind" by the first's flags only (the AC from behind, THAC0 2 worse than a
+  plain swing).
+
+## From the guide: Casting spells for a test
+
+- Haste cast again on hasted members: the dice log's `in place of the ones they had`, with no ageing,
+  dates from #141.
+- The sequel's failed power check (5 PSP) has had its dice log line since 2026-12-04.

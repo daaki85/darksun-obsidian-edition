@@ -358,7 +358,7 @@ the default.
 2026-11-19, from the experiment above: DOSBox-X as an optional engine, chosen on the Loader's
 Options tab, GOG's DOSBox 0.74 the default and untouched. The player's page is [the
 engine](../obsidian-edition/FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x), how it works
-[DEVELOPMENT-SCREENS](../obsidian-edition/DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x),
+[DEVELOPMENT-SCREENS](../obsidian-edition/DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x),
 the play [the log](../playtest/logs/2026-11-19-dosbox-x-engine.md).
 
 **Against the experiment's list**
