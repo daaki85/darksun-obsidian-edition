@@ -1957,7 +1957,7 @@ tail_go:
         pop gs
         ret
 
-; SOUND_TICK: from the map's main loop (PROBE_SCROLL, DS the game's), the sound the Loader asked
+; SOUND_TICK: from the map's main loop (PROBE_SCROLL) and after a sale (SHOP_LOOP), DS the game's: the sound the Loader asked
 ; for (SOUND_REQ), once. All registers kept.
 sound_tick:
         cmp word [cs:sound_req], 0xFFFF
@@ -21458,6 +21458,7 @@ shop_loop:
         mov bx, sp
         mov [ss:bx + 34], ax
         mov [ss:bx + 36], dx
+        call sound_tick                 ; (a sale's purse, the shop still open: SOUND_REQ, given before SB_DONE)
 .test:  mov di, sp
         cmp word [SHINE_SCREEN], 1
         jmp ns_flags_iret

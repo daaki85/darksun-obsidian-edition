@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the purse's sound after S's TAKE IT** (branch `claude/sell-sound-now`, Daaki's find of 2026-12-07, both
+games): the sound of a sale waited for the map's main loop, so it played only once the shop was left. The Loader now
+asks for it before it says the sale is done, and the helpers play it as they draw the shop again (DSCLOG's SHOP_LOOP,
+DSCLOG2's SELL_ASK). Played in DOSBox, both games: the sound played on the shop's screen 4 ms (Shattered Lands) and
+18 ms (Wake of the Ravager) after the Loader asked; before, not until the shop closed.
+
 **Fixed: the pause after T (loot) and S's TAKE IT (sell)** (branch `claude/auto-loot-pause`, Daaki's videos of
 2026-12-07 on Recompiled, both games: the code is shared): the Loader holds the game still while it moves items, and a
 sale held it through 2,554 separate memory reads (a walk of every item list, a record at a time, for each thing sold),

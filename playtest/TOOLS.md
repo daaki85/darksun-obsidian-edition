@@ -198,6 +198,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `scrolltest.py [shinobi] [give]` | member 0 made an 8th-level Shinobi (memory only: never save after) and the defilers' scrolls (defilerscrolls.scroll) given to members 0 and 2. |
 | `scwatch.py [SECONDS]` | DSCLOG's shadow cache (SHADOW CACHE, the far block's FAR_SC: SC_SLOTS slots) watched while the game runs, every second: the slots filled (a slot's first word not 0), the next to fill (SC_NEXT), and how many times the... |
 | `selltime.py` | on a shop's screen (openshop.sh), S pressed and TAKE IT clicked, timing the Loader's answers to each (SB_OFFER, then SB_TAKE to SB_DONE), on DOSBox or the recompiled program (logs/2026-12-07-loot-sell-pause.md). |
+| `sellsound.py` | on a shop's screen, S and TAKE IT as selltime.py, then whether the purse's sound (SOUND_REQ) was asked and played while the shop is still up (`PT_RAV=1 BOX_OFF=1914 SCREEN=0x143D` for Wake of the Ravager, its dice log running) (logs/2026-12-07-sell-sound.md). |
 | `session.py start\|stop PIDFILE [COMMAND ...]` | manage processes started by the playtest kit. |
 | `setarrows.py MEMBER N` | the member's quiver stack's count made N, in memory (never save after; |
 | `setcount.py [N]` | read (and with N, write) the arena's visit count, the game's number 12 (4: the next trip is Scar's). |

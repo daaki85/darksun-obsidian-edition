@@ -584,3 +584,4 @@ schedules and diffs a log made or used.
 | [2026-12-06](2026-12-06-bestow-curse-remove.md) | Bestow Curse's curse lasts 0 rounds (gone by the target's next turn), -1 to hit in the log; Remove Curse leaves a curse in place, Dispel Magic ends it; the spell box's new text |
 | [2026-12-07](2026-12-07-freeze-empty-item-list.md) | Daaki's freeze out of a slave pens room: an empty item list the Loader left in Gerakis's record (most likely S's sale), the game's look through his items going round for good; the fix played from his save in DOSBox |
 | [2026-12-07](2026-12-07-loot-sell-pause.md) | The pause after T and S's TAKE IT on Recompiled: the videos' sound cut, DOSBox and Recompiled built here timed (`selltime.py`, `holdprof.py`, `stallwatch.py`, `simloot.py`); a sale held the game through 2,554 reads, 194 after the fix |
+| [2026-12-07](2026-12-07-sell-sound.md) | The purse's sound after S's TAKE IT played on the shop's screen, both games |
