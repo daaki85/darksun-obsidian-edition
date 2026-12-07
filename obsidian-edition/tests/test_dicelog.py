@@ -1230,6 +1230,22 @@ class SaveTests(unittest.TestCase):
         self.assertEqual(log._damage_source(17), (game.BLADE_SPELL, "Blade Barrier"))  # (34 halved)
         self.assertEqual(log._damage_source(18), (game.BLADE_SPELL, "Blade Barrier"))  # (taken off: the spell cast)
 
+    def test_damage_source_kill(self):
+        """A kill's loss is the HP that was left, less than the roll: put down to the spell being
+        cast, not an earlier round's unmatched roll of the same ("Rampager takes 21 from Ice Storm"
+        after a Fireball's 38 on its 21 HP, 2026-12-07)."""
+        log = make_game()
+        ice, fire = 11, 12  # (two spells: an earlier one's roll of 21 never matched)
+        log._recent_damage.append((ice, 21))
+        log._recent_damage.append((fire, 38))
+        log._spell_cast(fire, 0.0)
+        self.assertEqual(log._damage_source(21, killed=True)[0], fire)
+        self.assertEqual(log._source_rolled, 38)
+        self.assertEqual(list(log._recent_damage), [(ice, 21)])
+        log._recent_damage.append((fire, 30))
+        self.assertEqual(log._damage_source(15)[0], fire)  # (a save's half, as before)
+        self.assertEqual(log._damage_source(21)[0], ice)  # (not killed: only a match; the other's)
+
     def test_abilities(self):
         """An ability score's change is told once it holds at two looks (Remove Curse's STR back)."""
         log = make_game()
