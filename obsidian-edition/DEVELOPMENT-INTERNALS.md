@@ -696,6 +696,18 @@ a second from the Loader's window and from `dsloader play`, and writes a report 
 window's clock stands still for 8 s or the functions entered for 15 s, once for each stop: Windows
 closes a window that doesn't answer (exit code CFFFFFFFh), and the report must be taken before.
 
+The zip also carries what it takes to play the freeze again (`freeze.bundle_files`, `loader_bundle`;
+Daaki's ask, 2026-12-07), as a tester would otherwise have to find and send it by hand: the game can't be
+made to save while it is stopped, so the newest files there are. From the folder `launch()` started
+(`launch.STARTED_DIR`; else the Options tab's, the sequel's found from it when the helper's signature
+says the game is Wake of the Ravager), where the game sees them (`namedsaves.visible_save`: GOG's
+`cloud_saves` over the folder when DOSBox or DOSBox-X mounts it): `DARKRUN.GFF`, `DARKSAVE.GFF` and
+`CHARSAVE.GFF`, and the newest `SAVES_KEPT` (5) save files of every page, the QUICK page's autosaves too,
+as `saves/`; the Loader's `settings.json`, Dark Sun Recompiled's `dsun.log` and `dsun-previous.log` (the
+program started, else the one the Loader would start), DOSBox-X's log and `play.log`, each its last 2 MB, as
+`logs/`. The report's text lists them, with each save's typed name. Every text in the zip goes through
+`freeze.private`, which makes the user name in a `C:\Users\NAME` or `/home/NAME` path `<you>`.
+
 ### The item watch
 
 The item watch (`itemwatch.py`) reads the party's item lists once a second, and has to see past

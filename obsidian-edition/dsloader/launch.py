@@ -1260,6 +1260,8 @@ STARTED: Optional[str] = None
 # one's program
 STARTED_ENGINE: str = dosboxx.GOG
 STARTED_DOSBOX_X: Optional[str] = None
+# ... and the game's folder it started (the freeze report's saves: freeze.bundle_files)
+STARTED_DIR: Optional[str] = None
 
 
 def engine_name() -> str:
@@ -1533,6 +1535,8 @@ def launch(game_dir: str, what: str = "the Loader") -> Tuple[subprocess.Popen, O
     args = proc.args if isinstance(proc.args, (list, tuple)) else [proc.args]
     note_game(proc.pid, str(args[0]) if args else "", MEMORY_FILE or "")
     LAST_SETTINGS = settings
+    global STARTED_DIR
+    STARTED_DIR = game_dir
     return proc, problem
 
 
