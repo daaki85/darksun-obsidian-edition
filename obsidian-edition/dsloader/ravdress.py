@@ -135,31 +135,6 @@ def recoloured(picture: bytes, colours: Colours) -> bytes:
     return encode_frames([[[colours(p) for p in row] for row in rows] for rows in frames])
 
 
-# The pose a party figure waits in during a fight (the user's choice, 2026-12-06: a calm stand). Shattered Lands'
-# fighting picture has three READY poses, frames 0-2 (0 the weapon raised, facing right; 1 the arms-out crouch,
-# facing down; 2 the crouch seen from behind), and its scripts show them only while waiting: each is the held last
-# step of a script slot (0: 1, 8: 2, 16: 0, the slots ending a swing or a shot on 0 or 2, 20: 0 1 2 0, a turn on
-# the spot). The sequel's engine leaves its party figures on those held steps between turns (slot 0 after a
-# turn, slot 8 or a swing's end in 2026-12-06's watched fights, frame 0 in the user's 2026-12-07 picture), where
-# its own pictures stand calmly, so Shattered Lands' ready poses read as figures frozen in their swing. So in the
-# sequel's copy each ready frame is Shattered Lands' upright stand (a walking step) facing about the same way:
-# 0 and 1 the stand facing down and right (frame 3), 2 the stand seen from behind (frame 4). The walking picture
-# and Shattered Lands itself are left as they are.
-CALM_STANDS = {0: 3, 1: 3, 2: 4}  # (ready frame: the stand drawn in its place)
-
-
-def calm_waiting(fight: bytes) -> bytes:
-    """FIGHT (a party figure's fighting picture) with each ready frame of CALM_STANDS drawn as its stand."""
-    from .sprites import encode_frames
-    n, = struct.unpack_from("<H", fight, 4)
-    if n <= max(CALM_STANDS.values()):
-        return fight
-    frames = [art.decode_frame(fight, f)[2] for f in range(n)]
-    for ready, stand in CALM_STANDS.items():
-        frames[ready] = [list(row) for row in frames[stand]]
-    return encode_frames(frames)
-
-
 def first_frame(picture: bytes) -> bytes:
     """PICTURE's frame 0 alone, a one-frame picture (the small figure)."""
     from .sprites import encode_frames
@@ -240,9 +215,8 @@ class Sources:
         in Shattered Lands' types: worn), the hair greyed for age category STAGE (greyhair.py), in the sequel's
         colours."""
         model = self.model(obj)
-        walk, fight = (recoloured(self.pics.build(obj, combat, gear or {}, armour, model, obj, stage, role), self.colours)
-                       for combat in (False, True))
-        return walk, calm_waiting(fight)
+        return tuple(recoloured(self.pics.build(obj, combat, gear or {}, armour, model, obj, stage, role), self.colours)
+                     for combat in (False, True))
 
     def room(self, obj: int, combat: bool) -> int:
         return int(self.pics.room(obj, combat) * ROOM)
