@@ -572,7 +572,7 @@ How each of these is done:
   `kits.DUAL_BANS`). The slot kits' tables (`PROBE_SLOTS`) replace the whole count for their kind of
   magic, so they would take a new cleric's, druid's or preserver's slots' place.
 - **A new preserver's spells**, on changing class and at creation: [Preservers'
-  first spells](DEVELOPMENT-RULES.md#preservers-first-spells).
+  first spells](DEVELOPMENT-CHARACTERS.md#preservers-first-spells).
 - **Sound numbers on the sheet.** Every character. Where: the game reads a word at sheet `+42h`
   (78FDAh, `mov dx,[es:bx+42h]`: a sound to play, 4 if 0) and at `+44h` (81DE3h, `mov
   ax,[es:bx+44h]`: played if not 0), and the kit byte (`+43h`) and second sphere (`+45h`) are their

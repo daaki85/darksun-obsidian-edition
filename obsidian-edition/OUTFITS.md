@@ -12,7 +12,7 @@ they carry or wear is drawn over the outfit, as the [features page](FEATURES.md#
 tells. *Without the mod:* every character of a race and sex looks the same, whatever their classes.
 
 How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-the-party-wears).
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears).
 
 ## Contents
 

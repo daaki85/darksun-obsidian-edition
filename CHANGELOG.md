@@ -73,20 +73,14 @@ fights after.
 
 **New: Build both with Dark Sun Recompiled** (branch `claude/recompiled-build-both`, Daaki's ask of 2026-12-07, both
 games): Recompiled's build question gets a **Build both** button (darksun-recompiled's branch
-`claude/builder-hover-build-both`, which also lights the button under the mouse). The program builds the game it was
-started with and ends with code 75; the Loader then makes the other game's files and starts the program on it with
-`--build-only --build-yes`. Once both are built, the Loader's window comes up with its Play buttons; no game starts
-by itself. Offered only when the Loader finds
-the other game (`DS_LOADER_BUILD_BOTH`) and, for Wake of the Ravager, the program has its mod.
+`claude/builder-hover-build-both`). The Loader builds the other game after the first, then shows its window with the
+Play buttons; no game starts by itself. Offered only when the Loader finds the other game (and, for Wake of the
+Ravager, the program has its mod).
 
 **Changed: the Loader's Options tab, both games** (branch `claude/recompiled-options-section`, #648): a section of
-its own, **Dark Sun Recompiled (from the next start)**, holds the switches only Dark Sun Recompiled reads: Wide view
-(`DS_WIDE`), Smooth scrolling (`DS_WIDE_GLIDE`), Map zoom at the start (`DS_WIDE_ZOOM`), Wake of the Ravager's map
-edge (`DS_RAV_RIM_HZ`), MT-32 ROMs (`DS_MT32_ROMS`), GUS patches (moved from Picture and music) and Full log
-(`DS_LOG=full`) (`launch.recompiled_switches_env`). A switch left at its default passes nothing, so the program's
-`dsun.ini` decides. The sequel's start on Recompiled gets the same switches as Shattered Lands' (it had only the
-window's size); with the wide view off the Game window list offers the 4:3 sizes again. The freeze report lists the
-new switches. README's Options table, FEATURES' new Dark Sun Recompiled section and `docs/options.png` updated.
+its own, **Dark Sun Recompiled (from the next start)**, holds the switches only Recompiled reads (wide view, smooth
+scrolling, map zoom, the sequel's map edge, MT-32 ROMs, GUS patches, full log); one left at its default leaves the
+program's `dsun.ini` to decide. The sequel's start on Recompiled now gets them too (it had only the window's size).
 
 **Dev** (#646, #647): `playtest/regionmap.py` draws any region of either game, ground, walls and objects, from the
 game's files with no game running; ported from John Glassmyer's dsun_music region-tool (MIT, credited in the README).
@@ -96,31 +90,28 @@ Its pictures may go in `playtest/maps/`.
 Lands' ready crouch; taken back, so fights are drawn as Shattered Lands draws them. Nothing changed in a release.
 
 **Fixed: the purse's sound after S's TAKE IT** (branch `claude/sell-sound-now`, Daaki's find of 2026-12-07, both
-games): the sound of a sale waited for the map's main loop, so it played only once the shop was left. The Loader now
-asks for it before it says the sale is done, and the helpers play it as they draw the shop again (DSCLOG's SHOP_LOOP,
-DSCLOG2's SELL_ASK). Played in DOSBox, both games: the sound played on the shop's screen 4 ms (Shattered Lands) and
-18 ms (Wake of the Ravager) after the Loader asked; before, not until the shop closed.
+games): the sound of a sale waited for the map's main loop, so it played only once the shop was left; now it plays on
+the shop's screen as the sale is made. Played in DOSBox, both games.
 
-**Fixed: dust behind a fast walk, both games** (branch `claude/dust-fast-walk`, Daaki's recording of Wake of the Ravager on Dark Sun Recompiled's wide view): with the game walking fast, all 24 puffs of dust were taken and each new one took over the oldest in the first half of its second, before it spread and faded, so the party left rows of small solid pale dashes behind it. Now no puff is raised while the oldest is still in its life, and every walker's step lengthens a pixel each time (back down to 6 pixels as puffs are raised): fewer puffs on a fast game, from every walker alike, each spreading and fading as it should (`PUFF_RAISE`, `d_step`). The helpers' sizes are unchanged (the walk's bookkeeping made shorter).
+**Fixed: dust behind a fast walk, both games** (branch `claude/dust-fast-walk`, Daaki's recording of Wake of the
+Ravager on Recompiled's wide view): with the game walking fast, new puffs of dust took over old ones before they
+spread and faded, so the party left rows of small solid pale dashes. Now fewer puffs are raised on a fast game, each
+spreading and fading as it should.
 
 **Fixed: the pause after T (loot) and S's TAKE IT (sell)** (branch `claude/auto-loot-pause`, Daaki's videos of
-2026-12-07 on Recompiled, both games: the code is shared): the Loader holds the game still while it moves items, and a
-sale held it through 2,554 separate memory reads (a walk of every item list, a record at a time, for each thing sold),
-with the 1 ms stats thread reading beside it: on Windows the game stood still most of a second and its sound cut out.
-While the game is held, `ring.Items` now reads the item table in one go (again after any write of the Loader's), the
-gate's writes look up no pointers, and the stats thread waits: a sale of nine things 194 reads, a body of six 110
-(measured on Recompiled under Linux, where the sale's answer took 0.09 s before and after).
+2026-12-07 on Recompiled, both games): the Loader read the item lists a record at a time while it held the game still,
+so on Windows a sale froze the game for most of a second and cut its sound. It now reads them in one go, with a
+fraction of the reads.
 
-**Changed: both games, every item on the wide parchment says something** (branch `claude/item-blurbs-everything`, Daaki's ask, 2026-12-07): Shattered Lands' story things get blurbs (the alchemist's wings, tongues, eyes and sting, the pith and terror extracts, the terror bloom, meteor metal, the smith's rod, sword blank and bellows, the books of Focuses and Guidance, the diaries, Elder's Bowl, the water pots, broken pots, grain, heavy bones, the hero's body, holy relics, the horn, seedpods, the Orb of Knowledge), Silk Armor gets a silk blurb, the sequel's coins, stick, hoe and jar theirs, any armour with no kind a plain armour line, and any other named item a general one (the map's scenery, never in the pack, has none).
+**Changed: both games, every item on the wide parchment says something** (branch `claude/item-blurbs-everything`,
+Daaki's ask, 2026-12-07): Shattered Lands' story things, Silk Armor and the sequel's coins, stick, hoe and jar get
+blurbs, and any armour or named item still without one a general line (the map's scenery, never in the pack, has none).
 
 **Fixed: the Loader, both games, every engine** (branch `claude/freeze-empty-item-lists`, Daaki's freeze report of
-2026-12-06): the game stopped for good a few steps out of a slave pens room (its map loop still, its timer and sounds
-going on). When the Loader took the last item out of a character's list (S at a shop, a druid's armour, kit gear,
-a burnt-out torch...), it left the empty list in the character's record, which the game never does; a script's look
-through the party's items then read the empty list's "item 9999" from the middle of the item table and went round
-for good. An emptied list is now given back as the game gives one back (`ring.release_list`), and once a game is
-loaded the empty lists earlier Loaders left in saves are given back too (`ring.mend_empty_lists`), so a save that
-froze plays on. Played from Daaki's save in DOSBox: froze before, walks on with the fix.
+2026-12-06): the game stopped for good a few steps out of a slave pens room. When the Loader took the last item out of
+a character's list (a sale, kit gear, a burnt-out torch...) it left an empty list the game never makes, and a script
+went round in it for good. Emptied lists are now given back as the game does, and those left in saves are mended on
+loading, so a save that froze plays on. Played from Daaki's save in DOSBox.
 
 **Fixed: the Loader, both games** (branch `claude/ravager-combat-log-shown`, Daaki's find, 2026-12-07): the combat
 log still started hidden for a player who had hidden it with L before #620, since that choice was kept: Wake of the
@@ -130,8 +121,7 @@ once, so the panel shows after the upgrade; hidden again with L, it stays hidden
 **Fixed: the dice log and the combat log, both games** (branch `claude/spell-kill-damage-name`, #636): a spell's
 killing blow was put down to the wrong spell. A kill's loss is only what the creature had left, so it matched no roll,
 and an earlier round's unmatched roll of the same amount named it (`Rampager takes 21 from Ice Storm` after a
-Fireball's 38). The spell being cast's rolls are tried first, a kill matches any roll at least as big, and the line
-says what was rolled (`(all it had: 38 rolled)`) (`dicelog._damage_source`).
+Fireball's 38). The spell being cast's rolls are tried first, and the line says what was rolled.
 
 **Changed: the creation screen, both games** (branch `claude/creation-nothing-selected`, #626): it starts with
 nothing chosen. No class, discipline, sphere or kit is marked when the screen opens or the race changes; the die
@@ -141,34 +131,25 @@ chosen.
 
 **New: nine 8th and 9th-level wizard spells, Wake of the Ravager** (branch `claude/ravager-high-wizard-spells`,
 #619, with the New spells switch): Lightning Storm, Sunstrike, Laeral's Invisible Blade, Mystic Shield, Sunburst,
-Iron Body (8th), Tempest, Volcanic Circle and Immunity to Undeath (9th), learnt only at a level up's CHOOSE A SPELL,
-each with an icon drawn in the game's style and its own description (right-click on the USE screen) (`ravhigh.py`).
-Played: a preserver's level up offers them, Iron Body and Immunity to Undeath work
-(playtest/logs/2026-12-06-ravager-high-spells.md). **Fixed** (same branch): DSCLOG2's RP_KNOWS_T wrote its far
-call's pointer into the tail's own code on a rest's free cure (in the build before, 4 bytes of KIT_NAMES); `TH_FAR_GS` uses
-the segment's word, and `test_dsclog2_room` refuses a tail line that would do it again.
+Iron Body, Tempest, Volcanic Circle and Immunity to Undeath, learnt at a level up, each with its own icon and
+description. Played (playtest/logs/2026-12-06-ravager-high-spells.md). **Fixed** (same branch): a rest's free cure
+in DSCLOG2 wrote over a few bytes of the helper's own code.
 
 **Fixed: Bestow Curse lasts until Remove Curse ends it** (branch `claude/bestow-curse-until-removed`, Daaki's choice of
 2026-12-06, both games, with the spells as the manual describes them; played in Shattered Lands): a bug of the original
-games. Bestow Curse's record gave it 0 rounds (`bestow_curse_until_removed`: the unit -9999, no timer; the sequel's
-`bestow_curse_lasting`, which had copied the 0 rounds), and Remove Curse ended no curse: its handler now ends Cursed
-as well as putting a lowered STR back (`remove_curse_ends_curse`, `remove_curse_ends_curse_rav`: the same test made
-shorter, then a jump into the end of Dispel Magic's loop over the effects). Dispel Magic and Bless no longer end a curse,
-as AD&D's can't be dispelled: Dispel Magic's table of effects it leaves alone gets Cursed as an eleventh key
-(`dispel_skips_curse_*`: its dispatch, ten words all to the same skip, made a plain jump), and Bless's clash with Cursed
-is the switch's "no clash" (`bless_keeps_curse`): a Bless beside a curse cancels its -1 out while both last. The 1st-level
-Curse and the sequel's Heat Exhaustion put on the same Cursed, so they go the same way (Daaki: fine). No helper code and
-no memory. Bestow Curse's spell box says so; HOW-THE-GAME-WORKS, GAME-BUGS, RAVAGER, the patch notes and the two spell
-reports too.
+games, whose curse wore off by the target's next turn and which Remove Curse could not end. Now it lasts until Remove
+Curse ends it, and Dispel Magic and Bless leave it alone, as in AD&D; the 1st-level Curse and the sequel's Heat
+Exhaustion go the same way (Daaki: fine).
 
 **Changed: the Loader, both games, every engine** (branch `claude/freeze-report-bundle`, Daaki's ask, 2026-12-07):
-a freeze report (the **Freeze report** button, and the one the Loader writes by itself when Dark Sun Recompiled stops)
-now carries what it takes to play the freeze again, so a tester sends one zip: the game's `DARKRUN.GFF`,
-`DARKSAVE.GFF` and `CHARSAVE.GFF`, the five newest saves (autosaves and quick saves too), the Loader's settings, and
-the logs (`dsun.log` and `dsun-previous.log` on Recompiled, DOSBox-X's, `play.log`). The game can't be saved while
-it is stopped, so these are the newest files there are. The player's user name is taken out of paths in its text.
+a freeze report (the button's, or the one written when Recompiled stops) now carries what it takes to play the freeze
+again, so a tester sends one zip: the game's save files, the five newest saves, the Loader's settings and the logs.
+The player's user name is taken out of paths in its text.
 
-**Changed: both games, the Eternal Light Coin** (branch `claude/light-coin-value`, Daaki's choice, 2026-12-06): the coin is worth 500 base coins (it was 0, so shops paid nothing and its box had no Value row), and sold to a merchant it stays in the merchant's stock to buy back like a magical item, though it has no plus or power: DSCLOG's and DSCLOG2's `SELL_KEEP` keep it by its name entry (SL 17Eh, the sequel's 417). The wide parchment's flute and Cup of Life blurbs say what they are (a wind instrument, a drinking cup; Daaki's Encyclopedia Magica pages); the sequel's plain Shirt and Arrow stack get the clothing and arrows blurbs. Scrolls of message, books, poisons, rocks, mirrors, glass spheres and powder, plants and herbs, goop, a mind flayer's ichor, the cosmic scepter, maps, notes, cloth, bottles, the sword shard, crackers, the bird and the bust get blurbs too, in our own words from Daaki's Encyclopedia Magica and DMG pages. A coin already in a save keeps its old value.
+**Changed: both games, the Eternal Light Coin** (branch `claude/light-coin-value`, Daaki's choice, 2026-12-06): the
+coin is worth 500 (it was 0, so shops paid nothing), and a merchant keeps it to buy back like a magical item. More
+items get wide-parchment blurbs, in our own words from Daaki's Encyclopedia Magica and DMG pages. A coin already in a
+save keeps its old value.
 
 **Changed: DSCLOG and DSCLOG2, both games** (branch `claude/fire-sun-new-priest-spells`, Daaki's answer, 2026-12-06):
 a fire priest in the sun casts the mod's new priest spells a level higher too (Shattered Lands' Heal to Restore
@@ -176,51 +157,38 @@ Youth, 202-211; Ravager's Whirlwind and Restore Youth), as the game's own; in Sh
 them as priest spells as well. Four of DSCLOG's tail stubs folded into their routines to pay for it.
 
 **Fixed: DSCLOG, Shattered Lands** (branch `claude/scroll-nudge-walk`, Daaki's find on Recompiled, 2026-12-06): after
-a scroll's spell was learnt, the party would no longer walk on Dark Sun Recompiled (clicks reached the game and did
-nothing). The helper's nudge, which has the inventory show the scroll's message without the pointer moving, called
-its mouse routine as `push cs / call`; Recompiled's lift of that routine's RETF lost the way back, so the timer's code
-ran on with the nudge's registers and stack and left the game unable to move the party. The nudge now calls the
-routine's near part, which calls the game's handler, as before. DOSBox was not affected. Played on both: the message
-shows, and the party walks after learning (playtest/logs/2026-12-06-scroll-nudge-walk.md).
+a scroll's spell was learnt, the party would no longer walk on Dark Sun Recompiled: the helper's nudge that shows the
+scroll's message called the game's mouse routine in a way Recompiled's lift lost its way back from. It now calls it as
+before. DOSBox was not affected. Played on both (playtest/logs/2026-12-06-scroll-nudge-walk.md).
 
 **Fixed: the Loader's Options tab** (branch `claude/options-picture`, the docs review of 2026-12-06): the GUS patches
 row's name has a line of its own; beside the three buttons it pushed **No patches** off the pane's edge at the
 window's own width. `docs/options.png` retaken (Day and night, GUS patches).
 
 **Fixed: Bestow Curse's description, and the docs** (branch `claude/bestow-curse-check`, played in DOSBox, 2026-12-06):
-Bestow Curse's spell box said -4 to attacks and saves, reversed by Dispel Magic or Remove Curse. In the game its curse is
--1 to hit, its record's time is 0 rounds so it wears off by the target's next turn, and Remove Curse leaves a curse in
-place while Dispel Magic ends it: the box now says so. HOW-THE-GAME-WORKS had the curse lasting until dispelled, and
-RAVAGER.md (with `bestow_curse_lasting`'s comment and the two spell reports) had the sequel's curse made to last
-"as in Shattered Lands": both put right. No rule changed.
+the spell box said -4 to attacks and saves until dispelled or removed; in the game it was -1 to hit, wore off by the
+target's next turn, and only Dispel Magic ended it. The box, HOW-THE-GAME-WORKS and RAVAGER.md now say so. No rule
+changed.
 
 **Fixed: the Loader** (branch `claude/audit-2026-12-06`, the code audit of 2026-12-06): Wake of the Ravager's night
-tint, ghosts and Dresser are made again when the game restarts in the same Loader window, as Shattered Lands' are (the
-tint had kept the old helper's address). A fire priest's sun line no longer stops the rest of the cast's lines. The
-sequel's read languages on the Effects page can't raise an error under the stats lock. The freeze report is written by
-one routine (`freeze.loader_report`) from the window and the headless Loader alike. The sequel's own spell slips
-(#613) are in GAME-BUGS' sequel table.
+tint, ghosts and Dresser are made again when the game restarts in the same Loader window; a fire priest's sun line no
+longer stops the cast's other lines; the sequel's read languages can't raise an error; one routine writes the freeze
+report; the sequel's own spell slips (#613) are in GAME-BUGS.
 
 **Changed: both games** (branch `claude/shop-s-sell-offer`, Daaki's ask, 2026-12-06): **S** on a shop's screen no
-longer shuts the shop. It shows the game's own sell box with the total for the member's plain gear (`I'll give you
-95$`, TAKE IT, LEAVE IT); TAKE IT sells and the screen shows SOLD!, the money and the backpack anew; with nothing to
-sell, NOTHING TO SELL. DSCLOG's and DSCLOG2's `SELL_ASK` (the tail's) show it from the shop's loop, the Loader writing
-the offer in `SELL_BOX` after `SAVE_TEXT` (`sell.offer`, `write_offer`); DSCLOG2's hold of the shut shop is gone.
-Quest items such as the cooked vulture are no gear, so S never sells them. Played in Kalzith's and Notaku's shops.
+longer shuts the shop. It shows the game's own sell box with the total for the member's plain gear (TAKE IT, LEAVE
+IT, or NOTHING TO SELL); TAKE IT sells and shows SOLD!, the money and the backpack anew. Quest items such as the
+cooked vulture are never sold. Played in Kalzith's and Notaku's shops.
 
 **Fixed: DSCLOG and DSCLOG2, both games** (branch `claude/save-name-l-key`, Daaki's find on Recompiled, 2026-12-06):
-L could not be typed in a save's name. The only L the helpers take is the combat log panel's, and with the panel up it
-was taken whenever the map was the screen on show, with no check that the map's own loop was reading the keys. L is
-now the panel's only while the map's main loop runs (as it already was for opening the panel): `l_on_map` checks that
-first, then hides or opens the panel. Played in DOSBox and on Recompiled (wide view), both games: L types in the name,
-and L on the map still hides and shows the panel. (The report wasn't seen here with the old helper either.)
+L could not be typed in a save's name: with the combat log panel up, the helpers took every L while the map was on
+show. L is now the panel's only while the map's own loop reads the keys. Played in DOSBox and on Recompiled, both
+games.
 
 **Changed: the Loader, both games** (branch `claude/freeze-report-recompiled`, Daaki's ask, 2026-12-06): the freeze
-report works with Dark Sun Recompiled. There the helper's notes of where the timer struck hold the game's last call,
-not the code running, so the report reads the program's own status record instead (recompiled #119): whether its
-window and the game's code still run, the last functions entered, the wide map's passes and who held the map, and the
-end of `dsun.log`. The Loader also writes one by itself when Recompiled's window stops answering for 8 s or the
-game's code for 15, before Windows closes it (`freeze.Watch`, in the Loader's window and `dsloader play`).
+report works with Dark Sun Recompiled, reading the program's own status record (recompiled #119) and the end of
+`dsun.log`. The Loader also writes one by itself when Recompiled's window or game stops answering, before Windows
+closes it.
 
 **Changed: the Loader, both games** (branch `claude/combat-log-open-default`, Daaki's ask, 2026-12-06): the combat
 log's panel is shown on the map from the first start, where it waited for L. L still hides it, and the choice is
@@ -228,41 +196,36 @@ remembered as before (`combat_log_open`: missing now means shown).
 
 **Fixed: the game, Shattered Lands** (branch `claude/arena-prisoner-name-loop`, Daaki's find, 2026-12-06): the
 arena's tied-up prisoner, asked "who are you?", took the party's name and only mumbled again at random (that question
-too), and the name stayed in his menu, so the talk went round in circles. A script repair (`scriptfixes`, script 5 at
-701h) takes the name's flag off and gives his own plea for water. The game's bug: the GOG release's script has it.
+too), and the name stayed in his menu, so the talk went round in circles. A script repair takes the name's flag off
+and gives his own plea for water. The game's bug: the GOG release's script has it.
 
 **Fixed: Wake of the Ravager's spells** (branch `claude/ravager-spells-manual`, Daaki's choice, 2026-12-06): where the
-sequel's spell records slipped from its own manual, they follow it: Lower Resistance 1 turn + 1 round a level, Sand
-Spray 1d10 and blind 1d6 rounds (a save stops both), the priests' Confusion in rounds with a save at -2, Sandstorm
-with no protection from lightning or +5 on the save, Heat Exhaustion with no save, Thorns of Binding 1 turn + 1 turn a
-level, Sunray 1d3 rounds, Symbol of Persuasion 2d10 turns. Ironskin stops a blow a caster level and Bestow Curse
-has Shattered Lands' time (none: the curse wears off by the target's next turn) (`ravager.RAV_SPELL_FIXES`). What is left, and why:
-[the report](reports/ravager-spells-against-the-manual.md).
+sequel's spell records slipped from its own manual (durations, damage, saves and protections of Lower Resistance, Sand
+Spray, Confusion, Sandstorm, Heat Exhaustion, Thorns of Binding, Sunray, Symbol of Persuasion, Ironskin and Bestow
+Curse), they follow it. What is left, and why: [the report](reports/ravager-spells-against-the-manual.md).
 
 **Fixed: the game, both games** (branch `claude/main-hand-first`, Daaki's ask): with a weapon in each hand the
-main hand (the right) swings first, so a hidden thief's backstab is the main hand's. The game swung them in the order
-the items were got: Ar'Anda's Obsidian Dagger, in her left hand, before Shadowseeker, her backstab the dagger's. The
-weapon picker (SL 5900Ah, the sequel's 5D73Bh) is written again in its own bytes (`gamepatch.main_hand_first`), and
-the chance to hit shown before the swing follows the new order. Played in the sequel's street thieves' fight.
+main hand (the right) swings first, so a hidden thief's backstab is the main hand's; the game swung them in the order
+the items were got. The chance to hit shown before the swing follows the new order. Played in the sequel's street
+thieves' fight.
 
-**Changed: the Loader, both games** (branch `claude/wide-ravager-sweep`, Daaki's play, 2026-12-06): every item of Wake of the Ravager's object file opened on the wide parchment on Recompiled, and the blurbs fixed: a thing marked for the hands says "gloves" only when it is gloves (the Cosmic Scepter and the Broken Weapon said so), a gem is a gem in any slot, the sequel's Hat, Robes and Vest are clothing (the Hat said helm), its Scarab of Protection and Fire Ruby (marked as armour) are read as neck things, "Psionic powerstone" and plain "Armor" (leather) found in any letter case, Heartseeker is arrows; new blurbs for the potion, the Eternal Light Coin as a coin on a cord worn at the neck, the Air Lens and Bramblestaff spells' items, the old Thieves' Tools, and 45 of the sequel's story things (drake hides, feyr teeth, vouchers, ore, the giant skulls, the skimmer's parts, the tapestry's fan, dye and ember, the alchemist's seven ingredients, the four relics' Cup of Life and Fire Ruby and more), each a short hint from its walkthroughs that gives nothing away (`widesheet.RAV_PACK_NAMES`).
+**Changed: the Loader, both games** (branch `claude/wide-ravager-sweep`, Daaki's play, 2026-12-06): every item of Wake
+of the Ravager opened on Recompiled's wide parchment and the blurbs fixed (gloves, gems, clothing, neck things and
+arrows read right), with new blurbs for the potion, the Eternal Light Coin, several spells' items and 45 of the
+sequel's story things, each a short hint that gives nothing away.
 
 **Changed: the Loader, both games** (branch `claude/wide-trait-texts`, Daaki's ask, 2026-12-06): on Recompiled's wide
-item parchment a weapon's trait says its whole effect (when it happens, the numbers, any save and what it does; INFO
-gives the exceptions), the armour blurbs fit any piece (leather was "shaped to the body" on a leg piece), and more
-items have a short blurb: the vulture (with the cooked vulture switch on, what it is for), the shovel, rope, junk, the
-slave pens' key, books and journals (Nagi's Journal showed the gloves' text), Shimmer Armor and the story things. The
-cahulaks need both hands on the board for a half-giant too, as the game's rule has it. The item rows file is DSI4,
-the trait 224 letters (was 96); Recompiled reads DSI2 to DSI4.
+item parchment a weapon's trait says its whole effect, the armour blurbs fit any piece, and more items have a short
+blurb (the vulture, shovel, rope, books and journals, Shimmer Armor, the story things). The cahulaks need both hands
+on the board for a half-giant too, as the game's rule has it.
 
-**Changed: the Loader, both games** (branch `claude/wide-item-full-names`, Daaki's ask, 2026-12-06): the wide item parchment on Recompiled names items in full where the game cuts the name short (Ring of Protection +1 for Ring/Protection +1, Bracers of Defense, Boots of Elvenkind and 13 more): the item rows file is DSI3, with a 40-letter full name a row (`widesheet.FULL_NAMES`); Recompiled reads DSI2 or DSI3.
+**Changed: the Loader, both games** (branch `claude/wide-item-full-names`, Daaki's ask, 2026-12-06): the wide item
+parchment on Recompiled names items in full where the game cuts the name short (Ring of Protection +1 for
+Ring/Protection +1, Bracers of Defense, Boots of Elvenkind and 13 more).
 
 **New: Wake of the Ravager, the thief's sounds** (branch `claude/ravager-thief-sounds`): the sequel now has Shattered
 Lands' two sounds of the mod's own, the breath as a thief or ranger hides in shadows in a fight and the purse's jingle
-for a picked pocket, a body looted with T and gear sold with S. They are BVOC 239 and 240 in the Loader's RESOURC2.GFF
-(the last two of the sequel's 241-entry sound table; 140 and 141 are its own sounds), and DSCLOG2 plays them as DSCLOG
-does (`SOUND_REQ` +1822, `PICK_SOUND` +1824, `SOUND_TICK`, `PLAY_SOUND`). Played in DOSBox, recorded and matched to
-the clips (r 0.994 to 0.996): on request, from a real pick and from a real hide in the Tyr ambush.
+for a picked pocket, a body looted with T and gear sold with S. Played in DOSBox and matched to the clips.
 
 **Dev** (same branch): `ravsound.py` asks DSCLOG2 for a sound; `ravstart.sh` records the sound to `PT_AUDIO`.
 
@@ -290,61 +253,75 @@ the changelog, patch notes, README's Options table and FEATURES caught up with d
 elf's bonus and Recompiled's window sizes; the sun bonus's maps, Recompiled's window and the hiding rule's wording
 corrected; the psionic defence table and the lights' notes each in one place; an orphan picture moved out of the zip.
 
-**Changed: the Loader, both games** (branch `claude/crash-report-freeze`, Daaki's freeze on Dark Sun Recompiled): a game closed by Windows after it stopped responding (exit code 3489660927, CFFFFFFFh) is named a freeze in the log and the crash report, not a bare code; and a crash report for Dark Sun Recompiled carries the last 150 lines of its `dsun.log` (without the lines it writes by the thousand), which the next two starts would otherwise rename and lose. Recompiled's side of the freeze: darksun-recompiled #108.
+**Changed: the Loader, both games** (branch `claude/crash-report-freeze`, Daaki's freeze on Dark Sun Recompiled): a
+game closed by Windows after it stopped responding is named a freeze in the log and the crash report, not a bare
+code, and a crash report for Recompiled carries the end of its `dsun.log`, which the next starts would otherwise
+lose. Recompiled's side of the freeze: darksun-recompiled #108.
 
-**Fixed: the helper, Wake of the Ravager** (branch `claude/poisoner-spell-weapons`, the user's choice): a Poisoner's first melee hit with a weapon that has a spell of its own (the Terror Blade's Poison) now gives the dose too, as in Shattered Lands: two saves, the dose's 10 damage and the weapon's spell. Before, the weapon's spell was cast alone and that hand's dose went unused. DSCLOG2's `POISON_HIT` starts the game's own second spell pass (the one a quiver's spell uses).
+**Fixed: the helper, Wake of the Ravager** (branch `claude/poisoner-spell-weapons`, the user's choice): a Poisoner's
+first melee hit with a weapon that has a spell of its own (the Terror Blade's Poison) now gives the dose too, as in
+Shattered Lands: two saves, the dose's 10 damage and the weapon's spell. Before, the weapon's spell was cast alone.
 
 **New: the Loader and the helpers, Dark Sun Recompiled's wide view** (branches `codex/wide-size-export`,
 `claude/wide-creation-info` and `claude/wide-item-weapon-rows`): the Loader hands the program what its wide screens
-show beside the game's. For the creation board's panel, each race's, class's, kit's, sphere's and discipline's text,
-read from the player's guide and the Kits page (`creationinfo`); for the inventory, the party's classes, kit, a
-thief's read languages and bare-handed THAC0; for the item box, each weapon's kind, the hands it takes and its trait, and a line on what each item is (`widesheet`).
-DSCLOG and DSCLOG2 give the inventory's damage against a large target. The guide and the Kits page gained the
-multiclass combinations and the creation text written for the panel.
+show beside the game's: the creation board's texts for each race, class, kit, sphere and discipline, the inventory's
+classes, kit, languages, bare-handed THAC0 and damage against a large target, and each item's kind, hands, trait and
+a line on what it is. The guide and the Kits page gained the multiclass combinations and the creation texts.
 
-**Changed: the Loader, both games** (branch `claude/haystack-stealth-night`, the user's ask): a thief's hiding in shadows is halved only by day (06:00 to 18:00) under the open sky; at night it is whole, and under a roof at any hour as before. It follows the game's clock with Day and night on (off, every hour is day). The roofless slave pens, Gemfields and serfs' field count as open to the sun (the night tint's open sky). Rangers, the Cloak of Elvenkind and the outdoor kits still go by the sky alone (`stealth.sunlit`).
+**Changed: the Loader, both games** (branch `claude/haystack-stealth-night`, the user's ask): a thief's hiding in
+shadows is halved only by day (06:00 to 18:00) under the open sky; at night it is whole, and under a roof at any hour
+as before, following the game's clock with Day and night on. The roofless slave pens, Gemfields and serfs' field count
+as open sky. Rangers, the Cloak of Elvenkind and the outdoor kits still go by the sky alone.
 
-**New: Shattered Lands** (same branch, the user's ask): Merzol, the named gladiator who warns the party off his haystack in the slave pens, can be slipped past. The party's best thief or ranger rolls hide in shadows and move silently with the fight rule's chances; with both, the hay is searched unseen, with no warning and no fight. The dice log tells both rolls (`haysneak.py`: the hay script's distance test jumps to the rolls, against needs the Loader writes in the game's numbers 190 and 191).
+**New: Shattered Lands** (same branch, the user's ask): Merzol, the named gladiator who warns the party off his
+haystack in the slave pens, can be slipped past: the party's best thief or ranger rolls hide in shadows and move
+silently, and with both the hay is searched unseen, with no warning and no fight. The dice log tells both rolls.
 
 **Changed: the Loader, both games** (same branch, the user's picks): at night a lit torch, lantern or Eternal Light coin halves its bearer's hiding (`stealth.carried_light`), and people are drowsy: +10 to picking a pocket and to slipping away (`pickpocket._drowsy`), and to moving silently past Merzol to his hay.
 
-**New: the helpers and the Loader, both games** (branch `claude/day-night-rules`, the user's picks 2, 4 and 5): with Day and night on, undead hit 1 better at night and count a hit die more against Turn Undead (DSCLOG's and DSCLOG2's `NIGHT_HIT`, `NIGHT_HD`); at night under the open sky a shot by a race without infravision (humans, half-giants, halflings, muls, thri-kreen: only dwarves, elves and half-elves have it, by the Dark Sun rules' races) is 2 worse to hit; by day under the open sky (or in the slave pens) a Cleric (fire) casts priest spells a level higher (`FIRE_SUN`). The Loader writes the hour's bits in KIT_OUTDOORS' high bits once a second, whatever the rules (`daynight.py`); in the sequel Fire Sun no longer waits on the kits rule's test. The dice log names each.
+**New: the helpers and the Loader, both games** (branch `claude/day-night-rules`, the user's picks 2, 4 and 5): with
+Day and night on, undead hit 1 better at night and count a hit die more against Turn Undead; at night under the open
+sky a shot by a race without infravision (all but dwarves, elves and half-elves) is 2 worse to hit; by day under the
+open sky a Cleric (fire) casts priest spells a level higher. The dice log names each.
 
-**Changed: the helper, Shattered Lands** (branch `claude/day-night-room`, Recompiled's Curse memory check): DSCLOG gave back 64 of the 160 bytes the night rules took, so Dark Sun Recompiled keeps its 2 KB at Curse: the Loader works out a fire cleric in the sun (`daynight.fire_bits`, the header's new `FIRE_SUNS` at +1903), `NIGHT_HIT` is shorter and Turn Undead's night test is inline. The rules are unchanged.
+**Changed: the helper, Shattered Lands** (branch `claude/day-night-room`, Recompiled's Curse memory check): DSCLOG
+gave back most of the room the night rules took, so Dark Sun Recompiled keeps its spare memory at Curse. The rules
+are unchanged.
 
-**Changed: the Loader and the sequel's helper, both games** (branch `claude/fire-priests-sun`, Daaki's choice): the sun's extra casting level goes to every fire priest, Druid (fire) and Ranger (fire) as well as Cleric (fire) (`daynight.FIRE_PRIESTS`; DSCLOG2's `FIRE_SUN` tests a class mask). The creation screen's race notes (Recompiled's wide view) now say which races see in the dark (dwarf, elf, half-elf: no −2 to shoot at night), and the Sphere of Fire's paragraph says its priests draw on the sun.
+**Changed: the Loader and the sequel's helper, both games** (branch `claude/fire-priests-sun`, Daaki's choice): the
+sun's extra casting level goes to every fire priest, Druid (fire) and Ranger (fire) as well as Cleric (fire). The
+creation screen's race notes (Recompiled's wide view) say which races see in the dark, and the Sphere of Fire's
+paragraph says its priests draw on the sun.
 
-**Fixed: the Loader, Shattered Lands** (branch `claude/two-handed-no-shield`, Daaki's playtest): the arena's gladiators (Merzol's) carried their shield beside the double spear or trikal the Loader gives them in place of the club, and the pens' Templar his beside the lotulis: each weapon takes both hands, so the shield is gone (`worldgear.Gift.drop`). Scar's three henchmen all carry the bone great axe now (the user's choice; one had the Great Sword). A test checks no one given a two-handed weapon keeps a shield. People already met in a save keep what they had. The sequel's people have no such pair.
+**Fixed: the Loader, Shattered Lands** (branch `claude/two-handed-no-shield`, Daaki's playtest): the arena's
+gladiators and the pens' Templar carried a shield beside the two-handed weapon the Loader gives them; the shield is
+gone now. Scar's three henchmen all carry the bone great axe (the user's choice). People already met in a save keep
+what they had.
 
 **New: the Loader, both games** (branch `claude/loader-wide-window-sizes`): with Dark Sun Recompiled as the engine
 (and its wide view on), **Game window** offers 16:9 sizes, 960x540 to 2560x1440 (those that fit the screen; 1280x720
 at first), and Full screen, remembered apart from DOSBox's choice. The Loader passes it as `DS_WINDOW` and
 `DS_FULLSCREEN`; the sequel's start on Recompiled had no window choice before.
 
-**Fixed: the game, both games** (branch `claude/floor-last-row`, from the user's recording of Dark Sun Recompiled's wide view): the routine drawing the floor of a rectangle of the view (SL 27162h, the sequel's 2B97Fh) stopped one row short when the rectangle's bottom was a tile's first row, so that row kept its old picture and the night colours and shadows went on it twice: thin dark lines along the tiles' edges as the party walked. Its two row tests take the bottom row in (`floor_rect_last_row`, `_loop`).
+**Fixed: the game, both games** (branch `claude/floor-last-row`, from the user's recording of Dark Sun Recompiled's
+wide view): the game's floor drawing could stop one row short, so that row kept its old picture and the night colours
+and shadows went on it twice: thin dark lines along the tiles' edges as the party walked. It now draws the last row.
 
 **Fixed: the Loader, both games** (branch `claude/lantern-off-creation`, Daaki's playtest): the lantern square no
 longer shows beside a new character's scores on the creation screen. The Loader painted it into the stone picture
 (BMP 13001) that the inventory and the creation screen share; the inventory draws the square itself (`lightslot`'s
 frame 23), so the painting is gone. Checked on Dark Sun Recompiled: both games' inventories still show the empty square.
 
-**Fixed: DSCLOG** (branch `claude/lantern-site-clash`, Daaki's crash report): opening the inventory ran the
-psionic defence in place of clearing the inventory's squares, since the psionic defence took the site number the
-lantern square's clearing had (199). It wrote a word over the game's null-pointer guard (DS:0004), so the game ended
-with "Null pointer assignment", and on Dark Sun Recompiled it lost its stack and closed (code 65) right after a fight's
-loot; the squares were left as they were (an old item drawn on the girdle square). The lantern square's sites are now
-244-255 (`gamepatch.LIGHT_SITE`), and DSCLOG's build fails if its site table ever reaches them. The sequel's sites
-were never shared. Played in DOSBox in both games; `playtest/nullguard.py` checks the guard.
+**Fixed: DSCLOG** (branch `claude/lantern-site-clash`, Daaki's crash report): opening the inventory ran the psionic
+defence in place of clearing the inventory's squares, as the two shared a number; the game could end with "Null
+pointer assignment", or on Recompiled close right after a fight's loot. They no longer share one, and the build checks
+it. The sequel was never affected. Played in DOSBox in both games.
 
 **Fixed: the rules, both games** (branch `claude/psionic-defence-modes`, the user's ask): the psionic defence modes
-work as both manuals say. Against a psionic attack the game picks a party member's best defence mode it knows and has
-the PSP for, at the manual's power score (Tower of Iron Will and Mental Barrier WIS − 2, Intellect Fortress and
-Thought Shield WIS − 3, plus the rank above 1), paying its PSP; Intellect Fortress also guards the members a square
-away, its owner paying; Mind Blank is the WIS − 7 everyone has. The game used a mode only once raised from the USE
-screen, at 1 plus half its PSP, so Mind Blank and Thought Shield never helped. DSCLOG's and DSCLOG2's `PSI_DEFEND`;
-the dice log names the mode. The sequel's dice log never had a power check's or a defence's rolls (DSCLOG2 lacked
-DSCLOG's random(low, high) filter): it has both now, the power check's score read from the sequel's own tables
-(`RavGameData.power_score_parts`). Played in DOSBox in both games. Dark Sun Recompiled needs its helpers' rebuild.
+work as both manuals say: against a psionic attack the game uses a party member's best mode it knows and has the PSP
+for, at the manual's power score; before, a mode helped only once raised from the USE screen, so Mind Blank and
+Thought Shield never did. The sequel's dice log now shows power checks and defences. Played in DOSBox in both games.
+Dark Sun Recompiled needs its helpers' rebuild.
 
 **Docs** (#587): the player's guide and How the game works told the psionic defence as the game then had it
 (WIS − 7 for everyone, a mode only once raised from the USE screen), before `claude/psionic-defence-modes` changed it.
@@ -361,12 +338,9 @@ halfling is with a sling; always on, for anyone of the race. DSCLOG's and DSCLOG
 
 **New: the Loader and the helpers, both games** (the stack of pull requests #497 to #580, ending in branch
 `codex/eternal-light-coin`): **Day and night**, a switch on the Options tab, on by default. Open ground follows the
-game's clock; roofed rooms and caves take a dim warm light from 18:00 to 06:00; the leader's square sets the light for
-the whole view (`nighttint`). A torch in hand lights 20 pixels around its bearer, a Hooded Lantern 29 and the Eternal
-Light Coin at the neck 40, the lantern in a new square below the waist so the girdle stays free (`lightslot`); new
-items, sold or found. A held torch burns 60 game minutes and a finished rest relights the party's torches
-(`torchfuel`). Flames, hot coals, candles, fire elementals and 48 of the games' people light the map; a fallen foe's
-torch or lantern can be taken (`worldlights`, `npclights`).
+game's clock and roofed places take a dim warm light at night; a torch, a Hooded Lantern (in a new square below the
+waist) and the Eternal Light Coin light their bearer's surroundings, torches burn down and are relit by a rest, and
+flames, fires and 48 of the games' people light the map.
 
 **Dev: DSCLOG, DSCLOG2** (same stack): the dust drawing and its row buffer, Shattered Lands' dust tables and the
 sequel's item-charge text moved into the helpers' tails, leaving 2,000 and 2,496 bytes past their reserved margins.
