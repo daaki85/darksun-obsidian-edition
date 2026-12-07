@@ -871,7 +871,10 @@ of its own beside the shared one**: its own display and work folder, never `:55`
 - **The creation screen** (logs/2026-11-08-creation-least.md): the main menu's CREATE CHARACTERS
   (165,92) opens VIEW CHARACTER (its bottom icons: view character, inventory, cast, effects at x 52,
   76, 100, 122, y 171; RETURN TO GAME 266,172 goes back to the menu); right-click an empty slot
-  (64,52) for NEW / ADD / CANCEL, and NEW (110,57) opens the creation screen with a human fighter.
+  (64,52) for NEW / ADD / CANCEL, and NEW (110,57) opens the creation screen with a human man and **nothing chosen** (no class, discipline,
+  sphere or kit marked, since 2026-12-06, logs/2026-12-06-creation-nothing-selected.md, both games): click a class
+  (fighter 250,29), VIEW PSIONICS and a discipline, and for a priest a sphere, or DONE does nothing. NO KIT is
+  unmarked until clicked; `kitbegin.sh` and `kitsweep.py`/`ravkitsweep.py` make those picks.
   A score's **small square** (x 6; STR y 140, DEX 146, CON 154, INT 161, WIS 167, CHA 174) takes
   the clicks, not the number: right-click lowers by 1, left-click raises, kept between the least
   and the most, going round past either (with the as-rolled rule a round trip upward is cut to
@@ -900,11 +903,11 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   inventory's key when it draws it (a race or portrait click, the screen opening), and FIG_DRAWS draws it
   again after a class click; with no class picked it is the game's own. The sequel's the same (DSCLOG2's
   CR_FIGURE, CR_DRAW from KP_CLASS and CR_HP), its no-class picture Shattered Lands' own (inventoryart.rav_chunks'
-  class-less keys, 2026-11-29). Crop a shot at `110x120+0+0`. **In the sequel a portrait click gives the new race
-  a class again** (fighter): to see a race with no class, click the portrait, then the class off (250,29).
+  class-less keys, 2026-11-29). Crop a shot at `110x120+0+0`. A portrait click leaves the class empty in both games
+  (it gave the sequel's new race fighter before 2026-12-06).
   The thri-kreen's no-class key is its one painting, not the stock standing figure, in both games
   (logs/2026-11-29-thri-kreen-portrait.md): from NEW's human man, 13 portrait clicks reach the female
-  thri-kreen (the last figure; SL's NEW shows her as a fighter too), then 252,29 takes Fighter off. At a native 320 × 200 window the sequel places the 79 × 95 painting at (11, 13). The panel stays in place when the class changes, so the same crop can be compared across captures. For a transparency check along the outer edge, capture the human first and compare the newly exposed parchment at the same screen coordinates. [Folded-arm pixel check](logs/2026-11-29-thri-kreen-arms.md)
+  thri-kreen (the last figure), with no class picked. At a native 320 × 200 window the sequel places the 79 × 95 painting at (11, 13). The panel stays in place when the class changes, so the same crop can be compared across captures. For a transparency check along the outer edge, capture the human first and compare the newly exposed parchment at the same screen coordinates. [Folded-arm pixel check](logs/2026-11-29-thri-kreen-arms.md)
 - **The figure at the top** wears the class's outfit (logs/2026-11-27-creation-figure-outfits.md):
   in the sequel from the screen's first draw too (CR_HP draws it again once a new character's class is set,
   2026-11-29). **After DONE the sequel leaves its creation pointers (DS:1429h, 142Dh) on the member made** (its

@@ -274,7 +274,8 @@ class KitTests(unittest.TestCase):
     def test_edit_gives_the_kit_back(self):
         """EDIT on a party member (KP_DISC_WIN, as SL's PROBE_WP_DISC_WIN): the screen's first disciplines'
         window keeps its kit; another class takes it back; the member's own classes again give it back (and an
-        Elementalist's second sphere), a Healer's only with the water sphere marked; a new character never."""
+        Elementalist's second sphere), a Healer's only with the water sphere marked; a new character never (none
+        chosen: KIT_OPEN, as the screen starts)."""
         kit, second = 0x3D, 0x3F  # (KIT_BYTE, SPHERE2: the sequel's sheet)
         for cls, byte, mask, back in ((3, 2, 0, True), (1, 1, 0, True), (1, 2, 0x10, True), (1, 2, 0x80, False)):
             for editing in (0, -1):
@@ -285,16 +286,16 @@ class KitTests(unittest.TestCase):
                 self.mu.mem_write(TSR * 16 + self.sym["ed_on"], b"\0")
                 with self.subTest(cls=cls, kit=byte, mask=mask, editing=editing):
                     first = self.disc_win(bytes(sheet), editing, mask)
-                    self.assertEqual(first[kit], byte if editing >= 0 else 0)
+                    self.assertEqual(first[kit], byte if editing >= 0 else kits.KIT_OPEN)  # (none chosen: KIT_OPEN)
                     other = bytearray(first)
                     other[0x1B] = 8 if cls != 8 else 4
                     other = self.disc_win(bytes(other), editing, mask)
-                    self.assertEqual((other[kit], other[second] & 7), (0, 0))
+                    self.assertEqual((other[kit], other[second] & 7), (kits.KIT_OPEN, 0))
                     again = bytearray(other)
                     again[0x1B] = cls
                     again = self.disc_win(bytes(again), editing, mask)
                     want = back and editing >= 0
-                    self.assertEqual((again[kit], again[second]), (byte, 0x82) if want else (0, 0x80))
+                    self.assertEqual((again[kit], again[second]), (byte, 0x82) if want else (kits.KIT_OPEN, 0x80))
 
     def test_spellarcher_one_spec(self):
         """LV_DUE: a Spellarcher is due one weapon spec (the bow) at every fighter level, past 13th too, where a
@@ -779,7 +780,7 @@ class KitTests(unittest.TestCase):
     def test_cr_die(self):
         """CR_DIE's AL (the class's die for the creation hit points' most, 360h:11Dh by the screen's class
         BX) is kits.hit_die for the kit chosen: a Battle Mage's 6, an Arcanist's 3, a preserver's 4; none
-        for a kit left over from other classes (taken away, from the party's sheet too), nor with the rule
+        for a kit left over from other classes (taken away: none chosen, KIT_OPEN, the party's sheet's none), nor with the rule
         off; before the screen's first look (an EDIT's) the kit as it is."""
         dice = {3: 10, 5: 4, 6: 6}
         for rules in (game.RULE_KITS >> 16, 0):
@@ -794,10 +795,12 @@ class KitTests(unittest.TestCase):
                     with self.subTest(cls=cls, byte=byte, seen=seen, rules=rules):
                         self.assertEqual(got["eax"] & 0xFFFF, 0xAB00 | kits.hit_die(want_kid, dice[cls]))
                         self.assertEqual((got["ecx"] & 0xFFFF, got["ebx"] & 0xFFFF), (0x1234, cls))
-                        kept = 0 if stale else byte
-                        self.assertEqual(self.mu.mem_read(SS * 16 + self.MADE + 0x3D, 1)[0], kept)
+                        # (taken away: none chosen on the sheet being made, KIT_OPEN, as the screen starts;
+                        # the party's none; one not chosen already left as it is)
+                        made = kits.KIT_OPEN if stale else byte
+                        self.assertEqual(self.mu.mem_read(SS * 16 + self.MADE + 0x3D, 1)[0], made)
                         party = SS * 16 + self.SHEETS + 2 * ravager.SHEET_SIZE + 0x3D
-                        self.assertEqual(self.mu.mem_read(party, 1)[0], kept)
+                        self.assertEqual(self.mu.mem_read(party, 1)[0], 0 if stale and byte != kits.KIT_OPEN else byte)
 
     def test_cr_psp(self):
         """CR_PSP (the creation PSP routine's end): the WIS bonus AX added to the sheet being made's +0Ch,

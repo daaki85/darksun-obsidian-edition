@@ -5681,7 +5681,7 @@ probe_wp_disc_win:
         push bx
         push eax
         les bx, [WP_CREATION]
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN
         cmp byte [cs:ed_on], 0
         je .cleared
         call sheet_classes
@@ -10619,7 +10619,7 @@ probe_wp_class:
         cmp eax, [cs:wp_classes_seen]
         je .same
         mov [cs:wp_classes_seen], eax
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
 .same:  pop bx
         pop es
@@ -18755,7 +18755,7 @@ kit_stale:
         call sheet_classes
         cmp eax, [cs:wp_classes_seen]
         je .out
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
         mov bx, sp
         les bx, [ss:bx + 12]            ; (the INT's return, in the overlay, past CX and the call)

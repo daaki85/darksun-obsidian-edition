@@ -1093,6 +1093,7 @@ class Effect(NamedTuple):
 # Class numbers: a cleric, druid and ranger class for each element, in the order air, earth,
 # fire, water (from the spheres in the game's class and spell tables: Flame Blade and Flame
 # Strike belong to the third, Blood Flow and Dehydrate to the fourth, Deflection to the first)
+CR_SPHERE_MASK = 0x4982  # DS: the creation screen's spheres marked (80h air .. 10h water; 0 none)
 CLASS_NAMES = {1: "Cleric (air)", 2: "Cleric (earth)", 3: "Cleric (fire)", 4: "Cleric (water)",
                5: "Druid (air)", 6: "Druid (earth)", 7: "Druid (fire)", 8: "Druid (water)", 9: "Fighter",
                10: "Gladiator", 11: "Preserver", 12: "Psionicist", 13: "Ranger (air)", 14: "Ranger (earth)",
@@ -1378,6 +1379,17 @@ class GameData:
 
     def _word(self, offset: int) -> int:
         return struct.unpack("<h", self.guest.read(self.ds * 16 + offset, 2))[0]
+
+    creation_sphere_mask = CR_SPHERE_MASK
+
+    def creation_sphere_open(self) -> bool:
+        """Whether the creation screen has no sphere marked (its mask, DS:4982h; the sequel's 42C2h): the
+        screen starts with none chosen (gamepatch's cr_blank_*), and a priest's class on the sheet is
+        then the game's first sphere's (air) until one is."""
+        try:
+            return self._word(self.creation_sphere_mask) == 0
+        except Exception:
+            return False
 
     def str_damage(self, strength: int) -> int:
         """What STRENGTH adds to melee damage: the game's table (STR_DAMAGE_TABLE, taken as the

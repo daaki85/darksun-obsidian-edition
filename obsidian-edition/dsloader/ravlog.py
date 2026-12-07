@@ -979,6 +979,7 @@ class RavGameData(game.GameData):
     rule changes ported to it (ravager.RULES_PORTED: the spell slots, for one, are the game's own)."""
 
     formation_leader_segment = 0x3C13
+    creation_sphere_mask = 0x42C2  # (SL's 4982h)
     formation_feet = RAV_POSITIONS
     formation_stride = RAV_POSITION_SIZE
     _rules = 0

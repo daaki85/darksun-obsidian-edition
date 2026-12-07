@@ -38,7 +38,8 @@ known (not offered) while the new spells are off (or, for 199-201, before
 `SEG_MOVE`). `SHINOBI_WIZARD` gives the Shinobi's casting level for the new
 spells (196-201) as for the game's wizard spells (0-68).
 
-No kit is the kit page's first row, and what a new character has.
+No kit is the kit page's first row. A new character has none chosen (`KIT_OPEN`, no row marked) until
+its kit page is used; DONE with the kit still open makes it no kit (0) in the party's sheet.
 
 ## The kit's byte
 
@@ -81,7 +82,8 @@ whenever the disciplines' window is opened other than on the way back to it
 (`KIT_KEEP`, set by VIEW PSIONICS): for a new character, or another class. The
 die's new roll clears a kit too when the classes aren't the ones the panel
 last saw (`kit_stale` against `wp_classes_seen`, which `PROBE_WP_CLASS` sets
-on a class click); a new character's default class is never clicked, so
+on a class click); a new character's first class is always clicked now (the screen opens with none),
+but
 `KIT_ROW` sets `wp_classes_seen` as well, to the classes the kit is chosen
 for.
 
