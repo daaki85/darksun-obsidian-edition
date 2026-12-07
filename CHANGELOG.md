@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: figures stuck in an attack pose, Wake of the Ravager** (branch `claude/ravager-held-step-drawn`, Daaki's
+find of 2026-12-07: Gerakis after a free attack): a bug of the sequel's engine. Its strike loop ticks the animations
+once more to draw the stand after a blow, but that tick waits for the game's timer, so it mostly did nothing and the
+figure stood in the blow's last frame. The tick now runs (`held_step_drawn`). Shattered Lands draws the stand as it
+stops a figure, so it hasn't the bug. Played on Recompiled: 3 figures held in a blow's frame before, 0 in two
+fights after.
+
 **New: Build both with Dark Sun Recompiled** (branch `claude/recompiled-build-both`, Daaki's ask of 2026-12-07, both
 games): Recompiled's build question gets a **Build both** button (darksun-recompiled's branch
 `claude/builder-hover-build-both`, which also lights the button under the mouse). The program builds the game it was
