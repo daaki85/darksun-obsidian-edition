@@ -59,11 +59,29 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the Loader's Options tab, both games** (branch `claude/recompiled-options-section`, #648): a section of
+its own, **Dark Sun Recompiled (from the next start)**, holds the switches only Dark Sun Recompiled reads: Wide view
+(`DS_WIDE`), Smooth scrolling (`DS_WIDE_GLIDE`), Map zoom at the start (`DS_WIDE_ZOOM`), Wake of the Ravager's map
+edge (`DS_RAV_RIM_HZ`), MT-32 ROMs (`DS_MT32_ROMS`), GUS patches (moved from Picture and music) and Full log
+(`DS_LOG=full`) (`launch.recompiled_switches_env`). A switch left at its default passes nothing, so the program's
+`dsun.ini` decides. The sequel's start on Recompiled gets the same switches as Shattered Lands' (it had only the
+window's size); with the wide view off the Game window list offers the 4:3 sizes again. The freeze report lists the
+new switches. README's Options table, FEATURES' new Dark Sun Recompiled section and `docs/options.png` updated.
+
+**Dev** (#646, #647): `playtest/regionmap.py` draws any region of either game, ground, walls and objects, from the
+game's files with no game running; ported from John Glassmyer's dsun_music region-tool (MIT, credited in the README).
+Its pictures may go in `playtest/maps/`.
+
+**Dev** (#634, #637, reverted by #644): Wake of the Ravager's party waited in a fight standing in place of Shattered
+Lands' ready crouch; taken back, so fights are drawn as Shattered Lands draws them. Nothing changed in a release.
+
 **Fixed: the purse's sound after S's TAKE IT** (branch `claude/sell-sound-now`, Daaki's find of 2026-12-07, both
 games): the sound of a sale waited for the map's main loop, so it played only once the shop was left. The Loader now
 asks for it before it says the sale is done, and the helpers play it as they draw the shop again (DSCLOG's SHOP_LOOP,
 DSCLOG2's SELL_ASK). Played in DOSBox, both games: the sound played on the shop's screen 4 ms (Shattered Lands) and
 18 ms (Wake of the Ravager) after the Loader asked; before, not until the shop closed.
+
+**Fixed: dust behind a fast walk, both games** (branch `claude/dust-fast-walk`, Daaki's recording of Wake of the Ravager on Dark Sun Recompiled's wide view): with the game walking fast, all 24 puffs of dust were taken and each new one took over the oldest in the first half of its second, before it spread and faded, so the party left rows of small solid pale dashes behind it. Now no puff is raised while the oldest is still in its life, and every walker's step lengthens a pixel each time (back down to 6 pixels as puffs are raised): fewer puffs on a fast game, from every walker alike, each spreading and fading as it should (`PUFF_RAISE`, `d_step`). The helpers' sizes are unchanged (the walk's bookkeeping made shorter).
 
 **Fixed: the pause after T (loot) and S's TAKE IT (sell)** (branch `claude/auto-loot-pause`, Daaki's videos of
 2026-12-07 on Recompiled, both games: the code is shared): the Loader holds the game still while it moves items, and a
@@ -72,6 +90,8 @@ with the 1 ms stats thread reading beside it: on Windows the game stood still mo
 While the game is held, `ring.Items` now reads the item table in one go (again after any write of the Loader's), the
 gate's writes look up no pointers, and the stats thread waits: a sale of nine things 194 reads, a body of six 110
 (measured on Recompiled under Linux, where the sale's answer took 0.09 s before and after).
+
+**Changed: both games, every item on the wide parchment says something** (branch `claude/item-blurbs-everything`, Daaki's ask, 2026-12-07): Shattered Lands' story things get blurbs (the alchemist's wings, tongues, eyes and sting, the pith and terror extracts, the terror bloom, meteor metal, the smith's rod, sword blank and bellows, the books of Focuses and Guidance, the diaries, Elder's Bowl, the water pots, broken pots, grain, heavy bones, the hero's body, holy relics, the horn, seedpods, the Orb of Knowledge), Silk Armor gets a silk blurb, the sequel's coins, stick, hoe and jar theirs, any armour with no kind a plain armour line, and any other named item a general one (the map's scenery, never in the pack, has none).
 
 **Fixed: the Loader, both games, every engine** (branch `claude/freeze-empty-item-lists`, Daaki's freeze report of
 2026-12-06): the game stopped for good a few steps out of a slave pens room (its map loop still, its timer and sounds
@@ -87,7 +107,26 @@ log still started hidden for a player who had hidden it with L before #620, sinc
 Ravager started with it hidden in the 2.21.0 test. Settings version 3 forgets a `combat_log_open` saved before it,
 once, so the panel shows after the upgrade; hidden again with L, it stays hidden.
 
-**Fixed: dust behind a fast walk, both games** (branch `claude/dust-fast-walk`, Daaki's recording of Wake of the Ravager on Dark Sun Recompiled's wide view): with the game walking fast, all 24 puffs of dust were taken and each new one took over the oldest in the first half of its second, before it spread and faded, so the party left rows of small solid pale dashes behind it. Now no puff is raised while the oldest is still in its life, and every walker's step lengthens a pixel each time (back down to 6 pixels as puffs are raised): fewer puffs on a fast game, from every walker alike, each spreading and fading as it should (`PUFF_RAISE`, `d_step`). The helpers' sizes are unchanged (the walk's bookkeeping made shorter).
+**Fixed: the dice log and the combat log, both games** (branch `claude/spell-kill-damage-name`, #636): a spell's
+killing blow was put down to the wrong spell. A kill's loss is only what the creature had left, so it matched no roll,
+and an earlier round's unmatched roll of the same amount named it (`Rampager takes 21 from Ice Storm` after a
+Fireball's 38). The spell being cast's rolls are tried first, a kill matches any roll at least as big, and the line
+says what was rolled (`(all it had: 38 rolled)`) (`dicelog._damage_source`).
+
+**Changed: the creation screen, both games** (branch `claude/creation-nothing-selected`, #626): it starts with
+nothing chosen. No class, discipline, sphere or kit is marked when the screen opens or the race changes; the die
+rolls all six scores before a class is picked (it changed only the age); **DONE** waits for a class, a discipline
+and a priest's sphere. The sequel's kit stays open through the dice; the dice log names no sphere before one is
+chosen.
+
+**New: nine 8th and 9th-level wizard spells, Wake of the Ravager** (branch `claude/ravager-high-wizard-spells`,
+#619, with the New spells switch): Lightning Storm, Sunstrike, Laeral's Invisible Blade, Mystic Shield, Sunburst,
+Iron Body (8th), Tempest, Volcanic Circle and Immunity to Undeath (9th), learnt only at a level up's CHOOSE A SPELL,
+each with an icon drawn in the game's style and its own description (right-click on the USE screen) (`ravhigh.py`).
+Played: a preserver's level up offers them, Iron Body and Immunity to Undeath work
+(playtest/logs/2026-12-06-ravager-high-spells.md). **Fixed** (same branch): DSCLOG2's RP_KNOWS_T wrote its far
+call's pointer into the tail's own code on a rest's free cure (in the build before, 4 bytes of KIT_NAMES); `TH_FAR_GS` uses
+the segment's word, and `test_dsclog2_room` refuses a tail line that would do it again.
 
 **Fixed: Bestow Curse lasts until Remove Curse ends it** (branch `claude/bestow-curse-until-removed`, Daaki's choice of
 2026-12-06, both games, with the spells as the manual describes them; played in Shattered Lands): a bug of the original
@@ -108,6 +147,8 @@ now carries what it takes to play the freeze again, so a tester sends one zip: t
 `DARKSAVE.GFF` and `CHARSAVE.GFF`, the five newest saves (autosaves and quick saves too), the Loader's settings, and
 the logs (`dsun.log` and `dsun-previous.log` on Recompiled, DOSBox-X's, `play.log`). The game can't be saved while
 it is stopped, so these are the newest files there are. The player's user name is taken out of paths in its text.
+
+**Changed: both games, the Eternal Light Coin** (branch `claude/light-coin-value`, Daaki's choice, 2026-12-06): the coin is worth 500 base coins (it was 0, so shops paid nothing and its box had no Value row), and sold to a merchant it stays in the merchant's stock to buy back like a magical item, though it has no plus or power: DSCLOG's and DSCLOG2's `SELL_KEEP` keep it by its name entry (SL 17Eh, the sequel's 417). The wide parchment's flute and Cup of Life blurbs say what they are (a wind instrument, a drinking cup; Daaki's Encyclopedia Magica pages); the sequel's plain Shirt and Arrow stack get the clothing and arrows blurbs. Scrolls of message, books, poisons, rocks, mirrors, glass spheres and powder, plants and herbs, goop, a mind flayer's ichor, the cosmic scepter, maps, notes, cloth, bottles, the sword shard, crackers, the bird and the bust get blurbs too, in our own words from Daaki's Encyclopedia Magica and DMG pages. A coin already in a save keeps its old value.
 
 **Changed: DSCLOG and DSCLOG2, both games** (branch `claude/fire-sun-new-priest-spells`, Daaki's answer, 2026-12-06):
 a fire priest in the sun casts the mod's new priest spells a level higher too (Shattered Lands' Heal to Restore
@@ -183,10 +224,6 @@ main hand (the right) swings first, so a hidden thief's backstab is the main han
 the items were got: Ar'Anda's Obsidian Dagger, in her left hand, before Shadowseeker, her backstab the dagger's. The
 weapon picker (SL 5900Ah, the sequel's 5D73Bh) is written again in its own bytes (`gamepatch.main_hand_first`), and
 the chance to hit shown before the swing follows the new order. Played in the sequel's street thieves' fight.
-
-**Changed: both games, every item on the wide parchment says something** (branch `claude/item-blurbs-everything`, Daaki's ask, 2026-12-07): Shattered Lands' story things get blurbs (the alchemist's wings, tongues, eyes and sting, the pith and terror extracts, the terror bloom, meteor metal, the smith's rod, sword blank and bellows, the books of Focuses and Guidance, the diaries, Elder's Bowl, the water pots, broken pots, grain, heavy bones, the hero's body, holy relics, the horn, seedpods, the Orb of Knowledge), Silk Armor gets a silk blurb, the sequel's coins, stick, hoe and jar theirs, any armour with no kind a plain armour line, and any other named item a general one (the map's scenery, never in the pack, has none).
-
-**Changed: both games, the Eternal Light Coin** (branch `claude/light-coin-value`, Daaki's choice, 2026-12-06): the coin is worth 500 base coins (it was 0, so shops paid nothing and its box had no Value row), and sold to a merchant it stays in the merchant's stock to buy back like a magical item, though it has no plus or power: DSCLOG's and DSCLOG2's `SELL_KEEP` keep it by its name entry (SL 17Eh, the sequel's 417). The wide parchment's flute and Cup of Life blurbs say what they are (a wind instrument, a drinking cup; Daaki's Encyclopedia Magica pages); the sequel's plain Shirt and Arrow stack get the clothing and arrows blurbs. Scrolls of message, books, poisons, rocks, mirrors, glass spheres and powder, plants and herbs, goop, a mind flayer's ichor, the cosmic scepter, maps, notes, cloth, bottles, the sword shard, crackers, the bird and the bust get blurbs too, in our own words from Daaki's Encyclopedia Magica and DMG pages. A coin already in a save keeps its old value.
 
 **Changed: the Loader, both games** (branch `claude/wide-ravager-sweep`, Daaki's play, 2026-12-06): every item of Wake of the Ravager's object file opened on the wide parchment on Recompiled, and the blurbs fixed: a thing marked for the hands says "gloves" only when it is gloves (the Cosmic Scepter and the Broken Weapon said so), a gem is a gem in any slot, the sequel's Hat, Robes and Vest are clothing (the Hat said helm), its Scarab of Protection and Fire Ruby (marked as armour) are read as neck things, "Psionic powerstone" and plain "Armor" (leather) found in any letter case, Heartseeker is arrows; new blurbs for the potion, the Eternal Light Coin as a coin on a cord worn at the neck, the Air Lens and Bramblestaff spells' items, the old Thieves' Tools, and 45 of the sequel's story things (drake hides, feyr teeth, vouchers, ore, the giant skulls, the skimmer's parts, the tapestry's fan, dye and ember, the alchemist's seven ingredients, the four relics' Cup of Life and Fire Ruby and more), each a short hint from its walkthroughs that gives nothing away (`widesheet.RAV_PACK_NAMES`).
 

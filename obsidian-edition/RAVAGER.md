@@ -189,7 +189,7 @@ which bugs of its own are mended. Below is only what is different in the sequel.
 **Rules**
 
 - **[Hiding in shadows](FEATURES.md#hiding-in-shadows-to-backstab)**: Tyr's streets, the forest, the Jann's
-  desert, the Silt Sea islands and the clouds count as the open sky. A cloak, boots and a belt help as in
+  desert, the Silt Sea Islands, the Clouds and Limbo count as the open sky. A cloak, boots and a belt help as in
   Shattered Lands, and two of the sequel's own items do more: its Boots (movement +6) add 20 to moving
   silently, where other boots add 10, and its Gloves +3, held in a hand, add 10 to climbing walls.
 - **[Picking pockets](FEATURES.md#picking-pockets)**: a cleric/thief keeps Turn Undead alone on the USE
