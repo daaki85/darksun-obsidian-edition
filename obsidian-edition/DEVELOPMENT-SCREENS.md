@@ -2133,6 +2133,13 @@ nothing, so the program's `dsun.ini` (or a variable set by hand) decides. `recom
 window from the wide view's choice (off: the Game window's 4:3 sizes). Tests: `tests/test_launch.py`,
 `tests/test_viewer_options.py`.
 
+*Build both* (`launch.build_both_env`, `BUILD_OTHER_EXIT`): when the Loader finds the other game (and, for Wake of
+the Ravager as the other, the program has its mod built in), it starts the program with `DS_LOADER_BUILD_BOTH=1`,
+and the program's build question offers **Build both** (darksun-recompiled's build question). The program then
+builds the game it was started with and ends with code 75; only the Loader makes a game's files for the mod, so it
+makes the other game's and starts the program on it with `--build-only --build-yes`, then shows its window with
+neither game started. Tests: `tests/test_launch.py`.
+
 **Windows and macOS.** On Windows the game started under DOSBox-X with its music (2026-11-27), and the
 owner has since played both games there: Shattered Lands under the one that comes with the mod
 (2026-11-29: "Dosbox-x works fine with Shattered Lands"), and Wake of the Ravager, where the wheel that

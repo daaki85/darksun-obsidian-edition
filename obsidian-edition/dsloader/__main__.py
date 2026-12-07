@@ -513,6 +513,23 @@ def cmd_play(args) -> None:
                     errors.add(key)
                     note("The dice log carries on after: " + traceback.format_exc())
             time.sleep(0.02)
+        if dosbox.returncode == launch.BUILD_OTHER_EXIT and launch.STARTED:
+            # (Build both in Dark Sun Recompiled's build question: the other game built too, neither started)
+            other = launch.other_game_dir(game_dir)
+            if other is None:
+                tell("The game is built. The other game's folder wasn't found, so it isn't built.")
+                return
+            second, _ = launch.launch(other, "Play " + title, build_only=True)
+            second.wait()
+            if second.returncode != 0:
+                tell(launch.closed_line(second.returncode))
+                return
+            note(launch.built_line(other))
+            launch.release_game()
+            from .viewer import run  # (Daaki: then the Loader's window, its Play buttons ready)
+            run(Layout.load(DEFAULT_LAYOUT), lambda: connect(argparse.Namespace(pid=None, host_base=None)),
+                connect_pid=lambda pid: connect(argparse.Namespace(pid=pid, host_base=None)))
+            return
         crash = launch.game_end_note()
         if dosbox.returncode != 0 or crash:
             refused = list(guest.refused) if hasattr(guest, "refused") else []

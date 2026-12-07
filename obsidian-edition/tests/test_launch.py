@@ -187,6 +187,37 @@ class LaunchTests(unittest.TestCase):
             finally:
                 launch.SETTINGS = saved
 
+    def test_build_both(self):
+        """Build both in Dark Sun Recompiled's build question (Daaki, 2026-12-07): offered only when
+        the Loader finds the other game (and the program has it), and the second build is only built,
+        with no question."""
+        from dsloader import ravager
+        with tempfile.TemporaryDirectory() as d:
+            program, sl, wotr = os.path.join(d, "dsun.exe"), os.path.join(d, "sl"), os.path.join(d, "wotr")
+            saved = (launch.other_game_dir, launch.recompiled_has_sequel, ravager.is_wotr_dir)
+            try:
+                ravager.is_wotr_dir = lambda path: path == wotr
+                launch.recompiled_has_sequel = lambda prog: True
+                launch.other_game_dir = lambda game: wotr if game == sl else sl
+                self.assertEqual(launch.build_both_env({}, program, sl), {launch.BUILD_BOTH_ENV: "1"})
+                self.assertEqual(launch.build_both_env({}, program, wotr), {launch.BUILD_BOTH_ENV: "1"})
+                launch.recompiled_has_sequel = lambda prog: False   # (no Ravager in the program: not offered for SL)
+                self.assertEqual(launch.build_both_env({}, program, sl), {})
+                self.assertEqual(launch.build_both_env({}, program, wotr), {launch.BUILD_BOTH_ENV: "1"})
+                launch.other_game_dir = lambda game: None           # (the other game not found)
+                self.assertEqual(launch.build_both_env({}, program, wotr), {})
+                self.assertEqual(launch.built_line(wotr).split(". ")[0], "Both games are built (Wake of the Ravager just now)")
+                self.assertIn("Shattered Lands just now", launch.built_line(sl))
+                launch._BUILD_ONLY = True                           # (the second build: no offer, no question)
+                launch.other_game_dir = lambda game: sl
+                self.assertEqual(launch.build_both_env({}, program, wotr), {})
+                self.assertEqual(launch.recompiled_command(program, wotr),
+                                 [program, "--game", wotr, "--cd", launch.DOS_DIR, "--build-only", "--build-yes"])
+            finally:
+                launch.other_game_dir, launch.recompiled_has_sequel, ravager.is_wotr_dir = saved
+                launch._BUILD_ONLY = False
+            self.assertEqual(launch.BUILD_OTHER_EXIT, 75)   # (darksun-recompiled's runtime/build.h)
+
     def test_a_program_named_for_this_start_beats_the_engine_chosen(self):
         """Dark Sun Recompiled's picker hands the mod to the Loader with --recompiled (so the Loader
         switches its rules, kits, shadows and the rest on): that start is the program's even with
