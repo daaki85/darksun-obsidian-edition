@@ -1372,11 +1372,22 @@ The spell records (spell s at file 41F70h + 20h x s: +4 the duration's dice,
 count low and sides high, +5 that a caster level, +7 the unit, 60 a round, -1
 charges or -9999 until removed; +12h's 80h a save negating the damage;
 +1Ch..+1Eh the damage's dice; +1Fh the save, bit 0 one allowed), changed in the
-Loader's copy of DSUN.EXE: Bestow Curse and Blood Flow allow a save, a save
+Loader's copy of DSUN.EXE: Bestow Curse and Blood Flow allow a save, Bestow
+Curse lasts until removed (+7 -9999), a save
 negates Flaming Sphere, Solid Fog's and Minor Spell Turning's times, Cause
 Fear's, Quicksand no save, Ironskin a blow a caster level (its level divisor,
 shared with the damage formula, made 1), Turn Pebble to Boulder 3d6+8 (each
-patch named for it in `gamepatch.py`). Then three sites:
+patch named for it in `gamepatch.py`). Remove Curse's handler (79545h) ends
+Cursed: its STR test made shorter, then a jump into the end of Dispel Magic's
+loop over the effects (793C0h), which ends effect AL and leaves for the
+handler's end (`remove_curse_ends_curse`; the sequel's the same at 66311h into
+6615Dh). Dispel Magic leaves Cursed alone: its loop's table of the ten effects
+it skips (CS:0D6Eh, file 7990Eh) sent each through ten words to one skip, so the
+dispatch is made a plain jump there and the first of those words an eleventh
+key, 12 (`dispel_skips_curse_*`; the sequel's at 660A5h, 660BAh, 66B75h, Cursed
+22). Bless leaves it too: the clashes' switch (78480h, CS:0647h) sent Blessed to
+"Cursed ended, Blessed not added"; its word is the switch's no-clash 7864Ch
+(`bless_keeps_curse`; the sequel's word at 8274Ah). Then three sites:
 
 - **Stinking Cloud**: the record's dice made 1d4 and DSCLOG's `STINK_SITE`
   (76D73h, in the time's routine, which rolls the dice with no bonus) adds the

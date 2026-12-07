@@ -251,6 +251,7 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 - **[Fixed]** **Mirror Image** stopped no blow and swallowed the caster's own spells; **Armor** spent two charges a hit, and one for a friend's Bless.
 - **[Fixed]** **Share Strength** stayed after the power ended; the preserver's **Dispel Magic** stopped everyone casting, your party too.
 - **[Fixed]** **Cause Serious and Critical Wounds** did 2d9 and 3d9, not AD&D's 2d8+1 and 3d8+3; **Absorb Disease** gave STR as well.
+- **[Fixed]** **Bestow Curse** wore off by the target's next turn and **Remove Curse** ended no curse: the curse now lasts until Remove Curse ends it (Dispel Magic and Bless no longer do).
 - **[Fixed]** **Bless** and **Aid** left out the wrong allies; **Negative Plane Protection** and **Cloak of Bravery** never worked; **Acid Arrow** never burned on.
 - **[Fixed]** Creatures that **can't save** saved anyway; **Scare** allowed no save at all; **Psionic Blast**'s imagined wounds were taken for good.
 - **[Fixed]** A click on a spell's icon on the Effects screen ended it by mistake.
