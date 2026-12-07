@@ -1118,9 +1118,9 @@ class DiceLog:
             self._sell_offered = None  # (once: not sold again each pass)
             raise
         self._sell_offered = None
-        self.guest.write(box + sell.SB_DONE, struct.pack("<H", seq))
-        if paid:
+        if paid:  # (before SB_DONE: SELL_ASK plays it as it draws the shop again, the shop still open)
             self.guest.write(self.tsr_hdr + TSR_SOUND_REQ, struct.pack("<H", sounds.PICK_SOUND))
+        self.guest.write(box + sell.SB_DONE, struct.pack("<H", seq))
         return lines
 
     def _locks_pass(self) -> None:

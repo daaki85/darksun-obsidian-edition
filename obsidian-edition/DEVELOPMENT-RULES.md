@@ -2663,7 +2663,8 @@ pointer to a 12-byte descriptor naming the BVOC); only 0-130 are digital, so a B
 them isn't played by its number. DSCLOG's `PLAY_SOUND` lends itself entry 131 or 132 for the
 call (one for each sound: the game keeps the last clip it loaded under an entry), as a digital
 one with a descriptor of its own, and puts the entry back. Two header words ask for
-them: `SOUND_REQ` (+1822: played from the map's main loop, `SOUND_TICK`) and `PICK_SOUND` (+1824:
+them: `SOUND_REQ` (+1822: played from the map's main loop, `SOUND_TICK`, and from a shop's screen after S's TAKE IT:
+`SHOP_LOOP` after `SELL_ASK`, the Loader asking before it gives `SB_DONE`) and `PICK_SOUND` (+1824:
 played with the pick's text, `GIVE_XP`). A Spellarcher making spell arrows hears the spell's own
 cast sound (its spell record's +0Fh, `spellarrows.cast_sound`), through `SOUND_REQ` too. Seen in
 DOSBox (2026-11-05, its output recorded with `PT_AUDIO` and matched with the clips: r 0.995 to
@@ -2677,7 +2678,7 @@ routine (3654:04FEh, called from B8h:0A22h) reads past the table for 241 on, a "
 try at 241). So the mod's are the table's last two, BVOC 239 and 240 (`sounds.RAV_HIDE_SOUND`, `RAV_PICK_SOUND`;
 `sounds.rav_chunks` into the Loader's RESOURC2.GFF, `ravager.MOD_SOUNDS`), which the game has no chunks of, and
 nothing is lent. The Loader asks DSCLOG2 by Shattered Lands' numbers in the same header words (+1822, +1824);
-DSCLOG2's `PLAY_SOUND` (the tail's) turns 140 and 141 into 239 and 240, `SOUND_TICK` runs from `PROBE_SCROLL`, and
+DSCLOG2's `PLAY_SOUND` (the tail's) turns 140 and 141 into 239 and 240, `SOUND_TICK` runs from `PROBE_SCROLL` (and from `SELL_ASK` after a sale), and
 `PP_HAND` plays `PICK_SOUND` as the pick's text is shown; `MOD_SOUNDS` (+1886) counts them. A hide on a fight's last
 turn is heard once the fight's closing message is gone (the map's main loop doesn't run under it), as in Shattered
 Lands. Seen in DOSBox, recorded and matched (r 0.994 to 0.996, [log](../playtest/logs/2026-12-06-ravager-thief-sounds.md)). Tests:

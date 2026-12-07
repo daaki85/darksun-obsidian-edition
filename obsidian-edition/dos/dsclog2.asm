@@ -27354,6 +27354,7 @@ sell_ask_t:
         push word 1
         call far [cs:sb_far]
         add sp, 2
+        call sound_tick                 ; (the purse, the shop still open: SOUND_REQ, given before SB_DONE)
 .out:   pop gs
         ret
 .far_at:                                ; (SB_FAR the game's AX:BX, AX a DSUN.EXE segment, less its load's)
@@ -30189,7 +30190,7 @@ MOD_SOUND     equ 140           ; (sounds.HIDE_SOUND; PICK_SOUND the next)
 MOD_SOUNDS    equ 2
 RAV_MOD_SOUND equ 239           ; (sounds.RAV_HIDE_SOUND; RAV_PICK_SOUND the next, the table's last)
 SOUNDS        equ 241           ; (the sequel's table's entries: sounds.RAV_SOUNDS)
-; SOUND_TICK: from the map's main loop (PROBE_SCROLL, DS the game's), the sound the Loader asked for
+; SOUND_TICK: from the map's main loop (PROBE_SCROLL) and after a sale (SELL_ASK), DS the game's: the sound the Loader asked for
 ; (SOUND_REQ), once. All registers kept.
 sound_tick:
         push gs
