@@ -1,7 +1,8 @@
 # Obsidian Edition
 
 Obsidian Edition is a mod for **Dark Sun: Shattered Lands** (the GOG release)
-in DOSBox: DOSBox-X, which comes with the mod on Windows, or GOG's own. You start
+in DOSBox (DOSBox-X, which comes with the mod on Windows, or GOG's own) or on
+[Dark Sun Recompiled](#dark-sun-recompiled), the game made a program of its own. You start
 the game with the **Dark Sun Obsidian Edition Loader**, which loads the mod with
 your options; if you have **Wake of the Ravager** too, the Loader starts the sequel
 with most of the mod, and your party can go on into it ([Wake of the Ravager](RAVAGER.md)).
@@ -304,7 +305,8 @@ It reads the game's data from the GOG folder and the mod's `dos` folder, and kee
 (`build\ds1o` and the like: the memory images and the translated code) next to itself; DOSBox's own settings (the speed, the
 picture, the music device) don't apply to it, but the **Game window** choice does ([16:9 sizes](#every-time-you-play) in its wide view).
 In the wide view the Loader also gives it the text its screens show beside the game's: the creation screen's
-panel on each race, class and kit, from these pages, and each weapon's kind, hands and trait in the item box.
+panel on each race, class and kit, from these pages, and on the item parchment each item's full name (where the game
+cuts it short), a weapon's kind, hands and what its trait does, and a short word on armour and other things.
 Double-clicked on its own, in or beside this folder, its picker's buttons marked
 OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader launch`, naming the
 program with `--recompiled`: that start is the program's whatever engine is chosen on the Options tab):
@@ -343,7 +345,7 @@ switches Shattered Lands' screens and icons in the sequel. **Restore defaults**,
 tab, sets them all back (after asking). In a window too small to show the open sections, the tab
 scrolls (scrollbar, mouse wheel, or arrow and page keys once it has the focus).
 
-![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music, Wake of the Ravager and Saves (quick saves and autosaves)](docs/options.png)
+![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, day and night, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music (with GUS patches), Wake of the Ravager and Saves (quick saves and autosaves)](docs/options.png)
 
 The **All fields** and **Memory tools** tabs are for mapping the game's memory
 ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)).
@@ -644,6 +646,7 @@ The Loader's other settings are outside the Options tab, and **Restore defaults*
 | **The game folder** | asked for at the first **Play Shattered Lands** when it isn't in GOG's usual folders, or `--game-dir` ([troubleshooting](#troubleshooting)) | found in GOG's usual folders | remembered (`settings.json`) |
 | **Dark Sun Recompiled or DOSBox** | found in or beside this folder, or `--recompiled` and `--dosbox` ([Dark Sun Recompiled](#dark-sun-recompiled)) | Recompiled when it is found and no engine is chosen on the Options tab; else the Options tab's engine | looked for at each start; a choice made with `--recompiled` or `--dosbox` remembered (`settings.json`) |
 | **The DOSBox-X program** and **the soundfont file** | the Options tab (**Choose the DOSBox-X program...**, **Choose a soundfont file...**: [the engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x)) | none | remembered (`settings.json`); **Restore defaults** sets the engine back to the default (DOSBox-X when there is one, else GOG's DOSBox) and leaves these two |
+| **The combat log's panel**: shown or hidden (**L**), and its size (**-** and **+**) | on the game's map ([the combat log](FEATURES.md#the-combat-log-in-the-game)) | shown, seven lines | remembered (`settings.json`) |
 | **Speakers' names** | the Dialogue tab (**Name speaker...**, or a right-click on a name) | learned from the talk | remembered (`settings.json`) |
 | **Which Options sections are open** | the Options tab (a section's header) | all closed | remembered (`settings.json`) |
 | **Show** and **Only spells the party has a caster level for** | the Spells tab | all, off | for this session |
@@ -842,7 +845,7 @@ it anywhere public.
 | Report | When | What else it holds |
 |---|---|---|
 | **Crash** (`crash-2026-10-04-213012.txt`) | the game stops with an error, or DOSBox closes while the game still runs | how DOSBox closed (its exit code), what the game left on the screen and the message it last wrote, with the calls that led to it; how long the game ran and the game speed; DOSBox's own `stdout.txt` and `stderr.txt`, if it wrote them (with Dark Sun Recompiled, the end of its `dsun.log`); any writes into the game the Loader refused as unsafe; the game's memory at the last reading and at its lowest |
-| **Freeze** (`freeze-2026-10-16-213012.zip`) | you press **Freeze report**; with Dark Sun Recompiled, also by itself when its window stops answering for 8 seconds or the game's code stops for 15 | where the game was running for the last few seconds (the helper notes it about 4 times a second; with Dark Sun Recompiled, the last functions the game entered, whether its window and the game still run, and the end of its `dsun.log`), whether the game's timer and the map still move, the helper's own state, and a copy of the game's memory (about 1 MB: the party, the map and the fight, nothing outside DOSBox) |
+| **Freeze** (`freeze-2026-10-16-213012.zip`) | you press **Freeze report**; with Dark Sun Recompiled, also by itself when its window stops answering for 8 seconds or the game's code stops for 15 | where the game was running for the last few seconds (the helper notes it about 4 times a second; with Dark Sun Recompiled, the last functions the game entered, whether its window and the game still run, and the end of its `dsun.log`), whether the game's timer and the map still move, the helper's own state, and a copy of the game's memory (about 1 MB: the party, the map and the fight, nothing outside the game); and, to play the freeze again, the game's running files (`DARKRUN.GFF`, `DARKSAVE.GFF`, `CHARSAVE.GFF`), your five newest saves (autosaves and quick saves too), the Loader's `settings.json` and the logs (`dsun.log` and `dsun-previous.log` with Dark Sun Recompiled, DOSBox-X's log) |
 | **Item** (`item-2026-10-18-213012.txt`) | an item vanishes from the party | the item, who had it and where, what its record in the game's item table says now (freed, or reused for another item), the game's time, the region, whether a fight was on and whose turn, the item's record when last seen and now, and its type's record, and the owner's and the party's items |
 
 **A crash.** When the game stops with an error (such as "Null pointer
@@ -865,6 +868,12 @@ Recompiled the Loader doesn't wait for you: when the game's window stops
 answering for 8 seconds (Windows then calls it "Not responding" and may close
 it), or the game's code stops for 15, it saves a freeze report by itself and
 the dice log says where. You can still press **Freeze report** too.
+
+The zip is all a freeze needs: send it as it is. The Loader can't save a game
+that has stopped (only the game itself writes a save), so it takes the newest
+files there are: the game's own running file, which a save copies, and your
+newest saves, so the game can be loaded close to where it stopped. Your name
+is taken out of the folder paths in its text files (`C:\Users\<you>\...`).
 
 **An item gone.** The Loader watches the party's items (every member's, worn
 or carried). When one is gone from the whole party for two seconds with

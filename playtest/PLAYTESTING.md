@@ -129,7 +129,9 @@ Run these in order, from `playtest/`, at the start of every test and again after
      and data (from `kit_names` to `scr_to`: the two XMS move blocks after it change once a pick window has
      been kept, so they aren't compared), and checks the game's item types and names in memory are the chunks of the Loader's copy
      of GPLDATA (`itemtables.py`, memory pass 7) with DSCLOG's notes of them (`types_first` 115). Compare code, not the whole image: the variables in it differ once the game runs.
-     Compare the dust renderer at `puff_draw_far` in the tail. The short `puff_draw` stub is followed
+     `label_put` (image +E0F6h) said DIFFERS on 2026-12-06 with `dos/DSCLOG.EXE` the same as nasm's
+   build and every other routine the same (not looked into; nothing there drew labels).
+   Compare the dust renderer at `puff_draw_far` in the tail. The short `puff_draw` stub is followed
      by live dust state.
      To do it by hand, take the offsets from [the helper's
      segment](../obsidian-edition/DEVELOPMENT-INTERNALS.md#dsclogs-segment) and [the far
@@ -1242,8 +1244,11 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   full: nothing taken.` `carried.py NAME` shows each pack. A guard's purse-like thing (type 60,
   name number 9999) is named `item 9999` in the loot lines.
 - **Selling with S** (logs/2026-11-11-selling.md): Kalzith's shop (his look box's first button Talk
-  at 163,86; 1, then 1 "Show us what you have"); S on the shop sells the plain gear of the member on
-  show (the game's 3931h:25Bh; a portrait click changes it). Kalzith moves: zoom a shot to find him.
+  at 163,86; 1, then 1 "Show us what you have"); S on the shop shows the sell box with the total for the
+  plain gear of the member on show (the game's 3931h:25Bh; a portrait click changes it): TAKE IT
+  at 120,92 (game pixels), LEAVE IT at 145,104, in both games (logs/2026-12-06-shop-s-sell-offer.md).
+  Giving a sequel member backpack gear for a test: `pickpocket.place` inside the dice log's
+  `_items_writable()` (a slot number alone leaves the item in the worn list, which S never reads). Kalzith moves: zoom a shot to find him.
   The game's SELL: an item on the pointer, SELL 265,63, TAKE IT 140,91. Backpack cells on the shop
   screen run down two columns (193,26 and 211,26, 18 apart).
 - **The buyback with and without the Loader** (logs/2026-11-18-audit-fixes-1.md): an item on the
@@ -1415,7 +1420,8 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
    walking in it).
    **The combat log panel covers the party's figures** when they stand low on the view: a click
    at `memberpos.py`'s place then lands on the panel and `passn.sh` presses E with no END menu (the
-   Effects screen comes up; Escape closes it). `panel.sh hide` first (2026-11-20).
+   Effects screen comes up; Escape closes it). `panel.sh hide` first (2026-11-20); `passuntil.sh` says
+   "no menu for N (1248)" and GAVE-UP then, 2026-12-06).
    By hand: `memberpos.py N` gives a member's figure on the screen; a click there opens its END
    menu, and E in that menu ends the turn (E with no menu opens the Effects screen). A Stuck or
    Paralyzed member's turn opens with its END menu up: E ends it, Escape closes it to act. So does
@@ -1752,6 +1758,15 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   saves); a natural 1 is shown before it too. Since `save_signed` (always applied, in no switch) a
   "cannot save" fails ([it used to save](HISTORY.md#cannot-save-used-to-save)). Look at the effect
   or the HP, not only the save line.
+- **A curse on a party member, and its cures** (logs/2026-12-06-bestow-curse-remove.md): Ester's
+  priest level 3 page in `fountain-user` holds Remove Curse (176,97), Bestow Curse (194,97) and Remove
+  Paralysis (212,97); Dispel Magic is (176,79) there, and Lex's (26) the first icon of his level 3.
+  Bestow Curse is refused on the party: the target's creature +1Dh/+1Eh made 2/2 (a foe's) takes the
+  click, as for a power (put back at once), and it reaches only a square beside the caster (diagonally
+  too). **Its curse lasts 0 rounds** (gone by the target's next turn), so for a lasting one give
+  Cursed in memory: `addeffect.py M 12 104` (untimed; the Effects screen's portrait says Cursed, the
+  member's attacks log `-1 Cursed`). Remove Curse (a touch: the portrait) leaves it; Dispel Magic
+  ends it. A failed save on demand: Paralyzed in memory (`addeffect.py M 34`) before the cast.
 - **Spells rolling to hit** (logs/2026-11-08-spell-to-hit.md): each missile
   or hostile touch spell has a line `X's SPELL at Y: [touch ]attack d20 = ...` after its damage
   roll; each of Magical Stone's three throws rolls. Hits on demand and a weapon's spell on a hit:
@@ -1972,6 +1987,7 @@ For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourt
     (1116,132) by then (the Journal tab came before it); the picture 706x2619, y 116 to 2735.
   Retaken 2026-11-29 the same way (squares in reach's new label, the sequel's Shattered Lands' screens
   box): Xvfb `:57` 1400x3400 (`:55` left to the game), HOME pointed at a scratch folder; 706x2685.
+  Retaken 2026-12-06 the same way (Day and night, GUS patches): 706x2852, y 116 to 2968 (logs/2026-12-06-options-picture.md).
 - **The Loader window under Xvfb** (logs/2026-11-27-loader-pictures.md): a click on a tab or button
   reaches Tk only after `xdotool windowfocus --sync $W`, and `xdotool type --window` types nothing
   (focus, then a plain `type`); a Tk message box grabs black with `import -window`, so crop from

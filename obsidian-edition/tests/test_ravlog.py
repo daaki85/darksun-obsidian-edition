@@ -6,6 +6,7 @@ import struct
 import types
 import sys
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -376,6 +377,19 @@ class AgingTests(unittest.TestCase):
 class PassTests(unittest.TestCase):
     def tearDown(self):
         ravlog.restore_layout()
+
+    def test_attach_makes_the_lights_and_dresser_again(self):
+        """A restart reattaches the same log: the tint, the ghosts and the Dresser are made again from the new
+        game (the tint had kept the old helper's address), as Shattered Lands' attach makes its own."""
+        log = ravlog.RavDiceLog(FakeGuest())
+        log._rav_night, log._rav_ghosts, log._rav_dresser = object(), object(), object()
+        with mock.patch.object(dicelog.DiceLog, "attach", lambda self: "attached"), \
+                mock.patch.object(ravlog.game, "find_data_segment", lambda guest: None), \
+                mock.patch.object(ravlog.RavDiceLog, "_write_item_names", lambda self: None):
+            self.assertEqual(log.attach(), "attached")
+        self.assertIsNone(log._rav_night)
+        self.assertIsNone(log._rav_ghosts)
+        self.assertIsNone(log._rav_dresser)
 
     def test_after_rolls_runs_the_hp_watch_only(self):
         """The hit points' changes follow the rolls (each hit matched with its fall: else the round's

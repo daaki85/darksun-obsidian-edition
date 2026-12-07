@@ -410,6 +410,13 @@ the game has them: Alhena (flag 123 is the wagon train's alarm), Keldar (script 
 disguised creature stood, not on the party's square) and the Hound Necklaces (script 55's "life force drains
 away" is deliberate). [The OpenDS cross-read](../reports/opends-cross-read-2026-11-16.md#6-the-changelogs-account-2026-11-17) has the evidence, and what else is left undone.
 
+The arena's tied-up prisoner (Semyon, script 5; the user's find, 2026-12-06, #614): before he has had water,
+his mumble (65Eh, one of four lines at random) can be "I... I... who are you?", which offers the party's name
+(the talk's flag 6). That reply (701h) only mumbled again and never took the flag off, as his other one-off
+replies do theirs, so the talk could go round in circles. The repair (`PRISONER_NAME_NOW`) takes flag 6 off
+and gives his plea for water, the game's own line (6D8h). Tests: `test_scriptfixes`. Seen in DOSBox:
+[log](../playtest/logs/2026-12-06-arena-prisoner-name.md).
+
 Checks that read a character's own field (race 20, sex 21, the flags word 17)
 straight from the active member's object (8025h, or the actor's, 8026h), whose
 record, the combat record, holds none of them, so they read 0. The game's own
@@ -1601,8 +1608,9 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   `SHOP_LOOP` (7DE11h, the loop's "cmp word [11B2h],1") and `SHOP_SHINE`
   (2AFA6h, the wait's "or di,di / jz 084Fh") do as the main loop while 11B2h
   is 1, then the replaced test. `SHOP_LOOP` also stamps the BIOS tick in
-  `shop_at` (header +1858), so S sells only on a shop's screen
-  ([DEVELOPMENT-SCREENS](DEVELOPMENT-SCREENS.md#selling-plain-gear-s)).
+  `shop_at` (header +1858), so S counts only on a shop's screen, and shows the
+  sell box for an S counted (`SELL_ASK`,
+  [DEVELOPMENT-SCREENS](DEVELOPMENT-SCREENS.md#selling-plain-gear-s)).
 - **In Wake of the Ravager** the same: its map loop turns the cycles (1CF0Eh: "cmp byte [1424h],0 / jz /
   call far 2796:047C / mov byte [1424h],0"; the cycler at 2CFDCh is SL's, its runs 1-5, 6-10, 11-15,
   16-23 and 24-31), its shop's loop (88D52h, while byte [143Dh] is 1) and the game's wait (its test "or

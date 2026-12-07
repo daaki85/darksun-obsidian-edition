@@ -5,6 +5,7 @@ import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -240,6 +241,103 @@ class RecompiledTests(unittest.TestCase):
     def test_watch_nothing_on_dosbox(self):
         watch = freeze.Watch()
         self.assertTrue(all(watch.look(lambda a, n: bytes(n), float(t)) is None for t in range(30)))
+
+
+class BundleTests(unittest.TestCase):
+    """The saves, settings and logs a freeze report carries, to play the freeze again."""
+
+    def test_private(self):
+        self.assertEqual(freeze.private(r"C:\Users\Milen Ko\Downloads\dsun.exe and D:\Games"),
+                         r"C:\Users\<you>\Downloads\dsun.exe and D:\Games")
+        self.assertEqual(freeze.private('{"game_dir": "C:\\\\Users\\\\milen\\\\Dark Sun"}'),
+                         '{"game_dir": "C:\\\\Users\\\\<you>\\\\Dark Sun"}')
+        self.assertEqual(freeze.private("c:/users/x/a /home/pat/b /Users/kim/c C:\\Program Files"),
+                         "c:/users/<you>/a /home/<you>/b /Users/<you>/c C:\\Program Files")
+
+    def game(self, root):
+        """A game folder with GOG's cloud_saves: seven saves an hour apart (SAVQ02 the newest), the
+        running files in cloud_saves, a stale DARKRUN in the folder beneath it."""
+        cloud = os.path.join(root, "cloud_saves")
+        os.makedirs(cloud)
+        names = ["SAVE01.SAV", "SAVE02.SAV", "SAVB03.SAV", "SAVC10.SAV", "SAVD05.SAV", "SAVQ01.SAV", "SAVQ02.SAV"]
+        for k, name in enumerate(names):
+            path = os.path.join(cloud, name)
+            with open(path, "wb") as f:
+                f.write(name.encode())
+            os.utime(path, (3600 * (k + 1), 3600 * (k + 1)))
+        for name in ("DARKRUN.GFF", "CHARSAVE.GFF"):
+            with open(os.path.join(cloud, name), "wb") as f:
+                f.write(b"new " + name.encode())
+        with open(os.path.join(root, "DARKRUN.GFF"), "wb") as f:
+            f.write(b"old")
+        with open(os.path.join(root, "notes.txt"), "w") as f:
+            f.write("not a save")
+        return names
+
+    def test_saves_and_logs(self):
+        with tempfile.TemporaryDirectory() as root:
+            names = self.game(root)
+            log = os.path.join(root, "dsun.log")
+            with open(log, "wb") as f:  # (bytes: Windows' text mode would write \r\n)
+                f.write(b"x" * 10 + b"\nstarted C:\\Users\\pat\\dsun.exe\n")
+            with mock.patch.object(freeze, "LOG_BYTES", 40):
+                files, lines = freeze.bundle_files(root, False, True, [log, os.path.join(root, "gone.log")])
+            got = dict(files)
+            self.assertEqual(got["saves/DARKRUN.GFF"], b"new DARKRUN.GFF")  # (the one the game sees)
+            self.assertNotIn("saves/DARKSAVE.GFF", got)
+            self.assertEqual([n for n, _ in files if n.endswith(".SAV")],
+                             ["saves/" + n for n in reversed(names[-freeze.SAVES_KEPT:])])  # newest first
+            self.assertEqual(got["logs/dsun.log"], b"started C:\\Users\\<you>\\dsun.exe\n")
+            self.assertIn("  logs/dsun.log (its end)", lines)
+            self.assertTrue(any(line.startswith("  saves/SAVQ02.SAV, written ") for line in lines))
+            files, _ = freeze.bundle_files(root, False, False)  # (no overlay: the folder's own)
+            self.assertEqual(dict(files)["saves/DARKRUN.GFF"], b"old")
+
+    def test_no_folder(self):
+        files, lines = freeze.bundle_files(None, False, True)
+        self.assertEqual((files, lines), ([], ["  (The game's folder isn't known, so no saves are in it.)"]))
+
+    def test_in_the_report(self):
+        """freeze_report puts the bundle in its zip and lists it; the sequel told from the helper."""
+        mem, hdr = memory([(0x2000, 0x10)] * 8)
+        mem[hdr:hdr + 8] = freeze.SEQUEL_SIG
+        asked = []
+        def bundle(sequel):
+            asked.append(sequel)
+            return [("saves/DARKRUN.GFF", b"run")], ["  saves/DARKRUN.GFF, written now"]
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(freeze, "WATCH_SECONDS", 0):
+            path = freeze.freeze_report(lambda a, n: bytes(mem[a:a + n]), hdr, None, "9.9",
+                                        {"dir": "C:\\Users\\pat\\x"}, "", "", folder, bundle=bundle)
+            with zipfile.ZipFile(path) as z:
+                text = z.read("freeze-report.txt").decode()
+                self.assertEqual(z.read("saves/DARKRUN.GFF"), b"run")
+        self.assertEqual(asked, [True])
+        self.assertIn("Also in this zip, to play the freeze again", text)
+        self.assertIn("  saves/DARKRUN.GFF, written now", text)
+        self.assertIn("C:\\\\Users\\\\<you>\\\\x", text)  # (the repr of the switch's path)
+
+    def test_loader_bundle_folder(self):
+        """The folder the Loader started; the sequel's found from the Options tab's when the helper
+        says the game isn't the one started from that folder."""
+        from dsloader import launch, ravager
+        with tempfile.TemporaryDirectory() as root:
+            sl, wotr = os.path.join(root, "sl"), os.path.join(root, "wotr")
+            seen = []
+            def bundle(game_dir, is_wotr, overlay, logs):
+                seen.append((game_dir, is_wotr))
+                return [], []
+            with mock.patch.object(launch, "STARTED_DIR", sl), mock.patch.object(launch, "STARTED", None), \
+                    mock.patch.object(ravager, "is_wotr_dir", lambda d: d == wotr), \
+                    mock.patch.object(ravager, "find_dir", lambda chosen, given=None: wotr), \
+                    mock.patch.object(launch, "saves_overlay", lambda settings=None: True), \
+                    mock.patch.object(freeze, "bundle_files", bundle):
+                freeze.loader_bundle({"game_dir": sl}, False, False)
+                freeze.loader_bundle({"game_dir": sl}, None, False)
+                freeze.loader_bundle({"game_dir": sl}, True, False)
+            with mock.patch.object(launch, "STARTED_DIR", None), mock.patch.object(freeze, "bundle_files", bundle), \
+                    mock.patch.object(launch, "saves_overlay", lambda settings=None: True):
+                freeze.loader_bundle({"game_dir": sl}, None, False)
+        self.assertEqual(seen, [(sl, False), (sl, False), (wotr, True), (sl, False)])
 
 
 if __name__ == "__main__":

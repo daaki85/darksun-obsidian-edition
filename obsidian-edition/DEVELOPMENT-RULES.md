@@ -2428,8 +2428,8 @@ reused, back after it: the IFs balanced). Each pass in the pens the Loader
 writes 190 and 191, the hiding and moving silently needs of the party's best
 sneak (`best_sneak`: hiding times moving silently, up and about), and tells
 and clears (-1) any roll in 192 and 193. No game script uses a number past
-136 (the journal keeps 198-199). Without the Loader the needs stay 0 and the
-guard warns as before. Tests: `tests/test_haysneak.py`, `test_stealth.py`.
+136 (the journal keeps 198-199). Without the Loader the needs stay 0 and
+Merzol warns as before. Tests: `tests/test_haysneak.py`, `test_stealth.py`.
 Seen in DOSBox: [log](../playtest/logs/2026-12-06-haystack-sneak.md).
 
 How (the rolls): the Loader rolls both when the turn passes to the thief and
@@ -2437,6 +2437,14 @@ tells DSCLOG, which, where the game has just worked out whether an attack
 is from behind and a backstab (`INT EAh`), makes the hidden thief's next one
 so, by the game's own conditions for a backstab (a thief, in melee, a weapon
 of weight 40 or less).
+
+Hiding ends with the fight (#607, both games): a thief who hid and saw the fight end in the same
+turn kept the `STEALTH` bit, as the turn that clears it never came (the game's whose-turn word
+keeps the fight's last), so she stayed see-through and her next attack, in any later fight, was
+from behind. The dice log clears it once the game's own test says no fight is on
+(`DiceLog._end_hiding_after_fight`). In the sequel a change of `STEALTH` also has DSCLOG2 draw
+the view again (`VIEW_REDRAW`, as SL's `shadows.redraw`), so the figure turns solid at once.
+Tests: test_dicelog's `test_hiding_ends_with_the_fight`, test_ravlog's `StealthPortTests`.
 
 How many attacks: the attack routine multiplies when both backstab flags are set
 and the round's count of attacks so far (`[BP-14h]`) is 1 or less (58A71h), so
@@ -2461,7 +2469,8 @@ member under the sky or on such a map. The low four bits stay each member's open
   cell, the record's HD word's high byte 1 so the dice log says so.
 - A fire priest in the sun: a party member with class 3, 7 or 15 (Cleric, Druid or Ranger (fire): `FIRE_PRIESTS`) in
   any of its three places casts
-  priest spells 1 level higher (duration, damage) when the sun is on it (no `DN_NIGHT`, and its open-sky bit
+  priest spells 1 level higher (duration, damage), the mod's new priest spells too (SL's 202-211, Heal to
+  Restore Youth; Ravager's Whirlwind and Restore Youth, 326-327: `kits.priest_spell`), when the sun is on it (no `DN_NIGHT`, and its open-sky bit
   or `DN_SUN_MAP`, as `stealth.sunlit`). In SL the Loader works it out (`daynight.fire_bits`) into the header's
   `FIRE_SUNS` (+1903, bit N member N), which `SKY_LEVEL` adds to CX (`bt` / `adc`): DSCLOG's room is short
   (Recompiled's `tests/curse_memory.py` wants 2,048 B free at Curse, and every byte of the helper pushes the
@@ -2660,5 +2669,5 @@ nothing is lent. The Loader asks DSCLOG2 by Shattered Lands' numbers in the same
 DSCLOG2's `PLAY_SOUND` (the tail's) turns 140 and 141 into 239 and 240, `SOUND_TICK` runs from `PROBE_SCROLL`, and
 `PP_HAND` plays `PICK_SOUND` as the pick's text is shown; `MOD_SOUNDS` (+1886) counts them. A hide on a fight's last
 turn is heard once the fight's closing message is gone (the map's main loop doesn't run under it), as in Shattered
-Lands. Seen in DOSBox, recorded and matched (r 0.994 to 0.996, logs/2026-12-06-ravager-thief-sounds.md). Tests:
+Lands. Seen in DOSBox, recorded and matched (r 0.994 to 0.996, [log](../playtest/logs/2026-12-06-ravager-thief-sounds.md)). Tests:
 `test_sounds.py`'s Ravager classes, `test_ravfinal.ModSoundTests`, `test_ravlog.StealthPortTests`.

@@ -3,7 +3,8 @@
 **[Read the Obsidian Edition manual](https://daaki85.github.io/darksun-obsidian-edition/)**
 
 Obsidian Edition is a mod for **Dark Sun: Shattered Lands** (the GOG release)
-in DOSBox (DOSBox-X, which comes with the mod on Windows, or GOG's own): rules
+in DOSBox (DOSBox-X, which comes with the mod on Windows, or GOG's own) or on
+[Dark Sun Recompiled](obsidian-edition/README.md#dark-sun-recompiled), the game made a program of its own: rules
 closer to AD&D, kits, new spells, items and people, the party dressed for its classes and its gear
 drawn on the map, and every roll shown as it happens. You start
 the game with the **Dark Sun Obsidian Edition Loader**, which loads the mod
@@ -48,7 +49,7 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 **Obsidian Edition 2.21.0** is out: day and night on the map, with torches, a hooded lantern and the
 Eternal Light Coin to carry and fires and people that light the dark; hiding and fights that change with the
 hour; psionic defence modes as the manuals have them; elves 1 better to hit with bows and long and short swords;
-S in a shop asks first; the combat log shown from the first start; and the Loader's 16:9 window sizes for Dark
+the main hand swinging first; S in a shop asks first; the combat log shown from the first start; and the Loader's 16:9 window sizes for Dark
 Sun Recompiled's wide view ([release notes](release-notes/v2.21.0.md)). **2.20.4** brought a creature's AC in a
 fight right again and four dice-log fixes ([its notes](release-notes/v2.20.4.md)).
 **2.20.3** brought a stack sold in a shop offered at its whole price, Reflected Image's chance and the

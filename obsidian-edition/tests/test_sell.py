@@ -44,6 +44,7 @@ class SellTests(unittest.TestCase):
             rec[game.ITEM_PLUS], rec[game.ITEM_SLOT] = plus, slot
             m[ITEMS + item * game.ITEM_SIZE:ITEMS + (item + 1) * game.ITEM_SIZE] = rec
         self.money = self.gd.money()
+        self.log = pick.log
 
     def pack(self):
         return [i for i, _ in ring.Items(self.gd).chain(PACK, inside=False)]
@@ -115,6 +116,52 @@ class SellTests(unittest.TestCase):
         self.assertEqual(paid, 30)  # (the backpack's plain sword alone, at 60%)
         for thing, item in ((461, 94), (462, 95)):
             self.assertEqual([i for i, _ in ring.Items(self.gd).chain(thing, inside=False)], [item])
+
+    def test_the_offer(self):
+        """S's offer (SELL_BOX's words): the plain gear's total, as sell() would pay; nothing, with none."""
+        self.assertEqual(sell.offer(self.gd, 0), (sell.OFFER, "I'll give you 30$"))
+        self.assertEqual(self.pack(), [90, 91, 92, 93])  # (an offer moves nothing)
+        self.m[ITEMS + 90 * game.ITEM_SIZE + game.ITEM_PLUS] = 1
+        self.assertEqual(sell.offer(self.gd, 0), (sell.NOTHING, sell.NOTHING_TEXT))
+        self.assertEqual(sell.offer(self.gd, 7), (sell.NOTHING, sell.NOTHING_TEXT))  # (no such member)
+
+    def test_write_offer(self):
+        """The words NUL-ended and cut to the box's 24 bytes, then the kind, then SB_OFFER, the word the
+        helper waits on, last."""
+        box, order = 0x9100, []
+        real = self.gd.guest.write
+        self.gd.guest.write = lambda at, data: (order.append(at - box), real(at, data))
+        sell.write_offer(self.gd, box, 5, sell.OFFER, "x" * 60)
+        self.assertEqual(order, [sell.SB_TEXT, sell.SB_KIND, sell.SB_OFFER])
+        self.assertEqual(bytes(self.m[box + sell.SB_TEXT:box + sell.SB_TEXT + sell.SB_TEXT_LEN]), b"x" * (sell.SB_TEXT_LEN - 1) + b"\0")
+        self.assertEqual(struct.unpack_from("<HH", self.m, box), (5, sell.OFFER))
+
+    def test_the_dice_logs_passes(self):
+        """DiceLog._sell_pass: an S counted before the Loader came is not answered; a new one gets the
+        offer in SELL_BOX; TAKE IT (SB_TAKE) sells once, with SB_DONE given; LEAVE IT (none) sells nothing."""
+        log, hdr, box = self.log, 0x9000, 0x9100
+        log.tsr_hdr, log._sell_box = hdr, lambda: box
+
+        def s(seq, member=0):
+            struct.pack_into("<HH", self.m, hdr + sell.TSR_SELL_SEQ, seq, member)
+        s(1)
+        self.assertEqual(log._sell_pass(), [])  # (first sight: S 1 is from before)
+        self.assertEqual(struct.unpack_from("<H", self.m, box + sell.SB_OFFER)[0], 0)
+        s(2)
+        self.assertEqual(log._sell_pass(), [])
+        self.assertEqual(struct.unpack_from("<HH", self.m, box), (2, sell.OFFER))
+        self.assertEqual(log._sell_pass(), [])  # (LEAVE IT, or not yet: nothing sold)
+        self.assertEqual(self.pack(), [90, 91, 92, 93])
+        struct.pack_into("<H", self.m, box + sell.SB_TAKE, 2)  # (TAKE IT)
+        lines = log._sell_pass()
+        self.assertTrue(lines[0].startswith("Dag sells 1 things for 30 ceramic pieces"))
+        self.assertEqual((struct.unpack_from("<H", self.m, box + sell.SB_DONE)[0], self.gd.money()), (2, self.money + 30))
+        self.assertEqual(log._sell_pass(), [])  # (once)
+        s(3)
+        self.assertEqual(log._sell_pass(), ["Dag has no plain gear in the backpack to sell."])
+        self.assertEqual(struct.unpack_from("<HH", self.m, box), (3, sell.NOTHING))
+        struct.pack_into("<H", self.m, box + sell.SB_TAKE, 3)
+        self.assertEqual(log._sell_pass(), [])  # (no offer for S 3: nothing to take)
 
 
 if __name__ == "__main__":

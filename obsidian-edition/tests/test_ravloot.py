@@ -84,9 +84,9 @@ class GateTests(unittest.TestCase):
         self.assertEqual((gate.opened, view.guest.writes, view.dropped), (1, 2, 1))
 
 
-class SellDoneTests(unittest.TestCase):
-    """RavDiceLog._sell_pass gives DSCLOG2 SELL_DONE (+1884) for the S it has seen to, sold or not, so the
-    shop's way back to its talk is held no longer; not while the item gate made it wait (ItemsBusy)."""
+class SellBoxTests(unittest.TestCase):
+    """RavDiceLog._sell_pass: Shattered Lands' pass (S's offer and sale, dicelog.DiceLog._sell_pass) with DSCLOG2's
+    SELL_BOX (found from the header's +1914, DSCLOG2_SAVE_OFF) and the purse's sound writable while it runs."""
 
     def setUp(self):
         from contextlib import contextmanager
@@ -104,29 +104,34 @@ class SellDoneTests(unittest.TestCase):
             finally:
                 log.guest.writable = before
         log._items_writable = writable
-        self.seen = None
+        self.save_offs = []
+        box_at = mock.patch("dsloader.sell.box_at", side_effect=lambda gd, hdr, off: self.save_offs.append(off) or 0x9100)
+        box_at.start()
+        self.addCleanup(box_at.stop)
         patch = mock.patch("dsloader.dicelog.DiceLog._sell_pass", autospec=True, side_effect=self.pass_)
         patch.start()
         self.addCleanup(patch.stop)
         self.addCleanup(ravlog.restore_layout)  # (RavDiceLog() applies the sequel's layout: SL's back for the rest)
 
     def pass_(self, log):
-        log._sell_seen = self.seen
+        log.guest.write(0x9100 + sell.SB_DONE, struct.pack("<H", 3))
+        log.guest.write(0x9100 + sell.SB_TEXT, b"I'll give you 9$\0")
         return ["sold"]
 
-    def done(self):
-        return struct.unpack("<H", self.log.guest.read(0x9000 + ravlog.DSCLOG2_SELL_DONE, 2))[0]
+    def word(self, at):
+        return struct.unpack("<H", self.log.guest.read(at, 2))[0]
 
-    def test_done(self):
-        self.seen = (0x9000, 3)  # (S number 3 seen to)
-        self.assertEqual((self.log._sell_pass(), self.done()), (["sold"], 3))
-        self.log.guest.guest.write(0x9000 + ravlog.DSCLOG2_SELL_DONE, struct.pack("<H", 2))
-        self.seen = None  # (nothing seen yet: nothing given)
-        self.log._sell_pass()
-        self.assertEqual(self.done(), 2)
-        self.seen = (0x8000, 4)  # (another helper's)
-        self.log._sell_pass()
-        self.assertEqual(self.done(), 2)
+    def test_the_box_writable_while_the_pass_runs(self):
+        self.assertEqual(self.log._sell_pass(), ["sold"])
+        self.assertEqual(self.save_offs, [ravlog.DSCLOG2_SAVE_OFF])
+        self.assertEqual((self.word(0x9100 + sell.SB_DONE), self.log.guest.read(0x9100 + sell.SB_TEXT, 4)), (3, b"I'll"))
+        self.log.guest.write(0x9100 + sell.SB_DONE, struct.pack("<H", 4))  # (read only again after it)
+        self.assertEqual(self.word(0x9100 + sell.SB_DONE), 3)
+
+    def test_save_off(self):
+        """The header word the box is found from: DSCLOG2's save_off (+1914), DSCLOG's at +1888."""
+        src = open(ASM).read()
+        self.assertRegex(src, r"\+%d\b[^\n]*SAVE_TEXT|save_off[^\n]*\+%d" % (ravlog.DSCLOG2_SAVE_OFF, ravlog.DSCLOG2_SAVE_OFF))
 
 
 @unittest.skipIf(Uc is None or not shutil.which("nasm"), "needs unicorn and nasm")
@@ -179,11 +184,15 @@ class HelperTests(unittest.TestCase):
         for name, field in (("loot_seq", loot.TSR_LOOT_SEQ), ("loot_thing", loot.TSR_LOOT_THING),
                             ("loot_mode", loot.TSR_LOOT_MODE), ("sell_seq", sell.TSR_SELL_SEQ),
                             ("sell_member", sell.TSR_SELL_MEMBER), ("sell_merchant", sell.TSR_SELL_MERCHANT),
-                            ("shop_at", sell.TSR_SHOP_AT), ("sell_done", ravlog.DSCLOG2_SELL_DONE)):
+                            ("shop_at", sell.TSR_SHOP_AT)):
             self.assertEqual(self.sym[name] - hdr, field, name)
         self.assertEqual(struct.unpack_from("<H", self.image, hdr + loot.TSR_LOOT_THING)[0], 0xFFFF)
-        for name in ("loot_key", "sell_key", "shop_loop", "map_key", "mk_read", "overhead", "sell_wait"):
+        for name in ("loot_key", "sell_key", "shop_loop", "map_key", "mk_read", "overhead", "sell_asked"):
             self.assertLess(self.sym[name], self.sym["resident_end"], name)
+        # (SELL_BOX right after SAVE_TEXT in the tail: sell.box_at finds it there)
+        self.assertEqual(self.sym["sell_box"] - self.sym["save_text"], sell.SAVE_TEXT_BYTES)
+        self.assertEqual([self.sym[n] - self.sym["sell_box"] for n in ("sb_offer", "sb_kind", "sb_take", "sb_done", "sb_text")],
+                         [sell.SB_OFFER, sell.SB_KIND, sell.SB_TAKE, sell.SB_DONE, sell.SB_TEXT])
 
     def test_loot_key(self):
         self.assertEqual(self.key(0x1474), 0x1474)  # (no window: the game's T)
@@ -211,18 +220,23 @@ class HelperTests(unittest.TestCase):
         self.word("stats_stamp", 100)  # (no Loader: the game's S, the shop kept)
         self.assertEqual((self.key(0x1F73), self.word("sell_seq")), (0x1F73, 0))
         self.word("stats_stamp", 500)
-        self.assertEqual((self.key(0x1F73, read=0), self.word("sell_seq")), (0x011B, 0))
+        self.assertEqual((self.key(0x1F73, read=0), self.word("sell_seq")), (0x1F73, 0))  # (a peek: not counted)
         self.assertEqual((self.key(0x1F53), self.word("sell_seq"), self.word("sell_member"), self.word("sell_merchant"),
-                          self.word("shop_at")), (0x011B, 1, 2, 33, 0))
-        self.assertEqual(self.key(0x1F73), 0x1F73)  # (shut: the next S is the game's)
-        self.game(0x143D, 0, 1)
-        self.word("sell_done", 1)  # (the Loader has sold: no hold)
+                          self.word("shop_at")), (0x1F53, 1, 2, 33, 0))  # (the key the shop's: it stays open)
+        self.assertEqual((self.key(0x1F73), self.word("sell_seq")), (0x1F73, 1))  # (till the loop's next pass: once)
+        self.word("sell_asked", 1)  # (its offer shown: SELL_ASK, the game's own code, not run here)
+        self.go("shop_loop", frame=struct.pack("<HH", self.TSR, 0x0202))
+        flags = struct.unpack("<H", self.mu.mem_read(self.SS * 16 + 0x7F4, 2))[0]
+        self.assertEqual((flags & 0x40, self.word("shop_at")), (0x40, 500))
+        self.assertEqual((self.key(0x1F73), self.word("sell_seq")), (0x1F73, 2))  # (counted again)
+        self.game(0x143D, 0, 1)  # (Escape: the shop shut)
+        self.word("shop_at", 0)
         self.go("shop_loop", frame=struct.pack("<HH", self.TSR, 0x0242))
         flags = struct.unpack("<H", self.mu.mem_read(self.SS * 16 + 0x7F4, 2))[0]
         self.assertEqual((flags & 0x40, self.word("shop_at")), (0, 0))  # (ZF clear: the loop ends; no stamp)
         self.mu.mem_write(0x46C, struct.pack("<H", 503))
         self.word("shop_at", 500)
-        self.assertEqual(self.key(0x1F73), 0x1F73)  # (the loop not run for 3 ticks: no shop)
+        self.assertEqual((self.key(0x1F73), self.word("sell_seq")), (0x1F73, 2))  # (not run for 3 ticks: no shop)
 
     def hold(self, on_hlt):
         """SHOP_LOOP run with the shop shut (143Dh 0), each HLT in the routine handed to ON_HLT(n) and
@@ -244,32 +258,12 @@ class HelperTests(unittest.TestCase):
     def tick(self, n):
         self.mu.mem_write(0x46C, struct.pack("<H", struct.unpack("<H", self.mu.mem_read(0x46C, 2))[0] + n))
 
-    def test_shop_shut_by_s_waits_for_the_loaders_sale(self):
-        """The shop shut by S: its loop's way out (back to the merchant's script, which reads the money for
-        "Thank you, your business is appreciated.") held till the Loader's SELL_DONE is SELL_SEQ."""
-        self.game(0x143D, 1, 1)
-        self.go("shop_loop", frame=struct.pack("<HH", self.TSR, 0x0202))
-        self.assertEqual(self.key(0x1F73), 0x011B)
-        self.assertEqual((self.word("sell_seq"), self.word("sell_done")), (1, 0))
-
-        def loader(n):
-            self.tick(1)
-            if n == 3:
-                self.word("sell_done", 1)  # (the Loader's pass: sold)
-        self.assertEqual(self.hold(loader), (3, 0))  # (held three ticks; ZF clear: the loop ends)
-        self.assertEqual(self.mu.mem_read(self.TSR * 16 + self.sym["sell_wait"], 1), b"\0")
-
-    def test_the_hold_ends_without_the_loader(self):
+    def test_the_way_out_is_never_held(self):
+        """The shop shut (Escape, after S or not): its loop's way out never held (S shut it, held till the
+        Loader had sold, before 2026-12-06)."""
         self.game(0x143D, 1, 1)
         self.go("shop_loop", frame=struct.pack("<HH", self.TSR, 0x0202))
         self.key(0x1F73)
-        self.assertEqual(self.hold(lambda n: self.tick(10)), (6, 0))  # (SELL_HOLD, 55 ticks: no more)
-        self.assertEqual(self.hold(lambda n: self.tick(10)), (0, 0))  # (once: the next way out not held)
-
-    def test_escape_is_not_held(self):
-        """The shop shut by the game's own keys (Escape after a sale by hand, or none): never held."""
-        self.game(0x143D, 1, 1)
-        self.go("shop_loop", frame=struct.pack("<HH", self.TSR, 0x0202))
         self.assertEqual(self.key(0x011B), 0x011B)
         self.assertEqual(self.hold(lambda n: self.tick(10)), (0, 0))
 

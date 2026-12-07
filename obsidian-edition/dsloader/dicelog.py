@@ -681,7 +681,7 @@ class DiceLog:
         self._cfigure: Optional[creationfigure.CreationFigure] = None  # (the creation screen's figure)
         self.picked: set = set()  # the pockets tried already (each person gets one try), and locks failed (locks.py)
         self._sell_seen: Optional[Tuple[int, int]] = None  # (DSCLOG's header, SELL_SEQ as last acted on)
-        self._sell_noticed: Optional[Tuple[int, int]] = None  # (SELL_SEQ new, the BIOS tick it was seen at)
+        self._sell_offered: Optional[Tuple[int, int]] = None  # (SELL_SEQ offered for, its member: SELL_BOX)
         self._loot_seen: Optional[Tuple[int, int]] = None  # (DSCLOG's header, LOOT_SEQ as last acted on)
         self.quicksave = quicksave.QuickSave()  # the quick save and quick load keys, the autosave (quicksave.py)
         self._quick_dir: Optional[str] = None  # the game's folder, for it (found once)
@@ -1073,34 +1073,50 @@ class DiceLog:
             self.guest.write(self.tsr_hdr + TSR_SOUND_REQ, struct.pack("<H", sounds.PICK_SOUND))
         return lines
 
+    def _sell_box(self) -> int:
+        """SELL_BOX's address (sell.box_at; the sequel's helper has its own)."""
+        return sell.box_at(self.game, self.tsr_hdr)
+
     def _sell_pass(self) -> List[str]:
-        """S on a shop's screen (DSCLOG's SELL_KEY): once the shop is shut, the member's plain gear
-        sold (sell.py), with the purse's sound."""
+        """S on a shop's screen (DSCLOG's SELL_KEY): the shop's offer for the member's plain gear put in
+        SELL_BOX for DSCLOG's SELL_ASK to show (sell.offer), and, once TAKE IT is clicked (SB_TAKE), the
+        gear sold (sell.py) with the purse's sound and SB_DONE given, the shop still open."""
         if self.tsr_hdr is None:
             return []
         seq, member = struct.unpack("<HH", self.guest.read(self.tsr_hdr + sell.TSR_SELL_SEQ, 4))
         if self._sell_seen is None or self._sell_seen[0] != self.tsr_hdr:
+            self._sell_seen = (self.tsr_hdr, seq)  # (an S of before the Loader came: not answered)
+            self._sell_offered = None
+            return []
+        box = self._sell_box()
+        if seq != self._sell_seen[1]:
+            try:
+                kind, text = sell.offer(self.game, member)
+            except itemgate.ItemsBusy:
+                return []
+            except Exception:
+                self._sell_seen = (self.tsr_hdr, seq)  # (once: not tried again each pass)
+                raise
+            sell.write_offer(self.game, box, seq, kind, text)
             self._sell_seen = (self.tsr_hdr, seq)
+            self._sell_offered = (seq, member) if kind == sell.OFFER else None
+            if kind == sell.OFFER or not 0 <= member < game.PARTY_SIZE:
+                return []
+            return [f"{self.game.creature_name(member)} has no plain gear in the backpack to sell."]
+        if self._sell_offered is None or self._sell_offered[0] != seq:
             return []
-        if seq == self._sell_seen[1]:
-            self._sell_noticed = None
-            return []
-        # (SELL_KEY clears the shop's stamp as it counts S, before the shop has shut: wait until the
-        # shop's loop, which stamps it each pass, has had SHOP_FRESH ticks to show it still runs;
-        # audit 2026-11-11)
-        now = sell.bios_tick(self.game)
-        if self._sell_noticed is None or self._sell_noticed[0] != seq:
-            self._sell_noticed = (seq, now)
-        if (now - self._sell_noticed[1]) & 0xFFFF <= sell.SHOP_FRESH or sell.shop_up(self.game, self.tsr_hdr):
+        take, done = struct.unpack("<HH", self.guest.read(box + sell.SB_TAKE, 4))
+        if take != seq or done == seq:
             return []
         try:
-            lines, paid = sell.sell(self.game, member)
+            lines, paid = sell.sell(self.game, self._sell_offered[1])
         except itemgate.ItemsBusy:
-            return []
+            return []  # (DSCLOG waits a while for SB_DONE)
         except Exception:
-            self._sell_seen = (self.tsr_hdr, seq)  # (once: not sold again each pass)
+            self._sell_offered = None  # (once: not sold again each pass)
             raise
-        self._sell_seen = (self.tsr_hdr, seq)
+        self._sell_offered = None
+        self.guest.write(box + sell.SB_DONE, struct.pack("<H", seq))
         if paid:
             self.guest.write(self.tsr_hdr + TSR_SOUND_REQ, struct.pack("<H", sounds.PICK_SOUND))
         return lines
@@ -3375,14 +3391,13 @@ class DiceLog:
             self._float(e.arg(6), name, labels.SPELL_INK, now)
             self._tally.cast(self._name(e.arg(6)), name)  # (its damage the caster's: Magic Missile's)
             sun = self._fire_sun(e.arg(6), e.raw)
-            if sun:
-                return [sun]
+            out = [sun] if sun else []  # (the sun's line first, then whatever the spell itself says)
             if e.raw == game.RESTORE_YOUTH_SPELL:  # (its years: aging.restore)
                 caster, target = self.game.combatant_creature(e.arg(6)), self.game.combatant_creature(e.arg(8))
                 if caster is not None and target is not None:
                     level = self.game.effect_caster_level(caster, e.raw) or 1
-                    return aging.restore(self.game, target, level)
-            return []
+                    out += aging.restore(self.game, target, level)
+            return out
         code = e.code
         if code.startswith(ATTACK_SITE):
             self._spell_until = 0.0
@@ -5053,7 +5068,7 @@ class DiceLog:
     def _fire_sun(self, caster: Optional[int], spell: Optional[int]) -> Optional[str]:
         """A fire priest's spell cast by day under the open sky (DSCLOG's FIRE_SUN): its line."""
         if caster is None or spell is None or not 0 <= caster < game.PARTY_SIZE \
-                or not kits.WIZARD_LAST < spell <= kits.SPELL_LAST:
+                or not kits.priest_spell(spell):
             return None
         sunlit = not self.day_night & daynight.DN_NIGHT \
             and bool(self.day_night & (daynight.DN_SUN_MAP | 1 << caster))

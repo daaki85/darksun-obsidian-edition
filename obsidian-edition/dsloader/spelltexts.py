@@ -79,8 +79,10 @@ MANUAL_TEXTS: Dict[int, str] = {
         "level of caster.",
     49: "MINOR SPELL TURNING:  For 3 rounds per level of caster, 1st, 2nd and 3rd level spells "
         "directed at the caster reflect back and affect the casting opponent.",
-    105: "BESTOW CURSE:  Bestows a -4 penalty to attacks & saves on one creature unless it saves. "
-         "Can be reversed with dispel magic or remove curse.",
+    # (the game's curse: -1 to hit, and its record's time is 0 rounds: it was gone by the target's next
+    # turn, and Remove Curse left a lasting one in place while Dispel Magic ended it, seen in DOSBox 2026-12-06)
+    105: "BESTOW CURSE:  A -1 penalty to attacks on one creature unless it saves. It wears off by "
+         "the creature's next turn. Dispel magic ends it, remove curse does not.",
     109: "BLOOD FLOW:  Heals 2 to 12 pts of damage. If used to injure, the target is stunned for "
          "up to 4 rounds unless it saves.",
     57: "CHAOS:  Affects 1 to 4 creatures plus 1 per caster level: only warriors and the very "
