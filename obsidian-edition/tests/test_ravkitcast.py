@@ -36,7 +36,7 @@ SEED = 0x384A
 SITES = {"kit_cast_level": (205, 0x629FE), "kit_cure": (206, 0x66545), "avenger_cause_area": (207, 0x7E7A6),
          "avenger_cause_one": (208, 0x7F727)}
 CURE_BACK = 0x65811 - (0x66545 + 3)
-SPELLS = (0, 8, 27, 0x72, 0x73, ravager.RAV_CURE_LIGHT, ravager.RAV_CAUSE_SERIOUS, 0xD2, 0xEA, 0xEB, 0x10A, 320, 325, 326)
+SPELLS = (0, 8, 27, 0x72, 0x73, ravager.RAV_CURE_LIGHT, ravager.RAV_CAUSE_SERIOUS, 0xD2, 0xEA, 0xEB, 0x10A, 320, 325, 326, 327, 328)
 
 
 def game_die(seed: int, sides: int):
@@ -110,7 +110,8 @@ class KitCastTests(unittest.TestCase):
         party member whose classes cast the spell; the own party's thri-kreen psionicist a Wasteland Seer."""
         if level <= 0 or combatant > 3:
             return level
-        if outdoors and 0x73 <= spell < 0xEB and not daynight.FIRE_PRIESTS.isdisjoint(sheet[0x1B:0x1E]):
+        priest = 0x73 <= spell < 0xEB or spell in ravager.RAV_NEW_PRIEST_SPELLS  # (Whirlwind and Restore Youth too)
+        if outdoors and priest and not daynight.FIRE_PRIESTS.isdisjoint(sheet[0x1B:0x1E]):
             level += 1  # (a fire cleric in the sun: FIRE_SUN, first)
         kids = kitpages.kit_ids(sheet)
         if kits.own_features(sheet) == kits.OWN_FEATURES[kits.THRI_KREEN]:
@@ -171,10 +172,11 @@ class KitCastTests(unittest.TestCase):
                     self.mu.mem_write(hdr, bytes((bits,)))
                     sunlit = not bits & daynight.DN_NIGHT and bool(bits & (2 | daynight.DN_SUN_MAP))
                     fire = daynight.fire_sun(bytes(game.SHEET_CLASSES) + bytes(classes) + bytes(3), sunlit)
-                    for spell in (27, 0x73, 0xD2):
+                    for spell in (27, 0x73, 0xD2, 320, 326, 327, 328):
                         with self.subTest(classes=classes, bits=bits, spell=spell):
                             got = self.cast_level(1, spell, 5)
-                            self.assertEqual(got["edi"], 5 + (fire and spell >= 0x73))
+                            priest = 0x73 <= spell < 0xEB or spell in ravager.RAV_NEW_PRIEST_SPELLS
+                            self.assertEqual(got["edi"], 5 + (fire and priest))
                             self.assertEqual((got["eax"], got["ebx"], got["es"]), (0x1111, 0x2222, 0x1234))
                             self.assertEqual(self.cast_level(4, spell, 5)["edi"], 5)  # (not a party member)
         finally:

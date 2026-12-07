@@ -8007,15 +8007,20 @@ arc_level:
         pop bx
 .ret:   ret
 
-; SKY_LEVEL: AX (the level priest spell [BP+8] is cast at by combatant [BP+6]) with a Spirit
-; Caller's or Wasteland Seer's: 2 more under the open sky, 1 less under a roof (no less than 1).
-; DS the game's; others kept.
+; SKY_LEVEL: AX (the level priest spell [BP+8] is cast at by combatant [BP+6]: the game's, or the new
+; 6th-level priest spells, NS_FIRST + PRIEST6 on) with a Spirit Caller's or Wasteland Seer's: 2 more under
+; the open sky, 1 less under a roof (no less than 1). DS the game's; others kept.
 SKY_MORE equ 2
 sky_level:
         cmp word [bp + 8], WIZARD_LAST
         jbe .ret
         cmp word [bp + 8], KIT_SPELL_LAST
-        ja .ret                 ; (not a priest spell)
+        jbe .priest
+        cmp word [bp + 8], NS_FIRST + PRIEST6
+        jb .ret                 ; (a psionic power, a monster's, a new wizard spell)
+        cmp word [bp + 8], NS_FIRST + NS_COUNT
+        jae .ret                ; (not a priest spell)
+.priest:
         push bx
         push cx
         push es
@@ -22681,7 +22686,7 @@ sell_count:
 ; the pointer's (0A0h:1C94h, which does nothing for 270Fh). Shops as in AD&D (always on), the
 ; Loader there (its LOADER_BEAT under LOADER_FRESH old, as for GEAR_HOLD: without it
 ; nothing would take the item from the pointer, and it was lost till 2026-11-18) and a magical item
-; (a plus, +14h, or a power, +0Fh: rings, wands, scrolls...), 270Fh is pushed in its place and the
+; (a plus, +14h, or a power, +0Fh: rings, wands, scrolls...; or the Eternal Light Coin, by its name), 270Fh is pushed in its place and the
 ; thing, the merchant (DS:179Ch) and the list's first item queued (SOLD_Q, SOLD_ITEMS, SOLD_SEQ)
 ; for the Loader, which puts the item in the merchant's pack, where the shop lists it; any other
 ; item is pushed and freed as the game does. The push: the registers kept and the interrupt's
@@ -22692,6 +22697,7 @@ SOLD_THING   equ 0x179E         ; DS: the thing holding the item sold ...
 SHOP_MERCHANT equ 0x179C        ; ... and the shop's merchant
 ITEM_PLUS_AT equ 0x14
 ITEM_POWER_AT equ 0x0F
+LIGHT_COIN_NAME equ 0x17E      ; (worldgear.LIGHT_COIN_NAME: its name entry, kept though it has no plus)
 sell_keep:
         push ax
         push bx
@@ -22716,6 +22722,8 @@ sell_keep:
         pop ax
         cmp byte [es:bx + ITEM_PLUS_AT], 0
         jg .beat
+        cmp word [es:bx + 0x12], LIGHT_COIN_NAME  ; (the Eternal Light Coin: Daaki's, 2026-12-06)
+        je .beat
         cmp byte [es:bx + ITEM_POWER_AT], 0
         je .push
 .beat:  push ax
@@ -30088,9 +30096,6 @@ reach_caller_t:
         cmp word [es:di + 4], 0xF646
 .ret:   ret
 note_shot_far:                    ; (NOTE_SHOT, through TAIL_GO)
-        call note_shot_t
-        retf
-note_shot_t:
         push ax
         push bx
         push es
@@ -30119,11 +30124,8 @@ note_shot_t:
 .out:   pop es
         pop bx
         pop ax
-        ret
-drop_effect_far:                  ; (DROP_EFFECT, through TAIL_GO)
-        call drop_effect_t
         retf
-drop_effect_t:
+drop_effect_far:                  ; (DROP_EFFECT, through TAIL_GO)
         push bx
         push cx
         push si
@@ -30164,11 +30166,8 @@ drop_effect_t:
         pop si
         pop cx
         pop bx
-        ret
-cha_price_far:                    ; (CHA_PRICE, through TAIL_GO)
-        call cha_price_t
         retf
-cha_price_t:
+cha_price_far:                    ; (CHA_PRICE, through TAIL_GO)
         cmp cx, 9999
         je .out
         jcxz .out
@@ -30204,7 +30203,7 @@ cha_price_t:
         pop dx
         pop bx
         pop ax
-.out:   ret
+.out:   retf
 gear_hold_far:                    ; (GEAR_HOLD, through TAIL_GO)
         call gear_hold_t
         retf
@@ -30235,9 +30234,6 @@ gear_hold_t:
         pop ax
 .ret:   ret
 game_die_far:                     ; (GAME_DIE, through TAIL_GO)
-        call game_die_t
-        retf
-game_die_t:
         push ebx
         push ecx
         push edx
@@ -30259,7 +30255,7 @@ game_die_t:
         pop edx
         pop ecx
         pop ebx
-        ret
+        retf
 rs_same_far:                      ; (RS_SAME, through TAIL_GO)
         call rs_same_t
         retf

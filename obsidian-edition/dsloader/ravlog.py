@@ -278,6 +278,7 @@ RAV_SPELL_LAST = 0xEA
 # harm_bonus) and kits.arc_level's and sky_level's wizard and priest spells (the new spells 320-325)
 RAV_KIT_SPELLS = (
     ("WIZARD_LAST", ravager.RAV_WIZARD_LAST), ("NEW_WIZARD_SPELLS", ravager.RAV_NEW_WIZARD_SPELLS),
+    ("NEW_PRIEST_SPELLS", ravager.RAV_NEW_PRIEST_SPELLS),
     ("CURE_LIGHT", ravager.RAV_CURE_LIGHT), ("CURE_SERIOUS", ravager.RAV_CURE_SERIOUS),
     ("CURE_CRITICAL", ravager.RAV_CURE_CRITICAL), ("BLOOD_FLOW", ravager.RAV_BLOOD_FLOW),
     ("CURE_DICE", ravager.RAV_CURE_DICE), ("AVENGER_NO_HEAL", ravager.RAV_AVENGER_NO_HEAL),

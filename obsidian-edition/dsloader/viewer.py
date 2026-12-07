@@ -1100,8 +1100,9 @@ class Viewer:
             return
         path = self._write_freeze_report()
         if path:
-            messagebox.showinfo("Freeze report", f"Saved in\n{path}\n\nSend it along with what you were doing "
-                                "when the game stopped.", parent=self.root)
+            messagebox.showinfo("Freeze report", f"Saved in\n{path}\n\nIt holds the report, the game's memory, "
+                                "your newest saves, your settings and the logs. Send it along with what you were "
+                                "doing when the game stopped.", parent=self.root)
 
     def _write_freeze_report(self, why: str = "") -> Optional[str]:
         """The freeze report written (WHY: what the Loader saw, when it writes one by itself); its
