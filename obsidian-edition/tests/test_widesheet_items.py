@@ -135,6 +135,8 @@ class ItemRows(unittest.TestCase):
         self.assertEqual(widesheet._worn_key(bytes(20), "Randar"), "ingredient")
         self.assertEqual(widesheet._worn_key(hand, "Stick"), "")
         self.assertEqual(widesheet._worn_key(hand, "Cosmic scepter"), "cosmic scepter")
+        # Promere's set is chain armour by the game's types (chest 31, arms 2) and its legs' own name (Daaki, 2026-12-07)
+        self.assertIn(("Promere", "chain"), widesheet.ARMOUR_WORDS)
         self.assertEqual(widesheet._worn_key(hand, "Gloves"), "gloves")
         self.assertEqual(widesheet._worn_key(hand, "Gem"), "gem")
         self.assertEqual(widesheet._worn_key(bytes(20), "Psionic powerstone"), "psionic")
