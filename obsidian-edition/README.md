@@ -533,119 +533,114 @@ more. The Dialogue tab does the same.
 
 ## The Options tab at a glance
 
-Every switch on the Loader's **Options** tab, in the tab's order and under its
-sections, with the words the Loader gives it. They count in games started from
-the Loader or its `.bat` files. **Restore defaults**, at the bottom of the tab,
-sets every switch back to the default below; it leaves the Wake of the Ravager folder, the DOSBox-X
-program, the soundfont file, the MT-32 ROMs, the GUS patches and the settings [elsewhere in the Loader](#elsewhere-in-the-loader) as they are. Where a row lists
-choices (separated by /), one of them is picked.
+Every switch on the Loader's **Options** tab, in the tab's order, in the Loader's words, with its
+default, when it takes effect and where [FEATURES.md](FEATURES.md) describes it. The switches count in
+games started from the Loader or its `.bat` files. **Restore defaults**, at the bottom of the tab, sets
+every switch back to its default and leaves the folders, programs and files chosen there and the
+settings [elsewhere in the Loader](#elsewhere-in-the-loader) as they are. Where a row lists choices
+(separated by /), one of them is picked.
 
-**Takes effect** says when a change counts:
+**Takes effect**:
 
 - **at once**: in the game running, as soon as the box is ticked or unticked;
-- **next start**: the next time the game is started (the Loader writes it into
-  the game's copy as it starts it; the label says "from the next start");
-- **new characters**: characters made from then on, while those already made
-  keep what they have;
-- **first visit**: from the next start, in an area the party hasn't visited
-  yet. A saved game keeps what it already has (people met, items given); a new
-  game has it all.
+- **next start**: the next time the game is started (the label says "from the next start");
+- **new characters**: characters made from then on; those already made keep what they have;
+- **first visit**: from the next start, in an area the party hasn't visited yet (a saved game keeps
+  what it already has, people met and items given; a new game has it all).
 
-Most of the mod has no switch and is always on: the rule changes but three, weapon specialization,
-STORE and RECALL, the combat log in the game, improved thieving, the graphics, the controls and the
-keys, what the game's screens show, and the bug fixes ([always on](FEATURES.md#always-on) lists them).
-A settings file from an older Loader with one of these unticked has it on all the same.
+Most of the mod has no switch and is always on ([always on](FEATURES.md#always-on) lists it). A
+settings file from an older Loader with one of those unticked has it on all the same.
 
 **In the game**
 
-| Loader label | Default | Takes effect | Details |
+| Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| The combat log in the game (L on the map shows and hides it): ... at the least: what came of each attack and spell / ... in short: each roll, what it needed and the damage / ... in detail, as in the log | in short | at once | [The combat log in the game](FEATURES.md#the-combat-log-in-the-game) |
-| What hurts a monster (the Look box): Look at one in a fight for its hit points, AC, THAC0 and defences; closing the box shows the rest in a window | on | at once | [What hurts a monster](FEATURES.md#what-hurts-a-monster-the-look-box) |
-| Names over figures: a spell's name over its caster, "Miss" over whoever an attack missed, a used charge ("Armor: 7 left") over its owner, and the arrows left over a party archer after each shot | on | at once | [Names over figures](FEATURES.md#names-over-figures) |
-| A red ring on the ground in a fight: ... none / ... under the enemy chosen with Tab | under the enemy | at once | [Choosing an enemy](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) |
-| The chance to hit: with an enemy chosen with Tab, what the d20 must show to hit it and the chance, in the dice log and the combat log's header | on | at once | [The chance to hit before the swing](FEATURES.md#the-chance-to-hit-before-the-swing) |
-| The chance to hit under the pointer: in a fight, with the pointer over an enemy, what the d20 must show and the chance float over it | on | at once | [The chance to hit before the swing](FEATURES.md#the-chance-to-hit-before-the-swing) |
-| Squares in reach: in a fight, a small cross on each square the party member whose turn it is can still walk to (hidden until R shows them in a fight) | on | at once | [Squares in reach](FEATURES.md#squares-in-reach) |
+| The combat log in the game (L on the map shows and hides it): ... at the least: what came of each attack and spell / ... in short: each roll, what it needed and the damage / ... in detail, as in the log | in short | at once | [Combat log](FEATURES.md#the-combat-log-in-the-game) |
+| What hurts a monster (the Look box): Look at one in a fight for its hit points, AC, THAC0 and defences; closing the box shows the rest in a window | on | at once | [Look box](FEATURES.md#what-hurts-a-monster-the-look-box) |
+| Names over figures: a spell's name over its caster, "Miss" over whoever an attack missed, a used charge ("Armor: 7 left") over its owner, and the arrows left over a party archer after each shot | on | at once | [Names](FEATURES.md#names-over-figures) |
+| A red ring on the ground in a fight: ... none / ... under the enemy chosen with Tab | under the enemy | at once | [Rings](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) |
+| The chance to hit: with an enemy chosen with Tab, what the d20 must show to hit it and the chance, in the dice log and the combat log's header | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-swing) |
+| The chance to hit under the pointer: in a fight, with the pointer over an enemy, what the d20 must show and the chance float over it | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-swing) |
+| Squares in reach: in a fight, a small cross on each square the party member whose turn it is can still walk to (hidden until R shows them in a fight) | on | at once | [Squares](FEATURES.md#squares-in-reach) |
 | Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map | on | at once | [Day and night](FEATURES.md#day-and-night) |
-| F10 takes a whole move back: after the last step too, the party member can walk again (the game's F10 puts it back but lets it walk no more) | on | at once | [F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back) |
-| Showing what can be used: hold Alt on the map, out of a fight | on | at once | [Showing what can be used](FEATURES.md#showing-what-can-be-used-alt) |
+| F10 takes a whole move back: after the last step too, the party member can walk again (the game's F10 puts it back but lets it walk no more) | on | at once | [F10](FEATURES.md#f10-takes-a-whole-move-back) |
+| Showing what can be used: hold Alt on the map, out of a fight | on | at once | [Alt](FEATURES.md#showing-what-can-be-used-alt) |
 
 **Rule changes**
 
-| Loader label | Default | Takes effect | Details |
+| Loader label | Default | Takes effect | More |
 |---|---|---|---|
 | Hit dice: the better of two, each die rolled twice at creation and at every level (every character) | on | at once | [Hit dice](FEATURES.md#hit-dice-the-better-of-two) |
-| Half-giants' two-handed weapons: a half-giant wields one in one hand, a shield or a light weapon in the other | on | at once | [Half-giants' two-handed weapons](FEATURES.md#half-giants-two-handed-weapons) |
-| Helms give AC 1 (the game's helms give none) | on | at once | [Helms give AC 1](FEATURES.md#helms-give-ac-1) |
+| Half-giants' two-handed weapons: a half-giant wields one in one hand, a shield or a light weapon in the other | on | at once | [Half-giants](FEATURES.md#half-giants-two-handed-weapons) |
+| Helms give AC 1 (the game's helms give none) | on | at once | [Helms](FEATURES.md#helms-give-ac-1) |
 
 **More character customization**
 
-| Loader label | Default | Takes effect | Details |
+| Loader label | Default | Takes effect | More |
 |---|---|---|---|
 | Kits: three for each class and some for multiclass characters, one a character, each giving something and costing something (chosen on the creation panel's KIT page, or after DUAL by a human with none) | on | new characters, and a human's DUAL | [Kits](FEATURES.md#kits); [every kit](KITS.md) |
-| Fuller starting gear: new characters (and the game's own party) also get a weapon they can use, a sling, and leather armour where they may wear it | on | new characters (the game's own party: in a new game) | [Fuller starting gear](FEATURES.md#fuller-starting-gear) |
+| Fuller starting gear: new characters (and the game's own party) also get a weapon they can use, a sling, and leather armour where they may wear it | on | new characters (the game's own party: in a new game) | [Starting gear](FEATURES.md#fuller-starting-gear) |
 
 **New content** (the tab's note: "People, a quest, an arena bout and items:
 from the next start, in places not yet visited. What a saved game already has
 (people met, items given) stays in it. The new spells and defilers' scrolls: at
 once.")
 
-| Loader label | Default | Takes effect | Details |
+| Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); in Wake of the Ravager also nine 8th and 9th-level wizard spells | on | at once | [New wizard spells](FEATURES.md#new-wizard-spells); [6th-level priest spells](FEATURES.md#6th-level-priest-spells); [nine 8th and 9th-level wizard spells](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) |
+| New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); in Wake of the Ravager also nine 8th and 9th-level wizard spells | on | at once | [Wizard](FEATURES.md#new-wizard-spells), [priest](FEATURES.md#6th-level-priest-spells), [Ravager](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) spells |
 | Kalzith, a defiler slave in the slave pens who sells arcane scrolls | on | first visit (the slave pens) | [Kalzith](FEATURES.md#kalzith) (spoilers) |
 | Semyon in the slave pens after he leaves the arena, and breaking out with Scar | on | first visit (the slave pens) | [Semyon](FEATURES.md#semyon) (spoilers) |
-| The cooked vulture: Dinos cooks it for the party (XP and a full rest) | on | next start | [The cooked vulture](FEATURES.md#the-cooked-vulture) (spoilers) |
-| Defilers' scrolls: a defiler in a fight carries a scroll of a random preserver spell one time in 20, dropped where it dies | on | at once | [Defilers' scrolls](FEATURES.md#defilers-scrolls) (spoilers) |
-| New items, magical and mundane: weapons, armour and other gear on the game's people, in its shops and chests, and the champions' arena bout after Scar's death | on | first visit (each item's area) | [New items](FEATURES.md#new-items) (spoilers); this guide's [New items](PLAYER-GUIDE.md#new-items) |
+| The cooked vulture: Dinos cooks it for the party (XP and a full rest) | on | next start | [Vulture](FEATURES.md#the-cooked-vulture) (spoilers) |
+| Defilers' scrolls: a defiler in a fight carries a scroll of a random preserver spell one time in 20, dropped where it dies | on | at once | [Scrolls](FEATURES.md#defilers-scrolls) (spoilers) |
+| New items, magical and mundane: weapons, armour and other gear on the game's people, in its shops and chests, and the champions' arena bout after Scar's death | on | first visit (each item's area) | [New items](FEATURES.md#new-items) (spoilers); [player guide](PLAYER-GUIDE.md#new-items) |
 
 **Engine (from the next start)**
 
-| Loader label | Default | Takes effect | Details |
+| Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| DOSBox-X (the default when there is one: it comes with the mod on Windows; elsewhere choose your own below) / GOG's DOSBox 0.74, which comes with the game | DOSBox-X when there is one, else GOG's DOSBox | next start | what runs the game: [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) |
-| Choose the DOSBox-X program... | (a button) | | where your own DOSBox-X is (2025.01.01 or later), before the one that comes with the mod on Windows; the tab then says its version: [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) |
+| DOSBox-X (the default when there is one: it comes with the mod on Windows; elsewhere choose your own below) / GOG's DOSBox 0.74, which comes with the game | DOSBox-X when there is one, else GOG's DOSBox | next start | [Engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) |
+| Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) |
 
 **Game speed (from the next start)**
 
-| Loader label | Default | Takes effect | Details |
+| Loader label | Default | Takes effect | More |
 |---|---|---|---|
 | GOG's own (walking can be choppy with shadows and dust) / Faster: for an older PC (fewer pictures a second with the whole party in view) / Fastest: the whole party walks at full speed, nearly every picture shown (the default) | Fastest | next start | [Game speed](FEATURES.md#game-speed) |
 | Steady pace: walking at full speed on the map whatever is drawn (a picture skipped rather than the party slowed) | on | next start | [Game speed](FEATURES.md#game-speed) |
 
 **Picture and music (from the next start)**
 
-| Loader label | Default | Takes effect | Details |
+| Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture and music](FEATURES.md#picture-and-music) |
-| Music device | Windows' default | next start | a MIDI device of Windows' to play the game's music, by name: [Picture and music](FEATURES.md#picture-and-music) |
-| Choose a soundfont file... | (a button) | | with DOSBox-X as the engine, the soundfont (a `.sf2` file of your own) its built-in synthesizer plays the music through; **No soundfont** forgets it: [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) |
+| Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture](FEATURES.md#picture-and-music) |
+| Music device | Windows' default | next start | [Music](FEATURES.md#picture-and-music) |
+| Choose a soundfont file... | (a button) |  | DOSBox-X only; **No soundfont** forgets it: [Engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) |
 
 **Dark Sun Recompiled (from the next start)**
 
-| Loader label | Default | Takes effect | Details |
+| Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Wide view: the map around the game's own view, in a 16:9 window (off: the game's own 4:3 picture throughout) | on | next start | Dark Sun Recompiled's wide view; off, the Game window list offers the 4:3 sizes: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
-| Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
-| Map zoom at the start | The last one used (the default) | next start | 2x to 5x; the mouse wheel still zooms while playing: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
-| Wake of the Ravager's map edge | Every frame (the default) | next start (of the sequel) | 20 or 15 times a second for a slower PC: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
-| MT-32 ROMs | none (the program's own `dsun.ini` decides) | next start | its buttons **Choose a folder...** and **No ROMs**: the folder of a Roland MT-32's ROMs of yours: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
-| GUS patches | none (the program's own `dsun.ini` decides: the FM music) | next start | its buttons **Choose a folder...**, **Choose a .cfg file...** and **No patches**: Gravis UltraSound patches (`.pat`) of yours, a folder or a TiMidity `.cfg`, for Shattered Lands' GUS music: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
-| Full log: every line in dsun.log, none left out, for a bug report (the log grows large) | off | next start | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Wide view: the map around the game's own view, in a 16:9 window (off: the game's own 4:3 picture throughout) | on | next start | [Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Map zoom at the start | the last one used | next start | 2x to 5x: [Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](FEATURES.md#dark-sun-recompiled) |
+| MT-32 ROMs | none (the program's own `dsun.ini` decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](FEATURES.md#dark-sun-recompiled) |
+| GUS patches | none (the program's own `dsun.ini` decides: the FM music) | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Full log: every line in dsun.log, none left out, for a bug report (the log grows large) | off | next start | [Recompiled](FEATURES.md#dark-sun-recompiled) |
 
 **Wake of the Ravager (optional)** and **Saves**
 
-| Loader label | Default | Takes effect | Details |
+| Loader label | Default | Takes effect | More |
 |---|---|---|---|
-| Choose its folder... | found by itself where it can be | next start | where Wake of the Ravager is installed, for the new priest spells' icons and pictures and for **Play Wake of the Ravager** ([starting the sequel](#other-ways-to-start)): [Requirements](#requirements) |
-| Shattered Lands' screens and icons in Wake of the Ravager (the USE screen, the inventory, the menus and the spell and psionic icons, from its next start) | on | next start (of the sequel) | the sequel's screens and icons drawn with Shattered Lands' own, from your Shattered Lands folder: [Shattered Lands' look in the sequel](RAVAGER.md#shattered-lands-look-in-the-sequel) |
-| Take the party to Wake of the Ravager... | (a button) | | puts a Shattered Lands save's party in the sequel's roster, every item with it: [Taking the party to Wake of the Ravager](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
-| Quick save and quick load: on the map, F5 saves at once on the QUICK page of the save window, and F9 opens the load window there (in Wake of the Ravager too, where F5 is otherwise the sound effects' key) | on | at once | [Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) |
-| Autosave: on coming into another area and after a fight, on the QUICK page of the save window | on | at once | [Quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave) |
-| Open the folder | (a button) | | opens the Named saves folder: [Saves under their names](FEATURES.md#saves-under-their-names) |
-| Wake of the Ravager's | (a button) | | opens the sequel's own folder of named saves, `Named saves (Wake of the Ravager)`: [Saves in the sequel](RAVAGER.md#saves-in-the-sequel) |
-| Put a save in a slot... | (a button) | | puts a named save back in one of the game's slots: [Saves under their names](FEATURES.md#saves-under-their-names) |
+| Choose its folder... | found by itself where it can be | next start | [Requirements](#requirements) |
+| Shattered Lands' screens and icons in Wake of the Ravager (the USE screen, the inventory, the menus and the spell and psionic icons, from its next start) | on | next start (of the sequel) | [Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
+| Take the party to Wake of the Ravager... | (a button) |  | [Taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
+| Quick save and quick load: on the map, F5 saves at once on the QUICK page of the save window, and F9 opens the load window there (in Wake of the Ravager too, where F5 is otherwise the sound effects' key) | on | at once | [Quick save](FEATURES.md#quick-save-quick-load-and-autosave) |
+| Autosave: on coming into another area and after a fight, on the QUICK page of the save window | on | at once | [Autosave](FEATURES.md#quick-save-quick-load-and-autosave) |
+| Open the folder | (a button) |  | the Named saves folder: [Named saves](FEATURES.md#saves-under-their-names) |
+| Wake of the Ravager's | (a button) |  | the sequel's: [Saves in the sequel](RAVAGER.md#saves-in-the-sequel) |
+| Put a save in a slot... | (a button) |  | [Named saves](FEATURES.md#saves-under-their-names) |
 
 ### Elsewhere in the Loader
 

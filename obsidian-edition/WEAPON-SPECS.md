@@ -10,7 +10,7 @@ specs** (weapon types, whatever their material), as in AD&D, and a few kits pick
 the mod:* every warrior has 3/2 attacks a round in melee (2 from 7th level) with any weapon, and
 no other bonus; missile weapons shoot at the weapon's own rate for everyone.
 
-How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#weapon-specialization).
+How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#weapon-specialization).
 
 ## Contents
 

@@ -891,7 +891,7 @@ chatkchas never): helms, shields, cloaks, boots, belts, rings and amulets never
 are. The game checks on every such hit, whether or not the target's save
 against the attack succeeds, and at most one piece of armour is lost to a hit:
 the first that fails, in the character's list. With [the manual's
-monsters](HOW-THE-GAME-WORKS.md#the-monsters-as-the-manual-describes-them) the
+monsters](PLAYER-GUIDE.md#the-monsters-as-the-manual-describes-them) the
 Babau has its deadly poison instead of the corroding touch. A worn piece with
 no magical power is lost at once in the game (0%); one with a power never is
 (100%).

@@ -1,7 +1,10 @@
+
+
 # Features and rules
 
-*Part of Obsidian Edition's documentation, from the [README](README.md). The [player's
-guide](PLAYER-GUIDE.md) has the rules and tables; this page is the catalogue.*
+*Part of Obsidian Edition's documentation, from the [README](README.md). This page is the catalogue:
+each change in a few lines. The [player's guide](PLAYER-GUIDE.md) holds the rules in full, with their
+tables.*
 
 Everything the mod changes and adds in Shattered Lands, one short entry each, in the order of the Loader's
 **Options** tab and its sections, ending with **Saves**; then the sections that are always on
@@ -10,8 +13,8 @@ the game's bugs it mends. Each entry says what it does, names its switch with th
 it (or says **Always on**: most of the rule changes, the combat log, the thieving, the graphics and
 the controls have no switch), and links to the rules ("Rules:", in the player's guide and the
 reference pages) and to how it is made ("How it works:", the developer pages on GitHub). Each ends
-with a line saying whether [Wake of the Ravager](RAVAGER.md) has it too; what the mod does only in the
-sequel, and what it has yet to get, is on that page.
+by saying whether [Wake of the Ravager](RAVAGER.md) has it too (**Both games** or **Shattered Lands
+only**); what differs there, entry by entry, is in [one table](RAVAGER.md#every-feature-in-the-sequel).
 
 **Every switch is on by default**; each one's default, the choices of more than one, and when each
 takes effect are in the README's [Options tab at a glance](README.md#the-options-tab-at-a-glance).
@@ -84,9 +87,7 @@ the map hides it until it closes; expanded, it covers the game's damage numbers 
 ![The combat log expanded in round 3 of Pehtucl's ambush, in short: its small font under the All, Party, Damage and Saves filters: Seneca unable to hide with the Templar beside her, an Arena Guard's hit and miss on Jenna, her hit points after them, and her turn, when her try at hiding is seen (81 vs 52 or less)](docs/combat-log-expanded.png)
 
 Rules: [the dice log, line by line](DICE-LOG.md). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-combat-log-in-the-game).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-combat-log-in-the-game). **Both games.**
 
 ### What hurts a monster (the Look box)
 
@@ -105,9 +106,7 @@ The dice log gets the same lines (`Look: ...`).
 THAC0 and defences; closing the box shows the rest in a window*. Rules:
 [monsters](PLAYER-GUIDE.md#monsters), [monsters' defences](HOW-THE-GAME-WORKS.md#monsters-defences).
 How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#what-hurts-a-monster-the-look-box). **Both games.**
 
 ### Names over figures
 
@@ -117,8 +116,9 @@ weapon's spell on a hit too). A charge used floats over its owner in light blue 
 ("Armor: 7 left", "Reflected Image: 2 left", "Armor ends"), and after a party archer's shot the
 arrows left ("Arrows: 17 left", "Stones" for a sling, "Out of arrows"). Up to four show at once;
 long names are shortened ("Lesser Water Elem."), and near the top of the screen a name goes under
-the figure's feet. An archer whose quiver runs dry in the middle of its shots keeps its turn, to
-walk, fight hand to hand or end it.
+the figure's feet. The arrows left show only for a missile weapon that shoots ammunition (a bow, a
+crossbow, a sling's stones), not a thrown chatkcha. An archer whose quiver runs dry in the middle of
+its shots keeps its turn, to walk, fight hand to hand or end it.
 
 ![Three misses in Pehtucl's ambush: "Miss" over Jenna, Ester and Lex as the Arena Guards' arrows and the Templar's blow go wide](docs/floating-names.png)
 
@@ -127,9 +127,7 @@ walk, fight hand to hand or end it.
 **Switch:** *Names over figures: a spell's name over its caster, "Miss" over whoever an attack
 missed, a used charge ("Armor: 7 left") over its owner, and the arrows left over a party archer
 after each shot*. How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#names-over-figures).
-
-**In Wake of the Ravager:** yes. In both games the arrows left show only for a missile weapon that shoots ammunition (a bow or a crossbow; a sling too in Shattered Lands, where it takes stones): a thrown chatkcha was "Out of arrows" after every throw.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#names-over-figures). **Both games.**
 
 ### The chance to hit before the swing
 
@@ -152,9 +150,7 @@ player's guide](PLAYER-GUIDE.md#the-chance-shown-before-the-swing).
 the chance, in the dice log and the combat log's header*, and *The chance to hit under the pointer:
 in a fight, with the pointer over an enemy, what the d20 must show and the chance float over it*. Rules: [the chance shown before the
 swing](PLAYER-GUIDE.md#the-chance-shown-before-the-swing). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-chance-to-hit-before-the-swing).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-chance-to-hit-before-the-swing). **Both games.**
 
 ### Squares in reach
 
@@ -187,9 +183,7 @@ on the map. With the switch off there are no crosses and R does nothing.
 
 **Switch:** *Squares in reach: in a fight, a small cross on each square the party member whose turn
 it is can still walk to (hidden until R shows them in a fight)*. Rules: [moving in a fight](HOW-THE-GAME-WORKS.md#moving-in-a-fight). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#squares-in-reach).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#squares-in-reach). **Both games.**
 
 ### F10 takes a whole move back
 
@@ -209,10 +203,7 @@ such a member: it stays where it is. This one is always on, whatever the switch.
 **Switch:** *F10 takes a whole move back: after the last step too, the party member can walk again
 (the game's F10 puts it back but lets it walk no more)*. Rules: [moving in a
 fight](PLAYER-GUIDE.md#moving-in-a-fight). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#f10-takes-a-whole-move-back).
-
-**In Wake of the Ravager:** yes, once the sequel's own END MOVE menu is closed ([how](RAVAGER.md#the-mod-in-the-sequel)).
-
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#f10-takes-a-whole-move-back). **Both games.**
 
 ### Showing what can be used: Alt
 
@@ -238,10 +229,7 @@ screen), and if Alt reads as held for 30 seconds on end the marks go until it is
 left "held" by switching windows can't leave them up.
 
 **Switch:** *Showing what can be used: hold Alt on the map, out of a fight*. How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt).
-
-**In Wake of the Ravager:** yes.
-
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#showing-what-can-be-used-alt). **Both games.**
 
 ## Rule changes
 
@@ -287,493 +275,275 @@ bugs](GAME-BUGS.md) that the mod mends. All are always on now, with no switch.
 
 Two more of the game's bugs are mended for good too: Cilla's figure (the game gives the elf the
 half-elf woman's; see [Elves and half-elves](#elves-and-half-elves)), and a click on a spell's icon
-on the Effects screen ending it ([Spells on the Effects screen](#spells-on-the-effects-screen)).
-
-**In Wake of the Ravager:** yes, each as its entry below says (the spell save is the sequel's own rule already).
+on the Effects screen ending it ([Spells on the Effects screen](#spells-on-the-effects-screen)). **Both games.**
 
 ### Characters
 
 #### Class restrictions
 
-The game's own item lists still need only one of a character's classes; on top of them, each
-class's limits on armour, shields and weapons hold for every class, the strictest winning. A multiclass preserver casts no spells in armour (the USE screen says
-**NO SPELLS IN ARMOUR**), and a thief with another class has no thief skills or backstab in armour
-that isn't light; a new character starts without what its classes can't use.
+On top of the game's own item lists, each class's limits on armour, shields and weapons hold for
+every class a character has, the strictest winning: a multiclass preserver casts no spells in armour,
+a multiclass thief has no thief skills or backstab in armour heavier than light.
 
-**Always on** (no switch). Rules: [what each class may
-use](PLAYER-GUIDE.md#what-each-class-may-use), the kits' own limits in [Kits](KITS.md). How it
-works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#class-restrictions).
-
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [what each class may use](PLAYER-GUIDE.md#what-each-class-may-use),
+the kits' own limits in [Kits](KITS.md). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#class-restrictions). **Both games.**
 
 #### Multiclass hit points
 
-A character of several classes gets CON's bonus on every hit die it rolls (a warrior's if one of its
-classes is a warrior, else at most +2), into a total shared between its classes, as *Demihuman
-Deities* (TSR, 1998) sets out AD&D's rule; the game gave it once a level of the highest class. A
-human who dual-classes isn't affected (`Gerrard's 4th Fighter level: hit points d10 = 8, +3 CON 17,
-into the total shared by 2 classes`).
+A character of several classes gets CON's bonus on every hit die, into a total shared between its
+classes, as AD&D has it; the game gave it once a level.
 
-**Always on** (no switch). Rules: [hit points](PLAYER-GUIDE.md#hit-points). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#multiclass-hit-points).
-
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [hit points](PLAYER-GUIDE.md#hit-points). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#multiclass-hit-points). **Both games.**
 
 #### Hit dice: the better of two
 
-Every character's hit die is rolled twice and the better kept, at creation and at every level: not
-AD&D's, but it softens a bad roll (a d10 gives 7.15 on average instead of 5.5, a d4 3.1 instead of
-2.5). CON's least, a half-giant's double and a multiclass share come after, as before (`Cilla's 3rd
-Ranger level: hit points d10 = 2 and 7, the better 7`).
+Every character's hit die is rolled twice and the better kept, at creation and at every level.
 
 **Switch:** *Hit dice: the better of two, each die rolled twice at creation and at every level
-(every character)*. Rules: [hit points](PLAYER-GUIDE.md#hit-points). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#hit-dice-the-better-of-two).
-
-**In Wake of the Ravager:** yes, with the same switch.
+(every character)*. Rules: [hit points](PLAYER-GUIDE.md#hit-points). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#hit-dice-the-better-of-two). **Both games.**
 
 #### Scores and hit points as rolled
 
-On the creation screen the six scores add up to no more than the die gave (lower one to raise
-another; **SUM** under CHR shows both totals, `SUM:99/101`), and the hit points are as rolled, CON
-moving them by its bonus. The game let a click raise any score to its most and set the hit points
-anywhere the classes could roll.
+On the creation screen the six scores add up to no more than the die gave (**SUM** under CHR,
+`SUM:99/101`), and the hit points are as rolled. The game let a click raise any score to its most.
 
-**Always on** (no switch). Rules: [ability
-scores](PLAYER-GUIDE.md#ability-scores). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#scores-and-hit-points-as-rolled).
-
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [ability scores](PLAYER-GUIDE.md#ability-scores). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#scores-and-hit-points-as-rolled). **Both games.**
 
 #### AD&D's class tables
 
-AD&D's tables hold where the game's differ: the XP for each level (a gladiator, ranger and thief
-need a little more for 2nd), priests' THAC0 (20, 20, 20, 18..., where the game improves a level
-early) and clerics', druids' and preservers' spell slots (3 3 1 and 4 2 1 at 5th, where the game
-gives 3 2 1), and the saving throws, the Player's Handbook's by class group and level and a
-psionicist's Dark Sun's own: the game took AD&D's best save as the most a save could improve by, so it
-held a warrior at 11/11/11/13/11 from 10th level and no save went below 8 (a 12th-level fighter saves at
-7/9/8/8/10, a 17th at 3/5/4/4/6), and gave a psionicist the thief's saves (a psionicist/thief has the
-better of its two classes' each). The
-rest were AD&D's already; kits still change these tables.
+AD&D's tables where the game's differ: the XP for each level, priests' THAC0, priests' and
+preservers' spell slots, and the saving throws, which the game stopped improving (a warrior held at
+11/11/11/13/11 from 10th level) and gave a psionicist as a thief's.
 
-**Always on** (no switch). Rules: [experience and
-levels](PLAYER-GUIDE.md#experience-and-levels), [THAC0 by level](PLAYER-GUIDE.md#thac0-by-level),
-[saving throws](PLAYER-GUIDE.md#saving-throws), [spell slots](PLAYER-GUIDE.md#spell-slots). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#adds-class-tables).
-
-**In Wake of the Ravager:** yes, on to the sequel's higher levels ([the tables](PLAYER-GUIDE.md#in-wake-of-the-ravager)).
+**Always on** (no switch). Rules: [experience and levels](PLAYER-GUIDE.md#experience-and-levels),
+[THAC0 by level](PLAYER-GUIDE.md#thac0-by-level), [saving throws](PLAYER-GUIDE.md#saving-throws),
+[spell slots](PLAYER-GUIDE.md#spell-slots). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#adds-class-tables). **Both games.**
 
 #### CON as in AD&D
 
-A party member with CON 20 or more gets hit points back at the Player's Handbook's rate, from one an
-hour at CON 20 to one every 10 minutes at 25, where the game gave one every 5 minutes at any such
-CON. The same box leaves a dwarf's or halfling's racial bonus alone on paralysis/poison/death saves,
-where the game added CON's adjustment on top (a dwarf with CON 19 saves at +5, not +6).
+CON 20 or more gives hit points back at the Player's Handbook's rate (one an hour at 20 to one every
+10 minutes at 25, where the game gave one every 5 minutes), and a dwarf's or halfling's poison save
+gets its racial bonus alone, not CON's on top.
 
-**Always on** (no switch). Rules: [hit
-points](PLAYER-GUIDE.md#hit-points), [saving throws](PLAYER-GUIDE.md#saving-throws). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#con-as-in-add).
-
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [hit points](PLAYER-GUIDE.md#hit-points), [saving
+throws](PLAYER-GUIDE.md#saving-throws). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#con-as-in-add). **Both games.**
 
 #### Ages and magical aging
 
-Each party member has an age from the Dark Sun rules' tables, a year older each 365 days of game
-time; middle, old and venerable age change the scores, and a character dies at the most its race
-lives. **Haste** ages a year, after a system shock roll to survive, as the AD&D spell does. The age
-shows on the creation screen, the inventory panel and the Characters tab, and the hair greys on the
-map. The game keeps no ages.
+Each party member has an age from the Dark Sun rules' tables and grows a year older each 365 days of
+game time; middle, old and venerable age change the scores, the hair greys, and old age kills.
+**Haste** ages a year, after a system shock roll. The age shows on the creation screen, the inventory
+panel and the Characters tab. The game keeps no ages.
 
-**Always on** (no switch). Rules:
-[ages](PLAYER-GUIDE.md#ages) (the tables). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#ages-and-magical-aging).
-
-**In Wake of the Ravager:** yes, and the party ages between the games ([taking the party across](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)); Restore Youth too; the hair greys on the map and in a fight as here.
+**Always on** (no switch). Rules: [ages](PLAYER-GUIDE.md#ages) (the tables). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#ages-and-magical-aging). **Both games.**
 
 #### Dual-classing as the manual has it
 
-**DUAL** comes at **3rd level**, as the manual says ("You must be at least third level in your
-current class before you can dual class", p. 12), and **every** prime requisite counts (pp. 22-26),
-15 for the old class and 17 for the new. The game offered it from 2nd level and checked one score a
-class (WIS alone for a ranger, druid or psionicist).
+**DUAL** comes at **3rd level**, as the manual says (p. 12), and **every** prime requisite counts
+(15 for the old class, 17 for the new). The game offered it from 2nd level and checked one score.
 
-**Always on** (no switch). Rules: [more than one
-class](PLAYER-GUIDE.md#more-than-one-class), [prime requisites](PLAYER-GUIDE.md#ability-scores). How
-it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#dual-classing-as-the-manual-has-it).
-
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [more than one class](PLAYER-GUIDE.md#more-than-one-class),
+[prime requisites](PLAYER-GUIDE.md#ability-scores). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#dual-classing-as-the-manual-has-it). **Both games.**
 
 #### Level cap by XP
 
 The game stops every class at 9th level. With the rule a class goes up while its next level needs no
-more than **749,999 XP**, shared between a character's classes: the most that keeps a druid from
-13th and a preserver from 12th, where it would cast 6th-level spells. Everything past 9th (hit
-points, THAC0, saves, spell slots, thief skills) is the game's own, which the cap kept out of reach.
-XP stops at the cap too: the Loader holds a character's XP at its share, so none is banked past its
-highest level (the dice log says what wasn't counted; *without the mod* it counts on to 2,000,000,000).
+more than **749,999 XP**, shared between a character's classes, and XP stops at the cap.
 
-**Always on** (no switch). Rules: [experience and levels](PLAYER-GUIDE.md#experience-and-levels), [XP stops at
-the cap](PLAYER-GUIDE.md#xp-stops-at-the-cap). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#level-cap-by-xp).
-
-**In Wake of the Ravager:** a cap of its own, 5,625,000 XP, levels on to 30th ([the cap there](RAVAGER.md#the-mod-in-the-sequel)).
+**Always on** (no switch). Rules: [experience and levels](PLAYER-GUIDE.md#experience-and-levels),
+[XP stops at the cap](PLAYER-GUIDE.md#xp-stops-at-the-cap). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#level-cap-by-xp). **Both games.**
 
 ### Weapons and armour
 
 #### Two weapons
 
-Always on, with no switch: a character with a melee weapon in each hand attacks at −2 with the main
-hand and −4 with the off hand, plus DEX's reaction adjustment (never a bonus), and the off hand
-attacks once a round. The main hand swings first, so a hidden thief backstabs with it. Rangers,
-Twin-blades and Battle Dancers in light armour have no penalty, a Justifier none in any, a Ghetto
-Fighter 0 and −2. The game had no penalty, gave each hand the whole rate, and swung the weapons in the
-order they were got, a left hand's first if it was got first. Rules: [two weapons](PLAYER-GUIDE.md#two-weapons); the game's, [the game's two
-weapons](HOW-THE-GAME-WORKS.md#the-games-two-weapons). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#two-weapons).
+A character with a melee weapon in each hand attacks at −2 and −4, DEX's reaction adjustment added,
+and the off hand attacks once a round; the main hand swings first. The game had no penalty.
 
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [two weapons](PLAYER-GUIDE.md#two-weapons); the game's, [the
+game's two weapons](HOW-THE-GAME-WORKS.md#the-games-two-weapons). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#two-weapons). **Both games.**
 
 #### Half-giants' two-handed weapons
 
-Half-giants stand up to twelve feet tall: a half-giant holds a two-handed weapon in one hand, with a
-shield or a light weapon in the other. Two heavy weapons still can't be held at once, and cahulaks
-still take both hands. The inventory's "2 handed" is the weapon's type, not a limit.
+A half-giant holds a two-handed weapon in one hand, with a shield or a light weapon in the other.
 
 **Switch:** *Half-giants' two-handed weapons: a half-giant wields one in one hand, a shield or a
-light weapon in the other*. Rules: [races](PLAYER-GUIDE.md#races). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#half-giants-two-handed-weapons).
-
-**In Wake of the Ravager:** yes, with the same switch.
+light weapon in the other*. Rules: [races](PLAYER-GUIDE.md#races), [equipment](PLAYER-GUIDE.md#equipment).
+How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#half-giants-two-handed-weapons). **Both games.**
 
 #### Elves' weapons
 
-An elf is 1 better to hit with a bow, a long sword or a short sword, as AD&D gives the race. The dice log
-shows it as `+1 elf`. A halfling's +1 with a sling or a staff sling is the game's own rule, mended: [the
-game's bugs](GAME-BUGS.md#sides-and-blows).
+An elf is 1 better to hit with a bow, a long sword or a short sword, as AD&D gives the race. A
+halfling's +1 with a sling or a staff sling is the game's own rule, mended: [the game's
+bugs](GAME-BUGS.md#sides-and-blows).
 
-**Always on** (no switch). Rules: [races](PLAYER-GUIDE.md#races).
-
-**In Wake of the Ravager:** yes (Bloodletter counts as a long sword).
+**Always on** (no switch). Rules: [races](PLAYER-GUIDE.md#races), [hitting](PLAYER-GUIDE.md#hitting). **Both games.**
 
 #### Weapon traits
 
-The mod gives weapons what AD&D's books give them and the game doesn't: the cahulaks their two
-heads and their tangle, the gythka its piercing attack, the staff sling its stinkpots, the polearm
-its reach; and Wake of the Ravager's lotulis, double spear and trikal what the sequel's weapons
-guide gives them.
+Weapons get what AD&D's books give them and the game doesn't: the cahulaks' tangle, the gythka's
+piercing attack, the staff sling's stinkpots, the polearm's reach; and Wake of the Ravager's
+lotulis, double spear and trikal what the sequel's weapons guide gives them.
 
 **Always on** (no switch).
 
-**In Wake of the Ravager:** yes, each trait below.
-
 ##### Cahulaks
 
-A pair of four-bladed heads on a rope, one in each hand, as Dark Sun's rules describe them: the
-wielder attacks once more a round with the off head, under the [two-weapon](#two-weapons) penalties,
-and a hit that does damage **tangles** a man-sized or smaller foe that fails a save against
-petrification: it loses its next turn. Who is too big, or has no body a rope could hold, is the
-mod's call: [the creatures' table](CREATURES.md) (spoilers) marks each.
-
-```
-Lex attacks Templar with Bone Cahulaks (1d6): d20 = 16, needs 16+ (25%), hits AC 4, target AC 4 -> HIT
-    THAC0 18, +3 STR, -1 bone, -4 cahulaks, off head at DEX 10 = 20
-  Lex hits Templar for 12: 1d6 = [5] -1 bone +8 STR 20
-    Lex's cahulaks tangle Templar? Save against petrification: d20 = 2, needs 19+ -> tangled: loses its next turn
-```
-
-Rules: [cahulaks](PLAYER-GUIDE.md#cahulaks). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#cahulaks).
-
-**In Wake of the Ravager:** yes, sparing the same: the half-giants, the large (and the Enlarged), the shapeless (the sequel's elementals, dust devil and Mordenkainen's Sword too) and Shattered Lands' by name ([its creatures](CREATURES.md#wake-of-the-ravager)).
+Two heads on a rope: one attack more a round with the off head, under the two-weapon penalties, and
+a hit that does damage **tangles** a man-sized or smaller foe that fails its save: it loses its next
+turn. Rules: [cahulaks](PLAYER-GUIDE.md#cahulaks). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#cahulaks). **Both games.**
 
 ##### Gythka
 
-*Thri-Kreen of Athas*' piercing attack, a called shot swung to break chitin: the **first gythka
-swing of each round** is at **−4 to hit**, and a hit that does damage **pierces** the foe's hide:
-every attack on it, by anyone, is against an AC 1 worse until the fight ends, a wound for each such
-hit, but never worse than AC 10. Anyone wielding a gythka makes it, the party and its foes alike,
-against any foe; the round's other swings are plain. The wounds last to the end of the fight
-(nothing is kept on a character's sheet or in a save).
-
-```
-Lex attacks Arena Guard with Bone Gythka (2d4): d20 = 18, needs 16+ (25%), hits AC 2, target AC 4 -> HIT
-    THAC0 18, +3 STR, -1 bone, -4 piercing attack = 20
-  Lex hits Arena Guard for 12: 2d4 = [1 + 4] -1 bone +8 STR 20
-    Lex's gythka pierces Arena Guard: AC 5 till the fight ends (1 wound)
-  Arena Guard now 18/30 HP (-12)
-```
-
-Rules: [the gythka](PLAYER-GUIDE.md#gythka). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-gythkas-piercing-attack).
-
-**In Wake of the Ravager:** yes, on the sequel's gythka too.
+The first gythka swing of each round is a piercing attack, −4 to hit; a hit that does damage leaves
+the foe's AC 1 worse till the fight ends. Rules: [the gythka](PLAYER-GUIDE.md#gythka). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-gythkas-piercing-attack). **Both games.**
 
 ##### Lotulis and double spear
 
-Two-headed weapons, a blade or a point at each end: a specialist (its weapon spec chosen, mastery
-too) fighting with one turns the round's last swing on **a second foe** beside it, one on the first
-target's side and next to the wielder, when the round has two swings or more. The double spear's
-second head does 1 less damage (no less than 1). With no other foe beside it, the swing stays on
-the first.
-
-```
-  Jenna hits Arena Guard for 14: 1d8 = [4] +2 specialized +8 STR 20
-    Jenna turns the double spear's last swing from Arena Guard to Arena Guard, beside it (a specialist's second foe, 1 less damage)
-Jenna attacks Arena Guard with Wooden Double Spear (1d8): d20 = 6, needs 10+ (55%), hits AC 8, target AC 4 -> HIT
-```
-
-**In Wake of the Ravager:** yes, on the sequel's own lotulis and double spear.
+Two-headed: a specialist turns the round's last swing on a second foe beside it. Rules:
+[two-headed weapons and the trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal). **Both games.**
 
 ##### Trikal
 
-A three-bladed polearm with a hooked haft: a specialist's hit that does damage **trips** a
-man-sized or smaller foe unless it saves against paralysis: it loses its next turn. Who is too big,
-or has nothing to trip, is the [cahulaks](#cahulaks)' list. Held with no other weapon, it reaches two
-squares as a polearm does ([polearm reach](#polearm-reach)).
-
-```
-  Jenna hits Arena Guard for 15: 1d10 = [5] +2 specialized +8 STR 20
-    Jenna's trikal trips Arena Guard? Save against paralysis: d20 = 12, needs 13+ -> tripped: loses its next turn
-```
-
-Rules: [two-headed weapons and the trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal). How
-it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#lotulis-double-spear-and-trikal).
-
-**In Wake of the Ravager:** yes, on the sequel's own trikal.
+A specialist's hit that does damage **trips** a man-sized or smaller foe that fails its save, and
+the trikal reaches two squares as a [polearm](#polearm-reach) does. Rules: [two-headed weapons and the
+trikal](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#lotulis-double-spear-and-trikal). **Both games.**
 
 ##### Staff sling stinkpots
 
-AD&D's *Arms and Equipment Guide* gives the staff sling a clay pot of burning sulphur to throw: 1d3
-against any size (the game's shot 1d4), and a target hit saves against poison or is **Nauseated**,
-−2 to hit for 1d3+1 rounds (`Lex's stinkpot: Templar is nauseated, -2 to hit for 1d3+1 = 2 + 1 = 3
-rounds`). Undead and the immune to poison are spared; it is fumes, so Dispel Magic doesn't end it.
-Rules: [stinkpots](PLAYER-GUIDE.md#stinkpots), [grand mastery's
-damage](WEAPON-SPECS.md#grand-masterys-damage). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#staff-sling-stinkpots).
-
-**In Wake of the Ravager:** yes.
+The staff sling throws pots of burning sulphur: 1d3, and a target hit saves against poison or is
+**Nauseated**, −2 to hit for 1d3+1 rounds. Rules: [stinkpots](PLAYER-GUIDE.md#stinkpots), [grand
+mastery's damage](WEAPON-SPECS.md#grand-masterys-damage). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#staff-sling-stinkpots). **Both games.**
 
 ##### Polearm reach
 
-A polearm held with no other weapon (a shield or a bow in the missile slot is fine) strikes in melee
-at two squares as well as one, straight or two across and one along, over a creature in between but
-not through a wall. It holds for the party and its foes alike; every polearm has it, ***Thornwall***
-and ***Linebreaker*** too, and Wake of the Ravager's [trikal](#trikal), a polearm with three blades. Rules: [polearm reach](PLAYER-GUIDE.md#polearm-reach). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#polearm-reach).
-
-**In Wake of the Ravager:** yes.
+A polearm held with no other weapon strikes at two squares as well as one, over a creature in
+between, for the party and its foes alike. Rules: [polearm reach](PLAYER-GUIDE.md#polearm-reach).
+How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#polearm-reach). **Both games.**
 
 #### Creature size
 
-The game keeps no sizes; the mod gives each creature the size [the creatures' table](CREATURES.md)
-lists. A **large** target (a half-giant, a large monster, anyone Enlarged) takes AD&D's dice against
-large creatures (a long sword 1d12 for 1d8), and Hold Person, Charm Person and Charm Person or
-Mammal (on a person) don't take on it (`Guard is too big for Hold Person -> unaffected`). A weapon's
-item box shows both dice (`1D8-1/1D12-1`), in Wake of the Ravager too; on the box's last row, beside
-INFO, a line too long shows the first dice alone (`2D4+1`). The pick does the
-footman's pick's 1d6+1, where the game had the horseman's 1d4+1.
+Each creature has the size [the creatures' table](CREATURES.md) lists. A **large** target takes
+AD&D's dice against large creatures (a long sword 1d12 for 1d8), and Hold Person and the Charm Person
+spells don't take on it. A weapon's item box shows both dice (`1D8-1/1D12-1`). The pick does the
+footman's pick's 1d6+1.
 
 ![A Bone Long Sword's item box: "Bone", "Long Sword", "1D8-1/1D12-1", "Hit -1"](docs/large-dice.png)
 
-**Always on** (no switch). Rules: [equipment](PLAYER-GUIDE.md#equipment) (every
-weapon's dice), [size](PLAYER-GUIDE.md#size). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#creature-size)
-(and where the dice come from).
-
-**In Wake of the Ravager:** yes, by the sequel's own table of sizes ([its creatures](CREATURES.md#wake-of-the-ravager)).
+**Always on** (no switch). Rules: [equipment](PLAYER-GUIDE.md#equipment) (every weapon's dice),
+[size](PLAYER-GUIDE.md#size). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#creature-size) (and where the dice come from). **Both games.**
 
 #### Held targets
 
-A Paralyzed or Out Cold creature is hit automatically by every blow, shot or throw, a natural 1 too,
-for normal damage, as the Player's Handbook has it, both ways; the game rolled the d20 as ever and
-doubled the damage ([helpless targets take
-double](HOW-THE-GAME-WORKS.md#helpless-targets-take-double)). A Mirror Image can still take the
-blow.
+A Paralyzed or Out Cold creature is hit automatically by every blow, for normal damage, as the
+Player's Handbook has it, both ways; the game rolled as ever and doubled the damage ([helpless targets
+take double](HOW-THE-GAME-WORKS.md#helpless-targets-take-double)).
 
-**Always on** (no switch). Rules: [hitting](PLAYER-GUIDE.md#hitting). How
-it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#held-targets).
-
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [hitting](PLAYER-GUIDE.md#hitting). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#held-targets). **Both games.**
 
 #### Attacks of opportunity
 
-Player's Option: Combat & Tactics' threatened squares: an enemy beside a creature
-(one square, diagonals too) gets a free blow at it when it:
-
-- **walks out of the enemy's reach**: a step from a square beside the enemy to one that isn't; walking
-  past an enemy draws its blow too, once;
-- **shoots or throws** at anyone but that enemy, in the round the enemy first came beside it (a foe
-  already beside the shooter when the round began strikes no more for a shot);
-- **attacks bare-handed** (a character with no melee weapon in its hands; a thri-kreen fights with its
-  claws), unless its target is a character with no weapon either: each enemy beside it strikes.
-
-Casting a spell draws no blow, and there is no facing: an enemy threatens every square round it. The
-rule holds for the party and its foes alike. An enemy has **blows a round**: a warrior (a ranger too)
-or a monster 3, anyone else 1, and 1 more for each 5 levels (a monster's hit dice), by its best class;
-it strikes a creature once at most until its own next turn, and not while helpless, Paralyzed or
-Afraid. A character's blow is one swing, a monster's its whole set of attacks, and the blow costs the
-striker nothing of its own turn. A walker or shooter felled by a blow stops there.
-
-With the [squares in reach](#squares-in-reach) shown, the squares a walk to would draw a blow are
-red, and with the walk arrow on one, "2 attacks of opportunity" floats over the member whose turn it
-is (shown or not). The dice log says each: `Seneca walks out of Templar's reach: an attack of
-opportunity (1 more this round)`, then the blow.
+An enemy beside a creature gets a free blow at it when it walks out of the enemy's reach, shoots
+beside it, or attacks bare-handed (*Player's Option: Combat & Tactics*), for the party and its foes
+alike. Casting is safe. The [squares in reach](#squares-in-reach) show where a walk draws blows.
 
 **Always on** (no switch). Rules: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#attacks-of-opportunity).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#attacks-of-opportunity). **Both games.**
 
 #### Rings and cloaks of protection
 
-The mod's two rings and cloak of protection ([new items](#new-items)), +1 to AC and saves, follow
-AD&D's rules: two rings don't add up, a ring gives no AC with magical armour, and a cloak does
-nothing with magical or metal armour or a shield.
+The mod's rings and cloak of protection ([new items](#new-items)) follow AD&D's rules: two rings
+don't add up, a ring gives no AC with magical armour, and a cloak does nothing with magical or metal
+armour or a shield.
 
-**Always on** (no switch). Rules:
-[protection](PLAYER-GUIDE.md#protection). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#rings-and-cloaks-of-protection).
-
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [protection](PLAYER-GUIDE.md#protection). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#rings-and-cloaks-of-protection). **Both games.**
 
 #### Helms give AC 1
 
-The game's helms count as armour but give AC 0; with the rule every helm gives 1, the game's and the
-mod's, shown on View Character, the inventory and as `AC BONUS:1` in a helm's box.
+The game's helms count as armour but give AC 0; with the rule every helm gives 1.
 
 **Switch:** *Helms give AC 1 (the game's helms give none)*. Rules: [armour](PLAYER-GUIDE.md#armour),
-the helms in [Items](ITEMS.md#head). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#helms-give-ac-1).
-
-**In Wake of the Ravager:** yes, with the same switch.
+the helms in [Items](ITEMS.md#head). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#helms-give-ac-1). **Both games.**
 
 #### Items saving against acid
 
-The Rampager's acid and the Babau's corroding touch destroy worn armour, or a held weapon, without a
-magical power outright in the game, plus or no plus. With the rule each item needs the easier of the game's number
-and AD&D's saving throw against acid by its material, less its plus (leather armour goes from 0% to
-55%), so no item is worse off. The dice log shows every check.
+Acid that would destroy armour or a weapon outright in the game gives each item a saving throw by its
+material, less its plus, or the game's number where that's easier.
 
-**Always on** (no switch). Rules: [acid](PLAYER-GUIDE.md#acid); every item's chance,
-[items against acid](ITEMS.md#items-against-acid). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#items-saving-against-acid).
-
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [acid](PLAYER-GUIDE.md#acid); every item's chance, [items against
+acid](ITEMS.md#items-against-acid). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#items-saving-against-acid). **Both games.**
 
 ### Magic
 
 #### Rangers' casting level
 
 A ranger's spells last and do damage as cast at its level less 7, as the spell levels it may cast
-already count it (a 9th-level ranger's Protection from Evil lasts 6 rounds, not 27); the game took
-the whole ranger level. The Seeker and Justifier take off 5 and 9 instead.
+already count it; the game took the whole ranger level.
 
 **Always on** (no switch). Rules: [how spells work](PLAYER-GUIDE.md#how-spells-work). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#rangers-casting-level).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#rangers-casting-level). **Both games.**
 
 #### Preservers' INT
 
-AD&D's table for INT holds: a chance to learn each spell from a scroll (35% at INT 9 to 100% at 24;
-a failed roll uses the scroll up) and a most of each spell level known (6 at INT 9 to all from 19).
-The game let a preserver learn any spell from any scroll, and know them all.
+AD&D's table for INT holds: a chance to learn each spell from a scroll (a failed roll uses it up)
+and a most of each spell level known. The game let a preserver learn any spell, and know them all.
 
-**Always on** (no switch). Rules: [learning preserver
-spells](PLAYER-GUIDE.md#learning-preserver-spells). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#preservers-int).
-
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [learning preserver spells](PLAYER-GUIDE.md#learning-preserver-spells).
+How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#preservers-int). **Both games.**
 
 #### Spells saved against with the spell save
 
-This goes with [DEX instead of a doubled
-d20](#fire-cold-and-electricity-dex-instead-of-a-doubled-d20). Almost every spell is saved against
-with the spell save, where the game used petrification/polymorph; those marked for
-paralysis/poison/death (the poison clouds, Poison, Slay Living, the psionic attacks) keep it, as in
-AD&D. The dice log and the Spells tab name the save used.
+Almost every spell is saved against with the spell save, where the game used
+petrification/polymorph; poisons, death spells and psionic attacks keep paralysis/poison/death.
 
-**Always on** (no switch). Rules: [saving
-throws](PLAYER-GUIDE.md#saving-throws). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-saved-against-with-the-spell-save).
-
-**In Wake of the Ravager:** yes: the sequel's own rule already.
+**Always on** (no switch). Rules: [saving throws](PLAYER-GUIDE.md#saving-throws). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-saved-against-with-the-spell-save). **Both games.**
 
 #### Fire, cold and electricity: DEX instead of a doubled d20
 
-The game doubles the save's d20 against these spells (and nine monsters' attacks), so most creatures
-shrug off a Fireball. With the mod DEX's defensive adjustment is added instead, as AD&D does
-for what can be dodged: 35% to save a Fireball at DEX 12, where the doubled d20 gave 70%, and 60% at
-DEX 21 (`+5 DEX 21 dodging`). Rules: [saving throws](PLAYER-GUIDE.md#saving-throws) (the table). How
-it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#fire-cold-and-electricity-dex-instead-of-a-doubled-d20).
+The game doubles the save's d20 against these spells, so most creatures shrug off a Fireball; with
+the mod DEX's defensive adjustment is added instead, as AD&D does for what can be dodged.
 
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [saving throws](PLAYER-GUIDE.md#saving-throws) (the table). How it
+works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#fire-cold-and-electricity-dex-instead-of-a-doubled-d20). **Both games.**
 
 #### Enlarge multiplies the weapon's dice only
 
-Only the weapon's dice grow, 10% a caster level, rounded up, and STR, the weapon's plus and the rest
-are added after, as the Player's Handbook (p. 173) has it; the game multiplied the whole hit,
-rounded down. With [creature size](#creature-size) an Enlarged creature also counts as large.
+Only the weapon's dice grow, 10% a caster level, rounded up, and STR and the rest are added after,
+as the Player's Handbook has it; the game multiplied the whole hit.
 
-```
-Gerakis hits Screamer Beetle for 21: 1d8 = [4] -1 bone +2 specialized +3 Wild Fighting +12 STR 24 +1 Enlarge (the dice 4 x110% = 5, level 1)
-```
-
-**Always on** (no switch). Rules: [how spells work](PLAYER-GUIDE.md#how-spells-work). How
-it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#enlarge-multiplies-the-weapons-dice-only).
-
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [how spells work](PLAYER-GUIDE.md#how-spells-work). How it works:
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#enlarge-multiplies-the-weapons-dice-only). **Both games.**
 
 #### Spells and psionics as the manual describes them
 
-Twenty-four spells and two psionic powers whose saves, times, damage or effects part from the manual
-are set as it has them (the mod's Cat's Grace by the Tome of Magic's dice); a priest's **Turn
-Undead** goes by AD&D's turning table, turned undead fleeing; a classless monster saves by its hit
-dice, not as level 0; and seven monsters get a power the manual gives them or lose one it doesn't
-(the shadows drain STR, the Styr breathes fire, the Djinn turns invisible...). "Can't save" now
-failing is [a bug fixed](GAME-BUGS.md#spells-and-psionics).
+Twenty-four spells and two psionic powers are set as the manual has them, a priest's **Turn Undead**
+goes by AD&D's turning table, a classless monster saves by its hit dice, and seven monsters get the
+powers the manual gives them.
 
-**Always on** (no switch). Rules: [spells and psionics as
-the manual describes them](HOW-THE-GAME-WORKS.md#spells-and-psionics-as-the-manual-describes-them)
-(every spell and monster it changes, and what is left as it is), [AD&D's turning
-table](HOW-THE-GAME-WORKS.md#adds-turning-table). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them).
-
-**In Wake of the Ravager:** yes, for the spells and powers the two games share, and Turn Undead; the monsters' powers are Shattered Lands' monsters'.
+**Always on** (no switch). Rules: [spells and psionics as the manual describes
+them](PLAYER-GUIDE.md#spells-and-psionics-as-the-manual-describes-them) (every spell and monster it
+changes, and what is left as it is), [AD&D's turning table](HOW-THE-GAME-WORKS.md#adds-turning-table).
+How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them). **Both games.**
 
 #### Spells roll to hit
 
-Missile spells (Acid Arrow as if fired by a fighter of the caster's level, Turn Pebble to Boulder,
-Magical Stone, Condense, Minute Meteors' globes, monsters' spines) and touch spells on a foe (Chill
-Touch, Shocking Grasp, Vampiric Touch, the Cause spells, Poison) roll a d20 against the target's AC
-as a weapon does, and a miss does nothing. The game landed them all, every time. Magic Missile,
-Flame Arrow, areas, cones and psionic powers are left as they are.
+Missile spells and touch spells on a foe roll a d20 against the target's AC as a weapon does, and a
+miss does nothing; the game landed them all. Magic Missile, areas and psionic powers are left as
+they are.
 
 **Always on** (no switch). Rules: [how spells work](PLAYER-GUIDE.md#how-spells-work). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-roll-to-hit).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-roll-to-hit). **Both games.**
 
 #### Resting as in AD&D
 
-The game's rest fills every member's hit points ([how the game
-rests](HOW-THE-GAME-WORKS.md#resting)). With the rule the priests (clerics, druids and rangers, a ranger at its casting
-level) first spend the spells they have left on the party (Neutralize Poison, Cure Blindness, Cure Disease, then the cures on the most
-wounded), the psionicists their Cell Adjustment, and then each member heals **3 hit points plus
-CON's bonus**: a middle way between AD&D's night and the game's full heal. Slots and PSP still fill.
+A rest no longer heals everyone in full: the priests first spend the spells they have left on the
+party, the psionicists their Cell Adjustment, and then each member heals **3 hit points plus CON's
+bonus**. Slots and PSP still fill.
 
-**Always on** (no switch). Rules:
-[resting](PLAYER-GUIDE.md#resting). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#resting-as-in-add).
-
-**In Wake of the Ravager:** yes.
+**Always on** (no switch). Rules: [resting](PLAYER-GUIDE.md#resting); the game's, [how the game
+rests](HOW-THE-GAME-WORKS.md#resting). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#resting-as-in-add). **Both games.**
 
 ## More character customization
 
@@ -785,17 +555,13 @@ too.
 
 ### Weapon specialization
 
-Fighters, gladiators and rangers train in chosen weapon specs, as in AD&D: a fighter specializes in
-one, on to mastery at 5th level and grand mastery at 9th; a gladiator in two, then more; a ranger
-has expertise in one and the bow; three kits take expertise and the Swashbuckler a weapon of choice.
-With a chosen weapon spec a warrior keeps the game's attacks a round and shoots faster, with any
-other AD&D's plain rate. Each picks after DONE and starts with a plain weapon of its pick.
+Fighters, gladiators and rangers train in chosen weapon specs, as in AD&D, picked after DONE: with
+one a warrior keeps the game's attacks a round and shoots faster, with any other weapon AD&D's plain
+rate.
 
 **Always on** (no switch). Rules: [Weapon
 specs](WEAPON-SPECS.md). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#weapon-specialization).
-
-**In Wake of the Ravager:** yes ([In Wake of the Ravager](WEAPON-SPECS.md#in-wake-of-the-ravager)).
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#weapon-specialization). **Both games.**
 
 ### Kits
 
@@ -808,9 +574,7 @@ class right after **DUAL**.
 giving something and costing something (chosen on the creation panel's KIT page, or after DUAL by a
 human with none)*. Rules: [Kits](KITS.md), [choosing one](KITS.md#choosing-a-kit), [changing
 class](KITS.md#changing-class). How it works:
-[DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md).
-
-**In Wake of the Ravager:** every kit, as in Shattered Lands ([In Wake of the Ravager](KITS.md#in-wake-of-the-ravager)).
+[DEVELOPMENT-KITS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-KITS.md). **Both games.**
 
 ### STORE and RECALL on the creation screen
 
@@ -822,9 +586,7 @@ Baldur's Gate. Changing the race, sex, classes or kit forgets it.
 
 **Always on** (no switch). Rules: [ability scores](PLAYER-GUIDE.md#ability-scores). How
 it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#store-and-recall-on-the-creation-screen).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen). **Both games.**
 
 ### Fuller starting gear
 
@@ -837,9 +599,7 @@ Sword (in hand), Arm Armor, Leg Armor`).
 can use, a sling, and leather armour where they may wear it*. Rules: [the
 classes](PLAYER-GUIDE.md#the-classes) (each class's gear), [starting gear](KITS.md#starting-gear).
 How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#fuller-starting-gear).
-
-**In Wake of the Ravager:** yes, from the sequel's own items ([how](RAVAGER.md#the-mod-in-the-sequel)).
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#fuller-starting-gear). **Both games.**
 
 ### The game's own party
 
@@ -865,9 +625,7 @@ spells. Cilla is drawn as the elf she is: [elves and half-elves](#elves-and-half
 ![Gerakis's inventory in the game: a Gythka in his right hand and a Long Sword in his left, 1.5 attacks a round with the gythka and one with the sword in the off hand; his full-length painting and the party column's small figures in their class outfits](docs/default-party-gerakis.png)
 
 How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-games-own-party).
-
-**In Wake of the Ravager:** the sequel's own party gets the same: [the sequel's own party](RAVAGER.md#the-sequels-own-party).
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#the-games-own-party). **Both games.**
 
 ## New content
 
@@ -907,9 +665,7 @@ Fogbolt, Reflected Image, Spook and Friends.
 and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...)*. Rules: [how spells
 work](PLAYER-GUIDE.md#how-spells-work) (each spell in full), [spell
 lists](PLAYER-GUIDE.md#spell-lists). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest).
-
-**In Wake of the Ravager:** yes, with spellbooks at Notaku's ([the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel)).
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest). **Both games.**
 
 ### Nine high-level wizard spells (Wake of the Ravager)
 
@@ -948,12 +704,7 @@ the Ravager](#wake-of-the-ravager)); Restore Youth, which it hasn't, has the mod
 
 Rules: [how spells work](PLAYER-GUIDE.md#how-spells-work) (each spell), [spell
 lists](PLAYER-GUIDE.md#spell-lists), [ages](PLAYER-GUIDE.md#ages) (Restore Youth). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest).
-
-**In Wake of the Ravager:** yes, with the switch: the sequel's own spells sorted as Shattered Lands' (Blade Barrier
-for air, Sunstroke for fire alone, Wall of Thorns for earth), the mod's Whirlwind and Restore Youth added, and Water of Life
-passing the wounds to the caster; a Healer cleric casts Heal and Restore Youth as the sphere of the cosmos's.
-Sunstroke as here: paralysed 2 rounds a level unless the target saves, burning 1d4 a round, and nothing on a save (the sequel's held its target for good, and gave one that saved Heat Exhaustion for good).
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest). **Both games.**
 
 ### Kalzith
 
@@ -963,9 +714,7 @@ scroll of, and what he wears; threatened, he must be won back. The story: [Peopl
 Kalzith](PEOPLE.md#kalzith) (spoilers).
 
 **Switch:** *Kalzith, a defiler slave in the slave pens who sells arcane scrolls*. How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#kalzith).
-
-**In Wake of the Ravager:** no: Shattered Lands' story only.
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#kalzith). **Shattered Lands only.**
 
 ### Semyon
 
@@ -976,9 +725,7 @@ Dinos and the Trustee say](PEOPLE.md#what-dinos-and-the-trustee-say-about-them) 
 
 **Switch:** *Semyon in the slave pens after he leaves the arena, and breaking out with Scar*. How it
 works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon).
-
-**In Wake of the Ravager:** no: Shattered Lands' story only.
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#semyon). **Shattered Lands only.**
 
 ### The cooked vulture
 
@@ -987,9 +734,7 @@ switch Dinos cooks it for the party: 100 XP each and a full rest. The scene: [Pe
 vulture](PEOPLE.md#the-cooked-vulture) (spoilers).
 
 **Switch:** *The cooked vulture: Dinos cooks it for the party (XP and a full rest)*. How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-cooked-vulture).
-
-**In Wake of the Ravager:** no: Shattered Lands' story only.
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-cooked-vulture). **Shattered Lands only.**
 
 ### Defilers' scrolls
 
@@ -1005,12 +750,7 @@ chance, and a game saved mid-fight keeps the scroll given. The dice log doesn't 
 **Switch:** *Defilers' scrolls: a defiler in a fight carries a scroll of a random preserver spell
 one time in 20, dropped where it dies*. Rules: [learning preserver
 spells](PLAYER-GUIDE.md#learning-preserver-spells). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#defilers-scrolls).
-
-**In Wake of the Ravager:** the same, with the switch: its defilers are the Lord Warrior, El, Fermin,
-the Pyramid's Defilers, the Yuan-ti, Solurnis and Raenika, and the scroll is the sequel's kind that teaches, a
-Spellbook (right-clicked, its spell icon teaches it, as the sequel's own books), of any of its wizard spells (and
-the new ones with the new spells on), 3,000 a spell level.
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#defilers-scrolls). **Both games.**
 
 ### New items
 
@@ -1047,9 +787,7 @@ items](PLAYER-GUIDE.md#new-items) (what each is, spoiler-free), [magic weapons b
 class](PLAYER-GUIDE.md#magic-weapons-by-class); where each is, its numbers and its price,
 [Items](ITEMS.md) (spoilers), [the mod's new items](ITEMS.md#the-mods-new-items), [Pehtucl's
 chest](ITEMS.md#pehtucls-chest). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items).
-
-**In Wake of the Ravager:** the mod's weapons and Bone Helm in its shops and on its people, and Bracers of Defense: an AC 8 pair in two shops, and the sequel's own bracers are the AC 9 (its plain pair), AC 4 (its +1) and AC 2 (its +3) pairs ([the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel)); the rest come with a party taken across.
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items). **Both games.**
 
 ### The champions' bout
 
@@ -1057,9 +795,7 @@ With the new items: kill Scar in the arena, and on the party's next visit seven 
 distant arena, led by a Tohr-kreen with Kreenfang, a chatkcha and the Chitinward, come to try the pens' new king, armed and
 armoured as the party is. It comes once. The bout: [People: the champions'
 bout](PEOPLE.md#the-champions-bout) (spoilers). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
-
-**In Wake of the Ravager:** no: Shattered Lands' story only.
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout). **Shattered Lands only.**
 
 ## The engine: GOG's DOSBox or DOSBox-X
 
@@ -1133,9 +869,7 @@ with the mod on Windows; elsewhere choose your own below)* or *GOG's DOSBox 0.74
 the game*; the button
 **Choose the DOSBox-X program...**; and, under Picture and music, **Choose a soundfont file...**
 and **No soundfont**. How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-engine-gogs-dosbox-or-dosbox-x).
-
-**In Wake of the Ravager:** yes, the same engine.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x). **Both games.**
 
 ## Game speed
 
@@ -1163,9 +897,7 @@ quicker.*
 
 What each speed asks of the computer: [suggested system
 requirements](README.md#suggested-system-requirements). How it works, with the measurements:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#game-speed).
-
-**In Wake of the Ravager:** yes, the speeds and steady pace.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#game-speed). **Both games.**
 
 ## Day and night
 
@@ -1183,33 +915,15 @@ widest a character wears lights the map, and it moves with them. A held torch bu
 **Day and night** on, and a completed rest refills it; the lantern and the coin never run out. Where to find them,
 their fuel and the lantern square: [carried lights](ITEMS.md#carried-lights).
 
-The hour changes some rules too (with **Day and night** on, both games, whatever the other rules):
-
-- **Undead are stronger at night**: 1 better to hit, and 1 hit die more against Turn Undead.
-- **Shots in the dark**: at night under the open sky, a missile is 2 worse to hit unless its shooter sees in the
-  dark. By the Dark Sun rules only dwarves, elves and half-elves have infravision; humans, half-giants, halflings,
-  muls and thri-kreen don't.
-- **Fire priests draw on the sun**: by day under the open sky (in Shattered Lands also in the roofless slave pens,
-  the Gemfields and the serfs' field), a cleric, druid or ranger of fire casts priest spells a level higher, for
-  their duration and damage, the mod's new priest spells too.
-- **Hiding**: a thief's hiding is halved only by day under the sky; a lit light halves it at night, and drowsy
-  people at night are easier to rob and to slip past ([hiding in shadows](#hiding-in-shadows-to-backstab)).
-
-With **Day and night** off every hour is day: no night rules, and a fire priest under the sky always casts a level higher.
-
-```
-Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 13+ (40%), hits AC 1, target AC 3 -> miss
-    THAC0 14, +1 DEX, -2 in the dark = 15
-Seneca turns Zombie: d20 = 9, needs 13+ (priest level 3 vs 3 HD, 1 more at night, AD&D's table) -> not turned: can't try again on it this fight
-```
+The hour changes some rules too, in both games: undead are stronger at night, a missile is worse in
+the dark for a shooter who doesn't see in it, a fire priest casts a level higher by day under the
+open sky, and a thief's hiding is halved only by day ([how spells work](PLAYER-GUIDE.md#how-spells-work),
+[hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)). With **Day and night** off every hour is day.
 
 Burning wall torches, candles, braziers, glowing coals and fire elementals light their surroundings. An empty bracket or a cold fire ring stays dark. Individual guards, miners and other local people carry drawn torches or lanterns indoors and at night. A hostile bearer the party defeats can leave a usable light in the loot. A guard’s torch follows the guard and has an hour of fuel when recovered.
 
 **Switch:** *Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires
-light the map* (in the **In the game** section, on by default; it takes effect at once).
-
-**In Wake of the Ravager:** yes: the tint, the carried and world lights and the night's rules (the sequel has no
-roofless map open to the sun, as the slave pens are).
+light the map* (in the **In the game** section, on by default; it takes effect at once). **Both games.**
 
 ## Picture and music
 
@@ -1263,9 +977,7 @@ its music as it is.
 dimmed line under each row of the picture, softer than scanlines* or *Sharp: hard-edged pixels at
 any size, the stretching left unsmoothed (DOSBox's OpenGL)*; and *Music device*. The GUS patches are
 in [Dark Sun Recompiled's own section](#dark-sun-recompiled). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#picture-and-music).
-
-**In Wake of the Ravager:** the picture, yes; the music device isn't needed (the sequel's music is its CD's audio).
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#picture-and-music). **Both games.**
 
 ## Dark Sun Recompiled
 
@@ -1302,9 +1014,7 @@ patches; **No patches** goes back to the FM music. The line under the buttons sa
 default: the log grows large).
 
 **Switches** (Dark Sun Recompiled, from the next start): *Wide view*, *Smooth scrolling*, *Map zoom
-at the start*, *Wake of the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*.
-
-**In Wake of the Ravager:** yes, all of them, but GUS patches change nothing there (its music is the CD's); the map edge's rate is the sequel's alone.
+at the start*, *Wake of the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*. **Both games.**
 
 ## Wake of the Ravager
 
@@ -1343,12 +1053,7 @@ Loader doesn't see.
 ![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 and QUICK buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
 
 How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-saves).
-
-**In Wake of the Ravager:** yes, the same: the four pages and the QUICK page (the same `SAVB..` to `SAVQ..` files in
-the sequel's folder), the **PAGE 1** to **PAGE 4** and **QUICK** buttons under EXIT (the page shown greyed), **PgDn**
-and **PgUp**, an empty page with **LOAD** greyed, and the window opening on the page last shown ([saves in the
-sequel](RAVAGER.md#saves-in-the-sequel)).
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-saves). **Both games.**
 
 ### Quick save, quick load and autosave
 
@@ -1386,9 +1091,7 @@ window, and F9 opens the load window there* (off, F5 and F9 are the game's own: 
 again, F9 breaks the camp of the game's rest, where the Loader leaves both to the game anyway) and
 *Autosave: on coming into another area and after a fight, on the QUICK page of the save window*.
 How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave).
-
-**In Wake of the Ravager:** yes, in the sequel's own save window: [saves in the sequel](RAVAGER.md#saves-in-the-sequel).
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave). **Both games.**
 
 ### Saves under their names
 
@@ -1402,9 +1105,7 @@ first if one is there, and keeps the save it replaces as `Replaced - Page 1 slot
 **Buttons:** *Open the folder*, *Put a save in a slot...* Rules: [compatibility with older
 saves](README.md#compatibility-with-older-saves). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-saves)
-(saves under their names).
-
-**In Wake of the Ravager:** yes, in a folder of its own: [saves in the sequel](RAVAGER.md#saves-in-the-sequel).
+(saves under their names). **Both games.**
 
 ### More characters
 
@@ -1415,9 +1116,7 @@ reads only 1 to 19, and the others come back with the Loader (the game saves a n
 the highest free number, so the first ten after the 19th go to 20 to 29). The patched game also
 fixes DELETE in a scrolled roster and New characters' thief skills ([bugs
 fixed](GAME-BUGS.md#making-and-keeping-characters)). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-characters).
-
-**In Wake of the Ravager:** not needed: the sequel's own roster holds 40.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-characters). **Shattered Lands only** (the sequel's roster holds 40).
 
 ## Expanded features
 
@@ -1426,111 +1125,65 @@ New things to do in play, **always on**.
 ### The leader's CHA at shops
 
 The party leader's CHA lowers what shops ask, 5% from CHA 18 to 40% at 25, and shops pay **60%** of
-an item's price, so nothing can be bought and sold back at a profit; the game asked and paid the
-full price whoever traded. [Friends](#new-wizard-spells) raises the leader's CHA for a while.
+an item's price; the game asked and paid the full price.
 
-**Always on** (no switch), with [buying back](#buying-back-magical-items). Rules: [ability scores](PLAYER-GUIDE.md#ability-scores) (CHA's
-table). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#the-leaders-cha-at-shops).
-
-**In Wake of the Ravager:** yes, a shopkeeper's own discount on top.
+**Always on** (no switch), with [buying back](#buying-back-magical-items). Rules: [ability
+scores](PLAYER-GUIDE.md#ability-scores) (CHA's table). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops). **Both games.**
 
 ### Buying back magical items
 
-The game destroys whatever the party sells. With the mod a magical item sold (a plus or a
-power, and the Eternal Light Coin) goes into the merchant's pack, offered at its price less the CHA discount, to be
-bought back; anything else is gone. How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#buying-back-magical-items).
-
-**In Wake of the Ravager:** yes.
+The game destroys whatever the party sells. With the mod a magical item sold goes into the
+merchant's pack, to be bought back. Rules: [ability scores](PLAYER-GUIDE.md#ability-scores). How it
+works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#buying-back-magical-items). **Both games.**
 
 ### Improved thieving
 
 Skills by the Player's Handbook's table, hiding and moving silently to backstab (rangers to attack
-from behind), a cloak, boots and belt that help, and pockets to pick, all always on. Rules: [thieves' skills and picking
-pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [hiding in
+from behind), a cloak, boots and belt that help, and pockets to pick, all always on. Rules: [thieves'
+skills and picking pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [hiding in
 shadows](PLAYER-GUIDE.md#hiding-in-shadows).
-
-**In Wake of the Ravager:** yes, each part below.
 
 #### Thief skills from AD&D's table
 
-A skill is AD&D's average for the thief level plus the race's and DEX's adjustments (and INT's, from
-−15 to +17, for read languages: a Shinobi's scroll and [old writing](#reading-old-writing)), at most 95,
-where the game's came out high (a 3rd-level elf with move silently 66). A backstab multiplies the
-weapon's dice only, STR and the plus added once after, on the round's first attack. A lock the thief
-failed, or a pocket it was caught at, waits for a thief level gained (*Player's Option: Skills &
-Powers*); another thief may try at once.
+A skill is AD&D's for the thief level plus the race's and DEX's adjustments, at most 95, where the
+game's came out high. A backstab multiplies the weapon's dice only. A lock failed or a pocket caught
+waits for a thief level gained.
 
-**Always on** (no switch). Rules:
-[thieves' skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets),
+**Always on** (no switch). Rules: [thieves' skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets),
 [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs); the game's, [how the game works out thief
-skills](HOW-THE-GAME-WORKS.md#how-the-game-works-out-thief-skills). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#thief-skills-from-adds-table).
-
-**In Wake of the Ravager:** yes.
+skills](HOW-THE-GAME-WORKS.md#how-the-game-works-out-thief-skills). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#thief-skills-from-adds-table). **Both games.**
 
 #### Hiding in shadows to backstab
 
 A thief whose turn comes in a fight with no enemy beside it tries to hide in shadows, then to move
 silently; with both, its next attack that turn is from behind, a backstab with a weapon that can.
-Thieves' hiding is halved in daylight (by day under the open sky; whole at night with Day and night on);
-rangers hide too, for an attack from behind, halved indoors. Out of a fight, a thief may sneak past Merzol, the
-named gladiator in the slave pens, to search his haystack unseen, with the same rolls. At night a lit torch, lantern or
-Eternal Light Coin halves its bearer's hiding, and a drowsy Merzol is easier to slip past (+10).
-The game never rolled hide in shadows. A worn cloak, boots and belt help. A human's old thief or ranger
-class hides only once the new class's level passes it, as its other abilities.
-
-```
-Tezral hides in shadows: d100 = 21, needs 27 or less (54, halved in daylight) -> hidden
-  Tezral moves silently: d100 = 30, needs 54 or less -> unheard: their next attack this turn is from behind (a backstab with a weapon that can)
-```
+Rangers hide too, for an attack from behind. Out of a fight, a thief may sneak past Merzol in the
+slave pens. A worn cloak, boots and belt help. The game never rolled hide in shadows.
 
 ![Item boxes in the game: a Leather Belt's "Pick +5, Lock +5", Leather Boots' "Silent +10" and a Leather Cloak's "Hide +10", each at 24](docs/gear-boxes.png)
 
 ![Item boxes in the game: the Cloak of Elvenkind's "Hide 90-95%", 25,000; the Boots of Elvenkind's "Silent 95%", 20,000; both icons shimmering green](docs/elvenkind.png)
 
-**Always on** (no switch), with what worn gear adds: a cloak 10 to hiding, boots 10 to moving
-silently, a belt 5 to picking pockets and opening locks (plain ones cost 24; the [Cloak and Boots of
-Elvenkind](ITEMS.md#other-worn-items) do more: [their numbers](PLAYER-GUIDE.md#hiding-in-shadows)). Rules: [hiding in
-shadows](PLAYER-GUIDE.md#hiding-in-shadows), the kits that hide their own way in [Kits](KITS.md).
-How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab).
-
-**In Wake of the Ravager:** yes, the gear too; there the sequel's Boots (movement +6) add 20 to moving
-silently and its Gloves +3, held in a hand, 10 to climbing walls. Merzol's haystack is Shattered Lands' alone.
+**Always on** (no switch). Rules: [hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows), the kits that
+hide their own way in [Kits](KITS.md). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab). **Both games.**
 
 #### Picking pockets
 
-A thief's **Pick Pockets** button (a purse, where a priest's Turn Undead is on the USE screen), then
-a click on anyone in sight, not in a fight (over someone the pointer shows a purse while the pick is ready): made, one small thing goes into its backpack (or coins,
-the last try); failed, a move silently roll to slip away, else caught. The game has one pocket to
-pick, in the Trustee's talk. At night (Day and night on) people are drowsy: +10 to both rolls. Three weapons some people carry are worth 200 XP each to lift. A human's
-old thief class picks only once the new class's level passes it.
+A thief's **Pick Pockets** button (a purse, on the USE screen), then a click on anyone in sight, not
+in a fight: made, one small thing goes into its backpack; failed, a move silently roll to slip away,
+else caught. The game has one pocket to pick, in the Trustee's talk.
 
 **Always on** (no switch). Rules: [thieves' skills and picking
-pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#picking-pockets).
-
-**In Wake of the Ravager:** yes ([the purse there](RAVAGER.md#the-mod-in-the-sequel)).
+pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#picking-pockets). **Both games.**
 
 #### Reading old writing
 
-A thief's read languages (with INT's adjustment) is rolled where the story puts writing in the
-party's way that not everyone can read: the character who reads it, if a thief, rolls, and on a
-success reads it as the story's own readers do. In Shattered Lands, Dagolar's slime-covered book,
-which only a cleric, druid, preserver or psionicist could read before. In Wake of the Ravager, the
-Pay Schedule, which INT 17 or more read at once: now a thief rolls read languages first, and
-anyone it fails (or who isn't a thief) rolls INT: a d20 no higher than INT less 16 (5% at INT 17,
-10% at 18, 20% at 20, 30% at 22, never below 17), at each look. Reading it shows its pages and
-sets nothing the story checks. And Zydeko's scroll shelf, where a thief who reads the old records,
-once a game, earns 500 XP and finds a Stone Skin scroll among them. Nothing the story checks later
-is set earlier than it would be; the slime book's readers read as before. Every thief's Effects screen shows the chance, `READ LANG. 35%`.
+A thief's read languages is rolled where the story puts writing in the party's way that not everyone
+can read: Dagolar's slime-covered book in Shattered Lands; the Pay Schedule and Zydeko's scroll shelf
+in Wake of the Ravager.
 
 **Always on** (no switch). Rules: [thieves' skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets).
-How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#thief-skills-from-adds-table).
-
-**In Wake of the Ravager:** yes, its two places above.
+How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#thief-skills-from-adds-table). **Both games.**
 
 ## Graphics
 
@@ -1552,9 +1205,7 @@ classes. The picture shows them bare, as drawn for the mod.
 ![Humans (top), elves (middle) and half-elves (bottom), men on the left and women on the right, walking: the elves with pointed ears; the half-elf man fair-haired in a leather jerkin and green trousers, the half-elf woman with her golden hair in a bun, pointed ears, a purple cloak and red boots](docs/half-elves.png)
 
 **Always on** (no switch), both. How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#elves-and-half-elves).
-
-**In Wake of the Ravager:** the sequel's own figures, [redrawn in Shattered Lands' style](RAVAGER.md#shattered-lands-look-in-the-sequel).
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#elves-and-half-elves). **Both games.**
 
 ### What the party wears
 
@@ -1599,10 +1250,8 @@ palette would turn the outfits' browns grey and their plums magenta).
 ![Gerakis in the slave pens in magic gear, +2 leather pieces and the Searing Blade at his hip: sparks shimmer over the leather, and the blade's edge glints](docs/magic-glint.gif)
 
 **Always on** (no switch). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#what-the-party-wears)
-(and where the picture store can't be reached, on Dark Sun Recompiled).
-
-**In Wake of the Ravager:** the party is drawn as Shattered Lands' figures in the class outfits, on the map, in a fight, on the small figures and on the creation screen, with the worn gear over them as here (weapons, shields, armour, helms, cloaks, boots and belts, magic gear glinting in its icon's colour), the hair greying with age, and a second member with the same figure in their own outfit and gear.
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears)
+(and where the picture store can't be reached, on Dark Sun Recompiled). **Both games.**
 
 ### Shadows
 
@@ -1613,9 +1262,7 @@ own shadows fall. They are drawn on the floor first, so a shadow never covers a 
 ![The arena without shadows (left) and with them (right), the party in its outfits among the Sligs: each figure's outline darkened on the sand behind it, the sand's colours kept](docs/shadows.png)
 
 **Always on** (no switch). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#shadows).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#shadows). **Both games.**
 
 ### Dust
 
@@ -1625,9 +1272,7 @@ little and fade in about a second, behind the walls and figures.
 ![The party walking across the slave pens' floor, four moments: puffs of dust behind them, spreading and fading](docs/dust.png)
 
 **Always on** (no switch). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#dust).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#dust). **Both games.**
 
 ### See-through figures
 
@@ -1645,9 +1290,7 @@ better at saving against a spell aimed at them, for whoever can't detect invisib
 with the stab that gives her away.*
 
 **Always on** (no switch). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#see-through-figures).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#see-through-figures). **Both games.**
 
 ### The sequel redrawn
 
@@ -1659,9 +1302,7 @@ moving: [The sequel's figures redrawn](RAVAGER.md#the-sequels-figures-redrawn).
 
 ![The sequel's Umber Hulk, Mind Flayer, Yuan-ti and more, the sequel's figure above and the redraw below, each smaller, darker and more outlined when redrawn](docs/ravager-redraws-1.png)
 
-**Always on** in the sequel (no switch).
-
-**In Wake of the Ravager:** this is the sequel's own.
+**Always on** in the sequel (no switch). **Wake of the Ravager only.**
 
 ## Controls
 
@@ -1681,9 +1322,7 @@ the mouse at all.
 
 **Always on** (no switch); the ring has a choice in the tab's **In the game** section: *A red
 ring on the ground in a fight:* *... none* or *... under the enemy chosen with Tab* (the default). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#choosing-an-enemy-tab-enter-and-the-rings). **Both games.**
 
 ### Scrolling the map
 
@@ -1694,9 +1333,7 @@ have walked the party, in both games). The view can't be zoomed: the game draws 
 one scale, built into its drawing code.
 
 **Always on** (no switch). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#scrolling-the-map).
-
-**In Wake of the Ravager:** yes (started from the Loader).
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#scrolling-the-map). **Both games.**
 
 ### The view in fights
 
@@ -1706,9 +1343,7 @@ figure has walked off the screen, to bring it back. Out of fights the view follo
 game has it.
 
 **Always on** (no switch). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-view-in-fights).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-view-in-fights). **Both games.**
 
 ### The pointer in scenes, and where it starts
 
@@ -1724,11 +1359,7 @@ way, and in a window as fast as your desktop's pointer, fine enough to place an 
 ![The game's pointer in the SSI logo before the intro, and on the king's decree that opens a new game](docs/scene-pointer.png)
 
 **Always on** (no switch), both. How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-pointer-in-scenes-and-where-it-starts).
-
-**In Wake of the Ravager:** yes (started from the Loader): the pointer in its films (the intro and the others its film player plays)
-and in the narrated opening after START GAME, which a click now ends (the stock sequel skips its intro
-only with Shift held about a second, and its opening not at all), and the pointer's start and speed.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-pointer-in-scenes-and-where-it-starts). **Both games.**
 
 ### The whole party in view
 
@@ -1738,9 +1369,7 @@ whole party in view, and stays so after a fight. **6** still gathers the party i
 until the next fight or load.
 
 **Always on** (no switch). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-whole-party-in-view).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-whole-party-in-view). **Both games.**
 
 ### Spells on the Effects screen
 
@@ -1749,9 +1378,7 @@ spell. With the mod a click leaves a spell on; a psionic power still ends, as th
 is stopped. What else the screen shows: [the Effects screen](#the-effects-screen).
 
 **Always on** (no switch). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#spells-on-the-effects-screen).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#spells-on-the-effects-screen). **Both games.**
 
 ## Always on
 
@@ -1817,10 +1444,7 @@ time the screen opens):
 
 The Characters tab shows the same THAC0 and saves; without the Loader the game's own numbers come
 back. How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#thac0-saves-and-thief-skills).
-
-**In Wake of the Ravager:** yes, the same numbers as they stand, each weapon's THAC0 and a ranger's two
-skills too.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#thac0-saves-and-thief-skills). **Both games.**
 
 ### The creation screen
 
@@ -1838,9 +1462,7 @@ A new character starts with **nothing chosen**: no class, no psionic discipline,
 are marked when the screen opens or the race changes, so nothing is picked for you. The die rolls all
 six scores with no class picked (the least of each score is 3 then), and **DONE** does nothing until a
 class, a discipline and, for a cleric, druid or ranger, a sphere are chosen. How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-creation-screen).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-creation-screen). **Both games.**
 
 ### Spell slots on the USE screen
 
@@ -1853,9 +1475,7 @@ after resting. A preserver in armour reads `NO SPELLS IN ARMOUR` instead.
 ![The USE screen with K'ratchek's spell slots: a 2nd-level druid, five first-level slots](docs/use-slots.png)
 
 Rules: [spell slots](PLAYER-GUIDE.md#spell-slots). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#spell-slots-on-the-use-screen).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#spell-slots-on-the-use-screen). **Both games.**
 
 ### Charges in item boxes
 
@@ -1871,9 +1491,7 @@ Bow "Hit +1".
 ![A Stone Dagger's item box in the game: "Stone Dagger", "1D4-1/1D3-1" (a dagger does less to a large target: creature size), "Hit -2"](docs/hit-line-box.png)
 
 Rules: [weaker materials](PLAYER-GUIDE.md#what-each-class-may-use). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#charges-in-item-boxes).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#charges-in-item-boxes). **Both games.**
 
 ### The Effects screen
 
@@ -1900,9 +1518,7 @@ The Effects screen (Current Spell Effects) shows more in its lower panel and und
 ![The Effects screen for Cilla: the pointer on Armor's icon, and IMPROVED AC (10 CHARGES) at the foot; her own feature, SHADOW-WALKER, below](docs/effects-charges.png)
 
 How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-spells).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-games-spells). **Both games.**
 
 ### What a scroll says
 
@@ -1911,18 +1527,14 @@ YOU LEARN THE SPELL, YOU ALREADY KNOW THIS SPELL, YOU FAIL TO LEARN THE SPELL, T
 THAT LEVEL, or a Shinobi's YOU CAN NOT READ THE SCROLL and THAT IS NOT A SHINOBI SPELL. The game
 wrote these there too, but they never reached the screen. In Wake of the Ravager the same messages
 come up in the game's own message box over the inventory, for a few seconds. How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#preservers-int).
-
-**In Wake of the Ravager:** yes, and the sequel's messages stay on screen ([how](RAVAGER.md#the-mod-in-the-sequel)).
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#preservers-int). **Both games.**
 
 ### No manual check
 
 The game's copy protection is gone: leaving the sewers the first time, the game has a dragon ask for
 a word from the manual, and three wrong answers kill the party. Started from the Loader, the dragon
 doesn't come, and the game goes on as if it had been answered. How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#no-manual-check).
-
-**In Wake of the Ravager:** yes, the sequel's own check gone too.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#no-manual-check). **Both games.**
 
 ### Preservers' first spells
 
@@ -1933,9 +1545,7 @@ multiclass preserver too, and a [Scholar](KITS.md#preserver-kits) one more each 
 becomes a preserver picks its first two the same way. **EXIT** (twice) ends the picking, the rest
 being the game's own in its order; the character is already saved, so EXIT can't take you back.
 Rules: [the preserver](PLAYER-GUIDE.md#preserver), [learning preserver spells](PLAYER-GUIDE.md#learning-preserver-spells). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#preservers-first-spells).
-
-**In Wake of the Ravager:** yes, for the sequel's own grants ([how](RAVAGER.md#the-mod-in-the-sequel)).
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#preservers-first-spells). **Both games.**
 
 ### Psionic powers at creation
 
@@ -1948,26 +1558,16 @@ its powers, and the game's own party keeps the game's. Each of DONE's windows (s
 goes once its picks are made, so only one shows at a time over the creation screen *(the game left a closed
 window's picture on the screen, and the next was drawn over it)*. Rules: [the psionicist](PLAYER-GUIDE.md#psionicist), [psionics](PLAYER-GUIDE.md#psionics).
 How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#psionic-powers-at-creation).
-
-**In Wake of the Ravager:** yes ([how](RAVAGER.md#the-mod-in-the-sequel)).
+[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#psionic-powers-at-creation). **Both games.**
 
 ### Psionic defence modes
 
-Both games' manuals say that when a character is attacked psionically, "the game automatically
-activates whichever defense it deems appropriate". Now it does: against Psychic Crush, Ego Whip, Id
-Insinuation or Psionic Blast, a party member defends with the best defence mode it knows and has the
-PSP for, at the manual's power score, paying the mode's PSP for that attack. Intellect Fortress
-guards the members a square from its owner too, and everyone keeps Mind Blank's WIS − 7, free. *(The
-game used a defence mode only once it had been used from the USE screen, and then at 1 plus half its
-PSP, whatever the character's WIS: Mind Blank and Thought Shield never helped, and the others only at
-WIS 10 or less.)*
+Against a psionic attack a party member defends with the best defence mode it knows and has the PSP
+for, at the manual's power score, as both games' manuals say; everyone keeps Mind Blank's WIS − 7,
+free. The game used a mode only once used from the USE screen, and too weakly to help.
 
 **Always on** (no switch). Rules, with each mode's score and cost: [psionics](PLAYER-GUIDE.md#psionics).
-How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#psionic-defence-modes).
-
-**In Wake of the Ravager:** yes, the same ([how](RAVAGER.md#the-mod-in-the-sequel)).
+How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#psionic-defence-modes). **Both games.**
 
 ### Looting a body: T and Shift+T
 
@@ -1977,9 +1577,7 @@ order, with a free cell; what doesn't fit stays, and so do the plain weapons for
 take them too). The purse jingles and the dice log says who took what (`Lex takes Slavepen key,
 Grapes, Guava (4), Obsidian Bloodwrath +1`). *Without the mod:* two clicks a thing, a body at a
 time. How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#looting-a-body-t-and-shiftt).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#looting-a-body-t-and-shiftt). **Both games.**
 
 ### Selling plain gear: S
 
@@ -1992,9 +1590,7 @@ for it alone (60% with [shops as in AD&D](#the-leaders-cha-at-shops)), and the s
 with the money and the backpack as they are now; **LEAVE IT** keeps everything. The shop stays open
 either way. With nothing to sell, NOTHING TO SELL shows under the figure. The dice log lists the sale
 (`Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...`). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#selling-plain-gear-s).
-
-**In Wake of the Ravager:** yes.
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#selling-plain-gear-s). **Both games.**
 
 ### M, U and I: open a screen, close it again
 
@@ -2002,9 +1598,7 @@ either way. With nothing to sell, NOTHING TO SELL shows under the figure. The di
 couldn't close it, does nothing on the map now: **M** is the one map key. **U**
 and **I** open the USE and inventory screens and close them when pressed a second time; **U** on the
 inventory, or **I** on USE, switches to the other, as in the game. How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#m-u-and-i-open-a-screen-close-it-again).
-
-**In Wake of the Ravager:** yes (M is the sequel's own overhead map; O does nothing on the map there too).
+[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#m-u-and-i-open-a-screen-close-it-again). **Both games.**
 
 ### Magic items' icons
 
@@ -2024,11 +1618,7 @@ Bracers of Defense have icons of their own, drawn pixel by pixel, their edges an
 that colour. No glow covers more than 15% of an icon (the games' own: 3 to 12%): where a whole blade or
 head would glow, sparks run along it. Which item shines in which: [icons and names](ITEMS.md#icons-and-names). How it works:
 [the icons](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-items)
-and [the shine and its colours](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#magic-items-shine-and-item-pictures).
-
-**In Wake of the Ravager:** yes, in its shops too, and an item both games have glows in the same colour
-in each (Shattered Lands'), what the party brings across too ([Shattered Lands' look in the
-sequel](RAVAGER.md#shattered-lands-look-in-the-sequel)).
+and [the shine and its colours](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#magic-items-shine-and-item-pictures). **Both games.**
 
 ### Spells on the ground
 
@@ -2040,9 +1630,7 @@ Fire Seeds' burst, and Whirlwind's funnel of dust, which turns as you watch.
 ![Whirlwind in the arena: a tall grey funnel of dust turning beside the party, its dust trailing over the sand](docs/whirlwind.gif)
 
 How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest).
-
-**In Wake of the Ravager:** the sequel's own pictures for its own spells, and Whirlwind's funnel.
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest). **Both games.**
 
 ### The game's bugs, fixed
 
@@ -2053,6 +1641,4 @@ page of their own, grouped by kind: [The game's bugs, fixed](GAME-BUGS.md) (some
 With the game's people wearing their weapons and armour from the start (one of those fixes: [who
 turns up](GAME-BUGS.md#who-turns-up-and-how)), the mod also puts on what else they carry to wear: a
 cloak, a belt, boots, an amulet and up to two rings, which the game never did. Each counts by the
-same rules as the party's.
-
-**In Wake of the Ravager:** most: [in Wake of the Ravager](GAME-BUGS.md#in-wake-of-the-ravager).
+same rules as the party's. **Both games** (most of them: [in Wake of the Ravager](GAME-BUGS.md#in-wake-of-the-ravager)).

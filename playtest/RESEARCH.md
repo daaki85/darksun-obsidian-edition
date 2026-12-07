@@ -8,7 +8,7 @@ Tools: [TOOLS.md](TOOLS.md).
 | Page | What it covers. |
 |---|---|
 | [RESEARCH-MEMORY.md](RESEARCH-MEMORY.md) | The game's records (the party, items, fights and foes, spells and powers, creation and levels) and how to read and write them in memory for a test. |
-| [RESEARCH-PICTURES.md](RESEARCH-PICTURES.md) | The game's sounds, the see-through figures, the picture store, frame rate and cycles, the picture and the music device, zooming the view (VGA tests), and the figure prototypes in the game. |
+| [RESEARCH-PICTURES.md](RESEARCH-PICTURES.md) | The game's sounds, the see-through figures, the picture store, frame rate and cycles, the picture and the music device, zooming the view (VGA tests), the figure prototypes in the game, and research with pictures not for the docs (outfit and portrait checks, dust, the map at night and the lights, an icon's shimmer, the Loader's window, video for a trailer). |
 | [RESEARCH-CODE.md](RESEARCH-CODE.md) | The game's scripts and code, the unchanged game, DOSBox-X, and the recompiled program as the target. |
 | [RESEARCH-RAVAGER.md](RESEARCH-RAVAGER.md) | Setting up, starting and driving the sequel, its rules as the port found them, and its dice log. |
 | [RESEARCH-RAVAGER-SCREENS.md](RESEARCH-RAVAGER-SCREENS.md) | The sequel's picture cache, figures, shadows and shine, what's on screen where, its fights and spells, its screens, item boxes, item types and weapons, its map and its combat log's panel. |

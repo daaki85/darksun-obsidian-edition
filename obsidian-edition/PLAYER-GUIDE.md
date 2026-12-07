@@ -21,9 +21,9 @@ without it.
 there too, unless an *In Wake of the Ravager* line under it says what differs (most often the levels
 past Shattered Lands' cap: [the higher levels](#in-wake-of-the-ravager)). What the sequel hasn't
 got yet is on [the Wake of the Ravager page](RAVAGER.md#not-in-the-sequel-yet).
-The [features page](FEATURES.md) has every rule in full detail, and the
-[Kits](KITS.md) page each kit's numbers, and the [Weapon specs](WEAPON-SPECS.md) page
-weapon specialization's: the guide links to their tables.
+This guide holds the rules in full. The [features page](FEATURES.md) is the catalogue: each
+change in a few lines, its switch, and a link here; the [Kits](KITS.md) page has each kit's numbers,
+and the [Weapon specs](WEAPON-SPECS.md) page weapon specialization's.
 
 ## Contents
 
@@ -60,6 +60,7 @@ weapon specialization's: the guide links to their tables.
   - [Spell slots](#spell-slots)
   - [Learning preserver spells](#learning-preserver-spells)
   - [How spells work](#how-spells-work)
+  - [Spells and psionics as the manual describes them](#spells-and-psionics-as-the-manual-describes-them)
   - [Spell lists](#spell-lists)
   - [Status effects](#status-effects)
   - [Resting](#resting)
@@ -153,8 +154,10 @@ What the scores do:
   |---|---|---|---|---|---|---|---|---|---|
   | Shops ask | full price | 5% less | 10% less | 15% less | 20% less | 25% less | 30% less | 35% less | 40% less |
 
-  Shops pay 60% of an item's price when you sell. A magical item you sell (and the
-  Eternal Light Coin) stays in the merchant's stock, to buy back; anything else sold is gone. *Without
+  Shops pay 60% of an item's price when you sell, so nothing can be bought and sold back at a
+  profit. A magical item you sell (a plus or a power, and the Eternal Light Coin) stays in the
+  merchant's stock, offered at its price less the CHA discount, to buy back; anything else sold is
+  gone. *Without
   the mod:* CHA makes no difference to prices, shops pay the full price, and
   everything sold is gone. *In Wake of the Ravager:* the same, with a
   shopkeeper's own discount on top.
@@ -1083,7 +1086,8 @@ award comes (the dice log shows it: `+12 for Fighter, STR 17`), so it needs the
 Loader following the game; a level that the bonus alone reaches comes with the
 next award. In Wake of the Ravager too. *Without the mod:* no bonus.
 
-Levels stop at a cap of **749,999 XP**, shared out: a character of one class
+Levels stop at a cap of **749,999 XP** (the most that keeps a druid from 13th and a preserver from
+12th, where it would cast 6th-level spells), shared out: a character of one class
 goes up while its next level needs no more; two classes share it evenly
 (374,999 each), three too (249,999); and a human who changed class has the
 cap less what its old classes' levels needed (the game starts the new class
@@ -1244,7 +1248,11 @@ What the higher levels bring there:
 *In Wake of the Ravager:* the same, and past 20th the same gains a level.
 
 - **Every hit die is rolled twice and the better kept,** at creation (one die
-  for every starting level) and at every level up. *Without the mod:* one roll.
+  for every starting level) and at every level up (the switch *Hit dice: the better of two*, on
+  by default). It is not AD&D's rule, but it softens a bad roll: a d10 gives 7.15 on average
+  instead of 5.5, a d4 3.1 instead of 2.5. CON's least, a half-giant's double and a multiclass
+  share come after (`Cilla's 3rd Ranger level: hit points d10 = 2 and 7, the better 7`).
+  *Without the mod:* one roll.
 - **The hit points are as rolled:** clicking them on the creation screen does
   nothing. Changing CON there adds or takes off its bonus for every level.
   *Without the mod:* a click sets them anywhere the dice could have, and a
@@ -1262,7 +1270,9 @@ What the higher levels bring there:
   24-25 (−1 at 4-6); for anyone else at most +2.
 - **A character of several classes** adds CON's bonus to every die (the
   fighter's bonus on every die if one of its classes is a warrior), and the
-  total is divided by the number of classes. *Without the mod:* the dice are
+  total is divided by the number of classes, as *Demihuman Deities* (TSR, 1998) sets out AD&D's
+  rule (`Gerrard's 4th Fighter level: hit points d10 = 8, +3 CON 17, into the total shared by 2
+  classes`). A human who changed class isn't affected. *Without the mod:* the dice are
   added and the total divided, and CON's bonus counts once a level of the
   highest class.
 - At 0 hit points a character is Out Cold; at −10, dead.
@@ -1327,12 +1337,25 @@ walk is over.
   and R again hides them, and the choice is kept. A marked square is one click away (behind a wall
   the farthest may take two: click a nearer one first).
 - Nobody walks through anybody, allies included; corners can be cut.
-- **Attacks of opportunity**: stepping out of an enemy's reach (from a square beside it), shooting
-  beside an enemy that came up this round (at anyone else), or attacking bare-handed draws a free
-  blow from it: a character's one swing, a monster's whole set ([attacks of
-  opportunity](FEATURES.md#attacks-of-opportunity)). An enemy has 3 blows a round as a warrior or
-  monster, else 1, +1 per 5 levels, and strikes each creature once until its next turn. R's crosses
-  are red where a walk draws blows. Casting is safe.
+- **Attacks of opportunity** (*Player's Option: Combat & Tactics*' threatened squares, for the
+  party and its foes alike): an enemy beside a creature (one square, diagonals too) gets a free blow
+  at it when it:
+  - **walks out of the enemy's reach**, a step from a square beside it to one that isn't; walking
+    past an enemy draws its blow too, once;
+  - **shoots or throws** at anyone but that enemy, in the round the enemy first came beside it (a
+    foe already beside the shooter when the round began strikes no more for a shot);
+  - **attacks bare-handed** (no melee weapon in its hands; a thri-kreen fights with its claws),
+    unless its target has no weapon either: each enemy beside it strikes.
+
+  Casting a spell draws no blow, and there is no facing: an enemy threatens every square round it.
+  An enemy has **blows a round**: a warrior (a ranger too) or a monster 3, anyone else 1, and 1 more
+  for each 5 levels (a monster's hit dice), by its best class. It strikes a creature once at most
+  until its own next turn, and not while helpless, Paralyzed or Afraid. A character's blow is one
+  swing, a monster's its whole set of attacks, and it costs the striker nothing of its own turn. A
+  walker or shooter felled by a blow stops there. R's crosses are red where a walk draws blows, and
+  with the walk arrow on one, "2 attacks of opportunity" floats over the member. The dice log says
+  each: `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)`, then
+  the blow.
 - **F10 takes a move back** (the game's own key): the character stands where
   its turn began, with its movement, and can walk again, after the last step
   too ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).
@@ -1350,6 +1373,8 @@ always misses, but **there are no critical hits**: a 20 does ordinary damage.
 To-hit changes with:
 
 - STR in melee, DEX with missiles;
+- an elf's +1 with a bow, a long sword or a short sword (`+1 elf` in the dice log), a halfling's with
+  a sling or a staff sling;
 - the weapon's plus, or a plain weapon's material
   ([weaker materials](#what-each-class-may-use));
 - weapon specialization;
@@ -1361,7 +1386,8 @@ Damage is the weapon's dice, its plus, specialization's bonus and, in melee,
 STR's bonus; at least 1.
 
 A **held** (Paralyzed) or **Out Cold** target is hit automatically, a 1 too,
-for normal damage, as in AD&D; a held party member too. *Without the mod:* the
+for normal damage, as in AD&D; a held party member too. A Mirror Image can still take the
+blow. *Without the mod:* the
 d20 was rolled as ever, and a hit did double damage.
 
 ### Two weapons
@@ -1383,8 +1409,9 @@ With a melee weapon in each hand:
 A weapon and a shield, or a weapon and a bow or sling, aren't two weapons.
 [Cahulaks](#cahulaks), a head in each hand, fight under the same penalties.
 
-*Without the mod:* no penalty (a small bonus at DEX 5 or less), and each hand
-attacks at the character's full rate.
+*Without the mod:* no penalty (a small bonus at DEX 5 or less), each hand
+attacks at the character's full rate, and the weapons swing in the order they were got, a left
+hand's first if it was got first.
 
 ### From behind, and backstabs
 
@@ -1470,7 +1497,7 @@ means no hiding: get clear first (a Shadowblade tries anyway).
   warns or fights.
 - A worn cloak adds 10 to hiding in shadows and worn boots 10 to moving
   silently, up to 95. A worn belt adds 5 to a thief's picking pockets and
-  opening locks. The inventory screen's thief skills count them.
+  opening locks. Plain ones cost 24 each, and their item boxes say what they add. The inventory screen's thief skills count them.
 - The **Cloak of Elvenkind** makes its wearer all but invisible: it hides at
   95 under the open sky and 90 under a roof, never halved by the light (or
   with its own chance, if that is better). The **Boots of Elvenkind** make it
@@ -1491,7 +1518,8 @@ death (`PPD`), rod, staff and wand (`RSW`), petrification and polymorph
 (`PP`), breath weapon (`BW`) and spell (`SP`). Each character's five numbers,
 by class and level, are on the inventory screen's panel and on View Character.
 They are the Player's Handbook's by class group and level, a psionicist's Dark
-Sun's own (a character of several classes has the best of each), set at each
+Sun's own (a character of several classes has the best of each; kits change some of these
+tables), set at each
 level up and again each time a game is loaded (so a party from before is put
 right at once). A dwarf's or halfling's CON bonus comes off a warrior's, but no
 save goes below 2. PPD/RSW/PP/BW/SP:
@@ -1510,9 +1538,13 @@ save goes below 2. PPD/RSW/PP/BW/SP:
 the table's last row, so a warrior stayed at 11/11/11/13/11 from 10th level and
 no save went below 8; and a psionicist saved as a thief.
 
-- **Spells are saved against with the spell save**, except poisons, death
-  spells and psionic attacks (paralysis, poison and death).
-- **Against fire, cold and electricity spells, DEX helps you dodge:**
+- **Spells are saved against with the spell save**, except those marked for paralysis, poison and
+  death, as in AD&D: the poison clouds, Poison, Slay Living and the psionic attacks. The dice log and
+  the Loader's Spells tab name the save used.
+- **Against fire, cold and electricity spells** (and nine monsters' attacks of the kind), **DEX
+  helps you dodge**, its defensive adjustment added as AD&D does for what can be dodged: 35% to
+  save a Fireball at DEX 12, where the game's doubled d20 gave 70%, and 60% at DEX 21 (`+5 DEX 21
+  dodging`):
 
   | DEX | 1-2 | 3 | 4 | 5 | 6 | 7-14 | 15 | 16 | 17 | 18-20 | 21-23 | 24-25 |
   |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -1527,7 +1559,7 @@ Other modifiers:
 | Modifier | On |
 |---|---|
 | WIS: −6 at 1, −4 at 2, −3 at 3, −2 at 4, −1 at 5-7, +1 at 15, +2 at 16, +3 at 17, +4 at 18 or more | mind-affecting spells, charms, holds, fear and illusions |
-| CON: −2 at 1, −1 at 2, +1 at 19-20, +2 at 21-22, +3 at 23-24, +4 at 25; dwarves and halflings +1 more for every 3.5 points of CON (against poison, with [CON as in AD&D](FEATURES.md#con-as-in-add), in place of CON's own) | paralysis, poison and death |
+| CON: −2 at 1, −1 at 2, +1 at 19-20, +2 at 21-22, +3 at 23-24, +4 at 25; dwarves and halflings +1 more for every 3.5 points of CON (against poison, with [CON as in AD&D](FEATURES.md#con-as-in-add), in place of CON's own: a dwarf with CON 19 saves at +5, not +6) | paralysis, poison and death |
 | Druids +2 | fire and electricity |
 | Psionicists +2 | mind-affecting spells and charms |
 | Bless +1, Barkskin +1, Spirit Armor +3 (not PPD), Prayer ±1, a ring or cloak of protection +1 | every save |
@@ -1620,7 +1652,8 @@ and the same race and DEX adjustments.
   pocket the game has to pick: when the game asks, at certain locks, traps
   and walls. A locked and trapped chest the mod adds asks a thief to check
   it for traps first, then to pick the lock (a thief who fails must gain a thief
-  level before trying that lock again, though another thief may try); anyone
+  level before trying that lock again, though another thief may try, as *Player's Option: Skills &
+  Powers* has it); anyone
   else may try to bash it open, which sets off a trap still in it. A trap
   that goes off may still be avoided by the party's best at find/remove
   traps.
@@ -1668,12 +1701,19 @@ and the same race and DEX adjustments.
   `Daaki picks Kalzith's pocket: d100 = 71, needs 63 or less -> failed`, then
   `Daaki moves silently to get away: d100 = 12, needs 55 or less -> success`.
 - **Read languages** is rolled when a Shinobi reads a scroll, and when a thief
-  reads [old writing](FEATURES.md#reading-old-writing) the story puts in the
-  way: Dagolar's slime-covered book in Shattered Lands, the Pay Schedule and
-  Zydeko's scroll shelf in Wake of the Ravager. At the Pay Schedule anyone it
-  fails, or who isn't a thief, rolls INT: a d20 no higher than INT less 16 (5%
-  at INT 17, 30% at 22). The Effects screen shows every thief's chance,
-  `READ LANG. 35%`.
+  reads old writing the story puts in the party's way that not everyone can read: the character who
+  reads it, if a thief, rolls, and on a success reads it as the story's own readers do.
+  - Shattered Lands: Dagolar's slime-covered book, which only a cleric, druid, preserver or
+    psionicist could read before (they still read it as before).
+  - Wake of the Ravager: the Pay Schedule, which INT 17 or more read at once. Now a thief rolls read
+    languages first, and anyone it fails, or who isn't a thief, rolls INT at each look: a d20 no
+    higher than INT less 16 (5% at INT 17, 10% at 18, 20% at 20, 30% at 22; none below 17). Reading
+    it shows its pages and sets nothing the story checks.
+  - Wake of the Ravager: Zydeko's scroll shelf, where a thief who reads the old records, once a
+    game, earns 500 XP and finds a Stone Skin scroll among them.
+
+  Nothing the story checks later is set earlier than it would be. The Effects screen shows every
+  thief's chance, `READ LANG. 35%`.
 
 *Without the mod:* the game's own chances, which run much higher (a base of its
 own plus 4 a level), and a penalty when a thief holds anything in either hand,
@@ -1825,7 +1865,9 @@ limits:
   time.
 - **Caster level** is the caster's best level in a class whose sphere has the
   spell. A ranger casts at its level less 7, for what it may cast and for
-  damage and duration alike. An elemental spell works only for a priest of
+  damage and duration alike (a 9th-level ranger's Protection from Evil lasts 6 rounds, not 27); a
+  Seeker at its level less 5, a Justifier less 9. *Without the mod:* damage and duration by its
+  whole ranger level. An elemental spell works only for a priest of
   that element.
 - **Area spells catch the caster** and the party.
 - **Hold Person, Charm Person and Charm Person or Mammal** don't work on a
@@ -1853,8 +1895,7 @@ limits:
   on): twenty-four spells and two psionic powers, and seven monsters, as the manual
   has them (Solid Fog for a few rounds, not the whole fight; Hold Undead only
   on undead of the caster's level or lower; Strength by class; shadows that
-  drain STR; the list is in [How the game
-  works](HOW-THE-GAME-WORKS.md#the-spells-and-powers-it-changes)).
+  drain STR; the list is [below](#spells-and-psionics-as-the-manual-describes-them)).
 - **Turn Undead**, the cleric's button on the USE screen, follows AD&D's
   turning table (part of the manual's spells, above): it tries each undead in its area,
   one at a time; by the undead's hit dice and the cleric's level, a d20 turns it
@@ -1865,10 +1906,18 @@ limits:
   *Without the mod:* each success destroyed, and a failure
   could be tried again and again.
 - **By day and at night**: a cleric, druid or ranger of fire under the open
-  sky by day casts priest spells a level higher (with Day and night off, every hour is day); at
+  sky by day casts priest spells a level higher, for their duration and damage, the mod's new
+  priest spells too (with Day and night off, every hour is day); at
   night (Day and night on) under the open sky a shot is 2 worse to hit unless
-  the shooter is a dwarf, elf or half-elf (the races that see in the dark).
-  [Day and night](FEATURES.md#day-and-night).
+  the shooter is a dwarf, elf or half-elf (the races that see in the dark: by the Dark Sun rules
+  humans, half-giants, halflings, muls and thri-kreen don't). Undead are 1 better to hit at night,
+  and count a hit die more against Turn Undead. [Day and night](FEATURES.md#day-and-night).
+
+  ```
+  Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 13+ (40%), hits AC 1, target AC 3 -> miss
+      THAC0 14, +1 DEX, -2 in the dark = 15
+  Seneca turns Zombie: d20 = 9, needs 13+ (priest level 3 vs 3 HD, 1 more at night, AD&D's table) -> not turned: can't try again on it this fight
+  ```
 - **Resting** heals by the priests' spells left and a night's rest, not to
   full: [Resting](#resting).
 - **Mirror Image**'s images take each hit, and each foe's spell aimed at one
@@ -1892,8 +1941,13 @@ limits:
 - **Cause Serious and Critical Wounds** do 2d8+1 and 3d8+3, as the Cure spells
   heal (Light: 1d8 both ways). *Without the mod:* 2d9 and 3d9.
 - **Enlarge** adds 10% a caster level to the weapon's dice only, rounded up;
-  STR and magic are added after. *Without the mod:* to the whole melee damage,
-  STR included.
+  STR and magic are added after, as the Player's Handbook (p. 173) has it, and an Enlarged creature
+  counts as large ([size](#size)). *Without the mod:* to the whole melee damage, STR included,
+  rounded down.
+
+  ```
+  Gerakis hits Screamer Beetle for 21: 1d8 = [4] -1 bone +2 specialized +3 Wild Fighting +12 STR 24 +1 Enlarge (the dice 4 x110% = 5, level 1)
+  ```
 - Shillelagh, Flame Blade and Spiritual Hammer need an empty hand. A weapon
   spec counts with them as with a club, a long sword and a mace.
 - Six **new wizard spells**, learnt like any other:
@@ -1922,6 +1976,167 @@ limits:
   - **Friends** (1st level, on the caster): CHA + 2d4 (at most 25) for 1d4
     rounds and 1 a caster level, for better prices when the party leader casts
     it. Casting it again replaces it; a CHA of 25 already is left as it is.
+
+### Spells and psionics as the manual describes them
+
+A rule change, always on ([the feature](FEATURES.md#spells-and-psionics-as-the-manual-describes-them)).
+Twenty-four of the manual's spells and two psionic powers whose saves, times, damage or effects part from
+the manual (pp. 30-86: the bestiary, spells and psionics) are set as the manual has them (the mod's Cat's
+Grace by the Tome of Magic's dice; the mod's Heal cures Feeblemind), a priest's Turn Undead goes by AD&D's
+turning table ([how the game works](HOW-THE-GAME-WORKS.md#adds-turning-table)), a monster's level for its
+saves is its hit dice, and seven monsters' powers are as the manual describes them
+([below](#the-monsters-as-the-manual-describes-them)). Some spells are left as the game has them
+([known differences](#known-differences-left-as-they-are)). What the game does without the mod, spell by
+spell: [How the game works](HOW-THE-GAME-WORKS.md#spells-and-effects).
+How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them).
+
+#### The spells and powers it changes
+
+| Spell | The game | As the manual |
+|---|---|---|
+| Bestow Curse | no saving throw; gone by the target's next turn (0 rounds); Dispel Magic and Bless ended it | Cursed, −1 to hit (not the manual's −4 on attacks and saves), on a failed save; it lasts until Remove Curse ends it, and Dispel Magic and Bless don't |
+| Remove Curse | ends no curse | ends Cursed: Bestow Curse's, Curse's and the sequel's Heat Exhaustion's |
+| Dispel Magic, Bless | end a curse | leave it |
+| Blood Flow | Paralyzed 1d4 rounds, no save | a save negates it |
+| Flaming Sphere | 2d4 fire, a save halves it | a save negates it |
+| Solid Fog | Stuck until removed | Stuck 1d3 rounds + 1 a caster level |
+| Minor Spell Turning | turns one spell, then never ends | turns 1st- to 3rd-level spells for 3 rounds a caster level |
+| Cause Fear | Afraid 1 round a caster level | Afraid 1d4 rounds |
+| Quicksand | Stuck while in it, a save allowed | Stuck while in it, no save |
+| Turn Pebble to Boulder | 6d6 (6-36) | 3d6+8 (11-26) |
+| Ironskin | 1d6 blows stopped | a blow stopped for each caster level |
+| Stinking Cloud | 1d6 rounds | 1d4+1 rounds |
+| Chaos | only warriors may save | warriors, and creatures of INT 21 or more or 4 or less |
+| Free Action | ends Paralyzed and Slowed only | also frees the Stuck: Web, Solid Fog, Quicksand, Entangle, Grease (a Poisoned creature stays Paralyzed, as in the game) |
+| Color Spray | every creature saves | only creatures of more levels than the caster save (the rest at -100: they can't, even on a natural 20, as against Chaos and Cloudkill) |
+| Hold Undead | any undead | only undead of no more levels (hit dice) than the caster's level; the rest are immune |
+| Minute Meteors | one blast of 1d4 a caster level (at most 10d4) | five globes of 1d4, each aimed and landing on its own (with [Spells roll to hit](#how-spells-work), each rolls with +2) |
+| Flame Arrow | one blast of 5d6 for every five caster levels (10d6 at level 10) | a bolt of 1d6 + 4d6 fire (5d6) for every five caster levels, at least one, each aimed and landing on its own (AD&D's bolts; no attack roll, no save, as the manual) |
+| Fire Shield | the caster takes half damage from fire and cold spells | and saves at +2 against them (its description says so) |
+| Blur | attackers −2 to hit | and +1 on its creature's saves against spells |
+| Chill Touch | 1 STR off on a failed save, gone at once (the spell gives the effect no time); an undead takes the damage | 1 STR off (Weakened) for an hour; an undead takes no damage and is Afraid 1d4 rounds instead |
+| Cloudkill | 1d10 poison, a save at −2 halves it; creatures of 6th level or lower "can't save" (and so saved: [the game's saving throws](HOW-THE-GAME-WORKS.md#the-games-saving-throws)) | under 4 levels (hit dice): dies, no save; 4 or 5: a failed save kills; 6 and up: the damage, a save halving it |
+| Feeblemind | INT and WIS 3, no spells; nothing cures it | no psionic powers either; Heal cures it, INT and WIS as they were |
+| Lower Resistance | magic resistance halved while it lasts | 30% + 1% a caster level off (at least 0); the cast's own check the same, the two not added up |
+| Strength | STR + 1d6 for anyone | 1d8 for a warrior (fighter, gladiator, ranger), 1d6 a priest, rogue or psionicist, 1d4 a wizard; a multiclass character's best; not added to Adrenalin Control's (the bigger counts) |
+| Cat's Grace (the mod's) | DEX + 1d6 for anyone | 1d8 a rogue, 1d6 a wizard, warrior or psionicist, 1d4 a priest (the Tome of Magic's); the best; two not added up |
+| Rainbow Pattern | Paralyzed 1d3 rounds, whatever happens to it | Paralyzed 1 round a caster level, ended by any damage to the creature |
+| Cell Adjustment (psionic) | heals 2 HP, cures disease | heals 1d4 HP, cures disease |
+| Biofeedback (psionic) | AC −1, and 2 off each blow (and other crushing, edged or pointed damage), leaving 0 of a blow of 2 or less | the same, but at least 1 left |
+| Turn Undead | a d20 against its own number: destroyed or nothing, as often as the priest likes | AD&D's turning table ([the table](HOW-THE-GAME-WORKS.md#adds-turning-table)): turned undead flee, D destroys, D\* destroys more of the kind, and a priest who fails can't try that undead again in the fight |
+
+**A monster's level for saves.** A monster with no class (an elemental, a slaad, Mastyrial, the
+Rampager) had level 0 for its saves, so Cloudkill slew it whatever its size, Scare frightened it,
+and Dismissal's and Color Spray's level checks took it for the weakest there is: with the mod
+its level for saving throws is its hit dice (the game's level everywhere else is left as it
+was).
+
+**The saves that couldn't fail.** In the game a creature that "can't save" (Chaos for all but
+warriors, Cloudkill on the weak, Scare below 6th level, and the mod's Color Spray) always saved.
+That is [a bug fixed](GAME-BUGS.md#spells-and-psionics): "can't
+save" fails, even on a natural 20 ([what the game did](HOW-THE-GAME-WORKS.md#the-games-saving-throws)).
+
+#### Each spell in more detail
+
+- **Fire Shield**: +2 on its caster's saves against spells of fire or cold
+  (`+2 Fire Shield` in the log's save line); the half damage from them and the
+  damage a melee attacker takes back are the game's own.
+- **Blur**: +1 on its creature's saves against spells (`+1 Blur`), beside the
+  game's −2 to attackers.
+- **Chill Touch**: the game already takes 1 STR off a creature that fails its
+  save (Weakened), but gave the effect no time, so it ended at once; it now
+  lasts an hour (60 rounds), the STR coming back after (AD&D's lost Strength
+  comes back a point an hour). Each touch takes 1 more. On an undead (which, in
+  AD&D, takes no damage or STR loss and flees) it does nothing but make the
+  undead Afraid for 1d4 rounds, no save:
+  `Chill Touch on Zombie, undead: no damage, no STR lost; Afraid 1d4 = 3 rounds instead`.
+  With [Spells roll to hit](#how-spells-work) the touch rolls first.
+- **Cloudkill** by the target's level for saves (a monster with no class: its
+  hit dice): under 4, it dies with no saving throw; 4 or 5, it saves against
+  poison (at the record's −2) or dies; 6 and up, the damage as before, a save
+  halving it. The death is the cloud's own damage a thousand times over, each
+  time the cloud strikes (as cast and at each round in it):
+  `Cloudkill: Guard dies (under 4 HD: no save; its level for saves 3)`.
+  AD&D's bands are by hit dice (4+1, 6); the game's levels are whole numbers.
+- **Feeblemind**: the game already makes INT and WIS 3 while it lasts, and
+  they come back as they were when it ends; it stops spells. With the mod it
+  stops psionic powers too (each fails its power
+  check, costing half the PSP as any failed check does:
+  `Seneca is feebleminded: Biofeedback can't be used (no psionics)`), and the
+  mod's Heal (with [the new spells](FEATURES.md#6th-level-priest-spells)) cures it: `Heal cures Seneca's Feeblemind: INT and WIS as they were`.
+  Dispel Magic still can't (the game's rule). The scores are worked out afresh
+  from the character sheet's, which Feeblemind never changes.
+- **Lower Resistance**: the creature's magic resistance 30% + 1% a level of the
+  caster lower, at least 0 (`-40 Lower Resistance on it, level 10`), where the
+  game halved it; the level is the cast's, kept with the effect. Cast at a
+  creature already under one, the bigger of the two counts.
+- **Strength** and **Cat's Grace** roll by the target's classes, the best die of
+  a multiclass character's: `Strength: 1d8 = 6 (fighter) -> Ester's STR +6`.
+  Adrenalin Control stays 1d6. Strength and Adrenalin Control on one creature
+  don't add up: the bigger counts (Strength 1 and Adrenalin Control 4 make STR +4).
+  A second Strength or Cat's Grace replaces the first (the game's own).
+- **Rainbow Pattern** holds 1 round a caster level (its record's time), and a
+  creature it holds is freed by any damage, a blow or a spell
+  (`Guard takes 20 damage: Rainbow Pattern's hold on it ends`); Hold Person's
+  and the others' Paralyzed aren't touched. The pattern itself stays on the
+  ground for a few rounds (2d3, the game's), and anyone in it (the caster too)
+  saves again each turn.
+- **Cell Adjustment** heals 1d4 hit points (the game's 2), and its record already
+  cures disease: `Cell Adjustment: 1d4 = 3 -> Seneca healed 3 HP, and Seneca is cured of disease`.
+- **Biofeedback**: the game already takes 2 off each blow (melee or missile) and
+  any other crushing, edged or pointed damage, but a blow of 2 or less did none;
+  now at least 1. The log's hit line shows it (`-2 Biofeedback`).
+
+#### The monsters as the manual describes them
+
+*Mild spoilers: some monsters and people by name.*
+
+Where the manual (pp. 30-54, the bestiary) gives a monster a power its record hasn't, or the record
+a power the manual hasn't:
+
+| Monster | The game | As the manual |
+|---|---|---|
+| Shadow | 1d4+1, and 2d6 cold, each hit; cold hurts it | its chilling grasp's light 1d4+1, and **1 STR drained** each hit, no save (Weakened for 2d4 turns; each hit its own, so they add up, STR never below 3); unaffected by cold, +1 weapons to hurt it (as before) |
+| Greater Shadow (the 6-HD Shadow, Shadow Guard, King, Prince and Worker, Cragg, Tanelyv, Tristram, Tynan) | 2 attacks of 2d6, each paralysing for 2d6 rounds (a save); any spell hurts it in full | 2 attacks of 2d6 and **1 STR drained** each hit, as the shadow's; "unaffected by cold-based attacks"; +1 weapons, AC 4, HD 6 and THAC0 15 as before |
+| Babau | its claws a corroding touch (worn armour and the weapon held may be eaten) | its horn's **deadly poison** (the priests' Poison, AD&D's: a save against poison, else death, in a fight too) |
+| Blue Slaad | disease, 1 rake in 10 | its bite's **deadly poison**, as the babau's |
+| Tari | no disease; HD 2, THAC0 18, AC 10, a 1d2 bite | a bite of **1d3** that brings **disease 1 in 20** (a save against poison), HD 3, THAC0 17, AC 6 (better with the leather some wear) |
+| Styr | no breath; any weapon hurts it; HD 10, THAC0 11 | **breathes fire for 3d6** one turn in four (a save halves), **+1 weapons** to hurt it, HD 14, THAC0 7; MR 30%, AC 0, 4 attacks of 2d10 as before |
+| Djinn | a fighter | at its first turn of a fight it **turns invisible** (Improved Invisibility, 14 rounds) and makes **1d4+3 mirror images** of itself ("their ability to use illusions and become invisible") |
+
+The Look box and its description say so (`1 STR drained (Weakened, 2d4 turns;
+no save)`, `Breathes fire for 3d6 one turn in four`), and the dice log names
+each: `Shadow drains 1 STR from Gerakis: Weakened for 2d4 = 5 turns (no save)`,
+`Tari's bite on Seneca: 1 in 10, and a d2 for the manual's 1 in 20: 2 -> no
+disease`, `Djinn turns invisible (14 rounds) and makes 6 mirror images of
+itself`. The Styr, the Djinn and the Tari are made so in the Loader's copy of
+the game's objects, and in a saved game too, as they come on the map with the
+Loader running.
+
+#### Known differences left as they are
+
+The game has no way to do these as the
+manual says, or the change would make a different spell rather than fix one:
+
+| Spell | The manual | The game |
+|---|---|---|
+| Confusion, Chaos | a save each round | one save, as the spell lands |
+| Mirror Image | images last 3 rounds a level | images last until struck (an effect lasts either uses or a time) |
+| Shield | better saves against missiles | the game has no saves against missiles; Shield's AC 4 works, and it stops Magic Missile |
+| Invisibility | ends when its creature casts any spell | ends on an attack, or a spell at an enemy |
+| Protection from Normal Missiles, Deflection, Inertial Barrier | stop normal missiles (Inertial Barrier: halves breath, missiles, gas, acid) | one effect for all three: a missile weapon's hit does no damage, and breath weapons miss outright; no spell is stopped, Magic Missile included. They differ only in time (a turn a level; level + 5d3 rounds; while kept up), who can have them (anyone touched; the caster alone) and cost |
+| Control Body | the controlled creature fights at -6 | Charmed 5 rounds, no -6 |
+| Mass Domination | up to five creatures | one |
+| Detonate | 1d10 to everyone within 10' | the target only |
+| Quicksand | held 1 turn + 1 round a level | Stuck a round at a time, put on again each round while the quicksand lasts (5d3 rounds of its own); its record's time changes nothing |
+| Feeblemind | INT and WIS drop "dramatically" | to 3 (the game's own choice, an idiot's in AD&D) |
+| Chill Touch | Strength back a point an hour, repeated touches | each touch's point back after an hour |
+| Rainbow Pattern | one save, as it is cast (a time of its own: "special") | the pattern stays on the ground for 2d3 rounds of its own and makes everyone in it, the caster too, save again each turn (a round a level and damage ending a hold are the manual's: above) |
+| Biofeedback | damage −2 | −2 from blows and any crushing, edged or pointed damage, not from fire or other spells |
+
+What else the manual and the game disagree on, and why the rest is left:
+[spells against the manual](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/spells-against-the-manual.md)
+(a report in the repository).
 
 ### Spell lists
 
@@ -2248,7 +2463,9 @@ materials, the short sword among them.
 | Darts | 1d3 | 1d2 | no |
 
 A half-giant holds a two-handed weapon in one hand, with a shield or a light
-weapon in the other.
+weapon in the other (the switch *Half-giants' two-handed weapons*, on by default). Two heavy
+weapons still can't be held at once, and cahulaks still take both hands. The inventory's "2
+handed" is the weapon's type, not a limit.
 
 ### Size
 
@@ -2261,21 +2478,30 @@ ones, Spiritual Hammer 1d4+1 and 1d4. A weapon's item box shows both
 inventory and View Character show the first. Hold Person
 and Charm Person don't work on a large target ([how spells
 work](#how-spells-work)). [The creatures' table](CREATURES.md) (spoilers) gives
-every creature's size. *Without the mod:* the game keeps no sizes.
+every creature's size (`Guard is too big for Hold Person -> unaffected`). The pick does the footman's
+pick's 1d6+1 (the table), where the game had the horseman's 1d4+1. *Without the mod:* the game keeps
+no sizes.
 
 ### Cahulaks
 
-Cahulaks are two bladed heads on a rope, one in each hand. Their wielder
+Cahulaks are two four-bladed heads on a rope, one in each hand, as Dark Sun's rules describe them. Their wielder
 attacks one more time a round, with the off head, at the [two-weapon](#two-weapons)
 penalties: −2 for the main head and −4 for the off, DEX's adjustment added but
 never making it a bonus (a ranger in light armour has none, a Justifier in any, a Ghetto Fighter 0
 and −2). A hit that does damage **tangles** a man-sized or smaller foe unless
 it saves against petrification: it loses its next turn. Half-giants, large monsters,
 anyone Enlarged, the bodiless (elementals, slimes, swarms, shadows) and a few
-other beasts can't be tangled ([the creatures' table](CREATURES.md) (spoilers)
-marks each). Twin-blades fight with them as with any two weapons, with no
+other beasts can't be tangled: who is too big, or has no body a rope could hold, is the mod's call,
+and [the creatures' table](CREATURES.md) (spoilers) marks each. Twin-blades fight with them as with any two weapons, with no
 penalty in light armour; Battle Dancers and Brutes can't use them.
 *Without the mod:* a plain two-handed 1d6 weapon.
+
+```
+Lex attacks Templar with Bone Cahulaks (1d6): d20 = 16, needs 16+ (25%), hits AC 4, target AC 4 -> HIT
+    THAC0 18, +3 STR, -1 bone, -4 cahulaks, off head at DEX 10 = 20
+  Lex hits Templar for 12: 1d6 = [5] -1 bone +8 STR 20
+    Lex's cahulaks tangle Templar? Save against petrification: d20 = 2, needs 19+ -> tangled: loses its next turn
+```
 
 ### Gythka
 
@@ -2283,25 +2509,42 @@ The gythka's first swing each round is a **piercing attack** (*Thri-Kreen of Ath
 it is at −4 to hit, and a hit that does damage opens a hole in the foe's hide, so every attack on
 it is against an AC 1 worse until the fight ends (a wound for each such hit, never worse than AC
 10). The round's other gythka swings are plain. It works for anyone with a gythka, foes too, and
-on any foe. *Without the mod:* a plain two-handed 2d4/1d10 polearm.
+on any foe. The wounds last to the end of the fight: nothing is kept on a character's sheet or in a
+save. *Without the mod:* a plain two-handed 2d4/1d10 polearm.
+
+```
+Lex attacks Arena Guard with Bone Gythka (2d4): d20 = 18, needs 16+ (25%), hits AC 2, target AC 4 -> HIT
+    THAC0 18, +3 STR, -1 bone, -4 piercing attack = 20
+  Lex hits Arena Guard for 12: 2d4 = [1 + 4] -1 bone +8 STR 20
+    Lex's gythka pierces Arena Guard: AC 5 till the fight ends (1 wound)
+```
 
 ### Lotulis, double spear and trikal
 
 Wake of the Ravager's weapons have their sequel's traits, for a character specialized in them (its
 weapon spec chosen; mastery too). The **lotulis** and **double spear** have a head at each end: in a
 round of two swings or more, the last goes to a second foe beside the wielder, on the first
-target's side, if there is one; the double spear's second head does 1 less damage. A **trikal**
+target's side, if there is one (with none, the swing stays on the first); the double spear's second
+head does 1 less damage, no less than 1. A **trikal**
 hit that does damage **trips** a man-sized or smaller foe unless it saves against paralysis: it
 loses its next turn (who is too big, as for the [cahulaks](#cahulaks)). A trikal also has a
 polearm's [reach](#polearm-reach), for anyone who holds it. The double spear and
 trikal are for gladiators only, as in the sequel. *Without the mod:* the game has none of them.
 
+```
+  Jenna hits Arena Guard for 14: 1d8 = [4] +2 specialized +8 STR 20
+    Jenna turns the double spear's last swing from Arena Guard to Arena Guard, beside it (a specialist's second foe, 1 less damage)
+  Jenna hits Arena Guard for 15: 1d10 = [5] +2 specialized +8 STR 20
+    Jenna's trikal trips Arena Guard? Save against paralysis: d20 = 12, needs 13+ -> tripped: loses its next turn
+```
+
 ### Stinkpots
 
-The staff sling throws clay pots of burning sulphur: 1d3 damage
-against any size, and a target hit saves against poison or is **nauseated**
-for 1d3+1 rounds, −2 on its attack rolls. Undead, and anything immune to
-poison, shrug it off. *Without the mod:* the staff sling shot for 1d4, nothing
+The staff sling throws clay pots of burning sulphur, as AD&D's *Arms and Equipment Guide* has it:
+1d3 damage against any size, and a target hit saves against poison or is **nauseated** for 1d3+1
+rounds, −2 on its attack rolls (`Lex's stinkpot: Templar is nauseated, -2 to hit for 1d3+1 = 2 + 1
+= 3 rounds`). Undead, and anything immune to poison, shrug it off. It is fumes, so Dispel Magic
+doesn't end it. Grand mastery's damage: [Weapon specs](WEAPON-SPECS.md#grand-masterys-damage). *Without the mod:* the staff sling shot for 1d4, nothing
 more.
 
 ### Polearm reach
@@ -2311,7 +2554,8 @@ which only a half-giant can hold beside it, is fine; a bow in the missile slot
 too) strikes a foe two squares away as well as an adjacent one: two squares
 straight, or two across and one along, not two diagonally. The attack pointer
 shows the sword over such a foe; it reaches over a creature in between, not
-through a wall. The trikal, a polearm with three blades, has it too. Foes with polearms have the reach too. With a bow in the
+through a wall. Every polearm has it, ***Thornwall*** and ***Linebreaker*** too, and the trikal, a
+polearm with three blades. Foes with polearms have the reach too. With a bow in the
 missile slot, a click on a foe two squares away swings the polearm; from three
 on, the bow shoots. *Without the mod:* a polearm strikes only an adjacent foe.
 
@@ -2387,8 +2631,9 @@ the Net +1 (no weapon spec: the game's own list).
 
 Armour is worn in pieces (chest, arms, legs, a helm), each lowering AC by
 its own amount, and a shield and DEX lower it more (but not against an attack
-[from behind](#from-behind-and-backstabs)). **Helms give AC 1**. *Without
-the mod:* helms give no AC. The inventory screen's AC line counts them all; the
+[from behind](#from-behind-and-backstabs)). **Helms give AC 1** (the switch *Helms give AC 1*, on by
+default), the game's and the mod's, shown on View Character, the inventory and as `AC BONUS:1` in a
+helm's box. *Without the mod:* helms count as armour but give no AC. The inventory screen's AC line counts them all; the
 Loader's Characters tab shows the AC of the last attack and what made it.
 
 ### Protection
@@ -2405,12 +2650,12 @@ either. These are rare finds.
 
 ### Acid
 
-Some monsters' acid or corroding touch can destroy worn armour or a
-held weapon. Each item gets a saving throw by its material: wood 8, bone 11,
-stone and obsidian 5, metal 13, leather 10, cloth 12, less its plus and 1
-more for a magical power (any item uses the game's own number where that's
-easier). At most one piece of armour is lost to a hit. *Without the mod:* plain
-armour is destroyed outright.
+Some monsters' acid or corroding touch (the Rampager's acid, the Babau's touch) can destroy worn
+armour or a held weapon. Each item gets AD&D's saving throw against acid by its material: wood 8,
+bone 11, stone and obsidian 5, metal 13, leather 10, cloth 12, less its plus and 1 more for a magical
+power; any item uses the game's own number where that's easier, so no item is worse off (leather
+armour goes from 0% to 55%). At most one piece of armour is lost to a hit. The dice log shows every
+check. *Without the mod:* an item without a magical power is destroyed outright, plus or no plus.
 
 ### New items
 

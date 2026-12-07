@@ -106,3 +106,18 @@ Loader's Options section for the wide view and zoom. Unverified: SHATTERED-LANDS
    about 35-50 KB less.
 6. **CHANGELOG's Unreleased entries**: 32 of 66 break the file's "kept short" rule (symbol and test names, byte
    counts); rewrite them to a few lines each before 2.21.0.
+
+**All six made** (Daaki chose "All six", 2026-12-07; pull request `claude/docs-restructure`):
+1. The guide holds the rules; FEATURES is the catalogue (143 KB to 122 KB): 34 rule entries cut to a few lines,
+   every fact only FEATURES had moved into the guide. The sequel's "In Wake of the Ravager" lines (98) became one
+   table, RAVAGER's [Every feature in the sequel](../obsidian-edition/RAVAGER.md#every-feature-in-the-sequel); each
+   FEATURES entry ends "Both games" or "Shattered Lands only".
+2. README's Options table: a short link column in place of descriptions (about 2 KB: the labels must stay the
+   Loader's own words, `test_optionstable`).
+3. "Spells and psionics as the manual describes them" moved from HOW-THE-GAME-WORKS to the guide's Magic section.
+4. New DEVELOPMENT-CHARACTERS.md (from RULES: weapon specialization to pockets) and DEVELOPMENT-GRAPHICS.md (from
+   CONTENT); the engine section moved from SCREENS to INTERNALS. Every heading kept, links rewritten.
+5. PLAYTESTING 199 KB to 187 KB: its "before DATE it did X" history to HISTORY.md, research with pictures to
+   RESEARCH-PICTURES. Most of its dates are log citations, which stay; moving the sequel's recipes to the
+   RESEARCH-RAVAGER pages would take another 20-25 KB.
+6. CHANGELOG's Unreleased entries rewritten to a few lines each (36 KB to 25 KB), none dropped.
