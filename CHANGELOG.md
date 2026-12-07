@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader, both games** (branch `claude/ravager-combat-log-shown`, Daaki's find, 2026-12-07): the combat
+log still started hidden for a player who had hidden it with L before #620, since that choice was kept: Wake of the
+Ravager started with it hidden in the 2.21.0 test. Settings version 3 forgets a `combat_log_open` saved before it,
+once, so the panel shows after the upgrade; hidden again with L, it stays hidden.
+
 **Fixed: Bestow Curse lasts until Remove Curse ends it** (branch `claude/bestow-curse-until-removed`, Daaki's choice of
 2026-12-06, both games, with the spells as the manual describes them; played in Shattered Lands): a bug of the original
 games. Bestow Curse's record gave it 0 rounds (`bestow_curse_until_removed`: the unit -9999, no timer; the sequel's
