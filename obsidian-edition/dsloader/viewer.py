@@ -107,6 +107,7 @@ class Viewer:
         self.next_try = 0.0  # when to retry connecting / attaching
         self.dosbox = dosbox  # the game, when started from here (Play Shattered Lands, or `launch`)
         self._game_dir, self._started, self._refused = None, 0.0, []  # (for a crash report)
+        self._building_other = False  # (a Build both's second build runs: build_other)
         self._freeze_watch = freeze.Watch()  # (Dark Sun Recompiled stopping: a freeze report by itself)
         self._learned_unsaved = False  # (names or pockets the settings file refused, last pass)
         # the game's portraits and font, from the player's own install (if it can be found)
@@ -1335,7 +1336,19 @@ class Viewer:
         if self.dosbox is None or self.dosbox.poll() is None:
             return
         code, self.dosbox = self.dosbox.returncode, None
+        building, self._building_other = self._building_other, False
         self._release_game()
+        if code == launch.BUILD_OTHER_EXIT and launch.STARTED and not building:
+            self._build_other()  # (Build both: this game built, the other's turn; neither started)
+            self._start_state()
+            return
+        if building and code == 0:
+            self._append_dice([launch.built_line(self._game_dir)])
+            self._start_state()
+            self.root.deiconify()  # (Daaki: the Loader's window up, its Play buttons ready; no question)
+            self.root.lift()
+            self.root.focus_force()
+            return
         self._append_dice([launch.closed_line(code)])
         note = launch.game_end_note()
         if code != 0 or note:
@@ -1346,6 +1359,25 @@ class Viewer:
             # from what the game left behind, and the file goes at once)
             self._disconnected(ProcessError(f"{launch.engine_name()} has closed"))
         self._start_state()
+
+    def _build_other(self) -> None:
+        """Build both, chosen in Dark Sun Recompiled's build question: the game just started is built,
+        and the other game's files are made and the program started on it to build only."""
+        built = self._game_dir or launch.STARTED_DIR  # (`launch`'s game: started before this window)
+        other = launch.other_game_dir(built) if built else None
+        if other is None:
+            self._append_dice(["Dark Sun Recompiled built the game. The other game's folder wasn't found, "
+                               "so it isn't built: choose it on the Options tab, then press its Play button."])
+            return
+        try:
+            self._game_dir, self._started = other, time.time()
+            self.dosbox, _ = launch.launch(other, "the Loader's window", build_only=True)
+        except (launch.LaunchError, OSError) as e:
+            self._append_dice([f"The other game couldn't be built: {e}"])
+            return
+        self._building_other = True
+        self._append_dice(["The game is built. Now building the other one (its window shows how far it "
+                           "has got)."])
 
     def _crash_report(self, code: int, note) -> None:
         """DOSBox crashed, or the game stopped with an error: save what is known of it in

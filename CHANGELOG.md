@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: Build both with Dark Sun Recompiled** (branch `claude/recompiled-build-both`, Daaki's ask of 2026-12-07, both
+games): Recompiled's build question gets a **Build both** button (darksun-recompiled's branch
+`claude/builder-hover-build-both`, which also lights the button under the mouse). The program builds the game it was
+started with and ends with code 75; the Loader then makes the other game's files and starts the program on it with
+`--build-only --build-yes`. Once both are built, the Loader's window comes up with its Play buttons; no game starts
+by itself. Offered only when the Loader finds
+the other game (`DS_LOADER_BUILD_BOTH`) and, for Wake of the Ravager, the program has its mod.
+
 **Fixed: the purse's sound after S's TAKE IT** (branch `claude/sell-sound-now`, Daaki's find of 2026-12-07, both
 games): the sound of a sale waited for the map's main loop, so it played only once the shop was left. The Loader now
 asks for it before it says the sale is done, and the helpers play it as they draw the shop again (DSCLOG's SHOP_LOOP,
