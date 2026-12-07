@@ -491,6 +491,11 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   nothing opens; the status line names the guide either way.
 - The kit drives the recompiled program as well (`PT_TARGET=recomp`, `start_recomp.sh`): [the
   recompiled program](RESEARCH-CODE.md#the-recompiled-program-as-the-target).
+- **A pause the game shows after the Loader moves items** (T, S's TAKE IT; logs/2026-12-07-loot-sell-pause.md):
+  `selltime.py` times the Loader's answers on a shop's screen, `holdprof.py PID SECONDS` (in place of start.sh's dice
+  log) times each hold of the item gate with its reads by where they came from, `stallwatch.py` watches the recompiled
+  program's status record for a stall, `simloot.py THING` loots a body without clicking. In a player's video, the
+  sound's level (ffmpeg, 50 ms steps) shows a hold the picture can't: it cuts to nothing.
 
 ## A game in DOSBox-X
 

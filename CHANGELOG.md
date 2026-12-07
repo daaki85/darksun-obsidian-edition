@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the pause after T (loot) and S's TAKE IT (sell)** (branch `claude/auto-loot-pause`, Daaki's videos of
+2026-12-07 on Recompiled, both games: the code is shared): the Loader holds the game still while it moves items, and a
+sale held it through 2,554 separate memory reads (a walk of every item list, a record at a time, for each thing sold),
+with the 1 ms stats thread reading beside it: on Windows the game stood still most of a second and its sound cut out.
+While the game is held, `ring.Items` now reads the item table in one go (again after any write of the Loader's), the
+gate's writes look up no pointers, and the stats thread waits: a sale of nine things 194 reads, a body of six 110
+(measured on Recompiled under Linux, where the sale's answer took 0.09 s before and after).
+
 **Fixed: the Loader, both games, every engine** (branch `claude/freeze-empty-item-lists`, Daaki's freeze report of
 2026-12-06): the game stopped for good a few steps out of a slave pens room (its map loop still, its timer and sounds
 going on). When the Loader took the last item out of a character's list (S at a shop, a druid's armour, kit gear,

@@ -1438,6 +1438,10 @@ class DiceLog:
         def run() -> None:
             step = STATS_ANSWER_STEP
             while not self._stats_stop.wait(step):
+                gate = getattr(self.guest, "item_gate", None)
+                if getattr(gate, "still", False) is True:  # (the game held for the main loop's item writes:
+                    step = STATS_ANSWER_STEP                 #   it asks nothing meanwhile, and a look each
+                    continue                                 #   ms only slowed those writes, on Windows most)
                 try:  # (unattached: the idle step, not a look every millisecond)
                     step = STATS_ANSWER_STEP if self._answer_stats() else STATS_ANSWER_IDLE
                 except Exception:  # (DOSBox gone or restarting: the main loop attaches again)

@@ -58,6 +58,7 @@ class GuestMemory:
         self.refused_total = 0  # (how many ever: the dice log tells those past the ones it has told)
         # the gate a write to the game's item lists goes through (itemgate.py; GameData sets it)
         self.item_gate = None
+        self.writes = 0  # (every write counted: a copy of memory read before one is known stale, ring.Items)
 
     def read(self, addr: int, size: int) -> bytes:
         """Read guest memory, clipped to the guest RAM bounds."""
@@ -77,6 +78,7 @@ class GuestMemory:
                 raise WriteRefused(f"write at guest {addr:#x} refused ({name})")
         if self.item_gate is not None and self.item_gate.covers(addr, len(data)):
             self.item_gate.open()  # (ItemsBusy: the game is changing them; nothing written)
+        self.writes += 1  # (before the write: one that fails part-way leaves a copy stale all the same)
         self.proc.write(self.base + addr, data)
 
     def snapshot(self) -> bytes:

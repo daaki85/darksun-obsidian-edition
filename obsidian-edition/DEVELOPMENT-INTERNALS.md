@@ -843,6 +843,16 @@ the writes right after it. A write outside a pass (a tool's) has the lists
 looked at over the wait first, without pausing. The Loader lets the game go if
 it exits mid-pass (`atexit`).
 
+**Short holds.** The game stands still for as long as the Loader works with it held, so the work done then is kept to
+few calls into the game's memory, each a system call (and on Windows slower still with another thread reading beside
+it): a sale of nine things once made 2,554 reads held, a list walk a record at a time (`ring.unlink` for each thing
+sold), and Recompiled on Windows stood still most of a second, its sound cut out (2026-12-07). While the gate holds the
+game still (`ItemGate.still`: held and paused), `ring.Items.item` serves records from the whole item table read in one
+go, read again after any write of the Loader's (`GuestMemory.writes` counts them; the sequel's `ReadOnlyGuest` passes
+its writes through to it) or a new hold (`ItemGate.holds`); `covers` takes the tables' places from the gate's own look
+rather than reading the pointers each write; and the stats thread (`answer_stats_in_background`, a look every
+millisecond) waits until the game is let go. Not held, every record is read as asked for, as the game has it then.
+
 The gate's look sees the free lists' heads, the area and the tables' places, not an item the game
 moves between two lists in its wait (an inventory drag, a GIVE): a link read before the wait would
 then be written over the move, one list run into another (the code audit of 2026-11-18 found it
