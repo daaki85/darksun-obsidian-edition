@@ -46,6 +46,16 @@ CLEAR_EDGE = (("CBMP", 2409),)  # (pack: a drawing's background made clear, see 
 KEEPER_OBJECT, KEEPER_PICTURE, KEEPER_ANCHOR = 150, 2778, (9, 32)  # (Tyr's tavernkeeper and his drawing offset)
 KEEPER_DROP = 12  # (rows the redrawn tavernkeeper is drawn lower: his legs behind his table)
 
+# The people drawn on Shattered Lands' bodies (each checked by eye, 2026-12-07): their fighting pictures have
+# Shattered Lands' three ready poses in frames 0-2 and its stands in 3-5, so in a fight they wait as the party
+# does, in a calm stand (ravdress.calm_waiting, the user's choice for the party, 2026-12-06, and for these
+# people, 2026-12-07). The creatures, and the people drawn to the sequel's own layout, already wait standing.
+CALM_PEOPLE = (650, 651, 2022, 2408, 2409, 2410, 2411, 2412, 2414, 2415, 2416, 2417, 2419, 2420, 2421, 2422,
+               2423, 2425, 2426, 2427, 2428, 2429, 2430, 2431, 2432, 2433, 2434, 2435, 2437, 2439, 2451, 2452,
+               2453, 2454, 2455, 2456, 2461, 2462, 2463, 2464, 2466, 2467, 2468, 2471, 2472, 2474, 2475, 2476,
+               2536, 2541, 2558, 3893, 3918, 3956, 3957, 3958, 3959, 3960, 3961, 3962, 3963, 3964, 3965, 3968,
+               3969, 3970, 3971, 3972, 3973, 3974)
+
 # Stock shelves reviewed at every placement (reports/ravager-furniture/README.md).
 SHELVES = (1137, 1140, 1170, 1171, 1172, 1334, 2628, 2629, 2631, 2674,
            2675, 2676, 2979, 2980, 2981, 2982, 3356, 3414, 3416)
@@ -243,6 +253,10 @@ def object_chunks(chunks: gff.Chunks, data: Optional[dict] = None) -> gff.Chunks
     out = _for("OBJEX.GFF", chunks, data)
     if not out:
         return {}
+    from .ravdress import calm_waiting
+    for picture in CALM_PEOPLE:
+        if ("CBMP", picture) in out:
+            out[("CBMP", picture)] = calm_waiting(out[("CBMP", picture)])
     for obj, old, new in data["objects"]:
         rec = chunks.get(("OJFF", obj))
         if rec is None or len(rec) < PICTURE + 2:

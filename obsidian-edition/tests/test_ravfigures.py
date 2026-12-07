@@ -77,6 +77,26 @@ class FigureFileTests(unittest.TestCase):
         out = ravfigures.object_chunks({**game, ("OJFF", obj): bytes(rec)}, self.data)
         self.assertNotIn(("OJFF", obj), out)
 
+    def test_people_on_shattered_lands_bodies_wait_standing(self):
+        """Each of CALM_PEOPLE has Shattered Lands' layout (its waiting slots 0, 8 and 16 hold frames 1, 2 and 0;
+        it walks on frames 3, 4, 5), and in the copy its ready frames 0-2 are its stands (ravdress.CALM_STANDS)."""
+        from dsloader import ravdress
+        chunks = self.data["files"]["OBJEX.GFF"]
+        game = {k: b"x" for k in chunks if k not in self.data["added"]["OBJEX.GFF"]}
+        out = ravfigures.object_chunks(game, self.data)
+
+        def first(script, slot):
+            at = 2 * SLOTS + STEP * struct.unpack_from("<H", script, 2 * slot)[0]
+            return [script[at + STEP * k] for k in range(3)]
+        for picture in ravfigures.CALM_PEOPLE:
+            script = chunks[("SCMD", picture)]
+            self.assertEqual([first(script, slot)[0] for slot in (0, 8, 16)], [1, 2, 0], picture)
+            self.assertEqual(first(script, 4), [3, 4, 5], picture)
+            fight = out[("CBMP", picture)]
+            for ready, stand in ravdress.CALM_STANDS.items():
+                self.assertEqual(art.decode_frame(fight, ready), art.decode_frame(chunks[("CBMP", picture)], stand), picture)
+        self.assertEqual(out[("CBMP", 2394)], chunks[("CBMP", 2394)])  # (a creature: as drawn)
+
     def test_a_file_not_the_games_left_alone(self):
         self.assertEqual(ravfigures.object_chunks({("BMP ", 25): b"x"}, self.data), {})
         self.assertEqual(ravfigures.resource_chunks({}, self.data), {})
