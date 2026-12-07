@@ -71,7 +71,8 @@ And always:
 - **Story fights go through `fightout.sh`**; never `killfoes.py` in a fight a script waits on (the
   scripts miss the kills).
 - Everything else (reading the game, controls, walking and doors, talk, fights, spells, inventory
-  and shops, pictures for the docs) is in the guide's [recipes](playtest/PLAYTESTING.md#recipes);
+  and shops, pictures for the docs) is in the guide's [recipes](playtest/PLAYTESTING.md#recipes)
+  (Wake of the Ravager's side of them in [RESEARCH-RAVAGER.md](playtest/RESEARCH-RAVAGER.md#the-guides-recipes-in-the-sequel));
   the route through the story (new game, arena, slave pens, Kurzak's call, back to the arena) is in
   [ROUTE.md](playtest/ROUTE.md), the research recipes (memory edits for a test, sounds, the picture
   store, frame rate, the picture and the music device, the game's scripts, the recompiled program as the target, Wake of the Ravager)

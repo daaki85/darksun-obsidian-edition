@@ -307,6 +307,7 @@ With [ages](FEATURES.md#ages-and-magical-aging):
 
 | Line | Meaning |
 |---|---|
+| `Quick save: "Quick - Day 3, 14:20" (the QUICK page, slot 2)` | **F5** on the map saved the game at once, on the QUICK page of the save window ([saving and loading](PLAYER-GUIDE.md#saving-and-loading)). In a fight, or with less than 4 MB free on the disk, the line says no save was made, and why. |
 | `Message: Long Sword is broken !` | The game's own message boxes: broken or corroded weapons and armour, level-ups, "NO PATH FROM HERE" and so on. |
 | `Dinos cooks the vulture and the party eats with him: ... restored as after a full rest (HP, PSP and spell slots); the game gives each 100 XP` | Dinos asked about the cooked vulture (see [The cooked vulture](FEATURES.md#the-cooked-vulture)); the XP itself is on the `XP:` line after it. |
 | `Dreamwalker reads the scroll of Magic Missile: d100 = 37, needs 60 or less (INT 14) -> learnt` | A preserver's try at a scroll's spell ([Preservers' INT](FEATURES.md#preservers-int)). |
