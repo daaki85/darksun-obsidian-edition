@@ -910,6 +910,28 @@ lists](PLAYER-GUIDE.md#spell-lists). How it works:
 
 **In Wake of the Ravager:** yes, with spellbooks at Notaku's ([the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel)).
 
+### Nine high-level wizard spells (Wake of the Ravager)
+
+Nine wizard spells for the sequel's 8th and 9th levels, from AD&D's *Tome of Magic*, the Forgotten Realms
+books and *Defilers and Preservers*, learnt at a level up's CHOOSE A SPELL (no scroll or book teaches them),
+each with an icon drawn for it and its own description (right-click it on the USE screen).
+Shattered Lands has none: its wizards stop below 8th level.
+
+| Spell | Level | Does |
+|---|---|---|
+| **Lightning Storm** | 8 | 6d12 electricity in a wide area, half on a save |
+| **Sunstrike** | 8 | 8d8 to one creature, half on a save; fire protection doesn't help |
+| **Laeral's Invisible Blade** | 8 | a sword of force, Laeral's Blade: Mordenkainen's Sword at the caster's full level, not half |
+| **Mystic Shield** | 8 | one creature touched: spells of 7th level and lower don't reach it |
+| **Sunburst** | 8 | creatures in the burst are blinded for 2d4 rounds unless they save |
+| **Iron Body** | 8 | the caster: STR 20, nothing from lightning or weapons below +3, half from fire; no wizard spells |
+| **Tempest** | 9 | 20d10 in a wide area; a save escapes it whole |
+| **Volcanic Circle** | 9 | 8d10 fire in a circle, no save |
+| **Immunity to Undeath** | 9 | the party near the caster: +20 to saves against level drain, paralysis, fear and charm |
+
+**Switch:** the same *New spells* switch. Rules: [spell lists](PLAYER-GUIDE.md#spell-lists). How it works:
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest).
+
 ### 6th-level priest spells
 
 Ten 6th-level priest spells, after AD&D's and Wake of the Ravager's, with the same switch: Heal,

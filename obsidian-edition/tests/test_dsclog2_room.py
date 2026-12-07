@@ -126,10 +126,12 @@ class RoomTests(unittest.TestCase):
         """The segment's code never names a tail or install label after "cs:" (the tail's are read
         through TAIL_FS, the install's are gone once it stays), and the install's code never names one
         of the segment's after "cs:" (its CS is its own: DS is the segment there). A port written
-        before a table moved fails here, not in the game."""
+        before a table moved fails here, not in the game. The tail's code never names one of the segment's
+        after "cs:" either, nor uses TH_FAR (its "cs:th_call"): there CS is the tail's, and the word goes into
+        the tail's own code (2026-12-07: RP_KNOWS_T, at a rest, wrote over KIT_OPEN_AT_T's call; TH_FAR_GS)."""
         image, install = set(self.sections["image"]), set(self.sections["install"])
         tail = set(self.sections["tail"]) | set(self.sections["tailz"])
-        wrong = {"image": tail | install, "tail": set(), "tailz": set(), "install": image | tail}
+        wrong = {"image": tail | install, "tail": image, "tailz": image, "install": image | tail}
         section, found = "image", []
         for number, line in enumerate(self.source.splitlines(), 1):
             code = line.split(";")[0]
@@ -137,6 +139,8 @@ class RoomTests(unittest.TestCase):
             if m:
                 section = m.group(1)
                 continue
+            if section in ("tail", "tailz") and re.match(r"\s*th_far\s", code):
+                found.append(f"line {number} ({section}): {line.strip()}")
             for operand in re.findall(r"\[\s*cs\s*:([^\]]*)\]", code):
                 names = set(re.findall(r"[A-Za-z_][A-Za-z0-9_]*", operand)) & wrong.get(section, set())
                 if names:

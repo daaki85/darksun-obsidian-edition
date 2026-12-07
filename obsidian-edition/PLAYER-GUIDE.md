@@ -1962,7 +1962,8 @@ Poison, Slay Living and Harm.
 An Elementalist has its second sphere's column too.
 
 *In Wake of the Ravager:* the sequel's own lists, which go higher (to 9th level for a preserver, 7th
-for a priest), with the mod's six wizard spells and its Whirlwind and Restore Youth added. A spell
+for a priest), with the mod's six wizard spells, its nine 8th and 9th-level ones and its Whirlwind and Restore Youth
+added. A spell
 both games have works as in Shattered Lands; the sequel's own work as the sequel has them.
 
 Preservers' spells of 1st and 2nd level are those above. The sequel has no Monster Summoning I (3rd
@@ -1973,8 +1974,29 @@ Sphere, Psionic Dampener and Spider Strand. Above 5th level:
 |---|---|
 | 6 | Anti-Magic Shell, Chain Lightning, Death Fog, Death Spell, Disintegrate, Flesh to Stone, Globe of Invulnerability, Improved Haste, Improved Slow, Monster Summoning IV, Reincarnation, Stone to Flesh, Tenser's Transformation |
 | 7 | Conjure Greater Elemental, Control Undead, Delayed Blast Fireball, Finger of Death, Force Cage, Mass Invisibility, Monster Summoning V, Mordenkainen's Sword, Power Word Stun, Prismatic Spray, Spell Turning |
-| 8 | Bigby's Clenched Fist, Incendiary Cloud, Mass Charm, Mind Blank, Monster Summoning VI, Otiluke's Telekinetic Sphere, Otto's Irresistible Dance, Power Word Blind, Prismatic Wall, Spell Immunity |
-| 9 | Bigby's Crushing Hand, Crystal Brittle, Level Drain, Meteor Swarm, Monster Summoning VII, Mordenkainen's Disjunction, Power Word Kill, Prismatic Sphere, Time Stop |
+| 8 | Bigby's Clenched Fist, Incendiary Cloud, Iron Body, Laeral's Invisible Blade, Lightning Storm, Mass Charm, Mind Blank, Monster Summoning VI, Mystic Shield, Otiluke's Telekinetic Sphere, Otto's Irresistible Dance, Power Word Blind, Prismatic Wall, Spell Immunity, Sunburst, Sunstrike |
+| 9 | Bigby's Crushing Hand, Crystal Brittle, Immunity to Undeath, Level Drain, Meteor Swarm, Monster Summoning VII, Mordenkainen's Disjunction, Power Word Kill, Prismatic Sphere, Tempest, Time Stop, Volcanic Circle |
+
+**The mod's nine 8th and 9th-level wizard spells** (the sequel's alone, with the **New spells** switch on;
+learnt only at a level up's CHOOSE A SPELL, never from a scroll or book):
+
+- **Lightning Storm** (8th): bolts through a wide area, 6d12 electricity, half on a save.
+- **Sunstrike** (8th): one creature, 8d8, half on a save. It is sunfire, not fire: protection from fire
+  doesn't help.
+- **Laeral's Invisible Blade** (8th): a sword of force, Laeral's Blade, that fights for the caster as
+  Mordenkainen's Sword does but at the caster's whole wizard level, not half: a better swordsman with more
+  hit points.
+- **Mystic Shield** (8th, touch): spells of 7th level and lower don't reach the creature, as a Minor Globe
+  holds off the low ones. A round a level.
+- **Sunburst** (8th): a burst of light; each creature in it that fails a save is blinded for 2d4 rounds.
+- **Iron Body** (8th, the caster): STR 20, no harm from lightning or from a blow of a weapon below +3, half
+  from fire. An iron body casts no wizard spell: one tried does nothing and the spell is spent. A round
+  a level.
+- **Tempest** (9th): the Cerulean Storm's fury over a wide area, 20d10; a save escapes it whole.
+- **Volcanic Circle** (9th): lava wells up in a circle: 8d10 fire, no save. Mind the party.
+- **Immunity to Undeath** (9th): everyone in the area gets it (its Effects name is Undead Ward), but it
+  helps only the party and its summons: +20 to saves against level drain, Energy Drain, paralysis, fear,
+  charm and domination, and against every monster's power (the undead's touches and gazes among them).
 
 Priests' spells are sorted as in Shattered Lands (the common ones of 4th level and up for druids and a
 Healer cleric). The common ones are those above and these more:
