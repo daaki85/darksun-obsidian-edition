@@ -1551,7 +1551,9 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "persuasion_time": (230, 0x04, b"\x41", b"\xa2"),
     # Ironskin one blow stopped a caster level, as Shattered Lands' (ironskin_charges), not 6d6
     "ironskin_level_charges": (200, 0x04, b"\x66\x00", b"\x10\x01"),
-    # Bestow Curse until removed, as Shattered Lands' record (no time a level, the unit a round), not 1 turn a level
+    # Bestow Curse as Shattered Lands' record (no time a level, the unit a round), not 1 turn a level: with the
+    # record's 0d1 that is 0 rounds, and Shattered Lands' curse wears off by the target's next turn (seen in DOSBox,
+    # 2026-12-06; it was taken for "until removed")
     "bestow_curse_lasting": (158, 0x05, b"\x01\x00\x58\x02", b"\x00\x00\x3c\x00"),
 }
 SPELL_COUNT = 320  # (DATA 0-319)
@@ -1669,6 +1671,7 @@ RAV_WIZARD_LAST = 0x72  # (the wizard spells, 0-72h; the priests' 73h-EAh, PRIES
 # (the mod's new wizard spells: the six, ravspells.FIRST on, and the 8th- and 9th-level nine, ravhigh.FIRST on;
 # Whirlwind's and Restore Youth's 326 and 327 between them are priest spells)
 RAV_NEW_WIZARD_SPELLS = tuple(range(320, 326)) + tuple(range(328, 337))
+RAV_NEW_PRIEST_SPELLS = range(326, 328)  # (Whirlwind and Restore Youth: DSCLOG2's NS_WHIRL and NS_YOUTH)
 # A Healer's sphere of the cosmos in the sequel: the spells every druid casts and no cleric (a sphere byte with
 # DRUIDS: Cure Serious and Critical Wounds, Free Action, Neutralize Poison, Raise Dead, Heal and the rest), and
 # Restore Youth, which Shattered Lands' Healer casts at 6th level: the mod's in the sequel (ravspells.RESTORE_YOUTH,

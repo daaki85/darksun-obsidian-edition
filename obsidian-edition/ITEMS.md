@@ -363,7 +363,7 @@ tables above.
 |---|---|---|---|
 | ![](docs/items/torch.png) Torch | Off hand | Melkor in Gedron, 1 base coin | Notaku in Tyr, 1 base coin |
 | ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, 10 base coins | Notaku, 10 base coins |
-| ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl’s trapped chest in the slave pens | The crate in the deepest mine |
+| ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl’s trapped chest in the slave pens, 500 base coins | The crate in the deepest mine, 500 base coins |
 
 With **Day and night** on, a held torch burns for one hour of game time. Stowing the torch or turning **Day and night** off pauses fuel use. A held torch resumes burning from its remaining fuel when the switch is turned back on.
 After a completed rest, the party relights every surviving torch in its hands and packs. Each gets 60 minutes of fuel. An interrupted rest gives no fuel, and a torch that has burned out is gone. NPC torches do not burn down.

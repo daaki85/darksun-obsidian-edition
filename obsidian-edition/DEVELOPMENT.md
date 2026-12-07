@@ -363,9 +363,8 @@ Before it:
    every picture the outfits' colour rounds, the new small figures, the four rows of weapon specs and the
    squares hidden until R (#369) had dated was retaken, the squares hidden in each fight picture but
    `squares-in-reach.png`; `show-usable.png` was kept (none of the party is in it).
-   For the next release (the docs review of 2026-12-06): `docs/options.png` (its In the game section has
-   no Day and night switch, its Picture and music section no GUS patches row) and `docs/bonescale.png`
-   (the inventory without the lantern square below the waist, `lightslot.POSITION`).
+   For the next release (the docs review of 2026-12-06): `docs/bonescale.png` (the inventory without the
+   lantern square below the waist, `lightslot.POSITION`); `docs/options.png` was retaken the same evening.
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
    pages and `reports/`. Done for 2.20.0 (2026-11-29): 109 KB to 73 KB, the longest entries cut to a few lines.

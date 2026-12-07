@@ -59,6 +59,37 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the Loader, both games, every engine** (branch `claude/freeze-report-bundle`, Daaki's ask, 2026-12-07):
+a freeze report (the **Freeze report** button, and the one the Loader writes by itself when Dark Sun Recompiled stops)
+now carries what it takes to play the freeze again, so a tester sends one zip: the game's `DARKRUN.GFF`,
+`DARKSAVE.GFF` and `CHARSAVE.GFF`, the five newest saves (autosaves and quick saves too), the Loader's settings, and
+the logs (`dsun.log` and `dsun-previous.log` on Recompiled, DOSBox-X's, `play.log`). The game can't be saved while
+it is stopped, so these are the newest files there are. The player's user name is taken out of paths in its text.
+
+**Changed: DSCLOG and DSCLOG2, both games** (branch `claude/fire-sun-new-priest-spells`, Daaki's answer, 2026-12-06):
+a fire priest in the sun casts the mod's new priest spells a level higher too (Shattered Lands' Heal to Restore
+Youth, 202-211; Ravager's Whirlwind and Restore Youth), as the game's own; in Shattered Lands the sky kits count
+them as priest spells as well. Four of DSCLOG's tail stubs folded into their routines to pay for it.
+
+**Fixed: DSCLOG, Shattered Lands** (branch `claude/scroll-nudge-walk`, Daaki's find on Recompiled, 2026-12-06): after
+a scroll's spell was learnt, the party would no longer walk on Dark Sun Recompiled (clicks reached the game and did
+nothing). The helper's nudge, which has the inventory show the scroll's message without the pointer moving, called
+its mouse routine as `push cs / call`; Recompiled's lift of that routine's RETF lost the way back, so the timer's code
+ran on with the nudge's registers and stack and left the game unable to move the party. The nudge now calls the
+routine's near part, which calls the game's handler, as before. DOSBox was not affected. Played on both: the message
+shows, and the party walks after learning (playtest/logs/2026-12-06-scroll-nudge-walk.md).
+
+**Fixed: the Loader's Options tab** (branch `claude/options-picture`, the docs review of 2026-12-06): the GUS patches
+row's name has a line of its own; beside the three buttons it pushed **No patches** off the pane's edge at the
+window's own width. `docs/options.png` retaken (Day and night, GUS patches).
+
+**Fixed: Bestow Curse's description, and the docs** (branch `claude/bestow-curse-check`, played in DOSBox, 2026-12-06):
+Bestow Curse's spell box said -4 to attacks and saves, reversed by Dispel Magic or Remove Curse. In the game its curse is
+-1 to hit, its record's time is 0 rounds so it wears off by the target's next turn, and Remove Curse leaves a curse in
+place while Dispel Magic ends it: the box now says so. HOW-THE-GAME-WORKS had the curse lasting until dispelled, and
+RAVAGER.md (with `bestow_curse_lasting`'s comment and the two spell reports) had the sequel's curse made to last
+"as in Shattered Lands": both put right. No rule changed.
+
 **Fixed: the Loader** (branch `claude/audit-2026-12-06`, the code audit of 2026-12-06): Wake of the Ravager's night
 tint, ghosts and Dresser are made again when the game restarts in the same Loader window, as Shattered Lands' are (the
 tint had kept the old helper's address). A fire priest's sun line no longer stops the rest of the cast's lines. The
@@ -101,7 +132,7 @@ sequel's spell records slipped from its own manual, they follow it: Lower Resist
 Spray 1d10 and blind 1d6 rounds (a save stops both), the priests' Confusion in rounds with a save at -2, Sandstorm
 with no protection from lightning or +5 on the save, Heat Exhaustion with no save, Thorns of Binding 1 turn + 1 turn a
 level, Sunray 1d3 rounds, Symbol of Persuasion 2d10 turns. Ironskin stops a blow a caster level and Bestow Curse
-no longer wears off after a turn a level, as Shattered Lands' (`ravager.RAV_SPELL_FIXES`). What is left, and why:
+has Shattered Lands' time (none: the curse wears off by the target's next turn) (`ravager.RAV_SPELL_FIXES`). What is left, and why:
 [the report](reports/ravager-spells-against-the-manual.md).
 
 **Fixed: the game, both games** (branch `claude/main-hand-first`, Daaki's ask): with a weapon in each hand the
@@ -109,6 +140,8 @@ main hand (the right) swings first, so a hidden thief's backstab is the main han
 the items were got: Ar'Anda's Obsidian Dagger, in her left hand, before Shadowseeker, her backstab the dagger's. The
 weapon picker (SL 5900Ah, the sequel's 5D73Bh) is written again in its own bytes (`gamepatch.main_hand_first`), and
 the chance to hit shown before the swing follows the new order. Played in the sequel's street thieves' fight.
+
+**Changed: both games, the Eternal Light Coin** (branch `claude/light-coin-value`, Daaki's choice, 2026-12-06): the coin is worth 500 base coins (it was 0, so shops paid nothing and its box had no Value row), and sold to a merchant it stays in the merchant's stock to buy back like a magical item, though it has no plus or power: DSCLOG's and DSCLOG2's `SELL_KEEP` keep it by its name entry (SL 17Eh, the sequel's 417). The wide parchment's flute and Cup of Life blurbs say what they are (a wind instrument, a drinking cup; Daaki's Encyclopedia Magica pages); the sequel's plain Shirt and Arrow stack get the clothing and arrows blurbs. Scrolls of message, books, poisons, rocks, mirrors, glass spheres and powder, plants and herbs, goop, a mind flayer's ichor, the cosmic scepter, maps, notes, cloth, bottles, the sword shard, crackers, the bird and the bust get blurbs too, in our own words from Daaki's Encyclopedia Magica and DMG pages. A coin already in a save keeps its old value.
 
 **Changed: the Loader, both games** (branch `claude/wide-ravager-sweep`, Daaki's play, 2026-12-06): every item of Wake of the Ravager's object file opened on the wide parchment on Recompiled, and the blurbs fixed: a thing marked for the hands says "gloves" only when it is gloves (the Cosmic Scepter and the Broken Weapon said so), a gem is a gem in any slot, the sequel's Hat, Robes and Vest are clothing (the Hat said helm), its Scarab of Protection and Fire Ruby (marked as armour) are read as neck things, "Psionic powerstone" and plain "Armor" (leather) found in any letter case, Heartseeker is arrows; new blurbs for the potion, the Eternal Light Coin as a coin on a cord worn at the neck, the Air Lens and Bramblestaff spells' items, the old Thieves' Tools, and 45 of the sequel's story things (drake hides, feyr teeth, vouchers, ore, the giant skulls, the skimmer's parts, the tapestry's fan, dye and ember, the alchemist's seven ingredients, the four relics' Cup of Life and Fire Ruby and more), each a short hint from its walkthroughs that gives nothing away (`widesheet.RAV_PACK_NAMES`).
 
@@ -670,7 +703,6 @@ before them. Agafari Sage (685), Sandstrider (688), Drakeclaw Glove (680), Range
 (30010), Ring/Strength (31200), Cloud Helm (805), the Robe +3 the Dusk Robe, and the transfer's Rings, Belt and Helms
 their Shattered Lands names (31205-31208, 836, 844, 837): the object mend `item_names`, ravgear's copies and the
 transfer's items (`ravobjects.named`). New games and new transfers; Shattered Lands unchanged. Not played.
-
 
 **Docs: the attacks a round table to 13th level, and a ranger's spell slots in the guide's tables** (branch
 `claude/attacks-table-level-13`; the owner's asks, 2026-11-30). [The attacks a round

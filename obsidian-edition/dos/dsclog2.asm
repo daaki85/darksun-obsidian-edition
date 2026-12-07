@@ -3572,7 +3572,7 @@ unlook_count dw 0               ; (descriptions shown, for a look in play)
 ;   the best discount sells for more than it cost (prices.sell_price).
 ; - SELL_KEEP (site 57, "sell_keep"): "push word [1A32h]" (91043h; 4 bytes) where the shop has paid and
 ;   frees the item list of the thing holding the item sold (the pointer's, 523; c8:2410h, which does
-;   nothing for 270Fh). A magical item (a plus, +16h, or a power, +10h: scrolls, rings, wands...),
+;   nothing for 270Fh). A magical item (a plus, +16h, or a power, +10h: scrolls, rings, wands...; or the Eternal Light Coin, by its name),
 ;   the only one on the pointer, goes first into the last item list of the shop's merchant (the thing
 ;   DS:1A30h, a creature, its lists at +08h, +0Ah, +0Ch), in a backpack cell no item of the merchant's
 ;   holds (+13h: 14-25; the pack full, its own kept), where the shop lists it; the pointer's thing
@@ -3588,6 +3588,7 @@ SHOP_MERCHANT equ 0x1A30        ; DS: the shop's merchant (a thing) ...
 SOLD_THING    equ 0x1A32        ; ... and the thing holding the item sold
 ITEM_PLUS_AT  equ 0x16
 ITEM_POWER_AT equ 0x10
+RAV_LIGHT_COIN equ 417        ; (ravager.mod_name of worldgear.LIGHT_COIN_NAME: kept though it has no plus)
 ITEM_SLOT_AT  equ 0x13
 THING_ITEMS   equ 1
 THING_PERSON  equ 2
@@ -3778,6 +3779,8 @@ sell_keep:
         jb .push
         cmp byte [es:di + ITEM_PLUS_AT], 0
         jg .magic
+        cmp word [es:di + ITEM_NAME_W], RAV_LIGHT_COIN  ; (the Eternal Light Coin: Daaki's, 2026-12-06)
+        je .magic
         cmp word [es:di + ITEM_POWER_AT], 0
         je .push
 .magic: mov bx, [SHOP_MERCHANT]
@@ -5272,15 +5275,16 @@ kit_cast_level:
         cmp bx, NS_FIRST
         jb .priest
         cmp bx, NS_WHIRL
-        je .out
+        je .new_priest
         cmp bx, NS_YOUTH
-        je .out                     ; (the 6th-level priest spells': not a wizard's)
+        je .new_priest              ; (Whirlwind and Restore Youth: priest spells, SL's SKY_LEVEL's too)
         cmp bx, NS_FIRST + NS_COUNT
         jb .wizard                  ; (the new wizard spells: SL's ARC_LEVEL's too)
         jmp .out
 .priest:
         cmp bx, PRIEST_END
         jae .out
+.new_priest:
         call fire_sun               ; (a fire cleric's 1 more in the sun, whatever the kits rule: DAY AND NIGHT)
         test word [cs:rules_hi], RULE_HI_KITS
         jz .out

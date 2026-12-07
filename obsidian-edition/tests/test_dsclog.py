@@ -5168,10 +5168,11 @@ class NewSpellTests(RuleTests):
         self.mu.mem_write(things + 330 * 3, struct.pack("<BH", 1, 5))
         self.mu.mem_write(GAME_DS * 16 + 0x179E, struct.pack("<HH", 330, 77)[:2])
         self.mu.mem_write(GAME_DS * 16 + 0x179C, struct.pack("<H", 77))
-        def sell(plus, power, rules_hi):
+        def sell(plus, power, rules_hi, name=0):
             self.rules_merged(rules_hi)
             rec = bytearray(0x15)
             rec[0x14], rec[0x0F] = plus & 0xFF, power
+            struct.pack_into("<H", rec, 0x12, name)
             self.mu.mem_write(0x9800 * 16 + 5 * 0x15, bytes(rec))
             mu = self.mu
             self.at += 0x20
@@ -5195,12 +5196,14 @@ class NewSpellTests(RuleTests):
         self.assertEqual(struct.unpack("<4H", self.mu.mem_read(hdr + 1868, 8)), (5, 5, 0xFFFF, 0xFFFF))
         self.assertEqual(sell(0, 0, 64), (330, 2))  # (nothing magical: freed)
         self.assertEqual(sell(-1, 0, 64), (330, 2))  # (cursed: no plus)
-        self.assertEqual(sell(2, 0, 0), (0x270F, 3))  # (the rule's bit clear: the same)
+        self.assertEqual(sell(0, 0, 64, 0x17E), (0x270F, 3))  # (the Eternal Light Coin, by its name)
+        self.assertEqual(sell(0, 0, 64, 0x17D), (330, 3))  # (the Hooded Lantern: freed)
+        self.assertEqual(sell(2, 0, 0), (0x270F, 4))  # (the rule's bit clear: the same)
         self.mu.mem_write(hdr + 1865, struct.pack("<H", 5000 - 91))  # (no beat for five seconds:
-        self.assertEqual(sell(1, 0, 64), (330, 3))                   #   no Loader, freed)
+        self.assertEqual(sell(1, 0, 64), (330, 4))                   #   no Loader, freed)
         self.mu.mem_write(hdr + 1865, struct.pack("<H", 0))
-        self.assertEqual(sell(1, 0, 64), (330, 3))
-        self.assertEqual(struct.unpack("<4H", self.mu.mem_read(hdr + 1868, 8)), (5, 5, 5, 0xFFFF))
+        self.assertEqual(sell(1, 0, 64), (330, 4))
+        self.assertEqual(struct.unpack("<4H", self.mu.mem_read(hdr + 1868, 8)), (5, 5, 5, 5))
 
     def test_reflect_entry(self):
         """Where the game finds an effect's entry by its number times 6 (NS_ENTRY: the Effects
@@ -7863,7 +7866,7 @@ class KitTests(unittest.TestCase):
                 self.assertEqual(self.kit_of(cls, 1, game.RULE_KITS, second, race, third), kid)
                 for outdoors in (False, True):
                     self.mu.mem_write(hdr + 350, bytes((4 if outdoors else 0,)))
-                    for spell in (30, 69, 100, 137, 138):
+                    for spell in (30, 69, 100, 137, 138, 196, 201, 202, 211, 212):
                         for given in (1, 2, 5):
                             with self.subTest(kid=kid, outdoors=outdoors, spell=spell, given=given):
                                 self.mu.mem_write(SS * 16 + BP + 6, struct.pack("<HH", 7, spell))
@@ -7905,11 +7908,11 @@ class KitTests(unittest.TestCase):
             self.creature(3, 0, index=2, race=1, level=5)
             for bits in (0, 4, 0x0B, 0x0F):
                 self.mu.mem_write(hdr + dicelog.TSR_FIRE_SUNS, bytes((bits,)))
-                for spell in (30, 100):
+                for spell in (30, 100, 138, 201, 202, 207, 211, 212):  # (the new 6th-level priest spells, 202-211, too)
                     with self.subTest(bits=bits, spell=spell):
                         self.mu.mem_write(SS * 16 + BP + 6, struct.pack("<HH", 7, spell))
                         self.run_vector(VEC_SPELL_LEVEL, 2, eax=0x1111, ebx=0x2222, ecx=0x3333, edi=5)
-                        want = 5 + (spell > 68 and bool(bits & 4))
+                        want = 5 + ((68 < spell <= 137 or 202 <= spell <= 211) and bool(bits & 4))
                         self.assertEqual(self.mu.reg_read(r.UC_X86_REG_AX), want)
                         self.assertEqual([self.mu.reg_read(x) for x in (r.UC_X86_REG_BX, r.UC_X86_REG_CX)],
                                          [0x2222, 0x3333])

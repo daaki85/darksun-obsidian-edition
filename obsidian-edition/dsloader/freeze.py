@@ -17,6 +17,14 @@ status record instead (RECOMPILED_STATUS, written after every frame of its windo
 and the game's code still move, the last functions the game entered, the wide map's passes and who
 held the map while the window waited. With the end of its dsun.log. A Watch notices when the window or
 the game's code stops for a while, so the Loader can write the report before Windows closes the game.
+
+The zip is also what a tester sends to have the freeze played again (bundle_files, Daaki's ask of
+2026-12-07): the Loader can't make a save while the game is stopped (only the game's own code writes
+one), so it takes the newest ones there are: the game's running file DARKRUN.GFF (its working copy
+of the game, which a save copies), DARKSAVE.GFF and the roster CHARSAVE.GFF, the newest save
+files of every page (the quick saves and autosaves too), the Loader's settings, and the logs (Dark Sun
+Recompiled's dsun.log and dsun-previous.log, DOSBox-X's, the headless Loader's play.log). Every text in
+it has the player's name taken out of the paths it names (private).
 """
 
 import os
@@ -25,7 +33,7 @@ import struct
 import time
 import zipfile
 from collections import Counter
-from typing import Callable, Dict, List, NamedTuple, Optional
+from typing import Callable, Dict, Iterable, List, NamedTuple, Optional, Tuple
 
 from . import game
 from .dicelog import HDR_SIG
@@ -252,9 +260,96 @@ def _last_lines(text: str, count: int) -> str:
 KEEP_REPORTS = 20  # the freeze reports kept in crash-logs (about 1 MB each): the newest, the rest removed
 
 
-def write_report(folder: str, now: float, text: str, memory: bytes) -> str:
-    """Save the report and the memory as crash-logs/freeze-YYYY-MM-DD-HHMMSS.zip (a number after
-    it if there is one already), the older ones past KEEP_REPORTS removed (prune); returns its path."""
+SAVES_KEPT = 5  # the newest save files in the zip (of every page: the quick saves and autosaves too)
+GAME_FILES = ("DARKRUN.GFF", "DARKSAVE.GFF", "CHARSAVE.GFF")  # the running save, its start, the roster
+SAVE_FILE = re.compile(r"^SAV[A-Z]\d\d\.SAV$", re.IGNORECASE)  # (SAVE01.SAV, SAVB01, ... SAVQ10)
+LOG_BYTES = 2_000_000  # a log's end kept (dsun.log can grow to tens of MB; the end is the freeze)
+_HOME = re.compile(r"(?i)\b([a-z]:[\\/]+(?:users|documents and settings)[\\/]+)[^\\/\r\n\"']+"
+                   r"|(/(?:home|Users)/)[^/\r\n\"']+")
+
+
+def private(text: str) -> str:
+    """TEXT with the player's name taken out of the paths it names (C:\\Users\\NAME\\..., /home/NAME/...:
+    NAME made <you>; a JSON file's doubled backslashes too)."""
+    return _HOME.sub(lambda m: (m.group(1) or m.group(2)) + "<you>", text)
+
+
+def _stamp(when: float) -> str:
+    return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(when))
+
+
+def _read(path: str, limit: Optional[int] = None) -> Optional[bytes]:
+    try:
+        with open(path, "rb") as f:
+            if limit is not None:
+                f.seek(0, os.SEEK_END)
+                f.seek(max(0, f.tell() - limit))
+            return f.read()
+    except OSError:
+        return None
+
+
+def bundle_files(game_dir: Optional[str], wotr: bool, overlay: bool, logs: Iterable[str] = ()
+                 ) -> Tuple[List[Tuple[str, bytes]], List[str]]:
+    """What a freeze report carries besides itself, to play the freeze again: the game's DARKRUN.GFF,
+    DARKSAVE.GFF and CHARSAVE.GFF and its SAVES_KEPT newest save files (GAME_DIR's, where the game
+    sees them: namedsaves.visible_save; WOTR Wake of the Ravager's, OVERLAY GOG's cloud_saves over
+    the folder), as saves/NAME; and LOGS (paths: those there, their last LOG_BYTES, private), as
+    logs/NAME. Returns them and a line on each for the report."""
+    from . import namedsaves
+    files: List[Tuple[str, bytes]] = []
+    lines: List[str] = []
+    if game_dir and os.path.isdir(game_dir):
+        found: Dict[str, str] = {}
+        for folder in dict.fromkeys((namedsaves.saves_dir(game_dir, wotr, overlay), game_dir)):
+            try:
+                names = os.listdir(folder)
+            except OSError:
+                continue
+            for name in names:
+                if SAVE_FILE.match(name) and name.upper() not in found and os.path.isfile(os.path.join(folder, name)):
+                    found[name.upper()] = os.path.join(folder, name)
+        def when(path: str) -> float:
+            try:
+                return os.path.getmtime(path)
+            except OSError:
+                return 0.0
+        newest = sorted(found.values(), key=when, reverse=True)[:SAVES_KEPT]
+        wanted = [namedsaves.visible_save(game_dir, name, wotr, overlay) for name in GAME_FILES]
+        for path in [p for p in wanted if p] + newest:
+            data = _read(path)
+            if data is None:
+                continue
+            name = os.path.basename(path).upper()
+            files.append((f"saves/{name}", data))
+            typed = namedsaves.save_name(data, wotr) if SAVE_FILE.match(name) else None
+            lines.append(f"  saves/{name}, written {_stamp(when(path))}" + (f": \"{typed}\"" if typed else ""))
+        if not wanted[0]:
+            lines.append(f"  ({GAME_FILES[0]} wasn't found: no game started from this folder yet, or the "
+                         "game runs from another folder.)")
+    else:
+        lines.append("  (The game's folder isn't known, so no saves are in it.)")
+    for path in logs:
+        data = _read(path, LOG_BYTES)
+        if data is None:
+            continue
+        name = os.path.basename(path)
+        try:
+            cut = os.path.getsize(path) > len(data)
+        except OSError:
+            cut = False
+        if cut:  # (from its first whole line)
+            data = data[data.find(b"\n") + 1:]
+        files.append((f"logs/{name}", private(data.decode("utf-8", errors="replace")).encode("utf-8")))
+        lines.append(f"  logs/{name}" + (" (its end)" if cut else ""))
+    return files, lines
+
+
+def write_report(folder: str, now: float, text: str, memory: bytes,
+                 files: Iterable[Tuple[str, bytes]] = ()) -> str:
+    """Save the report, the memory and FILES (name in the zip, bytes: bundle_files') as
+    crash-logs/freeze-YYYY-MM-DD-HHMMSS.zip (a number after it if there is one already), the older
+    ones past KEEP_REPORTS removed (prune); returns its path."""
     os.makedirs(folder, exist_ok=True)
     stem = os.path.join(folder, time.strftime("freeze-%Y-%m-%d-%H%M%S", time.localtime(now)))
     path, n = stem + ".zip", 1
@@ -264,6 +359,8 @@ def write_report(folder: str, now: float, text: str, memory: bytes) -> str:
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("freeze-report.txt", text)
         z.writestr("memory.bin", memory)
+        for name, data in files:
+            z.writestr(name, data)
     prune(folder, path)
     return path
 
@@ -288,10 +385,14 @@ def prune(folder: str, kept: str, keep: int = KEEP_REPORTS) -> None:
 
 def freeze_report(read: Callable[[int, int], bytes], hdr: Optional[int], ds: Optional[int], version: str,
                   switches: Dict[str, object], dice: str, dialogue: str, folder: str,
-                  program_log: Callable[[], Optional[str]] = lambda: None, heading: str = "") -> str:
+                  program_log: Callable[[], Optional[str]] = lambda: None, heading: str = "",
+                  bundle: Callable[[Optional[bool]], Tuple[List[Tuple[str, bytes]], List[str]]] =
+                  lambda sequel: ([], [])) -> str:
     """Watch the counters a moment, write the report and the memory; returns the zip's path.
     PROGRAM_LOG gives the end of Dark Sun Recompiled's dsun.log (read after the watch); HEADING, a
-    line put first (why the report was written, when the Loader wrote it by itself)."""
+    line put first (why the report was written, when the Loader wrote it by itself); BUNDLE, the
+    saves and logs to put in the zip as well (bundle_files'), told whether the game is the sequel
+    (None: not known, its helper not found)."""
     now = time.time()
     memory = read(0, game.CONVENTIONAL_AND_UPPER)
     if hdr is None:  # (the dice log no longer attached: the game's memory overwritten, say, its DS lost)
@@ -305,24 +406,50 @@ def freeze_report(read: Callable[[int, int], bytes], hdr: Optional[int], ds: Opt
     status = (first, recompiled_status(read))
     text = report_text(read, hdr, ds, time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)), version,
                        switches, dice, dialogue, moved, status, program_log())
+    files, listed = bundle(None if hdr is None else is_sequel(read, hdr))
+    text += "\n".join(["", "Also in this zip, to play the freeze again (the Loader can't save a stopped game, so these "
+                        "are the newest it had; memory.bin is the game's memory as it stopped):"] + listed) + "\n"
     if heading:
         text = heading + "\n\n" + text
-    return write_report(folder, now, text, memory)
+    return write_report(folder, now, private(text), memory, files)
 
 
 def loader_report(read: Callable[[int, int], bytes], log, dice: str, dialogue: str, started: float,
                   heading: str = "") -> str:
     """freeze_report as the Loader writes it, from its window or headless: LOG the dice log (its
     header and data segment while attached, else found again), the switches as they are, the
-    Loader's crash folder and Dark Sun Recompiled's dsun.log since STARTED."""
+    Loader's crash folder and Dark Sun Recompiled's dsun.log since STARTED; with the saves and logs
+    of loader_bundle."""
     from . import __version__, launch  # (launch imports much: only when a report is written)
     attached = log is not None and log.attached
     hdr = log.tsr_hdr if attached else None
     ds = log.game.ds if attached and log.game is not None else None
-    return freeze_report(read, hdr, ds, __version__, launch.effective_switches(launch.load_settings()),
+    settings = launch.load_settings()
+    return freeze_report(read, hdr, ds, __version__, launch.effective_switches(settings),
                          dice, dialogue, launch.CRASH_DIR,
                          lambda: launch.recompiled_log_tail(launch.STARTED, started) if launch.STARTED else None,
-                         heading)
+                         heading, lambda sequel: loader_bundle(settings, sequel, is_recompiled(read)))
+
+
+def loader_bundle(settings: dict, sequel: Optional[bool], recompiled: bool
+                  ) -> Tuple[List[Tuple[str, bytes]], List[str]]:
+    """bundle_files for the game this Loader runs: the folder launch() started (else the one the
+    Options tab names; the sequel's found from it, SEQUEL telling which game when the helper was
+    found), the Loader's settings.json, Dark Sun Recompiled's logs (the program started, else the one
+    the Loader would start), DOSBox-X's log and the headless Loader's play.log."""
+    from . import launch, ravager
+    game_dir = launch.STARTED_DIR
+    if game_dir is None or (sequel is not None and sequel != ravager.is_wotr_dir(game_dir)):
+        chosen = settings.get("game_dir")
+        game_dir = ravager.find_dir(chosen) if sequel else chosen
+    wotr = bool(game_dir) and ravager.is_wotr_dir(game_dir)
+    logs = [launch.SETTINGS]
+    program = launch.STARTED or (launch.recompiled_program(settings) if recompiled else None)
+    if program:
+        here = os.path.dirname(os.path.abspath(program))
+        logs += [os.path.join(here, launch.RECOMPILED_LOG), os.path.join(here, "dsun-previous.log")]
+    logs += [launch.DBX_LOG, os.path.join(launch.HERE, "play.log")]
+    return bundle_files(game_dir, wotr, launch.saves_overlay(settings), logs)
 
 
 class Watch:

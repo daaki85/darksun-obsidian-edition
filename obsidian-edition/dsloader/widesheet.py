@@ -257,7 +257,8 @@ BLURBS = {
     "crowbar": "An iron bar for prying things open or loose.",
     "plank": "A loose plank, long enough to lay across a gap.",
     "half flute": "One half of a broken flute; someone is looking for both halves.",
-    "flute": "A flute; played in the right place, its tune does more than please the ear.",
+    "flute": "A wind instrument, a pipe of reed, wood or bone played by blowing across it; in the right place its "
+             "tune does more.",
     "rudder": "A boat's rudder: one of the parts a broken silt skimmer needs.",
     "canvas": "A roll of sail canvas: one of the parts a broken silt skimmer needs.",
     "mast": "A mast: one of the parts a broken silt skimmer needs.",
@@ -273,7 +274,8 @@ BLURBS = {
     "wheel": "A small iron wheel, the size a mine cart takes.",
     "whistle": "A whistle: blown, it calls the one who gave it.",
     "crystal rod": "A rod of clear crystal, its power unknown.",
-    "cup of life": "The Cup of Life, relic of Water: one of the four elemental relics.",
+    "cup of life": "A drinking cup with a handle; this one, the Cup of Life, is the relic of Water, one of the four "
+                   "elemental relics.",
     "fire ruby": "The Fire Ruby, relic of Fire, worn at the neck: one of the four elemental relics.",
     "drake claws": "Old drake claws; a craftsman could make something of them.",
     "mirror shard": "A shard of a broken mirror; there are others to find.",
@@ -281,12 +283,35 @@ BLURBS = {
     "mushroom": "A cave mushroom that heals the one who eats it.",
     "broken weapon": "A weapon broken beyond use; only its pieces are left.",
     "ingredient": "One of seven ingredients of an alchemist's mixture; they must go in in the right order.",
+    # (from the Encyclopedia Magica pages Daaki gave, 2026-12-06, and plain words for plain things)
+    "rolled scroll": "A rolled sheet kept in a tube of bone, leather or wood; its writing may be a message, a map "
+                     "or a spell.",
+    "book": "A book of lore like any other to the eye; a magic one shows nothing of its power until it is read.",
+    "poison": "A dose of poison: some must be swallowed, some go on a blade, the worst need only touch the skin.",
+    "rock": "A chunk of common stone, bigger than a sling stone.",
+    "mirror": "A mirror of polished metal or glass; a magic one costs a fortune to make and may fail if it is moved.",
+    "glass sphere": "A sphere of clear glass, a lens: looked through, it can make fine or hidden things plain.",
+    "glass powder": "Glass ground to a glittering powder.",
+    "plant": "A cutting of a plant; some plants' pollen or sap puts creatures to sleep, poisons or heals them.",
+    "herb": "A dried herb; one who knows plants knows its use, for healing, cooking or worse.",
+    "goop": "A slimy mass like mould or fungus; an alchemist can make useful things from such stuff.",
+    "flayer ichor": "The thick ichor of a mind flayer.",
+    "cosmic scepter": "A rod about three feet long, carved and tipped, held as a sign of power; its magic answers a "
+                      "command word.",
+    "map": "A map drawn on parchment or hide.",
+    "note": "A note written on a scrap of parchment.",
+    "cloth": "A length of woven cloth.",
+    "bottle": "A stoppered bottle.",
+    "sword shard": "A shard of a broken sword blade.",
+    "cracker": "A dry, hard biscuit that keeps on the road.",
+    "bird": "A small bird.",
+    "bust": "A carved stone bust, a head and shoulders.",
 }
 NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritual Hammer", "spiritual hammer"),
          ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"),
          ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"))
 ARMOUR_WORDS = (("Chitin", "chitin"), ("Drake", "drake"), ("Brgnd", "brigandine"), ("Brigandine", "brigandine"),
-                ("Chain", "chain"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
+                ("Chain", "chain"), ("Promere", "chain"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
                 ("hide", "hide"), ("Leather", "leather"), ("Helm", "helm"), ("Shield", "shield"))
 CHEST, WAIST, ARM, FOOT, HAND, HEAD, NECK, CLOAK, FINGER = range(1, 10)  # (the type's +9: where it is worn)
 WORN = {CHEST: "robe", WAIST: "girdle", ARM: "bracers", FOOT: "boots", HAND: "gloves", CLOAK: "cloak",
@@ -300,7 +325,7 @@ PACK_WORDS = (("Wand", "wand"), ("Llod's Rod", "rod"), ("Rod", "rod"), ("One-use
 PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": "junk", "Slavepen key": "key",
               "Genie Bottle": "genie bottle", "Bone Crank": "bone crank", "Statue Piece": "statue piece",
               "Wind Potion": "wind potion", "skull": "skull", "Tristram-heart": "crystal heart",
-              "Degula's Tear": "gem", "Dreaming Eye": "gem", "Thieves' Tools": "thieves' tools",
+              "Degula's Tear": "gem", "Dreaming Eye": "gem", "Thieves' Tools": "thieves' tools", "Scroll": "rolled scroll", "Messenger's Scroll": "rolled scroll",
               "Potion": "potion", "Amulet": "amulet"}  # (story things by name, from the walkthrough)
 RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire drake hide", "Feyr Teeth": "feyr teeth",
                   "Voucher": "voucher", "Ore": "ore", "Skull": "giant skull", "Key": "rav key", "Egg": "egg",
@@ -312,6 +337,12 @@ RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire d
                   "Whistle": "whistle", "Crystal rod": "crystal rod", "Cup of life": "cup of life",
                   "Fire ruby": "fire ruby", "Drake claws": "drake claws", "Shard": "mirror shard",
                   "Grappling hook": "grappling hook", "Mushroom": "mushroom", "Broken Weapon": "broken weapon",
+                  "Orb": "orb", "Book": "book", "Poison": "poison", "Rock": "rock", "Mirror": "mirror",
+                  "Glass sphere": "glass sphere", "Glass powder": "glass powder", "Plant": "plant",
+                  "Plant spray": "plant", "Herb": "herb", "Weed": "plant", "Goop": "goop", "Flayer ichor": "flayer ichor",
+                  "Cosmic scepter": "cosmic scepter", "Map": "map", "Note": "note", "Cloth": "cloth",
+                  "Bottle": "bottle", "Sword shard": "sword shard", "Cracker": "cracker", "Bird": "bird",
+                  "Bust": "bust", "Scroll": "rolled scroll",
                   **{name: "ingredient" for name in ("Baya leaf", "Erdlu blood", "Randar", "Hervelian", "Bartini",
                                                      "Garvinalia", "Sethuli oil")}}
 # (the sequel's, from its walkthroughs; its names, which Shattered Lands' never are: "Crystal rod", not "Crystal Rod")
@@ -345,7 +376,7 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
     for word, key in NAMED:
         if name.startswith(word):
             return key
-    if "Arrows" in name:
+    if "Arrows" in name or name == "Arrow":
         return "arrows"
     low = name.lower()  # (the lights, whatever their type says: the sequel's names are capitals)
     if low == "torch":
@@ -400,7 +431,7 @@ def _worn_key(typ: bytes, name: str) -> str:
         return RAV_PACK_NAMES[name]
     if name.endswith((" Journal", " Book")):  # (Nagi's Journal is marked for the hands)
         return "journal"
-    if slot and name in CLOTHES:
+    if name in CLOTHES:  # (the sequel's Shirt in the pack, worn nowhere, too)
         return "clothing"
     if name == "Gem" or name.endswith(" Gem"):  # (one of the sequel's is marked for the hands)
         return "gem"
