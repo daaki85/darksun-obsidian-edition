@@ -513,6 +513,16 @@ def cmd_play(args) -> None:
                     errors.add(key)
                     note("The dice log carries on after: " + traceback.format_exc())
             time.sleep(0.02)
+        if dosbox.returncode == launch.BUILD_OTHER_EXIT and launch.STARTED:
+            # (Build both in Dark Sun Recompiled's build question: the other game built too, neither started)
+            other = launch.other_game_dir(game_dir)
+            if other is None:
+                tell("The game is built. The other game's folder wasn't found, so it isn't built.")
+                return
+            second, _ = launch.launch(other, "Play " + title, build_only=True)
+            second.wait()
+            tell(launch.built_line(other) if second.returncode == 0 else launch.closed_line(second.returncode))
+            return
         crash = launch.game_end_note()
         if dosbox.returncode != 0 or crash:
             refused = list(guest.refused) if hasattr(guest, "refused") else []

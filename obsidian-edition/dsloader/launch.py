@@ -184,8 +184,47 @@ def recompiled_has_sequel(program: str) -> bool:
 
 
 def recompiled_command(program: str, game_dir: str) -> List[str]:
-    """The command line that starts the recompiled program with the mod."""
-    return [program, "--game", game_dir, "--cd", DOS_DIR]
+    """The command line that starts the recompiled program with the mod (a Build both's second
+    build: only built, with no question, recompiled's --build-only --build-yes)."""
+    return [program, "--game", game_dir, "--cd", DOS_DIR] + (["--build-only", "--build-yes"] if _BUILD_ONLY else [])
+
+
+# Build both (Daaki, 2026-12-07): Dark Sun Recompiled's build question has a third button that
+# builds both games and starts neither. Only the Loader makes a game's files for the mod, so the
+# program builds the game it was started with and ends with BUILD_OTHER_EXIT; the Loader then
+# makes the other game's files and starts the program on it to build only (build_other). The
+# program offers the button only when the Loader says it can (BUILD_BOTH_ENV, set when the other
+# game is found and the program has it).
+BUILD_OTHER_EXIT = 75
+BUILD_BOTH_ENV = "DS_LOADER_BUILD_BOTH"
+_BUILD_ONLY = False  # (launch's build_only, for this start's command line)
+
+
+def other_game_dir(game_dir: str) -> Optional[str]:
+    """The other game's folder: Shattered Lands' for Wake of the Ravager's GAME_DIR, else Wake of
+    the Ravager's; None when it isn't found."""
+    from . import ravager
+    if ravager.is_wotr_dir(game_dir):
+        return find_game_dir()
+    return ravager.find_dir(find_game_dir())
+
+
+def build_both_env(env: Dict[str, str], program: str, game_dir: str) -> Dict[str, str]:
+    """ENV with BUILD_BOTH_ENV when Build both can be offered: the other game found, and (for Wake
+    of the Ravager as the other) the program has its mod built in. None for a build-only start."""
+    from . import ravager
+    other = None if _BUILD_ONLY else other_game_dir(game_dir)
+    if other and (ravager.is_wotr_dir(game_dir) or recompiled_has_sequel(program)):
+        return dict(env, **{BUILD_BOTH_ENV: "1"})
+    return env
+
+
+def built_line(game_dir: str) -> str:
+    """The log's line when a Build both's second build, of the game in GAME_DIR, is done."""
+    from . import ravager
+    second = "Wake of the Ravager" if ravager.is_wotr_dir(game_dir) else "Shattered Lands"
+    return (f"Both games are built ({second} just now). Neither was started: press Play Shattered Lands "
+            "or Play Wake of the Ravager when you want to play.")
 
 
 # Dark Sun Recompiled's Gravis UltraSound music: the player's GUS patches, a folder (Gravis's
@@ -1512,9 +1551,10 @@ def _clear_end_files() -> None:
             pass
 
 
-def launch(game_dir: str, what: str = "the Loader") -> Tuple[subprocess.Popen, Optional[str]]:
+def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) -> Tuple[subprocess.Popen, Optional[str]]:
     """Start the game. Returns DOSBox's process (or the recompiled program's) and, if the dice log
-    can't run, why. Takes the game's lock first (hold_game, WHAT naming this Loader): GameBusy if
+    can't run, why. BUILD_ONLY: the recompiled program only builds the game (a Build both's second
+    build), with no question, and doesn't start it. Takes the game's lock first (hold_game, WHAT naming this Loader): GameBusy if
     another has the game; the caller lets it go (release_game) once the game has closed. Raises
     LaunchError if the saved settings can't be read or an unusable game data override can't be
     removed."""
@@ -1531,7 +1571,12 @@ def launch(game_dir: str, what: str = "the Loader") -> Tuple[subprocess.Popen, O
         running = running_game(_HELD.get("path"))  # (one a closed Loader started: its files in use)
         if running:
             raise GameBusy(game_running_line(running))
-        proc, problem = _launch(game_dir, settings)
+        global _BUILD_ONLY
+        _BUILD_ONLY = build_only
+        try:
+            proc, problem = _launch(game_dir, settings)
+        finally:
+            _BUILD_ONLY = False
     except BaseException:
         if not held:
             release_game()  # (nothing started: nothing held)
@@ -1608,7 +1653,8 @@ def _launch_wotr_recompiled(game_dir: str, settings: dict, program: str) -> Tupl
     _prepare_wotr(game_dir, settings)
     _clear_end_files()
     proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)),
-                            env=widesheet.environment(recompiled_window_env(settings, os.environ)))
+                            env=widesheet.environment(build_both_env(recompiled_window_env(settings, os.environ),
+                                                                     program, game_dir)))
     widesheet.started(proc.pid)
     STARTED = program
     return proc, None
@@ -1704,7 +1750,7 @@ def _launch(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optional[s
             raise LaunchError(f"The recompiled program runs the game with the helper, which needs the patched game ({problem}).")
         _clear_end_files()
         proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)),
-                                env=widesheet.environment(recompiled_env(settings)))
+                                env=widesheet.environment(build_both_env(recompiled_env(settings), program, game_dir)))
         widesheet.started(proc.pid)
         STARTED = program
         return proc, None
