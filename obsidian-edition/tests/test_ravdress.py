@@ -37,13 +37,13 @@ class ScriptTests(unittest.TestCase):
 
 
 class WaitingTests(unittest.TestCase):
-    def test_ready_crouch_drawn_as_the_stand(self):
-        """The fighting picture's frame 1 (Shattered Lands' ready crouch, the sequel's waiting frame) becomes
-        frame 3 (the stand); every other frame kept; a picture without those frames left alone."""
+    def test_ready_frames_drawn_as_the_stands(self):
+        """The fighting picture's ready frames (Shattered Lands' 0-2, the waiting frames) become its stands (0 and
+        1 frame 3, 2 frame 4); every other frame kept; a picture without those frames left alone."""
         from dsloader import art, sprites
         frames = [[[k + 1] * (k + 1)] for k in range(5)]
         got = ravdress.calm_waiting(sprites.encode_frames(frames))
-        self.assertEqual([art.decode_frame(got, k)[2] for k in range(5)], [frames[0], frames[3], frames[2], frames[3], frames[4]])
+        self.assertEqual([art.decode_frame(got, k)[2] for k in range(5)], [frames[3], frames[3], frames[4], frames[3], frames[4]])
         short = sprites.encode_frames(frames[:3])
         self.assertEqual(ravdress.calm_waiting(short), short)
 
