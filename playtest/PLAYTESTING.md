@@ -773,8 +773,8 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   on the edge of the screen (often a wall) do nothing.
 - **Map pictures**: `python3 mapshot.py OUT.png [W H]` steps the view across the region and
   pastes the captures at their cameras: one map unit a pixel, so a point's pixel is its map
-  position. A region picture worth keeping goes in the private project files, not in this
-  repository: it is the game's art.
+  position. Keep a region picture worth having in `playtest/maps/` (pictures of the game are fine
+  here, like screenshots; the game's own files never are).
 - **Region maps with no game running**: `python3 regionmap.py [--rav] [--grid] [--walls] REGION OUT.png`
   draws a whole region from the game's files in seconds (`all OUTDIR` for every region: 32 in
   Shattered Lands, 20 in the sequel): the ground, the walls and every object the region file places,
@@ -784,8 +784,7 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   a live grid (`doors.py`, `route.py`) before trusting a way. Use it to plan hops and jumps
   (`ravjump.py`), to find water and chests, and to see an area before walking there. Ported from John
   Glassmyer's dsun_music (MIT), whose pictures it matched pixel for pixel on all 52 regions
-  (2026-12-07). **The pictures are the game's art: they go in the private project files, never in
-  this repository**.
+  (2026-12-07); keep the ones worth having in `playtest/maps/`.
 - **Opening a door (the user): the look pointer.** Cycle the pointer with right-clicks to the look
   cursor and click the door; then, with the walk arrow, click on the far side of the open door to
   move past it. The walk arrow on a door, or on the floor beyond a closed one, does nothing.
