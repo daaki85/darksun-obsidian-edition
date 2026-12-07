@@ -44,11 +44,13 @@ def _items(it: ring.Items, first: int) -> List[int]:
 def _empty(gd, it: ring.Items, thing: int) -> None:
     """THING emptied (its items taken elsewhere), as 0A0h:1C94h leaves it: the pointer's all
     zeros, as the game has it with nothing held (a list of kind 1 there, even empty, and the
-    game's inventory screen picks nothing up); one of the 520 an empty list."""
+    game's inventory screen picks nothing up); one of the 520 an empty list, given back if a
+    creature or a container holds it (ring.release_list: the game leaves none in a creature's head)."""
     if thing >= ring.THING_COUNT:
         gd.guest.write(it.things + thing * 3, bytes(3))
     else:
         gd.guest.write(it.things + thing * 3 + 1, struct.pack("<h", game.NO_ITEM))
+        ring.release_list(gd, thing)
 
 
 def to_pack(gd, creature: int, item: int) -> bool:

@@ -994,7 +994,22 @@ moves what is left in the held list: backpack items to the
 backpack's list, and worn things that aren't weapons (starting armour, a
 cloak) to the worn list. Worn items found in `+0x0c` are left alone (the
 game's own party starts with its armour in `+0x08`, where the screen puts it:
-Gerakis's arm armour in a new game). Items are 21-byte records (`DS:0x165D`), item types 20-byte ones
+Gerakis's arm armour in a new game).
+
+**A list emptied is given back.** A list is a thing of kind 1 whose word is its first item; the game
+never leaves one empty in a creature's head: a list it empties is given back (the head 9999, the thing
+on its free list: DSUN's 1A0A:0391h). Its look through a creature's items (0826:0344h over the three
+heads, 0826:040Bh down each list and into containers, run by a script's look at the party's items: a
+slave pens door's, for one) reads an empty list's first item as item 9999, a record 9999 x 21 bytes
+into the item table, and takes whatever words are there as more objects; in the mod's game they led
+back to the leader, and the look went round for good (Daaki's freeze in the slave pens, 2026-12-06,
+on Dark Sun Recompiled and in DOSBox alike: Gerakis's backpack emptied, most likely sold with S). So `ring.unlink` gives
+back a list whose last item it takes (`ring.release_list`: each head or container's contents holding
+it made 9999, the thing freed as the game frees one), as do the sale's `buyback._empty`, and the dice
+log's `empty_lists` step gives back, once a game is loaded, the empty lists earlier Loaders left in
+saves (`ring.mend_empty_lists`; the sequel's the party's alone, the heads it may write).
+
+Items are 21-byte records (`DS:0x165D`), item types 20-byte ones
 (`DS:0x1669`, 115 of them, from GPLDATA.GFF; DSCLOG adds the Loader's own types after them, from
 `game.GAME_TYPES` up):
 

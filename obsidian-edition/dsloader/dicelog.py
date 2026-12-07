@@ -745,6 +745,7 @@ class DiceLog:
         self.quest_state: Optional[quests.State] = None  # (the game's flags and numbers as last read: _quest_look)
         self._party_changed_at = 0.0
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
+        self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
         self._party_clock: Optional[int] = None  # (the game's clock at _party_check's last look: back means a game loaded)
         self._aging_at: Optional[Tuple[bytes, int, tuple]] = None  # (natural aging: the last look's party, clock, count and years)
         self._next_effect_check = 0.0
@@ -2951,6 +2952,18 @@ class DiceLog:
             return []
         self._saves_mended_at = self._party_changed_at
         return savemend.mend(gd)
+
+    def _empty_lists(self) -> List[str]:
+        """Once a game is loaded (and as the log attaches): every creature's empty item list given back
+        as the game does (ring.mend_empty_lists), those an earlier Loader left in the save, which could
+        stop the game for good where a script looks at the party's items (Daaki's slave pens door,
+        2026-12-06). Not on the creation screen; the game busy with its lists (ItemsBusy): the next pass."""
+        gd = self.game
+        if gd is None or self._empty_lists_at == self._party_changed_at or aging._creating(gd):
+            return []
+        names = ring.mend_empty_lists(gd)
+        self._empty_lists_at = self._party_changed_at
+        return [f"{name}'s empty item list given back (an earlier Loader's)" for name in names]
 
     def _party_check(self, now: float) -> bool:
         """True for a while after the party changes (a game was loaded): what's there is not news."""
@@ -5349,6 +5362,7 @@ DiceLog.PASS = (
     PassStep("tracker", lambda log, now, loading: log.tracker.check(now), LOADED),
     PassStep("item_watches", lambda log, now, loading: log._item_watches(), LOADED),
     PassStep("mend_saves", lambda log, now, loading: log._mend_saves(), LOADED),  # (a loaded party's saves: savemend)
+    PassStep("empty_lists", lambda log, now, loading: log._empty_lists(), LOADED, says=False),  # (empty item lists: ring)
     PassStep("arena_ring", lambda log, now, loading: log._arena_ring(now), LOADED),
     PassStep("drawn", lambda log, now, loading: log._drawn(now), LOADED),
     PassStep("kalzith_sold_out", lambda log, now, loading: log._kalzith_sold_out(), LOADED, says=False),

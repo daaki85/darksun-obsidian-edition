@@ -2617,6 +2617,14 @@ class RavDiceLog(dicelog.DiceLog):
                                                      if r not in self.guest.writable]
         return super()._mend_saves()
 
+    def _empty_lists(self) -> List[str]:
+        """SL's, with the item lists and the party's list heads writable (_items_writable): an NPC's
+        empty list is left, its head not written (ring.release_list)."""
+        if self.game is None:
+            return []
+        with self._items_writable():
+            return super()._empty_lists()
+
     def _aging_writable(self, creatures) -> None:
         """The bytes aging.py writes made writable: for each of CREATURES (numbers) its hit points,
         status and abilities, and for a party member its sheet's abilities, SHEET_AGE and the packed
@@ -2980,6 +2988,7 @@ RavDiceLog.PASS = (
     _own("walkers", lambda log, now, loading: log._walkers_pass(), dicelog.LOADED),  # (stuckwalk: a saved walk)
     _own("chitinward", lambda log, now, loading: log._mend_chitinward(), dicelog.LOADED, says=False),
     _take("mend_saves"),  # (a loaded party's saves as the game's routine puts them: savemend)
+    _take("empty_lists"),  # (empty item lists an earlier Loader left: ring.mend_empty_lists)
     _take("itemwatch"),  # (an item gone from the party with nothing ordinary to show for it: the item report)
     _take("quick_saves"),  # (F5, F9, the autosaves: DSCLOG2's QUICK SAVES)
     _take("journal_sync"),  # (the Journal tab: the sequel's own chain)
