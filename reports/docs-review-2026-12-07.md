@@ -75,3 +75,34 @@ tools/proto/README names every script; three orphan pictures removed (SSI's logo
 CHARACTER screen). For its README rewrite (#122, held for the 0.2.0 release): add the glide and point to the
 Loader's Options section for the wide view and zoom. Unverified: SHATTERED-LANDS-WIDE.md's night-tint sentence
 "the live centre has already passed through its own drawing path" after #139 drew the centre from passes.
+
+## Structure (a second pass, for placement, duplication and size)
+
+**Done in this pull request** (safe moves, no fact lost):
+- CHANGELOG 225 KB to 59 KB: #487 (2.20.0) and older moved to CHANGELOG-archive.md, the release links pointed
+  there. Five headings (#520-#531) got the "(merged DATE)" link the file's own rule asks for.
+- PLAYTESTING: the creation screen's "figure at the top" recipe was split in two by two unrelated bullets; joined
+  again, and the sequel's Roost rest moved to RESEARCH-RAVAGER beside its resting notes.
+- FEATURES' Engine section repeated the README's words on the wide view: now a link. The README's Recompiled
+  section lost the 0.1 alphas' history. RAVAGER and FEATURES lost "Daaki's ask/rule/choice" attributions (the
+  changelog keeps them).
+- New indexes: `reports/README.md` (every report, the reviews newest first) and `release-notes/README.md`.
+
+**For Daaki to decide** (bigger reorganisations, each a few hours and many links):
+1. **Which page holds the rules.** FEATURES (143 KB) says "the player's guide has the rules"; the guide (162 KB)
+   says "the features page has every rule in full". Both do: weapon traits (FEATURES:461-569 against the guide's
+   2253-2317), thieving (FEATURES:1449-1536 against 1389-1681), backstab three times (with HOW-THE-GAME-WORKS).
+   Proposal: the guide holds the rules, FEATURES shrinks to a catalogue of at most four lines a feature (what, its
+   switch, the sequel, a link): about 20-25 KB less, and the 98 "In Wake of the Ravager" lines go into one table.
+2. **The README's Options table** (15 KB, 66 rows) describes every switch again: keep the label, default and when
+   it applies there and the description in FEATURES (about 5 KB less).
+3. **HOW-THE-GAME-WORKS** says it covers the original game but holds a mod change, "Spells and psionics as the
+   manual describes them" (14 KB, lines 829-986): move it to the guide's Magic section.
+4. **Contributor pages by subject**: DEVELOPMENT-RULES (195 KB) into rules and characters (creation, starting
+   gear, thief skills, hiding); DEVELOPMENT-CONTENT (162 KB) splitting off graphics; DEVELOPMENT-SCREENS' engine and
+   memory-file part (19 KB) to INTERNALS.
+5. **PLAYTESTING (199 KB)**: its 251 "before DATE it did X" sentences to HISTORY.md, as its own rule says, and its
+   research recipes under "Pictures for the docs" (night probe, shimmer, dust, palette) to RESEARCH-PICTURES:
+   about 35-50 KB less.
+6. **CHANGELOG's Unreleased entries**: 32 of 66 break the file's "kept short" rule (symbol and test names, byte
+   counts); rewrite them to a few lines each before 2.21.0.

@@ -342,7 +342,7 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   to the nearest colour the face itself uses, so it is smooth shading as in Shattered Lands' faces, not
   the big picture's dithering left as speckle ([the faces side by side](docs/ravager-portrait-resample.png)).
   The 176 character faces come finished with the Loader: shrunk so, then a few pixels a face around the
-  eyes, nose and mouth touched up by a colour-sampling pass Daaki approved, so the features read at that
+  eyes, nose and mouth touched up by a colour-sampling pass, so the features read at that
   size; the two symbols (PORTs 165 and 178) are shrunk at each start.
   ![Uhubito's talk box: the sequel's own, with its 72 by 72 face (left), and the Loader's, with the face at Shattered Lands' size (right)](docs/ravager-small-portraits.png)
   With no speaker the frame holds Shattered Lands' stone dark-sun emblem, as there (taken from the
@@ -435,7 +435,7 @@ as Shattered Lands' do, in the colour the sequel gives its own of the kind (the 
 cahulaks fire, the staff slings the water's blue) or spread among the four (short swords green, violet
 and blue, picks violet, green and blue), never fire by default.
 
-It adds a Ring of Protection +3 and a Cloak of Protection +2 too (Daaki's ask, 2026-11-30): Shattered Lands' Ring
+It adds a Ring of Protection +3 and a Cloak of Protection +2 too: Shattered Lands' Ring
 and Cloak of Protection +1 with a bigger plus, their names, pictures and glows (the ring water blue, the cloak
 violet), counted for AC and saves as AD&D has them (a ring's AC only without magical armour, of two rings the
 better; a cloak's only without magical or metal armour and without a shield), at 15,000 a plus. Shattered Lands
@@ -444,16 +444,14 @@ has only the +1s, so a party brought across can't have these twice. And a third 
 wizard spell slot more at levels 1 to 3, as the Veiled Robe (the robes' rules know them by their plus), 60,000.
 Its name is the Dusk Robe, with the Veiled Robe's picture.
 
-**Names.** The sequel's items of a power of their own that it showed plainly have names with the Loader (Daaki's
-ask, 2026-11-30): the Wooden Longsword +1 of INT +3 is **Agafari Sage**, the Stone Dagger +3 of movement +1
+**Names.** The sequel's items of a power of their own that it showed plainly have names with the Loader: the Wooden Longsword +1 of INT +3 is **Agafari Sage**, the Stone Dagger +3 of movement +1
 **Sandstrider**, Elovan's Gloves +3 the **Drakeclaw Glove**, the Boots **Ranger Boots**, the Amulet +1
 **Scarab/Protectn**, the Ring of STR +1 **Ring/Strength** and the Helm +3 the **Cloud Helm** (the clue book's
 names where it has them), and what a party brings of Shattered Lands' Steadfast Ring, Ring of Insight, El's Ring,
 Wind Ring, Belt of Might, Helm of Might and Helm of Contemplation keeps its name. A game saved before keeps the
 names its items had.
 
-Every one of these is on someone the party fights, in a shop it uses or a body or chest it can loot (Daaki's
-rule, 2026-11-30). Optional places count; friendly people don't, so the Cahulaks +1, the Polearm +1, the Arrow
+Every one of these is on someone the party fights, in a shop it uses or a body or chest it can loot. Optional places count; friendly people don't, so the Cahulaks +1, the Polearm +1, the Arrow
 of Harm and the plain weapons first given to Alhena, a Veiled Alliance guard, Surrakina, the Humbleton
 halflings, Irma, Jumah, Dhukkar and Arslan are on Draxans, templars, a gladiator and Tantris instead.
 

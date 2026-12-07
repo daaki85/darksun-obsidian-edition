@@ -602,7 +602,7 @@ it works:
 
 #### Attacks of opportunity
 
-Player's Option: Combat & Tactics' threatened squares, as Daaki chose them: an enemy beside a creature
+Player's Option: Combat & Tactics' threatened squares: an enemy beside a creature
 (one square, diagonals too) gets a free blow at it when it:
 
 - **walks out of the enemy's reach**: a step from a square beside the enemy to one that isn't; walking
@@ -1080,10 +1080,8 @@ in the same section. **Wake of the Ravager**, started from the Loader, runs in t
 DOSBox-X with its CD and its music tracks mounted as in GOG's DOSBox (GOG's `DOSBOX` folder isn't
 needed then), or in its own GOG DOSBox when that is the engine. A third way needs no emulator:
 [Dark Sun Recompiled](README.md#dark-sun-recompiled), the game translated into a program of its own,
-started in place of DOSBox when it is found and no engine is chosen here. In its wide view the Loader
-gives its screens the mod's words: the creation panel on each race, class and kit, and on the item
-parchment each item's full name (where the game cuts it short), a weapon's kind, hands and what its
-trait does, and a short word on armour and every other item.
+started in place of DOSBox when it is found and no engine is chosen here; what the Loader adds to its
+wide view is in [the README](README.md#dark-sun-recompiled).
 
 Why DOSBox-X:
 
