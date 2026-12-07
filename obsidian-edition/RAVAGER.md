@@ -189,13 +189,12 @@ which bugs of its own are mended. Below is only what is different in the sequel.
 **Rules**
 
 - **[Hiding in shadows](FEATURES.md#hiding-in-shadows-to-backstab)**: Tyr's streets, the forest, the Jann's
-  desert, the Silt Sea islands and the clouds count as daylight. A cloak, boots and a belt help as in
+  desert, the Silt Sea islands and the clouds count as the open sky. A cloak, boots and a belt help as in
   Shattered Lands, and two of the sequel's own items do more: its Boots (movement +6) add 20 to moving
-  silently, where other boots add 10, and its Gloves +3, held in a hand, add 10 to climbing walls. The soft
-  breath sounds as one hides, as in Shattered Lands.
+  silently, where other boots add 10, and its Gloves +3, held in a hand, add 10 to climbing walls.
 - **[Picking pockets](FEATURES.md#picking-pockets)**: a cleric/thief keeps Turn Undead alone on the USE
   screen (no purse beside it), a right click on the purse shows no description, and there are no weapons
-  worth XP to lift. A pocket picked jingles as in Shattered Lands.
+  worth XP to lift.
 - **[Two weapons](FEATURES.md#two-weapons)**: a ranger is let off the penalties only in light armour
   (leather, or armour of no material), as in Shattered Lands; the sequel by itself let a ranger off in any
   armour.
@@ -207,9 +206,10 @@ which bugs of its own are mended. Below is only what is different in the sequel.
   + 1 round a level (not 1 round + 1 a level); Sand Spray blinds 1d6 rounds and deals 1d10, a save stopping both;
   the priests' Confusion lasts rounds, not turns, and allows a save at -2 as the wizards'; Sandstorm no longer
   gives its targets protection from lightning, nor +5 on their save; Heat Exhaustion allows no save; Thorns of
-  Binding lasts 1 turn + 1 a level; Sunray blinds 1d3 rounds, and Symbol of Persuasion lasts 2d10 turns (the
-  manual's 1 to 20). Ironskin stops a blow a caster level and Bestow Curse stays until removed, as in Shattered
-  Lands. What is left, and why: [the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-spells-against-the-manual.md).
+  Binding lasts 1 turn + 1 turn a level; Sunray blinds 1d3 rounds, and Symbol of Persuasion lasts 2d10 turns (the
+  manual's 1 to 20). Ironskin stops a blow a caster level, and Bestow Curse lasts until Remove Curse ends it
+  (Dispel Magic and Bless no longer do), as in Shattered Lands (its record gave 1 turn a level); Heat
+  Exhaustion's -1, the same Cursed, goes the same way. What is left, and why: [the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-spells-against-the-manual.md).
 - **Items weigh what they do in Shattered Lands** (most weighed nothing: [the sequel's own
   bugs](GAME-BUGS.md#the-sequels-own-bugs)), so the sequel's own rules of [weight and
   carrying](HOW-THE-GAME-WORKS.md#weight-and-carrying) work again: two heavy weapons (over 3 lb each: metal
@@ -238,9 +238,9 @@ which bugs of its own are mended. Below is only what is different in the sequel.
   the Loader, Tab opens the sequel's own menu.
 - **[Looting with T and Shift+T](FEATURES.md#looting-a-body-t-and-shiftt), [selling with
   S](FEATURES.md#selling-plain-gear-s) and [M, U and I](FEATURES.md#m-u-and-i-open-a-screen-close-it-again)**:
-  a body's window opens with the eye (right-click twice). S sells the plain gear of the member on show and
-  shuts the shop back to the talk. M is the sequel's own overhead map, and its O does nothing on the map, as in Shattered Lands. The purse jingles as
-  in Shattered Lands. Without the Loader, T and S are the game's keys and leave the window or the shop open.
+  a body's window opens with the eye (right-click twice). S offers for the plain gear of the member on show
+  with the sequel's own sell box (TAKE IT, LEAVE IT), the shop kept open. M is the sequel's own overhead map, and its O does nothing on the map, as in Shattered Lands.
+  Without the Loader, T and S are the game's keys and leave the window or the shop open.
 - **[Squares in reach](FEATURES.md#squares-in-reach), [F10](FEATURES.md#f10-takes-a-whole-move-back) and
   [Alt](FEATURES.md#showing-what-can-be-used-alt)**: after the last step the sequel opens its own **END MOVE**
   menu (GUARD, WAIT, END TURN), and F10 does nothing while it is up: Escape closes it, and F10 then puts the
@@ -494,6 +494,10 @@ price), on his list's second and third pages after the Short Sword +1; read from
 its spell (not in the shop's screen). Three of the sequel's wizards who carry a spellbook carry one more,
 Fogbolt, Spook or Reflected Image, as a defiler in Shattered Lands may. In Shattered Lands Kalzith sells Cat's
 Grace. A game saved before gets them at Notaku's as the weapons (four of the six fit his pack).
+
+The sequel also has the mod's [nine 8th and 9th-level wizard spells](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager)
+(Lightning Storm, Sunstrike, Laeral's Invisible Blade, Mystic Shield, Sunburst, Iron Body, Tempest, Volcanic
+Circle, Immunity to Undeath), learnt at a level up only. Shattered Lands has no wizard spells of those levels.
 
 **Bracers of Defense.** The sequel's own bracers are the mod's [Bracers of
 Defense](ITEMS.md#bracers-of-defense): the plain pairs its people carry are the AC 9 pair, its Bracers +1 the

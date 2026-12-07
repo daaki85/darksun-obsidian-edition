@@ -28,8 +28,8 @@ from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
-    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravspells, ring, rings, \
-    gff, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
+    keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
+    gff, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
 
@@ -80,7 +80,7 @@ EFFECTS: Dict[str, object] = {
 }
 # Its effects' names: 31-byte records in the program's data at load + 3C870h (its file's 41A70h), the
 # name in the first 29 bytes, EFFECT_COUNT_ALL of them (some numbers unused: an empty name)
-EFFECT_RECORDS, EFFECT_RECORD, EFFECT_COUNT_ALL = 0x3C870, 31, ravspells.FRIENDS_EFFECT + 1  # (113 the game's, then the new spells')
+EFFECT_RECORDS, EFFECT_RECORD, EFFECT_COUNT_ALL = 0x3C870, 31, ravspells.WARD_EFFECT + 1  # (113 the game's, then the new spells')
 
 
 def effect_names(guest, load: int) -> Dict[int, str]:
@@ -278,6 +278,7 @@ RAV_SPELL_LAST = 0xEA
 # harm_bonus) and kits.arc_level's and sky_level's wizard and priest spells (the new spells 320-325)
 RAV_KIT_SPELLS = (
     ("WIZARD_LAST", ravager.RAV_WIZARD_LAST), ("NEW_WIZARD_SPELLS", ravager.RAV_NEW_WIZARD_SPELLS),
+    ("NEW_PRIEST_SPELLS", ravager.RAV_NEW_PRIEST_SPELLS),
     ("CURE_LIGHT", ravager.RAV_CURE_LIGHT), ("CURE_SERIOUS", ravager.RAV_CURE_SERIOUS),
     ("CURE_CRITICAL", ravager.RAV_CURE_CRITICAL), ("BLOOD_FLOW", ravager.RAV_BLOOD_FLOW),
     ("CURE_DICE", ravager.RAV_CURE_DICE), ("AVENGER_NO_HEAL", ravager.RAV_AVENGER_NO_HEAL),
@@ -504,7 +505,7 @@ def rav_items() -> Dict[object, Dict[str, object]]:
             itemwatch: {"USED_UP": RAV_USED_UP, "SPELL_MADE": RAV_SPELL_MADE, "BROKEN": RAV_BROKEN},
             defilerscrolls: {"DEFILER_OBJECTS": RAV_DEFILER_OBJECTS, "SCROLL_OBJECT": RAV_BOOK_OBJECT,
                              "WIZARD_SPELLS": range(0, ravager.RAV_WIZARD_LAST + 1), "MOST_LEVEL": 9,
-                             "NEW": ravager.RAV_NEW_WIZARD_SPELLS, "MAKE": rav_book, "DEAD_STATUS": RAV_DEAD_STATUS}}
+                             "NEW": tuple(ravspells.SPELLS), "MAKE": rav_book, "DEAD_STATUS": RAV_DEAD_STATUS}}
 
 
 def _layout_holders() -> Tuple[object, ...]:
@@ -812,7 +813,7 @@ SPELL_STARTS, SPELL_STARTS_ROW, SPELL_LEVELS_MOST = 0x0656, 11, 10  # (DS bytes,
 # priest: each level's first spell, 1 to 10, then the end: 0, 12, 25 ... 111, 115; 115, 127 ... 233, 235)
 SLOTS_ALL_19 = 0x13F8  # a DS byte the slot routine checks: 1 gives the party 19 of everything (SL's word 1164h)
 SPELL_COUNT, SPELL_RECORD = ravager.SPELL_COUNT, ravager.SPELL_SIZE
-SPELLS_END = ravspells.RESTORE_YOUTH + 1
+SPELLS_END = ravhigh.FIRST + len(ravhigh.SPELLS)  # (past the 8th- and 9th-level ones, 328-336)
 
 
 def spell_table(resources: bytes) -> Tuple[bytes, List[str]]:
@@ -1070,10 +1071,12 @@ class RavGameData(game.GameData):
     def spell_level(self, spell: int) -> int:
         """The spell's level: the sequel's table at DS:0656h (SPELL_STARTS), the first spell of each
         level, a row for wizard spells then one for priest (SL's 7-byte table isn't in the sequel); the mod's
-        new wizard spells, past the table (320-325), their own (ravspells.LEVELS: a defiler's scroll of one,
-        issue #566). 0 for a psionic power or a monster's."""
+        new wizard spells, past the table (320-325, 328-336), their own (ravspells.LEVELS, ravhigh.LEVELS: a
+        defiler's scroll of one, issue #566). 0 for a psionic power or a monster's."""
         if spell in ravspells.LEVELS:
             return ravspells.LEVELS[spell]
+        if spell in ravhigh.LEVELS:
+            return ravhigh.LEVELS[spell]
         if not 0 <= spell < RAV_PSIONIC_FIRST:
             return 0
         at = self.ds * 16 + SPELL_STARTS + (0 if spell < RAV_PRIEST_FIRST else SPELL_STARTS_ROW)
@@ -1537,7 +1540,7 @@ AR_SHOWN, AR_LATE, AR_DRAWN = 2108, 2110, 2112
 # version and its signature is still DSCLOGR1, so a word past +2012 is written only where HDR_LEN reaches past it
 # (header_holds): an older helper may have code there.
 HDR_LEN = 30
-DSCLOG2_SELL_DONE = 1884  # DSCLOG2's header (its own): SELL_SEQ as the Loader last saw to it (SHOP_LOOP waits on it)
+DSCLOG2_SAVE_OFF = 1914  # DSCLOG2's header (its own): SAVE_TEXT's offset in the tail, SELL_BOX right after it
 DSCLOG2_DAC_CHANGES = 240  # DSCLOG2's header: the palette's changes counted (its own: DSCLOG's dust count there)
 PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
@@ -1619,6 +1622,10 @@ class RavDiceLog(dicelog.DiceLog):
         self._ef_stats_written = None  # (a new helper at the same header: EF_STATS written anew)
         self._rav_stats_written = None  # (and STATS)
         self._untangled = None  # (and UNTANGLED)
+        # A new game (a restart reattaches this log): the tint, the ghosts and the Dresser are made
+        # again from it at their next pass, as SL's attach makes its own, never kept from the last
+        # game (the tint's tables at the old helper's address, the Dresser's old GameData).
+        self._rav_night = self._rav_ghosts = self._rav_dresser = None
         if self.text is not None:  # (the sequel's portraits apart from SL's: RAV_PORTRAITS)
             self.text = SequelText(self.text)
         return result
@@ -2579,23 +2586,25 @@ class RavDiceLog(dicelog.DiceLog):
         with self._items_writable((loot.TSR_LOOT_THING, dicelog.TSR_SOUND_REQ)):
             return super()._loot_pass()
 
+    def _sell_box(self) -> int:
+        """SELL_BOX in DSCLOG2's tail, right after SAVE_TEXT (its offset at the header's +1914, DSCLOG's +1888)."""
+        return sell.box_at(self.game, self.tsr_hdr, DSCLOG2_SAVE_OFF)
+
     def _sell_pass(self) -> List[str]:
-        """Shattered Lands' (S on a shop's screen: the member's plain gear sold once the shop is shut,
-        sell.py), on DSCLOG2's SELL_KEY and SHOP_LOOP (its header's +1852 to +1859, DSCLOG's). Then
-        SELL_DONE (+1884, DSCLOG2's own) given the S seen to (sold, or nothing to sell): SHOP_LOOP holds
-        the shop's way back to its merchant's talk till then, as the script there reads the money to
-        tell a sale from none (Notaku's "Thank you, your business is appreciated.")."""
+        """Shattered Lands' (S on a shop's screen: the shop's offer for the member's plain gear, and the sale on
+        TAKE IT, the shop still open: sell.py), on DSCLOG2's SELL_KEY, SHOP_LOOP and SELL_ASK (its header's
+        +1852 to +1859, DSCLOG's, and SELL_BOX), SELL_BOX's words and the item moves writable while it runs
+        (_items_writable), and the purse's sound (SOUND_REQ), as SL's."""
         if self.tsr_hdr is None or self.game is None:
             return []
-        with self._items_writable((DSCLOG2_SELL_DONE, dicelog.TSR_SOUND_REQ)):  # (and the purse's sound, as SL's)
+        box = self._sell_box()
+        with self._items_writable((dicelog.TSR_SOUND_REQ,)):
+            before = self.guest.writable
+            self.guest.writable = before + [(box, sell.SB_TEXT + sell.SB_TEXT_LEN)]
             try:
                 return super()._sell_pass()
             finally:
-                seen = self._sell_seen
-                if seen is not None and seen[0] == self.tsr_hdr:
-                    done = struct.pack("<H", seen[1])
-                    if self.guest.read(self.tsr_hdr + DSCLOG2_SELL_DONE, 2) != done:
-                        self.guest.write(self.tsr_hdr + DSCLOG2_SELL_DONE, done)
+                self.guest.writable = before
 
     _aging_at: Optional[Tuple[bytes, Optional[int]]] = None  # (the party and the clock the last look found)
     _hastes: Optional[set] = None  # (the Hasted effects' records the last steady look found)
@@ -2680,7 +2689,14 @@ class RavDiceLog(dicelog.DiceLog):
             self._locks_written = data
 
     def read_languages(self, member: int) -> int:
-        """The percentage on DSCLOG2's Effects page (SH_READ_LANG)."""
+        """The percentage on DSCLOG2's Effects page (SH_READ_LANG); 0 when the memory can't say (it
+        runs under the stats lock: never an exception there, as SL's)."""
+        try:
+            return self._read_languages(member)
+        except (struct.error, IndexError, ValueError):
+            return 0
+
+    def _read_languages(self, member: int) -> int:
         gd = self.game
         level = gd.class_level(member, game.THIEF)
         if not level:

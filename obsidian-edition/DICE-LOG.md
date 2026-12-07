@@ -225,12 +225,12 @@ creatures save again as they stay in them; those lines have no "from".
 | Line | Meaning |
 |---|---|
 | `Ester takes Bone Axe, Guava (4)` | **T** or **Shift+T** with a body's or chest's window open: what each member took. |
-| `Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...` | **S** on a shop's screen: what the member on show sold. |
+| `Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...` | **S** on a shop's screen, then TAKE IT: what the member on show sold. |
 
 **The lines above, in more detail.**
 
 - **T** or **Shift+T** with a body's or chest's window open ([Looting a body](FEATURES.md#looting-a-body-t-and-shiftt)): what each member took, what didn't fit, and with Shift+T the plain weapons left behind. Other lines of the kind: `No room in the backpacks for: Leather Chest Armour`; `Plain weapons left: Wooden Club`.
-- **S** on a shop's screen ([Selling plain gear](FEATURES.md#selling-plain-gear-s)): what the member on show sold, each with its price. Other lines of the kind: `Gerakis has no plain gear in the backpack to sell.`
+- **S** on a shop's screen, then **TAKE IT** on the sell box ([Selling plain gear](FEATURES.md#selling-plain-gear-s)): what the member on show sold, each with its price. Other lines of the kind: `Gerakis has no plain gear in the backpack to sell.`
 
 ## Hit points, kills and levels
 
@@ -318,6 +318,7 @@ With [ages](FEATURES.md#ages-and-magical-aging):
 | `Cilla's Thieves' Tools is put away in the backpack (it had been counted as held)`; `Lex's Bow is now held, ready to use (it had been counted as worn)` | The same, once as a save is loaded, for other items an earlier version left in the wrong list: a backpack item counted as held (a dagger, Thieves' Tools), or a weapon counted as worn (a bow, which the game didn't shoot with); `... is now counted as worn (it had been counted as held)` for another worn thing (arrows, a ring). |
 | `Tamar, a Healer, knows the sphere of the cosmos's spells: Abjure, Cloak of Bravery, ...` | A Healer made by an earlier version given its cosmos spells, once, as a save is loaded. |
 | `Memory is running low: 23 KB spare with the map open. The game stops with "Out of memory" when it runs out: save and restart the game soon (a new start has it all back).` | The game's memory running low in a long session, said once until it recovers (see ["Out of memory"](GAME-BUGS.md#screens-and-memory)). `Memory: upper memory had no room for the game's overlay buffer ...` and `Memory: upper memory had too little room for all of DSCLOG's buffers ...` say the game started with less upper memory than GOG's DOSBox 0.74 and DOSBox-X give it as the Loader starts them (another DOSBox or other settings; Dark Sun Recompiled for the second only, since its game takes no overlay buffer): after the first the game has about 33 KB less of its own memory, and after the second [the hidden and the invisible](FEATURES.md#see-through-figures) are drawn solid, not see-through, and the music may take some more of it. |
+| `Dark Sun Recompiled's window has stopped answering (8 s). A freeze report is saved in ...` | On Dark Sun Recompiled, the game stopped: its window answering nothing for 8 seconds, or its code entering nothing for 15 (`The game's code has stopped running in Dark Sun Recompiled (15 s)`). The Loader writes a freeze report by itself; please send it with what you were doing ([a freeze](README.md#crash-freeze-and-item-reports)). Said once a stop. |
 | `AC of Gerakis against Wild Mul: 8 (base 10, armour -1, DEX -1, other +0)` | Only with "Show unlabelled rolls": each AC the game works out for an attack, and what it is made of (the sheet's base, the armour and shield worn, DEX, and spells, rings and the rest). |
 | `Dice: 1d8 = [3] = 3` | Dice the log couldn't tie to anything (for example a spell with no saving throw). |
 | `Script roll: 0-9 = 4 (script position 1234)` | Only with "Show unlabelled rolls": a script's random number that is no search or check the log knows. |

@@ -910,6 +910,28 @@ lists](PLAYER-GUIDE.md#spell-lists). How it works:
 
 **In Wake of the Ravager:** yes, with spellbooks at Notaku's ([the mod's gear](RAVAGER.md#the-mods-gear-in-the-sequel)).
 
+### Nine high-level wizard spells (Wake of the Ravager)
+
+Nine wizard spells for the sequel's 8th and 9th levels, from AD&D's *Tome of Magic*, the Forgotten Realms
+books and *Defilers and Preservers*, learnt at a level up's CHOOSE A SPELL (no scroll or book teaches them),
+each with an icon drawn for it and its own description (right-click it on the USE screen).
+Shattered Lands has none: its wizards stop below 8th level.
+
+| Spell | Level | Does |
+|---|---|---|
+| **Lightning Storm** | 8 | 6d12 electricity in a wide area, half on a save |
+| **Sunstrike** | 8 | 8d8 to one creature, half on a save; fire protection doesn't help |
+| **Laeral's Invisible Blade** | 8 | a sword of force, Laeral's Blade: Mordenkainen's Sword at the caster's full level, not half |
+| **Mystic Shield** | 8 | one creature touched: spells of 7th level and lower don't reach it |
+| **Sunburst** | 8 | creatures in the burst are blinded for 2d4 rounds unless they save |
+| **Iron Body** | 8 | the caster: STR 20, nothing from lightning or weapons below +3, half from fire; no wizard spells |
+| **Tempest** | 9 | 20d10 in a wide area; a save escapes it whole |
+| **Volcanic Circle** | 9 | 8d10 fire in a circle, no save |
+| **Immunity to Undeath** | 9 | the party near the caster: +20 to saves against level drain, paralysis, fear and charm |
+
+**Switch:** the same *New spells* switch. Rules: [spell lists](PLAYER-GUIDE.md#spell-lists). How it works:
+[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest).
+
 ### 6th-level priest spells
 
 Ten 6th-level priest spells, after AD&D's and Wake of the Ravager's, with the same switch: Heal,
@@ -1057,7 +1079,10 @@ in the same section. **Wake of the Ravager**, started from the Loader, runs in t
 DOSBox-X with its CD and its music tracks mounted as in GOG's DOSBox (GOG's `DOSBOX` folder isn't
 needed then), or in its own GOG DOSBox when that is the engine. A third way needs no emulator:
 [Dark Sun Recompiled](README.md#dark-sun-recompiled), the game translated into a program of its own,
-started in place of DOSBox when it is found and no engine is chosen here.
+started in place of DOSBox when it is found and no engine is chosen here. In its wide view the Loader
+gives its screens the mod's words: the creation panel on each race, class and kit, and on the item
+parchment each item's full name (where the game cuts it short), a weapon's kind, hands and what its
+trait does, and a short word on armour and other things.
 
 Why DOSBox-X:
 
@@ -1167,11 +1192,11 @@ The hour changes some rules too (with **Day and night** on, both games, whatever
   muls and thri-kreen don't.
 - **Fire priests draw on the sun**: by day under the open sky (in Shattered Lands also in the roofless slave pens,
   the Gemfields and the serfs' field), a cleric, druid or ranger of fire casts priest spells a level higher, for
-  their duration and damage.
+  their duration and damage, the mod's new priest spells too.
 - **Hiding**: a thief's hiding is halved only by day under the sky; a lit light halves it at night, and drowsy
   people at night are easier to rob and to slip past ([hiding in shadows](#hiding-in-shadows-to-backstab)).
 
-With **Day and night** off every hour is day: no night rules, and a fire cleric under the sky always casts a level higher.
+With **Day and night** off every hour is day: no night rules, and a fire priest under the sky always casts a level higher.
 
 ```
 Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 13+ (40%), hits AC 1, target AC 3 -> miss
@@ -1442,7 +1467,7 @@ How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#hiding-in-shadows-to-backstab).
 
 **In Wake of the Ravager:** yes, the gear too; there the sequel's Boots (movement +6) add 20 to moving
-silently and its Gloves +3, held in a hand, 10 to climbing walls.
+silently and its Gloves +3, held in a hand, 10 to climbing walls. Merzol's haystack is Shattered Lands' alone.
 
 #### Picking pockets
 
@@ -1578,7 +1603,7 @@ little and fade in about a second, behind the walls and figures.
 A thief or ranger [hidden in shadows](#hiding-in-shadows-to-backstab) and unheard in a fight, and
 anyone invisible (the Invisibility spells; among the game's foes only the psurlons), is drawn half
 see-through, the floor, a wall or a shadow showing through. The hidden thief turns solid with the
-attack that gives it away, or as the turn ends. An invisible enemy is drawn solid while one of the
+attack that gives it away, or as the turn or the fight ends. An invisible enemy is drawn solid while one of the
 party detects invisibility (the spell, or [Shadowseeker](ITEMS.md#every-magic-item) readied). The
 game draws the invisible like anyone else; being unseen only makes them harder to hit (4 worse) and
 better at saving against a spell aimed at them, for whoever can't detect invisibility.
@@ -1927,13 +1952,15 @@ time. How it works:
 
 ### Selling plain gear: S
 
-On a shop's screen, **S** sells everything plain in the backpack of the party member on show:
-weapons, armour, shields and clothing with no plus and no magic. What the member wears or holds
-stays, and so do ammunition, anything of metal, magic, keys, scrolls, food, water, gems and what the
-shop won't buy. Each thing fetches what the shop would pay for it alone (60% with [shops as in
-AD&D](#the-leaders-cha-at-shops)); the shop closes back to the merchant's talk and the dice log
-lists the sale (`Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...`). How
-it works:
+On a shop's screen, **S** offers to sell everything plain in the backpack of the party member on
+show: weapons, armour, shields and clothing with no plus and no magic. What the member wears or holds
+stays, and so do ammunition, anything of metal, magic, keys, scrolls, food, water, gems, quest items
+such as the cooked vulture, and what the shop won't buy. The shop asks with its own sell box, the
+total on it (`I'll give you 95$`): **TAKE IT** sells the lot, each thing at what the shop would pay
+for it alone (60% with [shops as in AD&D](#the-leaders-cha-at-shops)), and the screen shows SOLD!
+with the money and the backpack as they are now; **LEAVE IT** keeps everything. The shop stays open
+either way. With nothing to sell, NOTHING TO SELL shows under the figure. The dice log lists the sale
+(`Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...`). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#selling-plain-gear-s).
 
 **In Wake of the Ravager:** yes.

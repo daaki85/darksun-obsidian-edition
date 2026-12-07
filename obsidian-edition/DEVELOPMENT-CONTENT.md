@@ -410,6 +410,13 @@ the game has them: Alhena (flag 123 is the wagon train's alarm), Keldar (script 
 disguised creature stood, not on the party's square) and the Hound Necklaces (script 55's "life force drains
 away" is deliberate). [The OpenDS cross-read](../reports/opends-cross-read-2026-11-16.md#6-the-changelogs-account-2026-11-17) has the evidence, and what else is left undone.
 
+The arena's tied-up prisoner (Semyon, script 5; the user's find, 2026-12-06, #614): before he has had water,
+his mumble (65Eh, one of four lines at random) can be "I... I... who are you?", which offers the party's name
+(the talk's flag 6). That reply (701h) only mumbled again and never took the flag off, as his other one-off
+replies do theirs, so the talk could go round in circles. The repair (`PRISONER_NAME_NOW`) takes flag 6 off
+and gives his plea for water, the game's own line (6D8h). Tests: `test_scriptfixes`. Seen in DOSBox:
+[log](../playtest/logs/2026-12-06-arena-prisoner-name.md).
+
 Checks that read a character's own field (race 20, sex 21, the flags word 17)
 straight from the active member's object (8025h, or the actor's, 8026h), whose
 record, the combat record, holds none of them, so they read 0. The game's own
@@ -907,6 +914,32 @@ and `NS_LIST` (141-143) are the known test, the level and the USE screen's lists
 compares as priest spells (`NS_PRIEST_AS`) and its sphere test at `PRIEST_SPHERE` (site 222:
 Whirlwind the air's, Restore Youth the druids' and, by `COSMOS_MORE`, a Healer's). Tests:
 `tests/test_ravspells.py`.
+
+**The nine 8th and 9th-level wizard spells** (`dsloader/ravhigh.py`, DSCLOG2's HIGH SPELLS: the sequel
+alone, Shattered Lands' wizards stopping below 8th) are 328-336, NEW SPELLS' tables grown to 17
+(`NS_COUNT`): known bits the sheet's +47h top four, then the known list's free 115-119 (`NS_IN_LIST`,
+cleared by `CR_PICKS`). Each record is a template spell's with numbers changed (`ravhigh.TEMPLATES`,
+`PATCHES`). Three things the game's own code needs:
+
+- **The spell limit.** The program takes a spell of 148h (328) or more for none: the cast routine (80593h),
+  the caster-level call (96E93h) and the cast's name (754D6h) compare with it. The last two are made
+  151h (`ravhigh.LIMIT_SITES`); the cast's is site 175 `HS_LIMIT`, which also makes a wizard spell cast
+  with Iron Body on do nothing. An item's power of 148h up is another kind of power (9A9D4h, 5D24Eh,
+  77D01h), so none of the nine goes on a scroll or book (the defiler scrolls take the six only).
+- **The area's key.** An area entry (selector 3D0h, 18 bytes, +0 the key spell) acts as its key spell,
+  not the caster's: an area spell copying another's area casts the template. `WW_SETUP` copies each
+  template entry (`HS_AREAS`) into an unused slot (4Ch-4Fh, 57h) with its key the new spell (and Volcanic
+  Circle's size 2 by 2), as for Whirlwind; the record's +17h names the slot (`ravhigh.AREAS`).
+- **Own rules.** Iron Body (effect 117, `HS_IRON_*`): `DV_HIT` (in the tail, so by `SEG_CALL`) takes a
+  blow below +3 or lightning to 0 and fire to half; `NS_ABILITY` STR 20. Immunity to Undeath (effect 118,
+  Prayer's area, so a foe in it gets the effect too): `PROT_SAVE`'s `HS_WARD_SAVE` +20 for one not a foe
+  (creature +15h not 7). Mystic Shield is Minor Globe's case from 8th (`NS_SHIELD_FROM`). Laeral's blade
+  is Mordenkainen's Sword's summons (site 168 `HS_SUMMON`) at the whole level, not half (169 `HS_BLADE`,
+  which also names the summons' creature, slot 4, Laeral's Blade).
+  Effects 117 and 118 are named Iron Body and Undead Ward ("ns_effects"; a portrait's line holds about 12
+  letters). Their icons are drawn (`ravhigh.ART`, in the sequel's icon colours). `NS_INFO`'s "no text" for a
+  new spell's number on an item now asks `NS_HELD` first whether the item has that power: the USE screen's right
+  click reaches the same INFO, and read UNKNOWN for every new spell. Tests: `tests/test_ravhigh.py`.
 
 ## New items
 
@@ -1601,8 +1634,9 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   `SHOP_LOOP` (7DE11h, the loop's "cmp word [11B2h],1") and `SHOP_SHINE`
   (2AFA6h, the wait's "or di,di / jz 084Fh") do as the main loop while 11B2h
   is 1, then the replaced test. `SHOP_LOOP` also stamps the BIOS tick in
-  `shop_at` (header +1858), so S sells only on a shop's screen
-  ([DEVELOPMENT-SCREENS](DEVELOPMENT-SCREENS.md#selling-plain-gear-s)).
+  `shop_at` (header +1858), so S counts only on a shop's screen, and shows the
+  sell box for an S counted (`SELL_ASK`,
+  [DEVELOPMENT-SCREENS](DEVELOPMENT-SCREENS.md#selling-plain-gear-s)).
 - **In Wake of the Ravager** the same: its map loop turns the cycles (1CF0Eh: "cmp byte [1424h],0 / jz /
   call far 2796:047C / mov byte [1424h],0"; the cycler at 2CFDCh is SL's, its runs 1-5, 6-10, 11-15,
   16-23 and 24-31), its shop's loop (88D52h, while byte [143Dh] is 1) and the game's wait (its test "or

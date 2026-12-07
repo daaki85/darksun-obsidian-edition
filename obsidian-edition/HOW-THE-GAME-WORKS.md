@@ -513,7 +513,7 @@ Charm, Feeblemind, Web and a few others last until removed.
 
 | Effect | In the game |
 |---|---|
-| Blessed / Cursed | +1 / −1 to hit (Bless also +1 on saves); each one cancels the other instead of being added |
+| Blessed / Cursed | +1 / −1 to hit (Bless also +1 on saves); a Curse ends Bless, and a Bless beside a curse cancels it out but no longer ends it (only Remove Curse does) |
 | Hasted / Slowed | Hasted: double movement and attacks, +2 initiative (the game keeps no ages: it costs nothing; with the Loader, [a year of age and a system shock roll](FEATURES.md#ages-and-magical-aging)). Slowed: half movement and attacks, loses every other turn, −4 to hit, AC 4 worse, −2 initiative. Each cancels the other; Free Action and Protection from Paralysis stop Slow |
 | Paralyzed | Loses its turns, can't move, fails every saving throw. Free Action and Protection from Paralysis stop it |
 | Stuck (Grease, Web, Entangle, Solid Fog, Quicksand) | Can't move; Free Action stops it; some creatures are immune |
@@ -575,18 +575,18 @@ rounds (a turn is ten). The dice log shows each as it works: its dice (damage or
 and the effect it puts on or ends, every effect line saying what the effect does; where it shows
 more, the row says so ("the log: ...").
 
-(The rows below are the game's own spells. Six of them, Bestow Curse, Blood Flow, Cause Fear,
+(The rows below are the game's own spells. Seven of them, Bestow Curse, Remove Curse, Blood Flow, Cause Fear,
 Quicksand's save, Ironskin and Free Action, are set as the manual has them by the rule change [Spells
 and psionics as the manual describes them](FEATURES.md#spells-and-psionics-as-the-manual-describes-them),
 always on, which changes wizard spells and psionic powers too: its table lists them all.)
 
 | Spell | The manual | The game |
 |---|---|---|
-| Bless | +1 to hit; not on anyone next to a monster; 6 rounds | +1 to hit and +1 on saves; not on anyone next to an enemy (the patched game measures that from where each stands); cancels Curse; 6 rounds |
+| Bless | +1 to hit; not on anyone next to a monster; 6 rounds | +1 to hit and +1 on saves; not on anyone next to an enemy (the patched game measures that from where each stands); beside Curse the two cancel out, and Bless no longer ends it (it did in the game); 6 rounds |
 | Cause Fear | flees 1d4 rounds; save | Afraid for 1 round a level on a failed save; undead immune; Cloak of Bravery +4 (with the patched game) |
 | Cause Light Wounds | 1d8 | 1d8, no save |
 | Cure Light Wounds | heals 1d8 | heals 1d8 |
-| Curse | −1 to hit; not next to the party; 6 rounds | −1 to hit, no save; cancels Bless; 6 rounds |
+| Curse | −1 to hit; not next to the party; 6 rounds | −1 to hit, no save; ends Bless; 6 rounds, or until Remove Curse ends it (Dispel Magic doesn't) |
 | Entangle | moves very slowly; save for half; 1 turn a level | Stuck (can't move at all) on a failed save, for 1 round |
 | Invisibility to Undead | undead ignore the warded creature; 6 rounds | until it attacks or casts at an enemy; +4 on saves against an undead caster's spells aimed at it |
 | Magical Stone | three stones, 1d4 each, 2d8 against undead | three stones, 1d4 crushing each (seen in DOSBox), no save; its record has nothing more against undead |
@@ -602,17 +602,17 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
 | Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh; 3 + 1 a level rounds |
-| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, no save; its record gives no duration (it stays until dispelled); Remove Curse doesn't end it |
+| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, on a failed save (the game's own allowed none); until Remove Curse ends it: Dispel Magic and Bless don't (the game's record gave it 0 rounds, so it ended by the target's next turn, seen in DOSBox; and Dispel Magic or Bless ended it); the log: the save, the effect and its end |
 | Cause Blindness or Deafness | blind or deaf; save | Blind (AC 4 worse, −2 initiative, no spells needing sight) on a failed save, until cured |
 | Cause Disease | saps STR and HP; save | Diseased on a failed save: nothing is lowered; a STR something else lowered stays down until it is cured |
 | Conjure Lesser Elemental (four) | 1 turn + 1 round a level | summons one, 10 + 1 a level rounds |
 | Cure Blindness or Deafness, Cure Disease | cure them | end Blind, Diseased |
-| Dispel Magic | removes spells | each effect separately, d100 at or under 50 + 5 x the dispeller's level − 5 x the effect's caster level (the levels of every effect of that kind on the target, usually one); can't touch Biofeedback, Diseased, Feeblemind, Synaptic Static, Mind Bar, Poisoned, Graft Weapon, No spell use, Stuck, nor any effect past 73 (it looks at 0 to 73 only: the mod's Friends, 74, and a stinkpot's Nauseated, 75); the log: each d100 |
+| Dispel Magic | removes spells | each effect separately, d100 at or under 50 + 5 x the dispeller's level − 5 x the effect's caster level (the levels of every effect of that kind on the target, usually one); can't touch Biofeedback, Diseased, Feeblemind, Synaptic Static, Mind Bar, Poisoned, Graft Weapon, No spell use, Stuck, Cursed (with the manual's spells: only Remove Curse ends a curse), nor any effect past 73 (it looks at 0 to 73 only: the mod's Friends, 74, and a stinkpot's Nauseated, 75); the log: each d100 |
 | Magical Vestments | AC 5, 1 better per 3 levels above 5; 5 rounds a level | the same |
 | Negative Plane Protection | stops one draining attack by undead | the game's own never worked; the patched game: a save against paralysis/poison/death stops one, and the undead takes 2d6 |
 | Prayer | +1 to hit and saves for friends, −1 for foes; 1 round a level | the same; the log: the effect, and each save's ±1 |
 | Protection from Fire | +3 on saves, half damage | as Resist Fire, lasting 1 turn a level; the log: as Resist Fire |
-| Remove Curse | ends Bestow Curse; unreadies cursed items | puts a lowered STR back to the score; ends no curse; the log: the STR change |
+| Remove Curse | ends Bestow Curse; unreadies cursed items | ends Cursed (Bestow Curse's or Curse's), and puts a lowered STR back to the score (the game's own ended no curse); the log: the curse's end and the STR change |
 | Remove Paralysis | ends paralysis and slow | ends Paralyzed and Slowed |
 | Summon Insects | a cloud: 4 a round, AC 2 worse, −2 to hit | summons a creature for 1 round a level |
 | Abjure | sends extraplanar creatures home | d20 of 11 − caster level + the target's level or more, then a summoned creature is sent away (1000 damage); the log: the d20 and the result |
@@ -842,7 +842,9 @@ How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian
 
 | Spell | The game | As the manual |
 |---|---|---|
-| Bestow Curse | no saving throw | a save negates it |
+| Bestow Curse | no saving throw; gone by the target's next turn (0 rounds); Dispel Magic and Bless ended it | a save negates it; it lasts until Remove Curse ends it |
+| Remove Curse | ends no curse | ends Cursed: Bestow Curse's, Curse's and the sequel's Heat Exhaustion's |
+| Dispel Magic, Bless | end a curse | leave it |
 | Blood Flow | Paralyzed 1d4 rounds, no save | a save negates it |
 | Flaming Sphere | 2d4 fire, a save halves it | a save negates it |
 | Solid Fog | Stuck until removed | Stuck 1d3 rounds + 1 a caster level |
@@ -1086,8 +1088,8 @@ A rest (at a fire ring, or one a script gives) passes 8 hours and fills hit
 points, PSP and spell slots (the mod's [Resting as in AD&D](FEATURES.md#resting-as-in-add)
 heals by the priests' spells and a night's natural healing instead), and the
 party's priests tend everyone: if the best cleric among those
-Okay is 5th level or more, it casts Cure Disease, Remove Curse and Remove
-Paralysis on each party member, and so does the best druid; a druid of 7th
+Okay is 5th level or more, it casts Cure Disease, Remove Curse (which ends a
+curse, with the manual's spells) and Remove Paralysis on each party member, and so does the best druid; a druid of 7th
 level or more casts Neutralize Poison on each too (found by CalvinRodo's
 yuan-ti). Anyone still poisoned when the rest ends dies. The game looked at who
 was poisoned before those cures, so a 7th-level druid's cure saved no one; the

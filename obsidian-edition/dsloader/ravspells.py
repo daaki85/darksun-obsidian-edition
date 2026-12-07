@@ -163,7 +163,8 @@ def icons_for(chunks: gff.Chunks, sl_dir: Optional[str]) -> Dict[Tuple[str, int]
 
 def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str, int], bytes]:
     """The chunks the copy of the sequel's RESOURCE.GFF (RESOURCE its own) gains: DATA 320-325, their
-    icons and their descriptions."""
+    icons and their descriptions; Whirlwind's, Restore Youth's and Sunstroke's; and the 8th- and 9th-level
+    wizard spells' (ravhigh: DATA 328-336), with Bigby's two descriptions."""
     out: Dict[Tuple[str, int], bytes] = {("DATA", spell): record(resource, spell) for spell in SPELLS}
     out.update(icons_for(resource, sl_dir))
     out.update(texts())
@@ -190,6 +191,8 @@ def chunks(resource: gff.Chunks, sl_dir: Optional[str] = None) -> Dict[Tuple[str
         out["ICON", ICON_BASE + spell] = whirl_icon if spell == WHIRLWIND else youth_icon
         out["SPIN", spell + TEXT_BASE] = spelltexts.TEXTS[original + 1].encode("ascii") + b"\r\n"
     out.update(sunstroke(resource))
+    from . import ravhigh
+    out.update(ravhigh.chunks(resource, stable, palette))  # (the 8th- and 9th-level wizard spells, Bigby's texts)
     return out
 
 
@@ -232,8 +235,11 @@ NS_INFO = 86  # (an item box's INFO text: a site the table had free; the new spe
 # Claw's and Fogbolt's by their records (+19h) and weighed by NS_CLAW and NS_SWING.
 EFFECT_RECORDS_FILE, EFFECT_RECORD, EFFECT_NAME = 0x3C870 + 0x5200, 31, 29  # (ravager.EFFECT_RECORDS_FILE)
 GRACE_EFFECT, CLAW_EFFECT, FOG_EFFECT, FRIENDS_EFFECT = 113, 114, 115, 116
+IRON_EFFECT, WARD_EFFECT = 117, 118  # (ravhigh's Iron Body and Immunity to Undeath, 335 and 336: DSCLOG2's HS_*)
 EFFECTS = {GRACE_EFFECT: (b"Cat's Grace", GRACE), CLAW_EFFECT: (b"Erdlu Claw", CLAW),
-           FOG_EFFECT: (b"Fogbolt", FOG), FRIENDS_EFFECT: (b"Friends", FRIENDS)}  # (the name, the spell's icon)
+           FOG_EFFECT: (b"Fogbolt", FOG), FRIENDS_EFFECT: (b"Friends", FRIENDS),
+           IRON_EFFECT: (b"Iron Body", 335), WARD_EFFECT: (b"Undead Ward", 336)}  # (the name, the spell's icon;
+# Immunity to Undeath's shorter: the party board's line under a portrait holds about 12 letters)
 # The game's compares of a spell's number with the ends of its ranges (73h the first priest spell, EBh the
 # first psionic power, 10Dh the first monster's power), each where the number is a spell's: DSCLOG2's NS_CMP
 # makes each with a new spell as a wizard's (NS_AS), so the code a wizard spell takes takes it (its icon
@@ -353,7 +359,13 @@ def program_patches() -> List[Patch]:
         Patch("ns_learn", 0x936B4, bytes.fromhex("8ec02608979c03"), site_bytes(NS_LEARN, 7)),
         Patch("ns_info", 0x9AA95, bytes.fromhex("660fb7c7"), site_bytes(NS_INFO, 4)),
         effect_patch(),
+        *ravhigh_patches(),
     ]
+
+
+def ravhigh_patches() -> List[Patch]:
+    from . import ravhigh
+    return ravhigh.program_patches()
 
 
 def cmp_table(exe: bytes) -> List[Tuple[int, int, int, int, int, int]]:

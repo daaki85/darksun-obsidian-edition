@@ -1360,6 +1360,22 @@ PATCHES: Tuple[Patch, ...] = (
     # handler (2060h); made Lend Health's (21EAh, 253's and Altruism's), as Shattered Lands' DSCLOG sends its
     # Water of Life (PROBE_GRACE_CAST). With the manual's spells (RAV_SPELLS_MANUAL).
     Patch("water_of_life_lends", 0x66CA9, bytes.fromhex("6020"), bytes.fromhex("ea21")),
+    # Remove Curse (157) ends Bestow Curse's Cursed (22), as Shattered Lands' remove_curse_ends_curse (Daaki's
+    # choice, 2026-12-06): its handler (66311h, the spells' switch at 656D6h) only put a lowered STR back. The
+    # same test, shorter, then Cursed taken off by the end of the loop over the effects at 6615Dh ("push ax / push
+    # di / call far" the routine that ends an effect), its count 70h made 71h, so it leaves for the handler's end
+    Patch("remove_curse_ends_curse_rav", 0x66311, bytes.fromhex(
+        "c45ef6268a4719c45efa263a47157203e90e07268a4715c45ef626884719e9fa06"), bytes.fromhex(
+        "c45efa268a4715c45ef626384719730426884719c746fe7000b016e92efe909090")),
+    # ... and Dispel Magic no longer ends it, as Shattered Lands' dispel_skips_curse: its loop over the effects
+    # (66080h) skips the ten its table lists (CS:2881h, file 66B61h), each sent to the same skip (66106h); the
+    # dispatch made a plain jump there, the eleventh key Cursed (22, in the first of the words after the ten)
+    Patch("dispel_skips_curse_count_rav", 0x660A5, bytes.fromhex("b90a00"), bytes.fromhex("b90b00")),
+    Patch("dispel_skips_curse_jump_rav", 0x660BA, bytes.fromhex("2eff6714"), bytes.fromhex("eb4a9090")),
+    Patch("dispel_skips_curse_key_rav", 0x66B75, bytes.fromhex("261e"), bytes.fromhex("1600")),
+    # ... nor Bless, as Shattered Lands' bless_keeps_curse: the clashes' switch (82280h, CS:0FB4h, file 82724h) sent
+    # Blessed (9) to "Cursed on it: ended" (823ACh); its word made the switch's "no clash" (8268Eh)
+    Patch("bless_keeps_curse_rav", 0x8274A, bytes.fromhex("3c0c"), bytes.fromhex("1e0f")),
     # a member added from the roster (the ADD screen, 58CB5h) wears its items with no spell on, the
     # game putting one on only as an item is readied: DSCLOG2's JOIN_READY readies each worn item with
     # a spell (77C1Ah) at "cmp byte [13FAh],0" (58D81h), right after the character's CHAR is loaded
@@ -1586,8 +1602,10 @@ RAV_SPELL_FIXES: Dict[str, Tuple[int, int, bytes, bytes]] = {
     "persuasion_time": (230, 0x04, b"\x41", b"\xa2"),
     # Ironskin one blow stopped a caster level, as Shattered Lands' (ironskin_charges), not 6d6
     "ironskin_level_charges": (200, 0x04, b"\x66\x00", b"\x10\x01"),
-    # Bestow Curse until removed, as Shattered Lands' record (no time a level, the unit a round), not 1 turn a level
-    "bestow_curse_lasting": (158, 0x05, b"\x01\x00\x58\x02", b"\x00\x00\x3c\x00"),
+    # Bestow Curse until it is removed, as Shattered Lands' (bestow_curse_until_removed; Daaki's choice, 2026-12-06):
+    # no time a level and the unit -9999, not 1 turn a level; Remove Curse ends it (remove_curse_ends_curse_rav) and
+    # Dispel Magic
+    "bestow_curse_lasting": (158, 0x05, b"\x01\x00\x58\x02", b"\x00\x00\xf1\xd8"),
 }
 SPELL_COUNT = 320  # (DATA 0-319)
 SPELL_SIZE = 73
@@ -1701,7 +1719,10 @@ RAV_NO_HARM = frozenset((RAV_CAUSE_LIGHT, RAV_CAUSE_SERIOUS, RAV_CAUSE_CRITICAL,
 RAV_CURE_DICE = {RAV_CURE_LIGHT: (1, 8), RAV_CURE_SERIOUS: (2, 8), RAV_CURE_CRITICAL: (3, 8), RAV_BLOOD_FLOW: (2, 6)}
 RAV_CAUSE_DICE = {RAV_CAUSE_LIGHT: 1, RAV_CAUSE_SERIOUS: 2, RAV_CAUSE_CRITICAL: 3}
 RAV_WIZARD_LAST = 0x72  # (the wizard spells, 0-72h; the priests' 73h-EAh, PRIEST_SPELLS)
-RAV_NEW_WIZARD_SPELLS = range(320, 326)  # (the mod's six new spells, ravspells.FIRST on: wizard spells)
+# (the mod's new wizard spells: the six, ravspells.FIRST on, and the 8th- and 9th-level nine, ravhigh.FIRST on;
+# Whirlwind's and Restore Youth's 326 and 327 between them are priest spells)
+RAV_NEW_WIZARD_SPELLS = tuple(range(320, 326)) + tuple(range(328, 337))
+RAV_NEW_PRIEST_SPELLS = range(326, 328)  # (Whirlwind and Restore Youth: DSCLOG2's NS_WHIRL and NS_YOUTH)
 # A Healer's sphere of the cosmos in the sequel: the spells every druid casts and no cleric (a sphere byte with
 # DRUIDS: Cure Serious and Critical Wounds, Free Action, Neutralize Poison, Raise Dead, Heal and the rest), and
 # Restore Youth, which Shattered Lands' Healer casts at 6th level: the mod's in the sequel (ravspells.RESTORE_YOUTH,
@@ -2821,7 +2842,9 @@ def write_regions(game_dir: str, dos_dir: str, skip=frozenset()) -> List[str]:
 
 # The sequel's own spells made as the manual has them (the option "spells as the manual describes them", which
 # skips Shattered Lands' gamepatch.SPELLS_MANUAL too): the names of PATCHES' that it leaves out when off.
-RAV_SPELLS_MANUAL = ("water_of_life_lends",)
+RAV_SPELLS_MANUAL = ("water_of_life_lends", "remove_curse_ends_curse_rav", "dispel_skips_curse_count_rav",
+                     "dispel_skips_curse_jump_rav", "dispel_skips_curse_key_rav",
+                     "bless_keeps_curse_rav")
 
 
 def skipped(settings: dict) -> frozenset:

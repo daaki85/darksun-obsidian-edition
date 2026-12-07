@@ -864,7 +864,7 @@ loot_thing dw 0xFFFF            ; +1848 ... the container's map thing (the game'
                                 ;      once the Loader has taken it (none pending)
 loot_mode  dw 0                 ; +1850 ... 0 T: everything; 1 Shift+T: all but plain weapons
 sell_seq   dw 0                 ; +1852 S read on a shop's screen, counted (SELL_KEY, DSCLOG's): the Loader
-                                ;      sells the plain gear in the backpack of ...
+                                ;      offers for the plain gear in the backpack of ... (SELL_BOX)
 sell_member dw 0                ; +1854 ... the party member on show then (selector 370h:0B44h) ...
 sell_merchant dw 0              ; +1856 ... to the shop's merchant (DS:1A30h)
 shop_at    dw 0                 ; +1858 the BIOS tick of the shop's loop's last pass (SHOP_LOOP)
@@ -883,8 +883,8 @@ dark_builds  dw 0               ; +1876 times DARK was made
 attack_clicks dw 0              ; +1878 Enter's clicks given on the chosen enemy (TARGETING, counted)
 hit_answers  dw 0               ; +1880 the finder's answers made the chosen enemy (PROBE_HIT, counted)
 ring_draws   dw 0               ; +1882 rings drawn into the floor (RINGS, counted)
-sell_done    dw 0               ; +1884 the Loader's: SELL_SEQ as it last saw to it (sold, or nothing to
-                                ;      sell): SHOP_LOOP holds the shut shop's way back to its talk till then
+sell_done    dw 0               ; +1884 (none now: S shut the shop till 2026-12-06, held here till the Loader
+                                ;      had sold; the sale is SELL_BOX's now, the shop kept open)
 mod_sounds dw 0                 ; +1886 sounds the Loader asked for played (PLAY_SOUND: SOUND_REQ's, PICK_SOUND's;
                                 ;      counted, for a look in play)
         times 1904 - ($ - hdr) db 0 ; (+1888 to +1903: none yet, zero. DSCLOG's quick save fields are at
@@ -3572,7 +3572,7 @@ unlook_count dw 0               ; (descriptions shown, for a look in play)
 ;   the best discount sells for more than it cost (prices.sell_price).
 ; - SELL_KEEP (site 57, "sell_keep"): "push word [1A32h]" (91043h; 4 bytes) where the shop has paid and
 ;   frees the item list of the thing holding the item sold (the pointer's, 523; c8:2410h, which does
-;   nothing for 270Fh). A magical item (a plus, +16h, or a power, +10h: scrolls, rings, wands...),
+;   nothing for 270Fh). A magical item (a plus, +16h, or a power, +10h: scrolls, rings, wands...; or the Eternal Light Coin, by its name),
 ;   the only one on the pointer, goes first into the last item list of the shop's merchant (the thing
 ;   DS:1A30h, a creature, its lists at +08h, +0Ah, +0Ch), in a backpack cell no item of the merchant's
 ;   holds (+13h: 14-25; the pack full, its own kept), where the shop lists it; the pointer's thing
@@ -3588,6 +3588,7 @@ SHOP_MERCHANT equ 0x1A30        ; DS: the shop's merchant (a thing) ...
 SOLD_THING    equ 0x1A32        ; ... and the thing holding the item sold
 ITEM_PLUS_AT  equ 0x16
 ITEM_POWER_AT equ 0x10
+RAV_LIGHT_COIN equ 417        ; (ravager.mod_name of worldgear.LIGHT_COIN_NAME: kept though it has no plus)
 ITEM_SLOT_AT  equ 0x13
 THING_ITEMS   equ 1
 THING_PERSON  equ 2
@@ -3778,6 +3779,8 @@ sell_keep:
         jb .push
         cmp byte [es:di + ITEM_PLUS_AT], 0
         jg .magic
+        cmp word [es:di + ITEM_NAME_W], RAV_LIGHT_COIN  ; (the Eternal Light Coin: Daaki's, 2026-12-06)
+        je .magic
         cmp word [es:di + ITEM_POWER_AT], 0
         je .push
 .magic: mov bx, [SHOP_MERCHANT]
@@ -5271,12 +5274,17 @@ kit_cast_level:
         jb .wizard
         cmp bx, NS_FIRST
         jb .priest
+        cmp bx, NS_WHIRL
+        je .new_priest
+        cmp bx, NS_YOUTH
+        je .new_priest              ; (Whirlwind and Restore Youth: priest spells, SL's SKY_LEVEL's too)
         cmp bx, NS_FIRST + NS_COUNT
-        jb .wizard                  ; (the six new spells: wizard spells, SL's ARC_LEVEL's too)
+        jb .wizard                  ; (the new wizard spells: SL's ARC_LEVEL's too)
         jmp .out
 .priest:
         cmp bx, PRIEST_END
         jae .out
+.new_priest:
         call fire_sun               ; (a fire cleric's 1 more in the sun, whatever the kits rule: DAY AND NIGHT)
         test word [cs:rules_hi], RULE_HI_KITS
         jz .out
@@ -6639,14 +6647,14 @@ site_table:
         dw inventory_light_site             ; 165 (empty lantern square name)
         dw inventory_light_site             ; 166 (lantern recess on redraw)
         dw inventory_light_site             ; 167 (clear inventory square map)
-        dw site_none                        ; 168 (none here)
-        dw site_none                        ; 169 (none here)
+        dw hs_summon                        ; 168 SITE_HS_SUMMON (8671Dh: the summoning routine's spell: Laeral's Invisible Blade as Mordenkainen's Sword)
+        dw hs_blade                         ; 169 SITE_HS_BLADE (866F5h: the sword's level, half the caster's: Laeral's blade the whole)
         dw mouse_init                       ; 170 SITE_MOUSE_INIT (39F0Bh: the mouse driver reset at the start: as fast up and down as across)
         dw mouse_set                        ; 171 SITE_MOUSE_SET (2F110h: the mouse given its ranges: the pointer where it was)
         dw speech_wait                      ; 172 SITE_SPEECH_WAIT (69BE2h: the wait while a narration plays: the pointer, a click ends it)
         dw fli_key                          ; 173 SITE_FLI_KEY (8335Ch: a FLI's frame shown, Shift tested: the pointer, a click as Shift)
         dw fli_end                          ; 174 SITE_FLI_END (8324Dh: the FLI played or ended: the pointer wiped)
-        dw site_none                        ; 175 (none here)
+        dw hs_limit                         ; 175 SITE_HS_LIMIT (80593h: the cast's "cmp dx,148h", the game's last spell: the nine's 151h, an iron body's wizard spell none)
         dw site_none                        ; 176 (none here)
         dw site_none                        ; 177 (none here)
         dw site_none                        ; 178 (none here)
@@ -6748,7 +6756,8 @@ site_table:
 section image
 RULE_NEW_SPELLS equ 32
 NS_FIRST     equ 320
-NS_COUNT     equ 6
+NS_COUNT     equ 17                 ; (320-336: the six, Whirlwind's and Restore Youth's places, the nine of 8th-9th)
+NS_IN_LIST   equ 0xFF               ; (NS_KNOWN_AT: the bit is the game's own list's, KNOWN_BITS, NS_KNOWN_BIT its number)
 NS_AS        equ 0x72               ; (a wizard spell's number for the compares: any below 73h)
 NS_PRIEST_AS equ 130              ; (a priest spell's, for Whirlwind and Restore Youth: one of 73h-EAh)
 NS_PRIESTS   equ 0x73
@@ -6757,9 +6766,21 @@ NS_KNOW_OUT  equ 0x626B0 - 0x62628  ; (the known test's way out, AL the answer, 
 NS_LEVEL_OUT equ 0x62B19 - 0x62AD3  ; (the level's way out, CL the level, the same)
 NS_LIST_MOST equ -4                 ; ([BP-4] the list's room)
 NS_LIST_END  equ -2                 ; ([BP-2] the level's end)
-ns_known_at  db SPHERE2, SPHERE2, SPHERE2, SPHERE2, SPHERE2, KIT_BYTE
-ns_known_bit db 0x10, 0x20, 0x40, 0x08, 0x80, 0x80
-ns_levels    db 2, 1, 1, 1, 1, 1
+; (each new spell's known bit: the sheet's byte and bit, or NS_IN_LIST and a bit of the game's own list. The 8th- and
+; 9th-level spells, 328-336 (HIGH SPELLS below): +47h's top four, which SPEC_MORE's 20 bits leave free and NEW_SHEET
+; clears for a new character, then the list's 115-119, which the game's loops never reach (they stop at 114) and
+; CR_PICKS clears for a new character. 326 and 327 are the priest spells': no bit, level 0, never NS_NEW's.)
+NS_HIGH_AT   equ SPEC_MORE + 2
+ns_known_at  db SPHERE2, SPHERE2, SPHERE2, SPHERE2, SPHERE2, KIT_BYTE, 0, 0
+             db NS_HIGH_AT, NS_HIGH_AT, NS_HIGH_AT, NS_HIGH_AT
+             db NS_IN_LIST, NS_IN_LIST, NS_IN_LIST, NS_IN_LIST, NS_IN_LIST
+ns_known_bit db 0x10, 0x20, 0x40, 0x08, 0x80, 0x80, 0, 0
+             db 0x10, 0x20, 0x40, 0x80
+             db 115, 116, 117, 118, 119
+ns_levels    db 2, 1, 1, 1, 1, 1, 0, 0
+             db 8, 8, 9, 9
+             db 8, 8, 8, 8, 9
+NS_LIST_BITS equ 115                ; (the first of the list's bits the new spells take: CR_PICKS clears 115-119)
 ns_cmps      dw 0                   ; (counts for a look in play: compares made a wizard's, ...
 ns_lost      dw 0                   ;   ... an NS_CMP site not in the table, ...
 ns_knows_n   dw 0                   ;   ... new spells answered known, ...
@@ -6783,6 +6804,10 @@ ns_new_t:                               ; (NS_NEW, the tail's: TAIL_CALL, GS the
         jb .no
         cmp ax, NS_FIRST + NS_COUNT
         jae .no
+        cmp ax, NS_WHIRL
+        je .no
+        cmp ax, NS_YOUTH
+        je .no                          ; (the priest spells': PRIEST_NEW's)
         mov bx, ax
         sub bx, NS_FIRST
         stc
@@ -6798,7 +6823,13 @@ ns_knows:
         push di
         push es
         mov di, bx
-        mov ax, si
+        cmp byte [cs:di + ns_known_at], NS_IN_LIST
+        jne .sheet
+        call known_bits
+        mov al, [cs:di + ns_known_bit]
+        call bit_known
+        jmp .out
+.sheet: mov ax, si
         call kit_sheet
         movzx ax, byte [cs:di + ns_known_at]
         add bx, ax
@@ -6811,7 +6842,7 @@ ns_knows:
         jne .bit
         xor al, al                  ; (no kit chosen: no bit)
 .bit:   test al, [cs:di + ns_known_bit]
-        pop es
+.out:   pop es
         pop di
         pop bx
         pop ax
@@ -7102,6 +7133,8 @@ dv_hit:
 .out:   pop cx
         pop bx
         mov word [cs:dv_count], 0
+        push word hs_iron_hit           ; (IRON BODY's: what reaches a body of iron; the segment's: SEG_CALL)
+        call seg_call
         mov [es:bx], ax
         iret
 ms_setup:
@@ -7195,6 +7228,27 @@ ww_setup:
         mov word [es:WW_AREA * 18 + 3], WW_OBJECT
         push cs
         pop ds
+        mov bx, hs_areas
+.hs:    mov si, [cs:bx]                 ; (the template's area, then the new spell's, its key, its size)
+        mov di, [cs:bx + 2]
+        mov cx, 9
+        push ds
+        push es
+        pop ds
+        rep movsw
+        pop ds
+        mov di, [cs:bx + 2]
+        mov ax, [cs:bx + 4]
+        mov [es:di], ax
+        mov ax, [cs:bx + 6]
+        or ax, ax
+        jz .same
+        mov [es:di + 6], ax
+.same:  add bx, 8
+        cmp bx, hs_areas_end
+        jb .hs
+        push cs
+        pop ds
         mov si, ww_refs
         mov cx, (ww_refs_end - ww_refs) / 4
 .ref:   lodsw
@@ -7212,6 +7266,18 @@ ww_setup:
         popad
         pop bp
         iret
+; HS_AREAS: the 8th- and 9th-level wizard spells' areas (ravhigh.AREAS): the game's area table gives each area the
+; spell it acts for (+0: a lasting area's damage, an instant one's targets are that spell's), so a new spell needs
+; an area of its own. Each its template's (the offset in the copy), the place it takes (one the game's records
+; never use: Return to Earth's, Soothe's, Thorns of Binding's, Summon Insects' and Creeping Doom's, none of whose
+; records name it), the new spell, and its width and height (0: the template's).
+hs_areas:
+        dw 0x2D * 18, 0x4C * 18, NS_FIRST + 8, 0          ; Lightning Storm: Chain Lightning's
+        dw 0x3A * 18, 0x4D * 18, NS_FIRST + 10, 0         ; Tempest: Meteor Swarm's (3 squares every way)
+        dw 0x3A * 18, 0x4E * 18, NS_FIRST + 11, 0x0202    ; Volcanic Circle: Meteor Swarm's, 2 squares every way
+        dw 0x36 * 18, 0x4F * 18, NS_FIRST + 14, 0         ; Sunburst: Power Word, Blind's
+        dw 0x20 * 18, 0x57 * 18, NS_FIRST + 16, 0         ; Immunity to Undeath: Prayer's
+hs_areas_end:
 ; DOS relocation words for 41F1h. The last word is the overlay selector.
 ww_refs dw 0x1D40,0x37CC, 0x21E0,0x6EC, 0x21E0,0x6B8, 0x21E0,0x8DF
         dw 0x21E0,0x8AB, 0x271D,0x671, 0x271D,0x65A, 0x271D,0x615
@@ -7666,6 +7732,27 @@ ns_book:
         pop bx
         pop ax
         ret
+; NS_HELD (NS_INFO's; BX the item's number's place off the game's BP, DI the frame as NS_BOOK's): CF set if
+; that item's +2 word is the number INFO was asked for (the game's DI): an item's power, not a spell's own
+; description (the USE screen's right click comes here too, the caller's SI another thing; 2026-12-06: the
+; 8th- and 9th-level spells read UNKNOWN there). All kept.
+ns_held:
+        push ax
+        push bx
+        push es
+        add bx, [ss:di + 10]
+        imul ax, [ss:bx], ITEM_SIZE
+        les bx, [ITEMS_PTR]
+        add bx, ax
+        mov ax, [ss:di + 2]             ; (the game's DI: the spell + 1)
+        cmp [es:bx + 2], ax
+        clc
+        jne .out
+        stc
+.out:   pop es
+        pop bx
+        pop ax
+        ret
 ; - NS_INFO (site 86): the item box's INFO (9A94Eh, [BP+6] the item's +2 word, the spell + 1, its caller's SI
 ;   the item at [BP-0Eh]), its "movzx eax,di" (9AA95h) before the SPIN text is looked up: a number a new
 ;   spell's text has (141h to 146h, ravspells' SPIN 321-326) on an item that isn't a wizard's scroll or book
@@ -7682,6 +7769,8 @@ ns_info:
         inc ax
         jnc .put
         mov bx, -0x0E                   ; (the item's number at the game's [BP-0Eh])
+        call ns_held
+        jnc .put                        ; (not that item's power: a spell's own description, USE's right click)
         call ns_book
         jc .put
         mov eax, NS_NO_TEXT
@@ -7824,7 +7913,9 @@ ns_list:
 priest_known dw 0x7F, 0
 
 ; - NS_CAST (site 144): the spell handler's "mov ax,[bp+0Eh] / mov [bp-1Eh],ax" (656D0h), the number its
-;   switch looks up: Cat's Grace and Friends go to Strength's case (23), as in Shattered Lands.
+;   switch looks up: Cat's Grace and Friends go to Strength's case (23), as in Shattered Lands; Mystic
+;   Shield to Minor Globe's (45, 65E30h) with the globe's amount ([BP-0Fh], 0 from 65666h) made 4 first, so
+;   the case's "add al,4" gives 8: the globe (effect 55) holds off spells of 1st to 7th level (843F2h).
 ; - NS_EFFECT (site 145): Strength's case's choice of effect (6623Bh to 6624Eh: Adrenalin Control's 2, else
 ;   Strength's 98) with Cat's Grace's (NS_GRACE_EFFECT, DEX) and Friends' (NS_FRIENDS_EFFECT, CHA), the
 ;   sequel's empty effect records 113 and 116 (the Loader's "ns_effects" names them). Friends rolls 2d4:
@@ -7848,6 +7939,9 @@ NS_REFLECT    equ NS_FIRST + 3
 NS_SPOOK      equ NS_FIRST + 4
 NS_FRIENDS    equ 5
 NS_FRIENDS_MOST equ 25
+NS_SHIELD     equ 13                ; (Mystic Shield, 333: Minor Globe's case, a globe of amount 8, ...
+NS_SHIELD_FROM equ 4                ;   ... its [BP-0Fh] set to 4 before the case's "add al,4")
+MINOR_GLOBE   equ 45
 NS_EFFECT_ON  equ 0x6624E - 0x6623E ; (on to the dice's push, less the INT's way back)
 NS_EFFECT_ROLL equ 0x66254 - 0x6623E ; (past it: Friends' own dice)
 NS_ABILITY_OUT equ 0x8543B - 0x85354
@@ -7869,9 +7963,14 @@ ns_cast:
         cmp bx, NS_GRACE
         je .str
         cmp bx, NS_FRIENDS
+        je .str
+        cmp bx, NS_SHIELD
         jne .set
+        mov byte [bp - 0x0F], NS_SHIELD_FROM ; (Minor Globe's case adds its 4: spells below 8th held off)
+        mov ax, MINOR_GLOBE
+        jmp .count
 .str:   mov ax, STRENGTH_SPELL
-        inc word [cs:ns_casts]
+.count: inc word [cs:ns_casts]
 .set:   pop bx
         mov [bp - 0x1E], ax
         iret
@@ -7926,13 +8025,21 @@ ns_ability:
         je .new
         cmp ax, NS_FRIENDS_EFFECT
         je .new
+        cmp ax, HS_IRON_EFFECT
+        je .new
         iret
 .new:   test byte [cs:rules], RULE_NEW_SPELLS
         jz .game
         push ax
         cmp byte [bp - 9], 0
         je .out                         ; (as the game's for a wizard's spell)
-        movsx ax, byte [es:bx + 0x256]
+        cmp word [bp - 0x0C], HS_IRON_EFFECT
+        jne .amount
+        cmp word [bp - 0x348], HS_IRON_STR
+        jge .done
+        mov word [bp - 0x348], HS_IRON_STR
+        jmp .done
+.amount:movsx ax, byte [es:bx + 0x256]
         cmp word [bp - 0x0C], NS_GRACE_EFFECT
         jne .cha
         add ax, [bp - 0x346]
@@ -8078,6 +8185,182 @@ ns_image_chance_t:                      ; (NS_IMAGE_CHANCE, the tail's: TAIL_CAL
         pop bx
 .ret:   ret
 section image
+; ---- THE 8TH- AND 9TH-LEVEL WIZARD SPELLS' OWN RULES (RULE_NEW_SPELLS; dsloader/ravhigh.py, the owner's picks of
+; 2026-12-06): Iron Body's effect (HS_IRON_EFFECT, the sequel's empty record 117, which the Loader's "ns_effects"
+; names) and Immunity to Undeath's (HS_WARD_EFFECT, 118).
+; - HS_IRON_HIT (from DV_HIT: AX the damage the target [BP+6] takes, [BP+0Ah] the spell, FFFFh a blow,
+;   [BP+0Ch] the damage's kinds, [BP-20h] the target's effects as bits): a body of iron takes nothing from
+;   lightning (HS_LIGHTNING) or from a blow of a weapon below +3 (no DV_PLUS3), half from fire (HS_FIRE).
+; - HS_IRON_CAST (from HS_LIMIT: AX the spell, SI the caster): ZF set if the caster has Iron Body on and the
+;   spell is a wizard's (below NS_PRIESTS, or a new wizard spell): the cast does nothing. (The USE screen still
+;   offers them: its list doesn't ask NS_KNOW.)
+; - NS_ABILITY: Iron Body's Strength at least HS_IRON_STR.
+; - HS_WARD_SAVE (from PROT_SAVE: SI the one saving, DI the modifier, [BP+14h] the spell): under Immunity to
+;   Undeath (one not a foe: the spell's area gives it to all in it) HS_WARD_BONUS better against a monster's power (HS_MONSTERS on: the undead's touches and gazes
+;   among them) and against the spells that charm, frighten, hold or drain levels (HS_WARDED).
+; All kept but AX (HS_IRON_HIT's), DI (HS_WARD_SAVE's) and the flags (HS_IRON_CAST's).
+HS_IRON_EFFECT equ 117
+HS_WARD_EFFECT equ 118
+HS_IRON_STR    equ 20
+HS_LIGHTNING   equ 0x0080
+HS_FIRE        equ 0x0002
+HS_WARD_BONUS  equ 20
+HS_MONSTERS    equ 0x10D
+HS_SIDE        equ 0x15                 ; (a creature's side: 0 the party, 4 its summons, 1 neutral, 7 a foe)
+HS_FOES        equ 7
+hs_irons  dw 0                      ; (counts for a look in play: blows and bolts an iron body shrugged off, ...
+hs_wards  dw 0                      ;   ... saves Immunity to Undeath made better)
+; HS_WARDED: Charm Person, Scare, Hold Person, Hold Undead, Charm Monster, Fear, Dominate, Hold Monster, Mass
+; Charm, Level Drain, Cause Fear, Charm Mammal, the priests' Hold Person, Cloak of Fear, Energy Drain, Control
+; Body, Domination, Mass Domination (RESOURCE.GFF's names)
+hs_warded:
+        dw 2, 21, 30, 31, 39, 41, 61, 63, 94, 104, 124, 131, 136, 168, 225, 239, 255, 256
+hs_warded_end:
+hs_iron_hit:
+        test byte [cs:rules], RULE_NEW_SPELLS
+        jz .ret
+        test byte [bp - 0x20 + HS_IRON_EFFECT / 8], 1 << (HS_IRON_EFFECT % 8)
+        jz .ret
+        test word [bp + 0x0C], HS_LIGHTNING
+        jnz .none
+        cmp word [bp + 0x0A], 0xFFFF
+        jne .fire
+        test word [bp + 0x0C], DV_PLUS3
+        jz .none
+.fire:  test word [bp + 0x0C], HS_FIRE
+        jz .ret
+        shr ax, 1
+        ret
+.none:  xor ax, ax
+        inc word [cs:hs_irons]
+.ret:   ret
+hs_iron_cast:
+        test byte [cs:rules], RULE_NEW_SPELLS
+        jz .no
+        push ax
+        push bx
+        push cx
+        cmp ax, NS_PRIESTS
+        jb .wizard
+        call priest_new                 ; (Whirlwind and Restore Youth: priests')
+        jc .not
+        call ns_new
+        jnc .not
+.wizard:mov ax, si
+        mov cl, HS_IRON_EFFECT
+        call has_effect                 ; (ZF: it has)
+        jmp .out
+.not:   or sp, sp                       ; (ZF clear)
+.out:   pop cx
+        pop bx
+        pop ax
+        ret
+.no:    or sp, sp
+        ret
+hs_ward_save:
+        test byte [cs:rules], RULE_NEW_SPELLS
+        jz .ret
+        pusha
+        mov ax, [bp + 0x14]
+        cmp ax, HS_MONSTERS
+        jae .warded
+        mov bx, hs_warded
+.each:  cmp ax, [cs:bx]
+        je .warded
+        add bx, 2
+        cmp bx, hs_warded_end
+        jb .each
+        popa
+        ret
+.warded:mov ax, si
+        mov cl, HS_WARD_EFFECT
+        call has_effect
+        jne .none
+        call fighter_creature           ; (a foe in the spell's area has it too: no help to one)
+        jc .none
+        push es
+        imul ax, ax, CREATURE_SIZE
+        les bx, [CREATURES_PTR]
+        add bx, ax
+        cmp byte [es:bx + HS_SIDE], HS_FOES
+        pop es
+        je .none
+        popa
+        add di, HS_WARD_BONUS
+        inc word [cs:hs_wards]
+.ret:   ret
+.none:  popa
+        ret
+; - HS_SUMMON (site 168): the summoning routine's "mov di,[bp+6]" (8671Dh), the spell: Laeral's Invisible Blade
+;   (HS_LAERAL) summons Mordenkainen's Sword's (HS_SWORD: its object, its level set at 866A1h), HS_BLADE_NOW set.
+; - HS_BLADE (site 169): the sword's level, "sub ax,dx / sar ax,1" (866F5h; AX the caster's wizard level, DX its
+;   sign): half for Mordenkainen's Sword, the whole for Laeral's (HS_BLADE_NOW): its THAC0 and hit points by it;
+;   Laeral's named Laeral's Blade (the creature's own name, the summons' slot 4).
+HS_LAERAL      equ NS_FIRST + 12
+HS_SWORD       equ 88
+hs_blade_now db 0
+hs_blades dw 0                      ; (a count for a look in play: Laeral's blades summoned)
+; HS_LIMIT (site 175, the cast's "cmp dx,148h" at 80593h; CX the caster, DX the spell): the compare made with
+; HS_END, past the nine; and a wizard's spell cast by one with Iron Body on (HS_IRON_CAST) answered as past it,
+; so the cast does nothing (the game's way out for a number it has no spell for, AL 0). All kept.
+HS_END         equ NS_FIRST + 17
+hs_limits dw 0                          ; (a count for a look in play: casts an iron body stopped)
+hs_limit:
+        pushad
+        push es
+        cmp dx, HS_END
+        jge .flags
+        mov ax, dx
+        mov si, cx
+        call hs_iron_cast
+        jne .game
+        inc word [cs:hs_limits]
+        cmp dx, 0                       ; (a spell's number, 0 or more: GE, as past the last)
+        jmp .flags
+.game:  cmp dx, HS_END
+.flags: pushf
+        pop ax
+        jmp acid_flags
+hs_summon:
+        mov di, [bp + 6]
+        mov byte [cs:hs_blade_now], 0
+        test byte [cs:rules], RULE_NEW_SPELLS
+        jz .out
+        cmp di, HS_LAERAL
+        jne .out
+        mov di, HS_SWORD
+        mov byte [cs:hs_blade_now], 1
+        inc word [cs:hs_blades]
+.out:   iret
+hs_blade:
+        sub ax, dx
+        cmp byte [cs:hs_blade_now], 0
+        jne .whole
+        sar ax, 1
+        iret
+.whole: push ax                         ; (the blade's own name on its creature: the summons' slot, HS_SUMMONED)
+        push cx
+        push si
+        push di
+        push es
+        les di, [CREATURES_PTR]
+        add di, HS_SUMMONED * CREATURE_SIZE + HS_NAME
+        mov si, hs_blade_name
+        mov cx, HS_NAME_SIZE
+.name:  mov al, [cs:si]
+        stosb
+        inc si
+        loop .name
+        pop es
+        pop di
+        pop si
+        pop cx
+        pop ax
+        iret
+HS_SUMMONED    equ 4                    ; (a wizard's summons' creature: 866A1h's, as the game's sword's level)
+HS_NAME        equ 0x21                 ; (a creature's name, 16 bytes: ravager.creature_field)
+HS_NAME_SIZE   equ 16
+hs_blade_name  db "Laeral's Blade", 0, 0
 ; NS_SPOOK_SAVE (from PROT_SAVE: [BP+8] the caster, [BP+14h] the spell, DI the modifiers): against Spook
 ; 1 worse for each 2 levels of the caster's preserver or wizard class, or a Shinobi's casting level (SH_CAST:
 ; kits.spook_penalty), the more, at most NS_SPOOK_MOST. All kept.
@@ -8148,7 +8431,13 @@ ns_teach:
         pusha
         push es
         mov di, bx
-        mov ax, si
+        cmp byte [cs:di + ns_known_at], NS_IN_LIST
+        jne .sheet
+        call known_bits
+        mov al, [cs:di + ns_known_bit]
+        call bit_set
+        jmp .taught
+.sheet: mov ax, si
         call kit_sheet
         movzx ax, byte [cs:di + ns_known_at]
         add bx, ax
@@ -8161,7 +8450,7 @@ ns_teach:
         mov byte [es:bx], 0
 .set:   mov al, [cs:di + ns_known_bit]
         or [es:bx], al
-        inc word [cs:ns_taught]
+.taught:inc word [cs:ns_taught]
         pop es
         popa
         ret
@@ -9936,6 +10225,13 @@ TH_THAC0      equ 0x16                  ; (the creature's THAC0; SL's +1Fh)
         mov word [cs:th_call], %2
         call far [cs:th_call]
 %endmacro
+%macro th_far_gs 2                      ; TH_FAR from the tail (GS the segment, SEG_GS): its TH_CALL is the segment's,
+        mov ax, ds                      ; not CS's (a [cs:th_call] there wrote over the tail's own code: RP_KNOWS_T
+        add ax, %1                      ; put a word in KIT_OPEN_AT_T's call at a rest, 2026-12-07)
+        mov [gs:th_call + 2], ax
+        mov word [gs:th_call], %2
+        call far [gs:th_call]
+%endmacro
 th_site:
         sti
         pushad
@@ -10947,7 +11243,7 @@ rp_knows_t:                             ; (RP_KNOWS, the tail's: TAIL_CALL, GS t
         push es
         push di
         push word [gs:rp_spell]
-        th_far RP_KNOWS_STUB, 0x25
+        th_far_gs RP_KNOWS_STUB, 0x25
         add sp, 4
         cmp al, 1                       ; (CF set for AL 0: the answer the other way)
         cmc
@@ -17922,6 +18218,7 @@ prot_save:
         inc word [cs:prot_saves]
 .out:   call kit_save                   ; (the kits': KITS)
         call ns_spook_save              ; (the new spells' Spook)
+        call hs_ward_save               ; (the 8th- and 9th-level spells' Immunity to Undeath)
         iret
 ; PROT_HERE: PROT_SCAN for combatant SI (DS the game's); CF if it isn't a creature. All kept.
 prot_here:
@@ -26683,10 +26980,12 @@ loot_key:
 .ret:   ret
 
 ; SELL_KEY: (OUR_KEY's) S or Shift+S on a shop's screen (its loop, SHOP_LOOP, run within the last
-; SHOP_FRESH BIOS ticks) is made Escape, which shuts the shop, and, when the key is read (MK_READ),
-; counted in SELL_SEQ with the party member on show (SELL_MEMBER) and the shop's merchant (SELL_MERCHANT):
-; the Loader sells that member's plain gear (dsloader/sell.py) once the shop is shut (with no Loader
-; passing, LOADER_FRESH, S the game's). AX the key (Escape now, for one of these); others kept.
+; SHOP_FRESH BIOS ticks), when the key is read (MK_READ), is counted in SELL_SEQ with the party member on
+; show (SELL_MEMBER) and the shop's merchant (SELL_MERCHANT) (with no Loader passing, LOADER_FRESH, not
+; counted); the key goes on to the shop, which does nothing with it but end its wait for an event, so its
+; loop's next pass (SHOP_LOOP) shows the Loader's offer for that member's plain gear (SELL_ASK;
+; dsloader/sell.py). The shop stays open (S was made Escape, which shut it, till 2026-12-06: the user's
+; ask). Registers kept.
 KEY_S        equ 0x1F73
 KEY_SHIFT_S  equ 0x1F53
 SHOP_FRESH   equ 2
@@ -26715,7 +27014,7 @@ sell_key:
         cmp ax, SHOP_FRESH
         ja .out
         cmp byte [cs:mk_read], 0
-        je .esc                         ; (peeked: told it is Escape, counted when read)
+        je .out                         ; (peeked: counted when read)
         mov ds, bx
         mov ax, [SHOP_MERCHANT]
         mov [cs:sell_merchant], ax
@@ -26724,11 +27023,7 @@ sell_key:
         mov ax, [SELL_WHO_OFF]
         mov [cs:sell_member], ax
         inc word [cs:sell_seq]
-        mov byte [cs:sell_wait], 1      ; (SHOP_LOOP waits for the Loader's sale as the shop shuts)
-        mov word [cs:shop_at], 0        ; (shut: the next S is a key of the game's)
-.esc:   pop ax
-        mov ax, KEY_ESCAPE
-        push ax
+        mov word [cs:shop_at], 0        ; (once: the next S waits for the loop's next pass)
 .out:   pop ax
         pop bx
         pop ds
@@ -26737,41 +27032,16 @@ sell_key:
 ; SHOP_LOOP (site 82, "shop_loop"): "cmp byte [143Dh],1" (88D99h; 5 bytes: the site's INT, its number and
 ; 2 NOPs), the test of the shop's own loop (88D52h, run while a merchant's shop is open): the BIOS tick
 ; kept in SHOP_AT while it is open (SELL_KEY), and the test made, its flags given back. DS the game's.
-; The shop shut by S (SELL_WAIT): held here till the Loader has sold (SELL_DONE is SELL_SEQ) or SELL_HOLD
-; ticks have passed. The merchant's script reads the party's money as the shop returns to it, against
-; what it was before (Notaku's, GPL 153 at 3EFh-400h: "Thank you, your business is appreciated." when
-; it moved, "Sometimes the wisest purchase is none at all, yes?" when not), so the Loader's pay must
-; be in by then, as the game's own SELL's is.
-SELL_HOLD equ 55                ; BIOS ticks (3 seconds) at most
+; An S counted (SELL_SEQ past SELL_ASKED): the Loader's offer shown (SELL_ASK, the tail's), in a frame the
+; overlay manager can fix up (its box may load overlays over the shop's). The merchant's script reads the
+; party's money as the shop returns to it (Notaku's "Thank you, your business is appreciated."): a sale
+; is paid while the shop is open, as the game's own SELL's.
 shop_loop:
         push bp
         mov bp, sp
         push ax
         cmp byte [SHOP_SCREEN], 1
-        je .open
-        cmp byte [cs:sell_wait], 0
-        je .test
-        mov byte [cs:sell_wait], 0
-        push es
-        push bx
-        xor ax, ax
-        mov es, ax
-        mov bx, [es:0x46C]              ; (the hold's start)
-        sti                             ; (the BIOS clock and the Loader's passes go on meanwhile)
-.hold:  mov ax, [cs:sell_done]
-        cmp ax, [cs:sell_seq]
-        je .held
-        mov ax, [es:0x46C]
-        sub ax, bx
-        cmp ax, SELL_HOLD
-        jae .held
-        hlt
-        jmp .hold
-.held:  cli
-        pop bx
-        pop es
-        jmp .test
-.open:
+        jne .test
         push es
         xor ax, ax
         mov es, ax
@@ -26782,6 +27052,24 @@ shop_loop:
         push bp
         call shine_turn                 ; (the magic items' shine, as the map's loop turns it)
         pop bp
+        mov ax, [cs:sell_seq]
+        cmp ax, [cs:sell_asked]
+        je .test
+        sti
+        pushad
+        push es
+        push word [bp + 4]              ; (the way back, pushed as a far call's, with BP)
+        push word [bp + 2]
+        push bp
+        mov bp, sp
+        push word sell_ask_t
+        call tail_call
+        pop bp
+        pop word [bp + 2]               ; (the way back, as the overlay manager has left it)
+        pop word [bp + 4]
+        pop es
+        popad
+        cli
 .test:  cmp byte [SHOP_SCREEN], 1
         lahf
         mov [bp + 6], ah                ; (the flags' low byte: ZF for the loop's JE)
@@ -26912,7 +27200,7 @@ shine_turn:
         mov byte [SHINE_DUE], 0
         inc word [cs:shine_turns]
 .out:   ret
-sell_wait db 0                  ; (1 from S's count (SELL_KEY) till the shop's loop has held its way out)
+sell_asked dw 0                 ; (the SELL_SEQ whose offer SELL_ASK has shown)
 
 ; MAP_KEY: (DSCLOG's) M on the map (its main loop run within the last tick or two, the map the screen on
 ; show) made O, the game's key for its overhead map, and O there dropped (KEY_NONE, taken by OUR_KEY: M
@@ -26943,6 +27231,125 @@ pages_back  dw 0                ; (the QUICK page taken off by SAVE_TICK, for a 
 greq_data   times 10 db 0
 section tailz
 save_text   times SAVE_FILE + SAVE_NAME db 0 ; (the Loader's: SAVE_TICK's file and name, +1914: the tail's)
+; SELL_BOX (S on a shop's screen: SELL_ASK), right after SAVE_TEXT (the Loader finds it from +1914; DSCLOG's):
+sell_box:
+sb_offer    dw 0                        ; +0 the Loader's: the SELL_SEQ its offer answers (written last)
+sb_kind     dw 0                        ; +2 ... 1 an offer (SB_TEXT the box's question), 0 nothing to sell
+sb_take     dw 0                        ; +4 DSCLOG2's: the SELL_SEQ whose offer was taken (TAKE IT)
+sb_done     dw 0                        ; +6 the Loader's: the SELL_SEQ it has sold for
+sb_text     times 24 db 0               ; +8 the Loader's: the offer's words, NUL-ended (24 bytes)
+sb_far      dd 0
+sb_load     dw 0
+section tail
+; SELL_ASK (SHOP_LOOP's, TAIL_CALL, in the frame the overlay manager can fix up; DS the game's): DSCLOG's
+; SELL_ASK on the sequel. S read on a shop's screen (SELL_SEQ new): the Loader's answer waited for (SELL_BOX:
+; SB_OFFER the S it answered, at most SELL_WAIT ticks), then its offer for the member's plain gear on the box a
+; shop asks with when an item is sold (90FB7h: the game's three-choice menu, stub 466Ah's 25h, "I'll give you
+; N$", TAKE IT, LEAVE IT; the text the Loader's), or, with nothing to sell (SB_KIND 0), its words where the
+; game says SOLD! (the inventory's stub 4713h's 61h). TAKE IT: SB_TAKE the S, the Loader sells (sell.py) and
+; says so (SB_DONE, at most SELL_DONE_WAIT ticks), and the shop's screen drawn again as the game's after a
+; sale (9104Dh on: the backpack's cells, 4713h's 20h (member), the money, the shop's stub 47A0h's 2Fh,
+; SOLD!, then 18C9h:2A81h (1) puts it on screen). Registers but AX, CX, DX, ES and the flags kept.
+SELL_WAIT      equ 9            ; (ticks for the Loader's offer)
+SELL_DONE_WAIT equ 36           ; (... and for its sale, the game held while it writes: two seconds)
+SB_MENU_STUB   equ 0x466A       ; (the game's three-choice menu's stub, selector 560h: its 25h)
+SB_MENU        equ 0x25
+SB_X           equ 0x5C
+SB_Y           equ 0x47
+SB_TAKE_IT     equ 0x298F       ; (the game's DS: "TAKE IT", "LEAVE IT", "SOLD!")
+SB_LEAVE_IT    equ 0x2997
+SB_SOLD        equ 0x2943
+SB_INV_STUB    equ 0x4713       ; (the inventory's stub, selector 5E8h: its entries ...
+SB_CELLS       equ 0x20         ;   (member) its lists read again and its cells drawn, the items in them,
+SB_SAY         equ 0x61         ;   words under the figure, (far text))
+SB_SHOP_STUB   equ 0x47A0       ; (the shop's stub, selector 678h: its 2Fh draws the party's money)
+SB_MONEY       equ 0x2F
+SB_REDRAW_SEG  equ 0x18C9       ; (DSUN.EXE, selector 0B0h: what was drawn put on screen, (1))
+SB_REDRAW      equ 0x2A81
+sell_ask_t:
+        push gs
+        call seg_gs
+        mov ax, ds
+        sub ax, DGROUP_GAP
+        mov [cs:sb_load], ax            ; (the game's load segment: its DS less DGROUP_GAP)
+        mov dx, [gs:sell_seq]
+        mov [gs:sell_asked], dx
+        xor ax, ax
+        mov es, ax
+        mov cx, [es:0x46C]
+.offer: cmp [cs:sb_offer], dx
+        je .got
+        mov ax, [es:0x46C]
+        sub ax, cx
+        cmp ax, SELL_WAIT
+        jb .offer
+        jmp .out                        ; (no Loader: nothing)
+.got:   cmp word [cs:sb_kind], 0
+        jne .ask
+        mov ax, SB_INV_STUB             ; (nothing: the Loader's words where SOLD! goes)
+        mov bx, SB_SAY
+        call .far_at
+        push cs
+        push word sb_text
+        jmp .say
+.ask:   mov ax, SB_MENU_STUB
+        mov bx, SB_MENU
+        call .far_at
+        push dword 0
+        push ds
+        push word SB_LEAVE_IT
+        push ds
+        push word SB_TAKE_IT
+        push word 1
+        push cs
+        push word sb_text
+        push word SB_Y
+        push word SB_X
+        call far [cs:sb_far]
+        add sp, 22
+        cmp ax, 1
+        jne .out
+        mov dx, [cs:sb_offer]
+        mov [cs:sb_take], dx
+        xor ax, ax
+        mov es, ax
+        mov cx, [es:0x46C]
+.sold:  cmp [cs:sb_done], dx
+        je .drawn
+        mov ax, [es:0x46C]
+        sub ax, cx
+        cmp ax, SELL_DONE_WAIT
+        jb .sold
+.drawn: mov ax, SB_INV_STUB             ; (as the game's shop after a sale: the cells, the money, SOLD!)
+        mov bx, SB_CELLS
+        call .far_at
+        push word [gs:sell_member]
+        call far [cs:sb_far]
+        add sp, 2
+        mov ax, SB_SHOP_STUB
+        mov bx, SB_MONEY
+        call .far_at
+        call far [cs:sb_far]
+        mov ax, SB_INV_STUB
+        mov bx, SB_SAY
+        call .far_at
+        push ds
+        push word SB_SOLD
+.say:   call far [cs:sb_far]
+        add sp, 4
+        mov ax, SB_REDRAW_SEG
+        mov bx, SB_REDRAW
+        call .far_at
+        push word 1
+        call far [cs:sb_far]
+        add sp, 2
+.out:   pop gs
+        ret
+.far_at:                                ; (SB_FAR the game's AX:BX, AX a DSUN.EXE segment, less its load's)
+        add ax, [cs:sb_load]
+        mov [cs:sb_far + 2], ax
+        mov [cs:sb_far], bx
+        ret
 section image
 
 ; ---- STORE AND RECALL: DSCLOG's PROBE_RS_CLICK on the sequel's creation screen (rollstore.py) ----
@@ -27204,7 +27611,15 @@ cr_picks:
         mov si, [ss:di + 6]
         cmp si, 4
         jae .back
-        cmp byte [ss:di - 5], 0
+        cmp word [CR_EDITING], -1
+        jne .given
+        call known_bits         ; (a new member: the list's bits the 8th- and 9th-level new spells take cleared,
+        mov al, NS_LIST_BITS    ;  else they were the slot's last owner's: the game clears 0-114 alone)
+.clear: call bit_clear
+        inc al
+        cmp al, NS_LIST_BITS + 5
+        jb .clear
+.given: cmp byte [ss:di - 5], 0
         je .shinobi
         cmp word [CR_EDITING], -1
         jne .psi
@@ -27399,8 +27814,8 @@ wiz_count:
         call ns_level_new
         add dx, ax
         inc cl
-        cmp cl, 2
-        jbe .levels
+        cmp cl, WIZ_LEVELS
+        jbe .levels                 ; (every level: the 8th- and 9th-level ones too)
         pop cx
         mov ax, dx
         pop es

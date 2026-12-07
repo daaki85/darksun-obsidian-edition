@@ -867,15 +867,32 @@ order before the game resumes. Other keys, and T with no window open, pass as th
 How: `SELL_KEY`, next in `OUR_KEY`, takes S (1F73h) or Shift+S (1F53h) only on a
 shop's screen: `SHOP_LOOP` (the shop's loop, [beside its
 shine](DEVELOPMENT-CONTENT.md)) stamps the BIOS tick in `shop_at` (+1858) on
-each pass, and S counts only within `SHOP_FRESH` (2) ticks of it. The key is
-made Escape, which shuts the shop, and when read it is counted in `sell_seq`
-(+1852) with the member on show (the game's 3931h:25Bh, `sell_member` +1854)
-and the merchant (DS:179Ch, `sell_merchant` +1856). The dice log's `_sell_pass`
-then has `dsloader/sell.py` sell that member's plain gear (`plain_gear`: no plus
-or power, not worn or held, not ammunition, metal, keys, nor what the shop won't
-buy) at the game's price (SELL_PRICE's 60% with **Shops as in AD&D**), keeping
-the magic for buyback, adding the money (MONEY_SEG 3781h:357h) and writing the
-sale's line.
+each pass, and S counts only within `SHOP_FRESH` (2) ticks of it. When read it
+is counted in `sell_seq` (+1852) with the member on show (the game's 3931h:25Bh,
+`sell_member` +1854) and the merchant (DS:179Ch, `sell_merchant` +1856); the key
+goes on to the shop, which does nothing with it (S shut the shop till 2026-12-06:
+it was made Escape). The dice log's `_sell_pass` sees the new count and puts the
+shop's offer in `SELL_BOX` (the tail's, right after `SAVE_TEXT`, which the header's
+`save_off` +1888 points to; DSCLOG2's +1914): `sell.offer` totals that member's
+plain gear (`plain_gear`: no plus or power, not worn or held, not ammunition,
+metal, keys, nor what the shop won't buy; the cooked vulture, item type 60, is no
+gear) at the game's price (SELL_PRICE's 60% with **Shops as in AD&D**), and
+`write_offer` writes the words (`sb_text`, 24 bytes), the kind (`sb_kind`: 1 an
+offer, 0 nothing) and last `sb_offer`, the count it answers. `SHOP_LOOP`'s next
+pass, the count past `sell_asked`, runs `SELL_ASK` in the tail (`tail_go`, in an
+`ovr_frame` the overlay manager can fix up), which waits up to `SELL_WAIT` (9)
+ticks for `sb_offer` (no Loader: nothing), then shows the game's own sell box
+(the three-choice menu, stub 41B4h's 25h, as the game's SELL asks: the offer,
+TAKE IT, LEAVE IT), or with nothing to sell the words under the figure (stub
+4265h's 70h). TAKE IT sets `sb_take`; the Loader sells (`sell.sell`, keeping the
+magic for buyback, adding the money at MONEY_SEG 3781h:357h, the purse's sound,
+the sale's line) and gives `sb_done`, waited for up to `SELL_DONE_WAIT` (36)
+ticks; then the screen is drawn again as after the game's own sale: 4265h's 25h
+(the member's lists read again, the cells and items), 6Bh (the money), 70h
+("SOLD!"), and 1587h:2C8Dh (1) puts it on screen. DSCLOG2 does the same at the
+sequel's addresses (`sell_ask_t`, through `tail_call`: menu stub 466Ah's 25h,
+inventory stub 4713h's 20h and 61h, the shop's stub 47A0h's 2Fh for the money,
+18C9h:2A81h); `ravlog`'s `_sell_pass` makes the box writable while it runs.
 
 ## Choosing an enemy: Tab, Enter and the rings
 

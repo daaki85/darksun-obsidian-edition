@@ -8,7 +8,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import game, gff, ravager, ravspells, sequelicons, spelltexts  # noqa: E402
+from dsloader import game, gff, ravager, ravhigh, ravspells, sequelicons, spelltexts  # noqa: E402
 
 WOTR = os.environ.get("DSUN_WOTR")
 SL = os.environ.get("DSUN_SL")
@@ -69,12 +69,15 @@ class TableTests(unittest.TestCase):
         names = {p.name for p in ravager.PATCHES}
         for p in ravspells.program_patches():
             self.assertIn(p.name, names)
+            if p.name.startswith("high_limit_"):
+                continue  # (ravhigh's: the game's spell limit raised, no site; test_ravhigh's)
             if p.name not in ("ns_effects", ravspells.SPHERES_SKIP):
                 self.assertEqual(p.replacement[:2], bytes((0xCD, ravager.VEC_SITE)), p.name)
-                self.assertIn(p.replacement[2], routine, p.name)
+                self.assertIn(p.replacement[2], {**routine, ravhigh.HS_SUMMON: "hs_summon",
+                                                 ravhigh.HS_BLADE: "hs_blade", ravhigh.HS_LIMIT: "hs_limit"}, p.name)
                 self.assertEqual(len(p.replacement), len(p.original), p.name)
         effects = ravspells.effect_patch().replacement
-        self.assertEqual(len(effects), 4 * 31)
+        self.assertEqual(len(effects), 6 * 31)
         self.assertEqual(effects[31:31 + 11], b"Erdlu Claw\0")
         self.assertEqual(effects[29:31], (21320).to_bytes(2, "little"))
         for name, value in (("NS_GRACE_EFFECT", 113), ("NS_CLAW_EFFECT", 114), ("NS_FOG_EFFECT", 115),
@@ -110,7 +113,7 @@ class GameFileTests(unittest.TestCase):
         off, _ = ravager.resources_fixed(self.data, frozenset({ravspells.SKIP}), None, SL)
         without = gff.read_gff(off)
         self.assertNotIn(("DATA", ravspells.GRACE), without)
-        replaced = set(ravspells.sunstroke(self.game))  # (the sequel's own Sunstroke: its record and text Shattered Lands')
+        replaced = set(ravspells.sunstroke(self.game)) | {("SPIN", s + 1) for s in ravhigh.BIGBY_TEXTS}  # (the sequel's own Sunstroke: its record and text Shattered Lands'; Bigby's two texts, ravhigh's)
         self.assertEqual(set(got) - set(without), set(ravspells.chunks(self.game)) - replaced)
         for key in replaced:
             self.assertNotEqual(got[key], without[key])

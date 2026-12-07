@@ -127,6 +127,22 @@ class ItemRows(unittest.TestCase):
             self.assertEqual(widesheet._worn_key(bytes(20), "Vulture"), "vulture")
         self.assertIn("Dinos", widesheet.BLURBS["vulture meal"])
 
+    def test_sequel_things(self):
+        """The sequel's story things by name; a thing marked for the hands is gloves only by its name; a
+        gem anywhere is a gem; every name's key has a blurb."""
+        hand = bytes(9) + bytes((widesheet.HAND,)) + bytes(10)
+        self.assertEqual(widesheet._worn_key(bytes(20), "Cup of life"), "cup of life")
+        self.assertEqual(widesheet._worn_key(bytes(20), "Randar"), "ingredient")
+        self.assertEqual(widesheet._worn_key(hand, "Stick"), "")
+        self.assertEqual(widesheet._worn_key(hand, "Cosmic scepter"), "cosmic scepter")
+        # Promere's set is chain armour by the game's types (chest 31, arms 2) and its legs' own name (Daaki, 2026-12-07)
+        self.assertIn(("Promere", "chain"), widesheet.ARMOUR_WORDS)
+        self.assertEqual(widesheet._worn_key(hand, "Gloves"), "gloves")
+        self.assertEqual(widesheet._worn_key(hand, "Gem"), "gem")
+        self.assertEqual(widesheet._worn_key(bytes(20), "Psionic powerstone"), "psionic")
+        for key in list(widesheet.PACK_NAMES.values()) + list(widesheet.RAV_PACK_NAMES.values()):
+            self.assertIn(key, widesheet.BLURBS)
+
     def test_rules_off(self):
         """Without the half-giants' rule every member needs both hands; without Weapon traits the gythka
         has none."""
@@ -158,7 +174,7 @@ class PackAndWorn(unittest.TestCase):
         """The things that are neither weapon nor armour, by type (SL's scrolls and wands), slot and name."""
         for item_type, name, slot, key in ((96, "Wall of Fog", 0, "scroll"), (99, "Ego Whip", 0, "psionic"),
                                            (70, "Metal Detection", 0, "wand"), (60, "Llod's Rod", 0, "rod"),
-                                           (60, "Metal Rod", 0, ""), (60, "Messenger's Scroll", 0, ""),
+                                           (60, "Metal Rod", 0, ""), (60, "Messenger's Scroll", 0, "rolled scroll"),
                                            (60, "Torch", widesheet.HAND, "torch"),
                                            (60, "Eternal Light Coin", widesheet.NECK, "light coin"),
                                            (60, "Ioun Stone", widesheet.HEAD, "ioun stone"),

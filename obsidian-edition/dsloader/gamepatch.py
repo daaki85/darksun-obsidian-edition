@@ -815,6 +815,29 @@ PATCHES = (
     # Bestow Curse (104) and Blood Flow (108): "save negates", but no save was allowed
     Patch("bestow_curse_save", 0x42C8F, bytes.fromhex("a0"), bytes.fromhex("a1")),
     Patch("blood_flow_save", 0x42D0F, bytes.fromhex("a0"), bytes.fromhex("a1")),
+    # Bestow Curse (104) until it is removed (Daaki's choice, 2026-12-06): the unit -9999, not a round, so
+    # no timer (the record's 0d1 + 0 a level made it 0 rounds: gone by the target's next turn, seen in DOSBox)
+    Patch("bestow_curse_until_removed", 0x42C77, bytes.fromhex("3c00"), bytes.fromhex("f1d8")),
+    # ... and Remove Curse (103) ends it: the handler (79545h, the spells' switch at 791F9h) only put a
+    # lowered STR back. The same test, shorter, then Cursed (12) taken off by the end of Dispel Magic's loop
+    # over the effects (793C0h: "push ax / push di / call far" the routine that ends an effect, then the
+    # loop's count 49h made 4Ah, so it leaves for the handler's end, 79830h)
+    Patch("remove_curse_ends_curse", 0x79545, bytes.fromhex(
+        "c45ef4268a4722c45ef8263a471b7c03e9d802268a471bc45ef426884722e9c702"), bytes.fromhex(
+        "c45ef8268a471bc45ef4263847227d0426884722c746fe4900b00ce95dfe909090")),
+    # ... and Dispel Magic no longer ends it (Daaki, 2026-12-06: only Remove Curse lifts a curse, as AD&D's
+    # Bestow Curse can't be dispelled). Its loop over the effects (792E6h) skips the ten its table lists
+    # (CS:0D6Eh, file 7990Eh: Biofeedback, Diseased, Feeblemind... each sent to the same skip, 79369h, by
+    # the words after it). The dispatch made a plain jump to that skip, so the words after the ten keys are
+    # free: an eleventh key, Cursed (12), and the count 11
+    Patch("dispel_skips_curse_count", 0x7930B, bytes.fromhex("b90a00"), bytes.fromhex("b90b00")),
+    Patch("dispel_skips_curse_jump", 0x79320, bytes.fromhex("2eff6714"), bytes.fromhex("eb479090")),
+    Patch("dispel_skips_curse_key", 0x79922, bytes.fromhex("c907"), bytes.fromhex("0c00")),
+    # ... nor Bless: a new effect's clashes with those on the creature (78480h, a switch on the new effect at
+    # CS:0647h, file 78707h) sent Blessed (7) to "Cursed on it: Cursed ended, Blessed not added" (784BBh). Its
+    # word made the switch's "no clash" (7864Ch): Blessed is added beside Cursed, their +1 and -1 to hit
+    # cancelling while both last (a Curse still takes a Blessed off)
+    Patch("bless_keeps_curse", 0x7871B, bytes.fromhex("fb03"), bytes.fromhex("8c05")),
     # Flaming Sphere (14): a save negates its 2d4, not halves it
     Patch("flaming_sphere_negates", 0x42142, bytes.fromhex("40"), bytes.fromhex("c0")),
     # Solid Fog (51): 1d3 rounds + 1 a caster level, not stuck until removed
@@ -1750,7 +1773,10 @@ CAMERA = ("camera_still",)  # the view in a fight following a figure only off th
 SCENE_POINTER = ("cine_step", "cine_end", "cine_wait")  # a pointer in the scenes, a click ending one
 MOUSE_START = ("mouse_set", "mouse_init")  # the pointer starting in the middle, as fast up and down as across
 STEADY_PACE = ("pace_pass", "pace_draw")  # walking at full speed on the map, a late frame's next left undrawn
-SPELLS_MANUAL = ("bestow_curse_save", "blood_flow_save", "flaming_sphere_negates", "solid_fog_time",
+SPELLS_MANUAL = ("bestow_curse_save", "bestow_curse_until_removed", "remove_curse_ends_curse", "blood_flow_save",
+                 "dispel_skips_curse_count", "dispel_skips_curse_jump", "dispel_skips_curse_key",
+                 "bless_keeps_curse",
+                 "flaming_sphere_negates", "solid_fog_time",
                  "solid_fog_rounds", "spell_turning_time", "spell_turning_rounds", "cause_fear_time",
                  "quicksand_no_save", "pebble_damage", "ironskin_charges", "ironskin_per_level",
                  "stinking_cloud_dice", "stinking_cloud_round", "chaos_int",

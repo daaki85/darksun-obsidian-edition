@@ -1378,7 +1378,7 @@ With a melee weapon in each hand:
 - **The off hand attacks once a round.** Extra attacks are the main hand's: a
   warrior at 3/2 attacks 3/2 + 1 (one round 1 + 1, the next 2 + 1).
 - **The main hand swings first**, so a hidden thief's backstab is made with the
-  main hand's weapon (if it can backstab: a light one, as a short sword or a dagger).
+  main hand's weapon (if it can backstab: one no heavier than a long sword).
 
 A weapon and a shield, or a weapon and a bow or sling, aren't two weapons.
 [Cahulaks](#cahulaks), a head in each hand, fight under the same penalties.
@@ -1445,8 +1445,8 @@ for an enemy that has one of them. The swing's own line in the dice log is alway
 A thief or ranger whose turn comes in a fight **with no enemy in the eight
 squares around** first tries to **hide in shadows**, then to **move
 silently**. With both, their next attack that turn is from behind: a thief's is
-a backstab with a light enough weapon (not a Military Scout's). Attacking, or
-ending the turn, gives them away. A soft breath sounds as one hides. An enemy beside them when the turn comes
+a backstab with a light enough weapon (not a Military Scout's). Attacking,
+ending the turn or the fight's end gives them away. A soft breath sounds as one hides. An enemy beside them when the turn comes
 means no hiding: get clear first (a Shadowblade tries anyway).
 
 - Thieves' hiding is **halved in daylight**: by day (06:00 to 18:00) under the
@@ -1962,7 +1962,8 @@ Poison, Slay Living and Harm.
 An Elementalist has its second sphere's column too.
 
 *In Wake of the Ravager:* the sequel's own lists, which go higher (to 9th level for a preserver, 7th
-for a priest), with the mod's six wizard spells and its Whirlwind and Restore Youth added. A spell
+for a priest), with the mod's six wizard spells, its nine 8th and 9th-level ones and its Whirlwind and Restore Youth
+added. A spell
 both games have works as in Shattered Lands; the sequel's own work as the sequel has them.
 
 Preservers' spells of 1st and 2nd level are those above. The sequel has no Monster Summoning I (3rd
@@ -1973,8 +1974,29 @@ Sphere, Psionic Dampener and Spider Strand. Above 5th level:
 |---|---|
 | 6 | Anti-Magic Shell, Chain Lightning, Death Fog, Death Spell, Disintegrate, Flesh to Stone, Globe of Invulnerability, Improved Haste, Improved Slow, Monster Summoning IV, Reincarnation, Stone to Flesh, Tenser's Transformation |
 | 7 | Conjure Greater Elemental, Control Undead, Delayed Blast Fireball, Finger of Death, Force Cage, Mass Invisibility, Monster Summoning V, Mordenkainen's Sword, Power Word Stun, Prismatic Spray, Spell Turning |
-| 8 | Bigby's Clenched Fist, Incendiary Cloud, Mass Charm, Mind Blank, Monster Summoning VI, Otiluke's Telekinetic Sphere, Otto's Irresistible Dance, Power Word Blind, Prismatic Wall, Spell Immunity |
-| 9 | Bigby's Crushing Hand, Crystal Brittle, Level Drain, Meteor Swarm, Monster Summoning VII, Mordenkainen's Disjunction, Power Word Kill, Prismatic Sphere, Time Stop |
+| 8 | Bigby's Clenched Fist, Incendiary Cloud, Iron Body, Laeral's Invisible Blade, Lightning Storm, Mass Charm, Mind Blank, Monster Summoning VI, Mystic Shield, Otiluke's Telekinetic Sphere, Otto's Irresistible Dance, Power Word Blind, Prismatic Wall, Spell Immunity, Sunburst, Sunstrike |
+| 9 | Bigby's Crushing Hand, Crystal Brittle, Immunity to Undeath, Level Drain, Meteor Swarm, Monster Summoning VII, Mordenkainen's Disjunction, Power Word Kill, Prismatic Sphere, Tempest, Time Stop, Volcanic Circle |
+
+**The mod's nine 8th and 9th-level wizard spells** (the sequel's alone, with the **New spells** switch on;
+learnt only at a level up's CHOOSE A SPELL, never from a scroll or book):
+
+- **Lightning Storm** (8th): bolts through a wide area, 6d12 electricity, half on a save.
+- **Sunstrike** (8th): one creature, 8d8, half on a save. It is sunfire, not fire: protection from fire
+  doesn't help.
+- **Laeral's Invisible Blade** (8th): a sword of force, Laeral's Blade, that fights for the caster as
+  Mordenkainen's Sword does but at the caster's whole wizard level, not half: a better swordsman with more
+  hit points.
+- **Mystic Shield** (8th, touch): spells of 7th level and lower don't reach the creature, as a Minor Globe
+  holds off the low ones. A round a level.
+- **Sunburst** (8th): a burst of light; each creature in it that fails a save is blinded for 2d4 rounds.
+- **Iron Body** (8th, the caster): STR 20, no harm from lightning or from a blow of a weapon below +3, half
+  from fire. An iron body casts no wizard spell: one tried does nothing and the spell is spent. A round
+  a level.
+- **Tempest** (9th): the Cerulean Storm's fury over a wide area, 20d10; a save escapes it whole.
+- **Volcanic Circle** (9th): lava wells up in a circle: 8d10 fire, no save. Mind the party.
+- **Immunity to Undeath** (9th): everyone in the area gets it (its Effects name is Undead Ward), but it
+  helps only the party and its summons: +20 to saves against level drain, Energy Drain, paralysis, fear,
+  charm and domination, and against every monster's power (the undead's touches and gazes among them).
 
 Priests' spells are sorted as in Shattered Lands (the common ones of 4th level and up for druids and a
 Healer cleric). The common ones are those above and these more:
@@ -2326,7 +2348,7 @@ Double Spear\* +1; trikals Trikal\* +2, Trikal\* +1; javelin Javelin\* +1; darts
 | Cleric of fire | Dark Flame +2, Bloodwrath +1, Searing Blade\* +2, Mindshard\* +1, Nightsliver\* +2, Glasshewer\* +2, Blackmace +1, Emberlash\* +1, Skycutter\* +2, Chatkcha +1, Obsidian Lotulis\* +1, Javelin\* +1 (not the obsidian Terror Blade: the game's own lists keep it from fire clerics) | **Elementalist:** its second sphere's too |
 | Cleric of water | Stillwater\* +1, Hayneedle\* +1, Drakejaw\* +1, Gythka +3, Gythka +2\*, Kreenfang\* +1, Polearm +1, Thornwall\* +1, Mace +2, the three quarterstaffs, Gutterknot\* +1, Cahulaks +2\*, Cahulaks +1\*, Bow +2, Phrain's Bow +1, Dunesong\* +1, Bone Great Sword\* +1, Darts\* +1 (not the bone Swiftbite, Draketooth or Hornblade: the game's own lists keep them from water clerics) | **Elementalist:** its second sphere's too |
 | Druid | every one but Great Axe +3, Headsman\*, the great swords, double spears and trikals | **Grove Warden:** only those its sphere allows, as a cleric of that sphere. **Lifebinder:** only Mace +2, Blackmace +1, the three quarterstaffs, Gutterknot\* +1, the slings and Windlash\* |
-| Psionicist | Searing Blade\* +2, Mindshard\* +1, Stillwater\* +1, Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Gutterknot\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Darts\* +1; with a fighter, gladiator, ranger or thief class, also Greenbright\* +2, Shadowseeker\* +1, Mace +2, Blackmace +1, Sling +2 and Sling +1, its other class's lists allowing them; with a cleric class, only those its sphere allows too (the Searing Blade and Mindshard with fire or earth, Stillwater with water) | — |
+| Psionicist | Searing Blade\* +2, Mindshard\* +1, Stillwater\* +1, Dag's Dagger +3, Terror Blade +2, Galefang\* +2, Nightsliver\* +2, Hayneedle\* +1, Gutterknot\* +1, Bow +2, Phrain's Bow +1, Dunesong\* +1, Skycutter\* +2, Chatkcha +1, Darts\* +1; with a fighter, gladiator, ranger or thief class, also the metal short swords Greenbright\* +2 and Shadowseeker\* +1 (the game's lists give no psionicist a metal sword), Mace +2, Blackmace +1, Sling +2 and Sling +1, its other class's lists allowing them; with a cleric class, only those its sphere allows too (the Searing Blade and Mindshard with fire or earth, Stillwater with water) | — |
 | Cleric with a fighter class | its sphere's, as a cleric of that sphere, and those the game's lists keep from that sphere's clerics alone (the Terror Blade with fire; Swiftbite, Draketooth and Hornblade with water) | **Battle Dancer** (an elf cleric/fighter): only the long swords and bows, whatever its sphere: Dragonsbane +4, Swiftbite +2, El's Drinker +2, Dark Flame +2, Draketooth +1, Hornblade +1, Bloodwrath +1, Bow +2, Phrain's Bow +1, Dunesong\* +1 |
 
 **In Wake of the Ravager** the same rules hold: the sequel's weapons are usable by the classes
@@ -2374,7 +2396,8 @@ Loader's Characters tab shows the AC of the last attack and what made it.
 Rings and cloaks of protection give +1 AC and +1 on every
 save, by AD&D's rules: two rings don't add up (the better counts, the left
 hand's if they're equal); a ring gives no AC with magical armour (its saves
-still count); a cloak does nothing with magical or metal armour or a shield
+still count), so with a ring on, leather +1 gives the same AC as plain
+leather (its +1 gained, the ring's 1 lost); a cloak does nothing with magical or metal armour or a shield
 (leather, bone and plain helms are fine), and still adds to a ring. A cloak isn't armour: any class may wear one, druids too.
 **Bracers of Defense** give their AC (8, 6, 5, 4 or 2), and the mod's two
 **robes** their plus, only with no armour worn, and a preserver casts in
