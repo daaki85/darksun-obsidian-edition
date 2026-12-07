@@ -34,6 +34,7 @@ and the [Weapon specs](WEAPON-SPECS.md) page weapon specialization's.
   - [Races](#races)
   - [Ages](#ages)
   - [More than one class](#more-than-one-class)
+  - [On the creation screen](#on-the-creation-screen), [the game's own party](#the-games-own-party)
 - [The classes](#the-classes)
   - [What each class may use](#what-each-class-may-use)
   - [Fighter](#fighter), [Gladiator](#gladiator), [Ranger](#ranger),
@@ -71,6 +72,14 @@ and the [Weapon specs](WEAPON-SPECS.md) page weapon specialization's.
   - [Armour](#armour), [Protection](#protection), [Acid](#acid)
   - [New items](#new-items)
 - [Quality of life](#quality-of-life)
+  - [The combat log on the map](#the-combat-log-on-the-map), [looking at a
+    monster](#looking-at-a-monster), [names over figures](#names-over-figures)
+  - [Choosing an enemy: Tab and Enter](#choosing-an-enemy-tab-and-enter), [Alt](#showing-what-can-be-used-alt),
+    [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
+    screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
+  - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
+  - [Day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
+    [no manual check](#no-manual-check)
 - [Worth knowing](#worth-knowing)
 - [Glossary](#glossary)
 
@@ -96,7 +105,7 @@ On the main menu choose **CREATE CHARACTERS**, right-click an empty slot and
 choose **NEW**, then set race, classes, sphere and alignment, roll, and press
 **DONE**. [Choosing a kit](KITS.md#choosing-a-kit) walks through the panel,
 the mod's **KIT** page among it (the **KITS** button). After DONE a preserver picks its spells, every
-character its psionic powers ([features](FEATURES.md#psionic-powers-at-creation)), and a warrior (and a
+character its psionic powers ([after DONE](#on-the-creation-screen)), and a warrior (and a
 Swashbuckler, Battle Mage, Crusader or Mind Warrior) its weapon specs
 ([weapon specialization](#weapon-specialization-and-attacks)), in that order, one window at a time. A party has one to four characters, all good or neutral.
 
@@ -382,6 +391,72 @@ classes ([kits](#kits)).
 The change starts the new class at 0 XP, and any XP past the old level's need
 is lost: change as soon as the level you want comes. How far the new class can
 then rise: [XP stops at the cap](#xp-stops-at-the-cap).
+
+### On the creation screen
+
+Beside the game's own scores and hit points, the creation screen shows:
+
+- **THAC0**, right of the hit points (`THAC0: M18 R19`): melee with STR's to-hit adjustment, ranged
+  with DEX's, as the classes and kit stand, no weapon counted. A click on STR or DEX shows at once
+  what it does.
+- **AGE** under it ([ages](#ages)), and **SUM** under CHR ([ability scores](#ability-scores)).
+- **STORE** and **RECALL** under the hit points. STORE keeps the whole roll on screen: the scores,
+  the die's total, hit points, PSP and age. RECALL brings it back however many times the die has been
+  rolled since.
+- **KITS** at the end of the disciplines' or spheres' panel ([choosing a kit](KITS.md#choosing-a-kit)).
+- The small figure at the top wears the outfit of the class (or classes) picked, and the full-length
+  picture at the top left is that class's painting ([how the party looks](#how-the-party-looks)).
+
+![The creation screen with STORE and RECALL under the hit points and PSP, a stored roll recalled: SUM:94/94, 33/33 hit points with THAC0: M18 R17 beside them, 24/24 PSP under them with AGE: 17 beside it; KITS below the psionic disciplines, the full-length picture at the top left the fighter's painting, and the small figure at the top in the fighter's outfit](docs/creation-store-recall.png)
+
+A new character starts with **nothing chosen**: no class, no psionic discipline, no sphere and no
+kit is marked when the screen opens or the race changes, so nothing is picked for you. The die rolls
+all six scores with no class picked (the least of each score is 3 then). **DONE** does nothing until
+a class, a discipline and, for a cleric, druid or ranger, a sphere are chosen.
+
+**After DONE** come up to three windows, one at a time; each goes once its picks are made, so only
+one shows over the creation screen. *Without the mod:* a closed window's picture stayed on the
+screen, and the next was drawn over it.
+
+1. **A preserver's first spells**, on the game's **CHOOSE A SPELL** window: two 1st-level spells at
+   1st level, four at 2nd, four 1st-level and two 2nd-level at 3rd. A multiclass preserver picks
+   too, and a [Scholar](KITS.md#preserver-kits) one more each level. A human who becomes a preserver
+   picks its first two the same way. *Without the mod:* the game handed out Grease and Magic Missile
+   (and more at higher starting levels).
+2. **Psionic powers**, on the game's **PICK A PSIONIC POWER** window: anyone not a psionicist picks
+   **four** of its chosen discipline's; a psionicist as many as the game gives for its starting level
+   (4 at 1st, 5 at 2nd, 10 at 3rd), from all three. Everyone still knows **Mind Blank**. **EDIT** on
+   a member that keeps its classes, race, kit and discipline keeps its powers. *Without the mod:* the
+   game always handed out the same ones.
+3. **Weapon specs**, for a warrior and a few kits ([choosing at
+   creation](WEAPON-SPECS.md#choosing-at-creation)).
+
+**EXIT** (twice) on the spells' or the powers' window ends the picking: the game picks the rest, in
+its own order. The character is already saved, so EXIT can't take you back.
+
+### The game's own party
+
+**START GAME** with no party made plays the game's own four, made before these choices existed. In
+the first moments of a new game the Loader fits them to weapon specialization and class
+restrictions (always on), and to kits and fuller starting gear when those are on. The dice log
+says so ([its lines](DICE-LOG.md#everything-else)).
+
+| Character | Weapon specialization | Class restrictions | With kits |
+|---|---|---|---|
+| **Gerakis**, half-giant gladiator | specializes in the long sword and the gythka; with half-giants' two-handed weapons on, his club is a bone gythka, a two-handed weapon beside his long sword, the gythka in his right hand (the weapon hand) and the sword in his left | | **Wild Fighting**, as a [Wild Fury](KITS.md#multiclass-kits) has it, as each fight starts |
+| **K'ratchek**, thri-kreen fighter, druid and psionicist | specializes in the chatkcha, her only weapon | | casts and uses psionics as a [Wasteland Seer](KITS.md#multiclass-kits) does (druid spells 2 levels higher under the open sky, 1 lower under a roof; psionic powers 2 PSP less under the open sky, 1 more under a roof); her chatkcha's one throw more a round is every thri-kreen's (specialized, 3 a round, 4 from 7th level; [attacks a round](WEAPON-SPECS.md#attacks-a-round)), not hers alone |
+| **Cermak**, human preserver, once a gladiator | specializes in the long sword and the axe, which count once his gladiator levels do again (when his preserver level passes them) | | an **Arcanist**, the kit of his preserver class: his preserver spells cast a level higher |
+| **Cilla**, elf preserver, druid and thief | | no leather armour (a druid wears none), and she knows the **Armor** spell in its place | an **Elven Shadow-walker** (her own feature): her [hiding in shadows](#hiding-in-shadows) is never halved in daylight |
+
+The features are their own, not kits', and show where kits do. Cermak keeps his gear and hit points
+(the Arcanist's d3 counts from his next level). With fuller starting gear Gerakis gets a sling and
+leather chest and leg armour, the others nothing more. Cermak and Cilla keep the game's starting
+spells, and the whole party keeps the game's psionic powers. Cilla is drawn as the elf she is ([how
+the party looks](#how-the-party-looks)).
+
+![The USE screen in the arena: Cilla's 1st-level mage spells, the first named ARMOR in the bar below, WIZ 2/2, and the party's small figures in their outfits on the left](docs/default-party-armor.png)
+
+![Gerakis's inventory in the game: a Gythka in his right hand and a Long Sword in his left, 1.5 attacks a round with the gythka and one with the sword in the off hand; his full-length painting and the party column's small figures in their class outfits](docs/default-party-gerakis.png)
 
 ## The classes
 
@@ -910,7 +985,7 @@ armour or a robe; daggers, bone and obsidian short swords, clubs, chatkchas and 
 
 Every other character has one discipline and uses it as a 1st-level psionicist. Every new character
 picks its powers when it is made: four of its discipline, or a psionicist as many as its level
-gives, from all three; all know Mind Blank ([features](FEATURES.md#psionic-powers-at-creation)).
+gives, from all three; all know Mind Blank ([after DONE](#on-the-creation-screen)).
 
 **What the mod changes.**
 
@@ -1044,7 +1119,7 @@ kit's. Gerakis fights wild, as a Wild Fury does; K'ratchek's spells and psionics
 are stronger under the open sky, as a Wasteland Seer's are;
 Cilla's hiding is never halved in daylight, as an Assassin's isn't (the dice
 log calls her an Elven Shadow-walker). What each is given, and her chatkcha's
-throws: [the game's own party](FEATURES.md#the-games-own-party).
+throws: [the game's own party](#the-games-own-party).
 
 ## Weapon specialization and attacks
 
@@ -1332,10 +1407,28 @@ name box shows what is left, in Move); Hasted doubles them, Slowed halves
 them. A step costs **10 straight, 14 diagonally**. With fewer than 10 left the
 walk is over.
 
-- **R marks the squares still in reach** with small crosses on the
-  floor ([squares in reach](FEATURES.md#squares-in-reach)): they are hidden at first, R shows them
-  and R again hides them, and the choice is kept. A marked square is one click away (behind a wall
-  the farthest may take two: click a nearer one first).
+- **R marks the squares still in reach** with small crosses on the floor, on a party member's
+  turn ([squares in reach](FEATURES.md#squares-in-reach)):
+  - **R shows them, and R again hides them**, on the map in a fight, as L does the combat log. They
+    are hidden at first. The dice log says which (`Squares in reach: shown (R hides them)`), and
+    "Squares hidden" or "Squares shown" floats over the member whose turn it is (with names over
+    figures on). The choice is remembered for the next fight and the next start. The game has no
+    use for R on the map. With the switch off there are no crosses and R does nothing.
+  - **A light cross** on sand, dirt and paving, **a dark one** on a floor of other colours. The
+    crosses follow the turn: fewer as the member walks and its movement is spent, none once it is
+    spent, and the next member's as the turn passes.
+  - They are drawn on the floor, so figures and walls stand on them. A square a figure stands on
+    (an ally's too) has none, and nor does a square under what lies on the floor (a rug, the
+    arena's stone platform), though it can be walked on.
+  - **A marked square is one a single click walks to**, counted as the game counts a walk, by the
+    shortest way round walls, through doorways and past whoever stands in the way. **One limit:**
+    where a wall or a doorway makes the game go round, its own way can cost a little more than the
+    shortest, so the farthest crosses behind a wall may be a step out of one click's reach: click a
+    nearer cross first, then the far one. Walking past an enemy costs no more movement, and a click
+    on an enemy's figure is still an attack, not a walk.
+  - **A red cross** is a square a walk to would draw attacks of opportunity (below).
+
+  ![Seneca's turn, most of her movement spent: light crosses on the squares she can still reach; an Arena Guard, chosen with Tab, stands outside them in his red ring](docs/squares-in-reach.png)
 - Nobody walks through anybody, allies included; corners can be cut.
 - **Attacks of opportunity** (*Player's Option: Combat & Tactics*' threatened squares, for the
   party and its foes alike): an enemy beside a creature (one square, diagonals too) gets a free blow
@@ -1359,10 +1452,12 @@ walk is over.
 - **F10 takes a move back** (the game's own key): the character stands where
   its turn began, with its movement, and can walk again, after the last step
   too ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).
+  The dice log says so (`F10: Ester's move taken back (can walk again)`).
   *Without the mod:* once the movement is all spent F10 puts the character
-  back but it can't walk again that turn. An attack is never taken back, and
-  after one F10 gives no walk. A character held or stuck (Paralyzed, Stuck)
-  isn't moved by F10 at all *(without the mod: put back on its first square)*.
+  back, and the name box shows its Move again, but no click walks it that turn. An attack is never
+  taken back, and after one (one that kills can leave the member its turn) F10 gives no walk. A
+  character held or stuck (Paralyzed, Stuck) isn't moved by F10 at all, whatever the switch
+  *(without the mod: put back on its first square, with its points, as if it could still move)*.
 
 The detail: [how the game works](HOW-THE-GAME-WORKS.md#moving-in-a-fight).
 
@@ -1431,9 +1526,16 @@ hand's first if it was got first.
 
 With an enemy chosen with **Tab** ([the chance to hit before the
 swing](FEATURES.md#the-chance-to-hit-before-the-swing)), the dice log's line and the combat log's
-header say what the member whose turn it is must roll, and the chance: `needs 14+ (35%)`. With the
-game's pointer resting on an enemy, on a party member's turn, the same number floats over it:
-`12+ (45%)`. A 20 always hits and a 1 always misses, so the chance is never above 95% or below 5%.
+header say what the member whose turn it is must roll, and the chance, before anything is swung: the
+dice log's line that names the enemy (`Chosen with Tab: Guard (50 HP), needs 14+ (35%) - Enter
+attacks it`), and the combat log's header, in place of the round's line while the enemy is chosen
+(`Needs 14+ (35%)`). With the game's pointer resting on an enemy, on a party member's turn, the same
+number floats over it, as "Miss" does: `12+ (45%)`; Tab's choice is left alone. It is the number the
+dice log shows for the attack itself, worked out the way the game does: THAC0 with the weapon less
+the enemy's AC as it counts against this attacker. A 20 always hits and a 1 always misses, so the
+chance is never above 95% or below 5%. Each has its switch on the Options tab.
+
+![Jenna's turn in round 3 of the ambush, the pointer on the Arena Guards beside the party: "13+ (40%)" floats over them](docs/hit-chance-hover.png)
 
 | | With Tab (the dice log and the header) | Under the pointer |
 |---|---|---|
@@ -1502,6 +1604,10 @@ means no hiding: get clear first (a Shadowblade tries anyway).
   95 under the open sky and 90 under a roof, never halved by the light (or
   with its own chance, if that is better). The **Boots of Elvenkind** make it
   silent: it moves silently at 95 at least. Thieves and rangers only.
+
+![Item boxes in the game: a Leather Belt's "Pick +5, Lock +5", Leather Boots' "Silent +10" and a Leather Cloak's "Hide +10", each at 24](docs/gear-boxes.png)
+
+![Item boxes in the game: the Cloak of Elvenkind's "Hide 90-95%", 25,000; the Boots of Elvenkind's "Silent 95%", 20,000; both icons shimmering green](docs/elvenkind.png)
 
 *Without the mod:* thieves backstab only a target that has turned to face
 someone else, and no one hides in a fight.
@@ -1911,7 +2017,7 @@ limits:
   night (Day and night on) under the open sky a shot is 2 worse to hit unless
   the shooter is a dwarf, elf or half-elf (the races that see in the dark: by the Dark Sun rules
   humans, half-giants, halflings, muls and thri-kreen don't). Undead are 1 better to hit at night,
-  and count a hit die more against Turn Undead. [Day and night](FEATURES.md#day-and-night).
+  and count a hit die more against Turn Undead. [Day and night](#day-and-night).
 
   ```
   Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 13+ (40%), hits AC 1, target AC 3 -> miss
@@ -1950,7 +2056,20 @@ limits:
   ```
 - Shillelagh, Flame Blade and Spiritual Hammer need an empty hand. A weapon
   spec counts with them as with a club, a long sword and a mace.
-- Six **new wizard spells**, learnt like any other:
+- Six **new wizard spells**, from AD&D's *Spells & Magic*, the *Player's Handbook* and the Dark Sun
+  books, added to the game's own 69 and learnt like any other (at a level up, as starting spells,
+  or from a scroll), with their own icons, descriptions, sounds and Effects screen entries. A
+  Shinobi can learn Fogbolt, Reflected Image, Spook and Friends. Right-click one on the USE screen
+  for its description:
+
+  ![The descriptions on the USE screen (right-click a spell): Cat's Grace's paw, Erdlu Claw's scratches, Fogbolt's cloud](docs/new-spells.png)
+
+  ![More descriptions: Reflected Image's hand mirror, Spook's ghost and Friends' heart](docs/new-spells-2.png)
+
+  ![The Effects screen for Cilla: Cat's Grace, Erdlu Claw and Armor on her, the pointer on Erdlu Claw and its name at the foot](docs/new-spells-effects.png)
+
+  ![Fogbolt in an ambush at the slave pens' fountain: its name over Lex (right), in his outfit, with the casting's sparkle; the Templar it struck darkened in the fog (top left)](docs/fogbolt.png)
+
   - **Cat's Grace** (2nd level, on a party member): DEX up by a die that
     depends on the class (a rogue 1d8; a wizard, warrior or psionicist 1d6; a
     priest 1d4; a multiclass character's best; at most 24) for an hour of game
@@ -2193,7 +2312,10 @@ Sphere, Psionic Dampener and Spider Strand. Above 5th level:
 | 9 | Bigby's Crushing Hand, Crystal Brittle, Immunity to Undeath, Level Drain, Meteor Swarm, Monster Summoning VII, Mordenkainen's Disjunction, Power Word Kill, Prismatic Sphere, Tempest, Time Stop, Volcanic Circle |
 
 **The mod's nine 8th and 9th-level wizard spells** (the sequel's alone, with the **New spells** switch on;
-learnt only at a level up's CHOOSE A SPELL, never from a scroll or book):
+learnt only at a level up's CHOOSE A SPELL, never from a scroll or book), from AD&D's *Tome of Magic*,
+the Forgotten Realms books and *Defilers and Preservers*. Each has an icon drawn for it and its own
+description (right-click it on the USE screen). Shattered Lands has none: its wizards stop below 8th
+level.
 
 - **Lightning Storm** (8th): bolts through a wide area, 6d12 electricity, half on a save.
 - **Sunstrike** (8th): one creature, 8d8, half on a save. It is sunfire, not fire: protection from fire
@@ -2242,7 +2364,14 @@ its priest spells of 8th level and up (Reverse Winds, Disruption, Insect Host, R
 alone: no character has slots for them.
 
 **The 6th-level spells** are the mod's, for priests of 11th level and up (with
-the **New spells** switch on):
+the **New spells** switch on), after AD&D's and Wake of the Ravager's. A cleric or druid gets them
+at 11th level, with AD&D's class tables: one 6th-level slot at 11th, two at 12th (only a druid
+reaches it). Each is built on a spell the game has, so the game's own code casts it. Their icons,
+and the walls' pictures, are Wake of the Ravager's, read from your copy; Restore Youth, which the
+sequel hasn't, has the mod's own ([without the sequel](README.md#requirements)). The spells that
+stay on the map: [spells on the ground](#how-the-party-looks).
+
+![The ten 6th-level priest spells' description boxes from the USE screen, cut from the screen so they read at full size: Heal, Harm, Blade Barrier, Whirlwind, Wall of Thorns, Heartseeker, Sunstroke, Fire Seeds, Water of Life and Restore Youth with its fountain icon](docs/new-priest-spells.png)
 
 - **Heal** (touch): every wound healed, disease, blindness and Feeblemind
   cured.
@@ -2756,18 +2885,522 @@ own Polearm +1, which it never placed, can be found now.
 The game's own Grey's Scale arm and leg armour is AC 3 each with the mod (2
 without).
 
+![Gerakis's pack with the bone scale set: the chest, arm and leg pieces, and the Bone Helm under the pointer with its name, beside his half-giant gladiator's painting](docs/bonescale.png)
+
 ## Quality of life
 
-The mod's screens, keys, saves, graphics and engine are described once, in [Features and
-rules](FEATURES.md): what the game's own screens show ([always on](FEATURES.md#always-on)), the keys
-**T**, **S**, **M**, **U** and **I** ([looting](FEATURES.md#looting-a-body-t-and-shiftt) and the next
-entries), Tab and Enter and the other [controls](FEATURES.md#controls), [40 saves, quick saves and 29
-characters](FEATURES.md#saves), [graphics](FEATURES.md#graphics), [game speed](FEATURES.md#game-speed),
-[picture and music](FEATURES.md#picture-and-music) and [the engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x).
-Running the game and the Loader's window (the dice log, the characters' sheets, the dialogue, the
+What the mod adds to the game's screens, keys and look, as you meet them in play. Each change, its
+switch and whether the sequel has it are listed in [Features and rules](FEATURES.md). Running the
+game and the Loader's window (the dice log, the characters' sheets, the dialogue, the
 [journal](README.md#the-journal-tab) and its quests) are in the README: [running
 it](README.md#running-it-windows), [the Loader's window](README.md#the-loaders-window) and
-[reports](README.md#crash-freeze-and-item-reports).
+[reports](README.md#crash-freeze-and-item-reports). The engine, the picture and the music device
+are in the README too: [DOSBox-X or GOG's DOSBox](README.md#dosbox-x-or-gogs-dosbox).
+
+### The combat log on the map
+
+The [dice log](DICE-LOG.md)'s lines are shown in the game itself, in a panel over the map's lower
+right, from the first start. **L** on the map hides it, and **L** again shows it, in a fight or out
+of one, whenever you want to read back. It never waits for a click, and stays shown or hidden as you
+left it.
+
+- **Its look.** The Loader's colours: hits green, misses grey, damage amber, saving throws blue. The
+  party's names are in their colours and the monsters' in red. The font is a small one of the
+  Loader's: 7 lines where the game's own font fits 6.
+- **Its top line.** In a fight, the round and who is still to act (`Round 2: Gerakis, then Cermak,
+  Cilla`). Out of one, how long the game has run (`Day 47, 14:20`, the game's own clock, kept in
+  saves). Between arena fights, the arena's [count of
+  fights](HOW-THE-GAME-WORKS.md#the-arenas-count-of-fights) (`Arena fights: 4`), until the party has
+  escaped Draj.
+- **Out of fights** the lines with a roll go in too: a thief's skills, a scroll learnt, a new
+  level's hit points.
+- **How much it says** is the Options tab's choice (or the panel's level button):
+  - *at the least*: what came of each attack and spell (`Rampager hits Defiler for 4`);
+  - *in short* (the default): each roll, what it needed and the damage (`Rampager hits Defiler for
+    4 (20 vs 16+)`: the d20 and the roll it needed);
+  - *in detail*: every line, as in the log, with each attack's THAC0 and its parts.
+
+  A spell that [rolls to hit](#how-spells-work) and Turn Undead read as hits and misses.
+- **The panel** keeps the last 200 lines. Drag its scrollbar, click above or below the handle for a
+  page, or turn the mouse wheel over it (on Windows). Scrolled back, it stays put, and a **Latest**
+  chip counts the new lines: click it to follow again. Clicks on the panel are its own: the party
+  doesn't walk there.
+- **Its buttons**, on the top line: **L** hides it; the level (**Least**, **Short**, **Detail**; the
+  Options tab follows); **-** and **+** change its size. Collapsed, it is one line, the newest; then
+  seven lines; expanded, 12 lines with the filters **All**, **Party**, **Damage** (hits, damage and
+  deaths) and **Saves** (saving throws and magic resistance). Its size is remembered.
+- **Out of the way.** While a window, a screen, a menu or a talk is up (the save and load windows,
+  the inventory, a member's END menu), the panel is put away, so it never covers them. It is back
+  when the map is. A window the game opens over the map hides it until it closes. Expanded, it covers
+  the game's damage numbers there.
+
+![The combat log in short as an ambush at the slave pens' fountain is played with Tab and Enter, the party in its class outfits: Ester's dance, Lex's hit on the Templar, the Arena Guards' arrows at Seneca, Jenna hidden and striking from behind, Ester's kill and Seneca hidden, each line as it happens](docs/combat-log-live.gif)
+
+![The combat log in detail, expanded, in round 3 of the ambush: an Arena Guard's arrow at Jenna with the d20, the roll needed and the AC it hits, the THAC0's make-up under it (THAC0 18, +2 DEX = 16), Jenna's hit points after it, then her turn: her try at hiding in shadows, d100 = 81 against 52 or less (a Stalker's, not halved indoors), seen](docs/combat-log-detail.png)
+
+![The combat log expanded in round 3 of the ambush, in short: its small font under the All, Party, Damage and Saves filters: Seneca unable to hide with the Templar beside her, an Arena Guard's hit and miss on Jenna, her hit points after them, and her turn, when her try at hiding is seen (81 vs 52 or less)](docs/combat-log-expanded.png)
+
+### Looking at a monster
+
+In a fight, Look at a monster. The game's small box, under its name and level, also shows:
+
+- its hit points and AC (`HP 15/15 AC 2`);
+- its THAC0 and its alignment in two letters (`THAC0 17 AL TN`);
+- its magic resistance (`LEVEL: 3 MR 30`);
+- its most important defence (`NEEDS +1 WEAPON`, `IMM FIRE COLD`, `NO CRUSH`, `HALF FROM WPNS`,
+  `UNDEAD`);
+- then its own status lines.
+
+Closing the box shows the rest in the game's dialogue window: the weapons it needs, the damage it's
+immune to or takes half of, the spells that don't work on it and what its hits do. The AC is the one
+the game last used against it; until something has attacked it, it is worked out as the game would
+(armour, shield, DEX). The dice log gets the same lines (`Look: ...`). What the defences mean:
+[monsters](#monsters).
+
+![The Look box on a Zombie in the slave pens: LEVEL: 2, then HP 10/10 AC 8, THAC0 19 AL TN and IMM POISON added](docs/look-box.png)
+
+### Names over figures
+
+In fights and out, for the party and the monsters, in the game's lettering:
+
+- **A spell's name** floats over its caster for a second and a half as it is cast (a weapon's spell
+  on a hit too).
+- **"Miss"** floats over anyone an attack misses.
+- **A charge used** floats over its owner in light blue for three seconds ("Armor: 7 left",
+  "Reflected Image: 2 left", "Armor ends").
+- **The arrows left** float over a party archer after its shot ("Arrows: 17 left", "Stones" for a
+  sling, "Out of arrows"). They show only for a missile weapon that shoots ammunition (a bow, a
+  crossbow, a sling's stones), not a thrown chatkcha. An archer whose quiver runs dry in the middle
+  of its shots keeps its turn, to walk, fight hand to hand or end it.
+
+Up to four show at once. Long names are shortened ("Lesser Water Elem."). Near the top of the screen
+a name goes under the figure's feet.
+
+![Three misses in the ambush at the slave pens' fountain: "Miss" over Jenna, Ester and Lex as the Arena Guards' arrows and the Templar's blow go wide](docs/floating-names.png)
+
+![An arena fight with Sligs: "Armor: 9 left" in light blue over Gerakis as a Slig's blow uses one of Armor's charges](docs/floating-charges.png)
+
+### Choosing an enemy: Tab and Enter
+
+In a fight, on a party member's turn, **Tab** chooses an enemy, the nearest first, then the next
+(**Shift+Tab** goes back). A red ring on the ground marks it (the Options tab can turn the ring
+off), the view scrolls to it if it is out of sight, and the log names it. **Enter** then attacks it,
+as clicking on it does, walking up first when it is out of reach, even where another figure stands
+in front of it. You can attack without aiming the mouse at all. What to roll to hit it: [the chance
+shown before the swing](#the-chance-shown-before-the-swing).
+
+![An arena fight, a Slig chosen with Tab and the red ring under it](docs/rings.png)
+
+### Showing what can be used: Alt
+
+Hold **Alt** on the map, out of a fight. A gold ring appears on the ground under everything in view
+that a click does something with, and the four nearest the pointer have their names over them. Move
+the pointer and the names move to what is nearest it. Let go of Alt and all of it is gone.
+
+What gets a ring:
+
+- **people to talk to**, their names in pale gold;
+- anyone else on another side than the party's (guards with nothing to say, monsters), named in
+  red: there is nothing to do with them but fight;
+- **doors**, each leaf (the look pointer opens and closes them);
+- **chests, bags and other containers**, and **bodies**;
+- **items lying on the ground**;
+- **things a script answers to**: a haystack that can be searched, a button, a lever, a fountain a
+  pot can be filled at.
+
+Plain scenery gets nothing, nor does the party, and a secret door stays secret. A thing the game has
+no name for is ringed without one.
+
+Walking and clicking work as ever while Alt is held. In a fight Alt does nothing: the ring there is
+the red one under the enemy chosen with Tab, and a fight that starts while Alt is held takes the
+gold rings and the names away. The marks cost some speed while they are up (a walking party is about
+a sixth slower). Alt with another key is still what it was (Alt+Enter is DOSBox's full screen). If
+Alt reads as held for 30 seconds on end, the marks go until it is let go, so a key left "held" by
+switching windows can't leave them up.
+
+![The slave pens' guard room with Alt held: gold rings under the bag, the chest, a door's leaf, the barred wardrobe and everyone in the room, and the names of the four nearest the pointer: Bag and Chest in pale gold, Templar and Guard in red](docs/show-usable.png)
+
+### The map, the view and the pointer
+
+- **Scrolling.** Press the mouse wheel on the map and move the mouse: the map moves with the
+  pointer, as if dragged, in fights too. The game still scrolls when the pointer touches the
+  screen's edge, and brings the view back to whoever's turn it is. Turning the wheel does nothing
+  (in DOSBox-X too, where it would have walked the party, in both games). The view can't be zoomed
+  in DOSBox: the game draws a 320 by 200 screen at one scale, built into its drawing code.
+- **The view in fights** moves only once a walking figure has gone off the screen, to bring it back.
+  *Without the mod:* it moved after a figure as soon as it came near the screen's edge, a step at a
+  time, so the view drifted after every figure that walked. Out of fights the view follows the party
+  as the game has it.
+- **The whole party in view.** A game starts and loads with the whole party on the map, and stays so
+  after a fight. **6** still gathers the party into the leader, until the next fight or load.
+  *Without the mod:* the party shows as one figure, the leader, until you press **5**, and is
+  gathered back after every fight and in saves made that way.
+- **The pointer in scenes.** In the intro and the other scenes (the logos, the king's decree, the
+  arena gate) the game's own pointer follows the mouse, and a click skips a scene as a key does, at
+  once, even in a logo's long hold (as in Wake of the Ravager; a key still waits for the hold's
+  end). The grey screen after the intro, where the game held for 5 seconds while the intro's song
+  faded out, lasts 1 second now: a script's change of song fades over 1 second wherever it comes.
+  *Without the mod:* no pointer, and only a key skips.
+- **Where the pointer starts.** In the middle of the screen. It stays where you leave it from one
+  screen to the next, moves as far each way, and in a window as fast as your desktop's pointer, fine
+  enough to place an item where you mean. *Without the mod:* it started at the screen's right edge,
+  and moved half as far up and down as across.
+
+![The game's pointer in the SSI logo before the intro, and on the king's decree that opens a new game](docs/scene-pointer.png)
+
+### Keys on the screens: T, S, M, U and I
+
+- **T and Shift+T: looting.** With a body's (or a chest's) window open, **T** takes everything in it
+  and **Shift+T** everything but plain weapons (no plus and no power). Each thing goes into the
+  first backpack, in the party's order, with a free cell. What doesn't fit stays, and so do the
+  plain weapons for Shift+T (press T to take them too). The purse jingles, and the dice log says who
+  took what (`Lex takes Slavepen key, Grapes, Guava (4), Obsidian Bloodwrath +1`). *Without the
+  mod:* two clicks a thing, a body at a time.
+- **S: selling plain gear.** On a shop's screen, **S** offers to sell everything plain in the
+  backpack of the party member on show: weapons, armour, shields and clothing with no plus and no
+  magic. What the member wears or holds stays, and so do ammunition, anything of metal, magic, keys,
+  scrolls, food, water, gems, quest items (the cooked vulture, say) and what the shop won't buy. The
+  shop asks with its own sell box, the total on it (`I'll give you 95$`). **TAKE IT** sells the lot,
+  each thing at what the shop would pay for it alone (60%: [shops](#shops)), and the screen shows
+  SOLD! with the money and the backpack as they are now. **LEAVE IT** keeps everything. The shop
+  stays open either way. With nothing to sell, NOTHING TO SELL shows under the figure. The dice log
+  lists the sale (`Gerakis sells 9 things for 95 ceramic pieces: Wooden Club 1, Bone Axe 4, ...`).
+- **M** on the map opens the overhead map, and **M** again closes it. The game's own **O**, which
+  opened it and couldn't close it, does nothing on the map now: **M** is the one map key.
+- **U** and **I** open the USE and inventory screens, and close them when pressed a second time.
+  **U** on the inventory, or **I** on USE, switches to the other, as in the game.
+- **F10** in a fight takes a move back: [moving in a fight](#moving-in-a-fight).
+
+### Shops
+
+The party leader's CHA lowers what shops ask, 5% at CHA 18 to 40% at 25 ([ability
+scores](#ability-scores)), and shops pay **60%** of an item's price. A magical item sold goes into
+the merchant's pack, to be bought back. *Without the mod:* shops asked and paid the full price, and
+destroyed whatever the party sold.
+
+### What the screens show
+
+**The inventory screen's right-hand panel**, in the game's own lettering:
+
+- above STR, the **THAC0** and the five **saving throws** (`PPD`, `RSW`, `PP`, `BW`, `SP`);
+- each weapon's THAC0 at the end of its damage line (`T14`);
+- for a character with thief levels, six **thief skills** (`PICK`, `LOCK`, `TRAP`, `SLNT`, `HIDE`,
+  `CLMB`), and for a ranger its `SLNT` and `HIDE`;
+- DEX's **reaction adjustment** (`REAC +4`) and **defensive adjustment** (`DEF -5`);
+- the **AGE** ([ages](#ages)).
+
+**View Character** gets the saves under the item icons, and **MOVE** and **THAC0** beside HP and PSI.
+For a character of several classes, its experience line names the class that goes up next (`EXP:
+87230 (90000 Pr)`).
+
+![The inventory screen's panel in the game: THAC0 and the saves at the top, then Cilla's age; her thief skills (move silently and hide in shadows among them) beside the abilities, her DEX reaction and defensive adjustments, a sling and a long sword](docs/inventory.png)
+
+![A ranger's panel (Gerakis made a ranger for the picture): move silently and hide in shadows, for hiding to backstab, where a thief's go](docs/inventory-ranger.png)
+
+![The View Character screen: the saves labelled under the item icons, and MOVE and THAC0 beside HP and PSI](docs/view-character.png)
+
+![View Character's experience line for a fighter/thief, (110000 T), and a fighter/preserver/thief, (90000 Pr)](docs/xp-next.png)
+
+They are the numbers as they stand, worked out as the game's own attack and saving throw routines
+do. They are brought up to date each time the screen is drawn (a spell that starts or ends shows the
+next time the screen opens).
+
+- **THAC0**: the classes' best (a kit's warrior THAC0 with its chosen weapon), less STR's to-hit
+  adjustment (DEX's for a missile weapon), the weapon's plus or its material's penalty, its weapon
+  spec's to-hit, a kit's, the two-weapon penalty for the hand, Bless and Prayer, Curse, Slow and
+  Graft Weapon. That is the number at the end of each weapon's damage line. The THAC0 at the top is
+  the character's base THAC0 (the classes' best, before any weapon), as on the character sheet. What
+  depends on the target (from behind, a Blurred target) is left out; the dice log shows it on each
+  attack.
+- **Saves**: the d20 each needs, less what the game adds to every save (rings and the cloak of
+  protection, Bless, Prayer, Barkskin, Spirit Armor but on PPD, the Save penalty, and on PPD CON's
+  adjustment). What depends on the spell or its caster (WIS against mind spells, Protection from
+  Fire...) is left out. They show between 2 and 20.
+- **Thief skills**: as they stand, with no equipment penalty ([how the game works them
+  out](HOW-THE-GAME-WORKS.md#how-the-game-works-out-thief-skills)), at most 95; 0 for a skill an
+  effect rules out or when the thief isn't Okay; 100 for one an effect makes certain. A worn belt's
+  5 and, with hiding, a cloak's and boots' 10 are included. The situation's bonus (a hard lock) is
+  left out. Hear noise and read languages are left out for want of room.
+- **REAC**: −6 at DEX 1 to +5 at 24-25, the number initiative uses and the [two-weapon
+  rule](#two-weapons) adds. **DEF**: +5 at DEX 1 to −6 at 24-25, counted in AC already, and the
+  other way round on saves against what can be dodged.
+- **The next level's class**: each class is its first letter (C, D, F, G, R, T), the preserver's Pr
+  and the psionicist's Ps. Two that go up at the same XP are both named (`(20000 Pr/T)`), and a class
+  at its highest level never is. A character of one class, or a human, shows the line as the game
+  has it.
+
+The Loader's Characters tab shows the same THAC0 and saves. Without the Loader the game's own
+numbers come back.
+
+**The USE screen** shows, at the top of the panel under the spells, how many spells of the level on
+show the selected character can still cast, and the most after resting, for the list on show:
+`SPELLS LEFT`, then `WIZ` on the MAGE list or `PRI` on the CLERIC list, as `left/most` (`PRI 3/5`).
+The numbers are the Characters tab's, WIS bonus included. They go down as spells are cast, and back
+up after resting. A preserver in armour reads `NO SPELLS IN ARMOUR` instead ([spell
+slots](#spell-slots)).
+
+![The USE screen with K'ratchek's spell slots: a 2nd-level druid, five first-level slots](docs/use-slots.png)
+
+**Item boxes** (right-click an item on the inventory screen):
+
+- an item that casts a spell with charges (the wands, the Storm Ring, the necklaces) shows how many
+  it has left, counting down as it's used;
+- a cloak's, boots' or belt's box shows what it adds to thief skills;
+- a plain weapon of a weaker material shows its to-hit penalty ("Hit -3" wood, "Hit -1" bone, "Hit
+  -2" stone and obsidian; not for clubs, staves or the chatkcha, nor metal or a weapon with a plus:
+  [weaker materials](#what-each-class-may-use)), and the Spellarcher's Fine Bow "Hit +1";
+- a weapon shows its dice against a large target too ([size](#size)).
+
+![The Wand of Missiles' item box in the game: 65000 coins, "Wand of Missiles", "Charges: 50"](docs/wand-charges.png)
+
+![A Stone Dagger's item box in the game: "Stone Dagger", "1D4-1/1D3-1" (a dagger does less to a large target: creature size), "Hit -2"](docs/hit-line-box.png)
+
+**A scroll.** Clicking a scroll's spell icon in its item box gives the result on the line under the
+paper doll: YOU LEARN THE SPELL, YOU ALREADY KNOW THIS SPELL, YOU FAIL TO LEARN THE SPELL, TOO MANY
+SPELLS OF THAT LEVEL, or a Shinobi's YOU CAN NOT READ THE SCROLL and THAT IS NOT A SHINOBI SPELL.
+*Without the mod:* the game wrote these there too, but they never reached the screen. *In Wake of
+the Ravager:* the same messages come up in the game's own message box over the inventory, for a few
+seconds.
+
+**The Effects screen** (Current Spell Effects) shows more in its lower panel and under the pointer:
+
+- **Kits and weapon specs**: each kit (`KIT: RAVAGER`; the game's own party's features with no
+  prefix, `SHADOW-WALKER`), a thief's chance to read languages (`READ LANG. 35%`: a Shinobi reads a
+  scroll with it), then the weapon specs, a page at a time ([changing class](KITS.md#changing-class)
+  has pictures).
+- **Charges left**, with the pointer on a spell that lasts a number of uses: IMPROVED AC (4 CHARGES)
+  for Armor, MIRROR IMAGES (3 CHARGES), REFLECTED IMAGE (2 CHARGES).
+- **Enlarge's damage**: ENLARGED (+90% DICE) from a 9th-level caster ([how spells
+  work](#how-spells-work)). The inventory's damage doesn't count it; each hit's dice log line does.
+  A second Enlarge on someone enlarged adds nothing.
+- **The armour spells' AC**: BARKSKIN (AC 3) from a 12th-level druid (Barkskin 6 less a quarter of
+  the level, Flesh Armor 10 less the psionicist level, Magical Vestments 5, 1 better for each 3
+  levels above 5). Armour already better is kept.
+- **A click on a spell's icon leaves the spell on**; a psionic power still ends, as that is how a
+  power is stopped. *Without the mod:* a click on an effect's icon ended it, so a stray click lost a
+  spell.
+
+*In Wake of the Ravager:* the effect's own name carries the charges (ARMOR (14 CHARGES)). An item's
+power, which the game gives a stray count, shows none there either. Reflected Image's Mirror Images
+take its name there too (REFLECTED IMAGE (1 CHARGE)), and the Enlarge and armour spells' lines below
+are the same.
+
+![The Effects screen for Cilla: the pointer on Armor's icon, and IMPROVED AC (10 CHARGES) at the foot; her own feature, SHADOW-WALKER, below](docs/effects-charges.png)
+
+### Saving and loading
+
+- **40 saves.** The save and load window holds 40, on four pages of ten, and a fifth page,
+  **QUICK**, that fills itself. The **PAGE 1** to **PAGE 4** and **QUICK** buttons under EXIT, or
+  **PgDn** and **PgUp**, show a page. The window opens on the page last shown (never on QUICK by
+  itself). In the load window an empty page shows with **LOAD** greyed. Page 1 is the game's own
+  `SAVE01.SAV` to `SAVE10.SAV` (in the game folder or GOG's `cloud_saves`). Pages 2 to 4 are
+  `SAVB..`, `SAVC..` and `SAVD..`, and the QUICK page `SAVQ..`, beside them; the game started
+  without the Loader doesn't see those. *Without the mod:* 10 saves.
+- **Quick save: F5.** On the map, **F5** saves the game at once: no window, no name to type. The
+  game stands still for a third of a second, **Quick save** floats over the leader, and the dice log
+  says which (`Quick save: "Quick - Day 3, 14:20" (the QUICK page, slot 2)`).
+- **Quick load: F9** opens the game's own LOAD window on those saves, the newest chosen: **Enter**
+  (or LOAD) loads it.
+- **Autosave.** The game saves by itself a few seconds after the party comes into another area
+  (`Auto - Day 1, 16:31 - The arena`) and after a fight ends (`Auto - Day 1, 00:56 - after a
+  fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
+  quick save or quick load waits until the game is back on the map and ready. When the Loader sees
+  a save loaded, it drops any autosave that was waiting.
+- **The QUICK page.** Its first five rows are the quick saves and the last five the autosaves. Each
+  kind fills its empty rows and then writes over its oldest, so the last five of each are kept. They
+  are saves like any other, and load in the game started without the Loader's window too.
+- **When nothing is saved.** Never in a fight (the game itself saves none there: F5 says so in the
+  dice log), nor while a window, a talk, a screen or a menu is up; there F5 and F9 stay the game's
+  keys. With less than 4 MB free on the disk no quick save or autosave is made, and the dice log
+  says so. The game's own F1 (its SAVE window) and F2 (LOAD) work as always.
+- **A save you want to keep** belongs on pages 1 to 4, where nothing is written over: load the
+  quick save and save it there. For the same reason the QUICK page's saves are not copied to the
+  Loader's [named saves](README.md#named-saves).
+- **The switches.** Quick save and autosave each have a box in the Options tab's **Saves** section,
+  and take effect at once. With no Loader window (the dice log run on its own, or the game started
+  without the window), a change to `autosave` or `quick_save` in `settings.json` is taken within a
+  second, with no restart (the dice log on its own prints a line saying so). With quick save off,
+  F5 and F9 are the game's own: F5 draws the view again, and F9 breaks the camp of the game's rest
+  (where the Loader leaves both to the game anyway).
+- **29 characters.** The roster keeps up to 29 characters made with CREATE CHARACTERS (and those
+  dropped back to it), and the ADD window scrolls through them all. They are in the game's own
+  `CHARSAVE.GFF`, numbers 1 to 29. The game started without the Loader reads only 1 to 19; the
+  others come back with the Loader. The game saves a new character under the highest free number, so
+  the first ten after the 19th go to 20 to 29. The patched game also fixes DELETE in a scrolled
+  roster, and new characters' thief skills ([bugs fixed](GAME-BUGS.md#making-and-keeping-characters)).
+  *Without the mod:* 19, and a 20th is refused. *In Wake of the Ravager:* the sequel's roster holds
+  40.
+
+![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 and QUICK buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
+
+### Day and night
+
+With **Day and night** on (the Options tab's **In the game** section, on by default; it takes
+effect at once):
+
+- **Outdoors**, streets and open ground follow the game clock. Dawn and dusk bring warmer colours,
+  and the night sky turns the ground blue.
+- **Under a roof or in a cave**, the light switches at once to a steady, dim warmth at 18:00, and
+  back to daytime colours at 06:00.
+- **The leader's square sets the tint** for the whole map view. From inside a room (Uhubito's office
+  in Wake of the Ravager's Tyr, say) the street seen through the doorway has the room's tint. Step
+  outside and the whole view takes the street's tint.
+- **Fires** and other animated colours keep their glow.
+- **Carried lights.** Each party member can carry a light: a torch in hand lights 20 pixels around
+  its carrier, a hooded lantern in its own square below the waist 29, and the Eternal Light Coin at
+  the neck 40, in blue-white. The widest a character wears lights the map, and it moves with them.
+  A held torch burns for an hour of game time, and a completed rest refills it; the lantern and the
+  coin never run out. Where to find them, their fuel and the lantern square: [carried
+  lights](ITEMS.md#carried-lights) (spoilers).
+- **Lights in the world.** Burning wall torches, candles, braziers, glowing coals and fire
+  elementals light their surroundings. An empty bracket or a cold fire ring stays dark. Some guards,
+  miners and other local people carry torches or lanterns indoors and at night. A hostile bearer the
+  party defeats can leave a usable light in the loot. A guard's torch follows the guard, and has an
+  hour of fuel when recovered.
+- **The hour changes some rules**: undead are stronger at night, a missile is worse in the dark for
+  a shooter who doesn't see in it, a fire priest casts a level higher by day under the open sky, and
+  a thief's hiding is halved only by day ([how spells work](#how-spells-work), [hiding in
+  shadows](#hiding-in-shadows)).
+
+With **Day and night** off, every hour is day. Both games.
+
+### Game speed
+
+The Options tab's **Game speed** gives DOSBox more of the computer's time than GOG's settings, and
+runs it DOSBox's faster way, which costs the computer less. From the next start:
+
+| Choice | Cycles a millisecond | |
+|---|---|---|
+| GOG's own | 7,000 | walking can be choppy with shadows and dust |
+| Faster | 20,000 | for an older PC: fewer pictures a second with the whole party in view |
+| Fastest (the default) | 35,000 | the whole party walks at full speed, nearly every picture shown |
+
+In the game everything on the map moves a step at each tick of its clock, 96 a second. A tick that
+passes while a picture is being drawn is a step lost: the more there is to draw (the whole party,
+shadows and dust), the slower everyone walks ([how fast the party
+walks](HOW-THE-GAME-WORKS.md#how-fast-the-party-walks)). **Steady pace** (on by default) counts the
+steps lost on the map. While more are lost than the unmodded game's pictures lose, it leaves the
+next picture undrawn rather than the party slowed: a quick computer sees every picture, a busy
+screen fewer pictures. Fights draw every frame. At the default 35,000 cycles nearly every picture is
+drawn either way. What each speed asks of the computer: [suggested system
+requirements](README.md#suggested-system-requirements).
+
+![The whole party, in its class outfits, walking east and back in the slave pens, the same clicks on both sides, at 20,000 cycles: steady pace off on the left, on on the right](docs/steady-pace.gif)
+
+*The same save and the same clicks at 20,000 cycles, recorded at 70 frames a second and played here
+at half speed, every frame kept: on the right, with steady pace, the party walks about a tenth
+quicker.*
+
+### How the party looks
+
+The mod draws more on the game's map, always on.
+
+**Elves and half-elves.** Elves have pointed ears, walking and fighting, beside any helm.
+Half-elves have their own look (the game draws them with the human pictures), made from the game's
+pictures in the colours the party's figures use. The man is built like the elf man, a little
+broader, fair-haired, in a leather jerkin and green trousers. The woman is a little slimmer than the
+human woman, with golden hair in a bun, a purple cloak and red boots. Anything worn is drawn over
+these in its own colours. Cilla, in the game's own party, is an elf the game gives the half-elf
+woman's figure: with the mod she has the elf woman's, in a new game and in one already begun (from
+the next area or load). These are the figures the class outfits are drawn on: in the party they show
+bare only in a class combination outside the outfits' roster, such as Cilla's, an elf with Druid
+among her classes. The picture shows them bare, as drawn for the mod.
+
+![Humans (top), elves (middle) and half-elves (bottom), men on the left and women on the right, walking: the elves with pointed ears; the half-elf man fair-haired in a leather jerkin and green trousers, the half-elf woman with her golden hair in a bun, pointed ears, a purple cloak and red boots](docs/half-elves.png)
+
+**Class outfits.** Each party member is dressed for their class before any gear goes on. Humans
+wear the outfit of their class (the mage in a plum mantle, the thief hooded, the psionicist in
+teal). Dwarves, elves, half-elves, half-giants, halflings and the mul wear an outfit for their
+whole class combination. Each half-elf has 48 outfits, among them the Cleric/Preserver's cream and
+plum robe. The thri-kreen, and combinations outside the outfit roster (such as an elf with Druid
+among her classes), keep the game's own figure. The creation screen's small figure wears the outfit
+of the class (or classes) picked, and changes as the class, race or sex does. The outfits were drawn
+for the mod on the game's own figures and poses: every outfit and painting, race by race, is on
+[Outfits and portraits](OUTFITS.md).
+
+![The human man and woman on sand-coloured ground in each of their eight outfits: Cleric, Druid, Fighter, Gladiator, Preserver, Psionicist, Ranger and Thief](docs/outfits/map-human.png)
+
+**Portraits.** In the inventory, a selected character shows a full-length portrait dressed for
+their classes (both games: the sequel draws the same pictures in its own colours). Both human
+figures have eight outfits for the active class. The dwarf, elf, half-elf, half-giant, halfling and
+mul figures have a painting for every class and multiclass their race can take; the thri-kreen has
+one painting for all its builds. The creation screen's full-length picture (top left) is the same
+painting, for the classes being picked. It changes as a class, the race or the sex does. With no
+class picked it is Shattered Lands' own picture of the figure (the sequel shows Shattered Lands'
+too), except the thri-kreen's, which keeps its one painting throughout. [Every
+painting](OUTFITS.md).
+
+**Gear on the figures.** The game draws each race and sex the same, whatever they carry. The Loader
+keeps the outfit (or, outside the outfits, the artist's picture) and adds the gear, frame by frame,
+walking and fighting, changing as soon as the gear does:
+
+| Worn | Shown |
+|---|---|
+| **Weapons and shields** | each weapon type its shape (dagger, sword, club, mace, axe, polearm, gythka, staff, a round shield; Wake of the Ravager's kinds as the nearest: a two-handed sword a sword, a lotulis a gythka, a double spear a staff, a trikal a polearm, a javelin or darts a chatkcha) in its material's colours (wood, ivory bone, stone, obsidian, metal); worn at the belt or carried upright while walking, in the hands and swung in a fight, the shield on the arm |
+| **Bows and slings** | the bow and quiver on the back (the game draws the bow when shooting), a sling or chatkcha at the hip |
+| **Armour** | on a class outfit, the outfit's own chest, arm and leg regions painted in the armour's material (plate fitted to the body); outside the outfits, the character's own clothing recoloured toward its material, shade for shade: the chest piece above the waist, arm pieces at the wrists, leg pieces below the waist; on figures drawn mostly bare (the mul, the dwarf man) only straps and loincloth, so little shows |
+| **Helms** | a circlet at the brow: a feather on leather, a dark stone on iron, low spikes on bone |
+| **Cloaks** | on a class outfit, the outfit's own mantle or hood, or a cape fitted to it, in the cloak's colours; outside the outfits, the human woman's cloak, fitted to the wearer, under the hair; from the front it hangs behind |
+| **Boots and belts** | the feet and the waist recoloured (Boots of Elvenkind in soft green) |
+| **Magic** | the spells' weapons whole in the game's animated colours (Flame Blade, Shillelagh, Spiritual Hammer); any other magic weapon or shield glints along its edge, and magic armour, cloaks, helms, boots and belts have a scatter of sparks, in its icon's colour |
+| **Age** | the hair greys with [age](#ages) |
+
+A thri-kreen shows only weapons and shields. Two party members of the same race and sex each show
+their own. New outfits go into room the game's picture store already has, so gear can be changed as
+often as you like in one area. *Without that:* 30 to 60 changes filled the store, and figures
+vanished until the next area ([the game's own limit of 300 picture
+slots](GAME-BUGS.md#pictures-and-memory) is a bug mended apart). The outfits and the gear keep their
+colours in every area: each area's own palette would turn the outfits' browns grey and their plums
+magenta.
+
+![The ready-made party on the slave pens' tiled floor, each dressed for their class with the gear they carry: Gerakis, the half-giant, from behind in his outfit's dark leather, his long sword upright; Cermak in the preserver's plum mantle; Cilla, an elf with Druid among her classes, and K'ratchek the thri-kreen in the game's own figures](docs/gear.png)
+
+![Gerakis in the slave pens in magic gear, +2 leather pieces and the Searing Blade at his hip: sparks shimmer over the leather, and the blade's edge glints](docs/magic-glint.gif)
+
+**Shadows.** Every living figure on the map (the party, the people, the monsters; not the dead, nor
+items) casts a soft see-through shadow on the floor, its outline laid long toward the lower right,
+as the walls' own shadows fall. They are drawn on the floor first, so a shadow never covers a figure
+or a wall.
+
+![The arena without shadows (left) and with them (right), the party in its outfits among the Sligs: each figure's outline darkened on the sand behind it, the sand's colours kept](docs/shadows.png)
+
+**Dust.** Anyone walking on sand or dirt raises little puffs of dust behind their feet. They spread,
+rise a little and fade in about a second, behind the walls and figures.
+
+![The party walking across the slave pens' floor, four moments: puffs of dust behind them, spreading and fading](docs/dust.png)
+
+**See-through figures.** A thief or ranger [hidden in shadows](#hiding-in-shadows) and unheard in a
+fight, and anyone invisible (the Invisibility spells; among the game's foes only the psurlons), is
+drawn half see-through: the floor, a wall or a shadow shows through. The hidden thief turns solid
+with the attack that gives it away, or as the turn or the fight ends. An invisible enemy is drawn
+solid while one of the party detects invisibility (the spell, or Shadowseeker readied: [new
+items](#new-items)). *Without the mod:* the game draws the invisible like anyone else; being unseen only makes
+them harder to hit (4 worse) and better at saving against a spell aimed at them, for whoever can't
+detect invisibility.
+
+![Cenna, a fighter-thief, in a fight in a temple: she hides in shadows and goes see-through, the floor showing through her; the label over a worshipper reads Backstab 2+ (95%), she backstabs him for 23 and turns solid again](docs/backstab-see-through.gif)
+
+*A backstab from hiding, the clip from the trailer: Cenna goes see-through as she hides, and solid
+with the stab that gives her away.*
+
+**Magic items' icons.** The game makes most of its magic items' icons shine in the inventory, a shop
+and on the ground, but left some still; the Loader gives those the shine of the others. The mod's
+own magic items shine too, and the named weapons and shields and each tier of Bracers of Defense
+have icons of their own. Which item shines in which colour: [icons and
+names](ITEMS.md#icons-and-names).
+
+**Spells on the ground.** With the new spells, the 6th-level priest spells that stay on the map have
+pictures of their own: Blade Barrier's ring of circling blades and Wall of Thorns' tangle (from Wake
+of the Ravager, read from your copy; without it, the game's fire wall recoloured, grey or dark
+brown), Fire Seeds' burst (a fireball, a picture Shattered Lands has too), and Whirlwind's funnel of
+dust, which turns as you watch.
+
+![Whirlwind in the arena: a tall grey funnel of dust turning beside the party, its dust trailing over the sand](docs/whirlwind.gif)
+
+### No manual check
+
+The game's copy protection is gone. Started from the Loader, the game never asks for a word from the
+manual (three wrong answers killed the party), and goes on as if it had been answered.
 
 ## Worth knowing
 
@@ -2779,7 +3412,7 @@ it](README.md#running-it-windows), [the Loader's window](README.md#the-loaders-w
 - **Act before you are hit if you mean to cast** ([why](#initiative)).
 - **Watch the quiver.** After a party archer's shot the arrows left float over it ("Arrows: 17
   left", "Out of arrows"); one that runs dry in the middle of its shots keeps its turn, to walk,
-  fight hand to hand or end it ([names over figures](FEATURES.md#names-over-figures)).
+  fight hand to hand or end it ([names over figures](#names-over-figures)).
 - **Someone Out Cold takes the most a spell's dice can do,** with no save.
 - **Two weapons cost to-hit** unless your DEX is high or you are a ranger,
   Twin-blade or Battle Dancer in light armour, and the off hand attacks only
