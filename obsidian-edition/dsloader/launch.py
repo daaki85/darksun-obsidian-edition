@@ -246,8 +246,10 @@ def candidate_dirs() -> Iterator[str]:
 
 
 # Settings saved before version 2 had the combat log off by default (and saved it so): version 2
-# turns it on once, after which the player's own choice stands.
-SETTINGS_VERSION = 2
+# turns it on once, after which the player's own choice stands. Before version 3 the combat log's
+# panel waited for L (#620 shows it at first): version 3 forgets a panel hidden then, once, so the
+# panel is shown again after the upgrade (Daaki, 2026-12-07: Ravager started with it hidden).
+SETTINGS_VERSION = 3
 
 
 def settings_version(settings: dict) -> int:
@@ -265,6 +267,8 @@ def upgrade_settings(settings: dict) -> bool:
     """Bring settings saved by an older Loader up to SETTINGS_VERSION; True if anything changed."""
     if not settings or settings_version(settings) >= SETTINGS_VERSION:
         return False
+    if settings_version(settings) < 3:
+        settings.pop("combat_log_open", None)  # (hidden while hidden was the default: shown now)
     settings["settings_version"] = SETTINGS_VERSION  # (version 1's combat log turned on: always on now)
     return True
 

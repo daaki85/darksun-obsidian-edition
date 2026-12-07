@@ -444,6 +444,17 @@ class LaunchTests(unittest.TestCase):
         self.assertNotIn("combat_log", launch.effective_switches({"combat_log": False}))
         self.assertIn("combat_log_level", launch.SWITCH_DEFAULTS)  # (its level kept)
 
+    def test_combat_log_panel_shown_after_the_upgrade(self):
+        """A panel hidden while hidden was the default (settings before version 3) is shown once
+        after the upgrade; hidden again with L, it stays hidden."""
+        old = {"settings_version": 2, "combat_log_open": False, "combat_log_size": "docked"}
+        self.assertTrue(launch.upgrade_settings(old))
+        self.assertNotIn("combat_log_open", old)
+        self.assertEqual(old["combat_log_size"], "docked")
+        now = {"settings_version": launch.SETTINGS_VERSION, "combat_log_open": False}
+        self.assertFalse(launch.upgrade_settings(now))
+        self.assertIs(now["combat_log_open"], False)
+
     def test_older_settings_upgraded_once(self):
         """Settings saved before version 2 are brought up to it once (the combat log then turned on:
         it has no switch now, and the key is dropped as the file is read)."""

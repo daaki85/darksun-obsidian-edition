@@ -135,24 +135,28 @@ def recoloured(picture: bytes, colours: Colours) -> bytes:
     return encode_frames([[[colours(p) for p in row] for row in rows] for rows in frames])
 
 
-# The pose a party figure waits in during a fight (the user's choice, 2026-12-06: a calm stand). When a member's
-# turn ends, the sequel's engine puts its figure back on its script's first step (slot 0: fighting frame 1, facing
-# down and left) and holds it there. The sequel's own fighting pictures stand in that frame, but Shattered Lands'
-# frame 1 is the arms-out ready crouch, which read as a figure frozen in its swing. So in the sequel's copy that
-# frame is Shattered Lands' upright stand facing the same way (fighting frame 3, the first step of its walk); the
-# scripts show frame 1 only while waiting, and in one turn on the spot (slot 28). The walking picture and
-# Shattered Lands itself are left as they are (its figures wait facing away: slot 8, the crouch seen from behind).
-READY_CROUCH, CALM_STAND = 1, 3
+# The pose a party figure waits in during a fight (the user's choice, 2026-12-06: a calm stand). Shattered Lands'
+# fighting picture has three READY poses, frames 0-2 (0 the weapon raised, facing right; 1 the arms-out crouch,
+# facing down; 2 the crouch seen from behind), and its scripts show them only while waiting: each is the held last
+# step of a script slot (0: 1, 8: 2, 16: 0, the slots ending a swing or a shot on 0 or 2, 20: 0 1 2 0, a turn on
+# the spot). The sequel's engine leaves its party figures on those held steps between turns (slot 0 after a
+# turn, slot 8 or a swing's end in 2026-12-06's watched fights, frame 0 in the user's 2026-12-07 picture), where
+# its own pictures stand calmly, so Shattered Lands' ready poses read as figures frozen in their swing. So in the
+# sequel's copy each ready frame is Shattered Lands' upright stand (a walking step) facing about the same way:
+# 0 and 1 the stand facing down and right (frame 3), 2 the stand seen from behind (frame 4). The walking picture
+# and Shattered Lands itself are left as they are.
+CALM_STANDS = {0: 3, 1: 3, 2: 4}  # (ready frame: the stand drawn in its place)
 
 
 def calm_waiting(fight: bytes) -> bytes:
-    """FIGHT (a party figure's fighting picture) with its READY_CROUCH frame drawn as its CALM_STAND."""
+    """FIGHT (a party figure's fighting picture) with each ready frame of CALM_STANDS drawn as its stand."""
     from .sprites import encode_frames
     n, = struct.unpack_from("<H", fight, 4)
-    if n <= max(READY_CROUCH, CALM_STAND):
+    if n <= max(CALM_STANDS.values()):
         return fight
     frames = [art.decode_frame(fight, f)[2] for f in range(n)]
-    frames[READY_CROUCH] = [list(row) for row in frames[CALM_STAND]]
+    for ready, stand in CALM_STANDS.items():
+        frames[ready] = [list(row) for row in frames[stand]]
     return encode_frames(frames)
 
 
