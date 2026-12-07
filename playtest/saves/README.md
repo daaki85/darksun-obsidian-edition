@@ -158,3 +158,9 @@ Only the user's `SAVE01.SAV` came with each of these: its `CHARSAVE.GFF` and `DA
   shut on the walk map, Legcrusher at 1704,328 with his fetching order. With the Loader's
   `dsloader/kurzakdoor.py` the square opens within 10 game seconds and Legcrusher comes. Its
   `CHARSAVE.GFF` and `DARKSAVE.GFF` are `selling-junk-user`'s.
+- `crash-on-door-user`: the user's save "crash on door" (2026-12-06, the 2.21.0 test build, Dark Sun
+  Recompiled; its `DARKSAVE.GFF` the install's own): the slave pens (29h), party at (1400, 1512) in the
+  room with the plant and bench. Gerakis's backpack list was left empty, most likely by the S sale (thing 517, first
+  item 9999): with a Loader before 2026-12-07, `walkto.py 1112 1512` stops the game for good there
+  (`qsave.py state`'s main_ticks still); with the fix the list is given back as it loads and the party
+  walks on (logs/2026-12-07-freeze-empty-item-list.md).

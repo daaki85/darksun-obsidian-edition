@@ -491,6 +491,11 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   nothing opens; the status line names the guide either way.
 - The kit drives the recompiled program as well (`PT_TARGET=recomp`, `start_recomp.sh`): [the
   recompiled program](RESEARCH-CODE.md#the-recompiled-program-as-the-target).
+- **A pause the game shows after the Loader moves items** (T, S's TAKE IT; logs/2026-12-07-loot-sell-pause.md):
+  `selltime.py` times the Loader's answers on a shop's screen, `holdprof.py PID SECONDS` (in place of start.sh's dice
+  log) times each hold of the item gate with its reads by where they came from, `stallwatch.py` watches the recompiled
+  program's status record for a stall, `simloot.py THING` loots a body without clicking. In a player's video, the
+  sound's level (ffmpeg, 50 ms steps) shows a hold the picture can't: it cuts to nothing.
 
 ## A game in DOSBox-X
 
@@ -768,7 +773,18 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   on the edge of the screen (often a wall) do nothing.
 - **Map pictures**: `python3 mapshot.py OUT.png [W H]` steps the view across the region and
   pastes the captures at their cameras: one map unit a pixel, so a point's pixel is its map
-  position. Keep a region picture worth having in `playtest/maps/` (none is there yet).
+  position. Keep a region picture worth having in `playtest/maps/` (pictures of the game are fine
+  here, like screenshots; the game's own files never are).
+- **Region maps with no game running**: `python3 regionmap.py [--rav] [--grid] [--walls] REGION OUT.png`
+  draws a whole region from the game's files in seconds (`all OUTDIR` for every region: 32 in
+  Shattered Lands, 20 in the sequel): the ground, the walls and every object the region file places,
+  one map unit a pixel like mapshot.py's, `--grid` the squares every 8 with their numbers, `--walls`
+  the region grid's walls, things and doorways tinted. It shows the region as its file places it,
+  before the scripts: a story step's foes, a door a script opens or what was taken can differ, so check
+  a live grid (`doors.py`, `route.py`) before trusting a way. Use it to plan hops and jumps
+  (`ravjump.py`), to find water and chests, and to see an area before walking there. Ported from John
+  Glassmyer's dsun_music (MIT), whose pictures it matched pixel for pixel on all 52 regions
+  (2026-12-07); keep the ones worth having in `playtest/maps/`.
 - **Opening a door (the user): the look pointer.** Cycle the pointer with right-clicks to the look
   cursor and click the door; then, with the walk arrow, click on the far side of the open door to
   move past it. The walk arrow on a door, or on the floor beyond a closed one, does nothing.
@@ -871,7 +887,10 @@ of its own beside the shared one**: its own display and work folder, never `:55`
 - **The creation screen** (logs/2026-11-08-creation-least.md): the main menu's CREATE CHARACTERS
   (165,92) opens VIEW CHARACTER (its bottom icons: view character, inventory, cast, effects at x 52,
   76, 100, 122, y 171; RETURN TO GAME 266,172 goes back to the menu); right-click an empty slot
-  (64,52) for NEW / ADD / CANCEL, and NEW (110,57) opens the creation screen with a human fighter.
+  (64,52) for NEW / ADD / CANCEL, and NEW (110,57) opens the creation screen with a human man and **nothing chosen** (no class, discipline,
+  sphere or kit marked, since 2026-12-06, logs/2026-12-06-creation-nothing-selected.md, both games): click a class
+  (fighter 250,29), VIEW PSIONICS and a discipline, and for a priest a sphere, or DONE does nothing. NO KIT is
+  unmarked until clicked; `kitbegin.sh` and `kitsweep.py`/`ravkitsweep.py` make those picks.
   A score's **small square** (x 6; STR y 140, DEX 146, CON 154, INT 161, WIS 167, CHA 174) takes
   the clicks, not the number: right-click lowers by 1, left-click raises, kept between the least
   and the most, going round past either (with the as-rolled rule a round trip upward is cut to
@@ -900,30 +919,23 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   inventory's key when it draws it (a race or portrait click, the screen opening), and FIG_DRAWS draws it
   again after a class click; with no class picked it is the game's own. The sequel's the same (DSCLOG2's
   CR_FIGURE, CR_DRAW from KP_CLASS and CR_HP), its no-class picture Shattered Lands' own (inventoryart.rav_chunks'
-  class-less keys, 2026-11-29). Crop a shot at `110x120+0+0`. **In the sequel a portrait click gives the new race
-  a class again** (fighter): to see a race with no class, click the portrait, then the class off (250,29).
+  class-less keys, 2026-11-29). Crop a shot at `110x120+0+0`. A portrait click leaves the class empty in both games
+  (it gave the sequel's new race fighter before 2026-12-06).
   The thri-kreen's no-class key is its one painting, not the stock standing figure, in both games
   (logs/2026-11-29-thri-kreen-portrait.md): from NEW's human man, 13 portrait clicks reach the female
-  thri-kreen (the last figure; SL's NEW shows her as a fighter too), then 252,29 takes Fighter off. At a native 320 × 200 window the sequel places the 79 × 95 painting at (11, 13). The panel stays in place when the class changes, so the same crop can be compared across captures. For a transparency check along the outer edge, capture the human first and compare the newly exposed parchment at the same screen coordinates. [Folded-arm pixel check](logs/2026-11-29-thri-kreen-arms.md)
+  thri-kreen (the last figure), with no class picked. At a native 320 × 200 window the sequel places the 79 × 95 painting at (11, 13). The panel stays in place when the class changes, so the same crop can be compared across captures. For a transparency check along the outer edge, capture the human first and compare the newly exposed parchment at the same screen coordinates. [Folded-arm pixel check](logs/2026-11-29-thri-kreen-arms.md)
 - **The figure at the top** wears the class's outfit (logs/2026-11-27-creation-figure-outfits.md):
   in the sequel from the screen's first draw too (CR_HP draws it again once a new character's class is set,
   2026-11-29). **After DONE the sequel leaves its creation pointers (DS:1429h, 142Dh) on the member made** (its
   own sheet and creature) until the next NEW or EDIT: SMALL_KEY tells the two apart by the sheet
-  (logs/2026-11-29-ravager-noclass-portrait.md).
-- **The sequel's rest at the Roost** (2026-11-29, [the rest cures by sphere](logs/2026-11-29-ravager-parity-followups.md)):
-  `pointer.py` and `click.py` are Shattered Lands' (its pointer words): in the sequel they only right-click and
-  move the party about; use `ravclick.py` (two right-clicks from the arrow give the look). After a load the party is
-  spread (DS:13FAh 1), and the arrow keys stop: press 6 first, then 5 to spread it again before the look on the
-  ring if the test is a spread party's rest. `helpervars.py rp_spell rp_best` after a rest says whether the
-  priests' pass ran at all (0 and 0: it didn't).
+  (logs/2026-11-29-ravager-noclass-portrait.md). To see the figure, crop a shot at `60x45+130+12` and scale it 400%; it changes at each class, race or
+  portrait click. Read the game's blob of the screen's figures with `creationfigure.Figures(gd)`
+  ([RESEARCH-MEMORY.md](RESEARCH-MEMORY.md#creation-and-levels)).
 - **The sequel's creation screen with the Loader's rules**: `ravstart.sh` alone leaves DSCLOG2's rules 0 (no kits);
   attach the dice log (`ravdice.py`) for the kits' panel and pages, as a player has them. EDIT then a portrait
   click quit the game before 2026-11-29 (logs/2026-11-29-ravager-edit-crash.md). **Shattered Lands' EDIT** had the
   same fault (kitbegin.sh, the member right-clicked (64,52), EDIT (110,57), the portrait 8 times to a half-giant,
   then (250,26) takes fighter off: the game quit, return code 01h); `start.sh`'s dice log gives SL the kits.
-  crop a shot at `60x45+130+12` and scale it 400% to see it; it changes at each class, race or
-  portrait click. Read the game's blob of the screen's figures with `creationfigure.Figures(gd)`
-  ([RESEARCH-MEMORY.md](RESEARCH-MEMORY.md#creation-and-levels)).
 - **The classes**: click a name (x 250; cleric 13, druid 21, fighter 29, gladiator 37, preserver
   45, psionicist 53, ranger 61, thief 69); a human's class must be clicked off before another is
   chosen.
@@ -1909,6 +1921,10 @@ For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourt
   (SEGOBJEX `BMP` frames 0 front, 1 back, 2 side) on it, feet on one line: the scripts are in project files
   `class-figures/stock-comparison/tools/`.
 - **A magic item for a look at its box**: [items in memory](RESEARCH-MEMORY.md#items-in-memory).
+- **Dust that looks wrong** (logs/2026-12-07-dust-fast-walk.md): `dustpuffs.py` prints the live puffs' ages each quarter
+  second while the party walks; all 24 live and none past half of DUST_LIFE (18) was the ring cut short on a fast game
+  (solid pale dashes, Recompiled). On Recompiled point `rav.pid` at the program for `ravdice.py` (the Loader makes the
+  dust's table: no dice log, no dust), and walk on dirt (Tyr's yards, the house east of `ravager-after-ambush`'s start).
 - **The map at night** (logs/2026-11-30-night-tint.md): `nightprobe.py HOUR` writes the night pass's table for that hour
   and redraws the view, whatever the area (the Loader puts its own back when the hour, the palette or the area
   changes); `nightprobe.py off` turns it off. Compare a `shot.sh` capture with it off and on. It finds either
@@ -1995,6 +2011,9 @@ For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourt
   Retaken 2026-11-29 the same way (squares in reach's new label, the sequel's Shattered Lands' screens
   box): Xvfb `:57` 1400x3400 (`:55` left to the game), HOME pointed at a scratch folder; 706x2685.
   Retaken 2026-12-06 the same way (Day and night, GUS patches): 706x2852, y 116 to 2968 (logs/2026-12-06-options-picture.md).
+  Retaken 2026-12-07 (the Dark Sun Recompiled section; `options_open` naming all ten sections, `recompiled` too):
+  706x3282, y 116 to under Restore defaults. **Xvfb 1400x4200 and the window resized to 1320x4100**: at 3400 high
+  the window stopped short of Restore defaults (logs/2026-12-07-recompiled-options-section.md).
 - **The Loader window under Xvfb** (logs/2026-11-27-loader-pictures.md): a click on a tab or button
   reaches Tk only after `xdotool windowfocus --sync $W`, and `xdotool type --window` types nothing
   (focus, then a plain `type`); a Tk message box grabs black with `import -window`, so crop from

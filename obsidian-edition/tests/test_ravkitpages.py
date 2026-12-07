@@ -230,12 +230,16 @@ class EmulatedTests(unittest.TestCase):
                             self.assertEqual(bool(got["eflags"] & 1), kits.dual_kit_banned(kid, [old], old_kids, new))
 
     def test_new_sheet(self):
-        """NEW_SHEET (DONE's copy of the creation sheet): a kit taken back (KIT_OPEN) is none, a kit chosen
-        kept, the six bytes past the game's 42h cleared."""
-        for byte, want in ((0xFF, 0), (0x02, 0x02), (0, 0)):
+        """NEW_SHEET (the creation sheet's copy to the party's, 6E6D8h): at DONE's (its call's way back in the
+        copy's frame, the game's BP) a kit not chosen (KIT_OPEN) is none; at the hit points' (6D214h) it stays
+        open, as the screen starts (2026-12-06); a kit chosen kept; the six bytes past the game's 42h cleared."""
+        done, hit_points = 0x6E162 - 0x6D090, 0x6D217 - 0x6D090
+        for byte, back, want in ((0xFF, done, 0), (0xFF, hit_points, 0xFF), (0x02, done, 0x02), (0x02, hit_points, 0x02),
+                                 (0, done, 0)):
             sheet = bytearray(b"\x55" * ravager.SHEET_SIZE)
             sheet[KIT_BYTE] = byte
             self.mu.mem_write(SS * 16 + 0x500, bytes(sheet))
+            self.mu.mem_write(SS * 16 + 0x1234 + 2, struct.pack("<H", back))
             frame = struct.pack("<HHHHH", 0xFFF0, TSR, 0x2, 0x500, SS) + bytes(10)
             self.mu.mem_write(SS * 16 + 0x700, frame)
             for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x700, eflags=0x2, ebp=0x1234).items():

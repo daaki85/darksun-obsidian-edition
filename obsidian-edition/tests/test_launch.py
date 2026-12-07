@@ -187,6 +187,37 @@ class LaunchTests(unittest.TestCase):
             finally:
                 launch.SETTINGS = saved
 
+    def test_build_both(self):
+        """Build both in Dark Sun Recompiled's build question (Daaki, 2026-12-07): offered only when
+        the Loader finds the other game (and the program has it), and the second build is only built,
+        with no question."""
+        from dsloader import ravager
+        with tempfile.TemporaryDirectory() as d:
+            program, sl, wotr = os.path.join(d, "dsun.exe"), os.path.join(d, "sl"), os.path.join(d, "wotr")
+            saved = (launch.other_game_dir, launch.recompiled_has_sequel, ravager.is_wotr_dir)
+            try:
+                ravager.is_wotr_dir = lambda path: path == wotr
+                launch.recompiled_has_sequel = lambda prog: True
+                launch.other_game_dir = lambda game: wotr if game == sl else sl
+                self.assertEqual(launch.build_both_env({}, program, sl), {launch.BUILD_BOTH_ENV: "1"})
+                self.assertEqual(launch.build_both_env({}, program, wotr), {launch.BUILD_BOTH_ENV: "1"})
+                launch.recompiled_has_sequel = lambda prog: False   # (no Ravager in the program: not offered for SL)
+                self.assertEqual(launch.build_both_env({}, program, sl), {})
+                self.assertEqual(launch.build_both_env({}, program, wotr), {launch.BUILD_BOTH_ENV: "1"})
+                launch.other_game_dir = lambda game: None           # (the other game not found)
+                self.assertEqual(launch.build_both_env({}, program, wotr), {})
+                self.assertEqual(launch.built_line(wotr).split(". ")[0], "Both games are built (Wake of the Ravager just now)")
+                self.assertIn("Shattered Lands just now", launch.built_line(sl))
+                launch._BUILD_ONLY = True                           # (the second build: no offer, no question)
+                launch.other_game_dir = lambda game: sl
+                self.assertEqual(launch.build_both_env({}, program, wotr), {})
+                self.assertEqual(launch.recompiled_command(program, wotr),
+                                 [program, "--game", wotr, "--cd", launch.DOS_DIR, "--build-only", "--build-yes"])
+            finally:
+                launch.other_game_dir, launch.recompiled_has_sequel, ravager.is_wotr_dir = saved
+                launch._BUILD_ONLY = False
+            self.assertEqual(launch.BUILD_OTHER_EXIT, 75)   # (darksun-recompiled's runtime/build.h)
+
     def test_a_program_named_for_this_start_beats_the_engine_chosen(self):
         """Dark Sun Recompiled's picker hands the mod to the Loader with --recompiled (so the Loader
         switches its rules, kits, shadows and the rest on): that start is the program's even with
@@ -229,6 +260,41 @@ class LaunchTests(unittest.TestCase):
         try:
             os.environ.pop("DS_WIDE", None)
             self.assertEqual(launch.recompiled_env({launch.WIDE_SETTING: "960x540"})["DS_WINDOW"], "960x540")
+        finally:
+            os.environ.clear()
+            os.environ.update(saved)
+
+    def test_recompiled_switches(self):
+        """The Options tab's Dark Sun Recompiled section reaches the program as its environment
+        variables, both games: each only when the settings ask it, so the program's own dsun.ini
+        (or a variable set by hand) decides otherwise."""
+        base = {"PATH": "x"}
+        self.assertEqual(launch.recompiled_switches_env({}, base), base)
+        on = {launch.WIDE_VIEW_SETTING: True, launch.GLIDE_SETTING: True, launch.ZOOM_SETTING: "",
+              launch.RIM_SETTING: "", launch.FULL_LOG_SETTING: False}
+        self.assertEqual(launch.recompiled_switches_env(on, base), base)
+        env = launch.recompiled_switches_env({launch.WIDE_VIEW_SETTING: False, launch.GLIDE_SETTING: False,
+                                              launch.ZOOM_SETTING: "4", launch.RIM_SETTING: "15",
+                                              launch.FULL_LOG_SETTING: True}, base)
+        self.assertEqual({k: env[k] for k in ("DS_WIDE", "DS_WIDE_GLIDE", "DS_WIDE_ZOOM", "DS_RAV_RIM_HZ", "DS_LOG")},
+                         {"DS_WIDE": "0", "DS_WIDE_GLIDE": "0", "DS_WIDE_ZOOM": "4", "DS_RAV_RIM_HZ": "15",
+                          "DS_LOG": "full"})
+        for odd in ({launch.ZOOM_SETTING: "9"}, {launch.RIM_SETTING: "30"}):  # (not on the list: nothing)
+            self.assertEqual(launch.recompiled_switches_env(odd, base), base)
+        self.assertFalse(launch.recompiled_wide({}, {launch.WIDE_VIEW_SETTING: False}))
+        self.assertTrue(launch.recompiled_wide({}, {}))
+        with tempfile.TemporaryDirectory() as d:  # the MT-32's ROMs only when the folder is there
+            self.assertEqual(launch.recompiled_switches_env({launch.MT32_SETTING: d}, base)["DS_MT32_ROMS"], d)
+            gone = os.path.join(d, "gone")
+            self.assertNotIn("DS_MT32_ROMS", launch.recompiled_switches_env({launch.MT32_SETTING: gone}, base))
+            self.assertIn("isn't there any more", launch.mt32_line({launch.MT32_SETTING: gone}))
+            self.assertIn(d, launch.mt32_line({launch.MT32_SETTING: d}))
+            self.assertIn("No MT-32 ROMs", launch.mt32_line({}))
+        saved = dict(os.environ)
+        try:  # the wide view off: the Game window's 4:3 size, as in DOSBox
+            os.environ.pop("DS_WIDE", None)
+            env = launch.recompiled_env({launch.WIDE_VIEW_SETTING: False, "window_scale": 2})
+            self.assertEqual((env["DS_WIDE"], env["DS_WINDOW"]), ("0", "640x480"))
         finally:
             os.environ.clear()
             os.environ.update(saved)
@@ -443,6 +509,17 @@ class LaunchTests(unittest.TestCase):
         self.assertNotIn("combat_log", launch.SWITCH_DEFAULTS)
         self.assertNotIn("combat_log", launch.effective_switches({"combat_log": False}))
         self.assertIn("combat_log_level", launch.SWITCH_DEFAULTS)  # (its level kept)
+
+    def test_combat_log_panel_shown_after_the_upgrade(self):
+        """A panel hidden while hidden was the default (settings before version 3) is shown once
+        after the upgrade; hidden again with L, it stays hidden."""
+        old = {"settings_version": 2, "combat_log_open": False, "combat_log_size": "docked"}
+        self.assertTrue(launch.upgrade_settings(old))
+        self.assertNotIn("combat_log_open", old)
+        self.assertEqual(old["combat_log_size"], "docked")
+        now = {"settings_version": launch.SETTINGS_VERSION, "combat_log_open": False}
+        self.assertFalse(launch.upgrade_settings(now))
+        self.assertIs(now["combat_log_open"], False)
 
     def test_older_settings_upgraded_once(self):
         """Settings saved before version 2 are brought up to it once (the combat log then turned on:

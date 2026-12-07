@@ -93,8 +93,9 @@ class ItemRows(unittest.TestCase):
         with mock.patch.object(game, "RULES_IN_FORCE", game.RULE_HALF_GIANT | game.RULE_WEAPON_TRAITS):
             names, out = rows(widesheet.item_rows(self.data))
         self.assertEqual(names, ["Gerakis", "", "", ""])  # (a half-giant holds a gythka in one hand)
-        # (no blurb for a named armour whose name says nothing of its kind)
-        self.assertEqual(set(out), {"Kreenfang", "Long Sword", "Ring", "Chain Chest Armor", "Shillelagh", "Pear"})
+        # (every named item has a row, Daaki's ask of 7 December: Silk Armor by its silk)
+        self.assertEqual(set(out), {"Kreenfang", "Long Sword", "Ring", "Chain Chest Armor", "Shillelagh", "Pear",
+                                    "Silk Armor"})
         self.assertEqual(out["Ring"][:2], ("", [0, 0, 0, 0]))
         self.assertIn("finger", blurb_of(self.data, "Ring"))  # (by where it is worn)
         self.assertIn("fruit", blurb_of(self.data, "Pear"))  # (a potion, by its name)
@@ -133,10 +134,13 @@ class ItemRows(unittest.TestCase):
         hand = bytes(9) + bytes((widesheet.HAND,)) + bytes(10)
         self.assertEqual(widesheet._worn_key(bytes(20), "Cup of life"), "cup of life")
         self.assertEqual(widesheet._worn_key(bytes(20), "Randar"), "ingredient")
-        self.assertEqual(widesheet._worn_key(hand, "Stick"), "")
+        self.assertEqual(widesheet._worn_key(hand, "Branch"), "")
         self.assertEqual(widesheet._worn_key(hand, "Cosmic scepter"), "cosmic scepter")
         # Promere's set is chain armour by the game's types (chest 31, arms 2) and its legs' own name (Daaki, 2026-12-07)
         self.assertIn(("Promere", "chain"), widesheet.ARMOUR_WORDS)
+        self.assertEqual(widesheet._worn_key(bytes(20), "Coins"), "coins")
+        self.assertEqual(widesheet._worn_key(bytes(20), "Beetle Wing"), "creature part")
+        self.assertIn("thing", widesheet.BLURBS)  # (item_rows' fallback: every named item says something)
         self.assertEqual(widesheet._worn_key(hand, "Gloves"), "gloves")
         self.assertEqual(widesheet._worn_key(hand, "Gem"), "gem")
         self.assertEqual(widesheet._worn_key(bytes(20), "Psionic powerstone"), "psionic")
@@ -174,7 +178,7 @@ class PackAndWorn(unittest.TestCase):
         """The things that are neither weapon nor armour, by type (SL's scrolls and wands), slot and name."""
         for item_type, name, slot, key in ((96, "Wall of Fog", 0, "scroll"), (99, "Ego Whip", 0, "psionic"),
                                            (70, "Metal Detection", 0, "wand"), (60, "Llod's Rod", 0, "rod"),
-                                           (60, "Metal Rod", 0, ""), (60, "Messenger's Scroll", 0, "rolled scroll"),
+                                           (60, "Metal Rod", 0, "metal rod"), (60, "Messenger's Scroll", 0, "rolled scroll"),
                                            (60, "Torch", widesheet.HAND, "torch"),
                                            (60, "Eternal Light Coin", widesheet.NECK, "light coin"),
                                            (60, "Ioun Stone", widesheet.HEAD, "ioun stone"),

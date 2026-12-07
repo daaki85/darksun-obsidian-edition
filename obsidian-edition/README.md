@@ -232,7 +232,9 @@ for both games; F11 or Alt+Enter switches to full screen while playing.
 On the Options tab, **Picture and music** has two more choices for DOSBox, also from the next
 start: the **Picture** (Plain, Scanlines, TV or Sharp) and the **Music device** (Windows' default,
 or another MIDI device you have installed, such as a software synthesizer with a soundfont):
-[Picture and music](FEATURES.md#picture-and-music).
+[Picture and music](FEATURES.md#picture-and-music). Its **Dark Sun Recompiled** section holds
+what only Dark Sun Recompiled reads: the wide view, smooth scrolling, the map's zoom, the sequel's
+map edge, MT-32 ROMs, GUS patches and a full log: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled).
 
 Load your game. The party's stats fill in by themselves, and rolls appear in
 the **Dice log** tab as they happen.
@@ -278,6 +280,8 @@ there, and the Loader starts either engine with them).
 
 ## Dark Sun Recompiled
 
+![Shattered Lands on Dark Sun Recompiled's 16:9 wide view: a fight in Mikquetzl's temple, the combat log at the bottom right](docs/recompiled-wide-view.png)
+
 [Dark Sun Recompiled](https://github.com/daaki85/darksun-recompiled) is the game translated into a
 program of its own, with the mod's patched game and helper built in. Its release carries none of
 the game: the first time it starts a game (Shattered Lands or Wake of the Ravager, with or without
@@ -312,8 +316,7 @@ OBSIDIAN EDITION (one for each game) hand the start to this Loader (`dsloader la
 program with `--recompiled`: that start is the program's whatever engine is chosen on the Options tab):
 the game starts and the Loader's window opens beside it, with the dice log, and the Options tab's engine
 choices greyed, with a line saying its games, both of them, start on Dark Sun Recompiled. So kits, the rules, the outfits and shadows on the map, the dust and
-the middle button's scrolling are all on, as through **Play** (Dark Sun Recompiled after its 0.1.1 alpha; the
-0.1 alphas started the Loader with no window, as `dsloader play`). Started without the Loader the
+the middle button's scrolling are all on, as through **Play**. Started without the Loader the
 program would have only the mod's files.
 
 **Wake of the Ravager** runs on it too, with the mod, when the program has the sequel's mod built in
@@ -345,7 +348,7 @@ switches Shattered Lands' screens and icons in the sequel. **Restore defaults**,
 tab, sets them all back (after asking). In a window too small to show the open sections, the tab
 scrolls (scrollbar, mouse wheel, or arrow and page keys once it has the focus).
 
-![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, day and night, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music (with GUS patches), Wake of the Ravager and Saves (quick saves and autosaves)](docs/options.png)
+![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, day and night, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music, Dark Sun Recompiled, Wake of the Ravager and Saves (quick saves and autosaves)](docs/options.png)
 
 The **All fields** and **Memory tools** tabs are for mapping the game's memory
 ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)).
@@ -533,7 +536,7 @@ Every switch on the Loader's **Options** tab, in the tab's order and under its
 sections, with the words the Loader gives it. They count in games started from
 the Loader or its `.bat` files. **Restore defaults**, at the bottom of the tab,
 sets every switch back to the default below; it leaves the Wake of the Ravager folder, the DOSBox-X
-program, the soundfont file, the GUS patches and the settings [elsewhere in the Loader](#elsewhere-in-the-loader) as they are. Where a row lists
+program, the soundfont file, the MT-32 ROMs, the GUS patches and the settings [elsewhere in the Loader](#elsewhere-in-the-loader) as they are. Where a row lists
 choices (separated by /), one of them is picked.
 
 **Takes effect** says when a change counts:
@@ -589,7 +592,7 @@ once.")
 
 | Loader label | Default | Takes effect | Details |
 |---|---|---|---|
-| New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...) | on | at once | [New wizard spells](FEATURES.md#new-wizard-spells); [6th-level priest spells](FEATURES.md#6th-level-priest-spells) |
+| New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); in Wake of the Ravager also nine 8th and 9th-level wizard spells | on | at once | [New wizard spells](FEATURES.md#new-wizard-spells); [6th-level priest spells](FEATURES.md#6th-level-priest-spells); [nine 8th and 9th-level wizard spells](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) |
 | Kalzith, a defiler slave in the slave pens who sells arcane scrolls | on | first visit (the slave pens) | [Kalzith](FEATURES.md#kalzith) (spoilers) |
 | Semyon in the slave pens after he leaves the arena, and breaking out with Scar | on | first visit (the slave pens) | [Semyon](FEATURES.md#semyon) (spoilers) |
 | The cooked vulture: Dinos cooks it for the party (XP and a full rest) | on | next start | [The cooked vulture](FEATURES.md#the-cooked-vulture) (spoilers) |
@@ -617,7 +620,18 @@ once.")
 | Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture and music](FEATURES.md#picture-and-music) |
 | Music device | Windows' default | next start | a MIDI device of Windows' to play the game's music, by name: [Picture and music](FEATURES.md#picture-and-music) |
 | Choose a soundfont file... | (a button) | | with DOSBox-X as the engine, the soundfont (a `.sf2` file of your own) its built-in synthesizer plays the music through; **No soundfont** forgets it: [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) |
-| GUS patches (Dark Sun Recompiled only) | none (the program's own `dsun.ini` decides: the FM music) | next start | its buttons **Choose a folder...**, **Choose a .cfg file...** and **No patches**: Gravis UltraSound patches (`.pat`) of yours, a folder or a TiMidity `.cfg`, for Shattered Lands' GUS music on Dark Sun Recompiled: [Picture and music](FEATURES.md#picture-and-music) |
+
+**Dark Sun Recompiled (from the next start)**
+
+| Loader label | Default | Takes effect | Details |
+|---|---|---|---|
+| Wide view: the map around the game's own view, in a 16:9 window (off: the game's own 4:3 picture throughout) | on | next start | Dark Sun Recompiled's wide view; off, the Game window list offers the 4:3 sizes: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Map zoom at the start | The last one used (the default) | next start | 2x to 5x; the mouse wheel still zooms while playing: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Wake of the Ravager's map edge | Every frame (the default) | next start (of the sequel) | 20 or 15 times a second for a slower PC: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| MT-32 ROMs | none (the program's own `dsun.ini` decides) | next start | its buttons **Choose a folder...** and **No ROMs**: the folder of a Roland MT-32's ROMs of yours: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| GUS patches | none (the program's own `dsun.ini` decides: the FM music) | next start | its buttons **Choose a folder...**, **Choose a .cfg file...** and **No patches**: Gravis UltraSound patches (`.pat`) of yours, a folder or a TiMidity `.cfg`, for Shattered Lands' GUS music: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Full log: every line in dsun.log, none left out, for a bug report (the log grows large) | off | next start | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
 
 **Wake of the Ravager (optional)** and **Saves**
 
@@ -845,7 +859,7 @@ it anywhere public.
 | Report | When | What else it holds |
 |---|---|---|
 | **Crash** (`crash-2026-10-04-213012.txt`) | the game stops with an error, or DOSBox closes while the game still runs | how DOSBox closed (its exit code), what the game left on the screen and the message it last wrote, with the calls that led to it; how long the game ran and the game speed; DOSBox's own `stdout.txt` and `stderr.txt`, if it wrote them (with Dark Sun Recompiled, the end of its `dsun.log`); any writes into the game the Loader refused as unsafe; the game's memory at the last reading and at its lowest |
-| **Freeze** (`freeze-2026-10-16-213012.zip`) | you press **Freeze report**; with Dark Sun Recompiled, also by itself when its window stops answering for 8 seconds or the game's code stops for 15 | where the game was running for the last few seconds (the helper notes it about 4 times a second; with Dark Sun Recompiled, the last functions the game entered, whether its window and the game still run, and the end of its `dsun.log`), whether the game's timer and the map still move, the helper's own state, and a copy of the game's memory (about 1 MB: the party, the map and the fight, nothing outside the game); and, to play the freeze again, the game's running files (`DARKRUN.GFF`, `DARKSAVE.GFF`, `CHARSAVE.GFF`), your five newest saves (autosaves and quick saves too), the Loader's `settings.json` and the logs (`dsun.log` and `dsun-previous.log` with Dark Sun Recompiled, DOSBox-X's log) |
+| **Freeze** (`freeze-2026-10-16-213012.zip`) | you press **Freeze report**; with Dark Sun Recompiled, also by itself when its window stops answering for 8 seconds or the game's code stops for 15 | where the game was running for the last few seconds (the helper notes it about 4 times a second; with Dark Sun Recompiled, the last functions the game entered, whether its window and the game still run, and the end of its `dsun.log`), whether the game's timer and the map still move, the helper's own state, and a copy of the game's memory (about 1 MB: the party, the map and the fight, nothing outside the game); and, to play the freeze again, the game's running files (`DARKRUN.GFF`, `DARKSAVE.GFF`, `CHARSAVE.GFF`), your five newest saves (autosaves and quick saves too), the Loader's `settings.json` and the logs (`dsun.log` and `dsun-previous.log` with Dark Sun Recompiled, DOSBox-X's log, and `play.log` with the in-game rolls' `.bat` files) |
 | **Item** (`item-2026-10-18-213012.txt`) | an item vanishes from the party | the item, who had it and where, what its record in the game's item table says now (freed, or reused for another item), the game's time, the region, whether a fight was on and whose turn, the item's record when last seen and now, and its type's record, and the owner's and the party's items |
 
 **A crash.** When the game stops with an error (such as "Null pointer

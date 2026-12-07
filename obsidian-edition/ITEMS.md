@@ -235,7 +235,7 @@ Worn in a hand, in this game.
 | ![](docs/items/els-ring.png) | Finger | El's Ring | DEX +3 | on the ground in the Ssurran Ruins |
 | ![](docs/items/storm-ring.png) | Finger | Storm Ring | Ice Storm, cast from the USE screen (50 charges) | a chest in the Subterranean Temple beneath Teaquetzl, with the Sling +1 |
 | ![](docs/items/wind-ring.png) | Finger | Wind Ring | Protection from Normal Missiles on its wearer while worn (normal arrows, sling stones and chatkchas can't hurt them) | the Wyvern Master |
-| ![](docs/items/ring-of-protection-plus1.png) ![](docs/items/pehtucls-ring-of-protection-plus1.png) | Finger | ***Ring of Protection +1*** (two) | +1 AC and +1 on every saving throw | one on the arena's Tied-up Prisoner: free him, then look at his body (the game's script says there's nothing; the Loader finds a ring sewn into his loincloth, 50 XP to whoever searched); the other worn by **Pehtucl**, the slave pens' head templar (in the south-west corner, with the Obsidian Bloodwrath); a thief can lift it from his finger |
+| ![](docs/items/ring-of-protection-plus1.png) ![](docs/items/pehtucls-ring-of-protection-plus1.png) | Finger | ***Ring of Protection +1*** (two) | +1 AC and +1 on every saving throw (AC only without magical armour; of two rings the better: [protection](PLAYER-GUIDE.md#protection)) | one on the arena's Tied-up Prisoner: free him, then look at his body (the game's script says there's nothing; the Loader finds a ring sewn into his loincloth, 50 XP to whoever searched); the other worn by **Pehtucl**, the slave pens' head templar (in the south-west corner, with the Obsidian Bloodwrath); a thief can lift it from his finger |
 
 ### Held, or used from the pack
 

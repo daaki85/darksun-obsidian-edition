@@ -184,8 +184,48 @@ def recompiled_has_sequel(program: str) -> bool:
 
 
 def recompiled_command(program: str, game_dir: str) -> List[str]:
-    """The command line that starts the recompiled program with the mod."""
-    return [program, "--game", game_dir, "--cd", DOS_DIR]
+    """The command line that starts the recompiled program with the mod (a Build both's second
+    build: only built, with no question, recompiled's --build-only --build-yes)."""
+    return [program, "--game", game_dir, "--cd", DOS_DIR] + (["--build-only", "--build-yes"] if _BUILD_ONLY else [])
+
+
+# Build both (Daaki, 2026-12-07): Dark Sun Recompiled's build question has a third button that
+# builds both games and starts neither. Only the Loader makes a game's files for the mod, so the
+# program builds the game it was started with and ends with BUILD_OTHER_EXIT; the Loader then
+# makes the other game's files and starts the program on it to build only (build_other). The
+# program offers the button only when the Loader says it can (BUILD_BOTH_ENV, set when the other
+# game is found and the program has it).
+BUILD_OTHER_EXIT = 75
+BUILD_BOTH_ENV = "DS_LOADER_BUILD_BOTH"
+_BUILD_ONLY = False  # (launch's build_only, for this start's command line)
+
+
+def other_game_dir(game_dir: str) -> Optional[str]:
+    """The other game's folder: Shattered Lands' for Wake of the Ravager's GAME_DIR, else Wake of
+    the Ravager's; None when it isn't found."""
+    from . import ravager
+    if ravager.is_wotr_dir(game_dir):
+        return find_game_dir()
+    return ravager.find_dir(find_game_dir())
+
+
+def build_both_env(env: Dict[str, str], program: str, game_dir: str) -> Dict[str, str]:
+    """ENV with BUILD_BOTH_ENV when Build both can be offered: the other game found, and (for Wake
+    of the Ravager as the other) the program has its mod built in. None for a build-only start."""
+    from . import ravager
+    other = None if _BUILD_ONLY else other_game_dir(game_dir)
+    if other and (ravager.is_wotr_dir(game_dir) or recompiled_has_sequel(program)):
+        return dict(env, **{BUILD_BOTH_ENV: "1"})
+    return env
+
+
+def built_line(game_dir: str) -> str:
+    """The log's line when a Build both's second build, of the game in GAME_DIR, is done."""
+    from . import ravager
+    second = "Wake of the Ravager" if ravager.is_wotr_dir(game_dir) else "Shattered Lands"
+    return (f"Both games are built ({second} just now). Press Play Shattered Lands or Play Wake of the "
+            "Ravager to start one.")
+
 
 
 # Dark Sun Recompiled's Gravis UltraSound music: the player's GUS patches, a folder (Gravis's
@@ -202,15 +242,51 @@ def gus_patches(settings: dict) -> Optional[str]:
     return path if isinstance(path, str) and path and os.path.exists(path) else None
 
 
-def recompiled_env(settings: dict) -> Dict[str, str]:
-    """The recompiled program's environment: the Loader's, with the Game window's size
-    (recompiled_window_env) and the GUS patches the settings name (DS_GUS_PATCHES; with none, the
-    program's own dsun.ini decides)."""
-    env = recompiled_window_env(settings, os.environ)
-    path = gus_patches(settings)
-    if path:
-        env["DS_GUS_PATCHES"] = path
+# The Options tab's "Dark Sun Recompiled" section: switches that only the recompiled program reads,
+# for both games, passed as its environment variables (recompiled_env). Each left at its default
+# passes nothing, so the program's own dsun.ini (or a variable set by hand) decides.
+WIDE_VIEW_SETTING = "recompiled_wide"     # False: DS_WIDE=0, the game's own 4:3 picture
+GLIDE_SETTING = "recompiled_glide"        # False: DS_WIDE_GLIDE=0, each scroll step at once
+ZOOM_SETTING = "recompiled_zoom"          # "2".."5": DS_WIDE_ZOOM, the map's zoom at the start
+ZOOMS = ("2", "3", "4", "5")              # ("": the last one used, which the program remembers)
+RIM_SETTING = "recompiled_rim_hz"         # "20" or "15": DS_RAV_RIM_HZ, Ravager's wide rim redrawn less
+RIM_RATES = ("20", "15")                  # ("": every frame)
+MT32_SETTING = "mt32_roms"                # a folder: DS_MT32_ROMS, the MT-32's ROMs
+FULL_LOG_SETTING = "recompiled_full_log"  # True: DS_LOG=full, every line in dsun.log
+
+
+def mt32_roms(settings: dict) -> Optional[str]:
+    """The MT-32 ROMs' folder the settings name, if it is there; None otherwise."""
+    path = settings.get(MT32_SETTING)
+    return path if isinstance(path, str) and path and os.path.isdir(path) else None
+
+
+def recompiled_switches_env(settings: dict, env: Dict[str, str]) -> Dict[str, str]:
+    """ENV with the Options tab's Dark Sun Recompiled switches: DS_WIDE, DS_WIDE_GLIDE, DS_WIDE_ZOOM,
+    DS_RAV_RIM_HZ, DS_MT32_ROMS, DS_LOG and DS_GUS_PATCHES, each only when the settings ask it."""
+    env = dict(env)
+    if settings.get(WIDE_VIEW_SETTING) is False:
+        env["DS_WIDE"] = "0"
+    if settings.get(GLIDE_SETTING) is False:
+        env["DS_WIDE_GLIDE"] = "0"
+    if settings.get(ZOOM_SETTING) in ZOOMS:
+        env["DS_WIDE_ZOOM"] = settings[ZOOM_SETTING]
+    if settings.get(RIM_SETTING) in RIM_RATES:
+        env["DS_RAV_RIM_HZ"] = settings[RIM_SETTING]
+    if settings.get(FULL_LOG_SETTING) is True:
+        env["DS_LOG"] = "full"
+    for key, path in (("DS_MT32_ROMS", mt32_roms(settings)), ("DS_GUS_PATCHES", gus_patches(settings))):
+        if path:
+            env[key] = path
     return env
+
+
+def recompiled_env(settings: dict) -> Dict[str, str]:
+    """The recompiled program's environment, either game: the Loader's, with the Options tab's Dark
+    Sun Recompiled switches (recompiled_switches_env: the wide view, the MT-32's ROMs, the GUS patches
+    and the rest) and the Game window's size (recompiled_window_env, which needs the wide view's
+    choice first)."""
+    return recompiled_window_env(settings, recompiled_switches_env(settings, os.environ))
 
 
 def gus_line(settings: dict) -> str:
@@ -222,9 +298,21 @@ def gus_line(settings: dict) -> str:
     named = settings.get(GUS_SETTING)
     if isinstance(named, str) and named:
         return f"The GUS patches aren't there any more ({named})."
-    return ("No GUS patches chosen: Dark Sun Recompiled plays the FM music (or the MT-32's, with its ROMs in its "
-            "dsun.ini). Gravis's own MIDI folder, or a patch set with a TiMidity .cfg such as freepats or "
+    return ("No GUS patches chosen: Dark Sun Recompiled plays the FM music (or the MT-32's, with its ROMs "
+            "chosen above). Gravis's own MIDI folder, or a patch set with a TiMidity .cfg such as freepats or "
             "eawpats, gives the UltraSound's music.")
+
+
+def mt32_line(settings: dict) -> str:
+    """What the MT-32's ROMs give Dark Sun Recompiled, for the Options tab."""
+    path = mt32_roms(settings)
+    if path:
+        return f"With Dark Sun Recompiled the music plays as on a Roland MT-32, from the ROMs in {path}."
+    named = settings.get(MT32_SETTING)
+    if isinstance(named, str) and named:
+        return f"The MT-32 ROMs' folder isn't there any more ({named})."
+    return ("No MT-32 ROMs chosen: Dark Sun Recompiled takes them from its own dsun.ini's mt32roms= line, if it "
+            "has one. The ROMs aren't part of either program: choose the folder you keep yours in.")
 
 
 def drives() -> Iterator[str]:
@@ -246,8 +334,10 @@ def candidate_dirs() -> Iterator[str]:
 
 
 # Settings saved before version 2 had the combat log off by default (and saved it so): version 2
-# turns it on once, after which the player's own choice stands.
-SETTINGS_VERSION = 2
+# turns it on once, after which the player's own choice stands. Before version 3 the combat log's
+# panel waited for L (#620 shows it at first): version 3 forgets a panel hidden then, once, so the
+# panel is shown again after the upgrade (Daaki, 2026-12-07: Ravager started with it hidden).
+SETTINGS_VERSION = 3
 
 
 def settings_version(settings: dict) -> int:
@@ -265,6 +355,8 @@ def upgrade_settings(settings: dict) -> bool:
     """Bring settings saved by an older Loader up to SETTINGS_VERSION; True if anything changed."""
     if not settings or settings_version(settings) >= SETTINGS_VERSION:
         return False
+    if settings_version(settings) < 3:
+        settings.pop("combat_log_open", None)  # (hidden while hidden was the default: shown now)
     settings["settings_version"] = SETTINGS_VERSION  # (version 1's combat log turned on: always on now)
     return True
 
@@ -539,9 +631,11 @@ WIDE_SIZES = ((960, 540), (1280, 720), (1600, 900), (1920, 1080), (2560, 1440))
 DEFAULT_WIDE = (1280, 720)
 
 
-def recompiled_wide(env: Optional[Dict[str, str]] = None) -> bool:
-    """Whether Dark Sun Recompiled, started with ENV (the Loader's own by default), has its wide view:
-    on unless DS_WIDE=0."""
+def recompiled_wide(env: Optional[Dict[str, str]] = None, settings: Optional[dict] = None) -> bool:
+    """Whether Dark Sun Recompiled, started with ENV (the Loader's own by default) and SETTINGS, has its
+    wide view: on unless DS_WIDE=0 or the Options tab's Wide view switch is off (WIDE_VIEW_SETTING)."""
+    if settings is not None and settings.get(WIDE_VIEW_SETTING) is False:
+        return False
     return (os.environ if env is None else env).get("DS_WIDE") != "0"
 
 
@@ -1433,7 +1527,10 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear"
                    "cycles": DEFAULT_SPEED, "picture": DEFAULT_PICTURE, midiout.SETTING: midiout.DEFAULT,
                    dosboxx.SETTING: None,  # (none chosen: DOSBox-X when one is found, else GOG's: dosboxx.engine)
                    "combat_log_level": "short", "defiler_scrolls": True, NEW_ITEMS: True,
-                   "sl_interface": True}  # (sl_interface: the sequel drawn with Shattered Lands' screens and icons, ravui)  # (combatlog.SHORT, the panel's level unless chosen)
+                   "sl_interface": True,
+                   # (Dark Sun Recompiled's section: recompiled_switches_env)
+                   WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, ZOOM_SETTING: "", RIM_SETTING: "",
+                   FULL_LOG_SETTING: False}  # (sl_interface: the sequel drawn with Shattered Lands' screens and icons, ravui)  # (combatlog.SHORT, the panel's level unless chosen)
 
 
 def effective_switches(settings: dict) -> Dict[str, object]:
@@ -1508,9 +1605,10 @@ def _clear_end_files() -> None:
             pass
 
 
-def launch(game_dir: str, what: str = "the Loader") -> Tuple[subprocess.Popen, Optional[str]]:
+def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) -> Tuple[subprocess.Popen, Optional[str]]:
     """Start the game. Returns DOSBox's process (or the recompiled program's) and, if the dice log
-    can't run, why. Takes the game's lock first (hold_game, WHAT naming this Loader): GameBusy if
+    can't run, why. BUILD_ONLY: the recompiled program only builds the game (a Build both's second
+    build), with no question, and doesn't start it. Takes the game's lock first (hold_game, WHAT naming this Loader): GameBusy if
     another has the game; the caller lets it go (release_game) once the game has closed. Raises
     LaunchError if the saved settings can't be read or an unusable game data override can't be
     removed."""
@@ -1527,7 +1625,12 @@ def launch(game_dir: str, what: str = "the Loader") -> Tuple[subprocess.Popen, O
         running = running_game(_HELD.get("path"))  # (one a closed Loader started: its files in use)
         if running:
             raise GameBusy(game_running_line(running))
-        proc, problem = _launch(game_dir, settings)
+        global _BUILD_ONLY
+        _BUILD_ONLY = build_only
+        try:
+            proc, problem = _launch(game_dir, settings)
+        finally:
+            _BUILD_ONLY = False
     except BaseException:
         if not held:
             release_game()  # (nothing started: nothing held)
@@ -1604,7 +1707,7 @@ def _launch_wotr_recompiled(game_dir: str, settings: dict, program: str) -> Tupl
     _prepare_wotr(game_dir, settings)
     _clear_end_files()
     proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)),
-                            env=widesheet.environment(recompiled_window_env(settings, os.environ)))
+                            env=widesheet.environment(build_both_env(recompiled_env(settings), program, game_dir)))
     widesheet.started(proc.pid)
     STARTED = program
     return proc, None
@@ -1700,7 +1803,7 @@ def _launch(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optional[s
             raise LaunchError(f"The recompiled program runs the game with the helper, which needs the patched game ({problem}).")
         _clear_end_files()
         proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)),
-                                env=widesheet.environment(recompiled_env(settings)))
+                                env=widesheet.environment(build_both_env(recompiled_env(settings), program, game_dir)))
         widesheet.started(proc.pid)
         STARTED = program
         return proc, None

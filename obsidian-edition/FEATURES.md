@@ -30,6 +30,7 @@ Installing, running the game and the Loader's window are in the [README](README.
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
 - [Game speed](#game-speed)
 - [Picture and music](#picture-and-music)
+- [Dark Sun Recompiled](#dark-sun-recompiled)
 - [Wake of the Ravager](#wake-of-the-ravager)
 - [Saves](#saves)
 - Always on: [Expanded features](#expanded-features), [Graphics](#graphics),
@@ -601,7 +602,7 @@ it works:
 
 #### Attacks of opportunity
 
-Player's Option: Combat & Tactics' threatened squares, as Daaki chose them: an enemy beside a creature
+Player's Option: Combat & Tactics' threatened squares: an enemy beside a creature
 (one square, diagonals too) gets a free blow at it when it:
 
 - **walks out of the enemy's reach**: a step from a square beside the enemy to one that isn't; walking
@@ -1079,10 +1080,8 @@ in the same section. **Wake of the Ravager**, started from the Loader, runs in t
 DOSBox-X with its CD and its music tracks mounted as in GOG's DOSBox (GOG's `DOSBOX` folder isn't
 needed then), or in its own GOG DOSBox when that is the engine. A third way needs no emulator:
 [Dark Sun Recompiled](README.md#dark-sun-recompiled), the game translated into a program of its own,
-started in place of DOSBox when it is found and no engine is chosen here. In its wide view the Loader
-gives its screens the mod's words: the creation panel on each race, class and kit, and on the item
-parchment each item's full name (where the game cuts it short), a weapon's kind, hands and what its
-trait does, and a short word on armour and other things.
+started in place of DOSBox when it is found and no engine is chosen here; what the Loader adds to its
+wide view is in [the README](README.md#dark-sun-recompiled).
 
 Why DOSBox-X:
 
@@ -1259,21 +1258,53 @@ Shattered Lands only: [Wake of the Ravager](RAVAGER.md)'s music is its CD's audi
 which DOSBox plays itself, so the Loader starts it with the picture and speed chosen here but leaves
 its music as it is.
 
-**GUS patches (Dark Sun Recompiled only)**: with
-[Dark Sun Recompiled](README.md#dark-sun-recompiled) as the engine, Shattered Lands can play the
-music it came with for the Gravis UltraSound card, from patch files (`.pat`) of yours: **Choose a
-folder...** for Gravis's own `ULTRASND\MIDI` folder (the game's own instrument map finds them by
-name), or **Choose a .cfg file...** for a patch set that comes with a TiMidity configuration, such
-as freepats or eawpats. The Loader comes with no patches; **No patches** goes back to the FM music.
-The line under the buttons says what is chosen. DOSBox doesn't use it.
-
 **Switches** (Picture and music, from the next start): *Plain: every pixel of the game as a block
 (the default)*, *Scanlines: a black line under each row of the picture, as on an old monitor*, *TV: a
 dimmed line under each row of the picture, softer than scanlines* or *Sharp: hard-edged pixels at
-any size, the stretching left unsmoothed (DOSBox's OpenGL)*; *Music device*; and *GUS patches*. How it works:
+any size, the stretching left unsmoothed (DOSBox's OpenGL)*; and *Music device*. The GUS patches are
+in [Dark Sun Recompiled's own section](#dark-sun-recompiled). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#picture-and-music).
 
 **In Wake of the Ravager:** the picture, yes; the music device isn't needed (the sequel's music is its CD's audio).
+
+## Dark Sun Recompiled
+
+The Options tab's **Dark Sun Recompiled (from the next start)** section holds the switches that
+only [Dark Sun Recompiled](README.md#dark-sun-recompiled) reads, in both games; DOSBox and DOSBox-X
+don't read them. The line at its head says whether the next start is on Dark Sun Recompiled. Each
+switch left at its default leaves the choice to the program's own `dsun.ini`.
+
+**Wide view**: the map shown around the game's own view, in a 16:9 window (the default). Off, the
+game shows its own 4:3 picture throughout, and the [Game window](README.md#every-time-you-play)
+list offers the 4:3 sizes.
+
+**Smooth scrolling**: the wide map glides between the game's own scroll steps instead of jumping
+(on by default).
+
+**Map zoom at the start**: the wide map's zoom, 2x to 5x, as a game starts; the default is the last
+one used. The mouse wheel still zooms it while playing.
+
+**Wake of the Ravager's map edge**: how often the outer part of the sequel's wide map is drawn
+again: every frame (the default), or 20 or 15 times a second, for a PC on which the sequel's wide map
+runs slowly.
+
+**MT-32 ROMs**: **Choose a folder...** for the folder holding a Roland MT-32's ROMs of yours; the
+program then plays the music as on an MT-32. Neither program comes with them. **No ROMs** forgets
+the folder.
+
+**GUS patches**: Shattered Lands can play the music it came with for the Gravis UltraSound card,
+from patch files (`.pat`) of yours: **Choose a folder...** for Gravis's own `ULTRASND\MIDI` folder
+(the game's own instrument map finds them by name), or **Choose a .cfg file...** for a patch set
+that comes with a TiMidity configuration, such as freepats or eawpats. The Loader comes with no
+patches; **No patches** goes back to the FM music. The line under the buttons says what is chosen.
+
+**Full log**: every line in the program's `dsun.log`, none left out, for a bug report (off by
+default: the log grows large).
+
+**Switches** (Dark Sun Recompiled, from the next start): *Wide view*, *Smooth scrolling*, *Map zoom
+at the start*, *Wake of the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*.
+
+**In Wake of the Ravager:** yes, all of them, but GUS patches change nothing there (its music is the CD's); the map edge's rate is the sequel's alone.
 
 ## Wake of the Ravager
 
@@ -1407,8 +1438,8 @@ table). How it works:
 ### Buying back magical items
 
 The game destroys whatever the party sells. With the mod a magical item sold (a plus or a
-power) goes into the merchant's pack, offered at its price less the CHA discount, to be bought back;
-anything else is gone. How it works:
+power, and the Eternal Light Coin) goes into the merchant's pack, offered at its price less the CHA discount, to be
+bought back; anything else is gone. How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#buying-back-magical-items).
 
 **In Wake of the Ravager:** yes.
@@ -1446,7 +1477,7 @@ silently; with both, its next attack that turn is from behind, a backstab with a
 Thieves' hiding is halved in daylight (by day under the open sky; whole at night with Day and night on);
 rangers hide too, for an attack from behind, halved indoors. Out of a fight, a thief may sneak past Merzol, the
 named gladiator in the slave pens, to search his haystack unseen, with the same rolls. At night a lit torch, lantern or
-Eternal Light coin halves its bearer's hiding, and a drowsy Merzol is easier to slip past (+10).
+Eternal Light Coin halves its bearer's hiding, and a drowsy Merzol is easier to slip past (+10).
 The game never rolled hide in shadows. A worn cloak, boots and belt help. A human's old thief or ranger
 class hides only once the new class's level passes it, as its other abilities.
 
@@ -1801,7 +1832,12 @@ rolled](#scores-and-hit-points-as-rolled)); **STORE** and **RECALL**
 ([above](#store-and-recall-on-the-creation-screen), with its picture); and **KITS** at the end of
 the disciplines' or spheres' panel ([choosing a kit](KITS.md#choosing-a-kit)). After DONE comes the
 weapon window for a warrior's weapon specs ([choosing at
-creation](WEAPON-SPECS.md#choosing-at-creation)). How it works:
+creation](WEAPON-SPECS.md#choosing-at-creation)).
+
+A new character starts with **nothing chosen**: no class, no psionic discipline, no sphere and no kit
+are marked when the screen opens or the race changes, so nothing is picked for you. The die rolls all
+six scores with no class picked (the least of each score is 3 then), and **DONE** does nothing until a
+class, a discipline and, for a cleric, druid or ranger, a sphere are chosen. How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-creation-screen).
 
 **In Wake of the Ravager:** yes.

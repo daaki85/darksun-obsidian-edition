@@ -511,6 +511,12 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   screen), F2 load, Tab preferences (difficulty), A animations, H the view back to the party; in a fight
   W wait, G guard, Q end turn (with the mod Q opens a GUARD / WAIT / END TURN menu beside the member: click END TURN, its place found on a grab, 2026-11-30); in a talk the number keys, Space to go on. The save screen's name field:
   End, then Backspace, before typing (the cursor starts at its start).
+- **The sequel's rest at the Roost** (2026-11-29, [the rest cures by sphere](logs/2026-11-29-ravager-parity-followups.md)):
+  `pointer.py` and `click.py` are Shattered Lands' (its pointer words): in the sequel they only right-click and
+  move the party about; use `ravclick.py` (two right-clicks from the arrow give the look). After a load the party is
+  spread (DS:13FAh 1), and the arrow keys stop: press 6 first, then 5 to spread it again before the look on the
+  ring if the test is a spread party's rest. `helpervars.py rp_spell rp_best` after a rest says whether the
+  priests' pass ran at all (0 and 0: it didn't).
 - **Resting**: only at a fire ring (the Look icon on it), or a room at an inn (Tyr's Harbinger's Roost,
   25 cp, southeast of the start). The Mines of Tyr level 1 have a fire ring in the room past exit C
   (the owner's map, 2026-11-20: by the dying miner).

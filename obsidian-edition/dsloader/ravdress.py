@@ -135,27 +135,6 @@ def recoloured(picture: bytes, colours: Colours) -> bytes:
     return encode_frames([[[colours(p) for p in row] for row in rows] for rows in frames])
 
 
-# The pose a party figure waits in during a fight (the user's choice, 2026-12-06: a calm stand). When a member's
-# turn ends, the sequel's engine puts its figure back on its script's first step (slot 0: fighting frame 1, facing
-# down and left) and holds it there. The sequel's own fighting pictures stand in that frame, but Shattered Lands'
-# frame 1 is the arms-out ready crouch, which read as a figure frozen in its swing. So in the sequel's copy that
-# frame is Shattered Lands' upright stand facing the same way (fighting frame 3, the first step of its walk); the
-# scripts show frame 1 only while waiting, and in one turn on the spot (slot 28). The walking picture and
-# Shattered Lands itself are left as they are (its figures wait facing away: slot 8, the crouch seen from behind).
-READY_CROUCH, CALM_STAND = 1, 3
-
-
-def calm_waiting(fight: bytes) -> bytes:
-    """FIGHT (a party figure's fighting picture) with its READY_CROUCH frame drawn as its CALM_STAND."""
-    from .sprites import encode_frames
-    n, = struct.unpack_from("<H", fight, 4)
-    if n <= max(READY_CROUCH, CALM_STAND):
-        return fight
-    frames = [art.decode_frame(fight, f)[2] for f in range(n)]
-    frames[READY_CROUCH] = [list(row) for row in frames[CALM_STAND]]
-    return encode_frames(frames)
-
-
 def first_frame(picture: bytes) -> bytes:
     """PICTURE's frame 0 alone, a one-frame picture (the small figure)."""
     from .sprites import encode_frames
@@ -236,9 +215,8 @@ class Sources:
         in Shattered Lands' types: worn), the hair greyed for age category STAGE (greyhair.py), in the sequel's
         colours."""
         model = self.model(obj)
-        walk, fight = (recoloured(self.pics.build(obj, combat, gear or {}, armour, model, obj, stage, role), self.colours)
-                       for combat in (False, True))
-        return walk, calm_waiting(fight)
+        return tuple(recoloured(self.pics.build(obj, combat, gear or {}, armour, model, obj, stage, role), self.colours)
+                     for combat in (False, True))
 
     def room(self, obj: int, combat: bool) -> int:
         return int(self.pics.room(obj, combat) * ROOM)

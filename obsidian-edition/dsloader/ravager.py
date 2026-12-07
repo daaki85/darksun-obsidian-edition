@@ -433,6 +433,21 @@ PATCHES: Tuple[Patch, ...] = (
     _sl("party_best", 0x8C60E),     # a thief skill rolled for the whole party went to the first member
     _sl("free_attack_striker", 0x239E1),  # a free attack's actions asked by the combat record's index
     _sl("free_attack_mover", 0x239FC),
+    # A figure's held step drawn as its animation stops (the sequel's own bug): the strike loop (overlay
+    # F25Dh:0986h, file 8F2D6h) ticks the animations once more when a figure's next step is a held one (its
+    # step's byte 2, bit 2: the stand after a blow), so it is drawn, then takes the figure off the animated
+    # list. The tick does nothing until the timer has ticked since the last one (DS:265Ah), and it comes at
+    # once, so most times the figure stopped on the blow's last frame and stood in it until its next move.
+    # Shattered Lands' step routine stops a figure itself as it draws a held step, so it hasn't the bug. The
+    # tick's argument ("cmp word [1440h],1 / jne / mov ax,1 / jmp / xor ax,ax", 14 bytes) worked out the
+    # same way after "inc byte [265Ah]", so the tick runs (the others due move on a little early, as at a
+    # timer tick).
+    Patch("held_step_drawn", 0x8F360, bytes.fromhex("833e4014017505b80100eb0233c0"),
+          bytes.fromhex("fe065a26"     # inc byte [265Ah]: a tick due
+                        "31c0"         # xor ax, ax
+                        "833e401401"   # cmp word [1440h], 1
+                        "7501"         # jne +1
+                        "40")),        # inc ax
     # attacks of opportunity (SL's aoo_*, DSCLOG2's ATTACKS OF OPPORTUNITY): the walk loop's distance test
     # (1E797h: the blow when the mover walked out of reach), the blow's end (1E7EAh: the striker's turn put
     # back) and the byte no longer cleared after it (1E7F6h), a creature's turn's start filling its byte with
@@ -820,8 +835,43 @@ PATCHES: Tuple[Patch, ...] = (
     Patch("rl_score", 0x6D1DD, bytes.fromhex("8a46fe"), _site(27, 3)),
     Patch("rl_hp", 0x6B7D2, bytes.fromhex("0346fe"), _site(28, 3)),
     Patch("rl_roll_4", 0x6D55A, bytes.fromhex("26884719"), _site(29, 4)),
-    Patch("rl_roll_6", 0x6D593, bytes.fromhex("26884719"), _site(29, 4)),
-    Patch("rl_roll_7", 0x6D5CC, bytes.fromhex("26884719"), _site(29, 4)),
+    # The creation screen starts with nothing chosen (SL's cr_blank_*, cr_roll_any, cr_ready; Daaki,
+    # 2026-12-06): no class at the screen's opening and a new race or sex ("push 3" before the call to
+    # 6BA1Eh, SL's 63C95h: 6DD06h, 6B18Ah), no discipline then (DS:42C0h, SL's 4980h: 6D8DAh, 6B140h) nor
+    # at a psionicist taken back ("mov ax,80h", 6B352h, which also starts the rows' loop's bit, 42EEh, set
+    # again at 6B390h before the loop), no sphere at a cleric, druid or ranger (DS:42C2h: 6B272h, 6B2B1h,
+    # 6B2F0h); the die rolls the six with no class (its classes' mask counted into [BP-2], free till
+    # 6D5E6h, and the one-class loop run with it); and DONE (4B68h, the click routine's table at 6DFCBh in
+    # the overlay from 6D090h) goes to CR_READY, in the room of the die's other two loops (their far
+    # calls' bytes kept), then to DONE's code (6DF05h) or the routine's end (6DF97h). DSCLOG2 puts no kit (and
+    # NEW_SHEET leaves it open on the party's sheet but at DONE's copy).
+    Patch("cr_blank_open_disc", 0x6D8DA, bytes.fromhex("c706c0428000"), bytes.fromhex("c706c0420000")),
+    Patch("cr_blank_race_disc", 0x6B140, bytes.fromhex("c706c0428000"), bytes.fromhex("c706c0420000")),
+    Patch("cr_blank_open_class", 0x6DD06, bytes.fromhex("6a03"), bytes.fromhex("6a00")),
+    Patch("cr_blank_race_class", 0x6B18A, bytes.fromhex("6a03"), bytes.fromhex("6a00")),
+    Patch("cr_blank_cleric_sphere", 0x6B272, bytes.fromhex("c706c2428000"), bytes.fromhex("c706c2420000")),
+    Patch("cr_blank_ranger_sphere", 0x6B2B1, bytes.fromhex("c706c2428000"), bytes.fromhex("c706c2420000")),
+    Patch("cr_blank_druid_sphere", 0x6B2F0, bytes.fromhex("c706c2428000"), bytes.fromhex("c706c2420000")),
+    Patch("cr_blank_psi_disc", 0x6B352, bytes.fromhex("b88000"), bytes.fromhex("b80000")),
+    Patch("cr_roll_any", 0x6D51B, bytes.fromhex("3d0400740d3d060074413d07007475e9a90033f66a01"),
+          bytes.fromhex("33f633d2d1e813d60bc075f88956fe90909090ff76fe")),
+    Patch("cr_roll_any_loop", 0x6D562, bytes.fromhex("7ccb"), bytes.fromhex("7cca")),
+    Patch("cr_ready", 0x6D566, bytes.fromhex(
+        "33f66a02c41e2d1403de268a4719508a46065056c41e2914268a471bb400509abb00b80583c40ac41e2d1403"
+        "de268847194683fe067ccbeb3733f66a03c41e2d1403de268a4719508a46065056c41e2914268a471bb40050"
+        "9abb00b80583c40ac41e2d1403de268847194683fe067ccb"), bytes.fromhex(
+        "c41e291426807f1b007430833ec042007429833ec24200751feb09909090909abb00b805b90300268a471bfe"
+        "c83c01760a3c06740643e2efe96409e9f309ff36c242833e2e11ff7406c706c2420000e9dd18909090909090"
+        "9abb00b805833e2e11ff7503a3c242c706ee428000e92519")),
+    Patch("cr_ready_done", 0x6E021, bytes.fromhex("750e"), bytes.fromhex("d604")),
+    # ... and the hit points' routine (6D1EDh: a click on a class, the die) works its rolls out on the party's
+    # sheet and copies it back (6EE5Eh, which EDIT uses to load a member too), working the sphere chosen out
+    # again from the class there: none chosen came back as the first (AIR). For a new character (DS:112Eh
+    # FFFFh) the sphere marked is kept: "mov word [42C2h],0" (6EE8Fh) and "mov word [42EEh],80h" after the
+    # classes' loop (6EEF5h) go to two pieces of CR_READY's room (the mask pushed, then put back; EDIT's
+    # still worked out as the game does).
+    Patch("cr_keep_sphere", 0x6EE8F, bytes.fromhex("c706c2420000"), bytes.fromhex("e912e7909090")),
+    Patch("cr_keep_sphere_back", 0x6EEF5, bytes.fromhex("c706ee428000"), bytes.fromhex("58e9cae69090")),
     Patch("rl_con", 0x6B6CF, bytes.fromhex("c41e2914"), _site(30, 4)),
     Patch("rl_sum", 0x6CD98, bytes.fromhex("83c404"), _site(31, 3)),
     # ... and every try's 4d4 for the dice log (SL's rl_try, whatever the rule): DSCLOG2's RL_TRY (site 81) at the

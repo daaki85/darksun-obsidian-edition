@@ -7,7 +7,7 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from dsloader import game, pickpocket, ring, sell  # noqa: E402
+from dsloader import dicelog, game, pickpocket, ring, sell, sounds  # noqa: E402
 from test_dicelog import CREATURES, ITEM_TYPES, ITEMS  # noqa: E402
 from test_pickpocket import THINGS, PickTests  # noqa: E402
 
@@ -153,7 +153,15 @@ class SellTests(unittest.TestCase):
         self.assertEqual(log._sell_pass(), [])  # (LEAVE IT, or not yet: nothing sold)
         self.assertEqual(self.pack(), [90, 91, 92, 93])
         struct.pack_into("<H", self.m, box + sell.SB_TAKE, 2)  # (TAKE IT)
-        lines = log._sell_pass()
+        order, real = [], log.guest.write
+        log.guest.write = lambda at, data: (order.append(at), real(at, data))
+        try:
+            lines = log._sell_pass()
+        finally:
+            log.guest.write = real
+        # (the purse's sound asked before SB_DONE: SELL_ASK plays it as it draws the shop again, still open)
+        self.assertLess(order.index(hdr + dicelog.TSR_SOUND_REQ), order.index(box + sell.SB_DONE))
+        self.assertEqual(struct.unpack_from("<H", self.m, hdr + dicelog.TSR_SOUND_REQ)[0], sounds.PICK_SOUND)
         self.assertTrue(lines[0].startswith("Dag sells 1 things for 30 ceramic pieces"))
         self.assertEqual((struct.unpack_from("<H", self.m, box + sell.SB_DONE)[0], self.gd.money()), (2, self.money + 30))
         self.assertEqual(log._sell_pass(), [])  # (once)

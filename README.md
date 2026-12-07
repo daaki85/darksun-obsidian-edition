@@ -101,7 +101,10 @@ page](https://github.com/daaki85/darksun-obsidian-edition/issues).
   Arkana-Mechanika-Studios' rewrite of the game, whose list of the original's
   bugs it reproduces on purpose gave the leads for nine more ([which, and how
   each was checked](reports/enhanced-kept-bugs-2026-11-29.md); leads only, each
-  read again in the game's own code; none of its code or text is used).
+  read again in the game's own code; none of its code or text is used); and
+  [dsun_music](https://github.com/JohnGlassmyer/dsun_music), John Glassmyer's
+  tools for the games' files, whose region-tool the play kit's region maps are
+  ported from (MIT licence).
 - **Rules:** AD&D 2nd Edition's *Player's Handbook*, *Demihuman Deities*,
   *Player's Option: Combat & Tactics* and *Skills & Powers*, and the
   *Complete* handbooks (*Ranger's*, *Fighter's*, *Thief's* and *Barbarian's*,

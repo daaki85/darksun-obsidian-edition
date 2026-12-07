@@ -58,11 +58,16 @@ def make(spec):
     for k in classes:
         if k not in creation()['classes']:
             click(250, CLASS_Y[k])
-    if extra == 'water':
-        click(240, 105); click(240, 129)
-    click(232, 138); click(240, 106); click(240, 106 + 8 * kit)
+    # (the screen starts with nothing chosen, 2026-12-06: a priest's sphere, the kit's row and a
+    # discipline are each clicked, and DONE does nothing without them)
+    if any(k in (1, 2, 7) for k in classes):
+        click(240, 129 if extra == 'water' else 105)  # WATER, or AIR
+    click(232, 138); click(240, 106 + 8 * kit)  # KITS, then the kit's row (NO KIT for 0)
+    click(240, 138, wait=2)  # VIEW PSIONICS
+    if 6 not in classes:
+        click(250, 106, wait=2)  # P-KINESIS (a psionicist has all three)
     if extra == 'sphere2':
-        click(240, 138, wait=2); click(232, 138, wait=2)  # VIEW PSIONICS, then VIEW SPHERES: the spheres' list
+        click(232, 138, wait=2)  # VIEW SPHERES: the spheres' list
         click(240, 121, wait=2)  # FIRE, the second sphere
         if not creation()['sphere2']:
             click(240, 121, wait=2)

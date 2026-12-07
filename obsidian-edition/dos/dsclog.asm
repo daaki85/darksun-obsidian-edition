@@ -1957,7 +1957,7 @@ tail_go:
         pop gs
         ret
 
-; SOUND_TICK: from the map's main loop (PROBE_SCROLL, DS the game's), the sound the Loader asked
+; SOUND_TICK: from the map's main loop (PROBE_SCROLL) and after a sale (SHOP_LOOP), DS the game's: the sound the Loader asked
 ; for (SOUND_REQ), once. All registers kept.
 sound_tick:
         cmp word [cs:sound_req], 0xFFFF
@@ -5681,7 +5681,7 @@ probe_wp_disc_win:
         push bx
         push eax
         les bx, [WP_CREATION]
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN
         cmp byte [cs:ed_on], 0
         je .cleared
         call sheet_classes
@@ -10619,7 +10619,7 @@ probe_wp_class:
         cmp eax, [cs:wp_classes_seen]
         je .same
         mov [cs:wp_classes_seen], eax
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
 .same:  pop bx
         pop es
@@ -18755,7 +18755,7 @@ kit_stale:
         call sheet_classes
         cmp eax, [cs:wp_classes_seen]
         je .out
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
         mov bx, sp
         les bx, [ss:bx + 12]            ; (the INT's return, in the overlay, past CX and the call)
@@ -21458,6 +21458,7 @@ shop_loop:
         mov bx, sp
         mov [ss:bx + 34], ax
         mov [ss:bx + 36], dx
+        call sound_tick                 ; (a sale's purse, the shop still open: SOUND_REQ, given before SB_DONE)
 .test:  mov di, sp
         cmp word [SHINE_SCREEN], 1
         jmp ns_flags_iret
@@ -25155,20 +25156,19 @@ dust_tick:                      ; DS = the game's
         shl bx, 1
         push fs
         mov fs, [cs:far_seg]
-        sub ax, [fs:FAR_LAST_X + bx]
+        xchg ax, [fs:FAR_LAST_X + bx]   ; (its place noted, the last in AX: the move the place less it)
+        sub ax, [cs:t_x]
+        neg ax
         mov [cs:t_dx], ax
-        sub dx, [fs:FAR_LAST_Y + bx]
+        xchg dx, [fs:FAR_LAST_Y + bx]
+        sub dx, [cs:t_y]
+        neg dx
         mov [cs:t_dy], dx
-        mov ax, [cs:t_x]
-        mov [fs:FAR_LAST_X + bx], ax
-        mov ax, [cs:t_y]
-        mov [fs:FAR_LAST_Y + bx], ax
-        mov ax, [cs:t_dx]               ; walked a little (not a jump: an area loaded, someone placed)
-        call abs16
+        call abs16                      ; walked a little (not a jump: an area loaded, someone placed)
         cmp ax, JUMP_MOST
         jae .tpop
         mov cx, ax
-        mov ax, [cs:t_dy]
+        mov ax, dx
         call abs16
         cmp ax, JUMP_MOST
         jae .tpop
@@ -25190,10 +25190,11 @@ dust_tick:                      ; DS = the game's
         mov [cs:d_walked_at], ax
         mov bx, [cs:t_thing]
         add [fs:FAR_WALKED + bx], cl    ; (FS still the far block)
-        cmp byte [fs:FAR_WALKED + bx], DUST_STEP
+        mov al, [cs:d_step]             ; (DUST_STEP, longer while the puffs are all in use: PUFF_RAISE)
+        cmp [fs:FAR_WALKED + bx], al
         jb .tpop
-        sub byte [fs:FAR_WALKED + bx], DUST_STEP
-        cmp byte [fs:FAR_WALKED + bx], DUST_STEP
+        sub [fs:FAR_WALKED + bx], al
+        cmp [fs:FAR_WALKED + bx], al
         jb .one
         mov byte [fs:FAR_WALKED + bx], 0    ; (one puff a tick at most)
 .one:
@@ -25213,18 +25214,28 @@ dust_tick:                      ; DS = the game's
 
         SHARED_sgn16
 
+; The oldest puff (D_NEXT's) still in its life: none raised, and every walker's step a pixel longer,
+; so a game walking fast (Dark Sun Recompiled, a fast CPU in DOSBox) raises fewer puffs, all its walkers
+; alike, rather than cutting each short in its first half, before it spreads and fades: solid pale
+; dashes in rows behind the party (Daaki's recording, 2026-12-07). Each one raised a pixel shorter
+; again, down to DUST_STEP.
 puff_raise:                             ; behind T_THING's feet at (T_X, T_Y), walking (T_DX, T_DY)
-        mov ax, [cs:d_next]             ; the next in turn (the oldest, if all are in use)
-        inc word [cs:d_next]
-        cmp word [cs:d_next], PUFFS
-        jb .slot
-        mov word [cs:d_next], 0
-.slot:  imul si, ax, PUFF_SIZE
+        mov ax, [cs:d_next]             ; the next in turn (the oldest)
+        imul si, ax, PUFF_SIZE
         add si, FAR_PUFFS
         cmp byte [fs:si + 10], 0
         je .free
-        call puff_dirty                 ; (its ground drawn again without it)
-.free:  xor byte [cs:d_side], 1         ; (the feet in turn: a little to one side, then the other)
+        inc byte [cs:d_step]            ; (a few dozen at most: each needs a walker gone that far)
+        ret
+.free:  cmp byte [cs:d_step], DUST_STEP
+        jbe .next
+        dec byte [cs:d_step]
+.next:  inc ax
+        cmp al, PUFFS
+        jb .slot
+        xor ax, ax
+.slot:  mov [cs:d_next], ax
+        xor byte [cs:d_side], 1         ; (the feet in turn: a little to one side, then the other)
         mov ax, [cs:t_dx]
         call sgn16
         mov [cs:t_sx], ax
@@ -26303,6 +26314,7 @@ d_walked_at dw 0                ; when someone last took a step
 d_last     dw 0
 d_next     dw 0
 d_side     db 0
+d_step     db DUST_STEP              ; (PUFF_RAISE's: the pixels walked for each puff now)
 d_dirty    db 0
 d_x0       dw 0
 d_x1       dw 0

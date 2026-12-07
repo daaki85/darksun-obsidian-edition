@@ -17,7 +17,7 @@ sound of a quest done, as the cooked vulture's meal (vulture.py).
 import struct
 import time
 from collections import deque
-from typing import Deque, Optional, Tuple
+from typing import Deque, List, Optional, Tuple
 
 from . import game, itemgate
 from .game import GameData
@@ -91,6 +91,8 @@ class Items:
         self.things = (gd.load_seg + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
         self.items = game.far_pointer(self.guest, gd.ds, game.ITEMS_PTR)
         self.table = self.guest.read(self.things, THING_COUNT * 3)
+        self._records: Optional[bytes] = None  # (the whole item table, as read while held: _held_records)
+        self._records_at: Optional[Tuple[int, int]] = None  # (the hold and the writes it was read at)
 
     def thing(self, index: int):
         return struct.unpack_from("<Bh", self.table, index * 3)
@@ -100,7 +102,29 @@ class Items:
         whose index would read, and a write through it land, up to 200 KB past the table)."""
         if not 0 <= index < ITEM_RECORDS:
             raise ValueError(f"item record {index} past the table")
+        records = self._held_records()
+        if records is not None:
+            return records[index * game.ITEM_SIZE:(index + 1) * game.ITEM_SIZE]
         return self.guest.read(self.items + index * game.ITEM_SIZE, game.ITEM_SIZE)
+
+    def _held_records(self) -> Optional[bytes]:
+        """The whole item table in one read while the item gate holds the game still, read again after
+        any write of the Loader's (GuestMemory.writes) or a new hold; None otherwise (each record read
+        as asked for). A walk of every list (unlink: a sale's every item) read the records one by one
+        with the game paused: 2,344 reads for a sale of nine things, which held Recompiled on Windows
+        still for most of a second, its sound cut off (Daaki's videos, 2026-12-07)."""
+        gate = getattr(self.guest, "item_gate", None)
+        writes = getattr(self.guest, "writes", None)
+        if gate is None or not isinstance(writes, int) or getattr(gate, "still", False) is not True:
+            return None
+        at = (gate.holds, writes)
+        if self._records_at != at:
+            size = ITEM_RECORDS * game.ITEM_SIZE
+            records = self.guest.read(self.items, size)
+            if len(records) != size:
+                return None
+            self._records, self._records_at = records, at
+        return self._records
 
     def word(self, offset: int) -> int:
         return struct.unpack("<H", self.guest.read(self.gd.ds * 16 + offset, 2))[0]
@@ -219,6 +243,99 @@ def free(gd: GameData, item: int, what: str) -> None:
     took(item, what)
 
 
+THING_CREATURE = 2  # (a thing's kind: a creature, its index the creature's record)
+FIRST_DYNAMIC = THING_COUNT - DYNAMIC_THINGS  # (320: the first thing the game hands out from its free list)
+
+
+def _holders(gd: GameData, it: "Items", thing: int) -> List[int]:
+    """The addresses of the words that hold THING as an item list: a creature's three list heads (each
+    thing of kind 2's creature) and an item's contents (a container's)."""
+    out = []
+    creatures = game.table_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
+    for index in range(THING_COUNT):
+        kind, creature = it.thing(index)
+        if kind != THING_CREATURE or not 0 <= creature < itemgate.MAX_CREATURES:
+            continue
+        base = creatures + creature * game.CREATURE_SIZE
+        rec = gd.guest.read(base, game.CREATURE_SIZE)
+        out += [base + at for at in game.CREATURE_ITEM_LISTS if struct.unpack_from("<h", rec, at)[0] == thing]
+    table = gd.guest.read(it.items, ITEM_RECORDS * game.ITEM_SIZE)
+    out += [it.items + index * game.ITEM_SIZE + ITEM_CONTENTS for index in range(ITEM_RECORDS)
+            if struct.unpack_from("<h", table, index * game.ITEM_SIZE + ITEM_CONTENTS)[0] == thing]
+    return out
+
+
+def _free_thing(gd: GameData, it: "Items", thing: int) -> None:
+    """THING given back as the game's own routine gives one back (DSUN's 1A0A:03C1h, by 1A0A:0391h):
+    one of those it hands out (320-519) first on its free list, unless already there; any other made
+    kind 0."""
+    at = it.things + thing * 3
+    if not FIRST_DYNAMIC <= thing < THING_COUNT:
+        gd.guest.write(at, b"\0")
+        return
+    head = it.word(FREE_THINGS)
+    index, seen = head, 0
+    while 0 <= index < THING_COUNT and seen <= DYNAMIC_THINGS:  # (the routine's own look: on it already)
+        if index == thing:
+            return
+        index, seen = it.thing(index)[1], seen + 1
+    gd.guest.write(at, struct.pack("<BH", 0, head))
+    gd.guest.write(gd.ds * 16 + FREE_THINGS, struct.pack("<H", thing))
+    gd.guest.write(gd.ds * 16 + THINGS_USED, struct.pack("<H", max(0, it.word(THINGS_USED) - 1)))
+
+
+def release_list(gd: GameData, thing: int) -> bool:
+    """THING, an item list now empty (its first item 9999), given back as the game gives back a list it
+    empties: each word holding it (a creature's list head, a container's contents) made 9999 and the
+    thing freed (_free_thing). The game never leaves an empty list in a creature's head, and its routine
+    that looks through a creature's items (DSUN 0826:0344h and 040Bh, run by a script's look at the
+    party's items: a slave pens door's, for one) reads such a list's first item as item 9999, a record
+    9999 x 21 bytes into the item table; in the mod's game that read led back to the leader and round
+    again for good (Daaki's freeze in the slave pens, 2026-12-06: Gerakis's backpack emptied, most likely sold with S).
+    False, and THING left as it is, if nothing holds it (the pointer's, a map object's chest: the
+    game's own way for those) or a holder's word can't be written (the sequel's dice log writes the
+    party's alone)."""
+    it = Items(gd)
+    if not 0 <= thing < THING_COUNT or it.thing(thing) != (game.THING_ITEM, game.NO_ITEM):
+        return False
+    holders = _holders(gd, it, thing)
+    if not holders:
+        return False
+    none = struct.pack("<H", game.NO_ITEM)
+    for at in holders:
+        gd.guest.write(at, none)
+    if any(gd.guest.read(at, 2) != none for at in holders):  # (a write dropped: the thing kept for them)
+        for at in holders:
+            gd.guest.write(at, struct.pack("<H", thing))
+        return False
+    _free_thing(gd, Items(gd), thing)
+    return True
+
+
+def mend_empty_lists(gd: GameData) -> List[str]:
+    """Every creature's empty item list given back (release_list): those earlier Loaders left in a
+    save (the last item taken from a list: unlink before 2026-12-07, the S sale, a druid's armour, kit
+    gear). The names of those whose lists were mended."""
+    it = Items(gd)
+    creatures = game.table_pointer(gd.guest, gd.ds, game.CREATURES_PTR)
+    out = []
+    for index in range(THING_COUNT):
+        kind, creature = it.thing(index)
+        if kind != THING_CREATURE or not 0 <= creature < itemgate.MAX_CREATURES:
+            continue
+        rec = gd.guest.read(creatures + creature * game.CREATURE_SIZE, game.CREATURE_SIZE)
+        mended = False
+        for at in game.CREATURE_ITEM_LISTS:
+            head = struct.unpack_from("<h", rec, at)[0]
+            if 0 <= head < THING_COUNT and it.thing(head) == (game.THING_ITEM, game.NO_ITEM) \
+                    and release_list(gd, head):
+                mended = True
+                it = Items(gd)
+        if mended:
+            out.append(gd.creature_name(creature))
+    return out
+
+
 def with_xp(script: bytes, field_types: bytes = b"", original: Optional[bytes] = None) -> bytes:
     """The arena's script BODY_SCRIPT with the XP for finding the ring (see XP_REWARD). Nothing of
     the game's moves. ORIGINAL: the game's script SCRIPT was made from by another change (Semyon's
@@ -255,9 +372,10 @@ def with_xp(script: bytes, field_types: bytes = b"", original: Optional[bytes] =
 
 def unlink(gd: GameData, it: "Items", item: int, what: str, empty: bool = False) -> bool:
     """ITEM taken out of whatever list holds it and given back to the game's free list of item
-    records; the only one in its list only with EMPTY (a character's list may be empty, as a new
-    one is; a container's not). The lists are read again after the gate is held (IT as the
-    caller read them may be from before the game's last move: ring.held)."""
+    records; the only one in its list only with EMPTY (a character's list then given back, its head
+    9999, as the game leaves a list it empties: release_list; a container's not). The lists are read
+    again after the gate is held (IT as the caller read them may be from before the game's last move:
+    ring.held)."""
     if not 0 <= item < ITEM_RECORDS:
         return False
     it = held(gd)
@@ -287,6 +405,10 @@ def unlink(gd: GameData, it: "Items", item: int, what: str, empty: bool = False)
                     return False
                 gd.guest.write(gd.ds * 16 + FREE_ITEMS, struct.pack("<H", item))
                 took(item, what)
+                if before is None and not 0 <= after < game.NO_ITEM:  # (it was all the list held)
+                    if after != game.NO_ITEM:
+                        gd.guest.write(link, struct.pack("<H", game.NO_ITEM))
+                    release_list(gd, thing)
                 return True
             before, index = index, after
     return False

@@ -153,8 +153,8 @@ What the scores do:
   |---|---|---|---|---|---|---|---|---|---|
   | Shops ask | full price | 5% less | 10% less | 15% less | 20% less | 25% less | 30% less | 35% less | 40% less |
 
-  Shops pay 60% of an item's price when you sell. A magical item you sell stays
-  in the merchant's stock, to buy back; anything else sold is gone. *Without
+  Shops pay 60% of an item's price when you sell. A magical item you sell (and the
+  Eternal Light Coin) stays in the merchant's stock, to buy back; anything else sold is gone. *Without
   the mod:* CHA makes no difference to prices, shops pay the full price, and
   everything sold is gone. *In Wake of the Ravager:* the same, with a
   shopkeeper's own discount on top.
@@ -1461,7 +1461,7 @@ means no hiding: get clear first (a Shadowblade tries anyway).
   it goes by the floor under the hider: in a building it is out of the sun, in
   a roofless ruin it isn't.
 - **A lit light gives a hider away at night**: a held torch with fuel left, a
-  lantern or the Eternal Light coin halves its bearer's hiding, under a roof
+  lantern or the Eternal Light Coin halves its bearer's hiding, under a roof
   too (by day it makes no difference).
 - **Out of a fight**, Merzol, the named gladiator in the slave pens, warns
   the party off his haystack. The party's best thief (or ranger) tries to hide and then move
@@ -2069,7 +2069,7 @@ the **New spells** switch on):
 
 | Effect | Does |
 |---|---|
-| Blessed / Cursed | +1 / −1 to hit (Bless also +1 on saves); they cancel each other |
+| Blessed / Cursed | +1 / −1 to hit (Bless also +1 on saves); a curse ends a Bless, a Bless on someone cursed cancels the −1 while both last, and only Remove Curse ends a curse |
 | Hasted / Slowed | Hasted: double movement and attacks, +2 initiative; a system shock roll and a year older. Slowed: half, loses every other turn, −4 to hit, AC 4 worse, −2 initiative |
 | Paralyzed | no turns; fails every save; every blow hits it |
 | Stuck (Grease, Web, Entangle and the like) | can't move; Free Action stops it |

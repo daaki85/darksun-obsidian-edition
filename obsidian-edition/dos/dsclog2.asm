@@ -10788,14 +10788,16 @@ tr_used  db 0
 tr_reads db " reads the tome: WIS ", 0
 tr_wiser db " can grow no wiser.", 0
 tomes_read dw 0                 ; (for the tests)
-; NEW_SHEET (site 50, "sheet_new_tail"): "add sp,0Ah" (6957Dh; 3 bytes) after the creation screen's
+; NEW_SHEET (site 50, "sheet_new_tail"): "add sp,0Ah" (6E77Dh; 3 bytes) after the creation screen's
 ; memcpy (0:3F5Ah) of its template (360h:29h, the game's 42h bytes: GAME_SHEET_SIZE) into the new
-; character's sheet, the Loader's 48h (SHEET_SIZE: ravager's sheet patches): the six bytes past the
+; character's sheet (in 6E6D8h: DONE's copy, and the hit points' routine's, which rolls there and copies
+; back), the Loader's 48h (SHEET_SIZE: ravager's sheet patches): the six bytes past the
 ; template's (the weapon specs and the starting age's roll, +42h..+44h, then three spare) cleared, else
 ; they were the slot's last owner's; then the ADD SP done (the way back, its CS and flags and the
 ; game's BP moved up 10 over memcpy's arguments, the destination far at [BP+8] here). SHEETS_MADE
 ; counts them. All registers kept.
 GAME_SHEET_SIZE equ 0x42
+NS_DONE_RET equ 0x6E162 - 0x6D090   ; (the way back of DONE's call of the copy, 6E6D8h, in the creation overlay)
 new_sheet:
         push bp
         mov bp, sp
@@ -10805,7 +10807,12 @@ new_sheet:
         push ax
         les di, [bp + 8]                ; (memcpy's destination: the sheet)
         cmp byte [es:di + KIT_BYTE], KIT_OPEN
-        jne .kit                        ; (a kit taken back on the KIT page and none chosen: none)
+        jne .kit                        ; (no kit chosen on the KIT page: none, at DONE's copy; the hit
+        push bx                         ;   points' copies keep it open, the page's rows all open, as
+        mov bx, [bp]                    ;   the screen starts: 2026-12-06)
+        cmp word [ss:bx + 2], NS_DONE_RET
+        pop bx
+        jne .kit
         mov byte [es:di + KIT_BYTE], 0
 .kit:   add di, GAME_SHEET_SIZE
         xor ax, ax
@@ -17769,9 +17776,9 @@ cr_kit_stale:
         les bx, [WP_CREATION]
         call cr_classes_seen
         je .out
-        cmp byte [es:bx + KIT_BYTE], 0
+        cmp byte [es:bx + KIT_BYTE], KIT_OPEN
         je .out
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN   ; (none chosen: the rows all open, 2026-12-06)
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
         mov ax, ds
         add ax, USE_WHO_SEG
@@ -20514,7 +20521,7 @@ kp_disc_win:
         and al, SPHERE2_MASK
         mov [cs:ed_second], al
         jmp .kept
-.clear: mov byte [es:bx + KIT_BYTE], 0
+.clear: mov byte [es:bx + KIT_BYTE], KIT_OPEN
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
         cmp byte [cs:ed_on], 0
         je .kept
@@ -20734,7 +20741,7 @@ kp_class:
         cmp dword [cs:wp_classes_seen], 0xFFFFFFFF
         mov [cs:wp_classes_seen], eax
         je .same                ; (the first look: as they are)
-        mov byte [es:bx + KIT_BYTE], 0
+        mov byte [es:bx + KIT_BYTE], KIT_OPEN
         and byte [es:bx + SPHERE2], ~SPHERE2_MASK   ; (and an Elementalist's second sphere)
 .same:  pop bx
         pop es
@@ -25203,20 +25210,19 @@ dust_tick:                      ; DS = the game's
         shl bx, 1
         push fs
         mov fs, [cs:far_seg]
-        sub ax, [fs:FAR_LAST_X + bx]
+        xchg ax, [fs:FAR_LAST_X + bx]   ; (its place noted, the last in AX: the move the place less it)
+        sub ax, [cs:dt_x]
+        neg ax
         mov [cs:dt_dx], ax
-        sub dx, [fs:FAR_LAST_Y + bx]
+        xchg dx, [fs:FAR_LAST_Y + bx]
+        sub dx, [cs:dt_y]
+        neg dx
         mov [cs:dt_dy], dx
-        mov ax, [cs:dt_x]
-        mov [fs:FAR_LAST_X + bx], ax
-        mov ax, [cs:dt_y]
-        mov [fs:FAR_LAST_Y + bx], ax
-        mov ax, [cs:dt_dx]               ; walked a little (not a jump: an area loaded, someone placed)
-        call abs16
+        call abs16                      ; walked a little (not a jump: an area loaded, someone placed)
         cmp ax, JUMP_MOST
         jae .tpop
         mov cx, ax
-        mov ax, [cs:dt_dy]
+        mov ax, dx
         call abs16
         cmp ax, JUMP_MOST
         jae .tpop
@@ -25238,10 +25244,11 @@ dust_tick:                      ; DS = the game's
         mov [cs:d_walked_at], ax
         mov bx, [cs:dt_thing]
         add [fs:FAR_WALKED + bx], cl    ; (FS still the far block)
-        cmp byte [fs:FAR_WALKED + bx], DUST_STEP
+        mov al, [cs:d_step]             ; (DUST_STEP, longer while the puffs are all in use: PUFF_RAISE)
+        cmp [fs:FAR_WALKED + bx], al
         jb .tpop
-        sub byte [fs:FAR_WALKED + bx], DUST_STEP
-        cmp byte [fs:FAR_WALKED + bx], DUST_STEP
+        sub [fs:FAR_WALKED + bx], al
+        cmp [fs:FAR_WALKED + bx], al
         jb .one
         mov byte [fs:FAR_WALKED + bx], 0    ; (one puff a tick at most)
 .one:
@@ -25261,18 +25268,28 @@ dust_tick:                      ; DS = the game's
 
         SHARED_sgn16
 
+; The oldest puff (D_NEXT's) still in its life: none raised, and every walker's step a pixel longer,
+; so a game walking fast (Dark Sun Recompiled, a fast CPU in DOSBox) raises fewer puffs, all its walkers
+; alike, rather than cutting each short in its first half, before it spreads and fades: solid pale
+; dashes in rows behind the party (Daaki's recording, 2026-12-07). Each one raised a pixel shorter
+; again, down to DUST_STEP.
 puff_raise:                             ; behind T_THING's feet at (T_X, T_Y), walking (T_DX, T_DY)
-        mov ax, [cs:d_next]             ; the next in turn (the oldest, if all are in use)
-        inc word [cs:d_next]
-        cmp word [cs:d_next], PUFFS
-        jb .slot
-        mov word [cs:d_next], 0
-.slot:  imul si, ax, PUFF_SIZE
+        mov ax, [cs:d_next]             ; the next in turn (the oldest)
+        imul si, ax, PUFF_SIZE
         add si, FAR_PUFFS
         cmp byte [fs:si + 10], 0
         je .free
-        call puff_dirty                 ; (its ground drawn again without it)
-.free:  xor byte [cs:d_side], 1         ; (the feet in turn: a little to one side, then the other)
+        inc byte [cs:d_step]            ; (a few dozen at most: each needs a walker gone that far)
+        ret
+.free:  cmp byte [cs:d_step], DUST_STEP
+        jbe .next
+        dec byte [cs:d_step]
+.next:  inc ax
+        cmp al, PUFFS
+        jb .slot
+        xor ax, ax
+.slot:  mov [cs:d_next], ax
+        xor byte [cs:d_side], 1         ; (the feet in turn: a little to one side, then the other)
         mov ax, [cs:dt_dx]
         call sgn16
         mov [cs:dt_sx], ax
@@ -25409,6 +25426,7 @@ d_walked_at dw 0                ; when someone last took a step
 d_last     dw 0
 d_next     dw 0
 d_side     db 0
+d_step     db DUST_STEP              ; (PUFF_RAISE's: the pixels walked for each puff now)
 d_dirty    db 0
 d_x0       dw 0
 d_x1       dw 0
@@ -27336,6 +27354,7 @@ sell_ask_t:
         push word 1
         call far [cs:sb_far]
         add sp, 2
+        call sound_tick                 ; (the purse, the shop still open: SOUND_REQ, given before SB_DONE)
 .out:   pop gs
         ret
 .far_at:                                ; (SB_FAR the game's AX:BX, AX a DSUN.EXE segment, less its load's)
@@ -30171,7 +30190,7 @@ MOD_SOUND     equ 140           ; (sounds.HIDE_SOUND; PICK_SOUND the next)
 MOD_SOUNDS    equ 2
 RAV_MOD_SOUND equ 239           ; (sounds.RAV_HIDE_SOUND; RAV_PICK_SOUND the next, the table's last)
 SOUNDS        equ 241           ; (the sequel's table's entries: sounds.RAV_SOUNDS)
-; SOUND_TICK: from the map's main loop (PROBE_SCROLL, DS the game's), the sound the Loader asked for
+; SOUND_TICK: from the map's main loop (PROBE_SCROLL) and after a sale (SELL_ASK), DS the game's: the sound the Loader asked for
 ; (SOUND_REQ), once. All registers kept.
 sound_tick:
         push gs

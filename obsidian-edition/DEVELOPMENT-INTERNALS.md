@@ -378,7 +378,9 @@ leaves. The ways to free the segment:
   `SP_NOW`, `IS_PRESERVER`): 1,264 bytes of the segment, 20 paragraphs more upper memory. They were
   chosen from the source: no call, `INT`, far jump or jump out of the routine, no stack read by depth, no
   data of its own and no other use of CS or GS, not reached by falling into it, not reading the flags it is
-  handed, and not run per pixel or per figure drawn (`SC_FIND`, `CP_ADDR` and `POINTER_OVER` stay);
+  handed, and not run per pixel or per figure drawn (`SC_FIND`, `CP_ADDR` and `POINTER_OVER` stay).
+  Four have since been folded, the routine itself `X_FAR` with `RETF`s and no `X_T` stub (`NOTE_SHOT`,
+  `DROP_EFFECT`, `CHA_PRICE`, `GAME_DIE`: room for the fire priests' new spells, 2026-12-06);
 - **DSCLOG's PSP** (the 100h bytes before the header, kept with it): from 5Ch to FFh it holds
   what DOS gave the program as it started (two FCBs and the command line), which nothing reads
   after DSCLOG stays resident, and `KEEP`'s stack while it installs. A buffer of the Loader's
@@ -843,6 +845,16 @@ the writes right after it. A write outside a pass (a tool's) has the lists
 looked at over the wait first, without pausing. The Loader lets the game go if
 it exits mid-pass (`atexit`).
 
+**Short holds.** The game stands still for as long as the Loader works with it held, so the work done then is kept to
+few calls into the game's memory, each a system call (and on Windows slower still with another thread reading beside
+it): a sale of nine things once made 2,554 reads held, a list walk a record at a time (`ring.unlink` for each thing
+sold), and Recompiled on Windows stood still most of a second, its sound cut out (2026-12-07). While the gate holds the
+game still (`ItemGate.still`: held and paused), `ring.Items.item` serves records from the whole item table read in one
+go, read again after any write of the Loader's (`GuestMemory.writes` counts them; the sequel's `ReadOnlyGuest` passes
+its writes through to it) or a new hold (`ItemGate.holds`); `covers` takes the tables' places from the gate's own look
+rather than reading the pointers each write; and the stats thread (`answer_stats_in_background`, a look every
+millisecond) waits until the game is let go. Not held, every record is read as asked for, as the game has it then.
+
 The gate's look sees the free lists' heads, the area and the tables' places, not an item the game
 moves between two lists in its wait (an inventory drag, a GIVE): a link read before the wait would
 then be written over the move, one list run into another (the code audit of 2026-11-18 found it
@@ -994,7 +1006,22 @@ moves what is left in the held list: backpack items to the
 backpack's list, and worn things that aren't weapons (starting armour, a
 cloak) to the worn list. Worn items found in `+0x0c` are left alone (the
 game's own party starts with its armour in `+0x08`, where the screen puts it:
-Gerakis's arm armour in a new game). Items are 21-byte records (`DS:0x165D`), item types 20-byte ones
+Gerakis's arm armour in a new game).
+
+**A list emptied is given back.** A list is a thing of kind 1 whose word is its first item; the game
+never leaves one empty in a creature's head: a list it empties is given back (the head 9999, the thing
+on its free list: DSUN's 1A0A:0391h). Its look through a creature's items (0826:0344h over the three
+heads, 0826:040Bh down each list and into containers, run by a script's look at the party's items: a
+slave pens door's, for one) reads an empty list's first item as item 9999, a record 9999 x 21 bytes
+into the item table, and takes whatever words are there as more objects; in the mod's game they led
+back to the leader, and the look went round for good (Daaki's freeze in the slave pens, 2026-12-06,
+on Dark Sun Recompiled and in DOSBox alike: Gerakis's backpack emptied, most likely sold with S). So `ring.unlink` gives
+back a list whose last item it takes (`ring.release_list`: each head or container's contents holding
+it made 9999, the thing freed as the game frees one), as do the sale's `buyback._empty`, and the dice
+log's `empty_lists` step gives back, once a game is loaded, the empty lists earlier Loaders left in
+saves (`ring.mend_empty_lists`; the sequel's the party's alone, the heads it may write).
+
+Items are 21-byte records (`DS:0x165D`), item types 20-byte ones
 (`DS:0x1669`, 115 of them, from GPLDATA.GFF; DSCLOG adds the Loader's own types after them, from
 `game.GAME_TYPES` up):
 

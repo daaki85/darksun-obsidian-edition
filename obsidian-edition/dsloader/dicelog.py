@@ -745,6 +745,7 @@ class DiceLog:
         self.quest_state: Optional[quests.State] = None  # (the game's flags and numbers as last read: _quest_look)
         self._party_changed_at = 0.0
         self._saves_mended_at: Optional[float] = None  # (the load whose party's saves _mend_saves has put)
+        self._empty_lists_at: Optional[float] = None  # (the load whose empty item lists _empty_lists has given back)
         self._party_clock: Optional[int] = None  # (the game's clock at _party_check's last look: back means a game loaded)
         self._aging_at: Optional[Tuple[bytes, int, tuple]] = None  # (natural aging: the last look's party, clock, count and years)
         self._next_effect_check = 0.0
@@ -775,6 +776,7 @@ class DiceLog:
         self._hp: Dict[int, int] = {}  # creature index -> HP at the last look
         self._hp_who: Dict[int, Tuple[int, bytes]] = {}  # creature index -> (combatant, its record's name) at the last look
         self._spell_until = 0.0  # HP changes before this are a spell's doing
+        self._source_rolled: Optional[int] = None  # (_damage_source's matched roll)
         self._acid_burn = False  # an Acid burn's line just given (its damage's duration roll follows)
         self._charges_ahead: Dict[Tuple[int, int], float] = {}  # charges this poll still to tell of
         self._charged: set = set()  # (combatant, effect) with charges, at this poll and the last
@@ -1116,9 +1118,9 @@ class DiceLog:
             self._sell_offered = None  # (once: not sold again each pass)
             raise
         self._sell_offered = None
-        self.guest.write(box + sell.SB_DONE, struct.pack("<H", seq))
-        if paid:
+        if paid:  # (before SB_DONE: SELL_ASK plays it as it draws the shop again, the shop still open)
             self.guest.write(self.tsr_hdr + TSR_SOUND_REQ, struct.pack("<H", sounds.PICK_SOUND))
+        self.guest.write(box + sell.SB_DONE, struct.pack("<H", seq))
         return lines
 
     def _locks_pass(self) -> None:
@@ -1436,6 +1438,10 @@ class DiceLog:
         def run() -> None:
             step = STATS_ANSWER_STEP
             while not self._stats_stop.wait(step):
+                gate = getattr(self.guest, "item_gate", None)
+                if getattr(gate, "still", False) is True:  # (the game held for the main loop's item writes:
+                    step = STATS_ANSWER_STEP                 #   it asks nothing meanwhile, and a look each
+                    continue                                 #   ms only slowed those writes, on Windows most)
                 try:  # (unattached: the idle step, not a look every millisecond)
                     step = STATS_ANSWER_STEP if self._answer_stats() else STATS_ANSWER_IDLE
                 except Exception:  # (DOSBox gone or restarting: the main loop attaches again)
@@ -2629,10 +2635,13 @@ class DiceLog:
                 why = "Out Cold" if was_out_cold else self._paralyzed(combatant)
                 out_cold = f" ({why}: the most the dice can do)" if why else ""
                 also = f" and {hit} from the hit" if hit else ""
-                spell_id, spell_name = self._damage_source(before - hp - hit)
+                spell_id, spell_name = self._damage_source(before - hp - hit, killed=hp <= 0)
                 halved = g.damage_halved_by(combatant, spell_id) if spell_id is not None else None
                 halved = f" (halved: {halved})" if halved else ""
-                out.append(f"  {who} takes {before - hp - hit} from {spell_name}{halved}{out_cold}{also}, {left}")
+                rolled = self._source_rolled
+                rest = f" (all it had: {rolled} rolled)" \
+                    if hp <= 0 and rolled and before - hp - hit not in (rolled, rolled // 2) else ""
+                out.append(f"  {who} takes {before - hp - hit} from {spell_name}{halved}{rest}{out_cold}{also}, {left}")
             elif hp - before == 1 and rec[game.CREATURE_ABILITIES + 2] >= REGENERATES:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
@@ -2773,17 +2782,27 @@ class DiceLog:
             return None
         return monsters.weapon_reason(d) if d is not None else None
 
-    def _damage_source(self, lost: int) -> Tuple[Optional[int], str]:
-        """The spell an HP loss of LOST came from: the latest recent roll it matches, whole or
-        halved (taken off the list), else the spell being cast. A poison's fixed damage (a monster's
-        poisoned hit, a Poisoner's) is its own, its save the latest: no roll to match."""
+    def _damage_source(self, lost: int, killed: bool = False) -> Tuple[Optional[int], str]:
+        """The spell an HP loss of LOST came from: a recent roll it matches, whole or halved (taken
+        off the list), the spell being cast's first, the latest first, else the spell being cast. A
+        loss that KILLED is the HP that was left, so any roll as big matches it (a Fireball's 38 on a
+        foe with 21 left read "takes 21 from Ice Storm", an earlier round's unmatched roll of 21,
+        2026-12-07). A poison's fixed damage (a monster's poisoned hit, a Poisoner's) is its own, its
+        save the latest: no roll to match."""
+        self._source_rolled = None
         if self._spell_id in game.POISON_DAMAGE and lost == game.POISON_DAMAGE[self._spell_id]:
             return self._spell_id, self._spell_name
-        for i in range(len(self._recent_damage) - 1, -1, -1):
-            spell, rolled = self._recent_damage[i]
-            if lost in (rolled, rolled // 2):
-                del self._recent_damage[i]
-                return spell, self.game.spell_name(spell)
+        tests = [lambda rolled: lost in (rolled, rolled // 2)]
+        if killed:
+            tests.append(lambda rolled: lost <= rolled)
+        for ours in (True, False):
+            for matches in tests:
+                for i in range(len(self._recent_damage) - 1, -1, -1):
+                    spell, rolled = self._recent_damage[i]
+                    if (spell == self._spell_id) == ours and matches(rolled):
+                        del self._recent_damage[i]
+                        self._source_rolled = rolled
+                        return spell, self.game.spell_name(spell)
         return self._spell_id, self._spell_name
 
     def _spell_cast(self, spell: Optional[int], now: float) -> None:
@@ -2937,6 +2956,18 @@ class DiceLog:
             return []
         self._saves_mended_at = self._party_changed_at
         return savemend.mend(gd)
+
+    def _empty_lists(self) -> List[str]:
+        """Once a game is loaded (and as the log attaches): every creature's empty item list given back
+        as the game does (ring.mend_empty_lists), those an earlier Loader left in the save, which could
+        stop the game for good where a script looks at the party's items (Daaki's slave pens door,
+        2026-12-06). Not on the creation screen; the game busy with its lists (ItemsBusy): the next pass."""
+        gd = self.game
+        if gd is None or self._empty_lists_at == self._party_changed_at or aging._creating(gd):
+            return []
+        names = ring.mend_empty_lists(gd)
+        self._empty_lists_at = self._party_changed_at
+        return [f"{name}'s empty item list given back (an earlier Loader's)" for name in names]
 
     def _party_check(self, now: float) -> bool:
         """True for a while after the party changes (a game was loaded): what's there is not news."""
@@ -4769,10 +4800,14 @@ class DiceLog:
         for _, cls, _, text, _ in rolls:
             by_class.setdefault(cls, []).append(text)
         parts = []
+        no_sphere = g.creation_sphere_open()
         for cls, texts in by_class.items():
             rule = g.level_hp_rule(cls)
             die = f" d{kits.hit_die(self._kit(sheet), rule.sides)}" if rule else ""
-            parts.append(f"{game.CLASS_NAMES.get(cls, f'class {cls}')}{die} per level: {' + '.join(texts)}")
+            name = game.CLASS_NAMES.get(cls, f'class {cls}')
+            if no_sphere:  # (a priest's sphere not chosen yet: the game's stand-in class is the first's)
+                name = name.split(" (")[0]
+            parts.append(f"{name}{die} per level: {' + '.join(texts)}")
         rolled = sum(r[2] for r in rolls)
         steps = "; ".join(parts)
         if len(sheet) < game.SHEET_SIZE:
@@ -5331,6 +5366,7 @@ DiceLog.PASS = (
     PassStep("tracker", lambda log, now, loading: log.tracker.check(now), LOADED),
     PassStep("item_watches", lambda log, now, loading: log._item_watches(), LOADED),
     PassStep("mend_saves", lambda log, now, loading: log._mend_saves(), LOADED),  # (a loaded party's saves: savemend)
+    PassStep("empty_lists", lambda log, now, loading: log._empty_lists(), LOADED, says=False),  # (empty item lists: ring)
     PassStep("arena_ring", lambda log, now, loading: log._arena_ring(now), LOADED),
     PassStep("drawn", lambda log, now, loading: log._drawn(now), LOADED),
     PassStep("kalzith_sold_out", lambda log, now, loading: log._kalzith_sold_out(), LOADED, says=False),
