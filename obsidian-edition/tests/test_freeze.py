@@ -278,8 +278,8 @@ class BundleTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             names = self.game(root)
             log = os.path.join(root, "dsun.log")
-            with open(log, "w") as f:
-                f.write("x" * 10 + "\nstarted C:\\Users\\pat\\dsun.exe\n")
+            with open(log, "wb") as f:  # (bytes: Windows' text mode would write \r\n)
+                f.write(b"x" * 10 + b"\nstarted C:\\Users\\pat\\dsun.exe\n")
             with mock.patch.object(freeze, "LOG_BYTES", 40):
                 files, lines = freeze.bundle_files(root, False, True, [log, os.path.join(root, "gone.log")])
             got = dict(files)
