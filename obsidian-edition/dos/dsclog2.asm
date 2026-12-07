@@ -10225,6 +10225,13 @@ TH_THAC0      equ 0x16                  ; (the creature's THAC0; SL's +1Fh)
         mov word [cs:th_call], %2
         call far [cs:th_call]
 %endmacro
+%macro th_far_gs 2                      ; TH_FAR from the tail (GS the segment, SEG_GS): its TH_CALL is the segment's,
+        mov ax, ds                      ; not CS's (a [cs:th_call] there wrote over the tail's own code: RP_KNOWS_T
+        add ax, %1                      ; put a word in KIT_OPEN_AT_T's call at a rest, 2026-12-07)
+        mov [gs:th_call + 2], ax
+        mov word [gs:th_call], %2
+        call far [gs:th_call]
+%endmacro
 th_site:
         sti
         pushad
@@ -11229,7 +11236,7 @@ rp_knows_t:                             ; (RP_KNOWS, the tail's: TAIL_CALL, GS t
         push es
         push di
         push word [gs:rp_spell]
-        th_far RP_KNOWS_STUB, 0x25
+        th_far_gs RP_KNOWS_STUB, 0x25
         add sp, 4
         cmp al, 1                       ; (CF set for AL 0: the answer the other way)
         cmc
