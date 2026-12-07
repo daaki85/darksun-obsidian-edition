@@ -22,8 +22,8 @@ jobs:
         with:
           python-version: "3.12"
           architecture: x64
-      - name: The emulator for DSCLOG's tests
-        run: python -m pip install unicorn==2.1.4
+      - name: The emulator for DSCLOG's tests, and numpy and Pillow for the play kit's regionmap.py
+        run: python -m pip install unicorn==2.1.4 numpy pillow
       - name: nasm, for the DOS programs' rebuild checks (DSCLOG.EXE, GAMEEND.COM, UMBPLUS.COM)
         # (2.16.01, the version DSCLOG.EXE is built with: nasm 3 encodes it otherwise, so the rebuild
         # checks failed and the tests read the wrong symbols, 2026-11-10)
@@ -70,14 +70,14 @@ jobs:
         if: steps.games.outputs.have
         with:
           python-version: "3.12"
-      - name: Packages (innoextract, NASM, unicorn, a display for the window's tests)
+      - name: Packages (innoextract, NASM, unicorn, numpy and Pillow, a display for the window's tests)
         if: steps.games.outputs.have
         # (Ubuntu 24.04's nasm is 2.16.01, the version DSCLOG.EXE is built with, as on Windows)
         run: |
           sudo apt-get update -q
           sudo apt-get install -y -q innoextract nasm xvfb
           nasm -v | grep -qw 2.16.01
-          python -m pip install -q unicorn==2.1.4
+          python -m pip install -q unicorn==2.1.4 numpy pillow
       - name: The games (outside the checkout)
         if: steps.games.outputs.have
         run: sh ../.github/scripts/ci_games.sh ../install "$RUNNER_TEMP/games" && rm -rf ../install
