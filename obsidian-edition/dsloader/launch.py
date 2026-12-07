@@ -202,15 +202,51 @@ def gus_patches(settings: dict) -> Optional[str]:
     return path if isinstance(path, str) and path and os.path.exists(path) else None
 
 
-def recompiled_env(settings: dict) -> Dict[str, str]:
-    """The recompiled program's environment: the Loader's, with the Game window's size
-    (recompiled_window_env) and the GUS patches the settings name (DS_GUS_PATCHES; with none, the
-    program's own dsun.ini decides)."""
-    env = recompiled_window_env(settings, os.environ)
-    path = gus_patches(settings)
-    if path:
-        env["DS_GUS_PATCHES"] = path
+# The Options tab's "Dark Sun Recompiled" section: switches that only the recompiled program reads,
+# for both games, passed as its environment variables (recompiled_env). Each left at its default
+# passes nothing, so the program's own dsun.ini (or a variable set by hand) decides.
+WIDE_VIEW_SETTING = "recompiled_wide"     # False: DS_WIDE=0, the game's own 4:3 picture
+GLIDE_SETTING = "recompiled_glide"        # False: DS_WIDE_GLIDE=0, each scroll step at once
+ZOOM_SETTING = "recompiled_zoom"          # "2".."5": DS_WIDE_ZOOM, the map's zoom at the start
+ZOOMS = ("2", "3", "4", "5")              # ("": the last one used, which the program remembers)
+RIM_SETTING = "recompiled_rim_hz"         # "20" or "15": DS_RAV_RIM_HZ, Ravager's wide rim redrawn less
+RIM_RATES = ("20", "15")                  # ("": every frame)
+MT32_SETTING = "mt32_roms"                # a folder: DS_MT32_ROMS, the MT-32's ROMs
+FULL_LOG_SETTING = "recompiled_full_log"  # True: DS_LOG=full, every line in dsun.log
+
+
+def mt32_roms(settings: dict) -> Optional[str]:
+    """The MT-32 ROMs' folder the settings name, if it is there; None otherwise."""
+    path = settings.get(MT32_SETTING)
+    return path if isinstance(path, str) and path and os.path.isdir(path) else None
+
+
+def recompiled_switches_env(settings: dict, env: Dict[str, str]) -> Dict[str, str]:
+    """ENV with the Options tab's Dark Sun Recompiled switches: DS_WIDE, DS_WIDE_GLIDE, DS_WIDE_ZOOM,
+    DS_RAV_RIM_HZ, DS_MT32_ROMS, DS_LOG and DS_GUS_PATCHES, each only when the settings ask it."""
+    env = dict(env)
+    if settings.get(WIDE_VIEW_SETTING) is False:
+        env["DS_WIDE"] = "0"
+    if settings.get(GLIDE_SETTING) is False:
+        env["DS_WIDE_GLIDE"] = "0"
+    if settings.get(ZOOM_SETTING) in ZOOMS:
+        env["DS_WIDE_ZOOM"] = settings[ZOOM_SETTING]
+    if settings.get(RIM_SETTING) in RIM_RATES:
+        env["DS_RAV_RIM_HZ"] = settings[RIM_SETTING]
+    if settings.get(FULL_LOG_SETTING) is True:
+        env["DS_LOG"] = "full"
+    for key, path in (("DS_MT32_ROMS", mt32_roms(settings)), ("DS_GUS_PATCHES", gus_patches(settings))):
+        if path:
+            env[key] = path
     return env
+
+
+def recompiled_env(settings: dict) -> Dict[str, str]:
+    """The recompiled program's environment, either game: the Loader's, with the Options tab's Dark
+    Sun Recompiled switches (recompiled_switches_env: the wide view, the MT-32's ROMs, the GUS patches
+    and the rest) and the Game window's size (recompiled_window_env, which needs the wide view's
+    choice first)."""
+    return recompiled_window_env(settings, recompiled_switches_env(settings, os.environ))
 
 
 def gus_line(settings: dict) -> str:
@@ -222,9 +258,21 @@ def gus_line(settings: dict) -> str:
     named = settings.get(GUS_SETTING)
     if isinstance(named, str) and named:
         return f"The GUS patches aren't there any more ({named})."
-    return ("No GUS patches chosen: Dark Sun Recompiled plays the FM music (or the MT-32's, with its ROMs in its "
-            "dsun.ini). Gravis's own MIDI folder, or a patch set with a TiMidity .cfg such as freepats or "
+    return ("No GUS patches chosen: Dark Sun Recompiled plays the FM music (or the MT-32's, with its ROMs "
+            "chosen above). Gravis's own MIDI folder, or a patch set with a TiMidity .cfg such as freepats or "
             "eawpats, gives the UltraSound's music.")
+
+
+def mt32_line(settings: dict) -> str:
+    """What the MT-32's ROMs give Dark Sun Recompiled, for the Options tab."""
+    path = mt32_roms(settings)
+    if path:
+        return f"With Dark Sun Recompiled the music plays as on a Roland MT-32, from the ROMs in {path}."
+    named = settings.get(MT32_SETTING)
+    if isinstance(named, str) and named:
+        return f"The MT-32 ROMs' folder isn't there any more ({named})."
+    return ("No MT-32 ROMs chosen: Dark Sun Recompiled takes them from its own dsun.ini's mt32roms= line, if it "
+            "has one. The ROMs aren't part of either program: choose the folder you keep yours in.")
 
 
 def drives() -> Iterator[str]:
@@ -543,9 +591,11 @@ WIDE_SIZES = ((960, 540), (1280, 720), (1600, 900), (1920, 1080), (2560, 1440))
 DEFAULT_WIDE = (1280, 720)
 
 
-def recompiled_wide(env: Optional[Dict[str, str]] = None) -> bool:
-    """Whether Dark Sun Recompiled, started with ENV (the Loader's own by default), has its wide view:
-    on unless DS_WIDE=0."""
+def recompiled_wide(env: Optional[Dict[str, str]] = None, settings: Optional[dict] = None) -> bool:
+    """Whether Dark Sun Recompiled, started with ENV (the Loader's own by default) and SETTINGS, has its
+    wide view: on unless DS_WIDE=0 or the Options tab's Wide view switch is off (WIDE_VIEW_SETTING)."""
+    if settings is not None and settings.get(WIDE_VIEW_SETTING) is False:
+        return False
     return (os.environ if env is None else env).get("DS_WIDE") != "0"
 
 
@@ -1437,7 +1487,10 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear"
                    "cycles": DEFAULT_SPEED, "picture": DEFAULT_PICTURE, midiout.SETTING: midiout.DEFAULT,
                    dosboxx.SETTING: None,  # (none chosen: DOSBox-X when one is found, else GOG's: dosboxx.engine)
                    "combat_log_level": "short", "defiler_scrolls": True, NEW_ITEMS: True,
-                   "sl_interface": True}  # (sl_interface: the sequel drawn with Shattered Lands' screens and icons, ravui)  # (combatlog.SHORT, the panel's level unless chosen)
+                   "sl_interface": True,
+                   # (Dark Sun Recompiled's section: recompiled_switches_env)
+                   WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, ZOOM_SETTING: "", RIM_SETTING: "",
+                   FULL_LOG_SETTING: False}  # (sl_interface: the sequel drawn with Shattered Lands' screens and icons, ravui)  # (combatlog.SHORT, the panel's level unless chosen)
 
 
 def effective_switches(settings: dict) -> Dict[str, object]:
@@ -1608,7 +1661,7 @@ def _launch_wotr_recompiled(game_dir: str, settings: dict, program: str) -> Tupl
     _prepare_wotr(game_dir, settings)
     _clear_end_files()
     proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)),
-                            env=widesheet.environment(recompiled_window_env(settings, os.environ)))
+                            env=widesheet.environment(recompiled_env(settings)))
     widesheet.started(proc.pid)
     STARTED = program
     return proc, None

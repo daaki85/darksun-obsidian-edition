@@ -232,7 +232,9 @@ for both games; F11 or Alt+Enter switches to full screen while playing.
 On the Options tab, **Picture and music** has two more choices for DOSBox, also from the next
 start: the **Picture** (Plain, Scanlines, TV or Sharp) and the **Music device** (Windows' default,
 or another MIDI device you have installed, such as a software synthesizer with a soundfont):
-[Picture and music](FEATURES.md#picture-and-music).
+[Picture and music](FEATURES.md#picture-and-music). Its **Dark Sun Recompiled** section holds
+what only Dark Sun Recompiled reads: the wide view, smooth scrolling, the map's zoom, the sequel's
+map edge, MT-32 ROMs, GUS patches and a full log: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled).
 
 Load your game. The party's stats fill in by themselves, and rolls appear in
 the **Dice log** tab as they happen.
@@ -345,7 +347,7 @@ switches Shattered Lands' screens and icons in the sequel. **Restore defaults**,
 tab, sets them all back (after asking). In a window too small to show the open sections, the tab
 scrolls (scrollbar, mouse wheel, or arrow and page keys once it has the focus).
 
-![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, day and night, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music (with GUS patches), Wake of the Ravager and Saves (quick saves and autosaves)](docs/options.png)
+![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, day and night, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music, Dark Sun Recompiled, Wake of the Ravager and Saves (quick saves and autosaves)](docs/options.png)
 
 The **All fields** and **Memory tools** tabs are for mapping the game's memory
 ([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)).
@@ -533,7 +535,7 @@ Every switch on the Loader's **Options** tab, in the tab's order and under its
 sections, with the words the Loader gives it. They count in games started from
 the Loader or its `.bat` files. **Restore defaults**, at the bottom of the tab,
 sets every switch back to the default below; it leaves the Wake of the Ravager folder, the DOSBox-X
-program, the soundfont file, the GUS patches and the settings [elsewhere in the Loader](#elsewhere-in-the-loader) as they are. Where a row lists
+program, the soundfont file, the MT-32 ROMs, the GUS patches and the settings [elsewhere in the Loader](#elsewhere-in-the-loader) as they are. Where a row lists
 choices (separated by /), one of them is picked.
 
 **Takes effect** says when a change counts:
@@ -617,7 +619,18 @@ once.")
 | Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture and music](FEATURES.md#picture-and-music) |
 | Music device | Windows' default | next start | a MIDI device of Windows' to play the game's music, by name: [Picture and music](FEATURES.md#picture-and-music) |
 | Choose a soundfont file... | (a button) | | with DOSBox-X as the engine, the soundfont (a `.sf2` file of your own) its built-in synthesizer plays the music through; **No soundfont** forgets it: [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) |
-| GUS patches (Dark Sun Recompiled only) | none (the program's own `dsun.ini` decides: the FM music) | next start | its buttons **Choose a folder...**, **Choose a .cfg file...** and **No patches**: Gravis UltraSound patches (`.pat`) of yours, a folder or a TiMidity `.cfg`, for Shattered Lands' GUS music on Dark Sun Recompiled: [Picture and music](FEATURES.md#picture-and-music) |
+
+**Dark Sun Recompiled (from the next start)**
+
+| Loader label | Default | Takes effect | Details |
+|---|---|---|---|
+| Wide view: the map around the game's own view, in a 16:9 window (off: the game's own 4:3 picture throughout) | on | next start | Dark Sun Recompiled's wide view; off, the Game window list offers the 4:3 sizes: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Map zoom at the start | The last one used (the default) | next start | 2x to 5x; the mouse wheel still zooms while playing: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Wake of the Ravager's map edge | Every frame (the default) | next start (of the sequel) | 20 or 15 times a second for a slower PC: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| MT-32 ROMs | none (the program's own `dsun.ini` decides) | next start | its buttons **Choose a folder...** and **No ROMs**: the folder of a Roland MT-32's ROMs of yours: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| GUS patches | none (the program's own `dsun.ini` decides: the FM music) | next start | its buttons **Choose a folder...**, **Choose a .cfg file...** and **No patches**: Gravis UltraSound patches (`.pat`) of yours, a folder or a TiMidity `.cfg`, for Shattered Lands' GUS music: [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
+| Full log: every line in dsun.log, none left out, for a bug report (the log grows large) | off | next start | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) |
 
 **Wake of the Ravager (optional)** and **Saves**
 
