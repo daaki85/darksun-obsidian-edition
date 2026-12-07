@@ -433,6 +433,21 @@ PATCHES: Tuple[Patch, ...] = (
     _sl("party_best", 0x8C60E),     # a thief skill rolled for the whole party went to the first member
     _sl("free_attack_striker", 0x239E1),  # a free attack's actions asked by the combat record's index
     _sl("free_attack_mover", 0x239FC),
+    # A figure's held step drawn as its animation stops (the sequel's own bug): the strike loop (overlay
+    # F25Dh:0986h, file 8F2D6h) ticks the animations once more when a figure's next step is a held one (its
+    # step's byte 2, bit 2: the stand after a blow), so it is drawn, then takes the figure off the animated
+    # list. The tick does nothing until the timer has ticked since the last one (DS:265Ah), and it comes at
+    # once, so most times the figure stopped on the blow's last frame and stood in it until its next move.
+    # Shattered Lands' step routine stops a figure itself as it draws a held step, so it hasn't the bug. The
+    # tick's argument ("cmp word [1440h],1 / jne / mov ax,1 / jmp / xor ax,ax", 14 bytes) worked out the
+    # same way after "inc byte [265Ah]", so the tick runs (the others due move on a little early, as at a
+    # timer tick).
+    Patch("held_step_drawn", 0x8F360, bytes.fromhex("833e4014017505b80100eb0233c0"),
+          bytes.fromhex("fe065a26"     # inc byte [265Ah]: a tick due
+                        "31c0"         # xor ax, ax
+                        "833e401401"   # cmp word [1440h], 1
+                        "7501"         # jne +1
+                        "40")),        # inc ax
     # attacks of opportunity (SL's aoo_*, DSCLOG2's ATTACKS OF OPPORTUNITY): the walk loop's distance test
     # (1E797h: the blow when the mover walked out of reach), the blow's end (1E7EAh: the striker's turn put
     # back) and the byte no longer cleared after it (1E7F6h), a creature's turn's start filling its byte with
