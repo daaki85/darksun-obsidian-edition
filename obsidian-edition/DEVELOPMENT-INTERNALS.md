@@ -378,7 +378,9 @@ leaves. The ways to free the segment:
   `SP_NOW`, `IS_PRESERVER`): 1,264 bytes of the segment, 20 paragraphs more upper memory. They were
   chosen from the source: no call, `INT`, far jump or jump out of the routine, no stack read by depth, no
   data of its own and no other use of CS or GS, not reached by falling into it, not reading the flags it is
-  handed, and not run per pixel or per figure drawn (`SC_FIND`, `CP_ADDR` and `POINTER_OVER` stay);
+  handed, and not run per pixel or per figure drawn (`SC_FIND`, `CP_ADDR` and `POINTER_OVER` stay).
+  Four have since been folded, the routine itself `X_FAR` with `RETF`s and no `X_T` stub (`NOTE_SHOT`,
+  `DROP_EFFECT`, `CHA_PRICE`, `GAME_DIE`: room for the fire priests' new spells, 2026-12-06);
 - **DSCLOG's PSP** (the 100h bytes before the header, kept with it): from 5Ch to FFh it holds
   what DOS gave the program as it started (two FCBs and the command line), which nothing reads
   after DSCLOG stays resident, and `KEEP`'s stack while it installs. A buffer of the Loader's

@@ -1,0 +1,59 @@
+# Reports
+
+Research, reviews and audits, each a record of its day: the pages they changed hold the facts now. Finished
+research is in [archive/](archive/); a folder holds a report's pictures.
+
+## Reviews and audits, newest first (each round's open items are taken up by the next; the newest is the live one)
+
+- [docs-review-2026-12-07.md](docs-review-2026-12-07.md): Docs review, 2026-12-07
+- [docs-review-2026-12-06.md](docs-review-2026-12-06.md): Docs review, 2026-12-06 (weekly)
+- [docs-review-2026-12-06-evening.md](docs-review-2026-12-06-evening.md): Docs review, 2026-12-06 (evening)
+- [audit-2026-12-06.md](audit-2026-12-06.md): Code and documentation audit, 6 December 2026
+- [memory-pass-2026-12-03.md](memory-pass-2026-12-03.md): Helper memory before world and NPC lighting
+- [repository-audit-2026-12-01.md](repository-audit-2026-12-01.md): Obsidian Edition repository audit
+- [audit-2026-12-01-before-2-20-1.md](audit-2026-12-01-before-2-20-1.md): Code and docs audit before 2.20.1 (2026-12-01)
+- [memory-pass-2026-11-29.md](memory-pass-2026-11-29.md): Helper memory pass (2026-11-29)
+- [docs-review-2026-11-29-round-six.md](docs-review-2026-11-29-round-six.md): Docs review, round six (2026-11-29)
+- [docs-review-2026-11-29-round-seven.md](docs-review-2026-11-29-round-seven.md): Docs review, round seven (2026-11-29)
+- [docs-review-2026-11-29-round-five.md](docs-review-2026-11-29-round-five.md): Documentation review, round five (2026-11-29)
+- [code-audit-2026-11-29-round-four.md](code-audit-2026-11-29-round-four.md): Code audit, round four (2026-11-29)
+- [code-audit-2026-11-29-round-five.md](code-audit-2026-11-29-round-five.md): Code audit, round five (2026-11-29)
+- [memory-pass-2026-11-28.md](memory-pass-2026-11-28.md): Memory pass and memory audit (2026-11-28)
+- [docs-review-2026-11-28.md](docs-review-2026-11-28.md): Documentation review, round two (2026-11-28)
+- [docs-review-2026-11-28-round-four.md](docs-review-2026-11-28-round-four.md): Documentation review, round four (2026-11-28)
+- [code-audit-2026-11-28.md](code-audit-2026-11-28.md): Code audit, round two (2026-11-28)
+- [audit-2026-11-28-round-three.md](audit-2026-11-28-round-three.md): Audit, round three (2026-11-28)
+- [docs-review-full-2026-11-27.md](docs-review-full-2026-11-27.md): Documentation review, full pass (2026-11-27)
+- [docs-review-followup-2026-11-27.md](docs-review-followup-2026-11-27.md): Documentation review, follow-up (2026-11-27)
+- [docs-review-2026-11-27.md](docs-review-2026-11-27.md): Documentation review, 2026-11-27
+- [code-audit-followup-2026-11-27.md](code-audit-followup-2026-11-27.md): Code audit, the follow-up (2026-11-27)
+- [code-audit-2026-11-27.md](code-audit-2026-11-27.md): Code audit (2026-11-27)
+- [docs-review-final.md](docs-review-final.md): Documentation review, final pass before a release (2026-11-19)
+- [code-memory-audit-final.md](code-memory-audit-final.md): Final code and memory audit before the release (2026-11-19)
+
+## Wake of the Ravager
+
+- [ravager-script-bugs-2026-11-28.md](ravager-script-bugs-2026-11-28.md): Wake of the Ravager's scripts: a bug sweep (2026-11-28)
+- [ravager-spells-against-the-manual.md](ravager-spells-against-the-manual.md): Wake of the Ravager's spells against its manual
+- [ravager-walkthrough-bugs-2026-11-28.md](ravager-walkthrough-bugs-2026-11-28.md): Wake of the Ravager: the bugs players report, checked (2026-11-28)
+- [wake-of-the-ravager-item-weights.md](wake-of-the-ravager-item-weights.md): Wake of the Ravager's items with weights: the plan
+- [wake-of-the-ravager-party-transfer.md](wake-of-the-ravager-party-transfer.md): The party transfer to Wake of the Ravager: every item across, every effect working
+- [wake-of-the-ravager-port-audit.md](wake-of-the-ravager-port-audit.md): Wake of the Ravager port: an audit of what came across
+- [wake-of-the-ravager-port-plan.md](wake-of-the-ravager-port-plan.md): Obsidian Edition for Wake of the Ravager: the port plan
+- [wake-of-the-ravager.md](wake-of-the-ravager.md): Obsidian Edition in Wake of the Ravager, and taking the party across
+
+## Other projects (OpenDS, Shattered Lands Enhanced)
+
+- [enhanced-kept-bugs-2026-11-29.md](enhanced-kept-bugs-2026-11-29.md): Shattered Lands Enhanced's kept bugs, checked against our fixes (2026-11-29)
+- [opends-bug-comparison-2026-11-18.md](opends-bug-comparison-2026-11-18.md): Our fixed-bug list against OpenDS's catalogue (2026-11-18)
+- [opends-cross-read-2026-11-16.md](opends-cross-read-2026-11-16.md): OpenDS cross-read, 2026-11-16
+- [opends-exchange-draft-2026-11-17.md](opends-exchange-draft-2026-11-17.md): What we can give OpenDS back: drafts (2026-11-17)
+- [opends-issues-draft-2026-11-18.md](opends-issues-draft-2026-11-18.md): Six issue texts for OpenDS (draft, 2026-11-18)
+- [opends-rules-comparison-2026-11-18.md](opends-rules-comparison-2026-11-18.md): Rule corrections against OpenDS (2026-11-18)
+
+## Research and plans
+
+- [2026-12-widescreen-pop-in.md](2026-12-widescreen-pop-in.md): Figures appearing inside the widescreen map
+- [modernisation-research-and-plan.md](modernisation-research-and-plan.md): Modernising the game further: research and plan
+- [script-bugs-round-two-2026-11-29.md](script-bugs-round-two-2026-11-29.md): Both games' scripts: a second bug sweep (2026-11-29)
+- [spells-against-the-manual.md](spells-against-the-manual.md): Spells against the manual

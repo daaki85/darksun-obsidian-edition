@@ -512,7 +512,8 @@ class Viewer:
                          "giving something and costing something (chosen on the creation panel's KIT "
                          "page, or after DUAL by a human with none)"),
                 ("new_spells", "New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, "
-                               "Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...)")):
+                               "Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); "
+                               "in Wake of the Ravager also nine 8th and 9th-level wizard spells")):
             var = self.rule_vars[key] = tk.BooleanVar(value=game.setting_on(settings, key))
             parent = where.get(key, rules)
             ttk.Checkbutton(parent, text=text, variable=var,

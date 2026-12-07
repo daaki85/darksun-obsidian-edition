@@ -602,7 +602,7 @@ it works:
 
 #### Attacks of opportunity
 
-Player's Option: Combat & Tactics' threatened squares, as Daaki chose them: an enemy beside a creature
+Player's Option: Combat & Tactics' threatened squares: an enemy beside a creature
 (one square, diagonals too) gets a free blow at it when it:
 
 - **walks out of the enemy's reach**: a step from a square beside the enemy to one that isn't; walking
@@ -1080,10 +1080,8 @@ in the same section. **Wake of the Ravager**, started from the Loader, runs in t
 DOSBox-X with its CD and its music tracks mounted as in GOG's DOSBox (GOG's `DOSBOX` folder isn't
 needed then), or in its own GOG DOSBox when that is the engine. A third way needs no emulator:
 [Dark Sun Recompiled](README.md#dark-sun-recompiled), the game translated into a program of its own,
-started in place of DOSBox when it is found and no engine is chosen here. In its wide view the Loader
-gives its screens the mod's words: the creation panel on each race, class and kit, and on the item
-parchment each item's full name (where the game cuts it short), a weapon's kind, hands and what its
-trait does, and a short word on armour and other things.
+started in place of DOSBox when it is found and no engine is chosen here; what the Loader adds to its
+wide view is in [the README](README.md#dark-sun-recompiled).
 
 Why DOSBox-X:
 
@@ -1306,7 +1304,7 @@ default: the log grows large).
 **Switches** (Dark Sun Recompiled, from the next start): *Wide view*, *Smooth scrolling*, *Map zoom
 at the start*, *Wake of the Ravager's map edge*, *MT-32 ROMs*, *GUS patches* and *Full log*.
 
-**In Wake of the Ravager:** yes, all of them; the map edge's rate is the sequel's alone.
+**In Wake of the Ravager:** yes, all of them, but GUS patches change nothing there (its music is the CD's); the map edge's rate is the sequel's alone.
 
 ## Wake of the Ravager
 
@@ -1440,8 +1438,8 @@ table). How it works:
 ### Buying back magical items
 
 The game destroys whatever the party sells. With the mod a magical item sold (a plus or a
-power) goes into the merchant's pack, offered at its price less the CHA discount, to be bought back;
-anything else is gone. How it works:
+power, and the Eternal Light Coin) goes into the merchant's pack, offered at its price less the CHA discount, to be
+bought back; anything else is gone. How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#buying-back-magical-items).
 
 **In Wake of the Ravager:** yes.
@@ -1479,7 +1477,7 @@ silently; with both, its next attack that turn is from behind, a backstab with a
 Thieves' hiding is halved in daylight (by day under the open sky; whole at night with Day and night on);
 rangers hide too, for an attack from behind, halved indoors. Out of a fight, a thief may sneak past Merzol, the
 named gladiator in the slave pens, to search his haystack unseen, with the same rolls. At night a lit torch, lantern or
-Eternal Light coin halves its bearer's hiding, and a drowsy Merzol is easier to slip past (+10).
+Eternal Light Coin halves its bearer's hiding, and a drowsy Merzol is easier to slip past (+10).
 The game never rolled hide in shadows. A worn cloak, boots and belt help. A human's old thief or ranger
 class hides only once the new class's level passes it, as its other abilities.
 
@@ -1839,7 +1837,7 @@ creation](WEAPON-SPECS.md#choosing-at-creation)).
 A new character starts with **nothing chosen**: no class, no psionic discipline, no sphere and no kit
 are marked when the screen opens or the race changes, so nothing is picked for you. The die rolls all
 six scores with no class picked (the least of each score is 3 then), and **DONE** does nothing until a
-class, a discipline and, for a priest, a sphere are chosen. How it works:
+class, a discipline and, for a cleric, druid or ranger, a sphere are chosen. How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-creation-screen).
 
 **In Wake of the Ravager:** yes.

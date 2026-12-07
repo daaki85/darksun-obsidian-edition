@@ -2124,6 +2124,22 @@ Dark Sun Recompiled only. When it is there, `launch.recompiled_env` starts the p
 the game's own GUS music driver, playing from those patches); with none the program's own
 `dsun.ini` (`guspatches=`) decides. DOSBox and DOSBox-X are not given it.
 
+*The Dark Sun Recompiled section* (the Options tab, both games; `launch.recompiled_switches_env`, its settings
+`launch.WIDE_VIEW_SETTING` and the rest): the switches only the recompiled program reads, passed as its
+environment: Wide view off `DS_WIDE=0`, Smooth scrolling off `DS_WIDE_GLIDE=0`, Map zoom at the start
+`DS_WIDE_ZOOM` (2-5), Wake of the Ravager's map edge `DS_RAV_RIM_HZ` (20 or 15), MT-32 ROMs `DS_MT32_ROMS` (a
+folder that is there), Full log `DS_LOG=full`, and the GUS patches above. A switch left at its default passes
+nothing, so the program's `dsun.ini` (or a variable set by hand) decides. `recompiled_window_env` then sizes the
+window from the wide view's choice (off: the Game window's 4:3 sizes). Tests: `tests/test_launch.py`,
+`tests/test_viewer_options.py`.
+
+*Build both* (`launch.build_both_env`, `BUILD_OTHER_EXIT`): when the Loader finds the other game (and, for Wake of
+the Ravager as the other, the program has its mod built in), it starts the program with `DS_LOADER_BUILD_BOTH=1`,
+and the program's build question offers **Build both** (darksun-recompiled's build question). The program then
+builds the game it was started with and ends with code 75; only the Loader makes a game's files for the mod, so it
+makes the other game's and starts the program on it with `--build-only --build-yes`, then shows its window with
+neither game started. Tests: `tests/test_launch.py`.
+
 **Windows and macOS.** On Windows the game started under DOSBox-X with its music (2026-11-27), and the
 owner has since played both games there: Shattered Lands under the one that comes with the mod
 (2026-11-29: "Dosbox-x works fine with Shattered Lands"), and Wake of the Ravager, where the wheel that

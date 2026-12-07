@@ -25,6 +25,10 @@ plays, and makes a sheet of 24 of them cropped to X Y W H (window pixels); look 
 (`$WORK/burst/NAME-NNN.png`) round a moment at full rate. For a death on cue, set members' HP to 1
 (the creature records at DS:19C9h, +0; `ravcreatures.py` lists them): a test edit, never saved.
 SL's standing side frame has the legs apart: it isn't a walk frame left on screen.
+**A figure waiting in a fight** is drawn from its walking picture in both games, stock or modded, DOSBox or
+Recompiled (picture cache probes, 2026-12-07): a held script step without the 20h flag is a walking frame, and the
+fighting picture's ready frames 0-2 show only in a few fight moves. Replacing those frames with a calm stand (#634,
+#637) changed those moves away from Shattered Lands' and was reverted (#644).
 **The dressed people** (`people_dress.py build`, 2026-11-21, logs/2026-11-21-ravager-dressed-people.md) are
 quickest seen at the start: the blonde woman of the opening talk is picture 2426, and answer 3 brings
 the Draxans' ambush, whose two Draxans are 2428 (walking, then fighting round the party). Which
