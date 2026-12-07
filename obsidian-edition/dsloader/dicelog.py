@@ -775,6 +775,7 @@ class DiceLog:
         self._hp: Dict[int, int] = {}  # creature index -> HP at the last look
         self._hp_who: Dict[int, Tuple[int, bytes]] = {}  # creature index -> (combatant, its record's name) at the last look
         self._spell_until = 0.0  # HP changes before this are a spell's doing
+        self._source_rolled: Optional[int] = None  # (_damage_source's matched roll)
         self._acid_burn = False  # an Acid burn's line just given (its damage's duration roll follows)
         self._charges_ahead: Dict[Tuple[int, int], float] = {}  # charges this poll still to tell of
         self._charged: set = set()  # (combatant, effect) with charges, at this poll and the last
@@ -2629,10 +2630,13 @@ class DiceLog:
                 why = "Out Cold" if was_out_cold else self._paralyzed(combatant)
                 out_cold = f" ({why}: the most the dice can do)" if why else ""
                 also = f" and {hit} from the hit" if hit else ""
-                spell_id, spell_name = self._damage_source(before - hp - hit)
+                spell_id, spell_name = self._damage_source(before - hp - hit, killed=hp <= 0)
                 halved = g.damage_halved_by(combatant, spell_id) if spell_id is not None else None
                 halved = f" (halved: {halved})" if halved else ""
-                out.append(f"  {who} takes {before - hp - hit} from {spell_name}{halved}{out_cold}{also}, {left}")
+                rolled = self._source_rolled
+                rest = f" (all it had: {rolled} rolled)" \
+                    if hp <= 0 and rolled and before - hp - hit not in (rolled, rolled // 2) else ""
+                out.append(f"  {who} takes {before - hp - hit} from {spell_name}{halved}{rest}{out_cold}{also}, {left}")
             elif hp - before == 1 and rec[game.CREATURE_ABILITIES + 2] >= REGENERATES:
                 con = rec[game.CREATURE_ABILITIES + 2]  # (as AD&D's CON 20 and more: the game's own;
                 # before a spell's healing: a tick of it just after a fire attack isn't the attack's)
@@ -2773,17 +2777,27 @@ class DiceLog:
             return None
         return monsters.weapon_reason(d) if d is not None else None
 
-    def _damage_source(self, lost: int) -> Tuple[Optional[int], str]:
-        """The spell an HP loss of LOST came from: the latest recent roll it matches, whole or
-        halved (taken off the list), else the spell being cast. A poison's fixed damage (a monster's
-        poisoned hit, a Poisoner's) is its own, its save the latest: no roll to match."""
+    def _damage_source(self, lost: int, killed: bool = False) -> Tuple[Optional[int], str]:
+        """The spell an HP loss of LOST came from: a recent roll it matches, whole or halved (taken
+        off the list), the spell being cast's first, the latest first, else the spell being cast. A
+        loss that KILLED is the HP that was left, so any roll as big matches it (a Fireball's 38 on a
+        foe with 21 left read "takes 21 from Ice Storm", an earlier round's unmatched roll of 21,
+        2026-12-07). A poison's fixed damage (a monster's poisoned hit, a Poisoner's) is its own, its
+        save the latest: no roll to match."""
+        self._source_rolled = None
         if self._spell_id in game.POISON_DAMAGE and lost == game.POISON_DAMAGE[self._spell_id]:
             return self._spell_id, self._spell_name
-        for i in range(len(self._recent_damage) - 1, -1, -1):
-            spell, rolled = self._recent_damage[i]
-            if lost in (rolled, rolled // 2):
-                del self._recent_damage[i]
-                return spell, self.game.spell_name(spell)
+        tests = [lambda rolled: lost in (rolled, rolled // 2)]
+        if killed:
+            tests.append(lambda rolled: lost <= rolled)
+        for ours in (True, False):
+            for matches in tests:
+                for i in range(len(self._recent_damage) - 1, -1, -1):
+                    spell, rolled = self._recent_damage[i]
+                    if (spell == self._spell_id) == ours and matches(rolled):
+                        del self._recent_damage[i]
+                        self._source_rolled = rolled
+                        return spell, self.game.spell_name(spell)
         return self._spell_id, self._spell_name
 
     def _spell_cast(self, spell: Optional[int], now: float) -> None:
