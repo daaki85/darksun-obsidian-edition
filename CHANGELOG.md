@@ -73,6 +73,8 @@ log still started hidden for a player who had hidden it with L before #620, sinc
 Ravager started with it hidden in the 2.21.0 test. Settings version 3 forgets a `combat_log_open` saved before it,
 once, so the panel shows after the upgrade; hidden again with L, it stays hidden.
 
+**Fixed: dust behind a fast walk, both games** (branch `claude/dust-fast-walk`, Daaki's recording of Wake of the Ravager on Dark Sun Recompiled's wide view): with the game walking fast, all 24 puffs of dust were taken and each new one took over the oldest in the first half of its second, before it spread and faded, so the party left rows of small solid pale dashes behind it. Now no puff is raised while the oldest is still in its life, and every walker's step lengthens a pixel each time (back down to 6 pixels as puffs are raised): fewer puffs on a fast game, from every walker alike, each spreading and fading as it should (`PUFF_RAISE`, `d_step`). The helpers' sizes are unchanged (the walk's bookkeeping made shorter).
+
 **Fixed: Bestow Curse lasts until Remove Curse ends it** (branch `claude/bestow-curse-until-removed`, Daaki's choice of
 2026-12-06, both games, with the spells as the manual describes them; played in Shattered Lands): a bug of the original
 games. Bestow Curse's record gave it 0 rounds (`bestow_curse_until_removed`: the unit -9999, no timer; the sequel's
