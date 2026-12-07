@@ -1917,6 +1917,10 @@ For Cilla, load the Shattered Lands `pens-after-arena` save and select the fourt
   (SEGOBJEX `BMP` frames 0 front, 1 back, 2 side) on it, feet on one line: the scripts are in project files
   `class-figures/stock-comparison/tools/`.
 - **A magic item for a look at its box**: [items in memory](RESEARCH-MEMORY.md#items-in-memory).
+- **Dust that looks wrong** (logs/2026-12-07-dust-fast-walk.md): `dustpuffs.py` prints the live puffs' ages each quarter
+  second while the party walks; all 24 live and none past half of DUST_LIFE (18) was the ring cut short on a fast game
+  (solid pale dashes, Recompiled). On Recompiled point `rav.pid` at the program for `ravdice.py` (the Loader makes the
+  dust's table: no dice log, no dust), and walk on dirt (Tyr's yards, the house east of `ravager-after-ambush`'s start).
 - **The map at night** (logs/2026-11-30-night-tint.md): `nightprobe.py HOUR` writes the night pass's table for that hour
   and redraws the view, whatever the area (the Loader puts its own back when the hour, the palette or the area
   changes); `nightprobe.py off` turns it off. Compare a `shot.sh` capture with it off and on. It finds either

@@ -1973,7 +1973,14 @@ Tests: `tests/test_ravshadows.py`.
 
 How: DSCLOG notes, each time round the game's main loop, how far each figure
 that casts a shadow has walked, and raises a puff a little behind and to one
-side of its feet every 6 pixels (the feet in turn). The puffs are drawn on the
+side of its feet every 6 pixels (the feet in turn). It keeps 24 puffs, each
+living a second (18 ticks of the clock); while the oldest is still in its life,
+no puff is raised and every walker's step grows a pixel, shrinking a pixel back
+(to 6) with each puff raised, so a game walking fast (Dark Sun Recompiled, a
+fast CPU in DOSBox) raises fewer puffs, from all its walkers alike, rather than
+cutting each one short before it spreads and fades (`PUFF_RAISE`, `d_step`:
+until 2026-12-07 the oldest was taken over, and on Recompiled the puffs never got
+past half their life, solid pale dashes in rows behind the party). The puffs are drawn on the
 floor after the shadows, lightening it through a table of each colour's lighter
 one, which the Loader makes from the area's palette (`dsloader/dust.py`):
 only warm, middling colours (sand, dirt) have one, so stone, water and the
