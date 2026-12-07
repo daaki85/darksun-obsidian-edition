@@ -56,3 +56,13 @@ Control for all.
 - L1 was lost: the script's first Escape, with no screen up, brought EXIT GAME, and a click after it quit the game.
   The script now presses only `c` there.
 - HP read 250/129 on the portrait box: the test's HP 250 edit over her own most (a test edit, not the game's).
+
+## Iron Body's and Immunity to Undeath's icons redrawn (Daaki's picks, run L4)
+
+Daaki didn't like the two as first drawn (solid shaded pictures). The game's own spell icons, all of them seen up
+close, are a mottled ground of one colour family with a symbol carved in: a one-pixel dark line with a lit pixel
+to its right or below, never a shaded object. Options were drawn that way
+(![Iron Body](img/2026-12-06-high-spells-iron-body-options.png),
+![Immunity to Undeath](img/2026-12-06-high-spells-undeath-options.png)); Daaki chose I-G, a great helm on black
+iron, and U-F, an ankh on sun gold. L4 (17th to 18th) shows both in the level up's pages
+(![9th and 8th](img/2026-12-06-high-spells-new-icons-levelup.png)).

@@ -143,10 +143,10 @@ def program_patches() -> List[Patch]:
 RECORD, NAME, SHORT = 0x20, 32, 9
 SPELL_SIZE = RECORD + NAME + SHORT
 
-# Their icons: (the spell whose icon, the tint)
 # The icons, drawn for the mod (16 by 16): each spell's background (light, middle and dark shades mottled, the
 # light one the top and left edges, EDGE the right and bottom), then its picture, a letter a colour of its key
-# ('.' the background). Every colour is made the nearest of the sequel's spell icons' own (STABLE).
+# ('.' the background). As the game's own, a symbol is carved in: a line 'k' with its lit edge 'h' to the right
+# or below (Daaki's picks for Iron Body and Immunity to Undeath, 2026-12-07). Every colour is made the nearest of the sequel's spell icons' own (STABLE).
 Shades = Tuple[Tuple[int, int, int], Tuple[int, int, int], Tuple[int, int, int], Tuple[int, int, int]]
 ART: Dict[int, Tuple[Shades, Dict[str, Tuple[int, int, int]], Tuple[str, ...]]] = {
     LIGHTNING_STORM: (  # (Lightning Storm)
@@ -282,42 +282,42 @@ ART: Dict[int, Tuple[Shades, Dict[str, Tuple[int, int, int]], Tuple[str, ...]]] 
          '.......Y........',
          '................',
          '................')),
-    IRON_BODY: (  # (Iron Body)
-        ((141, 141, 141), (105, 105, 105), (89, 89, 89), (32, 32, 32)),
-        {'k': (12, 12, 12), 's': (198, 198, 198), 'S': (161, 161, 161), 'd': (68, 68, 68), 'w': (255, 255, 255)},
+    IRON_BODY: (  # (Iron Body: a great helm carved in, as the game carves its symbols)
+        ((89, 89, 89), (56, 56, 76), (28, 28, 40), (12, 12, 12)),
+        {'k': (161, 161, 161), 'h': (12, 12, 12)},
         ('................',
-         '......kkk.......',
-         '.....kSSsk......',
-         '.....kSwSk......',
-         '......kSk.......',
-         '...kkksSSkkk....',
-         '..kSSsSSSSSdk...',
-         '..kSwSSSSSdSk...',
-         '..kSk.kSSkkdk...',
-         '..kSk.kSdk.kSk..',
-         '...k..kSdk..k...',
-         '......kSkdk.....',
-         '.....kSk.kdk....',
-         '.....kSk.kdk....',
-         '....kkk...kkk...',
+         '.....kkkkkh.....',
+         '....kh.....kh...',
+         '...kh.......kh..',
+         '...kh.......kh..',
+         '...kkkkkkkkkkh..',
+         '...kh.......kh..',
+         '...kkkkkkkkkkh..',
+         '...kh..kh...kh..',
+         '...kh..kh...kh..',
+         '...kh..kh...kh..',
+         '....kh.kh..kh...',
+         '.....kkkkkkh....',
+         '................',
+         '................',
          '................')),
-    UNDEATH_WARD: (  # (Immunity to Undeath)
-        ((157, 198, 255), (109, 170, 238), (68, 141, 214), (20, 109, 178)),
-        {'w': (255, 255, 255), 'W': (242, 242, 250), 'g': (178, 178, 178), 'k': (12, 12, 12), 'r': (222, 0, 0), 'R': (137, 0, 0)},
+    UNDEATH_WARD: (  # (Immunity to Undeath: an ankh, a ward of life, carved in)
+        ((255, 255, 218), (250, 222, 93), (230, 161, 0), (137, 101, 0)),
+        {'k': (105, 56, 28), 'h': (255, 255, 255)},
         ('................',
-         '.....RRRRRR.....',
-         '...RR......RR...',
-         '..R...WWWW..rR..',
-         '..R..WWWWWWr.R..',
-         '.R..WkkWWkkr..R.',
-         '.R..WkkWWkr.W.R.',
-         '.R..WWWWWrWW..R.',
-         '.R...WWkrWW...R.',
-         '.R...gWrgWg...R.',
-         '..R...grgg...R..',
-         '..R..r.......R..',
-         '...RR......RR...',
-         '.....RRRRRR.....',
+         '......kkkh......',
+         '.....kh..kh.....',
+         '....kh....kh....',
+         '....kh....kh....',
+         '.....kh..kh.....',
+         '..kkkkkkkkkkkh..',
+         '..khhhhkhhhhhh..',
+         '.......kh.......',
+         '.......kh.......',
+         '.......kh.......',
+         '.......kh.......',
+         '.......kh.......',
+         '......kkkh......',
          '................',
          '................')),
 }
