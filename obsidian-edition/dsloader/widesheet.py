@@ -287,6 +287,31 @@ BLURBS = {
     "rolled scroll": "A rolled sheet kept in a tube of bone, leather or wood; its writing may be a message, a map "
                      "or a spell.",
     "book": "A book of lore like any other to the eye; a magic one shows nothing of its power until it is read.",
+    "creature part": "Part of a creature, kept for an alchemist: such things go into potions and powders.",
+    "alchemy": "An alchemist's stuff, brewed or gathered for a mixture.",
+    "rare bloom": "A rare desert flower that only a fierce fight brings out; an alchemist would want it.",
+    "meteor metal": "Metal fallen from the sky: rare as water on metal-poor Athas, and a smith's prize.",
+    "metal rod": "A rod of metal, hot from the coals, ready for the smith's anvil.",
+    "sword blank": "A sword's rough blank, not yet forged or edged.",
+    "bellows": "A smith's bellows, to blow the coals white-hot.",
+    "diary": "Someone's own writings, kept close; they may tell more than the writer meant.",
+    "bowl": "A carved bowl, kept with care.",
+    "jar": "A clay jar with a stopper.",
+    "water pot": "A clay pot for carrying water, empty now.",
+    "pot of water": "A clay pot full of water, as precious as coin under the dark sun.",
+    "broken pot": "A broken clay pot; a merchant may still give a few coins for the pieces.",
+    "grain": "Grain, in a sack or a pot: food, and trade goods in a hungry land.",
+    "heavy bones": "Big, heavy bones of some great beast.",
+    "remains": "The remains of one who fell, carried for a proper rest.",
+    "relics": "Holy things kept by the faithful.",
+    "horn": "A horn to blow, its call carrying far over the sands.",
+    "seedpod": "A plant's seed pod.",
+    "coins": "A handful of coins.",
+    "stick": "A stick of wood, rare enough on Athas to be worth picking up.",
+    "hoe": "A farmer's hoe, for the dry fields.",
+    "silk": "Layers of silk, bound tight: light to wear, yet they turn a blow.",
+    "armour": "Armour, made to turn blows aside.",
+    "thing": "Something picked up on the way; what it is for, the road ahead may tell.",
     "poison": "A dose of poison: some must be swallowed, some go on a blade, the worst need only touch the skin.",
     "rock": "A chunk of common stone, bigger than a sling stone.",
     "mirror": "A mirror of polished metal or glass; a magic one costs a fortune to make and may fail if it is moved.",
@@ -311,7 +336,7 @@ NAMED = (("Flame Blade", "flame blade"), ("Shillelagh", "shillelagh"), ("Spiritu
          ("Spirit Hammer", "spiritual hammer"), ("Rainbow", "rainbow"), ("Net", "net"), ("Arrow of", "arrows"),
          ("Heartseeker", "arrows"), ("Air lens", "air lens"), ("Bramble staff", "bramble staff"))
 ARMOUR_WORDS = (("Chitin", "chitin"), ("Drake", "drake"), ("Brgnd", "brigandine"), ("Brigandine", "brigandine"),
-                ("Chain", "chain"), ("Promere", "chain"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
+                ("Chain", "chain"), ("Promere", "chain"), ("Silk", "silk"), ("Ring ", "ring"), ("Scale", "scale"), ("Plate", "plate"), ("Hide", "hide"),
                 ("hide", "hide"), ("Leather", "leather"), ("Helm", "helm"), ("Shield", "shield"))
 CHEST, WAIST, ARM, FOOT, HAND, HEAD, NECK, CLOAK, FINGER = range(1, 10)  # (the type's +9: where it is worn)
 WORN = {CHEST: "robe", WAIST: "girdle", ARM: "bracers", FOOT: "boots", HAND: "gloves", CLOAK: "cloak",
@@ -326,7 +351,16 @@ PACK_NAMES = {"Vulture": "vulture", "Shovel": "shovel", "Rope": "rope", "Junk": 
               "Genie Bottle": "genie bottle", "Bone Crank": "bone crank", "Statue Piece": "statue piece",
               "Wind Potion": "wind potion", "skull": "skull", "Tristram-heart": "crystal heart",
               "Degula's Tear": "gem", "Dreaming Eye": "gem", "Thieves' Tools": "thieves' tools", "Scroll": "rolled scroll", "Messenger's Scroll": "rolled scroll",
-              "Potion": "potion", "Amulet": "amulet"}  # (story things by name, from the walkthrough)
+              "Potion": "potion", "Amulet": "amulet",
+              **{name: "creature part" for name in ("Beetle Wing", "Butterfly Wing", "Fire Eel Tongue",
+                                                    "Sand Howler Eye", "Mastyrial Sting")},
+              "Pith Extract": "alchemy", "Dagolar Powder": "alchemy", "Jar of Slime": "alchemy",
+              "Terror Bloom": "rare bloom", "Terror extract": "alchemy", "Meteor Metal": "meteor metal",
+              "Metal Rod": "metal rod", "Sword Blank": "sword blank", "Bellows": "bellows",
+              "Book of Focuses": "book", "Book of Guidance": "book", "Personal Diary": "diary", "a diary": "diary",
+              "Elder's Bowl": "bowl", "Jar": "jar", "Empty Water Pot": "water pot", "Pot of Water": "pot of water",
+              "broken pot": "broken pot", "Grain": "grain", "A pot of grain": "grain", "Heavy bones": "heavy bones",
+              "Hero's Body": "remains", "Holy Relics": "relics", "Orb of Knowledge": "orb", "Horn": "horn", "Seedpod": "seedpod"}  # (story things by name, from the walkthrough)
 RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire drake hide", "Feyr Teeth": "feyr teeth",
                   "Voucher": "voucher", "Ore": "ore", "Skull": "giant skull", "Key": "rav key", "Egg": "egg",
                   "Berries": "berries", "Groza root": "groza root", "Conch": "conch", "Cork": "cork",
@@ -343,6 +377,7 @@ RAV_PACK_NAMES = {"Air drake hide": "air drake hide", "Fire drake hide": "fire d
                   "Cosmic scepter": "cosmic scepter", "Map": "map", "Note": "note", "Cloth": "cloth",
                   "Bottle": "bottle", "Sword shard": "sword shard", "Cracker": "cracker", "Bird": "bird",
                   "Bust": "bust", "Scroll": "rolled scroll",
+                  "Coins": "coins", "Stick": "stick", "Hoe": "hoe", "Jar": "jar",
                   **{name: "ingredient" for name in ("Baya leaf", "Erdlu blood", "Randar", "Hervelian", "Bartini",
                                                      "Garvinalia", "Sethuli oil")}}
 # (the sequel's, from its walkthroughs; its names, which Shattered Lands' never are: "Crystal rod", not "Crystal Rod")
@@ -415,7 +450,7 @@ def _blurb_key(gd, item_type: int, name: str, typ: bytes, kind: Optional[int]) -
         return "helm"
     # (SL's leather pieces, and leather armour named for its magic: Shimmer Armor)
     plain = name.split(" +")[0] in ("Armor", "Arm Armor", "Chest Armor", "Leg Armor") or "Shimmer" in name
-    return "leather" if plain and restrict.material(typ) == restrict.LEATHER else ""
+    return "leather" if plain and restrict.material(typ) == restrict.LEATHER else "armour"
 
 
 def _worn_key(typ: bytes, name: str) -> str:
@@ -496,7 +531,7 @@ def item_rows(gd) -> Optional[bytes]:
         if key not in _kinds:
             name = gd.item_name(name_index)
             typ = gd.guest.read(types + item_type * game.ITEM_TYPE_SIZE, game.ITEM_TYPE_SIZE) if types else b""
-            blurb = _blurb_key(gd, item_type, name, typ, kind)
+            blurb = _blurb_key(gd, item_type, name, typ, kind) or "thing"  # (Daaki: every item says something)
             weapon = kind is not None and blurb == specialize.KINDS[kind]
             _kinds[key] = (name, specialize.KINDS[kind] if weapon else "", weapon and gd.two_handed_type(item_type),
                            blurb, weapon or blurb in ("net", "flame blade", "shillelagh", "spiritual hammer",
