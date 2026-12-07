@@ -45,6 +45,7 @@ class ItemGate:
         self._state = "idle"  # idle, watching (a pass begun), held (writes go ahead), refused
         self._paused = False  # (DOSBox paused while held)
         self.refusals = 0  # (passes whose item writes waited: for tests and the freeze report)
+        self.holds = 0  # (times the game was held still: ring.Items' copy of the item table is one hold's)
 
     def _read_heads(self) -> bytes:
         guest, ds = self.gd.guest, self.gd.ds * 16
@@ -68,9 +69,12 @@ class ItemGate:
         # own memory well past the low-memory guard. Each is covered, so open() finds the heads
         # changed or a table gone and refuses; anything else, DSCLOG's replies, the see-through
         # tables, goes ahead)
-        items_now = game.far_pointer(guest, ds, game.ITEMS_PTR)
-        creatures_now = game.far_pointer(guest, ds, game.CREATURES_PTR)
         items_then, creatures_then = self._pointers_then()
+        if self.still:  # (held still, the pointers as open() found them: two reads fewer a write)
+            items_now, creatures_now = items_then, creatures_then
+        else:
+            items_now = game.far_pointer(guest, ds, game.ITEMS_PTR)
+            creatures_now = game.far_pointer(guest, ds, game.CREATURES_PTR)
         for items in {items_now, items_then} - {0} | ({0} if not items_now else set()):
             if addr < items + ITEM_RECORDS * game.ITEM_SIZE and end > items:
                 return True
@@ -134,7 +138,14 @@ class ItemGate:
         # (with no pausing to be had, the writes follow the look as closely as they can)
         self._state, self._paused = "held", paused
         if paused:
+            self.holds += 1
             _HELD.add(proc)
+
+    @property
+    def still(self) -> bool:
+        """Whether the game is held still now (paused for this pass's writes): what is read of its
+        lists stays so until the Loader writes (ring.Items reads the item table once, then)."""
+        return self._state == "held" and self._paused
 
     def release(self) -> None:
         """A block of writes made: DOSBox runs on, the pass goes on (a later write looks again,

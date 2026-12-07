@@ -91,6 +91,8 @@ class Items:
         self.things = (gd.load_seg + game.COMBATANTS_SEG) * 16 + game.COMBATANTS_OFF
         self.items = game.far_pointer(self.guest, gd.ds, game.ITEMS_PTR)
         self.table = self.guest.read(self.things, THING_COUNT * 3)
+        self._records: Optional[bytes] = None  # (the whole item table, as read while held: _held_records)
+        self._records_at: Optional[Tuple[int, int]] = None  # (the hold and the writes it was read at)
 
     def thing(self, index: int):
         return struct.unpack_from("<Bh", self.table, index * 3)
@@ -100,7 +102,29 @@ class Items:
         whose index would read, and a write through it land, up to 200 KB past the table)."""
         if not 0 <= index < ITEM_RECORDS:
             raise ValueError(f"item record {index} past the table")
+        records = self._held_records()
+        if records is not None:
+            return records[index * game.ITEM_SIZE:(index + 1) * game.ITEM_SIZE]
         return self.guest.read(self.items + index * game.ITEM_SIZE, game.ITEM_SIZE)
+
+    def _held_records(self) -> Optional[bytes]:
+        """The whole item table in one read while the item gate holds the game still, read again after
+        any write of the Loader's (GuestMemory.writes) or a new hold; None otherwise (each record read
+        as asked for). A walk of every list (unlink: a sale's every item) read the records one by one
+        with the game paused: 2,344 reads for a sale of nine things, which held Recompiled on Windows
+        still for most of a second, its sound cut off (Daaki's videos, 2026-12-07)."""
+        gate = getattr(self.guest, "item_gate", None)
+        writes = getattr(self.guest, "writes", None)
+        if gate is None or not isinstance(writes, int) or getattr(gate, "still", False) is not True:
+            return None
+        at = (gate.holds, writes)
+        if self._records_at != at:
+            size = ITEM_RECORDS * game.ITEM_SIZE
+            records = self.guest.read(self.items, size)
+            if len(records) != size:
+                return None
+            self._records, self._records_at = records, at
+        return self._records
 
     def word(self, offset: int) -> int:
         return struct.unpack("<H", self.guest.read(self.gd.ds * 16 + offset, 2))[0]
