@@ -59,6 +59,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the Loader, both games, every engine** (branch `claude/freeze-report-bundle`, Daaki's ask, 2026-12-07):
+a freeze report (the **Freeze report** button, and the one the Loader writes by itself when Dark Sun Recompiled stops)
+now carries what it takes to play the freeze again, so a tester sends one zip: the game's `DARKRUN.GFF`,
+`DARKSAVE.GFF` and `CHARSAVE.GFF`, the five newest saves (autosaves and quick saves too), the Loader's settings, and
+the logs (`dsun.log` and `dsun-previous.log` on Recompiled, DOSBox-X's, `play.log`). The game can't be saved while
+it is stopped, so these are the newest files there are. The player's user name is taken out of paths in its text.
+
 **Changed: DSCLOG and DSCLOG2, both games** (branch `claude/fire-sun-new-priest-spells`, Daaki's answer, 2026-12-06):
 a fire priest in the sun casts the mod's new priest spells a level higher too (Shattered Lands' Heal to Restore
 Youth, 202-211; Ravager's Whirlwind and Restore Youth), as the game's own; in Shattered Lands the sky kits count
