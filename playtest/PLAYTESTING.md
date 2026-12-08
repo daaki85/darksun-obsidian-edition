@@ -307,7 +307,8 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
     (488, 472), walked up to (488, 424) and back, starts nothing (logs/2026-12-01-champions-dwarf.md).
     `arenatrip.sh`'s last walk can stop short ((488, 216), (488, 392)): walk to (504, 360) again first;
     the click at (144, 145) started the bout with the view at (328, 288) as well as at (352, 256)
-    (logs/2026-12-04-kreen-bodies-cleared.md). Bodies stay through every bout of a visit and go as the
+    (logs/2026-12-04-kreen-bodies-cleared.md). **Hide the combat log panel first** (`panel.sh hide`): shown by
+    default, it covers both clicks (toarena.sh's gap too: it now hides it; logs/2026-12-08-chitinward-spread.md). Bodies stay through every bout of a visit and go as the
     party leaves the arena (the game drops them on an area change): `bodywatch.py` logs them.
   - **Scar's trip from a save**: the arena's gate (488, 200); `viewto.py 500 380`, then clicks at
     screen (144, 140) (the gap, to 488, 424) and (150, 185) (the platform, 488, 472) with the walk
@@ -1255,6 +1256,11 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
 6. **Spells**: USE (24,17), the level page (LEVEL at 196,171), the icon, then the target; check
    the dice log for the spell's line before going on. The detail: [Casting spells for a
    test](#casting-spells-for-a-test).
+   **Being shot at** (a test of what arrows do to the party, as the thri-kreen's dodge,
+   logs/2026-12-08-thri-kreen-missile-dodge.md): in `fountain-user` the Arena Guards shoot from afar; edit the
+   party first (`foeset.py N ... hp=200`, autosave and quick saves off), click the speech away and pass every
+   party turn with `passto.sh 99` (it never reaches turn 99, so it passes until PASS_LIMIT). Hide the combat
+   log panel first (`panel.sh hide`), or passto's clicks land on it and the turn waits.
 7. **Shots**: a bow is used only against a foe not beside the archer: Tab + Return walks it up and
    strikes (with its melee weapon, or bare-handed with none), even from afar. To shoot: on its
    turn `pointer.py attack`, then a click on the foe's figure 10 pixels above its feet (`foepos.py`
@@ -1300,6 +1306,8 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
 ### Foes in a test fight
 
 - **A thrown weapon's power in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).
+- **The tools count AC with the Options' rules** (`live.py` reads `settings.json`: *Helms give AC 1* and the
+  like, on by default): before 2026-12-08 `acs.py` counted every helm 0 (logs/2026-12-08-chitinward-spread.md).
 - **One foe's AC or attacks out of several** (logs/2026-11-18-champions-gear.md): name the foes
   apart in memory (the creature record's name, `game.CREATURE_NAME`, 16 bytes: the champions are
   all "Champion"; `foeset.py C name=S` writes it, logs/2026-11-23-ravager-weapons.md: a tripped

@@ -1386,6 +1386,21 @@ class SaveTests(unittest.TestCase):
                   parent_code=dicelog.RANDOM_SIDE_RETURN)
         self.assertEqual(log.describe(e), ["    Mountain Stalker fights on the party's side this turn (d2 = 1)"])
 
+    def test_thri_kreen_dodge(self):
+        """A thri-kreen of the 7th level or more dodges a missile on a d20 over 8 (SL 7A9FDh): the roll's
+        line, and no "takes none of the damage" after a dodge."""
+        log = make_game()
+        e = entry(raw_for(11, 20), dicelog.DICE_SITE, words(0, 0, 1, 20), words(0, 0, 0x29),
+                  parent_code=dicelog.DiceLog.DODGE_RETURN)
+        self.assertEqual(log.describe(e), ["    Mountain Stalker (a thri-kreen of the 7th level or higher) dodges a missile: "
+                                           "d20 = 11, needs 9+ -> dodged: no damage"])
+        e = entry(raw_for(8, 20), dicelog.DICE_SITE, words(0, 0, 1, 20), words(0, 0, 0x29),
+                  parent_code=dicelog.DiceLog.DODGE_RETURN)
+        self.assertEqual(log.describe(e), ["    Mountain Stalker (a thri-kreen of the 7th level or higher) dodges a missile: "
+                                           "d20 = 8, needs 9+ -> not dodged"])
+        from dsloader import ravlog
+        self.assertNotEqual(ravlog.RavDiceLog.DODGE_RETURN, dicelog.DiceLog.DODGE_RETURN)
+
     def test_charges(self):
         """A negative duration unit: the effect lasts that many uses (Stoneskin: 1 a level + 1d4)."""
         log = make_game()

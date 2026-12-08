@@ -90,10 +90,13 @@ class ObjectTests(unittest.TestCase):
         # (and a plain chatkcha, the game's, for the missile slot: the user's, 2026-12-01)
         self.assertEqual(chatkcha, item(champions.CHATKCHA_TYPE))
         self.assertIn((champions.CHATKCHA_TYPE, champions.MISSILE), champions.SLOTS[champions.TOHR_KREEN])
-        # (and the Chitinward it wears, the lesser set: +1, 10,000 / 6,000 / 6,000, the user's)
+        # (and the Chitinward's chest it wears, the lesser set's: +1, 10,000; the arms and legs on other
+        # thri-kreen, worldgear.MAGIC: the user's, 2026-12-08)
         self.assertEqual([(struct.unpack_from("<H", r, game.ITEM_TYPE)[0], r[game.ITEM_PLUS],
                            struct.unpack_from("<H", r, 6)[0]) for r in chitin],
-                         [(game.KREEN_CHEST_TYPE, 1, 10000), (game.KREEN_ARMS_TYPE, 1, 6000), (game.KREEN_LEGS_TYPE, 1, 6000)])
+                         [(game.KREEN_CHEST_TYPE, 1, 10000)])
+        self.assertEqual([slot for kind, slot in champions.SLOTS[champions.TOHR_KREEN] if kind in game.KREEN_TYPES],
+                         [champions.CHEST])
         self.assertEqual(struct.unpack_from("<H", out[("OJFF", champions.BODY)], kalzith.OJFF_PICTURE)[0], champions.BODY)
         self.assertIn(("BMP ", champions.BODY), out)
         body = out[("RDFF", champions.BODY)]
@@ -126,13 +129,13 @@ class ObjectTests(unittest.TestCase):
                          {champions.RIGHT, champions.MISSILE, champions.ARM})  # (no armour; the Darts +1)
 
     def test_dex_22(self):
-        """The Tohr-kreen's, the halfling's and the elf's DEX is 22, in the creature record and the
-        sheet (the game's tables run to 25)."""
+        """The halfling's and the elf's DEX is 22, in the creature record and the sheet (the game's
+        tables run to 25); the Tohr-kreen's 18 (the user's, 2026-12-08: AC -3 with the Chitinward's chest)."""
         out = champions.object_chunks(self.chunks)
-        for obj in (champions.TOHR_KREEN, champions.HALFLING, champions.ELF):
+        for obj, dex in ((champions.TOHR_KREEN, 18), (champions.HALFLING, 22), (champions.ELF, 22)):
             recs = dataitems.records(out[("RDFF", obj)])[0]
-            self.assertEqual(recs[0].data[game.CREATURE_ABILITIES + 1], 22)
-            self.assertEqual(recs[1].data[game.SHEET_ABILITIES + 1], 22)
+            self.assertEqual(recs[0].data[game.CREATURE_ABILITIES + 1], dex)
+            self.assertEqual(recs[1].data[game.SHEET_ABILITIES + 1], dex)
 
     def test_halfling_staff_sling(self):
         """The halfling's missile weapon is the game's staff sling (type 0), no plain sling."""

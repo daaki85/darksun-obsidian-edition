@@ -388,6 +388,17 @@ class WorldGearTests(unittest.TestCase):
         self.assertEqual(icons.which(worldgear.weapon(worldgear.OBSIDIAN_SHORT_SWORD)), "Obsidian Short Sword")
         self.assertEqual(icons.which(worldgear.weapon(worldgear.METAL_POLEARM)), "Metal Polearm")
 
+    def test_chitinward_spread(self):
+        """The Chitinward's arms on the Wyrm School's thri-kreen Guardian (with Ironbulwark) and its legs on
+        Skycutter's Gemfields thri-kreen; the chest the champions' Tohr-kreen's alone (the user's, 2026-12-08)."""
+        chest, arms, legs = worldgear.CHITINWARD
+        holders = lambda item: [(g.name, g.objects, g.region, g.clone) for g in worldgear.GIFTS + worldgear.MAGIC
+                                if item in g.items]
+        self.assertEqual(holders(arms), [("Guardian", (worldgear.GUARDIAN,), worldgear.BALKAZARS, None)])
+        self.assertEqual(holders(legs), [("Thrikreen", (worldgear.THRIKREEN,), worldgear.GEMFIELDS,
+                                          (worldgear.GEMFIELDS_KREEN, 2598))])
+        self.assertEqual(holders(chest), [])
+
     def test_magic_shields(self):
         """Gutterward (the game's wooden Shield +1) on a skeleton of the warrens, its own object;
         Ironbulwark (DSCLOG's metal shield +3) on the Guardian of Balkazar's fortress: named, priced,

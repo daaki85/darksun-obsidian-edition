@@ -64,11 +64,23 @@ Releases, newest first (2.17.1 and older in the archive):
 panel shows before a class is chosen, in both games ("(others 12)" after the move dropped). A new test
 (`tests/test_creation_panel_fit.py`, with the game's font) fails if any race's panel would drop a note or shrink its font.
 
+**Changed: the dice log shows a thri-kreen dodging a missile** (branch `claude/thri-kreen-missile-dodge`, Daaki's
+ask). Both games give a thri-kreen of the 7th level or higher a d20 against every arrow, sling stone and thrown weapon
+that hits it: over 8 (60%) the hit does nothing, with no saving throw and, until now, no word. The dice log now prints
+the roll (`Draxan (a thri-kreen of the 7th level or higher) dodges a missile: d20 = 11, needs 9+ -> dodged: no
+damage`). Melee blows and spells don't roll it. The Loader alone, no helper memory. Played in DOSBox, both games.
+
 **Fixed: the Loader, both games** (branch `claude/party-panel-portraits`, Daaki's "these still show the old portrait
 art"): the Characters tab's cards drew the game's stock creation-screen figure for each race and sex. They now show
 the inventory's picture, the mod's class painting for the character's race, sex and classes (a human's active class),
 made from the same layers (`inventoryart.figure_rows`); the stock figure stays where a build has none. Seen in the
 Loader with Shattered Lands' and Wake of the Ravager's parties.
+
+**Changed: the Chitinward spread over Shattered Lands' thri-kreen** (branch `claude/chitinward-spread`, Daaki's ask:
+the champion at AC −6 was hit 10% of the time). The champions' Tohr-kreen wears only the chest now and has DEX 18 (Daaki's), not 22 (AC −3: its own 3,
+DEX 18's 4, the chest's 2; +2 with the chatkcha, not +4); the arms are carried by the Wyrm School's thri-kreen Guardian (with Ironbulwark), the
+legs by Skycutter's Gemfields thri-kreen (with the world's magic items on). Wake of the Ravager has no thri-kreen
+foes, so Gamemaster Yiss keeps the whole greater set.
 
 **Fixed: the Loader, both games** (branch `claude/panel-clock-time-of-day`): the combat log's header, the journal
 and the autosave and quick save names said the game's time from 00:00 of day 1, while the light (day and night)
