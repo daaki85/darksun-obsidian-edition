@@ -112,7 +112,7 @@ those met late in the story too.*
 
 Every creature [Shattered Lands](#shattered-lands) and [Wake of the Ravager](#wake-of-the-ravager) define,
 each game's in its own tables, with its figure as the game draws it standing, its size, and whether
-[cahulaks](FEATURES.md#cahulaks) can tangle it (a hit that does damage tangles a man-sized or smaller
+[cahulaks](PLAYER-GUIDE.md#cahulaks) can tangle it (a hit that does damage tangles a man-sized or smaller
 creature that fails a save against petrification, and it loses its next turn). The people the party meets
 in towns are here too: any of them can be fought. The mod's own people (Shattered Lands' slave pens' and
 arena's, and the champions) are on [their own page](PEOPLE.md).
@@ -120,7 +120,7 @@ arena's, and the champions) are on [their own page](PEOPLE.md).
 **Size** is AD&D's (T tiny, S small, M man-sized, L large, H huge, G gargantuan), which neither game
 keeps: the mod gives people theirs by race (a half-giant large, a halfling small) and the rest by name,
 from AD&D's and Dark Sun's monster books; a **?** marks the mod's guess, for the games' own creatures no
-book describes. [Creature size](FEATURES.md#creature-size) goes by it: a large one (or bigger) takes AD&D's
+book describes. [Creature size](PLAYER-GUIDE.md#size) goes by it: a large one (or bigger) takes AD&D's
 large weapon dice and isn't held or charmed by Hold Person or Charm Person (nor, in Shattered Lands, by
 Charm Person or Mammal on a person).
 

@@ -5,6 +5,8 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 
 ## Reviews and audits, newest first (each round's open items are taken up by the next; the newest is the live one)
 
+- [docs-review-2026-12-08.md](docs-review-2026-12-08.md): Docs review, 2026-12-08 (redundancy, irrelevancy and bloat first)
+- [audit-2026-12-08-morning.md](audit-2026-12-08-morning.md): Code, memory and docs audit, 8 December 2026 (morning, second)
 - [audit-2026-12-08.md](audit-2026-12-08.md): Code and memory audit, 8 December 2026
 - [docs-review-2026-12-07.md](docs-review-2026-12-07.md): Docs review, 2026-12-07
 - [docs-review-2026-12-06.md](docs-review-2026-12-06.md): Docs review, 2026-12-06 (weekly)
@@ -58,3 +60,13 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 - [modernisation-research-and-plan.md](modernisation-research-and-plan.md): Modernising the game further: research and plan
 - [script-bugs-round-two-2026-11-29.md](script-bugs-round-two-2026-11-29.md): Both games' scripts: a second bug sweep (2026-11-29)
 - [spells-against-the-manual.md](spells-against-the-manual.md): Spells against the manual
+
+## Picture folders with no report of their own
+
+- [cilla/](cilla/), [human-inventory-repaint/](human-inventory-repaint/), [inventory-portrait-hems/](inventory-portrait-hems/),
+  [thri-kreen-portrait/](thri-kreen-portrait/): portrait and outfit work, before and after
+- [light-sources/](light-sources/) (its own README): carried and world lights
+- [ravager-figure-redraws/](ravager-figure-redraws/) (its own README), [ravager-furniture/](ravager-furniture/),
+  [ravager-item-icons/](ravager-item-icons/), [ravager-map-comparisons/](ravager-map-comparisons/): Wake of the Ravager's art
+- [community/](community/): notes exchanged with other projects (OpenDS and others)
+- [widescreen-pop-in/](widescreen-pop-in/): pictures for [2026-12-widescreen-pop-in.md](2026-12-widescreen-pop-in.md)

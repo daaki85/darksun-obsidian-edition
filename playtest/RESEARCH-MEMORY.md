@@ -2,8 +2,8 @@
 
 Part of the playtest guide's [research recipes](RESEARCH.md) (read the startup procedure of
 [PLAYTESTING.md](PLAYTESTING.md#startup-procedure) before any in-game test). Tools: [TOOLS.md](TOOLS.md).
-The game's records (the party, items, fights and foes, spells and powers, creation and levels) and how to
-read and write them in memory for a test.
+The game's records (the party, items, fights and foes, walking square by square and F10, spells and powers,
+creation and levels) and how to read and write them in memory for a test.
 
 ## Memory edits for a test
 
@@ -315,6 +315,57 @@ raised before stopping.
   591BCh, is the walk's (under 10 points left). In play: a Web pins on the step into it, on the
   walker's turn; Hold Person turned back by Spell Turning pins the caster on its own turn; Rainbow
   Pattern's save comes at each creature's turn start, and a Paralyzed member's turn is skipped.
+
+### Walking square by square and F10
+
+From [the guide's Fights rule 5](PLAYTESTING.md#fights).
+
+**Walking a member square by square** (logs/2026-11-18-squares-in-reach.md): `movestate.py`
+prints whose turn it is, its square, points and flags and the walk map round it with the
+Loader's marks; `squarewalk.py COL ROW [POINTS]` clicks a square's middle and says where the
+member stopped; `squaresweep.py POINTS [edge|out|all][here]` tries the marks' rim (or the free
+squares just outside, or all) a walk each; `squarecost.py` times a walk for the marks' cost.
+
+- **F10 takes the move back** (the game's own key, with no menu up: Escape closes the END
+  menu first): the member stands where its turn began with its points. After the last step
+  the game gives the points back but not the walk (bit 0 of the turn's flags stays off); the
+  Loader's mend (`move_back`, dsloader/moveback.py) sets the bit within a pass or two when its
+  dice log saw the last step (its line "F10: NAME's move taken back (can walk again)"), so a
+  dice log restarted in the middle of a turn mends nothing that turn. `squarewalk.py` with
+  POINTS puts the bit back itself.
+- **F10 after a spell** (logs/2026-11-20-f10-after-spell.md): a cast zeroes the whole flags
+  word (37BD:01D5h), so the mend stays out. Most casts end the turn (F10 is then the next
+  member's); Magical Stone keeps it till the third throw, and F10 then puts the caster back with
+  its points and the flags still 0 (no walk, no Loader line). **A pin put on after the last step**
+  (`addeffect.py N 34` there, then F10): the mend reads the member's effects at F10 and gives
+  nothing with 34 or 51 (Stuck) on it: no line, flags as the last step left them (the game's own
+  pin, 786CBh, only clears bit 0, already clear). **With DSCLOG's `F10_PIN`
+  (logs/2026-11-20-f10-held-stays.md) the game's F10 doesn't move a member with 34 or 51 on it
+  at all**: it stays on its square with its points (0 after the last step), f10watch shows no
+  change; take the pin off (`addeffect.py del N 34`) and F10 is the game's again (and the mend
+  gives the walk, its sequence kept through the pin). An `addeffect.py` pin with movement left
+  leaves bit 0 set (the game's own pin would clear it); the site reads the effect table. Follow a
+  turn with `f10watch.py MEMBER SECONDS` in the background: each change of the flags, points,
+  square and the turn's start words, with its time.
+- **A real pin for an F10 test** (logs/2026-11-20-f10-real-pin.md; no memory edit to the pin):
+  from `fountain-user` with the foes held and `spellsetup.py 0=9 2=9`, Lex's Web (wizard level 2,
+  fourth icon 230,59) at the Templar (240,124) leaves a web east of the party; a member walked into
+  it saves on the step into a web square (`saving throw vs Web (spell)`), and a failure stops the
+  walk there, Stuck, the END menu up, the turn its own (with movement left, or with 0 after a last
+  step into it: aim the walk to spend its points on that step, and try it: the path cost more than
+  worked out). F10 then does nothing. A Stuck member's later turns open with the END menu, 0
+  points and the turn's start words 0 and its own square. **Paralyzed with the turn kept**: Spell
+  Turning on the target foe (`foeset.py 25 eff=44:48`, the Templar; held foes turn too), then the
+  member's own Hold Person at it (Ester, priest level 2, 176,79): `Templar gives Paralyzed to
+  Ester`, the Hold Person pointer stays up and the turn with it (flags 0); walk first for a case
+  the game's own F10 would have moved. A Paralyzed member's turn otherwise never comes (Hold
+  Person, and Rainbow Pattern's save at each turn's start: "X's turn" logged, gone in 150 ms).
+- **A walk the Move ran out on stays the member's**, and with the bit put back in memory the
+  game goes on with it from wherever F10 put the member, so the next click's walk is mixed with
+  it: forget it with the edit (FFh at 3972:0377h + thing x 1Ch, 0 at 3972:08AAh + thing x
+  13h; the two tools do). In play the bit never comes back in a turn.
+- From `fountain-user`: a two-square doorway at squares (53-54, 78) and a one-square one at
+  (45, 82-83), north-west of the fountain's corridor; nobody stands near them.
 
 ### Spells and powers in memory
 

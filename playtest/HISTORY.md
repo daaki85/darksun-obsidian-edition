@@ -3,7 +3,7 @@
 How the rules and recipes in [PLAYTESTING.md](PLAYTESTING.md) were found: the incidents behind
 them, the approaches given up, the measurements made, and when each thing was learned. The guide
 states current practice; this file keeps the story, by topic and with dates, so nothing learned is
-lost. [When things were learned](#when-things-were-learned), at the end, is the date index. The test logs themselves are in [logs/](logs/), one line each in [their
+lost. [When things were learned](#when-things-were-learned), near the end, is the date index. The test logs themselves are in [logs/](logs/), one line each in [their
 index](logs/README.md). Add to it when a play's incident or a superseded approach would clutter a
 recipe: under its topic, with its date.
 
@@ -44,6 +44,16 @@ killed the shared display to free the lock: hence the rule to stop only what you
   files and printed with one `cat *.pid`, which lists by file name (dice.pid before dosbox.pid),
   and were read in the order they had been written. The game and the fight in it were lost; the
   save was loaded again. Kill a pid only after `ps -o pid,args -p PID` has named it.
+- **2026-11-21**: the shared lock held by Xvfb again. A Wake of the Ravager start (`ravstart.sh`) run
+  under `flock /tmp/playtest/dosbox.lock` started Xvfb itself; Xvfb kept the lock's descriptor, so the
+  next flock waited until it was killed (logs/2026-11-21-ravager-creation-hp.md). Start Xvfb first.
+- **2026-11-19**: a step run as `flock /tmp/playtest/dosbox.lock -c ...` while this session's own
+  background holder had the lock waited out its `timeout` (200 s lost): hence no second take of the lock
+  in a step.
+- **2026-11-24**: another agent's Loader test attached its dice log to a DOSBox it hadn't started and
+  wrote its own rules into the sequel's helper, voiding that run ([the sequel's
+  specialization](RESEARCH-RAVAGER.md#wake-of-the-ravager)): hence the check of the helper's rules word
+  (header +170) before trusting a rule's run.
 
 ## The game's installer
 
@@ -167,6 +177,24 @@ The kit has driven Dark Sun Recompiled since 2026-11-01.
 - 2026-11-19 (logs/2026-11-19-final-audit-fixes.md): `gff.write_atomic` moved to `mkstemp` for a
   temporary name of its own, and the game's copies in `dos/` came out mode 0600 (mkstemp's), seen in
   `ls -l` during the play; they are set 0644 before being put in place now.
+- 2026-11-19 (logs/2026-11-19-final-audit-memory.md), memory at the hungry moments: upper memory never
+  moved (its free piece 26,256 bytes at E330h with that build, 144 bytes at CA00h; with 2.19.0's quick
+  save and squares merged in, 25,712 bytes at E352h); the conventional memory's free piece was 99,008
+  bytes with the map open, 134,848 with the USE screen, 124,608 with Kalzith's shop, 100,032 with the
+  map open again after it. The whole suite with nothing skipped ran 2,185 tests at the 2.19.0 merge
+  (logs/2026-11-19-merge-2.19-update.md).
+- 2026-11-28 (logs/2026-11-28-memory-pass-play.md): the fountain ambush filled all 80 slots of DSCLOG's
+  shadow cache in two minutes and went round once in five. `fountain-user`'s speech on loading went
+  with eight clicks on its box (`click.py 160 30` 2.5 s apart).
+- 2026-11-28: a test of the sequel ran on the old `DSCLOG2.EXE`: its DOSBox had started before the
+  rebuild (hence the guide's `ps -o lstart=` check).
+- 2026-11-29: an hour lost to a `dsclog.asm` change never assembled: `start.sh` doesn't run nasm, so
+  the game ran the old `DSCLOG.EXE`; the fix "did nothing", a probe never counted, and `buildcheck.py`
+  passed, comparing memory with that old EXE.
+- 2026-12-06: `buildcheck.py` said DIFFERS for `label_put` (image +E0F6h) with `dos/DSCLOG.EXE` the
+  same as nasm's build and every other routine the same; not looked into (nothing there drew labels).
+- 2026-12-08 (logs/2026-12-08-chitinward-spread.md): `acs.py` had counted every helm 0; since then the
+  tools count AC with the Options' rules (`live.py` reads `settings.json`).
 
 ## Two probes on one vector: target AC 255
 
@@ -720,98 +748,13 @@ index](logs/README.md), by date.
 - **2026-11-16**: the main menu's 30 s after a fresh start; the roster's order (the game's five
   first); a party made on the creation screen into a fight; CHOOSE A SPELL's picks by INT and its new
   grid (`spellgrid.py`); a named weapon for a shot; the unchanged game for a comparison; View
-  Character's icons in play and the Effects page's MORE; `levelup.sh` on the first icon (113,71).
-
-
-## The roster and the Loader's creation gear (2026-11-15)
-
-In-game checks of the kit rebalance (logs/2026-11-15-kit-rebalance-checks.md): a Myrmidon made in
-one session had "long sword, polearm" and a polearm in the backpack; ADDed from the roster in the
-next session it had the long sword spec alone and only the game's gear. The game writes the new
-character to the roster at DONE; the Loader's changes (weapon spec defaults, kit gear, fuller
-starting gear) come after, in memory, and reach the party that is played then, never the roster.
-The Myrmidon's polearm spec went into DSCLOG (MYRM_POLEARM, written at DONE) and was seen kept after
-a restart; the Loader's creation gear for the roster took three fixes (log part 7): VIEW
-CHARACTER's GEAR_WAIT cleared the gear flag when STATS weren't fresh (never, on the creation
-screen); the Loader cleared it in a pass made while the weapon window was up, giving nothing; and
-the character being made reads Okay, not New, until after the roster write, so the Loader's gear
-steps skipped it. With DSCLOG naming the character (GEAR_WHO) and holding the roster write
-(GEAR_HOLD) for the Loader's heartbeat-checked pass, two fighters ADDed after a restart had their
-gear. Along the way: a worker restart killed Xvfb and DOSBox (restart both); clicks at the main
-menu did nothing until the mouse was captured (the guide's note); a kit row ignored its click
-because NO KIT was still marked; BackSpace in the name field does nothing (Delete does).
-
-2026-11-16 (logs/2026-11-16-roster-gear.md): a review of that fix found it only for weapon
-specialization on: with the rule off, CR_WEAPONS returned before naming the character, and kit and
-fuller starting gear still missed the roster. DSCLOG's GEAR_MARK names it there too. A Swashbuckler
-made with the rule off (Arm and Leg Armor from the Loader) and a Myrmidon with it on (the bone
-polearm in the backpack, the sling, specs long sword and polearm) were each ADDed after a restart
-with all of it. A worker restart between DONE and the ADD killed Xvfb and DOSBox again, which here
-served as the restart; the main menu took about 30 s after the title clicks.
-
-## The Brute who became an air cleric (2026-11-16)
-
-Checking the kits' DUAL bans in the game (logs/2026-11-15-kit-rebalance-checks.md part 9): a Brute
-may not change class to air cleric, and DSCLOG greyed that class, but the DUAL window has one CLERIC
-row for all four spheres, lit while any is allowed, and the game's sphere menu after it makes its
-title row, or the menu closed, the air class. Cermak, a Brute in memory, became an air cleric by
-closing the menu. DSCLOG's PROBE_SPHERE now refuses a barred class there (no change, the window
-shut). The same session: untilturn.sh stalled on a member with no Move whose END menu was at the
-screen's left (toturn.sh presses E instead), and chestuse.sh's press on Pehtucl's chest opened the
-USE screen: `pointer.py look`, the press at (163,70) and the look box's third button worked.
-
-## The level-up and DUAL checks (2026-11-16)
-
-The Arcanist's and the Scholar's level-up and DUAL were played from `fountain-user` (log part 10).
-DOSBox and Xvfb had died again while the session sat idle. Lessons: the DUAL window's scores are the
-creature record's (raising INT on the sheet did nothing); `toturn.sh`'s E with no END menu up opened
-the Effects screen once (Seneca's Tab chose a foe out of reach, so Return did nothing), and closing
-it left the view at the map's corner: Tab moved it to the foe, `scroll.py` brought it back, and
-`passuntil.sh` (a click on the figure for the END menu) passed the turns cleanly.
-
-## The test log cut short (2026-11-16)
-
-A script editing logs/2026-11-15-kit-rebalance-checks.md cut the file at the first "Not played: the
-Arcanist" it found, meaning the summary's last line, but part 9 had a line starting the same way:
-part 10 and the summary table were lost in a commit and put back in the next from the version
-before it (the rule now in the guide's "After a play").
-
-## A hang in a lasting cloud (fixed)
-
-Moved from the guide: a kill made by DSCLOG's own far call of 4E0:61h inside a lasting cloud's
-round left the screen still and the pointer stuck at DS:A133h while the game's clock (DS:11D6h) ran
-on: `compare -metric AE` of two shots 5 s apart gave 0, and clicks did nothing. A restart was the
-way out; DSCLOG no longer makes that call there.
-
-
-## The Spellarcher's Fine Bow and starting arrows (2026-11-16)
-
-Four half-elf fighter/preserver Spellarchers made from CREATE CHARACTERS
-(logs/2026-11-16-spellarcher-fine-bow.md). CHOOSE A SPELL came before the weapon window, so the
-Loader's kit gear (after the window) saw the picks. A third character, at INT 15, had two picks, not
-four: the third click meant for CHOOSE A SPELL took Shocking Grasp's place after the list closed up,
-and the fourth landed on the weapon window. Two of the four got a gear pass while their creation
-screen was still up (the stand-in record is New), its lines in the dice log before the picks; the
-game threw that gear away at DONE. The party of fresh characters then lost the arena's first wave
-in melee, so the Fine Bow's shot was taken from `tofight.sh` with Ester's bow renamed in memory.
-
-## CHOOSE A SPELL's grid and the unchanged game (2026-11-16)
-
-The user saw the spell icons sit right of centre. The unchanged game (its own DSUN.EXE in DOSBox,
-no DSCLOG or Loader) gives a new preserver no CHOOSE A SPELL, so its window was read from the
-game's RESOURCE.GFF instead (WIND 17500, the same as the Loader's copy then): 21 places in seven
-columns, filled middle five first, then the right-hand column. A level-up in the unchanged game
-from fountain-user (Lex's XP to 4,999, the Templar killed by Jenna) didn't come before the party,
-passing its turns, was beaten.
-
-**2026-11-21, the shared lock held by Xvfb.** A Wake of the Ravager start (`ravstart.sh`) run under
-`flock /tmp/playtest/dosbox.lock` started Xvfb itself; Xvfb kept the lock's descriptor, so the next
-flock waited until it was killed (logs/2026-11-21-ravager-creation-hp.md). Start Xvfb first.
-
-  first); a party made on the creation screen into a fight; CHOOSE A SPELL's picks by INT and its
-  new grid (`spellgrid.py`); a named weapon for a shot; the unchanged game for a comparison; View
   Character's icons in play and the Effects page's MORE; `levelup.sh` on the first icon (113,71);
   the Spellarcher's Burning Hands arrow button gone.
+- **2026-11-16**: the class-outfit pictures (`prototypes/outfits.py`) first put only into each
+  party object's own pair in the Loader's copy of SEGOBJEX.GFF, and the game, run without the
+  Loader so it wouldn't dress the figures again, drew the party as ever: without the Loader the game
+  draws the figure's own picture (2095...), not the pair. `outfitgame.py` writes both
+  (logs/2026-11-16-outfit-look.md).
 - **2026-11-17**: the guide reorganised (one startup checklist; memory edits in RESEARCH.md);
   `chestuse.sh` as ROUTE.md describes it, `setitem.py` added; the combat log's buttons measured,
   `chestuse.sh` run (and given the answer to Bash it open?), `setitem.py` run, the look box's
@@ -867,11 +810,6 @@ flock waited until it was killed (logs/2026-11-21-ravager-creation-hp.md). Start
   member's Paralyzed or Stuck read at F10); a held member's turn is skipped; `f10watch.py` (logs/2026-11-20-f10-after-spell.md).
 - **2026-11-20**: DSCLOG's `F10_PIN`: the game's F10 itself leaves a Paralyzed or Stuck member where
   it is, after the last step and with movement left; the controls unchanged (logs/2026-11-20-f10-held-stays.md).
-- **2026-11-16**: the class-outfit pictures (`prototypes/outfits.py`) first put only into each
-  party object's own pair in the Loader's copy of SEGOBJEX.GFF, and the game, run without the
-  Loader so it wouldn't dress the figures again, drew the party as ever: without the Loader the game
-  draws the figure's own picture (2095...), not the pair. `outfitgame.py` writes both
-  (logs/2026-11-16-outfit-look.md).
 - **2026-11-21**: the looks by what's worn (`prototypes/wornlooks.py`) in the game, standing,
   walking and in Pehtucl's ambush; with no Loader attached Tab + Return opened the game's menu and
   E the Effects screen (the nearest-enemy pick is the Loader's): attack by clicking the foe. The
