@@ -58,10 +58,10 @@ class ManualPagesTests(unittest.TestCase):
                 self.assertIn("obsidian-edition/" + name, sources, f"{name} has no page in manual.PAGES")
 
     def test_every_page(self):
-        """The fourteen pages, the start page first, each from its Markdown, each with the bar of all
-        fourteen (itself marked) and its own index; the spoiler pages marked so in the bar."""
+        """The seventeen pages, the start page first, each from its Markdown, each with the bar of all
+        seventeen (itself marked) and its own index; the spoiler pages marked so in the bar."""
         self.assertEqual(manual.PAGES[0][0], "index.html")
-        self.assertEqual(len(manual.PAGES), 14)
+        self.assertEqual(len(manual.PAGES), 17)
         for page, source, name, _ in manual.PAGES:
             self.assertTrue(os.path.exists(os.path.join(manual.ROOT, source)), source)
             html = self.pages[page]

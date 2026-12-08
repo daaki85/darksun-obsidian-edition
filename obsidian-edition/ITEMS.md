@@ -393,8 +393,8 @@ the roll.
 | ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, 10 base coins | Notaku, 10 base coins |
 | ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)), 500 base coins | the crate in the deepest mine, 500 base coins |
 
-Prices are before [the leader's CHA](PLAYER-GUIDE.md#shops). How far each lights (the widest worn
-counts): [day and night](PLAYER-GUIDE.md#day-and-night).
+Prices are before [the leader's CHA](PLAYING-WITH-THE-MOD.md#shops). How far each lights (the widest worn
+counts): [day and night](PLAYING-WITH-THE-MOD.md#day-and-night).
 
 With **Day and night** on, a held torch burns for an hour of game time; stowed, or with the switch
 off, it keeps the fuel it has. After a completed rest the party relights every torch it still has,
@@ -459,7 +459,7 @@ helm gives only its +1: 11 better, AC −1.) The game adds up its pieces' AC
 this way for all armour, so a full set does better than AD&D's plate mail +1
 (one suit, AC 2: 8 better). It is metal armour, worn by the classes that can
 wear the game's chain (no single-class thieves), and kept from more with
-[class restrictions](PLAYER-GUIDE.md#what-each-class-may-use). **Grey's Scale**'s arm and leg
+[class restrictions](CHARACTERS.md#what-each-class-may-use). **Grey's Scale**'s arm and leg
 armour is AC 3 each (the game's is 2).
 
 ### The Chitinward
@@ -474,7 +474,7 @@ AC 1. In [Wake of the Ravager](#arm-and-leg-armour-in-the-sequel) there is a
 greater set, +2: the chest 3 better and the arms and legs 2 each, AC 5 to AC −2,
 and its chest gives Free Action while worn. Neither is armour to the class
 rules, as Bracers of Defense aren't, so a thri-kreen druid (Thy'rokh, K'ratchek)
-or psionicist may wear it under the [class restrictions](PLAYER-GUIDE.md#what-each-class-may-use);
+or psionicist may wear it under the [class restrictions](CHARACTERS.md#what-each-class-may-use);
 a kit that wears no armour may too. Its pieces have no material. Worn, every piece counts as armour, the arm
 piece too, for a thri-kreen gladiator's armour bonus (a fifth of its level), in both games.
 
@@ -492,7 +492,7 @@ How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidi
 ### Bracers of Defense
 
 A preserver can't cast in armour ([class
-restrictions](PLAYER-GUIDE.md#what-each-class-may-use)), so the mod adds AD&D's Bracers of Defense
+restrictions](CHARACTERS.md#what-each-class-may-use)), so the mod adds AD&D's Bracers of Defense
 ([where](#every-magic-item)). They are worn on the arms, in the arm armour's place, and
 give the AC their name says: AC 6 is 4 better than no armour, AC 2 is 8 better.
 As in AD&D they give nothing while armour is worn: on the arms, legs or chest,
@@ -938,7 +938,7 @@ chatkchas never): helms, shields, cloaks, boots, belts, rings and amulets never
 are. The game checks on every such hit, whether or not the target's save
 against the attack succeeds, and at most one piece of armour is lost to a hit:
 the first that fails, in the character's list. With [the manual's
-monsters](PLAYER-GUIDE.md#the-monsters-as-the-manual-describes-them) the
+monsters](MAGIC.md#the-monsters-as-the-manual-describes-them) the
 Babau has its deadly poison instead of the corroding touch. A worn piece with
 no magical power is lost at once in the game (0%); one with a power never is
 (100%).

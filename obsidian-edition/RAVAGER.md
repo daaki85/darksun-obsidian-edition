@@ -8,7 +8,7 @@ with most of the mod, and a Shattered Lands party can go on into it. This page i
 there: how to start it, how the party comes across, and the mod's rules, screens and keys in the
 sequel, and [how it looks](#shattered-lands-look-in-the-sequel), with [its figures redrawn](#the-sequels-figures-redrawn). Which kits work there: [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager). Which of
 the game's bugs are mended there: [the game's bugs](GAME-BUGS.md#in-wake-of-the-ravager). The levels
-past Shattered Lands': [the player's guide](PLAYER-GUIDE.md#in-wake-of-the-ravager). Its creatures, their sizes and redrawn
+past Shattered Lands': [the player's guide](CHARACTERS.md#in-wake-of-the-ravager). Its creatures, their sizes and redrawn
 figures: [Creatures](CREATURES.md#wake-of-the-ravager). Its dice log: [the dice log](DICE-LOG.md#in-wake-of-the-ravager).
 
 ## Starting the sequel
@@ -178,7 +178,7 @@ which bugs of its own are mended. First, what differs at more length.
 - **[A level cap by XP](FEATURES.md#level-cap-by-xp)** of its own in the sequel: **5,625,000 XP**, shared between a
   character's classes as Shattered Lands' 749,999 is, in place of the game's stop at 15th, with levels on to
   30th by AD&D's tables and THAC0, thief skills, spell slots and saving throws with them: [the higher
-  levels](PLAYER-GUIDE.md#in-wake-of-the-ravager), class by class.
+  levels](CHARACTERS.md#in-wake-of-the-ravager), class by class.
 
 **Rules**
 
@@ -192,7 +192,7 @@ which bugs of its own are mended. First, what differs at more length.
   gives its targets protection from lightning, nor +5 on their save; Heat Exhaustion allows no save; Thorns of
   Binding lasts 1 turn + 1 turn a level; Sunray blinds 1d3 rounds, and Symbol of Persuasion lasts 2d10 turns (the
   manual's 1 to 20). Ironskin stops a blow a caster level, and Bestow Curse works [as in Shattered
-  Lands](PLAYER-GUIDE.md#the-spells-and-powers-it-changes) (its record gave 1 turn a level); Heat
+  Lands](MAGIC.md#the-spells-and-powers-it-changes) (its record gave 1 turn a level); Heat
   Exhaustion's -1, the same Cursed, goes the same way. What is left, and why: [the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-spells-against-the-manual.md).
 - **Items weigh what they do in Shattered Lands** (most weighed nothing: [the sequel's own
   bugs](GAME-BUGS.md#the-sequels-own-bugs)), so the sequel's own rules of [weight and
@@ -270,7 +270,7 @@ there. "—" means it is as in Shattered Lands.
 | [Multiclass hit points](FEATURES.md#multiclass-hit-points) | yes | — |
 | [Hit dice: the better of two](FEATURES.md#hit-dice-the-better-of-two) | yes, the same switch | — |
 | [Scores and hit points as rolled](FEATURES.md#scores-and-hit-points-as-rolled) | yes | — |
-| [AD&D's class tables](FEATURES.md#adds-class-tables) | yes | on to the sequel's higher levels ([the tables](PLAYER-GUIDE.md#in-wake-of-the-ravager)) |
+| [AD&D's class tables](FEATURES.md#adds-class-tables) | yes | on to the sequel's higher levels ([the tables](CHARACTERS.md#in-wake-of-the-ravager)) |
 | [CON as in AD&D](FEATURES.md#con-as-in-add) | yes | — |
 | [Ages and magical aging](FEATURES.md#ages-and-magical-aging) | yes | the party ages between the games ([taking it across](#taking-the-party-to-wake-of-the-ravager)); Restore Youth too; the hair greys on the map and in a fight |
 | [Dual-classing as the manual has it](FEATURES.md#dual-classing-as-the-manual-has-it) | yes | — |

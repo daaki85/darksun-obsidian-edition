@@ -20,6 +20,9 @@ with most of the mod, and your party can go on into it ([Wake of the Ravager](RA
   `manual` folder (open `manual/index.html`, or press the Loader's **Help** button) and
   [online](https://daaki85.github.io/darksun-obsidian-edition/).
 - **Everything in detail:** the contents below, and
+  - the player's guide's other pages, also without spoilers: [characters](CHARACTERS.md) (making a party,
+    the classes, kits and levels), [magic](MAGIC.md) (spell slots, spells, status effects and resting) and
+    [playing with the mod](PLAYING-WITH-THE-MOD.md) (the screens, keys, saves, day and night and game speed);
   - [features and rules](FEATURES.md): every switch of the Options tab and every change with none,
     one short entry each;
   - [outfits and portraits](OUTFITS.md): every class outfit the party wears and every inventory
@@ -102,7 +105,7 @@ Loader's **Options** tab ([each switch, its default and when it counts](#the-opt
 - **More of Athas.** New wizard and 6th-level priest spells, new people, a
   quest, a last arena bout and new items ([New
   content](FEATURES.md#new-content), with spoilers; without them, the guide's
-  [spell lists](PLAYER-GUIDE.md#spell-lists) and [new
+  [spell lists](MAGIC.md#spell-lists) and [new
   items](PLAYER-GUIDE.md#new-items); every item in [Items](ITEMS.md)).
 - **Graphics.** The party's gear on its figures, shadows, dust, see-through
   figures, elves and half-elves of their own look, magic items' icons
@@ -273,7 +276,7 @@ converted](RAVAGER.md#your-sequel-saves-are-converted)).
 **Checking a save file:** drag a save file onto **`Show Save.bat`** to see the party it holds,
 Shattered Lands' or Wake of the Ravager's, from the game's folder or its `cloud_saves` folder if it
 has one (GOG's release keeps the saves there, and the Loader starts either engine with them). Which
-file is which page and slot: [saving and loading](PLAYER-GUIDE.md#saving-and-loading).
+file is which page and slot: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading).
 
 **Without DOSBox:** see [Dark Sun Recompiled](#dark-sun-recompiled).
 
@@ -545,7 +548,7 @@ spell uses one slot of its level, and resting fills them again. The "most" is
 worked out as the game does it when it refills them, with the mod's tables
 (AD&D's, a cleric's or druid's WIS bonus, kits, the Veiled Robe), and only the
 spell levels the character's class levels reach are shown: how many each class
-has, [spell slots](PLAYER-GUIDE.md#spell-slots).
+has, [spell slots](MAGIC.md#spell-slots).
 
 **AC.** The AC shown (**Current AC** on All fields) is the one the game last
 used for each character in a fight (armour, DEX and spells included), and the
@@ -685,7 +688,7 @@ Only the game's list says which file is which save. While the Loader's window is
 `.bat` files that start the game without it), the Loader copies each manual save slot, under the
 name you typed for it, into its own **Named saves** folder (`Page 2 slot 05 - Before Scar's
 battle.SAV`). Saving over a slot replaces that slot's copy. The QUICK page's quick saves and
-autosaves are not copied ([saving and loading](PLAYER-GUIDE.md#saving-and-loading)).
+autosaves are not copied ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)).
 
 - **Open the folder**, in the Options tab's **Saves** section, opens it.
 - **Put a save in a slot...** copies a named save (or another Shattered Lands save) into the page and

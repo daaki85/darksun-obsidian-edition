@@ -78,7 +78,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual(left, [])
         self.assertIn("dsloader/quests.py", names)  # (the quest table itself ships)
         self.assertEqual(importers_of("questdraft"), [])
-        for kept in ("README.md", "PLAYER-GUIDE.md", "FEATURES.md", "KITS.md", "manual/index.html",
+        for kept in ("README.md", "PLAYER-GUIDE.md", "CHARACTERS.md", "MAGIC.md", "PLAYING-WITH-THE-MOD.md", "FEATURES.md", "KITS.md", "manual/index.html",
                      "manual/changes.html", "manual/manual.css", "dsloader/__init__.py", "dsloader/viewer.py",
                      "Start Obsidian Edition.bat", "LICENSE"):
             self.assertIn(kept, names)

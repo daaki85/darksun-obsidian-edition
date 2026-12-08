@@ -1,6 +1,7 @@
 """The manual: the player's pages as web pages that link to each other, in obsidian-edition/manual/,
 for the release zip. Each page is made from its Markdown, which stays the source (and reads the
-same on GitHub): README.md is the start page (index.html), then the player's guide, the features
+same on GitHub): README.md is the start page (index.html), then the player's guide (the rules of play, the
+characters, magic, and playing with the mod), the features
 and rules, the outfits and portraits, the kits, Wake of the Ravager, the weapon specs, the items, the creatures, the people, the game's bugs fixed, the dice log, how the original
 game works, and the patch notes (../PATCH-NOTES.md, as changes.html). The Loader's Help button
 opens the start page.
@@ -52,6 +53,9 @@ ONLINE = "https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/ma
 PAGES = (
     ("index.html", "obsidian-edition/README.md", "Start here", ""),
     ("player-guide.html", "obsidian-edition/PLAYER-GUIDE.md", "Player's guide", ""),
+    ("characters.html", "obsidian-edition/CHARACTERS.md", "Characters", ""),
+    ("magic.html", "obsidian-edition/MAGIC.md", "Magic", ""),
+    ("playing-with-the-mod.html", "obsidian-edition/PLAYING-WITH-THE-MOD.md", "Playing with the mod", ""),
     ("features.html", "obsidian-edition/FEATURES.md", "Features and rules", ""),
     ("outfits.html", "obsidian-edition/OUTFITS.md", "Outfits and portraits", ""),
     ("kits.html", "obsidian-edition/KITS.md", "Kits", ""),

@@ -12,7 +12,7 @@ This earlier comparison tested a small patch of pigment that follows the ridges 
 
 The party has one Thri-kreen map figure, object 313, using walk picture 2097 and combat picture 2098. The fourth column uses retail NPC object 215, pictures 291 and 292. Its combat sheet ends after the three bow poses, so the NPC returns to front idle for the party's hit (27) and fall (28).
 
-This is an art study. The Cleric changes four to eight existing shell pixels per pose and the Psionicist four to nine. Both use the game's palette and retain the original silhouette, eye colours, wrist markings and bow. The game continues to use the retail appearance. The race's equipment rules and existing weapon display are independent of the study. [Race and equipment rules](../../PLAYER-GUIDE.md#races)
+This is an art study. The Cleric changes four to eight existing shell pixels per pose and the Psionicist four to nine. Both use the game's palette and retain the original silhouette, eye colours, wrist markings and bow. The game continues to use the retail appearance. The race's equipment rules and existing weapon display are independent of the study. [Race and equipment rules](../../CHARACTERS.md#races)
 
 ## Playable roster
 
@@ -22,4 +22,4 @@ This is an art study. The Cleric changes four to eight existing shell pixels per
 | Seven pairs | Cleric/Fighter, Cleric/Psionicist, Cleric/Ranger, Druid/Fighter, Druid/Psionicist, Fighter/Psionicist, Psionicist/Ranger |
 | Three triples | Cleric/Fighter/Psionicist, Cleric/Psionicist/Ranger, Druid/Fighter/Psionicist |
 
-[Multiclass table](../../PLAYER-GUIDE.md#more-than-one-class)
+[Multiclass table](../../CHARACTERS.md#more-than-one-class)

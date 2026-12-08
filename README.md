@@ -32,7 +32,9 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
   troubleshooting, and [the full list of pages](obsidian-edition/README.md#contents) (features, kits,
   items, creatures, the dice log and more)
 - [The player's guide](obsidian-edition/PLAYER-GUIDE.md), without spoilers, with a
-  [glossary](obsidian-edition/PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and the rest
+  [glossary](obsidian-edition/PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and the rest, and its other pages:
+  [characters](obsidian-edition/CHARACTERS.md), [magic](obsidian-edition/MAGIC.md) and
+  [playing with the mod](obsidian-edition/PLAYING-WITH-THE-MOD.md)
 - [Class outfits on the map](obsidian-edition/docs/class-outfits/README.md), with animated galleries of the female and male figures
 - [Features and rules](obsidian-edition/FEATURES.md): every switch of the Options tab and every
   change with none

@@ -36,7 +36,8 @@ class DocIconsTests(unittest.TestCase):
     def test_no_unused_icons(self):
         """Every picture in docs/items is shown by the README, the features page, the item tables or the player's guide."""
         shown = set()
-        for doc in ("README.md", "FEATURES.md", "ITEMS.md", "PLAYER-GUIDE.md"):
+        for doc in ("README.md", "FEATURES.md", "ITEMS.md", "PLAYER-GUIDE.md", "CHARACTERS.md", "MAGIC.md",
+                    "PLAYING-WITH-THE-MOD.md"):
             with open(os.path.join(ROOT, doc), encoding="utf-8") as f:
                 shown |= set(re.findall(r"docs/items/([a-z0-9-]+)\.png", f.read()))
         self.assertEqual(set(docicons.ICONS) | set(docicons.RAV_ICONS), shown)
