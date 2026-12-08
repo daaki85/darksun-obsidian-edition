@@ -553,6 +553,9 @@ def apply_layout() -> int:
     _SAVED.append((sizes, "SHILLELAGH_TYPE", sizes.SHILLELAGH_TYPE))
     _SAVED.append((sizes, "HAMMER_TYPE", sizes.HAMMER_TYPE))
     sizes.TABLE, sizes.SPELLS, sizes.PERSON_ONLY = sizes.RAV_NAMES, sizes.RAV_SPELLS, frozenset()
+    from . import immunity  # (the spell immunity tests: the sequel's effect numbers and rules)
+    _SAVED.append((immunity, "RULES", immunity.RULES))
+    immunity.RULES = immunity.RAV
     sizes.SHILLELAGH_TYPE, sizes.HAMMER_TYPE = sizes.RAV_SHILLELAGH_TYPE, sizes.RAV_HAMMER_TYPE
     from . import specialize  # (weapon specialization: the sequel's item types' kinds, DSCLOG2's
     for name, value in (("KIND_OF_TYPE", ravager.rav_kinds()),  # KIND_OF_TYPE and SPEC_KINDS_OWN)

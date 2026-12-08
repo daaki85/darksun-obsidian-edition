@@ -1986,6 +1986,15 @@ limits:
   the shot with no save: the dice log says why
   (`Hold Person: Champion is a thri-kreen, not a person -> unaffected`). Wake of
   the Ravager refuses the target as you aim (NO TARGET).
+- **When a spell can't touch its target, the dice log says why** (both games,
+  the game's own immunities, all with no saving throw): Free Action or Protection
+  from Paralysis keep holds and slows off; WIS 19 or more shrugs off
+  mind-affecting spells up to the 1st level (WIS 20 the 2nd, and so on), INT 19+
+  illusions the same way; the undead ignore charms, holds, poison and draining;
+  Hold Undead holds only the undead; a Minor Globe of Invulnerability stops
+  spells of the 3rd level or lower; a fire cleric of the 5th level takes nothing
+  from fire (`Hold Person: Templar has Free Action: can't be Paralyzed ->
+  unaffected`). Only for a spell aimed at one creature.
 - **Spells roll to hit** (a rule change, always on). The missile spells,
   Acid Arrow, Turn Pebble to Boulder, Magical Stone, Condense and each of Minute
   Meteors' five globes (at +2), roll a d20 against the target's AC as a weapon

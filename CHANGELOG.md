@@ -59,6 +59,15 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: a spell that can't touch its target says why** (branch `claude/spell-immunity-lines`, Daaki's ask after
+the thri-kreen Hold Person: "perhaps all spells should say when a creature is immune"). Both games drop a spell on an
+immune target before any saving throw, with no word; the dice log now names the reason for a spell aimed at one
+creature (`Hold Person: Templar has Free Action: can't be Paralyzed -> unaffected (no saving throw)`): Free Action and
+Protection from Paralysis, WIS or INT of 19 and more, the undead against mind-affecting spells, poison and draining,
+Hold Undead on the living, a Minor Globe, a 5th-level fire cleric against fire, a second Graft Weapon; Wake of the
+Ravager's Spell Invulnerability and Absorbing Spells. The Loader alone (`dsloader/immunity.py`), no helper memory.
+Played in DOSBox, both games.
+
 **Code and memory audit of 2026-12-08** (branch `claude/audit-2026-12-08`, [report](reports/audit-2026-12-08.md);
 no change in play): Build both's second build is a parameter from `launch()` down, not a module global, and
 Dark Sun Recompiled starts through one `_start_recompiled` for both games; the Options tab's two lists are

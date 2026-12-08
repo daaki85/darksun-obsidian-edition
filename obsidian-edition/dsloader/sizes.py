@@ -176,7 +176,7 @@ MAMMAL_RACE = 12
 
 
 def not_person(gd, spell: int, target: int) -> Optional[str]:
-    """What TARGET is ("a thri-kreen", "a creature") when SPELL (Hold or Charm Person) can't
+    """What TARGET is ("a thri-kreen", "undead", "a creature") when SPELL (Hold or Charm Person) can't
     take on it by the game's own rule, else None."""
     if spell not in SPELLS:
         return None
@@ -189,7 +189,7 @@ def not_person(gd, spell: int, target: int) -> Optional[str]:
     race = _race(sheet)
     if race in PEOPLE or spell in PERSON_ONLY and race == MAMMAL_RACE:
         return None
-    return "a thri-kreen" if race == 8 else "a creature"
+    return {8: "a thri-kreen", game.UNDEAD: "undead"}.get(race, "a creature")
 
 
 def spared(gd, spell: int, target: int) -> bool:
