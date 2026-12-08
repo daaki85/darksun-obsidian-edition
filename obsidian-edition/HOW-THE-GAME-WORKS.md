@@ -1,7 +1,8 @@
 # How the game works, and the manual's rules
 
 *Part of Obsidian Edition's documentation: the original game's own rules, for
-the curious. The mod's rules are in [the player's guide](PLAYER-GUIDE.md).
+the curious. The mod's rules are in [the player's guide](PLAYER-GUIDE.md), [Characters](CHARACTERS.md) and
+[Magic](MAGIC.md).
 [The README](README.md) is about the mod. Where in the game's code each of these is, and how the
 Loader patches it: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md).*
 
@@ -40,7 +41,6 @@ Ravager](RAVAGER.md).
   - [Each cleric spell against the
     manual](#each-cleric-spell-against-the-manual)
   - [Turn Undead](#turn-undead)
-    - [AD&D's turning table](#adds-turning-table)
 - [Psionics](#psionics)
   - [Each power against the manual](#each-power-against-the-manual)
 - [How the game works out thief skills](#how-the-game-works-out-thief-skills)
@@ -658,7 +658,7 @@ turn, on the same creature too, in that fight and in later ones; the use ends th
 description says "May be used once per creature": the game doesn't keep to that. Magic resistance is
 checked first; there is no saving throw.
 
-Against AD&D's turning table (2nd edition), the steps of 3 are the same, but:
+Against [AD&D's turning table](MAGIC.md#adds-turning-table) (2nd edition), the steps of 3 are the same, but:
 
 - AD&D has a row between 1 and 2 HD (zombies) and one between 5 and 6 HD (ghasts). The game's 2 HD uses
   the zombie row and its 3 HD AD&D's 2 HD row (both one easier than AD&D's 2 and 3-4 HD rows), and its
@@ -675,50 +675,8 @@ level cleric can't turn those at all).
 The dice log shows each try: `Seneca turns Zombie: d20 = 12, needs 7+ (priest level 3 vs 2 HD) ->
 destroyed` ([where in the code](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#turn-undead-minute-meteors-and-flame-arrow)).
 
-**With "Spells and psionics as the manual describes them"** (always on) all of the above is the game's rule
-without the mod. With it, the mod takes over where the game works out its number
-and uses AD&D's turning table instead ([below](#adds-turning-table)). How it fits the game: a
-turned undead is made Afraid with the effect Cause Fear gives (the game's own way of adding it
-would refuse it to the undead, who are immune to fear spells); a priest who failed against an
-undead and tries it again ends the try at once, the turn spent, with no roll; the failures are forgotten when the next fight's first
-round starts, and by a turning out of a fight, which starts a new one (so a failure from out of a
-fight is forgotten as that fight's first round starts). Magic resistance is still checked first, by
-the game. The dice log says the number, the roll and the outcome (`... needs 10+ (priest level 3
-vs 2 HD, AD&D's table) -> turned: flees 3d4 = 7 rounds (Afraid)`).
-
-#### AD&D's turning table
-
-With the mod the game's routine looks up AD&D's table (2nd edition) by the
-undead's hit dice and the priest's level:
-
-| Hit dice \ priest level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10-11 | 12-13 | 14+ |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 or less | 10 | 7 | 4 | T | T | D | D | D\* | D\* | D\* | D\* | D\* |
-| 2 | 16 | 13 | 10 | 7 | 4 | T | T | D | D | D\* | D\* | D\* |
-| 3-4 | 19 | 16 | 13 | 10 | 7 | 4 | T | T | D | D | D\* | D\* |
-| 5 | 20 | 19 | 16 | 13 | 10 | 7 | 4 | T | T | D | D | D\* |
-| 6 | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 | 4 | T | T | D |
-| 7 | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 | 4 | T | T |
-| 8 | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 | 4 | T |
-| 9 | --- | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 | 4 |
-| 10 | --- | --- | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 |
-| 11 or more | --- | --- | --- | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 |
-
-- A number: a d20 of it or more **turns** the undead: it is Afraid (as Cause
-  Fear makes a creature) and flees for 3d4 rounds. The Player's Handbook says
-  turned undead flee or are kept at bay but gives no time; 3d4 rounds is the
-  first edition's, used by the 2nd-edition-compatible rules too.
-- **T** turns it with no roll; **D** destroys it with no roll (the game's own
-  destruction); **D\*** destroys it, and up to 2d4 more of its kind (the same
-  monster: one sheet) caught by the same turning are destroyed with no roll.
-- **---**: no chance; nothing is rolled.
-- A d20 under the number: not turned, and **that priest can't try again on that
-  undead in this fight** (the button's own text: "May be used once per
-  creature"); another priest still can. Forgotten when the next fight starts.
-- The game has no kinds of undead, so its hit dice pick the row (AD&D's
-  zombie, ghast and special rows aren't used: the game's 2 HD Zombie uses the
-  2 HD row). Each use ends the priest's turn, as before; it tries each undead
-  in its area, one at a time.
+**With the mod** ("Spells and psionics as the manual describes them", always on) a priest's Turn Undead
+goes by AD&D's turning table instead: [the mod's turning table](MAGIC.md#adds-turning-table).
 
 ## Psionics
 
@@ -759,11 +717,8 @@ their own:
   each round) if that does better: the mode's rank plus half its cost, which
   the character pays again, if they can. A monster defends with its level where
   that's better. Two rolls of 1 to that number, both over the attacker's own
-  roll for the power, resist it. **With the Loader**, a party member's defence
-  is the best defence mode it knows, picked for it as the manual says, at its
-  power score (WIS − 2 or − 3, plus its rank above 1), or Intellect Fortress
-  lent by a member a square away
-  ([features](FEATURES.md#psionic-defence-modes)).
+  roll for the power, resist it. **With the Loader**, a party member defends
+  with its best defence mode, as the manual says ([psionics](PLAYER-GUIDE.md#psionics)).
 - **Mind Bar** adds 75% magic resistance against mind-affecting spells:
   charms, holds, Scare, Confusion, Chaos, Feeblemind, Minor Malison. The log's
   magic resistance line counts it, and Lower Resistance halving the result

@@ -8,7 +8,7 @@ with most of the mod, and a Shattered Lands party can go on into it. This page i
 there: how to start it, how the party comes across, and the mod's rules, screens and keys in the
 sequel, and [how it looks](#shattered-lands-look-in-the-sequel), with [its figures redrawn](#the-sequels-figures-redrawn). Which kits work there: [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager). Which of
 the game's bugs are mended there: [the game's bugs](GAME-BUGS.md#in-wake-of-the-ravager). The levels
-past Shattered Lands': [the player's guide](CHARACTERS.md#in-wake-of-the-ravager). Its creatures, their sizes and redrawn
+past Shattered Lands': [Characters](CHARACTERS.md#in-wake-of-the-ravager). Its creatures, their sizes and redrawn
 figures: [Creatures](CREATURES.md#wake-of-the-ravager). Its dice log: [the dice log](DICE-LOG.md#in-wake-of-the-ravager).
 
 ## Starting the sequel
@@ -258,7 +258,7 @@ there. "—" means it is as in Shattered Lands.
 
 | Feature | In the sequel | What differs |
 |---|---|---|
-| [The combat log in the game](FEATURES.md#the-combat-log-in-the-game) | yes | — |
+| [The combat log in the game](FEATURES.md#the-combat-log-in-the-game) | yes | its panel is darker, from the sequel's own colours, and each kind of line takes the nearest of them that reads at 5:1 or better and stays apart from the other kinds (the sequel has few of the Loader's colours) |
 | [What hurts a monster (the Look box)](FEATURES.md#what-hurts-a-monster-the-look-box) | yes | — (a monster's whole description in the dialogue window, as here) |
 | [Names over figures](FEATURES.md#names-over-figures) | yes | the arrows left show for a bow or a crossbow (the sequel's slings take no stones) |
 | [The chance to hit before the swing](FEATURES.md#the-chance-to-hit-before-the-swing) | yes | — |

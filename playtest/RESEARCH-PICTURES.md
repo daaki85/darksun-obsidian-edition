@@ -553,7 +553,8 @@ Recipes that use pictures to look into the game rather than to make a docs pictu
 - **A carrier's light without an item edit, and the sizes built** (2026-12-08, logs/2026-12-08-brighter-wider-lights.md):
   `lightprobe.py A B C D` writes the night pass's four party bytes (0 none, 1 torch, 2 lantern, 3 coin) and redraws;
   the Loader writes them only when the party's worn lights change, so they stay with the dice log running. With no
-  arguments it reads them, WORLD_ON, how many things have a profile and the radii and tables the helper was built
+  arguments it reads them, WORLD_ON, which things have a profile and which stand in a light (the kind byte's top
+  bit, `NIGHT_HIT`'s) and the radii and tables the helper was built
   with (`light_sizes.inc`; a helper of before 2026-12-08 shows other bytes there). It finds DOSBox or the program by
   `dsun.pid`/`rav.pid`. The pass has light tables only once the Loader wrote them: night, with a map light in the
   area (the pens' braziers, a Tyr soldier). **The hour**: `gameclock.py 23` (SL; `gameclock.py 0` from a morning

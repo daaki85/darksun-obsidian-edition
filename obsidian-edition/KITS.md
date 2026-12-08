@@ -836,11 +836,8 @@ weapons](WEAPON-SPECS.md#starting-weapons)). A Spellarcher's bow is made its Fin
 it starts with 24 of each touch spell's arrows it picked in place of the arrows its weapon spec gives (with none
 picked, it keeps those), as in Shattered Lands.
 
-The kits' spell slots and a Battle Mage's or Arcanist's hit points past 10th hold in the sequel, and a
-Spellarcher's arrows are +3 from its 13th preserver level there. A new character's kit hit die and PSP (a Battle
-Mage's, Arcanist's, Mind Warrior's) count from the creation screen there as here: the hit points and PSP
-are rolled again as the kit is chosen. Characters brought from Shattered Lands keep the hit points and PSP
-they have (and a Spellarcher its Fine Bow, still one), and the sequel's own party none of these kits.
+Characters brought from Shattered Lands keep the hit points and PSP they have (and a Spellarcher its Fine
+Bow, still one); the sequel's own party has no kits.
 
 ## Changing class
 

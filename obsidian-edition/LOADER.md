@@ -368,7 +368,9 @@ level AA:
 
 - **Contrast:** every colour used for text has at least 4.5:1 contrast with
   its background (the game's lighter stone is kept for bevels, not behind
-  text).
+  text). The combat log in the game draws in the game's own palette: each
+  line takes the nearest of its colours that reads at 4.5:1 on the panel (5:1
+  in Wake of the Ravager).
 - **Colour is never the only signal:** log lines say `HIT`, `miss`, `saves`
   and so on in words, and changed bytes in the record view are underlined as
   well as highlighted.

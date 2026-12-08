@@ -43,7 +43,7 @@ Icons are the pictures the sequel shows with the mod: its own, but for 62 that a
 of the same item and 11 redrawn in its style ([the comparison](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md)).
 Five of its items have no picture in its data and showed as an empty slot; with the mod each has one: the
 Metal Dagger +1 and +2 (Shattered Lands' metal dagger, shining as the sequel's stone Dagger +1 and +2 do),
-Darts +1 (the sequel's own darts, their points and flights shining green, as Shattered Lands shows its Darts +1), the Net +1 (drawn for the mod) and the Crystal Rod (a rod picture of the sequel's own).
+Darts +1 (the sequel's own darts, their points and flights shining green, as Shattered Lands shows its Darts +1), the Net +1 (a rope mesh drawn for the mod, its knots violet) and the Crystal Rod (a rod picture of the sequel's own).
 
 The sequel's people are kept in its **Limbo** region until a script brings them out, so for most people
 the data says who but not where; their places here are where the sequel's story puts them.
@@ -310,15 +310,12 @@ the Silver Necklace, a Necklace (Biofeedback); the Chameleon Gloves and Quicksil
 (Cause Blindness, Detonate); the Living Cloak, a Cloak (Inertial Barrier). The four Rings do what Shattered
 Lands' did, through the sequel's own effects: the Steadfast Ring CON +3, the Ring of Insight WIS +2, El's Ring
 DEX +3 while worn, and the Wind Ring Protection from Normal Missiles (the sequel's Protection from Missiles).
-Four more keep their score through the Loader: the Helm of Might comes across as the sequel's Helm +1 of STR +1
-(SSI's pair made it a plain Helm +1) and the Belt of Might as the sequel's Belt of STR at least 24 (SSI's: a
-Leather Armor chest piece), and Draketooth keeps its STR +3 and Dag's Dagger its CHA +1 while wielded (the
-sequel's own score effects; SSI's transfer loses all four). With the Loader the four Rings, the Belt and the two Helms keep their
+The Helm of Might, the Belt of Might, Draketooth and Dag's Dagger keep their scores through the Loader
+([which way](RAVAGER.md#taking-the-party-to-wake-of-the-ravager)). With the Loader the four Rings, the Belt and the two Helms keep their
 Shattered Lands names too (the sequel's showed "Ring", "Belt", "Helm"): Steadfast Ring, Ring of Insight, El's Ring,
 Wind Ring, Belt of Might, Helm of Might, Helm/Contempltn.
 
-With the mod a weapon keeps its kind and material: where SSI's pair would change one (Dark Flame a Metal
-Magic Weapon, Draketooth a wooden Longsword, Dag's Dagger a stone one, Dragonsbane obsidian, the Polearm +1
-a Double Spear; Swiftbite, Terror Blade, Bloodwrath and the bone Long Sword too), the Loader makes it in the
-sequel as what it is. So does every item the sequel has no pair for (the mod's own weapons, armour and magic
-items, and Shattered Lands' quest items), which SSI's transfer made a money bag.
+With the mod a weapon keeps its kind and material where SSI's pair would change one (Dark Flame a Metal
+Magic Weapon, Draketooth a wooden Longsword, Dag's Dagger a stone one; Swiftbite too), and every item the
+sequel has no pair for, which SSI's transfer made a money bag, is made as it is ([taking the
+party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) lists the rest).
