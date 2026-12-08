@@ -194,7 +194,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 - **[New]** **On Dark Sun Recompiled's wide view** the Loader gives the screens more to say: the creation screen's notes on each race, class and kit, and on the item parchment an item's full name, a weapon's kind, hands and what its trait does, and a short word on armour and other things ([Dark Sun Recompiled](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/#dark-sun-recompiled)).
 - **[New]** **A Dark Sun Recompiled section** on the Options tab, for both games: the wide view, smooth scrolling of the wide map, the map's zoom at the start, how often the sequel's wide map edge is drawn, MT-32 ROMs and GUS patches of your own for the music, and a full log for a bug report ([Dark Sun Recompiled](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/features.html#dark-sun-recompiled)).
 - **[New]** **Play Shattered Lands** and **Play Wake of the Ravager** at the top of the window start either game with the mod, and **Take the party to Wake of the Ravager...** carries a save's party across ([Wake of the Ravager](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html)).
-- **[New]** **Options**: switches for the new content and a few rules (hit dice, half-giants' weapons, helms, kits, starting gear), the combat log's level and the red ring; the switches start on, the combat log in short and the red ring under the enemy chosen with Tab, and **Restore defaults** sets them back; the rest of the mod is always on.
+- **[New]** **Options**: switches for the new content and a few rules (hit dice, half-giants' weapons, helms, kits, starting gear), the combat log's level and the red ring; the switches start on (Dark Sun Recompiled's full log off), the combat log in short and the red ring under the enemy chosen with Tab, and **Restore defaults** sets them back; the rest of the mod is always on.
 - **[New]** **Accessibility**: text up to 2.5 times bigger, every control from the keyboard, 4.5:1 contrast, logs as text ([accessibility](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/#accessibility)).
 - **[New]** **The manual in the download**, as web pages that link to each other; the Loader's **Help** button opens it.
 
@@ -264,7 +264,6 @@ The main fixes; every bug of the original games the mod mends, with what the gam
 **Fights** (both games, but the people's weapons and armour, a confused member, the fire elementals, a monster's paralysing bite and the music: the sequel hasn't those bugs)
 
 - **[Fixed]** An archer that killed with its **last arrow** lost the rest of its turn, though a shot was still due.
-- **[Fixed]** With a weapon in each hand the game swung them in the order the items were picked up, not by hand, so a hidden thief could **backstab with the off hand**; the **main hand swings first** now.
 - **[Fixed]** The game's people put on their **weapons and armour only at their first action**: until then they were AC 10. Now from the start, and their worn items count.
 - **[Fixed]** A **berserk** or **confused** party member could be left fighting for the monsters.
 - **[Fixed]** A **thri-kreen**'s claws and bite crushed, so some creatures were safe from it; the **fire elementals**' resistances were the wrong way round.

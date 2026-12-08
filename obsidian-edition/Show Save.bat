@@ -1,5 +1,6 @@
 @echo off
-rem Drag a SAVEnn.SAV file onto this file to see the party stored in it.
+rem Drag a save file (SAVE01.SAV, SAVB01.SAV and on; Shattered Lands' or Wake of the Ravager's)
+rem onto this file to see the party stored in it.
 if "%~1"=="" (
   echo Drag a save file such as SAVE01.SAV onto "Show Save.bat" to see its party.
   pause

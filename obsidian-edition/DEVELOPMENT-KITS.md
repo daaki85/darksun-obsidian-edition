@@ -48,7 +48,7 @@ Sheet `+43h`: zero in every sheet of the saves and saved characters at hand
 any kind), as with the weapon specs' `+14h` to `+17h`, which saves and the
 roster keep. `+45h` is the Elementalist's second sphere (`SPHERE2`, [below](#where-each-effect-goes)).
 In `+43h`, two bits a class place (0: no kit; 1 to 3 the class's kits), 40h `OWN_BIT`, 80h
-Friends known, FFh `KIT_OPEN` (DEVELOPMENT.md's sheet table has the same).
+Friends known, FFh `KIT_OPEN` (the [records' table](DEVELOPMENT-INTERNALS.md#whats-known-of-the-save-and-records) has the same).
 
 ## Choosing one
 
@@ -182,51 +182,11 @@ class's place in `KIT_WHERE` for `KIT_LEVEL` and `KIT_CLASS_OF_SHEET`. Rules
 that several kits touch (AC, THAC0, slots, saves, to hit and damage, cures)
 take each kit's part in turn. Each effect has its twin in `kits.py`, which the
 Loader and the dice log use (once for each kit in `kitpages.kit_ids`), and
-emulated tests hold DSCLOG to it. Each effect, where it goes in the game (the
-bullets after the table name the kits):
+emulated tests hold DSCLOG to it. Each effect, the kits that have it, and where it goes in the game
+("Where:"):
 
-| Effect | Probe |
-|---|---|
-| damage with a weapon | `PROBE_SPEC_DAMAGE`, `PROBE_DAM_LINE`, `PROBE_VIEW_DAM` |
-| to hit | `PROBE_ATTACKS` (`KIT_TO_HIT`) |
-| AC | `PROBE_AC` (`KIT_AC`) |
-| movement | `PROBE_MOVE` |
-| spell slots | `PROBE_SLOTS`, `PROBE_SLOT_LEVEL` |
-| spells learnt | `PROBE_LV_PICK` (`LV_SCHOLAR`), `KIT_MADE` in `PROBE_CR_SPELLS`, `PROBE_DUAL_SPELLS` |
-| a power's PSP | `PROBE_PSP_USE`, `PROBE_PSP_TABLE`, `PROBE_PSP_DEFENCE` |
-| a cure's healing | `PROBE_CURE` |
-| a spell's damage | `AV_CAUSE`, `HARM_SITE`, `WANDER_DMG` |
-| healing spells never known | `PROBE_EL_KNOW` (`AV_KNOW`), `AV_GRANT` |
-| harming spells never known | `PROBE_EL_KNOW` (`AV_KNOW`'s `AV_HARM`), `AV_GRANT`, `NS_PRIEST_KNOWS` |
-| casting level | `PROBE_RANGER_CAST`, `PROBE_CAST_LEVEL`, `PROBE_SPELL_LEVEL` |
-| wizard spells for a thief | `PROBE_SLOTS`, `PROBE_PICK_ANY`, `PROBE_PICK_LIST` |
-| a power's PSP to keep it up | `PROBE_PSP_KEEP`, `PROBE_PSP_KEEP_DX` |
-| the off hand | `PROBE_CAN_USE` (`KIT_FORBIDS`) |
-| casting though hit | `PROBE_HIT_ROUND` |
-| a wizard spell's level, 1 more | `PROBE_SPELL_LEVEL`'s `ARC_LEVEL` |
-| THAC0 | `PROBE_THAC0`; a warrior's, `WAR_HIT` |
-| initiative | `PROBE_INIT` |
-| to hit with a missile | `PROBE_ATTACKS` (`KIT_TO_HIT`) |
-| a hit's poison | `PROBE_POISON` |
-| an arrow's plus | `PROBE_ARROW` |
-| the Fine Bow's +1 to hit | `FINE_HIT` (`PROBE_ATTACKS`), `IB_MATERIAL` |
-| an elf's +1 to hit with a bow, a long sword or a short sword (a race's, not a kit's: beside the Fine Bow's) | `ELF_HIT` (`PROBE_ATTACKS`) |
-| a priest spell's level | `PROBE_SPELL_LEVEL` |
-| saves | `PROBE_RING_SAVE` |
-| thief skills | `PROBE_BELT` |
-| from behind, backstab | `PROBE_STEALTH` (`KIT_REAR`) |
-| shields | `KIT_FORBIDS` |
-| light armour only; no armour at all | `KIT_LIGHT` (its `BARE`) |
-| hiding, moving silently | `stealth.py` |
-| the two-weapon penalty | `PROBE_TWO`, `RG_TWO` |
-| gear forbidden or allowed | `PROBE_CAN_USE`, `KINDS_ALLOWED` (`KIT_FORBIDS`, `KIT_ALLOWS`) |
-| weapon specs and skill | `SPEC_OF_SHEET`, `KINDS_ALLOWED`, `LV_DUE` |
-| attacks a round | `EXPERT_HALVES` |
-| hit die | `PROBE_HIT_DIE`, `PROBE_CR_DIE` |
-| max PSP | `PROBE_MAX_PSP`, `PROBE_CR_PSP` |
-
-How each is done:
-
+- **An elf's +1 to hit** with a bow, a long sword or a short sword (a race's, not a kit's, beside the
+  Fine Bow's `FINE_HIT`). Where: `ELF_HIT` (`PROBE_ATTACKS`).
 - **Damage with a weapon.** Ravager, Brute, Ghetto Fighter (melee: `KIT_MELEE`, by the item type;
   the Ghetto Fighter's a dagger's kind), Battle Dancer and Wilderness Avenger (melee or missile:
   `KIT_EXTRA`, the dance's `KIT_DANCE` byte, or the Avenger's 1 against anything), Arena Champion
