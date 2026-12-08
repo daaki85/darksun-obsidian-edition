@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+Obsidian Edition 2.21.1 ([release notes](release-notes/v2.21.1.md)).
+
+**Docs: the release made level** (branch `claude/release-2-21-1`): the version is 2.21.1 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt.
+
 **Fixed: Scar's three henchmen, and every person given a weapon of their own** (branch `claude/scar-third-henchman`,
 Daaki's report of 2026-12-07: Scar's bout had two henchmen). The Loader gives one of a group their item through
 an object of their own, but the game's scripts name people by object, so that one stayed out of the group's moves
