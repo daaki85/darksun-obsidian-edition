@@ -639,3 +639,12 @@ def test_sequel_inks_read_and_stay_apart():
     assert ink["monster"] != ink["log damage"]
     hit = c.dac_rgb(dac, ink["log hit"])
     assert hit[1] > hit[0] and hit[1] > hit[2]  # (green, as designed)
+
+
+def test_design_inks_read_on_every_shade_of_the_well():
+    """The design's own colours (Shattered Lands' palette has them) read at READABLE or better on
+    every shade of the well, its lightest speckle (#3A3A5A) too: the monster names' red was 4.0:1
+    there (2026-12-08)."""
+    for name in c.TEXT_INKS:
+        for well in ("well0", "well1", "well2", "well3"):
+            assert c.contrast(c.rgb(c.COLOURS[name]), c.rgb(c.COLOURS[well])) >= c.READABLE, (name, well)
