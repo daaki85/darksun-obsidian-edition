@@ -307,7 +307,8 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
     (488, 472), walked up to (488, 424) and back, starts nothing (logs/2026-12-01-champions-dwarf.md).
     `arenatrip.sh`'s last walk can stop short ((488, 216), (488, 392)): walk to (504, 360) again first;
     the click at (144, 145) started the bout with the view at (328, 288) as well as at (352, 256)
-    (logs/2026-12-04-kreen-bodies-cleared.md). Bodies stay through every bout of a visit and go as the
+    (logs/2026-12-04-kreen-bodies-cleared.md). **Hide the combat log panel first** (`panel.sh hide`): shown by
+    default, it covers both clicks (toarena.sh's gap too: it now hides it; logs/2026-12-08-chitinward-spread.md). Bodies stay through every bout of a visit and go as the
     party leaves the arena (the game drops them on an area change): `bodywatch.py` logs them.
   - **Scar's trip from a save**: the arena's gate (488, 200); `viewto.py 500 380`, then clicks at
     screen (144, 140) (the gap, to 488, 424) and (150, 185) (the platform, 488, 472) with the walk
@@ -1300,6 +1301,8 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
 ### Foes in a test fight
 
 - **A thrown weapon's power in Wake of the Ravager**: [its recipe](RESEARCH-RAVAGER.md#its-fights).
+- **The tools count AC with the Options' rules** (`live.py` reads `settings.json`: *Helms give AC 1* and the
+  like, on by default): before 2026-12-08 `acs.py` counted every helm 0 (logs/2026-12-08-chitinward-spread.md).
 - **One foe's AC or attacks out of several** (logs/2026-11-18-champions-gear.md): name the foes
   apart in memory (the creature record's name, `game.CREATURE_NAME`, 16 bytes: the champions are
   all "Champion"; `foeset.py C name=S` writes it, logs/2026-11-23-ravager-weapons.md: a tripped
