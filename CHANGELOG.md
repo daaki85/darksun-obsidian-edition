@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the thri-kreen's race notes say they are immune to Hold Person and Charm Person** (branch
+`claude/thri-kreen-race-text`, Daaki's ask): the Player's Guide's Races table, whose notes the wide creation screen's
+panel shows before a class is chosen, in both games ("(others 12)" after the move dropped). A new test
+(`tests/test_creation_panel_fit.py`, with the game's font) fails if any race's panel would drop a note or shrink its font.
+
 **Fixed: the Loader, both games** (branch `claude/panel-clock-time-of-day`): the combat log's header, the journal
 and the autosave and quick save names said the game's time from 00:00 of day 1, while the light (day and night)
 counts the clock's start as 08:00: at 11 at night by the light the header said "15:00". They all count from 08:00
