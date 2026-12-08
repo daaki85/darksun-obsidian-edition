@@ -61,34 +61,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 Obsidian Edition 2.21.2 ([release notes](release-notes/v2.21.2.md)).
 
-**Docs: the docs review of 2026-12-08** (#671, branch `claude/docs-review-2026-12-08`,
-[report](reports/docs-review-2026-12-08.md)): duplicates cut to one home each, history and old measurements out of
-the DEVELOPMENT pages (PLAYTESTING.md 170 to 140 KB, its history in HISTORY.md, its long recipes in the RESEARCH
-pages), 12 wrong facts fixed, and the thri-kreen's missile dodge, the Characters cards' paintings and the Merzol
-haystack sneak written up.
-
-**Dev: the playtest kit on Dark Sun Recompiled's wide sheet** (#670, branch `claude/natural-attack-thac0`): the kit
-starts Recompiled with the Loader's wide sheet files (`start_recomp.sh`, `ravload_recomp.sh`, `env.sh`), and
-`widedice.py` checks a thri-kreen's claw and bite THAC0 on the sheet; played in both games.
-
-**Dev: measuring and recording a pointer fault on Recompiled** (#662, branch `claude/playtest-pointer-recording`): the
-playtest guide's recipe for the doubled arrow of 2026-12-08, how to catch a pointer fault in a recording and measure it.
-
 **Docs: the release made level** (branch `claude/release-2-21-2`): the version is 2.21.2 in `dsloader`, the
 patch notes and the front page; the release notes; the manual pages rebuilt.
 
-**Changed: combat log colours readable for AODA** (#676, branch `claude/ravager-log-contrast`, Daaki's AODA check,
-WCAG 2.0 AA 4.5:1): Wake of the Ravager's log well takes the Tyr palette's darkest blue-grey, and each line's ink is
-the nearest of the palette's colours that reads at 5:1 or better on every shade of the well and stays apart from the
-other kinds (`combatlog.readable`, `combatlog.SEQUEL_WELL`); hits are green again and monster names red. Both games:
-the monster names' red is #FF8484 (was #FF7070, 4.0:1 on the well's lightest speckle); a test holds every log colour
-at 4.5:1 or better.
-
-**Docs: the guide and the README split into pages, 22 pictures retaken** (#672, #673, #675; Daaki's "All four
-splits"): PLAYER-GUIDE.md holds the rules of play only, with CHARACTERS.md (creation, classes, kits, XP), MAGIC.md and
-PLAYING-WITH-THE-MOD.md beside it; the README is install and run, and LOADER.md the Loader's window and Options table;
-Wake of the Ravager's items on ITEMS-RAVAGER.md; the dice log's detail bullets folded into its tables. The pictures
-the docs review named as outdated were retaken in both games, and the docs-review skill names the new pages.
+**Docs review of 2026-12-08, the evening** (#679, branch `claude/docs-review-2026-12-08-evening`,
+[report](reports/docs-review-2026-12-08-evening.md); no change in play): after the lights, the night's to-hit rule on
+PLAYER-GUIDE, #676's readable log colours written up, four wrong facts fixed, repeats cut to links.
 
 **Changed: no -2 to shoot in the dark at a target standing in a light, both games** (branch
 `claude/lit-target-shots`, Daaki's pick): at night a shot by a race without infravision is 2 worse only at a target
