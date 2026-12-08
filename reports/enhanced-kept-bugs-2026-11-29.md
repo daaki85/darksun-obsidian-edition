@@ -95,6 +95,23 @@ Each is cosmetic or has never been seen, and a fix would need new code (a DSCLOG
 The other bugs left alone are listed for later work in DEVELOPMENT-INTERNALS.md ("The game's bugs left alone"),
 with what a change would have to do to reach each.
 
+## Two later entries (2026-12-08)
+
+Their list gained two entries on 2026-12-08 (no release; their HEAD d3b852b). Both were read again in both games'
+DSUN.EXE, the same way as the rest. Both are real in both games, and neither is reached by anything the game or
+the mod does, so both join [the bugs left
+alone](../obsidian-edition/DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone) and nothing was patched.
+
+| Their entry | Shattered Lands | Wake of the Ravager | Why it never matters |
+|---|---|---|---|
+| The huge memory move (their `sub_20B8F`, exe 15F8Fh) takes 2 from its 32-bit length and returns on a borrow, so a move of 1 byte does nothing; a picture's frame removal that has 1 byte to move leaves it | the move 15F8Fh, called by the frame list's append (53640h) and removal (5379Dh) | the move 184BFh, the removal 57E0Dh | The removal's one caller (72F1Ah; the sequel 7B70Dh) takes a picture's frames off its end down to the first, and the bytes it moves are the frames before the last. The smallest frame of any picture is 5 bytes: every BMP chunk of the game's files, and of the Loader's copies, was read (Shattered Lands 2,870 pictures in the mod's copy, the sequel 4,726; a move of 1 byte needs a frame of 1). |
+| A shop opened with a thing that is not a creature (their `sub_7536B`, the inventory's opening, and `sub_8AE3A`, the cells' numbering at DS:9408h) gives the six trade cells their handler but never numbers them, so they keep the last shop's numbers (or 0, item 0) | the opening 6C1ABh: the creature test (type 2 at 360h:0C36h) at 6C435h numbers the cells (8347Ah, which first sets all six to FFFFh); any other thing only sets the merchant (DS:179Ch) to 9999 | the same at 7BC90h, the cells at DS:9B7Ah (cleared at 906E7h), the merchant DS:1A30h | Only a script's SHOP (command 24h, the handler 0A962h) opens the inventory with a thing (every other caller passes 9999). All of them were read: Shattered Lands' 8 (the mod's copy adds one, script 218's scroll seller) name objects 106, 107, 228, 233 and 234, all creatures (a 58-byte creature record), or the talk's other party (137,39); the sequel's 13 name objects 142, 153 and 323, creatures, the talk's other party, or a clone of a creature object (320 to 325) made just before the SHOP. |
+
+Their other news that day: a note in their own options code that a key's "seen" mark shares its word with the
+spell list's last (DS:9CDCh, the word of the action menu already open, above: nothing new for us), and a test
+that runs their package as on a player's machine. The mod has the like: the start-up tests on the real files
+(`tests/test_start_files.py`) and the Windows runner that plays both games through the Loader.
+
 ## What else they can give us
 
 - **Their routine map** (`docs/source-map/map.csv`): every one of the 1,861 routines, with its place in DSUN.EXE.
