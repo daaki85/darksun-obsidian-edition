@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: Shattered Lands Enhanced's two new original-game bugs checked in both games** (branch
+`claude/enhanced-two-new-bugs`, [report](reports/enhanced-kept-bugs-2026-11-29.md#two-later-entries-2026-12-08);
+no change in play): a memory move of 1 byte doing nothing (a picture's frame removal) and a shop opened with a thing
+that is not a creature keeping the last shop's trade cells. Both are real in both games and reached by nothing the
+game or the mod does (no picture has a frame under 5 bytes; every SHOP in both games' scripts names a creature), so
+both join the game's bugs left alone in DEVELOPMENT-INTERNALS.md.
+
 **Code audit, memory pass and docs review of 2026-12-08, the second** (branch `claude/audit-2026-12-08-morning`,
 [report](reports/audit-2026-12-08-morning.md); no change in play): one table of class groups (`game.CLASS_GROUP`,
 `game.class_group`) in place of `ravager.CLASS_ROWS` and #664's `inventoryart.CLASS_GROUP`; the combat log's clock

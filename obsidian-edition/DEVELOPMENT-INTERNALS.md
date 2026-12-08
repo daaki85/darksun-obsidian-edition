@@ -1331,7 +1331,7 @@ begins or ends something the player would call a quest belongs in its table too.
 ## The game's bugs left alone
 
 Bugs of DSUN.EXE that are known but not fixed, because nothing in play reaches them or they don't show
-(Shattered Lands Enhanced's list, checked 2026-11-29:
+(Shattered Lands Enhanced's list, checked 2026-11-29, and its two later entries on 2026-12-08:
 [the report](../reports/enhanced-kept-bugs-2026-11-29.md)).
 The user's ask (2026-11-29): keep them in mind, so that **a change that could reach one fixes it first**.
 The addresses are Shattered Lands'. The sequel is likely alike where nothing says otherwise.
@@ -1352,6 +1352,8 @@ The addresses are Shattered Lands'. The sequel is likely alike where nothing say
 | printf: "%n" printed as "n", a left-justified field padded with the letter, a string's precision ignored (3 entries) | the formatter | used those in a format the game prints (the game uses only numbers and `%.2d`) |
 | A picture's frame removal losing 1 from a size's low word | 5379Dh (the `sbb word [si],0` at 539ABh, which should take the high word) | added a picture of 64 KiB plus 0 to 3 bytes |
 | Wrapped text whose last word is wider than a line runs past its end | 14F9Bh | added a word wider than a text line |
+| The huge memory move does nothing for a move of 1 byte (its length less 2 tested for a borrow: 1 is taken for 0), so a picture's frame removal of 1 byte to move leaves it in place (2026-12-08) | the move 15F8Fh (the sequel 184BFh); the frame removal 5379Dh (the sequel 57E0Dh) | added a picture with a frame of 1 byte, or moved 1 byte with it (the smallest move now is 5 bytes: every picture's frames, the game's and the mod's, both games) |
+| A shop opened with a thing that is not a creature leaves the six trade cells' numbers from the last shop (DS:9408h, the sequel's 9B7Ah): the screen can offer their items, or item 0, for sale (2026-12-08) | the inventory's opening 6C1ABh (the creature test at 6C435h; the sequel 7BC90h); the numbering 8347Ah (the sequel's clear at 906E7h) | made a script's SHOP (command 24h) name a thing that is not a creature: every SHOP of both games' and the mod's scripts names a creature |
 | A use-with object's second key compared on the list's first node only | 9720h | relied on USE WITH being offered for the second item of a later use-with script |
 | The active window after a redraw is the bottom one | 2C313h | relied on the active window after a redraw |
 | An action menu already open is not moved to the place asked | DS:9CDCh | opened a menu that is already open somewhere else |
