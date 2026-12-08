@@ -32,7 +32,8 @@ if len(sys.argv) == 5:
 print('night_on', g.read(at, 1)[0], 'equipment', list(g.read(equip, 4)))
 if g.read(world, 4) == b'WLD1':
     profiles = g.read(world + 5, 640)
-    print('world_on', g.read(world + 4, 1)[0], 'things lit', sum(1 for k in profiles[::2] if k))
+    print('world_on', g.read(world + 4, 1)[0], 'things with a light', [t for t in range(320) if profiles[2 * t] & 0x7F],
+          'standing in one', [t for t in range(320) if profiles[2 * t] & 0x80])
     sizes = g.read(world + 5 + 640, 30)
     print('radii', [tuple(sizes[k:k + 3]) for k in range(0, 15, 3)])
     print('tables', [tuple(sizes[k:k + 3]) for k in range(15, 30, 3)])

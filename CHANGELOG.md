@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: no -2 to shoot in the dark at a target standing in a light, both games** (branch
+`claude/lit-target-shots`, Daaki's pick): at night a shot by a race without infravision is 2 worse only at a target
+in no light. The Loader marks every combatant inside a party light's, a map light's or its own outer pool (the top
+bit of its `WORLD_PROFILES` byte, `worldlights.lit_things`) and the helpers' `NIGHT_HIT` reads it; the dice log
+names the -2 only when it applies. DSCLOG +32 bytes, DSCLOG2 +32. Played in the pens' ambush at 23:00 ([log](playtest/logs/2026-12-08-lit-target-shots.md)).
+
 **Changed: brighter, wider lights at night, both games** (branch `claude/brighter-wider-lights`, Daaki's ask):
 every carried light reaches about half as far again (torch 30 pixels, lantern 44, Eternal Light Coin 60: still
 coin > lantern > torch), candles 18 and banked coals 24 (were 10 and 14) and now as bright at the heart as a torch,

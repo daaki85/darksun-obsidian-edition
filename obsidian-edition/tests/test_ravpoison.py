@@ -282,6 +282,36 @@ class PoisonArrowTests(unittest.TestCase):
         finally:
             self.mu.mem_write(hdr + 350, bytes(1))
 
+    def test_night_hit_lit_target(self):
+        """NIGHT_HIT, as DSCLOG's: a shot in the dark at a target (TARGET, the game's DS:4206h) standing in a light
+        (the top bit of its WORLD_PROFILES kind byte in the tail, worldlights.LIT: Daaki's 2026-12-08) has no -2;
+        unlit, -2; registers kept."""
+        from dsloader import daynight
+        from test_nighttint import tail_labels
+        hdr = TSR * 16 + self.sym["hdr"]
+        tail = 0x3000
+        self.mu.mem_write(TSR * 16 + self.sym["tail_seg"], struct.pack("<H", tail))
+        bit = tail * 16 + tail_labels(ASM)["world_profiles"] + 2 * 7
+        self.mu.mem_write(GDS * 16 + 0x4206, struct.pack("<H", 7))
+        self.member(2, ((9, 17), 1, 0))
+        try:
+            self.mu.mem_write(hdr + 350, bytes((daynight.DN_NIGHT | daynight.DN_DARK,)))
+            for lit, want in ((0, 16), (0x81, 14)):
+                with self.subTest(lit=lit):
+                    self.mu.mem_write(bit, bytes((lit,)))
+                    self.mu.mem_write(SS * 16 + FRAME + 0x0A, struct.pack("<hhhH", 14, 0, 0, 2))
+                    self.mu.mem_write(SS * 16 + FRAME + 0x12, struct.pack("<HHH", 1, 18, 2))
+                    self.mu.mem_write(SS * 16 + 0x7FC, struct.pack("<H", 0xFFF0))
+                    for reg, value in dict(cs=TSR, ds=GDS, ss=SS, esp=0x7FC, ebp=FRAME, eflags=0x2, eax=0x1111,
+                                           ebx=0x2222, es=0x6666).items():
+                        self.mu.reg_write(getattr(r, "UC_X86_REG_" + reg.upper()), value)
+                    self.mu.emu_start(TSR * 16 + self.sym["night_hit"], TSR * 16 + 0xFFF0)
+                    self.assertEqual([self.mu.reg_read(getattr(r, "UC_X86_REG_" + x.upper())) for x in ("ax", "bx", "es")],
+                                     [0x1111, 0x2222, 0x6666])
+                    self.assertEqual(struct.unpack("<h", self.mu.mem_read(SS * 16 + FRAME + 0x0A, 2))[0], want)
+        finally:
+            self.mu.mem_write(hdr + 350, bytes(1))
+
     def test_night_hd(self):
         """NIGHT_HD (TU_SITE, DAY AND NIGHT, as DSCLOG's): at night (DN_NIGHT) an undead's hit dice 1 more
         against Turn Undead, AH 1 to tell the dice log; by day as they are."""
