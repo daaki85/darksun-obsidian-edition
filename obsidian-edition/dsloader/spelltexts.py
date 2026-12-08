@@ -100,10 +100,10 @@ SIZE_TEXTS: Dict[int, str] = {
         "no bigger than man-sized: not thri-kreen or half-giants.",
     87: "HOLD PERSON:  Holds humans, demi-humans or humanoids up to man-sized (not thri-kreen or "
         "half-giants) unable to move. Lasts longer as the caster rises in level.",
-    3: "CHARM PERSON:  Changes the target's allegiance in combat. Affects only the humanoid races "
-       "(human, dwarf, etc.) up to man-sized: not thri-kreen or half-giants.",
-    83: "CHARM PERSON OR MAMMAL:  Changes target's allegiance in combat. A person must be up to "
-        "man-sized (not a half-giant); any mammal may be charmed, not a thri-kreen.",
+    3: "CHARM PERSON:  Changes the target's allegiance in combat. Only character types (human, "
+       "dwarf, etc.) up to man-sized: not thri-kreen or half-giants.",
+    83: "CHARM PERSON OR MAMMAL:  Changes target's allegiance in combat. Any mammal, or a person "
+        "up to man-sized (not a half-giant). Not a thri-kreen.",
 }
 
 
