@@ -14,7 +14,7 @@ tab ([each one, its default and when it takes effect](obsidian-edition/LOADER.md
 If you have **Wake of the Ravager** too, the Loader starts the sequel with most of the mod, and
 your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
 
-![Round 3 of Pehtucl's ambush at the slave pens' fountain, the party in its class outfits: Jenna's turn, with the combat log over the map's lower right, in short and its small font: an Arena Guard's hit and miss on her, her hit points after them, and her try at hiding in shadows, seen (81 vs 52 or less)](obsidian-edition/docs/combat-log.png)
+![Round 2 of Pehtucl's ambush at the slave pens' fountain, the party in its class outfits at grips with the Arena Guards: Jenna's turn, with the combat log over the map's lower right, in short and its small font: an Arena Guard's miss on Seneca (9 vs 17+), and Jenna unable to hide in shadows with a Guard right beside her](obsidian-edition/docs/combat-log.png)
 
 ## Getting started
 

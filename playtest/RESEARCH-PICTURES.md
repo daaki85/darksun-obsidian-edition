@@ -458,6 +458,20 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   - `scene-pointer.png`: start.sh's first `shot.sh` (the SSI logo with the pointer) and the decree's after S, 2-pixel
     bar, 200% (1284x400).
 
+- **The retake for the combat log's colours** (logs/2026-12-08-log-colours-retake.md; #676): what changed.
+  - The in-game panel's pictures: a fresh `fountain-user` fight goes differently each load (the dice), so the GIF and
+    the three stills come from one run: a Ctrl+F5 loop while `PARTY=... untilturn.sh Nobody` played 50 s (the first
+    330 frames, every other, delay 15: 380 KB); the stills at a later turn with `camera.py` putting the party left of
+    the panel. **Park the pointer on the status box (266,40)**: on the map it shows "N attacks of opportunity", and
+    over the fountain the no-go sign. The monster names in the fountain's palette are #FF9A75 now (the nearest that
+    reads 4.5:1; was #EB6D61). Check the panel only: the map has #EB6D61 pixels of its own.
+  - `dicelog-readable.png`: Seneca's hide is "halved in daylight" now (needs 33 or less): hold every foe and pass
+    rounds (`passn.sh 1`, `passuntil.sh 3`, the panel hidden: she stands under it) until hidden and unheard. The
+    Shadowseeker is the backstab weapon now. The window from a scratch wrapper run with `obsidian-edition/` on
+    `sys.path`; the sash dragged from 609 to 120 in a 1320x880 window (the dice pane 1192 wide); crop x 138-1288.
+  - `dicelog.png`: the window 1320x780 at 0,0 (the picture is the whole window); the opening show's length varies
+    (5 rounds this time, 9 before): the caption names the round and the autosave's time.
+  - `recompiled-wide-view.png` needs a Dark Sun Recompiled build (`start_recomp.sh`): none in a fresh container.
 ## Research with pictures, not for the docs
 
 Recipes that use pictures to look into the game rather than to make a docs picture (those are
