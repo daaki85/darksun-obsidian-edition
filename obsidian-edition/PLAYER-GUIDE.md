@@ -3217,7 +3217,7 @@ are the same.
 - **Quick load: F9** opens the game's own LOAD window on those saves, the newest chosen: **Enter**
   (or LOAD) loads it.
 - **Autosave.** The game saves by itself a few seconds after the party comes into another area
-  (`Auto - Day 1, 16:31 - The arena`) and after a fight ends (`Auto - Day 1, 00:56 - after a
+  (`Auto - Day 1, 16:31 - The arena`) and after a fight ends (`Auto - Day 1, 08:56 - after a
   fight`; at most one a minute, so the arena's waves don't fill the page). An autosave due during a
   quick save or quick load waits until the game is back on the map and ready. When the Loader sees
   a save loaded, it drops any autosave that was waiting.

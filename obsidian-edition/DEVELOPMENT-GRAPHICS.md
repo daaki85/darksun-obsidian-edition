@@ -496,7 +496,7 @@ hour's rules: [DEVELOPMENT-RULES](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)
 `stealth.CLOCK` with it).
 
 **The hour's colours** (`nighttint.py`). The game's clock has no time of day; the Loader reads it
-(`game_time`, 0 is 08:00 of day 1, `nighttint.START`) and, every quarter of an hour of it (`STEP`), makes a table
+(`game_time`, 0 is 08:00 of day 1, `game.CLOCK_START`, as the combat log's header and the save names count it too) and, every quarter of an hour of it (`STEP`), makes a table
 of 256 colours: each palette colour's nearest among the palette's own to itself in the hour's light (`night_table`,
 `WEIGHTS` and `HUE`, which keeps grey streets from going violet). The palette itself is never changed, so the
 interface, portraits and screens keep their colours. DSCLOG's `NIGHT_PASS` (SL: `NIGHT_SITE`, `NS_IMAGE` + 147, at

@@ -28,6 +28,7 @@ from collections import deque
 from typing import Deque, Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import ledger, palette, smallfont
+from .game import CLOCK_START
 
 TSR_HDR_OFF = 20  # DSCLOG's header: where it is in DSCLOG's segment
 TSR_DAC = 238  # ... the offset of DAC in its far block, the palette as DSCLOG last read it (768 values, 0-63)
@@ -637,9 +638,9 @@ ARENA_REGION = 0x2A  # the arena: where the header says it (anywhere else out of
 
 
 def clock_line(seconds: int) -> str:
-    """The header out of a fight, but in the arena: how long the game has run, "Day 47, 14:20" (from
-    day 1 at 00:00; the game has no time of day, so this is the hours into that day)."""
-    days, rest = divmod(max(0, seconds), 24 * 60 * 60)
+    """The header out of a fight, but in the arena: the game's day and time of day, "Day 47, 14:20", as the
+    light shows it (game.CLOCK_START: the clock's 0 is 08:00 of day 1; journal.time_of)."""
+    days, rest = divmod(max(0, seconds) + CLOCK_START, 24 * 60 * 60)
     return f"Day {days + 1}, {rest // 3600:02d}:{rest % 3600 // 60:02d}"
 
 

@@ -512,10 +512,12 @@ class StatesTests(unittest.TestCase):
 
     def test_clock_line(self):
         """Out of a fight, but in the arena: the game's time from day 1 at 00:00."""
-        self.assertEqual(c.clock_line(0), "Day 1, 00:00")
-        self.assertEqual(c.clock_line(33), "Day 1, 00:00")
-        self.assertEqual(c.clock_line(46 * 86400 + 14 * 3600 + 20 * 60 + 59), "Day 47, 14:20")
-        self.assertEqual(c.clock_line(365 * 86400), "Day 366, 00:00")
+        # (the clock's 0 is 08:00 of day 1, as the light has it: game.CLOCK_START)
+        self.assertEqual(c.clock_line(0), "Day 1, 08:00")
+        self.assertEqual(c.clock_line(33), "Day 1, 08:00")
+        self.assertEqual(c.clock_line(16 * 3600), "Day 2, 00:00")
+        self.assertEqual(c.clock_line(46 * 86400 + 6 * 3600 + 20 * 60 + 59), "Day 47, 14:20")
+        self.assertEqual(c.clock_line(365 * 86400 - 8 * 3600), "Day 366, 00:00")
 
     def test_update_writes_the_size(self):
         g = self.game.guest
@@ -577,10 +579,10 @@ class ArenaHeaderTests(unittest.TestCase):
         log._panel.update = lambda gd, hdr, on, palettes, top="", names=None, count=None, in_arena=False: \
             seen.append((top, count, in_arena))
         log._update_panel(0.0)
-        self.assertEqual(seen[-1], ("Day 1, 01:00", None, False))
+        self.assertEqual(seen[-1], ("Day 1, 09:00", None, False))
         region[0], number[0] = 0x29, 3  # (the pens: read there, the time shown)
         log._update_panel(0.0)
-        self.assertEqual(seen[-1], ("Day 1, 01:00", 3, False))
+        self.assertEqual(seen[-1], ("Day 1, 09:00", 3, False))
         region[0], number[0] = 0x2A, None  # (the arena: the count as last read)
         log._update_panel(0.0)
         self.assertEqual(seen[-1][1:], (3, True))
