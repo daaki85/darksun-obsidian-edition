@@ -208,14 +208,12 @@ class LaunchTests(unittest.TestCase):
                 self.assertEqual(launch.build_both_env({}, program, wotr), {})
                 self.assertEqual(launch.built_line(wotr).split(". ")[0], "Both games are built (Wake of the Ravager just now)")
                 self.assertIn("Shattered Lands just now", launch.built_line(sl))
-                launch._BUILD_ONLY = True                           # (the second build: no offer, no question)
-                launch.other_game_dir = lambda game: sl
-                self.assertEqual(launch.build_both_env({}, program, wotr), {})
-                self.assertEqual(launch.recompiled_command(program, wotr),
+                launch.other_game_dir = lambda game: sl             # (the second build: no offer, no question)
+                self.assertEqual(launch.build_both_env({}, program, wotr, build_only=True), {})
+                self.assertEqual(launch.recompiled_command(program, wotr, build_only=True),
                                  [program, "--game", wotr, "--cd", launch.DOS_DIR, "--build-only", "--build-yes"])
             finally:
                 launch.other_game_dir, launch.recompiled_has_sequel, ravager.is_wotr_dir = saved
-                launch._BUILD_ONLY = False
             self.assertEqual(launch.BUILD_OTHER_EXIT, 75)   # (darksun-recompiled's runtime/build.h)
 
     def test_a_program_named_for_this_start_beats_the_engine_chosen(self):

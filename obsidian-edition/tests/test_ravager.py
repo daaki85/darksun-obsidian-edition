@@ -298,7 +298,7 @@ class TableTests(unittest.TestCase):
         """_launch hands a Wake of the Ravager folder to _launch_wotr (its own DOSBox config)."""
         called = []
         real = launch._launch_wotr
-        launch._launch_wotr = lambda game_dir, settings: called.append(game_dir) or ("proc", "why")
+        launch._launch_wotr = lambda game_dir, settings, build_only=False: called.append(game_dir) or ("proc", "why")
         try:
             with tempfile.TemporaryDirectory() as d:
                 with open(os.path.join(d, "DSUN.EXE"), "wb") as f:
