@@ -68,8 +68,8 @@ and **Look**; a left-click acts. Look at someone to **Talk**, at a thing to
 AC and defences. Resting at a fire ring fills PSP and spell slots; the party's priests and
 psionicists first cure the party with the spells and powers they have left, and each member
 heals 3 hit points plus CON's bonus a night, not all of them ([resting](MAGIC.md#resting)).
-What the mod adds to the game's screens and controls is under [Quality of
-life](PLAYING-WITH-THE-MOD.md#quality-of-life).
+What the mod adds to the game's screens and controls is in [Playing with the
+mod](PLAYING-WITH-THE-MOD.md).
 
 ## Fighting
 
@@ -162,7 +162,17 @@ To-hit changes with:
 - weapon specialization;
 - Bless and Prayer +1, Curse −1, Slow −4;
 - attacking from behind +2, a backstab +2 more;
-- two weapons ([below](#two-weapons)).
+- two weapons ([below](#two-weapons));
+- the night, with Day and night on: under the open sky a shot is **2 worse**, unless the shooter is a
+  dwarf, elf or half-elf (the races that see in the dark: by the Dark Sun rules humans, half-giants,
+  halflings, muls and thri-kreen don't) or the target stands in a light (a party member's torch,
+  lantern or coin, a brazier, fire or candle, or a light it carries itself); and undead hit 1 better
+  at night, anywhere ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)).
+
+  ```
+  Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 13+ (40%), hits AC 4, target AC 2 -> miss
+      THAC0 14, +1 DEX, -2 in the dark = 15
+  ```
 
 Damage is the weapon's dice, its plus, specialization's bonus and, in melee,
 STR's bonus; at least 1.
@@ -368,9 +378,8 @@ mod:* no one below 6th level could save against Scare.
 Monsters have defences of their own: some need magic weapons, some are hurt
 only by edged weapons or immune to crushing ones, some shrug off fire, cold,
 poison or the powers of the mind, some can't be charmed or held. **Look** at
-one in a fight: the box shows its hit points, AC, THAC0, alignment, magic
-resistance and chief defence (`NEEDS +1 WEAPON`, `IMM FIRE COLD`, `NO CRUSH`,
-`HALF FROM WPNS`, `UNDEAD`), and closing it tells the rest. Undead take
+one in a fight for its hit points, AC and chief defence (`NEEDS +1 WEAPON`), and close
+the box for the rest ([looking at a monster](PLAYING-WITH-THE-MOD.md#looking-at-a-monster)). Undead take
 nothing from poison or draining, and mind-affecting spells don't work on them.
 
 ## Thieves' skills and picking pockets
@@ -938,6 +947,8 @@ without).
   first. Daylight halves their chance, and rangers' indoors.
 - **Plain wood, bone, stone and obsidian weapons can break** (clubs and
   quarterstaffs can't); magic ones never do.
+- **Shoot at night at foes in a light.** Under the open sky a shot at a foe in the dark is 2 worse
+  but for a dwarf, elf or half-elf; a foe in anyone's torchlight is seen ([hitting](#hitting)).
 - **Spell damage stops growing at caster level 10.**
 - **Wait** puts a character later in the round.
 - **Ready a missile weapon and a melee weapon:** the game uses whichever fits

@@ -517,6 +517,8 @@ schedules and diffs a log made or used.
 | [2026-12-08](2026-12-08-scar-third-henchman.md) | Scar's third henchman left in the pens (a clone of 229), and every clone made its kind's |
 | [2026-12-08](2026-12-08-party-panel-portraits.md) | The Loader's Characters cards show the class paintings, both games (live window over a loaded save) |
 | [2026-12-08](2026-12-08-chitinward-spread.md) | The champions' Tohr-kreen with the Chitinward's chest only and DEX 18: AC −3 at the bout, its body Kreenfang, the chatkcha and the chest; every champion's AC; the arms and legs on the Guardian and Skycutter's kreen in the built data |
+| [2026-12-08](2026-12-08-brighter-wider-lights.md) | Brighter, wider lights at night, both games and Recompiled's wide view |
+| [2026-12-08](2026-12-08-lit-target-shots.md) | No -2 to shoot in the dark at a lit target |
 
 ## files/
 
@@ -638,5 +640,3 @@ schedules and diffs a log made or used.
 | [2026-12-08-kreen-champion-body.png](files/2026-12-08-kreen-champion-body.png) | [The same](2026-12-08-chitinward-spread.md): a picture the log names |
 | [2026-12-08-natural-thac0-sl.png](files/2026-12-08-natural-thac0-sl.png) | [The same](2026-12-08-natural-attack-thac0.md): a picture the log names |
 | [2026-12-08-natural-thac0-ravager.png](files/2026-12-08-natural-thac0-ravager.png) | [The same](2026-12-08-natural-attack-thac0.md): a picture the log names |
-| [2026-12-08](2026-12-08-brighter-wider-lights.md) | Brighter, wider lights at night, both games and Recompiled's wide view |
-| [2026-12-08](2026-12-08-lit-target-shots.md) | No -2 to shoot in the dark at a lit target |
