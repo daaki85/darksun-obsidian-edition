@@ -2879,7 +2879,7 @@ class GameData:
     def kit(self, creature: int) -> Optional[str]:
         """With kits, the kits the creature took (kitpages.KITS), the oldest class's first, then the
         features of its own of one of the game's own party (kits.OWN_FEATURES), or None; an
-        Elementalist's with its second sphere ("Elementalist (and water)"), a kit asleep with the
+        Elementalist's with its second sphere ("Elementalist (water)"), a kit asleep with the
         level its class sleeps till."""
         if not self.rules & RULE_KITS:
             return None
@@ -2890,7 +2890,7 @@ class GameData:
             name = kitpages.name_of(kid)
             second = kits.second_sphere(kid, sheet)
             if second is not None:
-                name = f"{name} (and {SPHERE_NAMES[second]})"
+                name = f"{name} ({SPHERE_NAMES[second]})"
             if not awake:  # (a human's who has changed class)
                 name += (f", dormant until the {CLASS_NAMES[sheet[SHEET_CLASSES]].split(' (')[0].lower()} level "
                          f"passes {sheet[SHEET_LEVELS + place]}")
