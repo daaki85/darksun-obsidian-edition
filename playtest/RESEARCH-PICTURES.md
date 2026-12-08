@@ -471,7 +471,30 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     `sys.path`; the sash dragged from 609 to 120 in a 1320x880 window (the dice pane 1192 wide); crop x 138-1288.
   - `dicelog.png`: the window 1320x780 at 0,0 (the picture is the whole window); the opening show's length varies
     (5 rounds this time, 9 before): the caption names the round and the autosave's time.
-  - `recompiled-wide-view.png` needs a Dark Sun Recompiled build (`start_recomp.sh`): none in a fresh container.
+  - `recompiled-wide-view.png` needs a Dark Sun Recompiled build (`start_recomp.sh`): none in a fresh container
+    (retaken the same day with one: below).
+
+- **Recompiled's wide-view pictures** (logs/2026-12-08-wide-pictures-retake.md; #676, #677, recompiled #163): the
+  mod README's `recompiled-wide-view.png` and darksun-recompiled's `docs/img/wide-arena-night-fight.png` and
+  `wide-tyr-day-night.png`. Build the program with `tools/build_all.sh <mod>/obsidian-edition` (game/ds1 and game/ds2
+  links to `$WORK/inst` and `$WORK/rav`; about 25 minutes on 4 cores), run the kit with `PT_TARGET=recomp
+  DSUN=<program>/build/cmake/dsun SDL_RENDER_DRIVER=software`, make the window 1920x1080 (whole pixels: [the
+  window](RESEARCH-CODE.md#the-recompiled-program-as-the-target)) and save `import -window` as `PNG8:` (under 256
+  colours, the same pixels).
+  - `recompiled-wide-view.png`: `loadsave.sh temple-open`, a click at window (1124,300) walks to Mikquetzl; 1 five
+    times and a click on the box: the fight. The log in Short; Tab + Return each party turn (E when Tab keeps
+    choosing or says NO PATH FROM HERE) until a round with a worshipper's line with the party in the temple room
+    between the braziers (the fight goes differently each load).
+  - `wide-arena-night-fight.png`: `loadsave.sh arena-celgor-user`, `gameclock.py 23`, `L`, clicks at window
+    (1020,660) twice, (1020,800), (1020,900) through the bone gap, then (880,840) twice onto the platform; the
+    boxes away (window 1000,180): the bout (a slig and a screamer beetle on 2026-12-08). `L`, the level button
+    (1700,724) to Detail. The Announcer's boxes come mid-fight too: click them before Tab. After the bout, No to
+    "Yell something back?" and the boxes bring a second wave.
+  - `wide-tyr-day-night.png`: `ravload_recomp.sh ravager-after-ambush`, the dice log by hand (`rav.pid` the
+    program's), `L`, the wheel up twice (5x), clicks at (960,80), (930,200), (1040,420): the old framing (the gate
+    house's door top right, the shop below). `ravclock.py 12` and `23`; the torch is faint on Tyr's cobbles, so
+    `lightprobe.py 3 0 0 0` (the Eternal Light Coin on the leader, memory only); the two 1920x1080 grabs side by
+    side (3840x1080). Park the pointer on the street (330,760): at the window's bottom it scrolls the map.
 ## Research with pictures, not for the docs
 
 Recipes that use pictures to look into the game rather than to make a docs picture (those are

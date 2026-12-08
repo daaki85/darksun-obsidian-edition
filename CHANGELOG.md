@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: Recompiled's wide-view picture retaken** (branch `claude/wide-pictures-retake`): the README's
+`recompiled-wide-view.png` shows #676's log colours now. It is a 1920x1080 grab, so each game pixel is a whole
+number of screen pixels, saved as a palette PNG; the old one was resampled. The play log
+([log](playtest/logs/2026-12-08-wide-pictures-retake.md)) also covers Recompiled's two README pictures, retaken in
+its own pull request for #677's lights.
+
 ## Pull request #681 ([merged 2026-12-08](https://github.com/daaki85/darksun-obsidian-edition/pull/681))
 
 Obsidian Edition 2.21.2 ([release notes](release-notes/v2.21.2.md)).

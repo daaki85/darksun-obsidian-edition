@@ -327,6 +327,28 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   can't read the file. The wide view needs a bigger window: `xdotool windowsize W 1280 720`, then I.
 - **Under Xvfb, set `SDL_RENDER_DRIVER=software`**: with the default GL renderer (llvmpipe) the program's window thread
   can hang in its present call after about 45 s (gdb: `host_run` in `SDL_RenderPresent`, under libgallium), 2026-12-05.
+- **The wide view's window and the game's pixels** (2026-12-08, logs/2026-12-08-wide-pictures-retake.md): the program
+  draws on a 1920x1080 canvas (the map at 3x by default, the interface at 5x) and scales it to the window, so at its
+  default 960x540 a game pixel is 1.5 window pixels (2.5 the interface's): a grab there is resampled. For whole
+  pixels make the window 1920x1080 (Xvfb at least that big: `Xvfb :55 -screen 0 1920x1200x24`). The wheel's zoom
+  (3x, 4x, 5x up; 2x, 2.5x down) is written to `build/cmake/dsun.ini` (`zoom=`) and kept for the next run: put it
+  back. At 1920x1080 the game's 320x200 lies under the centred interface: game x = (window x - 160) / 5, game y =
+  (window y - 40) / 5.
+- **Driving the wide view by window pixels** (the same log): `route.py`'s `viewto.py` drags (`scroll.py`) never moved
+  the camera on the program in a 320x240 window (the X pointer had gone to the screen's edge, 1023,663), and
+  route.py stalled after one hop. `xdotool mousemove --window W X Y click 1` at the window's size works: a click on
+  floor walks there, keys (1-5, Tab, Return, E, L) go to the focused window (`windowfocus --sync` first).
+  - The map's no-go sign shows where the game's own docked combat log would sit (game x over about 165, y over
+    about 110), though the wide panel is drawn elsewhere: hide it (`L`) to walk there, as for DOSBox at the arena's
+    bone gap. In a fight it also shows right of game x 288 and on the status box.
+  - **The pointer on the window's last rows scrolls the map** (the game's bottom row), and so does an X pointer
+    moved out of the window: the program keeps its last position. An arrow key (a step and back) brings the view
+    back on the party in the sequel.
+  - Over the map in a fight the pointer puts "N attacks of opportunity" over the party; on the panel's text it
+    covers a line. The clear place for a picture is the panel's title bar after the round's name (window 1505,702
+    at 1920x1080).
+  - `combat_log_open` and the level carry from one run to the next (an `L` left the panel hidden for the next
+    load); the level button cycles Short, Detail, Least.
 - **The dice log must be attached after the game is loaded**: attached at the program's start,
   or before a save is loaded, it prints nothing afterwards; `loadsave.sh` restarts it after the
   load, and after any restart of the program check that an action shows in `$WORK/dice.txt` before

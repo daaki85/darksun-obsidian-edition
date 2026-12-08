@@ -160,6 +160,10 @@ The kit has driven Dark Sun Recompiled since 2026-11-01.
 - 2026-11-06: the drag was found to scroll only with the Loader attached (it switches the helper's
   `scroll_on` on at attach).
 - The doors at Kurzak's stop were tried on the program on 2026-11-01.
+- 2026-12-08 (logs/2026-12-08-wide-pictures-retake.md): the wide view's docs pictures had all been 960x540 grabs,
+  the program's 1920x1080 canvas halved and resampled; retaken at 1920x1080. The first temple frame had the pointer
+  over the log's ROUND line and the fight was played again; the pointer moved to the window's bottom corner, then
+  out of the window, scrolled Tyr's map away both times.
 
 ## Builds and tests
 
