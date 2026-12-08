@@ -1498,7 +1498,8 @@ teaches outside the caster's spheres it names ("cast at level 0"). Then:
   lines fill the box: an eighth spills over its edge, so check a lengthened text in the game (the
   box's limits are in [new
   spells](../obsidian-edition/DEVELOPMENT-CONTENT.md#new-spells-wizard-and-6th-level-priest)). Doc
-  panels like `new-spells.png` are crops of `shot.sh`'s 320x200 picture scaled 2.09 (304x188 each).
+  panels like `new-spells.png` are 148x90 crops of `shot.sh`'s 320x200 picture at (85,52), scaled 200%
+  (2026-12-08: the box is x 88-229, y 56-138 whichever icon opened it; the pointer moved off, the box stays).
 - **A power aimed at a party member**: the game refuses a member as a power's target: "can't cast X
   there"; the member's creature +1Dh/+1Eh made 2/2 (a foe's) takes the click ([the defence modes'
   play](logs/2026-12-04-psionic-defence-modes.md)). Wake of the Ravager's side, and aiming a spell in
@@ -1559,7 +1560,8 @@ the Loader's window in the container, video for a trailer) is in
   needs a retake when the outfits or the paintings change, and a change of the outfits' colours (#305,
   #326) dates every map picture with the party in it. Since: Cilla's own outfit (#503) dates every picture
   with her in it, the human paintings' repaint (#495) every creation and inventory picture of a human, and the
-  Loader's Characters cards' paintings (#664) every picture of the Loader's window. Check a map picture's figures are the party (the
+  Loader's Characters cards' paintings (#664) every picture of the Loader's window (all retaken 2026-12-08,
+  logs/2026-12-08-docs-pictures-retake.md, with the clock from 08:00, #663). Check a map picture's figures are the party (the
   Trustee, Dinos, Scar's gladiators are the game's).
 - **Ending a member's turn while capturing**: E with no END menu up opens the Effects screen, so check for the menu
   before E (its grey (125,125,150) covers over 2,100 pixels of an `import -window` grab, about 1,390 without), and take

@@ -405,7 +405,7 @@ Beside the game's own scores and hit points, the creation screen shows:
 - The small figure at the top wears the outfit of the class (or classes) picked, and the full-length
   picture at the top left is that class's painting ([how the party looks](#how-the-party-looks)).
 
-![The creation screen with STORE and RECALL under the hit points and PSP, a stored roll recalled: SUM:94/94, 33/33 hit points with THAC0: M18 R17 beside them, 24/24 PSP under them with AGE: 17 beside it; KITS below the psionic disciplines, the full-length picture at the top left the fighter's painting, and the small figure at the top in the fighter's outfit](docs/creation-store-recall.png)
+![The creation screen with STORE and RECALL under the hit points and PSP, a stored roll recalled: SUM:102/102, 33/33 hit points with THAC0: M16 R16 beside them, 25/25 PSP under them with AGE: 18 beside it; KITS below the psionic disciplines, the full-length picture at the top left the human fighter's painting, and the small figure at the top in the fighter's outfit](docs/creation-store-recall.png)
 
 A new character starts with **nothing chosen**: no class, no psionic discipline, no sphere and no
 kit is marked when the screen opens or the race changes, so nothing is picked for you. The die rolls
@@ -454,7 +454,7 @@ the party looks](#how-the-party-looks)).
 
 ![The USE screen in the arena: Cilla's 1st-level mage spells, the first named ARMOR in the bar below, WIZ 2/2, and the party's small figures in their outfits on the left](docs/default-party-armor.png)
 
-![Gerakis's inventory in the game: a Gythka in his right hand and a Long Sword in his left, 1.5 attacks a round with the gythka and one with the sword in the off hand; his full-length painting and the party column's small figures in their class outfits](docs/default-party-gerakis.png)
+![Gerakis's inventory in the game: a Long Sword in his right hand and a Gythka in his left, 1.5 attacks a round with the sword and one with the gythka in the off hand; his full-length painting and the party column's small figures in their class outfits](docs/default-party-gerakis.png)
 
 ## The classes
 
@@ -2053,7 +2053,7 @@ limits:
 
   ![More descriptions: Reflected Image's hand mirror, Spook's ghost and Friends' heart](docs/new-spells-2.png)
 
-  ![The Effects screen for Cilla: Cat's Grace, Erdlu Claw and Armor on her, the pointer on Erdlu Claw and its name at the foot](docs/new-spells-effects.png)
+  ![The Effects screen for Cilla: Erdlu Claw, Cat's Grace and Armor on her, the pointer on Erdlu Claw and its name at the foot](docs/new-spells-effects.png)
 
   ![Fogbolt in an ambush at the slave pens' fountain: its name over Lex (right), in his outfit, with the casting's sparkle; the Templar it struck darkened in the fog (top left)](docs/fogbolt.png)
 
@@ -2943,7 +2943,7 @@ a name goes under the figure's feet.
 
 ![Three misses in the ambush at the slave pens' fountain: "Miss" over Jenna, Ester and Lex as the Arena Guards' arrows and the Templar's blow go wide](docs/floating-names.png)
 
-![An arena fight with Sligs: "Armor: 9 left" in light blue over Gerakis as a Slig's blow uses one of Armor's charges](docs/floating-charges.png)
+![An arena fight with Sligs: "Armor: 9 left" in light blue over Gerakis as a Screamer Beetle's blow uses one of Armor's charges](docs/floating-charges.png)
 
 ### Choosing an enemy: Tab and Enter
 
@@ -2954,7 +2954,7 @@ as clicking on it does, walking up first when it is out of reach, even where ano
 in front of it. You can attack without aiming the mouse at all. What to roll to hit it: [the chance
 shown before the swing](#the-chance-shown-before-the-swing).
 
-![An arena fight, a Slig chosen with Tab and the red ring under it](docs/rings.png)
+![An arena fight, a Screamer Beetle chosen with Tab and the red ring under it](docs/rings.png)
 
 ### Showing what can be used: Alt
 
@@ -3149,7 +3149,7 @@ power, which the game gives a stray count, shows none there either. Reflected Im
 take its name there too (REFLECTED IMAGE (1 CHARGE)), and the Enlarge and armour spells' lines below
 are the same.
 
-![The Effects screen for Cilla: the pointer on Armor's icon, and IMPROVED AC (10 CHARGES) at the foot; her own feature, SHADOW-WALKER, below](docs/effects-charges.png)
+![The Effects screen for Cilla: the pointer on Armor's icon, and IMPROVED AC (10 CHARGES) at the foot; her own lines, READ LANG. 5% and SHADOW-WALKER, below](docs/effects-charges.png)
 
 ### Saving and loading
 
@@ -3313,7 +3313,7 @@ A thri-kreen shows only weapons and shields. Two party members of the same race 
 their own. Gear can be changed as often as you like in one area, and the outfits and the gear keep
 their colours in every area.
 
-![The ready-made party on the slave pens' tiled floor, each dressed for their class with the gear they carry: Gerakis, the half-giant, from behind in his outfit's dark leather, his long sword upright; Cermak in the preserver's plum mantle; Cilla, an elf with Druid among her classes, and K'ratchek the thri-kreen in the game's own figures](docs/gear.png)
+![The ready-made party on the slave pens' tiled floor, each dressed for their class with the gear they carry: Gerakis, the half-giant, from behind in his outfit's dark leather, his long sword upright; Cermak in the preserver's plum mantle; Cilla in her own plum mantle over a teal tunic, with boots; K'ratchek the thri-kreen in the game's own figure](docs/gear.png)
 
 ![Gerakis in the slave pens in magic gear, +2 leather pieces and the Searing Blade at his hip: sparks shimmer over the leather, and the blade's edge glints](docs/magic-glint.gif)
 

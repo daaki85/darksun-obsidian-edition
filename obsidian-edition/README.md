@@ -583,7 +583,7 @@ text, with the replies offered numbered underneath (and the list's title,
 such as "Answer Yes or No", above them), and then the one you picked:
 `You chose: No`.
 
-![The Dialogue tab at the arena's opening show: the Announcer, with his portrait, introducing the Defiler's show and calling the gladiators into the arena; the Characters tab beside it with Gerakis's and K'ratchek's ages and their features](docs/dialogue.png)
+![The Dialogue tab at the arena's opening show: the Announcer, with his portrait, introducing the Defiler's show and calling the gladiators into the arena; the Characters tab beside it with Gerakis's and K'ratchek's class paintings, ages and features](docs/dialogue.png)
 
 **Who's speaking.** The game's dialogue window has only a portrait, never a
 name, so a speaker shows as `Portrait 57` until the log learns its name from
@@ -653,7 +653,7 @@ without the Loader's window (`Play Dark Sun (in-game rolls).bat`) keeps the jour
 
 ### The dice log
 
-![The Loader during the arena's opening show, in the readable layout: the Characters tab with the game's own party (Gerakis's Features: Wild Fighting and his age; K'ratchek's chatkcha 5/2 attacks a round and her open sky spells and psionics), and the dice log's last round: round 3's initiative, the Defiler's miss with a bone dagger and the Rampager's two hits, each with its outcome first, the d20 and the AC in columns and the working under it, the acid and the Defiler's save against it, the Defiler's death, the party's PSP back, the fight's summary and the autosave after it](docs/dicelog.png)
+![The Loader during the arena's opening show, in the readable layout: the Characters tab with the game's own party, each card with its class painting (Gerakis's Features: Wild Fighting and his age; K'ratchek's chatkcha 3 attacks a round and her open sky spells and psionics), and the dice log's last round: round 9's initiative, the Defiler's miss with a bone dagger, the Rampager's miss and hit, each with its outcome first, the d20 and the AC in columns and the working under it, the acid and the Defiler's failed save against it, the Defiler's death, the party's PSP back, the fight's summary and the autosave after it, "Auto - Day 1, 08:09 - after a fight"](docs/dicelog.png)
 
 Every roll the game makes appears here as it happens, with what it needed and where each bonus
 came from, and as a fight ends a summary of it. Three boxes above the log: **Readable layout** (on
