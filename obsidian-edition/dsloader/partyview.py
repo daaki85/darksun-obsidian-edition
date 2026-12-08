@@ -1,7 +1,7 @@
 """The party as the game's own View Character screen shows it: a card for each character.
 
-Each card has the character's figure (the creation screen's picture for their
-race and sex, from the installed game), name, HP and PSP as "54/54" (PSP in
+Each card has the character's figure (the inventory's picture for their race,
+sex and classes: the mod's own, over the installed game's figure), name, HP and PSP as "54/54" (PSP in
 blue, as in the game), their condition, and then the character sheet: scores,
 race, sex and alignment, classes and levels, experience, AC, THAC0, movement
 and attacks. All of it is ordinary text in the window's fonts, so it grows with
@@ -13,7 +13,7 @@ import tkinter as tk
 from tkinter import ttk
 from typing import Dict, List, Optional, Tuple
 
-from . import art, game, kits, theme
+from . import art, game, inventoryart, kits, theme
 
 SCORES = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
 _NUMBER = re.compile(r"\s*\((-?\d+)\)$")
@@ -51,7 +51,7 @@ class Card(ttk.Frame):
     def __init__(self, parent, index: int):
         super().__init__(parent, style="Card.TFrame", padding=8)
         self.index = index
-        self.figure_key: Optional[Tuple[int, int]] = None
+        self.figure_key: Optional[tuple] = None
         self.image: Optional[tk.PhotoImage] = None
         self.vars: Dict[str, tk.StringVar] = {}
 
@@ -143,7 +143,9 @@ class Card(ttk.Frame):
                                          + (" (no spells in armour)" if no_spells else "") for kind, levels in slots))
         for row, label in self.rows.items():
             label.grid() if self.vars[row].get() else label.grid_remove()
-        key = (number(get("Race", "")) or 0, number(get("Gender", "")) or 0)
+        race = number(get("Race", "")) or 0
+        codes = [number(get(f"Class {i}", "")) or 0 for i in (1, 2, 3)]
+        key = (race, number(get("Gender", "")) or 0, inventoryart.sheet_classes(codes, race == 1))
         zoom = 2 if theme.scale() >= 1.6 else 1
         if game_art and (key, zoom) != self.figure_key:
             self.figure_key = (key, zoom)
