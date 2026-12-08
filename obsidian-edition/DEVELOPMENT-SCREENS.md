@@ -185,8 +185,7 @@ scripts' own awards (two more such awards end quests of the 39: the chief's
 daughter and the alliance), 4 of the mod's own (Semyon's shipment, the
 champions' bout, the cooked vulture, the arena's ring: the modules' own
 flags). `LEFT_OUT` lists the other 6 calls with the reason for each; none is left out
-for a cause not known (the last two, Semyon let into the Veiled Alliance and
-the Wyvern Master slain, were read on 2026-11-29). The
+for a cause not known. The
 words are the project's own: with the game's scripts at hand,
 `NoGameTextTests` checks no line of the table holds a line of theirs.
 
@@ -259,7 +258,7 @@ alliance have one): the rest show under Finished only.
 `quests.QUESTS` (with `BY_KEY` and the saves' chunks) by `ravlog.apply_layout`
 while the sequel runs; `game.FLAGS_PTR` and `NUMBERS_PTR` are its DS:15F2h and
 DS:15F6h then (SAVE chunks 30 and 31; the flags' bytes in memory the same as a
-loaded save's, 2026-11-28), so `quest_look` reads it as Shattered Lands'. Its
+loaded save's), so `quest_look` reads it as Shattered Lands'. Its
 rewards: script 27's routines at 112 (each party member) and 148 (one person),
 the amount in number 3, the regions' scratch flags cleared at 228-353
 (`questdraft.SEQUEL`, chosen by the missing GPLX): 125 calls in 60 scripts and
@@ -270,12 +269,11 @@ reward, one by a number (Surrakina's bargain), five by their message alone;
 `LEFT_OUT` gives the reason for each of the other 90 calls (small finds and
 skill checks, talk checks that can be tried again, amounts shared in a
 region, flags cleared later, one never given: GPL 45 at 2451 waits for flag
-127, which no script sets). None is left out for a cause not known: the last
-eight were read on 2026-11-29 with the clue book's maps and the walkthroughs. Six have a `given` (Arslan's errand, the
+127, which no script sets). None is left out for a cause not known. Six have a `given` (Arslan's errand, the
 medallion, the villager in the rubble, Fayina's debt, the hermit's student,
 Velden's armour);
 the walkthrough in the private repository helped name them, the words the
-project's own. The rest were looked for on 2026-11-28 (each reward script's
+project's own. The rest were looked for (each reward script's
 flags tested before it and set in another script, the talk beside them read):
 most are finds, fights and puzzles that no one asks for, so they have nothing
 to show before they are done. Tests:
@@ -319,20 +317,16 @@ dice log running:
 - **Font.** The game's text font is RESOURCE.GFF's FONT 100, 9 pixels high
   with its shadow (`art.py`): a panel 67 pixels high holds a header and 6
   lines.
-- **Memory.** With GOG's settings (`ems=true`) EMS's page frame leaves DSCLOG too little upper memory, so the Loader turns EMS off: [EMS
-  off](DEVELOPMENT-INTERNALS.md#ems-off) (the game's memory layer then uses XMS; without
-  EMS it loaded a save, walked the pens, opened a conversation and a shop, and
-  played the arena's opening fight to the end without a fault: a check, not a
-  whole game).
+- **Memory.** The Loader turns EMS off, or DSCLOG has too little upper memory: [EMS
+  off](DEVELOPMENT-INTERNALS.md#ems-off).
 
 ### The panel
 
 - **Only while the map is the screen.** `DiceLog._update_panel` asks for the panel
   (`TSR_PANEL_ON`) only with the game's `DS:0BC9h` at 1 (`_map_up`): with a window, a screen, a
   menu or a talk up (2) it is taken off, and put back when the map is the screen again;
-  `combat_log_open` is untouched, so L's choice stays. Before, DSCLOG drew it on top of whatever
-  was up: over the save and load windows' QUICK button and list (the owner's report), and where
-  a member's END menu opens.
+  `combat_log_open` is untouched, so L's choice stays (drawn regardless, it covered the save and
+  load windows' QUICK button and list, and a member's END menu).
 - **Where it lives.** The Loader draws the panel's picture (`combatlog.py`:
   180 × 78 palette indices in the area's own colours, matched to the palette
   DSCLOG last read, among the colours the game doesn't cycle: 16-223 in Shattered Lands,
@@ -357,18 +351,16 @@ dice log running:
   for the overlay manager), and the inline one goes on at its end (24C65h).
   With the routine's last argument the screens are flipped and the rectangle
   copied to the other, so the panel is put on the screen not shown first
-  (`PANEL_DRAW_OTHER`). Measured in the arena's fight, playing turns: before,
-  the map showed through the panel in every frame grabbed (300), up to 7,000
-  of its pixels; after, in none. What still reaches it is the view drawn whole
+  (`PANEL_DRAW_OTHER`). What still reaches it is the view drawn whole
   (a scroll, centring on whose turn it is), put back on the next pass of the
   main loop. The game's own scrolling (at the screen's edge, following who
   walks) copies the screen as it is, the panel too, and draws only what comes
   into view, which left copies of the panel on the map; so when `PANEL_TICK`
   finds the view moved since its last pass (`CAM_X`, `CAM_Y` against
   `panel_cx`, `panel_cy`), it has the view drawn again whole (`VIEW_AGAIN`),
-  round the panel, and then puts the panel. That came a pass late, so the copies stood
-  for up to 49 frames grabbed at a fight's turn (the header in a row, "Needs Needs
-  Needs"): since 2026-11-27 the game's moves of the view are caught as they end, as
+  round the panel, and then puts the panel. That alone comes a pass late (copies stood
+  for up to 49 frames at a fight's turn, the header in a row, "Needs Needs
+  Needs"), so the game's moves of the view are caught as they end, as
   the sequel's (`PANEL_FOLLOW` at the three "add sp,8" after 2191:0648, the view
   following a figure; `CENTRE_THING`, `CENTRE_XY` at the end of the centring routines
   191F:01FF and 191F:0281, a turn's centring), and `VIEW_MOVED` draws again only where
@@ -381,32 +373,21 @@ dice log running:
   own memory until it quit.
 - **Flips.** Much of what the game draws in a fight (a step of an attack, a spell's effect, the
   view drawn whole) goes into the screen not on show, and then the screens are flipped
-  (0980:5814, DSUN.EXE 14414h). The panel is drawn into the screen on show, so each such flip
-  showed the map without it until `PANEL_TICK`'s next pass: a frame or two, longer in a monster's
-  turn (the main loop doesn't run while the game shows an attack or a spell). Measured in the
-  arena's fight, frames grabbed at about 43 a second for 40 seconds, the frames with no game
-  window up but no panel either: 19 runs before (up to half a second); with `FLIP_PANEL` in the
-  rectangle routines' probes (a rectangle away from the panel, with the flag to flip: the panel
-  put on the other screen first, as `REDRAW_PARTS` does for one over it) 10; with `FLIP_SITE` as
-  well (`INT 98h` and its site number over "mov ax,0A000h / cmp word [118Eh],0" in the flip,
-  14444h, where the screen to show is set and the VGA not yet told: the panel put on it if it is
-  on the screen shown now, and that counted as its page) none but the frame or two after a
-  message closes (the view drawn again without the panel; back at the next pass). A game window
-  is never drawn over: on the map with one up (a message, a figure's menu, EXIT GAME, the game
-  menu) `SCREEN_IS` is 2, and the panel waits, as before, until it closes.
-  With `FLIP_SITE`, a rectangle over the panel that is to be flipped to (the flag, into page 1,
-  the screen not on show) is drawn whole, not in parts: the panel is put on that screen at the
-  flip, before it shows, and the routine's copy to the other screen takes it along. In parts each
-  part was drawn with the flag, so each was a flip of its own (the pointer taken off and put back,
-  and a wait for the monitor's refresh, `PROBE_FLIP`): a monster's turn with the panel up flipped
-  about 25 times instead of 15 and took 1.03 seconds on average against 0.89 without it. Drawing
-  the parts but the last without the flag, and then again into the other screen, flipped once but
-  drew the map and figures twice, and was slower still (1.29 seconds). Drawn whole, measured the
-  same way (playing the arena fight for three minutes, the panel shown and hidden by turns of a
-  minute): 0.95 seconds against 0.83 (turns vary by a third of a second either way: no difference
-  to be told), the screens flipped as often either way, and the animation's flips 38 ms apart
-  against 36 (the panel put at each). With K'ratchek's Whirlwind turning (by turns of 20
-  seconds): 42 ms against 41, a monster's turn 1.01 seconds against 1.00.
+  (0980:5814, DSUN.EXE 14414h); the panel, drawn into the screen on show, would be missing until
+  `PANEL_TICK`'s next pass (longer in a monster's turn: the main loop doesn't run while the game
+  shows an attack or a spell). So `FLIP_PANEL`, in the rectangle routines' probes, puts the panel
+  on the other screen first for a rectangle away from it with the flag to flip (as `REDRAW_PARTS`
+  does for one over it), and `FLIP_SITE` (`INT 98h` and its site number over "mov ax,0A000h / cmp
+  word [118Eh],0" in the flip, 14444h, where the screen to show is set and the VGA not yet told)
+  puts it on the screen about to show, if it is on the one shown now. Only the frame or two after
+  a message closes is left without it (measured in the arena's fight). A game window is never
+  drawn over: on the map with one up (a message, a figure's menu, EXIT GAME, the game menu)
+  `SCREEN_IS` is 2, and the panel waits until it closes. A rectangle over the panel that is to be
+  flipped to (the flag, into page 1) is drawn whole, not in parts: the panel is put on that screen
+  at the flip and the routine's copy to the other screen takes it along. In parts, each part
+  would be a flip of its own (the pointer off and on, a wait for the monitor's refresh,
+  `PROBE_FLIP`): a monster's turn flipped about 25 times instead of 15 and took 1.03 seconds
+  against 0.89; drawn whole it costs nothing measurable.
 - **The pointer.** The game draws its pointer into the screen on show itself:
   28D1:093D keeps what is under it (from page `[A05Dh]`, the map without the
   panel) and draws it; 28D1:0B7F puts what it kept back, so taking the pointer
@@ -445,8 +426,7 @@ dice log running:
 - **Scrolling (Stage 3).** DSCLOG's mouse handler (`PANEL_MOUSE`, in
   `MOUSE_EVENT`; DSCLOG2's `PANEL_EVENT`, in its own `MOUSE_EVENT`, with
   `PANEL_HERE`, the panel shown on the map, in place of `PANEL_LIVE`'s page
-  test, for L too; the sequel's first version looked for the press in the
-  main loop's call for the pointer, which missed a quick click and let the
+  test, for L too: the main loop's call for the pointer misses a quick click and lets the
   game walk there) notes where the pointer is (header `+332`, game pixels, as
   the driver gives them), and a left press on the panel, while the page on
   show is the one the panel was last drawn into (not under a game window), is
@@ -528,8 +508,8 @@ dice log running:
   bytes each: the label's number, width, height, how far above
   the feet, the two colours, the map thing, the mask). The helper puts the
   edge on each pixel off the ink with ink among its eight neighbours
-  (`LP_VROW`, `LABEL_PUT`), the edge `labels.masks` makes: until 2026-11-28 the
-  Loader wrote that as a second mask, 704 bytes of upper memory in all. The number is written
+  (`LP_VROW`, `LABEL_PUT`), the edge `labels.masks` makes (written by the Loader as a
+  second mask it would cost 704 bytes of upper memory). The number is written
   0 first and last of all, so DSCLOG never takes a half-written one. A label
   stays 1.5 seconds, a charge used 3 (`CHARGE_FOR`); a new one takes the slot
   of one over the same figure, else a free one, else the oldest, but a "Miss"
@@ -869,8 +849,7 @@ shine](DEVELOPMENT-CONTENT.md)) stamps the BIOS tick in `shop_at` (+1858) on
 each pass, and S counts only within `SHOP_FRESH` (2) ticks of it. When read it
 is counted in `sell_seq` (+1852) with the member on show (the game's 3931h:25Bh,
 `sell_member` +1854) and the merchant (DS:179Ch, `sell_merchant` +1856); the key
-goes on to the shop, which does nothing with it (S shut the shop till 2026-12-06:
-it was made Escape). The dice log's `_sell_pass` sees the new count and puts the
+goes on to the shop, which does nothing with it (not Escape, which shuts the shop). The dice log's `_sell_pass` sees the new count and puts the
 shop's offer in `SELL_BOX` (the tail's, right after `SAVE_TEXT`, which the header's
 `save_off` +1888 points to; DSCLOG2's +1914): `sell.offer` totals that member's
 plain gear (`plain_gear`: no plus or power, not worn or held, not ammunition,
@@ -981,10 +960,9 @@ What the game's code does, and the Loader after it:
   before her bone one: `WeaponHit.order`), and that one is the backstab.
 - **A hidden one's second weapon**: the attack set's flags [BP-1Ah] and [BP-24h] are cleared
   once, at its start (58036h), and DSCLOG's `STEALTH` bit is used up by the first weapon, so for
-  the second the game lowers nothing (by the facing it is in front). Until #116 the flags stayed
-  up: the AC from behind, the log's "from behind", and `STAB_FIRST` adding back a 2 never taken
-  off (Seneca's Shadowseeker at the fountain, 2026-11-17, needed 12 where a plain swing needed 10).
-  DSCLOG's `REAR_FRESH` now clears a flag the swing didn't pay for, so the second swing is a plain
+  the second the game lowers nothing (by the facing it is in front). Left up, the flags would
+  give the AC from behind, the log's "from behind", and `STAB_FIRST` adding back a 2 never taken
+  off, so DSCLOG's `REAR_FRESH` clears a flag the swing didn't pay for, so the second swing is a plain
   one, or from behind (no backstab) by the target's facing; `predict` gives that.
 - **Segments in an overlay's code on disk** aren't the program's: the far calls and `mov ax,
   seg` of the overlay code in DSUN.EXE hold a segment's place in the table at file 46770h (8 bytes
@@ -1148,8 +1126,7 @@ squares in the floor pass.
   counted by DSCLOG instead and taken from the game (L, T, S, F5, F9). **A held R is one press**
   (`KeyWatch.pressed`): an R seen within `HELD` (0.6 s) of the last R seen is the keyboard's own
   repeat, which DOSBox-X puts in the buffer about ten times a second; any number of Rs in one look
-  are one press too. Before 2026-11-29 each look with an odd number of Rs flipped the squares, and a
-  held R in Wake of the Ravager on DOSBox-X flipped them five times on one turn.
+  are one press too (counting each R flipped the squares five times on one held R).
 
 Tests: `tests/test_squares.py` (the rules on a made-up walk map, the bitmap, the upkeep),
 `tests/test_squares_drawing.py` (`TINT_PASS` in the emulator: the crosses, the clip, the rings'
@@ -1185,9 +1162,8 @@ with from the square F10 put the member on.
 clears bit 0 when effect 22h or 33h lands (34 Paralyzed, 51 Stuck; nothing else there touches bit
 0, and 591BCh and 786CBh are the only `and word [bx+1D5h], 0FFFEh` in DSUN.EXE) and leaves the rest
 of the flags and the points alone. One landing after the last step therefore leaves the flags as
-the step did, and the order alone took it for the last step: the first version gave such a member
-its walk (seen in the game: Seneca, Paralyzed after her last step, walked a step on F10 before the
-game ended her turn). So at F10 the member's effects are read (`GameData.effects()`, owner its
+the step did, and the order alone would take it for the last step and give such a member its walk.
+So at F10 the member's effects are read (`GameData.effects()`, owner its
 combatant): with 34 or 51 among them nothing is written, no line is said, and the turn's sequence is
 forgotten. Since DSCLOG's `F10_PIN` (below) the game's F10 no longer moves such a member, so the
 mend never sees the points come back for it; the check stays as a second guard.
@@ -1210,8 +1186,7 @@ and a pin on anyone else counts for nothing.
 made (37BDh:0181h) or the attack commands given (37BDh:01ABh). The first alone is not enough: an
 attack ends the member's turn (the flags zeroed), but one that kills leaves the turn, with the
 swings' count back at 0 and the commands' at 1, and F10 then still puts the member back with its
-points. The first version of the mend read only the swings' count and gave the walk there (seen
-in the game, and mended before anything was committed as finished).
+points.
 
 Tests: `tests/test_moveback.py`; `tests/test_f10pin.py` runs `F10_PIN` in Unicorn (Paralyzed or Stuck on
 the member: no move; neither, or a pin on another combatant: the game's). Verified:
@@ -1220,8 +1195,7 @@ the member: no move; neither, or a pin on another combatant: the game's). Verifi
 kill made on the last step's square: put back by the game, no walk);
 [log](../playtest/logs/2026-11-20-f10-after-spell.md)
 (after a spell: a cast zeroes the flags, nothing written, Curse, Reflected Image and Magical Stone,
-after the last step and with movement left; Paralyzed by a memory edit after the last step: the
-first version gave the walk, the mended one none, and a plain last step still walks again);
+after the last step and with movement left; Paralyzed by a memory edit after the last step: no walk, and a plain last step still walks again);
 [log](../playtest/logs/2026-11-20-f10-held-stays.md)
 (`F10_PIN`: Paralyzed after the last step, Stuck after the last step and Paralyzed with movement
 left, every foe Paralyzed too: F10 left the member on its square with its points, no Loader line;
@@ -1426,8 +1400,8 @@ switch, always applied now, `CAMERA`) rewrites that call's 54 bytes of set-up: w
 step while the figure is on the screen; the figure's spot pushed straight from
 its record (one `push dword`). The game's `mov ax,377Eh` stays at `CA15h`: DOS
 adds the load segment to that word as the game loads (the EXE's relocation
-table), and a first version, which put other code there, ran garbled.
-`gamepatch.patched` now refuses any patch that changes a word DOS relocates
+table), so other code put there runs garbled:
+`gamepatch.patched` refuses any patch that changes a word DOS relocates
 (`gamepatch.relocated`). Out of a fight the same routine runs too (the arena's
 opening, the party walking out through the gate: held still, the party never
 left the view and the scene never went on), so there it is as the game has it,
@@ -1740,8 +1714,7 @@ A New character counts as Okay wherever the game tests for Okay: a jump each
 
 Measured in the slave pens with the whole party walking and everything on
 (`playtest/framerate.py`, which counts DSCLOG's page flips, the steps run and
-lost, and the leader's map units while walking), with the cheaper drawing of
-2026-11-08 below (playtest/logs/2026-11-08-drawing-savings.md; the features
+lost, and the leader's map units while walking; playtest/logs/2026-11-08-drawing-savings.md; the features
 page's [steady pace GIF](FEATURES.md#game-speed) is from the same save):
 
 | Slave pens, whole party walking, everything on | Pictures a second | Steps lost a second (of 96) | Walking, map units a second |
@@ -1749,15 +1722,6 @@ page's [steady pace GIF](FEATURES.md#game-speed) is from the same save):
 | 20,000 cycles, steady pace off | 18.9 | | 103 |
 | 20,000 cycles, steady pace on | 15.5 | 25 | 112 |
 | 35,000 cycles, steady pace on | 18.9 | 14 | 141 |
-
-Before that drawing was made cheaper (the first measurements of steady pace):
-
-| | Pictures a second | Steps lost a second (of 96) | Walking, map units a second |
-|---|---|---|---|
-| 20,000 cycles, steady pace off | 16.6 | | 80 |
-| 20,000 cycles, steady pace on | 10.5 | 26 | 114 |
-| 35,000 cycles, steady pace on | 15.7 | 24 | 112 |
-| 20,000 cycles, the mod's drawing off, steady pace on | 16.4 | 22 | 121 |
 
 A fixed schedule of 70 frames a second on the clock (a tick 70 units, a frame
 96) doesn't suit the game: the map draws only when something moved, about 17
@@ -1820,10 +1784,7 @@ not seen before. The spans are darkened through `XLAT`, and the slant of a
 run comes from a table in place of a division. A dust puff's thickness by age,
 row and column is worked out once (DUST_BUILD, in the far block) in place of
 for every row of every puff, every pass. A see-through figure's pixels go
-through `XLAT` in place of a call. The four floor calls of a frame drawn round
-the panel now take 32% fewer instructions with everything on, 39% fewer with
-shadows alone, and 28% fewer with dust alone. A see-through figure takes 12% fewer.
-Some other passes are skipped. The panel is put again only when the floor drawn
+through `XLAT` in place of a call. Some other passes are skipped. The panel is put again only when the floor drawn
 reaches it: the game draws the figures of a rectangle on a page of the
 rectangle's own, so the rectangles REDRAW_PARTS draws round the panel can't
 cover it. The view is drawn whole at most once in a pass of the main loop
@@ -1833,8 +1794,7 @@ leftovers are cleared with a rectangle round them, not the whole view. A
 palette too dark for DARK (a fade, or a dark area) is tried again twice a
 second, not in every floor pass. Rings alone widen the rectangles by 16 and 8
 pixels, not by a shadow's 72 and 44.
-A walker now raises a puff every 6 pixels, as meant. Before, the clock's tick
-was added in place of the distance, so it raised one nearly every pass. A
+A walker raises a puff every 6 pixels walked (not the clock's ticks); a
 walker off the view raises none.
 
 **In Wake of the Ravager** (DSCLOG2's PACE_PASS and PACE_DRAW, sites 233 and 234): the sequel's map frame

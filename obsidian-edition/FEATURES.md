@@ -3,27 +3,20 @@
 # Features and rules
 
 *Part of Obsidian Edition's documentation, from the [README](README.md). This page is the catalogue:
-each change in a line or two. The [player's guide](PLAYER-GUIDE.md) holds the rules in full, with their
-tables, and what each change looks like in play.*
+each change in a line or two. The [player's guide](PLAYER-GUIDE.md) holds the rules in full.*
 
-Everything the mod changes and adds in Shattered Lands, one short entry each, in the order of the Loader's
-**Options** tab and its sections, ending with **Saves**; then the sections that are always on
-(**Expanded features**, **Graphics**, **Controls**), what else is **always on**, and
-the game's bugs it mends. Each entry says what it does, names its switch with the first words the tab
-gives it (or says **Always on**: most of the rule changes, the combat log, the thieving, the graphics and
-the controls have no switch), and links to where it is told in full ("Rules:" or "More:", in the
-player's guide, the README and the reference pages) and to how it is made ("How it works:", the
-developer pages on GitHub). Each ends by saying whether [Wake of the Ravager](RAVAGER.md) has it too
-(**Both games** or **Shattered Lands only**); what differs there, entry by entry, is in [one
-table](RAVAGER.md#every-feature-in-the-sequel).
+Everything the mod changes and adds in Shattered Lands, in the order of the Loader's **Options** tab
+and its sections, then what is **always on** and the game's bugs it mends. Each entry names its switch
+by the first words of its label on the tab (or says **Always on**), links to where it is told in full
+("Rules:" or "More:") and to how it is made ("How it works:", the developer pages on GitHub), and ends
+**Both games** or **Shattered Lands only**; what differs in [Wake of the Ravager](RAVAGER.md), entry
+by entry, is in [one table](RAVAGER.md#every-feature-in-the-sequel).
 
-**Every switch is on by default**; each one's full label, its default, the choices of more than one,
-and when each takes effect are in the README's [Options tab at a
+**Every switch is on by default** but Dark Sun Recompiled's Full log; untick one and the game's own way is back. Each one's label,
+default, choices and when it takes effect are in the README's [Options tab at a
 glance](README.md#the-options-tab-at-a-glance). The switches count in games started from the Loader
-or its `.bat` files (**Play Dark Sun (in-game rolls)** uses the Options as last set). Untick one and
-the game's own way is back. What is always on can't be turned off: a settings file from before, with
-one of those unticked, has it on all the same. Installing, running the game and the Loader's window
-are in the [README](README.md).
+or its `.bat` files (**Play Dark Sun (in-game rolls)** uses the Options as last set). What is always on
+can't be turned off, even by an older settings file that has it unticked.
 
 ## Contents
 
@@ -123,26 +116,26 @@ protection, and ages.
 from its own manual, from itself or from the Player's Handbook), and is one of [the game's
 bugs](GAME-BUGS.md) that the mod mends. All are always on now, with no switch.
 
-| Rule | The game | As it should be | Entry |
-|---|---|---|---|
-| Saves against spells | Petrification or polymorph for almost every spell | The save against spells | [Spells saved against with the spell save](#spells-saved-against-with-the-spell-save) |
-| Fire, cold and electricity | The save's d20 doubled (70% to save a Fireball where 35% is due), which the manual and AD&D don't have | DEX's adjustment | [Fire, cold and electricity: DEX instead of a doubled d20](#fire-cold-and-electricity-dex-instead-of-a-doubled-d20) |
-| Spells, psionics and monsters | Saves, times, damage and effects that part from its own manual (pp. 30-86: the bestiary, spells and psionics) | As the manual has them | [As the manual describes them](#spells-and-psionics-as-the-manual-describes-them) |
-| Turn Undead | A d20 against a number of its own, a row too easy for 2- and 3-HD undead and a row too hard for 5 HD; a success destroys, there is no fleeing, and a priest may try the same undead as often as they like | AD&D's turning table: undead turned flee for 3d4 rounds, D destroys, D* destroys more of the kind, "---" no chance; a priest who fails can't try that undead again that fight ([the table](HOW-THE-GAME-WORKS.md#adds-turning-table)) | [As the manual describes them](#spells-and-psionics-as-the-manual-describes-them) (it goes with the spells) |
-| Missile and touch spells | Every one lands, every time | They roll to hit ("as if fired by a fighter") | [Spells roll to hit](#spells-roll-to-hit) |
-| Enlarge | Grows the whole hit, STR's bonus and magic's too, rounded down | The weapon's dice grow, rounded up; STR, class and magic aren't altered (Player's Handbook p. 173) | [Enlarge](#enlarge-multiplies-the-weapons-dice-only) |
-| A ranger's spells | Spell levels by its level less 7, but duration and damage by its whole level | Level less 7 for all | [Rangers' casting level](#rangers-casting-level) |
-| Preservers' spells | Any spell learnt from any scroll, every spell known | INT's chance to learn, and its most spells of each level | [Preservers' INT](#preservers-int) |
-| Dual-classing | From 2nd level, one prime requisite a class | From 3rd level, every prime requisite (the game's manual, pp. 12 and 22-26) | [Dual-classing](#dual-classing-as-the-manual-has-it) |
-| Class restrictions | The game's item lists, one class allowing an item enough | Those lists as they are, and AD&D's limits for every class, the strictest winning | [Class restrictions](#class-restrictions) |
-| Multiclass hit points | CON's bonus once a level | CON's bonus on every hit die, the total shared | [Multiclass hit points](#multiclass-hit-points) |
-| Class tables | Priests' THAC0 a level early, short spell slots, a little too little XP for 2nd level, saves that stop improving | AD&D's tables | [AD&D's class tables](#adds-class-tables) |
-| CON 20 and up | A hit point back every 5 minutes at any CON; CON's adjustment on a dwarf's or halfling's poison save | AD&D's rate (one an hour at CON 20, one every 10 minutes at 25); the racial bonus only | [CON as in AD&D](#con-as-in-add) |
-| Two weapons | No penalty (a small bonus at DEX 5 or less), the full rate in each hand | -2 and -4, DEX's adjustment, one attack with the off hand | [Two weapons](#two-weapons) |
-| Warriors' attacks | 3/2 with any weapon | The plain rate outside a specialization | [Weapon specialization](#weapon-specialization) |
-| Held and Out Cold targets | A roll to hit as ever, and double damage | A hit automatically, for normal damage | [Held targets](#held-targets) |
-| Acid on armour | The item destroyed outright | Each item saves by its material | [Items saving against acid](#items-saving-against-acid) |
-| Thief skills and backstabs | Skills too high (a 3rd-level elf with move silently 66); a backstab multiplied STR's bonus too | The Player's Handbook's table; a backstab multiplies the weapon's dice only | [Thieves as in AD&D](#thief-skills-from-adds-table) |
+| Rule | The game | Entry |
+|---|---|---|
+| Saves against spells | Petrification or polymorph for almost every spell | [Spells saved against with the spell save](#spells-saved-against-with-the-spell-save) |
+| Fire, cold and electricity | The save's d20 doubled (70% to save a Fireball where 35% is due), which the manual and AD&D don't have | [Fire, cold and electricity: DEX instead of a doubled d20](#fire-cold-and-electricity-dex-instead-of-a-doubled-d20) |
+| Spells, psionics and monsters | Saves, times, damage and effects that part from its own manual (pp. 30-86: the bestiary, spells and psionics) | [As the manual describes them](#spells-and-psionics-as-the-manual-describes-them) |
+| Turn Undead | A d20 against a number of its own, a row too easy for 2- and 3-HD undead and a row too hard for 5 HD; a success destroys, there is no fleeing, and a priest may try the same undead as often as they like | [As the manual describes them](#spells-and-psionics-as-the-manual-describes-them) (it goes with the spells) |
+| Missile and touch spells | Every one lands, every time | [Spells roll to hit](#spells-roll-to-hit) |
+| Enlarge | Grows the whole hit, STR's bonus and magic's too, rounded down | [Enlarge](#enlarge-multiplies-the-weapons-dice-only) |
+| A ranger's spells | Spell levels by its level less 7, but duration and damage by its whole level | [Rangers' casting level](#rangers-casting-level) |
+| Preservers' spells | Any spell learnt from any scroll, every spell known | [Preservers' INT](#preservers-int) |
+| Dual-classing | From 2nd level, one prime requisite a class | [Dual-classing](#dual-classing-as-the-manual-has-it) |
+| Class restrictions | The game's item lists, one class allowing an item enough | [Class restrictions](#class-restrictions) |
+| Multiclass hit points | CON's bonus once a level | [Multiclass hit points](#multiclass-hit-points) |
+| Class tables | Priests' THAC0 a level early, short spell slots, a little too little XP for 2nd level, saves that stop improving | [AD&D's class tables](#adds-class-tables) |
+| CON 20 and up | A hit point back every 5 minutes at any CON; CON's adjustment on a dwarf's or halfling's poison save | [CON as in AD&D](#con-as-in-add) |
+| Two weapons | No penalty (a small bonus at DEX 5 or less), the full rate in each hand | [Two weapons](#two-weapons) |
+| Warriors' attacks | 3/2 with any weapon | [Weapon specialization](#weapon-specialization) |
+| Held and Out Cold targets | A roll to hit as ever, and double damage | [Held targets](#held-targets) |
+| Acid on armour | The item destroyed outright | [Items saving against acid](#items-saving-against-acid) |
+| Thief skills and backstabs | Skills too high (a 3rd-level elf with move silently 66); a backstab multiplied STR's bonus too | [Thieves as in AD&D](#thief-skills-from-adds-table) |
 
 Two more of the game's bugs are mended for good too: Cilla's figure (the game gives the elf the
 half-elf woman's; see [Elves and half-elves](#elves-and-half-elves)), and a click on a spell's icon
@@ -210,7 +203,7 @@ panel and the Characters tab. The game keeps no ages.
 
 #### Dual-classing as the manual has it
 
-**DUAL** comes at **3rd level**, as the manual says (p. 12), and **every** prime requisite counts
+**DUAL** comes at **3rd level**, as the manual says (pp. 12 and 22-26), and **every** prime requisite counts
 (15 for the old class, 17 for the new). The game offered it from 2nd level and checked one score.
 
 **Always on** (no switch). Rules: [more than one class](PLAYER-GUIDE.md#more-than-one-class),
@@ -222,7 +215,7 @@ The game stops every class at 9th level. With the rule a class goes up while its
 more than **749,999 XP**, shared between a character's classes, and XP stops at the cap.
 
 **Always on** (no switch). Rules: [experience and levels](PLAYER-GUIDE.md#experience-and-levels),
-[XP stops at the cap](PLAYER-GUIDE.md#xp-stops-at-the-cap). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#level-cap-by-xp). **Both games.**
+[XP stops at the cap](PLAYER-GUIDE.md#xp-stops-at-the-cap). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#level-cap-by-xp). **Both games.**
 
 ### Weapons and armour
 
@@ -400,8 +393,8 @@ How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian
 
 #### Spells roll to hit
 
-Missile spells and touch spells on a foe roll a d20 against the target's AC as a weapon does, and a
-miss does nothing; the game landed them all. Magic Missile, areas and psionic powers are left as
+Missile spells and touch spells on a foe roll a d20 against the target's AC as a weapon does ("as if
+fired by a fighter"), and a miss does nothing; the game landed them all. Magic Missile, areas and psionic powers are left as
 they are.
 
 **Always on** (no switch). Rules: [how spells work](PLAYER-GUIDE.md#how-spells-work). How it works:
@@ -429,7 +422,7 @@ too.
 Fighters, gladiators and rangers train in chosen weapon specs, picked after DONE: with one a warrior
 keeps the game's attacks a round and shoots faster, with any other weapon AD&D's plain rate.
 **Always on.** Rules: [Weapon specs](WEAPON-SPECS.md). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#weapon-specialization). **Both games.**
+[DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#weapon-specialization). **Both games.**
 
 ### Kits
 
@@ -445,7 +438,7 @@ class](KITS.md#changing-class). How it works:
 **STORE** keeps a roll on the creation screen and **RECALL** brings it back, as in Baldur's Gate.
 **Always on.** More: [on the creation screen](PLAYER-GUIDE.md#on-the-creation-screen), [ability
 scores](PLAYER-GUIDE.md#ability-scores). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen). **Both games.**
+[DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#store-and-recall-on-the-creation-screen). **Both games.**
 
 ### Fuller starting gear
 
@@ -453,14 +446,14 @@ A new character also gets a weapon in hand it can use, a sling and leather armou
 it (a Battle Dancer a bow and arrows; a Stalker, Assassin or Shinobi a cloak; a thri-kreen nothing).
 **Switch:** *Fuller starting gear*. Rules: [the classes](PLAYER-GUIDE.md#the-classes) (each class's
 gear), [starting gear](KITS.md#starting-gear). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#fuller-starting-gear). **Both games.**
+[DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#fuller-starting-gear). **Both games.**
 
 ### The game's own party
 
 START GAME with no party made plays the game's own four (Gerakis, K'ratchek, Cermak and Cilla), fitted
 to weapon specs, class restrictions, kits and fuller starting gear. **Always on** (kits and gear with
 their switches). More: [the game's own party](PLAYER-GUIDE.md#the-games-own-party). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#the-games-own-party). **Both games.**
+[DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#the-games-own-party). **Both games.**
 
 ## New content
 
@@ -547,7 +540,7 @@ own, 2025.01.01 or later) or in GOG's DOSBox 0.74; DOSBox-X gives the mod more m
 root and music from a soundfont. **Switches** (Engine, from the next start): *DOSBox-X* or *GOG's
 DOSBox 0.74*, and **Choose the DOSBox-X program...**. More: [DOSBox-X or GOG's
 DOSBox](README.md#dosbox-x-or-gogs-dosbox). How it works:
-[DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x). **Both games.**
+[DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x). **Both games.**
 
 ## Game speed
 
@@ -631,12 +624,12 @@ New things to do in play, **always on**.
 
 The party leader's CHA lowers what shops ask (5% at CHA 18 to 40% at 25), and shops pay **60%** of an
 item's price. **Always on.** Rules: [shops](PLAYER-GUIDE.md#shops), [ability
-scores](PLAYER-GUIDE.md#ability-scores). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops). **Both games.**
+scores](PLAYER-GUIDE.md#ability-scores). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#the-leaders-cha-at-shops). **Both games.**
 
 ### Buying back magical items
 
 A magical item sold goes into the merchant's pack, to be bought back. **Always on.** Rules:
-[shops](PLAYER-GUIDE.md#shops). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#buying-back-magical-items). **Both games.**
+[shops](PLAYER-GUIDE.md#shops). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#buying-back-magical-items). **Both games.**
 
 ### Improved thieving
 
@@ -650,25 +643,25 @@ shadows](PLAYER-GUIDE.md#hiding-in-shadows).
 A skill is AD&D's for the thief level plus the race's and DEX's adjustments, at most 95; a backstab
 multiplies the weapon's dice only. **Always on.** Rules: [thieves'
 skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets), [backstabs](PLAYER-GUIDE.md#from-behind-and-backstabs);
-the game's, [thief skills](HOW-THE-GAME-WORKS.md#how-the-game-works-out-thief-skills). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#thief-skills-from-adds-table). **Both games.**
+the game's, [thief skills](HOW-THE-GAME-WORKS.md#how-the-game-works-out-thief-skills). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#thief-skills-from-adds-table). **Both games.**
 
 #### Hiding in shadows to backstab
 
 A thief with no enemy beside it hides in shadows and moves silently, for a backstab; rangers hide
-too, for an attack from behind. **Always on.** Rules: [hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows),
-the kits that hide their own way in [Kits](KITS.md). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab). **Both games.**
+too, for an attack from behind. Out of a fight the party's best sneaks past Merzol to search his hay. **Always on.** Rules: [hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows),
+the kits that hide their own way in [Kits](KITS.md). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#hiding-in-shadows-to-backstab). **Both games.**
 
 #### Picking pockets
 
 A thief's **Pick Pockets** button, then a click on anyone in sight, out of a fight; the game had one
 pocket to pick. **Always on.** Rules: [thieves' skills and picking
-pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#picking-pockets). **Both games.**
+pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#picking-pockets). **Both games.**
 
 #### Reading old writing
 
 A thief's read languages is rolled where the story puts writing not everyone can read (Dagolar's
 slime-covered book; the sequel's Pay Schedule and Zydeko's scroll shelf). **Always on.** Rules:
-[thieves' skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#thief-skills-from-adds-table). **Both games.**
+[thieves' skills](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets). How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#thief-skills-from-adds-table). **Both games.**
 
 ## Graphics
 
@@ -680,33 +673,33 @@ looks](PLAYER-GUIDE.md#how-the-party-looks). The magic items' icons and the spel
 
 Elves have pointed ears and half-elves a look of their own; Cilla is drawn as the elf she is.
 **Always on.** More: [how the party looks](PLAYER-GUIDE.md#how-the-party-looks). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#elves-and-half-elves). **Both games.**
+[DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#elves-and-half-elves). **Both games.**
 
 ### What the party wears
 
 Class outfits and portraits for each party member, and the gear it carries drawn on its figure.
 **Always on.** More: [how the party looks](PLAYER-GUIDE.md#how-the-party-looks), [Outfits and
 portraits](OUTFITS.md). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears)
+[DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears)
 (and where the picture store can't be reached, on Dark Sun Recompiled). **Both games.**
 
 ### Shadows
 
 Every living figure casts a soft shadow on the floor. **Always on.** More: [how the party
 looks](PLAYER-GUIDE.md#how-the-party-looks). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#shadows). **Both games.**
+[DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#shadows). **Both games.**
 
 ### Dust
 
 Walkers on sand or dirt raise puffs of dust. **Always on.** More: [how the party
 looks](PLAYER-GUIDE.md#how-the-party-looks). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#dust). **Both games.**
+[DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#dust). **Both games.**
 
 ### See-through figures
 
 A hidden thief or ranger and anyone invisible are drawn half see-through. **Always on.** More: [how
 the party looks](PLAYER-GUIDE.md#how-the-party-looks). How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#see-through-figures). **Both games.**
+[DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#see-through-figures). **Both games.**
 
 ### The sequel redrawn
 
@@ -813,8 +806,8 @@ show](PLAYER-GUIDE.md#what-the-screens-show). How it works:
 
 ### No manual check
 
-No copy protection: leaving the sewers the first time, the dragon who asks for a word from the manual
-doesn't come. More: [no manual check](PLAYER-GUIDE.md#no-manual-check). How it works:
+No copy protection: the dragon who asks for a word from the manual, as the party first leaves the
+warrens, doesn't come. More: [no manual check](PLAYER-GUIDE.md#no-manual-check). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#no-manual-check). **Both games.**
 
 ### Preservers' first spells
@@ -822,20 +815,20 @@ doesn't come. More: [no manual check](PLAYER-GUIDE.md#no-manual-check). How it w
 A new preserver picks its starting spells at **DONE**, where the game handed out Grease and Magic
 Missile. Rules: [on the creation screen](PLAYER-GUIDE.md#on-the-creation-screen), [the
 preserver](PLAYER-GUIDE.md#preserver). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#preservers-first-spells). **Both games.**
+[DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#preservers-first-spells). **Both games.**
 
 ### Psionic powers at creation
 
 Every new character picks its psionic powers at **DONE**, where the game handed out the same ones.
 Rules: [on the creation screen](PLAYER-GUIDE.md#on-the-creation-screen), [the
 psionicist](PLAYER-GUIDE.md#psionicist), [psionics](PLAYER-GUIDE.md#psionics). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#psionic-powers-at-creation). **Both games.**
+[DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#psionic-powers-at-creation). **Both games.**
 
 ### Psionic defence modes
 
 Against a psionic attack a party member defends with its best defence mode, at the manual's score;
 the game's modes were too weak to help. **Always on.** Rules: [psionics](PLAYER-GUIDE.md#psionics).
-How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#psionic-defence-modes). **Both games.**
+How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#psionic-defence-modes). **Both games.**
 
 ### Looting a body: T and Shift+T
 

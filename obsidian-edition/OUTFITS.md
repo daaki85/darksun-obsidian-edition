@@ -12,7 +12,7 @@ they carry or wear is drawn over the outfit, as the [features page](FEATURES.md#
 tells. *Without the mod:* every character of a race and sex looks the same, whatever their classes.
 
 How it works:
-[DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears).
+[DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#what-the-party-wears).
 
 ## Contents
 
@@ -44,6 +44,8 @@ How it works:
   thri-kreen keeps its one painting throughout).
 - **The party column** beside the inventory's painting and the USE screen shows each member's own map
   figure, standing, in their outfit and what they wear.
+- **The Loader's [Characters tab](README.md#the-characters-tab)** shows each member's painting on
+  their card; a build with none keeps the game's own creation figure.
 - A game whose figures have been changed to other sizes (another mod's) keeps the game's own
   pictures, where the outfits wouldn't fit.
 
@@ -181,7 +183,7 @@ sequel, the talk portraits at Shattered Lands' size among it:
 
 ## The pictures on this page
 
-They are drawn from the game's files by the Loader's own code, as the game draws them
-(`python -m dsloader.docoutfits`), so they show the outfits and paintings the mod has now. How the outfits
+They are drawn from the game's files by the Loader's own code, as the game draws them, so they show
+the outfits and paintings the mod has now. How the outfits
 were drawn and reviewed, figure by figure, with the game's own beside them, is in the developers'
 [outfit galleries](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/docs/class-outfits/README.md).

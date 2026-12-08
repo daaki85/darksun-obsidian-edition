@@ -43,8 +43,6 @@ Ravager](RAVAGER.md).
     - [AD&D's turning table](#adds-turning-table)
 - [Psionics](#psionics)
   - [Each power against the manual](#each-power-against-the-manual)
-- [Spells and psionics as the manual describes them](#spells-and-psionics-as-the-manual-describes-them)
-  (the mod's rule change, in the player's guide)
 - [How the game works out thief skills](#how-the-game-works-out-thief-skills)
 - [Where the game rolls thief skills](#where-the-game-rolls-thief-skills)
 - [Resting](#resting)
@@ -103,8 +101,7 @@ to 10 (or by one, if it's 10 or less already) so they act later in the round.
 
 ## Moving in a fight
 
-From the game's code, and walked in the game square by square
-([the log](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-11-18-squares-in-reach.md)):
+From the game's code, and walked in the game square by square:
 
 - **Movement points.** As a round starts every combatant gets ten points for
   each point of Move (twice as many Hasted, half Slowed). The name box's "Move"
@@ -820,12 +817,6 @@ in full in the [Player's Guide](PLAYER-GUIDE.md#psionics). Three are worked out
 as they're used: Enhanced Strength (24 less the target's STR) × 2, and
 Domination and Mass Domination 3, 8, 13 or 18 by the target's level (below 6,
 below 11, below 16, and up). Defence modes cost nothing to keep up.
-
-## Spells and psionics as the manual describes them
-
-A rule change of the mod's, so it is in the player's guide: [spells and psionics as the manual describes
-them](PLAYER-GUIDE.md#spells-and-psionics-as-the-manual-describes-them). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them).
 
 ## How the game works out thief skills
 
