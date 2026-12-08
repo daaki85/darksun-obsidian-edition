@@ -65,6 +65,10 @@ panel shows before a class is chosen, in both games: "four claws and a bite; par
 immune to Hold Person and Charm Person" ("(others 12)" after the move dropped). A new test
 (`tests/test_creation_panel_fit.py`, with the game's font) fails if any race's panel would drop a note or shrink its font.
 
+**Changed: the Loader, both games** (branch `claude/elementalist-sphere-name`, Daaki's ask): an Elementalist's
+second sphere is named "Elementalist (water)", not "Elementalist (and water)", on the Characters tab and the
+wide inventory's kit line.
+
 **Changed: the dice log shows a thri-kreen dodging a missile** (branch `claude/thri-kreen-missile-dodge`, Daaki's
 ask). Both games give a thri-kreen of the 7th level or higher a d20 against every arrow, sling stone and thrown weapon
 that hits it: over 8 (60%) the hit does nothing, with no saving throw and, until now, no word. The dice log now prints

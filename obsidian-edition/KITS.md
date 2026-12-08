@@ -627,7 +627,7 @@ The Elementalist chooses its second sphere on the creation panel's
 own sphere marked, the other spheres stay in use, and a click on one marks it
 as the second; a click on it again takes it back, and taking back its own
 sphere takes back both. The Loader's Characters tab names it (**Kit:
-Elementalist (and water)**). Its second sphere's spells are known from the
+Elementalist (water)**). Its second sphere's spells are known from the
 start, as its own sphere's are (a priest knows every spell of its spheres from
 the start: the game marks them when the character is made, and again when a
 human changes class, not at a level up).
