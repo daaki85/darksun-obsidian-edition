@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader, both games** (branch `claude/party-panel-portraits`, Daaki's "these still show the old portrait
+art"): the Characters tab's cards drew the game's stock creation-screen figure for each race and sex. They now show
+the inventory's picture, the mod's class painting for the character's race, sex and classes (a human's active class),
+made from the same layers (`inventoryart.figure_rows`); the stock figure stays where a build has none. Seen in the
+Loader with Shattered Lands' and Wake of the Ravager's parties.
+
 **Changed: the Chitinward spread over Shattered Lands' thri-kreen** (branch `claude/chitinward-spread`, Daaki's ask:
 the champion at AC −6 was hit 10% of the time). The champions' Tohr-kreen wears only the chest now and has DEX 18 (Daaki's), not 22 (AC −3: its own 3,
 DEX 18's 4, the chest's 2; +2 with the chatkcha, not +4); the arms are carried by the Wyrm School's thri-kreen Guardian (with Ironbulwark), the

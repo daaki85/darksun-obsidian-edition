@@ -11,7 +11,8 @@ simply does without them.
   * Figures: RESOURCE.GFF, BMP 20000-20013: the full-length figure the
     character creation screen shows for each race and sex (male then female
     for human, dwarf, elf, half-elf, half-giant and halfling; then mul and
-    thri-kreen, one each).
+    thri-kreen, one each), dressed for a character's classes with the mod's
+    own pictures (inventoryart's layers), as the inventory shows it.
 
 Picture chunks ("BMP" in the game's terms): u32 size, u16 frame count, u32
 offset of each frame. A frame is u16 width, u16 height, then rows until a
@@ -283,7 +284,7 @@ class GameArt:
         self.figures: Dict[int, bytes] = {}
         self.colours: Optional[List[Tuple[int, int, int]]] = None
         self.font: Optional[Font] = None
-        self._cache: Dict[Tuple[str, int], Optional[Pixels]] = {}
+        self._cache: Dict[Tuple[str, object], Optional[Pixels]] = {}
         if not game_dir:
             return
         for name, load in (("GPLDATA.GFF", self._load_gpl), ("RESOURCE.GFF", self._load_resource)):
@@ -340,10 +341,26 @@ class GameArt:
         """Portrait `number` (as the dialogue window names it) in RGB, or None."""
         return self._picture("portrait", number, self.portraits)
 
-    def figure(self, race: int, sex: int) -> Optional[Pixels]:
-        """The creation screen's full-length figure for a race and sex, or None."""
+    def figure(self, race: int, sex: int, classes: Tuple[int, ...] = ()) -> Optional[Pixels]:
+        """The full-length figure for a race and sex, or None: dressed for CLASSES (class groups 1-8, a
+        human's active class alone: inventoryart.sheet_classes) as the mod's inventory and creation screen
+        show it in both games, else the game's own creation-screen figure."""
         number = figure_id(race, sex)
-        return None if number is None else self._picture("figure", number, self.figures)
+        if number is None:
+            return None
+        if number in self.figures and self.colours:
+            key = ("dressed", (number, tuple(classes)))
+            if key not in self._cache:
+                from . import inventoryart  # (the mod's own pictures, layered over the game's figure)
+                try:
+                    rows = inventoryart.figure_rows(self.figures[number], number - FIGURE_FIRST, tuple(classes))
+                except (OSError, ValueError, struct.error, IndexError):
+                    rows = None
+                self._cache[key] = None if rows is None else [
+                    [None if i is None else self.colours[i] for i in row] for row in rows]
+            if self._cache[key]:
+                return self._cache[key]
+        return self._picture("figure", number, self.figures)
 
 
 def photo(master, pixels: Pixels, zoom: int = 1, background: Optional[str] = None):

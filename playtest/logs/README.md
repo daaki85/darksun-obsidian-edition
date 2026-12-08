@@ -512,6 +512,7 @@ schedules and diffs a log made or used.
 | [2026-12-08](2026-12-08-hold-person-thri-kreen.md) | Hold Person on a thri-kreen: the game's own person test (races 1-7), no save; the dice log's new line |
 | [2026-12-08](2026-12-08-spell-immunity-lines.md) | Every spell immunity in the dice log: Free Action, WIS/INT 19+, undead, Minor Globe, fire clerics, Hold Undead on the living; both games, no save |
 | [2026-12-08](2026-12-08-scar-third-henchman.md) | Scar's third henchman left in the pens (a clone of 229), and every clone made its kind's |
+| [2026-12-08](2026-12-08-party-panel-portraits.md) | The Loader's Characters cards show the class paintings, both games (live window over a loaded save) |
 | [2026-12-08](2026-12-08-chitinward-spread.md) | The champions' Tohr-kreen with the Chitinward's chest only and DEX 18: AC −3 at the bout, its body Kreenfang, the chatkcha and the chest; every champion's AC; the arms and legs on the Guardian and Skycutter's kreen in the built data |
 
 ## files/
@@ -629,4 +630,6 @@ schedules and diffs a log made or used.
 | [2026-12-06-ravager-high-spells-run.sh](files/2026-12-06-ravager-high-spells-run.sh) | [The same](2026-12-06-ravager-high-spells.md): TAG (from playtest/): the 11-26 new spells' run for the 8th- and 9th-level ones: ravHS (a fresh copy of rav) through the Loader's start, the dice log (ravdice.py --numbers, RAV_NO_SAVES=1), Ar'anda (member 0) taught all ... |
 | [2026-12-07-dust-before-after.png](files/2026-12-07-dust-before-after.png) | [The same](2026-12-07-dust-fast-walk.md): a picture the log names |
 | [2026-12-08-scar-bout-three-henchmen.png](files/2026-12-08-scar-bout-three-henchmen.png) | [The same](2026-12-08-scar-third-henchman.md): a picture the log names |
+| [2026-12-08-party-panel-ravager.png](files/2026-12-08-party-panel-ravager.png) | [The same](2026-12-08-party-panel-portraits.md): a picture the log names |
+| [2026-12-08-party-panel-sl.png](files/2026-12-08-party-panel-sl.png) | [The same](2026-12-08-party-panel-portraits.md): a picture the log names |
 | [2026-12-08-kreen-champion-body.png](files/2026-12-08-kreen-champion-body.png) | [The same](2026-12-08-chitinward-spread.md): a picture the log names |
