@@ -63,11 +63,11 @@ left it.
   when the map is. A window the game opens over the map hides it until it closes. Expanded, it covers
   the game's damage numbers there.
 
-![The combat log in short as an ambush at the slave pens' fountain is played with Tab and Enter, the party in its class outfits: Ester's dance, Lex's hit on the Templar, the Arena Guards' arrows at Seneca, Jenna hidden and striking from behind, Ester's kill and Seneca hidden, each line as it happens](docs/combat-log-live.gif)
+![The combat log in short as an ambush at the slave pens' fountain is played with Tab and Enter, the party in its class outfits: the Arena Guards' arrows at Ester, Seneca seen and her two hits on the Templar, the poison it saves against, Ester's hit and misses, the Templar's miss on Seneca, the Templar's death and the experience shared out, and Jenna's two hits on an Arena Guard, each line as it happens](docs/combat-log-live.gif)
 
-![The combat log in detail, expanded, in round 3 of the ambush: an Arena Guard's arrow at Jenna with the d20, the roll needed and the AC it hits, the THAC0's make-up under it (THAC0 18, +2 DEX = 16), Jenna's hit points after it, then her turn: her try at hiding in shadows, d100 = 81 against 52 or less (a Stalker's, not halved indoors), seen](docs/combat-log-detail.png)
+![The combat log in detail, expanded, in round 2 of the ambush: an Arena Guard's swing at Seneca with the d20, the roll needed and the AC it hits, the THAC0's make-up under it (THAC0 18, +1 STR, -2 obsidian = 19), then Jenna's turn: she can't hide in shadows with a Guard right beside her](docs/combat-log-detail.png)
 
-![The combat log expanded in round 3 of the ambush, in short: its small font under the All, Party, Damage and Saves filters: Seneca unable to hide with the Templar beside her, an Arena Guard's hit and miss on Jenna, her hit points after them, and her turn, when her try at hiding is seen (81 vs 52 or less)](docs/combat-log-expanded.png)
+![The combat log expanded in round 2 of the ambush, in short: its small font under the All, Party, Damage and Saves filters: Ester's hit points after an arrow, an Arena Guard's miss on her, Lex's miss on an Arena Guard, an Arena Guard's miss on Seneca, and Jenna's turn, when she can't hide with a Guard beside her](docs/combat-log-expanded.png)
 
 ## Looking at a monster
 
