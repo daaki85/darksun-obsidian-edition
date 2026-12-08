@@ -37,6 +37,11 @@ stop_game() {
 }
 
 start_dice() {
-    python3 "$PT/session.py" start "$WORK/dice.pid" python3 -u -m dsloader dicelog \
-        --pid "$(cat "$WORK/dsun.pid")" >"$WORK/dice.txt" 2>&1
+    if [ -n "$PT_WIDE_SHEETS" ] && [ "$PT_TARGET" = recomp ]; then  # (the wide sheet's files too: widedice.py)
+        python3 "$PT/session.py" start "$WORK/dice.pid" python3 -u "$PT/widedice.py" "$WORK/widesheet" \
+            "$(cat "$WORK/dsun.pid")" >"$WORK/dice.txt" 2>&1
+    else
+        python3 "$PT/session.py" start "$WORK/dice.pid" python3 -u -m dsloader dicelog \
+            --pid "$(cat "$WORK/dsun.pid")" >"$WORK/dice.txt" 2>&1
+    fi
 }
