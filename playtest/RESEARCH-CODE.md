@@ -213,6 +213,13 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   At 5x with the camera as `pens-after-arena` loads, Legcrusher stands at about window (560,190); the eye
   at (578,175) opens his Look box beside him. `DS_WIDE_DUMP=FILE` writes each window frame's picture,
   the map picture before it (uint16 a pixel) and the window mask, for a look at what the mask kept.
+- **The wide inventory's Loader lines need `PT_WIDE_SHEETS=1`** (2026-12-08, logs/2026-12-08-natural-attack-thac0.md): the
+  class and kit lines under the portrait and the bite and claw THAC0 come from the Loader's party file
+  (`widesheet.py`), which only the Loader's launch made. With it set, `start_recomp.sh` and `ravload_recomp.sh` give
+  the program `DS_WIDE_SHEETS`/`DS_WIDE_ITEMS` in `$WORK/widesheet/`, and the dice log runs through `widedice.py`,
+  which writes them (start_dice does it; after `ravload_recomp.sh` start `widedice.py $WORK/widesheet PID` by hand).
+  Without it those lines are missing and the natural attacks' THAC0 reads "-", as for a player whose program
+  can't read the file. The wide view needs a bigger window: `xdotool windowsize W 1280 720`, then I.
 - **Under Xvfb, set `SDL_RENDER_DRIVER=software`**: with the default GL renderer (llvmpipe) the program's window thread
   can hang in its present call after about 45 s (gdb: `host_run` in `SDL_RenderPresent`, under libgallium), 2026-12-05.
 - **The dice log must be attached after the game is loaded**: attached at the program's start,
