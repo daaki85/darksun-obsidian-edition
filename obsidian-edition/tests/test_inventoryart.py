@@ -44,6 +44,29 @@ class InventoryArtTests(unittest.TestCase):
         rows = art.decode_frame(pictures["BMP ", inventoryart.picture_id(0, (1,))])[2]
         self.assertIsNone(rows[7][15])  # Old horn cut back to parchment.
 
+    def test_sheet_classes_as_the_helpers_key_them(self):
+        """The game's classes 1-17 to the class groups the pictures are keyed by; a human's first alone."""
+        self.assertEqual(inventoryart.sheet_classes([17, 11, 12], human=False), (5, 6, 8))  # (Ar'Anda)
+        self.assertEqual(inventoryart.sheet_classes([2, 0, 0], human=True), (1,))  # (a cleric of earth)
+        self.assertEqual(inventoryart.sheet_classes([9, 7, 0], human=False), (2, 3))  # (Thy'rokh)
+        self.assertEqual(inventoryart.sheet_classes([9, 17, 0], human=True), (3,))  # (dual class: the active one)
+        self.assertEqual(inventoryart.sheet_classes([0, 0, 0], human=False), ())
+
+    def test_figure_rows_dress_the_stock_figure(self):
+        """The party panel's picture is the inventory's: the build's layer over the stock figure; no
+        layer for the build, None (the stock figure stays); the thri-kreen with no class, its one picture."""
+        stock = icons.encode([[16] * 48 for _ in range(95)])
+        rows = inventoryart.figure_rows(stock, 0, (1,))
+        with ZipFile(inventoryart.ARCHIVE) as archive:
+            paint = art.decode_frame(archive.read(inventoryart.entry(0, (1,))))[2]
+        self.assertIsNone(rows[7][15])
+        self.assertEqual(rows, inventoryart.dress(art.decode_frame(stock)[2], paint))
+        self.assertIsNone(inventoryart.figure_rows(stock, 0, (1, 3)))  # (no human multiclass)
+        kreen = icons.encode([[16] * 79 for _ in range(95)])
+        self.assertEqual(inventoryart.figure_rows(kreen, inventoryart.KREEN, ()),
+                         inventoryart.figure_rows(kreen, inventoryart.KREEN, (1,)))
+        self.assertIsNone(inventoryart.figure_rows(icons.encode([[16]]), 0, (1,)))  # (another figure's size)
+
     def test_entry_names_round_trip(self):
         self.assertEqual(inventoryart.entry(4, (6, 3, 1)), "4/body1-3-6")
         self.assertEqual(inventoryart.builds(["4/body1-3-6", "0/body2"]), {4: [(1, 3, 6)], 0: [(2,)]})

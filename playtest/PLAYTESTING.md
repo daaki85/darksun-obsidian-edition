@@ -1813,6 +1813,11 @@ window in the container, video for a trailer) is in [RESEARCH-PICTURES.md](RESEA
   twice in its file: skip such a save rather than guess). `namedsaves.save_name` takes the file's bytes, not
   its path. The pointer off the list before the first shot: `click.py 300 190 none` (an `xdotool mousemove`
   doesn't reach the game's pointer); PAGE 1 is at (252,86). `shot.sh` gives the 320x200 picture.
+- **The Loader's Characters cards over a real party** (logs/2026-12-08-party-panel-portraits.md): load a
+  save (`loadsave.sh`, or `ravload.sh` for the sequel), then `python3.12 -m dsloader view` on the same display:
+  it attaches to the running DOSBox by itself. Size it (`xdotool windowmove W 0 0 windowsize W 1440 900`) and
+  drag the panels' sash from x 610 to 1250 to show two cards a row; crop `662x760+6+140`. It copies the
+  loaded save into Named saves. Kill the window by pid before the next game.
 - **`docs/viewer.png`**: Xvfb `:56` 1440x900, `dosbox FAKEPTY.COM -exit` in a scratch folder,
   `python3.12 -m dsloader view` (apt's `python3-tk`). Clicks by window position (`xdotool mousemove
   --window W X Y click 1`): Memory tools (950,132), name box (735,199), Search (913,199), the hit
