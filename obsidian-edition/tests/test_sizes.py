@@ -88,6 +88,21 @@ class LoaderTests(unittest.TestCase):
         self.assertFalse(sizes.spared(gd, 63, 1))  # (Hold Monster)
         self.assertFalse(sizes.spared(gd, 30, 9))
 
+    def test_not_person(self):
+        """The game's own rule: Hold and Charm Person take only the peoples human to mul (races 1-7), Charm
+        Person or Mammal a mammal (race 12) too; a thri-kreen never (the Tohr-kreen champion, 2026-12-07)."""
+        gd = Gd(["Cermak", "Champion", "Bulette", "Gerakis", "Tusked"], [1, 8, 0, 5, 12])
+        self.assertIsNone(sizes.not_person(gd, 30, 0))
+        self.assertEqual(sizes.not_person(gd, 30, 1), "a thri-kreen")
+        self.assertEqual(sizes.not_person(gd, 86, 1), "a thri-kreen")
+        self.assertEqual(sizes.not_person(gd, 2, 2), "a creature")
+        self.assertIsNone(sizes.not_person(gd, 86, 3))  # (a half-giant is a person: the size rule spares it)
+        self.assertEqual(sizes.not_person(gd, 82, 1), "a thri-kreen")
+        self.assertIsNone(sizes.not_person(gd, 82, 4))  # (a mammal)
+        self.assertEqual(sizes.not_person(gd, 30, 4), "a creature")
+        self.assertIsNone(sizes.not_person(gd, 63, 1))  # (Hold Monster)
+        self.assertIsNone(sizes.not_person(gd, 30, 9))  # (no creature)
+
 
 @unittest.skipIf(td.Uc is None, "unicorn not installed")
 class SizeTests(tc.CahulaksTests):

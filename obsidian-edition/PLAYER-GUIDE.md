@@ -1980,6 +1980,12 @@ limits:
   large target (a half-giant, a large monster, anyone Enlarged), with no save;
   Charm Person or Mammal still charms a large beast ([size](#size)).
   *Without the mod:* the game keeps no sizes.
+- **Hold Person and Charm Person never work on a thri-kreen** (the game's own
+  rule, both games: a person is one of the peoples, human to mul) nor on a
+  monster; Charm Person or Mammal still charms a mammal. Shattered Lands spends
+  the shot with no save: the dice log says why
+  (`Hold Person: Champion is a thri-kreen, not a person -> unaffected`). Wake of
+  the Ravager refuses the target as you aim (NO TARGET).
 - **Spells roll to hit** (a rule change, always on). The missile spells,
   Acid Arrow, Turn Pebble to Boulder, Magical Stone, Condense and each of Minute
   Meteors' five globes (at +2), roll a d20 against the target's AC as a weapon

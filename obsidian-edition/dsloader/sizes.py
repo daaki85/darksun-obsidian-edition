@@ -166,6 +166,32 @@ def is_large(gd, combatant: int) -> bool:
     return race == 5 or large_by_table(gd.creature_name(creature), race)
 
 
+# The game's own rule for the person spells (both games: SL's DSUN.EXE 7AFE7h, the sequel's 9290Ch): a
+# person is a creature whose sheet's race is one of the peoples human to mul (1-7), so a thri-kreen (8)
+# or a monster is never held or charmed by Hold Person or Charm Person. Shattered Lands takes the shot
+# and gives no saving throw nor any message (the user's Tohr-kreen champion, 2026-12-07); the sequel
+# refuses the target as it is aimed at. Charm Person or Mammal also takes the game's race 12 (a mammal).
+PEOPLE = range(1, 8)
+MAMMAL_RACE = 12
+
+
+def not_person(gd, spell: int, target: int) -> Optional[str]:
+    """What TARGET is ("a thri-kreen", "a creature") when SPELL (Hold or Charm Person) can't
+    take on it by the game's own rule, else None."""
+    if spell not in SPELLS:
+        return None
+    creature = gd.combatant_creature(target)
+    if creature is None:
+        return None
+    sheet = gd.sheet(creature)
+    if len(sheet) <= game.SHEET_RACE:
+        return None
+    race = _race(sheet)
+    if race in PEOPLE or spell in PERSON_ONLY and race == MAMMAL_RACE:
+        return None
+    return "a thri-kreen" if race == 8 else "a creature"
+
+
 def spared(gd, spell: int, target: int) -> bool:
     """DSCLOG's SIZE_SPARED: SPELL (Hold or Charm Person) can't take on TARGET for its size."""
     if spell not in SPELLS:
