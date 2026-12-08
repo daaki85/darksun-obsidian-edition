@@ -1358,6 +1358,13 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   **Hold or Charm Person on a thri-kreen or a monster** is spent with no save (the game takes races 1-7
   only): the dice log says `... is a thri-kreen, not a person -> unaffected`. For a test on a non-person,
   set a foe's sheet race (+18h) to 8 in memory (logs/2026-12-08-hold-person-thri-kreen.md).
+  **Every other immunity** (Free Action, WIS/INT 19+, undead, a Minor Globe, a 5th-level fire cleric) is
+  also spent with no save, and the dice log says why (dsloader/immunity.py, aimed one-target spells only:
+  a cone's or an area's [BP+8] is no creature). To test one: `foeset.py C eff=21` (Free Action),
+  `eff=26` (Englobed), `race=9`, `cls=3,0,0 lv=5,0,0`; WIS is the creature's +22h + 4
+  (logs/2026-12-08-spell-immunity-lines.md). **Never delete an effect with a timer** (a real spell's
+  Paralyzed: `addeffect.py del` leaves its timer in the event queue) and play on: the game hung at the next
+  foe's turn. Delete only effects foeset/addeffect put on (handle 200+, no timer).
 - Seneca is a **Poisoner**: each of her weapons' first melee hit in a fight also poisons (10, no save
   for a held target: the log's `is poisoned by the hit` line), landing about 0.5 s later, after her
   next swing's line; a weapon's later hits that fight don't. Her Hayneedle is in the left hand,
