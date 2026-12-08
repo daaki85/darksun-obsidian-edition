@@ -5,6 +5,7 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 
 ## Reviews and audits, newest first (each round's open items are taken up by the next; the newest is the live one)
 
+- [audit-2026-12-08.md](audit-2026-12-08.md): Code and memory audit, 8 December 2026
 - [docs-review-2026-12-07.md](docs-review-2026-12-07.md): Docs review, 2026-12-07
 - [docs-review-2026-12-06.md](docs-review-2026-12-06.md): Docs review, 2026-12-06 (weekly)
 - [docs-review-2026-12-06-evening.md](docs-review-2026-12-06-evening.md): Docs review, 2026-12-06 (evening)

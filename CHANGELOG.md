@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Code and memory audit of 2026-12-08** (branch `claude/audit-2026-12-08`, [report](reports/audit-2026-12-08.md);
+no change in play): Build both's second build is a parameter from `launch()` down, not a module global, and
+Dark Sun Recompiled starts through one `_start_recompiled` for both games; the Options tab's two lists are
+one `_choice_row`. The report measures the helpers' memory: on Dark Sun Recompiled Shattered Lands' helper
+can grow about 70 bytes, and moving code to the tail frees nothing there.
+
 ## Pull request #658 ([merged 2026-12-08](https://github.com/daaki85/darksun-obsidian-edition/pull/658))
 
 Obsidian Edition 2.21.1 ([release notes](release-notes/v2.21.1.md)).

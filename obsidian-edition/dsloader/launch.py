@@ -183,10 +183,10 @@ def recompiled_has_sequel(program: str) -> bool:
             or os.path.isfile(os.path.join(here, "builder", "tools", "build_game.py")))
 
 
-def recompiled_command(program: str, game_dir: str) -> List[str]:
-    """The command line that starts the recompiled program with the mod (a Build both's second
-    build: only built, with no question, recompiled's --build-only --build-yes)."""
-    return [program, "--game", game_dir, "--cd", DOS_DIR] + (["--build-only", "--build-yes"] if _BUILD_ONLY else [])
+def recompiled_command(program: str, game_dir: str, build_only: bool = False) -> List[str]:
+    """The command line that starts the recompiled program with the mod (BUILD_ONLY, a Build both's
+    second build: only built, with no question, recompiled's --build-only --build-yes)."""
+    return [program, "--game", game_dir, "--cd", DOS_DIR] + (["--build-only", "--build-yes"] if build_only else [])
 
 
 # Build both (Daaki, 2026-12-07): Dark Sun Recompiled's build question has a third button that
@@ -197,7 +197,6 @@ def recompiled_command(program: str, game_dir: str) -> List[str]:
 # game is found and the program has it).
 BUILD_OTHER_EXIT = 75
 BUILD_BOTH_ENV = "DS_LOADER_BUILD_BOTH"
-_BUILD_ONLY = False  # (launch's build_only, for this start's command line)
 
 
 def other_game_dir(game_dir: str) -> Optional[str]:
@@ -209,11 +208,11 @@ def other_game_dir(game_dir: str) -> Optional[str]:
     return ravager.find_dir(find_game_dir())
 
 
-def build_both_env(env: Dict[str, str], program: str, game_dir: str) -> Dict[str, str]:
+def build_both_env(env: Dict[str, str], program: str, game_dir: str, build_only: bool = False) -> Dict[str, str]:
     """ENV with BUILD_BOTH_ENV when Build both can be offered: the other game found, and (for Wake
-    of the Ravager as the other) the program has its mod built in. None for a build-only start."""
+    of the Ravager as the other) the program has its mod built in. Not for a BUILD_ONLY start."""
     from . import ravager
-    other = None if _BUILD_ONLY else other_game_dir(game_dir)
+    other = None if build_only else other_game_dir(game_dir)
     if other and (ravager.is_wotr_dir(game_dir) or recompiled_has_sequel(program)):
         return dict(env, **{BUILD_BOTH_ENV: "1"})
     return env
@@ -1526,11 +1525,11 @@ SWITCH_DEFAULTS = {"monster_info": True, "floating_names": True, "starting_gear"
                    "hit_chance": True, "hit_hover": True, "squares": True, "move_back": True, "show_usable": True, "quick_save": True, "autosave": True,
                    "cycles": DEFAULT_SPEED, "picture": DEFAULT_PICTURE, midiout.SETTING: midiout.DEFAULT,
                    dosboxx.SETTING: None,  # (none chosen: DOSBox-X when one is found, else GOG's: dosboxx.engine)
-                   "combat_log_level": "short", "defiler_scrolls": True, NEW_ITEMS: True,
-                   "sl_interface": True,
+                   "combat_log_level": "short", "defiler_scrolls": True, NEW_ITEMS: True,  # (combat_log_level: combatlog.SHORT, the panel's level unless chosen)
+                   "sl_interface": True,  # (the sequel drawn with Shattered Lands' screens and icons, ravui)
                    # (Dark Sun Recompiled's section: recompiled_switches_env)
                    WIDE_VIEW_SETTING: True, GLIDE_SETTING: True, ZOOM_SETTING: "", RIM_SETTING: "",
-                   FULL_LOG_SETTING: False}  # (sl_interface: the sequel drawn with Shattered Lands' screens and icons, ravui)  # (combatlog.SHORT, the panel's level unless chosen)
+                   FULL_LOG_SETTING: False}
 
 
 def effective_switches(settings: dict) -> Dict[str, object]:
@@ -1625,12 +1624,7 @@ def launch(game_dir: str, what: str = "the Loader", build_only: bool = False) ->
         running = running_game(_HELD.get("path"))  # (one a closed Loader started: its files in use)
         if running:
             raise GameBusy(game_running_line(running))
-        global _BUILD_ONLY
-        _BUILD_ONLY = build_only
-        try:
-            proc, problem = _launch(game_dir, settings)
-        finally:
-            _BUILD_ONLY = False
+        proc, problem = _launch(game_dir, settings, build_only)
     except BaseException:
         if not held:
             release_game()  # (nothing started: nothing held)
@@ -1669,7 +1663,7 @@ def _prepare_wotr(game_dir: str, settings: dict) -> None:
     sfxvolume.set_roster(game_dir, *sfxvolume.ravager_level())
 
 
-def _launch_wotr(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optional[str]]:
+def _launch_wotr(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[subprocess.Popen, Optional[str]]:
     """Wake of the Ravager with the mod: its patched copy and data in the dos folder (dsloader.ravager),
     its helper DSCLOG2 loaded high; in DOSBox-X when it is the engine (dosboxx.engine: chosen, or
     found), else in its own GOG DOSBox with its own GOG config and ours after it.
@@ -1681,7 +1675,7 @@ def _launch_wotr(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optio
     # only one with the sequel's mod built in)
     program = recompiled_now(settings)
     if program is not None and recompiled_has_sequel(program):
-        return _launch_wotr_recompiled(game_dir, settings, program)
+        return _launch_wotr_recompiled(game_dir, settings, program, build_only)
     if dosboxx.engine(settings) == dosboxx.DOSBOX_X:
         return _launch_wotr_dosbox_x(game_dir, settings)
     dosbox_dir = find_file(game_dir, "DOSBOX")
@@ -1696,18 +1690,25 @@ def _launch_wotr(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optio
     return subprocess.Popen([exe, "-conf", settings_conf, "-conf", conf, "-noconsole"], cwd=dosbox_dir), None
 
 
-def _launch_wotr_recompiled(game_dir: str, settings: dict, program: str) -> Tuple[subprocess.Popen, Optional[str]]:
+def _launch_wotr_recompiled(game_dir: str, settings: dict, program: str,
+                            build_only: bool = False) -> Tuple[subprocess.Popen, Optional[str]]:
     """Wake of the Ravager with the mod as Dark Sun Recompiled: its copies made and the roster's and
-    saves' sheets widened as for DOSBox, then the program started with the game's folder and the
-    mod's dos folder as D: (recompiled_command; the program puts the CD on F:, as the DOSBox autoexec
-    does, from game.gog)."""
-    global STARTED
+    saves' sheets widened as for DOSBox, then the program started (_start_recompiled)."""
     if not find_file(game_dir, "DSUN.EXE"):
         raise LaunchError(f"{game_dir} does not look like the GOG install of Wake of the Ravager")
     _prepare_wotr(game_dir, settings)
+    return _start_recompiled(program, game_dir, settings, build_only)
+
+
+def _start_recompiled(program: str, game_dir: str, settings: dict, build_only: bool) -> Tuple[subprocess.Popen, None]:
+    """Dark Sun Recompiled started on either game, its files made: with the game's folder and the mod's
+    dos folder as D: (recompiled_command; the program puts the CD on F:, as the DOSBox autoexec does,
+    from game.gog), the Options tab's switches and Build both's offer in its environment."""
+    global STARTED
     _clear_end_files()
-    proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)),
-                            env=widesheet.environment(build_both_env(recompiled_env(settings), program, game_dir)))
+    proc = subprocess.Popen(recompiled_command(program, game_dir, build_only), cwd=os.path.dirname(os.path.abspath(program)),
+                            env=widesheet.environment(build_both_env(recompiled_env(settings), program, game_dir,
+                                                                     build_only)))
     widesheet.started(proc.pid)
     STARTED = program
     return proc, None
@@ -1784,12 +1785,12 @@ def _start_dosbox_x(settings: dict, write: Callable[[str], str]) -> Tuple[subpro
     return proc, memory
 
 
-def _launch(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optional[str]]:
+def _launch(game_dir: str, settings: dict, build_only: bool = False) -> Tuple[subprocess.Popen, Optional[str]]:
     global STARTED, STARTED_ENGINE, STARTED_DOSBOX_X, MEMORY_FILE
     from . import ravager
     STARTED_ENGINE, STARTED_DOSBOX_X, MEMORY_FILE = dosboxx.GOG, None, None
     if ravager.is_wotr_dir(game_dir):
-        return _launch_wotr(game_dir, settings)
+        return _launch_wotr(game_dir, settings, build_only)
     program = recompiled_now(settings)  # (an engine chosen on the Options tab: before the recompiled program
     if program is None and dosboxx.chosen(settings) == dosboxx.DOSBOX_X:  # found beside the mod, not one named)
         return _launch_dosbox_x(game_dir, settings)
@@ -1801,12 +1802,7 @@ def _launch(game_dir: str, settings: dict) -> Tuple[subprocess.Popen, Optional[s
         problem = prepare_patched_game(game_dir, settings)
         if problem:
             raise LaunchError(f"The recompiled program runs the game with the helper, which needs the patched game ({problem}).")
-        _clear_end_files()
-        proc = subprocess.Popen(recompiled_command(program, game_dir), cwd=os.path.dirname(os.path.abspath(program)),
-                                env=widesheet.environment(build_both_env(recompiled_env(settings), program, game_dir)))
-        widesheet.started(proc.pid)
-        STARTED = program
-        return proc, None
+        return _start_recompiled(program, game_dir, settings, build_only)
     STARTED = None
     dosbox_dir = find_file(game_dir, "DOSBOX")
     settings_conf = find_file(game_dir, "dosbox_darksun.conf") or find_file(
