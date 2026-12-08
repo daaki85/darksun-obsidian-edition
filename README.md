@@ -46,11 +46,13 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
-**Obsidian Edition 2.21.0** is out: day and night on the map, with torches, a hooded lantern and the
+**Obsidian Edition 2.21.1** is out: Scar's three henchmen all come to his bout again (and everyone else the
+Loader gives a weapon of their own stays with their group), and the dice log says why Hold Person or Charm Person
+does nothing to a thri-kreen ([release notes](release-notes/v2.21.1.md)). **2.21.0** brought day and night on the map, with torches, a hooded lantern and the
 Eternal Light Coin to carry and fires and people that light the dark; hiding and fights that change with the
 hour; psionic defence modes as the manuals have them; elves 1 better to hit with bows and long and short swords;
 the main hand swinging first; S in a shop asks first; the combat log shown from the first start; and the Loader's 16:9 window sizes for Dark
-Sun Recompiled's wide view ([release notes](release-notes/v2.21.0.md)). **2.20.4** brought a creature's AC in a
+Sun Recompiled's wide view ([its notes](release-notes/v2.21.0.md)). **2.20.4** brought a creature's AC in a
 fight right again and four dice-log fixes ([its notes](release-notes/v2.20.4.md)).
 **2.20.3** brought a stack sold in a shop offered at its whole price, Reflected Image's chance and the
 sequel's saves shown as the game rolls them, the sequel's powers past 255 named by their damage, and saves
