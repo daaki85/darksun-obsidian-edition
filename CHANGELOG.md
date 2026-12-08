@@ -59,6 +59,16 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: brighter, wider lights at night, both games** (branch `claude/brighter-wider-lights`, Daaki's ask):
+every carried light reaches about half as far again (torch 30 pixels, lantern 44, Eternal Light Coin 60: still
+coin > lantern > torch), candles 18 and banked coals 24 (were 10 and 14) and now as bright at the heart as a torch,
+and every pool's bands brighter (the Loader's `light_tables`). The sizes are one file, `dos/light_sizes.inc`, set
+after `WORLD_PROFILES` in both helpers for Recompiled's wide view to read (recompiled's own pull request draws the
+map's lights over the whole wide map). DSCLOG's size is unchanged; DSCLOG2 +608 bytes (its one-light stamp sized for
+the lantern; a lone coin draws as two lights do). Dev: `playtest/lightprobe.py` (a carrier's light by hand, the
+sizes a helper was built with) and `playtest/ravclock.py` (the sequel's clock); before-and-after pictures in
+[the play's log](playtest/logs/2026-12-08-brighter-wider-lights.md).
+
 **Docs: Shattered Lands Enhanced's two new original-game bugs checked in both games** (branch
 `claude/enhanced-two-new-bugs`, [report](reports/enhanced-kept-bugs-2026-11-29.md#two-later-entries-2026-12-08);
 no change in play): a memory move of 1 byte doing nothing (a picture's frame removal) and a shop opened with a thing

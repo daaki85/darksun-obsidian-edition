@@ -514,8 +514,14 @@ to 06:00 and the plain palette by day. The leader's square decides for the whole
 square or, in an older save, the girdle, the coin at the neck. `nighttint.carriers` gives each of the four party
 figures its strongest (1 torch, 2 lantern, 3 coin); the helpers draw a pool round each (`dos/carrier_light.inc`, SL;
 `dos/rav_light_row.inc`, the sequel, which finds a party figure's draw-list entry by its map thing's +1),
-radii 20, 29 and 40 pixels, through five brighter tables the Loader writes after the hour's (`light_tables`: two
-warm bands for a flame, two cool ones for the coin, the outer edge the hour's own hue).
+radii 30, 44 and 60 pixels, through five brighter tables the Loader writes after the hour's (`light_tables`: two
+warm bands for a flame, two cool ones for the coin, the outer edge the hour's own hue). Every source's three
+radii and tables, the map's wicks (4) and coals (5) too, are `dos/light_sizes.inc`'s, set right after
+`WORLD_PROFILES` in both tails, where Recompiled's wide view (`runtime/wide.c`, `light_world`) reads them to draw
+the same pools over the whole wider map (until 2026-12-08 it drew only the party's, with the torch's and the
+coin's sizes swapped, and the map's own lights only in the middle the helper draws). The sequel's one-light stamp
+covers the torch and the lantern (`STAMP_KINDS`, sized by the lantern's radius); a lone coin goes the way of two
+lights, `light_row`.
 
 **The lantern square** (`lightslot.py`, `dos/inventory_light.inc`). The inventory (`WIND` 13500) gets a 15th
 worn square: form `APFM` 11271 at (57,141) below the waist, a copy of the girdle's form (11221), item slot 55

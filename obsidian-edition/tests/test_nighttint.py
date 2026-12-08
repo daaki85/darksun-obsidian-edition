@@ -168,7 +168,7 @@ class NightPassTests(unittest.TestCase):
         put_tail(s, "world_on", bytes([1]), self.ASM)
         put_tail(s, "light_tables", b"".join(bytes([v])*256 for v in range(1, 6)), self.ASM)
         self.run_site(s, 4)
-        self.assertEqual(s.screen()[30*320+40], 2)
+        self.assertEqual(s.screen()[30*320+40], 3)  # (a wick's core: the brightest firelight since 2026-12-08)
         s.fill()
         before = s.screen()
         s.ds(count, bytes(2))
@@ -187,7 +187,7 @@ class NightPassTests(unittest.TestCase):
         before = s.screen()
         self.run_site(s, 4)
         after = s.screen()
-        for x, y, level in [(40, 30, 3), (50, 30, 2), (58, 30, 1)]:
+        for x, y, level in [(40, 30, 3), (55, 30, 2), (65, 30, 1)]:
             self.assertEqual(after[320*y+x], level)
         self.assertEqual(after[30*320+80], before[30*320+80])
 
@@ -248,7 +248,7 @@ class RavNightPassTests(NightPassTests):
         s.mu.mem_write(0x60000, struct.pack("<5H5H", 1100, 550, 24, 32, 2, 1280, 620, 24, 34, 7))
         s.ds(0x67bb + 2 * 0x25 + 10, struct.pack("<HH", 1144, 584))
         s.mu.mem_write(drawing.TSR * 16 + s.sym["fig_shadows"], bytes(2))
-        for equipped, expected in ((0, (154, 50, 303, 100)), (3, (154, 2, 303, 60))):
+        for equipped, expected in ((0, (154, 50, 303, 100)), (3, (154, 0, 303, 40))):
             with self.subTest(equipped=equipped):
                 s.mu.mem_write(frame - 18, struct.pack("<4H", 154, 50, 303, 100))
                 put_tail(s, "light_equipment", bytes((0, 0, equipped, 0)), self.ASM)
@@ -275,9 +275,9 @@ class RavNightPassTests(NightPassTests):
     def test_single_carrier_matches_falloff_on_every_vga_plane(self):
         s = self.scene()  # Reuse the cached stamp through moves and equipment changes.
         clip = (17, 20, 78, 59)
-        for kind, radii, levels in ((1, (20, 13, 6), (1, 2, 3)),
-                                    (2, (29, 19, 9), (1, 2, 2)),
-                                    (3, (40, 28, 15), (1, 4, 5))):
+        for kind, radii, levels in ((1, (30, 20, 9), (1, 2, 3)),
+                                    (2, (44, 29, 14), (1, 2, 3)),
+                                    (3, (60, 42, 22), (1, 4, 5))):
             for cx, cy in ((45, 39), (-2, 22), (85, 66)):
                 with self.subTest(kind=kind, centre=(cx, cy)):
                     s.fill()

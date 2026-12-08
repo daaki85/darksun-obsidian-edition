@@ -39,17 +39,37 @@ rav_light_collect:
         popa
 .ret:   ret
 
-; One reusable stamp for the common case of one visible light. Each row
-; has 12 ambient pixels before the 81 possible lit pixels. The next row's
+; One reusable stamp for the common case of one visible torch or lantern
+; (STAMP_KINDS; a lone coin, wider, takes LIGHT_ROW's way as two lights do,
+; which keeps the stamp's buffer the lantern's size). Each row has 12 ambient
+; pixels before the 2*STAMP_MAX+1 possible lit pixels. The next row's
 ; padding lets a four-byte plane read straddle the right edge as well.
-STAMP_STRIDE equ 93
+%macro outer_of 3
+        db %1
+%endmacro
+%macro stamp_max_of 3
+STAMP_MAX equ %1
+%endmacro
+%macro stamp_level_row 3
+        db 0,%1,%2,%3,%2,%1,0
+%endmacro
+STAMP_KINDS equ 2
+stamp_max_of LIGHT_LANTERN
+STAMP_STRIDE equ 12+2*STAMP_MAX+1
 PALETTE_HI equ (night_tab-tail_start) >> 8
 stamp_kind db 0
-light_outer_radius db 20,29,40,10,14
-stamp_patterns dw torch_edges,lantern_edges,coin_edges
-stamp_levels db 0,1,2,3,2,1,0, 0,1,2,2,2,1,0, 0,1,4,5,4,1,0
+light_outer_radius:
+        outer_of LIGHT_TORCH
+        outer_of LIGHT_LANTERN
+        outer_of LIGHT_COIN
+        outer_of LIGHT_WICK
+        outer_of LIGHT_COAL
+stamp_patterns dw torch_edges,lantern_edges
+stamp_levels:
+        stamp_level_row LEVEL_TORCH
+        stamp_level_row LEVEL_LANTERN
 section tailz
-light_stamp times 40*STAMP_STRIDE+12 db 0
+light_stamp times STAMP_MAX*STAMP_STRIDE+12 db 0
 section tail
 
 ; Called after collection, with DS still the game's. Build only when the
@@ -58,7 +78,7 @@ prepare_stamp:
         cmp byte [cs:light_count], 1
         jne .ret
         mov bx, [cs:light_centres+4]
-        cmp bx, 3
+        cmp bx, STAMP_KINDS
         ja .ret
         cmp bl, [cs:stamp_kind]
         je .ret
@@ -114,7 +134,7 @@ light_single_row:
         shl dx, 2
         add dx, cx
         sub dx, [light_centres]
-        add dx, 52
+        add dx, 12+STAMP_MAX
         add bp, dx
         test si, 3
         jz .quads
@@ -188,10 +208,9 @@ light_single_row:
 %endif
 %assign band band+1
 %endrep
-        db begin1+52,begin2-begin1,begin3-begin2,end3-begin3,end2-end3,end1-end2,41-end1
+        db begin1+12+STAMP_MAX,begin2-begin1,begin3-begin2,end3-begin3,end2-end3,end1-end2,STAMP_MAX+1-end1
 %assign dy dy+1
 %endrep
 %endmacro
-coin_edges:     light_edges 40,28,15
-lantern_edges:  light_edges 29,19,9
-torch_edges:    light_edges 20,13,6
+lantern_edges:  light_edges LIGHT_LANTERN
+torch_edges:    light_edges LIGHT_TORCH

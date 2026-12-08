@@ -92,6 +92,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `leasts.sh (on the creation screen; ROWS="y ..." to pick rows)` | for each score's square, a right click (lower) then the least the game worked out, then a left click back |
 | `leavearena.sh` | takes the party from the arena to the pens, right after "Go back to the pens" (arenawaves.sh), before the arena's patience runs out (a few actions). |
 | `levelup.sh` | if CHOOSE A SPELL is up (a preserver's level-up, mid-fight; |
+| `lightprobe.py [A B C D]` | the party's lights as the night pass has them (DSCLOG's or DSCLOG2's LIGHT_EQUIPMENT, one byte a map thing 0-3: 0 none, 1 torch, 2 lantern, 3 Eternal Light coin), the map's own (WORLD_ON and how many things have a... |
 | `loadquick.sh [ROW]` | start the game (start.sh) and load a save of the QUICK page (SAVQnn.SAV, the quick saves and autosaves: dsloader/quicksave.py) that is in the game folder already, from the main menu: LOAD SAVED GAME (170, 109), the... |
 | `loadsave.sh NAME` | start the game (start.sh, or start_recomp.sh with PT_TARGET=recomp) with the save in saves/NAME copied into the game folder (as slot 1), and load it. |
 | `mapshot.py OUT.png [W H]` | a picture of the whole region the party is in, W x H map units (default 1920 x 1536). |
@@ -137,6 +138,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravaudit.py` | DSCLOG2's words of the port audit's rest in the running sequel ($WORK/rav.pid): LOCK_BARRED (the tail's, its offset at the header's +2114: the locks each member failed at its thief level now, as the Loader wrote... |
 | `ravburst.sh NAME SECONDS [X Y W H]` | a burst of window grabs of the running Wake of the Ravager ($WORK/rav.pid's DOSBox), as fast as `import` goes (about 15 a second), into $WORK/burst/NAME-NNN.png, then a sheet of up to 24 of them, evenly spaced,... |
 | `ravclick.py X Y [left\|right\|none] [PID]` | Wake of the Ravager's click.py: moves the pointer to game pixel X,Y (320x200) by relative moves until the game's own pointer (DS:A109h x, A10Bh y; |
+| `ravclock.py HOUR` | Wake of the Ravager's clock moved to HOUR (0-23) of its present day, in memory (its GAME_TIME_PTR 9C0Ch and scale 9C0Ah, ravlog's; |
 | `ravcopied.py` | which of the Loader's copies the running sequel ($WORK/rav.pid) has opened: DSCLOG2's COPIED word (its header's +146), each bit named from dos/dsclog2.asm's COPIES table (the game file and the copy it was sent to). |
 | `ravcreation.py [ROLLS] [RULES] [PID]` | Wake of the Ravager's creation screen checked, the die pressed ROLLS times (default 20; |
 | `ravcreation.sh [ROLLS]` | Wake of the Ravager started as the Loader starts it (ravstart.sh, RAV_LOADER=1, to the title menu), CREATE CHARACTERS (160,92), a right-click on the roster's first slot (70,56), NEW (110,57), then ravcreation.py... |
