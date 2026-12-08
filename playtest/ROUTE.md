@@ -227,7 +227,8 @@ The way to the grate, from the scripts and the region file, and the cluebook:
 ### Kalzith
 
 - **Kalzith**: from `pens-after-scar`, walkto (1816,408), (1704,408), (1592,440), then clicks at
-  screen (200,178) (camera 1392,384) take the party through Kurzak's entryway past him (route.py
+  screen (200,178) (camera 1392,384; on 2026-12-08 the camera stayed at 1520,304 after the walks, and a
+  `walkto.py 1592 570`, stopping at 1576,488, brought it to 1392,384) take the party through Kurzak's entryway past him (route.py
   wouldn't: he stands in front of it); then `route.py 1560 880` reaches Kalzith's pen (him at
   1576,888, thing 220). The arrow's click on him does nothing (the party stands on him): the look
   pointer (two right-clicks on bare floor) on him opens the Look box (KALZITH, LEVEL 5), and its

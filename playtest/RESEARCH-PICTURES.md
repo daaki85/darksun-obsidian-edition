@@ -425,6 +425,38 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
   know Fogbolt, on his turn in `fountain-user`'s ambush, at the Templar; the 25th grab). `spellsetup.py` can't teach the mod's new spells (196 and up): a new
   wizard spell is a bit in the sheet (`sheetbyte.py M 0x45 or0x40`, Fogbolt), a new 6th-level
   priest spell comes with the caster's sphere.
+- **The retake for Cilla's outfit, the human paintings, the cards' paintings and the 08:00 clock**
+  (logs/2026-12-08-docs-pictures-retake.md; #503, #495, #664, #663): what changed from the recipes above.
+  - `dicelog.png`, `dialogue.png`: the window started beside start.sh's game (its text dice log stopped by pid) on
+    Xvfb 1440x900, DOSBox moved to (1110,650) for the opening (S, the seal, boxclick.sh) and then off the window's
+    area (x 1325) before `import -window` (an overlapping window shows in the grab). **The autosave line waits for the
+    Announcer's last box** ("Step forward"): click it away, then `Auto - Day 1, 08:09`. The Dialogue tab's text keeps
+    a blinking cursor whatever is clicked: grab six times 0.27 s apart and keep one without it. Quantise
+    (`-dither None -colors 256 PNG8:`).
+  - `shadows.png`: `scroll.py 0 20` then `0 -20` redraws and brings the camera back exactly (`1 0`/`-1 0` didn't);
+    park the pointer after the scrolls. `rings.png`: Tab cycles the targets; keep the clearest ring.
+  - `floating-charges.png`: Armor cast from Cilla's first turn on Gerakis's portrait, a Ctrl+F5 loop through
+    `toturn.sh`: the frame with "Armor: 9 left" (a Screamer Beetle's hit that time).
+  - `new-spells.png`: `sheetbyte.py 3 0x45 or0x70` in `pens-after-arena`; Cat's Grace is 2nd level, so
+    `spellsetup.py 3=5 200` (200 isn't taught: slots and levels only) and LEVEL to page 2; Erdlu Claw and Fogbolt are
+    page 1's second row (176,77 and 194,77). 148x90 crops at (85,52), 200%, 2-pixel bars.
+  - `new-spells-effects.png` and `effects-charges.png` from the same load (Armor, Cat's Grace and Erdlu Claw cast on
+    Cilla's own portrait from U); `effects-weapons.png` after `sheetbyte.py 0 0x21 9` and `0 0x24 9`.
+  - `wand-charges.png`: the Wand of Missiles is SEGOBJEX's RDFF 31007: `setitem.py 16 obj=31007` (Cilla's sling,
+    her missile slot), I, her portrait (22,160), a right-click on (66,48); 140x70 at (55,19), 200%.
+  - `default-party-gerakis.png`: the pointer on the painting; his DAM lines are the Long Sword's first now (main hand first).
+  - `creation-weapons.png`: with a psionic discipline chosen, PICK A PSIONIC POWER comes before the weapon window;
+    take a shot after each power's click: the click after the last one lands on the weapon window (a pick taken).
+  - `picture-modes.png`: `picstart.sh MODE 3`, crops 294x270 at (380,222) of the 960x720 grabs (its `pkill -x
+    dosbox`: only with no other DOSBox running). `steady-pace.gif`: the guide's line now gives 1.7 MB (fewer colours,
+    `-layers Optimize` or dropped repeats don't shrink it: each changing frame is about 3% of the picture); the walk
+    back raises dust and is the heavier half, so the docs keep the walk east alone: the first 6.5 s of the line's output,
+    `trim=0:6.5` with `palettegen=max_colors=48` (608 KB).
+  - `ravager-save-pages.png`: `ravload.sh ravager-after-ambush`, `ravdice.py 1200 OUT` attached (the quick save is the
+    dice log's), the folder's `SAVQ*` deleted, `quick_save` on, F5, a minute, F5, F9; the 640x480 grab sampled to 320x200
+    ([its own pixels](RESEARCH-RAVAGER-SCREENS.md#its-grabs-outfits-and-creation-pictures)) and scaled 200%.
+  - `scene-pointer.png`: start.sh's first `shot.sh` (the SSI logo with the pointer) and the decree's after S, 2-pixel
+    bar, 200% (1284x400).
 
 ## Research with pictures, not for the docs
 
