@@ -50,10 +50,11 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
-**Obsidian Edition 2.21.2** is out: the dice log says why a spell does nothing to a target the game makes
-immune, and when a thri-kreen dodges a missile; the Loader's character cards show the class paintings; the
-combat log's clock and the save names give the hour the light shows; and the Chitinward is spread over three of
-Shattered Lands' thri-kreen ([release notes](release-notes/v2.21.2.md)). **2.21.1** brought Scar's three henchmen
+**Obsidian Edition 2.21.2** is out: brighter, wider lights at night, and no -2 to shoot at a target standing in
+a light; the dice log says why a spell does nothing to a target the game makes immune, and when a thri-kreen
+dodges a missile; combat log colours that read well in both games; the Loader's character cards show the class
+paintings; the combat log's clock and the save names give the hour the light shows; and the Chitinward is spread
+over three of Shattered Lands' thri-kreen ([release notes](release-notes/v2.21.2.md)). **2.21.1** brought Scar's three henchmen
 back to his bout, and the dice log saying why Hold Person or Charm Person does nothing to a thri-kreen
 ([its notes](release-notes/v2.21.1.md)). **2.21.0** brought day and night on the map, with torches, a hooded lantern and the
 Eternal Light Coin to carry and fires and people that light the dark; hiding and fights that change with the

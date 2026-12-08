@@ -77,6 +77,19 @@ playtest guide's recipe for the doubled arrow of 2026-12-08, how to catch a poin
 **Docs: the release made level** (branch `claude/release-2-21-2`): the version is 2.21.2 in `dsloader`, the
 patch notes and the front page; the release notes; the manual pages rebuilt.
 
+**Changed: combat log colours readable for AODA** (#676, branch `claude/ravager-log-contrast`, Daaki's AODA check,
+WCAG 2.0 AA 4.5:1): Wake of the Ravager's log well takes the Tyr palette's darkest blue-grey, and each line's ink is
+the nearest of the palette's colours that reads at 5:1 or better on every shade of the well and stays apart from the
+other kinds (`combatlog.readable`, `combatlog.SEQUEL_WELL`); hits are green again and monster names red. Both games:
+the monster names' red is #FF8484 (was #FF7070, 4.0:1 on the well's lightest speckle); a test holds every log colour
+at 4.5:1 or better.
+
+**Docs: the guide and the README split into pages, 22 pictures retaken** (#672, #673, #675; Daaki's "All four
+splits"): PLAYER-GUIDE.md holds the rules of play only, with CHARACTERS.md (creation, classes, kits, XP), MAGIC.md and
+PLAYING-WITH-THE-MOD.md beside it; the README is install and run, and LOADER.md the Loader's window and Options table;
+Wake of the Ravager's items on ITEMS-RAVAGER.md; the dice log's detail bullets folded into its tables. The pictures
+the docs review named as outdated were retaken in both games, and the docs-review skill names the new pages.
+
 **Changed: no -2 to shoot in the dark at a target standing in a light, both games** (branch
 `claude/lit-target-shots`, Daaki's pick): at night a shot by a race without infravision is 2 worse only at a target
 in no light. The Loader marks every combatant inside a party light's, a map light's or its own outer pool (the top
