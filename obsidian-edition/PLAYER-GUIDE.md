@@ -15,12 +15,12 @@ thieves' skills, psionics and equipment), with the tables you need.
 - This page: the rules of play, [worth knowing](#worth-knowing) and the [glossary](#glossary).
 
 It is **spoiler-free**: no places, people or quests past the opening arena but those the labels of
-[the Options tab](README.md#the-options-tab-at-a-glance) name (the slave pens, Kalzith, Semyon, Dinos's
+[the Options tab](LOADER.md#the-options-tab-at-a-glance) name (the slave pens, Kalzith, Semyon, Dinos's
 cooked vulture, Scar and the champions' bout), and no word of where any item is found.
 
 Everything here is the mod with its **default options**, as the Loader starts. Most rule changes are
-always on; each switch, its default and when it takes effect are in the README's [Options tab at a
-glance](README.md#the-options-tab-at-a-glance). A *Without the mod* note says what the game does
+always on; each switch, its default and when it takes effect are in the Loader's page's [Options tab at a
+glance](LOADER.md#the-options-tab-at-a-glance). A *Without the mod* note says what the game does
 without it, where that helps.
 
 **Wake of the Ravager**, started from the Loader, plays by the same rules: every table here holds

@@ -138,7 +138,7 @@ them (`launch --ravager`).
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
 | `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)); `docs/class-outfits/`, the outfits' review galleries (not in the release zip) |
 | `*.bat` | what players double-click: `Start Obsidian Edition.bat` runs `view`, `Start Game with Dice Log.bat` `launch`, `Play Dark Sun (in-game rolls).bat` `play` (no console), `Play Wake of the Ravager (in-game rolls).bat` `play --ravager`, `Play Wake of the Ravager.bat` `launch --ravager`, `Show Save.bat` `save` on the file dropped on it |
-| `README.md`, `PLAYER-GUIDE.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
+| `README.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
 | `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
 | `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#94 and older in the archive), and each release's notes |
@@ -174,15 +174,15 @@ nasm -f bin -o dos/UMBPLUS.COM dos/umbplus.asm
 
 The web pages are made from Markdown. Edit the Markdown, then run the module:
 
-- **The manual**, `manual/` (`python -m dsloader.manual`): seventeen pages, each from its Markdown, which
+- **The manual**, `manual/` (`python -m dsloader.manual`): eighteen pages, each from its Markdown, which
   stays the source and reads the same on GitHub. `index.html`, the start page the Loader's
-  **Help** button opens, is made from `README.md`; then `player-guide.html`, `characters.html`, `magic.html`,
+  **Help** button opens, is made from `README.md`; then `loader.html`, `player-guide.html`, `characters.html`, `magic.html`,
   `playing-with-the-mod.html`, `features.html`,
   `outfits.html`, `kits.html`, `ravager.html`, `weapon-specs.html`, `items.html`, `creatures.html`, `people.html`,
   `game-bugs.html`, `dice-log.html`, `how-the-game-works.html` and `changes.html`
   (`../PATCH-NOTES.md`, read by `patchnotes.py`). `manual.PAGES` lists them (every player's page
   of `obsidian-edition/`, the DEVELOPMENT pages aside: `test_manual` checks). Each page has a bar
-  of all seventeen (the spoiler pages marked) and an index
+  of all eighteen (the spoiler pages marked) and an index
   of its own sections; the pages share `manual/manual.css` (`pagestyle.css` and the fonts). The
   generator rewrites the links, not the Markdown: a link to another of the pages (`KITS.md#x`,
   `README.md`, `../PATCH-NOTES.md` or its GitHub address) goes to its HTML file with the same
@@ -593,7 +593,7 @@ the `DEVELOPMENT-*.md` pages.
 | `savepages.py` | PAGE 1 to PAGE 4 and QUICK in the save window | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
 | `quicksave.py` | quick save, quick load and autosave: the QUICK page that fills itself | [SCREENS: quick save](DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave) |
 | `viewer.py` | the Loader's window | [INTERNALS: practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) |
-| `partyview.py` | the Characters tab's cards | [README](README.md#the-characters-tab) |
+| `partyview.py` | the Characters tab's cards | [README](LOADER.md#the-characters-tab) |
 | `spellbook.py` | the Spells tab: what each spell really does | [RULES: spells as the manual describes them](DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them) |
 | `ledger.py` | the dice log's lines laid out for reading | [DICE-LOG](DICE-LOG.md) |
 | `fighttally.py` | a fight's tally as it ends | [DICE-LOG](DICE-LOG.md) |

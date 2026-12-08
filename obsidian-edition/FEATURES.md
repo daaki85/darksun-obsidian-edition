@@ -13,8 +13,8 @@ by the first words of its label on the tab (or says **Always on**), links to whe
 by entry, is in [one table](RAVAGER.md#every-feature-in-the-sequel).
 
 **Every switch is on by default** but Dark Sun Recompiled's Full log; untick one and the game's own way is back. Each one's label,
-default, choices and when it takes effect are in the README's [Options tab at a
-glance](README.md#the-options-tab-at-a-glance). The switches count in games started from the Loader
+default, choices and when it takes effect are in the Loader's page's [Options tab at a
+glance](LOADER.md#the-options-tab-at-a-glance). The switches count in games started from the Loader
 or its `.bat` files (**Play Dark Sun (in-game rolls)** uses the Options as last set). What is always on
 can't be turned off, even by an older settings file that has it unticked.
 
@@ -606,7 +606,7 @@ More: [saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading). How it w
 
 While its window is open, the Loader copies each manual save into its **Named saves** folder under
 the name you typed. **Buttons:** *Open the folder*, *Put a save in a slot...* More: [named
-saves](README.md#named-saves). How it works:
+saves](LOADER.md#named-saves). How it works:
 [DEVELOPMENT-SCREENS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#more-saves)
 (saves under their names). **Both games.**
 

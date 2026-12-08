@@ -24,8 +24,8 @@ what differs.
 What the mod adds to the game's screens, keys and look, as you meet them in play. Each change, its
 switch and whether the sequel has it are listed in [Features and rules](FEATURES.md). Running the
 game and the Loader's window (the dice log, the characters' sheets, the dialogue, the
-[journal](README.md#the-journal-tab) and its quests) are in the README: [running
-it](README.md#running-it-windows), [the Loader's window](README.md#the-loaders-window) and
+[journal](LOADER.md#the-journal-tab) and its quests) are in the README and the Loader's page: [running
+it](README.md#running-it-windows), [the Loader's window](LOADER.md#the-loaders-window) and
 [reports](README.md#crash-freeze-and-item-reports). The engine, the picture and the music device
 are in the README too: [DOSBox-X or GOG's DOSBox](README.md#dosbox-x-or-gogs-dosbox).
 
@@ -346,7 +346,7 @@ are the same.
   says so. The game's own F1 (its SAVE window) and F2 (LOAD) work as always.
 - **A save you want to keep** belongs on pages 1 to 4, where nothing is written over: load the
   quick save and save it there. For the same reason the QUICK page's saves are not copied to the
-  Loader's [named saves](README.md#named-saves).
+  Loader's [named saves](LOADER.md#named-saves).
 - **The switches.** Quick save and autosave each have a box in the Options tab's **Saves** section,
   and take effect at once. With no Loader window (the dice log run on its own, or the game started
   without the window), a change to `autosave` or `quick_save` in `settings.json` is taken within a

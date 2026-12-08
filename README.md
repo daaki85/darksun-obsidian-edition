@@ -10,7 +10,7 @@ drawn on the map, and every roll shown as it happens. You start
 the game with the **Dark Sun Obsidian Edition Loader**, which loads the mod
 with your options and keeps the full dice log while you play. Most of it is
 always on; the new content and a few rules have a switch on the Loader's Options
-tab ([each one, its default and when it takes effect](obsidian-edition/README.md#the-options-tab-at-a-glance)).
+tab ([each one, its default and when it takes effect](obsidian-edition/LOADER.md#the-options-tab-at-a-glance)).
 If you have **Wake of the Ravager** too, the Loader starts the sequel with most of the mod, and
 your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
 
@@ -28,9 +28,11 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## Documentation
 
-- [The full documentation](obsidian-edition/README.md): installing, running, the Loader's window,
-  troubleshooting, and [the full list of pages](obsidian-edition/README.md#contents) (features, kits,
-  items, creatures, the dice log and more)
+- [The full documentation](obsidian-edition/README.md): installing, running, troubleshooting, and
+  [the full list of pages](obsidian-edition/README.md#contents) (features, kits, items, creatures, the
+  dice log and more)
+- [The Loader](obsidian-edition/LOADER.md): its window and tabs, the dice log, named saves and every
+  switch of the Options tab
 - [The player's guide](obsidian-edition/PLAYER-GUIDE.md), without spoilers, with a
   [glossary](obsidian-edition/PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and the rest, and its other pages:
   [characters](obsidian-edition/CHARACTERS.md), [magic](obsidian-edition/MAGIC.md) and

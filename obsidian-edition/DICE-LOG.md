@@ -1,8 +1,8 @@
 # The dice log, line by line
 
-*Part of Obsidian Edition's documentation, from the [README](README.md#the-dice-log): how to read
+*Part of Obsidian Edition's documentation, from [the Loader's page](LOADER.md#the-dice-log): how to read
 the Loader's dice log, and every kind of line it writes, with what it means. Finding a line and the
-log's boxes are in the README.*
+log's boxes are on the Loader's page.*
 
 **The readable layout** (**Readable layout**, above the log, ticked: the default) puts each event on
 a line of its own with what came of it first, `● Seneca hits Arena Guard for 11 — backstab, Bone
@@ -23,7 +23,7 @@ saves, spells, kills. Lines indented two spaces are their results (damage, HP le
 four spaces are the details: the sums behind a THAC0, a save's modifiers, the initiative scores
 (hidden with **Show details** unticked). In the window, each kind has its colour (hits green, misses grey, damage amber,
 saves blue, turns sand, rounds underlined with a gap above), and the words say the same thing
-([accessibility](README.md#accessibility)). Names stand out in bold: each party member in a colour
+([accessibility](LOADER.md#accessibility)). Names stand out in bold: each party member in a colour
 of their own (cyan, magenta, peach and white, by place in the party) and every monster and other
 creature in red, so who acts and who is hit can be followed down the log.
 

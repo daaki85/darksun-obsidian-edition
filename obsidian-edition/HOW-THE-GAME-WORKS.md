@@ -913,7 +913,7 @@ make 3 ability checks (a d20 under the ability): CHA twice and STR once.
 The Loader's developer tools list them all with the script's text around each (spoilers:
 [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#ability-checks-in-the-scripts-conditions)).
 
-(The Loader's [Characters tab](README.md#the-characters-tab) shows each
+(The Loader's [Characters tab](LOADER.md#the-characters-tab) shows each
 thief's chances as they stand.)
 
 ## Resting
