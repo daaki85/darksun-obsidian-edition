@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from . import art, icons
+from . import art, game, icons
 from .files import find_file
 
 FIRST = 0x6000
@@ -64,15 +64,10 @@ def builds(names):
     return out
 
 
-# The class group (1-8, CLASSES') of each of the game's classes 1-17 (game.CLASS_NAMES), as the helpers'
-# kit_class_of table has it.
-CLASS_GROUP = (1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8)
-
-
 def sheet_classes(codes, human):
     """The class groups the inventory's picture is keyed by (picture_id's), from a sheet's classes CODES
-    (1-17, 0 none) as the helpers' INV_FIGURE reads them: a human's first (active) class alone."""
-    return tuple(sorted({CLASS_GROUP[c - 1] for c in (codes[:1] if human else codes) if 1 <= c <= 17}))
+    (1-17, 0 none; their groups game.CLASS_GROUP, CLASSES' 1-8) as the helpers' INV_FIGURE reads them: a human's first (active) class alone."""
+    return tuple(sorted({game.class_group(c) for c in (codes[:1] if human else codes)} - {0}))
 
 
 def dress(base: Rows, paint: Rows) -> Optional[Rows]:

@@ -511,7 +511,7 @@ class StatesTests(unittest.TestCase):
         self.assertEqual((c.ARENA_REGIONS, c.ARENA_REGION), ((0x29, 0x2A), 0x2A))
 
     def test_clock_line(self):
-        """Out of a fight, but in the arena: the game's time from day 1 at 00:00."""
+        """Out of a fight, but in the arena: the game's day and time of day, its 0 at 08:00 of day 1 (game.CLOCK_START)."""
         # (the clock's 0 is 08:00 of day 1, as the light has it: game.CLOCK_START)
         self.assertEqual(c.clock_line(0), "Day 1, 08:00")
         self.assertEqual(c.clock_line(33), "Day 1, 08:00")

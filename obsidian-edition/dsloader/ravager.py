@@ -136,8 +136,7 @@ DS_FILE = 0x47E0 * 16 + 0x5200  # the data segment's start in DSUN.EXE (its DGRO
 # reach 15th, of one or two higher), past the game's cap of 15, up to the XP table's 30th level (the owner's,
 # 2026-11-25: no stop at 20th)
 RAV_XP_CAP, RAV_LEVEL_MOST = 5_625_000, 30
-# the sheet's classes (1-17) to the XP table's rows (1-8: tables.ROWS), as the game's map at 360h:9Dh
-CLASS_ROWS = (0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8)
+# (the sheet's classes 1-17 to the XP table's rows 1-8, tables.ROWS: game.class_group)
 
 
 def xp_share(classes: Sequence[int], levels: Sequence[int], human: bool, rows: bool = False) -> int:
@@ -151,7 +150,7 @@ def xp_share(classes: Sequence[int], levels: Sequence[int], human: bool, rows: b
         return RAV_XP_CAP // n if n else RAV_XP_CAP
     share = RAV_XP_CAP
     for cls, level in zip(classes[1:3], levels[1:3]):
-        row = cls if rows else (CLASS_ROWS[cls] if 0 <= cls < len(CLASS_ROWS) else 0)
+        row = cls if rows else game.class_group(cls)
         if row and 1 <= level <= RAV_LEVEL_MOST:
             share = max(share - tables.RAV_XP[tables.ROWS[row - 1]][level - 1], 0)
     return share
@@ -162,7 +161,7 @@ def level_room(classes: Sequence[int], levels: Sequence[int], human: bool, slot:
     XP (tables.RAV_XP at its level) no more than its share, and below 30th."""
     from . import tables
     cls, level = classes[slot], levels[slot]
-    row = cls if rows else (CLASS_ROWS[cls] if 0 <= cls < len(CLASS_ROWS) else 0)
+    row = cls if rows else game.class_group(cls)
     if not row or not 0 <= level < RAV_LEVEL_MOST:
         return False
     return tables.RAV_XP[tables.ROWS[row - 1]][level] <= xp_share(classes, levels, human, rows)

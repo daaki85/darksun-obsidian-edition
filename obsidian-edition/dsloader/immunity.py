@@ -41,25 +41,25 @@ class Rules(NamedTuple):
     free_action: Tuple[int, ...]  # effects that keep holds and slows off
     held: Tuple[int, ...]  # the effects (a spell record's +19h) they keep off: Paralyzed, Slowed
     hold_undead: int  # Hold Undead's spell number (on the living: no effect)
-    globe: int  # Shattered Lands' Englobed (spells of the 1st to 3rd level), 0 none
+    globe: Optional[int]  # Shattered Lands' Englobed (spells of the 1st to 3rd level), None none
     globe_most: int  # ... the most level it stops
     globe_below: int  # spells numbered below this are the wizards' and priests' (the globe's)
-    disintegrate: int  # stopped by the globe whatever its level
-    invulnerable: int  # the sequel's Spell Invulnerability (spells below its amount), 0 none
-    absorbing: int  # the sequel's Absorbing Spells (every spell below absorb_below), 0 none
+    disintegrate: Optional[int]  # stopped by the globe whatever its level
+    invulnerable: Optional[int]  # the sequel's Spell Invulnerability (spells below its amount), None none
+    absorbing: Optional[int]  # the sequel's Absorbing Spells (every spell below absorb_below), None none
     absorb_below: int
     blink_undead: bool  # the sequel: the spells marked 4 don't take on the undead
-    fire_cleric: int  # the class whose 5th level makes a creature immune to fire, 0 none
-    graft: Tuple[int, int]  # (Graft Weapon, Graft Weapon's effect): no second graft, (0, 0) none
-    level_table_from: int  # spells from this one count as 3rd level for WIS and INT (7C82Eh), 0 none
+    fire_cleric: Optional[int]  # the class whose 5th level makes a creature immune to fire, None none
+    graft: Optional[Tuple[int, int]]  # (Graft Weapon, Graft Weapon's effect): no second graft, None none
+    level_table_from: Optional[int]  # spells from this one count as 3rd level for WIS and INT (7C82Eh), None none
 
 
 SL = Rules(free_action=(21, 29), held=(34, 47), hold_undead=31, globe=26, globe_most=3, globe_below=0x8A,
-           disintegrate=139, invulnerable=0, absorbing=0, absorb_below=0, blink_undead=False,
+           disintegrate=139, invulnerable=None, absorbing=None, absorb_below=0, blink_undead=False,
            fire_cleric=3, graft=(155, 49), level_table_from=0xAC)
-RAV = Rules(free_action=(41, 48), held=(69, 91), hold_undead=31, globe=0, globe_most=0, globe_below=0,
-            disintegrate=-1, invulnerable=55, absorbing=92, absorb_below=0xEB, blink_undead=True,
-            fire_cleric=0, graft=(0, 0), level_table_from=0)
+RAV = Rules(free_action=(41, 48), held=(69, 91), hold_undead=31, globe=None, globe_most=0, globe_below=0,
+            disintegrate=None, invulnerable=55, absorbing=92, absorb_below=0xEB, blink_undead=True,
+            fire_cleric=None, graft=None, level_table_from=None)
 RULES = SL  # (the sequel's while it is attached: ravlog.apply_layout)
 
 MIND, ILLUSION, MARKED = 0x26, 0x08, 0x04  # the spell record's +11h word
@@ -91,12 +91,12 @@ def reason(gd, spell: int, target: int) -> Optional[str]:
         return "is not undead"
     mine = {x.id for x in gd.effects() if x.owner == target}
     level = gd.spell_level(spell)
-    if r.globe in mine and (spell == r.disintegrate or 0 <= spell < r.globe_below and 1 <= level <= r.globe_most):
+    if r.globe is not None and r.globe in mine and (spell == r.disintegrate or 0 <= spell < r.globe_below and 1 <= level <= r.globe_most):
         return (f"is inside a Minor Globe of Invulnerability (it stops spells of the {_ordinal(r.globe_most)} "
                 f"level or lower{', and Disintegrate' if spell != r.disintegrate else ''})")
-    if r.absorbing in mine and spell < r.absorb_below:
+    if r.absorbing is not None and r.absorbing in mine and spell < r.absorb_below:
         return f"is {game.EFFECT_NAMES.get(r.absorbing, 'absorbing spells')}"
-    if r.invulnerable in mine:
+    if r.invulnerable is not None and r.invulnerable in mine:
         most = gd.effect_amount(target, r.invulnerable)
         if most is not None and level < most:
             return (f"has {game.EFFECT_NAMES.get(r.invulnerable, 'Spell Invulnerability')} (spells under the "
@@ -105,7 +105,7 @@ def reason(gd, spell: int, target: int) -> Optional[str]:
         guard = next((e for e in r.free_action if e in mine), None)
         if guard is not None:
             return f"has {game.EFFECT_NAMES.get(guard, 'Free Action')}: can't be {game.EFFECT_NAMES.get(effect, 'held')}"
-    counted = 3 if r.level_table_from and spell >= r.level_table_from else level
+    counted = 3 if r.level_table_from is not None and spell >= r.level_table_from else level
     for bit, index, what in ((MIND, 4, "mind-affecting spells"), (ILLUSION, 3, "illusions")):
         score = _score(gd, creature, index)
         if flags & bit and counted <= score - HIGH_SCORE:
@@ -120,9 +120,9 @@ def reason(gd, spell: int, target: int) -> Optional[str]:
             return "is undead: immune to poison"
         if r.blink_undead and flags & MARKED:
             return f"is undead: immune to {name}"
-    if r.fire_cleric and kinds & FIRE and gd.class_level(creature, r.fire_cleric) >= FIRE_LEVEL:
+    if r.fire_cleric is not None and kinds & FIRE and gd.class_level(creature, r.fire_cleric) >= FIRE_LEVEL:
         return f"is a fire cleric of the {_ordinal(FIRE_LEVEL)} level or higher: immune to fire"
-    if r.graft[0] and spell == r.graft[0] and r.graft[1] in mine:
+    if r.graft is not None and spell == r.graft[0] and r.graft[1] in mine:
         return "has a grafted weapon already"
     return None
 

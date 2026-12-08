@@ -353,7 +353,7 @@ class Game:
         return tuple(v >> 4 for v in self.pos)
 
 
-MIDNIGHT = 16 * 3600  # (the clock's 0 is 08:00 to the light: nighttint.START)
+MIDNIGHT = 16 * 3600  # (the clock's 0 is 08:00 to the light: game.CLOCK_START)
 HDR, TAIL, NIGHT, FAR, DAC = 0x10000, 0x2000, 0x40, 0x3000, 0x100
 
 

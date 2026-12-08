@@ -1103,6 +1103,15 @@ CLASS_NAMES = {1: "Cleric (air)", 2: "Cleric (earth)", 3: "Cleric (fire)", 4: "C
                5: "Druid (air)", 6: "Druid (earth)", 7: "Druid (fire)", 8: "Druid (water)", 9: "Fighter",
                10: "Gladiator", 11: "Preserver", 12: "Psionicist", 13: "Ranger (air)", 14: "Ranger (earth)",
                15: "Ranger (fire)", 16: "Ranger (water)", 17: "Thief"}
+# The class group (1-8: cleric, druid, fighter, gladiator, preserver, psionicist, ranger, thief) of each class
+# above (0: none): the rows of the sequel's XP table (its map at 360h:9Dh), the helpers' kit_class_of groups,
+# and the key of the mod's inventory pictures (inventoryart.sheet_classes)
+CLASS_GROUP = (0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8)
+
+
+def class_group(cls: int) -> int:
+    """CLS's class group (CLASS_GROUP), 0 for none or a number out of range."""
+    return CLASS_GROUP[cls] if 0 <= cls < len(CLASS_GROUP) else 0
 
 
 def class_share(sheet: bytes) -> int:
