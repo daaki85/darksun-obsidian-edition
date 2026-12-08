@@ -61,6 +61,13 @@ Releases, newest first (2.17.1 and older in the archive):
 
 Obsidian Edition 2.21.2 ([release notes](release-notes/v2.21.2.md)).
 
+**Dev: the playtest kit on Dark Sun Recompiled's wide sheet** (#670, branch `claude/natural-attack-thac0`): the kit
+starts Recompiled with the Loader's wide sheet files (`start_recomp.sh`, `ravload_recomp.sh`, `env.sh`), and
+`widedice.py` checks a thri-kreen's claw and bite THAC0 on the sheet; played in both games.
+
+**Dev: measuring and recording a pointer fault on Recompiled** (#662, branch `claude/playtest-pointer-recording`): the
+playtest guide's recipe for the doubled arrow of 2026-12-08, how to catch a pointer fault in a recording and measure it.
+
 **Docs: the release made level** (branch `claude/release-2-21-2`): the version is 2.21.2 in `dsloader`, the
 patch notes and the front page; the release notes; the manual pages rebuilt.
 
