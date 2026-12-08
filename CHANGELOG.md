@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the dice log shows a thri-kreen dodging a missile** (branch `claude/thri-kreen-missile-dodge`, Daaki's
+ask). Both games give a thri-kreen of the 7th level or higher a d20 against every arrow, sling stone and thrown weapon
+that hits it: over 8 (60%) the hit does nothing, with no saving throw and, until now, no word. The dice log now prints
+the roll (`Draxan (a thri-kreen of the 7th level or higher) dodges a missile: d20 = 11, needs 9+ -> dodged: no
+damage`). Melee blows and spells don't roll it. The Loader alone, no helper memory. Played in DOSBox, both games.
+
 **Fixed: the Loader, both games** (branch `claude/party-panel-portraits`, Daaki's "these still show the old portrait
 art"): the Characters tab's cards drew the game's stock creation-screen figure for each race and sex. They now show
 the inventory's picture, the mod's class painting for the character's race, sex and classes (a human's active class),

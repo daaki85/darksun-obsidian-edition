@@ -590,6 +590,10 @@ class DiceLog:
     # The code after the roll of a game's own per-round burn whose 1d4 is Sunstroke's heat: none in Shattered
     # Lands (DSCLOG's KIND_HEAT tells of it there), the sequel's (ravlog.RavDiceLog)
     HEAT_RETURN: Optional[bytes] = None
+    # A thri-kreen's dodge (SL 7A9FDh, the sequel's 8654Eh: the target's race 8 and level 7 or more): a d20,
+    # over 8 and the missile does nothing, before any save. The code after the roll; the sequel's in ravlog.
+    # (The same bytes follow a roll at 8408Ch too, and in the sequel's 92AC2h: the "33c05e" tells them apart.)
+    DODGE_RETURN = bytes.fromhex("83c4043d08007e05b80100eb0233c05e")
     # DSCLOG's FIRE_SUNS, the header's byte for a fire priest in the sun (daynight.fire_bits); DSCLOG2 works it
     # out itself (ravlog.RavDiceLog: None)
     fire_suns_at: Optional[int] = TSR_FIRE_SUNS
@@ -4012,6 +4016,14 @@ class DiceLog:
             if count == 1 and sides == 4 and self.HEAT_RETURN and e.parent_code.startswith(self.HEAT_RETURN):
                 return self.flush(now, force=True) + [  # (the sequel's own Sunstroke: its heat at the creature's turn)
                     f"    Sunstroke's heat on {self._name(e.parent_arg(6))}: 1d4 = {faces[0]} fire damage"]
+            if count == 1 and sides == 20 and e.parent_code.startswith(self.DODGE_RETURN):
+                outcome = "dodged: no damage" if faces[0] > 8 else "not dodged"
+                dodger = self.game.combatant_creature(e.parent_arg(6))
+                if faces[0] > 8 and dodger is not None:
+                    self._hits.pop(dodger, None)  # (no "takes none of the damage" after it)
+                return self.flush(now, force=True) + [
+                    f"    {self._name(e.parent_arg(6))} (a thri-kreen of the 7th level or higher) dodges a missile: "
+                    f"d20 = {faces[0]}, needs 9+ -> {outcome}"]
             if count == 1:
                 level_up = self._level_hp(e, sides, faces[0])
                 if level_up is not None:
