@@ -508,7 +508,7 @@ casts preserver spells by thief level (its slots: SHINOBI_MAGE, site 190, the ki
   window still open. The map's main loop then runs the window, PROBE_SCROLL with it, with SCREEN_IS
   (DS:0DABh) 2. A page-back on "the main loop running" therefore took the QUICK page off under the open
   window: DSCLOG2's and, after ANSWER_WAIT, the Loader's own. Now only DSCLOG2 does it, and only when
-  SCREEN_IS is 1. The sequel's autosave names are short ("Auto Day 1, 00:06 fight", `ravlog.region_short`,
+  SCREEN_IS is 1. The sequel's autosave names are short ("Auto Day 1, 08:06 fight", `ravlog.region_short`,
   at most 28 letters).
 - **The save window's name** (2026-11-25, logs/2026-11-25-ravager-loot-tabs-join.md): a click on an empty row
   puts the cursor in the name box at the bottom, and the letters typed go there (the mod's T, S, M/U/I, F5 and F9

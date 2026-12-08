@@ -29,7 +29,6 @@ MARK = b"NIGHT"  # right before NIGHT_ON in the tail: a helper without it (one o
 CYCLED = frozenset(range(16)) | frozenset(range(240, 249))  # Shattered Lands' cycled colours (icons.FIRE): kept
 # as they are, and never given to another colour
 DAY = 24 * 3600
-START = game.CLOCK_START  # the clock's 0 is 08:00 of the first day (game.CLOCK_START)
 STEP = 15 * 60  # the light changes every quarter of an hour of the game's clock
 # The light through the day: (hour, red, green, blue), each a part of the colour kept; between two, a
 # straight line. Night blue and dim, dawn and dusk warm, noon a little warmer than the colours as drawn.
@@ -174,10 +173,10 @@ class NightTint:
     def _light_at(self, gd, seconds):
         if seconds is None:
             return None
-        hour = ((seconds + START) % DAY) // 3600
+        hour = ((seconds + game.CLOCK_START) % DAY) // 3600
         if not self.under_sky(gd):
             return INDOOR_NIGHT if hour >= 18 or hour < 6 else None
-        rgb = light(seconds + START)
+        rgb = light(seconds + game.CLOCK_START)
         return None if plain(rgb) else rgb
 
     def under_sky(self, gd, square=None) -> bool:
@@ -216,7 +215,7 @@ class NightTint:
         world = worldlights.EMPTY
         equipped = bytes(4)
         if seconds is not None and self._extended:
-            hour = ((seconds + START) % DAY) // 3600
+            hour = ((seconds + game.CLOCK_START) % DAY) // 3600
             night = hour >= 18 or hour < 6
             rv = bool(self.picture_offset)
             npc_areas = npclights.RAV if rv else npclights.SL

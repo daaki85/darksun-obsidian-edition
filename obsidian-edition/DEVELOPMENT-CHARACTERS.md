@@ -766,7 +766,7 @@ number a square, 128 to a row); any other map is roofed. The sun on a thief
 outdoors and indoors): the open sky or the roofless maps the night tint lights
 (`SUN_ONLY`: the slave pens, the Gemfields, the serfs' field; the sequel none),
 by day only: `NIGHT_FROM` (18:00) to `NIGHT_UNTIL` (06:00) on the game's clock
-(`nighttint.START`'s 08:00 for its 0) is night, with the Options tab's Day and
+(`game.CLOCK_START`'s 08:00 for its 0) is night, with the Options tab's Day and
 night on (`stealth.CLOCK`, the dice log's `night_tint`); off, every hour is day.
 The kits' outdoor bonuses, rangers and the Cloak of Elvenkind still go by the
 sky alone (`daylight`, `GameData.outdoors`). The chances are `hide_chance` and

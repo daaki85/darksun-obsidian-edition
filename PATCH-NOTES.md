@@ -186,7 +186,7 @@ Each change is tagged. **[Fixed]** is a bug of either game, or a rule it got wro
 ## The Loader
 
 - **[New]** The Loader starts the game with the mod and your options, and stays open while you play ([the Loader's window](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/#the-loaders-window)).
-- **[New]** **The dice log**: every roll as it happens, with what it needed, its chance and every bonus, a fight's summary at its end, and the game's own choices ([the dice log](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/dice-log.html)).
+- **[New]** **The dice log**: every roll as it happens, with what it needed, its chance and every bonus, a fight's summary at its end, the game's own choices, and why a spell does nothing to a target the game makes immune or a thri-kreen dodges a missile ([the dice log](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/dice-log.html)).
 - **[New]** **Characters**, **Spells** and **Dialogue** tabs: each member's sheet with more than the game shows, every spell's numbers, and everything said ([Characters](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/#the-characters-tab)).
 - **[New]** **The Journal tab**: everything said and every reward, by day and area, kept on disk and following the save you load; and **Quests**, open and finished, read from the game's own flags ([the Journal tab](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/#the-journal-tab)).
 - **[New]** **Find** in the dice log and the dialogue (Ctrl+F).

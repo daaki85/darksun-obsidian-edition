@@ -150,7 +150,7 @@ class StealthTests(unittest.TestCase):
         self.assertIn("needs 25 or less (25, out of the sun)", lines[0])
 
     def at_hour(self, hour):
-        """The game's clock at HOUR on the first day (its 0 is 08:00: nighttint.START)."""
+        """The game's clock at HOUR on the first day (its 0 is 08:00: game.CLOCK_START)."""
         set_clock(self.log, ((hour - 8) % 24) * 3600)
 
     def test_night_not_halved(self):

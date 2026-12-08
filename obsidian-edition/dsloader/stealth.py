@@ -84,8 +84,8 @@ def night(gd: GameData) -> bool:
     seconds = gd.game_time()
     if seconds is None:
         return False
-    from .nighttint import DAY, START
-    hour = (seconds + START) % DAY // 3600
+    from .nighttint import DAY
+    hour = (seconds + game.CLOCK_START) % DAY // 3600
     return hour >= NIGHT_FROM or hour < NIGHT_UNTIL
 
 

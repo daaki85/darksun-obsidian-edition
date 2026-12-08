@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Code audit, memory pass and docs review of 2026-12-08, the second** (branch `claude/audit-2026-12-08-morning`,
+[report](reports/audit-2026-12-08-morning.md); no change in play): one table of class groups (`game.CLASS_GROUP`,
+`game.class_group`) in place of `ravager.CLASS_ROWS` and #664's `inventoryart.CLASS_GROUP`; the combat log's clock
+line is `journal.time_of`, and `game.CLOCK_START` the clock's only name (`nighttint.START` gone); `immunity.Rules`
+says a rule a game lacks with `None`, not 0 or −1. The helpers are unchanged and their figures hold. Docs: the
+patch notes' dice log line names the immunity and dodge lines, and two autosave names made before day 1 began at
+08:00 now read 08:06.
+
 **Docs: the thri-kreen's race notes name the missile dodge and the Hold/Charm Person immunity** (branch
 `claude/thri-kreen-race-text`, Daaki's ask): the Player's Guide's Races table, whose notes the wide creation screen's
 panel shows before a class is chosen, in both games: "four claws and a bite; paralysing bite at 5th level; dodge missiles at 7th level;
