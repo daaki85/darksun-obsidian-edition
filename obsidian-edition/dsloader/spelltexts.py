@@ -92,16 +92,18 @@ MANUAL_TEXTS: Dict[int, str] = {
     152: "CELL ADJUSTMENT:  Heals 1 to 4 pts of damage and cures diseases.",
 }
 
-# Creature size as in AD&D (game.RULE_SIZE): the person spells don't take on a large target
+# Creature size as in AD&D (game.RULE_SIZE): the person spells don't take on a large target. And the
+# game's own rule (DSUN.EXE 7AFE7h, sizes.not_person): a person is one of the races human to mul, so a
+# thri-kreen is never held or charmed by them (no save: the shot is spent, the dice log says why)
 SIZE_TEXTS: Dict[int, str] = {
-    31: "HOLD PERSON:  May paralyze targets of character types (human, dwarf, etc.) no bigger than "
-        "man-sized: not half-giants. You can aim at up to 4 targets.",
-    87: "HOLD PERSON:  Holds human, demi-human or humanoid creatures no bigger than man-sized "
-        "(not half-giants) unable to move. Lasts longer as the caster rises in level.",
-    3: "CHARM PERSON:  Changes the target's allegiance in combat. Affects only character types "
-       "(human, dwarf, etc.) up to man-sized: not half-giants.",
-    83: "CHARM PERSON OR MAMMAL:  Changes target's allegiance in combat. A person must be no "
-        "bigger than man-sized (not a half-giant); any mammal may be charmed.",
+    31: "HOLD PERSON:  May paralyze up to 4 targets of the humanoid races (human, dwarf, mul, etc.) "
+        "no bigger than man-sized: not thri-kreen or half-giants.",
+    87: "HOLD PERSON:  Holds humans, demi-humans or humanoids up to man-sized (not thri-kreen or "
+        "half-giants) unable to move. Lasts longer as the caster rises in level.",
+    3: "CHARM PERSON:  Changes the target's allegiance in combat. Only character types (human, "
+       "dwarf, etc.) up to man-sized: not thri-kreen or half-giants.",
+    83: "CHARM PERSON OR MAMMAL:  Changes target's allegiance in combat. Any mammal, or a person "
+        "up to man-sized (not a half-giant). Not a thri-kreen.",
 }
 
 

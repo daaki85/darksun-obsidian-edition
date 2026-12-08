@@ -1355,6 +1355,9 @@ For a portrait with newly opened hems, compare the transparent pixels and the ma
   So a to-hit test needs a free target (the rule is always on, and DSCLOG has no off path for it:
   no memory edit turns it off). **A Paralyzed target gets no save line from Hold Person** (it fails every
   save; the game logs only "gives Paralyzed"): free it first (`addeffect.py del C 34`).
+  **Hold or Charm Person on a thri-kreen or a monster** is spent with no save (the game takes races 1-7
+  only): the dice log says `... is a thri-kreen, not a person -> unaffected`. For a test on a non-person,
+  set a foe's sheet race (+18h) to 8 in memory (logs/2026-12-08-hold-person-thri-kreen.md).
 - Seneca is a **Poisoner**: each of her weapons' first melee hit in a fight also poisons (10, no save
   for a held target: the log's `is poisoned by the hit` line), landing about 0.5 s later, after her
   next swing's line; a weapon's later hits that fight don't. Her Hayneedle is in the left hand,

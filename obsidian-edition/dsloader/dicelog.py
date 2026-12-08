@@ -3424,6 +3424,10 @@ class DiceLog:
             self._tally.cast(self._name(e.arg(6)), name)  # (its damage the caster's: Magic Missile's)
             sun = self._fire_sun(e.arg(6), e.raw)
             out = [sun] if sun else []  # (the sun's line first, then whatever the spell itself says)
+            what = sizes.not_person(self.game, e.raw, e.arg(8))
+            if what:  # (the game's own rule: no save rolled, nothing else would say so)
+                out.append(f"{name}: {self.game.combatant_name(e.arg(8))} is {what}, not a person -> "
+                           f"unaffected (no saving throw)")
             if e.raw == game.RESTORE_YOUTH_SPELL:  # (its years: aging.restore)
                 caster, target = self.game.combatant_creature(e.arg(6)), self.game.combatant_creature(e.arg(8))
                 if caster is not None and target is not None:

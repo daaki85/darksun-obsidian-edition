@@ -67,6 +67,14 @@ Gemfields' thri-kreen, whose groups' scripts name them the same way. The dice lo
 their kind's number on the map and in their creature record, their item kept (`worldgear.mend_kin`); a saved
 game's too. Played: a new game's pens had the third henchman apart; on the fix all three came to Scar's bout. Scar's henchmen, all with the same axe now, share their object again.
 
+**Changed: Hold Person and Charm Person on a thri-kreen say why they do nothing** (branch
+`claude/thri-kreen-person-spells`, Daaki's find of 2026-12-07: four shots of a priest's Hold Person at the Tohr-kreen
+champion, no roll in the dice log). The games' own rule, kept on Daaki's choice: these spells take only the peoples
+human to mul (Charm Person or Mammal a mammal too), so Shattered Lands spent the shot on a thri-kreen or a monster with
+no save and no word. The dice log now says `Hold Person: Champion is a thri-kreen, not a person -> unaffected (no saving
+throw)`, and the spell texts name thri-kreen. Wake of the Ravager refuses such a target as it is aimed at. Played in
+DOSBox.
+
 ## Pull request #654 ([merged 2026-12-07](https://github.com/daaki85/darksun-obsidian-edition/pull/654))
 
 Obsidian Edition 2.21.0 ([release notes](release-notes/v2.21.0.md)).
