@@ -597,3 +597,45 @@ def test_sequel_inks_skip_its_cycled_colours():
     assert c.nearest(bytes(dac), (255, 166, 0)) == 20
     assert c.nearest(bytes(dac), (255, 166, 0), c.SEQUEL_FIRST) == 40
     assert min(c.inks(bytes(dac), c.SEQUEL_FIRST).values()) >= c.SEQUEL_FIRST
+
+
+def _dac(colours):
+    """A palette with COLOURS (hex) from index 32 on, the rest black."""
+    dac = bytearray(768)
+    for i, h in enumerate(colours):
+        r, g, b = c.rgb(h)
+        dac[(32 + i) * 3:(32 + i) * 3 + 3] = bytes((r >> 2, g >> 2, b >> 2))
+    return bytes(dac)
+
+
+def test_inks_keep_the_design_where_the_palette_has_it():
+    """Shattered Lands (from FIRST): a palette holding the design's own colours gives the lines
+    those colours (the readable pass is the sequel's)."""
+    dac = _dac(sorted(set(c.COLOURS.values())))
+    ink = c.inks(dac)
+    for name in c.TEXT_INKS:
+        assert c.dac_rgb(dac, ink[name]) == tuple(v >> 2 << 2 | v >> 6 for v in c.rgb(c.COLOURS[name])), name
+
+
+def test_sequel_inks_read_and_stay_apart():
+    """A palette like the sequel's in Tyr (no true red or green near the design's, its interface
+    greys and the well's light #38384D): every line's ink reads at SEQUEL_READABLE or better on every
+    shade of the well, and kinds the design keeps apart are kept apart (Daaki's AODA check,
+    2026-12-08: monster names, saves and party member 1 were 4.6-4.7:1, member 1 = saves)."""
+    dac = _dac(["#38384D", "#281441", "#1C1C28", "#0C0C0C", "#202020", "#DBDBDB", "#C7C7D7", "#B2B2B2",
+                "#FFFFFF", "#DB965D", "#E39A96", "#C7716D", "#6DAAEF", "#20CFCF", "#AEAA8E", "#04AE20",
+                "#6D9200", "#E7A200", "#FFB614", "#FFCF00", "#DB9EF3", "#D371D3", "#EFBA82", "#DFA269",
+                "#BAA69A", "#797992", "#59596D", "#9E9EB2", "#A6A6BE"])
+    old_last = c.LAST
+    try:
+        c.LAST = 253
+        ink = c.inks(dac, c.SEQUEL_FIRST)
+    finally:
+        c.LAST = old_last
+    wells = [c.dac_rgb(dac, ink[k]) for k in ("well0", "well1", "well2", "well3")]
+    for name in c.TEXT_INKS:
+        assert min(c.contrast(c.dac_rgb(dac, ink[name]), w) for w in wells) >= c.SEQUEL_READABLE, name
+    assert ink["member0"] != ink["log save"]
+    assert ink["monster"] != ink["log damage"]
+    hit = c.dac_rgb(dac, ink["log hit"])
+    assert hit[1] > hit[0] and hit[1] > hit[2]  # (green, as designed)
