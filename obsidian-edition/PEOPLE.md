@@ -43,7 +43,7 @@ one of each: Shield and Burning Hands at 3,000 ceramic, Blur and Cat's Grace at 
 Bolt and Haste at 9,000 (the game's own price, 3,000 a spell level, less with [the leader's
 CHA](FEATURES.md#the-leaders-cha-at-shops)). None is a spell the game has a scroll of. Cat's Grace
 is there only with [the new spells](FEATURES.md#new-wizard-spells) on. A preserver learns from them
-as from any scroll, by the game's rules, rolling by [Preservers' INT](PLAYER-GUIDE.md#learning-preserver-spells).
+as from any scroll, by the game's rules, rolling by [Preservers' INT](MAGIC.md#learning-preserver-spells).
 He also sells what he wears and carries (an Ashen Robe, a Cloak, a Quarterstaff and [Bracers of
 Defense](ITEMS.md#bracers-of-defense) AC 8, at 6,000), as the game's
 merchants sell everything they carry; once the party has bought it all, he has nothing more. He

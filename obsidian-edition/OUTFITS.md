@@ -44,7 +44,7 @@ How it works:
   thri-kreen keeps its one painting throughout).
 - **The party column** beside the inventory's painting and the USE screen shows each member's own map
   figure, standing, in their outfit and what they wear.
-- **The Loader's [Characters tab](README.md#the-characters-tab)** shows each member's painting on
+- **The Loader's [Characters tab](LOADER.md#the-characters-tab)** shows each member's painting on
   their card; a build with none keeps the game's own creation figure.
 - A game whose figures have been changed to other sizes (another mod's) keeps the game's own
   pictures, where the outfits wouldn't fit.

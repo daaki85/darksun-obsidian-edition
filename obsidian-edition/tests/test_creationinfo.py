@@ -1,5 +1,5 @@
 """The wide creation panel's text (dsloader.creationinfo): every creation class and every kit has
-its entry, each taken from the manual (PLAYER-GUIDE.md, KITS.md), in letters the game's font has."""
+its entry, each taken from the manual (CHARACTERS.md, PLAYER-GUIDE.md, KITS.md), in letters the game's font has."""
 import os
 import re
 import sys
@@ -35,7 +35,7 @@ class CreationInfo(unittest.TestCase):
         self.assertEqual(self.entries["kit 8 2,3,6 1"]["title"], "Wasteland Seer")
 
     def test_text_is_the_manuals(self):
-        with open(os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+        with open(os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
             guide = creationinfo.plain(f.read())
         with open(os.path.join(HERE, "KITS.md"), encoding="utf-8") as f:
             kits = creationinfo.plain(f.read())
@@ -47,12 +47,14 @@ class CreationInfo(unittest.TestCase):
 
     def test_spheres_and_disciplines(self):
         extra = dict(creationinfo.spheres_and_disciplines())
+        with open(os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
+            characters = creationinfo.plain(f.read())
         with open(os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
             guide = creationinfo.plain(f.read())
         for n, sphere in enumerate(game.SPHERE_NAMES, 1):
             e = extra["sphere %d" % n]
             self.assertEqual(e["title"], "Sphere of " + sphere)
-            self.assertIn(e["text"], guide)
+            self.assertIn(e["text"], characters)
             self.assertTrue(e["wield"])
         self.assertEqual(extra["sphere 3"]["wield"], "Weapons made of obsidian")
         self.assertEqual(extra["sphere 1"]["wield"], "Missile and thrown weapons, daggers and cahulaks")
@@ -124,12 +126,12 @@ class CreationInfo(unittest.TestCase):
     def test_missing_table_leaves_it_out(self):
         """A manual without one of the tables (here the weapons by sphere) gives no index, and the
         launch still goes ahead with the stock board."""
-        with open(os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+        with open(os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
             lines = f.read().splitlines()
         heading = "| Sphere | May wield |"
         lines[lines.index(next(l for l in lines if l.startswith(heading)))] = "| Cut |"
         with tempfile.TemporaryDirectory() as d:
-            guide = os.path.join(d, "PLAYER-GUIDE.md")
+            guide = os.path.join(d, "CHARACTERS.md")
             with open(guide, "w", encoding="utf-8") as f:
                 f.write("\n".join(lines))
             with self.assertRaises(ValueError):

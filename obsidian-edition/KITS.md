@@ -2,7 +2,7 @@
 
 *Part of Obsidian Edition's documentation, from the [README](README.md) and
 [Features and rules](FEATURES.md#kits). The
-[player's guide](PLAYER-GUIDE.md#kits) tells who takes each kit on Athas.*
+[player's guide](CHARACTERS.md#kits) tells who takes each kit on Athas.*
 
 With **Kits** ticked, a character of one class may take one of three kits for
 its class when it is made, or none (the class as it is). A few pairs of classes
@@ -215,7 +215,7 @@ It learns one spell at each level up from 6th, from its own 21 (a 4th-level one
 at a level up from 13th, with its slot, or sooner from a scroll, to cast from
 13th); and one of its own from a scroll too, if it first reads it (a d100 against
 its **read languages**, [INT's adjustment](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) in it) and then learns it ([INT's
-chance](PLAYER-GUIDE.md#learning-preserver-spells)): a failed roll uses the scroll up. No spell but its own from a scroll.
+chance](MAGIC.md#learning-preserver-spells)): a failed roll uses the scroll up. No spell but its own from a scroll.
 
 Its weapons: dagger, short sword, quarterstaff, chatkcha, sling, staff sling and
 bow only; light armour only (the limit sleeps with the kit after a change of
@@ -695,7 +695,7 @@ a warrior's THAC0 is already their kit's.
 ### Sphere weapon limits
 
 A cleric uses only the weapons its sphere allows ([what each class may
-use](PLAYER-GUIDE.md#what-each-class-may-use)); the Seeker and Grove Warden keep
+use](CHARACTERS.md#what-each-class-may-use)); the Seeker and Grove Warden keep
 to their own sphere's limits as a cleric of it does, the bow too, and an
 Elementalist adds its second sphere's weapons to its own's:
 
@@ -707,7 +707,7 @@ Elementalist adds its second sphere's weapons to its own's:
 | water | bone, wood | yes (wooden) |
 
 *In Wake of the Ravager:* the same limits, the sequel's own weapons sorted by their materials
-([each sphere's](PLAYER-GUIDE.md#cleric)).
+([each sphere's](CHARACTERS.md#cleric)).
 
 ## Kits' spell slots
 
@@ -720,7 +720,7 @@ the sequel's ([Past 13th level](#past-13th-level)), with its 7th-level priest
 and 6th- to 9th-level wizard slots. — means no slot yet at that level. A
 Justifier's, Seeker's and Shinobi's slots stop growing at 16th. The
 preserver's, cleric's, druid's and ranger's own slots, to set these beside:
-[the player's guide](PLAYER-GUIDE.md#spell-slots).
+[the player's guide](MAGIC.md#spell-slots).
 
 | Level | Battle Mage (preserver) | Elementalist (cleric) | Crusader (cleric) | Justifier (ranger) | Seeker (ranger) | Shinobi (thief) |
 |---|---|---|---|---|---|---|

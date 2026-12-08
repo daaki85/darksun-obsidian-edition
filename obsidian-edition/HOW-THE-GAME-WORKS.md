@@ -436,7 +436,7 @@ From the game's damage and fighting code; none of this is in the manual:
   deadly Poison, disease on 1 hit in 10. The 20 acid (the Rampager's) and a
   corroding touch (the Babau's) can also destroy a worn item (see [Items saving
   against acid](FEATURES.md#items-saving-against-acid)). With the mod's monsters as the
-  manual describes them, some of these differ ([which](PLAYER-GUIDE.md#the-monsters-as-the-manual-describes-them)):
+  manual describes them, some of these differ ([which](MAGIC.md#the-monsters-as-the-manual-describes-them)):
   the shadows drain STR in place of cold and paralysis, the Babau and the Blue Slaad
   carry the deadly Poison (which kills on a failed save, in a fight too) in place of the
   corroding touch and the disease.
@@ -569,7 +569,7 @@ more, the row says so ("the log: ...").
 
 (The rows below are the game's own spells. Seven of them, Bestow Curse, Remove Curse, Blood Flow, Cause Fear,
 Quicksand's save, Ironskin and Free Action, are set as the manual has them by the rule change [Spells
-and psionics as the manual describes them](PLAYER-GUIDE.md#spells-and-psionics-as-the-manual-describes-them),
+and psionics as the manual describes them](MAGIC.md#spells-and-psionics-as-the-manual-describes-them),
 always on, which changes wizard spells and psionic powers too: its table lists them all.)
 
 | Spell | The manual | The game |
@@ -594,7 +594,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level; only the peoples human to mul: never a thri-kreen or a monster (no save) |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
 | Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh; 3 + 1 a level rounds |
-| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (its record gave it 0 rounds, seen in DOSBox); Dispel Magic or Bless ended it. The mod's: [as the manual](PLAYER-GUIDE.md#the-spells-and-powers-it-changes); the log: the save, the effect and its end |
+| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (its record gave it 0 rounds, seen in DOSBox); Dispel Magic or Bless ended it. The mod's: [as the manual](MAGIC.md#the-spells-and-powers-it-changes); the log: the save, the effect and its end |
 | Cause Blindness or Deafness | blind or deaf; save | Blind (AC 4 worse, −2 initiative, no spells needing sight) on a failed save, until cured |
 | Cause Disease | saps STR and HP; save | Diseased on a failed save: nothing is lowered; a STR something else lowered stays down until it is cured |
 | Conjure Lesser Elemental (four) | 1 turn + 1 round a level | summons one, 10 + 1 a level rounds |
@@ -913,7 +913,7 @@ make 3 ability checks (a d20 under the ability): CHA twice and STR once.
 The Loader's developer tools list them all with the script's text around each (spoilers:
 [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#ability-checks-in-the-scripts-conditions)).
 
-(The Loader's [Characters tab](README.md#the-characters-tab) shows each
+(The Loader's [Characters tab](LOADER.md#the-characters-tab) shows each
 thief's chances as they stand.)
 
 ## Resting

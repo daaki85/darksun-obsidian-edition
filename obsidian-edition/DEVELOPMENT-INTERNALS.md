@@ -136,7 +136,7 @@ Limitations:
   middle of play is seen only when its clock is earlier than the game's was; a
   later one's effects may be listed as if just cast.
 - Dialogue speakers are portrait numbers until the log learns their names or you
-  name them (see [the Dialogue tab](README.md#the-dialogue-tab)): the game
+  name them (see [the Dialogue tab](LOADER.md#the-dialogue-tab)): the game
   doesn't keep a name with the dialogue. A learned name is the creature the
   conversation was started on, so a scene in which one face speaks for someone
   else would get that someone's name.
