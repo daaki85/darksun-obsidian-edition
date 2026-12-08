@@ -519,8 +519,9 @@ The **All fields** and **Memory tools** tabs are for mapping the game's memory
 A card holds, from the top (scroll with the mouse wheel, or Tab to the cards
 and use the arrow and Page keys):
 
-- the game's own figure for their race and sex (read from your install; the
-  creation screen shows the mod's [class paintings](FEATURES.md#what-the-party-wears) instead), their name, and HP and PSP (PSP in blue);
+- their full-length figure as the inventory shows it, in the mod's [class painting](FEATURES.md#what-the-party-wears)
+  for their race, sex and classes (in both games; the game's own figure where a build has none), their
+  name, and HP and PSP (PSP in blue);
 - their condition (New, for a character not yet played, Okay, Stunned, Out
   Cold, Dying, Dead, Animated, Petrified or Gone), then the spells and
   effects on them with the rounds or charges left: `Blur (22 rounds)`,

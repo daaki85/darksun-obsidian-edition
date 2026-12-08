@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader, both games** (branch `claude/party-panel-portraits`, Daaki's "these still show the old portrait
+art"): the Characters tab's cards drew the game's stock creation-screen figure for each race and sex. They now show
+the inventory's picture, the mod's class painting for the character's race, sex and classes (a human's active class),
+made from the same layers (`inventoryart.figure_rows`); the stock figure stays where a build has none. Seen in the
+Loader with Shattered Lands' and Wake of the Ravager's parties.
+
 **Fixed: the Loader, both games** (branch `claude/panel-clock-time-of-day`): the combat log's header, the journal
 and the autosave and quick save names said the game's time from 00:00 of day 1, while the light (day and night)
 counts the clock's start as 08:00: at 11 at night by the light the header said "15:00". They all count from 08:00
