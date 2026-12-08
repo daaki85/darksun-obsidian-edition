@@ -3250,7 +3250,7 @@ screen fewer pictures. Fights draw every frame. At the default 35,000 cycles nea
 drawn either way. What each speed asks of the computer: [suggested system
 requirements](README.md#suggested-system-requirements).
 
-![The whole party, in its class outfits, walking east and back in the slave pens, the same clicks on both sides, at 20,000 cycles: steady pace off on the left, on on the right](docs/steady-pace.gif)
+![The whole party, in its class outfits, walking east in the slave pens, the same click on both sides, at 20,000 cycles: steady pace off on the left, on on the right](docs/steady-pace.gif)
 
 *The same save and the same clicks at 20,000 cycles, recorded at 70 frames a second and played here
 at half speed, every frame kept: on the right, with steady pace, the party walks about a tenth

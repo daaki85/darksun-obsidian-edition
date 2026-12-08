@@ -449,7 +449,9 @@ How each of the docs' pictures was set up and taken, for a retake. The rules for
     take a shot after each power's click: the click after the last one lands on the weapon window (a pick taken).
   - `picture-modes.png`: `picstart.sh MODE 3`, crops 294x270 at (380,222) of the 960x720 grabs (its `pkill -x
     dosbox`: only with no other DOSBox running). `steady-pace.gif`: the guide's line now gives 1.7 MB (fewer colours,
-    `-layers Optimize` or dropped repeats don't shrink it: each changing frame is about 3% of the picture).
+    `-layers Optimize` or dropped repeats don't shrink it: each changing frame is about 3% of the picture); the walk
+    back raises dust and is the heavier half, so the docs keep the walk east alone: the first 6.5 s of the line's output,
+    `trim=0:6.5` with `palettegen=max_colors=48` (608 KB).
   - `ravager-save-pages.png`: `ravload.sh ravager-after-ambush`, `ravdice.py 1200 OUT` attached (the quick save is the
     dice log's), the folder's `SAVQ*` deleted, `quick_save` on, F5, a minute, F5, F9; the 640x480 grab sampled to 320x200
     ([its own pixels](RESEARCH-RAVAGER-SCREENS.md#its-grabs-outfits-and-creation-pictures)) and scaled 200%.
