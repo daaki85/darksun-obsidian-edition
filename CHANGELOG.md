@@ -77,6 +77,29 @@ playtest guide's recipe for the doubled arrow of 2026-12-08, how to catch a poin
 **Docs: the release made level** (branch `claude/release-2-21-2`): the version is 2.21.2 in `dsloader`, the
 patch notes and the front page; the release notes; the manual pages rebuilt.
 
+**Changed: no -2 to shoot in the dark at a target standing in a light, both games** (branch
+`claude/lit-target-shots`, Daaki's pick): at night a shot by a race without infravision is 2 worse only at a target
+in no light. The Loader marks every combatant inside a party light's, a map light's or its own outer pool (the top
+bit of its `WORLD_PROFILES` byte, `worldlights.lit_things`) and the helpers' `NIGHT_HIT` reads it; the dice log
+names the -2 only when it applies. DSCLOG +32 bytes, DSCLOG2 +32. Played in the pens' ambush at 23:00 ([log](playtest/logs/2026-12-08-lit-target-shots.md)).
+
+**Changed: brighter, wider lights at night, both games** (branch `claude/brighter-wider-lights`, Daaki's ask):
+every carried light reaches about half as far again (torch 30 pixels, lantern 44, Eternal Light Coin 60: still
+coin > lantern > torch), candles 18 and banked coals 24 (were 10 and 14) and now as bright at the heart as a torch,
+and every pool's bands brighter (the Loader's `light_tables`). The sizes are one file, `dos/light_sizes.inc`, set
+after `WORLD_PROFILES` in both helpers for Recompiled's wide view to read (recompiled's own pull request draws the
+map's lights over the whole wide map). DSCLOG's size is unchanged; DSCLOG2 +608 bytes (its one-light stamp sized for
+the lantern; a lone coin draws as two lights do). Dev: `playtest/lightprobe.py` (a carrier's light by hand, the
+sizes a helper was built with) and `playtest/ravclock.py` (the sequel's clock); before-and-after pictures in
+[the play's log](playtest/logs/2026-12-08-brighter-wider-lights.md).
+
+**Docs: Shattered Lands Enhanced's two new original-game bugs checked in both games** (branch
+`claude/enhanced-two-new-bugs`, [report](reports/enhanced-kept-bugs-2026-11-29.md#two-later-entries-2026-12-08);
+no change in play): a memory move of 1 byte doing nothing (a picture's frame removal) and a shop opened with a thing
+that is not a creature keeping the last shop's trade cells. Both are real in both games and reached by nothing the
+game or the mod does (no picture has a frame under 5 bytes; every SHOP in both games' scripts names a creature), so
+both join the game's bugs left alone in DEVELOPMENT-INTERNALS.md.
+
 **Code audit, memory pass and docs review of 2026-12-08, the second** (branch `claude/audit-2026-12-08-morning`,
 [report](reports/audit-2026-12-08-morning.md); no change in play): one table of class groups (`game.CLASS_GROUP`,
 `game.class_group`) in place of `ravager.CLASS_ROWS` and #664's `inventoryart.CLASS_GROUP`; the combat log's clock

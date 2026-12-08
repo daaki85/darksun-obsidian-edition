@@ -34,7 +34,7 @@ Defiler's figure and a face of his own, painted in the game's portrait style: an
 brow and beard, in the green-teal hood his figure wears. No one else has it, so the Loader's
 Dialogue tab never mistakes him for anyone else.
 
-![Kalzith: his talk, and his shop: two scrolls at 9,000 ceramic each, and the cloak, Ashen Robe, quarterstaff and Bracers of Defense AC 8 (6,000) he wears](docs/kalzith.png)
+![Kalzith: his talk, and his shop: three scrolls (two at 9,000 ceramic, Cat's Grace at 6,000), and the cloak (24), Ashen Robe (6,000) and quarterstaff (1) he wears, MORE for the rest](docs/kalzith.png)
 
 Talk to him as to anyone (Look at him, then the Look box's Talk button). Spoken to with respect
 ("We mean no harm. We're slaves too."), he owns up to scribing spells on scraps of hide at night,
@@ -43,7 +43,7 @@ one of each: Shield and Burning Hands at 3,000 ceramic, Blur and Cat's Grace at 
 Bolt and Haste at 9,000 (the game's own price, 3,000 a spell level, less with [the leader's
 CHA](FEATURES.md#the-leaders-cha-at-shops)). None is a spell the game has a scroll of. Cat's Grace
 is there only with [the new spells](FEATURES.md#new-wizard-spells) on. A preserver learns from them
-as from any scroll, by the game's rules, rolling by [Preservers' INT](PLAYER-GUIDE.md#learning-preserver-spells).
+as from any scroll, by the game's rules, rolling by [Preservers' INT](MAGIC.md#learning-preserver-spells).
 He also sells what he wears and carries (an Ashen Robe, a Cloak, a Quarterstaff and [Bracers of
 Defense](ITEMS.md#bracers-of-defense) AC 8, at 6,000), as the game's
 merchants sell everything they carry; once the party has bought it all, he has nothing more. He

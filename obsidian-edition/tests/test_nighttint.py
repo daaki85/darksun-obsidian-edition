@@ -168,7 +168,7 @@ class NightPassTests(unittest.TestCase):
         put_tail(s, "world_on", bytes([1]), self.ASM)
         put_tail(s, "light_tables", b"".join(bytes([v])*256 for v in range(1, 6)), self.ASM)
         self.run_site(s, 4)
-        self.assertEqual(s.screen()[30*320+40], 2)
+        self.assertEqual(s.screen()[30*320+40], 3)  # (a wick's core: the brightest firelight since 2026-12-08)
         s.fill()
         before = s.screen()
         s.ds(count, bytes(2))
@@ -187,7 +187,7 @@ class NightPassTests(unittest.TestCase):
         before = s.screen()
         self.run_site(s, 4)
         after = s.screen()
-        for x, y, level in [(40, 30, 3), (50, 30, 2), (58, 30, 1)]:
+        for x, y, level in [(40, 30, 3), (55, 30, 2), (65, 30, 1)]:
             self.assertEqual(after[320*y+x], level)
         self.assertEqual(after[30*320+80], before[30*320+80])
 
@@ -248,7 +248,7 @@ class RavNightPassTests(NightPassTests):
         s.mu.mem_write(0x60000, struct.pack("<5H5H", 1100, 550, 24, 32, 2, 1280, 620, 24, 34, 7))
         s.ds(0x67bb + 2 * 0x25 + 10, struct.pack("<HH", 1144, 584))
         s.mu.mem_write(drawing.TSR * 16 + s.sym["fig_shadows"], bytes(2))
-        for equipped, expected in ((0, (154, 50, 303, 100)), (3, (154, 2, 303, 60))):
+        for equipped, expected in ((0, (154, 50, 303, 100)), (3, (154, 0, 303, 40))):
             with self.subTest(equipped=equipped):
                 s.mu.mem_write(frame - 18, struct.pack("<4H", 154, 50, 303, 100))
                 put_tail(s, "light_equipment", bytes((0, 0, equipped, 0)), self.ASM)
@@ -275,9 +275,9 @@ class RavNightPassTests(NightPassTests):
     def test_single_carrier_matches_falloff_on_every_vga_plane(self):
         s = self.scene()  # Reuse the cached stamp through moves and equipment changes.
         clip = (17, 20, 78, 59)
-        for kind, radii, levels in ((1, (20, 13, 6), (1, 2, 3)),
-                                    (2, (29, 19, 9), (1, 2, 2)),
-                                    (3, (40, 28, 15), (1, 4, 5))):
+        for kind, radii, levels in ((1, (30, 20, 9), (1, 2, 3)),
+                                    (2, (44, 29, 14), (1, 2, 3)),
+                                    (3, (60, 42, 22), (1, 4, 5))):
             for cx, cy in ((45, 39), (-2, 22), (85, 66)):
                 with self.subTest(kind=kind, centre=(cx, cy)):
                     s.fill()
@@ -320,6 +320,41 @@ class CarrierPriorityTests(unittest.TestCase):
             for order in permutations(equipment[:count]):
                 gd._worn.return_value = order
                 self.assertEqual(nighttint.carriers(gd, 0), bytes((count, 0, 0, 0)))
+
+
+class LitThingsTests(unittest.TestCase):
+    def test_who_stands_in_a_light(self):
+        """worldlights.lit_things (Daaki's 2026-12-08: a lit target is shot without the dark's -2): a combatant
+        inside a party light's or a map light's outer octagon, the bearer itself too; one outside, or a thing
+        that is no combatant, not."""
+        from dsloader import targeting, worldlights
+        size = targeting.MAP_THING_SIZE
+        data = bytearray(worldlights.COUNT * size)
+
+        def put(thing, feet=None, left_top=None, width=0):
+            at = thing * size
+            if feet:
+                struct.pack_into("<hh", data, at + targeting.MAP_FEET, *feet)
+            if left_top:
+                struct.pack_into("<hh", data, at + 3, *left_top)
+                data[at + 0x12] = width
+        put(0, feet=(100, 108))                      # (a torch bearer: its light centred at (100, 100))
+        put(5, feet=(125, 108))                      # (25 across: inside the torch's 30)
+        put(6, feet=(135, 108))                      # (35 across: outside)
+        put(7, feet=(400, 300))                      # (beside the brazier's centre)
+        put(8, feet=(100, 120))                      # (inside the torch's pool, but no combatant)
+        put(40, left_top=(390, 280), width=20)       # (a brazier: kind 1, its flame 12 below the top)
+        world = bytearray(worldlights.EMPTY)
+        world[80:82] = bytes((1, 12))
+        gd = Mock()
+        gd.ds = 0
+        gd.guest.read.side_effect = lambda at, n: bytes(data[at - targeting.MAP_THINGS:][:n])
+        gd.combatants.return_value = {0: 0, 5: 9, 6: 10, 7: 11}
+        lit = worldlights.lit_things(gd, False, bytes(world), bytes((1, 0, 0, 0)))
+        self.assertEqual(lit, {0, 5, 7})
+        marked = worldlights.with_lit(bytes(world), lit)
+        self.assertEqual((marked[0], marked[10], marked[12], marked[14], marked[80]), (0x80, 0x80, 0, 0x80, 1))
+        self.assertEqual(worldlights.lit_things(gd, False, worldlights.EMPTY, bytes(4)), set())
 
 
 class Memory:

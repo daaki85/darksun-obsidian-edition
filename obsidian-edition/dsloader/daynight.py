@@ -10,7 +10,8 @@ the Loader writes once a second (dicelog._kit_tick, header_bits), whatever the r
 
 With them, at night undead hit 1 better (NIGHT_HIT) and count 1 hit die more against Turn Undead (NIGHT_HD);
 in the dark a shot by a race without infravision (NO_INFRAVISION: all but dwarves, elves and half-elves)
-is DARK_SHOT worse; and by day a fire priest (Cleric, Druid or Ranger (fire)) under the open sky casts its priest
+is DARK_SHOT worse, unless its target stands in a light (any: a party member's, the map's, its own;
+worldlights.lit_things, the top bit of its WORLD_PROFILES byte the helpers read); and by day a fire priest (Cleric, Druid or Ranger (fire)) under the open sky casts its priest
 spells a level higher (FIRE_SUN: the duration and damage). A lit light halving a thief's hiding at night
 and the drowsy guards are stealth.py's and pickpocket.py's.
 """
@@ -53,15 +54,16 @@ def fire_bits(gd, bits: int, members: int) -> int:
                if (bits & DN_SUN_MAP or bits >> m & 1) and fire_sun(gd.sheet(m), True))
 
 
-def night_to_hit(sheet: bytes, missile: bool, bits: int) -> Optional[Tuple[str, int]]:
+def night_to_hit(sheet: bytes, missile: bool, bits: int, target_lit: bool = False) -> Optional[Tuple[str, int]]:
     """What the night adds to an attacker's to hit (its sheet SHEET; a shot MISSILE), BITS header_bits':
-    ("undead at night", 1), ("in the dark", -2) for a shot by a race without infravision, else None."""
+    ("undead at night", 1), ("in the dark", -2) for a shot by a race without infravision at a target not
+    standing in a light (TARGET_LIT: worldlights.lit_things, Daaki's 2026-12-08), else None."""
     if not bits & DN_NIGHT or len(sheet) <= game.SHEET_RACE:
         return None
     race = sheet[game.SHEET_RACE]
     if race == game.UNDEAD:
         return ("undead at night", UNDEAD_HIT)
-    if missile and bits & DN_DARK and race in NO_INFRAVISION:
+    if missile and bits & DN_DARK and race in NO_INFRAVISION and not target_lit:
         return ("in the dark", -DARK_SHOT)
     return None
 

@@ -966,7 +966,7 @@ class Viewer:
         return game_dir
 
     def open_guide(self) -> None:
-        """The manual, made from the player's pages (README.md, PLAYER-GUIDE.md, ...) and shipped beside
+        """The manual, made from the player's pages (README.md, PLAYER-GUIDE.md, CHARACTERS.md, ...) and shipped beside
         the Loader in manual/, at its start page, in the browser."""
         if not os.path.exists(HELP_PAGE):
             self.status.set(f"The manual isn't there: {HELP_PAGE}")

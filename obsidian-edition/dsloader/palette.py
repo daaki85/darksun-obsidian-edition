@@ -55,7 +55,7 @@ LOG_COLOURS = {
 # every monster's in one, so who acts and who is hit stand out within a line's colour. The names
 # are bold, and the text says who it is, so nothing depends on the colours alone
 PARTY_COLOURS = ("#6FD8E8", "#F48CF4", "#FFB86B", "#FFFFFF")  # cyan, magenta, peach, white
-MONSTER_COLOUR = "#FF7070"  # red
+MONSTER_COLOUR = "#FF8484"  # red (light enough for 4.5:1 on the log well's lightest shade, #3A3A5A: 2026-12-08)
 
 # The readable layout's roles (ledger.py): what came of a roll by the party's side of it, the
 # working and the misses dimmed, kills and rewards to note, the round's rule

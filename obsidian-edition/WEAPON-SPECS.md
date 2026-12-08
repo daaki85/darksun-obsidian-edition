@@ -284,7 +284,7 @@ grand mastery)`). Both lists end with a ranger's bow, which every ranger but a S
 with, chosen or not; and View Character, as the game has it, gives a character's melee rate
 whatever weapon is ready.
 
-![The Effects screen: Gerakis made a 9th-level fighter for the picture, WILD FIGHTING and GRAND MASTER OF LONG SWORD](docs/effects-weapons.png)
+![The Effects screen: Gerakis made a 9th-level fighter for the picture, WILD FIGHTING, GRAND MASTER OF LONG SWORD and SPECIALIZED IN GYTHKA](docs/effects-weapons.png)
 
 ## In Wake of the Ravager
 

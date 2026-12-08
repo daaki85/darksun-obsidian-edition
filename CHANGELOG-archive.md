@@ -179,7 +179,7 @@ columns ran off the side of the manual's page. 13th is the last step with level:
 attacks in one routine, one more half at a level above 0, 6 and 12 (Shattered Lands' 875DFh, the sequel's 952C5h),
 and the mod's rates (`specialize.MISSILE_RATES`, `expert_attacks`) end there too; past it only skill moves a rate (a
 fighter's second weapon spec at grand mastery, 21st). Only the sequel reaches the last column. [The spell slots
-section](obsidian-edition/PLAYER-GUIDE.md#spell-slots) had a ranger's slots in two sentences; both tables have a
+section](obsidian-edition/MAGIC.md#spell-slots) had a ranger's slots in two sentences; both tables have a
 Ranger column now: Shattered Lands' to its 10th level (1 at 8th, 2 at 9th, 2 1 at 10th, the game's own count), the
 sequel's from 11th (to 3 3 3 from 16th), with the lines that a ranger has none for WIS and casts at its level less 7.
 The sequel's "without the mod" line now has the 4th-level slot the game's own rule gave a ranger at 14th. **Dev:**
@@ -213,7 +213,7 @@ weapons on friendly people (Alhena, a VA guard, Surrakina, Humbleton's halflings
 Thief never fought) moved to Draxans, templars, a gladiator and Tantris. Not played.
 
 **Docs: the sequel's armour and worn items in Shattered Lands' groups** (branch `claude/sequel-worn-item-groups`;
-the owner's ask, 2026-11-30). [The items page](obsidian-edition/ITEMS.md#body-armour-in-the-sequel) had one table,
+the owner's ask, 2026-11-30). [The items page](obsidian-edition/ITEMS-RAVAGER.md#body-armour-in-the-sequel) had one table,
 "Armour and worn items in the sequel", whose Material column was a dash for twelve of its 23 rows (the bracers, the
 belt, the boots, the cloak, the amulets, the Ioun Stone, the Circlet and the ring). It is five now, each with the columns of Shattered
 Lands' table of the same name: body armour, arm and leg armour (a Slot column), head (the Circlet of Clarity with the
@@ -233,7 +233,7 @@ Darts +1, drawn from the same picture when the sequel is found, has its flights 
 so the item is one drawing and one glow in both games. Seen in the sequel ([the
 log](playtest/logs/2026-11-30-ravager-darts-plus1.md)): in the inventory, its item box and View Character, the points
 and flights shimmering green and nothing else; Shattered Lands' picture is checked in the Loader's built copy. The
-[items page](obsidian-edition/ITEMS.md#plain-weapons-and-armour-in-the-sequel) no longer sends a reader to "a body"
+[items page](obsidian-edition/ITEMS-RAVAGER.md#plain-weapons-and-armour-in-the-sequel) no longer sends a reader to "a body"
 for the sequel's plain darts: the one body that holds them (2204) is in Limbo's entity table alone and the one script
 that names it (GPL 137) sends it to Limbo, so no play meets them (they have no picture either, and would show as an
 empty slot: seen with a test edit). The review's other open call is answered with it: the guide's table of the room

@@ -14,7 +14,7 @@ The plates pair the previous Mul at `eaaf23e` with the revised fitting in the sa
 
 ## Multiclass fittings
 
-The male Mul has nine legal pairs and three triples. Each has 29 empty-slot poses. The two views below show how much of each garment is visible in front idle and as the figure steps away. [Playable combinations](../../PLAYER-GUIDE.md#more-than-one-class)
+The male Mul has nine legal pairs and three triples. Each has 29 empty-slot poses. The two views below show how much of each garment is visible in front idle and as the figure steps away. [Playable combinations](../../CHARACTERS.md#more-than-one-class)
 
 ![All twelve Mul multiclass outfits in front idle and rear walk step two](mul-multiclass.png)
 

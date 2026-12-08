@@ -55,7 +55,7 @@ The female Thief’s hood keeps an angular silhouette in front strike 2, with a 
 
 ## Multiclasses
 
-Elves can combine Cleric, Fighter, Preserver, Psionicist, Ranger, and Thief in pairs or triples. Fighter and Ranger exclude each other. Gladiator is a single-class choice. The gallery uses creation-screen names. [Character creation rules](../../PLAYER-GUIDE.md#more-than-one-class)
+Elves can combine Cleric, Fighter, Preserver, Psionicist, Ranger, and Thief in pairs or triples. Fighter and Ranger exclude each other. Gladiator is a single-class choice. The gallery uses creation-screen names. [Character creation rules](../../CHARACTERS.md#more-than-one-class)
 
 | Builds in each gallery | Synchronized animation | Individual frames |
 |---|---|---|

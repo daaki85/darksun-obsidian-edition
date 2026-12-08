@@ -77,4 +77,4 @@ The cleaned man and woman use their own retail walk and combat pictures (2068/20
 
 Halflings can be Clerics, Druids, Fighters, Gladiators, Psionicists, Rangers and Thieves. All seven singles are available in the pose sheets above.
 
-The twelve pairs are Cleric/Fighter, Cleric/Psionicist, Cleric/Ranger, Cleric/Thief, Druid/Fighter, Druid/Psionicist, Druid/Thief, Fighter/Psionicist, Fighter/Thief, Psionicist/Ranger, Psionicist/Thief and Ranger/Thief. The two triples are Fighter/Psionicist/Thief and Psionicist/Ranger/Thief. [Class roster](../../PLAYER-GUIDE.md#races) · [Multiclass table](../../PLAYER-GUIDE.md#more-than-one-class)
+The twelve pairs are Cleric/Fighter, Cleric/Psionicist, Cleric/Ranger, Cleric/Thief, Druid/Fighter, Druid/Psionicist, Druid/Thief, Fighter/Psionicist, Fighter/Thief, Psionicist/Ranger, Psionicist/Thief and Ranger/Thief. The two triples are Fighter/Psionicist/Thief and Psionicist/Ranger/Thief. [Class roster](../../CHARACTERS.md#races) · [Multiclass table](../../CHARACTERS.md#more-than-one-class)

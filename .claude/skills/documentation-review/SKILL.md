@@ -6,8 +6,8 @@ disable-model-invocation: true
 
 # Documentation Review
 
-A strict review of the documentation (README, PLAYER-GUIDE, FEATURES, DEVELOPMENT*, ITEMS, KITS,
-CREATURES, PEOPLE, GAME-BUGS, HOW-THE-GAME-WORKS, WEAPON-SPECS, manual/, docs/, CHANGELOG,
+A strict review of the documentation (README, LOADER, PLAYER-GUIDE, CHARACTERS, MAGIC,
+PLAYING-WITH-THE-MOD, FEATURES, RAVAGER, DEVELOPMENT*, ITEMS, ITEMS-RAVAGER, KITS, OUTFITS, CREATURES, PEOPLE, GAME-BUGS, HOW-THE-GAME-WORKS, WEAPON-SPECS, manual/, docs/, CHANGELOG,
 PATCH-NOTES, release-notes/, and playtest/ guides) for the state of the current branch, or for the
 files or area the user names.
 
@@ -41,7 +41,7 @@ narrows it, a documentation review answers every one of these, each under its ow
 report, even when the answer is "nothing found" (say what was checked):
 
 1. **Redundancy**: the same fact, table, list or explanation in more than one place (README,
-   PLAYER-GUIDE, FEATURES, `manual/*.html`, DEVELOPMENT*, patch notes, changelog, release notes).
+   LOADER, PLAYER-GUIDE, CHARACTERS, MAGIC, PLAYING-WITH-THE-MOD, FEATURES, RAVAGER, `manual/*.html`, DEVELOPMENT*, patch notes, changelog, release notes).
    Which copy is canonical, and what to delete or turn into a link.
 2. **Irrelevancy**: content that no reader of that page needs (process history, superseded designs,
    notes to self, details of removed features, material that belongs in the changelog or the
@@ -61,11 +61,11 @@ report, even when the answer is "nothing found" (say what was checked):
    of duplicates, and written for the player (not the developer)? Is every user-visible change in
    the diff or the git log since the last release in them? Does the HTML match the Markdown?
 7. **The loader**: the documentation of `dsloader/` and the start scripts (`.bat` files, dice log,
-   Show Save): what each does, its options, its files, how to start, and what a user sees.
+   Show Save; LOADER.md is the Loader's page, README.md install and start): what each does, its options, its files, how to start, and what a user sees.
    Check the docs against the loader's code and its `tests/`, and run the commands the docs give
    where they can run here.
 8. **The other documentation**: every remaining page in scope (README files, DEVELOPMENT*,
-   ITEMS, KITS, CREATURES, PEOPLE, GAME-BUGS, HOW-THE-GAME-WORKS, WEAPON-SPECS, DICE-LOG, manual/,
+   ITEMS, ITEMS-RAVAGER, KITS, OUTFITS, CREATURES, PEOPLE, GAME-BUGS, HOW-THE-GAME-WORKS, WEAPON-SPECS, DICE-LOG, manual/,
    `playtest/` guides, `reports/`). Check each page's claims, links and place in the index.
 9. **Missing**: features, options, rules, files, commands, known bugs and fixes that exist in the
    code, data or patch notes but have no documentation, and pages a reader would expect and cannot
@@ -85,7 +85,7 @@ report, even when the answer is "nothing found" (say what was checked):
     there a table of the same data elsewhere (redundancy)? Would prose be better, or a table
     instead of prose?
 12. **Features**: `FEATURES.md`, `manual/features.html`, the README's feature list and the
-    player's guide. Is each listed feature real, current, described the same way everywhere,
+    player's pages (PLAYER-GUIDE, CHARACTERS, MAGIC, PLAYING-WITH-THE-MOD). Is each listed feature real, current, described the same way everywhere,
     in a sensible group, and documented where the reader is told to look? Is any shipped feature
     (from the changelog and the code) not listed? Is any listed feature changed, merged or removed?
 

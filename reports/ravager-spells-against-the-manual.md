@@ -55,7 +55,7 @@ and effect in both games (effect numbers aside: the games number effects differe
 | **Produce Fire** (priest 4th) | its fire burns 1 round a level | 1 round | 1 round | leave (a ground fire that lasts; the 1d6 was made Shattered Lands' already, 2026-11-28) |
 | Insect Plague (priest 5th) | no damage in the record | 1 HP (1d1) | 1 HP a round, no spells | both have code of their own (unverified): check in play |
 | Conjure Water Elemental (priest 5th) | 1 turn a level | 10 rounds + 1 a level | 1 turn/level | leave (the sequel's three others: 10 rounds + 1 a level) |
-| Summon Insects (priest 3rd) | an effect, every priest | a summons, air priests | | known: user's choice 2026-11-30 to keep both ([spell lists](../obsidian-edition/PLAYER-GUIDE.md#spell-lists)) |
+| Summon Insects (priest 3rd) | an effect, every priest | a summons, air priests | | known: user's choice 2026-11-30 to keep both ([spell lists](../obsidian-edition/MAGIC.md#spell-lists)) |
 
 Cloudkill (1 round a level, no save) and Prayer, Remove Paralysis and Remove Curse (times on spells
 that act at once) differ too, but as the sequel's manual has them or with no effect in play.
@@ -112,7 +112,7 @@ poison, a save, Petrified) for the manual's seven rays and blinding (unverified)
 
 Otiluke's Resilient Sphere, Spider Strand, Anti-Magic Shell, Death Fog, Improved Slow, Delayed Blast
 Fireball (+1 a die), Forcecage, Mass Invisibility, Mordenkainen's Sword, Spell Turning, Control Undead,
-Monster Summoning IV and V (but see [spell lists](../obsidian-edition/PLAYER-GUIDE.md#spell-lists):
+Monster Summoning IV and V (but see [spell lists](../obsidian-edition/MAGIC.md#spell-lists):
 rolls that may summon nothing, user's choice 2026-11-30 to leave), Stone to Flesh, Flesh to Stone,
 Reincarnation, Sanctuary, Altruism, Hesitation, Music of the Spheres, Silence 15' Radius, Steal Breath,
 Create Smoke, Magical Vestment, Plant Growth, Stone Shape, Lungs of Water, Magma Blade, Quench Fire,

@@ -43,7 +43,7 @@
 
 ## The Dialogue tab
 
-([In the README](README.md#the-dialogue-tab).)
+([On the Loader's page](LOADER.md#the-dialogue-tab).)
 
 The game keeps the clicked reply's row at DS:1F0A while it flashes it; the log
 reads the reply's text from the game's own list.
@@ -63,7 +63,7 @@ mid-fight, when the game's last script ran on a fighter).
 
 ## The Journal tab
 
-([In the README](README.md#the-journal-tab).)
+([On the Loader's page](LOADER.md#the-journal-tab).)
 
 `dsloader/journal.py`. The dice log hands the journal each dialogue entry as it
 is made (after `_not_ours`, so not the log's own turn summaries), the reply

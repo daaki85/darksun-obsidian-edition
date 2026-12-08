@@ -1,6 +1,6 @@
 """The text of the wide character creation's information panel (Dark Sun Recompiled), read from
 the manual itself so the two never differ: each class's line and "How it plays" from
-PLAYER-GUIDE.md's class sections, each kit's description from its "Kits." paragraphs and the
+CHARACTERS.md's class sections, each kit's description from its "Kits." paragraphs and the
 multiclass kits' section, and each kit's gains and costs from KITS.md's tables.
 
 The program shows the entry of the character being made, as its sheet has it: a kit when one is
@@ -85,9 +85,9 @@ def _rows(lines: List[str]) -> Dict[str, List[str]]:
     return rows
 
 
-def entries(guide: Optional[str] = None, kits_md: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
+def entries(characters: Optional[str] = None, kits_md: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
     """[(key, {title, text, need, gives, costs}), ...] for every creation class and every kit."""
-    with open(guide or os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+    with open(characters or os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
         g = f.read().splitlines()
     with open(kits_md or os.path.join(HERE, "KITS.md"), encoding="utf-8") as f:
         rows = _rows(f.read().splitlines())
@@ -161,10 +161,10 @@ def _named(lines: List[str], names) -> Dict[str, str]:
     return out
 
 
-def races(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
+def races(characters: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
     """Each race (shown before a class is chosen): its paragraph, score changes, notes and the
-    classes it may take, from PLAYER-GUIDE.md's Races section."""
-    with open(guide or os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+    classes it may take, from CHARACTERS.md's Races section."""
+    with open(characters or os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
         g = f.read().splitlines()
     body = _section(g, "### Races")
     names = [n for _, n in sorted(game.RACE_NAMES.items())]
@@ -200,12 +200,15 @@ def _weapons(wield: str) -> str:
     return "Weapons made of %s" % parts[0]
 
 
-def spheres_and_disciplines(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
+def spheres_and_disciplines(characters: Optional[str] = None,
+                            guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
     """The priests' spheres (a short description, what each may wield) and the psionic disciplines
-    (a short description), from PLAYER-GUIDE.md's
-    Cleric section, its weapons by sphere and its Psionics section."""
-    with open(guide or os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+    (a short description), from CHARACTERS.md's Cleric section and its weapons by sphere, and
+    PLAYER-GUIDE.md's Psionics section."""
+    with open(characters or os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
         g = f.read().splitlines()
+    with open(guide or os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+        rules = f.read().splitlines()
     out: List[Tuple[str, Dict[str, str]]] = []
     cleric = _section(g, "### Cleric")
     wield = {row[0].lower(): row[1] for row in _table(cleric, "| Sphere | May wield |")}
@@ -213,7 +216,7 @@ def spheres_and_disciplines(guide: Optional[str] = None) -> List[Tuple[str, Dict
     for n, sphere in enumerate(game.SPHERE_NAMES, 1):
         out.append(("sphere %d" % n, {"title": "Sphere of " + sphere, "text": about[sphere],
                                       "wield": _weapons(plain(wield[sphere]))}))
-    psionics = _section(g, "## Psionics")
+    psionics = _section(rules, "## Psionics")
     fields = _named(psionics, DISCIPLINES)
     for n, discipline in enumerate(DISCIPLINES, 1):
         out.append(("discipline %d" % n, {"title": discipline.capitalize(), "text": fields[discipline]}))
@@ -241,11 +244,11 @@ def _limits(key: str, title: str) -> Optional[str]:
 SCORES = ("STR", "DEX", "CON", "INT", "WIS", "CHA")
 
 
-def multiclasses(guide: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
-    """[("multi 3,8", {title, text, uses, need}), ...]: each combination of classes, from PLAYER-GUIDE.md's
+def multiclasses(characters: Optional[str] = None) -> List[Tuple[str, Dict[str, str]]]:
+    """[("multi 3,8", {title, text, uses, need}), ...]: each combination of classes, from CHARACTERS.md's
     "What each combination gives and allows" table (the panel's subject when several classes and
     no kit are chosen); its needs every class's prime scores and the races it is open to."""
-    with open(guide or os.path.join(HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+    with open(characters or os.path.join(HERE, "CHARACTERS.md"), encoding="utf-8") as f:
         g = f.read().splitlines()
     number = {name.lower(): cls for cls, name in game.CREATION_CLASS_NAMES.items()}
     primes = {cls: plain(next(p for p in _paragraphs(_section(g, "### " + name))

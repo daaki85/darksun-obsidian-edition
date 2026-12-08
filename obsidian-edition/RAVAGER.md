@@ -8,7 +8,7 @@ with most of the mod, and a Shattered Lands party can go on into it. This page i
 there: how to start it, how the party comes across, and the mod's rules, screens and keys in the
 sequel, and [how it looks](#shattered-lands-look-in-the-sequel), with [its figures redrawn](#the-sequels-figures-redrawn). Which kits work there: [In Wake of the Ravager](KITS.md#in-wake-of-the-ravager). Which of
 the game's bugs are mended there: [the game's bugs](GAME-BUGS.md#in-wake-of-the-ravager). The levels
-past Shattered Lands': [the player's guide](PLAYER-GUIDE.md#in-wake-of-the-ravager). Its creatures, their sizes and redrawn
+past Shattered Lands': [the player's guide](CHARACTERS.md#in-wake-of-the-ravager). Its creatures, their sizes and redrawn
 figures: [Creatures](CREATURES.md#wake-of-the-ravager). Its dice log: [the dice log](DICE-LOG.md#in-wake-of-the-ravager).
 
 ## Starting the sequel
@@ -79,7 +79,7 @@ on its CREATE CHARACTERS screen. A window lists what came across.
   of Might (STR +1) as the sequel's Helm +1 of STR +1 and the Belt of Might (STR at least 24) as its Belt (SSI's
   pairs made them a plain Helm +1 and a leather chest piece), and a score or movement on any weapon in a hand
   counts, as in Shattered Lands (the sequel counted worn items only; [the sequel's own
-  powers](ITEMS.md#wake-of-the-ravagers-items)).
+  powers](ITEMS-RAVAGER.md#wake-of-the-ravagers-items)).
   A weapon's item box shows its damage against a large foe too, as Shattered Lands' does
   (`1D8+4/1D12+4`; [creature size](FEATURES.md#creature-size)). Its club and bow are wood and its sling leather, as in
   Shattered Lands (SSI made them of no material), so an earth or water cleric, druid or ranger may use
@@ -178,7 +178,7 @@ which bugs of its own are mended. First, what differs at more length.
 - **[A level cap by XP](FEATURES.md#level-cap-by-xp)** of its own in the sequel: **5,625,000 XP**, shared between a
   character's classes as Shattered Lands' 749,999 is, in place of the game's stop at 15th, with levels on to
   30th by AD&D's tables and THAC0, thief skills, spell slots and saving throws with them: [the higher
-  levels](PLAYER-GUIDE.md#in-wake-of-the-ravager), class by class.
+  levels](CHARACTERS.md#in-wake-of-the-ravager), class by class.
 
 **Rules**
 
@@ -192,7 +192,7 @@ which bugs of its own are mended. First, what differs at more length.
   gives its targets protection from lightning, nor +5 on their save; Heat Exhaustion allows no save; Thorns of
   Binding lasts 1 turn + 1 turn a level; Sunray blinds 1d3 rounds, and Symbol of Persuasion lasts 2d10 turns (the
   manual's 1 to 20). Ironskin stops a blow a caster level, and Bestow Curse works [as in Shattered
-  Lands](PLAYER-GUIDE.md#the-spells-and-powers-it-changes) (its record gave 1 turn a level); Heat
+  Lands](MAGIC.md#the-spells-and-powers-it-changes) (its record gave 1 turn a level); Heat
   Exhaustion's -1, the same Cursed, goes the same way. What is left, and why: [the report](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-spells-against-the-manual.md).
 - **Items weigh what they do in Shattered Lands** (most weighed nothing: [the sequel's own
   bugs](GAME-BUGS.md#the-sequels-own-bugs)), so the sequel's own rules of [weight and
@@ -270,7 +270,7 @@ there. "—" means it is as in Shattered Lands.
 | [Multiclass hit points](FEATURES.md#multiclass-hit-points) | yes | — |
 | [Hit dice: the better of two](FEATURES.md#hit-dice-the-better-of-two) | yes, the same switch | — |
 | [Scores and hit points as rolled](FEATURES.md#scores-and-hit-points-as-rolled) | yes | — |
-| [AD&D's class tables](FEATURES.md#adds-class-tables) | yes | on to the sequel's higher levels ([the tables](PLAYER-GUIDE.md#in-wake-of-the-ravager)) |
+| [AD&D's class tables](FEATURES.md#adds-class-tables) | yes | on to the sequel's higher levels ([the tables](CHARACTERS.md#in-wake-of-the-ravager)) |
 | [CON as in AD&D](FEATURES.md#con-as-in-add) | yes | — |
 | [Ages and magical aging](FEATURES.md#ages-and-magical-aging) | yes | the party ages between the games ([taking it across](#taking-the-party-to-wake-of-the-ravager)); Restore Youth too; the hair greys on the map and in a fight |
 | [Dual-classing as the manual has it](FEATURES.md#dual-classing-as-the-manual-has-it) | yes | — |
@@ -377,7 +377,7 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   the sequel's own things (quest items, keys, notes, potions, its gems and named weapons), drawn by the same
   hands ([the comparison, icon by icon](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md)).
   Five items the sequel gave no picture, which looked like an empty slot, have one: the Net +1, the Metal
-  Dagger +1 and +2, Darts +1 and the Crystal Rod ([which picture each](ITEMS.md#wake-of-the-ravagers-items)).
+  Dagger +1 and +2, Darts +1 and the Crystal Rod ([which picture each](ITEMS-RAVAGER.md#wake-of-the-ravagers-items)).
 - **Class pictures on the inventory**: as in Shattered Lands, the inventory shows a full-length picture
   dressed for the character's classes: a human in the active class's clothes (eight classes, the man and
   the woman), the dwarf, elf, half-elf, half-giant, halfling and mul in a picture for each class and
@@ -492,7 +492,7 @@ Every room checked in play: [the furniture review](https://github.com/daaki85/da
 
 ## The mod's gear in the sequel
 
-[The item tables](ITEMS.md#wake-of-the-ravagers-items) list every item of the sequel and where it is.
+[The item tables](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) list every item of the sequel and where it is.
 Wake of the Ravager has no short sword at all and no magic pick, and few magic great axes, cahulaks,
 staff slings and polearms. The mod adds 14 magic weapons, +1 to +3, plain-named as the game's own,
 and puts the 15 plain items the mod brought to Shattered Lands (bone, metal and obsidian short swords,
@@ -574,7 +574,7 @@ two shops beside the plain one, and the bracers it already holds stay the sequel
 
 **Helmine's Net +1.** The sequel's only Nets +1 are the two Helmine carries, and in the game she kept both, so
 no player ever had one. With the Loader she gives one of them with the Stalkercloak when the party frees her
-from the air drakes' nest ([the net's row](ITEMS.md#wake-of-the-ravagers-items)).
+from the air drakes' nest ([the net's row](ITEMS-RAVAGER.md#wake-of-the-ravagers-items)).
 
 **Kalaobuta's book and club when she is charmed.** A charm (Charm Person, Charm Mammal) that ends the fight in
 the templars' meeting room takes Kalaobuta off the map, as the game does with every charmed foe when its fight
@@ -589,7 +589,7 @@ seventeen (Agafari Sage, Sandstrider, the Metal Dagger +1, the Trikal +2, the Do
 +3, the Darts +1 and Arrow of Binding, the Javelin +2 and Javelin Lightning, the Arrow of Harm, the Helm +3,
 the Shield +3, the Leather Armor +3 of Free Action, the Scale Armor +1, the two Ioun Stones, the Circlet of
 Clarity and the Gem of Sunray) is in a new game, with the sequel's own stats; the Ioun Stone that gave
-movement +0 gives WIS +1. Where each is: [the sequel's items](ITEMS.md#wake-of-the-ravagers-items) (marked
+movement +0 gives WIS +1. Where each is: [the sequel's items](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) (marked
 "the mod: no one had it").
 
 A game saved before keeps what its people and chests had, but Notaku's stall gets the dagger as the mod's
@@ -598,7 +598,7 @@ Lands' Belt of Might, Helm of Might and Helm of Contemplation become with a part
 
 **Materials.** The sequel's arrows and darts are wooden with the Loader, its helms and gloves leather or
 metal, its Crystal Sword obsidian and Promere Hammer metal, each as Shattered Lands has the same kind of item
-(the sequel gave them none); [the plain items' table](ITEMS.md#plain-weapons-and-armour-in-the-sequel) says
+(the sequel gave them none); [the plain items' table](ITEMS-RAVAGER.md#plain-weapons-and-armour-in-the-sequel) says
 which. The Chameleon Gloves a Shattered Lands party brings are Shattered Lands' own again: leather, worn in a hand
 and blinding whoever they touch (the sequel had given them a gem's type, of no material and no weapon).
 

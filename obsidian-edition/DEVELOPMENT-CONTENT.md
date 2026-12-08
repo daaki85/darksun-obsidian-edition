@@ -1144,8 +1144,8 @@ the game's data by `python -m dsloader.docicons GAME_FOLDER`, from the Loader's
 copy of `SEGOBJEX.GFF` in `dos/` (start the game from the Loader once first) and
 the game's palette: each picture twice its size, the rest transparent.
 `docicons.ICONS` names each image's object; a new item needs its line there, and
-`tests/test_docicons.py` checks that every icon the guide shows is there. Wake of the Ravager's (ITEMS.md's
-"Wake of the Ravager's items", `wotr-*.png`) come from an `OBJEX.GFF` and the sequel's palette (RESOURCE.GFF's
+`tests/test_docicons.py` checks that every icon the guide shows is there. Wake of the Ravager's (ITEMS-RAVAGER.md,
+`wotr-*.png`) come from an `OBJEX.GFF` and the sequel's palette (RESOURCE.GFF's
 PAL 1000) with `--ravager WOTR_FOLDER`, by `docicons.RAV_ICONS`. WOTR_FOLDER must hold the **Loader's copy**
 of the objects under the name `OBJEX.GFF` (`dos/OBJEX2.GFF`, made at a start of the sequel with Shattered
 Lands' folder set; a link will do) beside the sequel's `RESOURCE.GFF`: the page shows the pictures the mod

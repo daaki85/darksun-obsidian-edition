@@ -176,7 +176,7 @@ class TablesTests(unittest.TestCase):
 
 
 class GuideSlotTests(unittest.TestCase):
-    """PLAYER-GUIDE.md's spell slot tables: every cell the tables' (tables.slots; Wake of the Ravager's
+    """MAGIC.md's spell slot tables: every cell the tables' (tables.slots; Wake of the Ravager's
     tables.rav_slots), a ranger's in Shattered Lands and WIS's bonus slots the games' own rule as the Loader reads
     it (GameData.max_spell_slots on test_slots' tables), and those tables read in both programs."""
     HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -189,7 +189,7 @@ class GuideSlotTests(unittest.TestCase):
 
     def section(self):
         """The spell slots section's tables: [(the header's cells, [each row's cells])]."""
-        with open(os.path.join(self.HERE, "PLAYER-GUIDE.md"), encoding="utf-8") as f:
+        with open(os.path.join(self.HERE, "MAGIC.md"), encoding="utf-8") as f:
             page = f.read()
         body = page[page.index("\n### Spell slots\n"):page.index("\n### Learning preserver spells\n")]
         found, rows = [], None

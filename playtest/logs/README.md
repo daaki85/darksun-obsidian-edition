@@ -512,6 +512,7 @@ schedules and diffs a log made or used.
 | [2026-12-08](2026-12-08-hold-person-thri-kreen.md) | Hold Person on a thri-kreen: the game's own person test (races 1-7), no save; the dice log's new line |
 | [2026-12-08](2026-12-08-spell-immunity-lines.md) | Every spell immunity in the dice log: Free Action, WIS/INT 19+, undead, Minor Globe, fire clerics, Hold Undead on the living; both games, no save |
 | [2026-12-08](2026-12-08-thri-kreen-missile-dodge.md) | The thri-kreen's missile dodge from 7th level: arrows and throws, d20 over 8, both games; its dice log line |
+| [2026-12-08](2026-12-08-docs-pictures-retake.md) | 22 docs pictures retaken for Cilla's outfit, the human paintings, the Loader cards' paintings and the 08:00 clock; captions changed |
 | [2026-12-08](2026-12-08-natural-attack-thac0.md) | Bite and claw THAC0 on Recompiled's wide inventory: from the Loader's party file, both games; the kit's `PT_WIDE_SHEETS` |
 | [2026-12-08](2026-12-08-scar-third-henchman.md) | Scar's third henchman left in the pens (a clone of 229), and every clone made its kind's |
 | [2026-12-08](2026-12-08-party-panel-portraits.md) | The Loader's Characters cards show the class paintings, both games (live window over a loaded save) |
@@ -637,3 +638,5 @@ schedules and diffs a log made or used.
 | [2026-12-08-kreen-champion-body.png](files/2026-12-08-kreen-champion-body.png) | [The same](2026-12-08-chitinward-spread.md): a picture the log names |
 | [2026-12-08-natural-thac0-sl.png](files/2026-12-08-natural-thac0-sl.png) | [The same](2026-12-08-natural-attack-thac0.md): a picture the log names |
 | [2026-12-08-natural-thac0-ravager.png](files/2026-12-08-natural-thac0-ravager.png) | [The same](2026-12-08-natural-attack-thac0.md): a picture the log names |
+| [2026-12-08](2026-12-08-brighter-wider-lights.md) | Brighter, wider lights at night, both games and Recompiled's wide view |
+| [2026-12-08](2026-12-08-lit-target-shots.md) | No -2 to shoot in the dark at a lit target |

@@ -26,8 +26,10 @@ class DocIconsTests(unittest.TestCase):
 
     def test_guide_icons_there(self):
         """Every icon the item tables show is in docs/items, and has a picture to draw it from."""
-        with open(os.path.join(ROOT, "ITEMS.md"), encoding="utf-8") as f:
-            names = set(re.findall(r"docs/items/([a-z0-9-]+)\.png", f.read()))
+        names = set()
+        for doc in ("ITEMS.md", "ITEMS-RAVAGER.md"):
+            with open(os.path.join(ROOT, doc), encoding="utf-8") as f:
+                names |= set(re.findall(r"docs/items/([a-z0-9-]+)\.png", f.read()))
         self.assertTrue(names)
         for name in names:
             self.assertTrue(name in docicons.ICONS or name in docicons.RAV_ICONS, name)
@@ -36,7 +38,8 @@ class DocIconsTests(unittest.TestCase):
     def test_no_unused_icons(self):
         """Every picture in docs/items is shown by the README, the features page, the item tables or the player's guide."""
         shown = set()
-        for doc in ("README.md", "FEATURES.md", "ITEMS.md", "PLAYER-GUIDE.md"):
+        for doc in ("README.md", "FEATURES.md", "ITEMS.md", "ITEMS-RAVAGER.md", "PLAYER-GUIDE.md", "CHARACTERS.md", "MAGIC.md",
+                    "PLAYING-WITH-THE-MOD.md"):
             with open(os.path.join(ROOT, doc), encoding="utf-8") as f:
                 shown |= set(re.findall(r"docs/items/([a-z0-9-]+)\.png", f.read()))
         self.assertEqual(set(docicons.ICONS) | set(docicons.RAV_ICONS), shown)

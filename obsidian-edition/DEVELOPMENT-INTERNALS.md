@@ -136,7 +136,7 @@ Limitations:
   middle of play is seen only when its clock is earlier than the game's was; a
   later one's effects may be listed as if just cast.
 - Dialogue speakers are portrait numbers until the log learns their names or you
-  name them (see [the Dialogue tab](README.md#the-dialogue-tab)): the game
+  name them (see [the Dialogue tab](LOADER.md#the-dialogue-tab)): the game
   doesn't keep a name with the dialogue. A learned name is the creature the
   conversation was started on, so a scene in which one face speaks for someone
   else would get that someone's name.
@@ -236,7 +236,7 @@ the one place for the sizes; the sections after them name the symbols only.
 | Conventional (0-9FFFh) | 640 KB | DOS and the shell 8 KB; the game the rest: 97 KB free with the map open (the unmodded game's 57 KB) |
 | C000h-C7FFh | 32 KB | the video BIOS (ROM) |
 | C800h-C9FFh | 8 KB | DOSBox's own tables (`DOS_PRIVATE_SEGMENT`, handed out from C800h up: to C8C0h with the game running) |
-| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 77.6 KB (79,440 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 1355h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); before quick save and the squares, 26,256 throughout a fight, a shop and a spell's picture ([log](../playtest/logs/2026-11-19-final-audit-memory.md)) |
+| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 77.6 KB (79,472 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 1357h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); before quick save and the squares, 26,256 throughout a fight, a shop and a spell's picture ([log](../playtest/logs/2026-11-19-final-audit-memory.md)) |
 | F000h-FFFFh | 64 KB | the BIOS (ROM) |
 | 1 MB-1 MB+64 KB | 64 KB | the HMA (A20 on): DSCLOG's [far block](#the-far-block), 65,484 bytes, 36 free |
 | above | 31 MB (`memsize=32`) | XMS: the game's memory layer (VMEM) |
@@ -266,7 +266,7 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-79,216 bytes: the 32-byte header, the segment's image of 63,840 and the tail's 15,344 (`TAIL_BYTES`).
+79,248 bytes: the 32-byte header, the segment's image of 63,872 and the tail's 15,344 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the memory passes' logs
@@ -274,10 +274,10 @@ What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and th
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 62,848 + `AFTER_INSTALL` 992) | 63,840 bytes | 65,536 | 1,696 bytes: 1,440 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 62,880 + `AFTER_INSTALL` 992) | 63,872 bytes | 65,536 | 1,664 bytes: 1,408 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,045 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,137 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,667 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 1,051 (about 17 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so since 2026-11-29 (Daaki's choice; until then against `UMB_PLAIN`, with 34 left). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,047 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,135 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,669 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 1,049 (about 17 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so since 2026-11-29 (Daaki's choice; until then against `UMB_PLAIN`, with 34 left). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 56 names, 44 types | the same | 0: a new one raises both sides' count; it costs no resident memory (the game's tables are as long as the chunks) |
 
@@ -501,8 +501,8 @@ there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 62,208, so 3,328 bytes of the segment free, 1,280 past `MARGIN`; `UMB_NEED` 6,095 and
-`UMB_KEPT` 6,379 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
+`IMAGE_END` 62,240, so 3,296 bytes of the segment free, 1,248 past `MARGIN`; `UMB_NEED` 6,135 and
+`UMB_KEPT` 6,419 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
 routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
@@ -1331,7 +1331,7 @@ begins or ends something the player would call a quest belongs in its table too.
 ## The game's bugs left alone
 
 Bugs of DSUN.EXE that are known but not fixed, because nothing in play reaches them or they don't show
-(Shattered Lands Enhanced's list, checked 2026-11-29:
+(Shattered Lands Enhanced's list, checked 2026-11-29, and its two later entries on 2026-12-08:
 [the report](../reports/enhanced-kept-bugs-2026-11-29.md)).
 The user's ask (2026-11-29): keep them in mind, so that **a change that could reach one fixes it first**.
 The addresses are Shattered Lands'. The sequel is likely alike where nothing says otherwise.
@@ -1352,6 +1352,8 @@ The addresses are Shattered Lands'. The sequel is likely alike where nothing say
 | printf: "%n" printed as "n", a left-justified field padded with the letter, a string's precision ignored (3 entries) | the formatter | used those in a format the game prints (the game uses only numbers and `%.2d`) |
 | A picture's frame removal losing 1 from a size's low word | 5379Dh (the `sbb word [si],0` at 539ABh, which should take the high word) | added a picture of 64 KiB plus 0 to 3 bytes |
 | Wrapped text whose last word is wider than a line runs past its end | 14F9Bh | added a word wider than a text line |
+| The huge memory move does nothing for a move of 1 byte (its length less 2 tested for a borrow: 1 is taken for 0), so a picture's frame removal of 1 byte to move leaves it in place (2026-12-08) | the move 15F8Fh (the sequel 184BFh); the frame removal 5379Dh (the sequel 57E0Dh) | added a picture with a frame of 1 byte, or moved 1 byte with it (the smallest move now is 5 bytes: every picture's frames, the game's and the mod's, both games) |
+| A shop opened with a thing that is not a creature leaves the six trade cells' numbers from the last shop (DS:9408h, the sequel's 9B7Ah): the screen can offer their items, or item 0, for sale (2026-12-08) | the inventory's opening 6C1ABh (the creature test at 6C435h; the sequel 7BC90h); the numbering 8347Ah (the sequel's clear at 906E7h) | made a script's SHOP (command 24h) name a thing that is not a creature: every SHOP of both games' and the mod's scripts names a creature |
 | A use-with object's second key compared on the list's first node only | 9720h | relied on USE WITH being offered for the second item of a later use-with script |
 | The active window after a redraw is the bottom one | 2C313h | relied on the active window after a redraw |
 | An action menu already open is not moved to the place asked | DS:9CDCh | opened a menu that is already open somewhere else |
