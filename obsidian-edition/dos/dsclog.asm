@@ -26979,7 +26979,8 @@ DARK_SHOT  equ 2                ; (a shot's to hit in the dark without infravisi
 
 ; NIGHT_HIT: AX what the night adds to PROBE_ATTACKS' attacker's to hit (its sheet [BP+10h], a missile
 ; with [BP+16h] above 1): an undead's 1 at night; a shot DARK_SHOT less in the dark by a race without
-; infravision (NO_INFRAVISION, races 0-15); else 0 (daynight.night_to_hit). Others kept. (A fire cleric's
+; infravision (NO_INFRAVISION, races 0-15) at a target in the dark (not lit: worldlights.LIT); else 0
+; (daynight.night_to_hit). Others kept. (A fire cleric's
 ; level in the sun and Turn Undead's hit dice at night: FIRE_SUNS in SKY_LEVEL, TU_SITE.)
 night_hit:
         push bx
@@ -26998,8 +26999,16 @@ night_hit:
         jle .zero               ; (melee)
         mov ax, NO_INFRAVISION
         bt ax, bx
-        mov ax, -DARK_SHOT
-        jc .out                 ; (no infravision)
+        jnc .zero               ; (infravision)
+        mov bx, [TARGET]        ; (a target standing in a light is seen: the top bit of its WORLD_PROFILES
+        cmp bx, 320             ;   kind byte, the Loader's, worldlights.lit_things; Daaki's 2026-12-08)
+        jae .dark
+        shl bx, 1
+        mov es, [cs:tail_seg]
+        test byte [es:world_profiles + bx], 0x80
+        jnz .zero
+.dark:  mov ax, -DARK_SHOT
+        jmp .out
 .zero:  xor ax, ax
         jmp .out
 .one:   mov ax, 1

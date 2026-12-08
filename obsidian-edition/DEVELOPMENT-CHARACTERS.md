@@ -818,7 +818,10 @@ member under the sky or on such a map. The low four bits stay each member's open
 - `NIGHT_HIT` (SL: `PROBE_ATTACKS` after `ELF_HIT`, AX taken off the THAC0; sequel: `OFF_HAND` after
   `ELF_HIT`, `[BP+0Ah]` changed in place): an undead attacker (race 9) 1 better at night; with `DN_DARK` a
   missile (`[BP+16h]` above 1) 2 worse by a race in `NO_INFRAVISION` (a bit a race: human 1, half-giant 5,
-  halfling 6, mul 7, thri-kreen 8). Only dwarves, elves and half-elves have infravision (60 feet) in the Dark
+  halfling 6, mul 7, thri-kreen 8), unless the target (SL's `TARGET` 494Ah, the sequel's 4206h) stands in a
+  light: the top bit (`worldlights.LIT`) of its kind byte in `WORLD_PROFILES`, which the Loader sets at night for
+  every combatant inside the outer octagon of a party light, a map light or its own (`worldlights.lit_things`,
+  the radii read from the helper's `light_sizes.inc` tables; Daaki's, 2026-12-08). Only dwarves, elves and half-elves have infravision (60 feet) in the Dark
   Sun races' write-ups for 2nd edition (athas.org's "Dark Sun Races"); the games' own manuals give races none.
 - `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
   cell, the record's HD word's high byte 1 so the dice log says so.

@@ -11769,6 +11769,7 @@ light_dirty:
         jae .next
         shl bx, 1
         movzx ax, byte [cs:world_profiles+bx]
+        and al, 0x7F                    ; (the top bit: the thing standing in a light, NIGHT_HIT's)
         shr bx, 1
         jmp .source
 .party:
@@ -30567,12 +30568,20 @@ night_hit:
         mov ax, NO_INFRAVISION
         bt ax, bx
         jnc .out                        ; (a race that sees in the dark)
-        add word [bp + 0x0A], DARK_SHOT
+        mov bx, [TARGET]                ; (a target standing in a light is seen: the Loader's top bit of
+        cmp bx, 320                     ;   its WORLD_PROFILES kind byte, Daaki's 2026-12-08)
+        jae .unlit
+        shl bx, 1
+        mov es, [cs:tail_seg]
+        test byte [es:world_profiles + bx], 0x80
+        jnz .out
+.unlit: add word [bp + 0x0A], DARK_SHOT
 .out:   pop es
         pop bx
         pop ax
 .ret:   ret
 
+; (NIGHT_HIT: the shot's -DARK_SHOT none when its target stands in a light, worldlights.lit_things.)
 ; NIGHT_HD: AX (an undead's hit dice, for Turn Undead) 1 more at night, AH 1 to say so (TU_HD's: the dice
 ; log's "1 HD more at night"). Others kept.
 night_hd:

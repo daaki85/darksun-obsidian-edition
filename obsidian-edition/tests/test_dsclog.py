@@ -1817,6 +1817,25 @@ class SpecializeTests(unittest.TestCase):
         finally:
             self.mu.mem_write(hdr + 350, bytes(1))
 
+    def test_night_hit_lit_target(self):
+        """NIGHT_HIT: a shot in the dark at a target standing in a light (the Loader's top bit of its WORLD_PROFILES
+        kind byte, worldlights.LIT) has no -2 (Daaki's, 2026-12-08); the same target unlit, -2; a melee blow as it was."""
+        from dsloader import daynight
+        from test_nighttint import tail_labels
+        hdr = TSR * 16 + load_image().find(HDR_SIG)
+        tail, = struct.unpack("<H", self.mu.mem_read(hdr + 1834, 2))
+        bit = tail * 16 + tail_labels(None)["world_profiles"] + 2 * 9  # (the target: thing 9)
+        try:
+            self.mu.mem_write(hdr + 350, bytes((daynight.DN_NIGHT | daynight.DN_DARK,)))
+            for lit, want in ((0, 17), (0x80, 15)):
+                with self.subTest(lit=lit):
+                    self.mu.mem_write(bit, bytes((lit | 1,)))
+                    self.assertEqual(self.attack(2, self.BOW, missile=True, race=1, target_race=1)[1], want)
+            self.assertEqual(self.attack(3, self.LONG_SWORD, race=1, target_race=1)[1], 15)
+        finally:
+            self.mu.mem_write(hdr + 350, bytes(1))
+            self.mu.mem_write(bit, bytes(1))
+
     def test_kit_shot(self):
         """PROBE_ATTACKS marks a party member's shot or throw in the header's +360 (KIT_SHOT: bit N
         for member N, set for a missile, cleared for melee) for PROBE_POISON; a monster's nothing."""

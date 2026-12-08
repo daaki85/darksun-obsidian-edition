@@ -60,7 +60,7 @@ world_collect:
         jae .next
         shl bx, 1
         mov ax, [cs:world_profiles+bx]
-        test al, al
+        and al, 0x7F                ; (its top bit is the thing standing in a light: NIGHT_HIT's)
         jz .next
         movzx dx, al
         mov [cs:light_centres+si+4], dx

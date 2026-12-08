@@ -1,5 +1,7 @@
-"""Light profiles for live map things, indexed by the picture the game is drawing."""
+"""Light profiles for live map things, indexed by the picture the game is drawing, and which things stand
+in a light (LIT: the profile byte's top bit, the helpers' NIGHT_HIT reads it)."""
 import struct
+from typing import Set, Tuple
 from . import game, hover, npclights, rings, targeting
 
 # A profile and the distance below the top of the sprite to its flame, wick or coals.
@@ -60,3 +62,54 @@ def profiles(gd, ravager, *, daytime_sky=None):
                 continue
         lights[2*thing:2*thing+2] = bytes(rules[picture])
     return bytes(lights)
+
+
+LIT = 0x80  # (a profile's kind byte: the thing stands in a light; the kinds are 1-5)
+RADII = (30, 44, 60, 18, 24)  # (each kind's outer radius: dos/light_sizes.inc's, read from the helper when it has them)
+
+
+def centre(data: bytes, thing: int, kind_height: Tuple[int, int], ravager: bool) -> Tuple[int, int]:
+    """A map light's centre on the map, as the helpers' WORLD_COLLECT puts it: the picture's middle across,
+    the profile's depth below its top."""
+    at = thing * targeting.MAP_THING_SIZE
+    left, top = struct.unpack_from("<hh", data, at + 3)
+    width = data[at + (0x13 if ravager else 0x12)]
+    rise = struct.unpack_from("<b", data, at + (0x0E if ravager else 0x0D))[0]
+    return left + width // 2, top + kind_height[1] - rise
+
+
+def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) -> Set[int]:
+    """The map things (combatants) standing in a light: inside the outer band of a party member's light
+    (its feet 8 above, as the helpers centre it), a map light's or a bearer's own, the same octagon the
+    helpers draw. Daaki's rule (2026-12-08): a shot at a lit target has no -2 in the dark (NIGHT_HIT)."""
+    size = targeting.MAP_THING_SIZE
+    data = gd.guest.read(gd.ds * 16 + targeting.MAP_THINGS, COUNT * size)
+    feet = targeting.MAP_FEET
+
+    def place(thing):
+        x, y = struct.unpack_from("<hh", data, thing * size + feet)
+        return x, y - 8
+    centres = [place(t) + (radii[equipped[t] - 1],) for t in range(4) if 1 <= equipped[t] <= 3]
+    centres += [centre(data, t, (world[2 * t] & ~LIT, world[2 * t + 1]), ravager) + (radii[(world[2 * t] & ~LIT) - 1],)
+                for t in range(COUNT) if 1 <= world[2 * t] & ~LIT <= 5]
+    if not centres:
+        return set()
+    lit = set()
+    for thing in gd.combatants():
+        if thing >= COUNT:
+            continue
+        x, y = place(thing)
+        for cx, cy, r in centres:
+            dy = abs(y - cy)
+            if dy < r and abs(x - cx) <= min(r - dy // 2, 2 * (r - dy)):
+                lit.add(thing)
+                break
+    return lit
+
+
+def with_lit(world: bytes, lit) -> bytes:
+    """WORLD with LIT set in each lit thing's kind byte."""
+    out = bytearray(world)
+    for thing in lit:
+        out[2 * thing] |= LIT
+    return bytes(out)

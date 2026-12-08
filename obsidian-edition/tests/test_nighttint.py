@@ -322,6 +322,41 @@ class CarrierPriorityTests(unittest.TestCase):
                 self.assertEqual(nighttint.carriers(gd, 0), bytes((count, 0, 0, 0)))
 
 
+class LitThingsTests(unittest.TestCase):
+    def test_who_stands_in_a_light(self):
+        """worldlights.lit_things (Daaki's 2026-12-08: a lit target is shot without the dark's -2): a combatant
+        inside a party light's or a map light's outer octagon, the bearer itself too; one outside, or a thing
+        that is no combatant, not."""
+        from dsloader import targeting, worldlights
+        size = targeting.MAP_THING_SIZE
+        data = bytearray(worldlights.COUNT * size)
+
+        def put(thing, feet=None, left_top=None, width=0):
+            at = thing * size
+            if feet:
+                struct.pack_into("<hh", data, at + targeting.MAP_FEET, *feet)
+            if left_top:
+                struct.pack_into("<hh", data, at + 3, *left_top)
+                data[at + 0x12] = width
+        put(0, feet=(100, 108))                      # (a torch bearer: its light centred at (100, 100))
+        put(5, feet=(125, 108))                      # (25 across: inside the torch's 30)
+        put(6, feet=(135, 108))                      # (35 across: outside)
+        put(7, feet=(400, 300))                      # (beside the brazier's centre)
+        put(8, feet=(100, 120))                      # (inside the torch's pool, but no combatant)
+        put(40, left_top=(390, 280), width=20)       # (a brazier: kind 1, its flame 12 below the top)
+        world = bytearray(worldlights.EMPTY)
+        world[80:82] = bytes((1, 12))
+        gd = Mock()
+        gd.ds = 0
+        gd.guest.read.side_effect = lambda at, n: bytes(data[at - targeting.MAP_THINGS:][:n])
+        gd.combatants.return_value = {0: 0, 5: 9, 6: 10, 7: 11}
+        lit = worldlights.lit_things(gd, False, bytes(world), bytes((1, 0, 0, 0)))
+        self.assertEqual(lit, {0, 5, 7})
+        marked = worldlights.with_lit(bytes(world), lit)
+        self.assertEqual((marked[0], marked[10], marked[12], marked[14], marked[80]), (0x80, 0x80, 0, 0x80, 1))
+        self.assertEqual(worldlights.lit_things(gd, False, worldlights.EMPTY, bytes(4)), set())
+
+
 class Memory:
     def __init__(self):
         self.mem = bytearray(0x110000)

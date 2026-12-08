@@ -221,7 +221,8 @@ limits:
   priest spells too (with Day and night off, every hour is day); at
   night (Day and night on) under the open sky a shot is 2 worse to hit unless
   the shooter is a dwarf, elf or half-elf (the races that see in the dark: by the Dark Sun rules
-  humans, half-giants, halflings, muls and thri-kreen don't). Undead are 1 better to hit at night,
+  humans, half-giants, halflings, muls and thri-kreen don't), or the target stands in a light (a
+  party member's torch, lantern or coin, a brazier, fire or candle, or a light it carries itself). Undead are 1 better to hit at night,
   and count a hit die more against Turn Undead. [Day and night](PLAYING-WITH-THE-MOD.md#day-and-night).
 
   ```
