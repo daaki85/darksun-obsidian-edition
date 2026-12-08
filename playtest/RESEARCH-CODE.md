@@ -257,6 +257,17 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   DSUNLOG.EXE (`ravager` after it for the sequel, which needs the sequel's files as `game/ds2`: a link to
   `$PLAYTEST_WORK/rav` does).
 
+- **A pointer fault in a player's video: measure it first, then record the same moves here** (2026-12-08, the
+  doubled arrow, recompiled #150). Take every frame (`ffmpeg -i VIDEO -vf fps=10`) and find the arrows by their
+  pale outline pixels (R, G > 200, B > 170) under the board. Two arrows a fixed window distance apart at every
+  speed means the drawn shape itself holds two arrows. Two that trail by the mouse's speed means a stray copy
+  in the game's picture. To record here at the player's window size (`xdotool windowsize W 1292 718`), run
+  `ffmpeg -f x11grab -framerate 15 -video_size 1292x718 -i :55.0+0,0 -c:v libx264 -preset ultrafast -qp 0 OUT.mkv`
+  in the background while `xdotool mousemove` glides in steps of about 40 ms. Its pictures are timed by the
+  Linux runtime: the doubled arrow of Daaki's Windows video never showed here, before the fix or after it, even
+  with four busy loops running, so a unit test in `tests/wide_pointer.c` stands in for it. A lit icon's pale
+  pixels count as an arrow too: look at any frame the count flags before believing it.
+
 ### Wake of the Ravager on the recompiled program, beside DOSBox
 
 (2026-11-28, logs/2026-11-28-ravager-recompiled.md; the program's `build/ds2o`, the mod's sequel with DSCLOG2.)
