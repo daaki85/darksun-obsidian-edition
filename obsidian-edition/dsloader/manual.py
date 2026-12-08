@@ -2,7 +2,7 @@
 for the release zip. Each page is made from its Markdown, which stays the source (and reads the
 same on GitHub): README.md is the start page (index.html), then the Loader's window, the player's guide (the rules of play, the
 characters, magic, and playing with the mod), the features
-and rules, the outfits and portraits, the kits, Wake of the Ravager, the weapon specs, the items, the creatures, the people, the game's bugs fixed, the dice log, how the original
+and rules, the outfits and portraits, the kits, Wake of the Ravager, the weapon specs, the items, the sequel's items, the creatures, the people, the game's bugs fixed, the dice log, how the original
 game works, and the patch notes (../PATCH-NOTES.md, as changes.html). The Loader's Help button
 opens the start page.
 
@@ -63,6 +63,7 @@ PAGES = (
     ("ravager.html", "obsidian-edition/RAVAGER.md", "Wake of the Ravager", ""),
     ("weapon-specs.html", "obsidian-edition/WEAPON-SPECS.md", "Weapon specs", ""),
     ("items.html", "obsidian-edition/ITEMS.md", "Items", "spoilers"),
+    ("items-ravager.html", "obsidian-edition/ITEMS-RAVAGER.md", "Wake of the Ravager's items", "spoilers"),
     ("creatures.html", "obsidian-edition/CREATURES.md", "Creatures", "spoilers"),
     ("people.html", "obsidian-edition/PEOPLE.md", "People", "spoilers"),
     ("game-bugs.html", "obsidian-edition/GAME-BUGS.md", "The game's bugs, fixed", "some spoilers"),

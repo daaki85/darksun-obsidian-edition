@@ -756,7 +756,7 @@ where the mod's are in ***bold italics***.
 Shattered Lands' weapons of the same kind and material are (the Loader gives them Shattered Lands'
 lists; Agafari Sage, of a kind and material Shattered Lands hasn't, by its rule for wooden weapons),
 and the kits' rules as above. Its magic weapons,
-by weapon spec ([where each is](ITEMS.md#magic-weapons-in-the-sequel); the mod's marked \*): long
+by weapon spec ([where each is](ITEMS-RAVAGER.md#magic-weapons-in-the-sequel); the mod's marked \*): long
 swords Bloodletter +4, Metal Longsword +2, Obsidian Longsword +2, El's Drinker +2, Life Stealer +2,
 Metal Longsword +1, Agafari Sage +1; clubs Toothed Club +2, Beast Club +2; daggers Sandstrider +3,
 Stone Dagger +2, Metal Dagger +2, Stone Dagger +1, Metal Dagger +1; short swords Short Sword\* +3

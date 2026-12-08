@@ -32,7 +32,8 @@ with most of the mod, and your party can go on into it ([Wake of the Ravager](RA
   - [kits](KITS.md): every kit's gains, costs and starting gear;
   - [Wake of the Ravager](RAVAGER.md): the sequel from the Loader, your party taken across, and the mod there;
   - [weapon specs](WEAPON-SPECS.md): weapon specialization, who picks what, and the attacks a round;
-  - [items](ITEMS.md) (spoilers): every item and where it is;
+  - [items](ITEMS.md) (spoilers): every item and where it is, and [Wake of the Ravager's items](ITEMS-RAVAGER.md)
+    (spoilers), the sequel's;
   - [creatures](CREATURES.md) (spoilers): every one, its size, and whether cahulaks can tangle it;
   - [people](PEOPLE.md) (spoilers): the mod's new people and scenes in the slave pens and the arena;
   - [the game's bugs, fixed](GAME-BUGS.md) (some spoilers): every bug of the original game the mod mends;

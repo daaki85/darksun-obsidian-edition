@@ -79,7 +79,7 @@ on its CREATE CHARACTERS screen. A window lists what came across.
   of Might (STR +1) as the sequel's Helm +1 of STR +1 and the Belt of Might (STR at least 24) as its Belt (SSI's
   pairs made them a plain Helm +1 and a leather chest piece), and a score or movement on any weapon in a hand
   counts, as in Shattered Lands (the sequel counted worn items only; [the sequel's own
-  powers](ITEMS.md#wake-of-the-ravagers-items)).
+  powers](ITEMS-RAVAGER.md#wake-of-the-ravagers-items)).
   A weapon's item box shows its damage against a large foe too, as Shattered Lands' does
   (`1D8+4/1D12+4`; [creature size](FEATURES.md#creature-size)). Its club and bow are wood and its sling leather, as in
   Shattered Lands (SSI made them of no material), so an earth or water cleric, druid or ranger may use
@@ -377,7 +377,7 @@ drawn yet is on [the gap list](#not-in-the-sequel-yet).
   the sequel's own things (quest items, keys, notes, potions, its gems and named weapons), drawn by the same
   hands ([the comparison, icon by icon](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/reports/ravager-item-icons/README.md)).
   Five items the sequel gave no picture, which looked like an empty slot, have one: the Net +1, the Metal
-  Dagger +1 and +2, Darts +1 and the Crystal Rod ([which picture each](ITEMS.md#wake-of-the-ravagers-items)).
+  Dagger +1 and +2, Darts +1 and the Crystal Rod ([which picture each](ITEMS-RAVAGER.md#wake-of-the-ravagers-items)).
 - **Class pictures on the inventory**: as in Shattered Lands, the inventory shows a full-length picture
   dressed for the character's classes: a human in the active class's clothes (eight classes, the man and
   the woman), the dwarf, elf, half-elf, half-giant, halfling and mul in a picture for each class and
@@ -492,7 +492,7 @@ Every room checked in play: [the furniture review](https://github.com/daaki85/da
 
 ## The mod's gear in the sequel
 
-[The item tables](ITEMS.md#wake-of-the-ravagers-items) list every item of the sequel and where it is.
+[The item tables](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) list every item of the sequel and where it is.
 Wake of the Ravager has no short sword at all and no magic pick, and few magic great axes, cahulaks,
 staff slings and polearms. The mod adds 14 magic weapons, +1 to +3, plain-named as the game's own,
 and puts the 15 plain items the mod brought to Shattered Lands (bone, metal and obsidian short swords,
@@ -574,7 +574,7 @@ two shops beside the plain one, and the bracers it already holds stay the sequel
 
 **Helmine's Net +1.** The sequel's only Nets +1 are the two Helmine carries, and in the game she kept both, so
 no player ever had one. With the Loader she gives one of them with the Stalkercloak when the party frees her
-from the air drakes' nest ([the net's row](ITEMS.md#wake-of-the-ravagers-items)).
+from the air drakes' nest ([the net's row](ITEMS-RAVAGER.md#wake-of-the-ravagers-items)).
 
 **Kalaobuta's book and club when she is charmed.** A charm (Charm Person, Charm Mammal) that ends the fight in
 the templars' meeting room takes Kalaobuta off the map, as the game does with every charmed foe when its fight
@@ -589,7 +589,7 @@ seventeen (Agafari Sage, Sandstrider, the Metal Dagger +1, the Trikal +2, the Do
 +3, the Darts +1 and Arrow of Binding, the Javelin +2 and Javelin Lightning, the Arrow of Harm, the Helm +3,
 the Shield +3, the Leather Armor +3 of Free Action, the Scale Armor +1, the two Ioun Stones, the Circlet of
 Clarity and the Gem of Sunray) is in a new game, with the sequel's own stats; the Ioun Stone that gave
-movement +0 gives WIS +1. Where each is: [the sequel's items](ITEMS.md#wake-of-the-ravagers-items) (marked
+movement +0 gives WIS +1. Where each is: [the sequel's items](ITEMS-RAVAGER.md#wake-of-the-ravagers-items) (marked
 "the mod: no one had it").
 
 A game saved before keeps what its people and chests had, but Notaku's stall gets the dagger as the mod's
@@ -598,7 +598,7 @@ Lands' Belt of Might, Helm of Might and Helm of Contemplation become with a part
 
 **Materials.** The sequel's arrows and darts are wooden with the Loader, its helms and gloves leather or
 metal, its Crystal Sword obsidian and Promere Hammer metal, each as Shattered Lands has the same kind of item
-(the sequel gave them none); [the plain items' table](ITEMS.md#plain-weapons-and-armour-in-the-sequel) says
+(the sequel gave them none); [the plain items' table](ITEMS-RAVAGER.md#plain-weapons-and-armour-in-the-sequel) says
 which. The Chameleon Gloves a Shattered Lands party brings are Shattered Lands' own again: leather, worn in a hand
 and blinding whoever they touch (the sequel had given them a gem's type, of no material and no weapon).
 

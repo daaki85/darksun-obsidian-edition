@@ -58,10 +58,10 @@ class ManualPagesTests(unittest.TestCase):
                 self.assertIn("obsidian-edition/" + name, sources, f"{name} has no page in manual.PAGES")
 
     def test_every_page(self):
-        """The eighteen pages, the start page first, each from its Markdown, each with the bar of all
-        eighteen (itself marked) and its own index; the spoiler pages marked so in the bar."""
+        """The nineteen pages, the start page first, each from its Markdown, each with the bar of all
+        nineteen (itself marked) and its own index; the spoiler pages marked so in the bar."""
         self.assertEqual(manual.PAGES[0][0], "index.html")
-        self.assertEqual(len(manual.PAGES), 18)
+        self.assertEqual(len(manual.PAGES), 19)
         for page, source, name, _ in manual.PAGES:
             self.assertTrue(os.path.exists(os.path.join(manual.ROOT, source)), source)
             html = self.pages[page]
@@ -73,10 +73,10 @@ class ManualPagesTests(unittest.TestCase):
                 self.assertIn('<nav class="index" id="contents"', html)
                 self.assertIn(f'<link rel="stylesheet" href="{manual.CSS}">', html)
         bar = self.pages["index.html"]
-        for page in ("items.html", "creatures.html", "people.html"):
+        for page in ("items.html", "items-ravager.html", "creatures.html", "people.html"):
             self.assertRegex(bar, re.escape(f'href="{page}"') + r'>[^<]+</a> <span class="spoil">\(spoilers\)')
         self.assertRegex(bar, r'href="game-bugs.html">[^<]+</a> <span class="spoil">\(some spoilers\)')
-        for page in ("items.html", "game-bugs.html"):  # (the pages' own warnings, at their top)
+        for page in ("items.html", "items-ravager.html", "game-bugs.html"):  # (the pages' own warnings, at their top)
             intro = self.pages[page].split('<div class="intro">', 1)[1].split("</header>", 1)[0]
             self.assertIn("Spoilers:", intro)
 

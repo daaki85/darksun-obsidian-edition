@@ -5,7 +5,7 @@ the game's palette (its GPLDATA.GFF), each picture twice its size, the rest tran
 
 ICONS: each image's name and the object whose picture it is (an item's +0, negated).
 
-RAV_ICONS: the same for Wake of the Ravager's items (ITEMS.md's "Wake of the Ravager's items"), drawn from
+RAV_ICONS: the same for Wake of the Ravager's items (ITEMS-RAVAGER.md), drawn from
 the sequel's OBJEX.GFF and palette (RESOURCE.GFF's PAL 1000; its pictures in the PLNR form, wotrart):
 `python -m dsloader.docicons GAME_FOLDER --ravager WOTR_FOLDER` writes those as well. Name a folder whose
 OBJEX.GFF is the Loader's copy (ravager.write_objects), so the icons are those the mod shows (ravicons'
