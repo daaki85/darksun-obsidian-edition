@@ -206,7 +206,7 @@ is their armour.
 | Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; can wield a two-handed weapon in one hand; large (below) |
 | Halfling | −2 | +2 | −1 | | +2 | −1 | better poison saves (+1 per 3.5 CON); +1 to hit with a sling or staff sling (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
 | Mul | +2 | | +1 | −1 | | −2 | |
-| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5; moves 15; four claws and a bite a round, the bite paralysing from 5th level (below); dodges missiles 60% from 7th level; immune to Hold Person and Charm Person |
+| Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5; moves 15; four claws and a bite; paralysing bite at 5th level (below); dodge missiles at 7th level; immune to Hold Person and Charm Person |
 
 *In Wake of the Ravager:* the same. The sequel's table of score adjustments is Shattered Lands' byte for
 byte, and the rules in the notes hold there too: an elf's +1 (the sequel's Bloodletter counts as a long sword), a

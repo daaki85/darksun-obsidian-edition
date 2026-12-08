@@ -61,8 +61,8 @@ Releases, newest first (2.17.1 and older in the archive):
 
 **Docs: the thri-kreen's race notes name the missile dodge and the Hold/Charm Person immunity** (branch
 `claude/thri-kreen-race-text`, Daaki's ask): the Player's Guide's Races table, whose notes the wide creation screen's
-panel shows before a class is chosen, in both games: "dodges missiles 60% from 7th level; immune to Hold Person and
-Charm Person" ("(others 12)" after the move dropped). A new test
+panel shows before a class is chosen, in both games: "four claws and a bite; paralysing bite at 5th level; dodge missiles at 7th level;
+immune to Hold Person and Charm Person" ("(others 12)" after the move dropped). A new test
 (`tests/test_creation_panel_fit.py`, with the game's font) fails if any race's panel would drop a note or shrink its font.
 
 **Changed: the dice log shows a thri-kreen dodging a missile** (branch `claude/thri-kreen-missile-dodge`, Daaki's
