@@ -61,19 +61,26 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **Changed: no -2 to shoot in the dark at a target standing in a light, both games** (branch
 `claude/lit-target-shots`, Daaki's pick): at night a shot by a race without infravision is 2 worse only at a target
-in no light. The Loader marks every combatant inside a party light's, a map light's or its own outer pool (the top
-bit of its `WORLD_PROFILES` byte, `worldlights.lit_things`) and the helpers' `NIGHT_HIT` reads it; the dice log
-names the -2 only when it applies. DSCLOG +32 bytes, DSCLOG2 +32. Played in the pens' ambush at 23:00 ([log](playtest/logs/2026-12-08-lit-target-shots.md)).
+in no light; a party light's, a map light's or its own pool counts (`worldlights.lit_things`), and the dice log
+names the -2 only when it applies. DSCLOG and DSCLOG2 +32 bytes each. Played in the pens' ambush at 23:00
+([log](playtest/logs/2026-12-08-lit-target-shots.md)).
 
 **Changed: brighter, wider lights at night, both games** (branch `claude/brighter-wider-lights`, Daaki's ask):
-every carried light reaches about half as far again (torch 30 pixels, lantern 44, Eternal Light Coin 60: still
-coin > lantern > torch), candles 18 and banked coals 24 (were 10 and 14) and now as bright at the heart as a torch,
-and every pool's bands brighter (the Loader's `light_tables`). The sizes are one file, `dos/light_sizes.inc`, set
-after `WORLD_PROFILES` in both helpers for Recompiled's wide view to read (recompiled's own pull request draws the
-map's lights over the whole wide map). DSCLOG's size is unchanged; DSCLOG2 +608 bytes (its one-light stamp sized for
-the lantern; a lone coin draws as two lights do). Dev: `playtest/lightprobe.py` (a carrier's light by hand, the
-sizes a helper was built with) and `playtest/ravclock.py` (the sequel's clock); before-and-after pictures in
-[the play's log](playtest/logs/2026-12-08-brighter-wider-lights.md).
+every carried light reaches about half as far again (torch 30 pixels, lantern 44, Eternal Light Coin 60), candles 18
+and banked coals 24 (were 10 and 14) and as bright at the heart as a torch, and every pool's bands brighter. The
+sizes are one file, `dos/light_sizes.inc`, which Dark Sun Recompiled's wide view reads too. DSCLOG2 +608 bytes. Dev:
+`playtest/lightprobe.py` and `playtest/ravclock.py`; before-and-after pictures in [the play's
+log](playtest/logs/2026-12-08-brighter-wider-lights.md).
+
+**Docs: the docs-review skill's page list after the splits** (branch `claude/docs-review-skill-pages`): the skill
+names CHARACTERS, MAGIC, PLAYING-WITH-THE-MOD, LOADER and ITEMS-RAVAGER.
+
+**Fixed: the combat log's colours readable on its panel, both games** (branch `claude/ravager-log-contrast`, Daaki's
+AODA check): in Wake of the Ravager the panel's well fell on a lighter blue-grey and a purple, hits lost their green,
+monster names their red and party member 1 shared the saves' blue. The sequel's well now takes its palette's darkest
+blue-grey, and each line's colour is the nearest of the palette's that reads at 5:1 on the well and stays apart
+from the others; in Shattered Lands a line whose area colour reads under 4.5:1 (Legcrusher's red) takes the nearest
+that does. The monster names' red is lighter (`#FF8484`), in the Loader's dice log too. A test holds every colour at 4.5:1 or better.
 
 **Docs: Shattered Lands Enhanced's two new original-game bugs checked in both games** (branch
 `claude/enhanced-two-new-bugs`, [report](reports/enhanced-kept-bugs-2026-11-29.md#two-later-entries-2026-12-08);
@@ -82,6 +89,20 @@ that is not a creature keeping the last shop's trade cells. Both are real in bot
 game or the mod does (no picture has a frame under 5 bytes; every SHOP in both games' scripts names a creature), so
 both join the game's bugs left alone in DEVELOPMENT-INTERNALS.md.
 
+**Docs: the four largest pages split** (branch `claude/docs-page-splits`, the docs review's decisions 1-4): the
+player's guide by the player's task into PLAYER-GUIDE (the rules of play), CHARACTERS, MAGIC and
+PLAYING-WITH-THE-MOD; the README's Loader window, Options table and accessibility into LOADER.md; the sequel's items
+into ITEMS-RAVAGER.md; the dice log's "lines above, in more detail" folded into its tables' rows. Links, the
+manual and the creation panel's readers follow.
+
+**Docs: pictures retaken** (branch `claude/docs-pictures-retake`): 22 of the docs' pictures, for Cilla's own
+outfit, the human paintings' repaint, the Characters cards' paintings and the clock from 08:00
+([log](playtest/logs/2026-12-08-docs-pictures-retake.md)); `steady-pace.gif` 608 KB, was 1.7 MB.
+
+**Docs review of 2026-12-08** (branch `claude/docs-review-2026-12-08`, [report](reports/docs-review-2026-12-08.md);
+no change in play): redundancy, irrelevancy and bloat cut across the shipped, DEVELOPMENT and playtest pages
+(PLAYTESTING.md 170 to 140 KB), 12 wrong facts fixed (the combat log's clock from 08:00 among them), and lines added for #664's cards and #666's dodge.
+
 **Code audit, memory pass and docs review of 2026-12-08, the second** (branch `claude/audit-2026-12-08-morning`,
 [report](reports/audit-2026-12-08-morning.md); no change in play): one table of class groups (`game.CLASS_GROUP`,
 `game.class_group`) in place of `ravager.CLASS_ROWS` and #664's `inventoryart.CLASS_GROUP`; the combat log's clock
@@ -89,6 +110,12 @@ line is `journal.time_of`, and `game.CLOCK_START` the clock's only name (`nightt
 says a rule a game lacks with `None`, not 0 or −1. The helpers are unchanged and their figures hold. Docs: the
 patch notes' dice log line names the immunity and dodge lines, and two autosave names made before day 1 began at
 08:00 now read 08:06.
+
+**Dev: the bite and claw THAC0 on Dark Sun Recompiled's wide inventory checked** (branch
+`claude/natural-attack-thac0`, Daaki's Ravager screenshot with "-" under a bite's THAC0; no change in play): the
+row is right when the program reads the Loader's party file (the "-" was a Windows build reading the item file in its
+place, Recompiled's to mend). The play kit gives the program the wide sheet files (`PT_WIDE_SHEETS=1`, `widedice.py`)
+([log](playtest/logs/2026-12-08-natural-attack-thac0.md)).
 
 **Docs: the thri-kreen's race notes name the missile dodge and the Hold/Charm Person immunity** (branch
 `claude/thri-kreen-race-text`, Daaki's ask): the Player's Guide's Races table, whose notes the wide creation screen's
@@ -106,17 +133,20 @@ that hits it: over 8 (60%) the hit does nothing, with no saving throw and, until
 the roll (`Draxan (a thri-kreen of the 7th level or higher) dodges a missile: d20 = 11, needs 9+ -> dodged: no
 damage`). Melee blows and spells don't roll it. The Loader alone, no helper memory. Played in DOSBox, both games.
 
+**Changed: the Chitinward spread over Shattered Lands' thri-kreen** (branch `claude/chitinward-spread`, Daaki's ask:
+the champion at AC −6 was hit 10% of the time). The champions' Tohr-kreen wears only the chest now and has DEX 18 (Daaki's), not 22 (AC −3: its own 3,
+DEX 18's 4, the chest's 2; +2 with the chatkcha, not +4); the arms are carried by the Wyrm School's thri-kreen Guardian (with Ironbulwark), the
+legs by Skycutter's Gemfields thri-kreen (with the world's magic items on). Wake of the Ravager has no thri-kreen
+foes, so Gamemaster Yiss keeps the whole greater set.
+
 **Fixed: the Loader, both games** (branch `claude/party-panel-portraits`, Daaki's "these still show the old portrait
 art"): the Characters tab's cards drew the game's stock creation-screen figure for each race and sex. They now show
 the inventory's picture, the mod's class painting for the character's race, sex and classes (a human's active class),
 made from the same layers (`inventoryart.figure_rows`); the stock figure stays where a build has none. Seen in the
 Loader with Shattered Lands' and Wake of the Ravager's parties.
 
-**Changed: the Chitinward spread over Shattered Lands' thri-kreen** (branch `claude/chitinward-spread`, Daaki's ask:
-the champion at AC −6 was hit 10% of the time). The champions' Tohr-kreen wears only the chest now and has DEX 18 (Daaki's), not 22 (AC −3: its own 3,
-DEX 18's 4, the chest's 2; +2 with the chatkcha, not +4); the arms are carried by the Wyrm School's thri-kreen Guardian (with Ironbulwark), the
-legs by Skycutter's Gemfields thri-kreen (with the world's magic items on). Wake of the Ravager has no thri-kreen
-foes, so Gamemaster Yiss keeps the whole greater set.
+**Dev: a pointer fault on Dark Sun Recompiled measured and recorded** (branch `claude/playtest-pointer-recording`;
+no change in play): playtest/RESEARCH-CODE.md's recipe for the doubled arrow of 2026-12-08.
 
 **Fixed: the Loader, both games** (branch `claude/panel-clock-time-of-day`): the combat log's header, the journal
 and the autosave and quick save names said the game's time from 00:00 of day 1, while the light (day and night)

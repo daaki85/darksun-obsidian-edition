@@ -13,7 +13,8 @@ guide](PLAYER-GUIDE.md#psionics).
   - [Spell slots](#spell-slots)
   - [Learning preserver spells](#learning-preserver-spells)
   - [How spells work](#how-spells-work)
-  - [Spells and psionics as the manual describes them](#spells-and-psionics-as-the-manual-describes-them)
+  - [Spells and psionics as the manual describes them](#spells-and-psionics-as-the-manual-describes-them),
+    [AD&D's turning table](#adds-turning-table)
   - [Spell lists](#spell-lists)
   - [Status effects](#status-effects)
   - [Resting](#resting)
@@ -207,27 +208,17 @@ limits:
   are. *Without the mod:* they always landed.
 - **Spells and psionics as the manual describes them** (always on): twenty-four spells, two psionic
   powers and seven monsters ([below](#spells-and-psionics-as-the-manual-describes-them)).
-- **Turn Undead**, the cleric's button on the USE screen, follows AD&D's
-  turning table (part of the manual's spells, above): it tries each undead in its area,
-  one at a time; by the undead's hit dice and the cleric's level, a d20 turns it
-  (it flees for 3d4 rounds), or it is turned or destroyed with no roll, or
-  can't be turned at all. A cleric who fails against an undead can't try it
-  again that fight. At night (with Day and night on) undead count a hit die
-  more, so they are harder to turn, and hit 1 better.
-  *Without the mod:* each success destroyed, and a failure
-  could be tried again and again.
-- **By day and at night**: a cleric, druid or ranger of fire under the open
-  sky by day casts priest spells a level higher, for their duration and damage, the mod's new
-  priest spells too (with Day and night off, every hour is day); at
-  night (Day and night on) under the open sky a shot is 2 worse to hit unless
-  the shooter is a dwarf, elf or half-elf (the races that see in the dark: by the Dark Sun rules
-  humans, half-giants, halflings, muls and thri-kreen don't), or the target stands in a light (a
-  party member's torch, lantern or coin, a brazier, fire or candle, or a light it carries itself). Undead are 1 better to hit at night,
-  and count a hit die more against Turn Undead. [Day and night](PLAYING-WITH-THE-MOD.md#day-and-night).
+- **Turn Undead**, the cleric's button on the USE screen, follows [AD&D's turning
+  table](#adds-turning-table): a turned undead flees for 3d4 rounds, the strongest results destroy,
+  and a cleric who fails against an undead can't try it again that fight. *Without the mod:* each
+  success destroyed, and a failure could be tried again and again.
+- **By day and at night**: a cleric, druid or ranger of fire under the open sky by day casts priest
+  spells a level higher, for their duration and damage, the mod's new priest spells too (with Day
+  and night off, every hour is day). At night (Day and night on) undead count a hit die more against
+  Turn Undead, so they are harder to turn; what the night does to hitting is under
+  [hitting](PLAYER-GUIDE.md#hitting). [Day and night](PLAYING-WITH-THE-MOD.md#day-and-night).
 
   ```
-  Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 13+ (40%), hits AC 1, target AC 3 -> miss
-      THAC0 14, +1 DEX, -2 in the dark = 15
   Seneca turns Zombie: d20 = 9, needs 13+ (priest level 3 vs 3 HD, 1 more at night, AD&D's table) -> not turned: can't try again on it this fight
   ```
 - **Resting** heals by the priests' spells left and a night's rest, not to
@@ -308,7 +299,7 @@ A rule change, always on ([the feature](FEATURES.md#spells-and-psionics-as-the-m
 Twenty-four of the manual's spells and two psionic powers whose saves, times, damage or effects part from
 the manual (pp. 30-86: the bestiary, spells and psionics) are set as the manual has them (the mod's Cat's
 Grace by the Tome of Magic's dice; the mod's Heal cures Feeblemind), a priest's Turn Undead goes by AD&D's
-turning table ([how the game works](HOW-THE-GAME-WORKS.md#adds-turning-table)), a monster's level for its
+turning table ([below](#adds-turning-table)), a monster's level for its
 saves is its hit dice, and seven monsters' powers are as the manual describes them
 ([below](#the-monsters-as-the-manual-describes-them)). Some spells are left as the game has them
 ([known differences](#known-differences-left-as-they-are)). What the game does without the mod, spell by
@@ -347,7 +338,7 @@ spell: [How the game works](HOW-THE-GAME-WORKS.md#spells-and-effects).
 | Rainbow Pattern | Paralyzed 1d3 rounds, whatever happens to it | Paralyzed 1 round a caster level, ended by any damage to the creature |
 | Cell Adjustment (psionic) | heals 2 HP, cures disease | heals 1d4 HP, cures disease |
 | Biofeedback (psionic) | AC −1, and 2 off each blow (and other crushing, edged or pointed damage), leaving 0 of a blow of 2 or less | the same, but at least 1 left |
-| Turn Undead | a d20 against its own number: destroyed or nothing, as often as the priest likes | AD&D's turning table ([the table](HOW-THE-GAME-WORKS.md#adds-turning-table)): turned undead flee, D destroys, D\* destroys more of the kind, and a priest who fails can't try that undead again in the fight |
+| Turn Undead | a d20 against its own number: destroyed or nothing, as often as the priest likes | AD&D's turning table ([the table](#adds-turning-table)): turned undead flee, D destroys, D\* destroys more of the kind, and a priest who fails can't try that undead again in the fight |
 
 **A monster's level for saves.** A monster with no class (an elemental, a slaad, Mastyrial, the
 Rampager) had level 0 for its saves, so Cloudkill slew it whatever its size, Scare frightened it,
@@ -359,6 +350,45 @@ was).
 warriors, Cloudkill on the weak, Scare below 6th level, and the mod's Color Spray) always saved.
 That is [a bug fixed](GAME-BUGS.md#spells-and-psionics): "can't
 save" fails, even on a natural 20 ([what the game did](HOW-THE-GAME-WORKS.md#the-games-saving-throws)).
+
+#### AD&D's turning table
+
+A priest's Turn Undead (the USE screen's button) looks up AD&D's table (2nd edition) by the undead's hit
+dice and the priest's level, in place of the game's own number ([the game's rule](HOW-THE-GAME-WORKS.md#turn-undead)).
+It tries each undead in its area, one at a time; each use ends the priest's turn, and magic resistance
+is still checked first.
+
+| Hit dice \ priest level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10-11 | 12-13 | 14+ |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 or less | 10 | 7 | 4 | T | T | D | D | D\* | D\* | D\* | D\* | D\* |
+| 2 | 16 | 13 | 10 | 7 | 4 | T | T | D | D | D\* | D\* | D\* |
+| 3-4 | 19 | 16 | 13 | 10 | 7 | 4 | T | T | D | D | D\* | D\* |
+| 5 | 20 | 19 | 16 | 13 | 10 | 7 | 4 | T | T | D | D | D\* |
+| 6 | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 | 4 | T | T | D |
+| 7 | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 | 4 | T | T |
+| 8 | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 | 4 | T |
+| 9 | --- | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 | 4 |
+| 10 | --- | --- | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 |
+| 11 or more | --- | --- | --- | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 |
+
+- A number: a d20 of it or more **turns** the undead: it is Afraid (as Cause Fear makes a creature,
+  though the undead are otherwise immune to fear spells) and flees for 3d4 rounds. The Player's
+  Handbook says turned undead flee or are kept at bay but gives no time; 3d4 rounds is the first
+  edition's, used by the 2nd-edition-compatible rules too.
+- **T** turns it with no roll; **D** destroys it with no roll (the game's own destruction); **D\***
+  destroys it, and up to 2d4 more of its kind (the same monster: one sheet) caught by the same turning
+  are destroyed with no roll.
+- **---**: no chance; nothing is rolled.
+- A d20 under the number: not turned, and **that priest can't try again on that undead in this fight**
+  (the button's own text: "May be used once per creature"): a second try ends at once, the turn spent,
+  with no roll. Another priest still can. The failures are forgotten when the next fight's first round
+  starts; a turning out of a fight starts a fight of its own.
+- The game has no kinds of undead, so its hit dice pick the row (AD&D's zombie, ghast and special rows
+  aren't used: the game's 2 HD Zombie uses the 2 HD row). At night (Day and night on) the undead count
+  a hit die more.
+
+The dice log says the number, the roll and the outcome (`Seneca turns Zombie: d20 = 14, needs 10+
+(priest level 3 vs 2 HD, AD&D's table) -> turned: flees 3d4 = 7 rounds (Afraid)`).
 
 #### Each spell in more detail
 

@@ -20,6 +20,7 @@
 - [Charges in item boxes](#charges-in-item-boxes)
 - [No manual check](#no-manual-check)
 - [Scripts' requests and refused casts in the dice log](#scripts-requests-and-refused-casts-in-the-dice-log)
+- [Spell immunities in the dice log](#spell-immunities-in-the-dice-log)
 - [Looting a body: T and Shift+T](#looting-a-body-t-and-shiftt)
 - [Selling plain gear: S](#selling-plain-gear-s)
 - [Choosing an enemy: Tab, Enter and the rings](#choosing-an-enemy-tab-enter-and-the-rings)
@@ -334,6 +335,12 @@ dice log running:
   and back (`Panel.ink_first`; the floating labels the same, `Labels.ink_first`)) into DSCLOG's far block, beside the dice log's ring
   (`FAR_PANEL`; its segment `panel_seg`, header `+328`: [the far
   block](DEVELOPMENT-INTERNALS.md#the-far-block)).
+- **Readable inks** (`combatlog.inks`; Daaki's AODA check, WCAG AA). Every line's ink reads at 4.5:1 or
+  better on each of the well's four shades. In Shattered Lands a line keeps its nearest colour where that
+  reads, and one that falls short takes `readable`'s: the nearest (CIE Lab) of the area's colours that reads
+  and stays `APART` from the kinds chosen before it. In the sequel, whose palette lacks the well's shades,
+  the well is `SEQUEL_WELL`'s (its darkest blue-grey and greys) and every line's ink is `readable`'s at 5:1
+  (`SEQUEL_READABLE`). Tests: `test_combatlog.py`'s `test_*_inks_read_*`.
 - **Putting it on screen.** DSCLOG copies the picture into the screen on show,
   a plane at a time (`PANEL_BLIT`, its height kept on the screen; the Loader
   stores each row as its four planes' bytes in turn, `combatlog.planar`, so a
@@ -821,6 +828,22 @@ Two `NS_IMAGE` sites record what the game does without a roll:
   call, 0020:00A4 in the overlay's terms), -5 too far. A refusal is kind 7
   (`KIND_AIM`): the answer and the spell (DS:9428h) in the value, the caster
   (DS:9426h) in EXTRA.
+
+## Spell immunities in the dice log
+
+([In the dice log's page](DICE-LOG.md#spells-saves-and-effects).)
+
+Both games drop a spell silently, before any saving throw, when its target is immune. A helper site there
+would cost memory the helpers don't have, so at the cast's event (`KIND_CAST`) the dice log asks the same
+questions of the same memory (`dsloader/immunity.py`, `reason`; after `sizes.not_person`) and writes
+"... -> unaffected (no saving throw)". Only the sure tests are asked: Free Action against holds and slows,
+WIS or INT 19+ against mind-affecting spells and illusions, the undead against mind-affecting spells,
+draining and poison, Hold Undead on the living, Shattered Lands' Minor Globe (1st-3rd level and
+Disintegrate), its 5th-level fire cleric against fire and a second Graft Weapon, the sequel's Absorbing
+Spells and Spell Invulnerability, and its spells marked 4 on the undead. Not the random ones (a thri-kreen's dodge, magic resistance) nor the
+sequel's per-monster spell tables. Each game's numbers are `immunity.SL` and `immunity.RAV`; the
+routines' addresses are in the module's docstring. Tests: `tests/test_immunity.py`; played in both games
+([log](../playtest/logs/2026-12-08-spell-immunity-lines.md)).
 
 ## Looting a body: T and Shift+T
 
