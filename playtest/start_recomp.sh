@@ -17,6 +17,9 @@ problem = launch.prepare_patched_game(os.environ['GAME'])
 if problem: raise SystemExit(problem)"
 B=${DSUN_BUILD:-$(cd "$(dirname "$DSUN")/.." && pwd)/ds1o}   # (the program's build/ds1o, beside build/cmake: named, as the program finds it only from its own folder)
 cd "$GAME"
+# (PT_WIDE_SHEETS=1: the Loader's wide sheet files for the program, as its launch gives them; start_dice
+#  then publishes them through widedice.py)
+[ -n "$PT_WIDE_SHEETS" ] && { mkdir -p "$WORK/widesheet"; export DS_WIDE_SHEETS="$WORK/widesheet/party" DS_WIDE_ITEMS="$WORK/widesheet/items"; }
 SDL_AUDIODRIVER=dummy python3 "$PT/session.py" start "$WORK/dsun.pid" "$DSUN" --game "$GAME" --build "$B" --cd "$REPO/obsidian-edition/dos" >"$WORK/dsun.log" 2>&1
 # (the pid is the test's own program: other dsun processes may run, headless tests of the
 #  recompiled program, and the dice log and the tools must not pick those)

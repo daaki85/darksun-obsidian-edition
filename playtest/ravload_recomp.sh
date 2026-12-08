@@ -24,6 +24,8 @@ rm -f "$F"/*.42H
 (cd "$REPO/obsidian-edition" && python3 -c "
 import sys; from dsloader import ravager; ravager.widen_files(sys.argv[1])" "$F") || exit 1
 pgrep -x Xvfb >/dev/null || { setsid nohup Xvfb :55 -screen 0 1024x768x24 >/dev/null 2>&1 & sleep 2; }
+# (PT_WIDE_SHEETS=1: the Loader's wide sheet files, as start_recomp.sh; attach widedice.py after the load)
+[ -n "$PT_WIDE_SHEETS" ] && { mkdir -p "$WORK/widesheet"; export DS_WIDE_SHEETS="$WORK/widesheet/party" DS_WIDE_ITEMS="$WORK/widesheet/items"; }
 cd "$F" && (SDL_AUDIODRIVER=dummy setsid "$DSUN" --game "$F" --build "$B" --cd "$REPO/obsidian-edition/dos" > "$WORK/dsun.log" 2>&1 < /dev/null & echo $! > "$WORK/dsun.pid")
 for i in $(seq 1 30); do W=$(timeout 5 xdotool search --name Recompiled | head -1); [ -n "$W" ] && break; sleep 1; done
 [ -z "$W" ] && { echo "no window (see $WORK/dsun.log)"; exit 1; }
