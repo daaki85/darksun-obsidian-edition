@@ -648,3 +648,16 @@ def test_design_inks_read_on_every_shade_of_the_well():
     for name in c.TEXT_INKS:
         for well in ("well0", "well1", "well2", "well3"):
             assert c.contrast(c.rgb(c.COLOURS[name]), c.rgb(c.COLOURS[well])) >= c.READABLE, (name, well)
+
+
+def test_shattered_lands_inks_read_where_the_area_lacks_the_design():
+    """Shattered Lands: an area whose palette has no light enough red (its nearest to the monster
+    names' #FF8484 is #EB6D61, 3.7:1 on the well's #383855, the SL Windows check of 2026-12-08)
+    gives the names a colour that reads at READABLE; lines whose nearest reads keep it."""
+    cols = sorted(set(v for k, v in c.COLOURS.items() if k != "monster" and not k.startswith("well")))
+    dac = _dac(["#282841", "#30304D", "#383855", "#EB6D61", "#FF9A75"] + cols)
+    ink = c.inks(dac)
+    wells = [c.dac_rgb(dac, ink[k]) for k in ("well0", "well1", "well2", "well3")]
+    for name in c.TEXT_INKS:
+        assert min(c.contrast(c.dac_rgb(dac, ink[name]), w) for w in wells) >= c.READABLE, name
+    assert c.dac_rgb(dac, ink["monster"]) == (0xFF, 0x9A, 0x75)  # (the nearest that reads)

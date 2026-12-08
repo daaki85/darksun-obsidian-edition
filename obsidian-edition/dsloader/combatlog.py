@@ -425,9 +425,17 @@ def readable(dac: bytes, ink: Dict[str, int], first: int = FIRST, least: float =
 def inks(dac: bytes, first: int = FIRST) -> Dict[str, int]:
     """Each of COLOURS as its nearest index in DAC, from FIRST (nearest). In the sequel (FIRST
     SEQUEL_FIRST) the well is SEQUEL_WELL's and the lines' inks are made readable (readable,
-    SEQUEL_READABLE); Shattered Lands' palette has the design's own colours."""
+    SEQUEL_READABLE). In Shattered Lands a line keeps its nearest colour where that reads (READABLE)
+    on the well's shades, and only one that falls short takes readable's: the area's palette is not
+    always the design's (Legcrusher's red was #EB6D61, 3.7:1 on the well's #383855, 2026-12-08)."""
     if first != SEQUEL_FIRST:
-        return {name: nearest(dac, rgb(c), first) for name, c in COLOURS.items()}
+        ink = {name: nearest(dac, rgb(c), first) for name, c in COLOURS.items()}
+        wells = [dac_rgb(dac, ink[k]) for k in ("well0", "well1", "well2", "well3")]
+        short = [n for n in TEXT_INKS if min(contrast(dac_rgb(dac, ink[n]), w) for w in wells) < READABLE]
+        if short:
+            fixed = readable(dac, ink, first, READABLE)
+            ink.update({n: fixed[n] for n in short})
+        return ink
     ink = {name: nearest(dac, rgb(c), first) for name, c in dict(COLOURS, **SEQUEL_WELL).items()}
     return readable(dac, ink, first, SEQUEL_READABLE)
 
