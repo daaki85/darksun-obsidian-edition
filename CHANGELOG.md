@@ -59,6 +59,10 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the Loader, both games** (branch `claude/elementalist-sphere-name`, Daaki's ask): an Elementalist's
+second sphere is named "Elementalist (water)", not "Elementalist (and water)", on the Characters tab and the
+wide inventory's kit line.
+
 **Changed: the dice log shows a thri-kreen dodging a missile** (branch `claude/thri-kreen-missile-dodge`, Daaki's
 ask). Both games give a thri-kreen of the 7th level or higher a d20 against every arrow, sling stone and thrown weapon
 that hits it: over 8 (60%) the hit does nothing, with no saving throw and, until now, no word. The dice log now prints
