@@ -335,6 +335,9 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   `ravsetitem.py ITEM OBJ[:PLUS[:SLOT[:COUNT]]]` (`14 700::2 13 701::1:24`: a bow in the bow's place, 24
   arrows in the quiver) before the fight, or the weapon already in the bow's place made another in place on
   the member's own turn (`ravsetitem.py 3 706`, a staff sling; `3 703:::24`, darts): it is used at once.
+  Computer Control shoots with a bow given this way (Gerakis shot every round, 2026-12-08); a Draxan's sheet made
+  race 8 in memory gets the thri-kreen's paralysing bite (special attack 305), which can lose the party the fight:
+  raise the party's levels (`ravkits.py levels M 18`) so it saves (logs/2026-12-08-thri-kreen-missile-dodge.md).
   The objects: 700 bow, 701 arrows, 703 darts, 704 chatkcha, 705 sling, 706 staff sling, 707 throwing
   dagger, 708 net, 6981 the Rainbow. **The sequel's javelin (702) is a hand weapon**: its type's range is 1
   (`ravtypes.py TYPE...` prints a type's flags and range: chatkcha, darts and throwing dagger 9, the net

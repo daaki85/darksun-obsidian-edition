@@ -511,6 +511,7 @@ schedules and diffs a log made or used.
 | [2026-12-07](2026-12-07-recompiled-options-section.md) | The Options tab's Dark Sun Recompiled section: `docs/options.png` retaken, the GUS patches row moved into the new section |
 | [2026-12-08](2026-12-08-hold-person-thri-kreen.md) | Hold Person on a thri-kreen: the game's own person test (races 1-7), no save; the dice log's new line |
 | [2026-12-08](2026-12-08-spell-immunity-lines.md) | Every spell immunity in the dice log: Free Action, WIS/INT 19+, undead, Minor Globe, fire clerics, Hold Undead on the living; both games, no save |
+| [2026-12-08](2026-12-08-thri-kreen-missile-dodge.md) | The thri-kreen's missile dodge from 7th level: arrows and throws, d20 over 8, both games; its dice log line |
 | [2026-12-08](2026-12-08-scar-third-henchman.md) | Scar's third henchman left in the pens (a clone of 229), and every clone made its kind's |
 
 ## files/

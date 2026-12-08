@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the dice log shows a thri-kreen dodging a missile** (branch `claude/thri-kreen-missile-dodge`, Daaki's
+ask). Both games give a thri-kreen of the 7th level or higher a d20 against every arrow, sling stone and thrown weapon
+that hits it: over 8 (60%) the hit does nothing, with no saving throw and, until now, no word. The dice log now prints
+the roll (`Draxan (a thri-kreen of the 7th level or higher) dodges a missile: d20 = 11, needs 9+ -> dodged: no
+damage`). Melee blows and spells don't roll it. The Loader alone, no helper memory. Played in DOSBox, both games.
+
 **Fixed: the Loader, both games** (branch `claude/panel-clock-time-of-day`): the combat log's header, the journal
 and the autosave and quick save names said the game's time from 00:00 of day 1, while the light (day and night)
 counts the clock's start as 08:00: at 11 at night by the light the header said "15:00". They all count from 08:00
