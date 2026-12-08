@@ -263,6 +263,9 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   log), and fight with `PT_NO_EDIT=1 sh fightout.sh` (no foe's HP changed) when the autosave after
   the fight is what is under test. `loadsave.sh` copies only `SAVE01.SAV`: the folder's `SAVQ*`
   files stay from the last play (delete them for a test that counts them).
+  An autosave writes only its `SAVQ` file (no `CHARSAVE.GFF` or `DARKSAVE.GFF`): for a save to
+  keep in `saves/`, use F1 (2026-12-08; `qsave.py 1` then said "no answer (1) in 20 s" in a new
+  game's pens).
   - `qsave.py SLOT [NAME]` asks DSCLOG for a save as the Loader does and times it; `qsave.py load`
     opens the LOAD window; `qsave.py state` prints the keys, the counts, `SAVE_REQ`, the main
     loop's count, DS:0BC9h (1 on the map, 2 with a window, a talk or a screen up) and the game's
