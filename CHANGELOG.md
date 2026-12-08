@@ -59,6 +59,12 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: the thri-kreen's race notes name the missile dodge and the Hold/Charm Person immunity** (branch
+`claude/thri-kreen-race-text`, Daaki's ask): the Player's Guide's Races table, whose notes the wide creation screen's
+panel shows before a class is chosen, in both games: "four claws and a bite; paralysing bite at 5th level; dodge missiles at 7th level;
+immune to Hold Person and Charm Person" ("(others 12)" after the move dropped). A new test
+(`tests/test_creation_panel_fit.py`, with the game's font) fails if any race's panel would drop a note or shrink its font.
+
 **Changed: the Loader, both games** (branch `claude/elementalist-sphere-name`, Daaki's ask): an Elementalist's
 second sphere is named "Elementalist (water)", not "Elementalist (and water)", on the Characters tab and the
 wide inventory's kit line.
