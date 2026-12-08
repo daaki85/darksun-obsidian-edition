@@ -594,7 +594,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Dust Devil | a dust devil fights for the cleric; 2 rounds a level | summons one, 2 rounds a level (none answers in the arena) |
 | Find Traps | traps found; 3 turns | Detect Traps: anyone finds traps for certain; 3 turns |
 | Flame Blade | a blade of fire, 1d4+6; 4 rounds + 1 per 2 levels | a Flame Blade in an empty hand, as Shillelagh |
-| Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level |
+| Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level; only the peoples human to mul: never a thri-kreen or a monster (no save) |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
 | Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh; 3 + 1 a level rounds |
 | Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (its record gave it 0 rounds, seen in DOSBox); Dispel Magic or Bless ended it. The mod's: [as the manual](PLAYER-GUIDE.md#the-spells-and-powers-it-changes); the log: the save, the effect and its end |

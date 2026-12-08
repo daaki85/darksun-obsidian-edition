@@ -139,6 +139,7 @@ kit.
 | `Y's saving throw vs Fireball from X (spell): d20 = 12 +1 Blessed = 13, needs 11 (55% to save) -> saved: half damage, 19 of 38` | A saving throw, each modifier by name. More below the table. |
 | `Y's saving throw vs Spook from X (...): d20 = 9 -1 Spook, the caster's levels = 8, needs 16 (...) -> failed` | A save against [Spook](FEATURES.md#new-wizard-spells), one of the new spells: 1 worse for every 2 levels its caster casts it at (at most −6). |
 | `Guard's saving throw vs Hold Person from Seneca (...): Guard is too big for Hold Person -> unaffected` | With [Creature size as in AD&D](FEATURES.md#creature-size): Hold Person, Charm Person, or Charm Person or Mammal on a large person, which they don't take on: no roll, and no effect. |
+| `Hold Person: Champion is a thri-kreen, not a person -> unaffected (no saving throw)` | Hold Person or Charm Person cast at a thri-kreen or a monster: the game's own rule takes only the peoples human to mul (Charm Person or Mammal a mammal too), so the shot is spent with no roll and no effect. |
 | `X gives Blessed to Y, Z: +1 to hit, +1 on saves` | A spell or psionic effect starting, with what it does. |
 
 **The lines above, in more detail.**

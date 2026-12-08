@@ -509,6 +509,7 @@ schedules and diffs a log made or used.
 | [2026-12-07](2026-12-07-loot-sell-pause.md) | The pause after T and S's TAKE IT on Recompiled: the videos' sound cut, DOSBox and Recompiled built here timed (`selltime.py`, `holdprof.py`, `stallwatch.py`, `simloot.py`); a sale held the game through 2,554 reads, 194 after the fix |
 | [2026-12-07](2026-12-07-sell-sound.md) | The purse's sound after S's TAKE IT played on the shop's screen, both games |
 | [2026-12-07](2026-12-07-recompiled-options-section.md) | The Options tab's Dark Sun Recompiled section: `docs/options.png` retaken, the GUS patches row moved into the new section |
+| [2026-12-08](2026-12-08-hold-person-thri-kreen.md) | Hold Person on a thri-kreen: the game's own person test (races 1-7), no save; the dice log's new line |
 
 ## files/
 
