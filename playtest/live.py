@@ -19,7 +19,15 @@ def _pid():
 from hostbase import connect as _hb_connect
 g = _hb_connect(_pid())  # (hostbase.py: found by DSCLOG's header when the BIOS's date is gone)
 ds = game.find_data_segment(g)
-gd = game.GameData(g, ds)
+def _rules():
+    # the rule switches as the Loader's settings have them (Helms give AC 1 and the like: on by default),
+    # so counted_ac and attack_ac count as the game does (2026-12-08: without it helms counted 0)
+    import json
+    try:
+        return game.rules_from_settings(json.load(open(os.path.join(REPO, 'obsidian-edition', 'settings.json'))))
+    except (OSError, ValueError):
+        return game.rules_from_settings({})
+gd = game.GameData(g, ds, _rules())
 CAMERA = 0x1178  # DS: the map view's top-left, x and y words: screen = map - camera, 1 unit a pixel
 POINTER = 0xA133  # DS: the pointer, x and y in game pixels (320x200)
 MAP_PTR = 0x556  # DS: far pointer to the live walkability grid of the region (128 x 98 bytes, one a

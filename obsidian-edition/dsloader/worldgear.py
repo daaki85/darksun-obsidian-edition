@@ -577,11 +577,14 @@ MAGIC: Tuple[Gift, ...] = (
     # the magic shields: Gutterward on a skeleton in the warrens (its own object), Ironbulwark on
     # the Guardian of Balkazar's fortress
     Gift("Skeleton", (WOODEN_SHIELD_1,), (SKELETON,), WARRENS, clone=(WARRENS_SKELETON, 2585)),
-    Gift("Guardian", (METAL_SHIELD_3,), (GUARDIAN,), BALKAZARS),
+    Gift("Guardian", (METAL_SHIELD_3, CHITINWARD[1]), (GUARDIAN,), BALKAZARS),
     # Nightsliver on the Lava Rift's Hermit, in place of his stone dagger; Skycutter on a thri-kreen
     # hunting the Gemfields (its own object); Dunesong with Windlash at the Bowyer's (above)
     Gift("Hermit", (weapon(*OBSIDIAN_DAGGER_2),), (HERMIT,), LAVA_RIFT, instead=(STONE_DAGGER, 0)),
-    Gift("Thrikreen", (weapon(*CHATKCHA_2),), (THRIKREEN,), GEMFIELDS, clone=(GEMFIELDS_KREEN, 2598)),
+    Gift("Thrikreen", (weapon(*CHATKCHA_2), CHITINWARD[2]), (THRIKREEN,), GEMFIELDS, clone=(GEMFIELDS_KREEN, 2598)),
+    # (the Chitinward spread over Shattered Lands' thri-kreen, the user's, 2026-12-08: the chest the
+    # champions' Tohr-kreen's, champions.py; the arms with Ironbulwark on the Guardian, the Wyrm School's
+    # sentry with the Chatkcha +1; the legs with Skycutter on its Gemfields hunter)
     # the magic cahulaks: Emberlash on Uzoma (the Hot Springs' Drajian patrol; his metal axe kept, the
     # cahulaks in his hands: people.py readies the best melee weapon), Ironwhirl on the Subterranean
     # Temple's weapon rack (with the game's Mace +2 and metal axe)

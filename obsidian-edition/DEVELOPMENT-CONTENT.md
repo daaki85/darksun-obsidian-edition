@@ -947,7 +947,7 @@ items after its own, so the game makes them where it makes the object. Kreenfang
 (`arms.magic`: a gythka made +1 and renamed, its name attribute with it) is the
 champions' Tohr-kreen's ([the champions' bout](#the-champions-bout)); without
 the champions' objects it is the arena's dead body's (object 1204) own gythka.
-The Chitinward ([below](#the-chitinward)) is the champions' Tohr-kreen's too, on its chest, arms and legs.
+The Chitinward's chest ([below](#the-chitinward)) is the champions' Tohr-kreen's too, on its chest.
 One Castle Guard, one Undermountain miner and one Magera
 (Drakejaw's) have an object of their own (2560, 2561, 2562: copies of their
 kind's, their record renumbered), their entity in the Loader's copies of
@@ -1180,7 +1180,9 @@ slot is 0, 5, 7, 0Bh or 0Ch), the rest "THRIKREEN CAN'T USE". DSCLOG's `KREEN_RA
 test instead, where `PROBE_CAN_USE` refuses them to anyone not a thri-kreen; to the class rules
 (`restrict.py`) they are not armour, as Bracers of Defense aren't, so a druid kreen wears them. A
 thri-kreen's own AC 5 is the base the pieces count off, as for anyone. The champions' Tohr-kreen wears
-the set (`champions.SLOTS`), so it is in a game only where the champions' bout happens.
+the chest (`champions.SLOTS`), so it is in a game only where the champions' bout happens; the arms are the
+Guardian's (object 216, the Wyrm School's thri-kreen, with Ironbulwark) and the legs Skycutter's Gemfields
+thri-kreen's (2598), both `worldgear.MAGIC` gifts (the user's, 2026-12-08).
 
 In Wake of the Ravager the types are the sequel's 148-150 (`ravager.KREEN_OWN`, after `GLOVES_OWN`, so
 the sequel's numbers before them stay), DSCLOG2's site 126 the same test (77569h, its equip test at
@@ -1450,7 +1452,7 @@ Defiler 296) and of Krikor (16, the game's dwarf, his figure his own: the dwarf,
 added 2026-12-01 at the user's ask), their records renumbered, named "Champion", their own items left
 out and their gear in (as the new items, after the person), their sheets their
 kinds' (the armour counting on top of their AC) but for DEX (`champions.DEX`:
-the Tohr-kreen, the halfling and the elf 22, the half-giant 15, the defiler and the dwarf 18; the mul has 18 already; and the dwarf's STR 19, `champions.STR`, Krikor's being 12). The dwarf, Krikor a 4th-level fighter of 20 HP, is made a 7th-level one as the elf is (`champions.LIKE`: the elf's kind's HP, THAC0, hit dice, XP value, level, attacks and saves copied into his records; the game adds a dwarf's CON bonus to his saves as it rolls them). The game's DEX
+the halfling and the elf 22, the half-giant 15, the Tohr-kreen (the user's, 2026-12-08), the defiler and the dwarf 18; the mul has 18 already; and the dwarf's STR 19, `champions.STR`, Krikor's being 12). The dwarf, Krikor a 4th-level fighter of 20 HP, is made a 7th-level one as the elf is (`champions.LIKE`: the elf's kind's HP, THAC0, hit dice, XP value, level, attacks and saves copied into his records; the game adds a dwarf's CON bonus to his saves as it rolls them). The game's DEX
 tables (DS 7DCh missiles and initiative, 7F6h AC, a byte for each score 0-25; the Loader's and
 DSCLOG's reads go to 25 too) give 22 +4 and -5, AD&D's. Their pictures
 are their kinds'. The elf's bow is the Spellarcher's Fine Bow (`champions.fine_bow`: a plain bow

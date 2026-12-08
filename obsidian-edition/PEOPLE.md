@@ -143,7 +143,7 @@ The first wave is seven **champions** in place of the game's:
 
 | Champion | Weapons | Armour |
 |---|---|---|
-| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward** +1, chest, arms and legs ([the thri-kreen's own armour](ITEMS.md#the-chitinward): AC 5 to 1) |
+| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward** +1's chest ([the thri-kreen's own armour](ITEMS.md#the-chitinward); its arms and legs are on other thri-kreen) |
 | Half-giant | a metal great sword (Wake of the Ravager's two-handed sword) | full scale, a bone helm, a leather shield |
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
@@ -151,14 +151,14 @@ The first wave is seven **champions** in place of the game's:
 | Dwarf | a metal great axe | full bone scale, a bone helm |
 | Defiler | a bone dagger, **Darts +1** (Wake of the Ravager's), and a scroll of Fogbolt, Spook or Reflected Image (chosen as the bout starts; of the game's own spells with the new spells off) | **Bracers of Defense** AC 6 (no armour to cancel them) |
 
-The Tohr-kreen, the halfling and the elf have DEX 22 (AC 5 better and +4 with missiles and to
-initiative, as AD&D's table has it). They fight with their weapons, the two archers shooting (the
+The halfling and the elf have DEX 22 (AC 5 better and +4 with missiles and to
+initiative, as AD&D's table has it), the Tohr-kreen DEX 18 (AC 4 better, +2). They fight with their weapons, the two archers shooting (the
 halfling's staff sling, two-handed, sits in the missile slot as the game's slings do, so its sword
 and shield stay, and needs no ammunition; the Tohr-kreen's chatkcha sits there too, beside Kreenfang, thrown twice a round as every thri-kreen's; and the defiler's Darts +1, beside its dagger), and their armour counts on top of their kinds' AC, as the
 party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
 from the start too).
 
-Their bodies hold the gear listed above, including the elf's unspent Chill Arrows. Only a Spellarcher can use those arrows. The Tohr-kreen leaves a body of its own with Shattered Lands' only Chitinward set, which only a thri-kreen can wear. Loot the bodies before leaving the arena: like every body in the game, they are gone once the party leaves the area.
+Their bodies hold the gear listed above, including the elf's unspent Chill Arrows. Only a Spellarcher can use those arrows. The Tohr-kreen leaves a body of its own with the Chitinward's chest, which only a thri-kreen can wear. Loot the bodies before leaving the arena: like every body in the game, they are gone once the party leaves the area.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
 
