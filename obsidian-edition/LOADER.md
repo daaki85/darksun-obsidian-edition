@@ -1,0 +1,396 @@
+# Obsidian Edition: the Loader
+
+The **Dark Sun Obsidian Edition Loader** is the window you start the game from. This page is its
+reference: [the window](#the-loaders-window) and its tabs (characters, spells, dialogue, journal,
+the dice log, named saves), [every switch of the Options tab](#the-options-tab-at-a-glance) with its
+default and when it counts, and [accessibility](#accessibility). Installing and running the mod, the
+engines, updating and troubleshooting are in the [README](README.md).
+
+## Contents
+
+- [The Loader's window](#the-loaders-window)
+  - [The Characters tab](#the-characters-tab)
+  - [The Spells tab](#the-spells-tab)
+  - [The Dialogue tab](#the-dialogue-tab)
+  - [The Journal tab](#the-journal-tab)
+  - [The dice log](#the-dice-log)
+  - [Named saves](#named-saves)
+- [The Options tab at a glance](#the-options-tab-at-a-glance)
+  - [Elsewhere in the Loader](#elsewhere-in-the-loader)
+- [Accessibility](#accessibility)
+
+## The Loader's window
+
+The window has the party on one side and the logs and tools on the other, with
+**Play Shattered Lands**, **Play Wake of the Ravager** ([the sequel](README.md#other-ways-to-start)), the game window's size, the text size, **Freeze report**
+(see [reports](README.md#crash-freeze-and-item-reports)), **Reconnect** (to find the
+game again) and **Help** (this manual, in your browser) along the top. The party pane has the
+**Characters** tab (Alt+C): a card for each character, laid out like the game's View Character
+screen ([The Characters tab](#the-characters-tab)).
+
+The other side has the **Dice log**, **Dialogue**, **Journal** and **Spells** tabs (below) and **Options**
+(Alt+O) with the Loader's switches, in sections that open and close: click a section's heading (or
+Tab to it and press Space or Enter) to open it, ▸ when closed and ▾ when open. Which sections are
+open is remembered. In a window too small to show the open sections, the tab scrolls (scrollbar,
+mouse wheel, or arrow and page keys once it has the focus). [The Options tab at a
+glance](#the-options-tab-at-a-glance), below, lists every switch with its default and when it counts;
+**Restore defaults**, at the bottom of the tab, sets them all back (after asking).
+
+![The Options tab with every section open: In the game (the combat log's level, the Look box, names over figures, the red ring, the chance to hit, squares in reach, day and night, F10's move back, showing what can be used), Rule changes (three switches: hit dice, half-giants' two-handed weapons, helms), More character customization (kits, fuller starting gear), New content, Engine (DOSBox-X found and chosen), Game speed, Picture and music, Dark Sun Recompiled, Wake of the Ravager and Saves (quick saves and autosaves)](docs/options.png)
+
+The **All fields** and **Memory tools** tabs are for mapping the game's memory
+([DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#mapping-memory)).
+
+### The Characters tab
+
+A card holds, from the top (scroll with the mouse wheel, or Tab to the cards
+and use the arrow and Page keys):
+
+- their full-length figure as the inventory shows it, in the mod's [class painting](FEATURES.md#what-the-party-wears)
+  for their race, sex and classes (in both games; the game's own figure where a build has none), their
+  name, and HP and PSP (PSP in blue);
+- their condition (New, for a character not yet played, Okay, Stunned, Out
+  Cold, Dying, Dead, Animated, Petrified or Gone), then the spells and
+  effects on them with the rounds or charges left: `Blur (22 rounds)`,
+  `Stoneskin (5 charges)`;
+- the character sheet: scores, sex, race and alignment, classes and levels,
+  experience, AC (the one the game last used in a fight, with the base AC
+  beside it), THAC0 with each weapon ready (`THAC0: 15 with Wooden Club, 14
+  with Wooden Bow (base 19)`), the saves as the d20 needed now (see
+  [In the game](FEATURES.md#thac0-saves-and-thief-skills)), movement (`Move: 12 (14 in
+  a fight: Stalker)`) and attacks, with each weapon where specialization changes
+  them (`Attacks: 5/2 a round with Obsidian Chatkcha`); the kits (`Kit: Wild
+  Fury`; for the game's own party, its features: `Features: Wild Fighting`), and the weapon specs with
+  their rank (`Weapons: long sword (specialized)`); their [age](FEATURES.md#ages-and-magical-aging), its category and the next to come (`Age: 45, middle-aged;
+  old at 53`);
+- what they wear and hold, by the game's own slot names ("Right hand: Bone
+  Long Sword"; "Carried" for the backpack), with each item's material and
+  plus;
+- last, spell slots for spellcasters (see below), thief skills for thieves,
+  and for rangers their chances to hide and move silently (`Ranger skills
+  now`).
+
+What some of its lines mean:
+
+**Spell slots.** `Priest spells left: 1st 5/5, 2nd 3/3, 3rd 2/2` means five
+first-level priest spells can still be cast out of five, and so on. Casting a
+spell uses one slot of its level, and resting fills them again. The "most" is
+worked out as the game does it when it refills them, with the mod's tables
+(AD&D's, a cleric's or druid's WIS bonus, kits, the Veiled Robe), and only the
+spell levels the character's class levels reach are shown: how many each class
+has, [spell slots](MAGIC.md#spell-slots).
+
+**AC.** The AC shown (**Current AC** on All fields) is the one the game last
+used for each character in a fight (armour, DEX and spells included), and the
+rows under it say what it was made of: armour and shield (and spells that take
+their place, such as Spirit Armor and Magical Vestments), DEX (the game's table:
+−1 at 15 down to −6 at 24; not counted when attacked from behind), and spells,
+rings (the [rings of protection](FEATURES.md#rings-and-cloaks-of-protection))
+and anything else. They show "-" until the game has worked out that character's
+AC in a fight.
+
+**Scores.** Ability scores such as `STR 24 (20 without spells)` show the score
+now and, in brackets, the character's own score when a spell (Strength, for
+one) has raised it. The character's own score already includes the racial
+adjustment: a half-giant's 20 + 4 shows as 24.
+
+### The Spells tab
+
+What each wizard and priest spell and psionic power does, read from the running
+game's records: its damage dice and kinds (and that damage stops growing at
+caster level 10), its saving throw (which of the five, any modifier, whether the
+d20 counts double, and whether saving halves or stops the damage), the effect it
+gives and what that does, how long it lasts, and each party member's caster
+level for it. With the [new spells](FEATURES.md#new-content) on, the mod's
+spells are listed too; a 6th-level priest spell built on another spell's record
+(Harm on Cause Critical Wounds', say) has its lines written out, as the record
+would mislead. **Show** picks wizard, priest, psionic or all, and **Only spells the
+party has a caster level for** leaves out the rest. **Save...** writes it to a
+text file. It's filled when you open the tab (or press **Refresh**) while the
+game is running.
+
+### The Dialogue tab
+
+Everything the game shows in its dialogue window, one entry per window of
+text, with the replies offered numbered underneath (and the list's title,
+such as "Answer Yes or No", above them), and then the one you picked:
+`You chose: No`.
+
+![The Dialogue tab at the arena's opening show: the Announcer, with his portrait, introducing the Defiler's show and calling the gladiators into the arena; the Characters tab beside it with Gerakis's and K'ratchek's class paintings, ages and features](docs/dialogue.png)
+
+**Who's speaking.** The game's dialogue window has only a portrait, never a
+name, so a speaker shows as `Portrait 57` until the log learns its name from
+a conversation started on it (in the pens, portrait 5 becomes `Kurzak`) or
+you name it: right-click the name line in the Dialogue tab, or press **Name
+speaker...** (it names the latest speaker). Your name wins over a learned one
+and replaces the number on every line, the ones already shown included; leave
+it empty to go back to the number. Names are kept in `settings.json`, and the
+command-line log uses them too. Portrait 119 is `The Announcer`, as the game
+calls him. Text shown without a face (the emblem instead) is `Narration`.
+([How names are learned](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-dialogue-tab).)
+
+Each entry shows the speaker's portrait, as the game's own dialogue window
+does. Portraits and the title's lettering are read from your installed game at
+run time (GPLDATA.GFF and RESOURCE.GFF in the install folder the Loader
+remembers); nothing from the game is copied into the Loader. Without the game
+installed the window uses its own lettering and no portraits.
+
+### The Journal tab
+
+The Dialogue tab shows what was said since the Loader was started. The **Journal** keeps it:
+everything said to the party, the replies offered and the one you chose, every reward ("Cilla
+receives 200 experience points!") and every other message the game showed, each under the game's
+day and the area it happened in. It is written to disk as you play (the `Journal` folder beside
+the Loader), so it is there the next time, for every game you play.
+
+**It follows your saves.** Load an older save and the journal shows what had happened up to that
+save, no more; play on another way and that game has a journal of its own from there, while the
+first is still there for its own saves. A new game begins an empty one. (The journal's place is
+kept in the save itself, in two of the game's numbers its scripts don't use. A save made without
+the Loader, or before the journal, has none: its journal begins when it is loaded.)
+
+- **Show:** everything, talk only, rewards, rewards and messages, or **Quests** (below).
+- **Only entries with:** type a word or a name (any case) and only the entries holding it are
+  shown, a talk with its answer; the count beside it says how many. The **Find** box under it marks
+  words in what is shown, as on the other tabs.
+- **Save...** writes what is shown to a text file. **Open the folder** opens the `Journal` folder,
+  where `journal.jsonl` holds every game's entries.
+- **Keep a journal** (ticked unless you clear it) switches it off and on. Switched off, nothing is
+  written, to the file or to your saves; what the journal holds stays.
+
+**Quests.** Choose **Quests** in the Show box and the tab lists the quests of the game you are
+playing: the **open** ones first, each with its name, where it belongs and what you were told when
+it was given, then the **finished** ones with how they ended. The count beside the box says how
+many of each ("2 open, 5 finished"). The game itself keeps no such list; the Loader reads it from
+the game's own record of the story as you play, so it is right for the save you loaded, and goes
+back when you load an older one.
+
+- **No spoilers.** A quest is listed only once your party has it. An open quest says what you were
+  told and nothing of how it ends; a quest you haven't met isn't there at all.
+- Many deeds have no one asking for them (a hidden door found, a prisoner given water): those
+  appear under Finished once done. A quest with several parts says how far it has come ("Done so
+  far: 2 of 3").
+- **Only entries with:** narrows the list to the quests whose name, place or words hold what you
+  type.
+- The list covers the quests the game rewards with experience that the mod could tell apart for
+  certain (47 so far, the mod's own among them; 43 in Wake of the Ravager), not every errand in
+  the game. A few leave no mark in the game but their reward's message: those are finished when
+  the journal holds that message, so they need the journal kept while you play.
+- **Without the game running**, the tab shows the quests as the Loader last read them, and says
+  so, if the journal shown is the one it was reading then. Otherwise it can only show the quests
+  whose reward the journal itself holds, and says that instead.
+
+An area the Loader has no name for yet is shown by its number ("Area 1Fh"). The game started
+without the Loader's window (`Play Dark Sun (in-game rolls).bat`) keeps the journal too.
+([How it works](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-journal-tab).)
+
+### The dice log
+
+![The Loader during the arena's opening show, in the readable layout: the Characters tab with the game's own party, each card with its class painting (Gerakis's Features: Wild Fighting and his age; K'ratchek's chatkcha 3 attacks a round and her open sky spells and psionics), and the dice log's last round: round 5's initiative, the Defiler's miss with a bone dagger, the Rampager's hit, with its outcome first, the d20 and the AC in columns and the working under it, the acid and the Defiler's failed save against it, the Defiler's death, the party's PSP back, the fight's summary and the autosave after it, "Auto - Day 1, 08:04 - after a fight"](docs/dicelog.png)
+
+Every roll the game makes appears here as it happens, with what it needed and where each bonus
+came from, and as a fight ends a summary of it. Three boxes above the log: **Readable layout** (on
+unless unticked, and remembered) puts what came of each event first, with the HP it left and the
+roll in columns at the right and the working dim under it; **Show details**, unticked, hides the
+working; **Show unlabelled rolls** adds everything else the game randomises, as raw numbers, for
+finding rolls worth labelling.
+
+![Seneca's turn in the readable layout, the working shown (above) and hidden (below): hidden (halved in daylight) and unheard, the Templar chosen with Tab and each weapon's chance, her backstab with the Shadowseeker, the poison saved against, her Hayneedle's hit and the poison saved again, then the Templar's swing back](docs/dicelog-readable.png)
+
+How to read it (the colours, the lines as written, the summary's rules) and every kind of line,
+with an example: [The dice log, line by line](DICE-LOG.md).
+
+**Finding something.** Type a word in **Find** above the log (Ctrl+F puts
+you there) and press Enter: every match lights up, the log jumps to the first,
+and the count beside it says which one of how many you're on. Enter or **Next**
+goes on to the next, Shift+Enter or **Previous** back, round the end either
+way; Escape clears it. Case doesn't matter, and hidden details aren't searched
+(tick **Show details** to include them). While you're looking at a match the
+log stays put as new lines come in. The Dialogue tab has the same box.
+
+The log keeps its newest line in view. Scroll up to read back and it stays
+where you are; scroll to the bottom again and it follows the new lines once
+more. The Dialogue tab does the same.
+
+### Named saves
+
+Only the game's list says which file is which save. While the Loader's window is open (not with the
+`.bat` files that start the game without it), the Loader copies each manual save slot, under the
+name you typed for it, into its own **Named saves** folder (`Page 2 slot 05 - Before Scar's
+battle.SAV`). Saving over a slot replaces that slot's copy. The QUICK page's quick saves and
+autosaves are not copied ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)).
+
+- **Open the folder**, in the Options tab's **Saves** section, opens it.
+- **Put a save in a slot...** copies a named save (or another Shattered Lands save) into the page and
+  slot you give. It asks first if one is there, and keeps the save it replaces as `Replaced - Page 1
+  slot 05 - NAME.SAV`.
+
+Older saves: [compatibility with older saves](README.md#compatibility-with-older-saves).
+
+## The Options tab at a glance
+
+Every switch on the Loader's **Options** tab, in the tab's order, in the Loader's words, with its
+default, when it takes effect and where it is described (most in [Features and rules](FEATURES.md)). The switches count in
+games started from the Loader or its `.bat` files. **Restore defaults**, at the bottom of the tab, sets
+every switch back to its default and leaves the folders, programs and files chosen there and the
+settings [elsewhere in the Loader](#elsewhere-in-the-loader) as they are. Where a row lists choices
+(separated by /), one of them is picked.
+
+**Takes effect**:
+
+- **at once**: in the game running, as soon as the box is ticked or unticked;
+- **next start**: the next time the game is started (the label says "from the next start");
+- **new characters**: characters made from then on; those already made keep what they have;
+- **first visit**: from the next start, in an area the party hasn't visited yet (a saved game keeps
+  what it already has, people met and items given; a new game has it all).
+
+Most of the mod has no switch and is always on ([always on](FEATURES.md#always-on) lists it). A
+settings file from an older Loader with one of those unticked has it on all the same.
+
+**In the game**
+
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
+| The combat log in the game (L on the map shows and hides it): ... at the least: what came of each attack and spell / ... in short: each roll, what it needed and the damage / ... in detail, as in the log | in short | at once | [Combat log](FEATURES.md#the-combat-log-in-the-game) |
+| What hurts a monster (the Look box): Look at one in a fight for its hit points, AC, THAC0 and defences; closing the box shows the rest in a window | on | at once | [Look box](FEATURES.md#what-hurts-a-monster-the-look-box) |
+| Names over figures: a spell's name over its caster, "Miss" over whoever an attack missed, a used charge ("Armor: 7 left") over its owner, and the arrows left over a party archer after each shot | on | at once | [Names](FEATURES.md#names-over-figures) |
+| A red ring on the ground in a fight: ... none / ... under the enemy chosen with Tab | under the enemy | at once | [Rings](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings) |
+| The chance to hit: with an enemy chosen with Tab, what the d20 must show to hit it and the chance, in the dice log and the combat log's header | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-swing) |
+| The chance to hit under the pointer: in a fight, with the pointer over an enemy, what the d20 must show and the chance float over it | on | at once | [Chance to hit](FEATURES.md#the-chance-to-hit-before-the-swing) |
+| Squares in reach: in a fight, a small cross on each square the party member whose turn it is can still walk to (hidden until R shows them in a fight) | on | at once | [Squares](FEATURES.md#squares-in-reach) |
+| Day and night: outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map | on | at once | [Day and night](FEATURES.md#day-and-night) |
+| F10 takes a whole move back: after the last step too, the party member can walk again (the game's F10 puts it back but lets it walk no more) | on | at once | [F10](FEATURES.md#f10-takes-a-whole-move-back) |
+| Showing what can be used: hold Alt on the map, out of a fight | on | at once | [Alt](FEATURES.md#showing-what-can-be-used-alt) |
+
+**Rule changes**
+
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
+| Hit dice: the better of two, each die rolled twice at creation and at every level (every character) | on | at once | [Hit dice](FEATURES.md#hit-dice-the-better-of-two) |
+| Half-giants' two-handed weapons: a half-giant wields one in one hand, a shield or a light weapon in the other | on | at once | [Half-giants](FEATURES.md#half-giants-two-handed-weapons) |
+| Helms give AC 1 (the game's helms give none) | on | at once | [Helms](FEATURES.md#helms-give-ac-1) |
+
+**More character customization**
+
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
+| Kits: three for each class and some for multiclass characters, one a character, each giving something and costing something (chosen on the creation panel's KIT page, or after DUAL by a human with none) | on | new characters, and a human's DUAL | [Kits](FEATURES.md#kits); [every kit](KITS.md) |
+| Fuller starting gear: new characters (and the game's own party) also get a weapon they can use, a sling, and leather armour where they may wear it | on | new characters (the game's own party: in a new game) | [Starting gear](FEATURES.md#fuller-starting-gear) |
+
+**New content** (the tab's note: "People, a quest, an arena bout and items:
+from the next start, in places not yet visited. What a saved game already has
+(people met, items given) stays in it. The new spells and defilers' scrolls: at
+once.")
+
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
+| New spells: six for wizards (Cat's Grace, Erdlu Claw, Fogbolt, Reflected Image, Spook and Friends) and ten 6th-level priest spells (Heal, Harm, Blade Barrier...); in Wake of the Ravager also nine 8th and 9th-level wizard spells | on | at once | [Wizard](FEATURES.md#new-wizard-spells), [priest](FEATURES.md#6th-level-priest-spells), [Ravager](FEATURES.md#nine-high-level-wizard-spells-wake-of-the-ravager) spells |
+| Kalzith, a defiler slave in the slave pens who sells arcane scrolls | on | first visit (the slave pens) | [Kalzith](FEATURES.md#kalzith) (spoilers) |
+| Semyon in the slave pens after he leaves the arena, and breaking out with Scar | on | first visit (the slave pens) | [Semyon](FEATURES.md#semyon) (spoilers) |
+| The cooked vulture: Dinos cooks it for the party (XP and a full rest) | on | next start | [Vulture](FEATURES.md#the-cooked-vulture) (spoilers) |
+| Defilers' scrolls: a defiler in a fight carries a scroll of a random preserver spell one time in 20, dropped where it dies | on | at once | [Scrolls](FEATURES.md#defilers-scrolls) (spoilers) |
+| New items, magical and mundane: weapons, armour and other gear on the game's people, in its shops and chests, and the champions' arena bout after Scar's death | on | first visit (each item's area) | [New items](FEATURES.md#new-items) (spoilers); [player guide](PLAYER-GUIDE.md#new-items) |
+
+**Engine (from the next start)**
+
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
+| DOSBox-X (the default when there is one: it comes with the mod on Windows; elsewhere choose your own below) / GOG's DOSBox 0.74, which comes with the game | DOSBox-X when there is one, else GOG's DOSBox | next start | [Engine](README.md#dosbox-x-or-gogs-dosbox) |
+| Choose the DOSBox-X program... | (a button) |  | your own DOSBox-X (2025.01.01 or later): [Engine](README.md#dosbox-x-or-gogs-dosbox) |
+
+**Game speed (from the next start)**
+
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
+| GOG's own (walking can be choppy with shadows and dust) / Faster: for an older PC (fewer pictures a second with the whole party in view) / Fastest: the whole party walks at full speed, nearly every picture shown (the default) | Fastest | next start | [Game speed](FEATURES.md#game-speed) |
+| Steady pace: walking at full speed on the map whatever is drawn (a picture skipped rather than the party slowed) | on | next start | [Game speed](FEATURES.md#game-speed) |
+
+**Picture and music (from the next start)**
+
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
+| Plain: every pixel of the game as a block (the default) / Scanlines: a black line under each row of the picture, as on an old monitor / TV: a dimmed line under each row of the picture, softer than scanlines / Sharp: hard-edged pixels at any size, the stretching left unsmoothed (DOSBox's OpenGL) | Plain | next start | [Picture](README.md#the-picture) |
+| Music device | Windows' default | next start | [Music](README.md#the-music-device) |
+| Choose a soundfont file... | (a button) |  | DOSBox-X only; **No soundfont** forgets it: [Why DOSBox-X](README.md#why-dosbox-x) |
+
+**Dark Sun Recompiled (from the next start)**
+
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
+| Wide view: the map around the game's own view, in a 16:9 window (off: the game's own 4:3 picture throughout) | on | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
+| Smooth scrolling: the wide map glides between the game's scroll steps | on | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
+| Map zoom at the start | the last one used | next start | 2x to 5x: [Recompiled](README.md#its-switches-on-the-options-tab) |
+| Wake of the Ravager's map edge | every frame | next start (of the sequel) | [Recompiled](README.md#its-switches-on-the-options-tab) |
+| MT-32 ROMs | none (the program's own `dsun.ini` decides) | next start | **Choose a folder...**, **No ROMs**: [Recompiled](README.md#its-switches-on-the-options-tab) |
+| GUS patches | none (the program's own `dsun.ini` decides: the FM music) | next start | **Choose a folder...**, **Choose a .cfg file...**, **No patches**: [Recompiled](README.md#its-switches-on-the-options-tab) |
+| Full log: every line in dsun.log, none left out, for a bug report (the log grows large) | off | next start | [Recompiled](README.md#its-switches-on-the-options-tab) |
+
+**Wake of the Ravager (optional)** and **Saves**
+
+| Loader label | Default | Takes effect | More |
+|---|---|---|---|
+| Choose its folder... | found by itself where it can be | next start | [Requirements](README.md#requirements) |
+| Shattered Lands' screens and icons in Wake of the Ravager (the USE screen, the inventory, the menus and the spell and psionic icons, from its next start) | on | next start (of the sequel) | [Shattered Lands' look](RAVAGER.md#shattered-lands-look-in-the-sequel) |
+| Take the party to Wake of the Ravager... | (a button) |  | [Taking the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager) |
+| Quick save and quick load: on the map, F5 saves at once on the QUICK page of the save window, and F9 opens the load window there (in Wake of the Ravager too, where F5 is otherwise the sound effects' key) | on | at once | [Quick save](FEATURES.md#quick-save-quick-load-and-autosave) |
+| Autosave: on coming into another area and after a fight, on the QUICK page of the save window | on | at once | [Autosave](FEATURES.md#quick-save-quick-load-and-autosave) |
+| Open the folder | (a button) |  | the Named saves folder: [Named saves](#named-saves) |
+| Wake of the Ravager's | (a button) |  | the sequel's: [Saves in the sequel](RAVAGER.md#saves-in-the-sequel) |
+| Put a save in a slot... | (a button) |  | [Named saves](#named-saves) |
+
+### Elsewhere in the Loader
+
+The Loader's other settings are outside the Options tab, and **Restore defaults** leaves them be.
+
+| Setting | Where | Default | Kept |
+|---|---|---|---|
+| **Game window**: Single (320x240), Double (640x480), Triple (960x720), Quadruple (1280x960) or Full screen; with Dark Sun Recompiled as the engine, Wide (960x540, 1280x720, 1600x900, 1920x1080, 2560x1440: those that fit the screen) or Full screen | the top of the window | Triple (960x720); Wide (1280x720) | remembered (`settings.json`); counts from the next start |
+| **Text size**: **A+** and **A-** (or Ctrl +, Ctrl - and Ctrl 0), up to 2.5 times | the top of the window | normal | for this session: the Loader opens at the normal size |
+| **Readable layout** | above the dice log | on | remembered (`settings.json`) |
+| **Show details (the sums behind each roll)** | above the dice log | on | for this session |
+| **Show unlabelled rolls** | above the dice log | off | for this session |
+| **The game folder** | asked for at the first **Play Shattered Lands** when it isn't in GOG's usual folders, or `--game-dir` ([troubleshooting](README.md#troubleshooting)) | found in GOG's usual folders | remembered (`settings.json`) |
+| **Dark Sun Recompiled or DOSBox** | found in or beside this folder, or `--recompiled` and `--dosbox` ([Dark Sun Recompiled](README.md#dark-sun-recompiled)) | Recompiled when it is found and no engine is chosen on the Options tab; else the Options tab's engine | looked for at each start; a choice made with `--recompiled` or `--dosbox` remembered (`settings.json`) |
+| **The DOSBox-X program** and **the soundfont file** | the Options tab (**Choose the DOSBox-X program...**, **Choose a soundfont file...**: [the engine](README.md#dosbox-x-or-gogs-dosbox)) | none | remembered (`settings.json`); **Restore defaults** sets the engine back to the default (DOSBox-X when there is one, else GOG's DOSBox) and leaves these two |
+| **The combat log's panel**: shown or hidden (**L**), and its size (**-** and **+**) | on the game's map ([the combat log](FEATURES.md#the-combat-log-in-the-game)) | shown, seven lines | remembered (`settings.json`) |
+| **Speakers' names** | the Dialogue tab (**Name speaker...**, or a right-click on a name) | learned from the talk | remembered (`settings.json`) |
+| **Which Options sections are open** | the Options tab (a section's header) | all closed | remembered (`settings.json`) |
+| **Show** and **Only spells the party has a caster level for** | the Spells tab | all, off | for this session |
+| **Keep a journal** | the Journal tab | on | remembered (`settings.json`) |
+
+What each does: [the Loader's window](#the-loaders-window) and [the dice
+log](#the-dice-log).
+
+## Accessibility
+
+The Loader aims at Ontario's accessibility standard (the AODA's) for software people read, WCAG 2.0
+level AA:
+
+- **Contrast:** every colour used for text has at least 4.5:1 contrast with
+  its background (the game's lighter stone is kept for bevels, not behind
+  text). The combat log in the game draws in the game's own palette: each
+  line takes the nearest of its colours that reads at 4.5:1 on the panel (5:1
+  in Wake of the Ravager).
+- **Colour is never the only signal:** log lines say `HIT`, `miss`, `saves`
+  and so on in words, and changed bytes in the record view are underlined as
+  well as highlighted.
+- **Text size:** **A+** / **A-** at the top, or **Ctrl +**, **Ctrl -** and
+  **Ctrl 0** (back to normal), enlarge or shrink all text up to 2.5 times.
+  The Options tab's longer lines wrap to the window rather than run out of it.
+- **Keyboard:** Tab and Shift+Tab move between controls, and the one with the
+  keyboard focus is outlined in yellow. **Ctrl+Tab** switches tabs, as do
+  **Alt+L** (Dice log), **Alt+I** (Dialogue), **Alt+J** (Journal), **Alt+S** (Spells), **Alt+M**
+  (Memory tools) and **Alt+O** (Options), and on the party side **Alt+C**
+  (Characters) and **Alt+A** (All fields).
+- **In the game,** Tab and Enter choose and attack an enemy in a fight with no
+  aiming of the mouse (see
+  [Choosing an enemy](FEATURES.md#choosing-an-enemy-tab-enter-and-the-rings)).
+- **The game's font** is only used for the window's title: it's a 9-pixel
+  bitmap font, fine enlarged as a heading but harder to read than ordinary
+  text, so everything else is in the system's fonts. The combat log in the
+  game uses a small font of the Loader's (8 pixels a line; its header, buttons and filters in the game's); the
+  same lines are in the Dice log tab at any text size.
+- **Screen readers:** tkinter's windows are not read well by screen readers.
+  **Save...** on the Dice log, Dialogue and Journal tabs writes the log to a text file,
+  and `py -3-64 -m dsloader dicelog` prints the same log (dialogue included) in
+  a command prompt, which screen readers do read.

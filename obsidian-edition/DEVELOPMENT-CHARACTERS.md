@@ -328,7 +328,7 @@ emulator against the rule.
 How: the game holds a class level against 9 in two places, where a character
 goes up a level (87BE6h: the class's slot in DI, then `JL`) and where View
 Character shows the XP for the next one (67D08h: its copy of the sheet, the
-slot in DX, then `JZ`). While the rule is on DSCLOG's `PROBE_LEVEL`
+slot in DX, then `JZ`). DSCLOG's `PROBE_LEVEL`
 (`INT E7h`) answers instead from `LEVEL_ROOM`: the next level's XP, from the
 game's table (`XP_NEED`, AD&D's with the class tables rule), against the
 class's share of `XP_CAP` (749,999), flags as "cmp 0,1" below it and "cmp 9,9"
@@ -377,7 +377,7 @@ the slots `RAV_SLOTS` (30 rows a table), and the psionicists' pop-up (688:61h) l
 too, a pick raising a power's number (selector 370h's 9CDh + 22h a member, bits 1-7), so 34 powers
 never run out. A thief's d6 to 10th is `PROBE_HD_ROLL` and `PROBE_HD_CON` (113, 114) and a third site
 (115) for the sequel's `mov` that keeps the levels after the compare. The saves (`SAVE_BASE`, 116,
-RULE_HI_TABLES, SL's own `SAVE_BASE` the same since 2026-11-26, `dos/save_bands.inc`, a psionicist by Dark Sun's
+RULE_HI_TABLES, SL's own `SAVE_BASE` the same, `dos/save_bands.inc`, a psionicist by Dark Sun's
 table): the save routine (954D2h) is SL's (877EBh), save = the 1st level's less
 min((level - 1) x rate / 100, the table's third byte), that byte AD&D's last save, not the most a save
 improves; at its `mov al,es:[bx+6Ch]` the site gives the Handbook's save plus the game's improvement,
@@ -413,9 +413,9 @@ the fountain ambush's kills; with the old Loader they went on to 750,690 and
 
 ([In the features page](FEATURES.md#store-and-recall-on-the-creation-screen).)
 
-With the `roll_store` switch off (gone now: [always on](DEVELOPMENT-RULES.md#the-switches-always-on)), the Loader left both out: the buttons from
-its copy of `RESOURCE.GFF` (`icons.write_resources`) and the click's patch from
-its copy of `DSUN.EXE` (`gamepatch.ROLL_STORE`, as `EFFECTS_KEPT`).
+Always on (`roll_store`, [the switches always on](DEVELOPMENT-RULES.md#the-switches-always-on)): the
+buttons are in the Loader's copy of `RESOURCE.GFF` (`icons.write_resources`) and the click's patch in
+its copy of `DSUN.EXE` (`gamepatch.ROLL_STORE`).
 
 The buttons: the creation screen is window 3011 in `RESOURCE.GFF`, its buttons
 the die (7DAh), EXIT (80Ah), DONE (7D0h) and the rest. In the Loader's copy
@@ -766,7 +766,7 @@ number a square, 128 to a row); any other map is roofed. The sun on a thief
 outdoors and indoors): the open sky or the roofless maps the night tint lights
 (`SUN_ONLY`: the slave pens, the Gemfields, the serfs' field; the sequel none),
 by day only: `NIGHT_FROM` (18:00) to `NIGHT_UNTIL` (06:00) on the game's clock
-(`nighttint.START`'s 08:00 for its 0) is night, with the Options tab's Day and
+(`game.CLOCK_START`'s 08:00 for its 0) is night, with the Options tab's Day and
 night on (`stealth.CLOCK`, the dice log's `night_tint`); off, every hour is day.
 The kits' outdoor bonuses, rangers and the Cloak of Elvenkind still go by the
 sky alone (`daylight`, `GameData.outdoors`). The chances are `hide_chance` and
@@ -818,7 +818,10 @@ member under the sky or on such a map. The low four bits stay each member's open
 - `NIGHT_HIT` (SL: `PROBE_ATTACKS` after `ELF_HIT`, AX taken off the THAC0; sequel: `OFF_HAND` after
   `ELF_HIT`, `[BP+0Ah]` changed in place): an undead attacker (race 9) 1 better at night; with `DN_DARK` a
   missile (`[BP+16h]` above 1) 2 worse by a race in `NO_INFRAVISION` (a bit a race: human 1, half-giant 5,
-  halfling 6, mul 7, thri-kreen 8). Only dwarves, elves and half-elves have infravision (60 feet) in the Dark
+  halfling 6, mul 7, thri-kreen 8), unless the target (SL's `TARGET` 494Ah, the sequel's 4206h) stands in a
+  light: the top bit (`worldlights.LIT`) of its kind byte in `WORLD_PROFILES`, which the Loader sets at night for
+  every combatant inside the outer octagon of a party light, a map light or its own (`worldlights.lit_things`,
+  the radii read from the helper's `light_sizes.inc` tables; Daaki's, 2026-12-08). Only dwarves, elves and half-elves have infravision (60 feet) in the Dark
   Sun races' write-ups for 2nd edition (athas.org's "Dark Sun Races"); the games' own manuals give races none.
 - `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
   cell, the record's HD word's high byte 1 so the dice log says so.

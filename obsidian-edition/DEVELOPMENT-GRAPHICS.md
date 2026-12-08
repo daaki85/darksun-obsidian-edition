@@ -79,8 +79,8 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   Twohand Sword its own, its blade three steps longer, as SL shows it. A magic item's colours that SL cycles go
   to its run at the same place along it (`ravshine.sequel_colour`: the two games cycle other numbers, SL's 1-5
   green, 6-10 violet, 11-15 the water's blue and 240-248 fire, the sequel's 1-5 blue, 6-10 violet, 11-15 green,
-  16-23 fire and 24-31 the water's; SL's 16-31 are still greys, which kept as they were made El's Shield, the
-  bracers, gloves and necklace flicker fire all over till 2026-11-29) and, with fewer than three, it shines in the
+  16-23 fire and 24-31 the water's; SL's 16-31 are still greys, which kept as they were would make El's Shield, the
+  bracers, gloves and necklace flicker fire all over) and, with fewer than three, it shines in the
   run its own picture had (else the fire for weapons, the water for the rest; SL's heirlooms and the spells'
   weapons their SL colour; ravshine's four in ravshine's run); a plain item's lie still. **11 redraws** (Life Stealer, three
   pants, hats and sandals, the Stalker Cloak) are the mod's own art in `dsloader/ravager-item-icons.txt`, in
@@ -96,8 +96,7 @@ items' icons](FEATURES.md#magic-items-icons) and [icons and names](ITEMS.md#icon
   (the mod's Metal Dagger in the fire and the violet the sequel's stone Dagger +1 and +2 shine in, and Darts +1
   the sequel's own darts, the picture it was given a copy of, with their points and their flights in the green:
   `ravicons.OWN`, read from the sequel alone, so it needs no Shattered Lands, and `sequelicons.look` gives
-  Shattered Lands' Darts +1 the same pixels; till 2026-11-30 (the owner's choice) it was the Loader's stand-in
-  drawing, 17 by 16, beside darts of the sequel's own 15 by 11), and a twelfth redraw in the art
+  Shattered Lands' Darts +1 the same pixels), and a twelfth redraw in the art
   file, the net (a rope mesh, its knots in the violet run). So the copy has 77 pictures of the Loader's: 73
   changed in place and these four. `RAV_SKIP=pictureless_items` leaves them out. Played (the net thrown, its
   picture on View Character): [log](../playtest/logs/2026-11-29-ravager-net.md). Tests:
@@ -310,8 +309,8 @@ a figure moves are widened by the length of a shadow, so none is left behind.
 **The feet.** A shadow starts at the figure's feet: the lowest row its frame draws anything on (`FEET_ROW`,
 in `dos/shared_routines.inc`, the frame's last listed row; DSCLOG runs it from its tail, `FEET_FAR`), not the
 frame's bottom edge. Wake of the Ravager's redrawn figures have clear margins round their frames (10 rows under
-the party's, up to 22 under the big creatures'), and until 2026-11-27 their shadows fell that far below them,
-the figures seeming to float as they walked. DSCLOG2's `FIG_OF` and `FIG_RECORD` do the same.
+the party's, up to 22 under the big creatures'): from the frame's edge their shadows would fall that far
+below them, the figures seeming to float as they walked. DSCLOG2's `FIG_OF` and `FIG_RECORD` do the same.
 
 **Big figures** (2026-11-28). A kept frame holds at most `SC_RUNS` runs (64 here, 48 in the sequel); a big
 creature's frame has more (up to 108 in Shattered Lands, 129 in the sequel), and the runs were kept in
@@ -336,8 +335,8 @@ the oldest given up first. A figure
 whose picture is out casts its frame's kept shadow, or another frame's of the same picture
 (`SC_FIND`). Measured in the arena: 74 slots filled in a few rounds, the party and the monsters seen
 in memory once casting shadows after; one whose picture was never in memory at a floor drawing still
-has none. Only pictures already in the game's cache cast one: until 2.6.0 DSCLOG had the game load a
-missing one from there (1DF3:2A3Ah), in the middle of drawing the floor, which can push out or move
+has none. Only pictures already in the game's cache cast one: never have the game load a missing one
+(1DF3:2A3Ah) in the middle of drawing the floor (DSCLOG did before 2.6.0), which can push out or move
 another picture while the game is drawing; a freeze report of 2026-10-21 has a figure's picture
 unpacked from garbage, the row decoder (0980:709Ch, into a 5,408-byte buffer at 0980:11BCh) never
 meeting its row's end and copying over the code after it, itself included, with the game's data
@@ -395,8 +394,8 @@ no puff is raised and every walker's step grows a pixel, shrinking a pixel back
 (to 6) with each puff raised, so a game walking fast (Dark Sun Recompiled, a
 fast CPU in DOSBox) raises fewer puffs, from all its walkers alike, rather than
 cutting each one short before it spreads and fades (`PUFF_RAISE`, `d_step`:
-until 2026-12-07 the oldest was taken over, and on Recompiled the puffs never got
-past half their life, solid pale dashes in rows behind the party). The puffs are drawn on the
+taking over the oldest instead left Recompiled's puffs short of half their life, solid
+pale dashes in rows behind the party). The puffs are drawn on the
 floor after the shadows, lightening it through a table of each colour's lighter
 one, which the Loader makes from the area's palette (`dsloader/dust.py`):
 only warm, middling colours (sand, dirt) have one, so stone, water and the
@@ -496,7 +495,7 @@ hour's rules: [DEVELOPMENT-RULES](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)
 `stealth.CLOCK` with it).
 
 **The hour's colours** (`nighttint.py`). The game's clock has no time of day; the Loader reads it
-(`game_time`, 0 is 08:00 of day 1, `nighttint.START`) and, every quarter of an hour of it (`STEP`), makes a table
+(`game_time`, 0 is 08:00 of day 1, `game.CLOCK_START`, as the combat log's header and the save names count it too) and, every quarter of an hour of it (`STEP`), makes a table
 of 256 colours: each palette colour's nearest among the palette's own to itself in the hour's light (`night_table`,
 `WEIGHTS` and `HUE`, which keeps grey streets from going violet). The palette itself is never changed, so the
 interface, portraits and screens keep their colours. DSCLOG's `NIGHT_PASS` (SL: `NIGHT_SITE`, `NS_IMAGE` + 147, at
@@ -515,8 +514,13 @@ to 06:00 and the plain palette by day. The leader's square decides for the whole
 square or, in an older save, the girdle, the coin at the neck. `nighttint.carriers` gives each of the four party
 figures its strongest (1 torch, 2 lantern, 3 coin); the helpers draw a pool round each (`dos/carrier_light.inc`, SL;
 `dos/rav_light_row.inc`, the sequel, which finds a party figure's draw-list entry by its map thing's +1),
-radii 20, 29 and 40 pixels, through five brighter tables the Loader writes after the hour's (`light_tables`: two
-warm bands for a flame, two cool ones for the coin, the outer edge the hour's own hue).
+radii 30, 44 and 60 pixels, through five brighter tables the Loader writes after the hour's (`light_tables`: two
+warm bands for a flame, two cool ones for the coin, the outer edge the hour's own hue). Every source's three
+radii and tables, the map's wicks (4) and coals (5) too, are `dos/light_sizes.inc`'s, set right after
+`WORLD_PROFILES` in both tails, where Recompiled's wide view (`runtime/wide.c`, `light_world`) reads them to draw
+the same pools over the whole wider map. The sequel's one-light stamp
+covers the torch and the lantern (`STAMP_KINDS`, sized by the lantern's radius); a lone coin goes the way of two
+lights, `light_row`.
 
 **The lantern square** (`lightslot.py`, `dos/inventory_light.inc`). The inventory (`WIND` 13500) gets a 15th
 worn square: form `APFM` 11271 at (57,141) below the waist, a copy of the girdle's form (11221), item slot 55
@@ -539,7 +543,9 @@ torch, worn or packed (`relight`); a rest broken by a fight does not.
 light profile by the picture the game is drawing (`SL`, `RAV`: 1 torch, 2 lantern, 4 a wick, 5 banked coals, and
 the flame's height below the picture's top); an empty wall bracket (picture 140, frame 2) or a cold tripod (532,
 frame 1) stays dark, and a fire elemental (`ELEMENTALS`) only while alive. The helpers draw them as the carried
-ones, from the block after the mark `WLD1` in the tail (a helper without it gets no world lights).
+ones, from the block after the mark `WLD1` in the tail (a helper without it gets no world lights). At night the
+top bit of a thing's kind byte (`LIT`) says it stands in a light, for the shot rule `NIGHT_HIT`
+([CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)); `lit_things` sets it and the light code masks it off.
 
 **People's lights** (`npclights.py`). 48 placements (29 in SL, 19 in the sequel), keyed by the region, the
 placement's number in the region's `ETAB` and its stock object, with the light's profile and its square; read from

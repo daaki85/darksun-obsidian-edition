@@ -3,7 +3,8 @@
 Part of the playtest guide's [research recipes](RESEARCH.md) (read the startup procedure of
 [PLAYTESTING.md](PLAYTESTING.md#startup-procedure) before any in-game test). Tools: [TOOLS.md](TOOLS.md).
 The game's sounds, the see-through figures, the picture store, frame rate and cycles, the picture and the
-music device, the figure prototypes in the game, and [research with pictures, not for the
+music device, the figure prototypes in the game, [the docs' pictures, one by
+one](#the-docs-pictures-one-by-one), and [research with pictures, not for the
 docs](#research-with-pictures-not-for-the-docs) (outfit and portrait checks, dust, the map at night and the
 lights, an icon's shimmer, the Loader's window in the container, video for a trailer).
 
@@ -277,10 +278,204 @@ there). They ran in DOSBox 0.74-3 on Xvfb :77, with no game.
 - Grabbing a walk: `import -window $W` every quarter second from half a second after the click;
   the party crosses the hall in about two seconds, so most grabs are of it standing.
 
+## The docs' pictures, one by one
+
+How each of the docs' pictures was set up and taken, for a retake. The rules for any docs picture
+(which pictures the class outfits date, the dice log attached, the Loader's window under Xvfb) are in
+[the guide's pictures for the docs](PLAYTESTING.md#pictures-for-the-docs).
+
+- **The Effects pictures' set-ups**: `effects-charges.png` needs Armor on Cilla, and `pens-after-arena`'s
+  Cermak has Enlarge, Grease and Magic Missile memorised, not Armor (2026-11-28: the first icon at (177,59)
+  is Enlarge); `new-spells-effects.png` is `pens-after-arena`'s Cilla with Cat's Grace, Erdlu Claw and Armor (NEW_KNOWN at
+  sheet +45h: 10h, 20h), `effects-weapons.png` its Gerakis made a 9th-level fighter (SHEET_CLASSES 21h = 9), memory only.
+- **Kalzith's shop and body** (`docs/kalzith.png`, `kalzith-body.png`; logs/2026-11-29-release-pictures.md): both from
+  `pens-after-scar` (`selling-junk-user`'s shop holds the party's sold junk) by [ROUTE.md's Kalzith](ROUTE.md#kalzith) to
+  `route.py 1560 880`. The talk: the look pointer on him (his square from memory, as openshop.sh finds it), the look box's
+  Talk at (163,150) there, 1, four box clicks, the shot; 1 and a box for the shop (his scrolls and his worn gear); reply
+  lines take a click once the shop has been open. The body: **reload first** (after a talk the attack pointer shows the
+  barred sword on him), `camera.py 1320 752`, `pointer.py attack 120 185` and a click at (262,126) (from (1496,840) it
+  says NO PATH FROM HERE); then `walkto.py 1544 856`, `pointer.py look 120 185` and a slow press on the body at about
+  (252,140) opens it (a scroll, the Quarterstaff, the Cloak, the Ashen Robe); `shot.sh`, 200%.
+- **The weapon window for a picture** (`docs/weapon-picker.png`): `kitbegin.sh`, NEW in slot 2, the race by its
+  portrait, the classes (kitspecs.CLASS_Y), DONE; move the pointer onto a slot without clicking (SPECIALIZE IN ...),
+  then `shot.sh`.
+- **A magic item for a look at its box**: [items in memory](RESEARCH-MEMORY.md#items-in-memory).
+- **`docs/look-box.png`** (logs/2026-11-17-ingame-doc-checks.md): the pens' Zombie (creature 21,
+  map 1272,856, a room west of Kurzak's), the one creature in the saves' pens with a defence line
+  (IMM POISON); none there has magic resistance (`monsters.monster_lines` for each creature shows
+  what its box will say). From `pens-kurzak-door`, `teleport.py 1200 864 1112 756` (memory: never
+  save after), `pointer.py look`, a slow press on it (160,88); the box is x 171-263, y 49-124:
+  `convert -crop 98x82+168+46 +repage -scale 200%` (196x164).
+- **`docs/elvenkind.png`** (logs/2026-11-18-docs-review-2.md): from `pens-after-arena`,
+  Gerakis's Arm Armor (item 25) made the boots (`setitem.py 25 rec=` with
+  `worldgear.ELVEN_BOOTS.hex()`, its slot byte +11h set to 13) or the cloak (`ELVEN_CLOAK`, slot
+  12), the inventory open, a right-click on the feet place (174,147) or the cloak place (174,48),
+  the pointer off and a `shot.sh` at once: **an item box closes on its own about a second after
+  the pointer leaves it**, so only the first capture has it. Crops: the cloak's box 93x66 at
+  +184+18, the boots' 112x66 at +173+95, each 200%, side by side, a black row under (410x133).
+- **The inventory panel's picture**: I opens the inventory; the panel is `shot.sh`'s x 230-319, y
+  0-199, scaled 2x (`convert -crop 90x200+230+0 +repage -scale 200%`). A class can be tried in
+  memory ([a class in memory](RESEARCH-MEMORY.md#the-party-and-the-maps-people)); never save after.
+- **The Loader's own window for a screenshot** (`docs/dicelog.png`): the container's Python has no
+  tkinter; `apt-get install -y python3-tk` gives it to `/usr/bin/python3.12`, which runs
+  `python3.12 -m dsloader view` from `obsidian-edition/`. Stop start.sh's text dice log first (by
+  pid: two Loaders would both write to the game), and start Xvfb big enough (`-screen 0
+  1440x900x24`: the window is 1320x780; topartyfight.sh's checks need the text log, so play the
+  opening by hand: S at the menu, the proclamation's seal at 262,165, then boxclick.sh). The two
+  windows overlap there: `xdotool windowraise` the one to click. DOSBox keeps the mouse once it has
+  it: Ctrl+F10 (`xdotool key --window DOSBOX ctrl+F10`) lets it go, then `xdotool windowfocus` the
+  Loader before typing (keys typed with DOSBox focused reach the game). `import -window` grabs the
+  window at its size. The opening show is over within about 15 s of the seal: attach the window
+  before START GAME to have the default party's opening lines and the show's rounds in its log.
+  For a picture of the default **Game window** box (Triple), pick it in the box (the list opens
+  below it; Triple is the third line): that writes `window_scale` 3 to settings.json, so set it
+  back to 1 afterwards (`launch.save_settings`) or the next start.sh run's checks fail. The status
+  line then says "from the next time you start the game" in place of "Connected to the game".
+  **The window Loader holds `game.lock`** (logs/2026-11-10-loader-shots-and-chatkcha-line.md):
+  - start.sh's text dice log, started beside the window, exits at once. `dice.txt` stays empty, and
+    nothing sets the new game's own features (no WILD FIGHTING on the Effects screen).
+  - To fix it: kill the window by pid first.
+  - **A tall picture of the Options tab** (logs/2026-12-07-recompiled-options-section.md), no game
+    needed: the Loader alone, `python3.12 -m dsloader view` (the container's python3 has no tkinter)
+    from an export of the folder at a neutral path (`git archive HEAD:obsidian-edition | tar -x -C
+    /opt/obsidian-edition`: the Engine section prints the program's path), with a stub
+    `dosbox-x/dosbox-x` there that answers `-version` with `DOSBox-X version 2025.12.01`, so the
+    Engine section shows the default as a player has it; HOME pointed at a scratch folder. **Xvfb
+    1400x4200** on a display of its own (`:57`, `:55` left to the game), then `xdotool windowsize W
+    1320 4100` (`xdotool search --onlyvisible --name .` finds the window: its title, "Dark Sun
+    Obsidian Edition Loader ..."): a smaller window stops short of Restore defaults. The Options tab
+    was at (1116,132) on 2026-11-27; a section's header toggles it, or settings.json's `options_open`
+    (a list of the sections' keys: `in_game`, `rules`, `custom`, `new_content`, `engine`, `speed`,
+    `picture`, `ravager`, `saves`, `recompiled`: name all ten) opens them as the window starts. The picture is
+    x 608-1314 from y 116 to under Restore defaults (706x3282 on 2026-12-07), saved as a 256-colour
+    PNG. Earlier sizes and set-ups: [HISTORY.md](HISTORY.md#pictures-for-the-docs).
+- **`docs/dicelog-readable.png`** (logs/2026-11-29-docs-pictures-bracers.md): the Loader's window
+  attached to a game the kit started, so the kit's loops still run. The game on `:55` at 320x240
+  (`loadsave.sh`), the window on a second display (Xvfb `:56` 1700x900), so no window move, no
+  Reconnect and no Ctrl+F10. After `loadsave.sh`, kill start.sh's text dice log by pid and start the
+  window as `python3.12 -m dsloader view --pid N` from a scratch wrapper that also appends
+  `Viewer._append_dice`'s lines to `$WORK/dice.txt` (start.sh truncates that file at each start; the
+  wrapper's appends carry on). Then Seneca's backstab round as in [foes in a test
+  fight](PLAYTESTING.md#foes-in-a-test-fight) (twice the loads, a hit on the second). **Take the target's hold off
+  before the first Tab** (`addeffect.py del C 34`): a Paralyzed target's Tab line says "hits whatever
+  the roll", not the chances. For the picture: `xdotool windowsize` 1320x880, the panes' sash dragged
+  from x 951 to 420 (mousedown, two moves, mouseup), the round cropped from the root window with
+  **Show details** ticked, and again unticked (its box at 438,240), one crop above the other. The
+  first set-up, on one display: [HISTORY.md](HISTORY.md#pictures-for-the-docs).
+- **The load window** (`docs/save-pages.png`): a save's name is its STXT chunk
+  (`namedsaves.NAME_CHUNK`), a fixed field padded with zeros, so ten saves with plain names are the
+  kept saves copied to `$PLAYTEST_WORK/inst/SAVE01-10.SAV` with that field rewritten in place
+  (`gff.read_gff` for the old bytes, then `find` and overwrite). Title, LOAD SAVED GAME (170,109),
+  the pointer moved off the list, a shot; PAGE 2 (252,106), a shot; both side by side at 200%.
+  The ten saves (2026-11-29, with the QUICK button under PAGE 4), from `playtest/saves/`:
+  pens-after-arena, pens-kurzak-door, pens-thornwall-rack, rest-no-call-user, fountain-user, pens-new-chest,
+  pens-after-scar, trap-user, grate-user and legcrusher-fountain-user (semyon-rack-user's name bytes occur
+  twice in its file: skip such a save rather than guess). `namedsaves.save_name` takes the file's bytes, not
+  its path. The pointer off the list before the first shot: `click.py 300 190 none` (an `xdotool mousemove`
+  doesn't reach the game's pointer); PAGE 1 is at (252,86). `shot.sh` gives the 320x200 picture.
+- **The Loader's Characters cards over a real party** (logs/2026-12-08-party-panel-portraits.md): load a
+  save (`loadsave.sh`, or `ravload.sh` for the sequel), then `python3.12 -m dsloader view` on the same display:
+  it attaches to the running DOSBox by itself. Size it (`xdotool windowmove W 0 0 windowsize W 1440 900`) and
+  drag the panels' sash from x 610 to 1250 to show two cards a row; crop `662x760+6+140`. It copies the
+  loaded save into Named saves. Kill the window by pid before the next game.
+- **`docs/viewer.png`**: Xvfb `:56` 1440x900, `dosbox FAKEPTY.COM -exit` in a scratch folder,
+  `python3.12 -m dsloader view` (apt's `python3-tk`). Clicks by window position (`xdotool mousemove
+  --window W X Y click 1`): Memory tools (950,132), name box (735,199), Search (913,199), the hit
+  (700,268), Assign (956,235), All fields (161,132), a byte (995,499). The Game window list is a
+  separate window (`import -window` shows it black): Triple is its third line (600,132 on the
+  screen); it writes `window_scale` 3, so copy settings.json back afterwards. Picking it there can
+  leave a black patch and a window that takes no more clicks: then kill both by pid, start
+  `FAKEPTY.COM` first and the window after it (it reads Triple from settings.json and connects at
+  once), and do the clicks within ~10 s. From the program's start to the shot in about 9 s: Sadira
+  21/30.
+- **The practice program** (`tests/make_fake_party.py`, for `docs/viewer.png`): run `dosbox
+  FAKEPTY.COM` in a scratch folder, then the window; Sadira loses 1 HP a second and her byte wraps
+  past 0 (133/30 two minutes in), so search `sadira`, pick the hit and Assign within about 15 s of
+  starting it. Reconnect picks up a restarted DOSBox.
+- **The combat log's doc pictures** (logs/2026-11-09-combat-log-shots.md): from `fountain-user`'s
+  ambush, `scroll.py -60 -80` in the fight brings the party left of the panel (the panel's buttons:
+  [controls](PLAYTESTING.md#controls)). Pictures are `shot.sh`'s scaled 200%; a GIF is `import -window` grabs in a
+  loop (about 32 a second), picked 40 ms apart and `convert -delay 4 -scale 200% -layers Optimize`.
+  For a GIF at the docs' 640x400, take DOSBox's own screenshots in a loop (`xdotool key --window W
+  ctrl+F5; sleep 0.04`: about 14 a second, all kept, in `inst/__support/app/capture/`), then `convert
+  -delay 8 dsunlog_*.png -scale 200% -layers Optimize` (314 frames, 457 KB). Window grabs are
+  320x240 (4:3) and gave 1 MB; Ctrl+Alt+F5, DOSBox's video capture, wrote no file. From a fresh
+  load of `fountain-user` the first turns stay near the camera after `scroll.py -60 -80`; later a
+  member out of movement gets the END menu over the panel (E ends the turn).
+- **`docs/steady-pace.gif`** (logs/2026-11-16-doc-pictures.md): `PT_CYCLES=20000 sh pacerec.sh off
+  $WORK/off.mkv`, then `... on $WORK/on.mkv` (each: the setting written, start.sh, pens-after-arena,
+  the panel hidden, ffmpeg's x11grab at 70 frames a second for 13 s, clicks east and back; it stops
+  itself with `-t`: a `timeout` kill leaves the file unreadable). Then both side by side at half
+  speed: `ffmpeg -ss 0.8 -t 10 -i off.mkv -ss 0.8 -t 10 -i on.mkv -filter_complex
+  "[0:v]pad=324:240:0:0[a];[a][1:v]hstack,setpts=2*PTS,split[s0][s1];[s0]palettegen=max_colors=128:stats_mode=diff[p];[s1][p]paletteuse=dither=none:diff_mode=rectangle"
+  -r 35 out.gif` (about 500 KB). Take `steady_pace` out of settings.json after. At 35,000 cycles
+  the two sides look alike: record at 20,000.
+- **The pictures retaken for the outfits** (logs/2026-11-27-outfit-screenshots.md): the combat log's four and
+  `hit-chance-hover.png`, `squares-in-reach.png`, `floating-names.png` from `fountain-user` (the
+  camera put left of the panel with `camera.py`, `untilturn.sh` with Ctrl+F5 in a loop for the
+  GIF); `shadows.png` (`shadowsw.py 0`, the view scrolled a pixel and back), `rings.png`,
+  `default-party-armor.png`, `floating-charges.png` (Armor dropped on Gerakis's portrait: Cilla
+  hides and isn't struck), `whirlwind.gif` (Cilla made an air druid with `sheetbyte.py 3 0x22 5`
+  and `spellsetup.py 3=12`, LEVEL to 6), `dust.png`, `magic-glint.gif` (`itemplus.py`) from the
+  arena's waves after `topartyfight.sh`; `picture-modes.png`, `steady-pace.gif`,
+  `gear.png` from `pens-after-arena`; `creation-store-recall.png` from a new character. To catch a
+  label or a spell's bolt, start a grab loop before the click. A Ctrl+F5 loop was too slow for
+  Fogbolt's bolt (gone by the first capture); a loop of `import -window $W` grabs (60, `sleep 0.03`
+  between, about 0.1 s apart) caught it in flight (logs/2026-11-27-docs-review-pictures.md: Lex, made to
+  know Fogbolt, on his turn in `fountain-user`'s ambush, at the Templar; the 25th grab). `spellsetup.py` can't teach the mod's new spells (196 and up): a new
+  wizard spell is a bit in the sheet (`sheetbyte.py M 0x45 or0x40`, Fogbolt), a new 6th-level
+  priest spell comes with the caster's sphere.
+- **The retake for Cilla's outfit, the human paintings, the cards' paintings and the 08:00 clock**
+  (logs/2026-12-08-docs-pictures-retake.md; #503, #495, #664, #663): what changed from the recipes above.
+  - `dicelog.png`, `dialogue.png`: the window started beside start.sh's game (its text dice log stopped by pid) on
+    Xvfb 1440x900, DOSBox moved to (1110,650) for the opening (S, the seal, boxclick.sh) and then off the window's
+    area (x 1325) before `import -window` (an overlapping window shows in the grab). **The autosave line waits for the
+    Announcer's last box** ("Step forward"): click it away, then `Auto - Day 1, 08:09`. The Dialogue tab's text keeps
+    a blinking cursor whatever is clicked: grab six times 0.27 s apart and keep one without it. Quantise
+    (`-dither None -colors 256 PNG8:`).
+  - `shadows.png`: `scroll.py 0 20` then `0 -20` redraws and brings the camera back exactly (`1 0`/`-1 0` didn't);
+    park the pointer after the scrolls. `rings.png`: Tab cycles the targets; keep the clearest ring.
+  - `floating-charges.png`: Armor cast from Cilla's first turn on Gerakis's portrait, a Ctrl+F5 loop through
+    `toturn.sh`: the frame with "Armor: 9 left" (a Screamer Beetle's hit that time).
+  - `new-spells.png`: `sheetbyte.py 3 0x45 or0x70` in `pens-after-arena`; Cat's Grace is 2nd level, so
+    `spellsetup.py 3=5 200` (200 isn't taught: slots and levels only) and LEVEL to page 2; Erdlu Claw and Fogbolt are
+    page 1's second row (176,77 and 194,77). 148x90 crops at (85,52), 200%, 2-pixel bars.
+  - `new-spells-effects.png` and `effects-charges.png` from the same load (Armor, Cat's Grace and Erdlu Claw cast on
+    Cilla's own portrait from U); `effects-weapons.png` after `sheetbyte.py 0 0x21 9` and `0 0x24 9`.
+  - `wand-charges.png`: the Wand of Missiles is SEGOBJEX's RDFF 31007: `setitem.py 16 obj=31007` (Cilla's sling,
+    her missile slot), I, her portrait (22,160), a right-click on (66,48); 140x70 at (55,19), 200%.
+  - `default-party-gerakis.png`: the pointer on the painting; his DAM lines are the Long Sword's first now (main hand first).
+  - `creation-weapons.png`: with a psionic discipline chosen, PICK A PSIONIC POWER comes before the weapon window;
+    take a shot after each power's click: the click after the last one lands on the weapon window (a pick taken).
+  - `picture-modes.png`: `picstart.sh MODE 3`, crops 294x270 at (380,222) of the 960x720 grabs (its `pkill -x
+    dosbox`: only with no other DOSBox running). `steady-pace.gif`: the guide's line now gives 1.7 MB (fewer colours,
+    `-layers Optimize` or dropped repeats don't shrink it: each changing frame is about 3% of the picture); the walk
+    back raises dust and is the heavier half, so the docs keep the walk east alone: the first 6.5 s of the line's output,
+    `trim=0:6.5` with `palettegen=max_colors=48` (608 KB).
+  - `ravager-save-pages.png`: `ravload.sh ravager-after-ambush`, `ravdice.py 1200 OUT` attached (the quick save is the
+    dice log's), the folder's `SAVQ*` deleted, `quick_save` on, F5, a minute, F5, F9; the 640x480 grab sampled to 320x200
+    ([its own pixels](RESEARCH-RAVAGER-SCREENS.md#its-grabs-outfits-and-creation-pictures)) and scaled 200%.
+  - `scene-pointer.png`: start.sh's first `shot.sh` (the SSI logo with the pointer) and the decree's after S, 2-pixel
+    bar, 200% (1284x400).
+
+- **The retake for the combat log's colours** (logs/2026-12-08-log-colours-retake.md; #676): what changed.
+  - The in-game panel's pictures: a fresh `fountain-user` fight goes differently each load (the dice), so the GIF and
+    the three stills come from one run: a Ctrl+F5 loop while `PARTY=... untilturn.sh Nobody` played 50 s (the first
+    330 frames, every other, delay 15: 380 KB); the stills at a later turn with `camera.py` putting the party left of
+    the panel. **Park the pointer on the status box (266,40)**: on the map it shows "N attacks of opportunity", and
+    over the fountain the no-go sign. The monster names in the fountain's palette are #FF9A75 now (the nearest that
+    reads 4.5:1; was #EB6D61). Check the panel only: the map has #EB6D61 pixels of its own.
+  - `dicelog-readable.png`: Seneca's hide is "halved in daylight" now (needs 33 or less): hold every foe and pass
+    rounds (`passn.sh 1`, `passuntil.sh 3`, the panel hidden: she stands under it) until hidden and unheard. The
+    Shadowseeker is the backstab weapon now. The window from a scratch wrapper run with `obsidian-edition/` on
+    `sys.path`; the sash dragged from 609 to 120 in a 1320x880 window (the dice pane 1192 wide); crop x 138-1288.
+  - `dicelog.png`: the window 1320x780 at 0,0 (the picture is the whole window); the opening show's length varies
+    (5 rounds this time, 9 before): the caption names the round and the autosave's time.
+  - `recompiled-wide-view.png` needs a Dark Sun Recompiled build (`start_recomp.sh`): none in a fresh container.
 ## Research with pictures, not for the docs
 
-Recipes that use pictures to look into the game rather than to make a docs picture (those are in
-[the guide's pictures for the docs](PLAYTESTING.md#pictures-for-the-docs)).
+Recipes that use pictures to look into the game rather than to make a docs picture (those are
+[above](#the-docs-pictures-one-by-one)).
 
 ### Outfit and portrait checks
 
@@ -297,6 +492,27 @@ Recipes that use pictures to look into the game rather than to make a docs pictu
   palette is the game's), tile it, and paint the built pictures (`sprites.Pictures.build`) and the stock ones
   (SEGOBJEX `BMP` frames 0 front, 1 back, 2 side) on it, feet on one line: the scripts are in project files
   `class-figures/stock-comparison/tools/`.
+- **A portrait with newly opened hems** ([inventory portrait hem checks](logs/2026-11-29-portrait-hems.md)):
+  compare the transparent pixels and the margins with an empty parchment panel captured in the same area;
+  checking only the painted pixels misses a stock garment showing through the opening.
+- **The creation screen's full-length picture across classes** ([folded-arm pixel
+  check](logs/2026-11-29-thri-kreen-arms.md)): the panel stays in place when the class changes, so the same
+  crop (`110x120+0+0`) compares across captures. For a transparency check along the outer edge, capture the
+  human first and compare the newly exposed parchment at the same screen coordinates.
+- **Class portraits** ([both games' human inventory captures](logs/2026-11-30-human-roster-inventory.md)):
+  from the PENS save, I and each party face: Cermak wears his Preserver outfit; compare Gerakis, K'ratchek
+  and Cilla with the game's half-giant, thri-kreen and elf inventory pictures. The DOS helper reads the
+  portrait from the prepared RESOURCE.GFF, so the check works with the dice log detached too. For human
+  fittings, capture the central parchment after each party selection and again back on the first member.
+  In both games the human portraits start at (96,49) for the man and (98,52) for the woman, in game
+  pixels; in a 320x240 grab, game row y is screen row floor(6y/5).
+- **The party's outfits in the new game's opening** (logs/2026-12-01-opening-outfits.md): the opening is drawn once as the arena
+  loads (party thing 0, Gerakis, made with the stock model 2072, slot loaded) and then holds still: the announcer's boxes and the
+  show fight (all computer turns, no main-loop pass, so no `VIEW_REDRAW` and no CHANGED thing taken up) never draw the gate again
+  till "Step forward". Whatever the Loader repoints after that first drawing stays unseen (thing 0's flags stay 11h, slot FFFFh).
+  To time it, poll DS:6694h (thing 0: +0 flags, +0Fh slot, +18h picture) every 0.1 s from START GAME, with the copy's mtime and
+  DSCLOG's +242: in DOSBox the things appear about 23 s after the first click, the one main-loop pass comes 1.7 s later. The
+  same on the recompiled program, about 43 s in.
 
 ### Dust
 
@@ -333,6 +549,27 @@ Recipes that use pictures to look into the game rather than to make a docs pictu
   Start and dismiss the region splash. The Fire Fields place the party by four visible native light centres.
   Compare one source after the VGA redraw has finished and the DOSBox window has returned to its normal
   size. [Fire Fields trace](logs/2026-12-03-light-review-5.md)
+
+- **A carrier's light without an item edit, and the sizes built** (2026-12-08, logs/2026-12-08-brighter-wider-lights.md):
+  `lightprobe.py A B C D` writes the night pass's four party bytes (0 none, 1 torch, 2 lantern, 3 coin) and redraws;
+  the Loader writes them only when the party's worn lights change, so they stay with the dice log running. With no
+  arguments it reads them, WORLD_ON, which things have a profile and which stand in a light (the kind byte's top
+  bit, `NIGHT_HIT`'s) and the radii and tables the helper was built
+  with (`light_sizes.inc`; a helper of before 2026-12-08 shows other bytes there). It finds DOSBox or the program by
+  `dsun.pid`/`rav.pid`. The pass has light tables only once the Loader wrote them: night, with a map light in the
+  area (the pens' braziers, a Tyr soldier). **The hour**: `gameclock.py 23` (SL; `gameclock.py 0` from a morning
+  save sets the clock below zero, use 23) and `ravclock.py 23` (the sequel). In `pens-after-arena` the jump brings
+  Kurzak's call ("Gerakis! Get up here!"): one click on its box (`click.py 200 40`) and the view redraws; the
+  pens' three braziers are in view as it loads (camera 1512, 240). In `ravager-after-ambush` hide the combat log
+  first (`L` to the sequel's window: `panel.sh` finds the first window, not the sequel's) or it covers the party.
+  **The sequel's dice log by hand**: from `obsidian-edition/`, `python3 ../playtest/session.py start
+  $WORK/dice.pid python3 -u -m dsloader dicelog --pid $(awk '{print $1}' $WORK/rav.pid) > $WORK/dice.txt`
+  (ravload.sh starts none; without it the pass stays off); `session.py stop $WORK/dice.pid` before the next
+  (a pid file left behind says "stop the previous session ... first"). **Recompiled's wide view**: after
+  `loadsave.sh` with `PT_TARGET=recomp`, `xdotool windowsize W 1280 720` (Xvfb's 1024 caps it at 1024 wide) and
+  `import -window W` whole; an older `wide.c` to compare against: build it alone (`git show origin/main:runtime/wide.c`
+  over it, `cmake --build build/cmake`, copy `dsun`, put the file back, build again) and run it with
+  `DSUN=/tmp/dsun-old DSUN_BUILD=<program>/build/ds1o`: the lists are the helper's, so it runs.
 
 ### An icon's shimmer
 

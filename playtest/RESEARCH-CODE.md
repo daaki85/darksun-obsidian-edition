@@ -2,7 +2,7 @@
 
 Part of the playtest guide's [research recipes](RESEARCH.md) (read the startup procedure of
 [PLAYTESTING.md](PLAYTESTING.md#startup-procedure) before any in-game test). Tools: [TOOLS.md](TOOLS.md).
-The game's scripts and code, the unchanged game, DOSBox-X, and the recompiled program as the target.
+The game's scripts and code, the unchanged game, a game in DOSBox-X and the engine inside, and the recompiled program as the target.
 
 ## Scripts and the game's code
 
@@ -126,6 +126,14 @@ logs/2026-11-16-spell-grid.md):
   `$DS_GAME/DOSBOX`: `setsid dosbox -conf ../__support/app/dosbox_darksun.conf -conf $WORK/plain.conf
   &`. The game folder's files are the originals (the Loader writes its copies to
   `obsidian-edition/dos/`). **Not `start.sh` or `loadsave.sh`**: they start the Loader's game.
+- **With OpenDS's darkfix betas** (`start_stock.sh`, which takes any game folder):
+  `darkfix_apply.py inst/GPLDATA.GFF darkfix-inst/GPLDATA.GFF FIXES` into a copy of `inst` in the work
+  folder (it reads their fix files, never runs them), then `start_stock.sh` (GOG's
+  `dosbox_darksun.conf` first: with our conf alone DSUN.EXE went straight back to DOS). The intro
+  plays (Escape), then the main menu and loadsave.sh's clicks; the Loader's saves load in it, and
+  `click.py`, `walkto.py`, `pointer.py`, `state.py` work (they read memory). No dice log: read the
+  screen. **A reload replays the same rolls** (a load doesn't reseed): wait a different time before a
+  roll to see the other outcome ([the grate's QA](logs/2026-11-24-darkfix-beta-qa.md)).
 - **Its intro plays**: two title clicks, then Escape a few times, then the main menu.
 - **A save**: copy `saves/NAME/*` into the game folder, then LOAD SAVED GAME (170,109), the slot
   (100,46), LOAD (253,46). A save made with the mod loads.
@@ -138,9 +146,106 @@ logs/2026-11-16-spell-grid.md):
   in `obsidian-edition/dos/` (`dsloader.gff.read_gff`; a window's places are 30-byte items from
   +105h: the tag at +4, the id at +8, x and y at +0Ch).
 
+## A game in DOSBox-X
+
+The Options tab's DOSBox-X engine, the default (`dsloader/dosboxx.py`; logs/2026-11-18-dosbox-x.md, the
+experiment, and logs/2026-11-19-dosbox-x-engine.md, the engine as built). It is always **a game
+of its own beside the shared one**: its own display and work folder, never `:55` or
+`/tmp/playtest`. `PT_DISPLAY` names the display for every tool (`env.sh`, `paths.py`; default
+`:55`), `PLAYTEST_WORK` the work folder, whose `inst` is a copy of the shared game folder (36 MB).
+
+- **DOSBox-X itself**: 2025.01.01 or later (Ubuntu 24.04's package is 2024.03.01: too old).
+  Built here from the project's GitHub source in 6 minutes (`apt-get install libsdl2-dev
+  libfluidsynth-dev libgl-dev libxkbfile-dev libxrandr-dev libasound2-dev libsdl2-net-dev`, then
+  `./autogen.sh && ./configure --enable-sdl2 && make -j4`; the program is `src/dosbox-x`). It is
+  lost with the container: build it again.
+- **`PT_DISPLAY=:59 PLAYTEST_WORK=DIR sh start_dosboxx.sh /path/to/dosbox-x [name=value ...]`**
+  starts the mod in DOSBox-X with the Loader's own configuration for it (window single, no quick
+  saves or autosaves), an Xvfb on that display if there is none (1600x1000), and the dice log
+  (`$WORK/dice.txt`). `PT_SAVE=NAME` loads a save as `loadsave.sh` does. `cycles=N`,
+  `core=normal`, `window_scale=3`, `picture=tv`, `fullscreen=true`, `soundfont=FILE` after the
+  program change the configuration. It stops only the DOSBox-X and dice log it started before
+  (pid files in the work folder).
+- **How the tools find a DOSBox-X game**: by its pid in `$PLAYTEST_WORK/dsun.pid` (`live.py`
+  reads it before looking for the newest process named dosbox; the start script writes it). The
+  Loader's `connect` then reads that DOSBox-X's memory file, named in the configuration its
+  command line gives (`dosboxx.process_memory_file`), or in the Loader's `game.lock` for a game
+  the Loader started. So each shell needs only `PT_DISPLAY` and `PLAYTEST_WORK`; state, click,
+  walkto, route, follow, scroll, memaudit, buildcheck, qsave, framerate, altflag, tabhit,
+  hoverlabel, squarewalk, movestate, foepos, panel, dismiss, fightout and toarena all ran
+  unchanged. `DSLOADER_MEMORY_FILE` (and `DSLOADER_MEMORY_PID`) in the environment name a file
+  outright.
+- **A game the Loader itself started** (its window's Start the game, `launch`, `play`, or
+  `launch.launch()` from a script): `sh dbxadopt.sh` writes its pid from `obsidian-edition/game.lock`
+  into `dsun.pid` and moves the window to 0,0. With `play` or the window there is no
+  `$WORK/dice.txt` (the dice log is inside the Loader), and the tools that read it (dismiss.sh's
+  question check, toarena.sh, fightout.sh's waits) want one: start the game with a few lines of
+  Python that call `launch.launch(game_dir, "a test")` and then `launch.release_game()` (the game
+  runs on and `game.lock` keeps its pid and memory file), and then `python3 -u -m dsloader dicelog
+  > $WORK/dice.txt` with no `--pid` (it finds the game by the lock file's memory line).
+- **The Loader refuses a start while the last game still runs** ("The game started from this
+  Obsidian Edition folder earlier is still running"): DOSBox-X takes a second or two to close
+  after `kill`, so wait four seconds, or for the pid to go, before the next start ([a start one
+  second after the kill](HISTORY.md#dosbox-x-and-the-memory-file)).
+- **The menu's clicks want the title past**: two clicks, then 15 seconds, before LOAD SAVED GAME.
+- **`shot.sh` doesn't work** (it presses 0.74's Ctrl+F5 and looks in GOG's capture folder): `import
+  -window root -crop 320x240+0+0 +repage OUT.png` on the game's display, the window at 0,0.
+  A grab taken as the pointer moves can show its arrow twice.
+- **`start.sh`, `loadsave.sh` and everything that calls them (toalarm.sh, arenatrip.sh,
+  loadquick.sh, picstart.sh) are the shared game's**: they restart the emulator and logger recorded in the shared work folder. For a
+  trip, load the save yourself and run the steps after the loadsave line.
+- **DOSBox 0.74 beside it, for a comparison**: a copy of `/usr/bin/dosbox` under another name
+  (`db74`), started with GOG's configuration and the Loader's (`launch.write_conf` with `engine`
+  "gog"), `SDL_VIDEO_X11_WMCLASS=dosbox`, its pid in `dsun.pid`, the dice log with `--pid`. One
+  game at a time in one work folder: both engines share `obsidian-edition/dos`.
+- **Full screen needs a window manager**: on a bare Xvfb SDL2 says "switched to full screen
+  mode" and the window stays 640x400. `apt-get install openbox`, `DISPLAY=:58 openbox &` on an
+  Xvfb of the size wanted (1280x720 shows the black bars of a wide screen).
+- **The pointer's speed in a larger window**: with the mouse captured, `xdotool
+  mousemove_relative 60 60` and the game's pointer (DS:A133h) before and after: 20 across and 16
+  down in a Triple window on both engines.
+- **`dosboxx_memtest.py /path/to/dosbox-x`** needs no game: it starts DOSBox-X with a memory
+  file and a 26-byte DOS program and says whether a second program reads and writes the file (by
+  file reads and by a mapping), whether DOSBox-X can be held still, and whether a write to code
+  is acted on. It is the check for Windows and macOS (its header has the owner's instructions);
+  on Linux it passes.
+- **Ending it**: the game's own QUIT (Escape with nothing up, then QUIT at 130, 104) closes
+  DOSBox-X about 4 seconds later, with `dos/GAMEOK.TXT` written; the Loader then removes the
+  memory file and its `game.lock`. To watch an end, poll the process (`/proc/PID/stat`), `ls
+  /dev/shm`, the lock file and `obsidian-edition/Journal/quests.json` every tenth of a second
+  from before the click. The mouse is let go with Ctrl+F10 (`xdotool key --window $W ctrl+F10`)
+  before clicking in the Loader's window on the same display, and taken again by a click in the
+  game's.
+- **The mouse wheel in a DOSBox-X game**: `xdotool click --window $W 4` (5 down) is a notch up. With
+  DOSBox-X's default `mouse_wheel_key=-1` each notch reached the game as an up arrow and walked the
+  party; the Loader's `mouse_wheel_key=0` stops it (logs/2026-11-29-wheel-no-move.md). A middle
+  drag for the map: `xdotool mousedown 2`, `mousemove_relative`, `mouseup 2`.
+- **A quick DOSBox-X check without a 2025 build**: [its recipe](RESEARCH-RAVAGER.md#its-loading-and-walking), with a sequel save.
+- **An autosave or a quick save in a DOSBox-X game**: `start_dosboxx.sh` writes `autosave` and
+  `quick_save` false; set them true in `obsidian-edition/settings.json` after it and restart the
+  dice log alone (kill `dice.pid`'s pid, then `python3 -u -m dsloader dicelog --pid $(cat
+  $WORK/dbx.pid) >> $WORK/dice.txt` from `obsidian-edition/`): it reads the settings once, at its
+  start. A fight won with no edit then autosaves (logs/2026-11-21-dosbox-x-unchecked.md:
+  `fountain-user` won by Tab + Return and `PT_NO_EDIT=1 fightout.sh`, 5 rounds).
+- **The sound of a DOSBox-X game, into a file**: `PT_SDL_AUDIO=disk PT_AUDIO=$WORK/audio.raw` and
+  `soundfont=/usr/share/sounds/sf2/TimGM6mb.sf2` after the program (`apt-get install
+  fluid-soundfont-gm`): DOSBox-X's own mix, 48 kHz stereo 16-bit, the Sound Blaster's effects and
+  the music (the Loader's `mididevice=synth` plays into that mix; DOSBox-X's log says "Opened
+  device:synth"). `sox -t raw -r 48000 -e signed -b 16 -c 2 audio.raw out.ogg trim 70 40` makes a
+  clip. Its other FluidSynth, `mididevice=fluidsynth`, needs a sound server (no music here:
+  logs/2026-11-21-dosbox-x-unchecked.md part 3).
+- **More upper memory in DOSBox-X** (logs/2026-11-25-dosbox-x-upper-memory.md): `extra=dos|umb
+  end=FBFF extra=dosbox|rom bios allocation max=16 extra=dosbox|rom bios minimum size=16` gives
+  48 KB more (CC00-FBFF; `memaudit.py` free upper 16,368 to 65,520 bytes), the game played a
+  fight with it. `umb end` past EFFF without the two BIOS lines turns upper memory off.
+- **A killed DOSBox-X leaves its memory file** in /dev/shm (32 MB): the next `start_dosboxx.sh`
+  removes it, the last one's by hand (`$WORK/memfile.path` names it).
+- **`codepatch.py [SECONDS] [game]`**: is a write to code acted on at once (the helper's own
+  counter, or the game's main loop).
+
 ## DOSBox-X: what the engine is like inside
 
-For a test of the DOSBox-X engine ([a game in DOSBox-X](PLAYTESTING.md#a-game-in-dosbox-x) has the
+For a test of the DOSBox-X engine ([a game in DOSBox-X](#a-game-in-dosbox-x) has the
 kit's side; `dsloader/dosboxx.py` the configuration and why each line is there).
 
 - **The memory file** is the guest's RAM, offset = guest address, 33,554,432 bytes (`memsize=32`),
@@ -213,6 +318,13 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   At 5x with the camera as `pens-after-arena` loads, Legcrusher stands at about window (560,190); the eye
   at (578,175) opens his Look box beside him. `DS_WIDE_DUMP=FILE` writes each window frame's picture,
   the map picture before it (uint16 a pixel) and the window mask, for a look at what the mask kept.
+- **The wide inventory's Loader lines need `PT_WIDE_SHEETS=1`** (2026-12-08, logs/2026-12-08-natural-attack-thac0.md): the
+  class and kit lines under the portrait and the bite and claw THAC0 come from the Loader's party file
+  (`widesheet.py`), which only the Loader's launch made. With it set, `start_recomp.sh` and `ravload_recomp.sh` give
+  the program `DS_WIDE_SHEETS`/`DS_WIDE_ITEMS` in `$WORK/widesheet/`, and the dice log runs through `widedice.py`,
+  which writes them (start_dice does it; after `ravload_recomp.sh` start `widedice.py $WORK/widesheet PID` by hand).
+  Without it those lines are missing and the natural attacks' THAC0 reads "-", as for a player whose program
+  can't read the file. The wide view needs a bigger window: `xdotool windowsize W 1280 720`, then I.
 - **Under Xvfb, set `SDL_RENDER_DRIVER=software`**: with the default GL renderer (llvmpipe) the program's window thread
   can hang in its present call after about 45 s (gdb: `host_run` in `SDL_RenderPresent`, under libgallium), 2026-12-05.
 - **The dice log must be attached after the game is loaded**: attached at the program's start,
@@ -256,6 +368,17 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
 - **After a patch change, `tools/build_mod.sh <this repo>/obsidian-edition`** (4.5 minutes) lifts the new
   DSUNLOG.EXE (`ravager` after it for the sequel, which needs the sequel's files as `game/ds2`: a link to
   `$PLAYTEST_WORK/rav` does).
+
+- **A pointer fault in a player's video: measure it first, then record the same moves here** (2026-12-08, the
+  doubled arrow, recompiled #150). Take every frame (`ffmpeg -i VIDEO -vf fps=10`) and find the arrows by their
+  pale outline pixels (R, G > 200, B > 170) under the board. Two arrows a fixed window distance apart at every
+  speed means the drawn shape itself holds two arrows. Two that trail by the mouse's speed means a stray copy
+  in the game's picture. To record here at the player's window size (`xdotool windowsize W 1292 718`), run
+  `ffmpeg -f x11grab -framerate 15 -video_size 1292x718 -i :55.0+0,0 -c:v libx264 -preset ultrafast -qp 0 OUT.mkv`
+  in the background while `xdotool mousemove` glides in steps of about 40 ms. Its pictures are timed by the
+  Linux runtime: the doubled arrow of Daaki's Windows video never showed here, before the fix or after it, even
+  with four busy loops running, so a unit test in `tests/wide_pointer.c` stands in for it. A lit icon's pale
+  pixels count as an arrow too: look at any frame the count flags before believing it.
 
 ### Wake of the Ravager on the recompiled program, beside DOSBox
 

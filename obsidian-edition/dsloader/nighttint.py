@@ -29,8 +29,6 @@ MARK = b"NIGHT"  # right before NIGHT_ON in the tail: a helper without it (one o
 CYCLED = frozenset(range(16)) | frozenset(range(240, 249))  # Shattered Lands' cycled colours (icons.FIRE): kept
 # as they are, and never given to another colour
 DAY = 24 * 3600
-START = 8 * 3600  # the clock's 0 is 08:00 of the first day to the light (Daaki's choice, 2026-11-30: the game's
-# clock starts at midnight, and the opening in the arena is a day's)
 STEP = 15 * 60  # the light changes every quarter of an hour of the game's clock
 # The light through the day: (hour, red, green, blue), each a part of the colour kept; between two, a
 # straight line. Night blue and dim, dawn and dusk warm, noon a little warmer than the colours as drawn.
@@ -82,8 +80,11 @@ def carriers(gd, offset):
 def light_tables(palette, rgb, keep):
     # The outer edge shares the ambient hue. Two stronger bands for firelight
     # and two for the blue-white coin are all mapped from the original pixels.
+    # Each a part of the way from the hour's light to its target: brighter since
+    # Daaki's 2026-12-08 ask (they were 0.20, 0.56, 0.94, 0.54, 0.90), the core
+    # now the target itself.
     warm, cool = (1.16, 0.98, 0.72), (1.0, 1.09, 1.24)
-    bands = ((0.20, (1, 1, 1)), (0.56, warm), (0.94, warm), (0.54, cool), (0.90, cool))
+    bands = ((0.32, (1, 1, 1)), (0.70, warm), (1.0, warm), (0.66, cool), (1.0, cool))
     return b"".join(night_table(palette, tuple(a + f * (b - a) for a, b in zip(rgb, target)), keep)
                     for f, target in bands)
 
@@ -157,6 +158,9 @@ class NightTint:
         self.picture_offset = picture_offset
         self.world_capable = False
         self._world = None
+        self._marked = None  # (the profiles as written: the lit things' top bits in)
+        self.lit = set()  # the map things standing in a light at night (worldlights.lit_things)
+        self._sizes = None  # (the helper's light radii, light_sizes.inc's, once read)
         self._world_region = None
         self._extended = False
         self._carriers = None
@@ -175,10 +179,10 @@ class NightTint:
     def _light_at(self, gd, seconds):
         if seconds is None:
             return None
-        hour = ((seconds + START) % DAY) // 3600
+        hour = ((seconds + game.CLOCK_START) % DAY) // 3600
         if not self.under_sky(gd):
             return INDOOR_NIGHT if hour >= 18 or hour < 6 else None
-        rgb = light(seconds + START)
+        rgb = light(seconds + game.CLOCK_START)
         return None if plain(rgb) else rgb
 
     def under_sky(self, gd, square=None) -> bool:
@@ -217,7 +221,7 @@ class NightTint:
         world = worldlights.EMPTY
         equipped = bytes(4)
         if seconds is not None and self._extended:
-            hour = ((seconds + START) % DAY) // 3600
+            hour = ((seconds + game.CLOCK_START) % DAY) // 3600
             night = hour >= 18 or hour < 6
             rv = bool(self.picture_offset)
             npc_areas = npclights.RAV if rv else npclights.SL
@@ -231,6 +235,9 @@ class NightTint:
                         sky = (lambda square: self.under_sky(gd, square)) if indoor_npcs else None
                         world = worldlights.profiles(gd, rv, daytime_sky=sky)
                         self._world_region = scene
+                        # (who stands in a light, for NIGHT_HIT's shot in the dark: at night only)
+                        self.lit = worldlights.lit_things(gd, rv, world, equipped, self._radii(guest, at)) \
+                            if night else set()
                     self._poll_equipment_at = now + 0.25
                 else:
                     equipped = self._carriers
@@ -266,14 +273,19 @@ class NightTint:
             guest.write(at + LIGHT_BYTES - 4, equipped)
             self._carriers = equipped
             changed = True
-        if self.world_capable and world != self._world:
+        if not (seconds is not None and self._extended):
+            self.lit = set()
+        marked = worldlights.with_lit(world, self.lit) if self.world_capable else world
+        if self.world_capable and (world != self._world or marked != self._marked):
+            # (the lights themselves changed: WORLD_ON off while the profiles are written, and the view drawn
+            # again; only who stands in them: the bits written, nothing drawn)
             dest = at + LIGHT_BYTES + 4
-            guest.write(dest, bytes(1))
-            if world != worldlights.EMPTY:
-                guest.write(dest + 1, world)
-                guest.write(dest, bytes([1]))
-            self._world = world
-            changed = True
+            if world != self._world:
+                guest.write(dest, bytes(1))
+                changed = True
+            guest.write(dest + 1, marked)
+            guest.write(dest, bytes([world != worldlights.EMPTY]))
+            self._world, self._marked = world, marked
         if changed:
             if rgb is not None:
                 guest.write(at, b"\x01")
@@ -281,6 +293,15 @@ class NightTint:
         if self._redraw_at is not None and now >= self._redraw_at:
             self._redraw_at = None
             gd.guest.write(tsr_hdr + self.view_redraw, struct.pack("<H", 1))  # (shadows.redraw's, at this helper's word)
+
+    def _radii(self, guest, at: int):
+        """Each light kind's outer radius as the helper has it (dos/light_sizes.inc's 15 radii after
+        WORLD_PROFILES), worldlights.RADII when they don't read as radii."""
+        if self._sizes is None:
+            raw = guest.read(at + LIGHT_BYTES + 5 + 2 * worldlights.COUNT, 15)
+            ok = all(0 < raw[k] <= 80 and (k % 3 == 0 or raw[k] < raw[k - 1]) for k in range(15))
+            self._sizes = tuple(raw[k] for k in range(0, 15, 3)) if ok else worldlights.RADII
+        return self._sizes
 
     def address(self, guest, tsr_hdr: int) -> int:
         """NIGHT_ON's address (MARK before it, NIGHT_TAB after), -1 for a helper without the pass."""

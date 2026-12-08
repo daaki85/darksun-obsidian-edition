@@ -510,7 +510,16 @@ schedules and diffs a log made or used.
 | [2026-12-07](2026-12-07-sell-sound.md) | The purse's sound after S's TAKE IT played on the shop's screen, both games |
 | [2026-12-07](2026-12-07-recompiled-options-section.md) | The Options tab's Dark Sun Recompiled section: `docs/options.png` retaken, the GUS patches row moved into the new section |
 | [2026-12-08](2026-12-08-hold-person-thri-kreen.md) | Hold Person on a thri-kreen: the game's own person test (races 1-7), no save; the dice log's new line |
+| [2026-12-08](2026-12-08-spell-immunity-lines.md) | Every spell immunity in the dice log: Free Action, WIS/INT 19+, undead, Minor Globe, fire clerics, Hold Undead on the living; both games, no save |
+| [2026-12-08](2026-12-08-thri-kreen-missile-dodge.md) | The thri-kreen's missile dodge from 7th level: arrows and throws, d20 over 8, both games; its dice log line |
+| [2026-12-08](2026-12-08-docs-pictures-retake.md) | 22 docs pictures retaken for Cilla's outfit, the human paintings, the Loader cards' paintings and the 08:00 clock; captions changed |
+| [2026-12-08](2026-12-08-natural-attack-thac0.md) | Bite and claw THAC0 on Recompiled's wide inventory: from the Loader's party file, both games; the kit's `PT_WIDE_SHEETS` |
 | [2026-12-08](2026-12-08-scar-third-henchman.md) | Scar's third henchman left in the pens (a clone of 229), and every clone made its kind's |
+| [2026-12-08](2026-12-08-party-panel-portraits.md) | The Loader's Characters cards show the class paintings, both games (live window over a loaded save) |
+| [2026-12-08](2026-12-08-chitinward-spread.md) | The champions' Tohr-kreen with the Chitinward's chest only and DEX 18: AC −3 at the bout, its body Kreenfang, the chatkcha and the chest; every champion's AC; the arms and legs on the Guardian and Skycutter's kreen in the built data |
+| [2026-12-08](2026-12-08-brighter-wider-lights.md) | Brighter, wider lights at night, both games and Recompiled's wide view |
+| [2026-12-08](2026-12-08-lit-target-shots.md) | No -2 to shoot in the dark at a lit target |
+| [2026-12-08](2026-12-08-log-colours-retake.md) | Six docs pictures retaken for the combat log's colours (#676): the in-game panel's four (monster names #FF9A75 in the fountain's palette) and the Loader's two dice-log pictures (#FF8484); Recompiled's wide view not (no build here) |
 
 ## files/
 
@@ -627,3 +636,8 @@ schedules and diffs a log made or used.
 | [2026-12-06-ravager-high-spells-run.sh](files/2026-12-06-ravager-high-spells-run.sh) | [The same](2026-12-06-ravager-high-spells.md): TAG (from playtest/): the 11-26 new spells' run for the 8th- and 9th-level ones: ravHS (a fresh copy of rav) through the Loader's start, the dice log (ravdice.py --numbers, RAV_NO_SAVES=1), Ar'anda (member 0) taught all ... |
 | [2026-12-07-dust-before-after.png](files/2026-12-07-dust-before-after.png) | [The same](2026-12-07-dust-fast-walk.md): a picture the log names |
 | [2026-12-08-scar-bout-three-henchmen.png](files/2026-12-08-scar-bout-three-henchmen.png) | [The same](2026-12-08-scar-third-henchman.md): a picture the log names |
+| [2026-12-08-party-panel-ravager.png](files/2026-12-08-party-panel-ravager.png) | [The same](2026-12-08-party-panel-portraits.md): a picture the log names |
+| [2026-12-08-party-panel-sl.png](files/2026-12-08-party-panel-sl.png) | [The same](2026-12-08-party-panel-portraits.md): a picture the log names |
+| [2026-12-08-kreen-champion-body.png](files/2026-12-08-kreen-champion-body.png) | [The same](2026-12-08-chitinward-spread.md): a picture the log names |
+| [2026-12-08-natural-thac0-sl.png](files/2026-12-08-natural-thac0-sl.png) | [The same](2026-12-08-natural-attack-thac0.md): a picture the log names |
+| [2026-12-08-natural-thac0-ravager.png](files/2026-12-08-natural-thac0-ravager.png) | [The same](2026-12-08-natural-attack-thac0.md): a picture the log names |

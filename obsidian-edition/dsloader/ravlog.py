@@ -553,6 +553,9 @@ def apply_layout() -> int:
     _SAVED.append((sizes, "SHILLELAGH_TYPE", sizes.SHILLELAGH_TYPE))
     _SAVED.append((sizes, "HAMMER_TYPE", sizes.HAMMER_TYPE))
     sizes.TABLE, sizes.SPELLS, sizes.PERSON_ONLY = sizes.RAV_NAMES, sizes.RAV_SPELLS, frozenset()
+    from . import immunity  # (the spell immunity tests: the sequel's effect numbers and rules)
+    _SAVED.append((immunity, "RULES", immunity.RULES))
+    immunity.RULES = immunity.RAV
     sizes.SHILLELAGH_TYPE, sizes.HAMMER_TYPE = sizes.RAV_SHILLELAGH_TYPE, sizes.RAV_HAMMER_TYPE
     from . import specialize  # (weapon specialization: the sequel's item types' kinds, DSCLOG2's
     for name, value in (("KIND_OF_TYPE", ravager.rav_kinds()),  # KIND_OF_TYPE and SPEC_KINDS_OWN)
@@ -1579,6 +1582,8 @@ class RavDiceLog(dicelog.DiceLog):
     # routine, 81CE1h: the effect Sunstroke's, 101; the roll's way back 81CFAh): dicelog's HEAT_RETURN, so the
     # dice log tells of it as Shattered Lands' heat
     HEAT_RETURN = bytes.fromhex("83c4048946fc6a006a01")
+    # The thri-kreen's dodge (8654Eh): dicelog's DODGE_RETURN, the sequel's code after its d20 (86599h)
+    DODGE_RETURN = bytes.fromhex("83c4043d08007e04b001eb02b0005e")
     fire_suns_at = None  # (DSCLOG2's FIRE_SUN reads the sheet itself: no header byte for it)
 
     def __init__(self, guest, *args, **kwargs):

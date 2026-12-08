@@ -212,8 +212,8 @@ class DocLinkTests(unittest.TestCase):
     def test_readme_links_how_it_works(self):
         """The development pages on how each part works (DEVELOPMENT-INTERNALS, -SCREENS, -RULES,
         -CHARACTERS, -KITS, -CONTENT and -GRAPHICS)
-        name sections of the README, the features page and the pages split from it (items, kits, the
-        game's bugs, how the game works) by their headings; each such section links to its
+        name sections of the README, the Loader's page, the features page and the pages split from it (items,
+        kits, the game's bugs, how the game works) by their headings; each such section links to its
         explanation, on the page that has it."""
         explained = {}
         for page in ("DEVELOPMENT-INTERNALS.md", "DEVELOPMENT-SCREENS.md", "DEVELOPMENT-RULES.md",
@@ -225,8 +225,8 @@ class DocLinkTests(unittest.TestCase):
                         explained[h] = f"{page}#{slug(h)}"
         explained["Kits"] = "DEVELOPMENT-KITS.md"  # (the characters page's "Kits" is a stub: the kits have their own page)
         self.assertGreater(len(explained), 60)
-        missing = [heading for page in ("README.md", "FEATURES.md", "ITEMS.md", "KITS.md", "RAVAGER.md", "PEOPLE.md",
-                                        "GAME-BUGS.md", "HOW-THE-GAME-WORKS.md")
+        missing = [heading for page in ("README.md", "LOADER.md", "FEATURES.md", "ITEMS.md", "ITEMS-RAVAGER.md", "KITS.md", "RAVAGER.md",
+                                        "PEOPLE.md", "GAME-BUGS.md", "HOW-THE-GAME-WORKS.md")
                    for heading, body in sections(os.path.join(HERE, page))
                    if heading in explained and explained[heading] not in body]
         self.assertEqual(missing, [])

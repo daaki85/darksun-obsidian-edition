@@ -10,7 +10,7 @@ specs** (weapon types, whatever their material), as in AD&D, and a few kits pick
 the mod:* every warrior has 3/2 attacks a round in melee (2 from 7th level) with any weapon, and
 no other bonus; missile weapons shoot at the weapon's own rate for everyone.
 
-How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#weapon-specialization).
+How it works: [DEVELOPMENT-CHARACTERS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CHARACTERS.md#weapon-specialization).
 
 ## Contents
 
@@ -35,7 +35,7 @@ Ravager's kinds, which the mod brings into Shattered Lands ([new items](FEATURES
 the double spear and the trikal are for gladiators only, as in the sequel (greyed for a fighter or
 ranger). The net is no weapon spec in either game, as it does no damage: Shattered Lands has none, and Wake of the
 Ravager's counts as no kind (below). The lotulis, double spear and
-trikal have [traits](FEATURES.md#lotulis-and-double-spear) of their own for a specialist. They take in
+trikal have [traits](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) of their own for a specialist. They take in
 the game's weapons of every material and its named ones (Bloodwrath, Swiftbite and the like are
 long swords; [the items by weapon spec](ITEMS.md#by-weapon-spec)); gloves are none. The weapons
 spells make count for specialization as their AD&D weapon: the Flame Blade a long sword (AD&D's
@@ -268,9 +268,8 @@ Crusader or Mind Warrior, or **PICK A WEAPON OF CHOICE** for a Swashbuckler), le
 
 A human who dual-classes keeps what it earned as a fighter, gladiator or ranger: its weapon specs,
 and the weapons it chose, whatever the new class (or a kit) allows, count again once the new
-class's level passes the old. Till then they are asleep, as the class is. A Battle Mage's chosen
-weapon spec is the kit's alone: a Battle Mage turned fighter isn't specialized in it, and has
-expertise with it once the kit wakes ([Changing class](KITS.md#changing-class)).
+class's level passes the old. Till then they are asleep, as the class is. A kit's weapon spec
+sleeps and wakes with the kit ([Changing class](KITS.md#changing-class)).
 
 ## Where it shows
 
@@ -285,7 +284,7 @@ grand mastery)`). Both lists end with a ranger's bow, which every ranger but a S
 with, chosen or not; and View Character, as the game has it, gives a character's melee rate
 whatever weapon is ready.
 
-![The Effects screen: Gerakis made a 9th-level fighter for the picture, WILD FIGHTING and GRAND MASTER OF LONG SWORD](docs/effects-weapons.png)
+![The Effects screen: Gerakis made a 9th-level fighter for the picture, WILD FIGHTING, GRAND MASTER OF LONG SWORD and SPECIALIZED IN GYTHKA](docs/effects-weapons.png)
 
 ## In Wake of the Ravager
 
@@ -342,7 +341,7 @@ specialization alone:
 
 The Net and the Rock count as none: the Net does no damage (the Net +1 is thrown for its +1 and the Hold
 Person its hit casts), and a thrown Rock, 1d4, is none of the twenty-two kinds. The lotulis's, double spear's and trikal's own
-[traits](FEATURES.md#lotulis-and-double-spear) come to the sequel too, on its own Lotulis, Double Spear
+[traits](PLAYER-GUIDE.md#lotulis-double-spear-and-trikal) come to the sequel too, on its own Lotulis, Double Spear
 and Trikal: a lotulis or double spear specialist's last swing of a round of two goes to a second foe
 beside it (the double spear's for 1 less damage), a trikal specialist's hit trips a man-sized target
 that fails a save against paralysis, and the trikal reaches two squares as a polearm does.

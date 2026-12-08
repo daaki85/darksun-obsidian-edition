@@ -20,10 +20,8 @@ found or when it is chosen. Under DOSBox-X the Loader writes it a configuration 
 and writes the game's memory through DOSBox-X's memory file, not its process; DSCLOG and the patched
 game are the same under both ([the engine](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x)).
 Where these pages say "DOSBox" alone they mean 0.74, the engine the mod was built and measured on.
-DOSBox-X has been played with both games on Linux and on Windows (the owner's plays: Shattered Lands
-under the one that comes with the mod, 2026-11-29, works; the sequel's wheel and combat log fixes of that
-day, #366 and #373, came from plays there); on macOS its side of the Loader is written and unit-tested
-but not yet run.
+DOSBox-X has been played with both games on Linux and Windows; on macOS it is unit-tested only
+([Windows and macOS](DEVELOPMENT-INTERNALS.md#the-engine-gogs-dosbox-or-dosbox-x)).
 
 ## Contents
 
@@ -138,13 +136,13 @@ them (`launch --ravager`).
 | `dos/` | DSCLOG (`dsclog.asm`, built to `DSCLOG.EXE`), `umbplus.asm` (`UMBPLUS.COM`), `gameend.asm` (`GAMEEND.COM`), `least_scores.asm` and its table (assembled into a patch); the Loader writes DSUNLOG.EXE and its copies of the game's files here |
 | `layouts/` | the game's memory layout (`shattered_lands.json`), for the Loader's window and Memory tools |
 | `tests/` | the unit tests, and `make_fake_party.py` for [practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) (not in the release zip) |
-| `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)) |
+| `docs/` | the screenshots the documentation shows; `docs/items/`, the item icons (`docicons.py`), `docs/creatures/`, the creatures' figures (`doccreatures.py`), and `docs/outfits/`, the class outfits and paintings (`docoutfits.py`) ([Generated pages](#generated-pages)); `docs/class-outfits/`, the outfits' review galleries (not in the release zip) |
 | `*.bat` | what players double-click: `Start Obsidian Edition.bat` runs `view`, `Start Game with Dice Log.bat` `launch`, `Play Dark Sun (in-game rolls).bat` `play` (no console), `Play Wake of the Ravager (in-game rolls).bat` `play --ravager`, `Play Wake of the Ravager.bat` `launch --ravager`, `Show Save.bat` `save` on the file dropped on it |
-| `README.md`, `PLAYER-GUIDE.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
+| `README.md`, `LOADER.md`, `PLAYER-GUIDE.md`, `CHARACTERS.md`, `MAGIC.md`, `PLAYING-WITH-THE-MOD.md`, `FEATURES.md`, `OUTFITS.md`, `KITS.md`, `RAVAGER.md`, `WEAPON-SPECS.md`, `ITEMS.md`, `ITEMS-RAVAGER.md`, `PEOPLE.md`, `CREATURES.md`, `GAME-BUGS.md`, `DICE-LOG.md`, `HOW-THE-GAME-WORKS.md` | the player's pages (made into the manual's web pages; `CREATURES.md` by `doccreatures.py`) |
 | `DEVELOPMENT*.md` | these pages (not in the release zip) |
 | `manual/` | the manual: the player's pages and the patch notes as web pages, made by `manual.py` ([Build](#build)); the Loader's **Help** opens `manual/index.html` |
 | `../PATCH-NOTES.md`, `../patch-notes.html`, `../CHANGELOG.md`, `../CHANGELOG-archive.md`, `../release-notes/` | the repository's root: the patch notes and their web page, the record of every pull request (#94 and older in the archive), and each release's notes |
-| `../.github/workflows/` | `tests.yml` (the tests on Windows at every push and pull request, and again on Linux with both games' files: [Tests](#tests)), `release.yml` ([Making a release](#making-a-release)), `pages.yml` (the online manual: [Build](#build)) and `test-package.yml` (a pull request's test download: the release's zip with DOSBox-X, as a run artifact); `../.github/scripts/add_dosbox_x.py` is the step both put DOSBox-X in with |
+| `../.github/workflows/` | `tests.yml` (the tests on Windows at every push and pull request, and again on Linux with both games' files: [Tests](#tests)), `release.yml` ([Making a release](#making-a-release)), `pages.yml` (the online manual: [Build](#build)) and `test-package.yml` (a pull request's test download: the release's zip with DOSBox-X, as a run artifact) and `branch-cleanup.yml` (deletes merged and stale branches); `../.github/scripts/add_dosbox_x.py` is the step both put DOSBox-X in with |
 | `../playtest/` | the in-game test kit: tools that drive the game in DOSBox, saves, logs and [its guide](../playtest/PLAYTESTING.md); outside this folder, so never in the zip |
 | `../reports/` | research and reviews, each with a status line; `reports/archive/` for the finished ones |
 | `../prototypes/` | the scripts that designed and checked the class outfits and the races' bodies before the Loader drew them ([its README](../prototypes/README.md)); outside this folder, so never in the zip |
@@ -176,14 +174,15 @@ nasm -f bin -o dos/UMBPLUS.COM dos/umbplus.asm
 
 The web pages are made from Markdown. Edit the Markdown, then run the module:
 
-- **The manual**, `manual/` (`python -m dsloader.manual`): fourteen pages, each from its Markdown, which
+- **The manual**, `manual/` (`python -m dsloader.manual`): nineteen pages, each from its Markdown, which
   stays the source and reads the same on GitHub. `index.html`, the start page the Loader's
-  **Help** button opens, is made from `README.md`; then `player-guide.html`, `features.html`,
-  `outfits.html`, `kits.html`, `ravager.html`, `weapon-specs.html`, `items.html`, `creatures.html`, `people.html`,
+  **Help** button opens, is made from `README.md`; then `loader.html`, `player-guide.html`, `characters.html`, `magic.html`,
+  `playing-with-the-mod.html`, `features.html`,
+  `outfits.html`, `kits.html`, `ravager.html`, `weapon-specs.html`, `items.html`, `items-ravager.html`, `creatures.html`, `people.html`,
   `game-bugs.html`, `dice-log.html`, `how-the-game-works.html` and `changes.html`
   (`../PATCH-NOTES.md`, read by `patchnotes.py`). `manual.PAGES` lists them (every player's page
   of `obsidian-edition/`, the DEVELOPMENT pages aside: `test_manual` checks). Each page has a bar
-  of all fourteen (the spoiler pages marked) and an index
+  of all nineteen (the spoiler pages marked) and an index
   of its own sections; the pages share `manual/manual.css` (`pagestyle.css` and the fonts). The
   generator rewrites the links, not the Markdown: a link to another of the pages (`KITS.md#x`,
   `README.md`, `../PATCH-NOTES.md` or its GitHub address) goes to its HTML file with the same
@@ -285,18 +284,16 @@ whatever it touches (the tests read the playtest kit, the reports and the root's
 files, every variable above and `DSUN_SL`, `DSUN_EXE` and `DSUN_WOTR` set: it unpacks the owner's
 GOG installers from the private installation-files repository (`.github/scripts/ci_games.sh`),
 which it checks out with the `INSTALL_FILES_TOKEN` secret (a fine-grained token that can only read
-that repository). The secret is set (2026-11-29), so the job's green tick means the tests ran, but
+that repository). The job's green tick means the tests ran, but
 for a pull request from a fork, which gets no secret: the job then skips its steps, passing, and its
 log says "the tests with the games' files are skipped". A push or a run by hand with no secret
 fails, so a secret gone or expired can't leave `obsidian-edition` green with these tests unrun.
 Nothing made from a game goes into an artifact.
 
-`python -m unittest discover -s tests` is the command that counts the tests: more than 3,400 with
-both games' files (3,427 at #421, 2026-11-29, 75 of them run a second time, where a test file imports
-another's class). pytest runs them too and counts more (3,709 then), because it also runs the tests a
-class inherits from another file's class and the imported classes that the files' own `load_tests`
-leave out. A count in a page is the first command's, and a page a player reads gives it in round
-figures ("more than 3,400"), so that it needn't change with every test added.
+`python -m unittest discover -s tests` is the command that counts the tests (more than 3,400 with
+both games' files). pytest counts more, because it also runs the tests a class inherits from another
+file's class and the imported classes that the files' own `load_tests` leave out. A page gives the
+first command's count in round figures, so that it needn't change with every test added.
 
 Tests that guard the whole project rather than one module:
 
@@ -332,8 +329,8 @@ DOSBox-X's own 64-bit Windows program to the zip's `dosbox-x` folder, with its l
 
 The release zip is the `obsidian-edition` folder as `git archive` makes it, less what
 `obsidian-edition/.gitattributes` marks `export-ignore`: the developer pages (`DEVELOPMENT*.md`),
-`tests/`, `docs/viewer.png` and the developers' tool `dsloader/questdraft.py` (no module that ships
-imports it: `test_release` checks), which stay in the repository and are linked from the manual at
+`tests/`, `docs/viewer.png`, `docs/class-outfits/` and the developers' tools `dsloader/questdraft.py`
+and `dsloader/docoutfits.py` (no module that ships imports them: `test_release` checks `questdraft`'s), which stay in the repository and are linked from the manual at
 the release's tag (and from the Markdown pages at `obsidian-edition`), and git's own `.gitattributes` and
 `.gitignore`. It holds the player's pages, the manual (whose `changes.html` is the zip's copy of
 the patch notes), the Loader, `dos/`, `layouts/`, `docs/` and the .bat files. The top-level
@@ -360,19 +357,17 @@ Before it:
 4. Check in the game anything DSCLOG or a script touches ([the playtesting
    guide](../playtest/PLAYTESTING.md)).
    Retake the docs pictures that the release's changes made out of date: what the outfits and paintings
-   change is in the guide's "Pictures for the docs". For 2.20.0 (2026-11-29, [its log](../playtest/logs/2026-11-29-release-pictures.md))
-   every picture the outfits' colour rounds, the new small figures, the four rows of weapon specs and the
-   squares hidden until R (#369) had dated was retaken, the squares hidden in each fight picture but
-   `squares-in-reach.png`; `show-usable.png` was kept (none of the party is in it).
-   For the next release (the docs review of 2026-12-06): `docs/bonescale.png` (the inventory without the
-   lantern square below the waist, `lightslot.POSITION`); `docs/options.png` was retaken the same evening.
+   change is in the guide's "Pictures for the docs" ([the 2.20.0 round's
+   log](../playtest/logs/2026-11-29-release-pictures.md) is an example). Still to retake for the next
+   release: `docs/bonescale.png` (the inventory without the lantern square below the waist,
+   `lightslot.POSITION`).
 5. Trim the CHANGELOG's unreleased section to its own rule (entries of a few lines: what changed
    and why), keeping every pull request's line; the detail stays in the commits, the DEVELOPMENT
-   pages and `reports/`. Done for 2.20.0 (2026-11-29): 109 KB to 73 KB, the longest entries cut to a few lines.
+   pages and `reports/`.
 6. As the last commit before the merge, rename the CHANGELOG's "## Unreleased (branch
    `obsidian-edition`)" to "## Pull request #N (merged DATE)", with the release pull request's
    number, the day it is merged, and "merged DATE" a link to the pull request, as the other headings
-   have it (2.17.1 and 2.18.0 were done so). Start a release's entry with the line "Obsidian
+   have it. Start a release's entry with the line "Obsidian
    Edition X", its release notes (`release-notes/vX.md`) linked after it in brackets, and use only
    the section labels New, Changed, Fixed, Docs and Dev. Point the release's link in the list of
    releases at the top of the CHANGELOG to the new heading's anchor (`#pull-request-N-merged-DATE`;
@@ -429,11 +424,12 @@ the `DEVELOPMENT-*.md` pages.
 | `__main__.py` | the command line, `python -m dsloader <command>` | [From a command prompt](#from-a-command-prompt) |
 | `launch.py` | starts the GOG release in DOSBox with the dice log: the config, the copies, the crash report | [INTERNALS: crash report](DEVELOPMENT-INTERNALS.md#the-crash-report) |
 | `widesheet.py` | Dark Sun Recompiled's selected-party sheet text and the wide item parchment's rows (`DSI4`: each item with a blurb, a weapon's kind, hands and trait), a private folder for each start | [README: Dark Sun Recompiled](README.md#dark-sun-recompiled) |
-| `creationinfo.py` | Dark Sun Recompiled's wide creation screen's information panel, read from PLAYER-GUIDE.md and KITS.md | [README: Dark Sun Recompiled](README.md#dark-sun-recompiled) |
+| `creationinfo.py` | Dark Sun Recompiled's wide creation screen's information panel, read from CHARACTERS.md, PLAYER-GUIDE.md (the psionic disciplines) and KITS.md at run time (the class lines, "How it plays", kit, race and sphere text and the multiclass table: reword those with this module beside you) | [README: Dark Sun Recompiled](README.md#dark-sun-recompiled) |
 | `prepcache.py` | the start's slow copies kept from one start to the next while nothing they are made from changes (both games) | [Glossary: the Loader's copy](#glossary) |
 | `midiout.py` | the music device: where DOSBox sends the game's General MIDI music (the picture's lines are `launch.display_lines`) | [SCREENS: picture and music](DEVELOPMENT-SCREENS.md#picture-and-music) |
 | `gamepatch.py` | the patched game, DSUNLOG.EXE: `PATCHES` | [INTERNALS: the dice log](DEVELOPMENT-INTERNALS.md#how-the-dice-log-works) |
 | `dicelog.py` | the dice log: reads DSCLOG's ring and labels each roll; each pass's steps | [INTERNALS: the dice log](DEVELOPMENT-INTERNALS.md#how-the-dice-log-works) |
+| `immunity.py` | why a spell cast at one creature does nothing (the game's immunity tests, asked again of memory at the cast; both games): the module's docstring has each test's address | [SCREENS: spell immunities in the dice log](DEVELOPMENT-SCREENS.md#spell-immunities-in-the-dice-log) |
 | `textlog.py` | the dialogue and message boxes DSCLOG copies | [SCREENS: the Dialogue tab](DEVELOPMENT-SCREENS.md#the-dialogue-tab) |
 | `journal.py` | the journal: what was said and done in a game, kept on disk and following the game's saves | [SCREENS: the Journal tab](DEVELOPMENT-SCREENS.md#the-journal-tab) |
 | `quests.py` | the game's quests, for the Journal tab: which are open and which are finished in the game being played | [SCREENS: the quests](DEVELOPMENT-SCREENS.md#the-quests) |
@@ -513,7 +509,7 @@ the `DEVELOPMENT-*.md` pages.
 | `lightslot.py` | the inventory's light square and the worn places that light a carrier | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `torchfuel.py` | a torch's minutes left, kept in the item's charges byte | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `lightart.py` | the carried lights' pictures (both games use Shattered Lands' drawings) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
-| `worldlights.py` | the light of things on the map, by the picture the game is drawing | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
+| `worldlights.py` | the light of things on the map, by the picture the game is drawing; which combatants stand in a light at night (`lit_things`, for the shot rule `NIGHT_HIT`) | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `npclights.py` | the people who carry a light, by the region's placement number and stock object | [GRAPHICS: day and night, and lights](DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights) |
 | `dataitems.py` | the new items written into the game's objects (SEGOBJEX) | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
 | `worldgear.py` | new weapons and bracers in merchants' stock and people's packs | [CONTENT: new items](DEVELOPMENT-CONTENT.md#new-items) |
@@ -561,6 +557,7 @@ the `DEVELOPMENT-*.md` pages.
 | `spritegear.py` | worn gear drawn on the figures | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `spritegrips.py`, `spritegiantgrips.py`, `spritehips.py`, `spritehipcover.py`, `spritebelts.py`, `spritebracers.py`, `spritegreaves.py`, `spritemissiles.py` | where the gear sits on each figure, frame by frame: the hands (the half-giants' apart), the hips and what covers a weapon there, belts, wristbands, leg armour, missile gear | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `classoutfits.py` | the class outfits' layers on the human, dwarf, elf and half-elf map poses | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
+| `dwarfarmordye.py`, `elfarmordye.py`, `elfclericplate.py`, `halfelfgarments.py`, `humanpriestplate.py` | `classoutfits`' pixel data: the dwarf's and the elf's garment details and insignia that keep their own dye under armour, the elf cleric's and the human priest's plate, the garment under each half-elf multiclass drawing | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `humanarmordye.py`, `dwarfarmordye.py`, `elfarmordye.py`, `humanpriestplate.py`, `elfclericplate.py`, `halfelfgarments.py` | the outfits' details kept under dyed armour, two plate panels, and the garment under each half-elf multiclass drawing (the `*_outfit_layers.zip` files beside them are the layers) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `creationfigure.py` | the creation screen's figure in the outfit of the class chosen | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
 | `inventoryart.py` | every race's inventory painting dressed for the character's classes (`inventory-garments.zip`) | [GRAPHICS: what the party wears](DEVELOPMENT-GRAPHICS.md#what-the-party-wears) |
@@ -596,7 +593,7 @@ the `DEVELOPMENT-*.md` pages.
 | `savepages.py` | PAGE 1 to PAGE 4 and QUICK in the save window | [SCREENS: more saves](DEVELOPMENT-SCREENS.md#more-saves) |
 | `quicksave.py` | quick save, quick load and autosave: the QUICK page that fills itself | [SCREENS: quick save](DEVELOPMENT-SCREENS.md#quick-save-quick-load-and-autosave) |
 | `viewer.py` | the Loader's window | [INTERNALS: practising without the game](DEVELOPMENT-INTERNALS.md#practising-without-the-game) |
-| `partyview.py` | the Characters tab's cards | [README](README.md#the-characters-tab) |
+| `partyview.py` | the Characters tab's cards | [README](LOADER.md#the-characters-tab) |
 | `spellbook.py` | the Spells tab: what each spell really does | [RULES: spells as the manual describes them](DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them) |
 | `ledger.py` | the dice log's lines laid out for reading | [DICE-LOG](DICE-LOG.md) |
 | `fighttally.py` | a fight's tally as it ends | [DICE-LOG](DICE-LOG.md) |
@@ -637,7 +634,7 @@ the `DEVELOPMENT-*.md` pages.
 | `patchnotes.py` | the patch notes' web page | [Build](#build) |
 | `pagefonts.py` | the web pages' fonts, inside the pages | [Build](#build) |
 | `aoo.py` | threatened squares and the move's attack count | [Attacks of opportunity](DEVELOPMENT-RULES.md#attacks-of-opportunity) |
-| `docoutfits.py` | generates the outfit and portrait galleries | [Generated pages](#generated-pages) |
+| `docoutfits.py` | generates the outfit and portrait galleries (not in the release zip) | [Generated pages](#generated-pages) |
 | `docicons.py` | the items' icons for ITEMS.md | [Generated pages](#generated-pages) |
 | `doccreatures.py` | the creatures' table, CREATURES.md | [Generated pages](#generated-pages) |
 
@@ -654,8 +651,7 @@ the `DEVELOPMENT-*.md` pages.
    otherwise), with the number as an `equ` beside the Python constant of the same name. A new
    site takes the next number (`NS_IMAGE + 149` and on); the numbers from `gamepatch.LIGHT_SITE`
    (244) up are the lantern square's, which `RL_SITES` sends past the table, and the build fails if
-   the table reaches them (in 2026-12-05 a new site took the square's old 199: the inventory's
-   opening ran it). Say in the
+   the table reaches them. Say in the
    routine's comment what it replaces, at which address, and what it keeps. Code in overlays that
    can move needs its way back in a frame the overlay manager fixes up (`OVR_BACK`). The INT turns
    interrupts off: a handler that ends with `RETF 2` (keeping its flags for the caller) or calls
@@ -683,7 +679,7 @@ table](DEVELOPMENT-INTERNALS.md#the-loaders-game-flags), and `tests/test_flagran
 (or `_ranges`); `test_audit_flags` finds it by itself.
 
 **A header field** (shared by DSCLOG and the Loader): add it at the end of `hdr:` in
-`dos/dsclog.asm` with its offset in the comment (`+1901` after `SMALL_PICS`' four words at `+1893`), so
+`dos/dsclog.asm` with its offset in the comment (the next is `+1904`, after `FIRE_SUNS` at `+1903`), so
 the others never move; name it `TSR_*` in the module that reads it (`test_header_offsets` checks both:
 the field at the offset its comment says, the constant a field's offset). If both sides must change
 together, take the signature up (`sig` in `dsclog.asm` and `HDR_SIG` in `dicelog.py`). See

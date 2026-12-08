@@ -657,29 +657,13 @@ class Viewer:
         self.recompiled_glide = tk.BooleanVar(value=settings.get(launch.GLIDE_SETTING) is not False)
         ttk.Checkbutton(part, text="Smooth scrolling: the wide map glides between the game's scroll steps",
                         variable=self.recompiled_glide, command=self._options_changed).pack(anchor="w", pady=(4, 0))
-        zoom = ttk.Frame(part)
-        zoom.pack(anchor="w", fill="x", pady=(6, 0))
-        ttk.Label(zoom, text="Map zoom at the start").pack(side="left")
-        chosen = settings.get(launch.ZOOM_SETTING)
-        self.recompiled_zoom = tk.StringVar(value=self._labelled(ZOOM_CHOICES, chosen if chosen in launch.ZOOMS
-                                                                 else ""))
-        box = ttk.Combobox(zoom, textvariable=self.recompiled_zoom, state="readonly", width=26,
-                           values=list(ZOOM_CHOICES))
-        box.pack(side="left", padx=(6, 0))
-        box.bind("<<ComboboxSelected>>", lambda _e: self._options_changed())
+        self.recompiled_zoom = self._choice_row(part, "Map zoom at the start", ZOOM_CHOICES,
+                                                settings.get(launch.ZOOM_SETTING))
         about_zoom = ttk.Label(part, text="The mouse wheel still zooms the wide map from 2x to 5x while playing.",
                                style="Status.TLabel", wraplength=460, justify="left")
         about_zoom.pack(anchor="w", pady=(2, 0))
-        rim = ttk.Frame(part)
-        rim.pack(anchor="w", fill="x", pady=(6, 0))
-        ttk.Label(rim, text="Wake of the Ravager's map edge").pack(side="left")
-        chosen = settings.get(launch.RIM_SETTING)
-        self.recompiled_rim = tk.StringVar(value=self._labelled(RIM_CHOICES, chosen if chosen in launch.RIM_RATES
-                                                                else ""))
-        box = ttk.Combobox(rim, textvariable=self.recompiled_rim, state="readonly", width=26,
-                           values=list(RIM_CHOICES))
-        box.pack(side="left", padx=(6, 0))
-        box.bind("<<ComboboxSelected>>", lambda _e: self._options_changed())
+        self.recompiled_rim = self._choice_row(part, "Wake of the Ravager's map edge", RIM_CHOICES,
+                                               settings.get(launch.RIM_SETTING))
         about_rim = ttk.Label(part, text="How often the wide map's outer part is drawn again in the sequel: "
                               "lower it if Wake of the Ravager's wide map runs slowly on your PC.",
                               style="Status.TLabel", wraplength=460, justify="left")
@@ -828,6 +812,18 @@ class Viewer:
         """The line of CHOICES ({line: value}) for VALUE."""
         return next(label for label, v in choices.items() if v == value)
 
+    def _choice_row(self, part, text: str, choices: Dict[str, str], chosen: object) -> tk.StringVar:
+        """A row of PART: TEXT and a list of CHOICES' lines ({line: value}), CHOSEN's line shown (the
+        default's, "", if CHOSEN is none of the values); a choice saves the options. Its variable."""
+        row = ttk.Frame(part)
+        row.pack(anchor="w", fill="x", pady=(6, 0))
+        ttk.Label(row, text=text).pack(side="left")
+        var = tk.StringVar(value=self._labelled(choices, chosen if chosen in choices.values() else ""))
+        box = ttk.Combobox(row, textvariable=var, state="readonly", width=26, values=list(choices))
+        box.pack(side="left", padx=(6, 0))
+        box.bind("<<ComboboxSelected>>", lambda _e: self._options_changed())
+        return var
+
     def _recompiled_line(self, settings: dict) -> str:
         """Whether the next start is on Dark Sun Recompiled, for the head of its section."""
         if launch.recompiled_now(settings) is not None:
@@ -970,7 +966,7 @@ class Viewer:
         return game_dir
 
     def open_guide(self) -> None:
-        """The manual, made from the player's pages (README.md, PLAYER-GUIDE.md, ...) and shipped beside
+        """The manual, made from the player's pages (README.md, PLAYER-GUIDE.md, CHARACTERS.md, ...) and shipped beside
         the Loader in manual/, at its start page, in the browser."""
         if not os.path.exists(HELP_PAGE):
             self.status.set(f"The manual isn't there: {HELP_PAGE}")

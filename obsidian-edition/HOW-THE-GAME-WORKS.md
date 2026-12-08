@@ -1,7 +1,8 @@
 # How the game works, and the manual's rules
 
 *Part of Obsidian Edition's documentation: the original game's own rules, for
-the curious. The mod's rules are in [the player's guide](PLAYER-GUIDE.md).
+the curious. The mod's rules are in [the player's guide](PLAYER-GUIDE.md), [Characters](CHARACTERS.md) and
+[Magic](MAGIC.md).
 [The README](README.md) is about the mod. Where in the game's code each of these is, and how the
 Loader patches it: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md).*
 
@@ -40,11 +41,8 @@ Ravager](RAVAGER.md).
   - [Each cleric spell against the
     manual](#each-cleric-spell-against-the-manual)
   - [Turn Undead](#turn-undead)
-    - [AD&D's turning table](#adds-turning-table)
 - [Psionics](#psionics)
   - [Each power against the manual](#each-power-against-the-manual)
-- [Spells and psionics as the manual describes them](#spells-and-psionics-as-the-manual-describes-them)
-  (the mod's rule change, in the player's guide)
 - [How the game works out thief skills](#how-the-game-works-out-thief-skills)
 - [Where the game rolls thief skills](#where-the-game-rolls-thief-skills)
 - [Resting](#resting)
@@ -103,8 +101,7 @@ to 10 (or by one, if it's 10 or less already) so they act later in the round.
 
 ## Moving in a fight
 
-From the game's code, and walked in the game square by square
-([the log](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/playtest/logs/2026-11-18-squares-in-reach.md)):
+From the game's code, and walked in the game square by square:
 
 - **Movement points.** As a round starts every combatant gets ten points for
   each point of Move (twice as many Hasted, half Slowed). The name box's "Move"
@@ -439,7 +436,7 @@ From the game's damage and fighting code; none of this is in the manual:
   deadly Poison, disease on 1 hit in 10. The 20 acid (the Rampager's) and a
   corroding touch (the Babau's) can also destroy a worn item (see [Items saving
   against acid](FEATURES.md#items-saving-against-acid)). With the mod's monsters as the
-  manual describes them, some of these differ ([which](PLAYER-GUIDE.md#the-monsters-as-the-manual-describes-them)):
+  manual describes them, some of these differ ([which](MAGIC.md#the-monsters-as-the-manual-describes-them)):
   the shadows drain STR in place of cold and paralysis, the Babau and the Blue Slaad
   carry the deadly Poison (which kills on a failed save, in a fight too) in place of the
   corroding touch and the disease.
@@ -572,7 +569,7 @@ more, the row says so ("the log: ...").
 
 (The rows below are the game's own spells. Seven of them, Bestow Curse, Remove Curse, Blood Flow, Cause Fear,
 Quicksand's save, Ironskin and Free Action, are set as the manual has them by the rule change [Spells
-and psionics as the manual describes them](PLAYER-GUIDE.md#spells-and-psionics-as-the-manual-describes-them),
+and psionics as the manual describes them](MAGIC.md#spells-and-psionics-as-the-manual-describes-them),
 always on, which changes wizard spells and psionic powers too: its table lists them all.)
 
 | Spell | The manual | The game |
@@ -597,7 +594,7 @@ always on, which changes wizard spells and psionic powers too: its table lists t
 | Hold Person | rigid; 2 rounds a level; save | Paralyzed on a failed save, 2 rounds a level; only the peoples human to mul: never a thri-kreen or a monster (no save) |
 | Resist Fire, Resist Cold | half damage, +3 on saves; 1 round a level | +3 on saves against fire (cold) spells, and half the damage of a spell that is all fire (cold); the log: the effect, and "(halved: ...)" on the damage |
 | Spiritual Hammer | a hammer that hits +1 monsters | a Spiritual Hammer in an empty hand, as Shillelagh; 3 + 1 a level rounds |
-| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (its record gave it 0 rounds, seen in DOSBox); Dispel Magic or Bless ended it. The mod's: [as the manual](PLAYER-GUIDE.md#the-spells-and-powers-it-changes); the log: the save, the effect and its end |
+| Bestow Curse | −4 on attacks and saves; save; permanent | Cursed: −1 to hit only, with no save, and gone by the target's next turn (its record gave it 0 rounds, seen in DOSBox); Dispel Magic or Bless ended it. The mod's: [as the manual](MAGIC.md#the-spells-and-powers-it-changes); the log: the save, the effect and its end |
 | Cause Blindness or Deafness | blind or deaf; save | Blind (AC 4 worse, −2 initiative, no spells needing sight) on a failed save, until cured |
 | Cause Disease | saps STR and HP; save | Diseased on a failed save: nothing is lowered; a STR something else lowered stays down until it is cured |
 | Conjure Lesser Elemental (four) | 1 turn + 1 round a level | summons one, 10 + 1 a level rounds |
@@ -661,7 +658,7 @@ turn, on the same creature too, in that fight and in later ones; the use ends th
 description says "May be used once per creature": the game doesn't keep to that. Magic resistance is
 checked first; there is no saving throw.
 
-Against AD&D's turning table (2nd edition), the steps of 3 are the same, but:
+Against [AD&D's turning table](MAGIC.md#adds-turning-table) (2nd edition), the steps of 3 are the same, but:
 
 - AD&D has a row between 1 and 2 HD (zombies) and one between 5 and 6 HD (ghasts). The game's 2 HD uses
   the zombie row and its 3 HD AD&D's 2 HD row (both one easier than AD&D's 2 and 3-4 HD rows), and its
@@ -678,50 +675,8 @@ level cleric can't turn those at all).
 The dice log shows each try: `Seneca turns Zombie: d20 = 12, needs 7+ (priest level 3 vs 2 HD) ->
 destroyed` ([where in the code](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#turn-undead-minute-meteors-and-flame-arrow)).
 
-**With "Spells and psionics as the manual describes them"** (always on) all of the above is the game's rule
-without the mod. With it, the mod takes over where the game works out its number
-and uses AD&D's turning table instead ([below](#adds-turning-table)). How it fits the game: a
-turned undead is made Afraid with the effect Cause Fear gives (the game's own way of adding it
-would refuse it to the undead, who are immune to fear spells); a priest who failed against an
-undead and tries it again ends the try at once, the turn spent, with no roll; the failures are forgotten when the next fight's first
-round starts, and by a turning out of a fight, which starts a new one (so a failure from out of a
-fight is forgotten as that fight's first round starts). Magic resistance is still checked first, by
-the game. The dice log says the number, the roll and the outcome (`... needs 10+ (priest level 3
-vs 2 HD, AD&D's table) -> turned: flees 3d4 = 7 rounds (Afraid)`).
-
-#### AD&D's turning table
-
-With the mod the game's routine looks up AD&D's table (2nd edition) by the
-undead's hit dice and the priest's level:
-
-| Hit dice \ priest level | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10-11 | 12-13 | 14+ |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 or less | 10 | 7 | 4 | T | T | D | D | D\* | D\* | D\* | D\* | D\* |
-| 2 | 16 | 13 | 10 | 7 | 4 | T | T | D | D | D\* | D\* | D\* |
-| 3-4 | 19 | 16 | 13 | 10 | 7 | 4 | T | T | D | D | D\* | D\* |
-| 5 | 20 | 19 | 16 | 13 | 10 | 7 | 4 | T | T | D | D | D\* |
-| 6 | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 | 4 | T | T | D |
-| 7 | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 | 4 | T | T |
-| 8 | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 | 4 | T |
-| 9 | --- | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 | 4 |
-| 10 | --- | --- | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 | 7 |
-| 11 or more | --- | --- | --- | --- | --- | --- | --- | 20 | 19 | 16 | 13 | 10 |
-
-- A number: a d20 of it or more **turns** the undead: it is Afraid (as Cause
-  Fear makes a creature) and flees for 3d4 rounds. The Player's Handbook says
-  turned undead flee or are kept at bay but gives no time; 3d4 rounds is the
-  first edition's, used by the 2nd-edition-compatible rules too.
-- **T** turns it with no roll; **D** destroys it with no roll (the game's own
-  destruction); **D\*** destroys it, and up to 2d4 more of its kind (the same
-  monster: one sheet) caught by the same turning are destroyed with no roll.
-- **---**: no chance; nothing is rolled.
-- A d20 under the number: not turned, and **that priest can't try again on that
-  undead in this fight** (the button's own text: "May be used once per
-  creature"); another priest still can. Forgotten when the next fight starts.
-- The game has no kinds of undead, so its hit dice pick the row (AD&D's
-  zombie, ghast and special rows aren't used: the game's 2 HD Zombie uses the
-  2 HD row). Each use ends the priest's turn, as before; it tries each undead
-  in its area, one at a time.
+**With the mod** ("Spells and psionics as the manual describes them", always on) a priest's Turn Undead
+goes by AD&D's turning table instead: [the mod's turning table](MAGIC.md#adds-turning-table).
 
 ## Psionics
 
@@ -762,11 +717,8 @@ their own:
   each round) if that does better: the mode's rank plus half its cost, which
   the character pays again, if they can. A monster defends with its level where
   that's better. Two rolls of 1 to that number, both over the attacker's own
-  roll for the power, resist it. **With the Loader**, a party member's defence
-  is the best defence mode it knows, picked for it as the manual says, at its
-  power score (WIS − 2 or − 3, plus its rank above 1), or Intellect Fortress
-  lent by a member a square away
-  ([features](FEATURES.md#psionic-defence-modes)).
+  roll for the power, resist it. **With the Loader**, a party member defends
+  with its best defence mode, as the manual says ([psionics](PLAYER-GUIDE.md#psionics)).
 - **Mind Bar** adds 75% magic resistance against mind-affecting spells:
   charms, holds, Scare, Confusion, Chaos, Feeblemind, Minor Malison. The log's
   magic resistance line counts it, and Lower Resistance halving the result
@@ -820,12 +772,6 @@ in full in the [Player's Guide](PLAYER-GUIDE.md#psionics). Three are worked out
 as they're used: Enhanced Strength (24 less the target's STR) × 2, and
 Domination and Mass Domination 3, 8, 13 or 18 by the target's level (below 6,
 below 11, below 16, and up). Defence modes cost nothing to keep up.
-
-## Spells and psionics as the manual describes them
-
-A rule change of the mod's, so it is in the player's guide: [spells and psionics as the manual describes
-them](PLAYER-GUIDE.md#spells-and-psionics-as-the-manual-describes-them). How it works:
-[DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them).
 
 ## How the game works out thief skills
 
@@ -922,7 +868,7 @@ make 3 ability checks (a d20 under the ability): CHA twice and STR once.
 The Loader's developer tools list them all with the script's text around each (spoilers:
 [DEVELOPMENT-INTERNALS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-INTERNALS.md#ability-checks-in-the-scripts-conditions)).
 
-(The Loader's [Characters tab](README.md#the-characters-tab) shows each
+(The Loader's [Characters tab](LOADER.md#the-characters-tab) shows each
 thief's chances as they stand.)
 
 ## Resting

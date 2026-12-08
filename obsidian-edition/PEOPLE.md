@@ -34,7 +34,7 @@ Defiler's figure and a face of his own, painted in the game's portrait style: an
 brow and beard, in the green-teal hood his figure wears. No one else has it, so the Loader's
 Dialogue tab never mistakes him for anyone else.
 
-![Kalzith: his talk, and his shop: two scrolls at 9,000 ceramic each, and the cloak, Ashen Robe, quarterstaff and Bracers of Defense AC 8 (6,000) he wears](docs/kalzith.png)
+![Kalzith: his talk, and his shop: three scrolls (two at 9,000 ceramic, Cat's Grace at 6,000), and the cloak (24), Ashen Robe (6,000) and quarterstaff (1) he wears, MORE for the rest](docs/kalzith.png)
 
 Talk to him as to anyone (Look at him, then the Look box's Talk button). Spoken to with respect
 ("We mean no harm. We're slaves too."), he owns up to scribing spells on scraps of hide at night,
@@ -43,7 +43,7 @@ one of each: Shield and Burning Hands at 3,000 ceramic, Blur and Cat's Grace at 
 Bolt and Haste at 9,000 (the game's own price, 3,000 a spell level, less with [the leader's
 CHA](FEATURES.md#the-leaders-cha-at-shops)). None is a spell the game has a scroll of. Cat's Grace
 is there only with [the new spells](FEATURES.md#new-wizard-spells) on. A preserver learns from them
-as from any scroll, by the game's rules, rolling by [Preservers' INT](FEATURES.md#preservers-int).
+as from any scroll, by the game's rules, rolling by [Preservers' INT](MAGIC.md#learning-preserver-spells).
 He also sells what he wears and carries (an Ashen Robe, a Cloak, a Quarterstaff and [Bracers of
 Defense](ITEMS.md#bracers-of-defense) AC 8, at 6,000), as the game's
 merchants sell everything they carry; once the party has bought it all, he has nothing more. He
@@ -143,7 +143,7 @@ The first wave is seven **champions** in place of the game's:
 
 | Champion | Weapons | Armour |
 |---|---|---|
-| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward** +1, chest, arms and legs ([the thri-kreen's own armour](ITEMS.md#the-chitinward): AC 5 to 1) |
+| Tohr-kreen | **Kreenfang** (a gythka +1), an obsidian chatkcha | the **Chitinward** +1's chest ([the thri-kreen's own armour](ITEMS.md#the-chitinward); its arms and legs are on other thri-kreen) |
 | Half-giant | a metal great sword (Wake of the Ravager's two-handed sword) | full scale, a bone helm, a leather shield |
 | Mul gladiator | metal cahulaks | full scale, a bone helm |
 | Halfling | a staff sling, a bone short sword | full leather, a leather helm, a leather shield |
@@ -151,14 +151,14 @@ The first wave is seven **champions** in place of the game's:
 | Dwarf | a metal great axe | full bone scale, a bone helm |
 | Defiler | a bone dagger, **Darts +1** (Wake of the Ravager's), and a scroll of Fogbolt, Spook or Reflected Image (chosen as the bout starts; of the game's own spells with the new spells off) | **Bracers of Defense** AC 6 (no armour to cancel them) |
 
-The Tohr-kreen, the halfling and the elf have DEX 22 (AC 5 better and +4 with missiles and to
-initiative, as AD&D's table has it). They fight with their weapons, the two archers shooting (the
+The halfling and the elf have DEX 22 (AC 5 better and +4 with missiles and to
+initiative, as AD&D's table has it), the Tohr-kreen DEX 18 (AC 4 better, +2). They fight with their weapons, the two archers shooting (the
 halfling's staff sling, two-handed, sits in the missile slot as the game's slings do, so its sword
 and shield stay, and needs no ammunition; the Tohr-kreen's chatkcha sits there too, beside Kreenfang, thrown twice a round as every thri-kreen's; and the defiler's Darts +1, beside its dagger), and their armour counts on top of their kinds' AC, as the
 party's does (and the game's own people's: [their gear is worn](GAME-BUGS.md#who-turns-up-and-how)
 from the start too).
 
-Their bodies hold the gear listed above, including the elf's unspent Chill Arrows. Only a Spellarcher can use those arrows. The Tohr-kreen leaves a body of its own with Shattered Lands' only Chitinward set, which only a thri-kreen can wear. Loot the bodies before leaving the arena: like every body in the game, they are gone once the party leaves the area.
+Their bodies hold the gear listed above, including the elf's unspent Chill Arrows. Only a Spellarcher can use those arrows. The Tohr-kreen leaves a body of its own with the Chitinward's chest, which only a thri-kreen can wear. Loot the bodies before leaving the arena: like every body in the game, they are gone once the party leaves the area.
 
 How it works: [DEVELOPMENT-CONTENT.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-CONTENT.md#the-champions-bout).
 

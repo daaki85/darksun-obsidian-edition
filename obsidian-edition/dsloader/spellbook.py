@@ -23,7 +23,7 @@ DAMAGE_KINDS = ((0x02, "fire"), (0x04, "cold"), (0x80, "electricity"), (0x40, "a
 ROUND = 60  # game seconds
 # The 6th-level priest spells whose records (the game's spells they are built on: Cure and Cause
 # Critical Wounds, Slay Living, Lend Health...) don't tell what DSCLOG makes them do: those lines
-# by hand, as PLAYER-GUIDE.md has them (the others' lines from the record)
+# by hand, as MAGIC.md has them (the others' lines from the record)
 OWN_LINES = {
     HEAL_SPELL: {"damage": "", "save": "none", "effect": "every wound healed; disease and blindness cured"},
     HARM_SPELL: {"damage": "the creature is left 1d4 hit points", "save": "none"},

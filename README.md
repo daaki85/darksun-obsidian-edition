@@ -10,11 +10,11 @@ drawn on the map, and every roll shown as it happens. You start
 the game with the **Dark Sun Obsidian Edition Loader**, which loads the mod
 with your options and keeps the full dice log while you play. Most of it is
 always on; the new content and a few rules have a switch on the Loader's Options
-tab ([each one, its default and when it takes effect](obsidian-edition/README.md#the-options-tab-at-a-glance)).
+tab ([each one, its default and when it takes effect](obsidian-edition/LOADER.md#the-options-tab-at-a-glance)).
 If you have **Wake of the Ravager** too, the Loader starts the sequel with most of the mod, and
 your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)).
 
-![Round 3 of Pehtucl's ambush at the slave pens' fountain, the party in its class outfits: Jenna's turn, with the combat log over the map's lower right, in short and its small font: an Arena Guard's hit and miss on her, her hit points after them, and her try at hiding in shadows, seen (81 vs 52 or less)](obsidian-edition/docs/combat-log.png)
+![Round 2 of Pehtucl's ambush at the slave pens' fountain, the party in its class outfits at grips with the Arena Guards: Jenna's turn, with the combat log over the map's lower right, in short and its small font: an Arena Guard's miss on Seneca (9 vs 17+), and Jenna unable to hide in shadows with a Guard right beside her](obsidian-edition/docs/combat-log.png)
 
 ## Getting started
 
@@ -28,11 +28,15 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## Documentation
 
-- [The full documentation](obsidian-edition/README.md): installing, running, the Loader's window,
-  troubleshooting, and [the full list of pages](obsidian-edition/README.md#contents) (features, kits,
-  items, creatures, the dice log and more)
+- [The full documentation](obsidian-edition/README.md): installing, running, troubleshooting, and
+  [the full list of pages](obsidian-edition/README.md#contents) (features, kits, items, creatures, the
+  dice log and more)
+- [The Loader](obsidian-edition/LOADER.md): its window and tabs, the dice log, named saves and every
+  switch of the Options tab
 - [The player's guide](obsidian-edition/PLAYER-GUIDE.md), without spoilers, with a
-  [glossary](obsidian-edition/PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and the rest
+  [glossary](obsidian-edition/PLAYER-GUIDE.md#glossary) of THAC0, AC, PSP and the rest, and its other pages:
+  [characters](obsidian-edition/CHARACTERS.md), [magic](obsidian-edition/MAGIC.md) and
+  [playing with the mod](obsidian-edition/PLAYING-WITH-THE-MOD.md)
 - [Class outfits on the map](obsidian-edition/docs/class-outfits/README.md), with animated galleries of the female and male figures
 - [Features and rules](obsidian-edition/FEATURES.md): every switch of the Options tab and every
   change with none
@@ -46,9 +50,13 @@ your party can go on into it ([Wake of the Ravager](obsidian-edition/RAVAGER.md)
 
 ## What's new
 
-**Obsidian Edition 2.21.1** is out: Scar's three henchmen all come to his bout again (and everyone else the
-Loader gives a weapon of their own stays with their group), and the dice log says why Hold Person or Charm Person
-does nothing to a thri-kreen ([release notes](release-notes/v2.21.1.md)). **2.21.0** brought day and night on the map, with torches, a hooded lantern and the
+**Obsidian Edition 2.21.2** is out: brighter, wider lights at night, and no -2 to shoot at a target standing in
+a light; the dice log says why a spell does nothing to a target the game makes immune, and when a thri-kreen
+dodges a missile; combat log colours that read well in both games; the Loader's character cards show the class
+paintings; the combat log's clock and the save names give the hour the light shows; and the Chitinward is spread
+over three of Shattered Lands' thri-kreen ([release notes](release-notes/v2.21.2.md)). **2.21.1** brought Scar's three henchmen
+back to his bout, and the dice log saying why Hold Person or Charm Person does nothing to a thri-kreen
+([its notes](release-notes/v2.21.1.md)). **2.21.0** brought day and night on the map, with torches, a hooded lantern and the
 Eternal Light Coin to carry and fires and people that light the dark; hiding and fights that change with the
 hour; psionic defence modes as the manuals have them; elves 1 better to hit with bows and long and short swords;
 the main hand swinging first; S in a shop asks first; the combat log shown from the first start; and the Loader's 16:9 window sizes for Dark

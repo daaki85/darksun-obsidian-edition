@@ -23,8 +23,8 @@ documentation) and **Dev** (tests, tools, the playtest kit, the build). A label
 may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
-Releases, newest first (2.17.1 and older in the archive):
-[2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+Releases, newest first (2.20.0 and older in the archive):
+[2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -58,6 +58,126 @@ Releases, newest first (2.17.1 and older in the archive):
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
 ## Unreleased (branch `obsidian-edition`)
+
+## Pull request #681 ([merged 2026-12-08](https://github.com/daaki85/darksun-obsidian-edition/pull/681))
+
+Obsidian Edition 2.21.2 ([release notes](release-notes/v2.21.2.md)).
+
+**Docs: the release made level** (branch `claude/release-2-21-2`): the version is 2.21.2 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt.
+
+**Docs review of 2026-12-08, the evening** (#679, branch `claude/docs-review-2026-12-08-evening`,
+[report](reports/docs-review-2026-12-08-evening.md); no change in play): after the lights, the night's to-hit rule on
+PLAYER-GUIDE, #676's readable log colours written up, four wrong facts fixed, repeats cut to links.
+
+**Changed: no -2 to shoot in the dark at a target standing in a light, both games** (branch
+`claude/lit-target-shots`, Daaki's pick): at night a shot by a race without infravision is 2 worse only at a target
+in no light; a party light's, a map light's or its own pool counts (`worldlights.lit_things`), and the dice log
+names the -2 only when it applies. DSCLOG and DSCLOG2 +32 bytes each. Played in the pens' ambush at 23:00
+([log](playtest/logs/2026-12-08-lit-target-shots.md)).
+
+**Changed: brighter, wider lights at night, both games** (branch `claude/brighter-wider-lights`, Daaki's ask):
+every carried light reaches about half as far again (torch 30 pixels, lantern 44, Eternal Light Coin 60), candles 18
+and banked coals 24 (were 10 and 14) and as bright at the heart as a torch, and every pool's bands brighter. The
+sizes are one file, `dos/light_sizes.inc`, which Dark Sun Recompiled's wide view reads too. DSCLOG2 +608 bytes. Dev:
+`playtest/lightprobe.py` and `playtest/ravclock.py`; before-and-after pictures in [the play's
+log](playtest/logs/2026-12-08-brighter-wider-lights.md).
+
+**Docs: the docs-review skill's page list after the splits** (branch `claude/docs-review-skill-pages`): the skill
+names CHARACTERS, MAGIC, PLAYING-WITH-THE-MOD, LOADER and ITEMS-RAVAGER.
+
+**Fixed: the combat log's colours readable on its panel, both games** (branch `claude/ravager-log-contrast`, Daaki's
+AODA check): in Wake of the Ravager the panel's well fell on a lighter blue-grey and a purple, hits lost their green,
+monster names their red and party member 1 shared the saves' blue. The sequel's well now takes its palette's darkest
+blue-grey, and each line's colour is the nearest of the palette's that reads at 5:1 on the well and stays apart
+from the others; in Shattered Lands a line whose area colour reads under 4.5:1 (Legcrusher's red) takes the nearest
+that does. The monster names' red is lighter (`#FF8484`), in the Loader's dice log too. A test holds every colour at 4.5:1 or better.
+
+**Docs: Shattered Lands Enhanced's two new original-game bugs checked in both games** (branch
+`claude/enhanced-two-new-bugs`, [report](reports/enhanced-kept-bugs-2026-11-29.md#two-later-entries-2026-12-08);
+no change in play): a memory move of 1 byte doing nothing (a picture's frame removal) and a shop opened with a thing
+that is not a creature keeping the last shop's trade cells. Both are real in both games and reached by nothing the
+game or the mod does (no picture has a frame under 5 bytes; every SHOP in both games' scripts names a creature), so
+both join the game's bugs left alone in DEVELOPMENT-INTERNALS.md.
+
+**Docs: the four largest pages split** (branch `claude/docs-page-splits`, the docs review's decisions 1-4): the
+player's guide by the player's task into PLAYER-GUIDE (the rules of play), CHARACTERS, MAGIC and
+PLAYING-WITH-THE-MOD; the README's Loader window, Options table and accessibility into LOADER.md; the sequel's items
+into ITEMS-RAVAGER.md; the dice log's "lines above, in more detail" folded into its tables' rows. Links, the
+manual and the creation panel's readers follow.
+
+**Docs: pictures retaken** (branch `claude/docs-pictures-retake`): 22 of the docs' pictures, for Cilla's own
+outfit, the human paintings' repaint, the Characters cards' paintings and the clock from 08:00
+([log](playtest/logs/2026-12-08-docs-pictures-retake.md)); `steady-pace.gif` 608 KB, was 1.7 MB.
+
+**Docs review of 2026-12-08** (branch `claude/docs-review-2026-12-08`, [report](reports/docs-review-2026-12-08.md);
+no change in play): redundancy, irrelevancy and bloat cut across the shipped, DEVELOPMENT and playtest pages
+(PLAYTESTING.md 170 to 140 KB), 12 wrong facts fixed (the combat log's clock from 08:00 among them), and lines added for #664's cards and #666's dodge.
+
+**Code audit, memory pass and docs review of 2026-12-08, the second** (branch `claude/audit-2026-12-08-morning`,
+[report](reports/audit-2026-12-08-morning.md); no change in play): one table of class groups (`game.CLASS_GROUP`,
+`game.class_group`) in place of `ravager.CLASS_ROWS` and #664's `inventoryart.CLASS_GROUP`; the combat log's clock
+line is `journal.time_of`, and `game.CLOCK_START` the clock's only name (`nighttint.START` gone); `immunity.Rules`
+says a rule a game lacks with `None`, not 0 or −1. The helpers are unchanged and their figures hold. Docs: the
+patch notes' dice log line names the immunity and dodge lines, and two autosave names made before day 1 began at
+08:00 now read 08:06.
+
+**Dev: the bite and claw THAC0 on Dark Sun Recompiled's wide inventory checked** (branch
+`claude/natural-attack-thac0`, Daaki's Ravager screenshot with "-" under a bite's THAC0; no change in play): the
+row is right when the program reads the Loader's party file (the "-" was a Windows build reading the item file in its
+place, Recompiled's to mend). The play kit gives the program the wide sheet files (`PT_WIDE_SHEETS=1`, `widedice.py`)
+([log](playtest/logs/2026-12-08-natural-attack-thac0.md)).
+
+**Docs: the thri-kreen's race notes name the missile dodge and the Hold/Charm Person immunity** (branch
+`claude/thri-kreen-race-text`, Daaki's ask): the Player's Guide's Races table, whose notes the wide creation screen's
+panel shows before a class is chosen, in both games: "four claws and a bite; paralysing bite at 5th level; dodge missiles at 7th level;
+immune to Hold Person and Charm Person" ("(others 12)" after the move dropped). A new test
+(`tests/test_creation_panel_fit.py`, with the game's font) fails if any race's panel would drop a note or shrink its font.
+
+**Changed: the Loader, both games** (branch `claude/elementalist-sphere-name`, Daaki's ask): an Elementalist's
+second sphere is named "Elementalist (water)", not "Elementalist (and water)", on the Characters tab and the
+wide inventory's kit line.
+
+**Changed: the dice log shows a thri-kreen dodging a missile** (branch `claude/thri-kreen-missile-dodge`, Daaki's
+ask). Both games give a thri-kreen of the 7th level or higher a d20 against every arrow, sling stone and thrown weapon
+that hits it: over 8 (60%) the hit does nothing, with no saving throw and, until now, no word. The dice log now prints
+the roll (`Draxan (a thri-kreen of the 7th level or higher) dodges a missile: d20 = 11, needs 9+ -> dodged: no
+damage`). Melee blows and spells don't roll it. The Loader alone, no helper memory. Played in DOSBox, both games.
+
+**Changed: the Chitinward spread over Shattered Lands' thri-kreen** (branch `claude/chitinward-spread`, Daaki's ask:
+the champion at AC −6 was hit 10% of the time). The champions' Tohr-kreen wears only the chest now and has DEX 18 (Daaki's), not 22 (AC −3: its own 3,
+DEX 18's 4, the chest's 2; +2 with the chatkcha, not +4); the arms are carried by the Wyrm School's thri-kreen Guardian (with Ironbulwark), the
+legs by Skycutter's Gemfields thri-kreen (with the world's magic items on). Wake of the Ravager has no thri-kreen
+foes, so Gamemaster Yiss keeps the whole greater set.
+
+**Fixed: the Loader, both games** (branch `claude/party-panel-portraits`, Daaki's "these still show the old portrait
+art"): the Characters tab's cards drew the game's stock creation-screen figure for each race and sex. They now show
+the inventory's picture, the mod's class painting for the character's race, sex and classes (a human's active class),
+made from the same layers (`inventoryart.figure_rows`); the stock figure stays where a build has none. Seen in the
+Loader with Shattered Lands' and Wake of the Ravager's parties.
+
+**Dev: a pointer fault on Dark Sun Recompiled measured and recorded** (branch `claude/playtest-pointer-recording`;
+no change in play): playtest/RESEARCH-CODE.md's recipe for the doubled arrow of 2026-12-08.
+
+**Fixed: the Loader, both games** (branch `claude/panel-clock-time-of-day`): the combat log's header, the journal
+and the autosave and quick save names said the game's time from 00:00 of day 1, while the light (day and night)
+counts the clock's start as 08:00: at 11 at night by the light the header said "15:00". They all count from 08:00
+now (`game.CLOCK_START`), so a new game starts at "Day 1, 08:00", and the hour shown is the hour the map is lit for.
+
+**Changed: a spell that can't touch its target says why** (branch `claude/spell-immunity-lines`, Daaki's ask after
+the thri-kreen Hold Person: "perhaps all spells should say when a creature is immune"). Both games drop a spell on an
+immune target before any saving throw, with no word; the dice log now names the reason for a spell aimed at one
+creature (`Hold Person: Templar has Free Action: can't be Paralyzed -> unaffected (no saving throw)`): Free Action and
+Protection from Paralysis, WIS or INT of 19 and more, the undead against mind-affecting spells, poison and draining,
+Hold Undead on the living, a Minor Globe, a 5th-level fire cleric against fire, a second Graft Weapon; Wake of the
+Ravager's Spell Invulnerability and Absorbing Spells. The Loader alone (`dsloader/immunity.py`), no helper memory.
+Played in DOSBox, both games.
+
+**Code and memory audit of 2026-12-08** (branch `claude/audit-2026-12-08`, [report](reports/audit-2026-12-08.md);
+no change in play): Build both's second build is a parameter from `launch()` down, not a module global, and
+Dark Sun Recompiled starts through one `_start_recompiled` for both games; the Options tab's two lists are
+one `_choice_row`. The report measures the helpers' memory: on Dark Sun Recompiled Shattered Lands' helper
+can grow about 70 bytes, and moving code to the tail frees nothing there.
 
 ## Pull request #658 ([merged 2026-12-08](https://github.com/daaki85/darksun-obsidian-edition/pull/658))
 

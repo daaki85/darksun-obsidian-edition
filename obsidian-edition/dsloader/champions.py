@@ -9,9 +9,9 @@ Kreenfang (the arena's gythka +1, no longer on the dead body by the stone arch).
   with the metal great axe and full bone scale and a bone helm (the user's, 2026-12-01); the Tohr-kreen (the arena's, 292) with Kreenfang and a chatkcha (the game's plain
   obsidian one, CHATKCHA_TYPE, in the missile slot, which asks nothing of the hands, so the gythka
   stays held: thrown at range, 2 a round as every thri-kreen's, DSCLOG's OWN_THROWS; the user's,
-  2026-12-01), wearing the Chitinward (worldgear.CHITINWARD,
-  a thri-kreen's own armour, the user's, 2026-11-30: 4 better AC, as the game would put it on at its first
-  action in any case); a half-giant (the arena's Guard,
+  2026-12-01), wearing the Chitinward's chest (worldgear.CHITINWARD[0],
+  a thri-kreen's own armour, the user's, 2026-11-30: 2 better AC, as the game would put it on at its first
+  action in any case; the arms and legs on other thri-kreen, worldgear.MAGIC: the user's, 2026-12-08); a half-giant (the arena's Guard,
   293) with a metal great sword (Wake of the Ravager's two-handed sword: the great axe the dwarf's,
   the user's, 2026-12-01), a leather shield and full scale armour and a bone helm; a mul
   gladiator (the Wild Mul, 290) with metal cahulaks (worldgear.METAL_CAHULAKS) and the same armour; a halfling renegade (the
@@ -22,7 +22,7 @@ Kreenfang (the arena's gythka +1, no longer on the dead body by the stone arch).
   Spellarcher's: spellarrows.arrows_item; DSCLOG casts a spell arrow's spell for anyone not in
   the party, PROBE_ARROW's AMMO_ARCHER, so the elf's cast Chill Touch on a hit, at its highest
   level, spellarrows.archer_level, which gives their plus too), an obsidian
-  long sword and the same leather, helm and shield (the defiler wears none, the Tohr-kreen its own Chitinward); a
+  long sword and the same leather, helm and shield (the defiler wears none, the Tohr-kreen its own Chitinward chest); a
   defiler (the arena's, 296) with a bone dagger, Bracers of Defense AC 6 (worldgear.bracers, worn
   on the arms: no armour to cancel them; Mikquetzl's until 2026-11-18) and one scroll, chosen as it comes on, of
   Fogbolt, Spook or Reflected Image (the new spells; without them, of the game's own spells).
@@ -125,7 +125,7 @@ def gear(chunks) -> Dict[int, List[Tuple[bytes, int]]]:
     out = {
         TOHR_KREEN: [(arms.magic(gythka, arms.GYTHKA_VALUE, arms.GYTHKA_NAME) if gythka else None, RIGHT),
                      (item(CHATKCHA_TYPE), MISSILE)]
-        + list(zip(worldgear.CHITINWARD, (CHEST, ARM, LEGS))),
+        + [(worldgear.CHITINWARD[0], CHEST)],
         HALF_GIANT: [(worldgear.weapon(worldgear.METAL_TWOHAND_SWORD), RIGHT), (item(SHIELD_TYPE), LEFT),
                      (item(SCALE_CHEST), CHEST), (item(SCALE_ARM), ARM), (item(SCALE_LEGS), LEGS),
                      (bonescale.HELM, HEAD)],
@@ -157,9 +157,9 @@ def _without_items(rdff: bytes) -> bytes:
     return dataitems.chunk(recs[:first], end)
 
 
-# (the mul keeps its kind's 18; the Tohr-kreen, the halfling and the elf 22, the user's: the game's
+# (the mul keeps its kind's 18; the halfling and the elf 22, the user's, the Tohr-kreen 18 since 2026-12-08: the game's
 # DEX tables run to 25, DS 7DCh missiles and initiative +4, 7F6h AC -5 at 22)
-DEX = {TOHR_KREEN: 22, HALF_GIANT: 15, HALFLING: 22, ELF: 22, DEFILER: 18, DWARF: 18}
+DEX = {TOHR_KREEN: 18, HALF_GIANT: 15, HALFLING: 22, ELF: 22, DEFILER: 18, DWARF: 18}
 STR = {DWARF: 19}  # (Krikor's 12 raised, the user's, 2026-12-01: a dwarf's 19 is in Dark Sun's range, and the
 # half-giant's 20 shows the game takes past 18 for its people)
 # The dwarf (Krikor, a 4th-level fighter, 20 HP) made a 7th-level fighter as the elf champion is (the user's,
@@ -262,8 +262,7 @@ def body_chunks(chunks) -> Dict[Tuple[str, int], bytes]:
 
 # the slot each champion's item goes to, by item type
 SLOTS: Dict[int, Sequence[Tuple[int, int]]] = {
-    TOHR_KREEN: ((game.GYTHKA_TYPE, RIGHT), (CHATKCHA_TYPE, MISSILE), (game.KREEN_CHEST_TYPE, CHEST), (game.KREEN_ARMS_TYPE, ARM),
-                 (game.KREEN_LEGS_TYPE, LEGS)),
+    TOHR_KREEN: ((game.GYTHKA_TYPE, RIGHT), (CHATKCHA_TYPE, MISSILE), (game.KREEN_CHEST_TYPE, CHEST)),
     HALF_GIANT: ((game.METAL_TWOHAND_SWORD_TYPE, RIGHT), (SHIELD_TYPE, LEFT), (SCALE_CHEST, CHEST),
                  (SCALE_ARM, ARM), (SCALE_LEGS, LEGS), (BONE_HELM, HEAD)),
     MUL: ((game.METAL_CAHULAKS_TYPE, RIGHT), (SCALE_CHEST, CHEST), (SCALE_ARM, ARM),

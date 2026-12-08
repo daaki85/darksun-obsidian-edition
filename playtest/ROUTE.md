@@ -206,11 +206,29 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   (screen y 164 is fine, y 260 is not): after the gap's click, `viewto.py 504 360` (camera about
   344, 280) and clicks at screen (144, 145). A click below the view (screen y 200 and more)
   opens EXIT: SAVE GAME? over an empty red view (camera 344, 1360): CANCEL, then viewto.py. `setcount.py 4` makes the next trip Scar's.
+- **The arena with no memory edit** (for the autosave on an area change): `PT_NO_EDIT=1 sh
+  arenatrip.sh` from `pens-after-scar` (toalarm.sh then leaves Cilla's thief level alone; the
+  rests, the call and the walk went the same, 2026-11-18): "Autosave: "Auto - Day 2, 17:01 - The
+  arena" (the QUICK page, slot 6)" 4 s after arriving; `loadquick.sh 6` loads it from a fresh
+  start, and the walk onto the platform starts the champions' bout. The walk must come from the north: from (504, 360) (`walkto.py 504 360`, `viewto.py 504
+  360`) a click at screen (144, 145), map (488, 425), starts it; a party already on the platform at
+  (488, 472), walked up to (488, 424) and back, starts nothing (logs/2026-12-01-champions-dwarf.md).
+  `arenatrip.sh`'s last walk can stop short ((488, 216), (488, 392)): walk to (504, 360) again first;
+  the click at (144, 145) started the bout with the view at (328, 288) as well as at (352, 256)
+  (logs/2026-12-04-kreen-bodies-cleared.md). **Hide the combat log panel first** (`panel.sh hide`): shown by
+  default, it covers both clicks (toarena.sh's gap too: it now hides it; logs/2026-12-08-chitinward-spread.md). Bodies stay through every bout of a visit and go as the
+  party leaves the arena (the game drops them on an area change): `bodywatch.py` logs them.
+- **Scar's trip from a save**: the arena's gate (488, 200); `viewto.py 500 380`, then clicks at
+  screen (144, 140) (the gap, to 488, 424) and (150, 185) (the platform, 488, 472) with the walk
+  arrow: the Announcer, then `fight_on 1`. After the bout: the "Go back to the pens" box, the
+  yes/no question (N), then the autosave; dawdling brings "These gladiators wish to fight
+  again!" and another bout.
 
 ### Kalzith
 
 - **Kalzith**: from `pens-after-scar`, walkto (1816,408), (1704,408), (1592,440), then clicks at
-  screen (200,178) (camera 1392,384) take the party through Kurzak's entryway past him (route.py
+  screen (200,178) (camera 1392,384; on 2026-12-08 the camera stayed at 1520,304 after the walks, and a
+  `walkto.py 1592 570`, stopping at 1576,488, brought it to 1392,384) take the party through Kurzak's entryway past him (route.py
   wouldn't: he stands in front of it); then `route.py 1560 880` reaches Kalzith's pen (him at
   1576,888, thing 220). The arrow's click on him does nothing (the party stands on him): the look
   pointer (two right-clicks on bare floor) on him opens the Look box (KALZITH, LEVEL 5), and its

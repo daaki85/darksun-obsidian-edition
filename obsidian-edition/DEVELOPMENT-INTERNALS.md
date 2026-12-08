@@ -28,6 +28,7 @@ glossary](DEVELOPMENT.md#glossary).*
   - [The freeze report](#the-freeze-report)
   - [The item watch](#the-item-watch)
 - [The engine: GOG's DOSBox or DOSBox-X](#the-engine-gogs-dosbox-or-dosbox-x)
+  - [Dark Sun Recompiled's settings](#dark-sun-recompileds-settings)
 - [Reading and writing memory](#reading-and-writing-memory)
   - [The item gate](#the-item-gate)
   - [Mapping memory](#mapping-memory)
@@ -135,7 +136,7 @@ Limitations:
   middle of play is seen only when its clock is earlier than the game's was; a
   later one's effects may be listed as if just cast.
 - Dialogue speakers are portrait numbers until the log learns their names or you
-  name them (see [the Dialogue tab](README.md#the-dialogue-tab)): the game
+  name them (see [the Dialogue tab](LOADER.md#the-dialogue-tab)): the game
   doesn't keep a name with the dialogue. A learned name is the creature the
   conversation was started on, so a scene in which one face speaks for someone
   else would get that someone's name.
@@ -206,23 +207,14 @@ The fields the Loader and DSCLOG share are DSCLOG's header, from `hdr:` in
 with its offset (`+1830`, `+1867` ...) and what it holds. That source is the layout's one home.
 The Loader finds the header by its signature in DOSBox's memory (16-aligned) and names each field
 it uses `TSR_*`, in the module that uses it (`dicelog.py`, `kits.py`, `ghost.py`, `freeze.py`,
-`cahulaks.py` ...). New fields go at the end, so the offsets of the rest never move (the latest:
-day and night's `NIGHT_OFF` +1901 and `FIRE_SUNS` +1903, after the small figures' `SMALL_PICS` +1893, the creation figure's `FIG_DUE` +1892 and the squares in reach's `SQUARES_ON` +1890, after quick save's `QS_KEYS` +1878, `QS_SEQ`
-+1882, `SAVE_REQ` +1886 and `SAVE_OFF` +1888, which follow `A20_LOST`, +1876; the next is +1904); a
-change that both sides must make together takes the signature up (`DSCLOGvf` with the small
-figures, `ve` with the squares in reach, `vd` with quick save, 2026-11-18: `vc` and `vd` were also the signatures of these two on
-their own branch, where their fields began at +1868, the offsets `SOLD_ITEMS` and `A20_LOST` have
-here, so a Loader or a kit tool built there finds no helper of this one's). `test_header_offsets`
+`cahulaks.py` ...). New fields go at the end, so the offsets of the rest never move (the latest is
+day and night's `FIRE_SUNS` +1903; the next is +1904). A change that both sides must make together
+takes the signature up (`DSCLOGvf` came with the small figures): never reuse a signature an
+older branch had, or a Loader built there would talk to a helper whose fields differ. `test_header_offsets`
 builds DSCLOG with a symbol map and checks every field is at the offset its comment gives, every
 `TSR_*` constant of the Loader's is a field's offset, and the constants of the fields from +1860
 on each the field of its own name (`FIELDS_BY_NAME`: two branches' fields at the same offsets
 would pass the first two).
-
-Initiative tie-break entries carry the caller's combatant number at +186, the
-fight identifier at +188 and the round number at +190. The round-start probe
-advances these counters and uses the game's first-round flag to start a new
-fight. The record size and header are compatible with earlier helpers, which
-leave +190 zero and use the Loader's existing tie-break inference.
 
 ## Room and memory
 
@@ -244,7 +236,7 @@ the one place for the sizes; the sections after them name the symbols only.
 | Conventional (0-9FFFh) | 640 KB | DOS and the shell 8 KB; the game the rest: 97 KB free with the map open (the unmodded game's 57 KB) |
 | C000h-C7FFh | 32 KB | the video BIOS (ROM) |
 | C800h-C9FFh | 8 KB | DOSBox's own tables (`DOS_PRIVATE_SEGMENT`, handed out from C800h up: to C8C0h with the game running) |
-| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 77.6 KB (79,440 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 1355h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); before quick save and the squares, 26,256 throughout a fight, a shop and a spell's picture ([log](../playtest/logs/2026-11-19-final-audit-memory.md)) |
+| CA00h-EFFFh | 152 KB | upper memory, with `UMBPLUS.COM` (else D000h-EFFFh, 128 KB): DSCLOG 77.6 KB (79,472 bytes with its PSP and its tail, (10h + `KEPT_PARAS` 1357h) paragraphs, the committed build's), the game's overlay buffer 32.2 KB, the game's music buffer 11.7 KB, the see-through figures' tables 13.8 KB, and the rest free. Measured with `playtest/memaudit.py` in the slave pens with the map open (`pens-after-arena`, the build of that day, its DSCLOG 70,528 bytes): 25,712 bytes free in one piece, between the overlay buffer and the see-through tables, 144 bytes below DSCLOG (above DOSBox's tables) and nothing between DSCLOG and the overlay buffer ([log](../playtest/logs/2026-11-19-merge-2.19-update.md)); `UMB_KEPT`'s spare, below, is today's figure |
 | F000h-FFFFh | 64 KB | the BIOS (ROM) |
 | 1 MB-1 MB+64 KB | 64 KB | the HMA (A20 on): DSCLOG's [far block](#the-far-block), 65,484 bytes, 36 free |
 | above | 31 MB (`memsize=32`) | XMS: the game's memory layer (VMEM) |
@@ -274,41 +266,33 @@ So DSCLOG's needs (`UMB_NEED`, sized for D00Ah-F000h) fit with about 10 KB less 
 ### The limits
 
 Each fails the build when passed (a negative `times`). The figures are the committed `dos/DSCLOG.EXE`'s,
-79,216 bytes: the 32-byte header, the segment's image of 63,840 and the tail's 15,344 (`TAIL_BYTES`).
+79,248 bytes: the 32-byte header, the segment's image of 63,872 and the tail's 15,344 (`TAIL_BYTES`).
 `test_dsclog_room` fails when this page gives another build's (`test_the_page_gives_this_builds_room`,
 which names each figure to write), so a change to the helper brings them level in the same commit.
 What each change took or gave back is in the [CHANGELOG](../CHANGELOG.md) and the memory passes' logs
-(below).
+(`playtest/logs/*memory-pass*.md`).
 
 | Limit | Used | Room | Spare |
 |---|---|---|---|
-| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 62,848 + `AFTER_INSTALL` 992) | 63,840 bytes | 65,536 | 1,696 bytes: 1,440 past `test_dsclog_room`'s margin of 256 |
+| [DSCLOG's segment](#dsclogs-segment): `kept_end` (`resident_end` 62,880 + `AFTER_INSTALL` 992) | 63,872 bytes | 65,536 | 1,664 bytes: 1,408 past `test_dsclog_room`'s margin of 256 |
 | [the far block](#the-far-block): `FAR_END` (its buffers from `FAR_RING`, 10h: 65,484 bytes) | 65,500 | 65,536 | 36 bytes |
-| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,045 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,137 |
-| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,667 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 1,051 (about 17 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so since 2026-11-29 (Daaki's choice; until then against `UMB_PLAIN`, with 34 left). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
+| upper memory as DSCLOG loads, its tail and stack too, with the overlay buffer: `UMB_NEED` (the header's +372; `test_fits_upper_memory` checks it too) | 7,047 paragraphs | 8,182 (`UMB_PLAIN`: D00Ah to F000h, upper memory without `UMBPLUS.COM`, so the helper loads high on any DOSBox) | 1,135 |
+| upper memory once installed: `UMB_KEPT` (DSCLOG, the overlay buffer, the music buffer and the see-through figures' tables, with their MCBs) | 8,669 paragraphs | 9,718 (`UMB_ROOM`: CA0Ah to F000h, the room the Loader really gives it, DOSBox 0.74 with `UMBPLUS.COM`, measured; DOSBox-X's block, to FBFFh, is bigger) | 1,049 (about 17 KB; `test_dsclog_room` keeps 32): the limit for new code and data, the segment's and the tail's alike. Counted so by Daaki's choice (2026-11-29). On a DOSBox whose upper memory `UMBPLUS.COM` can't move, the music buffer or the see-through tables may find no room: the dice log says so (`heapcheck.GHOST_LOW_LINE`) |
 | DSCLOG's PSP from 5Ch (the FCBs and the command line, of no use once it stays resident): `SQ_MAP` | 130 bytes | 164 (5Ch to FFh) | 34 bytes |
 | the Loader's item names and types: `NAMES_EXTRA` and `TYPES_EXTRA` (`names.EXTRA` and `len(npcitems.TYPES)`, the chunks of the Loader's copy of GPLDATA, `itemtables.py`; `test_names` and `test_header_offsets` check they agree) | 56 names, 44 types | the same | 0: a new one raises both sides' count; it costs no resident memory (the game's tables are as long as the chunks) |
 
-On the original #570 build, Recompiled Shattered Lands had **4,432 bytes of conventional memory free**
-at Ester’s Curse cast in the fountain ambush, with the guest ceiling reduced
-by 57,392 bytes to 567,920 bytes. The overhead map and the fight both worked
-at that ceiling. The Recompiled replay measures the cast at the normal
-ceiling and deducts the same 57,392 bytes. It fails below **2,048 bytes**
-after that deduction. See the
-[playtest log](../playtest/logs/2026-12-03-helper-memory.md#recompiled-conventional-memory-cutoff).
+**Dark Sun Recompiled's conventional memory**: the Recompiled replay measures Shattered Lands'
+free memory at Ester's Curse cast in the fountain ambush at the normal ceiling, less 57,392 bytes
+(the ceiling at which the overhead map and that fight were seen working, with 4,432 bytes free), and
+fails below **2,048 bytes** after that deduction
+([playtest log](../playtest/logs/2026-12-03-helper-memory.md#recompiled-conventional-memory-cutoff)).
 
 To check them after a change, build a scratch copy with `[map all FILE]` as its
 first line (`nasm -f bin -I dos/ -o /tmp/x.exe COPY`, from `obsidian-edition/`)
 and read the symbols in the map. What each change took is in the
 [CHANGELOG](../CHANGELOG.md) (2.17.1 and older, its
-[archive](../CHANGELOG-archive.md)); the memory
-passes' steps, each verified in the game, are in the logs of [2026-11-08](../playtest/logs/2026-11-08-memory-pass.md),
-[2026-11-09](../playtest/logs/2026-11-09-memory-pass-2.md),
-[2026-11-10](../playtest/logs/2026-11-10-memory-pass-3-and-new-cahulaks.md),
-[2026-11-16](../playtest/logs/2026-11-16-memory-pass-4.md)
-[the fifth, also 2026-11-16](../playtest/logs/2026-11-16-memory-pass-5.md)
-[the sixth, 2026-11-23](../playtest/logs/2026-11-23-memory-pass-6.md)
-and [the seventh, 2026-11-25](../playtest/logs/2026-11-25-memory-pass-7.md).
+[archive](../CHANGELOG-archive.md)); the memory passes' steps, each verified in the game, in their
+[playtest logs](../playtest/logs/README.md).
 
 The inventory allocates 60 square entries of two bytes each on the game heap. Compared with the stock 48 entries, this uses 24 additional heap bytes while the inventory is open. The allocation calls are at file offsets 6C30Dh in Shattered Lands and 7BB68h in Wake of the Ravager. The helper routines are included in the figures above for SL and below for Ravager.
 
@@ -325,8 +309,7 @@ and `slots_text`, `box_text`, `ns_scratch`, `shadow_tab`, `ef_text`; 992 bytes):
 (`KeepTests`). The segment holds whichever is longer, the install code or
 `AFTER_INSTALL`; the install code is the shorter (949 bytes: the vectors set
 from a table, `ALL_VECTORS`, each vector's byte and its handler's offset), so
-the image is made up to `AFTER_INSTALL`'s size with zeros (43 bytes on
-2026-11-29). SEG_MOVE's two tables of the game's (`seg_space`, `area_space`) and
+the image is made up to `AFTER_INSTALL`'s size with zeros. SEG_MOVE's two tables of the game's (`seg_space`, `area_space`) and
 the tables only one routine reads (the AD&D XP, slot, thief and DEX tables,
 the kits' names, the files with copies: `COPIES`) are in the tail, read through `tail_seg`.
 Moving a zeroed buffer into `AFTER_INSTALL` frees nothing: it lengthens what it
@@ -348,7 +331,7 @@ leaves. The ways to free the segment:
   pointer into it (the HMA is less safe for that);
 - **code in the header's room**: the header keeps its own buffers from +374 to +1813 (the swap,
   pick and Look texts, STATS), each found by the Loader through a header field, so the fields after
-  keep their offsets. Since `LOOK_FULL` went to the tail (the memory pass of 2026-11-29), the room
+  keep their offsets. With `LOOK_FULL` in the tail, the room
   it left, +1054 to +1813, holds code: `SHADOW_OF` and `WAR_HIT`, 3 bytes to spare. The Loader writes
   nothing there but through a header field; a buffer or field wanted there again moves one of them
   back out first;
@@ -363,26 +346,18 @@ leaves. The ways to free the segment:
   the tail's tables do. `SAVE_FAR` (quick save's `SAVE_TICK`) and `TINT_FAR` (the squares in
   reach's `TINT_PASS`) are there, after the tables; the tail is padded to a whole paragraph
   (`KEPT_PARAS` counts whole ones);
-- **a whole routine in the tail** (`TAIL_GO`, the second memory pass of 2026-11-28): a routine that calls
+- **a whole routine in the tail** (`TAIL_GO`): a routine that calls
   nothing in the segment and nothing of the game's moves as it is, its `cs:` reads made `gs:` and its `RET`s
   `RETF`s (or a `call .run / retf` in front, if it calls its own parts), as `X_FAR` in the tail. Its callers
   reach it by "call tail_go / dw X_FAR" (a stub `X: call tail_go / dw X_FAR / ret` where there are several, or
-  a test runs it by name), with every register and flag coming back as the routine leaves them. Not for a
-  routine that reads the stack by depth (`PSP_SCORES`) or is run per pixel (`RING_PX`). Ten moved
-  (`BUILD_DARK`, `SPANS_FLUSH`, `DUST_UNION`, `MISSILE_RATE`, `PAGE_SETUP`, `KIT_PSP_OF`, `LOOT_KEY`,
-  `GR_SHADOWED`, `ADND_NEEDED`, `TH_CAHULAKS`): 1,200 bytes of the segment, 6 paragraphs more upper memory
-  (the stubs and `TAIL_GO`). The memory pass of 2026-12-01 moved 33 more, each `X_FAR: call X_T / retf`
-  with the routine unchanged but its `cs:` made `gs:` as `X_T` (`REACH_CALLER`, `NOTE_SHOT`, `DROP_EFFECT`,
-  `CHA_PRICE`, `GEAR_HOLD`, `GAME_DIE`, `RS_SAME`, `NS_CHARGES`, `ED_ROLLED`, `NS_EFFECT_SPELL`,
-  `SL_CHANGE`, `REAR_FRESH`, `EF_NAMED`, `CAH_ADJUST`, `ITEM_IS_CAHULAKS`, `STATS_FOR`, `NS_FIND`,
-  `PF_SLOT_END`, `NS_NEW`, `INT_ROW`, `KIT_LINE_ASLEEP`, `OWN_RACE_B`, `MISSILE_REAR`, `SF_BACK`,
-  `RL_TOTAL`, `AV_HEAL`, `AOO_SQUARE`, `CLASS_SHARE`, `BRACERS_AX`, `SPELL_LEVEL_OF`, `CR_TEXT_ROUTINE`,
-  `SP_NOW`, `IS_PRESERVER`): 1,264 bytes of the segment, 20 paragraphs more upper memory. They were
-  chosen from the source: no call, `INT`, far jump or jump out of the routine, no stack read by depth, no
-  data of its own and no other use of CS or GS, not reached by falling into it, not reading the flags it is
-  handed, and not run per pixel or per figure drawn (`SC_FIND`, `CP_ADDR` and `POINTER_OVER` stay).
-  Four have since been folded, the routine itself `X_FAR` with `RETF`s and no `X_T` stub (`NOTE_SHOT`,
-  `DROP_EFFECT`, `CHA_PRICE`, `GAME_DIE`: room for the fire priests' new spells, 2026-12-06);
+  a test runs it by name), with every register and flag coming back as the routine leaves them. A
+  routine moved unchanged keeps it as `X_T`, with `X_FAR: call X_T / retf` before it, and its `cs:` made
+  `gs:`; one folded is itself `X_FAR`, with `RETF`s and no `X_T` (`NOTE_SHOT`, `DROP_EFFECT`, `CHA_PRICE`, `GAME_DIE`). A routine fits
+  if it has no call, `INT`, far jump or jump out of it, no stack read by depth (`PSP_SCORES`), no data
+  of its own and no other use of CS or GS, is not reached by falling into it, doesn't read the flags it
+  is handed, and is not run per pixel or per figure drawn (`RING_PX`, `SC_FIND`, `CP_ADDR` and
+  `POINTER_OVER` stay). Each moved frees its length less the stub's few bytes (`grep "through TAIL_GO"
+  dos/dsclog.asm` lists them);
 - **DSCLOG's PSP** (the 100h bytes before the header, kept with it): from 5Ch to FFh it holds
   what DOS gave the program as it started (two FCBs and the command line), which nothing reads
   after DSCLOG stays resident, and `KEEP`'s stack while it installs. A buffer of the Loader's
@@ -421,7 +396,10 @@ asks DOS for both, `LOAD_EXTRA`.
 `FAR_SEG` (the header's +142) holds, at fixed offsets from `FAR_RING` (10h) to
 `FAR_END` (its size in [the limits](#the-limits)): the dice log's ring (`NENT`
 63 entries of `ESIZE` 192 bytes; an entry's +184 is its kind, +186 the spell table's segment for
-a save, +188 the attack's target's state, and `dsclog.asm`'s comment on the entry has the rest), the panel's picture, the shadows' cache
+a save, +188 the attack's target's state, and `dsclog.asm`'s comment on the entry has the rest; the
+entry of initiative's 0-199 tie-break roll, at 57520h, holds the combatant at +186, the fight at +188
+and the round at +190, which DSCLOG counts at each round's start: an older helper leaves +190 zero and
+the Loader works the tie-break out as before), the panel's picture, the shadows' cache
 (`FAR_SC`), the text buffer, the shadows' spans and each thing's place as last
 seen (for the dust), the frames steady pace holds back, the last text written
 to the screen (`DOS_WRITE`, for `DOS_QUIT`'s crash report), the dust's table,
@@ -465,8 +443,7 @@ A routine DSCLOG and DSCLOG2 have the same, line for line, is written once, in
 helper expands where the routine belongs (its section and place unchanged), with the routine's
 heading kept there. Change it there and both helpers get it; a routine that must differ comes out of
 the file into each helper. `tests/test_shared_routines.py` fails on a routine written the same in
-both sources but not shared, and on a shared one a helper no longer expands. (65 routines, 1,238
-lines, 2026-11-27: the code audit's S5; both programs built to the same bytes.)
+both sources but not shared, and on a shared one a helper no longer expands.
 
 ### DSCLOG2's segment, tail and install
 
@@ -486,7 +463,7 @@ install label named after `cs:` in the segment's code (or a segment label in the
 written before a table moved fails there, not in the game. The tail and the install each have 64 KB
 of their own.
 
-**Upper memory** (the audit's R3, measured 2026-11-27): with UMBPLUS.COM, as the Loader starts the sequel,
+**Upper memory** (measured): with UMBPLUS.COM, as the Loader starts the sequel,
 upper memory is one block, CA00h-EFFFh (9,728 paragraphs), and the game puts nothing there; the helper's
 block sits at CA0Ah, the see-through figures' at the top (352 paragraphs), and the rest between them is
 free (9,728 less `UMB_KEPT`, which **Now**, below, gives: about 56 KB). The
@@ -494,48 +471,38 @@ build fails (`UMB_NEED`, `UMB_KEPT` at the file's end) if the helper as loaded, 
 see-through block, outgrows the block without UMBPLUS.COM (D00Ah on, 8,182 paragraphs: its `UMB_ROOM`, which is
 DSCLOG's `UMB_PLAIN`).
 
-The tail holds (2026-11-27, claude/dsclog2-segment-room) the item names past 256 (`ITEM_NAMES`,
-+196), the USE screen's lines (`SLOTS_TEXT`, +148, and `U_LINE`), the Look box's whole description
-(`LOOK_FULL`, +158; `SHOW_TAIL` tells `SHOW_WINDOW` its segment), the labels' slots (`LBL_SLOTS`,
-+1838), `LARGE_BITS` and `LARGE_DICE`, `SAVE_TEXT` (+1914), the sites' table (`SITE_TABLE`), the new
-spells' compares (`NS_CMP_TABLE`; the entry found is copied to `NS_ENTRY`), the AD&D slots and XP
-(`RAV_SLOTS`, `RAV_XP`) and the creation screen's spell list (`CR_DEFS`). The Loader finds each by
-its header word as an offset at `tail_seg` x 16 (`RavDiceLog._tail_at`; the quick save's and the
-labels' already did). A buffer handed to the game as a far pointer takes the tail's segment with it
-(`NAME_PUSH`, `SAVE_TICK`, `USE_DRAW`). Moving them frees the segment and takes no more upper memory (the
-parts are one block: the tail's tables first, `section tail`, then its buffers, `section tailz`), and the
-install is never kept. The kits' names are there too (`KIT_NAMES`, `KIT_SHORT`: `kit_names_table.inc`,
-DSCLOG's tail's table as well), read by one `KIT_NAME_PTR` as in DSCLOG, and `LBL_SLOTS` sits at the
-tail's start after `ITEM_NAMES`, so the emulator tests' return spot at CS:FFF0 still lands in a buffer
-(`test_dsclog2_room`). The thief gear's port (2026-11-29) moved four more there to make its room: the
-files with copies (`COPIES`), the Seeker's and the Justifier's slots (`SEEKER_SLOTS`, `JUSTIFIER_SLOTS`)
-and the kits' thief skills (`KIT_SKILLS`), with the item box's thief-skill lines (`IB_SKILLS` hands the
-box the tail's segment in `IB_SEG`). What each move freed is in the [CHANGELOG](../CHANGELOG.md).
+The tail holds the item names past 256 (`ITEM_NAMES`, +196), the USE screen's lines (`SLOTS_TEXT`,
++148, and `U_LINE`), the Look box's whole description (`LOOK_FULL`, +158; `SHOW_TAIL` tells
+`SHOW_WINDOW` its segment), the labels' slots (`LBL_SLOTS`, +1838), `LARGE_BITS` and `LARGE_DICE`,
+`SAVE_TEXT` (+1914), the sites' table (`SITE_TABLE`), the new spells' compares (`NS_CMP_TABLE`; the
+entry found is copied to `NS_ENTRY`), the AD&D slots and XP (`RAV_SLOTS`, `RAV_XP`), the creation
+screen's spell list (`CR_DEFS`), the kits' names (`KIT_NAMES`, `KIT_SHORT`: `kit_names_table.inc`, as
+in DSCLOG's tail, read by one `KIT_NAME_PTR`), the files with copies (`COPIES`), the Seeker's and the
+Justifier's slots (`SEEKER_SLOTS`, `JUSTIFIER_SLOTS`) and the kits' thief skills (`KIT_SKILLS`, with
+the item box's thief-skill lines: `IB_SKILLS` hands the box the tail's segment in `IB_SEG`). The
+Loader finds each by its header word as an offset at `tail_seg` x 16 (`RavDiceLog._tail_at`). A
+buffer handed to the game as a far pointer takes the tail's segment with it (`NAME_PUSH`,
+`SAVE_TICK`, `USE_DRAW`). The parts are one block (the tail's tables first, `section tail`, then its
+buffers, `section tailz`), so a move frees the segment and takes no more upper memory; the install
+is never kept. The tail starts with buffers after its signature (`ITEM_NAMES`, `LBL_SLOTS`, `LOOK_FULL`,
+`U_LINE`, `SLOTS_TEXT`, then `TAIL_TABLES`) so that the emulator tests' HLT at CS:FFF0 lands in a buffer, not a table
+(`test_dsclog2_room`). What each move freed is in the [CHANGELOG](../CHANGELOG.md).
 Code runs from the tail as well (the file's `TAIL CODE`): a site's routine there has a stub in the segment that
 pushes its offset and jumps to `TAIL_SITE`, a routine of the segment calls one of the tail's through
 `TAIL_CALL` and one of the tail's calls back through `SEG_CALL`, and the tail's code reads the segment's
 data through GS (`SEG_GS`). Whirlwind's routines, the creation screen's figure (`CR_DRAW`), the labels'
-`LABEL_PUT` and, since the item box's fit (2026-11-29), `BOX_FIT` and `BOX_PICS` with its list of pictures
-are there. The memory pass of 2026-12-01 moved 31 short routines there by the rules of DSCLOG's `TAIL_GO`
-ones (above): each keeps its name in the segment as a stub, "push word X_T / call tail_call / ret", and `X_T`
-sets GS (`SEG_GS`) and runs the routine unchanged but its `cs:` made `gs:` (`IB_CHARGES`, `PSI_SNAP`,
-`KIT_PSP_OF`, `PSI_START`, `REACH_CALLER`, `CHA_PRICE`, `NS_IMAGE_CHANCE`, `SH_NOT_ITS`, `ARMOUR_TYPE`,
-`RS_SAME`, `EFFECT_AMOUNT`, `SPEC_KIND`, `GAME_DIE`, `HAS_EFFECT`, `PF_SLOT_END`, `CAH_ADJUST`, `TH_MORE`,
-`RP_KNOWS`, `ITEM_IS_CAHULAKS`, `FIGHTER_CREATURE`, `RANGER_MOST`, `SF_BACK`, `KG_LIGHT`, `WILD_PASSED`,
-`SPEC_GET_MORE`, `TU_BIT`, `LOADER_FRESH`, `RL_TOTAL`, `NS_NEW`, `SPEC_SHEET`, `KIT_OPEN_AT`): 1,488 bytes
-of the segment, 35 paragraphs more upper memory. With the segment that much shorter, the USE screen's
-buffers (`U_LINE`, `SLOTS_TEXT`) moved to the tail's start as well, before its tables, so the emulator
-tests' HLT at CS:FFF0 still lands in a buffer. The combined build uses one item-charge formatter in the tail, `IB_CHARGES_FAR`, for the native and day/night paths.
-**The header's room** (the memory pass of 2026-11-29): the header keeps DSCLOG's offsets, so DSCLOG's fields
+`LABEL_PUT`, `BOX_FIT` and `BOX_PICS` with its list of pictures, and the item charges' `IB_CHARGES_FAR`
+are there. Short routines moved by the rules of DSCLOG's `TAIL_GO` (above) keep their name in the
+segment as a stub, "push word X_T / call tail_call / ret", and `X_T` sets GS (`SEG_GS`) and runs the
+routine unchanged but its `cs:` made `gs:` (`grep "push word .*_t$" dos/dsclog2.asm` lists them).
+**The header's room**: the header keeps DSCLOG's offsets, so DSCLOG's fields
 the sequel doesn't have are room, +360 to +1813 the most of it (1,454 bytes). The Loader can't write
 there (every write to DSCLOG2 goes through `ravlog.ReadOnlyGuest`, which drops all but the ranges a
 ported feature names), so it holds code: `SPEC_OF_SHEET`, `FIG_OF` and `GHOST_DRAW` (1,424 bytes; 30
 left as zeros). A field the sequel gains there takes their place: move one of them back out first.
-`LOOK_FULL` went to the tail's start with them (after `LBL_SLOTS`), so that the emulator tests' HLT at
-CS:FFF0 still lands in a buffer with the segment shorter.
 **Now** (the committed build's figures: `test_dsclog2_room` fails when this page gives another's):
-`IMAGE_END` 62,208, so 3,328 bytes of the segment free, 1,280 past `MARGIN`; `UMB_NEED` 6,095 and
-`UMB_KEPT` 6,379 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
+`IMAGE_END` 62,240, so 3,296 bytes of the segment free, 1,248 past `MARGIN`; `UMB_NEED` 6,135 and
+`UMB_KEPT` 6,419 paragraphs of the 8,182. A port that needs more of the segment moves a table or a
 routine to the tail first.
 
 **To make room for a port**: put a table or buffer that only a few routines read in the tail (a
@@ -559,10 +526,9 @@ D000h, D000h 'Z' free to F000h) and CA00h-CFFFh is all zero and keeps what is
 written to it; otherwise it changes nothing and DSCLOG loads at D00Ah. 320
 paragraphs stay between DOSBox's tables and the block (the tables measured at
 C8C0h throughout a save in the arena, walking and fighting). DOSBox hands its
-tables out up to D000h without knowing of the block, so the room is wide: up
-to 2.18.0 the block started at C900h, 64 paragraphs from them, which a CD
+tables out up to D000h without knowing of the block, so the room is wide: a CD
 mount, a program asking for many file handles or the game run twice in one
-DOSBox might have crossed. DSCLOG as it loads (`UMB_NEED`) still has to fit
+DOSBox could cross a narrower one. DSCLOG as it loads (`UMB_NEED`) still has to fit
 D000h-EFFFh (`UMB_PLAIN`), so it loads high where the block can't be moved;
 what it keeps (`UMB_KEPT`) has to fit the moved block, CA0Ah-EFFFh
 (`UMB_ROOM`, 1,536 paragraphs more).
@@ -687,7 +653,7 @@ second). The report knows DSCLOG2 by its header's signature (`DSCLOGR1`) and rea
 (`ravager.DGROUP`), its program's header (5200h) and its memory block (`DSUNLOG2`).
 
 On Dark Sun Recompiled those notes are no use: the lifted code keeps CS:IP only as each call's return
-address, so a note holds the place of the game's last call (a freeze report of 2026-12-06 had every note
+address, so a note holds the place of the game's last call (a freeze report had every note
 at IP 1E5Eh). There the report reads the program's own status record instead (`freeze.recompiled_status`;
 the recompiled repository's `runtime/bios.c`, `bios_status`): 128 bytes at F000:FF40h, below its name,
 signed `DSRSTAT1`, written by its window's thread after every frame. It holds the window's clock (ms), the
@@ -700,8 +666,7 @@ a second from the Loader's window and from `dsloader play`, and writes a report 
 window's clock stands still for 8 s or the functions entered for 15 s, once for each stop: Windows
 closes a window that doesn't answer (exit code CFFFFFFFh), and the report must be taken before.
 
-The zip also carries what it takes to play the freeze again (`freeze.bundle_files`, `loader_bundle`;
-Daaki's ask, 2026-12-07), as a tester would otherwise have to find and send it by hand: the game can't be
+The zip also carries what it takes to play the freeze again (`freeze.bundle_files`, `loader_bundle`), as a tester would otherwise have to find and send it by hand: the game can't be
 made to save while it is stopped, so the newest files there are. From the folder `launch()` started
 (`launch.STARTED_DIR`; else the Options tab's, the sequel's found from it when the helper's signature
 says the game is Wake of the Ravager), where the game sees them (`namedsaves.visible_save`: GOG's
@@ -861,21 +826,10 @@ folder, and `dosbox-x-source-VERSION` is the run's other artifact.
 
 *Game speed* (`dosboxx.SPEEDS`; the `cycles` setting's three values name the choice, not
 DOSBox-X's cycles). DOSBox-X does less with the same cycles than 0.74, and each core needs its
-own number. Measured with `playtest/framerate.py 20` in the slave pens (`pens-after-arena`), the
-whole party walking, everything on, a fresh start for each run, both engines in one session
-(2026-11-19; 0.74 is Ubuntu's 0.74-3 with the Loader's configuration):
-
-| Engine, core, cycles | Pictures a second | Steps run / lost a second | Walking, map units a second | Host CPU |
-|---|---|---|---|---|
-| 0.74, GOG's own (normal core, 7,000; two runs) | 6.4, 6.0 | 44 / 35, 46 / 33 | 97, 102 | 14%, 13% |
-| **DOSBox-X normal 8,000** (through the Loader's start; two runs) | 6.5, 6.8 | 50 / 33, 49 / 34 | 99, 97 | 14% |
-| DOSBox-X normal 7,000; 8,500; 10,000 | 6.1; 7.1; 7.7 | 42 / 38; 49 / 33; 58 / 31 | 91; 99; 106 | 15%; 15%; 16% |
-| 0.74 dynamic 20,000 | 15.4 | 68 / 26 | 113 | 20% |
-| **DOSBox-X dynamic 22,000** | 15.2 | 67 / 26 | 114 | 16% |
-| DOSBox-X dynamic 20,000; 24,000 | 14.2; 15.9 | 67 / 26; 68 / 26 | 114; 113 | 15%; 17% |
-| 0.74 dynamic 35,000 (two runs) | 18.8, 18.9 | 81 / 13, 81 / 14 | 139, 142 | 28%, 26% |
-| **DOSBox-X dynamic 42,000** | 18.8 | 81 / 14 | 141 | 23% |
-| DOSBox-X dynamic 40,000; 44,000 | 18.4; 18.9 | 78 / 17; 83 / 12 | 133; 141 | 22%; 22% |
+own number: each was chosen to match 0.74's pictures a second, steps run and lost, and walking speed,
+measured with `playtest/framerate.py 20` in the slave pens (`pens-after-arena`), the whole party
+walking, everything on, both engines in one session ([the engine's
+log](../playtest/logs/2026-11-19-dosbox-x-engine.md) has the table, 7,000 to 44,000 cycles on each core).
 
 So: **GOG's own** is `core=normal`, `cycles=fixed 8000` (0.74's `core=auto` runs this game on its
 normal core at GOG's 7,000); **Faster** `core=dynamic`, 22,000; **Fastest** `core=dynamic`,
@@ -930,33 +884,9 @@ instead, which found no PulseAudio here and left the game silent (the experiment
 playtest/logs/2026-11-21-dosbox-x-unchecked.md). The Loader writes `synth`. MT-32 (`mididevice=mt32`, which needs the Roland ROMs) is not
 written for any setting.
 
-*The GUS patches* (`gus_patches`, `launch.GUS_SETTING`): a folder or a TiMidity `.cfg` file, for
-Dark Sun Recompiled only. When it is there, `launch.recompiled_env` starts the program with it as
-`DS_GUS_PATCHES` (darksun-recompiled's `runtime/gus.c`: a stand-in for Gravis's UltraMID behind
-the game's own GUS music driver, playing from those patches); with none the program's own
-`dsun.ini` (`guspatches=`) decides. DOSBox and DOSBox-X are not given it.
-
-*The Dark Sun Recompiled section* (the Options tab, both games; `launch.recompiled_switches_env`, its settings
-`launch.WIDE_VIEW_SETTING` and the rest): the switches only the recompiled program reads, passed as its
-environment: Wide view off `DS_WIDE=0`, Smooth scrolling off `DS_WIDE_GLIDE=0`, Map zoom at the start
-`DS_WIDE_ZOOM` (2-5), Wake of the Ravager's map edge `DS_RAV_RIM_HZ` (20 or 15), MT-32 ROMs `DS_MT32_ROMS` (a
-folder that is there), Full log `DS_LOG=full`, and the GUS patches above. A switch left at its default passes
-nothing, so the program's `dsun.ini` (or a variable set by hand) decides. `recompiled_window_env` then sizes the
-window from the wide view's choice (off: the Game window's 4:3 sizes). Tests: `tests/test_launch.py`,
-`tests/test_viewer_options.py`.
-
-*Build both* (`launch.build_both_env`, `BUILD_OTHER_EXIT`): when the Loader finds the other game (and, for Wake of
-the Ravager as the other, the program has its mod built in), it starts the program with `DS_LOADER_BUILD_BOTH=1`,
-and the program's build question offers **Build both** (darksun-recompiled's build question). The program then
-builds the game it was started with and ends with code 75; only the Loader makes a game's files for the mod, so it
-makes the other game's and starts the program on it with `--build-only --build-yes`, then shows its window with
-neither game started. Tests: `tests/test_launch.py`.
-
-**Windows and macOS.** On Windows the game started under DOSBox-X with its music (2026-11-27), and the
-owner has since played both games there: Shattered Lands under the one that comes with the mod
-(2026-11-29: "Dosbox-x works fine with Shattered Lands"), and Wake of the Ravager, where the wheel that
-walked the party (#366) and the combat log left on screen after L (#373) were found, and the L key's fix
-confirmed (2026-11-29). On macOS the code is written and unit-tested, not run. What the code does there, from DOSBox-X's source
+**Windows and macOS.** On Windows both games have been played under DOSBox-X, Shattered Lands
+under the one that comes with the mod (the wheel and combat log fixes, #366 and #373, came from
+those plays). On macOS the code is written and unit-tested, not run. What the code does there, from DOSBox-X's source
 (`src/hardware/memory.cpp`, 2026.10.01):
 
 - *Windows.* DOSBox-X opens the memory file with `CreateFile` (read and write, sharing
@@ -986,6 +916,32 @@ file as guest memory both ways, `pread` and mapped; a cut file and a closed DOSB
 `ProcessError`; holding the process still by pid; `connect`'s choice among a DOSBox, a DOSBox-X
 and the Loader's own game), `tests/test_viewer_options.py` (the Engine section: chosen, saved,
 an old program refused, the soundfont, Restore defaults).
+
+### Dark Sun Recompiled's settings
+
+What the Loader hands [Dark Sun Recompiled](README.md#dark-sun-recompiled) when it is the engine.
+
+*The GUS patches* (`gus_patches`, `launch.GUS_SETTING`): a folder or a TiMidity `.cfg` file, for
+Dark Sun Recompiled only. When it is there, `launch.recompiled_env` starts the program with it as
+`DS_GUS_PATCHES` (darksun-recompiled's `runtime/gus.c`: a stand-in for Gravis's UltraMID behind
+the game's own GUS music driver, playing from those patches); with none the program's own
+`dsun.ini` (`guspatches=`) decides. DOSBox and DOSBox-X are not given it.
+
+*The Dark Sun Recompiled section* (the Options tab, both games; `launch.recompiled_switches_env`, its settings
+`launch.WIDE_VIEW_SETTING` and the rest): the switches only the recompiled program reads, passed as its
+environment: Wide view off `DS_WIDE=0`, Smooth scrolling off `DS_WIDE_GLIDE=0`, Map zoom at the start
+`DS_WIDE_ZOOM` (2-5), Wake of the Ravager's map edge `DS_RAV_RIM_HZ` (20 or 15), MT-32 ROMs `DS_MT32_ROMS` (a
+folder that is there), Full log `DS_LOG=full`, and the GUS patches above. A switch left at its default passes
+nothing, so the program's `dsun.ini` (or a variable set by hand) decides. `recompiled_window_env` then sizes the
+window from the wide view's choice (off: the Game window's 4:3 sizes). Tests: `tests/test_launch.py`,
+`tests/test_viewer_options.py`.
+
+*Build both* (`launch.build_both_env`, `BUILD_OTHER_EXIT`): when the Loader finds the other game (and, for Wake of
+the Ravager as the other, the program has its mod built in), it starts the program with `DS_LOADER_BUILD_BOTH=1`,
+and the program's build question offers **Build both** (darksun-recompiled's build question). The program then
+builds the game it was started with and ends with code 75; only the Loader makes a game's files for the mod, so it
+makes the other game's and starts the program on it with `--build-only --build-yes`, then shows its window with
+neither game started. Tests: `tests/test_launch.py`.
 
 ## Reading and writing memory
 
@@ -1093,8 +1049,8 @@ it exits mid-pass (`atexit`).
 
 **Short holds.** The game stands still for as long as the Loader works with it held, so the work done then is kept to
 few calls into the game's memory, each a system call (and on Windows slower still with another thread reading beside
-it): a sale of nine things once made 2,554 reads held, a list walk a record at a time (`ring.unlink` for each thing
-sold), and Recompiled on Windows stood still most of a second, its sound cut out (2026-12-07). While the gate holds the
+it: a list walk a record at a time, `ring.unlink` for each thing sold, held Recompiled on Windows most of a second,
+its sound cut out). While the gate holds the
 game still (`ItemGate.still`: held and paused), `ring.Items.item` serves records from the whole item table read in one
 go, read again after any write of the Loader's (`GuestMemory.writes` counts them; the sequel's `ReadOnlyGuest` passes
 its writes through to it) or a new hold (`ItemGate.holds`); `covers` takes the tables' places from the gate's own look
@@ -1103,8 +1059,7 @@ millisecond) waits until the game is let go. Not held, every record is read as a
 
 The gate's look sees the free lists' heads, the area and the tables' places, not an item the game
 moves between two lists in its wait (an inventory drag, a GIVE): a link read before the wait would
-then be written over the move, one list run into another (the code audit of 2026-11-18 found it
-in a simulation). So every change to the lists is worked out from what is read with the gate held:
+then be written over the move, one list run into another. So every change to the lists is worked out from what is read with the gate held:
 `ring.held` holds it, then reads the lists, and the helpers that write them (`ring.unlink`,
 `pickpocket.party_list`, `_take`, `_link`, `npcitems.add_to`, `buyback.to_pack`) read again that
 way whatever the caller passes in (`_take` checks that the item ahead of the one it takes out is
@@ -1376,7 +1331,7 @@ begins or ends something the player would call a quest belongs in its table too.
 ## The game's bugs left alone
 
 Bugs of DSUN.EXE that are known but not fixed, because nothing in play reaches them or they don't show
-(Shattered Lands Enhanced's list, checked 2026-11-29:
+(Shattered Lands Enhanced's list, checked 2026-11-29, and its two later entries on 2026-12-08:
 [the report](../reports/enhanced-kept-bugs-2026-11-29.md)).
 The user's ask (2026-11-29): keep them in mind, so that **a change that could reach one fixes it first**.
 The addresses are Shattered Lands'. The sequel is likely alike where nothing says otherwise.
@@ -1397,6 +1352,8 @@ The addresses are Shattered Lands'. The sequel is likely alike where nothing say
 | printf: "%n" printed as "n", a left-justified field padded with the letter, a string's precision ignored (3 entries) | the formatter | used those in a format the game prints (the game uses only numbers and `%.2d`) |
 | A picture's frame removal losing 1 from a size's low word | 5379Dh (the `sbb word [si],0` at 539ABh, which should take the high word) | added a picture of 64 KiB plus 0 to 3 bytes |
 | Wrapped text whose last word is wider than a line runs past its end | 14F9Bh | added a word wider than a text line |
+| The huge memory move does nothing for a move of 1 byte (its length less 2 tested for a borrow: 1 is taken for 0), so a picture's frame removal of 1 byte to move leaves it in place (2026-12-08) | the move 15F8Fh (the sequel 184BFh); the frame removal 5379Dh (the sequel 57E0Dh) | added a picture with a frame of 1 byte, or moved 1 byte with it (the smallest move now is 5 bytes: every picture's frames, the game's and the mod's, both games) |
+| A shop opened with a thing that is not a creature leaves the six trade cells' numbers from the last shop (DS:9408h, the sequel's 9B7Ah): the screen can offer their items, or item 0, for sale (2026-12-08) | the inventory's opening 6C1ABh (the creature test at 6C435h; the sequel 7BC90h); the numbering 8347Ah (the sequel's clear at 906E7h) | made a script's SHOP (command 24h) name a thing that is not a creature: every SHOP of both games' and the mod's scripts names a creature |
 | A use-with object's second key compared on the list's first node only | 9720h | relied on USE WITH being offered for the second item of a later use-with script |
 | The active window after a redraw is the bottom one | 2C313h | relied on the active window after a redraw |
 | An action menu already open is not moved to the place asked | DS:9CDCh | opened a menu that is already open somewhere else |

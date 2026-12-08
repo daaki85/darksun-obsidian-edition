@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -590,6 +590,10 @@ class DiceLog:
     # The code after the roll of a game's own per-round burn whose 1d4 is Sunstroke's heat: none in Shattered
     # Lands (DSCLOG's KIND_HEAT tells of it there), the sequel's (ravlog.RavDiceLog)
     HEAT_RETURN: Optional[bytes] = None
+    # A thri-kreen's dodge (SL 7A9FDh, the sequel's 8654Eh: the target's race 8 and level 7 or more): a d20,
+    # over 8 and the missile does nothing, before any save. The code after the roll; the sequel's in ravlog.
+    # (The same bytes follow a roll at 8408Ch too, and in the sequel's 92AC2h: the "33c05e" tells them apart.)
+    DODGE_RETURN = bytes.fromhex("83c4043d08007e05b80100eb0233c05e")
     # DSCLOG's FIRE_SUNS, the header's byte for a fire priest in the sun (daynight.fire_bits); DSCLOG2 works it
     # out itself (ravlog.RavDiceLog: None)
     fire_suns_at: Optional[int] = TSR_FIRE_SUNS
@@ -3425,9 +3429,12 @@ class DiceLog:
             sun = self._fire_sun(e.arg(6), e.raw)
             out = [sun] if sun else []  # (the sun's line first, then whatever the spell itself says)
             what = sizes.not_person(self.game, e.raw, e.arg(8))
+            why = None if what else immunity.reason(self.game, e.raw, e.arg(8))
             if what:  # (the game's own rule: no save rolled, nothing else would say so)
                 out.append(f"{name}: {self.game.combatant_name(e.arg(8))} is {what}, not a person -> "
                            f"unaffected (no saving throw)")
+            elif why:  # (the game's immunity tests, before any save: immunity.py)
+                out.append(f"{name}: {self.game.combatant_name(e.arg(8))} {why} -> unaffected (no saving throw)")
             if e.raw == game.RESTORE_YOUTH_SPELL:  # (its years: aging.restore)
                 caster, target = self.game.combatant_creature(e.arg(6)), self.game.combatant_creature(e.arg(8))
                 if caster is not None and target is not None:
@@ -3790,8 +3797,9 @@ class DiceLog:
             kit_parts.append(("fine", game.FINE_TO_HIT))
         if weapon and self._elf_weapon(attacker, item, item_type):  # (an elf's +1: DSCLOG's ELF_HIT, with the kits')
             kit_parts.append(("elf", 1))
-        night = daynight.night_to_hit(g.sheet(attacker), mode is not None and mode > 1, self.day_night) \
-            if attacker is not None else None
+        lights = getattr(self, "_rav_night", None) or self._night  # (the sequel's pass, ravlog's, or SL's)
+        night = daynight.night_to_hit(g.sheet(attacker), mode is not None and mode > 1, self.day_night,
+                                      target_combatant in lights.lit) if attacker is not None else None
         if night:  # (DSCLOG's NIGHT_HIT, after the elf's)
             kit_parts.append(night)
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,
@@ -4009,6 +4017,14 @@ class DiceLog:
             if count == 1 and sides == 4 and self.HEAT_RETURN and e.parent_code.startswith(self.HEAT_RETURN):
                 return self.flush(now, force=True) + [  # (the sequel's own Sunstroke: its heat at the creature's turn)
                     f"    Sunstroke's heat on {self._name(e.parent_arg(6))}: 1d4 = {faces[0]} fire damage"]
+            if count == 1 and sides == 20 and e.parent_code.startswith(self.DODGE_RETURN):
+                outcome = "dodged: no damage" if faces[0] > 8 else "not dodged"
+                dodger = self.game.combatant_creature(e.parent_arg(6))
+                if faces[0] > 8 and dodger is not None:
+                    self._hits.pop(dodger, None)  # (no "takes none of the damage" after it)
+                return self.flush(now, force=True) + [
+                    f"    {self._name(e.parent_arg(6))} (a thri-kreen of the 7th level or higher) dodges a missile: "
+                    f"d20 = {faces[0]}, needs 9+ -> {outcome}"]
             if count == 1:
                 level_up = self._level_hp(e, sides, faces[0])
                 if level_up is not None:

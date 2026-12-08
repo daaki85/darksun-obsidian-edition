@@ -538,7 +538,7 @@ class LaunchTests(unittest.TestCase):
         popen = launch.subprocess.Popen
         self.addCleanup(lambda: setattr(launch.subprocess, "Popen", popen))
         launch.recompiled_program = lambda settings=None: os.path.join(self.dir.name, "dsun-recompiled")
-        launch.recompiled_command = lambda program, game_dir: [program]
+        launch.recompiled_command = lambda program, game_dir, build_only=False: [program]
         launch.subprocess.Popen = lambda args, **k: started.append(args) or Started()
         launch._launch(self.game, launch.load_settings())
         self.assertEqual(started, [[os.path.join(self.dir.name, "dsun-recompiled")]])

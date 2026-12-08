@@ -511,11 +511,13 @@ class StatesTests(unittest.TestCase):
         self.assertEqual((c.ARENA_REGIONS, c.ARENA_REGION), ((0x29, 0x2A), 0x2A))
 
     def test_clock_line(self):
-        """Out of a fight, but in the arena: the game's time from day 1 at 00:00."""
-        self.assertEqual(c.clock_line(0), "Day 1, 00:00")
-        self.assertEqual(c.clock_line(33), "Day 1, 00:00")
-        self.assertEqual(c.clock_line(46 * 86400 + 14 * 3600 + 20 * 60 + 59), "Day 47, 14:20")
-        self.assertEqual(c.clock_line(365 * 86400), "Day 366, 00:00")
+        """Out of a fight, but in the arena: the game's day and time of day, its 0 at 08:00 of day 1 (game.CLOCK_START)."""
+        # (the clock's 0 is 08:00 of day 1, as the light has it: game.CLOCK_START)
+        self.assertEqual(c.clock_line(0), "Day 1, 08:00")
+        self.assertEqual(c.clock_line(33), "Day 1, 08:00")
+        self.assertEqual(c.clock_line(16 * 3600), "Day 2, 00:00")
+        self.assertEqual(c.clock_line(46 * 86400 + 6 * 3600 + 20 * 60 + 59), "Day 47, 14:20")
+        self.assertEqual(c.clock_line(365 * 86400 - 8 * 3600), "Day 366, 00:00")
 
     def test_update_writes_the_size(self):
         g = self.game.guest
@@ -577,10 +579,10 @@ class ArenaHeaderTests(unittest.TestCase):
         log._panel.update = lambda gd, hdr, on, palettes, top="", names=None, count=None, in_arena=False: \
             seen.append((top, count, in_arena))
         log._update_panel(0.0)
-        self.assertEqual(seen[-1], ("Day 1, 01:00", None, False))
+        self.assertEqual(seen[-1], ("Day 1, 09:00", None, False))
         region[0], number[0] = 0x29, 3  # (the pens: read there, the time shown)
         log._update_panel(0.0)
-        self.assertEqual(seen[-1], ("Day 1, 01:00", 3, False))
+        self.assertEqual(seen[-1], ("Day 1, 09:00", 3, False))
         region[0], number[0] = 0x2A, None  # (the arena: the count as last read)
         log._update_panel(0.0)
         self.assertEqual(seen[-1][1:], (3, True))
@@ -595,3 +597,67 @@ def test_sequel_inks_skip_its_cycled_colours():
     assert c.nearest(bytes(dac), (255, 166, 0)) == 20
     assert c.nearest(bytes(dac), (255, 166, 0), c.SEQUEL_FIRST) == 40
     assert min(c.inks(bytes(dac), c.SEQUEL_FIRST).values()) >= c.SEQUEL_FIRST
+
+
+def _dac(colours):
+    """A palette with COLOURS (hex) from index 32 on, the rest black."""
+    dac = bytearray(768)
+    for i, h in enumerate(colours):
+        r, g, b = c.rgb(h)
+        dac[(32 + i) * 3:(32 + i) * 3 + 3] = bytes((r >> 2, g >> 2, b >> 2))
+    return bytes(dac)
+
+
+def test_inks_keep_the_design_where_the_palette_has_it():
+    """Shattered Lands (from FIRST): a palette holding the design's own colours gives the lines
+    those colours (the readable pass is the sequel's)."""
+    dac = _dac(sorted(set(c.COLOURS.values())))
+    ink = c.inks(dac)
+    for name in c.TEXT_INKS:
+        assert c.dac_rgb(dac, ink[name]) == tuple(v >> 2 << 2 | v >> 6 for v in c.rgb(c.COLOURS[name])), name
+
+
+def test_sequel_inks_read_and_stay_apart():
+    """A palette like the sequel's in Tyr (no true red or green near the design's, its interface
+    greys and the well's light #38384D): every line's ink reads at SEQUEL_READABLE or better on every
+    shade of the well, and kinds the design keeps apart are kept apart (Daaki's AODA check,
+    2026-12-08: monster names, saves and party member 1 were 4.6-4.7:1, member 1 = saves)."""
+    dac = _dac(["#38384D", "#281441", "#1C1C28", "#0C0C0C", "#202020", "#DBDBDB", "#C7C7D7", "#B2B2B2",
+                "#FFFFFF", "#DB965D", "#E39A96", "#C7716D", "#6DAAEF", "#20CFCF", "#AEAA8E", "#04AE20",
+                "#6D9200", "#E7A200", "#FFB614", "#FFCF00", "#DB9EF3", "#D371D3", "#EFBA82", "#DFA269",
+                "#BAA69A", "#797992", "#59596D", "#9E9EB2", "#A6A6BE"])
+    old_last = c.LAST
+    try:
+        c.LAST = 253
+        ink = c.inks(dac, c.SEQUEL_FIRST)
+    finally:
+        c.LAST = old_last
+    wells = [c.dac_rgb(dac, ink[k]) for k in ("well0", "well1", "well2", "well3")]
+    for name in c.TEXT_INKS:
+        assert min(c.contrast(c.dac_rgb(dac, ink[name]), w) for w in wells) >= c.SEQUEL_READABLE, name
+    assert ink["member0"] != ink["log save"]
+    assert ink["monster"] != ink["log damage"]
+    hit = c.dac_rgb(dac, ink["log hit"])
+    assert hit[1] > hit[0] and hit[1] > hit[2]  # (green, as designed)
+
+
+def test_design_inks_read_on_every_shade_of_the_well():
+    """The design's own colours (Shattered Lands' palette has them) read at READABLE or better on
+    every shade of the well, its lightest speckle (#3A3A5A) too: the monster names' red was 4.0:1
+    there (2026-12-08)."""
+    for name in c.TEXT_INKS:
+        for well in ("well0", "well1", "well2", "well3"):
+            assert c.contrast(c.rgb(c.COLOURS[name]), c.rgb(c.COLOURS[well])) >= c.READABLE, (name, well)
+
+
+def test_shattered_lands_inks_read_where_the_area_lacks_the_design():
+    """Shattered Lands: an area whose palette has no light enough red (its nearest to the monster
+    names' #FF8484 is #EB6D61, 3.7:1 on the well's #383855, the SL Windows check of 2026-12-08)
+    gives the names a colour that reads at READABLE; lines whose nearest reads keep it."""
+    cols = sorted(set(v for k, v in c.COLOURS.items() if k != "monster" and not k.startswith("well")))
+    dac = _dac(["#282841", "#30304D", "#383855", "#EB6D61", "#FF9A75"] + cols)
+    ink = c.inks(dac)
+    wells = [c.dac_rgb(dac, ink[k]) for k in ("well0", "well1", "well2", "well3")]
+    for name in c.TEXT_INKS:
+        assert min(c.contrast(c.dac_rgb(dac, ink[name]), w) for w in wells) >= c.READABLE, name
+    assert c.dac_rgb(dac, ink["monster"]) == (0xFF, 0x9A, 0x75)  # (the nearest that reads)

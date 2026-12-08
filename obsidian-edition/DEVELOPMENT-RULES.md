@@ -66,36 +66,17 @@ settings keys: the rule changes' (`game.RULE_SETTINGS_GONE`: `class_restrictions
   the settings, as it did `RULE_TWO_WEAPONS`; the words' layout is as it was (no bit renumbered),
   but DSCLOG no longer reads those bits (below).
 
-**What went (2026-11-19, for DSCLOG's room: about 1.1 KB).** In DSCLOG, every test of a gone rule's
-bit and the game's way behind it: rings and cloaks of protection (the game's every ring), two
-weapons (the game's DEX bonus alone, `PROBE_TWO`'s first half), the doubled d20 (`PROBE_DOUBLE` is a
-bare IRET), stealth, the level cap of 9, the thief table (the game's sums, the whole damage
-multiplied, the backstab on two attacks), class restrictions, items' saves (`PROBE_ITEM_SKIP` only
-clears ZF), multiclass hit points, weapon specialization (`WP_RULES`, the Crusader's and Mind
-Warrior's warrior attacks, `WAR_KIT_OF`, `WAR_KIT_HALVES`, the kits' kinds in `WAR_HIT`,
-`GEAR_MARK`: `CR_WEAPONS` always shows the weapon window), AD&D's tables, a ranger's casting level,
-scores as rolled (`RL_HP` a bare IRET), ages, INT's learning, CHA's prices and the buyback, Enlarge's
-whole damage (and its `% DAMAGE` word), CON as in AD&D, dual-classing, resting, Weapon traits (the
-cahulaks, the stinkpots' 1d4, the polearm's reach), creature size and held targets (`HELD_DAMAGE`
-no longer doubles); and `MANUAL_ON`, the test of `SPELLS_MANUAL` in the copy (always in now). In
-the Loader: `prepare_patched_game` leaves out only Steady pace's patches when it is unticked (every
-other group, `EFFECTS_KEPT`, `ROLL_STORE`, `CAMERA`, `SCENE_POINTER`, `MOUSE_START`, `PARTY_SPREAD`,
-`SPELLS_MANUAL`, `SPELL_TO_HIT`, always in); `icons.write_resources` and `write_objects` with STORE
-and RECALL, the manual's and the size rule's texts, the elves' looks, Cilla and the manual's
-monsters always (`sprites.Pictures`' LOOKS gone; the half-elf recolour stays, for a file without
-the pictures); `DiceLog`'s switch attributes (`pickpockets`, `show_gear`, `show_shadows`,
-`combat_log`, `scroll_map`, `show_dust`, `see_through`, `elf_looks`, `cilla_elf`, `stealth_gear`,
-`use_targeting`); the locks' and pockets' level gate always (`pickpocket`'s "too wary" gone);
-`upgrade_settings`' combat log key; the party card's reads of `rule_vars["stealth"]` and
-`["aging"]` (keys gone with their switches). The tests of an off path are tests of its bit clear
-now (`ProtectionRuleTests.test_rule_bit_clear`, `StealthTests.test_rule_bit_clear`,
+**What the code no longer has.** DSCLOG has no test of a gone rule's bit and none of the game's way
+behind it (about 1.1 KB freed): what is left of those probes is `PROBE_DOUBLE` and `RL_HP` as bare
+IRETs, `PROBE_ITEM_SKIP` only clearing ZF, `PROBE_TWO` without its first half (the game's DEX
+bonus alone), and `CR_WEAPONS` always showing the weapon window. In the Loader, `prepare_patched_game` leaves out only Steady pace's patches when
+it is unticked (every other group always in); `icons.write_resources` and `write_objects` always
+write STORE and RECALL, the manual's and the size rule's texts, the elves' looks, Cilla and the
+manual's monsters (the half-elf recolour stays, for a file without the pictures); `DiceLog` has no
+switch attributes for them; `DiceLog.rules` and `game.RULES_IN_FORCE` start at `RULES_ALWAYS`, and
+`GameData`'s and the dice log's branches on a gone rule's bit are gone. The tests of an off path are
+tests of its bit clear (`ProtectionRuleTests.test_rule_bit_clear`, `StealthTests.test_rule_bit_clear`,
 `SpecializeTests.test_rule_bit_clear` ...): the bit clear changes nothing.
-
-In the Loader's reference models too (the final code audit's fixes): `DiceLog.rules` and
-`game.RULES_IN_FORCE` start at `RULES_ALWAYS`, and `GameData`'s and the dice log's branches on a gone
-rule's bit went with their tests of the game's way (the game's thief sums, the rings, two weapons,
-the doubled d20, the whole damage backstabbed, a held target's x2 ...); `spelltexts.chunks` has no
-arguments, `launch.CONTENT` no always-on key.
 
 **What stays switchable**: the five rules of `game.RULE_SETTINGS` (`RULE_HELMS`, `RULE_HALF_GIANT`,
 `RULE_HP_BEST`, `RULE_NEW_SPELLS`, `RULE_HI_KITS`), DSCLOG's tests of them kept, and Steady pace's
@@ -253,7 +234,7 @@ has its NOP; DSCLOG moves the return address past it.
 
 The dice log adds the six's total to the creation lines. The die rolls a whole
 character many times while it tumbles, about 100 `rand()` calls each, more
-than the ring holds between two reads, so the log used to miss a character's
+than the ring holds between two reads, so the log would miss a character's
 rolls. `RL_TRY` (6, whatever the rule, in place of `add ax,[499Ah]` + NOP at
 6498Bh, in 6490Dh: AX a 4d4, `[BP+8]` the ability, DI the try) keeps each 4d4
 in the header (`+282`, four for each ability) and counts them (`+280`); the
@@ -310,7 +291,7 @@ And the game puts psionicists with thieves (group 3), at the best level of eithe
 al,es:[bx+6Ch]` (878F7h, 5 bytes) before `cbw / sub ax,[bp-2]`: with `RULE_HI_TABLES` AL is the
 Player's Handbook's save (Table 60) plus the game's improvement worked out again, so the game's sum is
 the Handbook's less the race's bonus, but 2 at least (`SAVE_LEAST`: the bonus took a high-level dwarf or
-halfling warrior's save under 0, a byte of 254 no roll makes, until 2026-11-28); for group 3 the sheet's classes (DI the creature: DS:1661h + DI
+halfling warrior's save under 0, a byte of 254 no roll makes); for group 3 the sheet's classes (DI the creature: DS:1661h + DI
 x 47h, classes +21h, levels +24h) give a thief level and a psionicist level, and AL is the better of the
 thief's save at the one and the psionicist's (Dark Sun's Table 8) at the other; without the rule, the
 game's byte. The code and the bands (`SAVE_BANDS`, 33 of a first level and five saves: the four
@@ -525,8 +506,8 @@ panel's opening gives the kit back while the race and classes are the member's
 marked (`HEALER_BARRED`, as the kit page has it). At DONE,
 `CR_WEAPONS` asks for no weapon specs while the classes and kit are the
 member's (`ED_SAME`), keeping its specs with the screen's roll and age
-(`ED_KEEP`; an older sheet's dword as it was). Before this, EDIT took the kit
-away, rolled a new age and asked for the weapon specs again. Verified in play (no log kept).
+(`ED_KEEP`; an older sheet's dword as it was), where the game's EDIT would take the kit
+away, roll a new age and ask for the weapon specs again. Verified in play (no log kept).
 Tests: `test_edit_keeps_its_specs`.
 
 The THAC0 line drawn beside the hit points, on the same redraws: [The creation
@@ -799,9 +780,8 @@ Loader's `RULE_SIZE`), `IS_LARGE` counts a combatant large when it is Enlarged
   16 at its height + 12), a row 7 down, and the fourth row (y 46 on) shares its row
   with the button (x 73: ten characters of 6 from the text's 13), so a line too long
   there is cut to the game's own line, its first dice (`2D4+1`: a shorter form of both,
-  `2D4/1D10+1`, would misstate the small dice) (Daaki's Bone +1 Gythka ran into INFO in the sequel, 2026-11-29). The line
-  was once drawn again after the game's draw (`SIZE_LINE`, 72AA7h: its site's number
-  is kept free); made before the draw it can be shortened. The inventory and View
+  `2D4/1D10+1`, would misstate the small dice) (a Bone +1 Gythka's ran into INFO in the sequel). The line is made before the
+  game's draw so that it can be shortened (`SIZE_LINE`'s old site, 72AA7h, keeps its number free). The inventory and View
   Character keep the game's lines: their rows are full, and a click to switch them
   (tried 2026-11-10) found no way to have the game redraw the panel cleanly
   (playtest/logs/2026-11-10-creature-size.md).
@@ -1234,10 +1214,8 @@ caster level routine, 97DC5h). Played: [the test log](../playtest/logs/2026-11-2
 
 ## Spells roll to hit
 
-([In the features page](FEATURES.md#spells-roll-to-hit).) The Options tab's box
-was the settings key `spell_to_hit`, always on now ([above](#the-switches-always-on)); off, `launch.py` left
-out `gamepatch.SPELL_TO_HIT`'s two patches and the game's copy has DSUN.EXE's
-bytes there.
+([In the features page](FEATURES.md#spells-roll-to-hit).) Always on (`spell_to_hit`,
+[above](#the-switches-always-on)): `gamepatch.SPELL_TO_HIT`'s two patches.
 
 The routine applying a spell to one target (7A085h, called from the spell's
 damage and effect routine 78C19h at 78D38h) makes its immunity checks, then
@@ -1341,10 +1319,8 @@ leaves it). Tests: tests/test_group4.py (`test_rest_spells`, `test_rest_hp`, `te
 ## Spells and psionics as the manual describes them
 
 ([In the features page](FEATURES.md#spells-and-psionics-as-the-manual-describes-them).)
-Once a switch, `spells_manual`, always on now ([above](#the-switches-always-on)): the patches
-in `gamepatch.SPELLS_MANUAL`; off, they were left out and the game's copy has
-DSUN.EXE's bytes; DSCLOG's code that runs either way told it by `MANUAL_ON`
-until the switch went (always in the copy now, the test gone). The points come from reports/spells-against-the-manual.md, which
+Always on (`spells_manual`, [above](#the-switches-always-on)): the patches
+in `gamepatch.SPELLS_MANUAL`. The points come from reports/spells-against-the-manual.md, which
 says what was done with each.
 
 ### The spell records, Stinking Cloud, Chaos and Free Action
@@ -1560,9 +1536,9 @@ creature and three words; dicelog's `_manual`).
   (78DB6h, `mov [bp-1],al`, the save's answer in 78C19h, `cloud_kill`): unsaved
   by a creature of 5 levels or fewer (`SHEET_LEVEL`), the damage's percent
   (`[bp-6]`, a dword: 100, 50 saved...) made 100000, so the game's own damage
-  (78E5Bh, then 79A01h) kills. A first version called 4E0:61h itself (1000, as
-  Slay Living's) from the handlers' tail (79830h): it killed, but a kill made at
-  a round's start by the lasting cloud hung the game (seen 2026-11-09).
+  (78E5Bh, then 79A01h) kills. Not 4E0:61h called from the handlers' tail (79830h,
+  1000 as Slay Living's): a kill made that way at a round's start by the lasting
+  cloud hangs the game.
 - `lower_resistance_manual` (7A507h-7A527h, 33 bytes, `lowres_site`): the
   resistance (`[bp-0Ch]`) less 30 + the Low Resistance effect's amount (`NS_AMOUNT`,
   its +9) when on (`[bp-7]` 80h), or less 30 + the cast's level (`[bp+0Ah]`) for

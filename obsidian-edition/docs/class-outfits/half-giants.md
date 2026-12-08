@@ -49,4 +49,4 @@ Watch the large figure in each column for the proposed pair. The three game-size
 | Fighter/Psionicist | The shoulder cap takes the sash’s teal dye. A short pale ridge catches the light as the upper arm turns. Its tied end shows below the arm in front strike 3 (17). |
 | Psionicist/Ranger | The teal wrap shows through the open green cloak. A teal facing follows the lifted hem during the rear walk. |
 
-The study covers both figures, all five legal pairs, and all 29 poses with empty equipment slots. Half-giants have no three-class combinations. [Class roster](../../PLAYER-GUIDE.md#races) · [Multiclass table](../../PLAYER-GUIDE.md#more-than-one-class)
+The study covers both figures, all five legal pairs, and all 29 poses with empty equipment slots. Half-giants have no three-class combinations. [Class roster](../../CHARACTERS.md#races) · [Multiclass table](../../CHARACTERS.md#more-than-one-class)

@@ -403,7 +403,7 @@ the game has them: Alhena (flag 123 is the wagon train's alarm), Keldar (script 
 disguised creature stood, not on the party's square) and the Hound Necklaces (script 55's "life force drains
 away" is deliberate). [The OpenDS cross-read](../reports/opends-cross-read-2026-11-16.md#6-the-changelogs-account-2026-11-17) has the evidence, and what else is left undone.
 
-The arena's tied-up prisoner (Semyon, script 5; the user's find, 2026-12-06, #614): before he has had water,
+The arena's tied-up prisoner (Semyon, script 5): before he has had water,
 his mumble (65Eh, one of four lines at random) can be "I... I... who are you?", which offers the party's name
 (the talk's flag 6). That reply (701h) only mumbled again and never took the flag off, as his other one-off
 replies do theirs, so the talk could go round in circles. The repair (`PRISONER_NAME_NOW`) takes flag 6 off
@@ -623,10 +623,8 @@ two selectors there (`seg_moved`, the header's +306). The room is then the
 fills its end, and the game's segment 3E5Fh and its pictures' table (3E60h)
 follow, so another new spell needs room made elsewhere first. The build fails
 if the records outgrow the room, or the spell rows theirs (below), or the stack
-and the kinds table `seg_space`. (Negative Plane Protection's save had a copy
-of Vampiric Touch's record at 212, past the room, till 2026-11-18: it now uses
-Vampiric Touch's own, [above](#the-games-spells).) The stack had been written over records 196-198's room all along; with it
-moved, nothing writes there but DSCLOG. Spells 199-211 are set up, listed
+and the kinds table `seg_space`. With the stack moved, nothing writes
+over records 196-198's room but DSCLOG. Spells 199-211 are set up, listed
 and counted (`NS_NEW`, `NS_STATE`'s `NS_MOVED`) only once the move is done;
 `monsters.py` reads the kinds table's segment from the selector. The spell
 rows for 196 on run past the game's table (3FB9h:19Ch, 7 bytes each) into
@@ -947,7 +945,7 @@ items after its own, so the game makes them where it makes the object. Kreenfang
 (`arms.magic`: a gythka made +1 and renamed, its name attribute with it) is the
 champions' Tohr-kreen's ([the champions' bout](#the-champions-bout)); without
 the champions' objects it is the arena's dead body's (object 1204) own gythka.
-The Chitinward ([below](#the-chitinward)) is the champions' Tohr-kreen's too, on its chest, arms and legs.
+The Chitinward's chest ([below](#the-chitinward)) is the champions' Tohr-kreen's too.
 One Castle Guard, one Undermountain miner and one Magera
 (Drakejaw's) have an object of their own (2560, 2561, 2562: copies of their
 kind's, their record renumbered), their entity in the Loader's copies of
@@ -967,10 +965,9 @@ to the arena for his bout), and the game matches the map thing's number and the 
 +6, negated, which a move to another region looks for and a save keeps): so the dice log, each
 pass, gives each such person their kind's number back in both (`worldgear.mend_kin`, its table `KIN`:
 every clone of a person; not the rack, the skeleton or the chest), its items, made from its own
-object, staying with it. Scar's third henchman (2611, a two-handed sword until 2026-12-05) was
-left in the pens that way, so Scar's bout had two (Daaki's report, 2026-12-07): with the same
-gear as the others he needs no object of his own, and his entity in the pens is the game's again
-(2611 kept for a saved game's, which `mend_kin` makes 229).
+object, staying with it. Scar's third henchman has the same gear as the others, so no object of
+his own (a clone left out of his kind would be missing from Scar's bout); object 2611, his once,
+is kept for a saved game's, which `mend_kin` makes 229.
 (People of a kind share an object, so every Tari, Renegade and Wild Mul carries
 theirs; the caravan's buried chest is an object the dig's script makes, and has
 the Boots of Elvenkind in it.) The Elven Leader's script (46, in the scripts'
@@ -1033,8 +1030,8 @@ use any dagger, as its sphere allows; the Loader's item names
 the item type's material before the name when it shows one); and the icons are
 objects in the Loader's copy of `SEGOBJEX.GFF` (`dsloader/icons.py`), which DSCLOG has the game open instead of its own (its `INT 21h` hook). The copy also
 has, for the item box alone, a copy of each carried item's picture taller than 16 drawn
-16 at most (`icons.BOX_TALL`, `BOX_SMALL` on, 2900-2962; `icons.fit_box`; weapons' at
-first, every carried thing's since 2026-11-29: a type not in `icons.SCENERY_TYPES`): the box
+16 at most (`icons.BOX_TALL`, `BOX_SMALL` on, 2900-2962; `icons.fit_box`; every carried
+thing's: a type not in `icons.SCENERY_TYPES`): the box
 draws a picture of 16 or less in a frame with its text from 28 down, a bigger one
 bare with its text from its height + 12 down (8BBE4h), so at the Polearm's own 36
 its lines ran out of the box and at the gythka's 22 its last row (`Hit -1`, a
@@ -1147,8 +1144,8 @@ the game's data by `python -m dsloader.docicons GAME_FOLDER`, from the Loader's
 copy of `SEGOBJEX.GFF` in `dos/` (start the game from the Loader once first) and
 the game's palette: each picture twice its size, the rest transparent.
 `docicons.ICONS` names each image's object; a new item needs its line there, and
-`tests/test_docicons.py` checks that every icon the guide shows is there. Wake of the Ravager's (ITEMS.md's
-"Wake of the Ravager's items", `wotr-*.png`) come from an `OBJEX.GFF` and the sequel's palette (RESOURCE.GFF's
+`tests/test_docicons.py` checks that every icon the guide shows is there. Wake of the Ravager's (ITEMS-RAVAGER.md,
+`wotr-*.png`) come from an `OBJEX.GFF` and the sequel's palette (RESOURCE.GFF's
 PAL 1000) with `--ravager WOTR_FOLDER`, by `docicons.RAV_ICONS`. WOTR_FOLDER must hold the **Loader's copy**
 of the objects under the name `OBJEX.GFF` (`dos/OBJEX2.GFF`, made at a start of the sequel with Shattered
 Lands' folder set; a link will do) beside the sequel's `RESOURCE.GFF`: the page shows the pictures the mod
@@ -1180,7 +1177,9 @@ slot is 0, 5, 7, 0Bh or 0Ch), the rest "THRIKREEN CAN'T USE". DSCLOG's `KREEN_RA
 test instead, where `PROBE_CAN_USE` refuses them to anyone not a thri-kreen; to the class rules
 (`restrict.py`) they are not armour, as Bracers of Defense aren't, so a druid kreen wears them. A
 thri-kreen's own AC 5 is the base the pieces count off, as for anyone. The champions' Tohr-kreen wears
-the set (`champions.SLOTS`), so it is in a game only where the champions' bout happens.
+the chest (`champions.SLOTS`), so it is in a game only where the champions' bout happens; the arms are the
+Guardian's (object 216, the Wyrm School's thri-kreen, with Ironbulwark) and the legs Skycutter's Gemfields
+thri-kreen's (2598), both `worldgear.MAGIC` gifts (the user's, 2026-12-08).
 
 In Wake of the Ravager the types are the sequel's 148-150 (`ravager.KREEN_OWN`, after `GLOVES_OWN`, so
 the sequel's numbers before them stay), DSCLOG2's site 126 the same test (77569h, its equip test at
@@ -1450,7 +1449,7 @@ Defiler 296) and of Krikor (16, the game's dwarf, his figure his own: the dwarf,
 added 2026-12-01 at the user's ask), their records renumbered, named "Champion", their own items left
 out and their gear in (as the new items, after the person), their sheets their
 kinds' (the armour counting on top of their AC) but for DEX (`champions.DEX`:
-the Tohr-kreen, the halfling and the elf 22, the half-giant 15, the defiler and the dwarf 18; the mul has 18 already; and the dwarf's STR 19, `champions.STR`, Krikor's being 12). The dwarf, Krikor a 4th-level fighter of 20 HP, is made a 7th-level one as the elf is (`champions.LIKE`: the elf's kind's HP, THAC0, hit dice, XP value, level, attacks and saves copied into his records; the game adds a dwarf's CON bonus to his saves as it rolls them). The game's DEX
+the halfling and the elf 22, the half-giant 15, the Tohr-kreen (the user's, 2026-12-08), the defiler and the dwarf 18; the mul has 18 already; and the dwarf's STR 19, `champions.STR`, Krikor's being 12). The dwarf, Krikor a 4th-level fighter of 20 HP, is made a 7th-level one as the elf is (`champions.LIKE`: the elf's kind's HP, THAC0, hit dice, XP value, level, attacks and saves copied into his records; the game adds a dwarf's CON bonus to his saves as it rolls them). The game's DEX
 tables (DS 7DCh missiles and initiative, 7F6h AC, a byte for each score 0-25; the Loader's and
 DSCLOG's reads go to 25 too) give 22 +4 and -5, AD&D's. Their pictures
 are their kinds'. The elf's bow is the Spellarcher's Fine Bow (`champions.fine_bow`: a plain bow

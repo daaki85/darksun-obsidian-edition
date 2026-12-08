@@ -50,7 +50,7 @@ class Guest:
 class Game:
     def __init__(self):
         self.guest, self.ds = Guest(), DS
-        self.area, self.fight, self.clock = 0x32, False, 3600 * 9 + 60 * 5
+        self.area, self.fight, self.clock = 0x32, False, 3600 * 1 + 60 * 5  # (Day 1, 09:05: the clock's 0 is 08:00)
         struct.pack_into("<H", self.guest.m, HDR + LAY.tail_seg, TAIL_SEG)
         struct.pack_into("<H", self.guest.m, HDR + LAY.save_off, SAVE_OFF)
         struct.pack_into("<HH", self.guest.m, HDR + LAY.keys, 0xFFFF, 0xFFFF)
@@ -143,12 +143,12 @@ class LoaderTests(unittest.TestCase):
     def test_autosave_names_fit_the_sequels_rows(self):
         """Every area's autosave name, and the fight's, at most RAV_NAME_MOST letters (its LOAD window cut
         "Auto - Day 1, 00:06 - after a fight" at 29), on the first day and the 147th."""
-        self.assertEqual(q.auto_name(LAY.after_fight, 366, LAY.name_most, LAY.name_join), "Auto Day 1, 00:06 fight")
+        self.assertEqual(q.auto_name(LAY.after_fight, 366, LAY.name_most, LAY.name_join), "Auto Day 1, 08:06 fight")
         for clock in (366, 86400 * 146 + 86399):
             for region in list(ravlog.REGIONS) + [0x77]:
                 name = q.auto_name(LAY.region_name(region), clock, LAY.name_most, LAY.name_join)
                 self.assertLessEqual(len(name), ravlog.RAV_NAME_MOST, name)
-        self.assertEqual(q.auto_name("after a fight", 366), "Auto - Day 1, 00:06 - after a fight")  # (SL's)
+        self.assertEqual(q.auto_name("after a fight", 366), "Auto - Day 1, 08:06 - after a fight")  # (SL's)
 
     def test_no_camp(self):
         """SL's camp byte reads 4 in the sequel's records (Game.creature): the keys stay the Loader's."""

@@ -60,7 +60,7 @@ world_collect:
         jae .next
         shl bx, 1
         mov ax, [cs:world_profiles+bx]
-        test al, al
+        and al, 0x7F                ; (its top bit is the thing standing in a light: NIGHT_HIT's)
         jz .next
         movzx dx, al
         mov [cs:light_centres+si+4], dx
@@ -83,13 +83,13 @@ world_collect:
         pop bp
         sub ax, [ss:bp+NIGHT_PAGE-4]
         sub dx, [ss:bp+NIGHT_PAGE-2]
-        cmp ax, -40
+        cmp ax, -LIGHT_REACH
         jl .next
-        cmp ax, 359
+        cmp ax, 319+LIGHT_REACH
         jg .next
-        cmp dx, -40
+        cmp dx, -LIGHT_REACH
         jl .next
-        cmp dx, 239
+        cmp dx, 199+LIGHT_REACH
         jg .next
         mov [cs:light_centres+si], ax
         mov [cs:light_centres+si+2], dx
@@ -177,8 +177,7 @@ light_row:
         pop es
         popa
         ret
-light_radius db 20,13,6, 29,19,9, 40,28,15, 10,6,2, 14,9,4
-light_level  db 1,2,3, 1,2,2, 1,4,5, 1,1,2, 1,1,2
+; (light_radius and light_level: light_sizes.inc's, after WORLD_PROFILES)
 light_count db 0
 light_touched db 0
 light_centres times 64*6 db 0
@@ -194,17 +193,17 @@ light_mask times 320 db 0
         cmp dword [cs:light_equipment], 0
         je %%done
 %%expand:
-        sub word [bp + %1], 40
+        sub word [bp + %1], LIGHT_REACH
         jns %%left
         mov word [bp + %1], 0
-%%left: sub word [bp + %2], 48
+%%left: sub word [bp + %2], LIGHT_REACH+8
         jns %%top
         mov word [bp + %2], 0
-%%top:  add word [bp + %3], 40
+%%top:  add word [bp + %3], LIGHT_REACH
         cmp word [bp + %3], 319
         jle %%right
         mov word [bp + %3], 319
-%%right:add word [bp + %4], 32
+%%right:add word [bp + %4], LIGHT_REACH-8
         cmp word [bp + %4], 199
         jle %%done
         mov word [bp + %4], 199

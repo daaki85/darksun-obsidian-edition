@@ -653,6 +653,10 @@ EFFECTS_MAX = 192
 # GAME_TIME_SCALE); the first queue's entries (17 bytes: due time, kind, then the event's data),
 # sorted by time, with their count. An effect ending is kind 7, its data the owner and handle.
 GAME_TIME_PTR, GAME_TIME_SCALE = 0x9B72, 0x9B70
+# The clock's 0 is 08:00 of day 1 (Daaki's choice, 2026-11-30: the game's clock starts at 0, and the opening in
+# the arena is a day's). Everything that shows the time of day counts from it: the light (nighttint), the
+# combat log's header, the journal and the save names (journal.time_of).
+CLOCK_START = 8 * 3600
 WHOSE_TURN = 0x4979  # DS word: the combatant whose turn it is (outside a fight: the leader)
 # DS word: 1 while the party is in a fight. The routine that starts a fight sets it (DSUN.EXE
 # 1DD8Bh, unless it is already 1); the one that ends it clears it (1DFE8h)
@@ -1099,6 +1103,15 @@ CLASS_NAMES = {1: "Cleric (air)", 2: "Cleric (earth)", 3: "Cleric (fire)", 4: "C
                5: "Druid (air)", 6: "Druid (earth)", 7: "Druid (fire)", 8: "Druid (water)", 9: "Fighter",
                10: "Gladiator", 11: "Preserver", 12: "Psionicist", 13: "Ranger (air)", 14: "Ranger (earth)",
                15: "Ranger (fire)", 16: "Ranger (water)", 17: "Thief"}
+# The class group (1-8: cleric, druid, fighter, gladiator, preserver, psionicist, ranger, thief) of each class
+# above (0: none): the rows of the sequel's XP table (its map at 360h:9Dh), the helpers' kit_class_of groups,
+# and the key of the mod's inventory pictures (inventoryart.sheet_classes)
+CLASS_GROUP = (0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 4, 5, 6, 7, 7, 7, 7, 8)
+
+
+def class_group(cls: int) -> int:
+    """CLS's class group (CLASS_GROUP), 0 for none or a number out of range."""
+    return CLASS_GROUP[cls] if 0 <= cls < len(CLASS_GROUP) else 0
 
 
 def class_share(sheet: bytes) -> int:
@@ -2875,7 +2888,7 @@ class GameData:
     def kit(self, creature: int) -> Optional[str]:
         """With kits, the kits the creature took (kitpages.KITS), the oldest class's first, then the
         features of its own of one of the game's own party (kits.OWN_FEATURES), or None; an
-        Elementalist's with its second sphere ("Elementalist (and water)"), a kit asleep with the
+        Elementalist's with its second sphere ("Elementalist (water)"), a kit asleep with the
         level its class sleeps till."""
         if not self.rules & RULE_KITS:
             return None
@@ -2886,7 +2899,7 @@ class GameData:
             name = kitpages.name_of(kid)
             second = kits.second_sphere(kid, sheet)
             if second is not None:
-                name = f"{name} (and {SPHERE_NAMES[second]})"
+                name = f"{name} ({SPHERE_NAMES[second]})"
             if not awake:  # (a human's who has changed class)
                 name += (f", dormant until the {CLASS_NAMES[sheet[SHEET_CLASSES]].split(' (')[0].lower()} level "
                          f"passes {sheet[SHEET_LEVELS + place]}")

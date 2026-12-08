@@ -6,12 +6,12 @@
 import os, sys, struct, time
 HOUR = int(sys.argv.pop(1)) if len(sys.argv) > 1 else None
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'live.py')).read())
-from dsloader import freeze, nighttint, stealth
+from dsloader import freeze, game, nighttint, stealth
 t = gd.game_time()
 if HOUR is not None:
     scale = g.read(ds * 16 + game.GAME_TIME_SCALE, 1)[0]
-    day = (t + nighttint.START) // nighttint.DAY
-    want = day * nighttint.DAY + HOUR * 3600 - nighttint.START
+    day = (t + game.CLOCK_START) // nighttint.DAY
+    want = day * nighttint.DAY + HOUR * 3600 - game.CLOCK_START
     g.write(game.far_pointer(g, ds, game.GAME_TIME_PTR), struct.pack('<i', want * scale))
     time.sleep(2.5)  # (the Loader writes the byte once a second)
 print('time', t, '->', gd.game_time(), 'night' if stealth.night(gd) else 'day')

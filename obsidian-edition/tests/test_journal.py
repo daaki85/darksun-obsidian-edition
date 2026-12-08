@@ -290,7 +290,10 @@ class ShowTests(unittest.TestCase):
             self.assertIsNone(journal.kind_of_message(notice))
 
     def test_times(self):
-        self.assertEqual(journal.time_of(86400 * 46 + 14 * 3600 + 20 * 60), "Day 47, 14:20")
+        self.assertEqual(journal.time_of(86400 * 46 + 6 * 3600 + 20 * 60), "Day 47, 14:20")  # (the clock's 0 is 08:00)
+        self.assertEqual(journal.time_of(0), "Day 1, 08:00")
+        self.assertEqual(journal.time_of(16 * 3600), "Day 2, 00:00")
+        self.assertEqual(journal.day_of(16 * 3600 - 1), 1)
         self.assertEqual(journal.time_of(None), "")
 
 

@@ -2,7 +2,7 @@
 
 *Part of Obsidian Edition's documentation, from the [README](README.md) and
 [Features and rules](FEATURES.md#kits). The
-[player's guide](PLAYER-GUIDE.md#kits) tells who takes each kit on Athas.*
+[player's guide](CHARACTERS.md#kits) tells who takes each kit on Athas.*
 
 With **Kits** ticked, a character of one class may take one of three kits for
 its class when it is made, or none (the class as it is). A few pairs of classes
@@ -134,7 +134,7 @@ armour.
 #### Stalker
 
 Its hiding is not halved indoors, as another ranger's is (with [hiding to
-backstab](FEATURES.md#hiding-in-shadows-to-backstab)). **Starts with** the
+backstab](PLAYER-GUIDE.md#hiding-in-shadows)). **Starts with** the
 ranger's gear; with fuller starting gear, a cloak. Can't dual to thief, and a
 thief (any thief kit or none) who duals to ranger can't take it: its hiding
 would add to a thief's own.
@@ -215,7 +215,7 @@ It learns one spell at each level up from 6th, from its own 21 (a 4th-level one
 at a level up from 13th, with its slot, or sooner from a scroll, to cast from
 13th); and one of its own from a scroll too, if it first reads it (a d100 against
 its **read languages**, [INT's adjustment](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets) in it) and then learns it ([INT's
-chance](FEATURES.md#preservers-int)): a failed roll uses the scroll up. No spell but its own from a scroll.
+chance](MAGIC.md#learning-preserver-spells)): a failed roll uses the scroll up. No spell but its own from a scroll.
 
 Its weapons: dagger, short sword, quarterstaff, chatkcha, sling, staff sling and
 bow only; light armour only (the limit sleeps with the kit after a change of
@@ -464,7 +464,7 @@ the dice log's numbers follow where it stands.
 Critical Wounds do 1 more a die (+1, +2, +3). It hides in shadows and moves
 silently as a ranger does, but at 5 a level of its best class (lower than a
 ranger's table; the table below), with its race's and DEX's adjustments; its
-[hiding](FEATURES.md#hiding-in-shadows-to-backstab) gives an attack from behind (+2 to hit), never a backstab, as a ranger's
+[hiding](PLAYER-GUIDE.md#hiding-in-shadows) gives an attack from behind (+2 to hit), never a backstab, as a ranger's
 does. **No healing spells**: it never knows Cure Light, Serious or Critical
 Wounds, Blood Flow, Heal or Water of Life.
 
@@ -523,14 +523,11 @@ arrows](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-editio
 
 The spell arrows work there as above (the same three spells, one arrow and one slot a click out
 of a fight, a stack of 24 at most, +1 to +3 by its preserver level, cast on a hit, the touch spell's
-cast sound as one is made, and another member refused them with CANNOT USE THIS ITEM), with one
-difference:
-
-- **The Loader must find Shattered Lands too**: the arrows are drawn with its pictures. Without it the
-  USE screen has no arrow buttons. Make a new Spellarcher there with Shattered Lands found as well,
-  since its starting spell arrows use the same pictures.
-
-Arrows another member had readied before (an old save) go back to the Spellarcher out of a fight.
+cast sound as one is made, and another member refused them with CANNOT USE THIS ITEM), but **the
+Loader must find Shattered Lands too**: the arrows are drawn with its pictures, and without it the USE
+screen has no arrow buttons. Make a new Spellarcher there with Shattered Lands found, as its starting
+arrows use the same pictures. Arrows another member readied in an older save go back to the
+Spellarcher out of a fight.
 
 Its weapon spec is the bow, and only the bow (the weapon window offers nothing
 else), and it **never gets a second weapon spec**: in Wake of the Ravager, where a fighter
@@ -627,7 +624,7 @@ The Elementalist chooses its second sphere on the creation panel's
 own sphere marked, the other spheres stay in use, and a click on one marks it
 as the second; a click on it again takes it back, and taking back its own
 sphere takes back both. The Loader's Characters tab names it (**Kit:
-Elementalist (and water)**). Its second sphere's spells are known from the
+Elementalist (water)**). Its second sphere's spells are known from the
 start, as its own sphere's are (a priest knows every spell of its spheres from
 the start: the game marks them when the character is made, and again when a
 human changes class, not at a level up).
@@ -668,8 +665,6 @@ Ravager](#in-wake-of-the-ravager)).
   damage take, and half of it (rounded up) is the highest spell level it may
   cast (the Seeker's, Justifier's and Shinobi's are in their sections above; a
   plain ranger's: [Rangers' casting level](FEATURES.md#rangers-casting-level)).
-- **Casting when hit.** The Battle Mage alone still casts after being hit in
-  the round ([the rule](PLAYER-GUIDE.md#initiative)).
 
 The Effects screen names the kit (a longer name shortened as on the KIT page,
 `(ASLEEP)` after one that sleeps: [changing class](#changing-class) says
@@ -700,7 +695,7 @@ a warrior's THAC0 is already their kit's.
 ### Sphere weapon limits
 
 A cleric uses only the weapons its sphere allows ([what each class may
-use](PLAYER-GUIDE.md#what-each-class-may-use)); the Seeker and Grove Warden keep
+use](CHARACTERS.md#what-each-class-may-use)); the Seeker and Grove Warden keep
 to their own sphere's limits as a cleric of it does, the bow too, and an
 Elementalist adds its second sphere's weapons to its own's:
 
@@ -712,7 +707,7 @@ Elementalist adds its second sphere's weapons to its own's:
 | water | bone, wood | yes (wooden) |
 
 *In Wake of the Ravager:* the same limits, the sequel's own weapons sorted by their materials
-([each sphere's](PLAYER-GUIDE.md#cleric)).
+([each sphere's](CHARACTERS.md#cleric)).
 
 ## Kits' spell slots
 
@@ -725,7 +720,7 @@ the sequel's ([Past 13th level](#past-13th-level)), with its 7th-level priest
 and 6th- to 9th-level wizard slots. — means no slot yet at that level. A
 Justifier's, Seeker's and Shinobi's slots stop growing at 16th. The
 preserver's, cleric's, druid's and ranger's own slots, to set these beside:
-[the player's guide](PLAYER-GUIDE.md#spell-slots).
+[the player's guide](MAGIC.md#spell-slots).
 
 | Level | Battle Mage (preserver) | Elementalist (cleric) | Crusader (cleric) | Justifier (ranger) | Seeker (ranger) | Shinobi (thief) |
 |---|---|---|---|---|---|---|
@@ -814,40 +809,14 @@ backstab, a thief kit's skills (the thief's table to 17th, then 95 at most), a M
 ## In Wake of the Ravager
 
 Every kit works in Wake of the Ravager as in Shattered Lands, whether chosen there or brought with
-[the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager). The table names, kit by kit, the parts
-of it the sequel needed its own work for (its spells, slots and casting levels, its PSP, its hit dice). Every kit's gear limits
-and gear allowed hold there (a Ravager can't take up a shield or a bow, a Battle Mage holds the
-weapon of its weapon spec and wears leather), and its AC, to hit, damage, weapon skills, saves,
-thief skills, movement and initiative.
-
-| Kit | In Wake of the Ravager |
-|---|---|
-| Myrmidon, Sentinel, Ravager | whole |
-| Arena Champion, Twin-blade, Brute | whole |
-| Stalker | whole |
-| Justifier | whole: its own slots and casting level |
-| Seeker | whole: its own slots, casting level and sphere's weapons |
-| Swashbuckler, Assassin | whole |
-| Shinobi | whole: its gear, its wizard slots, its own spells learnt (level ups, scrolls, a new character's) and cast at its thief level less 5 |
-| Scholar | whole: one more spell at each preserver level up and, made new, one more for each preserver level; its THAC0 1 worse |
-| Arcanist | whole: its spells a level higher, its d3 hit die at creation and a level up (1 a level past 10th) |
-| Battle Mage | whole: its THAC0, expertise, weapons, leather, one slot fewer, its d6 hit die at creation and a level up (2 a level past 10th), casting after a hit |
-| Elementalist | whole: its second sphere's spells and weapons, its slots a level behind |
-| Healer | whole: water only, no weapon in the off hand, the sphere of the cosmos (the sequel's druids' spells and Restore Youth), cures 1 more a die, no harming spells |
-| Crusader | whole: its THAC0, expertise and one slot fewer |
-| Grove Warden | whole |
-| Lifebinder | whole: blunt weapons only, cures a die more, no harming spells |
-| Wanderer | whole: +3 saves against fire and cold, half the damage of a spell all fire or all cold, AC 1 worse |
-| Mind Bender, Kineticist, Titan Mind | whole: their PSP costs |
-| Mind Warrior | whole: its THAC0, expertise, and a fifth fewer PSP at creation and a level up |
-| Battle Dancer, Shadowblade, Military Scout, Ghetto Fighter, Wayfinder | whole |
-| Wilderness Avenger | whole: to hit, damage, hiding, its Cause Wounds stronger, no healing spells |
-| Rescuer | whole: movement, from behind, no shield, cures 1 more a die |
-| Spellarcher | whole, with Shattered Lands found too, whose pictures the spell arrows use ([the kit's entry](#spellarcher-in-wake-of-the-ravager)): its spell arrows made on the USE screen out of a fight and cast on a hit at its preserver level, its Fine Bow, no armour |
-| Poisoner | whole: each hand's first melee hit a fight poisons (a weapon with a spell of its own, the Terror Blade's Poison, casts that too, as in Shattered Lands), its weapon spec and gear limits |
-| Spirit Caller | whole: its cleric spells 2 levels higher under the open sky, 1 lower under a roof |
-| Wasteland Seer | whole: its druid spells' level and its powers' PSP costs by the sky |
-| Wild Fury | whole |
+[the party](RAVAGER.md#taking-the-party-to-wake-of-the-ravager): its gear limits and gear allowed (a
+Ravager can't take up a shield or a bow, a Battle Mage holds the weapon of its weapon spec and wears
+leather), its AC, to hit, damage, weapon skills, saves, thief skills, movement and initiative, and its
+spells, slots, casting levels, PSP and hit dice. One kit needs more: a Spellarcher's spell arrows need
+the Loader to find Shattered Lands too ([the kit's entry](#spellarcher-in-wake-of-the-ravager)). Where
+the sequel differs, the kit's section says so (the Healer's wider sphere of the cosmos, the Shinobi's
+MAGE list in [Kits' spell slots](#kits-spell-slots)); its higher levels are in [Past 13th
+level](#past-13th-level).
 
 **Starting gear.** A new character's gear is fitted to its kit there too, as each kit's **Starts with**
 says, from the sequel's own items (its gear is mostly +1 where Shattered Lands' is plain):
@@ -867,11 +836,8 @@ weapons](WEAPON-SPECS.md#starting-weapons)). A Spellarcher's bow is made its Fin
 it starts with 24 of each touch spell's arrows it picked in place of the arrows its weapon spec gives (with none
 picked, it keeps those), as in Shattered Lands.
 
-The kits' spell slots and a Battle Mage's or Arcanist's hit points past 10th hold in the sequel, and a
-Spellarcher's arrows are +3 from its 13th preserver level there. A new character's kit hit die and PSP (a Battle
-Mage's, Arcanist's, Mind Warrior's) count from the creation screen there as here: the hit points and PSP
-are rolled again as the kit is chosen. Characters brought from Shattered Lands keep the hit points and PSP
-they have (and a Spellarcher its Fine Bow, still one), and the sequel's own party none of these kits.
+Characters brought from Shattered Lands keep the hit points and PSP they have (and a Spellarcher its Fine
+Bow, still one); the sequel's own party has no kits.
 
 ## Changing class
 

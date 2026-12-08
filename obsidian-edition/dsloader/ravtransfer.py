@@ -298,7 +298,7 @@ def sl_xp_share(rec: bytes) -> int:
         return game.XP_CAP // n if n else game.XP_CAP
     share = game.XP_CAP
     for cls, level in zip(classes[1:], rec[SL_SHEET_LEVELS + 1:SL_SHEET_LEVELS + 3]):
-        row = ravager.CLASS_ROWS[cls] if 0 < cls < len(ravager.CLASS_ROWS) else 0
+        row = game.class_group(cls)
         need = tables.xp_needed(tables.ROWS[row - 1], level - 1) if row and level else None
         if need is not None:
             share = max(share - need, 0)

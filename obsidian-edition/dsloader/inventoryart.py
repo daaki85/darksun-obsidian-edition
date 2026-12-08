@@ -25,7 +25,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 from zipfile import ZIP_DEFLATED, ZipFile
 
-from . import art, icons
+from . import art, game, icons
 from .files import find_file
 
 FIRST = 0x6000
@@ -64,6 +64,41 @@ def builds(names):
     return out
 
 
+def sheet_classes(codes, human):
+    """The class groups the inventory's picture is keyed by (picture_id's), from a sheet's classes CODES
+    (1-17, 0 none; their groups game.CLASS_GROUP, CLASSES' 1-8) as the helpers' INV_FIGURE reads them: a human's first (active) class alone."""
+    return tuple(sorted({game.class_group(c) for c in (codes[:1] if human else codes)} - {0}))
+
+
+def dress(base: Rows, paint: Rows) -> Optional[Rows]:
+    """BASE (the stock figure's rows) with the layer PAINT over it; None if their sizes differ
+    (another edition or a custom figure with different proportions)."""
+    if (len(paint), len(paint[0]) if paint else 0) != (len(base), len(base[0]) if base else 0):
+        return None
+    rows = [row[:] for row in base]
+    for y, row in enumerate(paint):
+        for x, pixel in enumerate(row):
+            if pixel is not None:
+                rows[y][x] = None if pixel == CLEAR else pixel
+    return rows
+
+
+def figure_rows(original: bytes, figure: int, classes) -> Optional[Rows]:
+    """The inventory's picture of FIGURE (0-13) for CLASSES (class groups 1-8) as the game shows it, made
+    from the stock figure ORIGINAL (its BMP chunk): the rows of palette entries, or None where no layer is
+    (the game then shows the stock figure). The thri-kreen's one picture serves it with no class too."""
+    if figure == KREEN and not classes:
+        classes = THRI_KREEN[0]
+    with ZipFile(ARCHIVE) as archive:
+        try:
+            layer = archive.read(entry(figure, classes))
+        except KeyError:
+            return None
+    _, _, base = art.decode_frame(original)
+    _, _, paint = art.decode_frame(layer)
+    return dress(base, paint)
+
+
 def chunks(resources):
     result = {}
     with ZipFile(ARCHIVE) as archive:
@@ -71,17 +106,11 @@ def chunks(resources):
             original = resources.get(("BMP ", art.FIGURE_FIRST + figure))
             if not original:
                 continue
-            width, height, base = art.decode_frame(original)
+            _, _, base = art.decode_frame(original)
             for classes in wanted:
-                w, h, paint = art.decode_frame(archive.read(entry(figure, classes)))
-                if (w, h) != (width, height):
-                    continue  # Another edition or custom figure with different proportions.
-                rows = [row[:] for row in base]
-                for y, row in enumerate(paint):
-                    for x, pixel in enumerate(row):
-                        if pixel is not None:
-                            rows[y][x] = None if pixel == CLEAR else pixel
-                result["BMP ", picture_id(figure, classes)] = icons.encode(rows)
+                rows = dress(base, art.decode_frame(archive.read(entry(figure, classes)))[2])
+                if rows is not None:
+                    result["BMP ", picture_id(figure, classes)] = icons.encode(rows)
     # The thri-kreen's one picture is its picture before a class is picked too: the creation screen
     # asks for the class-less key, and without one it falls back to the stock figure, a different
     # pose, so the picture changed as a class was picked or dropped.
