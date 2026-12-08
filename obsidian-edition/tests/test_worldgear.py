@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from dsloader import game, icons, names, npcitems, restrict, worldgear  # noqa: E402
+from dsloader import dataitems, game, icons, names, npcitems, restrict, worldgear  # noqa: E402
 
 
 def gift(name):
@@ -269,6 +269,65 @@ class WorldGearTests(unittest.TestCase):
             self.assertEqual(bytes(records[0]), worldgear.SEARING_BLADE)
             self.assertEqual(bytes(records[1]), plain)
             self.assertEqual(worldgear.mend_searing_blade(Game()), 0)
+
+    def test_kin(self):
+        """Every clone of a person is made its kind's object on the map, so the game's scripts, which
+        name people by object, find it with the rest (Daaki's report, 2026-12-07: Scar's bout had two
+        henchmen, the third, a clone, left in the pens); chests, racks and the skeleton are left be.
+        Scar's henchmen are no clone in the pens' entity table any more, their old object kept."""
+        self.assertEqual(worldgear.KIN[2611], worldgear.HENCHMAN)
+        self.assertEqual(worldgear.KIN[2610], worldgear.ARENA_GLADIATOR)
+        self.assertEqual(worldgear.KIN[2560], 55)  # (the Castle Guard with the metal polearm)
+        for obj in (worldgear.PENS_RACK_OBJECT, 2585, 2629):  # (the rack, the skeleton, the chest)
+            self.assertNotIn(obj, worldgear.KIN)
+        for gift in worldgear.GIFTS + worldgear.MAGIC:
+            if gift.clone and gift.objects[0] not in worldgear.NOT_PEOPLE:
+                self.assertEqual(worldgear.KIN[gift.clone[1]], gift.objects[0], gift.name)
+        self.assertNotIn(worldgear.PENS, [g.region for g in worldgear.GIFTS if g.name == "Scar's henchman"])
+        etab = bytearray(dataitems.ENTITY.size * (worldgear.HENCHMAN_SWORD + 1))
+        dataitems.ENTITY.pack_into(etab, dataitems.ENTITY.size * worldgear.HENCHMAN_SWORD, 1539, 1132, 0, 14,
+                                   -worldgear.HENCHMAN)
+        etab = bytes(etab)
+        self.assertEqual(worldgear.region_chunks(worldgear.PENS, {("ETAB", worldgear.PENS): etab},
+                                                 [g for g in worldgear.GIFTS if g.name == "Scar's henchman"]), {})
+        self.assertNotIn(worldgear.PENS, worldgear.regions([g for g in worldgear.GIFTS if g.name == "Scar's henchman"]))
+
+    def test_mend_kin(self):
+        """The map's things of a clone's object and their creatures made their kind's: the thing's
+        number (positive) and the creature's (+6, negated: what the scripts' moves look for; the
+        first fix changed only the thing's, and Scar's bout still had two henchmen). Others left be,
+        and a second pass finds none."""
+        ds, creatures = 0x1000, 0x40000
+        memory = bytearray(0x60000)
+        struct.pack_into("<HH", memory, ds * 16 + game.CREATURES_PTR, 0, creatures // 16)
+        things = {3: (229, 0), 7: (2611, 1), 9: (181, 2), 11: (181, 3), 300: (2560, 4), 301: (229, 5)}
+        for thing, (obj, index) in things.items():
+            struct.pack_into("<h", memory, ds * 16 + game.THING_OBJECT + thing * 32, obj)
+            struct.pack_into("<h", memory, creatures + index * game.CREATURE_SIZE + 6, -obj)
+        struct.pack_into("<h", memory, creatures + 2 * game.CREATURE_SIZE + 6, -2610)  # (its thing mended alone)
+        struct.pack_into("<h", memory, creatures + 5 * game.CREATURE_SIZE + 6, -2611)  # (the first fix's leftover)
+
+        class Guest:
+            def read(self, at, size):
+                return bytes(memory[at:at + size])
+
+            def write(self, at, data):
+                memory[at:at + len(data)] = data
+
+        class Game:
+            guest = Guest()
+
+            def __init__(self):
+                self.ds = ds
+
+            def combatants(self):
+                return {thing: index for thing, (_, index) in things.items()}
+        self.assertEqual(worldgear.mend_kin(Game()), [7, 9, 300, 301])
+        got = [(struct.unpack_from("<h", memory, ds * 16 + game.THING_OBJECT + t * 32)[0],
+                -struct.unpack_from("<h", memory, creatures + i * game.CREATURE_SIZE + 6)[0])
+               for t, (_, i) in sorted(things.items())]
+        self.assertEqual(got, [(229, 229), (229, 229), (181, 181), (181, 181), (55, 55), (229, 229)])
+        self.assertEqual(worldgear.mend_kin(Game()), [])
 
     def test_axes(self):
         """The magic axes: a bone axe +1 (Drakejaw) on one of the Magera guarding the wagon's
@@ -676,7 +735,7 @@ class FightersTests(unittest.TestCase):
         from dsloader import icons
         self.assertEqual(icons.which(rack), "Metal Javelin")
         self.assertEqual(sorted(g.clone[0] for g in worldgear.GIFTS if g.clone and g.region == worldgear.PENS),
-                         [worldgear.ARENA_GLADIATOR_TRIKAL, worldgear.HENCHMAN_SWORD])
+                         [worldgear.ARENA_GLADIATOR_TRIKAL])  # (Scar's henchmen keep their object: test_kin)
 
     @unittest.skipUnless(os.environ.get("DSUN_OBJECTS"), "needs the game's SEGOBJEX.GFF (DSUN_OBJECTS)")
     def test_no_shield_with_a_two_handed_gift(self):

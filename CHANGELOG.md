@@ -59,6 +59,14 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Scar's three henchmen, and every person given a weapon of their own** (branch `claude/scar-third-henchman`,
+Daaki's report of 2026-12-07: Scar's bout had two henchmen). The Loader gives one of a group their item through
+an object of their own, but the game's scripts name people by object, so that one stayed out of the group's moves
+and fights: Scar's third henchman stayed in the pens, and so for the trikal gladiator, the Castle Guard, the Fields' and castles' guards, the Ssurans, the Magera, Arant's guard, the miner and the
+Gemfields' thri-kreen, whose groups' scripts name them the same way. The dice log now gives each such person
+their kind's number on the map and in their creature record, their item kept (`worldgear.mend_kin`); a saved
+game's too. Played: a new game's pens had the third henchman apart; on the fix all three came to Scar's bout. Scar's henchmen, all with the same axe now, share their object again.
+
 **Changed: Hold Person and Charm Person on a thri-kreen say why they do nothing** (branch
 `claude/thri-kreen-person-spells`, Daaki's find of 2026-12-07: four shots of a priest's Hold Person at the Tohr-kreen
 champion, no roll in the dice log). The games' own rule, kept on Daaki's choice: these spells take only the peoples

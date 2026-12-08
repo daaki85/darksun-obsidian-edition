@@ -40,6 +40,7 @@ SHEET_SIZE = 0x47
 ITEM_SIZE = 0x15
 ITEM_TYPE_SIZE = 0x14
 CREATURE_SHEET_INDEX = 0x04
+CREATURE_OBJECT = 0x06  # word: the creature's object, negated (the game's scripts move people by it)
 CREATURE_PSP = 0x02  # word: PSP now
 CREATURE_THAC0 = 0x1F
 CREATURE_SIDE = 0x1D  # creatures on the same side share this value
