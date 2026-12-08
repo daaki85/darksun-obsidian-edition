@@ -186,7 +186,7 @@ without the Loader's window (`Play Dark Sun (in-game rolls).bat`) keeps the jour
 
 ### The dice log
 
-![The Loader during the arena's opening show, in the readable layout: the Characters tab with the game's own party, each card with its class painting (Gerakis's Features: Wild Fighting and his age; K'ratchek's chatkcha 3 attacks a round and her open sky spells and psionics), and the dice log's last round: round 9's initiative, the Defiler's miss with a bone dagger, the Rampager's miss and hit, each with its outcome first, the d20 and the AC in columns and the working under it, the acid and the Defiler's failed save against it, the Defiler's death, the party's PSP back, the fight's summary and the autosave after it, "Auto - Day 1, 08:09 - after a fight"](docs/dicelog.png)
+![The Loader during the arena's opening show, in the readable layout: the Characters tab with the game's own party, each card with its class painting (Gerakis's Features: Wild Fighting and his age; K'ratchek's chatkcha 3 attacks a round and her open sky spells and psionics), and the dice log's last round: round 5's initiative, the Defiler's miss with a bone dagger, the Rampager's hit, with its outcome first, the d20 and the AC in columns and the working under it, the acid and the Defiler's failed save against it, the Defiler's death, the party's PSP back, the fight's summary and the autosave after it, "Auto - Day 1, 08:04 - after a fight"](docs/dicelog.png)
 
 Every roll the game makes appears here as it happens, with what it needed and where each bonus
 came from, and as a fight ends a summary of it. Three boxes above the log: **Readable layout** (on
@@ -195,7 +195,7 @@ roll in columns at the right and the working dim under it; **Show details**, unt
 working; **Show unlabelled rolls** adds everything else the game randomises, as raw numbers, for
 finding rolls worth labelling.
 
-![Seneca's turn in the readable layout, the working shown (above) and hidden (below): hidden and unheard, the Templar chosen with Tab and each weapon's chance, her backstab, the poison saved against, her two later swings missing, then the Templar's swing back](docs/dicelog-readable.png)
+![Seneca's turn in the readable layout, the working shown (above) and hidden (below): hidden (halved in daylight) and unheard, the Templar chosen with Tab and each weapon's chance, her backstab with the Shadowseeker, the poison saved against, her Hayneedle's hit and the poison saved again, then the Templar's swing back](docs/dicelog-readable.png)
 
 How to read it (the colours, the lines as written, the summary's rules) and every kind of line,
 with an example: [The dice log, line by line](DICE-LOG.md).

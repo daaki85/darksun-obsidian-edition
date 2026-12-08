@@ -1578,6 +1578,11 @@ the Loader's window in the container, video for a trailer) is in
   `dice.txt`. A script that sources `env.sh` from outside `playtest/` sets `PT` first.
 - A spell's description box and the doc panels of spells: [casting
   spells](#casting-spells-for-a-test).
+- **The game's mouse after the Loader's window took the focus** (logs/2026-12-08-log-colours-retake.md): DOSBox
+  lets the mouse go, and `click.py`/`boxclick.sh` then move only the X pointer (it runs to the screen's edge; the
+  game's pointer stays put, `pointer (160, 100)`). One real click on DOSBox's window (`xdotool mousemove X Y click 1`
+  inside it) takes the mouse back. The window started without a wrapper ([`dicelog-readable.png`'s](RESEARCH-PICTURES.md#the-docs-pictures-one-by-one)) writes no `dice.txt`: loop
+  `msgbox.sh && boxclick.sh` and look at the window instead of waiting for "Step forward".
 - **The party wears its class outfits only with the dice log attached** (2026-11-27,
   logs/2026-11-27-outfit-screenshots.md): the Loader dresses the figures live, so a game started
   without it shows the copy's older looks. Every picture of the party
