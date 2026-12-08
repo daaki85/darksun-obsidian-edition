@@ -67,7 +67,7 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/dags-dagger.png) | Metal | Dag's Dagger | +3, CHA +1 | Dagolar |
 | ![](docs/items/galefang.png) | Metal | ***Galefang*** | a metal dagger +2 an **air cleric** can wield | carried by the **Rogue Shaman**, with his Shaman Followers |
 | ![](docs/items/greenbright.png) | Metal | ***Greenbright*** | a metal short sword +2 | carried by **Arant**, who holds the captured gladiators |
-| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | a short sword +1 (1d6+1): whoever wields it, in either hand, sees the invisible | wielded by **Kurzak**, the pens' guard leader; a thief can lift it (200 XP, once a game); in Wake of the Ravager, **Ar'Anda**'s from the start, in place of the Longsword +1 no psionicist may use ([the sequel's own party](RAVAGER.md#the-sequels-own-party)) |
+| ![](docs/items/shadowseeker.png) | Metal | ***Shadowseeker*** | a short sword +1 (1d6+1): whoever wields it, in either hand, sees the invisible | wielded by **Kurzak**, the pens' guard leader; a thief can lift it (200 XP, once a game); in Wake of the Ravager, **Ar'Anda**'s ([the sequel's items](ITEMS-RAVAGER.md#magic-weapons-in-the-sequel)) |
 | ![](docs/items/soulcrusher.png) | Metal | Soulcrusher | +1 | Kel |
 | ![](docs/items/axe-plus1.png) | Metal | Axe +1 | +1 | hidden in a sewer hole in the Tari's warrens; or made at Teaquetzl's forge from the Meteor Metal and the Metal Rod |
 | ![](docs/items/great-axe-plus3.png) | Metal | Great Axe +3 | +3 (the game gave its type no material: metal with the Loader) | the Army Commander |
@@ -107,8 +107,8 @@ By material, then weapon spec ([by weapon spec](#by-weapon-spec) lists them by t
 | ![](docs/items/windlash.png) | Leather | ***Windlash*** | a staff sling +1 (the game has no magic staff sling); its stinkpots as any staff sling's ([stinkpots](PLAYER-GUIDE.md#stinkpots)) | sold by the **Bowyer** |
 | ![](docs/items/skycutter.png) | Obsidian | ***Skycutter*** | a chatkcha +2 | carried by one of the **thri-kreen** hunting the Gemfields, with the Chitinward Legs |
 | ![](docs/items/javelin-plus1.png) | Obsidian | ***Javelin +1*** | +1 (Wake of the Ravager's kind) | carried by one of the four **Ssurrans** of the Silt Sea Ssurans with the statue piece (theirs if they are killed, not paid) |
-| ![](docs/items/darts-plus1.png) | Wooden | Darts +1 | +1 (Wake of the Ravager's) | carried by the **defiler** among the arena's champions, who throws them |
 | ![](docs/items/chatkcha-plus1.png) | Obsidian | Chatkcha +1 | +1, Produce Fire | the Guardian |
+| ![](docs/items/darts-plus1.png) | Wooden | ***Darts +1*** | +1 (Wake of the Ravager's kind) | carried by the **defiler** among the arena's champions, who throws them |
 | ![](docs/items/bow-plus2.png) | Wooden | Bow +2 | +2 | a skeleton in the Upper Castle |
 | ![](docs/items/phrains-bow.png) | Wooden | Phrain's Bow | +1, Acid Arrow | a reward in the party's hut in Teaquetzl, once Gedron joins the alliance (with Arrows +2, a scroll and an orange) |
 | ![](docs/items/dunesong.png) | Wooden | ***Dunesong*** | a bow +1, which the Bowyer's archery target counts as the game's own bows | sold by the **Bowyer** |
@@ -149,7 +149,7 @@ For [weapon specialization](WEAPON-SPECS.md), in the weapon window's order:
 | Double spear | ***Double Spear +2***, ***Double Spear +1*** |
 | Trikal | ***Trikal +2***, ***Trikal +1*** |
 | Javelin | ***Javelin +1*** |
-| Darts | Darts +1 |
+| Darts | ***Darts +1*** |
 
 ### Body armour
 
@@ -381,7 +381,7 @@ the roll.
 
 | Item | Worn | Shattered Lands | Wake of the Ravager |
 |---|---|---|---|
-| ![](docs/items/torch.png) Torch | Off hand | Melkor in Gedron, 1 base coin | Notaku in Tyr, 1 base coin |
+| ![](docs/items/torch.png) Torch | A hand (either) | Melkor in Gedron, 1 base coin | Notaku in Tyr, 1 base coin |
 | ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, 10 base coins | Notaku, 10 base coins |
 | ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)), 500 base coins | the crate in the deepest mine, 500 base coins |
 
@@ -495,10 +495,8 @@ them, a thief wears them, and a ring or cloak of protection still counts. In the
 game they are **BRACERS/DEFNS** with their plus (Bracers/Defns+4 is AC 6);
 their price: [Prices](#prices).
 
-They are the same item in [Wake of the Ravager](ITEMS-RAVAGER.md#wake-of-the-ravagers-items): its own bracers are
-Bracers of Defense there: its plain Bracer AC 9 (the pairs its people carry), its Bracers +1 AC 4 and its
-Bracers +3 AC 2, and the Armorer and a Salesperson sell the AC 8 pair in place of their plain one ([the mod's
-gear in the sequel](RAVAGER.md#the-mods-gear-in-the-sequel) has what a game saved before gets).
+They are the same item in Wake of the Ravager, where the sequel's own bracers become AC 9, AC 4 and AC 2 pairs
+([the sequel's items](ITEMS-RAVAGER.md#other-worn-items-in-the-sequel)).
 
 | AC 8 · Kalzith | AC 6 · Arena defiler | AC 5 · Wyrmias | AC 4 · Balkazar | AC 2 · Dagolar |
 |---|---|---|---|---|
@@ -540,7 +538,7 @@ the Boots of Speed, the Sling +1, Greenbright and Ironbulwark (both of the Green
 and the cloak and boots of Elvenkind share that green. Glasshewer, the Terror Blade, Dag's
 Dagger and Mindshard shine violet. Linebreaker, Gutterward, Dunesong, Light of Dawn, the
 arena's Ring of Protection +1, Stillwater and Hayneedle use water blue. Windlash, Galefang
-and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the two colours the sequel gave its own bracers: green for AC 9, AC 8, AC 6 and AC 5, water blue for AC 4 and AC 2 (so in the sequel its plain Bracer, the AC 9 pair, shines green, and its Bracers +1 and +3, the AC 4 and AC 2 pairs, both water blue).
+and Skycutter pair that blue with the white of air. Shadowseeker keeps its dark night-steel blade. The Bracers of Defense take the two colours the sequel gave its own bracers: green for AC 9, AC 8, AC 6 and AC 5, water blue for AC 4 and AC 2.
 
 The imported weapon kinds follow the sequel's colours. The Lotulis +1, Double Spear +1,
 Darts +1 and Javelin +1 shine green. The Lotulis +2, Trikals and Great Swords shine water
@@ -676,20 +674,20 @@ slings and bows never are:
 | Plain bone or metal weapons | 65% | 65% (the game's: needs 8) |
 | Plain wooden weapons | 65% | 65% (needs 8) |
 | Plain stone or obsidian weapons | 65% | 80% (needs 5) |
-| Bone +1: Hornblade, Draketooth, Polearm +1, ***Cahulaks +1***, ***Stillwater***, ***Hayneedle***, ***Drakejaw***, ***Thornwall***, ***Kreenfang*** | 70% | 70% (the game's: needs 7) |
+| Bone +1: Hornblade, Draketooth, Polearm +1, ***Cahulaks +1***, ***Stillwater***, ***Hayneedle***, ***Drakejaw***, ***Thornwall***, ***Kreenfang***, ***Bone Great Sword +1*** | 70% | 70% (the game's: needs 7) |
 | Bone +2: Swiftbite, Mace +2, ***Gythka +2*** | 75% | 75% (the game's: needs 6) |
 | Bone +2 with a power: ***Cahulaks +2*** (Cause Light Wounds) | 75% | 75% (the game's: needs 6) |
 | Bone +3: Gythka +3 | 80% | 80% (the game's: needs 5) |
 | Metal +1: Soulcrusher, Axe +1, ***Shadowseeker*** | 70% | 70% (the game's: needs 7) |
-| Metal +2: El's Drinker, ***Greenbright***, ***Galefang***, ***Headsman***, ***Linebreaker***, ***Ironwhirl*** | 75% | 75% (the game's: needs 6) |
-| Metal +3: Dag's Dagger, Great Axe +3 | 80% | 80% (the game's: needs 5) |
+| Metal +2: El's Drinker, ***Greenbright***, ***Galefang***, ***Headsman***, ***Linebreaker***, ***Ironwhirl***, ***Great Sword +2***, ***Lotulis +2*** | 75% | 75% (the game's: needs 6) |
+| Metal +3: Dag's Dagger, Great Axe +3, ***Great Sword +3*** | 80% | 80% (the game's: needs 5) |
 | Metal +4: Dragonsbane | 85% | 85% (the game's: needs 4) |
-| Obsidian +1: Bloodwrath, ***Mindshard***, ***Emberlash*** | 70% | 85% (needs 4) |
+| Obsidian +1: Bloodwrath, ***Mindshard***, ***Emberlash***, ***Obsidian Lotulis +1*** | 70% | 85% (needs 4) |
 | Obsidian +1 with a power: Blackmace | 70% | 90% (needs 3) |
 | Obsidian +2: ***Nightsliver***, ***Glasshewer*** | 75% | 90% (needs 3) |
 | Obsidian +2 with a power: Dark Flame, Terror Blade (Poison), ***Searing Blade*** (Focus Heat) | 75% | 95% (needs 2) |
-| Stone +1: ***Deepbiter*** | 70% | 85% (needs 4) |
-| Wooden +1: Parting Staff, ***Gutterknot*** | 70% | 70% (needs 7) |
+| Stone +1: ***Deepbiter***, ***Lotulis +1*** | 70% | 85% (needs 4) |
+| Wooden +1: Parting Staff, ***Gutterknot***, ***Double Spear +1***, ***Trikal +1*** | 70% | 70% (needs 7) |
 | Wooden +1 with a power: Balk's Staff | 70% | 75% (needs 6) |
-| Wooden +2: Quarterstaff +2 | 75% | 75% (needs 6) |
+| Wooden +2: Quarterstaff +2, ***Double Spear +2***, ***Trikal +2*** | 75% | 75% (needs 6) |
 | Leather gloves with a power: Chameleon Gloves, Quicksilver Glove | 65% | 65% (the game's: needs 8) |

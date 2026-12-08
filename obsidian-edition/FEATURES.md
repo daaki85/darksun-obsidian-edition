@@ -3,7 +3,8 @@
 # Features and rules
 
 *Part of Obsidian Edition's documentation, from the [README](README.md). This page is the catalogue:
-each change in a line or two. The [player's guide](PLAYER-GUIDE.md) holds the rules in full.*
+each change in a line or two. The [player's guide](PLAYER-GUIDE.md), [Characters](CHARACTERS.md),
+[Magic](MAGIC.md) and [Playing with the mod](PLAYING-WITH-THE-MOD.md) hold the rules in full.*
 
 Everything the mod changes and adds in Shattered Lands, in the order of the Loader's **Options** tab
 and its sections, then what is **always on** and the game's bugs it mends. Each entry names its switch
@@ -388,7 +389,7 @@ powers the manual gives them.
 
 **Always on** (no switch). Rules: [spells and psionics as the manual describes
 them](MAGIC.md#spells-and-psionics-as-the-manual-describes-them) (every spell and monster it
-changes, and what is left as it is), [AD&D's turning table](HOW-THE-GAME-WORKS.md#adds-turning-table).
+changes, and what is left as it is), [AD&D's turning table](MAGIC.md#adds-turning-table).
 How it works: [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#spells-and-psionics-as-the-manual-describes-them). **Both games.**
 
 #### Spells roll to hit
@@ -554,8 +555,10 @@ measurements:
 ## Day and night
 
 Outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map;
-the hour changes some rules too. **Switch:** *Day and night* (In the game, at once). More: [day and
-night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried lights](ITEMS.md#carried-lights). How it works:
+the hour changes some rules too (at night undead hit better, and a shot under the open sky is worse
+unless its shooter sees in the dark or its target stands in a light). **Switch:** *Day and night* (In
+the game, at once). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried
+lights](ITEMS.md#carried-lights). Rules: [hitting](PLAYER-GUIDE.md#hitting). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights). **Both games.**
 
 ## Picture and music

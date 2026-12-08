@@ -518,8 +518,7 @@ radii 30, 44 and 60 pixels, through five brighter tables the Loader writes after
 warm bands for a flame, two cool ones for the coin, the outer edge the hour's own hue). Every source's three
 radii and tables, the map's wicks (4) and coals (5) too, are `dos/light_sizes.inc`'s, set right after
 `WORLD_PROFILES` in both tails, where Recompiled's wide view (`runtime/wide.c`, `light_world`) reads them to draw
-the same pools over the whole wider map (until 2026-12-08 it drew only the party's, with the torch's and the
-coin's sizes swapped, and the map's own lights only in the middle the helper draws). The sequel's one-light stamp
+the same pools over the whole wider map. The sequel's one-light stamp
 covers the torch and the lantern (`STAMP_KINDS`, sized by the lantern's radius); a lone coin goes the way of two
 lights, `light_row`.
 
@@ -544,7 +543,9 @@ torch, worn or packed (`relight`); a rest broken by a fight does not.
 light profile by the picture the game is drawing (`SL`, `RAV`: 1 torch, 2 lantern, 4 a wick, 5 banked coals, and
 the flame's height below the picture's top); an empty wall bracket (picture 140, frame 2) or a cold tripod (532,
 frame 1) stays dark, and a fire elemental (`ELEMENTALS`) only while alive. The helpers draw them as the carried
-ones, from the block after the mark `WLD1` in the tail (a helper without it gets no world lights).
+ones, from the block after the mark `WLD1` in the tail (a helper without it gets no world lights). At night the
+top bit of a thing's kind byte (`LIT`) says it stands in a light, for the shot rule `NIGHT_HIT`
+([CHARACTERS](DEVELOPMENT-CHARACTERS.md#day-and-night-rules)); `lit_things` sets it and the light code masks it off.
 
 **People's lights** (`npclights.py`). 48 placements (29 in SL, 19 in the sequel), keyed by the region, the
 placement's number in the region's `ETAB` and its stock object, with the light's profile and its square; read from

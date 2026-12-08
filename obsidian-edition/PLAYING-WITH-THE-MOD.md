@@ -1,35 +1,31 @@
 # Obsidian Edition: playing with the mod
 
-What the Obsidian Edition mod adds to the screens and controls of **Dark Sun: Shattered Lands**: the combat
-log on the map, looking at a monster, names over figures, choosing an enemy, the keys, shops, what the
-screens show, saving and loading, day and night, game speed and how the party looks. It is part of [the
-player's guide](PLAYER-GUIDE.md) and, like it, **spoiler-free** and written for the mod's **default
-options**; **Wake of the Ravager** plays by the same rules, unless an *In Wake of the Ravager* line says
-what differs.
+What the Obsidian Edition mod adds to the screens, keys and look of **Dark Sun: Shattered Lands**, as you
+meet them in play: the combat log on the map, looking at a monster, names over figures, choosing an
+enemy, the keys, shops, what the screens show, saving and loading, day and night, game speed and how
+the party looks. It is part of [the player's guide](PLAYER-GUIDE.md) and, like it, **spoiler-free** and
+written for the mod's **default options**; **Wake of the Ravager** plays by the same rules, unless an
+*In Wake of the Ravager* line says what differs. Each change's switch is in [Features and
+rules](FEATURES.md).
+
+Not here: running the game and the Loader's window (the dice log, the characters' sheets, the
+dialogue, the [journal](LOADER.md#the-journal-tab) and its quests): [running
+it](README.md#running-it-windows), [the Loader's window](LOADER.md#the-loaders-window) and
+[reports](README.md#crash-freeze-and-item-reports); the engine, the picture and the music device:
+[DOSBox-X or GOG's DOSBox](README.md#dosbox-x-or-gogs-dosbox).
 
 ## Contents
 
-- [Quality of life](#quality-of-life)
-  - [The combat log on the map](#the-combat-log-on-the-map), [looking at a
-    monster](#looking-at-a-monster), [names over figures](#names-over-figures)
-  - [Choosing an enemy: Tab and Enter](#choosing-an-enemy-tab-and-enter), [Alt](#showing-what-can-be-used-alt),
-    [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
-    screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
-  - [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
-  - [Day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
-    [no manual check](#no-manual-check)
+- [The combat log on the map](#the-combat-log-on-the-map), [looking at a
+  monster](#looking-at-a-monster), [names over figures](#names-over-figures)
+- [Choosing an enemy: Tab and Enter](#choosing-an-enemy-tab-and-enter), [Alt](#showing-what-can-be-used-alt),
+  [the map, the view and the pointer](#the-map-the-view-and-the-pointer), [keys on the
+  screens](#keys-on-the-screens-t-s-m-u-and-i), [shops](#shops)
+- [What the screens show](#what-the-screens-show), [saving and loading](#saving-and-loading)
+- [Day and night](#day-and-night), [game speed](#game-speed), [how the party looks](#how-the-party-looks),
+  [no manual check](#no-manual-check)
 
-## Quality of life
-
-What the mod adds to the game's screens, keys and look, as you meet them in play. Each change, its
-switch and whether the sequel has it are listed in [Features and rules](FEATURES.md). Running the
-game and the Loader's window (the dice log, the characters' sheets, the dialogue, the
-[journal](LOADER.md#the-journal-tab) and its quests) are in the README and the Loader's page: [running
-it](README.md#running-it-windows), [the Loader's window](LOADER.md#the-loaders-window) and
-[reports](README.md#crash-freeze-and-item-reports). The engine, the picture and the music device
-are in the README too: [DOSBox-X or GOG's DOSBox](README.md#dosbox-x-or-gogs-dosbox).
-
-### The combat log on the map
+## The combat log on the map
 
 The [dice log](DICE-LOG.md)'s lines are shown in the game itself, in a panel over the map's lower
 right, from the first start. **L** on the map hides it, and **L** again shows it, in a fight or out
@@ -37,7 +33,8 @@ of one, whenever you want to read back. It never waits for a click, and stays sh
 left it.
 
 - **Its look.** The Loader's colours: hits green, misses grey, damage amber, saving throws blue. The
-  party's names are in their colours and the monsters' in red. The font is a small one of the
+  party's names are in their colours and the monsters' in red. Each is the nearest the area's
+  colours have that reads at 4.5:1 or better on the panel (WCAG AA). The font is a small one of the
   Loader's: 7 lines where the game's own font fits 6.
 - **Its top line.** In a fight, the round and who is still to act (`Round 2: Gerakis, then Cermak,
   Cilla`). Out of one, the day and hour on the game's own clock (`Day 47, 14:20`; it starts at 08:00 on
@@ -72,7 +69,7 @@ left it.
 
 ![The combat log expanded in round 3 of the ambush, in short: its small font under the All, Party, Damage and Saves filters: Seneca unable to hide with the Templar beside her, an Arena Guard's hit and miss on Jenna, her hit points after them, and her turn, when her try at hiding is seen (81 vs 52 or less)](docs/combat-log-expanded.png)
 
-### Looking at a monster
+## Looking at a monster
 
 In a fight, Look at a monster. The game's small box, under its name and level, also shows:
 
@@ -91,7 +88,7 @@ the game last used against it; until something has attacked it, it is worked out
 
 ![The Look box on a Zombie in the slave pens: LEVEL: 2, then HP 10/10 AC 8, THAC0 19 AL TN and IMM POISON added](docs/look-box.png)
 
-### Names over figures
+## Names over figures
 
 In fights and out, for the party and the monsters, in the game's lettering:
 
@@ -112,7 +109,7 @@ a name goes under the figure's feet.
 
 ![An arena fight with Sligs: "Armor: 9 left" in light blue over Gerakis as a Screamer Beetle's blow uses one of Armor's charges](docs/floating-charges.png)
 
-### Choosing an enemy: Tab and Enter
+## Choosing an enemy: Tab and Enter
 
 In a fight, on a party member's turn, **Tab** chooses an enemy, the nearest first, then the next
 (**Shift+Tab** goes back). A red ring on the ground marks it (the Options tab can turn the ring
@@ -123,7 +120,7 @@ shown before the swing](PLAYER-GUIDE.md#the-chance-shown-before-the-swing).
 
 ![An arena fight, a Screamer Beetle chosen with Tab and the red ring under it](docs/rings.png)
 
-### Showing what can be used: Alt
+## Showing what can be used: Alt
 
 Hold **Alt** on the map, out of a fight. A gold ring appears on the ground under everything in view
 that a click does something with, and the four nearest the pointer have their names over them. Move
@@ -152,7 +149,7 @@ switching windows can't leave them up.
 
 ![The slave pens' guard room with Alt held: gold rings under the bag, the chest, a door's leaf, the barred wardrobe and everyone in the room, and the names of the four nearest the pointer: Bag and Chest in pale gold, Templar and Guard in red](docs/show-usable.png)
 
-### The map, the view and the pointer
+## The map, the view and the pointer
 
 - **Scrolling.** Press the mouse wheel on the map and move the mouse: the map moves with the
   pointer, as if dragged, in fights too. The game still scrolls when the pointer touches the
@@ -180,7 +177,7 @@ switching windows can't leave them up.
 
 ![The game's pointer in the SSI logo before the intro, and on the king's decree that opens a new game](docs/scene-pointer.png)
 
-### Keys on the screens: T, S, M, U and I
+## Keys on the screens: T, S, M, U and I
 
 - **T and Shift+T: looting.** With a body's (or a chest's) window open, **T** takes everything in it
   and **Shift+T** everything but plain weapons (no plus and no power). Each thing goes into the
@@ -203,13 +200,13 @@ switching windows can't leave them up.
   **U** on the inventory, or **I** on USE, switches to the other, as in the game.
 - **F10** in a fight takes a move back: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight).
 
-### Shops
+## Shops
 
 The party leader's CHA lowers what shops ask, shops pay **60%** of an item's price, and a magical
 item sold can be bought back: [ability scores](CHARACTERS.md#ability-scores). **S** sells a member's plain gear at
 once: [keys on the screens](#keys-on-the-screens-t-s-m-u-and-i).
 
-### What the screens show
+## What the screens show
 
 **The inventory screen's right-hand panel**, in the game's own lettering:
 
@@ -318,7 +315,7 @@ are the same.
 
 ![The Effects screen for Cilla: the pointer on Armor's icon, and IMPROVED AC (10 CHARGES) at the foot; her own lines, READ LANG. 5% and SHADOW-WALKER, below](docs/effects-charges.png)
 
-### Saving and loading
+## Saving and loading
 
 - **40 saves.** The save and load window holds 40, on four pages of ten, and a fifth page,
   **QUICK**, that fills itself. The **PAGE 1** to **PAGE 4** and **QUICK** buttons under EXIT, or
@@ -364,7 +361,7 @@ are the same.
 
 ![The load window on page 1 (left): the game's ten saves, and the PAGE 1 (greyed) to PAGE 4 and QUICK buttons under LOAD and EXIT; and on an empty page 2 (right), with LOAD greyed](docs/save-pages.png)
 
-### Day and night
+## Day and night
 
 The game's clock starts a new game at **08:00 on Day 1**; the light, the combat log's header, the
 journal and the quick saves' and autosaves' names all count from there. With **Day and night** on
@@ -395,12 +392,12 @@ journal and the quick saves' and autosaves' names all count from there. With **D
 - **The hour changes some rules**: undead are stronger at night, a missile is worse in the dark for
   a shooter who doesn't see in it (not at a target standing in any light: a party member's, a
   brazier's, a bearer's own), a fire priest casts a level higher by day under the open sky, and
-  a thief's hiding is halved only by day ([how spells work](MAGIC.md#how-spells-work), [hiding in
-  shadows](PLAYER-GUIDE.md#hiding-in-shadows)).
+  a thief's hiding is halved only by day ([hitting](PLAYER-GUIDE.md#hitting), [how spells
+  work](MAGIC.md#how-spells-work), [hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)).
 
 With **Day and night** off, every hour is day. Both games.
 
-### Game speed
+## Game speed
 
 The Options tab's **Game speed** gives DOSBox more of the computer's time than GOG's settings, and
 runs it DOSBox's faster way, which costs the computer less. From the next start:
@@ -427,7 +424,7 @@ requirements](README.md#suggested-system-requirements).
 at half speed, every frame kept: on the right, with steady pace, the party walks about a tenth
 quicker.*
 
-### How the party looks
+## How the party looks
 
 The mod draws more on the game's map, always on.
 
@@ -528,7 +525,7 @@ dust, which turns as you watch.
 
 ![Whirlwind in the arena: a tall grey funnel of dust turning beside the party, its dust trailing over the sand](docs/whirlwind.gif)
 
-### No manual check
+## No manual check
 
 The game's copy protection is gone. Started from the Loader, the game never asks for a word from the
 manual (three wrong answers killed the party), and goes on as if it had been answered.
