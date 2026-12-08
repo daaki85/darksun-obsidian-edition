@@ -517,6 +517,7 @@ schedules and diffs a log made or used.
 | [2026-12-08](2026-12-08-scar-third-henchman.md) | Scar's third henchman left in the pens (a clone of 229), and every clone made its kind's |
 | [2026-12-08](2026-12-08-party-panel-portraits.md) | The Loader's Characters cards show the class paintings, both games (live window over a loaded save) |
 | [2026-12-08](2026-12-08-chitinward-spread.md) | The champions' Tohr-kreen with the Chitinward's chest only and DEX 18: AC −3 at the bout, its body Kreenfang, the chatkcha and the chest; every champion's AC; the arms and legs on the Guardian and Skycutter's kreen in the built data |
+| [2026-12-08](2026-12-08-log-colours-retake.md) | Six docs pictures retaken for the combat log's colours (#676): the in-game panel's four (monster names #FF9A75 in the fountain's palette) and the Loader's two dice-log pictures (#FF8484); Recompiled's wide view not (no build here) |
 
 ## files/
 
