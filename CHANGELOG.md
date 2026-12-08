@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.17.1 and older in the archive):
-[2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -58,6 +58,29 @@ Releases, newest first (2.17.1 and older in the archive):
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
 ## Unreleased (branch `obsidian-edition`)
+
+## Pull request #658 ([merged 2026-12-08](https://github.com/daaki85/darksun-obsidian-edition/pull/658))
+
+Obsidian Edition 2.21.1 ([release notes](release-notes/v2.21.1.md)).
+
+**Docs: the release made level** (branch `claude/release-2-21-1`): the version is 2.21.1 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt.
+
+**Fixed: Scar's three henchmen, and every person given a weapon of their own** (branch `claude/scar-third-henchman`,
+Daaki's report of 2026-12-07: Scar's bout had two henchmen). The Loader gives one of a group their item through
+an object of their own, but the game's scripts name people by object, so that one stayed out of the group's moves
+and fights: Scar's third henchman stayed in the pens, and so for the trikal gladiator, the Castle Guard, the Fields' and castles' guards, the Ssurans, the Magera, Arant's guard, the miner and the
+Gemfields' thri-kreen, whose groups' scripts name them the same way. The dice log now gives each such person
+their kind's number on the map and in their creature record, their item kept (`worldgear.mend_kin`); a saved
+game's too. Played: a new game's pens had the third henchman apart; on the fix all three came to Scar's bout. Scar's henchmen, all with the same axe now, share their object again.
+
+**Changed: Hold Person and Charm Person on a thri-kreen say why they do nothing** (branch
+`claude/thri-kreen-person-spells`, Daaki's find of 2026-12-07: four shots of a priest's Hold Person at the Tohr-kreen
+champion, no roll in the dice log). The games' own rule, kept on Daaki's choice: these spells take only the peoples
+human to mul (Charm Person or Mammal a mammal too), so Shattered Lands spent the shot on a thri-kreen or a monster with
+no save and no word. The dice log now says `Hold Person: Champion is a thri-kreen, not a person -> unaffected (no saving
+throw)`, and the spell texts name thri-kreen. Wake of the Ravager refuses such a target as it is aimed at. Played in
+DOSBox.
 
 ## Pull request #654 ([merged 2026-12-07](https://github.com/daaki85/darksun-obsidian-edition/pull/654))
 

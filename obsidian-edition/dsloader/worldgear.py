@@ -65,6 +65,7 @@ import struct
 from typing import Dict, List, NamedTuple, Optional, Sequence, Tuple
 
 from . import dataitems, game, gff, lightart, npcitems, specialize, torchfuel, weaponchoice
+from .game import table_pointer
 
 # the bone long sword the game's merchants sell (SEGOBJEX's), which the weapons are made from
 TEMPLATE = npcitems._item("0cfc000000002d000000510000000000" "04ff1c0000")
@@ -473,7 +474,10 @@ GIFTS: Tuple[Gift, ...] = (
     Gift("Gladiator", (weapon(DOUBLE_SPEAR),), (ARENA_GLADIATOR,), instead=(CLUB_TYPE, 0), drop=(SHIELD_TYPE,)),
     Gift("Gladiator", (weapon(TRIKAL),), (ARENA_GLADIATOR,), PENS, clone=(ARENA_GLADIATOR_TRIKAL, 2610),
          instead=(CLUB_TYPE, 0), drop=(SHIELD_TYPE,)),
-    Gift("Scar's henchman", (weapon(BONE_GREAT_AXE), LEATHER_CHEST_ITEM, LEATHER_ARM_ITEM), (HENCHMAN,), PENS,
+    # (the object only: no region, so the pens' entity stays the henchmen's own object. As a clone it
+    # was left behind by the game's scripts, which move, turn and count "object 229": Scar's bout had
+    # two henchmen, Daaki's report of 2026-12-07; a saved game's is made one of them again, mend_kin)
+    Gift("Scar's henchman", (weapon(BONE_GREAT_AXE), LEATHER_CHEST_ITEM, LEATHER_ARM_ITEM), (HENCHMAN,),
          clone=(HENCHMAN_SWORD, 2611)),
     Gift("Village Hero", (weapon(JAVELIN),), (294,), instead=(BOW, 0)),
     Gift("Elite Guard", (weapon(JAVELIN),), (272,), instead=(BOW, 0)),
@@ -856,6 +860,55 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
         except KeyError:
             pass  # (a number of its taken in this copy of the game: no tome)
     return out
+
+
+# A clone is a person of the game's kind to its scripts no longer: they name people by object
+# ("object 229": every one of Scar's henchmen), and the game matches the map thing's object number
+# (THING_OBJECT) and the creature's (CREATURE_OBJECT, which its moves to another region look for,
+# and a save keeps), both the clone's own. So Scar's third henchman stayed in the pens when the
+# arena's script took the others to his bout (Daaki's report, 2026-12-07; played: the thing's number
+# alone mended still left him there). The other clones' groups are named the same way by their
+# scripts (the arena's gladiators in Merzol's fight and the escape, the guards, Ssurans, Magera,
+# miners, thri-kreen turned hostile or taken off the map by object). The clone's object only makes
+# the person: each pass, every person of a clone's object is given their kind's number back (KIN),
+# the items made from the clone's object staying with them (the creature's own lists); the objects
+# stay in SEGOBJEX for that. (Chests, racks and the skeleton are no people: no script moves theirs
+# as a group, and the skeletons' search script could give twice.)
+NOT_PEOPLE = (TREASURE_CHEST, WEAPON_RACK, SKELETON)
+CREATURE_COUNT = 512  # (the game's creature records: game.creature's)
+
+
+def kin(gifts: Sequence[Gift]) -> Dict[int, int]:
+    """Each clone's object (of GIFTS' people) -> its kind's."""
+    return {g.clone[1]: g.objects[0] for g in gifts if g.clone and g.objects[0] not in NOT_PEOPLE}
+
+
+KIN = kin(GIFTS + MAGIC)
+
+
+def mend_kin(gd, table: Optional[Dict[int, int]] = None) -> List[int]:
+    """Each person of a clone's object (TABLE, KIN) made their kind's, so that the game's scripts find
+    them with the rest: the map thing's number (THING_OBJECT) and the creature's (CREATURE_OBJECT,
+    negated: what the scripts' moves look for, and the save keeps); the things changed."""
+    table = KIN if table is None else table
+    base = gd.ds * 16 + game.THING_OBJECT
+    data = gd.guest.read(base, game.THINGS * 32)
+    creatures = table_pointer(gd.guest, gd.ds, game.CREATURES_PTR)  # (TableGone as an area loads: the next pass)
+    records = gd.guest.read(creatures, CREATURE_COUNT * game.CREATURE_SIZE)
+    done = []
+    for thing, index in sorted(gd.combatants().items()):
+        obj, = struct.unpack_from("<h", data, thing * 32)
+        at = index * game.CREATURE_SIZE + game.CREATURE_OBJECT
+        own = -struct.unpack_from("<h", records, at)[0] if at + 2 <= len(records) else None
+        kind = table.get(obj, table.get(own))
+        if kind is None:
+            continue
+        if obj in table:
+            gd.guest.write(base + thing * 32, struct.pack("<h", kind))
+        if own in table:
+            gd.guest.write(creatures + at, struct.pack("<h", -kind))
+        done.append(thing)
+    return done
 
 
 def region_chunks(region: int, rgn: Dict[Tuple[str, int], bytes], gifts: Sequence[Gift]) -> Dict[Tuple[str, int], bytes]:

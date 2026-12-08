@@ -357,6 +357,38 @@ What the mod's [new items](FEATURES.md#new-items) cost, the armour that needs sa
 their icons and names, what Alagorn tells of them, and Pehtucl's chest. Where each is, and what it does, is in the
 tables above.
 
+**How they get into the game.** All but the arena's ring and Thornwall (which the Loader hands over
+itself, while it runs) are written into the game's own data each time the Loader starts it. So the
+game makes them with their people and chests, and then keeps and saves them like its own. An item
+carried by one of a group is given to one person there, an object of their own in the Loader's copy
+of the region, so it shows only in a region the party hasn't yet entered in that game. People who
+fought bare-handed carry what the armed of their kind do. A thief can lift Pehtucl's ring,
+Shadowseeker, Gutterknot and Mindshard ([picking pockets](PLAYER-GUIDE.md#thieves-skills-and-picking-pockets)).
+
+**Wake of the Ravager's weapons in Shattered Lands.** Six of the sequel's weapons the game has none
+of (a two-handed sword, the lotulis, double spear and trikal, the javelin and darts) are in the shops
+of Teaquetzl and Kel's caravan, and on people of the like: the arena's gladiators, one of Scar's
+henchmen, the Drajian Guards, the Silt Runners, the White Sand Outlaws, Teaquetzl's Village Heroes and
+Elite Guards. Each has a [weapon spec](WEAPON-SPECS.md) of its own. Three come in metal too (a
+two-handed sword and a lotulis at Melkor's in Gedron, a javelin on the slave pens' weapon rack), and
+there are an obsidian lotulis for fire clerics and a bone great sword for water clerics (at Melkor's
+too). Magic ones come along the way through the game, the weaker early: Darts +1 on the arena's
+defiler champion; a Double Spear +1 at the Fields' gate; a Trikal +1 with the elven slavers; a
+Lotulis +1 at the Hot Springs; a Javelin +1 with the Silt Sea's ssurans; a Lotulis +2 in the Lower
+Castle; a Great Sword +2 in the Upper Castle; a Trikal +2 at the way into the Wyrm Belly; a Double
+Spear +2 at the gladiators' camp; a Great Sword +3 in Balkazar's treasure room; an Obsidian Lotulis +1
+on Dagger, the White Sand Outlaws' chief; and a Bone Great Sword +1 on Dakaren at the Silt Sea.
+
+**Scrolls on defilers.** With [defilers' scrolls](FEATURES.md#defilers-scrolls) on, each defiler in a
+fight has a 1 in 20 chance of carrying a scroll of a random preserver spell (the game's 69, and the
+new ones with the new spells on), found on its body when it dies. The defilers are those the game
+makes defilers, on either side: Balkazar, Wyrmias, Tara, the Troop Leader, the arena's Defiler, the
+Dark Spiders and the Spider Mother, the Hermit, and the thri-kreen Click-tunk!, Churr-te-tunk! and
+Cheee-smak-tunk!. Kalzith keeps his own. It is the game's own kind of scroll (3,000 a spell level to
+sell). Each defiler is rolled for once a fight, the arena's later ones too. A fight played again from
+a save is a new chance, and a game saved mid-fight keeps the scroll given. The dice log doesn't show
+the roll.
+
 ### Carried lights
 
 | Item | Worn | Shattered Lands | Wake of the Ravager |
@@ -519,6 +551,20 @@ Darts +1 and Javelin +1 shine green. The Lotulis +2, Trikals and Great Swords sh
 blue, and the Double Spear +2 shines fire. The Cahulaks +2 shimmer blue; the Cahulaks +1,
 Emberlash and Ironwhirl carry fire. Spell arrows' heads, not the quiver, take their spell's colours, with icy blues for
 Chill Touch, gold and white for Shocking Grasp, and violet for Vampiric Touch.
+
+**The game's own magic items.** The game makes most of its magic items' icons shine in the
+inventory, a shop and on the ground, but left some still. The Loader gives 20 of them the shine of
+the others: the Parting Staff, the Chameleon Gloves, the Hornblade, the Cahulaks +1 (now
+Legcrusher's), Dag's Dagger, the Terror Blade, Blackmace, the Shimmer, Drake and Silk Armor,
+Tanelyv's three pieces, Grey's arm and leg pieces, the Living Cloak, the Golden Torque, Light of
+Dawn, El's Ring and the Orb of Knowledge. The three that shared a plain item's picture get one of
+their own, and the Silk Armor and the Living Cloak shimmer green. Twelve more had a glint of a pixel
+or two, too small to see; they get a shine as the rest, in the same colour: the Helm of Might,
+Soulcrusher, the magic arrows, El's Drinker, Balk's Staff, El's Shield, the Helm of Contemplation, the
+Quicksilver Glove, the Wand of Missiles, the Wildwynd Wand and two necklaces. The mod's own magic
+items are never in fire by default: they shine as their story has it (fire for the burning ones,
+such as the Searing Blade), else in the colour Wake of the Ravager gives its own of that kind (water's
+blue, the air's white and blue, violet or green). The games' own glows cover 3 to 12% of an icon.
 
 Dropped items show their icons on the map. A magic weapon glints on its wielder's figure
 in the same colours. The game's names are at most 15 letters, so the rings are

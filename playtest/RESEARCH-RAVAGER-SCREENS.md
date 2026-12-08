@@ -3,7 +3,8 @@
 Part of the playtest guide's [research recipes](RESEARCH.md) (read the startup procedure of
 [PLAYTESTING.md](PLAYTESTING.md#startup-procedure) before any in-game test). Tools: [TOOLS.md](TOOLS.md).
 The sequel's picture cache, figures, shadows and shine, what's on screen where, its fights and spells,
-its screens, item boxes, item types and weapons, its map and its combat log's panel. Setting up and
+its screens, item boxes, item types and weapons, its map and its combat log's panel, and [its grabs, outfits and creation pictures](#its-grabs-outfits-and-creation-pictures).
+Setting up and
 driving the sequel: [RESEARCH-RAVAGER.md](RESEARCH-RAVAGER.md).
 
 **Its picture cache** (2026-11-20): the loader at 2A568h (SL's 25FA6h) keeps SL's 300 slots, 16 bytes each
@@ -490,3 +491,25 @@ copy up as long as before (the top is drawn first): draw again only where the co
   standing after 20 (`fight` and `tabfight` both). Computer Control then won it in under two minutes: in
   the fight, the top-left icon (22,17) opens USE, the small lower icon by each living member's figure (98,53;
   47,113; 98,113), Escape.
+
+## Its grabs, outfits and creation pictures
+
+(Moved from the guide's [creation screen](PLAYTESTING.md#the-creation-screen), [inventory](PLAYTESTING.md#inventory-looting-selling-and-shops)
+and [pictures for the docs](PLAYTESTING.md#pictures-for-the-docs), 2026-12-07.)
+
+- **The creation screen's full-length picture in the sequel** (logs/2026-11-27-creation-inventory-pictures.md): the inventory's painting for
+  the classes picked, as in Shattered Lands (DSCLOG2's
+  CR_FIGURE, CR_DRAW from KP_CLASS and CR_HP), its no-class picture Shattered Lands' own (inventoryart.rav_chunks'
+  class-less keys, 2026-11-29).
+- **The thri-kreen's no-class painting in the sequel** (logs/2026-11-29-thri-kreen-portrait.md): at a native 320 × 200 window the sequel places the 79 × 95 painting at (11, 13).
+- **The creation screen's figure in the sequel** (logs/2026-11-27-creation-figure-outfits.md): it wears the class's outfit
+  from the screen's first draw too (CR_HP draws it again once a new character's class is set,
+  2026-11-29). **After DONE the sequel leaves its creation pointers (DS:1429h, 142Dh) on the member made** (its
+  own sheet and creature) until the next NEW or EDIT: SMALL_KEY tells the two apart by the sheet
+  (logs/2026-11-29-ravager-noclass-portrait.md).
+- **The sequel's class outfits** (logs/2026-11-27-ravager-class-outfits.md): `ravdress` dresses only with the dice log attached (`ravdice.py`; its `dress` pass), the copy's pictures plain until then, and only with `game_dir` (Shattered Lands' folder) in `obsidian-edition/settings.json`: a fresh container has none and the dresser never starts, quietly (2026-11-29). Only the leader is drawn outside a fight: keys 1-4 make each member the leader, to see each outfit. Thy'rokh (the thri-kreen) has none. `RAV_SKIP=class_outfits` is the control. The inventory's party column and the creation screen's small figure (DSCLOG2's SMALL_FIG) need no dice log: their pictures are keyed by figure and classes, made at the copy. On the creation screen it follows every class, race and portrait click; with no class it is the stock figure (a class-less key quit the game with "Math Err").
+- **Wake of the Ravager's screen in its own pixels and colours** (logs/2026-11-28-outfits-vs-stock.md):
+  `shot.sh` is Shattered Lands' capture only. The sequel's grab (`ravload.sh`'s `$WORK/rav-loaded.png`, or
+  `import -window`) is 640x480, each game pixel twice across and 2.4 times down, in ImageMagick's own palette: take
+  every second column and row `int((y+0.5)*2.4)` for the 320x200 picture, and the region palette
+  (`ravitems.region_palettes`, each 6-bit value as `v*4+v//16`) for the game's colours (region 1 is Tyr's).

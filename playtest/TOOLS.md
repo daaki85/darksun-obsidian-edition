@@ -80,6 +80,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `itemplus.py ITEM PLUS` | item ITEM's (its number in the item table, carried.py's second column) plus byte (+14h) set: a plain piece made magic for a picture (docs/magic-glint.gif: Gerakis's leather pieces +2, the Loader dressing them with... |
 | `kalprobe.py HEX` | a script probe for a test in Shattered Lands, ravprobe.py's twin: Kalzith's talk (GPL 218 from 1, the Loader's script, in obsidian-edition/dos/GPLDATA.GFF) replaced by the script commands HEX, then return and exit. |
 | `killfoes.py` | kill every foe in memory (aging.kill), not the arena's prisoners. |
+| `kincheck.py [OBJ ...]` | the map things of each object named (default: Scar 87, his henchmen 229 and the old clone 2611, the arena's gladiators 181 and the trikal one's clone 2610, Merzol 180) with their squares, and the creatures whose own... |
 | `kinds.py [CREATURE=KIND ...]` | a creature record's monster kind (+16h: 0 people; |
 | `kitbegin.sh` | Shattered Lands started afresh for kitsweep.py: the game's own roster (CHARSAVE.GFF from __support/save: the roster holds 24 characters, and a 25th made stops the game with "CHARSAVE.GFF file not found"), start.sh,... |
 | `kitdrive.py` | helpers for driving Shattered Lands' creation screen by script (kitsweep.py): clicks by the game's pointer, the creation sheet's race, classes and kit byte, shots. |

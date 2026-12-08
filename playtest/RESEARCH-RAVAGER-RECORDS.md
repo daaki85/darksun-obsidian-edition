@@ -4,7 +4,8 @@ Part of the playtest guide's [research recipes](RESEARCH.md) (read the startup p
 [PLAYTESTING.md](PLAYTESTING.md#startup-procedure) before any in-game test). Tools: [TOOLS.md](TOOLS.md).
 The sequel's transfer program and the Loader's transfer, its 48h sheet, the TOC the Loader writes, its AC and
 save modifiers, the kits, STORE and RECALL, saves, looting and keys, weapon specs, the starting gear, picking
-pockets, spell arrows and item weights. Setting up and driving the sequel: [RESEARCH-RAVAGER.md](RESEARCH-RAVAGER.md).
+pockets, spell arrows and item weights, and [its inventory, items and shops](#its-inventory-items-and-shops) by clicks and
+for a test. Setting up and driving the sequel: [RESEARCH-RAVAGER.md](RESEARCH-RAVAGER.md).
 
 **Its transfer program, CHARTRAN.EXE** (2026-11-19; the study in
 [reports/wake-of-the-ravager.md](../reports/wake-of-the-ravager.md)): `sh chartran.sh SAVE.SAV OUTDIR
@@ -784,3 +785,45 @@ keeping each one's creation screen, View Character, inventory and Effects shots.
   DSCLOG2 handler in the segment ending "jmp ms_flags", a label of the tail (THE IMAGE'S PARTS): nasm assembles
   the tail's offset and the game runs whatever is there. Bisect such a death with `RAV_SKIP=name` (one patch off a
   run); `tests/test_dsclog2_room.py` now fails on any jump or call into another part.
+
+## Its inventory, items and shops
+
+(Moved from the guide's [inventory, looting, selling and shops](PLAYTESTING.md#inventory-looting-selling-and-shops)
+and its [creation screen](PLAYTESTING.md#the-creation-screen), 2026-12-07.)
+
+- **To see the sequel's item report**, free a party item's record with a test edit (its +0 word 0:
+  logs/files/2026-11-27-ravager-item-watch-edit.py): two seconds on the dice log names the report in
+  `obsidian-edition/crash-logs/` (git ignores it); an item of an ordinary type (an arrow, 6) freed says nothing.
+  **The sequel's inventory and shop by clicks** (logs/2026-11-27-ravager-item-watch.md): its window is
+  640x480, so a game y is the window's / 2.4 (not / 2): Ar'Anda's left hand 173,90, missile 65,50, right
+  hand 65,91, portraits 30,21 / 30,71, backpack 196,27 / 45 / 63 / 81, DROP 206,135. In Notaku's shop SELL is
+  292,164 (an item on the pointer first), TAKE IT 145,92, the list's first place 253,88, MORE 255,164; the
+  list is drawn one change behind, so read `ravshop.py shop` before buying. **An item's AC in the sequel** (logs/2026-11-29-docs-pictures-bracers.md): the
+  inventory panel's `AC:` line (with `ravdice.py` attached), after another portrait and back, twice; an item's
+  slot byte (+13h) written in memory moves it (0 the arm slot, 14 and up the pack). Read each step right after its
+  edit: a save left open in the inventory can run on into a fight. A one-use scroll's spell icon
+  out of a fight gives a casting pointer that found no valid target; a right-click ends it.
+  **A defiler for a test** (logs/2026-11-27-ravager-defiler-scrolls.md): `ravjump.py 0x34 45 32` (the Pyramid,
+  RGN034, among its five Defilers, creatures 15, 17, 21, 22 and 23, object 363 in the running game) with
+  `RAV_DEFILER_CHANCE=100`. `ravjump.py`'s REGION is the region file's hex number: 0x22 (34 decimal) asks for
+  RGN022.GFF, which the game hasn't, and it quits to DOS printing the name (DOSBox closes; stock does the same).
+  For a defiler in a smaller fight, give one of Tyr's ambush's Draxans (creatures 25, 26, 29, 31 in the fight; 5,
+  7, 8 are the street's, not in it) the Defiler's object (logs/files/...-defiler-crobj.py `25 369`) and start the
+  dice log again (a running log keeps its answer for the fight). The pointer's mode (DS:1440h: 1 walk, 4, 2 the
+  eye; 0 while a container is open, DS:05D6h its thing) tells which a right-click gave.
+  The USE screen opens from the top-left icon (22,17); there the inventory is (75,171), View Character
+  (170,188), the portraits (30,23 / 30,71 / 30,121 / 30,167) on the inventory screen.
+- **The sequel's inventory** (logs/2026-11-29-leather-bracers.md): the same places as above (arm 66,70, chest
+  173,70, the pack's first cells 196,28 and 215,28; `ravclick.py` at game pixels); an item held over another
+  portrait goes to that member. A mod item's box shows its name only with the dice log attached (`ravdice.py`:
+  DSCLOG2's ITEM_NAMES come with it), so `ravload.sh` alone shows a blank name line. A thri-kreen's arm slot
+  refuses bracers ("THRIKREEN CAN'T USE"); `ravlevel.py set` (race 1) for a test of a druid's.
+- **The Chitinward, thri-kreen only armour, in the sequel** (logs/2026-11-30-chitinward.md): on held items,
+  `ravsetitem.py ITEM 19907:2 ITEM 19908:2 ITEM 19909:2` (the greater set's objects, `ravgear.picture_object`; 22740, 22742 and 22744 are the numbers saves before #496 gave them, which the Loader repoints on load; Thy'rokh is combatant 2 of
+  `ravager-after-ambush`, Ar'Anda 0).
+- **The sequel's inventory portraits** (logs/2026-11-30-chitinward.md): the portraits are at game (30, 25), (30, 71), (30,
+  117), (30, 162).
+- **Backpack gear for a sequel member, for a test** (for the shop's S): `pickpocket.place` inside the dice log's
+  `_items_writable()` (a slot number alone leaves the item in the worn list, which S never reads).
+- **The sequel's shop prices need the dice log** (logs/2026-12-02-shop-stack-price.md): The sequel's rules words stay 0 until `ravdice.py`
+  attaches (`ravshop.py helper`): a shop test without it runs the game's own prices.

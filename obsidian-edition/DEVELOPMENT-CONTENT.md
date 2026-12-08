@@ -961,6 +961,16 @@ number first, a person's at +6), with its own two bone polearms (Thornwall
 comes onto it later: [Semyon](#semyon)), in Kalzith's copy of `RGN29.GFF` (one copy of the pens: with Kalzith
 off, the rack's alone). The Elven Leader's Gythka +2 is his own Gythka +1 (in
 his pack, object 124, and the item object 2534 his script gives) made +2.
+A person given an object of their own is no longer one of their kind to the game's scripts,
+which name people by object (scripts 3 and 137 move "object 229", every one of Scar's henchmen,
+to the arena for his bout), and the game matches the map thing's number and the creature's (its
++6, negated, which a move to another region looks for and a save keeps): so the dice log, each
+pass, gives each such person their kind's number back in both (`worldgear.mend_kin`, its table `KIN`:
+every clone of a person; not the rack, the skeleton or the chest), its items, made from its own
+object, staying with it. Scar's third henchman (2611, a two-handed sword until 2026-12-05) was
+left in the pens that way, so Scar's bout had two (Daaki's report, 2026-12-07): with the same
+gear as the others he needs no object of his own, and his entity in the pens is the game's again
+(2611 kept for a saved game's, which `mend_kin` makes 229).
 (People of a kind share an object, so every Tari, Renegade and Wild Mul carries
 theirs; the caravan's buried chest is an object the dig's script makes, and has
 the Boots of Elvenkind in it.) The Elven Leader's script (46, in the scripts'

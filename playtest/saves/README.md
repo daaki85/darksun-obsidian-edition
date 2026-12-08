@@ -8,6 +8,12 @@ cannot be loaded in a fresh install (2026-11-01).
 
 ## Saves made in a play
 
+- `pens-scar-clone-old` (2026-12-08): a new game with the ready-made party made with 2.21.0's
+  worldgear (Scar's third henchman and the trikal gladiator clones, objects 2611 and 2610, in the
+  pens' things and creatures), through the arena's waves, Kurzak's Goodbye and `follow.py 29`: the
+  party at his stop (1592, 520), the arena count 1. With today's Loader `kincheck.py` shows the
+  clones made 229 and 181 (`worldgear.mend_kin`); `setcount.py 4` and a rest make the next trip
+  Scar's ([log](../logs/2026-12-08-scar-third-henchman.md)).
 - `pens-after-arena` (2026-11-01): a new game with the ready-made party, through the arena's
   waves and out by the gate; in the slave pens (region 29h), Kurzak just met, party at
   (1672, 344). Cermak is a 2nd-level preserver. Nothing else done in the pens. Its

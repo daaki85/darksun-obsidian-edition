@@ -52,6 +52,11 @@ the step forward) ends in the arena's first fight (region 2Ah), party at about (
   only in a new game: `pens-fire-count4`'s Scar still swung his old long sword. The route for it: a
   new game through the arena (about 25 minutes, above), Goodbye to Kurzak, `follow.py 29`,
   `setcount.py 4`, the fire room and its rests, `toarena.sh`.
+- **Scar and his henchmen live in the pens** (`RGN29.GFF`'s entities 341 for Scar, 306, 346, 347 for
+  the henchmen, object 229): on Scar's trip script 137 (at CC4h) moves "object 229" to the arena (2Ah, at
+  11, 32), finding them by the creature record's object (+6, negated), which a save keeps. A henchman
+  of another object stays in the pens (2026-12-08: a clone, 2611, left the bout two henchmen).
+  `kincheck.py` lists the things and creatures of each object.
 - The cluebook (#13): "Follow Kurzak to and from the pens when fighting in the Arena."
 - After Scar's death in the arena the next visit is the champions' bout. Scar's bout opens with his
   talk: 5 ("No more talk. I'm committed.") fights.
@@ -162,6 +167,10 @@ The way to the grate, from the scripts and the region file, and the cluebook:
   Time's run out!"), then the alarm and a fight with every guard ([as it went
   twice](HISTORY.md#the-pens-kurzaks-patience-and-the-alarm-fight)). `toarena.sh` answers the call
   (up to the arena).
+- **A rest takes about 10 seconds** after the slow press on the ring (the fire is lit, the party
+  walks to it, then "rests 8 hours" lines in the dice log): wait 14 s before the next click, or the
+  next press is lost (2026-12-08). A shot is 320x240 and `click.py` takes the game's 320x200: a
+  point at shot y is at game y = shot y / 1.2.
 - **The fire room's door**: with the door open, the walk arrow on the room's floor (screen 240,160,
   camera 1656,720) takes the party in. The closed door is the gold pole; **a look click on an open
   door closes it**: check a shot before clicking a door. **In a new game** its door is shut: from
