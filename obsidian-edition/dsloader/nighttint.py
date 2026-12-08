@@ -29,8 +29,7 @@ MARK = b"NIGHT"  # right before NIGHT_ON in the tail: a helper without it (one o
 CYCLED = frozenset(range(16)) | frozenset(range(240, 249))  # Shattered Lands' cycled colours (icons.FIRE): kept
 # as they are, and never given to another colour
 DAY = 24 * 3600
-START = 8 * 3600  # the clock's 0 is 08:00 of the first day to the light (Daaki's choice, 2026-11-30: the game's
-# clock starts at midnight, and the opening in the arena is a day's)
+START = game.CLOCK_START  # the clock's 0 is 08:00 of the first day (game.CLOCK_START)
 STEP = 15 * 60  # the light changes every quarter of an hour of the game's clock
 # The light through the day: (hour, red, green, blue), each a part of the colour kept; between two, a
 # straight line. Night blue and dim, dawn and dusk warm, noon a little warmer than the colours as drawn.

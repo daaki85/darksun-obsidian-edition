@@ -59,6 +59,11 @@ Releases, newest first (2.17.1 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the Loader, both games** (branch `claude/panel-clock-time-of-day`): the combat log's header, the journal
+and the autosave and quick save names said the game's time from 00:00 of day 1, while the light (day and night)
+counts the clock's start as 08:00: at 11 at night by the light the header said "15:00". They all count from 08:00
+now (`game.CLOCK_START`), so a new game starts at "Day 1, 08:00", and the hour shown is the hour the map is lit for.
+
 **Changed: a spell that can't touch its target says why** (branch `claude/spell-immunity-lines`, Daaki's ask after
 the thri-kreen Hold Person: "perhaps all spells should say when a creature is immune"). Both games drop a spell on an
 immune target before any saving throw, with no word; the dice log now names the reason for a spell aimed at one

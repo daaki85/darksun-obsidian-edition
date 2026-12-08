@@ -42,7 +42,7 @@ class Game:
 
     def __init__(self):
         self.guest, self.ds = Guest(), DS
-        self.area, self.fight, self.clock = 0x29, False, 86400 * 46 + 14 * 3600 + 20 * 60
+        self.area, self.fight, self.clock = 0x29, False, 86400 * 46 + 6 * 3600 + 20 * 60  # (Day 47, 14:20: the clock's 0 is 08:00)
         self.camp = False
         struct.pack_into("<H", self.guest.m, HDR + q.TSR_TAIL_SEG, TAIL_SEG)
         struct.pack_into("<H", self.guest.m, HDR + q.TSR_SAVE_OFF, SAVE_OFF)
@@ -121,12 +121,12 @@ class SlotTests(unittest.TestCase):
         self.assertEqual(q.next_slot(self.game, (1, 2)), 2)
 
     def test_names(self):
-        clock = 86400 * 46 + 14 * 3600 + 20 * 60
+        clock = 86400 * 46 + 6 * 3600 + 20 * 60  # (14:20: the clock's 0 is 08:00 of day 1, game.CLOCK_START)
         self.assertEqual(q.quick_name(clock), "Quick - Day 47, 14:20")
         self.assertEqual(q.quick_name(None), "Quick")
         self.assertEqual(q.auto_name("The slave pens", clock), "Auto - Day 47, 14:20 - The slave pens")
         self.assertEqual(q.auto_name("after a fight", clock), "Auto - Day 47, 14:20 - after a fight")
-        long = q.auto_name("A very long name of an area that goes on", 86400 * 1234 + 5)
+        long = q.auto_name("A very long name of an area that goes on", 86400 * 1234 - 8 * 3600 + 5)
         self.assertLessEqual(len(long), q.NAME_MOST)
         self.assertTrue(long.startswith("Auto - Day 1235, 00:00 - A very long"), long)
 
