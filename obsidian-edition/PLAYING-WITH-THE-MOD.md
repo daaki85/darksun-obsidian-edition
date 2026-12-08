@@ -378,14 +378,17 @@ journal and the quick saves' and autosaves' names all count from there. With **D
   in Wake of the Ravager's Tyr, say) the street seen through the doorway has the room's tint. Step
   outside and the whole view takes the street's tint.
 - **Fires** and other animated colours keep their glow.
-- **Carried lights.** Each party member can carry a light: a torch in hand lights 20 pixels around
-  its carrier, a hooded lantern in its own square below the waist 29, and the Eternal Light Coin at
-  the neck 40, in blue-white. The widest a character wears lights the map, and it moves with them.
+- **Carried lights.** Each party member can carry a light: a torch in hand lights 30 pixels around
+  its carrier, a hooded lantern in its own square below the waist 44, and the Eternal Light Coin at
+  the neck 60, in blue-white. The widest a character wears lights the map, and it moves with them.
   A held torch burns for an hour of game time, and a completed rest refills it; the lantern and the
   coin never run out. Where to find them, their fuel and the lantern square: [carried
   lights](ITEMS.md#carried-lights) (spoilers).
 - **Lights in the world.** Burning wall torches, candles, braziers, glowing coals and fire
-  elementals light their surroundings. An empty bracket or a cold fire ring stays dark. Some guards,
+  elementals light their surroundings: a wall torch or a brazier as far as a carried torch, an open
+  fire or a fire elemental as far as a lantern, a candle 18 pixels and banked coals 24, each as bright
+  at its heart as a torch. In Dark Sun Recompiled's wide view they light the whole wider map, not
+  only its middle. An empty bracket or a cold fire ring stays dark. Some guards,
   miners and other local people carry torches or lanterns indoors and at night. A hostile bearer the
   party defeats can leave a usable light in the loot. A guard's torch follows the guard, and has an
   hour of fuel when recovered.

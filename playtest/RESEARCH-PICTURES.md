@@ -536,6 +536,26 @@ Recipes that use pictures to look into the game rather than to make a docs pictu
   Compare one source after the VGA redraw has finished and the DOSBox window has returned to its normal
   size. [Fire Fields trace](logs/2026-12-03-light-review-5.md)
 
+- **A carrier's light without an item edit, and the sizes built** (2026-12-08, logs/2026-12-08-brighter-wider-lights.md):
+  `lightprobe.py A B C D` writes the night pass's four party bytes (0 none, 1 torch, 2 lantern, 3 coin) and redraws;
+  the Loader writes them only when the party's worn lights change, so they stay with the dice log running. With no
+  arguments it reads them, WORLD_ON, how many things have a profile and the radii and tables the helper was built
+  with (`light_sizes.inc`; a helper of before 2026-12-08 shows other bytes there). It finds DOSBox or the program by
+  `dsun.pid`/`rav.pid`. The pass has light tables only once the Loader wrote them: night, with a map light in the
+  area (the pens' braziers, a Tyr soldier). **The hour**: `gameclock.py 23` (SL; `gameclock.py 0` from a morning
+  save sets the clock below zero, use 23) and `ravclock.py 23` (the sequel). In `pens-after-arena` the jump brings
+  Kurzak's call ("Gerakis! Get up here!"): one click on its box (`click.py 200 40`) and the view redraws; the
+  pens' three braziers are in view as it loads (camera 1512, 240). In `ravager-after-ambush` hide the combat log
+  first (`L` to the sequel's window: `panel.sh` finds the first window, not the sequel's) or it covers the party.
+  **The sequel's dice log by hand**: from `obsidian-edition/`, `python3 ../playtest/session.py start
+  $WORK/dice.pid python3 -u -m dsloader dicelog --pid $(awk '{print $1}' $WORK/rav.pid) > $WORK/dice.txt`
+  (ravload.sh starts none; without it the pass stays off); `session.py stop $WORK/dice.pid` before the next
+  (a pid file left behind says "stop the previous session ... first"). **Recompiled's wide view**: after
+  `loadsave.sh` with `PT_TARGET=recomp`, `xdotool windowsize W 1280 720` (Xvfb's 1024 caps it at 1024 wide) and
+  `import -window W` whole; an older `wide.c` to compare against: build it alone (`git show origin/main:runtime/wide.c`
+  over it, `cmake --build build/cmake`, copy `dsun`, put the file back, build again) and run it with
+  `DSUN=/tmp/dsun-old DSUN_BUILD=<program>/build/ds1o`: the lists are the helper's, so it runs.
+
 ### An icon's shimmer
 
 - **An icon's shimmer** (logs/2026-11-18-item-glows.md): the game cycles four runs of the palette

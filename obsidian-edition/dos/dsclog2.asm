@@ -129,6 +129,8 @@ light_equipment dd 0
 world_mark db 'WLD1'
 world_on db 0
 world_profiles times 320*2 db 0
+%include "light_sizes.inc"
+           LIGHT_SIZE_TABLES
 NAMES_ROOM  equ 162                 ; (ITEM_NAMES: SITE_NAME's)
 NAME_KEPT   equ 16                  ; (each: 15 letters at most and a NUL, as DSCLOG's EXTRA_NAMES)
 NAME_STORAGE_ROWS equ NAMES_ROOM + 1  ; last name uses two rows; SITE_NAME still rejects index 418
@@ -11665,7 +11667,7 @@ night_draw:
         je .ordinary
         cmp byte [light_count], 1
         jne .overlap
-        cmp word [light_centres+4], 3
+        cmp word [light_centres+4], STAMP_KINDS
         ja .overlap
         call light_single_row
         jc .rowend

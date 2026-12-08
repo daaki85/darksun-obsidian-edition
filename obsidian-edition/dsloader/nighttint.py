@@ -80,8 +80,11 @@ def carriers(gd, offset):
 def light_tables(palette, rgb, keep):
     # The outer edge shares the ambient hue. Two stronger bands for firelight
     # and two for the blue-white coin are all mapped from the original pixels.
+    # Each a part of the way from the hour's light to its target: brighter since
+    # Daaki's 2026-12-08 ask (they were 0.20, 0.56, 0.94, 0.54, 0.90), the core
+    # now the target itself.
     warm, cool = (1.16, 0.98, 0.72), (1.0, 1.09, 1.24)
-    bands = ((0.20, (1, 1, 1)), (0.56, warm), (0.94, warm), (0.54, cool), (0.90, cool))
+    bands = ((0.32, (1, 1, 1)), (0.70, warm), (1.0, warm), (0.66, cool), (1.0, cool))
     return b"".join(night_table(palette, tuple(a + f * (b - a) for a, b in zip(rgb, target)), keep)
                     for f, target in bands)
 
