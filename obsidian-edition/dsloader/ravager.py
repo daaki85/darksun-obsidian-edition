@@ -450,12 +450,13 @@ PATCHES: Tuple[Patch, ...] = (
     # attacks of opportunity (SL's aoo_*, DSCLOG2's ATTACKS OF OPPORTUNITY): the walk loop's distance test
     # (1E797h: the blow when the mover walked out of reach), the blow's end (1E7EAh: the striker's turn put
     # back) and the byte no longer cleared after it (1E7F6h), a creature's turn's start filling its byte with
-    # its blows (5BAE0h), and the computer's turn end no longer marking one (5D933h: every creature threatens)
+    # its blows (5BAE0h), and the turn end on Guard (5D933h: the END MOVE menu's GUARD and the computer's turn
+    # with its attack kept) marking the byte's top bit (AOO_GUARD), so Guard strikes an enemy stepping beside
     Patch("aoo_test", 0x23997, bytes.fromhex("5657900ee8512283c4043d0100"), _site(211, 13)),
     Patch("aoo_post", 0x239EA, bytes.fromhex("0bc0750e"), _site(212, 4)),
     Patch("aoo_kept", 0x239F6, bytes.fromhex("26c6871a0b00"), b"\x90" * 6),
     Patch("aoo_round", 0x5BAE0, bytes.fromhex("26c6871a0b00"), _site(213, 6)),
-    Patch("aoo_no_mark", 0x5D933, bytes.fromhex("26c6841a0b01"), b"\x90" * 6),
+    Patch("aoo_guard_mark", 0x5D933, bytes.fromhex("26c6841a0b01"), bytes.fromhex("26808c1a0b80")),
     Patch("aoo_shot", 0x20F3E, bytes.fromhex("26f787d8010200"), _site(119, 7)),
     # A creature ordered to go to another measured to the square (Y, Y): the sequel's positions are
     # 25h-byte rows (+67C5h X, +67C7h Y), its second read at 2410Ch, so its own byte

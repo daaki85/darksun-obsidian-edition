@@ -308,7 +308,7 @@ MANUAL_DEVOURER, MANUAL_BAY = 15, 16
 # +0Ah its wounds this fight, +0Ch the AC it now has (no worse than AC 10)
 MANUAL_PIERCE = 18
 PIERCE_TO_HIT = 4  # (DSCLOG's: the round's first gythka swing in melee)
-MANUAL_AOO = 17  # (DSCLOG's MN_AOO: +6 the one struck, +8 the striker, +0Ah its blows left, +0Ch 0 a walk, 1 a shot, 2 bare hands)
+MANUAL_AOO = 17  # (DSCLOG's MN_AOO: +6 the one struck, +8 the striker, +0Ah its blows left, +0Ch 0 a walk, 1 a shot, 2 bare hands, 3 a Guard)
 DEVOURER_CHANCE = 25
 STINK_SAVES, STINK_UNDEAD, STINK_IMMUNE = 0, 1, 2
 # DSCLOG's rest (game.RULE_REST: REST_PRE, REST_HP, RS_REC): raw = what; a cast at rest (REST_CAST): its
@@ -3574,7 +3574,10 @@ class DiceLog:
             return [f"    {self._name(a)} can't touch {name}: Protection from Evil keeps an intellect devourer "
                     f"at bay"]
         if e.raw == MANUAL_AOO:
+            b = (b or 0) & 0x7F  # (the may-react byte's top bit is its Guard: DSCLOG's AOO_GUARD)
             more = "no more" if not b else f"{b} more"
+            if c == 3:
+                return [f"{self._name(a)}, on Guard, strikes {name} as it steps into reach"]
             did = {1: "shoots in", 2: "fights bare-handed in"}.get(c, "walks out of")
             return [f"{name} {did} {self._name(a)}'s reach: an attack of opportunity ({more} this round)"]
         if e.raw == MANUAL_PIERCE:

@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Guard strikes again** (branch `claude/guard-strikes-again`, Daaki's report): since attacks of
+opportunity (#437) GUARD did nothing, in both games: the rule had taken the game's may-react byte, which Guard
+sets, and struck only for a walk out of reach. A turn ended on Guard now sets the byte's top bit, and the member
+strikes the first enemy that steps beside it with its whole set, as in the game; foes that end a turn without
+attacking guard again too. DSCLOG +32 bytes, DSCLOG2's tail +48. Played in both games
+([log](playtest/logs/2026-12-09-guard-strikes.md)).
+
 **Changed: no READ LANG. on the Effects screen in Recompiled's wide view** (branch `claude/wide-effects-read-lang`,
 both games): the wide inventory's Skills already give a thief's read languages as READ, so the Loader sets the
 helpers' new `EF_WIDE` byte (DSCLOG's +307, DSCLOG2's +2079, both unused till now) for a wide game and

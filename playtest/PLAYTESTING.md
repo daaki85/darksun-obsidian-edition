@@ -1093,6 +1093,11 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
      fight](#walking-the-view-and-doors)); the party's squares on the walk map are
      DS:0546h (x, y a member; 129, 99 for one with none, as the leader at the ambush's start,
      whose square others can then walk onto).
+   - **G puts the member on Guard** with no menu up (both games; the END MOVE menu's GUARD the same): a
+     loop pressing G on each party turn guards the whole party. In `fountain-user` Pehtucl walks up within
+     two or three rounds, a quick case for a Guard or a walk-out test; the may-react bytes
+     (`(load + 3931h) * 16 + 231h + creature`) hold the blows left, the top bit the Guard
+     (logs/2026-12-09-guard-strikes.md).
 6. **Spells**: USE (24,17), the level page (LEVEL at 196,171), the icon, then the target; check
    the dice log for the spell's line before going on. The detail: [Casting spells for a
    test](#casting-spells-for-a-test).

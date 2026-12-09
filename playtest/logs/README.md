@@ -522,6 +522,7 @@ schedules and diffs a log made or used.
 | [2026-12-08](2026-12-08-log-colours-retake.md) | Six docs pictures retaken for the combat log's colours (#676): the in-game panel's four (monster names #FF9A75 in the fountain's palette) and the Loader's two dice-log pictures (#FF8484); Recompiled's wide view not (no build here) |
 | [2026-12-08](2026-12-08-wide-pictures-retake.md) | Recompiled's three wide-view docs pictures retaken (the mod README's temple fight, Recompiled's arena night fight and Tyr day and night with the Eternal Light Coin) at 1920x1080, whole game pixels, for the log's colours (#676) and the brighter, wider lights (#677, recompiled #163) |
 | [2026-12-09](2026-12-09-wide-effects-read-lang.md) | No READ LANG. on the Effects screen in Recompiled's wide view (mod #684): both games wide without it and their inventories' READ, and both at 4:3 with it |
+| [2026-12-09](2026-12-09-guard-strikes.md) | GUARD strikes an enemy that steps up again, both games; walking out of reach still draws blows |
 
 ## files/
 

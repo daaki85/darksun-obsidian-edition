@@ -675,14 +675,16 @@ PATCHES = (
     # loop's tests of a slot (the may-react byte and on; 1AD04h, past "mov ax,3931h", whose word DOS
     # relocates), the blow's end (1AD81h: the striker's turn put back) and the byte no longer cleared
     # after it (1AD88h), a creature's turn's start filling its byte with its blows (5778Bh), and the
-    # computer's turn end no longer marking a creature that kept its attack (591FEh: every creature threatens)
+    # turn end on Guard (591FEh: the END MOVE menu's GUARD, 1DC15h, and the computer's turn with its attack
+    # kept, 57F28h) marking the byte's top bit (AOO_GUARD) where it set the byte 1: a member on Guard strikes
+    # the first enemy that steps beside it, as in the game, beside the rule's blows
     Patch("aoo_test", 0x20104, bytes.fromhex("8b5ef48ec02680bf3102007503e9cc00"), _site(AOO_TEST_SITE, 16)),
     Patch("aoo_post", 0x20181, bytes.fromhex("0bc0750e"), _site(AOO_POST_SITE, 4)),
     Patch("aoo_kept", 0x20188, bytes.fromhex("8b5ef48ec026c687310200"), b"\x90" * 11),
     Patch("aoo_round", 0x5778B, bytes.fromhex("26c687310200"), _site(AOO_ROUND_SITE, 6)),
     Patch("aoo_swing", 0x58C14, bytes.fromhex("3b46f8"), _site(AOO_SWING_SITE, 3)),
     Patch("aoo_shot", 0x1E03A, bytes.fromhex("26f787d5010200"), _site(AOO_SHOT_SITE, 7)),
-    Patch("aoo_no_mark", 0x591FE, bytes.fromhex("26c684310201"), bytes.fromhex("909090909090")),
+    Patch("aoo_guard_mark", 0x591FE, bytes.fromhex("26c684310201"), bytes.fromhex("26808c310280")),
     # ... a creature ordered to go to another (its order not a square, 2081Dh) measured how far it
     # had to go to the square (Y, Y) of where the other stood: both words read from +669Fh (the Y),
     # so a creature away from the party skipped its turn's walk (over 18h squares, 20860h) or went on
