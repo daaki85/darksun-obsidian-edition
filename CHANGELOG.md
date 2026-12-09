@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the race notes say infravision** (branch `claude/infravision-race-notes`, Daaki's ask): the creation
+screen's race box (Recompiled's wide view, both games) and the guides call it what it is, infravision, where they
+said "sees in the dark" for dwarves, elves and half-elves.
+
 **Docs: Recompiled's wide-view picture retaken** (branch `claude/wide-pictures-retake`): the README's
 `recompiled-wide-view.png` shows #676's log colours now. It is a 1920x1080 grab, so each game pixel is a whole
 number of screen pixels, saved as a palette PNG; the old one was resampled. The play log
