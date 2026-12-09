@@ -71,14 +71,15 @@ Seneca hid and backstabbed on the first try; the panel hidden, as it covers the 
 `sl_announcer` and `rav_notaku2` (the talk shots again after recompiled #175 put the speech's line breaks back).
 Cut on Daaki's word: the Ravager before/after split and the Loader shot.
 
-- **Items crossing into the sequel on Recompiled show no names** (not in v2): a copy of `trap-user` with the nine
+- **Items crossing into the sequel** (`rav_items_cross2`, in v2-1): a copy of `trap-user` with the nine
   import-list items in Lex's pack (`setitem.py ITEM obj=N` for items 243, 244, 242, 241, 293, 2, 8, 21, 104 and
   objects 2270, 30013, 30014, 30016, 31010, 31012, 31011, 30002, 30017, then `qsave.py 9`: a work-folder save only),
   `ravtransfer.transfer` into `$WORK/ravr`, `RAV_LOADER=1 RAV_MENU=1 ravstart.sh` (without it the made items
   have neither icon nor name), a new game with Lex (CREATE CHARACTERS at window (160,112) of the 320x240 window,
-  a right click on a slot, ADD, Lex, ADD, EXIT (250,183), START). On Lex's turn in the opening ambush, I: the
-  icons show, but Drake Armor, Shimmer Armor, Drake Shield, Storm Ring and Iron Necklace have a blank name bar
-  and a nameless item box. Reported for a fix.
+  a right click on a slot, ADD, Lex, ADD, EXIT (250,183), START). Attach the dice log (`widedice.py $WORK/widesheet PID`)
+  before the inventory: it writes the names past the game's 256 (Drake Armor, Storm Ring...) into DSCLOG2's
+  ITEM_NAMES, and without it they are blank (my first take, wrongly reported as a Recompiled bug). On Lex's
+  turn in the opening ambush, I, and the pointer over each pack cell names it.
 - **A capture left running fills the disk and can hang the display**: v1's Loader take (`ffmpeg x11grab`) ran
   on for an hour, and a stuck `import -window` on a dead window id held Xvfb so every `xdotool` call timed
   out. Kill your own leftover `ffmpeg`/`import` by pid when xdotool stops answering.
