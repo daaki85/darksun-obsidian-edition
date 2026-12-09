@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+Obsidian Edition 2.21.3 ([release notes](release-notes/v2.21.3.md)).
+
+**Docs: the release made level** (branch `claude/release-2-21-3`): the version is 2.21.3 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt.
+
 **Docs: tonight's changes checked** (branch `claude/docs-tonights-merges`): the dice log page gives GUARD's line
 (`Seneca, on Guard, strikes Templar as it steps into reach`), and RAVAGER.md's Day and night row names the sequel's
 bands that carry lights. Everything else from #683 to #689 was already in the guides, the catalogue and the manual.
