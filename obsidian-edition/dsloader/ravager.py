@@ -397,7 +397,8 @@ SFX_VOLUME_AT = 0x4F6B4  # (DS:26B4h in the file: the game menu's sound effect v
 # answer read at 6807Ah; SL's RESTART (6185Eh) shuts the window and sets the start-over flag that a party's death
 # sets too, the sequel's byte DS:13FBh (its main loop's check at 1CCE0h).
 # - The texts: RESTART at DS:0F1Fh and LOAD/RESTART GAME at DS:0F27h, in the window's own load error "FATAL: Error
-#   loading WIND_GAMEMENU" (DS:0F16h, now "GAMEMENU").
+#   loading WIND_GAMEMENU" (DS:0F16h, now "GAMEMENU"). Its one reader is 683A0h: the game's fatal error (5A0:34h)
+#   when the menu's window can't be made from RESOURCE.GFF, a player then seeing "GAMEMENU" as the game quits.
 # - The third pointer: "push dword 0" and the SAVE's "push ds" (68049h) become "push ds / push 0F1Fh". The rest of
 #   the pushes (68058h, after the in-a-fight test: the mov ax,2E0h before it left where it is, an overlay fixes up
 #   its segment word) take the title in DX, and in a fight jump out to the exit menu's spare bytes to set SAVE's
