@@ -59,7 +59,7 @@ on its CREATE CHARACTERS screen. A window lists what came across.
 - **Every item comes across.** What the sequel has, it gets as the sequel's own item (as SSI's
   CHARTRAN does); the rest, which CHARTRAN turns into money bags, the Loader makes for the sequel,
   with its picture and name from your own Shattered Lands files: the mod's weapons, armour and magic
-  items, and the game's quest items as keepsakes (carried and sold, no use in the sequel's story).
+  items (worn as the sequel's own armour, shields, rings, necklaces and boots are), and the game's quest items as keepsakes (carried and sold, no use in the sequel's story).
   Scrolls come across as the sequel's scroll of that spell (a wizard learns a spellbook's spell from its
   box outside a fight); a spell the sequel lacks makes a keepsake.
   Weapons a spell made (Shillelagh, Flame Blade, Spiritual Hammer) stay behind. The sequel's own

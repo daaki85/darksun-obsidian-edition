@@ -139,10 +139,22 @@ def weapon_type(sl_type: int, types: Dict[int, int], sl_table: bytes, wotr_table
     return None
 
 
+# Shattered Lands' types of worn things no pair of ITEMS.BIN's teaches a sequel type: SSI's pairs for their items name
+# objects its OBJEX.GFF lacks (the Drake Armor 806, the Shimmer Armor 807, the Drake Shield 809, the Storm Ring 31217,
+# the Iron Necklace 31219, the Serpent Boots 31220; its CHARTRAN made them money bags), so type_map has nothing for
+# them and they came across as keepsakes, worn nowhere (2026-12-09, a transferred Drake Armor +1 with no armour's
+# box). Each takes the sequel's own type of the same thing, the one its objects of that kind and power have: the
+# leather chest armour (32: the Armor +1 of Resist Cold, 833, and +3 of Free Action, 834), the leather shield (91:
+# the Shield +1 of Resist Fire, 835), the ring (45: 31205-31208), the necklace (70: 31209) and the boots (44: the
+# Ranger Boots, 1603).
+SL_WORN_TYPES = {79: 32, 82: 32, 34: 91, 76: 45, 86: 70, 105: 44}
+
+
 def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr_table: bytes = b"") -> int:
     """The sequel's type for an item of Shattered Lands' type SL_TYPE the Loader makes: five plain Ravager
     weapons the sequel's own, the mod's types its (mod_type), SL's weapons one of their kind and material
-    (weapon_type, with SL_TABLE and WOTR_TABLE), the rest TYPES' (ITEMS.BIN's), else a keepsake."""
+    (weapon_type, with SL_TABLE and WOTR_TABLE), the rest TYPES' (ITEMS.BIN's), else the worn things'
+    SL_WORN_TYPES, else a keepsake."""
     from . import game, ravager, ravtransfer
     if sl_type in (ravtransfer.SL_WIZARD_SCROLL, ravtransfer.SL_PRIEST_SCROLL):
         return KEEPSAKE_TYPE  # (the scrolls made here are of spells the sequel lacks: ravtransfer.item)
@@ -155,7 +167,7 @@ def sequel_type(sl_type: int, types: Dict[int, int], sl_table: bytes = b"", wotr
         weapon = weapon_type(sl_type, types, sl_table, wotr_table)
         if weapon is not None:
             return weapon
-    return types.get(sl_type, KEEPSAKE_TYPE)
+    return types.get(sl_type, SL_WORN_TYPES.get(sl_type, KEEPSAKE_TYPE))
 
 
 def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", wotr_table: bytes = b"") -> bool:
@@ -175,6 +187,8 @@ def stale(kept: gff.Chunks, own: int, sl_record: bytes, sl_table: bytes = b"", w
         return kept_type != sequel_type(sl_type, {})
     if sl_table and wotr_table and weapon_type(sl_type, {}, sl_table, wotr_table) is not None:
         return not same_weapon(sl_type, sl_table, kept_type, wotr_table)
+    if sl_type in SL_WORN_TYPES:  # (before 2026-12-09 these were keepsakes, KEEPSAKE_TYPE: made anew)
+        return kept_type == KEEPSAKE_TYPE
     return False
 
 
