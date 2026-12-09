@@ -104,6 +104,13 @@ into the Draxans' ambush; `/tmp`-style reader of map things' object at +27 and `
 
 ![A warrens thug and an ambush Draxan carrying torches at 01:00](img/2026-12-09-band-lights.png)
 
+**The torch looted** (the same ambush again at 01:00, all four on Computer Control (C, the USE screen's lower small
+icons), HP 250): the party won; the bearer's pile (map thing 220, beside the party) held item 210, type 151; the look
+pointer on the body opened its window with the **Torch** first, and T took it: "Ar'Anda takes Torch, Wooden Bow,
+Stone Lotulis, ...", item 210 now Ar'Anda's (slot 14).
+
+![The Draxan bearer's body: the Torch first in its loot window](img/2026-12-09-band-torch-loot.png)
+
 Not played: the new shop stock (tests: `test_worldgear.test_lights_sold`, `test_shopstock`), the chests, a band's torch
 looted after a death (the same `give_loot` path as the placed foes', played 2026-12-08).
 Learned: a map thing off the draw list (`hover.MAP_PICTURE` FFFFh) gets no profile byte, so read a band's light with
