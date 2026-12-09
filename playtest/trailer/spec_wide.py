@@ -1,0 +1,32 @@
+# spec_wide.py: the 2026-12-09 wide cut, segment by segment (kind, clip, start, length, caption, place, extras), for compose_wide.py.
+R='/tmp/trailer/raw/'
+# (kind, src, start, dur, caption lines, pos, extra)
+S = [
+ ('card','title',0,6.0,None,None,{}),
+ ('game','sl_arena_open',0.3,4.5,['Dark Sun Recompiled (alpha): the whole map, in 16:9'],'bottom',{}),
+ ('game','sl_arena_open',4.6,4.4,['The mouse wheel zooms in and out'],'bottom',{}),
+ ('game','rav_street_day',0.5,6.0,["Wake of the Ravager's Tyr, in the same wide view"],'bottom',{}),
+ ('game','sl_arena_day',0.5,3.2,['Day...'],'bottom',{}),
+ ('game','sl_arena_night',0.5,3.2,['...and night'],'bottom',{}),
+ ('game','rav_street_night',0.5,4.5,['In both games'],'bottom',{}),
+ ('game','sl_pens_lights',0.3,5.0,["Braziers and the guards' torches light the dark"],'bottom',{}),
+ ('game','sl_pens_lights',5.3,8.5,['Carry a torch, a lantern or an Eternal Light coin'],'bottom',{}),
+ ('game','sl_inventory',2.5,9.5,['The wide inventory: a painting for every class, and its kit'],'top',{}),
+ ('game','rav_inventory',4.5,6.5,["Wake of the Ravager's party too"],'top',{}),
+ ('game','sl_arena_bout',4.5,9.5,['Conversations across the wide screen'],'bottom',{}),
+ ('game','rav_notaku',0.5,3.0,None,None,{}),
+ ('game','rav_notaku',38.0,10.0,['Shops in the wide view: a torch for 1 coin'],'top',{}),
+ ('game','sl_arena_bout',36.0,8.5,['The combat log, in colour,','beside the fight'],'topleft',{}),
+ ('game','sl_arena_bout',51.0,8.0,['Point at a foe:','the odds before you swing'],'topleft',{}),
+ ('game','rav_thieves_fight',14.0,10.0,['The same log','in Wake of the Ravager'],'topleft',{}),
+ ('game','sl_creation',4.5,4.5,["Creation explains each race..."],'bottom',{}),
+ ('game','sl_creation',12.0,5.0,['...each class, with its painting...'],'bottom',{}),
+ ('game','sl_creation',22.0,4.0,['...each sphere...'],'bottom',{}),
+ ('game','sl_creation',34.0,4.5,['...and each kit: what it gains and costs'],'bottom',{}),
+ ('game','sl_creation',87.0,5.0,["Thri-kreen: claws, bite, a dodge for missiles"],'bottom',{}),
+ ('game','sl_creation',103.8,4.0,["A new character's first psionic powers, picked large"],'bottom',{}),
+ ('split',('rav_stock_street','rav_mod_street'),0.2,4.6,["Wake of the Ravager redrawn at Shattered Lands' scale"],'bottom',{'labels':['Wake of the Ravager','Obsidian Edition']}),
+ ('split',('rav_stock_inv','rav_mod_inv'),0.2,4.6,["The party's small figures too"],'bottom',{'labels':['Wake of the Ravager','Obsidian Edition']}),
+ ('ui','loader',2.5,8.5,['The Loader: your party at a glance, every change a switch'],'bottom',{}),
+ ('card','end',0,9.0,None,None,{}),
+]

@@ -526,6 +526,7 @@ schedules and diffs a log made or used.
 | [2026-12-09](2026-12-09-wide-effects-read-lang.md) | No READ LANG. on the Effects screen in Recompiled's wide view (mod #684): both games wide without it and their inventories' READ, and both at 4:3 with it |
 | [2026-12-09](2026-12-09-moolite-claims.md) | moolite/darksun's three rules claims (dagger -2: Biofeedback on the target; THAC0 by hit dice: wrong; no morale roll: borne out, 162 attacks by foes at 1 HP) and DOSBox-X's own debugger over a socket |
 | [2026-12-09](2026-12-09-guard-strikes.md) | GUARD strikes an enemy that steps up again, both games; walking out of reach still draws blows |
+| [2026-12-09](2026-12-09-trailer-wide-view.md) | The new trailer's footage on Recompiled's wide view, both games: what was recorded, the creation board's notes (`DS_WIDE_CREATION`), the clicks at 1920x1080 |
 
 ## files/
 
