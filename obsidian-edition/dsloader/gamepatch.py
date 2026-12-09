@@ -298,6 +298,7 @@ def ac_limit_fixed(original: bytes) -> bytes:
     out = head + work + bytes.fromhex("b80070") + bytes.fromhex("8946fc") + original[49:]
     return out + b"\x90" * (52 - len(out))
 PSI_DEF_SITE = NS_IMAGE + 148  # (a psionic defence: a party member's defence modes, DSCLOG's PSI_DEFEND)
+LINE_SITE = NS_IMAGE + 149  # (the line test's clear line: no shot at an unseen target in starlight, DSCLOG's UNSEEN)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
 # table has, which RL_SITES sends there. Kept at the top of the byte so that new sites (NS_IMAGE + 149
 # and on) never take one: they were 199-210 until PSI_DEF_SITE took 199, and the inventory's opening
@@ -918,6 +919,11 @@ PATCHES = (
     # (1A0A:2BA5h, 22045h), "mov ax,[bp-16h]" at 2211Fh: a distance of 2 made 1 for the game's melee
     # tests when the attacker's hands hold a polearm and no other weapon.
     Patch("polearm_reach", 0x2211F, bytes.fromhex("8b46ea"), _site(REACH_SITE, 3)),
+    # The line test's clear line (898:00A4h, 0DE24h; its "mov ax,0" at 0DEBAh), for the attack pointer's
+    # click and the computer's choice of a target: blocked for a shot at a target in no light, in
+    # starlight under the open sky, by an attacker without infravision (DSCLOG's UNSEEN; Combat &
+    # Tactics', Daaki's 2026-12-09; daynight.STARLIGHT)
+    Patch("unseen_target", 0xDEBA, bytes.fromhex("b80000"), _site(LINE_SITE, 3)),
     # The creature size rule (RULE_SIZE): a weapon's damage line about to be drawn (7286Fh's "push word
     # [bp+12h]" at 72A8Ah, the item box's, the inventory's and the Look box's): Shillelagh's 1D6+1, AD&D's
     # against a smaller target, its 2D4 the large one; and the item box's with its dice against a large

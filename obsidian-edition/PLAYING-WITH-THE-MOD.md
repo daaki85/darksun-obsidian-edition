@@ -389,9 +389,10 @@ journal and the quick saves' and autosaves' names all count from there. With **D
   miners and other local people carry torches or lanterns indoors and at night. A hostile bearer the
   party defeats can leave a usable light in the loot. A guard's torch follows the guard, and has an
   hour of fuel when recovered.
-- **The hour changes some rules**: undead are stronger at night, a missile is worse in the dark for
-  a shooter who doesn't see in it (not at a target standing in any light: a party member's, a
-  brazier's, a bearer's own), a fire priest casts a level higher by day under the open sky, and
+- **The hour changes some rules**: undead are stronger at night, every attack is worse in the dark
+  for an attacker without infravision (1 by moonlight, 3 by starlight from midnight to 03:00; not at a
+  target standing in any light: a party member's, a brazier's, a bearer's own; by starlight it can't shoot or
+  throw at such a target at all, only strike one beside it), a fire priest casts a level higher by day under the open sky, and
   a thief's hiding is halved only by day ([hitting](PLAYER-GUIDE.md#hitting), [how spells
   work](MAGIC.md#how-spells-work), [hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)).
 

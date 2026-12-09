@@ -220,6 +220,15 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   DOSBox-X's default `mouse_wheel_key=-1` each notch reached the game as an up arrow and walked the
   party; the Loader's `mouse_wheel_key=0` stops it (logs/2026-11-29-wheel-no-move.md). A middle
   drag for the map: `xdotool mousedown 2`, `mousemove_relative`, `mouseup 2`.
+- **DOSBox-X's debugger driven by a script** (logs/2026-12-09-moolite-claims.md): build with `./configure
+  --enable-sdl2 --enable-debug=heavy` (libsdl2-net-dev, libncurses-dev; about 5 minutes on 4 cores), run it under
+  `script -qfc` (it wants a terminal), with `mcp_server=PORT` in `[dosbox]`: DOSBox-X dials 127.0.0.1:PORT, where a
+  small listener sends `REQ <id> EXEC <debugger command>` (`EV CS IP`, `BPINT 21 3D`, `BPM`, `MEMDUMP`, `RUN`) and reads
+  `BEGIN <id> OK ... END <id>`. A breakpoint's hit sends nothing: poll `EV`. **Not port 7777**: its MIDI's TiMidity
+  handler connects there first and DOSBox-X hangs at start; set `mididevice=none` and `[mixer] nosound=true` too.
+  `dbxdebug.py` does all this (`start`, `cmd`, `stop`). Stop it with SIGKILL: a TERM brings up DOSBox-X's "quit
+  anyway?" question, which waits on its terminal for ever. If the game is back at `C:\>` after the start, type
+  `DSUN.EXE` there (xdotool on :57).
 - **A quick DOSBox-X check without a 2025 build**: [its recipe](RESEARCH-RAVAGER.md#its-loading-and-walking), with a sequel save.
 - **An autosave or a quick save in a DOSBox-X game**: `start_dosboxx.sh` writes `autosave` and
   `quick_save` false; set them true in `obsidian-edition/settings.json` after it and restart the

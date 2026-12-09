@@ -512,6 +512,7 @@ schedules and diffs a log made or used.
 | [2026-12-08](2026-12-08-hold-person-thri-kreen.md) | Hold Person on a thri-kreen: the game's own person test (races 1-7), no save; the dice log's new line |
 | [2026-12-08](2026-12-08-spell-immunity-lines.md) | Every spell immunity in the dice log: Free Action, WIS/INT 19+, undead, Minor Globe, fire clerics, Hold Undead on the living; both games, no save |
 | [2026-12-08](2026-12-08-thri-kreen-missile-dodge.md) | The thri-kreen's missile dodge from 7th level: arrows and throws, d20 over 8, both games; its dice log line |
+| [2026-12-09](2026-12-09-ravager-restart.md) | RESTART in Wake of the Ravager's game menu: why it was missing, the patch played on the map and in a fight; SL's for comparison |
 | [2026-12-08](2026-12-08-docs-pictures-retake.md) | 22 docs pictures retaken for Cilla's outfit, the human paintings, the Loader cards' paintings and the 08:00 clock; captions changed |
 | [2026-12-08](2026-12-08-natural-attack-thac0.md) | Bite and claw THAC0 on Recompiled's wide inventory: from the Loader's party file, both games; the kit's `PT_WIDE_SHEETS` |
 | [2026-12-08](2026-12-08-scar-third-henchman.md) | Scar's third henchman left in the pens (a clone of 229), and every clone made its kind's |
@@ -519,9 +520,11 @@ schedules and diffs a log made or used.
 | [2026-12-08](2026-12-08-chitinward-spread.md) | The champions' Tohr-kreen with the Chitinward's chest only and DEX 18: AC −3 at the bout, its body Kreenfang, the chatkcha and the chest; every champion's AC; the arms and legs on the Guardian and Skycutter's kreen in the built data |
 | [2026-12-08](2026-12-08-brighter-wider-lights.md) | Brighter, wider lights at night, both games and Recompiled's wide view |
 | [2026-12-08](2026-12-08-lit-target-shots.md) | No -2 to shoot in the dark at a lit target |
+| [2026-12-09](2026-12-09-night-visibility.md) | Moonlight -1 and starlight -3 to hit at night, and no shot at an unlit target by starlight, both games |
 | [2026-12-08](2026-12-08-log-colours-retake.md) | Six docs pictures retaken for the combat log's colours (#676): the in-game panel's four (monster names #FF9A75 in the fountain's palette) and the Loader's two dice-log pictures (#FF8484); Recompiled's wide view not (no build here) |
 | [2026-12-08](2026-12-08-wide-pictures-retake.md) | Recompiled's three wide-view docs pictures retaken (the mod README's temple fight, Recompiled's arena night fight and Tyr day and night with the Eternal Light Coin) at 1920x1080, whole game pixels, for the log's colours (#676) and the brighter, wider lights (#677, recompiled #163) |
 | [2026-12-09](2026-12-09-wide-effects-read-lang.md) | No READ LANG. on the Effects screen in Recompiled's wide view (mod #684): both games wide without it and their inventories' READ, and both at 4:3 with it |
+| [2026-12-09](2026-12-09-moolite-claims.md) | moolite/darksun's three rules claims (dagger -2: Biofeedback on the target; THAC0 by hit dice: wrong; no morale roll: borne out, 162 attacks by foes at 1 HP) and DOSBox-X's own debugger over a socket |
 | [2026-12-09](2026-12-09-guard-strikes.md) | GUARD strikes an enemy that steps up again, both games; walking out of reach still draws blows |
 
 ## files/

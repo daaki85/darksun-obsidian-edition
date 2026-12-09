@@ -63,8 +63,20 @@ Releases, newest first (2.20.0 and older in the archive):
 opportunity (#437) GUARD did nothing, in both games: the rule had taken the game's may-react byte, which Guard
 sets, and struck only for a walk out of reach. A turn ended on Guard now sets the byte's top bit, and the member
 strikes the first enemy that steps beside it with its whole set, as in the game; foes that end a turn without
-attacking guard again too. DSCLOG +32 bytes, DSCLOG2's tail +48. Played in both games
+attacking guard again too. DSCLOG +32 bytes (79,392 with the night rules), DSCLOG2's tail +48 (97,888). Played in both games
 ([log](playtest/logs/2026-12-09-guard-strikes.md)).
+
+**Changed: Combat & Tactics' moonlight and starlight at night, both games** (branch `claude/night-visibility`,
+Daaki's pick): at night under the open sky every attack, melee or shot, by a race without infravision at a
+target in no light is 1 worse to hit (moonlight), and 3 worse from midnight to 03:00 (starlight); it was a shot's
+−2. The Loader sets `DN_STARLIGHT` (80h) in KIT_OUTDOORS; DSCLOG's and DSCLOG2's `NIGHT_HIT` read it, with no
+growth in either helper. Only the to-hit, as Daaki chose: saves, AC and STR damage stay. The dice log names
+`-1 moonlight` or `-3 starlight`; the race notes, guides and patch notes say so.
+By starlight such an attacker can't shoot or throw at a creature in no light at all (Daaki's "starlight only,
+any distance"): DSCLOG's new site `LINE_SITE` (`UNSEEN`) and DSCLOG2's `INT VEC_UNSEEN` (F6h) make the game's
+line test answer "a wall" for the attack pointer's click and the computer's choice of a target, so the click
+does nothing and the computer picks another target or walks up; a creature beside the attacker can still be
+struck. DSCLOG 112 B bigger (79,360), DSCLOG2 176 B (97,840).
 
 **Changed: no READ LANG. on the Effects screen in Recompiled's wide view** (branch `claude/wide-effects-read-lang`,
 both games): the wide inventory's Skills already give a thief's read languages as READ, so the Loader sets the
@@ -75,6 +87,11 @@ it.
 **Changed: the race notes say infravision** (branch `claude/infravision-race-notes`, Daaki's ask): the creation
 screen's race box (Recompiled's wide view, both games) and the guides call it what it is, infravision, where they
 said "sees in the dark" for dwarves, elves and half-elves.
+
+**New: RESTART in Wake of the Ravager's game menu** (branch `claude/ravager-restart-button`, Daaki's ask): the
+sequel's LOAD/SAVE GAME window had left out Shattered Lands' third button. It is back under SAVE (in a fight, LOAD
+and RESTART under the title LOAD/RESTART GAME), and as in Shattered Lands it goes back to the title menu, through the start-over flag the game keeps
+for a party's death (`ravager.RESTART_PATCHES`). Played in both games (logs/2026-12-09-ravager-restart.md).
 
 **Docs: Recompiled's wide-view picture retaken** (branch `claude/wide-pictures-retake`): the README's
 `recompiled-wide-view.png` shows #676's log colours now. It is a 1920x1080 grab, so each game pixel is a whole

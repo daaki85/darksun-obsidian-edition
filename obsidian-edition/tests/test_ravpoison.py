@@ -252,7 +252,8 @@ class PoisonArrowTests(unittest.TestCase):
 
     def test_night_hit(self):
         """NIGHT_HIT (OFF_HAND, after ELF_HIT; DAY AND NIGHT, as DSCLOG's): with KIT_OUTDOORS' DN_NIGHT an undead's
-        THAC0 1 better, in melee or a shot; with DN_DARK too a shot by a race without infravision 2 worse; by day, other
+        THAC0 1 better, in melee or a shot; with DN_DARK too any attack by a race without infravision 1 worse (3 with
+        DN_STARLIGHT); by day, other
         races, a sheet past the 17 nothing (daynight.night_to_hit); all registers kept."""
         from dsloader import daynight
         hdr = TSR * 16 + self.sym["hdr"]
@@ -270,13 +271,14 @@ class PoisonArrowTests(unittest.TestCase):
                              [0x1111, 0x2222, 0x5555, 0x6666])
             return struct.unpack("<h", self.mu.mem_read(SS * 16 + FRAME + 0x0A, 2))[0]
         try:
-            for bits in (0, daynight.DN_NIGHT, daynight.DN_NIGHT | daynight.DN_DARK, 0x0F | daynight.DN_SUN_MAP):
+            for bits in (0, daynight.DN_NIGHT, daynight.DN_NIGHT | daynight.DN_DARK, 0x0F | daynight.DN_SUN_MAP,
+                         daynight.DN_NIGHT | daynight.DN_DARK | daynight.DN_STARLIGHT):
                 self.mu.mem_write(hdr + 350, bytes((bits,)))
                 for race in range(1, 10):
                     self.member(2, ((9, 17), race, 0))
                     for missile in (False, True):
                         with self.subTest(bits=bits, race=race, missile=missile):
-                            night = daynight.night_to_hit(bytes(game.SHEET_RACE) + bytes((race,)), missile, bits)
+                            night = daynight.night_to_hit(bytes(game.SHEET_RACE) + bytes((race,)), bits)
                             self.assertEqual(thac0(2, missile), 14 - (night[1] if night else 0))
                             self.assertEqual(thac0(17, missile), 14)
         finally:
@@ -284,8 +286,8 @@ class PoisonArrowTests(unittest.TestCase):
 
     def test_night_hit_lit_target(self):
         """NIGHT_HIT, as DSCLOG's: a shot in the dark at a target (TARGET, the game's DS:4206h) standing in a light
-        (the top bit of its WORLD_PROFILES kind byte in the tail, worldlights.LIT: Daaki's 2026-12-08) has no -2;
-        unlit, -2; registers kept."""
+        (the top bit of its WORLD_PROFILES kind byte in the tail, worldlights.LIT: Daaki's 2026-12-08) has no -1;
+        unlit, -1 (moonlight), -3 in starlight; registers kept."""
         from dsloader import daynight
         from test_nighttint import tail_labels
         hdr = TSR * 16 + self.sym["hdr"]
@@ -295,9 +297,10 @@ class PoisonArrowTests(unittest.TestCase):
         self.mu.mem_write(GDS * 16 + 0x4206, struct.pack("<H", 7))
         self.member(2, ((9, 17), 1, 0))
         try:
-            self.mu.mem_write(hdr + 350, bytes((daynight.DN_NIGHT | daynight.DN_DARK,)))
-            for lit, want in ((0, 16), (0x81, 14)):
-                with self.subTest(lit=lit):
+            for bits, lit, want in ((0, 0, 15), (0, 0x81, 14), (daynight.DN_STARLIGHT, 0, 17),
+                                    (daynight.DN_STARLIGHT, 0x81, 14)):
+                self.mu.mem_write(hdr + 350, bytes((daynight.DN_NIGHT | daynight.DN_DARK | bits,)))
+                with self.subTest(lit=lit, bits=bits):
                     self.mu.mem_write(bit, bytes((lit,)))
                     self.mu.mem_write(SS * 16 + FRAME + 0x0A, struct.pack("<hhhH", 14, 0, 0, 2))
                     self.mu.mem_write(SS * 16 + FRAME + 0x12, struct.pack("<HHH", 1, 18, 2))

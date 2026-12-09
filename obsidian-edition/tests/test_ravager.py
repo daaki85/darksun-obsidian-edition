@@ -68,7 +68,7 @@ class TableTests(unittest.TestCase):
                                *(f"night_pass_{n}" for n in range(6)),  # (DSCLOG2's own site number)
                                "cr_thac0_hp", "cr_thac0_hp2", "cr_thac0_psp", "cr_thac0_con", "flip_wait", "save_page", "save_click", "save_page_open", "greq_save", "greq_save_2", "hp_best", "helm_ac", "helm_ac_2", "box_ac", "held_hit", "held_damage", "two_weapons", "off_hand", "roll_max_hp",
                                "two_handed_other", "held_step_drawn", "two_handed_new", "cahulaks_two", "cahulaks_swing",
-                               "cahulaks_hit", "cahulaks_move", "nauseated_name", "reach", "second_foe_back", "no_double", "ranger_level", "enlarge_roll", "enlarge_dice", "scroll_learn", "learn_said", "learn_refused", "pick_any", "pick_list", "pick_page", "blur_save", "fire_shield_save", "stinking_cloud_round", "classless_save_level", "chaos_int", "color_spray_level", "cloudkill_save", "cloudkill_kills", "flame_arrow_count", "biofeedback_least", "cast_level_kept", "lower_resistance_manual", "strength_dice", "cell_adjustment_heal", "feeblemind_psionics", "rainbow_pattern_damage", "hold_undead_level", "turn_undead_manual", "spell_hit", "spell_hit_immune", "rest_hp", "rest_spells", "class_can_use", "kreen_race", "thief_skill_armour", "thief_skill_armour_out", "cast_armour", "item_weapon", "item_skip", "item_armour", "mc_con", "mc_uncon", "rl_score", "rl_hp", "rl_roll_4", "cr_blank_open_disc", "cr_blank_race_disc", "cr_blank_cleric_sphere",
+                               "cahulaks_hit", "cahulaks_move", "nauseated_name", "reach", "unseen_target", "second_foe_back", "no_double", "ranger_level", "enlarge_roll", "enlarge_dice", "scroll_learn", "learn_said", "learn_refused", "pick_any", "pick_list", "pick_page", "blur_save", "fire_shield_save", "stinking_cloud_round", "classless_save_level", "chaos_int", "color_spray_level", "cloudkill_save", "cloudkill_kills", "flame_arrow_count", "biofeedback_least", "cast_level_kept", "lower_resistance_manual", "strength_dice", "cell_adjustment_heal", "feeblemind_psionics", "rainbow_pattern_damage", "hold_undead_level", "turn_undead_manual", "spell_hit", "spell_hit_immune", "rest_hp", "rest_spells", "class_can_use", "kreen_race", "thief_skill_armour", "thief_skill_armour_out", "cast_armour", "item_weapon", "item_skip", "item_armour", "mc_con", "mc_uncon", "rl_score", "rl_hp", "rl_roll_4", "cr_blank_open_disc", "cr_blank_race_disc", "cr_blank_cleric_sphere",
                                "cr_blank_ranger_sphere", "cr_blank_druid_sphere", "cr_blank_psi_disc", "cr_roll_any", "cr_roll_any_loop",
                                "cr_ready", "cr_ready_done", "cr_keep_sphere", "cr_keep_sphere_back", "rl_con", "rl_sum", "priest_thac0", "scholar_thac0", "adnd_slots", "regen_rate", "con_save", "dual_level_menu", "dual_level_view",
                             "kit_initiative", "kit_ranger_cast", "kp_disc_win", "kp_sphere_win", "kp_disc_click",
@@ -99,7 +99,8 @@ class TableTests(unittest.TestCase):
                          | {"xp_need_%x" % at for at in ravager.XP_READS}  # (DSCLOG2's own interrupts)
                          | {"item_name_%x" % at for at in ravager.NAME_READS}
                          | {p.name for p in ravspells.program_patches()}  # (the new spells)
-                         | ravportraits.PATCH_NAMES)  # (the talk portraits at Shattered Lands' size)
+                         | ravportraits.PATCH_NAMES  # (the talk portraits at Shattered Lands' size)
+                         | {p.name for p in ravager.RESTART_PATCHES})  # (the game menu's RESTART)
         self.assertEqual(len({p.name for p in ravager.PATCHES}), len(ravager.PATCHES))
 
     def test_gear_hands(self):
@@ -317,6 +318,31 @@ class TableTests(unittest.TestCase):
             with self.assertRaises(launch.LaunchError):  # (no GOG DOSBox in it: the start stops there)
                 launch._launch_wotr(d, {})
         self.assertIsNone(launch.left_out_line())
+
+
+class RestartTests(unittest.TestCase):
+    def test_restart_jumps_land(self):
+        """The game menu's RESTART (ravager.RESTART_PATCHES): every jump and call in the rewritten code reaches
+        what the game's own did (the window's way out, EXIT: SAVE's save, the tests' paths), RESTART's to the flag."""
+        p = {x.name: x for x in ravager.RESTART_PATCHES}
+
+        def target(patch, at):  # (a jump or call at file offset AT in PATCH's replacement)
+            code, i = patch.replacement, at - patch.offset
+            if code[i] in (0xE8, 0xE9):
+                return at + 3 + int.from_bytes(code[i + 1:i + 3], "little", signed=True)
+            return at + 2 + int.from_bytes(code[i + 1:i + 2], "little", signed=True)
+        exit_menu, answer, pushes = p["restart_exit_menu"], p["restart_answer"], p["restart_button_save"]
+        self.assertEqual([target(exit_menu, a) for a in (0x67FCF, 0x67FD2, 0x67FD4, 0x67FDB, 0x67FE3, 0x67FEA, 0x67FF2)],
+                         [0x67FD6, 0x67FDE, 0x67FF4, 0x68093, 0x67FEA, 0x682ED, 0x68062])
+        self.assertEqual([target(answer, a) for a in (0x6807B, 0x6807E, 0x68081, 0x68083)],
+                         [0x68086, 0x68093, 0x680A0, 0x67FE5])
+        self.assertEqual([target(pushes, a) for a in (0x6805E, 0x68060)], [0x68062, 0x67FED])
+        self.assertEqual(exit_menu.replacement[0x67FE5 - exit_menu.offset:][:5], bytes.fromhex("c606fb1301"))
+        text = p["restart_text"]
+        for at, word in ((ravager.RESTART_TEXT, b"RESTART\0"), (ravager.RESTART_TITLE, b"LOAD/RESTART GAME\0")):
+            self.assertEqual(text.replacement[at - 0xF16:][:len(word)], word)
+        self.assertEqual(p["restart_button"].replacement[2:], struct.pack("<H", ravager.RESTART_TEXT))
+        self.assertIn(b"\xba" + struct.pack("<H", ravager.RESTART_TITLE), exit_menu.replacement)
 
 
 class JumpIntoSiteTests(unittest.TestCase):

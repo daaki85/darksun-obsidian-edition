@@ -210,8 +210,8 @@ class AttackTests(unittest.TestCase):
         self.assertEqual(log.last_ac, {STALKER: 4})  # the target's AC, for the viewer
 
     def test_night_to_hit(self):
-        """At night (the Loader's KIT_OUTDOORS bits, DSCLOG's NIGHT_HIT) a human's shot in the dark is 2 worse and
-        an undead 1 better, named in the breakdown; by day nothing."""
+        """At night (the Loader's KIT_OUTDOORS bits, DSCLOG's NIGHT_HIT) a human's attack in the dark is 1 worse
+        (moonlight), 3 in starlight, and an undead 1 better, named in the breakdown; by day nothing."""
         from dsloader import daynight
         log = make_game()
         m = log.guest.mem
@@ -219,8 +219,10 @@ class AttackTests(unittest.TestCase):
         shot = lambda thac0: log.describe(self.attack(18, thac0, 4, 5, 9, after_f1=10, hit_bonus=0, mode=4))[1]
         self.assertNotIn("dark", shot(10))
         log.day_night = daynight.DN_NIGHT | daynight.DN_DARK
-        self.assertIn(", -2 in the dark", shot(12))
-        self.assertNotIn("dark", log.describe(self.attack(18, 10, 4, 5, 9, after_f1=10, hit_bonus=0))[1])
+        self.assertIn(", -1 moonlight", shot(11))
+        self.assertIn(", -1 moonlight", log.describe(self.attack(18, 11, 4, 5, 9, after_f1=10, hit_bonus=0))[1])
+        log.day_night |= daynight.DN_STARLIGHT
+        self.assertIn(", -3 starlight", shot(13))
         m[SHEETS + game.SHEET_RACE] = game.UNDEAD
         self.assertIn(", +1 undead at night", shot(9))
 

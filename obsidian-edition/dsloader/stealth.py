@@ -77,16 +77,21 @@ CLOCK = True  # the Options tab's Day and night (the Loader's night_tint): off, 
 SUN_ONLY = frozenset((0x06, 0x26, 0x29))  # (nighttint.OPEN_SKY: open to the sun, not outdoors to the kits)
 
 
+def hour(gd: GameData) -> int:
+    """The game's clock's hour (0-23; 12, midday, with CLOCK off or no clock)."""
+    seconds = gd.game_time() if CLOCK else None
+    if seconds is None:
+        return 12
+    from .nighttint import DAY
+    return (seconds + game.CLOCK_START) % DAY // 3600
+
+
 def night(gd: GameData) -> bool:
     """The game's clock is in the night's hours (NIGHT_FROM to NIGHT_UNTIL), with CLOCK on."""
-    if not CLOCK:
+    if not CLOCK or gd.game_time() is None:
         return False
-    seconds = gd.game_time()
-    if seconds is None:
-        return False
-    from .nighttint import DAY
-    hour = (seconds + game.CLOCK_START) % DAY // 3600
-    return hour >= NIGHT_FROM or hour < NIGHT_UNTIL
+    h = hour(gd)
+    return h >= NIGHT_FROM or h < NIGHT_UNTIL
 
 
 LIGHT_OFFSET = 0  # (the light items' object numbers past this: the sequel's 20000, ravlog's; nighttint.carriers)

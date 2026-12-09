@@ -3802,7 +3802,7 @@ class DiceLog:
         if weapon and self._elf_weapon(attacker, item, item_type):  # (an elf's +1: DSCLOG's ELF_HIT, with the kits')
             kit_parts.append(("elf", 1))
         lights = getattr(self, "_rav_night", None) or self._night  # (the sequel's pass, ravlog's, or SL's)
-        night = daynight.night_to_hit(g.sheet(attacker), mode is not None and mode > 1, self.day_night,
+        night = daynight.night_to_hit(g.sheet(attacker), self.day_night,
                                       target_combatant in lights.lit) if attacker is not None else None
         if night:  # (DSCLOG's NIGHT_HIT, after the elf's)
             kit_parts.append(night)
