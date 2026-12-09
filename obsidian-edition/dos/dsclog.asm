@@ -3741,7 +3741,7 @@ probe_attacks:
         sub [bp + 0x0A], ax
         call elf_hit            ; (an elf's +1 with a bow, a long sword or a short sword)
         sub [bp + 0x0A], ax
-        call night_hit          ; (undead's +1 at night, a shot's -2 in the dark: DAY AND NIGHT)
+        call night_hit          ; (undead's +1 at night, -1 or -3 in the dark: DAY AND NIGHT)
         sub [bp + 0x0A], ax
         call kit_extra          ; (a Battle Dancer's dance, a Wilderness Avenger's against undead)
         sub [bp + 0x0A], ax
@@ -26976,13 +26976,18 @@ elf_hit:
 DN_NIGHT   equ 0x10
 DN_SUN_MAP equ 0x20
 DN_DARK    equ 0x40
+DN_STARLIGHT equ 0x80           ; (DN_DARK in the dead of night, 00:00 to 03:00: daynight.STARLIGHT_FROM)
 UNDEAD_RACE equ 9
 NO_INFRAVISION equ 0x01E2       ; (bit N: race N has no infravision, the Dark Sun rules' races: human 1,
                                 ; half-giant 5, halfling 6, mul 7, thri-kreen 8; daynight.NO_INFRAVISION)
-DARK_SHOT  equ 2                ; (a shot's to hit in the dark without infravision: daynight.DARK_SHOT)
+MOONLIGHT  equ 1                ; (any attack's to hit in the dark without infravision: daynight.MOONLIGHT,
+STARLIGHT  equ 3                ;   and with DN_STARLIGHT daynight.STARLIGHT; Combat & Tactics', Daaki's 2026-12-09)
+%if MOONLIGHT != DN_DARK >> 6 || STARLIGHT != (DN_DARK | DN_STARLIGHT) >> 6
+%error "NIGHT_HIT reads MOONLIGHT and STARLIGHT off KIT_OUTDOORS' top bits"
+%endif
 
-; NIGHT_HIT: AX what the night adds to PROBE_ATTACKS' attacker's to hit (its sheet [BP+10h], a missile
-; with [BP+16h] above 1): an undead's 1 at night; a shot DARK_SHOT less in the dark by a race without
+; NIGHT_HIT: AX what the night adds to PROBE_ATTACKS' attacker's to hit (its sheet [BP+10h]): an undead's
+; 1 at night; any attack MOONLIGHT less in the dark (STARLIGHT with DN_STARLIGHT) by a race without
 ; infravision (NO_INFRAVISION, races 0-15) at a target in the dark (not lit: worldlights.LIT); else 0
 ; (daynight.night_to_hit). Others kept. (A fire cleric's
 ; level in the sun and Turn Undead's hit dice at night: FIRE_SUNS in SKY_LEVEL, TU_SITE.)
@@ -26999,10 +27004,10 @@ night_hit:
         je .one
         test al, DN_DARK
         jz .zero
-        cmp word [bp + 0x16], 1
-        jle .zero               ; (melee)
+        push ax                 ; (KIT_OUTDOORS kept for .dark)
         mov ax, NO_INFRAVISION
         bt ax, bx
+        pop ax
         jnc .zero               ; (infravision)
         mov bx, [TARGET]        ; (a target standing in a light is seen: the top bit of its WORLD_PROFILES
         cmp bx, 320             ;   kind byte, the Loader's, worldlights.lit_things; Daaki's 2026-12-08)
@@ -27011,7 +27016,9 @@ night_hit:
         mov es, [cs:tail_seg]
         test byte [es:world_profiles + bx], 0x80
         jnz .zero
-.dark:  mov ax, -DARK_SHOT
+.dark:  shr al, 6               ; (DN_DARK alone 1, MOONLIGHT; with DN_STARLIGHT 3, STARLIGHT)
+        neg al
+        cbw
         jmp .out
 .zero:  xor ax, ax
         jmp .out

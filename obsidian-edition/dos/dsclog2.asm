@@ -30526,10 +30526,15 @@ elf_hit:
 DN_NIGHT   equ 0x10
 DN_SUN_MAP equ 0x20
 DN_DARK    equ 0x40
+DN_STARLIGHT equ 0x80           ; (DN_DARK in the dead of night, 00:00 to 03:00: daynight.STARLIGHT_FROM)
 UNDEAD_RACE equ 9
 NO_INFRAVISION equ 0x01E2       ; (bit N: race N has no infravision, the Dark Sun rules' races: human 1,
                                 ; half-giant 5, halfling 6, mul 7, thri-kreen 8; daynight.NO_INFRAVISION)
-DARK_SHOT  equ 2                ; (a shot's to hit in the dark without infravision: daynight.DARK_SHOT)
+MOONLIGHT  equ 1                ; (any attack's to hit in the dark without infravision: daynight.MOONLIGHT,
+STARLIGHT  equ 3                ;   and with DN_STARLIGHT daynight.STARLIGHT; Combat & Tactics', Daaki's 2026-12-09)
+%if MOONLIGHT != DN_DARK >> 6 || STARLIGHT != (DN_DARK | DN_STARLIGHT) >> 6
+%error "NIGHT_HIT reads MOONLIGHT and STARLIGHT off KIT_OUTDOORS' top bits"
+%endif
 FIRE_PRIESTS equ 0x8088         ; (bit N: class N a fire priest, Cleric (fire) 3, Druid (fire) 7, Ranger (fire)
                                 ; 15, the same numbers as SL's: daynight.FIRE_PRIESTS)
 
@@ -30544,9 +30549,10 @@ dn_sunlit:
         bt word [cs:kit_outdoors], ax
 .ret:   ret
 
-; NIGHT_HIT: in OFF_HAND, the attacker's (its sheet [BP+10h], a missile with [BP+16h] above 1) to hit
-; ([BP+0Ah], less is better) with the night's: an undead's 1 at night; a shot DARK_SHOT worse in the dark
-; by a race without infravision (NO_INFRAVISION): daynight.night_to_hit, DSCLOG's NIGHT_HIT. All registers kept.
+; NIGHT_HIT: in OFF_HAND, the attacker's (its sheet [BP+10h]) to hit ([BP+0Ah], less is better) with the
+; night's: an undead's 1 at night; any attack MOONLIGHT worse in the dark (STARLIGHT with DN_STARLIGHT) by a
+; race without infravision (NO_INFRAVISION) at a target in no light: daynight.night_to_hit, DSCLOG's NIGHT_HIT.
+; All registers kept.
 night_hit:
         test byte [cs:kit_outdoors], DN_NIGHT
         jz .ret
@@ -30564,14 +30570,12 @@ night_hit:
         jmp .out
 .dark:  test byte [cs:kit_outdoors], DN_DARK
         jz .out
-        cmp word [bp + 0x16], 1
-        jle .out                        ; (melee)
         movzx bx, al
         cmp bx, 15
         ja .out
         mov ax, NO_INFRAVISION
         bt ax, bx
-        jnc .out                        ; (a race that sees in the dark)
+        jnc .out                        ; (a race with infravision)
         mov bx, [TARGET]                ; (a target standing in a light is seen: the Loader's top bit of
         cmp bx, 320                     ;   its WORLD_PROFILES kind byte, Daaki's 2026-12-08)
         jae .unlit
@@ -30579,13 +30583,16 @@ night_hit:
         mov es, [cs:tail_seg]
         test byte [es:world_profiles + bx], 0x80
         jnz .out
-.unlit: add word [bp + 0x0A], DARK_SHOT
+.unlit: mov al, [cs:kit_outdoors]
+        shr al, 6               ; (DN_DARK alone 1, MOONLIGHT; with DN_STARLIGHT 3, STARLIGHT)
+        cbw
+        add [bp + 0x0A], ax
 .out:   pop es
         pop bx
         pop ax
 .ret:   ret
 
-; (NIGHT_HIT: the shot's -DARK_SHOT none when its target stands in a light, worldlights.lit_things.)
+; (NIGHT_HIT: no -MOONLIGHT or -STARLIGHT when its target stands in a light, worldlights.lit_things.)
 ; NIGHT_HD: AX (an undead's hit dice, for Turn Undead) 1 more at night, AH 1 to say so (TU_HD's: the dice
 ; log's "1 HD more at night"). Others kept.
 night_hd:

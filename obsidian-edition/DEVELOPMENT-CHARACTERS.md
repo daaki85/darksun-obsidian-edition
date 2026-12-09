@@ -816,8 +816,10 @@ writes the high bits of the header's KIT_OUTDOORS byte (+350) once a second, wha
 member under the sky or on such a map. The low four bits stay each member's open sky. The helpers read them:
 
 - `NIGHT_HIT` (SL: `PROBE_ATTACKS` after `ELF_HIT`, AX taken off the THAC0; sequel: `OFF_HAND` after
-  `ELF_HIT`, `[BP+0Ah]` changed in place): an undead attacker (race 9) 1 better at night; with `DN_DARK` a
-  missile (`[BP+16h]` above 1) 2 worse by a race in `NO_INFRAVISION` (a bit a race: human 1, half-giant 5,
+  `ELF_HIT`, `[BP+0Ah]` changed in place): an undead attacker (race 9) 1 better at night; with `DN_DARK` any
+  attack `MOONLIGHT` (1) worse, `STARLIGHT` (3) with `DN_STARLIGHT` 80h (the Loader's, 00:00 to 03:00:
+  `daynight.STARLIGHT_FROM`; *Combat & Tactics*' Limited Visibility, its to-hit only: Daaki's, 2026-12-09), by a
+  race in `NO_INFRAVISION` (a bit a race: human 1, half-giant 5,
   halfling 6, mul 7, thri-kreen 8), unless the target (SL's `TARGET` 494Ah, the sequel's 4206h) stands in a
   light: the top bit (`worldlights.LIT`) of its kind byte in `WORLD_PROFILES`, which the Loader sets at night for
   every combatant inside the outer octagon of a party light, a map light or its own (`worldlights.lit_things`,

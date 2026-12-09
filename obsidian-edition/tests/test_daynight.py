@@ -100,15 +100,29 @@ class DayNightTests(unittest.TestCase):
         return self.log.describe(entry(spell, frame=words(0, 0, 0, 0), kind=KIND_CAST))
 
     def test_night_to_hit(self):
-        """daynight.night_to_hit: an undead 1 better at night, a shot by a race without infravision 2 worse in the dark;
-        a dwarf's, elf's or half-elf's shot as it was (infravision), and melee in the dark too."""
+        """daynight.night_to_hit: an undead 1 better at night; any attack by a race without infravision 1 worse in
+        the dark (moonlight), 3 in starlight, none at a lit target; a dwarf's, elf's or half-elf's as it was."""
         night, dark = daynight.DN_NIGHT, daynight.DN_NIGHT | daynight.DN_DARK
+        star = dark | daynight.DN_STARLIGHT
         sheet = lambda race: bytes(game.SHEET_RACE) + bytes((race,))
-        self.assertEqual(daynight.night_to_hit(sheet(game.UNDEAD), False, night), ("undead at night", 1))
-        self.assertIsNone(daynight.night_to_hit(sheet(game.UNDEAD), False, daynight.DN_DARK))  # (no DN_NIGHT)
-        self.assertEqual([r for r in range(1, 9) if daynight.night_to_hit(sheet(r), True, dark)], [1, 5, 6, 7, 8])
-        self.assertEqual([r for r in range(1, 9) if daynight.night_to_hit(sheet(r), True, night)], [])
-        self.assertEqual([r for r in range(1, 9) if daynight.night_to_hit(sheet(r), False, dark)], [])
+        self.assertEqual(daynight.night_to_hit(sheet(game.UNDEAD), night), ("undead at night", 1))
+        self.assertIsNone(daynight.night_to_hit(sheet(game.UNDEAD), daynight.DN_DARK))  # (no DN_NIGHT)
+        self.assertEqual([r for r in range(1, 9) if daynight.night_to_hit(sheet(r), dark)], [1, 5, 6, 7, 8])
+        self.assertEqual([r for r in range(1, 9) if daynight.night_to_hit(sheet(r), night)], [])
+        self.assertEqual(daynight.night_to_hit(sheet(1), dark), ("moonlight", -1))
+        self.assertEqual(daynight.night_to_hit(sheet(1), star), ("starlight", -3))
+        self.assertIsNone(daynight.night_to_hit(sheet(1), star, True))  # (a lit target)
+
+    def test_starlight_hours(self):
+        """header_bits: DN_STARLIGHT with DN_DARK from 00:00 to 03:00 only."""
+        from unittest import mock
+        gd = mock.Mock()
+        gd.region.return_value = 0
+        for hour, want in ((23, 0), (0, daynight.DN_STARLIGHT), (2, daynight.DN_STARLIGHT), (3, 0), (5, 0)):
+            with self.subTest(hour=hour), mock.patch("dsloader.stealth.night", return_value=True), \
+                    mock.patch("dsloader.stealth.hour", return_value=hour):
+                self.assertEqual(daynight.header_bits(gd, 1) & daynight.DN_STARLIGHT, want)
+                self.assertEqual(daynight.header_bits(gd, 0) & daynight.DN_STARLIGHT, 0)  # (under a roof)
 
 
 if __name__ == "__main__":
