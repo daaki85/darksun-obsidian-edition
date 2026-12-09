@@ -334,6 +334,11 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   DS:1352h, is null at times, such as in the arena outside a script's run). Check `gd.flags_ready()`
   before believing a 0; `state.py` prints `flags ?` when they can't be read ([an arena "flag 11
   never set" was only this](HISTORY.md#flags-that-read-0)).
+- **Which code reads or writes a value**: `python3 dbxdebug.py start /path/to/dosbox-x` runs the stock game in a
+  heavy-debug DOSBox-X (its own game, display :57; no Loader, no dice log), and `python3 dbxdebug.py cmd BPM SEG:OFF`,
+  `cmd RUN`, then `cmd EV CS IP` stop it at the change and say where. Also `BPINT`, `BP`, `MEMDUMP`; `stop` ends it.
+  The build and its traps: [RESEARCH-CODE.md](RESEARCH-CODE.md#a-game-in-dosbox-x) ("DOSBox-X's debugger driven by
+  a script"); the first use: logs/2026-12-09-moolite-claims.md.
 - `$WORK/dice.txt`: the dice log: every roll, every line of dialogue and narration
   (`[Narration] ...`, `[The Announcer] ...`), menus with their choices, and "Message: NO PATH FROM
   HERE". Read its tail after each action; it is the most reliable record of what happened. It

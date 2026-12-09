@@ -226,6 +226,9 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   small listener sends `REQ <id> EXEC <debugger command>` (`EV CS IP`, `BPINT 21 3D`, `BPM`, `MEMDUMP`, `RUN`) and reads
   `BEGIN <id> OK ... END <id>`. A breakpoint's hit sends nothing: poll `EV`. **Not port 7777**: its MIDI's TiMidity
   handler connects there first and DOSBox-X hangs at start; set `mididevice=none` and `[mixer] nosound=true` too.
+  `dbxdebug.py` does all this (`start`, `cmd`, `stop`). Stop it with SIGKILL: a TERM brings up DOSBox-X's "quit
+  anyway?" question, which waits on its terminal for ever. If the game is back at `C:\>` after the start, type
+  `DSUN.EXE` there (xdotool on :57).
 - **A quick DOSBox-X check without a 2025 build**: [its recipe](RESEARCH-RAVAGER.md#its-loading-and-walking), with a sequel save.
 - **An autosave or a quick save in a DOSBox-X game**: `start_dosboxx.sh` writes `autosave` and
   `quick_save` false; set them true in `obsidian-edition/settings.json` after it and restart the
