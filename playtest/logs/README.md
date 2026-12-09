@@ -512,6 +512,7 @@ schedules and diffs a log made or used.
 | [2026-12-08](2026-12-08-hold-person-thri-kreen.md) | Hold Person on a thri-kreen: the game's own person test (races 1-7), no save; the dice log's new line |
 | [2026-12-08](2026-12-08-spell-immunity-lines.md) | Every spell immunity in the dice log: Free Action, WIS/INT 19+, undead, Minor Globe, fire clerics, Hold Undead on the living; both games, no save |
 | [2026-12-08](2026-12-08-thri-kreen-missile-dodge.md) | The thri-kreen's missile dodge from 7th level: arrows and throws, d20 over 8, both games; its dice log line |
+| [2026-12-09](2026-12-09-ravager-restart.md) | RESTART in Wake of the Ravager's game menu: why it was missing, the patch played on the map and in a fight; SL's for comparison |
 | [2026-12-08](2026-12-08-docs-pictures-retake.md) | 22 docs pictures retaken for Cilla's outfit, the human paintings, the Loader cards' paintings and the 08:00 clock; captions changed |
 | [2026-12-08](2026-12-08-natural-attack-thac0.md) | Bite and claw THAC0 on Recompiled's wide inventory: from the Loader's party file, both games; the kit's `PT_WIDE_SHEETS` |
 | [2026-12-08](2026-12-08-scar-third-henchman.md) | Scar's third henchman left in the pens (a clone of 229), and every clone made its kind's |

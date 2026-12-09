@@ -63,6 +63,11 @@ Releases, newest first (2.20.0 and older in the archive):
 screen's race box (Recompiled's wide view, both games) and the guides call it what it is, infravision, where they
 said "sees in the dark" for dwarves, elves and half-elves.
 
+**New: RESTART in Wake of the Ravager's game menu** (branch `claude/ravager-restart-button`, Daaki's ask): the
+sequel's LOAD/SAVE GAME window had left out Shattered Lands' third button. It is back under SAVE (in a fight, LOAD
+and RESTART), and as in Shattered Lands it goes back to the title menu, through the start-over flag the game keeps
+for a party's death (`ravager.RESTART_PATCHES`). Played in both games (logs/2026-12-09-ravager-restart.md).
+
 **Docs: Recompiled's wide-view picture retaken** (branch `claude/wide-pictures-retake`): the README's
 `recompiled-wide-view.png` shows #676's log colours now. It is a 1920x1080 grab, so each game pixel is a whole
 number of screen pixels, saved as a palette PNG; the old one was resampled. The play log

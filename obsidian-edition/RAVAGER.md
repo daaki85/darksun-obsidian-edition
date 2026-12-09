@@ -126,6 +126,11 @@ load finds room.
 
 ## Saves in the sequel
 
+The game menu's LOAD/SAVE GAME window has Shattered Lands' **RESTART** under SAVE, which the sequel had left
+out: it goes back to the title menu (START GAME, CREATE CHARACTERS, LOAD SAVED GAME, EXIT TO DOS), as Shattered
+Lands' does. In a fight the window shows LOAD and RESTART, SAVE left out, as in Shattered Lands (whose title then
+reads LOAD/RESTART GAME; the sequel's stays LOAD/SAVE GAME).
+
 The sequel's save and load window has [more saves](FEATURES.md#more-saves) as Shattered Lands' does: four
 pages of ten (`SAVE01.SAV` to `SAVE10.SAV`, then `SAVB..`, `SAVC..` and `SAVD..`) and the QUICK page, with the
 same PAGE 1 to PAGE 4 and QUICK buttons under EXIT (the page shown greyed) and PgDn and PgUp. In the load window

@@ -364,6 +364,11 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
 - **Sides**: creature +15h: 0 the party, 7 the opening's Draxans, 1 the town's people.
 - **Saving**: the inventory's GAME MENU (game 267,187), the disk (136,100), SAVE (145,105), a slot
   (127,46), type the name, SAVE (252,47): SAVE01.SAV, CHARSAVE.GFF (DARKSAVE.GFF not rewritten).
+  **The game menu's disk window** (2026-12-09, logs/2026-12-09-ravager-restart.md) is LOAD (y 92), SAVE (104) and the
+  mod's RESTART (117), at x 145; RESTART goes to the title menu at once. In a fight the inventory is the top-left
+  icon, then its inventory icon (75,171), then GAME MENU and the disk as above: LOAD and RESTART, SAVE's row empty.
+  The opening talk's "Lead on!" takes a click at (100,171) once a click has taken the mouse (at (100,124), where it
+  shows, nothing happens).
   **Loading**: the title menu's LOAD SAVED GAME (159,110), the slot, LOAD (252,47): `ravload.sh NAME`
   (`saves/ravager-after-ambush`, the opening won). Escape with nothing up brings EXIT GAME? (QUIT /
   CANCEL at 145,116): a second Escape after closing a screen does it.

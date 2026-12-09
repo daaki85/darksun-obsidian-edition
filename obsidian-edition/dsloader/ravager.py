@@ -391,6 +391,33 @@ PICKER_WOTR = bytes.fromhex(  # (the sequel's weapon picker, 5D73Bh: gamepatch.P
     "75038976fe46c45e08268a4701983bc67e03e97cff8b46fe5f5ec9cb")
 SFX_VOLUME_AT = 0x4F6B4  # (DS:26B4h in the file: the game menu's sound effect volume, slider then volume)
 
+# The game menu's LOAD/SAVE GAME window with Shattered Lands' RESTART under SAVE (the sequel's own has its third
+# button an empty slot, no "RESTART" in the program). Its builder (560:25h, three far text pointers, a null one
+# left out) is called at 68072h and its answer read at 6807Ah; SL's RESTART (6185Eh) shuts the window and sets the
+# start-over flag that a party's death sets too, the sequel's byte DS:13FBh (its main loop's check at 1CCE0h).
+# - The text: DS:0F2Bh, in the window's own load error "FATAL: Error loading WIND_GAMEMENU", made shorter.
+# - The third pointer: "push dword 0" and the SAVE's "push ds" (68049h) become "push ds / push 0F2Bh"; the SAVE's
+#   "push ds" goes after its in-a-fight test, made two bytes shorter (68058h, the mov ax,2E0h's segment word between
+#   them left where it is: an overlay fixes it up).
+# - Its answer: the 1 / 2 tests made "dec ax" (6807Ah), freeing a jump for 3 to the exit menu (EXIT: SAVE GAME?,
+#   67FCEh), whose own tests are made "dec ax" and its QUIT path shares its way out: the flag set, then the QUIT's
+#   end (682EDh: the window shut and -1, the window gone).
+RESTART_TEXT = 0xF2B
+RESTART_PATCHES: Tuple[Patch, ...] = (
+    Patch("restart_text", DS_FILE + 0xF16, b"FATAL: Error loading WIND_GAMEMENU\0",
+          b"FATAL: WIND_GAMEMENU\0RESTART\0" + bytes(6)),
+    Patch("restart_button", 0x68049, bytes.fromhex("666a001e"), bytes.fromhex("1e68") + struct.pack("<H", RESTART_TEXT)),
+    Patch("restart_button_save", 0x68058, bytes.fromhex("740433c0eb03b8000f50"), bytes.fromhex("b8000f740233c01e5090")),
+    Patch("restart_answer", 0x6807A, bytes.fromhex("3d010074073d0200740feb1a"), bytes.fromhex("48740948741348751de964ff")),
+    Patch("restart_exit_menu", 0x67FCE,
+          bytes.fromhex("3d010074073d0200740feb1a900ee8e304c6067c6201e9b100900ee8d604c606621400e9fe02"),
+          bytes.fromhex("48740548740feb1e"            # dec ax / jz EXIT: SAVE / dec ax / jz QUIT / jmp the rest
+                        "900ee8e704c6067c6201e9b500"  # EXIT: SAVE as it was (the window shut, exit after the save)
+                        "c606621400eb05"              # QUIT: its byte DS:1462h cleared, to the way out
+                        "c606fb1301"                  # RESTART (from 68083h): the start-over flag
+                        "e9fb02" "9090")),            # the way out: 682EDh
+)
+
 PATCHES: Tuple[Patch, ...] = (
     # rand(): INT VEC_RAND at its start, DSCLOG2's INT_RAND being it (the same function as SL's at
     # 5C22h, its seed at DS:384Ah): the dice log's every roll.
@@ -1571,6 +1598,7 @@ PATCHES: Tuple[Patch, ...] = (
     # (DOSBox-X) under the recordings while the CD music played at full: the speech barely heard
     # (sfxvolume: a loaded game's in the roster)
     Patch("sfx_volume_full", SFX_VOLUME_AT, bytes.fromhex("643f"), bytes.fromhex("ff7f")),
+    *RESTART_PATCHES,
 )
 
 # The spell records' fixes: gamepatch's patch name -> (the sequel's DATA chunk, the field's offset).
