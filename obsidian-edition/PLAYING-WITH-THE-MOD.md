@@ -386,7 +386,8 @@ journal and the quick saves' and autosaves' names all count from there. With **D
   fire or a fire elemental as far as a lantern, a candle 18 pixels and banked coals 24, each as bright
   at its heart as a torch. In Dark Sun Recompiled's wide view they light the whole wider map, not
   only its middle. An empty bracket or a cold fire ring stays dark. Some guards,
-  miners and other local people carry torches or lanterns indoors and at night. A hostile bearer the
+  miners and other local people carry torches or lanterns indoors and at night, and about one in three
+  of a band of raiders, slavers, guards or Draxans, random encounters' too. A hostile bearer the
   party defeats can leave a usable light in the loot. A guard's torch follows the guard, and has an
   hour of fuel when recovered.
 - **The hour changes some rules**: undead are stronger at night, every attack is worse in the dark

@@ -38,6 +38,42 @@ RAV = {
     0x43: {(206, 206): (1, 45, 27), (796, 200): (2, 35, 87)},
 }
 
+# Bands: {object: light profile}. Of the people of such an object in the area (a band the game's scripts
+# make, a random encounter's, or a region's own), one in BAND_SHARE carries the light, the first loaded
+# first; the rest go dark (Daaki's, 2026-12-09: more people with torches and lanterns at night, where
+# Combat and Tactics' moonlight and starlight make them matter). Not in a region where the object has a
+# placement above. A friend's light is only drawn; a foe's is a real item dropped at death (give_loot).
+SL_BANDS = {
+    289: 1,   # Renegade
+    199: 1, 201: 1,   # Slave Hunter
+    290: 1,   # Wild Mul
+    291: 1,   # Silt Runner
+    195: 2, 213: 2, 214: 2,   # Drajian Guard
+    241: 1,   # Tribesman
+    272: 2,   # Elite Guard (Teaquetzl)
+    294: 1,   # Village Hero (Teaquetzl)
+    93: 1,    # Warrior
+    128: 1,   # Slaver Guard (the slavers' camp's second kind)
+    83: 1,    # Gladiator (Arant's)
+    133: 1,   # Shaman Follower
+    79: 2,    # Guard (the troop's, with the Druid of Waters)
+    59: 2, 263: 1,   # Guard (the serfs' field)
+    55: 2,    # Castle Guard (where none is placed)
+    108: 1,   # Guard (Tara's)
+    58: 1,    # Tara's Follower
+    64: 1,    # Low Warren Thug
+}
+RAV_BANDS = {
+    201: 1, 203: 1, 204: 1, 205: 1, 208: 2, 210: 1, 211: 1, 212: 2, 213: 1,   # Draxan
+    137: 1, 138: 2,   # Mercenary
+    135: 2,   # Tyrian Soldier
+    123: 1,   # Warrior (Tyr)
+    459: 1,   # Warrior (the jungle's)
+    474: 2, 468: 1,   # Guard
+    369: 1,   # Defiler (the Pyramid's)
+}
+BAND_SHARE = 3
+
 # ETAB entries and creature slots observed together in native saves and reloads.
 # Validate the prepared placements and the creature slots, including unlit twins.
 # A scripted reinforcement can have the same object as a slain original.
@@ -116,15 +152,20 @@ def live_rules(gd, ravager, area, table):
             for entry, (obj, col, row) in rows.items():
                 if obj in approved_objects:
                     gd._light_homes.setdefault(obj, {})[entry] = (col, row)
-    if not gd._light_homes:
+    bands = {obj: kind for obj, kind in (RAV_BANDS if ravager else SL_BANDS).items()
+             if obj not in {o for _, o in placements} and obj not in gd._light_homes}
+    if not gd._light_homes and not bands:
         return {}
     owners = gd.combatants()
     groups = {}
+    band_things = {}
     for thing, owner in owners.items():
         at = thing * targeting.MAP_THING_SIZE
         if owner < game.PARTY_SIZE or at + targeting.MAP_THING_SIZE > len(table):
             continue
         obj, = struct.unpack_from('<h', table, at + (27 if ravager else 26))
+        if obj in bands:
+            band_things.setdefault(obj, {})[owner] = thing
         if obj in gd._light_homes:
             entity, = struct.unpack_from('<H', table, at + 1)
             x, y = struct.unpack_from('<HH', table, at + (10 if ravager else 9))
@@ -155,10 +196,44 @@ def live_rules(gd, ravager, area, table):
             profile = gd._light_profiles.get((entry, obj))
             if profile and owner in actors:
                 rules[actors[owner][0], obj] = profile[0]
+    rules.update(band_rules(gd, bands, band_things))
     return rules
 
 
-def source(record, at, rules, ravager):
+def band_rules(gd, bands, band_things):
+    """{(BAND, thing): profile} for the bands' bearers: one in BAND_SHARE of each object's people, the lowest
+    creature numbers first, kept while the band is (a bearer who dies keeps it, dark); a band none of whose
+    people is left is a new one (the next random encounter's)."""
+    state = getattr(gd, '_light_bands', None)
+    if not isinstance(state, dict) or state.get('region') != gd._light_region:
+        state = gd._light_bands = {'region': gd._light_region}
+    rules = {}
+    for obj, things in band_things.items():
+        seen, lit = state.get(obj, (set(), []))
+        if not seen & things.keys():
+            seen, lit = set(), []
+        seen |= things.keys()
+        want = -(-len(seen) // BAND_SHARE)
+        for owner in sorted(seen - set(lit)):
+            if len(lit) >= want:
+                break
+            if owner in things:
+                lit.append(owner)
+        state[obj] = seen, lit
+        for owner in lit:
+            if owner in things:
+                rules[BAND, things[owner]] = bands[obj]
+    return rules
+
+
+BAND = 'band'  # (a band rule's key: (BAND, map thing))
+
+
+def source(record, at, rules, ravager, thing=None):
+    """The light profile of the map thing whose record is at AT of RECORD (THING: its number, if not AT's)."""
+    kind = rules.get((BAND, at // targeting.MAP_THING_SIZE if thing is None else thing))
+    if kind:
+        return kind
     obj, = struct.unpack_from("<h", record, at + (0x1b if ravager else 0x1a))
     entity, = struct.unpack_from("<H", record, at + 1)
     return rules.get((entity, obj))
@@ -204,12 +279,10 @@ def _recover_lights(gd, area, foes):
 def give_loot(gd, ravager, writable_head=None, *, enabled=True):
     """Stage a hostile combatant's drop while alive, as the native death pass empties its pack."""
     area = gd.region()
-    rules = (RAV if ravager else SL).get(area)
-    if not rules and not gd.staged_npc_lights:
-        return []
     foes = rings.enemies(gd) if gd.in_combat() else []
-    _recover_lights(gd, area, foes)
-    if not enabled or not rules or not foes:
+    if gd.staged_npc_lights:
+        _recover_lights(gd, area, foes)
+    if not enabled or not foes:
         return []
     from . import launch, shopstock
     base = gd.ds * 16 + targeting.MAP_THINGS
@@ -243,7 +316,7 @@ def give_loot(gd, ravager, writable_head=None, *, enabled=True):
         itemgate.hold(gd)
         if (gd.region() == area
                 and gd.combatant_creature(thing) == index and thing in rings.enemies(gd)
-                and source(gd.guest.read(addr, size), 0, rules, ravager) == kind
+                and source(gd.guest.read(addr, size), 0, rules, ravager, thing) == kind
                 and obj not in shopstock.held_pictures(gd, index)):
             with writable_head(index) if writable_head else nullcontext():
                 entry = ring.Items(gd).word(ring.FREE_ITEMS)

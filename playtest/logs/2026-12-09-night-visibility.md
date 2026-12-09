@@ -78,3 +78,40 @@ the helpers turn the thing into its sheet (SL's `THING_SHEET`, the sequel's `FIG
 the same either way. In the sequel, `ravclick.py` reads the pointer stuck where it was until one `xdotool` click
 into the window captures the mouse (a left click in a fight may walk the member: click bare floor beside it).
 Not played: a foe archer of the computer's at night (the openings' foes all fight in melee).
+
+## More people carry lights (bands), both games
+
+**Under test**: branch `claude/more-torches-lanterns`: one in three of a band of people of `npclights.SL_BANDS` /
+`RAV_BANDS`' kinds carries a torch or lantern (the lowest creature numbers first), script-made bands too. No helper
+change; the Loader's dice log only. Memory edits: the clock only, nothing saved.
+
+**Wake of the Ravager** (`RAV_LOADER=1 sh ravstart.sh`, the dice log by hand, `ravclock.py 1`, the talk's 3 + Return x4
+into the Draxans' ambush; `/tmp`-style reader of map things' object at +27 and `WORLD_PROFILES` at the tail + 624h):
+
+| Seen | |
+| --- | --- |
+| The ambush's three Draxans of object 204 (things 23, 26, 27) | thing 27 (creature 25, the lowest) profile 81h (a torch, lit); 23 and 26 dark; the Draxan of object 200 beside it (thing 21) 80h, standing in its light; the Caravan Master's placed lantern (thing 20) 82h as before |
+| On screen | the two Draxans in a warm glow on the rug (right of the picture below) |
+| `ravitems.py 27 26` mid-fight | thing 27 holds an extra item, type 151 (the mod's torch) in pack cell 20: `give_loot`'s staged drop; 26 none |
+
+**Shattered Lands** (`loadsave.sh warren-gate`, `gameclock.py 1`, `route.py 1544 1064` to the Warren Chief's talk
+(1, 3, Return, 2, Return), then `route.py 1700 1040`):
+
+| Seen | |
+| --- | --- |
+| The warrens' six Low Warren Thugs (object 64), `live_rules` read in game | bearers `(band, 32)` and `(band, 19)`: creatures 21 and 30, the two lowest; profile 81h on thing 32 once on screen (0 while off the draw list) |
+| On screen at 01:00 | the thug with his torch's warm octagon round him (left of the picture) |
+
+![A warrens thug and an ambush Draxan carrying torches at 01:00](img/2026-12-09-band-lights.png)
+
+**The torch looted** (the same ambush again at 01:00, all four on Computer Control (C, the USE screen's lower small
+icons), HP 250): the party won; the bearer's pile (map thing 220, beside the party) held item 210, type 151; the look
+pointer on the body opened its window with the **Torch** first, and T took it: "Ar'Anda takes Torch, Wooden Bow,
+Stone Lotulis, ...", item 210 now Ar'Anda's (slot 14).
+
+![The Draxan bearer's body: the Torch first in its loot window](img/2026-12-09-band-torch-loot.png)
+
+Not played: the new shop stock (tests: `test_worldgear.test_lights_sold`, `test_shopstock`), the chests, a band's torch
+looted after a death (the same `give_loot` path as the placed foes', played 2026-12-08).
+Learned: a map thing off the draw list (`hover.MAP_PICTURE` FFFFh) gets no profile byte, so read a band's light with
+the bearer on screen.

@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: more torches and lanterns, both games** (branch `claude/more-torches-lanterns`, Daaki's ask after the
+night rules): one in three of a band of people carries a light (`npclights.SL_BANDS`, `RAV_BANDS`: Renegades,
+Slave Hunters, Wild Muls, Silt Runners, Drajian and Teaquetzl guards and more in Shattered Lands; Draxans,
+Mercenaries, Tyrian Soldiers, guards and the Pyramid's defilers in the sequel), random encounters included; a
+foe's is a real torch or lantern left at death, a friend's only drawn. Sold too by Teaquetzl's Bowyer and Armor
+Merchant, and the sequel's three Salespersons and the mines' shop (a saved game's are topped up); a torch in the
+slave pens' chest and on the Crypt's Urik dead, a lantern in the deepest mine's crate.
+
 **Fixed: Guard strikes again** (branch `claude/guard-strikes-again`, Daaki's report): since attacks of
 opportunity (#437) GUARD did nothing, in both games: the rule had taken the game's may-react byte, which Guard
 sets, and struck only for a walk out of reach. A turn ended on Guard now sets the byte's top bit, and the member
