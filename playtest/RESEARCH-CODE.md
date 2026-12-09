@@ -362,6 +362,14 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
     at 1920x1080).
   - `combat_log_open` and the level carry from one run to the next (an `L` left the panel hidden for the next
     load); the level button cycles Short, Detail, Least.
+- **Labels over figures in a wide fight** (2026-12-09, recompiled #176): the hit chance, "Miss" and the attacks of
+  opportunity show only where the game's own 320x200 view lies in the canvas (at 3x and 1920x1080, window x 480 to
+  1440): a foe in the rim gets no hover label. A blinking foe beside the member whose turn it is (pointer on it) is the
+  hardest case for a label to stay whole. Count cut frames from a 30 fps x11grab recording by cropping the label's box
+  frame by frame (a bright-pixel count is fooled by pale walls and damage numbers: look at the frames). On
+  `ravload_recomp.sh` the dice log isn't attached: start `python3 -m dsloader dicelog --pid PID` from
+  `obsidian-edition/`, or no label shows. A `DSUN` outside the program's repository needs `DSUN_BUILD` (its
+  `build/ds1o` or `build/ds2o`). In a Ravager fight the middle-button drag did not move the camera.
 - **The dice log must be attached after the game is loaded**: attached at the program's start,
   or before a save is loaded, it prints nothing afterwards; `loadsave.sh` restarts it after the
   load, and after any restart of the program check that an action shows in `$WORK/dice.txt` before
