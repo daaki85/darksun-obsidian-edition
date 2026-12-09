@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: no READ LANG. on the Effects screen in Recompiled's wide view** (branch `claude/wide-effects-read-lang`,
+both games): the wide inventory's Skills already give a thief's read languages as READ, so the Loader sets the
+helpers' new `EF_WIDE` byte (DSCLOG's +307, DSCLOG2's +2079, both unused till now) for a wide game and
+`EF_LINES_OF` leaves the line out. The game's own 4:3 picture, Recompiled's with the wide view off and DOSBox keep
+it.
+
 **Changed: the race notes say infravision** (branch `claude/infravision-race-notes`, Daaki's ask): the creation
 screen's race box (Recompiled's wide view, both games) and the guides call it what it is, infravision, where they
 said "sees in the dark" for dwarves, elves and half-elves.

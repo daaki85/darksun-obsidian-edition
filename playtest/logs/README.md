@@ -522,6 +522,7 @@ schedules and diffs a log made or used.
 | [2026-12-08](2026-12-08-lit-target-shots.md) | No -2 to shoot in the dark at a lit target |
 | [2026-12-08](2026-12-08-log-colours-retake.md) | Six docs pictures retaken for the combat log's colours (#676): the in-game panel's four (monster names #FF9A75 in the fountain's palette) and the Loader's two dice-log pictures (#FF8484); Recompiled's wide view not (no build here) |
 | [2026-12-08](2026-12-08-wide-pictures-retake.md) | Recompiled's three wide-view docs pictures retaken (the mod README's temple fight, Recompiled's arena night fight and Tyr day and night with the Eternal Light Coin) at 1920x1080, whole game pixels, for the log's colours (#676) and the brighter, wider lights (#677, recompiled #163) |
+| [2026-12-09](2026-12-09-wide-effects-read-lang.md) | No READ LANG. on the Effects screen in Recompiled's wide view (mod #684): both games wide without it and their inventories' READ, and both at 4:3 with it |
 
 ## files/
 
@@ -643,3 +644,9 @@ schedules and diffs a log made or used.
 | [2026-12-08-kreen-champion-body.png](files/2026-12-08-kreen-champion-body.png) | [The same](2026-12-08-chitinward-spread.md): a picture the log names |
 | [2026-12-08-natural-thac0-sl.png](files/2026-12-08-natural-thac0-sl.png) | [The same](2026-12-08-natural-attack-thac0.md): a picture the log names |
 | [2026-12-08-natural-thac0-ravager.png](files/2026-12-08-natural-thac0-ravager.png) | [The same](2026-12-08-natural-attack-thac0.md): a picture the log names |
+| [2026-12-09-sl-wide-effects-cilla.png](files/2026-12-09-sl-wide-effects-cilla.png) | [The same](2026-12-09-wide-effects-read-lang.md): a picture the log names |
+| [2026-12-09-sl-wide-inventory-cilla.png](files/2026-12-09-sl-wide-inventory-cilla.png) | [The same](2026-12-09-wide-effects-read-lang.md): a picture the log names |
+| [2026-12-09-rav-wide-effects-aranda.png](files/2026-12-09-rav-wide-effects-aranda.png) | [The same](2026-12-09-wide-effects-read-lang.md): a picture the log names |
+| [2026-12-09-rav-wide-inventory-aranda.png](files/2026-12-09-rav-wide-inventory-aranda.png) | [The same](2026-12-09-wide-effects-read-lang.md): a picture the log names |
+| [2026-12-09-sl-43-effects-cilla.png](files/2026-12-09-sl-43-effects-cilla.png) | [The same](2026-12-09-wide-effects-read-lang.md): a picture the log names |
+| [2026-12-09-rav-43-effects-aranda.png](files/2026-12-09-rav-43-effects-aranda.png) | [The same](2026-12-09-wide-effects-read-lang.md): a picture the log names |

@@ -45,6 +45,7 @@ def publish(log):
     guest = getattr(log.guest, "guest", log.guest)
     if guest.proc.pid != _pid:
         return
+    _ef_wide(log)
     path = os.path.join(_session.name, "party")
     records = []
     natural = []
@@ -72,6 +73,20 @@ def publish(log):
     items = item_rows(log.game)
     if items is not None and items != _last_items and _write(os.path.join(_session.name, "items"), items):
         _last_items = items
+
+
+def _ef_wide(log) -> None:
+    """The helper's EF_WIDE (dicelog.TSR_EF_WIDE: DSCLOG's +307, DSCLOG2's +2079) set: the game is shown wide, so
+    its Effects screen leaves out a thief's READ LANG., which the wide inventory's Skills give as READ."""
+    if log.tsr_hdr is None:
+        return
+    from . import dicelog
+    at = log.tsr_hdr + dicelog.TSR_EF_WIDE
+    if log.guest.read(at, 1) != b"\x01":
+        allow = getattr(log.guest, "allow", None)  # (the sequel's read-only view: this byte made writable)
+        if allow is not None:
+            allow([(at, 1)])
+        log.guest.write(at, b"\x01")
 
 
 def _write(path: str, data: bytes) -> bool:

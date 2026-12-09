@@ -973,7 +973,9 @@ kc_cells   dw 0                 ; +2074 ... Cell Adjustments it made stronger (C
 learn_read db 0                 ; +2076 a Shinobi's try at a scroll (LEARN_SEQ): the d100 to read it ...
 learn_read_chance db 0          ; +2077 ... and its chance (SH_ROLLS: DSCLOG's +366 and +367)
 learn_spell_hi db 0             ; +2078 LEARN_SPELL's high byte (a new spell's, 320-325: a Shinobi's tries)
-        db 0                    ; +2079 (none)
+ef_wide    db 0                 ; +2079 the Loader sets 1 while the game is shown wide (Recompiled's wide view,
+                                ;      whose inventory names read languages): no READ LANG. line on the Effects
+                                ;      screen (EF_LINES_OF; DSCLOG's +307)
 sh_levels_n dw 0                ; +2080 casting levels made a Shinobi's (SH_CAST_LEVEL, SH_PLACE_LEVEL) ...
 sh_asks    dw 0                 ; +2082 ... CHOOSE A SPELL asked for one (SH_PICK_ANY) ...
 sh_paged   dw 0                 ; +2084 ... its pages cut to its own spells (SH_PAGE_CUT) ...
@@ -15536,8 +15538,10 @@ ef_lines_of:
 .kit_next:
         dec di
         jns .kit
-.specs: call rl_line_of                 ; (a thief: its read languages, which a Shinobi reads a scroll
-        jc .own                         ;   with, any thief the story's writing: as DSCLOG's)
+.specs: cmp byte [cs:ef_wide], 0       ; (a thief: its read languages, which a Shinobi reads a scroll
+        jne .own                        ;   with, any thief the story's writing: as DSCLOG's; shown
+        call rl_line_of                 ;   wide, none: EF_WIDE)
+        jc .own
         call ef_line
 .own:   call ef_own_lines               ; (the own party's features: a line each, as DSCLOG's OWN_LINES)
         test word [cs:rules], RULE_SPECIALIZE
