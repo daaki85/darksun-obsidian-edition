@@ -232,6 +232,9 @@ OWN: Dict[str, int] = {
 # scripts bring them out): the Weaponer (153, Tyr's melee-weapon stall), the ranged-weapon stall (323),
 # the Armorers (152, 322), the Salespersons with weapons in their stock (155, 320, 321), the mines' shop
 # (142, the Receptionist, who sells the party its pick), Notaku (58) and Sureshot (103, Humbleton forest).
+# Torches and hooded lanterns: Notaku, the Salespersons (155, 320, 321) and the mines' shop (Daaki's 2026-12-09,
+# Combat and Tactics' moonlight and starlight); a torch on the Crypt's Urik dead (3089) and a lantern in the deepest
+# mine's crate (5164).
 # People met once: Draxans 107 and 202 (Tyr), 502 (the Pyramid), 209 (Volcano 3), the Runner (7, Yuan-ti
 # Tunnels), the silt giants' Leader (195). Bodies and
 # a crate: the dead team from Urik (3087-3089, the Crypt), a body in the Mosaic (2217), one in the Pyramid
@@ -245,16 +248,17 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     323: ("staff sling +1",),
     152: ("bone helm",),
     322: ("bone helm",),
-    155: ("metal pick",),
-    320: ("bone short sword", "metal short sword", "bone axe", "metal cahulaks", "metal pick"),
-    321: ("obsidian short sword", "obsidian mace", "bone great axe", "obsidian cahulaks"),
-    142: ("metal pick", "pick +1"),
+    155: ("metal pick", "torch", "hooded lantern"),
+    320: ("bone short sword", "metal short sword", "bone axe", "metal cahulaks", "metal pick", "torch",
+          "hooded lantern"),
+    321: ("obsidian short sword", "obsidian mace", "bone great axe", "obsidian cahulaks", "torch", "hooded lantern"),
+    142: ("metal pick", "pick +1", "torch", "hooded lantern"),  # (the mines' shop: a miner's lights)
     58: ("short sword +1", "metal dagger +1", "torch", "hooded lantern"),
     103: ("staff sling +2", "darts +1", "arrow of binding"),
     # magic weapons' carriers
     202: ("short sword +2",),
     3087: ("short sword +3",),
-    5164: ("pick +2", "eternal light coin"),
+    5164: ("pick +2", "eternal light coin", "hooded lantern"),
     195: ("pick +3", "javelin lightning", "javelin +2", CLOAK_OF_PROTECTION),
     107: ("great axe +1",),
     502: ("great axe +2",),
@@ -295,7 +299,7 @@ WHERE: Dict[int, Tuple[str, ...]] = {
     201: ("bone helm", "bone short sword", "obsidian short sword", "bone great axe"),  # Draxans in the Crypt
     160: (ROBE,),                    # Fermin, the defiler at the Crypt's door (the walkthrough's old man, killed)
     3088: ("metal dagger", "armor +3", "gem"),
-    3089: ("bone helm",),
+    3089: ("bone helm", "torch"),
     2217: ("bone short sword",),
     3124: ("obsidian short sword",),
 }

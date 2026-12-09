@@ -553,6 +553,10 @@ the region copy the game opens (`region_homes`), and matched to the living creat
 (`_CREATURE_ROSTERS` for the scripted reinforcements). A friendly bearer's light is drawn only; a foe's is a real
 item: while it fights, `give_loot` stages a torch or lantern (from `SEGOBJEX.GFF`, the sequel's `OBJEX2.GFF`) so
 the game's own death pass leaves it in the body's pack, with an hour of fuel. A guard's light follows the guard.
+Bands (`SL_BANDS`, `RAV_BANDS`: object to profile) light one in `BAND_SHARE` (3) of a kind's people in the area,
+script-made ones too, keyed `(BAND, map thing)`: the lowest creature numbers first, kept while any of the band
+is left (a dead bearer stays dark); a band with none of the old left is a new one. Not where the object has a
+placement.
 
 Tests: `tests/test_nighttint.py`, `test_daynight.py`, `test_lightart.py`, `test_npc_lights.py`,
 `test_torch_rest.py`, `test_stealth.py` (the switch reaching the clock).
