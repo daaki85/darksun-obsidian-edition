@@ -164,7 +164,7 @@ To-hit changes with:
 - attacking from behind +2, a backstab +2 more;
 - two weapons ([below](#two-weapons));
 - the night, with Day and night on: under the open sky a shot is **2 worse**, unless the shooter is a
-  dwarf, elf or half-elf (the races that see in the dark: by the Dark Sun rules humans, half-giants,
+  dwarf, elf or half-elf (the races with infravision: by the Dark Sun rules humans, half-giants,
   halflings, muls and thri-kreen don't) or the target stands in a light (a party member's torch,
   lantern or coin, a brazier, fire or candle, or a light it carries itself); and undead hit 1 better
   at night, anywhere ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)).
