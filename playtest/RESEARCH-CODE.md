@@ -325,6 +325,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   which writes them (start_dice does it; after `ravload_recomp.sh` start `widedice.py $WORK/widesheet PID` by hand).
   Without it those lines are missing and the natural attacks' THAC0 reads "-", as for a player whose program
   can't read the file. The wide view needs a bigger window: `xdotool windowsize W 1280 720`, then I.
+  `widedice.py` also sets the helpers' `EF_WIDE` (no READ LANG. on the Effects screen) whatever `DS_WIDE` says, as a
+  Loader that started the game wide would: for a 4:3 check (`DS_WIDE=0`) attach `python3 -m dsloader dicelog --pid PID`
+  from `obsidian-edition/` instead (2026-12-09, logs/2026-12-09-wide-effects-read-lang.md). At 1920x1080, E on the map
+  opens the Effects screen; its portraits are at window 510,320, 765,320, 510,620 and 765,620, and its inventory icon is at 535,900.
 - **Under Xvfb, set `SDL_RENDER_DRIVER=software`**: with the default GL renderer (llvmpipe) the program's window thread
   can hang in its present call after about 45 s (gdb: `host_run` in `SDL_RenderPresent`, under libgallium), 2026-12-05.
 - **The wide view's window and the game's pixels** (2026-12-08, logs/2026-12-08-wide-pictures-retake.md): the program

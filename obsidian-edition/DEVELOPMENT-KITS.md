@@ -107,7 +107,9 @@ gladiator's four weapon specs make eight. `EF_DRAW` goes over the lines twice
 (`EF_LINES_OF`, each through `EF_LINE`): first counting them (`EF_COUNT`), then
 putting those of the page on the panel (`EF_PUT`). A Shinobi's kit line is followed
 by its read languages (`RL_LINE_OF`: `READ LANG. 40%` from `READ_LANG`, the Loader's,
-for the member `EF_DRAW` keeps in `EF_MEMBER`). With more than five, a page
+for the member `EF_DRAW` keeps in `EF_MEMBER`); none while `EF_WIDE` (the header's +307, DSCLOG2's
++2079) is set, as the Loader sets it for Dark Sun Recompiled's wide view (`widesheet.py`), whose inventory's
+Skills give the chance as READ. With more than five, a page
 has four and `MORE: CLICK HERE` in the fifth row; a page that starts with a
 weapon type has its skill's heading again over it (`EF_HEAD`), and a heading
 that would be a page's last row goes to the next. `PROBE_EF_CLICK` (`INT 97h`,

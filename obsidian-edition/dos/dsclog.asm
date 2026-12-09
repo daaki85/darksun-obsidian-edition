@@ -363,7 +363,9 @@ rl_seq     dw 0                 ; +280 an ability's 4d4 rolled on the creation s
 rl_tries   times 24 db 0        ; +282 the last four 4d4 of each ability, STR to CHA (the dice log's,
                                 ;      as the die tumbles faster than its ring is read)
 seg_moved  db 0                 ; +306 1 once SEG_MOVE has made the new spells' records' room
-           db 0                 ; +307
+ef_wide    db 0                 ; +307 the Loader sets 1 while the game is shown wide (Recompiled's wide
+                                ;      view, whose inventory names read languages): no READ LANG. line
+                                ;      on the Effects screen (EF_LINES_OF)
 sold_seq   dw 0                 ; +308 a magical item sold to a merchant and kept (SELL_KEEP), counted:
 sold_q     times 4 * 2 dw 0     ; +310 the last SOLD_SLOTS of them: the thing holding it, then
                                 ;      the merchant (the shop's DS:179Ch), for the Loader to put in
@@ -6530,7 +6532,9 @@ ef_lines_of:
         dec di
         jns .kit
 .specs: xor si, si              ; (a thief: its read languages, READ_LANG's: a Shinobi reads a scroll
-.thief: cmp byte [es:bx + si + 0x21], THIEF_CLASS  ;   with it, any thief the story's writing)
+        cmp byte [cs:ef_wide], 0 ;  with it, any thief the story's writing; shown wide, none: EF_WIDE)
+        jne .own_race
+.thief: cmp byte [es:bx + si + 0x21], THIEF_CLASS
         je .read
         inc si
         cmp si, 3

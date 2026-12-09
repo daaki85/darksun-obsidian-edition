@@ -669,8 +669,9 @@ Ravager](#in-wake-of-the-ravager)).
 The Effects screen names the kit (a longer name shortened as on the KIT page,
 `(ASLEEP)` after one that sleeps: [changing class](#changing-class) says
 when; a character of an older save may have several, oldest first), a thief's
-read languages, `READ LANG. 35%` (a Shinobi reads a scroll with it), then the
-weapon specs.
+read languages, `READ LANG. 35%` (a Shinobi reads a scroll with it; not in
+Dark Sun Recompiled's wide view, whose inventory gives it under Skills as READ),
+then the weapon specs.
 Its lower panel has room for five lines: when there are more, it shows four and
 **MORE: CLICK HERE** under them, and a click on the panel shows the next page
 (a weapon spec's heading again at the top of a page that goes on with its
