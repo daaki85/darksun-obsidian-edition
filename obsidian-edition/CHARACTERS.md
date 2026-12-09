@@ -128,11 +128,11 @@ is their armour.
 | Race | STR | DEX | CON | INT | WIS | CHA | Notes |
 |---|---|---|---|---|---|---|---|
 | Human | | | | | | | can dual class |
-| Dwarf | +1 | −1 | +2 | | | −2 | better poison saves (+1 per 3.5 CON); infravision (no −1 or −3 to hit at night) |
-| Elf | | +2 | −2 | +1 | −1 | | +1 to hit with a bow, long sword or short sword; infravision (no −1 or −3 to hit at night) |
-| Half-elf | | +1 | −1 | | | | infravision (no −1 or −3 to hit at night) |
+| Dwarf | +1 | −1 | +2 | | | −2 | poison saving throw bonus; infravision |
+| Elf | | +2 | −2 | +1 | −1 | | +1 to hit with a bow, long sword or short sword; infravision |
+| Half-elf | | +1 | −1 | | | | infravision |
 | Half-giant | +4 | −5 | +2 | −5 | −3 | −3 | double hit dice; can wield a two-handed weapon in one hand; large (below) |
-| Halfling | −2 | +2 | −1 | | +2 | −1 | better poison saves (+1 per 3.5 CON); +1 to hit with a sling or staff sling (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
+| Halfling | −2 | +2 | −1 | | +2 | −1 | poison saving throw bonus; +1 to hit with a sling or staff sling (the game [never gave it](GAME-BUGS.md#sides-and-blows)) |
 | Mul | +2 | | +1 | −1 | | −2 | |
 | Thri-kreen | | +2 | | −1 | +1 | −2 | base AC 5; moves 15; four claws and a bite; paralysing bite at 5th level (below); dodge missiles at 7th level; immune to Hold Person and Charm Person |
 
