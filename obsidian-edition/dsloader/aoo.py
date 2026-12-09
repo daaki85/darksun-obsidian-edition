@@ -29,6 +29,7 @@ PAIRS_IN_TAIL = False  # (SL's AOO_PAIRS is in DSCLOG's segment; DSCLOG2's in it
 TSR_HDR_OFF, TSR_TAIL_SEG = 20, 1834  # (where the header is in the segment; the tail's segment)
 PAIRS = 16
 REACT_SEG, REACT_OFF = 0x3931, 0x231  # the may-react bytes: a creature's blows left this round
+BLOWS = 0x7F  # (... the byte's top bit its Guard: DSCLOG's AOO_GUARD)
 CREATURES = 42  # (the bytes 231h-25Ah: 25Bh is the character on show)
 POSITIONS, POSITION_SIZE = game.POSITIONS, 32
 FREE = 0xFFFF
@@ -94,7 +95,7 @@ def threats(gd, tsr_hdr: int, mover: int, enemies: Sequence[int]) -> Dict[int, S
     out = {}
     for foe in enemies:
         creature = gd.combatant_creature(foe)
-        if creature is None or not 0 <= creature < CREATURES or not react[creature]:
+        if creature is None or not 0 <= creature < CREATURES or not react[creature] & BLOWS:
             continue
         if creature | target << 8 in struck or foe in held:
             continue

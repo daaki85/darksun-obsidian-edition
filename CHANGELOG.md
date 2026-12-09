@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Guard strikes again** (branch `claude/guard-strikes-again`, Daaki's report): since attacks of
+opportunity (#437) GUARD did nothing, in both games: the rule had taken the game's may-react byte, which Guard
+sets, and struck only for a walk out of reach. A turn ended on Guard now sets the byte's top bit, and the member
+strikes the first enemy that steps beside it with its whole set, as in the game; foes that end a turn without
+attacking guard again too. DSCLOG +32 bytes (79,392 with the night rules), DSCLOG2's tail +48 (97,888). Played in both games
+([log](playtest/logs/2026-12-09-guard-strikes.md)).
+
 **Changed: Combat & Tactics' moonlight and starlight at night, both games** (branch `claude/night-visibility`,
 Daaki's pick): at night under the open sky every attack, melee or shot, by a race without infravision at a
 target in no light is 1 worse to hit (moonlight), and 3 worse from midnight to 03:00 (starlight); it was a shot's

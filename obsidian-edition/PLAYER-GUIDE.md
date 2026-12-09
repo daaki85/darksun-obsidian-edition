@@ -136,6 +136,11 @@ walk is over.
   with the walk arrow on one, "2 attacks of opportunity" floats over the member. The dice log says
   each: `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)`, then
   the blow.
+- **GUARD** (the END MOVE menu, or **G**) works as in the game, beside attacks of opportunity: the
+  member ends its turn on guard and strikes the first enemy that steps beside it, with its whole set
+  of attacks, until its next turn. The foes do the same when they end a turn without attacking. It
+  spends one of the member's blows a round, and it can't strike while helpless, Paralyzed or Afraid.
+  The dice log: `Seneca, on Guard, strikes Templar as it steps into reach`.
 - **F10 takes a move back** (the game's own key): the character stands where
   its turn began, with its movement, and can walk again, after the last step
   too ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).

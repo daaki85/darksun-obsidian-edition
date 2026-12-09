@@ -31408,7 +31408,8 @@ ammo_out  dw -1                         ; (AMMO_TURN's: the party member whose s
 ; walk routine has SL's free attack (1E5C3h, file 237C3h on: the loop over the 48 slots, DI; the may-react
 ; byte 3E71h:0B1Ah + the slot's creature, [BP-0Ch]; the mover SI, its creature [BP-0Eh]; the groups' tests,
 ; then the distance, 1E797h; the blow, 1E7A9h: the attack command 4671h:57h, its flags all set first). The
-; byte was set only by the computer's turn end (5D933h: gone, gamepatch) and cleared as a creature's turn
+; byte was set only by a turn ended on Guard (5D933h: the player's GUARD or the computer's turn with its attack
+; kept; now the byte's top bit, AOO_GUARD, gamepatch) and cleared as a creature's turn
 ; starts (5BAE0h) and after the blow. Here (the tail's code, through TAIL_SITE):
 ; - AOO_ROUND (site 213, 5BAE0h, "mov byte [es:bx+0B1Ah],0", 6 bytes: BX the creature, ES the bytes'): the
 ;   byte the creature's blows until its next turn (AOO_ALLOW: warriors and creatures with no class 3, the
@@ -31419,13 +31420,17 @@ ammo_out  dw -1                         ; (AMMO_TURN's: the party member whose s
 ;   isn't, and DI hasn't struck it since its own turn (AOO_PAIRS); a blow spent and recorded (MN_AOO), the
 ;   striker's turn's flags (3C4Fh:1D8h + 2 x the creature), attacks made (+184h), attack used (+1AEh) and
 ;   facing (+5Eh) kept, the made and used 0, AOO_ONE for a character (SF_SITE's one swing). The flags for
-;   the JNG in the INT's frame (IRET: RETF 2 would leave interrupts off);
+;   the JNG in the INT's frame (IRET: RETF 2 would leave interrupts off). And the game's Guard: a mover beside
+;   DI after a step, DI on Guard (AOO_GUARD), takes DI's blow (AOO_MAY, CX 3) with its whole set, the bit then
+;   cleared: the game's one guarded strike; the walk's blow goes through AOO_MAY too (its blows, AOO_BLOWS);
 ; - AOO_POST (site 212, "or ax,ax / jnz", 1E7EAh, 4 bytes; the byte's clearing after it NOPs): what
 ;   AOO_TEST kept put back.
-MN_AOO         equ 17                   ; (+6 the mover, +8 the striker, +0Ah its blows left, +0Ch 0)
+MN_AOO         equ 17                   ; (+6 the mover, +8 the striker, +0Ah its blows left, +0Ch what drew it)
 AOO_REACT_GAP  equ 0x47E0 - 0x3E71      ; (the game's DS less the may-react bytes' segment)
 AOO_TURN_GAP   equ 0x47E0 - 0x3C4F      ; (... less the turns' segment)
 AOO_CREATURES  equ 42                   ; (the may-react bytes, 0B1Ah-0B43h: 0B44h is the character on show)
+AOO_GUARD      equ 80h                  ; (a may-react byte's Guard: its turn ended on Guard, 5D933h)
+AOO_BLOWS      equ 7Fh                  ; (... and its blows left)
 AOO_PAIRS      equ 16
 aoo_test_s:
         push word aoo_test
@@ -31459,37 +31464,50 @@ aoo_test:
         push word has_effect
         call seg_call
         je .back
+        mov ax, di
+        call aoo_square
+        mov cx, ax                      ; (the striker's)
+        mov ax, si
+        call aoo_square                 ; (the mover's now)
+        mov dx, cx
+        call aoo_apart
+        mov bx, [bp - 0x0C]
+        mov dl, [bp - 0x0E]             ; (the mover's creature, for AOO_MAY)
+        cmp al, 1
+        ja .left
+        mov ax, ds
+        sub ax, AOO_REACT_GAP
+        mov es, ax
+        test byte [es:bx + 0x0B1A], AOO_GUARD
+        jz .back                        ; (beside it, not on Guard)
+        mov cx, 3                       ; (a Guard's)
+        call aoo_may
+        jc .back
+        and byte [es:bx + 0x0B1A], AOO_BLOWS ; (the Guard spent)
+        call aoo_keep
+        mov byte [gs:aoo_one], 0        ; (a Guard's whole set)
+        jmp short .go
+.left:  push bx
         les bx, [bp - 0x1C]             ; (the mover's walk: +11h the step's way, 0 north to 7 north-west)
         movzx bx, byte [es:bx + 0x11]
         cmp bl, 7
-        ja .back                        ; (no step yet)
+        ja .left_no                     ; (no step yet)
         mov ax, si
         call aoo_square
         sub al, [cs:bx + aoo_dx]        ; (less the step: the last square)
         add ah, [cs:bx + aoo_dx + 2]
-        mov dx, ax
-        mov ax, di
-        call aoo_square
-        mov cx, ax                      ; (the striker's)
-        call aoo_apart
-        cmp al, 1
-        jne .back
-        mov ax, si
-        call aoo_square
+        push dx
         mov dx, cx
-        call aoo_apart
+        call aoo_apart                  ; (the last square from the striker's)
+        pop dx
         cmp al, 1
-        jbe .back                       ; (still beside it)
-        mov al, [bp - 0x0C]             ; AL the striker, AH the mover (creatures)
-        mov ah, [bp - 0x0E]
-        call aoo_pair
-        jc .back                        ; (struck it already)
-        mov dx, di
-        mov di, si
-        mov ax, MN_AOO
-        call dv_rec
-        mov byte [cs:aoo_go], 0
+.left_no: pop bx
+        jne .back
+        xor cx, cx                      ; (a walk's)
+        call aoo_may
+        jc .back                        ; (no blow left, or struck it already)
         call aoo_keep                   ; (the striker's turn kept for AOO_POST: the blow is free)
+.go:    mov byte [cs:aoo_go], 0
 .back:  pop gs
         pop es
         popad
@@ -31791,8 +31809,8 @@ aoo_may:
         mov ax, ds
         sub ax, AOO_REACT_GAP
         mov es, ax
-        cmp byte [es:bx + 0x0B1A], 0
-        je .no
+        test byte [es:bx + 0x0B1A], AOO_BLOWS
+        jz .no
         mov ax, di
         push word sf_side
         call seg_call
@@ -31868,6 +31886,7 @@ aoo_pair:
         mov es, si
         dec byte [es:bx + 0x0B1A]
         movzx cx, byte [es:bx + 0x0B1A]
+        and cl, AOO_BLOWS               ; (not its Guard)
         clc
         jmp .out
 .struck: stc

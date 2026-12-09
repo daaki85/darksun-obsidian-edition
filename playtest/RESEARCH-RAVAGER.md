@@ -777,6 +777,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   after). The crosses on Tyr's grey street are dark (no light for stone). Alt's rings come only out
   of a fight; in one RING_TAB stays empty. Put the four on Computer Control (the small icons beside
   USE) to end the ambush quickly: they win it in a few minutes with HP 250.
+- **A quick fight for a Guard or walk-out test** (logs/2026-12-09-guard-strikes.md): the Tyr ambush (`ravstart.sh`
+  with RAV_LOADER=1, the talk's 3 + Return four times, `ravclick.py 160 45`), `ravdice.py` attached, G on each party
+  turn (the dice log's "X's turn"): the Draxans step up at once. `ravager-aurumvorax`'s door steps missed once (the
+  view at load not the README's, and the look pointer then paused the game).
 - **A thrown weapon's power in the sequel** (logs/2026-11-29-ravager-net.md): the item made in memory
   before the fight, in the bow's place (slot 2), the hand weapon put in the pack; aim the sword pointer at a
   foe in reach but not beside the thrower (beside, it is barred), and read the power's saving throw in the

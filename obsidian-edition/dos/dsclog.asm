@@ -17435,14 +17435,14 @@ ammo_out dw -1                      ; (AMMO_TURN's: the party member whose shots
 ; on each square) runs, with a fight on, a loop over the 48 combat slots (1ACCFh), and a slot DI on
 ; another side, standing, holding the "may react" byte (3931h:231h + its creature; the overlay's
 ; 348h:231h) and beside the mover strikes with the attack command (41BEh:5Ch, 58019h), its flags all
-; set first (41BEh:9Dh): its whole round's attacks, which it spends. The byte was set only by the
-; computer's turn end with the attack unused (591FEh), and cleared as a creature's turn starts
+; set first (41BEh:9Dh): its whole round's attacks, which it spends. The byte was set only by a turn
+; ended on Guard (591FEh: the player's GUARD, or the computer's turn end with the attack unused), and cleared as a creature's turn starts
 ; (5778Bh) and after the blow. Here:
 ; - AOO_ROUND (5778Bh, "mov byte [es:bx+231h],0", 6 bytes: BX the creature, ES the bytes' segment): the
 ;   byte is the creature's blows left until its next turn, its allowance (AOO_ALLOW: warriors and
 ;   creatures with no class 3, the rest 1, + 1 per 5 levels or hit dice, the best of a multiclass's
 ;   classes), and the pairs struck by it forgotten. Before its first turn of a fight a creature has
-;   none (caught flat-footed). The computer's mark (591FEh) is gone (gamepatch);
+;   none (caught flat-footed). The byte's clearing at its turn's start ends a Guard too;
 ; - AOO_TEST ("mov bx,[bp-0Ch]" on, 1AD04h, the byte's test, 16 bytes; "mov ax,3931h" before it kept,
 ;   DOS relocates its word): DI strikes, back to the blow (1AD4Bh; the side's test and the distance's
 ;   passed by), when it has blows left, is on another side, standing and Okay (SF_SIDE), neither
@@ -17452,7 +17452,11 @@ ammo_out dw -1                      ; (AMMO_TURN's: the party member whose shots
 ;   (AOO_PAIRS); a blow spent and recorded (MN_AOO), and the striker's turn's flags (37BDh:1D5h + 2 x
 ;   its creature), attacks made (+181h), attack used (+1ABh) and facing (+5Bh) kept, the attacks made
 ;   and used 0: so the blow is free (its own turn as it was) and a character's is one swing (AOO_ONE:
-;   AOO_SWING), a monster's its whole set. Else back to the next slot (1ADE0h);
+;   AOO_SWING), a monster's its whole set. Else back to the next slot (1ADE0h). And the game's Guard: a
+;   turn ended on Guard (591FEh: the END MOVE menu's GUARD, 1DC15h, or the computer's turn with its attack
+;   kept) sets the byte's top bit (AOO_GUARD, gamepatch; the blows its low bits, AOO_BLOWS), and a mover
+;   beside DI after a step (arriving, or still beside) takes DI's blow (AOO_MAY's tests, CX 3) with its
+;   whole set, a character's too, the bit then cleared: the game's one guarded strike;
 ; - AOO_POST ("or ax,ax / jnz", 1AD81h, 4 bytes; the byte's clearing after it NOPs): what AOO_TEST kept
 ;   put back.
 aoo_back   dw AOO_NEXT
@@ -17471,44 +17475,56 @@ AOO_POST_SITE equ NS_IMAGE + 134  ; 1AD81h: the blow's end, the striker's turn p
 AOO_ROUND_SITE equ NS_IMAGE + 135 ; 5778Bh: a round's start, each creature's blows (AOO_ROUND)
 AOO_SWING_SITE equ NS_IMAGE + 136 ; 58C14h: the swing loop's test: a character's blow one swing (AOO_SWING)
 AOO_SHOT_SITE equ NS_IMAGE + 137  ; 1E03Ah: an attack's last test: a shot's neighbours strike first (AOO_SHOT)
-MN_AOO       equ 17               ; (+6 the mover, +8 the striker, +0Ah its blows left, +0Ch 0: a walk)
+MN_AOO       equ 17               ; (+6 the mover, +8 the striker, +0Ah its blows left, +0Ch what drew it)
 AOO_ATTACK   equ 0x1AD4B - 0x1AD07 ; (the blow, less the address after the site's number)
 AOO_NEXT     equ 0x1ADE0 - 0x1AD07 ; (the next slot)
 REACT_FROM_DS equ DGROUP_SEG - 0x3931 ; (the game's DS less the may-react bytes' segment)
 TURN_FROM_DS equ DGROUP_SEG - 0x37BD  ; (... less the turns' segment: +1D5h flags x 2, +181h, +1ABh, +5Bh)
 AOO_CREATURES equ 42              ; (the may-react bytes, 231h-25Ah: 25Bh is the character on show)
+AOO_GUARD    equ 80h              ; (a may-react byte's Guard: its turn ended on Guard, 591FEh)
+AOO_BLOWS    equ 7Fh              ; (... and its blows left)
 aoo_test:
         pushad
         push es
+        mov es, ax                      ; (the site's AX: the may-react bytes' segment)
         mov word [cs:aoo_back], AOO_NEXT
+        mov ax, di
+        call aoo_square                 ; (the striker's)
+        mov cx, ax
+        mov ax, si
+        call aoo_square                 ; (the mover's now)
+        mov dx, cx
+        call aoo_apart
+        mov bx, [bp - 0x0C]
+        cmp al, 1
+        ja .left
+        test byte [es:bx + 0x231], AOO_GUARD
+        jz .back                        ; (beside it, not on Guard)
+        mov cx, 3                       ; (a Guard's)
+        jmp short .may
+.left:  push bx
         les bx, [bp - 0x1E]             ; (the mover's walk: +11h the step's way, 0 north to 7 north-west)
         movzx bx, byte [es:bx + 0x11]
         cmp bl, 7
-        ja .back                        ; (no step yet)
+        ja .left_no                     ; (no step yet)
         mov ax, si
         call aoo_square                 ; (its square now, less the step: the last)
         sub al, [cs:bx + aoo_dx]
         add ah, [cs:bx + aoo_dx + 2]
-        mov dx, ax
-        mov ax, di
-        call aoo_square                 ; (the striker's)
-        mov cx, ax
+        mov dx, cx
         call aoo_apart                  ; (the last square from the striker's)
         cmp al, 1
+.left_no: pop bx
         jne .back
-        mov ax, si
-        call aoo_square
-        mov dx, cx
-        call aoo_apart                  ; (the square now from the striker's)
-        cmp al, 1
-        jbe .back
-        mov bx, [bp - 0x0C]
-        mov dx, [bp - 0x0E]
         xor cx, cx                      ; (a walk's)
+.may:   mov dx, [bp - 0x0E]
         call aoo_may
         jc .back
         call aoo_keep
-        mov word [cs:aoo_back], AOO_ATTACK
+        jcxz .go
+        and byte [es:bx + 0x231], AOO_BLOWS ; (the Guard spent)
+        mov [cs:aoo_one], ch            ; (0: a Guard's whole set)
+.go:    mov word [cs:aoo_back], AOO_ATTACK
 .back:  mov bp, sp
         mov ax, [cs:aoo_back]
         add [bp + 2 + 32], ax           ; (the INT's IP, past ES and PUSHAD's)
@@ -17519,7 +17535,7 @@ aoo_test:
 ; DI has blows left, the two on other sides (SF_SIDE), DI neither helpless nor Afraid, nor has it struck
 ; SI since its own turn (AOO_PAIRS, which then takes the pair; with all 16 taken the blow is
 ; still struck, the pair not kept); its blow spent and recorded (MN_AOO, CX
-; what drew it: 0 a walk, 1 a shot, 2 bare hands). CF set: none. DS the game's; AX, ES changed, others kept.
+; what drew it: 0 a walk, 1 a shot, 2 bare hands, 3 a Guard). CF set: none. DS the game's; AX, ES changed, others kept.
 aoo_may:
         push bx
         push cx
@@ -17528,8 +17544,8 @@ aoo_may:
         mov ax, ds
         sub ax, REACT_FROM_DS
         mov es, ax
-        cmp byte [es:bx + 0x231], 0
-        je .no
+        test byte [es:bx + 0x231], AOO_BLOWS
+        jz .no
         mov ax, di
         call sf_side
         jc .no

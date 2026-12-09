@@ -311,7 +311,8 @@ take double](HOW-THE-GAME-WORKS.md#helpless-targets-take-double)).
 
 An enemy beside a creature gets a free blow at it when it walks out of the enemy's reach, shoots
 beside it, or attacks bare-handed (*Player's Option: Combat & Tactics*), for the party and its foes
-alike. Casting is safe. The [squares in reach](#squares-in-reach) show where a walk draws blows.
+alike. Casting is safe. The [squares in reach](#squares-in-reach) show where a walk draws blows. GUARD works as in
+the game, beside the rule: a member on Guard strikes the first enemy that steps up to it.
 
 **Always on** (no switch). Rules: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#attacks-of-opportunity). **Both games.**
