@@ -118,6 +118,17 @@ class MaterialTests(unittest.TestCase):
         seq = rt.Sequel({1012: 614, 1190: 648, 5: 9}, sequel_objects)
         self.assertEqual(rt.weapon_pairs(seq, sl_objects, sl, wotr), {1190: 648, 5: 9})
 
+    def test_worn_things_without_a_pair(self):
+        """SL's worn things whose ITEMS.BIN pairs name objects the sequel lacks take the sequel's own type of the
+        same thing (SL_WORN_TYPES), not a keepsake's (2026-12-09: the Drake Armor +1 was a keepsake)."""
+        for sl_type, want in ((79, 32), (82, 32), (34, 91), (76, 45), (86, 70), (105, 44)):
+            self.assertEqual(ravitems.sequel_type(sl_type, {}), want, sl_type)
+        self.assertEqual(ravitems.sequel_type(79, {79: 33}), 33)  # (a pair's type first)
+        kept = {("RDFF", 14013): record(14013, ravitems.KEEPSAKE_TYPE)}
+        self.assertTrue(ravitems.stale(kept, 14013, sl_item(30013, 79, 1)))  # (an earlier transfer's keepsake)
+        kept = {("RDFF", 14013): record(14013, 32)}
+        self.assertFalse(ravitems.stale(kept, 14013, sl_item(30013, 79, 1)))
+
     def test_stale_weapon_made_anew(self):
         sl, wotr = self.tables()
         kept = {("RDFF", 21012): record(21012, 73)}
@@ -243,6 +254,37 @@ class GameTests(unittest.TestCase):
         for sl_type in game.RAVAGER_TYPES:  # (the mod's Ravager weapons, which no SL object of the game has)
             wotr = ravitems.sequel_type(sl_type, types, sl_table, table)
             self.assertTrue(ravitems.same_weapon(sl_type, sl_table, wotr, table), (sl_type, wotr))
+
+    def test_every_worn_thing_worn_in_the_sequel(self):
+        """Every one of Shattered Lands' armour, shields, rings, necklaces and other worn things that ITEMS.BIN gives
+        no object the sequel has becomes the Loader's object of a sequel type worn where SL's is (its +9, the
+        sequel's +5), never a keepsake (2026-12-09: the Drake Armor, Shimmer Armor, Drake Shield, Storm Ring, Iron
+        Necklace and Serpent Boots were keepsakes, worn nowhere)."""
+        from dsloader import icons, itemtables
+        sl_objects = gff.read_gff(open(os.path.join(SL, "SEGOBJEX.GFF"), "rb").read())
+        sl_objects.update(icons.new_chunks(sl_objects))
+        gpl = gff.read_gff(open(os.path.join(SL, "GPLDATA.GFF"), "rb").read())
+        sl_table = itemtables.types_chunk(gpl[itemtables.TYPES_CHUNK])
+        sequel = rt.load_sequel(WOTR)
+        table = ravager.mod_types_table(ravager.materialled_table(sequel.objects[ravager.TYPES_CHUNK]))
+        pairs, typed = rt.loader_pairs(sequel, sl_objects, sl_table, table)
+        types = ravitems.type_map(typed, sl_objects, sequel.objects)
+        kinds, made = ravitems.sl_kinds(), []
+        for key in sorted(sl_objects):
+            rec = ravitems._first_record(sl_objects, key[1]) if key[0] == "RDFF" else None
+            if rec is None or len(rec) < 0x14 or ("RDFF", pairs.get(key[1], -1)) in sequel.objects:
+                continue
+            sl_type = struct.unpack_from("<H", rec, 0x0A)[0]
+            typ = sl_table[sl_type * 20:(sl_type + 1) * 20]
+            worn = len(typ) == 20 and (typ[9] not in (0, 5) or typ[0x0F] & 0x80)  # (armour and shields' bit)
+            if not worn or sl_type in kinds or game.GAME_TYPES <= sl_type:
+                continue
+            wotr = ravitems.sequel_type(sl_type, types, sl_table, table)
+            self.assertNotEqual(wotr, ravitems.KEEPSAKE_TYPE, (key[1], sl_type))
+            if sl_type not in types:  # (a type ITEMS.BIN's pairs teach is theirs: SL's Nagi's Talisman, 1094, its 14)
+                self.assertEqual(table[wotr * ravager.TYPE_SIZE + 5], typ[9], (key[1], sl_type, wotr))
+            made.append(key[1])
+        self.assertTrue({30013, 30014, 30016, 31010, 31012, 31013} <= set(made), made)
 
 
 if __name__ == "__main__":
