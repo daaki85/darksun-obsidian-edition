@@ -16920,6 +16920,61 @@ reach_line:
         add sp, 12
         or ax, ax
         ret
+;
+; UNSEEN (DAY AND NIGHT, Combat & Tactics' starlight, Daaki's 2026-12-09): no shot at a target that
+; can't be seen. LINE_SITE is the line test's "mov ax,0" (898:013Ah, 0DEBAh: no wall on the line, as
+; REACH_LINE has it); for the attack pointer's click (its way back 1587:0A95h, 1B705h: the attacker
+; DS:4979h, the target DS:496Eh) and the computer's two (in overlay 612Eh, its CS wherever it is
+; loaded), each told by its IP and the code after it ("add sp,0Ch / or ax,ax"): 0FDEh, 57C9Eh, its choice of an attack: the
+; attacker the caller's SI, the target its [BP-4]; 198h, 56E58h, a target in range: the attacker its
+; [BP+6], the target its SI), AX -1 (a wall: the click does nothing, the computer chooses as for a
+; target behind a wall) when the target is further than beside the attacker (the distance routine's
+; above 1: a polearm's reach too) and the attacker's NIGHT_SIGHT is STARLIGHT's (no
+; infravision, the target unlit, the dead of night under the open sky). DS the line test's.
+LINE_SITE    equ NS_IMAGE + 149   ; 0DEBAh: the line test's clear line (UNSEEN)
+unseen:
+        call if_frame           ; (it calls the game: interrupts as the caller had them)
+        xor ax, ax
+        pusha
+        push ds
+        push es
+        mov ds, [bp - 2]        ; (the caller's: the game's)
+        les bx, [bp + 2]        ; (its way back)
+        cmp dword [es:bx], 0x0B0CC483 ; (add sp,0Ch / or ax,ax: the click's and the computer's)
+        jne .out
+        mov si, [bp - 4]        ; (the caller's SI)
+        mov di, [bp]            ; (its BP)
+        mov ax, [0x4979]
+        mov dx, [0x496E]
+        cmp bx, 0x0A95
+        je .who
+        mov ax, si
+        mov dx, [ss:di - 4]
+        cmp bx, 0x0FDE
+        je .who
+        cmp bx, 0x0198
+        jne .out
+        mov ax, [ss:di + 6]
+        mov dx, si
+.who:   push dx
+        push ax
+        game_far DISTANCE_SEG - DGROUP_SEG, 0x2BA5
+        pop si                  ; (the attacker)
+        pop di                  ; (the target)
+        cmp ax, 1
+        jbe .out
+        xchg ax, si
+        call thing_sheet
+        xchg ax, di
+        call night_sight
+        cmp ax, -STARLIGHT
+        jne .out
+        mov bp, sp
+        dec word [bp + 18]      ; (the AX for the game: -1)
+.out:   pop es
+        pop ds
+        popa
+        iret
 ; SIZE (RULE_HI_SIZE, the Loader's rule "creature_size"): AD&D's creature sizes, which the game keeps
 ; none of. A combatant is large (IS_LARGE) when Enlarged (effect 16), a half-giant (its sheet's race),
 ; or marked in LARGE_BITS (the Loader's, from dsloader/sizes.py: large, huge or gargantuan). Then:
@@ -20829,6 +20884,7 @@ site_tab:
         site PRICE_LINE, price_line
         site NIGHT_SITE, night_site
         site PSI_DEF_SITE, psi_defend
+        site LINE_SITE, unseen
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
@@ -26996,6 +27052,14 @@ night_hit:
         push es
         mov ax, [bp + 0x10]
         call sheet_of_ax
+        mov ax, [TARGET]
+        call night_sight
+        pop es
+        pop bx
+        ret
+; NIGHT_SIGHT: NIGHT_HIT's AX for the attacker with sheet ES:BX at combatant AX. BX, ES changed.
+night_sight:
+        push ax                 ; (the target)
         movzx bx, byte [es:bx + 0x18]   ; (the race)
         mov al, [cs:kit_outdoors]
         test al, DN_NIGHT
@@ -27009,22 +27073,22 @@ night_hit:
         bt ax, bx
         pop ax
         jnc .zero               ; (infravision)
-        mov bx, [TARGET]        ; (a target standing in a light is seen: the top bit of its WORLD_PROFILES
+        pop bx                  ; (a target standing in a light is seen: the top bit of its WORLD_PROFILES
         cmp bx, 320             ;   kind byte, the Loader's, worldlights.lit_things; Daaki's 2026-12-08)
         jae .dark
         shl bx, 1
         mov es, [cs:tail_seg]
         test byte [es:world_profiles + bx], 0x80
-        jnz .zero
+        jnz .none
 .dark:  shr al, 6               ; (DN_DARK alone 1, MOONLIGHT; with DN_STARLIGHT 3, STARLIGHT)
         neg al
         cbw
-        jmp .out
-.zero:  xor ax, ax
-        jmp .out
-.one:   mov ax, 1
-.out:   pop es
-        pop bx
+        ret
+.one:   pop ax
+        mov ax, 1
+        ret
+.zero:  pop ax
+.none:  xor ax, ax
         ret
 
 ; FINE_ITEM: ZF set if the item whose number is on the stack (taken off it) is named FINE_BOW_NAME.

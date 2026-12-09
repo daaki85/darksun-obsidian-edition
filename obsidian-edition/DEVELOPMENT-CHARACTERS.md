@@ -825,6 +825,17 @@ member under the sky or on such a map. The low four bits stay each member's open
   every combatant inside the outer octagon of a party light, a map light or its own (`worldlights.lit_things`,
   the radii read from the helper's `light_sizes.inc` tables; Daaki's, 2026-12-08). Only dwarves, elves and half-elves have infravision (60 feet) in the Dark
   Sun races' write-ups for 2nd edition (athas.org's "Dark Sun Races"); the games' own manuals give races none.
+- `UNSEEN` (SL: site `LINE_SITE`, NS_IMAGE + 149, over the line test's `mov ax,0` at 898:013Ah, 0DEBAh; the
+  sequel: `INT VEC_UNSEEN` F6h at 0B0Bh:013Ah, 103EAh, its site table being full): the game's own line test,
+  when the line is clear, made "a wall" (AX -1) for a shot that can't see its target: the way back is the
+  attack pointer's click (SL 1587:0A95h; the sequel's 198ACh in the program) or one of the computer's two
+  in the combat overlay (SL IP 0FDEh, its choice of an attack, and 198h, a target in range; the sequel's
+  1791h and 283h), each told by its IP and the "add sp,0Ch / or ax,ax" after it; the distance routine's
+  distance between the two is above 1 (so a polearm's reach of 2 too: SL's helper had no room for
+  `REACH_HANDS` there); and `NIGHT_SIGHT` (SL) / `NIGHT_DARK` (the sequel), the code `NIGHT_HIT` shares,
+  gives `STARLIGHT`. The click then does nothing, as at a foe behind a wall, and the computer chooses as
+  it does then (a party member under Computer Control walked up and struck). The pointer's chance over
+  the foe (the mod's) still shows (Daaki's "starlight only, any distance", 2026-12-09).
 - `NIGHT_HD` (`TU_SITE`; inline in DSCLOG): the undead's hit dice 1 more at night for the turning table's
   cell, the record's HD word's high byte 1 so the dice log says so.
 - A fire priest in the sun: a party member with class 3, 7 or 15 (Cleric, Druid or Ranger (fire): `FIRE_PRIESTS`) in

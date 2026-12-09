@@ -1248,6 +1248,10 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   give 70h, at 01:00 F0h. The night's `-1 moonlight` / `-3 starlight` needs a race without infravision:
   `fountain-user`'s Ester is an elf, so make her race 1 in memory (sheet +18h) for the shot; the Templar carries
   a lantern, so he is lit: write his `WORLD_PROFILES` byte 0 for an unlit target (logs/2026-12-09-night-visibility.md).
+  By starlight (KIT_OUTDOORS 80h) such a shot at an unlit target isn't made at all: the click does nothing while the
+  pointer still shows its chance; write the byte 82h (lit) and it shoots. In the sequel `WORLD_PROFILES` is at the
+  tail + 624h (SL's + A46h), and a map thing's number is not its creature's (the opening's Draxans: things 21-27,
+  creatures 31-25); one `xdotool` click into the window first, or `ravclick.py` can't move the pointer.
 
 ### An archer's shots
 

@@ -97,6 +97,7 @@ VEC_CAH_HIT, VEC_CAH_MOVE = 0xE7, 0xE8  # (DSCLOG2's CAH_HIT, CAH_MOVE: the cahu
 VEC_REACH, VEC_RANGER_LEVEL, VEC_ENL_ROLL, VEC_ENL_SITE = 0xE9, 0xEA, 0xEB, 0xEC
 VEC_SCROLL_LEARN, VEC_LEARN_SAID, VEC_LEARN_REFUSED = 0xED, 0xEE, 0xEF  # (DSCLOG2's preservers' INT)
 VEC_SITE = 0xF5  # (DSCLOG2's SITE: INT F5h and a byte, the site's number in its SITE_TABLE)
+VEC_UNSEEN = 0xF6  # (DSCLOG2's UNSEEN: no shot at an unseen target in starlight; SITE_TABLE is full)
 VEC_BLUR_SAVE, VEC_FSHIELD_SAVE = 0xF3, 0xF4  # (DSCLOG2's BLUR_SAVE, FSHIELD_SAVE: the spells as the manual has them)
 VEC_PICK_ANY, VEC_PICK_LIST, VEC_PICK_PAGE = 0xF0, 0xF1, 0xF2  # (DSCLOG2's PICK_ANY, PICK_LIST, PICK_PAGE: preservers' INT at a level up)
 # the effects' records (31 bytes: the name, 29, and the icon), file offset (the load + 3C870h: ravlog's
@@ -631,6 +632,10 @@ PATCHES: Tuple[Patch, ...] = (
     # a polearm's and the trikal's reach (DSCLOG2's REACH): the combatant distance routine's "mov ax,[bp-1Ch]"
     # at its end
     Patch("reach", 0x25CDD, bytes.fromhex("8b46e4"), gamepatch._interrupt(VEC_REACH, 3)),
+    # the line test's clear line (0B0Bh:00A4h, 10354h; its "mov ax,0" at 103EAh), for the attack pointer's
+    # click and the computer's choice of a target: blocked for a shot at a target in no light, in
+    # starlight under the open sky, by an attacker without infravision (DSCLOG2's UNSEEN, SL's LINE_SITE)
+    Patch("unseen_target", 0x103EA, bytes.fromhex("b80000"), gamepatch._interrupt(VEC_UNSEEN, 3)),
     # The lotulis' and double spear's second foe (DSCLOG2's THE TRIKAL AND THE TWO-HEADED WEAPONS; SF_SWING is
     # CAH_SWING's, the trikal's trip CAH_HIT's): SF_BACK (site 202) at the swing loop's "cmp ax,[bp-0Ah]"
     # (5D308h, SL's AMMO_TURN site 58C38h), the first target and its AC put back after the swing at the second.

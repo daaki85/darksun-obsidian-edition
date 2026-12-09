@@ -169,7 +169,11 @@ To-hit changes with:
   dwarf, elf or half-elf (the races with infravision: by the Dark Sun rules humans, half-giants,
   halflings, muls and thri-kreen don't) or the target stands in a light (a party member's torch,
   lantern or coin, a brazier, fire or candle, or a light it carries itself); foes alike; and undead
-  hit 1 better at night, anywhere ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)).
+  hit 1 better at night, anywhere ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)). By
+  starlight such an attacker **can't shoot or throw at all** at a creature in no light: the click does
+  nothing (the chance shown under the pointer doesn't know it), and the computer's foes and members pick
+  another target or walk up. A creature beside it, it can still strike (at −3); a polearm's reach of two
+  squares counts as a shot. Bring a light, or wait for the moons.
 
   ```
   Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 15+ (30%), hits AC 4, target AC 2 -> miss

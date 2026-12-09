@@ -65,6 +65,11 @@ target in no light is 1 worse to hit (moonlight), and 3 worse from midnight to 0
 −2. The Loader sets `DN_STARLIGHT` (80h) in KIT_OUTDOORS; DSCLOG's and DSCLOG2's `NIGHT_HIT` read it, with no
 growth in either helper. Only the to-hit, as Daaki chose: saves, AC and STR damage stay. The dice log names
 `-1 moonlight` or `-3 starlight`; the race notes, guides and patch notes say so.
+By starlight such an attacker can't shoot or throw at a creature in no light at all (Daaki's "starlight only,
+any distance"): DSCLOG's new site `LINE_SITE` (`UNSEEN`) and DSCLOG2's `INT VEC_UNSEEN` (F6h) make the game's
+line test answer "a wall" for the attack pointer's click and the computer's choice of a target, so the click
+does nothing and the computer picks another target or walks up; a creature beside the attacker can still be
+struck. DSCLOG 112 B bigger (79,360), DSCLOG2 176 B (97,840).
 
 **Changed: no READ LANG. on the Effects screen in Recompiled's wide view** (branch `claude/wide-effects-read-lang`,
 both games): the wide inventory's Skills already give a thief's read languages as READ, so the Loader sets the
