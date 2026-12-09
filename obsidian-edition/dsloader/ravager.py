@@ -391,6 +391,46 @@ PICKER_WOTR = bytes.fromhex(  # (the sequel's weapon picker, 5D73Bh: gamepatch.P
     "75038976fe46c45e08268a4701983bc67e03e97cff8b46fe5f5ec9cb")
 SFX_VOLUME_AT = 0x4F6B4  # (DS:26B4h in the file: the game menu's sound effect volume, slider then volume)
 
+# The game menu's LOAD/SAVE GAME window with Shattered Lands' RESTART under SAVE (the sequel's own has its third
+# button an empty slot, no "RESTART" in the program), and in a fight its title LOAD/RESTART GAME, SAVE left out.
+# Its builder (560:25h: the title and three far text pointers, a null one left out) is called at 68072h and its
+# answer read at 6807Ah; SL's RESTART (6185Eh) shuts the window and sets the start-over flag that a party's death
+# sets too, the sequel's byte DS:13FBh (its main loop's check at 1CCE0h).
+# - The texts: RESTART at DS:0F1Fh and LOAD/RESTART GAME at DS:0F27h, in the window's own load error "FATAL: Error
+#   loading WIND_GAMEMENU" (DS:0F16h, now "GAMEMENU"). Its one reader is 683A0h: the game's fatal error (5A0:34h)
+#   when the menu's window can't be made from RESOURCE.GFF, a player then seeing "GAMEMENU" as the game quits.
+# - The third pointer: "push dword 0" and the SAVE's "push ds" (68049h) become "push ds / push 0F1Fh". The rest of
+#   the pushes (68058h, after the in-a-fight test: the mov ax,2E0h before it left where it is, an overlay fixes up
+#   its segment word) take the title in DX, and in a fight jump out to the exit menu's spare bytes to set SAVE's
+#   pointer null and the title LOAD/RESTART GAME.
+# - Its answer: the 1 / 2 tests made "dec ax" (6807Ah), freeing a jump for 3 to the exit menu (EXIT: SAVE GAME?,
+#   67FCEh), rewritten smaller: its tests "dec ax", EXIT: SAVE setting its flag before the game menu's own SAVE
+#   path (68093h: the window shut, the save window), QUIT sharing RESTART's way out (682EDh: the window shut, -1).
+RESTART_TEXT, RESTART_TITLE = 0xF1F, 0xF27
+RESTART_PATCHES: Tuple[Patch, ...] = (
+    Patch("restart_text", DS_FILE + 0xF16, b"FATAL: Error loading WIND_GAMEMENU\0",
+          b"GAMEMENU\0RESTART\0LOAD/RESTART GAME\0"),
+    Patch("restart_button", 0x68049, bytes.fromhex("666a001e"), bytes.fromhex("1e68") + struct.pack("<H", RESTART_TEXT)),
+    Patch("restart_button_save", 0x68058, bytes.fromhex("740433c0eb03b8000f501e68110f6a011e68720e"),
+          bytes.fromhex("b8000f"       # mov ax,SAVE
+                        "ba720e"       # mov dx,LOAD/SAVE GAME
+                        "7402" "eb8b"  # not in a fight: on; in a fight: to 67FEDh (SAVE none, the title)
+                        "1e50"         # (68062h) push ds / push ax: SAVE or none
+                        "1e68110f"     # LOAD
+                        "6a01"
+                        "1e52")),      # push ds / push dx: the title
+    Patch("restart_answer", 0x6807A, bytes.fromhex("3d010074073d0200740feb1a"), bytes.fromhex("48740948741348751de95fff")),
+    Patch("restart_exit_menu", 0x67FCE,
+          bytes.fromhex("3d010074073d0200740feb1a900ee8e304c6067c6201e9b100900ee8d604c606621400e9fe02"),
+          bytes.fromhex("48740548740aeb1e"  # dec ax / jz EXIT: SAVE / dec ax / jz QUIT / jmp the rest (67FF4h)
+                        "c6067c6201e9b500"  # EXIT: SAVE: exit after the save, then the game menu's SAVE (68093h)
+                        "c606621400eb05"    # QUIT: its byte DS:1462h cleared, to the way out
+                        "c606fb1301"        # RESTART (67FE5h, from 68083h): the start-over flag
+                        "e90003"            # the way out: 682EDh
+                        "33c0" "ba270f"     # (67FEDh, from 68060h) in a fight: SAVE none, the title LOAD/RESTART GAME
+                        "eb6e")),           # back to the pushes (68062h)
+)
+
 PATCHES: Tuple[Patch, ...] = (
     # rand(): INT VEC_RAND at its start, DSCLOG2's INT_RAND being it (the same function as SL's at
     # 5C22h, its seed at DS:384Ah): the dice log's every roll.
@@ -1571,6 +1611,7 @@ PATCHES: Tuple[Patch, ...] = (
     # (DOSBox-X) under the recordings while the CD music played at full: the speech barely heard
     # (sfxvolume: a loaded game's in the roster)
     Patch("sfx_volume_full", SFX_VOLUME_AT, bytes.fromhex("643f"), bytes.fromhex("ff7f")),
+    *RESTART_PATCHES,
 )
 
 # The spell records' fixes: gamepatch's patch name -> (the sequel's DATA chunk, the field's offset).
