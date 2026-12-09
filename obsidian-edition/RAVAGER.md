@@ -317,7 +317,7 @@ there. "—" means it is as in Shattered Lands.
 | [New items](FEATURES.md#new-items) | partly | the mod's weapons and Bone Helm in its shops and on its people; Bracers of Defense AC 8 in two shops, and the sequel's own bracers are the AC 9 (its plain pair), AC 4 (its +1) and AC 2 (its +3) pairs ([the mod's gear](#the-mods-gear-in-the-sequel)); the rest come with a party taken across |
 | [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) | yes | the same engine |
 | [Game speed](FEATURES.md#game-speed) | yes | the speeds and steady pace |
-| [Day and night](FEATURES.md#day-and-night) | yes | the tint, the carried and world lights and the night's rules; the sequel has no roofless map open to the sun, as the slave pens are |
+| [Day and night](FEATURES.md#day-and-night) | yes | the tint, the carried and world lights and the night's rules; its own bands carry the lights (Draxans, mercenaries, Tyrian soldiers, warriors, guards and the Pyramid's defilers); the sequel has no roofless map open to the sun, as the slave pens are |
 | [Picture and music](FEATURES.md#picture-and-music) | the picture | the music device isn't needed: the sequel's music is its CD's audio |
 | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | yes, all of them | the GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
 | [More saves](FEATURES.md#more-saves), [quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave), [saves under their names](FEATURES.md#saves-under-their-names) | yes | in the sequel's own save window, the named saves in a folder of their own ([saves in the sequel](#saves-in-the-sequel)) |

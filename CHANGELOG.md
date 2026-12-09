@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: tonight's changes checked** (branch `claude/docs-tonights-merges`): the dice log page gives GUARD's line
+(`Seneca, on Guard, strikes Templar as it steps into reach`), and RAVAGER.md's Day and night row names the sequel's
+bands that carry lights. Everything else from #683 to #689 was already in the guides, the catalogue and the manual.
+
+**Dev: a script for DOSBox-X's own debugger** (branch `claude/moolite-claims-check`): `playtest/dbxdebug.py` runs
+the stock game in a heavy-debug DOSBox-X and drives its debugger over its control port (breakpoints, memory
+dumps), to find which code reads or writes a value. Three rules claims from moolite/darksun checked against the
+game ([log](playtest/logs/2026-12-09-moolite-claims.md)): no rule changes.
+
 **Changed: more torches and lanterns, both games** (branch `claude/more-torches-lanterns`, Daaki's ask after the
 night rules): one in three of a band of people carries a light (`npclights.SL_BANDS`, `RAV_BANDS`: Renegades,
 Slave Hunters, Wild Muls, Silt Runners, Drajian and Teaquetzl guards and more in Shattered Lands; Draxans,
