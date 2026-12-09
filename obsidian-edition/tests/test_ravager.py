@@ -331,16 +331,18 @@ class RestartTests(unittest.TestCase):
             if code[i] in (0xE8, 0xE9):
                 return at + 3 + int.from_bytes(code[i + 1:i + 3], "little", signed=True)
             return at + 2 + int.from_bytes(code[i + 1:i + 2], "little", signed=True)
-        exit_menu, answer = p["restart_exit_menu"], p["restart_answer"]
-        self.assertEqual([target(exit_menu, a) for a in (0x67FCF, 0x67FD2, 0x67FD4, 0x67FD8, 0x67FE0, 0x67FE8, 0x67FEF)],
-                         [0x67FD6, 0x67FE3, 0x67FF4, 0x684C2, 0x68098, 0x67FEF, 0x682ED])
+        exit_menu, answer, pushes = p["restart_exit_menu"], p["restart_answer"], p["restart_button_save"]
+        self.assertEqual([target(exit_menu, a) for a in (0x67FCF, 0x67FD2, 0x67FD4, 0x67FDB, 0x67FE3, 0x67FEA, 0x67FF2)],
+                         [0x67FD6, 0x67FDE, 0x67FF4, 0x68093, 0x67FEA, 0x682ED, 0x68062])
         self.assertEqual([target(answer, a) for a in (0x6807B, 0x6807E, 0x68081, 0x68083)],
-                         [0x68086, 0x68093, 0x680A0, 0x67FEA])
-        self.assertEqual(exit_menu.replacement[0x67FEA - exit_menu.offset:][:5], bytes.fromhex("c606fb1301"))
+                         [0x68086, 0x68093, 0x680A0, 0x67FE5])
+        self.assertEqual([target(pushes, a) for a in (0x6805E, 0x68060)], [0x68062, 0x67FED])
+        self.assertEqual(exit_menu.replacement[0x67FE5 - exit_menu.offset:][:5], bytes.fromhex("c606fb1301"))
         text = p["restart_text"]
-        at = ravager.RESTART_TEXT - 0xF16
-        self.assertEqual(text.replacement[at:at + 8], b"RESTART\0")
+        for at, word in ((ravager.RESTART_TEXT, b"RESTART\0"), (ravager.RESTART_TITLE, b"LOAD/RESTART GAME\0")):
+            self.assertEqual(text.replacement[at - 0xF16:][:len(word)], word)
         self.assertEqual(p["restart_button"].replacement[2:], struct.pack("<H", ravager.RESTART_TEXT))
+        self.assertIn(b"\xba" + struct.pack("<H", ravager.RESTART_TITLE), exit_menu.replacement)
 
 
 class JumpIntoSiteTests(unittest.TestCase):

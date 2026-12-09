@@ -26,6 +26,20 @@ copy (`48740948741348751de964ff` at 6807Ah). DOSBox (GOG's settings).
 | START GAME | the opening cinematic, then the opening talk as in a new game | OK |
 | Shattered Lands, `loadsave.sh pens-after-arena`, I, GAME MENU, the disk, RESTART | LOAD / SAVE / RESTART, then the same title menu (img/2026-12-09-sl-restart.png): the sequel's now does as SL's | OK |
 
-**Left as it is**: in a fight Shattered Lands titles the window LOAD/RESTART GAME; the sequel's has no such string
-and no room for the test, so it stays LOAD/SAVE GAME. No save was made; nothing was edited in memory. Water: no new
-area.
+**Second build: the fight's title** (Daaki: "can we make room?"). The EXIT menu's code made smaller still (EXIT:
+SAVE sets its flag and goes through the game menu's own SAVE path, 68093h), its seven spare bytes taking the in-a-fight
+branch (SAVE none, the title LOAD/RESTART GAME in DX); both texts in the shortened load error ("GAMEMENU").
+
+| Step | Seen | |
+|---|---|---|
+| `ravload.sh ravager-roost`, the game menu's disk | LOAD/SAVE GAME: LOAD / SAVE / RESTART | OK |
+| SAVE; the save window's EXIT | the save window; back on the map | OK |
+| Escape, SAVE (EXIT: SAVE GAME?'s, the rewritten path) | the save window; a row, SAVE: SAVE01.SAV and CHARSAVE.GFF written (01:06:29), the game quit to DOS, as the game's own does | OK |
+| A new game, the opening ambush, the game menu's disk | **LOAD/RESTART GAME** with LOAD and RESTART (img/2026-12-09-ravager-restart-fight.png) | OK |
+| LOAD; the load window's EXIT | the load window; back in the fight | OK |
+| RESTART | the title menu | OK |
+
+The window's own hover line under it still reads LOAD/SAVE GAME (the disk icon's name), as in Shattered Lands. Lost
+on the way: an `import -window` of a DOSBox that had quit hung Xvfb (every xdotool call then timed out): Xvfb
+restarted by hand. No save was kept from the test (the scratch copy's SAVE01 only); nothing was edited in memory.
+Water: no new area.

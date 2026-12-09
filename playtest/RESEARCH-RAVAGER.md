@@ -366,7 +366,8 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
   (127,46), type the name, SAVE (252,47): SAVE01.SAV, CHARSAVE.GFF (DARKSAVE.GFF not rewritten).
   **The game menu's disk window** (2026-12-09, logs/2026-12-09-ravager-restart.md) is LOAD (y 92), SAVE (104) and the
   mod's RESTART (117), at x 145; RESTART goes to the title menu at once. In a fight the inventory is the top-left
-  icon, then its inventory icon (75,171), then GAME MENU and the disk as above: LOAD and RESTART, SAVE's row empty.
+  icon, then its inventory icon (75,171), then GAME MENU and the disk as above: LOAD/RESTART GAME, LOAD and RESTART.
+  Don't `import -window` a DOSBox that may have quit (the EXIT menu's SAVE quits after saving): it hung Xvfb.
   The opening talk's "Lead on!" takes a click at (100,171) once a click has taken the mouse (at (100,124), where it
   shows, nothing happens).
   **Loading**: the title menu's LOAD SAVED GAME (159,110), the slot, LOAD (252,47): `ravload.sh NAME`
