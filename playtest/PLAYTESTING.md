@@ -1262,6 +1262,9 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   pointer still shows its chance; write the byte 82h (lit) and it shoots. In the sequel `WORLD_PROFILES` is at the
   tail + 624h (SL's + A46h), and a map thing's number is not its creature's (the opening's Draxans: things 21-27,
   creatures 31-25); one `xdotool` click into the window first, or `ravclick.py` can't move the pointer.
+  **A band's light** (`npclights.SL_BANDS`/`RAV_BANDS`: one in three of a kind's people): the Tyr ambush's three
+  Draxans (object 204) give one torch; the warrens' six thugs (`warren-gate`, object 64) two. A bearer gets its
+  profile byte only while on the draw list, so walk up to it before reading (logs/2026-12-09-night-visibility.md).
 
 ### An archer's shots
 
