@@ -70,6 +70,15 @@ patch notes and the front page; the release notes; the manual pages rebuilt.
 creation screen's race box in Recompiled's wide view reads, says "poison saving throw bonus" for dwarves and halflings
 (the +1 per 3.5 CON is in HOW-THE-GAME-WORKS) and "infravision" alone for dwarves, elves and half-elves.
 
+**Fixed: worn things carried into Wake of the Ravager** (branch `claude/nameless-items-check`): the Drake Armor,
+Shimmer Armor, Drake Shield, Storm Ring, Iron Necklace and Serpent Boots crossed as keepsakes, worn nowhere, their
+item box only a value. SSI's pairs for them name objects the sequel lacks, so the Loader's objects took no type of
+theirs; they now take the sequel's own leather armour, leather shield, ring, necklace and boots types
+(`ravitems.SL_WORN_TYPES`), and an earlier transfer's are made again. Played in both engines: the box reads
+Leather, AC bonus 2, and Jenna wears the Drake Armor, AC 3 to 2
+([log](playtest/logs/2026-12-09-ravager-carried-names-and-armour.md)). The names that went blank on Recompiled were a
+test run without the dice log, which writes them; no change there.
+
 **Docs: tonight's changes checked** (branch `claude/docs-tonights-merges`): the dice log page gives GUARD's line
 (`Seneca, on Guard, strikes Templar as it steps into reach`), and RAVAGER.md's Day and night row names the sequel's
 bands that carry lights. Everything else from #683 to #689 was already in the guides, the catalogue and the manual.
