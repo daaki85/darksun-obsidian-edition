@@ -294,7 +294,7 @@ seconds.
 
 - **Kits and weapon specs**: each kit (`KIT: RAVAGER`; the game's own party's features with no
   prefix, `SHADOW-WALKER`), a thief's chance to read languages (`READ LANG. 35%`: a Shinobi reads a
-  scroll with it), then the weapon specs, a page at a time ([changing class](KITS.md#changing-class)
+  scroll with it; in Dark Sun Recompiled's wide view the inventory's Skills give it instead), then the weapon specs, a page at a time ([changing class](KITS.md#changing-class)
   has pictures).
 - **Charges left**, with the pointer on a spell that lasts a number of uses: IMPROVED AC (4 CHARGES)
   for Armor, MIRROR IMAGES (3 CHARGES), REFLECTED IMAGE (2 CHARGES).

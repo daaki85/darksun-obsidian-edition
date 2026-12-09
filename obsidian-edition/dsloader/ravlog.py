@@ -584,8 +584,9 @@ def apply_layout() -> int:
         setattr(quests, name, getattr(ravquests, name))
     _SAVED.append((quests, "GAME", quests.GAME))  # (the readings kept for later say they are the sequel's)
     quests.GAME = quests.WOTR
-    for name, value in (("TSR_LEARN_READ", SH_LEARN_READ), ("TSR_LEARN_SPELL_HI", SH_LEARN_SPELL_HI)):
-        _SAVED.append((dicelog, name, getattr(dicelog, name)))  # (a Shinobi's scroll: DSCLOG2's own header)
+    for name, value in (("TSR_LEARN_READ", SH_LEARN_READ), ("TSR_LEARN_SPELL_HI", SH_LEARN_SPELL_HI),
+                        ("TSR_EF_WIDE", SH_EF_WIDE)):
+        _SAVED.append((dicelog, name, getattr(dicelog, name)))  # (a Shinobi's scroll, the wide view: DSCLOG2's own header)
         setattr(dicelog, name, value)
     for module, names in rav_items().items():  # (looting with T, selling with S: the item lists' words)
         for name, value in names.items():
@@ -1528,6 +1529,7 @@ PP_SHOWN, PP_ARMED, PP_LATE = 2014, 2016, 2018
 # (DSCLOG's +366 and +367), +2078 the spell's high byte (the new spells 320-325); +2080 to +2086 its counts
 # (casting levels made, CHOOSE A SPELL asked, pages cut, scroll tries)
 SH_LEARN_READ, SH_LEARN_SPELL_HI = 2076, 2078
+SH_EF_WIDE = 2079  # (DSCLOG's +307, EF_WIDE: shown wide, no READ LANG. on the Effects screen)
 SH_LEVELS, SH_ASKS, SH_PAGED, SH_SCROLLS = 2080, 2082, 2084, 2086
 # The weapon traits' counts (DSCLOG2's THE TRIKAL AND THE TWO-HEADED WEAPONS, its header's +2020 to +2059): +2020
 # a lotulis or double spear specialist's last swings turned on a second foe, +2022 the double spear's of them

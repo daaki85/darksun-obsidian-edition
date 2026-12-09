@@ -514,7 +514,7 @@ and the same race and DEX adjustments.
     game, earns 500 XP and finds a Stone Skin scroll among them.
 
   Nothing the story checks later is set earlier than it would be. The Effects screen shows every
-  thief's chance, `READ LANG. 35%`.
+  thief's chance, `READ LANG. 35%` (in Dark Sun Recompiled's wide view, the inventory's Skills, as READ).
 
 *Without the mod:* the game's own chances, which run much higher (a base of its
 own plus 4 a level), and a penalty when a thief holds anything in either hand,
