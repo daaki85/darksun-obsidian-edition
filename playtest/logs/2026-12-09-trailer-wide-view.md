@@ -59,3 +59,30 @@ Gerakis was a body: no blow). No game was saved after an edit.
 - **The Loader's window under Xvfb**: `/usr/bin/python3.12 -m dsloader view` (tkinter is only in 3.12 here,
   after `apt-get install python3-tk`); stop the kit's dice log first and press Reconnect.
 - **Water**: nothing new (no new area reached).
+
+## v2 (same day): Daaki's notes on v1
+
+New takes, all on Recompiled at 1920x1080: `sl_trait` (`pens-after-arena`, I, a right click on Gerakis's
+gythka at window (716,454): the item box with PIERCING STRIKE, INFO at (1776,808)), `sl_newspells`
+(Cermak taught the new wizard spells: `sheetbyte.py 2 0x45 or0xF8` and `spellsetup.py 2=9 196 197 198 199 200`; U,
+his portrait (510,670), a right click on each icon gives its description box: Erdlu Claw, Fogbolt, Reflected
+Image, Spook on page 1), `sl_backstab1` (`fountain-user`, the speech clicked away, Tab + Return on party turns:
+Seneca hid and backstabbed on the first try; the panel hidden, as it covers the fight at the map's bottom edge),
+`sl_announcer` and `rav_notaku2` (the talk shots again after recompiled #175 put the speech's line breaks back).
+Cut on Daaki's word: the Ravager before/after split and the Loader shot.
+
+- **Items crossing into the sequel on Recompiled show no names** (not in v2): a copy of `trap-user` with the nine
+  import-list items in Lex's pack (`setitem.py ITEM obj=N` for items 243, 244, 242, 241, 293, 2, 8, 21, 104 and
+  objects 2270, 30013, 30014, 30016, 31010, 31012, 31011, 30002, 30017, then `qsave.py 9`: a work-folder save only),
+  `ravtransfer.transfer` into `$WORK/ravr`, `RAV_LOADER=1 RAV_MENU=1 ravstart.sh` (without it the made items
+  have neither icon nor name), a new game with Lex (CREATE CHARACTERS at window (160,112) of the 320x240 window,
+  a right click on a slot, ADD, Lex, ADD, EXIT (250,183), START). On Lex's turn in the opening ambush, I: the
+  icons show, but Drake Armor, Shimmer Armor, Drake Shield, Storm Ring and Iron Necklace have a blank name bar
+  and a nameless item box. Reported for a fix.
+- **A capture left running fills the disk and can hang the display**: v1's Loader take (`ffmpeg x11grab`) ran
+  on for an hour, and a stuck `import -window` on a dead window id held Xvfb so every `xdotool` call timed
+  out. Kill your own leftover `ffmpeg`/`import` by pid when xdotool stops answering.
+- **Scripts outside `playtest/` that source `env.sh`** get `PT`/`REPO` from their own folder: give the
+  repository's paths outright.
+- **The sequel's opening ambush with one 3rd-level character** is lost within a few turns; open I on the
+  member's first turn.
