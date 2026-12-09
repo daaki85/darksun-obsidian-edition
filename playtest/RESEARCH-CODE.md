@@ -347,6 +347,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   (3x, 4x, 5x up; 2x, 2.5x down) is written to `build/cmake/dsun.ini` (`zoom=`) and kept for the next run: put it
   back. At 1920x1080 the game's 320x200 lies under the centred interface: game x = (window x - 160) / 5, game y =
   (window y - 40) / 5.
+- **The USE screen on the wide view at 960x540** (2026-12-09, logs/2026-12-09-priest-six-names.md): game x = window x / 2.5
+  - 32, game y = (window y - 20) / 2.5 (the interface 800 wide from x 80). SL's Cilla (112,108) is (360,290), CLERIC
+  (455,447), LEVEL (570,447), the first row's icons at y 167, x 520, 565, 610, 655, 700; `xdotool mousemove --window W X
+  Y`, then `click 1`, or `click 3` for a description and `click 1` to close it. The sequel's screen is the same.
 - **Driving the wide view by window pixels** (the same log): `route.py`'s `viewto.py` drags (`scroll.py`) never moved
   the camera on the program in a 320x240 window (the X pointer had gone to the screen's edge, 1023,663), and
   route.py stalled after one hop. `xdotool mousemove --window W X Y click 1` at the window's size works: a click on

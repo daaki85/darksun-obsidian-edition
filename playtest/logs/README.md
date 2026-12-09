@@ -526,6 +526,7 @@ schedules and diffs a log made or used.
 | [2026-12-09](2026-12-09-wide-effects-read-lang.md) | No READ LANG. on the Effects screen in Recompiled's wide view (mod #684): both games wide without it and their inventories' READ, and both at 4:3 with it |
 | [2026-12-09](2026-12-09-moolite-claims.md) | moolite/darksun's three rules claims (dagger -2: Biofeedback on the target; THAC0 by hit dice: wrong; no morale roll: borne out, 162 attacks by foes at 1 HP) and DOSBox-X's own debugger over a socket |
 | [2026-12-09](2026-12-09-guard-strikes.md) | GUARD strikes an enemy that steps up again, both games; walking out of reach still draws blows |
+| [2026-12-09](2026-12-09-priest-six-names.md) | The 6th-level priest spells' names and descriptions on the USE screen, both games, DOSBox and Recompiled (4:3 and wide): all right, the trailer's blank names not reproduced |
 | [2026-12-09](2026-12-09-ravager-carried-names-and-armour.md) | A party carried into Wake of the Ravager: its items named on Recompiled with the dice log (blank without it), and the Drake Armor, Shimmer Armor, Drake Shield, Storm Ring and Iron Necklace worn as the sequel's own types, not keepsakes, both engines |
 
 ## files/
