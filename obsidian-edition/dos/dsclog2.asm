@@ -77,6 +77,7 @@ VEC_PICK_PAGE equ 0xF2  ; PICK_PAGE (93487h: CHOOSE A SPELL's first page: the hi
 VEC_BLUR_SAVE equ 0xF3  ; BLUR_SAVE (8373Ah: Barkskin's +1 on saves, and Blur's)
 VEC_FSHIELD_SAVE equ 0xF4 ; FSHIELD_SAVE (837F7h: Protection from Cold's +3, and Fire Shield's +2)
 VEC_SITE      equ 0xF5  ; SITE: INT F5h + a byte, the site's number (SITE_TABLE)
+VEC_UNSEEN    equ 0xF6  ; UNSEEN (103EAh: the line test's clear line: no shot at an unseen target in starlight; the sites full)
 VEC_PICK_LIST equ 0xF1  ; PICK_LIST (93246h: CHOOSE A SPELL's page: none of a level the reader's INT has full)
 VEC_TWO_HANDED equ 0xE4 ; TWO_HANDED (77976h, 77A0Dh: an item type's two-handed bit in the inventory: not a half-giant's with RULE_HALF_GIANT)
 VEC_OFF_HAND  equ 0xE2  ; OFF_HAND (5CEE8h: the attacks a round stored: one in the off hand with RULE_TWO_WEAPONS)
@@ -19857,6 +19858,74 @@ reach_line:
         ret
 reach_line_at dw 0xA4, 0
 
+; UNSEEN: DSCLOG's (DAY AND NIGHT, Combat & Tactics' starlight, Daaki's 2026-12-09): no shot at a target
+; that can't be seen. INT VEC_UNSEEN replaces the line test's "mov ax,0" (0B0Bh:013Ah, 103EAh: no wall on
+; the line, as REACH_LINE has it); for the attack pointer's click (its way back 198ACh in the program,
+; 1EAACh: the attacker DS:426Dh, the target DS:4261h) and the computer's two (the combat overlay's, as
+; REACH's), each told by where it is and the code after it ("add sp,0Ch / or ax,ax"): IP 1791h, 5C0B1h,
+; its choice of an attack (the attacker the caller's SI, the target its [BP-4]); IP 283h, 5ABA3h, a
+; target in range (the attacker its [BP+6], the target its SI): AX -1 (a wall: the click does nothing,
+; the computer chooses as for a target behind a wall) when the target is further than beside the
+; attacker (the distance routine's above 1: a polearm's reach too) and NIGHT_DARK is STARLIGHT's. DS the
+; line test's.
+UNSEEN_CLICK equ 0x198AC
+unseen:
+        sti
+        xor ax, ax
+        pusha
+        push ds
+        push es
+        mov ds, [bp - 2]                ; (the caller's: the game's)
+        les bx, [bp + 2]                ; (its way back)
+        cmp dword [es:bx], 0x0B0CC483   ; (add sp,0Ch / or ax,ax)
+        jne .out
+        mov si, [bp - 4]                ; (the caller's SI)
+        mov di, [bp]                    ; (its BP)
+        mov ax, es
+        sub ax, [bp - 2]
+        add ax, DGROUP_GAP              ; (the caller's CS less the load)
+        movzx eax, ax
+        shl eax, 4
+        movzx edx, bx
+        add eax, edx
+        cmp eax, UNSEEN_CLICK
+        jne .ai
+        mov ax, [0x426D]
+        mov dx, [0x4261]
+        jmp .who
+.ai:    mov ax, si
+        mov dx, [ss:di - 4]
+        cmp bx, 0x1791
+        je .who
+        cmp bx, 0x0283
+        jne .out
+        mov ax, [ss:di + 6]
+        mov dx, si
+.who:   push dx
+        push ax
+        mov ax, ds
+        add ax, DISTANCE_SEG
+        mov [cs:sf_distance + 2], ax
+        call far [cs:sf_distance]
+        pop si                          ; (the attacker)
+        pop di                          ; (the target)
+        cmp ax, 1
+        jbe .out
+        xchg ax, si
+        call fighter_creature           ; (the attacker's creature)
+        jc .out
+        call kit_sheet
+        xchg ax, di
+        call night_dark
+        cmp ax, STARLIGHT
+        jne .out
+        mov bp, sp
+        dec word [bp + 18]              ; (the AX for the game: -1)
+.out:   pop es
+        pop ds
+        popa
+        iret
+
 ; SIZE: DSCLOG's (RULE_HI_SIZE, always on), AD&D's creature sizes, which the game keeps none of. A
 ; combatant is large (IS_LARGE) when a half-giant (its sheet's race) or marked in LARGE_BITS (the
 ; Loader's, from dsloader/sizes.py's sequel table: large, huge or gargantuan), or Enlarged (the effect,
@@ -30526,10 +30595,15 @@ elf_hit:
 DN_NIGHT   equ 0x10
 DN_SUN_MAP equ 0x20
 DN_DARK    equ 0x40
+DN_STARLIGHT equ 0x80           ; (DN_DARK in the dead of night, 00:00 to 03:00: daynight.STARLIGHT_FROM)
 UNDEAD_RACE equ 9
 NO_INFRAVISION equ 0x01E2       ; (bit N: race N has no infravision, the Dark Sun rules' races: human 1,
                                 ; half-giant 5, halfling 6, mul 7, thri-kreen 8; daynight.NO_INFRAVISION)
-DARK_SHOT  equ 2                ; (a shot's to hit in the dark without infravision: daynight.DARK_SHOT)
+MOONLIGHT  equ 1                ; (any attack's to hit in the dark without infravision: daynight.MOONLIGHT,
+STARLIGHT  equ 3                ;   and with DN_STARLIGHT daynight.STARLIGHT; Combat & Tactics', Daaki's 2026-12-09)
+%if MOONLIGHT != DN_DARK >> 6 || STARLIGHT != (DN_DARK | DN_STARLIGHT) >> 6
+%error "NIGHT_HIT reads MOONLIGHT and STARLIGHT off KIT_OUTDOORS' top bits"
+%endif
 FIRE_PRIESTS equ 0x8088         ; (bit N: class N a fire priest, Cleric (fire) 3, Druid (fire) 7, Ranger (fire)
                                 ; 15, the same numbers as SL's: daynight.FIRE_PRIESTS)
 
@@ -30544,9 +30618,10 @@ dn_sunlit:
         bt word [cs:kit_outdoors], ax
 .ret:   ret
 
-; NIGHT_HIT: in OFF_HAND, the attacker's (its sheet [BP+10h], a missile with [BP+16h] above 1) to hit
-; ([BP+0Ah], less is better) with the night's: an undead's 1 at night; a shot DARK_SHOT worse in the dark
-; by a race without infravision (NO_INFRAVISION): daynight.night_to_hit, DSCLOG's NIGHT_HIT. All registers kept.
+; NIGHT_HIT: in OFF_HAND, the attacker's (its sheet [BP+10h]) to hit ([BP+0Ah], less is better) with the
+; night's: an undead's 1 at night; any attack MOONLIGHT worse in the dark (STARLIGHT with DN_STARLIGHT) by a
+; race without infravision (NO_INFRAVISION) at a target in no light: daynight.night_to_hit, DSCLOG's NIGHT_HIT.
+; All registers kept.
 night_hit:
         test byte [cs:kit_outdoors], DN_NIGHT
         jz .ret
@@ -30557,35 +30632,48 @@ night_hit:
         cmp ax, SHEETS_COUNT
         jae .out
         call kit_sheet_ax
-        mov al, [es:bx + SHEET_RACE]
-        cmp al, UNDEAD_RACE
+        cmp byte [es:bx + SHEET_RACE], UNDEAD_RACE
         jne .dark
         dec word [bp + 0x0A]            ; (+1 to hit)
         jmp .out
-.dark:  test byte [cs:kit_outdoors], DN_DARK
-        jz .out
-        cmp word [bp + 0x16], 1
-        jle .out                        ; (melee)
-        movzx bx, al
-        cmp bx, 15
-        ja .out
-        mov ax, NO_INFRAVISION
-        bt ax, bx
-        jnc .out                        ; (a race that sees in the dark)
-        mov bx, [TARGET]                ; (a target standing in a light is seen: the Loader's top bit of
-        cmp bx, 320                     ;   its WORLD_PROFILES kind byte, Daaki's 2026-12-08)
-        jae .unlit
-        shl bx, 1
-        mov es, [cs:tail_seg]
-        test byte [es:world_profiles + bx], 0x80
-        jnz .out
-.unlit: add word [bp + 0x0A], DARK_SHOT
+.dark:  mov ax, [TARGET]
+        call night_dark
+        add [bp + 0x0A], ax
 .out:   pop es
         pop bx
         pop ax
 .ret:   ret
 
-; (NIGHT_HIT: the shot's -DARK_SHOT none when its target stands in a light, worldlights.lit_things.)
+; NIGHT_DARK: AX MOONLIGHT, or STARLIGHT with DN_STARLIGHT, when the attacker with sheet ES:BX, of a race
+; without infravision (NO_INFRAVISION), is in the dark (DN_DARK) at combatant AX in no light (a target
+; standing in a light is seen: the Loader's top bit of its WORLD_PROFILES kind byte, Daaki's 2026-12-08);
+; else 0. NIGHT_HIT's and UNSEEN's. BX, ES changed.
+night_dark:
+        push ax                         ; (the target)
+        test byte [cs:kit_outdoors], DN_DARK
+        jz .none
+        movzx bx, byte [es:bx + SHEET_RACE]
+        cmp bx, 15
+        ja .none
+        mov ax, NO_INFRAVISION
+        bt ax, bx
+        jnc .none                       ; (a race with infravision)
+        pop bx
+        cmp bx, 320
+        jae .unlit
+        shl bx, 1
+        mov es, [cs:tail_seg]
+        test byte [es:world_profiles + bx], 0x80
+        jnz .zero
+.unlit: mov al, [cs:kit_outdoors]
+        shr al, 6               ; (DN_DARK alone 1, MOONLIGHT; with DN_STARLIGHT 3, STARLIGHT)
+        cbw
+        ret
+.none:  pop bx
+.zero:  xor ax, ax
+        ret
+
+; (NIGHT_HIT: no -MOONLIGHT or -STARLIGHT when its target stands in a light, worldlights.lit_things.)
 ; NIGHT_HD: AX (an undead's hit dice, for Turn Undead) 1 more at night, AH 1 to say so (TU_HD's: the dice
 ; log's "1 HD more at night"). Others kept.
 night_hd:
@@ -32336,6 +32424,7 @@ all_vectors:
         vector VEC_BLUR_SAVE, blur_save
         vector VEC_FSHIELD_SAVE, fshield_save
         vector VEC_SITE, site_int
+        vector VEC_UNSEEN, unseen
 VECTORS equ ($ - all_vectors) / 3
 
 ; ---- THE IMAGE'S PARTS: the segment (to IMAGE_END), the tail, the install; each a whole number of

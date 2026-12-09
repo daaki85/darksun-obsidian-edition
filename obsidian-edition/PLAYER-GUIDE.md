@@ -163,15 +163,21 @@ To-hit changes with:
 - Bless and Prayer +1, Curse −1, Slow −4;
 - attacking from behind +2, a backstab +2 more;
 - two weapons ([below](#two-weapons));
-- the night, with Day and night on: under the open sky a shot is **2 worse**, unless the shooter is a
+- the night, with Day and night on, by *Player's Option: Combat & Tactics*' Limited Visibility: under
+  the open sky every attack, melee or shot, is **1 worse** by moonlight (18:00 to midnight and 03:00 to
+  06:00) and **3 worse** by starlight (midnight to 03:00, Athas's moons down), unless the attacker is a
   dwarf, elf or half-elf (the races with infravision: by the Dark Sun rules humans, half-giants,
   halflings, muls and thri-kreen don't) or the target stands in a light (a party member's torch,
-  lantern or coin, a brazier, fire or candle, or a light it carries itself); and undead hit 1 better
-  at night, anywhere ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)).
+  lantern or coin, a brazier, fire or candle, or a light it carries itself); foes alike; and undead
+  hit 1 better at night, anywhere ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)). By
+  starlight such an attacker **can't shoot or throw at all** at a creature in no light: the click does
+  nothing (the chance shown under the pointer doesn't know it), and the computer's foes and members pick
+  another target or walk up. A creature beside it, it can still strike (at −3); a polearm's reach of two
+  squares counts as a shot. Bring a light, or wait for the moons.
 
   ```
-  Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 13+ (40%), hits AC 4, target AC 2 -> miss
-      THAC0 14, +1 DEX, -2 in the dark = 15
+  Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 15+ (30%), hits AC 4, target AC 2 -> miss
+      THAC0 14, +1 DEX, -3 starlight = 16
   ```
 
 Damage is the weapon's dice, its plus, specialization's bonus and, in melee,
@@ -947,8 +953,9 @@ without).
   first. Daylight halves their chance, and rangers' indoors.
 - **Plain wood, bone, stone and obsidian weapons can break** (clubs and
   quarterstaffs can't); magic ones never do.
-- **Shoot at night at foes in a light.** Under the open sky a shot at a foe in the dark is 2 worse
-  but for a dwarf, elf or half-elf; a foe in anyone's torchlight is seen ([hitting](#hitting)).
+- **Fight at night by a light.** Under the open sky a blow or shot at a foe in the dark is 1 worse
+  (3 from midnight to 03:00) but for a dwarf, elf or half-elf; a foe in anyone's torchlight is seen
+  ([hitting](#hitting)).
 - **Spell damage stops growing at caster level 10.**
 - **Wait** puts a character later in the round.
 - **Ready a missile weapon and a melee weapon:** the game uses whichever fits

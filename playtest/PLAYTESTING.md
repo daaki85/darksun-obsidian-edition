@@ -1249,9 +1249,14 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   [fights and foes in memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
 - **A rule of the hour in a test fight** (logs/2026-12-06-day-night-rules.md): `gameclock.py HOUR` moves the
   game's clock (a memory edit, never saved) and prints the KIT_OUTDOORS byte the Loader writes a second later
-  (10h night, 20h a map open to the sun, 40h dark): the slave pens at 23:00 give 70h. The night's `-2 in the
-  dark` needs a race without infravision: `fountain-user`'s Ester is an elf, so make her race 1 in memory
-  (sheet +18h) for the shot.
+  (10h night, 20h a map open to the sun, 40h dark, 80h starlight from 00:00 to 03:00): the slave pens at 23:00
+  give 70h, at 01:00 F0h. The night's `-1 moonlight` / `-3 starlight` needs a race without infravision:
+  `fountain-user`'s Ester is an elf, so make her race 1 in memory (sheet +18h) for the shot; the Templar carries
+  a lantern, so he is lit: write his `WORLD_PROFILES` byte 0 for an unlit target (logs/2026-12-09-night-visibility.md).
+  By starlight (KIT_OUTDOORS 80h) such a shot at an unlit target isn't made at all: the click does nothing while the
+  pointer still shows its chance; write the byte 82h (lit) and it shoots. In the sequel `WORLD_PROFILES` is at the
+  tail + 624h (SL's + A46h), and a map thing's number is not its creature's (the opening's Draxans: things 21-27,
+  creatures 31-25); one `xdotool` click into the window first, or `ravclick.py` can't move the pointer.
 
 ### An archer's shots
 
