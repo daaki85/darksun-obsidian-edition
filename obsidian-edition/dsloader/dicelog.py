@@ -2697,6 +2697,19 @@ class DiceLog:
         entry.setdefault("times", []).append(now)  # (each hit's: the hits are taken from the front)
         entry["at"] = now
 
+    def _retire_last_hit(self, target: int) -> None:
+        """Drop the newest hit on TARGET (a dodged missile's damage roll), keeping the earlier hits still to
+        be seen in its HP and their times (Codex #700)."""
+        entry = self._hits.get(target)
+        if not entry:
+            return
+        if entry["hits"]:
+            entry["hits"].pop()
+        if entry.get("times"):
+            entry["times"].pop()
+        if not entry["hits"]:
+            del self._hits[target]
+
     def _hits_seen(self, index: int, lost: int, hp: int) -> Tuple[int, str, List[int]]:
         """The weapon hits a fall of LOST HP (to HP) took in, in the order they landed: (their
         damage, a note when one did less than its roll: resisted, and the hits before them that
@@ -4025,7 +4038,7 @@ class DiceLog:
                 outcome = "dodged: no damage" if faces[0] > 8 else "not dodged"
                 dodger = self.game.combatant_creature(e.parent_arg(6))
                 if faces[0] > 8 and dodger is not None:
-                    self._hits.pop(dodger, None)  # (no "takes none of the damage" after it)
+                    self._retire_last_hit(dodger)  # (no "takes none of the damage" after it)
                 return self.flush(now, force=True) + [
                     f"    {self._name(e.parent_arg(6))} (a thri-kreen of the 7th level or higher) dodges a missile: "
                     f"d20 = {faces[0]}, needs 9+ -> {outcome}"]

@@ -1331,7 +1331,7 @@ begins or ends something the player would call a quest belongs in its table too.
 ## The game's bugs left alone
 
 Bugs of DSUN.EXE that are known but not fixed, because nothing in play reaches them or they don't show
-(Shattered Lands Enhanced's list, checked 2026-11-29, and its two later entries on 2026-12-08:
+(Shattered Lands Enhanced's list, checked 2026-11-29, its two later entries on 2026-12-08 and its 31 more on 2026-12-10:
 [the report](../reports/enhanced-kept-bugs-2026-11-29.md)).
 The user's ask (2026-11-29): keep them in mind, so that **a change that could reach one fixes it first**.
 The addresses are Shattered Lands'. The sequel is likely alike where nothing says otherwise.
@@ -1359,4 +1359,5 @@ The addresses are Shattered Lands'. The sequel is likely alike where nothing say
 | An action menu already open is not moved to the place asked | DS:9CDCh | opened a menu that is already open somewhere else |
 | The trigger pool full: a new trigger overwrites the node the walk stopped at | CD25h | added many triggers (the pool has never come close to full) |
 | The roster's DELETE leaves the roster's file open when none of its chunks holds the character | 54AC1h (the jump at 54B66h goes past the close at 54BB5h) | let DELETE run for a character whose chunk is not in the file |
+| The exclusive-or line and point read plane 0, not the point's plane (the read map is never set), so a point in columns 1 to 3 of a group of four is not erased by drawing it again (2026-12-10) | the line 166B5h and the point 16B58h (the `xor` at 16967h, 16993h, 16B0Bh, 16B2Fh; the sequel 18BE5h, 19088h); the box of four lines 2E8E4h | drew with them and erased by drawing again over a picture whose four pixels of a group differ |
 

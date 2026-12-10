@@ -212,6 +212,7 @@ def build_both_env(env: Dict[str, str], program: str, game_dir: str, build_only:
     """ENV with BUILD_BOTH_ENV when Build both can be offered: the other game found, and (for Wake
     of the Ravager as the other) the program has its mod built in. Not for a BUILD_ONLY start."""
     from . import ravager
+    env = {key: value for key, value in env.items() if key != BUILD_BOTH_ENV}  # (never one handed down: Codex #704)
     other = None if build_only else other_game_dir(game_dir)
     if other and (ravager.is_wotr_dir(game_dir) or recompiled_has_sequel(program)):
         return dict(env, **{BUILD_BOTH_ENV: "1"})
