@@ -806,6 +806,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   (a level-4 slot spent for Sunstroke's 6th); shoot the bar first. Sunstroke is Thy'rokh's (fire druid)
   CLERIC LEVEL 6, the first row's fourth icon (233,62). An effect's end comes sooner for a test by moving its
   event in the queue (`game.EVENT_QUEUE`, kind 7 for the effect's owner) to the game time + N.
+- **A 6th-level priest page for a test** (2026-12-09, logs/2026-12-09-priest-six-names.md): `ravlevel.py set 1 1500000 1
+  2,0,0 12,0,0` makes the opening party's earth cleric (Terrannus) 12th level; write his priest casts (DS:446Ah + 22h
+  + 0Bh, 7 bytes). USE acts for the leader: MAKE LEADER (98,42) on USE, Escape, U again, LEVEL five times. On
+  Recompiled, copy `$WORK/dsun.pid` to `$WORK/rav.pid` after `ravload_recomp.sh` for the tools that read rav.pid.
 - **A power aimed at a party member, in Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md):
   the game refuses a member as a power's target; make the target's side byte (creature +15h) 7, a
   Draxan's, for the click, and both members' if two stand on the spot; put it back after. A failed

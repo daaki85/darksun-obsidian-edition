@@ -128,6 +128,18 @@ class ImmunityTests(unittest.TestCase):
             SPELLS.clear()
             SPELLS.update(saved)
 
+    def test_sequel_spells_past_255(self):
+        """Codex #702: the sequel's Id Insinuation (261) is Paralyzed (69): a Free Action target says so."""
+        immunity.RULES = immunity.RAV
+        SPELLS[261] = (0x4204, 69, 0, 0)
+        try:
+            gd = Gd([1, 1], effects=((0, 41, 0),))
+            self.assertTrue(immunity.reason(gd, 261, 0).startswith("has "))  # (Free Action, by the sequel's names)
+            self.assertIsNone(immunity.reason(gd, 261, 1))
+            self.assertIsNone(immunity.reason(gd, -1, 0))
+        finally:
+            del SPELLS[261]
+
 
 if __name__ == "__main__":
     unittest.main()

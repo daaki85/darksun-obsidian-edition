@@ -203,10 +203,13 @@ def live_rules(gd, ravager, area, table):
 def band_rules(gd, bands, band_things):
     """{(BAND, thing): profile} for the bands' bearers: one in BAND_SHARE of each object's people, the lowest
     creature numbers first, kept while the band is (a bearer who dies keeps it, dark); a band none of whose
-    people is left is a new one (the next random encounter's)."""
+    people is left, or none of whose people was in the last poll, is a new one (the next random
+    encounter's, which may load into a creature slot of the old one's)."""
     state = getattr(gd, '_light_bands', None)
     if not isinstance(state, dict) or state.get('region') != gd._light_region:
         state = gd._light_bands = {'region': gd._light_region}
+    for obj in [key for key in state if key != 'region' and key not in band_things]:
+        del state[obj]  # (a poll with none of a band's people: the next of that object is a new band)
     rules = {}
     for obj, things in band_things.items():
         seen, lit = state.get(obj, (set(), []))

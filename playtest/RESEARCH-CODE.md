@@ -347,6 +347,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   (3x, 4x, 5x up; 2x, 2.5x down) is written to `build/cmake/dsun.ini` (`zoom=`) and kept for the next run: put it
   back. At 1920x1080 the game's 320x200 lies under the centred interface: game x = (window x - 160) / 5, game y =
   (window y - 40) / 5.
+- **The USE screen on the wide view at 960x540** (2026-12-09, logs/2026-12-09-priest-six-names.md): game x = window x / 2.5
+  - 32, game y = (window y - 20) / 2.5 (the interface 800 wide from x 80). SL's Cilla (112,108) is (360,290), CLERIC
+  (455,447), LEVEL (570,447), the first row's icons at y 167, x 520, 565, 610, 655, 700; `xdotool mousemove --window W X
+  Y`, then `click 1`, or `click 3` for a description and `click 1` to close it. The sequel's screen is the same.
 - **Driving the wide view by window pixels** (the same log): `route.py`'s `viewto.py` drags (`scroll.py`) never moved
   the camera on the program in a 320x240 window (the X pointer had gone to the screen's edge, 1023,663), and
   route.py stalled after one hop. `xdotool mousemove --window W X Y click 1` at the window's size works: a click on
@@ -362,6 +366,14 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
     at 1920x1080).
   - `combat_log_open` and the level carry from one run to the next (an `L` left the panel hidden for the next
     load); the level button cycles Short, Detail, Least.
+- **Labels over figures in a wide fight** (2026-12-09, recompiled #176): the hit chance, "Miss" and the attacks of
+  opportunity show only where the game's own 320x200 view lies in the canvas (at 3x and 1920x1080, window x 480 to
+  1440): a foe in the rim gets no hover label. A blinking foe beside the member whose turn it is (pointer on it) is the
+  hardest case for a label to stay whole. Count cut frames from a 30 fps x11grab recording by cropping the label's box
+  frame by frame (a bright-pixel count is fooled by pale walls and damage numbers: look at the frames). On
+  `ravload_recomp.sh` the dice log isn't attached: start `python3 -m dsloader dicelog --pid PID` from
+  `obsidian-edition/`, or no label shows. A `DSUN` outside the program's repository needs `DSUN_BUILD` (its
+  `build/ds1o` or `build/ds2o`). In a Ravager fight the middle-button drag did not move the camera.
 - **The dice log must be attached after the game is loaded**: attached at the program's start,
   or before a save is loaded, it prints nothing afterwards; `loadsave.sh` restarts it after the
   load, and after any restart of the program check that an action shows in `$WORK/dice.txt` before
