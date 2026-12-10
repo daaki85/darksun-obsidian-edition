@@ -143,3 +143,60 @@ What the second read corrected here: the sound entries' places (above), the scri
 5749h), and the count of faults. Their `sub_...` names that come with no file offset, as we make them: `sub_5E2AD`
 5379Dh, `sub_421F9` 375F9h, `sub_71419` 67E29h (it opens the roster's file), `sub_6362A` 5900Ah, `sub_636D2`
 590B2h, `sub_5FFBC` 5567Ch, `sub_2443B` 1983Bh, `sub_7DFBA` 7586Ah, `sub_85A5A` 7D9BAh, `sub_82929` 7A539h.
+
+## Thirty-one later entries (2026-12-10)
+
+Their 0.9.3 (2026-12-08) and 0.9.4 (2026-12-09) builds took the list from 39 entries to 70 (HEAD cf9e3ce). 0.9.4 also
+added a "Classic or Fixed" choice for new games, where Fixed corrects 46 of the original's bugs. The new entries were
+set beside our own lists, and the ones we had no record of were read again in both games' DSUN.EXE. One of the 32
+new names, `static` in the area collectors, is the old corner-swap entry under another name. That leaves 31.
+
+**28 we had already found and fixed**, most of them through yuan-ti's notes, the Preserver Engine (OpenDS issue
+#33) or our own plays. Each fix is in [GAME-BUGS.md](../obsidian-edition/GAME-BUGS.md), with its state in the sequel:
+
+| Their entries | Ours in GAME-BUGS.md |
+|---|---|
+| `PsionicBonusPastTable` | a character's most PSP (the bonus tables too short) |
+| `MaterialPenalty` | View Character's DAM line with a weak material |
+| `UnusedSlot` | graphics disappearing in a busy area (the 300 picture slots) |
+| `ShotsLeft` | an archer's pointer after a shot |
+| `AmmunitionLimit` | an archer whose quiver runs dry |
+| `ForgottenEffectOwner` | Share Strength (a maintained power on someone else) |
+| `RightCancelCommits` | spells of several shots, cancelled after the first |
+| `EquipsBeforeFirstRound` | the game's people's weapons and armour |
+| `TrackAt` | a fight's music (not needed in the sequel: its music is the CD's) |
+| `ShowsBlowCount`, `ShownBlows` | the DAM lines of a hasted or slowed character |
+| `CountWeightAt` | random monsters (`monster_count`, 80CD8h; DEVELOPMENT-CONTENT.md) |
+| `PurchaseCost`, `OfferShown` | a stack bought in a shop past 65,535; a stack sold in a shop |
+| `Run` (attribute recalculation) | items that raise or lower an ability score |
+| `SideRestoredOnEnd` | a berserk or confused party member |
+| `PowerCondition` | the preserver's Dispel Magic (not needed in the sequel) |
+| `AbsorbDiseaseAddsStrength` | Absorb Disease |
+| `GateCountsArmorDown` | Armor |
+| `MirrorImagesMayStop` | Mirror Image |
+| `EnergyContainmentStops` | Energy Containment |
+| `ScareSaveFlags`, `ScareDeniesSave` | Scare's save |
+| `AskedSaveFlags` | Negative Plane Protection |
+| `SavePasses` | "can't save" |
+| `FearFlags` | Cloak of Bravery |
+| `PoisonKills` | resting while poisoned |
+| `CanUseSkills` | a New character's thief skills |
+
+**1 we had already handled with a rule of our own.** `ArmorCorrodes` (acid on armour reads the special-power byte
+where weapons read the plus) is the game's own number in [items against acid](../obsidian-edition/ITEMS.md#items-against-acid):
+a worn piece with no power is lost at once, one with a power never. The mod's [items saving against
+acid](../obsidian-edition/FEATURES.md#items-saving-against-acid) (always on, both games) gives each item AD&D's save
+by material, or the game's number where that is easier. So a piece with a power stays safe with the mod. Enhanced's
+Fixed mode makes armour save on its plus instead. Ours stays as it is.
+
+**2 entries are new to us, and they are one bug.** `XorLine` and `XorPixel`: the game's exclusive-or drawing (the
+line 166B5h and the point 16B58h, their `sub_212B5` and `sub_21758`; the sequel's 18BE5h and 19088h, the same code)
+sets only the map mask to the point's plane before `xor es:[di],ah` (16967h, 16993h, 16B0Bh, 16B2Fh; the sequel's
+18E97h, 18EC3h, 1903Bh, 1905Fh). It never sets the read map, so the byte read is plane 0's, the group's first pixel.
+A point in columns 1 to 3 of a group of four becomes that pixel exclusive-ored with the colour, and drawing the same
+line again does not erase it. The four-line box at 2E8E4h (its two calls at 2EB5Ah and 2ED6Bh) and two more calls
+of the line (2EB07h, 2ED19h) use it. No such leftover has been seen in our plays or reported. A fix would need new
+code in the VGA routines, so it joins [the bugs left
+alone](../obsidian-edition/DEVELOPMENT-INTERNALS.md#the-games-bugs-left-alone) and nothing was patched.
+
+Nothing new was found for the mod to fix: every bug on their new list that matters in play was fixed here before.
