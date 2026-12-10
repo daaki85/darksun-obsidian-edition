@@ -334,6 +334,11 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   DS:1352h, is null at times, such as in the arena outside a script's run). Check `gd.flags_ready()`
   before believing a 0; `state.py` prints `flags ?` when they can't be read ([an arena "flag 11
   never set" was only this](HISTORY.md#flags-that-read-0)).
+- **Which code reads or writes a value**: `python3 dbxdebug.py start /path/to/dosbox-x` runs the stock game in a
+  heavy-debug DOSBox-X (its own game, display :57; no Loader, no dice log), and `python3 dbxdebug.py cmd BPM SEG:OFF`,
+  `cmd RUN`, then `cmd EV CS IP` stop it at the change and say where. Also `BPINT`, `BP`, `MEMDUMP`; `stop` ends it.
+  The build and its traps: [RESEARCH-CODE.md](RESEARCH-CODE.md#a-game-in-dosbox-x) ("DOSBox-X's debugger driven by
+  a script"); the first use: logs/2026-12-09-moolite-claims.md.
 - `$WORK/dice.txt`: the dice log: every roll, every line of dialogue and narration
   (`[Narration] ...`, `[The Announcer] ...`), menus with their choices, and "Message: NO PATH FROM
   HERE". Read its tail after each action; it is the most reliable record of what happened. It
@@ -1093,6 +1098,11 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
      fight](#walking-the-view-and-doors)); the party's squares on the walk map are
      DS:0546h (x, y a member; 129, 99 for one with none, as the leader at the ambush's start,
      whose square others can then walk onto).
+   - **G puts the member on Guard** with no menu up (both games; the END MOVE menu's GUARD the same): a
+     loop pressing G on each party turn guards the whole party. In `fountain-user` Pehtucl walks up within
+     two or three rounds, a quick case for a Guard or a walk-out test; the may-react bytes
+     (`(load + 3931h) * 16 + 231h + creature`) hold the blows left, the top bit the Guard
+     (logs/2026-12-09-guard-strikes.md).
 6. **Spells**: USE (24,17), the level page (LEVEL at 196,171), the icon, then the target; check
    the dice log for the spell's line before going on. The detail: [Casting spells for a
    test](#casting-spells-for-a-test).
@@ -1244,9 +1254,17 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   [fights and foes in memory](RESEARCH-MEMORY.md#fights-and-foes-in-memory).
 - **A rule of the hour in a test fight** (logs/2026-12-06-day-night-rules.md): `gameclock.py HOUR` moves the
   game's clock (a memory edit, never saved) and prints the KIT_OUTDOORS byte the Loader writes a second later
-  (10h night, 20h a map open to the sun, 40h dark): the slave pens at 23:00 give 70h. The night's `-2 in the
-  dark` needs a race without infravision: `fountain-user`'s Ester is an elf, so make her race 1 in memory
-  (sheet +18h) for the shot.
+  (10h night, 20h a map open to the sun, 40h dark, 80h starlight from 00:00 to 03:00): the slave pens at 23:00
+  give 70h, at 01:00 F0h. The night's `-1 moonlight` / `-3 starlight` needs a race without infravision:
+  `fountain-user`'s Ester is an elf, so make her race 1 in memory (sheet +18h) for the shot; the Templar carries
+  a lantern, so he is lit: write his `WORLD_PROFILES` byte 0 for an unlit target (logs/2026-12-09-night-visibility.md).
+  By starlight (KIT_OUTDOORS 80h) such a shot at an unlit target isn't made at all: the click does nothing while the
+  pointer still shows its chance; write the byte 82h (lit) and it shoots. In the sequel `WORLD_PROFILES` is at the
+  tail + 624h (SL's + A46h), and a map thing's number is not its creature's (the opening's Draxans: things 21-27,
+  creatures 31-25); one `xdotool` click into the window first, or `ravclick.py` can't move the pointer.
+  **A band's light** (`npclights.SL_BANDS`/`RAV_BANDS`: one in three of a kind's people): the Tyr ambush's three
+  Draxans (object 204) give one torch; the warrens' six thugs (`warren-gate`, object 64) two. A bearer gets its
+  profile byte only while on the draw list, so walk up to it before reading (logs/2026-12-09-night-visibility.md).
 
 ### An archer's shots
 

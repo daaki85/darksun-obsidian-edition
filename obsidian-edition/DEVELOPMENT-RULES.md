@@ -858,7 +858,10 @@ unarmed attacks provoke, casting not; rangers as warriors; reach one square). Bo
 
 The game's way: the walk routine (SL 1ABAFh, the sequel 1E5C3h) has a free attack for each slot whose may-react
 byte (SL `(load + 3931h) * 16 + 231h + creature`, the sequel 3E71h:0B1Ah) is set, when the walker **arrives**
-beside it; nothing sets the byte in Shattered Lands, and the blow spent the striker's whole coming turn.
+beside it. The byte is set by a turn ended on **Guard** (SL 591FEh in a routine taking the creature and 1 Guard
+or 2 Wait: the END MOVE menu's GUARD, 1DC15h, and the computer's turn end with its attack kept, 57F28h; the
+sequel 5D933h), cleared as the creature's turn starts and after the blow: the game's Guard, one strike with the
+striker's whole set.
 
 The mod's rule:
 - **The byte** is filled as each creature's turn starts (`AOO_ROUND`): `AOO_ALLOW`'s blows until its next turn
@@ -881,7 +884,12 @@ The mod's rule:
 - **The threatened squares** (`aoo.py`): the Loader works out the same rule for each square in reach (the
   game's route, diagonal steps first) and writes `SQ_AOO`, a bit a square in `SQ_MAP`'s layout, which the
   squares' drawing (SL `TINT_FAR`, the sequel `SQUARES_T`) marks red; `aoo.Count` puts the count over the
-  member in the hover label's slot, reading the threats again for each new mover. The dice log's line is `MN_AOO` (+0Ch: 0 a walk, 1 a shot, 2 bare hands).
+  member in the hover label's slot, reading the threats again for each new mover. The dice log's line is `MN_AOO` (+0Ch: 0 a walk, 1 a shot, 2 bare hands, 3 a Guard).
+- **Guard** (Daaki's report 2026-12-09: the rule had taken the byte, so GUARD did nothing): the turn's end on
+  Guard sets the byte's top bit (`AOO_GUARD`, the patches `aoo_guard_mark`; the blows are its low bits,
+  `AOO_BLOWS`), and `AOO_TEST` strikes for it when the mover's square after a step is beside the slot (arriving,
+  or still beside): `AOO_MAY` with CX 3 (a blow spent, the pair kept), the bit cleared, `AOO_ONE` 0 so a
+  character swings its whole set as in the game. The dice log's line: `MN_AOO` +0Ch 3.
 - **The computer's creatures** were measured, not taught (Daaki's choice): in two fights none walked out of a
   party member's reach; the game's own targeting already goes for a foe in reach when its target is out of it.
 

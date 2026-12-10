@@ -136,6 +136,11 @@ walk is over.
   with the walk arrow on one, "2 attacks of opportunity" floats over the member. The dice log says
   each: `Seneca walks out of Templar's reach: an attack of opportunity (1 more this round)`, then
   the blow.
+- **GUARD** (the END MOVE menu, or **G**) works as in the game, beside attacks of opportunity: the
+  member ends its turn on guard and strikes the first enemy that steps beside it, with its whole set
+  of attacks, until its next turn. The foes do the same when they end a turn without attacking. It
+  spends one of the member's blows a round, and it can't strike while helpless, Paralyzed or Afraid.
+  The dice log: `Seneca, on Guard, strikes Templar as it steps into reach`.
 - **F10 takes a move back** (the game's own key): the character stands where
   its turn began, with its movement, and can walk again, after the last step
   too ([F10 takes a whole move back](FEATURES.md#f10-takes-a-whole-move-back)).
@@ -163,15 +168,21 @@ To-hit changes with:
 - Bless and Prayer +1, Curse −1, Slow −4;
 - attacking from behind +2, a backstab +2 more;
 - two weapons ([below](#two-weapons));
-- the night, with Day and night on: under the open sky a shot is **2 worse**, unless the shooter is a
-  dwarf, elf or half-elf (the races that see in the dark: by the Dark Sun rules humans, half-giants,
+- the night, with Day and night on, by *Player's Option: Combat & Tactics*' Limited Visibility: under
+  the open sky every attack, melee or shot, is **1 worse** by moonlight (18:00 to midnight and 03:00 to
+  06:00) and **3 worse** by starlight (midnight to 03:00, Athas's moons down), unless the attacker is a
+  dwarf, elf or half-elf (the races with infravision: by the Dark Sun rules humans, half-giants,
   halflings, muls and thri-kreen don't) or the target stands in a light (a party member's torch,
-  lantern or coin, a brazier, fire or candle, or a light it carries itself); and undead hit 1 better
-  at night, anywhere ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)).
+  lantern or coin, a brazier, fire or candle, or a light it carries itself); foes alike; and undead
+  hit 1 better at night, anywhere ([day and night](PLAYING-WITH-THE-MOD.md#day-and-night)). By
+  starlight such an attacker **can't shoot or throw at all** at a creature in no light: the click does
+  nothing (the chance shown under the pointer doesn't know it), and the computer's foes and members pick
+  another target or walk up. A creature beside it, it can still strike (at −3); a polearm's reach of two
+  squares counts as a shot. Bring a light, or wait for the moons.
 
   ```
-  Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 13+ (40%), hits AC 4, target AC 2 -> miss
-      THAC0 14, +1 DEX, -2 in the dark = 15
+  Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 15+ (30%), hits AC 4, target AC 2 -> miss
+      THAC0 14, +1 DEX, -3 starlight = 16
   ```
 
 Damage is the weapon's dice, its plus, specialization's bonus and, in melee,
@@ -514,7 +525,7 @@ and the same race and DEX adjustments.
     game, earns 500 XP and finds a Stone Skin scroll among them.
 
   Nothing the story checks later is set earlier than it would be. The Effects screen shows every
-  thief's chance, `READ LANG. 35%`.
+  thief's chance, `READ LANG. 35%` (in Dark Sun Recompiled's wide view, the inventory's Skills, as READ).
 
 *Without the mod:* the game's own chances, which run much higher (a base of its
 own plus 4 a level), and a penalty when a thief holds anything in either hand,
@@ -947,8 +958,9 @@ without).
   first. Daylight halves their chance, and rangers' indoors.
 - **Plain wood, bone, stone and obsidian weapons can break** (clubs and
   quarterstaffs can't); magic ones never do.
-- **Shoot at night at foes in a light.** Under the open sky a shot at a foe in the dark is 2 worse
-  but for a dwarf, elf or half-elf; a foe in anyone's torchlight is seen ([hitting](#hitting)).
+- **Fight at night by a light.** Under the open sky a blow or shot at a foe in the dark is 1 worse
+  (3 from midnight to 03:00) but for a dwarf, elf or half-elf; a foe in anyone's torchlight is seen
+  ([hitting](#hitting)).
 - **Spell damage stops growing at caster level 10.**
 - **Wait** puts a character later in the round.
 - **Ready a missile weapon and a melee weapon:** the game uses whichever fits

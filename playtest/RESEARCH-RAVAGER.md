@@ -364,6 +364,12 @@ that address at once, before the overlay moves, then find those bytes in DSUN.EX
 - **Sides**: creature +15h: 0 the party, 7 the opening's Draxans, 1 the town's people.
 - **Saving**: the inventory's GAME MENU (game 267,187), the disk (136,100), SAVE (145,105), a slot
   (127,46), type the name, SAVE (252,47): SAVE01.SAV, CHARSAVE.GFF (DARKSAVE.GFF not rewritten).
+  **The game menu's disk window** (2026-12-09, logs/2026-12-09-ravager-restart.md) is LOAD (y 92), SAVE (104) and the
+  mod's RESTART (117), at x 145; RESTART goes to the title menu at once. In a fight the inventory is the top-left
+  icon, then its inventory icon (75,171), then GAME MENU and the disk as above: LOAD/RESTART GAME, LOAD and RESTART.
+  Don't `import -window` a DOSBox that may have quit (the EXIT menu's SAVE quits after saving): it hung Xvfb.
+  The opening talk's "Lead on!" takes a click at (100,171) once a click has taken the mouse (at (100,124), where it
+  shows, nothing happens).
   **Loading**: the title menu's LOAD SAVED GAME (159,110), the slot, LOAD (252,47): `ravload.sh NAME`
   (`saves/ravager-after-ambush`, the opening won). Escape with nothing up brings EXIT GAME? (QUIT /
   CANCEL at 145,116): a second Escape after closing a screen does it.
@@ -771,6 +777,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   after). The crosses on Tyr's grey street are dark (no light for stone). Alt's rings come only out
   of a fight; in one RING_TAB stays empty. Put the four on Computer Control (the small icons beside
   USE) to end the ambush quickly: they win it in a few minutes with HP 250.
+- **A quick fight for a Guard or walk-out test** (logs/2026-12-09-guard-strikes.md): the Tyr ambush (`ravstart.sh`
+  with RAV_LOADER=1, the talk's 3 + Return four times, `ravclick.py 160 45`), `ravdice.py` attached, G on each party
+  turn (the dice log's "X's turn"): the Draxans step up at once. `ravager-aurumvorax`'s door steps missed once (the
+  view at load not the README's, and the look pointer then paused the game).
 - **A thrown weapon's power in the sequel** (logs/2026-11-29-ravager-net.md): the item made in memory
   before the fight, in the bow's place (slot 2), the hand weapon put in the pack; aim the sword pointer at a
   foe in reach but not beside the thrower (beside, it is barred), and read the power's saving throw in the
@@ -796,6 +806,10 @@ its screen grabs, outfits and creation pictures: [RESEARCH-RAVAGER-SCREENS.md](R
   (a level-4 slot spent for Sunstroke's 6th); shoot the bar first. Sunstroke is Thy'rokh's (fire druid)
   CLERIC LEVEL 6, the first row's fourth icon (233,62). An effect's end comes sooner for a test by moving its
   event in the queue (`game.EVENT_QUEUE`, kind 7 for the effect's owner) to the game time + N.
+- **A 6th-level priest page for a test** (2026-12-09, logs/2026-12-09-priest-six-names.md): `ravlevel.py set 1 1500000 1
+  2,0,0 12,0,0` makes the opening party's earth cleric (Terrannus) 12th level; write his priest casts (DS:446Ah + 22h
+  + 0Bh, 7 bytes). USE acts for the leader: MAKE LEADER (98,42) on USE, Escape, U again, LEVEL five times. On
+  Recompiled, copy `$WORK/dsun.pid` to `$WORK/rav.pid` after `ravload_recomp.sh` for the tools that read rav.pid.
 - **A power aimed at a party member, in Wake of the Ravager** (logs/2026-11-25-ravager-blast-log.md):
   the game refuses a member as a power's target; make the target's side byte (creature +15h) 7, a
   Draxan's, for the click, and both members' if two stand on the spot; put it back after. A failed

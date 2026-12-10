@@ -210,8 +210,8 @@ class AttackTests(unittest.TestCase):
         self.assertEqual(log.last_ac, {STALKER: 4})  # the target's AC, for the viewer
 
     def test_night_to_hit(self):
-        """At night (the Loader's KIT_OUTDOORS bits, DSCLOG's NIGHT_HIT) a human's shot in the dark is 2 worse and
-        an undead 1 better, named in the breakdown; by day nothing."""
+        """At night (the Loader's KIT_OUTDOORS bits, DSCLOG's NIGHT_HIT) a human's attack in the dark is 1 worse
+        (moonlight), 3 in starlight, and an undead 1 better, named in the breakdown; by day nothing."""
         from dsloader import daynight
         log = make_game()
         m = log.guest.mem
@@ -219,8 +219,10 @@ class AttackTests(unittest.TestCase):
         shot = lambda thac0: log.describe(self.attack(18, thac0, 4, 5, 9, after_f1=10, hit_bonus=0, mode=4))[1]
         self.assertNotIn("dark", shot(10))
         log.day_night = daynight.DN_NIGHT | daynight.DN_DARK
-        self.assertIn(", -2 in the dark", shot(12))
-        self.assertNotIn("dark", log.describe(self.attack(18, 10, 4, 5, 9, after_f1=10, hit_bonus=0))[1])
+        self.assertIn(", -1 moonlight", shot(11))
+        self.assertIn(", -1 moonlight", log.describe(self.attack(18, 11, 4, 5, 9, after_f1=10, hit_bonus=0))[1])
+        log.day_night |= daynight.DN_STARLIGHT
+        self.assertIn(", -3 starlight", shot(13))
         m[SHEETS + game.SHEET_RACE] = game.UNDEAD
         self.assertIn(", +1 undead at night", shot(9))
 
@@ -1400,6 +1402,26 @@ class SaveTests(unittest.TestCase):
                                            "d20 = 8, needs 9+ -> not dodged"])
         from dsloader import ravlog
         self.assertNotEqual(ravlog.RavDiceLog.DODGE_RETURN, dicelog.DiceLog.DODGE_RETURN)
+
+    def test_a_dodge_keeps_the_earlier_hits(self):
+        """Codex #700: a hit of 10 that took 5, then a missile of 6 the thri-kreen dodges, before its HP is
+        seen: the fall of 5 is still the first hit's."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.5)
+        log._hit(STALKER, 10, 1.0)
+        log._hit(STALKER, 6, 1.1)
+        e = entry(raw_for(9, 20), dicelog.DICE_SITE, words(0, 0, 1, 20), words(0, 0, 0x29),
+                  parent_code=dicelog.DiceLog.DODGE_RETURN)
+        self.assertEqual(log.describe(e, now=1.2)[-1], "    Mountain Stalker (a thri-kreen of the 7th level or higher) "
+                                                       "dodges a missile: d20 = 9, needs 9+ -> dodged: no damage")
+        struct.pack_into("<h", m, stalker, 25)
+        self.assertEqual(log.hp_changes(1.5), ["  Mountain Stalker now 25 HP (-5: 5 of the 10 rolled)"])
+        log._hit(STALKER, 7, 2.0)  # (a lone hit dodged: nothing left to see)
+        log.describe(e, now=2.1)
+        self.assertNotIn(STALKER, log._hits)
 
     def test_charges(self):
         """A negative duration unit: the effect lasts that many uses (Stoneskin: 1 a level + 1d4)."""

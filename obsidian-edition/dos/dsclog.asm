@@ -363,7 +363,9 @@ rl_seq     dw 0                 ; +280 an ability's 4d4 rolled on the creation s
 rl_tries   times 24 db 0        ; +282 the last four 4d4 of each ability, STR to CHA (the dice log's,
                                 ;      as the die tumbles faster than its ring is read)
 seg_moved  db 0                 ; +306 1 once SEG_MOVE has made the new spells' records' room
-           db 0                 ; +307
+ef_wide    db 0                 ; +307 the Loader sets 1 while the game is shown wide (Recompiled's wide
+                                ;      view, whose inventory names read languages): no READ LANG. line
+                                ;      on the Effects screen (EF_LINES_OF)
 sold_seq   dw 0                 ; +308 a magical item sold to a merchant and kept (SELL_KEEP), counted:
 sold_q     times 4 * 2 dw 0     ; +310 the last SOLD_SLOTS of them: the thing holding it, then
                                 ;      the merchant (the shop's DS:179Ch), for the Loader to put in
@@ -3739,7 +3741,7 @@ probe_attacks:
         sub [bp + 0x0A], ax
         call elf_hit            ; (an elf's +1 with a bow, a long sword or a short sword)
         sub [bp + 0x0A], ax
-        call night_hit          ; (undead's +1 at night, a shot's -2 in the dark: DAY AND NIGHT)
+        call night_hit          ; (undead's +1 at night, -1 or -3 in the dark: DAY AND NIGHT)
         sub [bp + 0x0A], ax
         call kit_extra          ; (a Battle Dancer's dance, a Wilderness Avenger's against undead)
         sub [bp + 0x0A], ax
@@ -6530,7 +6532,9 @@ ef_lines_of:
         dec di
         jns .kit
 .specs: xor si, si              ; (a thief: its read languages, READ_LANG's: a Shinobi reads a scroll
-.thief: cmp byte [es:bx + si + 0x21], THIEF_CLASS  ;   with it, any thief the story's writing)
+        cmp byte [cs:ef_wide], 0 ;  with it, any thief the story's writing; shown wide, none: EF_WIDE)
+        jne .own_race
+.thief: cmp byte [es:bx + si + 0x21], THIEF_CLASS
         je .read
         inc si
         cmp si, 3
@@ -16916,6 +16920,61 @@ reach_line:
         add sp, 12
         or ax, ax
         ret
+;
+; UNSEEN (DAY AND NIGHT, Combat & Tactics' starlight, Daaki's 2026-12-09): no shot at a target that
+; can't be seen. LINE_SITE is the line test's "mov ax,0" (898:013Ah, 0DEBAh: no wall on the line, as
+; REACH_LINE has it); for the attack pointer's click (its way back 1587:0A95h, 1B705h: the attacker
+; DS:4979h, the target DS:496Eh) and the computer's two (in overlay 612Eh, its CS wherever it is
+; loaded), each told by its IP and the code after it ("add sp,0Ch / or ax,ax"): 0FDEh, 57C9Eh, its choice of an attack: the
+; attacker the caller's SI, the target its [BP-4]; 198h, 56E58h, a target in range: the attacker its
+; [BP+6], the target its SI), AX -1 (a wall: the click does nothing, the computer chooses as for a
+; target behind a wall) when the target is further than beside the attacker (the distance routine's
+; above 1: a polearm's reach too) and the attacker's NIGHT_SIGHT is STARLIGHT's (no
+; infravision, the target unlit, the dead of night under the open sky). DS the line test's.
+LINE_SITE    equ NS_IMAGE + 149   ; 0DEBAh: the line test's clear line (UNSEEN)
+unseen:
+        call if_frame           ; (it calls the game: interrupts as the caller had them)
+        xor ax, ax
+        pusha
+        push ds
+        push es
+        mov ds, [bp - 2]        ; (the caller's: the game's)
+        les bx, [bp + 2]        ; (its way back)
+        cmp dword [es:bx], 0x0B0CC483 ; (add sp,0Ch / or ax,ax: the click's and the computer's)
+        jne .out
+        mov si, [bp - 4]        ; (the caller's SI)
+        mov di, [bp]            ; (its BP)
+        mov ax, [0x4979]
+        mov dx, [0x496E]
+        cmp bx, 0x0A95
+        je .who
+        mov ax, si
+        mov dx, [ss:di - 4]
+        cmp bx, 0x0FDE
+        je .who
+        cmp bx, 0x0198
+        jne .out
+        mov ax, [ss:di + 6]
+        mov dx, si
+.who:   push dx
+        push ax
+        game_far DISTANCE_SEG - DGROUP_SEG, 0x2BA5
+        pop si                  ; (the attacker)
+        pop di                  ; (the target)
+        cmp ax, 1
+        jbe .out
+        xchg ax, si
+        call thing_sheet
+        xchg ax, di
+        call night_sight
+        cmp ax, -STARLIGHT
+        jne .out
+        mov bp, sp
+        dec word [bp + 18]      ; (the AX for the game: -1)
+.out:   pop es
+        pop ds
+        popa
+        iret
 ; SIZE (RULE_HI_SIZE, the Loader's rule "creature_size"): AD&D's creature sizes, which the game keeps
 ; none of. A combatant is large (IS_LARGE) when Enlarged (effect 16), a half-giant (its sheet's race),
 ; or marked in LARGE_BITS (the Loader's, from dsloader/sizes.py: large, huge or gargantuan). Then:
@@ -17376,14 +17435,14 @@ ammo_out dw -1                      ; (AMMO_TURN's: the party member whose shots
 ; on each square) runs, with a fight on, a loop over the 48 combat slots (1ACCFh), and a slot DI on
 ; another side, standing, holding the "may react" byte (3931h:231h + its creature; the overlay's
 ; 348h:231h) and beside the mover strikes with the attack command (41BEh:5Ch, 58019h), its flags all
-; set first (41BEh:9Dh): its whole round's attacks, which it spends. The byte was set only by the
-; computer's turn end with the attack unused (591FEh), and cleared as a creature's turn starts
+; set first (41BEh:9Dh): its whole round's attacks, which it spends. The byte was set only by a turn
+; ended on Guard (591FEh: the player's GUARD, or the computer's turn end with the attack unused), and cleared as a creature's turn starts
 ; (5778Bh) and after the blow. Here:
 ; - AOO_ROUND (5778Bh, "mov byte [es:bx+231h],0", 6 bytes: BX the creature, ES the bytes' segment): the
 ;   byte is the creature's blows left until its next turn, its allowance (AOO_ALLOW: warriors and
 ;   creatures with no class 3, the rest 1, + 1 per 5 levels or hit dice, the best of a multiclass's
 ;   classes), and the pairs struck by it forgotten. Before its first turn of a fight a creature has
-;   none (caught flat-footed). The computer's mark (591FEh) is gone (gamepatch);
+;   none (caught flat-footed). The byte's clearing at its turn's start ends a Guard too;
 ; - AOO_TEST ("mov bx,[bp-0Ch]" on, 1AD04h, the byte's test, 16 bytes; "mov ax,3931h" before it kept,
 ;   DOS relocates its word): DI strikes, back to the blow (1AD4Bh; the side's test and the distance's
 ;   passed by), when it has blows left, is on another side, standing and Okay (SF_SIDE), neither
@@ -17393,7 +17452,11 @@ ammo_out dw -1                      ; (AMMO_TURN's: the party member whose shots
 ;   (AOO_PAIRS); a blow spent and recorded (MN_AOO), and the striker's turn's flags (37BDh:1D5h + 2 x
 ;   its creature), attacks made (+181h), attack used (+1ABh) and facing (+5Bh) kept, the attacks made
 ;   and used 0: so the blow is free (its own turn as it was) and a character's is one swing (AOO_ONE:
-;   AOO_SWING), a monster's its whole set. Else back to the next slot (1ADE0h);
+;   AOO_SWING), a monster's its whole set. Else back to the next slot (1ADE0h). And the game's Guard: a
+;   turn ended on Guard (591FEh: the END MOVE menu's GUARD, 1DC15h, or the computer's turn with its attack
+;   kept) sets the byte's top bit (AOO_GUARD, gamepatch; the blows its low bits, AOO_BLOWS), and a mover
+;   beside DI after a step (arriving, or still beside) takes DI's blow (AOO_MAY's tests, CX 3) with its
+;   whole set, a character's too, the bit then cleared: the game's one guarded strike;
 ; - AOO_POST ("or ax,ax / jnz", 1AD81h, 4 bytes; the byte's clearing after it NOPs): what AOO_TEST kept
 ;   put back.
 aoo_back   dw AOO_NEXT
@@ -17412,44 +17475,56 @@ AOO_POST_SITE equ NS_IMAGE + 134  ; 1AD81h: the blow's end, the striker's turn p
 AOO_ROUND_SITE equ NS_IMAGE + 135 ; 5778Bh: a round's start, each creature's blows (AOO_ROUND)
 AOO_SWING_SITE equ NS_IMAGE + 136 ; 58C14h: the swing loop's test: a character's blow one swing (AOO_SWING)
 AOO_SHOT_SITE equ NS_IMAGE + 137  ; 1E03Ah: an attack's last test: a shot's neighbours strike first (AOO_SHOT)
-MN_AOO       equ 17               ; (+6 the mover, +8 the striker, +0Ah its blows left, +0Ch 0: a walk)
+MN_AOO       equ 17               ; (+6 the mover, +8 the striker, +0Ah its blows left, +0Ch what drew it)
 AOO_ATTACK   equ 0x1AD4B - 0x1AD07 ; (the blow, less the address after the site's number)
 AOO_NEXT     equ 0x1ADE0 - 0x1AD07 ; (the next slot)
 REACT_FROM_DS equ DGROUP_SEG - 0x3931 ; (the game's DS less the may-react bytes' segment)
 TURN_FROM_DS equ DGROUP_SEG - 0x37BD  ; (... less the turns' segment: +1D5h flags x 2, +181h, +1ABh, +5Bh)
 AOO_CREATURES equ 42              ; (the may-react bytes, 231h-25Ah: 25Bh is the character on show)
+AOO_GUARD    equ 80h              ; (a may-react byte's Guard: its turn ended on Guard, 591FEh)
+AOO_BLOWS    equ 7Fh              ; (... and its blows left)
 aoo_test:
         pushad
         push es
+        mov es, ax                      ; (the site's AX: the may-react bytes' segment)
         mov word [cs:aoo_back], AOO_NEXT
+        mov ax, di
+        call aoo_square                 ; (the striker's)
+        mov cx, ax
+        mov ax, si
+        call aoo_square                 ; (the mover's now)
+        mov dx, cx
+        call aoo_apart
+        mov bx, [bp - 0x0C]
+        cmp al, 1
+        ja .left
+        test byte [es:bx + 0x231], AOO_GUARD
+        jz .back                        ; (beside it, not on Guard)
+        mov cx, 3                       ; (a Guard's)
+        jmp short .may
+.left:  push bx
         les bx, [bp - 0x1E]             ; (the mover's walk: +11h the step's way, 0 north to 7 north-west)
         movzx bx, byte [es:bx + 0x11]
         cmp bl, 7
-        ja .back                        ; (no step yet)
+        ja .left_no                     ; (no step yet)
         mov ax, si
         call aoo_square                 ; (its square now, less the step: the last)
         sub al, [cs:bx + aoo_dx]
         add ah, [cs:bx + aoo_dx + 2]
-        mov dx, ax
-        mov ax, di
-        call aoo_square                 ; (the striker's)
-        mov cx, ax
+        mov dx, cx
         call aoo_apart                  ; (the last square from the striker's)
         cmp al, 1
+.left_no: pop bx
         jne .back
-        mov ax, si
-        call aoo_square
-        mov dx, cx
-        call aoo_apart                  ; (the square now from the striker's)
-        cmp al, 1
-        jbe .back
-        mov bx, [bp - 0x0C]
-        mov dx, [bp - 0x0E]
         xor cx, cx                      ; (a walk's)
+.may:   mov dx, [bp - 0x0E]
         call aoo_may
         jc .back
         call aoo_keep
-        mov word [cs:aoo_back], AOO_ATTACK
+        jcxz .go
+        and byte [es:bx + 0x231], AOO_BLOWS ; (the Guard spent)
+        mov [cs:aoo_one], ch            ; (0: a Guard's whole set)
+.go:    mov word [cs:aoo_back], AOO_ATTACK
 .back:  mov bp, sp
         mov ax, [cs:aoo_back]
         add [bp + 2 + 32], ax           ; (the INT's IP, past ES and PUSHAD's)
@@ -17460,7 +17535,7 @@ aoo_test:
 ; DI has blows left, the two on other sides (SF_SIDE), DI neither helpless nor Afraid, nor has it struck
 ; SI since its own turn (AOO_PAIRS, which then takes the pair; with all 16 taken the blow is
 ; still struck, the pair not kept); its blow spent and recorded (MN_AOO, CX
-; what drew it: 0 a walk, 1 a shot, 2 bare hands). CF set: none. DS the game's; AX, ES changed, others kept.
+; what drew it: 0 a walk, 1 a shot, 2 bare hands, 3 a Guard). CF set: none. DS the game's; AX, ES changed, others kept.
 aoo_may:
         push bx
         push cx
@@ -17469,8 +17544,8 @@ aoo_may:
         mov ax, ds
         sub ax, REACT_FROM_DS
         mov es, ax
-        cmp byte [es:bx + 0x231], 0
-        je .no
+        test byte [es:bx + 0x231], AOO_BLOWS
+        jz .no
         mov ax, di
         call sf_side
         jc .no
@@ -20825,6 +20900,7 @@ site_tab:
         site PRICE_LINE, price_line
         site NIGHT_SITE, night_site
         site PSI_DEF_SITE, psi_defend
+        site LINE_SITE, unseen
 SITE_COUNT equ ($ - site_tab) / 2
 
 ; NS_CMP: the compare of site RL_SITE (of NS_CMP_SITES), its flags into the INT's frame.
@@ -26972,13 +27048,18 @@ elf_hit:
 DN_NIGHT   equ 0x10
 DN_SUN_MAP equ 0x20
 DN_DARK    equ 0x40
+DN_STARLIGHT equ 0x80           ; (DN_DARK in the dead of night, 00:00 to 03:00: daynight.STARLIGHT_FROM)
 UNDEAD_RACE equ 9
 NO_INFRAVISION equ 0x01E2       ; (bit N: race N has no infravision, the Dark Sun rules' races: human 1,
                                 ; half-giant 5, halfling 6, mul 7, thri-kreen 8; daynight.NO_INFRAVISION)
-DARK_SHOT  equ 2                ; (a shot's to hit in the dark without infravision: daynight.DARK_SHOT)
+MOONLIGHT  equ 1                ; (any attack's to hit in the dark without infravision: daynight.MOONLIGHT,
+STARLIGHT  equ 3                ;   and with DN_STARLIGHT daynight.STARLIGHT; Combat & Tactics', Daaki's 2026-12-09)
+%if MOONLIGHT != DN_DARK >> 6 || STARLIGHT != (DN_DARK | DN_STARLIGHT) >> 6
+%error "NIGHT_HIT reads MOONLIGHT and STARLIGHT off KIT_OUTDOORS' top bits"
+%endif
 
-; NIGHT_HIT: AX what the night adds to PROBE_ATTACKS' attacker's to hit (its sheet [BP+10h], a missile
-; with [BP+16h] above 1): an undead's 1 at night; a shot DARK_SHOT less in the dark by a race without
+; NIGHT_HIT: AX what the night adds to PROBE_ATTACKS' attacker's to hit (its sheet [BP+10h]): an undead's
+; 1 at night; any attack MOONLIGHT less in the dark (STARLIGHT with DN_STARLIGHT) by a race without
 ; infravision (NO_INFRAVISION, races 0-15) at a target in the dark (not lit: worldlights.LIT); else 0
 ; (daynight.night_to_hit). Others kept. (A fire cleric's
 ; level in the sun and Turn Undead's hit dice at night: FIRE_SUNS in SKY_LEVEL, TU_SITE.)
@@ -26987,6 +27068,14 @@ night_hit:
         push es
         mov ax, [bp + 0x10]
         call sheet_of_ax
+        mov ax, [TARGET]
+        call night_sight
+        pop es
+        pop bx
+        ret
+; NIGHT_SIGHT: NIGHT_HIT's AX for the attacker with sheet ES:BX at combatant AX. BX, ES changed.
+night_sight:
+        push ax                 ; (the target)
         movzx bx, byte [es:bx + 0x18]   ; (the race)
         mov al, [cs:kit_outdoors]
         test al, DN_NIGHT
@@ -26995,25 +27084,27 @@ night_hit:
         je .one
         test al, DN_DARK
         jz .zero
-        cmp word [bp + 0x16], 1
-        jle .zero               ; (melee)
+        push ax                 ; (KIT_OUTDOORS kept for .dark)
         mov ax, NO_INFRAVISION
         bt ax, bx
+        pop ax
         jnc .zero               ; (infravision)
-        mov bx, [TARGET]        ; (a target standing in a light is seen: the top bit of its WORLD_PROFILES
+        pop bx                  ; (a target standing in a light is seen: the top bit of its WORLD_PROFILES
         cmp bx, 320             ;   kind byte, the Loader's, worldlights.lit_things; Daaki's 2026-12-08)
         jae .dark
         shl bx, 1
         mov es, [cs:tail_seg]
         test byte [es:world_profiles + bx], 0x80
-        jnz .zero
-.dark:  mov ax, -DARK_SHOT
-        jmp .out
-.zero:  xor ax, ax
-        jmp .out
-.one:   mov ax, 1
-.out:   pop es
-        pop bx
+        jnz .none
+.dark:  shr al, 6               ; (DN_DARK alone 1, MOONLIGHT; with DN_STARLIGHT 3, STARLIGHT)
+        neg al
+        cbw
+        ret
+.one:   pop ax
+        mov ax, 1
+        ret
+.zero:  pop ax
+.none:  xor ax, ax
         ret
 
 ; FINE_ITEM: ZF set if the item whose number is on the stack (taken off it) is named FINE_BOW_NAME.

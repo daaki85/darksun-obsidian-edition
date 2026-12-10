@@ -413,6 +413,7 @@ class Gift(NamedTuple):
 
 PLAIN = (BONE_SHORT_SWORD, OBSIDIAN_SHORT_SWORD, BONE_AXE, OBSIDIAN_AXE, OBSIDIAN_MACE)
 PENS = 0x29  # (the slave pens' region, the arena's too)
+PENS_CHEST = 1564  # (the slave pens' chest: bonescale.CHEST_OBJECT's)
 HENCHMAN, HENCHMAN_SWORD = 229, 306  # (Scar's henchmen's object; the pens' entity of one of the three, once the sword's)
 ARENA_GLADIATOR, ARENA_GLADIATOR_TRIKAL = 181, 175  # (the arena's gladiators; one of the three, its entity)
 CLUB_TYPE, SLING_TYPE, OBSIDIAN_LONG_SWORD = 18, 64, 45  # (the game's wooden club, sling, obsidian long sword)
@@ -431,7 +432,10 @@ GIFTS: Tuple[Gift, ...] = (
                                            BONE_GREAT_AXE, OBSIDIAN_GREAT_AXE, BONE_DAGGER, OBSIDIAN_CAHULAKS,
                                            DOUBLE_SPEAR, TRIKAL)),
          (106,), 0x1A),
-    Gift("Bowyer", (weapon(JAVELIN), weapon(DARTS)), (283,), 0x0B),
+    # (a torch and a hooded lantern at the Bowyer's and the Armor Merchant's too, beside Melkor's: Combat and
+    # Tactics' moonlight and starlight make a light matter at night; Daaki's 2026-12-09. Their lists 16 and 19)
+    Gift("Bowyer", (weapon(JAVELIN), weapon(DARTS), TORCH_ITEM, LANTERN_ITEM), (283,), 0x0B),
+    Gift("Armor Merchant", (TORCH_ITEM, LANTERN_ITEM), (284,), 0x0B),
     # the metal two-handed sword and lotulis at Melkor's, Gedron's merchant (who sold nothing of use):
     # the Weapon Merchant's and Jark's lists are full (DataTests: the shop's 34, the object's records)
     Gift("Melkor", tuple(weapon(w) for w in (METAL_TWOHAND_SWORD, METAL_LOTULIS, OBSIDIAN_LOTULIS, BONE_GREAT_SWORD))
@@ -811,6 +815,8 @@ def data_chunks(chunks, on: Dict[str, bool]) -> Dict[Tuple[str, int], bytes]:
     if on.get("world_gear", True) is not False:
         gifts += GIFTS
         extra += fighters(chunks, GIFTS)  # (those the party fights with nothing to fight with)
+        # a torch in the slave pens' chest (the bone scale's), the first a party loots (Daaki's 2026-12-09: more lights)
+        extra.append((PENS_CHEST, (TORCH_ITEM,)))
     if on.get("world_magic", True) is not False:
         gifts += MAGIC
         extra.append((1568, (LIGHT_COIN_ITEM,)))

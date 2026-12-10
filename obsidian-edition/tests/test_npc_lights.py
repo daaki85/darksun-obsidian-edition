@@ -162,6 +162,90 @@ class PlacementTests(unittest.TestCase):
             struct.pack_into('<h', table, 26, obj)
             self.assertEqual(npclights.live_rules(gd, False, 0x1c, table), {(400, obj): 1})
 
+    def band_table(self, rv, obj, count):
+        size = targeting.MAP_THING_SIZE
+        table = bytearray(size * (count + 4))
+        for thing in range(4, 4 + count):
+            struct.pack_into('<H', table, thing*size+1, 0)  # (a script's people: no ETAB entry of their own)
+            struct.pack_into('<h', table, thing*size+(27 if rv else 26), obj)
+        return table
+
+    def test_bands_light_one_in_three_and_keep_them(self):
+        """Daaki's 2026-12-09: more people with lights. A band of seven Renegades has three bearers, the first
+        loaded first; one that dies keeps it (dark), and a new band (none of the old left) gets its own."""
+        self.homes.return_value = {}
+        for rv, obj in ((False, 289), (True, 204)):
+            with self.subTest(rv=rv):
+                if rv:
+                    ravlog.apply_layout()
+                    self.addCleanup(ravlog.restore_layout)
+                gd = Mock()
+                kind = (npclights.RAV_BANDS if rv else npclights.SL_BANDS)[obj]
+                table = self.band_table(rv, obj, 7)
+                gd.combatants.return_value = {4 + i: 40 + i for i in range(7)}
+                rules = npclights.live_rules(gd, rv, 0x02 if not rv else 0x32, table)
+                self.assertEqual(rules, {(npclights.BAND, 4): kind, (npclights.BAND, 5): kind,
+                                         (npclights.BAND, 6): kind})
+                size = targeting.MAP_THING_SIZE
+                self.assertEqual(npclights.source(table, 5 * size, rules, rv), kind)
+                self.assertIsNone(npclights.source(table, 7 * size, rules, rv))
+                self.assertEqual(npclights.source(table[5*size:6*size], 0, rules, rv, 5), kind)
+                del gd.combatants.return_value[4]  # (gone from the fight: still one of the band's)
+                self.assertEqual(len(npclights.live_rules(gd, rv, 0x02 if not rv else 0x32, table)), 2)
+                gd.combatants.return_value = {4: 90, 5: 91}  # (the next encounter's two)
+                self.assertEqual(npclights.live_rules(gd, rv, 0x02 if not rv else 0x32, table),
+                                 {(npclights.BAND, 4): kind})
+
+    def test_a_band_gone_for_a_poll_is_a_new_band_in_an_old_slot(self):
+        """Codex #699: a band in slots 8-10 (8 lit), a poll with none of them, then one of the next band in
+        slot 9: the newcomer carries the band's light, not the absent slot 8."""
+        self.homes.return_value = {}
+        for rv, obj in ((False, 289), (True, 204)):
+            with self.subTest(rv=rv):
+                if rv:
+                    ravlog.apply_layout()
+                    self.addCleanup(ravlog.restore_layout)
+                gd = Mock()
+                area = 0x32 if rv else 0x02
+                kind = (npclights.RAV_BANDS if rv else npclights.SL_BANDS)[obj]
+                table = self.band_table(rv, obj, 3)
+                gd.combatants.return_value = {4: 8, 5: 9, 6: 10}
+                self.assertEqual(npclights.live_rules(gd, rv, area, table), {(npclights.BAND, 4): kind})
+                gd.combatants.return_value = {}
+                self.assertEqual(npclights.live_rules(gd, rv, area, table), {})
+                gd.combatants.return_value = {4: 9}
+                self.assertEqual(npclights.live_rules(gd, rv, area, table), {(npclights.BAND, 4): kind})
+
+    def test_no_band_light_where_the_object_has_a_placement(self):
+        gd = Mock()
+        self.homes.return_value = {121: (55, 72, 66)}
+        table = self.band_table(False, 55, 3)
+        gd.combatants.return_value = {4: 40, 5: 41, 6: 42}
+        rules = npclights.live_rules(gd, False, 0x1c, table)
+        self.assertFalse([k for k in rules if k[0] == npclights.BAND])
+        gd._light_region = None
+        self.assertEqual(npclights.live_rules(gd, False, 0x1d, table), {(npclights.BAND, 4): 2})
+
+    def test_band_objects_are_people(self):
+        """Every band's object is a person of the game's, by the name its record gives (with the games' files)."""
+        import os
+        from dsloader import gff
+        names = {False: {289: 'Renegade', 290: 'Wild Mul', 195: 'Drajian Guard', 55: 'Castle Guard', 64: 'Low Warren Thug'},
+                 True: {204: 'Draxan', 137: 'Mercenary', 135: 'Tyrian Soldier', 474: 'Guard', 369: 'Defiler'}}
+        for rv, env, name, at in ((False, 'DSUN_SL', 'SEGOBJEX.GFF', 0x28), (True, 'DSUN_WOTR', 'OBJEX.GFF', 0x21)):
+            folder = os.environ.get(env)
+            if not folder:
+                continue
+            objects = gff.read_gff(Path(folder, name).read_bytes())
+            bands = npclights.RAV_BANDS if rv else npclights.SL_BANDS
+            for obj in bands:
+                with self.subTest(rv=rv, obj=obj):
+                    person = next(r.data for r in dataitems.records(objects['RDFF', obj])[0] if r.kind == 2)
+                    got = person[at:at + 16].split(b'\0')[0].decode('latin1')
+                    self.assertTrue(got)
+                    if obj in names[rv]:
+                        self.assertEqual(got, names[rv][obj])
+
     def check_placement(self, rv, area, entity, obj, kind):
         gd = Mock()
         gd.staged_npc_lights = {}

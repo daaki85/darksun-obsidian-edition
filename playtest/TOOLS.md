@@ -31,6 +31,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `dacwatch.py SECONDS` | DSCLOG's copy of the palette (TSR_DAC) watched: each change, hashed whole and for colours 16-223 only. |
 | `darkfix_apply.py GPLDATA_IN GPLDATA_OUT FIXES_DIR` | put OpenDS darkfix-ds1 GPL repairs (every fix .py in FIXES_DIR, a checkout of their ds1-patch/fixes) into a copy of GPLDATA.GFF, with our own code: each fix's REPAIRS list is read by AST, never imported or run, and... |
 | `dbxadopt.sh` | makes the kit's tools follow the game the Loader itself started (its window's Start the game, `launch` or `play`) rather than one of the kit's start scripts: it writes that game's pid, read from the Loader's lock... |
+| `dbxdebug.py start DOSBOX-X [GAMEDIR] \| cmd COMMAND... \| stop` | the game in a heavy-debug DOSBox-X whose own debugger a script drives (break on code, an interrupt or a memory change; |
 | `dec.py SCRIPT LO HI` | decode GPL script SCRIPT (the game's own GPLDATA.GFF, $DS_GAME) from offset LO to HI (hex): each command's offset, number and arguments. |
 | `dismiss.sh [N]` | click away up to N (default 6) waiting messages (msgbox.sh), then print the dice log's last lines. |
 | `doorpath.py TC TR` | the shortest way from the leader to square (TC, TR) on the live grid, through closed doors too (live 192+ where the region file has a doorway); |
@@ -138,6 +139,7 @@ Every tool in `playtest/`, with the first sentence of its own header comment (`p
 | `ravaudit.py` | DSCLOG2's words of the port audit's rest in the running sequel ($WORK/rav.pid): LOCK_BARRED (the tail's, its offset at the header's +2114: the locks each member failed at its thief level now, as the Loader wrote... |
 | `ravburst.sh NAME SECONDS [X Y W H]` | a burst of window grabs of the running Wake of the Ravager ($WORK/rav.pid's DOSBox), as fast as `import` goes (about 15 a second), into $WORK/burst/NAME-NNN.png, then a sheet of up to 24 of them, evenly spaced,... |
 | `ravclick.py X Y [left\|right\|none] [PID]` | Wake of the Ravager's click.py: moves the pointer to game pixel X,Y (320x200) by relative moves until the game's own pointer (DS:A109h x, A10Bh y; |
+| `ravclick_recomp.py X Y [left\|right\|none]` | ravclick.py's click on Dark Sun Recompiled's Wake of the Ravager ($WORK/dsun.pid): the X pointer moved by absolute moves inside the program's window (its size read with xdotool, any size) until the game's own pointer... |
 | `ravclock.py HOUR` | Wake of the Ravager's clock moved to HOUR (0-23) of its present day, in memory (its GAME_TIME_PTR 9C0Ch and scale 9C0Ah, ravlog's; |
 | `ravcopied.py` | which of the Loader's copies the running sequel ($WORK/rav.pid) has opened: DSCLOG2's COPIED word (its header's +146), each bit named from dos/dsclog2.asm's COPIES table (the game file and the copy it was sent to). |
 | `ravcreation.py [ROLLS] [RULES] [PID]` | Wake of the Ravager's creation screen checked, the die pressed ROLLS times (default 20; |

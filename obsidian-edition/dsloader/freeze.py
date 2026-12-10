@@ -365,17 +365,19 @@ def write_report(folder: str, now: float, text: str, memory: bytes,
     return path
 
 
+REPORT_NAME = re.compile(r"freeze-\d{4}-\d\d-\d\d-\d{6}(-\d+)?\.zip")  # (write_report's names alone: Codex #703)
+
+
 def prune(folder: str, kept: str, keep: int = KEEP_REPORTS) -> None:
     """The freeze reports in FOLDER past the newest KEEP removed (by time written, then name; KEPT,
     the one just written, never). Only the Loader's own freeze-*.zip: the crash reports' text, a
-    few KB each, and anything else there left alone. One that can't be removed (held open): left."""
+    few KB each, a player's own freeze-before-upgrade.zip and anything else there left alone. One that can't be removed (held open): left."""
     def when(name: str):
         try:
             return os.path.getmtime(os.path.join(folder, name)), name
         except OSError:
             return 0.0, name
-    names = [n for n in os.listdir(folder) if n.startswith("freeze-") and n.endswith(".zip")
-             and os.path.join(folder, n) != kept]
+    names = [n for n in os.listdir(folder) if REPORT_NAME.fullmatch(n) and os.path.join(folder, n) != kept]
     for name in sorted(names, key=when, reverse=True)[max(0, keep - 1):]:
         try:
             os.remove(os.path.join(folder, name))

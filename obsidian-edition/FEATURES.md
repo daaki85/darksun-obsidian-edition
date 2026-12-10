@@ -311,7 +311,8 @@ take double](HOW-THE-GAME-WORKS.md#helpless-targets-take-double)).
 
 An enemy beside a creature gets a free blow at it when it walks out of the enemy's reach, shoots
 beside it, or attacks bare-handed (*Player's Option: Combat & Tactics*), for the party and its foes
-alike. Casting is safe. The [squares in reach](#squares-in-reach) show where a walk draws blows.
+alike. Casting is safe. The [squares in reach](#squares-in-reach) show where a walk draws blows. GUARD works as in
+the game, beside the rule: a member on Guard strikes the first enemy that steps up to it.
 
 **Always on** (no switch). Rules: [moving in a fight](PLAYER-GUIDE.md#moving-in-a-fight). How it works:
 [DEVELOPMENT-RULES.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-RULES.md#attacks-of-opportunity). **Both games.**
@@ -555,8 +556,9 @@ measurements:
 ## Day and night
 
 Outdoor colours follow the clock, rooms dim at night, and carried lights and fires light the map;
-the hour changes some rules too (at night undead hit better, and a shot under the open sky is worse
-unless its shooter sees in the dark or its target stands in a light). **Switch:** *Day and night* (In
+the hour changes some rules too (at night undead hit better, and under the open sky every attack is
+worse, 1 by moonlight and 3 by starlight, unless its attacker has infravision or its target stands in a
+light; by starlight such an attacker can't shoot at a creature in no light). **Switch:** *Day and night* (In
 the game, at once). More: [day and night](PLAYING-WITH-THE-MOD.md#day-and-night), [carried
 lights](ITEMS.md#carried-lights). Rules: [hitting](PLAYER-GUIDE.md#hitting). How it works:
 [DEVELOPMENT-GRAPHICS.md](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-GRAPHICS.md#day-and-night-and-lights). **Both games.**

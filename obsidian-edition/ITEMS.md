@@ -381,9 +381,13 @@ the roll.
 
 | Item | Worn | Shattered Lands | Wake of the Ravager |
 |---|---|---|---|
-| ![](docs/items/torch.png) Torch | A hand (either) | Melkor in Gedron, 1 base coin | Notaku in Tyr, 1 base coin |
-| ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, 10 base coins | Notaku, 10 base coins |
+| ![](docs/items/torch.png) Torch | A hand (either) | Melkor in Gedron, the Bowyer and the Armor Merchant in Teaquetzl, 1 base coin; one in the slave pens' chest | Notaku and the Salespersons in Tyr and the mines' Receptionist, 1 base coin; one on the Urik team's dead in the Crypt |
+| ![](docs/items/lantern.png) Hooded Lantern | Lantern square below the waist | Melkor, the Bowyer and the Armor Merchant, 10 base coins | Notaku, the Salespersons and the Receptionist, 10 base coins; one in the crate in the deepest mine |
 | ![](docs/items/eternal-light-coin-necklace.png) Eternal Light Coin | Neck | Pehtucl's trapped chest in the slave pens ([below](#pehtucls-chest)), 500 base coins | the crate in the deepest mine, 500 base coins |
+
+People carry them too: about one in three of a band of raiders, slavers, guards or Draxans at night,
+random encounters' bands included. A foe's falls with it as a real torch or lantern (a torch with an hour of
+fuel); a friend's is only seen.
 
 Prices are before [the leader's CHA](PLAYING-WITH-THE-MOD.md#shops). How far each lights (the widest worn
 counts): [day and night](PLAYING-WITH-THE-MOD.md#day-and-night).

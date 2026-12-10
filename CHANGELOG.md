@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -58,6 +58,92 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
 ## Unreleased (branch `obsidian-edition`)
+
+## Pull request #694 ([merged 2026-12-10](https://github.com/daaki85/darksun-obsidian-edition/pull/694))
+
+Obsidian Edition 2.21.3 ([release notes](release-notes/v2.21.3.md)).
+
+**Docs: the release made level** (branch `claude/release-2-21-3`): the version is 2.21.3 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt.
+
+**Docs: the race notes kept short** (branch `claude/release-2-21-3`, Daaki's ask): CHARACTERS.md's race table, which the
+creation screen's race box in Recompiled's wide view reads, says "poison saving throw bonus" for dwarves and halflings
+(the +1 per 3.5 CON is in HOW-THE-GAME-WORKS) and "infravision" alone for dwarves, elves and half-elves.
+
+**Fixed: Codex's review findings, both games** (branch `claude/codex-review-fixes`, issues #699-#704): a band
+of people none of whom was left at the last look is a new band, so the next encounter's newcomer in an old
+creature slot carries its light (#699); a thri-kreen's dodged missile takes only its own damage roll off the dice
+log's tally, not the earlier hits' (#700); a damaged or empty `inventory-garments.zip` gives the Characters card
+the game's own figure (#701); the sequel's spells past 255 (Id Insinuation, 261) get their immunity line, Free
+Action and the rest (#702); the freeze report clean-up removes only the Loader's own `freeze-<date>-<time>.zip`,
+not a player's `freeze-before-upgrade.zip` (#703); Build both is offered only when the other game is found, even
+with the flag handed down from the Loader's own environment (#704). Each with a test that failed before.
+
+**Fixed: worn things carried into Wake of the Ravager** (branch `claude/nameless-items-check`): the Drake Armor,
+Shimmer Armor, Drake Shield, Storm Ring, Iron Necklace and Serpent Boots crossed as keepsakes, worn nowhere, their
+item box only a value. SSI's pairs for them name objects the sequel lacks, so the Loader's objects took no type of
+theirs; they now take the sequel's own leather armour, leather shield, ring, necklace and boots types
+(`ravitems.SL_WORN_TYPES`), and an earlier transfer's are made again. Played in both engines: the box reads
+Leather, AC bonus 2, and Jenna wears the Drake Armor, AC 3 to 2
+([log](playtest/logs/2026-12-09-ravager-carried-names-and-armour.md)). The names that went blank on Recompiled were a
+test run without the dice log, which writes them; no change there.
+
+**Docs: tonight's changes checked** (branch `claude/docs-tonights-merges`): the dice log page gives GUARD's line
+(`Seneca, on Guard, strikes Templar as it steps into reach`), and RAVAGER.md's Day and night row names the sequel's
+bands that carry lights. Everything else from #683 to #689 was already in the guides, the catalogue and the manual.
+
+**Dev: a script for DOSBox-X's own debugger** (branch `claude/moolite-claims-check`): `playtest/dbxdebug.py` runs
+the stock game in a heavy-debug DOSBox-X and drives its debugger over its control port (breakpoints, memory
+dumps), to find which code reads or writes a value. Three rules claims from moolite/darksun checked against the
+game ([log](playtest/logs/2026-12-09-moolite-claims.md)): no rule changes.
+
+**Changed: more torches and lanterns, both games** (branch `claude/more-torches-lanterns`, Daaki's ask after the
+night rules): one in three of a band of people carries a light (`npclights.SL_BANDS`, `RAV_BANDS`: Renegades,
+Slave Hunters, Wild Muls, Silt Runners, Drajian and Teaquetzl guards and more in Shattered Lands; Draxans,
+Mercenaries, Tyrian Soldiers, guards and the Pyramid's defilers in the sequel), random encounters included; a
+foe's is a real torch or lantern left at death, a friend's only drawn. Sold too by Teaquetzl's Bowyer and Armor
+Merchant, and the sequel's three Salespersons and the mines' shop (a saved game's are topped up); a torch in the
+slave pens' chest and on the Crypt's Urik dead, a lantern in the deepest mine's crate.
+
+**Fixed: Guard strikes again** (branch `claude/guard-strikes-again`, Daaki's report): since attacks of
+opportunity (#437) GUARD did nothing, in both games: the rule had taken the game's may-react byte, which Guard
+sets, and struck only for a walk out of reach. A turn ended on Guard now sets the byte's top bit, and the member
+strikes the first enemy that steps beside it with its whole set, as in the game; foes that end a turn without
+attacking guard again too. DSCLOG +32 bytes (79,392 with the night rules), DSCLOG2's tail +48 (97,888). Played in both games
+([log](playtest/logs/2026-12-09-guard-strikes.md)).
+
+**Changed: Combat & Tactics' moonlight and starlight at night, both games** (branch `claude/night-visibility`,
+Daaki's pick): at night under the open sky every attack, melee or shot, by a race without infravision at a
+target in no light is 1 worse to hit (moonlight), and 3 worse from midnight to 03:00 (starlight); it was a shot's
+−2. The Loader sets `DN_STARLIGHT` (80h) in KIT_OUTDOORS; DSCLOG's and DSCLOG2's `NIGHT_HIT` read it, with no
+growth in either helper. Only the to-hit, as Daaki chose: saves, AC and STR damage stay. The dice log names
+`-1 moonlight` or `-3 starlight`; the race notes, guides and patch notes say so.
+By starlight such an attacker can't shoot or throw at a creature in no light at all (Daaki's "starlight only,
+any distance"): DSCLOG's new site `LINE_SITE` (`UNSEEN`) and DSCLOG2's `INT VEC_UNSEEN` (F6h) make the game's
+line test answer "a wall" for the attack pointer's click and the computer's choice of a target, so the click
+does nothing and the computer picks another target or walks up; a creature beside the attacker can still be
+struck. DSCLOG 112 B bigger (79,360), DSCLOG2 176 B (97,840).
+
+**Changed: no READ LANG. on the Effects screen in Recompiled's wide view** (branch `claude/wide-effects-read-lang`,
+both games): the wide inventory's Skills already give a thief's read languages as READ, so the Loader sets the
+helpers' new `EF_WIDE` byte (DSCLOG's +307, DSCLOG2's +2079, both unused till now) for a wide game and
+`EF_LINES_OF` leaves the line out. The game's own 4:3 picture, Recompiled's with the wide view off and DOSBox keep
+it.
+
+**Changed: the race notes say infravision** (branch `claude/infravision-race-notes`, Daaki's ask): the creation
+screen's race box (Recompiled's wide view, both games) and the guides call it what it is, infravision, where they
+said "sees in the dark" for dwarves, elves and half-elves.
+
+**New: RESTART in Wake of the Ravager's game menu** (branch `claude/ravager-restart-button`, Daaki's ask): the
+sequel's LOAD/SAVE GAME window had left out Shattered Lands' third button. It is back under SAVE (in a fight, LOAD
+and RESTART under the title LOAD/RESTART GAME), and as in Shattered Lands it goes back to the title menu, through the start-over flag the game keeps
+for a party's death (`ravager.RESTART_PATCHES`). Played in both games (logs/2026-12-09-ravager-restart.md).
+
+**Docs: Recompiled's wide-view picture retaken** (branch `claude/wide-pictures-retake`): the README's
+`recompiled-wide-view.png` shows #676's log colours now. It is a 1920x1080 grab, so each game pixel is a whole
+number of screen pixels, saved as a palette PNG; the old one was resampled. The play log
+([log](playtest/logs/2026-12-08-wide-pictures-retake.md)) also covers Recompiled's two README pictures, retaken in
+its own pull request for #677's lights.
 
 ## Pull request #681 ([merged 2026-12-08](https://github.com/daaki85/darksun-obsidian-edition/pull/681))
 

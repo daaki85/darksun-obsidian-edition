@@ -294,7 +294,7 @@ seconds.
 
 - **Kits and weapon specs**: each kit (`KIT: RAVAGER`; the game's own party's features with no
   prefix, `SHADOW-WALKER`), a thief's chance to read languages (`READ LANG. 35%`: a Shinobi reads a
-  scroll with it), then the weapon specs, a page at a time ([changing class](KITS.md#changing-class)
+  scroll with it; in Dark Sun Recompiled's wide view the inventory's Skills give it instead), then the weapon specs, a page at a time ([changing class](KITS.md#changing-class)
   has pictures).
 - **Charges left**, with the pointer on a spell that lasts a number of uses: IMPROVED AC (4 CHARGES)
   for Armor, MIRROR IMAGES (3 CHARGES), REFLECTED IMAGE (2 CHARGES).
@@ -386,12 +386,14 @@ journal and the quick saves' and autosaves' names all count from there. With **D
   fire or a fire elemental as far as a lantern, a candle 18 pixels and banked coals 24, each as bright
   at its heart as a torch. In Dark Sun Recompiled's wide view they light the whole wider map, not
   only its middle. An empty bracket or a cold fire ring stays dark. Some guards,
-  miners and other local people carry torches or lanterns indoors and at night. A hostile bearer the
+  miners and other local people carry torches or lanterns indoors and at night, and about one in three
+  of a band of raiders, slavers, guards or Draxans, random encounters' too. A hostile bearer the
   party defeats can leave a usable light in the loot. A guard's torch follows the guard, and has an
   hour of fuel when recovered.
-- **The hour changes some rules**: undead are stronger at night, a missile is worse in the dark for
-  a shooter who doesn't see in it (not at a target standing in any light: a party member's, a
-  brazier's, a bearer's own), a fire priest casts a level higher by day under the open sky, and
+- **The hour changes some rules**: undead are stronger at night, every attack is worse in the dark
+  for an attacker without infravision (1 by moonlight, 3 by starlight from midnight to 03:00; not at a
+  target standing in any light: a party member's, a brazier's, a bearer's own; by starlight it can't shoot or
+  throw at such a target at all, only strike one beside it), a fire priest casts a level higher by day under the open sky, and
   a thief's hiding is halved only by day ([hitting](PLAYER-GUIDE.md#hitting), [how spells
   work](MAGIC.md#how-spells-work), [hiding in shadows](PLAYER-GUIDE.md#hiding-in-shadows)).
 

@@ -72,6 +72,7 @@ TSR_GEAR_WHO = 1867  # (the sheet index of the character DONE just made, FFh non
 TSR_CREATING = 361  # 1 while DSCLOG's weapon window asks a character being made for its weapon specs (CR_WEAPONS)
 TSR_READ_LANG = 362  # each party member's chance to read languages, kept with STATS (DSCLOG's SHINOBI_READ)
 TSR_LEARN_READ = 366  # a Shinobi's try at a scroll: the d100 to read it and the chance (intlearn.py)
+TSR_EF_WIDE = 307  # the Loader sets 1 while the game is shown wide: no READ LANG. on the Effects screen (widesheet.py)
 TSR_LEARN_SPELL_HI = None  # (the spell's high byte, where the helper has one: DSCLOG2's +2078, ravlog's layout)
 TSR_KIT_OUTDOORS = 350  # bit N: party member N under the open sky (the Loader's: _kit_tick)
 TSR_FIRE_SUNS = 1903  # bit N: party member N a fire priest with the sun on it (daynight.fire_bits: DSCLOG's FIRE_SUNS)
@@ -307,7 +308,7 @@ MANUAL_DEVOURER, MANUAL_BAY = 15, 16
 # +0Ah its wounds this fight, +0Ch the AC it now has (no worse than AC 10)
 MANUAL_PIERCE = 18
 PIERCE_TO_HIT = 4  # (DSCLOG's: the round's first gythka swing in melee)
-MANUAL_AOO = 17  # (DSCLOG's MN_AOO: +6 the one struck, +8 the striker, +0Ah its blows left, +0Ch 0 a walk, 1 a shot, 2 bare hands)
+MANUAL_AOO = 17  # (DSCLOG's MN_AOO: +6 the one struck, +8 the striker, +0Ah its blows left, +0Ch 0 a walk, 1 a shot, 2 bare hands, 3 a Guard)
 DEVOURER_CHANCE = 25
 STINK_SAVES, STINK_UNDEAD, STINK_IMMUNE = 0, 1, 2
 # DSCLOG's rest (game.RULE_REST: REST_PRE, REST_HP, RS_REC): raw = what; a cast at rest (REST_CAST): its
@@ -2696,6 +2697,19 @@ class DiceLog:
         entry.setdefault("times", []).append(now)  # (each hit's: the hits are taken from the front)
         entry["at"] = now
 
+    def _retire_last_hit(self, target: int) -> None:
+        """Drop the newest hit on TARGET (a dodged missile's damage roll), keeping the earlier hits still to
+        be seen in its HP and their times (Codex #700)."""
+        entry = self._hits.get(target)
+        if not entry:
+            return
+        if entry["hits"]:
+            entry["hits"].pop()
+        if entry.get("times"):
+            entry["times"].pop()
+        if not entry["hits"]:
+            del self._hits[target]
+
     def _hits_seen(self, index: int, lost: int, hp: int) -> Tuple[int, str, List[int]]:
         """The weapon hits a fall of LOST HP (to HP) took in, in the order they landed: (their
         damage, a note when one did less than its roll: resisted, and the hits before them that
@@ -3573,7 +3587,10 @@ class DiceLog:
             return [f"    {self._name(a)} can't touch {name}: Protection from Evil keeps an intellect devourer "
                     f"at bay"]
         if e.raw == MANUAL_AOO:
+            b = (b or 0) & 0x7F  # (the may-react byte's top bit is its Guard: DSCLOG's AOO_GUARD)
             more = "no more" if not b else f"{b} more"
+            if c == 3:
+                return [f"{self._name(a)}, on Guard, strikes {name} as it steps into reach"]
             did = {1: "shoots in", 2: "fights bare-handed in"}.get(c, "walks out of")
             return [f"{name} {did} {self._name(a)}'s reach: an attack of opportunity ({more} this round)"]
         if e.raw == MANUAL_PIERCE:
@@ -3798,7 +3815,7 @@ class DiceLog:
         if weapon and self._elf_weapon(attacker, item, item_type):  # (an elf's +1: DSCLOG's ELF_HIT, with the kits')
             kit_parts.append(("elf", 1))
         lights = getattr(self, "_rav_night", None) or self._night  # (the sequel's pass, ravlog's, or SL's)
-        night = daynight.night_to_hit(g.sheet(attacker), mode is not None and mode > 1, self.day_night,
+        night = daynight.night_to_hit(g.sheet(attacker), self.day_night,
                                       target_combatant in lights.lit) if attacker is not None else None
         if night:  # (DSCLOG's NIGHT_HIT, after the elf's)
             kit_parts.append(night)
@@ -4021,7 +4038,7 @@ class DiceLog:
                 outcome = "dodged: no damage" if faces[0] > 8 else "not dodged"
                 dodger = self.game.combatant_creature(e.parent_arg(6))
                 if faces[0] > 8 and dodger is not None:
-                    self._hits.pop(dodger, None)  # (no "takes none of the damage" after it)
+                    self._retire_last_hit(dodger)  # (no "takes none of the damage" after it)
                 return self.flush(now, force=True) + [
                     f"    {self._name(e.parent_arg(6))} (a thri-kreen of the 7th level or higher) dodges a missile: "
                     f"d20 = {faces[0]}, needs 9+ -> {outcome}"]

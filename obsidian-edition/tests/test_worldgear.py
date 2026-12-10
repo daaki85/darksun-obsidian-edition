@@ -63,8 +63,14 @@ class WorldGearTests(unittest.TestCase):
     def test_ravager_kinds(self):
         """Wake of the Ravager's weapon kinds: each its own type and name (DSCLOG's), sold (the Bowyer the
         thrown ones; no net), and the sequel's own type noted for each."""
-        self.assertEqual([icons.which(r) for g in worldgear.GIFTS if g.name == "Bowyer" for r in g.items],
+        self.assertEqual([icons.which(r) for g in worldgear.GIFTS if g.name == "Bowyer" for r in g.items][:2],
                          ["Javelin", "Darts"])
+
+    def test_lights_sold(self):
+        """A torch and a hooded lantern at Melkor's, the Bowyer's and the Armor Merchant's (Daaki's 2026-12-09: more
+        lights, for Combat and Tactics' moonlight and starlight)."""
+        for name in ("Melkor", "Bowyer", "Armor Merchant"):
+            self.assertEqual(gift(name).items[-2:], (worldgear.TORCH_ITEM, worldgear.LANTERN_ITEM), name)
         specs = (worldgear.TWOHAND_SWORD, worldgear.LOTULIS, worldgear.DOUBLE_SPEAR, worldgear.TRIKAL,
                  worldgear.JAVELIN, worldgear.DARTS)
         self.assertEqual([s[0] for s in specs], list(range(game.GAME_TYPES + 33, game.GAME_TYPES + 39)))

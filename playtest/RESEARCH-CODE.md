@@ -220,6 +220,15 @@ of its own beside the shared one**: its own display and work folder, never `:55`
   DOSBox-X's default `mouse_wheel_key=-1` each notch reached the game as an up arrow and walked the
   party; the Loader's `mouse_wheel_key=0` stops it (logs/2026-11-29-wheel-no-move.md). A middle
   drag for the map: `xdotool mousedown 2`, `mousemove_relative`, `mouseup 2`.
+- **DOSBox-X's debugger driven by a script** (logs/2026-12-09-moolite-claims.md): build with `./configure
+  --enable-sdl2 --enable-debug=heavy` (libsdl2-net-dev, libncurses-dev; about 5 minutes on 4 cores), run it under
+  `script -qfc` (it wants a terminal), with `mcp_server=PORT` in `[dosbox]`: DOSBox-X dials 127.0.0.1:PORT, where a
+  small listener sends `REQ <id> EXEC <debugger command>` (`EV CS IP`, `BPINT 21 3D`, `BPM`, `MEMDUMP`, `RUN`) and reads
+  `BEGIN <id> OK ... END <id>`. A breakpoint's hit sends nothing: poll `EV`. **Not port 7777**: its MIDI's TiMidity
+  handler connects there first and DOSBox-X hangs at start; set `mididevice=none` and `[mixer] nosound=true` too.
+  `dbxdebug.py` does all this (`start`, `cmd`, `stop`). Stop it with SIGKILL: a TERM brings up DOSBox-X's "quit
+  anyway?" question, which waits on its terminal for ever. If the game is back at `C:\>` after the start, type
+  `DSUN.EXE` there (xdotool on :57).
 - **A quick DOSBox-X check without a 2025 build**: [its recipe](RESEARCH-RAVAGER.md#its-loading-and-walking), with a sequel save.
 - **An autosave or a quick save in a DOSBox-X game**: `start_dosboxx.sh` writes `autosave` and
   `quick_save` false; set them true in `obsidian-edition/settings.json` after it and restart the
@@ -325,8 +334,46 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   which writes them (start_dice does it; after `ravload_recomp.sh` start `widedice.py $WORK/widesheet PID` by hand).
   Without it those lines are missing and the natural attacks' THAC0 reads "-", as for a player whose program
   can't read the file. The wide view needs a bigger window: `xdotool windowsize W 1280 720`, then I.
+  `widedice.py` also sets the helpers' `EF_WIDE` (no READ LANG. on the Effects screen) whatever `DS_WIDE` says, as a
+  Loader that started the game wide would: for a 4:3 check (`DS_WIDE=0`) attach `python3 -m dsloader dicelog --pid PID`
+  from `obsidian-edition/` instead (2026-12-09, logs/2026-12-09-wide-effects-read-lang.md). At 1920x1080, E on the map
+  opens the Effects screen; its portraits are at window 510,320, 765,320, 510,620 and 765,620, and its inventory icon is at 535,900.
 - **Under Xvfb, set `SDL_RENDER_DRIVER=software`**: with the default GL renderer (llvmpipe) the program's window thread
   can hang in its present call after about 45 s (gdb: `host_run` in `SDL_RenderPresent`, under libgallium), 2026-12-05.
+- **The wide view's window and the game's pixels** (2026-12-08, logs/2026-12-08-wide-pictures-retake.md): the program
+  draws on a 1920x1080 canvas (the map at 3x by default, the interface at 5x) and scales it to the window, so at its
+  default 960x540 a game pixel is 1.5 window pixels (2.5 the interface's): a grab there is resampled. For whole
+  pixels make the window 1920x1080 (Xvfb at least that big: `Xvfb :55 -screen 0 1920x1200x24`). The wheel's zoom
+  (3x, 4x, 5x up; 2x, 2.5x down) is written to `build/cmake/dsun.ini` (`zoom=`) and kept for the next run: put it
+  back. At 1920x1080 the game's 320x200 lies under the centred interface: game x = (window x - 160) / 5, game y =
+  (window y - 40) / 5.
+- **The USE screen on the wide view at 960x540** (2026-12-09, logs/2026-12-09-priest-six-names.md): game x = window x / 2.5
+  - 32, game y = (window y - 20) / 2.5 (the interface 800 wide from x 80). SL's Cilla (112,108) is (360,290), CLERIC
+  (455,447), LEVEL (570,447), the first row's icons at y 167, x 520, 565, 610, 655, 700; `xdotool mousemove --window W X
+  Y`, then `click 1`, or `click 3` for a description and `click 1` to close it. The sequel's screen is the same.
+- **Driving the wide view by window pixels** (the same log): `route.py`'s `viewto.py` drags (`scroll.py`) never moved
+  the camera on the program in a 320x240 window (the X pointer had gone to the screen's edge, 1023,663), and
+  route.py stalled after one hop. `xdotool mousemove --window W X Y click 1` at the window's size works: a click on
+  floor walks there, keys (1-5, Tab, Return, E, L) go to the focused window (`windowfocus --sync` first).
+  - The map's no-go sign shows where the game's own docked combat log would sit (game x over about 165, y over
+    about 110), though the wide panel is drawn elsewhere: hide it (`L`) to walk there, as for DOSBox at the arena's
+    bone gap. In a fight it also shows right of game x 288 and on the status box.
+  - **The pointer on the window's last rows scrolls the map** (the game's bottom row), and so does an X pointer
+    moved out of the window: the program keeps its last position. An arrow key (a step and back) brings the view
+    back on the party in the sequel.
+  - Over the map in a fight the pointer puts "N attacks of opportunity" over the party; on the panel's text it
+    covers a line. The clear place for a picture is the panel's title bar after the round's name (window 1505,702
+    at 1920x1080).
+  - `combat_log_open` and the level carry from one run to the next (an `L` left the panel hidden for the next
+    load); the level button cycles Short, Detail, Least.
+- **Labels over figures in a wide fight** (2026-12-09, recompiled #176): the hit chance, "Miss" and the attacks of
+  opportunity show only where the game's own 320x200 view lies in the canvas (at 3x and 1920x1080, window x 480 to
+  1440): a foe in the rim gets no hover label. A blinking foe beside the member whose turn it is (pointer on it) is the
+  hardest case for a label to stay whole. Count cut frames from a 30 fps x11grab recording by cropping the label's box
+  frame by frame (a bright-pixel count is fooled by pale walls and damage numbers: look at the frames). On
+  `ravload_recomp.sh` the dice log isn't attached: start `python3 -m dsloader dicelog --pid PID` from
+  `obsidian-edition/`, or no label shows. A `DSUN` outside the program's repository needs `DSUN_BUILD` (its
+  `build/ds1o` or `build/ds2o`). In a Ravager fight the middle-button drag did not move the camera.
 - **The dice log must be attached after the game is loaded**: attached at the program's start,
   or before a save is loaded, it prints nothing afterwards; `loadsave.sh` restarts it after the
   load, and after any restart of the program check that an action shows in `$WORK/dice.txt` before

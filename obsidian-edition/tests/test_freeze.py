@@ -130,19 +130,21 @@ class FreezeTests(unittest.TestCase):
         ones go as a new one is written; the crash reports' text and anything else stay."""
         with tempfile.TemporaryDirectory() as folder:
             for k in range(freeze.KEEP_REPORTS + 3):  # (each a day older than the next)
-                path = os.path.join(folder, f"freeze-2026-01-{k + 1:02d}-120000.zip")
+                path = os.path.join(folder, f"freeze-2026-01-{k + 1:02d}-120000{'-2' if k == 0 else ''}.zip")
                 open(path, "wb").close()
                 os.utime(path, (86400 * (k + 1), 86400 * (k + 1)))
-            for other in ("crash-2026-01-01-120000.txt", "notes.zip"):
+            for other in ("crash-2026-01-01-120000.txt", "notes.zip", "freeze-before-upgrade.zip"):
                 open(os.path.join(folder, other), "w").close()
             newest = freeze.write_report(folder, 86400 * 400, "report", b"")
-            kept = sorted(n for n in os.listdir(folder) if n.startswith("freeze-"))
+            kept = sorted(n for n in os.listdir(folder) if freeze.REPORT_NAME.fullmatch(n))
             self.assertEqual(len(kept), freeze.KEEP_REPORTS)
             self.assertIn(os.path.basename(newest), kept)
             self.assertNotIn("freeze-2026-01-04-120000.zip", kept)  # (the four oldest gone)
+            self.assertNotIn("freeze-2026-01-01-120000-2.zip", os.listdir(folder))  # (a numbered one is the Loader's too)
             self.assertIn("freeze-2026-01-05-120000.zip", kept)
             self.assertTrue(os.path.exists(os.path.join(folder, "crash-2026-01-01-120000.txt")))
             self.assertTrue(os.path.exists(os.path.join(folder, "notes.zip")))
+            self.assertTrue(os.path.exists(os.path.join(folder, "freeze-before-upgrade.zip")))  # (Codex #703)
 
 def recompiled(mem, clock=1000, entered=5000, ticks=70, passes=3, waited=0, holder=b"", last=(0x0FA14,)):
     """MEM as Dark Sun Recompiled's: its name at F000:FFC0 and its status record below it."""

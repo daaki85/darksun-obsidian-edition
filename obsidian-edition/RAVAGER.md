@@ -59,7 +59,7 @@ on its CREATE CHARACTERS screen. A window lists what came across.
 - **Every item comes across.** What the sequel has, it gets as the sequel's own item (as SSI's
   CHARTRAN does); the rest, which CHARTRAN turns into money bags, the Loader makes for the sequel,
   with its picture and name from your own Shattered Lands files: the mod's weapons, armour and magic
-  items, and the game's quest items as keepsakes (carried and sold, no use in the sequel's story).
+  items (worn as the sequel's own armour, shields, rings, necklaces and boots are), and the game's quest items as keepsakes (carried and sold, no use in the sequel's story).
   Scrolls come across as the sequel's scroll of that spell (a wizard learns a spellbook's spell from its
   box outside a fight); a spell the sequel lacks makes a keepsake.
   Weapons a spell made (Shillelagh, Flame Blade, Spiritual Hammer) stay behind. The sequel's own
@@ -125,6 +125,11 @@ in play (spells and powers on anyone), there is no room for the sword's: she kee
 load finds room.
 
 ## Saves in the sequel
+
+The game menu's LOAD/SAVE GAME window has Shattered Lands' **RESTART** under SAVE, which the sequel had left
+out: it goes back to the title menu (START GAME, CREATE CHARACTERS, LOAD SAVED GAME, EXIT TO DOS), as Shattered
+Lands' does. In a fight the window is LOAD/RESTART GAME with LOAD and RESTART, SAVE left out, as in Shattered
+Lands.
 
 The sequel's save and load window has [more saves](FEATURES.md#more-saves) as Shattered Lands' does: four
 pages of ten (`SAVE01.SAV` to `SAVE10.SAV`, then `SAVB..`, `SAVC..` and `SAVD..`) and the QUICK page, with the
@@ -312,7 +317,7 @@ there. "—" means it is as in Shattered Lands.
 | [New items](FEATURES.md#new-items) | partly | the mod's weapons and Bone Helm in its shops and on its people; Bracers of Defense AC 8 in two shops, and the sequel's own bracers are the AC 9 (its plain pair), AC 4 (its +1) and AC 2 (its +3) pairs ([the mod's gear](#the-mods-gear-in-the-sequel)); the rest come with a party taken across |
 | [The engine](FEATURES.md#the-engine-gogs-dosbox-or-dosbox-x) | yes | the same engine |
 | [Game speed](FEATURES.md#game-speed) | yes | the speeds and steady pace |
-| [Day and night](FEATURES.md#day-and-night) | yes | the tint, the carried and world lights and the night's rules; the sequel has no roofless map open to the sun, as the slave pens are |
+| [Day and night](FEATURES.md#day-and-night) | yes | the tint, the carried and world lights and the night's rules; its own bands carry the lights (Draxans, mercenaries, Tyrian soldiers, warriors, guards and the Pyramid's defilers); the sequel has no roofless map open to the sun, as the slave pens are |
 | [Picture and music](FEATURES.md#picture-and-music) | the picture | the music device isn't needed: the sequel's music is its CD's audio |
 | [Dark Sun Recompiled](FEATURES.md#dark-sun-recompiled) | yes, all of them | the GUS patches change nothing (its music is the CD's); the map edge's rate is the sequel's alone |
 | [More saves](FEATURES.md#more-saves), [quick save, quick load and autosave](FEATURES.md#quick-save-quick-load-and-autosave), [saves under their names](FEATURES.md#saves-under-their-names) | yes | in the sequel's own save window, the named saves in a folder of their own ([saves in the sequel](#saves-in-the-sequel)) |

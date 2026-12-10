@@ -1798,28 +1798,30 @@ class SpecializeTests(unittest.TestCase):
 
     def test_night_hit(self):
         """NIGHT_HIT (PROBE_ATTACKS, DAY AND NIGHT): with KIT_OUTDOORS' DN_NIGHT an undead 1 better to hit, in
-        melee or a shot; with DN_DARK too a shot by a race without infravision 2 worse, its melee and every other race's
-        shot as it was; by day nothing (daynight.night_to_hit)."""
+        melee or a shot; with DN_DARK too any attack by a race without infravision 1 worse, 3 with DN_STARLIGHT, every
+        other race's as it was; by day nothing (daynight.night_to_hit)."""
         from dsloader import daynight
         hdr = TSR * 16 + load_image().find(HDR_SIG)
         try:
-            for bits in (0, daynight.DN_NIGHT, daynight.DN_NIGHT | daynight.DN_DARK, daynight.DN_SUN_MAP | 0x0F):
+            for bits in (0, daynight.DN_NIGHT, daynight.DN_NIGHT | daynight.DN_DARK, daynight.DN_SUN_MAP | 0x0F,
+                         daynight.DN_NIGHT | daynight.DN_DARK | daynight.DN_STARLIGHT):
                 self.mu.mem_write(hdr + 350, bytes((bits,)))
                 for race in (0, 1, 2, 4, 5, 6, 7, 8, 9):  # (not an elf: ELF_HIT's +1 with a long sword)
                     sheet = bytes(game.SHEET_RACE) + bytes((race,))
                     for missile, typ in ((False, self.LONG_SWORD), (True, self.BOW)):
                         with self.subTest(bits=bits, race=race, missile=missile):
-                            night = daynight.night_to_hit(sheet, missile, bits)
+                            night = daynight.night_to_hit(sheet, bits)
                             want = 15 - (night[1] if night else 0)
                             self.assertEqual(self.attack(2 if missile else 3, typ, missile=missile, race=race)[1], want)
-            self.assertEqual(daynight.night_to_hit(bytes(game.SHEET_RACE) + bytes((1,)), True,
-                                                   daynight.DN_NIGHT | daynight.DN_DARK), ("in the dark", -2))
+            self.assertEqual(daynight.night_to_hit(bytes(game.SHEET_RACE) + bytes((1,)),
+                                                   daynight.DN_NIGHT | daynight.DN_DARK), ("moonlight", -1))
         finally:
             self.mu.mem_write(hdr + 350, bytes(1))
 
     def test_night_hit_lit_target(self):
-        """NIGHT_HIT: a shot in the dark at a target standing in a light (the Loader's top bit of its WORLD_PROFILES
-        kind byte, worldlights.LIT) has no -2 (Daaki's, 2026-12-08); the same target unlit, -2; a melee blow as it was."""
+        """NIGHT_HIT: an attack in the dark at a target standing in a light (the Loader's top bit of its WORLD_PROFILES
+        kind byte, worldlights.LIT) has no -1 (Daaki's, 2026-12-08); the same target unlit, -1, a shot and a melee
+        blow alike, and -3 in starlight."""
         from dsloader import daynight
         from test_nighttint import tail_labels
         hdr = TSR * 16 + load_image().find(HDR_SIG)
@@ -1827,11 +1829,16 @@ class SpecializeTests(unittest.TestCase):
         bit = tail * 16 + tail_labels(None)["world_profiles"] + 2 * 9  # (the target: thing 9)
         try:
             self.mu.mem_write(hdr + 350, bytes((daynight.DN_NIGHT | daynight.DN_DARK,)))
-            for lit, want in ((0, 17), (0x80, 15)):
+            for lit, want in ((0, 16), (0x80, 15)):
                 with self.subTest(lit=lit):
                     self.mu.mem_write(bit, bytes((lit | 1,)))
                     self.assertEqual(self.attack(2, self.BOW, missile=True, race=1, target_race=1)[1], want)
-            self.assertEqual(self.attack(3, self.LONG_SWORD, race=1, target_race=1)[1], 15)
+                    self.assertEqual(self.attack(3, self.LONG_SWORD, race=1, target_race=1)[1], want)
+            self.mu.mem_write(hdr + 350, bytes((daynight.DN_NIGHT | daynight.DN_DARK | daynight.DN_STARLIGHT,)))
+            for lit, want in ((0, 18), (0x80, 15)):
+                with self.subTest(lit=lit, starlight=True):
+                    self.mu.mem_write(bit, bytes((lit | 1,)))
+                    self.assertEqual(self.attack(3, self.LONG_SWORD, race=1, target_race=1)[1], want)
         finally:
             self.mu.mem_write(hdr + 350, bytes(1))
             self.mu.mem_write(bit, bytes(1))

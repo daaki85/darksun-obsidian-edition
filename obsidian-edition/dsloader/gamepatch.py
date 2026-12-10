@@ -298,6 +298,7 @@ def ac_limit_fixed(original: bytes) -> bytes:
     out = head + work + bytes.fromhex("b80070") + bytes.fromhex("8946fc") + original[49:]
     return out + b"\x90" * (52 - len(out))
 PSI_DEF_SITE = NS_IMAGE + 148  # (a psionic defence: a party member's defence modes, DSCLOG's PSI_DEFEND)
+LINE_SITE = NS_IMAGE + 149  # (the line test's clear line: no shot at an unseen target in starlight, DSCLOG's UNSEEN)
 # The lantern square's twelve sites (DSCLOG's INVENTORY_LIGHT, its SLOT_FIRST): numbers no site of the
 # table has, which RL_SITES sends there. Kept at the top of the byte so that new sites (NS_IMAGE + 149
 # and on) never take one: they were 199-210 until PSI_DEF_SITE took 199, and the inventory's opening
@@ -675,14 +676,16 @@ PATCHES = (
     # loop's tests of a slot (the may-react byte and on; 1AD04h, past "mov ax,3931h", whose word DOS
     # relocates), the blow's end (1AD81h: the striker's turn put back) and the byte no longer cleared
     # after it (1AD88h), a creature's turn's start filling its byte with its blows (5778Bh), and the
-    # computer's turn end no longer marking a creature that kept its attack (591FEh: every creature threatens)
+    # turn end on Guard (591FEh: the END MOVE menu's GUARD, 1DC15h, and the computer's turn with its attack
+    # kept, 57F28h) marking the byte's top bit (AOO_GUARD) where it set the byte 1: a member on Guard strikes
+    # the first enemy that steps beside it, as in the game, beside the rule's blows
     Patch("aoo_test", 0x20104, bytes.fromhex("8b5ef48ec02680bf3102007503e9cc00"), _site(AOO_TEST_SITE, 16)),
     Patch("aoo_post", 0x20181, bytes.fromhex("0bc0750e"), _site(AOO_POST_SITE, 4)),
     Patch("aoo_kept", 0x20188, bytes.fromhex("8b5ef48ec026c687310200"), b"\x90" * 11),
     Patch("aoo_round", 0x5778B, bytes.fromhex("26c687310200"), _site(AOO_ROUND_SITE, 6)),
     Patch("aoo_swing", 0x58C14, bytes.fromhex("3b46f8"), _site(AOO_SWING_SITE, 3)),
     Patch("aoo_shot", 0x1E03A, bytes.fromhex("26f787d5010200"), _site(AOO_SHOT_SITE, 7)),
-    Patch("aoo_no_mark", 0x591FE, bytes.fromhex("26c684310201"), bytes.fromhex("909090909090")),
+    Patch("aoo_guard_mark", 0x591FE, bytes.fromhex("26c684310201"), bytes.fromhex("26808c310280")),
     # ... a creature ordered to go to another (its order not a square, 2081Dh) measured how far it
     # had to go to the square (Y, Y) of where the other stood: both words read from +669Fh (the Y),
     # so a creature away from the party skipped its turn's walk (over 18h squares, 20860h) or went on
@@ -916,6 +919,11 @@ PATCHES = (
     # (1A0A:2BA5h, 22045h), "mov ax,[bp-16h]" at 2211Fh: a distance of 2 made 1 for the game's melee
     # tests when the attacker's hands hold a polearm and no other weapon.
     Patch("polearm_reach", 0x2211F, bytes.fromhex("8b46ea"), _site(REACH_SITE, 3)),
+    # The line test's clear line (898:00A4h, 0DE24h; its "mov ax,0" at 0DEBAh), for the attack pointer's
+    # click and the computer's choice of a target: blocked for a shot at a target in no light, in
+    # starlight under the open sky, by an attacker without infravision (DSCLOG's UNSEEN; Combat &
+    # Tactics', Daaki's 2026-12-09; daynight.STARLIGHT)
+    Patch("unseen_target", 0xDEBA, bytes.fromhex("b80000"), _site(LINE_SITE, 3)),
     # The creature size rule (RULE_SIZE): a weapon's damage line about to be drawn (7286Fh's "push word
     # [bp+12h]" at 72A8Ah, the item box's, the inventory's and the Look box's): Shillelagh's 1D6+1, AD&D's
     # against a smaller target, its 2D4 the large one; and the item box's with its dice against a large
