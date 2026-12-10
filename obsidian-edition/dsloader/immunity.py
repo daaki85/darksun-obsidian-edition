@@ -78,7 +78,7 @@ def reason(gd, spell: int, target: int) -> Optional[str]:
     Action", "is undead: ..."), None when nothing says it can't (it may still save, or resist)."""
     r = RULES
     creature = gd.combatant_creature(target)
-    if creature is None or not 0 <= spell < 256:
+    if creature is None or spell < 0:  # (the sequel's go past 255, Id Insinuation 261: spell_record ends each table)
         return None
     rec, sheet = gd.spell_record(spell), gd.sheet(creature)
     if len(rec) < game.SPELL_SIZE or len(sheet) <= game.SHEET_RACE:

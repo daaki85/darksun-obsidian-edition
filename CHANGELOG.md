@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review findings, both games** (branch `claude/codex-review-fixes`, issues #699-#704): a band
+of people none of whom was left at the last look is a new band, so the next encounter's newcomer in an old
+creature slot carries its light (#699); a thri-kreen's dodged missile takes only its own damage roll off the dice
+log's tally, not the earlier hits' (#700); a damaged or empty `inventory-garments.zip` gives the Characters card
+the game's own figure (#701); the sequel's spells past 255 (Id Insinuation, 261) get their immunity line, Free
+Action and the rest (#702); the freeze report clean-up removes only the Loader's own `freeze-<date>-<time>.zip`,
+not a player's `freeze-before-upgrade.zip` (#703); Build both is offered only when the other game is found, even
+with the flag handed down from the Loader's own environment (#704). Each with a test that failed before.
+
 **Fixed: worn things carried into Wake of the Ravager** (branch `claude/nameless-items-check`): the Drake Armor,
 Shimmer Armor, Drake Shield, Storm Ring, Iron Necklace and Serpent Boots crossed as keepsakes, worn nowhere, their
 item box only a value. SSI's pairs for them name objects the sequel lacks, so the Loader's objects took no type of
