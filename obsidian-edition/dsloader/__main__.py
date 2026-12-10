@@ -189,9 +189,14 @@ def _sequel_party(path: str, sl_layout: Layout):
 
 def cmd_checks(args) -> None:
     from . import gpl, launch
-    game_dir = launch.find_game_dir(args.game_dir)
-    if game_dir is None:
-        raise CliError("Can't find the game folder; pass --game-dir.")
+    if args.game_dir:  # (the folder given is the one checked, never a remembered one in its place: #708)
+        if not os.path.isdir(args.game_dir):
+            raise CliError(f"No folder {args.game_dir}.")
+        game_dir = os.path.abspath(args.game_dir)
+    else:
+        game_dir = launch.find_game_dir()
+        if game_dir is None:
+            raise CliError("Can't find the game folder; pass --game-dir.")
     path = find_file(game_dir, "GPLDATA.GFF")
     if path is None:
         raise CliError(f"No GPLDATA.GFF in {game_dir}.")
@@ -439,8 +444,8 @@ def cmd_play(args) -> None:
                 guest = connect(argparse.Namespace(pid=dosbox.pid, host_base=None))
             except (CliError, GuestMemoryError, ProcessError, OSError):
                 time.sleep(1)
-        if guest is None:
-            return
+        if guest is None and not (dosbox.returncode == launch.BUILD_OTHER_EXIT and launch.STARTED):
+            return  # (closed before its memory could be read; Build both's exit goes on to the other game: #707)
         def new_log():
             # (the game's own: Shattered Lands' or the sequel's, by the helper it has loaded, as the window's)
             made = ravlog.make(guest)

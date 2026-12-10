@@ -387,6 +387,55 @@ class SettingsTests(unittest.TestCase):
         made.attach.assert_called_once()
         self.assertIn("The dice log follows Wake of the Ravager.", said)
 
+    def test_play_builds_the_other_game_when_closed_before_attaching(self):
+        """Build both chosen in windowless Play: the game exits with BUILD_OTHER_EXIT before its memory can be
+        read, and the other game is still built (#707), then the Loader's window opened."""
+        import tempfile
+        dosbox = mock.Mock(pid=7, returncode=launch.BUILD_OTHER_EXIT)
+        dosbox.poll.return_value = launch.BUILD_OTHER_EXIT
+        second = mock.Mock(returncode=0)
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "HERE", d), \
+                mock.patch.object(cli, "_ravager_dir", return_value=None), \
+                mock.patch.object(cli, "_game_dir", return_value="/sl"), \
+                mock.patch.object(launch, "launch", side_effect=[(dosbox, None), (second, None)]) as started, \
+                mock.patch.object(launch, "STARTED", "recompiled"), \
+                mock.patch.object(launch, "other_game_dir", return_value="/wotr"), \
+                mock.patch.object(launch, "built_line", return_value="built"), \
+                mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
+                mock.patch.object(launch, "release_game"), \
+                mock.patch.object(cli, "connect", side_effect=AssertionError("memory read")), \
+                mock.patch.dict(sys.modules, {"dsloader.viewer": mock.Mock()}), mock.patch("time.sleep"):
+            cli.cmd_play(argparse.Namespace(ravager=False))
+            window = sys.modules["dsloader.viewer"].run
+        self.assertEqual(started.call_args_list[1], mock.call("/wotr", "Play Dark Sun (in-game rolls)", build_only=True))
+        second.wait.assert_called_once()
+        window.assert_called_once()
+
+    def test_play_closed_before_attaching_ends_quietly(self):
+        """A game closed (exit 0) before its memory could be read: nothing more started."""
+        import tempfile
+        dosbox = mock.Mock(pid=7, returncode=0)
+        dosbox.poll.return_value = 0
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "HERE", d), \
+                mock.patch.object(cli, "_ravager_dir", return_value=None), \
+                mock.patch.object(cli, "_game_dir", return_value="/sl"), \
+                mock.patch.object(launch, "launch", return_value=(dosbox, None)) as started, \
+                mock.patch.object(launch, "STARTED", "recompiled"), \
+                mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
+                mock.patch.object(launch, "release_game"), mock.patch("time.sleep"):
+            cli.cmd_play(argparse.Namespace(ravager=False))
+        started.assert_called_once()
+
+    def test_checks_uses_the_folder_given(self):
+        """`checks --game-dir WRONG` says the folder is wrong, never checks a remembered one instead (#708)."""
+        import tempfile
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(launch, "find_game_dir", side_effect=AssertionError("searched")):
+            with self.assertRaisesRegex(cli.CliError, "No folder"):
+                cli.cmd_checks(argparse.Namespace(game_dir=os.path.join(d, "missing")))
+            with self.assertRaisesRegex(cli.CliError, "No GPLDATA.GFF in"):
+                cli.cmd_checks(argparse.Namespace(game_dir=d))
+
     def test_a_second_unreadable_file_keeps_the_first(self):
         for text in ("{cut", "{also cut"):
             with open(launch.SETTINGS, "w") as f:
