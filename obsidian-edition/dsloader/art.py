@@ -28,6 +28,7 @@ height rows of width bytes: 0 is clear, 254 the letter and 20 its shadow.
 
 import os
 import struct
+import zipfile
 from typing import Dict, List, Optional, Tuple
 
 from .gff import GffError, read_gff
@@ -354,8 +355,8 @@ class GameArt:
                 from . import inventoryart  # (the mod's own pictures, layered over the game's figure)
                 try:
                     rows = inventoryart.figure_rows(self.figures[number], number - FIGURE_FIRST, tuple(classes))
-                except (OSError, ValueError, struct.error, IndexError):
-                    rows = None
+                except (OSError, ValueError, struct.error, IndexError, zipfile.BadZipFile):
+                    rows = None  # (a garments archive damaged or empty, too: the game's own figure)
                 self._cache[key] = None if rows is None else [
                     [None if i is None else self.colours[i] for i in row] for row in rows]
             if self._cache[key]:
