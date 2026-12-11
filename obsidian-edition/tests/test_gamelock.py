@@ -422,9 +422,37 @@ class SettingsTests(unittest.TestCase):
                 mock.patch.object(launch, "launch", return_value=(dosbox, None)) as started, \
                 mock.patch.object(launch, "STARTED", "recompiled"), \
                 mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
+                mock.patch.object(launch, "game_end_note", return_value=None), \
                 mock.patch.object(launch, "release_game"), mock.patch("time.sleep"):
             cli.cmd_play(argparse.Namespace(ravager=False))
         started.assert_called_once()
+
+    def test_play_closed_with_an_error_before_attaching_is_told(self):
+        """An engine failing (exit 17) before its memory could be read: the player told why, a crash report saved."""
+        import tempfile
+        dosbox = mock.Mock(pid=7, returncode=17)
+        dosbox.poll.return_value = 17
+        said = []
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "HERE", d), \
+                mock.patch.object(cli, "_ravager_dir", return_value=None), \
+                mock.patch.object(cli, "_game_dir", return_value="/sl"), \
+                mock.patch.object(launch, "launch", return_value=(dosbox, None)), \
+                mock.patch.object(launch, "STARTED", "recompiled"), \
+                mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
+                mock.patch.object(launch, "game_end_note", return_value=None), \
+                mock.patch.object(launch, "dosbox_output", return_value=""), \
+                mock.patch.object(launch, "write_crash_report", return_value="/crash.txt") as report, \
+                mock.patch.object(launch, "crash_report", return_value="report"), \
+                mock.patch.object(launch, "release_game"), \
+                mock.patch.dict(sys.modules, {"tkinter": None}), \
+                mock.patch("builtins.print", lambda *a, **k: said.append(" ".join(map(str, a)))), mock.patch("time.sleep"):
+            cli.cmd_play(argparse.Namespace(ravager=False))
+            with open(os.path.join(d, "play.log")) as f:
+                log = f.read()
+        self.assertEqual(report.call_count, 1, log)
+        self.assertEqual(len(said), 1)
+        self.assertIn("closed with exit code 17.", said[0])
+        self.assertIn("/crash.txt", said[0])
 
     def test_checks_uses_the_folder_given(self):
         """`checks --game-dir WRONG` says the folder is wrong, never checks a remembered one instead (#708)."""

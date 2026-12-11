@@ -62,7 +62,7 @@ Releases, newest first (2.20.0 and older in the archive):
 **Fixed: Codex's second review findings** (branch `claude/codex-issues-706-708`, issues #706-#708): a thri-kreen's
 dodged missile no longer moves the dice log's wait for the target's HP onto itself, so an earlier hit's damage is
 still seen (#706); windowless Play goes on to build the other game when Build both closes the game before the dice
-log could read it (#707); `checks --game-dir` checks the folder given and says when it is wrong, never a remembered
+log could read it, and an engine failing that early is told with a crash report, not left silent (#707); `checks --game-dir` checks the folder given and says when it is wrong, never a remembered
 one in its place (#708). Each with a test that failed before.
 
 ## Pull request #694 ([merged 2026-12-10](https://github.com/daaki85/darksun-obsidian-edition/pull/694))
