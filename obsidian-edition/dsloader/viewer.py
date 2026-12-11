@@ -2033,9 +2033,11 @@ class Viewer:
                 return name
         return entry.speaker
 
-    def _journal_tick(self) -> None:
+    def _journal_tick(self, keep_place: bool = False) -> None:
         """The Journal tab kept up: new entries added at its end; drawn again when the game's
-        journal became another (a save loaded) or what to show was changed."""
+        journal became another (a save loaded) or what to show was changed. KEEP_PLACE: drawn
+        again only for entries added at the end, so a reader scrolled up stays where they were
+        (#717)."""
         kinds = dict(JOURNAL_SHOWS).get(self.journal_kind.get())
         wanted = self.journal_wanted.get().strip()
         text = self.journal_text
@@ -2058,7 +2060,8 @@ class Viewer:
             self._journal_drawn = state
             self.journal.take_added()
             entries = self.journal.shown()
-            shown = journal.chosen(entries, kinds, wanted)
+            shown = journal.chosen(entries, kinds, wanted, self._journal_speaker)
+            top = text.index("@0,0") if keep_place else None
             text.delete("1.0", "end")
             self._journal_place = (None, None)
             self._journal_insert(shown)
@@ -2066,14 +2069,17 @@ class Viewer:
             some = sum(1 for e in shown if e.kind != journal.CHOSEN)
             self.journal_count.set(f"{some} of {total}" if (kinds is not None or wanted) else
                                    (f"{total} entr{'y' if total == 1 else 'ies'}" if total else "Nothing yet"))
-            text.see("end")
+            if top is not None:
+                text.yview(top)
+            else:
+                text.see("end")
             return
         added = self.journal.take_added()
         if not added:
             return
         if kinds is not None or wanted:  # (a choice of entries: looked at whole, a reply with its talk)
             self._journal_drawn = (-1, None, None)
-            self._journal_tick()
+            self._journal_tick(keep_place=not self._following.get(text, True))
             return
         self._journal_insert(added)
         total = sum(1 for e in self.journal.shown() if e.kind != journal.CHOSEN)

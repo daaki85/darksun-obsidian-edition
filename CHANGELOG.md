@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review findings on the Loader's Journal** (branch `claude/journal-filter-fixes`, issues #717,
+#718): with a filter on, a new entry no longer throws a reader who scrolled up back to the end (#717); the
+"Only entries with" box finds a talk by the speaker's name as shown now, a portrait named after the talk was kept,
+and keeps the chosen reply with it (#718). Codex's tests from #719, which failed before.
+
 **Fixed: Codex's review findings on the Loader's window** (branch `claude/codex-issues-714-715`, issues #714,
 #715): the memory view labels a record near the start of RAM with the addresses and offsets its bytes were read
 from (#714, as #711 for `dump`); the party view's THAC0 row keeps one cell a character when a save can't be read,

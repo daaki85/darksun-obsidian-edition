@@ -353,9 +353,17 @@ def rows(entries: Iterable[Entry], speaker: Callable[[Entry], str] = lambda e: e
     return out
 
 
-def chosen(entries: Sequence[Entry], kinds: Optional[Sequence[str]] = None, wanted: str = "") -> List[Entry]:
+def chosen(entries: Sequence[Entry], kinds: Optional[Sequence[str]] = None, wanted: str = "",
+           speaker: Optional[Callable[[Entry], str]] = None) -> List[Entry]:
     """The entries of KINDS (None: all) that hold WANTED. A reply chosen goes with the talk it
-    answers: shown when that talk is, and a talk is shown when its answer holds WANTED too."""
+    answers: shown when that talk is, and a talk is shown when its answer holds WANTED too.
+    SPEAKER, given, names who says an entry as it is shown now (a portrait named after the talk
+    was kept), and WANTED is looked for in that name too (#718)."""
+    folded = wanted.casefold()
+
+    def holds(entry: Entry) -> bool:
+        return entry.matches(wanted) or (speaker is not None and folded in speaker(entry).casefold())
+
     out: List[Entry] = []
     for i, entry in enumerate(entries):
         if entry.kind == CHOSEN:
@@ -365,6 +373,6 @@ def chosen(entries: Sequence[Entry], kinds: Optional[Sequence[str]] = None, want
         if kinds is not None and entry.kind not in kinds:
             continue
         answer = entries[i + 1] if i + 1 < len(entries) and entries[i + 1].kind == CHOSEN else None
-        if not wanted or entry.matches(wanted) or (answer is not None and answer.matches(wanted)):
+        if not wanted or holds(entry) or (answer is not None and holds(answer)):
             out.append(entry)
     return out

@@ -4,9 +4,15 @@ from pathlib import Path
 from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import journal, viewer
+from dsloader import journal
+
+try:
+    from dsloader import viewer
+except ImportError:  # no tkinter in this Python
+    viewer = None
 
 
+@unittest.skipIf(viewer is None, "needs tkinter")
 class FilteredJournalScrollTests(unittest.TestCase):
     def test_unrelated_message_keeps_reader_on_an_earlier_talk(self):
         view = viewer.Viewer.__new__(viewer.Viewer)
