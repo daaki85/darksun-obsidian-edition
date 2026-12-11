@@ -114,13 +114,13 @@ def cmd_find_text(args) -> None:
     for addr in hits[:args.limit]:
         print(f"\n== {addr:#x}")
         start = max(addr - args.context, 0)
-        print(hexdump(data[start:addr + args.context], start))
+        print(hexdump(data[start:addr + len(args.text.encode("cp437", errors="replace")) + args.context], start))  # (the match whole: #710)
 
 
 def cmd_dump(args) -> None:
     guest = connect(args)
     addr = values.parse_int(args.address)
-    print(hexdump(guest.read(addr, values.parse_int(args.length)), addr))
+    print(hexdump(guest.read(addr, values.parse_int(args.length)), max(addr, 0)))  # (read clips below 0: labelled as read, #711)
 
 
 def _print_candidates(session: SearchSession, limit: int) -> None:
@@ -189,9 +189,14 @@ def _sequel_party(path: str, sl_layout: Layout):
 
 def cmd_checks(args) -> None:
     from . import gpl, launch
-    game_dir = launch.find_game_dir(args.game_dir)
-    if game_dir is None:
-        raise CliError("Can't find the game folder; pass --game-dir.")
+    if args.game_dir:  # (the folder given is the one checked, never a remembered one in its place: #708)
+        if not os.path.isdir(args.game_dir):
+            raise CliError(f"No folder {args.game_dir}.")
+        game_dir = os.path.abspath(args.game_dir)
+    else:
+        game_dir = launch.find_game_dir()
+        if game_dir is None:
+            raise CliError("Can't find the game folder; pass --game-dir.")
     path = find_file(game_dir, "GPLDATA.GFF")
     if path is None:
         raise CliError(f"No GPLDATA.GFF in {game_dir}.")
@@ -306,7 +311,10 @@ def _game_dir(args) -> str:
     """The game folder: remembered, found, or asked for (and then remembered)."""
     from . import launch
     _engine_args(args)  # (the recompiled program first: with it the game folder needs no DOSBox)
-    game_dir = launch.find_game_dir(args.game_dir)
+    given = getattr(args, "game_dir", None)
+    if given and not launch.is_game_dir(given):  # (never a remembered copy, with its own saves, in its place: #712)
+        raise CliError(f"{given} has no {launch.game_dir_wanted()}.")
+    game_dir = launch.find_game_dir(given)
     if game_dir is None:
         import tkinter
         from tkinter import filedialog
@@ -422,6 +430,7 @@ def cmd_play(args) -> None:
         if ravager_dir:
             title = "Wake of the Ravager (in-game rolls)"
         game_dir = ravager_dir or _game_dir(args)
+        started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
         dosbox, problem = launch.launch(game_dir, "Play " + title)
         if problem:
             tell(f"The in-game additions can't run with this copy of the game ({problem}). "
@@ -439,8 +448,8 @@ def cmd_play(args) -> None:
                 guest = connect(argparse.Namespace(pid=dosbox.pid, host_base=None))
             except (CliError, GuestMemoryError, ProcessError, OSError):
                 time.sleep(1)
-        if guest is None:
-            return
+        # (guest None: closed before its memory could be read; the loop below is skipped and its end handled
+        # as an attached game's: Build both goes on to the other game (#707), an error exit is told, a clean one quiet)
         def new_log():
             # (the game's own: Shattered Lands' or the sequel's, by the helper it has loaded, as the window's)
             made = ravlog.make(guest)
@@ -450,7 +459,6 @@ def cmd_play(args) -> None:
             made.learned_speakers = launch.learned_speakers()
             return made
         log = None
-        started = time.time()
         said = collections.deque(maxlen=300)  # the dice log's and dialogue's last lines, for a crash report
         talk = collections.deque(maxlen=80)
         attached = False

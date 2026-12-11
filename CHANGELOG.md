@@ -24,7 +24,7 @@ may name the part it is about (**Fixed: the game**, **Fixed: DSCLOG**) or say
 where the changes came from, in brackets.
 
 Releases, newest first (2.20.0 and older in the archive):
-[2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
+[2.21.3](#pull-request-694-merged-2026-12-10) (#694), [2.21.2](#pull-request-681-merged-2026-12-08) (#681), [2.21.1](#pull-request-658-merged-2026-12-08) (#658), [2.21.0](#pull-request-654-merged-2026-12-07) (#654), [2.20.4](#pull-request-560-merged-2026-12-02) (#560), [2.20.3](#pull-request-554-merged-2026-12-02) (#554), [2.20.2](#pull-request-543-merged-2026-12-02) (#543), [2.20.1](#pull-request-515-merged-2026-12-01) (#515), [2.20.0](CHANGELOG-archive.md#pull-request-487-merged-2026-11-30) (#487), [2.19.2](CHANGELOG-archive.md#pull-request-127-merged-2026-11-20) (#127), [2.19.1](CHANGELOG-archive.md#pull-request-124-merged-2026-11-20) (#124), [2.19.0](CHANGELOG-archive.md#pull-request-119-merged-2026-11-19) (#119), [2.18.0](CHANGELOG-archive.md#pull-request-95-merged-2026-11-16) (#95), [2.17.1](CHANGELOG-archive.md#pull-request-94-merged-2026-11-11)
 (#94), [2.17.0](CHANGELOG-archive.md#pull-request-93-merged-2026-11-11) (#93),
 [2.16.1](CHANGELOG-archive.md#pull-request-91-merged-2026-11-11) (#91), [2.16.0](CHANGELOG-archive.md#pull-request-90-merged-2026-11-11)
 (#90), [2.15.0](CHANGELOG-archive.md#pull-request-89-merged-2026-11-10) (#89),
@@ -58,6 +58,52 @@ Releases, newest first (2.20.0 and older in the archive):
 [1.0.0](CHANGELOG-archive.md#pull-request-12-merged-2026-10-02) (#12).
 
 ## Unreleased (branch `obsidian-edition`)
+
+**Fixed: Codex's review findings on the Loader's window** (branch `claude/codex-issues-714-715`, issues #714,
+#715): the memory view labels a record near the start of RAM with the addresses and offsets its bytes were read
+from (#714, as #711 for `dump`); the party view's THAC0 row keeps one cell a character when a save can't be read,
+so the later characters' weapons stay under their names (#715). Each with a test that failed before.
+
+**Fixed: Codex's third review findings, the Loader's command line** (branch `claude/codex-issues-710-712`, issues
+#710-#712): `find-text` shows the whole match and the context after it (#710); `dump` from below address 0
+labels the bytes with the addresses they were read from (#711); `launch` and `play` with `--game-dir` naming a
+folder that isn't the game say so, never starting the remembered Shattered Lands copy in its place (#712;
+`--ravager FOLDER` already did). Each with a test that failed before.
+
+**Fixed: Codex's second review findings** (branch `claude/codex-issues-706-708`, issues #706-#708): a thri-kreen's
+dodged missile no longer moves the dice log's wait for the target's HP onto itself, so an earlier hit's damage is
+still seen (#706); windowless Play goes on to build the other game when Build both closes the game before the dice
+log could read it, and an engine failing that early is told with a crash report, not left silent (#707); `checks --game-dir` checks the folder given and says when it is wrong, never a remembered
+one in its place (#708). Each with a test that failed before.
+
+## Pull request #694 ([merged 2026-12-10](https://github.com/daaki85/darksun-obsidian-edition/pull/694))
+
+Obsidian Edition 2.21.3 ([release notes](release-notes/v2.21.3.md)).
+
+**Docs: the release made level** (branch `claude/release-2-21-3`): the version is 2.21.3 in `dsloader`, the
+patch notes and the front page; the release notes; the manual pages rebuilt.
+
+**Docs: the race notes kept short** (branch `claude/release-2-21-3`, Daaki's ask): CHARACTERS.md's race table, which the
+creation screen's race box in Recompiled's wide view reads, says "poison saving throw bonus" for dwarves and halflings
+(the +1 per 3.5 CON is in HOW-THE-GAME-WORKS) and "infravision" alone for dwarves, elves and half-elves.
+
+**Fixed: Codex's review findings, both games** (branch `claude/codex-review-fixes`, issues #699-#704): a band
+of people none of whom was left at the last look is a new band, so the next encounter's newcomer in an old
+creature slot carries its light (#699); a thri-kreen's dodged missile takes only its own damage roll off the dice
+log's tally, not the earlier hits' (#700); a damaged or empty `inventory-garments.zip` gives the Characters card
+the game's own figure (#701); the sequel's spells past 255 (Id Insinuation, 261) get their immunity line, Free
+Action and the rest (#702); the freeze report clean-up removes only the Loader's own `freeze-<date>-<time>.zip`,
+not a player's `freeze-before-upgrade.zip` (#703); Build both is offered only when the other game is found, even
+with the flag handed down from the Loader's own environment (#704). Each with a test that failed before.
+
+**Fixed: worn things carried into Wake of the Ravager** (branch `claude/nameless-items-check`): the Drake Armor,
+Shimmer Armor, Drake Shield, Storm Ring, Iron Necklace and Serpent Boots crossed as keepsakes, worn nowhere, their
+item box only a value. SSI's pairs for them name objects the sequel lacks, so the Loader's objects took no type of
+theirs; they now take the sequel's own leather armour, leather shield, ring, necklace and boots types
+(`ravitems.SL_WORN_TYPES`), and an earlier transfer's are made again. Played in both engines: the box reads
+Leather, AC bonus 2, and Jenna wears the Drake Armor, AC 3 to 2
+([log](playtest/logs/2026-12-09-ravager-carried-names-and-armour.md)). The names that went blank on Recompiled were a
+test run without the dice log, which writes them; no change there.
 
 **Docs: tonight's changes checked** (branch `claude/docs-tonights-merges`): the dice log page gives GUARD's line
 (`Seneca, on Guard, strikes Templar as it steps into reach`), and RAVAGER.md's Day and night row names the sequel's

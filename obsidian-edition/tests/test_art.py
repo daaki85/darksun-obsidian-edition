@@ -89,6 +89,24 @@ class GameArtTests(unittest.TestCase):
         self.assertIsNone(missing.font)
         self.assertIsNone(missing.portrait(119))
 
+    def test_damaged_garments_archive_gives_the_games_figure(self):
+        """Codex #701: an empty or cut-short inventory-garments.zip: the Characters card still shows the
+        game's own figure (both games' cards use this)."""
+        import tempfile
+        from pathlib import Path
+        from unittest import mock
+        from dsloader import inventoryart
+        chunk = picture(2, 1, {0: [(0, [2, 1, 2])]})
+        for damaged in (b"", b"PK\x03\x04 cut short"):
+            with self.subTest(damaged=damaged), tempfile.TemporaryDirectory() as folder:
+                archive = Path(folder, "inventory-garments.zip")
+                archive.write_bytes(damaged)
+                game = art.GameArt(None)
+                game.figures[20000] = chunk
+                game.colours = [(i, i, i) for i in range(256)]
+                with mock.patch.object(inventoryart, "ARCHIVE", archive):
+                    self.assertEqual(game.figure(1, 1, (1,)), [[(1, 1, 1), (2, 2, 2)]])
+
 
 if __name__ == "__main__":
     unittest.main()

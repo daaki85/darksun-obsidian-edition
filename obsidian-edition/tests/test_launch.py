@@ -83,12 +83,13 @@ class LaunchTests(unittest.TestCase):
 
                 def start(game_dir, what):
                     started_with.append(launch.load_settings())
-                    return mock.Mock(poll=mock.Mock(return_value=0)), None
+                    return mock.Mock(poll=mock.Mock(return_value=0), returncode=0), None  # (a clean close: nothing told)
 
                 with mock.patch.object(launch, "SETTINGS", settings), \
                         mock.patch.object(launch, "HERE", folder), \
                         mock.patch.object(ravager, "find_dir", return_value=folder), \
                         mock.patch.object(launch, "launch", side_effect=start), \
+                        mock.patch.object(launch, "game_end_note", return_value=None), \
                         mock.patch.dict(sys.modules, {"dsloader.viewer": stand_in}):
                     launch.save_settings({"fullscreen": True, "window_scale": 2})
                     result = cli.main([command, "--ravager", folder, "--windowed", "--window-scale", "4"])
@@ -206,6 +207,9 @@ class LaunchTests(unittest.TestCase):
                 self.assertEqual(launch.build_both_env({}, program, wotr), {launch.BUILD_BOTH_ENV: "1"})
                 launch.other_game_dir = lambda game: None           # (the other game not found)
                 self.assertEqual(launch.build_both_env({}, program, wotr), {})
+                inherited = {launch.BUILD_BOTH_ENV: "0", "PATH": "x"}  # (Codex #704: a parent's flag not passed on)
+                self.assertEqual(launch.build_both_env(inherited, program, wotr), {"PATH": "x"})
+                self.assertEqual(launch.build_both_env(inherited, program, sl), {"PATH": "x"})
                 self.assertEqual(launch.built_line(wotr).split(". ")[0], "Both games are built (Wake of the Ravager just now)")
                 self.assertIn("Shattered Lands just now", launch.built_line(sl))
                 launch.other_game_dir = lambda game: sl             # (the second build: no offer, no question)

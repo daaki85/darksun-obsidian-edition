@@ -196,6 +196,26 @@ class PlacementTests(unittest.TestCase):
                 self.assertEqual(npclights.live_rules(gd, rv, 0x02 if not rv else 0x32, table),
                                  {(npclights.BAND, 4): kind})
 
+    def test_a_band_gone_for_a_poll_is_a_new_band_in_an_old_slot(self):
+        """Codex #699: a band in slots 8-10 (8 lit), a poll with none of them, then one of the next band in
+        slot 9: the newcomer carries the band's light, not the absent slot 8."""
+        self.homes.return_value = {}
+        for rv, obj in ((False, 289), (True, 204)):
+            with self.subTest(rv=rv):
+                if rv:
+                    ravlog.apply_layout()
+                    self.addCleanup(ravlog.restore_layout)
+                gd = Mock()
+                area = 0x32 if rv else 0x02
+                kind = (npclights.RAV_BANDS if rv else npclights.SL_BANDS)[obj]
+                table = self.band_table(rv, obj, 3)
+                gd.combatants.return_value = {4: 8, 5: 9, 6: 10}
+                self.assertEqual(npclights.live_rules(gd, rv, area, table), {(npclights.BAND, 4): kind})
+                gd.combatants.return_value = {}
+                self.assertEqual(npclights.live_rules(gd, rv, area, table), {})
+                gd.combatants.return_value = {4: 9}
+                self.assertEqual(npclights.live_rules(gd, rv, area, table), {(npclights.BAND, 4): kind})
+
     def test_no_band_light_where_the_object_has_a_placement(self):
         gd = Mock()
         self.homes.return_value = {121: (55, 72, 66)}

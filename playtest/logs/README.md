@@ -527,6 +527,8 @@ schedules and diffs a log made or used.
 | [2026-12-09](2026-12-09-moolite-claims.md) | moolite/darksun's three rules claims (dagger -2: Biofeedback on the target; THAC0 by hit dice: wrong; no morale roll: borne out, 162 attacks by foes at 1 HP) and DOSBox-X's own debugger over a socket |
 | [2026-12-09](2026-12-09-guard-strikes.md) | GUARD strikes an enemy that steps up again, both games; walking out of reach still draws blows |
 | [2026-12-09](2026-12-09-trailer-wide-view.md) | The new trailer's footage on Recompiled's wide view, both games: what was recorded, the creation board's notes (`DS_WIDE_CREATION`), the clicks at 1920x1080 |
+| [2026-12-09](2026-12-09-priest-six-names.md) | The 6th-level priest spells' names and descriptions on the USE screen, both games, DOSBox and Recompiled (4:3 and wide): all right, the trailer's blank names not reproduced |
+| [2026-12-09](2026-12-09-ravager-carried-names-and-armour.md) | A party carried into Wake of the Ravager: its items named on Recompiled with the dice log (blank without it), and the Drake Armor, Shimmer Armor, Drake Shield, Storm Ring and Iron Necklace worn as the sequel's own types, not keepsakes, both engines |
 
 ## files/
 
@@ -654,3 +656,8 @@ schedules and diffs a log made or used.
 | [2026-12-09-rav-wide-inventory-aranda.png](files/2026-12-09-rav-wide-inventory-aranda.png) | [The same](2026-12-09-wide-effects-read-lang.md): a picture the log names |
 | [2026-12-09-sl-43-effects-cilla.png](files/2026-12-09-sl-43-effects-cilla.png) | [The same](2026-12-09-wide-effects-read-lang.md): a picture the log names |
 | [2026-12-09-rav-43-effects-aranda.png](files/2026-12-09-rav-43-effects-aranda.png) | [The same](2026-12-09-wide-effects-read-lang.md): a picture the log names |
+| [2026-12-09-rec-carried-names-dice-log.png](files/2026-12-09-rec-carried-names-dice-log.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
+| [2026-12-09-rec-carried-names-no-dice-log.png](files/2026-12-09-rec-carried-names-no-dice-log.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
+| [2026-12-09-rav-drake-armor-box-before-after.png](files/2026-12-09-rav-drake-armor-box-before-after.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
+| [2026-12-09-rav-jenna-wears-drake-armor.png](files/2026-12-09-rav-jenna-wears-drake-armor.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
+| [2026-12-09-rec-wide-drake-armor-box.png](files/2026-12-09-rec-wide-drake-armor-box.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
