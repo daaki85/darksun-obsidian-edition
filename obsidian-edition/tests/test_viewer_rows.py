@@ -12,9 +12,11 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 try:
-    from dsloader import viewer
+    import tkinter  # noqa: F401  (the only thing allowed to be missing: the viewer's own imports must not hide)
 except ImportError:  # no tkinter in this Python
     viewer = None
+else:
+    from dsloader import viewer
 from dsloader import game
 from dsloader.guestmem import GuestMemory
 from dsloader.process import FileMemory
