@@ -2443,13 +2443,18 @@ class Viewer:
         for s in slots:
             addr = s[1].get("creature")
             index = (addr - table) // game.CREATURE_SIZE if addr is not None else None
+            known = index is not None and 0 <= index < game.PARTY_SIZE
+            hit = save = ""  # (one cell each a member, whichever read fails: #715)
             try:
-                known = index is not None and 0 <= index < game.PARTY_SIZE
-                hits.append(", ".join(f"{h.thac0} {h.name}" for h in gd.weapon_hits(index)) if known and gd.items_readable(index) else "")
-                saves.append(" ".join(str(x.needs) for x in gd.saves_now(index)) if known else "")
+                hit = ", ".join(f"{h.thac0} {h.name}" for h in gd.weapon_hits(index)) if known and gd.items_readable(index) else ""
             except (struct.error, IndexError, ValueError):
-                hits.append("")
-                saves.append("")
+                pass
+            try:
+                save = " ".join(str(x.needs) for x in gd.saves_now(index)) if known else ""
+            except (struct.error, IndexError, ValueError):
+                pass
+            hits.append(hit)
+            saves.append(save)
         return [(labels[0], hits), (labels[1], saves)]
 
     def _member_slots(self, slots) -> List[list]:
@@ -2597,8 +2602,8 @@ class Viewer:
                                "Search for the character's name above, pick the hit\n"
                                "that looks like their record, and press Assign.", [])
             return
-        self.hex_start = base - self.layout.hex_before
-        self.hex_data = self.guest.read(self.hex_start, self.layout.hex_before + self.layout.hex_after)
+        self.hex_start = max(base - self.layout.hex_before, 0)  # (read clips below 0: rows labelled as read, #714)
+        self.hex_data = self.guest.read(self.hex_start, base + self.layout.hex_after - self.hex_start)
         now = time.monotonic()
         for i, b in enumerate(self.hex_data):
             addr = self.hex_start + i

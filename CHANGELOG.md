@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review findings on the Loader's window** (branch `claude/codex-issues-714-715`, issues #714,
+#715): the memory view labels a record near the start of RAM with the addresses and offsets its bytes were read
+from (#714, as #711 for `dump`); the party view's THAC0 row keeps one cell a character when a save can't be read,
+so the later characters' weapons stay under their names (#715). Each with a test that failed before.
+
 **Fixed: Codex's third review findings, the Loader's command line** (branch `claude/codex-issues-710-712`, issues
 #710-#712): `find-text` shows the whole match and the context after it (#710); `dump` from below address 0
 labels the bytes with the addresses they were read from (#711); `launch` and `play` with `--game-dir` naming a
