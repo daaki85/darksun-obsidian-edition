@@ -1423,6 +1423,25 @@ class SaveTests(unittest.TestCase):
         log.describe(e, now=2.1)
         self.assertNotIn(STALKER, log._hits)
 
+    def test_dodges_keep_the_earlier_hits_wait(self):
+        """Codex #706: a hit of 10 at second 0 that took nothing, then two missiles dodged at seconds 1 and 2:
+        "takes none" still comes HIT_WAIT after the first hit, not after the last dodge."""
+        log = make_game()
+        m = log.guest.mem
+        stalker = CREATURES + STALKER * game.CREATURE_SIZE
+        struct.pack_into("<h", m, stalker, 30)
+        log.hp_changes(0.0)
+        log._hit(STALKER, 10, 0.0)
+        e = entry(raw_for(12, 20), dicelog.DICE_SITE, words(0, 0, 1, 20), words(0, 0, 0x29),
+                  parent_code=dicelog.DiceLog.DODGE_RETURN)
+        for t in (1.0, 2.0):
+            log._hit(STALKER, 6, t)
+            log.describe(e, now=t + 0.05)
+        self.assertEqual(log._hits[STALKER]["hits"], [10])
+        out = log.unhurt(dicelog.HIT_WAIT + 0.01)
+        self.assertEqual(len(out), 1)
+        self.assertIn("takes none of the 10 damage", out[0])
+
     def test_charges(self):
         """A negative duration unit: the effect lasts that many uses (Stoneskin: 1 a level + 1d4)."""
         log = make_game()

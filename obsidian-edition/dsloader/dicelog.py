@@ -2699,7 +2699,7 @@ class DiceLog:
 
     def _retire_last_hit(self, target: int) -> None:
         """Drop the newest hit on TARGET (a dodged missile's damage roll), keeping the earlier hits still to
-        be seen in its HP and their times (Codex #700)."""
+        be seen in its HP and their times (Codex #700), and the wait for its HP from the newest of them (#706)."""
         entry = self._hits.get(target)
         if not entry:
             return
@@ -2709,6 +2709,8 @@ class DiceLog:
             entry["times"].pop()
         if not entry["hits"]:
             del self._hits[target]
+        elif entry.get("times"):
+            entry["at"] = entry["times"][-1]  # (the wait runs from the newest hit left, not the dodged one: #706)
 
     def _hits_seen(self, index: int, lost: int, hp: int) -> Tuple[int, str, List[int]]:
         """The weapon hits a fall of LOST HP (to HP) took in, in the order they landed: (their

@@ -189,9 +189,14 @@ def _sequel_party(path: str, sl_layout: Layout):
 
 def cmd_checks(args) -> None:
     from . import gpl, launch
-    game_dir = launch.find_game_dir(args.game_dir)
-    if game_dir is None:
-        raise CliError("Can't find the game folder; pass --game-dir.")
+    if args.game_dir:  # (the folder given is the one checked, never a remembered one in its place: #708)
+        if not os.path.isdir(args.game_dir):
+            raise CliError(f"No folder {args.game_dir}.")
+        game_dir = os.path.abspath(args.game_dir)
+    else:
+        game_dir = launch.find_game_dir()
+        if game_dir is None:
+            raise CliError("Can't find the game folder; pass --game-dir.")
     path = find_file(game_dir, "GPLDATA.GFF")
     if path is None:
         raise CliError(f"No GPLDATA.GFF in {game_dir}.")
@@ -422,6 +427,7 @@ def cmd_play(args) -> None:
         if ravager_dir:
             title = "Wake of the Ravager (in-game rolls)"
         game_dir = ravager_dir or _game_dir(args)
+        started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
         dosbox, problem = launch.launch(game_dir, "Play " + title)
         if problem:
             tell(f"The in-game additions can't run with this copy of the game ({problem}). "
@@ -439,8 +445,8 @@ def cmd_play(args) -> None:
                 guest = connect(argparse.Namespace(pid=dosbox.pid, host_base=None))
             except (CliError, GuestMemoryError, ProcessError, OSError):
                 time.sleep(1)
-        if guest is None:
-            return
+        # (guest None: closed before its memory could be read; the loop below is skipped and its end handled
+        # as an attached game's: Build both goes on to the other game (#707), an error exit is told, a clean one quiet)
         def new_log():
             # (the game's own: Shattered Lands' or the sequel's, by the helper it has loaded, as the window's)
             made = ravlog.make(guest)
@@ -450,7 +456,6 @@ def cmd_play(args) -> None:
             made.learned_speakers = launch.learned_speakers()
             return made
         log = None
-        started = time.time()
         said = collections.deque(maxlen=300)  # the dice log's and dialogue's last lines, for a crash report
         talk = collections.deque(maxlen=80)
         attached = False
