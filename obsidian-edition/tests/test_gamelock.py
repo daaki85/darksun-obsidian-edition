@@ -457,6 +457,55 @@ class SettingsTests(unittest.TestCase):
         self.assertIn("/crash.txt", said[0])
         self.assertLessEqual(output.call_args[0][1], launched[0])
 
+    def test_find_text_shows_the_match_whole(self):
+        """find-text's dump holds the whole match and the context after it (#710)."""
+        from dsloader.guestmem import GuestMemory
+        from dsloader.process import FileMemory
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "ram")
+            with open(path, "wb") as f:
+                f.write(b"0123Daaki4567")
+            guest = GuestMemory(FileMemory(path), 0, 13)
+            for context, shown in ((2, "23Daaki45"), (0, "Daaki")):
+                said = []
+                with mock.patch.object(cli, "connect", return_value=guest), \
+                        mock.patch("builtins.print", lambda *a, **k: said.append(" ".join(map(str, a)))):
+                    cli.cmd_find_text(argparse.Namespace(text="Daaki", case_sensitive=False, limit=5, context=context))
+                self.assertTrue(said[-1].rstrip().endswith(" " + shown), said)
+            guest.proc.close()
+
+    def test_dump_below_zero_labels_the_bytes_read(self):
+        """dump -4 8 shows guest bytes 0-3 at 00000000, not at -0000004 (#711)."""
+        from dsloader.guestmem import GuestMemory
+        from dsloader.process import FileMemory
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "ram")
+            with open(path, "wb") as f:
+                f.write(b"ABCD")
+            guest = GuestMemory(FileMemory(path), 0, 4)
+            said = []
+            with mock.patch.object(cli, "connect", return_value=guest), \
+                    mock.patch("builtins.print", lambda *a, **k: said.append(" ".join(map(str, a)))):
+                cli.cmd_dump(argparse.Namespace(address="-4", length="8"))
+                cli.cmd_dump(argparse.Namespace(address="2", length="8"))
+            guest.proc.close()
+        self.assertTrue(said[0].startswith("00000000  41 42 43 44"), said)
+        self.assertTrue(said[1].startswith("00000002  43 44"), said)
+
+    def test_a_wrong_game_dir_is_said_never_a_remembered_one_started(self):
+        """launch/play --game-dir MISTYPED: said, not the remembered Shattered Lands copy started (#712)."""
+        with tempfile.TemporaryDirectory() as d, \
+                mock.patch.object(cli, "_engine_args"), \
+                mock.patch.object(launch, "is_game_dir", side_effect=lambda f: f == "/remembered"), \
+                mock.patch.object(launch, "find_game_dir", side_effect=AssertionError("searched")), \
+                mock.patch.object(launch, "game_dir_wanted", return_value="DSUN.EXE"):
+            with self.assertRaisesRegex(cli.CliError, "missing has no DSUN.EXE"):
+                cli._game_dir(argparse.Namespace(game_dir=os.path.join(d, "missing")))
+        with mock.patch.object(cli, "_engine_args"), mock.patch.object(cli, "_remember"), \
+                mock.patch.object(launch, "find_game_dir", return_value="/remembered") as found:
+            self.assertEqual(cli._game_dir(argparse.Namespace(game_dir=None)), os.path.abspath("/remembered"))
+        found.assert_called_once_with(None)
+
     def test_checks_uses_the_folder_given(self):
         """`checks --game-dir WRONG` says the folder is wrong, never checks a remembered one instead (#708)."""
         import tempfile

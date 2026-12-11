@@ -114,13 +114,13 @@ def cmd_find_text(args) -> None:
     for addr in hits[:args.limit]:
         print(f"\n== {addr:#x}")
         start = max(addr - args.context, 0)
-        print(hexdump(data[start:addr + args.context], start))
+        print(hexdump(data[start:addr + len(args.text.encode("cp437", errors="replace")) + args.context], start))  # (the match whole: #710)
 
 
 def cmd_dump(args) -> None:
     guest = connect(args)
     addr = values.parse_int(args.address)
-    print(hexdump(guest.read(addr, values.parse_int(args.length)), addr))
+    print(hexdump(guest.read(addr, values.parse_int(args.length)), max(addr, 0)))  # (read clips below 0: labelled as read, #711)
 
 
 def _print_candidates(session: SearchSession, limit: int) -> None:
@@ -311,7 +311,10 @@ def _game_dir(args) -> str:
     """The game folder: remembered, found, or asked for (and then remembered)."""
     from . import launch
     _engine_args(args)  # (the recompiled program first: with it the game folder needs no DOSBox)
-    game_dir = launch.find_game_dir(args.game_dir)
+    given = getattr(args, "game_dir", None)
+    if given and not launch.is_game_dir(given):  # (never a remembered copy, with its own saves, in its place: #712)
+        raise CliError(f"{given} has no {launch.game_dir_wanted()}.")
+    game_dir = launch.find_game_dir(given)
     if game_dir is None:
         import tkinter
         from tkinter import filedialog

@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's third review findings, the Loader's command line** (branch `claude/codex-issues-710-712`, issues
+#710-#712): `find-text` shows the whole match and the context after it (#710); `dump` from below address 0
+labels the bytes with the addresses they were read from (#711); `launch` and `play` with `--game-dir` naming a
+folder that isn't the game say so, never starting the remembered Shattered Lands copy in its place (#712;
+`--ravager FOLDER` already did). Each with a test that failed before.
+
 **Fixed: Codex's second review findings** (branch `claude/codex-issues-706-708`, issues #706-#708): a thri-kreen's
 dodged missile no longer moves the dice log's wait for the target's HP onto itself, so an earlier hit's damage is
 still seen (#706); windowless Play goes on to build the other game when Build both closes the game before the dice
