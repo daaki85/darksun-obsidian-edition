@@ -427,6 +427,7 @@ def cmd_play(args) -> None:
         if ravager_dir:
             title = "Wake of the Ravager (in-game rolls)"
         game_dir = ravager_dir or _game_dir(args)
+        started = time.time()  # (before the launch: the engine's output files of this run are newer, not older)
         dosbox, problem = launch.launch(game_dir, "Play " + title)
         if problem:
             tell(f"The in-game additions can't run with this copy of the game ({problem}). "
@@ -455,7 +456,6 @@ def cmd_play(args) -> None:
             made.learned_speakers = launch.learned_speakers()
             return made
         log = None
-        started = time.time()
         said = collections.deque(maxlen=300)  # the dice log's and dialogue's last lines, for a crash report
         talk = collections.deque(maxlen=80)
         attached = False

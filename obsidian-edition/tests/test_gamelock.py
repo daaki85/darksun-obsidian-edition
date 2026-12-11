@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from unittest import mock
 
@@ -433,14 +434,15 @@ class SettingsTests(unittest.TestCase):
         dosbox = mock.Mock(pid=7, returncode=17)
         dosbox.poll.return_value = 17
         said = []
+        launched = []  # (the time of the launch: the engine's output is read from files written since before it)
         with tempfile.TemporaryDirectory() as d, mock.patch.object(launch, "HERE", d), \
                 mock.patch.object(cli, "_ravager_dir", return_value=None), \
                 mock.patch.object(cli, "_game_dir", return_value="/sl"), \
-                mock.patch.object(launch, "launch", return_value=(dosbox, None)), \
+                mock.patch.object(launch, "launch", side_effect=lambda *a, **k: (launched.append(time.time()), (dosbox, None))[1]), \
                 mock.patch.object(launch, "STARTED", "recompiled"), \
                 mock.patch.object(launch, "LAST_SETTINGS", {}), mock.patch.object(launch, "left_out_line", return_value=None), \
                 mock.patch.object(launch, "game_end_note", return_value=None), \
-                mock.patch.object(launch, "dosbox_output", return_value=""), \
+                mock.patch.object(launch, "dosbox_output", return_value="") as output, \
                 mock.patch.object(launch, "write_crash_report", return_value="/crash.txt") as report, \
                 mock.patch.object(launch, "crash_report", return_value="report"), \
                 mock.patch.object(launch, "release_game"), \
@@ -453,6 +455,7 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(len(said), 1)
         self.assertIn("closed with exit code 17.", said[0])
         self.assertIn("/crash.txt", said[0])
+        self.assertLessEqual(output.call_args[0][1], launched[0])
 
     def test_checks_uses_the_folder_given(self):
         """`checks --game-dir WRONG` says the folder is wrong, never checks a remembered one instead (#708)."""
