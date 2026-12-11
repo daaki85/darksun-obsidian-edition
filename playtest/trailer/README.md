@@ -16,6 +16,8 @@ project's files (`trailer/`), never in this public repository.
 | `pagerec.js URL OUTDIR SECONDS` | A manual page scrolling, as 30 PNGs a second at 1920x1080 (playwright, 1280x720 at 1.5x), for `ffmpeg -framerate 30 -i f%04d.png`: the bug-list shot (v2 on). |
 | `bed.sh D OUT` | The music bed (v10): the pieces levelled and crossfaded (RES 13 after RES 12 under the longer montage, Track02 back from 178 s), D seconds long, then `alimiter`. |
 | `spec.json` | The cut: each segment's clip, start, length, captions, fades. |
+| `compose_wide.py [N...]` | The 2026-12-09 cut: footage already 1920x1080 (Recompiled's wide view, the window that size), each segment of `spec_wide.py` with its caption (bottom, top, or `topleft` beside the fight's status box), splits of two DOSBox 640x480 clips with labels, the Loader's window padded; then `video.mp4`. [Its log](../logs/2026-12-09-trailer-wide-view.md). |
+| `spec_wide.py`, `cards_wide.py` | That cut's segments and its title and end cards. |
 
 The music bed and the final file (ffmpeg, in the log): the intro's music (CINE.GFF's GSEQ 26) from 16.6 s so its
 first big hit lands on the title card, Ravager's `MUSIC/Track02.ogg` under its shots, RES 12 under the montage,

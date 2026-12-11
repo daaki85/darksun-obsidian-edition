@@ -334,6 +334,10 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   which writes them (start_dice does it; after `ravload_recomp.sh` start `widedice.py $WORK/widesheet PID` by hand).
   Without it those lines are missing and the natural attacks' THAC0 reads "-", as for a player whose program
   can't read the file. The wide view needs a bigger window: `xdotool windowsize W 1280 720`, then I.
+- **The wide creation board's notes need `DS_WIDE_CREATION`** (2026-12-09, logs/2026-12-09-trailer-wide-view.md): the
+  Loader's launch writes the file (`creationinfo.write(PATH)`); a program started without it shows the plain 4:3 board.
+  That log has the board's clicks at 1920x1080. In a fight `camera.py` does nothing on the wide view, and the sequel's
+  hour is `ravclock.py`'s (`gameclock.py` is Shattered Lands' only).
   `widedice.py` also sets the helpers' `EF_WIDE` (no READ LANG. on the Effects screen) whatever `DS_WIDE` says, as a
   Loader that started the game wide would: for a 4:3 check (`DS_WIDE=0`) attach `python3 -m dsloader dicelog --pid PID`
   from `obsidian-edition/` instead (2026-12-09, logs/2026-12-09-wide-effects-read-lang.md). At 1920x1080, E on the map
