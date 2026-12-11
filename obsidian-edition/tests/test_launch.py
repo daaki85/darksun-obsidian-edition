@@ -83,12 +83,13 @@ class LaunchTests(unittest.TestCase):
 
                 def start(game_dir, what):
                     started_with.append(launch.load_settings())
-                    return mock.Mock(poll=mock.Mock(return_value=0)), None
+                    return mock.Mock(poll=mock.Mock(return_value=0), returncode=0), None  # (a clean close: nothing told)
 
                 with mock.patch.object(launch, "SETTINGS", settings), \
                         mock.patch.object(launch, "HERE", folder), \
                         mock.patch.object(ravager, "find_dir", return_value=folder), \
                         mock.patch.object(launch, "launch", side_effect=start), \
+                        mock.patch.object(launch, "game_end_note", return_value=None), \
                         mock.patch.dict(sys.modules, {"dsloader.viewer": stand_in}):
                     launch.save_settings({"fullscreen": True, "window_scale": 2})
                     result = cli.main([command, "--ravager", folder, "--windowed", "--window-scale", "4"])
