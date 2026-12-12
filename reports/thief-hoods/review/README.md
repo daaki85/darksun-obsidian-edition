@@ -1,5 +1,7 @@
 # Front hood review
 
+[Claude handoff and combined build checks](../HANDOFF.md)
+
 [Compare the seven selections at 1× and 11×](folds.png). The columns show the Fighter, original Thief from 511ccc5c, previous draft from 05bd779a and selected Thief. The halfling woman shows walk 6. All other rows show walk 0.
 
 ![Hood folds](folds.png)
