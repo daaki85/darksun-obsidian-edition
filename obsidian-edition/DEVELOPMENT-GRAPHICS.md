@@ -245,7 +245,12 @@ is read from each frame's parts (beside the head, two rows above the eyes from
 the front; at the eyes from behind; behind the face from the side), or set by
 hand for the poses whose parts can't be read (`EAR_PLAN`: lunges, the bow,
 hit, dead). They are drawn after the gear, only on pixels the gear left as
-they were, so a shield or a weapon in front hides them.
+they were, so a shield or a weapon in front hides them. A class outfit's hood
+(the Thief's) hides them: an ear isn't drawn where the outfit alone covers the
+side of the head it grows from (`figures._covered`, asked of the outfit's own
+canvas, so a helm, a band at the brow, leaves them out). The half-elves' ears
+are part of their own figures, and are taken out where they stick out past a
+hood (`figures.own_ears_hooded`, also the ear pixels the outfit's layer draws).
 
 Half-elves (objects 306 and 307) name the human pictures, as 300 and 301 do.
 The Loader's copy of the file gives them figures of their own instead

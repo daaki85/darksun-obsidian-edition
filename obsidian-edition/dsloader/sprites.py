@@ -349,8 +349,11 @@ class Pictures:
                                costumes[f] if costumes else None, registered=fitted and (own or layers == model))
             if not own:
                 dressed = halfelf.over(dressed, rows, figure, PAD)
+            elif costumes and costumes[f] is not None:  # (a half-elf's ears, in its own figure, under a hood)
+                dressed = figures.own_ears_hooded(dressed, costumes[f].canvas(rows, PAD), rows, PAD)
             if model in figures.ELVES and figure not in (halfelf.MAN, halfelf.WOMAN):
-                dressed = figures.ears_over(dressed, rows, model, f, combat, PAD)
+                outfit = costumes[f].canvas(rows, PAD) if costumes and costumes[f] is not None else None
+                dressed = figures.ears_over(dressed, rows, model, f, combat, PAD, outfit)
             if stage:  # (the hair found for greying, not the gear's: greyhair.hair)
                 if owns[f] is not None:
                     shoulders = owns[f].parts.shoulders

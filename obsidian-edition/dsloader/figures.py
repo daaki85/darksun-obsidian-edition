@@ -171,10 +171,29 @@ def ear_plan(rows: Rows, model: int, frame: int, combat: bool) -> List[Tuple[int
     return []
 
 
-def ears_over(dressed: Rows, rows: Rows, model: int, frame: int, combat: bool, pad: int) -> Rows:
+def _covered(dressed: Rows, rows: Rows, ear: Tuple[int, ...], pad: int) -> bool:
+    """Whether the class outfit DRESSED (padded by PAD, on the game's picture ROWS) covers the side of the head an
+    EAR grows from (a hood): the head's pixels beside the ear's base, or the base itself, no longer the game's own.
+    (A helm, a band at the brow, leaves the ears out: it isn't asked about.)"""
+    x, y, d = ear[:3]
+    v = ear[3] if len(ear) > 3 else -1
+    for px, py in ((x - d, y), (x - d, y + v), (x, y), (x, y + v)):
+        own = rows[py][px] if 0 <= py < len(rows) and 0 <= px < len(rows[py]) else None
+        b, a = py + pad, px + pad
+        now = dressed[b][a] if 0 <= b < len(dressed) and 0 <= a < len(dressed[b]) else None
+        if now is not None and now != own:
+            return True
+    return False
+
+
+def ears_over(dressed: Rows, rows: Rows, model: int, frame: int, combat: bool, pad: int,
+              outfit: Optional[Rows] = None) -> Rows:
     """An elf's ears on DRESSED (ROWS, the game's picture, padded by PAD and dressed: spritegear),
-    where what is worn left it as it was."""
+    where what is worn left it as it was; none where the class OUTFIT alone (classoutfits' canvas, padded the
+    same) covers the head's side, as a hood does."""
     for ear in ear_plan(rows, model, frame, combat):
+        if outfit is not None and _covered(outfit, rows, ear, pad):
+            continue
         for a, b, c in ear_shape(ear[0] + pad, ear[1] + pad, *ear[2:]):
             if not (0 <= b < len(dressed) and 0 <= a < len(dressed[b])):
                 continue
@@ -182,6 +201,47 @@ def ears_over(dressed: Rows, rows: Rows, model: int, frame: int, combat: bool, p
             own = rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else None
             if dressed[b][a] is None or dressed[b][a] == own:
                 dressed[b][a] = c
+    return dressed
+
+
+HOOD_MIN = 3  # (the outfit's own pixels, not skin, on the top four rows of the head: a hood)
+EAR_COLOURS = frozenset((LIT, RIM, 144, 146))  # (the elves' ears, the half-elf man's small ones)
+
+
+def own_ears_hooded(dressed: Rows, outfit: Rows, rows: Rows, pad: int) -> Rows:
+    """A half-elf's own figure (ROWS, its ears drawn in it) in a hooded class OUTFIT (classoutfits' canvas on ROWS,
+    padded by PAD as DRESSED is): its ears taken out of DRESSED where they stick out of the hood (its own, or ones the outfit's
+    layer draws): each pixel in the ears' colours (EAR_COLOURS) where the figure has an ear or nothing, near the top of
+    the head, past the hood (the outfit's pixels that
+    aren't skin) on its row (above the hood, on the row below). Nothing where the outfit leaves the head as it was (no hood).""" 
+    filled = [b - pad for b, r in enumerate(outfit) if any(c is not None for c in r)]  # (a hood rises past the head)
+    if not filled:
+        return dressed
+    top = filled[0]
+
+    def own_at(x: int, y: int) -> Optional[int]:
+        return rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else None
+
+    def changed(y: int) -> List[int]:
+        b = y + pad
+        if not 0 <= b < len(outfit):
+            return []
+        return [x - pad for x, c in enumerate(outfit[b]) if c is not None and c not in SKIN and c != own_at(x - pad, y)]
+    if sum(len(changed(y)) for y in range(top, top + 5)) < HOOD_MIN:  # (a stray pixel or two: no hood)
+        return dressed
+    for y in range(top, top + 8):
+        span = changed(y) or changed(y + 1)  # (an ear's tip above the hood: the row below)
+        if not span:
+            continue
+        lo, hi = min(span), max(span)
+        b = y + pad
+        if not 0 <= b < len(dressed):
+            continue
+        for a, c in enumerate(dressed[b]):
+            x = a - pad
+            own = own_at(x, y)
+            if c in EAR_COLOURS and not lo <= x <= hi and (own is None or own in EAR_COLOURS):
+                dressed[b][a] = None
     return dressed
 
 

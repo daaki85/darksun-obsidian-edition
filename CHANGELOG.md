@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: elves' and half-elves' ears through a Thief's hood, both games** (branch `claude/hood-ears`): on the map,
+an elf's or half-elf's pointed ears stuck out through the Thief's hood. They now stay under it, walking and
+fighting; bare-headed and under a helm they show as before.
+
 **Fixed: Codex's review findings on the Loader's quests, Journal and memory tools, both games** (branch
 `claude/codex-issues-734-742`, issues #734 and #736 to #742): the last quest reading is kept when the game closes
 with the Loader still open, or the Loader reconnects (#734), and is written again when the other game reads the same
