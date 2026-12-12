@@ -309,6 +309,8 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   MOD/dos` from the program's repository: it finds `build/ds1o` beside the current folder, and
   says "cannot find build/ds1o" from anywhere else. Its first click is a click (DOSBox's only takes
   the mouse, `autolock`), and its intro plays a second or so later than DOSBox's.
+- `framegrab.sh` grabs DOSBox's window only: for frames of the program loop `import -window` on its window
+  (`xdotool search --pid $(cat $WORK/dsun.pid)`); `movestate.py` prints only its fight line there (2026-12-12).
 - `shot.sh` grabs its window and scales it to 320x200 (there is no Ctrl+F5 capture). Its colours
   differ from DOSBox's by one (38 of 63 is 153, DOSBox says 154) and its picture is stretched to
   240 rows a row apart, so pixel checks go through `pixmatch.py` (within 3 a channel, a row up or

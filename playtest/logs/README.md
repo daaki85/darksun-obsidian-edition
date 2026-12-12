@@ -531,6 +531,7 @@ schedules and diffs a log made or used.
 | [2026-12-09](2026-12-09-ravager-carried-names-and-armour.md) | A party carried into Wake of the Ravager: its items named on Recompiled with the dice log (blank without it), and the Drake Armor, Shimmer Armor, Drake Shield, Storm Ring and Iron Necklace worn as the sequel's own types, not keepsakes, both engines |
 | [2026-12-12](2026-12-12-nonhuman-painting-repairs.md) | The non-human inventory paintings from Codex's repairs (#494) on the creation screen, both games: five builds whole, no parchment through the cloth |
 | [2026-12-12](2026-12-12-wide-shop-shelf.md) | The wide shop shelf on Recompiled, before and after the audit's fix, both games |
+| [2026-12-12](2026-12-12-attack-an-object.md) | Attacking an object in a fight (Enhanced 0.9.5's crash): the turn passes with no blow and no dice log line, in DOSBox and on Recompiled; the sequel has no melee attack on an object |
 
 ## files/
 
@@ -663,3 +664,7 @@ schedules and diffs a log made or used.
 | [2026-12-09-rav-drake-armor-box-before-after.png](files/2026-12-09-rav-drake-armor-box-before-after.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
 | [2026-12-09-rav-jenna-wears-drake-armor.png](files/2026-12-09-rav-jenna-wears-drake-armor.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
 | [2026-12-09-rec-wide-drake-armor-box.png](files/2026-12-09-rec-wide-drake-armor-box.png) | [The same](2026-12-09-ravager-carried-names-and-armour.md): a picture the log names |
+
+| [2026-12-12-attack-object-d4-jenna-frames.png](files/2026-12-12-attack-object-d4-jenna-frames.png) | [Attacking an object](2026-12-12-attack-an-object.md): DOSBox: Jenna attacks the fountain |
+| [2026-12-12-attack-object-rc3-jenna-frames.png](files/2026-12-12-attack-object-rc3-jenna-frames.png) | [Attacking an object](2026-12-12-attack-an-object.md): Recompiled: the same |
+| [2026-12-12-attack-object-r1.png](files/2026-12-12-attack-object-r1.png) | [Attacking an object](2026-12-12-attack-an-object.md): The sequel: the barred pointer on a scroll |
