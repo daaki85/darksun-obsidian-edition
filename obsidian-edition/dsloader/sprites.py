@@ -341,8 +341,6 @@ class Pictures:
             roles = classoutfits.FITTED_ROLES[classoutfits.FITTED_RACES[model]]
             eligible = eligible and role in roles.values()
         costumes = classoutfits.frames(role, combat, layers) if eligible else None
-        # Cilla's preset leaves her head bare. Only a fitted hood covers elf ears.
-        hood = costumes and role != classoutfits.CILLA_ROLE and "Thief" in role.split("/")
         for f, rows in enumerate(frames):
             if only is not None and f != only:
                 continue
@@ -351,7 +349,7 @@ class Pictures:
                                costumes[f] if costumes else None, registered=fitted and (own or layers == model))
             if not own:
                 dressed = halfelf.over(dressed, rows, figure, PAD)
-            if model in figures.ELVES and figure not in (halfelf.MAN, halfelf.WOMAN) and not hood:
+            if model in figures.ELVES and figure not in (halfelf.MAN, halfelf.WOMAN):
                 dressed = figures.ears_over(dressed, rows, model, f, combat, PAD)
             if stage:  # (the hair found for greying, not the gear's: greyhair.hair)
                 if owns[f] is not None:

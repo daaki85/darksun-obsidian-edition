@@ -6,7 +6,6 @@ import os
 import struct
 import sys
 import unittest
-from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -137,19 +136,6 @@ class GameTests(unittest.TestCase):
         icons_palette = find_file(os.path.dirname(os.path.abspath(path)), "GPLDATA.GFF")
         with open(icons_palette, "rb") as f:
             sg.set_palette(art.palette_colours(gff.read_gff(f.read())[("PAL ", art.PORTRAIT_PALETTE)]))
-
-    def test_only_fitted_elf_hoods_suppress_the_ear_overlay(self):
-        pics = sprites.Pictures(self.chunks)
-        for obj in (304, 305):
-            for combat in (False, True):
-                for role in ("Thief", "Fighter/Thief", "Fighter", None, "Druid/Preserver/Thief"):
-                    if obj == 304 and role == "Druid/Preserver/Thief":
-                        continue
-                    with self.subTest(obj=obj, role=role, combat=combat):
-                        with patch.object(fg, "ears_over", wraps=fg.ears_over) as overlay:
-                            pics.build(obj, combat, {}, (), role=role)
-                        hooded = role in ("Thief", "Fighter/Thief")
-                        self.assertEqual(overlay.call_count, 0 if hooded else (14 if combat else 15))
 
     def test_half_elf_woman_eye_cheek_and_nape(self):
         pics = sprites.Pictures(self.chunks)
