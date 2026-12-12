@@ -206,7 +206,7 @@ The sequel, started from the Loader when it is installed (GOG sells it with Shat
 
 **The party and its saves**
 
-- **[New]** **Your party goes on**: a Shattered Lands save's party comes across with every item and its effects, kits, weapon specs, spells and ages, after 3 to 12 months between the games ([taking the party](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#taking-the-party-to-wake-of-the-ravager)).
+- **[New]** **Your party goes on**: a Shattered Lands save's party comes across with every item and its effects, its ceramic pieces, kits, weapon specs, spells and ages, after 3 to 12 months between the games ([taking the party](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#taking-the-party-to-wake-of-the-ravager)).
 - **[Changed]** **The sequel's roster and saves are converted** for the mod at each start from the Loader, each file kept first as `NAME.42H`; converted, they load only from the Loader until turned back ([how](https://daaki85.github.io/darksun-obsidian-edition/obsidian-edition/manual/ravager.html#your-sequel-saves-are-converted)).
 
 **Rules**

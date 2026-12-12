@@ -227,7 +227,7 @@ SCRIPT_DETOURS += (scriptfixes.Repair(1, 0x56F, _NEST_AXE_DROP,
 #     quakes, 500 XP, and a scroll of Stone Skin (object 31333, the sequel's own, as GPL 241 gives: the earth
 #     study's spell, not one of the floor's four) by GPL 27's hand-over (the pack, else the reader's feet). It
 #     sets nothing the story reads; after it, the shelf says what it said before.
-SHELF_READ = 163  # (the scripts use the numbers 0-150; the Loader 160-162, 198, 199)
+SHELF_READ = 163  # (the scripts use the numbers 0-150; the Loader 160-162, 164 (ravlog.CERAMICS_PAID), 198, 199)
 STONE_SKIN_SCROLL = 31333
 _ACTOR_NAME = ("field", 0x8025, [0x22])  # (the character acting's name, as the scripts print it)
 _PAY_WAS = bytes.fromhex("18b18026011dda8f11")

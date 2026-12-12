@@ -200,6 +200,13 @@ priest scroll word w is w + 97.
 The roster the ADD list offers is CHAR 32-39, a place listed while its CACT word isn't 0 (the
 install's 32-35 are 0; CHAR 44-46 and 60 with CACT set weren't listed); the game's DELETE writes CACT
 0 at once and keeps the CHAR.
+**The party's money and the game's numbers in a new game** (2026-12-12, logs/2026-12-12-ravager-ceramics.md): the
+live far pointers are in the money's segment (the load + 3C13h, selector 2E8h): 343h, 347h the numbers, 34Bh the
+flags, the money a dword at 357h. DS:15F2h/15F6h (`ravlog`'s FLAGS_PTR, NUMBERS_PTR) are the save table's copies,
+written only at 70B95h, and stay 0 in a new game until it is saved or loaded. On the title menu and CREATE
+CHARACTERS (the party ADDed) the numbers, the clock and Tyr's region are already there and the money is 0; START
+GAME makes it 5000. The game's DELETE rewrites CHARSAVE.GFF and keeps chunk types it doesn't know (the transfer's
+CERA). `logs/files/2026-12-12-ravager-money-numbers.py` reads them.
 A control for a DSCLOG2 change: the build before is git's (`git show HEAD:obsidian-edition/dos/DSCLOG2.EXE >
 obsidian-edition/dos/DSCLOG2.EXE`, the new one kept aside and put back after; ravstart.sh's Loader way
 copies it). An equip test on the roster's inventory: a click picks an item up, a click on a pack

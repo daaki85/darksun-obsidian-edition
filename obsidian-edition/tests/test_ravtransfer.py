@@ -564,6 +564,63 @@ class PlacesTests(unittest.TestCase):
         self.assertEqual([m.place for m in moved], [38, 32])
 
 
+class CeramicsTests(unittest.TestCase):
+    """The party's ceramic pieces (SAVE 38) across, the Loader's way (Daaki's ask, 2026-12-12): a share each in its
+    roster place's CERA chunk, for the dice log to add once the member is in a new game's party."""
+
+    def save(self, money):
+        save = made_save()
+        save[("SAVE", rt.MONEY)] = struct.pack("<I", money)
+        return save
+
+    def test_money(self):
+        self.assertEqual(rt.party_money(self.save(1234)), 1234)
+        self.assertEqual(rt.party_money(made_save()), 0)  # (no chunk: none)
+
+    def test_shares(self):
+        self.assertEqual(rt.ceramic_shares(1001, [0, 1, 2]), {0: 335, 1: 333, 2: 333})
+        self.assertEqual(rt.ceramic_shares(0, [0, 1]), {0: 0, 1: 0})
+        self.assertEqual(rt.ceramic_shares(5, []), {})
+        self.assertEqual(sum(rt.ceramic_shares(987654, [0, 1, 2, 3]).values()), 987654)
+
+    def test_in_the_roster(self):
+        out, moved = rt.roster(self.save(1001), scroll_sequel(), {0: 38, 1: 32})
+        self.assertEqual([m.ceramics for m in moved], [501, 500])
+        self.assertEqual(rt.CERAMICS.unpack(out[("CERA", 38)]), (501, b"Lex".ljust(16, b"\0")))
+        self.assertEqual(rt.ceramics_of(out), {b"Lex": [(38, 501)], b"Jenna": [(32, 500)]})
+        # (none still writes the chunk: the place's older share goes)
+        out, moved = rt.roster(made_save(), scroll_sequel(), {0: 38, 1: 32})
+        self.assertEqual(rt.CERAMICS.unpack(out[("CERA", 38)])[0], 0)
+        # (a share of 0 still counts: the empty purse in place of the new game's 5,000, Codex's review)
+        self.assertEqual(rt.ceramics_of(out), {b"Lex": [(38, 0)], b"Jenna": [(32, 0)]})
+
+    def test_not_chartrans(self):
+        out, moved = rt.roster(self.save(1001), made_sequel())
+        self.assertFalse([k for k in out if k[0] == "CERA"])
+        self.assertEqual([m.ceramics for m in moved], [0, 0])
+
+    def test_only_for_its_own_character(self):
+        """A share stays with the character it was written for: deleted in the sequel (CACT 0) or another made at
+        its place, none."""
+        chunks = dict(listed(33, b"Lex"))
+        chunks[("CERA", 33)] = rt.ceramics_record(50, b"Lex")
+        self.assertEqual(rt.ceramics_of(chunks), {b"Lex": [(33, 50)]})
+        chunks.update(listed(33, b"Lex", act=b"\0\0"))
+        self.assertEqual(rt.ceramics_of(chunks), {})
+        chunks.update(listed(33, b"Mara"))
+        self.assertEqual(rt.ceramics_of(chunks), {})
+        chunks[("CERA", 33)] = b"short"
+        self.assertEqual(rt.ceramics_of(chunks), {})
+
+    def test_reports(self):
+        moved = [rt.Moved(0, "Lex", [], 35, ceramics=501), rt.Moved(1, "Jenna", [], 34, ceramics=500)]
+        text = rt.player_report(moved, 7, [], {}.get)
+        self.assertIn("The party's 1,001 ceramic pieces come along", text)
+        self.assertIn("Lex: place 4 of the roster (CREATE CHARACTERS, ADD); 501 ceramic pieces", text)
+        self.assertIn("Lex (roster place 4): 0 items, 0 of them a money bag; 501 ceramic pieces", rt.report(moved))
+        self.assertNotIn("ceramic", rt.player_report([rt.Moved(0, "Lex", [], 35)], 7, [], {}.get))
+
+
 def _gff(chunks):
     """A GFF file holding CHUNKS, each type's listed one by one (as a roster's are)."""
     types = {}

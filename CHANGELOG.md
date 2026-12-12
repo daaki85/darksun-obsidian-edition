@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: the party's ceramic pieces go on into Wake of the Ravager** (branch `claude/ravager-carry-ceramics`, Daaki's
+ask): the transfer shares the save's money among the members (each roster place's CERA chunk in CHARSAVE.GFF), and
+the dice log adds each member's share to the party's money once a new game has started with it, in place of the
+new game's own 5,000 (Daaki's word), once a roster place (the game's number 164, kept in a save), in a game's first
+day only. `icons.with_chunks` adds a type the file lacks. Played: trap-user's 1,810 is 1,810 in the sequel,
+nothing more on the dice log's reattach. Found on the way: the sequel's DS:15F6h (`RAV_NUMBERS_PTR`) is the save
+table's copy of the numbers' pointer, 0 in a new game until a save or a load; the live one is 2E8h:347h.
+
 **Changed: the Thief hoods, and the women Fighters' shoulder caps, both games** (branch `claude/hoods-and-caps-import`, from Codex's PRs #747 and #737): every race's Thief hood redrawn on the map (shaded folds, openings centred on the eyes, broader dwarf rims, the human woman's shoulders closed, the human man's hood as he had it), multiclass Thieves too; elves' and half-elves' ears still show. The human woman's Warrior and the elf woman's six Fighter roles lose the white band drawn across the chest: bone caps at the outer shoulders, as the men's. Only the class outfit layers change; played in both games ([log](playtest/logs/2026-12-12-hoods-and-caps.md)).
 
 **Fixed: Codex's review finding on finding the game on Linux** (branch `claude/codex-issue-748`, issue #748): the

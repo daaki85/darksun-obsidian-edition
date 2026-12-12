@@ -533,6 +533,7 @@ schedules and diffs a log made or used.
 | [2026-12-12](2026-12-12-wide-shop-shelf.md) | The wide shop shelf on Recompiled, before and after the audit's fix, both games |
 | [2026-12-12](2026-12-12-attack-an-object.md) | Attacking an object in a fight (Enhanced 0.9.5's crash): the turn passes with no blow and no dice log line, in DOSBox and on Recompiled; the sequel has no melee attack on an object |
 | [2026-12-12](2026-12-12-hoods-and-caps.md) | The revised Thief hoods (#747) and the women Fighters' shoulder caps (#737) dressed live and fought in both games |
+| [2026-12-12](2026-12-12-ravager-ceramics.md) | The party's ceramic pieces carried into Wake of the Ravager: 1,810 in Shattered Lands, 1,810 in the sequel (its 5,000 left out) |
 
 ## files/
 
@@ -673,3 +674,6 @@ schedules and diffs a log made or used.
 | [2026-12-12-caps-before-after.png](files/2026-12-12-caps-before-after.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
 | [2026-12-12-hoods-caps-gear-aging.png](files/2026-12-12-hoods-caps-gear-aging.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
 | [2026-12-12-hoods-caps-in-game-closeups.png](files/2026-12-12-hoods-caps-in-game-closeups.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
+| [2026-12-12-sl-ceramics-1810.png](files/2026-12-12-sl-ceramics-1810.png) | [The same](2026-12-12-ravager-ceramics.md): a picture the log names |
+| [2026-12-12-rav-ceramics-1810.png](files/2026-12-12-rav-ceramics-1810.png) | [The same](2026-12-12-ravager-ceramics.md): a picture the log names |
+| [2026-12-12-ravager-money-numbers.py](files/2026-12-12-ravager-money-numbers.py) | [The same](2026-12-12-ravager-ceramics.md): the sequel's money and live numbers read |
