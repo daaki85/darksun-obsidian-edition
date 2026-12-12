@@ -59,6 +59,15 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review findings on the Loader's quests, Journal and memory tools, both games** (branch
+`claude/codex-issues-734-742`, issues #734 and #736 to #742): the last quest reading is kept when the game closes
+with the Loader still open, or the Loader reconnects (#734), and is written again when the other game reads the same
+(#741); Journal entries keep their own game's area names when read later without the game or with the other one's
+layout (#742); Assign leaves a party slot as it was for a hit before the name's offset (#736), and the memory
+search's hits go with the game they were found in (#738); the party slots empty when the game's creature table does
+(#740). LOADER.md says Put a save in a slot takes either game's saves (#739). Each with a test that failed before
+(#734's from Codex's #735).
+
 **Fixed: the non-human inventory paintings, both games** (branch `claude/nonhuman-painting-repairs`, Codex's
 repairs from #494): the paintings in the inventory and the creation screen's big picture no longer show the
 parchment through their cloth. 677 pinholes are filled, and so are the larger holes in the half-giants' laps and
