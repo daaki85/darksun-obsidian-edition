@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**New: the Loader names every dialogue portrait, both games** (branch `claude/portrait-speaker-names`, Daaki's
+ask): every script line of both games was read with the face it shows, and each face named from what is said
+under it (`dsloader/speakers.py`). The Dialogue and Journal tabs, the quests' journal and the command-line log
+show `Kurzak`, `Matthias Morthen` and the rest from the first line instead of `Portrait 57`; a face the game
+gives several people shows its role or the two it stands for until a talk teaches the name, and the player's
+own name still wins. `tests/test_speakers.py` checks the tables against both games' scripts.
+
 **Fixed: Codex's review findings on the Loader's Journal** (branch `claude/journal-filter-fixes`, issues #717,
 #718): with a filter on, a new entry no longer throws a reader who scrolled up back to the end (#717); the
 "Only entries with" box finds a talk by the speaker's name as shown now, a portrait named after the talk was kept,
