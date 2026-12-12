@@ -1957,7 +1957,8 @@ class Viewer:
         self._rename_portrait(portrait)
         if getattr(self, "journal_text", None) is not None:
             self._journal_drawn = (-1, None, None)
-            self._journal_tick(keep_place=not self._following.get(self.journal_text, True))
+            quests_shown = self.journal_kind.get() == JOURNAL_QUESTS  # (Quests: always where it was, #726)
+            self._journal_tick(keep_place=quests_shown or not self._following.get(self.journal_text, True))
 
     # ---- the journal (journal.py) ------------------------------------------------
 
@@ -2057,11 +2058,15 @@ class Viewer:
             state = ("quests", made)
             if state != self._journal_drawn:
                 self._journal_drawn = state
+                top = text.index("@0,0") if keep_place else None
                 text.delete("1.0", "end")
                 for kind, line in made:
                     text.insert("end", line + "\n", () if kind in ("gap", "text") else (kind,))
                 self.journal_count.set(quests.count_text(open_, finished))
-                text.see("1.0")
+                if top is not None:
+                    text.yview(top)
+                else:
+                    text.see("1.0")
             return
         state = (self.journal.changed, self.journal_kind.get(), wanted)
         if state != self._journal_drawn:
@@ -2219,6 +2224,8 @@ class Viewer:
                 start = end
 
         def go(step: int) -> None:
+            if shown["at"] and not text.tag_ranges("found_now"):  # (the match shown trimmed away with its
+                shown["at"] = None                                # row: start again from the first left, #725)
             found = matches()
             if not found:
                 shown["at"] = None
@@ -2416,6 +2423,8 @@ class Viewer:
     def clear_dice(self) -> None:
         self.dice_text.delete("1.0", "end")
         self._raw_dice.clear()
+        for sid in self._slots:  # (Tk keeps a mark when its row goes, #728)
+            self.dice_text.mark_unset(sid)
         self._slots.clear()
         self._ledger = ledger.Ledger(lambda name: False)
 
