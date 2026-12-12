@@ -22,14 +22,14 @@ from typing import Dict, Optional
 
 # Shattered Lands: a face, one person
 SL_NAMED: Dict[int, str] = {
-    3: "Mirlon", 5: "Kurzak", 7: "Pehtucl", 12: "The Tari chief", 13: "The chief's daughter",
+    3: "Mirlon", 5: "Kurzak", 12: "The Tari chief", 13: "The chief's daughter",
     15: "Nestmaster Churrr", 17: "Mikquetzl", 18: "The Master of the Watergate", 21: "Dagolar's prisoner",
     25: "Dagolar", 27: "Old One-Eye", 30: "Laussa", 31: "Jasmine", 33: "Algernon",
     35: "The Druid of the Steaming Waters", 36: "The Drajian templar", 37: "Commander Arant", 40: "Dakaren",
-    49: "Tobrian", 51: "Madame Larissa", 52: "Kel", 54: "Drisana", 56: "Katura", 61: "Chahl", 62: "Uskuye",
+    49: "Tobrian", 51: "Madame Larissa", 54: "Drisana", 56: "Katura", 61: "Chahl", 62: "Uskuye",
     64: "Chaya", 65: "Mehtar", 66: "Kwerin", 67: "Krikor", 70: "Prince Clikk-tunk!", 71: "Queen Cheee-smak-tunk!",
     75: "Chaero", 76: "The Wyvern Master", 77: "Tara", 78: "The Druid of the Howling Wind", 79: "Wyrmias",
-    80: "Wyrmias", 84: "Tanelyv", 85: "Blind One", 94: "The genie", 95: "Arantarl", 96: "The Outcast",
+    80: "Wyrmias", 85: "Blind One", 94: "The genie", 95: "Arantarl", 96: "The Outcast",
     99: "The mayor of Gedron", 100: "Legcrusher", 105: "Demothi", 108: "Loweman", 109: "Nnamdi", 110: "Toonuu",
     113: "Jark", 116: "Merzol", 117: "Dinos", 118: "Semyon", 119: "The Announcer",
 }
@@ -47,6 +47,9 @@ SL_SHARED: Dict[int, str] = {
     74: "Guard", 81: "Linara / Gilal", 82: "Bowyer", 83: "Kharn raider", 86: "Balkazar's guard", 87: "Babau",
     88: "Balkazar / Egrus", 91: "Psurlon", 92: "The hermit / Kalinin", 93: "Fighter", 103: "Teaquetzl soldier",
     114: "Teaquetzl villager", 120: "Ghost",
+    7: "Pehtucl",
+    52: "Kel",
+    84: "Tanelyv",
 }
 
 # Wake of the Ravager (its own portrait numbers): a face, one person
@@ -58,7 +61,7 @@ RAV_NAMED: Dict[int, str] = {
     36: "Velden", 39: "Donno", 40: "Donno", 42: "Kovar", 45: "Galinix", 46: "Mug", 47: "The Lord Warrior",
     58: "Shandel", 61: "Raenika",
     63: "Aravinda", 70: "Fori", 72: "Snaggle", 79: "Heroga", 80: "Fayina", 83: "El", 84: "El", 88: "Cleave",
-    89: "Zorani", 90: "Jakath", 93: "Zeegrat", 97: "Grimmel", 98: "Winchester", 99: "Slobogan", 106: "Keign",
+    89: "Zorani", 90: "Jakath", 93: "Zeegrat", 97: "Grimmel", 98: "Winchester", 99: "Slobogan", 
     107: "Stitches", 108: "Drisha", 109: "Generoe", 118: "Melantha", 119: "Quelles", 120: "Alhena",
     122: "Utella", 124: "The Elder Brain", 127: "Gamemaster Yiss", 131: "Acar", 132: "Arslan", 134: "Surrakina",
     139: "Traxiss", 140: "Leaftop", 142: "Oredon", 143: "The Sultan", 145: "Chander", 146: "Ulbin", 151: "Romila",
@@ -82,6 +85,7 @@ RAV_SHARED: Dict[int, str] = {
     141: "Humbleton warrior", 144: "Spy", 147: "Miner boss", 149: "Warrior", 150: "Traveller", 152: "Draxan",
     153: "Bandit", 154: "Irma / Kimindi", 156: "Jann guard", 159: "Yuan-ti guard", 163: "Yuan-ti", 164: "Voice",
     165: "Mind flayer", 168: "Thesisa / Raenika", 170: "Nnamdi", 173: "Voice", 175: "Islander",
+    106: "Keign",
 }
 
 
