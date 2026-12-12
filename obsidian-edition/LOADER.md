@@ -223,8 +223,8 @@ battle.SAV`). Saving over a slot replaces that slot's copy. The QUICK page's qui
 autosaves are not copied ([saving and loading](PLAYING-WITH-THE-MOD.md#saving-and-loading)).
 
 - **Open the folder**, in the Options tab's **Saves** section, opens it.
-- **Put a save in a slot...** copies a named save (or another Shattered Lands save) into the page and
-  slot you give. It asks first if one is there, and keeps the save it replaces as `Replaced - Page 1
+- **Put a save in a slot...** copies a named save, or any other save of either game, into the page and
+  slot you give: the Loader tells which game the save is from and puts it in that game's slots. It asks first if one is there, and keeps the save it replaces as `Replaced - Page 1
   slot 05 - NAME.SAV`.
 
 Older saves: [compatibility with older saves](README.md#compatibility-with-older-saves).
