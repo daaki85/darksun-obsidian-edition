@@ -168,6 +168,7 @@ class LoaderSideTests(unittest.TestCase):
 
         class Game:
             ds = 0x1000
+            load_seg = 0x100 - ravlog.game.MONEY_SEG  # (the live numbers' pointer at 1000h + 347h)
 
             def game_time(self):
                 return 3600
@@ -177,9 +178,10 @@ class LoaderSideTests(unittest.TestCase):
             log = ravlog.RavDiceLog.__new__(ravlog.RavDiceLog)
             log.guest = ravlog.ReadOnlyGuest(raw)
             log.journal, log.game = journal.Journal(os.path.join(tmp, "j.jsonl")), Game()
+            log.game.guest = log.guest
             self.assertIsNone(log._journal_head())  # (no numbers in memory yet)
             self.assertFalse(log._journal_write(5))
-            struct.pack_into("<HH", raw.mem, Game.ds * 16 + ravlog.RAV_NUMBERS_PTR, 0x0004, 0x6D8A)
+            struct.pack_into("<HH", raw.mem, 0x1000 + ravlog.game.LIVE_NUMBERS, 0x0004, 0x6D8A)
             numbers = 0x6D8A * 16 + 4
             for _ in range(journal.STEADY):
                 log._journal_sync()

@@ -325,10 +325,10 @@ class State:
 def read_state(gd) -> Optional[State]:
     """The flags and numbers in the game's memory now; None while the flags have no place there
     (their pointer is null at times: whoever asks keeps its last reading)."""
-    flags = game.far_pointer(gd.guest, gd.ds, game.FLAGS_PTR)
+    flags = game.flags_pointer(gd)
     if not flags:
         return None
-    numbers = game.far_pointer(gd.guest, gd.ds, game.NUMBERS_PTR)
+    numbers = game.numbers_pointer(gd)
     return State(gd.guest.read(flags, FLAG_BYTES), gd.guest.read(numbers, NUMBER_COUNT * 2) if numbers else None)
 
 

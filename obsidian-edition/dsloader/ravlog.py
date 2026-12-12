@@ -359,10 +359,6 @@ def ef_stats(g) -> bytes:
 CERAMICS_PAID = 164
 CERAMICS_DAYS = 1
 RAV_START_MONEY = 5000  # (a new game's money: a transferred party's own takes its place)
-# The game's live far pointer to its numbers, at selector 2E8h:347h (the money's segment: game.MONEY_SEG; the flags'
-# at 34Bh). RAV_NUMBERS_PTR, DS:15F6h, is the save table's copy of it, written only at 70B95h, so it is 0 in a new
-# game until it is first saved or loaded (2026-12-12's play: 0 through Tyr's opening talk, 2E8h:347h there)
-RAV_LIVE_NUMBERS = 0x347
 STOCK_INTERVAL = 1.0  # (seconds between looks for a saved game's sellers without the new items: shopstock)
 
 
@@ -653,6 +649,8 @@ RAV_WALK_SEG, RAV_WALK_OFF = 0x3F49, 0x08A7
 # The game's global numbers (SL's game.NUMBERS_PTR 1356h): a far pointer at DS:15F6h to the 200 words a save
 # keeps as SAVE chunk 31 (SL's 30). The journal's head goes in the last two (journal.NUMBERS), as in SL: the
 # sequel's scripts (all 350) use 0-150 (tests/test_journal.py: RavScriptNumbersTests).
+# They are the save table's copies (written only at 70B95h, 0 in a new game till its first save or load): the
+# live ones are game.flags_pointer and numbers_pointer's, 2E8h:34Bh and 347h
 RAV_FLAGS_PTR, RAV_NUMBERS_PTR = ADDRESSES["FLAGS_PTR"], ADDRESSES["NUMBERS_PTR"]
 RAV_NUMBERS_CHUNK = ("SAVE", 31)
 # The regions under the open sky (stealth.daylight), by each RGNxx.GFF's own name (its RNME): forest
@@ -1670,7 +1668,7 @@ class RavDiceLog(dicelog.DiceLog):
 
     def _journal_sync(self) -> None:
         """The journal's look (SL's DiceLog._journal_sync) at the id in the sequel's global numbers
-        (RAV_NUMBERS_PTR, journal.NUMBERS): a game loaded shows its own journal, as in SL. The head is
+        (game.numbers_pointer, journal.NUMBERS): a game loaded shows its own journal, as in SL. The head is
         written past the read-only view (the game's own numbers, saved with the game)."""
         if self.journal is not None:
             self.journal.sync(self._journal_head, self._journal_write, self.game.game_time())
@@ -1678,7 +1676,7 @@ class RavDiceLog(dicelog.DiceLog):
     def _journal_numbers(self) -> Optional[int]:
         """Where the journal's two numbers are now (the last two of the game's 200), or None while the
         numbers have no place in memory."""
-        numbers = game.far_pointer(self.guest, self.game.ds, RAV_NUMBERS_PTR)
+        numbers = game.numbers_pointer(self.game)
         return numbers + journal.NUMBERS[0] * 2 if numbers else None
 
     def _journal_head(self) -> Optional[int]:
@@ -2627,10 +2625,8 @@ class RavDiceLog(dicelog.DiceLog):
         # START GAME then makes it the new game's 5000 (2026-12-12's play: the numbers, the clock and Tyr's region
         # already there on the title menu): paid once the money has been more than 0 for LOAD_SETTLE seconds, the
         # numbers there and the creation screen down)
-        seg_at = (gd.load_seg + game.MONEY_SEG) * 16
-        off, seg = struct.unpack("<HH", self.guest.read(seg_at + RAV_LIVE_NUMBERS, 4))
-        numbers = seg * 16 + off
-        money_at = seg_at + game.MONEY
+        numbers = game.numbers_pointer(gd)
+        money_at = (gd.load_seg + game.MONEY_SEG) * 16 + game.MONEY
         money, = struct.unpack("<I", self.guest.read(money_at, 4))
         clock = gd.game_time()
         if not numbers or not money or clock is None or aging._creating(gd):

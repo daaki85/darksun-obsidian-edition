@@ -207,10 +207,10 @@ class FlagsTests(unittest.TestCase):
         """A global number: a word at the numbers' far pointer; None while the pointer is null."""
         log = arena()
         m = log.guest.mem
-        struct.pack_into("<HH", m, DS * 16 + game.NUMBERS_PTR, 4, 0x6000)
+        struct.pack_into("<HH", m, (log.game.load_seg + game.MONEY_SEG) * 16 + game.LIVE_NUMBERS, 4, 0x6000)
         struct.pack_into("<h", m, 0x60004 + game.ARENA_FIGHTS * 2, 7)
         self.assertEqual(log.game.number(game.ARENA_FIGHTS), 7)
-        struct.pack_into("<I", m, DS * 16 + game.NUMBERS_PTR, 0)
+        struct.pack_into("<I", m, (log.game.load_seg + game.MONEY_SEG) * 16 + game.LIVE_NUMBERS, 0)
         self.assertIsNone(log.game.number(game.ARENA_FIGHTS))
 
     def test_arena_count_remembered_for_the_header(self):
@@ -229,12 +229,12 @@ class FlagsTests(unittest.TestCase):
         log._panel, log._font_tried = Panel(), True
         log._map_up = lambda: True
         log.tsr_hdr = log.tsr_hdr or 0x100
-        struct.pack_into("<I", m, DS * 16 + game.NUMBERS_PTR, 0)
+        struct.pack_into("<I", m, (log.game.load_seg + game.MONEY_SEG) * 16 + game.LIVE_NUMBERS, 0)
         log._update_panel(0.0)
-        struct.pack_into("<HH", m, DS * 16 + game.NUMBERS_PTR, 4, 0x6000)
+        struct.pack_into("<HH", m, (log.game.load_seg + game.MONEY_SEG) * 16 + game.LIVE_NUMBERS, 4, 0x6000)
         struct.pack_into("<h", m, 0x60004 + game.ARENA_FIGHTS * 2, 3)
         log._update_panel(0.0)
-        struct.pack_into("<I", m, DS * 16 + game.NUMBERS_PTR, 0)
+        struct.pack_into("<I", m, (log.game.load_seg + game.MONEY_SEG) * 16 + game.LIVE_NUMBERS, 0)
         log._update_panel(0.0)
         self.assertEqual(seen, [(None, False), (3, True), (3, True)])
 
@@ -257,7 +257,7 @@ class FlagsTests(unittest.TestCase):
         written (low memory left alone)."""
         log = arena()
         m = log.guest.mem
-        struct.pack_into("<I", m, DS * 16 + game.FLAGS_PTR, 0)
+        struct.pack_into("<I", m, (log.game.load_seg + game.MONEY_SEG) * 16 + game.LIVE_FLAGS, 0)
         low = bytes(m[:0x400])
         self.assertFalse(log.game.flag(ring.XP_GIVEN))
         log.game.set_flag(ring.XP_GIVEN)
