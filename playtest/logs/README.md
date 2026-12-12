@@ -532,6 +532,7 @@ schedules and diffs a log made or used.
 | [2026-12-12](2026-12-12-nonhuman-painting-repairs.md) | The non-human inventory paintings from Codex's repairs (#494) on the creation screen, both games: five builds whole, no parchment through the cloth |
 | [2026-12-12](2026-12-12-wide-shop-shelf.md) | The wide shop shelf on Recompiled, before and after the audit's fix, both games |
 | [2026-12-12](2026-12-12-attack-an-object.md) | Attacking an object in a fight (Enhanced 0.9.5's crash): the turn passes with no blow and no dice log line, in DOSBox and on Recompiled; the sequel has no melee attack on an object |
+| [2026-12-12](2026-12-12-hoods-and-caps.md) | The revised Thief hoods (#747) and the women Fighters' shoulder caps (#737) dressed live and fought in both games |
 
 ## files/
 
@@ -668,3 +669,6 @@ schedules and diffs a log made or used.
 | [2026-12-12-attack-object-d4-jenna-frames.png](files/2026-12-12-attack-object-d4-jenna-frames.png) | [Attacking an object](2026-12-12-attack-an-object.md): DOSBox: Jenna attacks the fountain |
 | [2026-12-12-attack-object-rc3-jenna-frames.png](files/2026-12-12-attack-object-rc3-jenna-frames.png) | [Attacking an object](2026-12-12-attack-an-object.md): Recompiled: the same |
 | [2026-12-12-attack-object-r1.png](files/2026-12-12-attack-object-r1.png) | [Attacking an object](2026-12-12-attack-an-object.md): The sequel: the barred pointer on a scroll |
+| [2026-12-12-hoods-caps-in-game-both-games.png](files/2026-12-12-hoods-caps-in-game-both-games.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
+| [2026-12-12-caps-before-after.png](files/2026-12-12-caps-before-after.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
+| [2026-12-12-hoods-caps-gear-aging.png](files/2026-12-12-hoods-caps-gear-aging.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
