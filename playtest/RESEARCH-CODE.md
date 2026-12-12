@@ -334,6 +334,13 @@ every tool; `DSUN` names the program, default `/home/user/darksun-recompiled/bui
   which writes them (start_dice does it; after `ravload_recomp.sh` start `widedice.py $WORK/widesheet PID` by hand).
   Without it those lines are missing and the natural attacks' THAC0 reads "-", as for a player whose program
   can't read the file. The wide view needs a bigger window: `xdotool windowsize W 1280 720`, then I.
+- **A shop on the wide view, both games** (2026-12-12, logs/2026-12-12-wide-shop-shelf.md): at 1920x1080 (Xvfb
+  1920x1200) the clicks are the window's own: from `selling-junk-user` Kalzith is at window (905, 405) (the eye, his
+  Look box, the lips at 990,470, then 1, two text-box clicks, 1, one click); from `ravager-after-ambush` `ravgo.py y
+  1224 x 296 y 936 PID` reaches Notaku (window 930,285; the Look box's first button at 1134,372; 3, 1, 3, 2).
+  `DS_WIDE_SHOP_TRACE=1` writes `[shop] ... ready=1` and a `[shop-offer]` line a good once the wide MERCHANT shelf
+  has read every page; with none, the board is the game's six-item panel with MORE. **A lookup in game code by
+  `cs*16` is wrong since recompiled #172** (a module's CS is its name, F0xxh): `code_key(cs, 0)` gives the address.
 - **The wide creation board's notes need `DS_WIDE_CREATION`** (2026-12-09, logs/2026-12-09-trailer-wide-view.md): the
   Loader's launch writes the file (`creationinfo.write(PATH)`); a program started without it shows the plain 4:3 board.
   That log has the board's clicks at 1920x1080. In a fight `camera.py` does nothing on the wide view, and the sequel's
