@@ -31,8 +31,8 @@ started (`RavDiceLog._ceramics_pass`).
   to be more than 0 for 3 s (and the creation screen down, the clock under a day).
 - Third play: ADD the four, Escape, S. Within the cinematic the dice log says
   `Seneca brings 452 ceramic pieces from Shattered Lands (the party's money: 5,452)` ... `Lex brings 454 ...
-  (the party's money: 6,810)`; nothing before START GAME. In the opening ambush, I: **6,810**
-  ([picture](files/2026-12-12-rav-ceramics-6810.png)). The game's number 164 is 15 (places 32-35 paid).
+  (the party's money: 6,810)`; nothing before START GAME. In the opening ambush, I: 6,810. The game's number
+  164 is 15 (places 32-35 paid).
 - A new DOSBox, the same flow: paid again (a new game, as the items come again).
 - The dice log killed and attached again to the running game: no line, the money still 6,810 (the number's bits).
 - The game menu's EXIT GAME?, QUIT closes DOSBox (not the title menu). F5 in the sequel is SOUND EFFECTS: pressed
@@ -43,3 +43,10 @@ pointers, the region, the clock and the creation flag.
 
 Not looked into: `ravdice.py` printed `Borzak is 19 (a mul: 15 + 1d6 = [4])` and his saving throws again and again
 while the roster's ADD list was up (the aging pass on the install's characters).
+
+## Daaki: "Don't add Ravager's 5000"
+
+- The pass now sets the new game's 5,000 to 0 before the first share (only while the money is still exactly
+  5,000; a party with no one taken across keeps it). Played again, the same four ADDed, START GAME: `The new
+  game's 5,000 ceramic pieces left out: the party brings its own`, then the four shares to `(the party's money:
+  1,810)`. In the opening ambush, I: **1,810** ([picture](files/2026-12-12-rav-ceramics-1810.png)).
