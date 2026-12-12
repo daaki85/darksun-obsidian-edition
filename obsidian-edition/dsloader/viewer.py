@@ -1238,10 +1238,7 @@ class Viewer:
         """Let go of the dice log, the game's last quest reading written first from what it last read
         (no new read: the game may be gone), so a game that closes or a reconnect keeps it (#734)."""
         if self.dice is not None:
-            try:
-                self._quests_keep(now=True)
-            except Exception:
-                pass
+            self._quests_keep_last()
             self.dice.close()
         self.dice = None
 
@@ -1546,10 +1543,7 @@ class Viewer:
         """Done with the dice log before closing: the game's last quest reading kept while the dice log
         still holds it (detach forgets it, #730), then the dice log lets go of the game (detach) and
         stops its thread, and the game's lock goes."""
-        try:
-            self._quests_keep(now=True)
-        except Exception:
-            pass
+        self._quests_keep_last()
         try:
             if self.dice:
                 self.dice.detach()
@@ -1717,6 +1711,7 @@ class Viewer:
         if now >= self.next_try:  # every couple of seconds: has the game restarted?
             self.next_try = now + RETRY_SECONDS
             if not self.dice.still_patched():
+                self._quests_keep_last()  # (detach forgets the reading: a restart kept it too)
                 self.dice.detach()
                 self.dice_status.set("The game restarted; attaching again...")
                 return
@@ -2147,6 +2142,15 @@ class Viewer:
             if head in {entry.id for entry in shown} or (head == 0 and not shown):
                 return reading, QUESTS_AS_READ if game else QUESTS_AS_READ_OLD, game
         return None, QUESTS_UNREAD, None
+
+    def _quests_keep_last(self) -> None:
+        """The game's last reading written now, before the dice log lets go of it (detach forgets it):
+        at a close (#730), a reconnect (#734) and a game that restarts in the same DOSBox. Never
+        stops the letting go."""
+        try:
+            self._quests_keep(now=True)
+        except Exception:
+            pass
 
     def _quests_keep(self, now: bool = False) -> None:
         """The game's reading written for the next time the Loader runs without the game (with

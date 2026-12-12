@@ -1,6 +1,8 @@
 """The Effects screen without READ LANG. in Recompiled's wide view (dsloader.widesheet._ef_wide): the Loader sets
 the helper's EF_WIDE byte, DSCLOG's +307 and DSCLOG2's +2079 (its read-only view made writable for that byte
-alone), once for a wide game, and nothing for a game the wide view isn't on for."""
+alone), once for a wide game, and nothing for a game the wide view isn't on for, nor for a sequel helper whose
+header doesn't reach +2079 (header_holds: an older DSCLOG2's code may lie there)."""
+import struct
 import os
 import sys
 import unittest
@@ -26,8 +28,14 @@ class Guest:
 
 
 class Log:
+    header_holds = dicelog.DiceLog.header_holds
+
     def __init__(self, guest):
         self.guest, self.tsr_hdr = guest, HDR
+
+
+class RavLog(Log):
+    header_holds = ravlog.RavDiceLog.header_holds
 
 
 class EfWideTests(unittest.TestCase):
@@ -40,12 +48,21 @@ class EfWideTests(unittest.TestCase):
 
     def test_sequel(self):
         guest = Guest()
+        guest.memory[HDR + ravlog.HDR_LEN:HDR + ravlog.HDR_LEN + 2] = struct.pack("<H", ravlog.SH_EF_WIDE + 1)
         view = ravlog.ReadOnlyGuest(guest)
         with mock.patch.object(dicelog, "TSR_EF_WIDE", ravlog.SH_EF_WIDE):
-            widesheet._ef_wide(Log(view))
+            widesheet._ef_wide(RavLog(view))
         self.assertEqual(guest.memory[HDR + 2079], 1)
         self.assertEqual(view.writable, [(HDR + 2079, 1)])
         self.assertEqual(view.dropped, 0)
+
+    def test_older_sequel_helper(self):
+        guest = Guest()  # (HDR_LEN 0: a helper from before the header grew)
+        view = ravlog.ReadOnlyGuest(guest)
+        with mock.patch.object(dicelog, "TSR_EF_WIDE", ravlog.SH_EF_WIDE):
+            widesheet._ef_wide(RavLog(view))
+        self.assertEqual(guest.memory[HDR + 2079], 0)
+        self.assertEqual(view.writable, [])
 
     def test_not_attached(self):
         log = Log(Guest())

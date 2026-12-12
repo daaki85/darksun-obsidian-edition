@@ -63,7 +63,7 @@ def region_name(region: Optional[int], game: Optional[str] = None) -> str:
 
 def day_of(clock: Optional[int]) -> Optional[int]:
     """The day of the game's clock, counted from day 1, whose 0 is 08:00 (game.CLOCK_START)."""
-    return None if clock is None else (max(0, clock) + game.CLOCK_START) // 86400 + 1
+    return None if clock is None else (max(0, clock) + game.CLOCK_START) // game.DAY + 1
 
 
 def time_of(clock: Optional[int]) -> str:
@@ -71,7 +71,7 @@ def time_of(clock: Optional[int]) -> str:
     as the combat log's header (combatlog.clock_line), or "" with no clock."""
     if clock is None:
         return ""
-    rest = (max(0, clock) + game.CLOCK_START) % 86400
+    rest = (max(0, clock) + game.CLOCK_START) % game.DAY
     return f"Day {day_of(clock)}, {rest // 3600:02d}:{rest % 3600 // 60:02d}"
 
 

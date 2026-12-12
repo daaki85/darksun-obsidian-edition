@@ -657,6 +657,14 @@ GAME_TIME_PTR, GAME_TIME_SCALE = 0x9B72, 0x9B70
 # the arena is a day's). Everything that shows the time of day counts from it: the light (nighttint), the
 # combat log's header, the journal and the save names (journal.time_of).
 CLOCK_START = 8 * 3600
+DAY = 24 * 3600
+
+
+def hour_of(seconds: int) -> int:
+    """The hour of day (0-23) the game's clock SECONDS shows, counted from CLOCK_START."""
+    return (seconds + CLOCK_START) % DAY // 3600
+
+
 WHOSE_TURN = 0x4979  # DS word: the combatant whose turn it is (outside a fight: the leader)
 # DS word: 1 while the party is in a fight. The routine that starts a fight sets it (DSUN.EXE
 # 1DD8Bh, unless it is already 1); the one that ends it clears it (1DFE8h)

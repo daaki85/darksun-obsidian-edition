@@ -12,6 +12,8 @@ if HOUR is not None:
     scale = g.read(ds * 16 + game.GAME_TIME_SCALE, 1)[0]
     day = (t + game.CLOCK_START) // nighttint.DAY
     want = day * nighttint.DAY + HOUR * 3600 - game.CLOCK_START
+    if want < 0:  # (an hour before 08:00 on day 1: the next day's, the clock never below 0)
+        want += nighttint.DAY
     g.write(game.far_pointer(g, ds, game.GAME_TIME_PTR), struct.pack('<i', want * scale))
     time.sleep(2.5)  # (the Loader writes the byte once a second)
 print('time', t, '->', gd.game_time(), 'night' if stealth.night(gd) else 'day')

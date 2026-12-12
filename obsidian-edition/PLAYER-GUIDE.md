@@ -181,7 +181,7 @@ To-hit changes with:
   squares counts as a shot. Bring a light, or wait for the moons.
 
   ```
-  Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 15+ (30%), hits AC 4, target AC 2 -> miss
+  Tezral attacks Zombie with Bow (1d6): d20 = 11, needs 14+ (35%), hits AC 5, target AC 2 -> miss
       THAC0 14, +1 DEX, -3 starlight = 16
   ```
 

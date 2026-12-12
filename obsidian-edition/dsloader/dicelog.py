@@ -1515,6 +1515,16 @@ class DiceLog:
     def load_seg(self) -> int:
         return (self.rand_addr - RAND_IP) // 16
 
+    @property
+    def night_pass(self) -> "nighttint.NightTint":
+        """The night tint's pass that knows who stands in a light (RavDiceLog's: the sequel's own)."""
+        return self._night
+
+    def header_holds(self, end: int) -> bool:
+        """Whether the helper's header reaches END, so the bytes below it are the header's to write: DSCLOG's
+        fields are all in the header it has always had. (DSCLOG2's grew: RavDiceLog.header_holds.)"""
+        return self.tsr_hdr is not None
+
     def still_patched(self) -> bool:
         """False when the game has quit or been replaced by an unpatched one, when DSCLOG's header
         is gone from its place, or when its ring has read wrong for POLL_FAILS passes in a row
@@ -3824,9 +3834,8 @@ class DiceLog:
             kit_parts.append(("fine", game.FINE_TO_HIT))
         if weapon and self._elf_weapon(attacker, item, item_type):  # (an elf's +1: DSCLOG's ELF_HIT, with the kits')
             kit_parts.append(("elf", 1))
-        lights = getattr(self, "_rav_night", None) or self._night  # (the sequel's pass, ravlog's, or SL's)
         night = daynight.night_to_hit(g.sheet(attacker), self.day_night,
-                                      target_combatant in lights.lit) if attacker is not None else None
+                                      target_combatant in self.night_pass.lit) if attacker is not None else None
         if night:  # (DSCLOG's NIGHT_HIT, after the elf's)
             kit_parts.append(night)
         breakdown = self._thac0_breakdown(e, thac0, attacker, attacker_combatant, target_combatant, weapon, mode, item_type,

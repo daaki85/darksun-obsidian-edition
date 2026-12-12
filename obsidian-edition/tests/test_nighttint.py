@@ -424,6 +424,16 @@ class LoaderTests(unittest.TestCase):
             nt.update(gd, HDR, True, 1, tick)
             self.assertEqual(self.at(gd, nighttint.LIGHT_BYTES)[-4:], bytes((expected, 0, 0, 0)))
 
+    def test_last_night_s_lit_forgotten_by_day(self):
+        """Who stood in a light at night is no longer marked lit by day (the 2026-12-12 audit: the set was
+        kept, and its LIT bits written into the empty world profiles)."""
+        gd = game(4 * 3600)  # (12:00)
+        gd.guest.write(TAIL * 16 + NIGHT - 10, b"LIGHTNIGHT")
+        nt = nighttint.NightTint()
+        nt.lit = {3}
+        nt.update(gd, HDR, True, 1, 1.0)
+        self.assertEqual(nt.lit, set())
+
     def test_light_through_the_day(self):
         self.assertEqual(nighttint.light(0), (0.36, 0.44, 0.74))
         self.assertEqual(nighttint.light(18 * 3600), (1.0, 0.7, 0.48))
