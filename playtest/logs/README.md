@@ -672,3 +672,4 @@ schedules and diffs a log made or used.
 | [2026-12-12-hoods-caps-in-game-both-games.png](files/2026-12-12-hoods-caps-in-game-both-games.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
 | [2026-12-12-caps-before-after.png](files/2026-12-12-caps-before-after.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
 | [2026-12-12-hoods-caps-gear-aging.png](files/2026-12-12-hoods-caps-gear-aging.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |
+| [2026-12-12-hoods-caps-in-game-closeups.png](files/2026-12-12-hoods-caps-in-game-closeups.png) | [The same](2026-12-12-hoods-and-caps.md): a picture the log names |

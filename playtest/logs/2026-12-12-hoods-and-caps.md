@@ -40,6 +40,13 @@ entries of the after-747 patch into `elf_outfit_layers.zip`, replaced by name.
 
 ![Aging, a cloak, a helm, a cloak with a helm and a sword, on every hooded figure and both women Fighters](files/2026-12-12-hoods-caps-gear-aging.png)
 
+## Closer shots (a second run of the sequel's ambush)
+
+The same roles set again; each member walked to a square of their own before computer control, so each shows apart:
+the human woman Warrior walking, the three in their fight stance, then the fight.
+
+![Close-ups, both games](files/2026-12-12-hoods-caps-in-game-closeups.png)
+
 ## Seen
 
 - The human woman's Warrior has no white band across the chest: bone caps at the outer shoulders, as the human man's.
