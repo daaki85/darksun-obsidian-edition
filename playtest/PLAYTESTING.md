@@ -357,6 +357,9 @@ sequel itself: `sh setup_ravager.sh`, the user's GOG installer (from the private
   (`spritegear.set_palette`, which the tool now does): without it the steady-colour remap is skipped on the
   tool's side and every dressed figure reads "as built [False, False]"
   ([2026-11-28](logs/2026-11-28-outfit-colours.md)).
+  For a half-elf (306, 307) it prints "role None" and False: its role lookup predates the half-elves; build
+  with the role named to compare ([2026-12-12](logs/2026-12-12-hoods-and-caps.md)). In the sequel,
+  `ravinvfig.py FIG C1 C2 C3 RACE` changes a member's figure and classes live and the dresser redraws them within its pass.
 - **Pixel checks** go through `pixmatch.py` (colours within 3, a row either way, for the
   recompiled program); it uses PIL, or ImageMagick where PIL is broken ("cannot import name
   '_imaging'").
@@ -1150,7 +1153,10 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
    Paralyzed member's turn opens with its END menu up: E ends it, Escape closes it to act. So does
    a member with no Move left at its turn's start (seen after memory edits that moved foes):
    `untilturn.sh` then presses Tab for ever; click the figure and E, or use `passuntil.sh`
-   (logs/2026-11-23-ravager-weapons.md). A turn
+   (logs/2026-11-23-ravager-weapons.md). Tab and Return sent with `xdotool key --window` can also stop reaching the game once the dice
+   log's window has taken the focus (untilturn.sh stalls on a member with Move): a real click on the game
+   first (`xdotool mousemove --window W 265 15 click 1`, the member's box) brings them back
+   ([2026-12-12](logs/2026-12-12-hoods-and-caps.md)). A turn
    passed can come straight back (the round's last but one, then first in the next): check the round
    order in the dice log. `stepfight.sh` from the arena gate clicks south until the fight is on. The
    incidents behind these notes are in [HISTORY.md](HISTORY.md).
