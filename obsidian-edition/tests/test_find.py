@@ -89,6 +89,15 @@ class FindTests(unittest.TestCase):
         self.assertEqual(self.text.get("found_now.first linestart", "found_now.first lineend"), "hit B")
         self.assertEqual(self.root.getvar(self.where.cget("textvariable")), "2 of 3")
 
+    def test_next_after_the_selected_line_is_trimmed(self):
+        self.text.delete("1.0", "end")
+        self.text.insert("end", "hit A\nhit B\nhit C\n")
+        self.find("hit")
+        self.assertEqual(self.text.get("found_now.first", "found_now.first lineend"), "hit A")
+        self.text.delete("1.0", "2.0")
+        self.entry.event_generate("<Return>")
+        self.assertEqual(self.text.get("found_now.first", "found_now.first lineend"), "hit B")
+
     def test_hidden_details_left_out(self):
         self.text.tag_configure("detail", elide=True)
         self.find("THAC0")
