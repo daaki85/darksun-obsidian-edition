@@ -2640,21 +2640,23 @@ class RavDiceLog(dicelog.DiceLog):
             self._ceramics_up = now
         if now - self._ceramics_up < dicelog.LOAD_SETTLE:
             return []
-        self._ceramics_at = loaded
         folder = wotr_folder(self.game_dir)
         if not 0 <= clock < CERAMICS_DAYS * game.DAY or not folder:
+            self._ceramics_at = loaded
             return []
         try:
             with open(os.path.join(folder, ravtransfer.ROSTER), "rb") as f:
                 shares = ravtransfer.ceramics_of(gff.read_gff(f.read()))
         except (OSError, gff.GffError, struct.error, ValueError):
-            return []
+            return []  # (the roster unreadable for now, the game writing it: tried again the next pass)
+        self._ceramics_at = loaded
         if not shares:
             return []
         at = numbers + CERAMICS_PAID * 2
         paid, = struct.unpack("<H", self.guest.read(at, 2))
         money, = struct.unpack("<I", self.guest.read(money_at, 4))
         out: List[str] = []
+        was = paid, money
         if not paid and money == RAV_START_MONEY and any(n in shares for n in self._party_names(gd)):
             # (a transferred party brings its own money in place of the new game's 5,000: Daaki, 2026-12-12)
             money = 0
@@ -2670,7 +2672,7 @@ class RavDiceLog(dicelog.DiceLog):
             money = min(money + share, 0xFFFFFFFF)
             out.append(f"{name.decode('cp437', 'replace')} brings {share:,} ceramic pieces from Shattered Lands "
                        f"(the party's money: {money:,})")
-        if out:
+        if (paid, money) != was:
             with self._writable([(money_at, 4), (at, 2)]):
                 self.guest.write(money_at, struct.pack("<I", money))
                 self.guest.write(at, struct.pack("<H", paid))

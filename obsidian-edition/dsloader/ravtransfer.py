@@ -446,7 +446,9 @@ def ceramics_record(share: int, name: bytes) -> bytes:
 def ceramics_of(chunks: Mapping[Tuple[str, int], bytes]) -> Dict[bytes, Tuple[int, int]]:
     """The shares a roster's CHUNKS hold, by name: each the place (CHAR number) and the ceramic pieces;
     only a listed place whose character still has the name the share was written for (a character
-    deleted in the sequel, or made again under another name, takes none)."""
+    deleted in the sequel, or made again under another name, takes none). A share of 0 is kept: a party
+    with an empty purse still brings its own money, 0, in place of the new game's 5,000 (Codex's review of
+    PR 755)."""
     out: Dict[bytes, Tuple[int, int]] = {}
     for place in ROSTER_PLACES:
         data = chunks.get((CERAMICS_CHUNK, place))
@@ -454,7 +456,7 @@ def ceramics_of(chunks: Mapping[Tuple[str, int], bytes]) -> Dict[bytes, Tuple[in
             continue
         share, name = CERAMICS.unpack_from(data)
         name = name.split(b"\0")[0]
-        if share and name and roster_name(chunks, place) == name and name not in out:
+        if name and roster_name(chunks, place) == name and name not in out:
             out[name] = (place, share)
     return out
 

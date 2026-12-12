@@ -860,6 +860,41 @@ class CeramicsPassTests(unittest.TestCase):
         self.assertEqual(self.run_pass(), [])  # (dropped and added again, a game loaded again: nothing more)
         self.assertEqual(self.money(), 1001)
 
+    def write_roster(self, shares):
+        from dsloader import ravtransfer as rt
+        chunks = {}
+        for place, name, share in shares:
+            cre = bytearray(rt.CREATURE)
+            cre[rt.CREATURE_NAME:rt.CREATURE_NAME + len(name)] = name
+            chunks[("CHAR", place)] = dataitems_chunk(bytes(cre))
+            chunks[("CACT", place)] = b"\x18\x80"
+            chunks[("CERA", place)] = rt.ceramics_record(share, name)
+        with open(os.path.join(self.dir.name, rt.ROSTER), "wb") as f:
+            f.write(rt._gff_file(chunks))
+
+    def test_an_empty_purse_leaves_the_5000_out(self):
+        """A party that had no money in Shattered Lands starts with none, not the new game's 5,000 (Codex's review)."""
+        self.addCleanup(self.dir.cleanup)
+        self.write_roster(((38, b"Lex", 0), (32, b"Jenna", 0)))
+        out = self.run_pass()
+        self.assertEqual(out[0], "The new game's 5,000 ceramic pieces left out: the party brings its own")
+        self.assertEqual(self.money(), 0)
+        paid = struct.unpack_from("<H", self.log.guest.mem, self.numbers + ravlog.CERAMICS_PAID * 2)[0]
+        self.assertEqual(paid, (1 << 6) | 1)
+
+    def test_an_unreadable_roster_is_tried_again(self):
+        """The roster unreadable for one pass (the game writing it) doesn't lose the party's money (Codex's review)."""
+        from dsloader import ravtransfer as rt
+        self.addCleanup(self.dir.cleanup)
+        path = os.path.join(self.dir.name, rt.ROSTER)
+        os.rename(path, path + ".away")
+        self.log._ceramics_at, self.log._ceramics_up = None, 0.0
+        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d: d == self.dir.name):
+            self.assertEqual(self.log._ceramics_pass(), [])
+            os.rename(path + ".away", path)
+            self.assertEqual(len(self.log._ceramics_pass()), 3)
+        self.assertEqual(self.money(), 1001)
+
     def test_money_already_changed_is_kept(self):
         """Only the new game's own 5,000 is left out: money other than that (spent, or found) stays, the shares on it."""
         self.addCleanup(self.dir.cleanup)

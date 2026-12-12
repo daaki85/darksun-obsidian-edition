@@ -591,7 +591,8 @@ class CeramicsTests(unittest.TestCase):
         # (none still writes the chunk: the place's older share goes)
         out, moved = rt.roster(made_save(), scroll_sequel(), {0: 38, 1: 32})
         self.assertEqual(rt.CERAMICS.unpack(out[("CERA", 38)])[0], 0)
-        self.assertEqual(rt.ceramics_of(out), {})
+        # (a share of 0 still counts: the empty purse in place of the new game's 5,000, Codex's review)
+        self.assertEqual(rt.ceramics_of(out), {b"Lex": (38, 0), b"Jenna": (32, 0)})
 
     def test_not_chartrans(self):
         out, moved = rt.roster(self.save(1001), made_sequel())
