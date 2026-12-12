@@ -3,7 +3,7 @@
 These ZIPs contain **only changed entries**. Copy entries by their full internal names into the matching Loader archive when approved. Replacing a whole archive with one of these patches would discard other roles. No import has been run.
 
 * [Human Warrior](woman_outfit_layers.zip) applies on either base.
-* For the elf woman choose **one** version. [Original hood](elf_outfit_layers.zip) matches obsidian-edition at 511ccc5c. [Revised hood](after-747/elf_outfit_layers.zip) applies over PR #747 at cf8c8977. It preserves the hood edits in Fighter/Thief and Cleric/Fighter/Thief. Both versions use the same member names.
+* For the elf woman choose **one** version. [Original hood](elf_outfit_layers.zip) matches obsidian-edition at 511ccc5c. [Revised hood](after-747/elf_outfit_layers.zip) applies over PR #747 at b4db2e60. It preserves the hood edits in Fighter/Thief and Cleric/Fighter/Thief. Both versions use the same member names.
 
 The old band and inner patches are shaded as clothing. Visible bone sits at the outer shoulders. Poses that hide a shoulder can hide its cap. Region and dye layers follow the artwork where needed.
 
@@ -19,7 +19,7 @@ Each group shows the male Fighter, existing woman and proposed woman at 1× and 
 * [Cleric/Fighter/Psionicist](Cleric-Fighter-Psionicist.png)
 * [Cleric/Fighter/Thief](Cleric-Fighter-Thief.png)
 
-[Front comparison](front.png) · [Other women](audit.png)
+[Across races and prior draft](comparison.png) · [Front comparison](front.png) · [Other women](audit.png)
 
 303 has separate outer caps. 307 has two small highlights either side of the hair. 309 shows a side highlight where the shoulder is exposed. 311 has small outer highlights and a short tan jerkin line. None has the continuous white band seen on 301. All four are unchanged.
 
