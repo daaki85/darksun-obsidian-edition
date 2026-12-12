@@ -55,8 +55,22 @@ the human woman Warrior walking, the three in their fight stance, then the fight
 - Aged to venerable, the human woman Thief's visible lock greys, and some grey shows along the hood's edge in side and
   fight frames (51 and 72 pixels changed). obsidian-edition's hood does the same (51 and 74): not new.
 
+## Two fixes after the full test suite (CI)
+
+The full suite (not only the outfit tests run before the play) found two art tests the new layers broke:
+- `test_mulcloak`: #747's narrower mul hood left the worn cape's collar tip with a gap beside it in the front walk
+  (frames 0, 3-6, every mul Thief role: 2 pixels each). The tip is filled in each `-cape` layer with the Fighter's
+  tone, as it was.
+- `test_magicbracers`: in the human woman Warrior's rear stride (walk 7) the new cap covered the outer pixel of the
+  raised forearm, so magic bracers lost a pixel there. That one pixel is back to the forearm (outfit, region and dye
+  as before); the cap is otherwise as drawn.
+
+Whole suite then: 2,904 passed, 13,519 subtests, with both games' files and DSUN_OBJECTS.
+
 ## Learned
 
+- Run the WHOLE test suite on an outfit art change, with `DSUN_OBJECTS` set: tests outside the outfit files
+  (`test_mulcloak`, `test_magicbracers`) check the layers too.
 - A Tab and Return sent with `xdotool key --window` can stop reaching the game after the dice log's window took the
   focus (`untilturn.sh` then stalls): a real click on the game first (`xdotool mousemove --window W 265 15 click 1`, the
   member's box) brings the keys back.
