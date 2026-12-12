@@ -59,6 +59,8 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Changed: the Thief hoods, and the women Fighters' shoulder caps, both games** (branch `claude/hoods-and-caps-import`, from Codex's PRs #747 and #737): every race's Thief hood redrawn on the map (shaded folds, openings centred on the eyes, broader dwarf rims, the human woman's shoulders closed, the human man's hood as he had it), multiclass Thieves too; elves' and half-elves' ears still show. The human woman's Warrior and the elf woman's six Fighter roles lose the white band drawn across the chest: bone caps at the outer shoulders, as the men's. Only the class outfit layers change; played in both games ([log](playtest/logs/2026-12-12-hoods-and-caps.md)).
+
 **Fixed: Codex's review finding on finding the game on Linux** (branch `claude/codex-issue-748`, issue #748): the
 Loader reads process names as bytes, so one program whose name is outside the system's encoding no longer stops it
 finding DOSBox and the game. With a test that failed before, and Codex's check of the save-slot confirmation in both
