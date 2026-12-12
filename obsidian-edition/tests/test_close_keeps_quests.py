@@ -9,9 +9,11 @@ from unittest.mock import Mock, patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 try:
-    from dsloader import viewer
+    import tkinter  # noqa: F401  (the only thing allowed to be missing: the viewer's own imports must not hide)
 except ImportError:  # no tkinter in this Python
     viewer = None
+else:
+    from dsloader import viewer
 
 
 @unittest.skipIf(viewer is None, "needs tkinter")

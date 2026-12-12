@@ -8,10 +8,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from dsloader import quests
 
 try:
-    import tkinter as tk
-    from dsloader import viewer
+    import tkinter as tk  # (the only thing allowed to be missing: the viewer's own imports must not hide)
 except ImportError:  # no tkinter in this Python
     viewer = None
+else:
+    from dsloader import viewer
 
 
 @unittest.skipIf(viewer is None, "needs tkinter")

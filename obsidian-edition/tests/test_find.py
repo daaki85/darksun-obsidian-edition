@@ -7,11 +7,12 @@ import unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 try:
-    import tkinter as tk
+    import tkinter as tk  # (the only thing allowed to be missing: the viewer's own imports must not hide)
     from tkinter import ttk
-    from dsloader import viewer
 except ImportError:  # no tkinter in this Python
     viewer = None
+else:
+    from dsloader import viewer
 
 
 def make_root():
