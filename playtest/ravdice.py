@@ -19,6 +19,7 @@
 # RAV_FOES_SL=1: Tab's list by Shattered Lands' rule (another side than the leader's, not side 4), not the sequel's
 # foes (rings.HOSTILE_SIDES: the sides 7-11): a control. With RAV_PREDICT, each change of the list is printed ("Tab
 # list: N: Draxan#26 (side 7), ...").
+# RAV_JOURNAL=1: the Journal tab's journal kept ($WORK/journal.jsonl), its head written in the game's numbers 198-199.
 # RAV_NO_SAVES=1: no quick saves (F5, F9) and no autosaves (for a run with memory edits). RAV_NO_SQUARES=1: the
 # squares in reach off (R does nothing: the Options tab's switch), RAV_NO_MOVEBACK=1: F10 after the last step left
 # the game's (moveback.py off), RAV_NO_USABLE=1: Alt marks nothing (usable.py off), RAV_NO_DUST=1: no walkers' dust (DSCLOG2's DUST_ON never set), RAV_NO_GHOST=1: no see-through figures (its GHOST_ON never set), RAV_NO_ARROWS=1: no Spellarcher's arrows buttons (DSCLOG2's ARROWS_ON never set), RAV_NO_FIRST_WEAPON=1: a new
@@ -38,6 +39,10 @@ g = connect(argparse.Namespace(pid=int(open(os.path.join(WORK, 'rav.pid')).read(
 log = ravlog.RavDiceLog(g)
 log.game_dir = os.environ.get('RAV', os.path.join(WORK, 'rav'))  # (its font: the names over figures)
 print(log.attach(), flush=True)
+if os.environ.get('RAV_JOURNAL'):  # (the Journal tab's journal, kept in $WORK/journal.jsonl: its head in the game's numbers)
+    from dsloader import journal
+    log.journal = journal.Journal(os.path.join(WORK, 'journal.jsonl'))
+    print('journal: %s' % os.path.join(WORK, 'journal.jsonl'), flush=True)
 if numbers:
     name = log.game.combatant_name
     # ("?" left as it is: the log keeps a name it saw for a creature gone by the fight's end)
