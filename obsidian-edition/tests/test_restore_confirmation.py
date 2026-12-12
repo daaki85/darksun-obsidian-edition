@@ -1,0 +1,56 @@
+"""Confirming or declining replacement of an occupied slot in the Loader."""
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tests"))
+
+from dsloader import namedsaves, ravager, viewer
+from test_core import build_gff
+from test_namedsaves import save
+
+
+def ravager_save(name):
+    return build_gff({ravager.SHEETS_CHUNK: bytes(ravager.SHEETS_COUNT * ravager.SHEET_SIZE),
+                      namedsaves.NAME_CHUNK: name.encode() + b"\0"})
+
+
+class RestoreConfirmationTests(unittest.TestCase):
+    def test_occupied_slot(self):
+        for game, make_save in (("SL", save), ("Ravager", ravager_save)):
+            for accept in (False, True):
+                with self.subTest(game=game, accept=accept), tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    named = root / "named"
+                    named_ravager = root / "named-ravager"
+                    source = root / "source.SAV"
+                    source.write_bytes(make_save("Incoming"))
+                    sl, rav = root / "SL", root / "Ravager"
+                    sl.mkdir()
+                    rav.mkdir()
+                    slot = (sl if game == "SL" else rav) / "SAVB03.SAV"
+                    old = make_save("Original")
+                    slot.write_bytes(old)
+                    window = Mock()
+                    window._saves_game_dir.return_value = str(sl)
+                    window._wotr_saves_dir.return_value = str(rav)
+                    with patch.multiple(namedsaves, NAMED=str(named), NAMED_WOTR=str(named_ravager)), \
+                            patch.object(viewer.filedialog, "askopenfilename", return_value=str(source)), \
+                            patch.object(viewer.simpledialog, "askstring", return_value="2-3"), \
+                            patch.object(viewer.messagebox, "askyesno", return_value=accept) as confirm:
+                        viewer.Viewer.restore_save(window)
+                    confirm.assert_called_once()
+                    self.assertIn('Page 2 slot 3 has "Original"', confirm.call_args.args[1])
+                    backups = list(root.rglob("Replaced*.SAV"))
+                    if accept:
+                        dest = named if game == "SL" else named_ravager
+                        self.assertEqual(backups, [dest / "Replaced - Page 2 slot 03 - Original.SAV"])
+                        self.assertEqual(backups[0].read_bytes(), old)
+                        self.assertEqual(slot.read_bytes(), source.read_bytes())
+                    else:
+                        self.assertEqual(backups, [])
+                        self.assertEqual(slot.read_bytes(), old)
