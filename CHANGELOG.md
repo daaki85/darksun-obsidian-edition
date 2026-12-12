@@ -64,7 +64,8 @@ repairs from #494): the paintings in the inventory and the creation screen's big
 parchment through their cloth. 677 pinholes are filled, and so are the larger holes in the half-giants' laps and
 three embroidered panels. The half-giant man's stock teal is gone, the staff is in front again on 23 elf men,
 four heads have their race's dark hair, the dwarf women read as women, and the mul Fighter/Psionicist wears a
-jerkin with a blue collar. Humans, Cilla and the thri-kreen are as they were.
+jerkin with a blue collar. The thri-kreen's one painting (all 16 of its builds) has 21 see-through
+pixels filled, its arms as before. Humans and Cilla are as they were.
 
 **Fixed: Codex's review findings on the Loader's logs** (branch `claude/codex-issues-725-728`, issues #725, #726,
 #728): the find box goes to the first match left when the dice log trims away the match shown (#725); naming a
