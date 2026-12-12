@@ -1832,6 +1832,11 @@ class RavDiceLog(dicelog.DiceLog):
             self._rav_night.update(self.game, self.tsr_hdr, self.night_tint, self._dac_changes(), now)
     _rav_night: Optional[nighttint.NightTint] = None
 
+    @property
+    def night_pass(self) -> nighttint.NightTint:
+        """The sequel's night pass once made (_night_tick), SL's before."""
+        return self._rav_night or self._night
+
     def _rav_region_map(self, region: int) -> Optional[bytes]:
         """A region's map from the sequel's RGNxxx.GFF (its 'MAP ' chunk), for the night tint's roofed floors."""
         folder = self.game_dir if ravager.is_wotr_dir(self.game_dir) else ravager.find_dir(self.game_dir)

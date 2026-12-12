@@ -105,14 +105,54 @@ TEXT_PAIRS: Dict[str, Tuple[str, str]] = {
 }
 
 
+RGB = Tuple[int, int, int]  # (0-255 a channel)
+
+
+def hex_rgb(colour: str) -> RGB:
+    """"#rrggbb" as RGB."""
+    return tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def _linear(v: int) -> float:
+    v = v / 255
+    return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+
+
+def rgb_luminance(c: RGB) -> float:
+    """WCAG 2.0 relative luminance of C."""
+    return 0.2126 * _linear(c[0]) + 0.7152 * _linear(c[1]) + 0.0722 * _linear(c[2])
+
+
+def rgb_contrast(a: RGB, b: RGB) -> float:
+    """WCAG 2.0 contrast ratio of A and B, 1 to 21."""
+    hi, lo = sorted((rgb_luminance(a), rgb_luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
 def luminance(colour: str) -> float:
     """WCAG 2.0 relative luminance of "#rrggbb"."""
-    channels = [int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)]
-    r, g, b = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    return rgb_luminance(hex_rgb(colour))
 
 
 def contrast(a: str, b: str) -> float:
-    """WCAG 2.0 contrast ratio, 1 to 21."""
-    hi, lo = sorted((luminance(a), luminance(b)), reverse=True)
-    return (hi + 0.05) / (lo + 0.05)
+    """WCAG 2.0 contrast ratio of two "#rrggbb", 1 to 21."""
+    return rgb_contrast(hex_rgb(a), hex_rgb(b))
+
+
+def lab(c: RGB) -> Tuple[float, float, float]:
+    """C in CIE L*a*b* (D65)."""
+    r, g, b = (_linear(v) for v in c)
+    xyz = ((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, 0.2126 * r + 0.7152 * g + 0.0722 * b,
+           (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883)
+    f = [t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116 for t in xyz]
+    return 116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])
+
+
+def lab_distance(a: RGB, b: RGB) -> float:
+    """How far apart A and B look: their distance in CIE Lab."""
+    return sum((x - y) ** 2 for x, y in zip(lab(a), lab(b))) ** 0.5
+
+
+def dac_rgb(dac: bytes, index: int) -> RGB:
+    """Palette entry INDEX of a VGA DAC (0-63 a channel) as RGB."""
+    return tuple(dac[index * 3 + c] * 4 + dac[index * 3 + c] // 16 for c in range(3))

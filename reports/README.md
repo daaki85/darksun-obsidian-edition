@@ -66,6 +66,8 @@ research is in [archive/](archive/); a folder holds a report's pictures.
 
 - [cilla/](cilla/), [human-inventory-repaint/](human-inventory-repaint/), [inventory-portrait-hems/](inventory-portrait-hems/),
   [thri-kreen-portrait/](thri-kreen-portrait/): portrait and outfit work, before and after
+- [inventory-portrait-repairs/](inventory-portrait-repairs/): Codex's repaired non-human inventory paintings by race
+  and sex (the roster #733 imported into `inventory-garments.zip`), and its 2026-12-12 review sheets
 - [light-sources/](light-sources/) (its own README): carried and world lights
 - [ravager-figure-redraws/](ravager-figure-redraws/) (its own README), [ravager-furniture/](ravager-furniture/),
   [ravager-item-icons/](ravager-item-icons/), [ravager-map-comparisons/](ravager-map-comparisons/): Wake of the Ravager's art

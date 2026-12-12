@@ -14529,7 +14529,7 @@ off_hand:
         call kit_attacks                ; (the kits' to hit: KITS)
         call fine_hit                   ; (the Fine Bow's +1: POISON AND ARROWS)
         call elf_hit                    ; (an elf's +1 with a bow, a long sword or a short sword)
-        call night_hit                  ; (undead's +1 at night, a shot's -2 in the dark: DAY AND NIGHT)
+        call night_hit                  ; (undead's +1 at night, moonlight's -1 and starlight's -3: DAY AND NIGHT)
         call spec_attacks               ; (weapon specialization: the skill's rate and THAC0)
         call own_throws                 ; (a thri-kreen's chatkcha: one more a round, whatever the rules)
         call missile_floor              ; (every missile at least one a round)

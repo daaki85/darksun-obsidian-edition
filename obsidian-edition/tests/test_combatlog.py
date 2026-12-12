@@ -610,7 +610,7 @@ def _dac(colours):
 
 def test_inks_keep_the_design_where_the_palette_has_it():
     """Shattered Lands (from FIRST): a palette holding the design's own colours gives the lines
-    those colours (the readable pass is the sequel's)."""
+    those colours (the readable pass only for a line whose nearest falls short)."""
     dac = _dac(sorted(set(c.COLOURS.values())))
     ink = c.inks(dac)
     for name in c.TEXT_INKS:

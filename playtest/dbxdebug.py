@@ -1,18 +1,19 @@
-# dbxdebug.py start DOSBOX-X [GAMEDIR] | cmd COMMAND... | stop: the game in a heavy-debug DOSBox-X whose own debugger a script drives (break on code, an interrupt or a memory change; registers; memory dumps).
-# DOSBOX-X is a build with the debugger (`./configure --enable-sdl2 --enable-debug=heavy`; RESEARCH-CODE.md,
-# "DOSBox-X's debugger driven by a script"). GAMEDIR (default $WORK/inst) is mounted as C: and DSUN.EXE run: the
-# stock game, no Loader and no dice log; use a copy when the game must not write its own folder.
-# `start` writes $WORK/dbxdebug/dosbox-x.conf (mcp_server=PORT, sound and MIDI off: MIDI's TiMidity handler takes
-# port 7777 first and the emulator hangs), starts a listener (this file, `serve`) and DOSBox-X under `script`
-# (the debugger wants a terminal) on PT_DISPLAY (default :57; an Xvfb is started there if none). DOSBox-X dials
-# the listener; `cmd` sends one debugger command through it and prints the reply, e.g.
-#   python3 dbxdebug.py cmd EV CS IP DS        (registers)
-#   python3 dbxdebug.py cmd BPINT 21 3D        (stop at the next DOS file open; then `cmd RUN`)
-#   python3 dbxdebug.py cmd BPM 4B7A:9E18      (stop when the byte changes)
-#   python3 dbxdebug.py cmd MEMDUMP 493F:8C 20 (writes MEMDUMP.TXT in $WORK/dbxdebug)
-# A breakpoint's hit sends nothing: poll `cmd EV CS IP` (CS:IP stays put while stopped). `stop` ends the
-# DOSBox-X and the listener it started (their pids in $WORK/dbxdebug). Game addresses in our docs are DSUN.EXE
-# file offsets: find an overlay's code at its run-time segment by its bytes first.
+"""dbxdebug.py start DOSBOX-X [GAMEDIR] | cmd COMMAND... | stop: the game in a heavy-debug DOSBox-X whose own debugger a script drives (break on code, an interrupt or a memory change; registers; memory dumps).
+DOSBOX-X is a build with the debugger (`./configure --enable-sdl2 --enable-debug=heavy`; RESEARCH-CODE.md,
+"DOSBox-X's debugger driven by a script"). GAMEDIR (default $WORK/inst) is mounted as C: and DSUN.EXE run: the
+stock game, no Loader and no dice log; use a copy when the game must not write its own folder.
+`start` writes $WORK/dbxdebug/dosbox-x.conf (mcp_server=PORT, sound and MIDI off: MIDI's TiMidity handler takes
+port 7777 first and the emulator hangs), starts a listener (this file, `serve`) and DOSBox-X under `script`
+(the debugger wants a terminal) on PT_DISPLAY (default :57; an Xvfb is started there if none). DOSBox-X dials
+the listener; `cmd` sends one debugger command through it and prints the reply, e.g.
+  python3 dbxdebug.py cmd EV CS IP DS        (registers)
+  python3 dbxdebug.py cmd BPINT 21 3D        (stop at the next DOS file open; then `cmd RUN`)
+  python3 dbxdebug.py cmd BPM 4B7A:9E18      (stop when the byte changes)
+  python3 dbxdebug.py cmd MEMDUMP 493F:8C 20 (writes MEMDUMP.TXT in $WORK/dbxdebug)
+A breakpoint's hit sends nothing: poll `cmd EV CS IP` (CS:IP stays put while stopped). `stop` ends the
+DOSBox-X and the listener it started (their pids in $WORK/dbxdebug). Game addresses in our docs are DSUN.EXE
+file offsets: find an overlay's code at its run-time segment by its bytes first.
+"""
 import os
 import select
 import signal
@@ -59,6 +60,7 @@ def serve() -> None:
     tcp.listen(1)
     dbx, _ = tcp.accept()
     dbx.settimeout(None)
+    tcp.settimeout(10)  # (a DOSBox-X that went away: the next request waits this long for it to dial again)
     if os.path.exists(SOCK):
         os.remove(SOCK)
     unix = socket.socket(socket.AF_UNIX)
@@ -72,27 +74,36 @@ def serve() -> None:
             number += 1
             if line.split(' ', 1)[0] not in ('PING', 'BREAK', 'EXEC'):
                 line = 'EXEC ' + line
+            if dbx is None:  # (gone at the last request: answered at once then, taken back now if it dialled)
+                try:
+                    dbx, _ = tcp.accept()
+                    pending = b''
+                except socket.timeout:
+                    client.sendall(b'(DOSBox-X not connected)\n')
+                    continue
             dbx.sendall(f'REQ {number} {line}\n'.encode())
-            reply, end = [], f'END {number}'.encode()
+            reply, begin, end = [], f'BEGIN {number}'.encode(), f'END {number}'.encode()
+            started = False  # (a late reply to an earlier request, after its 10 s, skipped up to this one's BEGIN)
             deadline = time.time() + 10
             while time.time() < deadline:
                 ready, _, _ = select.select([dbx], [], [], 0.2)
                 if not ready:
                     continue
                 data = dbx.recv(65536)
-                if not data:  # DOSBox-X gone: wait for the next one
+                if not data:  # DOSBox-X gone: this request answered now, the next one waits for it to dial again
                     reply.append(b'(DOSBox-X disconnected)')
-                    dbx, _ = tcp.accept()
-                    pending = b''
+                    dbx = None
                     break
                 pending += data
                 done = False
                 while b'\n' in pending:
                     got, pending = pending.split(b'\n', 1)
-                    if got == end:
+                    if got == begin:
+                        started = True
+                    elif started and got == end:
                         done = True
                         break
-                    if not got.startswith(b'BEGIN '):
+                    elif started:
                         reply.append(got)
                 if done:
                     break
@@ -159,20 +170,33 @@ def children(pid: int):
     return out
 
 
+def ours(pid: int, mark: bytes) -> bool:
+    """PID is still the process this tool started (its command line holds MARK), not another that took its
+    number after a restart: only that one is killed."""
+    try:
+        return mark in open(f'/proc/{pid}/cmdline', 'rb').read()
+    except OSError:
+        return False
+
+
 def stop() -> None:
     """End the DOSBox-X (killed outright: a TERM brings up a quit question that waits on its terminal for
-    ever), its `script` session and the listener this tool started."""
-    for name in ('dosbox-x.pid', 'serve.pid'):
+    ever), its `script` session and the listener this tool started, and the listener's socket."""
+    for name, mark in (('dosbox-x.pid', b'dosbox-x.tty'), ('serve.pid', b'dbxdebug.py')):
         path = os.path.join(DIR, name)
         if not os.path.exists(path):
             continue
         pid = int(open(path).read())
+        os.remove(path)
+        if not ours(pid, mark):
+            continue
         for victim in children(pid) + [pid]:
             try:
                 os.kill(victim, signal.SIGKILL)
             except ProcessLookupError:
                 pass
-        os.remove(path)
+    if os.path.exists(SOCK):
+        os.remove(SOCK)
 
 
 if __name__ == '__main__':

@@ -54,8 +54,8 @@ When the game runs a script on someone (clicked, or coming up to the party) it
 notes who; the log reads that as a conversation opens. A conversation showing
 one face, started on a named creature outside the party, is that creature
 talking, and the portrait takes its name (`settings.json`'s
-`speakers_learned`): portrait 5 became `Kurzak` ("Legcrusher! Get
-gladiators!"), portrait 100 `Legcrusher`. A speech with no replies teaches a
+`speakers_learned`): portrait 57 (`Alhena / Lukyan`) takes the name of
+whichever of the two the talk was started on. A speech with no replies teaches a
 name only when its speaker stands within 4 squares of the party
 (`GameData.talk_target_distance`: Kurzak's call to the arena is started on no
 one, and once taught "Trustee"). Several faces taking turns teach nothing.

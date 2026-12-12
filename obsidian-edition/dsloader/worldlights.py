@@ -81,7 +81,8 @@ def centre(data: bytes, thing: int, kind_height: Tuple[int, int], ravager: bool)
 def lit_things(gd, ravager: bool, world: bytes, equipped: bytes, radii=RADII) -> Set[int]:
     """The map things (combatants) standing in a light: inside the outer band of a party member's light
     (its feet 8 above, as the helpers centre it), a map light's or a bearer's own, the same octagon the
-    helpers draw. Daaki's rule (2026-12-08): a shot at a lit target has no -2 in the dark (NIGHT_HIT)."""
+    helpers draw. An attack at a lit target has no moonlight or starlight penalty, and by starlight
+    may be a shot (NIGHT_HIT, UNSEEN: Combat & Tactics' Limited Visibility, 2026-12-09)."""
     size = targeting.MAP_THING_SIZE
     data = gd.guest.read(gd.ds * 16 + targeting.MAP_THINGS, COUNT * size)
     feet = targeting.MAP_FEET

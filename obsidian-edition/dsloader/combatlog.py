@@ -307,15 +307,15 @@ def header(status: Optional[dict], chance: str = "") -> str:
     return f"{top}: {who}" if top and who else top or who
 
 
-def rgb(colour: str) -> RGB:
-    return tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5))
+rgb = palette.hex_rgb
+dac_rgb = palette.dac_rgb
 
 
 def nearest(dac: bytes, colour: RGB, first: int = FIRST) -> int:
     """The palette index (FIRST to LAST) nearest to COLOUR (0-255 a channel) in DAC (0-63 a
     channel, as the VGA's); in the sequel FIRST is SEQUEL_FIRST (it cycles 16-31 too)."""
     def distance(index: int) -> int:
-        return sum((dac[index * 3 + c] * 4 + dac[index * 3 + c] // 16 - colour[c]) ** 2 for c in range(3))
+        return sum((v - w) ** 2 for v, w in zip(dac_rgb(dac, index), colour))
     return min(range(first, LAST + 1), key=distance)
 
 
@@ -363,49 +363,23 @@ TEXT_INKS = ("text", "log round", "log detail", "monster", "member0", "member1",
              "log hit", "log damage", "log save", "log miss", "log turn", "log other")
 
 
-def _linear(v: int) -> float:
-    v = v / 255
-    return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
+contrast = palette.rgb_contrast
+_apart = palette.lab_distance
 
 
-def luminance(c: RGB) -> float:
-    """C's relative luminance (WCAG 2)."""
-    return 0.2126 * _linear(c[0]) + 0.7152 * _linear(c[1]) + 0.0722 * _linear(c[2])
-
-
-def contrast(a: RGB, b: RGB) -> float:
-    """The WCAG contrast ratio of A and B (1 to 21)."""
-    la, lb = sorted((luminance(a), luminance(b)), reverse=True)
-    return (la + 0.05) / (lb + 0.05)
-
-
-def lab(c: RGB) -> Tuple[float, float, float]:
-    """C in CIE L*a*b* (D65)."""
-    r, g, b = (_linear(v) for v in c)
-    xyz = ((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047, 0.2126 * r + 0.7152 * g + 0.0722 * b,
-           (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883)
-    f = [t ** (1 / 3) if t > 0.008856 else 7.787 * t + 16 / 116 for t in xyz]
-    return 116 * f[1] - 16, 500 * (f[0] - f[1]), 200 * (f[1] - f[2])
-
-
-def _apart(a: RGB, b: RGB) -> float:
-    return sum((x - y) ** 2 for x, y in zip(lab(a), lab(b))) ** 0.5
-
-
-def dac_rgb(dac: bytes, index: int) -> RGB:
-    """Palette entry INDEX of DAC (0-63 a channel) as 0-255 (nearest's scale)."""
-    return tuple(dac[index * 3 + c] * 4 + dac[index * 3 + c] // 16 for c in range(3))
-
-
-def readable(dac: bytes, ink: Dict[str, int], first: int = FIRST, least: float = READABLE) -> Dict[str, int]:
-    """INK with each of TEXT_INKS the nearest (Lab) of DAC's colours FIRST to LAST that reads on the
-    well's shades (LEAST to 1) and is told apart from the kinds chosen before it (APART); one with none
-    keeps its own. Kinds that are one colour by design (text, round) stay one."""
+def readable(dac: bytes, ink: Dict[str, int], first: int = FIRST, least: float = READABLE,
+             only: Optional[Sequence[str]] = None) -> Dict[str, int]:
+    """INK with each of TEXT_INKS (or of ONLY: the others kept as they are, and kept apart from) the
+    nearest (Lab) of DAC's colours FIRST to LAST that reads on the well's shades (LEAST to 1) and is
+    told apart from the kinds chosen before it (APART); one with none keeps its own. Kinds that are one
+    colour by design (text, round) stay one."""
     ink = dict(ink)
     wells = [dac_rgb(dac, ink[k]) for k in ("well0", "well1", "well2", "well3")]
     reads = {i: min(contrast(dac_rgb(dac, i), w) for w in wells) >= least for i in range(first, LAST + 1)}
-    chosen: Dict[str, int] = {}
+    chosen = {} if only is None else {n: ink[n] for n in TEXT_INKS if n not in only}
     for name in TEXT_INKS:
+        if name in chosen:
+            continue
         target = rgb(COLOURS[name])
         same = [k for k in chosen if rgb(COLOURS[k]) == target]
         if same:
@@ -432,10 +406,7 @@ def inks(dac: bytes, first: int = FIRST) -> Dict[str, int]:
         ink = {name: nearest(dac, rgb(c), first) for name, c in COLOURS.items()}
         wells = [dac_rgb(dac, ink[k]) for k in ("well0", "well1", "well2", "well3")]
         short = [n for n in TEXT_INKS if min(contrast(dac_rgb(dac, ink[n]), w) for w in wells) < READABLE]
-        if short:
-            fixed = readable(dac, ink, first, READABLE)
-            ink.update({n: fixed[n] for n in short})
-        return ink
+        return readable(dac, ink, first, READABLE, only=short) if short else ink
     ink = {name: nearest(dac, rgb(c), first) for name, c in dict(COLOURS, **SEQUEL_WELL).items()}
     return readable(dac, ink, first, SEQUEL_READABLE)
 

@@ -59,6 +59,21 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the code and documentation audit of 2026-12-12** (branch `claude/audit-2026-12-12`, over #669-#743; the
+report is `reports/audit-2026-12-12.md`): a game that restarts in the same DOSBox keeps its last quest reading, as
+a close and a reconnect already did; by day nobody stays marked as standing in last night's light; the Loader writes
+the sequel's wide Effects byte only to a helper whose header reaches it; in Shattered Lands an ink that falls short
+on the log panel's well is chosen apart from the inks kept, not from ones discarded. One hour of day and night
+(`game.hour_of`, `stealth.night_hour`), the colour maths in `palette.py` (`combatlog.py` back under 1,000 lines),
+and the night pass asked of the log (`night_pass`). `playtest/dbxdebug.py` kills only its own processes, a
+lost DOSBox-X no longer hangs a command, and a late reply no longer mixes into the next; `gameclock.py` never
+writes a clock below 0. Docs: the night example's numbers (PLAYER-GUIDE), the sequel's speaker names (RAVAGER),
+the patch notes' RESTART and speaker names, the night rule's wording (README, PLAYING-WITH-THE-MOD, FEATURES).
+
+**Dev: the lines that were missing.** #692 (`claude/trailer-wide-view`): the trailer's footage taken on
+Recompiled's wide view (`playtest/trailer/*_wide.py`). #698 and #723 (Codex's tests): the slave pens' starlight
+rule across game switches, and Kael's opening portrait in the sequel's dialogue log.
+
 **Fixed: Codex's review findings on the Loader's quests, Journal and memory tools, both games** (branch
 `claude/codex-issues-734-742`, issues #734 and #736 to #742): the last quest reading is kept when the game closes
 with the Loader still open, or the Loader reconnects (#734), and is written again when the other game reads the same
@@ -123,6 +138,11 @@ one in its place (#708). Each with a test that failed before.
 ## Pull request #694 ([merged 2026-12-10](https://github.com/daaki85/darksun-obsidian-edition/pull/694))
 
 Obsidian Edition 2.21.3 ([release notes](release-notes/v2.21.3.md)).
+
+**Docs and Dev, merged into the release branch** (#695-#697): #695, 6th-level priest names checked in both games
+and engines (not reproduced, `playtest/logs/2026-12-09-priest-six-names.md`); #696, the playtest guide on the
+labels over figures in a wide fight (recompiled #176); #697, Shattered Lands Enhanced's 31 new kept-bug entries
+checked (`reports/enhanced-kept-bugs-2026-11-29.md`).
 
 **Docs: the release made level** (branch `claude/release-2-21-3`): the version is 2.21.3 in `dsloader`, the
 patch notes and the front page; the release notes; the manual pages rebuilt.
