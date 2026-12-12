@@ -1,6 +1,6 @@
 """The dialogue portraits' names (dsloader/speakers.py): the tables hold together, and, with the games' files
-(DSUN_SL, DSUN_WOTR: skipped without them), every face a script of either game shows with a spoken line has a
-name, and every face named is one a script shows."""
+(DSUN_SL, DSUN_WOTR: skipped without them), every face a script of either game shows has a
+name (but two silent ones), and every face named is one a script shows."""
 
 import os
 import sys
@@ -56,8 +56,10 @@ class GameFilesTests(unittest.TestCase):
         spoken = faces_spoken(folder)
         named = set(speakers.RAV_NAMED if sequel else speakers.SL_NAMED)
         shared = set(speakers.RAV_SHARED if sequel else speakers.SL_SHARED)
-        talking = {face for face, lines in spoken.items() if lines} - SILENT[sequel]
-        self.assertEqual(talking - named - shared, set(), "faces with lines and no name")
+        self.assertEqual(set(spoken) - named - shared, SILENT[sequel], "faces shown with no name")
+        # (the silent ones stay silent: a script that gives one a line needs its name)
+        self.assertEqual({face: spoken.get(face) for face in SILENT[sequel]},
+                         {face: 0 for face in SILENT[sequel]}, "a silent face has lines now: name it")
         self.assertEqual((named | shared) - set(spoken), set(), "names for faces no script shows")
 
     @unittest.skipUnless(os.environ.get("DSUN_SL"), "needs DSUN_SL, the Shattered Lands folder")

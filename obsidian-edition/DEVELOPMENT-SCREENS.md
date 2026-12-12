@@ -66,7 +66,9 @@ Every script of both games was read in order, each spoken line (command 4Fh)
 with the face set before it (command 54h), and each face named from what is
 said under it ("I'm Kurzak, leader of the guards"), the replies offered ("You
 must be Magnolia"), the narration around it and the pictures themselves.
-Shattered Lands shows 111 faces with lines, Wake of the Ravager 165. A name
+Shattered Lands' scripts show 107 faces, every one named (103 with a 4Fh
+line under them; 8, 22, 23 and 109 only with replies or narration); Wake of
+the Ravager's show 161, 159 named. A name
 comes from, first to last:
 
 1. the player's own (`settings.json`'s `speakers`);
@@ -85,9 +87,10 @@ The sequel's tables are keyed by its own numbers (`RavDiceLog` keeps a sequel
 face as `RAV_PORTRAITS` + its number), so neither game's names stand for the
 other's faces. Two sequel faces have no line under them, 123 (GPL 53) and 155
 (GPL 59), and no name. `tests/test_speakers.py` reads both games' scripts
-(`DSUN_SL`, `DSUN_WOTR`) and fails on a face with lines and no name, or a name
-for a face no script shows: after a script change that adds a face, name it
-there. The Journal and Dialogue tabs show `DiceLog.speaker` as
+(`DSUN_SL`, `DSUN_WOTR`) and fails on any face a script shows with no name
+(but 123 and 155, which must still have no line: given one, they fail too),
+or a name for a face no script shows: after a script change that adds a face,
+name it there. The Journal and Dialogue tabs show `DiceLog.speaker` as
 it stands, so an older entry takes the new name too.
 
 ## The Journal tab
