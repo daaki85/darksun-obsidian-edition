@@ -59,6 +59,12 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review findings on the Loader's logs** (branch `claude/codex-issues-725-728`, issues #725, #726,
+#728): the find box goes to the first match left when the dice log trims away the match shown (#725); naming a
+speaker leaves the Journal's Quests where the reader was, not at the top (#726); Clear in the readable dice log
+lets go of the marks of attacks still waiting for their damage (#728). Each with a test that failed before
+(#725's from Codex's #727).
+
 **Fixed: Codex's review finding on the logs' find box** (branch `claude/codex-issue-722`, issue #722): when the
 dice log trims its oldest lines, Next goes to the match after the one shown instead of skipping one. A Tk mark
 keeps the shown match's place. With a test that failed before.

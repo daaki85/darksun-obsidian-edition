@@ -60,6 +60,24 @@ class JournalRenameTests(unittest.TestCase):
         view._speaker_renamed(6)
         view.journal_text.yview.assert_called_with("12.0")
 
+    def test_quests_keep_the_place(self):
+        """Quests shown: a speaker named anew draws them again where the reader was, not at the top (#726)."""
+        view = self.view()
+        view.journal_kind.get.return_value = viewer.JOURNAL_QUESTS
+        view._quests_reading = Mock(return_value=({}, "", "sl"))
+        made = [("open", "Find the guard")]
+        with unittest.mock.patch.object(viewer.quests, "rows", return_value=(made, 1, 0)), \
+                unittest.mock.patch.object(viewer.quests, "rewards_of", return_value={}), \
+                unittest.mock.patch.object(viewer.quests, "count_text", return_value="1 open"):
+            view._journal_tick()
+            view.journal_text.see.assert_called_with("1.0")  # (first drawn: from the top)
+            view.journal_text.see.reset_mock()
+            view._following = {view.journal_text: True}
+            view._speaker_renamed(6)
+        view.journal_text.yview.assert_called_with("12.0")
+        view.journal_text.see.assert_not_called()
+
+
 
 if __name__ == "__main__":
     unittest.main()
