@@ -790,6 +790,8 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
   The clicks go round all 14 figures and wrap (human man 0, woman 1, dwarf 2-3, elf 4-5, half-elf 6-7,
   half-giant 8-9, halfling 10-11, mul 12, thri-kreen 13): (target - current) mod 14 clicks, in both games
   (logs/2026-12-12-nonhuman-painting-repairs.md, the sequel reached with `ravcreation.sh 0`).
+  The sequel's class list takes the same game y as Shattered Lands' at x 255 (thief 69), and its portrait 50,70
+  (logs/2026-12-12-hood-ears.md).
 - **The figure at the top** wears the class's outfit (logs/2026-11-27-creation-figure-outfits.md); Wake of the Ravager's: [its pictures](RESEARCH-RAVAGER-SCREENS.md#its-grabs-outfits-and-creation-pictures). To see the figure, crop a shot at `60x45+130+12` and scale it 400%; it changes at each class, race or
   portrait click. Read the game's blob of the screen's figures with `creationfigure.Figures(gd)`
   ([RESEARCH-MEMORY.md](RESEARCH-MEMORY.md#creation-and-levels)).

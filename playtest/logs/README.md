@@ -530,6 +530,7 @@ schedules and diffs a log made or used.
 | [2026-12-09](2026-12-09-priest-six-names.md) | The 6th-level priest spells' names and descriptions on the USE screen, both games, DOSBox and Recompiled (4:3 and wide): all right, the trailer's blank names not reproduced |
 | [2026-12-09](2026-12-09-ravager-carried-names-and-armour.md) | A party carried into Wake of the Ravager: its items named on Recompiled with the dice log (blank without it), and the Drake Armor, Shimmer Armor, Drake Shield, Storm Ring and Iron Necklace worn as the sequel's own types, not keepsakes, both engines |
 | [2026-12-12](2026-12-12-nonhuman-painting-repairs.md) | The non-human inventory paintings from Codex's repairs (#494) on the creation screen, both games: five builds whole, no parchment through the cloth |
+| [2026-12-12](2026-12-12-hood-ears.md) | Elves' and half-elves' ears under a Thief's hood (#745) on the creation screen's figure, both games: ears as Fighters, none through the hood as Thieves |
 
 ## files/
 
