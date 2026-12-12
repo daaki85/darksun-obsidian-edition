@@ -109,7 +109,9 @@ before the message boxes; the order between them isn't kept.
 added to: `id`, `parent` (the entry before it in that game; 0 for a game's
 first), `kind` (`talk`, `chosen`, `message`, `reward`), `clock` (game seconds),
 `region`, `portrait`, `speaker` (the name as known when it was said; the tab
-shows the name as known now), `text`, `replies`, `title`. A game's journal is
+shows the name as known now), `text`, `replies`, `title`, `game` (`sl` or `wotr`: the
+game it was written in, whose region table names its area whatever layout the Loader has
+when it is read; entries an older Loader wrote have none and take the layout's). A game's journal is
 the chain from its newest entry back through the parents, so one file holds
 every game and every branch. A line that isn't an entry is passed over; a file
 that can't be written keeps its entries in memory for the next try.

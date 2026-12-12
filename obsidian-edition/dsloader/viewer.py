@@ -1235,18 +1235,29 @@ class Viewer:
                                              "The freeze report could not be saved.")])
 
     def _drop_dice(self) -> None:
+        """Let go of the dice log, the game's last quest reading written first from what it last read
+        (no new read: the game may be gone), so a game that closes or a reconnect keeps it (#734)."""
         if self.dice is not None:
+            try:
+                self._quests_keep(now=True)
+            except Exception:
+                pass
             self.dice.close()
         self.dice = None
 
     def _drop_guest(self) -> None:
-        """Let go of DOSBox's memory: its process handle closed."""
+        """Let go of DOSBox's memory: its process handle closed, and the memory search's hits, which
+        were its addresses, forgotten, so Assign can't map a slot from them in the next game (#738)."""
         if self.guest is not None:
             try:
                 self.guest.proc.close()
             except Exception:
                 pass
         self.guest = None
+        self.hits = []
+        hit_list = getattr(self, "hit_list", None)
+        if hit_list is not None:
+            hit_list.delete(0, "end")
 
     def reconnect(self, quiet: bool = False) -> None:
         self.ds = None
@@ -1450,8 +1461,13 @@ class Viewer:
             messagebox.showinfo("Assign", "Select a search hit first.", parent=self.root)
             return
         slot = int(self.assign_slot.get()) - 1
+        base = self.hits[sel[0]] - (self.layout.name.offset or 0)
+        if base < 0:  # (a hit before the name's offset: no record can start there; the slot kept, #736)
+            messagebox.showinfo("Assign", "That hit can't be a name: its record would start before the "
+                                "start of the game's memory. Pick another.", parent=self.root)
+            return
         self.layout.clear_slot(slot)
-        self.layout.name_record.slots[slot] = self.hits[sel[0]] - (self.layout.name.offset or 0)
+        self.layout.name_record.slots[slot] = base
         self.link_records()
         self.hex_slot.current(slot)
         self.prev_hex.clear()
@@ -1600,6 +1616,11 @@ class Viewer:
         records = game.party_records(self.guest, self.ds)
         if not any(c for c, _ in records):  # the game restarted or quit: find DS again
             self.ds = None
+            for slot in range(self.layout.count):  # (and the party it had forgotten: empty slots shown, #740)
+                if creature:
+                    creature.slots[slot] = None
+                if sheet:
+                    sheet.slots[slot] = None
             return
         for slot, (c, s) in enumerate(records[:self.layout.count]):
             if creature:
@@ -1972,7 +1993,7 @@ class Viewer:
         self.journal = journal.Journal()
         self._journal_drawn = (-1, None, None)  # (journal.changed, the kinds shown, the words wanted) as drawn
         self._journal_place = (None, None)  # the day and region of the last entry drawn
-        self._quests_kept = (None, None, 0.0)  # the quests' reading last written: (the head, the reading, when)
+        self._quests_kept = (None, None, 0.0)  # the quests' reading last written: ((its game, the head), the reading, when)
         page = ttk.Frame(tabs, padding=6)
         tabs.add(page, text="Journal", underline=0)
         row = ttk.Frame(page)
@@ -2133,12 +2154,12 @@ class Viewer:
         live, head = self._quests_live(), self.journal.head
         if live is None or head is None:
             return
-        kept_head, kept, at = self._quests_kept
-        clock = time.monotonic()
-        if (head, live) == (kept_head, kept) or (not now and kept is not None and clock - at < QUESTS_KEPT_EVERY):
+        kept_at, kept, at = self._quests_kept  # (kept_at: the game and the head it was written at)
+        clock, here = time.monotonic(), (quests.GAME, head)
+        if (here, live) == (kept_at, kept) or (not now and kept is not None and clock - at < QUESTS_KEPT_EVERY):
             return
         if quests.save_snapshot(quests.snapshot_path(self.journal.path), head, live):
-            self._quests_kept = (head, live, clock)
+            self._quests_kept = (here, live, clock)  # (the game too: the same flags mean other quests in the other, #741)
 
     def _journal_insert(self, entries) -> None:
         text = self.journal_text
