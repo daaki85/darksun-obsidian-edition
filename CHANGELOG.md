@@ -59,6 +59,14 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: the non-human inventory paintings, both games** (branch `claude/nonhuman-painting-repairs`, Codex's
+repairs from #494): the paintings in the inventory and the creation screen's big picture no longer show the
+parchment through their cloth. 677 pinholes are filled, and so are the larger holes in the half-giants' laps and
+three embroidered panels. The half-giant man's stock teal is gone, the staff is in front again on 23 elf men,
+four heads have their race's dark hair, the dwarf women read as women, and the mul Fighter/Psionicist wears a
+jerkin with a blue collar. The thri-kreen's one painting (all 16 of its builds) has 21 see-through
+pixels filled, its arms as before. Humans and Cilla are as they were.
+
 **Fixed: Codex's review finding on closing the Loader** (branch `claude/codex-issue-730`, issue #730): the game's
 last quest reading is kept before the dice log lets go of the game, so a quest changed in the last few seconds before
 the Loader closes shows in Quests the next time it runs without the game. With a test that failed before, and Codex's
