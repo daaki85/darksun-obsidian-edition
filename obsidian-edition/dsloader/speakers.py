@@ -73,7 +73,7 @@ RAV_NAMED: Dict[int, str] = {
 RAV_SHARED: Dict[int, str] = {
     5: "Magnolia", 19: "Davin / miner", 24: "Reyhan", 34: "Sirah / miner", 37: "Gargal", 41: "Draxan soldier",
     43: "Shopkeeper", 44: "Ikibod / Abelard", 48: "Sorrows guard", 49: "Sick miner", 50: "Draxan defiler",
-    51: "Shaima Kranix / Draxan", 52: "Draxan templar", 54: "Acar's servant", 55: "Frangel / miner", 56: "Miner",
+    51: "Shaima Kranix / Draxan", 52: "Draxan templar", 54: "Kael / Acar's servant", 55: "Frangel / miner", 56: "Miner",
     57: "Draxan templar", 59: "Merchant", 60: "Sorrows guard", 62: "Draxan", 64: "Miner", 65: "Asquir",
     66: "Winter / Prosser", 67: "Rovel", 68: "Alliance member", 69: "Verini rebel", 71: "Ladle",
     73: "Nortemus / Zydeko", 74: "Trader", 75: "Traveller", 76: "Acayib / guard", 77: "The Lady", 81: "Oberhan",
