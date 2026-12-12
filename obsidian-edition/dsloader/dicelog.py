@@ -28,7 +28,7 @@ from collections import Counter, OrderedDict, deque
 from dataclasses import dataclass
 from typing import Callable, Deque, Dict, List, NamedTuple, Optional, Sequence, Set, Tuple
 
-from . import aging, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
+from . import aging, speakers, aoo, daynight, haysneak, creationfigure, keywatch, moveback, usable, hover, quests, quicksave, hitchance, journal, cahulaks, sizes, immunity, fighttally, bowyer, ghost, people, pehtuclchest, buyback, champions, gamepatch, itemgate, combatlog, labels, dance, wheel, wild, psiblast, quiver, defaultparty, defilerscrolls, dust, game, kits, rings, targeting, icons, kalzith, kurzak, kurzakdoor, locks, loot, monsters, nighttint, npclights, sell, names, pickpocket, ring, savemend, scrolling, scriptchecks, searches, semyon, shadows, sounds, specialize, spellarrows, sprites, squares, startgear, stealth, tools, vulture, stuckwalk, heapcheck, weaponchoice, worldgear
 from .game import (CONVENTIONAL_AND_UPPER, EFFECT_NAMES,
                    MATERIAL_DAMAGE, MATERIAL_TO_HIT, MATERIALS, SAVE_NAMES, GameData)
 from .guestmem import GuestMemory, WriteRefused
@@ -2839,8 +2839,16 @@ class DiceLog:
             return "(no portrait)"
         if portrait == 0:
             return "Narration"  # the window shows an emblem, not a face
-        return (self.speaker_names.get(portrait) or game.SPEAKERS.get(portrait)
-                or self.learned_speakers.get(portrait) or f"Portrait {portrait}")
+        return (self.speaker_names.get(portrait) or self.named_speaker(portrait)
+                or self.learned_speakers.get(portrait) or self.shared_speaker(portrait) or f"Portrait {portrait}")
+
+    def named_speaker(self, portrait: int) -> Optional[str]:
+        """The one person the game shows with this face (speakers.SL_NAMED), or None."""
+        return speakers.named(portrait)
+
+    def shared_speaker(self, portrait: int) -> Optional[str]:
+        """Who a face the game gives to several people stands for (speakers.SL_SHARED), or None."""
+        return speakers.shared(portrait)
 
     def _follow_talk(self, rec) -> None:
         """Learn portraits' names: a conversation (the window opening to CLOSE) that shows a single
@@ -2867,7 +2875,7 @@ class DiceLog:
             talk, self._talk = self._talk, None
             if len(talk["portraits"]) == 1 and talk["with"] and (talk["replies"] or talk["near"]):
                 portrait = next(iter(talk["portraits"]))
-                if portrait in game.SPEAKERS:
+                if self.named_speaker(portrait):
                     pass  # known already (the Announcer calls out mid-fight, "started on" a fighter)
                 elif self.learned_speakers.get(portrait) != talk["with"]:
                     self.learned_speakers[portrait] = talk["with"]

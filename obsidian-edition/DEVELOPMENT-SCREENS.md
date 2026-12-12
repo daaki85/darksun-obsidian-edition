@@ -59,8 +59,39 @@ gladiators!"), portrait 100 `Legcrusher`. A speech with no replies teaches a
 name only when its speaker stands within 4 squares of the party
 (`GameData.talk_target_distance`: Kurzak's call to the arena is started on no
 one, and once taught "Trustee"). Several faces taking turns teach nothing.
-Portrait 119's `The Announcer` isn't replaced by a learned name (he calls out
-mid-fight, when the game's last script ran on a fighter).
+A face the game gives one person alone (below) learns nothing: its name stands.
+
+**Who each portrait is** (`dsloader/speakers.py`, Daaki's ask, 2026-12-11).
+Every script of both games was read in order, each spoken line (command 4Fh)
+with the face set before it (command 54h), and each face named from what is
+said under it ("I'm Kurzak, leader of the guards"), the replies offered ("You
+must be Magnolia"), the narration around it and the pictures themselves.
+Shattered Lands' scripts show 107 faces, every one named (103 with a 4Fh
+line under them; 8, 22, 23 and 109 only with replies or narration); Wake of
+the Ravager's show 161, 159 named. A name
+comes from, first to last:
+
+1. the player's own (`settings.json`'s `speakers`);
+2. `SL_NAMED` / `RAV_NAMED`: a face only one person speaks with (Kurzak's 5,
+   the Announcer's 119, Matthias Morthen's 8 in the sequel). Nothing is
+   learned over it, so the Announcer calling out mid-fight, or Kurzak's call
+   run on no one, can't give it a wrong name;
+3. the learned name, above;
+4. `SL_SHARED` / `RAV_SHARED`: a face the game gives to several people, a
+   role (`Guard`, `Miner`, `Mind flayer`) or the two it is used for
+   (`Alhena / Lukyan`, `Rhone / Talo`): a talk started on its speaker puts
+   the right one in its place;
+5. `Portrait N`, the game's number (none is left with a line under it).
+
+The sequel's tables are keyed by its own numbers (`RavDiceLog` keeps a sequel
+face as `RAV_PORTRAITS` + its number), so neither game's names stand for the
+other's faces. Two sequel faces have no line under them, 123 (GPL 53) and 155
+(GPL 59), and no name. `tests/test_speakers.py` reads both games' scripts
+(`DSUN_SL`, `DSUN_WOTR`) and fails on any face a script shows with no name
+(but 123 and 155, which must still have no line: given one, they fail too),
+or a name for a face no script shows: after a script change that adds a face,
+name it there. The Journal and Dialogue tabs show `DiceLog.speaker` as
+it stands, so an older entry takes the new name too.
 
 ## The Journal tab
 

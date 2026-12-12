@@ -1949,7 +1949,15 @@ class Viewer:
             self.dice.speaker_names[portrait] = name
         else:
             self.dice.speaker_names.pop(portrait, None)
+        self._speaker_renamed(portrait)
+
+    def _speaker_renamed(self, portrait: int) -> None:
+        """A speaker named anew: the Dialogue tab's lines take the name, and the Journal (and Quests) are drawn
+        again, where they were, so no line there keeps the old name."""
         self._rename_portrait(portrait)
+        if getattr(self, "journal_text", None) is not None:
+            self._journal_drawn = (-1, None, None)
+            self._journal_tick(keep_place=not self._following.get(self.journal_text, True))
 
     # ---- the journal (journal.py) ------------------------------------------------
 

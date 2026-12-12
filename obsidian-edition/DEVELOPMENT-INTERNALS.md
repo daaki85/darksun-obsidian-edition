@@ -135,11 +135,13 @@ Limitations:
   active in it aren't reported as new. A save of the same party loaded in the
   middle of play is seen only when its clock is earlier than the game's was; a
   later one's effects may be listed as if just cast.
-- Dialogue speakers are portrait numbers until the log learns their names or you
-  name them (see [the Dialogue tab](LOADER.md#the-dialogue-tab)): the game
-  doesn't keep a name with the dialogue. A learned name is the creature the
-  conversation was started on, so a scene in which one face speaks for someone
-  else would get that someone's name.
+- Dialogue speakers are named from the portrait, as the game doesn't keep a name
+  with the dialogue: a face only one person speaks with always has that name,
+  and a shared face shows a role or "A / B" until the log learns who it is (the
+  order: [Who each portrait is](DEVELOPMENT-SCREENS.md#the-dialogue-tab); for
+  players, [the Dialogue tab](LOADER.md#the-dialogue-tab)). On a shared face, a
+  learned name is the creature the conversation was started on, so a scene in
+  which that face speaks for someone else would get that someone's name.
 - Weapon breaking is read from the game's code, and the check's rolls are
   logged; the game's own "is broken !" message is logged either way (a break
   itself is [unverified](DEVELOPMENT.md#unverified)).
