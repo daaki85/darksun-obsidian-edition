@@ -1071,6 +1071,8 @@ class GameFileTests(unittest.TestCase):
             for o in gpl.decode(code, types):
                 look(o.args)
         self.assertNotIn(ravscripts.SHELF_READ, used)  # (no script of the game's own uses the number)
+        from dsloader import ravlog
+        self.assertNotIn(ravlog.CERAMICS_PAID, used)  # (the transferred party's ceramics paid: nor this one)
 
     def test_chest_disarm(self):
         """The Sorrows' chests (GPL 325) check for and disarm a trap with find/remove traps, as Shattered Lands'

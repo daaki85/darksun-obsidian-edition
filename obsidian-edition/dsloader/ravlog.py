@@ -29,7 +29,7 @@ from typing import Dict, Iterator, List, Optional, Tuple
 
 from . import aging, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
-    gff, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
+    gff, ravtransfer, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
 HDR_SIG = b"DSCLOGR1"
 
@@ -353,6 +353,15 @@ def ef_stats(g) -> bytes:
         out += struct.pack("<3b", *(max(-127, min(127, armour[e])) if e in armour else EF_NO_AC
                                     for e in (game.EFFECT_BARKSKIN, game.EFFECT_FLESH_ARMOR, game.EFFECT_VESTMENTS)))
     return out
+# The transferred party's ceramic pieces (_ceramics_pass): the roster places whose share was paid, a bit each
+# (place 32 bit 0), in the game's number 164 (the scripts use 0-150; the Loader 160-163, 198, 199), paid only in
+# a game's first CERAMICS_DAYS days (the game's clock, from 0 at a new game's start)
+CERAMICS_PAID = 164
+CERAMICS_DAYS = 1
+# The game's live far pointer to its numbers, at selector 2E8h:347h (the money's segment: game.MONEY_SEG; the flags'
+# at 34Bh). RAV_NUMBERS_PTR, DS:15F6h, is the save table's copy of it, written only at 70B95h, so it is 0 in a new
+# game until it is first saved or loaded (2026-12-12's play: 0 through Tyr's opening talk, 2E8h:347h there)
+RAV_LIVE_NUMBERS = 0x347
 STOCK_INTERVAL = 1.0  # (seconds between looks for a saved game's sellers without the new items: shopstock)
 
 
@@ -1597,6 +1606,8 @@ class RavDiceLog(dicelog.DiceLog):
         # run turned the panel's orange letters through yellow and back, Daaki 2026-12-06)
         self._panel.ink_first = self._labels.ink_first = combatlog.SEQUEL_FIRST
         self._next_stock = 0.0
+        self._ceramics_at: Optional[float] = None  # (the party change the transfer's ceramics were last looked at for)
+        self._ceramics_up: Optional[float] = None  # (when the game's numbers were first seen there: _ceramics_pass)
         self.first_pick_weapon = True  # (a new warrior's weapon a +1 of its first pick: ravfirstweapon; off for a control)
         self.kit_start_gear = True  # (a new character's gear fitted to its classes and kit: ravkitstart; off for a control)
         self._ef_stats_written: Optional[Tuple[int, bytes]] = None  # (EF_STATS as last written: _ef_stats_pass)
@@ -2599,6 +2610,66 @@ class RavDiceLog(dicelog.DiceLog):
             itemgate.release(self.game)
         return out
 
+    def _ceramics_pass(self) -> List[str]:
+        """The party's ceramic pieces from Shattered Lands (Daaki's ask, 2026-12-12): each transferred member's
+        share (the roster's CERA chunks: ravtransfer.ceramics_of) added to the party's money once it is in a
+        new game's party, looked at once a party change has settled (a game loaded, a member added), the
+        game started (its money more than 0: a new game's is 5000) and the creation screen down. A new game's first day only (CERAMICS_DAYS: a game saved before the Loader
+        carried ceramics doesn't get them now); the roster places paid kept in the game's number CERAMICS_PAID
+        (a save keeps it), so a member dropped and added again, or a game loaded again, brings nothing more."""
+        gd = self.game
+        loaded, now = self._party_changed_at, time.monotonic()
+        if gd is None or self._ceramics_at == loaded or now - loaded < dicelog.LOAD_SETTLE:
+            return []
+        # (the party ADDed on the title menu's CREATE CHARACTERS is there before the game is, with the money 0, and
+        # START GAME then makes it the new game's 5000 (2026-12-12's play: the numbers, the clock and Tyr's region
+        # already there on the title menu): paid once the money has been more than 0 for LOAD_SETTLE seconds, the
+        # numbers there and the creation screen down)
+        seg_at = (gd.load_seg + game.MONEY_SEG) * 16
+        off, seg = struct.unpack("<HH", self.guest.read(seg_at + RAV_LIVE_NUMBERS, 4))
+        numbers = seg * 16 + off
+        money_at = seg_at + game.MONEY
+        money, = struct.unpack("<I", self.guest.read(money_at, 4))
+        clock = gd.game_time()
+        if not numbers or not money or clock is None or aging._creating(gd):
+            self._ceramics_up = None
+            return []
+        if self._ceramics_up is None:
+            self._ceramics_up = now
+        if now - self._ceramics_up < dicelog.LOAD_SETTLE:
+            return []
+        self._ceramics_at = loaded
+        folder = wotr_folder(self.game_dir)
+        if not 0 <= clock < CERAMICS_DAYS * game.DAY or not folder:
+            return []
+        try:
+            with open(os.path.join(folder, ravtransfer.ROSTER), "rb") as f:
+                shares = ravtransfer.ceramics_of(gff.read_gff(f.read()))
+        except (OSError, gff.GffError, struct.error, ValueError):
+            return []
+        if not shares:
+            return []
+        at = numbers + CERAMICS_PAID * 2
+        paid, = struct.unpack("<H", self.guest.read(at, 2))
+        money, = struct.unpack("<I", self.guest.read(money_at, 4))
+        out: List[str] = []
+        for member in range(game.PARTY_SIZE):
+            rec = gd.creature(member)  # (the sequel's 31h bytes, its name at +21h as the roster's)
+            name = rec[ravtransfer.CREATURE_NAME:ravtransfer.CREATURE_NAME + ravtransfer.NAME_LENGTH].split(b"\0", 1)[0]
+            place, share = shares.get(name, (None, 0))
+            bit = 1 << (place - ravtransfer.ROSTER_PLACES[0]) if place is not None else 0
+            if not bit or paid & bit:
+                continue
+            paid |= bit
+            money = min(money + share, 0xFFFFFFFF)
+            out.append(f"{name.decode('cp437', 'replace')} brings {share:,} ceramic pieces from Shattered Lands "
+                       f"(the party's money: {money:,})")
+        if out:
+            with self._writable([(money_at, 4), (at, 2)]):
+                self.guest.write(money_at, struct.pack("<I", money))
+                self.guest.write(at, struct.pack("<H", paid))
+        return out
+
     def _loot_pass(self) -> List[str]:
         """Shattered Lands' (T or Shift+T with a container's window open: what is in it into the party's
         backpacks once the window is shut, loot.py), on DSCLOG2's LOOT_KEY (its header's +1846 to +1851,
@@ -2961,6 +3032,7 @@ DRESS_INTERVAL = 0.25  # (seconds between the class outfits' passes: SL's dressi
 _take, _own = dicelog.pass_step, dicelog.PassStep
 RavDiceLog.PASS = (
     _own("gear", lambda log, now, loading: log._gear_pass()),  # (a new character's fuller starting gear: DONE waits)
+    _own("ceramics", lambda log, now, loading: log._ceramics_pass()),  # (the transferred party's money: ravtransfer's CERA)
     _take("forget_undone_picks"),  # (pockets tried since the save loaded: forgotten)
     _take("answer_stats"),  # (a screen about to show STATS: RS_SYNC; the stats thread answers it sooner)
     _own("answer_pick", lambda log, now, loading: log._answer_pick()),  # (Pick Pockets: DSCLOG2's PICK POCKETS)

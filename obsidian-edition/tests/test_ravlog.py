@@ -801,6 +801,114 @@ class PassTests(unittest.TestCase):
                 self.assertEqual(data.robe_slots(0, bit, level, total), want)
 
 
+class CeramicsPassTests(unittest.TestCase):
+    """The transferred party's ceramic pieces (ravtransfer's CERA chunks) added to the party's money once a member
+    is in a new game's party (RavDiceLog._ceramics_pass), once a roster place (the game's number CERAMICS_PAID)."""
+
+    def tearDown(self):
+        ravlog.restore_layout()
+
+    def setUp(self):
+        import tempfile
+        from dsloader import ravtransfer as rt
+        self.dir = tempfile.TemporaryDirectory()
+        chunks = {}
+        for place, name, share in ((38, b"Lex", 501), (32, b"Jenna", 500)):
+            cre = bytearray(rt.CREATURE)
+            cre[rt.CREATURE_NAME:rt.CREATURE_NAME + len(name)] = name
+            chunks[("CHAR", place)] = dataitems_chunk(bytes(cre))
+            chunks[("CACT", place)] = b"\x18\x80"
+            chunks[("CERA", place)] = rt.ceramics_record(share, name)
+        with open(os.path.join(self.dir.name, rt.ROSTER), "wb") as f:
+            f.write(rt._gff_file(chunks))
+        ravlog.apply_layout()
+        self.log = log = ravlog.RavDiceLog(FakeGuest())
+        self.ds, self.numbers = 0x4982, 0x60000
+        self.money_at = (0x1000 + game.MONEY_SEG) * 16 + game.MONEY
+        self.pointer = (0x1000 + game.MONEY_SEG) * 16 + ravlog.RAV_LIVE_NUMBERS
+        struct.pack_into("<HH", log.guest.mem, self.pointer, 0, self.numbers >> 4)
+        struct.pack_into("<I", log.guest.mem, self.money_at, 5000)
+        self.names = [b"Lex", b"Mara", b"Jenna", b""]
+        self.clock = 233
+
+        def creature(i):
+            rec = bytearray(game.CREATURE_SIZE)
+            rec[rt.CREATURE_NAME:rt.CREATURE_NAME + len(self.names[i])] = self.names[i]
+            return bytes(rec)
+        log.game = types.SimpleNamespace(creature=creature, guest=log.guest, ds=self.ds, load_seg=0x1000,
+                                         game_time=lambda: self.clock, creating=lambda: False)
+        log.game_dir = self.dir.name
+        log._party_changed_at = 0.0
+
+    def run_pass(self):
+        self.log._ceramics_at, self.log._ceramics_up = None, 0.0
+        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d: d == self.dir.name):
+            return self.log._ceramics_pass()
+
+    def money(self):
+        return struct.unpack_from("<I", self.log.guest.mem, self.money_at)[0]
+
+    def test_paid_once(self):
+        self.addCleanup(self.dir.cleanup)
+        out = self.run_pass()
+        self.assertEqual(out, ["Lex brings 501 ceramic pieces from Shattered Lands (the party's money: 5,501)",
+                               "Jenna brings 500 ceramic pieces from Shattered Lands (the party's money: 6,001)"])
+        self.assertEqual(self.money(), 6001)
+        paid = struct.unpack_from("<H", self.log.guest.mem, self.numbers + ravlog.CERAMICS_PAID * 2)[0]
+        self.assertEqual(paid, (1 << 6) | 1)
+        self.assertEqual(self.run_pass(), [])  # (dropped and added again, a game loaded again: nothing more)
+        self.assertEqual(self.money(), 6001)
+
+    def test_not_past_the_first_day_nor_on_the_creation_screen(self):
+        self.addCleanup(self.dir.cleanup)
+        self.clock = game.DAY
+        self.assertEqual(self.run_pass(), [])
+        self.clock = 233
+        self.log.game.creating = lambda: True
+        self.assertEqual(self.run_pass(), [])
+        self.assertEqual(self.money(), 5000)
+
+    def test_not_before_the_game_starts(self):
+        """The party ADDed on the title menu is there before the game, its money 0, and START GAME then sets the
+        money. Nothing paid then (nor with no numbers), nor while the money is new; the party change not used up."""
+        self.addCleanup(self.dir.cleanup)
+        mem = self.log.guest.mem
+        pointer = self.pointer
+        kept = bytes(mem[pointer:pointer + 4])
+        mem[pointer:pointer + 4] = bytes(4)
+        self.assertEqual(self.run_pass(), [])
+        self.assertIsNone(self.log._ceramics_up)
+        mem[pointer:pointer + 4] = kept
+        struct.pack_into("<I", mem, self.money_at, 0)  # (the title menu's 0: START GAME makes it 5000)
+        self.assertEqual(self.run_pass(), [])
+        self.assertIsNone(self.log._ceramics_up)
+        struct.pack_into("<I", mem, self.money_at, 5000)
+        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d: d == self.dir.name):
+            self.assertEqual(self.log._ceramics_pass(), [])  # (the numbers just there: LOAD_SETTLE first)
+            self.log._ceramics_up -= dicelog.LOAD_SETTLE
+            self.assertEqual(len(self.log._ceramics_pass()), 2)
+        self.assertEqual(self.money(), 6001)
+
+    def test_only_once_a_party_change(self):
+        self.addCleanup(self.dir.cleanup)
+        self.log._ceramics_at = self.log._party_changed_at
+        with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d: d == self.dir.name):
+            self.assertEqual(self.log._ceramics_pass(), [])
+        self.assertEqual(self.money(), 5000)
+
+    def test_read_only_after(self):
+        self.addCleanup(self.dir.cleanup)
+        self.run_pass()
+        dropped = self.log.guest.dropped
+        self.log.guest.write(self.money_at, b"\0\0\0\0")
+        self.assertEqual((self.log.guest.dropped, self.money()), (dropped + 1, 6001))
+
+
+def dataitems_chunk(cre):
+    from dsloader import dataitems
+    return dataitems.chunk([dataitems.Record(1, 1, 2, 0, 0, cre)], dataitems.HEADER.pack(dataitems.END, 1, 2, 0, 0, 0))
+
+
 class LookTests(unittest.TestCase):
     """The sequel's damage resistance (85052h's classes) and the Look box's lines from it."""
 
