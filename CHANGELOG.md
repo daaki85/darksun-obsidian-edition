@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review finding on the logs' find box** (branch `claude/codex-issue-722`, issue #722): when the
+dice log trims its oldest lines, Next goes to the match after the one shown instead of skipping one. A Tk mark
+keeps the shown match's place. With a test that failed before.
+
 **New: the Loader names every dialogue portrait, both games** (branch `claude/portrait-speaker-names`, Daaki's
 ask): every script line of both games was read with the face it shows, and each face named from what is said
 under it (`dsloader/speakers.py`). The Dialogue and Journal tabs, the quests' journal and the command-line log

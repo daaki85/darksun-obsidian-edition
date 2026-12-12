@@ -2199,7 +2199,8 @@ class Viewer:
         self._finds[tab] = entry
         text.tag_configure("found", background=theme.SAND, foreground=theme.SHADOW)
         text.tag_configure("found_now", background=theme.AMBER, foreground=theme.SHADOW)
-        shown = {"at": None}
+        shown = {"at": None}  # (a match shown: its place kept by the mark)
+        mark = "find_now"  # (a mark moves with its text when the dice log trims lines above it, #722)
 
         def matches() -> List[Tuple[str, str]]:
             text.tag_remove("found", "1.0", "end")
@@ -2224,14 +2225,16 @@ class Viewer:
                 where.set("no match" if wanted.get() else "")
                 return
             starts = [text.index(a) for a, _ in found]
-            last = shown["at"]
+            last = text.index(mark) if shown["at"] else None
             if last is None:  # (a new search: Next from the top, Previous from the bottom)
                 k = 0 if step > 0 else len(found) - 1
             else:
                 after = [i for i, a in enumerate(starts) if text.compare(a, ">" if step > 0 else "<", last)]
                 k = (after[0] if step > 0 else after[-1]) if after else (0 if step > 0 else len(found) - 1)
             at, end = found[k]
-            shown["at"] = starts[k]
+            shown["at"] = True
+            text.mark_set(mark, starts[k])
+            text.mark_gravity(mark, "left")
             text.tag_add("found_now", at, end)
             text.tag_raise("found")
             text.tag_raise("found_now")
