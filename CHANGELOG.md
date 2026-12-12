@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review finding on closing the Loader** (branch `claude/codex-issue-730`, issue #730): the game's
+last quest reading is kept before the dice log lets go of the game, so a quest changed in the last few seconds before
+the Loader closes shows in Quests the next time it runs without the game. With a test that failed before, and Codex's
+widget check for #726 from #731.
+
 **Fixed: Codex's review findings on the Loader's logs** (branch `claude/codex-issues-725-728`, issues #725, #726,
 #728): the find box goes to the first match left when the dice log trims away the match shown (#725); naming a
 speaker leaves the Journal's Quests where the reader was, not at the top (#726); Clear in the readable dice log

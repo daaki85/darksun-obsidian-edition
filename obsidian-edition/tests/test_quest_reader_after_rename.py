@@ -1,17 +1,26 @@
 """A change in Dialogue keeps the reader's place in an unchanged Quests list."""
 import sys
-import tkinter as tk
 import unittest
 from pathlib import Path
 from unittest.mock import Mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from dsloader import quests, viewer
+from dsloader import quests
+
+try:
+    import tkinter as tk
+    from dsloader import viewer
+except ImportError:  # no tkinter in this Python
+    viewer = None
 
 
+@unittest.skipIf(viewer is None, "needs tkinter")
 class QuestReaderTests(unittest.TestCase):
     def test_renaming_a_speaker_keeps_the_same_quest_visible(self):
-        root = tk.Tk()
+        try:
+            root = tk.Tk()
+        except tk.TclError:  # (no display)
+            self.skipTest("needs a display")
         self.addCleanup(root.destroy)
         view = object.__new__(viewer.Viewer)
         view.root = root
