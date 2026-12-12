@@ -1122,6 +1122,9 @@ sound, upper memory, ending it): [a game in DOSBox-X](RESEARCH-CODE.md#a-game-in
    click on the enemy (with Move left the member walks up and fights hand to hand). A shot test
    needs a clear line, a target in range, and a readied missile weapon with ammunition in the
    missile slot. [An archer's shots and its turn](#an-archers-shots).
+   **An attack on an object** (the fountain, a junk pile: an item thing, not a creature) in a fight ends the
+   member's turn with no walk, no blow and no dice log line, in DOSBox and on the recompiled program; behind a
+   wall it says NO PATH FROM HERE; on bare floor the attack click does nothing (logs/2026-12-12-attack-an-object.md).
 8. **Playing the party's turns to a member's.** Which tool:
 
    | Tool | Does | Use it for | Watch out |
