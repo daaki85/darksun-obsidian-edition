@@ -1527,8 +1527,13 @@ class Viewer:
             return False
 
     def close(self) -> None:
-        """Done with the dice log before closing: it lets go of the game (detach) and stops its thread,
-        and the game's lock goes."""
+        """Done with the dice log before closing: the game's last quest reading kept while the dice log
+        still holds it (detach forgets it, #730), then the dice log lets go of the game (detach) and
+        stops its thread, and the game's lock goes."""
+        try:
+            self._quests_keep(now=True)
+        except Exception:
+            pass
         try:
             if self.dice:
                 self.dice.detach()
@@ -1536,7 +1541,6 @@ class Viewer:
         except Exception:
             pass
         try:
-            self._quests_keep(now=True)
             self.journal.close()
         except Exception:
             pass
