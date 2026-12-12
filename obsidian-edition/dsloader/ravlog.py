@@ -2664,9 +2664,10 @@ class RavDiceLog(dicelog.DiceLog):
         for member in range(game.PARTY_SIZE):
             rec = gd.creature(member)  # (the sequel's 31h bytes, its name at +21h as the roster's)
             name = rec[ravtransfer.CREATURE_NAME:ravtransfer.CREATURE_NAME + ravtransfer.NAME_LENGTH].split(b"\0", 1)[0]
-            place, share = shares.get(name, (None, 0))
-            bit = 1 << (place - ravtransfer.ROSTER_PLACES[0]) if place is not None else 0
-            if not bit or paid & bit:
+            # (the first of the name's places not paid yet: two members of one name each bring their own share)
+            bit, share = next(((1 << (p - ravtransfer.ROSTER_PLACES[0]), s) for p, s in shares.get(name, ())
+                               if not paid & (1 << (p - ravtransfer.ROSTER_PLACES[0]))), (0, 0))
+            if not bit:
                 continue
             paid |= bit
             money = min(money + share, 0xFFFFFFFF)

@@ -587,12 +587,12 @@ class CeramicsTests(unittest.TestCase):
         out, moved = rt.roster(self.save(1001), scroll_sequel(), {0: 38, 1: 32})
         self.assertEqual([m.ceramics for m in moved], [501, 500])
         self.assertEqual(rt.CERAMICS.unpack(out[("CERA", 38)]), (501, b"Lex".ljust(16, b"\0")))
-        self.assertEqual(rt.ceramics_of(out), {b"Lex": (38, 501), b"Jenna": (32, 500)})
+        self.assertEqual(rt.ceramics_of(out), {b"Lex": [(38, 501)], b"Jenna": [(32, 500)]})
         # (none still writes the chunk: the place's older share goes)
         out, moved = rt.roster(made_save(), scroll_sequel(), {0: 38, 1: 32})
         self.assertEqual(rt.CERAMICS.unpack(out[("CERA", 38)])[0], 0)
         # (a share of 0 still counts: the empty purse in place of the new game's 5,000, Codex's review)
-        self.assertEqual(rt.ceramics_of(out), {b"Lex": (38, 0), b"Jenna": (32, 0)})
+        self.assertEqual(rt.ceramics_of(out), {b"Lex": [(38, 0)], b"Jenna": [(32, 0)]})
 
     def test_not_chartrans(self):
         out, moved = rt.roster(self.save(1001), made_sequel())
@@ -604,7 +604,7 @@ class CeramicsTests(unittest.TestCase):
         its place, none."""
         chunks = dict(listed(33, b"Lex"))
         chunks[("CERA", 33)] = rt.ceramics_record(50, b"Lex")
-        self.assertEqual(rt.ceramics_of(chunks), {b"Lex": (33, 50)})
+        self.assertEqual(rt.ceramics_of(chunks), {b"Lex": [(33, 50)]})
         chunks.update(listed(33, b"Lex", act=b"\0\0"))
         self.assertEqual(rt.ceramics_of(chunks), {})
         chunks.update(listed(33, b"Mara"))

@@ -882,6 +882,18 @@ class CeramicsPassTests(unittest.TestCase):
         paid = struct.unpack_from("<H", self.log.guest.mem, self.numbers + ravlog.CERAMICS_PAID * 2)[0]
         self.assertEqual(paid, (1 << 6) | 1)
 
+    def test_two_members_of_one_name(self):
+        """Two members named alike each bring their own share (Codex's review of PR 755)."""
+        self.addCleanup(self.dir.cleanup)
+        self.write_roster(((38, b"Lex", 501), (32, b"Lex", 500)))
+        self.names[:] = [b"Lex", b"Mara", b"Lex", b""]
+        self.assertEqual(len(self.run_pass()), 3)
+        self.assertEqual(self.money(), 1001)
+        paid = struct.unpack_from("<H", self.log.guest.mem, self.numbers + ravlog.CERAMICS_PAID * 2)[0]
+        self.assertEqual(paid, (1 << 6) | 1)
+        self.assertEqual(self.run_pass(), [])
+        self.assertEqual(self.money(), 1001)
+
     def test_an_unreadable_roster_is_tried_again(self):
         """The roster unreadable for one pass (the game writing it) doesn't lose the party's money (Codex's review)."""
         from dsloader import ravtransfer as rt
