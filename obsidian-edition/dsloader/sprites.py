@@ -269,6 +269,7 @@ class Pictures:
         self.outfit_models = {model for model in classoutfits.MAP_OUTFITS.values() if classoutfits.supports(chunks, model)}
         self.frames: Dict[int, List[sg.Rows]] = {}
         self.made: Dict[Tuple[int, bool], Optional[Tuple[int, List[sg.Rows], List[Optional[sg.Own]]]]] = {}
+        self.hoods: Dict[Tuple[str, int, int, int], bool] = {}  # (hooded's answers)
 
     def supports_outfits(self, figure, model):
         if figure in classoutfits.HALF_ELF_SOURCES:
@@ -327,6 +328,7 @@ class Pictures:
         (the creation screen's figure: creationfigure.py)."""
         model = self.model(obj) if model is None else model
         figure = obj if figure is None else figure
+        asked = model
         fitted = self.supports_outfits(figure, model)
         eligible = role and fitted
         model, frames, owns = self.base(model, figure, combat)
@@ -341,6 +343,7 @@ class Pictures:
             roles = classoutfits.FITTED_ROLES[classoutfits.FITTED_RACES[model]]
             eligible = eligible and role in roles.values()
         costumes = classoutfits.frames(role, combat, layers) if eligible else None
+        hood = bool(costumes) and (own or model in figures.ELVES) and self.hooded(role, layers, asked, figure)
         for f, rows in enumerate(frames):
             if only is not None and f != only:
                 continue
@@ -349,10 +352,10 @@ class Pictures:
                                costumes[f] if costumes else None, registered=fitted and (own or layers == model))
             if not own:
                 dressed = halfelf.over(dressed, rows, figure, PAD)
-            elif costumes and costumes[f] is not None:  # (a half-elf's ears, in its own figure, under a hood)
+            elif hood and costumes[f] is not None:  # (a half-elf's ears, in its own figure, under a hood)
                 dressed = figures.own_ears_hooded(dressed, costumes[f].canvas(rows, PAD), rows, PAD)
             if model in figures.ELVES and figure not in (halfelf.MAN, halfelf.WOMAN):
-                outfit = costumes[f].canvas(rows, PAD) if costumes and costumes[f] is not None else None
+                outfit = costumes[f].canvas(rows, PAD) if hood and costumes[f] is not None else None
                 dressed = figures.ears_over(dressed, rows, model, f, combat, PAD, outfit)
             if stage:  # (the hair found for greying, not the gear's: greyhair.hair)
                 if owns[f] is not None:
@@ -365,6 +368,19 @@ class Pictures:
                 dressed = greyhair.aged(dressed, hair, greyhair.look(model, figure), stage, PAD)
             out.append(trimmed(sg.steadied(dressed, rows, PAD), combat))
         return encode_frames(out)
+
+    def hooded(self, role: str, layers: int, model: int, figure: int) -> bool:
+        """Whether ROLE's class outfit (LAYERS') hides an elf's or a half-elf's ears (a Thief's hood), asked of
+        its first walking frame on FIGURE (MODEL's) whatever is being built: a fight's poses turn the head
+        under an ordinary outfit, which then looks like a hood at the ear (figures.hooded)."""
+        key = (role, layers, model, figure)
+        if key not in self.hoods:
+            walk = classoutfits.frames(role, False, layers)
+            base, frames, _ = self.base(model, figure, False)
+            own = self.made.get((figure, False)) is not None
+            self.hoods[key] = bool(walk) and bool(frames) and walk[0] is not None and figures.hooded(
+                walk[0].canvas(frames[0], PAD), frames[0], base, 0, False, PAD, own)
+        return self.hoods[key]
 
     def room(self, obj: int, combat: bool) -> int:
         """The room for the object's walking (or COMBAT) picture in the file (a spare's: any model's)."""

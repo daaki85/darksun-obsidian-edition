@@ -208,25 +208,47 @@ HOOD_MIN = 3  # (the outfit's own pixels, not skin, on the top four rows of the 
 EAR_COLOURS = frozenset((LIT, RIM, 144, 146))  # (the elves' ears, the half-elf man's small ones)
 
 
+def _changed(outfit: Rows, rows: Rows, pad: int, y: int) -> List[int]:
+    """The x of the class OUTFIT's pixels (padded by PAD on ROWS) on row Y that aren't skin and aren't the game's own."""
+    b = y + pad
+    if not 0 <= b < len(outfit):
+        return []
+    own = rows[y] if 0 <= y < len(rows) else ()
+    return [x - pad for x, c in enumerate(outfit[b])
+            if c is not None and c not in SKIN and c != (own[x - pad] if 0 <= x - pad < len(own) else None)]
+
+
+def _top(outfit: Rows, pad: int) -> Optional[int]:
+    """The class OUTFIT's first filled row, in the game's picture (a hood rises past the head)."""
+    return next((b - pad for b, r in enumerate(outfit) if any(c is not None for c in r)), None)
+
+
+def hooded(outfit: Rows, rows: Rows, model: int, frame: int, combat: bool, pad: int, own: bool) -> bool:
+    """Whether the class OUTFIT (its canvas padded by PAD on ROWS, frame FRAME of MODEL's) is a hood: for a half-elf's
+    OWN figure, at least HOOD_MIN of its pixels near the top that aren't skin; for an elf, the side of the head
+    covered at an ear (_covered). sprites.Pictures asks it of the first walking frame alone, where the head stands
+    still, and takes ears out of every frame only then: a fight's poses move the head under an ordinary outfit."""
+    if own:
+        top = _top(outfit, pad)
+        return top is not None and sum(len(_changed(outfit, rows, pad, y)) for y in range(top, top + 5)) >= HOOD_MIN
+    return any(_covered(outfit, rows, ear, pad) for ear in ear_plan(rows, model, frame, combat))
+
+
 def own_ears_hooded(dressed: Rows, outfit: Rows, rows: Rows, pad: int) -> Rows:
     """A half-elf's own figure (ROWS, its ears drawn in it) in a hooded class OUTFIT (classoutfits' canvas on ROWS,
     padded by PAD as DRESSED is): its ears taken out of DRESSED where they stick out of the hood (its own, or ones the outfit's
     layer draws): each pixel in the ears' colours (EAR_COLOURS) where the figure has an ear or nothing, near the top of
     the head, past the hood (the outfit's pixels that
     aren't skin) on its row (above the hood, on the row below). Nothing where the outfit leaves the head as it was (no hood).""" 
-    filled = [b - pad for b, r in enumerate(outfit) if any(c is not None for c in r)]  # (a hood rises past the head)
-    if not filled:
+    top = _top(outfit, pad)
+    if top is None:
         return dressed
-    top = filled[0]
 
     def own_at(x: int, y: int) -> Optional[int]:
         return rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else None
 
     def changed(y: int) -> List[int]:
-        b = y + pad
-        if not 0 <= b < len(outfit):
-            return []
-        return [x - pad for x, c in enumerate(outfit[b]) if c is not None and c not in SKIN and c != own_at(x - pad, y)]
+        return _changed(outfit, rows, pad, y)
     if sum(len(changed(y)) for y in range(top, top + 5)) < HOOD_MIN:  # (a stray pixel or two: no hood)
         return dressed
     for y in range(top, top + 8):

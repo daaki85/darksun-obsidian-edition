@@ -68,6 +68,19 @@ class GameTests(unittest.TestCase):
         for obj in (304, 305):
             self.assertGreater(self.ears(obj, "Fighter", {"helm": (5, 0)}), 0, obj)
 
+    def test_fight_poses_keep_ears(self):
+        """Only a hood takes ears out: a Fighter's fight poses (the head turned under the outfit) are drawn as they
+        would be with no hood rule at all (the review on PR 745: 305, 306 and 307 lost pixels there)."""
+        from unittest import mock
+        from dsloader import figures, sprites
+        for obj in (304, 305, 306, 307):
+            for gear in ({}, {"helm": (5, 0)}):
+                built = self.pictures.build(obj, True, gear, (), role="Fighter")
+                with mock.patch.object(figures, "_covered", lambda *a: False), \
+                        mock.patch.object(figures, "own_ears_hooded", lambda dressed, *a: dressed):
+                    plain = sprites.Pictures(self.pictures.chunks).build(obj, True, gear, (), role="Fighter")
+                self.assertEqual(built, plain, (obj, gear))
+
 
 if __name__ == "__main__":
     unittest.main()

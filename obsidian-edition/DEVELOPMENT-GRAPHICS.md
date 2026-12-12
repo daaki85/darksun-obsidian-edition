@@ -251,6 +251,10 @@ side of the head it grows from (`figures._covered`, asked of the outfit's own
 canvas, so a helm, a band at the brow, leaves them out). The half-elves' ears
 are part of their own figures, and are taken out where they stick out past a
 hood (`figures.own_ears_hooded`, also the ear pixels the outfit's layer draws).
+Whether an outfit is a hood at all is asked once, of its first walking frame
+(`sprites.Pictures.hooded`, `figures.hooded`), and the ears come out of every
+frame only then: in a fight's poses the head turns under an ordinary outfit
+(a Fighter's), which would look like a hood at the ear there.
 
 Half-elves (objects 306 and 307) name the human pictures, as 300 and 301 do.
 The Loader's copy of the file gives them figures of their own instead
