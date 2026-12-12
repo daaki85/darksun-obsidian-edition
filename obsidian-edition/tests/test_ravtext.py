@@ -139,11 +139,16 @@ class LoaderSideTests(unittest.TestCase):
         self.assertEqual([r.value for r in got], [ravlog.RAV_PORTRAITS + 12, 0, 0])
         log = ravlog.RavDiceLog.__new__(ravlog.RavDiceLog)
         log.speaker_names, log.learned_speakers = {}, {}
-        sl_face = next(iter(game.SPEAKERS))
-        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + sl_face), f"Portrait {sl_face}")
+        # (SL's face 9, a Tari, is no face of the sequel's: its number stays a number there)
+        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 9), "Portrait 9")
         self.assertEqual(log.speaker(0), "Narration")
-        log.learned_speakers[ravlog.RAV_PORTRAITS + 12] = "Uhubito"
-        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 12), "Uhubito")
+        log.learned_speakers[ravlog.RAV_PORTRAITS + 9] = "Uhubito"
+        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 9), "Uhubito")
+        # the sequel's own faces by its own numbers: 18 Uhubito's alone (named), 56 a miner's (shared)
+        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 18), "Uhubito")
+        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 56), "Miner")
+        log.learned_speakers[ravlog.RAV_PORTRAITS + 56] = "Ceallach"
+        self.assertEqual(log.speaker(ravlog.RAV_PORTRAITS + 56), "Ceallach")
 
     def test_journal_follows_the_saves(self):
         """The sequel's journal keeps its head in the game's global numbers (DS:15F6h's, the last two of 200,

@@ -119,14 +119,16 @@ such as "Answer Yes or No", above them), and then the one you picked:
 ![The Dialogue tab at the arena's opening show: the Announcer, with his portrait, introducing the Defiler's show and calling the gladiators into the arena; the Characters tab beside it with Gerakis's and K'ratchek's class paintings, ages and features](docs/dialogue.png)
 
 **Who's speaking.** The game's dialogue window has only a portrait, never a
-name, so a speaker shows as `Portrait 57` until the log learns its name from
-a conversation started on it (in the pens, portrait 5 becomes `Kurzak`) or
-you name it: right-click the name line in the Dialogue tab, or press **Name
-speaker...** (it names the latest speaker). Your name wins over a learned one
-and replaces the number on every line, the ones already shown included; leave
-it empty to go back to the number. Names are kept in `settings.json`, and the
-command-line log uses them too. Portrait 119 is `The Announcer`, as the game
-calls him. Text shown without a face (the emblem instead) is `Narration`.
+name. The Loader knows who each portrait is in both games, from a read of every
+line the game's scripts show with it: portrait 5 is `Kurzak`, 119 `The
+Announcer`, and a face the game gives several people shows the role or the two
+people it stands for (`Guard`, `Alhena / Lukyan`) until a conversation started
+on its speaker teaches the name. You can name any speaker yourself:
+right-click the name line in the Dialogue tab, or press **Name speaker...** (it
+names the latest speaker). Your name wins and replaces the old one on every
+line, in the journal too; leave it empty to go back to the Loader's. Names are
+kept in `settings.json`, and the command-line log uses them too. Text shown
+without a face (the emblem instead) is `Narration`.
 ([How names are learned](https://github.com/daaki85/darksun-obsidian-edition/blob/obsidian-edition/obsidian-edition/DEVELOPMENT-SCREENS.md#the-dialogue-tab).)
 
 Each entry shows the speaker's portrait, as the game's own dialogue window

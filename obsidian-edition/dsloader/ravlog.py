@@ -27,7 +27,7 @@ import time
 from contextlib import contextmanager
 from typing import Dict, Iterator, List, Optional, Tuple
 
-from . import aging, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
+from . import aging, speakers, nighttint, npclights, aoo, cahulaks, combatlog, savemend, defilerscrolls, dicelog, dust, ghost, shopstock, startgear, game, hitchance, hover, itemgate, journal, kitpages, kits, \
     keywatch, labels, locks, loot, monsters, moveback, psiblast, quicksave, ravager, ravfirstweapon, ravobjects, ravkitstart, ravhigh, ravspells, ring, rings, \
     gff, sell, shadows, sizes, sounds, spellarrows, squares, stealth, stuckwalk, pickpocket, targeting, textlog, usable, weaponchoice
 
@@ -1552,7 +1552,7 @@ PANEL_H_MOST = 130  # (DSCLOG2's PANEL_H_MOST: the picture's rows at most)
 
 # The sequel's dialogue portraits are its own (its PORTRAIT numbers aren't SL's faces): the Loader keeps them
 # as RAV_PORTRAITS + the number, so the names given and learned (settings.json's "speakers", "speakers_learned")
-# stay apart from Shattered Lands', and none of SL's own (game.SPEAKERS) is taken for one of them.
+# stay apart from Shattered Lands', and none of SL's own (speakers.SL_NAMED) is taken for one of them.
 RAV_PORTRAITS = 10000
 
 
@@ -1638,12 +1638,21 @@ class RavDiceLog(dicelog.DiceLog):
         return result
 
     def speaker(self, portrait: Optional[int]) -> str:
-        """SL's, for the sequel's portraits (RAV_PORTRAITS + the game's number): the names the player gave
-        and the Loader learned, never SL's own faces' (game.SPEAKERS); else "Portrait N", the game's N."""
+        """SL's, for the sequel's portraits (RAV_PORTRAITS + the game's number): the name the player gave,
+        the sequel's own named face (speakers.RAV_NAMED), the name the Loader learned, the sequel's shared
+        face (speakers.RAV_SHARED), never SL's faces' names; else "Portrait N", the game's N."""
         if portrait is None or portrait < RAV_PORTRAITS:
             return super().speaker(portrait)
-        return (self.speaker_names.get(portrait) or self.learned_speakers.get(portrait)
+        return (self.speaker_names.get(portrait) or self.named_speaker(portrait)
+                or self.learned_speakers.get(portrait) or self.shared_speaker(portrait)
                 or f"Portrait {portrait - RAV_PORTRAITS}")
+
+    def named_speaker(self, portrait: int) -> Optional[str]:
+        """The sequel's (speakers.RAV_NAMED, by the game's own number): SL's names never stand for its faces."""
+        return speakers.named(portrait - RAV_PORTRAITS, sequel=True) if portrait >= RAV_PORTRAITS else None
+
+    def shared_speaker(self, portrait: int) -> Optional[str]:
+        return speakers.shared(portrait - RAV_PORTRAITS, sequel=True) if portrait >= RAV_PORTRAITS else None
 
     def _journal_sync(self) -> None:
         """The journal's look (SL's DiceLog._journal_sync) at the id in the sequel's global numbers

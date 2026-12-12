@@ -679,9 +679,6 @@ FLAG_COUNT = 808  # (the flags a save keeps: DEVELOPMENT-INTERNALS.md's The Load
 # The game's global numbers (its scripts' 07h/87h variables): words, at the far pointer here
 NUMBERS_PTR = 0x1356
 ARENA_FIGHTS = 12  # the number counting the party's trips to the arena (scripts 2 and 3)
-# Speakers the game names in its own text (the dialogue window shows only a portrait):
-# 119 is asked about as "Yell something back at the Announcer?"
-SPEAKERS = {119: "The Announcer"}
 # The object a script was started on, e.g. the person clicked to talk to (a combatant number):
 # the game's script trigger (DSUN.EXE 9520h) puts it here before running the script.
 TALK_SEG, TALK_TARGET = 0x3781, 0x365
