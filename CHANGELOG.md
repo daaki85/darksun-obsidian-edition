@@ -59,6 +59,11 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review finding on finding the game on Linux** (branch `claude/codex-issue-748`, issue #748): the
+Loader reads process names as bytes, so one program whose name is outside the system's encoding no longer stops it
+finding DOSBox and the game. With a test that failed before, and Codex's check of the save-slot confirmation in both
+games from #746.
+
 **Fixed: the code and documentation audit of 2026-12-12** (branch `claude/audit-2026-12-12`, over #669-#743; the
 report is `reports/audit-2026-12-12.md`): a game that restarts in the same DOSBox keeps its last quest reading, as
 a close and a reconnect already did; by day nobody stays marked as standing in last night's light; the Loader writes

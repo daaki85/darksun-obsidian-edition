@@ -195,8 +195,8 @@ else:
         for entry in entries:
             if entry.isdigit():
                 try:
-                    with open(f"/proc/{entry}/comm") as f:
-                        result.append((int(entry), f.read().strip()))
+                    with open(f"/proc/{entry}/comm", "rb") as f:  # (bytes: a name outside the locale's
+                        result.append((int(entry), os.fsdecode(f.read()).strip()))  # encoding stops nothing, #748)
                 except OSError:
                     pass
         return result or _ps_processes()
@@ -205,7 +205,7 @@ else:
         """The processes as `ps` lists them (a system without /proc: macOS). UNTESTED on macOS."""
         import subprocess
         try:
-            out = subprocess.run(["ps", "-axo", "pid=,comm="], capture_output=True, text=True, timeout=10).stdout
+            out = os.fsdecode(subprocess.run(["ps", "-axo", "pid=,comm="], capture_output=True, timeout=10).stdout)
         except (OSError, subprocess.SubprocessError):
             return []
         result = []

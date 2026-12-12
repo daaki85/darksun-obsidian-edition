@@ -9,7 +9,14 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
-from dsloader import namedsaves, ravager, viewer
+from dsloader import namedsaves, ravager
+
+try:
+    import tkinter  # noqa: F401  (the only thing allowed to be missing: the viewer's own imports must not hide)
+except ImportError:  # no tkinter in this Python
+    viewer = None
+else:
+    from dsloader import viewer
 from test_core import build_gff
 from test_namedsaves import save
 
@@ -19,6 +26,7 @@ def ravager_save(name):
                       namedsaves.NAME_CHUNK: name.encode() + b"\0"})
 
 
+@unittest.skipIf(viewer is None, "needs tkinter")
 class RestoreConfirmationTests(unittest.TestCase):
     def test_occupied_slot(self):
         for game, make_save in (("SL", save), ("Ravager", ravager_save)):
