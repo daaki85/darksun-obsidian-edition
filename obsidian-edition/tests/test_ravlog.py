@@ -851,13 +851,27 @@ class CeramicsPassTests(unittest.TestCase):
     def test_paid_once(self):
         self.addCleanup(self.dir.cleanup)
         out = self.run_pass()
-        self.assertEqual(out, ["Lex brings 501 ceramic pieces from Shattered Lands (the party's money: 5,501)",
-                               "Jenna brings 500 ceramic pieces from Shattered Lands (the party's money: 6,001)"])
-        self.assertEqual(self.money(), 6001)
+        self.assertEqual(out, ["The new game's 5,000 ceramic pieces left out: the party brings its own",
+                               "Lex brings 501 ceramic pieces from Shattered Lands (the party's money: 501)",
+                               "Jenna brings 500 ceramic pieces from Shattered Lands (the party's money: 1,001)"])
+        self.assertEqual(self.money(), 1001)
         paid = struct.unpack_from("<H", self.log.guest.mem, self.numbers + ravlog.CERAMICS_PAID * 2)[0]
         self.assertEqual(paid, (1 << 6) | 1)
         self.assertEqual(self.run_pass(), [])  # (dropped and added again, a game loaded again: nothing more)
-        self.assertEqual(self.money(), 6001)
+        self.assertEqual(self.money(), 1001)
+
+    def test_money_already_changed_is_kept(self):
+        """Only the new game's own 5,000 is left out: money other than that (spent, or found) stays, the shares on it."""
+        self.addCleanup(self.dir.cleanup)
+        struct.pack_into("<I", self.log.guest.mem, self.money_at, 4200)
+        self.assertEqual(len(self.run_pass()), 2)
+        self.assertEqual(self.money(), 5201)
+
+    def test_no_one_transferred_keeps_the_5000(self):
+        self.addCleanup(self.dir.cleanup)
+        self.names[:] = [b"Mara", b"", b"", b""]
+        self.assertEqual(self.run_pass(), [])
+        self.assertEqual(self.money(), 5000)
 
     def test_not_past_the_first_day_nor_on_the_creation_screen(self):
         self.addCleanup(self.dir.cleanup)
@@ -886,8 +900,8 @@ class CeramicsPassTests(unittest.TestCase):
         with mock.patch.object(ravlog.ravager, "is_wotr_dir", lambda d: d == self.dir.name):
             self.assertEqual(self.log._ceramics_pass(), [])  # (the numbers just there: LOAD_SETTLE first)
             self.log._ceramics_up -= dicelog.LOAD_SETTLE
-            self.assertEqual(len(self.log._ceramics_pass()), 2)
-        self.assertEqual(self.money(), 6001)
+            self.assertEqual(len(self.log._ceramics_pass()), 3)
+        self.assertEqual(self.money(), 1001)
 
     def test_only_once_a_party_change(self):
         self.addCleanup(self.dir.cleanup)
@@ -901,7 +915,7 @@ class CeramicsPassTests(unittest.TestCase):
         self.run_pass()
         dropped = self.log.guest.dropped
         self.log.guest.write(self.money_at, b"\0\0\0\0")
-        self.assertEqual((self.log.guest.dropped, self.money()), (dropped + 1, 6001))
+        self.assertEqual((self.log.guest.dropped, self.money()), (dropped + 1, 1001))
 
 
 def dataitems_chunk(cre):

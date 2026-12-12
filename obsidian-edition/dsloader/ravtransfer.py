@@ -29,7 +29,7 @@ What it writes, for party member M, in the sequel's CHARSAVE.GFF under number 35
 - CERA (the Loader's way, Daaki's ask 2026-12-12: the party's ceramic pieces come across too): the
   member's share of the party's money (ceramic_shares: the same for each, the rest to the first) and its
   name (CERAMICS: a dword, then 16 bytes); the dice log adds it to the party's money in the sequel once
-  the member is in a new game's party (ravlog's _ceramics_pass). CHARTRAN carries no money.
+  the member is in a new game's party, the new game's own 5,000 left out (ravlog's _ceramics_pass). CHARTRAN carries no money.
 - Each item becomes the sequel's object that ITEMS.BIN (in the sequel's folder: an SL object and the
   object to give, a pair of words each) names for it, else 900, a money bag: its record is that
   object's own (the sequel's OBJEX.GFF), with the save's item's links, flags, slot and plus.
@@ -900,8 +900,9 @@ def player_report(moved: List[Moved], months: Optional[int], failed: List[Tuple[
     why = dict(failed)
     total = sum(m.ceramics for m in moved)
     if total:
-        lines[-1:-1] = ["", f"The party's {total:,} ceramic pieces come along, each member's share added to the "
-                            "party's money when it joins a new game's party (from the Loader, with the dice log)."]
+        lines[-1:-1] = ["", f"The party's {total:,} ceramic pieces come along, each member's share the party's money "
+                            "when it joins a new game's party, in place of the 5,000 a new game starts with (from "
+                            "the Loader, with the dice log)."]
     for m in moved:
         lines.append(f"{m.name}: place {m.place - ROSTER_PLACES[0] + 1} of the roster (CREATE CHARACTERS, ADD)"
                      + (f"; {m.ceramics:,} ceramic pieces" if m.ceramics else "")

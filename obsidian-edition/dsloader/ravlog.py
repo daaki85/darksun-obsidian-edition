@@ -358,6 +358,7 @@ def ef_stats(g) -> bytes:
 # a game's first CERAMICS_DAYS days (the game's clock, from 0 at a new game's start)
 CERAMICS_PAID = 164
 CERAMICS_DAYS = 1
+RAV_START_MONEY = 5000  # (a new game's money: a transferred party's own takes its place)
 # The game's live far pointer to its numbers, at selector 2E8h:347h (the money's segment: game.MONEY_SEG; the flags'
 # at 34Bh). RAV_NUMBERS_PTR, DS:15F6h, is the save table's copy of it, written only at 70B95h, so it is 0 in a new
 # game until it is first saved or loaded (2026-12-12's play: 0 through Tyr's opening talk, 2E8h:347h there)
@@ -2613,7 +2614,8 @@ class RavDiceLog(dicelog.DiceLog):
     def _ceramics_pass(self) -> List[str]:
         """The party's ceramic pieces from Shattered Lands (Daaki's ask, 2026-12-12): each transferred member's
         share (the roster's CERA chunks: ravtransfer.ceramics_of) added to the party's money once it is in a
-        new game's party, looked at once a party change has settled (a game loaded, a member added), the
+        new game's party, the new game's own 5,000 left out (RAV_START_MONEY: the money still that, nothing paid
+        yet in the game), looked at once a party change has settled (a game loaded, a member added), the
         game started (its money more than 0: a new game's is 5000) and the creation screen down. A new game's first day only (CERAMICS_DAYS: a game saved before the Loader
         carried ceramics doesn't get them now); the roster places paid kept in the game's number CERAMICS_PAID
         (a save keeps it), so a member dropped and added again, or a game loaded again, brings nothing more."""
@@ -2653,6 +2655,10 @@ class RavDiceLog(dicelog.DiceLog):
         paid, = struct.unpack("<H", self.guest.read(at, 2))
         money, = struct.unpack("<I", self.guest.read(money_at, 4))
         out: List[str] = []
+        if not paid and money == RAV_START_MONEY and any(n in shares for n in self._party_names(gd)):
+            # (a transferred party brings its own money in place of the new game's 5,000: Daaki, 2026-12-12)
+            money = 0
+            out.append(f"The new game's {RAV_START_MONEY:,} ceramic pieces left out: the party brings its own")
         for member in range(game.PARTY_SIZE):
             rec = gd.creature(member)  # (the sequel's 31h bytes, its name at +21h as the roster's)
             name = rec[ravtransfer.CREATURE_NAME:ravtransfer.CREATURE_NAME + ravtransfer.NAME_LENGTH].split(b"\0", 1)[0]
@@ -2669,6 +2675,15 @@ class RavDiceLog(dicelog.DiceLog):
                 self.guest.write(money_at, struct.pack("<I", money))
                 self.guest.write(at, struct.pack("<H", paid))
         return out
+
+    @staticmethod
+    def _party_names(gd) -> List[bytes]:
+        """The party's names as the sequel's creatures hold them (+21h, as the roster's)."""
+        names = []
+        for member in range(game.PARTY_SIZE):
+            rec = gd.creature(member)
+            names.append(rec[ravtransfer.CREATURE_NAME:ravtransfer.CREATURE_NAME + ravtransfer.NAME_LENGTH].split(b"\0", 1)[0])
+        return names
 
     def _loot_pass(self) -> List[str]:
         """Shattered Lands' (T or Shift+T with a container's window open: what is in it into the party's

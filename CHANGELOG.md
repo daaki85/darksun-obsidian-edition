@@ -61,9 +61,9 @@ Releases, newest first (2.20.0 and older in the archive):
 
 **New: the party's ceramic pieces go on into Wake of the Ravager** (branch `claude/ravager-carry-ceramics`, Daaki's
 ask): the transfer shares the save's money among the members (each roster place's CERA chunk in CHARSAVE.GFF), and
-the dice log adds each member's share to the party's money once a new game has started with it (the sequel's own
-5,000 plus Shattered Lands' purse), once a roster place (the game's number 164, kept in a save), in a game's first
-day only. `icons.with_chunks` adds a type the file lacks. Played: trap-user's 1,810 became 6,810 in the sequel,
+the dice log adds each member's share to the party's money once a new game has started with it, in place of the
+new game's own 5,000 (Daaki's word), once a roster place (the game's number 164, kept in a save), in a game's first
+day only. `icons.with_chunks` adds a type the file lacks. Played: trap-user's 1,810 is 1,810 in the sequel,
 nothing more on the dice log's reattach. Found on the way: the sequel's DS:15F6h (`RAV_NUMBERS_PTR`) is the save
 table's copy of the numbers' pointer, 0 in a new game until a save or a load; the live one is 2E8h:347h.
 
