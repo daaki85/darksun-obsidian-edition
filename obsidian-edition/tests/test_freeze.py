@@ -328,6 +328,41 @@ class BundleTests(unittest.TestCase):
                 ("'C:\\Users\\Pat'\n'D:\\Games\\x'", "'C:\\Users\\<you>'\n'D:\\Games\\x'")):
             self.assertEqual(freeze.private(line), want)
 
+    def test_private_takes_the_players_own_home_out_by_its_name(self):
+        """The player's own home folder is known on the machine that writes the report, so its name goes
+        whole with no rule about where a name ends: 'C:/Users/D' Angelo', a path in apostrophes that ends at
+        such a name, kept " Angelo" (what no rule on the text can tell from 'C:/Users/Pat' said 'x'), and a
+        home that is not under Users or /home was not touched at all."""
+        import json
+
+        def private(home, text):
+            with mock.patch.object(freeze.os.path, "expanduser", lambda path: home):
+                return freeze.private(text)
+        home = "C:\\Users\\D' Angelo"
+        for text, want in (("'C:/Users/D' Angelo'", "'C:/Users/<you>'"),
+                           ("'c:\\users\\d' angelo' is not a folder, see 'D:\\Games'",
+                            "'c:\\users\\<you>' is not a folder, see 'D:\\Games'"),
+                           ("['C:\\\\Users\\\\D\\' Angelo', 'D:\\\\x']", "['C:\\\\Users\\\\<you>', 'D:\\\\x']"),
+                           ("opened 'C:/Users/D' Angelo/Games/save'", "opened 'C:/Users/<you>/Games/save'"),
+                           # (another's folder that begins as the player's is not the player's: the rules take it)
+                           ("C:\\Users\\D' Angelou\\x", "C:\\Users\\<you>\\x")):
+            self.assertEqual(private(home, text), want, text)
+        home = "D:\\Profiles\\J\u00f6rg O'Neil"  # (no Users folder: only the name tells)
+        self.assertEqual(private(home, f"started {home}\\Games\\dsun.exe, then d:/profiles/j\u00f6rg o'neil/x"),
+                         "started D:\\Profiles\\<you>\\Games\\dsun.exe, then d:/profiles/<you>/x")
+        text = json.dumps({"game_dir": home + "\\Dark Sun", "last": home}, indent=2)  # (\\ doubled, \u00f6 for the letter)
+        self.assertEqual(json.loads(private(home, text)),
+                         {"game_dir": "D:\\Profiles\\<you>\\Dark Sun", "last": "D:\\Profiles\\<you>"})
+        self.assertEqual(private(home, f"{home}son\\x and {home}"), f"{home}son\\x and D:\\Profiles\\<you>")
+        home = "/srv/players/Jo'"
+        self.assertEqual(private(home, f"saved '{home}/dsun/a.sav', not '{home}' or /srv/players/Jo'e/x"),
+                         "saved '/srv/players/<you>/dsun/a.sav', not '/srv/players/<you>' or /srv/players/Jo'e/x")
+        self.assertEqual(private("C:\\Users\\Jo", "C:\\Users\\Jo'Anne\\x and 'C:\\Users\\Jo'Anne\\x' and C:\\Users\\Jo"),
+                         "C:\\Users\\<you>\\x and 'C:\\Users\\<you>\\x' and C:\\Users\\<you>")
+        for home in ("/root", "/", "C:\\", "~", "", "relative/folder"):  # (no name in it, or no folder of the machine's)
+            text = "/root/x and C:\\x and relative/folder/y and /home/pat/z"
+            self.assertEqual(private(home, text), "/root/x and C:\\x and relative/folder/y and /home/<you>/z", home)
+
     def game(self, root):
         """A game folder with GOG's cloud_saves: seven saves an hour apart (SAVQ02 the newest), the
         running files in cloud_saves, a stale DARKRUN in the folder beneath it."""

@@ -27,6 +27,7 @@ Recompiled's dsun.log and dsun-previous.log, DOSBox-X's, the headless Loader's p
 it has the player's name taken out of the paths it names (private).
 """
 
+import functools
 import os
 import re
 import struct
@@ -271,7 +272,8 @@ LOG_BYTES = 2_000_000  # a log's end kept (dsun.log can grow to tens of MB; the 
 # has a letter on each side (_INNER) or the path goes on after it (_GOES_ON: 'C:/Users/D' Angelo/Games/x',
 # a folder straight after the name's rest, and the apostrophe that closes the path later in the line;
 # a drive's colon, a blank before the slash or another apostrophe first, and the path ended at the name).
-# What no rule can tell apart is left as the path's end: 'C:/Users/D' Angelo' loses "D" alone.
+# What no rule can tell apart is left as the path's end: 'C:/Users/D' Angelo' loses "D" alone, unless the
+# name is the player's own, which needs no rule (_own).
 _INNER = r"(?<=\w)'(?=\w|\\u[0-9a-f]{4})"
 
 
@@ -293,10 +295,50 @@ _HOME = re.compile(r"(?i)(?<=')(?:" + _home(r"(?:[^\\/\r\n\"']|" + _INNER + r"|"
                    + r")|(?<!')(?:" + _home(r"[^\\/\r\n\"]", r"[^/\r\n\"]") + r")")
 
 
+def _letter(c: str) -> str:
+    """One letter of the player's own home folder as a text can have it: itself; an apostrophe with a
+    backslash before it too (Python's repr); a backslash doubled too; a letter outside ASCII as
+    settings.json writes it too (\\uXXXX, two of them for a letter past FFFFh)."""
+    if c == "'":
+        return r"\\?'"
+    if c == "\\":
+        return r"\\{1,2}"
+    if ord(c) < 128:
+        return re.escape(c)
+    units = c.encode("utf-16-be")
+    return "(?:" + re.escape(c) + "|" + "".join(r"\\u%04x" % int.from_bytes(units[i:i + 2], "big")
+                                                for i in range(0, len(units), 2)) + ")"
+
+
+@functools.lru_cache(maxsize=4)
+def _own(home: str) -> Optional["re.Pattern[str]"]:
+    """HOME, the player's own home folder (C:\\Users\\NAME, /home/NAME, or wherever the machine keeps it),
+    as a text can name it: one slash or more of either kind between its folders (Windows; a JSON file
+    doubles the backslash), capitals or not, each letter as _letter has it. The name ends at a folder's
+    slash, a double quote, the line's end, or an apostrophe with no letter after it. None for a home
+    with no name in it (/root, C:\\) or one that is no whole path."""
+    windows = re.match(r"[A-Za-z]:[\\/]|\\\\", home) is not None
+    if not windows and not home.startswith("/"):
+        return None
+    parts = [part for part in re.split(r"[\\/]+" if windows else r"/+", home) if part]
+    if len(parts) < 2:
+        return None
+    sep = r"[\\/]+" if windows else r"/+"
+    lead = sep if home[0] in "\\/" else r"\b"  # (a drive's letter starts a word; a root is its slash)
+    folders = sep.join("".join(map(_letter, part)) for part in parts[:-1])
+    return re.compile("(?i)(" + lead + folders + sep + ")" + "".join(map(_letter, parts[-1]))
+                      + r"""(?=[\\/"\r\n]|$|'(?!\w))""")
+
+
 def private(text: str) -> str:
     """TEXT with the player's name taken out of the paths it names (C:\\Users\\NAME\\..., /home/NAME/...:
     NAME made <you>; a JSON file's doubled backslashes too, where a letter outside ASCII is \\uXXXX,
-    _home's first form: after one backslash it is a folder's name)."""
+    _home's first form: after one backslash it is a folder's name). The player's own home folder goes
+    first, by its name as this machine has it (_own): no rule has to find where that name ends, and it
+    need not be under Users or /home. Then every other home folder a path names, by the rules above."""
+    own = _own(os.path.expanduser("~"))
+    if own is not None:
+        text = own.sub(lambda m: m.group(1) + "<you>", text)
     return _HOME.sub(lambda m: m.group(m.lastindex) + "<you>", text)
 
 
