@@ -59,6 +59,10 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Docs: 2.21.4's notes on `hex:`** (branch `claude/codex-issue-782`, issue #782): the bullet on `hex:` with no bytes
+is marked Memory tab only, since `find-text` has no `hex:` and searches for the letters as typed. With Codex's
+test of a saved CLI word search against a shorter memory snapshot, from #783.
+
 ## Pull request #764 ([merged 2026-12-13](https://github.com/daaki85/darksun-obsidian-edition/pull/764))
 
 Obsidian Edition 2.21.4 ([release notes](release-notes/v2.21.4.md)).
