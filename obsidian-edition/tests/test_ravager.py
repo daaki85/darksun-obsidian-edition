@@ -719,8 +719,80 @@ class LayoutTests(unittest.TestCase):
             self.assertTrue(f is None or f < ravager.SHEET_SIZE, hex(o))
 
 
+class PrepareTests(unittest.TestCase):
+    """What ravager.prepare leaves out of the program and the other copies with a part the RESOURCE.GFF copy
+    could not be given (the small portraits' own: test_ravportraits)."""
+    PARTS = ["light_slot", ravportraits.SKIP, ravager.PICK_POINTER]  # (the parts prepare looks for: all made)
+
+    def skips(self, resource_parts):
+        """ravager.prepare with a RESOURCE.GFF copy that holds RESOURCE_PARTS (write_resources' answer): the SKIP
+        each of the other writers is then given."""
+        from unittest.mock import patch
+        skips = {}
+
+        def writer(name, answer=()):
+            def write(game_dir, dest, skip=frozenset(), *rest):
+                skips[name] = frozenset(skip)
+                with open(dest, "wb") as f:
+                    f.write(name.encode())
+                return list(answer)
+            return write
+        with tempfile.TemporaryDirectory() as game_dir, tempfile.TemporaryDirectory() as dos, \
+                patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
+                patch.object(ravager, "write_resources", writer("resources", resource_parts)), \
+                patch.object(ravager, "write_patched", writer("program")), \
+                patch.object(ravager, "write_scripts", writer("scripts")), \
+                patch.object(ravager, "write_objects", writer("objects")):
+            self.assertIsNone(ravager.prepare(game_dir, dos, {}))
+        return skips
+
+    def test_every_part_made_nothing_left_out(self):
+        self.assertEqual(self.skips(self.PARTS), {"resources": frozenset(), "program": frozenset(),
+                                                  "scripts": frozenset(), "objects": frozenset()})
+
+    def test_no_pick_pointer_no_site_asking_for_it(self):
+        """A RESOURCE.GFF copy without the pick pointer (resources_fixed's none: the boxed face it is made from
+        not the GOG release's) leaves DSCLOG2's PP_POINTER out of the program: the pointer over someone the
+        game's own face while a pick is ready, not a picture the copy does not hold."""
+        made = self.skips([part for part in self.PARTS if part != ravager.PICK_POINTER])
+        self.assertEqual(made["program"], {"pp_pointer"})
+        self.assertIn("pp_pointer", {p.name for p in ravager.PATCHES})  # (the name the program's table has)
+
+
 @unittest.skipUnless(WOTR, "DSUN_WOTR: the player's Wake of the Ravager folder")
 class GameFileTests(unittest.TestCase):
+    def test_no_pick_pointer_the_games_own_site(self):
+        """On the game's files, with a RESOURCE.GFF whose boxed face (ICON 19107) is too small a picture for the
+        purse (and no Shattered Lands to take a face from): the start goes on, the copy has no pick pointer, and
+        the program's site that would ask for it (20586h) is the game's own."""
+        from unittest.mock import patch
+        find = ravager.find_file
+        site = next(p for p in ravager.PATCHES if p.name == "pp_pointer")
+        with open(find(WOTR, ravager.RESOURCE_FILE), "rb") as f:
+            small = icons.with_chunks(f.read(), {("ICON", icons.RAV_LOOK_POINTER): icons.encode([[5] * 8] * 8)})
+
+        def write(game_dir, dest, *rest):  # (the scripts' and the objects' copies: not this test's)
+            with open(dest, "wb") as f:
+                f.write(b"copy")
+            return []
+        with tempfile.TemporaryDirectory() as tmp, tempfile.TemporaryDirectory() as dos:
+            other = os.path.join(tmp, ravager.RESOURCE_FILE)  # (outside the repository, gone with the test)
+            with open(other, "wb") as f:
+                f.write(small)
+            with patch.object(ravager, "find_file", side_effect=lambda folder, name:
+                              other if name == ravager.RESOURCE_FILE else find(folder, name)), \
+                    patch.object(ravager, "write_regions", return_value=[]), patch.object(ravager, "write_pointer"), \
+                    patch.object(ravager, "write_scripts", write), patch.object(ravager, "write_objects", write):
+                self.assertIsNone(ravager.prepare(WOTR, dos, {}))
+            with open(os.path.join(dos, ravager.RESOURCE_COPY), "rb") as f:
+                self.assertFalse(("ICON", icons.RAV_PICK_POINTER) in gff.read_gff(f.read()))
+            with open(os.path.join(dos, ravager.PATCHED_EXE), "rb") as f:
+                exe = f.read()
+            self.assertEqual(exe[site.offset:site.offset + len(site.original)], site.original)
+            for p in ravager.PATCHES:  # (every other site in, the purse's own among them)
+                if p is not site:
+                    self.assertEqual(exe[p.offset:p.offset + len(p.replacement)], p.replacement, p.name)
+
     def test_xp_table_fixed(self):
         """The sequel's XP table (DATA 1000, in hundreds) with DSCLOG2's XP_FIXES is tables.RAV_XP;
         the fixes are where they differ."""

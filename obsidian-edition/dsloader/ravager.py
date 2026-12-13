@@ -2001,7 +2001,7 @@ def resources_fixed(data: bytes, skip=frozenset(), objects: Optional[bytes] = No
         ("light_slot", lightslot.chunks, plain),
 
         # (the pointer while a pick is armed, after ravui: from the boxed face the copy shows; DSCLOG2's PP_POINTER,
-        # site 127, shows it; none: the face, as before)
+        # site 127, shows it; none: prepare leaves that site out, the face as before)
         (PICK_POINTER, pick_pointer, plain),
     )
     for name, make, errors in makers:
@@ -2950,6 +2950,8 @@ def prepare(game_dir: str, dos_dir: str, settings: dict, sl_dir: Optional[str] =
             skip |= gamepatch.LANTERN_PATCHES | {"light_slot"}
         if ravportraits.SKIP not in resources:  # (no small talk window: the program's and the scripts' faces the game's too)
             skip |= {ravportraits.SKIP}
+        if PICK_POINTER not in resources:  # (no pick pointer in the copy: the program's pointer over someone the game's face)
+            skip |= {"pp_pointer"}
         write_patched(game_dir, os.path.join(dos_dir, PATCHED_EXE), skip)
         cached(SCRIPT_COPY, lambda dest: write_scripts(game_dir, dest, skip))
         # (the party transfer's objects, beside the copy, are in it too: ravitems.ADDED_FILE)
