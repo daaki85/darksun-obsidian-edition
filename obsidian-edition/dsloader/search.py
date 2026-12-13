@@ -6,6 +6,7 @@ a few addresses are left.
 """
 
 import json
+import os
 from typing import Dict, Optional
 
 from . import values
@@ -49,9 +50,21 @@ class SearchSession:
         self.candidates = kept
 
     def save(self, path: str) -> None:
-        with open(path, "w") as f:
-            json.dump({"type": self.vtype,
-                       "candidates": {f"{a:#x}": v for a, v in self.candidates.items()}}, f)
+        """Written whole beside it first, then put in its place: a write that fails part way (a full
+        disk) leaves the last search as it was, to try again (#787)."""
+        data = json.dumps({"type": self.vtype,
+                           "candidates": {f"{a:#x}": v for a, v in self.candidates.items()}})
+        part = f"{path}.part"
+        try:
+            with open(part, "w") as f:
+                f.write(data)
+            os.replace(part, path)
+        except BaseException:
+            try:
+                os.remove(part)
+            except OSError:
+                pass
+            raise
 
     @classmethod
     def load(cls, path: str) -> "SearchSession":

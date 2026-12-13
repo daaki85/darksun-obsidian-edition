@@ -59,6 +59,13 @@ Releases, newest first (2.20.0 and older in the archive):
 
 ## Unreleased (branch `obsidian-edition`)
 
+**Fixed: Codex's review findings on the command line's saved search and `play`** (branch `claude/codex-cli-fixes`,
+issues #787-#789): a saved search is written whole beside its file and then put in its place, so a write that fails
+part way (a full disk) keeps the last search to try again, where it left half a file that `next` couldn't read (#787);
+the candidates shown walk only the rows printed, where `--limit 0` copied every match first (#788); `play` with a game
+folder that isn't there ends with status 1, as `launch` does, where it was told and then ended with 0 (#789). Each with
+a test that failed before, and Codex's signed and unsigned word comparisons test from #786.
+
 **Docs: 2.21.4's notes on `hex:`** (branch `claude/codex-issue-782`, issue #782): the bullet on `hex:` with no bytes
 is marked Memory tab only, since `find-text` has no `hex:` and searches for the letters as typed. With Codex's
 test of a saved CLI word search against a shorter memory snapshot, from #783.
