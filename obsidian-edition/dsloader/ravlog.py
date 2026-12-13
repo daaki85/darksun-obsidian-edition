@@ -3112,7 +3112,7 @@ PASS_LEFT_OUT = {
     "drawn": "Shattered Lands' story only",
     "kalzith_sold_out": "Shattered Lands' story only",
     "hay_sneak": "Shattered Lands' story only (Merzol's hay in the slave pens: haysneak.py)",
-    "scroll": "not ported",
+    "scroll": "DSCLOG2 has the map's drag on from the start (its scroll_on): the Loader writes nothing",
     "creation_tries_moved": "the sequel's creation screen is its own step (creation)",
     "creation_lines": "the sequel's creation screen is its own step (creation)",
 }

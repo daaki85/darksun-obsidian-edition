@@ -1,10 +1,13 @@
 """Placement identity and combat loot in the two native map record formats."""
+import os
 import struct
+import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))  # (run alone from the repository's root too)
 from dsloader import dataitems, game, npclights, ravlog, targeting, worldlights
 
 
